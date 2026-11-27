@@ -264,7 +264,10 @@ for (const code of [999, '95', -1, 95.5]) test('R000C invalid current WMO code '
 for (const [name, value, want] of [['string', 'Infinity', null], ['nan', NaN, null], ['infinite', Infinity, null], ['negative', -1, null], ['missing', undefined, null], ['zero', 0, 0]]) {
   test('R000C precipitation ' + name + ' preserves unknown versus quantitative zero', async () => {
     const f = fixture({ payload: healthy({ precipitation: value }) }); await f.fetchWeather();
-    assert.equal(f.read().weather.precip, want); assert.equal(f.view().a.cls, 'thunder');assert.equal(f.view().qa.wxTruth.activePrecip,false);
+    const v=f.view();
+    assert.equal(f.read().weather.precip,want);assert.equal(v.a.cls,'overcast');
+    assert.equal(v.qa.wxTruth.modelCondition,'thunder');assert.equal(v.qa.wxTruth.displayCondition,want===0?'overcast':'thunder');
+    assert.equal(v.qa.wxTruth.activePrecip,false);
     assert.equal(f.gateWeatherCode(95, { precip: value, cloud: 95 }, 0), 3);
   });
 }

@@ -148,7 +148,8 @@ test('positive unchanged New York request-zone control',async()=>{
 test('positive healthy CURRENT model and optional-missing precipitation preserve condition policy',async()=>{
   for(const precip of [2,undefined]){const f=fixture({payload:healthy({weather_code:63,precipitation:precip})});await f.fetchWeather();
     const v=record('positive/model/'+String(precip),f);assert.equal(v.qa.cache.currentEligible,true);
-    assert.equal(f.nodes.get('#wt').textContent,'20°');assert.equal(v.a.cls,'rain');assert.equal(v.qa.wxTruth.observedPresent,false);
+    assert.equal(f.nodes.get('#wt').textContent,'20°');assert.equal(v.qa.wxTruth.displayCondition,'rain');
+    assert.equal(v.a.cls,precip===2?'rain':'overcast');assert.equal(v.qa.wxTruth.observedPresent,false);
     assert.equal(v.a.rainOp>0,precip===2);assert.equal(v.qa.wxTruth.activeThunder,false);
   }
 });

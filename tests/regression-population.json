@@ -61,6 +61,7 @@
   "tests/r0038-f12-moon-lightkey-reset.test.cjs",
   "tests/r003a-cloud-wind-truth.test.cjs",
   "tests/r003a-docs-truth.test.cjs",
+  "tests/r0040-instruments.test.cjs",
   "tests/r0041-presenter-census.test.cjs",
   "tests/r0041-preview-clear.test.cjs",
   "tests/radar-acquisition-scope.test.cjs",
@@ -81,6 +82,13 @@
   "tests/weather-withdrawal-mutations.test.cjs"
  ],
  "commands": [
+  {
+   "name": "r0040-phase1-rain",
+   "argv": ["node", "--test-reporter=tap", "tests/r0040-rain-red.cjs", "--phase1"],
+   "protocol": "auto",
+   "inputs": ["src/native/index.html", "docs/state-contracts/R0040.md"],
+   "covers": ["tests/r0040-rain-red.cjs"]
+  },
   {
    "name": "native-test-glob-mjs",
    "argv": [
@@ -1614,6 +1622,24 @@
   }
  ],
  "exclusions": [
+  {
+   "path": "tools/qa/r0040/capture.cjs",
+   "reason": "Requires Playwright, isolated loopback and the shared browser lock",
+   "owner": "R0040",
+   "recipe": {
+    "argv": ["node", "tools/qa/r0040/capture.cjs", "<capture|red|dry|expiry|night>", "<engine>", "<fresh-output-dir>"],
+    "protocol": "Lossless PNG evidence and receipt.json with engine timing, outcomes, and isolation"
+   }
+  },
+  {
+   "path": "tools/qa/r0040/verify.cjs",
+   "reason": "Verification recipe consumes a declaration or private capture pack and trusted key; contained checks run in r0040-instruments.test.cjs",
+   "owner": "R0040",
+   "recipe": {
+    "argv": ["node", "tools/qa/r0040/verify.cjs", "<parameters|pack>", "<input>", "<trusted-public-key if pack>"],
+    "protocol": "Exit 0 only if the selected declaration or complete signed matrix verifies"
+   }
+  },
   {
    "path": "tests/install-builder.cjs",
    "reason": "spawns Bash against the installer; not headless/effect-free here",
