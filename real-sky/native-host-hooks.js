@@ -3,23 +3,29 @@
 // The native legacy scalar is not reused as accepted astronomical metadata.
 let _cp9SiteElevation=null;
 window.SalahNativeSkyHost=Object.freeze({
+ solarMaskTrial:typeof A2_TRIAL!=="undefined"&&A2_TRIAL,
  acceptedElevation(heightM,generation,latitude,longitude){
   if(typeof heightM!=='number'||!Number.isFinite(heightM)||heightM<-500||heightM>10000||generation!==_runtimeGeneration||latitude!==lat||longitude!==lon)return false;
   _cp9SiteElevation=Object.freeze({heightM,generation,lat:latitude,lon:longitude});return true;
  },
  lunarSurface(){return window.SalahMoonRuntime?.surface()??null;},
  // Capture is a consumer; final-publication currentness is a pure read.
- reconcileClouds(){return reconcileCloudPublication();},
+ reconcileClouds(foreground=false){return foreground?captureCloudPublication():reconcileCloudPublication();},
  cloudsCurrent(receipt){return cloudPublicationCurrent(receipt);},
+ cloudDisplayWeight(){return cloudRasterDisplayWeight();},
+ cloudOpticalSupport(owner,columns){return !!owner&&projectCloudOpticalSupport(owner,columns);},
  cloudLighting(){
   if(window.SalahNativeCloudLighting==null)return null;
   const snapshot=this.capture(false);
   // Manual setup has no accepted observer yet; optional lighting stays unavailable.
   return snapshot.lat==null||snapshot.lon==null?null:window.SalahNativeCloudLighting(snapshot)??null;
  },
- capture(includePresentation=true){
+ weatherRenewal(){return weatherRenewalPresentation();},
+ capture(includePresentation=true,neutralWeather=false){
   const identity=simulationReady()?skySceneIdentity():null;
-  const cw=selectedWeather();
+  const cw=neutralWeather?null:selectedWeather();
+  const trial=typeof A2_TRIAL!=="undefined"&&A2_TRIAL;
+  const appearance=trial?weatherAppearance():null;
   const elevation=cw&&_cp9SiteElevation&&_cp9SiteElevation.generation===_runtimeGeneration&&_cp9SiteElevation.lat===lat&&_cp9SiteElevation.lon===lon?_cp9SiteElevation:null;
   const cameraNumber=(name,fallback)=>q.has(name)?(q.get(name).trim()===''?NaN:Number(q.get(name))):fallback;
   const card=$('.c');let solarAnchor=null;
@@ -36,7 +42,8 @@ window.SalahNativeSkyHost=Object.freeze({
   const presence=attached&&typeof getComputedStyle==='function'?Number(getComputedStyle(attached).opacity):null;
   solarAnchor=Number.isFinite(sx)&&Number.isFinite(sy)?{...(actual??{x:sx,y:sy}),...(Number.isFinite(presence)?{presence}: {})}:null;
   }
-  return {utcMs:simNow(),lat,lon,heightM:elevation?.heightM??0,elevationSource:elevation?'native response elevation bound to this target generation':'default zero; no bound eligible weather height',elevationOwner:elevation?{...elevation}:null,generation:_runtimeGeneration,sceneIdentity:identity,
+  return {...(trial?{a2Trial:true,appearance:appearance?{phase:appearance.phase,startAt:appearance.startAt,deadline:appearance.deadline,pendingTransitionAt:appearance.pendingTransitionAt,equivalenceKey:appearance.equivalenceKey,refinedBasis:appearance.refinedBasis}:null}:{}),
+   utcMs:simNow(),lat,lon,heightM:elevation?.heightM??0,elevationSource:elevation?'native response elevation bound to this target generation':'default zero; no bound eligible weather height',elevationOwner:elevation?{...elevation}:null,generation:_runtimeGeneration,sceneIdentity:identity,
    // R002D D.3: the refined identity's zone is the configured effective hint (_cacheTz), equal to the
    // first-paint snapshot's; adopting the provider zone is no refined-sky input. Isolated hook fixtures
    // that bind no configuration fall back to their live zone.

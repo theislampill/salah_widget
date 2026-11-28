@@ -40,6 +40,8 @@
   "tests/r000d-weather.test.cjs",
   "tests/r0017-adapters.test.cjs",
   "tests/r0018-prayer-row-status.test.cjs",
+  "tests/r002f-a2-lifecycle.test.cjs",
+  "tests/r002f-a2-cloud-optics.test.cjs",
   "tests/r0024-cloud-expiry.test.cjs",
   "tests/r0024-information.test.cjs",
   "tests/r0024-particle-origin.test.cjs",
@@ -2069,6 +2071,24 @@
      "hidden,crops,preview,notimetable,pixeldiff,motion"
     ],
     "protocol": "one JSON line per engine and cell (hidden, crops, preview, notimetable, pixeldiff, motion) with PNG hashes; exit 0 when every cell completed (docs/state-contracts/R002F.md 5.2a)"
+   }
+  },
+  {
+   "path": "tools/qa/run_r002f_continuity.cjs",
+   "reason": "native browser recipe (Playwright Chromium/Firefox/WebKit, one served generated tree, every non-loopback request route-stubbed: floor-to-15-min Open-Meteo stub with optional publication lag, Aladhan fixture, empty RainViewer; RUNNING mocked Date/timers/rAF/performance.now); row R2F-09 continuity frames and measurements; not a headless unit instrument",
+   "owner": "R002F",
+   "recipe": {
+    "argv": [
+     "node",
+     "tools/qa/run_r002f_continuity.cjs",
+     "<playwright package>",
+     "<tree>",
+     "<fresh dir>",
+     "chromium,firefox,webkit",
+     "rain,cloudy,lag5",
+     "<fresh frames dir>"
+    ],
+    "protocol": "one JSON summary line per engine and scenario {requestsRelativeToB, withdrawnAtMs, deckBackAtMs, adoptedAtMs, gapMs, identity, structure, centroid, pageErrors} plus per-run JSON with per-step samples and whole-card PNG frames from B-3 s; historical archive custody is recorded in docs/state-contracts/R002F-A2-completion.md; exit 0 when every run completed"
    }
   },
   {

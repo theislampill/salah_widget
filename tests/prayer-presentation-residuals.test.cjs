@@ -210,7 +210,7 @@ const MUTANTS=[
   ["m2 fit key without noon and declination",[['+"|"+M.noon+"|"+M.decl+"|"+','+"|"+']],src=>{assert.deepEqual(fitKeyRows(src),{same:1,generation:2,decl:3,noon:4,font:5,settled:5,faceState:6,faceSettled:6});}],
   ["m3 fit key without the runtime generation (broad location change)",[['+"|"+(M.selection&&M.selection.generation)+"|"+','+"|"+']],src=>{assert.deepEqual(fitKeyRows(src),{same:1,generation:2,decl:3,noon:4,font:5,settled:5,faceState:6,faceSettled:6});}],
   ["m5 fit key without the font-face signature",[['+"|"+(M.selection&&M.selection.generation)+"|"+cnFontSignature();','+"|"+(M.selection&&M.selection.generation);']],src=>{assert.deepEqual(fitKeyRows(src),{same:1,generation:2,decl:3,noon:4,font:5,settled:5,faceState:6,faceSettled:6});}],
-  ["m4 status owner bypassed by a direct .left write",[['  $(".cn").textContent="—";writePrayerStatus("—","Prayer times unavailable");','  $(".cn").textContent="—";$(".nt").textContent="—";$(".left").textContent="Prayer times unavailable";']],src=>{assertSingleOwner(src);}]
+  ["m4 status owner bypassed by a direct .left write",[['  $(".cn").textContent="—";writePrayerStatus("—",status);','  $(".cn").textContent="—";$(".nt").textContent="—";$(".left").textContent=status;']],src=>{assertSingleOwner(src);}]
 ];
 for(const [name,edits,discriminate] of MUTANTS)test("E-09 mutant "+name+" is killed",{skip:!MUTATION_ROWS&&"mutation anchors belong to this tree's source"},async()=>{
   await discriminate(SOURCE);

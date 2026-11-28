@@ -19,7 +19,7 @@ const MUTANTS=[
   ['restore-simulated-predicate','index.html','return {simulated:on.length>0,','return {simulated:(SIM.wx!=null||SIM.time!=null||SIM.moon!=null),',T.purity,'R36-06'],
   ['remove-superseded-write','index.html','if(_autoDetectStatus==="pending") _autoDetectStatus="superseded"; ','',T.flags,'R36-20'],
   ['wrapper-reads-state','index.html','const m=window.SalahMoonRuntime?.observe?.()?.state??null;','const m=window.SalahMoonRuntime?.state;',T.purity,'R36-04'],
-  ['delete-capture-reconcile','real-sky/native-composition.mjs','const cloudAuthority=window.SalahNativeSkyHost.reconcileClouds();','const cloudAuthority=null;',T.purity,'R36-07'],
+  ['delete-capture-reconcile','real-sky/native-composition.mjs','const cloudAuthority=window.SalahNativeSkyHost.reconcileClouds(true);','const cloudAuthority=null;',T.purity,'R36-07'],
   // Further controls, one per remaining fix.
   ['qa-reads-surface','index.html','observation=typeof runtime?.observe==="function"?runtime.observe():null,refined=!!observation?.surface,lunarState=observation?.state;',
     'observation=null,refined=!!runtime?.surface(),lunarState=runtime?.state;',T.purity,'R36-04'],

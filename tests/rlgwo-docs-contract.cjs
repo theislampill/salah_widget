@@ -301,11 +301,27 @@ function mentions(name, tokens) {
       // resume: texture publication decodes only while presented; review: only for the same record; phase disc: truthful moonTruth labels for the receiver-independent
       // phase disc, the slot state and a limitation reported only when one exists); R0041 adds the phase-direction authority beside SalahMoonHost.capture and the
       // Moon texture publication, not the pinned block, helper, clamp or call.
-      assert.equal(digest(body),"1ed706aea368140400574d12e4320e5aae1434fe74a721e1db22b6b0db5a2bbb",'delegated native script changed');
+      // R002F-A2 addition: exact 2c native/entry pair, independently source-reviewed in
+      // FINAL-SOURCE-REVIEW.md SHA256 db16e71a91364b796bad341091aab558bbe45fdcf7dd571b9c5bc2ec4ddf70e2.
+      // The six force branches, lunar helper, wrapper, clamp and call remain unchanged.
+      // Preserve the 4e pair. No candidate can derive its own trusted body or entry pin.
+      // CSS-scope v2: same native body; independent CSS review SHA256 919fca2bd6dc49a932c84ad89f6cead7c31062099e526a35a4866a36a4c3c007.
+      // Its generated entry is admitted only after the actual builder matches this exact pin.
+      const reviewedDelegatedBodies=Object.freeze({
+        // Held-receipt/scrim V2 actual build c51061380fb5cd6292c68c82de593762d3b86cedb43dafa87fca9d855ccdf73c; native change is confined to captureCloudPublication, protected lunar owners stay exact.
+        'c082abe5c92802957c2fe2f094d97c6c0b4e55ddce69ea977c386443c812eafe':'b6705342ee2fe360f758d3e2116b5a4b59a60b53b23d045eacaa820c1893f3e6',
+        // Startup pair: source review c2f89174e7f379f2e65c094acc051ecd9faa9fd3438385fec33dc290e51e886b, actual build 32e4bdc48438c25be1a2a81a547a395f77d5482af50421882c4c5d6b70ec6814.
+        // The native delta is only the early boot class statement; protected lunar owners stay exact.
+        '5d2f56752eeed4f0853158efbca9fca61c0a97bba66ac12700e1be7972075208':'8b877881da228c22100d8b0ab5863f9e26a35a03659292c57d2e5ba66b55aaeb',
+        'b43b064bd881b670100b54e514b36264168b68df5cc4cfc6c10f58a5d02648e0':'b35a96297ccca2d29805d29b1ad2d9a2b1fb8e341eea915fc73b0eeaa0d59d5d',
+        '64fb23d631b975394a886c791ef2b137b0b56d3b9e58928cb0da00a7bb8adb53':'c1efffcc99eac8ff73d4c630a4eefa42c1ddb111945a92034ed3ad3711442130',
+        'b5eab241718c3b7af07950365528cbafb3184bc9d28ddebaf23af7899a293cb4':'b35a96297ccca2d29805d29b1ad2d9a2b1fb8e341eea915fc73b0eeaa0d59d5d'
+      });
+      assert.equal(digest(body),reviewedDelegatedBodies[digest(source)],'delegated native script changed');
       // R0034 re-bind (issue 101): entry 3a93bfc9... -> dbc77c67...; R0034 changes only bundled real-sky modules
       // (first-paint script and native-sky bundle), not the native body (ae528330 unchanged) or the pinned block.
       // R0041 candidate re-bind (issue 143): entry c2c827c7... -> 73964824... -> 1cf18db5... -> 0b5e7038... -> 429c2f83... -> 4965456b... -> 8bcf3ecb... -> 675b182c... -> 88411488... (candidate; preview-clear route) (generated from the R0041 authored sources above).
-      assert.equal(digest(source),"88411488017ea590e6b4c5a21adc143977c0907089eabb80b0cbe8f0ba18a8a1",'delegated current generated entry changed');
+      assert(Object.prototype.hasOwnProperty.call(reviewedDelegatedBodies,digest(source)),'delegated current generated entry changed');
       clampLine = clamps[0];
       eligibility = helper + '\n' + wrapper + '\n' + calls[0];
     } else if (source.includes('function lunarPresentation(')) {

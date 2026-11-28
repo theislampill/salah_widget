@@ -11,6 +11,10 @@
  const base=window.__SALAH_MOON_EMBEDDED__?(document.baseURI||'about:blank'):new URL(window.__SALAH_MOON_INLINE__?'moon/':'.',script?.src||document.baseURI).href;
  const canvas=document.createElement('canvas');canvas.width=300;canvas.height=300;
  let worker=null,url=null,disposed=false,ready=false,pending=null,accepted=null,serial=0,epoch=0,retryCount=0,clock=null,referenceScene=null,profileMode='calendar';
+ // Inert bytes from one admitted record. The hidden presenter still revokes
+ // its slot, worker epoch and light; only a fresh resume may adopt the bytes.
+ const SHORT_HIDE_MS=30000;
+ let adoptedPayload=null,parkedMoon=null;
  let timer=null,deadline=null,startFrame=null,lastError=null,stopOffline=null,upperBytes=null,calendarBytes=null,textureUp=null,waitingPreview=null;
  let initialHeadEligible=true,bootCache='force-cache',adoptions=0,publishedToken=null;
  // R0033 M1: the one recovery owner. Only the runtime starts workers (start()); at most
@@ -80,12 +84,13 @@
  // until the next successful adoption; never from the free-standing status.reason, which outlives a recovered fault.
  let faultRecord=null;
  function presenterFault(withdraw,reason){withdraw(reason);faultRecord={reason,epoch};}
- function fallback(reason){accepted=null;upperBytes=null;calendarBytes=null;textureUp=null;status.legacyFallback=false;status.quality='pending';status.visibleSource='awaiting-terrain';status.reason=reason;try{window.SalahMoonHost?.fallback();}catch(error){note(error);}detail.clear();}
+ function fallback(reason){adoptedPayload=null;accepted=null;upperBytes=null;calendarBytes=null;textureUp=null;status.legacyFallback=false;status.quality='pending';status.visibleSource='awaiting-terrain';status.reason=reason;try{window.SalahMoonHost?.fallback();}catch(error){note(error);}detail.clear();}
  function revokeInitialHead(){initialHeadEligible=false;if(window.SalahFirstPaint?.moon)window.SalahFirstPaint.moon.result=null;}
  // R0041 presenter: withdraw the record's AUTHORITY without touching what is presented (detail canvas, reveal
  // classes). Used only where a successor for the SAME identity is adopted in this same task.
- function withdrawAuthority(reason){accepted=null;upperBytes=null;calendarBytes=null;textureUp=null;status.legacyFallback=false;status.quality='pending';status.visibleSource='awaiting-terrain';status.reason=reason;}
+ function withdrawAuthority(reason){adoptedPayload=null;accepted=null;upperBytes=null;calendarBytes=null;textureUp=null;status.legacyFallback=false;status.quality='pending';status.visibleSource='awaiting-terrain';status.reason=reason;}
  function clear(reason,initialDocument=false){
+  if(reason!=='document hidden')parkedMoon=null;
   if(!initialDocument)revokeInitialHead();
   const presented=accepted?.scope??null;
   epoch++;serial++;pending=null;waitingPreview=null;clearTimeout(deadline);deadline=null;try{worker?.postMessage({kind:'cancel'});}catch(error){note(error);/* A crashed worker cannot veto withdrawal. */}status.cancelled++;
@@ -145,6 +150,7 @@
  }
  function adopt(m,record){
   const began=performance.now();
+  adoptedPayload=nativeRead?.retainOnHide===true&&m.kind!=='phase-disc'?m:null;
   detail.adopt({linear:m.surfaceLinear,calendarLinear:m.calendarLinear,coverage:m.surfaceCoverage,size:m.surfaceSize,extent:m.surfaceExtent,identity:m.physicalIdentity});
   const prefixMs=performance.now()-began;
   canvas.width=m.width;canvas.height=m.height;upperBytes=m.rgba;calendarBytes=m.calendarRgba;textureUp=null;
@@ -257,11 +263,24 @@
   if(initialRetry.state==='permanent'||initialRetry.state==='exhausted')return false;
   return initialRetry.count===0||initialRetry.epoch!==epoch||now>=initialRetry.notBefore;
  }
+ function reuseParkedMoon(s,now){
+  const saved=parkedMoon;
+  if(!saved)return;
+  if(now-saved.at>=SHORT_HIDE_MS){parkedMoon=null;return;}
+  if(s.paused)return;
+  parkedMoon=null;
+  const record={...saved.record,epoch};
+  const dt=now-saved.clock.now;
+  if(s.retainOnHide!==true||!s.initialWarranted||saved.record.epoch+1!==epoch||s.timeScale!==saved.clock.rate||
+    Math.abs((s.utcMs-saved.clock.utcMs)-dt*saved.clock.rate)>1000||!matches(record,s))return;
+  try{adopt(saved.payload,record);}catch(error){presenterFault(fallback,note(error));}
+ }
  function poll(force=false){
   if(disposed)return;const s=capture(),now=performance.now();recoverIfDue(now);
   if(!s){revokeInitialHead();if(accepted||pending)clear('invalid native lunar scene');clock=null;status.status='waiting-native';return;}
   const jump=clockDiscontinuous(s,now);
   if(jump)clear('native clock discontinuity');clock={utcMs:s.utcMs,now,rate:s.timeScale??1};
+  reuseParkedMoon(s,now);
   if(s.paused){revokeInitialHead();if(pending||accepted)clear('native paused');status.status='paused';return;}
   if((accepted&&!sameScope(accepted,s))||(pending&&!sameScope(pending,s)))clear('native lunar target changed');
   if(pending&&!matches(pending,s)){
@@ -386,7 +405,16 @@
  // the pause composes the Moon itself (owner decision 2026-11-22, G8: src/native/index.html setVis calls request() in
  // that task), so restoration never ends an event task without the successor. The frame callback below stays as the
  // backstop for a host that does not (it does nothing once a Moon is presentable).
- const visibility=()=>{if(document.hidden){clear('document hidden');status.status='paused';}else{clock=null;poll();if(!accepted)requestAnimationFrame(()=>{if(!document.hidden)presentForCompose();});}};
+ const visibility=()=>{
+  if(document.hidden){
+   if(adoptedPayload&&accepted&&clock&&profileMode==='calendar'&&!referenceScene){
+    const s=capture(),at=performance.now();
+    if(s?.retainOnHide===true&&accepted.scope===scope(s)&&phaseError(accepted,s)<=PHASE_POSITION_BUDGET&&!clockDiscontinuous(s,at))
+     parkedMoon={payload:adoptedPayload,record:accepted,at,clock};
+   }
+   clear('document hidden');status.status='paused';
+  }else{clock=null;poll();if(!accepted)requestAnimationFrame(()=>{if(!document.hidden)presentForCompose();});}
+ };
  // The handle is idempotent and refuses adoption once retired (ES21-07). It is
  // a pass-through: moon-detail.mjs stays byte-identical because it is a pinned
  // initial-receiver source (tools/build_moon.py validate_initial_sources).

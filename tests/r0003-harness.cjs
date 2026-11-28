@@ -63,7 +63,7 @@ function harness(options={}){
     setTimeout:(fn,ms=0)=>{const id=++serial;timers.set(id,{at:elapsed+Number(ms),fn});return id;},clearTimeout:id=>timers.delete(id),
     requestAnimationFrame:fn=>{const id=++serial;frames.set(id,fn);return id;},cancelAnimationFrame:id=>frames.delete(id),
     MessageChannel:class{constructor(){this.port1={close(){}};this.port2={close(){},postMessage:()=>tasks.push(()=>this.port1.onmessage())};}},
-    document,
+    document,A2_TRIAL:false,
     // Accepted calendar rendering skips unchanged text writes. Observe each valid
     // actual render at its existing lower theme consumer, after date projection.
     recordPrayerPaint:()=>paints.push({ce:nodes.get("#ce").innerHTML,at:elapsed,...state()}),

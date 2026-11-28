@@ -27,7 +27,7 @@ test('existing sky worker supplies bit-identical H1 lunar presentation and moves
  const transferred=structuredClone(result,{transfer:buffers});assert(buffers.every(b=>b.byteLength===0));
  assert.equal(transferred.raster.nativeLunarDisplayPrepared,true);
  let recalculations=0,compositions=0;
- const scope={result:transferred,request:job,physical:true,lifecycle:{current:()=>true},snapshot:()=>({weather:null}),
+ const scope={holding:false,result:transferred,request:job,physical:true,lifecycle:{current:()=>true},snapshot:()=>({weather:null}),
   nativeLunarNightPresentation(){recalculations++;throw Error('UI recomputed worker-owned lunar display');},nativeSkyPresentation,nativeAtmosphereFields,
   frame:null,job:null,status:{renders:0},compose:()=>compositions++,publish(){}};
  vm.createContext(scope);vm.runInContext(accept+'\naccept(result,1,request)',scope);
@@ -35,7 +35,7 @@ test('existing sky worker supplies bit-identical H1 lunar presentation and moves
  engine.dispose();
 });
 test('deep-night acceptance rejects an unprepared result instead of silently restoring expensive UI work',()=>{
- const scope={result:{status:'ready',raster:{physicalState:{sun:{altDeg:-25}}}},request:{options:{backgroundStepCss:8}},
+ const scope={holding:false,result:{status:'ready',raster:{physicalState:{sun:{altDeg:-25}}}},request:{options:{backgroundStepCss:8}},
   lifecycle:{current:()=>true},snapshot:()=>({}),status:{rejections:0},nativeLunarNightPresentation(){throw Error('Unexpected UI computation');}};
  vm.createContext(scope);assert.throws(()=>vm.runInContext(accept+'\naccept(result,1,request)',scope),/worker lunar display/);
 });

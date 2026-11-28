@@ -49,10 +49,23 @@ html.webfonts body{
   .c{transition:--g1 1.1s linear,--g2 1.1s linear,--g3 1.1s linear,--accent 1.1s linear,--accent2 1.1s linear,--text 1.1s linear,--glow 1.1s linear,--horizon 1.1s linear,--sunx 1.1s linear,--suny 1.1s linear,--sunvx 1.1s linear,--sunvy 1.1s linear}
 }
 
+/* A2 display decoration is independent of native emphasis and focus colours. */
+.c{
+ --decoration-accent:var(--a2-decor-accent,var(--a2-default-decor-accent,var(--accent)));
+ --decoration-accent2:var(--a2-decor-accent2,var(--a2-default-decor-accent2,var(--accent2)));
+}
+.c.a2-trial.a2-neutral-palette{
+ --a2-default-decor-accent:var(--a2-neutral-decor-accent);
+ --a2-default-decor-accent2:var(--a2-neutral-decor-accent2);
+}
+.c[data-appearance="contrast"]{--decoration-accent:var(--accent);--decoration-accent2:var(--accent2)}
+
 /* atmosphere: additive (screen) light driven by the sun's trajectory — a Mie
    forward-scatter bloom at the sun, and a Rayleigh horizon band that pools under
    the sun's azimuth (left at dawn, right at dusk). No discrete "rays": clear-sky
    scattering is smooth; shafts only read through cloud (see .godray). */
+/* Explicit neutral owner for the trial while no numerical layer can publish. */
+.c.a2-trial:not(.real-sky-preview-ready):not(.real-sky-composed){background:linear-gradient(160deg,var(--g1),var(--g2) 55%,var(--g3))}
 .atmo{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;border-radius:28px;mix-blend-mode:screen}
 /* Full-card coordinates keep obstruction registered to the same cloud pixels
    used by the sky/Moon join. The mask contributes transmission, never a second
@@ -138,9 +151,10 @@ html.webfonts body{
 .climate .heatwave{top:auto;height:42%;background:linear-gradient(0deg,rgba(255,206,150,calc(.13*var(--heat,0))),transparent 85%);mix-blend-mode:soft-light}
 /* top metadata scrim — protects the location/weather header from dissolving into the cloud
    texture; only revealed in busy weather, so clear skies stay clean (no darkening). */
-.scrim{position:absolute;top:0;left:0;right:0;height:64px;z-index:1;pointer-events:none;opacity:0;transition:opacity .9s;
+.scrim{position:absolute;top:0;left:0;right:0;height:64px;z-index:1;pointer-events:none;--weather-scrim-target:0;opacity:var(--weather-scrim-target);transition:opacity .9s;
   background:linear-gradient(180deg,rgba(8,11,20,.5),rgba(8,11,20,.2) 52%,transparent)}
-.c[data-fx=cloud] .scrim,.c[data-fx=overcast] .scrim,.c[data-fx=fog] .scrim,.c[data-fx=drizzle] .scrim,.c[data-fx=rain] .scrim,.c[data-fx=thunder] .scrim,.c[data-fx=snow] .scrim{opacity:1}
+.c[data-fx=cloud] .scrim,.c[data-fx=overcast] .scrim,.c[data-fx=fog] .scrim,.c[data-fx=drizzle] .scrim,.c[data-fx=rain] .scrim,.c[data-fx=thunder] .scrim,.c[data-fx=snow] .scrim{--weather-scrim-target:1}
+.c.a2-trial.a2-scrim-projected:not([data-appearance="contrast"]) .scrim{opacity:var(--a2-scrim-opacity);transition:none}
 
 /* sky background: stars + moon */
 .sky{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
@@ -236,6 +250,10 @@ html.webfonts body{
 .wfx .drop{position:absolute;top:19%;width:1.5px;height:14px;border-radius:2px;display:none;will-change:transform;
   background:linear-gradient(#b9dcf500,#b9dcf5cc);animation:fall linear infinite}
 .wfx .flake{position:absolute;top:19%;border-radius:50%;display:none;background:#eef4ff;box-shadow:0 0 3px #dfeaffaa;will-change:transform;animation:snowfall linear infinite}
+/* A2 trial display support. Raw weather amount, origin and lighting stay native. */
+.c.a2-trial:not(.real-sky-composed) .wfx .drop[data-a2-optical-rain-hidden]{visibility:hidden!important}
+.c.a2-trial:not(.real-sky-preview-ready):not(.real-sky-composed) .wfx .drop[data-a2-native-optical-rain-hidden],
+.c.a2-trial.real-sky-composed .wfx .drop[data-a2-refined-optical-rain-hidden]{visibility:hidden!important}
 .wfx .flash{position:absolute;inset:0;opacity:0;mix-blend-mode:screen;
   background:radial-gradient(115% 60% at 60% 9%,#eaecffe6,#c2b6ff77 26%,#9aa0ff22 44%,transparent 60%)}  /* localized on the upper cloud DECK, not the whole screen */
 .wfx .bolt{position:absolute;inset:0;width:100%;height:100%;opacity:0}
@@ -375,7 +393,7 @@ html.webfonts body{
 .arc{display:block;width:100%;height:180px;margin:0;overflow:visible}
 .foc{position:absolute;left:0;right:0;top:57.5px;text-align:center}
 .foc .cn{position:relative;top:4px;font-family:var(--font-display);font-size:30px;line-height:1.15;font-weight:600;letter-spacing:-.015em;color:var(--text);opacity:.95;margin-bottom:30.6px}
-.foc .nt{position:relative;top:4.4px;font-family:var(--font-display);font-size:46px;line-height:1;font-weight:600;letter-spacing:.005em;color:var(--accent)}
+.foc .nt{position:relative;top:4.4px;font-family:var(--font-display);font-size:46px;line-height:1;font-weight:600;letter-spacing:.005em;color:var(--decoration-accent)}
 .arc .horizon{stroke:#ffffff;stroke-opacity:.16;stroke-width:1;stroke-dasharray:2.5 5}
 /* layered arc for legibility over cloud/rain without going thick or cartoonish:
    railsh = a soft dark shadow under the WHOLE arc (separation); rail = the secondary base/future
@@ -384,28 +402,28 @@ html.webfonts body{
 .arc .railsh{fill:none;stroke:#070b16;stroke-opacity:.26;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;filter:blur(1.6px)}
 .arc .rail{fill:none;stroke:#ffffff;stroke-opacity:.3;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .arc .warmsh{fill:none;stroke:#05070f;stroke-opacity:0;stroke-width:4.4;stroke-linecap:round;stroke-linejoin:round;filter:blur(2px)}
-.arc .warm{fill:none;stroke:var(--accent);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px var(--accent))}
-.arc .warmcore{fill:none;stroke:color-mix(in srgb,var(--accent) 78%,#fff);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.arc .warm{fill:none;stroke:var(--decoration-accent);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px var(--decoration-accent))}
+.arc .warmcore{fill:none;stroke:color-mix(in srgb,var(--decoration-accent) 78%,#fff);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
 .arc .dot{fill:#ffffff;fill-opacity:.72}
-.arc .dot.next{fill:var(--accent)}
+.arc .dot.next{fill:var(--decoration-accent)}
 /* high-latitude: Fajr/Isha that are method-ESTIMATED (sun never reaches the depression angle) read as a
    hollow ring, not a solid crossing dot — honest about the adjustment. */
 .arc .dot.adj{fill-opacity:.12;stroke:#fff;stroke-opacity:.6;stroke-width:1.1;stroke-dasharray:1.6 1.6}
-.arc .dot.adj.next{stroke:var(--accent);stroke-opacity:.85}
+.arc .dot.adj.next{stroke:var(--decoration-accent);stroke-opacity:.85}
 /* Sunrise is an astronomical event, not a prayer → a clean hollow RING (solid, distinct from the dashed "estimated" style) */
 .arc .dot.ring{fill-opacity:0;stroke:#fff;stroke-opacity:.6;stroke-width:1.3}
-.arc .dot.ring.next{stroke:var(--accent);stroke-opacity:.92}
+.arc .dot.ring.next{stroke:var(--decoration-accent);stroke-opacity:.92}
 .arc .cur{fill:none;stroke:#fff;stroke-width:2.5;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.5))}
 /* bar mirrors the arc's light system: a dark inset track, then the active fill as a soft accent
    glow (box-shadow, same --accent as the arc) under a crisp gradient on top. No overflow:hidden so
    the glow can breathe and the fill keeps a rounded luminous tip. */
 .bar{position:relative;height:6px;border-radius:6px;background:#ffffff12;margin-top:16px;box-shadow:inset 0 1px 2px rgba(0,0,0,.42)}
-.bar>i{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,var(--accent),var(--accent2));box-shadow:0 0 5px color-mix(in srgb,var(--accent) 58%,transparent);transition:width .9s linear}
+.bar>i{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,var(--decoration-accent),var(--decoration-accent2));box-shadow:0 0 5px color-mix(in srgb,var(--decoration-accent) 58%,transparent);transition:width .9s linear}
 /* busy weather: deepen the dark separation and lift the accent glow a touch — elegant, not neon. */
 .c[data-fx=cloud] .arc .railsh,.c[data-fx=overcast] .arc .railsh,.c[data-fx=fog] .arc .railsh,.c[data-fx=drizzle] .arc .railsh,.c[data-fx=rain] .arc .railsh,.c[data-fx=thunder] .arc .railsh,.c[data-fx=snow] .arc .railsh{stroke-opacity:.58}
 .c[data-fx=cloud] .arc .warmsh,.c[data-fx=overcast] .arc .warmsh,.c[data-fx=fog] .arc .warmsh,.c[data-fx=drizzle] .arc .warmsh,.c[data-fx=rain] .arc .warmsh,.c[data-fx=thunder] .arc .warmsh,.c[data-fx=snow] .arc .warmsh{stroke-opacity:.5}
 .c[data-fx=cloud] .bar,.c[data-fx=overcast] .bar,.c[data-fx=fog] .bar,.c[data-fx=drizzle] .bar,.c[data-fx=rain] .bar,.c[data-fx=thunder] .bar,.c[data-fx=snow] .bar{box-shadow:inset 0 1px 2.5px rgba(0,0,0,.6)}
-.c[data-fx=cloud] .bar>i,.c[data-fx=overcast] .bar>i,.c[data-fx=fog] .bar>i,.c[data-fx=drizzle] .bar>i,.c[data-fx=rain] .bar>i,.c[data-fx=thunder] .bar>i,.c[data-fx=snow] .bar>i{box-shadow:0 0 7px color-mix(in srgb,var(--accent) 76%,transparent)}
+.c[data-fx=cloud] .bar>i,.c[data-fx=overcast] .bar>i,.c[data-fx=fog] .bar>i,.c[data-fx=drizzle] .bar>i,.c[data-fx=rain] .bar>i,.c[data-fx=thunder] .bar>i,.c[data-fx=snow] .bar>i{box-shadow:0 0 7px color-mix(in srgb,var(--decoration-accent) 76%,transparent)}
 .left{display:block;text-align:center;margin-top:3.3px;color:var(--text);font-size:17.25px;font-weight:400;line-height:1.2;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 /* countdown line reads in three roles: the time is the value (UI-mono + tabular, the
    brightest part so it's read first); "left until" is quiet connective tissue; the prayer
@@ -413,7 +431,7 @@ html.webfonts body{
    and the prayer-name system. text-shadow is inherited from .left (dark micro-rim, no glow). */
 .left .until-time{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:500;letter-spacing:-.01em;opacity:.92}
 .left .until-label{opacity:.6;font-family:var(--font-body)}   /* words stay Inter; the spaces around them inherit .left's mono so every gap is one even monospace space */
-.left .until-prayer{font-family:var(--font-display);font-weight:600;font-size:20.25px;color:var(--accent)}
+.left .until-prayer{font-family:var(--font-display);font-weight:600;font-size:20.25px;color:var(--decoration-accent)}
 
 /* prayer-times grid */
 .times{position:relative;z-index:1;display:grid;grid-template-columns:1fr;gap:6px;margin-top:9.6px}
@@ -421,6 +439,11 @@ html.webfonts body{
    High Contrast supplies an opaque-text, dark-backed readability alternative. */
 .p{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:5px 9px;border-radius:11px;background:linear-gradient(160deg,#ffffff26,#ffffff0d);border:1px solid #ffffff2e;-webkit-backdrop-filter:blur(7px) saturate(135%);backdrop-filter:blur(7px) saturate(135%);box-shadow:var(--glass);transition:opacity .3s,background .3s}
 .p.on{background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 88%,#fff),color-mix(in srgb,var(--accent) 90%,#253047));color:#211d15;border-color:var(--accent);box-shadow:var(--glass),inset 3px 0 0 var(--accent)}
+/* A2 already advances the displayed palette on its guarded preview clock.
+   Keep the next-row gradient on that same value, without a second background transition. */
+/* Keep the original NEXT-rule specificity so a simultaneous CURRENT row retains its outline. */
+:where(.c.a2-trial:not([data-appearance="contrast"])) .p.on{background:linear-gradient(160deg,color-mix(in srgb,var(--decoration-accent) 88%,#fff),color-mix(in srgb,var(--decoration-accent) 90%,#253047));border-color:var(--decoration-accent);box-shadow:var(--glass),inset 3px 0 0 var(--decoration-accent)}
+.c.a2-trial:not([data-appearance="contrast"]) .p.on{transition:opacity .3s}
 /* An opaque accent plate gives NEXT a stable identity even over a warm horizon.
    CURRENT retains its independent outline; future rows remain glass, not past. */
 .p.on b{font-weight:700}
@@ -467,7 +490,7 @@ html.webfonts body{
 .foc .cn,.left{text-shadow:0 0 1px rgba(6,10,18,.88),1px 0 1px rgba(6,10,18,.5),-1px 0 1px rgba(6,10,18,.5),0 1px 1px rgba(6,10,18,.6),0 3px 7px rgba(0,0,0,.4)}
 /* the hero time: strongest rim + depth, plus a faint accent-tinted bloom (warm by day, cool by
    night via --accent) for atmosphere — never a white glow. */
-.foc .nt{text-shadow:0 0 1px rgba(0,0,0,.95),1px 0 1px rgba(0,0,0,.6),-1px 0 1px rgba(0,0,0,.6),0 1px 1px rgba(0,0,0,.7),0 2px 3px rgba(0,0,0,.55),0 5px 13px rgba(0,0,0,.4),0 0 16px color-mix(in srgb,var(--accent) 15%,transparent)}
+.foc .nt{text-shadow:0 0 1px rgba(0,0,0,.95),1px 0 1px rgba(0,0,0,.6),-1px 0 1px rgba(0,0,0,.6),0 1px 1px rgba(0,0,0,.7),0 2px 3px rgba(0,0,0,.55),0 5px 13px rgba(0,0,0,.4),0 0 16px color-mix(in srgb,var(--decoration-accent) 15%,transparent)}
 /* tabular figures so the per-second countdown, times and dates never jitter */
 .foc .nt,.left,.tm,.d,.wt{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
 </style>
@@ -667,7 +690,7 @@ html.webfonts body{
 </div>
 
 <script src="config.js"></script>
-<script id="native-first-paint-code" data-sha256="9b60b9b5b64c8e84a112c6a82e45ce6f193a8c9f7719380a7d3faa66f6bc99c9">(function(){"use strict";
+<script id="native-first-paint-code" data-sha256="b8f4c2c78cca602c049b25a7c76a11db2a6007f3886accb59203f79ada9ae207">(function(){"use strict";
 // real-sky/core/src/time-scales.mjs
 /** Time policy: USNO TAI-UTC table, IERS Bulletin C72 (2026-07-06), NASA historical DeltaT.
  * See docs/CHECKPOINT_4.md. Numeric POSIX milliseconds cannot represent a leap-second label.
@@ -1962,6 +1985,11 @@ function nativeJob(s,physical=false){
 }
 // A numerical frame older than 30 accepted-UTC seconds is unavailable, not a current sky.
 function nativeResultCurrent(job,current){try{return job.native.identity===nativeIdentity(current)&&Number.isFinite(job.observer.utcMs)&&Math.abs(current.utcMs-job.observer.utcMs)<=30000;}catch{return false;}}
+function nativeAppearanceResultCurrent(job,current){
+ const a=current.appearance;
+ return !current.paused&&(a?.phase==='held'||a?.phase==='changing'||a?.phase==='neutralising')&&!!a.refinedBasis&&
+  nativeResultCurrent(job,{...current,...a.refinedBasis});
+}
 /** Native calendar mask removes only direct astronomical light, never atmospheric sky. */
 function nativeCalendarComposite(raster,mask=null){
  const out=new Float64Array(raster.linear.length),sky=raster.skyBackgroundLinear??raster.backgroundLinear,diffuse=raster.diffusePhysicalLinear;
@@ -2593,15 +2621,65 @@ function nativeSolarTransmission(cloudRGBA){
  * resource readiness grants no job/currentness authority. Cancellation fences
  * callbacks; disposal also releases the decoded resource cache.
  */
+// The CSS mask reference stays fixed while actual cloud transmission changes.
+// An invisible tile must be loaded under this SVG owner before it can replace
+// the active tile. Only the caller's synchronous guarded commit can reveal it.
+class NativeSolarMaskSurface{
+ constructor(card,canvas,owner){this.card=card;this.width=canvas.width;this.height=canvas.height;this.id='salah-solar-mask-'+owner;this.root=null;this.visible=null;}
+ element(tag,attributes){
+  const node=this.card.ownerDocument.createElementNS('http://www.w3.org/2000/svg',tag);
+  for(const [name,value] of Object.entries(attributes))node.setAttribute(name,value);
+  return node;
+ }
+ reference(){
+  if(!this.root){
+   this.root=this.element('svg',{width:0,height:0,'aria-hidden':'true'});
+   this.root.style.position='absolute';
+   this.mask=this.element('mask',{id:this.id,x:0,y:0,width:this.width,height:this.height,maskUnits:'userSpaceOnUse',maskContentUnits:'userSpaceOnUse','mask-type':'alpha'});
+   this.opaque=this.element('rect',{width:this.width,height:this.height,fill:'#fff'});
+   this.mask.append(this.opaque);this.root.append(this.mask);this.card.append(this.root);
+  }
+  return 'url("#'+this.id+'")';
+ }
+ stage(url){
+  this.reference();
+  const tile=this.element('image',{width:this.width,height:this.height,opacity:0,crossorigin:'anonymous'});
+  let cancel;
+  const promise=new Promise((resolve,reject)=>{
+   const fail=message=>{tile.onload=tile.onerror=null;reject(new Error(message));};
+   tile.onload=()=>{tile.onload=tile.onerror=null;resolve();};
+   tile.onerror=()=>fail('SVG solar mask load failed');
+   cancel=()=>fail('SVG solar mask load cancelled');
+   this.mask.append(tile);tile.setAttribute('href',url);
+  });
+  return {tile,promise,cancel};
+ }
+ discard(tile){if(!tile||tile===this.visible)return false;tile.remove();return true;}
+ present(tile){
+  if(tile===this.visible)return;
+  if(tile)tile.setAttribute('opacity','1');
+  this.opaque.setAttribute('opacity',tile?'0':'1');
+  const old=this.visible;this.visible=tile;this.discard(old);
+ }
+ dispose(){this.root?.remove();this.root=null;this.visible=null;}
+}
 const nativeClearSolarMask=Object.freeze({mask:'linear-gradient(#fff,#fff)',image:null});
 class NativeSolarMaskPublication{
- constructor(imageFactory=()=>new Image()){this.imageFactory=imageFactory;this.revision=0;this.pending=null;this.pendingContext=null;this.displayed=null;this.decoded=null;this.disposed=false;}
+ constructor(imageFactory=()=>new Image(),stableSurface=null){this.imageFactory=imageFactory;this.revision=0;this.pending=null;this.pendingContext=null;this.displayed=null;this.decoded=null;this.disposed=false;
+  this.surface=stableSurface?new NativeSolarMaskSurface(stableSurface.card,stableSurface.canvas,stableSurface.owner):null;
+ }
  finish(candidate,revision,commit,onError,context){
   if(this.disposed||revision!==this.revision)return;
-  this.pending=null;this.pendingContext=null;
+  this.pending=null;this.pendingContext=null;delete candidate.cancelTile;
+  if(this.decoded!==candidate)this.surface?.discard(this.decoded?.tile);
   this.decoded=candidate;
-  try{if(commit(candidate.mask,context)!==false&&revision===this.revision)this.displayed=candidate;}
-  catch(error){onError(error,context);}
+  try{
+   const css=this.surface?.reference()??candidate.mask;
+   if(commit(css,context)!==false&&revision===this.revision){
+    this.surface?.present(candidate.tile??null);
+    this.displayed=candidate;
+   }
+  }catch(error){onError(error,context);}
  }
  publish(mask,commit,onError,context){
   if(this.disposed||this.pending)return false;
@@ -2614,19 +2692,35 @@ class NativeSolarMaskPublication{
   const image=this.imageFactory(),candidate={mask,image};
   this.pending=candidate;this.pendingContext=context;
   try{
+   const url=JSON.parse(mask.slice(4,-1));
    image.crossOrigin='anonymous';
-   image.src=JSON.parse(mask.slice(4,-1));
+   image.src=url;
+   let decoded=image.decode();
+   if(this.surface){
+    if(this.surface.discard(this.decoded?.tile))this.decoded=null;
+    const staged=this.surface.stage(url);
+    candidate.tile=staged.tile;candidate.cancelTile=staged.cancel;
+    decoded=Promise.all([decoded,staged.promise]);
+   }
    // Only a genuinely changed resource owns asynchronous callbacks. Cached and
    // clear masks use stable owner handlers with their original capture context.
-   image.decode().then(()=>this.finish(candidate,revision,commit,onError,context),error=>{
+   decoded.then(()=>this.finish(candidate,revision,commit,onError,context),error=>{
     if(this.disposed||revision!==this.revision)return;
+    this.surface?.discard(candidate.tile);
     this.pending=null;this.pendingContext=null;onError(error,context);
    });
-  }catch(error){this.pending=null;this.pendingContext=null;onError(error,context);}
+  }catch(error){this.surface?.discard(candidate.tile);this.pending=null;this.pendingContext=null;onError(error,context);}
   return true;
  }
- cancel(){this.revision++;if(this.pending)this.pending.image.src='';this.pending=null;this.pendingContext=null;this.displayed=null;}
- dispose(){this.cancel();this.decoded=null;this.disposed=true;}
+ cancel(){
+  this.revision++;
+  if(this.pending){
+   this.pending.image.src='';
+   this.pending.cancelTile?.();this.surface?.discard(this.pending.tile);
+  }
+  this.pending=null;this.pendingContext=null;this.displayed=null;
+ }
+ dispose(){this.cancel();this.surface?.dispose();this.decoded=null;this.disposed=true;}
 }
 function nativeForeground(base,{cloudRGBA=null,moonRGBA=null,atmosphereLinear=null,exposure}={}){
  if(!base||base.length%3)throw new RangeError('Native linear RGB input required');
@@ -2690,7 +2784,7 @@ class NativeForegroundCapture{
  }
  capture(rows=530){
   if(!Number.isInteger(rows)||rows<1||rows>530)throw new RangeError('Native capture rows');
-  const cloudAuthority=window.SalahNativeSkyHost.reconcileClouds();
+  const cloudAuthority=window.SalahNativeSkyHost.reconcileClouds(true);
   for(const c of [this.cloud,this.moon])if(c.height!==rows)c.height=rows;
   const cloud=document.querySelector('.cloudcanvas'),photo=document.querySelector('.mphoto'),group=document.querySelector('.moon'),features=document.querySelector('.mfeatures'),card=document.querySelector('.c');
   const rect=this.canvas.getBoundingClientRect();if(!(rect.width>0&&rect.height>0))throw new Error('Native canvas has no drawable bounds');
@@ -2714,7 +2808,13 @@ class NativeForegroundCapture{
   }
   const cloudRGBA=cx.getImageData(0,0,325,rows).data;let sum=0,max=0;
   for(let i=3;i<cloudRGBA.length;i+=4){sum+=cloudRGBA[i];max=Math.max(max,cloudRGBA[i]);}
-  return {cloudRGBA,moonRGBA:mx.getImageData(0,0,325,rows).data,cloudAuthority,native:{cloudAuthority,maxCloudAlpha:max/255,meanCloudAlpha:sum/(255*325*530),moonSurface:detail?'device-resolution-owned':ready?'native-300px-backing-canvas':'unavailable',moonAlpha,cloudBuffer:cloud?{width:cloud.width,height:cloud.height}:null,maskStops:[0,.03,.24,.34,1],cloudSource:getComputedStyle(cloud).visibility}};
+  const cloudDisplayWeight=window.SalahNativeSkyHost.cloudDisplayWeight?.()??null;
+  let cloudOpticalColumns=null;
+  if(Number.isFinite(cloudDisplayWeight)&&cloudDisplayWeight>=0&&cloudDisplayWeight<1){
+    cloudOpticalColumns=new Uint8Array(325);
+    for(let i=3;i<cloudRGBA.length;i+=4){const x=((i-3)/4)%325;cloudOpticalColumns[x]=Math.max(cloudOpticalColumns[x],cloudRGBA[i]);}
+  }
+  return {cloudRGBA,moonRGBA:mx.getImageData(0,0,325,rows).data,cloudAuthority,native:{cloudAuthority,cloudDisplayWeight,cloudOpticalColumns,maxCloudAlpha:max/255,meanCloudAlpha:sum/(255*325*530),moonSurface:detail?'device-resolution-owned':ready?'native-300px-backing-canvas':'unavailable',moonAlpha,cloudBuffer:cloud?{width:cloud.width,height:cloud.height}:null,maskStops:[0,.03,.24,.34,1],cloudSource:getComputedStyle(cloud).visibility}};
  }
 }
 
@@ -2919,6 +3019,8 @@ function nativeStarPreviewRegion(preview,mask,rows){
 
 /** Immediate atmospheric owner; expensive catalogue/diffuse work stays in its
  * existing worker. A preview is never reported as a refined physical frame. */
+const rainProjectionOwners=new WeakMap(),scrimOwners=new WeakMap(),paletteOwners=new WeakMap();
+
 function startNativeSkyPreview(){
  const card=document.querySelector('.c'),host=window.SalahNativeSkyHost;
  if(!card||!host)return;
@@ -2933,7 +3035,7 @@ function startNativeSkyPreview(){
  card.prepend(canvas);own(()=>canvas.remove());
  try{
  const foreground=new NativeForegroundCapture(canvas);
- const solarPublication=new NativeSolarMaskPublication();own(()=>solarPublication.dispose());
+ const solarPublication=new NativeSolarMaskPublication(undefined,host.solarMaskTrial?{card,canvas,owner:"preview"}:null);own(()=>solarPublication.dispose());
  const background=document.createElement('canvas'),back=background.getContext('2d');background.width=325;background.height=530;
  let value=null,pendingValue=null,baseBytes=null,previewFrame=null,previousMoonBottom=0,disposed=false,lastPaint=-Infinity,raf,catalogue=window.SalahStarBootstrap??null,nativeDriven=false,catalogueRevision=0,paintedCatalogueRevision=0,catalogueRequest=0,awaiting=null,clearedReceipt=null;
  own(()=>{disposed=true;});
@@ -2941,8 +3043,43 @@ function startNativeSkyPreview(){
  // Reserve5ms of wall time inside (never beyond) the30 accepted-second fence.
  // This is admission headroom, not a guarantee under arbitrary OS stalls.
  const publicationReserveMs=5;
- const status={status:'pending',quality:'physical-background-preview',utcMs:null,reason:null,draws:0,publicationReserveMs,deadlineRetries:0,deadlineMisses:[]};
- const publishable=(next,s)=>nativeResultCurrent(next.job,s)&&Math.abs(s.utcMs-next.utcMs)+publicationReserveMs*Math.abs(s.timeScale??1)<=30000;
+ // Only the displayed refined owner can request/consume this private slot.
+ // No staging effect writes the visible preview, lunar join or shared mask.
+ let stagedHandoff=null,joiningPreview=null,displayedBackground=null,previewTransition=null,neutralReturnSeed=null,weatherReturn=null,outgoingScrim=null;
+ const foregroundBudgetMs=200,previewRepaintMs=100;
+ const status={status:'pending',quality:'physical-background-preview',utcMs:null,reason:null,draws:0,publicationReserveMs,deadlineRetries:0,deadlineMisses:[],blend:null};
+ // The ordinary source remains authoritative. Only the background that is
+ // actually displayed can use the scene's existing display-only permission.
+ function heldBackground(next,s){
+  return !!next&&next===displayedBackground&&s.a2Trial===true&&
+   performance.now()<Math.min(s.appearance?.deadline,previewTransition?.deadline??Infinity)&&
+   catalogueRevision===paintedCatalogueRevision&&canvas.style.visibility==='visible'&&
+   card.classList.contains('real-sky-preview-ready')&&!card.classList.contains('real-sky-composed')&&
+   nativeAppearanceResultCurrent(next.job,s);
+ }
+ function currentPreview(next,s,allowHeld=false){
+  return nativeResultCurrent(next.job,s)||(allowHeld&&heldBackground(next,s));
+ }
+ const publishable=(next,s,allowHeld=false)=>currentPreview(next,s,allowHeld)&&Math.abs(s.utcMs-next.utcMs)+publicationReserveMs*Math.abs(s.timeScale??1)<=30000;
+ function returnInputsCurrent(plan,s){
+  return s.a2Trial===true&&!s.paused&&s.sceneIdentity===plan.sceneIdentity&&s.generation===plan.generation&&
+   !!s.weather&&host.weatherRenewal?.()?.identity===plan.admissionIdentity&&
+   (!('acceptedUtcMs' in plan)||Math.abs((s.utcMs-plan.acceptedUtcMs)-(performance.now()-plan.observedAt))<=1000)&&
+   publishable(plan.neutral,host.capture(false,true));
+ }
+ function blendCurrent(blend,s){
+  if(!blend)return true;
+  if(performance.now()>=blend.plan.deadline)return false;
+  if(blend.plan===weatherReturn)return returnInputsCurrent(weatherReturn,s)&&publishable(blend.target,s);
+  return blend.plan===previewTransition&&publishable(blend.target,s);
+ }
+ function displayFrame(next,blend){
+  return {preview:true,raster:blend?.result.raster??next.raster,current(){
+   const join=joiningPreview?.next===next?joiningPreview:null,s=host.capture(false);
+   return currentPreview(next,s,!join||join.held)&&blendCurrent(blend,s)&&
+    (!join?.foregroundLease||!foregroundIssue(join.foregroundLease));
+  }};
+ }
  function missed(next,reason,current=host.capture(false)){
   status.deadlineMisses.push({reason,originalUtcMs:next.utcMs,acceptedUtcMs:current.utcMs,ageMs:Math.abs(current.utcMs-next.utcMs),at:performance.now()});
   if(status.deadlineMisses.length>8)status.deadlineMisses.shift();return false;
@@ -2959,7 +3096,118 @@ function startNativeSkyPreview(){
  // R0041: the preview withdraws only the Moon detail it owns (the presenter's clearFor). A disc the refined sky composed
  // stays: hiding it left an empty slot under .real-sky-composed (contract section 11.10). all=true (awaiting input:
  // no sky owner is current) keeps the historical full withdrawal, as does a detail handle without clearFor.
- function clear(reason,all=false){clearedReceipt=host.reconcileClouds();solarPublication.cancel();pendingValue=null;if(!card.classList.contains('real-sky-composed'))card.style.removeProperty('--native-sun-cloud-mask');value=null;previewFrame=null;const d=window.SalahMoonDetail;if(all||!d?.clearFor)window.SalahMoonDetail?.clear();else d.clearFor('atmospheric-preview');retireFirstPaint();status.status='pending';status.retained=false;status.reason=reason;card.classList.remove('real-sky-preview-ready');canvas.style.visibility='hidden';}
+ // The trial withholds only drops whose origin column has no displayed
+ // cloud support. Native factual flags, rate, depth and light remain owners.
+ function projectRainColumns(columns){
+  const owner=rainProjectionOwners.get(card);
+  if(window.SalahSkyPreview!==preview&&(columns||owner!==preview))return;
+  if(!columns&&!owner)return;
+  for(const drop of card.querySelectorAll('.wfx .drop')){
+   const left=Number.parseFloat(drop.style.left);
+   const x=Math.min(canvas.width-1,Math.max(0,Math.floor((Number.isFinite(left)?left:50)*canvas.width/100)));
+   drop.toggleAttribute('data-a2-optical-rain-hidden',!!columns&&!columns[x]);
+  }
+  if(columns)rainProjectionOwners.set(card,preview);
+  else rainProjectionOwners.delete(card);
+ }
+ function withdrawOpticalCloud(columns=null){
+  projectRainColumns(columns);
+  if(status.composition?.opticalCloud)status.composition.opticalCloud=null;
+ }
+ function readScrim(){
+  if(card.dataset?.appearance==='contrast')return null;
+  const scrim=card.querySelector('.scrim');
+  if(!scrim)return null;
+  const style=getComputedStyle(scrim),opacity=Number(style.opacity),target=Number.parseFloat(style.getPropertyValue('--weather-scrim-target'));
+  return Number.isFinite(opacity)&&Number.isFinite(target)?{opacity,target}:null;
+ }
+ function publishScrim(opacity){
+  const owner=scrimOwners.get(card);
+  if(window.SalahSkyPreview!==preview&&(opacity!==null||owner!==preview))return;
+  if(card.dataset?.appearance==='contrast')opacity=null;
+  if(opacity===null){
+   if(!owner)return;
+   card.style.removeProperty('--a2-scrim-opacity');
+   card.classList.remove('a2-scrim-projected');
+   scrimOwners.delete(card);
+  }else{
+   card.style.setProperty('--a2-scrim-opacity',String(opacity));
+   card.classList.add('a2-scrim-projected');
+   scrimOwners.set(card,preview);
+  }
+ }
+ function outgoingScrimCurrent(plan,s){
+  return !!plan&&!s.weather&&plan.owner===value&&s.sceneIdentity===plan.sceneIdentity&&s.generation===plan.generation&&
+   performance.now()<plan.deadline&&heldBackground(plan.owner,s)&&card.dataset?.appearance!=='contrast';
+ }
+ function retireOutgoingScrim(){
+  const prior=outgoingScrim;outgoingScrim=null;
+  if(!prior||scrimOwners.get(card)!==preview)return;
+  const node=card.querySelector('.scrim'),style=node?.style;
+  if(!style){publishScrim(null);return;}
+  // Run only before a fresh foreground preparation or while withdrawing its
+  // old owner. Never add a style flush after the final foreground-age fence.
+  // Pending variable substitution can leave every longhand empty in CSSOM.
+  // Restore its authored shorthand first, then any explicit longhand values.
+  const properties=['transition','transition-property','transition-duration','transition-delay','transition-timing-function','transition-behavior'];
+  const previous=properties.map(key=>[key,style.getPropertyValue(key),style.getPropertyPriority(key)]);
+  try{
+   style.setProperty('transition','none','important');
+   publishScrim(null);
+   // Establish the ordinary target under transition:none, so restoration does
+   // not create a second fade after the original display deadline.
+   getComputedStyle(node).opacity;
+  }finally{
+   style.removeProperty('transition');
+   for(const [key,value,priority] of previous)if(value)style.setProperty(key,value,priority);
+  }
+ }
+ function readPalette(){
+  if(card.dataset?.appearance==='contrast')return null;
+  const style=getComputedStyle(card),native=card.style;
+  const read=(source,keys)=>keys.map(key=>source.getPropertyValue(key).trim());
+  const displayed=read(style,['--decoration-accent','--decoration-accent2']);
+  const ordinary=read(style,['--a2-default-decor-accent','--a2-default-decor-accent2']);
+  const base=read(style,['--accent','--accent2']);
+  const current=read(native,['--accent','--accent2']);
+  const neutral=read(native,['--a2-neutral-decor-accent','--a2-neutral-decor-accent2']);
+  if(!displayed.every(Boolean)||!base.every(Boolean)||!current.every(Boolean)||!neutral.every(Boolean))return null;
+  return {displayed,ordinary:ordinary.every(Boolean)?ordinary:base,current,neutral};
+ }
+ function mixDecoration(from,to,progress){
+  return from.map((color,i)=>'color-mix(in srgb, '+color+' '+(100*(1-progress))+'%, '+to[i]+')');
+ }
+ function publishPalette(colors){
+  const owner=paletteOwners.get(card);
+  if(window.SalahSkyPreview!==preview&&(colors!==null||owner!==preview))return;
+  if(card.dataset?.appearance==='contrast')colors=null;
+  if(colors===null&&!owner)return;
+  const keys=['--a2-decor-accent','--a2-decor-accent2'];
+  if(colors===null){
+   for(const key of keys)card.style.removeProperty(key);
+   paletteOwners.delete(card);
+  }else{
+   for(let i=0;i<keys.length;i++)card.style.setProperty(keys[i],colors[i]);
+   paletteOwners.set(card,preview);
+  }
+ }
+ function clear(reason,all=false,keepReturn=false,keepCurrentPreparation=false){stagedHandoff=null;retireOutgoingScrim();clearedReceipt=host.reconcileClouds();
+  // Retiring an expired display need not cancel a separate ordinary candidate.
+  // It keeps no displayed pixels or lease: its original capture and every
+  // publication guard still decide whether the first decode can commit.
+  const prepared=keepCurrentPreparation&&!all&&!keepReturn?solarPublication.pendingContext:null;
+  const current=prepared?host.capture(false):null;
+  const retainPrepared=!!prepared&&!disposed&&!card.classList.contains('real-sky-composed')&&
+   !prepared.staging&&!prepared.held&&!prepared.blend&&prepared.next===pendingValue&&
+   prepared.revision===catalogueRevision&&!!prepared.foregroundLease&&!foregroundIssue(prepared.foregroundLease)&&
+   current.a2Trial===true&&!current.paused&&publishable(prepared.next,current)&&host.cloudsCurrent(prepared.capture.cloudAuthority);
+  withdrawOpticalCloud(keepReturn&&(weatherReturn?.postCutoff||weatherReturn?.cloudFromWeight<1)?[]:null);
+  publishScrim(keepReturn?weatherReturn?.scrimFrom??null:null);
+  publishPalette(keepReturn?weatherReturn?.paletteFrom??null:null);
+  if(!retainPrepared&&(!keepReturn||solarPublication.pendingContext?.blend?.plan!==weatherReturn)){solarPublication.cancel();pendingValue=null;}
+  if(!keepReturn)weatherReturn=null;
+  neutralReturnSeed=null;
+  if(!card.classList.contains('real-sky-composed'))card.style.removeProperty('--native-sun-cloud-mask');value=null;displayedBackground=null;previewTransition=null;previewFrame=null;const d=window.SalahMoonDetail;if(all||!d?.clearFor)window.SalahMoonDetail?.clear();else d.clearFor('atmospheric-preview');retireFirstPaint();status.status='pending';status.retained=false;status.blend=null;status.reason=reason;card.classList.remove('real-sky-preview-ready');canvas.style.visibility='hidden';}
  // R0034 (ISM-SKY-017) awaiting-input is a state with one entry. Entry runs the
  // full withdrawal once. Re-entry (every frame while there are no coordinates, or
  // while paused) repeats an effect only when its own input changed: the cloud
@@ -2978,20 +3226,63 @@ function startNativeSkyPreview(){
   if(mark.detail&&(mark.detail!==awaiting.detail||mark.renders===undefined||mark.renders!==awaiting.renders||mark.visible!==false)){mark.detail.clear();Object.assign(awaiting,detailMark());}
   if(window.SalahFirstPaint)retireFirstPaint();
  }
- function prepareForeground(){
+ function viewport(){
+  const {left,top,width,height}=canvas.getBoundingClientRect();
+  return [left,top,width,height];
+ }
+ function foregroundIssue({bounds,capturedAt}){
+  if(!viewport().every((value,i)=>value===bounds[i]))return 'preview geometry changed before publication';
+  const age=performance.now()-capturedAt;
+  return age>=0&&age<=foregroundBudgetMs?null:'prepared foreground too old';
+ }
+ function prepareForeground(staging=false,opticalWeight=null){
+  // Start the foreground clock before reading any part of the staged sample.
+  const foregroundLease=staging?{capturedAt:performance.now(),bounds:viewport()}:null;
+  if(foregroundLease&&(!(foregroundLease.bounds[2]>0)||!(foregroundLease.bounds[3]>0)))throw new Error('Preview canvas has no drawable bounds');
   const bottom=foreground.bottom(),rows=nativeForegroundRows(530,bottom,previousMoonBottom),capture=foreground.capture(rows);
   let mask=null;
   if(catalogue){
    const disc=document.querySelector('.moon-mask-disc'),matrix=disc?.getScreenCTM();
    if(matrix&&disc.classList.contains('mask-on')&&+getComputedStyle(disc).opacity>0){const r=canvas.getBoundingClientRect();mask=nativeDiscMask(325,rows,{left:r.left,top:r.top,width:r.width,height:r.height*rows/530},matrix,Number(disc.getAttribute('r')));}
   }
-  return {bottom,rows,capture,mask,solarMask:foreground.prepareSolarMask(capture.cloudRGBA,rows)};
+  // The same straight-alpha capture supplies both cloud composition and
+  // inverse spatial solar transmission. The raw owner is never modified.
+  let cloudRGBA=capture.cloudRGBA,opticalCloud=null;
+  const nativeOpticalWeight=capture.native.cloudDisplayWeight;
+  const nativeOptical=Number.isFinite(nativeOpticalWeight)&&nativeOpticalWeight>=0&&nativeOpticalWeight<1;
+  if(opticalWeight!==null||nativeOptical){
+   if(opticalWeight!==null)cloudRGBA=cloudRGBA.slice();
+   const width=canvas.width,columnAlpha=new Uint8Array(width);
+   for(let y=0;y<rows;y++){
+    for(let x=0;x<width;x++){
+     const alpha=(y*width+x)*4+3;
+     if(opticalWeight!==null)cloudRGBA[alpha]*=opticalWeight;
+     columnAlpha[x]=Math.max(columnAlpha[x],cloudRGBA[alpha]);
+    }
+   }
+   opticalCloud={weight:opticalWeight??nativeOpticalWeight,columnAlpha};
+  }
+  return {bottom,rows,capture,cloudRGBA,opticalCloud,mask,foregroundLease,
+   solarMask:foreground.prepareSolarMask(cloudRGBA,rows)};
  }
- function retryPreview(retried){if(!retried){status.deadlineRetries++;update(true);}else clear(status.deadlineMisses.at(-1)?.reason??'preview deadline');return false;}
+ function retryPreview(retried,staging=false){
+  if(staging)return false;
+  if(!retried){status.deadlineRetries++;update(true);}
+  else{
+   const s=host.capture(false),reason=status.deadlineMisses.at(-1)?.reason??'preview deadline';
+   if(s.a2Trial&&value&&!s.paused&&publishable(value,s,true)&&host.cloudsCurrent(status.composition?.cloudAuthority))retain(reason,s);
+   else clear(reason);
+  }
+  return false;
+ }
  function paintFailed(e,next,retried){
+   // A rejected mask can supersede decoration without revoking the old
+   // background's separate appearance permission. Charge cleanup before the
+   // retention decision captures its current owner and age.
+   if(outgoingScrim&&!outgoingScrimCurrent(outgoingScrim,host.capture(false)))retireOutgoingScrim();
    if(disposed||card.classList.contains('real-sky-composed'))return;
    const reason=String(e.message??e);
-    if(value){const retained=host.capture(false);if(!retained.paused&&publishable(value,retained)&&host.cloudsCurrent(status.composition?.cloudAuthority))retain(reason,retained);else{missed(value,'preview exception lacks currentness headroom: '+reason,retained);clear(reason);retryPreview(retried);}}
+    if(value){const retained=host.capture(false);if(!retained.paused&&publishable(value,retained,true)&&host.cloudsCurrent(status.composition?.cloudAuthority))retain(reason,retained);else{missed(value,'preview exception lacks currentness headroom: '+reason,retained);clear(reason);retryPreview(retried);}}
     else{
      const retained=host.capture(false);
      if(!retainFirstPaint(reason,retained)){
@@ -3000,57 +3291,283 @@ function startNativeSkyPreview(){
      }
     }
  }
- function rejectPreview(error,prepared){paintFailed(error,prepared.next,prepared.retried);}
+ function displayedBlendCurrent(){
+  return !status.blend||(previewFrame?.current()&&host.cloudsCurrent(status.composition?.cloudAuthority));
+ }
+ function withdrawInvalidBlend(){
+  if(!disposed&&!card.classList.contains('real-sky-composed')&&!displayedBlendCurrent()){
+   const keepReturn=!!weatherReturn&&performance.now()<weatherReturn.deadline&&returnInputsCurrent(weatherReturn,host.capture(false));
+   const expired=Number.isFinite(status.blend?.deadline)&&performance.now()>=status.blend.deadline;
+   clear('displayed preview blend authority lost',false,keepReturn,expired);
+  }
+ }
+ function preparationFailed(error){status.handoffPreparation={at:performance.now(),reason:String(error?.message??error)};}
+ function rejectPreview(error,prepared){
+  if(prepared.staging)preparationFailed(error);
+  else{
+   try{paintFailed(error,prepared.next,prepared.retried);}
+   finally{withdrawInvalidBlend();}
+  }
+ }
  function publishPreview(solarMask,prepared){
-  const {next,pixels,base,image,revision,retried,bottom,rows,capture}=prepared;
+  try{return writePreview(solarMask,prepared);}
+  finally{if(!prepared.staging)withdrawInvalidBlend();}
+ }
+ function writePreview(solarMask,prepared){
+  const {next,pixels,base,image,revision,retried,bottom,rows,capture,opticalCloud,foregroundLease,staging,commit,held,blend,settledNeutralSeed}=prepared;
+    // A failed decode can observe supersession before the next present. Retire
+    // only the invalid style owner here, before any foreground-age check; any
+    // synchronous retirement cost is still charged to the prepared snapshot.
+    if(!staging&&outgoingScrim&&!outgoingScrimCurrent(outgoingScrim,host.capture(false)))retireOutgoingScrim();
     if(pendingValue===next)pendingValue=null;
-    if(disposed||card.classList.contains('real-sky-composed')||catalogueRevision!==revision)return false;
-    if(!host.cloudsCurrent(capture.cloudAuthority)){missed(next,'preview cloud authority superseded during mask decode');return retryPreview(retried);}
+    if(disposed||card.classList.contains('real-sky-composed')!==!!staging||catalogueRevision!==revision)return false;
+    const foregroundProblem=foregroundLease?foregroundIssue(foregroundLease):null;
+    if(foregroundProblem){
+     missed(next,foregroundProblem);
+     return held&&!publishable(next,host.capture(false),true)?retryPreview(retried,staging):false;
+    }
+    if(!host.cloudsCurrent(capture.cloudAuthority)){missed(next,'preview cloud authority superseded during mask decode');return retryPreview(retried,staging);}
     const accepted=host.capture(false);
-    if(accepted.paused||!publishable(next,accepted)){
-     missed(next,'preview superseded during mask decode',accepted);return retryPreview(retried);
+    if(!blendCurrent(blend,accepted))return missed(next,'preview blend target superseded during mask decode',accepted);
+    if(accepted.paused||!publishable(next,accepted,held)||staging&&!accepted.a2Trial){
+     missed(next,'preview superseded during mask decode',accepted);return retryPreview(retried,staging);
+    }
+    if(blend?.neutralReturnSeed&&!(Number.isFinite(capture.native.cloudDisplayWeight)&&capture.native.cloudDisplayWeight>=0&&capture.native.cloudDisplayWeight<=1))
+     return missed(next,'preview neutral endpoint lacks a completed cloud raster scalar',accepted);
+    if(staging&&!commit){
+     stagedHandoff={solarMask,prepared};
+     return true;
     }
      // Finish the fallible lunar join before replacing the displayed background
      // or its identity. A failed candidate must not be called a retained frame.
-     const nextFrame=pixels||!previewFrame?{preview:true,raster:next.raster,current:()=>nativeResultCurrent(next.job,host.capture(false))}:previewFrame;
-     window.SalahMoonDetail?.compose(nextFrame,encodeNativeFrame);
-    const published=host.capture(false);
-     if(published.paused||!publishable(next,published)){
-     missed(next,'preview final publication lacks currentness headroom',published);clear('preview final publication expired');return retryPreview(retried);
+     const nextFrame=pixels||!previewFrame?displayFrame(next,blend):previewFrame;
+     joiningPreview={next,foregroundLease,held};
+     try{window.SalahMoonDetail?.compose(nextFrame,encodeNativeFrame);}
+     finally{joiningPreview=null;}
+    let published=host.capture(false);
+     if(published.paused||!publishable(next,published,held)||!blendCurrent(blend,published)){
+     missed(next,'preview final publication lacks currentness headroom',published);if(!staging)clear('preview final publication expired');return retryPreview(retried,staging);
     }
-     if(!host.cloudsCurrent(capture.cloudAuthority)){missed(next,'preview cloud authority superseded during detail composition');return retryPreview(retried);}
+     if(!host.cloudsCurrent(capture.cloudAuthority)){missed(next,'preview cloud authority superseded during detail composition');return retryPreview(retried,staging);}
+     const writesNeutral=!!blend?.neutralReturnSeed||!blend&&!published.weather&&!!(settledNeutralSeed||neutralReturnSeed);
+     const writesReturn=!!blend&&blend.plan===weatherReturn;
+     // CSS may move while an asynchronous mask decodes. Only the guarded
+     // visible commit can seed a later decoration from the actual opacity.
+     const scrim=writesNeutral||writesReturn||held?readScrim():null;
+     const palette=writesNeutral||writesReturn?readPalette():null;
+     // Decoration and its withdrawal can spend original deadline headroom.
+     // Resolve invalid old styling before the final viewport/age observation.
+     if(!staging&&outgoingScrim&&!outgoingScrimCurrent(outgoingScrim,host.capture(false)))retireOutgoingScrim();
+     let finalForegroundProblem=foregroundLease?foregroundIssue(foregroundLease):null;
+     published=host.capture(false);
+     const publicationProblem=published.paused||!publishable(next,published,held)||!blendCurrent(blend,published)?
+      'preview final publication expired during decoration':!host.cloudsCurrent(capture.cloudAuthority)?
+      'preview cloud authority superseded during decoration':null;
+     if(publicationProblem){
+      missed(next,publicationProblem,published);
+      if(!staging)clear(publicationProblem);
+      return false;
+     }
+     // Include the final currentness capture as well as the earlier style work
+     // in the same first-read budget; no further style read precedes this write.
+     if(foregroundLease){const age=performance.now()-foregroundLease.capturedAt;
+      if(!(age>=0&&age<=foregroundBudgetMs))finalForegroundProblem??='prepared foreground too old';}
+     if(finalForegroundProblem){
+      missed(next,finalForegroundProblem,published);
+      if(held){
+       const current=host.capture(false);
+       if(!publishable(next,current,true)||!displayedBlendCurrent()||!host.cloudsCurrent(status.composition?.cloudAuthority))return retryPreview(retried,staging);
+       // A guarded lunar join can withdraw its own candidate. Restore the
+       // still-eligible displayed detail before returning from this task.
+       window.SalahMoonDetail?.compose(previewFrame,encodeNativeFrame);
+      }
+      return false;
+     }
+     // Only a completed, actually captured contribution can establish the
+     // outgoing endpoint. Never reinterpret a missing scalar as full opacity.
+     const cloudWeight=capture.native.cloudDisplayWeight;
+     let nextOutgoingScrim=null;
+     if(held&&!published.weather&&scrim&&Number.isFinite(cloudWeight)&&cloudWeight>=0&&cloudWeight<=1){
+      const previous=outgoingScrimCurrent(outgoingScrim,published)?outgoingScrim:null;
+      const deadline=Math.min(published.appearance.deadline,previewTransition?.deadline??Infinity,previous?.deadline??Infinity);
+      if(previous)nextOutgoingScrim={...previous,deadline,opacity:previous.startOpacity*Math.min(1,cloudWeight/previous.startWeight)};
+      else if(cloudWeight>0)nextOutgoingScrim={owner:next,sceneIdentity:published.sceneIdentity,generation:published.generation,
+       deadline,startOpacity:scrim.opacity,startWeight:cloudWeight,opacity:scrim.opacity};
+     }
+     let projectedPalette=null;
+     if(palette&&blend?.neutralReturnSeed){
+      // The outgoing source is the actual last displayed decoration before
+      // this numerical pending transition first commits.
+      const start=blend.plan.paletteStart??(blend.plan.paletteStart=palette.displayed);
+      projectedPalette=mixDecoration(start,palette.neutral,blend.weight);
+     }else if(palette&&writesReturn&&blend.plan.paletteFrom){
+      projectedPalette=mixDecoration(blend.plan.paletteFrom,palette.current,blend.progress);
+     }
      // The decoded mask, immutable foreground and completed detail commit in
      // one turn. Until here the previous background and ownership stay intact.
      if(pixels)ctx.putImageData(pixels,0,0);
      ctx.putImageData(image,0,0);card.style.setProperty('--native-sun-cloud-mask',solarMask);
-     previousMoonBottom=bottom;previewFrame=nextFrame;value=next;baseBytes=base;if(pixels)paintedCatalogueRevision=revision;
-     Object.assign(status,{status:'ready',quality:next.quality,retained:false,utcMs:next.utcMs,native:next.native,solarAltitudeDeg:next.raster.physicalState.sun.altDeg,display:next.raster.displayPresentation,diagnostics:next.diagnostics,catalogue:next.raster.starPreview??null,reason:null});
+     previousMoonBottom=bottom;previewFrame=nextFrame;value=next;displayedBackground=next;
+     if(!blend)baseBytes=base;
+     else if(blend.plan===weatherReturn)baseBytes=weatherReturn.prepared.pixels.data;
+     if(pixels)paintedCatalogueRevision=revision;
+     const retained=!!held&&!nativeResultCurrent(next.job,published);
+     Object.assign(status,{status:'ready',quality:next.quality,retained,blend:blend?{weight:blend.weight,deadline:blend.plan.deadline,targetUtcMs:blend.target.utcMs}:null,utcMs:next.utcMs,native:next.native,solarAltitudeDeg:next.raster.physicalState.sun.altDeg,display:next.raster.displayPresentation,diagnostics:next.diagnostics,catalogue:next.raster.starPreview??null,reason:null});
+    if(nextOutgoingScrim)outgoingScrim=nextOutgoingScrim;
+    if(blend?.neutralReturnSeed)neutralReturnSeed={...blend.neutralReturnSeed,neutral:blend.target,fraction:blend.weight,
+     cloudFromWeight:capture.native.cloudDisplayWeight,scrimFrom:nextOutgoingScrim?.opacity??scrim?.opacity??null,paletteFrom:projectedPalette??palette?.displayed??null};
+    else if(!blend&&!published.weather){
+     const seed=settledNeutralSeed??neutralReturnSeed;
+     neutralReturnSeed=seed?{...seed,neutral:next,fraction:1,cloudFromWeight:0,scrimFrom:scrim?.opacity??null,paletteFrom:palette?.ordinary??null}:null;
+    }
+    else neutralReturnSeed=null;
+    if(!blend&&next===weatherReturn?.prepared?.next)weatherReturn=null;
+    projectRainColumns(opticalCloud?.columnAlpha??null);
+    const scrimProjection=writesReturn&&blend.plan.scrimFrom!==null&&scrim?
+     blend.plan.scrimFrom+(scrim.target-blend.plan.scrimFrom)*blend.progress:
+     held&&outgoingScrimCurrent(outgoingScrim,published)?outgoingScrim.opacity:null;
+    publishScrim(scrimProjection);
+    publishPalette(projectedPalette);
     canvas.style.visibility='visible';retireFirstPaint();card.classList.add('real-sky-preview-ready');
-    status.publication={utcMs:published.utcMs,ageMs:published.utcMs-next.utcMs,at:performance.now()};
-    status.composition={...capture.native,updatedRows:rows,atmosphere:'foreground path retained',cloudApplications:1};status.draws++;lastPaint=performance.now();return true;
+    status.publication={utcMs:published.utcMs,ageMs:published.utcMs-next.utcMs,at:performance.now(),...(retained?{retained:true,source:'weather-appearance'}:{})};
+    status.composition={...capture.native,updatedRows:rows,atmosphere:'foreground path retained',cloudApplications:1,opticalCloud};status.draws++;lastPaint=performance.now();return true;
  }
- function paint(next=value,pixels=null,prepared=null,retried=false){
+ function paint(next=value,pixels=null,prepared=null,retried=false,staging=false,held=false,blend=null){
   if(!next||disposed)return;
-  const current=host.capture(false);if(current.paused||!nativeResultCurrent(next.job,current))return missed(next,'preview target changed, hidden or expired',current);
+  const current=host.capture(false);if(current.paused||!currentPreview(next,current,held))return missed(next,'preview target changed, hidden or expired',current);
   const revision=catalogueRevision;
 
   try{
-   prepared=prepared??prepareForeground();
-   const {bottom,rows,capture,mask,solarMask}=prepared,base=pixels?pixels.data:baseBytes;
+   prepared=prepared??prepareForeground(staging||held);
+   const {bottom,rows,capture,cloudRGBA,mask,solarMask}=prepared,base=pixels?pixels.data:baseBytes;
    let region=base.subarray(0,325*rows*4);
-   if(next.raster.starPreview)region=nativeStarPreviewRegion(next,mask,rows);
-   const bytes=nativeCloudDisplayFrame(region,capture.cloudRGBA,capture.moonRGBA);
-   if(!nativeResultCurrent(next.job,host.capture(false)))return missed(next,'preview superseded during cloud composition');
+   const shown=blend?.result??next;
+   if(shown.raster.starPreview)region=nativeStarPreviewRegion(shown,mask,rows);
+   const bytes=nativeCloudDisplayFrame(region,cloudRGBA,capture.moonRGBA);
+   const composed=host.capture(false);
+   if(!currentPreview(next,composed,held)||!blendCurrent(blend,composed))
+    return missed(next,'preview superseded during cloud composition',composed);
    const image=new ImageData(bytes,325,rows);
    pendingValue=next;
    // The existing foreground record owns immutable publication inputs. Stable
    // handlers avoid new functions when the decoded mask is reused.
    prepared.next=next;prepared.pixels=pixels;prepared.base=base;prepared.image=image;
-   prepared.revision=revision;prepared.retried=retried;
+   prepared.revision=revision;prepared.retried=retried;prepared.staging=staging;prepared.held=held;prepared.blend=blend;
    solarPublication.publish(solarMask,publishPreview,rejectPreview,prepared);
-  }catch(e){paintFailed(e,next,retried);}
+  }catch(e){if(staging)preparationFailed(e);else paintFailed(e,next,retried);}
  }
- function update(retried=false){
+ function prepareNumericalPreview(forceFresh=false){
+  const anchor=host.capture().solarAnchor,fresh=host.capture(false);
+  const first=forceFresh?null:window.SalahFirstPaint?.value;
+  let next=first&&nativeResultCurrent(first.job,fresh)?first:renderNativeBackgroundPreview({...fresh,solarAnchor:anchor});
+  if(!nativeResultCurrent(next.job,host.capture(false))){missed(next,'preview superseded before publication');return null;}
+  const image=new ImageData(next.rgba??encodeNativeFrame(next.raster.linear,next.raster.effectiveExposure),next.raster.width,next.raster.height);
+  // The ordinary raster is already at the card footprint. Preserve its
+  // encoded bytes directly; a canvas upload/readback adds no information.
+  // Accelerated-clock rasters still use the existing resampling path.
+  let pixels=image;
+  if(image.width!==325||image.height!==530){
+   const tile=document.createElement('canvas');tile.width=image.width;tile.height=image.height;tile.getContext('2d').putImageData(image,0,0);
+   back.drawImage(tile,0,0,325,530);pixels=back.getImageData(0,0,325,530);
+  }
+  if(catalogue&&!next.raster.starPreview){const stars=catalogue.render(next.job,next.raster.physicalState,{background:pixels.data,exposure:next.raster.effectiveExposure});next=joinNativeStarPreview(next,pixels.data,stars);pixels=new ImageData(next.rgba,325,530);}
+  if(!nativeResultCurrent(next.job,host.capture(false))){missed(next,'preview superseded during display preparation');return null;}
+  return {next,pixels};
+ }
+ function blendBackdrop(outgoing,target,weight){
+  const a=outgoing.raster,b=target.raster;
+  if(a.width!==canvas.width||a.height!==canvas.height||b.width!==canvas.width||b.height!==canvas.height)return null;
+  const ae=a.effectiveExposure??1,be=b.effectiveExposure??1,exposure=ae*(1-weight)+be*weight;
+  const oldGas=a.skyBackgroundLinear??a.backgroundLinear??a.linear,newGas=b.skyBackgroundLinear??b.backgroundLinear??b.linear;
+  if(oldGas.length!==newGas.length)return null;
+  const gas=new Float64Array(newGas.length),oldScale=ae*(1-weight)/exposure,newScale=be*weight/exposure;
+  for(let i=0;i<gas.length;i++)gas[i]=oldGas[i]*oldScale+newGas[i]*newScale;
+  const rgba=encodeNativeFrame(gas,exposure);
+  const raster={...b,linear:gas,backgroundLinear:gas,skyBackgroundLinear:gas,effectiveExposure:exposure,starPreview:null};
+  const blend={...target,raster,rgba};
+  // At every weight use the successor's single current stellar field, with the
+  // same exposure as the mixed atmosphere and the same lunar foreground join.
+  return b.starPreview?joinNativeStarPreview(blend,rgba,{linear:b.stellarLinear,diagnostics:b.starPreview}):blend;
+ }
+ function pendingNeutralSoon(a){
+  return a?.phase==='held'&&Number.isFinite(a.pendingTransitionAt)&&
+   performance.now()>=a.pendingTransitionAt-previewRepaintMs;
+ }
+ function prepareBlend(s){
+  const a=s.appearance,pending=pendingNeutralSoon(a);
+  const start=pending?a.pendingTransitionAt:a.startAt;
+  if((!pending&&a.phase!=='changing'&&a.phase!=='neutralising')||!Number.isFinite(start)||a.deadline<=start)return null;
+  let plan=previewTransition;
+  if(!plan||plan.owner!==value)plan=previewTransition={owner:value,startAt:start,deadline:a.deadline,prepared:null};
+  plan.startAt=Math.min(plan.startAt,start);
+  plan.deadline=Math.min(plan.deadline,a.deadline);
+  if(!plan.prepared||!publishable(plan.prepared.next,s))plan.prepared=prepareNumericalPreview();
+  const current=host.capture(false),target=plan.prepared?.next;
+  if(!target||!publishable(plan.owner,current,true)||!publishable(target,current))return null;
+  const weight=Math.max(0,(performance.now()-plan.startAt)/(plan.deadline-plan.startAt));
+  if(!(weight>0&&weight<1))return null;
+  const result=blendBackdrop(plan.owner,target,weight);
+  const seed=(pending||a.phase==='neutralising')&&a.equivalenceKey?{equivalenceKey:a.equivalenceKey,pendingSince:start,cutoff:a.deadline,
+   sceneIdentity:s.sceneIdentity,generation:s.generation}:null;
+  return result?{plan,target,weight,result,neutralReturnSeed:seed}:null;
+ }
+ function startWeatherReturn(s){
+  if(!neutralReturnSeed||!s.weather)return;
+  const seed=neutralReturnSeed,receipt=host.weatherRenewal?.(),now=performance.now();
+  neutralReturnSeed=null;
+  if(!(Number.isFinite(seed.cloudFromWeight)&&seed.cloudFromWeight>=0&&seed.cloudFromWeight<=1)||
+     !receipt?.identity||receipt.equivalenceKey!==seed.equivalenceKey||!Number.isFinite(receipt.admittedAt)||!Number.isFinite(receipt.deadline)||
+     receipt.admittedAt<seed.pendingSince||receipt.admittedAt>now)return;
+  const deadline=receipt.deadline;
+  const plan={...seed,admissionIdentity:receipt.identity,startAt:receipt.admittedAt,deadline,
+   observedAt:now,acceptedUtcMs:s.utcMs,prepared:null,postCutoff:seed.fraction===1&&receipt.admittedAt>=seed.cutoff};
+  if(now<deadline&&returnInputsCurrent(plan,s)){
+   weatherReturn=plan;
+   // Transfer an actually published style to this independently eligible
+   // return. Its existing admission clock owns subsequent projection.
+   outgoingScrim=null;
+   publishScrim(plan.scrimFrom);
+   publishPalette(plan.paletteFrom??null);
+   if(plan.postCutoff||plan.cloudFromWeight<1)projectRainColumns([]);
+  }
+ }
+ // Only the active refinement can transfer a numerical descriptor. A new
+ // accepted scene can start it, while a failed replacement can only carry an
+ // already-authorized return. Normal clear still retires pixels and pending work.
+ function clearForReplacement(refinement,canStart){
+  if(disposed||!refinement||window.SalahRealSky!==refinement||(!weatherReturn&&(!canStart||!neutralReturnSeed)))return false;
+  const current=host.capture(false);
+  if(canStart)startWeatherReturn(current);
+  const plan=weatherReturn;
+  const retained=plan&&performance.now()<plan.deadline&&returnInputsCurrent(plan,current)&&
+   (!plan.prepared||publishable(plan.prepared.next,current))?{...plan,prepared:null}:null;
+  clear(canStart?'new accepted native scene':'render failure');
+  weatherReturn=retained;
+  publishScrim(retained?.scrimFrom??null);
+  publishPalette(retained?.paletteFrom??null);
+  if(retained?.postCutoff||retained?.cloudFromWeight<1)projectRainColumns([]);
+  return true;
+ }
+ function paintWeatherReturn(s,retried){
+  const plan=weatherReturn;
+  if(!plan)return false;
+  if(performance.now()>=plan.deadline||!returnInputsCurrent(plan,s)){weatherReturn=null;return false;}
+  if(!plan.prepared)plan.prepared=prepareNumericalPreview(true);
+  const prepared=plan.prepared,current=host.capture(false);
+  if(!prepared||!publishable(prepared.next,current)||!returnInputsCurrent(plan,current)){weatherReturn=null;return false;}
+  const remaining=Math.max(0,(plan.deadline-performance.now())/(plan.deadline-plan.startAt));
+  const weight=1-plan.fraction*remaining;
+  const result=weight<1?blendBackdrop(plan.neutral,prepared.next,weight):null;
+  const blend=result?{plan,target:prepared.next,weight,progress:1-remaining,result}:null;
+  const pixels=blend?new ImageData(result.rgba,canvas.width,canvas.height):prepared.pixels;
+  // The cloud endpoint belongs to the actual guarded foreground commit,
+  // which can differ from the numerical blend's sample. Reuse admission time.
+  const cloudFromWeight=plan.cloudFromWeight;
+  const opticalWeight=blend&&cloudFromWeight<1?cloudFromWeight+(1-cloudFromWeight)*(1-remaining):null;
+  if(paint(prepared.next,pixels,prepareForeground(true,opticalWeight),retried,false,false,blend)===false)retryPreview(retried);
+  return true;
+ }
+ function update(retried=false,staging=false){
   if(disposed)return;
   const s=host.capture(false);
   // Initial CSS pixels are a separate displayed owner while decode is pending.
@@ -3059,46 +3576,112 @@ function startNativeSkyPreview(){
   if(first&&!nativeResultCurrent(first.job,s))retireFirstPaint();
   if(!s.sceneIdentity||s.lat==null||s.lon==null||s.paused){awaitInput();return;}
   awaiting=null;card.classList.remove('real-sky-awaiting-input');
-  if(card.classList.contains('real-sky-composed')){solarPublication.cancel();return;}
+  if(card.classList.contains('real-sky-composed')&&!staging){retireOutgoingScrim();withdrawOpticalCloud();publishScrim(null);publishPalette(null);displayedBackground=null;previewTransition=null;neutralReturnSeed=null;weatherReturn=null;solarPublication.cancel();return;}
   // Retry once with a fresh snapshot and real UTC, never relabel an old result.
   // An unchanged decoded mask supports same-turn recovery. A changed mask must
   // finish decoding; only an independently current old frame may remain meanwhile.
   try{
-   if(value&&!nativeResultCurrent(value.job,s))clear('preview target changed or expired');
-   if(pendingValue&&!publishable(pendingValue,s)){solarPublication.cancel();pendingValue=null;}
+   if(!staging)startWeatherReturn(s);
+   const held=!staging&&value&&!nativeResultCurrent(value.job,s)&&heldBackground(value,s);
+   const finalPreview=!staging&&!held?previewTransition?.prepared:null;
+   const settledNeutralSeed=!s.weather&&finalPreview?.next===neutralReturnSeed?.neutral?neutralReturnSeed:null;
+   const restoreWhole=!staging&&!held&&!!status.blend;
+   if(!staging&&value&&!currentPreview(value,s,held))clear('preview target changed or expired',false,!!weatherReturn);
+   if(!staging&&outgoingScrim&&!outgoingScrimCurrent(outgoingScrim,host.capture(false)))retireOutgoingScrim();
+   if(!staging&&!held)previewTransition=null;
+   const pending=solarPublication.pendingContext;
+   if(pendingValue&&(!publishable(pendingValue,s,pending?.held)||!blendCurrent(pending?.blend,s))){solarPublication.cancel();pendingValue=null;}
    host.reconcileClouds();
    if(solarPublication.pending&&!host.cloudsCurrent(solarPublication.pendingContext?.capture?.cloudAuthority)){solarPublication.cancel();pendingValue=null;}
    if(solarPublication.pending)return;
+   if(!staging&&paintWeatherReturn(s,retried))return;
+   if(held){
+    const blend=prepareBlend(s);
+    if(!heldBackground(value,host.capture(false))){retryPreview(retried);return;}
+    if(!blend&&status.blend){
+     if(displayedBlendCurrent())return;
+     clear('preview blend superseded');retryPreview(retried);return;
+    }
+    const pixels=blend?new ImageData(blend.result.rgba,canvas.width,canvas.height):null;
+    paint(value,pixels,null,retried,false,true,blend);return;
+   }
+   if(finalPreview&&publishable(finalPreview.next,s)){
+    const foreground=prepareForeground(true);
+    foreground.settledNeutralSeed=settledNeutralSeed;
+    if(paint(finalPreview.next,finalPreview.pixels,foreground,retried)===false)retryPreview(retried);return;
+   }
    // Fast playback needs room for calculation AND the next compositor turn
    // inside the unchanged 30 accepted-second fence. Do not wait until 20s old.
-   if(!value||catalogueRevision!==paintedCatalogueRevision||!nativeResultCurrent(value.job,s)||Math.abs(s.utcMs-value.utcMs)>(Math.abs(s.timeScale??1)>10?10000:20000)){
+   if(staging||!value||catalogueRevision!==paintedCatalogueRevision||!nativeResultCurrent(value.job,s)||Math.abs(s.utcMs-value.utcMs)>(Math.abs(s.timeScale??1)>10?10000:20000)){
     // Read native foreground/layout BEFORE starting the numerical job. These
     // synchronous presentation snapshots cannot change target in this turn,
     // and must not consume its30s accepted-UTC budget at accelerated rates.
     // Keep the job's real accepted UTC; never post-date an old calculation.
-    const prepared=prepareForeground(),anchor=host.capture().solarAnchor,fresh=host.capture(false);
-    const first=window.SalahFirstPaint?.value;
-    let next=first&&nativeResultCurrent(first.job,fresh)?first:renderNativeBackgroundPreview({...fresh,solarAnchor:anchor});
-    if(!nativeResultCurrent(next.job,host.capture(false))){missed(next,'preview superseded before publication');retryPreview(retried);return;}
-    const image=new ImageData(next.rgba??encodeNativeFrame(next.raster.linear,next.raster.effectiveExposure),next.raster.width,next.raster.height);
-    // The ordinary raster is already at the card footprint. Preserve its
-    // encoded bytes directly; a canvas upload/readback adds no information.
-    // Accelerated-clock rasters still use the existing resampling path.
-    let pixels=image;
-    if(image.width!==325||image.height!==530){
-     const tile=document.createElement('canvas');tile.width=image.width;tile.height=image.height;tile.getContext('2d').putImageData(image,0,0);
-     back.drawImage(tile,0,0,325,530);pixels=back.getImageData(0,0,325,530);
-    }
-    if(catalogue&&!next.raster.starPreview){const stars=catalogue.render(next.job,next.raster.physicalState,{background:pixels.data,exposure:next.raster.effectiveExposure});next=joinNativeStarPreview(next,pixels.data,stars);pixels=new ImageData(next.rgba,325,530);}
-    if(!nativeResultCurrent(next.job,host.capture(false))){missed(next,'preview superseded during display preparation');retryPreview(retried);return;}
-    if(paint(next,pixels,prepared,retried)===false)retryPreview(retried);return;
+    const foreground=staging?null:prepareForeground(),prepared=prepareNumericalPreview();
+    if(!prepared){retryPreview(retried,staging);return;}
+    if(paint(prepared.next,prepared.pixels,foreground,retried,staging)===false)retryPreview(retried,staging);return;
    }
-   if(paint(value,null,null,retried)===false)retryPreview(retried);
-   }catch(e){const reason=String(e.message??e);if(value){const retained=host.capture(false);if(!retained.paused&&publishable(value,retained)&&host.cloudsCurrent(status.composition?.cloudAuthority))retain(reason,retained);else{missed(value,'preview preparation exception lacks currentness headroom: '+reason,retained);retryPreview(retried);}}else if(!retainFirstPaint(reason,host.capture(false)))clear(reason);}
+   const pixels=restoreWhole?new ImageData(baseBytes,canvas.width,canvas.height):null;
+   // A terminal whole-current replacement may outlive the expired displayed
+   // mix while its mask decodes. Its first foreground read owns the same budget.
+   const foreground=restoreWhole?prepareForeground(true):null;
+   if(paint(value,pixels,foreground,retried)===false)retryPreview(retried);
+   }catch(e){if(staging){preparationFailed(e);return;}const reason=String(e.message??e);if(value){const retained=host.capture(false);if(!retained.paused&&publishable(value,retained)&&host.cloudsCurrent(status.composition?.cloudAuthority))retain(reason,retained);else{missed(value,'preview preparation exception lacks currentness headroom: '+reason,retained);retryPreview(retried);}}else if(!retainFirstPaint(reason,host.capture(false)))clear(reason);}
+   finally{if(!staging)withdrawInvalidBlend();}
  }
- function present(now){if(disposed)return;const s=host.capture(false);if(!card.classList.contains('real-sky-composed')&&(catalogueRevision!==paintedCatalogueRevision||Math.abs(s.timeScale??1)>10||!value||!nativeResultCurrent(value.job,s)||now-lastPaint>100))update();}
+ function present(now){
+  if(disposed)return;
+  if(card.classList.contains('real-sky-composed')){retireOutgoingScrim();withdrawOpticalCloud();publishScrim(null);publishPalette(null);displayedBackground=null;previewTransition=null;neutralReturnSeed=null;weatherReturn=null;return;}
+  const s=host.capture(false);
+  const a=s.appearance,pending=pendingNeutralSoon(a);
+  const startsBlend=value&&((!previewTransition&&(pending||Number.isFinite(a?.startAt)))||
+    (pending&&!status.blend&&performance.now()>=a.pendingTransitionAt))&&
+   !nativeResultCurrent(value.job,s)&&heldBackground(value,s);
+  if(startsBlend||!displayedBlendCurrent()||catalogueRevision!==paintedCatalogueRevision||Math.abs(s.timeScale??1)>10||!value||
+    !currentPreview(value,s,true)||(status.publication?.source==='weather-appearance'&&nativeResultCurrent(value.job,s))||
+    now-lastPaint>previewRepaintMs)update();
+ }
  function tick(now){if(disposed||nativeDriven)return;present(now);raf=requestAnimationFrame(tick);}
- window.SalahSkyPreview=preview={update,clear,present(now){
+ function prepareHandoff(){
+  const s=host.capture(false);
+  if(!s.a2Trial)return false;
+  const report=status.handoffPreparation={at:performance.now(),reason:null};
+  if(s.paused){report.reason='paused';return false;}
+  if(!card.classList.contains('real-sky-composed')){report.reason='no displayed refinement';return false;}
+  displayedBackground=null;
+  const staged=stagedHandoff?.prepared;
+  if(staged&&staged.revision===catalogueRevision&&publishable(staged.next,s)&&
+    host.cloudsCurrent(staged.capture.cloudAuthority)&&!foregroundIssue(staged.foregroundLease))return true;
+  stagedHandoff=null;
+  const priorMiss=status.deadlineMisses.at(-1);
+  update(false,true);
+  if(stagedHandoff)return true;
+  if(status.handoffPreparation!==report)return false;
+  const lastMiss=status.deadlineMisses.at(-1);
+  report.reason=solarPublication.pending?'solar mask decode pending':
+    lastMiss&&lastMiss!==priorMiss?lastMiss.reason:'no eligible prepared frame';
+  return false;
+ }
+ function commitHandoff(){
+  const staged=stagedHandoff;
+  stagedHandoff=null;
+  const report=status.handoff={at:performance.now(),reason:null};
+  if(!staged){report.reason='no prepared preview';return false;}
+  try{
+   const priorMiss=status.deadlineMisses.at(-1);
+   const committed=publishPreview(staged.solarMask,{...staged.prepared,commit:true})===true;
+   if(!committed){
+    const lastMiss=status.deadlineMisses.at(-1);
+    report.reason=lastMiss&&lastMiss!==priorMiss?lastMiss.reason:'preview owner or catalogue superseded';
+   }
+   return committed;
+  }catch(error){report.reason=String(error.message??error);return false;}
+ }
+ function cancelHandoff(){stagedHandoff=null;solarPublication.cancel();pendingValue=null;}
+ window.SalahSkyPreview=preview={update,clear,
+  clearForAcceptedReplacement:owner=>clearForReplacement(owner,true),
+  clearForFailedReplacement:owner=>clearForReplacement(owner,false),
+  prepareHandoff,commitHandoff,cancelHandoff,present(now){
   // Native's final paint opportunity follows its UI and cloud updates. Once
   // available it owns ongoing presentation; independent bootstrap rAF must
   // not run before native paint and spend the current sky's remaining age.
@@ -3120,7 +3703,7 @@ function startNativeSkyPreview(){
   // R0034 single idempotent terminal transition: the same owned releases as a
   // failed construction (publication, canvas, registry slot and ready class only
   // while this instance is registered), so a successor is never touched.
-  if(disposed)return;disposed=true;retireFirstPaint();catalogue=null;cancelAnimationFrame(raf);
+  if(disposed)return;disposed=true;retireOutgoingScrim();withdrawOpticalCloud();publishScrim(null);publishPalette(null);stagedHandoff=null;retireFirstPaint();catalogue=null;cancelAnimationFrame(raf);
   let failure=null;while(owned.length){try{owned.pop()();}catch(error){failure??=error;}}if(failure)throw failure;
  }};
  own(()=>{if(window.SalahSkyPreview===preview){window.SalahSkyPreview=undefined;card.classList.remove('real-sky-preview-ready');}});
@@ -3913,9 +4496,9 @@ function composeNativeHeadMoon(preview,snapshot,sim,owner,support){
 // default padding-box background origin, same as the absolute-child origin.
 function nativeHeadMoonBackgroundRule(backgroundUrl,moonUrl,prepared){
  const p=prepared.presentation,permission='--moongrp:'+p.moonShow.toFixed(3)+';--moonfeat:1;--moonocc:1;--moonbeam:'+(0.6*p.moonlight).toFixed(3)+';';
- if(!prepared.visible)return '.c,.c.sky-pending{background-image:url("'+backgroundUrl+'");background-size:100% 100%;background-repeat:no-repeat;'+permission+'}';
+ if(!prepared.visible)return '.c,.c.sky-pending,.c.a2-trial:not(.real-sky-preview-ready):not(.real-sky-composed){background-image:url("'+backgroundUrl+'");background-size:100% 100%;background-repeat:no-repeat;'+permission+'}';
  const g=prepared.geometry;
- return '.c,.c.sky-pending{background-image:url("'+moonUrl+'"),url("'+backgroundUrl+'");background-size:'+g.backgroundWidth+'px '+g.backgroundHeight+'px,100% 100%;background-position:'+g.backgroundLeft+'px '+g.backgroundTop+'px,0 0;background-repeat:no-repeat,no-repeat;background-origin:padding-box;'+permission+'}';
+ return '.c,.c.sky-pending,.c.a2-trial:not(.real-sky-preview-ready):not(.real-sky-composed){background-image:url("'+moonUrl+'"),url("'+backgroundUrl+'");background-size:'+g.backgroundWidth+'px '+g.backgroundHeight+'px,100% 100%;background-position:'+g.backgroundLeft+'px '+g.backgroundTop+'px,0 0;background-repeat:no-repeat,no-repeat;background-origin:padding-box;'+permission+'}';
 }
 
 const clamp= x => Math.min(1,Math.max(0,x));
@@ -3998,6 +4581,10 @@ try{
  const base=window.__SALAH_MOON_EMBEDDED__?(document.baseURI||'about:blank'):new URL(window.__SALAH_MOON_INLINE__?'moon/':'.',script?.src||document.baseURI).href;
  const canvas=document.createElement('canvas');canvas.width=300;canvas.height=300;
  let worker=null,url=null,disposed=false,ready=false,pending=null,accepted=null,serial=0,epoch=0,retryCount=0,clock=null,referenceScene=null,profileMode='calendar';
+ // Inert bytes from one admitted record. The hidden presenter still revokes
+ // its slot, worker epoch and light; only a fresh resume may adopt the bytes.
+ const SHORT_HIDE_MS=30000;
+ let adoptedPayload=null,parkedMoon=null;
  let timer=null,deadline=null,startFrame=null,lastError=null,stopOffline=null,upperBytes=null,calendarBytes=null,textureUp=null,waitingPreview=null;
  let initialHeadEligible=true,bootCache='force-cache',adoptions=0,publishedToken=null;
  // R0033 M1: the one recovery owner. Only the runtime starts workers (start()); at most
@@ -4067,12 +4654,13 @@ try{
  // until the next successful adoption; never from the free-standing status.reason, which outlives a recovered fault.
  let faultRecord=null;
  function presenterFault(withdraw,reason){withdraw(reason);faultRecord={reason,epoch};}
- function fallback(reason){accepted=null;upperBytes=null;calendarBytes=null;textureUp=null;status.legacyFallback=false;status.quality='pending';status.visibleSource='awaiting-terrain';status.reason=reason;try{window.SalahMoonHost?.fallback();}catch(error){note(error);}detail.clear();}
+ function fallback(reason){adoptedPayload=null;accepted=null;upperBytes=null;calendarBytes=null;textureUp=null;status.legacyFallback=false;status.quality='pending';status.visibleSource='awaiting-terrain';status.reason=reason;try{window.SalahMoonHost?.fallback();}catch(error){note(error);}detail.clear();}
  function revokeInitialHead(){initialHeadEligible=false;if(window.SalahFirstPaint?.moon)window.SalahFirstPaint.moon.result=null;}
  // R0041 presenter: withdraw the record's AUTHORITY without touching what is presented (detail canvas, reveal
  // classes). Used only where a successor for the SAME identity is adopted in this same task.
- function withdrawAuthority(reason){accepted=null;upperBytes=null;calendarBytes=null;textureUp=null;status.legacyFallback=false;status.quality='pending';status.visibleSource='awaiting-terrain';status.reason=reason;}
+ function withdrawAuthority(reason){adoptedPayload=null;accepted=null;upperBytes=null;calendarBytes=null;textureUp=null;status.legacyFallback=false;status.quality='pending';status.visibleSource='awaiting-terrain';status.reason=reason;}
  function clear(reason,initialDocument=false){
+  if(reason!=='document hidden')parkedMoon=null;
   if(!initialDocument)revokeInitialHead();
   const presented=accepted?.scope??null;
   epoch++;serial++;pending=null;waitingPreview=null;clearTimeout(deadline);deadline=null;try{worker?.postMessage({kind:'cancel'});}catch(error){note(error);/* A crashed worker cannot veto withdrawal. */}status.cancelled++;
@@ -4132,6 +4720,7 @@ try{
  }
  function adopt(m,record){
   const began=performance.now();
+  adoptedPayload=nativeRead?.retainOnHide===true&&m.kind!=='phase-disc'?m:null;
   detail.adopt({linear:m.surfaceLinear,calendarLinear:m.calendarLinear,coverage:m.surfaceCoverage,size:m.surfaceSize,extent:m.surfaceExtent,identity:m.physicalIdentity});
   const prefixMs=performance.now()-began;
   canvas.width=m.width;canvas.height=m.height;upperBytes=m.rgba;calendarBytes=m.calendarRgba;textureUp=null;
@@ -4244,11 +4833,24 @@ try{
   if(initialRetry.state==='permanent'||initialRetry.state==='exhausted')return false;
   return initialRetry.count===0||initialRetry.epoch!==epoch||now>=initialRetry.notBefore;
  }
+ function reuseParkedMoon(s,now){
+  const saved=parkedMoon;
+  if(!saved)return;
+  if(now-saved.at>=SHORT_HIDE_MS){parkedMoon=null;return;}
+  if(s.paused)return;
+  parkedMoon=null;
+  const record={...saved.record,epoch};
+  const dt=now-saved.clock.now;
+  if(s.retainOnHide!==true||!s.initialWarranted||saved.record.epoch+1!==epoch||s.timeScale!==saved.clock.rate||
+    Math.abs((s.utcMs-saved.clock.utcMs)-dt*saved.clock.rate)>1000||!matches(record,s))return;
+  try{adopt(saved.payload,record);}catch(error){presenterFault(fallback,note(error));}
+ }
  function poll(force=false){
   if(disposed)return;const s=capture(),now=performance.now();recoverIfDue(now);
   if(!s){revokeInitialHead();if(accepted||pending)clear('invalid native lunar scene');clock=null;status.status='waiting-native';return;}
   const jump=clockDiscontinuous(s,now);
   if(jump)clear('native clock discontinuity');clock={utcMs:s.utcMs,now,rate:s.timeScale??1};
+  reuseParkedMoon(s,now);
   if(s.paused){revokeInitialHead();if(pending||accepted)clear('native paused');status.status='paused';return;}
   if((accepted&&!sameScope(accepted,s))||(pending&&!sameScope(pending,s)))clear('native lunar target changed');
   if(pending&&!matches(pending,s)){
@@ -4373,7 +4975,16 @@ try{
  // the pause composes the Moon itself (owner decision 2026-11-22, G8: src/native/index.html setVis calls request() in
  // that task), so restoration never ends an event task without the successor. The frame callback below stays as the
  // backstop for a host that does not (it does nothing once a Moon is presentable).
- const visibility=()=>{if(document.hidden){clear('document hidden');status.status='paused';}else{clock=null;poll();if(!accepted)requestAnimationFrame(()=>{if(!document.hidden)presentForCompose();});}};
+ const visibility=()=>{
+  if(document.hidden){
+   if(adoptedPayload&&accepted&&clock&&profileMode==='calendar'&&!referenceScene){
+    const s=capture(),at=performance.now();
+    if(s?.retainOnHide===true&&accepted.scope===scope(s)&&phaseError(accepted,s)<=PHASE_POSITION_BUDGET&&!clockDiscontinuous(s,at))
+     parkedMoon={payload:adoptedPayload,record:accepted,at,clock};
+   }
+   clear('document hidden');status.status='paused';
+  }else{clock=null;poll();if(!accepted)requestAnimationFrame(()=>{if(!document.hidden)presentForCompose();});}
+ };
  // The handle is idempotent and refuses adoption once retired (ES21-07). It is
  // a pass-through: moon-detail.mjs stays byte-identical because it is a pinned
  // initial-receiver source (tools/build_moon.py validate_initial_sources).
@@ -4644,6 +5255,7 @@ const DEBUGLAYERS = q.get("debugLayers")==="1";   // &debugLayers=1 → live rea
 const DEBUGMOON = q.get("debugMoon")==="1";       // &debugMoon=1 → moon layer radii/opacities + a pixel-ring across the limb
 const DEBUGDAWN = q.get("debugDawn");             // DEPRECATED no-op: dawn is not a painted overlay anymore (true dawn = the physical twilight sky + Fajr marker; false dawn is not rendered). Kept only so old URLs don't error.
 const DEBUGOPTIC = q.get("debugOptic");           // &debugOptic=halo|sundogs|pillar|anticrep|paraselene|lunarhalo → force the corresponding QA branch; lunar forces retain moonlight eligibility
+const A2_TRIAL = q.get("qa")==="1" && q.get("a2")==="1";
 const QA = q.get("qa")==="1";                     // &qa=1 → reset lastWxAt/lastWxTry on boot; window.qaState() is always assigned
 const DEBUGMOTION = q.get("debugMotion")==="1";   // &debugMotion=1 → live motion telemetry overlay (rAF & cloud-paint rates, reduced-motion, paused, cloud/star Δ over 10s/60s, wx source, timeScale, reason)
 const MOTIONFULL = (q.get("motion")||"")==="full";// &motion=full → force full animation even under OS prefers-reduced-motion. DEFAULT respects accessibility (motion reduced when the OS asks), but this gives an honest override for testing and for users who want it
@@ -5334,6 +5946,7 @@ function admitWeatherTrack(h,ctx,meta){
   }
   return T;
 }
+function currentWeatherDeadline(w){ return Math.min(w.currentValidAt,w.retrievedAt)+_WX_CURRENT_TTL+1; }
 function weatherEligibility(w,now=Date.now()){
   const sourceAge=w&&wxNumber(w.currentValidAt)!=null?now-w.currentValidAt:null;
   const receiptAge=w&&wxNumber(w.retrievedAt)!=null?now-w.retrievedAt:null;
@@ -5463,7 +6076,9 @@ async function fetchWeather(renewal=null){            // renewal: only renewWeat
     if(miss){ renewal.outcome="early-renewal-miss"; if(_wxRetry.weather&&_wxRetry.weather.startedAt===elapsed) _wxRetry.weather=priorSpacing; }
     let adoptedCurrent=false;
     if(current&&!miss&&attemptEligible(op,a)&&(weatherEligibility(current,ctx.retrievedAt).eligible||!weatherEligibility(weather,ctx.retrievedAt).eligible)){
+      const previousWeather=weather;
       weather=current; _renderDirty=true; adoptedCurrent=true;
+      if(A2_TRIAL)rememberWeatherReturnAdmission(current,previousWeather,ctx.retrievedAt,_RAFNOW());
       if(weatherEligibility(current,ctx.retrievedAt).eligible) lastWxAt=ctx.retrievedAt;
       try{ if(attemptEligible(op,a)){ localStorage.setItem(captured.cacheKey,JSON.stringify({w:current,ts:ctx.retrievedAt})); evictUnusableLocationCaches(); } }catch(e){}
     }
@@ -5473,7 +6088,7 @@ async function fetchWeather(renewal=null){            // renewal: only renewWeat
     const adoptedTrack=!!track&&attemptEligible(op,a);
     wxAdmission(op,a,adoptedCurrent?"admitted":miss?"early-renewal-miss":current?"retained-current":adoptedTrack?"admitted-track":"no-admissible-record",{current:adoptedCurrent,track:adoptedTrack});
   }catch(e){ wxAdmission(op,a,"admission-error"); }
-  finally{ finishAttempt(op,a); if(finishRequest(op)) wxBusy=false; }
+  finally{ noteAtmosphereAcquisitionFailure(op,a,elapsed); finishAttempt(op,a); if(finishRequest(op)) wxBusy=false; }
 }
 // RainViewer tiles retain mosaic provenance and UNIT-LESS pixel diagnostics only. Alpha/density is not rainfall,
 // reflectivity, on-site precipitation or lightning evidence. Until a qualified decoder exists its gate contribution
@@ -5887,6 +6502,7 @@ function paintWeatherHeader(value){
   describeWeatherInformation(wi);
   if(_cfgMode==="local")describeWeatherInformation($(".buckle"));
   _lastWeatherHeader={...value,paintedAt:Date.now()};
+  if(A2_TRIAL) armWeatherExpiry(_lastWeatherHeader);
 }
 
 // ---- accurate Moon position & orientation (SunCalc core, BSD-2, github.com/mourner/suncalc) ----
@@ -6693,6 +7309,168 @@ function rememberWeatherEffects(decision,reason){
     target:Object.freeze({generation:decision.target.generation,lat:decision.target.lat,lon:decision.target.lon}),
     sourceValidAt:decision.record?.currentValidAt??null,retrievedAt:decision.record?.retrievedAt??null,conditionState:decision.conditionState})};
 }
+// R002F-A2 keeps visual inputs under a lease separate from the weather receipt.
+const _A2_HOLD_MS=5000,_A2_TRANSITION_MS=1500;
+let _a2WeatherBasis=null,_a2WeatherFailure=null,_a2DisplayedCloud=null,_a2CloudWindow=null;
+let _a2CloudRasterPending=null,_a2WeatherReturnAdmission=null;
+// A scalar and geometry bound to the last completed raster, never a later
+// live-state read. Foreground capture carries the scalar to guarded publication.
+let _a2CloudRasterView=null,_a2CloudGeometryCover=null;
+function cloudRasterDisplayWeight(){
+  return _a2CloudRasterView?.receipt===cloudPublicationReceipt()?_a2CloudRasterView.weight:null;
+}
+function physicalCloudCoverage(){
+  return _a2CloudGeometryCover??[cloudState.covLow,cloudState.covMid,cloudState.covHigh];
+}
+// Display support is separate from physical rain columns and factual permission.
+// Each CSS display owner selects only its own projection; a retired refinement
+// cannot clear the projection of its replacement.
+function projectCloudOpticalSupport(owner,columns){
+  if(!A2_TRIAL||owner!==null&&owner!==window.SalahRealSky)return false;
+  const attribute=owner===null?"data-a2-native-optical-rain-hidden":"data-a2-refined-optical-rain-hidden";
+  for(const drop of document.querySelectorAll(".wfx .drop")){
+    const left=parseFloat(drop.style.left),width=columns?.length??0;
+    const x=Math.min(width-1,Math.max(0,Math.floor((Number.isFinite(left)?left:50)*width/100)));
+    if(columns&&!columns[x])drop.setAttribute(attribute,"");else drop.removeAttribute(attribute);
+  }
+  return true;
+}
+function weatherVisualBasis(d){
+  const w=d.record;
+  return {code:d.renderCode,drivers:wxDrivers(w),windDir:w?.windDir??225,
+    layers:w?.cloudLow!=null?[w.cloudLow,w.cloudMid,w.cloudHigh].map(v=>clamp(v/100)):null,
+    numerical:w?{src:w.src,temp:w.temp,vis:w.vis}:null};
+}
+// This receipt is process-local. Storage recovery and the provider timestamp
+// cannot reconstruct the monotonic instant of an actual admitted live report.
+function rememberWeatherReturnAdmission(record,previous,wall,admittedAt){
+  if(SIM.wx!=null||ADVANCING||_clockPreview||!Number.isFinite(admittedAt)||!selectedWeather(wall,record)){
+    _a2WeatherReturnAdmission=null;return;
+  }
+  const scene=skySceneIdentity(),target=record.target;
+  const equivalenceKey=JSON.stringify(weatherVisualBasis({record,renderCode:record.code}));
+  const prior=_a2WeatherReturnAdmission,continuous=!!prior&&prior.record===previous&&prior.scene===scene&&
+    weatherTargetSame(prior.target,target)&&prior.equivalenceKey===equivalenceKey&&selectedWeather(wall,previous);
+  const start=continuous?prior.admittedAt:admittedAt;
+  // Record replacement can preserve one live chain. An interruption creates
+  // a distinct identity even when a later report has the same clock instant.
+  const identity=continuous?prior.identity:{};
+  _a2WeatherReturnAdmission={record,target,scene,equivalenceKey,identity,admittedAt:start,deadline:start+_A2_TRANSITION_MS};
+}
+function weatherRenewalPresentation(){
+  const d=weatherDecision(),admission=_a2WeatherReturnAdmission;
+  if(!A2_TRIAL||!admission||d.lane!=="live"||d.present.evidence||d.record!==admission.record||
+    admission.scene!==skySceneIdentity()||!weatherTargetSame(admission.target,d.target))return null;
+  return {equivalenceKey:admission.equivalenceKey,identity:admission.identity,admittedAt:admission.admittedAt,deadline:admission.deadline};
+}
+function weatherAppearance(d=null,wall=Date.now(),rt=_RAFNOW()){
+  const prior=_a2WeatherBasis;
+  if(!A2_TRIAL||!prior||SIM.wx!=null||ADVANCING||_clockPreview||(d&&(d.lane!=="live"||d.present.evidence))||
+    document.hidden||$(".c")?.classList.contains("paused")||prior.generation!==_runtimeGeneration||
+    prior.scene!==skySceneIdentity()||Math.abs((wall-prior.wall)-(rt-prior.rt))>1000)return null;
+  const expiry=prior.expiresAt,edge=prior.rt+(expiry-prior.wall);
+  if(wall<expiry||rt<edge)return null;
+  const holdEnd=edge+_A2_HOLD_MS;
+  const failure=_a2WeatherFailure;
+  const failureAt=failure?.generation===prior.generation&&failure.startedAt>=edge?failure.at:Infinity;
+  const record=d?d.record:selectedWeather(wall);
+  if(record&&d?.conditionState!=="unavailable"){
+    const next=weatherVisualBasis(d??{record,renderCode:record.code});
+    if(JSON.stringify(next)===prior.signature)return null;
+    const admittedAt=rt-(wall-record.retrievedAt);
+    if(admittedAt<holdEnd&&admittedAt<failureAt&&rt<admittedAt+_A2_TRANSITION_MS){
+      const deadline=Math.min(holdEnd,admittedAt+_A2_TRANSITION_MS);
+      return {phase:"changing",startAt:admittedAt,basis:prior.basis,weight:clamp((rt-admittedAt)/_A2_TRANSITION_MS),step:expiry,deadline,
+        refinedBasis:rt<deadline?prior.refinedBasis:null};
+    }
+    return null;
+  }
+  const end=Math.min(holdEnd,failureAt);
+  if(rt<end)return {phase:"held",basis:prior.basis,weight:0,step:expiry,deadline:end,
+    pendingTransitionAt:holdEnd-_A2_TRANSITION_MS,equivalenceKey:prior.signature,refinedBasis:prior.refinedBasis};
+  if(rt<end+_A2_TRANSITION_MS){
+    const deadline=Math.min(holdEnd,end+_A2_TRANSITION_MS);
+    return {phase:"neutralising",startAt:end,basis:prior.basis,weight:clamp((rt-end)/_A2_TRANSITION_MS),step:expiry,deadline,
+      equivalenceKey:prior.signature,refinedBasis:rt<deadline?prior.refinedBasis:null};
+  }
+  return null;
+}
+function currentCloudAppearance(decision=null){
+  if(!A2_TRIAL)return null;
+  const rt=_RAFNOW(),appearance=weatherAppearance(decision,Date.now(),rt);
+  if(!appearance)return null;
+  const prior=_a2CloudWindow?.basis===appearance.basis?_a2CloudWindow:null;
+  const deadline=Math.min(appearance.deadline,prior?.deadline??Infinity);
+  if(prior?.retired||rt>=deadline)return null;
+  return deadline===appearance.deadline?appearance:{...appearance,deadline};
+}
+function rememberDisplayedCloudAppearance(appearance,successor=null){
+  const previous=_a2CloudWindow?.basis===appearance.basis?_a2CloudWindow:null;
+  _a2CloudWindow={basis:appearance.basis,deadline:appearance.deadline,retired:false,decay:previous?.decay??null};
+  _a2DisplayedCloud={basis:appearance.basis,scene:skySceneIdentity(),mode:cloudAuthorityMode(),
+    held:appearance.phase==="held",successor};
+}
+function displayedCloudAppearanceCurrent(appearance,decision){
+  return !_a2DisplayedCloud||(appearance?.basis===_a2DisplayedCloud.basis&&
+    (!_a2DisplayedCloud.successor||_a2DisplayedCloud.successor.record===decision.record));
+}
+function equivalentCurrentCloudAppearance(decision){
+  const basis=_a2WeatherBasis;
+  return A2_TRIAL&&!!basis&&decision.lane==="live"&&!!decision.record&&!decision.present.evidence&&
+    basis.scene===skySceneIdentity()&&basis.generation===_runtimeGeneration&&
+    JSON.stringify(weatherVisualBasis(decision))===basis.signature;
+}
+function retireDisplayedCloudAppearance(appearance,decision){
+  if(displayedCloudAppearanceCurrent(appearance,decision))return;
+  const previous=_a2DisplayedCloud;
+  _a2DisplayedCloud=null;
+  if(appearance?.basis!==previous.basis&&_a2CloudWindow?.basis===previous.basis)_a2CloudWindow.retired=true;
+  if(equivalentCurrentCloudAppearance(decision)&&(previous.held||
+    _a2CloudRasterView?.receipt===cloudPublicationReceipt()&&_a2CloudRasterView.receipt.state==="appearance-only"))return;
+  const stored=previous.successor;
+  const current=stored&&stored.record===decision.record&&decision.conditionState!=="unavailable"&&
+    previous.scene===skySceneIdentity()&&previous.mode===cloudAuthorityMode()&&
+    weatherTargetSame(stored.target,decision.target)?stored:null;
+  const S=cloudState;
+  _a2CloudGeometryCover=null;
+  S.covLow=S.tgtLow=current?.low??0;
+  S.covMid=S.tgtMid=current?.mid??0;
+  S.covHigh=S.tgtHigh=current?.high??0;
+  _cloudReady=S.covLow+S.covMid+S.covHigh>0.05;
+  // The cutoff can be reached by the theme or a foreground reader before the
+  // next cloud paint. Current coverage alone cannot certify its empty raster.
+  _a2CloudRasterPending=null;
+  if(current){
+    S.tLow=current.lowTint;S.tMid=current.midTint;S.tHi=current.highTint;
+    S.wx=current.windX;S.wspd=current.windSpeed;
+    // Decoded foreground composed from the previous mixed raster loses its receipt.
+    const receipt=publishCloudAuthority("eligible-published",decision,"display-only cloud contribution retired");
+    if(S.covLow+S.covMid+S.covHigh>=0.02)_a2CloudRasterPending=receipt;
+  }
+  clearPublishedCloudRaster();
+  _cloudDirty=true;
+}
+function rememberWeatherAppearance(d){
+  if(!A2_TRIAL||d.lane!=="live"||d.present.evidence||d.record?.src!=="current"||
+    d.conditionState==="unavailable"||!Number.isFinite(d.record.currentValidAt)||!Number.isFinite(d.record.retrievedAt))return;
+  const wall=Date.now(),rt=_RAFNOW(),scene=skySceneIdentity();
+  if(!scene||weatherAppearance(d,wall,rt)?.phase==="changing")return;
+  const basis=weatherVisualBasis(d);
+  const elevation=typeof _cp9SiteElevation!=="undefined"&&_cp9SiteElevation?.generation===_runtimeGeneration&&
+    _cp9SiteElevation.lat===lat&&_cp9SiteElevation.lon===lon?_cp9SiteElevation:null;
+  const refinedBasis={heightM:elevation?.heightM??0,
+    elevationSource:elevation?"native response elevation bound to this target generation":"default zero; no bound eligible weather height",
+    elevationOwner:elevation,weather:basis.numerical};
+  _a2WeatherBasis={basis,refinedBasis,signature:JSON.stringify(basis),wall,rt,scene,generation:_runtimeGeneration,
+    expiresAt:currentWeatherDeadline(d.record)};
+}
+function noteAtmosphereAcquisitionFailure(op,a,startedAt){
+  if(!A2_TRIAL||!requestEligible(op))return;
+  const result=_wxRequests.weather;
+  if(!result||result.attemptId!==a.attemptId)return;
+  if(["transport-unavailable","expired","malformed-body","provider-error","zone-rejected","no-admissible-record","admission-error"].includes(result.admission))
+    _a2WeatherFailure={generation:op.generation,startedAt,at:_RAFNOW()};
+}
 function withdrawWeatherEffects(decision,reason){
   const c=$(".c");
   c.dataset.fx=decision.conditionState==="unavailable"?"unavailable":wxClass(decision.renderCode);
@@ -6701,28 +7479,108 @@ function withdrawWeatherEffects(decision,reason){
   for(const key of ["--mhalo","--mcorona","--mparhelia"])paintLunarOptic(c,key,"0");
   rememberWeatherEffects(decision,reason);
 }
+// A current amount controls model-estimated particles. Lightning is independent.
+function weatherPrecipOpacity(decision){
+  const current=decision.record,quantity=decision.present.evidence?.present.quantity;
+  const amount=(decision.lane==="preview"||decision.lane==="live")&&current?wxNumber(current.precip,0):
+    quantity?.kind==="amount"?quantity.value:null;
+  return decision.visualPermissions.rain||decision.visualPermissions.snow?
+    (amount==null?0.72:clamp(0.42+0.6*clamp((amount-0.1)/6))):0;
+}
+function reconcileExpiredWeatherFacts(current){
+  if(current.conditionState==="unavailable"){
+    publishUnavailableWeather(current,"weather unavailable");return;
+  }
+  const c=$(".c"),previous=_lastWeatherEffects?.decision?.visualPermissions,next=current.visualPermissions;
+  const particles=c.dataset.precip==="on"&&((previous?.rain&&next.rain)||(previous?.snow&&next.snow));
+  const lightning=c.dataset.lightning==="on"&&next.lightning;
+  const reason="expired factual publication reconciled to current weather";
+  withdrawWeatherEffects(current,reason);
+  // The ordinary painter owns starting particles and optical/geometry work.
+  // Continue only compatible existing effects under the new current permission.
+  if(particles){
+    c.dataset.precip="on";c.style.setProperty("--rain-op",weatherPrecipOpacity(current).toFixed(3));
+  }
+  if(lightning)c.dataset.lightning="on";
+  rememberWeatherEffects(current,reason);
+  const m=model(),day=m?isDayNow(m.nowMin):current.record?.isDay!==0;
+  paintWeatherHeader(weatherHeader(current,day));
+}
+function publishUnavailableWeather(decision,reason){
+  withdrawWeatherEffects(decision,reason);
+  paintWeatherHeader(weatherHeader(decision,false));
+}
+function clearPublishedCloudRaster(){
+  _a2CloudRasterView=null;
+  projectCloudOpticalSupport(null,[]);
+  if(_colDens)_colDens.fill(0);
+  if(_cloudCtx&&_cloudCv)_cloudCtx.clearRect(0,0,_cloudCv.width,_cloudCv.height);
+}
 function withdrawCloudState(decision,reason,state="withdrawn-unavailable"){
+  _a2CloudRasterPending=null;_a2CloudGeometryCover=null;
   const previous=cloudPublicationReceipt(),receipt=publishCloudAuthority(state,decision,reason),S=cloudState;
   const changed=receipt!==previous||_cloudReady||S.covLow||S.covMid||S.covHigh||S.tgtLow||S.tgtMid||S.tgtHigh;
   if(changed){
     S.tgtLow=S.tgtMid=S.tgtHigh=S.covLow=S.covMid=S.covHigh=0;_cloudReady=false;
-    if(_colDens)_colDens.fill(0);
-    if(_cloudCtx&&_cloudCv)_cloudCtx.clearRect(0,0,_cloudCv.width,_cloudCv.height);
+    clearPublishedCloudRaster();
     _cloudDirty=true;
   }
   if(decision&&changed){withdrawWeatherEffects(decision,reason);paintWeatherHeader(weatherHeader(decision,decision.record?.isDay!==0));}
   return receipt;
 }
 function reconcileCloudPublication(decision=weatherDecision()){
+  const appearance=currentCloudAppearance(decision);
+  retireDisplayedCloudAppearance(appearance,decision);
+  if(appearance&&_a2CloudWindow?.basis===appearance.basis)_a2CloudWindow.deadline=appearance.deadline;
   const receipt=cloudPublicationReceipt();
   if(receipt.state==="eligible-published"&&cloudAuthorityMatches(decision))return receipt;
   const reason=decision.conditionState==="unavailable"?"weather unavailable":"complete atmosphere unavailable";
+  if(appearance&&decision.conditionState==="unavailable"){
+    // Reconciliation can retain the painted deck before any theme is applied.
+    if(!_a2DisplayedCloud)rememberDisplayedCloudAppearance(appearance);
+    const held=publishCloudAuthority("appearance-only",decision,"R002F-A2 presentation only");
+    if(held!==receipt)publishUnavailableWeather(decision,reason);
+    return held;
+  }
+  // An admitted replacement can arrive between native renders. Keep the held
+  // deck until the next complete atmosphere establishes its own receipt.
+  if(receipt.state==="appearance-only"&&decision.conditionState!=="unavailable"&&
+    (appearance||equivalentCurrentCloudAppearance(decision)))
+    return receipt;
   return withdrawCloudState(decision,reason);
+}
+function pendingCloudRasterMatches(receipt,decision){
+  if(receipt!==_a2CloudRasterPending||receipt!==cloudPublicationReceipt()||!weatherTargetSame(receipt.target,decision.target))return false;
+  if(receipt.state==="appearance-only"){
+    const appearance=currentCloudAppearance(decision);
+    return decision.conditionState==="unavailable"&&!!appearance&&appearance.basis===_a2DisplayedCloud?.basis&&
+      _cloudPublication.scene===skySceneIdentity()&&_cloudPublication.mode===cloudAuthorityMode()&&
+      displayedCloudAppearanceCurrent(appearance,decision);
+  }
+  return _cloudPublication.record===decision.record&&cloudAuthorityMatches(decision);
+}
+function captureCloudPublication(){
+  const decision=weatherDecision(),receipt=reconcileCloudPublication(decision);
+  // Complete a new held receipt only inside this synchronous repair path.
+  // Reconciliation alone still leaves the old displayed deck intact; pending
+  // metadata must not label those existing pixels as an undrawn empty raster.
+  if(receipt.state==="appearance-only"&&_a2CloudRasterView?.receipt!==receipt)_a2CloudRasterPending=receipt;
+  if(_a2CloudRasterPending){
+    if(pendingCloudRasterMatches(receipt,decision))paintCloudReceiptRaster(simNow()/1000,false,receipt);
+    // No foreground capture can gain the new receipt before its pixels and
+    // columns agree. A later successful paint may enable a fresh capture.
+    if(_a2CloudRasterPending)throw new Error("Current cloud raster cannot be captured");
+  }
+  return receipt;
 }
 // Pure final-publication fence. A read cannot repair or adopt a cloud candidate.
 function cloudPublicationCurrent(receipt,decision=weatherDecision()){
+  if(_a2CloudRasterPending)return false;
   return receipt===cloudPublicationReceipt()&&weatherTargetSame(receipt?.target,decision.target)&&
-    (receipt.state!=="eligible-published"||cloudAuthorityMatches(decision));
+    displayedCloudAppearanceCurrent(_a2DisplayedCloud?currentCloudAppearance(decision):null,decision)&&
+    (receipt.state==="appearance-only"?
+      (decision.conditionState==="unavailable"&&!!currentCloudAppearance(decision)):
+      receipt.state!=="eligible-published"||cloudAuthorityMatches(decision));
 }
 
 const _CLOUD_NOISE_PERIOD=4294967296,_CLOUD_WRAP=1.25;
@@ -6789,21 +7647,107 @@ function _drawPuff(ctx,x,y,r,col,a){
 // clusters are active (broken → a few with gaps; overcast → many overlapping into a solid deck). Vertical shading
 // + sun/moon RIM light make them read as 3-D bodies. Drawn with ctx radial gradients (soft-but-defined edges).
 function paintClouds(t){
-  reconcileCloudPublication(); // Every actual painter use rechecks the existing weather authority.
+  const decision=weatherDecision(),receipt=reconcileCloudPublication(decision);
+  applyPendingCloudDecayAtDraw();
+  if(!_a2CloudRasterPending){
+    if(A2_TRIAL)paintCloudReceiptRaster(t,true,receipt);
+    else drawCloudRaster(t,true);
+  }else if(pendingCloudRasterMatches(receipt,decision))paintCloudReceiptRaster(t,true,receipt);
+}
+// Apply the existing pending decay clock at the same paint that produces
+// visible clouds and rain columns. Theme sampling can be slower than drawing.
+function applyPendingCloudDecayAtDraw(){
+  if(!_a2CloudWindow||_a2CloudWindow.retired)return;
+  const decision=weatherDecision(),appearance=currentCloudAppearance(decision);
+  if(!appearance||(appearance.phase!=="held"&&!_a2CloudWindow.decay?.fromPending))return;
+  let target=[0,0,0];
+  if(decision.conditionState!=="unavailable"){
+    const successor=_a2DisplayedCloud?.successor;
+    if(!successor||successor.record!==decision.record||!weatherTargetSame(successor.target,decision.target))return;
+    target=[successor.low,successor.mid,successor.high];
+  }
+  const cover=retiringCloudCoverage(appearance,target);
+  if(!cover)return;
+  const S=cloudState;
+  [S.tgtLow,S.tgtMid,S.tgtHigh]=[S.covLow,S.covMid,S.covHigh]=cover;
+  _cloudReady=S.covLow+S.covMid+S.covHigh>0.05;
+}
+function paintCloudReceiptRaster(t,advanceMotion,receipt){
+  let complete=false;
+  try{
+    complete=drawCloudRaster(t,advanceMotion)===true;
+    if(complete&&_a2CloudRasterPending===receipt){
+      _a2CloudRasterPending=null;
+      // Preserve the ordinary painter's scheduled effect and cloud-handoff
+      // work, especially when reduced motion does not paint a clean deck.
+      if(!advanceMotion)_cloudDirty=true;
+    }
+    return complete;
+  }finally{
+    if(!complete){
+      // Later render stages can still capture after the cloud stage fails.
+      // Fence before clearing; only this receipt's guarded retry can finish it.
+      if(receipt===cloudPublicationReceipt())_a2CloudRasterPending=receipt;
+      clearPublishedCloudRaster();
+      _cloudDirty=true;
+    }
+  }
+}
+// Separate the existing presentation weights from the physical generator.
+// At a mid-decline admission s=0: geometry and alpha remain continuous. At the
+// original cutoff r=0,s=1: only the independently current successor remains.
+function cloudRasterPresentation(){
+  if(!A2_TRIAL)return null;
+  const decision=weatherDecision(),appearance=currentCloudAppearance(decision);
+  const window=_a2CloudWindow,decay=window?.decay;
+  if(!appearance||!decay||window.basis!==appearance.basis||_a2DisplayedCloud?.basis!==appearance.basis)return null;
+  const now=_RAFNOW(),span=appearance.deadline-decay.start;
+  if(!(span>0&&now>=decay.start&&now<appearance.deadline))return null;
+  const remaining=1-clamp((now-decay.start)/span);
+  const physical=decay.rasterCover??decay.cover;
+  if(decision.conditionState==="unavailable")return cloudPublicationReceipt().state==="appearance-only"?
+    {cover:physical,weight:remaining}:null;
+  const successor=_a2DisplayedCloud.successor;
+  if(appearance.phase!=="changing"||!successor||successor.record!==decision.record||
+    !weatherTargetSame(successor.target,decision.target)||!cloudAuthorityMatches(decision))return null;
+  const start=decay.fromPending?Math.max(decay.start,appearance.startAt):decay.start;
+  const incoming=clamp((now-start)/(appearance.deadline-start)),weight=remaining+incoming;
+  if(!(weight>0))return null;
+  const target=[successor.low,successor.mid,successor.high];
+  return {cover:physical.map((v,i)=>(v*remaining+target[i]*incoming)/weight),weight:clamp(weight)};
+}
+function rememberCloudRasterView(cover,weight){
+  let columns=null;
+  if(A2_TRIAL&&weight<1){
+    const width=_cloudCv.width,rgba=_cloudCtx.getImageData(0,0,width,_cloudCv.height).data;
+    columns=new Uint8Array(width);
+    for(let i=3;i<rgba.length;i+=4){const x=((i-3)/4)%width;columns[x]=Math.max(columns[x],rgba[i]);}
+  }
+  _a2CloudRasterView=A2_TRIAL?{cover:cover.slice(),weight,receipt:cloudPublicationReceipt(),
+    basis:_a2DisplayedCloud?.basis??null,scene:skySceneIdentity(),mode:cloudAuthorityMode()}:null;
+  projectCloudOpticalSupport(null,columns);
+}
+function drawCloudRaster(t,advanceMotion){
   // Both sky and lunar joins read this small foreground each paint. CPU backing
   // avoids a GPU fence/readback before the first scene; painting is unchanged.
   if(!_cloudCv){ _cloudCv=document.querySelector(".cloudcanvas"); if(!_cloudCv) return; _cloudCtx=_cloudCv.getContext("2d",{willReadFrequently:true}); }
   const W=_cloudCv.width,H=_cloudCv.height,S=cloudState,ctx=_cloudCtx;
+  _a2CloudRasterView=null;
   ctx.clearRect(0,0,W,H);
   const cols=(_colDens&&_colDens.length===W)?_colDens:(_colDens=new Float32Array(W)); cols.fill(0);
-  if(!advanceCloudMotion(t)){ _cloudDirty=false; return; }
-  if(S.covLow+S.covMid+S.covHigh<0.02){ _cloudDirty=false; return; }   // clear sky → nothing
+  // An early foreground reader uses the established scene pose. Only the
+  // ordinary theme and cloud painter advance the existing motion clock.
+  const hasPose=advanceMotion?advanceCloudMotion(t):_cloudMotion.key!==null&&_cloudMotion.key===cloudSceneIdentity();
+  if(!hasPose){ _cloudDirty=!!_a2CloudRasterPending; return false; }
+  const optical=cloudRasterPresentation();
+  const cover=optical?.cover??physicalCloudCoverage();
+  if(cover[0]+cover[1]+cover[2]<0.02){ rememberCloudRasterView(cover,0);_cloudDirty=false;return true; }   // clear sky → nothing
   const _cs=_cloudMotion.population;
   // decks: [coverage, clusterR(px), bandY(0..1), bandSpread, tint, deckOpacity, seed, nSlots]
   const decks=[
-    [S.covLow, 31, 0.205, 0.05, S.tLow, 1.0, 19.1+_cs, 7],   // low cumulus deck — just above the dashed horizon
-    [S.covMid, 26, 0.135, 0.05, S.tMid, 0.9, 4.7+_cs,  6],   // mid deck — above it
-    [S.covHigh,20, 0.07,  0.04, S.tHi,  0.5, 11.3+_cs, 5],   // thin high wisps — highest
+    [cover[0], 31, 0.205, 0.05, S.tLow, 1.0, 19.1+_cs, 7],   // low cumulus deck — just above the dashed horizon
+    [cover[1], 26, 0.135, 0.05, S.tMid, 0.9, 4.7+_cs,  6],   // mid deck — above it
+    [cover[2],20, 0.07,  0.04, S.tHi,  0.5, 11.3+_cs, 5],   // thin high wisps — highest
   ];
   for(let di=0;di<3;di++){
     const dk=decks[di], cov=dk[0]; if(cov<0.02) continue;
@@ -6847,7 +7791,17 @@ function paintClouds(t){
       }
     }
   }
+  if(optical&&optical.weight<1){
+    // One completed-raster multiply preserves overlap, geometry and raw columns.
+    ctx.save();
+    try{
+      ctx.globalCompositeOperation="destination-in";ctx.globalAlpha=optical.weight;
+      ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);
+    }finally{ctx.restore();}
+  }
+  rememberCloudRasterView(cover,optical?.weight??1);
   _cloudDirty=false;
+  return true;
 }
 // RAIN/SNOW ↔ CLOUD coupling: precipitation only falls under columns that actually carry cloud (from the per-column
 // density profile built in paintClouds), so a streak always traces back to a cloud overhead — not an empty patch
@@ -7039,9 +7993,10 @@ function paintCelestialWithoutTimetable(decision=weatherDecision()){
   // installs its complete palette; pending prayer data must not cause a fade.
 }
 function atmosphere(M){
+  const visual=arguments[1]??null;
   const day=isDayNow(M.nowMin);
   const decision=weatherDecision(),current=decision.record,code=decision.renderCode,info=weatherHeader(decision,day);
-  const cls=wxClass(code), w=WX[cls];
+  const cls=wxClass(visual?.code??code), w=WX[cls];
   // The prayer arc's altitude fit passes through admitted timetable events;
   // it is not an independent solar ephemeris. Keep its decorative x/y, but
   // drive body/horizon presence and lunar day fade from the SAME accepted
@@ -7050,7 +8005,7 @@ function atmosphere(M){
   const nativeMetrics=sunMetrics(M),physicalElevation=cloudLighting?.sun?.altDeg;
   const sm=Number.isFinite(physicalElevation)?{...nativeMetrics,altDeg:physicalElevation}:nativeMetrics;
   const S=physSky(M, sm);                                       // sky colours DERIVED from solar elevation
-  const D=wxDrivers(current);                                   // the same eligible snapshot supplies every weather consumer
+  const D=visual?.drivers??wxDrivers(current);                 // retained values can reach visual math only
   const airDrift=_airDrift();                                   // slow non-looping transparency/air-mass wander (0..1) — makes a clear sky breathe over 15–60 min
   const {mFrac,moonUp,darkness,phaseVis,moonObject,moonLightEligible,moonLightReason,moonLocalWash,moonGlow,moonlight,moonStrength,moonShow,moonPresence}=lunarPresentation(sm.altDeg);
   // — lunar state (from the REAL ephemeris in moonSky, set by renderMoon). Three regimes: a real above-
@@ -7093,8 +8048,9 @@ function atmosphere(M){
   const mwTilt=Math.max(-34,Math.min(34,_gc.H*0.22));
   const milkyWay=0.22*clamp((S.stars-0.5)*2)*(1-moonStrength)*(cls==="clear"?1:cls==="cloud"?0.25:0)*clamp(1-1.7*D.haze)*clamp(1-0.8*D.humid)*(1-LPOLL)*mwGcFactor;
   // — accent (dominant light colour): clear night reads the moon (silver ∝ phase); day reads the warm sun —
-  let baseAccent=S.accent;
-  if(cls==="clear" && moonObject>0.05){ const L=moonObject*(0.12+0.88*mFrac); baseAccent=mixRGB([188,198,220],[216,224,244],L); }
+  const neutralAccent=(cls==="clear"||A2_TRIAL)&&moonObject>0.05?
+    mixRGB([188,198,220],[216,224,244],moonObject*(0.12+0.88*mFrac)):S.accent;
+  const baseAccent=cls==="clear"?neutralAccent:S.accent;
   const accent  = w.at ? mixRGB(baseAccent, w.at, w.as) : baseAccent.slice();
   const accent2 = w.at ? mixRGB(S.accent2,  w.at, w.as) : S.accent2.slice();
   // — clouds underlit by the live sky: bright day → leaden in heavy weather → dark blue-grey night, warm low-sun —
@@ -7132,7 +8088,8 @@ function atmosphere(M){
   //   low = horizon deck (thick band), mid = broad deck, high = thin upper veil. Coverage is DATA-driven, so a
   //   clear sky shows NO cloud body and overcast fills the deck — not a blanket texture keyed to a data-fx name.
   let clLow,clMid,clHigh;
-  if(current && current.cloudLow!=null){ clLow=clamp(current.cloudLow/100); clMid=clamp(current.cloudMid/100); clHigh=clamp(current.cloudHigh/100); }
+  if(visual?.layers){ [clLow,clMid,clHigh]=visual.layers; }
+  else if(current && current.cloudLow!=null){ clLow=clamp(current.cloudLow/100); clMid=clamp(current.cloudMid/100); clHigh=clamp(current.cloudHigh/100); }
   else { const sp=({clear:[0,0,0],cloud:[.2,.55,.4],overcast:[.92,.85,.5],fog:[1,.2,0],drizzle:[.72,.6,.2],rain:[.9,.85,.3],thunder:[.92,.9,.6],snow:[.82,.7,.3]})[cls]||[0,0,0]; clLow=sp[0]; clMid=sp[1]; clHigh=sp[2]; }
   // LUNAR OPTICS — two DISTINCT phenomena gated by cloud TYPE: a 22° ICE-crystal HALO ring from thin CIRRUS (high
   // cloud), and a water-droplet CORONA aureole from thin ALTOSTRATUS/FOG. Dew point or humidity alone
@@ -7140,7 +8097,7 @@ function atmosphere(M){
   // above-horizon moon in a dark sky; thick low cloud kills both. They are near-exclusive (ice vs water cloud).
   const moonLume=moonLightEligible?moonUp*darkness*clamp(0.25+0.75*mFrac):0;
   let lunarHalo    =clamp((clHigh-0.06)/0.34)*clamp((0.66-clHigh)/0.42)*(1-clLow)*(1-0.7*clMid)*moonLume;   // `let`: forceable via &debugOptic=lunarhalo
-  const lunarCorona=clamp(Math.max((clMid-0.08)/0.36,(cls==="fog"?0.7:0)))*clamp((0.72-clMid)/0.5)*(1-0.45*clLow)*moonLume;
+  let lunarCorona=clamp(Math.max((clMid-0.08)/0.36,(cls==="fog"?0.7:0)))*clamp((0.72-clMid)/0.5)*(1-0.45*clLow)*moonLume;
   // — crepuscular rays (light shafts): only when the sun is up, the deck is BROKEN (gaps to shine through),
   //   and there's participating medium (humidity/haze). Clear dry sky → 0; solid overcast → directional≈0 → 0.
   const broken=clamp(1-Math.abs(clMid-0.45)/0.42);                 // peaks at half-cover (gaps); 0 at clear & solid
@@ -7155,6 +8112,9 @@ function atmosphere(M){
   let moonParhelia=cirrus*moonLume*clamp((14-moonSky.alt)/16);
   if(DEBUGOPTIC==="halo")sunHalo=0.95; else if(DEBUGOPTIC==="sundogs")sunDogs=0.95; else if(DEBUGOPTIC==="pillar")sunPillar=0.9; else if(DEBUGOPTIC==="anticrep")antiCrep=0.8; else if(DEBUGOPTIC==="paraselene")moonParhelia=moonLightEligible?0.9:0; else if(DEBUGOPTIC==="lunarhalo")lunarHalo=moonLightEligible?0.95:0;
   const pillarCol=rgba([cloudSunCol[0],cloudSunCol[1],cloudSunCol[2],0.6]);
+  if(visual&&decision.conditionState==="unavailable"){
+    lunarHalo=lunarCorona=sunHalo=sunDogs=sunPillar=antiCrep=moonParhelia=0;
+  }
   // — finish (post): filmic grain a touch heavier in low light / murk for texture, lighter in bright day.
   const grain=clamp(0.34+0.26*(1-skyL)+0.18*D.haze);
   // — horizon AIRGLOW / light-pollution dome: a faint glow low on the sky at night. Natural airglow is always
@@ -7167,17 +8127,13 @@ function atmosphere(M){
   // SIMULATED presence (true aurora needs Kp/solar-wind data we don't have) — gated so it NEVER shows at low lat.
   const aurDark=clamp(-(sm.altDeg+8)/6);   // needs a genuinely DARK sky (sun ≲ −10°): no aurora in bright twilight/white nights
   const aurora=(Math.abs(+lat||0)>=55?clamp((Math.abs(+lat||0)-55)/12):0)*aurDark*clamp(1-1.5*clLow)*(1-0.55*moonStrength)*(1-0.7*LPOLL)*0.5;
-  // An admitted current amount controls model-estimated particles; it never
-  // grants direct observation or lightning permission.
-  const presentQuantity=decision.present.evidence&&decision.present.evidence.present.quantity;
-  const pmm=(decision.lane==="preview"||decision.lane==="live")&&current?wxNumber(current.precip,0):presentQuantity&&presentQuantity.kind==="amount"?presentQuantity.value:null;
-  const rainOp=decision.visualPermissions.rain||decision.visualPermissions.snow?(pmm==null?0.72:clamp(0.42+0.6*clamp((pmm-0.1)/6))):0;
+  const rainOp=weatherPrecipOpacity(decision);
   const solar=nativeSolarPresentation(sm.altDeg,D,cls);
   const moonObservation=Object.freeze({...moonGeometryObservation(M),light:Object.freeze({eligibility:moonObject,eligible:moonLightEligible,reason:moonLightReason,
     illumination:moonlight,beam:0.6*moonlight,cloudLight:moonlight,localStarWash:moonLocalWash,localGlow:moonGlow,halo:lunarHalo,corona:lunarCorona,paraselenae:moonParhelia})});
   return {
     // —— physical drivers (the source of truth) ——
-    day, cls, info, code, weatherDecision:decision, wxTemp: current?current.temp:null,
+    day, cls:wxClass(code), info, code, weatherDecision:decision, weatherAppearance:!!visual, wxTemp: current?current.temp:null,
     solarElevationDeg: sm.altDeg, skyLuminance: skyLum(sm.altDeg), sunX: sm.x, sunY: sm.y,
     ...solar, // cloud category controls rays only; actual coverage obstructs direct body
     moonPhase: mFrac, moonAltitude: moonSky.alt, moonHourAngle: moonSky.H, moonObservation,moonSkyFresh:moonObservation.fresh,
@@ -7191,7 +8147,7 @@ function atmosphere(M){
     moonDisc: moon, moonOcc: moon, moonBeam: 0.6*moonlight, moonGrp: moonShow,   // PBR surface/group presence; binary stellar occlusion is applied independently in paint()
     moonSky: mixRGB(g1,g2,0.22), starBlur: Math.max(0,Math.min(0.6, (w.blur + 0.6*D.humid)*(1-0.5*altClarity) + 0.3*(airDrift-0.5))), lunarHalo, lunarCorona,
     // —— accent / text ——
-    accent, accent2, text: S.text,
+    accent, accent2, neutralAccent, neutralAccent2:S.accent2, text: S.text,
     // —— heat / cold ——
     heat: D.heat, warm: 0.20*D.heat, cool: 0.22*D.cold, frost: 0.5*D.cold,
     // —— clouds / wind / precip ——
@@ -7201,9 +8157,9 @@ function atmosphere(M){
     // —— clouds: layered coverage (low/mid/high) + wind VELOCITY vector for the canvas density field's advection ——
     cloudLayerLow: clLow, cloudLayerMid: clMid, cloudLayerHigh: clHigh,
     cloudSunCol, cloudMoonCol, cloudMoonX: (moonSky.sx!=null?moonSky.sx:0.84), cloudMoonY: (moonSky.sy!=null?moonSky.sy:0.1), cloudMoonLit: moonlight,
-    windUX: D.windX, windUY: Math.cos((current&&current.windDir!=null?current.windDir:225)*Math.PI/180), windSpeedNorm: D.wind,
+    windUX: D.windX, windUY: Math.cos((visual?.windDir??current?.windDir??225)*Math.PI/180), windSpeedNorm: D.wind,
     // —— light shafts + post / finish ——
-    rayIntensity: ray, grainStrength: grain,
+    rayIntensity: visual&&decision.conditionState==="unavailable"?0:ray, grainStrength: grain,
     // descriptors (renderer contract): scattering/aerial values the colour math already encodes
     rayleighStrength: skyL, mieStrength: glow[3], aerosolDensity: D.haze, aerialPerspective: clamp(D.haze*0.7+0.3*clLow), airDrift,
     // —— anti-solar + night horizon glow + high-lat aurora ——
@@ -7221,24 +8177,99 @@ function atmosphere(M){
 // contract. Integrate the OLD velocity to its receipt time before installing newly accepted wind.
 function applyCloudState(A){
   const CS=cloudState;
+  const appearance=A.a2CloudAppearance??null;
+  const raster=_a2CloudRasterView;
+  const equivalentRebase=!appearance&&raster?.weight<1&&raster.receipt===cloudPublicationReceipt()&&
+    raster.receipt.state==="appearance-only"&&raster.basis===_a2CloudWindow?.basis&&
+    raster.scene===skySceneIdentity()&&raster.mode===cloudAuthorityMode()&&equivalentCurrentCloudAppearance(A.weatherDecision);
+  retireDisplayedCloudAppearance(appearance,A.weatherDecision);
+  if(appearance)rememberDisplayedCloudAppearance(appearance,A.a2CloudSuccessor??null);
+  // A pending raster was never drawn. A replacement must ease from actual
+  // displayed coverage, which is empty until this receipt completes its draw.
+  if(_a2CloudRasterPending===cloudPublicationReceipt()&&_cloudPublication.record!==A.weatherDecision.record){
+    CS.covLow=CS.covMid=CS.covHigh=0;
+    _a2CloudGeometryCover=null;_cloudReady=false;
+  }
+  if(equivalentRebase){
+    // Preserve the ordinary logical cover update. Retain the completed physical
+    // endpoint separately so subtracting/re-adding a logical offset cannot drift it.
+    _a2CloudGeometryCover=raster.cover.slice();
+  }
+  const physical=_a2CloudGeometryCover?physicalCloudCoverage():null;
+  let physicalGain=null;
   advanceCloudMotion(simNow()/1000);
-  CS.tgtLow=A.cloudLayerLow; CS.tgtMid=A.cloudLayerMid; CS.tgtHigh=A.cloudLayerHigh;
+  const retiring=retiringCloudCoverage(appearance,A.a2CloudTarget);
+  [CS.tgtLow,CS.tgtMid,CS.tgtHigh]=retiring??[A.cloudLayerLow,A.cloudLayerMid,A.cloudLayerHigh];
   // The captured live decision withdraws unavailable model coverage immediately. Retain motion/population,
   // and let the next admitted deck establish promptly; healthy current coverage still eases below.
-  if(A.weatherDecision.conditionState==="unavailable"){
+  if(A.weatherDecision.conditionState==="unavailable"&&!A.weatherAppearance){
     withdrawCloudState(A.weatherDecision,"weather unavailable");
   }
   // Establish the deck promptly the FIRST time clouds appear (snap), then EASE every later coverage change of a
   // ready deck — no popping/slideshow. Fast-forward snaps (must track). A live record lapses at its provider step and
   // is withdrawn above, so the renewed record re-establishes by this snap, with population and motion retained (R002F).
-  else if(!_cloudReady && (CS.tgtLow+CS.tgtMid+CS.tgtHigh)>0.05){ CS.covLow=CS.tgtLow; CS.covMid=CS.tgtMid; CS.covHigh=CS.tgtHigh; _cloudReady=true; }
-  else { const ce=ADVANCING?1:0.08; CS.covLow+=(CS.tgtLow-CS.covLow)*ce; CS.covMid+=(CS.tgtMid-CS.covMid)*ce; CS.covHigh+=(CS.tgtHigh-CS.covHigh)*ce; }
+  else if(retiring){
+    // The clock already controls this display-only contribution. Applying the
+    // ordinary coverage easing again would leave old cover at the deadline.
+    [CS.covLow,CS.covMid,CS.covHigh]=retiring;
+    _cloudReady=CS.covLow+CS.covMid+CS.covHigh>0.05;
+  }
+  else if(!_cloudReady && (CS.tgtLow+CS.tgtMid+CS.tgtHigh)>0.05){
+    physicalGain=physical&&physical.reduce((sum,v)=>sum+v,0)>0.05&&!ADVANCING?0.08:1;
+    CS.covLow=CS.tgtLow; CS.covMid=CS.tgtMid; CS.covHigh=CS.tgtHigh; _cloudReady=true;
+  }
+  else { const ce=ADVANCING?1:0.08;physicalGain=ce; CS.covLow+=(CS.tgtLow-CS.covLow)*ce; CS.covMid+=(CS.tgtMid-CS.covMid)*ce; CS.covHigh+=(CS.tgtHigh-CS.covHigh)*ce; }
+  if(physical&&physicalGain!==null){
+    const logical=[CS.covLow,CS.covMid,CS.covHigh],target=[CS.tgtLow,CS.tgtMid,CS.tgtHigh];
+    _a2CloudGeometryCover=physical.map((v,i)=>{
+      const next=v+(target[i]-v)*physicalGain;
+      return Math.max(Math.min(v,target[i]),Math.min(Math.max(v,target[i]),next));
+    });
+    if(_a2CloudGeometryCover.every((v,i)=>v===logical[i]))_a2CloudGeometryCover=null;
+  }
   CS.wx=A.windUX; CS.wy=A.windUY; CS.wspd=0.06+0.6*A.windSpeedNorm;
   CS.tLow=A.cloudTint2; CS.tMid=A.cloudTint; CS.tHi=A.cloudTintHi;
   CS.sunX=A.sunX/100; CS.sunY=A.sunY/100; CS.sunUp=clamp(((A.cloudElevation??A.solarElevationDeg)+1)/5);CS.physicalLight=A.cloudLighting;CS.warmth=A.cloudWarmth;
   CS.sunCol=A.cloudSunCol; CS.moonCol=A.cloudMoonCol; CS.moonX=A.cloudMoonX; CS.moonY=A.cloudMoonY; CS.moonLit=A.cloudMoonLit;
-  if(A.weatherDecision.conditionState!=="unavailable")publishCloudAuthority("eligible-published",A.weatherDecision,"complete atmosphere");
+  if(A.weatherDecision.conditionState!=="unavailable"){
+    const previous=cloudPublicationReceipt();
+    const receipt=publishCloudAuthority("eligible-published",A.weatherDecision,"complete atmosphere");
+    // Once neutral withdrawal has removed the raster, an eligible report is
+    // only numerical coverage until this exact receipt has drawn its pixels.
+    const afterNeutral=A2_TRIAL&&previous.state==="withdrawn-unavailable"&&
+      _a2WeatherBasis?.scene===skySceneIdentity()&&_a2WeatherBasis.generation===_runtimeGeneration&&
+      A.weatherDecision.lane==="live"&&!A.weatherDecision.present.evidence;
+    const opticalSourceChanged=_a2CloudRasterView?.weight<1&&_a2CloudRasterView.receipt!==receipt;
+    if(afterNeutral||equivalentRebase||opticalSourceChanged||_a2CloudRasterPending===previous){
+      const hasCloud=CS.covLow+CS.covMid+CS.covHigh>=0.02;
+      _a2CloudRasterPending=hasCloud?receipt:null;
+      if(!hasCloud)clearPublishedCloudRaster();
+    }
+    rememberWeatherAppearance(A.weatherDecision);
+  }else if(A.weatherAppearance) reconcileCloudPublication(A.weatherDecision);
   _cloudDirty=true;
+}
+function retiringCloudCoverage(appearance,target){
+  if(!appearance)return null;
+  const window=_a2CloudWindow,S=cloudState,now=_RAFNOW();
+  const pending=appearance.phase==="held";
+  const start=pending?appearance.pendingTransitionAt:appearance.startAt;
+  if(!(now>=start&&window.deadline>start))return null;
+  // Pending and subsequent decisions share the actual displayed original deck
+  // and its first decline. An admitted successor can spend only the remaining
+  // interval; it never increases the outgoing deck's weight.
+  let decay=window.decay;
+  if(!decay){
+    const raster=_a2CloudRasterView;
+    const rasterCover=raster&&raster.scene===skySceneIdentity()&&raster.mode===cloudAuthorityMode()?raster.cover.slice():physicalCloudCoverage();
+    decay=window.decay={start,fromPending:pending,cover:[S.covLow,S.covMid,S.covHigh],rasterCover};
+    _a2CloudGeometryCover=null;
+  }
+  const remaining=1-clamp((now-decay.start)/(window.deadline-decay.start));
+  if(pending)return decay.cover.map(cover=>cover*remaining);
+  const successorStart=decay.fromPending?Math.max(decay.start,start):decay.start;
+  const successor=clamp((now-successorStart)/(window.deadline-successorStart));
+  return target.map((cover,i)=>decay.cover[i]*remaining+cover*successor);
 }
 function paint(A){
   const c=$(".c");
@@ -7251,6 +8282,13 @@ function paint(A){
   const _REDUCED = isMotionReduced();   // live per-paint (single source) → --sunpulse / --mrad freeze under OS reduced-motion unless &motion=full
   c.style.setProperty("--accent",rgb(A.accent));
   c.style.setProperty("--accent2",rgb(A.accent2));
+  if(A2_TRIAL){
+    c.style.setProperty("--a2-neutral-decor-accent",rgb(A.neutralAccent));
+    c.style.setProperty("--a2-neutral-decor-accent2",rgb(A.neutralAccent2));
+    // At ordinary neutral release, use current neutral decoration immediately
+    // rather than the older weather colour still interpolating on the CSS root.
+    c.classList.toggle("a2-neutral-palette",!A.a2CloudAppearance&&A.weatherDecision.conditionState==="unavailable");
+  }
   c.style.setProperty("--text",rgb(A.text));
   c.style.setProperty("--g1",rgb(A.skyTop));
   c.style.setProperty("--g2",rgb(A.skyMid));
@@ -7325,11 +8363,36 @@ function paint(A){
   commitSkyScene(A);
   window.SalahNativeSkyHost?.notify();
 }
+const _a2VisualScalars=["directBodyTransmission","starOpacity","milkyWayOpacity","starTurb","starBlur",
+  "cloudLayerLow","cloudLayerMid","cloudLayerHigh","windUX","windSpeedNorm","aerosolDensity","grainStrength","belt","aurora"];
+const _a2VisualColors=["skyTop","skyMid","skyHorizon","glow","horizon","moonSky","accent","accent2","cloudTint","cloudTint2","cloudTintHi","airglow"];
+function mixWeatherAppearance(current,previous,weight){
+  const t=weight*weight*(3-2*weight);
+  for(const k of _a2VisualScalars)
+    if(Number.isFinite(current[k])&&Number.isFinite(previous[k]))current[k]=previous[k]+(current[k]-previous[k])*t;
+  for(const k of _a2VisualColors)
+    current[k]=current[k].map((v,i)=>previous[k][i]+(v-previous[k][i])*t);
+  return current;
+}
 let _lastMoonPaint=null;                                       // small last-attempt summary, never recomputed by QA
 function applyTheme(M){
   let observation=null,stage="atmosphere";
   try{
-    const A=atmosphere(M); observation=A&&A.moonObservation||null; stage="paint";
+    const appearance=currentCloudAppearance();
+    const A=atmosphere(M,appearance?.phase==="held"?appearance.basis:null);
+    if(appearance)A.a2CloudAppearance=appearance;
+    if(appearance&&appearance.phase!=="held"){
+      A.a2CloudTarget=[A.cloudLayerLow,A.cloudLayerMid,A.cloudLayerHigh];
+      const d=A.weatherDecision;
+      if(d.record&&d.conditionState!=="unavailable")A.a2CloudSuccessor={
+        record:d.record,target:d.target,low:A.cloudLayerLow,mid:A.cloudLayerMid,high:A.cloudLayerHigh,
+        lowTint:A.cloudTint2,midTint:A.cloudTint,highTint:A.cloudTintHi,
+        windX:A.windUX,windSpeed:0.06+0.6*A.windSpeedNorm
+      };
+      mixWeatherAppearance(A,atmosphere(M,appearance.basis),appearance.weight);
+      if(appearance.phase==="neutralising")A.weatherAppearance=true;
+    }
+    observation=A&&A.moonObservation||null; stage="paint";
     paint(A);
     _lastMoonPaint=Object.freeze({status:observation?"completed":"unavailable",stage,fresh:observation?observation.fresh:null,observation});
     if(observation && observation.fresh===false && !_moonStaleWarned){ _moonStaleWarned=true; console.warn("salah_widget: paint consumed stale moon geometry — renderMoon() must run before atmosphere()/applyTheme() in the same time/location context."); }
@@ -7512,14 +8575,15 @@ function runRenderStage(name,fn){ try{ fn(); return true; }catch(e){ recordRende
 function renderFaultSnapshot(){ const out={}; for(const [name,record] of _renderFaults) out[name]=record; return Object.freeze(out); }
 // The truthful no-timetable prayer publication (withdrawal and calendar), shared by the withdrawn branches.
 function withdrawnPrayerStage(){ withdrawPrayerPresentation(); renderCalendarDates(selectCalendarDisplay(null)); }
-function withdrawPrayerPresentation(){
-  $(".cn").textContent="—";writePrayerStatus("—","Prayer times unavailable");
+function withdrawPrayerPresentation(status="Prayer times unavailable"){
+  $(".cn").textContent="—";writePrayerStatus("—",status);
   $(".arc").innerHTML="";$(".times").innerHTML=prayers.map(k=>`<div class="p" data-prayer-key="${k}"><b>${k}</b><span class="tm">—</span></div>`).join("");
   const p=$(".bar>i");p.style.width="";p.style.visibility="hidden";_lastRender=null;
 }
 function render(){
+  const prayerOnly=arguments[0]===true;
   _frameFaults.clear(); _frameRecorded=new WeakSet();         // this render's own fault set (P-3 receipt truth)
-  if(!simulationReady()){ runRenderStage("prayer",withdrawnPrayerStage);runRenderStage("weather-header",()=>paintWeatherHeader(weatherHeader(weatherDecision(),false)));return; }
+  if(!simulationReady()){ runRenderStage("prayer",withdrawnPrayerStage);if(prayerOnly)return;runRenderStage("weather-header",()=>paintWeatherHeader(weatherHeader(weatherDecision(),false)));return; }
   setLocLabel();                                              // keep the header location label in sync with runtime config (local mode / settings panel)
   // PRAYER STAGE FIRST (R002C P-1): nothing below reads optional-stage state, so the timetable, countdown,
   // rows and calendar are published before any optional producer can fail. If the prayer stage itself
@@ -7557,6 +8621,7 @@ function render(){
     // No receipt describes a frame that was not published. When the withdrawal itself was what failed, it is not retried this frame.
     if(M || !modelDone) runRenderStage("prayer-withdrawal",withdrawnPrayerStage);
   }
+  if(prayerOnly)return;
   runRenderStage("weather-sync",syncWeather);                 // sim/fast-forward: pull weather from the forecast track at simTime
   if(!M || !prayerPublished){
     let d=null; runRenderStage("weather-decision",()=>{ d=weatherDecision(); });
@@ -7913,6 +8978,7 @@ window.SalahClock=Object.freeze({set({rate=TIMESCALE,utcMs=null,live=false}={}){
 }});
 
 async function boot(){
+  if(A2_TRIAL)document.querySelector(".c")?.classList.add("a2-trial");
   const generation=_runtimeGeneration;
   if(_cfgMode==="local"||_cfgMode==="preferLocal") enableSettingsAffordance();  // recovery controls do not depend on a valid scene
   // R002C B-1..B-3: optional sky/Moon work before acquisition is contained (recorded, never a boot rejection),
@@ -7991,6 +9057,44 @@ async function boot(){
   startRenderLoop();
 }
 
+let _a2WeatherExpiry=null;
+// Trial expiry is a single factual-publication deadline. It cannot fetch or
+// give the cloud or sky producers another opportunity to hold old inputs.
+function weatherExpiryVisible(){
+  return document.visibilityState!=="hidden"&&!document.hidden&&!$(".c")?.classList.contains("paused");
+}
+function paintedWeatherMatches(header,record){
+  return !!header&&header.generation===_runtimeGeneration&&header.conditionState?.startsWith("model-estimated-")&&
+    header.sourceValidAt===record.currentValidAt&&header.retrievedAt===record.retrievedAt;
+}
+function cancelWeatherExpiry(){
+  if(_a2WeatherExpiry) clearTimeout(_a2WeatherExpiry.timer);
+  _a2WeatherExpiry=null;
+}
+function scheduleWeatherExpiry(slot,now){
+  const timer=setTimeout(()=>{
+    if(_a2WeatherExpiry!==slot||slot.timer!==timer)return;
+    if(!weatherExpiryVisible()||slot.scene!==skySceneIdentity()||slot.generation!==_runtimeGeneration||
+       !paintedWeatherMatches(_lastWeatherHeader,slot.record)||ADVANCING||_clockPreview||SIM.wx!=null){
+      _a2WeatherExpiry=null;return;
+    }
+    const wall=Date.now(),current=weatherDecision(wall);
+    if(wall<slot.deadline&&current.record===slot.record){ scheduleWeatherExpiry(slot,wall);return; }
+    _a2WeatherExpiry=null;
+    runRenderStage("weather-authority",()=>reconcileExpiredWeatherFacts(current));
+  },slot.deadline-now);
+  slot.timer=timer;
+}
+function armWeatherExpiry(value){
+  const now=Date.now(),record=selectedWeather(now),scene=skySceneIdentity();
+  if(!record||record.src!=="current"||!scene||!weatherExpiryVisible()||ADVANCING||_clockPreview||SIM.wx!=null||
+     !paintedWeatherMatches(value,record)){ cancelWeatherExpiry();return; }
+  if(_a2WeatherExpiry?.record===record&&_a2WeatherExpiry.scene===scene)return;
+  cancelWeatherExpiry();
+  _a2WeatherExpiry={record,scene,generation:_runtimeGeneration,deadline:currentWeatherDeadline(record),timer:null};
+  scheduleWeatherExpiry(_a2WeatherExpiry,now);
+}
+
 // SINGLE rAF render clock, factored into a function so the settings-panel Apply can (re)start it.
 // Renders on each sim-second (≈1 Hz at timeScale 1; up to per-frame when fast), so the marker, sky,
 // prayer state and moon all advance from simTime. Decorative weather motion lives in CSS
@@ -7999,6 +9103,7 @@ function startRenderLoop(){
   if(!simulationReady()) return;
   if(_loopStarted) return; _loopStarted=true;
   const cEl=document.querySelector(".c");
+  if(A2_TRIAL&&cEl)cEl.classList.add("a2-trial");
   if(MOTIONFULL && cEl) cEl.classList.add("motionfull");    // CSS reduced-motion rules are scoped to .c:not(.motionfull)
   // The loader may have painted this accepted second before handing us the
   // clock. Preserve that completed work; dirty state and clock changes still
@@ -8009,6 +9114,7 @@ function startRenderLoop(){
   // frame body; _wanted is false only after stop() (hidden/offscreen). A frame clears _raf on entry
   // (the id is consumed) and reschedules in finally, however its body ended, while still wanted.
   let _raf=null, _running=false, _wanted=false, _onScreen=true, _lastSec=paintedSecond, _lastWx=0, _lastCloud=0;
+  let lastAppearancePaint=-Infinity;
   const visible=()=>_onScreen && document.visibilityState!=="hidden";
   // —— MOTION TELEMETRY (&debugMotion=1): prove the sky is actually alive in normal real-time ——
   let _rafN=0,_cloudN=0,_tickAcc=_RAFNOW(),_rafPS=0,_cloudPS=0;   // loop rate counters (consumed only by the debugMotion overlay, which now lives at module scope)
@@ -8019,19 +9125,30 @@ function startRenderLoop(){
     if(!simulationReady()) return;
     const n=nowParts();
     runRenderStage("prayer-day",maintainPrayerDay);    // promotion, rollover and cold same-day recovery share this visible opportunity
+    if(A2_TRIAL)runRenderStage("weather-authority",()=>{
+      const decision=weatherDecision();
+      if(decision.conditionState==="unavailable")reconcileCloudPublication(decision);
+    });
     const rt=_RAFNOW();
     if(!ADVANCING && rt-_lastWx>30000){ _lastWx=rt; fetchWeather(); fetchRadar(); }    // refresh real weather ~½-min + radar (self-throttled ~10min); both held during a fast sweep
     else runRenderStage("weather-renewal",()=>renewWeather());   // R002F: request once the record's provider step has ended (+ margin), via retryGate; no timer
     const sec=Math.floor(simNow()/1000);
     if(sec!==_lastSec || _renderDirty){ _lastSec=sec; _renderDirty=false; runRenderStage("render",render); if(ADVANCING) updateSimClock(n); }
+    else if(A2_TRIAL&&rt-lastAppearancePaint>=125&&weatherAppearance()){
+      lastAppearancePaint=rt;
+      runRenderStage("weather-appearance",()=>{const m=model();if(m)applyTheme(m);});
+    }
     // Cloud evolution uses bounded visual intervals, with CLOCK's preview rate. Reduced-motion
     // paints changed state at the same held axes, never a substitute epoch like 1000.
     runRenderStage("cloud-publication",()=>reconcileCloudPublication()); // Also reaches expiry when reduced motion has no dirty painter yet.
+    let cloudPainted=false;
     runRenderStage("clouds",()=>{
-    const reduced=isMotionReduced(); syncCloudMotionPreference(reduced,rt);
-    if(reduced){ if(_cloudDirty){ paintClouds(simNow()/1000); tieRainToClouds(); _cloudN++; } }
-    else if(rt-_lastCloud>76){ _lastCloud=rt; paintClouds(simNow()/1000); tieRainToClouds(); _cloudN++; }
+      const reduced=isMotionReduced(); syncCloudMotionPreference(reduced,rt);
+      if(reduced){ if(_cloudDirty){ paintClouds(simNow()/1000); tieRainToClouds(); _cloudN++; cloudPainted=true; } }
+      else if(rt-_lastCloud>76){ _lastCloud=rt; paintClouds(simNow()/1000); tieRainToClouds(); _cloudN++; cloudPainted=true; }
     });
+    // Prepare the optional successor only after the native cloud pixels and receipt agree.
+    if(A2_TRIAL&&cloudPainted)runRenderStage("sky-handoff",()=>window.SalahRealSky?.afterCloudPaint?.(_RAFNOW()));
     runRenderStage("telemetry",()=>{ if(rt-_tickAcc>=1000){ _rafPS=Math.round(_rafN*1000/(rt-_tickAcc)); _cloudPS=Math.round(_cloudN*1000/(rt-_tickAcc)); _rafN=0;_cloudN=0;_tickAcc=rt; if(DEBUGMOTION) updateMotionDbg(_rafPS,_cloudPS,cEl); } });
     // Optional sky presents after native UI/cloud work, using a freshly
     // accepted UTC. Bootstrap owns its own callback until this handoff.
@@ -8041,16 +9158,51 @@ function startRenderLoop(){
   }
   function start(){ _wanted=true; if(_raf===null && !_running) _raf=requestAnimationFrame(loop); }   // a running frame reschedules itself in finally
   function stop(){ _wanted=false; if(_raf!==null){ cancelAnimationFrame(_raf); _raf=null; } }
+  let resumePrayerPublished=false;
+  function publishRestorePrayer(){
+    if(!A2_TRIAL||resumePrayerPublished||!visible()||!cEl?.classList.contains("paused"))return;
+    resumePrayerPublished=true;
+    runRenderStage("prayer-day",maintainPrayerDay);
+    runRenderStage("prayer-resume",()=>render(true));
+  }
+  // Capture comes before the optional visibility listeners. The same guard
+  // also covers an offscreen card returning through IntersectionObserver.
+  if(A2_TRIAL) document.addEventListener("visibilitychange",publishRestorePrayer,true);
   // R0041 G8 (owner decision 2026-11-22): the task that CLEARS the pause (tab resume, back/forward restoration, the
   // card scrolling back into view) composes the Moon before it ends, so no frame after restoration lacks it. The Moon
   // runtime stays the one presenter (request() -> its own adopt()); this is the existing native read, made in this
   // task instead of the next frame. It runs last and any Moon fault is contained: the frame loop is already
-  // scheduled, and prayer publication neither waits for nor depends on it (optional astronomy).
-  function setVis(){ const on=visible(), resumed=on&&!!cEl&&cEl.classList.contains("paused"); rebaseCloudMotion(!on); if(cEl){ cEl.classList.toggle("paused",!on); if(ADVANCING) cEl.classList.add("fast"); } if(on) start(); else stop();
+  // scheduled. On the ordinary route this synchronous work can delay its first
+  // prayer frame. The trial publishes prayer before this work on either resume route.
+  function setVis(){
+    const on=visible(), resumed=on&&!!cEl&&cEl.classList.contains("paused");
+    if(!on)resumePrayerPublished=false;
+    if(!on&&A2_TRIAL)cancelWeatherExpiry();
+    if(resumed)publishRestorePrayer();
+    rebaseCloudMotion(!on); if(cEl){ cEl.classList.toggle("paused",!on); if(ADVANCING) cEl.classList.add("fast"); }
+    if(A2_TRIAL&&resumed)runRenderStage("weather-authority",()=>{
+      const current=weatherDecision(),header=_lastWeatherHeader;
+      if(header?.conditionState?.startsWith("model-estimated-")&&
+         (!current.record||!paintedWeatherMatches(header,current.record))){
+        reconcileExpiredWeatherFacts(current);
+      }else armWeatherExpiry(header);
+    });
+    if(on) start(); else stop();
     if(resumed){ try{ window.SalahMoonRuntime?.request(); updateSkySurface(); }catch(e){ recordRenderFault("moon-resume",e); } } }
   document.addEventListener("visibilitychange",setVis);
   if("IntersectionObserver" in window && cEl)
-    new IntersectionObserver(es=>{ _onScreen=es[0].isIntersecting; setVis(); },{threshold:0}).observe(cEl);
+    new IntersectionObserver(es=>{
+      const leftViewport=_onScreen&&!es[0].isIntersecting;
+      _onScreen=es[0].isIntersecting;
+      setVis();
+      if(A2_TRIAL&&leftViewport&&document.visibilityState!=="hidden")runRenderStage("prayer-offscreen",()=>{
+        // A scrolling compositor can reveal the card before this observer can
+        // report its return. Store only the existing pending presentation.
+        withdrawPrayerPresentation("Loading…");
+        renderCalendarDates({gregorianText:null,hijriText:null,previewDay:null,previewText:"",
+          explanation:"",unavailableReason:null,staleDateState:"calendar-unavailable"});
+      });
+    },{threshold:0}).observe(cEl);
   if(ADVANCING){ const sc=document.querySelector(".simclock"); if(sc) sc.style.display="block"; updateSimClock(nowParts()); }
   setVis();
 }
@@ -8451,7 +9603,7 @@ window.SalahMoonHost=Object.freeze({
   const identity=skySceneIdentity();
   return {utcMs:simNow(),generation:_runtimeGeneration,sceneIdentity:identity,
    fraction:moonSky.frac,waxing:!!moonSky.waxing,...nativeLunarPhaseDirection(),up:moonSky.up,
-   presentationReady:_skySceneKey!==null,initialWarranted:_skyMoonPresence>0,
+   presentationReady:_skySceneKey!==null,initialWarranted:_skyMoonPresence>0,retainOnHide:A2_TRIAL,
    maximumPresentationRatio:MOON_SCALE_MAX/(MOON_SCALE_MIN+(MOON_SCALE_MAX-MOON_SCALE_MIN)*clamp(moonSky.up)),
    dpr:Math.max(.5,Math.min(4,window.devicePixelRatio||1)),timeScale:TIMESCALE,
    paused:document.hidden||!!$('.c')?.classList.contains('paused')};
@@ -8479,23 +9631,29 @@ window.SalahMoonHost=Object.freeze({
 // The native legacy scalar is not reused as accepted astronomical metadata.
 let _cp9SiteElevation=null;
 window.SalahNativeSkyHost=Object.freeze({
+ solarMaskTrial:typeof A2_TRIAL!=="undefined"&&A2_TRIAL,
  acceptedElevation(heightM,generation,latitude,longitude){
   if(typeof heightM!=='number'||!Number.isFinite(heightM)||heightM<-500||heightM>10000||generation!==_runtimeGeneration||latitude!==lat||longitude!==lon)return false;
   _cp9SiteElevation=Object.freeze({heightM,generation,lat:latitude,lon:longitude});return true;
  },
  lunarSurface(){return window.SalahMoonRuntime?.surface()??null;},
  // Capture is a consumer; final-publication currentness is a pure read.
- reconcileClouds(){return reconcileCloudPublication();},
+ reconcileClouds(foreground=false){return foreground?captureCloudPublication():reconcileCloudPublication();},
  cloudsCurrent(receipt){return cloudPublicationCurrent(receipt);},
+ cloudDisplayWeight(){return cloudRasterDisplayWeight();},
+ cloudOpticalSupport(owner,columns){return !!owner&&projectCloudOpticalSupport(owner,columns);},
  cloudLighting(){
   if(window.SalahNativeCloudLighting==null)return null;
   const snapshot=this.capture(false);
   // Manual setup has no accepted observer yet; optional lighting stays unavailable.
   return snapshot.lat==null||snapshot.lon==null?null:window.SalahNativeCloudLighting(snapshot)??null;
  },
- capture(includePresentation=true){
+ weatherRenewal(){return weatherRenewalPresentation();},
+ capture(includePresentation=true,neutralWeather=false){
   const identity=simulationReady()?skySceneIdentity():null;
-  const cw=selectedWeather();
+  const cw=neutralWeather?null:selectedWeather();
+  const trial=typeof A2_TRIAL!=="undefined"&&A2_TRIAL;
+  const appearance=trial?weatherAppearance():null;
   const elevation=cw&&_cp9SiteElevation&&_cp9SiteElevation.generation===_runtimeGeneration&&_cp9SiteElevation.lat===lat&&_cp9SiteElevation.lon===lon?_cp9SiteElevation:null;
   const cameraNumber=(name,fallback)=>q.has(name)?(q.get(name).trim()===''?NaN:Number(q.get(name))):fallback;
   const card=$('.c');let solarAnchor=null;
@@ -8512,7 +9670,8 @@ window.SalahNativeSkyHost=Object.freeze({
   const presence=attached&&typeof getComputedStyle==='function'?Number(getComputedStyle(attached).opacity):null;
   solarAnchor=Number.isFinite(sx)&&Number.isFinite(sy)?{...(actual??{x:sx,y:sy}),...(Number.isFinite(presence)?{presence}: {})}:null;
   }
-  return {utcMs:simNow(),lat,lon,heightM:elevation?.heightM??0,elevationSource:elevation?'native response elevation bound to this target generation':'default zero; no bound eligible weather height',elevationOwner:elevation?{...elevation}:null,generation:_runtimeGeneration,sceneIdentity:identity,
+  return {...(trial?{a2Trial:true,appearance:appearance?{phase:appearance.phase,startAt:appearance.startAt,deadline:appearance.deadline,pendingTransitionAt:appearance.pendingTransitionAt,equivalenceKey:appearance.equivalenceKey,refinedBasis:appearance.refinedBasis}:null}:{}),
+   utcMs:simNow(),lat,lon,heightM:elevation?.heightM??0,elevationSource:elevation?'native response elevation bound to this target generation':'default zero; no bound eligible weather height',elevationOwner:elevation?{...elevation}:null,generation:_runtimeGeneration,sceneIdentity:identity,
    // R002D D.3: the refined identity's zone is the configured effective hint (_cacheTz), equal to the
    // first-paint snapshot's; adopting the provider zone is no refined-sky input. Isolated hook fixtures
    // that bind no configuration fall back to their live zone.
