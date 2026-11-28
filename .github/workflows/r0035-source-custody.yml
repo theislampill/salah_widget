@@ -33,7 +33,7 @@ jobs:
         timeout-minutes: 10
         with:
           ref: ${{ github.sha }}
-          fetch-depth: 2
+          fetch-depth: 3
           filter: blob:none
           persist-credentials: true # ephemeral GITHUB_TOKEN, removed by checkout post-job
           sparse-checkout-cone-mode: false
@@ -61,6 +61,8 @@ jobs:
           readonly REPOSITORY=theislampill/salah_widget
           readonly REF=refs/heads/pro/completion-r0035
           readonly BASE=df644ef60156b67b5c487395176369bcec7a0d7b
+          readonly PREVIOUS_BOOTSTRAP=e4f3e164e33f3ecf2f201fd5280251160f45462c
+          readonly PREVIOUS_TREE=2b1e2a5c4445ac709266303d6ffeb32577ae8387
           readonly SOURCE=1efcc01c5787082a41f361dc56bdb0935f5d47b3
           readonly TREE=3bbeb6740a7cdd95c945d2a0d282006f17085ab9
           readonly BUNDLE_SHA256=3b5c6d85db76731d56c396b7af9ed0a50be9fae47fd54bcf664c06da06c825e5
@@ -85,7 +87,9 @@ jobs:
           [[ -z "$(git config --get-all remote.origin.pushurl || true)" ]] || refuse pushurl
           [[ "$(git rev-parse HEAD)" == "$BOOTSTRAP" ]] || refuse checkout-head
           [[ -z "$(git status --porcelain=v1 --untracked-files=all)" ]] || refuse dirty-bootstrap
-          [[ "$(git show -s --format=%P "$BOOTSTRAP")" == "$BASE" ]] || refuse bootstrap-parent
+          [[ "$(git show -s --format=%P "$BOOTSTRAP")" == "$PREVIOUS_BOOTSTRAP" ]] || refuse bootstrap-parent
+          [[ "$(git show -s --format=%P "$PREVIOUS_BOOTSTRAP")" == "$BASE" ]] || refuse prior-bootstrap-parent
+          [[ "$(git rev-parse "$PREVIOUS_BOOTSTRAP^{tree}")" == "$PREVIOUS_TREE" ]] || refuse prior-bootstrap-tree
           expected_delta="$(printf 'A\t%s\nA\t%s' "$BUNDLE_PATH" "$WORKFLOW_PATH")"
           [[ "$(git diff-tree --no-commit-id --name-status -r "$BASE" "$BOOTSTRAP")" == "$expected_delta" ]] || refuse bootstrap-scope
           remote_is() {
@@ -141,15 +145,32 @@ jobs:
           stage=prepare
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          import_index="$RUNNER_TEMP/r0035-import.index"
-          [[ ! -e "$import_index" ]] || refuse reused-import-index
-          GIT_INDEX_FILE="$import_index" git read-tree "$TREE"
+          # A separate read-tree index can hydrate sparse-excluded blobs. Build
+          # only root tree metadata; the unchanged source .github subtree must
+          # equal BASE before replacing it with the exact bootstrap subtree.
           for path in "$BUNDLE_PATH" "$WORKFLOW_PATH"; do
             blob="$(git rev-parse "$BOOTSTRAP:$path")"
             [[ "$(git ls-tree "$BOOTSTRAP" -- "$path")" == "$(printf '100644 blob %s\t%s' "$blob" "$path")" ]] || refuse bootstrap-file-mode
-            GIT_INDEX_FILE="$import_index" git update-index --add --cacheinfo "100644,$blob,$path"
           done
-          import_tree="$(GIT_INDEX_FILE="$import_index" git write-tree)"
+          import_tree="$(python - "$TREE" "$BASE" "$BOOTSTRAP" <<'PYTREE'
+          import subprocess,sys
+          def git(*args):
+              return subprocess.check_output(['git',*args])
+          def github_entry(tree):
+              rows=git('ls-tree','-z',tree,'--','.github').split(b'\0')
+              if len(rows)!=2 or rows[-1]!=b'': raise SystemExit('REFUSE:github-tree-membership')
+              header,name=rows[0].split(b'\t',1)
+              if not header.startswith(b'040000 tree ') or name!=b'.github': raise SystemExit('REFUSE:github-tree-kind')
+              return rows[0]
+          source,base,bootstrap=sys.argv[1:]
+          source_entry=github_entry(source)
+          if source_entry!=github_entry(base): raise SystemExit('REFUSE:source-workflow-drift')
+          rows=git('ls-tree','-z',source).split(b'\0')
+          if rows[-1]!=b'' or rows.count(source_entry)!=1: raise SystemExit('REFUSE:source-root-membership')
+          rows[rows.index(source_entry)]=github_entry(bootstrap)
+          print(subprocess.check_output(['git','mktree','-z'],input=b'\0'.join(rows)).decode().strip())
+          PYTREE
+          )"
           [[ "$(git diff-tree --no-commit-id --name-status -r "$TREE" "$import_tree")" == "$expected_delta" ]] || refuse import-scope
           git diff-tree --exit-code -r "$BOOTSTRAP" "$import_tree" -- .github/workflows "$BUNDLE_PATH" > "$LOGS/unchanged-workflows.txt" || refuse workflow-change
           clean_source
