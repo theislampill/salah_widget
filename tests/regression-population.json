@@ -1481,6 +1481,26 @@
     "real-sky/native-host.mjs",
     "real-sky/native-preview.mjs"
    ]
+  },
+  {
+   "name": "real-sky-r0035-scintillation",
+   "argv": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "tests/real-sky/r0035-scintillation.test.mjs"
+   ],
+   "protocol": "auto",
+   "covers": [
+    "tests/real-sky/r0035-scintillation.test.mjs"
+   ],
+   "inputs": [
+    "tests/real-sky/r0035-scintillation.test.mjs",
+    "real-sky/native-scintillation.mjs",
+    "real-sky/native-host.mjs",
+    "real-sky/native-star-preview.mjs",
+    "real-sky/native-composition.mjs"
+   ]
   }
  ],
  "modules": [
@@ -2186,6 +2206,28 @@
      "<playwright package>"
     ],
     "protocol": "one JSON line on stdout and <out>/result.json with the isolation verdict, card and Moon-slot PNGs, <out>/<cell>-<engine>-requests.json; exit 0 complete, 1 error, 2 INCOMPLETE, 3 isolation escape, 4 FAIL (docs/state-contracts/R0033.md section 15.5)"
+   }
+  },
+  {
+   "path": "tools/qa/run_r0035_native.cjs",
+   "reason": "native browser recipe (Playwright Chromium/Firefox/WebKit, served generated tree, fixture prayer/weather providers, every request routed through tools/qa/r0035_isolated_browser.cjs, mocked running clock); not a headless unit instrument. Helpers: tools/qa/r0035_isolated_browser.cjs, tools/qa/r0035_evidence.py, tools/qa/r0035_moon_proof.py, tools/qa/r0035_variants.py, tools/qa/r0035_containment.py. Evaluation-only --variant rewrites served bytes only",
+   "owner": "R0035",
+   "recipe": {
+    "argv": [
+     "node",
+     "tools/qa/run_r0035_native.cjs",
+     "--root",
+     "<tree>",
+     "--out",
+     "<fresh dir>",
+     "--engine",
+     "<chromium|firefox|webkit>",
+     "--scene",
+     "<clear-madinah|moonlit-madinah|hazy-madinah|twilight-madinah|cloud-madinah|crescent-madinah|quarter-madinah|gibbous-madinah|day-madinah|clear-oslo>",
+     "--playwright",
+     "<path to the playwright package>"
+    ],
+    "protocol": "native capture result.json per run; summarised in docs/state-contracts/evidence/R0035/native-summary.json"
    }
   }
  ]

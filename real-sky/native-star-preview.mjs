@@ -10,6 +10,7 @@ import {normaliseAtmosphere,directTransmission} from './core/src/atmosphere.mjs'
 import {nativeInverseCode} from './native-composition.mjs';
 import {nativeEncodingThresholds} from './native-encoding.mjs';
 import {sha256Hex} from './core/src/sha256.mjs';
+import {nativeCloudDisplayFrame} from './native-cloud-transfer.mjs';
 
 const bootstrapFields=['hygId','hip','raDeg','decDeg','epochJyear','vmag','bv','pmRaCosDecMasYr','pmDecMasYr','distancePc','radialVelocityKmS','spectralType','sed'];
 function freezeStarData(value){
@@ -158,7 +159,10 @@ export function joinNativeStarPreview(preview,background,stars){
  const raster={...preview.raster,width:325,height:530,
   get linear(){if(!linear){const g=atmosphere();linear=new Float64Array(stellar.length);for(let i=0;i<linear.length;i++)linear[i]=g[i]+stellar[i];}return linear;},
   get backgroundLinear(){return atmosphere();},get skyBackgroundLinear(){return atmosphere();},stellarLinear:stellar,starPreview:stars.diagnostics};
- preparedFields.set(raster,{source,decode});
+ // R0035: the drawn bright-catalogue sources (identity, position, altitude,
+ // magnitude) for presentation-rate scintillation of this same raster.
+ const scintillationSources=(stars.sources??[]).map(s=>({id:s.id,name:s.properName??s.name??null,vmag:s.vmag,x:s.x,y:s.y,altDeg:s.altDeg}));
+ preparedFields.set(raster,{source,decode,scintillationSources});
  return {...preview,rgba,atmosphereRGBA:source,quality:'physical-background-and-bright-catalogue-preview',raster,diagnostics:{...preview.diagnostics,stars:stars.diagnostics}};
 }
 
@@ -175,4 +179,34 @@ export function nativeStarPreviewRegion(preview,mask,rows){
   for(let k=0;k<3;k++)out[4*p+k]=m===0?preview.atmosphereRGBA[4*p+k]:previewCode((prepared?prepared.decode[prepared.source[4*p+k]]:r.skyBackgroundLinear[3*p+k])+r.stellarLinear[3*p+k]*m,r.effectiveExposure);
  }
  return out;
+}
+
+/** R0035: drawn bright-catalogue sources of a joined preview, or [] when this
+ * preview carries no star raster prepared by joinNativeStarPreview. */
+export function nativeStarPreviewSources(preview){return preparedFields.get(preview?.raster)?.scintillationSources??[];}
+/** R0035: exact display bytes of chosen preview pixels with each pixel's stellar
+ * light scaled by a gain. Leading rows repeat nativeStarPreviewRegion and the
+ * preview's nativeCloudDisplayFrame join with the SAME mask and captured bytes;
+ * the tail repeats the joined raster bytes. Gain 1 is byte-identical to the
+ * displayed preview; mask 0 (opaque calendar disc) keeps the atmosphere bytes. */
+export function nativeStarPreviewScintillationPixels(preview,{mask=null,rows=preview.raster.height,cloudRGBA,moonRGBA}={}){
+ const r=preview.raster,prepared=preparedFields.get(r),split=r.width*rows;
+ if(!prepared||mask&&mask.length!==split||cloudRGBA?.length!==split*4||moonRGBA&&moonRGBA.length!==split*4)throw new RangeError('Preview scintillation inputs');
+ const E=r.effectiveExposure,stellar=r.stellarLinear,{source,decode}=prepared;
+ const code=(p,k,g)=>{const m=p<split&&mask?mask[p]:1,v=stellar[3*p+k];
+  if(m===0)return preview.atmosphereRGBA[4*p+k];
+  if(m===1&&(g===1||v===0))return preview.rgba[4*p+k];
+  return previewCode(decode[source[4*p+k]]+v*m*g,E);};
+ return (indices,gains)=>{
+  const n=indices.length,out=new Uint8ClampedArray(n*4);let head=0;
+  for(let j=0;j<n;j++)if(indices[j]<split)head++;
+  const region=new Uint8ClampedArray(head*4),cloud=new Uint8ClampedArray(head*4),moon=moonRGBA?new Uint8ClampedArray(head*4):null,headAt=new Int32Array(head);let h=0;
+  for(let j=0;j<n;j++){
+   const p=indices[j],g=gains[j];if(!Number.isFinite(g)||g<0)throw new RangeError('Scintillation gain');
+   if(p<split){for(let k=0;k<3;k++)region[4*h+k]=code(p,k,g);region[4*h+3]=255;for(let k=0;k<4;k++){cloud[4*h+k]=cloudRGBA[4*p+k];if(moon)moon[4*h+k]=moonRGBA[4*p+k];}headAt[h++]=j;}
+   else{for(let k=0;k<3;k++)out[4*j+k]=code(p,k,g);out[4*j+3]=255;}
+  }
+  if(head){const joined=nativeCloudDisplayFrame(region,cloud,moon);for(let i=0;i<head;i++)out.set(joined.subarray(4*i,4*i+4),4*headAt[i]);}
+  return out;
+ };
 }
