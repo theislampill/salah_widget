@@ -395,8 +395,12 @@ dew point alone is not a water-droplet column and cannot enable a corona.
   R000D's 60 s spacing. While a valid record and the hourly track are both held no refetch happens, so a live deck
   is not eased across a provider step (without a track a request can happen while the record is still selected,
   the R000B healthy handoff, and that replacement eases).
-- **Rain** originates from the actual cloud columns (`_colDens`), fading before the prayer list, and scales by
-  WMO code / amount (drizzle → showers → steady → heavy → thunder).
+- **Rain** originates from the cloud columns (`_colDens`) and fades before the prayer list. Admitted interval
+  rate sets opacity. The projected from-wind and characteristic fall speed set the existing streak's lean and
+  axis. The fixed population remains pending depiction qualification. Reduced motion or a scene without a
+  qualifying light source suppresses the streaks. Model rain with unavailable amount retains the category
+  icon, while cloud cover sets the look and particles remain absent. An explicit zero uses the cover category.
+  See [R0040](docs/state-contracts/R0040.md) for the decision, light boundary and remaining limitations.
 - **Lightning** is a **procedural branching channel** (midpoint-displacement stepped leader + forks from the
   cloud base, sometimes reaching the lower third), regenerated each strike, with a persistent storm-glow so the
   storm reads between strikes — not a symbolic bolt.

@@ -779,6 +779,7 @@ Original audit: **N08** · Lane papers: [B](docs/audit/post-rlgwo/lanes/B-weathe
 
 Original audit: **N09** · Lane papers: [B](docs/audit/post-rlgwo/lanes/B-weather-location.md) · Status D / I / V: **PEX / PEX / EIV** · Historical disposition: *implemented but not fully verified*
 
+- **PROPOSED (R0040).** amount {positive, zero, unavailable}, and separate label code, categorical appearance and quantity-backed visual authority. The proposed guard and diagnostics are in [R0040](docs/state-contracts/R0040.md#state-and-authority).
 - **Scope and decision.** What condition, permissions (rain/snow/lightning) and header text the widget claims.
 - **Sources.** `src/native/index.html` `wxInfo` ~L1601, fixture lane ~L1619-1681, `weatherForecast` ~L1682, `reconcileWeatherEvidence` ~L1690, `weatherDecision` + `_wxDecisionCache` ~L1718-1745, `weatherInformation` ~L1747-1811, header ~L1818-1838, `gateWeatherCode` ~L2609-2637
 - **State dimensions.** lane {live, preview, simulation-fixture}; condition {unavailable, model-estimated-*, preview-*, supported/conflicting/unknown}; decision cache [at, until)
@@ -1724,6 +1725,7 @@ Original audit: **N15** · Lane papers: [D](docs/audit/post-rlgwo/lanes/D-sky-re
 
 Original audit: **N16** · Lane papers: [D](docs/audit/post-rlgwo/lanes/D-sky-rendering.md) · Status D / I / V: **PEX / IMS / PEX** · Historical disposition: *implemented but not fully verified*
 
+- **PROPOSED (R0040).** separate authority, scene light, reduced motion, actual display and policy at expiry. Existing threshold, cloud-column and expiry paths are described in [R0040](docs/state-contracts/R0040.md#state-and-authority).
 - **Scope and decision.** Which particles show and when lightning may flash.
 - **Sources.** `src/native/index.html` `buildWeather` ~L2255-2268, `tieRainToClouds` ~L2882-2894, `genLightning` ~L3460-3475, `paint` ~L3302-3305, `withdrawWeatherEffects` L2722-2729
 - **State dimensions.** particle pool; `_rainTiedFx`; per-particle `display`; `data-precip`, `data-lightning`; `_lastBolt`
@@ -2555,6 +2557,7 @@ R0034 owner-reported artifact; the cause was established afterwards (ISM-SKY-033
 
 Original audit: **new (R0034 sky-physics registry pass)** · Status D / I / V: **PEX / PEX / PEX** · Historical disposition: *new*
 
+- **PROPOSED (R0040).** rain mapping consumes the admitted interval rate, raw 10 m wind and camera azimuth. Gust is documented unused, and off-axis cloud advection stays with issue 124. See [R0040](docs/state-contracts/R0040.md#state-and-authority).
 - **Scope and decision.** How one admitted weather record becomes the inputs every sky consumer reads: native CSS
   atmosphere, cloud deck, wind drift, optics, and the refined/preview physical job. Admission, truth and expiry stay
   with ISM-WX-001/002/005; preview substitution with ISM-WX-009; refined identity with ISM-SKY-006.

@@ -64,6 +64,14 @@
   // merely fewer surviving script tags. Current generated semantic mutants remain admissible:
   // no current native-body digest is pinned here.
   const RETAINED_INPUTS=Object.freeze({
+    // R0040 candidate rebind (issue 145): rain-only native corrections; existing split-tier pins and previous retained inputs stay.
+    '6a70743c77105b016d68df6141fea6e0f5582b0f001b39d49f3878114ca7c4ce':Object.freeze({
+      profile:'current-authored-native',kind:'current-authored-source',commit:'candidate',path:'src/native/index.html',layout:'config,native'}),
+    'e06c1117f47ee77a252a19b1ef978b1337ee458bae66d396a26cb595f15f5c56':Object.freeze({
+      profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'candidate',path:'index.html',
+      parentSha256:'3917b738a907a64d27aeab589bcdcb1b0f147c77d9f2aee9e2151a27c9855b43',
+      transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.',
+      layout:'config,first-paint,native,sky,moon-file,moon-host'}),
     // R0041 (issue 143) CANDIDATE, same branch: the authored source (SalahMoonHost.capture phase-direction authority
     // nativeLunarPhaseDirection, outside nativeLunarSnapshot; publish decode handling; moonTruth labels for the phase disc,
     // slot state and limitation) and the legacy-Moon structural control of its generated index. Their current digests

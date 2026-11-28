@@ -116,8 +116,8 @@ test('R0024 stale forecast installation refuses before changing the dependency',
 test('R0024 existing icon name and title preserve condition provenance and append information',async()=>{
   const f=remainingFixture({payload:healthy({precipitation:null})});await f.fetchWeather();const {info}=text(f);
   const wi=f.nodes.get('#wi'),name=wi.getAttribute('aria-label'),description=f.nodes.get('#weather-information').textContent;
-  assert.match(name,/^Thunderstorm — Open-Meteo current model estimate; direct local observation unavailable \(unobserved\)/);
-  assert.equal(description,info.summary);assert.match(description,/amount unavailable/);assert.match(description,/quantitative effect decision:/);
+  assert.match(name,/^Model estimate: thunderstorm — amount unavailable; not observed/);
+  assert.equal(description,info.summary);assert.match(description,/amount unavailable/);assert.doesNotMatch(description,/→ overcast/);
   assert.equal(name,wi.title);assert(name.includes(info.summary));
   assert.equal(wi.getAttribute('aria-describedby').split(/\s+/).filter(t=>t==='weather-information').length,1);
 });
