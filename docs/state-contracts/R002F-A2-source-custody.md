@@ -14,3 +14,7 @@ In a new disposable checkout of the exact base, apply the patch with `git apply 
 An independent non-author custody review cleared the applied tree for authorized source publication only. The canonical selected `native-runner-contract` check passed 46 tests. Product, lifecycle, native, physical, visual, combined-tree, acceptance and delivery requirements remain open. The reconstructed candidate is not represented as the unavailable later ef06 source. Its historical full registered FAIL remains preserved.
 
 The applied patch contains `docs/state-contracts/R002F-A2-completion.md` with the detailed source, failure, ownership and execution boundaries. Refs #96; coordinated integration belongs to the provisional R0035 coordinator under #102.
+
+## Preserved transfer failure
+
+The first custody commit `7b7fcfbcec128ccc4a10918a1060e8f136fd0219` did not preserve the patch bytes: text serialization removed seven carriage returns. Independent Git remote readback found 1,548,688 bytes with SHA-256 `82aa61c6028c5182f6b1ae919cc0f3b59b99df343345d50e1575e797997f510e`, so that transfer failed exact receiving and must not be used as the source patch. The corrective commit transfers the unchanged original through base64 and requires exact blob `e5bdb74887ac08f86c0a38e82fb036deda4ef9bb`, byte count, SHA-256 and fresh reconstruction of the target tree. Original source and local patch were never changed by this repair.
