@@ -143,3 +143,57 @@ test('R0040 native intake independently binds actual arm, crop, clocks and endpo
   assert.throws(()=>checkNativeEntry({...r,armEvidence:{...r.armEvidence,runtime:{...expected.runtime,adapter:'relabelled'}}},
     entry,expected,design,media),/effective renderer/);
 });
+
+const {score:scoreNativeCadence}=require('../tools/qa/r0040/native-cadence.cjs');
+function nativeClockControl(warpMs=()=>0,originSeconds=0,alterTiming=()=>{}) {
+  const markerHistory=Array.from({length:210},(_,i)=>[i,15.625*i,1e12+15.625*i]);
+  const capture={pageClock:{preRollMs:31.25,armedAt:0,targetStart:31.25,
+    start:31.25,deadline:3031.25,end:3031.25},markerHistory};
+  const timeSeries=markerHistory.map(([marker,pageRafMs])=>{
+    const ticks=Math.round(originSeconds*1e6+(pageRafMs+warpMs(marker))*1000);
+    return {marker,pageRafMs,pts:ticks/1e6,ptsTicks:String(ticks)};
+  });
+  const timing={timeSeries,timeBase:['1','1000000']};
+  alterTiming(timing);
+  return scoreNativeCadence(analyseCadence,timing,capture,3000);
+}
+
+test('R0040 native clock permits a constant clock origin and bounded interior timing variation',()=>{
+  assert(nativeClockControl().eligible);
+  const offset=nativeClockControl(()=>0,7.5);
+  assert(offset.eligible,'different clock origins do not change elapsed timing');
+  const tent=m=>Math.max(0,1-Math.abs(m-66)/64);
+  assert(nativeClockControl(m=>24.99*tent(m)).eligible,'within the existing 25 ms allowance');
+  assert(nativeClockControl(m=>25*tent(m)).eligible,'the existing 25 ms boundary remains inclusive');
+  const over=nativeClockControl(m=>25.01*tent(m));
+  assert.equal(over.eligible,false,'interior timing exceeds 25 ms even with matching endpoints');
+  assert(over.clockMaxAbsDeltaMs>25 && over.clockMaxAbsDeltaMs<25.02);
+  assert.equal(over.clockMaxDeltaMarker,66);
+});
+
+for (const sign of [1,-1]) test(`R0040 native clock rejects ${sign>0?'positive':'negative'} interior distortion with unchanged endpoints`,()=>{
+  const result=nativeClockControl(m=>m>=2 && m<=193 ? sign*250*Math.sin(Math.PI*(m-2)/191) : 0);
+  assert(result.application.eligible && result.bracketed);
+  assert(result.displayFps>=60 && result.displayMaxGapMs<25);
+  assert(Math.abs(result.clockSpanDeltaMs)<1e-8,'endpoint agreement alone is insufficient');
+  assert.equal(result.eligible,false,'every associated frame must retain clock agreement');
+  assert(result.clockMaxAbsDeltaMs>249 && result.clockMaxAbsDeltaMs<251);
+  assert([97,98].includes(result.clockMaxDeltaMarker));
+});
+
+test('R0040 exact clock boundary is independent of native timestamp origin',()=>{
+  const tent=m=>Math.max(0,1-Math.abs(m-66)/64);
+  for(const origin of [0,7.5,1000000]) for(const sign of [1,-1]) {
+    assert(nativeClockControl(m=>sign*25*tent(m),origin).eligible,
+      `exact ${sign*25} ms at native origin ${origin}`);
+    assert.equal(nativeClockControl(m=>sign*25.01*tent(m),origin).eligible,false,
+      `outside the unchanged bound at native origin ${origin}`);
+  }
+});
+
+test('R0040 exact native clock metadata must be complete and ordered',()=>{
+  for(const alter of [t=>{delete t.timeBase;},t=>{t.timeBase=['1','0'];},
+    t=>{delete t.timeSeries[30].ptsTicks;},
+    t=>{t.timeSeries[30].ptsTicks=t.timeSeries[29].ptsTicks;}])
+    assert.throws(()=>nativeClockControl(()=>0,0,alter),/native PTS/);
+});

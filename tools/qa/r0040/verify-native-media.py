@@ -9,10 +9,12 @@ import subprocess
 import sys
 
 
-MAGENTA = bytes((228, 0, 154))
-GREEN = bytes((0, 220, 134))
-WHITE = bytes((255, 255, 255))
-BLACK = bytes((0, 0, 0))
+# Canonical straight RGBA retains alpha; formats without alpha decode as opaque.
+PIXEL_BYTES = 4
+MAGENTA = bytes((228, 0, 154, 255))
+GREEN = bytes((0, 220, 134, 255))
+WHITE = bytes((255, 255, 255, 255))
+BLACK = bytes((0, 0, 0, 255))
 MARKER_PREFIX = MAGENTA * 8 + GREEN * 8
 
 
@@ -43,7 +45,7 @@ def probe(path):
 def pixels(path):
     command = [
         'ffmpeg', '-v', 'error', '-nostdin', '-threads', '1', '-i', str(path),
-        '-map', '0:v:0', '-an', '-pix_fmt', 'rgb24', '-fps_mode', 'passthrough',
+        '-map', '0:v:0', '-an', '-pix_fmt', 'rgba', '-fps_mode', 'passthrough',
         '-c:v', 'rawvideo', '-enc_time_base', 'demux', '-threads', '1', '-f', 'rawvideo', '-'
     ]
     with subprocess.Popen(command, stdout=subprocess.PIPE) as decoder:
@@ -59,8 +61,8 @@ def pixels(path):
 
 
 def segment(frame, width, x, y, length):
-    start = (y*width+x)*3
-    return frame[start:start+length*3]
+    start = (y*width+x)*PIXEL_BYTES
+    return frame[start:start+length*PIXEL_BYTES]
 
 
 def locate(frame, width, height):
@@ -69,8 +71,8 @@ def locate(frame, width, height):
         line = segment(frame, width, 0, y, width)
         offset = line.find(MARKER_PREFIX)
         while offset >= 0:
-            x = offset//3
-            if offset%3 == 0 and x+80 <= width and all(
+            x = offset//PIXEL_BYTES
+            if offset%PIXEL_BYTES == 0 and x+80 <= width and all(
                     segment(frame, width, x, y+dy, 16) == MARKER_PREFIX for dy in range(8)):
                 matches.append((x,y))
             offset = line.find(MARKER_PREFIX, offset+1)
@@ -81,13 +83,13 @@ def locate(frame, width, height):
 
 def marker(frame, width, x, y):
     first = segment(frame, width, x, y, 80)
-    if first[:48] != MARKER_PREFIX or any(
+    if first[:len(MARKER_PREFIX)] != MARKER_PREFIX or any(
             segment(frame, width, x, y+dy, 80) != first for dy in range(1,8)):
         raise ValueError('the measured native marker changed or is incomplete')
     result=0
     for i in range(16):
-        start=48+i*12
-        tile=first[start:start+12]
+        start=len(MARKER_PREFIX)+i*4*PIXEL_BYTES
+        tile=first[start:start+4*PIXEL_BYTES]
         if tile not in (BLACK*4, WHITE*4):
             raise ValueError('the measured native marker has a non-binary pixel')
         result |= int(tile == WHITE*4)<<i
@@ -123,9 +125,9 @@ def verify(folder, container):
     series=[]
     with pixels(source) as window_pixels, pixels(card) as card_pixels:
         for i,stamp in enumerate(pts):
-            full_frame=window_pixels.read(width*height*3)
-            card_frame=card_pixels.read(325*530*3)
-            if len(full_frame)!=width*height*3 or len(card_frame)!=325*530*3:
+            full_frame=window_pixels.read(width*height*PIXEL_BYTES)
+            card_frame=card_pixels.read(325*530*PIXEL_BYTES)
+            if len(full_frame)!=width*height*PIXEL_BYTES or len(card_frame)!=325*530*PIXEL_BYTES:
                 raise ValueError('decoded frame count differs from the native packet census')
             if i==0:
                 x,y=locate(full_frame,width,height)
@@ -136,13 +138,15 @@ def verify(folder, container):
             for line in range(530):
                 if segment(full_frame,width,left,top+line,325) != segment(card_frame,325,0,line,325):
                     raise ValueError('the delivered card changed an original native pixel')
-            series.append({'pts':float(stamp*time_base),'marker':identifier,'pageRafMs':history[identifier]})
+            series.append({'pts':float(stamp*time_base),'ptsTicks':str(stamp),
+                           'marker':identifier,'pageRafMs':history[identifier]})
         if window_pixels.read(1) or card_pixels.read(1):
             raise ValueError('decoded frames extend beyond the native packet census')
     if {path.name:sha256(path) for path in paths} != expected:
         raise ValueError('capture members changed during independent verification')
     return {'schema':'salah-r0040-native-readback/1','digests':expected,
-            'timing':{'timeSeries':series,'cardCrop':[left,top,325,530]}}
+            'timing':{'timeSeries':series,'timeBase':[str(time_base.numerator),str(time_base.denominator)],
+                      'cardCrop':[left,top,325,530]}}
 
 
 if __name__ == '__main__':

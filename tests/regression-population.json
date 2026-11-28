@@ -1643,6 +1643,34 @@
  ],
  "exclusions": [
   {
+   "path": "tests/r0040-native-media.py",
+   "reason": "Explicit FFV1 codec recipe with external ffmpeg/ffprobe prerequisites and an owned-process-tree deadline; not part of the source-only default glob",
+   "owner": "R0040",
+   "recipe": {
+    "argv": [
+     "{python}",
+     "tests/r0040-native-media.py",
+     "--output",
+     "<fresh-output-dir>"
+    ],
+    "protocol": "Bounded synthetic codec controls only, requiring Python, Node, ffmpeg and ffprobe. receipt.json records source/tool identities and PASS/FAIL/INCOMPLETE; controls.log retains TAP; media/results.json records actual decoded positive/negative outcomes. Exit 0 only for PASS. No browser/native acquisition or human evidence."
+   }
+  },
+  {
+   "path": "tests/r0040-native-media.cjs",
+   "reason": "Synthetic codec instrument launched by the bounded Python recipe; real FFV1 decode is intentionally separate from the source-only default glob",
+   "owner": "R0040",
+   "recipe": {
+    "argv": [
+     "{python}",
+     "tests/r0040-native-media.py",
+     "--output",
+     "<fresh-output-dir>"
+    ],
+    "protocol": "Bounded synthetic codec controls only, requiring Python, Node, ffmpeg and ffprobe. receipt.json records source/tool identities and PASS/FAIL/INCOMPLETE; controls.log retains TAP; media/results.json records actual decoded positive/negative outcomes. Exit 0 only for PASS. No browser/native acquisition or human evidence."
+   }
+  },
+  {
    "path": "tools/qa/r0040/capture.cjs",
    "reason": "Requires Playwright, isolated loopback and the shared browser lock",
    "owner": "R0040",
