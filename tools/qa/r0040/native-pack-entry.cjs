@@ -16,6 +16,7 @@ function checkNativeEntry(r,entry,expected,design,media) {
   assert.equal(entry.receipt,'result.json','exact native receipt member');
   for(const key of ['engine','block','condition','presentation','productSha256'])
     assert.equal(r[key],entry[key],'native identity '+key);
+  assert.equal(r.productSha256,expected.productSha256,'native receipt product differs from preregistered arm');
   assert.equal(r.network?.allowedExternal,0);
   assert(!r.error&&!r.displayCapture?.error&&Array.isArray(r.errors)&&!r.errors.length,
     'unavailable capture or page error retained');

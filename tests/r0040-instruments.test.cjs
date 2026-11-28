@@ -123,6 +123,10 @@ test('R0040 native intake independently binds actual arm, crop, clocks and endpo
     mediaSha256:media.digests,armIdentity:checkObserved(expected,r.armEvidence,{condition:r.condition,block:r.block})};
 
   assert(checkNativeEntry(r,entry,expected,design,media).cadence.eligible);
+  const differentProduct='9'.repeat(64);
+  assert.throws(()=>checkNativeEntry({...r,productSha256:differentProduct},
+    {...entry,productSha256:differentProduct},expected,design,media),
+    /native receipt product differs from preregistered arm/);
   assert.throws(()=>checkNativeEntry({...r,nativePackSchema:'pilot'},entry,expected,design,media),/pilot and fixture/);
   assert.throws(()=>checkNativeEntry(r,{...entry,mediaSha256:{...entry.mediaSha256,'card.nut':'5'.repeat(64)}},
     expected,design,media),/signed raw window/);
