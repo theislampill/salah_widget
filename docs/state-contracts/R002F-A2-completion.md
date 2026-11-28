@@ -131,6 +131,27 @@ coordinator under the new owner commission. Separate branch success cannot
 qualify a combined tree; material integration requires fresh non-author review
 and applicable qualification on its exact identity.
 
+## Published candidate and interface receiving
+
+The runnable correction candidate was published at
+[`4d1bcad99d1eb0786d76af0f0d2550049f7c932d`](https://github.com/theislampill/salah_widget/commit/4d1bcad99d1eb0786d76af0f0d2550049f7c932d),
+exact tree `ab94dfbb7dd7de4ce899aef3fcdfeb39679d5f00`. The
+[source-only restoration](https://github.com/theislampill/salah_widget/actions/runs/46203882387)
+succeeded after independent review, disposable local replay and five rejecting
+controls. Independent native Git readback verified the remote commit, both
+parents, tree and all 53 changed-path object identities against the byte-bound
+manifest. The temporary publication workflow and carrier are absent at that tip.
+
+The [shared interface receipt](R002F-A2-shared-interface-receipt.md) and its
+[independent review/applicability summary](R002F-A2-shared-interface-review.md)
+identify the existing lifecycle/expiry interfaces and the missing common
+composition sample. The proposed API is not implemented or accepted. R0035 has
+[received the selected-blend requirement](https://github.com/theislampill/salah_widget/issues/96#issuecomment-7247541662)
+and designated `pro/integration-four-lane` as the sole intended integration path.
+R0040 has [received immediate factual/new-emission denial](https://github.com/theislampill/salah_widget/issues/96#issuecomment-7247553426).
+These are actual agreements on required behavior; the adapter, shared instrument
+and combined source still require their own review and qualification.
+
 ## Execution frontier
 
 1. Publish this recoverable source increment and independently read back its
