@@ -636,18 +636,23 @@ uses milliseconds, so the rounded age alone cannot decide a boundary.
 
 ## Star / night-sky system
 
-- A synthetic **catalog** projected to the local dome by sidereal time + latitude. In real-time the **positions
-  are fixed** (no record-player spin); life comes from per-star CSS **scintillation**, haze, and moonlight. Under
-  `timeScale` the sky re-projects coherently.
-- **Families**: a faint dust bed, medium field stars, and rare **bright anchors** with coloured halos + 4-ray
-  glints; colour temperature varies (blue/white/amber/red). A bright moon **washes its neighbourhood** (local
-  star suppression) without flattening the whole sky. Humidity/haze/cloud reduce/soften stars; dry/high sites
-  sharpen them. The Milky Way / airglow appear only when plausible.
-- **Twinkle (the visible life):** per-star CSS scintillation (`@keyframes tw`, independent phase/rate, amplitude
-  from live air turbulence `--star-turb`). **All bright anchors twinkle** (the eye tracks them) ~1.5× deeper than
-  the dust bed, and their **4-ray glints scintillate** too (`@keyframes glintpulse` around each glint's projected
-  base opacity `--go`) — so the luminaries shimmer instead of sitting static. CSS scintillation is disabled under
-  OS `prefers-reduced-motion` unless `&motion=full` overrides it.
+- **Owner.** Star pixels come from the real-sky catalogue (CP9): the preview's bright-catalogue layer (V <= 4.5) and
+  the registered worker raster, astrometrically placed, spectrally extinguished, cloud-attenuated and cut from the
+  opaque calendar Moon disc. The builder replaces the authored synthetic CSS starfield (`.stars`, `.starglints`,
+  `.milkyway` are hidden); the paragraphs on families/glints/`@keyframes tw` in older revisions describe that
+  retired source block, not the shipped app. In real time positions are held between refined frames; under
+  `timeScale` the sky re-projects.
+- **Scintillation (R0035, `real-sky/native-scintillation.mjs`).** A presentation-rate, zero-mean brightness
+  modulation of drawn bright-catalogue stars (the "anchors"; each star's PSF halo, its "glint", is modulated with
+  its core over an 11x11 patch). Both real-sky layers use the same function and star ids; each recomposes only the
+  patch pixels through its own exact pipeline, so gain 1 is byte-identical and nothing is ever drawn inside the
+  calendar mask. The worker keeps `scintillation:{strength:0}` (CP9-F007) and the copied core is unchanged.
+  Amplitude is a declared surrogate (not measured turbulence): relative rms 2 % at the zenith growing with air mass
+  as X^(7/6) and saturating near 10 % (hard bound +-30 %), four seeded 0.6-4 Hz modes, achromatic. Gates: drawn and
+  detectable in the displayed frame (>= 2 display codes after cloud, Moon wash, haze and twilight), above the horizon,
+  patch clear of the presented Moon disc and of frosted-glass surfaces (prayer rows, header pills, buckle), real-time
+  clock (`timeScale` 1), not paused/hidden, settings closed, presentation cadence <= 100 ms, and not OS reduced motion
+  unless `&motion=full`. Contract: `docs/state-contracts/R0035.md`.
 
 ## Live motion & accessibility
 
@@ -655,8 +660,9 @@ The default widget must **visibly animate in normal real-time** wherever the sce
 static-looking sky is a regression, not a "polish" gap.
 
 - **Pipeline.** One rAF loop. `render()` runs each sim-second (state/sky/marker/moon). The **cloud canvas repaints
-  ~13 fps** (`paintClouds(simNow()/1000)`); **star twinkle + glint scintillation, rain, fog, lightning** are CSS
-  animations, independent of `render()`. The loop **pauses** (and CSS via `.c.paused`) when the iframe is hidden or
+  ~13 fps** (`paintClouds(simNow()/1000)`); rain, fog and lightning are CSS animations, independent of `render()`;
+  star scintillation is applied by the real-sky layers at their own presentation opportunities (about every 60 ms;
+  R0035). The loop **pauses** (and CSS via `.c.paused`) when the iframe is hidden or
   scrolled offscreen (visibilitychange + IntersectionObserver) — battery for a 24/7 embed. Each `render()`
   publishes the prayer stage (timetable, countdown, rows, arc, calendar, or the truthful withdrawal) **before** any
   optional stage (weather sync, Moon, stars, theme/sky, lightning), and every optional stage, cloud paint, telemetry
@@ -668,7 +674,9 @@ static-looking sky is a regression, not a "polish" gap.
   **override** (adds `.c.motionfull`, clears the JS `_RM`/`_REDUCED` flags) so motion runs even under the OS
   preference — for testing or for users who want it. The default still respects the preference.
 - **`&debugMotion=1`** overlays live telemetry: rAF ticks/s, cloud-paint/s, reduced-motion, `motion=full`, paused,
-  `timeScale`/advancing, **cloud Δ over 10s/60s**, **star Δ** + whether the twinkle animation is active, the
+  `timeScale`/advancing, **cloud Δ over 10s/60s**, **star Δ over 10s/60s** of the brightest modulated star of the presented real-sky
+  layer (same star only; `n/a` until 60 s of history exists) with the producer state (`scint ON|off`, layer,
+  eligible count, current factor and pixel deviation, or the gate reason), the
   weather source, and the reason motion is reduced (if any).
 - **The qaState-hash trap (read this).** `qaState().clouds.hash` is position-weighted and flips on sub-pixel change,
   so it "changes every frame" even when nothing visibly moves — it produced false PASS reports. **Never claim live
