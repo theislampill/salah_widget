@@ -175,7 +175,49 @@ test('actual V5 material retains Earthshine and rejects a zero-Earth counterfact
   assert.deepEqual(healthy(dark,dark,profile),dark,'zero light control');assert.throws(()=>healthy(dark,[-.001,0,0],profile),/finite nonnegative/);
 });
 const decks=s=>{const start=s.indexOf('const decks=[',s.indexOf('function paintClouds('));assert.ok(start>0);return s.slice(start,s.indexOf('];',start)+2);};
-test('cloud deck sizes/bands/opacity/slots remain identical',()=>assert.equal(decks(candidate),decks(baseline)));
+// R002F-A2 changes the source of the three ordered coverage operands only.
+// R0022 A01 still protects every other deck byte, alongside its shader/lining
+// and actual-gain checks. This static mapping does not qualify dynamic coverage,
+// composited pixels or the A2 visual trial. Issue 34 comments 6074562566 and
+// 6220885146 require meaningful protected art and retain the 37-case population.
+// BEGIN R002F-A2 ORDERED CLOUD DECK MAP
+function a2CloudOwner(body,name){
+  const matches=[...body.matchAll(new RegExp('^function '+name+'\\(','gm'))];
+  assert.equal(matches.length,1,'one actual '+name+' owner');
+  const end=body.indexOf('\n}',matches[0].index);
+  assert.ok(end>matches[0].index,'complete actual '+name+' owner');
+  return body.slice(matches[0].index,end+2);
+}
+function mappedCloudDecks(source){
+  const body=nativeInlineRuntime(source),raster=a2CloudOwner(body,'drawCloudRaster');
+  function one(text,pattern,label){
+    const matches=[...text.matchAll(pattern)];assert.equal(matches.length,1,'one actual '+label);return matches[0];
+  }
+  const deckStart=one(raster,/^  const decks=\[/gm,'raster deck declaration').index+2;
+  const deckEnd=raster.indexOf('];',deckStart)+2;
+  assert.ok(deckEnd>deckStart,'complete actual raster deck declaration');
+  const reader=one(raster,/^    const R0=dk\[1\][^\n]+;$/gm,'ordered deck reader');
+  assert.ok(reader.index>deckEnd,'ordered reader follows its deck');
+  const guarded=[
+    ['A2 selector',one(body,/^const A2_TRIAL\s*=[^\n]+;$/gm,'A2 selector')[0],'03728de5de60b36c17b0d8ecc6a6436d0cb9e80960e7e184d4579b3133d0344e'],
+    ['physical coverage owner',a2CloudOwner(body,'physicalCloudCoverage'),'8611c0c7f5fb939b6949706c055884002739fce73186d000899dc32588d85ed5'],
+    ['optical presentation owner',a2CloudOwner(body,'cloudRasterPresentation'),'506fa82bce86d5b4f85103f4a400075182eae2726d65144bb1f7a0093cb80fea'],
+    ['raster coverage preparation',raster.slice(0,deckStart),'01b1ba097c32e3f7b04820d4e635be3f542e9271f5104d1ddbadf9e735866296'],
+    ['ordered deck reader',raster.slice(deckEnd,reader.index+reader[0].length),'47fe60ba83b776d0896aaf0b190a7b648b77d59f3bfc98bfd785272f1fc650b9'],
+  ];
+  for(const [label,actual,expected] of guarded)assert.equal(sha(Buffer.from(actual)),expected,'approved A2 '+label+' bytes');
+  const deck=raster.slice(deckStart,deckEnd);
+  assert.equal(deck,decks(source),'mapped deck is the actual protected native deck');
+  const operands=[...deck.matchAll(/^[ \t]*\[([^,\n]+),/gm)].map(match=>match[1]);
+  assert.deepEqual(operands,['cover[0]','cover[1]','cover[2]'],'exactly three ordered low/mid/high coverage operands');
+  const slots={'cover[0]':'S.covLow','cover[1]':'S.covMid','cover[2]':'S.covHigh'};
+  let replaced=0;
+  const mapped=deck.replace(/^([ \t]*\[)(cover\[[012]\])(?=,)/gm,(_,prefix,operand)=>{replaced++;return prefix+slots[operand];});
+  assert.equal(replaced,3,'only the three ordered coverage operands are mapped');
+  return mapped;
+}
+// END R002F-A2 ORDERED CLOUD DECK MAP
+test('cloud deck sizes/bands/opacity/slots remain identical',()=>assert.equal(mappedCloudDecks(candidate),decks(baseline)));
 // H7/H8 deliberately replaces the prayer-arc solar vector and whole-deck warm
 // tint with physical camera-direction lighting. Keep the OLD equality guard
 // for every other line (volume, opacity, lining gains and lunar illumination).

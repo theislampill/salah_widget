@@ -13,7 +13,10 @@ function region(source,start,end){
   assert.ok(a>=0&&b>a,'authored withdrawal anchors');return source.slice(a,b);
 }
 const fullClear=region(authored('native-host.mjs'),' function clear(',' // Identity/age fences');
-const previewClear=region(authored('native-preview-host.mjs'),' function projectRainColumns(',' function prepareForeground');
+const previewSource=authored('native-preview-host.mjs');
+const previewState=[...previewSource.matchAll(/^ let stagedHandoff=[^\n]+;$/gm)];
+assert.equal(previewState.length,1,'one actual private preview presentation-state declaration');
+const previewClear=previewState[0][0]+'\n'+region(previewSource,' function projectRainColumns(',' function prepareForeground');
 const initial=()=>({utcMs:1788806700016,lat:24.47,lon:39.61,heightM:0,
   generation:0,sceneIdentity:'24.47|39.61|Asia/Riyadh|wall',
   camera:{azDeg:180,altDeg:45,fovYDeg:90,rollDeg:0},weather:null,
@@ -27,7 +30,7 @@ function fixture(current,{hasPreview=true,hasTerrain=true,detailOwner='refined-s
   const card={classList:{contains:x=>classes.has(x),add:x=>classes.add(x),remove:x=>classes.delete(x)},style:{removeProperty(){}}};
   const window={SalahNativeSkyHost:{reconcileClouds(){cloudReconciliations++;}},SalahMoonDetail:{clear(){detailVisible=false;},get state(){return {skyOwner:detailOwner,visible:detailVisible};}}};
   const job=nativeJob(initial());
-  const preview={card,window,preview:null,rainProjectionOwners:new WeakMap(),scrimOwners:new WeakMap(),paletteOwners:new WeakMap(),stagedHandoff:null,host:window.SalahNativeSkyHost,solarPublication:new NativeSolarMaskPublication(),pendingValue:{job},value:{job},previewFrame:hasPreview?{current:()=>nativeResultCurrent(job,current)}:null,
+  const preview={card,window,preview:null,rainProjectionOwners:new WeakMap(),scrimOwners:new WeakMap(),paletteOwners:new WeakMap(),host:window.SalahNativeSkyHost,solarPublication:new NativeSolarMaskPublication(),pendingValue:{job},value:{job},previewFrame:hasPreview?{current:()=>nativeResultCurrent(job,current)}:null,
     status:{status:'ready'},retireFirstPaint(){},canvas:{style:{visibility:'visible'}}};
   vm.createContext(preview);vm.runInContext(previewClear,preview);
   window.SalahSkyPreview={get frame(){return preview.previewFrame;},get state(){return preview.status;},clear:reason=>preview.clear(reason)};

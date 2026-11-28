@@ -424,3 +424,94 @@ test('COLD new-held reconciliation before genuine successor admission preserves 
  assert.equal(digest(geometry(read())),digest(geometry(before)),'same original physical geometry at admission');
  assert.equal(digest(read().columns),digest(before.columns),'same actual physical columns at admission');
 });
+
+// Reconstructed after the unavailable post-C5 packet. These controls qualify the
+// contained Canvas alpha/state boundary, not spatial pixels, RGB, CSS, or S1.
+// The original command-only record() above deliberately remains command-only.
+async function alphaBoundary(){
+ const h=await fixture({reduced:true,hash:'&qa=1&a2=1'}),ctx=h.select('.cloudcanvas').ctx;
+ ctx.clearRect(0,0,144,232);
+ return {h,ctx,byte:()=>ctx.getImageData(0,0,1,1).data[3]};
+}
+test('A2 Canvas contract defaults supply opaque source-over state and an empty representative raster',async()=>{
+ const {h,ctx,byte}=await alphaBoundary();
+ assert.equal(ctx.globalAlpha,1);assert.equal(ctx.globalCompositeOperation,'source-over');
+ assert.equal(byte(),0);assert.equal(h.raster.representativeAlpha,0);
+ assert.equal(typeof ctx.save,'function');assert.equal(typeof ctx.restore,'function');assert.equal(typeof ctx.fillRect,'function');
+});
+test('A2 Canvas contract accepts finite globalAlpha endpoints and numeric conversion',async()=>{
+ const {ctx}=await alphaBoundary();
+ for(const [input,want] of [[0,0],[1,1],[.375,.375],['0.25',.25]]){ctx.globalAlpha=input;assert.equal(ctx.globalAlpha,want);}
+});
+test('A2 Canvas contract ignores invalid globalAlpha without corrupting the prior state',async()=>{
+ const {ctx}=await alphaBoundary();ctx.globalAlpha=.375;
+ for(const value of [-.001,1.001,NaN,Infinity,-Infinity,undefined]){ctx.globalAlpha=value;assert.equal(ctx.globalAlpha,.375);}
+});
+test('A2 Canvas contract nested save restore preserves alpha composite and fill identity',async()=>{
+ const {ctx}=await alphaBoundary(),gradient=ctx.createRadialGradient(0,0,0,0,0,1);
+ gradient.addColorStop(0,'rgba(0,0,0,0.5)');gradient.addColorStop(1,'rgba(0,0,0,0)');
+ ctx.globalAlpha=.25;ctx.fillStyle=gradient;ctx.save();
+ ctx.globalAlpha=.5;ctx.globalCompositeOperation='destination-in';ctx.fillStyle='#000';ctx.save();
+ ctx.globalAlpha=.75;ctx.globalCompositeOperation='source-over';ctx.fillStyle='#fff';
+ ctx.restore();assert.equal(ctx.globalAlpha,.5);assert.equal(ctx.globalCompositeOperation,'destination-in');assert.equal(ctx.fillStyle,'#000');
+ ctx.restore();assert.equal(ctx.globalAlpha,.25);assert.equal(ctx.globalCompositeOperation,'source-over');assert.equal(ctx.fillStyle,gradient);
+});
+test('A2 Canvas contract restore changes drawing state without restoring the raster',async()=>{
+ const {ctx,byte}=await alphaBoundary();ctx.fillStyle='#000';ctx.fill();ctx.save();
+ ctx.globalAlpha=.5;ctx.globalCompositeOperation='destination-in';ctx.fillRect(0,0,144,232);ctx.restore();
+ assert.equal(ctx.globalAlpha,1);assert.equal(ctx.globalCompositeOperation,'source-over');assert.equal(byte(),128);
+ ctx.restore();assert.equal(ctx.globalAlpha,1);assert.equal(ctx.globalCompositeOperation,'source-over');assert.equal(byte(),128);
+});
+test('A2 Canvas contract source-over combines representative alpha without claiming spatial overlap',async()=>{
+ const {h,ctx,byte}=await alphaBoundary();ctx.fillStyle='#000';ctx.globalAlpha=.5;
+ ctx.fill();assert.equal(h.raster.representativeAlpha,.5);ctx.fill();
+ assert.equal(h.raster.representativeAlpha,.75);assert.equal(byte(),191);assert.equal(h.raster.currentFills,2);
+});
+test('A2 Canvas contract transparent source-over cannot make the representative raster opaque',async()=>{
+ const {h,ctx,byte}=await alphaBoundary();ctx.fillStyle='rgba(0,0,0,0.5)';ctx.fill();
+ ctx.fillStyle='rgba(0,0,0,0)';ctx.fill();assert.equal(h.raster.representativeAlpha,.5);assert.equal(byte(),128);
+ ctx.fillStyle='#000';ctx.globalAlpha=0;ctx.fill();assert.equal(h.raster.representativeAlpha,.5);assert.equal(byte(),128);
+});
+test('A2 Canvas contract destination-in uses fill alpha and globalAlpha once',async()=>{
+ const {h,ctx,byte}=await alphaBoundary();ctx.fillStyle='rgba(0,0,0,0.5)';ctx.fill();
+ ctx.globalCompositeOperation='destination-in';ctx.globalAlpha=.5;ctx.fillRect(0,0,144,232);
+ assert.equal(h.raster.representativeAlpha,.125);assert.equal(byte(),32);
+ assert.equal(h.raster.currentMasks,1);assert.equal(h.raster.lastMaskAlpha,.25);assert.equal(h.raster.beforeMaskAlpha,.5);
+});
+test('A2 Canvas contract repeated destination-in masks retain scalar precision until representative readback',async()=>{
+ const {h,ctx,byte}=await alphaBoundary();ctx.fillStyle='#000';ctx.fill();ctx.globalCompositeOperation='destination-in';ctx.globalAlpha=.5;
+ ctx.fillRect(0,0,144,232);assert.equal(byte(),128);ctx.fillRect(0,0,144,232);
+ assert.equal(h.raster.representativeAlpha,.25);assert.equal(byte(),64);assert.equal(h.raster.currentMasks,2);
+});
+test('A2 Canvas contract clear erases the representative raster independently of drawing alpha',async()=>{
+ const {h,ctx,byte}=await alphaBoundary();ctx.fillStyle='#000';ctx.fill();ctx.globalAlpha=0;ctx.globalCompositeOperation='destination-in';
+ const clears=h.raster.clears;ctx.clearRect(0,0,144,232);
+ assert.equal(byte(),0);assert.equal(h.raster.representativeAlpha,0);assert.equal(h.raster.currentFills,0);assert.equal(h.raster.currentMasks,0);
+ assert.equal(h.raster.clears,clears+1);assert.equal(ctx.globalAlpha,0);assert.equal(ctx.globalCompositeOperation,'destination-in');
+});
+test('A2 Canvas contract representative readback ignores later alpha and composite state',async()=>{
+ const {h,ctx,byte}=await alphaBoundary();ctx.fillStyle='#000';ctx.globalAlpha=.5;ctx.fill();
+ ctx.globalAlpha=0;ctx.globalCompositeOperation='destination-in';assert.equal(byte(),128);assert.equal(byte(),128);
+ assert.equal(h.raster.representativeAlpha,.5);assert.equal(ctx.globalAlpha,0);assert.equal(ctx.globalCompositeOperation,'destination-in');
+});
+test('A2 Canvas contract actual native painter applies one lease multiply and restores its state',async()=>{
+ const h=await fixture({reduced:true,hash:'&qa=1&a2=1'}),ctx=h.select('.cloudcanvas').ctx;
+ at(h,-101);h.run('window.__priorModel=model();applyTheme(window.__priorModel);paintClouds(simNow()/1000)');at(h,100);h.paint();
+ for(const [t,want] of [[3800,.8],[4250,.5]]){
+  at(h,t);theme(h);assert.equal(h.raster.currentMasks,1);assert.equal(h.raster.lastMaskAlpha,want);
+  assert.ok(h.raster.beforeMaskAlpha>0);assert.equal(h.raster.representativeAlpha,h.raster.beforeMaskAlpha*want);
+  assert.equal(ctx.globalAlpha,1);assert.equal(ctx.globalCompositeOperation,'source-over');
+ }
+ at(h,5000);h.paint();assert.equal(h.raster.representativeAlpha,0);assert.equal(ctx.getImageData(0,0,1,1).data[3],0);
+});
+test('A2 Canvas contract actual failed native multiply restores state and clears partial alpha',async()=>{
+ const h=await fixture({reduced:true,hash:'&qa=1&a2=1'}),ctx=h.select('.cloudcanvas').ctx;
+ at(h,-101);h.run('window.__priorModel=model();applyTheme(window.__priorModel);paintClouds(simNow()/1000)');at(h,100);h.paint();at(h,3750);theme(h);
+ const save=ctx.save,fillRect=ctx.fillRect;let saved=null;
+ ctx.save=function(){saved={globalAlpha:this.globalAlpha,globalCompositeOperation:this.globalCompositeOperation,fillStyle:this.fillStyle};return save.call(this);};
+ ctx.fillRect=function(...args){fillRect.apply(this,args);throw Error('controlled representative alpha multiply failure');};
+ at(h,3800);h.run('runRenderStage("clouds",()=>paintClouds(simNow()/1000))');
+ assert.ok(saved);assert.equal(ctx.globalAlpha,saved.globalAlpha);assert.equal(ctx.globalCompositeOperation,saved.globalCompositeOperation);assert.equal(ctx.fillStyle,saved.fillStyle);
+ assert.equal(h.raster.representativeAlpha,0);assert.equal(ctx.getImageData(0,0,1,1).data[3],0);
+ assert.equal(rasterWeight(h),null);assert.equal(h.run('cloudPublicationCurrent(cloudPublicationReceipt())'),false);
+});

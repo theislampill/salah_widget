@@ -64,8 +64,58 @@ One source mismatch in Checkpoint 5 is explicit: the selected
 `tests/weather-no-timetable-fixture.cjs` is 7,193 bytes, SHA-256
 `a26b75bd596fc1cd9aff55ef3ee7c44defd4d3b848905bf04eeb309df6d0477f`.
 A separate 7,471-byte working fixture had been used in some historical
-diagnostics. It is not silently included in this source projection; its Canvas
-state correction requires explicit qualification and admission.
+diagnostics. It was not included in the first source projection. The later explicit Canvas
+qualification and admission are recorded below; this mismatch remains historical.
+
+## Reviewed correction admission — 2026-11-28
+
+Ten source/test corrections are now admitted after two fresh non-author reviews.
+The native change starts the existing render loop in A2 trial mode after the
+prayer attempt has acquired ownership, before awaiting its result. The existing
+singleton, generation, hidden-state and scene guards remain. No factual weather
+admission, expiry deadline or provider policy changes.
+
+The common fixture now models Canvas save/restore and representative alpha
+composition for its explicitly bounded subset. The six other corrections bind
+fixtures to the actual A2 initializer and preview state, repair the actual
+empty-deck mutation anchor, constrain the fixed-art mapping to three coverage
+operands with five source guards, and prevent new bytecode caches in the existing
+fresh ledger mutation directory. Original negative results and the negative
+showing that Python `-B` can still read pre-existing caches remain preserved.
+This fixture is not a spatial renderer or a general Canvas conformance model.
+
+| Bound artifact | SHA-256 |
+|---|---|
+| Boot/Canvas four-file patch | `6bf5d32e5dd93994dc6f03f693c8fc45ca0b00e308f0293690bae16eec33e94a` |
+| Six-file test/QA patch | `2fe86f8efff9bad9aaa2a2488af97d4111072727ddbe49ef1f61f76354301e97` |
+| Independent boot review manifest | `901739bdfe052ba4501babd5032627955aed1c4cfaaabcad115a504b1a90e9bc` |
+| Independent six-test review manifest | `268a87090ce553a27a7dcbb64a95acdc97242667c652cec6bfd0973ba0b5143f` |
+| Native source | `475245fc6648ec87d58c964794e247fd9f5a6360297e3b2d395e96de4df49e60` |
+| Generated index | `136ce71732eddb86042c2cb100375af7455ca80fd10b17f1c4e38b2af2a882be` |
+| Generated offline entry | `03875e9dd5a1c875ec68b55d85bf84c73ef0944e5538a7456ced10e47f6c6e18` |
+| Generated inventory | `6ca253dbb1a9d6dcc454553365d89998e508df7ae02dc6771ac75cdd5bb1af56` |
+| Moon build inventory | `75552e87eae53289aba4b9977c07f0c507d57cb4e90cee08f6d5f16bbb290073` |
+
+Native source, the lifecycle test file and the four generated identities match
+the corresponding hashes in the emergency continuation record. This establishes
+those byte identities, not recovery of the complete missing `ef06…` tree or
+Checkpoint 6 captures. The Canvas model, optics controls and five of the six
+other test proposals are new reconstructions; only the ledger file also matches
+its recorded historical proposal digest.
+
+The canonical builder completed twice: first **4 written / 113 unchanged**, then
+**0 written / 117 unchanged**, both exit 0 with unchanged native source and empty
+stderr. V1 preservation passed. One combined sequential Node invocation ran the
+complete lifecycle, optics and startup files: **144 tests / 144 pass / 0 fail /
+0 skipped / 0 todo**, exit 0. These are source-admission and combined-smoke results.
+The new complete registered 85-group result is still pending, and the historical
+66/16/3 FAIL is not superseded. See the adjacent sanitized verification receipt
+for exact commands and output digests.
+
+One historical review summary says 76 tests were skipped in its affected-case
+baseline; the retained raw TAP instead has 10 tests, all failed, none skipped.
+The raw counts govern. Neither reviewer grants visual, full-lifecycle,
+whole-RLGWO, integration, merge, delivery or closure acceptance.
 
 ## Shared ownership and integration
 
@@ -85,9 +135,9 @@ and applicable qualification on its exact identity.
 
 1. Publish this recoverable source increment and independently read back its
    remote commit and tree.
-2. Reconstruct and qualify the missing pending-startup/Canvas-state work and
-   six proposed test/QA corrections. Preserve original assertions and negative
-   results; do not treat fixture repair as product acceptance.
+2. Preserve the admitted pending-startup/Canvas-state and six test/QA
+   corrections with their independent reviews. Qualify their combined registered
+   population without treating fixture repair as product acceptance.
 3. Diagnose the remaining registered failures, preserve complete command
    results, and qualify the unchanged registered populations.
 4. Complete obtainable lifecycle, temporal, atmospheric and integration work;

@@ -323,7 +323,7 @@ class LedgerMutationTests(unittest.TestCase):
             runner_path.write_text(source, encoding="utf-8")
 
             def execute(names):
-                return subprocess.run([sys.executable, str(test_path), "-v", *names], capture_output=True, text=True, timeout=60)
+                return subprocess.run([sys.executable, "-B", str(test_path), "-v", *names], capture_output=True, text=True, timeout=60)
 
             names = [name for *_, group in mutations for name in group]
             healthy = execute(names)

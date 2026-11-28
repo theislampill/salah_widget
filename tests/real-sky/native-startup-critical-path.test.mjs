@@ -96,11 +96,16 @@ test('V5 ownership prevents discarded legacy-map GPU readback at startup',()=>{
 });
 test('initial foreground is composed after native geometry and only once before provider wait',async()=>{
  const boot=built.slice(built.indexOf('async function boot(){'),built.indexOf('// SINGLE rAF render clock'));
+ // The isolated boot executes the actual query and A2 initializer in order.
+ const query=[...built.matchAll(/^const q = new URLSearchParams\(location\.hash\.slice\(1\)\);$/gm)];
+ const trial=[...built.matchAll(/^const A2_TRIAL\s*=[^\n]+;$/gm)];
+ assert.equal(query.length,1,'one actual native query declaration');
+ assert.equal(trial.length,1,'one actual native A2 declaration');
  let resolve;const provider=new Promise(r=>resolve=r),events=[],frames=[],tasks=[];
- const scope={window:{SalahStartSkyPreview(){events.push('preview');scope.window.SalahSkyPreview={update(){events.push('preview-update');}};},SalahNativeSkyHost:{}},_runtimeGeneration:0,_skyInitialDocument:true,finishInitialSkyDocument(){},_cfgMode:'local',QA:false,lat:1,lon:2,
+ const scope={URLSearchParams,location:{hash:''},window:{SalahStartSkyPreview(){events.push('preview');scope.window.SalahSkyPreview={update(){events.push('preview-update');}};},SalahNativeSkyHost:{}},_runtimeGeneration:0,_skyInitialDocument:true,finishInitialSkyDocument(){},_cfgMode:'local',QA:false,lat:1,lon:2,
   enableSettingsAffordance(){},beginSkyScene(){events.push('clear');},simulationReady:()=>true,buildSceneOnce(){events.push('geometry');},renderMoon(){events.push('moon');},
   startWeather(deferNetwork){if(!deferNetwork)events.push('weather-fetch');},fetchWeather(){events.push('weather-fetch');},fetchRadar(){},render(){events.push('native');},loadPrayerData(){events.push('prayer');return provider;},startRenderLoop(){events.push('loop');},requestAnimationFrame:cb=>frames.push(cb),MessageChannel:class{constructor(){this.port1={close(){}};this.port2={close(){},postMessage:()=>tasks.push(()=>this.port1.onmessage())};}}};
- vm.createContext(scope);vm.runInContext(boot,scope);const done=scope.boot();
+ vm.createContext(scope);vm.runInContext(query[0][0]+'\n'+trial[0][0]+'\n'+boot,scope);const done=scope.boot();
  assert.ok(events.indexOf('preview')>events.indexOf('native'),'pre-geometry foreground is discarded by the first native scene');
  assert.equal(events.filter(x=>x==='preview'||x==='preview-update').length,1,'one foreground before first yield');
  assert.equal(events.includes('prayer'),false,'synchronous cached prayer fitting cannot occupy the first celestial paint opportunity');

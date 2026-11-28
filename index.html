@@ -9052,7 +9052,10 @@ async function boot(){
   // fast response otherwise invalidates and recomputes the just-built sky in
   // its first rAF. Cached weather was consumed above; no observation is hidden.
   fetchWeather(); fetchRadar();
-  await loadPrayerData();
+  const prayerLoading=loadPrayerData();
+  // Keep the trial's existing cloud clock live while the admitted prayer request waits.
+  if(A2_TRIAL&&generation===_runtimeGeneration)startRenderLoop();
+  await prayerLoading;
   if(generation!==_runtimeGeneration) return;
   startRenderLoop();
 }

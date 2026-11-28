@@ -1074,7 +1074,7 @@ for(const setup of [
   const result=await startupTrialScope(setup);
   const {cached,declining,completed,events}=result;
   assert.equal(cached.model,true);assert.equal(cached.nextRow,true);
-  assert.equal(cached.pendingPrayer,true);assert.equal(cached.loopStarted,false);assert.equal(cached.bootSettled,false);
+  assert.equal(cached.pendingPrayer,true);assert.equal(cached.loopStarted,setup.trial,'the trial runs its existing loop during pending acquisition');assert.equal(cached.bootSettled,false);
   assert.equal(cached.initialDocument,false,'the one-use first-scene handoff finishes before cached loading waits');
   assert.ok(events.some(event=>event.stage==='first-scene'&&event.initial===true));
   assert.ok(events.some(event=>event.stage==='preview-start'&&!event.loopStarted));
@@ -1111,4 +1111,208 @@ test('A2 startup scope does not grant an invalid explicit scene publication auth
   assert.equal(h.run('model()'),null);assert.equal(h.run('_skyInitialDocument'),false);
   assert.equal(h.calls.length,requests,'invalid setup acquires no data merely because the mode class is present');
   assert.equal(h.select('.c').classList.contains('a2-trial'),true,'the immutable scope exists even when setup is invalid');
+});
+
+// A2 pending boot loop: actual native boot/loader/loop with controlled browser
+// queues and transport. Canvas commands and completed receipts are not pixels.
+async function pendingBootFixture({trial=true,reduced=false,cached=true,hidden=false,invalid=false,transport='pending',supersedeAtDispatch=false}={}){
+  const hash=(trial?'&qa=1&a2=1':'')+(invalid?'&simTime=not-a-time':'');
+  const h=await fixture({hash,reduced,cold:true});
+  h.at(900000);
+  if(cached)h.run('saveCache(prayerCivilDay(),__fixtureNextPrayer)');
+  h.run('today=null;tomorrow=null;_skySceneKey=null;_skyInitialDocument=true;_loopStarted=false;_prayerCooldown.current=null;');
+  if(invalid)h.run('_simBase=null;_simValid=true;');
+  h.ctx.document.visibilityState=hidden?'hidden':'visible';h.ctx.document.hidden=hidden;
+  h.rafs.length=0;
+  const frames=new Map(),listeners=new Map(),events=[],prayer=[],prefetch=[],draws=[];let id=0,maxLoops=0;
+  const loopCount=()=>[...frames.values()].filter(fn=>fn.name==='loop').length;
+  h.ctx.requestAnimationFrame=fn=>{frames.set(++id,fn);maxLoops=Math.max(maxLoops,loopCount());return id;};
+  h.ctx.cancelAnimationFrame=key=>frames.delete(key);
+  h.ctx.document.addEventListener=(type,fn,capture=false)=>{if(!listeners.has(type))listeners.set(type,[]);listeners.get(type).push({fn,capture});};
+  const ctx=h.select('.cloudcanvas').ctx,stack=[],fill=ctx.fill,clear=ctx.clearRect;let masks=[];
+  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+  Object.assign(ctx,{
+    clearRect(...args){masks=[];return clear.apply(this,args);},
+    fill(...args){return fill.apply(this,args);},
+    fillRect(...rect){masks.push({alpha:this.globalAlpha,operation:this.globalCompositeOperation,rect});},
+    save(){stack.push({globalAlpha:this.globalAlpha,globalCompositeOperation:this.globalCompositeOperation,fillStyle:this.fillStyle});},
+    restore(){Object.assign(this,stack.pop());}
+  });
+  const clone=value=>JSON.parse(JSON.stringify(value));
+  h.ctx.__pendingBootEvent=(stage,value)=>events.push({stage,at:h.clock.now,...clone(value)});
+  h.ctx.__pendingBootDraw=value=>draws.push(clone(value));
+  h.run(`
+    const pendingBootLoad=loadPrayerData,pendingBootStart=startRenderLoop,pendingBootRender=render,pendingBootDraw=drawCloudRaster;
+    loadPrayerData=(...args)=>{__pendingBootEvent('load-enter',{loop:_loopStarted,generation:_runtimeGeneration});const p=pendingBootLoad(...args);__pendingBootEvent('load-promise',{operation:_requestSlots.current?.operationId??null});return p;};
+    startRenderLoop=(...args)=>{__pendingBootEvent('loop-call',{already:_loopStarted,generation:_runtimeGeneration,pending:!!_requestSlots.current});return pendingBootStart(...args);};
+    render=(...args)=>{const r=pendingBootRender(...args);__pendingBootEvent('render',{loop:_loopStarted,model:!!model(),nextRow:/class="p on/.test($('.times').innerHTML)});return r;};
+    drawCloudRaster=(...args)=>{const r=pendingBootDraw(...args);if(r===true)__pendingBootDraw({at:_RAFNOW(),weight:cloudRasterDisplayWeight(),receipt:cloudPublicationReceipt().state,advance:args[1]});return r;};
+    window.SalahSkyPreview={update(){__pendingBootEvent('preview-update',{loop:_loopStarted,model:!!model()});},present(){__pendingBootEvent('preview-present',{loop:_loopStarted});},clear(){}};
+  `);
+  const originalFetch=h.ctx.fetch;
+  h.ctx.fetch=(url,init)=>{
+    const u=new URL(String(url));if(u.hostname!=='api.aladhan.com')return originalFetch(url,init);
+    const op=h.run('[_requestSlots.current,_requestSlots.prefetch]').find(op=>op?.attempt?.controller?.signal===init?.signal);
+    assert.ok(op,'the real attempt owns each transport signal');
+    const request={url:String(url),kind:op.kind,at:h.clock.now,signal:init?.signal,operation:op.operationId,deadline:op.attempt.deadlineAt};
+    events.push({stage:'prayer-transport',at:h.clock.now,operation:request.operation,kind:request.kind});
+    if(request.kind==='prefetch'){
+      prefetch.push(request); // The ordinary next-day request is independent of current-day deduplication.
+      return new Promise((resolve,reject)=>Object.assign(request,{resolve,reject}));
+    }
+    prayer.push(request);
+    if(supersedeAtDispatch&&prayer.length===1)h.run('beginRuntimeGeneration()');
+    if(transport==='reject')return Promise.reject(Error('controlled prayer transport rejection'));
+    if(transport==='invalid')return Promise.resolve({ok:true,status:200,json:async()=>({code:200,status:'OK',data:{timings:{Fajr:'99:99'}}})});
+    return new Promise((resolve,reject)=>Object.assign(request,{resolve,reject}));
+  };
+  let settled=false,rejection=null;
+  const boot=h.run('boot()');boot.then(()=>{settled=true;},error=>{settled=true;rejection=error;});
+  async function flush(){for(let n=0;n<20;n++)await Promise.resolve();}
+  function frame(){const batch=[...frames];for(const [key]of batch)frames.delete(key);for(const [,fn]of batch)fn(h.clock.now);maxLoops=Math.max(maxLoops,loopCount());}
+  function read(){return {...clone(h.run(`({trial:A2_TRIAL,loop:_loopStarted,generation:_runtimeGeneration,initial:_skyInitialDocument,
+    pending:!!_requestSlots.current,operation:_requestSlots.current?.operationId??null,attempts:_requestSlots.current?.prayerAttempts??null,
+    attemptDeadline:_requestSlots.current?.attempt?.deadlineAt??null,cooldown:_prayerCooldown.current?.nextTry??null,
+    model:!!model(),fajr:today?.timings?.Fajr??null,prayerGeneration:_prayerRecordsGeneration,nextRow:/class="p on/.test($('.times').innerHTML),
+    appearance:weatherAppearance(),decayStart:_a2CloudWindow?.decay?.start??null,windowDeadline:_a2CloudWindow?.deadline??null,
+    weight:cloudRasterDisplayWeight(),receipt:cloudPublicationReceipt().state,rasterPending:!!_a2CloudRasterPending,
+    physical:_a2CloudRasterView?.cover??null,population:_cloudMotion.population,phase:_cloudMotion.phase.slice(),density:_colDens?Math.max(..._colDens):0,
+    condition:_lastWeatherHeader?.conditionState,precip:$('.c').dataset.precip,paused:$('.c').classList.contains('paused'),faults:qaState().renderFaults})`)),
+    settled,rejection:rejection?.message??null,loops:loopCount(),maxLoops,prayerRequests:prayer.length,masks:clone(masks),completed:clone(draws.at(-1)??null)};}
+  async function firstPaint(){
+    await flush();const initial=read();frame();await flush();const first=read();frame();await flush();const second=read();
+    assert.equal(h.tasks.length,1,'the actual two rAF callbacks queue one MessageChannel task');
+    h.advanceTask();await flush();return {initial,first,second,pending:read()};
+  }
+  async function at(elapsed,{consume=false,paint=true}={}){
+    const delta=elapsed-h.clock.now;assert.ok(delta>=0,'monotonic controlled delivery');h.clock.now=elapsed;h.clock.wall+=delta;
+    let budget=16;
+    while([...h.timers.values()].some(timer=>timer.at<=h.clock.now)){
+      assert.ok(budget-->0,'bounded due timers');h.advanceTimer();await flush();
+    }
+    if(paint){frame();await flush();}
+    if(consume)h.run('captureCloudPublication()');
+    return read();
+  }
+  async function release(index=0,fajr='04:53'){
+    const data=clone(h.run('__fixtureNextPrayer'));data.timings.Fajr=fajr;
+    prayer[index].resolve({ok:true,status:200,json:async()=>({code:200,status:'OK',data})});await flush();return read();
+  }
+  async function settleTimers(){
+    for(let n=0;n<24&&!settled;n++){
+      await flush();if(settled)break;
+      const next=Math.min(...[...h.timers.values()].map(timer=>timer.at));assert.ok(Number.isFinite(next),'original request or retry timer remains');
+      await at(Math.max(next,h.clock.now));
+    }
+    assert.equal(settled,true,'original bounded attempts settle');assert.equal(rejection,null);return read();
+  }
+  function visibility(value){h.ctx.document.visibilityState=value;h.ctx.document.hidden=value==='hidden';
+    for(const {fn}of [...(listeners.get('visibilitychange')??[])].sort((a,b)=>Number(b.capture)-Number(a.capture)))fn();}
+  return {h,boot,events,prayer,prefetch,draws,frames,read,firstPaint,at,release,settleTimers,flush,frame,visibility,loopCount};
+}
+for(const reduced of [false,true])test('A2 pending boot loop paints the original outgoing decline while prayer is pending, reduced='+reduced,async()=>{
+  const f=await pendingBootFixture({reduced}),order=await f.firstPaint();
+  for(const stage of ['initial','first','second']){
+    assert.equal(order[stage].pending,false);assert.equal(order[stage].loop,false);assert.equal(order[stage].initial,false);
+    assert.equal(order[stage].model,false);assert.equal(order[stage].nextRow,false);assert.equal(order[stage].prayerRequests,0,'cached loading follows both frames and the MessageChannel task');
+  }
+  assert.equal(order.pending.pending,true);assert.equal(order.pending.model,true);assert.equal(order.pending.nextRow,true);
+  assert.equal(order.pending.attemptDeadline,20000);assert.equal(order.pending.cooldown,70000);
+  const states=[];
+  for(const offset of [100,3400,3600,3900,4200,4999,5000])states.push({offset,...await f.at(10001+offset,{consume:true})});
+  const mid=states.find(s=>s.offset===4200);
+  assert.ok(Math.abs(mid.weight-(800/1500))<1e-12,'actual completed raster must decline before original cutoff while the real prayer request remains pending');
+  assert.equal(mid.completed.at,14201);assert.equal(mid.completed.weight,mid.weight);assert.equal(mid.completed.advance,true,'the existing painter completed the raster; capture did not invent a new optical time');
+  assert.equal(mid.decayStart,13501);assert.equal(mid.windowDeadline,15001);assert.equal(mid.pending,true);assert.equal(mid.settled,false);
+  assert.equal(mid.loop,true);assert.equal(mid.loops,1);assert.equal(mid.maxLoops,1);assert.equal(mid.prayerRequests,1);
+  assert.equal(mid.masks.length,1);assert.equal(mid.masks[0].operation,'destination-in');assert.equal(mid.masks[0].alpha,mid.weight);
+  const start=states[0];
+  for(const state of states.slice(0,-1)){
+    assert.equal(state.condition,'unavailable');assert.equal(state.precip,'off');assert.equal(state.pending,true);assert.equal(state.prayerRequests,1);
+    assert.equal(state.population,start.population);assert.deepEqual(state.physical,start.physical);assert.ok(state.density>0);
+  }
+  if(reduced)assert.deepEqual(mid.phase,start.phase);else assert.notDeepEqual(mid.phase,start.phase,'ordinary motion continues on the existing loop');
+  const end=states.at(-1);assert.equal(end.receipt,'withdrawn-unavailable');assert.equal(end.density,0);assert.ok(end.weight===null||end.weight===0);
+  const before=JSON.stringify(f.h.run('({..._cloudMotion})'));f.h.run('cloudRasterDisplayWeight()');assert.equal(JSON.stringify(f.h.run('({..._cloudMotion})')),before,'a getter supplies no motion or paint opportunity');
+  await f.at(15501,{paint:false});await f.release();assert.equal(f.read().settled,true);assert.equal(f.read().fajr,'04:53');
+  f.frame();assert.equal(f.read().loops,1);assert.equal(f.read().maxLoops,1);
+  assert.equal(f.events.filter(e=>e.stage==='loop-call'&&!e.already).length,1,'after-await fallback cannot create a second loop');
+});
+test('A2 pending boot loop preserves ordinary-mode acquisition and first-paint ordering',async()=>{
+  const f=await pendingBootFixture({trial:false}),order=await f.firstPaint();
+  for(const stage of ['initial','first','second'])assert.equal(order[stage].prayerRequests,0);
+  assert.equal(order.pending.model,true);assert.equal(order.pending.nextRow,true);assert.equal(order.pending.loop,false);
+  await f.at(14000);assert.equal(f.read().loop,false);assert.equal(f.read().pending,true);assert.equal(f.read().prayerRequests,1);
+  await f.release();assert.equal(f.read().settled,true);assert.equal(f.read().loop,true);assert.equal(f.read().loops,1);
+  assert.equal(f.events.filter(e=>e.stage==='loop-call').length,1,'ordinary mode still starts only after loading settles');
+});
+test('A2 pending boot loop starts after actual current-request admission and transport, without duplication',async()=>{
+  const f=await pendingBootFixture({cached:false}),order=await f.firstPaint();
+  assert.equal(order.pending.model,false);assert.equal(order.pending.nextRow,false);
+  for(const at of [10100,10500,11000,12500])await f.at(at);
+  assert.equal(f.read().loop,true);assert.equal(f.read().prayerRequests,1);assert.equal(f.read().pending,true);assert.equal(f.read().model,false);
+  const call=f.events.findIndex(e=>e.stage==='loop-call'),transport=f.events.findIndex(e=>e.stage==='prayer-transport'&&e.kind==='current');
+  assert.ok(transport>=0&&call>transport,'request ownership and dispatch precede loop installation');
+  assert.ok(f.events[call].pending);assert.equal(f.events.filter(e=>e.stage==='load-enter').length,1,'maintainPrayerDay respects the active request slot');
+  await f.release();assert.equal(f.read().settled,true);assert.equal(f.read().model,true);assert.equal(f.read().fajr,'04:53');
+  f.frame();assert.equal(f.read().nextRow,true);assert.equal(f.read().maxLoops,1);
+});
+test('A2 pending boot loop uses the existing hidden stop and visible resume',async()=>{
+  const f=await pendingBootFixture({hidden:true});await f.firstPaint();
+  assert.equal(f.read().loop,true);assert.equal(f.read().loops,0);assert.equal(f.read().paused,true);
+  const draws=f.draws.length;await f.at(14000);assert.equal(f.draws.length,draws,'hidden pending loading does not paint via a new clock');
+  await f.release();assert.equal(f.read().loops,0);assert.equal(f.read().maxLoops,0);
+  f.visibility('visible');assert.equal(f.read().loops,1);assert.equal(f.read().paused,false);
+  f.visibility('visible');assert.equal(f.read().loops,1);f.frame();assert.equal(f.read().maxLoops,1);
+});
+test('A2 pending boot loop grants no start to an invalid explicit scene',async()=>{
+  const f=await pendingBootFixture({invalid:true,cached:false});await f.flush();
+  assert.equal(f.read().settled,true);assert.equal(f.read().loop,false);assert.equal(f.read().pending,false);assert.equal(f.read().prayerRequests,0);assert.equal(f.read().loops,0);
+  assert.equal(f.h.run('simulationReady()'),false);assert.equal(f.read().model,false);
+});
+test('A2 pending boot loop rechecks generation after the real loader begins',async()=>{
+  const f=await pendingBootFixture({supersedeAtDispatch:true});await f.firstPaint();await f.flush();
+  assert.equal(f.read().generation,1);assert.equal(f.read().loop,false);assert.equal(f.read().pending,false);assert.equal(f.read().loops,0);
+  assert.equal(f.events.filter(e=>e.stage==='loop-call').length,0);
+  await f.release();await f.flush();assert.equal(f.read().model,false);assert.notEqual(f.read().fajr,'04:53');
+});
+test('A2 pending boot loop abandons an obsolete first-paint continuation before acquisition',async()=>{
+  const f=await pendingBootFixture();f.h.run('beginRuntimeGeneration()');await f.firstPaint();
+  assert.equal(f.read().settled,true);assert.equal(f.read().prayerRequests,0);assert.equal(f.read().loop,false);assert.equal(f.read().loops,0);
+});
+test('A2 pending boot loop never admits a superseded prayer response or starts an old continuation again',async()=>{
+  const f=await pendingBootFixture();await f.firstPaint();assert.equal(f.read().loop,true);
+  f.h.run('beginRuntimeGeneration();today=null;tomorrow=null;');await f.flush();
+  const loopCalls=f.events.filter(e=>e.stage==='loop-call').length;
+  await f.release();assert.equal(f.read().model,false);assert.equal(f.read().fajr,null);assert.equal(f.read().pending,false);
+  assert.equal(f.events.filter(e=>e.stage==='loop-call').length,loopCalls,'the obsolete after-await continuation cannot call the fallback');
+  assert.equal(f.read().loops,1);assert.equal(f.read().maxLoops,1);
+});
+for(const transport of ['reject','invalid'])test('A2 pending boot loop preserves original retry budget and admission on '+transport+' acquisition',async()=>{
+  const f=await pendingBootFixture({cached:false,transport});await f.firstPaint();
+  assert.equal(f.read().loop,true);assert.equal(f.read().pending,true);assert.equal(f.read().model,false);
+  const end=await f.settleTimers();assert.equal(end.prayerRequests,3);assert.equal(end.pending,false);assert.equal(end.model,false);assert.equal(end.nextRow,false);
+  assert.deepEqual(f.prayer.map(p=>p.at),[10000,10900,12700]);assert.deepEqual(f.prayer.map(p=>p.deadline),[20000,20900,22700]);
+  assert.equal(end.cooldown,70000);assert.equal(end.loops,1);assert.equal(end.maxLoops,1);
+  f.frame();assert.equal(f.read().prayerRequests,3,'the unchanged cooldown prevents a fourth current request');
+});
+test('A2 pending boot loop preserves all original attempt deadlines and rejects late timeout bodies',async()=>{
+  const f=await pendingBootFixture({cached:false});await f.firstPaint();
+  assert.equal(f.read().loop,true);assert.equal(f.read().attemptDeadline,20000);
+  const end=await f.settleTimers();assert.equal(end.pending,false);assert.equal(end.prayerRequests,3);assert.equal(end.model,false);
+  assert.deepEqual(f.prayer.map(p=>p.at),[10000,20900,32700]);assert.deepEqual(f.prayer.map(p=>p.deadline),[20000,30900,42700]);
+  assert.equal(f.h.clock.now,42700);assert.equal(end.cooldown,70000);assert.equal(end.maxLoops,1);
+  assert.ok(f.prayer.every(p=>p.signal.aborted),'the actual original attempt timeouts abort each body');
+  for(let i=0;i<f.prayer.length;i++)await f.release(i);f.frame();assert.equal(f.read().model,false);assert.equal(f.read().prayerRequests,3);assert.equal(f.read().maxLoops,1);
+});
+for(const reduced of [false,true])test('A2 pending boot loop retains existing cloud paint cadence, reduced='+reduced,async()=>{
+  const f=await pendingBootFixture({reduced});await f.firstPaint();await f.at(10101);
+  assert.equal(f.read().loop,true);const first=f.draws.length;
+  await f.at(10176);assert.equal(f.draws.length,first);
+  await f.at(10177);assert.equal(f.draws.length,first,'ordinary threshold remains strictly greater than 76 ms');
+  await f.at(10178);assert.equal(f.draws.length,first+(reduced?0:1),'reduced mode still requires dirty state');
+  const before=f.draws.length;await f.at(10226);
+  assert.equal(f.draws.length,before+(reduced?1:0),'the existing 125 ms appearance update dirties reduced clouds without changing ordinary cadence');
+  assert.equal(f.read().prayerRequests,1);assert.equal(f.read().maxLoops,1);
+  await f.release();
 });
