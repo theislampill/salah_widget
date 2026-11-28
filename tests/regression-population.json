@@ -53,6 +53,7 @@
   "tests/r0033-isolation.test.cjs",
   "tests/r0033-lunar-surface-gate.test.cjs",
   "tests/r0033-moonlight-gate-controls.test.cjs",
+  "tests/r003f-hidden-mask-observer.test.cjs",
   "tests/r0036-acquisition-flags.test.cjs",
   "tests/r0036-diagnostic-purity.test.cjs",
   "tests/r0036-outcome-records.test.cjs",
@@ -1481,6 +1482,28 @@
     "real-sky/native-host.mjs",
     "real-sky/native-preview.mjs"
    ]
+  },
+  {
+   "name": "r003f-observation-schema",
+   "argv": [
+    "{python}",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tools/qa",
+    "-p",
+    "test_r003f_observation_schema.py",
+    "-v"
+   ],
+   "protocol": "unittest-cases",
+   "covers": [
+    "tools/qa/test_r003f_observation_schema.py"
+   ],
+   "inputs": [
+    "tools/qa/r003f_observation_schema.py",
+    "tools/qa/test_r003f_observation_schema.py"
+   ]
   }
  ],
  "modules": [
@@ -1899,7 +1922,7 @@
      "--playwright",
      "<playwright package>"
     ],
-    "protocol": "one JSON line per healthy scene / motion cell / fault cell on stdout and <out>/report.json (R2C-13/R2C-14; docs/state-contracts/R002C.md §5)"
+    "protocol": "one JSON line per healthy scene / motion cell / fault cell on stdout and <out>/report.json (R2C-13/R2C-14; docs/state-contracts/R002C.md \u00a75)"
    }
   },
   {
@@ -1934,7 +1957,7 @@
      "<tree>",
      "1800"
     ],
-    "protocol": "one JSON summary line of per-stage entry offsets (docs/state-contracts/R002C.md §3a)"
+    "protocol": "one JSON summary line of per-stage entry offsets (docs/state-contracts/R002C.md \u00a73a)"
    }
   },
   {
@@ -1996,7 +2019,7 @@
      "--playwright",
      "<playwright package>"
     ],
-    "protocol": "one JSON line per engine/pair cell and a final summary line {decision: DEFECT ESTABLISHED | NO DEFECT ESTABLISHED | INCOMPLETE}; <out>/report.json and .cn crops; exit 3 when INCOMPLETE (docs/state-contracts/R002E.md §2)"
+    "protocol": "one JSON line per engine/pair cell and a final summary line {decision: DEFECT ESTABLISHED | NO DEFECT ESTABLISHED | INCOMPLETE}; <out>/report.json and .cn crops; exit 3 when INCOMPLETE (docs/state-contracts/R002E.md \u00a72)"
    }
   },
   {
@@ -2164,6 +2187,73 @@
      "<playwright package>"
     ],
     "protocol": "one JSON line on stdout with the isolation verdict, <out>/<tag>-requests.json; exit 0 complete, 1 error, 2 INCOMPLETE (calibration outside its tolerance, or no measurement), 3 isolation escape (docs/state-contracts/R0033.md section 13.3)"
+   }
+  },
+  {
+   "path": "tools/qa/r003f_capture.cjs",
+   "reason": "P1 browser capture of an archived tree and test-only calendar gains, using the shared browser lock, rejecting proxy and synthetic fixtures",
+   "owner": "R003F",
+   "recipe": {
+    "argv": [
+     "node",
+     "tools/qa/r003f_capture.cjs",
+     "--root",
+     "<archived tree>",
+     "--out",
+     "<fresh dir>",
+     "--lock",
+     "<held lock dir>",
+     "--owner",
+     "<owner.txt contents>",
+     "--engine",
+     "<chromium|firefox|webkit>",
+     "--dpr",
+     "<1|2>"
+    ],
+    "protocol": "card PNGs, capture receipts and network.jsonl; exit 0 all requested tiers captured, 1 recipe error, 2 missing tier/capture, 3 isolation failure"
+   }
+  },
+  {
+   "path": "tools/qa/r003f_cells.cjs",
+   "reason": "Creates static P1 capture manifests from the issue 140 phase, altitude, weather and mechanism matrices",
+   "owner": "R003F",
+   "recipe": {
+    "argv": [
+     "node",
+     "tools/qa/r003f_cells.cjs",
+     "--suite",
+     "<p1-baseline|p1-matrix|leg-clear|leg-owner|leg-weather|transition-static|transition-motion|twilight-literal-control|surf-worker-mutant|opacity-coverage-mutant|candidate-focus|andon-reciprocal|andon-compositor|andon-b0-ordinal|andon-compositor-bracketed|buckle-noop|buckle-baseline|out-witness>"
+    ],
+    "protocol": "JSON array on stdout for --cells in r003f_capture.cjs"
+   }
+  },
+  {
+   "path": "tools/qa/r003f_gain.cjs",
+   "reason": "F-GAIN scalar and colour-cue evaluation at the two declared kernel sizes using archived assets and the exact test transforms",
+   "owner": "R003F",
+   "recipe": {
+    "argv": [
+     "node",
+     "tools/qa/r003f_gain.cjs",
+     "--root",
+     "<archived tree>",
+     "--out",
+     "<new result.jsonl>"
+    ],
+    "protocol": "288 NDJSON receipts with rule, phase, size, gain and colour-cue bounds; nonzero for a failed property or missing input"
+   }
+  },
+  {
+   "path": "tools/qa/r003f_metrics.py",
+   "reason": "P1 PNG evidence consumer (browser-free); derives lightness statistics and produces a positive-control crop",
+   "owner": "R003F",
+   "recipe": {
+    "argv": [
+     "{python}",
+     "tools/qa/r003f_metrics.py",
+     "<captures dir>"
+    ],
+    "protocol": "control-result.json and control-crops.png from the default capture batch, exit nonzero for a failed control; --measure <card> <same-altitude reference> <new Moon> prints P1 metrics"
    }
   },
   {
