@@ -5,7 +5,10 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const {analyseCadence,inspectExpiry} = require('../tools/qa/r0040/capture.cjs');
+const design = require('../tools/qa/r0040/capture.cjs');
+const {analyseCadence,inspectExpiry}=design;
+const {checkNativeEntry}=require('../tools/qa/r0040/native-pack-entry.cjs');
+const {checkObserved}=require('../tools/qa/r0040/arm-binding.cjs');
 const {checkParameters,checkGains,verifyPack} = require('../tools/qa/r0040/verify.cjs');
 
 test('R0040 R40-C1 requires complete classifications and detects disguised or extra contrast', () => {
@@ -17,10 +20,13 @@ test('R0040 R40-C1 requires complete classifications and detects disguised or ex
   assert.throws(() => checkParameters({gain:{...parameter,active:undefined}},['gain']),/parameter is active/);
   const stroke = {physicalWidth:0.2,drawnWidth:1,widthCoverage:0.2,baselineAlpha:0.004,appliedAlpha:0.4,expectedAlphaCap:0.92};
   const gains = row => ({declaredGain:100,layers:[{id:'near',strokes:[row]}]});
-  checkGains(gains(stroke));
-  checkGains(gains({...stroke,baselineAlpha:.01,appliedAlpha:.92}));
-  assert.throws(() => checkGains(gains({...stroke,appliedAlpha:.6})),/effective contrast/);
-  assert.throws(() => checkGains(gains({...stroke,drawnWidth:1.3})),/effective contrast/);
+  const convention={gain:100,alphaCap:.92};
+  checkGains(gains(stroke),convention);
+  checkGains(gains({...stroke,baselineAlpha:.01,appliedAlpha:.92}),convention);
+  checkGains(gains({...stroke,drawnWidth:Math.fround(.2),widthCoverage:1}),{...convention,widthEncoding:'canvas-binary32'});
+  assert.throws(() => checkGains(gains({...stroke,appliedAlpha:.6}),convention),/capped baseline/);
+  assert.throws(() => checkGains(gains({...stroke,drawnWidth:2,appliedAlpha:.2}),convention),/width floor or rescale/);
+  assert.throws(() => checkGains(gains({...stroke,baselineAlpha:.012,appliedAlpha:.99,expectedAlphaCap:.99}),convention),/trusted convention/);
 });
 
 test('R0040 R40-L1 treats skipped, repeated, misassociated and low-rate frames as incomplete', () => {
@@ -44,25 +50,37 @@ test('R0040 R40-L1 treats skipped, repeated, misassociated and low-rate frames a
 test('R0040 R40-L1 rejects altered manifest bytes and incomplete signed coverage', t => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(),'r40-pack-'));
   t.after(() => {
-    for (const name of ['public.pem','manifest.json','manifest.sig']) fs.unlinkSync(path.join(dir,name));
+    for (const name of ['public.pem','manifest.json','manifest.sig','arms.json']) fs.unlinkSync(path.join(dir,name));
     fs.rmdirSync(dir);
   });
   const {publicKey,privateKey} = crypto.generateKeyPairSync('ed25519');
   const pub = path.join(dir,'public.pem');
   fs.writeFileSync(pub,publicKey.export({type:'spki',format:'pem'}));
-  const manifest = Buffer.from(JSON.stringify({
-    schema:'salah-r0040-human-pack/1',presentations:['main','candidate'],
-    parameters:{g:{class:'PC',value:1,unit:'×',source:'fixture',owner:'G-1',purpose:'convention',active:true}},
-    useCensus:['g'], gains:{declaredGain:1,layers:[{id:'near',strokes:[{
-      physicalWidth:1,drawnWidth:1,widthCoverage:1,baselineAlpha:.1,appliedAlpha:.1,expectedAlphaCap:.9,
-    }]}]}, entries:[],
-  }));
-  const file = path.join(dir,'manifest.json');
-  fs.writeFileSync(file,manifest);
-  fs.writeFileSync(path.join(dir,'manifest.sig'),crypto.sign(null,manifest,privateKey));
-  assert.throws(() => verifyPack(dir,pub),/matrix is incomplete/);
+  const stock={productSha256:'1'.repeat(64),assets:{},runtime:{renderer:'css-drops',
+    adapter:'computed-css',configuration:{},hasSourceFreeOutput:false}};
+  const research={productSha256:stock.productSha256,assets:{'/model.js':'2'.repeat(64)},runtime:{
+    renderer:'canvas-rain',adapter:'observed-model',configuration:{gain:100,exposure:1/60,alphaCap:.92,frustumK:.4505},
+    hasSourceFreeOutput:false}};
+  const trusted=path.join(dir,'arms.json');
+  const armBytes=Buffer.from(JSON.stringify({schema:'salah-r0040-arm-registry/1',arms:{main:stock,candidate:research}}));
+  fs.writeFileSync(trusted,armBytes);
+  const fields={
+    presentations:['main','candidate'],
+    parameters:{g:{class:'PC',value:100,unit:'factor',source:'fixture',owner:'G-1',purpose:'convention',active:true}},
+    useCensus:['g'],armRegistrySha256:crypto.createHash('sha256').update(armBytes).digest('hex'),entries:[],
+  };
+  const file=path.join(dir,'manifest.json');
+  const signed=schema=>{
+    const bytes=Buffer.from(JSON.stringify({schema,...fields}));
+    fs.writeFileSync(file,bytes);
+    fs.writeFileSync(path.join(dir,'manifest.sig'),crypto.sign(null,bytes,privateKey));
+  };
+  signed('salah-r0040-human-pack/1');
+  assert.throws(()=>verifyPack(dir,pub,trusted),/legacy point PNG receipts are diagnostic/);
+  signed('salah-r0040-human-pack/3');
+  assert.throws(()=>verifyPack(dir,pub,trusted),/matrix is incomplete/);
   fs.appendFileSync(file,' ');
-  assert.throws(() => verifyPack(dir,pub),/manifest signature/);
+  assert.throws(()=>verifyPack(dir,pub,trusted),/manifest signature/);
 });
 
 test('R0040 R40-T2 detects a post-expiry streak and an unassociated withdrawal frame', () => {
@@ -79,4 +97,45 @@ test('R0040 R40-T2 detects a post-expiry streak and an unassociated withdrawal f
   const lost = inspectExpiry(rows,[images[0]],1000);
   assert(lost.domPass);
   assert.equal(lost.pixelsAssociated,false);
+});
+
+
+test('R0040 native intake independently binds actual arm, crop, clocks and endpoints',()=>{
+  const expected={productSha256:'1'.repeat(64),assets:{},
+    runtime:{renderer:'css-drops',adapter:'computed-css',configuration:{},hasSourceFreeOutput:false}};
+  const markerHistory=Array.from({length:210},(_,i)=>[i,15.5*i,1e12+15.5*i]);
+  const start=31, deadline=3031, end=markerHistory.find(row=>row[1]>=deadline)[1];
+  const durationMs=3000;
+  const samples=markerHistory.filter(([,t])=>t>=start&&t<deadline)
+    .map(([marker])=>({marker,installationHealthy:true,permission:false,visualElements:0}));
+  const r={nativePackSchema:'salah-r0040-native-cell/1',engine:'chromium',condition:'dry',
+    presentation:'main',block:'moonless',productSha256:expected.productSha256,
+    network:{allowedExternal:0},errors:[],fixture:design.blocks.moonless,amount:0,
+    state:{moon:0,precipitation:'off'},captureContainer:'nut',
+    displayCapture:{geometry:{card:[0,0,325,530],dpr:1},
+      pageClock:{preRollMs:31,armedAt:0,targetStart:31,start,deadline,end},markerHistory},
+    armEvidence:{...expected,samples}};
+  const media={schema:'salah-r0040-native-readback/1',
+    digests:{'window.nut':'2'.repeat(64),'card.nut':'3'.repeat(64),'result.json':'4'.repeat(64)},
+    timing:{timeSeries:markerHistory.map(([marker,pageRafMs])=>({marker,pageRafMs,pts:pageRafMs/1000}))}};
+  const entry={engine:r.engine,condition:r.condition,presentation:r.presentation,block:r.block,
+    productSha256:r.productSha256,durationMs,receipt:'result.json',sha256:media.digests['result.json'],
+    mediaSha256:media.digests,armIdentity:checkObserved(expected,r.armEvidence,{condition:r.condition,block:r.block})};
+
+  assert(checkNativeEntry(r,entry,expected,design,media).cadence.eligible);
+  assert.throws(()=>checkNativeEntry({...r,nativePackSchema:'pilot'},entry,expected,design,media),/pilot and fixture/);
+  assert.throws(()=>checkNativeEntry(r,{...entry,mediaSha256:{...entry.mediaSha256,'card.nut':'5'.repeat(64)}},
+    expected,design,media),/signed raw window/);
+  assert.throws(()=>checkNativeEntry(r,entry,expected,design,{...media,timing:{timeSeries:media.timing.timeSeries
+    .filter(a=>a.marker!==30)}}),/strict native cadence/);
+  const timeSeries=[...media.timing.timeSeries];
+  timeSeries[2]={...timeSeries[2],marker:0,pageRafMs:0};
+  assert.throws(()=>checkNativeEntry(r,entry,expected,design,{...media,timing:{timeSeries}}),
+    /native markers may not run backwards/);
+  assert.throws(()=>checkNativeEntry({...r,armEvidence:{...r.armEvidence,samples:samples.slice(2)}},
+    entry,expected,design,media),/do not bracket/);
+  assert.throws(()=>checkNativeEntry({...r,armEvidence:{...r.armEvidence,samples:[{...samples[0],marker:1},...samples]}},
+    entry,expected,design,media),/actual native exposure/);
+  assert.throws(()=>checkNativeEntry({...r,armEvidence:{...r.armEvidence,runtime:{...expected.runtime,adapter:'relabelled'}}},
+    entry,expected,design,media),/effective renderer/);
 });

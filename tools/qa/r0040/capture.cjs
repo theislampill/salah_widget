@@ -443,6 +443,7 @@ async function main() {
       try {
         receipt = {block,condition,presentation,fixture:blocks[block],amount:conditions[condition].amount,
           fixtureRateLabelMmH:conditions[condition].rate, productSha256:sha(candidate),
+          evidenceScope:'point-png-diagnostic',nativeScoredPackEligible:false,
           ...await capture(native,run,engine,output,3000)};
       } finally {
         await run.ctx.close();

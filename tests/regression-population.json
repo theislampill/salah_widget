@@ -1493,6 +1493,26 @@
  ],
  "modules": [
   {
+   "path": "tools/qa/r0040/arm-binding.cjs",
+   "reason": "R0040 preregistered renderer identity and actual arm observation module"
+  },
+  {
+   "path": "tools/qa/r0040/gain-binding.cjs",
+   "reason": "R0040 independently bound gain and fractional width verifier module"
+  },
+  {
+   "path": "tools/qa/r0040/native-cadence.cjs",
+   "reason": "R0040 native PTS and observed application marker intake module"
+  },
+  {
+   "path": "tools/qa/r0040/native-pack-entry.cjs",
+   "reason": "R0040 native receipt verification and independent media-readback module"
+  },
+  {
+   "path": "tools/qa/r0040/verify-native-media.py",
+   "reason": "R0040 lossless FFV1 member verifier invoked by native pack intake"
+  },
+  {
    "path": "tests/builder-preview-publication-fixture.cjs",
    "reason": "imported harness/fixture module, not an instrument"
   },
@@ -1628,15 +1648,15 @@
    "owner": "R0040",
    "recipe": {
     "argv": ["node", "tools/qa/r0040/capture.cjs", "<capture|red|dry|expiry|night>", "<engine>", "<fresh-output-dir>"],
-    "protocol": "Lossless PNG evidence and receipt.json with engine timing, outcomes, and isolation"
+    "protocol": "Explicitly diagnostic PNG evidence and receipt.json with engine timing, outcomes, and isolation"
    }
   },
   {
    "path": "tools/qa/r0040/verify.cjs",
-   "reason": "Verification recipe consumes a declaration or private capture pack and trusted key; contained checks run in r0040-instruments.test.cjs",
+   "reason": "Verification requires a trusted convention for parameters, or a native FFV1 pack, trusted key and preregistered arms; contained checks run in r0040-instruments.test.cjs",
    "owner": "R0040",
    "recipe": {
-    "argv": ["node", "tools/qa/r0040/verify.cjs", "<parameters|pack>", "<input>", "<trusted-public-key if pack>"],
+    "argv": ["node", "tools/qa/r0040/verify.cjs", "<parameters|pack>", "<input>", "<trusted-convention-or-public-key>", "<preregistered-arm-registry if pack>"],
     "protocol": "Exit 0 only if the selected declaration or complete signed matrix verifies"
    }
   },
