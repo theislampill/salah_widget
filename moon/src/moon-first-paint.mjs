@@ -65,7 +65,7 @@ function composeNativeHeadMoon(preview,snapshot,sim,owner,support){
 // default padding-box background origin, same as the absolute-child origin.
 function nativeHeadMoonBackgroundRule(backgroundUrl,moonUrl,prepared){
  const p=prepared.presentation,permission='--moongrp:'+p.moonShow.toFixed(3)+';--moonfeat:1;--moonocc:1;--moonbeam:'+(0.6*p.moonlight).toFixed(3)+';';
- if(!prepared.visible)return '.c,.c.sky-pending{background-image:url("'+backgroundUrl+'");background-size:100% 100%;background-repeat:no-repeat;'+permission+'}';
+ if(!prepared.visible)return '.c,.c.sky-pending,.c.a2-trial:not(.real-sky-preview-ready):not(.real-sky-composed){background-image:url("'+backgroundUrl+'");background-size:100% 100%;background-repeat:no-repeat;'+permission+'}';
  const g=prepared.geometry;
- return '.c,.c.sky-pending{background-image:url("'+moonUrl+'"),url("'+backgroundUrl+'");background-size:'+g.backgroundWidth+'px '+g.backgroundHeight+'px,100% 100%;background-position:'+g.backgroundLeft+'px '+g.backgroundTop+'px,0 0;background-repeat:no-repeat,no-repeat;background-origin:padding-box;'+permission+'}';
+ return '.c,.c.sky-pending,.c.a2-trial:not(.real-sky-preview-ready):not(.real-sky-composed){background-image:url("'+moonUrl+'"),url("'+backgroundUrl+'");background-size:'+g.backgroundWidth+'px '+g.backgroundHeight+'px,100% 100%;background-position:'+g.backgroundLeft+'px '+g.backgroundTop+'px,0 0;background-repeat:no-repeat,no-repeat;background-origin:padding-box;'+permission+'}';
 }

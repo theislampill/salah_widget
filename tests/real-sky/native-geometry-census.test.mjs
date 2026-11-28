@@ -10,8 +10,12 @@ import fs from 'node:fs';
 // be reconciled deliberately (update the card and every literal together).
 // Run: node --test tests/real-sky/native-geometry-census.test.mjs
 const ROOT=new URL('../../',import.meta.url),W=325,H=530;
+// R002F-A2 reviewed composition f1cd94eda2ef23dfe1aec64a9996b73ab67c5d0306bff07027df9c9adc9bc6fc.
+// FINAL-SOURCE-REVIEW.md SHA256 db16e71a91364b796bad341091aab558bbe45fdcf7dd571b9c5bc2ec4ddf70e2.
+// Composition 325 census 15 -> 17: optical-support array width and RGBA column modulo,
+// both tied to the same captured 325-pixel card raster. Card and near-miss guards stay exact.
 const CENSUS={ // file: [occurrences of 325, occurrences of 530]
- 'native-composition.mjs':[15,14],'native-contract.mjs':[1,1],'native-engine.mjs':[1,1],'native-first-paint.mjs':[2,2],
+ 'native-composition.mjs':[17,14],'native-contract.mjs':[1,1],'native-engine.mjs':[1,1],'native-first-paint.mjs':[2,2],
  'native-host-hooks.js':[1,1],'native-host.mjs':[11,14],'native-preview-host.mjs':[9,8],'native-preview.mjs':[8,11],'native-star-preview.mjs':[10,11]};
 // A literal is the bare number, including '325x530' / '325×530' prose and '325px'; never part of a longer number or identifier.
 const literal=n=>new RegExp(`(?:(?<![\\w.])|(?<=\\dx))${n}(?![\\d.])`,'g');

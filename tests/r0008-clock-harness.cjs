@@ -51,7 +51,7 @@ function realm({query = '', zone = 'UTC', wall = Date.parse('2026-09-07T12:00:00
     static now() { clock.reads++; return clock.wall; }
   }
   const q = new URLSearchParams(query);
-  const context = vm.createContext({Date: ClockDate, Intl: intl, URLSearchParams, q,
+  const context = vm.createContext({A2_TRIAL:false,Date: ClockDate, Intl: intl, URLSearchParams, q,
     SIM: {time: q.get('simTime')}, tz: zone, performance: {now: () => clock.mono},
     pad: n => String(n).padStart(2, '0'), ...globals});
   const run = text => vm.runInContext(text, context, {timeout: 5000});

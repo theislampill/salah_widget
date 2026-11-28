@@ -19,6 +19,11 @@ function section(start,end){
 }
 const lifecycle=section('let _skySceneKey=null','// A current V5 receiver presentation');
 const celestial=section('function paintCelestialWithoutTimetable(decision=weatherDecision()){','function atmosphere(');
+// Bind the real flag declaration used by the extracted cloud-publication owner.
+// This fixture supplies an empty query and remains ordinary nontrial Moon handoff coverage.
+const trialDeclarations=[...html.matchAll(/^const A2_TRIAL\s*=.*;$/gm)];
+assert.equal(trialDeclarations.length,1,'one actual A2 trial declaration');
+const trialDeclaration=trialDeclarations[0][0];
 // The scene invalidator now consumes the real cloud-publication owner. Bind its
 // target and receipt dependencies from source instead of fabricating ready state.
 const cloudPublication=[
@@ -33,7 +38,7 @@ function setup(){
  Object.assign(c,{
   _runtimeGeneration:0,_cfgMode:'bare',QA:false,lat:28.5,lon:-81.4,CONFIG:null,_needsDetect:false,
   // This handoff fixture uses ordinary weather mode; the actual receipt owner reads it.
-  SIM:{wx:null},ADVANCING:false,_clockPreview:false,
+  SIM:{wx:null},ADVANCING:false,_clockPreview:false,q:new URLSearchParams(''),
   $:()=>card,
   updateSkySurface(){},skySceneIdentity:()=>r.state.sceneIdentity,
   nowParts:()=>({h:2,mi:0,s:0}),moonGeometryObservation:()=>({fresh:true}),
@@ -51,7 +56,8 @@ function setup(){
  });
  r.w.SalahNativeSkyHost={cloudLighting:()=>({sun:{altDeg:-20}})};
  r.w.SalahStartSkyPreview=()=>{};
- vm.runInContext(cloudPublication+'\n'+lifecycle+'\n'+celestial+'\n'+boot,c);
+ vm.runInContext(trialDeclaration+'\n'+cloudPublication+'\n'+lifecycle+'\n'+celestial+'\n'+boot,c);
+ assert.equal(vm.runInContext('A2_TRIAL',c),false,'ordinary handoff fixture does not qualify A2 trial behavior');
  c.render=()=>vm.runInContext('paintCelestialWithoutTimetable()',c);
  return r;
 }

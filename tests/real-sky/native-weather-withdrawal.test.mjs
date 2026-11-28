@@ -6,13 +6,15 @@ import {createRequire} from 'node:module';
 import {pathToFileURL} from 'node:url';
 const nativeURL=name=>new URL('real-sky/'+name,process.env.SALAH_WITHDRAWAL_NATIVE_ROOT?pathToFileURL(process.env.SALAH_WITHDRAWAL_NATIVE_ROOT+'/'):new URL('../../',import.meta.url));
 const {NativeForegroundCapture,NativeSolarMaskPublication,nativeForeground,nativeCalendarRegion,nativeForegroundRows,sameNativePresentation}=await import(nativeURL('native-composition.mjs'));
-const {encodeNativeDisplay,encodeNativeDisplayInto,sameNativeCloudAlpha}=await import(nativeURL('native-host.mjs'));
+const {encodeNativeDisplay,encodeNativeDisplayInto,sameNativeCloudAlpha,nativeHeldResultCurrent}=await import(nativeURL('native-host.mjs'));
 const {encodeNativeFrame}=await import(nativeURL('native-encoding.mjs'));
 const {nativeJob,nativeResultCurrent}=await import(nativeURL('native-contract.mjs'));
 const {nativeCloudDisplayFrame}=await import(nativeURL('native-cloud-transfer.mjs'));
 const require=createRequire(import.meta.url),{fixture,withdrawn}=require('../weather-no-timetable-fixture.cjs');
 const hooks=fs.readFileSync(nativeURL('native-host-hooks.js'),'utf8');
 const refinedSource=fs.readFileSync(nativeURL('native-host.mjs'),'utf8');
+const guardStart=refinedSource.indexOf(' function canCompose(');
+const refinedGuard=guardStart<0?'':refinedSource.slice(guardStart,refinedSource.indexOf(' function calendarGeometry(',guardStart));
 const refined=refinedSource.slice(refinedSource.indexOf(' function compositionFailed('),refinedSource.indexOf('\n function accept('));
 const refinedClear=refinedSource.slice(refinedSource.indexOf(' function clear('),refinedSource.indexOf(' // Identity/age fences'));
 const refinedFailure=refinedSource.slice(refinedSource.indexOf(' function failure('),refinedSource.indexOf('\n client=new ReferenceRenderClient'));
@@ -53,12 +55,12 @@ async function boundary(run,{freshnessRoom=false}={}){
 }
 function refinedHost(b){
  const linear=new Float64Array(325*530*3).fill(.02),frame={raster:{width:325,height:530,linear,skyBackgroundLinear:linear,stellarLinear:new Float64Array(linear.length),effectiveExposure:24}};
- const s={frame,job:nativeJob(b.host.capture(false),true),pendingJob:null,paintedFrame:null,paintedJob:null,previousPresentation:null,previousSolarMask:null,previousMoonBottom:0,lastCompose:0,disposed:false,
+ const s={holding:false,nativeHeldResultCurrent,frame,job:nativeJob(b.host.capture(false),true),pendingJob:null,paintedFrame:null,paintedJob:null,previousPresentation:null,previousSolarMask:null,previousMoonBottom:0,lastCompose:0,disposed:false,
   foreground:b.capture,solarPublication:new b.Publication(),snapshot:()=>b.host.capture(false),lifecycle:{current:(job,state=b.host.capture(false))=>nativeResultCurrent(job,state)},
   publish(){},performance:{now:()=>b.h.clock.now},window:b.window,
   nativeForeground,nativeCalendarRegion,nativeForegroundRows,sameNativePresentation,sameNativeCloudAlpha,encodeNativeDisplay,encodeNativeDisplayInto,
   calendarGeometry:()=>({key:null,mask:()=>null}),ImageData:b.ImageData,Uint8ClampedArray,ctx:b.canvas.getContext('2d'),card:b.card,canvas:b.canvas,status:{last:{},errors:b.errors,presentationDraws:0,presentationSkips:0,presentationRejections:0}};
- vm.createContext(s);vm.runInContext(refinedClear+'\n'+refined+'\n'+refinedFailure,s);s.compose();return s;
+ vm.createContext(s);vm.runInContext(refinedGuard+'\n'+refinedClear+'\n'+refined+'\n'+refinedFailure,s);s.compose();return s;
 }
 function previewHost(b){
  const s={window:b.window,document:b.document,Uint8ClampedArray,Float64Array,structuredClone,ImageData:b.ImageData,performance:{now:()=>b.h.clock.now},requestAnimationFrame:()=>1,cancelAnimationFrame(){},

@@ -98,3 +98,75 @@ test('clear/cloud/clear transition retains decode and cancellation fences',async
  assert.deepEqual(h.commits,['linear-gradient(#fff,#fff)','linear-gradient(#fff,#fff)','url("data:image/png;base64,cloud")','linear-gradient(#fff,#fff)']);
  assert.equal(h.publication.pending,null);h.publication.dispose();clear();assert.equal(h.commits.length,4);
 });
+
+function stableMaskFixtures(){
+ const requests=[],images=[],notices=[],commits=[];
+ class Element{
+  constructor(tag){this.tag=tag;this.attributes=new Map();this.style={};this.children=[];this.parent=null;}
+  setAttribute(key,value){this.attributes.set(key,String(value));if(this.tag==='image'&&key==='href')requests.push(this);}
+  append(element){element.parent=this;this.children.push(element);}
+  remove(){if(this.parent){this.parent.children=this.parent.children.filter(child=>child!==this);this.parent=null;}}
+ }
+ const imageFactory=()=>{const image={decode(){return new Promise((resolve,reject)=>Object.assign(this,{resolve,reject}));}};images.push(image);return image;};
+ const card=new Element('card');card.ownerDocument={createElementNS:(ns,tag)=>{assert.equal(ns,'http://www.w3.org/2000/svg');return new Element(tag);}};
+ const context={type:'fixture'};
+ const mount=part=>new owner.NativeSolarMaskPublication(imageFactory,{card,canvas:{width:325,height:530},owner:part});
+ const run=(publication,name,valid=true)=>publication.publish(name==='clear'?'linear-gradient(#fff,#fff)':('url("data:image/png;base64,'+name+'")'),
+   (output,seen)=>{commits.push(output);assert.equal(seen,context);return valid;},error=>notices.push(error.message),context);
+ const settle=async()=>{for(let i=0;i<7;i++)await Promise.resolve();};
+ return {card,mount,run,settle,context,requests,images,commits,notices};
+}
+test('stable SVG waits for both decoders and publishes actual new transmission without moving the CSS mask',async()=>{
+ const h=stableMaskFixtures(),p=h.mount('preview');
+ h.run(p,'clear');
+ const root=h.card.children[0],mask=root.children[0],opaque=mask.children[0];
+ assert.match(h.commits[0],/#salah-solar-mask-preview/);
+ h.run(p,'a');
+ assert.equal(h.requests[0].attributes.get('opacity'),'0');
+ assert.equal(h.requests[0].attributes.get('crossorigin'),'anonymous');
+ assert.equal(h.images[0].crossOrigin,'anonymous');
+ h.images[0].resolve();await h.settle();assert.equal(h.commits.length,1);
+ h.requests[0].onload();await h.settle();
+ assert.equal(h.commits[0],h.commits[1]);
+ assert.equal(h.requests[0].attributes.get('opacity'),'1');assert.equal(opaque.attributes.get('opacity'),'0');
+ h.run(p,'b');
+ h.requests[1].onload();await h.settle();assert.equal(h.commits.length,2);
+ h.images[1].resolve();await h.settle();
+ assert.equal(h.requests[0].parent,null,'retired visible mask is removed only after replacement');
+ assert.equal(h.requests[1].attributes.get('opacity'),'1');assert.equal(mask.children.length,2);
+ h.run(p,'clear');
+ assert.equal(opaque.attributes.get('opacity'),'1');assert.equal(mask.children.length,1);
+ assert.equal(new Set(h.commits).size,1);
+});
+test('stable SVG cancellation and failed tile keep the still authorized displayed transmission',async()=>{
+ const h=stableMaskFixtures(),p=h.mount('preview');
+ h.run(p,'a');h.images[0].resolve();h.requests[0].onload();await h.settle();
+ h.run(p,'obsolete');
+ const late=h.requests[1].onload;
+ p.cancel();late();h.images[1].resolve();await h.settle();
+ assert.equal(h.commits.length,1);assert.equal(h.requests[1].parent,null);
+ assert.equal(h.requests[0].attributes.get('opacity'),'1');
+ h.run(p,'bad');h.requests[2].onerror();h.images[2].resolve();await h.settle();
+ assert.equal(h.commits.length,1);assert.equal(h.requests[2].parent,null);
+ assert.match(h.notices.at(-1),/load failed/);assert.equal(h.requests[0].attributes.get('opacity'),'1');
+ h.run(p,'b',false);h.requests[3].onload();h.images[3].resolve();await h.settle();
+ assert.equal(h.requests[3].attributes.get('opacity'),'0','decode grants no scene authority');
+ h.run(p,'b',true);
+ assert.equal(h.images.length,4,'reuse the completed tile but recheck the newly admitted commit');
+ assert.equal(h.requests[3].attributes.get('opacity'),'1');
+ assert.equal(h.requests[0].parent,null);
+});
+test('stable preview and refinement mask resources carry separate owner lifetimes',async()=>{
+ const h=stableMaskFixtures(),preview=h.mount('preview'),refined=h.mount('refined');
+ h.run(preview,'clear');h.run(refined,'clear');
+ assert.equal(h.card.children.length,2);assert.notEqual(h.commits[0],h.commits[1]);
+ h.run(refined,'pending');
+ const late=h.requests[0].onload;
+ refined.dispose();
+ assert.equal(h.card.children.length,1);assert.equal(refined.decoded,null);
+ late();h.images[0].resolve();await h.settle();
+ assert.equal(h.commits.length,2);
+ h.run(preview,'cloud');h.requests[1].onload();h.images[1].resolve();await h.settle();
+ assert.equal(h.commits[0],h.commits[2]);
+ preview.dispose();assert.equal(h.card.children.length,0);
+});

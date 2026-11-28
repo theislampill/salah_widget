@@ -125,7 +125,7 @@ function fixture(options = {}) {
     set src(url) { images.push(url); queueMicrotask(() => opts.imageError ? this.onerror() : this.onload()); }
   }
   const context = vm.createContext({
-    opts, Date: ClockDate, URLSearchParams, AbortController, Intl, console, setTimeout, clearTimeout,
+    A2_TRIAL:false, opts, Date: ClockDate, URLSearchParams, AbortController, Intl, console, setTimeout, clearTimeout,
     performance: { now: () => clock.now - NOW }, document, Image: ImageDouble,
     localStorage: { getItem: k => storage.get(k) || null, setItem: (k, v) => storage.set(k, v) },
     getComputedStyle: el => el.style,

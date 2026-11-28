@@ -47,6 +47,9 @@ function widget(options={}) {
   }
   function helper(name){const match=unique(new RegExp('^function '+name+'\\(','m'),name),end=source.indexOf("\n}",match.index);if(end<0)throw new SetupError(name+" source boundary missing");return source.slice(match.index,end+2);}
   function declaration(pattern){const match=unique(pattern,String(pattern)),end=source.indexOf(";",match.index);if(end<0)throw new SetupError("declaration terminator missing");return source.slice(match.index,end+1).trim();}
+  // Bind the actual A2 initializer after the actual query object. Neither
+  // a fixture flag nor a fault-logger substitute can supply this context.
+  load(declaration(/^const A2_TRIAL\s*=/m));
   load(declaration(/^const \$\s*=/m));
   // R0003's presentation path writes the directly owned header label; load its actual one-line owner.
   if(/^function setLocLabel\(\)/m.test(source))load(unique(/^function setLocLabel\(\)\{[^\n]+\}$/m,"setLocLabel")[0]);

@@ -1,0 +1,156 @@
+{
+  "schema": "r002f-a2-public-correction-verification/1",
+  "baseCommit": "df644ef60156b67b5c487395176369bcec7a0d7b",
+  "receivedTree": "d444542a237e3a5295ac6238815b8b7658922b3a",
+  "parentLocalConstructionCommit": "8d050302c92fe3d8a1a467618d7a8344409a5085",
+  "checks": [
+    {
+      "argv": [
+        "python3",
+        "tools/build_native.py"
+      ],
+      "exit": 0,
+      "seconds": 4.895472379000239,
+      "finished": "2026-11-28T23:37:01.335236+00:00",
+      "nodeOptions": "--max-old-space-size=512",
+      "nodeProxyAbsent": true,
+      "stdoutSha256": "3cc5f3e4be69c14a7d782e0ec7980b743158520ac616c9b060f6ad003a4b44a8",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceUnchanged": true,
+      "name": "build-1"
+    },
+    {
+      "argv": [
+        "python3",
+        "tools/build_native.py"
+      ],
+      "exit": 0,
+      "seconds": 4.523881330999757,
+      "finished": "2026-11-28T23:37:05.862085+00:00",
+      "nodeOptions": "--max-old-space-size=512",
+      "nodeProxyAbsent": true,
+      "stdoutSha256": "aa5087471eca8f872bffe46a759734e81438af0f5f5573d7337c36c170925527",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceUnchanged": true,
+      "name": "build-2"
+    },
+    {
+      "argv": [
+        "python3",
+        "tools/verify_v1.py"
+      ],
+      "exit": 0,
+      "seconds": 0.0410359729994525,
+      "finished": "2026-11-28T23:41:53.324078+00:00",
+      "nodeOptions": "--max-old-space-size=512",
+      "nodeProxyAbsent": true,
+      "stdoutSha256": "98ab0148dc1403f1ea2c1a8897e676a437640e78c0a9e5dc166bb33314dda789",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "name": "v1"
+    },
+    {
+      "argv": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "--test-concurrency=1",
+        "tests/r002f-a2-lifecycle.test.cjs",
+        "tests/r002f-a2-cloud-optics.test.cjs",
+        "tests/real-sky/native-startup-critical-path.test.mjs"
+      ],
+      "exit": 0,
+      "seconds": 14.789118406999478,
+      "finished": "2026-11-28T23:42:08.113743+00:00",
+      "nodeOptions": "--max-old-space-size=512",
+      "nodeProxyAbsent": true,
+      "stdoutSha256": "0f088fcc98d02514089317c2746c7118607778142c0505e1db4fe9ff4ee5a28e",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "name": "combined-smoke"
+    }
+  ],
+  "files": [
+    {
+      "path": "src/native/index.html",
+      "bytes": 480558,
+      "sha256": "475245fc6648ec87d58c964794e247fd9f5a6360297e3b2d395e96de4df49e60"
+    },
+    {
+      "path": "index.html",
+      "bytes": 1760428,
+      "sha256": "136ce71732eddb86042c2cb100375af7455ca80fd10b17f1c4e38b2af2a882be"
+    },
+    {
+      "path": "offline.html",
+      "bytes": 81899408,
+      "sha256": "03875e9dd5a1c875ec68b55d85bf84c73ef0944e5538a7456ced10e47f6c6e18"
+    },
+    {
+      "path": "GENERATED.json",
+      "bytes": 16650,
+      "sha256": "6ca253dbb1a9d6dcc454553365d89998e508df7ae02dc6771ac75cdd5bb1af56"
+    },
+    {
+      "path": "moon/BUILD.json",
+      "bytes": 4357,
+      "sha256": "75552e87eae53289aba4b9977c07f0c507d57cb4e90cee08f6d5f16bbb290073"
+    },
+    {
+      "path": "tests/r002f-a2-lifecycle.test.cjs",
+      "bytes": 70250,
+      "sha256": "f859b5525bb6261a23810a5a67712546594b0eab21cca80af42bf32f16636ab2"
+    },
+    {
+      "path": "tests/weather-no-timetable-fixture.cjs",
+      "bytes": 10024,
+      "sha256": "1e809dd456184eeb916f97032673e70ed55ad48ab5bb22efdc19e7a3c492d4a2"
+    },
+    {
+      "path": "tests/r002f-a2-cloud-optics.test.cjs",
+      "bytes": 38602,
+      "sha256": "803a3a84d99d3fd526b088ef470fd0e6ebae3297e04893cc08f48a6b76d4c318"
+    },
+    {
+      "path": "tests/r0011-fixture.cjs",
+      "bytes": 9064,
+      "sha256": "08be7b5a0e720d82abc4dbeef519ed185347274b6fb49e9a84982105d324dd60"
+    },
+    {
+      "path": "tests/real-sky/native-startup-critical-path.test.mjs",
+      "bytes": 12320,
+      "sha256": "eb9bf4658c9ce9bd7d865c322bfb9679ffc3b553d68654224db0527f402bc47f"
+    },
+    {
+      "path": "tests/r0025-mutations.cjs",
+      "bytes": 6592,
+      "sha256": "0f6902f009e27ac22182f0328f132bafb7fca46c4450cf735a09ae985e6b1f57"
+    },
+    {
+      "path": "tests/r000b-sky-withdrawal.test.mjs",
+      "bytes": 6659,
+      "sha256": "879ddcf486a6311242e8c6175b2b24c4187c53c9a07b7e81c77a31c261d01443"
+    },
+    {
+      "path": "tests/r0022-baseline-balance.cjs",
+      "bytes": 27067,
+      "sha256": "65bb3312d3071f0f29d99460b83a5bf791a25db3cae3d6c2c070d2379803c94e"
+    },
+    {
+      "path": "tests/test_regression_ledger.py",
+      "bytes": 19307,
+      "sha256": "6d1fbb36e18611a0424256194314b0e0744a3f4f65149c3de1b58bdfb1e7bd16"
+    }
+  ],
+  "combinedSmoke": {
+    "tests": 144,
+    "pass": 144,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "independentReviewManifests": [
+    "901739bdfe052ba4501babd5032627955aed1c4cfaaabcad115a504b1a90e9bc",
+    "268a87090ce553a27a7dcbb64a95acdc97242667c652cec6bfd0973ba0b5143f"
+  ],
+  "scope": "Source admission and combined smoke only. New full registered run pending; historical 66 PASS / 16 FAIL / 3 PASS_WITH_DECLARED_FAILURES remains FAIL. No native browser, physical display, human, acceptance, integration or closure claim."
+}

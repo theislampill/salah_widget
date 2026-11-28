@@ -1166,6 +1166,140 @@ Original audit: **C04** · Lane papers: [B](docs/audit/post-rlgwo/lanes/B-weathe
 - **R0031 (issue 98), GPS slice — owner decision D-31-3 = A ([comment 6878230757](https://github.com/theislampill/salah_widget/issues/98#issuecomment-6878230757)).** D: [R0031 contract](docs/state-contracts/R0031.md) §3 (machine GP: publish first, diagnostic afterwards; invariants G1-G6; R0030 call-site interaction). I: `_usePrecise` publishes an admitted fix (or reports a failure) once `geolocate` settles and the owner holds, without awaiting `permissionState()`; the diagnostic then writes only `_geoPermission` ("unknown" until it settles; rejection/unsupported/never-settling stay "unknown"; a newer intent discards it; it never retracts the fix). V (candidate branch, not independently verified): 12 VM rows `R31-07 …` (7 RED on `cd0d53c4`), 5 killed GPS mutants incl. issue mutant (e), native `run_r0031_native.cjs --cells gps` 21/21 in Chromium/Firefox/WebKit with main failing gps-never and reset-gps-never; ledger entry R31-L01 retired. Unresolved: independent review and delivery; real browser permission prompts are not exercised (stubbed).
 - **Proposed status (effective on acceptance).** D / I / V **EIV / HRS / EEV**; the cells above stay at the audit baseline until independent review and acceptance.
 
+
+### ISM-WX-013 — Bounded atmospheric appearance on live weather renewal (PROPOSED)
+
+- **Scope and owner.** The R002F-A2 candidate trial only, with the diagnostic fragment `qa=1&a2=1`. The native
+  weather selector and its existing request slot own factual and acquisition state. The atmosphere and sky hosts
+  own visual state and publication. This entry does not amend the production contracts.
+- **Dimensions and transitions.** An eligible, rendered current decision establishes the visual basis for this
+  scene/generation. The first ineligible instant withdraws factual UI, accessibility, precipitation, lightning
+  and condition-dependent optics. At that edge a compatible appearance may enter a five-second trial hold.
+  Equal renewal keeps a compatible appearance under its current source. A changed receipt drives the trial
+  interpolation. A still-pending hold approaches neutral during its final existing 1.5 seconds; an earlier
+  acquisition failure can shorten that window. Every outgoing contribution reaches zero by the earliest
+  original deadline. Scene retirement and clock discontinuity revoke the lease.
+- **Publication guards.** The original refined job remains separately age-bound and can contribute to an early
+  active transition only within its original lease deadline. The transaction begins after native cloud paint.
+  Preview preparation has no visible effect. The staged foreground carries its captured viewport and a
+  200 ms monotonic freshness bound from the beginning of capture. The host rechecks both after mask decode,
+  before reusing a staged sample and at publication, including the final lunar join. A failed handoff can
+  recover the original displayed Moon in the same task only while the outgoing sky has its own authority.
+  Painting an eligible live factual record arms one deadline at the selector's original inclusive boundary.
+  It is fenced to the shown record, latest live decision, scene, generation and visible lifecycle. Its
+  callback withdraws expired factual sinks or publishes the independently admitted replacement. That replacement
+  keeps its own deadline. Compatible active precipitation can continue with the replacement's permission and
+  opacity. The normal painter still owns starting particles. Hide cancels the deadline and the restoring task
+  reconciles the current source against the last displayed factual record. An early deadline dispatch
+  only rearms the same still-eligible record. A different or unavailable selection is reconciled in that task.
+  The trial can also recompose current foreground over a preview background that previously owned visible
+  pixels. Its display permission expires at the existing earliest deadline and never updates the job UTC.
+  A refinement takeover revokes that preview from later display-hold reuse. For a genuine change or early outage,
+  a cached current numerical successor may mix only the eligible atmospheric backgrounds during the original
+  phase. Progress and the earliest permitted deadline do not depend on when preparation returned. Foreground and
+  the current lunar join are recomposed within their own guards. Refined-to-preview staging calculates the
+  numerical successor first and then starts the foreground freshness clock. A displayed mixture checks
+  both numerical endpoints and consumed cloud authority before the repaint throttle and after fallible
+  preparation or mask callbacks. Loss of either endpoint replaces the mixed frame or withdraws it
+  with its preview-owned lunar and mask contribution. A later retry gains no new weather deadline.
+  The native cloud consumer records the earliest actual display window for each outgoing basis. It
+  retires that basis at the deadline or on revocation, replacing mixed coverage with the separately
+  computed current deck when the same successor remains eligible. Both the cloud raster and captured
+  mixed receipt lose their old contribution. Only an exact equivalent current renewal may continue a
+  wholly held deck without a weather transition. The same window is recorded whether the full theme
+  writes it first or the cloud reconciler retains the outgoing raster before the theme runs.
+  A nonempty current successor remains pending from cutoff until an actual cloud draw produces matching
+  pixels and rain columns. The ordinary painter or a foreground consumer can complete that draw.
+  The consumer uses the already established motion pose. An incomplete draw leaves no admissible
+  cloud receipt or partial raster, so the existing preparation path can retry with current authority.
+  Genuine change or failure may remove the already displayed outgoing coverage progressively on the
+  original monotonic interval. The trial does not apply the ordinary easing on top of this outgoing
+  contribution. A replacement can change the exact target, while the existing progress and deadline hold.
+  While the report is still pending, a preview-owned numerical background may prepare a valid neutral
+  endpoint one native repaint interval before the final existing transition. Preparation grants no
+  display authority. The old interval still ends at its original deadline, and a later valid report
+  supersedes the unavailable numerical endpoint before any further preview write.
+  If an equivalent live record arrives after a neutral fraction was actually presented, a separate
+  numerical return may combine the independently eligible neutral endpoint and a newly calculated
+  current endpoint. Its clock is bound at live adoption to the actual process-local monotonic
+  event, selected record and target. A cache recovery never creates this event. The return uses
+  at most the existing 1.5-second
+  transition interval. Repeated equivalent records, a delayed decode or a new paint cannot reset that
+  clock. The return binds the uninterrupted local adoption identity, including at cloud composition,
+  mask decode and final write. A different admission revokes the old return even if a later report
+  has identical visual input and timing. Clock discontinuities, scene loss or an ineligible endpoint
+  invalidate publication. The active refined host's accepted-scene invalidation can pass the already shown
+  neutral descriptor and fixed live admission clock through normal preview withdrawal. Old pixels,
+  staged masks and unfinished preparation are discarded. The active refined worker failure path
+  can carry that already-started return through the same withdrawal while its admission and
+  endpoints remain valid. Failure cannot start a return from a neutral seed. The preview must capture fresh current
+  foreground on resumption. No outgoing wet job contributes to this return. With no reply, the displayed old cloud
+  coverage declines over the existing final interval. An admitted successor can use the remaining
+  interval, while the outgoing contribution reaches zero at the original cutoff. After an actual
+  neutral withdrawal, the newly admitted live scene's cloud receipt is pending until a single
+  current raster operation has drawn both pixels and columns. A first foreground read makes
+  that draw without advancing phase or replacing the ordinary cloud/effects writer's scheduled
+  work. A partial or unavailable raster cannot supply a current foreground capture. If that
+  undrawn coverage is superseded, the next receipt starts from the last drawn neutral state.
+  Successfully drawn clouds still follow ordinary coverage easing. For the private trial, an
+  equivalent report after the actual cutoff can project its current cloud alpha on the existing
+  admission clock after a whole neutral display. The same projected alpha supplies the cloud
+  foreground and solar mask. The preview owns the opt-in per-drop masking for zero-support
+  columns while that projection is current. A new owner or withdrawal discards it. Neither
+  raw coverage, precipitation authority/rate nor the original deadlines use that display mask.
+  A return may project header scrim only from the last displayed neutral opacity to the
+  existing current weather scrim target on the same local admission clock. The optional
+  preview owns that styling until ordinary paint, interruption, contrast or owner change.
+  The temporary decorative palette follows the already-published pending-neutral and
+  admitted-equivalent clocks. It samples its actual visible starting palette at guarded
+  commit and targets the independently current native palettes. Ordinary unavailable
+  paint uses its native neutral decorative colours after the old lease ends, without
+  restoring weather colour from the CSS root's older transition. Prayer/forecast claims,
+  selection, focus and high-contrast styles do not consume the optional palette.
+  The complementary cloud trial separates outgoing presentation weight from physical cloud population.
+  Pending decline and early failure multiply the completed cloud raster once, while retaining the live
+  geometry and raw columns of its physical coverage. A changed current successor uses the existing
+  outgoing and incoming weights, normalized for physical coverage before applying their total raster
+  weight. No new motion cadence or deadline is introduced. A completed raster records its own physical
+  coverage, optical weight and publication receipt. Foreground capture carries that exact weight; a
+  later theme update cannot replace it. An equivalent current admission retains ordinary logical
+  coverage easing while preserving the already-drawn physical endpoint separately. Its first current
+  raster must complete before the new receipt can be consumed. The preview seeds its optical return
+  only from a guarded displayed capture, independently of the numerical background's blend fraction,
+  and spends only the existing local admission interval. Cloud foreground and the solar mask consume
+  the same effective alpha. Prepared-only, failed, stale or revoked captures supply no endpoint.
+  Trial ordinary draws use the same completion fence as pending receipt draws. A thrown or false-return
+  draw clears its pixels and physical columns before a later render stage can capture it. Only a matching,
+  still-authorized receipt may retry; a foreground retry does not advance motion. Missing completed-raster
+  metadata cannot seed a full-opacity return endpoint.
+  Optical rain support is distinct from physical density and factual permission. The native fallback
+  projects completed backing-raster alpha; the preview and refined owners project their own captured
+  effective alpha, without multiplying native-weighted pixels again. Each display owner selects its own
+  support attributes and releases them on withdrawal or disposal. A retired refined instance cannot clear
+  its successor's projection. Actual CSS-filtered fallback and simultaneous rain/sky pixels still require
+  the retained native qualification; backing-raster alpha is not itself that pixel verdict.
+  At a return's expiry, the displayed mixture is withdrawn. A separately prepared, unblended current
+  endpoint may finish its first mask decode only while its original capture, viewport, catalogue,
+  weather/cloud identities and final lunar join remain current within the same 200 ms foreground bound.
+  This retains preparation, never expired displayed pixels, and adds no timer or admission deadline.
+  The A2 noncontrast next-prayer row follows the guarded decorative palette without an additional CSS
+  background transition. Its opacity transition remains; the rule also applies when a different row becomes
+  next. Prayer selection, timing, focus and contrast behavior still need their actual native control row.
+  Every existing cloud draw samples that clock before raster and rain columns are generated.
+  An irregular draw uses current progress without extra motion advancement or an added timer.
+  Generation, accepted clock, catalogue and cloud receipt still govern eligibility. The neutral native gradient
+  is the fallback when no numerical owner can publish. Related machines: ISM-WX-001/002/003/005 and
+  ISM-SKY-006/015/017/028/030.
+- **Evidence.** Candidate tests in `tests/r002f-a2-lifecycle.test.cjs`,
+  `tests/r002f-a2-cloud-optics.test.cjs` and
+  `tests/real-sky/native-preview-host.test.mjs` exercise hold, withdrawal and superseded preparation.
+  Temporal and visual acceptance, transition timing, hold costs and the browser-owned pre-script restoration
+  row remain open. ISM-PRAY-010 and ISM-MOON-019 retain their existing status cells. The trial publishes validated
+  prayer state in a capture listener or on return from fully outside the viewport. On a visible document's
+  offscreen exit, the trial withdraws prayer/countdown/date claims into the pending presentation and only
+  the restoring task republishes them. The precise compositor behaviour remains open. The trial can revalidate
+  one inert Moon record after a short hide. The Moon presenter and post-hide authority checks still own adoption.
+
 ## Configuration, settings and builder (`ISM-CFG`)
 
 <a id="ism-cfg-001"></a>
@@ -2121,6 +2255,13 @@ Original audit: **R11** · Lane papers: [D](docs/audit/post-rlgwo/lanes/D-sky-re
 - **Accepted evidence.** `cp9-mask-performance.test.mjs`, `native-composition.test.mjs`
 - **Tests.** see evidence
 - **Unknowns.** browser decode settlement
+- **R002F-A2 stable mask trial.** The preview and refinement own separate fixed SVG references.
+  A changed PNG can replace the active tile only after its anonymous image decode and the staged
+  SVG tile load both settle and native currentness checks permit publication. Rejected, superseded
+  or failed tiles cannot change the visible transmission. Cancellation can retain the actual tile
+  while its existing visible owner remains eligible. Disposal removes only that owner's mask.
+  An all-clear transmission is synchronous through the same stable reference. See
+  \`tests/real-sky/native-solar-publication.test.mjs\`. Native-rate and cross-engine qualification remain separate.
 - **Original catalogue contract** ([R11 at f71fef6c](https://github.com/theislampill/salah_widget/blob/f71fef6ccf7e4efcb57b5a26688d2360461a3253/real-sky/native-composition.mjs#L35-L68); carried forward for reference, not re-derived):
   - States: empty; one pending decode; decoded but not committed; displayed; canceled; disposed
   - Transitions: publish refuses when disposed or already pending; cached decoded/displayed and opaque gradient commit synchronously.; new URL image uses anonymous mode and waits for decode; completion fenced by revision/disposed.; finish stores decoded, invokes original context callback, and marks displayed only if callback succeeds without revision change.; cancel increments revision, blanks pending src, drops pending/displayed; dispose additionally retires decoded.

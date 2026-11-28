@@ -428,12 +428,12 @@ test('R41-G2-V5FIRST: a valid worker record always displaces or pre-empts the ph
 // G8 (owner decision 2026-11-22): on restoration the Moon is composed in the event task that clears the pause, never
 // in a later frame callback. setVis is the AUTHORED text of src/native/index.html, composed with the shipped bundle;
 // the Moon runtime's own visibilitychange listener runs BEFORE it, as in the page (the native pause is still set).
-const setVisText=(()=>{const m=/\n  function setVis\(\)\{[\s\S]*?\n(?=  document\.addEventListener\("visibilitychange",setVis\);)/.exec(authored);assert.ok(m,'setVis boundary');return m[0];})();
+const setVisText=(()=>{const m=/\n  let resumePrayerPublished=false;[\s\S]*?\n  function setVis\(\)\{[\s\S]*?\n(?=  document\.addEventListener\("visibilitychange",setVis\);)/.exec(authored);assert.ok(m,'setVis boundary');return m[0];})();
 function nativePause(b,{requestThrows=false}={}){
  const classes=new Set(),log=[],cEl={classList:{contains:k=>classes.has(k),toggle(k,on){on?classes.add(k):classes.delete(k);},add(k){classes.add(k);}}};
  Object.defineProperty(b.state,'paused',{get:()=>classes.has('paused'),enumerable:true,configurable:true});
  const w=requestThrows?{SalahMoonRuntime:{request(){log.push('request');throw new Error('injected Moon fault');}}}:{get SalahMoonRuntime(){return b.rt();}};
- const env={visible:()=>!b.r.c.document.hidden,rebaseCloudMotion(){},cEl,ADVANCING:false,start(){log.push('start');},stop(){log.push('stop');},window:w,updateSkySurface(){log.push('surface');},recordRenderFault(name,e){log.push('fault:'+name+':'+e.message);}};
+ const env={visible:()=>!b.r.c.document.hidden,rebaseCloudMotion(){},cEl,A2_TRIAL:false,ADVANCING:false,start(){log.push('start');},stop(){log.push('stop');},window:w,updateSkySurface(){log.push('surface');},recordRenderFault(name,e){log.push('fault:'+name+':'+e.message);}};
  return {log,classes,setVis:new Function(...Object.keys(env),setVisText+';return setVis;')(...Object.values(env))};
 }
 // The event task of a visibility change: every Moon-runtime listener first, then the native host's.
@@ -467,10 +467,13 @@ test('R41-G8-2: the restoration composition is contained and narrow: a Moon faul
  visibilityTask(b,n,true);assert.deepEqual(n.log,['start','stop'],'hide: no Moon call');
  b.r.c.document.hidden=false;assert.doesNotThrow(()=>n.setVis());assert.deepEqual(n.log.slice(2),['start','request','fault:moon-resume:injected Moon fault']);
  n.setVis();assert.deepEqual(n.log.slice(5),['start'],'already visible: no Moon call');
- // Static: one guarded call, after the loop is (re)started; no prayer symbol in the function.
+ // The ordinary Moon path keeps one guarded call after scheduling. A2's
+ // isolated prayer hook is checked separately from the ordinary resume body.
  assert.match(setVisText,/if\(on\) start\(\); else stop\(\);\n    if\(resumed\)\{ try\{ window\.SalahMoonRuntime\?\.request\(\); updateSkySurface\(\); \}catch\(e\)\{ recordRenderFault\("moon-resume",e\); \} \} \}/);
  assert.match(setVisText,/resumed=on&&!!cEl&&cEl\.classList\.contains\("paused"\)/);
- assert.doesNotMatch(setVisText.replace(/\/\/[^\n]*/g,''),/prayer|timings|countdown|fetch|aladhan/i);
+ assert.match(setVisText,/if\(!A2_TRIAL\|\|resumePrayerPublished\|\|!visible\(\)/);
+ const ordinary=setVisText.slice(setVisText.indexOf('  function setVis()')).replace('if(!on)resumePrayerPublished=false;','').replace('if(resumed)publishRestorePrayer();','');
+ assert.doesNotMatch(ordinary.replace(/\/\/[^\n]*/g,''),/prayer|timings|countdown|fetch|aladhan/i);
 });
 
 test('R41-R3-1: a recovered presenter fault is not reported again while the slot merely awaits its next record',()=>{
@@ -495,4 +498,32 @@ test('R41-R3-2: a phase-disc fault is reported only in the epoch it occurred in 
  // invalidate() starts a new epoch and attempts nothing itself; a read before the next poll must not name the old fault.
  r.rt().invalidate('new epoch');let o=r.rt().observe().state;assert.equal(o.slot,'awaiting');assert.equal(o.limitation,null);assert.equal(o.phaseDisc.state,'failed','the record itself is kept for diagnostics');
  r.rt().request();o=r.rt().observe().state;assert.equal(o.slot,'fault','and the new epoch reports its own fault');assert.match(o.limitation,/injected phase-disc failure/);
+});
+
+test('A2 document hide withdraws the Moon and can re-adopt a matching data record without the receiver',()=>{
+ const b=boot();
+ b.state.retainOnHide=true;
+ b.rt().request();
+ assert.equal(b.rt().observe().current,true);
+ const calls=b.counts.receiver;
+ b.setHidden(true);
+ assert.equal(b.rt().observe().current,false);
+ assert.equal(b.rt().observe().accepted,false);
+ b.advance(650);
+ b.setHidden(false);
+ assert.equal(b.rt().observe().current,true);
+ assert.equal(b.counts.receiver,calls,'short same-scope return reuses validated bytes');
+});
+
+test('A2 Moon data again requires the normal producer after a hide with a different generation',()=>{
+ const b=boot();
+ b.state.retainOnHide=true;
+ b.rt().request();
+ const calls=b.counts.receiver;
+ b.setHidden(true);
+ b.advance(650);
+ b.state.generation++;
+ b.setHidden(false);
+ assert.equal(b.rt().observe().current,true);
+ assert.equal(b.counts.receiver,calls+1);
 });

@@ -35,6 +35,19 @@ for(const id of ['moon-initial-code','moon-refinement-code']){
 const legacySource=legacyHostCount===0
   ?replaceOnce(legacyBase,'</body>',legacyFlag+legacyHost+'</body>','legacy structural fixture')
   :sourceText;
+// Explicit generated-parent/structural pairs; current source never supplies its own trusted digest.
+// Reviewed 2c source: FINAL-SOURCE-REVIEW.md SHA256 db16e71a91364b796bad341091aab558bbe45fdcf7dd571b9c5bc2ec4ddf70e2.
+// CSS-scope v2 static review SHA256 919fca2bd6dc49a932c84ad89f6cead7c31062099e526a35a4866a36a4c3c007; real builder match is required before applying this rebind.
+const reviewedLegacyInputs=Object.freeze({
+  // Held-receipt/scrim V2: actual two-build receipt c51061380fb5cd6292c68c82de593762d3b86cedb43dafa87fca9d855ccdf73c; independent source manifests retained in native-script-contract.js.
+  'c082abe5c92802957c2fe2f094d97c6c0b4e55ddce69ea977c386443c812eafe':Object.freeze({tree:'01087153e4c1adf620cf1c32976648fa19abe7f5',structuralSha256:'8ecfdb98cd5c104f9ae578841ef13cd5fde1bf6dd63ebc5f4b4b6a91449f396e'}),
+  // Startup pair: source review c2f89174e7f379f2e65c094acc051ecd9faa9fd3438385fec33dc290e51e886b, actual build 32e4bdc48438c25be1a2a81a547a395f77d5482af50421882c4c5d6b70ec6814.
+  '5d2f56752eeed4f0853158efbca9fca61c0a97bba66ac12700e1be7972075208':Object.freeze({tree:null,baseTree:'bdc2cf90405c5379fe906e98cba867c690fb670d',structuralSha256:'06a15bab91cb304f3a8fbf4a516a77fd5693d1c0626ff10d03feb531b2cc1140'}),
+  'b43b064bd881b670100b54e514b36264168b68df5cc4cfc6c10f58a5d02648e0':Object.freeze({tree:null,baseTree:'2c5e9ebe04c75113f68d042c1466726e4d54eca1',sourceManifestSha256:'62b5d8b2076ef73ef44cd14c0007cf112c25462b74963ba2441bee036b9b8842',structuralSha256:'1ece7dd14dcdde4a494cb25498008b577d04187e12e88bf9f295e71507500c34'}),
+  '64fb23d631b975394a886c791ef2b137b0b56d3b9e58928cb0da00a7bb8adb53':Object.freeze({tree:'4e633fb954810d7c9410e017be3c140a2f277bb5',structuralSha256:'ffcaa0d23996f65f1fdda590a3feec02df414dfd3236f06710c4dc1132dc1266'}),
+  'b5eab241718c3b7af07950365528cbafb3184bc9d28ddebaf23af7899a293cb4':Object.freeze({tree:'2c5e9ebe04c75113f68d042c1466726e4d54eca1',structuralSha256:'680c244e988a4f97ff3736159fec48f6759b32f42e5154da5f495b8e7e099f62'})
+});
+const legacyParentSha256=crypto.createHash('sha256').update(index).digest('hex');
 const sourceProfiles={actual:{scriptCount:actualScripts.length,firstPaint:!!firstPaint,legacyHostCount},
   legacyMoon:{input:legacyHostCount===0?"source-derived structural fixture":"actual source",
     sourceSha256:crypto.createHash("sha256").update(legacySource).digest("hex"),runtimeQualified:false,
@@ -62,7 +75,10 @@ const sourceProfiles={actual:{scriptCount:actualScripts.length,firstPaint:!!firs
     // R0031 GPS slice merged with main 48ba76db at 83b9b5df: previous parent 3162f303/a2336574 (R0032, structural 9f4e8ed3, retained).
     // R0033 Moon recovery/light gate merged with main 8990c36d (R0031): previous parent 83b9b5df/78c3ae8a (R0031, structural 08800e5a, retained).
     // R0036 diagnostic purity on main a196351b at 26e79798 (merged with main 47608f15 at 00f65298): previous parent 0329221a/3615841c (R0033, structural e0acbaae, retained).
-    parentCommit:'26e797983fbfda080307dc1fda336e9ad2fac560',parentSha256:'c2c827c7e5d4d203a757483de1b8d3e01c8d31984a20b8ad9d06e5a799d5ae12',
+    // Previous report metadata named 26e797983fbfda080307dc1fda336e9ad2fac560 /
+    // c2c827c7e5d4d203a757483de1b8d3e01c8d31984a20b8ad9d06e5a799d5ae12.
+    // The private candidate has a tree identity, not an invented historical commit.
+    parentCommit:null,parentTree:reviewedLegacyInputs[legacyParentSha256]?.tree??null,parentBaseTree:reviewedLegacyInputs[legacyParentSha256]?.baseTree??null,parentSha256:legacyParentSha256,
     transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.'}};
 async function setup(mode="healthy",options={}){
   let sourceCalls=0,realStorageCalls=0;const errorEl={};
@@ -232,7 +248,7 @@ async function main(){
   await check("legacy Moon structural branch admits its exact positive source before parser stop",async()=>{
     assert.equal(legacySource.split('src="moon/moon-host.js"').length-1,1,"legacy host is absent or ambiguous");
     // R0041 candidate rebind (issue 143): the R0036 structural control f57dcab8 (parent c2c827c7) is replaced by the value below (rebound by tools/qa/r0041/rebind-pins.cjs; no other digest is repeated here).
-    assert.equal(sourceProfiles.legacyMoon.sourceSha256,'fdaafbab85c94218ef719fb14f17064ffee3e2dea3542d6fcbf59f533adf3782','retained structural input must be explicitly rebound on source change');
+    assert.equal(sourceProfiles.legacyMoon.sourceSha256,reviewedLegacyInputs[legacyParentSha256]?.structuralSha256,'retained structural input must be explicitly rebound on source change');
     const h=await setup('healthy',{source:legacySource});assert.match(h.report.error,/Controlled parser stop/);
     assert.equal(h.report.storageIsolated,true);assert.equal(h.realStorageCalls,0);
     assert.equal(h.report.sourceSha256,sourceProfiles.legacyMoon.sourceSha256);

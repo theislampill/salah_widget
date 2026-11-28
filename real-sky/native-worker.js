@@ -1292,6 +1292,11 @@ function nativeJob(s,physical=false){
 }
 // A numerical frame older than 30 accepted-UTC seconds is unavailable, not a current sky.
 function nativeResultCurrent(job,current){try{return job.native.identity===nativeIdentity(current)&&Number.isFinite(job.observer.utcMs)&&Math.abs(current.utcMs-job.observer.utcMs)<=30000;}catch{return false;}}
+function nativeAppearanceResultCurrent(job,current){
+ const a=current.appearance;
+ return !current.paused&&(a?.phase==='held'||a?.phase==='changing'||a?.phase==='neutralising')&&!!a.refinedBasis&&
+  nativeResultCurrent(job,{...current,...a.refinedBasis});
+}
 /** Native calendar mask removes only direct astronomical light, never atmospheric sky. */
 function nativeCalendarComposite(raster,mask=null){
  const out=new Float64Array(raster.linear.length),sky=raster.skyBackgroundLinear??raster.backgroundLinear,diffuse=raster.diffusePhysicalLinear;

@@ -105,6 +105,8 @@ css='''.real-sky-canvas{position:absolute;inset:0;width:100%;height:100%;z-index
 .c{background:#273445}
 .real-sky-preview{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;border-radius:inherit;visibility:hidden}
 .c.real-sky-composed .real-sky-preview{display:none}
+/* The trial prepares on the same viewport while the refined canvas owns pixels. */
+.c.a2-trial.real-sky-composed .real-sky-preview{display:block;visibility:hidden!important}
 .c.real-sky-preview-ready .sky .mphoto,.c.real-sky-preview-ready .sky .moccluder,.c.real-sky-preview-ready .sky .mbeam,.c.real-sky-preview-ready .sky .mglow{visibility:hidden!important}
 .wfx .cloudcanvas{visibility:hidden!important}
 .wfx .fog,.wfx .veil,.wfx .sunhaze,.c>.grain,.c>.climate{display:none!important}

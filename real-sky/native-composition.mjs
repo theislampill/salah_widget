@@ -32,15 +32,65 @@ export function nativeSolarTransmission(cloudRGBA){
  * resource readiness grants no job/currentness authority. Cancellation fences
  * callbacks; disposal also releases the decoded resource cache.
  */
+// The CSS mask reference stays fixed while actual cloud transmission changes.
+// An invisible tile must be loaded under this SVG owner before it can replace
+// the active tile. Only the caller's synchronous guarded commit can reveal it.
+class NativeSolarMaskSurface{
+ constructor(card,canvas,owner){this.card=card;this.width=canvas.width;this.height=canvas.height;this.id='salah-solar-mask-'+owner;this.root=null;this.visible=null;}
+ element(tag,attributes){
+  const node=this.card.ownerDocument.createElementNS('http://www.w3.org/2000/svg',tag);
+  for(const [name,value] of Object.entries(attributes))node.setAttribute(name,value);
+  return node;
+ }
+ reference(){
+  if(!this.root){
+   this.root=this.element('svg',{width:0,height:0,'aria-hidden':'true'});
+   this.root.style.position='absolute';
+   this.mask=this.element('mask',{id:this.id,x:0,y:0,width:this.width,height:this.height,maskUnits:'userSpaceOnUse',maskContentUnits:'userSpaceOnUse','mask-type':'alpha'});
+   this.opaque=this.element('rect',{width:this.width,height:this.height,fill:'#fff'});
+   this.mask.append(this.opaque);this.root.append(this.mask);this.card.append(this.root);
+  }
+  return 'url("#'+this.id+'")';
+ }
+ stage(url){
+  this.reference();
+  const tile=this.element('image',{width:this.width,height:this.height,opacity:0,crossorigin:'anonymous'});
+  let cancel;
+  const promise=new Promise((resolve,reject)=>{
+   const fail=message=>{tile.onload=tile.onerror=null;reject(new Error(message));};
+   tile.onload=()=>{tile.onload=tile.onerror=null;resolve();};
+   tile.onerror=()=>fail('SVG solar mask load failed');
+   cancel=()=>fail('SVG solar mask load cancelled');
+   this.mask.append(tile);tile.setAttribute('href',url);
+  });
+  return {tile,promise,cancel};
+ }
+ discard(tile){if(!tile||tile===this.visible)return false;tile.remove();return true;}
+ present(tile){
+  if(tile===this.visible)return;
+  if(tile)tile.setAttribute('opacity','1');
+  this.opaque.setAttribute('opacity',tile?'0':'1');
+  const old=this.visible;this.visible=tile;this.discard(old);
+ }
+ dispose(){this.root?.remove();this.root=null;this.visible=null;}
+}
 const nativeClearSolarMask=Object.freeze({mask:'linear-gradient(#fff,#fff)',image:null});
 export class NativeSolarMaskPublication{
- constructor(imageFactory=()=>new Image()){this.imageFactory=imageFactory;this.revision=0;this.pending=null;this.pendingContext=null;this.displayed=null;this.decoded=null;this.disposed=false;}
+ constructor(imageFactory=()=>new Image(),stableSurface=null){this.imageFactory=imageFactory;this.revision=0;this.pending=null;this.pendingContext=null;this.displayed=null;this.decoded=null;this.disposed=false;
+  this.surface=stableSurface?new NativeSolarMaskSurface(stableSurface.card,stableSurface.canvas,stableSurface.owner):null;
+ }
  finish(candidate,revision,commit,onError,context){
   if(this.disposed||revision!==this.revision)return;
-  this.pending=null;this.pendingContext=null;
+  this.pending=null;this.pendingContext=null;delete candidate.cancelTile;
+  if(this.decoded!==candidate)this.surface?.discard(this.decoded?.tile);
   this.decoded=candidate;
-  try{if(commit(candidate.mask,context)!==false&&revision===this.revision)this.displayed=candidate;}
-  catch(error){onError(error,context);}
+  try{
+   const css=this.surface?.reference()??candidate.mask;
+   if(commit(css,context)!==false&&revision===this.revision){
+    this.surface?.present(candidate.tile??null);
+    this.displayed=candidate;
+   }
+  }catch(error){onError(error,context);}
  }
  publish(mask,commit,onError,context){
   if(this.disposed||this.pending)return false;
@@ -53,19 +103,35 @@ export class NativeSolarMaskPublication{
   const image=this.imageFactory(),candidate={mask,image};
   this.pending=candidate;this.pendingContext=context;
   try{
+   const url=JSON.parse(mask.slice(4,-1));
    image.crossOrigin='anonymous';
-   image.src=JSON.parse(mask.slice(4,-1));
+   image.src=url;
+   let decoded=image.decode();
+   if(this.surface){
+    if(this.surface.discard(this.decoded?.tile))this.decoded=null;
+    const staged=this.surface.stage(url);
+    candidate.tile=staged.tile;candidate.cancelTile=staged.cancel;
+    decoded=Promise.all([decoded,staged.promise]);
+   }
    // Only a genuinely changed resource owns asynchronous callbacks. Cached and
    // clear masks use stable owner handlers with their original capture context.
-   image.decode().then(()=>this.finish(candidate,revision,commit,onError,context),error=>{
+   decoded.then(()=>this.finish(candidate,revision,commit,onError,context),error=>{
     if(this.disposed||revision!==this.revision)return;
+    this.surface?.discard(candidate.tile);
     this.pending=null;this.pendingContext=null;onError(error,context);
    });
-  }catch(error){this.pending=null;this.pendingContext=null;onError(error,context);}
+  }catch(error){this.surface?.discard(candidate.tile);this.pending=null;this.pendingContext=null;onError(error,context);}
   return true;
  }
- cancel(){this.revision++;if(this.pending)this.pending.image.src='';this.pending=null;this.pendingContext=null;this.displayed=null;}
- dispose(){this.cancel();this.decoded=null;this.disposed=true;}
+ cancel(){
+  this.revision++;
+  if(this.pending){
+   this.pending.image.src='';
+   this.pending.cancelTile?.();this.surface?.discard(this.pending.tile);
+  }
+  this.pending=null;this.pendingContext=null;this.displayed=null;
+ }
+ dispose(){this.cancel();this.surface?.dispose();this.decoded=null;this.disposed=true;}
 }
 export function nativeForeground(base,{cloudRGBA=null,moonRGBA=null,atmosphereLinear=null,exposure}={}){
  if(!base||base.length%3)throw new RangeError('Native linear RGB input required');
@@ -129,7 +195,7 @@ export class NativeForegroundCapture{
  }
  capture(rows=530){
   if(!Number.isInteger(rows)||rows<1||rows>530)throw new RangeError('Native capture rows');
-  const cloudAuthority=window.SalahNativeSkyHost.reconcileClouds();
+  const cloudAuthority=window.SalahNativeSkyHost.reconcileClouds(true);
   for(const c of [this.cloud,this.moon])if(c.height!==rows)c.height=rows;
   const cloud=document.querySelector('.cloudcanvas'),photo=document.querySelector('.mphoto'),group=document.querySelector('.moon'),features=document.querySelector('.mfeatures'),card=document.querySelector('.c');
   const rect=this.canvas.getBoundingClientRect();if(!(rect.width>0&&rect.height>0))throw new Error('Native canvas has no drawable bounds');
@@ -153,7 +219,13 @@ export class NativeForegroundCapture{
   }
   const cloudRGBA=cx.getImageData(0,0,325,rows).data;let sum=0,max=0;
   for(let i=3;i<cloudRGBA.length;i+=4){sum+=cloudRGBA[i];max=Math.max(max,cloudRGBA[i]);}
-  return {cloudRGBA,moonRGBA:mx.getImageData(0,0,325,rows).data,cloudAuthority,native:{cloudAuthority,maxCloudAlpha:max/255,meanCloudAlpha:sum/(255*325*530),moonSurface:detail?'device-resolution-owned':ready?'native-300px-backing-canvas':'unavailable',moonAlpha,cloudBuffer:cloud?{width:cloud.width,height:cloud.height}:null,maskStops:[0,.03,.24,.34,1],cloudSource:getComputedStyle(cloud).visibility}};
+  const cloudDisplayWeight=window.SalahNativeSkyHost.cloudDisplayWeight?.()??null;
+  let cloudOpticalColumns=null;
+  if(Number.isFinite(cloudDisplayWeight)&&cloudDisplayWeight>=0&&cloudDisplayWeight<1){
+    cloudOpticalColumns=new Uint8Array(325);
+    for(let i=3;i<cloudRGBA.length;i+=4){const x=((i-3)/4)%325;cloudOpticalColumns[x]=Math.max(cloudOpticalColumns[x],cloudRGBA[i]);}
+  }
+  return {cloudRGBA,moonRGBA:mx.getImageData(0,0,325,rows).data,cloudAuthority,native:{cloudAuthority,cloudDisplayWeight,cloudOpticalColumns,maxCloudAlpha:max/255,meanCloudAlpha:sum/(255*325*530),moonSurface:detail?'device-resolution-owned':ready?'native-300px-backing-canvas':'unavailable',moonAlpha,cloudBuffer:cloud?{width:cloud.width,height:cloud.height}:null,maskStops:[0,.03,.24,.34,1],cloudSource:getComputedStyle(cloud).visibility}};
  }
 }
 

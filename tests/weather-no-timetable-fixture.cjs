@@ -29,9 +29,51 @@ async function fixture({source,hash='',reduced=false,cold=false,fetch:transport}
  const h=load({sourcePath,source,hash:'#lat=24.47&lon=39.61&label=Madinah&tz=Asia%2FRiyadh&units=c&method=4&seed=1'+hash});
  h.clock.wall=initialWall;h.clock.now=0;h.ctx.matchMedia=()=>({matches:reduced});
  const cv=h.select('.cloudcanvas');cv.width=144;cv.height=232;
- const raster={clears:0,fills:0,currentFills:0};
- Object.assign(cv.ctx,{clearRect(){raster.clears++;raster.currentFills=0;},beginPath(){},arc(){},fill(){raster.fills++;raster.currentFills++;},
-  createRadialGradient(){return {addColorStop(){}};},getImageData(x,y,w,height){const data=new Uint8ClampedArray(w*height*4);if(raster.currentFills)data[3]=255;return {data};}});
+ // A non-spatial representative alpha, not rendered pixels. Each puff contributes
+ // its central gradient alpha; overlap, RGB, gradient shape and CSS are unmodeled.
+ // Keep float precision until readback: no browser intermediate quantization claim.
+ const raster={clears:0,fills:0,currentFills:0,currentMasks:0,representativeAlpha:0,beforeMaskAlpha:null,lastMaskAlpha:null};
+ const canvasStates=[],gradientAlphas=new WeakMap();let globalAlpha=1;
+ function fillAlpha(style){
+  if(gradientAlphas.has(style)){
+   const alpha=gradientAlphas.get(style);assert.notEqual(alpha,null,'representative gradient needs its central alpha stop');return alpha;
+  }
+  assert.equal(typeof style,'string','unsupported representative Canvas fill style');
+  if(/^#(?:[\da-f]{3}|[\da-f]{6})$/i.test(style))return 1;
+  const match=/^rgba\(([^)]+)\)$/.exec(style),parts=match?.[1].split(',').map(Number);
+  assert.ok(parts?.length===4&&parts.every(Number.isFinite),'unsupported representative Canvas fill style');
+  return Math.max(0,Math.min(1,parts[3]));
+ }
+ function fullRect(x,y,w,height){
+  assert.deepEqual([x,y,w,height],[0,0,cv.width,cv.height],'representative Canvas supports full-raster rectangles only');
+ }
+ Object.defineProperty(cv.ctx,'globalAlpha',{configurable:true,enumerable:true,
+  get(){return globalAlpha;},set(value){const next=+value;if(Number.isFinite(next)&&next>=0&&next<=1)globalAlpha=next;}});
+ Object.assign(cv.ctx,{globalCompositeOperation:'source-over',fillStyle:'#000',
+  save(){canvasStates.push({globalAlpha:this.globalAlpha,globalCompositeOperation:this.globalCompositeOperation,fillStyle:this.fillStyle});},
+  restore(){const state=canvasStates.pop();if(state)Object.assign(this,state);},
+  clearRect(x,y,w,height){fullRect(x,y,w,height);raster.clears++;raster.currentFills=0;raster.currentMasks=0;raster.representativeAlpha=0;raster.beforeMaskAlpha=null;raster.lastMaskAlpha=null;},
+  beginPath(){},arc(){},
+  fill(){
+   assert.equal(this.globalCompositeOperation,'source-over','unsupported representative Canvas puff composite');
+   const alpha=this.globalAlpha*fillAlpha(this.fillStyle);
+   raster.representativeAlpha=alpha+raster.representativeAlpha*(1-alpha);raster.fills++;raster.currentFills++;
+  },
+  fillRect(x,y,w,height){
+   fullRect(x,y,w,height);assert.equal(this.globalCompositeOperation,'destination-in','unsupported representative Canvas rectangle composite');
+   raster.beforeMaskAlpha=raster.representativeAlpha;raster.lastMaskAlpha=this.globalAlpha*fillAlpha(this.fillStyle);
+   raster.representativeAlpha*=raster.lastMaskAlpha;raster.currentMasks++;
+  },
+  createRadialGradient(){
+   const gradient={addColorStop(offset,color){
+    assert.ok(Number.isFinite(offset)&&offset>=0&&offset<=1,'representative gradient stop outside its supported range');
+    const alpha=fillAlpha(color);if(offset===0)gradientAlphas.set(gradient,alpha);
+   }};gradientAlphas.set(gradient,null);return gradient;
+  },
+  getImageData(x,y,w,height){
+   assert.ok(x===0&&y===0&&Number.isInteger(w)&&w>0&&Number.isInteger(height)&&height>0,'unsupported representative Canvas readback');
+   const data=new Uint8ClampedArray(w*height*4);data[3]=raster.representativeAlpha*255;return {data};
+  }});
  const calls=[];let currentTime='2026-09-08T23:45';
  function payload(overrides={}){return {timezone:'Asia/Riyadh',elevation:100,current:{time:currentTime,interval:900,weather_code:95,
   temperature_2m:24,apparent_temperature:35,relative_humidity_2m:90,dew_point_2m:18,wind_speed_10m:7,wind_direction_10m:225,
