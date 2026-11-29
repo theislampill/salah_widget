@@ -1657,11 +1657,20 @@ Original audit: **N14** · Lane papers: [D](docs/audit/post-rlgwo/lanes/D-sky-re
   frame sources, calendar mask, captured cloud/Moon bytes, presented disc, glass) -> `planned` (eligible stars,
   patch indices) -> `modulating` or `gated` (frame gate reason) -> `restoring` (one unmodulated write when a gate
   closes or a publication supersedes modulated patches; only the superseded plan's active rectangles are carried, once, into the next plan and retired on a complete write; a restored plan carries nothing).
-  An incomplete draw stays pending until restored or the owning canvas clears. A failed successor with carry and no restore plan requires the host clear path. Guards: reduced motion unless
+  An incomplete draw stays pending until the owning canvas is repainted. A host driver (`NativeScintillationDriver`)
+  owns when the layer runs: a 60 ms tick, a same-turn run at every publication (re-rendering the shown factors, not a
+  cadence sample), the frame gate before any plan or layout read, and a failure latch until the next publication.
+  Cadence: one refused interval (> 100 ms) holds the shown bytes; the second consecutive refusal restores base once.
+  Guards: reduced motion unless
   `&motion=full`, paused/hidden, `timeScale` 1, settings closed, cadence <= 100 ms (100 admitted, 101 refused); per star: drawn, altitude > 0,
   V <= 4.5, >= 2 display codes of contrast, patch clear of the presented disc and frosted glass. Effects: patch
-  bytes recomposed through the layer's own exact pipeline (gain 1 byte-identical). Both hosts restore the possibly
-  modified patch after a draw fault, clear it on a failed restore, and record the fault. The work order links the
+  bytes recomposed through the layer's own exact pipeline (gain 1 byte-identical). On any failure the layer
+  withdraws without restoring an older plan; if its bytes may remain, the host repaints its canvas (refined: a full
+  530-row recomposition; preview: base tail now, foreground rows at the next paint); the sky is never cleared for
+  it. Remaining, owner R0035: (a) while the calendar geometry key differs from the published one the layer neither
+  re-plans nor restores, so patches hold their last factor until the next composition (`native-host.mjs`, driver
+  `context()` returns null); (b) at preview-to-refined handoff the preview layer withdraws without restoring; its
+  patches stay under the refined canvas until the preview's next paint. The work order links the
   focused tests in `docs/state-contracts/R0035.md`. Native timing, visual approval, the sequential
   >= 5-judge panel, and the rendered scope decisions remain unresolved. The worker contract (CP9-F007) is unchanged.
   Proposed status (effective on acceptance): D EIV / I EEV / V PEX (independent review and panel pending).

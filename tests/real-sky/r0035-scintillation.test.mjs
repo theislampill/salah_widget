@@ -115,11 +115,13 @@ const D={
   const {context,puts}=fakeContext(px,f.mask);
   const layer=new m.NativeScintillationLayer('refined',{now:()=>0});
   layer.prepare(context);
-  for(const [now,paused,active] of [[0,false,false],[60,false,true],[160,false,true],[261,false,false],
-    [332,false,true],[407,true,false],[748,false,false],[840,false,true]]){
-   const utc=T0*1000+now;
+  // 261: an isolated 101 ms interval holds the shown bytes (no write, no new value); 407: pause restores at once.
+  for(const [now,paused,active,writes] of [[0,false,false,false],[60,false,true,true],[160,false,true,true],[261,false,false,false],
+    [332,false,true,true],[407,true,false,true],[748,false,false,false],[840,false,true,true]]){
+   const utc=T0*1000+now,before=puts.length;
    assert.equal(layer.apply({...live(utc),paused},now),active,'presentation at '+now+' ms');
-   if(!active&&puts.length)assert.deepEqual(puts.at(-1)[4],displayed(f),'gating restores base at '+now+' ms');
+   if(!writes)assert.equal(puts.length,before,'no write at '+now+' ms');
+   if(!active&&writes)assert.deepEqual(puts.at(-1)[4],displayed(f),'gating restores base at '+now+' ms');
    if(active){
     const star=layer.state.brightest;
     assert.equal(star.factor,m.stellarScintillationFactor(star.id,utc/1000,star.altDeg),'resume uses current UTC phase');
@@ -164,6 +166,53 @@ const D={
   }
   layer.prepare(pub(15));assert.equal(layer.apply(live(T0*1000+2000),2000),false,'cadence gap after the gated interval');
   assert.equal(layer.apply(live(T0*1000+2075),2075),true);assert.equal(layer.plan.rects.length,1,'resumed plan carries no restored rectangle');
+ },
+ async refusalHold(m){
+  // One refused interval holds the shown bytes; the second consecutive refusal restores base exactly once; resumption.
+  const f=refinedFixture(),px=m.refined(f.raster,{mask:f.mask,rows:ROWS,cloudRGBA:f.cloud,moonRGBA:f.moon}),base=displayed(f);
+  const {context,puts}=fakeContext(px,f.mask),layer=new m.NativeScintillationLayer('refined',{now:()=>0});layer.prepare(context);
+  const at=now=>{const n=puts.length,r=layer.apply(live(T0*1000+now),now);return {r,writes:puts.slice(n)};};
+  at(0);assert.equal(at(60).r,true);assert.equal(at(120).r,true);const shown=puts.at(-1)[4].slice();
+  let x=at(221);assert.equal(x.r,false);assert.equal(x.writes.length,0,'isolated refusal writes nothing');assert.deepEqual(puts.at(-1)[4],shown,'held bytes stay');
+  assert.equal(at(281).r,true,'next admitted interval resumes');
+  x=at(382);assert.equal(x.writes.length,0,'first refusal holds');
+  x=at(483);assert.equal(x.r,false);assert(x.writes.length>0,'second consecutive refusal restores');assert.deepEqual(puts.at(-1)[4],base,'restored to base');
+  x=at(584);assert.equal(x.writes.length,0,'restored once only');
+  assert.equal(at(644).r,true,'resumes after sustained refusal');
+ },
+ async driver(m){
+  // Host driver through a fake host: same-turn modulation of a new publication, cadence record untouched, frame
+  // gate before any plan/layout read, a failure before prepare never restores the old plan, latch until the next
+  // publication and the report cleared on success.
+  const f=refinedFixture(),px=m.refined(f.raster,{mask:f.mask,rows:ROWS,cloudRGBA:f.cloud,moonRGBA:f.moon}),base=displayed(f);
+  const {context,puts}=fakeContext(px,f.mask),frame=()=>puts.at(-1)?.[4];
+  const log={context:0,repaint:0,report:[]};let failing=false;
+  const host={displayed:()=>null,context:()=>{log.context++;if(failing)throw Error('injected pixel constructor');return context;},repaint:()=>log.repaint++,report:r=>log.report.push(r)};
+  const layer=new m.NativeScintillationLayer('refined',{now:()=>0}),d=new m.NativeScintillationDriver(layer,host);
+  const off={...live(T0*1000),reducedMotion:true};
+  for(let i=0;i<5;i++)d.tick({...off,utcMs:T0*1000+i*60},i*60);
+  assert.equal(log.context,0,'inactive gate: no plan, no layout read');assert.equal(layer.state.reason,'reduced-motion');
+  d.tick(live(T0*1000+1000),1000);d.tick(live(T0*1000+1060),1060);assert.equal(d.tick(live(T0*1000+1070),1070),false,'throttled');
+  d.tick(live(T0*1000+1120),1120);assert(layer.modulated);const shown=frame().slice(),lastAt=layer.lastAt,refusals=layer.refusals;
+  // The fake canvas keeps the modulated bytes; a real publication would have overwritten its rows with base.
+  // published() must write the shown factors again in the same turn without touching the cadence record.
+  const n=puts.length;context.put.reset?.();d.published(live(T0*1000+1150),1150);
+  assert(puts.length>n,'publication modulated in the same turn');assert.deepEqual(frame(),shown,'republish re-renders the shown factors (deterministic)');
+  assert.equal(layer.lastAt,lastAt,'cadence record untouched');assert.equal(layer.refusals,refusals);
+  assert.equal(d.tick(live(T0*1000+1180),1180),true);assert.equal(layer.state.cadenceMs,60,'next sample interval from the last real sample');
+  // Failure before prepare on a new publication: no write over the new content, withdraw, repaint once, latch.
+  failing=true;const k=puts.length;d.published(live(T0*1000+1200),1200);
+  assert.equal(puts.length,k,'old plan never restored over the new publication');assert.equal(log.repaint,1);assert.equal(layer.context,null);
+  assert.match(log.report.at(-1),/injected/);const calls=log.context;
+  for(let i=1;i<=5;i++)d.tick(live(T0*1000+1200+60*i),1200+60*i);assert.equal(log.context,calls,'latched: no retry before the next publication');
+  failing=false;d.published(live(T0*1000+1600),1600);assert.equal(log.context,calls+1);assert.equal(log.report.at(-1),null,'error cleared on a later successful publication');
+  assert.notEqual(base,null);
+ },
+ async patchDisc(m){
+  // A patch whose corner reaches the disc is excluded even though its centre is farther than r+radius+1.5.
+  const S=[{id:'hyg:Q',x:12.5,y:12.5,altDeg:40,vmag:1}],plan=m.planScintillationPatches(S,{width:W,height:H,disc:{cx:0,cy:0,r:10}});
+  assert.equal(plan.stars.length,0,'corner-touching patch excluded');
+  assert.equal(m.planScintillationPatches(S,{width:W,height:H,disc:{cx:0,cy:0,r:6}}).stars.length,1,'clear patch kept');
  },
  async partialWrite(m){
   const f=refinedFixture(),px=m.refined(f.raster,{mask:f.mask,rows:ROWS,cloudRGBA:f.cloud,moonRGBA:f.moon});
@@ -335,7 +384,18 @@ test('ES35-i-03 cadence: 100/101 ms boundary, irregular timing, pause and UTC re
 test('carried rectangles retire after restore and do not accumulate across publications',()=>D.carryLifetime(realModule));
 test('carry is bounded to the previous publication and retires after restore',()=>D.carryBounded(realModule));
 test('a failed first canvas write is still restored',()=>D.partialWrite(realModule));
-test('a fault before a successor plan forces its host to clear pending carry',()=>D.beforePlanFault(realModule));
+test('an isolated refused interval holds; sustained refusal restores base once; resumption',()=>D.refusalHold(realModule));
+test('host driver: same-turn publication modulation, gate before plan, failure latch and repaint',()=>D.driver(realModule));
+test('a patch whose corner reaches the presented disc is excluded',()=>D.patchDisc(realModule));
+test('hosts run the driver at their publication sites and never clear the sky on a scintillation failure',()=>{
+ const preview=fs.readFileSync(new URL('../../real-sky/native-preview-host.mjs',import.meta.url),'utf8');
+ for(const [name,src,site] of [['refined',refinedSource,'function publishComposition('],['preview',preview,'function publishPreview(']]){
+  const at=src.indexOf(site),body=src.slice(at,src.indexOf('\n }\n',at));
+  assert(at>0&&/scintillationDriver\?\.published\(/.test(body),name+' publication runs the driver in the same turn');
+  assert(!/scintillation restore failure/.test(src),name+' host never clears the sky for a scintillation failure');
+ }
+});
+test('a fault before a successor plan reports unresolved carry (the host repaints)',()=>D.beforePlanFault(realModule));
 test('refined pixels at gain 1 are byte-identical to the composed display (with and without cloud)',()=>D.exactRefined(realModule));
 test('ES35-i-04 Moon opacity: no star light inside the opaque calendar disc at any phase or gain',()=>D.moon(realModule));
 test('ineligible stars keep their exact displayed bytes',()=>D.ineligibleUntouched(realModule));
@@ -393,7 +453,16 @@ const mutants=[
  ['modulates ineligible owners','scint','o>=0&&plan.eligibleOwner[o]?factors[o]:1','o>=0?(factors[o]===1?1.25:factors[o]):1','ineligibleUntouched'],
  ['gain-1 base not reproduced (stellar double-counted)','host','base[3*h+k]=sky[i]+(stellar[i]*g+(diffuse?.[i]??0))*m;','base[3*h+k]=sky[i]+(stellar[i]*g+stellar[i]*.02+(diffuse?.[i]??0))*m;','exactRefined'],
  ['restore leaves modulated bytes','scint','this.write(plan.base);this.modulated=false;return true;','this.modulated=false;return true;','restore'],
- ['ignores the presented disc','scint','disc&&Math.hypot(s.x-disc.cx,s.y-disc.cy)<disc.r+radius+1.5?0:1','1','presented'],
+ ['ignores the presented disc','scint','disc&&scintRectCircleDistance(rect,disc)<disc.r+1.5?0:1','1','presented'],
+ ['centre-distance disc test (patch corner can touch the disc)','scint','disc&&scintRectCircleDistance(rect,disc)<disc.r+1.5?0:1','disc&&Math.hypot(s.x-disc.cx,s.y-disc.cy)<disc.r+5+1.5?0:1','patchDisc'],
+ ['isolated refusal snaps to base','scint','if(this.refusals<2&&this.modulated','if(this.refusals<1&&this.modulated','refusalHold'],
+ ['sustained refusal never restores','scint','if(this.refusals<2&&this.modulated','if(this.modulated','refusalHold'],
+ ['publication not modulated in the same turn','scint','const ok=this.run(snapshot,now,true);','const ok=true;','driver'],
+ ['republish counts as a cadence sample','scint','if(!republish){cadenceMs=this.lastAt==null','if(true){cadenceMs=this.lastAt==null','driver'],
+ ['frame gate evaluated after prepare','scint','if(gate&&!L.holdsCanvasBytes()){L.idle(gate);return true;}','','driver'],
+ ['failure restores the previous plan','scint',"const reason='error: '+String(e?.message??e),dirty=L.holdsCanvasBytes();","const reason='error: '+String(e?.message??e),dirty=L.holdsCanvasBytes();try{L.restore();}catch{}",'driver'],
+ ['failure retried every tick','scint','if(this.latched)return false;','','driver'],
+ ['error report never cleared','scint','if(ok&&latched)this.host.report(null);','','driver'],
  ['ignores frosted glass','scint',"if(underGlass)return 'under-glass';",'','presented'],
  ['ignores the settings overlay','scint',"if(overlay===true)return 'settings-overlay';",'','gating'],
  ['frame-budget guard removed','scint',"if(this.costEwma>m.budgetMs)this.guard='fading-out';else if(this.stableSince","if(false)this.guard='fading-out';else if(this.stableSince",'budget'],

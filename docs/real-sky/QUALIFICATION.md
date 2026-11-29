@@ -131,7 +131,9 @@ or speculative PBR change was added. Registered-star scintillation remains at th
 explicit CP9 setting; a new twinkle feature was not invented to claim the old
 native star gate.
 
-Dated note (2026-11-15, R0035 / issue 102, owner decision D1 option (i)): a
+Note (R0035 / issue 102). Owner decision D1 (2026-11-12) chose option (i). This
+note was first written 2026-11-15 with the producer on the R0035 branch; the
+producer is a candidate in this tree (ported 2026-11-29). A
 presentation-layer scintillation producer now exists
 (`real-sky/native-scintillation.mjs`, used by the preview and refined hosts). The
 worker setting above is unchanged (`strength:0`, CP9-F007) and the copied core is

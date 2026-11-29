@@ -647,8 +647,9 @@ uses milliseconds, so the rounded age alone cannot decide a boundary.
   retired source block, not the shipped app. In real time positions are held between refined frames; under
   `timeScale` the sky re-projects.
 - **Scintillation (R0035, `real-sky/native-scintillation.mjs`).** A presentation-rate, zero-mean brightness
-  modulation of drawn bright-catalogue stars (the "anchors"; each star's PSF halo, its "glint", is modulated with
-  its core over an 11x11 patch). Both real-sky layers use the same function and star ids; each recomposes only the
+  modulation of drawn bright-catalogue stars: every pixel of an 11x11 patch around the star (its rendered
+  point-spread core and halo) is scaled together. No diffraction spikes or glint rays are rendered, so this is
+  not the authored CSS glint scintillation of gate I. Both real-sky layers use the same function and star ids; each recomposes only the
   patch pixels through its own exact pipeline, so gain 1 is byte-identical and nothing is ever drawn inside the
   calendar mask. The worker keeps `scintillation:{strength:0}` (CP9-F007) and the copied core is unchanged.
   Amplitude is a declared surrogate (not measured turbulence): relative rms 2 % at the zenith growing with air mass
