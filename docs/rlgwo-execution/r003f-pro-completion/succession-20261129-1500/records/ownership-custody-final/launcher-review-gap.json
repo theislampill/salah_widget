@@ -1,0 +1,8 @@
+{
+  "state": "STATIC_REVIEW_GAP_BEFORE_EXECUTION",
+  "sourceBytes": 4054,
+  "sourceSha256": "7ea54789ad5710a48a75ab9360b82fe3b29187fd76a3f735546564931b76426f",
+  "finding": "Fallible after-state collection could prevent durable producer terminal exit record; state helper lacks explicit no-replace flag.",
+  "countermeasure": "Write separate immutable terminal receipt immediately after producer return, then guarded post-state collection; add GIT_NO_REPLACE_OBJECTS=1.",
+  "executed": false
+}
