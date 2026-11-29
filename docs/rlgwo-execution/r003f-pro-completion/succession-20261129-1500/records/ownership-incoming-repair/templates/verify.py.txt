@@ -1,0 +1,234 @@
+"""Read Git identities and inspect an isolated copy of the bundle pack."""
+import os
+import selectors
+import time
+from pathlib import Path
+import struct
+import subprocess
+import tempfile
+
+def git(*args, data=None, env=None):
+    # Read-only callers and isolated pack inspection never enable lazy fetching.
+    runenv = dict(os.environ)
+    runenv.update(env or {})
+    runenv.update(GIT_NO_LAZY_FETCH="1", GIT_NO_REPLACE_OBJECTS="1", GIT_OPTIONAL_LOCKS="0")
+    return subprocess.run(["git", *args], input=data, capture_output=True, check=True,
+                          env=runenv).stdout
+
+def single(*args):
+    return git(*args).decode("ascii").strip()
+
+def check_bundle(raw, m):
+    check(len(raw) == m["bundleBytes"] and sha256(raw) == m["bundleSha256"], "bundle-bytes")
+    head, sep, pack = raw.partition(b"\n\n")
+    header = head.split(b"\n")
+    check(sep and len(header) == 3 and header[0] == b"# v2 git bundle", "v2-header")
+    check(header[1].split(b" ", 1)[0] == ("-" + BASE).encode(), "prerequisite")
+    check(header[2] == (m["source"] + " " + REF).encode(), "advertised-head")
+    check(len(pack) > 32 and pack[:4] == b"PACK" and
+          hashlib.sha1(pack[:-20]).digest() == pack[-20:], "pack-trailer")
+    version, count = struct.unpack(">II", pack[4:12])
+    check(version in (2, 3) and count > 0, "pack-header")
+    return pack, count
+
+def scope(m):
+    source, tree = m["source"], m["tree"]
+    check(single("cat-file", "-t", source) == "commit", "source-type")
+    check(single("show", "-s", "--format=%P", source) == BASE, "source-parent")
+    check(single("rev-list", "--count", BASE + ".." + source) == "1", "source-history")
+    check(single("rev-parse", BASE + "^{tree}") == BASE_TREE and
+          single("rev-parse", source + "^{tree}") == tree, "source-base-trees")
+    check(single("rev-parse", source + ":.github") ==
+          single("rev-parse", BASE + ":.github") == BASE_GITHUB, "workflow-tree")
+    raw = git("diff-tree", "--no-commit-id", "--no-renames", "--raw",
+              "--no-abbrev", "-r", "-z", BASE, source).split(b"\0")
+    rows = m["rows"]
+    check(raw[-1:] == [b""] and len(raw) == len(rows) * 2 + 1, "source-raw-population")
+    for row, fields, name in zip(rows, raw[::2], raw[1::2]):
+        expected = (":" + " ".join(row[k] for k in
+                    ("oldMode", "newMode", "oldBlob", "newBlob", "status"))).encode()
+        check(expected == fields and row["path"].encode() == name, "source-raw-row")
+        blob = git("cat-file", "blob", row["newBlob"])
+        check(len(blob) == row["bytes"] and sha256(blob) == row["sha256"], "source-postimage")
+
+def closure(pack, count, m, tempdir):
+    # index-pack --fix-thin appends external public delta bases. The first count
+    # rows by pack offset are precisely objects supplied by the transport.
+    objects = Path(single("rev-parse", "--path-format=absolute", "--git-path", "objects"))
+    with tempfile.TemporaryDirectory(dir=tempdir) as d:
+        store = Path(d) / "objects"
+        (store / "pack").mkdir(parents=True)
+        env = dict(os.environ, GIT_OBJECT_DIRECTORY=str(store),
+                   GIT_ALTERNATE_OBJECT_DIRECTORIES=str(objects))
+        git("index-pack", "--stdin", "--fix-thin", data=pack, env=env)
+        indices = list((store / "pack").glob("*.idx"))
+        check(len(indices) == 1, "index-population")
+        listing = git("verify-pack", "-v", str(indices[0]), env=env).decode().splitlines()
+        contents = []
+        for line in listing:
+            cols = line.split()
+            if cols and re.fullmatch(r"[0-9a-f]{40}", cols[0]):
+                check(len(cols) in (5, 7), "pack-index-form")
+                contents.append((int(cols[4]), cols[0]))
+        ordered = [oid for _, oid in sorted(contents)]
+        supplied = ordered[:count]
+        prerequisites = set(ordered[count:])
+        if prerequisites:
+            public_base = {BASE, single("rev-parse", BASE + "^{tree}")}
+            raw_tree = git("ls-tree", "-r", "-t", "-z", BASE).split(b"\0")
+            check(raw_tree[-1:] == [b""], "public-tree-list")
+            for row in raw_tree[:-1]:
+                fields = row.split(b"\t", 1)[0].decode("ascii").split()
+                if fields[1] in {"blob", "tree"}:
+                    public_base.add(fields[2])
+            check(prerequisites <= public_base, "delta-base-outside-public-tree")
+        reachable = set(single("rev-list", "--objects", "--no-object-names",
+                               m["source"], "^" + BASE).splitlines())
+        check(len(supplied) == count == len(reachable) and set(supplied) == reachable,
+              "source-pack-closure")
+        return sorted(reachable)
+
+def preimage_content(m):
+    """Local frozen-input check only; missing old objects refuse without fetching."""
+    validate_preimages(m["preimages"], m["rows"])
+    for p in m["preimages"]:
+        check(single("rev-parse", BASE + ":" + p["path"]) == p["blob"], "preimage-base-path")
+        check(single("cat-file", "-t", p["blob"]) == "blob", "preimage-type")
+        check(single("cat-file", "-s", p["blob"]) == str(p["bytes"]), "preimage-size")
+        data = git("cat-file", "blob", p["blob"])
+        check(len(data) == p["bytes"] and sha256(data) == p["sha256"], "preimage-content")
+
+def object_oid(kind, data):
+    return hashlib.sha1(kind.encode() + b" " + str(len(data)).encode() + b"\0" + data).hexdigest()
+
+def tree_entries(tree):
+    """Read direct tree entries without updating an object store or index."""
+    raw = git("ls-tree", "-z", tree).split(b"\0")
+    check(raw[-1:] == [b""], "tree-list")
+    entries = {}
+    for row in raw[:-1]:
+        fields, name = row.split(b"\t", 1)
+        mode, kind, oid = fields.decode("ascii").split()
+        check(name not in entries and b"/" not in name and name not in {b"", b".", b".."}, "tree-name")
+        check(digest(oid, 40), "tree-oid")
+        entries[name] = (mode, kind, oid)
+    return entries
+
+def tree_oid(entries):
+    """Pure Git tree serialization; no git mktree/hash-object -w mutation."""
+    body = b""
+    for name in sorted(entries, key=lambda n: n + (b"/" if entries[n][1] == "tree" else b"")):
+        mode, kind, oid = entries[name]
+        check(mode in {"040000", "100644", "100755", "120000", "160000"} and
+              kind in {"tree", "blob", "commit"} and digest(oid, 40), "tree-entry")
+        body += mode.lstrip("0").encode() + b" " + name + b"\0" + bytes.fromhex(oid)
+    return object_oid("tree", body)
+
+def prospective_trees(encoded, workflow=None, source_tree=None):
+    """Derive B1, then B2/import trees from exact bytes, without creating objects."""
+    base_root = tree_entries(BASE_TREE)
+    github = tree_entries(BASE_GITHUB)
+    check(tree_oid(base_root) == BASE_TREE and tree_oid(github) == BASE_GITHUB, "base-tree-reconstruction")
+    check(base_root.get(b".github") == ("040000", "tree", BASE_GITHUB), "base-github-entry")
+    bundle_name = BUNDLE_PATH.split("/")[-1].encode()
+    workflow_name = WORKFLOW_PATH.split("/")[-1].encode()
+    check(bundle_name not in github and github.get(b"workflows", (None,))[0] == "040000", "carrier-precondition")
+    workflows = tree_entries(github[b"workflows"][2])
+    check(tree_oid(workflows) == github[b"workflows"][2], "base-workflows-reconstruction")
+    check(workflow_name not in workflows, "workflow-precondition")
+    bundle_blob = object_oid("blob", encoded)
+    github[bundle_name] = ("100644", "blob", bundle_blob)
+    stage_github = tree_oid(github)
+    base_root[b".github"] = ("040000", "tree", stage_github)
+    result = {"bundleBlob": bundle_blob, "bundleStageTree": tree_oid(base_root),
+              "bundleStageGithub": stage_github}
+    if workflow is not None:
+        workflow_blob = object_oid("blob", workflow)
+        workflows[workflow_name] = ("100644", "blob", workflow_blob)
+        github[b"workflows"] = ("040000", "tree", tree_oid(workflows))
+        bootstrap_github = tree_oid(github)
+        base_root[b".github"] = ("040000", "tree", bootstrap_github)
+        result.update(workflowBlob=workflow_blob, bootstrapTree=tree_oid(base_root),
+                      bootstrapGithub=bootstrap_github)
+        if source_tree is not None:
+            source = tree_entries(source_tree)
+            check(tree_oid(source) == source_tree and source.get(b".github") ==
+                  ("040000", "tree", BASE_GITHUB), "source-github-entry")
+            source[b".github"] = ("040000", "tree", bootstrap_github)
+            result.update(importTree=tree_oid(source), finalTree=source_tree)
+    return result
+
+
+def incoming_git(*args, data=None):
+    """Five-second, capped-output, protocol-disabled Git child for two blobs."""
+    check(data is None or type(data) is bytes and len(data) <= 1228, "incoming-git-input")
+    env = dict(os.environ, GIT_NO_LAZY_FETCH="1", GIT_NO_REPLACE_OBJECTS="1",
+               GIT_OPTIONAL_LOCKS="0", GIT_TERMINAL_PROMPT="0", GIT_ALLOW_PROTOCOL="")
+    command = ["git", "-c", "core.packedGitWindowSize=1m", "-c", "core.packedGitLimit=16m",
+               "-c", "protocol.allow=never", *args]
+    process = subprocess.Popen(command, stdin=subprocess.PIPE if data is not None else subprocess.DEVNULL,
+                               stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env)
+    deadline = time.monotonic() + 5
+    output = {"stdout": bytearray(), "stderr": bytearray()}
+    try:
+        if data is not None:
+            process.stdin.write(data)
+            process.stdin.close()
+        with selectors.DefaultSelector() as selector:
+            selector.register(process.stdout, selectors.EVENT_READ, ("stdout", 2048))
+            selector.register(process.stderr, selectors.EVENT_READ, ("stderr", 4096))
+            while selector.get_map():
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise TimeoutError("incoming-git-timeout")
+                for key, _ in selector.select(remaining):
+                    name, cap = key.data
+                    block = os.read(key.fd, min(1024, cap + 1 - len(output[name])))
+                    if not block:
+                        selector.unregister(key.fileobj)
+                        continue
+                    output[name].extend(block)
+                    check(len(output[name]) <= cap, "incoming-git-" + name + "-limit")
+        code = process.wait(timeout=max(0.001, deadline - time.monotonic()))
+        check(code == 0, "incoming-git-exit-" + str(code))
+        return bytes(output["stdout"])
+    finally:
+        if process.poll() is None:
+            process.kill()
+            process.wait(timeout=1)
+        for stream in (process.stdin, process.stdout, process.stderr):
+            if stream is not None:
+                stream.close()
+
+
+def incoming_content(m, materialize=False):
+    """Check the complete set first; optional insertion belongs only to decode."""
+    validate(m)
+    decoded = incoming_payloads(m)
+    check(incoming_git("rev-parse", BASE + "^{tree}") == (BASE_TREE + "\n").encode(),
+          "incoming-base-tree")
+    for row, _ in decoded:
+        expected = (row["mode"] + " " + row["type"] + " " + row["blob"] +
+                    "\t" + row["publicBasePath"]).encode() + b"\0"
+        # Tree metadata is available before the two blob bodies. Do not read a
+        # missing blob to decide whether receiving its body is admissible.
+        check(incoming_git("ls-tree", "-z", BASE, "--", row["publicBasePath"]) == expected,
+              "incoming-public-base-entry")
+    if materialize:
+        # No write is reachable until ALL metadata, payloads and BASE entries pass.
+        for row, payload in decoded:
+            check(incoming_git("hash-object", "-w", "--stdin", data=payload) ==
+                  (row["blob"] + "\n").encode(), "incoming-written-oid")
+        for row, payload in decoded:
+            check(incoming_git("cat-file", "-t", row["blob"]) == b"blob\n", "incoming-readback-type")
+            check(incoming_git("cat-file", "-s", row["blob"]) ==
+                  (str(row["bytes"]) + "\n").encode(), "incoming-readback-size")
+            received = incoming_git("cat-file", "blob", row["blob"])
+            check(received == payload and len(received) == row["bytes"] and
+                  sha256(received) == row["sha256"], "incoming-readback-content")
+    return {"base": BASE, "source": m["source"], "tree": m["tree"],
+            "incomingBaseBlobsSha256": sha256(canonical(m["incomingBaseBlobs"])),
+            "count": INCOMING_COUNT, "bytes": INCOMING_BYTES,
+            "materialized": materialize, "lazyFetchingEnabled": False,
+            "networkProtocolsAllowed": False,
+            "received": [{k: v for k, v in row.items() if k != "base64"} for row, _ in decoded]}
