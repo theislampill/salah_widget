@@ -1,0 +1,57 @@
+"""Verify this planning packet's identities only; never import project source."""
+from pathlib import Path
+from hashlib import sha256, sha1
+import json
+
+W = Path('/workspace/scratch/a3f2deece507')
+R = W/'salah_widget'
+E = W/'intake/firefox-production-plan'
+P = W/'intake/firefox-production-plan.md'
+b = json.loads((E/'bindings.json').read_text())
+m = json.loads((E/'control-matrix.json').read_text())
+checks=[]
+def check(name, result, detail=None):
+    checks.append({'name':name,'pass':bool(result),**({'detail':detail} if detail is not None else {})})
+def ident(p):
+    raw=p.read_bytes()
+    return {'path':str(p),'bytes':len(raw),'sha256':sha256(raw).hexdigest(),
+            'gitBlob':sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()}
+for row in b['files']:
+    p=Path(row['path'])
+    actual=ident(p)
+    check('unchanged input: '+row['role'], all(actual[k]==row[k] for k in ('bytes','sha256','gitBlob')))
+for row in b['spans']:
+    raw=Path(row['path']).read_bytes()
+    lines=raw.splitlines(keepends=True)
+    exact=b''.join(lines[row['firstLine']-1:row['lastLine']])
+    check('exact span: '+row['name'], len(exact)==row['bytes'] and sha256(exact).hexdigest()==row['sha256']
+          and raw[row['offset']:row['offset']+row['bytes']]==exact)
+for row in b['prospectiveWrites']:
+    p=R/row['path']
+    check('prospective preimage: '+row['path'], not p.exists() if row['before'] is None else
+          all(ident(p)[k]==row['before'][k] for k in ('bytes','sha256','gitBlob')))
+check('sixty-one pinned inputs',len(b['files'])==61)
+check('fifteen exact spans',len(b['spans'])==15)
+check('four future paths',len(b['prospectiveWrites'])==4)
+check('finite planned cases',m['caseIds']==len(m['cases'])==42 and [x['id'] for x in m['cases']]==['C'+str(i).zfill(2) for i in range(1,43)])
+check('finite mutants',m['mutantIds']==len(m['mutants'])==6 and len({x['id'] for x in m['mutants']})==6)
+check('each mutant names an actual discriminator',all(x['killedBy'] in {c['id'] for c in m['cases']} for x in m['mutants']))
+check('no executed-result claim in control matrix',m['state']=='PLANNED_NOT_EXECUTED')
+text=P.read_text()
+check('report final plan only','Report state: FINAL — PLAN ONLY, awaiting independent cold review.' in text)
+check('binding/control files named',all(x in text for x in ['bindings.json','control-matrix.json']))
+check('all prospective source paths named',all(row['path'] in text for row in b['prospectiveWrites']))
+check('payload bound arithmetic',str(4*64*1024*1024+7*3*1024*1024+64*1024) in text.replace(',',''))
+check('complete finite schema and lifecycle map',all(x in text for x in ['R003F/private-artifact-stage/1','R003F/private-artifact-ack/1','R003F/page-artifact-manifest/1','R003F/page-artifact-seal/1','checkpointClosedPage','admitDocument','validateTerminal']))
+check('planning outputs have terminal LF',all(p.read_bytes().endswith(b'\n') for p in [P,E/'bindings.json',E/'control-matrix.json']))
+check('no added trailing whitespace in plan',not any(line.rstrip(' \t')!=line for line in text.splitlines()))
+out={'schema':'R003F/firefox-production-plan-verification/1',
+     'scope':'Identity and internal packet consistency only; not source implementation or test qualification',
+     'status':'PASS' if all(x['pass'] for x in checks) else 'FAIL',
+     'checks':checks,'inputCount':len(b['files']),'spanCount':len(b['spans']),
+     'projectSourceExecuted':False,'testsExecuted':False,'browserServerNativeExecuted':False,
+     'files':[ident(p) for p in [P,E/'bindings.json',E/'control-matrix.json',E/'collect_bindings.py',E/'verify_plan.py']]}
+(E/'verification.json').write_text(json.dumps(out,indent=2)+'\n')
+print(json.dumps({'status':out['status'],'checks':len(checks),'failures':[x for x in checks if not x['pass']],
+                 'plan':ident(P),'bindings':ident(E/'bindings.json'),'matrix':ident(E/'control-matrix.json')},indent=2))
+raise SystemExit(0 if out['status']=='PASS' else 1)
