@@ -1,0 +1,175 @@
+{
+  "schema": "R003F/diagnostic-repair-freeze/1",
+  "reportState": "FINAL",
+  "frozenUtc": "2026-11-29T12:32:14.946529+00:00",
+  "candidateRoot": "<author-mirror>",
+  "canonicalHeadObserved": "448d2525bd76235dcb3219ce57a91aaa39ef849e",
+  "canonicalStatusObserved": "",
+  "writeSet": [
+    {
+      "path": "tools/qa/r003f/r003f-firefox-caller.cjs",
+      "beforeBytes": 44064,
+      "beforeSha256": "f488d6efaf36dcbe20baf4cd5325693d14d90c3c4291171addf0572250fc81f4",
+      "afterBytes": 44128,
+      "afterSha256": "abb542701e38f450eacdcdeab06539ef8a48fe6487fbf35ed18d864ff4a97e3c",
+      "canonicalUnmodified": true
+    },
+    {
+      "path": "tools/qa/r003f/r003f-firefox-caller.test.cjs",
+      "beforeBytes": 25302,
+      "beforeSha256": "4ebe82c52160e2c44dab52dca23f78cb6933112f26512d8137425846b7909787",
+      "afterBytes": 32327,
+      "afterSha256": "ad79545186a23e5fdb296e94153fe783fcb7c4879a526039545bd02c962f981c",
+      "canonicalUnmodified": true
+    }
+  ],
+  "sourceChange": "one diagnostic-loop guard only; removing exactly its 64-byte line reproduces the full source preimage",
+  "oldTestPrefix": {
+    "bytes": 25302,
+    "sha256": "4ebe82c52160e2c44dab52dca23f78cb6933112f26512d8137425846b7909787",
+    "byteIdentical": true,
+    "actualOriginalTests": 70
+  },
+  "dependencies": [
+    {
+      "path": "tools/qa/r003f/r003f-firefox-caller-fixtures.cjs",
+      "bytes": 12109,
+      "sha256": "eb659f9fa4baeb851eba428726efa3ed988ac12ac8fcc04a217c6ec05de8d9b1",
+      "unchanged": true,
+      "readOnlyRegularCopy": true
+    },
+    {
+      "path": "tools/qa/r003f/r003f-firefox-caller-subject.json",
+      "bytes": 4136,
+      "sha256": "afec1072f301a03f5eefb2f15257c61c16f68d5193cdb862efd392b2a6c870a8",
+      "unchanged": true,
+      "readOnlyRegularCopy": true
+    },
+    {
+      "path": "tools/qa/r003f/r003f-firefox-health-fixture.json",
+      "bytes": 7123,
+      "sha256": "2fc9fb382cbd23f5003a05fb0d6b365e3288e78246442a7b87d89004653a9395",
+      "unchanged": true,
+      "readOnlyRegularCopy": true
+    }
+  ],
+  "commands": [
+    {
+      "stage": "smoke-a-original70",
+      "argv": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "--test-concurrency=1",
+        "tools/qa/r003f/r003f-firefox-caller.test.cjs"
+      ],
+      "cwd": "<author-mirror>",
+      "boundSeconds": 60,
+      "seconds": 0.8809574550032266,
+      "exitCode": 0,
+      "counts": {
+        "tests": 70,
+        "suites": 0,
+        "pass": 70,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "logSha256": "f853d5eb2d51ee21e403a380a68f98d399ff35a36ab1b42ea8e2544d3b4c6b5e",
+      "receiptSha256": "28b89cf4d97cf6e1127c930d7fc1bb6d08177ab2ddec8bd85779c0a67adccbff"
+    },
+    {
+      "stage": "red-appended74-original-source",
+      "argv": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "--test-concurrency=1",
+        "tools/qa/r003f/r003f-firefox-caller.test.cjs"
+      ],
+      "cwd": "<author-mirror>",
+      "boundSeconds": 60,
+      "seconds": 5.857178385002044,
+      "exitCode": 1,
+      "counts": {
+        "tests": 74,
+        "suites": 0,
+        "pass": 71,
+        "fail": 3,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "logSha256": "69f77b2a5aacd7b5a10959ad3e220e7ae55a8b8192647479d94942d6de4df43a",
+      "receiptSha256": "74e50d60d3055db9863ac0215478c05283fcfb2ed47dc22fcad1eb05ca946ce0"
+    },
+    {
+      "stage": "green-enlarged74-repaired-source",
+      "argv": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "--test-concurrency=1",
+        "tools/qa/r003f/r003f-firefox-caller.test.cjs"
+      ],
+      "cwd": "<author-mirror>",
+      "boundSeconds": 60,
+      "seconds": 5.819071166002686,
+      "exitCode": 0,
+      "counts": {
+        "tests": 74,
+        "suites": 0,
+        "pass": 74,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "logSha256": "c01a7937dcb0ac524c9a16a6791ebdd398cb1783a9e076170d56aac0962da62e",
+      "receiptSha256": "e6578b32dd6a806eaa116a30033946fdf40634b251a453816169fe15eb566b11"
+    }
+  ],
+  "patch": {
+    "path": "<author-mirror>/diagnostic-repair.patch",
+    "bytes": 8462,
+    "sha256": "b97319306c87ae3aa450c685a9c6a125b1d551913c44c3cff63eab5fb9b2c6e8"
+  },
+  "priorEvidence": [
+    {
+      "path": "<boundary-evidence>/published-source-red.tap",
+      "bytes": 2629,
+      "sha256": "632c424ee292110076d2df56bd5d029900accaa32ca7a3782540cd95ae4bad0e",
+      "unchangedFromAcceptedPacket": true
+    },
+    {
+      "path": "<boundary-evidence>/reproduce.test.cjs",
+      "bytes": 1388,
+      "sha256": "e96a862e039d881258e18bf827418a51e17d1e548942e430daa461ebd915a0ab",
+      "unchangedFromAcceptedPacket": true
+    },
+    {
+      "path": "<boundary-evidence>/repair-plan.md",
+      "bytes": 5886,
+      "sha256": "29c594cbce53b740681e1d06446bd4245d8fb1d520cbf0778b7e0f79ed7f6ed8"
+    },
+    {
+      "path": "<boundary-evidence>/repair-plan-bindings.json",
+      "bytes": 1028,
+      "sha256": "3608065527a79dc5a73bad8daa47f7c0f85dc2285aba6280014aa49619d03ea9"
+    },
+    {
+      "path": "<boundary-evidence>/repair-plan-review.md",
+      "bytes": 10286,
+      "sha256": "716211315fa354c250afc79142db62873db8fcc4e97b8a899cfcddaaf36fb66c"
+    },
+    {
+      "path": "<boundary-evidence>/published-source-red.json",
+      "bytes": 535,
+      "sha256": "1dea9adc065cef5e0c4005f71c155c9dc3ec6f86e8a589c2d1993fecee32ded7"
+    }
+  ],
+  "sourceReview": "PENDING_ROOT_ROUTING",
+  "canonicalApplication": "NOT_PERFORMED_BY_THIS_DELEGATE",
+  "nativeQualification": false
+}
