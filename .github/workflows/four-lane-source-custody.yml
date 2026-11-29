@@ -1,0 +1,213 @@
+name: Four-lane one-use integration source custody
+
+# One-use public-source transport, not qualification acceptance or deployment.
+# The token imports source while preserving both bootstrap files exactly.
+# The connected app separately finalizes the exact tree and removes transport.
+on:
+  push:
+    branches: [pro/integration-four-lane]
+    paths: [.github/workflows/four-lane-source-custody.yml]
+
+permissions: {}
+
+concurrency:
+  group: four-lane-one-use-source-custody
+  cancel-in-progress: false
+
+jobs:
+  custody:
+    if: >-
+      github.repository == 'theislampill/salah_widget' &&
+      github.ref == 'refs/heads/pro/integration-four-lane' &&
+      github.event_name == 'push' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      GIT_TERMINAL_PROMPT: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1; existing qualification pin
+        timeout-minutes: 10
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 3
+          filter: blob:none
+          persist-credentials: true # ephemeral GITHUB_TOKEN, removed by checkout post-job
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/docs/real-sky/evidence/
+            !/docs/state-contracts/evidence/
+            !/docs/rlgwo-execution/
+            !/docs/moon/evidence/
+            !/docs/real-sky/archive/
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0; existing qualification pin
+        timeout-minutes: 5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0; existing qualification pin
+        timeout-minutes: 5
+        with:
+          node-version: '24.14.0'
+      - name: Validate exact public source and import one branch
+        id: custody
+        timeout-minutes: 15
+        shell: bash
+        run: |
+          set -euo pipefail
+          readonly REPOSITORY=theislampill/salah_widget
+          readonly REF=refs/heads/pro/integration-four-lane
+          readonly BASE=df644ef60156b67b5c487395176369bcec7a0d7b
+          readonly STAGE1=548cbdbe57902dc9f35a33662021d7bf123f6474
+          readonly STAGE1_TREE=59fd7cb3a57c2e8043e47a6f45710ab7fac9a984
+          readonly BUNDLE_REF=refs/heads/local/integration-stage2-20261129
+          readonly SOURCE=7e50607a0bec978baa64c60dcfa0675cd09611c7
+          readonly TREE=56cc5dee9214b00b58836ee7358c3b63ffaf873c
+          readonly BUNDLE_SHA256=1e3bb49b0ccb2e8b9bd2b083e19887e59bdf2ee5cb24c1947953456ad0e89189
+          readonly BUNDLE_PATH=.github/four-lane-integration-source.bundle.b64
+          readonly WORKFLOW_PATH=.github/workflows/four-lane-source-custody.yml
+          : "${RUNNER_TEMP:?missing runner temporary directory}"
+          readonly LOGS="$RUNNER_TEMP/four-lane-custody-evidence"
+          mkdir -p "$LOGS" "$RUNNER_TEMP/four-lane-custody-tmp"
+          export TMPDIR="$RUNNER_TEMP/four-lane-custody-tmp" TMP="$RUNNER_TEMP/four-lane-custody-tmp" TEMP="$RUNNER_TEMP/four-lane-custody-tmp"
+          export GIT_NO_LAZY_FETCH=1 GIT_OPTIONAL_LOCKS=0
+          stage=scope
+          trap 'code=$?; printf "exit=%s\nstage=%s\n" "$code" "$stage" > "$LOGS/status.txt"' EXIT
+          refuse() { printf 'REFUSE:%s\n' "$1" >&2; exit 1; }
+          [[ "${GITHUB_REPOSITORY:-}" == "$REPOSITORY" ]] || refuse repository
+          [[ "${GITHUB_REF:-}" == "$REF" ]] || refuse ref
+          [[ "${GITHUB_EVENT_NAME:-}" == push ]] || refuse event
+          [[ "${GITHUB_RUN_ATTEMPT:-}" == 1 ]] || refuse attempt
+          [[ "${GITHUB_SHA:-}" =~ ^[0-9a-f]{40}$ ]] || refuse event-sha
+          readonly BOOTSTRAP="$GITHUB_SHA"
+          cd "${GITHUB_WORKSPACE:?missing checkout}"
+          [[ "$(git config --get remote.origin.url)" == "https://github.com/$REPOSITORY" ]] || refuse origin
+          [[ -z "$(git config --get-all remote.origin.pushurl || true)" ]] || refuse pushurl
+          [[ "$(git rev-parse HEAD)" == "$BOOTSTRAP" ]] || refuse checkout-head
+          [[ -z "$(git status --porcelain=v1 --untracked-files=all)" ]] || refuse dirty-bootstrap
+          [[ "$(git show -s --format=%P "$BOOTSTRAP")" == "$BASE" ]] || refuse bootstrap-parent
+          expected_delta="$(printf 'A\t%s\nA\t%s' "$BUNDLE_PATH" "$WORKFLOW_PATH")"
+          [[ "$(git diff-tree --no-commit-id --name-status -r "$BASE" "$BOOTSTRAP")" == "$expected_delta" ]] || refuse bootstrap-scope
+          remote_is() {
+            local observed
+            observed="$(git ls-remote --exit-code --refs origin "$REF")" || refuse remote-read
+            printf '%s\n' "$observed" > "$LOGS/remote-$stage.txt"
+            [[ "$observed" == "$(printf '%s\t%s' "$1" "$REF")" ]] || refuse remote-head
+          }
+          remote_is "$BOOTSTRAP"
+          stage=bundle
+          bundle="$RUNNER_TEMP/four-lane-integration-source.bundle"
+          python - "$BUNDLE_PATH" "$bundle" "$BUNDLE_SHA256" "$BASE" <<'PY' > "$LOGS/bundle.json"
+          import base64,hashlib,json,pathlib,sys
+          raw=base64.b64decode(b''.join(pathlib.Path(sys.argv[1]).read_bytes().split()),validate=True)
+          digest=hashlib.sha256(raw).hexdigest()
+          if digest!=sys.argv[3] or len(raw)!=345899: raise SystemExit('REFUSE:bundle-digest')
+          header=raw.split(b'\n\n',1)[0].splitlines()
+          prerequisites=[line.split()[0][1:].decode() for line in header if line.startswith(b'-')]
+          if header[0]!=b'# v2 git bundle' or prerequisites!=[sys.argv[4]]: raise SystemExit('REFUSE:bundle-prerequisite')
+          pathlib.Path(sys.argv[2]).write_bytes(raw)
+          print(json.dumps({'bytes':len(raw),'sha256':digest,'prerequisites':prerequisites}))
+          PY
+          git bundle verify "$bundle" > "$LOGS/bundle-verify.txt" 2>&1
+          [[ "$(git bundle list-heads "$bundle")" == "$SOURCE $BUNDLE_REF" ]] || refuse bundle-head
+          git fetch --no-tags "$bundle" "$BUNDLE_REF" > "$LOGS/bundle-import.txt" 2>&1
+          [[ "$(git rev-parse FETCH_HEAD)" == "$SOURCE" ]] || refuse imported-head
+          [[ "$(git cat-file -t "$SOURCE")" == commit ]] || refuse source-type
+          [[ "$(git show -s --format=%P "$SOURCE")" == "$STAGE1" ]] || refuse source-parent
+          [[ "$(git show -s --format=%P "$STAGE1")" == "$BASE" ]] || refuse stage1-parent
+          [[ "$(git rev-parse "$STAGE1^{tree}")" == "$STAGE1_TREE" ]] || refuse stage1-tree
+          [[ "$(git rev-list --count "$BASE..$SOURCE")" == 2 ]] || refuse source-history
+          [[ "$(git rev-parse "$SOURCE^{tree}")" == "$TREE" ]] || refuse source-tree
+          stage=qualification
+          git checkout --detach "$SOURCE" > "$LOGS/source-checkout.txt" 2>&1
+          clean_source() {
+            [[ "$(git rev-parse HEAD)" == "$SOURCE" ]] || refuse changed-source-head
+            [[ -z "$(git status --porcelain=v1 --untracked-files=all)" ]] || refuse working-tree-not-clean
+            [[ "$(git write-tree)" == "$TREE" ]] || refuse generated-tree
+          }
+          clean_source
+          for pass in 1 2; do
+            python tools/build_native.py 2>&1 | tee "$LOGS/build-$pass.log"
+            clean_source
+          done
+          python tools/verify_v1.py 2>&1 | tee "$LOGS/v1.log"
+          node --test --test-reporter=tap tests/real-sky/r0035-scintillation.test.mjs 2>&1 | tee "$LOGS/model.tap"
+          python - "$LOGS/model.tap" <<'PY' > "$LOGS/model-summary.json"
+          import json,pathlib,re,sys
+          text=pathlib.Path(sys.argv[1]).read_text()
+          counts={key:int(value) for key,value in re.findall(r'^# (tests|pass|fail|cancelled|skipped|todo) (\d+)\s*$',text,re.M)}
+          if counts!={'tests':51,'pass':51,'fail':0,'cancelled':0,'skipped':0,'todo':0}: raise SystemExit('REFUSE:model-counts')
+          print(json.dumps(counts))
+          PY
+          clean_source
+          stage=prepare
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          # A separate read-tree index can hydrate sparse-excluded blobs. Build
+          # only root tree metadata; the unchanged source .github subtree must
+          # equal BASE before replacing it with the exact bootstrap subtree.
+          for path in "$BUNDLE_PATH" "$WORKFLOW_PATH"; do
+            blob="$(git rev-parse "$BOOTSTRAP:$path")"
+            [[ "$(git ls-tree "$BOOTSTRAP" -- "$path")" == "$(printf '100644 blob %s\t%s' "$blob" "$path")" ]] || refuse bootstrap-file-mode
+          done
+          import_tree="$(python - "$TREE" "$BASE" "$BOOTSTRAP" <<'PYTREE'
+          import subprocess,sys
+          def git(*args):
+              return subprocess.check_output(['git',*args])
+          def github_entry(tree):
+              rows=git('ls-tree','-z',tree,'--','.github').split(b'\0')
+              if len(rows)!=2 or rows[-1]!=b'': raise SystemExit('REFUSE:github-tree-membership')
+              header,name=rows[0].split(b'\t',1)
+              if not header.startswith(b'040000 tree ') or name!=b'.github': raise SystemExit('REFUSE:github-tree-kind')
+              return rows[0]
+          source,base,bootstrap=sys.argv[1:]
+          source_entry=github_entry(source)
+          if source_entry!=github_entry(base): raise SystemExit('REFUSE:source-workflow-drift')
+          rows=git('ls-tree','-z',source).split(b'\0')
+          if rows[-1]!=b'' or rows.count(source_entry)!=1: raise SystemExit('REFUSE:source-root-membership')
+          rows[rows.index(source_entry)]=github_entry(bootstrap)
+          print(subprocess.check_output(['git','mktree','-z'],input=b'\0'.join(rows)).decode().strip())
+          PYTREE
+          )"
+          [[ "$(git diff-tree --no-commit-id --name-status -r "$TREE" "$import_tree")" == "$expected_delta" ]] || refuse import-scope
+          git diff-tree --exit-code -r "$BOOTSTRAP" "$import_tree" -- .github/workflows "$BUNDLE_PATH" > "$LOGS/unchanged-workflows.txt" || refuse workflow-change
+          clean_source
+          imported="$(git commit-tree "$import_tree" -p "$BOOTSTRAP" -p "$SOURCE" <<'MESSAGE'
+          Four-lane integration: import reviewed Stage1 and Stage2 source
+
+          Import the exact independently reviewed source plus the byte-identical
+          bootstrap files. No workflow is changed by this token. The connected
+          app must separately finalize the exact reviewed tree without transport.
+          No main, tag, release, deployment, or acceptance change is authorized.
+
+          Co-Authored-By: ChatGPT <noreply@openai.com>
+          MESSAGE
+          )"
+          [[ "$(git rev-parse "$imported^{tree}")" == "$import_tree" ]] || refuse import-tree
+          [[ "$(git show -s --format=%P "$imported")" == "$BOOTSTRAP $SOURCE" ]] || refuse import-parents
+          printf '%s\n' "$imported" > "$LOGS/prepared-import-commit.txt"
+          stage=prepush
+          remote_is "$BOOTSTRAP"
+          stage=push
+          git -c push.followTags=false push --porcelain origin "$imported:$REF" 2>&1 | tee "$LOGS/push.log"
+          stage=readback
+          remote_is "$imported"
+          python - "$LOGS/imported.json" "$BOOTSTRAP" "$SOURCE" "$TREE" "$imported" "$import_tree" <<'PY'
+          import json,pathlib,sys
+          pathlib.Path(sys.argv[1]).write_text(json.dumps({'verdict':'PUBLIC_SOURCE_IMPORTED_FINALIZATION_PENDING','parents':sys.argv[2:4],'sourceTree':sys.argv[4],'importCommit':sys.argv[5],'importTree':sys.argv[6],'branch':'pro/integration-four-lane','bootstrapFilesUnchanged':True,'requiredFinalTree':sys.argv[4],'finalizer':'connected GitHub app with workflows write permission','acceptance':False},indent=2)+'\n')
+          PY
+          printf 'import_commit=%s\nsource_tree=%s\nimport_tree=%s\n' "$imported" "$TREE" "$import_tree" >> "$GITHUB_OUTPUT"
+          printf 'Imported validated source `%s` at `%s`, retaining both bootstrap files. Connected-app finalization to the exact source tree remains PENDING. No acceptance or deployment disposition.\n' "$TREE" "$imported" >> "$GITHUB_STEP_SUMMARY"
+          stage=imported
+      - name: Retain one-use custody and failure logs
+        if: always()
+        timeout-minutes: 5
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4; existing qualification pin
+        with:
+          name: r0035-source-custody-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/four-lane-custody-evidence/
+          if-no-files-found: warn
+          retention-days: 14
