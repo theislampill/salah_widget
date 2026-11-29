@@ -1,0 +1,565 @@
+﻿2026-11-29T13:38:14.2511816Z Current runner version: '2.338.2'
+2026-11-29T13:38:14.2538622Z ##[group]Runner Image Provisioner
+2026-11-29T13:38:14.2539448Z Hosted Compute Agent
+2026-11-29T13:38:14.2540389Z Version: 20261111.635
+2026-11-29T13:38:14.2541015Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-11-29T13:38:14.2541755Z Build Date: 2026-11-11T01:49:01Z
+2026-11-29T13:38:14.2542767Z Worker ID: {88f316c8-02f0-45d1-92ac-aeea047e9b15}
+2026-11-29T13:38:14.2543459Z Region: us-east-1
+2026-11-29T13:38:14.2543995Z Cloud: AWS
+2026-11-29T13:38:14.2544592Z ##[endgroup]
+2026-11-29T13:38:14.2546161Z ##[group]Operating System
+2026-11-29T13:38:14.2546803Z Ubuntu
+2026-11-29T13:38:14.2547302Z 24.04.5
+2026-11-29T13:38:14.2547822Z LTS
+2026-11-29T13:38:14.2548422Z ##[endgroup]
+2026-11-29T13:38:14.2548965Z ##[group]Runner Image
+2026-11-29T13:38:14.2549582Z Image: ubuntu-24.04
+2026-11-29T13:38:14.2550117Z Version: 20261122.23.1
+2026-11-29T13:38:14.2551335Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261122.23/images/ubuntu/Ubuntu2404-Readme.md
+2026-11-29T13:38:14.2553319Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261122.23
+2026-11-29T13:38:14.2554283Z ##[endgroup]
+2026-11-29T13:38:14.2555384Z ##[group]GITHUB_TOKEN Permissions
+2026-11-29T13:38:14.2557831Z Contents: read
+2026-11-29T13:38:14.2558473Z Metadata: read
+2026-11-29T13:38:14.2559012Z ##[endgroup]
+2026-11-29T13:38:14.2561165Z Secret source: Actions
+2026-11-29T13:38:14.2562411Z Cache mode: write
+2026-11-29T13:38:14.2563299Z Prepare workflow directory
+2026-11-29T13:38:14.3099611Z Prepare all required actions
+2026-11-29T13:38:14.3154370Z Getting action download info
+2026-11-29T13:38:14.4799061Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-11-29T13:38:15.6010896Z Download action repository 'actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97' (SHA:5fda3b95a4ea91299a34e894583c3862153e4b97)
+2026-11-29T13:38:15.8013115Z Download action repository 'actions/setup-node@820762786026740c76f36085b0efc47a31fe5020' (SHA:820762786026740c76f36085b0efc47a31fe5020)
+2026-11-29T13:38:15.9883906Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-11-29T13:38:16.3272985Z Complete job name: J2+J3 suites (R0028 runner and ledger)
+2026-11-29T13:38:16.3873865Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-11-29T13:38:16.3874471Z with:
+2026-11-29T13:38:16.3874742Z   ref: 3285c0f35203e9ab55e6bf7506b39f8ecd471c23
+2026-11-29T13:38:16.3875107Z   fetch-depth: 0
+2026-11-29T13:38:16.3875383Z   fetch-tags: true
+2026-11-29T13:38:16.3875659Z   persist-credentials: false
+2026-11-29T13:38:16.3875954Z   repository: theislampill/salah_widget
+2026-11-29T13:38:16.3877816Z   token: ***
+2026-11-29T13:38:16.3878096Z   ssh-strict: true
+2026-11-29T13:38:16.3878391Z   ssh-user: git
+2026-11-29T13:38:16.3878652Z   clean: true
+2026-11-29T13:38:16.3878925Z   sparse-checkout-cone-mode: true
+2026-11-29T13:38:16.3879329Z   show-progress: true
+2026-11-29T13:38:16.3879615Z   lfs: false
+2026-11-29T13:38:16.3879870Z   submodules: false
+2026-11-29T13:38:16.3880133Z   set-safe-directory: true
+2026-11-29T13:38:16.3880418Z   allow-unsafe-pr-checkout: false
+2026-11-29T13:38:16.3880793Z env:
+2026-11-29T13:38:16.3881175Z   GATE_SHA: 3285c0f35203e9ab55e6bf7506b39f8ecd471c23
+2026-11-29T13:38:16.3881498Z   PYTHONUTF8: 1
+2026-11-29T13:38:16.3881770Z   PYTHONDONTWRITEBYTECODE: 1
+2026-11-29T13:38:16.3882327Z ##[endgroup]
+2026-11-29T13:38:19.1840410Z Syncing repository: theislampill/salah_widget
+2026-11-29T13:38:19.1841760Z ##[group]Getting Git version info
+2026-11-29T13:38:19.1842596Z Working directory is '/home/runner/work/salah_widget/salah_widget'
+2026-11-29T13:38:19.1843398Z [command]/usr/bin/git version
+2026-11-29T13:38:19.4338165Z git version 2.56.1
+2026-11-29T13:38:19.4352146Z ##[endgroup]
+2026-11-29T13:38:19.4362460Z Temporarily overriding HOME='/home/runner/work/_temp/d63c41ad-0293-4497-9809-bb99c3f8a345' before making global git config changes
+2026-11-29T13:38:19.4363605Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-29T13:38:19.4366918Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/salah_widget/salah_widget
+2026-11-29T13:38:19.4781662Z Deleting the contents of '/home/runner/work/salah_widget/salah_widget'
+2026-11-29T13:38:19.4784253Z ##[group]Determining repository object format
+2026-11-29T13:38:19.4785550Z ##[endgroup]
+2026-11-29T13:38:19.4785960Z ##[group]Initializing the repository
+2026-11-29T13:38:19.4790022Z [command]/usr/bin/git init /home/runner/work/salah_widget/salah_widget
+2026-11-29T13:38:19.5259471Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-11-29T13:38:19.5260133Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-11-29T13:38:19.5260652Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-11-29T13:38:19.5261049Z hint: call:
+2026-11-29T13:38:19.5261261Z hint:
+2026-11-29T13:38:19.5261583Z hint: 	git config --global init.defaultBranch <name>
+2026-11-29T13:38:19.5262027Z hint:
+2026-11-29T13:38:19.5262360Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-11-29T13:38:19.5262792Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-11-29T13:38:19.5263117Z hint:
+2026-11-29T13:38:19.5263339Z hint: 	git branch -m <name>
+2026-11-29T13:38:19.5263628Z hint:
+2026-11-29T13:38:19.5263923Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-11-29T13:38:19.5264866Z Initialized empty Git repository in /home/runner/work/salah_widget/salah_widget/.git/
+2026-11-29T13:38:19.5275950Z [command]/usr/bin/git remote add origin https://github.com/theislampill/salah_widget
+2026-11-29T13:38:19.5333468Z ##[endgroup]
+2026-11-29T13:38:19.5334065Z ##[group]Disabling automatic garbage collection
+2026-11-29T13:38:19.5336517Z [command]/usr/bin/git config --local gc.auto 0
+2026-11-29T13:38:19.5362804Z ##[endgroup]
+2026-11-29T13:38:19.5363218Z ##[group]Setting up auth
+2026-11-29T13:38:19.5363624Z Removing SSH command configuration
+2026-11-29T13:38:19.5367603Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-29T13:38:19.5398689Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-29T13:38:19.9060753Z Removing HTTP extra header
+2026-11-29T13:38:19.9066143Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-29T13:38:19.9094748Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-29T13:38:19.9249822Z Removing includeIf entries pointing to credentials config files
+2026-11-29T13:38:19.9255452Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-29T13:38:19.9285127Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-29T13:38:19.9445686Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-b9279b86-da13-4261-a337-5a81e964ae51.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-11-29T13:38:19.9476677Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/salah_widget/salah_widget/.git.path /home/runner/work/_temp/git-credentials-b9279b86-da13-4261-a337-5a81e964ae51.config
+2026-11-29T13:38:19.9501323Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/salah_widget/salah_widget/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-b9279b86-da13-4261-a337-5a81e964ae51.config
+2026-11-29T13:38:19.9526477Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-b9279b86-da13-4261-a337-5a81e964ae51.config
+2026-11-29T13:38:19.9557346Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-b9279b86-da13-4261-a337-5a81e964ae51.config
+2026-11-29T13:38:19.9573755Z ##[endgroup]
+2026-11-29T13:38:19.9574353Z ##[group]Fetching the repository
+2026-11-29T13:38:19.9579246Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+2026-11-29T13:39:32.6761712Z From https://github.com/theislampill/salah_widget
+2026-11-29T13:39:32.6762933Z  * [new branch]        audit/hijri-date-and-render -> origin/audit/hijri-date-and-render
+2026-11-29T13:39:32.6772428Z  * [new branch]        backup/main-2026-09-07-fd2972b -> origin/backup/main-2026-09-07-fd2972b
+2026-11-29T13:39:32.6773570Z  * [new branch]        chatgpt/all-stream-currentness-source-20261126 -> origin/chatgpt/all-stream-currentness-source-20261126
+2026-11-29T13:39:32.6774795Z  * [new branch]        chatgpt/bfcache-source-preparation-20261127 -> origin/chatgpt/bfcache-source-preparation-20261127
+2026-11-29T13:39:32.6775857Z  * [new branch]        chatgpt/capture-pipeline-reviewed-source-20261126 -> origin/chatgpt/capture-pipeline-reviewed-source-20261126
+2026-11-29T13:39:32.6776985Z  * [new branch]        chatgpt/capture-transport-source-20261126 -> origin/chatgpt/capture-transport-source-20261126
+2026-11-29T13:39:32.6778084Z  * [new branch]        chatgpt/census-input-source-20261126 -> origin/chatgpt/census-input-source-20261126
+2026-11-29T13:39:32.6779040Z  * [new branch]        chatgpt/complete-pipeline-source-20261126 -> origin/chatgpt/complete-pipeline-source-20261126
+2026-11-29T13:39:32.6779968Z  * [new branch]        chatgpt/diagnostic-campaigns-source-20261126 -> origin/chatgpt/diagnostic-campaigns-source-20261126
+2026-11-29T13:39:32.6780852Z  * [new branch]        chatgpt/firefox-failure-source-20261126 -> origin/chatgpt/firefox-failure-source-20261126
+2026-11-29T13:39:32.6781612Z  * [new branch]        chatgpt/firefox-policy-source-20261126 -> origin/chatgpt/firefox-policy-source-20261126
+2026-11-29T13:39:32.6783145Z  * [new branch]        chatgpt/four-issue-integration-review-20261125 -> origin/chatgpt/four-issue-integration-review-20261125
+2026-11-29T13:39:32.6784116Z  * [new branch]        chatgpt/hosted-combined-reviewed-findings-20261126 -> origin/chatgpt/hosted-combined-reviewed-findings-20261126
+2026-11-29T13:39:32.6784925Z  * [new branch]        chatgpt/hosted-native-research-20261125 -> origin/chatgpt/hosted-native-research-20261125
+2026-11-29T13:39:32.6785783Z  * [new branch]        chatgpt/r002f-a2-lifecycle-evidence-20261124 -> origin/chatgpt/r002f-a2-lifecycle-evidence-20261124
+2026-11-29T13:39:32.6786361Z  * [new branch]        chatgpt/r002f-census-reviewed-20261126 -> origin/chatgpt/r002f-census-reviewed-20261126
+2026-11-29T13:39:32.6786949Z  * [new branch]        chatgpt/r002f-focus-owner-source-20261126 -> origin/chatgpt/r002f-focus-owner-source-20261126
+2026-11-29T13:39:32.6787576Z  * [new branch]        chatgpt/r002f-original-engine-source-20261126 -> origin/chatgpt/r002f-original-engine-source-20261126
+2026-11-29T13:39:32.6788212Z  * [new branch]        chatgpt/r002f-owner-title-source-20261126 -> origin/chatgpt/r002f-owner-title-source-20261126
+2026-11-29T13:39:32.6788770Z  * [new branch]        chatgpt/r0035-costs-source-20261126 -> origin/chatgpt/r0035-costs-source-20261126
+2026-11-29T13:39:32.6789312Z  * [new branch]        chatgpt/r0035-psf-native-source-20261126 -> origin/chatgpt/r0035-psf-native-source-20261126
+2026-11-29T13:39:32.6789932Z  * [new branch]        chatgpt/r0035-psf-parity-source-20261126 -> origin/chatgpt/r0035-psf-parity-source-20261126
+2026-11-29T13:39:32.6790658Z  * [new branch]        chatgpt/r0035-source-preparation-20261127 -> origin/chatgpt/r0035-source-preparation-20261127
+2026-11-29T13:39:32.6791351Z  * [new branch]        chatgpt/r0035-star-scope-20261124 -> origin/chatgpt/r0035-star-scope-20261124
+2026-11-29T13:39:32.6792643Z  * [new branch]        chatgpt/r003f-buckle-b0-source-20261126 -> origin/chatgpt/r003f-buckle-b0-source-20261126
+2026-11-29T13:39:32.6793400Z  * [new branch]        chatgpt/r003f-calendar-measurements-20261124 -> origin/chatgpt/r003f-calendar-measurements-20261124
+2026-11-29T13:39:32.6794190Z  * [new branch]        chatgpt/r003f-diagnostics-source-20261126 -> origin/chatgpt/r003f-diagnostics-source-20261126
+2026-11-29T13:39:32.6795017Z  * [new branch]        chatgpt/r003f-matrix-source-20261126 -> origin/chatgpt/r003f-matrix-source-20261126
+2026-11-29T13:39:32.6795706Z  * [new branch]        chatgpt/r0040-mechanism-source-20261126 -> origin/chatgpt/r0040-mechanism-source-20261126
+2026-11-29T13:39:32.6796496Z  * [new branch]        chatgpt/r0040-passive-central-source-20261126 -> origin/chatgpt/r0040-passive-central-source-20261126
+2026-11-29T13:39:32.6797294Z  * [new branch]        chatgpt/r0040-passive-pilot-source-20261126 -> origin/chatgpt/r0040-passive-pilot-source-20261126
+2026-11-29T13:39:32.6798028Z  * [new branch]        chatgpt/r0040-passive-source-20261126 -> origin/chatgpt/r0040-passive-source-20261126
+2026-11-29T13:39:32.6798786Z  * [new branch]        chatgpt/r0040-rain-controls-20261124 -> origin/chatgpt/r0040-rain-controls-20261124
+2026-11-29T13:39:32.6799814Z  * [new branch]        chatgpt/receiving-bfcache-autoattach-20261126 -> origin/chatgpt/receiving-bfcache-autoattach-20261126
+2026-11-29T13:39:32.6800943Z  * [new branch]        chatgpt/receiving-bfcache-bootstrap-retention-20261127 -> origin/chatgpt/receiving-bfcache-bootstrap-retention-20261127
+2026-11-29T13:39:32.6802357Z  * [new branch]        chatgpt/receiving-bfcache-source-preparation-20261127 -> origin/chatgpt/receiving-bfcache-source-preparation-20261127
+2026-11-29T13:39:32.6803507Z  * [new branch]        chatgpt/receiving-bfcache-system-acquisition-20261127 -> origin/chatgpt/receiving-bfcache-system-acquisition-20261127
+2026-11-29T13:39:32.6804631Z  * [new branch]        chatgpt/receiving-r0035-composed-campaign-20261127 -> origin/chatgpt/receiving-r0035-composed-campaign-20261127
+2026-11-29T13:39:32.6805598Z  * [new branch]        chatgpt/receiving-r0035-publish-20261126 -> origin/chatgpt/receiving-r0035-publish-20261126
+2026-11-29T13:39:32.6806821Z  * [new branch]        chatgpt/receiving-r0035-source-preparation-20261127 -> origin/chatgpt/receiving-r0035-source-preparation-20261127
+2026-11-29T13:39:32.6807713Z  * [new branch]        chatgpt/receiving-r003f-software-owner-20261127 -> origin/chatgpt/receiving-r003f-software-owner-20261127
+2026-11-29T13:39:32.6808590Z  * [new branch]        chatgpt/receiving-r0040-autoattach-20261126 -> origin/chatgpt/receiving-r0040-autoattach-20261126
+2026-11-29T13:39:32.6809333Z  * [new branch]        chatgpt/strap-b0-source-20261126 -> origin/chatgpt/strap-b0-source-20261126
+2026-11-29T13:39:32.6810037Z  * [new branch]        chatgpt/untoggled-owner-b0-source-20261126 -> origin/chatgpt/untoggled-owner-b0-source-20261126
+2026-11-29T13:39:32.6810878Z  * [new branch]        chatgpt/webkit-preconnect-source-20261126 -> origin/chatgpt/webkit-preconnect-source-20261126
+2026-11-29T13:39:32.6811674Z  * [new branch]        claude/b2-staging-parent-canonical-20261112 -> origin/claude/b2-staging-parent-canonical-20261112
+2026-11-29T13:39:32.6812774Z  * [new branch]        claude/docs-atmospheric-design-standard-20261115 -> origin/claude/docs-atmospheric-design-standard-20261115
+2026-11-29T13:39:32.6813523Z  * [new branch]        claude/docs-r0030-r003a-accepted-status-20261115 -> origin/claude/docs-r0030-r003a-accepted-status-20261115
+2026-11-29T13:39:32.6814166Z  * [new branch]        claude/docs-r0034-accepted-status-20261115 -> origin/claude/docs-r0034-accepted-status-20261115
+2026-11-29T13:39:32.6814788Z  * [new branch]        claude/implicit-states-registry-20261113 -> origin/claude/implicit-states-registry-20261113
+2026-11-29T13:39:32.6815409Z  * [new branch]        claude/installer-env-diagnostics-20261112 -> origin/claude/installer-env-diagnostics-20261112
+2026-11-29T13:39:32.6816235Z  * [new branch]        claude/moon-refinement-reuse-feasibility-20261116 -> origin/claude/moon-refinement-reuse-feasibility-20261116
+2026-11-29T13:39:32.6817041Z  * [new branch]        claude/post-rlgwo-audit-20261113 -> origin/claude/post-rlgwo-audit-20261113
+2026-11-29T13:39:32.6817792Z  * [new branch]        claude/precipitation-presentation-eval-20261115 -> origin/claude/precipitation-presentation-eval-20261115
+2026-11-29T13:39:32.6818449Z  * [new branch]        claude/r0003-config-effects-20261111 -> origin/claude/r0003-config-effects-20261111
+2026-11-29T13:39:32.6818968Z  * [new branch]        claude/r000d-elapsed-retry-20261111 -> origin/claude/r000d-elapsed-retry-20261111
+2026-11-29T13:39:32.6819489Z  * [new branch]        claude/r000f-issued-preview-20261111 -> origin/claude/r000f-issued-preview-20261111
+2026-11-29T13:39:32.6820004Z  * [new branch]        claude/r0013-integration-20261111 -> origin/claude/r0013-integration-20261111
+2026-11-29T13:39:32.6820492Z  * [new branch]        claude/r0015-integration-20261111 -> origin/claude/r0015-integration-20261111
+2026-11-29T13:39:32.6821078Z  * [new branch]        claude/r0021-es21-12-completion-20261111 -> origin/claude/r0021-es21-12-completion-20261111
+2026-11-29T13:39:32.6821665Z  * [new branch]        claude/r0021-instance-lifecycle-20261111 -> origin/claude/r0021-instance-lifecycle-20261111
+2026-11-29T13:39:32.6822687Z  * [new branch]        claude/r0026-location-admission-20261111 -> origin/claude/r0026-location-admission-20261111
+2026-11-29T13:39:32.6823513Z  * [new branch]        claude/r0026-location-admission-r2-20261111 -> origin/claude/r0026-location-admission-r2-20261111
+2026-11-29T13:39:32.6824323Z  * [new branch]        claude/r0027-spectral-cache-bound-20261111 -> origin/claude/r0027-spectral-cache-bound-20261111
+2026-11-29T13:39:32.6825135Z  * [new branch]        claude/r0028-doc-dispositions-20261113 -> origin/claude/r0028-doc-dispositions-20261113
+2026-11-29T13:39:32.6825878Z  * [new branch]        claude/r0028-instrument-truth-20261112 -> origin/claude/r0028-instrument-truth-20261112
+2026-11-29T13:39:32.6826635Z  * [new branch]        claude/r0028-node-glob-bound-20261114 -> origin/claude/r0028-node-glob-bound-20261114
+2026-11-29T13:39:32.6827503Z  * [new branch]        claude/r0029-generator-atomicity-20261112 -> origin/claude/r0029-generator-atomicity-20261112
+2026-11-29T13:39:32.6828313Z  * [new branch]        claude/r002a-qualification-gate-20261113 -> origin/claude/r002a-qualification-gate-20261113
+2026-11-29T13:39:32.6829099Z  * [new branch]        claude/r002b-delivery-evidence-20261113 -> origin/claude/r002b-delivery-evidence-20261113
+2026-11-29T13:39:32.6829821Z  * [new branch]        claude/r002b-pages-payload-20261112 -> origin/claude/r002b-pages-payload-20261112
+2026-11-29T13:39:32.6830537Z  * [new branch]        claude/r002c-prayer-isolation-20261113 -> origin/claude/r002c-prayer-isolation-20261113
+2026-11-29T13:39:32.6831348Z  * [new branch]        claude/r002d-timezone-authority-20261112 -> origin/claude/r002d-timezone-authority-20261112
+2026-11-29T13:39:32.6832290Z  * [new branch]        claude/r002e-prayer-presentation-20261113 -> origin/claude/r002e-prayer-presentation-20261113
+2026-11-29T13:39:32.6833085Z  * [new branch]        claude/r002f-weather-renewal-20261113 -> origin/claude/r002f-weather-renewal-20261113
+2026-11-29T13:39:32.6833881Z  * [new branch]        claude/r0030-settings-reset-authority-20261114 -> origin/claude/r0030-settings-reset-authority-20261114
+2026-11-29T13:39:32.6834760Z  * [new branch]        claude/r0031-gps-publish-first-20261115 -> origin/claude/r0031-gps-publish-first-20261115
+2026-11-29T13:39:32.6835641Z  * [new branch]        claude/r0031-location-response-admission-20261114 -> origin/claude/r0031-location-response-admission-20261114
+2026-11-29T13:39:32.6836542Z  * [new branch]        claude/r0032-location-retention-20261115 -> origin/claude/r0032-location-retention-20261115
+2026-11-29T13:39:32.6837338Z  * [new branch]        claude/r0033-case22-calendarscene-20261123 -> origin/claude/r0033-case22-calendarscene-20261123
+2026-11-29T13:39:32.6838149Z  * [new branch]        claude/r0033-closure-20261123 -> origin/claude/r0033-closure-20261123
+2026-11-29T13:39:32.6838846Z  * [new branch]        claude/r0033-final-reconciliation-20261123 -> origin/claude/r0033-final-reconciliation-20261123
+2026-11-29T13:39:32.6839625Z  * [new branch]        claude/r0033-moon-recovery-20261115 -> origin/claude/r0033-moon-recovery-20261115
+2026-11-29T13:39:32.6840505Z  * [new branch]        claude/r0033-moonlight-gate-negative-controls-20261123 -> origin/claude/r0033-moonlight-gate-negative-controls-20261123
+2026-11-29T13:39:32.6841450Z  * [new branch]        claude/r0033-r3309-worker-throttle-20261123 -> origin/claude/r0033-r3309-worker-throttle-20261123
+2026-11-29T13:39:32.6842358Z  * [new branch]        claude/r0033-remaining-rows-20261117 -> origin/claude/r0033-remaining-rows-20261117
+2026-11-29T13:39:32.6843093Z  * [new branch]        claude/r0034-a1-aureole-lattice-20261114 -> origin/claude/r0034-a1-aureole-lattice-20261114
+2026-11-29T13:39:32.6843963Z  * [new branch]        claude/r0034-refined-sky-identity-20261113 -> origin/claude/r0034-refined-sky-identity-20261113
+2026-11-29T13:39:32.6844786Z  * [new branch]        claude/r0034-sky-physics-registry-20261114 -> origin/claude/r0034-sky-physics-registry-20261114
+2026-11-29T13:39:32.6845572Z  * [new branch]        claude/r0036-diagnostic-purity-20261115 -> origin/claude/r0036-diagnostic-purity-20261115
+2026-11-29T13:39:32.6846410Z  * [new branch]        claude/r0036-v1-browser-isolation-20261116 -> origin/claude/r0036-v1-browser-isolation-20261116
+2026-11-29T13:39:32.6847174Z  * [new branch]        claude/r0037-frozen-v1-record-20261112 -> origin/claude/r0037-frozen-v1-record-20261112
+2026-11-29T13:39:32.6847979Z  * [new branch]        claude/r0037-v1-snippet-record-20261113 -> origin/claude/r0037-v1-snippet-record-20261113
+2026-11-29T13:39:32.6848809Z  * [new branch]        claude/r0038-closure-reconciliation-20261123 -> origin/claude/r0038-closure-reconciliation-20261123
+2026-11-29T13:39:32.6849639Z  * [new branch]        claude/r0038-f1-f12-test-followups-20261123 -> origin/claude/r0038-f1-f12-test-followups-20261123
+2026-11-29T13:39:32.6850520Z  * [new branch]        claude/r0038-verification-census-20261115 -> origin/claude/r0038-verification-census-20261115
+2026-11-29T13:39:32.6851362Z  * [new branch]        claude/r0038-x1-node-discriminator-20261122 -> origin/claude/r0038-x1-node-discriminator-20261122
+2026-11-29T13:39:32.6852347Z  * [new branch]        claude/r0039-installer-residuals-20261113 -> origin/claude/r0039-installer-residuals-20261113
+2026-11-29T13:39:32.6853131Z  * [new branch]        claude/r003a-sky-stage-hardening-20261114 -> origin/claude/r003a-sky-stage-hardening-20261114
+2026-11-29T13:39:32.6853869Z  * [new branch]        claude/r003b-s1-canvas-1to1-20261114 -> origin/claude/r003b-s1-canvas-1to1-20261114
+2026-11-29T13:39:32.6854682Z  * [new branch]        claude/r0041-moon-presence-phase-direction-20261116 -> origin/claude/r0041-moon-presence-phase-direction-20261116
+2026-11-29T13:39:32.6855478Z  * [new branch]        claude/registry-accepted-status-20261113 -> origin/claude/registry-accepted-status-20261113
+2026-11-29T13:39:32.6856259Z  * [new branch]        claude/rlgwo-portfolio-index-20261112 -> origin/claude/rlgwo-portfolio-index-20261112
+2026-11-29T13:39:32.6857051Z  * [new branch]        codex/celestial-startup-repair -> origin/codex/celestial-startup-repair
+2026-11-29T13:39:32.6857776Z  * [new branch]        codex/r0002-delivery-receipts-20261014 -> origin/codex/r0002-delivery-receipts-20261014
+2026-11-29T13:39:32.6858580Z  * [new branch]        codex/r0003-closure-evidence-20261014 -> origin/codex/r0003-closure-evidence-20261014
+2026-11-29T13:39:32.6859299Z  * [new branch]        codex/r0004-delivery-receipts-20261014 -> origin/codex/r0004-delivery-receipts-20261014
+2026-11-29T13:39:32.6860079Z  * [new branch]        codex/r0006-delivery-receipts-20261014 -> origin/codex/r0006-delivery-receipts-20261014
+2026-11-29T13:39:32.6860883Z  * [new branch]        codex/r0006-recovery-docs-delivery -> origin/codex/r0006-recovery-docs-delivery
+2026-11-29T13:39:32.6861421Z  * [new branch]        codex/r0007-delivery-20261014 -> origin/codex/r0007-delivery-20261014
+2026-11-29T13:39:32.6862225Z  * [new branch]        codex/r0008-closure-evidence-20261012 -> origin/codex/r0008-closure-evidence-20261012
+2026-11-29T13:39:32.6862841Z  * [new branch]        codex/r000b-evidence-20261014 -> origin/codex/r000b-evidence-20261014
+2026-11-29T13:39:32.6863478Z  * [new branch]        codex/r000c-delivery-receipts-20261014 -> origin/codex/r000c-delivery-receipts-20261014
+2026-11-29T13:39:32.6864109Z  * [new branch]        codex/r000d-closure-evidence-20261014 -> origin/codex/r000d-closure-evidence-20261014
+2026-11-29T13:39:32.6864742Z  * [new branch]        codex/r000d-weather-recovery-docs -> origin/codex/r000d-weather-recovery-docs
+2026-11-29T13:39:32.6865414Z  * [new branch]        codex/r0010-closure-evidence-20261012 -> origin/codex/r0010-closure-evidence-20261012
+2026-11-29T13:39:32.6865990Z  * [new branch]        codex/r0011-closure-evidence-20261012 -> origin/codex/r0011-closure-evidence-20261012
+2026-11-29T13:39:32.6866540Z  * [new branch]        codex/r0011-cloud-coordinate-guard -> origin/codex/r0011-cloud-coordinate-guard
+2026-11-29T13:39:32.6867105Z  * [new branch]        codex/r0014-closure-evidence-20261012 -> origin/codex/r0014-closure-evidence-20261012
+2026-11-29T13:39:32.6867610Z  * [new branch]        codex/r0017-evidence-20261014 -> origin/codex/r0017-evidence-20261014
+2026-11-29T13:39:32.6868143Z  * [new branch]        codex/r0017-smoke-qualification-20261012 -> origin/codex/r0017-smoke-qualification-20261012
+2026-11-29T13:39:32.6868706Z  * [new branch]        codex/r0018-closure-evidence-20261015 -> origin/codex/r0018-closure-evidence-20261015
+2026-11-29T13:39:32.6869240Z  * [new branch]        codex/r0019-closure-evidence-20261013 -> origin/codex/r0019-closure-evidence-20261013
+2026-11-29T13:39:32.6869846Z  * [new branch]        codex/r001b-closure-evidence-20261012 -> origin/codex/r001b-closure-evidence-20261012
+2026-11-29T13:39:32.6870434Z  * [new branch]        codex/r001c-closure-evidence-20261012 -> origin/codex/r001c-closure-evidence-20261012
+2026-11-29T13:39:32.6871092Z  * [new branch]        codex/r0020-closure-evidence-20261012 -> origin/codex/r0020-closure-evidence-20261012
+2026-11-29T13:39:32.6871577Z  * [new branch]        codex/r0021-evidence-20261016 -> origin/codex/r0021-evidence-20261016
+2026-11-29T13:39:32.6872357Z  * [new branch]        codex/r0021-fields-only-main -> origin/codex/r0021-fields-only-main
+2026-11-29T13:39:32.6872841Z  * [new branch]        codex/r0022-evidence-20261015 -> origin/codex/r0022-evidence-20261015
+2026-11-29T13:39:32.6873314Z  * [new branch]        codex/r0023-closure-evidence-20261012 -> origin/codex/r0023-closure-evidence-20261012
+2026-11-29T13:39:32.6873833Z  * [new branch]        codex/r0024-evidence-20261015 -> origin/codex/r0024-evidence-20261015
+2026-11-29T13:39:32.6874537Z  * [new branch]        codex/r0025-closure-evidence-20261013 -> origin/codex/r0025-closure-evidence-20261013
+2026-11-29T13:39:32.6875103Z  * [new branch]        codex/rlgwo-closure-audit-20261008 -> origin/codex/rlgwo-closure-audit-20261008
+2026-11-29T13:39:32.6875647Z  * [new branch]        codex/rlgwo-continuation-20261013 -> origin/codex/rlgwo-continuation-20261013
+2026-11-29T13:39:32.6876202Z  * [new branch]        integration/rlgwo-r0001-r0025-20261002 -> origin/integration/rlgwo-r0001-r0025-20261002
+2026-11-29T13:39:32.6876791Z  * [new branch]        main                    -> origin/main
+2026-11-29T13:39:32.6877208Z  * [new branch]        preserve/v1-production-snapshot -> origin/preserve/v1-production-snapshot
+2026-11-29T13:39:32.6877710Z  * [new branch]        pro/completion-r002f-a2 -> origin/pro/completion-r002f-a2
+2026-11-29T13:39:32.6878109Z  * [new branch]        pro/completion-r0035    -> origin/pro/completion-r0035
+2026-11-29T13:39:32.6878553Z  * [new branch]        pro/completion-r003f    -> origin/pro/completion-r003f
+2026-11-29T13:39:32.6878977Z  * [new branch]        pro/completion-r0040    -> origin/pro/completion-r0040
+2026-11-29T13:39:32.6879381Z  * [new branch]        pro/integration-four-lane -> origin/pro/integration-four-lane
+2026-11-29T13:39:32.6879913Z  * [new branch]        pro/r0007-explicit-next-event-state-20261106 -> origin/pro/r0007-explicit-next-event-state-20261106
+2026-11-29T13:39:32.6880568Z  * [new branch]        pro/r000b-explicit-weather-withdrawal-20261106 -> origin/pro/r000b-explicit-weather-withdrawal-20261106
+2026-11-29T13:39:32.6881233Z  * [new branch]        pro/r000b-recovery-materialization-20261110 -> origin/pro/r000b-recovery-materialization-20261110
+2026-11-29T13:39:32.6882126Z  * [new branch]        pro/r0013-explicit-discovery-knowledge-20261106 -> origin/pro/r0013-explicit-discovery-knowledge-20261106
+2026-11-29T13:39:32.6882724Z  * [new branch]        pro/r0013-json-lexer-fix-20261112 -> origin/pro/r0013-json-lexer-fix-20261112
+2026-11-29T13:39:32.6883252Z  * [new branch]        pro/r0013-json-lexer-linear-20261112 -> origin/pro/r0013-json-lexer-linear-20261112
+2026-11-29T13:39:32.6883880Z  * [new branch]        pro/r0015-explicit-artifact-transactions-20261106 -> origin/pro/r0015-explicit-artifact-transactions-20261106
+2026-11-29T13:39:32.6884498Z  * [new branch]        pro/r0016-effect-free-preview-20261111 -> origin/pro/r0016-effect-free-preview-20261111
+2026-11-29T13:39:32.6885105Z  * [new branch]        pro/r0016-windows-normal-retry-20261112 -> origin/pro/r0016-windows-normal-retry-20261112
+2026-11-29T13:39:32.6885725Z  * [new branch]        pro/r0017-corrective-windows-qualification-20261107 -> origin/pro/r0017-corrective-windows-qualification-20261107
+2026-11-29T13:39:32.6886706Z  * [new branch]        pro/r0017-explicit-regression-lifecycle-20261106 -> origin/pro/r0017-explicit-regression-lifecycle-20261106
+2026-11-29T13:39:32.6887431Z  * [new branch]        pro/successor-integration-four-lane-20261129 -> origin/pro/successor-integration-four-lane-20261129
+2026-11-29T13:39:32.6888172Z  * [new branch]        pro/successor-r002f-a2-20261129 -> origin/pro/successor-r002f-a2-20261129
+2026-11-29T13:39:32.6888764Z  * [new branch]        pro/successor-r0035-20261129 -> origin/pro/successor-r0035-20261129
+2026-11-29T13:39:32.6889287Z  * [new branch]        pro/successor-r003f-20261129 -> origin/pro/successor-r003f-20261129
+2026-11-29T13:39:32.6889730Z  * [new branch]        pro/successor-r0040-20261129 -> origin/pro/successor-r0040-20261129
+2026-11-29T13:39:32.6890239Z  * [new branch]        pro/successor-source-custody-20261129 -> origin/pro/successor-source-custody-20261129
+2026-11-29T13:39:32.6890798Z  * [new tag]           evidence/r0022-accepted-prayer-8b83df02 -> evidence/r0022-accepted-prayer-8b83df02
+2026-11-29T13:39:32.6892192Z [command]/usr/bin/git rev-parse --verify --quiet 3285c0f35203e9ab55e6bf7506b39f8ecd471c23^{object}
+2026-11-29T13:39:32.6892666Z 3285c0f35203e9ab55e6bf7506b39f8ecd471c23
+2026-11-29T13:39:32.6893396Z ##[endgroup]
+2026-11-29T13:39:32.6893786Z ##[group]Determining the checkout info
+2026-11-29T13:39:32.6894237Z ##[endgroup]
+2026-11-29T13:39:32.6894538Z [command]/usr/bin/git sparse-checkout disable
+2026-11-29T13:39:32.6895253Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-11-29T13:39:32.6896022Z ##[group]Checking out the ref
+2026-11-29T13:39:32.6896506Z [command]/usr/bin/git checkout --progress --force 3285c0f35203e9ab55e6bf7506b39f8ecd471c23
+2026-11-29T13:39:33.9434718Z Updating files:   7% (1342/18486)
+2026-11-29T13:39:34.2566065Z Updating files:   8% (1479/18486)
+2026-11-29T13:39:34.2813764Z Updating files:   9% (1664/18486)
+2026-11-29T13:39:34.3759973Z Updating files:  10% (1849/18486)
+2026-11-29T13:39:34.4344664Z Updating files:  11% (2034/18486)
+2026-11-29T13:39:34.4794787Z Updating files:  12% (2219/18486)
+2026-11-29T13:39:34.5224014Z Updating files:  13% (2404/18486)
+2026-11-29T13:39:34.5855052Z Updating files:  14% (2589/18486)
+2026-11-29T13:39:34.6305118Z Updating files:  15% (2773/18486)
+2026-11-29T13:39:34.6752415Z Updating files:  16% (2958/18486)
+2026-11-29T13:39:34.7023476Z Updating files:  17% (3143/18486)
+2026-11-29T13:39:34.7410377Z Updating files:  17% (3239/18486)
+2026-11-29T13:39:34.8305581Z Updating files:  18% (3328/18486)
+2026-11-29T13:39:34.9168156Z Updating files:  19% (3513/18486)
+2026-11-29T13:39:34.9749267Z Updating files:  20% (3698/18486)
+2026-11-29T13:39:35.0131325Z Updating files:  21% (3883/18486)
+2026-11-29T13:39:35.0580424Z Updating files:  22% (4067/18486)
+2026-11-29T13:39:35.0925136Z Updating files:  23% (4252/18486)
+2026-11-29T13:39:35.1451697Z Updating files:  24% (4437/18486)
+2026-11-29T13:39:35.2114258Z Updating files:  25% (4622/18486)
+2026-11-29T13:39:35.2866493Z Updating files:  26% (4807/18486)
+2026-11-29T13:39:35.3387313Z Updating files:  27% (4992/18486)
+2026-11-29T13:39:35.3755756Z Updating files:  28% (5177/18486)
+2026-11-29T13:39:35.4062578Z Updating files:  29% (5361/18486)
+2026-11-29T13:39:35.4638100Z Updating files:  30% (5546/18486)
+2026-11-29T13:39:35.4987708Z Updating files:  31% (5731/18486)
+2026-11-29T13:39:35.5850192Z Updating files:  32% (5916/18486)
+2026-11-29T13:39:35.7019854Z Updating files:  33% (6101/18486)
+2026-11-29T13:39:35.7020372Z Updating files:  33% (6285/18486)
+2026-11-29T13:39:35.7726360Z Updating files:  34% (6286/18486)
+2026-11-29T13:39:35.8672568Z Updating files:  35% (6471/18486)
+2026-11-29T13:39:35.9444421Z Updating files:  36% (6655/18486)
+2026-11-29T13:39:35.9995736Z Updating files:  37% (6840/18486)
+2026-11-29T13:39:36.0915423Z Updating files:  38% (7025/18486)
+2026-11-29T13:39:36.1757716Z Updating files:  39% (7210/18486)
+2026-11-29T13:39:36.1912825Z Updating files:  40% (7395/18486)
+2026-11-29T13:39:36.2087854Z Updating files:  41% (7580/18486)
+2026-11-29T13:39:36.2294159Z Updating files:  42% (7765/18486)
+2026-11-29T13:39:36.2388804Z Updating files:  43% (7949/18486)
+2026-11-29T13:39:36.2415924Z Updating files:  44% (8134/18486)
+2026-11-29T13:39:36.2442003Z Updating files:  45% (8319/18486)
+2026-11-29T13:39:36.2537556Z Updating files:  46% (8504/18486)
+2026-11-29T13:39:36.2563109Z Updating files:  47% (8689/18486)
+2026-11-29T13:39:36.2588639Z Updating files:  48% (8874/18486)
+2026-11-29T13:39:36.2642875Z Updating files:  49% (9059/18486)
+2026-11-29T13:39:36.2668124Z Updating files:  50% (9243/18486)
+2026-11-29T13:39:36.2707804Z Updating files:  51% (9428/18486)
+2026-11-29T13:39:36.2733483Z Updating files:  52% (9613/18486)
+2026-11-29T13:39:36.2759199Z Updating files:  53% (9798/18486)
+2026-11-29T13:39:36.3087121Z Updating files:  54% (9983/18486)
+2026-11-29T13:39:36.3936277Z Updating files:  55% (10168/18486)
+2026-11-29T13:39:36.4749043Z Updating files:  56% (10353/18486)
+2026-11-29T13:39:36.5115534Z Updating files:  57% (10538/18486)
+2026-11-29T13:39:36.5141691Z Updating files:  58% (10722/18486)
+2026-11-29T13:39:36.5167181Z Updating files:  59% (10907/18486)
+2026-11-29T13:39:36.5192399Z Updating files:  60% (11092/18486)
+2026-11-29T13:39:36.5220126Z Updating files:  61% (11277/18486)
+2026-11-29T13:39:36.5247622Z Updating files:  62% (11462/18486)
+2026-11-29T13:39:36.5277838Z Updating files:  63% (11647/18486)
+2026-11-29T13:39:36.5309511Z Updating files:  64% (11832/18486)
+2026-11-29T13:39:36.5336987Z Updating files:  65% (12016/18486)
+2026-11-29T13:39:36.5364776Z Updating files:  66% (12201/18486)
+2026-11-29T13:39:36.5394028Z Updating files:  67% (12386/18486)
+2026-11-29T13:39:36.5422627Z Updating files:  68% (12571/18486)
+2026-11-29T13:39:36.5452752Z Updating files:  69% (12756/18486)
+2026-11-29T13:39:36.5616570Z Updating files:  70% (12941/18486)
+2026-11-29T13:39:36.5646260Z Updating files:  71% (13126/18486)
+2026-11-29T13:39:36.5705597Z Updating files:  72% (13310/18486)
+2026-11-29T13:39:36.6006678Z Updating files:  73% (13495/18486)
+2026-11-29T13:39:36.6622636Z Updating files:  74% (13680/18486)
+2026-11-29T13:39:36.6753294Z Updating files:  75% (13865/18486)
+2026-11-29T13:39:36.6825317Z Updating files:  76% (14050/18486)
+2026-11-29T13:39:36.6926193Z Updating files:  77% (14235/18486)
+2026-11-29T13:39:36.7019820Z Updating files:  78% (14420/18486)
+2026-11-29T13:39:36.8022685Z Updating files:  78% (14496/18486)
+2026-11-29T13:39:36.8117387Z Updating files:  79% (14604/18486)
+2026-11-29T13:39:36.8417878Z Updating files:  80% (14789/18486)
+2026-11-29T13:39:36.8526071Z Updating files:  81% (14974/18486)
+2026-11-29T13:39:36.8729925Z Updating files:  82% (15159/18486)
+2026-11-29T13:39:36.8809471Z Updating files:  83% (15344/18486)
+2026-11-29T13:39:36.8938750Z Updating files:  84% (15529/18486)
+2026-11-29T13:39:36.9215591Z Updating files:  85% (15714/18486)
+2026-11-29T13:39:36.9530884Z Updating files:  86% (15898/18486)
+2026-11-29T13:39:37.0092270Z Updating files:  87% (16083/18486)
+2026-11-29T13:39:37.0204672Z Updating files:  88% (16268/18486)
+2026-11-29T13:39:37.0310392Z Updating files:  89% (16453/18486)
+2026-11-29T13:39:37.0359983Z Updating files:  90% (16638/18486)
+2026-11-29T13:39:37.0615257Z Updating files:  91% (16823/18486)
+2026-11-29T13:39:37.0694977Z Updating files:  92% (17008/18486)
+2026-11-29T13:39:37.0927277Z Updating files:  93% (17192/18486)
+2026-11-29T13:39:37.5151567Z Updating files:  94% (17377/18486)
+2026-11-29T13:39:37.9802819Z Updating files:  95% (17562/18486)
+2026-11-29T13:39:38.0184073Z Updating files:  95% (17599/18486)
+2026-11-29T13:39:38.0266532Z Updating files:  96% (17747/18486)
+2026-11-29T13:39:38.0397015Z Updating files:  97% (17932/18486)
+2026-11-29T13:39:38.0551465Z Updating files:  98% (18117/18486)
+2026-11-29T13:39:38.2353065Z Updating files:  99% (18302/18486)
+2026-11-29T13:39:38.2353458Z Updating files: 100% (18486/18486)
+2026-11-29T13:39:38.2353842Z Updating files: 100% (18486/18486), done.
+2026-11-29T13:39:38.2513921Z Note: switching to '3285c0f35203e9ab55e6bf7506b39f8ecd471c23'.
+2026-11-29T13:39:38.2514548Z 
+2026-11-29T13:39:38.2515433Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-11-29T13:39:38.2516166Z changes and commit them, and you can discard any commits you make in this
+2026-11-29T13:39:38.2516746Z state without impacting any branches by switching back to a branch.
+2026-11-29T13:39:38.2517133Z 
+2026-11-29T13:39:38.2517342Z If you want to create a new branch to retain commits you create, you may
+2026-11-29T13:39:38.2517911Z do so (now or later) by using -c with the switch command. Example:
+2026-11-29T13:39:38.2518170Z 
+2026-11-29T13:39:38.2518326Z   git switch -c <new-branch-name>
+2026-11-29T13:39:38.2518771Z 
+2026-11-29T13:39:38.2518927Z Or undo this operation with:
+2026-11-29T13:39:38.2519138Z 
+2026-11-29T13:39:38.2519237Z   git switch -
+2026-11-29T13:39:38.2519397Z 
+2026-11-29T13:39:38.2519611Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-11-29T13:39:38.2519949Z 
+2026-11-29T13:39:38.2520292Z HEAD is now at 3285c0f3 Reject incomplete point-PNG row associations and retain hosted evidence
+2026-11-29T13:39:38.2759155Z ##[endgroup]
+2026-11-29T13:39:38.2799521Z [command]/usr/bin/git log -1 --format=%H
+2026-11-29T13:39:38.2825024Z 3285c0f35203e9ab55e6bf7506b39f8ecd471c23
+2026-11-29T13:39:38.2833502Z ##[group]Removing auth
+2026-11-29T13:39:38.2833771Z Removing SSH command configuration
+2026-11-29T13:39:38.2835197Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-29T13:39:38.2861446Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-29T13:39:38.3048880Z Removing HTTP extra header
+2026-11-29T13:39:38.3051749Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-29T13:39:38.3077506Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-29T13:39:38.3253795Z Removing includeIf entries pointing to credentials config files
+2026-11-29T13:39:38.3256252Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-29T13:39:38.3283481Z includeif.gitdir:/home/runner/work/salah_widget/salah_widget/.git.path
+2026-11-29T13:39:38.3284212Z includeif.gitdir:/home/runner/work/salah_widget/salah_widget/.git/worktrees/*.path
+2026-11-29T13:39:38.3284681Z includeif.gitdir:/github/workspace/.git.path
+2026-11-29T13:39:38.3285140Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-29T13:39:38.3290304Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/salah_widget/salah_widget/.git.path
+2026-11-29T13:39:38.3309226Z /home/runner/work/_temp/git-credentials-b9279b86-da13-4261-a337-5a81e964ae51.config
+2026-11-29T13:39:38.3317427Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/salah_widget/salah_widget/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-b9279b86\-da13\-4261\-a337\-5a81e964ae51\.config
+2026-11-29T13:39:38.3348143Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/salah_widget/salah_widget/.git/worktrees/*.path
+2026-11-29T13:39:38.3365538Z /home/runner/work/_temp/git-credentials-b9279b86-da13-4261-a337-5a81e964ae51.config
+2026-11-29T13:39:38.3373879Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/salah_widget/salah_widget/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-b9279b86\-da13\-4261\-a337\-5a81e964ae51\.config
+2026-11-29T13:39:38.3400741Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-11-29T13:39:38.3420056Z /github/runner_temp/git-credentials-b9279b86-da13-4261-a337-5a81e964ae51.config
+2026-11-29T13:39:38.3424370Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-b9279b86\-da13\-4261\-a337\-5a81e964ae51\.config
+2026-11-29T13:39:38.3448387Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-29T13:39:38.3465894Z /github/runner_temp/git-credentials-b9279b86-da13-4261-a337-5a81e964ae51.config
+2026-11-29T13:39:38.3470352Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-b9279b86\-da13\-4261\-a337\-5a81e964ae51\.config
+2026-11-29T13:39:38.3496203Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-29T13:39:38.3669126Z Removing credentials config '/home/runner/work/_temp/git-credentials-b9279b86-da13-4261-a337-5a81e964ae51.config'
+2026-11-29T13:39:38.3675871Z ##[endgroup]
+2026-11-29T13:39:38.3851246Z ##[group]Run actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+2026-11-29T13:39:38.3851634Z with:
+2026-11-29T13:39:38.3851848Z   python-version: 3.11
+2026-11-29T13:39:38.3852509Z   check-latest: false
+2026-11-29T13:39:38.3854301Z   token: ***
+2026-11-29T13:39:38.3854529Z   update-environment: true
+2026-11-29T13:39:38.3854835Z   allow-prereleases: false
+2026-11-29T13:39:38.3855123Z   freethreaded: false
+2026-11-29T13:39:38.3855372Z env:
+2026-11-29T13:39:38.3855629Z   GATE_SHA: 3285c0f35203e9ab55e6bf7506b39f8ecd471c23
+2026-11-29T13:39:38.3855918Z   PYTHONUTF8: 1
+2026-11-29T13:39:38.3856146Z   PYTHONDONTWRITEBYTECODE: 1
+2026-11-29T13:39:38.3856409Z ##[endgroup]
+2026-11-29T13:39:38.4851110Z ##[group]Installed versions
+2026-11-29T13:39:38.7561514Z Successfully set up CPython (3.11.18)
+2026-11-29T13:39:38.7562377Z ##[endgroup]
+2026-11-29T13:39:38.7683204Z ##[group]Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+2026-11-29T13:39:38.7683542Z with:
+2026-11-29T13:39:38.7683793Z   node-version: 24.14.0
+2026-11-29T13:39:38.7684023Z   check-latest: false
+2026-11-29T13:39:38.7685786Z   token: ***
+2026-11-29T13:39:38.7686053Z   package-manager-cache: true
+2026-11-29T13:39:38.7686283Z env:
+2026-11-29T13:39:38.7686547Z   GATE_SHA: 3285c0f35203e9ab55e6bf7506b39f8ecd471c23
+2026-11-29T13:39:38.7686829Z   PYTHONUTF8: 1
+2026-11-29T13:39:38.7687060Z   PYTHONDONTWRITEBYTECODE: 1
+2026-11-29T13:39:38.7687523Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-29T13:39:38.7687919Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-11-29T13:39:38.7688336Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-29T13:39:38.7688688Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-29T13:39:38.7689036Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-29T13:39:38.7689494Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-11-29T13:39:38.7689798Z ##[endgroup]
+2026-11-29T13:39:38.9241293Z Attempting to download 24.14.0...
+2026-11-29T13:39:39.4222895Z Acquiring 24.14.0 - x64 from https://github.com/actions/node-versions/releases/download/24.14.0-22380502845/node-24.14.0-linux-x64.tar.gz
+2026-11-29T13:39:39.9001624Z Extracting ...
+2026-11-29T13:39:39.9139101Z [command]/usr/bin/tar xz --strip 1 --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/c90d41a4-985f-4be7-921f-1adc4245f4f6 -f /home/runner/work/_temp/0ce5ff43-5d4a-4a26-8d28-c5b9f6282ddf
+2026-11-29T13:39:40.9421977Z Adding to the cache ...
+2026-11-29T13:39:42.9424178Z ##[group]Environment details
+2026-11-29T13:39:43.4699017Z node: v24.14.0
+2026-11-29T13:39:43.4699549Z npm: 11.9.0
+2026-11-29T13:39:43.4699779Z yarn: 1.22.22
+2026-11-29T13:39:43.4700297Z ##[endgroup]
+2026-11-29T13:39:43.4827191Z ##[group]Run python -m pip install --disable-pip-version-check --no-deps --only-binary=:all: --require-hashes             -r tools/qualification/gate-requirements.txt
+2026-11-29T13:39:43.4828161Z [36;1mpython -m pip install --disable-pip-version-check --no-deps --only-binary=:all: --require-hashes             -r tools/qualification/gate-requirements.txt[0m
+2026-11-29T13:39:43.7276691Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-29T13:39:43.7277179Z env:
+2026-11-29T13:39:43.7277456Z   GATE_SHA: 3285c0f35203e9ab55e6bf7506b39f8ecd471c23
+2026-11-29T13:39:43.7277764Z   PYTHONUTF8: 1
+2026-11-29T13:39:43.7278053Z   PYTHONDONTWRITEBYTECODE: 1
+2026-11-29T13:39:43.7278371Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-29T13:39:43.7278765Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-11-29T13:39:43.7279149Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-29T13:39:43.7279605Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-29T13:39:43.7279966Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-29T13:39:43.7280310Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-11-29T13:39:43.7280614Z ##[endgroup]
+2026-11-29T13:39:47.7617231Z Collecting numpy==2.3.5 (from -r tools/qualification/gate-requirements.txt (line 6))
+2026-11-29T13:39:47.8053975Z   Downloading numpy-2.3.5-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (16.9 MB)
+2026-11-29T13:39:47.9586351Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 16.9/16.9 MB 171.0 MB/s  0:00:00
+2026-11-29T13:39:48.0499592Z Collecting scipy==1.17.1 (from -r tools/qualification/gate-requirements.txt (line 7))
+2026-11-29T13:39:48.0534351Z   Downloading scipy-1.17.1-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (35.3 MB)
+2026-11-29T13:39:48.1427795Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 35.3/35.3 MB 401.2 MB/s  0:00:00
+2026-11-29T13:39:48.4922986Z Installing collected packages: scipy, numpy
+2026-11-29T13:39:52.3620756Z 
+2026-11-29T13:39:52.3628669Z Successfully installed numpy-2.3.5 scipy-1.17.1
+2026-11-29T13:39:52.4216987Z ##[group]Run export TMP="$RUNNER_TEMP/gate-tmp" TEMP="$RUNNER_TEMP/gate-tmp" TMPDIR="$RUNNER_TEMP/gate-tmp"
+2026-11-29T13:39:52.4217593Z [36;1mexport TMP="$RUNNER_TEMP/gate-tmp" TEMP="$RUNNER_TEMP/gate-tmp" TMPDIR="$RUNNER_TEMP/gate-tmp"[0m
+2026-11-29T13:39:52.4218008Z [36;1mmkdir -p "$TMPDIR"[0m
+2026-11-29T13:39:52.4218371Z [36;1mpython tools/qualification/qualification_gate.py suites --out "$RUNNER_TEMP/gate/suites"[0m
+2026-11-29T13:39:52.4242673Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-29T13:39:52.4243266Z env:
+2026-11-29T13:39:52.4243527Z   GATE_SHA: 3285c0f35203e9ab55e6bf7506b39f8ecd471c23
+2026-11-29T13:39:52.4243818Z   PYTHONUTF8: 1
+2026-11-29T13:39:52.4244097Z   PYTHONDONTWRITEBYTECODE: 1
+2026-11-29T13:39:52.4244401Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-29T13:39:52.4244798Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-11-29T13:39:52.4245257Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-29T13:39:52.4245641Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-29T13:39:52.4245988Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-29T13:39:52.4246367Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-11-29T13:39:52.4246678Z ##[endgroup]
+2026-11-29T13:54:22.9476169Z ##[notice]PASS_WITH_DECLARED_FAILURES (10)
+2026-11-29T13:54:22.9485894Z VERDICT PASS_WITH_DECLARED_FAILURES (10)
+2026-11-29T13:54:22.9609219Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-11-29T13:54:22.9609623Z with:
+2026-11-29T13:54:22.9609904Z   name: gate-suites-3285c0f35203e9ab55e6bf7506b39f8ecd471c23-1
+2026-11-29T13:54:22.9610314Z   path: /home/runner/work/_temp/gate/
+!/home/runner/work/_temp/gate/**/tmp/**
+
+2026-11-29T13:54:22.9610663Z   if-no-files-found: error
+2026-11-29T13:54:22.9610894Z   retention-days: 14
+2026-11-29T13:54:22.9611105Z   compression-level: 6
+2026-11-29T13:54:22.9611342Z   overwrite: false
+2026-11-29T13:54:22.9611592Z   include-hidden-files: false
+2026-11-29T13:54:22.9611827Z env:
+2026-11-29T13:54:22.9612341Z   GATE_SHA: 3285c0f35203e9ab55e6bf7506b39f8ecd471c23
+2026-11-29T13:54:22.9612599Z   PYTHONUTF8: 1
+2026-11-29T13:54:22.9612849Z   PYTHONDONTWRITEBYTECODE: 1
+2026-11-29T13:54:22.9613161Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-29T13:54:22.9613535Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-11-29T13:54:22.9613970Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-29T13:54:22.9614308Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-29T13:54:22.9614650Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-29T13:54:22.9615008Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-11-29T13:54:22.9615308Z ##[endgroup]
+2026-11-29T13:54:23.0916424Z (node:13060) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-11-29T13:54:23.0917157Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-11-29T13:54:23.1536520Z With the provided path, there will be 96 files uploaded
+2026-11-29T13:54:23.1542410Z Artifact name is valid!
+2026-11-29T13:54:23.1543097Z Root directory input is valid!
+2026-11-29T13:54:23.4451167Z Beginning upload of artifact content to blob storage
+2026-11-29T13:54:23.5314767Z (node:13060) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-11-29T13:54:23.5785775Z Uploaded bytes 265302
+2026-11-29T13:54:23.5969491Z Finished uploading artifact content to blob storage!
+2026-11-29T13:54:23.5970298Z SHA256 digest of uploaded artifact zip is 26404305d49342d6f0ce4112d7566656dc6336b874820b2f8b9c74b4955f6b6c
+2026-11-29T13:54:23.5971313Z Finalizing artifact upload
+2026-11-29T13:54:23.8964625Z Artifact gate-suites-3285c0f35203e9ab55e6bf7506b39f8ecd471c23-1.zip successfully finalized. Artifact ID 15313502176
+2026-11-29T13:54:23.8965879Z Artifact gate-suites-3285c0f35203e9ab55e6bf7506b39f8ecd471c23-1 has been successfully uploaded! Final size is 265302 bytes. Artifact ID is 15313502176
+2026-11-29T13:54:23.8970323Z Artifact download URL: https://github.com/theislampill/salah_widget/actions/runs/46268504910/artifacts/15313502176
+2026-11-29T13:54:23.9131544Z Post job cleanup.
+2026-11-29T13:54:24.0106575Z Post job cleanup.
+2026-11-29T13:54:24.1178169Z Post job cleanup.
+2026-11-29T13:54:24.1939741Z [command]/usr/bin/git version
+2026-11-29T13:54:24.1974899Z git version 2.56.1
+2026-11-29T13:54:24.2000120Z Temporarily overriding HOME='/home/runner/work/_temp/174775e8-fe85-4175-b55b-7f73187478b9' before making global git config changes
+2026-11-29T13:54:24.2002980Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-29T13:54:24.2005129Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/salah_widget/salah_widget
+2026-11-29T13:54:24.2033878Z Removing SSH command configuration
+2026-11-29T13:54:24.2038900Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-29T13:54:24.2073262Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-29T13:54:24.2271096Z Removing HTTP extra header
+2026-11-29T13:54:24.2277144Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-29T13:54:24.2305111Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-29T13:54:24.2510898Z Removing includeIf entries pointing to credentials config files
+2026-11-29T13:54:24.2516142Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-29T13:54:24.2547412Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-29T13:54:24.2866508Z Cleaning up orphan processes
+2026-11-29T13:54:24.3232360Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

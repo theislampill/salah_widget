@@ -1,0 +1,171 @@
+{
+  "identity": {
+    "head": "3285c0f35203e9ab55e6bf7506b39f8ecd471c23",
+    "tree": "e61cb9d5147d8c7058de1bb622df1f9413684d3f",
+    "githubSha": "3285c0f35203e9ab55e6bf7506b39f8ecd471c23",
+    "githubRef": "refs/heads/pro/successor-r0040-20261129",
+    "githubEvent": "push",
+    "runId": "46268504910",
+    "runAttempt": "1"
+  },
+  "runnerArgv": [
+    "tools/cp9/run_native_regressions.py",
+    "--output",
+    "/home/runner/work/_temp/gate/suites/runner"
+  ],
+  "runnerExitCode": 3,
+  "seconds": 870.463,
+  "runnerVerdict": "PASS_WITH_DECLARED_FAILURES (10)",
+  "status": "DECLARED",
+  "jobs": {
+    "J2": {
+      "status": "DECLARED",
+      "verdict": "PASS_WITH_DECLARED_FAILURES (9)",
+      "declared": [
+        "R28-L01",
+        "R28-L02",
+        "R28-L03",
+        "R28-L04",
+        "R28-L08",
+        "R28-L09",
+        "R28-L10",
+        "R28-L15",
+        "R28-L16"
+      ],
+      "commands": 57,
+      "notPass": [
+        {
+          "name": "native-test-glob",
+          "status": "PASS_WITH_DECLARED_FAILURES",
+          "reason": "every failure/unexecuted case is an exact ledger entry",
+          "unexpected": {}
+        },
+        {
+          "name": "r0022-lunar-consumers",
+          "status": "PASS_WITH_DECLARED_FAILURES",
+          "reason": "every failure/unexecuted case is an exact ledger entry",
+          "unexpected": {}
+        },
+        {
+          "name": "r001d-mutations",
+          "status": "PASS_WITH_DECLARED_FAILURES",
+          "reason": "every failure/unexecuted case is an exact ledger entry",
+          "unexpected": {}
+        },
+        {
+          "name": "r0022-lunar-consumers-direct",
+          "status": "PASS_WITH_DECLARED_FAILURES",
+          "reason": "every failure/unexecuted case is an exact ledger entry",
+          "unexpected": {}
+        }
+      ]
+    },
+    "J3": {
+      "status": "DECLARED",
+      "verdict": "PASS_WITH_DECLARED_FAILURES (1)",
+      "declared": [
+        "R28-L13"
+      ],
+      "commands": 31,
+      "notPass": [
+        {
+          "name": "vendor-scientific",
+          "status": "PASS_WITH_DECLARED_FAILURES",
+          "reason": "every failure/unexecuted case is an exact ledger entry",
+          "unexpected": {}
+        }
+      ]
+    }
+  },
+  "setupErrors": [],
+  "capabilities": {
+    "symlink-unavailable": false
+  },
+  "conditionalEntries": [
+    {
+      "id": "R28-L12",
+      "command": "py-test_r0007_native_request",
+      "case": "test_main_rejects_a_committed_request_symlink_before_launch (test_r0007_native_request.SelectorMainTests.test_main_rejects_a_committed_request_symlink_before_launch)",
+      "condition": "symlink-unavailable",
+      "conditionHolds": false,
+      "observed": "case passed (entry inert on this host)"
+    },
+    {
+      "id": "R28-L14",
+      "command": "vendor-scientific",
+      "case": "scientific-python: test_symlinks_never_pull_external_bytes_into_archive (cp75_seal_test.SealTests.test_symlinks_never_pull_external_bytes_into_archive)",
+      "condition": "symlink-unavailable",
+      "conditionHolds": false,
+      "observed": "case passed (entry inert on this host)"
+    },
+    {
+      "id": "R28-L17",
+      "command": "native-test-glob",
+      "case": "site: a symlink in _site is an instrument error",
+      "condition": "symlink-unavailable",
+      "conditionHolds": false,
+      "observed": "case passed (entry inert on this host)"
+    }
+  ],
+  "sourceUnchanged": true,
+  "declared": [
+    "R28-L01",
+    "R28-L02",
+    "R28-L03",
+    "R28-L04",
+    "R28-L08",
+    "R28-L09",
+    "R28-L10",
+    "R28-L13",
+    "R28-L15",
+    "R28-L16"
+  ],
+  "acceptedHistory": {
+    "objects": [
+      {
+        "command": "r0018-timetable-contrast",
+        "locator": "ed5e7afbd2fcf7a59050817e2a561bcdbfa9043d:index.html",
+        "available": true
+      },
+      {
+        "command": "r0021-reveal",
+        "locator": "18ff14860ff41c084b1db5f396bb62aa9c22b1be:index.html",
+        "available": true
+      },
+      {
+        "command": "r0022-baseline-balance",
+        "locator": "fd2972ba64225fe9d6848e92497e6d0ed20ea624:index.html",
+        "available": true
+      },
+      {
+        "command": "r0022-baseline-balance",
+        "locator": "8b83df029966c203a503ab217d121c48b8ee6e8a:index.html",
+        "available": true
+      },
+      {
+        "command": "r0022-baseline-balance",
+        "locator": "18ff14860ff41c084b1db5f396bb62aa9c22b1be:index.html",
+        "available": true
+      },
+      {
+        "command": "r0022-baseline-balance",
+        "locator": "f71fef6ccf7e4efcb57b5a26688d2360461a3253:index.html",
+        "available": true
+      },
+      {
+        "command": "r0023-metadata",
+        "locator": "fd2972ba64225fe9d6848e92497e6d0ed20ea624:index.html",
+        "available": true
+      },
+      {
+        "command": "r0023-metadata",
+        "locator": "fd2972ba64225fe9d6848e92497e6d0ed20ea624:config.js",
+        "available": true
+      }
+    ],
+    "missing": []
+  },
+  "verdict": "PASS_WITH_DECLARED_FAILURES (10)",
+  "schema": "salah-qualification-gate/1",
+  "job": "suites"
+}

@@ -1,0 +1,76 @@
+TAP version 13
+# Subtest: health literal empty 404 admits initial and terminal comparison without rewriting the negative
+ok 1 - health literal empty 404 admits initial and terminal comparison without rewriting the negative
+  ---
+  duration_ms: 13.634558
+  type: 'test'
+  ...
+# Subtest: health literal empty 404 retains exact observed responseStatus binding
+ok 2 - health literal empty 404 retains exact observed responseStatus binding
+  ---
+  duration_ms: 3.542402
+  type: 'test'
+  ...
+# Subtest: health literal empty 404 retains exact observed bodySha256 binding
+ok 3 - health literal empty 404 retains exact observed bodySha256 binding
+  ---
+  duration_ms: 3.719107
+  type: 'test'
+  ...
+# Subtest: health literal empty 404 retains exact observed responseMime binding
+ok 4 - health literal empty 404 retains exact observed responseMime binding
+  ---
+  duration_ms: 3.792554
+  type: 'test'
+  ...
+# Subtest: health literal empty 404 allowance rejects product purpose
+ok 5 - health literal empty 404 allowance rejects product purpose
+  ---
+  duration_ms: 1.805441
+  type: 'test'
+  ...
+# Subtest: health literal empty 404 allowance rejects main document
+ok 6 - health literal empty 404 allowance rejects main document
+  ---
+  duration_ms: 2.404705
+  type: 'test'
+  ...
+# Subtest: health literal empty 404 allowance rejects non-main document request
+ok 7 - health literal empty 404 allowance rejects non-main document request
+  ---
+  duration_ms: 3.013132
+  type: 'test'
+  ...
+# Subtest: health literal empty 404 allowance rejects nonempty source
+ok 8 - health literal empty 404 allowance rejects nonempty source
+  ---
+  duration_ms: 4.307809
+  type: 'test'
+  ...
+# Subtest: health literal empty 404 allowance rejects self-consistent wrong empty hash
+ok 9 - health literal empty 404 allowance rejects self-consistent wrong empty hash
+  ---
+  duration_ms: 2.005051
+  type: 'test'
+  ...
+# Subtest: health literal empty 404 cannot satisfy positive applied CSS evidence
+ok 10 - health literal empty 404 cannot satisfy positive applied CSS evidence
+  ---
+  duration_ms: 1.856556
+  type: 'test'
+  ...
+# Subtest: health literal empty 404 allowance does not admit undesignated error statuses or coerced 404
+ok 11 - health literal empty 404 allowance does not admit undesignated error statuses or coerced 404
+  ---
+  duration_ms: 19.880481
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 214.382566

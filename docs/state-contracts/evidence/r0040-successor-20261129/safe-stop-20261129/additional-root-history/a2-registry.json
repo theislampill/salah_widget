@@ -1,0 +1,111 @@
+{
+ "nativeTestGlob": [
+  "tests/r0040-a2-receiving.test.cjs"
+ ],
+ "modules": [
+  {
+   "path": "tools/qa/r0040/lifecycle/r002f-a2/a2-transition/after-cutoff-v7/observer-linux-v7.cjs",
+   "reason": "R0040 A2 V4 after-cutoff Node child of the bound capture recipe, excluded from direct portable execution."
+  },
+  {
+   "path": "tools/qa/r0040/lifecycle/r002f-a2/a2-transition/after-cutoff-v7/optics-sidecar-v7.cjs",
+   "reason": "R0040 A2 V4 after-cutoff optics source guard and sidecar imported by its case observer."
+  },
+  {
+   "path": "tools/qa/r0040/lifecycle/r002f-a2/a2-transition/after-cutoff-v7/decode-mask-v6.py",
+   "reason": "R0040 A2 V4 after-cutoff decoder child invoked by its adjacent optics sidecar."
+  },
+  {
+   "path": "tools/qa/r0040/lifecycle/r002f-a2/a2-transition/before-cutoff-early-v5/observer-linux-early-v5.cjs",
+   "reason": "R0040 A2 V4 before-cutoff Node child of the bound capture recipe, excluded from direct portable execution."
+  },
+  {
+   "path": "tools/qa/r0040/lifecycle/r002f-a2/a2-transition/before-cutoff-early-v5/optics-sidecar-early-v5.cjs",
+   "reason": "R0040 A2 V4 before-cutoff optics source guard and sidecar imported by its case observer."
+  },
+  {
+   "path": "tools/qa/r0040/lifecycle/r002f-a2/a2-transition/before-cutoff-early-v5/decode-mask-v6.py",
+   "reason": "R0040 A2 V4 before-cutoff decoder child invoked by its adjacent optics sidecar."
+  },
+  {
+   "path": "tools/qa/r0040/lifecycle/r002f-a2/a2-transition/webkit-with-local-libs.sh",
+   "reason": "R0040 A2 V4 executable WPE loader shim passed to Playwright by both bound capture recipes, with no independent acquisition role."
+  }
+ ],
+ "exclusions": [
+  {
+   "path": "tools/qa/r0040/lifecycle/r002f-a2/a2-transition/after-cutoff-v7/run-capture-v7.py",
+   "reason": "Received historical Linux x64 headless WPE after-cutoff capture wrapper. Acquisition requires a separately admitted 82-asset runtime, WPE recipe and shared PIDfd/host reservation adapter.",
+   "owner": "R0040",
+   "recipe": {
+    "argv": [
+     "python3",
+     "tools/qa/r0040/lifecycle/r002f-a2/a2-transition/after-cutoff-v7/run-capture-v7.py",
+     "<fresh-label>",
+     "<absolute immutable runtime>",
+     "<late-equal-after-cutoff|late-equal-after-cutoff-reduced>",
+     "--capture-root",
+     "<absolute existing external capture root>",
+     "--playwright-package",
+     "<absolute admitted Playwright package>",
+     "--browser-cache",
+     "<absolute admitted browser cache>",
+     "--webkit-root",
+     "<absolute admitted WebKit MiniBrowser WPE root>",
+     "--webkit-library-dir",
+     "<absolute admitted WebKit support-library root>"
+    ],
+    "protocol": "Reference capture argv for the admitted R0040 caller. Wrapper records terminal.json, chain.done, logs and case outputs. Scope is stepped Linux WPE diagnostics, with 300-second child bound and a separately established shared process guard."
+   }
+  },
+  {
+   "path": "tools/qa/r0040/lifecycle/r002f-a2/a2-transition/before-cutoff-early-v5/run-capture-early-v5.py",
+   "reason": "Received historical Linux x64 headless WPE before-cutoff capture wrapper. Acquisition requires a separately admitted 82-asset runtime, WPE recipe and shared PIDfd/host reservation adapter.",
+   "owner": "R0040",
+   "recipe": {
+    "argv": [
+     "python3",
+     "tools/qa/r0040/lifecycle/r002f-a2/a2-transition/before-cutoff-early-v5/run-capture-early-v5.py",
+     "<fresh-label>",
+     "<absolute immutable runtime>",
+     "<late-equal-rain|late-equal-rain-reduced>",
+     "--capture-root",
+     "<absolute existing external capture root>",
+     "--playwright-package",
+     "<absolute admitted Playwright package>",
+     "--browser-cache",
+     "<absolute admitted browser cache>",
+     "--webkit-root",
+     "<absolute admitted WebKit MiniBrowser WPE root>",
+     "--webkit-library-dir",
+     "<absolute admitted WebKit support-library root>"
+    ],
+    "protocol": "Reference capture argv for the admitted R0040 caller. Wrapper records terminal.json, chain.done, logs and case outputs. Scope is stepped Linux WPE diagnostics, with 300-second child bound and a separately established shared process guard."
+   }
+  },
+  {
+   "path": "tools/qa/r0040/lifecycle/r002f-a2/a2-transition/score-linux-capture-v7.py",
+   "reason": "R0040 A2 V4 scope-bound offline scorer requiring authenticated Linux WPE capture outputs, original observer identity and exact matching runtime, with Python NumPy/Pillow.",
+   "owner": "R0040",
+   "recipe": {
+    "argv": [
+     "python3",
+     "tools/qa/r0040/lifecycle/r002f-a2/a2-transition/score-linux-capture-v7.py",
+     "<authenticated capture directory>",
+     "<fresh score directory>",
+     "--observer",
+     "<observer matching terminal SHA-256>",
+     "--runner",
+     "<matching capture wrapper>",
+     "--runtime",
+     "<exact immutable runtime>",
+     "--frames-root",
+     "<authenticated frame root>",
+     "--browser-wrapper",
+     "<matching browser shim>"
+    ],
+    "protocol": "Capture and relocation identity checks, complete 81-frame/80-pair whole-card S1 and retained batch/case statuses. Original strict 3.0 ceiling, Linux/headless scope and original incomplete handling apply."
+   }
+  }
+ ]
+}

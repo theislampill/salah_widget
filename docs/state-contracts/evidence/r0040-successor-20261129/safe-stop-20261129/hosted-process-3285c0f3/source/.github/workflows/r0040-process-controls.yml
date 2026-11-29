@@ -1,0 +1,192 @@
+name: R0040 Linux process controls
+
+# Successor-lane synthetic Python process evidence, separate from the registered
+# qualification gate and every browser/native/physical/human acceptance gate.
+# Exclude this lane-only workflow from the combined engineering union.
+on:
+  push:
+    branches: ['pro/successor-r0040-20261129']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: r0040-process-${{ github.sha }}
+  cancel-in-progress: false
+
+env:
+  SUBJECT_SHA: ${{ github.sha }}
+  PYTHONUTF8: '1'
+  PYTHONDONTWRITEBYTECODE: '1'
+
+jobs:
+  process-controls:
+    name: Five Linux process controls (Python only)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        timeout-minutes: 5
+        with:
+          ref: ${{ env.SUBJECT_SHA }}
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/workflows/r0040-process-controls.yml
+            /tools/qa/r0040/capability/pidfd-supervisor.py
+            /tools/qa/r0040/capability/test_pidfd_supervisor.py
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        timeout-minutes: 5
+        with:
+          python-version: '3.11'
+      - name: Run and retain the exact process-control attempt
+        timeout-minutes: 3
+        shell: bash
+        run: |
+          python -B - <<'PY'
+          from datetime import datetime, timezone
+          import hashlib, json, os, platform, re, stat, subprocess, sys, time
+          from pathlib import Path
+
+          root = Path.cwd()
+          out = Path(os.environ['RUNNER_TEMP']) / 'r0040-process-controls'
+          out.mkdir()
+          controls = out / 'controls'
+          source_dir = out / 'source'
+          source_dir.mkdir()
+          workflow = '.github/workflows/r0040-process-controls.yml'
+          pins = {
+              'tools/qa/r0040/capability/pidfd-supervisor.py':
+                  '7acf335ed825b583bd5a761174cfaa7ee406deabb35356ff9a3ad539723b1a37',
+              'tools/qa/r0040/capability/test_pidfd_supervisor.py':
+                  '9a26b61600c01e7d348317a48fd2c044b2f91944fdf4fc317b9376499114dfce',
+          }
+          sha = lambda raw: hashlib.sha256(raw).hexdigest()
+          argv = [sys.executable, '-B', 'tools/qa/r0040/capability/test_pidfd_supervisor.py']
+          receipt = {
+              'schema': 'r0040-hosted-process-controls/1',
+              'scope': 'Five Python/Linux instrument controls only; no browser, Node-clock, product, native, physical or human qualification.',
+              'subjectSha': os.environ['SUBJECT_SHA'],
+              'runId': os.environ['GITHUB_RUN_ID'],
+              'runAttempt': os.environ['GITHUB_RUN_ATTEMPT'],
+              'job': os.environ['GITHUB_JOB'],
+              'startedUtc': datetime.now(timezone.utc).isoformat(),
+              'pythonVersion': sys.version,
+              'pythonExecutable': str(Path(sys.executable).resolve()),
+              'platform': platform.platform(),
+              'argv': argv,
+              'cwd': str(root),
+              'environment': {'R0040_SUPERVISOR_TEST_OUTPUT': str(controls)},
+              'outerTimeoutSeconds': 55,
+              'verdict': 'INCOMPLETE',
+              'testExitCode': None,
+              'timedOut': False,
+              'sourceBefore': {},
+              'sourceAfter': {},
+              'failures': [],
+          }
+          stdout = stderr = b''
+          began = time.monotonic()
+          try:
+              head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+              if head != receipt['subjectSha']:
+                  raise ValueError('Checkout head differs from push subject')
+              receipt['tree'] = subprocess.check_output(['git', 'rev-parse', 'HEAD^{tree}'], text=True).strip()
+              for relative in [*pins, workflow]:
+                  raw = (root / relative).read_bytes()
+                  original = subprocess.check_output(['git', 'show', head + ':' + relative])
+                  if raw != original or (relative in pins and sha(raw) != pins[relative]):
+                      raise ValueError('Reviewed source or Git bytes differ: ' + relative)
+                  receipt['sourceBefore'][relative] = {'bytes': len(raw), 'sha256': sha(raw)}
+                  target = source_dir / relative
+                  target.parent.mkdir(parents=True, exist_ok=True)
+                  target.write_bytes(raw)
+              namespace = {}
+              for name in ('time', 'time_for_children', 'pid', 'mnt', 'user', 'net'):
+                  try:
+                      namespace[name] = {'target': os.readlink('/proc/self/ns/' + name)}
+                  except OSError as error:
+                      namespace[name] = {'error': type(error).__name__, 'errno': error.errno}
+              receipt['namespacePreflight'] = namespace
+              (out / 'invocation.json').write_text(json.dumps(receipt, indent=2) + '\n')
+              try:
+                  result = subprocess.run(
+                      argv, cwd=root, env={**os.environ, 'R0040_SUPERVISOR_TEST_OUTPUT': str(controls)},
+                      capture_output=True, timeout=55)
+                  stdout, stderr = result.stdout, result.stderr
+                  receipt['testExitCode'] = result.returncode
+              except subprocess.TimeoutExpired as error:
+                  stdout, stderr = error.stdout or b'', error.stderr or b''
+                  receipt['timedOut'] = True
+                  receipt['failures'].append({'stage': 'test', 'type': 'OuterTimeout',
+                                              'cleanupEstablished': False})
+              text = stderr.decode('utf-8', 'replace')
+              summaries = re.findall(r'^Ran (\d+) tests in [0-9.]+s$', text, re.M)
+              receipt['testMethods'] = int(summaries[0]) if len(summaries) == 1 else None
+              final_ok = bool(re.search(r'^Ran 5 tests in [0-9.]+s\n\nOK\s*\Z', text, re.M))
+              contradictory = bool(re.search(r'^(?:FAILED\b|ERROR:|FAIL:)', text, re.M))
+              single_ok = len(re.findall(r'^OK$', text, re.M)) == 1
+              if receipt['timedOut']:
+                  receipt['verdict'] = 'INCOMPLETE'
+              elif receipt['testMethods'] != 5:
+                  receipt['failures'].append({'stage': 'test', 'type': 'MissingExactFiveCaseTerminal'})
+              elif receipt['testExitCode'] != 0:
+                  receipt['verdict'] = 'FAIL'
+              elif final_ok and single_ok and not contradictory and not re.search(
+                      r'skipped|expected failures|unexpected successes', text, re.I):
+                  receipt['verdict'] = 'PASS'
+              else:
+                  receipt['failures'].append({'stage': 'test', 'type': 'MissingExactFiveCaseTerminal'})
+          except Exception as error:
+              receipt['failures'].append({'stage': 'hosted-control', 'type': type(error).__name__,
+                                          'message': str(error)[:1000]})
+              receipt['verdict'] = 'INCOMPLETE'
+          finally:
+              for relative in [*pins, workflow]:
+                  try:
+                      raw = (root / relative).read_bytes()
+                      receipt['sourceAfter'][relative] = {'bytes': len(raw), 'sha256': sha(raw)}
+                  except OSError as error:
+                      receipt['sourceAfter'][relative] = {'error': type(error).__name__}
+              receipt['sourceUnchanged'] = (len(receipt['sourceBefore']) == 3
+                  and receipt['sourceBefore'] == receipt['sourceAfter'])
+              if not receipt['sourceUnchanged']:
+                  receipt['verdict'] = 'INCOMPLETE'
+                  receipt['failures'].append({'stage': 'source', 'type': 'SourceIdentityIncompleteOrChanged'})
+              (out / 'unittest.stdout').write_bytes(stdout)
+              (out / 'unittest.stderr').write_bytes(stderr)
+              receipt['stdoutSha256'], receipt['stderrSha256'] = sha(stdout), sha(stderr)
+              receipt['elapsedSeconds'] = time.monotonic() - began
+              receipt['finishedUtc'] = datetime.now(timezone.utc).isoformat()
+              (out / 'receipt.json').write_text(json.dumps(receipt, indent=2) + '\n')
+              files = []
+              for member in sorted(out.rglob('*')):
+                  mode = member.lstat().st_mode
+                  if stat.S_ISDIR(mode):
+                      continue
+                  if not stat.S_ISREG(mode):
+                      raise ValueError('Nonregular artifact cannot be silently omitted')
+                  raw = member.read_bytes()
+                  files.append({'path': member.relative_to(out).as_posix(),
+                                'bytes': len(raw), 'sha256': sha(raw)})
+              (out / 'ARTIFACT-MANIFEST.json').write_text(json.dumps({
+                  'schema': 'r0040-hosted-process-artifacts/1',
+                  'subjectSha': receipt['subjectSha'], 'files': files,
+                  'selfManifestExcluded': True}, indent=2) + '\n')
+          print('R0040_PROCESS_CONTROL_VERDICT', receipt['verdict'], flush=True)
+          print(json.dumps({'testMethods': receipt.get('testMethods'),
+                            'exitCode': receipt['testExitCode'], 'timedOut': receipt['timedOut'],
+                            'sourceUnchanged': receipt['sourceUnchanged']}), flush=True)
+          raise SystemExit(0 if receipt['verdict'] == 'PASS' else 1)
+          PY
+      - name: Retain the complete attempt, including failures
+        if: always()
+        timeout-minutes: 5
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: r0040-process-${{ env.SUBJECT_SHA }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/r0040-process-controls/
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 14

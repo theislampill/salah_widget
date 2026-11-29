@@ -1,0 +1,354 @@
+{
+  "schema": "r0040-independent-hosted-process-receiving/1",
+  "verified": true,
+  "disposition": "PASS_FOR_EXACT_FIVE_PYTHON_INSTRUMENT_CONTROLS",
+  "reviewer": {
+    "identity": "/root/review_caller",
+    "continuingContext": true,
+    "freshConversation": false,
+    "workflowOrSupervisorOrTestAuthor": false,
+    "priorPublicationDraftAuthoringIsRuntimeReceiving": false,
+    "reducerReuse": "Same reviewer own prior offline reducer only; all current origin, source and runtime bytes independently acquired",
+    "otherReceiverGuidance": "Prior transport technique only; no new other-receiver verdict or report consumed"
+  },
+  "subject": {
+    "commit": "3285c0f35203e9ab55e6bf7506b39f8ecd471c23",
+    "tree": "e61cb9d5147d8c7058de1bb622df1f9413684d3f",
+    "parent": "ded80791c548ebd19c4e9700a90b656791887192",
+    "runId": 46268504782,
+    "attempt": 1,
+    "jobId": 141363838341,
+    "event": "push"
+  },
+  "artifact": {
+    "id": 15312384336,
+    "name": "r0040-process-3285c0f35203e9ab55e6bf7506b39f8ecd471c23-1",
+    "bytes": 30512,
+    "sha256": "12588b8a6abed460158f49bd0596b7701a34f6cade257711f491bad84e25e818",
+    "members": 29,
+    "manifestEntries": 28,
+    "manifestSelfExcluded": true,
+    "uncompressedBytes": 85861,
+    "hiddenWorkflowReceived": true,
+    "crcVerified": true,
+    "originatingJobUploadDigestMatches": true
+  },
+  "sourcePins": {
+    ".github/workflows/r0040-process-controls.yml": {
+      "bytes": 9973,
+      "sha256": "ab3ac9093527eea58907b6d56f3f08f5d1dcb6049183767a5d27003b3aefb766"
+    },
+    "tools/qa/r0040/capability/pidfd-supervisor.py": {
+      "bytes": 35749,
+      "sha256": "7acf335ed825b583bd5a761174cfaa7ee406deabb35356ff9a3ad539723b1a37"
+    },
+    "tools/qa/r0040/capability/test_pidfd_supervisor.py": {
+      "bytes": 13365,
+      "sha256": "9a26b61600c01e7d348317a48fd2c044b2f91944fdf4fc317b9376499114dfce"
+    }
+  },
+  "execution": {
+    "pythonVersion": "3.11.18 (main, Oct 26 2026, 02:48:34) [GCC 13.3.0]",
+    "pythonExecutable": "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3.11",
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "argv": [
+      "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python",
+      "-B",
+      "tools/qa/r0040/capability/test_pidfd_supervisor.py"
+    ],
+    "cwd": "/home/runner/work/salah_widget/salah_widget",
+    "startedUtc": "2026-11-29T13:38:19.626685+00:00",
+    "finishedUtc": "2026-11-29T13:38:21.751600+00:00",
+    "testMethods": [
+      "test_detached_browser_group_killed_without_touching_existing_child",
+      "test_initial_witness_binds_live_processes_and_original_files",
+      "test_malformed_lease_does_not_interrupt_process_census",
+      "test_reused_pid_start_identity_is_not_equal",
+      "test_vanished_or_reused_group_cannot_trigger_numeric_signal"
+    ],
+    "testCount": 5,
+    "methodPasses": 5,
+    "skips": 0,
+    "exitCode": 0,
+    "unittestSeconds": 1.377,
+    "outerSeconds": 2.123108406,
+    "sourceUnchanged": true,
+    "namespacePreflight": {
+      "time": {
+        "target": "time:[4026531834]"
+      },
+      "time_for_children": {
+        "target": "time:[4026531834]"
+      },
+      "pid": {
+        "target": "pid:[4026531836]"
+      },
+      "mnt": {
+        "target": "mnt:[4026531832]"
+      },
+      "user": {
+        "target": "user:[4026531837]"
+      },
+      "net": {
+        "target": "net:[4026531833]"
+      }
+    }
+  },
+  "cases": [
+    {
+      "method": "test_detached_browser_group_killed_without_touching_existing_child",
+      "class": "REAL_SYNTHETIC_PYTHON_TREE_EXPECTED_DEADLINE_NEGATIVE",
+      "cleanTerminal": false,
+      "deadlineExceeded": true,
+      "cleanupIntervention": true,
+      "ownedPids": [
+        2240,
+        2241,
+        2242
+      ],
+      "remainingOwnedProcesses": [],
+      "sentinelEvidence": "Pinned executed test asserts preexisting sentinel survives; sentinel PID is not separately retained"
+    },
+    {
+      "method": "test_initial_witness_binds_live_processes_and_original_files",
+      "class": "REAL_SYNTHETIC_PYTHON_ROLES_NORMAL_TERMINAL",
+      "cleanTerminal": true,
+      "supervisorPid": 2238,
+      "driver": {
+        "pid": 2244,
+        "ppid": 2238,
+        "pgid": 2244,
+        "sid": 2244,
+        "startTicks": "2881",
+        "bootId": "5cc9553e-0890-4f72-99df-954352e58d79",
+        "executable": "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3.11"
+      },
+      "browserRole": {
+        "pid": 2245,
+        "ppid": 2244,
+        "pgid": 2244,
+        "sid": 2244,
+        "startTicks": "2883",
+        "bootId": "5cc9553e-0890-4f72-99df-954352e58d79",
+        "executable": "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3.11"
+      },
+      "initialWitness": {
+        "path": "/home/runner/work/_temp/r0040-process-controls/controls/initial-witness/journal/initial-witness.json",
+        "bytes": 1727,
+        "sha256": "4c1e161092b71b35d71a4cf124f697018f7647374f7b13adb3afded9f1df821a"
+      },
+      "initialLease": {
+        "path": "/home/runner/work/_temp/r0040-process-controls/controls/initial-witness/journal/initial-lease.json",
+        "bytes": 454,
+        "sha256": "d601944f170b8c14ed9205029a7b8b9192a6bf8ea4e58589aca71204615101a6"
+      },
+      "finalLease": {
+        "bytes": 453,
+        "sha256": "fae80ca7fda5f060193d1fcefc792f712b6c9dc1b87986a00d033aa42167fa60"
+      },
+      "clockId": "linux:CLOCK_MONOTONIC:5cc9553e-0890-4f72-99df-954352e58d79:time:[4026531834]",
+      "startedMonotonicSeconds": 28.815887062,
+      "budgetSeconds": 8,
+      "integerWindow": [
+        28816,
+        36815
+      ],
+      "witnessSampleMonotonicSeconds": 28.926160074,
+      "driverReadMonotonicSeconds": 28.950398945,
+      "remainingOwnedProcesses": []
+    },
+    {
+      "method": "test_malformed_lease_does_not_interrupt_process_census",
+      "class": "MALFORMED_LEASE_CENSUS_CONTROL",
+      "rawLease": "[] followed by newline",
+      "evidence": "Pinned executed test asserts MalformedLeaseObject and continuing dictionary census; raw malformed lease and empty events retained"
+    },
+    {
+      "method": "test_reused_pid_start_identity_is_not_equal",
+      "class": "PURE_PROCESS_IDENTITY_PREDICATE",
+      "evidence": "Pinned executed assertions compare equal/reused start identity; no real PID reuse is claimed"
+    },
+    {
+      "method": "test_vanished_or_reused_group_cannot_trigger_numeric_signal",
+      "class": "MOCKED_VANISHED_OR_REUSED_IDENTITY_NO_SIGNAL",
+      "observations": [
+        {
+          "scenario": "vanished",
+          "numericGroupSignals": 0,
+          "numericPidSignals": 0,
+          "pidfdSignals": 0
+        },
+        {
+          "scenario": "reused",
+          "numericGroupSignals": 0,
+          "numericPidSignals": 0,
+          "pidfdSignals": 0
+        }
+      ]
+    }
+  ],
+  "checks": [
+    "Exact run, attempt, commit/tree, originating job and complete artifact census joined",
+    "Complete original ZIP/API/origin digest agreement, CRC and exact 29-member/28-entry manifest census; hidden workflow present",
+    "Exact source before/after, initial invocation, actual five named unittest terminals/exit/no skips, fresh-output source requirement",
+    "Original witness/lease/owner bytes, two role identities and retention times, original clock window, driver read and normal terminal cleanup joined",
+    "Detached-tree expected deadline/intervention negative, exact PID-fd signal/reap population and empty terminal censuses retained",
+    "Malformed-input and mocked no-signal records match their executed methods; pure identity predicate has no invented process record"
+  ],
+  "memberCensus": [
+    {
+      "path": "ARTIFACT-MANIFEST.json",
+      "bytes": 5076,
+      "sha256": "092c6cc4756f57ded2e0043ecec0d2127dd5dc3ad0f88fa13b79204ec3a411f9"
+    },
+    {
+      "path": "controls/detached-group/driver.py",
+      "bytes": 586,
+      "sha256": "9cfd5671d81555dbe05940131e0b0ebd481a95ae396cc04a979ea7085d364bcf"
+    },
+    {
+      "path": "controls/detached-group/grandchild-pid.txt",
+      "bytes": 4,
+      "sha256": "49fdfc988e29f9ff8c710f68a3309da08a789dc79e1914f7ad62829cc76a7302"
+    },
+    {
+      "path": "controls/detached-group/journal/driver.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "controls/detached-group/journal/driver.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "controls/detached-group/journal/ownership-events.jsonl",
+      "bytes": 2989,
+      "sha256": "9e0f1ab4b8e9cc25b25338f1929428a6bb5345bbcfb4d4deef960d49f3d66afd"
+    },
+    {
+      "path": "controls/detached-group/journal/supervision.json",
+      "bytes": 2872,
+      "sha256": "d2f6d729c3845451c6e38d5308c8cf40778ed4198b8adaff408522fe0e196afe"
+    },
+    {
+      "path": "controls/detached-group/lease.json",
+      "bytes": 20,
+      "sha256": "af542699a5f022050a54ba40a08ce3afd4c3731c762ad60b5640979a9bfbbcab"
+    },
+    {
+      "path": "controls/initial-witness/driver-observed-witness.json",
+      "bytes": 350,
+      "sha256": "8bd8de26db286dcbf89939708fe77cb34dd3363e0a2f50779d90cd3311eb5b2c"
+    },
+    {
+      "path": "controls/initial-witness/driver.py",
+      "bytes": 1796,
+      "sha256": "bd391ff89e641fed2ddbbcedc3175ca5f4c8113a84c5fc369f44f15ac6f60f4b"
+    },
+    {
+      "path": "controls/initial-witness/journal/driver.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "controls/initial-witness/journal/driver.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "controls/initial-witness/journal/initial-lease.json",
+      "bytes": 454,
+      "sha256": "d601944f170b8c14ed9205029a7b8b9192a6bf8ea4e58589aca71204615101a6"
+    },
+    {
+      "path": "controls/initial-witness/journal/initial-witness.json",
+      "bytes": 1727,
+      "sha256": "4c1e161092b71b35d71a4cf124f697018f7647374f7b13adb3afded9f1df821a"
+    },
+    {
+      "path": "controls/initial-witness/journal/ownership-events.jsonl",
+      "bytes": 1510,
+      "sha256": "96b9b1b7c313453e6446b7eb7878005157d08f847373c1ebe5ccdacee54aabab"
+    },
+    {
+      "path": "controls/initial-witness/journal/supervision.json",
+      "bytes": 2784,
+      "sha256": "724b0ecebbf2eee73a4315711970e8e7d9f0eecf5ee5fcee8f9e9826aa57f759"
+    },
+    {
+      "path": "controls/initial-witness/lease.json",
+      "bytes": 453,
+      "sha256": "fae80ca7fda5f060193d1fcefc792f712b6c9dc1b87986a00d033aa42167fa60"
+    },
+    {
+      "path": "controls/initial-witness/synthetic-lock/owner.txt",
+      "bytes": 78,
+      "sha256": "85cb1b9196d48385623268e333559c698afcc94880c847120b96bf668d7b2e63"
+    },
+    {
+      "path": "controls/malformed-lease/lease.json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "path": "controls/malformed-lease/ownership-events.jsonl",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "controls/stale-group-race/ownership-events.jsonl",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "controls/stale-group-race/probe.json",
+      "bytes": 333,
+      "sha256": "80a8998369557867896a5f6d527e9b14854cd55d335177183faa40dd299980a7"
+    },
+    {
+      "path": "invocation.json",
+      "bytes": 2002,
+      "sha256": "e76a4f97718ec0331ecfb35876ffb155a10add8c25af8ca4c791318a698eb60b"
+    },
+    {
+      "path": "receipt.json",
+      "bytes": 2804,
+      "sha256": "649c9a155fc7a6ea10b579445cc2b6c4462b2150c16deb4ecba1d6c2a631c533"
+    },
+    {
+      "path": "source/.github/workflows/r0040-process-controls.yml",
+      "bytes": 9973,
+      "sha256": "ab3ac9093527eea58907b6d56f3f08f5d1dcb6049183767a5d27003b3aefb766"
+    },
+    {
+      "path": "source/tools/qa/r0040/capability/pidfd-supervisor.py",
+      "bytes": 35749,
+      "sha256": "7acf335ed825b583bd5a761174cfaa7ee406deabb35356ff9a3ad539723b1a37"
+    },
+    {
+      "path": "source/tools/qa/r0040/capability/test_pidfd_supervisor.py",
+      "bytes": 13365,
+      "sha256": "9a26b61600c01e7d348317a48fd2c044b2f91944fdf4fc317b9376499114dfce"
+    },
+    {
+      "path": "unittest.stderr",
+      "bytes": 933,
+      "sha256": "f8c9b948e1e72f9e6377bc88a4a206327f297266e80238685b866944a23e44e6"
+    },
+    {
+      "path": "unittest.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "limits": [
+    "Five executed instrument test methods are not five clean process acquisitions.",
+    "Two scenarios used actual fresh Python process trees; the remaining cases are parser/predicate/mocked controls.",
+    "Both initial-witness roles use Python; the owner directory is a synthetic fixture, not a genuine shared browser reservation.",
+    "No browser, canonical caller admission, Node-clock equivalence, product, native, physical or human qualification.",
+    "Job log hash binds connector-decoded UTF-8, not an original raw-log ZIP; original artifact and unittest streams are byte-retained.",
+    "Receiver reads historical records offline, does not inspect now-dead descriptors/processes, and reruns no process or peer code.",
+    "The prior ded80791 hosted result and local 4 PASS / 1 FAIL are separate observations; no result is transferred or rewritten."
+  ]
+}

@@ -1,0 +1,185 @@
+{
+  "schema": "R003F/new-firefox-health-fixture/1",
+  "identity": "r003f-health-source-control-20261129",
+  "origin": "http://127.0.0.1:43991",
+  "nativeQualified": false,
+  "expectedTotal": {
+    "loopback": 10,
+    "external": 1
+  },
+  "pages": [
+    {
+      "id": "new-health-1",
+      "url": "http://127.0.0.1:43991/index.html?health=1",
+      "documentSha256": "5437cda20148a1f877a19a8920d585dd067dc79699ed184ae02fbc142aaf4ae5",
+      "requests": [
+        {
+          "url": "http://127.0.0.1:43991/index.html?health=1",
+          "method": "GET",
+          "resourceType": "document",
+          "status": 200,
+          "mime": "text/html",
+          "body": "<!doctype html><meta charset=\"utf-8\"><title>R003F new health 1</title><link rel=\"stylesheet\" href=\"/real-sky/native-sky.css\"><div id=\"r003f-health\">fixture</div><script>window.__r003fHealthMarkers=[];</script><script src=\"/config.js\"></script><script src=\"/real-sky/native-sky.js\"></script><script src=\"/real-sky/native-data.js\"></script><script>fetch(\"https://r003f-health.invalid/declared-negative\").catch(()=>{});</script>\n",
+          "bytes": 426,
+          "sha256": "5437cda20148a1f877a19a8920d585dd067dc79699ed184ae02fbc142aaf4ae5",
+          "routeDisposition": "fulfill-local",
+          "terminal": "requestfinished"
+        },
+        {
+          "url": "http://127.0.0.1:43991/config.js",
+          "method": "GET",
+          "resourceType": "script",
+          "status": 200,
+          "mime": "text/javascript",
+          "body": "window.__r003fHealthMarkers.push('config');\n",
+          "bytes": 44,
+          "sha256": "bcb0f939e637a2a1798c989f367b8bf7b19254f4ed4da273f7745da392503042",
+          "routeDisposition": "fulfill-local",
+          "terminal": "requestfinished"
+        },
+        {
+          "url": "http://127.0.0.1:43991/real-sky/native-sky.css",
+          "method": "GET",
+          "resourceType": "stylesheet",
+          "status": 200,
+          "mime": "text/css",
+          "body": "#r003f-health { position: absolute; left: 3px; top: 4px; }\n",
+          "bytes": 59,
+          "sha256": "c546ce2fd7b8ecea5f7754916b95fc0f294a980c019bf07ee5bb92d6b65cf67f",
+          "routeDisposition": "fulfill-local",
+          "terminal": "requestfinished"
+        },
+        {
+          "url": "http://127.0.0.1:43991/real-sky/native-sky.js",
+          "method": "GET",
+          "resourceType": "script",
+          "status": 200,
+          "mime": "text/javascript",
+          "body": "window.__r003fHealthMarkers.push('native'); throw new Error('R003F_EXPECTED_HEALTH_ERROR');\n",
+          "bytes": 92,
+          "sha256": "31e5be8e72497bb0ccad8fdac50eff4148e6abc6d896c82ebd29f9dbc3b66b71",
+          "routeDisposition": "fulfill-local",
+          "terminal": "requestfinished"
+        },
+        {
+          "url": "http://127.0.0.1:43991/real-sky/native-data.js",
+          "method": "GET",
+          "resourceType": "script",
+          "status": 404,
+          "mime": "text/javascript",
+          "body": "",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "routeDisposition": "fulfill-local",
+          "terminal": "requestfinished"
+        },
+        {
+          "url": "https://r003f-health.invalid/declared-negative",
+          "method": "GET",
+          "resourceType": "fetch",
+          "status": null,
+          "mime": null,
+          "body": null,
+          "bytes": 0,
+          "sha256": null,
+          "routeDisposition": "abort-declared",
+          "terminal": "requestfailed"
+        }
+      ],
+      "markers": [
+        "config",
+        "native"
+      ],
+      "pageErrors": [
+        "R003F_EXPECTED_HEALTH_ERROR"
+      ],
+      "style": {
+        "selector": "#r003f-health",
+        "position": "absolute",
+        "left": "3px",
+        "top": "4px"
+      }
+    },
+    {
+      "id": "new-health-2",
+      "url": "http://127.0.0.1:43991/index.html?health=2",
+      "documentSha256": "5806a7ffcffaa56e84329f0531aba5cfe372179c19d837fddadea8b5068ace32",
+      "requests": [
+        {
+          "url": "http://127.0.0.1:43991/index.html?health=2",
+          "method": "GET",
+          "resourceType": "document",
+          "status": 200,
+          "mime": "text/html",
+          "body": "<!doctype html><meta charset=\"utf-8\"><title>R003F new health 2</title><link rel=\"stylesheet\" href=\"/real-sky/native-sky.css\"><div id=\"r003f-health\">fixture</div><script>window.__r003fHealthMarkers=[];</script><script src=\"/config.js\"></script><script src=\"/real-sky/native-sky.js\"></script><script src=\"/real-sky/native-data.js\"></script>\n",
+          "bytes": 339,
+          "sha256": "5806a7ffcffaa56e84329f0531aba5cfe372179c19d837fddadea8b5068ace32",
+          "routeDisposition": "fulfill-local",
+          "terminal": "requestfinished"
+        },
+        {
+          "url": "http://127.0.0.1:43991/config.js",
+          "method": "GET",
+          "resourceType": "script",
+          "status": 200,
+          "mime": "text/javascript",
+          "body": "window.__r003fHealthMarkers.push('config');\n",
+          "bytes": 44,
+          "sha256": "bcb0f939e637a2a1798c989f367b8bf7b19254f4ed4da273f7745da392503042",
+          "routeDisposition": "fulfill-local",
+          "terminal": "requestfinished"
+        },
+        {
+          "url": "http://127.0.0.1:43991/real-sky/native-sky.css",
+          "method": "GET",
+          "resourceType": "stylesheet",
+          "status": 200,
+          "mime": "text/css",
+          "body": "#r003f-health { position: absolute; left: 3px; top: 4px; }\n",
+          "bytes": 59,
+          "sha256": "c546ce2fd7b8ecea5f7754916b95fc0f294a980c019bf07ee5bb92d6b65cf67f",
+          "routeDisposition": "fulfill-local",
+          "terminal": "requestfinished"
+        },
+        {
+          "url": "http://127.0.0.1:43991/real-sky/native-sky.js",
+          "method": "GET",
+          "resourceType": "script",
+          "status": 200,
+          "mime": "text/javascript",
+          "body": "window.__r003fHealthMarkers.push('native'); throw new Error('R003F_EXPECTED_HEALTH_ERROR');\n",
+          "bytes": 92,
+          "sha256": "31e5be8e72497bb0ccad8fdac50eff4148e6abc6d896c82ebd29f9dbc3b66b71",
+          "routeDisposition": "fulfill-local",
+          "terminal": "requestfinished"
+        },
+        {
+          "url": "http://127.0.0.1:43991/real-sky/native-data.js",
+          "method": "GET",
+          "resourceType": "script",
+          "status": 200,
+          "mime": "text/javascript",
+          "body": "window.__r003fHealthMarkers.push('data');\n",
+          "bytes": 42,
+          "sha256": "5c9982733d7326fe6a5625053216350f166847440c3f6bc3953cfdc5600f2f69",
+          "routeDisposition": "fulfill-local",
+          "terminal": "requestfinished"
+        }
+      ],
+      "markers": [
+        "config",
+        "native",
+        "data"
+      ],
+      "pageErrors": [
+        "R003F_EXPECTED_HEALTH_ERROR"
+      ],
+      "style": {
+        "selector": "#r003f-health",
+        "position": "absolute",
+        "left": "3px",
+        "top": "4px"
+      }
+    }
+  ]
+}

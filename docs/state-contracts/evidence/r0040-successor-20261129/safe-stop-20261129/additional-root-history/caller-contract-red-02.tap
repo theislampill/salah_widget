@@ -1,0 +1,1787 @@
+TAP version 13
+# Subtest: exact chromium fixture validates only the prototype contract
+not ok 1 - exact chromium fixture validates only the prototype contract
+  ---
+  duration_ms: 22.482789
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:145:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:148:14)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: exact firefox fixture validates only the prototype contract
+not ok 2 - exact firefox fixture validates only the prototype contract
+  ---
+  duration_ms: 9.77522
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:145:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:148:14)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: exact webkit fixture validates only the prototype contract
+not ok 3 - exact webkit fixture validates only the prototype contract
+  ---
+  duration_ms: 4.490654
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:145:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:148:14)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: independent trusted expectations and terminal witness inventory are mandatory
+ok 4 - independent trusted expectations and terminal witness inventory are mandatory
+  ---
+  duration_ms: 4.949904
+  type: 'test'
+  ...
+# Subtest: fails closed on empty source inventory
+ok 5 - fails closed on empty source inventory
+  ---
+  duration_ms: 3.448389
+  type: 'test'
+  ...
+# Subtest: fails closed on duplicate source identity
+ok 6 - fails closed on duplicate source identity
+  ---
+  duration_ms: 1.166425
+  type: 'test'
+  ...
+# Subtest: fails closed on traversal source path
+ok 7 - fails closed on traversal source path
+  ---
+  duration_ms: 4.565276
+  type: 'test'
+  ...
+# Subtest: fails closed on unexpected engine
+not ok 8 - fails closed on unexpected engine
+  ---
+  duration_ms: 1.371911
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:199:3'
+  failureType: 'testCodeFailure'
+  error: 'expected diagnostic containing caller.engine; got [{"kind":"schema","path":"expected.caller.driverArgv","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.caller.cwd","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.termGraceMs","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.killVerificationMs","code":"UNKNOWN_FIELD"}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rejected (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:140:3)
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:200:45)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: fails closed on string viewport width
+not ok 9 - fails closed on string viewport width
+  ---
+  duration_ms: 2.106081
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:199:3'
+  failureType: 'testCodeFailure'
+  error: 'expected diagnostic containing caller.viewport.width; got [{"kind":"schema","path":"expected.caller.driverArgv","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.caller.cwd","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.termGraceMs","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.killVerificationMs","code":"UNKNOWN_FIELD"}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rejected (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:140:3)
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:200:45)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: fails closed on empty browser arguments
+not ok 10 - fails closed on empty browser arguments
+  ---
+  duration_ms: 2.181417
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:199:3'
+  failureType: 'testCodeFailure'
+  error: 'expected diagnostic containing caller.argv; got [{"kind":"schema","path":"expected.caller.driverArgv","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.caller.cwd","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.termGraceMs","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.killVerificationMs","code":"UNKNOWN_FIELD"}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rejected (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:140:3)
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:200:45)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: fails closed on wrong argv executable
+not ok 11 - fails closed on wrong argv executable
+  ---
+  duration_ms: 1.07446
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:199:3'
+  failureType: 'testCodeFailure'
+  error: 'expected diagnostic containing caller.argv; got [{"kind":"schema","path":"expected.caller.driverArgv","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.caller.cwd","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.termGraceMs","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.killVerificationMs","code":"UNKNOWN_FIELD"}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rejected (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:140:3)
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:200:45)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: fails closed on wrong driver invocation
+ok 12 - fails closed on wrong driver invocation
+  ---
+  duration_ms: 1.040365
+  type: 'test'
+  ...
+# Subtest: fails closed on empty driver invocation
+ok 13 - fails closed on empty driver invocation
+  ---
+  duration_ms: 1.668953
+  type: 'test'
+  ...
+# Subtest: fails closed on relative working directory
+ok 14 - fails closed on relative working directory
+  ---
+  duration_ms: 0.865054
+  type: 'test'
+  ...
+# Subtest: fails closed on source not in inventory
+not ok 15 - fails closed on source not in inventory
+  ---
+  duration_ms: 0.917618
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:199:3'
+  failureType: 'testCodeFailure'
+  error: 'expected diagnostic containing routes; got [{"kind":"schema","path":"expected.caller.driverArgv","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.caller.cwd","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.termGraceMs","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.killVerificationMs","code":"UNKNOWN_FIELD"}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rejected (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:140:3)
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:200:45)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: fails closed on wrong source hash
+not ok 16 - fails closed on wrong source hash
+  ---
+  duration_ms: 0.915204
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:199:3'
+  failureType: 'testCodeFailure'
+  error: 'expected diagnostic containing routes; got [{"kind":"schema","path":"expected.caller.driverArgv","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.caller.cwd","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.termGraceMs","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.killVerificationMs","code":"UNKNOWN_FIELD"}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rejected (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:140:3)
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:200:45)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: fails closed on empty product CSS expectations
+ok 17 - fails closed on empty product CSS expectations
+  ---
+  duration_ms: 0.911961
+  type: 'test'
+  ...
+# Subtest: fails closed on empty matched-rule expectation
+ok 18 - fails closed on empty matched-rule expectation
+  ---
+  duration_ms: 1.126894
+  type: 'test'
+  ...
+# Subtest: fails closed on empty placement expectation
+ok 19 - fails closed on empty placement expectation
+  ---
+  duration_ms: 0.762434
+  type: 'test'
+  ...
+# Subtest: fails closed on disabled expected CSSOM
+ok 20 - fails closed on disabled expected CSSOM
+  ---
+  duration_ms: 1.169074
+  type: 'test'
+  ...
+# Subtest: fails closed on wrong stylesheet source
+not ok 21 - fails closed on wrong stylesheet source
+  ---
+  duration_ms: 1.105672
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:199:3'
+  failureType: 'testCodeFailure'
+  error: 'expected diagnostic containing appliedCss; got [{"kind":"schema","path":"expected.caller.driverArgv","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.caller.cwd","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.termGraceMs","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.killVerificationMs","code":"UNKNOWN_FIELD"}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rejected (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:140:3)
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:200:45)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: fails closed on wrong supervisor pin
+not ok 22 - fails closed on wrong supervisor pin
+  ---
+  duration_ms: 1.065509
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:199:3'
+  failureType: 'testCodeFailure'
+  error: 'expected diagnostic containing supervisorSha256; got [{"kind":"schema","path":"expected.caller.driverArgv","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.caller.cwd","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.termGraceMs","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.killVerificationMs","code":"UNKNOWN_FIELD"}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rejected (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:140:3)
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:200:45)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: fails closed on private lock substitute
+not ok 23 - fails closed on private lock substitute
+  ---
+  duration_ms: 1.252486
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:199:3'
+  failureType: 'testCodeFailure'
+  error: 'expected diagnostic containing commonLock; got [{"kind":"schema","path":"expected.caller.driverArgv","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.caller.cwd","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.termGraceMs","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.killVerificationMs","code":"UNKNOWN_FIELD"}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rejected (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:140:3)
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:200:45)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: fails closed on wrong owner file path
+not ok 24 - fails closed on wrong owner file path
+  ---
+  duration_ms: 1.002077
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:199:3'
+  failureType: 'testCodeFailure'
+  error: 'expected diagnostic containing ownerFile; got [{"kind":"schema","path":"expected.caller.driverArgv","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.caller.cwd","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.termGraceMs","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.killVerificationMs","code":"UNKNOWN_FIELD"}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rejected (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:140:3)
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:200:45)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: fails closed on missing PID-fd binding
+not ok 25 - fails closed on missing PID-fd binding
+  ---
+  duration_ms: 0.968218
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:199:3'
+  failureType: 'testCodeFailure'
+  error: 'expected diagnostic containing pidFdWitness; got [{"kind":"schema","path":"expected.caller.driverArgv","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.caller.cwd","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.termGraceMs","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.killVerificationMs","code":"UNKNOWN_FIELD"}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rejected (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:140:3)
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:200:45)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: fails closed on changed cleanup grace
+ok 26 - fails closed on changed cleanup grace
+  ---
+  duration_ms: 0.850834
+  type: 'test'
+  ...
+# Subtest: fails closed on changed kill verification window
+ok 27 - fails closed on changed kill verification window
+  ---
+  duration_ms: 1.701505
+  type: 'test'
+  ...
+# Subtest: fails closed on numeric start ticks
+not ok 28 - fails closed on numeric start ticks
+  ---
+  duration_ms: 3.100104
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:199:3'
+  failureType: 'testCodeFailure'
+  error: 'expected diagnostic containing startTicks; got [{"kind":"schema","path":"expected.caller.driverArgv","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.caller.cwd","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.termGraceMs","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.killVerificationMs","code":"UNKNOWN_FIELD"}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rejected (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:140:3)
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:200:45)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: fails closed on wrong browser parent
+not ok 29 - fails closed on wrong browser parent
+  ---
+  duration_ms: 1.682766
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:199:3'
+  failureType: 'testCodeFailure'
+  error: 'expected diagnostic containing browser.ppid; got [{"kind":"schema","path":"expected.caller.driverArgv","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.caller.cwd","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.termGraceMs","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.killVerificationMs","code":"UNKNOWN_FIELD"}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rejected (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:140:3)
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:200:45)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: fails closed on duplicate document identity
+not ok 30 - fails closed on duplicate document identity
+  ---
+  duration_ms: 2.964849
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:199:3'
+  failureType: 'testCodeFailure'
+  error: 'expected diagnostic containing documents; got [{"kind":"schema","path":"expected.caller.driverArgv","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.caller.cwd","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.termGraceMs","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.killVerificationMs","code":"UNKNOWN_FIELD"}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rejected (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:140:3)
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:200:45)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: fails closed on empty document population
+ok 31 - fails closed on empty document population
+  ---
+  duration_ms: 0.616373
+  type: 'test'
+  ...
+# Subtest: initial gate blocks continuation for another engine
+ok 32 - initial gate blocks continuation for another engine
+  ---
+  duration_ms: 2.436439
+  type: 'test'
+  ...
+# Subtest: initial gate blocks continuation for another executable hash
+ok 33 - initial gate blocks continuation for another executable hash
+  ---
+  duration_ms: 3.897018
+  type: 'test'
+  ...
+# Subtest: initial gate blocks continuation for another launch argument
+ok 34 - initial gate blocks continuation for another launch argument
+  ---
+  duration_ms: 2.328839
+  type: 'test'
+  ...
+# Subtest: initial gate blocks continuation for another driver argument
+ok 35 - initial gate blocks continuation for another driver argument
+  ---
+  duration_ms: 1.364963
+  type: 'test'
+  ...
+# Subtest: initial gate blocks continuation for source byte drift
+not ok 36 - initial gate blocks continuation for source byte drift
+  ---
+  duration_ms: 4.057762
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:227:3'
+  failureType: 'testCodeFailure'
+  error: 'expected diagnostic containing source; got [{"kind":"schema","path":"expected.caller.driverArgv","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.caller.cwd","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.termGraceMs","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.killVerificationMs","code":"UNKNOWN_FIELD"}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rejected (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:140:3)
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:229:5)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: initial gate blocks continuation for wrong document URL
+not ok 37 - initial gate blocks continuation for wrong document URL
+  ---
+  duration_ms: 1.230121
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:227:3'
+  failureType: 'testCodeFailure'
+  error: 'expected diagnostic containing document.url; got [{"kind":"schema","path":"expected.caller.driverArgv","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.caller.cwd","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.termGraceMs","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.killVerificationMs","code":"UNKNOWN_FIELD"}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rejected (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:140:3)
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:229:5)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: initial gate blocks continuation for wrong served document bytes
+not ok 38 - initial gate blocks continuation for wrong served document bytes
+  ---
+  duration_ms: 3.535233
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:227:3'
+  failureType: 'testCodeFailure'
+  error: 'expected diagnostic containing requests; got [{"kind":"schema","path":"expected.caller.driverArgv","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.caller.cwd","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.termGraceMs","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.killVerificationMs","code":"UNKNOWN_FIELD"}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rejected (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:140:3)
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:229:5)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: initial gate blocks continuation for wrong served CSS MIME
+not ok 39 - initial gate blocks continuation for wrong served CSS MIME
+  ---
+  duration_ms: 1.512105
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:227:3'
+  failureType: 'testCodeFailure'
+  error: 'expected diagnostic containing requests; got [{"kind":"schema","path":"expected.caller.driverArgv","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.caller.cwd","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.termGraceMs","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.killVerificationMs","code":"UNKNOWN_FIELD"}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rejected (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:140:3)
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:229:5)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: initial gate blocks continuation for missing actual response MIME
+not ok 40 - initial gate blocks continuation for missing actual response MIME
+  ---
+  duration_ms: 2.36201
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:227:3'
+  failureType: 'testCodeFailure'
+  error: 'expected diagnostic containing responseMime; got [{"kind":"schema","path":"expected.caller.driverArgv","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.caller.cwd","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.termGraceMs","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.killVerificationMs","code":"UNKNOWN_FIELD"}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rejected (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:140:3)
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:229:5)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: initial gate blocks continuation for unexpected blocked request
+not ok 41 - initial gate blocks continuation for unexpected blocked request
+  ---
+  duration_ms: 0.77482
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:227:3'
+  failureType: 'testCodeFailure'
+  error: 'expected diagnostic containing requests; got [{"kind":"schema","path":"expected.caller.driverArgv","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.caller.cwd","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.termGraceMs","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.killVerificationMs","code":"UNKNOWN_FIELD"}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rejected (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:140:3)
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:229:5)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: initial gate blocks continuation for wrong blocked URL
+not ok 42 - initial gate blocks continuation for wrong blocked URL
+  ---
+  duration_ms: 1.44599
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:227:3'
+  failureType: 'testCodeFailure'
+  error: 'expected diagnostic containing requests; got [{"kind":"schema","path":"expected.caller.driverArgv","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.caller.cwd","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.termGraceMs","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.killVerificationMs","code":"UNKNOWN_FIELD"}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rejected (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:140:3)
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:229:5)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: initial gate blocks continuation for served route aborted
+not ok 43 - initial gate blocks continuation for served route aborted
+  ---
+  duration_ms: 0.93727
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:227:3'
+  failureType: 'testCodeFailure'
+  error: 'expected diagnostic containing requests; got [{"kind":"schema","path":"expected.caller.driverArgv","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.caller.cwd","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.termGraceMs","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.killVerificationMs","code":"UNKNOWN_FIELD"}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rejected (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:140:3)
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:229:5)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: initial gate blocks continuation for abort invented response
+not ok 44 - initial gate blocks continuation for abort invented response
+  ---
+  duration_ms: 1.772329
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:227:3'
+  failureType: 'testCodeFailure'
+  error: 'expected diagnostic containing requests; got [{"kind":"schema","path":"expected.caller.driverArgv","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.caller.cwd","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.termGraceMs","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.killVerificationMs","code":"UNKNOWN_FIELD"}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rejected (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:140:3)
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:229:5)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: initial gate blocks continuation for missing required route
+not ok 45 - initial gate blocks continuation for missing required route
+  ---
+  duration_ms: 2.752512
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:227:3'
+  failureType: 'testCodeFailure'
+  error: 'expected diagnostic containing requests; got [{"kind":"schema","path":"expected.caller.driverArgv","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.caller.cwd","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.termGraceMs","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.killVerificationMs","code":"UNKNOWN_FIELD"}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rejected (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:140:3)
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:229:5)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: initial gate blocks continuation for extra declared attempt
+not ok 46 - initial gate blocks continuation for extra declared attempt
+  ---
+  duration_ms: 0.92299
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:227:3'
+  failureType: 'testCodeFailure'
+  error: 'expected diagnostic containing requests; got [{"kind":"schema","path":"expected.caller.driverArgv","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.caller.cwd","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.termGraceMs","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.killVerificationMs","code":"UNKNOWN_FIELD"}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rejected (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:140:3)
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:229:5)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: initial gate blocks continuation for duplicate request identity
+not ok 47 - initial gate blocks continuation for duplicate request identity
+  ---
+  duration_ms: 1.616328
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:227:3'
+  failureType: 'testCodeFailure'
+  error: 'expected diagnostic containing requests; got [{"kind":"schema","path":"expected.caller.driverArgv","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.caller.cwd","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.termGraceMs","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.killVerificationMs","code":"UNKNOWN_FIELD"}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rejected (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:140:3)
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:229:5)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: initial gate blocks continuation for replaced lease boot identity
+ok 48 - initial gate blocks continuation for replaced lease boot identity
+  ---
+  duration_ms: 3.701471
+  type: 'test'
+  ...
+# Subtest: initial gate blocks continuation for reused browser PID
+ok 49 - initial gate blocks continuation for reused browser PID
+  ---
+  duration_ms: 4.644034
+  type: 'test'
+  ...
+# Subtest: route observation order may interleave but exact attempt counts remain required
+not ok 50 - route observation order may interleave but exact attempt counts remain required
+  ---
+  duration_ms: 1.531031
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:233:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:235:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: complete disabled CSSOM negative evidence stays intact but is not admitted
+not ok 51 - complete disabled CSSOM negative evidence stays intact but is not admitted
+  ---
+  duration_ms: 2.70134
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:246:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:249:12)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: complete no matched rules negative evidence stays intact but is not admitted
+not ok 52 - complete no matched rules negative evidence stays intact but is not admitted
+  ---
+  duration_ms: 1.986271
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:246:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:249:12)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: complete no observed stylesheets negative evidence stays intact but is not admitted
+not ok 53 - complete no observed stylesheets negative evidence stays intact but is not admitted
+  ---
+  duration_ms: 0.745571
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:246:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:249:12)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: complete wrong computed style negative evidence stays intact but is not admitted
+not ok 54 - complete wrong computed style negative evidence stays intact but is not admitted
+  ---
+  duration_ms: 2.189557
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:246:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:249:12)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: complete zero-size product negative evidence stays intact but is not admitted
+not ok 55 - complete zero-size product negative evidence stays intact but is not admitted
+  ---
+  duration_ms: 2.989859
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:246:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:249:12)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: complete moved product negative evidence stays intact but is not admitted
+not ok 56 - complete moved product negative evidence stays intact but is not admitted
+  ---
+  duration_ms: 2.444626
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:246:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:249:12)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: health may omit CSS only through its own exact purpose-specific expectation
+not ok 57 - health may omit CSS only through its own exact purpose-specific expectation
+  ---
+  duration_ms: 2.273484
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:254:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:261:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: inline CSS binds to containing document bytes and stable source-order index
+not ok 58 - inline CSS binds to containing document bytes and stable source-order index
+  ---
+  duration_ms: 1.154643
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:265:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:273:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: CSS source identity drift fails evidence integrity, independently of styling negatives
+not ok 59 - CSS source identity drift fails evidence integrity, independently of styling negatives
+  ---
+  duration_ms: 0.765503
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:278:1'
+  failureType: 'testCodeFailure'
+  error: 'expected diagnostic containing appliedCss; got [{"kind":"schema","path":"expected.caller.driverArgv","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.caller.cwd","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.termGraceMs","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.killVerificationMs","code":"UNKNOWN_FIELD"}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rejected (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:140:3)
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:283:3)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: authority admits the inclusive boundary and honest first-ineligible observation
+not ok 60 - authority admits the inclusive boundary and honest first-ineligible observation
+  ---
+  duration_ms: 2.701299
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:286:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:290:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: authority identity rejects renewed original receipt timestamp
+not ok 61 - authority identity rejects renewed original receipt timestamp
+  ---
+  duration_ms: 2.595695
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:302:3'
+  failureType: 'testCodeFailure'
+  error: 'expected diagnostic containing authority.original; got [{"kind":"schema","path":"expected.caller.driverArgv","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.caller.cwd","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.termGraceMs","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.killVerificationMs","code":"UNKNOWN_FIELD"}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rejected (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:140:3)
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:303:45)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: authority identity rejects extended expected TTL
+ok 62 - authority identity rejects extended expected TTL
+  ---
+  duration_ms: 0.652685
+  type: 'test'
+  ...
+# Subtest: authority identity rejects extended expected cutoff
+ok 63 - authority identity rejects extended expected cutoff
+  ---
+  duration_ms: 2.370074
+  type: 'test'
+  ...
+# Subtest: authority identity rejects logical clock changed
+not ok 64 - authority identity rejects logical clock changed
+  ---
+  duration_ms: 3.308122
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:302:3'
+  failureType: 'testCodeFailure'
+  error: 'expected diagnostic containing authority.original; got [{"kind":"schema","path":"expected.caller.driverArgv","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.caller.cwd","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.termGraceMs","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.killVerificationMs","code":"UNKNOWN_FIELD"}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rejected (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:140:3)
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:303:45)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: authority identity rejects noninteger logical time
+not ok 65 - authority identity rejects noninteger logical time
+  ---
+  duration_ms: 0.800839
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:302:3'
+  failureType: 'testCodeFailure'
+  error: 'expected diagnostic containing logicalNowMs; got [{"kind":"schema","path":"expected.caller.driverArgv","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.caller.cwd","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.termGraceMs","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.killVerificationMs","code":"UNKNOWN_FIELD"}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rejected (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:140:3)
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:303:45)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: authority identity rejects unsafe expiry arithmetic
+ok 66 - authority identity rejects unsafe expiry arithmetic
+  ---
+  duration_ms: 0.973211
+  type: 'test'
+  ...
+# Subtest: false post-expiry authority claims are retained negative observations
+not ok 67 - false post-expiry authority claims are retained negative observations
+  ---
+  duration_ms: 1.266183
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:307:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:312:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: pre-expiry eligibility does not force product precipitation permission
+not ok 68 - pre-expiry eligibility does not force product precipitation permission
+  ---
+  duration_ms: 0.832501
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:316:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:318:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: logical observation time may not reverse across the ordered population
+not ok 69 - logical observation time may not reverse across the ordered population
+  ---
+  duration_ms: 1.310079
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:321:1'
+  failureType: 'testCodeFailure'
+  error: 'expected diagnostic containing logicalNowMs; got [{"kind":"schema","path":"expected.caller.driverArgv","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.caller.cwd","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.termGraceMs","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.killVerificationMs","code":"UNKNOWN_FIELD"}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rejected (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:140:3)
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:326:3)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: terminal rejects changed source after execution
+not ok 70 - terminal rejects changed source after execution
+  ---
+  duration_ms: 1.246854
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:353:3'
+  failureType: 'testCodeFailure'
+  error: 'expected diagnostic containing sourceAfter; got [{"kind":"schema","path":"expected.caller.driverArgv","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.caller.cwd","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.termGraceMs","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.killVerificationMs","code":"UNKNOWN_FIELD"}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rejected (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:140:3)
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:354:45)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: terminal rejects changed caller after execution
+not ok 71 - terminal rejects changed caller after execution
+  ---
+  duration_ms: 0.924293
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:353:3'
+  failureType: 'testCodeFailure'
+  error: 'expected diagnostic containing callerAfter; got [{"kind":"schema","path":"expected.caller.driverArgv","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.caller.cwd","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.termGraceMs","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.killVerificationMs","code":"UNKNOWN_FIELD"}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rejected (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:140:3)
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:354:45)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: terminal rejects omitted first document
+not ok 72 - terminal rejects omitted first document
+  ---
+  duration_ms: 0.727702
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:353:3'
+  failureType: 'testCodeFailure'
+  error: 'expected diagnostic containing documents; got [{"kind":"schema","path":"expected.caller.driverArgv","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.caller.cwd","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.termGraceMs","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.killVerificationMs","code":"UNKNOWN_FIELD"}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rejected (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:140:3)
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:354:45)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: terminal rejects reordered documents
+not ok 73 - terminal rejects reordered documents
+  ---
+  duration_ms: 0.922671
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:353:3'
+  failureType: 'testCodeFailure'
+  error: 'expected diagnostic containing documents; got [{"kind":"schema","path":"expected.caller.driverArgv","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.caller.cwd","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.termGraceMs","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.killVerificationMs","code":"UNKNOWN_FIELD"}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rejected (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:140:3)
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:354:45)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: terminal rejects missing final source inventory
+not ok 74 - terminal rejects missing final source inventory
+  ---
+  duration_ms: 1.100271
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:353:3'
+  failureType: 'testCodeFailure'
+  error: 'expected diagnostic containing sourceAfter; got [{"kind":"schema","path":"expected.caller.driverArgv","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.caller.cwd","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.termGraceMs","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.killVerificationMs","code":"UNKNOWN_FIELD"}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rejected (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:140:3)
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:354:45)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: terminal rejects missing lease witness
+not ok 75 - terminal rejects missing lease witness
+  ---
+  duration_ms: 0.981045
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:353:3'
+  failureType: 'testCodeFailure'
+  error: 'expected diagnostic containing witnesses; got [{"kind":"schema","path":"expected.caller.driverArgv","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.caller.cwd","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.termGraceMs","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.killVerificationMs","code":"UNKNOWN_FIELD"}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rejected (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:140:3)
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:354:45)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: terminal rejects untrusted terminal witness
+not ok 76 - terminal rejects untrusted terminal witness
+  ---
+  duration_ms: 0.928258
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:353:3'
+  failureType: 'testCodeFailure'
+  error: 'expected diagnostic containing witnesses; got [{"kind":"schema","path":"expected.caller.driverArgv","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.caller.cwd","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.termGraceMs","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.killVerificationMs","code":"UNKNOWN_FIELD"}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rejected (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:140:3)
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:354:45)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: terminal rejects lease not released
+not ok 77 - terminal rejects lease not released
+  ---
+  duration_ms: 1.461914
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:353:3'
+  failureType: 'testCodeFailure'
+  error: 'expected diagnostic containing leaseReleased; got [{"kind":"schema","path":"expected.caller.driverArgv","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.caller.cwd","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.termGraceMs","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.killVerificationMs","code":"UNKNOWN_FIELD"}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rejected (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:140:3)
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:354:45)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: terminal rejects lock not released
+not ok 78 - terminal rejects lock not released
+  ---
+  duration_ms: 1.632149
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:353:3'
+  failureType: 'testCodeFailure'
+  error: 'expected diagnostic containing lockReleased; got [{"kind":"schema","path":"expected.caller.driverArgv","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.caller.cwd","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.termGraceMs","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.killVerificationMs","code":"UNKNOWN_FIELD"}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rejected (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:140:3)
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:354:45)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: terminal rejects owner changed
+not ok 79 - terminal rejects owner changed
+  ---
+  duration_ms: 1.307033
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:353:3'
+  failureType: 'testCodeFailure'
+  error: 'expected diagnostic containing commonLock; got [{"kind":"schema","path":"expected.caller.driverArgv","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.caller.cwd","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.termGraceMs","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.killVerificationMs","code":"UNKNOWN_FIELD"}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rejected (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:140:3)
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:354:45)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: terminal rejects string exit status
+not ok 80 - terminal rejects string exit status
+  ---
+  duration_ms: 1.331818
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:353:3'
+  failureType: 'testCodeFailure'
+  error: 'expected diagnostic containing browserExitCode; got [{"kind":"schema","path":"expected.caller.driverArgv","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.caller.cwd","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.termGraceMs","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.killVerificationMs","code":"UNKNOWN_FIELD"}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rejected (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:140:3)
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:354:45)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: terminal rejects nonzero exit status
+not ok 81 - terminal rejects nonzero exit status
+  ---
+  duration_ms: 1.98845
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:353:3'
+  failureType: 'testCodeFailure'
+  error: 'expected diagnostic containing driverExitCode; got [{"kind":"schema","path":"expected.caller.driverArgv","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.caller.cwd","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.termGraceMs","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.killVerificationMs","code":"UNKNOWN_FIELD"}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rejected (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:140:3)
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:354:45)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: terminal rejects killed browser
+not ok 82 - terminal rejects killed browser
+  ---
+  duration_ms: 2.443814
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:353:3'
+  failureType: 'testCodeFailure'
+  error: 'expected diagnostic containing browserSignal; got [{"kind":"schema","path":"expected.caller.driverArgv","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.caller.cwd","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.termGraceMs","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.killVerificationMs","code":"UNKNOWN_FIELD"}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rejected (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:140:3)
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:354:45)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: terminal rejects cleanup intervention
+not ok 83 - terminal rejects cleanup intervention
+  ---
+  duration_ms: 0.899576
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:353:3'
+  failureType: 'testCodeFailure'
+  error: 'expected diagnostic containing cleanupIntervention; got [{"kind":"schema","path":"expected.caller.driverArgv","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.caller.cwd","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.termGraceMs","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.killVerificationMs","code":"UNKNOWN_FIELD"}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rejected (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:140:3)
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:354:45)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: terminal rejects failed lease parse
+not ok 84 - terminal rejects failed lease parse
+  ---
+  duration_ms: 0.907429
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:353:3'
+  failureType: 'testCodeFailure'
+  error: 'expected diagnostic containing leaseParseError; got [{"kind":"schema","path":"expected.caller.driverArgv","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.caller.cwd","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.termGraceMs","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.killVerificationMs","code":"UNKNOWN_FIELD"}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rejected (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:140:3)
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:354:45)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: terminal rejects remaining owned zombie identity
+not ok 85 - terminal rejects remaining owned zombie identity
+  ---
+  duration_ms: 4.894625
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:353:3'
+  failureType: 'testCodeFailure'
+  error: 'expected diagnostic containing remainingOwnedProcesses; got [{"kind":"schema","path":"expected.caller.driverArgv","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.caller.cwd","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.termGraceMs","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.killVerificationMs","code":"UNKNOWN_FIELD"}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rejected (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:140:3)
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:354:45)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: terminal rejects remaining live identity
+not ok 86 - terminal rejects remaining live identity
+  ---
+  duration_ms: 1.05121
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:353:3'
+  failureType: 'testCodeFailure'
+  error: 'expected diagnostic containing remainingLiveOwnedProcesses; got [{"kind":"schema","path":"expected.caller.driverArgv","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.caller.cwd","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.termGraceMs","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.killVerificationMs","code":"UNKNOWN_FIELD"}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rejected (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:140:3)
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:354:45)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: terminal rejects supervisor signal
+not ok 87 - terminal rejects supervisor signal
+  ---
+  duration_ms: 3.166129
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:353:3'
+  failureType: 'testCodeFailure'
+  error: 'expected diagnostic containing signalsReceived; got [{"kind":"schema","path":"expected.caller.driverArgv","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.caller.cwd","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.termGraceMs","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.killVerificationMs","code":"UNKNOWN_FIELD"}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rejected (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:140:3)
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:354:45)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: terminal rejects supervisor failure
+not ok 88 - terminal rejects supervisor failure
+  ---
+  duration_ms: 2.450417
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:353:3'
+  failureType: 'testCodeFailure'
+  error: 'expected diagnostic containing failures; got [{"kind":"schema","path":"expected.caller.driverArgv","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.caller.cwd","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.termGraceMs","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.killVerificationMs","code":"UNKNOWN_FIELD"}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rejected (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:140:3)
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:354:45)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: terminal rejects deadline reached
+not ok 89 - terminal rejects deadline reached
+  ---
+  duration_ms: 3.017836
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:353:3'
+  failureType: 'testCodeFailure'
+  error: 'expected diagnostic containing observedMonotonicMs; got [{"kind":"schema","path":"expected.caller.driverArgv","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.caller.cwd","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.termGraceMs","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.killVerificationMs","code":"UNKNOWN_FIELD"}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rejected (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:140:3)
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:354:45)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: terminal rejects terminal earlier than final document
+not ok 90 - terminal rejects terminal earlier than final document
+  ---
+  duration_ms: 0.860981
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:353:3'
+  failureType: 'testCodeFailure'
+  error: 'expected diagnostic containing finishedMonotonicMs; got [{"kind":"schema","path":"expected.caller.driverArgv","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.caller.cwd","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.termGraceMs","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.killVerificationMs","code":"UNKNOWN_FIELD"}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rejected (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:140:3)
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:354:45)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: terminal rejects terminal beyond whole-run deadline
+not ok 91 - terminal rejects terminal beyond whole-run deadline
+  ---
+  duration_ms: 0.896136
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:353:3'
+  failureType: 'testCodeFailure'
+  error: 'expected diagnostic containing finishedMonotonicMs; got [{"kind":"schema","path":"expected.caller.driverArgv","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.caller.cwd","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.termGraceMs","code":"UNKNOWN_FIELD"},{"kind":"schema","path":"expected.supervision.killVerificationMs","code":"UNKNOWN_FIELD"}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rejected (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:140:3)
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:354:45)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: unknown, inherited, accessor, sparse, cyclic and non-JSON evidence fail closed
+ok 92 - unknown, inherited, accessor, sparse, cyclic and non-JSON evidence fail closed
+  ---
+  duration_ms: 12.985409
+  type: 'test'
+  ...
+# Subtest: validators neither mutate nor require writable trusted or observed objects
+not ok 93 - validators neither mutate nor require writable trusted or observed objects
+  ---
+  duration_ms: 2.874957
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:377:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:385:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..93
+# tests 93
+# suites 0
+# pass 24
+# fail 69
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 483.509251

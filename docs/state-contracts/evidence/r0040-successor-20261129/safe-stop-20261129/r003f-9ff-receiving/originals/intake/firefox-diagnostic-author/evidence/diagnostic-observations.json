@@ -1,0 +1,501 @@
+{
+  "red": [
+    {
+      "control": "settled-late",
+      "elapsedMs": null,
+      "trace": [
+        "integrity",
+        "create",
+        "listeners",
+        "fixed-time",
+        "weather",
+        "observers",
+        "navigate",
+        "tier",
+        "settle",
+        "capture",
+        "failure-screenshot",
+        "terminal-read",
+        "close",
+        "release",
+        "finalize",
+        "integrity",
+        "teardown"
+      ],
+      "counts": {
+        "created": 1,
+        "navigated": 1,
+        "captured": 1,
+        "closed": 1,
+        "released": 1,
+        "finalized": 1,
+        "domFinished": 0,
+        "teardown": 1
+      },
+      "status": "FAIL_SOURCE_CONTROL",
+      "operationError": {
+        "name": "Error",
+        "message": "controlled original capture failure"
+      },
+      "cleanupErrors": [
+        {
+          "operation": "failureScreenshot",
+          "name": "Error",
+          "message": "failureScreenshot late result"
+        }
+      ],
+      "fatalReasons": [
+        {
+          "code": "operation-deadline",
+          "detail": "failureScreenshot returned after its unchanged deadline"
+        }
+      ],
+      "canAdvance": false,
+      "teardown": {
+        "requested": true,
+        "processExit": "NOT_ESTABLISHED",
+        "lockRelease": "NOT_ESTABLISHED",
+        "adverseFacts": []
+      }
+    },
+    {
+      "control": "still-pending-real-timer",
+      "elapsedMs": 5028.578586,
+      "trace": [
+        "integrity",
+        "create",
+        "listeners",
+        "fixed-time",
+        "weather",
+        "observers",
+        "navigate",
+        "tier",
+        "settle",
+        "capture",
+        "failure-screenshot",
+        "terminal-read",
+        "close",
+        "release",
+        "finalize",
+        "integrity",
+        "teardown"
+      ],
+      "counts": {
+        "created": 1,
+        "navigated": 1,
+        "captured": 1,
+        "closed": 1,
+        "released": 1,
+        "finalized": 1,
+        "domFinished": 0,
+        "teardown": 1
+      },
+      "status": "FAIL_SOURCE_CONTROL",
+      "operationError": {
+        "name": "Error",
+        "message": "controlled original capture failure"
+      },
+      "cleanupErrors": [
+        {
+          "operation": "failureScreenshot",
+          "name": "Error",
+          "message": "failureScreenshot timer cutoff"
+        }
+      ],
+      "fatalReasons": [
+        {
+          "code": "pending-operation",
+          "detail": "failureScreenshot may still act after cutoff"
+        },
+        {
+          "code": "operation-deadline",
+          "detail": "failureScreenshot timer cutoff"
+        },
+        {
+          "code": "pending-operation",
+          "detail": "unclosed operation after page cleanup"
+        }
+      ],
+      "canAdvance": false,
+      "teardown": {
+        "requested": true,
+        "processExit": "NOT_ESTABLISHED",
+        "lockRelease": "NOT_ESTABLISHED",
+        "adverseFacts": []
+      }
+    },
+    {
+      "control": "malformed-settled-snapshot",
+      "elapsedMs": null,
+      "trace": [
+        "integrity",
+        "create",
+        "listeners",
+        "fixed-time",
+        "weather",
+        "observers",
+        "navigate",
+        "tier",
+        "settle",
+        "capture",
+        "failure-screenshot",
+        "terminal-read",
+        "close",
+        "release",
+        "finalize",
+        "integrity",
+        "teardown"
+      ],
+      "counts": {
+        "created": 1,
+        "navigated": 1,
+        "captured": 1,
+        "closed": 1,
+        "released": 1,
+        "finalized": 1,
+        "domFinished": 0,
+        "teardown": 1
+      },
+      "status": "FAIL_SOURCE_CONTROL",
+      "operationError": {
+        "name": "Error",
+        "message": "controlled original capture failure"
+      },
+      "cleanupErrors": [
+        {
+          "operation": "failureScreenshot",
+          "name": "Error",
+          "message": "snapshot non-data or proxy value"
+        }
+      ],
+      "fatalReasons": [
+        {
+          "code": "record-snapshot",
+          "detail": "failureScreenshot: snapshot non-data or proxy value"
+        }
+      ],
+      "canAdvance": false,
+      "teardown": {
+        "requested": true,
+        "processExit": "NOT_ESTABLISHED",
+        "lockRelease": "NOT_ESTABLISHED",
+        "adverseFacts": []
+      }
+    },
+    {
+      "control": "ordinary-settled-rejection",
+      "elapsedMs": null,
+      "trace": [
+        "integrity",
+        "create",
+        "listeners",
+        "fixed-time",
+        "weather",
+        "observers",
+        "navigate",
+        "tier",
+        "settle",
+        "capture",
+        "failure-screenshot",
+        "terminal-read",
+        "close",
+        "release",
+        "finalize",
+        "integrity",
+        "integrity",
+        "create",
+        "listeners",
+        "fixed-time",
+        "weather",
+        "observers",
+        "navigate",
+        "tier",
+        "settle",
+        "capture",
+        "close",
+        "release",
+        "finalize",
+        "integrity",
+        "teardown"
+      ],
+      "counts": {
+        "created": 2,
+        "navigated": 2,
+        "captured": 2,
+        "closed": 2,
+        "released": 2,
+        "finalized": 2,
+        "domFinished": 0,
+        "teardown": 1
+      },
+      "status": "FAIL_SOURCE_CONTROL",
+      "operationError": {
+        "name": "Error",
+        "message": "controlled original capture failure"
+      },
+      "cleanupErrors": [
+        {
+          "operation": "failureScreenshot",
+          "name": "Error",
+          "message": "ordinary settled diagnostic rejection"
+        }
+      ],
+      "fatalReasons": [],
+      "canAdvance": true,
+      "teardown": {
+        "requested": true,
+        "processExit": "NOT_ESTABLISHED",
+        "lockRelease": "NOT_ESTABLISHED",
+        "adverseFacts": []
+      }
+    }
+  ],
+  "green": [
+    {
+      "control": "settled-late",
+      "elapsedMs": null,
+      "trace": [
+        "integrity",
+        "create",
+        "listeners",
+        "fixed-time",
+        "weather",
+        "observers",
+        "navigate",
+        "tier",
+        "settle",
+        "capture",
+        "failure-screenshot",
+        "close",
+        "release",
+        "finalize",
+        "integrity",
+        "teardown"
+      ],
+      "counts": {
+        "created": 1,
+        "navigated": 1,
+        "captured": 1,
+        "closed": 1,
+        "released": 1,
+        "finalized": 1,
+        "domFinished": 0,
+        "teardown": 1
+      },
+      "status": "FAIL_SOURCE_CONTROL",
+      "operationError": {
+        "name": "Error",
+        "message": "controlled original capture failure"
+      },
+      "cleanupErrors": [
+        {
+          "operation": "failureScreenshot",
+          "name": "Error",
+          "message": "failureScreenshot late result"
+        }
+      ],
+      "fatalReasons": [
+        {
+          "code": "operation-deadline",
+          "detail": "failureScreenshot returned after its unchanged deadline"
+        }
+      ],
+      "canAdvance": false,
+      "teardown": {
+        "requested": true,
+        "processExit": "NOT_ESTABLISHED",
+        "lockRelease": "NOT_ESTABLISHED",
+        "adverseFacts": []
+      }
+    },
+    {
+      "control": "still-pending-real-timer",
+      "elapsedMs": 5023.980918,
+      "trace": [
+        "integrity",
+        "create",
+        "listeners",
+        "fixed-time",
+        "weather",
+        "observers",
+        "navigate",
+        "tier",
+        "settle",
+        "capture",
+        "failure-screenshot",
+        "close",
+        "release",
+        "finalize",
+        "integrity",
+        "teardown"
+      ],
+      "counts": {
+        "created": 1,
+        "navigated": 1,
+        "captured": 1,
+        "closed": 1,
+        "released": 1,
+        "finalized": 1,
+        "domFinished": 0,
+        "teardown": 1
+      },
+      "status": "FAIL_SOURCE_CONTROL",
+      "operationError": {
+        "name": "Error",
+        "message": "controlled original capture failure"
+      },
+      "cleanupErrors": [
+        {
+          "operation": "failureScreenshot",
+          "name": "Error",
+          "message": "failureScreenshot timer cutoff"
+        }
+      ],
+      "fatalReasons": [
+        {
+          "code": "pending-operation",
+          "detail": "failureScreenshot may still act after cutoff"
+        },
+        {
+          "code": "operation-deadline",
+          "detail": "failureScreenshot timer cutoff"
+        },
+        {
+          "code": "pending-operation",
+          "detail": "unclosed operation after page cleanup"
+        }
+      ],
+      "canAdvance": false,
+      "teardown": {
+        "requested": true,
+        "processExit": "NOT_ESTABLISHED",
+        "lockRelease": "NOT_ESTABLISHED",
+        "adverseFacts": []
+      }
+    },
+    {
+      "control": "malformed-settled-snapshot",
+      "elapsedMs": null,
+      "trace": [
+        "integrity",
+        "create",
+        "listeners",
+        "fixed-time",
+        "weather",
+        "observers",
+        "navigate",
+        "tier",
+        "settle",
+        "capture",
+        "failure-screenshot",
+        "close",
+        "release",
+        "finalize",
+        "integrity",
+        "teardown"
+      ],
+      "counts": {
+        "created": 1,
+        "navigated": 1,
+        "captured": 1,
+        "closed": 1,
+        "released": 1,
+        "finalized": 1,
+        "domFinished": 0,
+        "teardown": 1
+      },
+      "status": "FAIL_SOURCE_CONTROL",
+      "operationError": {
+        "name": "Error",
+        "message": "controlled original capture failure"
+      },
+      "cleanupErrors": [
+        {
+          "operation": "failureScreenshot",
+          "name": "Error",
+          "message": "snapshot non-data or proxy value"
+        }
+      ],
+      "fatalReasons": [
+        {
+          "code": "record-snapshot",
+          "detail": "failureScreenshot: snapshot non-data or proxy value"
+        }
+      ],
+      "canAdvance": false,
+      "teardown": {
+        "requested": true,
+        "processExit": "NOT_ESTABLISHED",
+        "lockRelease": "NOT_ESTABLISHED",
+        "adverseFacts": []
+      }
+    },
+    {
+      "control": "ordinary-settled-rejection",
+      "elapsedMs": null,
+      "trace": [
+        "integrity",
+        "create",
+        "listeners",
+        "fixed-time",
+        "weather",
+        "observers",
+        "navigate",
+        "tier",
+        "settle",
+        "capture",
+        "failure-screenshot",
+        "terminal-read",
+        "close",
+        "release",
+        "finalize",
+        "integrity",
+        "integrity",
+        "create",
+        "listeners",
+        "fixed-time",
+        "weather",
+        "observers",
+        "navigate",
+        "tier",
+        "settle",
+        "capture",
+        "close",
+        "release",
+        "finalize",
+        "integrity",
+        "teardown"
+      ],
+      "counts": {
+        "created": 2,
+        "navigated": 2,
+        "captured": 2,
+        "closed": 2,
+        "released": 2,
+        "finalized": 2,
+        "domFinished": 0,
+        "teardown": 1
+      },
+      "status": "FAIL_SOURCE_CONTROL",
+      "operationError": {
+        "name": "Error",
+        "message": "controlled original capture failure"
+      },
+      "cleanupErrors": [
+        {
+          "operation": "failureScreenshot",
+          "name": "Error",
+          "message": "ordinary settled diagnostic rejection"
+        }
+      ],
+      "fatalReasons": [],
+      "canAdvance": true,
+      "teardown": {
+        "requested": true,
+        "processExit": "NOT_ESTABLISHED",
+        "lockRelease": "NOT_ESTABLISHED",
+        "adverseFacts": []
+      }
+    }
+  ]
+}

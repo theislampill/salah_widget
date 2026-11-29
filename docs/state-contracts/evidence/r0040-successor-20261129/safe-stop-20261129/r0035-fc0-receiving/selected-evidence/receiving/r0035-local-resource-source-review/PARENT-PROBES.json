@@ -1,0 +1,244 @@
+{
+  "schema": "r0035-independent-local-parent-probes/1",
+  "status": "PASS",
+  "subjectSha256": "38a63d3bfd93aae7622e1b839eb43ba27061a815675fd57485713c67885ba03d",
+  "callbackReceiptSha256": "400feeb6c469b9654909d9e32ad387948145fa8d751c656dc2259bca11136c08",
+  "catalogueSha256": "30d75515b62d97a8fcbd215c3b31f3e5678f7b73bc7a056653c3a44662c95c61",
+  "pythonVersion": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "cases": [
+    {
+      "name": "healthy actual independent callback receipt reaches the Python parent",
+      "status": "PASS",
+      "expected": "ACCEPT",
+      "errors": [],
+      "receiptSha256": "c9ba8992f812c9b46cd6fe0e2b986bf405f42aa92bd0947730c724233f83939d",
+      "detail": null
+    },
+    {
+      "name": "absent entry parse cannot be replaced by an entrySource receipt",
+      "status": "PASS",
+      "expected": "REFUSE: same-session entry parse identity",
+      "errors": [
+        "observer same-session entry parse identity"
+      ],
+      "receiptSha256": "ba9e4af36cb4ac38cd313036274ee42245b099c7331573e08fc8c5ba025ba109",
+      "detail": null
+    },
+    {
+      "name": "pre-readiness source ACK at the absolute cutoff is refused despite a widened command bound",
+      "status": "PASS",
+      "expected": "REFUSE: source/readiness command deadline",
+      "errors": [
+        "observer source/readiness command deadline"
+      ],
+      "receiptSha256": "44788672e6ba285f62770f099101cfba4bad04aef9fa4014c7a3d1062482f5a4",
+      "detail": {
+        "sourceStart": 20,
+        "readinessStart": 30,
+        "sourceAck": 1030,
+        "absoluteCutoff": 1030,
+        "declaredCommandDeadline": 5020
+      }
+    },
+    {
+      "name": "a later outer envelope ACK cannot be hidden by an earlier inner ACK",
+      "status": "PASS",
+      "expected": "REFUSE: exact outer/inner acknowledgement chain",
+      "errors": [
+        "observer exact outer/inner acknowledgement chain"
+      ],
+      "receiptSha256": "01b4d16fceb5cbeb47b5333ceb85332ca86f0e3ce7bf3ee984d45dd64e944099",
+      "detail": null
+    },
+    {
+      "name": "source response must join the same entry script ID",
+      "status": "PASS",
+      "expected": "REFUSE: same-session source command/readiness join",
+      "errors": [
+        "observer same-session source command/readiness join"
+      ],
+      "receiptSha256": "3682ffc035b0bcbadd6501d07f7f7f99d86a502a72cffbf253001c2b1562fb07",
+      "detail": null
+    },
+    {
+      "name": "declared repeated-URL groups are independently recomputed",
+      "status": "PASS",
+      "expected": "REFUSE: recomputed worker owner groups",
+      "errors": [
+        "observer recomputed worker owner groups"
+      ],
+      "receiptSha256": "940bc85be65da7bef2f99f3a5aecfe82e3961bb132e680a3855a8c66c85bb394",
+      "detail": null
+    },
+    {
+      "name": "one missing shared-URL parent load is refused even with all counters rebalanced",
+      "status": "PASS",
+      "expected": "REFUSE: worker owner-group cardinality",
+      "errors": [
+        "observer worker owner-group cardinality"
+      ],
+      "receiptSha256": "2e56b6d1305ae907eb04e675bd7353c610a917d9f4e086b83f37aea5d6762612",
+      "detail": null
+    },
+    {
+      "name": "actual local response descriptor must equal the request descriptor",
+      "status": "PASS",
+      "expected": "REFUSE: local actual response URL join",
+      "errors": [
+        "observer local actual response URL join"
+      ],
+      "receiptSha256": "8c7501c815667997ef84d61db78c53196c35eb29ea8117b65112b9474b183633",
+      "detail": null
+    },
+    {
+      "name": "repeated identical PNG observations remain separately charged",
+      "status": "PASS",
+      "expected": "REFUSE: received payload byte census",
+      "errors": [
+        "observer received payload byte census"
+      ],
+      "receiptSha256": "3a3be4167ab6d76f2faecec6bc8120e2c3cd96ad433bb65f148dbd42b2d44b72",
+      "detail": null
+    },
+    {
+      "name": "five identical received worker bodies cannot be charged as one body",
+      "status": "PASS",
+      "expected": "REFUSE: received payload byte census",
+      "errors": [
+        "observer received payload byte census"
+      ],
+      "receiptSha256": "9f26b41d629234b5e242dbe51c3ced18b9307dcdc3d1e5ad18388b71ac08b6f3",
+      "detail": null
+    },
+    {
+      "name": "declared attempt totals must equal all independently counted observations",
+      "status": "PASS",
+      "expected": "REFUSE: attempt total/count census",
+      "errors": [
+        "observer attempt total/count census"
+      ],
+      "receiptSha256": "81fc47796bce87092b7e7aa3927575a49f66c5c2c3635d53a748f85b496252e6",
+      "detail": null
+    },
+    {
+      "name": "exactly 512 conservatively counted observations remain admissible",
+      "status": "PASS",
+      "expected": "ACCEPT",
+      "errors": [],
+      "receiptSha256": "6e899fb558e6bbb310497355757e27a9ce9702863bda86072ce33aa53617db66",
+      "detail": {
+        "declaredTotal": 512,
+        "compactProxyRows": 501,
+        "noNetworkRequestsMade": true
+      }
+    },
+    {
+      "name": "a coherent 513-observation ledger is refused",
+      "status": "PASS",
+      "expected": "REFUSE: attempt total/count census",
+      "errors": [
+        "observer attempt total/count census"
+      ],
+      "receiptSha256": "2347d45ab69d33a600043905a206681d2a1b8d4eeba9c2f37a17a1f630eb25d2",
+      "detail": {
+        "declaredTotal": 513,
+        "compactProxyRows": 502,
+        "noNetworkRequestsMade": true
+      }
+    },
+    {
+      "name": "parent sum accepts exactly 256 MiB in bounded compact receipt metadata",
+      "status": "PASS",
+      "expected": "ACCEPT",
+      "errors": [],
+      "receiptSha256": "3ce3e5a4ae7fa71fbcdc0c225cc6d3b182b318cd348235d0e3aed5144712f740",
+      "detail": {
+        "declaredTotalBytes": 268435456,
+        "addedCompactReceiptRows": 52,
+        "declaredPayloadsNotAllocated": true
+      }
+    },
+    {
+      "name": "parent sum rejects 256 MiB plus one byte",
+      "status": "PASS",
+      "expected": "REFUSE: received payload byte census",
+      "errors": [
+        "observer received payload byte census"
+      ],
+      "receiptSha256": "f9c9d44d9bf1076742541ae2d42cfa4d5a2446a368bb66a05038f835071ad59d",
+      "detail": {
+        "declaredTotalBytes": 268435457,
+        "addedCompactReceiptRows": 52,
+        "declaredPayloadsNotAllocated": true
+      }
+    },
+    {
+      "name": "a progress-extended readiness cutoff is refused",
+      "status": "PASS",
+      "expected": "REFUSE: single readiness cutoff/order",
+      "errors": [
+        "observer single readiness cutoff/order"
+      ],
+      "receiptSha256": "3879f82fdd87089d0768960beb7ec52ac453ba2974e24fbf7f1ba13bd1f87ada",
+      "detail": null
+    },
+    {
+      "name": "a restarted readiness window cannot replace the navigation-return origin",
+      "status": "PASS",
+      "expected": "REFUSE: single readiness cutoff/order",
+      "errors": [
+        "observer single readiness cutoff/order"
+      ],
+      "receiptSha256": "6b757e47e1f045b0dea89c60da0c5d95e6d7570985637b892c9e0672af5427b1",
+      "detail": null
+    },
+    {
+      "name": "route fulfillment alone cannot substitute for actual same-session HTTP body custody",
+      "status": "PASS",
+      "expected": "REFUSE: required exact command Network.getResponseBody",
+      "errors": [
+        "observer required exact command Network.getResponseBody"
+      ],
+      "receiptSha256": "8ce42e1d15059462fd3a90ccffcc61cd44ef965efed3922a07c7f3f776fb6082",
+      "detail": null
+    },
+    {
+      "name": "a nonempty unavailable HTTP body cannot masquerade as the declared zero-byte 503 fixture",
+      "status": "PASS",
+      "expected": "REFUSE: unavailable fixture body",
+      "errors": [
+        "observer unavailable fixture body"
+      ],
+      "receiptSha256": "59a4a04b9d2cd30bd369ef8ca9e936568f62effa094c69f5fc46bb4443b44627",
+      "detail": null
+    },
+    {
+      "name": "local URL-payload evidence cannot enter the core HTTP resource population",
+      "status": "PASS",
+      "expected": "REFUSE: core resource response joins",
+      "errors": [
+        "observer core resource response joins"
+      ],
+      "receiptSha256": "4dcef8a928e51d17149c9bc17fb75376b9f0d2ce62d01df83d2f0453475b5b48",
+      "detail": null
+    },
+    {
+      "name": "a duplicate entry parse cannot yield a single successful worker receipt",
+      "status": "PASS",
+      "expected": "REFUSE: same-session entry parse identity",
+      "errors": [
+        "observer same-session entry parse identity"
+      ],
+      "receiptSha256": "d5998a018828a5b0fe0ed4db235c1a08e2d18ece69fe42ee18e31ea07ce8fed1",
+      "detail": null
+    },
+    {
+      "name": "prospective catalogue extraction verifies owner bytes before any observation",
+      "status": "PASS",
+      "errors": [
+        "local source owner identity"
+      ]
+    }
+  ],
+  "scope": "Actual parent validate_observer/extract_local_catalogue only; synthetic callback receipt and explicit mutations; no main, supervisor, browser, frame decode or native execution."
+}

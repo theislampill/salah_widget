@@ -1,0 +1,617 @@
+TAP version 13
+# Subtest: exact chromium fixture validates only the prototype contract
+ok 1 - exact chromium fixture validates only the prototype contract
+  ---
+  duration_ms: 14.182561
+  type: 'test'
+  ...
+# Subtest: exact firefox fixture validates only the prototype contract
+ok 2 - exact firefox fixture validates only the prototype contract
+  ---
+  duration_ms: 3.084328
+  type: 'test'
+  ...
+# Subtest: exact webkit fixture validates only the prototype contract
+ok 3 - exact webkit fixture validates only the prototype contract
+  ---
+  duration_ms: 6.015168
+  type: 'test'
+  ...
+# Subtest: independent trusted expectations and terminal witness inventory are mandatory
+ok 4 - independent trusted expectations and terminal witness inventory are mandatory
+  ---
+  duration_ms: 1.933776
+  type: 'test'
+  ...
+# Subtest: fails closed on empty source inventory
+ok 5 - fails closed on empty source inventory
+  ---
+  duration_ms: 5.299349
+  type: 'test'
+  ...
+# Subtest: fails closed on duplicate source identity
+ok 6 - fails closed on duplicate source identity
+  ---
+  duration_ms: 2.007433
+  type: 'test'
+  ...
+# Subtest: fails closed on traversal source path
+ok 7 - fails closed on traversal source path
+  ---
+  duration_ms: 0.714263
+  type: 'test'
+  ...
+# Subtest: fails closed on unexpected engine
+ok 8 - fails closed on unexpected engine
+  ---
+  duration_ms: 0.799625
+  type: 'test'
+  ...
+# Subtest: fails closed on string viewport width
+ok 9 - fails closed on string viewport width
+  ---
+  duration_ms: 0.94999
+  type: 'test'
+  ...
+# Subtest: fails closed on empty browser arguments
+ok 10 - fails closed on empty browser arguments
+  ---
+  duration_ms: 1.324149
+  type: 'test'
+  ...
+# Subtest: fails closed on wrong argv executable
+ok 11 - fails closed on wrong argv executable
+  ---
+  duration_ms: 0.798669
+  type: 'test'
+  ...
+# Subtest: fails closed on wrong driver invocation
+ok 12 - fails closed on wrong driver invocation
+  ---
+  duration_ms: 0.682939
+  type: 'test'
+  ...
+# Subtest: fails closed on empty driver invocation
+ok 13 - fails closed on empty driver invocation
+  ---
+  duration_ms: 0.787152
+  type: 'test'
+  ...
+# Subtest: fails closed on relative working directory
+ok 14 - fails closed on relative working directory
+  ---
+  duration_ms: 1.024864
+  type: 'test'
+  ...
+# Subtest: fails closed on source not in inventory
+ok 15 - fails closed on source not in inventory
+  ---
+  duration_ms: 0.669927
+  type: 'test'
+  ...
+# Subtest: fails closed on wrong source hash
+ok 16 - fails closed on wrong source hash
+  ---
+  duration_ms: 0.609039
+  type: 'test'
+  ...
+# Subtest: fails closed on empty product CSS expectations
+ok 17 - fails closed on empty product CSS expectations
+  ---
+  duration_ms: 0.417146
+  type: 'test'
+  ...
+# Subtest: fails closed on empty matched-rule expectation
+ok 18 - fails closed on empty matched-rule expectation
+  ---
+  duration_ms: 0.83797
+  type: 'test'
+  ...
+# Subtest: fails closed on empty placement expectation
+ok 19 - fails closed on empty placement expectation
+  ---
+  duration_ms: 0.715528
+  type: 'test'
+  ...
+# Subtest: fails closed on disabled expected CSSOM
+ok 20 - fails closed on disabled expected CSSOM
+  ---
+  duration_ms: 0.608132
+  type: 'test'
+  ...
+# Subtest: fails closed on wrong stylesheet source
+ok 21 - fails closed on wrong stylesheet source
+  ---
+  duration_ms: 0.665166
+  type: 'test'
+  ...
+# Subtest: fails closed on wrong supervisor pin
+ok 22 - fails closed on wrong supervisor pin
+  ---
+  duration_ms: 0.518665
+  type: 'test'
+  ...
+# Subtest: fails closed on private lock substitute
+ok 23 - fails closed on private lock substitute
+  ---
+  duration_ms: 0.587429
+  type: 'test'
+  ...
+# Subtest: fails closed on wrong owner file path
+ok 24 - fails closed on wrong owner file path
+  ---
+  duration_ms: 0.540548
+  type: 'test'
+  ...
+# Subtest: fails closed on missing PID-fd binding
+ok 25 - fails closed on missing PID-fd binding
+  ---
+  duration_ms: 0.661053
+  type: 'test'
+  ...
+# Subtest: fails closed on changed cleanup grace
+ok 26 - fails closed on changed cleanup grace
+  ---
+  duration_ms: 0.727889
+  type: 'test'
+  ...
+# Subtest: fails closed on changed kill verification window
+ok 27 - fails closed on changed kill verification window
+  ---
+  duration_ms: 0.619493
+  type: 'test'
+  ...
+# Subtest: fails closed on numeric start ticks
+ok 28 - fails closed on numeric start ticks
+  ---
+  duration_ms: 0.906245
+  type: 'test'
+  ...
+# Subtest: fails closed on wrong browser parent
+ok 29 - fails closed on wrong browser parent
+  ---
+  duration_ms: 0.663893
+  type: 'test'
+  ...
+# Subtest: fails closed on browser born before its driver
+not ok 30 - fails closed on browser born before its driver
+  ---
+  duration_ms: 1.190853
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:200:3'
+  failureType: 'testCodeFailure'
+  error: 'expected diagnostic containing browser.startTicks; got [{"kind":"binding","path":"observation.supervision","code":"EXPECTED_MISMATCH"}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rejected (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:140:3)
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:201:45)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: fails closed on duplicate document identity
+ok 31 - fails closed on duplicate document identity
+  ---
+  duration_ms: 0.472004
+  type: 'test'
+  ...
+# Subtest: fails closed on empty document population
+ok 32 - fails closed on empty document population
+  ---
+  duration_ms: 0.467823
+  type: 'test'
+  ...
+# Subtest: initial gate blocks continuation for another engine
+ok 33 - initial gate blocks continuation for another engine
+  ---
+  duration_ms: 1.704284
+  type: 'test'
+  ...
+# Subtest: initial gate blocks continuation for another executable hash
+ok 34 - initial gate blocks continuation for another executable hash
+  ---
+  duration_ms: 1.34787
+  type: 'test'
+  ...
+# Subtest: initial gate blocks continuation for another launch argument
+ok 35 - initial gate blocks continuation for another launch argument
+  ---
+  duration_ms: 1.841356
+  type: 'test'
+  ...
+# Subtest: initial gate blocks continuation for another driver argument
+ok 36 - initial gate blocks continuation for another driver argument
+  ---
+  duration_ms: 1.758662
+  type: 'test'
+  ...
+# Subtest: initial gate blocks continuation for source byte drift
+ok 37 - initial gate blocks continuation for source byte drift
+  ---
+  duration_ms: 1.355083
+  type: 'test'
+  ...
+# Subtest: initial gate blocks continuation for wrong document URL
+ok 38 - initial gate blocks continuation for wrong document URL
+  ---
+  duration_ms: 1.087327
+  type: 'test'
+  ...
+# Subtest: initial gate blocks continuation for wrong served document bytes
+ok 39 - initial gate blocks continuation for wrong served document bytes
+  ---
+  duration_ms: 1.360059
+  type: 'test'
+  ...
+# Subtest: initial gate blocks continuation for wrong served CSS MIME
+ok 40 - initial gate blocks continuation for wrong served CSS MIME
+  ---
+  duration_ms: 1.51671
+  type: 'test'
+  ...
+# Subtest: initial gate blocks continuation for missing actual response MIME
+ok 41 - initial gate blocks continuation for missing actual response MIME
+  ---
+  duration_ms: 1.527883
+  type: 'test'
+  ...
+# Subtest: initial gate blocks continuation for unexpected blocked request
+ok 42 - initial gate blocks continuation for unexpected blocked request
+  ---
+  duration_ms: 1.537147
+  type: 'test'
+  ...
+# Subtest: initial gate blocks continuation for wrong blocked URL
+ok 43 - initial gate blocks continuation for wrong blocked URL
+  ---
+  duration_ms: 1.436334
+  type: 'test'
+  ...
+# Subtest: initial gate blocks continuation for served route aborted
+ok 44 - initial gate blocks continuation for served route aborted
+  ---
+  duration_ms: 1.755542
+  type: 'test'
+  ...
+# Subtest: initial gate blocks continuation for abort invented response
+ok 45 - initial gate blocks continuation for abort invented response
+  ---
+  duration_ms: 1.557528
+  type: 'test'
+  ...
+# Subtest: initial gate blocks continuation for missing required route
+ok 46 - initial gate blocks continuation for missing required route
+  ---
+  duration_ms: 0.968211
+  type: 'test'
+  ...
+# Subtest: initial gate blocks continuation for extra declared attempt
+ok 47 - initial gate blocks continuation for extra declared attempt
+  ---
+  duration_ms: 1.19859
+  type: 'test'
+  ...
+# Subtest: initial gate blocks continuation for duplicate request identity
+ok 48 - initial gate blocks continuation for duplicate request identity
+  ---
+  duration_ms: 1.525916
+  type: 'test'
+  ...
+# Subtest: initial gate blocks continuation for replaced lease boot identity
+ok 49 - initial gate blocks continuation for replaced lease boot identity
+  ---
+  duration_ms: 1.277408
+  type: 'test'
+  ...
+# Subtest: initial gate blocks continuation for reused browser PID
+ok 50 - initial gate blocks continuation for reused browser PID
+  ---
+  duration_ms: 1.980181
+  type: 'test'
+  ...
+# Subtest: route observation order may interleave but exact attempt counts remain required
+ok 51 - route observation order may interleave but exact attempt counts remain required
+  ---
+  duration_ms: 1.521561
+  type: 'test'
+  ...
+# Subtest: complete disabled CSSOM negative evidence stays intact but is not admitted
+ok 52 - complete disabled CSSOM negative evidence stays intact but is not admitted
+  ---
+  duration_ms: 1.336365
+  type: 'test'
+  ...
+# Subtest: complete no matched rules negative evidence stays intact but is not admitted
+ok 53 - complete no matched rules negative evidence stays intact but is not admitted
+  ---
+  duration_ms: 0.817173
+  type: 'test'
+  ...
+# Subtest: complete no observed stylesheets negative evidence stays intact but is not admitted
+ok 54 - complete no observed stylesheets negative evidence stays intact but is not admitted
+  ---
+  duration_ms: 0.673326
+  type: 'test'
+  ...
+# Subtest: complete wrong computed style negative evidence stays intact but is not admitted
+ok 55 - complete wrong computed style negative evidence stays intact but is not admitted
+  ---
+  duration_ms: 0.590063
+  type: 'test'
+  ...
+# Subtest: complete zero-size product negative evidence stays intact but is not admitted
+ok 56 - complete zero-size product negative evidence stays intact but is not admitted
+  ---
+  duration_ms: 0.64157
+  type: 'test'
+  ...
+# Subtest: complete moved product negative evidence stays intact but is not admitted
+ok 57 - complete moved product negative evidence stays intact but is not admitted
+  ---
+  duration_ms: 0.693653
+  type: 'test'
+  ...
+# Subtest: health may omit CSS only through its own exact purpose-specific expectation
+ok 58 - health may omit CSS only through its own exact purpose-specific expectation
+  ---
+  duration_ms: 1.533229
+  type: 'test'
+  ...
+# Subtest: inline CSS binds to containing document bytes and stable source-order index
+ok 59 - inline CSS binds to containing document bytes and stable source-order index
+  ---
+  duration_ms: 1.381841
+  type: 'test'
+  ...
+# Subtest: CSS source identity drift fails evidence integrity, independently of styling negatives
+ok 60 - CSS source identity drift fails evidence integrity, independently of styling negatives
+  ---
+  duration_ms: 0.557087
+  type: 'test'
+  ...
+# Subtest: authority admits the inclusive boundary and honest first-ineligible observation
+ok 61 - authority admits the inclusive boundary and honest first-ineligible observation
+  ---
+  duration_ms: 0.686781
+  type: 'test'
+  ...
+# Subtest: authority identity rejects renewed original receipt timestamp
+ok 62 - authority identity rejects renewed original receipt timestamp
+  ---
+  duration_ms: 0.528808
+  type: 'test'
+  ...
+# Subtest: authority identity rejects extended expected TTL
+ok 63 - authority identity rejects extended expected TTL
+  ---
+  duration_ms: 0.354046
+  type: 'test'
+  ...
+# Subtest: authority identity rejects extended expected cutoff
+ok 64 - authority identity rejects extended expected cutoff
+  ---
+  duration_ms: 0.391998
+  type: 'test'
+  ...
+# Subtest: authority identity rejects logical clock changed
+ok 65 - authority identity rejects logical clock changed
+  ---
+  duration_ms: 0.853948
+  type: 'test'
+  ...
+# Subtest: authority identity rejects noninteger logical time
+ok 66 - authority identity rejects noninteger logical time
+  ---
+  duration_ms: 0.517946
+  type: 'test'
+  ...
+# Subtest: authority identity rejects unsafe expiry arithmetic
+ok 67 - authority identity rejects unsafe expiry arithmetic
+  ---
+  duration_ms: 0.431422
+  type: 'test'
+  ...
+# Subtest: false post-expiry authority claims are retained negative observations
+ok 68 - false post-expiry authority claims are retained negative observations
+  ---
+  duration_ms: 0.95421
+  type: 'test'
+  ...
+# Subtest: pre-expiry eligibility does not force product precipitation permission
+ok 69 - pre-expiry eligibility does not force product precipitation permission
+  ---
+  duration_ms: 0.577179
+  type: 'test'
+  ...
+# Subtest: logical observation time may not reverse across the ordered population
+ok 70 - logical observation time may not reverse across the ordered population
+  ---
+  duration_ms: 1.171587
+  type: 'test'
+  ...
+# Subtest: terminal rejects changed source after execution
+ok 71 - terminal rejects changed source after execution
+  ---
+  duration_ms: 0.7755
+  type: 'test'
+  ...
+# Subtest: terminal rejects changed caller after execution
+ok 72 - terminal rejects changed caller after execution
+  ---
+  duration_ms: 0.718732
+  type: 'test'
+  ...
+# Subtest: terminal rejects omitted first document
+ok 73 - terminal rejects omitted first document
+  ---
+  duration_ms: 0.544941
+  type: 'test'
+  ...
+# Subtest: terminal rejects reordered documents
+ok 74 - terminal rejects reordered documents
+  ---
+  duration_ms: 0.646187
+  type: 'test'
+  ...
+# Subtest: terminal rejects missing final source inventory
+ok 75 - terminal rejects missing final source inventory
+  ---
+  duration_ms: 0.776938
+  type: 'test'
+  ...
+# Subtest: terminal rejects missing lease witness
+ok 76 - terminal rejects missing lease witness
+  ---
+  duration_ms: 0.75651
+  type: 'test'
+  ...
+# Subtest: terminal rejects untrusted terminal witness
+ok 77 - terminal rejects untrusted terminal witness
+  ---
+  duration_ms: 1.237349
+  type: 'test'
+  ...
+# Subtest: terminal rejects lease not released
+ok 78 - terminal rejects lease not released
+  ---
+  duration_ms: 1.179611
+  type: 'test'
+  ...
+# Subtest: terminal rejects lock not released
+ok 79 - terminal rejects lock not released
+  ---
+  duration_ms: 1.187055
+  type: 'test'
+  ...
+# Subtest: terminal rejects owner changed
+ok 80 - terminal rejects owner changed
+  ---
+  duration_ms: 0.719679
+  type: 'test'
+  ...
+# Subtest: terminal rejects string exit status
+ok 81 - terminal rejects string exit status
+  ---
+  duration_ms: 0.811269
+  type: 'test'
+  ...
+# Subtest: terminal rejects nonzero exit status
+ok 82 - terminal rejects nonzero exit status
+  ---
+  duration_ms: 0.829146
+  type: 'test'
+  ...
+# Subtest: terminal rejects killed browser
+ok 83 - terminal rejects killed browser
+  ---
+  duration_ms: 0.67122
+  type: 'test'
+  ...
+# Subtest: terminal rejects cleanup intervention
+ok 84 - terminal rejects cleanup intervention
+  ---
+  duration_ms: 0.721749
+  type: 'test'
+  ...
+# Subtest: terminal rejects failed lease parse
+ok 85 - terminal rejects failed lease parse
+  ---
+  duration_ms: 0.717836
+  type: 'test'
+  ...
+# Subtest: terminal rejects remaining owned zombie identity
+ok 86 - terminal rejects remaining owned zombie identity
+  ---
+  duration_ms: 0.765569
+  type: 'test'
+  ...
+# Subtest: terminal rejects remaining live identity
+ok 87 - terminal rejects remaining live identity
+  ---
+  duration_ms: 1.08818
+  type: 'test'
+  ...
+# Subtest: terminal rejects supervisor signal
+ok 88 - terminal rejects supervisor signal
+  ---
+  duration_ms: 0.793132
+  type: 'test'
+  ...
+# Subtest: terminal rejects supervisor failure
+ok 89 - terminal rejects supervisor failure
+  ---
+  duration_ms: 0.770876
+  type: 'test'
+  ...
+# Subtest: terminal rejects deadline reached
+ok 90 - terminal rejects deadline reached
+  ---
+  duration_ms: 0.726794
+  type: 'test'
+  ...
+# Subtest: terminal rejects terminal earlier than final document
+ok 91 - terminal rejects terminal earlier than final document
+  ---
+  duration_ms: 0.755575
+  type: 'test'
+  ...
+# Subtest: terminal rejects terminal beyond whole-run deadline
+ok 92 - terminal rejects terminal beyond whole-run deadline
+  ---
+  duration_ms: 0.72627
+  type: 'test'
+  ...
+# Subtest: unknown, inherited, accessor, sparse, cyclic and non-JSON evidence fail closed
+ok 93 - unknown, inherited, accessor, sparse, cyclic and non-JSON evidence fail closed
+  ---
+  duration_ms: 5.17224
+  type: 'test'
+  ...
+# Subtest: validators neither mutate nor require writable trusted or observed objects
+ok 94 - validators neither mutate nor require writable trusted or observed objects
+  ---
+  duration_ms: 4.045985
+  type: 'test'
+  ...
+# Subtest: cleanup supervisor PID has a strict integer type
+not ok 95 - cleanup supervisor PID has a strict integer type
+  ---
+  duration_ms: 2.466551
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:390:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:394:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..95
+# tests 95
+# suites 0
+# pass 93
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 340.152639

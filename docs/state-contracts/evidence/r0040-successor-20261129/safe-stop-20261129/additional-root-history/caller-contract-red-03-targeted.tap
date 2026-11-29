@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: fails closed on browser born before its driver
+not ok 1 - fails closed on browser born before its driver
+  ---
+  duration_ms: 18.704065
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:202:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    rejected (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:138:10)
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:203:45)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: cleanup supervisor PID has a strict integer type
+not ok 2 - cleanup supervisor PID has a strict integer type
+  ---
+  duration_ms: 10.857549
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:392:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/receiving/caller-contract-work/tests/r0040-caller-contract.test.cjs:396:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 0
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 226.778596

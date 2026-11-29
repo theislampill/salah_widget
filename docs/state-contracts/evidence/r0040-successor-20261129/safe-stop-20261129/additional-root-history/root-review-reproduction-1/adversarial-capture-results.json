@@ -1,0 +1,87 @@
+{
+  "scope": "offline synthetic transport only; no browser, native, physical, or human acquisition",
+  "outcomes": [
+    {
+      "name": "malformed-page-row",
+      "returned": false,
+      "error": "Cannot read properties of null (reading 'frame')",
+      "pngFiles": 2,
+      "events": [
+        "Page.startScreencast",
+        "Page.screencastFrameAck",
+        "Page.screencastFrameAck",
+        "Page.stopScreencast",
+        "detach"
+      ]
+    },
+    {
+      "name": "late-frame-during-detach",
+      "returned": true,
+      "rawFrames": 2,
+      "pngFiles": 2,
+      "collectionError": null,
+      "acknowledgementsPending": 0,
+      "events": [
+        "Page.startScreencast",
+        "Page.screencastFrameAck",
+        "Page.screencastFrameAck",
+        "Page.stopScreencast",
+        "detach",
+        "late frame emitted during detach"
+      ]
+    },
+    {
+      "name": "delayed-ack-rejection",
+      "returned": true,
+      "rawFrames": 2,
+      "pngFiles": 2,
+      "collectionError": "CDP acknowledgements unresolved at collection close",
+      "acknowledgementsPending": 2,
+      "events": [
+        "Page.startScreencast",
+        "Page.screencastFrameAck",
+        "Page.screencastFrameAck",
+        "Page.stopScreencast",
+        "detach"
+      ]
+    },
+    {
+      "name": "expiry-provider-error",
+      "exitCode": 2,
+      "error": "Error: provider read failed after collected media\n    at Object.evaluate (/workspace/scratch/03904059ffe0/receiving/root-review-reproduction-1/adversarial-capture.cjs:47:44)\n    at main (eval at cli (/workspace/scratch/03904059ffe0/receiving/root-review-reproduction-1/adversarial-capture.cjs:87:17), <anonymous>:498:41)\n    at async cli (/workspace/scratch/03904059ffe0/receiving/root-review-reproduction-1/adversarial-capture.cjs:90:3)\n    at async /workspace/scratch/03904059ffe0/receiving/root-review-reproduction-1/adversarial-capture.cjs:101:17",
+      "rawFramesPresent": false,
+      "imageTimingSchemaPresent": false,
+      "hostClockPresent": false,
+      "pngFiles": 2,
+      "receiptKeys": [
+        "schema",
+        "engine",
+        "mode",
+        "instrumentSha256",
+        "error",
+        "isolation"
+      ]
+    },
+    {
+      "name": "capture-context-close-error",
+      "exitCode": 2,
+      "error": "Error: context close failed after capture returned\n    at Object.close (/workspace/scratch/03904059ffe0/receiving/root-review-reproduction-1/adversarial-capture.cjs:61:56)\n    at main (eval at cli (/workspace/scratch/03904059ffe0/receiving/root-review-reproduction-1/adversarial-capture.cjs:87:17), <anonymous>:510:23)\n    at async cli (/workspace/scratch/03904059ffe0/receiving/root-review-reproduction-1/adversarial-capture.cjs:90:3)\n    at async /workspace/scratch/03904059ffe0/receiving/root-review-reproduction-1/adversarial-capture.cjs:102:17",
+      "rawFramesPresent": false,
+      "imageTimingSchemaPresent": false,
+      "hostClockPresent": false,
+      "pngFiles": 2,
+      "receiptKeys": [
+        "schema",
+        "engine",
+        "mode",
+        "instrumentSha256",
+        "error",
+        "isolation"
+      ]
+    },
+    {
+      "name": "off-center-alpha-rejected",
+      "passed": true
+    }
+  ]
+}

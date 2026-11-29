@@ -1,0 +1,141 @@
+{
+  "schema": "r0040-independent-hosted-process-verification/1",
+  "receiver": "/root/review_caller",
+  "subjectSha": "3285c0f35203e9ab55e6bf7506b39f8ecd471c23",
+  "scope": "Current run bytes only; no received program or hosted/local process control rerun",
+  "commands": [
+    {
+      "argv": [
+        "python",
+        "/workspace/scratch/03904059ffe0/receiving/hosted-process-3285c0f3/reduce.py"
+      ],
+      "exitCode": 0,
+      "stdout": "{\"verified\": true, \"disposition\": \"PASS_FOR_EXACT_FIVE_PYTHON_INSTRUMENT_CONTROLS\", \"receipt\": \"/workspace/scratch/03904059ffe0/receiving/hosted-process-3285c0f3/receipt.json\", \"failure\": null}\n"
+    },
+    {
+      "argv": [
+        "python",
+        "/workspace/scratch/03904059ffe0/receiving/hosted-process-3285c0f3/reduce.py",
+        "--output",
+        "/workspace/scratch/03904059ffe0/receiving/hosted-process-3285c0f3/replay-receipt.json"
+      ],
+      "exitCode": 0,
+      "stdout": "{\"verified\": true, \"disposition\": \"PASS_FOR_EXACT_FIVE_PYTHON_INSTRUMENT_CONTROLS\", \"receipt\": \"/workspace/scratch/03904059ffe0/receiving/hosted-process-3285c0f3/replay-receipt.json\", \"failure\": null}\n"
+    }
+  ],
+  "replayByteIdentical": true,
+  "receiptBytes": 13560,
+  "receiptSha256": "29a81df5ab109a7c546b9a520f2168422110db244946b85737ae39aa457bd3fa",
+  "inputHashesBeforeAfter": [
+    {
+      "path": "api/run.json",
+      "before": {
+        "bytes": 13857,
+        "sha256": "6f8677947a6e2319d9a516b52eefdd428cfb13845eda5549e04a53bd447f2c3d"
+      },
+      "after": {
+        "bytes": 13857,
+        "sha256": "6f8677947a6e2319d9a516b52eefdd428cfb13845eda5549e04a53bd447f2c3d"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "api/jobs-attempt1.json",
+      "before": {
+        "bytes": 2517,
+        "sha256": "33c81474af4eb405d44a66ff1fdbf21a72853f13ba49bf2fa95d954455d68bcb"
+      },
+      "after": {
+        "bytes": 2517,
+        "sha256": "33c81474af4eb405d44a66ff1fdbf21a72853f13ba49bf2fa95d954455d68bcb"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "api/artifacts.json",
+      "before": {
+        "bytes": 789,
+        "sha256": "de539571dfd14ae02d2765709e7eaa1ad35754b93b80f6da21fe01c94ba71e2c"
+      },
+      "after": {
+        "bytes": 789,
+        "sha256": "de539571dfd14ae02d2765709e7eaa1ad35754b93b80f6da21fe01c94ba71e2c"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "source/.github/workflows/r0040-process-controls.yml",
+      "before": {
+        "bytes": 9973,
+        "sha256": "ab3ac9093527eea58907b6d56f3f08f5d1dcb6049183767a5d27003b3aefb766"
+      },
+      "after": {
+        "bytes": 9973,
+        "sha256": "ab3ac9093527eea58907b6d56f3f08f5d1dcb6049183767a5d27003b3aefb766"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "source/tools/qa/r0040/capability/pidfd-supervisor.py",
+      "before": {
+        "bytes": 35749,
+        "sha256": "7acf335ed825b583bd5a761174cfaa7ee406deabb35356ff9a3ad539723b1a37"
+      },
+      "after": {
+        "bytes": 35749,
+        "sha256": "7acf335ed825b583bd5a761174cfaa7ee406deabb35356ff9a3ad539723b1a37"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "source/tools/qa/r0040/capability/test_pidfd_supervisor.py",
+      "before": {
+        "bytes": 13365,
+        "sha256": "9a26b61600c01e7d348317a48fd2c044b2f91944fdf4fc317b9376499114dfce"
+      },
+      "after": {
+        "bytes": 13365,
+        "sha256": "9a26b61600c01e7d348317a48fd2c044b2f91944fdf4fc317b9376499114dfce"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "api/commit.json",
+      "before": {
+        "bytes": 1679,
+        "sha256": "c4ec48b01a2ea42ef8dcdeb6da708b6bce7616ece4633c57a7b83122242b4997"
+      },
+      "after": {
+        "bytes": 1679,
+        "sha256": "c4ec48b01a2ea42ef8dcdeb6da708b6bce7616ece4633c57a7b83122242b4997"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "raw/15312384336.zip",
+      "before": {
+        "bytes": 30512,
+        "sha256": "12588b8a6abed460158f49bd0596b7701a34f6cade257711f491bad84e25e818"
+      },
+      "after": {
+        "bytes": 30512,
+        "sha256": "12588b8a6abed460158f49bd0596b7701a34f6cade257711f491bad84e25e818"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "raw/job-141363838341.connector-decoded.log",
+      "before": {
+        "bytes": 34595,
+        "sha256": "a25f334b7ea8cccdc3aa2b3f1a50895a1b4e5db81a33b70b25b6120cfdca25d5"
+      },
+      "after": {
+        "bytes": 34595,
+        "sha256": "a25f334b7ea8cccdc3aa2b3f1a50895a1b4e5db81a33b70b25b6120cfdca25d5"
+      },
+      "unchanged": true
+    }
+  ],
+  "sourceReuse": "Prior own offline reducer logic only; current source snapshots and all runtime bytes independently downloaded",
+  "acceptanceAuthority": false
+}

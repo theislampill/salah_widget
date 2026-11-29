@@ -1,0 +1,81 @@
+{
+  "schema": "r0040-hosted-process-controls/1",
+  "scope": "Five Python/Linux instrument controls only; no browser, Node-clock, product, native, physical or human qualification.",
+  "subjectSha": "3285c0f35203e9ab55e6bf7506b39f8ecd471c23",
+  "runId": "46268504782",
+  "runAttempt": "1",
+  "job": "process-controls",
+  "startedUtc": "2026-11-29T13:38:19.626685+00:00",
+  "pythonVersion": "3.11.18 (main, Oct 26 2026, 02:48:34) [GCC 13.3.0]",
+  "pythonExecutable": "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3.11",
+  "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+  "argv": [
+    "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python",
+    "-B",
+    "tools/qa/r0040/capability/test_pidfd_supervisor.py"
+  ],
+  "cwd": "/home/runner/work/salah_widget/salah_widget",
+  "environment": {
+    "R0040_SUPERVISOR_TEST_OUTPUT": "/home/runner/work/_temp/r0040-process-controls/controls"
+  },
+  "outerTimeoutSeconds": 55,
+  "verdict": "PASS",
+  "testExitCode": 0,
+  "timedOut": false,
+  "sourceBefore": {
+    "tools/qa/r0040/capability/pidfd-supervisor.py": {
+      "bytes": 35749,
+      "sha256": "7acf335ed825b583bd5a761174cfaa7ee406deabb35356ff9a3ad539723b1a37"
+    },
+    "tools/qa/r0040/capability/test_pidfd_supervisor.py": {
+      "bytes": 13365,
+      "sha256": "9a26b61600c01e7d348317a48fd2c044b2f91944fdf4fc317b9376499114dfce"
+    },
+    ".github/workflows/r0040-process-controls.yml": {
+      "bytes": 9973,
+      "sha256": "ab3ac9093527eea58907b6d56f3f08f5d1dcb6049183767a5d27003b3aefb766"
+    }
+  },
+  "sourceAfter": {
+    "tools/qa/r0040/capability/pidfd-supervisor.py": {
+      "bytes": 35749,
+      "sha256": "7acf335ed825b583bd5a761174cfaa7ee406deabb35356ff9a3ad539723b1a37"
+    },
+    "tools/qa/r0040/capability/test_pidfd_supervisor.py": {
+      "bytes": 13365,
+      "sha256": "9a26b61600c01e7d348317a48fd2c044b2f91944fdf4fc317b9376499114dfce"
+    },
+    ".github/workflows/r0040-process-controls.yml": {
+      "bytes": 9973,
+      "sha256": "ab3ac9093527eea58907b6d56f3f08f5d1dcb6049183767a5d27003b3aefb766"
+    }
+  },
+  "failures": [],
+  "tree": "e61cb9d5147d8c7058de1bb622df1f9413684d3f",
+  "namespacePreflight": {
+    "time": {
+      "target": "time:[4026531834]"
+    },
+    "time_for_children": {
+      "target": "time:[4026531834]"
+    },
+    "pid": {
+      "target": "pid:[4026531836]"
+    },
+    "mnt": {
+      "target": "mnt:[4026531832]"
+    },
+    "user": {
+      "target": "user:[4026531837]"
+    },
+    "net": {
+      "target": "net:[4026531833]"
+    }
+  },
+  "testMethods": 5,
+  "sourceUnchanged": true,
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "f8c9b948e1e72f9e6377bc88a4a206327f297266e80238685b866944a23e44e6",
+  "elapsedSeconds": 2.123108406,
+  "finishedUtc": "2026-11-29T13:38:21.751600+00:00"
+}

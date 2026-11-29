@@ -1,0 +1,396 @@
+﻿2026-11-29T13:38:14.5809175Z Current runner version: '2.338.2'
+2026-11-29T13:38:14.5850562Z ##[group]Runner Image Provisioner
+2026-11-29T13:38:14.5851335Z Hosted Compute Agent
+2026-11-29T13:38:14.5851880Z Version: 20261111.635
+2026-11-29T13:38:14.5852479Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-11-29T13:38:14.5853065Z Build Date: 2026-11-11T01:49:01Z
+2026-11-29T13:38:14.5853685Z Worker ID: {9013b5b6-4ff7-4e8f-ad15-167f782c1988}
+2026-11-29T13:38:14.5854296Z Region: westus3
+2026-11-29T13:38:14.5854776Z Cloud: Azure
+2026-11-29T13:38:14.5855245Z ##[endgroup]
+2026-11-29T13:38:14.5856392Z ##[group]Operating System
+2026-11-29T13:38:14.5856962Z Ubuntu
+2026-11-29T13:38:14.5857429Z 24.04.5
+2026-11-29T13:38:14.5857841Z LTS
+2026-11-29T13:38:14.5858329Z ##[endgroup]
+2026-11-29T13:38:14.5858837Z ##[group]Runner Image
+2026-11-29T13:38:14.5859373Z Image: ubuntu-24.04
+2026-11-29T13:38:14.5860086Z Version: 20261122.23.1
+2026-11-29T13:38:14.5861194Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261122.23/images/ubuntu/Ubuntu2404-Readme.md
+2026-11-29T13:38:14.5862461Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261122.23
+2026-11-29T13:38:14.5863288Z ##[endgroup]
+2026-11-29T13:38:14.5864218Z ##[group]GITHUB_TOKEN Permissions
+2026-11-29T13:38:14.5865880Z Contents: read
+2026-11-29T13:38:14.5866371Z Metadata: read
+2026-11-29T13:38:14.5866824Z ##[endgroup]
+2026-11-29T13:38:14.5868635Z Secret source: Actions
+2026-11-29T13:38:14.5869403Z Cache mode: write
+2026-11-29T13:38:14.5870250Z Prepare workflow directory
+2026-11-29T13:38:14.6284254Z Prepare all required actions
+2026-11-29T13:38:14.6322933Z Getting action download info
+2026-11-29T13:38:14.9137247Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-11-29T13:38:15.2163838Z Download action repository 'actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97' (SHA:5fda3b95a4ea91299a34e894583c3862153e4b97)
+2026-11-29T13:38:15.4003546Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-11-29T13:38:15.6361264Z Complete job name: Five Linux process controls (Python only)
+2026-11-29T13:38:15.7074165Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-11-29T13:38:15.7075097Z with:
+2026-11-29T13:38:15.7075532Z   ref: 3285c0f35203e9ab55e6bf7506b39f8ecd471c23
+2026-11-29T13:38:15.7076031Z   fetch-depth: 1
+2026-11-29T13:38:15.7076429Z   persist-credentials: false
+2026-11-29T13:38:15.7076882Z   sparse-checkout-cone-mode: false
+2026-11-29T13:38:15.7077965Z   sparse-checkout: /.github/workflows/r0040-process-controls.yml
+/tools/qa/r0040/capability/pidfd-supervisor.py
+/tools/qa/r0040/capability/test_pidfd_supervisor.py
+
+2026-11-29T13:38:15.7079090Z   repository: theislampill/salah_widget
+2026-11-29T13:38:15.7082763Z   token: ***
+2026-11-29T13:38:15.7083149Z   ssh-strict: true
+2026-11-29T13:38:15.7083536Z   ssh-user: git
+2026-11-29T13:38:15.7083932Z   clean: true
+2026-11-29T13:38:15.7084299Z   fetch-tags: false
+2026-11-29T13:38:15.7084691Z   show-progress: true
+2026-11-29T13:38:15.7085092Z   lfs: false
+2026-11-29T13:38:15.7085449Z   submodules: false
+2026-11-29T13:38:15.7085882Z   set-safe-directory: true
+2026-11-29T13:38:15.7086324Z   allow-unsafe-pr-checkout: false
+2026-11-29T13:38:15.7086950Z env:
+2026-11-29T13:38:15.7087381Z   SUBJECT_SHA: 3285c0f35203e9ab55e6bf7506b39f8ecd471c23
+2026-11-29T13:38:15.7087912Z   PYTHONUTF8: 1
+2026-11-29T13:38:15.7088306Z   PYTHONDONTWRITEBYTECODE: 1
+2026-11-29T13:38:15.7088723Z ##[endgroup]
+2026-11-29T13:38:16.6404822Z Syncing repository: theislampill/salah_widget
+2026-11-29T13:38:16.6407829Z ##[group]Getting Git version info
+2026-11-29T13:38:16.6409400Z Working directory is '/home/runner/work/salah_widget/salah_widget'
+2026-11-29T13:38:16.6411862Z [command]/usr/bin/git version
+2026-11-29T13:38:16.6482601Z git version 2.56.1
+2026-11-29T13:38:16.6503091Z ##[endgroup]
+2026-11-29T13:38:16.6512280Z Temporarily overriding HOME='/home/runner/work/_temp/fa675c14-ce23-4492-b572-bdbbd1541753' before making global git config changes
+2026-11-29T13:38:16.6516851Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-29T13:38:16.6521009Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/salah_widget/salah_widget
+2026-11-29T13:38:16.6571766Z Deleting the contents of '/home/runner/work/salah_widget/salah_widget'
+2026-11-29T13:38:16.6595113Z ##[group]Determining repository object format
+2026-11-29T13:38:16.6598157Z ##[endgroup]
+2026-11-29T13:38:16.6602400Z ##[group]Initializing the repository
+2026-11-29T13:38:16.6605011Z [command]/usr/bin/git init /home/runner/work/salah_widget/salah_widget
+2026-11-29T13:38:16.6684922Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-11-29T13:38:16.6688424Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-11-29T13:38:16.6692032Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-11-29T13:38:16.6694940Z hint: call:
+2026-11-29T13:38:16.6697969Z hint:
+2026-11-29T13:38:16.6700205Z hint: 	git config --global init.defaultBranch <name>
+2026-11-29T13:38:16.6703718Z hint:
+2026-11-29T13:38:16.6706065Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-11-29T13:38:16.6709415Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-11-29T13:38:16.6712469Z hint:
+2026-11-29T13:38:16.6713986Z hint: 	git branch -m <name>
+2026-11-29T13:38:16.6715567Z hint:
+2026-11-29T13:38:16.6717547Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-11-29T13:38:16.6721144Z Initialized empty Git repository in /home/runner/work/salah_widget/salah_widget/.git/
+2026-11-29T13:38:16.6726778Z [command]/usr/bin/git remote add origin https://github.com/theislampill/salah_widget
+2026-11-29T13:38:16.6785168Z ##[endgroup]
+2026-11-29T13:38:16.6797837Z ##[group]Disabling automatic garbage collection
+2026-11-29T13:38:16.6803570Z [command]/usr/bin/git config --local gc.auto 0
+2026-11-29T13:38:16.6841055Z ##[endgroup]
+2026-11-29T13:38:16.6843018Z ##[group]Setting up auth
+2026-11-29T13:38:16.6844900Z Removing SSH command configuration
+2026-11-29T13:38:16.6857563Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-29T13:38:16.6905503Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-29T13:38:16.7358730Z Removing HTTP extra header
+2026-11-29T13:38:16.7363101Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-29T13:38:16.7405054Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-29T13:38:16.7615513Z Removing includeIf entries pointing to credentials config files
+2026-11-29T13:38:16.7619587Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-29T13:38:16.7666671Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-29T13:38:16.7876297Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-4f224b9f-9743-4f90-b7cd-e93d013c47cd.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-11-29T13:38:16.7923688Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/salah_widget/salah_widget/.git.path /home/runner/work/_temp/git-credentials-4f224b9f-9743-4f90-b7cd-e93d013c47cd.config
+2026-11-29T13:38:16.7961636Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/salah_widget/salah_widget/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-4f224b9f-9743-4f90-b7cd-e93d013c47cd.config
+2026-11-29T13:38:16.8005282Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-4f224b9f-9743-4f90-b7cd-e93d013c47cd.config
+2026-11-29T13:38:16.8043703Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-4f224b9f-9743-4f90-b7cd-e93d013c47cd.config
+2026-11-29T13:38:16.8078125Z ##[endgroup]
+2026-11-29T13:38:16.8079479Z ##[group]Fetching the repository
+2026-11-29T13:38:16.8085422Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --filter=blob:none --depth=1 origin 3285c0f35203e9ab55e6bf7506b39f8ecd471c23
+2026-11-29T13:38:17.4303342Z From https://github.com/theislampill/salah_widget
+2026-11-29T13:38:17.4304528Z  * branch            3285c0f35203e9ab55e6bf7506b39f8ecd471c23 -> FETCH_HEAD
+2026-11-29T13:38:17.4312120Z [command]/usr/bin/git rev-parse --verify --quiet 3285c0f35203e9ab55e6bf7506b39f8ecd471c23^{object}
+2026-11-29T13:38:17.4348004Z 3285c0f35203e9ab55e6bf7506b39f8ecd471c23
+2026-11-29T13:38:17.4352289Z ##[endgroup]
+2026-11-29T13:38:17.4352851Z ##[group]Determining the checkout info
+2026-11-29T13:38:17.4353482Z ##[endgroup]
+2026-11-29T13:38:17.4354019Z ##[group]Setting up sparse checkout
+2026-11-29T13:38:17.4356883Z [command]/usr/bin/git config core.sparseCheckout true
+2026-11-29T13:38:17.4397235Z [command]/usr/bin/git rev-parse --git-path info/sparse-checkout
+2026-11-29T13:38:17.4427363Z .git/info/sparse-checkout
+2026-11-29T13:38:17.4433414Z ##[endgroup]
+2026-11-29T13:38:17.4434005Z ##[group]Checking out the ref
+2026-11-29T13:38:17.4437381Z [command]/usr/bin/git checkout --progress --force 3285c0f35203e9ab55e6bf7506b39f8ecd471c23
+2026-11-29T13:38:18.6932653Z Updating files:  66% (2/3)
+2026-11-29T13:38:18.6933018Z Updating files: 100% (3/3)
+2026-11-29T13:38:18.6933261Z Updating files: 100% (3/3), done.
+2026-11-29T13:38:18.7077973Z Note: switching to '3285c0f35203e9ab55e6bf7506b39f8ecd471c23'.
+2026-11-29T13:38:18.7078224Z 
+2026-11-29T13:38:18.7078429Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-11-29T13:38:18.7078816Z changes and commit them, and you can discard any commits you make in this
+2026-11-29T13:38:18.7079774Z state without impacting any branches by switching back to a branch.
+2026-11-29T13:38:18.7080626Z 
+2026-11-29T13:38:18.7080892Z If you want to create a new branch to retain commits you create, you may
+2026-11-29T13:38:18.7081561Z do so (now or later) by using -c with the switch command. Example:
+2026-11-29T13:38:18.7082154Z 
+2026-11-29T13:38:18.7082374Z   git switch -c <new-branch-name>
+2026-11-29T13:38:18.7082591Z 
+2026-11-29T13:38:18.7082720Z Or undo this operation with:
+2026-11-29T13:38:18.7082913Z 
+2026-11-29T13:38:18.7083023Z   git switch -
+2026-11-29T13:38:18.7083160Z 
+2026-11-29T13:38:18.7083407Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-11-29T13:38:18.7083771Z 
+2026-11-29T13:38:18.7084111Z HEAD is now at 3285c0f Reject incomplete point-PNG row associations and retain hosted evidence
+2026-11-29T13:38:18.7094759Z ##[endgroup]
+2026-11-29T13:38:18.7154183Z [command]/usr/bin/git log -1 --format=%H
+2026-11-29T13:38:18.7191004Z 3285c0f35203e9ab55e6bf7506b39f8ecd471c23
+2026-11-29T13:38:18.7200119Z ##[group]Removing auth
+2026-11-29T13:38:18.7200439Z Removing SSH command configuration
+2026-11-29T13:38:18.7204142Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-29T13:38:18.7242169Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-29T13:38:18.7482214Z Removing HTTP extra header
+2026-11-29T13:38:18.7485587Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-29T13:38:18.7524545Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-29T13:38:18.7759100Z Removing includeIf entries pointing to credentials config files
+2026-11-29T13:38:18.7762315Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-29T13:38:18.7797385Z includeif.gitdir:/home/runner/work/salah_widget/salah_widget/.git.path
+2026-11-29T13:38:18.7797992Z includeif.gitdir:/home/runner/work/salah_widget/salah_widget/.git/worktrees/*.path
+2026-11-29T13:38:18.7798366Z includeif.gitdir:/github/workspace/.git.path
+2026-11-29T13:38:18.7798647Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-29T13:38:18.7810698Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/salah_widget/salah_widget/.git.path
+2026-11-29T13:38:18.7838901Z /home/runner/work/_temp/git-credentials-4f224b9f-9743-4f90-b7cd-e93d013c47cd.config
+2026-11-29T13:38:18.7846824Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/salah_widget/salah_widget/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-4f224b9f\-9743\-4f90\-b7cd\-e93d013c47cd\.config
+2026-11-29T13:38:18.7892977Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/salah_widget/salah_widget/.git/worktrees/*.path
+2026-11-29T13:38:18.7922864Z /home/runner/work/_temp/git-credentials-4f224b9f-9743-4f90-b7cd-e93d013c47cd.config
+2026-11-29T13:38:18.7930512Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/salah_widget/salah_widget/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-4f224b9f\-9743\-4f90\-b7cd\-e93d013c47cd\.config
+2026-11-29T13:38:18.7972172Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-11-29T13:38:18.8002890Z /github/runner_temp/git-credentials-4f224b9f-9743-4f90-b7cd-e93d013c47cd.config
+2026-11-29T13:38:18.8008852Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-4f224b9f\-9743\-4f90\-b7cd\-e93d013c47cd\.config
+2026-11-29T13:38:18.8106312Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-29T13:38:18.8137028Z /github/runner_temp/git-credentials-4f224b9f-9743-4f90-b7cd-e93d013c47cd.config
+2026-11-29T13:38:18.8143121Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-4f224b9f\-9743\-4f90\-b7cd\-e93d013c47cd\.config
+2026-11-29T13:38:18.8182141Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-29T13:38:18.8431241Z Removing credentials config '/home/runner/work/_temp/git-credentials-4f224b9f-9743-4f90-b7cd-e93d013c47cd.config'
+2026-11-29T13:38:18.8513888Z ##[endgroup]
+2026-11-29T13:38:18.8666767Z ##[group]Run actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+2026-11-29T13:38:18.8667079Z with:
+2026-11-29T13:38:18.8667261Z   python-version: 3.11
+2026-11-29T13:38:18.8667442Z   check-latest: false
+2026-11-29T13:38:18.8669476Z   token: ***
+2026-11-29T13:38:18.8669817Z   update-environment: true
+2026-11-29T13:38:18.8670018Z   allow-prereleases: false
+2026-11-29T13:38:18.8670208Z   freethreaded: false
+2026-11-29T13:38:18.8670380Z env:
+2026-11-29T13:38:18.8670570Z   SUBJECT_SHA: 3285c0f35203e9ab55e6bf7506b39f8ecd471c23
+2026-11-29T13:38:18.8670811Z   PYTHONUTF8: 1
+2026-11-29T13:38:18.8670988Z   PYTHONDONTWRITEBYTECODE: 1
+2026-11-29T13:38:18.8671188Z ##[endgroup]
+2026-11-29T13:38:18.9649977Z ##[group]Installed versions
+2026-11-29T13:38:18.9709778Z Successfully set up CPython (3.11.18)
+2026-11-29T13:38:18.9710379Z ##[endgroup]
+2026-11-29T13:38:18.9854629Z ##[group]Run python -B - <<'PY'
+2026-11-29T13:38:18.9855425Z [36;1mpython -B - <<'PY'[0m
+2026-11-29T13:38:18.9855795Z [36;1mfrom datetime import datetime, timezone[0m
+2026-11-29T13:38:18.9856332Z [36;1mimport hashlib, json, os, platform, re, stat, subprocess, sys, time[0m
+2026-11-29T13:38:18.9857049Z [36;1mfrom pathlib import Path[0m
+2026-11-29T13:38:18.9857361Z [36;1m[0m
+2026-11-29T13:38:18.9857604Z [36;1mroot = Path.cwd()[0m
+2026-11-29T13:38:18.9858026Z [36;1mout = Path(os.environ['RUNNER_TEMP']) / 'r0040-process-controls'[0m
+2026-11-29T13:38:18.9858480Z [36;1mout.mkdir()[0m
+2026-11-29T13:38:18.9858757Z [36;1mcontrols = out / 'controls'[0m
+2026-11-29T13:38:18.9859089Z [36;1msource_dir = out / 'source'[0m
+2026-11-29T13:38:18.9859403Z [36;1msource_dir.mkdir()[0m
+2026-11-29T13:38:18.9860024Z [36;1mworkflow = '.github/workflows/r0040-process-controls.yml'[0m
+2026-11-29T13:38:18.9860464Z [36;1mpins = {[0m
+2026-11-29T13:38:18.9860843Z [36;1m    'tools/qa/r0040/capability/pidfd-supervisor.py':[0m
+2026-11-29T13:38:18.9861427Z [36;1m        '7acf335ed825b583bd5a761174cfaa7ee406deabb35356ff9a3ad539723b1a37',[0m
+2026-11-29T13:38:18.9862026Z [36;1m    'tools/qa/r0040/capability/test_pidfd_supervisor.py':[0m
+2026-11-29T13:38:18.9862593Z [36;1m        '9a26b61600c01e7d348317a48fd2c044b2f91944fdf4fc317b9376499114dfce',[0m
+2026-11-29T13:38:18.9863085Z [36;1m}[0m
+2026-11-29T13:38:18.9863395Z [36;1msha = lambda raw: hashlib.sha256(raw).hexdigest()[0m
+2026-11-29T13:38:18.9864002Z [36;1margv = [sys.executable, '-B', 'tools/qa/r0040/capability/test_pidfd_supervisor.py'][0m
+2026-11-29T13:38:18.9864526Z [36;1mreceipt = {[0m
+2026-11-29T13:38:18.9864855Z [36;1m    'schema': 'r0040-hosted-process-controls/1',[0m
+2026-11-29T13:38:18.9865659Z [36;1m    'scope': 'Five Python/Linux instrument controls only; no browser, Node-clock, product, native, physical or human qualification.',[0m
+2026-11-29T13:38:18.9866445Z [36;1m    'subjectSha': os.environ['SUBJECT_SHA'],[0m
+2026-11-29T13:38:18.9866856Z [36;1m    'runId': os.environ['GITHUB_RUN_ID'],[0m
+2026-11-29T13:38:18.9867296Z [36;1m    'runAttempt': os.environ['GITHUB_RUN_ATTEMPT'],[0m
+2026-11-29T13:38:18.9867708Z [36;1m    'job': os.environ['GITHUB_JOB'],[0m
+2026-11-29T13:38:18.9868162Z [36;1m    'startedUtc': datetime.now(timezone.utc).isoformat(),[0m
+2026-11-29T13:38:18.9868615Z [36;1m    'pythonVersion': sys.version,[0m
+2026-11-29T13:38:18.9869068Z [36;1m    'pythonExecutable': str(Path(sys.executable).resolve()),[0m
+2026-11-29T13:38:18.9869549Z [36;1m    'platform': platform.platform(),[0m
+2026-11-29T13:38:18.9870020Z [36;1m    'argv': argv,[0m
+2026-11-29T13:38:18.9870305Z [36;1m    'cwd': str(root),[0m
+2026-11-29T13:38:18.9870725Z [36;1m    'environment': {'R0040_SUPERVISOR_TEST_OUTPUT': str(controls)},[0m
+2026-11-29T13:38:18.9871208Z [36;1m    'outerTimeoutSeconds': 55,[0m
+2026-11-29T13:38:18.9871565Z [36;1m    'verdict': 'INCOMPLETE',[0m
+2026-11-29T13:38:18.9871900Z [36;1m    'testExitCode': None,[0m
+2026-11-29T13:38:18.9872217Z [36;1m    'timedOut': False,[0m
+2026-11-29T13:38:18.9872522Z [36;1m    'sourceBefore': {},[0m
+2026-11-29T13:38:18.9872831Z [36;1m    'sourceAfter': {},[0m
+2026-11-29T13:38:18.9873123Z [36;1m    'failures': [],[0m
+2026-11-29T13:38:18.9873404Z [36;1m}[0m
+2026-11-29T13:38:18.9873646Z [36;1mstdout = stderr = b''[0m
+2026-11-29T13:38:18.9873951Z [36;1mbegan = time.monotonic()[0m
+2026-11-29T13:38:18.9874256Z [36;1mtry:[0m
+2026-11-29T13:38:18.9874698Z [36;1m    head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()[0m
+2026-11-29T13:38:18.9875256Z [36;1m    if head != receipt['subjectSha']:[0m
+2026-11-29T13:38:18.9875729Z [36;1m        raise ValueError('Checkout head differs from push subject')[0m
+2026-11-29T13:38:18.9876445Z [36;1m    receipt['tree'] = subprocess.check_output(['git', 'rev-parse', 'HEAD^{tree}'], text=True).strip()[0m
+2026-11-29T13:38:18.9877058Z [36;1m    for relative in [*pins, workflow]:[0m
+2026-11-29T13:38:18.9877638Z [36;1m        raw = (root / relative).read_bytes()[0m
+2026-11-29T13:38:18.9878181Z [36;1m        original = subprocess.check_output(['git', 'show', head + ':' + relative])[0m
+2026-11-29T13:38:18.9878848Z [36;1m        if raw != original or (relative in pins and sha(raw) != pins[relative]):[0m
+2026-11-29T13:38:18.9879999Z [36;1m            raise ValueError('Reviewed source or Git bytes differ: ' + relative)[0m
+2026-11-29T13:38:18.9880686Z [36;1m        receipt['sourceBefore'][relative] = {'bytes': len(raw), 'sha256': sha(raw)}[0m
+2026-11-29T13:38:18.9881225Z [36;1m        target = source_dir / relative[0m
+2026-11-29T13:38:18.9881719Z [36;1m        target.parent.mkdir(parents=True, exist_ok=True)[0m
+2026-11-29T13:38:18.9882151Z [36;1m        target.write_bytes(raw)[0m
+2026-11-29T13:38:18.9882488Z [36;1m    namespace = {}[0m
+2026-11-29T13:38:18.9882918Z [36;1m    for name in ('time', 'time_for_children', 'pid', 'mnt', 'user', 'net'):[0m
+2026-11-29T13:38:18.9883385Z [36;1m        try:[0m
+2026-11-29T13:38:18.9883816Z [36;1m            namespace[name] = {'target': os.readlink('/proc/self/ns/' + name)}[0m
+2026-11-29T13:38:18.9884369Z [36;1m        except OSError as error:[0m
+2026-11-29T13:38:18.9884853Z [36;1m            namespace[name] = {'error': type(error).__name__, 'errno': error.errno}[0m
+2026-11-29T13:38:18.9885517Z [36;1m    receipt['namespacePreflight'] = namespace[0m
+2026-11-29T13:38:18.9886082Z [36;1m    (out / 'invocation.json').write_text(json.dumps(receipt, indent=2) + '\n')[0m
+2026-11-29T13:38:18.9886580Z [36;1m    try:[0m
+2026-11-29T13:38:18.9886864Z [36;1m        result = subprocess.run([0m
+2026-11-29T13:38:18.9887420Z [36;1m            argv, cwd=root, env={**os.environ, 'R0040_SUPERVISOR_TEST_OUTPUT': str(controls)},[0m
+2026-11-29T13:38:18.9888007Z [36;1m            capture_output=True, timeout=55)[0m
+2026-11-29T13:38:18.9888443Z [36;1m        stdout, stderr = result.stdout, result.stderr[0m
+2026-11-29T13:38:18.9888919Z [36;1m        receipt['testExitCode'] = result.returncode[0m
+2026-11-29T13:38:18.9889386Z [36;1m    except subprocess.TimeoutExpired as error:[0m
+2026-11-29T13:38:18.9890050Z [36;1m        stdout, stderr = error.stdout or b'', error.stderr or b''[0m
+2026-11-29T13:38:18.9890520Z [36;1m        receipt['timedOut'] = True[0m
+2026-11-29T13:38:18.9891027Z [36;1m        receipt['failures'].append({'stage': 'test', 'type': 'OuterTimeout',[0m
+2026-11-29T13:38:18.9891598Z [36;1m                                    'cleanupEstablished': False})[0m
+2026-11-29T13:38:18.9892049Z [36;1m    text = stderr.decode('utf-8', 'replace')[0m
+2026-11-29T13:38:18.9892559Z [36;1m    summaries = re.findall(r'^Ran (\d+) tests in [0-9.]+s$', text, re.M)[0m
+2026-11-29T13:38:18.9893210Z [36;1m    receipt['testMethods'] = int(summaries[0]) if len(summaries) == 1 else None[0m
+2026-11-29T13:38:18.9893901Z [36;1m    final_ok = bool(re.search(r'^Ran 5 tests in [0-9.]+s\n\nOK\s*\Z', text, re.M))[0m
+2026-11-29T13:38:18.9894575Z [36;1m    contradictory = bool(re.search(r'^(?:FAILED\b|ERROR:|FAIL:)', text, re.M))[0m
+2026-11-29T13:38:18.9895176Z [36;1m    single_ok = len(re.findall(r'^OK$', text, re.M)) == 1[0m
+2026-11-29T13:38:18.9895614Z [36;1m    if receipt['timedOut']:[0m
+2026-11-29T13:38:18.9895980Z [36;1m        receipt['verdict'] = 'INCOMPLETE'[0m
+2026-11-29T13:38:18.9896378Z [36;1m    elif receipt['testMethods'] != 5:[0m
+2026-11-29T13:38:18.9896966Z [36;1m        receipt['failures'].append({'stage': 'test', 'type': 'MissingExactFiveCaseTerminal'})[0m
+2026-11-29T13:38:18.9897568Z [36;1m    elif receipt['testExitCode'] != 0:[0m
+2026-11-29T13:38:18.9897955Z [36;1m        receipt['verdict'] = 'FAIL'[0m
+2026-11-29T13:38:18.9898453Z [36;1m    elif final_ok and single_ok and not contradictory and not re.search([0m
+2026-11-29T13:38:18.9899089Z [36;1m            r'skipped|expected failures|unexpected successes', text, re.I):[0m
+2026-11-29T13:38:18.9899604Z [36;1m        receipt['verdict'] = 'PASS'[0m
+2026-11-29T13:38:18.9900224Z [36;1m    else:[0m
+2026-11-29T13:38:18.9900640Z [36;1m        receipt['failures'].append({'stage': 'test', 'type': 'MissingExactFiveCaseTerminal'})[0m
+2026-11-29T13:38:18.9901170Z [36;1mexcept Exception as error:[0m
+2026-11-29T13:38:18.9901676Z [36;1m    receipt['failures'].append({'stage': 'hosted-control', 'type': type(error).__name__,[0m
+2026-11-29T13:38:18.9902268Z [36;1m                                'message': str(error)[:1000]})[0m
+2026-11-29T13:38:18.9902532Z [36;1m    receipt['verdict'] = 'INCOMPLETE'[0m
+2026-11-29T13:38:18.9902754Z [36;1mfinally:[0m
+2026-11-29T13:38:18.9902937Z [36;1m    for relative in [*pins, workflow]:[0m
+2026-11-29T13:38:18.9903157Z [36;1m        try:[0m
+2026-11-29T13:38:18.9903396Z [36;1m            raw = (root / relative).read_bytes()[0m
+2026-11-29T13:38:18.9903825Z [36;1m            receipt['sourceAfter'][relative] = {'bytes': len(raw), 'sha256': sha(raw)}[0m
+2026-11-29T13:38:18.9904159Z [36;1m        except OSError as error:[0m
+2026-11-29T13:38:18.9904464Z [36;1m            receipt['sourceAfter'][relative] = {'error': type(error).__name__}[0m
+2026-11-29T13:38:18.9904836Z [36;1m    receipt['sourceUnchanged'] = (len(receipt['sourceBefore']) == 3[0m
+2026-11-29T13:38:18.9905305Z [36;1m        and receipt['sourceBefore'] == receipt['sourceAfter'])[0m
+2026-11-29T13:38:18.9905718Z [36;1m    if not receipt['sourceUnchanged']:[0m
+2026-11-29T13:38:18.9906103Z [36;1m        receipt['verdict'] = 'INCOMPLETE'[0m
+2026-11-29T13:38:18.9906714Z [36;1m        receipt['failures'].append({'stage': 'source', 'type': 'SourceIdentityIncompleteOrChanged'})[0m
+2026-11-29T13:38:18.9907374Z [36;1m    (out / 'unittest.stdout').write_bytes(stdout)[0m
+2026-11-29T13:38:18.9907819Z [36;1m    (out / 'unittest.stderr').write_bytes(stderr)[0m
+2026-11-29T13:38:18.9908376Z [36;1m    receipt['stdoutSha256'], receipt['stderrSha256'] = sha(stdout), sha(stderr)[0m
+2026-11-29T13:38:18.9908989Z [36;1m    receipt['elapsedSeconds'] = time.monotonic() - began[0m
+2026-11-29T13:38:18.9909556Z [36;1m    receipt['finishedUtc'] = datetime.now(timezone.utc).isoformat()[0m
+2026-11-29T13:38:18.9910347Z [36;1m    (out / 'receipt.json').write_text(json.dumps(receipt, indent=2) + '\n')[0m
+2026-11-29T13:38:18.9910841Z [36;1m    files = [][0m
+2026-11-29T13:38:18.9911158Z [36;1m    for member in sorted(out.rglob('*')):[0m
+2026-11-29T13:38:18.9911547Z [36;1m        mode = member.lstat().st_mode[0m
+2026-11-29T13:38:18.9911906Z [36;1m        if stat.S_ISDIR(mode):[0m
+2026-11-29T13:38:18.9912199Z [36;1m            continue[0m
+2026-11-29T13:38:18.9912495Z [36;1m        if not stat.S_ISREG(mode):[0m
+2026-11-29T13:38:18.9912970Z [36;1m            raise ValueError('Nonregular artifact cannot be silently omitted')[0m
+2026-11-29T13:38:18.9913468Z [36;1m        raw = member.read_bytes()[0m
+2026-11-29T13:38:18.9913886Z [36;1m        files.append({'path': member.relative_to(out).as_posix(),[0m
+2026-11-29T13:38:18.9914384Z [36;1m                      'bytes': len(raw), 'sha256': sha(raw)})[0m
+2026-11-29T13:38:18.9914856Z [36;1m    (out / 'ARTIFACT-MANIFEST.json').write_text(json.dumps({[0m
+2026-11-29T13:38:18.9915292Z [36;1m        'schema': 'r0040-hosted-process-artifacts/1',[0m
+2026-11-29T13:38:18.9915720Z [36;1m        'subjectSha': receipt['subjectSha'], 'files': files,[0m
+2026-11-29T13:38:18.9916176Z [36;1m        'selfManifestExcluded': True}, indent=2) + '\n')[0m
+2026-11-29T13:38:18.9916715Z [36;1mprint('R0040_PROCESS_CONTROL_VERDICT', receipt['verdict'], flush=True)[0m
+2026-11-29T13:38:18.9917299Z [36;1mprint(json.dumps({'testMethods': receipt.get('testMethods'),[0m
+2026-11-29T13:38:18.9917895Z [36;1m                  'exitCode': receipt['testExitCode'], 'timedOut': receipt['timedOut'],[0m
+2026-11-29T13:38:18.9918524Z [36;1m                  'sourceUnchanged': receipt['sourceUnchanged']}), flush=True)[0m
+2026-11-29T13:38:18.9919101Z [36;1mraise SystemExit(0 if receipt['verdict'] == 'PASS' else 1)[0m
+2026-11-29T13:38:18.9919534Z [36;1mPY[0m
+2026-11-29T13:38:19.0241575Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-29T13:38:19.0241892Z env:
+2026-11-29T13:38:19.0242142Z   SUBJECT_SHA: 3285c0f35203e9ab55e6bf7506b39f8ecd471c23
+2026-11-29T13:38:19.0242391Z   PYTHONUTF8: 1
+2026-11-29T13:38:19.0242570Z   PYTHONDONTWRITEBYTECODE: 1
+2026-11-29T13:38:19.0242819Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-29T13:38:19.0243285Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-11-29T13:38:19.0243617Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-29T13:38:19.0243926Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-29T13:38:19.0244216Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-29T13:38:19.0244518Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-11-29T13:38:19.0244789Z ##[endgroup]
+2026-11-29T13:38:21.7534804Z R0040_PROCESS_CONTROL_VERDICT PASS
+2026-11-29T13:38:21.7535392Z {"testMethods": 5, "exitCode": 0, "timedOut": false, "sourceUnchanged": true}
+2026-11-29T13:38:21.7658925Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-11-29T13:38:21.7659265Z with:
+2026-11-29T13:38:21.7659508Z   name: r0040-process-3285c0f35203e9ab55e6bf7506b39f8ecd471c23-1
+2026-11-29T13:38:21.7660073Z   path: /home/runner/work/_temp/r0040-process-controls/
+2026-11-29T13:38:21.7660357Z   if-no-files-found: error
+2026-11-29T13:38:21.7660567Z   include-hidden-files: true
+2026-11-29T13:38:21.7660757Z   retention-days: 14
+2026-11-29T13:38:21.7660927Z   compression-level: 6
+2026-11-29T13:38:21.7661097Z   overwrite: false
+2026-11-29T13:38:21.7661253Z env:
+2026-11-29T13:38:21.7661442Z   SUBJECT_SHA: 3285c0f35203e9ab55e6bf7506b39f8ecd471c23
+2026-11-29T13:38:21.7661675Z   PYTHONUTF8: 1
+2026-11-29T13:38:21.7661844Z   PYTHONDONTWRITEBYTECODE: 1
+2026-11-29T13:38:21.7662083Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-29T13:38:21.7662403Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-11-29T13:38:21.7662773Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-29T13:38:21.7663068Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-29T13:38:21.7663367Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-29T13:38:21.7663669Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-11-29T13:38:21.7663926Z ##[endgroup]
+2026-11-29T13:38:21.9051372Z (node:2246) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-11-29T13:38:21.9051938Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-11-29T13:38:21.9173263Z With the provided path, there will be 29 files uploaded
+2026-11-29T13:38:21.9177556Z Artifact name is valid!
+2026-11-29T13:38:21.9177940Z Root directory input is valid!
+2026-11-29T13:38:22.2549079Z Beginning upload of artifact content to blob storage
+2026-11-29T13:38:22.3481286Z (node:2246) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-11-29T13:38:22.6191240Z Uploaded bytes 30512
+2026-11-29T13:38:22.6824159Z Finished uploading artifact content to blob storage!
+2026-11-29T13:38:22.6825147Z SHA256 digest of uploaded artifact zip is 12588b8a6abed460158f49bd0596b7701a34f6cade257711f491bad84e25e818
+2026-11-29T13:38:22.6826921Z Finalizing artifact upload
+2026-11-29T13:38:23.0425444Z Artifact r0040-process-3285c0f35203e9ab55e6bf7506b39f8ecd471c23-1.zip successfully finalized. Artifact ID 15312384336
+2026-11-29T13:38:23.0426690Z Artifact r0040-process-3285c0f35203e9ab55e6bf7506b39f8ecd471c23-1 has been successfully uploaded! Final size is 30512 bytes. Artifact ID is 15312384336
+2026-11-29T13:38:23.0431490Z Artifact download URL: https://github.com/theislampill/salah_widget/actions/runs/46268504782/artifacts/15312384336
+2026-11-29T13:38:23.0607267Z Post job cleanup.
+2026-11-29T13:38:23.1710908Z Post job cleanup.
+2026-11-29T13:38:23.2474853Z [command]/usr/bin/git version
+2026-11-29T13:38:23.2544915Z git version 2.56.1
+2026-11-29T13:38:23.2578005Z Temporarily overriding HOME='/home/runner/work/_temp/1b4a3432-dfd7-4e82-897e-320b605d3e7b' before making global git config changes
+2026-11-29T13:38:23.2579173Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-29T13:38:23.2582800Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/salah_widget/salah_widget
+2026-11-29T13:38:23.2615445Z Removing SSH command configuration
+2026-11-29T13:38:23.2621626Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-29T13:38:23.2658526Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-29T13:38:23.3000987Z Removing HTTP extra header
+2026-11-29T13:38:23.3007812Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-29T13:38:23.3054731Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-29T13:38:23.3400525Z Removing includeIf entries pointing to credentials config files
+2026-11-29T13:38:23.3404026Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-29T13:38:23.3450089Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-29T13:38:23.3826639Z Cleaning up orphan processes
+2026-11-29T13:38:23.4162329Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

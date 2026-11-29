@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: explicit argument vector round-trips without runtime side effects
+ok 1 - explicit argument vector round-trips without runtime side effects
+  ---
+  duration_ms: 2.296225
+  type: 'test'
+  ...
+# Subtest: missing, unknown and duplicate named arguments are refused
+ok 2 - missing, unknown and duplicate named arguments are refused
+  ---
+  duration_ms: 1.471528
+  type: 'test'
+  ...
+# Subtest: relative paths and malformed hash identities are refused
+ok 3 - relative paths and malformed hash identities are refused
+  ---
+  duration_ms: 0.95119
+  type: 'test'
+  ...
+# Subtest: wrong executable hash refuses before creating output
+ok 4 - wrong executable hash refuses before creating output
+  ---
+  duration_ms: 1.773187
+  type: 'test'
+  ...
+# Subtest: existing output and its bytes remain untouched
+ok 5 - existing output and its bytes remain untouched
+  ---
+  duration_ms: 0.767852
+  type: 'test'
+  ...
+# Subtest: matching synthetic inputs return explicit identities without creating output
+ok 6 - matching synthetic inputs return explicit identities without creating output
+  ---
+  duration_ms: 0.725646
+  type: 'test'
+  ...
+# Subtest: owner must name the direct live supervising parent and expected package
+ok 7 - owner must name the direct live supervising parent and expected package
+  ---
+  duration_ms: 1.055933
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 52.642695

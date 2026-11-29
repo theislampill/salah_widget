@@ -1,0 +1,884 @@
+{
+  "schema": "R003F/independent-diagnostic-review-bindings/1",
+  "verifiedUtc": "2026-11-29T12:37:32.019148+00:00",
+  "candidate": [
+    {
+      "path": "tools/qa/r003f/r003f-firefox-caller.cjs",
+      "bytes": 44128,
+      "sha256": "abb542701e38f450eacdcdeab06539ef8a48fe6487fbf35ed18d864ff4a97e3c",
+      "mode": "0o444"
+    },
+    {
+      "path": "tools/qa/r003f/r003f-firefox-caller.test.cjs",
+      "bytes": 32327,
+      "sha256": "ad79545186a23e5fdb296e94153fe783fcb7c4879a526039545bd02c962f981c",
+      "mode": "0o444"
+    },
+    {
+      "path": "tools/qa/r003f/r003f-firefox-caller-fixtures.cjs",
+      "bytes": 12109,
+      "sha256": "eb659f9fa4baeb851eba428726efa3ed988ac12ac8fcc04a217c6ec05de8d9b1",
+      "mode": "0o444"
+    },
+    {
+      "path": "tools/qa/r003f/r003f-firefox-caller-subject.json",
+      "bytes": 4136,
+      "sha256": "afec1072f301a03f5eefb2f15257c61c16f68d5193cdb862efd392b2a6c870a8",
+      "mode": "0o444"
+    },
+    {
+      "path": "tools/qa/r003f/r003f-firefox-health-fixture.json",
+      "bytes": 7123,
+      "sha256": "2fc9fb382cbd23f5003a05fb0d6b365e3288e78246442a7b87d89004653a9395",
+      "mode": "0o444"
+    }
+  ],
+  "canonical": [
+    {
+      "path": "tools/qa/r003f/r003f-firefox-caller.cjs",
+      "bytes": 44064,
+      "sha256": "f488d6efaf36dcbe20baf4cd5325693d14d90c3c4291171addf0572250fc81f4",
+      "mode": "0o644"
+    },
+    {
+      "path": "tools/qa/r003f/r003f-firefox-caller.test.cjs",
+      "bytes": 25302,
+      "sha256": "4ebe82c52160e2c44dab52dca23f78cb6933112f26512d8137425846b7909787",
+      "mode": "0o644"
+    },
+    {
+      "path": "tools/qa/r003f/r003f-firefox-caller-fixtures.cjs",
+      "bytes": 12109,
+      "sha256": "eb659f9fa4baeb851eba428726efa3ed988ac12ac8fcc04a217c6ec05de8d9b1",
+      "mode": "0o644"
+    },
+    {
+      "path": "tools/qa/r003f/r003f-firefox-caller-subject.json",
+      "bytes": 4136,
+      "sha256": "afec1072f301a03f5eefb2f15257c61c16f68d5193cdb862efd392b2a6c870a8",
+      "mode": "0o644"
+    },
+    {
+      "path": "tools/qa/r003f/r003f-firefox-health-fixture.json",
+      "bytes": 7123,
+      "sha256": "2fc9fb382cbd23f5003a05fb0d6b365e3288e78246442a7b87d89004653a9395",
+      "mode": "0o644"
+    }
+  ],
+  "observedHeadTree": [
+    "448d2525bd76235dcb3219ce57a91aaa39ef849e",
+    "a2468df2c4af3df4446560cf773b6efc77e660ba"
+  ],
+  "packet": [
+    {
+      "path": "intake/firefox-diagnostic-author/report.md",
+      "bytes": 10103,
+      "sha256": "75557e5eaa0b9323494aa610eeef460a08b41d6c10ee0316372a8adc631ba371"
+    },
+    {
+      "path": "intake/firefox-diagnostic-author/diagnostic-repair.patch",
+      "bytes": 8462,
+      "sha256": "b97319306c87ae3aa450c685a9c6a125b1d551913c44c3cff63eab5fb9b2c6e8"
+    },
+    {
+      "path": "intake/firefox-diagnostic-author/evidence/freeze.json",
+      "bytes": 6155,
+      "sha256": "15e21b4083830fdca57b28d330e44683551219ccd89eec3c860ee639f36ea635"
+    },
+    {
+      "path": "intake/firefox-diagnostic-boundary/repair-plan.md",
+      "bytes": 5886,
+      "sha256": "29c594cbce53b740681e1d06446bd4245d8fb1d520cbf0778b7e0f79ed7f6ed8"
+    },
+    {
+      "path": "intake/firefox-diagnostic-boundary/repair-plan-bindings.json",
+      "bytes": 1028,
+      "sha256": "3608065527a79dc5a73bad8daa47f7c0f85dc2285aba6280014aa49619d03ea9"
+    },
+    {
+      "path": "intake/firefox-diagnostic-boundary/repair-plan-review.md",
+      "bytes": 10286,
+      "sha256": "716211315fa354c250afc79142db62873db8fcc4e97b8a899cfcddaaf36fb66c"
+    },
+    {
+      "path": "intake/firefox-diagnostic-boundary/published-source-red.tap",
+      "bytes": 2629,
+      "sha256": "632c424ee292110076d2df56bd5d029900accaa32ca7a3782540cd95ae4bad0e"
+    },
+    {
+      "path": "intake/firefox-diagnostic-boundary/published-source-red.json",
+      "bytes": 535,
+      "sha256": "1dea9adc065cef5e0c4005f71c155c9dc3ec6f86e8a589c2d1993fecee32ded7"
+    },
+    {
+      "path": "intake/firefox-diagnostic-boundary/reproduce.test.cjs",
+      "bytes": 1388,
+      "sha256": "e96a862e039d881258e18bf827418a51e17d1e548942e430daa461ebd915a0ab"
+    }
+  ],
+  "sourceGuardBytes": 64,
+  "sourceGuardOccurrences": 1,
+  "removingGuardReproducesFullPreimage": true,
+  "oldTestPrefixBytes": 25302,
+  "oldTestPrefixSha256": "4ebe82c52160e2c44dab52dca23f78cb6933112f26512d8137425846b7909787",
+  "oldTestPrefixByteIdentical": true,
+  "testAppendBytes": 7025,
+  "patchReconstructedExactly": true,
+  "authorReceiptsReconciledToFullTap": [
+    {
+      "stage": "smoke-a-original70",
+      "exitCode": 0,
+      "seconds": 0.8809574550032266,
+      "counts": {
+        "tests": 70,
+        "suites": 0,
+        "pass": 70,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "casesAfter70": [],
+      "observations": [],
+      "logSha256": "f853d5eb2d51ee21e403a380a68f98d399ff35a36ab1b42ea8e2544d3b4c6b5e",
+      "receiptSha256": "28b89cf4d97cf6e1127c930d7fc1bb6d08177ab2ddec8bd85779c0a67adccbff",
+      "inputBefore": [
+        {
+          "path": "tools/qa/r003f/r003f-firefox-caller.cjs",
+          "bytes": 44064,
+          "sha256": "f488d6efaf36dcbe20baf4cd5325693d14d90c3c4291171addf0572250fc81f4"
+        },
+        {
+          "path": "tools/qa/r003f/r003f-firefox-caller.test.cjs",
+          "bytes": 25302,
+          "sha256": "4ebe82c52160e2c44dab52dca23f78cb6933112f26512d8137425846b7909787"
+        },
+        {
+          "path": "tools/qa/r003f/r003f-firefox-caller-fixtures.cjs",
+          "bytes": 12109,
+          "sha256": "eb659f9fa4baeb851eba428726efa3ed988ac12ac8fcc04a217c6ec05de8d9b1"
+        },
+        {
+          "path": "tools/qa/r003f/r003f-firefox-caller-subject.json",
+          "bytes": 4136,
+          "sha256": "afec1072f301a03f5eefb2f15257c61c16f68d5193cdb862efd392b2a6c870a8"
+        },
+        {
+          "path": "tools/qa/r003f/r003f-firefox-health-fixture.json",
+          "bytes": 7123,
+          "sha256": "2fc9fb382cbd23f5003a05fb0d6b365e3288e78246442a7b87d89004653a9395"
+        }
+      ],
+      "inputAfter": [
+        {
+          "path": "tools/qa/r003f/r003f-firefox-caller.cjs",
+          "bytes": 44064,
+          "sha256": "f488d6efaf36dcbe20baf4cd5325693d14d90c3c4291171addf0572250fc81f4"
+        },
+        {
+          "path": "tools/qa/r003f/r003f-firefox-caller.test.cjs",
+          "bytes": 25302,
+          "sha256": "4ebe82c52160e2c44dab52dca23f78cb6933112f26512d8137425846b7909787"
+        },
+        {
+          "path": "tools/qa/r003f/r003f-firefox-caller-fixtures.cjs",
+          "bytes": 12109,
+          "sha256": "eb659f9fa4baeb851eba428726efa3ed988ac12ac8fcc04a217c6ec05de8d9b1"
+        },
+        {
+          "path": "tools/qa/r003f/r003f-firefox-caller-subject.json",
+          "bytes": 4136,
+          "sha256": "afec1072f301a03f5eefb2f15257c61c16f68d5193cdb862efd392b2a6c870a8"
+        },
+        {
+          "path": "tools/qa/r003f/r003f-firefox-health-fixture.json",
+          "bytes": 7123,
+          "sha256": "2fc9fb382cbd23f5003a05fb0d6b365e3288e78246442a7b87d89004653a9395"
+        }
+      ]
+    },
+    {
+      "stage": "red-appended74-original-source",
+      "exitCode": 1,
+      "seconds": 5.857178385002044,
+      "counts": {
+        "tests": 74,
+        "suites": 0,
+        "pass": 71,
+        "fail": 3,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "casesAfter70": [
+        {
+          "number": 71,
+          "verdict": "not ok",
+          "name": "DG-01 settled-late failure screenshot refuses terminal read and preserves failure cleanup"
+        },
+        {
+          "number": 72,
+          "verdict": "not ok",
+          "name": "DG-02 still-pending failure screenshot crosses the real 5000 ms cutoff and refuses terminal read"
+        },
+        {
+          "number": 73,
+          "verdict": "not ok",
+          "name": "DG-03 malformed settled screenshot data latches record-snapshot and refuses terminal read"
+        },
+        {
+          "number": 74,
+          "verdict": "ok",
+          "name": "DG-04 ordinary settled screenshot rejection still permits terminal read and the cleaned next page"
+        }
+      ],
+      "observations": [
+        {
+          "control": "settled-late",
+          "elapsedMs": null,
+          "trace": [
+            "integrity",
+            "create",
+            "listeners",
+            "fixed-time",
+            "weather",
+            "observers",
+            "navigate",
+            "tier",
+            "settle",
+            "capture",
+            "failure-screenshot",
+            "terminal-read",
+            "close",
+            "release",
+            "finalize",
+            "integrity",
+            "teardown"
+          ],
+          "counts": {
+            "created": 1,
+            "navigated": 1,
+            "captured": 1,
+            "closed": 1,
+            "released": 1,
+            "finalized": 1,
+            "domFinished": 0,
+            "teardown": 1
+          },
+          "status": "FAIL_SOURCE_CONTROL",
+          "operationError": {
+            "name": "Error",
+            "message": "controlled original capture failure"
+          },
+          "cleanupErrors": [
+            {
+              "operation": "failureScreenshot",
+              "name": "Error",
+              "message": "failureScreenshot late result"
+            }
+          ],
+          "fatalReasons": [
+            {
+              "code": "operation-deadline",
+              "detail": "failureScreenshot returned after its unchanged deadline"
+            }
+          ],
+          "canAdvance": false,
+          "teardown": {
+            "requested": true,
+            "processExit": "NOT_ESTABLISHED",
+            "lockRelease": "NOT_ESTABLISHED",
+            "adverseFacts": []
+          }
+        },
+        {
+          "control": "still-pending-real-timer",
+          "elapsedMs": 5028.578586,
+          "trace": [
+            "integrity",
+            "create",
+            "listeners",
+            "fixed-time",
+            "weather",
+            "observers",
+            "navigate",
+            "tier",
+            "settle",
+            "capture",
+            "failure-screenshot",
+            "terminal-read",
+            "close",
+            "release",
+            "finalize",
+            "integrity",
+            "teardown"
+          ],
+          "counts": {
+            "created": 1,
+            "navigated": 1,
+            "captured": 1,
+            "closed": 1,
+            "released": 1,
+            "finalized": 1,
+            "domFinished": 0,
+            "teardown": 1
+          },
+          "status": "FAIL_SOURCE_CONTROL",
+          "operationError": {
+            "name": "Error",
+            "message": "controlled original capture failure"
+          },
+          "cleanupErrors": [
+            {
+              "operation": "failureScreenshot",
+              "name": "Error",
+              "message": "failureScreenshot timer cutoff"
+            }
+          ],
+          "fatalReasons": [
+            {
+              "code": "pending-operation",
+              "detail": "failureScreenshot may still act after cutoff"
+            },
+            {
+              "code": "operation-deadline",
+              "detail": "failureScreenshot timer cutoff"
+            },
+            {
+              "code": "pending-operation",
+              "detail": "unclosed operation after page cleanup"
+            }
+          ],
+          "canAdvance": false,
+          "teardown": {
+            "requested": true,
+            "processExit": "NOT_ESTABLISHED",
+            "lockRelease": "NOT_ESTABLISHED",
+            "adverseFacts": []
+          }
+        },
+        {
+          "control": "malformed-settled-snapshot",
+          "elapsedMs": null,
+          "trace": [
+            "integrity",
+            "create",
+            "listeners",
+            "fixed-time",
+            "weather",
+            "observers",
+            "navigate",
+            "tier",
+            "settle",
+            "capture",
+            "failure-screenshot",
+            "terminal-read",
+            "close",
+            "release",
+            "finalize",
+            "integrity",
+            "teardown"
+          ],
+          "counts": {
+            "created": 1,
+            "navigated": 1,
+            "captured": 1,
+            "closed": 1,
+            "released": 1,
+            "finalized": 1,
+            "domFinished": 0,
+            "teardown": 1
+          },
+          "status": "FAIL_SOURCE_CONTROL",
+          "operationError": {
+            "name": "Error",
+            "message": "controlled original capture failure"
+          },
+          "cleanupErrors": [
+            {
+              "operation": "failureScreenshot",
+              "name": "Error",
+              "message": "snapshot non-data or proxy value"
+            }
+          ],
+          "fatalReasons": [
+            {
+              "code": "record-snapshot",
+              "detail": "failureScreenshot: snapshot non-data or proxy value"
+            }
+          ],
+          "canAdvance": false,
+          "teardown": {
+            "requested": true,
+            "processExit": "NOT_ESTABLISHED",
+            "lockRelease": "NOT_ESTABLISHED",
+            "adverseFacts": []
+          }
+        },
+        {
+          "control": "ordinary-settled-rejection",
+          "elapsedMs": null,
+          "trace": [
+            "integrity",
+            "create",
+            "listeners",
+            "fixed-time",
+            "weather",
+            "observers",
+            "navigate",
+            "tier",
+            "settle",
+            "capture",
+            "failure-screenshot",
+            "terminal-read",
+            "close",
+            "release",
+            "finalize",
+            "integrity",
+            "integrity",
+            "create",
+            "listeners",
+            "fixed-time",
+            "weather",
+            "observers",
+            "navigate",
+            "tier",
+            "settle",
+            "capture",
+            "close",
+            "release",
+            "finalize",
+            "integrity",
+            "teardown"
+          ],
+          "counts": {
+            "created": 2,
+            "navigated": 2,
+            "captured": 2,
+            "closed": 2,
+            "released": 2,
+            "finalized": 2,
+            "domFinished": 0,
+            "teardown": 1
+          },
+          "status": "FAIL_SOURCE_CONTROL",
+          "operationError": {
+            "name": "Error",
+            "message": "controlled original capture failure"
+          },
+          "cleanupErrors": [
+            {
+              "operation": "failureScreenshot",
+              "name": "Error",
+              "message": "ordinary settled diagnostic rejection"
+            }
+          ],
+          "fatalReasons": [],
+          "canAdvance": true,
+          "teardown": {
+            "requested": true,
+            "processExit": "NOT_ESTABLISHED",
+            "lockRelease": "NOT_ESTABLISHED",
+            "adverseFacts": []
+          }
+        }
+      ],
+      "logSha256": "69f77b2a5aacd7b5a10959ad3e220e7ae55a8b8192647479d94942d6de4df43a",
+      "receiptSha256": "74e50d60d3055db9863ac0215478c05283fcfb2ed47dc22fcad1eb05ca946ce0",
+      "inputBefore": [
+        {
+          "path": "tools/qa/r003f/r003f-firefox-caller.cjs",
+          "bytes": 44064,
+          "sha256": "f488d6efaf36dcbe20baf4cd5325693d14d90c3c4291171addf0572250fc81f4"
+        },
+        {
+          "path": "tools/qa/r003f/r003f-firefox-caller.test.cjs",
+          "bytes": 32327,
+          "sha256": "ad79545186a23e5fdb296e94153fe783fcb7c4879a526039545bd02c962f981c"
+        },
+        {
+          "path": "tools/qa/r003f/r003f-firefox-caller-fixtures.cjs",
+          "bytes": 12109,
+          "sha256": "eb659f9fa4baeb851eba428726efa3ed988ac12ac8fcc04a217c6ec05de8d9b1"
+        },
+        {
+          "path": "tools/qa/r003f/r003f-firefox-caller-subject.json",
+          "bytes": 4136,
+          "sha256": "afec1072f301a03f5eefb2f15257c61c16f68d5193cdb862efd392b2a6c870a8"
+        },
+        {
+          "path": "tools/qa/r003f/r003f-firefox-health-fixture.json",
+          "bytes": 7123,
+          "sha256": "2fc9fb382cbd23f5003a05fb0d6b365e3288e78246442a7b87d89004653a9395"
+        }
+      ],
+      "inputAfter": [
+        {
+          "path": "tools/qa/r003f/r003f-firefox-caller.cjs",
+          "bytes": 44064,
+          "sha256": "f488d6efaf36dcbe20baf4cd5325693d14d90c3c4291171addf0572250fc81f4"
+        },
+        {
+          "path": "tools/qa/r003f/r003f-firefox-caller.test.cjs",
+          "bytes": 32327,
+          "sha256": "ad79545186a23e5fdb296e94153fe783fcb7c4879a526039545bd02c962f981c"
+        },
+        {
+          "path": "tools/qa/r003f/r003f-firefox-caller-fixtures.cjs",
+          "bytes": 12109,
+          "sha256": "eb659f9fa4baeb851eba428726efa3ed988ac12ac8fcc04a217c6ec05de8d9b1"
+        },
+        {
+          "path": "tools/qa/r003f/r003f-firefox-caller-subject.json",
+          "bytes": 4136,
+          "sha256": "afec1072f301a03f5eefb2f15257c61c16f68d5193cdb862efd392b2a6c870a8"
+        },
+        {
+          "path": "tools/qa/r003f/r003f-firefox-health-fixture.json",
+          "bytes": 7123,
+          "sha256": "2fc9fb382cbd23f5003a05fb0d6b365e3288e78246442a7b87d89004653a9395"
+        }
+      ]
+    },
+    {
+      "stage": "green-enlarged74-repaired-source",
+      "exitCode": 0,
+      "seconds": 5.819071166002686,
+      "counts": {
+        "tests": 74,
+        "suites": 0,
+        "pass": 74,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "casesAfter70": [
+        {
+          "number": 71,
+          "verdict": "ok",
+          "name": "DG-01 settled-late failure screenshot refuses terminal read and preserves failure cleanup"
+        },
+        {
+          "number": 72,
+          "verdict": "ok",
+          "name": "DG-02 still-pending failure screenshot crosses the real 5000 ms cutoff and refuses terminal read"
+        },
+        {
+          "number": 73,
+          "verdict": "ok",
+          "name": "DG-03 malformed settled screenshot data latches record-snapshot and refuses terminal read"
+        },
+        {
+          "number": 74,
+          "verdict": "ok",
+          "name": "DG-04 ordinary settled screenshot rejection still permits terminal read and the cleaned next page"
+        }
+      ],
+      "observations": [
+        {
+          "control": "settled-late",
+          "elapsedMs": null,
+          "trace": [
+            "integrity",
+            "create",
+            "listeners",
+            "fixed-time",
+            "weather",
+            "observers",
+            "navigate",
+            "tier",
+            "settle",
+            "capture",
+            "failure-screenshot",
+            "close",
+            "release",
+            "finalize",
+            "integrity",
+            "teardown"
+          ],
+          "counts": {
+            "created": 1,
+            "navigated": 1,
+            "captured": 1,
+            "closed": 1,
+            "released": 1,
+            "finalized": 1,
+            "domFinished": 0,
+            "teardown": 1
+          },
+          "status": "FAIL_SOURCE_CONTROL",
+          "operationError": {
+            "name": "Error",
+            "message": "controlled original capture failure"
+          },
+          "cleanupErrors": [
+            {
+              "operation": "failureScreenshot",
+              "name": "Error",
+              "message": "failureScreenshot late result"
+            }
+          ],
+          "fatalReasons": [
+            {
+              "code": "operation-deadline",
+              "detail": "failureScreenshot returned after its unchanged deadline"
+            }
+          ],
+          "canAdvance": false,
+          "teardown": {
+            "requested": true,
+            "processExit": "NOT_ESTABLISHED",
+            "lockRelease": "NOT_ESTABLISHED",
+            "adverseFacts": []
+          }
+        },
+        {
+          "control": "still-pending-real-timer",
+          "elapsedMs": 5023.980918,
+          "trace": [
+            "integrity",
+            "create",
+            "listeners",
+            "fixed-time",
+            "weather",
+            "observers",
+            "navigate",
+            "tier",
+            "settle",
+            "capture",
+            "failure-screenshot",
+            "close",
+            "release",
+            "finalize",
+            "integrity",
+            "teardown"
+          ],
+          "counts": {
+            "created": 1,
+            "navigated": 1,
+            "captured": 1,
+            "closed": 1,
+            "released": 1,
+            "finalized": 1,
+            "domFinished": 0,
+            "teardown": 1
+          },
+          "status": "FAIL_SOURCE_CONTROL",
+          "operationError": {
+            "name": "Error",
+            "message": "controlled original capture failure"
+          },
+          "cleanupErrors": [
+            {
+              "operation": "failureScreenshot",
+              "name": "Error",
+              "message": "failureScreenshot timer cutoff"
+            }
+          ],
+          "fatalReasons": [
+            {
+              "code": "pending-operation",
+              "detail": "failureScreenshot may still act after cutoff"
+            },
+            {
+              "code": "operation-deadline",
+              "detail": "failureScreenshot timer cutoff"
+            },
+            {
+              "code": "pending-operation",
+              "detail": "unclosed operation after page cleanup"
+            }
+          ],
+          "canAdvance": false,
+          "teardown": {
+            "requested": true,
+            "processExit": "NOT_ESTABLISHED",
+            "lockRelease": "NOT_ESTABLISHED",
+            "adverseFacts": []
+          }
+        },
+        {
+          "control": "malformed-settled-snapshot",
+          "elapsedMs": null,
+          "trace": [
+            "integrity",
+            "create",
+            "listeners",
+            "fixed-time",
+            "weather",
+            "observers",
+            "navigate",
+            "tier",
+            "settle",
+            "capture",
+            "failure-screenshot",
+            "close",
+            "release",
+            "finalize",
+            "integrity",
+            "teardown"
+          ],
+          "counts": {
+            "created": 1,
+            "navigated": 1,
+            "captured": 1,
+            "closed": 1,
+            "released": 1,
+            "finalized": 1,
+            "domFinished": 0,
+            "teardown": 1
+          },
+          "status": "FAIL_SOURCE_CONTROL",
+          "operationError": {
+            "name": "Error",
+            "message": "controlled original capture failure"
+          },
+          "cleanupErrors": [
+            {
+              "operation": "failureScreenshot",
+              "name": "Error",
+              "message": "snapshot non-data or proxy value"
+            }
+          ],
+          "fatalReasons": [
+            {
+              "code": "record-snapshot",
+              "detail": "failureScreenshot: snapshot non-data or proxy value"
+            }
+          ],
+          "canAdvance": false,
+          "teardown": {
+            "requested": true,
+            "processExit": "NOT_ESTABLISHED",
+            "lockRelease": "NOT_ESTABLISHED",
+            "adverseFacts": []
+          }
+        },
+        {
+          "control": "ordinary-settled-rejection",
+          "elapsedMs": null,
+          "trace": [
+            "integrity",
+            "create",
+            "listeners",
+            "fixed-time",
+            "weather",
+            "observers",
+            "navigate",
+            "tier",
+            "settle",
+            "capture",
+            "failure-screenshot",
+            "terminal-read",
+            "close",
+            "release",
+            "finalize",
+            "integrity",
+            "integrity",
+            "create",
+            "listeners",
+            "fixed-time",
+            "weather",
+            "observers",
+            "navigate",
+            "tier",
+            "settle",
+            "capture",
+            "close",
+            "release",
+            "finalize",
+            "integrity",
+            "teardown"
+          ],
+          "counts": {
+            "created": 2,
+            "navigated": 2,
+            "captured": 2,
+            "closed": 2,
+            "released": 2,
+            "finalized": 2,
+            "domFinished": 0,
+            "teardown": 1
+          },
+          "status": "FAIL_SOURCE_CONTROL",
+          "operationError": {
+            "name": "Error",
+            "message": "controlled original capture failure"
+          },
+          "cleanupErrors": [
+            {
+              "operation": "failureScreenshot",
+              "name": "Error",
+              "message": "ordinary settled diagnostic rejection"
+            }
+          ],
+          "fatalReasons": [],
+          "canAdvance": true,
+          "teardown": {
+            "requested": true,
+            "processExit": "NOT_ESTABLISHED",
+            "lockRelease": "NOT_ESTABLISHED",
+            "adverseFacts": []
+          }
+        }
+      ],
+      "logSha256": "c01a7937dcb0ac524c9a16a6791ebdd398cb1783a9e076170d56aac0962da62e",
+      "receiptSha256": "e6578b32dd6a806eaa116a30033946fdf40634b251a453816169fe15eb566b11",
+      "inputBefore": [
+        {
+          "path": "tools/qa/r003f/r003f-firefox-caller.cjs",
+          "bytes": 44128,
+          "sha256": "abb542701e38f450eacdcdeab06539ef8a48fe6487fbf35ed18d864ff4a97e3c"
+        },
+        {
+          "path": "tools/qa/r003f/r003f-firefox-caller.test.cjs",
+          "bytes": 32327,
+          "sha256": "ad79545186a23e5fdb296e94153fe783fcb7c4879a526039545bd02c962f981c"
+        },
+        {
+          "path": "tools/qa/r003f/r003f-firefox-caller-fixtures.cjs",
+          "bytes": 12109,
+          "sha256": "eb659f9fa4baeb851eba428726efa3ed988ac12ac8fcc04a217c6ec05de8d9b1"
+        },
+        {
+          "path": "tools/qa/r003f/r003f-firefox-caller-subject.json",
+          "bytes": 4136,
+          "sha256": "afec1072f301a03f5eefb2f15257c61c16f68d5193cdb862efd392b2a6c870a8"
+        },
+        {
+          "path": "tools/qa/r003f/r003f-firefox-health-fixture.json",
+          "bytes": 7123,
+          "sha256": "2fc9fb382cbd23f5003a05fb0d6b365e3288e78246442a7b87d89004653a9395"
+        }
+      ],
+      "inputAfter": [
+        {
+          "path": "tools/qa/r003f/r003f-firefox-caller.cjs",
+          "bytes": 44128,
+          "sha256": "abb542701e38f450eacdcdeab06539ef8a48fe6487fbf35ed18d864ff4a97e3c"
+        },
+        {
+          "path": "tools/qa/r003f/r003f-firefox-caller.test.cjs",
+          "bytes": 32327,
+          "sha256": "ad79545186a23e5fdb296e94153fe783fcb7c4879a526039545bd02c962f981c"
+        },
+        {
+          "path": "tools/qa/r003f/r003f-firefox-caller-fixtures.cjs",
+          "bytes": 12109,
+          "sha256": "eb659f9fa4baeb851eba428726efa3ed988ac12ac8fcc04a217c6ec05de8d9b1"
+        },
+        {
+          "path": "tools/qa/r003f/r003f-firefox-caller-subject.json",
+          "bytes": 4136,
+          "sha256": "afec1072f301a03f5eefb2f15257c61c16f68d5193cdb862efd392b2a6c870a8"
+        },
+        {
+          "path": "tools/qa/r003f/r003f-firefox-health-fixture.json",
+          "bytes": 7123,
+          "sha256": "2fc9fb382cbd23f5003a05fb0d6b365e3288e78246442a7b87d89004653a9395"
+        }
+      ]
+    }
+  ]
+}

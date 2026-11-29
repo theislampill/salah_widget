@@ -1,0 +1,140 @@
+{
+  "schema": "r0035-independent-local-callback-probes/1",
+  "status": "PASS",
+  "sourceSha256": "7d78c9c67f40b9fc7ccb8bc6d01eaca298555336bd4ce21d4c8daf981735c036",
+  "scope": "Independent synthetic callback model; no browser/server/supervisor/native evidence",
+  "cases": [
+    {
+      "name": "healthy repeated worker URL has five exact sources and explicit four-child parent group",
+      "status": "PASS",
+      "sourceReceipts": 5,
+      "group": {
+        "mode": "parent-group",
+        "ownerSessionKey": "page/moon-owner",
+        "urlSha256": "87e19955dc08bc7262d63d025103abf55d1c73732d791acd245ebc7d43bbda2d",
+        "targetKeys": [
+          "page/moon-owner/row0",
+          "page/moon-owner/row1",
+          "page/moon-owner/row2",
+          "page/moon-owner/row3"
+        ],
+        "requestKeys": [
+          "page/moon-owner:row-load0",
+          "page/moon-owner:row-load1",
+          "page/moon-owner:row-load2",
+          "page/moon-owner:row-load3"
+        ],
+        "pwIds": []
+      },
+      "byteCounts": {
+        "http": 435,
+        "png": 56,
+        "scripts": 350
+      },
+      "attemptCounts": {
+        "schema": "salah-r0035-attempt-ledger/2",
+        "limit": 512,
+        "methodChars": 32,
+        "urlChars": 8192,
+        "pwCount": 4,
+        "pwHttpCount": 4,
+        "pwLocalCount": 0,
+        "auxiliaryLocalCount": 7,
+        "proxyCount": 0,
+        "totalCount": 11,
+        "proxyRetained": 0,
+        "overflow": false,
+        "truncated": false,
+        "errors": [],
+        "budgetScope": "conservative-observations; HTTP auxiliary counterparts excluded"
+      }
+    },
+    {
+      "name": "missing entry parse expires at the original readiness cutoff",
+      "status": "PASS",
+      "reason": "observer readiness/whole deadline",
+      "window": {
+        "navigationReturnedHostMs": 20,
+        "startedHostMs": 20,
+        "deadlineHostMs": 120,
+        "positiveHostMs": null
+      }
+    },
+    {
+      "name": "source command pending before readiness rejects an inner result at the clipped cutoff",
+      "status": "PASS",
+      "reason": "late command acknowledgement after readiness/whole deadline Debugger.getScriptSource",
+      "window": {
+        "navigationReturnedHostMs": 30,
+        "startedHostMs": 30,
+        "deadlineHostMs": 130,
+        "positiveHostMs": null
+      },
+      "command": {
+        "sessionKey": "page/moon",
+        "id": 12,
+        "method": "Debugger.getScriptSource",
+        "scriptId": "script-entry",
+        "startedHostMs": 20,
+        "deadlineHostMs": 130,
+        "status": "error",
+        "outerCommandId": 13,
+        "replyObservedHostMs": 130,
+        "replyKind": "result",
+        "finishedHostMs": 130,
+        "lateAcknowledgement": true,
+        "message": "late command acknowledgement after readiness/whole deadline Debugger.getScriptSource"
+      }
+    },
+    {
+      "name": "timely inner source result cannot hide a late outer envelope acknowledgement",
+      "status": "PASS",
+      "reason": "late command acknowledgement after readiness/whole deadline Target.sendMessageToTarget",
+      "window": {
+        "navigationReturnedHostMs": 20,
+        "startedHostMs": 20,
+        "deadlineHostMs": 120,
+        "positiveHostMs": null
+      },
+      "inner": {
+        "sessionKey": "page/moon",
+        "id": 12,
+        "method": "Debugger.getScriptSource",
+        "scriptId": "script-entry",
+        "startedHostMs": 20,
+        "deadlineHostMs": 120,
+        "status": "error",
+        "outerCommandId": 13,
+        "replyObservedHostMs": 20,
+        "replyKind": "result",
+        "finishedHostMs": 20,
+        "message": "late command acknowledgement after readiness/whole deadline Target.sendMessageToTarget"
+      }
+    },
+    {
+      "name": "readiness cannot be restarted after progress",
+      "status": "PASS",
+      "original": {
+        "navigationReturnedHostMs": 20,
+        "startedHostMs": 20,
+        "deadlineHostMs": 120,
+        "positiveHostMs": null
+      }
+    },
+    {
+      "name": "same URL owner group rejects mixed own-target and parent load reporting",
+      "status": "PASS",
+      "reason": "ambiguous mixed worker load reporting"
+    },
+    {
+      "name": "two same URL children with only one parent load cannot complete",
+      "status": "PASS",
+      "groups": []
+    },
+    {
+      "name": "actual local response descriptor mismatch is refused at the response callback",
+      "status": "PASS",
+      "reason": "actual response request metadata"
+    }
+  ]
+}

@@ -1,0 +1,141 @@
+(node:5) Warning: Accessing non-existent property 'hostClockSample' of module exports inside circular dependency
+(Use `node --trace-warnings ...` to show where the warning was created)
+✖ capture records bracketed host clock reads without mapping them to application time (1.726065ms)
+✖ strict shared PNG admission rejects a damaged CRC in an otherwise readable marker (27.268392ms)
+✖ transparent timing markers cannot establish a frame identity (12.694666ms)
+✖ CDP collection retains pre-roll, complete stop and post-stop bytes in original order (78.869854ms)
+✖ duplicate image IDs remain duplicated and fail the unchanged cadence classifier (69.202956ms)
+✖ decoder failure retains the failing original PNG and records a collection failure (21.960427ms)
+✖ page-clock read failure preserves already received media without inventing rows (4.89031ms)
+✖ screenshot observations retain host before and after reads for every acquired image (173.707529ms)
+✖ a screenshot exception keeps its observed bracket and does not fabricate image bytes (28.123665ms)
+✖ acknowledgement failure remains a collection failure even when all bytes arrive (16.955745ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 0
+ℹ fail 10
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 441.500497
+
+✖ failing tests:
+
+test at tests/r0040-capture-timing.test.cjs:82:1
+✖ capture records bracketed host clock reads without mapping them to application time (1.726065ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at TestContext.<anonymous> (/workspace/scratch/03904059ffe0/salah_widget/tests/r0040-capture-timing.test.cjs:83:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/r0040-capture-timing.test.cjs:87:1
+✖ strict shared PNG admission rejects a damaged CRC in an otherwise readable marker (27.268392ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (/workspace/scratch/03904059ffe0/salah_widget/tests/r0040-capture-timing.test.cjs:90:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /CRC/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests/r0040-capture-timing.test.cjs:92:1
+✖ transparent timing markers cannot establish a frame identity (12.694666ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (/workspace/scratch/03904059ffe0/salah_widget/tests/r0040-capture-timing.test.cjs:93:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /opaque/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests/r0040-capture-timing.test.cjs:95:1
+✖ CDP collection retains pre-roll, complete stop and post-stop bytes in original order (78.869854ms)
+  TypeError: Cannot read properties of undefined (reading 'length')
+      at TestContext.<anonymous> (/workspace/scratch/03904059ffe0/salah_widget/tests/r0040-capture-timing.test.cjs:99:33)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests/r0040-capture-timing.test.cjs:117:1
+✖ duplicate image IDs remain duplicated and fail the unchanged cadence classifier (69.202956ms)
+  TypeError: Cannot read properties of undefined (reading 'length')
+      at TestContext.<anonymous> (/workspace/scratch/03904059ffe0/salah_widget/tests/r0040-capture-timing.test.cjs:121:33)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests/r0040-capture-timing.test.cjs:123:1
+✖ decoder failure retains the failing original PNG and records a collection failure (21.960427ms)
+  TypeError: Cannot read properties of undefined (reading 'length')
+      at TestContext.<anonymous> (/workspace/scratch/03904059ffe0/salah_widget/tests/r0040-capture-timing.test.cjs:126:33)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests/r0040-capture-timing.test.cjs:131:1
+✖ page-clock read failure preserves already received media without inventing rows (4.89031ms)
+  Error: page read control
+      at Object.evaluate (/workspace/scratch/03904059ffe0/salah_widget/tests/r0040-capture-timing.test.cjs:56:30)
+      at capture (/workspace/scratch/03904059ffe0/salah_widget/tools/qa/r0040/capture.cjs:218:66)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async collect (/workspace/scratch/03904059ffe0/salah_widget/tests/r0040-capture-timing.test.cjs:79:16)
+      at async TestContext.<anonymous> (/workspace/scratch/03904059ffe0/salah_widget/tests/r0040-capture-timing.test.cjs:132:25)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests/r0040-capture-timing.test.cjs:138:1
+✖ screenshot observations retain host before and after reads for every acquired image (173.707529ms)
+  TypeError: Cannot read properties of undefined (reading 'length')
+      at TestContext.<anonymous> (/workspace/scratch/03904059ffe0/salah_widget/tests/r0040-capture-timing.test.cjs:140:27)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests/r0040-capture-timing.test.cjs:149:1
+✖ a screenshot exception keeps its observed bracket and does not fabricate image bytes (28.123665ms)
+  Error: screenshot control
+      at Object.screenshot (/workspace/scratch/03904059ffe0/salah_widget/tests/r0040-capture-timing.test.cjs:68:32)
+      at async capture (/workspace/scratch/03904059ffe0/salah_widget/tools/qa/r0040/capture.cjs:215:16)
+      at async collect (/workspace/scratch/03904059ffe0/salah_widget/tests/r0040-capture-timing.test.cjs:79:16)
+      at async TestContext.<anonymous> (/workspace/scratch/03904059ffe0/salah_widget/tests/r0040-capture-timing.test.cjs:150:18)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests/r0040-capture-timing.test.cjs:156:1
+✖ acknowledgement failure remains a collection failure even when all bytes arrive (16.955745ms)
+  TypeError: Cannot read properties of undefined (reading 'length')
+      at TestContext.<anonymous> (/workspace/scratch/03904059ffe0/salah_widget/tests/r0040-capture-timing.test.cjs:158:33)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

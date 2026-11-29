@@ -1,0 +1,56 @@
+TAP version 13
+# {"kind":"late","trace":["integrity","create","listeners","fixed-time","weather","observers","navigate","failure-screenshot","terminal-read","close","release","finalize","integrity","teardown"],"fatalReasons":[{"code":"operation-deadline","detail":"failureScreenshot returned after its unchanged deadline"}],"status":"FAIL_SOURCE_CONTROL","created":1,"teardown":1}
+# Subtest: late failure diagnostic refuses the subsequent terminal read
+not ok 1 - late failure diagnostic refuses the subsequent terminal read
+  ---
+  duration_ms: 24.661709
+  type: 'test'
+  location: '/workspace/scratch/a3f2deece507/intake/firefox-diagnostic-boundary/reproduce.test.cjs:22:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    no terminal read after the diagnostic establishes fatal deadline/pending uncertainty
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    run (/workspace/scratch/a3f2deece507/intake/firefox-diagnostic-boundary/reproduce.test.cjs:20:9)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# {"kind":"pending","trace":["integrity","create","listeners","fixed-time","weather","observers","navigate","failure-screenshot","terminal-read","close","release","finalize","integrity","teardown"],"fatalReasons":[{"code":"pending-operation","detail":"failureScreenshot may still act after cutoff"},{"code":"operation-deadline","detail":"failureScreenshot timer cutoff"},{"code":"pending-operation","detail":"unclosed operation after page cleanup"}],"status":"FAIL_SOURCE_CONTROL","created":1,"teardown":1}
+# Subtest: still-pending failure diagnostic refuses the subsequent terminal read
+not ok 2 - still-pending failure diagnostic refuses the subsequent terminal read
+  ---
+  duration_ms: 5040.014452
+  type: 'test'
+  location: '/workspace/scratch/a3f2deece507/intake/firefox-diagnostic-boundary/reproduce.test.cjs:23:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    no terminal read after the diagnostic establishes fatal deadline/pending uncertainty
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    run (/workspace/scratch/a3f2deece507/intake/firefox-diagnostic-boundary/reproduce.test.cjs:20:9)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 0
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5214.644138

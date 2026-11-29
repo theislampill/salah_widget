@@ -1,0 +1,101 @@
+{
+  "schema": "r0040-canvas-process-supervision/1",
+  "startedUtc": "2026-11-29T13:38:20.369266+00:00",
+  "supervisorPid": 2238,
+  "supervisorPgid": 1877,
+  "bootId": "5cc9553e-0890-4f72-99df-954352e58d79",
+  "instrumentDeadlineSeconds": 0.8,
+  "termGraceSeconds": 0.2,
+  "killVerificationSeconds": 1,
+  "subreaper": true,
+  "newDriverSession": true,
+  "deadlineExceeded": true,
+  "cleanupIntervention": true,
+  "signalsReceived": [],
+  "failures": [
+    {
+      "stage": "whole-instrument-deadline",
+      "type": "DeadlineExceeded"
+    }
+  ],
+  "driverPid": 2240,
+  "driverReturnCode": -15,
+  "remainingOwnedProcesses": [],
+  "remainingLiveOwnedProcesses": [],
+  "browserLeaseIdentity": {
+    "pid": 2241,
+    "state": "S",
+    "ppid": 2240,
+    "pgid": 2241,
+    "sid": 2241,
+    "startTicks": 2772,
+    "bootId": "5cc9553e-0890-4f72-99df-954352e58d79",
+    "executable": "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3.11",
+    "firstSeenUtc": "2026-11-29T13:38:20.479018+00:00",
+    "reason": "observed-owned-parent",
+    "lastState": "S",
+    "executableAtLease": "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3.11"
+  },
+  "leaseBrowserPid": 2241,
+  "leaseParseError": null,
+  "ownedGroups": [
+    {
+      "pgid": 2240,
+      "sid": 2240,
+      "leaderStartTicks": 2770
+    },
+    {
+      "pgid": 2241,
+      "sid": 2241,
+      "leaderStartTicks": 2772
+    }
+  ],
+  "ownedProcesses": [
+    {
+      "pid": 2240,
+      "state": "R",
+      "ppid": 2238,
+      "pgid": 2240,
+      "sid": 2240,
+      "startTicks": 2770,
+      "bootId": "5cc9553e-0890-4f72-99df-954352e58d79",
+      "executable": "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3.11",
+      "firstSeenUtc": "2026-11-29T13:38:20.369744+00:00",
+      "reason": "spawned-driver",
+      "lastState": "Z"
+    },
+    {
+      "pid": 2241,
+      "state": "S",
+      "ppid": 2240,
+      "pgid": 2241,
+      "sid": 2241,
+      "startTicks": 2772,
+      "bootId": "5cc9553e-0890-4f72-99df-954352e58d79",
+      "executable": "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3.11",
+      "firstSeenUtc": "2026-11-29T13:38:20.479018+00:00",
+      "reason": "observed-owned-parent",
+      "lastState": "Z",
+      "executableAtLease": "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3.11",
+      "waitStatus": 9
+    },
+    {
+      "pid": 2242,
+      "state": "S",
+      "ppid": 2241,
+      "pgid": 2241,
+      "sid": 2241,
+      "startTicks": 2774,
+      "bootId": "5cc9553e-0890-4f72-99df-954352e58d79",
+      "executable": "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3.11",
+      "firstSeenUtc": "2026-11-29T13:38:20.479148+00:00",
+      "reason": "observed-owned-parent",
+      "lastState": "Z",
+      "waitStatus": 9
+    }
+  ],
+  "allObservedOwnedProcessesAbsent": true,
+  "elapsedSeconds": 1.1063173970000015,
+  "finishedUtc": "2026-11-29T13:38:21.474537+00:00",
+  "cleanTerminal": false
+}

@@ -1,0 +1,131 @@
+{
+  "schema": "R003F/firefox-caller-subject/1",
+  "sourceManifestSha256": "fc29743b1f40d19b6b5cd043ecfff3a16ca8adb1c952f8aab41e3e1a77d34304",
+  "recipeSha256": "bef7d68f46112993d3790e6fa9538668c891ed6d6e694b2553a40a63acfcf662",
+  "hostObserverSha256": "2a2c43c0c345204a253220dca69ebd380df486b9862f330a6b8d7698b81f0532",
+  "domObserverSha256": "da4d4ae82039021368cd19bb5665907ec87ba42bf6913c1763382e134f32309d",
+  "files": [
+    {
+      "path": "index.html",
+      "bytes": 1692708,
+      "sha256": "88411488017ea590e6b4c5a21adc143977c0907089eabb80b0cbe8f0ba18a8a1",
+      "httpPath": "/index.html",
+      "mime": "text/html",
+      "role": "document"
+    },
+    {
+      "path": "config.js",
+      "bytes": 30388,
+      "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f",
+      "httpPath": "/config.js",
+      "mime": "text/javascript",
+      "role": "runtime-script"
+    },
+    {
+      "path": "real-sky/native-sky.css",
+      "bytes": 1854,
+      "sha256": "298a11d0d91a801de2e8f63b7e4997ff33d7a7423ebd0e4c8a0bbd5710f68f31",
+      "httpPath": "/real-sky/native-sky.css",
+      "mime": "text/css",
+      "role": "runtime-stylesheet"
+    },
+    {
+      "path": "real-sky/native-sky.js",
+      "bytes": 404917,
+      "sha256": "8534bd8b6b341bc9d37a156396e110393e5319727cb92b1b8e9b6ff5c6a9c037",
+      "httpPath": "/real-sky/native-sky.js",
+      "mime": "text/javascript",
+      "role": "runtime-script"
+    },
+    {
+      "path": "real-sky/native-data.js",
+      "bytes": 9807339,
+      "sha256": "649d7ecc4fae05d655c934c4b2e69467427b9d215e0f1e6ae95701364e29167f",
+      "httpPath": "/real-sky/native-data.js",
+      "mime": "text/javascript",
+      "role": "runtime-script"
+    },
+    {
+      "path": "tests/r0002-ordinary.json",
+      "bytes": 347,
+      "sha256": "40c6412a36a4644ec9db9a5c92ae2e682aa22dfd6bac45be249886cfe7e76282",
+      "httpPath": null,
+      "mime": "application/json",
+      "role": "driver-fixture"
+    },
+    {
+      "path": "moon/assets/dem.bin.gz",
+      "bytes": 20137935,
+      "sha256": "ecd3a8e941edc7050e1e6c51e87f9084466e1ccfadf1eb57297302191de82960",
+      "httpPath": "/moon/assets/dem.bin.gz",
+      "mime": "application/octet-stream",
+      "role": "held-runtime-asset"
+    },
+    {
+      "path": "moon/assets/colour.bin.gz",
+      "bytes": 32272181,
+      "sha256": "29948c38c12c4b9733789fa9ea1c13fb12b0b00035169876651f7a2ef3b6af34",
+      "httpPath": "/moon/assets/colour.bin.gz",
+      "mime": "application/octet-stream",
+      "role": "held-runtime-asset"
+    }
+  ],
+  "scene": {
+    "engine": "firefox",
+    "arm": "B0",
+    "dpr": 1,
+    "viewport": {
+      "width": 325,
+      "height": 530
+    },
+    "f": 0.85,
+    "wax": false,
+    "altitudeDeg": -20,
+    "hourAngleDeg": 150,
+    "tier": "initial",
+    "reducedMotion": true,
+    "instant": "2026-11-15T09:42:00Z",
+    "timezone": "America/New_York",
+    "locale": "en-US",
+    "fragment": "#lat=28.54&lon=-81.38&label=Orlando&method=2&tz=America%2FNew_York&seed=1&qa=1&simMoon=0.85&simWax=0&simMoonAlt=-20&simMoonH=150",
+    "raster": "default",
+    "moonAssets": "original initial-tier hold; original release after close",
+    "fixtures": "completion recipe's original prayer/weather fixtures"
+  },
+  "pairs": [
+    {
+      "id": "delivery-host-pair",
+      "freshBrowser": true,
+      "freshContext": true,
+      "observer": "host-only",
+      "pages": [
+        "delivery-host-b0-1",
+        "delivery-host-b0-2"
+      ]
+    },
+    {
+      "id": "delivery-dom-pair",
+      "freshBrowser": true,
+      "freshContext": true,
+      "observer": "host-and-literal-dom-resource-events",
+      "pages": [
+        "delivery-dom-b0-1",
+        "delivery-dom-b0-2"
+      ]
+    }
+  ],
+  "deadlinesMs": {
+    "navigation": 30000,
+    "tierFromOriginalStarted": 150000,
+    "capturePng": 15000,
+    "failureScreenshot": 5000,
+    "terminalReadCap": 2500
+  },
+  "fontUrl": "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=Inter:wght@400;500;600&display=swap",
+  "proposedBoundsMs": {
+    "health": 90000,
+    "pair": 390000,
+    "cleanup": 5000
+  },
+  "productionAdmission": "BLOCKED"
+}

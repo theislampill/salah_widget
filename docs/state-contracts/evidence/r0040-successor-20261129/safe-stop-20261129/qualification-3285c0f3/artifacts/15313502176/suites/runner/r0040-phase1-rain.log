@@ -1,0 +1,73 @@
+TAP version 13
+# Subtest: R40-D3 opacity consumes rate, with the 900 s mapping preserved
+ok 1 - R40-D3 opacity consumes rate, with the 900 s mapping preserved
+  ---
+  duration_ms: 522.42213
+  type: 'test'
+  ...
+# [{"rate":1.2,"interval":900,"actual":0.44,"expected":0.44},{"rate":1.2,"interval":3600,"actual":0.44,"expected":0.44},{"rate":5,"interval":900,"actual":0.535,"expected":0.535},{"rate":5,"interval":3600,"actual":0.535,"expected":0.535},{"rate":12,"interval":900,"actual":0.71,"expected":0.71},{"rate":12,"interval":3600,"actual":0.71,"expected":0.71}]
+# Subtest: R40-D4 opposing winds follow the camera projection at both azimuths
+ok 2 - R40-D4 opposing winds follow the camera projection at both azimuths
+  ---
+  duration_ms: 692.911503
+  type: 'test'
+  ...
+# [{"az":180,"direction":270,"actual":-1,"expected":-1},{"az":180,"direction":90,"actual":1,"expected":1},{"az":180,"direction":0,"actual":0,"expected":0},{"az":180,"direction":180,"actual":0,"expected":0},{"az":90,"direction":270,"actual":0,"expected":0},{"az":90,"direction":90,"actual":0,"expected":0},{"az":90,"direction":0,"actual":1,"expected":1},{"az":90,"direction":180,"actual":-1,"expected":-1}]
+# Subtest: R40-D5 lean discriminates the absolute angle, across rates and wind speeds
+ok 3 - R40-D5 lean discriminates the absolute angle, across rates and wind speeds
+  ---
+  duration_ms: 647.819861
+  type: 'test'
+  ...
+# {"measured":[28.04,53.09,69.42,22.62,46.17,64.36,20.04,42.36,61.26],"table":[28,53,69,23,46,64,20,42,61]}
+# Subtest: R40-D6 admitted gust has a documented, testable disposition
+ok 4 - R40-D6 admitted gust has a documented, testable disposition
+  ---
+  duration_ms: 234.362918
+  type: 'test'
+  ...
+# [{"gust":5,"min":-147.93561074351732,"max":-147.93561074351732},{"gust":20,"min":-147.93561074351732,"max":-147.93561074351732},{"gust":null,"min":-147.93561074351732,"max":-147.93561074351732}]
+# Subtest: R40-D7 translated drop body has an orientation owner
+ok 5 - R40-D7 translated drop body has an orientation owner
+  ---
+  duration_ms: 0.224699
+  type: 'test'
+  ...
+# translate(var(--rain-slant,0px),132px) rotate(var(--rain-angle,0deg))
+# Subtest: R40-D8 category styles do not advertise declarations that always lose
+ok 6 - R40-D8 category styles do not advertise declarations that always lose
+  ---
+  duration_ms: 77.31352
+  type: 'test'
+  ...
+# {"inline":[0.6,0.68,0.76,0.84,0.92],"categorical":[]}
+# Subtest: R40-D9 reduced-motion rule has an explicit rain presentation outcome
+ok 7 - R40-D9 reduced-motion rule has an explicit rain presentation outcome
+  ---
+  duration_ms: 0.345265
+  type: 'test'
+  ...
+#   .c:not(.motionfull) .stars circle,.c:not(.motionfull) .starglints g,.c:not(.motionfull) .wfx .fog,.c:not(.motionfull) .wfx .drop,.c:not(.motionfull) .wfx .flake,.c:not(.motionfull) .wfx .flash,.c:not(.motionfull) .wfx .bolt,\\n  .c:not(.motionfull) .wfx .drop{display:none!important}
+# Subtest: R40-D10 drop colour has a scene-light owner
+ok 8 - R40-D10 drop colour has a scene-light owner
+  ---
+  duration_ms: 0.22099
+  type: 'test'
+  ...
+# see separate scene-light rules
+# Subtest: R40-D11 distinguishes positive, zero and unavailable, including explicit SIM
+ok 9 - R40-D11 distinguishes positive, zero and unavailable, including explicit SIM
+  ---
+  duration_ms: 426.600988
+  type: 'test'
+  ...
+# {"positive":{"live":{"lane":"live","eligible":true,"amount":2,"exactNull":false,"gust":5,"rate":8,"precip":true,"renderCode":63,"appearance":63,"amountState":"wet","observed":false,"note":"","label":"Rain — Open-Meteo current model estimate; direct local observation unavailable (unobserved); Current: Open-Meteo CURRENT MODEL ESTIMATE — Rain; preceding interval amount 2 mm; 2026-09-08 23:15 to 2026-09-08 23:30 Asia/Riyadh; 8 mm/h interval average, not instantaneous; direct local observation unavailable; source valid 2026-09-08 23:30 Asia/Riyadh; native/interpolated provenance unavailable; model-grid precision unavailable. Nearby: unavailable — no qualified surrounding source. Approach: numerical forecast only; no supported arrival interval. Forecast: Open-Meteo — hourly weather model; 2026-09-08 23:00 to 2026-09-09 00:00 Asia/Riyadh; preceding-hour amount 2 mm; probability unavailable; native/interpolated provenance unavailable","opacity":0.61,"slant":-137.4935211838628,"title":"Rain — Open-Meteo current model estimate; direct local observation unavailable (unobserved); Current: Open-Meteo CURRENT MODEL ESTIMATE — Rain; preceding interval amount 2 mm; 2026-09-08 23:15 to 2026-09-08 23:30 Asia/Riyadh; 8 mm/h interval average, not instantaneous; direct local observation unavailable; source valid 2026-09-08 23:30 Asia/Riyadh; native/interpolated provenance unavailable; model-grid precision unavailable. Nearby: unavailable — no qualified surrounding source. Approach: numerical forecast only; no supported arrival interval. Forecast: Open-Meteo — hourly weather model; 2026-09-08 23:00 to 2026-09-09 00:00 Asia/Riyadh; preceding-hour amount 2 mm; probability unavailable; native/interpolated provenance unavailable","aria":"Rain — Open-Meteo current model estimate; direct local observation unavailable (unobserved); Current: Open-Meteo CURRENT MODEL ESTIMATE — Rain; preceding interval amount 2 mm; 2026-09-08 23:15 to 2026-09-08 23:30 Asia/Riyadh; 8 mm/h interval average, not instantaneous; direct local observation unavailable; source valid 2026-09-08 23:30 Asia/Riyadh; native/interpolated provenance unavailable; model-grid precision unavailable. Nearby: unavailable — no qualified surrounding source. Approach: numerical forecast only; no supported arrival interval. Forecast: Open-Meteo — hourly weather model; 2026-09-08 23:00 to 2026-09-09 00:00 Asia/Riyadh; preceding-hour amount 2 mm; probability unavailable; native/interpolated provenance unavailable"},"sim":{"lane":"preview","eligible":true,"amount":2,"exactNull":false,"gust":5,"rate":8,"precip":true,"renderCode":63,"appearance":63,"amountState":"wet","observed":false,"note":"","label":"SIM weather preview: Rain; Current: SIM weather preview — Rain; SIM preview amount 2 mm; 8 mm/h interval average, not instantaneous; direct local observation unavailable. Nearby: unavailable — no qualified surrounding source. Approach: unavailable; no supported arrival interval. Forecast: unavailable","opacity":0.61,"slant":-58.33356071899537,"title":"SIM weather preview: Rain; Current: SIM weather preview — Rain; SIM preview amount 2 mm; 8 mm/h interval average, not instantaneous; direct local observation unavailable. Nearby: unavailable — no qualified surrounding source. Approach: unavailable; no supported arrival interval. Forecast: unavailable","aria":"SIM weather preview: Rain; Current: SIM weather preview — Rain; SIM preview amount 2 mm; 8 mm/h interval average, not instantaneous; direct local observation unavailable. Nearby: unavailable — no qualified surrounding source. Approach: unavailable; no supported arrival interval. Forecast: unavailable"}},"zero":{"live":{"lane":"live","eligible":true,"amount":0,"exactNull":false,"gust":5,"rate":0,"precip":false,"renderCode":3,"appearance":3,"amountState":"dry","observed":false,"note":"","label":"Overcast — Open-Meteo current model estimate; direct local observation unavailable (unobserved); Current: Open-Meteo CURRENT MODEL ESTIMATE — Overcast; preceding interval amount 0 mm; 2026-09-08 23:15 to 2026-09-08 23:30 Asia/Riyadh; 0 mm/h interval average, not instantaneous; direct local observation unavailable; source valid 2026-09-08 23:30 Asia/Riyadh; native/interpolated provenance unavailable; model-grid precision unavailable. Nearby: unavailable — no qualified surrounding source. Approach: numerical forecast only; no supported arrival interval. Forecast: Open-Meteo — hourly weather model; 2026-09-08 23:00 to 2026-09-09 00:00 Asia/Riyadh; preceding-hour amount 0 mm; probability unavailable; native/interpolated provenance unavailable","opacity":0,"slant":0,"title":"Overcast — Open-Meteo current model estimate; direct local observation unavailable (unobserved); Current: Open-Meteo CURRENT MODEL ESTIMATE — Overcast; preceding interval amount 0 mm; 2026-09-08 23:15 to 2026-09-08 23:30 Asia/Riyadh; 0 mm/h interval average, not instantaneous; direct local observation unavailable; source valid 2026-09-08 23:30 Asia/Riyadh; native/interpolated provenance unavailable; model-grid precision unavailable. Nearby: unavailable — no qualified surrounding source. Approach: numerical forecast only; no supported arrival interval. Forecast: Open-Meteo — hourly weather model; 2026-09-08 23:00 to 2026-09-09 00:00 Asia/Riyadh; preceding-hour amount 0 mm; probability unavailable; native/interpolated provenance unavailable","aria":"Overcast — Open-Meteo current model estimate; direct local observation unavailable (unobserved); Current: Open-Meteo CURRENT MODEL ESTIMATE — Overcast; preceding interval amount 0 mm; 2026-09-08 23:15 to 2026-09-08 23:30 Asia/Riyadh; 0 mm/h interval average, not instantaneous; direct local observation unavailable; source valid 2026-09-08 23:30 Asia/Riyadh; native/interpolated provenance unavailable; model-grid precision unavailable. Nearby: unavailable — no qualified surrounding source. Approach: numerical forecast only; no supported arrival interval. Forecast: Open-Meteo — hourly weather model; 2026-09-08 23:00 to 2026-09-09 00:00 Asia/Riyadh; preceding-hour amount 0 mm; probability unavailable; native/interpolated provenance unavailable"},"sim":{"lane":"preview","eligible":true,"amount":0,"exactNull":false,"gust":5,"rate":0,"precip":false,"renderCode":3,"appearance":3,"amountState":"dry","observed":false,"note":"","label":"SIM weather preview: Overcast; Current: SIM weather preview — Overcast; SIM preview amount 0 mm; 0 mm/h interval average, not instantaneous; direct local observation unavailable. Nearby: unavailable — no qualified surrounding source. Approach: unavailable; no supported arrival interval. Forecast: unavailable","opacity":0,"slant":0,"title":"SIM weather preview: Overcast; Current: SIM weather preview — Overcast; SIM preview amount 0 mm; 0 mm/h interval average, not instantaneous; direct local observation unavailable. Nearby: unavailable — no qualified surrounding source. Approach: unavailable; no supported arrival interval. Forecast: unavailable","aria":"SIM weather preview: Overcast; Current: SIM weather preview — Overcast; SIM preview amount 0 mm; 0 mm/h interval average, not instantaneous; direct local observation unavailable. Nearby: unavailable — no qualified surrounding source. Approach: unavailable; no supported arrival interval. Forecast: unavailable"}},"unavailable":{"live":{"lane":"live","eligible":true,"amount":null,"exactNull":true,"gust":5,"precip":false,"renderCode":63,"appearance":3,"amountState":"unknown","observed":false,"note":"","label":"Model estimate: rain — amount unavailable; not observed; Current: Open-Meteo CURRENT MODEL ESTIMATE — Rain; amount unavailable; direct local observation unavailable; source valid 2026-09-08 23:30 Asia/Riyadh; native/interpolated provenance unavailable; model-grid precision unavailable. Nearby: unavailable — no qualified surrounding source. Approach: numerical forecast only; no supported arrival interval. Forecast: Open-Meteo — hourly weather model; 2026-09-08 23:00 to 2026-09-09 00:00 Asia/Riyadh; preceding-hour amount 2 mm; probability unavailable; native/interpolated provenance unavailable","opacity":0,"slant":0,"title":"Model estimate: rain — amount unavailable; not observed; Current: Open-Meteo CURRENT MODEL ESTIMATE — Rain; amount unavailable; direct local observation unavailable; source valid 2026-09-08 23:30 Asia/Riyadh; native/interpolated provenance unavailable; model-grid precision unavailable. Nearby: unavailable — no qualified surrounding source. Approach: numerical forecast only; no supported arrival interval. Forecast: Open-Meteo — hourly weather model; 2026-09-08 23:00 to 2026-09-09 00:00 Asia/Riyadh; preceding-hour amount 2 mm; probability unavailable; native/interpolated provenance unavailable","aria":"Model estimate: rain — amount unavailable; not observed; Current: Open-Meteo CURRENT MODEL ESTIMATE — Rain; amount unavailable; direct local observation unavailable; source valid 2026-09-08 23:30 Asia/Riyadh; native/interpolated provenance unavailable; model-grid precision unavailable. Nearby: unavailable — no qualified surrounding source. Approach: numerical forecast only; no supported arrival interval. Forecast: Open-Meteo — hourly weather model; 2026-09-08 23:00 to 2026-09-09 00:00 Asia/Riyadh; preceding-hour amount 2 mm; probability unavailable; native/interpolated provenance unavailable"},"sim":{"lane":"preview","eligible":true,"amount":null,"exactNull":true,"gust":5,"precip":false,"renderCode":63,"appearance":3,"amountState":"unknown","observed":false,"note":"","label":"SIM weather preview: Rain — amount unavailable; not observed; Current: SIM weather preview — Rain; amount unavailable; direct local observation unavailable. Nearby: unavailable — no qualified surrounding source. Approach: unavailable; no supported arrival interval. Forecast: unavailable","opacity":0,"slant":0,"title":"SIM weather preview: Rain — amount unavailable; not observed; Current: SIM weather preview — Rain; amount unavailable; direct local observation unavailable. Nearby: unavailable — no qualified surrounding source. Approach: unavailable; no supported arrival interval. Forecast: unavailable","aria":"SIM weather preview: Rain — amount unavailable; not observed; Current: SIM weather preview — Rain; amount unavailable; direct local observation unavailable. Nearby: unavailable — no qualified surrounding source. Approach: unavailable; no supported arrival interval. Forecast: unavailable"}}}
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2606.406533
