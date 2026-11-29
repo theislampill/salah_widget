@@ -301,11 +301,16 @@ function mentions(name, tokens) {
       // resume: texture publication decodes only while presented; review: only for the same record; phase disc: truthful moonTruth labels for the receiver-independent
       // phase disc, the slot state and a limitation reported only when one exists); R0041 adds the phase-direction authority beside SalahMoonHost.capture and the
       // Moon texture publication, not the pinned block, helper, clamp or call.
-      assert.equal(digest(body),"1ed706aea368140400574d12e4320e5aae1434fe74a721e1db22b6b0db5a2bbb",'delegated native script changed');
+      // R0035 on main df644ef6: the native body changes only star telemetry and comments.
+      // Stage 1 also includes R0040 rain-only native changes; the R0035 note above describes its historical input.
+      assert.equal(digest(body),"e7ffc9410d02281800ea3674b192dddb8857139f8d65d98bab3a07403780a98e",'delegated native script changed');
       // R0034 re-bind (issue 101): entry 3a93bfc9... -> dbc77c67...; R0034 changes only bundled real-sky modules
       // (first-paint script and native-sky bundle), not the native body (ae528330 unchanged) or the pinned block.
       // R0041 candidate re-bind (issue 143): entry c2c827c7... -> 73964824... -> 1cf18db5... -> 0b5e7038... -> 429c2f83... -> 4965456b... -> 8bcf3ecb... -> 675b182c... -> 88411488... (candidate; preview-clear route) (generated from the R0041 authored sources above).
-      assert.equal(digest(source),"88411488017ea590e6b4c5a21adc143977c0907089eabb80b0cbe8f0ba18a8a1",'delegated current generated entry changed');
+      // Successor combined entry: only R003F 929c3a18's 95-byte Moon-wrapper delta
+      // changes the Stage 2 entry. Native/first-paint/refinement bodies are unchanged.
+      // Prior whole-entry pin: 51b5b79343f232b06fe086b0ac790b4106354e933afcbf7a5b032db81f5b3ead.
+      assert.equal(digest(source),"bcc291e767621dfae92897fef73ea0e2bec64bce5ac3ccd5e27c2decf1685502",'delegated current generated entry changed');
       clampLine = clamps[0];
       eligibility = helper + '\n' + wrapper + '\n' + calls[0];
     } else if (source.includes('function lunarPresentation(')) {

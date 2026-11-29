@@ -53,7 +53,11 @@ test('control: explicit advancing forecast retains its marked preview positive',
 
 test('R0024 A qualified synthetic present wet reaches actual rain with model dry disagreement',async()=>{
   const f=policyFixture({hash:'timeScale=1',payload:healthy({weather_code:0,precipitation:0})}); await f.fetchWeather();
-  const raw=present(f), admitted=f.consume(raw); assert.equal(admitted.ok,true);
+  const missing=present(f);
+  assert.equal(f.consume(missing).ok,true,'category observation remains admissible without a quantity');
+  assert.equal(f.view().qa.wxTruth.activePrecip,false,'R0040 categorically wet is not quantitative evidence');
+  const raw=present(f,{present:{...missing.present,quantity:{kind:'rate',value:8,units:'mm/h',from:NOW,to:NOW}}});
+  const admitted=f.consume(raw); assert.equal(admitted.ok,true);
   const v=f.view(); assert.equal(v.qa.wxTruth.current,'supported-wet'); assert.equal(v.qa.wxTruth.disagreement,true);
   assert.equal(v.a.cls,'rain'); assert.equal(v.qa.wxTruth.finalDataFx,'rain'); assert.equal(v.qa.wxTruth.activePrecip,true);
   assert.equal(v.qa.wxTruth.activeThunder,false); assert(v.a.rainOp>0); assert.equal(v.qa.wxTruth.permissions.expiresAt,NOW+60000);
@@ -260,7 +264,7 @@ test('R0024 unrepresentable derived average or interval stays null rather than i
   for(const [interval,value] of [[1e-300,1e308],[1e308,0.4]]){
     const f=policyFixture({payload:healthy({interval,precipitation:value})}); await f.fetchWeather(); const q=f.view().qa.wxTruth.model.quantity;
     assert(q); assert.equal(q.averageRateMmH==null||Number.isFinite(q.averageRateMmH),true); assert.equal(q.from==null||Number.isFinite(q.from),true);
-    assert.equal(f.view().qa.wxTruth.activePrecip,true);assert.equal(f.view().qa.wxTruth.observedPresent,false);
+    assert.equal(f.view().qa.wxTruth.activePrecip,interval===1e308,'a non-finite converted rate cannot drive rain');assert.equal(f.view().qa.wxTruth.observedPresent,false);
   }
 });
 test('R0024 caller-provided synthetic probability zero stays distinct from unavailable and grants no current condition',()=>{

@@ -53,6 +53,7 @@
   "tests/r0033-isolation.test.cjs",
   "tests/r0033-lunar-surface-gate.test.cjs",
   "tests/r0033-moonlight-gate-controls.test.cjs",
+  "tests/r003f-hidden-mask-observer.test.cjs",
   "tests/r0036-acquisition-flags.test.cjs",
   "tests/r0036-diagnostic-purity.test.cjs",
   "tests/r0036-outcome-records.test.cjs",
@@ -61,6 +62,8 @@
   "tests/r0038-f12-moon-lightkey-reset.test.cjs",
   "tests/r003a-cloud-wind-truth.test.cjs",
   "tests/r003a-docs-truth.test.cjs",
+  "tests/r0040-instruments.test.cjs",
+  "tests/r0040-shared-instrument.test.cjs",
   "tests/r0041-presenter-census.test.cjs",
   "tests/r0041-preview-clear.test.cjs",
   "tests/radar-acquisition-scope.test.cjs",
@@ -78,9 +81,35 @@
   "tests/weather-retry-clock-mutations.test.cjs",
   "tests/weather-retry-clock-state.test.cjs",
   "tests/weather-withdrawal-authority.test.cjs",
-  "tests/weather-withdrawal-mutations.test.cjs"
+  "tests/weather-withdrawal-mutations.test.cjs",
+  "tests/r003f-script-boundary.test.cjs",
+  "tests/r003f-script-boundary-adversarial.test.cjs",
+  "tests/r003f-hidden-components.test.cjs",
+  "tests/r003f-hidden-components-adversarial.test.cjs",
+  "tests/r003f-delivery-observer.test.cjs",
+  "tests/r003f-delivery-boundaries.test.cjs",
+  "tests/r003f-delivery-lifetimes.test.cjs",
+  "tests/r003f-delivery-adversarial.test.cjs",
+  "tests/r0040-png.test.cjs"
  ],
  "commands": [
+  {
+   "name": "r0040-phase1-rain",
+   "argv": [
+    "node",
+    "--test-reporter=tap",
+    "tests/r0040-rain-red.cjs",
+    "--phase1"
+   ],
+   "protocol": "auto",
+   "inputs": [
+    "src/native/index.html",
+    "docs/state-contracts/R0040.md"
+   ],
+   "covers": [
+    "tests/r0040-rain-red.cjs"
+   ]
+  },
   {
    "name": "native-test-glob-mjs",
    "argv": [
@@ -716,7 +745,8 @@
     "moon/tests/r0041-census.test.cjs",
     "moon/tests/r0041-direction.test.cjs",
     "moon/tests/r0041-phase-disc.test.cjs",
-    "moon/tests/worker-pump.test.cjs"
+    "moon/tests/worker-pump.test.cjs",
+    "moon/tests/r003f-compose-transport.test.cjs"
    ],
    "protocol": "auto",
    "covers": [
@@ -736,7 +766,8 @@
     "moon/tests/r0041-census.test.cjs",
     "moon/tests/r0041-direction.test.cjs",
     "moon/tests/r0041-phase-disc.test.cjs",
-    "moon/tests/worker-pump.test.cjs"
+    "moon/tests/worker-pump.test.cjs",
+    "moon/tests/r003f-compose-transport.test.cjs"
    ],
    "inputs": [
     "moon/tests/asset-digest.test.cjs",
@@ -753,7 +784,8 @@
     "moon/tests/r0036-observe.test.cjs",
     "moon/tests/worker-pump.test.cjs",
     "index.html",
-    "config.js"
+    "config.js",
+    "moon/tests/r003f-compose-transport.test.cjs"
    ],
    "timeout": 600
   },
@@ -1481,9 +1513,140 @@
     "real-sky/native-host.mjs",
     "real-sky/native-preview.mjs"
    ]
+  },
+  {
+   "name": "r003f-observation-schema",
+   "argv": [
+    "{python}",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tools/qa",
+    "-p",
+    "test_r003f_observation_schema.py",
+    "-v"
+   ],
+   "protocol": "unittest-cases",
+   "covers": [
+    "tools/qa/test_r003f_observation_schema.py"
+   ],
+   "inputs": [
+    "tools/qa/r003f_observation_schema.py",
+    "tools/qa/test_r003f_observation_schema.py"
+   ]
+  },
+  {
+   "name": "real-sky-r0035-scintillation",
+   "argv": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "tests/real-sky/r0035-scintillation.test.mjs"
+   ],
+   "protocol": "auto",
+   "covers": [
+    "tests/real-sky/r0035-scintillation.test.mjs"
+   ],
+   "inputs": [
+    "tests/real-sky/r0035-scintillation.test.mjs",
+    "real-sky/native-scintillation.mjs",
+    "real-sky/native-host.mjs",
+    "real-sky/native-star-preview.mjs",
+    "real-sky/native-composition.mjs"
+   ]
+  },
+  {
+   "name": "r0040-capability-admission",
+   "argv": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "tools/qa/r0040/capability/test-capability-admission.cjs"
+   ],
+   "protocol": "auto",
+   "covers": [
+    "tools/qa/r0040/capability/test-capability-admission.cjs"
+   ],
+   "inputs": [
+    "tools/qa/r0040/capability/test-capability-admission.cjs",
+    "tools/qa/r0040/capability/capability-smoke.cjs"
+   ]
+  },
+  {
+   "name": "r003f-hidden-raw",
+   "argv": [
+    "{python}",
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tools/qa",
+    "-p",
+    "test_r003f_hidden*.py",
+    "-v"
+   ],
+   "protocol": "unittest-cases",
+   "covers": [
+    "tools/qa/test_r003f_hidden_admission.py",
+    "tools/qa/test_r003f_hidden_decoder.py",
+    "tools/qa/test_r003f_hidden_raw.py",
+    "tools/qa/test_r003f_hidden_science_inputs.py",
+    "tools/qa/test_r003f_hidden_sky_audit.py"
+   ],
+   "inputs": [
+    "tools/qa/r003f_hidden_core.py",
+    "tools/qa/r003f_hidden_png.py",
+    "tools/qa/r003f_hidden_raw.py",
+    "tools/qa/r003f_hidden_test_fixtures.py",
+    "tools/qa/r0040/png.cjs",
+    "tools/qa/test_r003f_hidden_admission.py",
+    "tools/qa/test_r003f_hidden_decoder.py",
+    "tools/qa/test_r003f_hidden_raw.py",
+    "tools/qa/test_r003f_hidden_science_inputs.py",
+    "tools/qa/test_r003f_hidden_sky_audit.py"
+   ],
+   "timeout": 180
   }
  ],
  "modules": [
+  {
+   "path": "tools/qa/r0040/arm-binding.cjs",
+   "reason": "R0040 preregistered renderer identity and actual arm observation module"
+  },
+  {
+   "path": "tools/qa/r0040/gain-binding.cjs",
+   "reason": "R0040 independently bound gain and fractional width verifier module"
+  },
+  {
+   "path": "tools/qa/r0040/native-cadence.cjs",
+   "reason": "R0040 native PTS and observed application marker intake module"
+  },
+  {
+   "path": "tools/qa/r0040/native-pack-entry.cjs",
+   "reason": "R0040 native receipt verification and independent media-readback module"
+  },
+  {
+   "path": "tools/qa/r0040/verify-native-media.py",
+   "reason": "R0040 lossless FFV1 member verifier invoked by native pack intake"
+  },
+  {
+   "path": "tools/qa/r0040/shared-instrument.cjs",
+   "reason": "R0040 canonical shared marker, cadence, portable output and lunar observation entry"
+  },
+  {
+   "path": "tools/qa/r0040/marker.cjs",
+   "reason": "R0040 browser-context off-card timing marker, exercised by shared instrument controls"
+  },
+  {
+   "path": "tools/qa/r0040/x11-output.cjs",
+   "reason": "R0035 reviewed active-output parser received by the canonical R0040 instrument"
+  },
+  {
+   "path": "tools/qa/r0040/lunar-observation.cjs",
+   "reason": "R003F non-adopting observer and explicitly non-native Boolean bracket precondition"
+  },
   {
    "path": "tests/builder-preview-publication-fixture.cjs",
    "reason": "imported harness/fixture module, not an instrument"
@@ -1611,9 +1774,84 @@
   {
    "path": "tests/r0033-fake-playwright.cjs",
    "reason": "imported fake of the Playwright surface used by the R0033 isolation module and recipes (records call order, replays synthetic requests through the installed routes); harness of tests/r0033-isolation-wiring.test.cjs, not an instrument"
+  },
+  {
+   "path": "tools/qa/r003f_script_boundary.cjs",
+   "reason": "optional R003F DOM resource-event observer; imported by its registered Node/VM author and adversarial suites; neither native execution nor event authentication"
+  },
+  {
+   "path": "tools/qa/r003f_hidden_components.cjs",
+   "reason": "passive selected logical-raster source-component sampler; imported by registered native-type/accessor suites; no displayed-frame or P1 admission"
+  },
+  {
+   "path": "tools/qa/r003f_delivery_observer.cjs",
+   "reason": "passive R003F host delivery observer with bounded independent request/response/source lifetimes; imported by registered Node-only source and adversarial suites"
+  },
+  {
+   "path": "tools/qa/r0040/capability/pidfd-supervisor.py",
+   "reason": "Imported Linux /proc, PID-file-descriptor and subreaper ownership helper for the bounded R0040 capability wrapper; importing launches nothing. Synthetic Linux controls have a separate owned exclusion recipe."
   }
  ],
  "exclusions": [
+  {
+   "path": "tests/r0040-native-media.py",
+   "reason": "Explicit FFV1 codec recipe with external ffmpeg/ffprobe prerequisites and an owned-process-tree deadline; not part of the source-only default glob",
+   "owner": "R0040",
+   "recipe": {
+    "argv": [
+     "{python}",
+     "tests/r0040-native-media.py",
+     "--output",
+     "<fresh-output-dir>"
+    ],
+    "protocol": "Bounded synthetic codec controls only, requiring Python, Node, ffmpeg and ffprobe. receipt.json records source/tool identities and PASS/FAIL/INCOMPLETE; controls.log retains TAP; media/results.json records actual decoded positive/negative outcomes. Exit 0 only for PASS. No browser/native acquisition or human evidence."
+   }
+  },
+  {
+   "path": "tests/r0040-native-media.cjs",
+   "reason": "Synthetic codec instrument launched by the bounded Python recipe; real FFV1 decode is intentionally separate from the source-only default glob",
+   "owner": "R0040",
+   "recipe": {
+    "argv": [
+     "{python}",
+     "tests/r0040-native-media.py",
+     "--output",
+     "<fresh-output-dir>"
+    ],
+    "protocol": "Bounded synthetic codec controls only, requiring Python, Node, ffmpeg and ffprobe. receipt.json records source/tool identities and PASS/FAIL/INCOMPLETE; controls.log retains TAP; media/results.json records actual decoded positive/negative outcomes. Exit 0 only for PASS. No browser/native acquisition or human evidence."
+   }
+  },
+  {
+   "path": "tools/qa/r0040/capture.cjs",
+   "reason": "Requires Playwright, isolated loopback and the shared browser lock",
+   "owner": "R0040",
+   "recipe": {
+    "argv": [
+     "node",
+     "tools/qa/r0040/capture.cjs",
+     "<capture|red|dry|expiry|night>",
+     "<engine>",
+     "<fresh-output-dir>"
+    ],
+    "protocol": "Explicitly diagnostic PNG evidence and receipt.json with engine timing, outcomes, and isolation"
+   }
+  },
+  {
+   "path": "tools/qa/r0040/verify.cjs",
+   "reason": "Verification requires a trusted convention for parameters, or a native FFV1 pack, trusted key and preregistered arms; contained checks run in r0040-instruments.test.cjs",
+   "owner": "R0040",
+   "recipe": {
+    "argv": [
+     "node",
+     "tools/qa/r0040/verify.cjs",
+     "<parameters|pack>",
+     "<input>",
+     "<trusted-convention-or-public-key>",
+     "<preregistered-arm-registry if pack>"
+    ],
+    "protocol": "Exit 0 only if the selected declaration or complete signed matrix verifies"
+   }
+  },
   {
    "path": "tests/install-builder.cjs",
    "reason": "spawns Bash against the installer; not headless/effect-free here",
@@ -2167,6 +2405,73 @@
    }
   },
   {
+   "path": "tools/qa/r003f_capture.cjs",
+   "reason": "P1 browser capture of an archived tree and test-only calendar gains, using the shared browser lock, rejecting proxy and synthetic fixtures",
+   "owner": "R003F",
+   "recipe": {
+    "argv": [
+     "node",
+     "tools/qa/r003f_capture.cjs",
+     "--root",
+     "<archived tree>",
+     "--out",
+     "<fresh dir>",
+     "--lock",
+     "<held lock dir>",
+     "--owner",
+     "<owner.txt contents>",
+     "--engine",
+     "<chromium|firefox|webkit>",
+     "--dpr",
+     "<1|2>"
+    ],
+    "protocol": "card PNGs, capture receipts and network.jsonl; exit 0 all requested tiers captured, 1 recipe error, 2 missing tier/capture, 3 isolation failure"
+   }
+  },
+  {
+   "path": "tools/qa/r003f_cells.cjs",
+   "reason": "Creates static P1 capture manifests from the issue 140 phase, altitude, weather and mechanism matrices",
+   "owner": "R003F",
+   "recipe": {
+    "argv": [
+     "node",
+     "tools/qa/r003f_cells.cjs",
+     "--suite",
+     "<p1-baseline|p1-matrix|leg-clear|leg-owner|leg-weather|transition-static|transition-motion|twilight-literal-control|surf-worker-mutant|opacity-coverage-mutant|candidate-focus|andon-reciprocal|andon-compositor|andon-b0-ordinal|andon-compositor-bracketed|buckle-noop|buckle-baseline|out-witness>"
+    ],
+    "protocol": "JSON array on stdout for --cells in r003f_capture.cjs"
+   }
+  },
+  {
+   "path": "tools/qa/r003f_gain.cjs",
+   "reason": "F-GAIN scalar and colour-cue evaluation at the two declared kernel sizes using archived assets and the exact test transforms",
+   "owner": "R003F",
+   "recipe": {
+    "argv": [
+     "node",
+     "tools/qa/r003f_gain.cjs",
+     "--root",
+     "<archived tree>",
+     "--out",
+     "<new result.jsonl>"
+    ],
+    "protocol": "288 NDJSON receipts with rule, phase, size, gain and colour-cue bounds; nonzero for a failed property or missing input"
+   }
+  },
+  {
+   "path": "tools/qa/r003f_metrics.py",
+   "reason": "P1 PNG evidence consumer (browser-free); derives lightness statistics and produces a positive-control crop",
+   "owner": "R003F",
+   "recipe": {
+    "argv": [
+     "{python}",
+     "tools/qa/r003f_metrics.py",
+     "<captures dir>"
+    ],
+    "protocol": "control-result.json and control-crops.png from the default capture batch, exit nonzero for a failed control; --measure <card> <same-altitude reference> <new Moon> prints P1 metrics"
+   }
+  },
+  {
    "path": "tools/qa/r0033_closure_cells.cjs",
    "reason": "native browser recipe for the R0033 closure audit (rows R33-17, R33-11, R33-15; Playwright Chromium/Firefox/WebKit, served generated trees, fixture prayer and weather, faults injected from the harness, every browser started through tools/qa/r0033_isolation.cjs); measurements and pixel comparisons, not a headless unit instrument",
    "owner": "R0033",
@@ -2186,6 +2491,92 @@
      "<playwright package>"
     ],
     "protocol": "one JSON line on stdout and <out>/result.json with the isolation verdict, card and Moon-slot PNGs, <out>/<cell>-<engine>-requests.json; exit 0 complete, 1 error, 2 INCOMPLETE, 3 isolation escape, 4 FAIL (docs/state-contracts/R0033.md section 15.5)"
+   }
+  },
+  {
+   "path": "tools/qa/run_r0035_native.cjs",
+   "reason": "native browser recipe (Playwright Chromium/Firefox/WebKit, served generated tree, fixture prayer/weather providers, every request routed through tools/qa/r0035_isolated_browser.cjs, mocked running clock); not a headless unit instrument. Helpers: tools/qa/r0035_isolated_browser.cjs, tools/qa/r0035_evidence.py, tools/qa/r0035_moon_proof.py, tools/qa/r0035_variants.py, tools/qa/r0035_containment.py. Evaluation-only --variant rewrites served bytes only",
+   "owner": "R0035",
+   "recipe": {
+    "argv": [
+     "node",
+     "tools/qa/run_r0035_native.cjs",
+     "--root",
+     "<tree>",
+     "--out",
+     "<fresh dir>",
+     "--engine",
+     "<chromium|firefox|webkit>",
+     "--scene",
+     "<clear-madinah|moonlit-madinah|hazy-madinah|twilight-madinah|cloud-madinah|crescent-madinah|quarter-madinah|gibbous-madinah|day-madinah|clear-oslo>",
+     "--playwright",
+     "<path to the playwright package>"
+    ],
+    "protocol": "native capture result.json per run; summarised in docs/state-contracts/evidence/R0035/native-summary.json"
+   }
+  },
+  {
+   "path": "tools/qa/r0040/capability/test_run_capability.py",
+   "reason": "Linux-only wrapper admission/receipt unit controls; preflight requires Linux. Eight synthetic cases, no child or browser; creates and cleans temporary inert fixtures beside its source. Separately executed, not a portable population pass.",
+   "owner": "R0040",
+   "recipe": {
+    "argv": [
+     "python",
+     "-B",
+     "tools/qa/r0040/capability/test_run_capability.py"
+    ],
+    "protocol": "verbose unittest, eight cases; separate pinned Linux execution and receipt; no browser"
+   }
+  },
+  {
+   "path": "tools/qa/r0040/capability/test_pidfd_supervisor.py",
+   "reason": "Linux /proc and PID-file-descriptor process-ownership controls; four synthetic cases spawn a short Python process tree. Requires Linux pidfd/subreaper support and a fresh external output; not a portable population pass.",
+   "owner": "R0040",
+   "recipe": {
+    "argv": [
+     "python",
+     "-B",
+     "tools/qa/r0040/capability/test_pidfd_supervisor.py"
+    ],
+    "env": {
+     "R0040_SUPERVISOR_TEST_OUTPUT": "<absolute fresh external directory; parent exists>"
+    },
+    "protocol": "verbose unittest, four cases plus retained process journals; no browser; unsupported platform is not a pass"
+   }
+  },
+  {
+   "path": "tools/qa/r0040/capability/run-capability.py",
+   "reason": "Native Linux Chrome headless-shell capability acquisition with explicit runtimes, reviewed supervisor, bounded whole-run deadline and genuine shared host lock; not a unit test or product/physical qualification.",
+   "owner": "R0040",
+   "recipe": {
+    "argv": [
+     "python",
+     "-B",
+     "tools/qa/r0040/capability/run-capability.py",
+     "--node",
+     "<absolute Node binary>",
+     "--supervisor",
+     "<absolute source directory>/pidfd-supervisor.py",
+     "--expected-supervisor-sha256",
+     "68dbadbc9acd36ffc1b191e156fb090109a747ed088a0c9dfa42e9fb8fbeaa2d",
+     "--capability-script",
+     "<absolute source directory>/capability-smoke.cjs",
+     "--expected-capability-sha256",
+     "f64d654c76f53b687c269726d4ce651d39a343faf1f7a562c68bb371bb504d4b",
+     "--playwright-root",
+     "<absolute Playwright package>",
+     "--executable",
+     "<absolute official Chrome headless-shell>",
+     "--expected-executable-sha256",
+     "<expected executable SHA-256>",
+     "--out",
+     "<absolute fresh output>",
+     "--lock",
+     "<agreed common host lock>",
+     "--deadline-seconds",
+     "60"
+    ],
+    "protocol": "wrapper-receipt.json plus source/lease/supervision/lock records; exit0 only scoped capability validation; actual image bytes remain private"
    }
   }
  ]
