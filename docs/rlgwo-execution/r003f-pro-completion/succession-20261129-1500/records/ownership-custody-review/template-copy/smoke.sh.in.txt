@@ -1,0 +1,33 @@
+stage=smoke
+git checkout --detach "$SOURCE"
+clean_source() {
+  [[ "$(git rev-parse HEAD)" == "$SOURCE" && "$(git write-tree)" == "$TREE" &&
+      -z "$(git status --porcelain=v1 --untracked-files=all)" ]] || refuse dirty-source
+}
+clean_source
+for pass in 1 2; do
+  timeout --signal=TERM --kill-after=5s 180s python tools/build_native.py 2>&1 | tee "$LOGS/build-$pass.log"
+  python - "$LOGS/build-$pass.log" <<'BUILD'
+import json,pathlib,sys
+r=json.loads(pathlib.Path(sys.argv[1]).read_bytes())
+if any(type(r.get(k)) is not int or r[k] != 0 for k in ("written","removed")): raise SystemExit("REFUSE:build-write")
+BUILD
+  clean_source
+done
+timeout --signal=TERM --kill-after=5s 60s python tools/verify_v1.py 2>&1 | tee "$LOGS/v1.log"
+clean_source
+check_tap() {
+  local want="$1" limit="$2" log="$3"
+  shift 3
+  timeout --signal=TERM --kill-after=5s "$limit" node --test --test-reporter=tap --test-concurrency=1 "$@" 2>&1 | tee "$log"
+  python - "$log" "$want" <<'TAP'
+import pathlib,re,sys
+text=pathlib.Path(sys.argv[1]).read_text()
+for key,want in (("tests",sys.argv[2]),("pass",sys.argv[2]),("fail","0"),("cancelled","0"),("skipped","0"),("todo","0")):
+    if re.findall(r"^# "+key+r" ([0-9]+)$",text,re.M)!=[want]: raise SystemExit("REFUSE:TAP-"+key)
+TAP
+  clean_source
+}
+check_tap @MOON_TESTS@ 270s "$LOGS/moon-focused.tap" \
+  moon/tests/r003f-composition.test.cjs moon/tests/r003f-compose-transport.test.cjs
+stage=smoke-complete
