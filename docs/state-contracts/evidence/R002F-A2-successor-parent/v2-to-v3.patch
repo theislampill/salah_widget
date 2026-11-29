@@ -1,0 +1,19 @@
+--- a/real-sky/native-composition-selection.mjs
++++ b/real-sky/native-composition-selection.mjs
+@@ -224,7 +224,15 @@
+    this.#s={card,publication,owner,registered,publish:method(publication,'prepare'),cancel:method(publication,'cancel'),retryCancel:method(publication,'retryCancellation'),pending:null,active:null,cleanup:null,reading:false,revision:0,lastError:null};
+   }catch(error){if(publicationOwners.get(publication)===this)publicationOwners.delete(publication);throw error;}
+  }
+- get busy(){const s=this.#s,slot=slotFor(s.card);return !!(s.reading||s.pending||s.cleanup||slot.lock||slot.cleanups.size||s.publication.disposed===true||s.publication.pending||s.publication.cancellationPending);}
++ get busy(){
++  const s=this.#s,slot=slotFor(s.card),blocked=()=>!!(s.pending||s.cleanup||slot.lock||slot.cleanups.size);
++  if(s.reading||blocked())return true;
++  // Publisher observations can reenter the parent before input custody exists.
++  // Keep one admission reader and recheck any recovery/cleanup they leave.
++  s.reading=true;
++  try{return !!(s.publication.disposed===true||s.publication.pending||s.publication.cancellationPending||blocked());}
++  finally{s.reading=false;}
++ }
+  get pending(){return this.#s.pending?.view??null;}
+  get lastError(){return this.#s.lastError;}
+  get receipt(){const s=this.#s;return s.active&&slotFor(s.card).active===s.active?s.active.publicReceipt:null;}

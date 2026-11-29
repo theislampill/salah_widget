@@ -1,0 +1,15 @@
+{
+  "schema": "a2-root-ledger-draft-url-check/1",
+  "check": "Read each of six new published receipts through git show <commit>:<path> and compare exact SHA-256",
+  "matched": 5,
+  "mismatched": 1,
+  "negative": {
+    "receiptId": "SUCCESSOR-ECF-PUBLICATION",
+    "commit": "ecf996e495dcfd33306dab46635d6a522d571293",
+    "path": "docs/state-contracts/R002F-A2-successor-publication.md",
+    "childExit": 128,
+    "stderr": "fatal: path 'docs/state-contracts/R002F-A2-successor-publication.md' exists on disk, but not in 'ecf996e495dcfd33306dab46635d6a522d571293'\n"
+  },
+  "disposition": "Correct new draft locator to the later d4 documentation commit and rerun expanded receiving. Earlier 16 events, 109 receipts and product/evidence bytes remain unchanged.",
+  "scope": "Root draft metadata defect, not product failure or change to source-gate qualification. Initial structural-only receiving is preserved at its narrower scope."
+}

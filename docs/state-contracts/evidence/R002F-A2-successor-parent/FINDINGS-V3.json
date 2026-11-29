@@ -1,0 +1,67 @@
+{
+  "schema": "a2-parent-v3-independent-findings/1",
+  "subjectSha256": "f8c8250a003834b827ec7dae114cec1d77909f913f6aa1d0ac6b8c252d325b59",
+  "sourceOpinion": "PASS",
+  "newSourceBlockersFound": [],
+  "PR2": {
+    "opinion": "Addressed in the reviewed V3 source/API scope; no lifecycle closure is claimed",
+    "priorReviewManifestSha256": "e24bd7f0c0c099ddd8b492e9cd0f6dc28c024dff2b62ce8370038605bb4aca0b",
+    "priorFindingSha256": "3e3fc68b7a7a1e2f9c64c3221faff145e44f7cd487d5d7b6687ef0ec9c7c5081",
+    "sameProgramSha256": "be8e6ca727652ec222c9cddea2f1b7e682a844518d955d2668ca24593acb5d61",
+    "before": {
+      "id": "B01",
+      "outerAdmitted": true,
+      "innerAdmitted": true,
+      "outerInputReads": 1,
+      "innerInputReads": 1,
+      "outerReleases": 1,
+      "innerReleases": 0,
+      "pendingWasOuter": true,
+      "pendingWasInner": false,
+      "withdrew": true,
+      "afterCleanup": true,
+      "busy": false,
+      "outerErrors": [],
+      "innerErrors": []
+    },
+    "after": {
+      "id": "B01",
+      "outerAdmitted": true,
+      "innerAdmitted": false,
+      "outerInputReads": 1,
+      "innerInputReads": 0,
+      "outerReleases": 1,
+      "innerReleases": 0,
+      "pendingWasOuter": true,
+      "pendingWasInner": false,
+      "withdrew": true,
+      "afterCleanup": true,
+      "busy": false,
+      "outerErrors": [],
+      "innerErrors": []
+    },
+    "publicCustodyFollowup": {
+      "innerAdmitted": false,
+      "outerAdmitted": true,
+      "innerStatus": null,
+      "outerStatus": "cancelled",
+      "firstWithdraw": true,
+      "staleCommitIsNull": true,
+      "staleWithdraw": false,
+      "cancelled": true,
+      "retriedRecovery": true,
+      "retriedCleanup": true,
+      "pendingIsNull": true,
+      "busy": false,
+      "innerReleased": 0,
+      "outerReleased": 1
+    }
+  },
+  "PR1": {
+    "opinion": "Permanent exact-publisher ownership retained; constructor bytes unchanged and ownership controls pass",
+    "historicalQ06": "Exact original six still 5 PASS / 1 FAIL, Node exit 1, TypeError code NATIVE_COMPOSITION_PUBLISHER_OWNED. Not rescored."
+  },
+  "installationBoundary": "All cooperating hosts must use one canonical parent module instance. Existing separate IIFE bundling is a later integration dependency, not qualified by this review.",
+  "continuation": "Same non-author reviewer who reported PR2; this is a disclosed review continuation, not a fresh-context review.",
+  "authority": "Technical source/API opinion only. Root retains receiving/adoption decisions; no formal internal route, lifecycle, publication, native qualification or owner acceptance authority."
+}

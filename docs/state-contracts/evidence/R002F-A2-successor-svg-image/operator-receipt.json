@@ -1,0 +1,129 @@
+{
+  "schema": "a2-svg-image-root-operator-terminal/1",
+  "argv": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+    "-B",
+    "/workspace/scratch/b36a38df86ff/svg-image-filter-proposal/v1/canonical/run-capability.py",
+    "--node",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "--supervisor",
+    "/workspace/scratch/b36a38df86ff/svg-image-filter-proposal/v1/canonical/pidfd-supervisor.py",
+    "--expected-supervisor-sha256",
+    "68dbadbc9acd36ffc1b191e156fb090109a747ed088a0c9dfa42e9fb8fbeaa2d",
+    "--capability-script",
+    "/workspace/scratch/b36a38df86ff/svg-image-filter-proposal/v1/svg-image-filter-research.cjs",
+    "--expected-capability-sha256",
+    "be31d1abb8682e93ae3ddcb82e4825855e5b12a6bbaf6919f3c1eaba01c3c855",
+    "--playwright-root",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright",
+    "--executable",
+    "/workspace/scratch/c1255643dee2/completion/browser-venues/cft158-headless/unpacked/chrome-headless-shell-linux64/chrome-headless-shell",
+    "--expected-executable-sha256",
+    "ff725c1ed878243206416340acd981e9f60bb8265557f927967c782cfa480db4",
+    "--out",
+    "/workspace/scratch/b36a38df86ff/svg-image-filter-proposal/v1/browser-run-001",
+    "--lock",
+    "/workspace/scratch/c1255643dee2/completion/browser-venues/shared-browser.lock",
+    "--deadline-seconds",
+    "60"
+  ],
+  "cwd": "/workspace/scratch/b36a38df86ff/svg-image-filter-proposal/v1",
+  "environmentOverlay": {
+    "unset": [
+      "NODE_USE_ENV_PROXY"
+    ],
+    "set": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "PYTHONUTF8": "1"
+    }
+  },
+  "startedUtc": "2026-11-29T10:39:06.221654+00:00",
+  "finishedUtc": "2026-11-29T10:39:12.521386+00:00",
+  "elapsedSeconds": 6.299740675000066,
+  "wrapperPid": 30,
+  "wrapperExitCode": 0,
+  "browserInvocationsByOperator": 1,
+  "retryCount": 0,
+  "postChecks": [
+    {
+      "path": "/workspace/scratch/b36a38df86ff/svg-image-filter-proposal/v1/MANIFEST.json",
+      "sha256": "13b22abc301e389f90076c6a4a41ccdf9e57ccad8fbca1aead668aed1ed3d425"
+    },
+    {
+      "path": "/workspace/scratch/b36a38df86ff/svg-image-filter-proposal/v1/SEAL.json",
+      "sha256": "7fbd6cbbe10ee96b784f2d64c2f902800fb917d7a01f0e8459ca39aab01a7e75"
+    },
+    {
+      "path": "/workspace/scratch/b36a38df86ff/svg-instrument-review-v1/MANIFEST.json",
+      "sha256": "307a4493716dc62cb326bf8f2e119cda62161fc52f673614fe10c3664faed95f"
+    },
+    {
+      "path": "/workspace/scratch/b36a38df86ff/svg-instrument-review-v1/SEAL.json",
+      "sha256": "246dd2a7ed7fafbac0abcacef6ba012e18cd023028e5eab541878da01c305047"
+    },
+    {
+      "packetRoot": "/workspace/scratch/b36a38df86ff/svg-image-filter-proposal/v1",
+      "verifiedMembers": 88,
+      "exactCensus": true
+    },
+    {
+      "packetRoot": "/workspace/scratch/b36a38df86ff/svg-instrument-review-v1",
+      "verifiedMembers": 109,
+      "exactCensus": true
+    },
+    {
+      "runtimeRole": "python",
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "bytes": 30894944,
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+    },
+    {
+      "runtimeRole": "node",
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "bytes": 126951512,
+      "sha256": "acbe4b8d9153b841ed0697cbfc4f93e767386620edb745ab9358306c0a6f31aa"
+    },
+    {
+      "runtimeRole": "playwrightPackage",
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/package.json",
+      "bytes": 1416,
+      "sha256": "ca170ec143a88ed3043ac953eb3b2377b2b97304104f4e1e23316684ce2c35af"
+    },
+    {
+      "runtimeRole": "playwrightCorePackage",
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright-core/package.json",
+      "bytes": 876,
+      "sha256": "07c47543631fef9508760365dee9fbe958c562093ec8d122543949ed231f233f"
+    },
+    {
+      "runtimeRole": "browser",
+      "path": "/workspace/scratch/c1255643dee2/completion/browser-venues/cft158-headless/unpacked/chrome-headless-shell-linux64/chrome-headless-shell",
+      "bytes": 216759632,
+      "sha256": "ff725c1ed878243206416340acd981e9f60bb8265557f927967c782cfa480db4"
+    },
+    {
+      "publishedHelper": "native-composition.mjs",
+      "sha256": "794bcfc44694a75f8d7171b7efc70ff11134a706a259b5191674b6d6023d00e1",
+      "workingBytesEqual": true,
+      "gitBlob": "0c494934dfc5b5cb48d62806d506a7ff5296ab05"
+    },
+    {
+      "publishedHelper": "native-cloud-transfer.mjs",
+      "sha256": "a1c9c9cb3f2701623ae4091bce095f5ecd228ad4e91f58e50a1075e9607e7fb3",
+      "workingBytesEqual": true,
+      "gitBlob": "d7bb6186c333c3e90c36e80de6c88c6e5f6f1892"
+    },
+    {
+      "canonicalSmokeReconstructionByteEqual": true
+    }
+  ],
+  "postCheckError": null,
+  "commonLockAbsentAfterTerminal": true,
+  "freeDiskBytesAfter": 289325056,
+  "stdoutSha256": "37738c1ee23961eeb2e6bd9275733f646a81620e4e83e145b631a85c01feacb0",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "outputFileCount": 86,
+  "outputBytes": 17570486,
+  "operatorSourceSha256": "42b884dbe3e03875dbf05e42b9d261e4411a967dba711fcd2ec87f793adb1dfc",
+  "qualification": false
+}

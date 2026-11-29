@@ -1,0 +1,387 @@
+{
+  "schema": "a2-parent-canonical-port-manifest/1",
+  "sealedUtc": "2026-11-29T11:11:28.951929+00:00",
+  "status": "AUTHOR_PORT_VERIFIED_AWAITING_SEPARATE_PORT_RECEIVING",
+  "canonicalBindings": {
+    "real-sky/native-composition-selection.mjs": "f8c8250a003834b827ec7dae114cec1d77909f913f6aa1d0ac6b8c252d325b59",
+    "tests/regression-population.json": "6b747a82ad1dee29b7a949d840e17ade57483f321e21143cf375f0477aaa9cd8",
+    "tests/real-sky/native-parent-preservation.test.mjs": "796b252e80659774bf37e5487cde26a1d64a2f734402ca1b14fe353ef763f4fa",
+    "tests/real-sky/native-parent-ownership.test.mjs": "c10a7c25be66c59fda33bbe678acf745dfef04fb65d79f3b1bed5d36da79842d",
+    "tests/real-sky/native-parent-publisher-adjacent.test.mjs": "94c88836d40f5ff400b5c3339a4e1eab22a4d5fc7f3920e6346ecc7592bc20e5",
+    "tests/real-sky/native-parent-capture-custody.test.mjs": "7c3deb2b5677830c659fc5656e7b841583f448301d4b467c98bc16976b1a54c2",
+    "tests/real-sky/native-parent-admission-boundary.test.mjs": "06b157289bb14d6a1065c959182bd1f9afb6701195d8c4957b95efb33c408583",
+    "tests/real-sky/native-parent-reviewer-boundaries.test.mjs": "8f4930da550a795805bd67a3c82e55b424cac542aecce90892d9d92719813a79",
+    "tests/real-sky/native-parent-recovery-adjacent.test.mjs": "38874f2afd37af829cd59855cd9629a3dee88ca7116d2b36ce46fa3fae54671b"
+  },
+  "positiveTAPCases": 59,
+  "nativeRunnerContractVerdict": "PASS",
+  "nativeRunnerContractTests": 46,
+  "finalQ01Q05CasesAfterDeclaredEOFTidy": 5,
+  "finalQ01Q05Verdict": "PASS",
+  "evidenceReuse": "First whole port 59/59 and registry gate PASS retained; unchanged 54 cases reused, final five Q01-Q05 cases rerun after exactly one terminal LF removal.",
+  "historicalQ06": "Excluded from the new positive-contract population; exact original failure retained and never rescored.",
+  "hostActivation": false,
+  "excludedSealMembers": [
+    "MANIFEST.json",
+    "SEAL.json"
+  ],
+  "fileCount": 71,
+  "totalMemberBytes": 785775,
+  "files": [
+    {
+      "path": "AUTHOR-PORT-REPORT.md",
+      "bytes": 12809,
+      "sha256": "75758cfe09156e66ae521427eed7e19c18ae08b82c136c41c0c31f23c11602f9"
+    },
+    {
+      "path": "BASELINE.json",
+      "bytes": 137680,
+      "sha256": "0a9565836aeca7646112a3861e6b2ea88e97401ce6645046ffaa1437466419a0"
+    },
+    {
+      "path": "EOF-TIDY.json",
+      "bytes": 1033,
+      "sha256": "712c1d58517c21899fe972e60ee5b082897d88f9fe6ce5a2694a68f69668a3a5"
+    },
+    {
+      "path": "PORT-MAP.json",
+      "bytes": 15810,
+      "sha256": "968e2a53f14717557737087c6c32f6ac2d90668290c0bee174d0483d67184c9d"
+    },
+    {
+      "path": "VERIFICATION.json",
+      "bytes": 11176,
+      "sha256": "a4156104a94b39df83a36cb6ef2e05e798b650d7c2cbb56d6a9d29754759d706"
+    },
+    {
+      "path": "before/regression-population.json",
+      "bytes": 67054,
+      "sha256": "854d4f2f8f7a5ab76adebd2fc6c494cc6550e8956f5d0ec90911bdb148259580"
+    },
+    {
+      "path": "candidate/real-sky/native-composition-selection.mjs",
+      "bytes": 32721,
+      "sha256": "f8c8250a003834b827ec7dae114cec1d77909f913f6aa1d0ac6b8c252d325b59"
+    },
+    {
+      "path": "candidate/tests/real-sky/native-parent-admission-boundary.test.mjs",
+      "bytes": 11744,
+      "sha256": "06b157289bb14d6a1065c959182bd1f9afb6701195d8c4957b95efb33c408583"
+    },
+    {
+      "path": "candidate/tests/real-sky/native-parent-capture-custody.test.mjs",
+      "bytes": 2416,
+      "sha256": "7c3deb2b5677830c659fc5656e7b841583f448301d4b467c98bc16976b1a54c2"
+    },
+    {
+      "path": "candidate/tests/real-sky/native-parent-ownership.test.mjs",
+      "bytes": 11634,
+      "sha256": "c10a7c25be66c59fda33bbe678acf745dfef04fb65d79f3b1bed5d36da79842d"
+    },
+    {
+      "path": "candidate/tests/real-sky/native-parent-preservation.test.mjs",
+      "bytes": 24106,
+      "sha256": "796b252e80659774bf37e5487cde26a1d64a2f734402ca1b14fe353ef763f4fa"
+    },
+    {
+      "path": "candidate/tests/real-sky/native-parent-publisher-adjacent.test.mjs",
+      "bytes": 11304,
+      "sha256": "94c88836d40f5ff400b5c3339a4e1eab22a4d5fc7f3920e6346ecc7592bc20e5"
+    },
+    {
+      "path": "candidate/tests/real-sky/native-parent-recovery-adjacent.test.mjs",
+      "bytes": 6735,
+      "sha256": "38874f2afd37af829cd59855cd9629a3dee88ca7116d2b36ce46fa3fae54671b"
+    },
+    {
+      "path": "candidate/tests/real-sky/native-parent-reviewer-boundaries.test.mjs",
+      "bytes": 6102,
+      "sha256": "8f4930da550a795805bd67a3c82e55b424cac542aecce90892d9d92719813a79"
+    },
+    {
+      "path": "candidate/tests/regression-population.json",
+      "bytes": 68344,
+      "sha256": "6b747a82ad1dee29b7a949d840e17ade57483f321e21143cf375f0477aaa9cd8"
+    },
+    {
+      "path": "commands/eof-tidy.json",
+      "bytes": 4268,
+      "sha256": "69094af7558c0b8089e01bb2fdab32a76673cb969ba930ba974c40735314761d"
+    },
+    {
+      "path": "commands/eof-tidy.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "commands/eof-tidy.stdout.txt",
+      "bytes": 1033,
+      "sha256": "712c1d58517c21899fe972e60ee5b082897d88f9fe6ce5a2694a68f69668a3a5"
+    },
+    {
+      "path": "commands/final-q01-q05.json",
+      "bytes": 4465,
+      "sha256": "cd29275344ae81d75393869455c05b97de89fa995c444624feacd133eafb2552"
+    },
+    {
+      "path": "commands/final-q01-q05.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "commands/final-q01-q05.stdout.txt",
+      "bytes": 1304,
+      "sha256": "920b430991cce890004dbbe821eb4e8febfd0f70c76bc924f01bd1a0033645c7"
+    },
+    {
+      "path": "commands/native-runner-contract.json",
+      "bytes": 4409,
+      "sha256": "6723fb741e53bb2b203d9cf36dcb999ba65a979a1fc610b338da74406dde4a34"
+    },
+    {
+      "path": "commands/native-runner-contract.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "commands/native-runner-contract.stdout.txt",
+      "bytes": 57,
+      "sha256": "77b52b842b87be9fd407dce48ebb3131ff23f6d88ca034f170d9578eb12fb638"
+    },
+    {
+      "path": "commands/new-tests-59.json",
+      "bytes": 4832,
+      "sha256": "bc08b1d26f84f7654a5a2288bfc5dcd00472312aa450db9cfb7e12a30cc55025"
+    },
+    {
+      "path": "commands/new-tests-59.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "commands/new-tests-59.stdout.txt",
+      "bytes": 15042,
+      "sha256": "aa650a36fa62935efef47e40c23e880e139a50c0c7e7288f964b5c1f40fdb206"
+    },
+    {
+      "path": "commands/port-source.json",
+      "bytes": 1193,
+      "sha256": "706b9b949546b8db74d9287ecf3d5ef552084db13e2dea0f2fb5f7c57c9af196"
+    },
+    {
+      "path": "commands/port-source.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "commands/port-source.stdout.txt",
+      "bytes": 907,
+      "sha256": "7490b1fdd0d3a6a0a42d1ce7f1f1634a03465a89f97db914381a17322f6f2c7a"
+    },
+    {
+      "path": "commands/port-verification-final.json",
+      "bytes": 4299,
+      "sha256": "ce148281cca052d1bed728c01003f53666833d5b8f104703c502642d77c17931"
+    },
+    {
+      "path": "commands/port-verification-final.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "commands/port-verification-final.stdout.txt",
+      "bytes": 902,
+      "sha256": "833c69c0b0921f604b888addc1b47146efcb6bd3590c0d94ccf6b57b92991b48"
+    },
+    {
+      "path": "commands/port-verification.json",
+      "bytes": 4287,
+      "sha256": "34add44d47e6acd82c3f85e860ae39c37a481b58b6d6b79e6dbe81e695ef2da0"
+    },
+    {
+      "path": "commands/port-verification.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "commands/port-verification.stdout.txt",
+      "bytes": 902,
+      "sha256": "833c69c0b0921f604b888addc1b47146efcb6bd3590c0d94ccf6b57b92991b48"
+    },
+    {
+      "path": "history/PORT-MAP-before-eof-tidy.json",
+      "bytes": 14831,
+      "sha256": "1a2f3dd1533a5d89b4b3b62cfbd9e6855398e6ef5853bbb08e1c6f150e8b5baf"
+    },
+    {
+      "path": "history/VERIFICATION-before-eof-tidy.json",
+      "bytes": 8566,
+      "sha256": "bc432e82cfdfd40db85a9f13658cf78a63d7d3126b69ddb627b1378d21b93073"
+    },
+    {
+      "path": "history/native-parent-recovery-adjacent.before-eof-tidy.test.mjs",
+      "bytes": 6736,
+      "sha256": "f63b76430956a238f324b26094e780eeed3bef9ff3a08bdee3792f825ddabbcc"
+    },
+    {
+      "path": "history/port-before-eof-tidy.py",
+      "bytes": 12523,
+      "sha256": "de5c05172a251c27ecb77a780558437ea2727cb3a6f994e6c3fa956b9ccb3f3a"
+    },
+    {
+      "path": "native-runner-contract/native-runner-contract.log",
+      "bytes": 8244,
+      "sha256": "22ec3e3c6c49f0fd3efb313d161cc0c9cfa17545a12d2bddeb292d143a1c36fc"
+    },
+    {
+      "path": "native-runner-contract/results.json",
+      "bytes": 35095,
+      "sha256": "4e7e39b0731f5cff1ec1873899a736a15060d1e340df715607477207b1c91b02"
+    },
+    {
+      "path": "original-Q06-excluded.txt",
+      "bytes": 1467,
+      "sha256": "940da6ca4ea2dfc83c33197e67abd6773a6631f745cdb3a5cf4513d497d45392"
+    },
+    {
+      "path": "original-tests/native-parent-admission-boundary.test.mjs",
+      "bytes": 12264,
+      "sha256": "68d33b35d66b2f4b9bfda9709f7db1f324e1cfaa5ecb0bb5f1c03b81c270bd2b"
+    },
+    {
+      "path": "original-tests/native-parent-capture-custody.test.mjs",
+      "bytes": 2809,
+      "sha256": "7233dc75950cdb7e1b54e36736bcde17673eb87efc1e05d19504ff7981b174d8"
+    },
+    {
+      "path": "original-tests/native-parent-ownership.test.mjs",
+      "bytes": 11705,
+      "sha256": "b781831eaf9ef02a4059cb70d644f89aa7fd3f59eb805c074dab8b709ef72714"
+    },
+    {
+      "path": "original-tests/native-parent-preservation.test.mjs",
+      "bytes": 24305,
+      "sha256": "220d9e0bdccec51cb68e7a1fef5c1a0c2134f328827530d52cf2fa094de30b29"
+    },
+    {
+      "path": "original-tests/native-parent-publisher-adjacent.test.mjs",
+      "bytes": 11714,
+      "sha256": "be8e6ca727652ec222c9cddea2f1b7e682a844518d955d2668ca24593acb5d61"
+    },
+    {
+      "path": "original-tests/native-parent-recovery-adjacent.test.mjs",
+      "bytes": 8562,
+      "sha256": "f023ba16ffd3787d318f2bd4573590d0e0a9d82eb6eccd717b2ce556c119d41d"
+    },
+    {
+      "path": "original-tests/native-parent-reviewer-boundaries.test.mjs",
+      "bytes": 6562,
+      "sha256": "529fb73d32926876c82ff8b3023f703a4d46e444c3c2e04bba0139baf9ce39be"
+    },
+    {
+      "path": "patches/native-parent-admission-boundary.test.mjs.patch",
+      "bytes": 1404,
+      "sha256": "e4bd603e93ea0a57fb1c0c880f9b36cb8148eb8164149e2fae4fa741e69e4276"
+    },
+    {
+      "path": "patches/native-parent-capture-custody.test.mjs.patch",
+      "bytes": 1787,
+      "sha256": "32fec2c097a8d0d83309b8158c6a18fa07b3c90b7d1cc42429af16ff74855f7c"
+    },
+    {
+      "path": "patches/native-parent-ownership.test.mjs.patch",
+      "bytes": 959,
+      "sha256": "fffe116c8b46703fc8f142e506f4c377fa8bb21594a271a591c57fcf293eb774"
+    },
+    {
+      "path": "patches/native-parent-preservation.test.mjs.patch",
+      "bytes": 1124,
+      "sha256": "3d170f9f0832ee13f00d9504d3fe9594680587b7ed5132af52a96a051c522b9c"
+    },
+    {
+      "path": "patches/native-parent-publisher-adjacent.test.mjs.patch",
+      "bytes": 1342,
+      "sha256": "951e9674b508eb126e1e789c4e65b11c87996cec36490297c7f81fc520a9f844"
+    },
+    {
+      "path": "patches/native-parent-recovery-adjacent.test.mjs.final.patch",
+      "bytes": 3374,
+      "sha256": "7baf799776068dc3ed0a1a2d43225b8e467dda034f3b60e2be48614bfcd19c18"
+    },
+    {
+      "path": "patches/native-parent-recovery-adjacent.test.mjs.patch",
+      "bytes": 3238,
+      "sha256": "889489004cc978ec4108a79bca46789c63c3b4d4d95e5b4826e68f7048705359"
+    },
+    {
+      "path": "patches/native-parent-reviewer-boundaries.test.mjs.patch",
+      "bytes": 1557,
+      "sha256": "23720217db860ec4603d391f8035b922c9c47b03ec11fa58606c39e6f36dbb6b"
+    },
+    {
+      "path": "port.py",
+      "bytes": 13179,
+      "sha256": "b2fd919752ced2e2426313a464b099a310289869ea6fb4ced11732aa92c1d83a"
+    },
+    {
+      "path": "received-proposal/MANIFEST.json",
+      "bytes": 27276,
+      "sha256": "4395bdbc160e1d5450b36998986745cb4b1330e4a98a88e5cae018aea69a218b"
+    },
+    {
+      "path": "received-proposal/SEAL.json",
+      "bytes": 2478,
+      "sha256": "0ac185e626dbc691ffa6d571ff5e1a22dfcf0add4b43e50793f22f6207e00fd2"
+    },
+    {
+      "path": "received-review/FINDINGS.json",
+      "bytes": 2628,
+      "sha256": "7b0cf5581db306f537df6883838c04171d1ad62460a44fb42ee674d4442b3622"
+    },
+    {
+      "path": "received-review/MANIFEST.json",
+      "bytes": 46039,
+      "sha256": "037e31ba751e8c3eb0887760cde2933f3842443fefbd0e27ba5335d24ade2efe"
+    },
+    {
+      "path": "received-review/REVIEW.md",
+      "bytes": 17880,
+      "sha256": "783f77b46c32856437346b402bffd9d2ebfa3a6a00de46a04569f0e3aad14070"
+    },
+    {
+      "path": "received-review/REVIEWER-ATTESTATION.json",
+      "bytes": 1261,
+      "sha256": "b1a2ca0e95e1c3a3183f0e49ca975bf3daf3f28bc7b1e8dc2124461a470aad8b"
+    },
+    {
+      "path": "record-command.py",
+      "bytes": 3613,
+      "sha256": "0794f5f42ab83c1c6e1686c5cf767f6a523784bf5f6b60b50b6283e1e65e43f9"
+    },
+    {
+      "path": "registry.patch",
+      "bytes": 2403,
+      "sha256": "70e6d5699fed3f7b7b943cd03f27cb290e39ac0da6c7e7e7eca713b8df5ea2f0"
+    },
+    {
+      "path": "seal-port.py",
+      "bytes": 4574,
+      "sha256": "9f16b0a1bb07d29e8f7ef35e6ae045c7f61e146e54303e25a4e2d666ab417abc"
+    },
+    {
+      "path": "tidy-eof.py",
+      "bytes": 3764,
+      "sha256": "4ebf444c181eda680213e59098e68af4c9567b65825ef14eb05394b9cfcbbaef"
+    },
+    {
+      "path": "verify-port.py",
+      "bytes": 10289,
+      "sha256": "407f5490dcae0eaa86bc2bd9854bcb37852859fd6ab1e553a6f789af191e271f"
+    },
+    {
+      "path": "verify-seal.py",
+      "bytes": 1655,
+      "sha256": "488851350a7bcbc6fd17cf4728d672e591ab2788fc2673527f4a7e13c7490003"
+    }
+  ]
+}
