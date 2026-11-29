@@ -22,6 +22,13 @@ zero FAIL/INCOMPLETE; [receipt](SOURCE-GATE-db143517.md) and
 [complete compact census](SOURCE-GATE-db143517.json). This advances only the
 F-REG source frontier. All native/scientific/owner duties below remain.
 
+The successor's canonical Moon composition increment receives the actual A2
+interface into the existing Moon owners. [MOON-COMPOSITION.md](MOON-COMPOSITION.md)
+records independent source review, the additional backing-blend correction,
+generator-only delivery changes and explicit consumer pin receiving. It grants
+no owner selection, actual joined-parent result, fresh full hosted result or
+native acceptance. The prior hosted result continues to name db143517 only.
+
 ## Row-by-row frontier
 
 | Row | Preserved result and scope | Remaining requirement / next discriminator |
