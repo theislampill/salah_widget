@@ -1,0 +1,88 @@
+"""Root-only bounded launcher; requires the final independently received inputs."""
+import argparse
+import datetime
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import time
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parent.parent / 'salah_widget'
+SOURCE = '4e342402b8157403cfeb6d3d0a6cfa583ac33029'
+TREE = '6d237ebab362a89d5924555b260bc1c747ba2664'
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+def git(*args):
+    return subprocess.check_output(['git', *args], cwd=REPO,
+        env=dict(os.environ, GIT_NO_LAZY_FETCH='1', GIT_OPTIONAL_LOCKS='0',
+                 GIT_NO_REPLACE_OBJECTS='1'), timeout=15)
+
+def state():
+    index = Path(git('rev-parse', '--path-format=absolute', '--git-path', 'index').decode().strip())
+    return {'head': git('rev-parse', 'HEAD').decode().strip(),
+        'tree': git('rev-parse', 'HEAD^{tree}').decode().strip(),
+        'status': git('status', '--porcelain=v1', '--untracked-files=all').decode(),
+        'indexSha256': sha(index),
+        'freeBytes': shutil.disk_usage(HERE).free,
+        'children': sorted(p.name for p in HERE.iterdir())}
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--renderer', required=True, type=Path)
+    parser.add_argument('--public-receipt', required=True, type=Path)
+    args = parser.parse_args()
+    meta = HERE / 'metadata.json'
+    output = HERE / 'rendered'
+    assert not output.exists()
+    assert not any((HERE / name).exists() for name in (
+        'render-start.json', 'render-terminal.json', 'render-execution.json',
+        'render.stdout', 'render.stderr'))
+    binding = json.loads(meta.read_bytes())
+    assert binding['source'] == SOURCE and binding['tree'] == TREE
+    assert binding['publicScopeReviewSha256'] == sha(args.public_receipt)
+    assert len(binding['incomingBaseBlobs']) == 2
+    before = state()
+    assert before['head'] == SOURCE and before['tree'] == TREE and not before['status']
+    assert before['freeBytes'] >= 128 * 1024**2
+    env = dict(os.environ, GIT_NO_LAZY_FETCH='1', GIT_NO_REPLACE_OBJECTS='1',
+        GIT_OPTIONAL_LOCKS='0', GIT_TERMINAL_PROMPT='0', PYTHONDONTWRITEBYTECODE='1',
+        GIT_CONFIG_COUNT='2', GIT_CONFIG_KEY_0='core.packedGitWindowSize', GIT_CONFIG_VALUE_0='1m',
+        GIT_CONFIG_KEY_1='core.packedGitLimit', GIT_CONFIG_VALUE_1='16m')
+    command = ['timeout', '--signal=TERM', '--kill-after=5s', '180s',
+        'prlimit', '--as=1073741824', '--cpu=120', '--', 'python', str(args.renderer.resolve()),
+        '--meta', str(meta), '--source-receipt', str(HERE.parent / 'moon-ownership-union-review.md'),
+        '--public-receipt', str(args.public_receipt.resolve()),
+        '--moon-tap', str(HERE.parent / 'moon-ownership-source-review/focused-run.tap'),
+        '--bundle', '/tmp/r003f-ownership-source-4e342402-exact.bundle',
+        '--repo', str(REPO), '--output', str(output)]
+    start = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    tick = time.monotonic()
+    (HERE / 'render-start.json').write_text(json.dumps({'command': command, 'start': start,
+        'before': before, 'metadataSha256': sha(meta), 'rendererSha256': sha(args.renderer)}, indent=2)+'\n')
+    with (HERE / 'render.stdout').open('xb') as out, (HERE / 'render.stderr').open('xb') as err:
+        result = subprocess.run(command, cwd=REPO, env=env, stdin=subprocess.DEVNULL, stdout=out, stderr=err)
+    terminal = {'command': command, 'start': start, 'end': datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        'seconds': time.monotonic()-tick, 'exitCode': result.returncode, 'before': before,
+        'stdoutSha256': sha(HERE / 'render.stdout'), 'stderrSha256': sha(HERE / 'render.stderr'),
+        'temporaryCleanup': 'renderer-owned normal context cleanup; any abnormal residue retained for receiving',
+        'publication': False}
+    (HERE / 'render-terminal.json').write_text(json.dumps(terminal, indent=2)+'\n')
+    receipt = dict(terminal, terminalReceiptSha256=sha(HERE / 'render-terminal.json'))
+    try:
+        receipt.update(after=state(), poststateCollection='COMPLETE')
+    except Exception as error:
+        receipt.update(after=None, poststateCollection='FAILED',
+                       collectionError={'type': type(error).__name__, 'message': str(error)[:1024]})
+    (HERE / 'render-execution.json').write_text(json.dumps(receipt, indent=2)+'\n')
+    print(json.dumps(receipt, indent=2))
+    assert result.returncode == 0
+    assert receipt['poststateCollection'] == 'COMPLETE'
+    assert all(receipt['after'][k] == before[k] for k in ('head', 'tree', 'status', 'indexSha256'))
+
+if __name__ == '__main__':
+    main()
