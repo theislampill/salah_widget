@@ -1,17 +1,19 @@
-# R002F-A2 safe-stop recovery — 29 November 2026
+# R002F-A2 final succession recovery
 
-Canonical receiving entry point: https://github.com/theislampill/salah_widget/issues/96#issuecomment-7257831400
+Canonical receiving entry point: [SAFE STOP — SUCCESSOR HANDOFF on #96](https://github.com/theislampill/salah_widget/issues/96#issuecomment-7257831400). Wait for that same comment's **FINAL — PREDECESSOR WRITES CEASED** marker and reconcile later effects before receiving the single-writer role.
 
-This is the first archival cut under the owner's planned-succession directive. The checkpoint remains provisional until its same comment states **FINAL — PREDECESSOR WRITES CEASED**. No new engineering, browser acquisition or qualification campaign is being started.
+- [Complete successor launch prompt](../../R002F-A2-successor-launch-20261129.md)
+- [Closing state, results and boundaries](../../R002F-A2-safe-stop-20261129.md)
+- [Portable recovery instructions](recovery/README.md), [manifest](recovery/MANIFEST.json), [seal](recovery/SEAL.json), and [recovery index](recovery/RECOVERY-INDEX.json.gz)
+- [22 held candidate postimages and intended canonical paths](CANDIDATE-MAP.json)
+- [Failed exact-4bb gate receipt](../R002F-A2-successor-gate-4bb/REVIEW.md) and [reviewed, uninstalled admission correction](../R002F-A2-successor-passive-admission/REVIEW.md)
+- [First publication receipt](custody/FIRST-CUT-RECEIPT.json), [complete recovery receipt](custody/COMPLETE-RECOVERY-RECEIPT.json), and [latest live reconciliation](custody/FINAL-LIVE-RECONCILIATION.json)
+- [Physical-container omissions: exact paths, sizes, hashes and recovery importance](custody/PHYSICAL-CONTAINER-EXCLUSIONS.json)
 
-The active implementation remains exactly commit `4bb53f18fa863e17334e1f66373750e1fedf476e`, tree `1a0ec9ee9a4cf3ce6980def350c89bab43775f19`, except that this publication adds recovery documentation and evidence. It does not adopt candidate files into active source, tests or the regression registry. PR168 remains the A2 proposal to the coordinator's sole combined route, PR166.
+The complete recovery cut is `08bc30700b9e61a7da62fb9530d929afffce3c32`, tree `5299c7505c379ce3b6c8e8e22af5d0da88932294`. Its39 added files /17,294,985 bytes were actually read from immutable remote URLs and verified. The earlier cut31557cf7 supplies37 files /5,382,014 verified bytes. The final handoff-only commit and its separate readback receipt are named in the canonical checkpoint.
 
-## Immediately recoverable material
+The recovery inventory covers153 packet/program roots,6,843 physical records,7,294 logical paths and3,321 distinct contents. All298,716,390 distinct-content bytes were verified by data recovery.946 novel contents /56,065,456 raw bytes are stored once in five chunks totaling13,842,881 compressed bytes. Reused locators require only published4bb ancestry and31557cf7. No unreferenced Git object or unpublished local868 commit is needed.
 
-- `CANDIDATE-MAP.json` binds 22 reviewable postimages to their intended canonical paths, exact bytes, SHA-256, Git blobs and held status. The helper's eleven historical local postimages, the three uninstalled admission corrections, and the eight prepared cloud-image paths are separate groups under `candidates/`.
-- `../R002F-A2-successor-gate-4bb/` preserves the full failed exact-4bb source gate: original four archives and the complete 195-file receiving packet. The actual result is **FAIL**, runner/wrapper exit 1. The source-admission cause reduction does not convert it into a pass.
-- `../R002F-A2-successor-passive-admission/` preserves the complete 88-file independent source-review packet for the three-file correction. Its 32 + 71 + 6 PASS scope is not canonical installation or a new hosted source-gate result.
-- `PEER-AND-OPERATION-STATE.*` preserves the 29-operation closing census and seven outstanding interfaces. It is an observation at its recorded point, not a promise that peers cannot advance later.
-- `ROOT-OPERATION-STATE-PROVISIONAL.json` and `PEER-REFRESH-1500.json` retain original provisional handoff/receiving envelopes separately. Later final publication receipts must not overwrite them.
+All original4bb implementation, test and registry paths remain unchanged. Candidate copies are not active source. The final4bb hosted source gate remains **FAIL**; archival integrity and `[skip ci]` handoff commits confer no product, native, human, owner or whole-RLGWO acceptance. The work continues through the next appointed successor.
 
-The remaining deduplicated recovery inventory, full packet/program delta, restoration instructions, final byte readback and successor prompt will be published before finalizing the canonical checkpoint. No whole-RLGWO acceptance, native qualification, human judgment, merge, delivery or closure is claimed by archival publication. The commit uses `[skip ci]` solely because the owner has stopped new qualification campaigns; it confers no source-gate credit.
+The earlier provisional README, original failed/partial outcomes and subsequent readbacks remain in immutable history and named custody records. `FIRST-CUT-CUSTODY.json`, `COMPLETE-RECOVERY-CUSTODY.json` and `CLOSING-COORDINATION-CUSTODY.json` preserve each original named UTF-8 file separately with size/hash and exact payload; decode the `utf8` field to recover it. The archive's restore tool does not fetch, mutate Git, execute tests or authorize replay of completed one-use operations.
