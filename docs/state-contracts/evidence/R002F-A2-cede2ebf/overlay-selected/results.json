@@ -1,0 +1,1326 @@
+{
+  "schema": "salah-native-regressions/2",
+  "status": "PASS",
+  "commands": [
+    {
+      "name": "native-runner-contract",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_native_regression_runner.py",
+        "-v"
+      ],
+      "exitCode": 0,
+      "seconds": 2.2744530489999306,
+      "boundSeconds": 180,
+      "counts": {
+        "tests": 46
+      },
+      "log": "native-runner-contract.log",
+      "explicitExclusions": [],
+      "caseExclusions": [],
+      "status": "PASS",
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "lifecycle": [
+        "selected",
+        "setup-checked",
+        "running",
+        "exited",
+        "output-classified",
+        "terminal"
+      ],
+      "setup": {
+        "status": "READY",
+        "files": [
+          {
+            "path": "tests/test_native_regression_runner.py",
+            "available": true,
+            "sha256": "73c70d8ca13d44bb5497407a404dfe3894dd16cbc627677860c77dd5718caca1"
+          },
+          {
+            "path": "tools/cp9/run_native_regressions.py",
+            "available": true,
+            "sha256": "f9d1e2763716b380ba7498c549bcb3a7a853f58fc225ec124f41c98575ecebdc"
+          }
+        ],
+        "history": [],
+        "reason": null
+      },
+      "output": {
+        "format": "unittest",
+        "status": "PASS",
+        "executionProven": true,
+        "counts": {
+          "tests": 46
+        },
+        "reason": "complete unittest terminal",
+        "exclusions": []
+      },
+      "reason": "complete unittest terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "r0017-transport",
+      "command": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0017-transport.cjs"
+      ],
+      "exitCode": 0,
+      "seconds": 0.7663156179999078,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 32,
+        "failCases": 0
+      },
+      "log": "r0017-transport.log",
+      "explicitExclusions": [],
+      "caseExclusions": [],
+      "status": "PASS",
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "lifecycle": [
+        "selected",
+        "setup-checked",
+        "running",
+        "exited",
+        "output-classified",
+        "terminal"
+      ],
+      "setup": {
+        "status": "READY",
+        "files": [
+          {
+            "path": "tests/r0017-transport.cjs",
+            "available": true,
+            "sha256": "db7c3e0938136e8caf118da6e701babbcac063735b1807b3fabb8670c595f400"
+          },
+          {
+            "path": "index.html",
+            "available": true,
+            "sha256": "a96a7ea44e04556701f05a36a37e4c43d657a21b2b9682fea324dcb2932b55c9"
+          },
+          {
+            "path": "config.js",
+            "available": true,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          }
+        ],
+        "history": [],
+        "reason": null
+      },
+      "output": {
+        "format": "json-results",
+        "status": "PASS",
+        "executionProven": true,
+        "counts": {
+          "passCases": 32,
+          "failCases": 0
+        },
+        "reason": "complete named result array",
+        "exclusions": []
+      },
+      "reason": "complete named result array",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "rlgwo-docs-contract",
+      "command": [
+        "node",
+        "tests/rlgwo-docs-contract.cjs"
+      ],
+      "exitCode": 0,
+      "seconds": 0.26495458299996244,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 71,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "log": "rlgwo-docs-contract.log",
+      "explicitExclusions": [],
+      "caseExclusions": [],
+      "status": "PASS",
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "lifecycle": [
+        "selected",
+        "setup-checked",
+        "running",
+        "exited",
+        "output-classified",
+        "terminal"
+      ],
+      "setup": {
+        "status": "READY",
+        "files": [
+          {
+            "path": "tests/rlgwo-docs-contract.cjs",
+            "available": true,
+            "sha256": "0d4aea511bb2d046e9de394c3027c4887444b7d56f9727847ab1545ef3ac937d"
+          },
+          {
+            "path": "index.html",
+            "available": true,
+            "sha256": "a96a7ea44e04556701f05a36a37e4c43d657a21b2b9682fea324dcb2932b55c9"
+          },
+          {
+            "path": "config.js",
+            "available": true,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          }
+        ],
+        "history": [],
+        "reason": null
+      },
+      "output": {
+        "format": "json-lines",
+        "status": "PASS",
+        "executionProven": true,
+        "counts": {
+          "passCases": 71,
+          "failCases": 0,
+          "notExecutedCases": 0
+        },
+        "reason": "complete JSON case lines and summary",
+        "exclusions": [],
+        "complete": true,
+        "cases": [
+          {
+            "name": "source: exact M5V2T6 search recipients",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "source: London has no Canadian request or digit bias",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "source: trimmed short query sends nothing",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "source: digit bias and prefix are actual triggers",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "source caller: builder debounce and Enter",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "source caller: builder reverse coordinates and disabled controls",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "source: coarse URLs and fallback",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "source: Reset key scope preserves unrelated caches",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "source: complete fragment motion recipe and query negative",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "source: six real force branches and unsupported-string mutant",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "source: actual appearance exports, saved precedence and private fix age",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "source: default wall correction versus explicit anchored one-times preview",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "source: actual model-live negative and admitted synthetic wet, expiry and outage",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "docs: README privacy names actual recipients and trigger fields",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "docs: README privacy whole-document storage consistency",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "docs: builder privacy recipients, details link and host guidance",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "docs: AGENTS.md no positive query-only diagnostic recipe",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "recipe: AGENTS.md:136: &debugMotion=1",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "recipe: AGENTS.md:184: &debugMotion=1",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "recipe: AGENTS.md:185: &motion=full",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "recipe: AGENTS.md:202: &debugMotion=1",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "recipe: AGENTS.md:271: index.html#lat=24.47&lon=39.61&label=Madinah&method=4&debugMotion=1",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "recipe: AGENTS.md:277: index.html#lat=24.47&lon=39.61&label=Madinah&method=4&debugMotion=1&motion=full",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "recipe: AGENTS.md:283: index.html#lat=24.47&lon=39.61&label=Madinah&method=4&simTime=12:30&debugOptic=halo",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "recipe: AGENTS.md:310: &debugMotion=1",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "recipe: AGENTS.md:311: &motion=full",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "recipe: AGENTS.md:314: &debugLayers=1",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "recipe: AGENTS.md:314: &debugMoon=1",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "recipe: AGENTS.md:314: &debugMotion=1",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "docs: DESIGN.md no positive query-only diagnostic recipe",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "recipe: DESIGN.md:650: &motion=full",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "recipe: DESIGN.md:667: &motion=full",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "recipe: DESIGN.md:670: &debugMotion=1",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "recipe: DESIGN.md:692: index.html#lat=24.47&lon=39.61&label=Madinah&method=4&debugMotion=1",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "recipe: DESIGN.md:698: index.html#lat=24.47&lon=39.61&label=Madinah&method=4&debugMotion=1&motion=full",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "recipe: DESIGN.md:704: index.html#lat=24.47&lon=39.61&label=Madinah&method=4&simTime=12:30&debugOptic=halo",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "recipe: DESIGN.md:942: &debugMotion=1",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "recipe: DESIGN.md:945: &motion=full",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "docs: OPTICS.md no positive query-only diagnostic recipe",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "recipe: OPTICS.md:33: index.html#lat=24.47&lon=39.61&label=Madinah&method=4&debugMotion=1",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "recipe: OPTICS.md:39: index.html#lat=24.47&lon=39.61&label=Madinah&method=4&debugMotion=1&motion=full",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "recipe: OPTICS.md:45: index.html#lat=24.47&lon=39.61&label=Madinah&method=4&simTime=12:30&debugOptic=halo",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "recipe: OPTICS.md:144: &debugOptic=anticrep",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "recipe: OPTICS.md:154: &debugOptic=halo",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "recipe: OPTICS.md:166: &debugOptic=lunarhalo",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "recipe: OPTICS.md:172: &debugOptic=sundogs",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "recipe: OPTICS.md:185: &debugOptic=paraselene",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "recipe: OPTICS.md:189: &debugOptic=pillar",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "docs: ARCHITECTURE.md no positive query-only diagnostic recipe",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "recipe: ARCHITECTURE.md:132: &motion=full",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "recipe: ARCHITECTURE.md:201: &debugLayers=1",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "recipe: ARCHITECTURE.md:201: &debugMoon=1",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "recipe: ARCHITECTURE.md:201: &debugMotion=1",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "docs: HANDOFF.md no positive query-only diagnostic recipe",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "recipe: HANDOFF.md:166: &debugMotion=1",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "recipe: HANDOFF.md:166: &motion=full",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "recipe: HANDOFF.md:209: &debugMotion=1",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "docs: DESIGN enum matches executed force branches",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "docs mutant: removing a disclosed provider is detected",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "docs composed: useful model estimate without local observation or arrival",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "docs composed: current and forecast quantity windows retain unavailable metadata",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "docs composed: admitted synthetic lane and immediate withdrawal stay separate",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "docs composed: fix acquisition age and portable privacy survive saving",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "docs composed: ordinary wall and explicit anchored one-times authorities",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "docs composed: opaque calendar Earthshine versus atmospheric lunar eligibility",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "docs composed: cloud monotonic intervals, old wind, identity and suspension",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "docs composed: neutral initial reveal and separate texture failure",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "docs composed: one selected provider calendar decision and complete-value access",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "docs composed: default glass and opt-in contrast keep distinct gates",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "docs composed: actual smoke terminal contract and held qualification",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "docs composed: two legacy SIM comments describe synthetic preview amount",
+            "state": "pass",
+            "message": ""
+          }
+        ]
+      },
+      "reason": "complete JSON case lines and summary",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    }
+  ],
+  "plannedCommands": [
+    {
+      "name": "native-runner-contract",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_native_regression_runner.py",
+        "-v"
+      ]
+    },
+    {
+      "name": "r0017-transport",
+      "command": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0017-transport.cjs"
+      ]
+    },
+    {
+      "name": "rlgwo-docs-contract",
+      "command": [
+        "node",
+        "tests/rlgwo-docs-contract.cjs"
+      ]
+    }
+  ],
+  "identity": {
+    "invocation": "9b8c40f7-6f15-4ecc-b623-c7d6a87fc9fe",
+    "startedAt": "2026-11-29T18:44:25.568544+00:00",
+    "source": {
+      "head": "f541bd839ef66a41ef0ed0682f4fe2e1f1b7a7c7",
+      "tree": "5b623195c859e88b2c54665fd5c2bc0d75d73407",
+      "available": true,
+      "kind": "git-tree-with-working-overlay",
+      "workingChanges": [
+        {
+          "path": "real-sky/native-composition-host-inputs.mjs",
+          "available": true,
+          "sha256": "279f555a672e8e07dd8ffbc3dd8b3787db733821d0143afd634890f4d3bb3e82"
+        },
+        {
+          "path": "tests/native-script-contract.js",
+          "available": true,
+          "sha256": "9c046b71fe889d1018b3ec4616c012944af519aa0bb0893e3c86fc7ee32ffca4"
+        },
+        {
+          "path": "tests/r0017-transport.cjs",
+          "available": true,
+          "sha256": "db7c3e0938136e8caf118da6e701babbcac063735b1807b3fabb8670c595f400"
+        },
+        {
+          "path": "tests/real-sky/native-composition-inputs-adapters.test.mjs",
+          "available": true,
+          "sha256": "fe3a61c85640445d9a10c1048cc946b47546738689ce739a08697bb73134c754"
+        },
+        {
+          "path": "tests/real-sky/native-composition-inputs-adjacent.test.mjs",
+          "available": true,
+          "sha256": "9e8e6564d7109721ebbc98db1296cba955d1d937b097eb13fe0962980181b5de"
+        },
+        {
+          "path": "tests/real-sky/native-composition-inputs-currentness-repair.test.mjs",
+          "available": true,
+          "sha256": "92511e1dce59a7334a8ab20b8e8078e1168e8be43e8a298f5b039b4791b23584"
+        },
+        {
+          "path": "tests/real-sky/native-composition-inputs-graph-currentness.test.mjs",
+          "available": true,
+          "sha256": "b079b8b8572897b748c7b6870a887b2052a94393532c7707ff124f747961da0e"
+        },
+        {
+          "path": "tests/real-sky/native-composition-inputs-graph-repair.test.mjs",
+          "available": true,
+          "sha256": "a28bd8406bf21a2961735879ac5c1c771f37d3b9f78db87243a47b08eb1b94be"
+        },
+        {
+          "path": "tests/real-sky/native-composition-inputs-graph-union.test.mjs",
+          "available": true,
+          "sha256": "b6e52035864f036ea2c28119e1b49488bfcc5d5f7a31e3bde02cff9f7a8a5525"
+        },
+        {
+          "path": "tests/real-sky/native-composition-inputs-retained-edge.test.mjs",
+          "available": true,
+          "sha256": "af6b95b35c87457c82ef4451001a4a7893baf6ccdc706e9468c2b84c40157208"
+        },
+        {
+          "path": "tests/real-sky/native-composition-inputs-reviewer.test.mjs",
+          "available": true,
+          "sha256": "e27645cfccfd9a448dd93e17d4d35b1212f9ab2b6d5edd0da302ac0ba36aa03c"
+        },
+        {
+          "path": "tests/real-sky/native-composition-inputs-shape-adjacent.test.mjs",
+          "available": true,
+          "sha256": "7b847127228d4a20aa56e7f25b5d5bf3b7673ed5b60e2f1cfdbce22bff6a3228"
+        },
+        {
+          "path": "tests/regression-population.json",
+          "available": true,
+          "sha256": "5e8661eee1accb85dcb6b5ca258561b34dee9bcd8c48834f26b28b019441d058"
+        },
+        {
+          "path": "tests/rlgwo-docs-contract.cjs",
+          "available": true,
+          "sha256": "0d4aea511bb2d046e9de394c3027c4887444b7d56f9727847ab1545ef3ac937d"
+        }
+      ]
+    },
+    "runnerSha256": "f9d1e2763716b380ba7498c549bcb3a7a853f58fc225ec124f41c98575ecebdc",
+    "host": {
+      "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+      "python": "3.12.14",
+      "pythonExecutable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "node": "v24.22.3"
+    }
+  },
+  "continuationPolicy": "continue after terminal fixture results; stop later launches after timeout, launch failure or cancellation",
+  "notRunHistorical": {},
+  "population": {
+    "manifest": "tests/regression-population.json",
+    "sha256": "5e8661eee1accb85dcb6b5ca258561b34dee9bcd8c48834f26b28b019441d058",
+    "exclusions": [
+      {
+        "path": "tests/install-builder.cjs",
+        "reason": "spawns Bash against the installer; not headless/effect-free here",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/r0018-default-readability.py",
+        "reason": "requires Python Playwright, Pillow and a browser",
+        "owner": "native/browser qualification (R0018 native evidence)"
+      },
+      {
+        "path": "tests/v1_browser.py",
+        "reason": "requires Python Playwright, Pillow and a browser",
+        "owner": "V1 preservation qualification (docs/V1_PRESERVATION.md)"
+      },
+      {
+        "path": "moon/tests/browser_check.py",
+        "reason": "requires Python Playwright and a browser",
+        "owner": "Moon browser qualification (docs/moon/QUALIFICATION.md)"
+      },
+      {
+        "path": "tests/r0037-v1-wrapper-native.cjs",
+        "reason": "native browser recipe (Playwright Chromium, served disposable v1 copy, fixture providers); not a headless unit instrument",
+        "owner": "R0037",
+        "recipe": {
+          "argv": [
+            "node",
+            "tests/r0037-v1-wrapper-native.cjs",
+            "<fresh-output-dir>",
+            "<directory containing the playwright package>"
+          ],
+          "protocol": "native capture result.json (docs/state-contracts/evidence/R0037/native-r37-13/result.json)"
+        }
+      },
+      {
+        "path": "tools/qa/run_r002d_native.cjs",
+        "reason": "native browser recipe (Playwright Chromium/Firefox/WebKit, served generated tree, stubbed prayer provider, mocked clock); not a headless unit instrument",
+        "owner": "R002D",
+        "recipe": {
+          "argv": [
+            "node",
+            "tools/qa/run_r002d_native.cjs",
+            "--root",
+            "<tree>",
+            "--out",
+            "<fresh dir>",
+            "--engines",
+            "chromium,firefox,webkit"
+          ],
+          "protocol": "per-engine discriminator counts in <out> (R002D D-06/D-13/D-15; docs/state-contracts/R002D.md)"
+        }
+      },
+      {
+        "path": "tools/qa/run_r0031_native.cjs",
+        "reason": "native browser recipe (Playwright Chromium/Firefox/WebKit, loopback-served generated tree, every provider routed to a fixture or aborted, stubbed geolocation, mocked clock); not a headless unit instrument",
+        "owner": "R0031",
+        "recipe": {
+          "argv": [
+            "node",
+            "tools/qa/run_r0031_native.cjs",
+            "--root",
+            "<tree>",
+            "--out",
+            "<fresh dir>",
+            "--engines",
+            "chromium,firefox,webkit",
+            "[--cells gps [--variants <list>] [--reset 0]]",
+            "--playwright",
+            "<path to the playwright package>"
+          ],
+          "protocol": "per-engine cell PASS/FAIL in <out>/report.json (builder: R31-13 builder cells, R31-09 wrapper; --cells gps: settings GPS per permission-diagnostic variant and Reset-then-GPS; docs/state-contracts/evidence/R0031/native and gps-native)"
+        }
+      },
+      {
+        "path": "tools/qa/run_r0032_native.cjs",
+        "reason": "native browser recipe (Playwright Chromium/Firefox/WebKit, loopback-served candidate and base trees, every provider routed to a fixture, counted or aborted, mocked clock, forced zone); not a headless unit instrument",
+        "owner": "R0032",
+        "recipe": {
+          "argv": [
+            "node",
+            "tools/qa/run_r0032_native.cjs",
+            "--root",
+            "<candidate tree>",
+            "--base",
+            "<base tree>",
+            "--out",
+            "<fresh dir>",
+            "--engines",
+            "chromium,firefox,webkit",
+            "--cells",
+            "requests,pixels,elevation",
+            "--playwright",
+            "<path to the playwright package>"
+          ],
+          "protocol": "per-engine cell PASS/FAIL in <out>/report.json (R32-02 radar request log, R32-11 base-vs-candidate pixels with base-vs-base repeat, R32-06 elevation readers and probe; docs/state-contracts/R0032.md section 6)"
+        }
+      },
+      {
+        "path": "tools/qa/r0028_g12b_native.cjs",
+        "reason": "native browser observation (Playwright Chromium/Firefox/WebKit, loopback-served tree, prayer fixture, every other request aborted, frozen clock); not a headless unit instrument",
+        "owner": "R0028",
+        "recipe": {
+          "argv": [
+            "node",
+            "tools/qa/r0028_g12b_native.cjs",
+            "<tree root>",
+            "<directory containing the playwright package>"
+          ],
+          "protocol": "JSON on stdout: per-engine qaState().wxTruth and data-fx; summary in docs/state-contracts/evidence/R0028/g12b-native.json"
+        }
+      },
+      {
+        "path": "tools/test_moon.py",
+        "reason": "receipt wrapper over moon/tests/*.test.cjs (requires --output); the same files run directly as moon-tests-cjs",
+        "owner": "Moon qualification (docs/moon/QUALIFICATION.md)"
+      },
+      {
+        "path": "tools/qualification/test_installer_preview_linux_namespace_probe.py",
+        "reason": "POSIX-only receipt tests (os.getuid); 4 errors on Windows by construction; Linux installer qualification",
+        "owner": "installer qualification (Linux namespace probe, tools/qualification)"
+      },
+      {
+        "path": "tests/real-sky/moon_continuity_observer_test.py",
+        "reason": "imports Python Playwright (tools/cp9 browser harness); not installed in headless source qualification",
+        "owner": "native/browser qualification (tools/cp9 and tools/qualification harness owners)"
+      },
+      {
+        "path": "tests/real-sky/playback_publication_gate_test.py",
+        "reason": "imports Python Playwright (tools/cp9 browser harness); not installed in headless source qualification",
+        "owner": "native/browser qualification (tools/cp9 and tools/qualification harness owners)"
+      },
+      {
+        "path": "tests/real-sky/presented_sky_owner_test.py",
+        "reason": "imports Python Playwright (tools/cp9 browser harness); not installed in headless source qualification",
+        "owner": "native/browser qualification (tools/cp9 and tools/qualification harness owners)"
+      },
+      {
+        "path": "tests/test_r0007_font_ingress.py",
+        "reason": "imports Python Playwright (tools/cp9 browser harness); not installed in headless source qualification",
+        "owner": "native/browser qualification (tools/cp9 and tools/qualification harness owners)"
+      },
+      {
+        "path": "tests/install-bash.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-detectors.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-discovery-mutations.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-discovery.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-entry-bash.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-entry-composition-support.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-entry-coverage-support.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-entry-driver-diagnostic.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-entry-fixture-parent-order.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-entry-input-publication.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-entry-native-composition.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-entry-native-coverage.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-entry-native.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-entry-product-support.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-json-lexer-mutations.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-linux-owner.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-mutations.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-native-receipts.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-powershell-mutations.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-preview-native-controls.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-preview.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-staging-native.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-staging-parent.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-staging-readonly.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-volume-mutations.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tools/qa/run_r002c_native.cjs",
+        "reason": "native browser recipe (Playwright Chromium/Firefox/WebKit, two served generated trees, stubbed prayer provider, mocked clock, injected Moon faults); not a headless unit instrument",
+        "owner": "R002C",
+        "recipe": {
+          "argv": [
+            "node",
+            "tools/qa/run_r002c_native.cjs",
+            "--base",
+            "<baseline tree>",
+            "--cand",
+            "<tree>",
+            "--out",
+            "<fresh dir>",
+            "--engines",
+            "chromium,firefox,webkit",
+            "--playwright",
+            "<playwright package>"
+          ],
+          "protocol": "one JSON line per healthy scene / motion cell / fault cell on stdout and <out>/report.json (R2C-13/R2C-14; docs/state-contracts/R002C.md \u00a75)"
+        }
+      },
+      {
+        "path": "tools/qa/r002c_natural_watch.cjs",
+        "reason": "native browser recipe (real-time 30-minute watch per engine, no injection, stubbed prayer provider); not a headless unit instrument",
+        "owner": "R002C",
+        "recipe": {
+          "argv": [
+            "node",
+            "tools/qa/r002c_natural_watch.cjs",
+            "--root",
+            "<tree>",
+            "--out",
+            "<fresh dir>",
+            "--minutes",
+            "30",
+            "--playwright",
+            "<playwright package>"
+          ],
+          "protocol": "<out>/watch.json per engine: page errors, renderFaults samples, receipt advance (R2C-15)"
+        }
+      },
+      {
+        "path": "tools/qa/r002c_clock_skew.cjs",
+        "reason": "native browser measurement (Playwright Chromium, timeScale stage-entry offsets); not a pass/fail instrument",
+        "owner": "R002C",
+        "recipe": {
+          "argv": [
+            "node",
+            "tools/qa/r002c_clock_skew.cjs",
+            "<playwright package>",
+            "<tree>",
+            "1800"
+          ],
+          "protocol": "one JSON summary line of per-stage entry offsets (docs/state-contracts/R002C.md \u00a73a)"
+        }
+      },
+      {
+        "path": "tools/qa/r002c_healthy_differential.cjs",
+        "reason": "two-tree VM differential: needs a baseline generated index.html from another tree, so it cannot run inside the single-tree population; headless and effect-free when given one",
+        "owner": "R002C",
+        "recipe": {
+          "argv": [
+            "node",
+            "tools/qa/r002c_healthy_differential.cjs",
+            "<baseline index.html>",
+            "<candidate index.html>"
+          ],
+          "protocol": "JSON on stdout {scenes, failures, rows[identical, candidateFaults]}; exit 1 on any difference (R2C-10)"
+        }
+      },
+      {
+        "path": "tools/qa/r003a_pixel_control.cjs",
+        "reason": "native browser recipe (Playwright Chromium/Firefox/WebKit, one served tree with only /index.html swapped, fixture prayer record, in-page weather fixture, every other non-loopback request aborted, forced zone, mocked clock, reduced motion); same-tree pixel control, not a headless unit instrument",
+        "owner": "R003A",
+        "recipe": {
+          "argv": [
+            "node",
+            "tools/qa/r003a_pixel_control.cjs",
+            "--root",
+            "<tree>",
+            "--index-a",
+            "<baseline index.html>",
+            "--index-b",
+            "<candidate index.html>",
+            "--out",
+            "<fresh dir>",
+            "--engine",
+            "chromium|firefox|webkit",
+            "--mode",
+            "pixel|fault|motion|moonprobe",
+            "--dpr",
+            "1|2",
+            "--playwright",
+            "<playwright package>"
+          ],
+          "protocol": "pixel: one JSON line per scene {noise A vs A2, change A2 vs B, pass, optics}; fault: .godray opacity and --ray at 0/2.5/5 s per tree with and without the injected withdrawal fault; motion: cloud-canvas centroid deltas at 10/60 s for A, B, A2, OS-reduced and motion=full; <out>/<mode>-<engine>[-dpr<n>].json (docs/state-contracts/R003A.md R3A-01.8, R3A-02.5, R3A-07.4)"
+        }
+      },
+      {
+        "path": "tools/qa/r002e_fit_discriminator.cjs",
+        "reason": "native browser measurement (Playwright Chromium/Firefox/WebKit, served generated tree, fixture prayer records, every request route-stubbed, mocked clock); stage-1 discriminator for PRA-F-23, not a headless unit instrument",
+        "owner": "R002E",
+        "recipe": {
+          "argv": [
+            "node",
+            "tools/qa/r002e_fit_discriminator.cjs",
+            "--root",
+            "<tree>",
+            "--out",
+            "<fresh dir>",
+            "--engines",
+            "chromium,firefox,webkit",
+            "--playwright",
+            "<playwright package>"
+          ],
+          "protocol": "one JSON line per engine/pair cell and a final summary line {decision: DEFECT ESTABLISHED | NO DEFECT ESTABLISHED | INCOMPLETE}; <out>/report.json and .cn crops; exit 3 when INCOMPLETE (docs/state-contracts/R002E.md \u00a72)"
+        }
+      },
+      {
+        "path": "tools/qa/r002e_smoke_stubbed.cjs",
+        "reason": "native browser recipe (Playwright Chromium/Firefox/WebKit running the unchanged tests/smoke.html with every non-loopback request route-aborted); not a headless unit instrument",
+        "owner": "R002E",
+        "recipe": {
+          "argv": [
+            "node",
+            "tools/qa/r002e_smoke_stubbed.cjs",
+            "<tree>",
+            "<playwright package>"
+          ],
+          "protocol": "one JSON line per engine {status, pass, fail, skip, pageErrors, abortedHosts, rolloverRow} (docs/state-contracts/R002E.md E-05)"
+        }
+      },
+      {
+        "path": "tests/r0039-installer-probes.py",
+        "reason": "hosted-only native Windows recipe (needs a host whose TEMP ancestry the installer admits; runs the exact install.ps1 entry against fixtures with real Read-Host); not a headless unit instrument",
+        "owner": "R0039",
+        "recipe": {
+          "argv": [
+            "python",
+            "tests/r0039-installer-probes.py",
+            "--host-name",
+            "ps51|ps7",
+            "--host-exe",
+            "<host exe>",
+            "--source",
+            "install.ps1",
+            "--preset",
+            "presets/salah-widget.tablissng.json",
+            "--fixture-parent",
+            "<fresh dir>",
+            "--output",
+            "<receipt.json>"
+          ],
+          "protocol": "receipt rows R39-07 / R39-08 verdict MET | FINDING | GAP, exit 0 only when both MET (.github/workflows/r0039-installer-probes.yml; docs/state-contracts/R0039.md section 9)"
+        }
+      },
+      {
+        "path": "tools/qa/run_r002f_native.cjs",
+        "reason": "native browser recipe (Playwright Chromium/Firefox/WebKit, one served generated tree, every non-loopback request route-stubbed: floor-to-15-min Open-Meteo stub, Aladhan fixture, empty RainViewer; mocked Date/timers/rAF/performance.now); not a headless unit instrument",
+        "owner": "R002F",
+        "recipe": {
+          "argv": [
+            "node",
+            "tools/qa/run_r002f_native.cjs",
+            "<playwright package>",
+            "<tree>",
+            "<fresh dir>",
+            "chromium,firefox,webkit"
+          ],
+          "protocol": "one JSON summary line per engine and poll phase {withdrawnAtMs, selectedAgainAtMs, deckBackAtMs, headerBackAtMs, withdrawnFramesShowNothing, identityKept, requestsRelativeToB, pageErrors}; per-run JSON with 4 fps samples and three PNG crops (docs/state-contracts/R002F.md 5.2); exit 0 when every run completed"
+        }
+      },
+      {
+        "path": "tools/qa/run_r002f_native_extra.cjs",
+        "reason": "native browser recipe (Playwright Chromium/Firefox/WebKit, candidate and baseline served trees, every non-loopback request route-stubbed from the recorded Aladhan fixture and a floor-to-15-min Open-Meteo stub; mocked clock, one real-time cell); not a headless unit instrument",
+        "owner": "R002F",
+        "recipe": {
+          "argv": [
+            "node",
+            "tools/qa/run_r002f_native_extra.cjs",
+            "<playwright package>",
+            "<candidate tree>",
+            "<baseline tree>",
+            "<fresh dir>",
+            "chromium,firefox,webkit",
+            "hidden,crops,preview,notimetable,pixeldiff,motion"
+          ],
+          "protocol": "one JSON line per engine and cell (hidden, crops, preview, notimetable, pixeldiff, motion) with PNG hashes; exit 0 when every cell completed (docs/state-contracts/R002F.md 5.2a)"
+        }
+      },
+      {
+        "path": "tools/qa/run_r002f_continuity.cjs",
+        "reason": "native browser recipe (Playwright Chromium/Firefox/WebKit, one served generated tree, every non-loopback request route-stubbed: floor-to-15-min Open-Meteo stub with optional publication lag, Aladhan fixture, empty RainViewer; RUNNING mocked Date/timers/rAF/performance.now); row R2F-09 continuity frames and measurements; not a headless unit instrument",
+        "owner": "R002F",
+        "recipe": {
+          "argv": [
+            "node",
+            "tools/qa/run_r002f_continuity.cjs",
+            "<playwright package>",
+            "<tree>",
+            "<fresh dir>",
+            "chromium,firefox,webkit",
+            "rain,cloudy,lag5",
+            "<fresh frames dir>"
+          ],
+          "protocol": "one JSON summary line per engine and scenario {requestsRelativeToB, withdrawnAtMs, deckBackAtMs, adoptedAtMs, gapMs, identity, structure, centroid, pageErrors} plus per-run JSON with per-step samples and whole-card PNG frames from B-3 s; historical archive custody is recorded in docs/state-contracts/R002F-A2-completion.md; exit 0 when every run completed"
+        }
+      },
+      {
+        "path": "tests/r002f-renewal-matrix.cjs",
+        "reason": "pre-merge evidence instrument: compares the candidate's built entry with main's built entry read from git (origin/main or R002F_MATRIX_MAIN_REF) over 9 skew/lag values x 45 poll phases x 2 kinds; ~35 min; meaningless after R002F is merged into that ref",
+        "owner": "R002F",
+        "recipe": {
+          "argv": [
+            "node",
+            "--test",
+            "tests/r002f-renewal-matrix.cjs"
+          ],
+          "protocol": "node:test, two tests; each prints a diagnostic table of mean gaps and fails with every counterexample (candidate gap > main gap) listed (docs/state-contracts/R002F.md 1a)"
+        }
+      },
+      {
+        "path": "tools/qa/r0033_remaining_cells.cjs",
+        "reason": "native browser recipes for the remaining R0033 rows (Playwright Chromium/Firefox/WebKit, served generated tree or file entry, fixture prayer and weather, every browser started through tools/qa/r0033_isolation.cjs); measurements and smokes, not a headless unit instrument",
+        "owner": "R0033",
+        "recipe": {
+          "argv": [
+            "node",
+            "tools/qa/r0033_remaining_cells.cjs",
+            "--cell",
+            "<secondload|fileentry|smoke|m5|throttle>",
+            "--root",
+            "<tree>",
+            "--out",
+            "<fresh dir>",
+            "--engine",
+            "<chromium|firefox|webkit>",
+            "--playwright",
+            "<playwright package>"
+          ],
+          "protocol": "one JSON line per cell with its isolation verdict, and <out>/<cell>-<engine>-requests.json (every request and its disposition); exit 0 complete, 1 error, 2 INCOMPLETE, 3 isolation escape, 4 FAIL (measured, accepting observation does not hold; secondload, fileentry, smoke) (docs/state-contracts/R0033.md section 13)"
+        }
+      },
+      {
+        "path": "tools/qa/r0033_m6_lunar_divergence.mjs",
+        "reason": "Node-only research computation for R33-20 (authored refined-sky boundary and copied core, fixed instants, no browser, no network); it prints a record and asserts only its own self-check, so it is not a pass/fail regression instrument",
+        "owner": "R0033",
+        "recipe": {
+          "argv": [
+            "node",
+            "tools/qa/r0033_m6_lunar_divergence.mjs",
+            "--out",
+            "<report.json>"
+          ],
+          "protocol": "the JSON report on stdout and at --out (or, with --instants <utc,...> --lat --lon, the same evaluation at those instants only); exit 1 when the local preview assembly is not byte-identical to renderNativeBackgroundPreview (docs/state-contracts/R0033.md section 14)"
+        }
+      },
+      {
+        "path": "tools/qa/r0033_r0007_ashen.cjs",
+        "reason": "native browser recipe for the controlled re-capture of the accepted R0007 warm-ashen case at an astronomically consistent instant (owner decision 2026-11-22; Playwright Chromium/Firefox, served generated tree, fixture prayer, weather and radar offline, every browser started through tools/qa/r0033_isolation.cjs); evidence capture, not a headless unit instrument",
+        "owner": "R0033",
+        "recipe": {
+          "argv": [
+            "node",
+            "tools/qa/r0033_r0007_ashen.cjs",
+            "--root",
+            "<tree>",
+            "--out",
+            "<fresh dir>",
+            "--engine",
+            "<chromium|firefox>",
+            "--playwright",
+            "<playwright package>"
+          ],
+          "protocol": "record.json, card and Moon crops at 1 s and 15 s, requests.json, one JSON line on stdout; exit 0 every check holds, 1 error, 2 INCOMPLETE, 3 isolation escape, 4 FAIL (docs/state-contracts/R0033.md section 14.5)"
+        }
+      },
+      {
+        "path": "tools/qa/r0033_worker_throttle.cjs",
+        "reason": "native browser recipe for row R33-09 (Playwright Chromium on Windows, every browser started through tools/qa/r0033_isolation.cjs, synthetic fixtures): calibrates CPU-slowdown methods with a fixed worker benchmark and measures the Moon refinement under a Windows Job Object CPU hard cap on the renderer processes (helper tools/qa/r0033_jobcap.ps1); a measurement, not a headless unit instrument",
+        "owner": "R0033",
+        "recipe": {
+          "argv": [
+            "node",
+            "tools/qa/r0033_worker_throttle.cjs",
+            "--mode",
+            "<calibrate|refine|refine-throughput>",
+            "--method",
+            "<none|cdp-page|cdp-worker|jobcap|affinity>",
+            "--rate",
+            "<4|6>",
+            "--dpr",
+            "<1|3>",
+            "--root",
+            "<tree>",
+            "--out",
+            "<fresh dir>",
+            "--playwright",
+            "<playwright package>"
+          ],
+          "protocol": "one JSON line on stdout with the isolation verdict, <out>/<tag>-requests.json; exit 0 complete, 1 error, 2 INCOMPLETE (calibration outside its tolerance, or no measurement), 3 isolation escape (docs/state-contracts/R0033.md section 13.3)"
+        }
+      },
+      {
+        "path": "tools/qa/r0033_closure_cells.cjs",
+        "reason": "native browser recipe for the R0033 closure audit (rows R33-17, R33-11, R33-15; Playwright Chromium/Firefox/WebKit, served generated trees, fixture prayer and weather, faults injected from the harness, every browser started through tools/qa/r0033_isolation.cjs); measurements and pixel comparisons, not a headless unit instrument",
+        "owner": "R0033",
+        "recipe": {
+          "argv": [
+            "node",
+            "tools/qa/r0033_closure_cells.cjs",
+            "--cell",
+            "<neutrality|twotier|cloudlight>",
+            "--root",
+            "<tree> (neutrality: --before <tree> --after <tree>)",
+            "--out",
+            "<fresh dir>",
+            "--engine",
+            "<chromium|firefox|webkit>",
+            "--playwright",
+            "<playwright package>"
+          ],
+          "protocol": "one JSON line on stdout and <out>/result.json with the isolation verdict, card and Moon-slot PNGs, <out>/<cell>-<engine>-requests.json; exit 0 complete, 1 error, 2 INCOMPLETE, 3 isolation escape, 4 FAIL (docs/state-contracts/R0033.md section 15.5)"
+        }
+      }
+    ],
+    "modules": 32
+  },
+  "ledger": {
+    "file": "tests/expected-failures.json",
+    "sha256": "6e952b6b73be6589a8e8433b82420a67666ec11abd4dd159292894a68b34d968",
+    "active": 0,
+    "retired": [
+      "R28-R10"
+    ],
+    "capabilities": {
+      "symlink-unavailable": false
+    },
+    "declared": []
+  },
+  "setupErrors": [],
+  "scope": "Only explicitly selected source-contract commands. Counts are descriptive; exclusions are not passes. No native pixels, live provider, platform, performance or delivery certification.",
+  "sourceUnchanged": true,
+  "verdict": "PASS"
+}

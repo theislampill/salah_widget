@@ -1,0 +1,487 @@
+{
+  "status": "PASS_BOUNDED_ACTUAL_PORT_RECEIVING",
+  "currentBase": {
+    "head": "f541bd839ef66a41ef0ed0682f4fe2e1f1b7a7c7",
+    "tree": "5b623195c859e88b2c54665fd5c2bc0d75d73407",
+    "branch": "pro/successor-r002f-a2-20261129",
+    "clean": true,
+    "changesSinceHistoricalBaseOnlyUnderDocsStateContracts": true,
+    "changedDocumentationPaths": 84
+  },
+  "manifests": [
+    {
+      "packet": "actual",
+      "path": "/workspace/scratch/1289d8f0163b/a2-port-receiving/tmpfs/bridge-v4-canonical-installation-epy2vmfd",
+      "manifestSha256": "5480d1110356747df806548e555b975a13e3690055273debd942acc33cf78fba",
+      "payloadFiles": 116,
+      "payloadBytes": 20312463,
+      "exactFullCensus": true
+    },
+    {
+      "packet": "preparation",
+      "path": "/workspace/scratch/1289d8f0163b/a2-port-receiving/workspace/bridge-v4-canonical-port",
+      "manifestSha256": "be05a03ba0d6a7d032e09f0788c5e91639f5430e2e7ccc4ee9092d86fe64d12c",
+      "payloadFiles": 126,
+      "payloadBytes": 992952,
+      "exactFullCensus": true
+    },
+    {
+      "packet": "preparation-review",
+      "path": "/workspace/scratch/1289d8f0163b/a2-port-receiving/workspace/bridge-v4-port-preparation-review",
+      "manifestSha256": "de351c534ddbd8619f24210743a665b7359d9df126c2d5ba0fc94ae43554a17f",
+      "payloadFiles": 134,
+      "payloadBytes": 1079368,
+      "exactFullCensus": true
+    },
+    {
+      "packet": "received-v4-review",
+      "path": "/workspace/scratch/1289d8f0163b/a2-port-receiving/workspace/bridge-v4-canonical-port/received-review",
+      "manifestSha256": "3979cfd49fcb8905e823482a6bcd06f030f604571b9b5e253cc45797efd532ff",
+      "payloadFiles": 88,
+      "payloadBytes": 667086,
+      "exactFullCensus": true
+    },
+    {
+      "packet": "received-v4-author",
+      "path": "/workspace/scratch/1289d8f0163b/a2-port-receiving/workspace/bridge-v4-canonical-port/received-review/packet",
+      "manifestSha256": "15955349df88832893ea316e28da8fff3ba7b43edce12f9048ee266afbf88569",
+      "payloadFiles": 69,
+      "payloadBytes": 565839,
+      "exactFullCensus": true
+    }
+  ],
+  "mapping": [
+    {
+      "path": "real-sky/native-composition-host-inputs.mjs",
+      "postimage": {
+        "bytes": 12183,
+        "sha256": "279f555a672e8e07dd8ffbc3dd8b3787db733821d0143afd634890f4d3bb3e82",
+        "gitBlob": "22700286bb015617ae48f3618b849c5c8f809a8b"
+      },
+      "currentPreimage": "absent",
+      "forwardAndInverseExact": true,
+      "cases": 0,
+      "transformations": []
+    },
+    {
+      "path": "tests/real-sky/native-composition-inputs-adapters.test.mjs",
+      "postimage": {
+        "bytes": 18861,
+        "sha256": "fe3a61c85640445d9a10c1048cc946b47546738689ce739a08697bb73134c754",
+        "gitBlob": "fabfa5947079e8b40e58974551194e0ab8d3aa43"
+      },
+      "currentPreimage": "absent",
+      "forwardAndInverseExact": true,
+      "cases": 24,
+      "transformations": [
+        {
+          "old": "../proposed/real-sky/",
+          "new": "../../real-sky/",
+          "occurrences": 4
+        },
+        {
+          "old": "const subject=process.env.NATIVE_ADAPTER_SUBJECT?resolve(process.env.NATIVE_ADAPTER_SUBJECT):resolve(packet,'proposed/real-sky');",
+          "new": "const subject=resolve(packet,'../real-sky');",
+          "occurrences": 1
+        }
+      ]
+    },
+    {
+      "path": "tests/real-sky/native-composition-inputs-adjacent.test.mjs",
+      "postimage": {
+        "bytes": 2554,
+        "sha256": "9e8e6564d7109721ebbc98db1296cba955d1d937b097eb13fe0962980181b5de",
+        "gitBlob": "a4000773e1c3224e324b9b50ac7b797b547a8c44"
+      },
+      "currentPreimage": "absent",
+      "forwardAndInverseExact": true,
+      "cases": 3,
+      "transformations": [
+        {
+          "old": "../proposed/real-sky/",
+          "new": "../../real-sky/",
+          "occurrences": 3
+        },
+        {
+          "old": "const subject=process.env.NATIVE_ADAPTER_SUBJECT?resolve(process.env.NATIVE_ADAPTER_SUBJECT):resolve(packet,'proposed/real-sky');",
+          "new": "const subject=resolve(packet,'../real-sky');",
+          "occurrences": 1
+        }
+      ]
+    },
+    {
+      "path": "tests/real-sky/native-composition-inputs-currentness-repair.test.mjs",
+      "postimage": {
+        "bytes": 4219,
+        "sha256": "92511e1dce59a7334a8ab20b8e8078e1168e8be43e8a298f5b039b4791b23584",
+        "gitBlob": "9001869377fae3911199a30e940d885a60bb25d4"
+      },
+      "currentPreimage": "absent",
+      "forwardAndInverseExact": true,
+      "cases": 9,
+      "transformations": [
+        {
+          "old": "../input/proposed/real-sky/",
+          "new": "../../real-sky/",
+          "occurrences": 3
+        },
+        {
+          "old": "new URL('../source-context/native-host-hooks.js',import.meta.url)",
+          "new": "new URL('../../real-sky/native-host-hooks.js',import.meta.url)",
+          "occurrences": 1
+        }
+      ]
+    },
+    {
+      "path": "tests/real-sky/native-composition-inputs-reviewer.test.mjs",
+      "postimage": {
+        "bytes": 8383,
+        "sha256": "e27645cfccfd9a448dd93e17d4d35b1212f9ab2b6d5edd0da302ac0ba36aa03c",
+        "gitBlob": "44908ed513fc2bfd240a8ca2c541214453c24fc8"
+      },
+      "currentPreimage": "absent",
+      "forwardAndInverseExact": true,
+      "cases": 12,
+      "transformations": [
+        {
+          "old": "../input/proposed/real-sky/",
+          "new": "../../real-sky/",
+          "occurrences": 6
+        }
+      ]
+    },
+    {
+      "path": "tests/real-sky/native-composition-inputs-shape-adjacent.test.mjs",
+      "postimage": {
+        "bytes": 2356,
+        "sha256": "7b847127228d4a20aa56e7f25b5d5bf3b7673ed5b60e2f1cfdbce22bff6a3228",
+        "gitBlob": "edfbe61ae49a45c825cc3a71fb8dd9f425716509"
+      },
+      "currentPreimage": "absent",
+      "forwardAndInverseExact": true,
+      "cases": 3,
+      "transformations": [
+        {
+          "old": "../subject/input/proposed/real-sky/",
+          "new": "../../real-sky/",
+          "occurrences": 3
+        }
+      ]
+    },
+    {
+      "path": "tests/real-sky/native-composition-inputs-graph-repair.test.mjs",
+      "postimage": {
+        "bytes": 3520,
+        "sha256": "a28bd8406bf21a2961735879ac5c1c771f37d3b9f78db87243a47b08eb1b94be",
+        "gitBlob": "c06afaf2fe82b80882f052fcefad0d48f71ee0d3"
+      },
+      "currentPreimage": "absent",
+      "forwardAndInverseExact": true,
+      "cases": 6,
+      "transformations": [
+        {
+          "old": "../subject/input/proposed/real-sky/",
+          "new": "../../real-sky/",
+          "occurrences": 3
+        }
+      ]
+    },
+    {
+      "path": "tests/real-sky/native-composition-inputs-graph-currentness.test.mjs",
+      "postimage": {
+        "bytes": 3322,
+        "sha256": "b079b8b8572897b748c7b6870a887b2052a94393532c7707ff124f747961da0e",
+        "gitBlob": "1cbc3323048c0bb1f0adca15e96d04941ea37fc6"
+      },
+      "currentPreimage": "absent",
+      "forwardAndInverseExact": true,
+      "cases": 4,
+      "transformations": [
+        {
+          "old": "../received/subject/input/proposed/real-sky/",
+          "new": "../../real-sky/",
+          "occurrences": 3
+        }
+      ]
+    },
+    {
+      "path": "tests/real-sky/native-composition-inputs-graph-union.test.mjs",
+      "postimage": {
+        "bytes": 2878,
+        "sha256": "b6e52035864f036ea2c28119e1b49488bfcc5d5f7a31e3bde02cff9f7a8a5525",
+        "gitBlob": "d32584a75c5e1822212171e5000c9db1dd22bbc6"
+      },
+      "currentPreimage": "absent",
+      "forwardAndInverseExact": true,
+      "cases": 3,
+      "transformations": [
+        {
+          "old": "../received/subject/input/proposed/real-sky/",
+          "new": "../../real-sky/",
+          "occurrences": 3
+        }
+      ]
+    },
+    {
+      "path": "tests/real-sky/native-composition-inputs-retained-edge.test.mjs",
+      "postimage": {
+        "bytes": 4316,
+        "sha256": "af6b95b35c87457c82ef4451001a4a7893baf6ccdc706e9468c2b84c40157208",
+        "gitBlob": "1d8124d5be2b49496a7db2433a881664b130250a"
+      },
+      "currentPreimage": "absent",
+      "forwardAndInverseExact": true,
+      "cases": 5,
+      "transformations": [
+        {
+          "old": "../packet/received/subject/input/proposed/real-sky/",
+          "new": "../../real-sky/",
+          "occurrences": 3
+        }
+      ]
+    },
+    {
+      "path": "tests/regression-population.json",
+      "postimage": {
+        "bytes": 70465,
+        "sha256": "5e8661eee1accb85dcb6b5ca258561b34dee9bcd8c48834f26b28b019441d058",
+        "gitBlob": "011b7966dd8ac81757330c15a7f6382bcfd54519"
+      },
+      "currentPreimage": {
+        "bytes": 68572,
+        "sha256": "aad72f2dfebfc77c01a6b09724afac95e8b0efd92473b44711e5f1bded1bec4c",
+        "gitBlob": "66620cc5db356488e93bf491268c9e8d00e55e7c"
+      },
+      "forwardAndInverseExact": null,
+      "cases": 0,
+      "transformations": [
+        {
+          "kind": "insert-existing-command-test-members",
+          "command": "real-sky-mjs",
+          "arrays": [
+            "argv",
+            "covers",
+            "inputs"
+          ],
+          "paths": [
+            "tests/real-sky/native-composition-inputs-adapters.test.mjs",
+            "tests/real-sky/native-composition-inputs-adjacent.test.mjs",
+            "tests/real-sky/native-composition-inputs-currentness-repair.test.mjs",
+            "tests/real-sky/native-composition-inputs-graph-currentness.test.mjs",
+            "tests/real-sky/native-composition-inputs-graph-repair.test.mjs",
+            "tests/real-sky/native-composition-inputs-graph-union.test.mjs",
+            "tests/real-sky/native-composition-inputs-retained-edge.test.mjs",
+            "tests/real-sky/native-composition-inputs-reviewer.test.mjs",
+            "tests/real-sky/native-composition-inputs-shape-adjacent.test.mjs"
+          ],
+          "insertedLines": 27
+        }
+      ]
+    }
+  ],
+  "registry": {
+    "before": {
+      "bytes": 68572,
+      "sha256": "aad72f2dfebfc77c01a6b09724afac95e8b0efd92473b44711e5f1bded1bec4c",
+      "gitBlob": "66620cc5db356488e93bf491268c9e8d00e55e7c"
+    },
+    "after": {
+      "bytes": 70465,
+      "sha256": "5e8661eee1accb85dcb6b5ca258561b34dee9bcd8c48834f26b28b019441d058",
+      "gitBlob": "011b7966dd8ac81757330c15a7f6382bcfd54519"
+    },
+    "insertedLines": 27,
+    "removedLines": 0,
+    "onlyArrays": [
+      "real-sky-mjs.argv",
+      "real-sky-mjs.covers",
+      "real-sky-mjs.inputs"
+    ],
+    "fullOriginalBytesReconstructed": true
+  },
+  "protectedCurrentBindings": {
+    "real-sky/native-composition.mjs": {
+      "bytes": 44215,
+      "sha256": "794bcfc44694a75f8d7171b7efc70ff11134a706a259b5191674b6d6023d00e1",
+      "gitBlob": "0c494934dfc5b5cb48d62806d506a7ff5296ab05"
+    },
+    "real-sky/native-composition-selection.mjs": {
+      "bytes": 32721,
+      "sha256": "f8c8250a003834b827ec7dae114cec1d77909f913f6aa1d0ac6b8c252d325b59",
+      "gitBlob": "4fbd1cfafdf44377011cbaac3c15855b4541b222"
+    },
+    "real-sky/native-lifecycle.mjs": {
+      "bytes": 8652,
+      "sha256": "7807e076b1efc042fa5e531d040a29585c8fc3951c3f8532afc71870c3459466",
+      "gitBlob": "ec203723a27883573bff663466498e6ad27a4a71"
+    },
+    "real-sky/native-composition-bridge.mjs": {
+      "bytes": 6037,
+      "sha256": "98f2155593641b8bc2bc79c8afe5f17f5c8ac65a97e30b5a86ceb27ad43bb196",
+      "gitBlob": "359d46858c90b501435eea3b24e5fb1779fc5dcb"
+    },
+    "real-sky/native-cloud-transfer.mjs": {
+      "bytes": 3575,
+      "sha256": "a1c9c9cb3f2701623ae4091bce095f5ecd228ad4e91f58e50a1075e9607e7fb3",
+      "gitBlob": "d7bb6186c333c3e90c36e80de6c88c6e5f6f1892"
+    },
+    "real-sky/native-contract.mjs": {
+      "bytes": 6066,
+      "sha256": "4a2e80d6b7e13997c201da86421a437b9b7b9962d36855ede38754a8fd740ec0",
+      "gitBlob": "8d3e5f20c575222f329db57894160d48f07d62d4"
+    },
+    "real-sky/core/src/latest-render-queue.mjs": {
+      "bytes": 1996,
+      "sha256": "4652ba4ed7e6bce0116ea1eb942382571061233b6248dc2fdba9d373d8395c6b",
+      "gitBlob": "54d220b0cec23bb83b41d5d2d47cfb3b600cb23b"
+    },
+    "real-sky/native-host-hooks.js": {
+      "bytes": 6968,
+      "sha256": "3e16fae851b75593ae863bf1663ec804334b31798321b9ef7991f83945e79753",
+      "gitBlob": "d48d1c99ac82add1d560ce8454b2b9565b4d50fb"
+    },
+    "real-sky/native-composition-bootstrap.mjs": {
+      "bytes": 788,
+      "sha256": "198ac23e0083867b0db43e33443d69514df9219efc0587ba517f66fca68635a0",
+      "gitBlob": "7348ccc94102c068b75105b236bf79cfdf6f2228"
+    },
+    "real-sky/native-host.mjs": {
+      "bytes": 29734,
+      "sha256": "314d5451c647b5c1028710bc0631d1330eb7de0ba2a228293bdf7f4f66b066ec",
+      "gitBlob": "1757b12b142bbd41e60e8ce5fa76fe059e51ae28"
+    },
+    "real-sky/native-preview-host.mjs": {
+      "bytes": 46799,
+      "sha256": "3bf24e927f4262ef6e7c7099cc9afa302a47dffb40dda1344d442fe9b6b18134",
+      "gitBlob": "bc0ecc7250b9e66812c0d18b70e5f132453e353b"
+    },
+    "tools/build_native.py": {
+      "bytes": 12898,
+      "sha256": "c4f4b363d22c5140f8d9bd74bead28efe09c6e6a8b29ac602cdf178327920298",
+      "gitBlob": "dcddd7f7aaca861485b5da07e2881fe3142cd4ab"
+    },
+    "tests/expected-failures.json": {
+      "bytes": 14522,
+      "sha256": "6e952b6b73be6589a8e8433b82420a67666ec11abd4dd159292894a68b34d968",
+      "gitBlob": "914d03fd9f32edec4184e8e2a1fdd2ea3721279f"
+    },
+    "src/native/index.html": {
+      "bytes": 480558,
+      "sha256": "475245fc6648ec87d58c964794e247fd9f5a6360297e3b2d395e96de4df49e60",
+      "gitBlob": "b8ec8d77ca9714ffb6c52163c20aa5ed544de09a"
+    }
+  },
+  "historicInputPopulation": 27,
+  "historicInputBindingsEqualBeforeAfterAndAcrossAllThreeCommands": true,
+  "historical69": {
+    "exitCode": 0,
+    "counts": {
+      "tests": 69,
+      "pass": 69,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "exact69NamesMatched": true
+  },
+  "historicalFirst46": {
+    "status": "INCOMPLETE",
+    "childStatus": "PASS",
+    "tests": 46,
+    "exitCode": 1,
+    "reason": "working source census unavailable"
+  },
+  "historicalLater46": {
+    "status": "PASS",
+    "childStatus": "PASS",
+    "tests": 46,
+    "exitCode": 0,
+    "exactElevenPathOverlay": true
+  },
+  "historicalIndex": {
+    "entries": 18549,
+    "entriesEqualReleasedTree": true,
+    "originalSha256": "2c4950b0e84a2b09754d4a07297ec8e642ab7cfc3b5b01e4a56108af82a2e62f",
+    "laterSha256": "826fcf84b3534d6cdcae252ac9d68f5777fd6e5b295bc984ca6f45c496dc97f2",
+    "transitionAttribution": "UNATTRIBUTED"
+  },
+  "historicalCommands": [
+    [
+      "node",
+      "--max-old-space-size=128",
+      "--test",
+      "--test-reporter=tap",
+      "--test-concurrency=1",
+      "tests/real-sky/native-composition-inputs-adapters.test.mjs",
+      "tests/real-sky/native-composition-inputs-adjacent.test.mjs",
+      "tests/real-sky/native-composition-inputs-currentness-repair.test.mjs",
+      "tests/real-sky/native-composition-inputs-graph-currentness.test.mjs",
+      "tests/real-sky/native-composition-inputs-graph-repair.test.mjs",
+      "tests/real-sky/native-composition-inputs-graph-union.test.mjs",
+      "tests/real-sky/native-composition-inputs-retained-edge.test.mjs",
+      "tests/real-sky/native-composition-inputs-reviewer.test.mjs",
+      "tests/real-sky/native-composition-inputs-shape-adjacent.test.mjs"
+    ],
+    [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "tools/cp9/run_native_regressions.py",
+      "--output",
+      "/dev/shm/a2-bridge-v4-controls-jp3dpn4i/native-runner-contract",
+      "--select",
+      "native-runner-contract"
+    ],
+    [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "tools/cp9/run_native_regressions.py",
+      "--output",
+      "/dev/shm/a2-bridge-v4-required-rerun-dcwiozcx/native-runner-contract",
+      "--select",
+      "native-runner-contract"
+    ]
+  ],
+  "installationJournal": {
+    "entries": 22,
+    "exactElevenBeforeAfterPairs": true,
+    "matchesCurrentStateAndPortMap": true
+  },
+  "historicalIndexRawOutputsParsed": true,
+  "historicalIndexMatchesLocalReleasedGitTree": true,
+  "historicalIndexLocalComparisonCommand": [
+    "git",
+    "ls-tree",
+    "-r",
+    "-z",
+    "4bb53f18fa863e17334e1f66373750e1fedf476e"
+  ],
+  "historicalOriginalV4ControlNamesMatchPorted69": true,
+  "activationReferenceScan": {
+    "argv": [
+      "rg",
+      "-n",
+      "native-composition-host-inputs|captureNativeRefinedEligibility|captureNativePreviewSelection",
+      "real-sky",
+      "src/native",
+      "tools/build_native.py",
+      ".github/workflows",
+      "moon/src"
+    ],
+    "exitCode": 1,
+    "matches": 0
+  },
+  "finalReadback": {
+    "allFiveManifestPayloadsUnchanged": true,
+    "allCurrentPreimagesAndProtectedBindingsUnchanged": true,
+    "head": "f541bd839ef66a41ef0ed0682f4fe2e1f1b7a7c7",
+    "tree": "5b623195c859e88b2c54665fd5c2bc0d75d73407",
+    "workingStatus": "clean"
+  },
+  "freshIndependentExecution": {
+    "record": "canonical-69.command.json",
+    "status": "PASS",
+    "cases": 69
+  },
+  "dispositionLimit": "Engineering receiving only; root controls adoption and later exact-commit qualification; no source or authorization mutation."
+}
