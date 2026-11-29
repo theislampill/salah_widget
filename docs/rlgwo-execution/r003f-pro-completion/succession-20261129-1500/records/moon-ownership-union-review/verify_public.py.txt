@@ -1,0 +1,137 @@
+"""Read-only receiving of the exact frozen Moon/B0 public-source union.
+
+No candidate, author preparer/finalizer, build or test is imported or executed.
+"""
+from pathlib import Path
+import collections, datetime, hashlib, json, os, re, stat, subprocess, traceback
+
+H=Path(__file__).resolve().parent; I=H.parent; R=I.parent/'salah_widget'; M=I/'moon-ownership-publication'; B=I/'firefox-b0-publication'
+BASE='9ff1d891a7858e4a2b926625b7c84eb9af982ad3'; PREFIX='docs/rlgwo-execution/r003f-pro-completion/'
+E=dict(os.environ,GIT_NO_LAZY_FETCH='1',GIT_NO_REPLACE_OBJECTS='1',GIT_OPTIONAL_LOCKS='0',GIT_TERMINAL_PROMPT='0',PYTHONDONTWRITEBYTECODE='1')
+out={'schema':'R003F/independent-Moon-B0-public-receiving/1','startedAt':datetime.datetime.now(datetime.timezone.utc).isoformat(),'checks':[]}
+def sha(b):return hashlib.sha256(b).hexdigest()
+def ib(b):return {'bytes':len(b),'sha256':sha(b),'gitBlob':hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()}
+def ident(p):
+    n=p.stat().st_size;h=hashlib.sha256();g=hashlib.sha1(b'blob '+str(n).encode()+b'\0')
+    with p.open('rb') as f:
+        for b in iter(lambda:f.read(1048576),b''):h.update(b);g.update(b)
+    return {'bytes':n,'sha256':h.hexdigest(),'gitBlob':g.hexdigest()}
+def j(p):return json.loads(p.read_bytes())
+def ck(n,v,d=None):out['checks'].append({'name':n,'pass':bool(v),'detail':d})
+def git(*a):
+    p=subprocess.run(['git',*a],cwd=R,env=E,capture_output=True,timeout=30,check=True)
+    return p.stdout
+
+try:
+    pub=j(M/'publication-inventory.json'); freeze=j(M/'FREEZE.json'); b0=j(B/'publication-inventory.json'); moon=j(I/'moon-ownership-admission/packet-bindings.json')
+    tm_path=R/(PREFIX+'moon-ownership/transcription-manifest.json'); tm=j(tm_path)
+    ck('exact frozen public inventory',ident(M/'publication-inventory.json')==freeze['publicationInventory'] and freeze['publicationInventory']['bytes']==69735 and freeze['publicationInventory']['sha256']=='307bd634208d431308305db9b0bee57cf42c083f0428e9776e46156c12ca0288')
+    ck('exact frozen transcription manifest',ident(tm_path)==freeze['transcriptionManifest'] and freeze['transcriptionManifest']['bytes']==111533 and freeze['transcriptionManifest']['sha256']=='5f94d4db99687a11c24c3af07b4e72e24d945fc83294275833ff23c0f3454de5')
+    ck('exact prior admission report',ident(I/'moon-admission-review.md')==freeze['admissionReview'] and freeze['admissionReview']['sha256']=='202bf214379b1e78597944f309bd0c2e423681af4b871dff00e91abd6c107858')
+    ck('exact B0 inventory',ident(B/'publication-inventory.json')['sha256']==pub['b0InventorySha256']=='a3fc158d742cf849aa6e842421cfaf790732459da6cc2dbe7427eb4a87114b7a')
+    ck('exact complete B0 public review',ident(I/'firefox-b0-publication-review.md')['sha256']=='bbb197aba5fba0d78d65141e00101ff4b6018f07bf6c0026134ae2f3018032b3')
+    ck('exact complete B0 source review',ident(I/'firefox-capture-checks-source-review.md')=={'bytes':28104,'sha256':'69d854ec9df4cef1b72a3a007a0091f344e80744bd383e9ac772e70b0c92b648','gitBlob':'9a1f318266b72ea1e7015e0e66b86886d2319c05'})
+    ck('125 public paths and 2859088 bytes',len(pub['files'])==pub['totalFiles']==freeze['paths']==125 and sum(r['after']['bytes'] for r in pub['files'])==pub['totalAfterBytes']==freeze['bytes']==2859088 and pub['newFiles']==122 and pub['modifiedFiles']==3)
+    sets=[{r['path'] for r in z['files']} for z in [moon,b0,pub]]
+    ck('disjoint 15 plus89 plus125 equals229',list(map(len,sets))==[15,89,125] and len(set.union(*sets))==229 and not any(sets[a]&sets[b] for a,b in [(0,1),(0,2),(1,2)]))
+    allrows={r['path']:r for z in [moon,b0,pub] for r in z['files']}
+    ck('no workflow or Git-control path in union',not any(n.startswith(('.github/','.git/','.IMPLEMENTAUDIT/')) for n in allrows))
+    tree={}
+    for line in git('ls-tree','-r','-z','--full-tree',BASE).split(b'\0'):
+        if line:
+            head,n=line.split(b'\t',1);mode,kind,blob=head.decode().split();tree[n.decode()]=(mode,blob)
+    observed={}
+    for n,row in sorted(allrows.items()):
+        actual=ident(R/n);observed[n]=actual
+        ck('root postimage '+n,actual==row['after'] and not(R/n).is_symlink() and not((R/n).stat().st_mode&stat.S_IXUSR))
+        if 'mirrorPath' in row:ck('frozen mirror '+n,ident(Path(row['mirrorPath']))==row['after'])
+        before=row['before'];ck('base preimage '+n,n not in tree if before is None else n in tree and tree[n][1]==before['gitBlob'])
+    out['unionRows']=[{'path':n,'after':r['after'],'gitMode':r.get('gitMode','100644')}for n,r in sorted(allrows.items())]
+    out['unionRowsSha256']=sha(json.dumps(out['unionRows'],sort_keys=True,separators=(',',':')).encode())
+    copiedpaths=set(); counts=collections.Counter();transcriptions=[]
+    permitted={('/workspace/scratch/a3f2deece507','<successor-workspace>'),('/tmp/r003f-ownership-build-20261129','<ownership-build>')}
+    for row in tm['files']:
+        original=I.parent/row['originalPath']; public=R/row['publishedPath']; before=original.read_bytes();after=public.read_bytes(); copiedpaths.add(row['publishedPath'])
+        ck('original complete artifact '+row['originalPath'],len(before)==row['originalBytes'] and sha(before)==row['originalSha256'])
+        ck('portable complete artifact '+row['publishedPath'],len(after)==row['portableBytes'] and sha(after)==row['portableSha256'])
+        changed=before;subs=0
+        for m in row['mappings']:
+            src=m['from'].encode();dst=m['to'].encode();amount=changed.count(src)
+            ck('declared exact reversible mapping '+row['publishedPath']+' '+m['to'],(m['from'],m['to']) in permitted and amount==m['occurrences'] and dst not in before)
+            changed=changed.replace(src,dst);subs+=amount
+        back=after
+        for m in reversed(row['mappings']):back=back.replace(m['to'].encode(),m['from'].encode())
+        ck('whole forward/reverse byte equality '+row['publishedPath'],changed==after and back==before and row['reverseExact'] is True)
+        ck('all newlines/trailing bytes retained '+row['publishedPath'],before.count(b'\n')==after.count(b'\n') and [i for i,l in enumerate(before.splitlines()) if l.rstrip(b' \t')!=l]==[i for i,l in enumerate(after.splitlines()) if l.rstrip(b' \t')!=l])
+        counts['copiedArtifacts']+=1;counts['byteIdentical' if before==after else 'transcribed']+=1;counts['substitutions']+=subs
+        transcriptions.append({'originalPath':row['originalPath'],'publishedPath':row['publishedPath'],'originalSha256':sha(before),'portableSha256':sha(after),'substitutions':subs})
+    counts['explicitOmissions']=len(tm['omittedFiles']);out['transcriptions']=transcriptions;out['transcriptionSummary']=dict(counts)
+    ck('exact119/65/54/966/10 transcription census',dict(counts)==tm['summary']=={'copiedArtifacts':119,'byteIdentical':65,'transcribed':54,'substitutions':966,'explicitOmissions':10})
+    tops={PREFIX+n for n in ['MOON-OWNERSHIP.md','REQUIREMENTS.md','STATUS.md','SUCCESSOR-PLAN.md']}
+    extras={PREFIX+'moon-ownership/transcription-manifest.json',tm['embeddedProbeSourceRecord']}
+    ck('all125 public paths fully accounted for',copiedpaths|tops|extras==sets[2] and len(copiedpaths)==119)
+    ck('no executable evidence variant',not any(Path(n).suffix in ['.py','.cjs','.mjs','.js','.sh','.ps1','.wasm'] for n in copiedpaths|extras))
+    for row in tm['omittedFiles']:
+        path=I.parent/row['originalPath'];actual=ident(path)
+        ck('explicit omission identity '+row['originalPath'],actual=={k:row[k]for k in ['bytes','sha256','gitBlob']} and bool(row['reason']) and row['originalPath'] not in {f['originalPath']for f in tm['files']})
+        marker='intake/moon-ownership-admission/preimages/'
+        if row['originalPath'].startswith(marker):
+            n=row['originalPath'][len(marker):];ck('duplicate omitted preimage available in9ff '+n,n in tree and tree[n][1]==row['gitBlob'])
+    embedded=j(R/tm['embeddedProbeSourceRecord']);ep=(I/'moon-ownership-source-review/independent-probes.cjs').read_bytes();portable=ep
+    for m in embedded['mappings']:
+        ck('embedded probe exact mapping '+m['to'],portable.count(m['from'].encode())==m['occurrences']);portable=portable.replace(m['from'].encode(),m['to'].encode())
+    ck('complete inert embedded probe source',len(ep)==embedded['originalBytes']==8374 and sha(ep)==embedded['originalSha256']=='fc3cd95e1af6e20deac4d30bfa82a833b139115a21165a7e3a8baa5ceb7f1d2f' and portable.decode()==embedded['portableUtf8'])
+    testsha={'moon/tests/r003f-composition.test.cjs':'b01bacdcf165350ace731b90bef0866abf098b8a4f894e414f7e32565347fc82','moon/tests/r003f-compose-transport.test.cjs':'3954d33961a549f7408ed55cd6d0e1fc573a3e3a44d45764f8c3db468da7847a'}
+    for n,h in testsha.items():ck('actual canonical Moon test '+n,observed[n]['sha256']==h)
+    tap=(R/(PREFIX+'moon-ownership/source-review/focused-run.tap')).read_bytes()
+    ck('actual97TAP unchanged',sha(tap)=='e60df14945de1f1c0740c8875522ea2092862be2d91b50506dbef8aa61d0a716' and b'# tests 97\n' in tap and b'# pass 97\n' in tap and b'# fail 0\n' in tap)
+    b0source={'tools/qa/r003f/r003f-extracted-source-generator.cjs':'ccab2943980b31af5124758575be7fa4a0e34945e55b21cf6bb39fe3b1233649','tools/qa/r003f/original-b0-capture-checks.cjs':'7d7445d74048f3c1f67877fb1b6a28979e7625b8894e4e1db9aa4791aa104e8b','tools/qa/r003f/original-b0-capture-checks.manifest.json':'0d45a08a857ddfeaceee1d39cf36251c48a8f15f02e164650dcabfdcde7bf6a1','tests/r003f-b0-capture-checks.test.cjs':'946e5c10033e91c3eca9f74b2c5ff7d1edb7fbe5a74cdecee85e3cbd966dc34a','tests/regression-population.json':'407cfa49ed0692ed09014b966a9933cca2b3c8b97f640b0bc96759aa92e7f037'}
+    for n,h in b0source.items():ck('exact independently reviewed B0 source '+n,observed[n]['sha256']==h)
+    ck('no second Moon owner introduced',sorted(n for n in allrows if n.startswith('moon/src/'))==['moon/src/moon-detail.mjs','moon/src/moon-native.mjs'])
+    for n in ['real-sky/native-host.mjs','real-sky/native-preview-host.mjs','real-sky/native-composition.mjs','tests/expected-failures.json','tools/qa/r003f/firefox-caller.cjs']:
+        if (R/n).is_file():ck('unmodified canonical other owner '+n,ident(R/n)['gitBlob']==tree[n][1])
+    sourcejson=j(R/(PREFIX+'SOURCE-GATE-1b985855.json'))
+    ck('old exact ten declarations and subject preserved',sourcejson['suite']['literalVerdict']=='PASS_WITH_DECLARED_FAILURES (10)' and sourcejson['suite']['terminalCommands']==89 and sourcejson['suite']['declaredFailedCases']==4 and sourcejson['suite']['declaredUnexecutedCases']==6 and len(sourcejson['ledger']['actualDeclaredIds'])==10 and sourcejson['testedTree']=='168393de005b7c43d118c77059bda394a25326c9' and ident(R/(PREFIX+'SOURCE-GATE-1b985855.json'))['gitBlob']==tree[PREFIX+'SOURCE-GATE-1b985855.json'][1])
+    links=[]
+    for n in sorted(tops|{PREFIX+'FIREFOX-CAPTURE-CHECKS.md'}):
+        for dest in re.findall(r'(?<!!)\[[^\]]*\]\(([^)]+)\)',(R/n).read_text()):
+            if re.match(r'^[a-z]+:',dest):links.append({'source':n,'target':dest,'kind':'external-attribution'});continue
+            target=dest.split('#')[0]
+            if not target:continue
+            p=(R/n).parent/target;p=p.resolve();good=p.is_relative_to(R) and p.is_file()
+            ck('local document link '+n+' -> '+dest,good);links.append({'source':n,'target':dest,'kind':'local','resolved':p.relative_to(R).as_posix() if p.is_relative_to(R) else str(p)})
+    out['links']=links
+    scans={}
+    pats={'credential-marker':r'-----BEGIN (?:RSA |OPENSSH |EC )?PRIVATE KEY-----|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{30,}|sk-[A-Za-z0-9]{30,}','raw-browser-session-marker':r'(?i)(?:storageState|authorization: bearer|set-cookie:|cookie:)'}
+    for label,pat in pats.items():
+        hits=[n for n in sets[2] if re.search(pat,(R/n).read_text(errors='replace'))];scans[label]=hits;ck('bounded public payload scan '+label,not hits)
+    out['boundedScan']=scans
+    for n in sets[2]-extras:
+        data=(R/n).read_bytes();ck('relevant workspace prefixes transformed '+n,b'/workspace/scratch/a3f2deece507' not in data and b'/tmp/r003f-ownership-build-20261129' not in data)
+    out['originalPrefixDisclosure']='Original prefixes occur only as explicit from-values in transcription metadata and the embedded-probe mapping; runtime and skill read-set provenance paths are intentionally retained.'
+    peer=j(R/(PREFIX+'moon-ownership/peer-receiving/current-peer-frontier.json'))
+    ck('A2 reported failure and inactive hosts preserved',peer['a2']['commit']=='4bb53f18fa863e17334e1f66373750e1fedf476e' and peer['a2']['reportedExactGate']['result'].startswith('FAILURE') and 'unactivated' in peer['a2']['reportedProvider'])
+    ck('R0040 correction narrow source/report identity',peer['r0040']['commit']=='3285c0f35203e9ab55e6bf7506b39f8ecd471c23' and peer['r0040']['sourceSha256']=='a1511b930de55562e1c4f9335dbd83d8f4b4a1699be55624c230410958d112e2' and peer['r0040']['originalGapReportSha256']=='913f725ae12327f20ffbf76737a83c2fe2ad8cc854ed80bed228c8c313749174' and peer['r0040']['correctionReportSha256']=='f599d5b315f6514aa6a121f860afe64d4514e2a9b19156127b665fe2f7dc0d39')
+    actual=I/'moon-b0-union-registration-02'; result=j(actual/'registered/results.json'); execution=j(actual/'execution.json')
+    ck('new two-command selected PASS exact identity',[c['name'] for c in result['commands']]==[c['name'] for c in result['plannedCommands']]==['native-runner-contract','rlgwo-docs-contract'] and result['verdict']==result['status']=='PASS' and result['sourceUnchanged'] and result['setupErrors']==[])
+    working=result['identity']['source'];ck('actual two commands ran229 overlay on9ff',working['head']==BASE and len(working['workingChanges'])==229 and {x['path']:x['sha256']for x in working['workingChanges']}=={n:v['sha256']for n,v in observed.items()})
+    ck('actual outer terminal0 under300s',execution['returncode']==0 and 0<execution['seconds']<execution['outerBoundSeconds']==300 and execution['cleanup']==[] and execution['head']==BASE)
+    for n in ['stdout.log','stderr.log','registered/results.json']:ck('actual composed execution output '+n,{k:ident(actual/n)[k]for k in execution[n]}==execution[n])
+    for c in result['commands']:
+        ck('composed terminal command '+c['name'],c['status']=='PASS' and c['exitCode']==0 and c['execution']=={'state':'exited','returnCode':0} and 0<c['seconds']<c['boundSeconds']==180 and c['setup']['status']=='READY' and c['explicitExclusions']==[] and c['caseExclusions']==[])
+    native=(actual/'registered/native-runner-contract.log').read_text();ck('composed actual runner46 terminal',len(re.findall(r'^test_.* \.\.\. ok$',native,re.M))==46 and re.search(r'Ran 46 tests in [^\n]+\n\nOK\s*$',native) and result['commands'][0]['counts']=={'tests':46})
+    docs=[json.loads(x)for x in (actual/'registered/rlgwo-docs-contract.log').read_text().splitlines()];cases=docs[:-1];s=docs[-1]['summary'];selected=[r for r in s['selectedLedger']if r.get('status')=='SELECTED']
+    ck('composed actual docs71 complete terminal',len(cases)==len({r['name']for r in cases})==71 and all(r['status']=='PASS'for r in cases) and [r['name']for r in cases]==[r['name']for r in selected] and s['cases']==s['passed']==71 and s['failed']==s['reused']==0 and result['commands'][1]['counts']=={'passCases':71,'failCases':0,'notExecutedCases':0})
+    ck('new docs actual source identities',all(ident(R/n)['sha256']==h for n,h in docs[-1]['sha256'].items()))
+    first=I/'moon-b0-union-registration';refusal=j(first/'launch-refusal.json')
+    ck('original launch refusal retained without fabricated child status',refusal['state']=='PRE_EXECUTION_REFUSAL_PRESERVED' and refusal['outerToolExit']==1 and refusal['productCommandsExecuted']==0 and refusal['childExit'].startswith('not persisted') and 'File exists' in (first/'stderr.log').read_text() and not(first/'results.json').exists())
+    for n,v in refusal['evidence'].items():ck('original refusal exact evidence '+n,{k:ident(first/n)[k]for k in v}==v)
+    out['composedRun']={'execution':ident(actual/'execution.json'),'results':ident(actual/'registered/results.json'),'verdict':result['verdict'],'commands':[{k:c[k]for k in ['name','counts','seconds','boundSeconds','exitCode']}for c in result['commands']],'source':working,'originalRefusal':ident(first/'launch-refusal.json')}
+    ck('all229 root bytes still frozen',all(ident(R/n)==v for n,v in observed.items()))
+except Exception as e:out['instrumentException']={'type':type(e).__name__,'message':str(e),'traceback':traceback.format_exc()}
+finally:
+    out['passed']=sum(r['pass']for r in out['checks']);out['failed']=sum(not r['pass']for r in out['checks']);out['status']='INCOMPLETE' if 'instrumentException'in out else 'PASS' if out['failed']==0 else 'GAP';out['finishedAt']=datetime.datetime.now(datetime.timezone.utc).isoformat()
+    target=H/'public-receiving.json'
+    if target.exists():raise RuntimeError('Never overwrite a prior receipt')
+    target.write_text(json.dumps(out,indent=2)+'\n')
+    print(json.dumps({'status':out['status'],'passed':out['passed'],'failed':out['failed'],'failures':[r for r in out['checks']if not r['pass']],'instrumentException':out.get('instrumentException'),'receipt':ident(target)}))
