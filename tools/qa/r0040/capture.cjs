@@ -5,8 +5,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const {createHash} = require('node:crypto');
+const {serialize} = require('node:v8');
 const {createEnv, launch, prayerFixture} = require('../r0041/iso.cjs');
-const {decodePng} = require('../r0041/png.cjs');
+const {decodePng8:decodePng} = require('./shared-instrument.cjs');
 
 const CARD = {width:325, height:530};
 const VIEWPORT = {width:392, height:530};
@@ -157,6 +158,9 @@ function installMarker({x, scale, bits, ms, observeExpiry}) {
 function readMarker(bytes) {
   const {width,height,data} = decodePng(bytes);
   assert.deepEqual({width,height}, VIEWPORT, 'capture must be CSS pixel exact');
+  for (let y = 0; y < markerScale; y++) for (let x = markerX; x < markerX + markerBits * markerScale; x++) {
+    assert.equal(data[(y * width + x) * 4 + 3], 255, 'timing marker must be opaque');
+  }
   let frame = 0;
   for (let bit = 0; bit < markerBits; bit++) {
     const i = ((Math.floor(markerScale / 2) * width) + markerX + bit * markerScale + 2) * 4;
@@ -192,44 +196,124 @@ function analyseCadence(rows, images, duration, clockWindow) {
     duplicate, orderOkay, fps, maxGapMs, minimumFrames, tailMs, coverage, eligible};
 }
 
+// These host observations deliberately do not map the fixture-adjusted page clock
+// or CDP metadata to physical presentation. A wall-clock read is bracketed by
+// monotonic reads so clock-read cost and any later wall-clock discontinuity stay visible.
+function hostClockSample() {
+  const monotonicBeforeMs = performance.now();
+  const wallEpochMs = Date.now();
+  return {monotonicBeforeMs, wallEpochMs, monotonicAfterMs:performance.now()};
+}
+
 async function capture(native, run, engine, folder, duration, observeExpiry = false) {
   const {ctx,page} = run;
-  const raw = [];
+  const raw = [], acquisitionFailures = [];
   const cdp = engine === 'chromium' ? await ctx.newCDPSession(page) : null;
-  let collectionError = null;
-  if (cdp) {
-    cdp.on('Page.screencastFrame', frame => {
-      cdp.send('Page.screencastFrameAck', {sessionId:frame.sessionId})
-        .catch(error => { if (!collectionError) collectionError = error.message; });
-      raw.push(Buffer.from(frame.data, 'base64'));
-    });
-    await cdp.send('Page.startScreencast', {format:'png', everyNthFrame:1, maxWidth:VIEWPORT.width,maxHeight:VIEWPORT.height});
-  }
-  await page.evaluate(installMarker, {x:markerX, scale:markerScale, bits:markerBits, ms:duration, observeExpiry});
-  if (cdp) {
-    await page.waitForTimeout(duration + 200);
-    await cdp.send('Page.stopScreencast');
-  } else {
-    const end = performance.now() + duration + 100;
-    while (performance.now() < end) {
-      raw.push(await page.screenshot({type:'png', timeout:3000}));
+  let collectionError = null, acknowledgementsPending = 0;
+  const failed = error => { if (!collectionError) collectionError = String(error.message || error); };
+  const received = frame => {
+    const observation = {kind:'cdp-receive', received:hostClockSample(),
+      protocol:{sessionId:frame.sessionId, metadata:structuredClone(frame.metadata ?? null)}};
+    // Preserve raw arrival order and protocol data. A receive time is not a
+    // capture-time or physical-presentation timestamp, and is never labelled one.
+    raw.push({bytes:Buffer.from(frame.data, 'base64'), observation});
+    acknowledgementsPending++;
+    cdp.send('Page.screencastFrameAck', {sessionId:frame.sessionId})
+      .catch(failed).finally(() => { acknowledgementsPending--; });
+  };
+  try {
+    if (cdp) {
+      cdp.on('Page.screencastFrame', received);
+      await cdp.send('Page.startScreencast', {format:'png', everyNthFrame:1, maxWidth:VIEWPORT.width,maxHeight:VIEWPORT.height});
+    }
+    await page.evaluate(installMarker, {x:markerX, scale:markerScale, bits:markerBits, ms:duration, observeExpiry});
+    if (cdp) {
+      await page.waitForTimeout(duration + 200);
+    } else {
+      const end = performance.now() + duration + 100;
+      while (performance.now() < end) {
+        const before = hostClockSample();
+        try {
+          const bytes = await page.screenshot({type:'png', timeout:3000});
+          raw.push({bytes, observation:{kind:'screenshot-call',before,after:hostClockSample(),protocol:null}});
+        } catch (error) {
+          acquisitionFailures.push({kind:'screenshot-call',before,after:hostClockSample(),error:String(error.message || error)});
+          throw error;
+        }
+      }
+    }
+  } catch (error) { failed(error); }
+  finally {
+    if (cdp) {
+      try { await cdp.send('Page.stopScreencast'); } catch (error) { failed(error); }
+      try { await cdp.detach(); } catch (error) { failed(error); }
+      // The transport can still deliver a queued frame while detach is pending.
+      // Keep its original bytes and observation through the session-close boundary.
+      cdp.off('Page.screencastFrame', received);
+      if (acknowledgementsPending) failed(new Error('CDP acknowledgements unresolved at collection close'));
     }
   }
-  const {frames:rows,timeOrigin,claims,clockWindow} = await page.evaluate(() => window.__r0040);
-  const images = [];
+  // Save every received byte string before decoding or reading page state.
+  // This includes pre-roll, duplicates, malformed images and complete stop bytes.
   fs.mkdirSync(folder, {recursive:true});
-  for (const [i, bytes] of raw.entries()) {
-    const frame = readMarker(bytes);
-    // Ignore only the unsynchronised pre-roll, whose black/white ID is absent.
-    if ((frame === null || frame === -1) && images.length === 0) continue;
-    if (frame === -1) break; // white end sentinel; excluded from the timed interval
-    const file = 'frame-' + String(i).padStart(4,'0') + '.png';
+  const rawFrames = raw.map(({bytes,observation}, ordinal) => {
+    const file = 'frame-' + String(ordinal).padStart(4,'0') + '.png';
     fs.writeFileSync(path.join(folder,file), bytes, {flag:'wx'});
-    images.push({frame,file,sha256:sha(bytes)});
+    return {ordinal,file,bytes:bytes.length,sha256:sha(bytes),observation};
+  });
+  const images = [];
+  let stopped = false;
+  for (let i = 0; i < raw.length; i++) {
+    let frame;
+    try { frame = readMarker(raw[i].bytes); rawFrames[i].marker = frame; }
+    catch (error) { rawFrames[i].decodeError = String(error.message || error); failed(error); continue; }
+    // Preserve the original selected-interval semantics. Unselected originals
+    // are now retained in rawFrames; no deduplication or retrospective repair.
+    if (stopped) continue;
+    if ((frame === null || frame === -1) && images.length === 0) continue;
+    if (frame === -1) { stopped = true; continue; }
+    const {file,sha256,observation} = rawFrames[i];
+    images.push({frame,file,sha256,rawOrdinal:i,observation});
   }
+  let pageState = {frames:[],timeOrigin:null,claims:[],clockWindow:{}};
+  let observed, rejectedPageClockObservation = null;
+  try {
+    observed = await page.evaluate(() => window.__r0040);
+    assert(observed && Array.isArray(observed.frames) && Array.isArray(observed.claims) &&
+      Number.isFinite(observed.timeOrigin) && observed.clockWindow && typeof observed.clockWindow === 'object',
+      'page clock observation is missing or malformed');
+    assert(observed.frames.every(row => row && Number.isInteger(row.frame) && Number.isFinite(row.t) &&
+      (!observeExpiry || (Number.isFinite(row.wall) && typeof row.label === 'string' &&
+        typeof row.precip === 'string' && typeof row.visible === 'boolean'))) &&
+      observed.claims.every(row => row && Number.isFinite(row.t) && Number.isFinite(row.wall) &&
+        typeof row.label === 'string' && typeof row.precip === 'string'),
+      'page clock row is malformed');
+    // Page evaluation can return BigInt or circular data. A malformed record
+    // must not make the final JSON receipt disappear during serialization.
+    JSON.stringify(observed);
+    pageState = observed;
+  }
+  catch (error) {
+    failed(error);
+    if (observed !== undefined) {
+      try {
+        const bytes = serialize(observed), file = 'page-clock-rejected.bin';
+        fs.writeFileSync(path.join(folder,file),bytes,{flag:'wx'});
+        rejectedPageClockObservation = {encoding:'node:v8.serialize',file,bytes:bytes.length,sha256:sha(bytes)};
+      } catch (saveError) {
+        rejectedPageClockObservation = {encoding:'unavailable',error:String(saveError.message || saveError)};
+      }
+    }
+  }
+  const {frames:rows,timeOrigin,claims,clockWindow} = pageState;
   const cadence = analyseCadence(rows, images, duration, clockWindow);
   return {engine, browserVersion:native.browser.version(), method:cdp ? 'Chromium compositor PNG' : 'Playwright page PNG sequence',
     clock:'page rAF timestamp decoded via off-card pixel frame ID', timeOrigin, rows, claims, clockWindow, images, cadence, duration,
+    rawFrames, acquisitionFailures, acknowledgementsPending, rejectedPageClockObservation,
+    imageTimingSchema:'r0040-point-png-observation/1',
+    imageTimingScope:'Host screenshot-call bounds or CDP receive observations; not page exposure or physical presentation times. Raw CDP metadata is uninterpreted.',
+    hostClock:{wall:'unadjusted Node Date.now epoch milliseconds',monotonic:'Node performance.now milliseconds',timeOrigin:performance.timeOrigin},
+    evidenceScope:'point-png-diagnostic',nativeScoredPackEligible:false,
     errors:run.errors, collectionError, state:run.state, crop:{x:0,y:0,...CARD}};
 }
 
@@ -374,7 +458,15 @@ async function main() {
   const baseline = mode === 'dry' ? fs.readFileSync(process.env.R0040_BASELINE_INDEX) : null;
   let index = candidate;
   const env = await createEnv({root,extra:baseline ? {'/index.html':() => ({body:index})} : undefined});
-  let native, receipt;
+  let native, receipt = {};
+  const retainError = (stage,error) => {
+    const detail = String(error.stack || error);
+    if (!receipt.error) receipt.error = detail;
+    (receipt.terminalErrors ||= []).push({stage,error:detail});
+  };
+  const closeContext = async ctx => {
+    try { await ctx.close(); } catch (error) { retainError('context-close',error); }
+  };
   try {
     native = await launch(env,{engine,mode:'route',viewport:VIEWPORT});
     if (mode === 'red') receipt = {rows:await red(native,env,output),productSha256:sha(candidate)};
@@ -434,10 +526,12 @@ async function main() {
         await run.page.waitForFunction(at => Date.now() >= at, expiresAt - 5000,
           {polling:100,timeout:75000});
         const record = await capture(native,run,engine,output,12000,true);
-        const provider = await run.page.evaluate(()=>window.__r0040Provider);
-        const effect = inspectExpiry(record.rows,record.images,expiresAt);
-        receipt = {condition,expiresAt,productSha256:sha(candidate),provider,effect,...record};
-      } finally {await run.ctx.close();}
+        // Commit the collected evidence before any later provider/reduction/cleanup
+        // operation can fail. Such failures supplement this record, never replace it.
+        receipt = {condition,expiresAt,productSha256:sha(candidate),...record};
+        receipt.provider = await run.page.evaluate(()=>window.__r0040Provider);
+        receipt.effect = inspectExpiry(record.rows,record.images,expiresAt);
+      } finally {await closeContext(run.ctx);}
     } else {
       const run = await open(native,env,blocks[block],conditions[condition]);
       try {
@@ -446,24 +540,21 @@ async function main() {
           evidenceScope:'point-png-diagnostic',nativeScoredPackEligible:false,
           ...await capture(native,run,engine,output,3000)};
       } finally {
-        await run.ctx.close();
+        await closeContext(run.ctx);
       }
     }
   } catch(error) {
-    receipt = {error:String(error.stack || error)};
+    retainError('collection',error);
   } finally {
     try {
       if (native) await native.close();
-    } finally {
-      receipt.isolation = env.summary();
-      try {
-        env.finish();
-      } finally {
-        fs.writeFileSync(path.join(output,'receipt.json'),JSON.stringify({schema:'salah-r0040-capture/1',engine,mode,instrumentSha256,...receipt},null,2)+'\n');
-      }
-    }
+    } catch (error) { retainError('browser-close',error); }
+    try { receipt.isolation = env.summary(); }
+    catch (error) { retainError('isolation-summary',error); receipt.isolation = {summaryFailed:true}; }
+    try { await env.finish(); } catch (error) { retainError('isolation-finish',error); }
+    fs.writeFileSync(path.join(output,'receipt.json'),JSON.stringify({schema:'salah-r0040-capture/2',engine,mode,instrumentSha256,...receipt},null,2)+'\n');
   }
-  if (receipt.error || receipt.rows?.some(row => row.error || row.errors?.length)) process.exitCode = 2;
+  if (receipt.error || receipt.collectionError || receipt.rows?.some(row => row.error || row.errors?.length)) process.exitCode = 2;
   if (mode === 'dry' && receipt.rows?.some(row => !row.bytesSame || !row.geometrySame || row.samples.some(s => s.errors.length))) process.exitCode = 2;
   if (mode === 'night') {
     const dark = receipt.rows?.find(row=>row.id==='moonless');
@@ -479,4 +570,4 @@ async function main() {
       delta:row.delta,bytesSame:row.bytesSame,repeatSame:row.repeatSame,geometrySame:row.geometrySame}))}));
 }
 if (require.main === module) main().catch(error => { console.error(error); process.exitCode = 2; });
-module.exports = {analyseCadence, inspectExpiry, readMarker, blocks, conditions};
+module.exports = {analyseCadence, inspectExpiry, readMarker, blocks, conditions, capture, hostClockSample};

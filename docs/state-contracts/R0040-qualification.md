@@ -4,6 +4,11 @@
 
 ## Capture and integrity
 
+Prospective point-PNG receipts use schema `salah-r0040-capture/2`; see
+[capture observations](R0040-capture-observations.md) for raw-frame preservation,
+host-call/arrival timing, strict PNG intake and the unchanged evidence limits.
+These fields do not repair or rescore historical receipts.
+
 `node tools/qa/r0040/capture.cjs capture <chromium|firefox|webkit> <fresh-dir> <block> <condition>`
 
 Acquire the shared browser lock for the batch. Export `R0040_BROWSER_LOCK_OWNER` with the path to that lock's owner file. The runner installs an all-external-abort route before page creation and uses the loopback proxy and in-page fixtures. It checks for zero outgoing non-loopback requests. Main feasibility uses 3 seconds at DPR 1 with 325×530 card content. The clock changes only the fixture epoch. Real rAF and real capture keep their timestamps. Only the off-card 16-bit frame label associates PNG bytes to an application frame. Preserve raw PNGs and the receipt. The dry recipe compares main, candidate and repeat main at matched fixed scene time and DPR, excluding in-arm sampling noise only by requiring identical held screenshots. It separately compares geometry and glass. The night recipe retains present, hidden, repeat, and a forced luminous-streak sensitivity crop.

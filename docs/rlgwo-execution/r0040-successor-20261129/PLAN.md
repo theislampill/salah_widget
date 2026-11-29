@@ -1,0 +1,73 @@
+# R0040 successor engineering plan
+
+> **For agentic workers:** Continue the supplied owner commission using bounded implementation and fresh non-author review. No new owner permission is needed for the already commissioned branch, engineering, draft preparation or peer comments.
+
+**Goal:** Complete the currently obtainable shared-instrument receiving and repair work on `pro/successor-r0040-20261129`, preserving all original acceptance criteria and evidence.
+**Architecture:** Keep the existing stronger recorder, PNG decoder and PID-fd supervisor as canonical owners. Receive peer source at scoped namespaces and add prospective acquisition observations without retrospectively rewriting captures or broadening engine admission.
+**Tech Stack:** Node built-ins and Python standard library; existing repository runner and declared dependencies.
+**Spec:** [R0040 issue145](https://github.com/theislampill/salah_widget/issues/145) and [successor checkpoint7252282409](https://github.com/theislampill/salah_widget/issues/145#issuecomment-7252282409).
+
+## Baseline and authority
+
+Base70c77f69191153cd6da2d63280936c67e8a1c3f6/tree1e8080e1b3d8f212d50fc2e4827571af941b8ad1. Exact-base hosted87 result received as PASS_WITH_DECLARED_FAILURES(10),82PASS/5declared/0unexpected. No previous controller or unpublished22-control patch is present in this checkout. Original branch/main stay unchanged. R0035 owns the continuing combined route `pro/successor-integration-four-lane-20261129`; its receipt is independently refreshed before integration. Historical integration219a2c6c/tree56cc5dee remains the received baseline.
+
+No PC, Codex quota, Fable, Opus, renderer selection, production merge, human-evidence substitution or physical overclaim. Keep original cadence, timing, rate, expiry and lunar thresholds. Source/instrument/caller findings remain separate from product findings.
+
+## Review focus
+
+- Caller MIME/source equality must not be mistaken for applied product styling.
+- Arrival timestamps, CDP metadata and application markers are distinct clocks; added observations cannot imply physical presentation.
+- Canonical imports must remain fixed; no environment-selected weaker scorer or alternate decoder.
+- A2's two similarly named decoders have different windows and must remain distinct; original source pins cannot silently become current-source evidence.
+- Registry changes preserve existing command IDs/order/multiplicity, inputs and the unchanged expected-failure ledger.
+
+## Work units
+
+### 1. Exact-base source receiving
+- [x] Read immutable source, issue/current peers and terminal hosted receipts.
+- [x] Verify87 ordered command/argv population, all four ZIPs, all103members and ten declared entries.
+- [ ] Publish sanitized source result with exact scope and original failures retained.
+- [ ] Inspect published post-state.
+
+### 2. R0035 discriminator receiving
+- [x] Verify the published25495 source envelope and source/patch hashes.
+- [x] Add `tests/r0040-shared-received-controls.test.cjs` against canonical score/outputMode.
+- [x] Retain original40/45 results as historical; report only actual newly executed controls.
+- [x] Add a source mapping at `docs/state-contracts/R0040-control-transfer.md`.
+- [x] Prove endpoint/parser controls detect meaningful regressions; register with nativeTestGlob.
+
+### 3. A2 portable instruments
+- [x] Verify exact18-member V4 source manifest atb3edb2 and adoption contract.
+- [x] Receive byte-identical program payload under `tools/qa/r0040/lifecycle/r002f-a2/`, preserving directory/decoder relationships.
+- [x] Add explicit canonical receiving manifest/contract and offline content/relocation verification, retaining82-asset/prelaunch/common-guard dependencies.
+- [x] Register all added executable/test files correctly. Do not launch a product browser from an unadmitted legacy wrapper.
+
+### 4. Prospective capture-time observation
+- [x] Reproduce the missing per-image observation boundary in existingcapture.cjs.
+- [x] Add pure helper/tests and wire host before/after or CDP-receive samples into capture, retaining raw image order/metadata/stop evidence.
+- [x] Label host arrival/bounds honestly; no change to native cadence or old receipts.
+- [x] Preserve product/currentness/geometry and styled-source joins as separate requirements; document exact caller admission seam and unresolved Firefox/WebKit witnesses.
+
+### 5. Proposed resource amendment
+- [x] Prepare independently reviewed proposed, non-effective text covering H1/H2, human portionsA1/A2, L1/P2 and the AGENTS five-person panel for a bounded no-adoption route.
+- [x] Preserve unchanged evidence result classes, optionalN=1 owner appraisal, separate production/closure authority and residual re-entry conditions.
+- [x] Obtain independent review of the exact proposal before asking for an owner decision.
+
+### Join and verification
+- [x] Root alone unions the shared registry. No concurrent builds/recorders.
+- [x] Run focused behavior/mutation checks plus mandatory native-runner-contract census and declared appropriate groups.
+- [x] Fresh non-author review of exact source diff and proposal; fix demonstrated findings.
+- [ ] Commit/publish only successor changes with co-author footer; read back exact branch/tree/file identities.
+- [ ] Send concrete increment and remaining artifact requests through#102/#140/#96.
+- [ ] Continue ready authorized work; report only actual remaining owner/resource decisions.
+
+## Failure and recovery
+
+Retain failed attempts and raw evidence. Revert only successor changes if needed and recheck affected source/claims. A transport interruption requires destination reconciliation before retry. Any code/image/clock/source mismatch stops that dependent measurement; unaffected source work continues. No completion marker is emitted while whole-R0040 gates remain unmet.
+
+
+## Verified implementation state before publication
+
+The reviewed source increment is prepared. Final focused synthetic controls pass206/206 (capture21, caller106, shared receiving35, A2 receiving8 and existing shared/PNG36). Registered selected census: native-runner-contract46PASS and capability7PASS; setupErrors empty. The earlier registered full native-glob attempt remains FAIL: five missing sparse R002B evidence fixtures were restored from exact tracked source and their file then passed23/23; the unchanged R0036 Node isolation/fetch control still fails on this local Node24.22.3 runtime. No expected-failure entry was changed. Full exact-candidate hosted qualification is pending publication. See the successor report for the retained evidence and review identities.
+
+Capture and caller source corrections have non-author PASS dispositions. The exact owner amendment has technical correction PASS with operative OWNER DECISION; no amendment is effective and no human credit is claimed. The fixed capability, PID-fd supervisor, canonical PNG/native cadence and product sources are unchanged.
