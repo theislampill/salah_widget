@@ -637,7 +637,7 @@ class WorkflowGuards(unittest.TestCase):
     def test_gate_triggers_and_concurrency(self):
         text = self.text(WORKFLOWS[0])
         self.assertIn('pull_request:\n    branches: [main]', text)
-        self.assertIn("branches: [main, 'claude/r002a-*', 'pro/completion-r002f-a2']", text)
+        self.assertIn("branches: [main, 'claude/r002a-*', 'pro/completion-r002f-a2', 'pro/successor-r002f-a2-20261129']", text)
         self.assertIn('workflow_dispatch:', text)
         self.assertIn("cancel-in-progress: ${{ github.event_name == 'pull_request' }}", text)
         self.assertIn("github.event_name == 'pull_request' && 'pr' || github.sha", text)
