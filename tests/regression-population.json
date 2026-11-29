@@ -62,6 +62,7 @@
   "tests/r003a-cloud-wind-truth.test.cjs",
   "tests/r003a-docs-truth.test.cjs",
   "tests/r0040-instruments.test.cjs",
+  "tests/r0040-shared-instrument.test.cjs",
   "tests/r0041-presenter-census.test.cjs",
   "tests/r0041-preview-clear.test.cjs",
   "tests/radar-acquisition-scope.test.cjs",
@@ -1511,6 +1512,22 @@
   {
    "path": "tools/qa/r0040/verify-native-media.py",
    "reason": "R0040 lossless FFV1 member verifier invoked by native pack intake"
+  },
+  {
+   "path": "tools/qa/r0040/shared-instrument.cjs",
+   "reason": "R0040 canonical shared marker, cadence, portable output and lunar observation entry"
+  },
+  {
+   "path": "tools/qa/r0040/marker.cjs",
+   "reason": "R0040 browser-context off-card timing marker, exercised by shared instrument controls"
+  },
+  {
+   "path": "tools/qa/r0040/x11-output.cjs",
+   "reason": "R0035 reviewed active-output parser received by the canonical R0040 instrument"
+  },
+  {
+   "path": "tools/qa/r0040/lunar-observation.cjs",
+   "reason": "R003F non-adopting observer and explicitly non-native Boolean bracket precondition"
   },
   {
    "path": "tests/builder-preview-publication-fixture.cjs",
