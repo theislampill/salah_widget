@@ -1,0 +1,131 @@
+name: One-use R0035 successor source custody
+
+# Exact reviewed public-source transport only. No source test, acceptance,
+# deployment, target workflow change, or original branch mutation.
+on:
+  push:
+    branches: [pro/successor-source-custody-20261129]
+    paths: [.github/workflows/successor-source-custody.yml]
+permissions: {}
+concurrency:
+  group: successor-source-custody-20261129
+  cancel-in-progress: false
+jobs:
+  custody:
+    if: >-
+      github.repository == 'theislampill/salah_widget' &&
+      github.ref == 'refs/heads/pro/successor-source-custody-20261129' &&
+      github.event_name == 'push' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      GIT_TERMINAL_PROMPT: '0'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        timeout-minutes: 8
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          filter: blob:none
+          persist-credentials: true
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/docs/real-sky/evidence/
+            !/docs/state-contracts/evidence/
+            !/docs/rlgwo-execution/
+            !/docs/moon/evidence/
+            !/docs/real-sky/archive/
+      - name: Verify immutable bundle and fast-forward successor only
+        timeout-minutes: 6
+        shell: bash
+        run: |
+          set -euo pipefail
+          readonly REPOSITORY=theislampill/salah_widget
+          readonly TRANSPORT_REF=refs/heads/pro/successor-source-custody-20261129
+          readonly TARGET_REF=refs/heads/pro/successor-integration-four-lane-20261129
+          readonly BASE=219a2c6c8f7955aa60a9f0e8abd8924b09966205
+          readonly SOURCE=57399549a2808eca631fc19fbfe1876df1cc81c7
+          readonly TREE=1446eb9bf8fbe19f2eb12eee090c05db1dd83e85
+          readonly BUNDLE_SHA256=07538f91fa2815e0cc265a968f4fa16d901744fc7df6e792f411d6a90abca8a9
+          readonly BUNDLE_PATH=.github/successor-source.bundle.b64
+          readonly WORKFLOW_PATH=.github/workflows/successor-source-custody.yml
+          readonly LOGS="${RUNNER_TEMP:?missing runner temporary directory}/successor-custody-evidence"
+          mkdir "$LOGS"
+          export GIT_NO_LAZY_FETCH=1 GIT_OPTIONAL_LOCKS=0
+          stage=scope
+          trap 'code=$?; printf "exit=%s\nstage=%s\n" "$code" "$stage" > "$LOGS/status.txt"' EXIT
+          refuse() { printf 'REFUSE:%s\n' "$1" >&2; exit 1; }
+          [[ "${GITHUB_REPOSITORY:-}" == "$REPOSITORY" ]] || refuse repository
+          [[ "${GITHUB_REF:-}" == "$TRANSPORT_REF" ]] || refuse ref
+          [[ "${GITHUB_EVENT_NAME:-}" == push && "${GITHUB_RUN_ATTEMPT:-}" == 1 ]] || refuse event-attempt
+          [[ "${GITHUB_SHA:-}" =~ ^[0-9a-f]{40}$ ]] || refuse event-sha
+          readonly BOOTSTRAP="$GITHUB_SHA"
+          cd "${GITHUB_WORKSPACE:?missing checkout}"
+          [[ "$(git config --get remote.origin.url)" == "https://github.com/$REPOSITORY" ]] || refuse origin
+          [[ -z "$(git config --get-all remote.origin.pushurl || true)" ]] || refuse pushurl
+          [[ "$(git rev-parse HEAD)" == "$BOOTSTRAP" ]] || refuse checkout-head
+          [[ -z "$(git status --porcelain=v1 --untracked-files=all)" ]] || refuse dirty-bootstrap
+          [[ "$(git show -s --format=%P "$BOOTSTRAP")" == "$BASE" ]] || refuse bootstrap-parent
+          expected_delta="$(printf 'A\t%s\nA\t%s' "$BUNDLE_PATH" "$WORKFLOW_PATH")"
+          [[ "$(git diff-tree --no-commit-id --name-status -r "$BASE" "$BOOTSTRAP")" == "$expected_delta" ]] || refuse bootstrap-scope
+          remote_is() {
+            local observed
+            observed="$(git ls-remote --exit-code --refs origin "$1")" || refuse remote-read
+            [[ "$observed" == "$(printf '%s\t%s' "$2" "$1")" ]] || refuse remote-head
+          }
+          remote_is "$TRANSPORT_REF" "$BOOTSTRAP"
+          remote_is "$TARGET_REF" "$BASE"
+          stage=bundle
+          bundle="$RUNNER_TEMP/successor-integration.bundle"
+          python3 - "$BUNDLE_PATH" "$bundle" "$BUNDLE_SHA256" "$BASE" <<'PYBUNDLE' > "$LOGS/bundle.json"
+          import base64,hashlib,json,pathlib,sys
+          raw=base64.b64decode(b''.join(pathlib.Path(sys.argv[1]).read_bytes().split()),validate=True)
+          digest=hashlib.sha256(raw).hexdigest()
+          if digest!=sys.argv[3] or len(raw)!=206618: raise SystemExit('REFUSE:bundle-digest')
+          header=raw.split(b'\n\n',1)[0].splitlines()
+          prerequisites=[line.split()[0][1:].decode() for line in header if line.startswith(b'-')]
+          if header[0]!=b'# v2 git bundle' or prerequisites!=[sys.argv[4]]: raise SystemExit('REFUSE:bundle-prerequisite')
+          pathlib.Path(sys.argv[2]).write_bytes(raw)
+          print(json.dumps({'bytes':len(raw),'sha256':digest,'prerequisites':prerequisites}))
+          PYBUNDLE
+          git bundle verify "$bundle" > "$LOGS/bundle-verify.txt" 2>&1
+          [[ "$(git bundle list-heads "$bundle")" == "$SOURCE $TARGET_REF" ]] || refuse bundle-head
+          # The verified thin pack has exact base blobs inside sparse-excluded
+          # historical docs. Allow only this import to fetch those hash-bound
+          # bases from the verified promisor origin; terminal reads stay closed.
+          GIT_NO_LAZY_FETCH=0 git fetch --no-tags "$bundle" "$TARGET_REF" > "$LOGS/bundle-import.txt" 2>&1
+          [[ "$(git rev-parse FETCH_HEAD)" == "$SOURCE" ]] || refuse imported-head
+          [[ "$(git cat-file -t "$SOURCE")" == commit ]] || refuse source-type
+          [[ "$(git show -s --format=%P "$SOURCE")" == "$BASE" ]] || refuse source-parent
+          [[ "$(git rev-list --count "$BASE..$SOURCE")" == 1 ]] || refuse source-history
+          [[ "$(git rev-parse "$SOURCE^{tree}")" == "$TREE" ]] || refuse source-tree
+          git merge-base --is-ancestor "$BASE" "$SOURCE" || refuse non-fast-forward
+          git diff-tree --exit-code -r "$BASE" "$SOURCE" -- .github tests/test_r002a_qualification.py docs/state-contracts/R002A.md tests/expected-failures.json > "$LOGS/unchanged-exclusions.txt" || refuse excluded-drift
+          stage=prepush
+          remote_is "$TRANSPORT_REF" "$BOOTSTRAP"
+          remote_is "$TARGET_REF" "$BASE"
+          stage=push
+          # SOURCE is mechanically proved a one-commit fast-forward of BASE;
+          # the lease atomically refuses any concurrent successor branch change.
+          git -c push.followTags=false push --porcelain --force-with-lease="$TARGET_REF:$BASE" origin "$SOURCE:$TARGET_REF" > "$LOGS/push.log" 2>&1
+          stage=readback
+          remote_is "$TARGET_REF" "$SOURCE"
+          python3 - "$LOGS/custody.json" "$SOURCE" "$TREE" "$BASE" "$TARGET_REF" <<'PYRECEIPT'
+          import json,pathlib,sys
+          pathlib.Path(sys.argv[1]).write_text(json.dumps({'verdict':'EXACT_SUCCESSOR_SOURCE_PUBLISHED','commit':sys.argv[2],'tree':sys.argv[3],'parent':sys.argv[4],'targetRef':sys.argv[5],'acceptance':False,'qualification':False,'transportFilesInProductTree':False},indent=2)+'\n')
+          PYRECEIPT
+          printf 'Exact successor source `%s`, tree `%s`, published. Source custody only; full regression and reserved acceptance remain separate.\n' "$SOURCE" "$TREE" >> "$GITHUB_STEP_SUMMARY"
+          stage=published
+      - name: Retain custody evidence
+        if: always()
+        timeout-minutes: 2
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: successor-source-custody-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/successor-custody-evidence/
+          if-no-files-found: warn
+          retention-days: 14
