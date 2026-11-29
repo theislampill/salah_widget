@@ -4880,7 +4880,7 @@ try{
  // its authority is the refined frame (native-host currentness fences) and this runtime's accepted record (poll and
  // fallback() above, which clear unconditionally), so nothing invalid is kept. Before, the preview hid it while
  // .real-sky-composed hid the SVG Moon: an empty slot until the refined sky's next compose (contract section 11.10).
- const detail=(inner=>{let retired=false;return {adopt(s){if(retired)return false;return inner.adopt(s);},clear(){inner.clear();},clearFor(owner){const st=inner.state;if(st?.visible&&st.skyOwner&&st.skyOwner!==owner)return false;inner.clear();return true;},compose(frame,encode){if(!retired)presentForCompose();return inner.compose(frame,encode);},get available(){return !retired&&inner.available;},get state(){return inner.state;},dispose(){if(retired)return;retired=true;inner.dispose();}};})(startMoonDetail());
+ const detail=(inner=>{let retired=false;return {adopt(s){if(retired)return false;return inner.adopt(s);},clear(){inner.clear();},clearFor(owner){const st=inner.state;if(st?.visible&&st.skyOwner&&st.skyOwner!==owner)return false;inner.clear();return true;},compose(frame,encode,compositionReceipt=undefined){if(!retired)presentForCompose();return arguments.length>2?inner.compose(frame,encode,compositionReceipt):inner.compose(frame,encode);},get available(){return !retired&&inner.available;},get state(){return inner.state;},dispose(){if(retired)return;retired=true;inner.dispose();}};})(startMoonDetail());
  let registered=null;
  try{
  document.addEventListener('visibilitychange',visibility);
