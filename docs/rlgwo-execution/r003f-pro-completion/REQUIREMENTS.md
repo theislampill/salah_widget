@@ -26,8 +26,14 @@ The successor's canonical Moon composition increment receives the actual A2
 interface into the existing Moon owners. [MOON-COMPOSITION.md](MOON-COMPOSITION.md)
 records independent source review, the additional backing-blend correction,
 generator-only delivery changes and explicit consumer pin receiving. It grants
-no owner selection, actual joined-parent result, fresh full hosted result or
-native acceptance. The prior hosted result continues to name db143517 only.
+no owner selection, actual joined-parent result or native acceptance. Its later
+full hosted milestone is now received at activation1b/tree168: literal
+PASS_WITH_DECLARED_FAILURES (10),89 terminal groups84PASS/five declared/zero
+FAIL/INCOMPLETE, source unchanged and setup errors empty. See
+[SOURCE-GATE-1b985855.md](SOURCE-GATE-1b985855.md) and
+[its census](SOURCE-GATE-1b985855.json). Restored99b has source42 tree d59;
+the tested full tree remains1b/tree168. The new exact-selection ownership
+extension and actualA2edcb host join require separate source/qualification.
 
 ## Row-by-row frontier
 
@@ -54,11 +60,11 @@ native acceptance. The prior hosted result continues to name db143517 only.
 | F-TR-1 | Full static transition grid has not been executed. | Required 15 altitudes × five phases × three engines × eight arms under the registered procedure. |
 | F-TR-2 | B0 f=.314 pilot: 50 frames / 49 minutes. No per-minute physical-reference masks; DB3 NOT_MEASURED. | Remaining f=.99, engines, candidates, reference masks and sequential visual judgment. Frozen/reduced photometry does not establish full-motion fidelity. |
 | F-SURF | One worker-only mutant was qualified at its cell. | All applicable cells, tiers and engines, including current/held/revoked/restored surface observations on the combined lifecycle. |
-| F-REG | Exact db143517 now has received PASS_WITH_DECLARED_FAILURES (10):87 terminal groups82PASS/five declared/zero FAIL/INCOMPLETE, source unchanged; builds/V1/pins PASS. New R0036 controls4/4healthy and24/24named kills. Earlier c6927/68f6 passes and exact12dd/41d8 full FAILs retain their own subjects; old15 contaminated labels remain unusable. | Requalify future source changes on their exact reviewed/published subject. Preserve old Windows FAIL and Moon260/raw90/build/build/V1/focused12 scopes. Native three-engine/UI/motion, the actual joined tree, physical/experiential acceptance and delivery remain open. |
+| F-REG | Exact successor activation1b/tree168 has received PASS_WITH_DECLARED_FAILURES (10):89 terminal groups84PASS/five declared/zero FAIL/INCOMPLETE, source unchanged/setupErrors[]. CI restoration99b returns exact source42/treed59 without renaming the tested tree. Prior db14387groups and earlier c6927/68f6 results retain their subjects; exact12dd/41d8 full FAILs and old15 contaminated mutation labels remain preserved. | Requalify future source changes, including new Moon exact-selection custody, on their exact reviewed/published subject. Preserve prior Windows FAIL, Moon294/raw90 and every earlier scoped result. Native three-engine/UI/motion, actual joined tree, physical/experiential acceptance and delivery remain open. |
 | F-OWN-1 | Private sheet drafts exist; G-F0 is not ready. | Complete prescribed identical owner sheets from qualified populations before G-F1. No diagnostic or missing image is presented as a qualified cell. |
 | F-OWN-2 | No F_L, optional F_U, M_D, gain/tone, E-S or final visual choices are recorded here. G-F3's conditional disposition alone is retained. | Reserved owner decisions against the exact qualified candidate, after their prerequisite gates. |
 | F-REV | Focused non-author source/schema/reduction reviews and new instrument reviews are scoped engineering evidence. | Fresh physical/experiential fidelity review, sequential skeptic panel of at least five, regression judge and reserved human/owner gates remain. A model source review is not human evaluation. |
-| F-DEL | Optional Moon transport and QA source are published; no lunar variant, production merge, delivery or closure is selected. Draft #162 follows the sole integration path. | Follow the single coordinated integration path and exact applicable acceptance/merge/delivery process. Pure owner-selected B0 has its specific no-change delivery disposition; it still requires the other gates and truthful certificate. |
+| F-DEL | Optional Moon transport and QA source are published; no lunar variant, production merge, delivery or closure is selected. Successor draft #169 targets the continuing successor integration path; original draft #162 remains separate and unchanged. | Follow the single coordinated integration path and exact applicable acceptance/merge/delivery process. Pure owner-selected B0 has its specific no-change delivery disposition; it still requires the other gates and truthful certificate. |
 
 ## Gates and ownership
 
