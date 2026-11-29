@@ -1,0 +1,634 @@
+TAP version 13
+# Subtest: the actual logger keeps exact raw bytes and owns its parsed record
+ok 1 - the actual logger keeps exact raw bytes and owns its parsed record
+  ---
+  duration_ms: 3.153824
+  type: 'test'
+  ...
+# Subtest: absent and explicit-empty root sessions remain distinct in the raw snapshot
+ok 2 - absent and explicit-empty root sessions remain distinct in the raw snapshot
+  ---
+  duration_ms: 0.415424
+  type: 'test'
+  ...
+# Subtest: clock failure cannot escape either callback and is permanently latched
+ok 3 - clock failure cannot escape either callback and is permanently latched
+  ---
+  duration_ms: 0.402475
+  type: 'test'
+  ...
+# Subtest: source drift is rejected before an inert launch callback can be reached
+ok 4 - source drift is rejected before an inert launch callback can be reached
+  ---
+  duration_ms: 0.352618
+  type: 'test'
+  ...
+# Subtest: malformed logger input is retained and a later valid record cannot clear loss
+ok 5 - malformed logger input is retained and a later valid record cannot clear loss
+  ---
+  duration_ms: 0.279798
+  type: 'test'
+  ...
+# Subtest: the complete known data-body size fits the source raw artifact bound
+ok 6 - the complete known data-body size fits the source raw artifact bound
+  ---
+  duration_ms: 292.274123
+  type: 'test'
+  ...
+# Subtest: exact 16 MiB message is retained and one byte over is explicitly lost
+ok 7 - exact 16 MiB message is retained and one byte over is explicitly lost
+  ---
+  duration_ms: 365.266815
+  type: 'test'
+  ...
+# Subtest: 64 MiB attempt cap retains its exact boundary and refuses a later raw message
+ok 8 - 64 MiB attempt cap retains its exact boundary and refuses a later raw message
+  ---
+  duration_ms: 577.49768
+  type: 'test'
+  ...
+# Subtest: attempt event boundary is finite and dropped tails cannot clear failure
+ok 9 - attempt event boundary is finite and dropped tails cannot clear failure
+  ---
+  duration_ms: 71.961487
+  type: 'test'
+  ...
+# Subtest: deep parsed evidence is retained raw but refused without a callback stack escape
+ok 10 - deep parsed evidence is retained raw but refused without a callback stack escape
+  ---
+  duration_ms: 0.890864
+  type: 'test'
+  ...
+# Subtest: wide parsed evidence is refused at the finite node boundary
+ok 11 - wide parsed evidence is refused at the finite node boundary
+  ---
+  duration_ms: 22.328433
+  type: 'test'
+  ...
+# Subtest: wrong prefix remains visible and disqualifies the collection
+ok 12 - wrong prefix remains visible and disqualifies the collection
+  ---
+  duration_ms: 0.317477
+  type: 'test'
+  ...
+# Subtest: trailing JSON remains visible and disqualifies the collection
+ok 13 - trailing JSON remains visible and disqualifies the collection
+  ---
+  duration_ms: 0.258489
+  type: 'test'
+  ...
+# Subtest: array instead of message remains visible and disqualifies the collection
+ok 14 - array instead of message remains visible and disqualifies the collection
+  ---
+  duration_ms: 0.166495
+  type: 'test'
+  ...
+# Subtest: null instead of message remains visible and disqualifies the collection
+ok 15 - null instead of message remains visible and disqualifies the collection
+  ---
+  duration_ms: 0.307552
+  type: 'test'
+  ...
+# Subtest: wrong callback selector and hostile args cannot escape observer dispatch
+ok 16 - wrong callback selector and hostile args cannot escape observer dispatch
+  ---
+  duration_ms: 0.518631
+  type: 'test'
+  ...
+# Subtest: source input accessors and proxies are refused without invoking their code
+ok 17 - source input accessors and proxies are refused without invoking their code
+  ---
+  duration_ms: 0.346762
+  type: 'test'
+  ...
+# Subtest: reversed and nonfinite receipt clocks never recover and retain raw evidence
+ok 18 - reversed and nonfinite receipt clocks never recover and retain raw evidence
+  ---
+  duration_ms: 0.621509
+  type: 'test'
+  ...
+# Subtest: a late message after sealing is retained and prevents a clean final snapshot
+ok 19 - a late message after sealing is retained and prevents a clean final snapshot
+  ---
+  duration_ms: 0.401437
+  type: 'test'
+  ...
+# Subtest: asynchronous raw persistence receives owned records and exact acknowledgment binds bytes
+ok 20 - asynchronous raw persistence receives owned records and exact acknowledgment binds bytes
+  ---
+  duration_ms: 0.906914
+  type: 'test'
+  ...
+# Subtest: raw sink throw stays a retained fault
+ok 21 - raw sink throw stays a retained fault
+  ---
+  duration_ms: 0.514839
+  type: 'test'
+  ...
+# Subtest: raw sink reject stays a retained fault
+ok 22 - raw sink reject stays a retained fault
+  ---
+  duration_ms: 0.426483
+  type: 'test'
+  ...
+# Subtest: raw sink wrong-ack stays a retained fault
+ok 23 - raw sink wrong-ack stays a retained fault
+  ---
+  duration_ms: 0.334131
+  type: 'test'
+  ...
+# Subtest: never-settling raw persistence is finite and cannot certify custody
+ok 24 - never-settling raw persistence is finite and cannot certify custody
+  ---
+  duration_ms: 1002.118528
+  type: 'test'
+  ...
+# Subtest: raw sink completion after its single receipt-clock window remains untimely
+ok 25 - raw sink completion after its single receipt-clock window remains untimely
+  ---
+  duration_ms: 1.532654
+  type: 'test'
+  ...
+# Subtest: literal attach-before-response trace binds one complete page by actual identities
+ok 26 - literal attach-before-response trace binds one complete page by actual identities
+  ---
+  duration_ms: 4.574848
+  type: 'test'
+  ...
+# Subtest: the literal callback can be wired before every page event through inert public-shaped objects
+ok 27 - the literal callback can be wired before every page event through inert public-shaped objects
+  ---
+  duration_ms: 0.920047
+  type: 'test'
+  ...
+# Subtest: attachment after its exact page response is also supported
+ok 28 - attachment after its exact page response is also supported
+  ---
+  duration_ms: 0.55029
+  type: 'test'
+  ...
+# Subtest: missing context response is retained and refuses projection
+ok 29 - missing context response is retained and refuses projection
+  ---
+  duration_ms: 0.681762
+  type: 'test'
+  ...
+# Subtest: missing page response is retained and refuses projection
+ok 30 - missing page response is retained and refuses projection
+  ---
+  duration_ms: 0.634318
+  type: 'test'
+  ...
+# Subtest: different target despite same document URL is retained and refuses projection
+ok 31 - different target despite same document URL is retained and refuses projection
+  ---
+  duration_ms: 0.472624
+  type: 'test'
+  ...
+# Subtest: missing attachment is retained and refuses projection
+ok 32 - missing attachment is retained and refuses projection
+  ---
+  duration_ms: 0.664548
+  type: 'test'
+  ...
+# Subtest: replacement session is retained and refuses projection
+ok 33 - replacement session is retained and refuses projection
+  ---
+  duration_ms: 0.936719
+  type: 'test'
+  ...
+# Subtest: duplicate sent command ID is retained and refuses projection
+ok 34 - duplicate sent command ID is retained and refuses projection
+  ---
+  duration_ms: 0.714589
+  type: 'test'
+  ...
+# Subtest: duplicate response is retained and refuses projection
+ok 35 - duplicate response is retained and refuses projection
+  ---
+  duration_ms: 0.746096
+  type: 'test'
+  ...
+# Subtest: unpaired response is retained and refuses projection
+ok 36 - unpaired response is retained and refuses projection
+  ---
+  duration_ms: 0.821913
+  type: 'test'
+  ...
+# Subtest: wrong response session is retained and refuses projection
+ok 37 - wrong response session is retained and refuses projection
+  ---
+  duration_ms: 0.785449
+  type: 'test'
+  ...
+# Subtest: null root session is retained and refuses projection
+ok 38 - null root session is retained and refuses projection
+  ---
+  duration_ms: 0.593821
+  type: 'test'
+  ...
+# Subtest: missing request terminal is retained and refuses projection
+ok 39 - missing request terminal is retained and refuses projection
+  ---
+  duration_ms: 0.443396
+  type: 'test'
+  ...
+# Subtest: missing response before finished is retained and refuses projection
+ok 40 - missing response before finished is retained and refuses projection
+  ---
+  duration_ms: 0.722481
+  type: 'test'
+  ...
+# Subtest: duplicate request terminal is retained and refuses projection
+ok 41 - duplicate request terminal is retained and refuses projection
+  ---
+  duration_ms: 0.890115
+  type: 'test'
+  ...
+# Subtest: response precedes request is retained and refuses projection
+ok 42 - response precedes request is retained and refuses projection
+  ---
+  duration_ms: 0.983293
+  type: 'test'
+  ...
+# Subtest: redirected request is retained and refuses projection
+ok 43 - redirected request is retained and refuses projection
+  ---
+  duration_ms: 0.885364
+  type: 'test'
+  ...
+# Subtest: unknown request frame is retained and refuses projection
+ok 44 - unknown request frame is retained and refuses projection
+  ---
+  duration_ms: 0.777633
+  type: 'test'
+  ...
+# Subtest: missing request frame is retained and refuses projection
+ok 45 - missing request frame is retained and refuses projection
+  ---
+  duration_ms: 0.850841
+  type: 'test'
+  ...
+# Subtest: unknown raw session is retained and refuses projection
+ok 46 - unknown raw session is retained and refuses projection
+  ---
+  duration_ms: 0.733042
+  type: 'test'
+  ...
+# Subtest: load before DCL is retained and refuses projection
+ok 47 - load before DCL is retained and refuses projection
+  ---
+  duration_ms: 0.863809
+  type: 'test'
+  ...
+# Subtest: missing commit interval is retained and refuses projection
+ok 48 - missing commit interval is retained and refuses projection
+  ---
+  duration_ms: 0.734066
+  type: 'test'
+  ...
+# Subtest: unknown lifecycle frame is retained and refuses projection
+ok 49 - unknown lifecycle frame is retained and refuses projection
+  ---
+  duration_ms: 0.482823
+  type: 'test'
+  ...
+# Subtest: missing frame attachment is retained and refuses projection
+ok 50 - missing frame attachment is retained and refuses projection
+  ---
+  duration_ms: 0.410065
+  type: 'test'
+  ...
+# Subtest: second target commit is retained and refuses projection
+ok 51 - second target commit is retained and refuses projection
+  ---
+  duration_ms: 0.700327
+  type: 'test'
+  ...
+# Subtest: pending second navigation is retained and refuses projection
+ok 52 - pending second navigation is retained and refuses projection
+  ---
+  duration_ms: 0.585293
+  type: 'test'
+  ...
+# Subtest: mismatched opaque navigation identity is retained and refuses projection
+ok 53 - mismatched opaque navigation identity is retained and refuses projection
+  ---
+  duration_ms: 0.492695
+  type: 'test'
+  ...
+# Subtest: missing navigation response identity is retained and refuses projection
+ok 54 - missing navigation response identity is retained and refuses projection
+  ---
+  duration_ms: 0.402858
+  type: 'test'
+  ...
+# Subtest: target URL redirect is retained and refuses projection
+ok 55 - target URL redirect is retained and refuses projection
+  ---
+  duration_ms: 0.485559
+  type: 'test'
+  ...
+# Subtest: same-document navigation is retained and refuses projection
+ok 56 - same-document navigation is retained and refuses projection
+  ---
+  duration_ms: 0.435413
+  type: 'test'
+  ...
+# Subtest: blank lifecycle during pending target navigation is retained and refuses projection
+ok 57 - blank lifecycle during pending target navigation is retained and refuses projection
+  ---
+  duration_ms: 0.521814
+  type: 'test'
+  ...
+# Subtest: missing target load is retained and refuses projection
+ok 58 - missing target load is retained and refuses projection
+  ---
+  duration_ms: 0.603569
+  type: 'test'
+  ...
+# Subtest: missing detach observation is retained and refuses projection
+ok 59 - missing detach observation is retained and refuses projection
+  ---
+  duration_ms: 0.573408
+  type: 'test'
+  ...
+# Subtest: target event after detach is retained and refuses projection
+ok 60 - target event after detach is retained and refuses projection
+  ---
+  duration_ms: 0.53352
+  type: 'test'
+  ...
+# Subtest: attachment-before-response waiting has a finite ordinal bound
+ok 61 - attachment-before-response waiting has a finite ordinal bound
+  ---
+  duration_ms: 1.371239
+  type: 'test'
+  ...
+# Subtest: raw owned OPTIONS requests survive even though the public manager would discard them
+ok 62 - raw owned OPTIONS requests survive even though the public manager would discard them
+  ---
+  duration_ms: 0.611082
+  type: 'test'
+  ...
+# Subtest: worker remains raw and explicitly unsupported
+ok 63 - worker remains raw and explicitly unsupported
+  ---
+  duration_ms: 0.605368
+  type: 'test'
+  ...
+# Subtest: worker message remains raw and explicitly unsupported
+ok 64 - worker message remains raw and explicitly unsupported
+  ---
+  duration_ms: 0.527636
+  type: 'test'
+  ...
+# Subtest: WebSocket remains raw and explicitly unsupported
+ok 65 - WebSocket remains raw and explicitly unsupported
+  ---
+  duration_ms: 0.629401
+  type: 'test'
+  ...
+# Subtest: WebSocket bytes remains raw and explicitly unsupported
+ok 66 - WebSocket bytes remains raw and explicitly unsupported
+  ---
+  duration_ms: 0.564138
+  type: 'test'
+  ...
+# Subtest: a collection fault cannot be projected away by otherwise healthy events
+ok 67 - a collection fault cannot be projected away by otherwise healthy events
+  ---
+  duration_ms: 0.849729
+  type: 'test'
+  ...
+# Subtest: a forged snapshot cannot replace the collector loss latch
+ok 68 - a forged snapshot cannot replace the collector loss latch
+  ---
+  duration_ms: 0.480785
+  type: 'test'
+  ...
+# Subtest: a late callback invalidates projection of an earlier sealed snapshot
+ok 69 - a late callback invalidates projection of an earlier sealed snapshot
+  ---
+  duration_ms: 0.840872
+  type: 'test'
+  ...
+# Subtest: per-page event bound includes root target binding records
+ok 70 - per-page event bound includes root target binding records
+  ---
+  duration_ms: 57.732342
+  type: 'test'
+  ...
+# Subtest: per-page byte cap refuses complete retained messages without truncating their fields
+ok 71 - per-page byte cap refuses complete retained messages without truncating their fields
+  ---
+  duration_ms: 383.991188
+  type: 'test'
+  ...
+# Subtest: two pages with the same URL and raw request ID remain separate by session identity
+ok 72 - two pages with the same URL and raw request ID remain separate by session identity
+  ---
+  duration_ms: 3.853562
+  type: 'test'
+  ...
+# Subtest: unresolved attachment population is explicitly bounded
+ok 73 - unresolved attachment population is explicitly bounded
+  ---
+  duration_ms: 0.626779
+  type: 'test'
+  ...
+# Subtest: failed requests may terminate without an invented response
+ok 74 - failed requests may terminate without an invented response
+  ---
+  duration_ms: 0.622569
+  type: 'test'
+  ...
+# Subtest: duplicate top-level key cannot be lost through JSON.parse normalization
+ok 75 - duplicate top-level key cannot be lost through JSON.parse normalization
+  ---
+  duration_ms: 0.499736
+  type: 'test'
+  ...
+# Subtest: escaped duplicate key cannot be lost through JSON.parse normalization
+ok 76 - escaped duplicate key cannot be lost through JSON.parse normalization
+  ---
+  duration_ms: 0.590294
+  type: 'test'
+  ...
+# Subtest: duplicate nested key cannot be lost through JSON.parse normalization
+ok 77 - duplicate nested key cannot be lost through JSON.parse normalization
+  ---
+  duration_ms: 0.358986
+  type: 'test'
+  ...
+# Subtest: nonfinite JSON numeric conversion stays raw and cannot be projected as complete
+ok 78 - nonfinite JSON numeric conversion stays raw and cannot be projected as complete
+  ---
+  duration_ms: 0.512505
+  type: 'test'
+  ...
+# Subtest: equal keys in separate nested objects do not create a duplicate-key false alarm
+ok 79 - equal keys in separate nested objects do not create a duplicate-key false alarm
+  ---
+  duration_ms: 0.510139
+  type: 'test'
+  ...
+# Subtest: missing raw request URL cannot produce a complete lifetime
+ok 80 - missing raw request URL cannot produce a complete lifetime
+  ---
+  duration_ms: 0.827035
+  type: 'test'
+  ...
+# Subtest: missing raw request method cannot produce a complete lifetime
+ok 81 - missing raw request method cannot produce a complete lifetime
+  ---
+  duration_ms: 0.764287
+  type: 'test'
+  ...
+# Subtest: missing raw request cause cannot produce a complete lifetime
+ok 82 - missing raw request cause cannot produce a complete lifetime
+  ---
+  duration_ms: 0.469568
+  type: 'test'
+  ...
+# Subtest: wrong document request navigation ID cannot produce a complete lifetime
+ok 83 - wrong document request navigation ID cannot produce a complete lifetime
+  ---
+  duration_ms: 0.470673
+  type: 'test'
+  ...
+# Subtest: missing document request navigation ID cannot produce a complete lifetime
+ok 84 - missing document request navigation ID cannot produce a complete lifetime
+  ---
+  duration_ms: 0.344565
+  type: 'test'
+  ...
+# Subtest: missing response status cannot produce a complete lifetime
+ok 85 - missing response status cannot produce a complete lifetime
+  ---
+  duration_ms: 0.469054
+  type: 'test'
+  ...
+# Subtest: sink writer is captured once even when its owner replaces the method
+ok 86 - sink writer is captured once even when its owner replaces the method
+  ---
+  duration_ms: 0.362384
+  type: 'test'
+  ...
+# Subtest: sink and acknowledgment accessors are refused without getter side effects
+ok 87 - sink and acknowledgment accessors are refused without getter side effects
+  ---
+  duration_ms: 0.409751
+  type: 'test'
+  ...
+# Subtest: source identity receiving owns the admitted primitive values before the clock callback
+ok 88 - source identity receiving owns the admitted primitive values before the clock callback
+  ---
+  duration_ms: 0.167916
+  type: 'test'
+  ...
+# Subtest: projection refuses accessor-bearing command selection without invoking getters
+ok 89 - projection refuses accessor-bearing command selection without invoking getters
+  ---
+  duration_ms: 0.324956
+  type: 'test'
+  ...
+# Subtest: revision: an execution context on the observed live main frame remains complete
+ok 90 - revision: an execution context on the observed live main frame remains complete
+  ---
+  duration_ms: 0.49643
+  type: 'test'
+  ...
+# Subtest: revision: execution context with unknown frame is retained and refused
+ok 91 - revision: execution context with unknown frame is retained and refused
+  ---
+  duration_ms: 0.452276
+  type: 'test'
+  ...
+# Subtest: revision: execution context with missing auxData is retained and refused
+ok 92 - revision: execution context with missing auxData is retained and refused
+  ---
+  duration_ms: 0.458706
+  type: 'test'
+  ...
+# Subtest: revision: execution context with missing frame is retained and refused
+ok 93 - revision: execution context with missing frame is retained and refused
+  ---
+  duration_ms: 0.357947
+  type: 'test'
+  ...
+# Subtest: revision: execution context with nonobject auxData is retained and refused
+ok 94 - revision: execution context with nonobject auxData is retained and refused
+  ---
+  duration_ms: 0.625878
+  type: 'test'
+  ...
+# Subtest: revision: an execution context cannot reuse a detached main frame
+ok 95 - revision: an execution context cannot reuse a detached main frame
+  ---
+  duration_ms: 0.746864
+  type: 'test'
+  ...
+# Subtest: revision: a carried direct frame on a passive record must be observed
+ok 96 - revision: a carried direct frame on a passive record must be observed
+  ---
+  duration_ms: 0.903857
+  type: 'test'
+  ...
+# Subtest: revision: a passive carried direct frame retains its already supported owner
+ok 97 - revision: a passive carried direct frame retains its already supported owner
+  ---
+  duration_ms: 0.877736
+  type: 'test'
+  ...
+# Subtest: revision: outgoing worker traffic and its exact reply stay unsupported
+ok 98 - revision: outgoing worker traffic and its exact reply stay unsupported
+  ---
+  duration_ms: 0.749175
+  type: 'test'
+  ...
+# Subtest: revision: ordinary page commands retain their supported pairing
+ok 99 - revision: ordinary page commands retain their supported pairing
+  ---
+  duration_ms: 0.454637
+  type: 'test'
+  ...
+# Subtest: revision: 1 nested clock log call(s) keep raw entry order and latch failure
+ok 100 - revision: 1 nested clock log call(s) keep raw entry order and latch failure
+  ---
+  duration_ms: 0.67989
+  type: 'test'
+  ...
+# Subtest: revision: 2 nested clock log call(s) keep raw entry order and latch failure
+ok 101 - revision: 2 nested clock log call(s) keep raw entry order and latch failure
+  ---
+  duration_ms: 0.519967
+  type: 'test'
+  ...
+# Subtest: revision: clock reentry during persistence cannot restore clock or custody authority
+ok 102 - revision: clock reentry during persistence cannot restore clock or custody authority
+  ---
+  duration_ms: 1.138644
+  type: 'test'
+  ...
+# Subtest: revision: root absent session cannot conceal a worker operation
+ok 103 - revision: root absent session cannot conceal a worker operation
+  ---
+  duration_ms: 1.013068
+  type: 'test'
+  ...
+# Subtest: revision: root empty session cannot conceal a worker operation
+ok 104 - revision: root empty session cannot conceal a worker operation
+  ---
+  duration_ms: 0.7085
+  type: 'test'
+  ...
+1..104
+# tests 104
+# suites 0
+# pass 104
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2967.996313

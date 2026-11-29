@@ -1,0 +1,592 @@
+TAP version 13
+# Subtest: R3F-CT-01 two-argument calls preserve argument count, references, receiver and return value
+ok 1 - R3F-CT-01 two-argument calls preserve argument count, references, receiver and return value
+  ---
+  duration_ms: 2.855955
+  type: 'test'
+  ...
+# Subtest: R3F-CT-02 opaque object identity reaches the inner consumer without inspection, cloning or freezing
+ok 2 - R3F-CT-02 opaque object identity reaches the inner consumer without inspection, cloning or freezing
+  ---
+  duration_ms: 0.810161
+  type: 'test'
+  ...
+# Subtest: R3F-CT-03 a Symbol is forwarded by identity without imposing an object schema
+ok 3 - R3F-CT-03 a Symbol is forwarded by identity without imposing an object schema
+  ---
+  duration_ms: 0.687277
+  type: 'test'
+  ...
+# Subtest: R3F-CT-04 omitted third argument stays omitted; explicit undefined and null stay present
+ok 4 - R3F-CT-04 omitted third argument stays omitted; explicit undefined and null stay present
+  ---
+  duration_ms: 0.789142
+  type: 'test'
+  ...
+# Subtest: R3F-CT-05 existing presentation and adoption complete before the inner compose
+ok 5 - R3F-CT-05 existing presentation and adoption complete before the inner compose
+  ---
+  duration_ms: 1.042668
+  type: 'test'
+  ...
+# Subtest: R3F-CT-06 throwing inner consumer preserves exact thrown value (two arguments)
+ok 6 - R3F-CT-06 throwing inner consumer preserves exact thrown value (two arguments)
+  ---
+  duration_ms: 2.317939
+  type: 'test'
+  ...
+# Subtest: R3F-CT-06 throwing inner consumer preserves exact thrown value (third argument)
+ok 7 - R3F-CT-06 throwing inner consumer preserves exact thrown value (third argument)
+  ---
+  duration_ms: 1.469054
+  type: 'test'
+  ...
+# Subtest: R3F-CT-07 a throwing presenter still prevents inner composition and propagates unchanged
+ok 8 - R3F-CT-07 a throwing presenter still prevents inner composition and propagates unchanged
+  ---
+  duration_ms: 5.080705
+  type: 'test'
+  ...
+# Subtest: R3F-CT-08 retirement still skips presentation, refuses adoption, disposes once and delegates inner compose
+ok 9 - R3F-CT-08 retirement still skips presentation, refuses adoption, disposes once and delegates inner compose
+  ---
+  duration_ms: 1.317216
+  type: 'test'
+  ...
+# Subtest: R3F-CT-09 actual runtime resume adopts the successor before composition (two arguments)
+ok 10 - R3F-CT-09 actual runtime resume adopts the successor before composition (two arguments)
+  ---
+  duration_ms: 334.12251
+  type: 'test'
+  ...
+# Subtest: R3F-CT-09 actual runtime resume adopts the successor before composition (third argument)
+ok 11 - R3F-CT-09 actual runtime resume adopts the successor before composition (third argument)
+  ---
+  duration_ms: 278.245887
+  type: 'test'
+  ...
+# Subtest: R3F-CT-10 actual runtime repeated observe leaves a queued preview unadopted; production read still adopts once
+ok 12 - R3F-CT-10 actual runtime repeated observe leaves a queued preview unadopted; production read still adopts once
+  ---
+  duration_ms: 275.217849
+  type: 'test'
+  ...
+# Subtest: O17 observeComposition forwards exact calls without presentation on a live handle
+ok 13 - O17 observeComposition forwards exact calls without presentation on a live handle
+  ---
+  duration_ms: 2.443439
+  type: 'test'
+  ...
+# Subtest: O17 withdrawComposition forwards exact calls without presentation on a live handle
+ok 14 - O17 withdrawComposition forwards exact calls without presentation on a live handle
+  ---
+  duration_ms: 0.996957
+  type: 'test'
+  ...
+# Subtest: O17 retireComposition forwards exact calls without presentation on a live handle
+ok 15 - O17 retireComposition forwards exact calls without presentation on a live handle
+  ---
+  duration_ms: 1.019701
+  type: 'test'
+  ...
+# Subtest: O17 observeComposition forwards exact calls without presentation on a retired handle
+ok 16 - O17 observeComposition forwards exact calls without presentation on a retired handle
+  ---
+  duration_ms: 0.703399
+  type: 'test'
+  ...
+# Subtest: O17 withdrawComposition forwards exact calls without presentation on a retired handle
+ok 17 - O17 withdrawComposition forwards exact calls without presentation on a retired handle
+  ---
+  duration_ms: 0.942675
+  type: 'test'
+  ...
+# Subtest: O17 retireComposition forwards exact calls without presentation on a retired handle
+ok 18 - O17 retireComposition forwards exact calls without presentation on a retired handle
+  ---
+  duration_ms: 0.581474
+  type: 'test'
+  ...
+# Subtest: only the omitted argument reaches the live surface through the actual wrapper
+ok 19 - only the omitted argument reaches the live surface through the actual wrapper
+  ---
+  duration_ms: 767.939108
+  type: 'test'
+  ...
+# Subtest: healthy commit guards placement, both resizes, pixels and each style separately
+ok 20 - healthy commit guards placement, both resizes, pixels and each style separately
+  ---
+  duration_ms: 771.121096
+  type: 'test'
+  ...
+# Subtest: expiry during bounds stops the remaining Moon effects
+ok 21 - expiry during bounds stops the remaining Moon effects
+  ---
+  duration_ms: 808.064069
+  type: 'test'
+  ...
+# Subtest: expiry during placement stops the remaining Moon effects
+ok 22 - expiry during placement stops the remaining Moon effects
+  ---
+  duration_ms: 769.795626
+  type: 'test'
+  ...
+# Subtest: expiry during width stops the remaining Moon effects
+ok 23 - expiry during width stops the remaining Moon effects
+  ---
+  duration_ms: 817.00324
+  type: 'test'
+  ...
+# Subtest: expiry during height stops the remaining Moon effects
+ok 24 - expiry during height stops the remaining Moon effects
+  ---
+  duration_ms: 690.299221
+  type: 'test'
+  ...
+# Subtest: expiry during pixels stops the remaining Moon effects
+ok 25 - expiry during pixels stops the remaining Moon effects
+  ---
+  duration_ms: 695.813516
+  type: 'test'
+  ...
+# Subtest: expiry during left stops the remaining Moon effects
+ok 26 - expiry during left stops the remaining Moon effects
+  ---
+  duration_ms: 781.141067
+  type: 'test'
+  ...
+# Subtest: expiry during top stops the remaining Moon effects
+ok 27 - expiry during top stops the remaining Moon effects
+  ---
+  duration_ms: 698.171612
+  type: 'test'
+  ...
+# Subtest: expiry during width-css stops the remaining Moon effects
+ok 28 - expiry during width-css stops the remaining Moon effects
+  ---
+  duration_ms: 705.261236
+  type: 'test'
+  ...
+# Subtest: expiry during height-css stops the remaining Moon effects
+ok 29 - expiry during height-css stops the remaining Moon effects
+  ---
+  duration_ms: 680.995455
+  type: 'test'
+  ...
+# Subtest: expiry during visibility stops the remaining Moon effects
+ok 30 - expiry during visibility stops the remaining Moon effects
+  ---
+  duration_ms: 677.084481
+  type: 'test'
+  ...
+# Subtest: refused, malformed and throwing authorizations consume their stages
+ok 31 - refused, malformed and throwing authorizations consume their stages
+  ---
+  duration_ms: 701.174669
+  type: 'test'
+  ...
+# Subtest: a cache hit needs live parent authority and a stable visible owner
+ok 32 - a cache hit needs live parent authority and a stable visible owner
+  ---
+  duration_ms: 787.775197
+  type: 'test'
+  ...
+# Subtest: exception after pixel damage requires an actual predecessor repaint
+ok 33 - exception after pixel damage requires an actual predecessor repaint
+  ---
+  duration_ms: 750.227058
+  type: 'test'
+  ...
+# Subtest: postguard after pixel damage requires an actual predecessor repaint
+ok 34 - postguard after pixel damage requires an actual predecessor repaint
+  ---
+  duration_ms: 788.872756
+  type: 'test'
+  ...
+# Subtest: replacing raster width invalidates a prepared stage and its cached pixels
+ok 35 - replacing raster width invalidates a prepared stage and its cached pixels
+  ---
+  duration_ms: 1068.793948
+  type: 'test'
+  ...
+# Subtest: replacing raster height invalidates a prepared stage and its cached pixels
+ok 36 - replacing raster height invalidates a prepared stage and its cached pixels
+  ---
+  duration_ms: 849.53798
+  type: 'test'
+  ...
+# Subtest: replacing raster effectiveExposure invalidates a prepared stage and its cached pixels
+ok 37 - replacing raster effectiveExposure invalidates a prepared stage and its cached pixels
+  ---
+  duration_ms: 834.620434
+  type: 'test'
+  ...
+# Subtest: replacing raster skyBackgroundLinear invalidates a prepared stage and its cached pixels
+ok 38 - replacing raster skyBackgroundLinear invalidates a prepared stage and its cached pixels
+  ---
+  duration_ms: 764.494181
+  type: 'test'
+  ...
+# Subtest: replacing raster backgroundLinear invalidates a prepared stage and its cached pixels
+ok 39 - replacing raster backgroundLinear invalidates a prepared stage and its cached pixels
+  ---
+  duration_ms: 749.961558
+  type: 'test'
+  ...
+# Subtest: replacing raster stellarLinear invalidates a prepared stage and its cached pixels
+ok 40 - replacing raster stellarLinear invalidates a prepared stage and its cached pixels
+  ---
+  duration_ms: 701.512808
+  type: 'test'
+  ...
+# Subtest: replacing raster diffusePhysicalLinear invalidates a prepared stage and its cached pixels
+ok 41 - replacing raster diffusePhysicalLinear invalidates a prepared stage and its cached pixels
+  ---
+  duration_ms: 762.976985
+  type: 'test'
+  ...
+# Subtest: unavailable binds the original clock, admission, presentation and lifetime in the actual runtime
+ok 42 - unavailable binds the original clock, admission, presentation and lifetime in the actual runtime
+  ---
+  duration_ms: 4.952879
+  type: 'test'
+  ...
+# Subtest: native binds the original clock, admission, presentation and lifetime in the actual runtime
+ok 43 - native binds the original clock, admission, presentation and lifetime in the actual runtime
+  ---
+  duration_ms: 636.120264
+  type: 'test'
+  ...
+# Subtest: detail binds the original clock, admission, presentation and lifetime in the actual runtime
+ok 44 - detail binds the original clock, admission, presentation and lifetime in the actual runtime
+  ---
+  duration_ms: 623.336348
+  type: 'test'
+  ...
+# Subtest: queued preview is observed without adoption and is settled once by acting capture
+ok 45 - queued preview is observed without adoption and is settled once by acting capture
+  ---
+  duration_ms: 1308.811192
+  type: 'test'
+  ...
+# Subtest: a refused first effect leaves the still-owned predecessor cache available
+ok 46 - a refused first effect leaves the still-owned predecessor cache available
+  ---
+  duration_ms: 691.297735
+  type: 'test'
+  ...
+# Subtest: a guard cannot claim a completed write without calling its effect synchronously
+ok 47 - a guard cannot claim a completed write without calling its effect synchronously
+  ---
+  duration_ms: 699.394888
+  type: 'test'
+  ...
+# Subtest: local lunar validity is observed again between individually authorized effects
+ok 48 - local lunar validity is observed again between individually authorized effects
+  ---
+  duration_ms: 769.47636
+  type: 'test'
+  ...
+# Subtest: commit captures the original write method once and keeps its receiver
+ok 49 - commit captures the original write method once and keeps its receiver
+  ---
+  duration_ms: 692.425274
+  type: 'test'
+  ...
+# Subtest: native capture binds blended pixels when publication keeps up stable
+ok 50 - native capture binds blended pixels when publication keeps up stable
+  ---
+  duration_ms: 676.187263
+  type: 'test'
+  ...
+# Subtest: native capture binds blended pixels when publication changes up
+ok 51 - native capture binds blended pixels when publication changes up
+  ---
+  duration_ms: 739.957964
+  type: 'test'
+  ...
+# Subtest: native capture binds blended pixels after a subsequent publication
+ok 52 - native capture binds blended pixels after a subsequent publication
+  ---
+  duration_ms: 721.486693
+  type: 'test'
+  ...
+# Subtest: O01 unknown keys are a frozen, effect-free all-false observation
+ok 53 - O01 unknown keys are a frozen, effect-free all-false observation
+  ---
+  duration_ms: 616.453246
+  type: 'test'
+  ...
+# Subtest: O02 preparation is known but unowned; only an entered actual commit claims output
+ok 54 - O02 preparation is known but unowned; only an entered actual commit claims output
+  ---
+  duration_ms: 731.989507
+  type: 'test'
+  ...
+# Subtest: O03 expired exact ownership can hide without source, clock, layout or runtime reads
+ok 55 - O03 expired exact ownership can hide without source, clock, layout or runtime reads
+  ---
+  duration_ms: 671.15796
+  type: 'test'
+  ...
+# Subtest: O04 withdrawal captures withdraw once with its receiver and never falls back to expired write
+ok 56 - O04 withdrawal captures withdraw once with its receiver and never falls back to expired write
+  ---
+  duration_ms: 668.216637
+  type: 'test'
+  ...
+# Subtest: O05 placement throw retains the entered exact owner for later cleanup
+ok 57 - O05 placement throw retains the entered exact owner for later cleanup
+  ---
+  duration_ms: 725.480713
+  type: 'test'
+  ...
+# Subtest: O05 pixels throw retains the entered exact owner for later cleanup
+ok 58 - O05 pixels throw retains the entered exact owner for later cleanup
+  ---
+  duration_ms: 700.606013
+  type: 'test'
+  ...
+# Subtest: O05 visibility throw retains the entered exact owner for later cleanup
+ok 59 - O05 visibility throw retains the entered exact owner for later cleanup
+  ---
+  duration_ms: 704.847396
+  type: 'test'
+  ...
+# Subtest: O06 equal cached pixels transfer exact custody to a fresh selection without a visible write
+ok 60 - O06 equal cached pixels transfer exact custody to a fresh selection without a visible write
+  ---
+  duration_ms: 712.049765
+  type: 'test'
+  ...
+# Subtest: O07 cache refusal keeps A; failed postguard attributes incomplete untouched B and permits original A restoration
+ok 61 - O07 cache refusal keeps A; failed postguard attributes incomplete untouched B and permits original A restoration
+  ---
+  duration_ms: 695.08525
+  type: 'test'
+  ...
+# Subtest: O08 completed preview-to-refined retirement preserves successor output and epoch
+ok 62 - O08 completed preview-to-refined retirement preserves successor output and epoch
+  ---
+  duration_ms: 778.317084
+  type: 'test'
+  ...
+# Subtest: O08 completed same-renderer retirement preserves successor output and epoch
+ok 63 - O08 completed same-renderer retirement preserves successor output and epoch
+  ---
+  duration_ms: 693.417936
+  type: 'test'
+  ...
+# Subtest: O09 native retirement uses explicit null from the fixed outer receipt
+ok 64 - O09 native retirement uses explicit null from the fixed outer receipt
+  ---
+  duration_ms: 724.117005
+  type: 'test'
+  ...
+# Subtest: O09 unavailable retirement uses explicit null from the fixed outer receipt
+ok 65 - O09 unavailable retirement uses explicit null from the fixed outer receipt
+  ---
+  duration_ms: 715.204115
+  type: 'test'
+  ...
+# Subtest: O10 stale A cleanup and wrong detail successor cannot hide B
+ok 66 - O10 stale A cleanup and wrong detail successor cannot hide B
+  ---
+  duration_ms: 705.485765
+  type: 'test'
+  ...
+# Subtest: O11 a prepared or partial successor cannot certify detail retirement
+ok 67 - O11 a prepared or partial successor cannot certify detail retirement
+  ---
+  duration_ms: 705.893919
+  type: 'test'
+  ...
+# Subtest: O12 withdraw rejects retained/malformed callbacks and preserves exact thrown values
+ok 68 - O12 withdraw rejects retained/malformed callbacks and preserves exact thrown values
+  ---
+  duration_ms: 709.247079
+  type: 'test'
+  ...
+# Subtest: O12 retire rejects retained/malformed callbacks and preserves exact thrown values
+ok 69 - O12 retire rejects retained/malformed callbacks and preserves exact thrown values
+  ---
+  duration_ms: 694.49423
+  type: 'test'
+  ...
+# Subtest: O13 withdraw false postguard retains incomplete custody and invalidates the old cache
+ok 70 - O13 withdraw false postguard retains incomplete custody and invalidates the old cache
+  ---
+  duration_ms: 726.743933
+  type: 'test'
+  ...
+# Subtest: O13 retire false postguard retains incomplete custody and invalidates the old cache
+ok 71 - O13 retire false postguard retains incomplete custody and invalidates the old cache
+  ---
+  duration_ms: 709.360006
+  type: 'test'
+  ...
+# Subtest: O14 a throwing owned hide excludes nested selected commit and cleanup without releasing custody
+ok 72 - O14 a throwing owned hide excludes nested selected commit and cleanup without releasing custody
+  ---
+  duration_ms: 691.694625
+  type: 'test'
+  ...
+# Subtest: O15 getter reentry protects newer selections and same-selection fresh attempts
+ok 73 - O15 getter reentry protects newer selections and same-selection fresh attempts
+  ---
+  duration_ms: 697.787424
+  type: 'test'
+  ...
+# Subtest: O15 body reentry protects newer selections and same-selection fresh attempts
+ok 74 - O15 body reentry protects newer selections and same-selection fresh attempts
+  ---
+  duration_ms: 755.704216
+  type: 'test'
+  ...
+# Subtest: O16 adoption keeps cleanup custody; global clear releases only after a successful hide; legacy writes acquire distinct custody
+ok 75 - O16 adoption keeps cleanup custody; global clear releases only after a successful hide; legacy writes acquire distinct custody
+  ---
+  duration_ms: 824.214464
+  type: 'test'
+  ...
+# Subtest: O17 ordinary disposal retires the old output while its captured observation and cleanup remain usable
+ok 76 - O17 ordinary disposal retires the old output while its captured observation and cleanup remain usable
+  ---
+  duration_ms: 1398.003021
+  type: 'test'
+  ...
+# Subtest: O18 original eligible restoration obtains fresh ownership without renewing an expired predecessor
+ok 77 - O18 original eligible restoration obtains fresh ownership without renewing an expired predecessor
+  ---
+  duration_ms: 717.416422
+  type: 'test'
+  ...
+# Subtest: O19 clear inside an entered visibility setter retains the output that reappears on unwind
+ok 78 - O19 clear inside an entered visibility setter retains the output that reappears on unwind
+  ---
+  duration_ms: 747.952171
+  type: 'test'
+  ...
+# Subtest: O20 entered adopt revokes publication without erasing residual custody
+ok 79 - O20 entered adopt revokes publication without erasing residual custody
+  ---
+  duration_ms: 701.41989
+  type: 'test'
+  ...
+# Subtest: O20 entered dispose revokes publication without erasing residual custody
+ok 80 - O20 entered dispose revokes publication without erasing residual custody
+  ---
+  duration_ms: 704.054697
+  type: 'test'
+  ...
+# Subtest: O20 entered dispose-throw revokes publication without erasing residual custody
+ok 81 - O20 entered dispose-throw revokes publication without erasing residual custody
+  ---
+  duration_ms: 697.389525
+  type: 'test'
+  ...
+# Subtest: O20 entered adopt-clear-throw revokes publication without erasing residual custody
+ok 82 - O20 entered adopt-clear-throw revokes publication without erasing residual custody
+  ---
+  duration_ms: 680.152155
+  type: 'test'
+  ...
+# Subtest: O21 legacy inside selected pixels is inert and cannot publish a cache over the resumed selected bytes
+ok 83 - O21 legacy inside selected pixels is inert and cannot publish a cache over the resumed selected bytes
+  ---
+  duration_ms: 703.266957
+  type: 'test'
+  ...
+# Subtest: O22 legacy effects exclude selected, cleanup and another legacy mutation until unwind
+ok 84 - O22 legacy effects exclude selected, cleanup and another legacy mutation until unwind
+  ---
+  duration_ms: 786.851867
+  type: 'test'
+  ...
+# Subtest: O23 withdraw hide success excludes nested legacy output
+ok 85 - O23 withdraw hide success excludes nested legacy output
+  ---
+  duration_ms: 765.083062
+  type: 'test'
+  ...
+# Subtest: O23 withdraw hide throw excludes nested legacy output
+ok 86 - O23 withdraw hide throw excludes nested legacy output
+  ---
+  duration_ms: 757.73211
+  type: 'test'
+  ...
+# Subtest: O23 retire hide success excludes nested legacy output
+ok 87 - O23 retire hide success excludes nested legacy output
+  ---
+  duration_ms: 793.148715
+  type: 'test'
+  ...
+# Subtest: O23 retire hide throw excludes nested legacy output
+ok 88 - O23 retire hide throw excludes nested legacy output
+  ---
+  duration_ms: 823.013453
+  type: 'test'
+  ...
+# Subtest: O24 fresh legacy identity detects L2 installed during selected control getter
+ok 89 - O24 fresh legacy identity detects L2 installed during selected control getter
+  ---
+  duration_ms: 787.768661
+  type: 'test'
+  ...
+# Subtest: O24 fresh legacy identity detects L2 installed during selected control body
+ok 90 - O24 fresh legacy identity detects L2 installed during selected control body
+  ---
+  duration_ms: 743.778395
+  type: 'test'
+  ...
+# Subtest: O25 selected final timing reentry cannot overwrite completed successor metadata or clearFor label
+ok 91 - O25 selected final timing reentry cannot overwrite completed successor metadata or clearFor label
+  ---
+  duration_ms: 782.762927
+  type: 'test'
+  ...
+# Subtest: O25 legacy final timing reentry cannot overwrite completed successor metadata or clearFor label
+ok 92 - O25 legacy final timing reentry cannot overwrite completed successor metadata or clearFor label
+  ---
+  duration_ms: 890.041469
+  type: 'test'
+  ...
+# Subtest: O26 final timing clear prevents stale publication metadata and completion
+ok 93 - O26 final timing clear prevents stale publication metadata and completion
+  ---
+  duration_ms: 879.109066
+  type: 'test'
+  ...
+# Subtest: O26 final timing adopt prevents stale publication metadata and completion
+ok 94 - O26 final timing adopt prevents stale publication metadata and completion
+  ---
+  duration_ms: 981.609938
+  type: 'test'
+  ...
+# Subtest: O26 final timing dispose prevents stale publication metadata and completion
+ok 95 - O26 final timing dispose prevents stale publication metadata and completion
+  ---
+  duration_ms: 787.696948
+  type: 'test'
+  ...
+# Subtest: O27 final timing throw precedes every publication assignment and preserves exact exception identity
+ok 96 - O27 final timing throw precedes every publication assignment and preserves exact exception identity
+  ---
+  duration_ms: 754.883268
+  type: 'test'
+  ...
+# Subtest: O27 publication uses captured mode without a late caller preview getter
+ok 97 - O27 publication uses captured mode without a late caller preview getter
+  ---
+  duration_ms: 761.517595
+  type: 'test'
+  ...
+1..97
+# tests 97
+# suites 0
+# pass 97
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 60458.8936

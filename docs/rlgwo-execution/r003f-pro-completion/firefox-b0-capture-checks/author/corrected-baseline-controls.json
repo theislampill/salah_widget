@@ -1,0 +1,51 @@
+[
+  {
+    "name": "original-oracle-corrected",
+    "argv": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-concurrency=1",
+      "--test-name-pattern=^original oracle:",
+      "tests/r003f-b0-capture-checks.test.cjs"
+    ],
+    "externalTimeoutSeconds": 60,
+    "exitCode": 0,
+    "elapsedSeconds": 0.466,
+    "counts": {
+      "tests": 46,
+      "pass": 46,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "log": ".evidence/original-oracle-corrected.tap",
+    "logBytes": 9207,
+    "logSha256": "b9c9cca0920f718a99357a1aba5d59ca93da840561e8824ee6cee405d1c3f2be"
+  },
+  {
+    "name": "checks-availability-red-corrected",
+    "argv": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-concurrency=1",
+      "tests/r003f-b0-capture-checks.test.cjs"
+    ],
+    "externalTimeoutSeconds": 60,
+    "exitCode": 1,
+    "elapsedSeconds": 0.418,
+    "counts": {
+      "tests": 130,
+      "pass": 46,
+      "fail": 84,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "log": ".evidence/checks-availability-red-corrected.tap",
+    "logBytes": 119413,
+    "logSha256": "1fffc22c75b7d33015ecf89cd844c705fd5a43fb9860a5de4e09fe4ebed21bc5"
+  }
+]

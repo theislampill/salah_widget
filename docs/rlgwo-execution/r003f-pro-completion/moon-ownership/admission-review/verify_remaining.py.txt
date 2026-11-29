@@ -1,0 +1,51 @@
+"""Close the reviewer's unhandled json-lines protocol; retained first receipt stays GAP.
+Only standard-library byte/JSON reads. No candidate program is executed.
+"""
+from pathlib import Path
+import datetime, hashlib, json
+
+H=Path(__file__).resolve().parent; P=H.parent/'moon-ownership-admission'; W=Path('<ownership-build>')
+def sha(b):return hashlib.sha256(b).hexdigest()
+def ident(p):
+    n=p.stat().st_size;h=hashlib.sha256()
+    with p.open('rb') as f:
+        for b in iter(lambda:f.read(1048576),b''):h.update(b)
+    return {'bytes':n,'sha256':h.hexdigest()}
+def j(p):return json.loads(p.read_bytes())
+r={'schema':'R003F/independent-moon-admission-protocol-closure/1','startedAt':datetime.datetime.now(datetime.timezone.utc).isoformat(),'checks':[]}
+def ck(n,v,d=None):r['checks'].append({'name':n,'pass':bool(v),'detail':d})
+prior=j(H/'receiving-checks.json');p=j(P/'packet-bindings.json')
+ck('retained first receiver receipt exact',ident(H/'receiving-checks.json')=={'bytes':79249,'sha256':'9a4c2d92f378a4059d8ac3318ebde350b7a510428a9b20ddf3c3470cec67bd83'})
+ck('first receiver only gap is its unhandled json-lines protocol',prior['status']=='GAP' and prior['passed']==443 and prior['failed']==1 and [c for c in prior['checks'] if not c['pass']]==[{'name':'known protocol registered/rlgwo-docs-contract','pass':False,'detail':'json-lines'}] and 'instrumentException' not in prior)
+lines=(P/'registered/rlgwo-docs-contract.log').read_text().splitlines();parsed=[json.loads(l) for l in lines]
+cases=parsed[:-1];terminal=parsed[-1];s=terminal['summary'];selected=[x for x in s['selectedLedger'] if x.get('status')=='SELECTED']
+ck('72 actual JSON lines and 71 distinct named PASS cases',len(lines)==72 and len(cases)==71 and len({c['name'] for c in cases})==71 and all(c['status']=='PASS' for c in cases))
+ck('actual complete terminal denominator',s['cases']==s['passed']==71 and s['reused']==s['failed']==0)
+ck('all selected case names actually occur in exact order',[c['name'] for c in cases]==[c['name'] for c in selected])
+c=next(c for c in j(P/'registered/results.json')['commands'] if c['name']=='rlgwo-docs-contract')
+ck('runner classification matches complete actual case stream',c['output']['format']=='json-lines' and c['status']==c['output']['status']=='PASS' and c['exitCode']==0 and c['counts']=={'passCases':71,'failCases':0,'notExecutedCases':0} and [x['name'] for x in c['output']['cases']]==[x['name'] for x in cases] and all(x['state']=='pass' for x in c['output']['cases']))
+ck('docs scope remains source-and-docs browser NOT_RUN',s['scope']=='source-and-docs' and s['browser']=='NOT_RUN' and s['network']=='intercepted, no transmission' and s['docsSource']==str(W))
+ck('docs fixture digest binds actual consumer',ident(W/'tests/rlgwo-docs-contract.cjs')['sha256']==terminal['fixtureSha256'])
+for n,h in terminal['sha256'].items():ck('actual docs/source binding '+n,ident(W/n)['sha256']==h)
+source=H.parent/'moon-ownership-source-review'
+bindings={
+ 'packet-integrity.json':(58153,'41f92ea4395f01e3deeb2b0c09871016e6ae006286793c2451ef0055d4855d1e'),
+ 'final-verification.json':(4699,'966841382e082b4f59b8c1f8526f5f83b69de055931af4a6c9a0a627485c81b3'),
+ 'focused-run.json':(2125,'98465540db34ca70fcc349d2cefbe2f170e005ad3405edf3b657b52274276da1'),
+ 'focused-run.tap':(22331,'e60df14945de1f1c0740c8875522ea2092862be2d91b50506dbef8aa61d0a716'),
+ 'independent-probes.cjs':(8374,'fc3cd95e1af6e20deac4d30bfa82a833b139115a21165a7e3a8baa5ceb7f1d2f'),
+ 'independent-probes-run.json':(3042,'3fbbfb674986d02a334192b6d3c3e094f05b1aeb9159a41466001abd50832777'),
+ 'independent-probes-run.tap':(3959,'183b30a17ce5879ed6e52ac1e6a367244f17e6d30c1da0f3e6484b63ae5208d3')}
+for n,(b,h) in bindings.items():ck('source review actual report-bound evidence '+n,ident(source/n)=={'bytes':b,'sha256':h})
+for n,v in p['evidence'].items():ck('closing frozen admission '+n,ident(P/n)=={k:v[k] for k in ('bytes','sha256')})
+ck('closing packet exact',ident(P/'packet-bindings.json')=={'bytes':25696,'sha256':'4a6a93de0245a6932b986126125e48c559944aed14c9bab0f7e51e7b324890cf'})
+for row in p['files']:ck('closing frozen postimage '+row['path'],ident(W/row['path'])=={k:row['after'][k] for k in ('bytes','sha256')})
+gd=Path(prior['metadataAfter']['gitDir'])
+for k,path in [('HEAD',gd/'HEAD'),('index',gd/'index'),('pointer',W/'.git')]:ck('closing actual metadata unchanged '+k,ident(path)=={n:prior['metadataAfter'][k][n] for n in ('bytes','sha256')})
+ck('closing retained source review exact',ident(H.parent/'moon-ownership-source-review.md')=={'bytes':21354,'sha256':'d895a14ec691cb9c100a736596c05fcf327bac8f24d5a8237322f9be17036270'})
+r['retainedFirstReceiver']={'path':'receiving-checks.json',**ident(H/'receiving-checks.json')};r['reviewerPrograms']={p.name:ident(p) for p in [H/'verify_receiving.py',H/'verify_remaining.py']};r['caseNames']=[c['name'] for c in cases]
+r['passed']=sum(c['pass'] for c in r['checks']);r['failed']=sum(not c['pass'] for c in r['checks']);r['status']='PASS' if r['failed']==0 else 'GAP';r['finishedAt']=datetime.datetime.now(datetime.timezone.utc).isoformat()
+target=H/'protocol-closure.json'
+if target.exists():raise RuntimeError('Do not overwrite a prior receipt')
+target.write_text(json.dumps(r,indent=2)+'\n')
+print(json.dumps({'status':r['status'],'passed':r['passed'],'failed':r['failed'],'failures':[c for c in r['checks'] if not c['pass']],'receipt':ident(target)}))

@@ -1,0 +1,334 @@
+{
+  "schema": "R003F/moon-ownership-source-packet/1",
+  "state": "FINAL_AUTHOR_PACKET_PENDING_INDEPENDENT_SOURCE_REVIEW",
+  "plan": {
+    "bytes": 49454,
+    "sha256": "badc6805f196962bef10832b1535ec23240b53535f0d0f82b3800609c7980741"
+  },
+  "bindings": {
+    "bytes": 15942,
+    "sha256": "4c0c6d4d309752518c2fad27f45daf6268a8dc9793a3713bb79eb2af5243e407"
+  },
+  "files": [
+    {
+      "path": "moon/src/moon-detail.mjs",
+      "before": {
+        "bytes": 20418,
+        "sha256": "ba6ac7883ead37163cfb5fe8ab5619469b710ae7384b8cdac609b98cc7c9239d",
+        "gitBlob": "8487ad18d72c6191a52976010186d699231d0b34"
+      },
+      "after": {
+        "bytes": 26358,
+        "sha256": "721a654f8386a730679fcdb84dd86f67a777cd739725a4040e212a5f3ea212c2",
+        "gitBlob": "26d8c9ce9718bf7552b6f2872ee26a2b72ca2e97"
+      }
+    },
+    {
+      "path": "moon/src/moon-native.mjs",
+      "before": {
+        "bytes": 46347,
+        "sha256": "7924e69fa47b78180cef343e0d5330d2937b475c0aed36bb995e1a111ccd8845",
+        "gitBlob": "eac518e0a3b152b6e6168882e3bbdb7cc7307d66"
+      },
+      "after": {
+        "bytes": 46657,
+        "sha256": "f952d237d5a23366f8d44510e11727a5ad493f865150f6b91a1620b22b2cb518",
+        "gitBlob": "35da69b42a324a021d7c2266e5d34b7aa9b767f8"
+      }
+    },
+    {
+      "path": "moon/tests/r003f-composition.test.cjs",
+      "before": {
+        "bytes": 17474,
+        "sha256": "094a6adbc1dd1fb2da03955d6c2c2f6552af70b417332574a5e8161285f36df8",
+        "gitBlob": "edda393b12aa791da23e657ece66ee7955208662"
+      },
+      "after": {
+        "bytes": 45725,
+        "sha256": "b01bacdcf165350ace731b90bef0866abf098b8a4f894e414f7e32565347fc82",
+        "gitBlob": "58385b4fe91ecbb679ed003d14562f2a75f6b4bf"
+      }
+    },
+    {
+      "path": "moon/tests/r003f-compose-transport.test.cjs",
+      "before": {
+        "bytes": 9509,
+        "sha256": "655eeafbe75d95633bf9dacf788d900057ad98ddae07bea20f65a3f099f7238d",
+        "gitBlob": "1a2481192310d96e679891a8d6d194970d6a830e"
+      },
+      "after": {
+        "bytes": 11221,
+        "sha256": "3954d33961a549f7408ed55cd6d0e1fc573a3e3a44d45764f8c3db468da7847a",
+        "gitBlob": "9bf449280ede0d10220632d9bfa284e8e1b5374b"
+      }
+    }
+  ],
+  "protectedSpans": [
+    {
+      "name": "protectedWrapper",
+      "path": "moon/src/moon-native.mjs",
+      "bytes": 185,
+      "sha256": "65dddfd988a4bd0d9e1f4f5ba7e1c9b065212dccffee53f74a7cbb45cc7a703f",
+      "startByteBefore": 33275,
+      "startByteAfter": 33275,
+      "byteIdentical": true
+    },
+    {
+      "name": "protectedNativeCapture",
+      "path": "moon/src/moon-native.mjs",
+      "bytes": 3850,
+      "sha256": "6ff362b6ef00b6c7837699619ba580147c249b2ba6fa531d9baad88c4cf6bc7a",
+      "startByteBefore": 33462,
+      "startByteAfter": 33462,
+      "byteIdentical": true
+    }
+  ],
+  "patch": {
+    "path": "evidence/moon-ownership.patch",
+    "bytes": 50875,
+    "sha256": "e5a69bcdb8ce1f7c533136cb724d2db0ef0402830355f8b8a82b1cbcc0152591",
+    "gitBlob": "fc5041ae8574fafde6218abfd7633d4829d320da"
+  },
+  "report": {
+    "path": "evidence/REPORT.md",
+    "bytes": 14854,
+    "sha256": "7e4c64fb86c5c50c801d42eba53432b93a5e5b609b23dcedd47511ad2b72628f",
+    "gitBlob": "c22cb8c4cfeab81d85b9509c91700e23766606bc"
+  },
+  "selfCheck": {
+    "path": "evidence/self-check.json",
+    "bytes": 4362,
+    "sha256": "12bb2a1c1b767d5e54b6de69dd7cc24f4a9b2f683b30527a348655d72c091a71",
+    "gitBlob": "e7f8d52bfe24898ba5a492a858d40c431c832bdd"
+  },
+  "receipts": [
+    {
+      "name": "smoke-a",
+      "argv": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "--test-concurrency=1",
+        "moon/tests/r003f-composition.test.cjs",
+        "moon/tests/r003f-compose-transport.test.cjs"
+      ],
+      "environment": {},
+      "timeoutSeconds": 120,
+      "exitCode": 0,
+      "timedOut": false,
+      "elapsedSeconds": 27.19481568899937,
+      "summary": [
+        "# tests 46",
+        "# pass 46",
+        "# fail 0",
+        "# cancelled 0",
+        "# skipped 0",
+        "# todo 0"
+      ],
+      "receipt": {
+        "bytes": 1838,
+        "sha256": "4c91ee3fc1e785f3adf9ebff623462d6d3a36e636a4f4550c33247ce1bb5a181",
+        "gitBlob": "74cd2ff05b2cb397ab3c6774273e7fb002d866fd"
+      },
+      "tap": {
+        "bytes": 10411,
+        "sha256": "e3dee07b39f463ff96d2ca1c48f280e383b85fafc3eebc0929d240ffee17fcc3",
+        "gitBlob": "834be0267fa34bb6a4b0adb31e5007f43906be39"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gitBlob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      }
+    },
+    {
+      "name": "red-original-owners",
+      "argv": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "--test-concurrency=1",
+        "moon/tests/r003f-composition.test.cjs",
+        "moon/tests/r003f-compose-transport.test.cjs"
+      ],
+      "environment": {},
+      "timeoutSeconds": 120,
+      "exitCode": 1,
+      "timedOut": false,
+      "elapsedSeconds": 60.17665807599769,
+      "summary": [
+        "# tests 97",
+        "# pass 46",
+        "# fail 51",
+        "# cancelled 0",
+        "# skipped 0",
+        "# todo 0"
+      ],
+      "receipt": {
+        "bytes": 6975,
+        "sha256": "f3bfc015e8494858fc4b1757c3be0dc6d5aa1c6c928b45ef044cdd4aed4963fb",
+        "gitBlob": "93935627348df24b840e56eaf8a693fa8040882d"
+      },
+      "tap": {
+        "bytes": 66467,
+        "sha256": "7f78fc6af6976183655c1b9f33ea230c27a8d6e5e356dd328a91e44f80366172",
+        "gitBlob": "f3a474c26dd70b59cc1996f829eec1b0dc5f1217"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gitBlob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      }
+    },
+    {
+      "name": "implementation-01",
+      "argv": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "--test-concurrency=1",
+        "moon/tests/r003f-composition.test.cjs",
+        "moon/tests/r003f-compose-transport.test.cjs"
+      ],
+      "environment": {},
+      "timeoutSeconds": 120,
+      "exitCode": 0,
+      "timedOut": false,
+      "elapsedSeconds": 60.565680182000506,
+      "summary": [
+        "# tests 97",
+        "# pass 97",
+        "# fail 0",
+        "# cancelled 0",
+        "# skipped 0",
+        "# todo 0"
+      ],
+      "receipt": {
+        "bytes": 1872,
+        "sha256": "2997174aeaa0d1fad981184d23bb0e446bf545c5bb0175cd3ac6363e0e1aeed8",
+        "gitBlob": "d02b92fc84160c07bdbfb8dc59ad20605e3f3d57"
+      },
+      "tap": {
+        "bytes": 22327,
+        "sha256": "f41deea1300815051b7f6bd32db50fd83ebc757d97157ec526110afaef658d2c",
+        "gitBlob": "f109c003ddc734db2bee007717c5dec2656b3d50"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gitBlob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      }
+    },
+    {
+      "name": "red-final-controls",
+      "argv": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "--test-concurrency=1",
+        "moon/tests/r003f-composition.test.cjs",
+        "moon/tests/r003f-compose-transport.test.cjs"
+      ],
+      "environment": {
+        "SALAH_MOON_SOURCE_DIR": "<successor-workspace>/intake/moon-ownership-author/base/moon/src"
+      },
+      "timeoutSeconds": 120,
+      "exitCode": 1,
+      "timedOut": false,
+      "elapsedSeconds": 61.71482332400046,
+      "summary": [
+        "# tests 97",
+        "# pass 46",
+        "# fail 51",
+        "# cancelled 0",
+        "# skipped 0",
+        "# todo 0"
+      ],
+      "receipt": {
+        "bytes": 7120,
+        "sha256": "9ccdbcfebdf1082c3431b27b2a472c7be3b2590c61ca5b59780e3a8ec2b768de",
+        "gitBlob": "e0dfb7d1cd172fa679b6537e5a13321767b49799"
+      },
+      "tap": {
+        "bytes": 66461,
+        "sha256": "4390a898f5fb2da77f10a4d215e916a3697c36d51fdfd14e9fabbc240036f783",
+        "gitBlob": "2db91e26e6f1d898e40b2b0fb568dfd374efd022"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gitBlob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      }
+    },
+    {
+      "name": "green-final",
+      "argv": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "--test-concurrency=1",
+        "moon/tests/r003f-composition.test.cjs",
+        "moon/tests/r003f-compose-transport.test.cjs"
+      ],
+      "environment": {},
+      "timeoutSeconds": 120,
+      "exitCode": 0,
+      "timedOut": false,
+      "elapsedSeconds": 58.85245872399901,
+      "summary": [
+        "# tests 97",
+        "# pass 97",
+        "# fail 0",
+        "# cancelled 0",
+        "# skipped 0",
+        "# todo 0"
+      ],
+      "receipt": {
+        "bytes": 1865,
+        "sha256": "6b8540c93aadf4a268e0ee7519b2d9e4658d1b7ae2eaf4ff7ecdac33307c1a3d",
+        "gitBlob": "60c5aa3f31a4116327db07816334eef2e507bde7"
+      },
+      "tap": {
+        "bytes": 22328,
+        "sha256": "61cba507acc1195e36d49ed9f8373e3a11bf328be0aa6028bce96721daab6716",
+        "gitBlob": "70543c2100fc550413a7af498b904c35299280a6"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gitBlob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      }
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "moon/src/moon-calendar.mjs",
+      "identity": {
+        "bytes": 2918,
+        "sha256": "b508ea0a0bbc2a68039ba71bb4be75299cfa57bcb74992be1b1b0a0eddfad953",
+        "gitBlob": "8aa13f91ee84e5233fcf1840cafff7f0bb149402"
+      }
+    },
+    {
+      "path": "moon/src/moon-precision.mjs",
+      "identity": {
+        "bytes": 2042,
+        "sha256": "57bd2781b12dddf68857a96fb3046089b4f730611da82e9c974d66bef9f253d2",
+        "gitBlob": "d070bc3d3d9232cec45dbd3cdf0d78a7130bfe92"
+      }
+    },
+    {
+      "path": "moon/tests/host.test.cjs",
+      "identity": {
+        "bytes": 33930,
+        "sha256": "21167525f5f39cc5afbdb384f7ccc8997e776de0925dc006f8a812e71b050d18",
+        "gitBlob": "a7f504dae2d8a241ec3515829e266e0614935a98"
+      }
+    }
+  ],
+  "actualFinalTests": 97,
+  "actualNewTests": 51,
+  "independentSourcePass": false,
+  "nativeQualification": false,
+  "rootAdmissionPending": true
+}

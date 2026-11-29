@@ -1,0 +1,71 @@
+"""Preserve actual terminal output and process-group cleanup for authorized commands."""
+import argparse, os, signal, subprocess, sys, time, traceback
+from admission_common import *
+
+p=argparse.ArgumentParser();p.add_argument('label');p.add_argument('--bound',type=int,required=True)
+p.add_argument('--kind',choices=['build','registered','verify'],required=True);p.add_argument('command',nargs=argparse.REMAINDER)
+args=p.parse_args();argv=args.command
+if argv and argv[0]=='--':argv=argv[1:]
+guarded_assert(argv and args.bound>0,'Finite command required')
+guarded_assert(not (OUT/(args.label+'.json')).exists(),'Receipt already exists')
+before=inventory();meta=metadata();generated=generated_paths()
+env=dict(os.environ)
+for key in ['SALAH_MOON_SOURCE_DIR','SALAH_MOON_HOST_FIXTURE','NODE_OPTIONS']:env.pop(key,None)
+temp=ROOT if args.kind=='build' else OUT/'tmp'/args.label
+temp.mkdir(parents=True,exist_ok=True)
+env.update(TMPDIR=str(temp),TMP=str(temp),TEMP=str(temp),PYTHONUTF8='1',PYTHONDONTWRITEBYTECODE='1',
+           GIT_OPTIONAL_LOCKS='0',GIT_NO_LAZY_FETCH='1',GIT_TERMINAL_PROMPT='0')
+record={'schema':'R003F/moon-ownership-admission-command/1','label':args.label,'kind':args.kind,
+    'argv':argv,'cwd':str(ROOT),'startedAt':now(),'outerBoundSeconds':args.bound,
+    'environmentChanges':{k:env[k] for k in ['TMPDIR','TMP','TEMP','PYTHONUTF8','PYTHONDONTWRITEBYTECODE','GIT_OPTIONAL_LOCKS','GIT_NO_LAZY_FETCH','GIT_TERMINAL_PROMPT']},
+    'environmentUnsets':['SALAH_MOON_SOURCE_DIR','SALAH_MOON_HOST_FIXTURE','NODE_OPTIONS'],
+    'beforeInventorySha256':ident_bytes(json.dumps(before,sort_keys=True,separators=(',',':')).encode())['sha256'],
+    'gitMetadataBefore':meta,'diskFreeBytesBefore':__import__('shutil').disk_usage(temp).free}
+stdout_path=OUT/(args.label+'.stdout.log');stderr_path=OUT/(args.label+'.stderr.log')
+started=time.monotonic();proc=None;timed_out=False;cleanup=[]
+try:
+    with stdout_path.open('wb') as stdout,stderr_path.open('wb') as stderr:
+        proc=subprocess.Popen(argv,cwd=ROOT,env=env,stdout=stdout,stderr=stderr,start_new_session=True)
+        record['pid']=proc.pid;record['processGroupId']=proc.pid
+        write_json(args.label+'.start.json',record)
+        print('START '+args.label+' pid='+str(proc.pid)+' bound='+str(args.bound),flush=True)
+        try:proc.wait(timeout=args.bound)
+        except subprocess.TimeoutExpired:
+            timed_out=True;os.killpg(proc.pid,signal.SIGTERM);cleanup.append('SIGTERM on outer timeout')
+            try:proc.wait(timeout=2)
+            except subprocess.TimeoutExpired:
+                os.killpg(proc.pid,signal.SIGKILL);cleanup.append('SIGKILL after 2 seconds');proc.wait(timeout=5)
+    record['exitCode']=proc.returncode
+    try:
+        os.killpg(proc.pid,0)
+        os.killpg(proc.pid,signal.SIGTERM);cleanup.append('SIGTERM on surviving owned descendants after terminal parent')
+        try:os.killpg(proc.pid,signal.SIGKILL);cleanup.append('SIGKILL on surviving owned group')
+        except ProcessLookupError:pass
+    except ProcessLookupError:pass
+    record.update(timedOut=timed_out,elapsedSeconds=time.monotonic()-started,cleanup=cleanup,
+        stdout=ident(stdout_path),stderr=ident(stderr_path),finishedAt=now())
+    after=inventory();changes=differences(before,after)
+    record.update(changes=changes,afterInventorySha256=ident_bytes(json.dumps(after,sort_keys=True,separators=(',',':')).encode())['sha256'],
+        sourceUnchanged={k:v for k,v in before.items() if k not in generated}=={k:v for k,v in after.items() if k not in generated},
+        entireWorktreeUnchanged=before==after,gitMetadataAfter=metadata())
+    record['gitMetadataUnchanged']=record['gitMetadataAfter']==meta
+    if args.kind=='build' and proc.returncode==0 and not timed_out:
+        report=json.loads(stdout_path.read_bytes());record['builderResult']=report
+        record['changedOnlyDeclaredGenerated']=all(c['path'] in generated for c in changes)
+        record['generatedInventoryAfter']={k:after[k] for k in sorted(generated_paths())}
+        record['builderWriteCountMatchesInventory']=report['written']==len([c for c in changes if c['after']])
+        record['builderRemovalCountMatchesInventory']=report['removed']==len([c for c in changes if not c['after']])
+        guarded_assert(record['changedOnlyDeclaredGenerated'] and record['sourceUnchanged'] and record['builderWriteCountMatchesInventory'] and record['builderRemovalCountMatchesInventory'],'Canonical builder scope/count mismatch')
+    guarded_assert(record['gitMetadataUnchanged'],'Git metadata changed during command')
+    if args.kind!='build':guarded_assert(record['entireWorktreeUnchanged'],'Check modified owned source tree')
+    record['admissionInstrumentStatus']='PASS'
+except BaseException as e:
+    record.update(admissionInstrumentStatus='FAIL',failure=str(e),traceback=traceback.format_exc(),finishedAt=now())
+    write_json(args.label+'.json',record);raise
+write_json(args.label+'.json',record)
+print(json.dumps({k:record[k] for k in ['label','exitCode','timedOut','elapsedSeconds','sourceUnchanged','entireWorktreeUnchanged','gitMetadataUnchanged','cleanup']},indent=2))
+if 'builderResult' in record:print(json.dumps(record['builderResult'],indent=2))
+if args.kind=='registered':
+    result=json.loads((OUT/'registered/results.json').read_bytes())
+    print(json.dumps({k:result[k] for k in ['verdict','setupErrors','sourceUnchanged']},indent=2))
+sys.exit(proc.returncode if not timed_out else 124)

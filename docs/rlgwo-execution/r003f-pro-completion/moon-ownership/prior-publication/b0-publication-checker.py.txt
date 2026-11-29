@@ -1,0 +1,388 @@
+#!/usr/bin/env python3
+"""Independent read-only packet receiving. Writes only beside this script.
+
+No project program, test, generator, preparer, index operation or network call
+is invoked. Git subprocesses read already-local objects with fetching disabled.
+"""
+from pathlib import Path
+from collections import Counter
+from datetime import datetime, timezone
+import hashlib
+import json
+import os
+import re
+import stat
+import subprocess
+
+W = Path('<successor-workspace>')
+R = W / 'salah_widget'
+P = W / 'intake/firefox-b0-publication'
+O = W / 'intake/firefox-b0-publication-review'
+E = P / 'docs/rlgwo-execution/r003f-pro-completion/firefox-b0-capture-checks'
+A = W / 'intake/firefox-capture-checks-author'
+V = W / 'intake/firefox-capture-checks-source-review'
+BASE = '448d2525bd76235dcb3219ce57a91aaa39ef849e'
+HEAD = '9ff1d891a7858e4a2b926625b7c84eb9af982ad3'
+ENV = dict(os.environ, GIT_NO_LAZY_FETCH='1', GIT_OPTIONAL_LOCKS='0', GIT_TERMINAL_PROMPT='0')
+failures = []
+checks = 0
+details = {}
+
+def ck(value, label):
+    global checks
+    checks += 1
+    if not value:
+        failures.append(label)
+
+def sha(b):
+    return hashlib.sha256(b).hexdigest()
+
+def ident(x):
+    b = x.read_bytes() if isinstance(x, Path) else x
+    return {'bytes': len(b), 'sha256': sha(b),
+            'gitBlob': hashlib.sha1(b'blob ' + str(len(b)).encode() + b'\0' + b).hexdigest()}
+
+def match(x, record, label):
+    got = ident(x)
+    for k in ('bytes', 'sha256', 'gitBlob'):
+        if k in record:
+            ck(got[k] == record[k], label + ':' + k)
+    if 'gitBlobSha1' in record:
+        ck(got['gitBlob'] == record['gitBlobSha1'], label + ':gitBlobSha1')
+    return got
+
+def js(path):
+    return json.loads(path.read_bytes())
+
+def git(*args, input=None):
+    p = subprocess.run(['git', '-c', 'protocol.allow=never', *args], cwd=R,
+                       env=ENV, input=input, capture_output=True, timeout=20)
+    if p.returncode:
+        raise RuntimeError('Git read failed: ' + repr(args) + ': ' + p.stderr.decode())
+    return p.stdout
+
+def save(name, value):
+    (O / name).write_text(json.dumps(value, indent=2) + '\n')
+
+def tap(b):
+    s = b.decode()
+    out = {k: int(v) for k, v in re.findall(r'^# (tests|pass|fail|cancelled|skipped|todo) (\d+)\s*$', s, re.M)}
+    plans = re.findall(r'^1\.\.(\d+)\s*$', s, re.M)
+    cases = re.findall(r'^(not ok|ok) (\d+) - (.*)$', s, re.M)
+    ck(len(plans) == 1 and int(plans[0]) == out.get('tests'), 'TAP terminal plan')
+    ck(len(cases) == out.get('tests'), 'TAP complete case population')
+    ck([int(c[1]) for c in cases] == list(range(1, len(cases)+1)), 'TAP case sequence')
+    ck(sum(c[0] == 'not ok' for c in cases) == out.get('fail'), 'TAP actual failing cases')
+    return out, cases
+
+inventory = js(P / 'publication-inventory.json')
+manifest = js(E / 'transcription-manifest.json')
+freeze = js(P / 'FREEZE.json')
+current = js(E / 'root/currentness-receiving.json')
+bindings = js(W / 'intake/firefox-capture-plan-v2.bindings.json')
+generated = js(P / 'tools/qa/r003f/original-b0-capture-checks.manifest.json')
+monitored = {p for p in P.rglob('*') if p.is_file()}
+monitored.update(p for p in A.rglob('*') if p.is_file())
+monitored.update(W / x['originalLocator'] for x in manifest['files'])
+monitored.update(W / x['originalLocator'] for x in manifest['notRepublished'])
+monitored.update(R / x['path'] for x in current['acceptedGeneratorInputs'])
+monitored.update(R / x['path'] for x in current['rootCurrentnessObservation']['sourceFiles'])
+monitored.update(R / x['path'] for x in bindings['preservedOldGeneratedOutputs'])
+monitored.update([R/'AGENTS.md', W/'intake/firefox-diagnostic-source-review.md',
+                 R/'tools/qa/r003f/r003f-firefox-caller.cjs',
+                 R/'tools/qa/r003f/r003f-firefox-caller.test.cjs'])
+before = {str(p.relative_to(W)): ident(p) for p in sorted(monitored)}
+save('inputs-before.json', before)
+
+# Freeze, inventory, all publication paths and both historical/current preimages.
+expected = {
+    'publication-inventory.json': (62647, 'a3fc158d742cf849aa6e842421cfaf790732459da6cc2dbe7427eb4a87114b7a'),
+    'FREEZE.json': (1924, '8a93dfb84fc5667ba546db140bea8dc155c9f65bc12d70f0b022bf86ef008e0a'),
+    'REPORT.md': (11071, '23e326e4d026a1c6ff44d9248ab92e01ac00b651234282b48800d555abd5aa9b')}
+for name, (size, digest) in expected.items():
+    match(P/name, {'bytes':size, 'sha256':digest}, 'dispatch:' + name)
+for row in freeze['preparationRecords']:
+    match(P/row['path'], row, 'freeze:' + row['path'])
+match(P/'publication-inventory.json', js(P/'integrity.json')['publicationInventory'], 'preparer integrity inventory')
+rows = inventory['files']
+paths = [x['path'] for x in rows]
+ck(len(rows) == len(set(paths)) == 89, '89 unique published paths')
+ck(paths == sorted(paths), 'lexicographic inventory ordering')
+ck([x['order'] for x in rows] == list(range(1,90)), 'sequential order field')
+ck(sum(x['after']['bytes'] for x in rows) == inventory['totalAfterBytes'] == 1454878, 'publication bytes')
+ck(sum(x['before'] is None for x in rows) == inventory['newFiles'] == 87, 'new-file total')
+ck(sum(x['before'] is not None for x in rows) == inventory['modifiedFiles'] == 2, 'modified-file total')
+head = git('rev-parse','HEAD').decode().strip()
+tree = git('rev-parse','HEAD^{tree}').decode().strip()
+status = git('status','--porcelain','--untracked-files=all').decode()
+ck(head == HEAD and tree == inventory['currentCanonicalTree'], 'canonical HEAD/tree')
+ck(status == current['rootCurrentnessObservation']['statusPorcelain'], 'canonical six-path overlay')
+details['canonicalBefore'] = {'head':head, 'tree':tree, 'statusPorcelain':status}
+ck(git('rev-parse',BASE+'^{tree}').decode().strip() == inventory['canonicalPreimageTree'], 'base tree')
+preimages = []
+for commit in (BASE, HEAD):
+    request = ''.join(commit+':'+path+'\n' for path in paths).encode()
+    replies = git('cat-file','--batch-check',input=request).decode().splitlines()
+    ck(len(replies) == 89, 'preimage result cardinality:' + commit)
+    for row, reply in zip(rows,replies):
+        before_record = row['before']
+        if before_record is None:
+            ck(reply.endswith(' missing'), 'absent preimage:' + commit + ':' + row['path'])
+        else:
+            obj = reply.split()
+            ck(obj == [before_record['gitBlob'],'blob',str(before_record['bytes'])], 'preimage object metadata:' + row['path'])
+            match(git('show',commit+':'+row['path']), before_record, 'preimage bytes:' + row['path'])
+        preimages.append({'commit':commit,'path':row['path'],'actual':reply})
+for row in rows:
+    p = P/row['path']
+    ck(p.is_file() and not p.is_symlink() and p.resolve().is_relative_to(P), 'safe regular publication path:' + row['path'])
+    ck(str(p) == row['mirrorPath'], 'mirror path:' + row['path'])
+    ck(stat.S_IMODE(p.stat().st_mode) == 0o444 and row['gitMode']=='100644', 'frozen/intended mode:' + row['path'])
+    match(p,row['after'],'postimage:' + row['path'])
+details['publication'] = {'paths':89,'bytes':1454878,'preimages':preimages}
+projection=[{'path':row['path'],'after':row['after']} for row in rows]
+row_digest=sha(json.dumps(projection,sort_keys=True,separators=(',',':')).encode())
+ck(row_digest==freeze['publicationRowsSha256'],'freeze ordered-row path/after projection digest')
+details['freezeRowDigestEncoding']={'projection':'ordered array of {path, after}',
+    'sort_keys':True,'separators':[',',':'],'newline':False,'sha256':row_digest}
+
+# Complete original-to-portable records, every omission, and the immutable author set.
+mapping = manifest['mappings'][0]
+old,new = mapping['from'].encode(),mapping['to'].encode()
+retained = []
+whitespace = []
+for row in manifest['files']:
+    source=W/row['originalLocator']; target=P/row['publicationPath']
+    a,b=source.read_bytes(),target.read_bytes()
+    match(a,row['original'],'retained original:'+row['originalLocator'])
+    match(b,row['portable'],'retained portable:'+row['publicationPath'])
+    ck(new not in a,'unique substitution token:'+row['originalLocator'])
+    ck(a.replace(old,new)==b and b.replace(new,old)==a,'reversible exact transcription:'+row['originalLocator'])
+    n=a.count(old)
+    ck(row['substitutions']==[{'from':mapping['from'],'to':mapping['to'],'occurrences':n}], 'substitution metadata:'+row['originalLocator'])
+    ck((a==b)==row['byteIdentical'] and row['reverseSubstitutionRecoversOriginalBytes'], 'identity flags:'+row['originalLocator'])
+    wa=[i for i,line in enumerate(a.splitlines(),1) if line.endswith((b' ',b'\t'))]
+    wb=[i for i,line in enumerate(b.splitlines(),1) if line.endswith((b' ',b'\t'))]
+    ck(wa==wb and len(wa)==row['originalTrailingWhitespaceLines']==row['portableTrailingWhitespaceLines'], 'whitespace exactness:'+row['originalLocator'])
+    for key,bytes_ in [('original',a),('portable',b)]:
+        ck(bytes_.count(b'\n')==row[key+'NewlineCount'],'newline count:'+row['originalLocator'])
+        ck(len(bytes_)-len(bytes_.rstrip(b'\n'))==row[key+'TrailingNewlineBytes'],'terminal newlines:'+row['originalLocator'])
+    retained.append({'original':row['originalLocator'],'publicationPath':row['publicationPath'],'bytesOriginal':len(a),'bytesPortable':len(b),'substitutions':n,'byteIdentical':a==b})
+    if wa: whitespace.append({'path':row['publicationPath'],'lineCount':len(wa),'lines':wa,'original':row['originalLocator']})
+ck(len(retained)==manifest['filesCount']==81,'81 retained originals')
+ck(sum(x['substitutions'] for x in retained)==mapping['totalOccurrences']==1074,'1074 substitutions')
+ck(sum(x['byteIdentical'] for x in retained)==manifest['byteIdenticalFiles']==61,'61 exact original copies')
+ck(sum(not x['byteIdentical'] for x in retained)==manifest['transcribedFiles']==20,'20 portable copies')
+ck(sum(x['bytesOriginal'] for x in retained)==manifest['originalTotalBytes']==1125100,'retained original bytes')
+ck(sum(x['bytesPortable'] for x in retained)==manifest['portableTotalBytes']==1108990,'retained portable bytes')
+for row in manifest['notRepublished']:
+    match(W/row['originalLocator'],row['identity'],'omitted:'+row['originalLocator'])
+    ck(bool(row['reason']),'omission reason:'+row['originalLocator'])
+ck(len(manifest['notRepublished'])==manifest['notRepublishedCount']==78,'78 explicit omissions')
+frozen=js(V/'frozen-before.json')
+ck((V/'frozen-before.json').read_bytes()==(V/'frozen-after.json').read_bytes(),'historical reviewer before/after inventory equality')
+ck(len(frozen)==113,'113 frozen author records')
+ck({str(p) for p in A.rglob('*') if p.is_file()}=={x['path'] for x in frozen},'frozen author exact path set')
+for x in frozen: match(Path(x['path']),x,'frozen author:'+x['path'])
+ck(sum(x['lineCount'] for x in whitespace)==410 and len(whitespace)==3,'three original RED TAPs/410 whitespace lines')
+details['retainedEvidence']=retained
+details['omissions']=manifest['notRepublished']
+details['historicalWhitespace']=whitespace
+
+# Default whitespace check, no index and no configuration waiver. These are new data files.
+white_outputs=[]
+for row in whitespace:
+    cmd=['git','-c','protocol.allow=never','diff','--no-index','--check','/dev/null',str(P/row['path'])]
+    p=subprocess.run(cmd,cwd=R,env=ENV,capture_output=True,timeout=20)
+    white_outputs.append({'argv':cmd,'exitCode':p.returncode,'stdout':p.stdout.decode(),'stderr':p.stderr.decode()})
+    ck(p.stdout.count(b'trailing whitespace.')==row['lineCount'],'default whitespace exact classification:'+row['path'])
+save('default-whitespace-check.json',white_outputs)
+for row in rows:
+    if row['role'] != 'retained-complete-evidence':
+        bad=[i for i,line in enumerate((P/row['path']).read_bytes().splitlines(),1) if line.endswith((b' ',b'\t'))]
+        ck(not bad,'no introduced trailing whitespace:'+row['path'])
+
+# The source review is received by identity; no replacement semantic source test.
+for row in manifest['receivedSixPathProposal']:
+    match(W/row['originalLocator'],row['identity'],'six-path frozen:'+row['path'])
+    if not row['overviewWillBeUpdated']:
+        ck((W/row['originalLocator']).read_bytes()==(P/row['path']).read_bytes()==(R/row['path']).read_bytes(),'five exact postimages:'+row['path'])
+    else:
+        ck((W/row['originalLocator']).read_bytes()==(E/'author/FIREFOX-CAPTURE-CHECKS.original.md').read_bytes(),'retained original overview')
+ck((A/'.evidence/test-before-implementation.cjs').read_bytes()==(P/'tests/r003f-b0-capture-checks.test.cjs').read_bytes(),'preimplementation/final test equality')
+for plan_name in ('firefox-capture-plan','firefox-capture-plan-v2'):
+    b=js(W/('intake/'+plan_name+'.bindings.json'))
+    match(W/b['plan']['path'],b['plan'],'complete plan binding:'+plan_name)
+for row in bindings['inputFiles']:
+    match(git('show',BASE+':'+row['path']),row,'historical plan input:'+row['path'])
+for row in current['acceptedGeneratorInputs']:
+    match(R/row['path'],row,'current extraction input:'+row['path'])
+source=(R/'tools/qa/r003f_capture.cjs').read_bytes()
+module=(P/'tools/qa/r003f/original-b0-capture-checks.cjs').read_bytes()
+for row in bindings['proposedCopiedSpans']+bindings['referenceOnlySpans']+bindings['omittedOriginalBranches']:
+    b=source[row['sourceByteOffset']:row['sourceByteOffset']+row['bytes']]
+    match(b,row,'original span:'+row['id'])
+    ck(b==b''.join(source.splitlines(keepends=True)[row['firstLine']-1:row['lastLineInclusive']]),'source line/byte agreement:'+row['id'])
+for row in generated['copiedSpans']:
+    a=source[row['sourceByteOffset']:row['sourceByteOffset']+row['bytes']]
+    b=module[row['generatedByteOffset']:row['generatedByteOffset']+row['bytes']]
+    ck(a==b,'actual copied span:'+row['id'])
+regions=sorted(generated['copiedSpans']+generated['newWrappers'],key=lambda x:x['generatedByteOffset'])
+offset=0
+for row in regions:
+    ck(row['generatedByteOffset']==offset,'complete byte accounting:'+row['id'])
+    match(module[offset:offset+row['bytes']],row,'module region:'+row['id'])
+    offset+=row['bytes']
+ck(offset==len(module)==1642,'complete generated byte coverage')
+original_generator=git('show',BASE+':tools/qa/r003f/r003f-extracted-source-generator.cjs')
+new_generator=(P/'tools/qa/r003f/r003f-extracted-source-generator.cjs').read_bytes()
+row=bindings['preservedOldGeneratorFunction']; old_body=original_generator[row['sourceByteOffset']:row['sourceByteOffset']+row['bytes']]
+match(old_body,row,'old generator body')
+ck(new_generator.count(old_body)==1,'complete old generator body present exactly once')
+dependency=original_generator[row['sourceByteOffset']-3136:row['sourceByteOffset']]
+ck(sha(dependency)=='651cc3551a7f5cfe6f3e272f07752d97b192040f85b12de4828a444f7dfea256' and new_generator.count(dependency)==1,'3136-byte dependency block preserved')
+for row in bindings['preservedOldGeneratedOutputs']:
+    match(R/row['path'],row,'canonical old output:'+row['path'])
+    ck((R/row['path']).read_bytes()==(A/row['path']).read_bytes()==git('show',BASE+':'+row['path']),'old output baseline/mirror/canonical equality:'+row['path'])
+old_test=(A/'tools/qa/r003f/r003f-firefox-caller.test.cjs').read_bytes()
+new_test=(R/'tools/qa/r003f/r003f-firefox-caller.test.cjs').read_bytes()
+old_caller=(A/'tools/qa/r003f/r003f-firefox-caller.cjs').read_bytes()
+new_caller=(R/'tools/qa/r003f/r003f-firefox-caller.cjs').read_bytes()
+for label,b in [('source',old_caller),('test',old_test)]:match(b,current['historicalCaller70'][label],'historical caller:'+label)
+for label,b in [('source',new_caller),('test',new_test)]:match(b,current['currentCaller74'][label],'current caller:'+label)
+ck(new_test.startswith(old_test) and len(old_test)==25302 and len(new_test)-len(old_test)==7025,'caller70 exact prefix/four-case append bytes')
+line=b'            if(receipt.fatalReasons.length||pending.size)break;\n'
+if len(line)!=64 or new_caller.replace(line,b'',1)!=old_caller:
+    additions=[l for l in new_caller.splitlines(keepends=True) if b'if(receipt.fatalReasons.length||pending.size)break;' in l]
+    ck(len(additions)==1 and len(additions[0])==64 and new_caller.replace(additions[0],b'',1)==old_caller,'caller exact one64-byte insertion')
+else: ck(True,'caller exact one64-byte insertion')
+ck(git('show',HEAD+':tools/qa/r003f/r003f-firefox-caller.cjs')==new_caller and git('show',HEAD+':tools/qa/r003f/r003f-firefox-caller.test.cjs')==new_test,'published diagnostic pair')
+match(W/'intake/firefox-diagnostic-source-review.md',current['currentCaller74']['independentDiagnosticReview'],'independent diagnostic review original')
+ck(generated['productionReferenceConstraints']['currentCallerDiagnosticInvariantEstablished'] is False,'historical diagnostic false remains exact')
+evidence_paths=[x['path'] for x in rows if '/firefox-b0-capture-checks/' in x['path']]
+ck(not [p for p in evidence_paths if p.endswith(('.py','.cjs','.mjs','.js','.sh'))],'no added executable or instrument extension in evidence')
+
+# Full historical and current command/log records; no re-execution.
+receipts=[]
+for row in js(A/'.evidence/command-receipts.json'):
+    b=(A/row['log']).read_bytes()
+    match(b,{'bytes':row['logBytes'],'sha256':row['logSha256']},'author command log:'+row['name'])
+    counts,cases=tap(b) if 'counts' in row else (None,None)
+    if counts is not None: ck(counts==row['counts'],'author counts:'+row['name'])
+    ck(row['externalTimeoutSeconds']==60 and row['elapsedSeconds']<60,'author command bound:'+row['name'])
+    if row['name'].endswith('protocol104'):ck('--max-old-space-size=256' in row['argv'],'protocol256 bound:'+row['name'])
+    receipts.append({'owner':'author','name':row['name'],'counts':counts,'exitCode':row['exitCode'],'argv':row['argv'],'logIdentity':ident(b)})
+for name in ('received-checks130','preserved-extraction23','preserved-caller70','preserved-protocol104'):
+    row=js(V/(name+'.json'))
+    counts,cases=tap(Path(row['stdout']['path']).read_bytes())
+    match(Path(row['stdout']['path']),row['stdout'],'review stdout:'+name)
+    match(Path(row['stderr']['path']),row['stderr'],'review stderr:'+name)
+    ck(counts==row['counts']==row['expectedCounts'],'independent source counts:'+name)
+    ck(row['exitCode']==0 and not row['timedOut'] and row['ownedProcessGroupTerminal'],'independent source command terminal:'+name)
+    receipts.append({'owner':'source-review','name':name,'counts':counts,'exitCode':row['exitCode'],'argv':row['argv'],'logIdentity':ident(Path(row['stdout']['path']))})
+for name in ('b0-130','extraction-23'):
+    row=js(E/('root/controls/'+name+'.json'))
+    b=(E/('root/controls/'+name+'.tap')).read_bytes()
+    counts,cases=tap(b)
+    ck(counts==row['counts'] and sha(b)==row['stdoutSha256'],'root direct TAP:'+name)
+    ck(sha((E/('root/controls/'+name+'.stderr')).read_bytes())==row['stderrSha256'],'root direct stderr:'+name)
+    ck(row['exitCode']==0 and not row['timedOut'] and row['sourceUnchanged'] and row['before']==row['after'],'root direct terminal/unchanged:'+name)
+    for path,digest in row['before'].items():ck(sha((R/path).read_bytes())==digest,'root direct current subject:'+path)
+    receipts.append({'owner':'root-direct','name':name,'counts':counts,'exitCode':row['exitCode'],'argv':row['argv'],'logIdentity':ident(b)})
+reg=js(E/'root/registration/results.json')
+ck(reg['status']==reg['verdict']=='PASS' and reg['setupErrors']==[] and reg['sourceUnchanged'],'literal selected registered PASS')
+ck([x['name'] for x in reg['commands']]==['native-runner-contract','r003f-firefox-caller'],'exactly two registered selected commands')
+ck(reg['identity']['source']==current['rootExecutionSubject'],'root execution source/overlay exact join')
+ck(reg['population']['sha256']==sha((P/'tests/regression-population.json').read_bytes()),'registration population identity')
+for row in reg['commands']:
+    b=(E/'root/registration'/row['log']).read_bytes()
+    if row['name']=='native-runner-contract':
+        s=b.decode();m=re.search(r'Ran (\d+) tests? in',s);counts={'tests':int(m.group(1))} if m else {}
+        ck(len(re.findall(r'^test_.* \.\.\. ok$',s,re.M))==46 and re.search(r'\nOK\s*$',s),'complete unittest46 log')
+    else:counts,cases=tap(b)
+    ck(counts==row['counts']==row['output']['counts'],'registered log counts:'+row['name'])
+    ck(row['status']=='PASS' and row['exitCode']==0 and row['execution']['state']=='exited' and row['lifecycle'][-1]=='terminal','registered terminal:'+row['name'])
+    for f in row['setup']['files']:ck(sha((R/f['path']).read_bytes())==f['sha256'],'registered current input:'+f['path'])
+    receipts.append({'owner':'root-registered','name':row['name'],'counts':counts,'exitCode':row['exitCode'],'argv':row['command'],'logIdentity':ident(b)})
+ck(len(receipts)==22,'22 full command/log records')
+details['commandLogs']=receipts
+outer=js(E/'root/controls/registered-outer.json')
+ck(outer['source']=='root actual exec session29851 terminal tool receipt' and outer['resultsSha256']==ident(E/'root/registration/results.json')['sha256'] and outer['exitCode']==0,'outer receipt attribution/results join')
+ck(outer['argv'][-3:]==['--select','native-runner-contract','r003f-firefox-caller'] and outer['stdout'].endswith('VERDICT PASS\n'),'outer literal selected execution')
+gc=js(V/'generation-comparison-command.json')
+match(V/'generation-comparison.stdout.json',{'bytes':gc['stdoutBytes'],'sha256':gc['stdoutSha256']},'generation comparison stdout')
+match(V/'generation-comparison.stderr',{'bytes':gc['stderrBytes'],'sha256':gc['stderrSha256']},'generation comparison stderr')
+ck(gc['exitCode']==0 and gc['terminal'],'received generation comparison terminal')
+generation=js(V/'generation-comparison.stdout.json')
+for row in generation['outputs']:
+    match(R/row['path'],row,'received actual old generation:'+row['path'])
+    ck(row['oldNewRetainedCandidateByteEquality'],'received generation equality:'+row['path'])
+for row in generation['newOutputs']:match(P/row['path'],row,'received new generation:'+row['path'])
+classified=js(V/'preserved-failure-classification.json')
+failure_history=[]
+for row in classified:
+    b=Path(row['path']).read_bytes();match(b,row,'RED classification log')
+    counts,cases=tap(b)
+    ck(counts==row['counts'],'RED classified counts')
+    actual_titles=['not ok '+n+' - '+title for outcome,n,title in cases if outcome=='not ok']
+    ck(actual_titles==[x['title'] for x in row['failureClassifications']],'all actual RED failures retained/classified')
+    failure_history.append({'path':row['path'],'counts':counts,'classifications':dict(Counter(x['kind'] for x in row['failureClassifications']))})
+details['failureHistory']=failure_history
+mutants=js(A/'.evidence/mutation-discrimination.json')
+ck(mutants['executedMutants']==mutants['discriminated']==len(mutants['observations'])==10,'ten actual retained mutant observations')
+for row in mutants['observations']:
+    match(A/row['mutatedSource'],row,'retained mutant:'+row['name'])
+    ck(row['originalControlPass'] and row['mutantControlFailed'] and row['controlFailure']['code']=='ERR_ASSERTION','actual mutant discrimination:'+row['name'])
+
+# Navigation and R0040 source-receiving joins are checked as data only.
+overview=P/'docs/rlgwo-execution/r003f-pro-completion/FIREFOX-CAPTURE-CHECKS.md'
+links=[]
+for target in re.findall(r'\[[^\]]*\]\(([^)]+)\)',overview.read_text()):
+    if re.match(r'^[a-z]+://',target):continue
+    rel=(overview.parent/target.split('#')[0]).resolve().relative_to(P)
+    candidates=[P/rel,R/rel]
+    found=next((p for p in candidates if p.is_file()),None)
+    ck(found is not None,'local overview link:'+target)
+    links.append({'target':target,'resolved':str(found) if found else None,'identity':ident(found) if found else None})
+ck(len(links)==49,'49 local overview links')
+details['overviewLinks']=links
+r40=js(E/'root/r0040-ded-receiving.json')
+ck(r40['commit']=='ded80791c548ebd19c4e9700a90b656791887192' and len(r40['originalFiles'])==9 and len(r40['routes'])==11 and not r40['nativeQualified'],'R0040 receiving scope')
+for row in r40['originalFiles']:
+    match(R/row['sourcePath'],row,'R0040 original-file join:'+row['sourcePath'])
+    ck(ident(R/row['sourcePath'])['gitBlob']==row['blob'] and row['equalsCurrentR003F'],'R0040 received exact blob:'+row['sourcePath'])
+health=js(R/'tools/qa/r003f/firefox-health-bodies.inventory.json')
+body_destinations={row['sourcePath']:row['path'] for row in r40['originalFiles']}
+route_records={row['pageId']+'-request-'+str(row['requestIndex']):row
+               for row in health['localRequests']+health['externalAborts']}
+ck(len(route_records)==len(r40['routes'])==11,'R0040 all original route declarations')
+for route in r40['routes']:
+    old_route=route_records[route['id']]
+    expected_source=body_destinations.get(old_route['bodySourcePath'])
+    expected_disposition='serve' if old_route['routeDisposition']=='fulfill-local' else 'abort'
+    ck(route=={'id':route['id'],'url':old_route['url'],'disposition':expected_disposition,
+               'status':old_route['status'],'sourcePath':expected_source,'matchesOriginal':True},
+       'R0040 exact route declaration:'+route['id'])
+details['R0040Receiving']={'commit':r40['commit'],'tree':r40['tree'],
+    'originalFileJoins':9,'completeRouteDeclarations':11,'runtimeOrNativeQualification':False,
+    'publicationStatusSource':'received retained root source receipt; no external read performed'}
+
+after={str(p.relative_to(W)):ident(p) for p in sorted(monitored)}
+save('inputs-after.json',after)
+ck(before==after,'all monitored input bytes unchanged')
+final_head=git('rev-parse','HEAD').decode().strip()
+final_status=git('status','--porcelain','--untracked-files=all').decode()
+ck(final_head==head and final_status==status,'canonical subject/status unchanged during checker')
+details['result']='PASS' if not failures else 'GAP'
+details['checkedAt']=datetime.now(timezone.utc).isoformat()
+details['checks']=checks
+details['failures']=failures
+details['monitoredFiles']=len(monitored)
+details['allMonitoredInputsUnchanged']=before==after
+details['targetProgramsExecuted']=False
+details['sourceSuiteBuildBrowserNativeExecuted']=False
+details['sourceIndexRefControllerExternalMutation']=False
+details['ownedProcessesPending']=0
+details['pendingToolSessions']=0
+save('verification.json',details)
+print(json.dumps({k:details[k] for k in ['result','checks','failures','monitoredFiles','allMonitoredInputsUnchanged','ownedProcessesPending']},indent=2))

@@ -1,0 +1,31 @@
+{
+  "schema": "moon-initial-source-association/1",
+  "initialManifestSha256": "f1184150163bb992279fe7a4f031917cd71d8558b2951b1997bf8dd67a3705f5",
+  "independentReviewSha256": "d895a14ec691cb9c100a736596c05fcf327bac8f24d5a8237322f9be17036270",
+  "scope": "Retained receiver custody only. Original derivation and compact numerical approximation are unchanged; current rendering, timing and full composition require separate qualification.",
+  "pairs": [
+    {
+      "path": "moon/src/moon-detail.mjs",
+      "originalSha256": "3cfa1498918706adf21a5f8462f27f9919bed9402f179b03ae3e932500c5cba0",
+      "currentSha256": "721a654f8386a730679fcdb84dd86f67a777cd739725a4040e212a5f3ea212c2",
+      "reason": "Only startMoonDetail changes: retained projection/cache/preview and selected composition staging plus exact-selection output custody, shared entered-effect exclusion, and fenced publication metadata. Receiver derivation does not call it; prefixSurface, boxSurface, sampleField and every helper outside startMoonDetail retain original bytes. The inner captureComposition retains its predecessor-reviewed bytes."
+    },
+    {
+      "path": "moon/src/moon-engine.mjs",
+      "originalSha256": "337e6a6980d0c54de436e768d0e007cb6d5e37a3fd98bbae46780e0ab1d0ea1c",
+      "currentSha256": "05ec2e8b0eef0e5bc6b3c6556eb2f901b126c717f469b3c609a49b4edeaa8a32",
+      "reason": "Only MoonEngine.render changes. Receiver derivation invokes unchanged create and canonicalScene, then the pinned WASM directly; it never invokes render."
+    },
+    {
+      "path": "moon/src/asset-digest.mjs",
+      "originalSha256": "41a02370ec87de6e028d34b7ec2ecf947c8c37bee11d3047bc903b06f15c0620",
+      "currentSha256": "5b2f1e7934a46df8db03c809749d535b1d3edddacf43781235834c6939fbb82b",
+      "reason": "Two direct-word-access substitutions retain SHA-256 arithmetic, input bounds and every identity check. Receiver derivation uses this helper only to verify asset identities; its output contract is checked against independent SHA vectors and OpenSSL on boundaries, byte views, the 64 MiB limit and actual receiver/terrain assets. No receiver field or physical calculation changes."
+    }
+  ],
+  "predecessorAssociationSha256": "0ae214d1f54fac0baaf1c80ec7682b2f1e4daf73e7bf735f0bf7bf23f82d6952",
+  "predecessorIndependentReviewSha256": "fd1c4bc36238bf3f20f115e9db75f5f68f6a1137e88431249b75ed234beb18d4",
+  "baselineProductionCommit": "f270792f39ef8bf4cabffbe6746ac0ea0dd9d3de",
+  "candidateBaseCommit": "448d2525bd76235dcb3219ce57a91aaa39ef849e",
+  "independentReviewScope": "Independent final exact four-file Moon ownership source review: selected output custody, controlled withdrawal/retirement, entered-effect exclusion and publication metadata fencing; protected native compose/capture and numerical helpers unchanged. The unchanged derivation helpers and earlier engine/digest pairs retain predecessor custody. Generated delivery, consumer pins, actual A2 integration, native timing, visual qualification and owner acceptance require separate evidence."
+}

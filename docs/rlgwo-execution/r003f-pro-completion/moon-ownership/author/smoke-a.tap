@@ -1,0 +1,286 @@
+TAP version 13
+# Subtest: R3F-CT-01 two-argument calls preserve argument count, references, receiver and return value
+ok 1 - R3F-CT-01 two-argument calls preserve argument count, references, receiver and return value
+  ---
+  duration_ms: 3.789926
+  type: 'test'
+  ...
+# Subtest: R3F-CT-02 opaque object identity reaches the inner consumer without inspection, cloning or freezing
+ok 2 - R3F-CT-02 opaque object identity reaches the inner consumer without inspection, cloning or freezing
+  ---
+  duration_ms: 1.411296
+  type: 'test'
+  ...
+# Subtest: R3F-CT-03 a Symbol is forwarded by identity without imposing an object schema
+ok 3 - R3F-CT-03 a Symbol is forwarded by identity without imposing an object schema
+  ---
+  duration_ms: 1.240958
+  type: 'test'
+  ...
+# Subtest: R3F-CT-04 omitted third argument stays omitted; explicit undefined and null stay present
+ok 4 - R3F-CT-04 omitted third argument stays omitted; explicit undefined and null stay present
+  ---
+  duration_ms: 1.486256
+  type: 'test'
+  ...
+# Subtest: R3F-CT-05 existing presentation and adoption complete before the inner compose
+ok 5 - R3F-CT-05 existing presentation and adoption complete before the inner compose
+  ---
+  duration_ms: 1.414184
+  type: 'test'
+  ...
+# Subtest: R3F-CT-06 throwing inner consumer preserves exact thrown value (two arguments)
+ok 6 - R3F-CT-06 throwing inner consumer preserves exact thrown value (two arguments)
+  ---
+  duration_ms: 1.749387
+  type: 'test'
+  ...
+# Subtest: R3F-CT-06 throwing inner consumer preserves exact thrown value (third argument)
+ok 7 - R3F-CT-06 throwing inner consumer preserves exact thrown value (third argument)
+  ---
+  duration_ms: 1.257539
+  type: 'test'
+  ...
+# Subtest: R3F-CT-07 a throwing presenter still prevents inner composition and propagates unchanged
+ok 8 - R3F-CT-07 a throwing presenter still prevents inner composition and propagates unchanged
+  ---
+  duration_ms: 1.49373
+  type: 'test'
+  ...
+# Subtest: R3F-CT-08 retirement still skips presentation, refuses adoption, disposes once and delegates inner compose
+ok 9 - R3F-CT-08 retirement still skips presentation, refuses adoption, disposes once and delegates inner compose
+  ---
+  duration_ms: 2.331462
+  type: 'test'
+  ...
+# Subtest: R3F-CT-09 actual runtime resume adopts the successor before composition (two arguments)
+ok 10 - R3F-CT-09 actual runtime resume adopts the successor before composition (two arguments)
+  ---
+  duration_ms: 287.773487
+  type: 'test'
+  ...
+# Subtest: R3F-CT-09 actual runtime resume adopts the successor before composition (third argument)
+ok 11 - R3F-CT-09 actual runtime resume adopts the successor before composition (third argument)
+  ---
+  duration_ms: 274.087833
+  type: 'test'
+  ...
+# Subtest: R3F-CT-10 actual runtime repeated observe leaves a queued preview unadopted; production read still adopts once
+ok 12 - R3F-CT-10 actual runtime repeated observe leaves a queued preview unadopted; production read still adopts once
+  ---
+  duration_ms: 272.88535
+  type: 'test'
+  ...
+# Subtest: only the omitted argument reaches the live surface through the actual wrapper
+ok 13 - only the omitted argument reaches the live surface through the actual wrapper
+  ---
+  duration_ms: 776.096077
+  type: 'test'
+  ...
+# Subtest: healthy commit guards placement, both resizes, pixels and each style separately
+ok 14 - healthy commit guards placement, both resizes, pixels and each style separately
+  ---
+  duration_ms: 777.168505
+  type: 'test'
+  ...
+# Subtest: expiry during bounds stops the remaining Moon effects
+ok 15 - expiry during bounds stops the remaining Moon effects
+  ---
+  duration_ms: 794.472014
+  type: 'test'
+  ...
+# Subtest: expiry during placement stops the remaining Moon effects
+ok 16 - expiry during placement stops the remaining Moon effects
+  ---
+  duration_ms: 783.499117
+  type: 'test'
+  ...
+# Subtest: expiry during width stops the remaining Moon effects
+ok 17 - expiry during width stops the remaining Moon effects
+  ---
+  duration_ms: 870.283406
+  type: 'test'
+  ...
+# Subtest: expiry during height stops the remaining Moon effects
+ok 18 - expiry during height stops the remaining Moon effects
+  ---
+  duration_ms: 754.881048
+  type: 'test'
+  ...
+# Subtest: expiry during pixels stops the remaining Moon effects
+ok 19 - expiry during pixels stops the remaining Moon effects
+  ---
+  duration_ms: 816.110914
+  type: 'test'
+  ...
+# Subtest: expiry during left stops the remaining Moon effects
+ok 20 - expiry during left stops the remaining Moon effects
+  ---
+  duration_ms: 789.204143
+  type: 'test'
+  ...
+# Subtest: expiry during top stops the remaining Moon effects
+ok 21 - expiry during top stops the remaining Moon effects
+  ---
+  duration_ms: 779.318534
+  type: 'test'
+  ...
+# Subtest: expiry during width-css stops the remaining Moon effects
+ok 22 - expiry during width-css stops the remaining Moon effects
+  ---
+  duration_ms: 794.169196
+  type: 'test'
+  ...
+# Subtest: expiry during height-css stops the remaining Moon effects
+ok 23 - expiry during height-css stops the remaining Moon effects
+  ---
+  duration_ms: 760.876898
+  type: 'test'
+  ...
+# Subtest: expiry during visibility stops the remaining Moon effects
+ok 24 - expiry during visibility stops the remaining Moon effects
+  ---
+  duration_ms: 764.342635
+  type: 'test'
+  ...
+# Subtest: refused, malformed and throwing authorizations consume their stages
+ok 25 - refused, malformed and throwing authorizations consume their stages
+  ---
+  duration_ms: 755.866312
+  type: 'test'
+  ...
+# Subtest: a cache hit needs live parent authority and a stable visible owner
+ok 26 - a cache hit needs live parent authority and a stable visible owner
+  ---
+  duration_ms: 772.427268
+  type: 'test'
+  ...
+# Subtest: exception after pixel damage requires an actual predecessor repaint
+ok 27 - exception after pixel damage requires an actual predecessor repaint
+  ---
+  duration_ms: 773.299712
+  type: 'test'
+  ...
+# Subtest: postguard after pixel damage requires an actual predecessor repaint
+ok 28 - postguard after pixel damage requires an actual predecessor repaint
+  ---
+  duration_ms: 824.148562
+  type: 'test'
+  ...
+# Subtest: replacing raster width invalidates a prepared stage and its cached pixels
+ok 29 - replacing raster width invalidates a prepared stage and its cached pixels
+  ---
+  duration_ms: 942.482163
+  type: 'test'
+  ...
+# Subtest: replacing raster height invalidates a prepared stage and its cached pixels
+ok 30 - replacing raster height invalidates a prepared stage and its cached pixels
+  ---
+  duration_ms: 867.254283
+  type: 'test'
+  ...
+# Subtest: replacing raster effectiveExposure invalidates a prepared stage and its cached pixels
+ok 31 - replacing raster effectiveExposure invalidates a prepared stage and its cached pixels
+  ---
+  duration_ms: 741.046072
+  type: 'test'
+  ...
+# Subtest: replacing raster skyBackgroundLinear invalidates a prepared stage and its cached pixels
+ok 32 - replacing raster skyBackgroundLinear invalidates a prepared stage and its cached pixels
+  ---
+  duration_ms: 698.444421
+  type: 'test'
+  ...
+# Subtest: replacing raster backgroundLinear invalidates a prepared stage and its cached pixels
+ok 33 - replacing raster backgroundLinear invalidates a prepared stage and its cached pixels
+  ---
+  duration_ms: 723.220309
+  type: 'test'
+  ...
+# Subtest: replacing raster stellarLinear invalidates a prepared stage and its cached pixels
+ok 34 - replacing raster stellarLinear invalidates a prepared stage and its cached pixels
+  ---
+  duration_ms: 731.755127
+  type: 'test'
+  ...
+# Subtest: replacing raster diffusePhysicalLinear invalidates a prepared stage and its cached pixels
+ok 35 - replacing raster diffusePhysicalLinear invalidates a prepared stage and its cached pixels
+  ---
+  duration_ms: 743.284301
+  type: 'test'
+  ...
+# Subtest: unavailable binds the original clock, admission, presentation and lifetime in the actual runtime
+ok 36 - unavailable binds the original clock, admission, presentation and lifetime in the actual runtime
+  ---
+  duration_ms: 2.96538
+  type: 'test'
+  ...
+# Subtest: native binds the original clock, admission, presentation and lifetime in the actual runtime
+ok 37 - native binds the original clock, admission, presentation and lifetime in the actual runtime
+  ---
+  duration_ms: 696.121964
+  type: 'test'
+  ...
+# Subtest: detail binds the original clock, admission, presentation and lifetime in the actual runtime
+ok 38 - detail binds the original clock, admission, presentation and lifetime in the actual runtime
+  ---
+  duration_ms: 683.50221
+  type: 'test'
+  ...
+# Subtest: queued preview is observed without adoption and is settled once by acting capture
+ok 39 - queued preview is observed without adoption and is settled once by acting capture
+  ---
+  duration_ms: 1383.601603
+  type: 'test'
+  ...
+# Subtest: a refused first effect leaves the still-owned predecessor cache available
+ok 40 - a refused first effect leaves the still-owned predecessor cache available
+  ---
+  duration_ms: 742.98256
+  type: 'test'
+  ...
+# Subtest: a guard cannot claim a completed write without calling its effect synchronously
+ok 41 - a guard cannot claim a completed write without calling its effect synchronously
+  ---
+  duration_ms: 724.951025
+  type: 'test'
+  ...
+# Subtest: local lunar validity is observed again between individually authorized effects
+ok 42 - local lunar validity is observed again between individually authorized effects
+  ---
+  duration_ms: 729.673069
+  type: 'test'
+  ...
+# Subtest: commit captures the original write method once and keeps its receiver
+ok 43 - commit captures the original write method once and keeps its receiver
+  ---
+  duration_ms: 707.267003
+  type: 'test'
+  ...
+# Subtest: native capture binds blended pixels when publication keeps up stable
+ok 44 - native capture binds blended pixels when publication keeps up stable
+  ---
+  duration_ms: 774.891619
+  type: 'test'
+  ...
+# Subtest: native capture binds blended pixels when publication changes up
+ok 45 - native capture binds blended pixels when publication changes up
+  ---
+  duration_ms: 762.994433
+  type: 'test'
+  ...
+# Subtest: native capture binds blended pixels after a subsequent publication
+ok 46 - native capture binds blended pixels after a subsequent publication
+  ---
+  duration_ms: 755.064533
+  type: 'test'
+  ...
+1..46
+# tests 46
+# suites 0
+# pass 46
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 27111.431616

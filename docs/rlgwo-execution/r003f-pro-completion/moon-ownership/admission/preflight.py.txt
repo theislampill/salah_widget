@@ -1,0 +1,125 @@
+"""Verify the frozen preimages, review custody, registry and baseline build inputs."""
+import difflib, importlib.util, json, re, shutil, sys, traceback
+from admission_common import *
+
+checks=[]
+def check(name,condition,detail=None):
+    checks.append({'name':name,'pass':bool(condition),'detail':detail})
+    guarded_assert(condition,name)
+
+def module(name,path):
+    spec=importlib.util.spec_from_file_location(name,path)
+    mod=importlib.util.module_from_spec(spec);spec.loader.exec_module(mod)
+    return mod
+
+def main():
+    state={'schema':'R003F/moon-ownership-admission-preflight/1','startedAt':now(),
+           'root':str(ROOT),'checks':checks,'status':'RUNNING'}
+    try:
+        state['metadata']=metadata()
+        check('assigned base/tree',state['metadata']['head']==BASE and state['metadata']['tree']==TREE)
+        status=git('status','--porcelain=v1','--untracked-files=all').decode()
+        state['gitStatus']=status
+        check('clean owned worktree',status=='')
+        state['diskFreeBytes']={str(p):shutil.disk_usage(p).free for p in [ROOT,OUT]}
+        inputs={
+            'moon-ownership-plan-v2.md':(49454,'badc6805f196962bef10832b1535ec23240b53535f0d0f82b3800609c7980741'),
+            'moon-ownership-bindings-v2.json':(15942,'4c0c6d4d309752518c2fad27f45daf6268a8dc9793a3713bb79eb2af5243e407'),
+            'moon-ownership-source-review.md':(21354,REVIEW_SHA),
+            'moon-ownership-author/evidence/packet-bindings.json':(10351,'e8d8ef338fc76911c7088a2353add4a1637a12c4042c28cdd7e609ed6b13fdf4'),
+            'moon-ownership-author/evidence/REPORT.md':(14854,'7e4c64fb86c5c50c801d42eba53432b93a5e5b609b23dcedd47511ad2b72628f'),
+            'moon-ownership-author/evidence/moon-ownership.patch':(50875,'e5a69bcdb8ce1f7c533136cb724d2db0ef0402830355f8b8a82b1cbcc0152591')}
+        state['frozenInputs']={}
+        for p,(size,digest) in inputs.items():
+            observed=ident(INTAKE/p);state['frozenInputs'][p]=observed
+            check('frozen input '+p,(observed['bytes'],observed['sha256'])==(size,digest))
+        review=(INTAKE/'moon-ownership-source-review.md').read_bytes()
+        state['fullReadConfirmation']={'path':str(INTAKE/'moon-ownership-source-review.md'),
+            **ident_bytes(review),'lines':len(review.splitlines()),
+            'completeTextReadByAdmissionAgent':True,
+            'scope':'FINAL independent source PASS; all 152 lines including limitations and final disposition read'}
+        state['instructionsRead']={p:ident(ROOT/p) for p in ['AGENTS.md',
+            'docs/real-sky/INTEGRATION.md','docs/real-sky/DAG_LEDGER.json','docs/moon/QUALIFICATION.md']}
+        packet=json.loads((AUTHOR/'evidence/packet-bindings.json').read_bytes())
+        for row in packet['files']:
+            for origin,expected in [(ROOT,row['before']),(AUTHOR/'base',row['before']),(AUTHOR,row['after'])]:
+                check('exact source '+str(origin/row['path']),ident(origin/row['path'])==expected)
+        state['sourceFiles']=packet['files']
+        patch=(AUTHOR/'evidence/moon-ownership.patch').read_text()
+        check('patch exact four paths',re.findall(r'^--- a/(.+)$',patch,re.M)==[r['path'] for r in packet['files']])
+        native=(AUTHOR/'moon/src/moon-native.mjs').read_bytes(); oldnative=(ROOT/'moon/src/moon-native.mjs').read_bytes()
+        for span in packet['protectedSpans']:
+            body=native[span['startByteAfter']:span['startByteAfter']+span['bytes']]
+            old=oldnative[span['startByteBefore']:span['startByteBefore']+span['bytes']]
+            check(span['name'],body==old and ident_bytes(body)['sha256']==span['sha256'])
+        forwarders=b' observeComposition(selection){return inner.observeComposition.apply(inner,arguments);},\n withdrawComposition(selection,control){return inner.withdrawComposition.apply(inner,arguments);},\n retireComposition(previousSelection,successorSelection,control){return inner.retireComposition.apply(inner,arguments);},\n'
+        check('native only three exact forwarders',native.count(forwarders)==1 and native.replace(forwarders,b'')==oldnative)
+        detail=(AUTHOR/'moon/src/moon-detail.mjs').read_bytes(); olddetail=(ROOT/'moon/src/moon-detail.mjs').read_bytes()
+        start=b'function startMoonDetail('; end=b'function projectSurfaceCodes('
+        check('numerical prefix unchanged',detail[:detail.index(start)]==olddetail[:olddetail.index(start)])
+        check('numerical suffix unchanged',detail[detail.index(end):]==olddetail[olddetail.index(end):])
+        capture_start=olddetail.index(b'function captureComposition(')
+        capture=olddetail[capture_start:capture_start+1511]
+        check('inner capture unchanged',ident_bytes(capture)['sha256']=='6152180c978bc7e12db2ba7f8bdbe458db3fc61105f24d70086ad89a3d0db619' and detail.count(capture)==1)
+        state['protectedInnerCapture']=ident_bytes(capture)
+        assoc_path=ROOT/'moon/initial-source-association.json'; assoc_bytes=assoc_path.read_bytes()
+        assoc=json.loads(assoc_bytes); state['predecessorAssociation']=dict(ident_bytes(assoc_bytes),data=assoc)
+        check('association preimage',ident_bytes(assoc_bytes)['sha256']==OLD_ASSOC)
+        check('predecessor independent review',assoc['independentReviewSha256']=='fd1c4bc36238bf3f20f115e9db75f5f68f6a1137e88431249b75ed234beb18d4')
+        check('immutable initial manifest',ident(ROOT/'moon/initial-manifest.json')['sha256']==MANIFEST_SHA)
+        sys.path.insert(0,str(ROOT/'tools')); builder=module('admission_baseline_moon_builder',ROOT/'tools/build_moon.py')
+        pin=json.loads((ROOT/'moon/initial-manifest.json').read_bytes())
+        observed=builder.validate_initial_sources(ROOT,pin)
+        check('baseline association guard',observed==OLD_ASSOC and builder.INITIAL_SOURCE_ASSOCIATION_SHA256==OLD_ASSOC)
+        state['initialDerivationInputs']={p:ident(ROOT/p) for p in pin['source']}
+        state['guardInputs']={p:ident(ROOT/p) for p in ['tools/build_native.py','tools/build_moon.py',
+            'tools/generated_outputs.py','tools/native_core_horizon.py','tools/native_core_spectral_cache.py',
+            'tools/native_star_bootstrap.py','tools/compact_receivers.py','moon/initial-manifest.json',
+            'moon/asset-manifest.json','moon/moon_kernel.wasm','moon/assets/initial-receivers.bin']}
+        source=(ROOT/'index.html').read_text()
+        bodies={key:re.findall(r'<script id="'+key+r'-code">([\s\S]*?)</script>',source)
+                for key in ['moon-initial','moon-refinement']}
+        state['baselineInlinePins']={key:ident_bytes(val[0].encode()) for key,val in bodies.items() if len(val)==1}
+        check('two unique baseline inline bodies',all(len(v)==1 for v in bodies.values()))
+        contract=(ROOT/PINS[0]).read_text()
+        for key,val in state['baselineInlinePins'].items():
+            check('baseline literal '+key,contract.count("'"+key+"':'"+val['sha256']+"'")==1)
+        check('baseline generated index literal',(ROOT/PINS[1]).read_text().count('assert.equal(digest(source),"'+ident(ROOT/'index.html')['sha256']+'"')==1)
+        check('baseline detail literal',(ROOT/PINS[2]).read_text().count('"moon/src/moon-detail.mjs":"'+packet['files'][0]['before']['sha256']+'"')==1)
+        inv=inventory();state['baselineInventory']=inv; state['materializedFileCount']=len(inv)
+        gen=json.loads((ROOT/'GENERATED.json').read_bytes())
+        check('generated inventory file count',gen['fileCount']==len(gen['files'])==116)
+        check('generated inventory bytes',gen['byteCount']==sum(r['bytes'] for r in gen['files'].values()))
+        check('all baseline generated identities',all({k:inv[p][k] for k in ['bytes','sha256']}==v for p,v in gen['files'].items()))
+        state['baselineGeneratedCountIncludingInventory']=len(gen['files'])+1
+        runner=module('admission_registered_runner',ROOT/'tools/cp9/run_native_regressions.py')
+        manifest,errors=runner.load_population(ROOT); full=runner.build_plan(ROOT,None,OUT/'registered',manifest)
+        errors+=runner.census(ROOT,full,manifest)
+        exclusions={Path(e['path']).stem for e in manifest['exclusions']}
+        _,_,ledger_errors=runner.load_ledger(ROOT,{s[0] for s in full},exclusions);errors+=ledger_errors
+        selected=runner.build_plan(ROOT,SELECTED,OUT/'registered',manifest)
+        found=sorted({p.relative_to(ROOT).as_posix() for pattern in runner.CENSUS_PATTERNS for p in ROOT.glob(pattern) if p.is_file()})
+        state['registry']={'manifest':ident(ROOT/'tests/regression-population.json'),
+            'ledger':ident(ROOT/'tests/expected-failures.json'),'runner':ident(ROOT/'tools/cp9/run_native_regressions.py'),
+            'wholeTreeInstrumentCount':len(found),'wholeTreeInstrumentPaths':found,
+            'registeredGlobCount':len(manifest['nativeTestGlob']),'fullCommandCount':len(full),
+            'moduleCount':len(manifest['modules']),'exclusionCount':len(manifest['exclusions']),
+            'setupErrors':errors,'selected':[{'name':s[0],'argv':list(s[1]),'boundSeconds':s[5].get('timeout',180) if len(s)>5 else 180,
+                'setup':runner.check_setup(ROOT,s)} for s in selected]}
+        check('whole-tree census and ledger clean',errors==[],errors)
+        check('selected commands ready',all(r['setup']['status']=='READY' for r in state['registry']['selected']))
+        check('no metadata mutation',metadata()==state['metadata'])
+        small=[r['path'] for r in packet['files']]+['moon/initial-source-association.json','tools/build_moon.py']+PINS
+        for p in small:
+            dest=OUT/'preimages'/p;dest.parent.mkdir(parents=True,exist_ok=True)
+            guarded_assert(not dest.exists(),'preimage already exists '+p);dest.write_bytes((ROOT/p).read_bytes())
+        (OUT/'predecessor-association.json').write_bytes(assoc_bytes)
+        state['status']='PASS';state['finishedAt']=now()
+    except BaseException as e:
+        state['status']='FAIL';state['failure']=str(e);state['traceback']=traceback.format_exc();state['finishedAt']=now()
+        write_json('preflight.json',state);print(json.dumps({'status':'FAIL','failure':str(e),'checks':len(checks)}));raise
+    write_json('preflight.json',state)
+    print(json.dumps({'status':state['status'],'checks':len(checks),'materializedFiles':len(inv),
+        'census':len(found),'selected':len(selected),'setupErrors':errors,'diskFreeBytes':state['diskFreeBytes']},indent=2))
+
+if __name__=='__main__':main()

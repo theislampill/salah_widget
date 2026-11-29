@@ -1,0 +1,66 @@
+TAP version 13
+# Subtest: R01 exact full identity and never-owning retirement survive reprepare until actual claim
+ok 1 - R01 exact full identity and never-owning retirement survive reprepare until actual claim
+  ---
+  duration_ms: 975.252804
+  type: 'test'
+  ...
+# {"a":{"schema":"lunar-composition-ownership/1","known":true,"owned":false,"touched":true,"complete":false,"retired":true},"b":{"schema":"lunar-composition-ownership/1","known":true,"owned":true,"touched":true,"complete":true,"retired":false},"survivingVisibility":"visible","writes":2}
+# Subtest: R02 completed owned withdrawal may retire after nested clear revokes source eligibility
+ok 2 - R02 completed owned withdrawal may retire after nested clear revokes source eligibility
+  ---
+  duration_ms: 994.056616
+  type: 'test'
+  ...
+# {"action":"clear","effects":["visibility","visibility"],"owner":{"schema":"lunar-composition-ownership/1","known":true,"owned":false,"touched":true,"complete":false,"retired":true},"visibility":"hidden"}
+# Subtest: R02 completed owned withdrawal may retire after nested adopt revokes source eligibility
+ok 3 - R02 completed owned withdrawal may retire after nested adopt revokes source eligibility
+  ---
+  duration_ms: 790.877712
+  type: 'test'
+  ...
+# {"action":"adopt","effects":["visibility"],"owner":{"schema":"lunar-composition-ownership/1","known":true,"owned":false,"touched":true,"complete":false,"retired":true},"visibility":"hidden"}
+# Subtest: R02 completed owned withdrawal may retire after nested dispose revokes source eligibility
+ok 4 - R02 completed owned withdrawal may retire after nested dispose revokes source eligibility
+  ---
+  duration_ms: 793.616973
+  type: 'test'
+  ...
+# {"action":"dispose","effects":["visibility","visibility","removal"],"owner":{"schema":"lunar-composition-ownership/1","known":true,"owned":false,"touched":true,"complete":false,"retired":true},"visibility":"hidden"}
+# Subtest: R03 placement resuming after nested disposal retains attributable cleanup custody
+ok 5 - R03 placement resuming after nested disposal retains attributable cleanup custody
+  ---
+  duration_ms: 748.750778
+  type: 'test'
+  ...
+# {"effects":["placement","visibility","removal"],"connectedAfterOlderPlacement":true,"finalVisibility":"hidden","owner":{"schema":"lunar-composition-ownership/1","known":true,"owned":false,"touched":true,"complete":false,"retired":true}}
+# Subtest: R04 placement-only legacy cache reuse changes attempt identity without repainting
+ok 6 - R04 placement-only legacy cache reuse changes attempt identity without repainting
+  ---
+  duration_ms: 716.659801
+  type: 'test'
+  ...
+# {"legacyWritesBeforeAndAfterPlacement":1,"legacySkips":2,"finalOwner":{"schema":"lunar-composition-ownership/1","known":true,"owned":true,"touched":true,"complete":true,"retired":false}}
+# Subtest: R05 detail retirement refuses a same-selection fresh successor attempt during getter
+ok 7 - R05 detail retirement refuses a same-selection fresh successor attempt during getter
+  ---
+  duration_ms: 790.227323
+  type: 'test'
+  ...
+# {"site":"getter","a":{"schema":"lunar-composition-ownership/1","known":true,"owned":false,"touched":true,"complete":false,"retired":true},"b":{"schema":"lunar-composition-ownership/1","known":true,"owned":true,"touched":false,"complete":true,"retired":false},"writes":2,"skips":1}
+# Subtest: R05 detail retirement refuses a same-selection fresh successor attempt during body
+ok 8 - R05 detail retirement refuses a same-selection fresh successor attempt during body
+  ---
+  duration_ms: 784.607991
+  type: 'test'
+  ...
+# {"site":"body","a":{"schema":"lunar-composition-ownership/1","known":true,"owned":false,"touched":true,"complete":false,"retired":true},"b":{"schema":"lunar-composition-ownership/1","known":true,"owned":true,"touched":false,"complete":true,"retired":false},"writes":2,"skips":1}
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6806.526034

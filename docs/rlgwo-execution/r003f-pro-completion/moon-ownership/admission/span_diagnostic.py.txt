@@ -1,0 +1,16 @@
+from admission_common import *
+rows=[]
+for origin in [ROOT,AUTHOR]:
+    path=origin/'moon/src/moon-detail.mjs';data=path.read_bytes()
+    wrong=data.index(b'function captureComposition(')
+    start=data.index(b' function captureComposition(')
+    end=data.index(b' // A new valid selection can reuse a frame wrapper',start)
+    rows.append({'source':str(path),'sourceIdentity':ident(path),
+        'wrongSlice':dict(startByte=wrong,**ident_bytes(data[wrong:wrong+1511])),
+        'reviewDelimiterSlice':dict(startByte=start,endByteExclusive=end,**ident_bytes(data[start:end]))})
+expected='6152180c978bc7e12db2ba7f8bdbe458db3fc61105f24d70086ad89a3d0db619'
+valid=all(r['reviewDelimiterSlice']['bytes']==1511 and r['reviewDelimiterSlice']['sha256']==expected for r in rows)
+result={'schema':'R003F/admission-span-diagnostic/1','at':now(),'rows':rows,
+    'confirmedLeadingSpaceBoundary':valid,'sourceUnmodified':git('status','--porcelain=v1','--untracked-files=all').decode()==''}
+write_json('span-diagnostic.json',result)
+print(json.dumps(result,indent=2));guarded_assert(valid and result['sourceUnmodified'],'Diagnostic did not establish bounded instrument correction')

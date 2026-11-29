@@ -129,3 +129,29 @@ test('R3F-CT-10 actual runtime repeated observe leaves a queued preview unadopte
  for(let n=0;n<50;n++)assert.equal(rt.observe().current,true);
  assert.equal(adoptions,1);assert.equal(r.published,1);
 });
+
+// O17: the captured handle is also the cleanup route after retirement. These
+// controls observe the real forwarding methods; the inner double records the
+// exact call boundary and never invents ownership or cleanup semantics.
+for (const retired of [false, true]) for (const method of ['observeComposition', 'withdrawComposition', 'retireComposition'])
+ test('O17 '+method+' forwards exact calls without presentation on a '+(retired?'retired':'live')+' handle', () => {
+ const trap = () => { throw new Error('cleanup wrapper acted'); };
+ const h = handle({present: trap}), first = new Proxy({}, {get: trap, ownKeys: trap}), second = Symbol('selection'), control = Object.freeze({});
+ if (retired) h.api.dispose();
+ h.inner.captureComposition = trap;
+ Object.defineProperty(h.inner, 'state', {get: trap});
+ const seen = [], value = Object.freeze({result: method});
+ h.inner[method] = function(...args) { seen.push({receiver: this, args}); return value; };
+ const ordinary = method === 'observeComposition' ? [first] : method === 'withdrawComposition' ? [first, control] : [first, second, control];
+ for (const args of [[], ordinary, [...ordinary, undefined]]) {
+  assert.equal(h.api[method](...args), value);
+  const call = seen.at(-1); assert.equal(call.receiver, h.inner); assert.equal(call.args.length, args.length);
+  args.forEach((arg, i) => assert.equal(call.args[i], arg));
+ }
+ assert.equal(h.presents, 0); assert.equal(h.adoptions, 0);
+ const thrown = Symbol(method); h.inner[method] = function(...args) {
+  assert.equal(this, h.inner); assert.equal(args.length, ordinary.length); throw thrown;
+ };
+ assert.throws(() => h.api[method](...ordinary), e => e === thrown);
+ assert.equal(h.presents, 0);
+});

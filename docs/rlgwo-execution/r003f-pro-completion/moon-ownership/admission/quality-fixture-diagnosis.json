@@ -1,0 +1,84 @@
+{
+  "schema": "R003F/moon-quality-sparse-fixture-diagnosis/1",
+  "at": "2026-11-29T13:38:08.152904+00:00",
+  "classification": "environment receiving: deliberately sparse checkout omits retained quality fixture; not a source-owner assertion failure",
+  "qualityInstrument": {
+    "bytes": 4362,
+    "sha256": "6b3d63d18158e0c9abececaa29064425c666c8c136242d39ed28b24ba0d781d0",
+    "gitBlob": "ae3bf473735a597013e9e81ab28db7c0084d25df"
+  },
+  "requiredFiles": [
+    {
+      "path": "docs/real-sky/evidence/r0021-terminal-20261018/r114/RESULT.json",
+      "baseCommit": "448d2525bd76235dcb3219ce57a91aaa39ef849e",
+      "canonicalCommit": "9ff1d891a7858e4a2b926625b7c84eb9af982ad3",
+      "baseGitBlob": "82b0df300f866c382b7afdfec8ce637a05ce42ff",
+      "canonicalGitBlob": "82b0df300f866c382b7afdfec8ce637a05ce42ff",
+      "identity": {
+        "bytes": 12919,
+        "sha256": "77f2110c1d267ce35d94560f21b48cc20e1859a9c242b0c4a0ba3847140b23d9",
+        "gitBlob": "82b0df300f866c382b7afdfec8ce637a05ce42ff"
+      },
+      "rootCheckoutIdentity": {
+        "bytes": 12919,
+        "sha256": "77f2110c1d267ce35d94560f21b48cc20e1859a9c242b0c4a0ba3847140b23d9",
+        "gitBlob": "82b0df300f866c382b7afdfec8ce637a05ce42ff"
+      },
+      "presentBefore": false
+    },
+    {
+      "path": "docs/real-sky/evidence/r0021-terminal-20261018/r114/reference16384-projection0.bin.gz",
+      "baseCommit": "448d2525bd76235dcb3219ce57a91aaa39ef849e",
+      "canonicalCommit": "9ff1d891a7858e4a2b926625b7c84eb9af982ad3",
+      "baseGitBlob": "3041be461a1816ce57c4e6ba37ccd0f721549181",
+      "canonicalGitBlob": "3041be461a1816ce57c4e6ba37ccd0f721549181",
+      "identity": {
+        "bytes": 843121,
+        "sha256": "cff45472534ba63d6f8b646e98336ab2f33fccb4ef4e3554d958ec0a8d5fb84b",
+        "gitBlob": "3041be461a1816ce57c4e6ba37ccd0f721549181"
+      },
+      "rootCheckoutIdentity": {
+        "bytes": 843121,
+        "sha256": "cff45472534ba63d6f8b646e98336ab2f33fccb4ef4e3554d958ec0a8d5fb84b",
+        "gitBlob": "3041be461a1816ce57c4e6ba37ccd0f721549181"
+      },
+      "presentBefore": false
+    },
+    {
+      "path": "docs/real-sky/evidence/r0021-terminal-20261018/r114/reference16384-projection1.bin.gz",
+      "baseCommit": "448d2525bd76235dcb3219ce57a91aaa39ef849e",
+      "canonicalCommit": "9ff1d891a7858e4a2b926625b7c84eb9af982ad3",
+      "baseGitBlob": "021b05d06f35018024e5691eb39fdeec000dafe0",
+      "canonicalGitBlob": "021b05d06f35018024e5691eb39fdeec000dafe0",
+      "identity": {
+        "bytes": 843549,
+        "sha256": "f0a800de9e3c5ce9a22706f60b8ab6bce7e392a0e2cb23133a099446e2f7c1bd",
+        "gitBlob": "021b05d06f35018024e5691eb39fdeec000dafe0"
+      },
+      "rootCheckoutIdentity": {
+        "bytes": 843549,
+        "sha256": "f0a800de9e3c5ce9a22706f60b8ab6bce7e392a0e2cb23133a099446e2f7c1bd",
+        "gitBlob": "021b05d06f35018024e5691eb39fdeec000dafe0"
+      },
+      "presentBefore": false
+    }
+  ],
+  "unregisteredDueToImportFailure": [
+    "retained DPR2 lunar scene reaches admitted refinement within its existing sample and projected-error budgets",
+    "projected quality still admits the boundary and rejects a persistent excess at the sample ceiling",
+    "diagnostic16384 sampling remains rejected by the production engine"
+  ],
+  "declaredQualityCaseCount": 3,
+  "fileLevelFailureCount": 1,
+  "actualTerminalCounts": {
+    "tests": 343,
+    "pass": 342,
+    "fail": 1,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "denominatorExplanation": "The three quality test declarations were never reached; Node emitted one file-level failure. The two-case net difference explains 343 versus the projected 345, which remains unproven until a complete rerun.",
+  "registrySetupLimitation": "The unchanged census checks instruments; the selected command input list does not enumerate these transitive retained data files. setupErrors=[] does not prove those files exist.",
+  "sourceUnchanged": true
+}

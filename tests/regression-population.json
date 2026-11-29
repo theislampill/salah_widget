@@ -88,7 +88,8 @@
     "tests/r003f-delivery-boundaries.test.cjs",
     "tests/r003f-delivery-lifetimes.test.cjs",
     "tests/r003f-delivery-adversarial.test.cjs",
-    "tests/r003f-extracted-source.test.cjs"
+    "tests/r003f-extracted-source.test.cjs",
+    "tests/r003f-b0-capture-checks.test.cjs"
   ],
   "commands": [
     {
@@ -1748,7 +1749,11 @@
     },
     {
       "path": "tools/qa/r003f/r003f-extracted-source-generator.cjs",
-      "reason": "Pure digest-guarded generator for original helper extraction and seven health body sources; imported by the registered source-only extraction controls; no file I/O or execution of supplied sources"
+      "reason": "Pure digest-guarded generator for original helper extraction, seven health body sources and selected-B0 capture checks; its two exports are imported by registered source-only controls; no file I/O or execution of supplied sources"
+    },
+    {
+      "path": "tools/qa/r003f/original-b0-capture-checks.cjs",
+      "reason": "R003F cell 1C selected-B0 check source: four inert original readiness/assertion exports with only node:assert/strict; imported by registered source-only controls; no context, capture controller or native admission"
     }
   ],
   "exclusions": [

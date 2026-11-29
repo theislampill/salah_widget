@@ -1,0 +1,88 @@
+{
+  "schema": "R003F/B0-independent-patch-receiving/1",
+  "result": "PASS",
+  "commands": [
+    {
+      "argv": [
+        "git",
+        "apply",
+        "--check",
+        "<workspace-root>/intake/firefox-capture-checks-author/.evidence/implementation.patch"
+      ],
+      "cwd": "<workspace-root>/intake/firefox-capture-checks-source-review/patch-receiving",
+      "externalTimeoutSeconds": 60,
+      "exitCode": 0,
+      "elapsedSeconds": 0.005,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "apply",
+        "--check",
+        "<workspace-root>/intake/firefox-capture-checks-author/.evidence/candidate-with-registry.patch"
+      ],
+      "cwd": "<workspace-root>/intake/firefox-capture-checks-source-review/patch-receiving",
+      "externalTimeoutSeconds": 60,
+      "exitCode": 0,
+      "elapsedSeconds": 0.005,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "apply",
+        "<workspace-root>/intake/firefox-capture-checks-author/.evidence/candidate-with-registry.patch"
+      ],
+      "cwd": "<workspace-root>/intake/firefox-capture-checks-source-review/patch-receiving",
+      "externalTimeoutSeconds": 60,
+      "exitCode": 0,
+      "elapsedSeconds": 0.004,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "postimages": [
+    {
+      "path": "<workspace-root>/intake/firefox-capture-checks-source-review/patch-receiving/tools/qa/r003f/r003f-extracted-source-generator.cjs",
+      "bytes": 39189,
+      "sha256": "ccab2943980b31af5124758575be7fa4a0e34945e55b21cf6bb39fe3b1233649",
+      "exactCandidateBytes": true
+    },
+    {
+      "path": "<workspace-root>/intake/firefox-capture-checks-source-review/patch-receiving/tools/qa/r003f/original-b0-capture-checks.cjs",
+      "bytes": 1642,
+      "sha256": "7d7445d74048f3c1f67877fb1b6a28979e7625b8894e4e1db9aa4791aa104e8b",
+      "exactCandidateBytes": true
+    },
+    {
+      "path": "<workspace-root>/intake/firefox-capture-checks-source-review/patch-receiving/tools/qa/r003f/original-b0-capture-checks.manifest.json",
+      "bytes": 26657,
+      "sha256": "0d45a08a857ddfeaceee1d39cf36251c48a8f15f02e164650dcabfdcde7bf6a1",
+      "exactCandidateBytes": true
+    },
+    {
+      "path": "<workspace-root>/intake/firefox-capture-checks-source-review/patch-receiving/tests/r003f-b0-capture-checks.test.cjs",
+      "bytes": 24293,
+      "sha256": "946e5c10033e91c3eca9f74b2c5ff7d1edb7fbe5a74cdecee85e3cbd966dc34a",
+      "exactCandidateBytes": true
+    },
+    {
+      "path": "<workspace-root>/intake/firefox-capture-checks-source-review/patch-receiving/docs/rlgwo-execution/r003f-pro-completion/FIREFOX-CAPTURE-CHECKS.md",
+      "bytes": 10912,
+      "sha256": "aa2da7adf62fd4c23b511e7e75478684249df180c7781031715577fa4a1fbb47",
+      "exactCandidateBytes": true
+    },
+    {
+      "path": "<workspace-root>/intake/firefox-capture-checks-source-review/patch-receiving/tests/regression-population.json",
+      "bytes": 80253,
+      "sha256": "407cfa49ed0692ed09014b966a9933cca2b3c8b97f640b0bc96759aa92e7f037",
+      "exactCandidateBytes": true
+    }
+  ],
+  "declaredFiles": 6,
+  "artifactBytes": 182946,
+  "rootOrFrozenMutation": false
+}

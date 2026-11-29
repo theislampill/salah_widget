@@ -1,0 +1,51 @@
+"""Four literal replacements, with unchanged consumer predicates and history."""
+import json, re, traceback
+from admission_common import *
+pre=json.loads((OUT/'preflight-02.json').read_bytes());meta=metadata();before=inventory()
+record={'schema':'R003F/moon-ownership-consumer-pin-admission/1','startedAt':now()}
+try:
+    for label in ['build-01','build-02']:
+        run=json.loads((OUT/(label+'.json')).read_bytes())
+        guarded_assert(run['exitCode']==0 and not run['timedOut'] and run['admissionInstrumentStatus']=='PASS','Unqualified build '+label)
+    second=json.loads((OUT/'build-02.json').read_bytes())['builderResult']
+    guarded_assert((second['written'],second['removed'],second['unchanged'])==(0,0,117),'Second build not exactly idempotent')
+    original=git('show',BASE+':index.html').decode();current=(ROOT/'index.html').read_text()
+    def without_moon(text):
+        for name in ['moon-initial','moon-refinement']:
+            pattern=r'(<script id="'+name+r'-code">)[\s\S]*?(</script>)'
+            text,count=re.subn(pattern,r'\1\2',text)
+            guarded_assert(count==1,'Nonunique generated body '+name)
+        return text
+    guarded_assert(without_moon(original)==without_moon(current),'Generated index changed outside two Moon bodies')
+    bindings=[]
+    for name in ['moon-initial','moon-refinement']:
+        matches=re.findall(r'<script id="'+name+r'-code">([\s\S]*?)</script>',current)
+        guarded_assert(len(matches)==1,'Ambiguous new body '+name)
+        digest=ident_bytes(matches[0].encode())['sha256'];old=pre['baselineInlinePins'][name]['sha256']
+        bindings.append({'path':PINS[0],'old':"'"+name+"':'"+old+"'",'new':"'"+name+"':'"+digest+"'",'role':name,'oldSha256':old,'newSha256':digest})
+    old=pre['baselineInventory']['index.html']['sha256'];new=ident(ROOT/'index.html')['sha256']
+    bindings.append({'path':PINS[1],'old':'assert.equal(digest(source),"'+old+'"','new':'assert.equal(digest(source),"'+new+'"','role':'generated entry','oldSha256':old,'newSha256':new})
+    row=source_files()[0];old=row['before']['sha256'];new=row['after']['sha256']
+    bindings.append({'path':PINS[2],'old':'"moon/src/moon-detail.mjs":"'+old+'"','new':'"moon/src/moon-detail.mjs":"'+new+'"','role':'detail source','oldSha256':old,'newSha256':new})
+    for path in PINS:
+        data=(ROOT/path).read_text();base=data
+        guarded_assert(ident(ROOT/path)==pre['baselineInventory'][path],'Consumer preimage drift '+path)
+        local=[b for b in bindings if b['path']==path]
+        for binding in local:
+            guarded_assert(data.count(binding['old'])==1,'Literal preimage ambiguous '+path)
+            data=data.replace(binding['old'],binding['new'])
+        restored=data
+        for binding in reversed(local):restored=restored.replace(binding['new'],binding['old'])
+        guarded_assert(restored==base,'Consumer changed beyond literal pins '+path)
+        (ROOT/path).write_text(data,encoding='utf-8')
+    after=inventory();changes=differences(before,after)
+    guarded_assert({c['path'] for c in changes}==set(PINS),'Pin update write scope mismatch')
+    guarded_assert(metadata()==meta,'Git metadata mutation')
+    record.update(status='PASS',bindings=bindings,changes=changes,
+        generatedIndexOutsideMoonBodiesByteIdentical=True,predicatesCommentsAndRetainedHistoryByteIdentical=True,
+        independentReviewSha256=REVIEW_SHA,finishedAt=now())
+except BaseException as e:
+    record.update(status='FAIL',failure=str(e),traceback=traceback.format_exc(),finishedAt=now())
+    write_json('pin-admission.json',record);raise
+write_json('pin-admission.json',record)
+print(json.dumps(record,indent=2))

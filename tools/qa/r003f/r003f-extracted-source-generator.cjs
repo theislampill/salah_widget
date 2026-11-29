@@ -1,6 +1,6 @@
 'use strict';
 
-// Cells 1A/1B/1D only. This pure generator accepts already-read source bytes and
+// Cells 1A/1B/1D and selected-B0 checks. Accepts already-read source bytes and
 // returns new artifact bytes. It imports no project owner, evaluates no supplied
 // source, and performs no filesystem, browser, server or provider operation.
 const { createHash } = require('node:crypto');
@@ -161,4 +161,628 @@ function buildSourceArtifacts(inputs) {
     ...[...bodyFiles.values()].map(({ path, content }) => ({ path, content })),
   ];
 }
-module.exports = Object.freeze({ buildSourceArtifacts });
+
+// Selected-B0 check channel. The original helper channel above stays unchanged.
+const B0_INPUTS = {
+  "captureSource": {
+    "path": "tools/qa/r003f_capture.cjs",
+    "bytes": 54327,
+    "sha256": "bef7d68f46112993d3790e6fa9538668c891ed6d6e694b2553a40a63acfcf662"
+  },
+  "callerSubject": {
+    "path": "tools/qa/r003f/r003f-firefox-caller-subject.json",
+    "bytes": 4136,
+    "sha256": "afec1072f301a03f5eefb2f15257c61c16f68d5193cdb862efd392b2a6c870a8"
+  },
+  "productManifest": {
+    "path": "docs/rlgwo-execution/r003f-pro-completion/firefox-new-serving-manifest.json",
+    "bytes": 15953,
+    "sha256": "fc29743b1f40d19b6b5cd043ecfff3a16ca8adb1c952f8aab41e3e1a77d34304"
+  }
+};
+const B0_CHECK_SPANS = [
+  {
+    "id": "ready-declaration",
+    "firstLine": 489,
+    "lastLineInclusive": 492,
+    "sourceByteOffset": 25203,
+    "bytes": 339,
+    "sha256": "8b37e0e5b5da2b58ce221b1c3685c79e289178a7d0fca7c2d2127ce82421fec6"
+  },
+  {
+    "id": "before-capture-assertion",
+    "firstLine": 558,
+    "lastLineInclusive": 558,
+    "sourceByteOffset": 28940,
+    "bytes": 68,
+    "sha256": "b2dbe2c1987e52493da3f0288fa2bf7abe5e6d720e88086cb4d18c45f7cf200f"
+  },
+  {
+    "id": "after-capture-assertions",
+    "firstLine": 636,
+    "lastLineInclusive": 639,
+    "sourceByteOffset": 33755,
+    "bytes": 390,
+    "sha256": "c90e138085e714211bd0b4d3b62c8d00f7977c75b7740c2a325c2bd95e1c136b"
+  },
+  {
+    "id": "after-census-assertions",
+    "firstLine": 683,
+    "lastLineInclusive": 684,
+    "sourceByteOffset": 36911,
+    "bytes": 201,
+    "sha256": "c09fe3a7e0b0a58d47d4da5a8d42e4d0f620b806ce7df0873c121da700de5be7"
+  }
+];
+const B0_REFERENCE_SPANS = [
+  {
+    "id": "original-context",
+    "sourcePath": "tools/qa/r003f_capture.cjs",
+    "firstLine": 459,
+    "lastLineInclusive": 465,
+    "sourceByteOffset": 23462,
+    "bytes": 407,
+    "sha256": "c10d486fd4ce2868988a71826f54b4b086fc2e71773f35e0a58e1e552724377a",
+    "treatment": "reference-only-no-export"
+  },
+  {
+    "id": "capture-reference",
+    "sourcePath": "tools/qa/r003f_capture.cjs",
+    "firstLine": 467,
+    "lastLineInclusive": 711,
+    "sourceByteOffset": 23870,
+    "bytes": 14471,
+    "sha256": "20b7d71a34d5e8bda47b66eccb48f557f26491e4b5262b1c78d0514d39d20f47",
+    "treatment": "reference-only-no-export"
+  },
+  {
+    "id": "original-selector-page-metadata",
+    "sourcePath": "tools/qa/r003f_capture.cjs",
+    "firstLine": 468,
+    "lastLineInclusive": 476,
+    "sourceByteOffset": 23940,
+    "bytes": 619,
+    "sha256": "b314ca2ba2fa573bb1a49660ffd45369e6b0f47a30cfc8fc7bd64b19218f63f2",
+    "treatment": "future-production-join"
+  },
+  {
+    "id": "original-start-fixed-time-weather",
+    "sourcePath": "tools/qa/r003f_capture.cjs",
+    "firstLine": 493,
+    "lastLineInclusive": 498,
+    "sourceByteOffset": 25542,
+    "bytes": 226,
+    "sha256": "6b43410e5fad86d58cf331d10445e3844a3e4fb349bab381af68f81fe44e58f8",
+    "treatment": "future-production-join-original-start"
+  },
+  {
+    "id": "original-navigation",
+    "sourcePath": "tools/qa/r003f_capture.cjs",
+    "firstLine": 511,
+    "lastLineInclusive": 515,
+    "sourceByteOffset": 26381,
+    "bytes": 367,
+    "sha256": "be8755951c1f5107de420675110868a32290bc33293f1bced7eae0fc5a0493c0",
+    "treatment": "future-production-join-explicit-30000ms-addition"
+  },
+  {
+    "id": "original-readiness-loop",
+    "sourcePath": "tools/qa/r003f_capture.cjs",
+    "firstLine": 537,
+    "lastLineInclusive": 549,
+    "sourceByteOffset": 27716,
+    "bytes": 683,
+    "sha256": "410b4565db86c5c95fa0b734c2ca93c197135c827234dd3c1927b07da79567ac",
+    "treatment": "future-production-join-original-start-plus-150000ms"
+  },
+  {
+    "id": "settle-read-before",
+    "sourcePath": "tools/qa/r003f_capture.cjs",
+    "firstLine": 556,
+    "lastLineInclusive": 558,
+    "sourceByteOffset": 28859,
+    "bytes": 149,
+    "sha256": "c30abcbbfe175c1eaca5c9bdf42b7855edfdd18ed92c3e8bed568e4f5a1c5d22",
+    "treatment": "future-production-join-settle-2500ms"
+  },
+  {
+    "id": "card-png-read",
+    "sourcePath": "tools/qa/r003f_capture.cjs",
+    "firstLine": 631,
+    "lastLineInclusive": 632,
+    "sourceByteOffset": 33323,
+    "bytes": 140,
+    "sha256": "36dae864870b6152c394936ce2a3f7812a234caa8ce8aba811eb65516accf66c",
+    "treatment": "future-production-join-screenshot-15000ms"
+  },
+  {
+    "id": "original-png-retention",
+    "sourcePath": "tools/qa/r003f_capture.cjs",
+    "firstLine": 641,
+    "lastLineInclusive": 642,
+    "sourceByteOffset": 34263,
+    "bytes": 134,
+    "sha256": "4649eb7a3378e97fa34768de9bceba1109db349f6854bc1e7026098663cf84d1",
+    "treatment": "future-production-join-before-census"
+  },
+  {
+    "id": "original-census",
+    "sourcePath": "tools/qa/r003f_capture.cjs",
+    "firstLine": 663,
+    "lastLineInclusive": 663,
+    "sourceByteOffset": 35731,
+    "bytes": 119,
+    "sha256": "2a4bba53d6cac3ed9cdd9bc08fa98c47e57b48f0a599dd9dbed54890a39db86a",
+    "treatment": "reuse-existing-extracted-readPixelContext"
+  },
+  {
+    "id": "original-final-state-census",
+    "sourcePath": "tools/qa/r003f_capture.cjs",
+    "firstLine": 682,
+    "lastLineInclusive": 685,
+    "sourceByteOffset": 36855,
+    "bytes": 296,
+    "sha256": "8c42b81810ebf7b176594de3fb2315795ee5254d25099cbac7e6511091622e06",
+    "treatment": "future-production-join-with-new-check"
+  },
+  {
+    "id": "original-failure-diagnostic",
+    "sourcePath": "tools/qa/r003f_capture.cjs",
+    "firstLine": 686,
+    "lastLineInclusive": 692,
+    "sourceByteOffset": 37151,
+    "bytes": 310,
+    "sha256": "02a855667cfc7ef9ba249fb64313c0cb4a64c062ddbadedd240489fbbba57a51",
+    "treatment": "future-production-join-no-overlap-after-timeout"
+  },
+  {
+    "id": "original-retain-close-release",
+    "sourcePath": "tools/qa/r003f_capture.cjs",
+    "firstLine": 702,
+    "lastLineInclusive": 708,
+    "sourceByteOffset": 37938,
+    "bytes": 375,
+    "sha256": "dfd1bd4965a3fd36e893e80446efdf14f1e665610aed7da62ae5c6be8b025fe6",
+    "treatment": "future-production-join-order-preserved"
+  }
+];
+const B0_OMITTED_BRANCHES = [
+  {
+    "id": "turnover-registration-and-asset-events",
+    "sourcePath": "tools/qa/r003f_capture.cjs",
+    "firstLine": 477,
+    "lastLineInclusive": 488,
+    "sourceByteOffset": 24559,
+    "bytes": 644,
+    "sha256": "c1c05aaf412ce77df7db2831d16c26b2daed2935651c95d428117ce05ad89668",
+    "treatment": "unselected-in-fixed-B0; no executable extraction in this subcell"
+  },
+  {
+    "id": "turnover-console-pagehide",
+    "sourcePath": "tools/qa/r003f_capture.cjs",
+    "firstLine": 499,
+    "lastLineInclusive": 509,
+    "sourceByteOffset": 25768,
+    "bytes": 542,
+    "sha256": "e116b575cbb62a2a8df90c3c2d30668320f259583ddbe9b6aaf8b8cebb3db80a",
+    "treatment": "unselected-in-fixed-B0; no executable extraction in this subcell"
+  },
+  {
+    "id": "track-progress-init",
+    "sourcePath": "tools/qa/r003f_capture.cjs",
+    "firstLine": 510,
+    "lastLineInclusive": 510,
+    "sourceByteOffset": 26310,
+    "bytes": 71,
+    "sha256": "b28dce486aefbe9178e993c8b608fa0a1f9bb2e5fd2b1bd7f09766ee57f089af",
+    "treatment": "unselected-in-fixed-B0; no executable extraction in this subcell"
+  },
+  {
+    "id": "startup-diagnostic",
+    "sourcePath": "tools/qa/r003f_capture.cjs",
+    "firstLine": 516,
+    "lastLineInclusive": 527,
+    "sourceByteOffset": 26748,
+    "bytes": 573,
+    "sha256": "aa48249b4d7a747541e766077fc9dfaaf8f43c7c65b6ab55b90e2a02cdffae60",
+    "treatment": "unselected-in-fixed-B0; no executable extraction in this subcell"
+  },
+  {
+    "id": "motion",
+    "sourcePath": "tools/qa/r003f_capture.cjs",
+    "firstLine": 528,
+    "lastLineInclusive": 531,
+    "sourceByteOffset": 27321,
+    "bytes": 113,
+    "sha256": "ab093a458b0f9f7fa5bce9feafc18be9a1bd60d8e0acc791afd2452455a00898",
+    "treatment": "unselected-in-fixed-B0; no executable extraction in this subcell"
+  },
+  {
+    "id": "reference-profile",
+    "sourcePath": "tools/qa/r003f_capture.cjs",
+    "firstLine": 532,
+    "lastLineInclusive": 535,
+    "sourceByteOffset": 27434,
+    "bytes": 213,
+    "sha256": "4fbbf7e2691159c8bd0e6f681730840f0cb2b03204d18a9a29f64974efc8c2a3",
+    "treatment": "unselected-in-fixed-B0; no executable extraction in this subcell"
+  },
+  {
+    "id": "style",
+    "sourcePath": "tools/qa/r003f_capture.cjs",
+    "firstLine": 536,
+    "lastLineInclusive": 536,
+    "sourceByteOffset": 27647,
+    "bytes": 69,
+    "sha256": "780a4a492a74252e481893b0167c10b8cb3206da6770d87a11cd81dd197b717a",
+    "treatment": "unselected-in-fixed-B0; no executable extraction in this subcell"
+  },
+  {
+    "id": "asset-state-diagnostic",
+    "sourcePath": "tools/qa/r003f_capture.cjs",
+    "firstLine": 541,
+    "lastLineInclusive": 545,
+    "sourceByteOffset": 27866,
+    "bytes": 263,
+    "sha256": "9a636d3520ac4162325b484cba1452ca44a99923af8b75c0d3f9043b7b2fa454",
+    "treatment": "unselected-in-fixed-B0; no executable extraction in this subcell"
+  },
+  {
+    "id": "weather-text-maintenance",
+    "sourcePath": "tools/qa/r003f_capture.cjs",
+    "firstLine": 550,
+    "lastLineInclusive": 554,
+    "sourceByteOffset": 28399,
+    "bytes": 334,
+    "sha256": "2e9d03ab7d69fca166443592c0b971f5fe241509d722098bb4e7fa49b562c39d",
+    "treatment": "unselected-in-fixed-B0; no executable extraction in this subcell"
+  },
+  {
+    "id": "font-ui-wait",
+    "sourcePath": "tools/qa/r003f_capture.cjs",
+    "firstLine": 555,
+    "lastLineInclusive": 555,
+    "sourceByteOffset": 28733,
+    "bytes": 126,
+    "sha256": "577df43513cc6dd4951c002044ed0c0c6e289fb0fa3fe58a1610f2567d3c35b6",
+    "treatment": "unselected-in-fixed-B0; no executable extraction in this subcell"
+  },
+  {
+    "id": "weather-text-assert",
+    "sourcePath": "tools/qa/r003f_capture.cjs",
+    "firstLine": 559,
+    "lastLineInclusive": 559,
+    "sourceByteOffset": 29008,
+    "bytes": 135,
+    "sha256": "38b3f3fc6ee0ebaf969b227021cf6da35eed59834c858d9c3ed7d6d8ab6818a9",
+    "treatment": "unselected-in-fixed-B0; no executable extraction in this subcell"
+  },
+  {
+    "id": "strap-filter-treatment",
+    "sourcePath": "tools/qa/r003f_capture.cjs",
+    "firstLine": 560,
+    "lastLineInclusive": 560,
+    "sourceByteOffset": 29143,
+    "bytes": 135,
+    "sha256": "10c2c8a2a42350a981d7205264faa565b26c610b0c896464bc43cc7c179f8e49",
+    "treatment": "unselected-in-fixed-B0; no executable extraction in this subcell"
+  },
+  {
+    "id": "seed-star",
+    "sourcePath": "tools/qa/r003f_capture.cjs",
+    "firstLine": 561,
+    "lastLineInclusive": 573,
+    "sourceByteOffset": 29278,
+    "bytes": 907,
+    "sha256": "f09d86a2869569892156aa3e1933e6ff564d2df380759d0c063d6f01baa143e4",
+    "treatment": "unselected-in-fixed-B0; no executable extraction in this subcell"
+  },
+  {
+    "id": "sky-only-hidden-mask",
+    "sourcePath": "tools/qa/r003f_capture.cjs",
+    "firstLine": 574,
+    "lastLineInclusive": 616,
+    "sourceByteOffset": 30185,
+    "bytes": 2323,
+    "sha256": "157c4b52e5c115218fab6e7fe49f85d8fc21eb8f92f44740703da7fea56ee82c",
+    "treatment": "unselected-in-fixed-B0; no executable extraction in this subcell"
+  },
+  {
+    "id": "visibility-hide",
+    "sourcePath": "tools/qa/r003f_capture.cjs",
+    "firstLine": 617,
+    "lastLineInclusive": 629,
+    "sourceByteOffset": 32508,
+    "bytes": 735,
+    "sha256": "256d98dbad6e2542f68a13ef1d348b61d1695beb599939e31e66f707d11b4583",
+    "treatment": "unselected-in-fixed-B0; no executable extraction in this subcell"
+  },
+  {
+    "id": "ui-before",
+    "sourcePath": "tools/qa/r003f_capture.cjs",
+    "firstLine": 630,
+    "lastLineInclusive": 630,
+    "sourceByteOffset": 33243,
+    "bytes": 80,
+    "sha256": "4efd5e56fdd39bcdbf8a57e58b9b86afc7595f06d3d44d1d5c0396be37b621ff",
+    "treatment": "unselected-in-fixed-B0; no executable extraction in this subcell"
+  },
+  {
+    "id": "post-png-optional-diagnostics",
+    "sourcePath": "tools/qa/r003f_capture.cjs",
+    "firstLine": 633,
+    "lastLineInclusive": 635,
+    "sourceByteOffset": 33463,
+    "bytes": 292,
+    "sha256": "ed39fbf18f9db34428f8b54608cba114a85ea04151071dd6f686ccf75944adb6",
+    "treatment": "unselected-in-fixed-B0; no executable extraction in this subcell"
+  },
+  {
+    "id": "weather-text-post-assert",
+    "sourcePath": "tools/qa/r003f_capture.cjs",
+    "firstLine": 640,
+    "lastLineInclusive": 640,
+    "sourceByteOffset": 34145,
+    "bytes": 118,
+    "sha256": "94c60f7c7090901e9e7cb547574938cea8d7b1de3914f784c6849e4d1d65a5af",
+    "treatment": "unselected-in-fixed-B0; no executable extraction in this subcell"
+  },
+  {
+    "id": "same-page-repeat",
+    "sourcePath": "tools/qa/r003f_capture.cjs",
+    "firstLine": 643,
+    "lastLineInclusive": 661,
+    "sourceByteOffset": 34397,
+    "bytes": 1233,
+    "sha256": "c9fec989aa7057ed7359f94a22c5d2bfdb06087dc9e7dbb8b8f266ab70be18fa",
+    "treatment": "unselected-in-fixed-B0; no executable extraction in this subcell"
+  },
+  {
+    "id": "compositor-noop",
+    "sourcePath": "tools/qa/r003f_capture.cjs",
+    "firstLine": 662,
+    "lastLineInclusive": 662,
+    "sourceByteOffset": 35630,
+    "bytes": 101,
+    "sha256": "9fcdbddd251854b340ce7e057aecb921973b289ec8497f637e4e75411373c328",
+    "treatment": "unselected-in-fixed-B0; no executable extraction in this subcell"
+  },
+  {
+    "id": "cloud-plane-weather-probe",
+    "sourcePath": "tools/qa/r003f_capture.cjs",
+    "firstLine": 664,
+    "lastLineInclusive": 669,
+    "sourceByteOffset": 35850,
+    "bytes": 338,
+    "sha256": "6b67675fef6cd7a3ae096ad1f219afb0986e95cdc8f592f0490bea5987178152",
+    "treatment": "unselected-in-fixed-B0; no executable extraction in this subcell"
+  },
+  {
+    "id": "header-noop",
+    "sourcePath": "tools/qa/r003f_capture.cjs",
+    "firstLine": 670,
+    "lastLineInclusive": 681,
+    "sourceByteOffset": 36188,
+    "bytes": 667,
+    "sha256": "5c03889f032d90dacd288829c898c4ad768ccd10b2367bd68b5b5250722d4da0",
+    "treatment": "unselected-in-fixed-B0; no executable extraction in this subcell"
+  },
+  {
+    "id": "track-progress-terminal",
+    "sourcePath": "tools/qa/r003f_capture.cjs",
+    "firstLine": 694,
+    "lastLineInclusive": 694,
+    "sourceByteOffset": 37475,
+    "bytes": 120,
+    "sha256": "49c1fffd56ff415edb332cd2cbe64ebf6f1d4852a880790c93acb9cd5fe1ffe3",
+    "treatment": "unselected-in-fixed-B0; no executable extraction in this subcell"
+  },
+  {
+    "id": "turnover-terminal-sky",
+    "sourcePath": "tools/qa/r003f_capture.cjs",
+    "firstLine": 695,
+    "lastLineInclusive": 701,
+    "sourceByteOffset": 37595,
+    "bytes": 343,
+    "sha256": "bdb743ddf2a8c5d4e42d6392b221a17e97a0087197e00c15eb682a1c88daa075",
+    "treatment": "unselected-in-fixed-B0; no executable extraction in this subcell"
+  }
+];
+const B0_CLOSURE_MAP = [
+  {
+    "name": "cell",
+    "newSubcell": "private frozen tier initial, twilight false, skyOnly false; no scene API",
+    "productionJoin": "full selected scene remains caller-subject authority"
+  },
+  {
+    "name": "ready/assert/state/after/censusAfter",
+    "newSubcell": "literal original ready closure, node:assert/strict, explicit state arguments",
+    "productionJoin": "does not attest browser provenance or replace record admission"
+  },
+  {
+    "name": "session.context/context wrapper",
+    "newSubcell": "excluded; existing ORIGINAL_CONTEXT_OPTIONS reused later",
+    "productionJoin": "wrapper owns fresh context and receives {context,newPage} from isolation"
+  },
+  {
+    "name": "browserContexts/contextSerial/page ordinal",
+    "newSubcell": "excluded; no replacement registry",
+    "productionJoin": "map actual owned context/page identities privately; original counters are metadata only"
+  },
+  {
+    "name": "fixture.select/indexSha/heldAssets/prayer serialization",
+    "newSubcell": "excluded; accepted prayer/release helpers unchanged",
+    "productionJoin": "finite server, original hold and actual response-body identity needed"
+  },
+  {
+    "name": "page permit/listeners/clock/start/deadline",
+    "newSubcell": "excluded; no clock read or loop",
+    "productionJoin": "existing canonical caller sole sequencing/deadline/pending authority; preserve original start"
+  },
+  {
+    "name": "weather/readState/readTurnoverSky/readPixelContext/servedHashB0",
+    "newSubcell": "existing accepted helpers unchanged",
+    "productionJoin": "use those exports with original args/realms; no adopting Moon read"
+  },
+  {
+    "name": "sha/fs/path/out/meta/errors/version",
+    "newSubcell": "excluded",
+    "productionJoin": "actual browser/error metadata and bounded private byte sink needed; no Buffer in 2MiB normalized record"
+  },
+  {
+    "name": "protocol/public/server/host/DOM observers",
+    "newSubcell": "unchanged; no join or fake record",
+    "productionJoin": "2C actual observations, opaque identities, cutoff accounting and truthful join limits"
+  },
+  {
+    "name": "close/release/finalize/persist/advance",
+    "newSubcell": "excluded",
+    "productionJoin": "canonical caller conjunction and actual closure; original result first; no timeout overlap is required, but current diagnostic-loop F1 needs separate reviewed repair"
+  },
+  {
+    "name": "PNG decoder/raw consumer",
+    "newSubcell": "no import or new decoder",
+    "productionJoin": "existing R0040 canonical decoder and qualification dependencies remain"
+  },
+  {
+    "name": "runtime/supervisor/common lock/descriptor/held-time",
+    "newSubcell": "excluded",
+    "productionJoin": "await exact published admitted R0040 contract and actual witnesses"
+  }
+];
+
+const B0_PRODUCTION_REFERENCE_CONSTRAINTS = {
+  "navigationMs": 30000,
+  "readinessFromOriginalStartMs": 150000,
+  "capturePngMs": 15000,
+  "failureScreenshotMs": 5000,
+  "terminalReadMs": 2500,
+  "settleMs": 2500,
+  "healthOuterMs": 90000,
+  "pairOuterMs": 390000,
+  "callerCleanupMs": 5000,
+  "supervisorTermMs": 5000,
+  "supervisorKillMs": 5000,
+  "automaticRetries": 0,
+  "noTimedOutLiveOperationOverlap": true,
+  "nextPageOrder": [
+    "original-result-persistence",
+    "actual-page-close",
+    "original-held-release",
+    "passive-finalization",
+    "integrity-and-pending-checks",
+    "timely-final-persistence",
+    "canonical-advancement-conjunction"
+  ],
+  "noTimedOutLiveOperationOverlapScope": "required production invariant; current published caller diagnostic loop fails F1",
+  "currentCallerDiagnosticInvariantEstablished": false
+};
+const B0_DECLARED_TREATMENT_DIFFERENCES = [
+  "explicit navigation timeout added by canonical caller; original goto had no timeout argument",
+  "observer/source/MIME/style work adds cost without new readiness time",
+  "canonical waitForTier pre-entry exhausted-budget refusal is stricter than original do-while first observation",
+  "canonical whole-capture callback 15000ms includes work outside original screenshot timeout; no extra budget",
+  "terminalRead on current caller error path is added treatment; original B0 turnover branch was not selected",
+  "separate containment clock never replaces failed source clock or requalifies page work"
+];
+
+function buildB0CaptureCheckArtifacts(inputs) {
+  const sources = Object.create(null);
+  for (const [key, expected] of Object.entries(B0_INPUTS)) {
+    const value = inputs?.[key];
+    if (!Buffer.isBuffer(value)) throw new TypeError(`expected Buffer: ${key}`);
+    // Copy immediately, before reading any later property that could mutate it.
+    const bytes = Buffer.from(value);
+    if (bytes.length !== expected.bytes || sha(bytes) !== expected.sha256) {
+      throw new Error(`source-drift:${key}`);
+    }
+    sources[key] = bytes;
+  }
+  const subject = JSON.parse(sources.callerSubject.toString('utf8'));
+  const product = JSON.parse(sources.productManifest.toString('utf8'));
+  if (JSON.stringify(subject.scene) !== JSON.stringify(product.scope.scene)
+      || subject.scene.engine !== 'firefox' || subject.scene.arm !== 'B0'
+      || subject.scene.tier !== 'initial' || product.scope.arm !== 'B0'
+      || product.scope.transformation !== 'identity'
+      || subject.sourceManifestSha256 !== B0_INPUTS.productManifest.sha256
+      || subject.recipeSha256 !== B0_INPUTS.captureSource.sha256
+      || product.recipeSha256 !== B0_INPUTS.captureSource.sha256) {
+    throw new Error('selected-B0-scene-disagreement');
+  }
+  // These references describe excluded operations; none is emitted as code.
+  for (const row of [...B0_REFERENCE_SPANS, ...B0_OMITTED_BRANCHES]) {
+    const bytes = sources.captureSource.subarray(row.sourceByteOffset, row.sourceByteOffset + row.bytes);
+    if (bytes.length !== row.bytes || sha(bytes) !== row.sha256) throw new Error(`reference-drift:${row.id}`);
+  }
+  const modulePath = 'tools/qa/r003f/original-b0-capture-checks.cjs';
+  const manifestPath = 'tools/qa/r003f/original-b0-capture-checks.manifest.json';
+  const parts = [], copiedSpans = [], newWrappers = [];
+  let offset = 0;
+  function wrapper(id, text, purpose) {
+    const bytes = Buffer.from(text, 'utf8');
+    newWrappers.push({ id, generatedByteOffset: offset, bytes: bytes.length, sha256: sha(bytes), purpose });
+    parts.push(bytes);
+    offset += bytes.length;
+  }
+  function copy(id) {
+    const row = B0_CHECK_SPANS.find(span => span.id === id);
+    const bytes = sources.captureSource.subarray(row.sourceByteOffset, row.sourceByteOffset + row.bytes);
+    if (bytes.length !== row.bytes || sha(bytes) !== row.sha256) throw new Error(`extraction-drift:${id}`);
+    copiedSpans.push({ ...row, sourcePath: B0_INPUTS.captureSource.path, generatedByteOffset: offset });
+    parts.push(Buffer.from(bytes));
+    offset += bytes.length;
+  }
+  wrapper('module-preamble', "'use strict';\n\n// GENERATED by r003f-extracted-source-generator.cjs. Selected-B0 checks only.\n// Literal original spans and new wrappers are bound in the companion manifest.\n// State arguments carry no browser provenance or execution permission.\n\n", 'New inert module boundary; no original guarded source import.');
+  wrapper('node-assert-import', "const assert = require('node:assert/strict');\n", 'The original Node strict assertion dependency only.');
+  wrapper('private-b0-cell', "const cell = Object.freeze({ tier: 'initial', twilight: false, skyOnly: false });\n\n", 'New fixed original-branch selection; no caller-provided scene API.');
+  copy('ready-declaration');
+  wrapper('ready-separator', '\n', 'Separator only.');
+  wrapper('before-capture-open', 'function assertB0BeforeCapture(state) {\n', 'New explicit state argument; no state acquisition.');
+  copy('before-capture-assertion');
+  wrapper('before-capture-close', '}\n\n', 'Close the assertion wrapper only.');
+  wrapper('after-capture-open', 'function assertB0AfterCapture(state, after) {\n', 'New explicit before/after arguments; no screenshot or byte retention.');
+  copy('after-capture-assertions');
+  wrapper('after-capture-close', '}\n\n', 'Close the assertion wrapper only.');
+  wrapper('after-census-open', 'function assertB0AfterCensus(after, censusAfter) {\n', 'New explicit state arguments; no census acquisition or PNG decoding.');
+  copy('after-census-assertions');
+  wrapper('after-census-close', '}\n\n', 'Close the assertion wrapper only.');
+  wrapper('module-exports', 'module.exports = Object.freeze({\n  readyB0: ready, assertB0BeforeCapture, assertB0AfterCapture, assertB0AfterCensus,\n});\n', 'Alias the original readiness closure and expose exactly four inert checks.');
+  const moduleBytes = Buffer.concat(parts);
+  const manifest = {
+    schema: 'R003F/original-b0-capture-check-extraction/1',
+    status: 'SOURCE_EXTRACTED_NOT_NATIVE_QUALIFIED',
+    cell: '1C selected-B0 check source only',
+    nativeQualified: false, fullCell1CComplete: false, productionConstructor: false,
+    source: { ...B0_INPUTS.captureSource, commit: 'c6927a66d3e46ff7bbe6378106d707f4c3ee8c8f' },
+    generated: { path: modulePath, bytes: moduleBytes.length, sha256: sha(moduleBytes) },
+    generator: 'tools/qa/r003f/r003f-extracted-source-generator.cjs',
+    inputBindings: B0_INPUTS,
+    selectedScene: subject.scene,
+    privateCell: { tier: 'initial', twilight: false, skyOnly: false },
+    exports: ['readyB0', 'assertB0BeforeCapture', 'assertB0AfterCapture', 'assertB0AfterCensus'],
+    onlyImport: 'node:assert/strict',
+    copiedSpans, newWrappers,
+    referenceOnlySpans: B0_REFERENCE_SPANS,
+    omittedOriginalBranches: B0_OMITTED_BRANCHES,
+    closureMap: B0_CLOSURE_MAP,
+    productionReferenceConstraints: B0_PRODUCTION_REFERENCE_CONSTRAINTS,
+    declaredTreatmentDifferences: B0_DECLARED_TREATMENT_DIFFERENCES,
+    limitations: [
+      'Four literal spans totaling 998 bytes; every other module byte is a separately hashed new wrapper. No full capture or context function is copied or evaluated.',
+      'The checks preserve original truthiness, short-circuit reads, assertion type/message/order and deep equality. They do not validate a record, sanitize getters/proxies, or prove browser provenance.',
+      'No page/context, clock/deadline, observer, fixture, URL, sink, permission, cleanup, launch, runtime admission or native-qualification API is exported.',
+      'Original initial-tier selection excludes twilight and skyOnly; callers cannot select another branch through these four APIs.',
+      'Full cell 1C context/capture/clock/byte-retention/cleanup mapping, 2C actual joins, 3A same-caller production construction and 4 runtime witnesses remain blocked.',
+      'The canonical caller owns permits, deadlines, pending operations and advancement. The separately reviewed diagnostic-boundary repair is a production receiving gate, not implemented here.',
+      'The original failure screenshot is page.screenshot({ timeout: 5000 }); no fullPage:true option is implied. Terminal read on the canonical error path is an added treatment.',
+      'Original start is retained. Canonical navigation is explicitly bounded to 30000ms; original goto omitted a timeout. Readiness remains 150000ms from the original pre-fixed-time start, PNG 15000ms, failure screenshot 5000ms, terminal read and settle 2500ms. The current whole-capture callback bound is stricter than the original screenshot-only bound; no extra time is granted.',
+      'Original PNG retention precedes census. Original result persistence precedes close, then held release, passive finalization, integrity/pending checks, timely final persistence and next-page conjunction. These operations are not implemented by this extraction.',
+      'Source custody and synthetic controls provide no native, physical, experiential, human, owner or RLGWO completion evidence. Historical helper/protocol results keep their original subjects.',
+    ],
+  };
+  return [
+    { path: modulePath, content: moduleBytes },
+    { path: manifestPath, content: jsonBytes(manifest) },
+  ];
+}
+module.exports = Object.freeze({ buildSourceArtifacts, buildB0CaptureCheckArtifacts });

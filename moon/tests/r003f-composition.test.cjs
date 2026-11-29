@@ -20,6 +20,7 @@ const effects = ['placement', 'width', 'height', 'pixels', 'left', 'top', 'width
 
 function rig({record = true, geometry = true} = {}) {
  const s = {now: 0, deadline: 100, armed: false, events: [], writes: 0, surfaces: 0, geometry};
+ const receipts = new WeakMap();
  const bounds = {left: 0, top: 0, width: 325, height: 530};
  function effect(name) {
   if (!s.armed) return;
@@ -54,6 +55,11 @@ function rig({record = true, geometry = true} = {}) {
    const cv = create(tag);
    if (tag !== 'canvas') return cv;
    const isDetail = () => cv.className === 'moon-detail-canvas';
+   const remove = cv.remove;
+   cv.remove = function() {
+    if (isDetail()) effect('removal');
+    remove.call(this); this.isConnected = false; this.previousSibling = null;
+   };
    cv.setAttribute = () => {};
    cv.style = new Proxy({}, {set(target, key, value) {
     if (isDetail()) effect(key === 'width' || key === 'height' ? key+'-css' : key);
@@ -66,16 +72,16 @@ function rig({record = true, geometry = true} = {}) {
      size = value;
     }});
    }
-   cv.getContext = () => ({resetTransform(){}, clearRect(){},
+   cv.getContext = () => { if (isDetail()) s.canvas = cv; return {resetTransform(){}, clearRect(){},
     getImageData: (_x, _y, w, h) => ({data: new Uint8ClampedArray(w*h*4)}),
     putImageData(image) {
      if (isDetail()) { effect('pixels'); s.bytes = image.data.slice(); s.writes++; }
      else cv.pixels = image.data.slice();
-    }});
+    }}; };
    return cv;
   };
   const context = vm.createContext({...globals, devicePixelRatio: 1, getComputedStyle: () => ({opacity: 1}),
-   nativeCloudChannel, validateNativeRGBA, blendCalendarBytes, performance: {now: () => s.now}});
+   nativeCloudChannel, validateNativeRGBA, blendCalendarBytes, performance: {now: () => s.onNow ? s.onNow() : s.now}});
   vm.runInContext(fs.readFileSync(path.join(src, 'moon-detail.mjs'), 'utf8'), context);
   return context;
  }};
@@ -113,14 +119,15 @@ function rig({record = true, geometry = true} = {}) {
  return control;
  }
  const control = parentControl(current);
- function selection(eligible = current) {
+ function selection(eligible = current, selectedFrame = frame) {
   const receipt = capture();
   assert.equal(receipt.mode, 'detail');
-  return {schema: 'native-composition-selection/1', frame, canvas: base, moon: receipt.detail,
+  const selected = {schema: 'native-composition-selection/1', frame: selectedFrame, canvas: base, moon: receipt.detail,
    cloud: {sampleRaw: ({width, height}) => new Uint8ClampedArray(width*height*4)}, cloudFactor: 1, current: eligible};
+  receipts.set(selected, receipt); return selected;
  }
- const stage = (selected = selection()) => api.compose(frame, encodeNativeDisplay, selected);
- return {...hostRig, hostRig, poll, s, rt, api, capture, selection, stage, respond, frame, control, parentControl};
+ const stage = (selected = selection()) => api.compose(selected.frame, encodeNativeDisplay, selected);
+ return {...hostRig, hostRig, poll, s, rt, api, capture, selection, stage, respond, frame, control, parentControl, receipts};
 }
 
 test('only the omitted argument reaches the live surface through the actual wrapper', () => {
@@ -366,4 +373,493 @@ test('native capture binds blended pixels after a subsequent publication', () =>
  r.state.up = .5;
  assert.notEqual(receipt.nativeSurface.pixels[0], 147);
  assert.equal(receipt.current(), false, 'backing no longer matches the selected scene');
+});
+
+// O01–O27 exercise the actual inner owner through the real captured handle.
+// These controls catch lost partial custody, wrong-owner cleanup, nested writes
+// and stale metadata; fixture hooks expose the actual canvas effects, not a
+// second implementation of ownership.
+function owns(r, selected, expected = {}) {
+ const actual = r.api.observeComposition(selected);
+ assert.equal(Object.isFrozen(actual), true);
+ assert.deepEqual({...actual}, {schema: 'lunar-composition-ownership/1', known: true,
+  owned: false, touched: false, complete: false, retired: false, ...expected});
+ return actual;
+}
+function cleanupControl(r) {
+ const control = {};
+ for (const name of ['write', 'withdraw']) control[name] = function(effect) {
+  assert.equal(this, control);
+  r.s.inGuard = name;
+  try { effect(); } finally { r.s.inGuard = null; }
+  return true;
+ };
+ return control;
+}
+function otherFrame(r, preview = false, gas = .03) {
+ return {...r.frame, preview, raster: {...r.frame.raster, skyBackgroundLinear: Float64Array.of(gas,gas,gas)}};
+}
+function material() {
+ return {identity: 'replacement-material', size: 1, extent: 1,
+  linear: Float32Array.of(.06,.06,.06), calendarLinear: Float32Array.of(.03,.03,.03), coverage: Float32Array.of(1)};
+}
+function afterVisibleGuard(r, action) {
+ return {write(effect) {
+  const result = r.control.write(effect);
+  if (result === true && r.s.events.at(-1)?.name === 'visibility') {
+   r.s.onNow = () => { r.s.onNow = null; return action(); };
+  }
+  return result;
+ }};
+}
+
+test('O01 unknown keys are a frozen, effect-free all-false observation', () => {
+ const r = rig(), trap = () => { throw new Error('observation acted'); };
+ r.s.onNow = trap; r.doc.querySelector = trap;
+ const style = r.s.canvas.style;
+ r.s.canvas.style = new Proxy(style, {get: trap});
+ const proxy = new Proxy({}, {get: trap, ownKeys: trap, getOwnPropertyDescriptor: trap});
+ for (const value of [null, undefined, false, 0, '', Symbol('unknown'), {}, proxy]) {
+  owns(r, value, {known: false}); owns(r, value, {known: false});
+ }
+});
+
+test('O02 preparation is known but unowned; only an entered actual commit claims output', () => {
+ const r = rig(), a = r.selection();
+ owns(r, a, {known: false});
+ const first = r.stage(a); owns(r, a);
+ assert.equal(first.commit(r.control), true);
+ owns(r, a, {owned: true, touched: true, complete: true});
+ const cached = r.stage(a), b = r.selection();
+ assert.equal(r.stage(b).commit({write: () => true}), false);
+ owns(r, b);
+ owns(r, a, {owned: true, touched: true, complete: true});
+ assert.equal(cached.commit(r.control), true);
+ assert.equal(r.s.writes, 1);
+});
+
+test('O03 expired exact ownership can hide without source, clock, layout or runtime reads', () => {
+ const r = rig(), a = r.selection();
+ assert.equal(r.stage(a).commit(r.control), true);
+ r.s.now = r.s.deadline;
+ const trap = () => { throw new Error('cleanup renewed source authority'); };
+ Object.defineProperty(a, 'current', {get: trap});
+ r.s.onNow = trap; r.w.SalahMoonHost.capture = trap; r.rt.surface = trap;
+ r.doc.querySelector = trap;
+ const style = r.s.canvas.style; r.s.canvas.style = new Proxy(style, {get: trap});
+ r.s.armed = true;
+ assert.equal(r.api.withdrawComposition(a, cleanupControl(r)), true);
+ assert.deepEqual(r.s.events.map(e => e.name), ['visibility']);
+ assert.equal(style.visibility, 'hidden');
+ owns(r, a, {touched: true, retired: true});
+});
+
+test('O04 withdrawal captures withdraw once with its receiver and never falls back to expired write', () => {
+ const r = rig(), a = r.selection();
+ assert.equal(r.stage(a).commit(r.control), true);
+ r.s.now = r.s.deadline;
+ let reads = 0, calls = 0, writes = 0;
+ const control = {write() { writes++; return false; }, get withdraw() {
+  reads++;
+  return function(effect) { assert.equal(this, control); calls++; effect(); return true; };
+ }};
+ assert.equal(r.api.withdrawComposition(a, {write() { writes++; return true; }}), false);
+ assert.equal(writes, 0);
+ assert.equal(r.api.retireComposition(a, null, control), false);
+ assert.equal(writes, 1);
+ assert.equal(r.api.withdrawComposition(a, control), true);
+ assert.equal(reads, 1); assert.equal(calls, 1);
+ owns(r, a, {touched: true, retired: true});
+});
+
+for (const effect of ['placement', 'pixels', 'visibility']) test('O05 '+effect+' throw retains the entered exact owner for later cleanup', () => {
+ const r = rig(), a = r.selection(), stage = r.stage(a), thrown = Symbol(effect);
+ r.s.armed = true; r.s.throwOn = effect; r.s.error = thrown;
+ assert.throws(() => stage.commit(r.control), e => e === thrown);
+ owns(r, a, {owned: true, touched: true});
+ r.s.throwOn = null;
+ assert.equal(r.api.withdrawComposition(a, cleanupControl(r)), true);
+ assert.equal(r.s.canvas.style.visibility, 'hidden');
+ owns(r, a, {touched: true, retired: true});
+});
+
+test('O06 equal cached pixels transfer exact custody to a fresh selection without a visible write', () => {
+ const r = rig(), a = r.selection(), b = r.selection();
+ assert.equal(r.stage(a).commit(r.control), true);
+ r.s.armed = true;
+ assert.equal(r.stage(b).commit(r.control), true);
+ assert.deepEqual(r.s.events, []); assert.equal(r.s.writes, 1);
+ assert.equal(r.api.observeComposition(a).owned, false);
+ owns(r, b, {owned: true, complete: true});
+});
+
+test('O07 cache refusal keeps A; failed postguard attributes incomplete untouched B and permits original A restoration', () => {
+ const r = rig(), a = r.selection(), b = r.selection();
+ assert.equal(r.stage(a).commit(r.control), true);
+ assert.equal(r.stage(b).commit({write: () => false}), false);
+ owns(r, a, {owned: true, touched: true, complete: true});
+ assert.equal(r.stage(b).commit({write(effect) { effect(); return false; }}), false);
+ owns(r, b, {owned: true});
+ assert.equal(r.api.withdrawComposition(b, cleanupControl(r)), true);
+ assert.equal(r.stage(a).commit(r.control), true);
+ owns(r, a, {owned: true, touched: true, complete: true});
+ assert.equal(r.s.writes, 2);
+});
+
+for (const previousPreview of [true, false]) test('O08 completed '+(previousPreview?'preview-to-refined':'same-renderer')+' retirement preserves successor output and epoch', () => {
+ const r = rig(), a = r.selection(undefined, otherFrame(r, previousPreview, .01)), b = r.selection(undefined, otherFrame(r, false, .03));
+ assert.equal(r.stage(a).commit(r.control), true);
+ assert.equal(r.stage(b).commit(r.control), true);
+ const bytes = r.s.bytes.slice(), receipt = r.receipts.get(b), cached = r.stage(b);
+ r.s.armed = true;
+ assert.equal(r.api.retireComposition(a, b, cleanupControl(r)), true);
+ assert.deepEqual(r.s.events, []); assert.deepEqual(r.s.bytes, bytes);
+ assert.equal(receipt.current(), true);
+ assert.equal(r.api.observeComposition(a).retired, true);
+ owns(r, b, {owned: true, touched: true, complete: true});
+ assert.equal(cached.commit(r.control), true); assert.equal(r.s.writes, 2);
+});
+
+for (const mode of ['native', 'unavailable']) test('O09 '+mode+' retirement uses explicit null from the fixed outer receipt', () => {
+ const r = rig(), a = r.selection();
+ assert.equal(r.stage(a).commit(r.control), true);
+ for (const successor of [undefined, false, {}, a]) assert.equal(r.api.retireComposition(a, successor, cleanupControl(r)), false);
+ if (mode === 'native') r.s.geometry = false;
+ else r.rt.invalidate('controlled unavailable successor');
+ const receipt = r.capture(); assert.equal(receipt.mode, mode);
+ const successor = ['native', 'unavailable'].includes(receipt.mode) ? null : receipt.detail;
+ const control = r.parentControl(() => receipt.current());
+ r.s.armed = true;
+ // The same captured successor predicate refuses at its original 1001 ms
+ // clock discontinuity; cleanup must not silently replace that capability.
+ const now = r.s.now; r.s.now = receipt.originalClock.now + 1001;
+ assert.equal(receipt.current(), false);
+ assert.equal(r.api.retireComposition(a, successor, control), false);
+ assert.deepEqual(r.s.events, []);
+ r.s.now = now;
+ assert.equal(r.api.retireComposition(a, successor, control), true);
+ assert.equal(r.s.canvas.style.visibility, 'hidden');
+ assert.equal(r.api.observeComposition(a).retired, true);
+ assert.equal(receipt.current(), true);
+});
+
+test('O10 stale A cleanup and wrong detail successor cannot hide B', () => {
+ const r = rig(), a = r.selection(), b = r.selection(), c = r.selection();
+ assert.equal(r.stage(a).commit(r.control), true);
+ assert.equal(r.stage(b).commit(r.control), true);
+ r.stage(c); r.s.armed = true;
+ assert.equal(r.api.withdrawComposition(a, cleanupControl(r)), false);
+ assert.equal(r.api.retireComposition(a, null, cleanupControl(r)), false);
+ assert.equal(r.api.retireComposition(a, c, cleanupControl(r)), false);
+ assert.deepEqual(r.s.events, []);
+ owns(r, b, {owned: true, complete: true});
+});
+
+test('O11 a prepared or partial successor cannot certify detail retirement', () => {
+ const r = rig(), a = r.selection(), b = r.selection(undefined, otherFrame(r));
+ assert.equal(r.stage(a).commit(r.control), true);
+ const next = r.stage(b); r.s.armed = true;
+ assert.equal(r.api.retireComposition(a, b, cleanupControl(r)), false);
+ assert.deepEqual(r.s.events, []);
+ r.s.throwOn = 'pixels'; r.s.error = Symbol('partial successor');
+ assert.throws(() => next.commit(r.control), e => e === r.s.error);
+ r.s.throwOn = null; r.s.events.length = 0;
+ assert.equal(r.api.retireComposition(a, b, cleanupControl(r)), false);
+ assert.deepEqual(r.s.events, []);
+ owns(r, b, {owned: true, touched: true});
+ assert.equal(r.api.observeComposition(a).retired, false);
+});
+
+for (const operation of ['withdraw', 'retire']) test('O12 '+operation+' rejects retained/malformed callbacks and preserves exact thrown values', () => {
+ const r = rig(), a = r.selection(), method = operation === 'withdraw' ? 'withdraw' : 'write';
+ const run = control => operation === 'withdraw' ? r.api.withdrawComposition(a, control) : r.api.retireComposition(a, null, control);
+ const cases = ['deferred', 'no-callback', 'non-true', 'promise', 'method-throw', 'post-throw', 'callback-throw', 'duplicate'];
+ for (const kind of cases) {
+  assert.equal(r.stage(a).commit(r.control), true);
+  r.s.armed = true; r.s.events.length = 0;
+  let saved; const thrown = Symbol(kind);
+  if (kind === 'callback-throw') { r.s.throwOn = 'visibility'; r.s.error = thrown; }
+  const control = {[method](effect) {
+   if (kind === 'deferred') { saved = effect; return true; }
+   if (kind === 'no-callback') return true;
+   if (kind === 'method-throw') throw thrown;
+   effect();
+   if (kind === 'duplicate') effect();
+   if (kind === 'post-throw') throw thrown;
+   return kind === 'non-true' ? 1 : kind === 'promise' ? Promise.resolve(true) : true;
+  }};
+  if (kind.includes('throw')) assert.throws(() => run(control), e => e === thrown);
+  else assert.equal(run(control), kind === 'duplicate', kind);
+  r.s.throwOn = null;
+  if (saved) { const count = r.s.events.length; saved(); assert.equal(r.s.events.length, count); }
+  assert.equal(r.s.events.length, ['deferred', 'no-callback', 'method-throw'].includes(kind) ? 0 : 1, kind);
+  assert.equal(r.api.observeComposition(a).retired, kind === 'duplicate', kind);
+  if (kind !== 'duplicate') assert.equal(run(cleanupControl(r)), true);
+ }
+});
+
+for (const operation of ['withdraw', 'retire']) test('O13 '+operation+' false postguard retains incomplete custody and invalidates the old cache', () => {
+ const r = rig(), a = r.selection(), method = operation === 'withdraw' ? 'withdraw' : 'write';
+ assert.equal(r.stage(a).commit(r.control), true); const cached = r.stage(a);
+ const run = control => operation === 'withdraw' ? r.api.withdrawComposition(a, control) : r.api.retireComposition(a, null, control);
+ assert.equal(run({[method](effect) { effect(); return false; }}), false);
+ assert.equal(r.s.canvas.style.visibility, 'hidden');
+ owns(r, a, {owned: true, touched: true}); assert.equal(cached.current(), false);
+ assert.equal(run(cleanupControl(r)), true);
+ owns(r, a, {touched: true, retired: true});
+ assert.equal(run(cleanupControl(r)), true, 'retirement remains idempotent with no newer owner');
+});
+
+test('O14 a throwing owned hide excludes nested selected commit and cleanup without releasing custody', () => {
+ const r = rig(), a = r.selection(), b = r.selection(undefined, otherFrame(r));
+ assert.equal(r.stage(a).commit(r.control), true); const next = r.stage(b);
+ const thrown = Symbol('outer hide'); r.s.armed = true; r.s.throwOn = 'visibility'; r.s.error = thrown;
+ r.s.onEffect = name => {
+  if (name !== 'visibility') return;
+  r.s.onEffect = null;
+  assert.equal(next.commit(r.control), false);
+  assert.equal(r.api.withdrawComposition(a, cleanupControl(r)), false);
+ };
+ assert.throws(() => r.api.withdrawComposition(a, cleanupControl(r)), e => e === thrown);
+ assert.deepEqual(r.s.events.map(e => e.name), ['visibility']);
+ owns(r, a, {owned: true, touched: true}); owns(r, b);
+ r.s.throwOn = null;
+ assert.equal(r.api.withdrawComposition(a, cleanupControl(r)), true);
+ assert.equal(next.commit(r.control), false, 'nested refusal still consumed its stage');
+ assert.equal(r.stage(b).commit(r.control), true, 'exclusion unwinds after a thrown hide');
+});
+
+for (const site of ['getter', 'body']) test('O15 '+site+' reentry protects newer selections and same-selection fresh attempts', () => {
+ const r = rig();
+ for (const same of [false, true]) for (const operation of ['withdraw', 'retire']) {
+  const a = r.selection(), b = same ? a : r.selection();
+  assert.equal(r.stage(a).commit(r.control), true); const successor = r.stage(b);
+  const method = operation === 'withdraw' ? 'withdraw' : 'write';
+  let entered = false;
+  const publish = () => { assert.equal(successor.commit(r.control), true); entered = true; };
+  const control = {get [method]() {
+   if (site === 'getter') publish();
+   return function(effect) { assert.equal(this, control); if (site === 'body') publish(); effect(); return true; };
+  }};
+  r.s.armed = true; r.s.events.length = 0;
+  assert.equal(operation === 'withdraw' ? r.api.withdrawComposition(a, control) : r.api.retireComposition(a, null, control), false);
+  assert.equal(entered, true); assert.deepEqual(r.s.events, []);
+  owns(r, b, {owned: true, complete: true});
+ }
+});
+
+test('O16 adoption keeps cleanup custody; global clear releases only after a successful hide; legacy writes acquire distinct custody', () => {
+ const r = rig(); let a = r.selection();
+ assert.equal(r.stage(a).commit(r.control), true);
+ r.api.adopt(material()); assert.equal(r.receipts.get(a).detail.current(), false);
+ assert.equal(r.api.observeComposition(a).owned, true);
+ assert.equal(r.api.withdrawComposition(a, cleanupControl(r)), true);
+ a = r.selection(); assert.equal(r.stage(a).commit(r.control), true);
+ r.s.armed = true; r.s.throwOn = 'visibility'; r.s.error = Symbol('global hide');
+ assert.throws(() => r.api.clear(), e => e === r.s.error);
+ owns(r, a, {owned: true, touched: true});
+ r.s.throwOn = null; r.api.clear(); owns(r, a, {touched: true, retired: true});
+ a = r.selection(); assert.equal(r.stage(a).commit(r.control), true);
+ const legacy = otherFrame(r, false, .06);
+ assert.equal(r.api.compose(legacy, encodeNativeDisplay), undefined);
+ r.s.events.length = 0;
+ assert.equal(r.api.withdrawComposition(a, cleanupControl(r)), false);
+ assert.deepEqual(r.s.events, []); assert.equal(r.s.canvas.style.visibility, 'visible');
+ const count = r.s.writes; r.api.compose(legacy, encodeNativeDisplay); assert.equal(r.s.writes, count);
+});
+
+test('O17 ordinary disposal retires the old output while its captured observation and cleanup remain usable', () => {
+ const r = rig(), other = rig(), a = r.selection(), b = other.selection();
+ assert.equal(r.stage(a).commit(r.control), true); assert.equal(other.stage(b).commit(other.control), true);
+ r.api.dispose(); r.api.dispose();
+ owns(r, a, {touched: true, retired: true}); assert.equal(r.s.canvas.removed, true);
+ owns(r, b, {known: false});
+ assert.equal(r.api.withdrawComposition(b, cleanupControl(r)), false);
+ assert.equal(r.api.withdrawComposition(a, cleanupControl(r)), true);
+ owns(other, b, {owned: true, touched: true, complete: true});
+ assert.equal(other.s.canvas.style.visibility, 'visible'); assert.equal(other.s.canvas.removed, undefined);
+});
+
+test('O18 original eligible restoration obtains fresh ownership without renewing an expired predecessor', () => {
+ const r = rig(), eligible = () => r.s.now < 200, a = r.selection(eligible), b = r.selection(undefined, otherFrame(r));
+ const restoration = r.parentControl(eligible);
+ assert.equal(r.stage(a).commit(restoration), true); const before = r.s.bytes.slice();
+ r.s.armed = true; r.s.expireOn = 'pixels';
+ assert.equal(r.stage(b).commit(r.control), false); r.s.expireOn = null;
+ owns(r, b, {owned: true, touched: true});
+ const stage = r.stage(a); assert.equal(stage.commit(restoration), true); assert.equal(stage.commit(restoration), false);
+ owns(r, a, {owned: true, touched: true, complete: true}); assert.deepEqual(r.s.bytes, before);
+ r.s.now = 200; const count = r.s.writes;
+ assert.equal(r.stage(a), null); assert.equal(r.s.writes, count);
+});
+
+test('O19 clear inside an entered visibility setter retains the output that reappears on unwind', () => {
+ const r = rig(), a = r.selection(), stage = r.stage(a); r.s.armed = true;
+ r.s.onEffect = name => { if (name === 'visibility') { r.s.onEffect = null; r.api.clear(); } };
+ assert.equal(stage.commit(r.control), false);
+ assert.equal(r.s.canvas.style.visibility, 'visible');
+ owns(r, a, {owned: true, touched: true}); assert.equal(r.api.state.renders, 0);
+ r.s.events.length = 0;
+ assert.equal(r.api.withdrawComposition(a, cleanupControl(r)), true);
+ assert.deepEqual(r.s.events.map(e => e.name), ['visibility']); assert.equal(r.s.canvas.style.visibility, 'hidden');
+ const b = r.selection(); assert.equal(r.stage(b).commit(r.control), true);
+ r.api.clear(); owns(r, b, {touched: true, retired: true}); assert.equal(r.s.canvas.style.visibility, 'hidden');
+});
+
+for (const action of ['adopt', 'dispose', 'dispose-throw', 'adopt-clear-throw']) test('O20 entered '+action+' revokes publication without erasing residual custody', () => {
+ const r = rig(), a = r.selection(), stage = r.stage(a), thrown = Symbol(action);
+ r.s.armed = true;
+ const throws = action.endsWith('throw'), seam = throws ? 'pixels' : 'visibility';
+ r.s.onEffect = name => {
+  if (name !== seam) return; r.s.onEffect = null;
+  if (throws) { r.s.throwOn = 'visibility'; r.s.error = thrown; }
+  if (action.startsWith('dispose')) r.api.dispose();
+  else r.api.adopt(action === 'adopt' ? material() : {size: 0});
+ };
+ if (throws) assert.throws(() => stage.commit(r.control), e => e === thrown);
+ else assert.equal(stage.commit(r.control), false);
+ owns(r, a, {owned: true, touched: true}); assert.equal(r.api.state.renders, 0);
+ if (!throws) assert.equal(r.s.canvas.style.visibility, 'visible', 'outer visibility resumes after lifecycle work');
+ if (action === 'dispose') { assert.equal(r.s.canvas.removed, true); assert.equal(r.s.canvas.isConnected, false); }
+ if (action === 'dispose-throw') assert.equal(r.s.canvas.removed, undefined);
+ r.s.throwOn = null; r.s.events.length = 0;
+ assert.equal(r.api.withdrawComposition(a, cleanupControl(r)), true);
+ assert.deepEqual(r.s.events.map(e => e.name), ['visibility']); assert.equal(r.s.canvas.style.visibility, 'hidden');
+ owns(r, a, {touched: true, retired: true});
+});
+
+test('O21 legacy inside selected pixels is inert and cannot publish a cache over the resumed selected bytes', () => {
+ const r = rig(), a = r.selection(), legacy = otherFrame(r, false, .2);
+ assert.equal(r.stage(a).commit(r.control), true); const expected = r.s.bytes.slice();
+ assert.equal(r.api.withdrawComposition(a, cleanupControl(r)), true); const stage = r.stage(a);
+ r.s.armed = true;
+ r.s.onEffect = name => { if (name === 'pixels') {
+  r.s.onEffect = null; const count = r.s.events.length, writes = r.s.writes;
+  assert.equal(r.api.compose(legacy, encodeNativeDisplay), undefined);
+  assert.equal(r.s.events.length, count); assert.equal(r.s.writes, writes);
+ }};
+ assert.equal(stage.commit(r.control), true); assert.deepEqual(r.s.bytes, expected);
+ owns(r, a, {owned: true, touched: true, complete: true});
+ const count = r.s.writes; r.api.compose(legacy, encodeNativeDisplay);
+ assert.equal(r.s.writes, count+1); assert.notDeepEqual(r.s.bytes, expected);
+ r.api.compose(legacy, encodeNativeDisplay); assert.equal(r.s.writes, count+1);
+});
+
+test('O22 legacy effects exclude selected, cleanup and another legacy mutation until unwind', () => {
+ const r = rig(), a = r.selection(); assert.equal(r.stage(a).commit(r.control), true);
+ const firstLegacy = otherFrame(r, true, .07); r.api.compose(firstLegacy, encodeNativeDisplay);
+ const expected = r.s.bytes.slice(), legacy = {...firstLegacy}, b = r.selection(undefined, otherFrame(r, false, .12)), next = r.stage(b);
+ r.s.armed = true;
+ r.s.onEffect = name => { if (name === 'pixels') {
+  r.s.onEffect = null; const count = r.s.events.length;
+  assert.equal(next.commit(r.control), false);
+  assert.equal(r.api.withdrawComposition(a, cleanupControl(r)), false);
+  assert.equal(r.api.compose(otherFrame(r, false, .3), encodeNativeDisplay), undefined);
+  assert.equal(r.s.events.length, count);
+ }};
+ r.api.compose(legacy, encodeNativeDisplay);
+ assert.deepEqual(r.s.bytes, expected); assert.equal(r.api.state.skyOwner, 'atmospheric-preview');
+ owns(r, b); assert.equal(next.commit(r.control), false);
+ const count = r.s.writes; r.api.compose(legacy, encodeNativeDisplay); assert.equal(r.s.writes, count);
+ assert.equal(r.stage(b).commit(r.control), true);
+ owns(r, b, {owned: true, touched: true, complete: true});
+});
+
+for (const operation of ['withdraw', 'retire']) for (const throws of [false, true])
+ test('O23 '+operation+' hide '+(throws?'throw':'success')+' excludes nested legacy output', () => {
+ const r = rig(), a = r.selection(), legacy = otherFrame(r, true, .2), thrown = Symbol('hide');
+ assert.equal(r.stage(a).commit(r.control), true); r.s.armed = true;
+ r.s.onEffect = name => { if (name === 'visibility') {
+  r.s.onEffect = null; const count = r.s.events.length;
+  assert.equal(r.api.compose(legacy, encodeNativeDisplay), undefined); assert.equal(r.s.events.length, count);
+ }};
+ if (throws) { r.s.throwOn = 'visibility'; r.s.error = thrown; }
+ const run = () => operation === 'withdraw' ? r.api.withdrawComposition(a, cleanupControl(r)) : r.api.retireComposition(a, null, cleanupControl(r));
+ if (throws) assert.throws(run, e => e === thrown); else assert.equal(run(), true);
+ assert.deepEqual(r.s.events.map(e => e.name), ['visibility']);
+ owns(r, a, throws ? {owned: true, touched: true} : {touched: true, retired: true});
+ r.s.throwOn = null; const count = r.s.writes;
+ r.api.compose(legacy, encodeNativeDisplay); assert.equal(r.s.writes, count+1); assert.equal(r.s.canvas.style.visibility, 'visible');
+});
+
+for (const site of ['getter', 'body']) test('O24 fresh legacy identity detects L2 installed during selected control '+site, () => {
+ const r = rig(), l1 = otherFrame(r, false, .04), l2 = otherFrame(r, false, .14);
+ r.api.compose(l1, encodeNativeDisplay);
+ const a = r.selection(), stage = r.stage(a); let bytes, writes;
+ const publish = () => { r.api.compose(l2, encodeNativeDisplay); bytes = r.s.bytes.slice(); writes = r.s.writes; };
+ const control = {get write() {
+  if (site === 'getter') publish();
+  return function(effect) { assert.equal(this, control); if (site === 'body') publish(); effect(); return true; };
+ }};
+ assert.equal(stage.commit(control), false);
+ assert.deepEqual(r.s.bytes, bytes); assert.equal(r.s.writes, writes); owns(r, a);
+ r.api.compose(l2, encodeNativeDisplay); assert.equal(r.s.writes, writes, 'L2 cache still describes the actual surviving bytes');
+ const fresh = r.stage(a);
+ assert.equal(fresh.commit({get write() {
+  r.api.compose(l2, encodeNativeDisplay);
+  assert.equal(r.s.writes, writes, 'an unchanged legacy cache hit did not enter a mutation');
+  return effect => { effect(); return true; };
+ }}), true, 'an unchanged legacy cache hit preserves the existing attempt identity');
+ owns(r, a, {owned: true, touched: true, complete: true});
+});
+
+for (const writer of ['selected', 'legacy']) test('O25 '+writer+' final timing reentry cannot overwrite completed successor metadata or clearFor label', () => {
+ const r = rig(), af = otherFrame(r, true, .01), bf = otherFrame(r, false, .12);
+ const a = r.selection(undefined, af), b = r.selection(undefined, bf), astage = r.stage(a), bstage = r.stage(b);
+ let metadata, bytes;
+ const publishB = () => {
+  r.s.now = 17; assert.equal(bstage.commit(r.control), true);
+  metadata = r.api.state; bytes = r.s.bytes.slice(); return 999;
+ };
+ r.s.armed = true;
+ if (writer === 'selected') assert.equal(astage.commit(afterVisibleGuard(r, publishB)), false);
+ else {
+  r.s.onEffect = name => { if (name === 'visibility') {
+   r.s.onEffect = null; r.s.onNow = () => { r.s.onNow = null; return publishB(); };
+  }};
+  assert.equal(r.api.compose(af, encodeNativeDisplay), undefined);
+ }
+ assert.deepEqual(r.s.bytes, bytes); assert.deepEqual({...r.api.state}, {...metadata});
+ assert.equal(metadata.renders, 1); assert.equal(metadata.totalMs, 17); assert.equal(metadata.maxMs, 17);
+ assert.equal(metadata.skyOwner, 'refined-sky');
+ owns(r, b, {owned: true, touched: true, complete: true});
+ assert.equal(r.api.clearFor('atmospheric-preview'), false); assert.equal(r.s.canvas.style.visibility, 'visible');
+ const count = r.s.writes; assert.equal(r.stage(b).commit(r.control), true); assert.equal(r.s.writes, count);
+ assert.equal(r.api.state.skips, 1);
+});
+
+for (const action of ['clear', 'adopt', 'dispose']) test('O26 final timing '+action+' prevents stale publication metadata and completion', () => {
+ const r = rig(), a = r.selection(), stage = r.stage(a); r.s.armed = true;
+ assert.equal(stage.commit(afterVisibleGuard(r, () => {
+  if (action === 'adopt') r.api.adopt(material()); else r.api[action](); return 22;
+ })), false);
+ assert.equal(r.api.state.renders, 0); assert.equal(r.api.state.totalMs, 0); assert.equal(r.api.state.maxMs, 0);
+ assert.equal(r.api.state.skyOwner, undefined);
+ assert.equal(r.receipts.get(a).detail.current(), false, 'the original capture remains revoked');
+ owns(r, a, action === 'adopt' ? {owned: true, touched: true} : {touched: true, retired: true});
+ assert.equal(r.s.canvas.style.visibility, action === 'adopt' ? 'visible' : 'hidden');
+ if (action === 'dispose') assert.equal(r.s.canvas.removed, true);
+ if (action === 'adopt') assert.equal(r.api.withdrawComposition(a, cleanupControl(r)), true);
+});
+
+test('O27 final timing throw precedes every publication assignment and preserves exact exception identity', () => {
+ const r = rig(), a = r.selection(), stage = r.stage(a), thrown = Symbol('timing'); r.s.armed = true;
+ assert.throws(() => stage.commit(afterVisibleGuard(r, () => { throw thrown; })), e => e === thrown);
+ owns(r, a, {owned: true, touched: true}); assert.equal(r.s.canvas.style.visibility, 'visible');
+ assert.equal(r.api.state.renders, 0); assert.equal(r.api.state.totalMs, 0); assert.equal(r.api.state.maxMs, 0);
+ assert.equal(r.api.state.skyOwner, undefined);
+ assert.equal(r.api.withdrawComposition(a, cleanupControl(r)), true);
+});
+
+test('O27 publication uses captured mode without a late caller preview getter', () => {
+ const r = rig(), frame = otherFrame(r, true), a = r.selection(undefined, frame); let late = false;
+ Object.defineProperty(frame, 'preview', {get() { if (late) throw new Error('late preview read'); return true; }});
+ const stage = r.stage(a); r.s.armed = true;
+ const control = {write(effect) {
+  const result = r.control.write(effect);
+  if (result === true && r.s.events.at(-1)?.name === 'visibility') late = true;
+  return result;
+ }};
+ assert.equal(stage.commit(control), true);
+ owns(r, a, {owned: true, touched: true, complete: true}); assert.equal(r.api.state.skyOwner, 'atmospheric-preview');
 });

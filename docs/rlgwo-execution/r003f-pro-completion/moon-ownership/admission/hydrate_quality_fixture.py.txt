@@ -1,0 +1,26 @@
+"""Materialize only the three exact tracked fixture files authorized after A12."""
+import json
+from admission_common import *
+diagnosis=json.loads((OUT/'quality-fixture-diagnosis.json').read_bytes())
+before=inventory();meta=metadata();pending=[]
+for row in diagnosis['requiredFiles']:
+    path=row['path'];guarded_assert(not (ROOT/path).exists(),'Fixture appeared before hydration '+path)
+    data=git('show',BASE+':'+path)
+    guarded_assert(ident_bytes(data)==row['identity'],'Exact base fixture drift '+path)
+    guarded_assert(git('rev-parse',row['canonicalCommit']+':'+path).decode().strip()==row['baseGitBlob'],'Canonical fixture drift '+path)
+    pending.append((path,data))
+for path,data in pending:
+    target=ROOT/path;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(data)
+after=inventory();changes=differences(before,after)
+guarded_assert({c['path'] for c in changes}=={r['path'] for r in diagnosis['requiredFiles']},'Unexpected environment hydration scope')
+guarded_assert(all(c['before'] is None for c in changes),'Hydration replaced existing bytes')
+guarded_assert(metadata()==meta,'Git metadata changed during fixture hydration')
+for row in diagnosis['requiredFiles']:guarded_assert(after[row['path']]==row['identity'],'Hydrated identity mismatch '+row['path'])
+record={'schema':'R003F/moon-quality-fixture-materialization/1','at':now(),'status':'PASS',
+    'classification':'exact pre-existing tracked fixture materialization; no source delta',
+    'rootAuthorization':'A12 message: only exact tracked fixture bytes from 448, verified also 9ff/root canonical; rerun only affected full registered Moon',
+    'changes':changes,'gitMetadataBefore':meta,'gitMetadataAfter':metadata(),
+    'gitDiffPaths':git('diff','--name-only','HEAD').decode().splitlines(),
+    'untracked':git('ls-files','--others','--exclude-standard').decode().splitlines()}
+write_json('quality-fixture-materialization.json',record)
+print(json.dumps({'status':'PASS','materialized':changes,'gitDiffCount':len(record['gitDiffPaths']),'untracked':record['untracked']},indent=2))

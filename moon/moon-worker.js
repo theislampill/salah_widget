@@ -175,12 +175,81 @@ function joinLunarPixel({gas,direct,premult,coverage:a,opacity,cloud,exposure}){
 }
 function startMoonDetail(){
  let table=null,calendarTable=null,surface=null,last=null,prepared=null,projected=null,disposed=false,compositionEpoch=0;
- const compositionCaptures=new WeakMap();
+ const compositionCaptures=new WeakMap(),compositionStates=new WeakMap();
+ let activeOutput=null,enteredEffect=false;
  const cv=document.createElement('canvas'),cloudCv=document.createElement('canvas');cv.className='moon-detail-canvas';cv.setAttribute('aria-hidden','true');
  Object.assign(cv.style,{position:'absolute',pointerEvents:'none',zIndex:'0',visibility:'hidden'});
  const context=cv.getContext('2d'),cx=cloudCv.getContext('2d',{willReadFrequently:true});
  const stat={renders:0,skips:0,totalMs:0,maxMs:0,dpr:0,pixels:0,mode:'local-device-resolution; inherited physics grid unchanged'};
- const clear=()=>{compositionEpoch++;cv.style.visibility='hidden';last=null;prepared=null;projected=null;};
+ // Custody is independent of source eligibility. In particular, a failed
+ // setter already belongs to its attempt, even after its source has expired.
+ function retireOutput(output){
+  if(activeOutput!==output)return;
+  if(output){output.complete=false;if(output.state?.attempt===output)output.state.retired=true;}
+  activeOutput=null;
+ }
+ function visibleEffect(output,effect){
+  output.touched=true;output.complete=false;last=null;enteredEffect=true;
+  try{return effect();}finally{enteredEffect=false;}
+ }
+ function lifecycleEffect(effect){
+  const nested=enteredEffect,output=activeOutput;
+  if(output)output.complete=false;
+  if(!nested)enteredEffect=true;
+  try{
+   effect();
+   // A nested hide/removal can be followed by the older setter resuming.
+   // Only an idle lifecycle effect may discharge that exact output here.
+   if(!nested)retireOutput(output);
+  }finally{if(!nested)enteredEffect=false;}
+ }
+ const clear=()=>{compositionEpoch++;last=null;prepared=null;projected=null;lifecycleEffect(()=>{cv.style.visibility='hidden';});};
+ function observeComposition(selection){
+  const state=compositionStates.get(selection),attempt=state?.attempt,owned=!!attempt&&activeOutput===attempt;
+  return Object.freeze({schema:'lunar-composition-ownership/1',known:!!state,owned,
+   touched:!!attempt?.touched,complete:owned&&attempt.complete,retired:!!state?.retired});
+ }
+ // A captured capability is called at most once per synchronous effect. Its
+ // callback's private refusal cannot be turned into success by the parent.
+ function controlled(control,method,valid,effect){
+  if(typeof method!=='function'||!valid())return false;
+  let active=true,called=false,completed=false;
+  try{
+   const result=method.call(control,()=>{
+    if(!active||called)return false;
+    called=true;if(!valid())return false;
+    effect();completed=valid();return completed;
+   });
+   return called&&completed&&result===true&&valid();
+  }finally{active=false;}
+ }
+ function removeComposition(selection,control,methodName){
+  const state=compositionStates.get(selection);if(!state)return false;
+  // Capture both identities before acquiring any caller-owned property.
+  const output=activeOutput,attempt=state.attempt;
+  if(output!==null&&output!==attempt)return false;
+  const method=control?.[methodName];
+  const valid=()=>!enteredEffect&&activeOutput===output&&state.attempt===attempt;
+  if(!controlled(control,method,valid,()=>{
+   if(output)visibleEffect(output,()=>{cv.style.visibility='hidden';});
+  }))return false;
+  if(output)retireOutput(output);
+  state.retired=true;return true;
+ }
+ function withdrawComposition(selection,control){return removeComposition(selection,control,'withdraw');}
+ function retireComposition(previousSelection,successorSelection,control){
+  if(successorSelection===null)return removeComposition(previousSelection,control,'write');
+  if(previousSelection===successorSelection)return false;
+  const previous=compositionStates.get(previousSelection),successor=compositionStates.get(successorSelection);
+  if(!previous||!successor)return false;
+  const before=previous.attempt,output=successor.attempt;
+  if(!output||activeOutput!==output||!output.complete)return false;
+  const method=control?.write;
+  const valid=()=>!enteredEffect&&previous.attempt===before&&successor.attempt===output&&activeOutput===output&&output.complete;
+  if(!controlled(control,method,valid,()=>{}))return false;
+  if(before)before.complete=false;
+  previous.retired=true;return true;
+ }
  function geometry(selected=null){
   const card=document.querySelector('.c'),photo=document.querySelector('.mphoto'),group=document.querySelector('.moon'),features=document.querySelector('.mfeatures'),disc=document.querySelector('.moon-mask-disc'),t=photo?.getScreenCTM(),cardRect=card?.getBoundingClientRect(),rect=selected?.bounds??document.querySelector(card?.classList.contains('real-sky-composed')?'.real-sky-canvas':'.real-sky-preview')?.getBoundingClientRect();
   if(!surface||!table||!t||!rect||!(rect.width>0&&rect.height>0)||!cardRect||!card.classList.contains('moon-ready')||!disc?.classList.contains('mask-on')||+getComputedStyle(disc).opacity===0||t.a<=0||t.d<=0||Math.abs(t.b)>1e-8||Math.abs(t.c)>1e-8)return null;
@@ -226,7 +295,11 @@ function startMoonDetail(){
  function sameCompositionInputs(a,b){return !!a&&!!b&&a.length===b.length&&a.every((value,i)=>value===b[i]);}
  function available(){try{return !disposed&&!!context&&!!cx&&!!geometry();}catch{return false;}}
  function compose(frame,encode,selection){
+  const initialOutput=activeOutput;
   if(arguments.length>2&&(!selection||typeof selection!=='object'))return null;
+  // The legacy path shares the selected writer's exclusion. Refusing an
+  // entered legacy call must not fall through to its broad clear fallback.
+  if(arguments.length<3&&enteredEffect)return;
   const selectedMoon=selection?.moon,selectedCloud=selection?.cloud,selectedSampler=selectedCloud?.sampleRaw,selectedFactor=selection?.cloudFactor,selectedOwnerCurrent=selection?.current;
   const captured=selection?compositionCaptures.get(selectedMoon):null,selectedRaster=frame?.raster;
   let placementCurrent=()=>true;
@@ -238,13 +311,26 @@ function startMoonDetail(){
   if(selection){
    if(selection.schema!=='native-composition-selection/1'||!selectedCurrent())return null;
    if(!Number.isFinite(selection.cloudFactor)||selection.cloudFactor<0||selection.cloudFactor>1||typeof selection.cloud?.sampleRaw!=='function')throw new RangeError('Lunar selected cloud capture');
-  }else if(disposed||!frame||!window.SalahMoonRuntime?.surface()||!context||!cx){clear();return;}
+  }else if(disposed||!frame||!window.SalahMoonRuntime?.surface()||!context||!cx){if(activeOutput===initialOutput&&!enteredEffect)clear();return;}
+  const epoch=compositionEpoch,material=surface,materialTable=table,materialCalendar=calendarTable;
+  const materialCurrent=()=>!disposed&&compositionEpoch===epoch&&surface===material&&table===materialTable&&calendarTable===materialCalendar;
+  let legacyAttempt=null,legacyExpected=initialOutput;
+  const legacyCurrent=()=>!enteredEffect&&activeOutput===legacyExpected&&materialCurrent();
+  const legacyWrite=effect=>{
+   if(!legacyCurrent())return false;
+   if(!legacyAttempt){legacyAttempt={state:null,touched:false,complete:false};activeOutput=legacyExpected=legacyAttempt;}
+   visibleEffect(legacyAttempt,effect);return legacyCurrent();
+  };
+  const legacyFinish=publish=>{
+   if(!legacyCurrent())return false;
+   publish();if(legacyAttempt)legacyAttempt.complete=true;return true;
+  };
   // The preview stages this opaque lunar join before publishing its ready
   // class. Its current frame is the authority here; requiring that later
   // class creates an empty Moon slot when the preview hides the SVG fallback.
-  const g=selection?captured.g:geometry();if(!g||!selection&&!(g.card.classList.contains('real-sky-composed')||frame.preview&&frame.current())){if(!selection)clear();return;}
+  const g=selection?captured.g:geometry();if(!g||!selection&&!(g.card.classList.contains('real-sky-composed')||selectedPreview&&frame.current())){if(!selection&&legacyCurrent())clear();return;}
   const began=performance.now(),r=frame.raster;
-  const base=selection?selection.canvas:document.querySelector(frame.preview?'.real-sky-preview':'.real-sky-canvas');
+  const base=selection?selection.canvas:document.querySelector(selectedPreview?'.real-sky-preview':'.real-sky-canvas');
   // Native lunar optics precede the original opaque SVG photo. Preserve that
   // ownership when the photo is replaced: placing this canvas immediately
   // after the base sky put the WHOLE native SVG (including its bright-centred
@@ -257,9 +343,14 @@ function startMoonDetail(){
   // containing-block origin/scale, even when the sampled pixel bounds match.
   // No token identity is included: a fresh eligible capture of exactly equal
   // inputs may reuse the result after its own authority checks pass.
-  const inputs=Object.freeze([frame,r,frame.preview,encode,selection?'captured-selection':'legacy-live',base,behind,g.card,g.photo,geometryKey(g),...fieldNames.map(k=>r[k])]);
-  const place=()=>{if(behind&&cv.previousSibling!==behind)behind.after(cv);else if(!cv.isConnected)g.card.prepend(cv);};
-  if(!selection)place();
+  const inputs=Object.freeze([frame,r,selectedPreview,encode,selection?'captured-selection':'legacy-live',base,behind,g.card,g.photo,geometryKey(g),...fieldNames.map(k=>r[k])]);
+  // Legacy placement precedes its cache check. Keep the exact candidate
+  // locally while that real mutation invalidates the shared visible cache.
+  const cacheCandidate=last;
+  if(!selection){
+   if(behind&&cv.previousSibling!==behind){if(!legacyWrite(()=>behind.after(cv)))return;}
+   else if(!cv.isConnected&&!legacyWrite(()=>g.card.prepend(cv)))return;
+  }
   const {width:W,height:H,dpr}=g;
   let cloudRGBA;
   if(selection){
@@ -283,6 +374,8 @@ function startMoonDetail(){
   }
   const key=JSON.stringify([surface.identity,W,H,g.left,g.top,g.x,g.y,g.w,g.h,g.rect.left,g.rect.top,g.rect.width,g.rect.height,g.opacity,dpr,r.effectiveExposure,g.up,...(selection?[selection.cloudFactor]:[])]);
   const stage=(write,visibleCurrent=()=>true)=>{
+   let state=compositionStates.get(selection);
+   if(!state){state={attempt:null,retired:false};compositionStates.set(selection,state);}
    let used=false;
    const current=()=>selectedCurrent()&&visibleCurrent();
    return Object.freeze({schema:'staged-lunar-composition/1',current,
@@ -292,29 +385,32 @@ function startMoonDetail(){
     commit(control){
      if(used)return false;
      used=true;
+     const attempt={state,touched:false,complete:false};
+     let expected=activeOutput,previous=state.attempt,claimed=false;
      const parentWrite=control?.write;
      if(typeof parentWrite!=='function')return false;
-     const guarded=effect=>{
+     const valid=()=>!enteredEffect&&activeOutput===expected&&state.attempt===previous&&materialCurrent()&&visibleCurrent();
+     const guarded=(effect,mutates=true)=>{
       if(!current())return false;
-      let active=true,called=false;
-      try{
-       const result=parentWrite.call(control,()=>{
-        if(!active||called)return;
-        called=true;return effect();
-       });
-       return called&&result===true;
-      }finally{active=false;}
+      return controlled(control,parentWrite,valid,()=>{
+       if(!claimed){activeOutput=expected=state.attempt=previous=attempt;state.retired=false;claimed=true;}
+       if(mutates)visibleEffect(attempt,effect);else effect();
+      });
      };
-     return write(guarded);
+     const finish=publish=>{
+      if(!claimed||!valid())return false;
+      publish();attempt.complete=true;return true;
+     };
+     return write(guarded,finish);
     },
     bounds:Object.freeze({left:g.left,top:g.top,width:W,height:H,dpr})});
   };
-  if(last&&sameCompositionInputs(last.inputs,inputs)&&last.key===key&&last.cloud.length===cloudRGBA.length&&last.cloud.every((x,i)=>x===cloudRGBA[i])){
-   if(selection){const visible=last;return stage(guarded=>{
-    if(!guarded(()=>{}))return false;
-    stat.skips++;return true;
+  if(cacheCandidate&&sameCompositionInputs(cacheCandidate.inputs,inputs)&&cacheCandidate.key===key&&cacheCandidate.cloud.length===cloudRGBA.length&&cacheCandidate.cloud.every((x,i)=>x===cloudRGBA[i])){
+   if(selection){const visible=cacheCandidate;return stage((guarded,finish)=>{
+    if(!guarded(()=>{},false))return false;
+    return finish(()=>{stat.skips++;});
    },()=>last===visible);}
-   stat.skips++;return;
+   legacyFinish(()=>{last=cacheCandidate;stat.skips++;});return;
   }
   const exposure=r.effectiveExposure;
   const linear=new Float64Array(W*H*3);
@@ -351,16 +447,21 @@ function startMoonDetail(){
   }
   const rgba=encode(linear,exposure);for(let i=0;i<covered.length;i++)rgba[4*i+3]=covered[i]?255:0;
   if(selection&&!selectedCurrent())return null;
-  if(!selection&&frame.preview&&!frame.current()){clear();return;}
+  if(!selection&&selectedPreview&&!frame.current()){if(legacyCurrent())clear();return;}
   const image=new ImageData(rgba,W,H);
   const styles={left:`${(g.left/dpr-g.originX)/g.scaleX}px`,top:`${(g.top/dpr-g.originY)/g.scaleY}px`,width:`${W/dpr/g.scaleX}px`,height:`${H/dpr/g.scaleY}px`,visibility:'visible'};
-  const published=()=>{
-   last={frame,inputs,key,cloud:cloudRGBA};stat.renders++;stat.totalMs=performance.now()-began;stat.maxMs=Math.max(stat.maxMs,stat.totalMs);stat.dpr=dpr;stat.pixels=W*H;stat.skyOwner=frame.preview?'atmospheric-preview':'refined-sky';stat.atmosphereOwner='foreground path radiance, never lunar-occluded';
+  const published=finish=>{
+   // Timing can call out. Observe it before the exact-attempt fence and all
+   // publication assignments, so an old tail cannot overwrite a successor.
+   const totalMs=performance.now()-began,maxMs=Math.max(stat.maxMs,totalMs),renders=stat.renders+1;
+   const next={frame,inputs,key,cloud:cloudRGBA},skyOwner=selectedPreview?'atmospheric-preview':'refined-sky';
+   return finish(()=>{
+    last=next;stat.renders=renders;stat.totalMs=totalMs;stat.maxMs=maxMs;stat.dpr=dpr;stat.pixels=W*H;stat.skyOwner=skyOwner;stat.atmosphereOwner='foreground path radiance, never lunar-occluded';
+   });
   };
-  if(selection)return stage(guarded=>{
+  if(selection)return stage((write,finish)=>{
    // Until the last effect's postguard succeeds, a predecessor restored by
    // its owner must repaint. A partial resize, pixel or CSS write can throw.
-   const write=effect=>guarded(()=>{last=null;effect();});
    if(behind&&cv.previousSibling!==behind){
     if(!write(()=>behind.after(cv)))return false;
    }else if(!cv.isConnected&&!write(()=>g.card.prepend(cv)))return false;
@@ -372,18 +473,21 @@ function startMoonDetail(){
    for(const [name,value] of Object.entries(styles)){
     if(!write(()=>{cv.style[name]=value;}))return false;
    }
-   published();return true;
+   return published(finish);
   });
-  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}
-  context.putImageData(image,0,0);
-  Object.assign(cv.style,styles);
-  published();
+  if(cv.width!==W||cv.height!==H){
+   if(!legacyWrite(()=>{cv.width=W;}))return;
+   if(!legacyWrite(()=>{cv.height=H;}))return;
+  }
+  if(!legacyWrite(()=>context.putImageData(image,0,0)))return;
+  for(const [name,value] of Object.entries(styles))if(!legacyWrite(()=>{cv.style[name]=value;}))return;
+  published(legacyFinish);
  }
  return {adopt(s){
   compositionEpoch++;last=null;prepared=null;projected=null;
   try{const next=prefixSurface(s),calendar=s.calendarLinear?prefixSurface({size:s.size,linear:s.calendarLinear,coverage:s.coverage}):null;table=next;calendarTable=calendar;surface=s;}
   catch(error){clear();table=null;calendarTable=null;surface=null;throw error;}
- },clear,compose,captureComposition,get available(){return available();},get state(){return {...stat,visible:cv.style.visibility==='visible'};},dispose(){disposed=true;clear();cv.remove();table=null;calendarTable=null;surface=null;prepared=null;projected=null;}};
+ },clear,compose,captureComposition,observeComposition,withdrawComposition,retireComposition,get available(){return available();},get state(){return {...stat,visible:cv.style.visibility==='visible'};},dispose(){disposed=true;clear();lifecycleEffect(()=>cv.remove());table=null;calendarTable=null;surface=null;prepared=null;projected=null;}};
 }
 function projectSurfaceCodes({size,linear,coverage,extent},diameter=312,shift=[0,0]){
  const p=prefixSurface({size,linear,coverage}),N=Math.ceil(diameter*1.1),scale=size/(diameter*extent),out=new Float32Array(N*N*3);

@@ -1,0 +1,376 @@
+[
+  {
+    "name": "actual-mutant-evidence",
+    "argv": [
+      "node",
+      ".evidence/mutation-discriminator.cjs"
+    ],
+    "externalTimeoutSeconds": 60,
+    "exitCode": 0,
+    "elapsedSeconds": 0.165,
+    "log": ".evidence/mutation-discriminator.log",
+    "logBytes": 117,
+    "logSha256": "a06f773384f6b0ab3f53c9f6e3bce95adcf8552a426b8bf60d64f2fb47bbd2a6",
+    "instrumentSha256": "9af7b9b04de2aee83ffd7e7a63637818531cc7a70c7e61de389f3043ac2dbd0d"
+  },
+  {
+    "name": "baseline-caller70",
+    "argv": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-concurrency=1",
+      "tools/qa/r003f/r003f-firefox-caller.test.cjs"
+    ],
+    "externalTimeoutSeconds": 60,
+    "exitCode": 0,
+    "elapsedSeconds": 0.866,
+    "counts": {
+      "tests": 70,
+      "pass": 70,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "log": ".evidence/baseline-caller70.tap",
+    "logBytes": 14922,
+    "logSha256": "7c935e85f83c12675d4ead1d07d93ad074d386cb793bc29e330de5dbf51d3253"
+  },
+  {
+    "name": "baseline-extraction23",
+    "argv": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-concurrency=1",
+      "tests/r003f-extracted-source.test.cjs"
+    ],
+    "externalTimeoutSeconds": 60,
+    "exitCode": 0,
+    "elapsedSeconds": 0.819,
+    "counts": {
+      "tests": 23,
+      "pass": 23,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "log": ".evidence/baseline-extraction23.tap",
+    "logBytes": 4989,
+    "logSha256": "624b2040b6085fe7c1706da3aaed5c243d41c6de616f51d3cf1235b6e7ef578a"
+  },
+  {
+    "name": "baseline-protocol104",
+    "argv": [
+      "node",
+      "--max-old-space-size=256",
+      "--test",
+      "--test-reporter=tap",
+      "--test-concurrency=1",
+      "tools/qa/r003f/r003f-firefox-protocol.test.cjs"
+    ],
+    "externalTimeoutSeconds": 60,
+    "exitCode": 0,
+    "elapsedSeconds": 3.827,
+    "counts": {
+      "tests": 104,
+      "pass": 104,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "log": ".evidence/baseline-protocol104.tap",
+    "logBytes": 21229,
+    "logSha256": "66c9e46845d0c72b9a02b823cb78c297ced757e2c45f0fb68b7f94bf50165907"
+  },
+  {
+    "name": "checks-availability-red",
+    "argv": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-concurrency=1",
+      "tests/r003f-b0-capture-checks.test.cjs"
+    ],
+    "externalTimeoutSeconds": 60,
+    "exitCode": 1,
+    "elapsedSeconds": 0.527,
+    "counts": {
+      "tests": 129,
+      "pass": 38,
+      "fail": 91,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "log": ".evidence/checks-availability-red.tap",
+    "logBytes": 128136,
+    "logSha256": "b52e3d542990f47bf7803841a5ed4a202b066999dd7d36b83263a6e114733ddd"
+  },
+  {
+    "name": "checks-availability-red-corrected",
+    "argv": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-concurrency=1",
+      "tests/r003f-b0-capture-checks.test.cjs"
+    ],
+    "externalTimeoutSeconds": 60,
+    "exitCode": 1,
+    "elapsedSeconds": 0.418,
+    "counts": {
+      "tests": 130,
+      "pass": 46,
+      "fail": 84,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "log": ".evidence/checks-availability-red-corrected.tap",
+    "logBytes": 119413,
+    "logSha256": "1fffc22c75b7d33015ecf89cd844c705fd5a43fb9860a5de4e09fe4ebed21bc5"
+  },
+  {
+    "name": "checks-green",
+    "argv": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-concurrency=1",
+      "tests/r003f-b0-capture-checks.test.cjs"
+    ],
+    "externalTimeoutSeconds": 60,
+    "exitCode": 0,
+    "elapsedSeconds": 0.465,
+    "counts": {
+      "tests": 130,
+      "pass": 130,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "log": ".evidence/checks-green.tap",
+    "logBytes": 26614,
+    "logSha256": "77c049e74effb926776ca59dcc18bc9173ea84bd0be05eb80a777758dd3e0b9b"
+  },
+  {
+    "name": "final-caller70",
+    "argv": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-concurrency=1",
+      "tools/qa/r003f/r003f-firefox-caller.test.cjs"
+    ],
+    "externalTimeoutSeconds": 60,
+    "exitCode": 0,
+    "elapsedSeconds": 0.868,
+    "counts": {
+      "tests": 70,
+      "pass": 70,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "log": ".evidence/final-caller70.tap",
+    "logBytes": 14919,
+    "logSha256": "067de5f54c88a41aa0ab40425210ad416bd9cb819f5e29d10f0d18f298d717cc"
+  },
+  {
+    "name": "final-checks130",
+    "argv": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-concurrency=1",
+      "tests/r003f-b0-capture-checks.test.cjs"
+    ],
+    "externalTimeoutSeconds": 60,
+    "exitCode": 0,
+    "elapsedSeconds": 0.616,
+    "counts": {
+      "tests": 130,
+      "pass": 130,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "log": ".evidence/final-checks130.tap",
+    "logBytes": 26613,
+    "logSha256": "24860683bb1cd2c3d067a2c48a6a4d2758876f34f87cfb55bf629b3c8aace96f",
+    "candidateInputs": [
+      {
+        "path": "tools/qa/r003f/r003f-extracted-source-generator.cjs",
+        "bytes": 39189,
+        "sha256": "ccab2943980b31af5124758575be7fa4a0e34945e55b21cf6bb39fe3b1233649"
+      },
+      {
+        "path": "tools/qa/r003f/original-b0-capture-checks.cjs",
+        "bytes": 1642,
+        "sha256": "7d7445d74048f3c1f67877fb1b6a28979e7625b8894e4e1db9aa4791aa104e8b"
+      },
+      {
+        "path": "tools/qa/r003f/original-b0-capture-checks.manifest.json",
+        "bytes": 26657,
+        "sha256": "0d45a08a857ddfeaceee1d39cf36251c48a8f15f02e164650dcabfdcde7bf6a1"
+      },
+      {
+        "path": "tests/r003f-b0-capture-checks.test.cjs",
+        "bytes": 24293,
+        "sha256": "946e5c10033e91c3eca9f74b2c5ff7d1edb7fbe5a74cdecee85e3cbd966dc34a"
+      }
+    ]
+  },
+  {
+    "name": "final-extraction23",
+    "argv": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-concurrency=1",
+      "tests/r003f-extracted-source.test.cjs"
+    ],
+    "externalTimeoutSeconds": 60,
+    "exitCode": 0,
+    "elapsedSeconds": 0.818,
+    "counts": {
+      "tests": 23,
+      "pass": 23,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "log": ".evidence/final-extraction23.tap",
+    "logBytes": 4987,
+    "logSha256": "24420da6efbb0bbd00dfebdbcd804d5a36f2b766a032bc5108c0d73d7c392867"
+  },
+  {
+    "name": "final-extraction23-bound",
+    "argv": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-concurrency=1",
+      "tests/r003f-extracted-source.test.cjs"
+    ],
+    "externalTimeoutSeconds": 60,
+    "exitCode": 0,
+    "elapsedSeconds": 0.515,
+    "counts": {
+      "tests": 23,
+      "pass": 23,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "log": ".evidence/final-extraction23-bound.tap",
+    "logBytes": 4983,
+    "logSha256": "27ed620b426232470d571c19c7323c84e98d61ec4c8d23c413f5a15ff706a1f5",
+    "candidateInputs": [
+      {
+        "path": "tools/qa/r003f/r003f-extracted-source-generator.cjs",
+        "bytes": 39189,
+        "sha256": "ccab2943980b31af5124758575be7fa4a0e34945e55b21cf6bb39fe3b1233649"
+      },
+      {
+        "path": "tools/qa/r003f/original-b0-capture-checks.cjs",
+        "bytes": 1642,
+        "sha256": "7d7445d74048f3c1f67877fb1b6a28979e7625b8894e4e1db9aa4791aa104e8b"
+      },
+      {
+        "path": "tools/qa/r003f/original-b0-capture-checks.manifest.json",
+        "bytes": 26657,
+        "sha256": "0d45a08a857ddfeaceee1d39cf36251c48a8f15f02e164650dcabfdcde7bf6a1"
+      },
+      {
+        "path": "tests/r003f-b0-capture-checks.test.cjs",
+        "bytes": 24293,
+        "sha256": "946e5c10033e91c3eca9f74b2c5ff7d1edb7fbe5a74cdecee85e3cbd966dc34a"
+      }
+    ]
+  },
+  {
+    "name": "final-protocol104",
+    "argv": [
+      "node",
+      "--max-old-space-size=256",
+      "--test",
+      "--test-reporter=tap",
+      "--test-concurrency=1",
+      "tools/qa/r003f/r003f-firefox-protocol.test.cjs"
+    ],
+    "externalTimeoutSeconds": 60,
+    "exitCode": 0,
+    "elapsedSeconds": 3.061,
+    "counts": {
+      "tests": 104,
+      "pass": 104,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "log": ".evidence/final-protocol104.tap",
+    "logBytes": 21235,
+    "logSha256": "c76b2114d3edd1ff9f2091dc209c51183f3f87d05bb11befa2fc04b32e265bc8"
+  },
+  {
+    "name": "original-oracle-baseline",
+    "argv": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-concurrency=1",
+      "--test-name-pattern=^original oracle:",
+      "tests/r003f-b0-capture-checks.test.cjs"
+    ],
+    "externalTimeoutSeconds": 60,
+    "exitCode": 1,
+    "elapsedSeconds": 0.666,
+    "counts": {
+      "tests": 46,
+      "pass": 38,
+      "fail": 8,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "log": ".evidence/original-oracle-baseline.tap",
+    "logBytes": 19223,
+    "logSha256": "68b4b8e75c9fc19c17916facb13e6bef1633fc326b1366bc493fd98f36232b1c"
+  },
+  {
+    "name": "original-oracle-corrected",
+    "argv": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-concurrency=1",
+      "--test-name-pattern=^original oracle:",
+      "tests/r003f-b0-capture-checks.test.cjs"
+    ],
+    "externalTimeoutSeconds": 60,
+    "exitCode": 0,
+    "elapsedSeconds": 0.466,
+    "counts": {
+      "tests": 46,
+      "pass": 46,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "log": ".evidence/original-oracle-corrected.tap",
+    "logBytes": 9207,
+    "logSha256": "b9c9cca0920f718a99357a1aba5d59ca93da840561e8824ee6cee405d1c3f2be"
+  }
+]

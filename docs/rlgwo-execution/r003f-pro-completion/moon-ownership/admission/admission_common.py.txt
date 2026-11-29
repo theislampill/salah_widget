@@ -1,0 +1,79 @@
+"""Bounded admission evidence helpers. No product implementation or authority."""
+from pathlib import Path
+import hashlib, json, os, subprocess
+from datetime import datetime, timezone
+
+ROOT = Path('<ownership-build>')
+OUT = Path('<successor-workspace>/intake/moon-ownership-admission')
+INTAKE = OUT.parent
+AUTHOR = INTAKE / 'moon-ownership-author'
+BASE = '448d2525bd76235dcb3219ce57a91aaa39ef849e'
+TREE = 'a2468df2c4af3df4446560cf773b6efc77e660ba'
+OLD_ASSOC = '0ae214d1f54fac0baaf1c80ec7682b2f1e4daf73e7bf735f0bf7bf23f82d6952'
+REVIEW_SHA = 'd895a14ec691cb9c100a736596c05fcf327bac8f24d5a8237322f9be17036270'
+MANIFEST_SHA = 'f1184150163bb992279fe7a4f031917cd71d8558b2951b1997bf8dd67a3705f5'
+SELECTED = ['native-runner-contract', 'r0017-transport', 'r0022-baseline-balance',
+            'rlgwo-docs-contract', 'real-sky-moon-projection-cache',
+            'real-sky-native-head-handoff', 'moon-tests-cjs',
+            'py-real-sky-initial_source_association_test',
+            'py-real-sky-moon_runtime_identity_test']
+PINS = ['tests/native-script-contract.js', 'tests/rlgwo-docs-contract.cjs',
+        'tests/r0022-baseline-balance.cjs']
+os.environ.update(PYTHONDONTWRITEBYTECODE='1', GIT_OPTIONAL_LOCKS='0',
+                  GIT_NO_LAZY_FETCH='1', GIT_TERMINAL_PROMPT='0')
+
+def now():
+    return datetime.now(timezone.utc).isoformat()
+
+def ident_bytes(data):
+    return {'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest(),
+            'gitBlob': hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()}
+
+def ident(path):
+    path=Path(path)
+    if path.is_symlink():
+        return dict(ident_bytes(os.readlink(path).encode()), kind='symlink', target=os.readlink(path))
+    count=path.stat().st_size
+    sha=hashlib.sha256(); blob=hashlib.sha1(b'blob '+str(count).encode()+b'\0')
+    with path.open('rb') as f:
+        while chunk:=f.read(1024*1024):
+            sha.update(chunk); blob.update(chunk)
+    return {'bytes': count, 'sha256': sha.hexdigest(), 'gitBlob': blob.hexdigest()}
+
+def inventory(root=ROOT):
+    return {p.relative_to(root).as_posix():ident(p) for p in sorted(root.rglob('*'))
+            if (p.is_file() or p.is_symlink()) and p != root/'.git'}
+
+def git(*args):
+    r=subprocess.run(['git', *args], cwd=ROOT, env=os.environ, capture_output=True, timeout=20)
+    if r.returncode:
+        raise RuntimeError({'argv':['git',*args], 'exit':r.returncode,
+                            'stderr':r.stderr.decode(errors='replace')})
+    return r.stdout
+
+def metadata():
+    gd=Path(git('rev-parse','--absolute-git-dir').decode().strip())
+    return {'head':git('rev-parse','HEAD').decode().strip(),
+            'tree':git('rev-parse','HEAD^{tree}').decode().strip(),
+            'gitDir':str(gd), 'HEAD':ident(gd/'HEAD'), 'index':ident(gd/'index'),
+            'pointer':ident(ROOT/'.git')}
+
+def write_json(name, value):
+    path=OUT/name
+    path.parent.mkdir(parents=True,exist_ok=True)
+    if path.exists(): raise RuntimeError('Immutable receipt already exists: '+str(path))
+    path.write_text(json.dumps(value,indent=2)+'\n',encoding='utf-8')
+    return path
+
+def differences(before, after):
+    return [{'path':p, 'before':before.get(p), 'after':after.get(p)}
+            for p in sorted(set(before)|set(after)) if before.get(p)!=after.get(p)]
+
+def source_files():
+    return json.loads((AUTHOR/'evidence/packet-bindings.json').read_bytes())['files']
+
+def generated_paths():
+    return set(json.loads((ROOT/'GENERATED.json').read_bytes())['files'])|{'GENERATED.json'}
+
+def guarded_assert(value,message):
+    if not value: raise RuntimeError(message)
