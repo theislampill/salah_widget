@@ -1,0 +1,94 @@
+set -euo pipefail
+readonly REPOSITORY=theislampill/salah_widget
+readonly REF=refs/heads/pro/successor-r003f-20261129
+readonly BASE=@BASE@
+readonly BASE_TREE=@BASE_TREE@
+readonly BUNDLE_STAGE_TREE=@STAGE_TREE@
+readonly BUNDLE_BLOB=@BUNDLE_BLOB@
+readonly SOURCE=@SOURCE@
+readonly TREE=@TREE@
+readonly WORKFLOW_PATH=.github/workflows/r003f-successor-source-custody.yml
+readonly BUNDLE_PATH=.github/r003f-successor-public-source.bundle.b64
+readonly BOOTSTRAP="${GITHUB_SHA:?missing push SHA}"
+readonly LOGS="$RUNNER_TEMP/r003f-custody"
+mkdir -p "$LOGS" "$RUNNER_TEMP/r003f-private"
+export TMPDIR="$RUNNER_TEMP/r003f-private" PYTHONDONTWRITEBYTECODE=1
+export GIT_NO_LAZY_FETCH=1 GIT_NO_REPLACE_OBJECTS=1 GIT_OPTIONAL_LOCKS=0 GIT_TERMINAL_PROMPT=0
+stage=guards
+trap 'code=$?; printf "exit=%s\nstage=%s\n" "$code" "$stage" > "$LOGS/status.txt"' EXIT
+refuse() { printf 'REFUSE:%s\n' "$1" >&2; exit 1; }
+[[ "$GITHUB_REPOSITORY" == "$REPOSITORY" && "$GITHUB_REF" == "$REF" ]] || refuse identity
+[[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_RUN_ATTEMPT" == 1 ]] || refuse event
+[[ "$BOOTSTRAP" =~ ^[0-9a-f]{40}$ ]] || refuse bootstrap-sha
+cd "${GITHUB_WORKSPACE:?}"
+[[ "$(git remote get-url origin)" == "https://github.com/$REPOSITORY" ]] || refuse fetch-url
+[[ "$(git remote get-url --push --all origin)" == "https://github.com/$REPOSITORY" ]] || refuse push-url
+[[ -z "$(git config --get-all remote.origin.pushurl || true)" ]] || refuse custom-push-url
+[[ "$(git rev-parse HEAD)" == "$BOOTSTRAP" ]] || refuse checkout
+[[ -z "$(git status --porcelain=v1 --untracked-files=all)" ]] || refuse dirty-checkout
+# B1's commit metadata is prospective, but its complete tree and sole parent
+# are pinned. Derivation from B2 is not acceptance of an unconstrained parent.
+readonly BUNDLE_STAGE="$(git show -s --format=%P "$BOOTSTRAP")"
+[[ "$BUNDLE_STAGE" =~ ^[0-9a-f]{40}$ ]] || refuse bootstrap-sole-parent
+[[ "$(git show -s --format=%P "$BUNDLE_STAGE")" == "$BASE" ]] || refuse bundle-stage-parent
+[[ "$(git rev-parse "$BUNDLE_STAGE^{tree}")" == "$BUNDLE_STAGE_TREE" ]] || refuse bundle-stage-tree
+[[ "$(git diff-tree --no-commit-id --no-renames --name-status -r "$BASE" "$BUNDLE_STAGE")" == "$(printf 'A\t%s' "$BUNDLE_PATH")" ]] || refuse bundle-stage-scope
+[[ "$(git diff-tree --no-commit-id --no-renames --name-status -r "$BUNDLE_STAGE" "$BOOTSTRAP")" == "$(printf 'A\t%s' "$WORKFLOW_PATH")" ]] || refuse workflow-stage-scope
+[[ "$(git rev-parse "$BASE^{tree}")" == "$BASE_TREE" ]] || refuse base-tree
+[[ "$(git rev-parse "$BUNDLE_STAGE:$BUNDLE_PATH")" == "$BUNDLE_BLOB" &&
+    "$(git rev-parse "$BOOTSTRAP:$BUNDLE_PATH")" == "$BUNDLE_BLOB" ]] || refuse bundle-stage-bytes
+[[ "$(git ls-tree "$BUNDLE_STAGE" -- "$BUNDLE_PATH")" == "$(printf '100644 blob %s\t%s' "$BUNDLE_BLOB" "$BUNDLE_PATH")" ]] || refuse bundle-stage-mode
+python - "$GITHUB_EVENT_PATH" "$REPOSITORY" "$REF" "$BUNDLE_STAGE" "$BOOTSTRAP" <<'EVENT'
+import json,pathlib,sys
+path,repo,ref,b1,b2=sys.argv[1:]
+p=json.loads(pathlib.Path(path).read_bytes())
+if (p["repository"]["full_name"],p["ref"],p["before"],p["after"]) != (repo,ref,b1,b2) or any(p.get(k) is not False for k in ("created","deleted","forced")): raise SystemExit("REFUSE:event-payload")
+EVENT
+delta="$(printf 'A\t%s\nA\t%s' "$BUNDLE_PATH" "$WORKFLOW_PATH")"
+[[ "$(git diff-tree --no-commit-id --no-renames --name-status -r "$BASE" "$BOOTSTRAP")" == "$delta" ]] || refuse bootstrap-scope
+for path in "$BUNDLE_PATH" "$WORKFLOW_PATH"; do
+  blob="$(git rev-parse "$BOOTSTRAP:$path")"
+  [[ "$(git ls-tree "$BOOTSTRAP" -- "$path")" == "$(printf '100644 blob %s\t%s' "$blob" "$path")" ]] || refuse bootstrap-file-mode
+done
+remote_is() {
+  local observed
+  observed="$(timeout --signal=TERM --kill-after=5s 60s git ls-remote --exit-code --refs origin "$REF")" || refuse remote-read
+  printf '%s\n' "$observed" > "$LOGS/remote-$stage.txt"
+  [[ "$observed" == "$(printf '%s\t%s' "$1" "$REF")" ]] || refuse remote-head
+}
+remote_is "$BOOTSTRAP"
+stage=bundle
+bundle="$TMPDIR/source.bundle"
+meta="$RUNNER_TEMP/r003f-source-bindings.json"
+[[ "$(sha256sum "$meta" | cut -d' ' -f1)" == "@METADATA_SHA@" ]] || refuse metadata
+cat > "$TMPDIR/verify.py" <<'VERIFY'
+@VERIFIER@
+
+import base64, sys
+meta = strict_json(Path(sys.argv[2]).read_bytes())
+validate(meta)
+carrier = Path(sys.argv[3])
+check(carrier.stat().st_size == 4 * ((meta["bundleBytes"] + 2) // 3) + 1, "encoded-bundle-size")
+encoded = carrier.read_bytes()
+raw = base64.b64decode(encoded.rstrip(b"\n"), validate=True)
+check(encoded == base64.b64encode(raw) + b"\n", "canonical-base64")
+pack, count = check_bundle(raw, meta)
+if sys.argv[1] == "decode":
+    incoming = incoming_content(meta, materialize=True)
+    Path(sys.argv[4]).write_bytes(raw)
+    print(json.dumps(incoming, indent=2))
+elif sys.argv[1] == "inspect":
+    scope(meta)
+    print(json.dumps({"packedObjects": closure(pack,count,meta,os.environ["TMPDIR"]),
+                      "metadata":meta}, indent=2))
+else:
+    raise ValueError("unknown-verification-mode")
+VERIFY
+stage=incoming-base-blobs
+timeout --signal=TERM --kill-after=5s 30s python -I "$TMPDIR/verify.py" decode "$meta" "$BUNDLE_PATH" "$bundle" > "$LOGS/incoming-base-blobs.json"
+stage=bundle
+git bundle verify "$bundle" > "$LOGS/bundle-verify.txt" 2>&1
+[[ "$(git bundle list-heads "$bundle")" == "$SOURCE $REF" ]] || refuse head
+git -c gc.auto=0 fetch --no-tags --no-recurse-submodules "$bundle" "$REF" > "$LOGS/import.txt" 2>&1
+[[ "$(git rev-parse FETCH_HEAD)" == "$SOURCE" ]] || refuse imported-head
+python -I "$TMPDIR/verify.py" inspect "$meta" "$BUNDLE_PATH" > "$LOGS/verified-source.json"
