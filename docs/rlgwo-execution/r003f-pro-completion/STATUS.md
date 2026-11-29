@@ -21,13 +21,22 @@ contaminated kill labels remain unusable on their old subject.
 [machine-readable census](SOURCE-GATE-db143517.json) bind this exact result.
 No repair, hosted run or earlier campaign was repeated merely for succession.
 
-[SUCCESSOR-PLAN.md](SUCCESSOR-PLAN.md) tracks the ready canonical Moon receiving
-and new Firefox caller preparation. A2's V2 transfer is available at f1572aa;
-the explicit-undefined and per-effect parent-guard defects are separately
-reproduced source negatives, not a native frequency claim. Current source has
-not yet adopted that transfer. The private predecessor caller repairs are
-not asserted recovered. Original frozen df644 diagnostic input stays distinct
-from db143 product source. R0040 retains engine/caller/common-lock admission.
+[SUCCESSOR-PLAN.md](SUCCESSOR-PLAN.md) tracks canonical Moon receiving and new
+Firefox caller preparation. This source increment receives A2's V2 transfer
+into the existing Moon owners, with explicit-undefined refusal and per-effect
+parent guards bound to [A2's actual interface](https://github.com/theislampill/salah_widget/issues/140#issuecomment-7252385377).
+Independent review also found and then verified the repair of a native-backing
+blend/currentness mismatch. [MOON-COMPOSITION.md](MOON-COMPOSITION.md) and its
+compact receipt preserve the red controls, exact revised-source review,
+generator results, consumer pins and qualification limits. The actual A2 parent
+join and fresh complete hosted result require their own exact subjects.
+
+The private predecessor caller repairs are not asserted recovered. A new finite
+eight-file df644 serving/fixture closure and source-only caller plan have been
+independently checked; the old thirteen/fifteen-file claims are not reconstructed
+from them. Original frozen df644 diagnostic input stays distinct from current
+product source. R0040 retains engine/caller/common-lock admission. No Firefox
+run or rescore follows from the new source preparation.
 
 R0035's continuing combined route is `pro/successor-integration-four-lane-20261129`.
 Original branches/main remain unchanged. Combined source pins and native

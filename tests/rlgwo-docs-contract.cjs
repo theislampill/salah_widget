@@ -308,7 +308,10 @@ function mentions(name, tokens) {
       // R003F explicit source rebind (issue 140), reviewed Moon transport 929c3a183aed43b07d80dc4b7e1c63c2e78537fe.
       // Previous generated entry: 88411488017ea590e6b4c5a21adc143977c0907089eabb80b0cbe8f0ba18a8a1; only moon-initial changes.
       // The delegated native body, eligibility block, helper, clamp and call remain byte-identical.
-      assert.equal(digest(source),"338c0c8834c7c329a0353fcdaa216409fca3bf8ab3a980e0ab61e9ce0da97b14",'delegated current generated entry changed');
+      // R003F successor canonical composition rebind after independent source review fd1c4bc3.
+      // Previous entry 338c0c8834c7c329a0353fcdaa216409fca3bf8ab3a980e0ab61e9ce0da97b14;
+      // generator-only Moon initial/refinement changes. Delegated native body and eligibility pins unchanged.
+      assert.equal(digest(source),"914335e18b9a9e639cf070b15e45f7c740f56ee3b96e1c3805fdc825bb24ade2",'delegated current generated entry changed');
       clampLine = clamps[0];
       eligibility = helper + '\n' + wrapper + '\n' + calls[0];
     } else if (source.includes('function lunarPresentation(')) {

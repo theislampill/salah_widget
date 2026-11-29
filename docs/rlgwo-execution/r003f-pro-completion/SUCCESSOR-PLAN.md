@@ -27,9 +27,9 @@ repair is reconstructed by assertion. This plan uses the existing execution-docu
 | Cell | Current status | Owner, output and acceptance |
 |---|---|---|
 | Receive inherited source gate | DONE at source scope | Existing run46220102412: 87 terminal groups, 82 PASS/five declared, `PASS_WITH_DECLARED_FAILURES (10)`, four archives verified. No rerun. Preserve old12dd/41d8 FAILs and contaminated old mutation labels. Publish a sanitized receiving receipt/census and update F-REG's source frontier. |
-| Canonical Moon receiving | READY for bounded implementation | R003F owns `moon/src/moon-detail.mjs` and the real captured detail closure in `moon/src/moon-native.mjs`. Receive exact f1572aa V2, fix explicit-undefined and per-effect parent-guard gaps, add actual-consumer controls, obtain independent review, update exact source association, regenerate and qualify. |
+| Canonical Moon receiving | Revised authored source independently PASS; delivery receiving in this increment | R003F owns `moon/src/moon-detail.mjs` and the real captured detail closure in `moon/src/moon-native.mjs`. Exact f1572aa V2 is received with explicit-undefined/per-effect guards and the separately found backing-blend correction. [MOON-COMPOSITION.md](MOON-COMPOSITION.md) binds source review, association, regeneration and affected controls; freeze/review/publish the exact source before new hosted qualification. |
 | Actual A2 parent join | BLOCKED on A2 source | A2 supplies its original authority/currentness/effect guard, complete publication, support-rectangle recovery and retirement. R003F's selected stage cannot claim whole-parent success. Bind actual method/return/throw semantics before combined qualification. |
-| Firefox caller recovery | READY for new source preparation | The private predecessor health/product callers are not durably available. Any reconstructed caller is a new subject. Preserve original health/cause FAILs; test extra-aborted-request rejection and wrong-document-hash preventing page2 through the actual caller. |
+| Firefox caller recovery | New source-only plan independently PASS; implementation active | Bounded recovery has not located the later private predecessor health/product caller bodies. The newly verified eight-file serving closure is distinct from the unrecovered thirteen/fifteen-file sets. Preserve original health/cause FAILs; exercise extra-aborted-request rejection and wrong-document-hash preventing page2 through the actual new caller. Production adapter/execution stays blocked on exact receiving. |
 | Firefox/product launch | BLOCKED on exact admission | R0040 owns shared reservation/supervisor and engine/caller admission. Require reviewed caller, exact browser/source/fixtures, complete immutable manifest, unchanged original bounds, request accounting and terminal cleanup before any launch. Frozen df644 input is not current db143 input. |
 | Combined source/native qualification | BLOCKED on exact joined tree | R0035 owns one successor integration route, registration union and exact combined pin derivation after regeneration. Prior lane results remain scoped. Native populations and G-F0/F-REV/owner gates remain open. |
 
@@ -50,7 +50,7 @@ Original V2 12+19 controls and V1 5 PASS/7 FAIL keep their original subjects.
 2. Receive `captureComposition` into the actual runtime-owned detail handle, using its real
    lexical clock, epoch, accepted/pending/waiting objects and admission. Capture is an action;
    returned currentness is observational. Original immutable clock tuple/deadlines are retained.
-3. Proposed parent interface, [sent to A2](https://github.com/theislampill/salah_widget/issues/96#issuecomment-7252292622):
+3. Actual parent interface, [confirmed by A2](https://github.com/theislampill/salah_widget/issues/140#issuecomment-7252385377):
    `stage.commit(control)` where the original parent's `control.write(effect)` guards each effect.
    Missing/malformed control refuses selected writes. No local replacement authority or grace period.
    Complete costly Moon/placement/cache observations before the final parent guard for each effect.

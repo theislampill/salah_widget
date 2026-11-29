@@ -60,10 +60,18 @@
   // Previous moon-initial: dcede55ceca5cf562727a6ad024d58192b8ee686cc2a250d4bd855762e2e77ab.
   // The sole initial-body change forwards an optional compositionReceipt through the existing compose wrapper.
   // First-paint, refinement, native body, retained identities and admission predicates are unchanged.
+  // R003F successor canonical composition rebind, parent b706f090 (issue140):
+  // independent revised-source review fd1c4bc36238bf3f20f115e9db75f5f68f6a1137e88431249b75ed234beb18d4.
+  // Previous initial c6e0484ffc82746f7d3b3a8c919a3911e803ef691fa16da4a71db3b70965fe1e;
+  // previous refinement 93afaebdcb06b2d15d7d5381a90f0c976b3e465f70937cc7121045b186691117.
+  // Canonical startMoonDetail selection/guard/cache changes appear in host and worker;
+  // moon-native captures real runtime composition and binds its existing backing record/up.
+  // First-paint and native body are unchanged. Generated derivation/pins are separately reviewed;
+  // this explicit admission is source scope only, with actual A2/native/owner gates still open.
   const SPLIT_PINS=Object.freeze({
     'first-paint':'9b60b9b5b64c8e84a112c6a82e45ce6f193a8c9f7719380a7d3faa66f6bc99c9',
-    'moon-initial':'c6e0484ffc82746f7d3b3a8c919a3911e803ef691fa16da4a71db3b70965fe1e',
-    'moon-refinement':'93afaebdcb06b2d15d7d5381a90f0c976b3e465f70937cc7121045b186691117'
+    'moon-initial':'435f4cc6d814d362d11d559ca7fc97a17524ab3df29ea7d16173db89a6de5c50',
+    'moon-refinement':'a4eaba08579e82199bb95e41d7443f960f1ec73fe0cba132897eff1556bb2ce0'
   });
   // Complete older or authored documents need an independent identity, not
   // merely fewer surviving script tags. Current generated semantic mutants remain admissible:
