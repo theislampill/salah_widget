@@ -1,0 +1,243 @@
+{
+  "schema": "R003F/firefox-production-plan-review-read-inventory/1",
+  "fullPlanReadRanges": [
+    [
+      1,
+      70
+    ],
+    [
+      71,
+      140
+    ],
+    [
+      141,
+      220
+    ],
+    [
+      221,
+      285
+    ],
+    [
+      286,
+      332
+    ]
+  ],
+  "packetData": "All bindings, matrix, freeze and verification parsed/read; all bound file bytes and stored repo objects independently hashed. Identity checks do not imply semantic full reads.",
+  "semanticReads": [
+    {
+      "path": "salah_widget/AGENTS.md",
+      "scope": "full; final portion explicitly recovered after an aggregate output truncation"
+    },
+    {
+      "path": "intake/firefox-production-plan.md",
+      "scope": "full 332 lines, all bounded chunks complete"
+    },
+    {
+      "path": "intake/firefox-production-plan/control-matrix.json",
+      "scope": "full"
+    },
+    {
+      "path": "intake/firefox-production-plan/verification.json",
+      "scope": "full"
+    },
+    {
+      "path": "intake/firefox-production-plan/verify_plan.py",
+      "scope": "full, read only, not executed"
+    },
+    {
+      "path": "tools/qa/r003f_capture.cjs",
+      "ranges": [
+        [
+          1,
+          152
+        ],
+        [
+          433,
+          712
+        ]
+      ],
+      "additional": "targeted timeout/context/main source search; not whole-file semantic read"
+    },
+    {
+      "path": "tools/qa/r003f/r003f-firefox-caller.cjs",
+      "scope": "full 555 lines, bounded chunks"
+    },
+    {
+      "path": "tools/qa/r003f/r003f-firefox-caller-fixtures.cjs",
+      "ranges": [
+        [
+          1,
+          90
+        ]
+      ]
+    },
+    {
+      "path": "tools/qa/r003f/r003f-firefox-protocol.cjs",
+      "ranges": [
+        [
+          1,
+          235
+        ],
+        [
+          276,
+          355
+        ]
+      ]
+    },
+    {
+      "path": "tools/qa/r003f_hidden_raw.py",
+      "scope": "full 217 lines"
+    },
+    {
+      "path": "tools/qa/r003f_hidden_png.py",
+      "scope": "full 183 lines"
+    },
+    {
+      "path": "tools/qa/r003f_hidden_core.py",
+      "ranges": [
+        [
+          80,
+          136
+        ],
+        [
+          231,
+          310
+        ]
+      ]
+    },
+    {
+      "path": "tools/qa/r0040/png.cjs",
+      "ranges": [
+        [
+          1,
+          30
+        ],
+        [
+          141,
+          179
+        ]
+      ]
+    },
+    {
+      "path": "tools/qa/r0033_isolation.cjs",
+      "ranges": [
+        [
+          1,
+          115
+        ]
+      ],
+      "additional": "request for 160-250 yielded no lines; no full-file claim"
+    },
+    {
+      "path": "tools/qa/r003f/original-page-functions.cjs",
+      "ranges": [
+        [
+          1,
+          50
+        ],
+        [
+          135,
+          184
+        ]
+      ]
+    },
+    {
+      "path": "tools/qa/r003f/original-b0-capture-checks.cjs",
+      "scope": "full"
+    },
+    {
+      "path": "intake/r0040-cs1-receiving/files/tools/qa/r0040/capture.cjs",
+      "ranges": [
+        [
+          222,
+          340
+        ]
+      ]
+    },
+    {
+      "path": "intake/r0040-ded-receiving/files/tools/qa/r0040/capability/pidfd-supervisor.py",
+      "ranges": [
+        [
+          110,
+          198
+        ],
+        [
+          480,
+          542
+        ]
+      ]
+    },
+    {
+      "path": "intake/r0040-ded-receiving/R0040-initial-process-witness.md",
+      "ranges": [
+        [
+          1,
+          138
+        ],
+        [
+          173,
+          195
+        ]
+      ]
+    },
+    {
+      "path": "intake/r0040-ded-receiving/R0040-health-fixture-receiving.md",
+      "ranges": [
+        [
+          54,
+          115
+        ]
+      ]
+    },
+    {
+      "path": "intake/r0040-ded-receiving/R0040-caller-contract.md",
+      "ranges": [
+        [
+          19,
+          69
+        ],
+        [
+          137,
+          205
+        ],
+        [
+          709,
+          739
+        ]
+      ],
+      "additional": "entry point/export search in received source; no full contract claim"
+    },
+    {
+      "path": "intake/firefox/new-serving-snapshot/real-sky/native-sky.js",
+      "ranges": [
+        [
+          2288,
+          2370
+        ]
+      ]
+    },
+    {
+      "path": "intake/firefox/new-serving-snapshot/index.html",
+      "ranges": [
+        [
+          5031,
+          5070
+        ]
+      ]
+    }
+  ],
+  "governingReads": [
+    "implementaudit bootloader; ordinary delegated non-authority only",
+    "references/child-agents.md full",
+    "references/plan-lifecycle.md 1-295",
+    "templates/child-agent-report.md full",
+    "references/audit-playbook.md 1-120",
+    "run PROTOCOL selected safety/review/model identity sections",
+    "assigned author resource declaration; no authoring dialogue or working thought process"
+  ],
+  "truncationHandling": "Initial aggregate instruction read and a search over long contracts had truncation; full-read claims only cover explicitly complete/recovered reads. A broad close search named a missing test glob; not a product gate/test failure.",
+  "testsExecuted": false,
+  "sourceExecuted": false,
+  "fixtureExecution": false,
+  "browserServerRuntimeNetworkUsed": false
+}
