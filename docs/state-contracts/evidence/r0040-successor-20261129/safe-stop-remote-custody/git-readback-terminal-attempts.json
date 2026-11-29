@@ -1,0 +1,29 @@
+{
+  "schema": "r0040-fresh-remote-byte-custody/1",
+  "commit": "aa48445f9b215757b8c7fd28638769bbdc890777",
+  "tree": "a94d3b1438fbaf1373ec9f09f7f88969a019636a",
+  "parent": "3285c0f35203e9ab55e6bf7506b39f8ecd471c23",
+  "expectedPaths": 442,
+  "freshObjectStore": "/workspace/scratch/03904059ffe0/receiving/safe-stop-20261129/fresh-remote-custody.git",
+  "borrowedObjects": false,
+  "operations": [
+    {
+      "operation": "fresh bare filtered single-branch depth1 clone",
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "Cloning into bare repository '/workspace/scratch/03904059ffe0/receiving/safe-stop-20261129/fresh-remote-custody.git'...\n"
+    },
+    {
+      "operation": "explicit read-only fetch of388 exact requested blob objects",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "fatal: bad revision '211a4a437dab81369b4c272794bdb4da163291c2'\nerror: https://github.com/theislampill/salah_widget.git did not send all necessary objects\n"
+    },
+    {
+      "operation": "exact requested blob read with --no-filter after terminal filtered-fetch failure",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "fatal: bad revision '211a4a437dab81369b4c272794bdb4da163291c2'\nerror: https://github.com/theislampill/salah_widget.git did not send all necessary objects\n"
+    }
+  ]
+}
