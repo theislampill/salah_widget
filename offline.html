@@ -1164,7 +1164,7 @@ html.webfonts body{
   };
 })(typeof window !== "undefined" ? window : this);
 </script>
-<script id="native-first-paint-code" data-sha256="f8950c960a1f1bccb9a5bd6837e3ea296b6e3b0475f0a70516c02a4c0322e1ca">(function(){"use strict";
+<script id="native-first-paint-code" data-sha256="e529285ac119d8ed5a39f8fc45c03eb0b6d06dcf548e411ea9c8123f7855ebb3">(function(){"use strict";
 // real-sky/core/src/time-scales.mjs
 /** Time policy: USNO TAI-UTC table, IERS Bulletin C72 (2026-07-06), NASA historical DeltaT.
  * See docs/CHECKPOINT_4.md. Numeric POSIX milliseconds cannot represent a leap-second label.
@@ -3754,15 +3754,25 @@ class NativeScintillationLayer{
  *  - displayed(): null while its publication is on screen, else a withdrawal reason (reads no layout);
  *  - context(now): the layer context of the current publication, or null while it cannot be planned yet;
  *  - repaint(reason): repaint the owning canvas completely from its own publication (never withdraw the sky);
- *  - report(reason|null): record, or clear, the host's scintillation error.
+ *  - report(reason|null): record, or clear, the host's scintillation error;
+ *  - sceneKey(): identity of the displayed scene (the accepted frame / preview value), used only to re-arm.
  * tick() runs at most once per throttleMs; published() runs in the same turn as a new publication (bypassing the
  * throttle) so no presented frame shows base stars between two modulated frames. A failure never restores an
  * older plan over newer content: the layer withdraws and, if bytes it wrote may remain, the host repaints. The
- * failure is latched (no retries) until the next publication; a later successful publication clears the report. */
+ * failure is latched: no tick retries, and the publication caused by the driver's own repaint does not retry
+ * either; the next other publication retries once. After 3 consecutive failures (no successful modulated write in
+ * between) the layer is disabled until a publication with a different sceneKey(). A later successful publication
+ * clears the report. */
 class NativeScintillationDriver{
- constructor(layer,host,{throttleMs=60}={}){this.layer=layer;this.host=host;this.throttleMs=throttleMs;this.last=-Infinity;this.publications=0;this.planned=-1;this.latched=null;}
+ constructor(layer,host,{throttleMs=60}={}){this.layer=layer;this.host=host;this.throttleMs=throttleMs;this.last=-Infinity;this.publications=0;this.planned=-1;this.latched=null;this.failures=0;this.disabled=null;this.awaitRepaint=false;}
  tick(snapshot,now){if(now-this.last<this.throttleMs)return false;this.last=now;return this.run(snapshot,now,false);}
- published(snapshot,now){this.publications++;const latched=this.latched;this.latched=null;const ok=this.run(snapshot,now,true);if(ok&&latched)this.host.report(null);return ok;}
+ published(snapshot,now){
+  this.publications++;
+  if(this.disabled){if(this.host.sceneKey?.()===this.disabled.key){this.awaitRepaint=false;return false;}this.disabled=null;this.failures=0;}
+  // The repaint this driver requested is not a retry opportunity: stay latched through it.
+  if(this.awaitRepaint){this.awaitRepaint=false;return false;}
+  const latched=this.latched;this.latched=null;const ok=this.run(snapshot,now,true);if(ok&&latched)this.host.report(null);return ok;
+ }
  run(snapshot,now,republish){
   const L=this.layer;
   try{
@@ -3773,11 +3783,12 @@ class NativeScintillationDriver{
    const gate=scintillationFrameGate({reducedMotion:snapshot?.reducedMotion,paused:snapshot?.paused,timeScale:snapshot?.timeScale??1,cadenceMs:0,overlay:snapshot?.overlay===true});
    if(gate&&!L.holdsCanvasBytes()){L.idle(gate);return true;}
    if(this.planned!==this.publications||!L.context){const context=this.host.context(now);if(!context)return true;L.prepare(context);this.planned=this.publications;}
-   L.apply(snapshot,now,{republish});return true;
+   L.apply(snapshot,now,{republish});if(L.modulated)this.failures=0;return true;
   }catch(e){
    const reason='error: '+String(e?.message??e),dirty=L.holdsCanvasBytes();
    L.withdraw(reason);this.planned=-1;this.latched=reason;this.host.report(reason);
-   if(dirty)this.host.repaint(reason);
+   if(++this.failures>=3)this.disabled={key:this.host.sceneKey?.(),reason};
+   if(dirty){this.awaitRepaint=true;this.host.repaint(reason);}
    return false;
   }
  }
@@ -3828,7 +3839,8 @@ function startNativeSkyPreview(){
   // Rows below the published foreground are the base bytes exactly: rewrite them now; the next present() repaints
   // the foreground rows through the ordinary paint path.
   repaint(){const rows=shownPreview?.rows??0,w=canvas.width,h=canvas.height;if(baseBytes&&rows<h)ctx.putImageData(new ImageData(baseBytes.slice(w*rows*4,w*h*4),w,h-rows),0,rows);lastPaint=-Infinity;},
-  report(reason){if(reason)status.scintillationError=reason;else delete status.scintillationError;}
+  report(reason){if(reason)status.scintillationError=reason;else delete status.scintillationError;},
+  sceneKey:()=>shownPreview?.value
  }):null;
  // The retained final-rAF observer measured up to3.3ms after publication.
  // Reserve5ms of wall time inside (never beyond) the30 accepted-second fence.
@@ -12205,15 +12217,25 @@ class NativeScintillationLayer{
  *  - displayed(): null while its publication is on screen, else a withdrawal reason (reads no layout);
  *  - context(now): the layer context of the current publication, or null while it cannot be planned yet;
  *  - repaint(reason): repaint the owning canvas completely from its own publication (never withdraw the sky);
- *  - report(reason|null): record, or clear, the host's scintillation error.
+ *  - report(reason|null): record, or clear, the host's scintillation error;
+ *  - sceneKey(): identity of the displayed scene (the accepted frame / preview value), used only to re-arm.
  * tick() runs at most once per throttleMs; published() runs in the same turn as a new publication (bypassing the
  * throttle) so no presented frame shows base stars between two modulated frames. A failure never restores an
  * older plan over newer content: the layer withdraws and, if bytes it wrote may remain, the host repaints. The
- * failure is latched (no retries) until the next publication; a later successful publication clears the report. */
+ * failure is latched: no tick retries, and the publication caused by the driver's own repaint does not retry
+ * either; the next other publication retries once. After 3 consecutive failures (no successful modulated write in
+ * between) the layer is disabled until a publication with a different sceneKey(). A later successful publication
+ * clears the report. */
 class NativeScintillationDriver{
- constructor(layer,host,{throttleMs=60}={}){this.layer=layer;this.host=host;this.throttleMs=throttleMs;this.last=-Infinity;this.publications=0;this.planned=-1;this.latched=null;}
+ constructor(layer,host,{throttleMs=60}={}){this.layer=layer;this.host=host;this.throttleMs=throttleMs;this.last=-Infinity;this.publications=0;this.planned=-1;this.latched=null;this.failures=0;this.disabled=null;this.awaitRepaint=false;}
  tick(snapshot,now){if(now-this.last<this.throttleMs)return false;this.last=now;return this.run(snapshot,now,false);}
- published(snapshot,now){this.publications++;const latched=this.latched;this.latched=null;const ok=this.run(snapshot,now,true);if(ok&&latched)this.host.report(null);return ok;}
+ published(snapshot,now){
+  this.publications++;
+  if(this.disabled){if(this.host.sceneKey?.()===this.disabled.key){this.awaitRepaint=false;return false;}this.disabled=null;this.failures=0;}
+  // The repaint this driver requested is not a retry opportunity: stay latched through it.
+  if(this.awaitRepaint){this.awaitRepaint=false;return false;}
+  const latched=this.latched;this.latched=null;const ok=this.run(snapshot,now,true);if(ok&&latched)this.host.report(null);return ok;
+ }
  run(snapshot,now,republish){
   const L=this.layer;
   try{
@@ -12224,11 +12246,12 @@ class NativeScintillationDriver{
    const gate=scintillationFrameGate({reducedMotion:snapshot?.reducedMotion,paused:snapshot?.paused,timeScale:snapshot?.timeScale??1,cadenceMs:0,overlay:snapshot?.overlay===true});
    if(gate&&!L.holdsCanvasBytes()){L.idle(gate);return true;}
    if(this.planned!==this.publications||!L.context){const context=this.host.context(now);if(!context)return true;L.prepare(context);this.planned=this.publications;}
-   L.apply(snapshot,now,{republish});return true;
+   L.apply(snapshot,now,{republish});if(L.modulated)this.failures=0;return true;
   }catch(e){
    const reason='error: '+String(e?.message??e),dirty=L.holdsCanvasBytes();
    L.withdraw(reason);this.planned=-1;this.latched=reason;this.host.report(reason);
-   if(dirty)this.host.repaint(reason);
+   if(++this.failures>=3)this.disabled={key:this.host.sceneKey?.(),reason};
+   if(dirty){this.awaitRepaint=true;this.host.repaint(reason);}
    return false;
   }
  }
@@ -12539,7 +12562,8 @@ function startNativeSky(pack,workerSource,physical){
   },
   // The refined sky stays: the next composition (forced now) repaints every row from the displayed frame.
   repaint(){repaintFull=true;lastCompose=-Infinity;},
-  report(reason){if(reason)status.scintillationError=reason;else delete status.scintillationError;}
+  report(reason){if(reason)status.scintillationError=reason;else delete status.scintillationError;},
+  sceneKey:()=>paintedFrame
  }):null;
  // Presentation sampling is not an astronomical clock. It samples native painter
  // output and native SVG transforms; only accepted host UTC drives physics jobs.

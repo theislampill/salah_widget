@@ -43,7 +43,8 @@ export function startNativeSkyPreview(){
   // Rows below the published foreground are the base bytes exactly: rewrite them now; the next present() repaints
   // the foreground rows through the ordinary paint path.
   repaint(){const rows=shownPreview?.rows??0,w=canvas.width,h=canvas.height;if(baseBytes&&rows<h)ctx.putImageData(new ImageData(baseBytes.slice(w*rows*4,w*h*4),w,h-rows),0,rows);lastPaint=-Infinity;},
-  report(reason){if(reason)status.scintillationError=reason;else delete status.scintillationError;}
+  report(reason){if(reason)status.scintillationError=reason;else delete status.scintillationError;},
+  sceneKey:()=>shownPreview?.value
  }):null;
  // The retained final-rAF observer measured up to3.3ms after publication.
  // Reserve5ms of wall time inside (never beyond) the30 accepted-second fence.

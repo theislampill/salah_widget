@@ -302,7 +302,8 @@ export function startNativeSky(pack,workerSource,physical){
   },
   // The refined sky stays: the next composition (forced now) repaints every row from the displayed frame.
   repaint(){repaintFull=true;lastCompose=-Infinity;},
-  report(reason){if(reason)status.scintillationError=reason;else delete status.scintillationError;}
+  report(reason){if(reason)status.scintillationError=reason;else delete status.scintillationError;},
+  sceneKey:()=>paintedFrame
  }):null;
  // Presentation sampling is not an astronomical clock. It samples native painter
  // output and native SVG transforms; only accepted host UTC drives physics jobs.

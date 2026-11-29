@@ -205,8 +205,28 @@ const D={
   assert.equal(puts.length,k,'old plan never restored over the new publication');assert.equal(log.repaint,1);assert.equal(layer.context,null);
   assert.match(log.report.at(-1),/injected/);const calls=log.context;
   for(let i=1;i<=5;i++)d.tick(live(T0*1000+1200+60*i),1200+60*i);assert.equal(log.context,calls,'latched: no retry before the next publication');
+  d.published(live(T0*1000+1550),1550);assert.equal(log.context,calls,'the repaint publication does not retry');
   failing=false;d.published(live(T0*1000+1600),1600);assert.equal(log.context,calls+1);assert.equal(log.report.at(-1),null,'error cleared on a later successful publication');
   assert.notEqual(base,null);
+ },
+ async persistentFailure(m){
+  // A put that always throws: exactly 3 repaints (one per failed publication cycle), then none for the same scene;
+  // the driver's own repaint publication never retries; a publication of a new scene re-arms and recovers.
+  const f=refinedFixture(),px=m.refined(f.raster,{mask:f.mask,rows:ROWS,cloudRGBA:f.cloud,moonRGBA:f.moon});
+  const {context}=fakeContext(px,f.mask);let broken=true,scene='A',repaints=0,t=0;const put=context.put;
+  const ctx={...context,put:(...a)=>{if(broken)throw Error('injected draw');return put(...a);}};
+  const host={displayed:()=>null,context:()=>ctx,repaint:()=>repaints++,report:()=>{},sceneKey:()=>scene};
+  const layer=new m.NativeScintillationLayer('refined',{now:()=>0}),d=new m.NativeScintillationDriver(layer,host);
+  const step=()=>{t+=60;d.tick(live(T0*1000+t),t);},pub=()=>d.published(live(T0*1000+t),t);
+  step();step();assert.equal(repaints,1,'first failed write repaints');
+  pub();step();step();assert.equal(repaints,1,'the repaint publication does not retry');
+  // Each cycle: the repaint's publication, then an ordinary publication (one retry), then presentation ticks.
+  for(let i=0;i<10;i++){pub();pub();step();step();}
+  assert.equal(repaints,3,'bounded repaints for a persistent failure');
+  assert.equal(d.disabled?.key,'A');
+  broken=false;d.published(live(T0*1000+t),t);step();assert.equal(layer.modulated,false,'same scene stays disabled');
+  scene='B';d.published(live(T0*1000+t),t);step();step();assert.equal(layer.modulated,true,'new scene re-arms and recovers');
+  assert.equal(repaints,3);
  },
  async patchDisc(m){
   // A patch whose corner reaches the disc is excluded even though its centre is farther than r+radius+1.5.
@@ -387,6 +407,7 @@ test('a failed first canvas write is still restored',()=>D.partialWrite(realModu
 test('an isolated refused interval holds; sustained refusal restores base once; resumption',()=>D.refusalHold(realModule));
 test('host driver: same-turn publication modulation, gate before plan, failure latch and repaint',()=>D.driver(realModule));
 test('a patch whose corner reaches the presented disc is excluded',()=>D.patchDisc(realModule));
+test('a persistent drawing failure costs a bounded number of repaints and re-arms on a new scene',()=>D.persistentFailure(realModule));
 test('hosts run the driver at their publication sites and never clear the sky on a scintillation failure',()=>{
  const preview=fs.readFileSync(new URL('../../real-sky/native-preview-host.mjs',import.meta.url),'utf8');
  for(const [name,src,site] of [['refined',refinedSource,'function publishComposition('],['preview',preview,'function publishPreview(']]){
@@ -461,6 +482,8 @@ const mutants=[
  ['republish counts as a cadence sample','scint','if(!republish){cadenceMs=this.lastAt==null','if(true){cadenceMs=this.lastAt==null','driver'],
  ['frame gate evaluated after prepare','scint','if(gate&&!L.holdsCanvasBytes()){L.idle(gate);return true;}','','driver'],
  ['failure restores the previous plan','scint',"const reason='error: '+String(e?.message??e),dirty=L.holdsCanvasBytes();","const reason='error: '+String(e?.message??e),dirty=L.holdsCanvasBytes();try{L.restore();}catch{}",'driver'],
+ ['persistent failure never disabled (unbounded repaints)','scint','if(++this.failures>=3)this.disabled=','if(++this.failures>=Infinity)this.disabled=','persistentFailure'],
+ ['repaint publication clears the latch','scint','if(this.awaitRepaint){this.awaitRepaint=false;return false;}','if(this.awaitRepaint){this.awaitRepaint=false;}','persistentFailure'],
  ['failure retried every tick','scint','if(this.latched)return false;','','driver'],
  ['error report never cleared','scint','if(ok&&latched)this.host.report(null);','','driver'],
  ['ignores frosted glass','scint',"if(underGlass)return 'under-glass';",'','presented'],

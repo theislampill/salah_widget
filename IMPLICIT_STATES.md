@@ -1659,7 +1659,8 @@ Original audit: **N14** · Lane papers: [D](docs/audit/post-rlgwo/lanes/D-sky-re
   closes or a publication supersedes modulated patches; only the superseded plan's active rectangles are carried, once, into the next plan and retired on a complete write; a restored plan carries nothing).
   An incomplete draw stays pending until the owning canvas is repainted. A host driver (`NativeScintillationDriver`)
   owns when the layer runs: a 60 ms tick, a same-turn run at every publication (re-rendering the shown factors, not a
-  cadence sample), the frame gate before any plan or layout read, and a failure latch until the next publication.
+  cadence sample), the frame gate before any plan or layout read, and a failure latch (not retried by ticks or by the driver's own repaint publication; disabled after 3
+  consecutive failures until a different scene is published).
   Cadence: one refused interval (> 100 ms) holds the shown bytes; the second consecutive refusal restores base once.
   Guards: reduced motion unless
   `&motion=full`, paused/hidden, `timeScale` 1, settings closed, cadence <= 100 ms (100 admitted, 101 refused); per star: drawn, altitude > 0,
