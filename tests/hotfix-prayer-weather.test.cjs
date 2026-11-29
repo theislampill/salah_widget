@@ -124,14 +124,14 @@ test('weather unavailable, expired and wrong target never retains old temperatur
   assert.equal(h.select('.c').dataset.fx,'unavailable');assert.equal(h.ctx.qaState().wxTruth.displayCondition,'unavailable');
  }
 });
-test('missing or contradictory amounts retain a model condition without inventing rain effects',()=>{
- for(const amount of ['null','0','-1']){
-  const h=make();h.run(`__fixtureWeatherCurrent.weather_code=63;__fixtureWeatherCurrent.precipitation=${amount};__fixtureWeatherCurrent.rain=null;__fixtureWeatherCurrent.showers=null;weather=admitWeatherRecord(__fixtureWeatherCurrent,{lat,lon,units:'c',zone:tz,retrievedAt:Date.now()});render();`);
-  assert.equal(h.select('#wi').textContent,'🌧️');assert.equal(h.select('.c').dataset.fx,'rain');assert.equal(h.select('.c').dataset.precip,'off');assert.equal(h.ctx.qaState().wxTruth.observedPresent,false);
+test('R0040 unavailable keeps the model rain icon; zero publishes the cover icon; both withhold rain',()=>{
+ for(const [amount,icon] of [['null','🌧️'],['0','☁️'],['-1','🌧️']]){
+  const h=make();h.run(`__fixtureWeatherCurrent.weather_code=63;__fixtureWeatherCurrent.cloud_cover=95;__fixtureWeatherCurrent.precipitation=${amount};__fixtureWeatherCurrent.rain=null;__fixtureWeatherCurrent.showers=null;weather=admitWeatherRecord(__fixtureWeatherCurrent,{lat,lon,units:'c',zone:tz,retrievedAt:Date.now()});render();`);
+  assert.equal(h.select('#wi').textContent,icon);assert.equal(h.select('.c').dataset.fx,'overcast');assert.equal(h.select('.c').dataset.precip,'off');assert.equal(h.ctx.qaState().wxTruth.observedPresent,false);
  }
 });
 test('missing temperature does not discard an eligible model condition or retain an old value',()=>{
- const h=make();h.run('render();__fixtureWeatherCurrent.weather_code=63;__fixtureWeatherCurrent.temperature_2m=null;weather=admitWeatherRecord(__fixtureWeatherCurrent,{lat,lon,units:"c",zone:tz,retrievedAt:Date.now()});render();');
+ const h=make();h.run('render();__fixtureWeatherCurrent.weather_code=63;__fixtureWeatherCurrent.temperature_2m=null;__fixtureWeatherCurrent.precipitation=2;weather=admitWeatherRecord(__fixtureWeatherCurrent,{lat,lon,units:"c",zone:tz,retrievedAt:Date.now()});render();');
  assert.equal(h.select('#wi').textContent,'🌧️');assert.equal(h.select('#wt').textContent,'');
 });
 test('every supported provider WMO code retains its category in the live condition lane',()=>{

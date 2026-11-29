@@ -131,6 +131,12 @@ or speculative PBR change was added. Registered-star scintillation remains at th
 explicit CP9 setting; a new twinkle feature was not invented to claim the old
 native star gate.
 
+Dated note (2026-11-15, R0035 / issue 102, owner decision D1 option (i)): a
+presentation-layer scintillation producer now exists
+(`real-sky/native-scintillation.mjs`, used by the preview and refined hosts). The
+worker setting above is unchanged (`strength:0`, CP9-F007) and the copied core is
+unmodified. See `docs/state-contracts/R0035.md`.
+
 The next admissible steps are independent review, exact N002 throughput work and
 remaining N003 acceptance. A supplied Moon-PBR package can be reconciled on this
 branch at the owners listed in INTEGRATION.md; it will invalidate affected lunar,
