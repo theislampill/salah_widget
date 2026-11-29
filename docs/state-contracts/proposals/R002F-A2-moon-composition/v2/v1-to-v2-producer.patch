@@ -1,0 +1,81 @@
+--- a/moon-producer-adapter.snippet.js
++++ b/moon-producer-adapter.snippet.js
+@@ -1,38 +1,60 @@
+-/* PROPOSAL ONLY. Merge this operation into the R003F-owned detail wrapper.
+- * This is NOT a replacement for the peer's independently reviewed third-arg
+- * transport. `inner` is that wrapper's captured startMoonDetail instance.
+- * The operation is an explicitly acting producer, never a diagnostic read.
++/* PROPOSAL V2. Receive this operation into R003F's actual captured detail
++ * wrapper; it does not duplicate the peer's optional third-argument transport.
++ * This is an acting preparation operation. Its returned current() only reads.
+  */
+ captureComposition(request) {
+   if (retired || disposed || document.hidden) return null;
+   presentForCompose();
+   let s = capture();
+-  if (!s) return null; // unknown native scene cannot mint a token
+-  const hasPresentation = presentation(s); // may adopt an eligible waiting preview
++  if (!s) return null;
++  const hasPresentation = presentation(s);
+   if (hasPresentation) syncTexture(s);
+-  // Publication may synchronously call native code; bind only after it returns.
++  // Texture publication can synchronously call native code. Capture authority
++  // only after that producer work, and never manufacture a missing clock.
+   s = capture();
+-  if (!s || s.paused || disposed || document.hidden) return null;
++  if (!s || s.paused || disposed || document.hidden ||
++      typeof s.initialWarranted !== 'boolean' || typeof s.presentationReady !== 'boolean' ||
++      !clock || ![clock.utcMs, clock.now, clock.rate, s.timeScale ?? 1].every(Number.isFinite)) return null;
++  const selectedEpoch = epoch;
++  const selectedClock = Object.freeze({utcMs: clock.utcMs, now: clock.now, rate: clock.rate});
++  const selectedAdmission = Object.freeze({initialWarranted: s.initialWarranted,
++    presentationReady: s.presentationReady, timeScale: s.timeScale ?? 1});
++  if (selectedClock.rate !== selectedAdmission.timeScale) return null;
+   const acceptedAtCapture = accepted, waitingAtCapture = waitingPreview;
+   const record = matches(acceptedAtCapture, s) ? acceptedAtCapture : null;
+-  if (!record && presentableAt(s)) return null; // unsettled adoption; retry producer
++  if (!record && presentableAt(s)) return null;
+   const selectedUp = profileMode === 'reference' ? 1 : Math.max(0, Math.min(1, s.up));
+   const selectedScope = scope(s);
+   const current = () => {
+-    if (retired || disposed || document.hidden || accepted !== acceptedAtCapture || waitingPreview !== waitingAtCapture) return false;
+-    const fresh = capture(); // exact existing read, no producer or publication call
+-    if (!fresh || fresh.paused || scope(fresh) !== selectedScope) return false;
+-    if ((profileMode === 'reference' ? 1 : Math.max(0, Math.min(1, fresh.up))) !== selectedUp) return false;
+-    return record ? matches(record, fresh) : !presentableAt(fresh);
++    try {
++      if (retired || disposed || document.hidden || epoch !== selectedEpoch ||
++          accepted !== acceptedAtCapture || waitingPreview !== waitingAtCapture ||
++          !clock || ![clock.utcMs, clock.now, clock.rate].every(Number.isFinite) ||
++          clock.rate !== selectedClock.rate) return false;
++      const fresh = capture(), now = performance.now();
++      if (!fresh || !Number.isFinite(now) || fresh.paused || scope(fresh) !== selectedScope ||
++          fresh.initialWarranted !== selectedAdmission.initialWarranted ||
++          fresh.presentationReady !== selectedAdmission.presentationReady ||
++          (fresh.timeScale ?? 1) !== selectedAdmission.timeScale) return false;
++      // The original owner's continuity predicate still applies. A later poll
++      // may rebase its clock; it cannot erase this receipt's original origin.
++      if (clockDiscontinuous(fresh, now) ||
++          Math.abs((fresh.utcMs - selectedClock.utcMs) - (now - selectedClock.now) * selectedClock.rate) > 1000) return false;
++      if ((profileMode === 'reference' ? 1 : Math.max(0, Math.min(1, fresh.up))) !== selectedUp) return false;
++      return record ? matches(record, fresh) : !presentableAt(fresh);
++    } catch { return false; }
+   };
+   if (!current()) return null;
+   const detailCapture = record ? inner.captureComposition({...request, up: selectedUp, current}) : null;
+-  // A2 must copy nativeSurface synchronously when mode=native; it may never
+-  // reread this mutable canvas after a decode. The A2 native fallback capture
+-  // additionally binds its original photo CTM/rectangle, readiness and opacity.
+-  // An unavailable slot is a truthful record, not a Moon-presence exception.
++  // Native fallback remains a synchronous copy requirement for A2. This
++  // reference is never permission to read the mutable backing after a decode.
++  // An admitted unavailable slot is a truthful failure/withheld observation,
++  // never an exception to required night-time Moon presence or opacity.
++  const absence = record ? null : !selectedAdmission.initialWarranted ? 'native-not-warranted' :
++    !selectedAdmission.presentationReady ? 'native-scene-pending' : 'presenter-unavailable';
+   return Object.freeze({schema: 'lunar-presentation-capture/1',
+     mode: detailCapture ? 'detail' : record ? 'native' : 'unavailable',
+     purpose: 'presentation-only', grantsPhysicalLight: false,
++    epoch: selectedEpoch, originalClock: selectedClock, nativeAdmission: selectedAdmission, absence,
+     current, detail: detailCapture, nativeSurface: record ? canvas : null});
+ }

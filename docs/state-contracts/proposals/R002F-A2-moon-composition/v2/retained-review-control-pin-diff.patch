@@ -1,0 +1,19 @@
+--- original-independent-controls.mjs
++++ v2-retained-review-controls.mjs
+@@ -1,3 +1,5 @@
++// AUTHOR RERUN of retained reviewer discriminators against V2; not a new independent review.
++// Only the two candidate identity pins below differ from the frozen original program.
+ // Independent reviewer controls for the immutable composition-contract-v1.
+ // Simulated DOM/canvas and extracted producer predicates; not native evidence.
+ import fs from 'node:fs';
+@@ -13,8 +15,8 @@
+ const producer = fs.readFileSync(proposal + '/moon-producer-adapter.snippet.js', 'utf8');
+ const native = fs.readFileSync(root + '/moon/src/moon-native.mjs', 'utf8');
+ const precision = fs.readFileSync(root + '/moon/src/moon-precision.mjs', 'utf8');
+-assert.equal(hash(candidate), '23c3e0dcd4fb7d69ac20b5f45ba8d986e7d8aba3f3c0b5178da95f91d259a847');
+-assert.equal(hash(producer), '52556e297f352f2d32f984764da3945eba60057685b7c9a527901ba8792583d1');
++assert.equal(hash(candidate), '6eb55cfa74c6abc0f18f7c37eb272a7368c13680581fe94fafd23b06b9cdae9b');
++assert.equal(hash(producer), '759e40b47d1b31e150e3dc1389bbe344106e9da13dfa810b60eccfe4c93908b5');
+ assert.equal(hash(native), 'ab635bb82c62985f851c7fc55360668b659b24945dadc51344dc5626c93f03b8');
+ const {nativeCloudChannel, validateNativeRGBA} = await import(pathToFileURL(root + '/real-sky/native-cloud-transfer.mjs'));
+ const {encodeNativeDisplay} = await import(pathToFileURL(root + '/real-sky/native-host.mjs'));

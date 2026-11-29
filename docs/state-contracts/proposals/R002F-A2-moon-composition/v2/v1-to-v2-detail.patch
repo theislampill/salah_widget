@@ -1,0 +1,74 @@
+--- a/moon/src/moon-detail.mjs
++++ b/moon/src/moon-detail.mjs
+@@ -87,15 +87,21 @@
+   compositionCaptures.set(token,{g,selected,material,materialTable,materialCalendar});
+   return valid()?token:null;
+  }
++ // A new valid selection can reuse a frame wrapper after replacing its
++ // raster or field arrays. Cache identity must describe the consumed payload,
++ // not merely the lifetime of the old stage which first computed it.
++ function sameCompositionInputs(a,b){return !!a&&!!b&&a.length===b.length&&a.every((value,i)=>value===b[i]);}
+  function available(){try{return !disposed&&!!context&&!!cx&&!!geometry();}catch{return false;}}
+  function compose(frame,encode,selection){
+   if(selection!==undefined&&(!selection||typeof selection!=='object'))return null;
+-  const captured=selection?compositionCaptures.get(selection.moon):null,selectedRaster=frame?.raster;
++  const selectedMoon=selection?.moon,selectedCloud=selection?.cloud,selectedSampler=selectedCloud?.sampleRaw,selectedFactor=selection?.cloudFactor,selectedOwnerCurrent=selection?.current;
++  const captured=selection?compositionCaptures.get(selectedMoon):null,selectedRaster=frame?.raster;
++  let placementCurrent=()=>true;
+   // Compare every field this join consumes. The caller additionally owns the
+   // immutability of typed-array elements and catalogue/exclusion metadata.
+   const fieldNames=['width','height','effectiveExposure','skyBackgroundLinear','backgroundLinear','stellarLinear','diffusePhysicalLinear'];
+   const selectedFields=selection?fieldNames.map(k=>selectedRaster?.[k]):null,selectedPreview=frame?.preview;
+-  const selectedCurrent=()=>{try{return !!frame&&!!selectedRaster&&frame.preview===selectedPreview&&frame.raster===selectedRaster&&fieldNames.every((k,i)=>selectedRaster[k]===selectedFields[i])&&!!captured&&selection.frame===frame&&selection.canvas===captured.selected.canvas&&typeof selection.current==='function'&&selection.current()===true&&selection.moon.current()===true;}catch{return false;}};
++  const selectedCurrent=()=>{try{return !!frame&&!!selectedRaster&&frame.preview===selectedPreview&&frame.raster===selectedRaster&&fieldNames.every((k,i)=>selectedRaster[k]===selectedFields[i])&&!!captured&&selection.schema==='native-composition-selection/1'&&selection.frame===frame&&selection.canvas===captured.selected.canvas&&selection.moon===selectedMoon&&selection.cloud===selectedCloud&&selectedCloud?.sampleRaw===selectedSampler&&selection.cloudFactor===selectedFactor&&selection.current===selectedOwnerCurrent&&typeof selectedOwnerCurrent==='function'&&selectedOwnerCurrent()===true&&selectedMoon.current()===true&&placementCurrent();}catch{return false;}};
+   if(selection){
+    if(selection.schema!=='native-composition-selection/1'||!selectedCurrent())return null;
+    if(!Number.isFinite(selection.cloudFactor)||selection.cloudFactor<0||selection.cloudFactor>1||typeof selection.cloud?.sampleRaw!=='function')throw new RangeError('Lunar selected cloud capture');
+@@ -112,6 +118,13 @@
+   // corona) over refined Earthshine. Clouds are already in this local join;
+   // foreground weather/UI retain their later/higher layers.
+   const behind=g.card.querySelector('.sky')??base;
++  placementCurrent=()=>document.querySelector('.c')===g.card&&document.querySelector('.mphoto')===g.photo&&(g.card.querySelector('.sky')??base)===behind;
++  // Field references/scalars, encoder, destination, mode and placement all
++  // affect either these pixels or their visible owner. Geometry includes the
++  // containing-block origin/scale, even when the sampled pixel bounds match.
++  // No token identity is included: a fresh eligible capture of exactly equal
++  // inputs may reuse the result after its own authority checks pass.
++  const inputs=Object.freeze([frame,r,frame.preview,encode,selection?'captured-selection':'legacy-live',base,behind,g.card,g.photo,geometryKey(g),...fieldNames.map(k=>r[k])]);
+   const place=()=>{if(behind&&cv.previousSibling!==behind)behind.after(cv);else if(!cv.isConnected)g.card.prepend(cv);};
+   if(!selection)place();
+   const {width:W,height:H,dpr}=g;
+@@ -146,13 +159,13 @@
+     commit(){if(used||!current())return false;used=true;write();return true;},
+     bounds:Object.freeze({left:g.left,top:g.top,width:W,height:H,dpr})});
+   };
+-  if(last&&last.frame===frame&&last.key===key&&last.cloud.length===cloudRGBA.length&&last.cloud.every((x,i)=>x===cloudRGBA[i])){
++  if(last&&sameCompositionInputs(last.inputs,inputs)&&last.key===key&&last.cloud.length===cloudRGBA.length&&last.cloud.every((x,i)=>x===cloudRGBA[i])){
+    if(selection){const visible=last;return stage(()=>{stat.skips++;},()=>last===visible);}
+    stat.skips++;return;
+   }
+   const exposure=r.effectiveExposure;
+   const linear=new Float64Array(W*H*3);
+-  if(!prepared||prepared.frame!==frame||prepared.key!==key){
++  if(!prepared||!sameCompositionInputs(prepared.inputs,inputs)||prepared.key!==key){
+    // Adopted material and device projection have a different lifetime from
+    // atmospheric frames. Keep one entry only; every current frame still joins
+    // its own gas, catalogue/diffuse light, exposure and opacity below.
+@@ -177,7 +190,7 @@
+     const gas=sampleField(sky,r.width,r.height,px,py),stars=sampleField(r.stellarLinear,r.width,r.height,px,py),diffuse=sampleField(r.diffusePhysicalLinear,r.width,r.height,px,py);
+     before.set(joinLunarPixel({gas,direct:stars.map((v,k)=>v+diffuse[k]),premult:sp,coverage:a,opacity:g.opacity,cloud:[0,0,0,0],exposure}),3*i);
+    }
+-   prepared={frame,key,covered,before};
++   prepared={frame,inputs,key,covered,before};
+   }
+   const covered=prepared.covered,before=prepared.before;
+   for(let i=0;i<covered.length;i++){if(!covered[i])continue;const ci=4*i,alpha=cloudRGBA[ci+3]/255;
+@@ -193,7 +206,7 @@
+   if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}
+   context.putImageData(image,0,0);
+   Object.assign(cv.style,{left:`${(g.left/dpr-g.originX)/g.scaleX}px`,top:`${(g.top/dpr-g.originY)/g.scaleY}px`,width:`${W/dpr/g.scaleX}px`,height:`${H/dpr/g.scaleY}px`,visibility:'visible'});
+-  last={frame,key,cloud:cloudRGBA};stat.renders++;stat.totalMs=performance.now()-began;stat.maxMs=Math.max(stat.maxMs,stat.totalMs);stat.dpr=dpr;stat.pixels=W*H;stat.skyOwner=frame.preview?'atmospheric-preview':'refined-sky';stat.atmosphereOwner='foreground path radiance, never lunar-occluded';
++  last={frame,inputs,key,cloud:cloudRGBA};stat.renders++;stat.totalMs=performance.now()-began;stat.maxMs=Math.max(stat.maxMs,stat.totalMs);stat.dpr=dpr;stat.pixels=W*H;stat.skyOwner=frame.preview?'atmospheric-preview':'refined-sky';stat.atmosphereOwner='foreground path radiance, never lunar-occluded';
+   };
+   if(selection)return stage(publish);
+   publish();

@@ -1,0 +1,698 @@
+{
+  "schema": "moon-composition-public-evidence-summary/1",
+  "role": "Sanitized receiving summary of existing evidence; no execution was performed while producing this projection.",
+  "reviewDisposition": "READY_SCOPED_EXACT_PRIVATE_PROPOSAL_FOR_R003F_CANONICAL_RECEIVING",
+  "reviewReportSha256": "382e542896bad0a305ab68b6fff87572fc205b9b2fb53a64aaaa25a93c63f356",
+  "reviewManifestSha256": "d478f632818ef155bc2bb6656f0a9f508f758b52e15016f369647282c1e0a3ff",
+  "reviewedSubjectManifestSha256": "8279b04830783c7c45703f0b88faa7b17b35d1fbcc214261e0a6d0ee20d4c05a",
+  "originalNegativeReviewManifestSha256": "004ca503725b5d07425fb794a954acbe9e05128761e20b3e1ae0d13d235f2244",
+  "originalNegativeReviewReportSha256": "a9acfdd0f8c829c16ce3557ca95414eee0819d88aa661fa8a361e3866d84ce8e",
+  "originalNegativeTerminalSha256": "bad3f9b4bf311294307bb2b956eef9d90aac4619e4514593f090e1d6ce8bcf3c",
+  "originalAuthorTerminalSha256": "06264b70a9d7650983aa580912aa1d1039f912a629a244c6825f9229635fbec2",
+  "publiclyIncludedHistoricalControlBodies": true,
+  "privateRawLogsIncluded": false,
+  "groups": [
+    {
+      "id": "v1-original-independent",
+      "role": "historical-independent-negative",
+      "candidate": "v1",
+      "program": "history/v1/independent-controls.mjs",
+      "programSha256": "6f56ae738a71f0607534f2b35abc940ca9c521f8dfb254603c7787b51fde5ee7",
+      "counts": {
+        "total": 12,
+        "passed": 5,
+        "failed": 7
+      },
+      "reportedStatus": "GAP_REPRODUCED_BOUNDED_CONTROLS",
+      "stdoutSha256": "6be0d26526610a57ea8082ead1a1c852d2a5a6d3db2a0b7ccedcfb6c1257e7d4",
+      "cases": [
+        {
+          "id": "CACHE-raster-object-prepared",
+          "status": "FAIL_REQUIREMENT"
+        },
+        {
+          "id": "CACHE-raster-object-visible",
+          "status": "FAIL_REQUIREMENT"
+        },
+        {
+          "id": "CACHE-sky-field-reference-prepared",
+          "status": "FAIL_REQUIREMENT"
+        },
+        {
+          "id": "CACHE-sky-field-reference-visible",
+          "status": "FAIL_REQUIREMENT"
+        },
+        {
+          "id": "CACHE-new-frame-positive",
+          "status": "PASS_BOUNDED_CONTROL"
+        },
+        {
+          "id": "CACHE-exposure-positive",
+          "status": "PASS_BOUNDED_CONTROL"
+        },
+        {
+          "id": "PARTIAL-write-restore-positive",
+          "status": "PASS_BOUNDED_CONTROL"
+        },
+        {
+          "id": "ABSENT-epoch",
+          "status": "FAIL_REQUIREMENT"
+        },
+        {
+          "id": "ABSENT-clock",
+          "status": "FAIL_REQUIREMENT"
+        },
+        {
+          "id": "ABSENT-native-admission",
+          "status": "FAIL_REQUIREMENT"
+        },
+        {
+          "id": "NATIVE-epoch-positive",
+          "status": "PASS_BOUNDED_CONTROL"
+        },
+        {
+          "id": "ABSENT-pure-and-up-positive",
+          "status": "PASS_BOUNDED_CONTROL"
+        }
+      ],
+      "exit": 1
+    },
+    {
+      "id": "v1-original-author",
+      "role": "historical-author",
+      "candidate": "v1",
+      "program": "proposal-controls.mjs",
+      "programSha256": "5923e579599e425f3251fad3f20a6ae80da88476ede7fe772bd1256b9c6a1f86",
+      "counts": {
+        "total": 21,
+        "passed": 21,
+        "failed": 0
+      },
+      "reportedStatus": "PASS_INNER_SOURCE_CONTROLS_ONLY",
+      "stdoutSha256": "633adf12462761c35c9b479d602b6087c6bffc7a7574e4e4e0cacc449293a699",
+      "cases": [
+        {
+          "id": "legacy two-argument output remains equal across clouds/opacity/DPR/atmosphere",
+          "status": "PASS_INNER_SOURCE_CONTROL"
+        },
+        {
+          "id": "factor one staged bytes equal legacy output with matching captured cloud",
+          "status": "PASS_INNER_SOURCE_CONTROL"
+        },
+        {
+          "id": "selected path does not read adopting surface/presentationUp/live cloud",
+          "status": "PASS_INNER_SOURCE_CONTROL"
+        },
+        {
+          "id": "same authority cloud redraw cannot change an already captured device sample",
+          "status": "PASS_INNER_SOURCE_CONTROL"
+        },
+        {
+          "id": "return factor .27 is applied once after captured alpha",
+          "status": "PASS_INNER_SOURCE_CONTROL"
+        },
+        {
+          "id": "invalid cloud factor refuses before any visible write",
+          "status": "PASS_INNER_SOURCE_CONTROL"
+        },
+        {
+          "id": "changed adopted table with identical material label rejects captured token",
+          "status": "PASS_INNER_SOURCE_CONTROL"
+        },
+        {
+          "id": "A to B to A material transition never revives old capture",
+          "status": "PASS_INNER_SOURCE_CONTROL"
+        },
+        {
+          "id": "changed opacity before final commit rejects without hiding previous detail",
+          "status": "PASS_INNER_SOURCE_CONTROL"
+        },
+        {
+          "id": "changed presentation-up before final commit rejects",
+          "status": "PASS_INNER_SOURCE_CONTROL"
+        },
+        {
+          "id": "selected destination bounds changes reject original capture",
+          "status": "PASS_INNER_SOURCE_CONTROL"
+        },
+        {
+          "id": "explicit selected destination works before refined class publication",
+          "status": "PASS_INNER_SOURCE_CONTROL"
+        },
+        {
+          "id": "forged opaque Moon token is rejected rather than trusted by shape",
+          "status": "PASS_INNER_SOURCE_CONTROL"
+        },
+        {
+          "id": "explicit null and primitive selections refuse without legacy adopting read",
+          "status": "PASS_INNER_SOURCE_CONTROL"
+        },
+        {
+          "id": "owner authority loss before commit rejects exact prepared bytes",
+          "status": "PASS_INNER_SOURCE_CONTROL"
+        },
+        {
+          "id": "changed selected raster object rejects pending stage",
+          "status": "PASS_INNER_SOURCE_CONTROL"
+        },
+        {
+          "id": "in-place replacement of consumed raster field reference or exposure rejects",
+          "status": "PASS_INNER_SOURCE_CONTROL"
+        },
+        {
+          "id": "clear and disposal revoke pending stages",
+          "status": "PASS_INNER_SOURCE_CONTROL"
+        },
+        {
+          "id": "exact unchanged staged output skips only when commit succeeds",
+          "status": "PASS_INNER_SOURCE_CONTROL"
+        },
+        {
+          "id": "prepared cache-hit A rejects after another valid stage B overwrites visible bytes",
+          "status": "PASS_INNER_SOURCE_CONTROL"
+        },
+        {
+          "id": "failed visible write invalidates byte-cache so eligible restoration really writes",
+          "status": "PASS_INNER_SOURCE_CONTROL"
+        }
+      ],
+      "exit": 0
+    },
+    {
+      "id": "v2-author21",
+      "role": "author-repair",
+      "candidate": "v2",
+      "program": "proposal-controls.mjs",
+      "programSha256": "5923e579599e425f3251fad3f20a6ae80da88476ede7fe772bd1256b9c6a1f86",
+      "counts": {
+        "total": 21,
+        "passed": 21,
+        "failed": 0
+      },
+      "reportedStatus": "PASS_INNER_SOURCE_CONTROLS_ONLY",
+      "stdoutSha256": "088bf3ff88455e06e416227f77693c05e6966ea0a164e3e44be629f026056cf5",
+      "cases": [
+        {
+          "id": "legacy two-argument output remains equal across clouds/opacity/DPR/atmosphere",
+          "status": "PASS_INNER_SOURCE_CONTROL"
+        },
+        {
+          "id": "factor one staged bytes equal legacy output with matching captured cloud",
+          "status": "PASS_INNER_SOURCE_CONTROL"
+        },
+        {
+          "id": "selected path does not read adopting surface/presentationUp/live cloud",
+          "status": "PASS_INNER_SOURCE_CONTROL"
+        },
+        {
+          "id": "same authority cloud redraw cannot change an already captured device sample",
+          "status": "PASS_INNER_SOURCE_CONTROL"
+        },
+        {
+          "id": "return factor .27 is applied once after captured alpha",
+          "status": "PASS_INNER_SOURCE_CONTROL"
+        },
+        {
+          "id": "invalid cloud factor refuses before any visible write",
+          "status": "PASS_INNER_SOURCE_CONTROL"
+        },
+        {
+          "id": "changed adopted table with identical material label rejects captured token",
+          "status": "PASS_INNER_SOURCE_CONTROL"
+        },
+        {
+          "id": "A to B to A material transition never revives old capture",
+          "status": "PASS_INNER_SOURCE_CONTROL"
+        },
+        {
+          "id": "changed opacity before final commit rejects without hiding previous detail",
+          "status": "PASS_INNER_SOURCE_CONTROL"
+        },
+        {
+          "id": "changed presentation-up before final commit rejects",
+          "status": "PASS_INNER_SOURCE_CONTROL"
+        },
+        {
+          "id": "selected destination bounds changes reject original capture",
+          "status": "PASS_INNER_SOURCE_CONTROL"
+        },
+        {
+          "id": "explicit selected destination works before refined class publication",
+          "status": "PASS_INNER_SOURCE_CONTROL"
+        },
+        {
+          "id": "forged opaque Moon token is rejected rather than trusted by shape",
+          "status": "PASS_INNER_SOURCE_CONTROL"
+        },
+        {
+          "id": "explicit null and primitive selections refuse without legacy adopting read",
+          "status": "PASS_INNER_SOURCE_CONTROL"
+        },
+        {
+          "id": "owner authority loss before commit rejects exact prepared bytes",
+          "status": "PASS_INNER_SOURCE_CONTROL"
+        },
+        {
+          "id": "changed selected raster object rejects pending stage",
+          "status": "PASS_INNER_SOURCE_CONTROL"
+        },
+        {
+          "id": "in-place replacement of consumed raster field reference or exposure rejects",
+          "status": "PASS_INNER_SOURCE_CONTROL"
+        },
+        {
+          "id": "clear and disposal revoke pending stages",
+          "status": "PASS_INNER_SOURCE_CONTROL"
+        },
+        {
+          "id": "exact unchanged staged output skips only when commit succeeds",
+          "status": "PASS_INNER_SOURCE_CONTROL"
+        },
+        {
+          "id": "prepared cache-hit A rejects after another valid stage B overwrites visible bytes",
+          "status": "PASS_INNER_SOURCE_CONTROL"
+        },
+        {
+          "id": "failed visible write invalidates byte-cache so eligible restoration really writes",
+          "status": "PASS_INNER_SOURCE_CONTROL"
+        }
+      ],
+      "exit": 0,
+      "seconds": 4.628559503000361,
+      "boundSeconds": 45,
+      "timedOut": false,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "nodeVersion": "v24.22.3",
+      "heapMegabytes": 128,
+      "terminalSha256": "20ab8c2cacfb4dd2d42fc9c2e65d8e8fd55e1b476332623f5afa990abb933514"
+    },
+    {
+      "id": "v2-author-retained12",
+      "role": "author-repair-replay",
+      "candidate": "v2",
+      "program": "retained-review-controls.mjs",
+      "programSha256": "0936e28f0bc2b11c737fe870e6eccf228baa102fd92149d447a3b31c4b2796a2",
+      "counts": {
+        "total": 12,
+        "passed": 12,
+        "failed": 0
+      },
+      "reportedStatus": "PASS_BOUNDED_CONTROLS_ONLY",
+      "stdoutSha256": "e11570c9d0dd6390152b51b0369e8ed743047feab8a1613e583a557eaa4527c6",
+      "cases": [
+        {
+          "id": "CACHE-raster-object-prepared",
+          "status": "PASS_BOUNDED_CONTROL"
+        },
+        {
+          "id": "CACHE-raster-object-visible",
+          "status": "PASS_BOUNDED_CONTROL"
+        },
+        {
+          "id": "CACHE-sky-field-reference-prepared",
+          "status": "PASS_BOUNDED_CONTROL"
+        },
+        {
+          "id": "CACHE-sky-field-reference-visible",
+          "status": "PASS_BOUNDED_CONTROL"
+        },
+        {
+          "id": "CACHE-new-frame-positive",
+          "status": "PASS_BOUNDED_CONTROL"
+        },
+        {
+          "id": "CACHE-exposure-positive",
+          "status": "PASS_BOUNDED_CONTROL"
+        },
+        {
+          "id": "PARTIAL-write-restore-positive",
+          "status": "PASS_BOUNDED_CONTROL"
+        },
+        {
+          "id": "ABSENT-epoch",
+          "status": "PASS_BOUNDED_CONTROL"
+        },
+        {
+          "id": "ABSENT-clock",
+          "status": "PASS_BOUNDED_CONTROL"
+        },
+        {
+          "id": "ABSENT-native-admission",
+          "status": "PASS_BOUNDED_CONTROL"
+        },
+        {
+          "id": "NATIVE-epoch-positive",
+          "status": "PASS_BOUNDED_CONTROL"
+        },
+        {
+          "id": "ABSENT-pure-and-up-positive",
+          "status": "PASS_BOUNDED_CONTROL"
+        }
+      ],
+      "exit": 0,
+      "seconds": 1.8688873210012389,
+      "boundSeconds": 45,
+      "timedOut": false,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "nodeVersion": "v24.22.3",
+      "heapMegabytes": 128,
+      "terminalSha256": "20ab8c2cacfb4dd2d42fc9c2e65d8e8fd55e1b476332623f5afa990abb933514"
+    },
+    {
+      "id": "v2-author-additional32",
+      "role": "author-repair",
+      "candidate": "v2",
+      "program": "additional-controls.mjs",
+      "programSha256": "fa96c9a4c51aca359545387b25cd58eb9861c877e0103ed4f63fe412189ed117",
+      "counts": {
+        "total": 32,
+        "passed": 32,
+        "failed": 0
+      },
+      "reportedStatus": "PASS_BOUNDED_CONTROLS_ONLY",
+      "stdoutSha256": "e07d65aadc1f9f7e5fbb266ea745ef2c0b18084164aaf331d7247ffb4d794cc4",
+      "cases": [
+        {
+          "id": "V2-CACHE-stellar-field-prepared",
+          "status": "PASS_BOUNDED_CONTROL"
+        },
+        {
+          "id": "V2-CACHE-stellar-field-visible",
+          "status": "PASS_BOUNDED_CONTROL"
+        },
+        {
+          "id": "V2-CACHE-diffuse-field-prepared",
+          "status": "PASS_BOUNDED_CONTROL"
+        },
+        {
+          "id": "V2-CACHE-diffuse-field-visible",
+          "status": "PASS_BOUNDED_CONTROL"
+        },
+        {
+          "id": "V2-CACHE-fallback-atmosphere-prepared",
+          "status": "PASS_BOUNDED_CONTROL"
+        },
+        {
+          "id": "V2-CACHE-fallback-atmosphere-visible",
+          "status": "PASS_BOUNDED_CONTROL"
+        },
+        {
+          "id": "V2-CACHE-raster-dimensions-prepared",
+          "status": "PASS_BOUNDED_CONTROL"
+        },
+        {
+          "id": "V2-CACHE-raster-dimensions-visible",
+          "status": "PASS_BOUNDED_CONTROL"
+        },
+        {
+          "id": "V2-CACHE-encoder-prepared",
+          "status": "PASS_BOUNDED_CONTROL"
+        },
+        {
+          "id": "V2-CACHE-encoder-visible",
+          "status": "PASS_BOUNDED_CONTROL"
+        },
+        {
+          "id": "V2-CACHE-preview-mode",
+          "status": "PASS_BOUNDED_CONTROL"
+        },
+        {
+          "id": "V2-CACHE-selected-destination",
+          "status": "PASS_BOUNDED_CONTROL"
+        },
+        {
+          "id": "V2-CACHE-placement-owner",
+          "status": "PASS_BOUNDED_CONTROL"
+        },
+        {
+          "id": "V2-CACHE-containing-origin",
+          "status": "PASS_BOUNDED_CONTROL"
+        },
+        {
+          "id": "V2-CACHE-API-mode",
+          "status": "PASS_BOUNDED_CONTROL"
+        },
+        {
+          "id": "V2-CACHE-fresh-identical-receipt",
+          "status": "PASS_BOUNDED_CONTROL"
+        },
+        {
+          "id": "V2-ABSENT-original-clock-after-rebase",
+          "status": "PASS_BOUNDED_CONTROL"
+        },
+        {
+          "id": "V2-ABSENT-continuous-clock-rebase",
+          "status": "PASS_BOUNDED_CONTROL"
+        },
+        {
+          "id": "V2-ABSENT-clock-boundary-1000",
+          "status": "PASS_BOUNDED_CONTROL"
+        },
+        {
+          "id": "V2-ABSENT-clock-boundary-1001",
+          "status": "PASS_BOUNDED_CONTROL"
+        },
+        {
+          "id": "V2-ABSENT-loseClock",
+          "status": "PASS_BOUNDED_CONTROL"
+        },
+        {
+          "id": "V2-ABSENT-poisonClock",
+          "status": "PASS_BOUNDED_CONTROL"
+        },
+        {
+          "id": "V2-ABSENT-admission-presentationReady",
+          "status": "PASS_BOUNDED_CONTROL"
+        },
+        {
+          "id": "V2-ABSENT-admission-initialWarranted",
+          "status": "PASS_BOUNDED_CONTROL"
+        },
+        {
+          "id": "V2-ABSENT-time-scale",
+          "status": "PASS_BOUNDED_CONTROL"
+        },
+        {
+          "id": "V2-NATIVE-epoch",
+          "status": "PASS_BOUNDED_CONTROL"
+        },
+        {
+          "id": "V2-NATIVE-clock",
+          "status": "PASS_BOUNDED_CONTROL"
+        },
+        {
+          "id": "V2-NATIVE-admission",
+          "status": "PASS_BOUNDED_CONTROL"
+        },
+        {
+          "id": "V2-DETAIL-epoch",
+          "status": "PASS_BOUNDED_CONTROL"
+        },
+        {
+          "id": "V2-DETAIL-clock",
+          "status": "PASS_BOUNDED_CONTROL"
+        },
+        {
+          "id": "V2-DETAIL-admission",
+          "status": "PASS_BOUNDED_CONTROL"
+        },
+        {
+          "id": "V2-ABSENT-hidden-epoch-return",
+          "status": "PASS_BOUNDED_CONTROL"
+        }
+      ],
+      "exit": 0,
+      "seconds": 5.130314115998772,
+      "boundSeconds": 45,
+      "timedOut": false,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "nodeVersion": "v24.22.3",
+      "heapMegabytes": 128,
+      "terminalSha256": "20ab8c2cacfb4dd2d42fc9c2e65d8e8fd55e1b476332623f5afa990abb933514"
+    },
+    {
+      "id": "v2-independent-retained12",
+      "role": "fresh-independent-replay",
+      "candidate": "v2",
+      "program": "retained-review-controls.mjs",
+      "programSha256": "0936e28f0bc2b11c737fe870e6eccf228baa102fd92149d447a3b31c4b2796a2",
+      "counts": {
+        "total": 12,
+        "passed": 12,
+        "failed": 0
+      },
+      "reportedStatus": "PASS_BOUNDED_CONTROLS_ONLY",
+      "stdoutSha256": "e11570c9d0dd6390152b51b0369e8ed743047feab8a1613e583a557eaa4527c6",
+      "cases": [
+        {
+          "id": "CACHE-raster-object-prepared",
+          "status": "PASS_BOUNDED_CONTROL"
+        },
+        {
+          "id": "CACHE-raster-object-visible",
+          "status": "PASS_BOUNDED_CONTROL"
+        },
+        {
+          "id": "CACHE-sky-field-reference-prepared",
+          "status": "PASS_BOUNDED_CONTROL"
+        },
+        {
+          "id": "CACHE-sky-field-reference-visible",
+          "status": "PASS_BOUNDED_CONTROL"
+        },
+        {
+          "id": "CACHE-new-frame-positive",
+          "status": "PASS_BOUNDED_CONTROL"
+        },
+        {
+          "id": "CACHE-exposure-positive",
+          "status": "PASS_BOUNDED_CONTROL"
+        },
+        {
+          "id": "PARTIAL-write-restore-positive",
+          "status": "PASS_BOUNDED_CONTROL"
+        },
+        {
+          "id": "ABSENT-epoch",
+          "status": "PASS_BOUNDED_CONTROL"
+        },
+        {
+          "id": "ABSENT-clock",
+          "status": "PASS_BOUNDED_CONTROL"
+        },
+        {
+          "id": "ABSENT-native-admission",
+          "status": "PASS_BOUNDED_CONTROL"
+        },
+        {
+          "id": "NATIVE-epoch-positive",
+          "status": "PASS_BOUNDED_CONTROL"
+        },
+        {
+          "id": "ABSENT-pure-and-up-positive",
+          "status": "PASS_BOUNDED_CONTROL"
+        }
+      ],
+      "exit": 0,
+      "seconds": 1.871723872000075,
+      "boundSeconds": 45,
+      "timedOut": false,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "nodeVersion": "v24.22.3",
+      "heapMegabytes": 128,
+      "terminalSha256": "926ff7b1a717eb55f659a33c4b67f3f1d70309ef214b86cf265fc5ee7fef4f98"
+    },
+    {
+      "id": "v2-independent-fresh19",
+      "role": "fresh-independent-new-controls",
+      "candidate": "v2",
+      "program": "independent-controls-v2.mjs",
+      "programSha256": "3abb6d7267e7bca4832469007a0ffd77a596a32b2163f121a3c6e97fbb59a09e",
+      "counts": {
+        "total": 19,
+        "passed": 19,
+        "failed": 0
+      },
+      "reportedStatus": "PASS_BOUNDED_INDEPENDENT_CONTROLS_ONLY",
+      "stdoutSha256": "91c1f69fce69798a6c4a37424d922ac35994420d048f1f2075ff37c6903f64ef",
+      "cases": [
+        {
+          "id": "MUTABLE-ARGUMENT-schema",
+          "status": "PASS_INDEPENDENT_SOURCE_CONTROL"
+        },
+        {
+          "id": "MUTABLE-ARGUMENT-frame",
+          "status": "PASS_INDEPENDENT_SOURCE_CONTROL"
+        },
+        {
+          "id": "MUTABLE-ARGUMENT-canvas",
+          "status": "PASS_INDEPENDENT_SOURCE_CONTROL"
+        },
+        {
+          "id": "MUTABLE-ARGUMENT-moon",
+          "status": "PASS_INDEPENDENT_SOURCE_CONTROL"
+        },
+        {
+          "id": "MUTABLE-ARGUMENT-cloud",
+          "status": "PASS_INDEPENDENT_SOURCE_CONTROL"
+        },
+        {
+          "id": "MUTABLE-ARGUMENT-cloudFactor",
+          "status": "PASS_INDEPENDENT_SOURCE_CONTROL"
+        },
+        {
+          "id": "MUTABLE-ARGUMENT-current",
+          "status": "PASS_INDEPENDENT_SOURCE_CONTROL"
+        },
+        {
+          "id": "MUTABLE-ARGUMENT-sampleRaw",
+          "status": "PASS_INDEPENDENT_SOURCE_CONTROL"
+        },
+        {
+          "id": "OPAQUE-CROSS-INSTANCE",
+          "status": "PASS_INDEPENDENT_SOURCE_CONTROL"
+        },
+        {
+          "id": "PREPARATION-SAMPLER-THROW-PRESERVES-PREDECESSOR",
+          "status": "PASS_INDEPENDENT_SOURCE_CONTROL"
+        },
+        {
+          "id": "PREPARATION-ENCODER-REVOCATION",
+          "status": "PASS_INDEPENDENT_SOURCE_CONTROL"
+        },
+        {
+          "id": "PREPARATION-ADOPTION-DURING-SAMPLE",
+          "status": "PASS_INDEPENDENT_SOURCE_CONTROL"
+        },
+        {
+          "id": "OWNERSHIP-OLD-STAGE-AFTER-SUCCESSOR",
+          "status": "PASS_INDEPENDENT_SOURCE_CONTROL"
+        },
+        {
+          "id": "CSS-PARTIAL-FAILURE-REQUIRES-REAL-RESTORATION",
+          "status": "PASS_INDEPENDENT_SOURCE_CONTROL"
+        },
+        {
+          "id": "ONE-USE-CACHE-SKIP",
+          "status": "PASS_INDEPENDENT_SOURCE_CONTROL"
+        },
+        {
+          "id": "UNKNOWN-CURRENTNESS-READ",
+          "status": "PASS_INDEPENDENT_SOURCE_CONTROL"
+        },
+        {
+          "id": "BORROWED-NONCLAMPED-CLOUD-REFUSAL",
+          "status": "PASS_INDEPENDENT_SOURCE_CONTROL"
+        },
+        {
+          "id": "RETURN-FACTOR-ZERO",
+          "status": "PASS_INDEPENDENT_SOURCE_CONTROL"
+        },
+        {
+          "id": "SELECTED-PURITY-AFTER-REPEATED-CURRENT",
+          "status": "PASS_INDEPENDENT_SOURCE_CONTROL"
+        }
+      ],
+      "exit": 0,
+      "seconds": 1.367807726999672,
+      "boundSeconds": 45,
+      "timedOut": false,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "nodeVersion": "v24.22.3",
+      "heapMegabytes": 128,
+      "terminalSha256": "926ff7b1a717eb55f659a33c4b67f3f1d70309ef214b86cf265fc5ee7fef4f98"
+    }
+  ],
+  "limitations": [
+    "Simulated DOM/canvas and constant cloud crops; exact native helper extraction with controlled acting producer operations.",
+    "Not the actual integrated producer or peer transport execution.",
+    "Not completed common-sampler/publication/rollback/retirement qualification.",
+    "Not ordinary-time opacity/up liveness, browser/native/physical/experiential/performance/human/owner acceptance.",
+    "The prior ADVANCING=true held-state diagnostic omitted real native producer admission; no full-native result follows."
+  ],
+  "unverifiedReviewLead": {
+    "id": "P-REENTRY-READ-BOUNDARY",
+    "status": "Nonblocking under inspected frozen native read owner; reconsider if receiving adds a reentrant capture callback."
+  },
+  "populationRule": "Historical negative results are preserved. Author repair, repeated independent discriminators and fresh independent controls remain separate scoped populations; they are not a native or whole-program pass count."
+}
