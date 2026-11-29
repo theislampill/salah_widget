@@ -1,0 +1,54 @@
+"""Print reviewed-path candidates for independent receiving. Does not write Git."""
+import argparse
+import json
+import os
+import subprocess
+from pathlib import Path
+
+from bindings import (BASE, BASE_GITHUB, BASE_TREE, canonical, check, digest,
+                      expected_preimage_rows, sha256, validate_preimages, validate_rows)
+
+def git(*args):
+    return subprocess.check_output(["git", *args])
+
+def inventory(source):
+    check(digest(source, 40), "source-sha")
+    check(git("cat-file", "-t", source).strip() == b"commit", "source-type")
+    check(git("show", "-s", "--format=%P", source).strip().decode() == BASE, "source-parent")
+    check(git("rev-parse", BASE + "^{tree}").strip().decode() == BASE_TREE, "base-tree")
+    check(git("rev-parse", source + ":.github").strip().decode() == BASE_GITHUB, "github-drift")
+    raw = git("diff-tree", "--no-commit-id", "--no-renames", "--raw", "--no-abbrev",
+              "-r", "-z", BASE, source).split(b"\0")
+    check(raw[-1:] == [b""] and len(raw) % 2 == 1, "diff-form")
+    rows = []
+    for header, name in zip(raw[::2], raw[1::2]):
+        old_mode, new_mode, old, new, status = header.decode("ascii").split()
+        check(old_mode.startswith(":") and new_mode == "100644" and status in {"A","M"}, "file-kind")
+        data = git("cat-file", "blob", new)
+        rows.append({"path":name.decode("ascii"), "oldMode":old_mode[1:], "newMode":new_mode,
+                     "oldBlob":old, "newBlob":new, "status":status,
+                     "sha256":sha256(data), "bytes":len(data)})
+    validate_rows(rows)
+    preimages = []
+    for row in expected_preimage_rows(rows):
+        check(git("rev-parse", BASE + ":" + row["path"]).strip().decode() == row["oldBlob"], "preimage-base-path")
+        check(git("cat-file", "-t", row["oldBlob"]).strip() == b"blob", "preimage-type")
+        # A missing local object is a stop, never permission to hydrate broadly.
+        data = git("cat-file", "blob", row["oldBlob"])
+        preimages.append({"path":row["path"], "blob":row["oldBlob"],
+                          "bytes":len(data), "sha256":sha256(data)})
+    validate_preimages(preimages, rows)
+    paths = [r["path"] for r in rows]
+    return {"source":source, "tree":git("rev-parse",source+"^{tree}").strip().decode(),
+            "rows":rows, "rowsSha256":sha256(canonical(rows)),
+            "expectedPaths":paths, "expectedRowCount":len(paths), "pathsSha256":sha256(canonical(paths)),
+            "preimages":preimages, "preimagesSha256":sha256(canonical(preimages))}
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("repo", type=Path)
+    p.add_argument("source")
+    args = p.parse_args()
+    os.chdir(args.repo)
+    os.environ.update(GIT_NO_LAZY_FETCH="1",GIT_NO_REPLACE_OBJECTS="1",GIT_OPTIONAL_LOCKS="0")
+    print(json.dumps(inventory(args.source), indent=2))
