@@ -1,0 +1,664 @@
+name: R003F successor one-use source custody
+on:
+  push:
+    branches: [pro/successor-r003f-20261129]
+    paths: [.github/workflows/r003f-successor-source-custody.yml]
+permissions: {}
+concurrency:
+  group: r003f-successor-source-custody-20261129
+  cancel-in-progress: false
+jobs:
+  smoke:
+    if: >-
+      github.repository == 'theislampill/salah_widget' &&
+      github.ref == 'refs/heads/pro/successor-r003f-20261129' &&
+      github.event_name == 'push' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - name: Check out exact bootstrap
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        timeout-minutes: 10
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          filter: blob:none
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/docs/real-sky/evidence/
+            !/docs/state-contracts/evidence/
+            !/docs/rlgwo-execution/
+            !/docs/moon/evidence/
+            !/docs/real-sky/archive/
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        timeout-minutes: 5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        timeout-minutes: 5
+        with:
+          node-version: '24.14.0'
+      - name: Bind reviewed metadata 1 of 1
+        timeout-minutes: 1
+        shell: bash
+        run: |
+          printf '%s' '{"base":"b706f090feab1ef0f36fbc0a66fc7d2a50046157","baseTree":"3b30066a81c7d89f92e5be74409d408e91bf3152","branch":"pro/successor-r003f-20261129","bundleBytes":61690,"bundleSha256":"2ed80fb6bb736652432bb15f77743aeac17ae97c66ea23edb5a4bca77b7de5cf","compositionTests":34,"publicScopeReviewSha256":"af2f26c963cb80e1d36827e74ffed9de99a2d87e82301770e1edd569847e34b7","rows":[{"bytes":16650,"newBlob":"68cb8e7c75ba7a5b835e104396b56a494de240f4","newMode":"100644","oldBlob":"6d3abd91a784f25f7649d4f088e930db42063ce4","oldMode":"100644","path":"GENERATED.json","sha256":"ebc376b9660a429c8f5c30c87f45b21e429dd40cf3e1e06a1e962e874d5a31e3","status":"M"},{"bytes":10221,"newBlob":"274687b723f458332859905b58546b2d47081488","newMode":"100644","oldBlob":"0000000000000000000000000000000000000000","oldMode":"000000","path":"docs/rlgwo-execution/r003f-pro-completion/MOON-COMPOSITION.json","sha256":"8164ffd4cf7af4fa2912b8e843d9392c40a1a9aa809da29135b8dc97a90c3f41","status":"A"},{"bytes":10334,"newBlob":"afae7683254c22b47135e3631efa153f11871748","newMode":"100644","oldBlob":"0000000000000000000000000000000000000000","oldMode":"000000","path":"docs/rlgwo-execution/r003f-pro-completion/MOON-COMPOSITION.md","sha256":"ce5824399538391a16bfdcfe80f9c454a30b76f49b165489fcfb4d0d1906de0b","status":"A"},{"bytes":11619,"newBlob":"1ea6ed773645c8f5075ba0ff37e713c161aaf4aa","newMode":"100644","oldBlob":"2b5a4b5d64fcc31ad9a3ff26417e5370c6e70048","oldMode":"100644","path":"docs/rlgwo-execution/r003f-pro-completion/REQUIREMENTS.md","sha256":"92cf01404f8371426b9720b2fd00a66bf1f2bef3983bde4b65877b13a5b14da4","status":"M"},{"bytes":12123,"newBlob":"5e682904ee0f8337d6c9a82e19fc3254e84f1f62","newMode":"100644","oldBlob":"36a094c3d9e96f68bfdac9ed873abbf33576dd69","oldMode":"100644","path":"docs/rlgwo-execution/r003f-pro-completion/STATUS.md","sha256":"e3768025efafc3aea11bc3f559532f9b40156662efd3c9ba21e34fb9bd97083d","status":"M"},{"bytes":9580,"newBlob":"ca1a904b88962a0eb9361f1004f48c78dfdcd5fb","newMode":"100644","oldBlob":"3be1430b40e63b1132aad449a4da78ac310828ea","oldMode":"100644","path":"docs/rlgwo-execution/r003f-pro-completion/SUCCESSOR-PLAN.md","sha256":"3ac597e9b9ef49be48a37db6229d3a253e2145b1c515930f26c709937cc98c53","status":"M"},{"bytes":1712676,"newBlob":"e45ea1f191bde9a66a9be274f7f09116ec439d1c","newMode":"100644","oldBlob":"fa79de3f5300d262ab26278752a8b9495d7a9210","oldMode":"100644","path":"index.html","sha256":"914335e18b9a9e639cf070b15e45f7c740f56ee3b96e1c3805fdc825bb24ade2","status":"M"},{"bytes":4357,"newBlob":"9d13f7b214e9c1f7d9af6eef81aa188bb6ea7371","newMode":"100644","oldBlob":"df48c88c070546702d9ed9324163b5deb2c2d2af","oldMode":"100644","path":"moon/BUILD.json","sha256":"1e804200638ac07d02f36f30e3069a791149a1a19f8410d60305f0f4cd16968a","status":"M"},{"bytes":2747,"newBlob":"4d268b912ed7b942675758ec1f86b83451d0dc07","newMode":"100644","oldBlob":"f4c7eb3d2fa54b2a1391fe81b69c29bbc31a251d","oldMode":"100644","path":"moon/initial-source-association.json","sha256":"0ae214d1f54fac0baaf1c80ec7682b2f1e4daf73e7bf735f0bf7bf23f82d6952","status":"M"},{"bytes":957092,"newBlob":"b132e0cb6c23ec7f519b9d1e53988c744271acb0","newMode":"100644","oldBlob":"b944ebdab7364a2a868d8596496a2f05a7f4a973","oldMode":"100644","path":"moon/moon-host.js","sha256":"068fc1c7988898f747dabca8a2d5f34408e97aaf138d9827ae92ea80832c089d","status":"M"},{"bytes":97118,"newBlob":"cbe50d24e0f58a747cddc15409615223ac02fcb1","newMode":"100644","oldBlob":"8304bd39b5c44745e7329fa6f30e3f65c68cf077","oldMode":"100644","path":"moon/moon-worker.js","sha256":"99ca41a016a65a20bb346712583e691e6fab9361c8e03db71fa4f5428ac1222e","status":"M"},{"bytes":20418,"newBlob":"8487ad18d72c6191a52976010186d699231d0b34","newMode":"100644","oldBlob":"81ebdd15d269830fe49a89a37d2edc2399712ffc","oldMode":"100644","path":"moon/src/moon-detail.mjs","sha256":"ba6ac7883ead37163cfb5fe8ab5619469b710ae7384b8cdac609b98cc7c9239d","status":"M"},{"bytes":46347,"newBlob":"eac518e0a3b152b6e6168882e3bbdb7cc7307d66","newMode":"100644","oldBlob":"bb47f8196bf269e0cee0d5931929c6899d0cfd62","oldMode":"100644","path":"moon/src/moon-native.mjs","sha256":"7924e69fa47b78180cef343e0d5330d2937b475c0aed36bb995e1a111ccd8845","status":"M"},{"bytes":17474,"newBlob":"edda393b12aa791da23e657ece66ee7955208662","newMode":"100644","oldBlob":"0000000000000000000000000000000000000000","oldMode":"000000","path":"moon/tests/r003f-composition.test.cjs","sha256":"094a6adbc1dd1fb2da03955d6c2c2f6552af70b417332574a5e8161285f36df8","status":"A"},{"bytes":81842154,"newBlob":"53873682da055a1593aa4f54f6e97507523e0b4a","newMode":"100644","oldBlob":"e4bea9e6ef77b20e05ad4d39d0e7dafb8341476a","oldMode":"100644","path":"offline.html","sha256":"dc080b49e5bc617c03cdf1e9329460d48dbd3d58598a73c82e0e134543a89646","status":"M"},{"bytes":46837,"newBlob":"2f1eb8fba652cf0ef4e93732ee5135c1b37afdea","newMode":"100644","oldBlob":"cb6b96b878cf478b3b03ba02c25e995714cad5c1","oldMode":"100644","path":"tests/native-script-contract.js","sha256":"402b4f63cfe87c618a705236d083bba4604977146ea3d7c66708a041507da80d","status":"M"},{"bytes":24498,"newBlob":"9e17b47815122cd0293663bfb952beed3ac99978","newMode":"100644","oldBlob":"f46d0c12f556011986a35cdcf198cea680a9c10a","oldMode":"100644","path":"tests/r0022-baseline-balance.cjs","sha256":"327a3bd6cc7d2de566c5847f1d7fc98fd28706491e122bdfce926dc1f96bfc3c","status":"M"},{"bytes":77918,"newBlob":"6a8fbdab0ba91f659fcd853257fa098e22c3672a","newMode":"100644","oldBlob":"753980c70aa46ccc15074509fbcf14ded976d5be","oldMode":"100644","path":"tests/regression-population.json","sha256":"54db8e07ac7c2a68745a3a3b6f51e6244904c969f0937a3938b1b8812a9e005d","status":"M"},{"bytes":47503,"newBlob":"11766e8d0b960441d809e00ec7c9bd7e63f66723","newMode":"100644","oldBlob":"3f5186b8205393e66ba2ba17bf91ab7c9ee73f8c","oldMode":"100644","path":"tests/rlgwo-docs-contract.cjs","sha256":"d2c843d8abf32073c4674cb9d2b140702ee43e9093a74edb187872b4c77ab65f","status":"M"},{"bytes":14162,"newBlob":"473933267cfb1f0662b1052e4682e4638032027d","newMode":"100644","oldBlob":"05577304382e8fc514ccf627f23d799306237cf8","oldMode":"100644","path":"tools/build_moon.py","sha256":"59cf588c971b8f6d7269ac4905fd7f642bf5810b1355eb15e512767c6c1af0c8","status":"M"}],"schema":"r003f-successor-custody/1","source":"4386670fbcb72b399f8e108cf574940faf45da14","sourceRef":"refs/heads/pro/successor-r003f-20261129","sourceReviewSha256":"e8c3d0b84000317a71e7016a45d2d7217f05fd2c11b99bd057dbfef83943f45d","transportTests":12,"tree":"adc4c432493563be3f160daee35b1c74ae88cc17"}' > "$RUNNER_TEMP/r003f-source-bindings.json"
+      - name: Verify public source and run bounded smoke
+        timeout-minutes: 20
+        shell: bash
+        run: |
+          set -euo pipefail
+          readonly REPOSITORY=theislampill/salah_widget
+          readonly REF=refs/heads/pro/successor-r003f-20261129
+          readonly BASE=b706f090feab1ef0f36fbc0a66fc7d2a50046157
+          readonly BASE_TREE=3b30066a81c7d89f92e5be74409d408e91bf3152
+          readonly SOURCE=4386670fbcb72b399f8e108cf574940faf45da14
+          readonly TREE=adc4c432493563be3f160daee35b1c74ae88cc17
+          readonly WORKFLOW_PATH=.github/workflows/r003f-successor-source-custody.yml
+          readonly BUNDLE_PATH=.github/r003f-successor-public-source.bundle.b64
+          readonly BOOTSTRAP="${GITHUB_SHA:?missing push SHA}"
+          readonly LOGS="$RUNNER_TEMP/r003f-custody"
+          mkdir -p "$LOGS" "$RUNNER_TEMP/r003f-private"
+          export TMPDIR="$RUNNER_TEMP/r003f-private" PYTHONDONTWRITEBYTECODE=1
+          export GIT_NO_LAZY_FETCH=1 GIT_NO_REPLACE_OBJECTS=1 GIT_OPTIONAL_LOCKS=0 GIT_TERMINAL_PROMPT=0
+          stage=guards
+          trap 'code=$?; printf "exit=%s\nstage=%s\n" "$code" "$stage" > "$LOGS/status.txt"' EXIT
+          refuse() { printf 'REFUSE:%s\n' "$1" >&2; exit 1; }
+          [[ "$GITHUB_REPOSITORY" == "$REPOSITORY" && "$GITHUB_REF" == "$REF" ]] || refuse identity
+          [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_RUN_ATTEMPT" == 1 ]] || refuse event
+          [[ "$BOOTSTRAP" =~ ^[0-9a-f]{40}$ ]] || refuse bootstrap-sha
+          python - "$GITHUB_EVENT_PATH" "$REPOSITORY" "$REF" "$BASE" "$BOOTSTRAP" <<'EVENT'
+          import json,pathlib,sys
+          path,repo,ref,base,sha=sys.argv[1:]
+          p=json.loads(pathlib.Path(path).read_bytes())
+          if (p["repository"]["full_name"],p["ref"],p["before"],p["after"]) != (repo,ref,base,sha) or any(p.get(k) is not False for k in ("created","deleted","forced")): raise SystemExit("REFUSE:event-payload")
+          EVENT
+          cd "${GITHUB_WORKSPACE:?}"
+          [[ "$(git remote get-url origin)" == "https://github.com/$REPOSITORY" ]] || refuse fetch-url
+          [[ "$(git remote get-url --push --all origin)" == "https://github.com/$REPOSITORY" ]] || refuse push-url
+          [[ -z "$(git config --get-all remote.origin.pushurl || true)" ]] || refuse custom-push-url
+          [[ "$(git rev-parse HEAD)" == "$BOOTSTRAP" ]] || refuse checkout
+          [[ -z "$(git status --porcelain=v1 --untracked-files=all)" ]] || refuse dirty-checkout
+          [[ "$(git show -s --format=%P "$BOOTSTRAP")" == "$BASE" ]] || refuse bootstrap-parent
+          [[ "$(git rev-parse "$BASE^{tree}")" == "$BASE_TREE" ]] || refuse base-tree
+          delta="$(printf 'A\t%s\nA\t%s' "$BUNDLE_PATH" "$WORKFLOW_PATH")"
+          [[ "$(git diff-tree --no-commit-id --no-renames --name-status -r "$BASE" "$BOOTSTRAP")" == "$delta" ]] || refuse bootstrap-scope
+          for path in "$BUNDLE_PATH" "$WORKFLOW_PATH"; do
+            blob="$(git rev-parse "$BOOTSTRAP:$path")"
+            [[ "$(git ls-tree "$BOOTSTRAP" -- "$path")" == "$(printf '100644 blob %s\t%s' "$blob" "$path")" ]] || refuse bootstrap-file-mode
+          done
+          remote_is() {
+            local observed
+            observed="$(git ls-remote --exit-code --refs origin "$REF")" || refuse remote-read
+            printf '%s\n' "$observed" > "$LOGS/remote-$stage.txt"
+            [[ "$observed" == "$(printf '%s\t%s' "$1" "$REF")" ]] || refuse remote-head
+          }
+          remote_is "$BOOTSTRAP"
+          stage=bundle
+          bundle="$TMPDIR/source.bundle"
+          meta="$RUNNER_TEMP/r003f-source-bindings.json"
+          [[ "$(sha256sum "$meta" | cut -d' ' -f1)" == "1d082cccd45e6e3f40efd9383f77b966ccc4d5afe8e82f496dbcc51f2f5c0d7a" ]] || refuse metadata
+          cat > "$TMPDIR/verify.py" <<'VERIFY'
+          """Closed schema for the exact successor source and its public transport."""
+          import hashlib
+          import json
+          import re
+
+          BRANCH = "pro/successor-r003f-20261129"
+          REF = "refs/heads/" + BRANCH
+          BASE = "b706f090feab1ef0f36fbc0a66fc7d2a50046157"
+          BASE_TREE = "3b30066a81c7d89f92e5be74409d408e91bf3152"
+          BASE_GITHUB = "caa87f67bb7687ad4b4d369b2b2c03823f84506d"
+          CORE = {
+              "GENERATED.json", "index.html", "offline.html", "moon/BUILD.json",
+              "moon/initial-source-association.json", "moon/moon-host.js",
+              "moon/src/moon-detail.mjs", "moon/src/moon-native.mjs",
+              "moon/tests/r003f-composition.test.cjs", "tests/regression-population.json",
+          }
+          POSSIBLE = {"tools/build_moon.py", "moon/moon-worker.js",
+                      "tests/native-script-contract.js", "tests/rlgwo-docs-contract.cjs",
+                      "tests/r0022-baseline-balance.cjs"}
+          DOC = re.compile(r"docs/(?:rlgwo-execution/r003f-pro-completion|state-contracts/evidence/R003F)/(?:[A-Za-z0-9_-][A-Za-z0-9_.-]*/)*[A-Za-z0-9_-][A-Za-z0-9_.-]*\.(?:json|md)")
+          RECEIPTS = {"sourceReviewSha256", "publicScopeReviewSha256"}
+          PUBLIC_KEYS = {"schema", "branch", "sourceRef", "base", "baseTree", "source", "tree",
+                         "bundleSha256", "bundleBytes", "rows", "compositionTests", "transportTests"}
+
+          def check(test, reason):
+              if not test:
+                  raise ValueError(reason)
+
+          def digest(s, size):
+              return isinstance(s, str) and re.fullmatch(rf"[0-9a-f]{{{size}}}", s) and len(set(s)) > 1
+
+          def validate(m):
+              check(isinstance(m, dict) and set(m) == PUBLIC_KEYS | RECEIPTS, "metadata-keys")
+              check(m["schema"] == "r003f-successor-custody/1", "schema")
+              check(m["branch"] == BRANCH and m["sourceRef"] == REF, "branch")
+              check(m["base"] == BASE and m["baseTree"] == BASE_TREE, "base")
+              check(all(digest(m[k], 40) for k in ("source", "tree")), "source-hash")
+              check(m["source"] != BASE and m["tree"] != BASE_TREE, "unchanged-source")
+              check(all(digest(m[k], 64) for k in RECEIPTS | {"bundleSha256"}), "receipt-or-bundle-hash")
+              check(type(m["bundleBytes"]) is int and 0 < m["bundleBytes"] <= 8 * 1024**2, "bundle-size")
+              check(type(m["compositionTests"]) is int and m["compositionTests"] >= 31 and
+                    m["transportTests"] == 12 and type(m["transportTests"]) is int, "test-population")
+              validate_rows(m["rows"])
+
+          def validate_rows(rows):
+              check(type(rows) is list and 0 < len(rows) <= 128, "row-population")
+              paths = []
+              for r in rows:
+                  check(type(r) is dict and set(r) == {"path", "status", "oldMode", "newMode",
+                        "oldBlob", "newBlob", "sha256", "bytes"}, "row-keys")
+                  p = r["path"]
+                  check(type(p) is str and (p in CORE | POSSIBLE or DOC.fullmatch(p)), "path")
+                  check(len(p) <= 255, "path-length")
+                  check(r["newMode"] == "100644" and r["status"] in {"A", "M"}, "new-mode-or-status")
+                  if r["status"] == "A":
+                      check(r["oldMode"] == "000000" and r["oldBlob"] == "0"*40, "added-preimage")
+                  else:
+                      check(r["oldMode"] == "100644" and digest(r["oldBlob"], 40), "modified-preimage")
+                  check(digest(r["newBlob"], 40) and digest(r["sha256"], 64), "postimage")
+                  check(type(r["bytes"]) is int and r["bytes"] >= 0, "byte-length")
+                  paths.append(p)
+              check(paths == sorted(set(paths)) and CORE <= set(paths), "ordered-path-population")
+
+          def strict_json(data):
+              def unique(pairs):
+                  result = {}
+                  for k, v in pairs:
+                      check(k not in result, "duplicate-json-key")
+                      result[k] = v
+                  return result
+              return json.loads(data, object_pairs_hook=unique)
+
+          def sha256(data):
+              return hashlib.sha256(data).hexdigest()
+
+          """Read Git identities and inspect an isolated copy of the bundle pack."""
+          import os
+          from pathlib import Path
+          import struct
+          import subprocess
+          import tempfile
+
+          def git(*args, data=None, env=None):
+              return subprocess.run(["git", *args], input=data, capture_output=True, check=True,
+                                    env=env).stdout
+
+          def single(*args):
+              return git(*args).decode("ascii").strip()
+
+          def check_bundle(raw, m):
+              check(len(raw) == m["bundleBytes"] and sha256(raw) == m["bundleSha256"], "bundle-bytes")
+              head, sep, pack = raw.partition(b"\n\n")
+              header = head.split(b"\n")
+              check(sep and len(header) == 3 and header[0] == b"# v2 git bundle", "v2-header")
+              check(header[1].split(b" ", 1)[0] == ("-" + BASE).encode(), "prerequisite")
+              check(header[2] == (m["source"] + " " + REF).encode(), "advertised-head")
+              check(len(pack) > 32 and pack[:4] == b"PACK" and
+                    hashlib.sha1(pack[:-20]).digest() == pack[-20:], "pack-trailer")
+              version, count = struct.unpack(">II", pack[4:12])
+              check(version in (2, 3) and count > 0, "pack-header")
+              return pack, count
+
+          def scope(m):
+              source, tree = m["source"], m["tree"]
+              check(single("cat-file", "-t", source) == "commit", "source-type")
+              check(single("show", "-s", "--format=%P", source) == BASE, "source-parent")
+              check(single("rev-list", "--count", BASE + ".." + source) == "1", "source-history")
+              check(single("rev-parse", BASE + "^{tree}") == BASE_TREE and
+                    single("rev-parse", source + "^{tree}") == tree, "source-base-trees")
+              check(single("rev-parse", source + ":.github") ==
+                    single("rev-parse", BASE + ":.github") == BASE_GITHUB, "workflow-tree")
+              raw = git("diff-tree", "--no-commit-id", "--no-renames", "--raw",
+                        "--no-abbrev", "-r", "-z", BASE, source).split(b"\0")
+              rows = m["rows"]
+              check(raw[-1:] == [b""] and len(raw) == len(rows) * 2 + 1, "source-raw-population")
+              for row, fields, name in zip(rows, raw[::2], raw[1::2]):
+                  expected = (":" + " ".join(row[k] for k in
+                              ("oldMode", "newMode", "oldBlob", "newBlob", "status"))).encode()
+                  check(expected == fields and row["path"].encode() == name, "source-raw-row")
+                  blob = git("cat-file", "blob", row["newBlob"])
+                  check(len(blob) == row["bytes"] and sha256(blob) == row["sha256"], "source-postimage")
+
+          def closure(pack, count, m, tempdir):
+              # index-pack --fix-thin appends external public delta bases. The first count
+              # rows by pack offset are precisely objects supplied by the transport.
+              objects = Path(single("rev-parse", "--path-format=absolute", "--git-path", "objects"))
+              with tempfile.TemporaryDirectory(dir=tempdir) as d:
+                  store = Path(d) / "objects"
+                  (store / "pack").mkdir(parents=True)
+                  env = dict(os.environ, GIT_OBJECT_DIRECTORY=str(store),
+                             GIT_ALTERNATE_OBJECT_DIRECTORIES=str(objects))
+                  git("index-pack", "--stdin", "--fix-thin", data=pack, env=env)
+                  indices = list((store / "pack").glob("*.idx"))
+                  check(len(indices) == 1, "index-population")
+                  listing = git("verify-pack", "-v", str(indices[0]), env=env).decode().splitlines()
+                  contents = []
+                  for line in listing:
+                      cols = line.split()
+                      if cols and re.fullmatch(r"[0-9a-f]{40}", cols[0]):
+                          check(len(cols) in (5, 7), "pack-index-form")
+                          contents.append((int(cols[4]), cols[0]))
+                  ordered = [oid for _, oid in sorted(contents)]
+                  supplied = ordered[:count]
+                  prerequisites = set(ordered[count:])
+                  if prerequisites:
+                      public_base = {BASE, single("rev-parse", BASE + "^{tree}")}
+                      raw_tree = git("ls-tree", "-r", "-t", "-z", BASE).split(b"\0")
+                      check(raw_tree[-1:] == [b""], "public-tree-list")
+                      for row in raw_tree[:-1]:
+                          fields = row.split(b"\t", 1)[0].decode("ascii").split()
+                          if fields[1] in {"blob", "tree"}:
+                              public_base.add(fields[2])
+                      check(prerequisites <= public_base, "delta-base-outside-public-tree")
+                  reachable = set(single("rev-list", "--objects", "--no-object-names",
+                                         m["source"], "^" + BASE).splitlines())
+                  check(len(supplied) == count == len(reachable) and set(supplied) == reachable,
+                        "source-pack-closure")
+                  return sorted(reachable)
+
+          import base64, sys
+          meta = strict_json(Path(sys.argv[2]).read_bytes())
+          validate(meta)
+          encoded = Path(sys.argv[3]).read_bytes()
+          raw = base64.b64decode(encoded.rstrip(b"\n"), validate=True)
+          check(encoded == base64.b64encode(raw) + b"\n", "canonical-base64")
+          pack, count = check_bundle(raw, meta)
+          if sys.argv[1] == "decode":
+              Path(sys.argv[4]).write_bytes(raw)
+          elif sys.argv[1] == "inspect":
+              scope(meta)
+              print(json.dumps({"packedObjects": closure(pack,count,meta,os.environ["TMPDIR"]),
+                                "metadata":meta}, indent=2))
+          else:
+              raise ValueError("unknown-verification-mode")
+          VERIFY
+          python -I "$TMPDIR/verify.py" decode "$meta" "$BUNDLE_PATH" "$bundle"
+          git bundle verify "$bundle" > "$LOGS/bundle-verify.txt" 2>&1
+          [[ "$(git bundle list-heads "$bundle")" == "$SOURCE $REF" ]] || refuse head
+          git -c gc.auto=0 fetch --no-tags --no-recurse-submodules "$bundle" "$REF" > "$LOGS/import.txt" 2>&1
+          [[ "$(git rev-parse FETCH_HEAD)" == "$SOURCE" ]] || refuse imported-head
+          python -I "$TMPDIR/verify.py" inspect "$meta" "$BUNDLE_PATH" > "$LOGS/verified-source.json"
+          stage=smoke
+          git checkout --detach "$SOURCE"
+          clean_source() {
+            [[ "$(git rev-parse HEAD)" == "$SOURCE" && "$(git write-tree)" == "$TREE" &&
+                -z "$(git status --porcelain=v1 --untracked-files=all)" ]] || refuse dirty-source
+          }
+          clean_source
+          for pass in 1 2; do
+            timeout --signal=TERM --kill-after=5s 180s python tools/build_native.py 2>&1 | tee "$LOGS/build-$pass.log"
+            python - "$LOGS/build-$pass.log" <<'BUILD'
+          import json,pathlib,sys
+          r=json.loads(pathlib.Path(sys.argv[1]).read_bytes())
+          if any(type(r.get(k)) is not int or r[k] != 0 for k in ("written","removed")): raise SystemExit("REFUSE:build-write")
+          BUILD
+            clean_source
+          done
+          timeout --signal=TERM --kill-after=5s 60s python tools/verify_v1.py 2>&1 | tee "$LOGS/v1.log"
+          clean_source
+          check_tap() {
+            local path="$1" want="$2" limit="$3" log="$4"
+            timeout --signal=TERM --kill-after=5s "$limit" node --test --test-reporter=tap --test-concurrency=1 "$path" 2>&1 | tee "$log"
+            python - "$log" "$want" <<'TAP'
+          import pathlib,re,sys
+          text=pathlib.Path(sys.argv[1]).read_text()
+          for key,want in (("tests",sys.argv[2]),("pass",sys.argv[2]),("fail","0"),("cancelled","0"),("skipped","0"),("todo","0")):
+              if re.findall(r"^# "+key+r" ([0-9]+)$",text,re.M)!=[want]: raise SystemExit("REFUSE:TAP-"+key)
+          TAP
+            clean_source
+          }
+          check_tap moon/tests/r003f-composition.test.cjs 34 180s "$LOGS/composition.tap"
+          check_tap moon/tests/r003f-compose-transport.test.cjs 12 90s "$LOGS/transport.tap"
+          stage=smoke-complete
+      - name: Retain bounded custody logs
+        if: always()
+        timeout-minutes: 5
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: r003f-successor-smoke-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/r003f-custody/
+          if-no-files-found: warn
+          retention-days: 14
+  import:
+    needs: smoke
+    if: >-
+      github.repository == 'theislampill/salah_widget' &&
+      github.ref == 'refs/heads/pro/successor-r003f-20261129' &&
+      github.event_name == 'push' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - name: Check out exact bootstrap
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        timeout-minutes: 10
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          filter: blob:none
+          persist-credentials: true
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/docs/real-sky/evidence/
+            !/docs/state-contracts/evidence/
+            !/docs/rlgwo-execution/
+            !/docs/moon/evidence/
+            !/docs/real-sky/archive/
+      - name: Bind reviewed metadata 1 of 1
+        timeout-minutes: 1
+        shell: bash
+        run: |
+          printf '%s' '{"base":"b706f090feab1ef0f36fbc0a66fc7d2a50046157","baseTree":"3b30066a81c7d89f92e5be74409d408e91bf3152","branch":"pro/successor-r003f-20261129","bundleBytes":61690,"bundleSha256":"2ed80fb6bb736652432bb15f77743aeac17ae97c66ea23edb5a4bca77b7de5cf","compositionTests":34,"publicScopeReviewSha256":"af2f26c963cb80e1d36827e74ffed9de99a2d87e82301770e1edd569847e34b7","rows":[{"bytes":16650,"newBlob":"68cb8e7c75ba7a5b835e104396b56a494de240f4","newMode":"100644","oldBlob":"6d3abd91a784f25f7649d4f088e930db42063ce4","oldMode":"100644","path":"GENERATED.json","sha256":"ebc376b9660a429c8f5c30c87f45b21e429dd40cf3e1e06a1e962e874d5a31e3","status":"M"},{"bytes":10221,"newBlob":"274687b723f458332859905b58546b2d47081488","newMode":"100644","oldBlob":"0000000000000000000000000000000000000000","oldMode":"000000","path":"docs/rlgwo-execution/r003f-pro-completion/MOON-COMPOSITION.json","sha256":"8164ffd4cf7af4fa2912b8e843d9392c40a1a9aa809da29135b8dc97a90c3f41","status":"A"},{"bytes":10334,"newBlob":"afae7683254c22b47135e3631efa153f11871748","newMode":"100644","oldBlob":"0000000000000000000000000000000000000000","oldMode":"000000","path":"docs/rlgwo-execution/r003f-pro-completion/MOON-COMPOSITION.md","sha256":"ce5824399538391a16bfdcfe80f9c454a30b76f49b165489fcfb4d0d1906de0b","status":"A"},{"bytes":11619,"newBlob":"1ea6ed773645c8f5075ba0ff37e713c161aaf4aa","newMode":"100644","oldBlob":"2b5a4b5d64fcc31ad9a3ff26417e5370c6e70048","oldMode":"100644","path":"docs/rlgwo-execution/r003f-pro-completion/REQUIREMENTS.md","sha256":"92cf01404f8371426b9720b2fd00a66bf1f2bef3983bde4b65877b13a5b14da4","status":"M"},{"bytes":12123,"newBlob":"5e682904ee0f8337d6c9a82e19fc3254e84f1f62","newMode":"100644","oldBlob":"36a094c3d9e96f68bfdac9ed873abbf33576dd69","oldMode":"100644","path":"docs/rlgwo-execution/r003f-pro-completion/STATUS.md","sha256":"e3768025efafc3aea11bc3f559532f9b40156662efd3c9ba21e34fb9bd97083d","status":"M"},{"bytes":9580,"newBlob":"ca1a904b88962a0eb9361f1004f48c78dfdcd5fb","newMode":"100644","oldBlob":"3be1430b40e63b1132aad449a4da78ac310828ea","oldMode":"100644","path":"docs/rlgwo-execution/r003f-pro-completion/SUCCESSOR-PLAN.md","sha256":"3ac597e9b9ef49be48a37db6229d3a253e2145b1c515930f26c709937cc98c53","status":"M"},{"bytes":1712676,"newBlob":"e45ea1f191bde9a66a9be274f7f09116ec439d1c","newMode":"100644","oldBlob":"fa79de3f5300d262ab26278752a8b9495d7a9210","oldMode":"100644","path":"index.html","sha256":"914335e18b9a9e639cf070b15e45f7c740f56ee3b96e1c3805fdc825bb24ade2","status":"M"},{"bytes":4357,"newBlob":"9d13f7b214e9c1f7d9af6eef81aa188bb6ea7371","newMode":"100644","oldBlob":"df48c88c070546702d9ed9324163b5deb2c2d2af","oldMode":"100644","path":"moon/BUILD.json","sha256":"1e804200638ac07d02f36f30e3069a791149a1a19f8410d60305f0f4cd16968a","status":"M"},{"bytes":2747,"newBlob":"4d268b912ed7b942675758ec1f86b83451d0dc07","newMode":"100644","oldBlob":"f4c7eb3d2fa54b2a1391fe81b69c29bbc31a251d","oldMode":"100644","path":"moon/initial-source-association.json","sha256":"0ae214d1f54fac0baaf1c80ec7682b2f1e4daf73e7bf735f0bf7bf23f82d6952","status":"M"},{"bytes":957092,"newBlob":"b132e0cb6c23ec7f519b9d1e53988c744271acb0","newMode":"100644","oldBlob":"b944ebdab7364a2a868d8596496a2f05a7f4a973","oldMode":"100644","path":"moon/moon-host.js","sha256":"068fc1c7988898f747dabca8a2d5f34408e97aaf138d9827ae92ea80832c089d","status":"M"},{"bytes":97118,"newBlob":"cbe50d24e0f58a747cddc15409615223ac02fcb1","newMode":"100644","oldBlob":"8304bd39b5c44745e7329fa6f30e3f65c68cf077","oldMode":"100644","path":"moon/moon-worker.js","sha256":"99ca41a016a65a20bb346712583e691e6fab9361c8e03db71fa4f5428ac1222e","status":"M"},{"bytes":20418,"newBlob":"8487ad18d72c6191a52976010186d699231d0b34","newMode":"100644","oldBlob":"81ebdd15d269830fe49a89a37d2edc2399712ffc","oldMode":"100644","path":"moon/src/moon-detail.mjs","sha256":"ba6ac7883ead37163cfb5fe8ab5619469b710ae7384b8cdac609b98cc7c9239d","status":"M"},{"bytes":46347,"newBlob":"eac518e0a3b152b6e6168882e3bbdb7cc7307d66","newMode":"100644","oldBlob":"bb47f8196bf269e0cee0d5931929c6899d0cfd62","oldMode":"100644","path":"moon/src/moon-native.mjs","sha256":"7924e69fa47b78180cef343e0d5330d2937b475c0aed36bb995e1a111ccd8845","status":"M"},{"bytes":17474,"newBlob":"edda393b12aa791da23e657ece66ee7955208662","newMode":"100644","oldBlob":"0000000000000000000000000000000000000000","oldMode":"000000","path":"moon/tests/r003f-composition.test.cjs","sha256":"094a6adbc1dd1fb2da03955d6c2c2f6552af70b417332574a5e8161285f36df8","status":"A"},{"bytes":81842154,"newBlob":"53873682da055a1593aa4f54f6e97507523e0b4a","newMode":"100644","oldBlob":"e4bea9e6ef77b20e05ad4d39d0e7dafb8341476a","oldMode":"100644","path":"offline.html","sha256":"dc080b49e5bc617c03cdf1e9329460d48dbd3d58598a73c82e0e134543a89646","status":"M"},{"bytes":46837,"newBlob":"2f1eb8fba652cf0ef4e93732ee5135c1b37afdea","newMode":"100644","oldBlob":"cb6b96b878cf478b3b03ba02c25e995714cad5c1","oldMode":"100644","path":"tests/native-script-contract.js","sha256":"402b4f63cfe87c618a705236d083bba4604977146ea3d7c66708a041507da80d","status":"M"},{"bytes":24498,"newBlob":"9e17b47815122cd0293663bfb952beed3ac99978","newMode":"100644","oldBlob":"f46d0c12f556011986a35cdcf198cea680a9c10a","oldMode":"100644","path":"tests/r0022-baseline-balance.cjs","sha256":"327a3bd6cc7d2de566c5847f1d7fc98fd28706491e122bdfce926dc1f96bfc3c","status":"M"},{"bytes":77918,"newBlob":"6a8fbdab0ba91f659fcd853257fa098e22c3672a","newMode":"100644","oldBlob":"753980c70aa46ccc15074509fbcf14ded976d5be","oldMode":"100644","path":"tests/regression-population.json","sha256":"54db8e07ac7c2a68745a3a3b6f51e6244904c969f0937a3938b1b8812a9e005d","status":"M"},{"bytes":47503,"newBlob":"11766e8d0b960441d809e00ec7c9bd7e63f66723","newMode":"100644","oldBlob":"3f5186b8205393e66ba2ba17bf91ab7c9ee73f8c","oldMode":"100644","path":"tests/rlgwo-docs-contract.cjs","sha256":"d2c843d8abf32073c4674cb9d2b140702ee43e9093a74edb187872b4c77ab65f","status":"M"},{"bytes":14162,"newBlob":"473933267cfb1f0662b1052e4682e4638032027d","newMode":"100644","oldBlob":"05577304382e8fc514ccf627f23d799306237cf8","oldMode":"100644","path":"tools/build_moon.py","sha256":"59cf588c971b8f6d7269ac4905fd7f642bf5810b1355eb15e512767c6c1af0c8","status":"M"}],"schema":"r003f-successor-custody/1","source":"4386670fbcb72b399f8e108cf574940faf45da14","sourceRef":"refs/heads/pro/successor-r003f-20261129","sourceReviewSha256":"e8c3d0b84000317a71e7016a45d2d7217f05fd2c11b99bd057dbfef83943f45d","transportTests":12,"tree":"adc4c432493563be3f160daee35b1c74ae88cc17"}' > "$RUNNER_TEMP/r003f-source-bindings.json"
+      - name: Import reviewed objects with identical bootstrap files
+        timeout-minutes: 12
+        shell: bash
+        run: |
+          set -euo pipefail
+          readonly REPOSITORY=theislampill/salah_widget
+          readonly REF=refs/heads/pro/successor-r003f-20261129
+          readonly BASE=b706f090feab1ef0f36fbc0a66fc7d2a50046157
+          readonly BASE_TREE=3b30066a81c7d89f92e5be74409d408e91bf3152
+          readonly SOURCE=4386670fbcb72b399f8e108cf574940faf45da14
+          readonly TREE=adc4c432493563be3f160daee35b1c74ae88cc17
+          readonly WORKFLOW_PATH=.github/workflows/r003f-successor-source-custody.yml
+          readonly BUNDLE_PATH=.github/r003f-successor-public-source.bundle.b64
+          readonly BOOTSTRAP="${GITHUB_SHA:?missing push SHA}"
+          readonly LOGS="$RUNNER_TEMP/r003f-custody"
+          mkdir -p "$LOGS" "$RUNNER_TEMP/r003f-private"
+          export TMPDIR="$RUNNER_TEMP/r003f-private" PYTHONDONTWRITEBYTECODE=1
+          export GIT_NO_LAZY_FETCH=1 GIT_NO_REPLACE_OBJECTS=1 GIT_OPTIONAL_LOCKS=0 GIT_TERMINAL_PROMPT=0
+          stage=guards
+          trap 'code=$?; printf "exit=%s\nstage=%s\n" "$code" "$stage" > "$LOGS/status.txt"' EXIT
+          refuse() { printf 'REFUSE:%s\n' "$1" >&2; exit 1; }
+          [[ "$GITHUB_REPOSITORY" == "$REPOSITORY" && "$GITHUB_REF" == "$REF" ]] || refuse identity
+          [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_RUN_ATTEMPT" == 1 ]] || refuse event
+          [[ "$BOOTSTRAP" =~ ^[0-9a-f]{40}$ ]] || refuse bootstrap-sha
+          python - "$GITHUB_EVENT_PATH" "$REPOSITORY" "$REF" "$BASE" "$BOOTSTRAP" <<'EVENT'
+          import json,pathlib,sys
+          path,repo,ref,base,sha=sys.argv[1:]
+          p=json.loads(pathlib.Path(path).read_bytes())
+          if (p["repository"]["full_name"],p["ref"],p["before"],p["after"]) != (repo,ref,base,sha) or any(p.get(k) is not False for k in ("created","deleted","forced")): raise SystemExit("REFUSE:event-payload")
+          EVENT
+          cd "${GITHUB_WORKSPACE:?}"
+          [[ "$(git remote get-url origin)" == "https://github.com/$REPOSITORY" ]] || refuse fetch-url
+          [[ "$(git remote get-url --push --all origin)" == "https://github.com/$REPOSITORY" ]] || refuse push-url
+          [[ -z "$(git config --get-all remote.origin.pushurl || true)" ]] || refuse custom-push-url
+          [[ "$(git rev-parse HEAD)" == "$BOOTSTRAP" ]] || refuse checkout
+          [[ -z "$(git status --porcelain=v1 --untracked-files=all)" ]] || refuse dirty-checkout
+          [[ "$(git show -s --format=%P "$BOOTSTRAP")" == "$BASE" ]] || refuse bootstrap-parent
+          [[ "$(git rev-parse "$BASE^{tree}")" == "$BASE_TREE" ]] || refuse base-tree
+          delta="$(printf 'A\t%s\nA\t%s' "$BUNDLE_PATH" "$WORKFLOW_PATH")"
+          [[ "$(git diff-tree --no-commit-id --no-renames --name-status -r "$BASE" "$BOOTSTRAP")" == "$delta" ]] || refuse bootstrap-scope
+          for path in "$BUNDLE_PATH" "$WORKFLOW_PATH"; do
+            blob="$(git rev-parse "$BOOTSTRAP:$path")"
+            [[ "$(git ls-tree "$BOOTSTRAP" -- "$path")" == "$(printf '100644 blob %s\t%s' "$blob" "$path")" ]] || refuse bootstrap-file-mode
+          done
+          remote_is() {
+            local observed
+            observed="$(git ls-remote --exit-code --refs origin "$REF")" || refuse remote-read
+            printf '%s\n' "$observed" > "$LOGS/remote-$stage.txt"
+            [[ "$observed" == "$(printf '%s\t%s' "$1" "$REF")" ]] || refuse remote-head
+          }
+          remote_is "$BOOTSTRAP"
+          stage=bundle
+          bundle="$TMPDIR/source.bundle"
+          meta="$RUNNER_TEMP/r003f-source-bindings.json"
+          [[ "$(sha256sum "$meta" | cut -d' ' -f1)" == "1d082cccd45e6e3f40efd9383f77b966ccc4d5afe8e82f496dbcc51f2f5c0d7a" ]] || refuse metadata
+          cat > "$TMPDIR/verify.py" <<'VERIFY'
+          """Closed schema for the exact successor source and its public transport."""
+          import hashlib
+          import json
+          import re
+
+          BRANCH = "pro/successor-r003f-20261129"
+          REF = "refs/heads/" + BRANCH
+          BASE = "b706f090feab1ef0f36fbc0a66fc7d2a50046157"
+          BASE_TREE = "3b30066a81c7d89f92e5be74409d408e91bf3152"
+          BASE_GITHUB = "caa87f67bb7687ad4b4d369b2b2c03823f84506d"
+          CORE = {
+              "GENERATED.json", "index.html", "offline.html", "moon/BUILD.json",
+              "moon/initial-source-association.json", "moon/moon-host.js",
+              "moon/src/moon-detail.mjs", "moon/src/moon-native.mjs",
+              "moon/tests/r003f-composition.test.cjs", "tests/regression-population.json",
+          }
+          POSSIBLE = {"tools/build_moon.py", "moon/moon-worker.js",
+                      "tests/native-script-contract.js", "tests/rlgwo-docs-contract.cjs",
+                      "tests/r0022-baseline-balance.cjs"}
+          DOC = re.compile(r"docs/(?:rlgwo-execution/r003f-pro-completion|state-contracts/evidence/R003F)/(?:[A-Za-z0-9_-][A-Za-z0-9_.-]*/)*[A-Za-z0-9_-][A-Za-z0-9_.-]*\.(?:json|md)")
+          RECEIPTS = {"sourceReviewSha256", "publicScopeReviewSha256"}
+          PUBLIC_KEYS = {"schema", "branch", "sourceRef", "base", "baseTree", "source", "tree",
+                         "bundleSha256", "bundleBytes", "rows", "compositionTests", "transportTests"}
+
+          def check(test, reason):
+              if not test:
+                  raise ValueError(reason)
+
+          def digest(s, size):
+              return isinstance(s, str) and re.fullmatch(rf"[0-9a-f]{{{size}}}", s) and len(set(s)) > 1
+
+          def validate(m):
+              check(isinstance(m, dict) and set(m) == PUBLIC_KEYS | RECEIPTS, "metadata-keys")
+              check(m["schema"] == "r003f-successor-custody/1", "schema")
+              check(m["branch"] == BRANCH and m["sourceRef"] == REF, "branch")
+              check(m["base"] == BASE and m["baseTree"] == BASE_TREE, "base")
+              check(all(digest(m[k], 40) for k in ("source", "tree")), "source-hash")
+              check(m["source"] != BASE and m["tree"] != BASE_TREE, "unchanged-source")
+              check(all(digest(m[k], 64) for k in RECEIPTS | {"bundleSha256"}), "receipt-or-bundle-hash")
+              check(type(m["bundleBytes"]) is int and 0 < m["bundleBytes"] <= 8 * 1024**2, "bundle-size")
+              check(type(m["compositionTests"]) is int and m["compositionTests"] >= 31 and
+                    m["transportTests"] == 12 and type(m["transportTests"]) is int, "test-population")
+              validate_rows(m["rows"])
+
+          def validate_rows(rows):
+              check(type(rows) is list and 0 < len(rows) <= 128, "row-population")
+              paths = []
+              for r in rows:
+                  check(type(r) is dict and set(r) == {"path", "status", "oldMode", "newMode",
+                        "oldBlob", "newBlob", "sha256", "bytes"}, "row-keys")
+                  p = r["path"]
+                  check(type(p) is str and (p in CORE | POSSIBLE or DOC.fullmatch(p)), "path")
+                  check(len(p) <= 255, "path-length")
+                  check(r["newMode"] == "100644" and r["status"] in {"A", "M"}, "new-mode-or-status")
+                  if r["status"] == "A":
+                      check(r["oldMode"] == "000000" and r["oldBlob"] == "0"*40, "added-preimage")
+                  else:
+                      check(r["oldMode"] == "100644" and digest(r["oldBlob"], 40), "modified-preimage")
+                  check(digest(r["newBlob"], 40) and digest(r["sha256"], 64), "postimage")
+                  check(type(r["bytes"]) is int and r["bytes"] >= 0, "byte-length")
+                  paths.append(p)
+              check(paths == sorted(set(paths)) and CORE <= set(paths), "ordered-path-population")
+
+          def strict_json(data):
+              def unique(pairs):
+                  result = {}
+                  for k, v in pairs:
+                      check(k not in result, "duplicate-json-key")
+                      result[k] = v
+                  return result
+              return json.loads(data, object_pairs_hook=unique)
+
+          def sha256(data):
+              return hashlib.sha256(data).hexdigest()
+
+          """Read Git identities and inspect an isolated copy of the bundle pack."""
+          import os
+          from pathlib import Path
+          import struct
+          import subprocess
+          import tempfile
+
+          def git(*args, data=None, env=None):
+              return subprocess.run(["git", *args], input=data, capture_output=True, check=True,
+                                    env=env).stdout
+
+          def single(*args):
+              return git(*args).decode("ascii").strip()
+
+          def check_bundle(raw, m):
+              check(len(raw) == m["bundleBytes"] and sha256(raw) == m["bundleSha256"], "bundle-bytes")
+              head, sep, pack = raw.partition(b"\n\n")
+              header = head.split(b"\n")
+              check(sep and len(header) == 3 and header[0] == b"# v2 git bundle", "v2-header")
+              check(header[1].split(b" ", 1)[0] == ("-" + BASE).encode(), "prerequisite")
+              check(header[2] == (m["source"] + " " + REF).encode(), "advertised-head")
+              check(len(pack) > 32 and pack[:4] == b"PACK" and
+                    hashlib.sha1(pack[:-20]).digest() == pack[-20:], "pack-trailer")
+              version, count = struct.unpack(">II", pack[4:12])
+              check(version in (2, 3) and count > 0, "pack-header")
+              return pack, count
+
+          def scope(m):
+              source, tree = m["source"], m["tree"]
+              check(single("cat-file", "-t", source) == "commit", "source-type")
+              check(single("show", "-s", "--format=%P", source) == BASE, "source-parent")
+              check(single("rev-list", "--count", BASE + ".." + source) == "1", "source-history")
+              check(single("rev-parse", BASE + "^{tree}") == BASE_TREE and
+                    single("rev-parse", source + "^{tree}") == tree, "source-base-trees")
+              check(single("rev-parse", source + ":.github") ==
+                    single("rev-parse", BASE + ":.github") == BASE_GITHUB, "workflow-tree")
+              raw = git("diff-tree", "--no-commit-id", "--no-renames", "--raw",
+                        "--no-abbrev", "-r", "-z", BASE, source).split(b"\0")
+              rows = m["rows"]
+              check(raw[-1:] == [b""] and len(raw) == len(rows) * 2 + 1, "source-raw-population")
+              for row, fields, name in zip(rows, raw[::2], raw[1::2]):
+                  expected = (":" + " ".join(row[k] for k in
+                              ("oldMode", "newMode", "oldBlob", "newBlob", "status"))).encode()
+                  check(expected == fields and row["path"].encode() == name, "source-raw-row")
+                  blob = git("cat-file", "blob", row["newBlob"])
+                  check(len(blob) == row["bytes"] and sha256(blob) == row["sha256"], "source-postimage")
+
+          def closure(pack, count, m, tempdir):
+              # index-pack --fix-thin appends external public delta bases. The first count
+              # rows by pack offset are precisely objects supplied by the transport.
+              objects = Path(single("rev-parse", "--path-format=absolute", "--git-path", "objects"))
+              with tempfile.TemporaryDirectory(dir=tempdir) as d:
+                  store = Path(d) / "objects"
+                  (store / "pack").mkdir(parents=True)
+                  env = dict(os.environ, GIT_OBJECT_DIRECTORY=str(store),
+                             GIT_ALTERNATE_OBJECT_DIRECTORIES=str(objects))
+                  git("index-pack", "--stdin", "--fix-thin", data=pack, env=env)
+                  indices = list((store / "pack").glob("*.idx"))
+                  check(len(indices) == 1, "index-population")
+                  listing = git("verify-pack", "-v", str(indices[0]), env=env).decode().splitlines()
+                  contents = []
+                  for line in listing:
+                      cols = line.split()
+                      if cols and re.fullmatch(r"[0-9a-f]{40}", cols[0]):
+                          check(len(cols) in (5, 7), "pack-index-form")
+                          contents.append((int(cols[4]), cols[0]))
+                  ordered = [oid for _, oid in sorted(contents)]
+                  supplied = ordered[:count]
+                  prerequisites = set(ordered[count:])
+                  if prerequisites:
+                      public_base = {BASE, single("rev-parse", BASE + "^{tree}")}
+                      raw_tree = git("ls-tree", "-r", "-t", "-z", BASE).split(b"\0")
+                      check(raw_tree[-1:] == [b""], "public-tree-list")
+                      for row in raw_tree[:-1]:
+                          fields = row.split(b"\t", 1)[0].decode("ascii").split()
+                          if fields[1] in {"blob", "tree"}:
+                              public_base.add(fields[2])
+                      check(prerequisites <= public_base, "delta-base-outside-public-tree")
+                  reachable = set(single("rev-list", "--objects", "--no-object-names",
+                                         m["source"], "^" + BASE).splitlines())
+                  check(len(supplied) == count == len(reachable) and set(supplied) == reachable,
+                        "source-pack-closure")
+                  return sorted(reachable)
+
+          import base64, sys
+          meta = strict_json(Path(sys.argv[2]).read_bytes())
+          validate(meta)
+          encoded = Path(sys.argv[3]).read_bytes()
+          raw = base64.b64decode(encoded.rstrip(b"\n"), validate=True)
+          check(encoded == base64.b64encode(raw) + b"\n", "canonical-base64")
+          pack, count = check_bundle(raw, meta)
+          if sys.argv[1] == "decode":
+              Path(sys.argv[4]).write_bytes(raw)
+          elif sys.argv[1] == "inspect":
+              scope(meta)
+              print(json.dumps({"packedObjects": closure(pack,count,meta,os.environ["TMPDIR"]),
+                                "metadata":meta}, indent=2))
+          else:
+              raise ValueError("unknown-verification-mode")
+          VERIFY
+          python -I "$TMPDIR/verify.py" decode "$meta" "$BUNDLE_PATH" "$bundle"
+          git bundle verify "$bundle" > "$LOGS/bundle-verify.txt" 2>&1
+          [[ "$(git bundle list-heads "$bundle")" == "$SOURCE $REF" ]] || refuse head
+          git -c gc.auto=0 fetch --no-tags --no-recurse-submodules "$bundle" "$REF" > "$LOGS/import.txt" 2>&1
+          [[ "$(git rev-parse FETCH_HEAD)" == "$SOURCE" ]] || refuse imported-head
+          python -I "$TMPDIR/verify.py" inspect "$meta" "$BUNDLE_PATH" > "$LOGS/verified-source.json"
+          stage=prepare
+          import_tree="$(python - "$TREE" "$BASE" "$BOOTSTRAP" <<'TREE'
+          import subprocess,sys
+          def git(*args, data=None):
+              return subprocess.check_output(["git",*args],input=data)
+          def entry(tree):
+              rows=git("ls-tree","-z",tree,"--",".github").split(b"\0")
+              if len(rows)!=2 or rows[1] or not rows[0].startswith(b"040000 tree ") or rows[0].split(b"\t")[1:]!=[b".github"]: raise ValueError("github-entry")
+              return rows[0]
+          source,base,bootstrap=sys.argv[1:]
+          rows=git("ls-tree","-z",source).split(b"\0")
+          old=entry(base)
+          if old!=entry(source) or rows[-1] or rows.count(old)!=1: raise ValueError("source-root")
+          rows[rows.index(old)]=entry(bootstrap)
+          print(git("mktree","-z",data=b"\0".join(rows)).decode().strip())
+          TREE
+          )"
+          [[ "$(git diff-tree --no-commit-id --no-renames --name-status -r "$TREE" "$import_tree")" == "$delta" ]] || refuse import-scope
+          [[ "$(git rev-parse "$import_tree:.github")" == "$(git rev-parse "$BOOTSTRAP:.github")" ]] || refuse bootstrap-files-drift
+          imported="$(git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit-tree "$import_tree" -p "$BOOTSTRAP" -p "$SOURCE" <<'MESSAGE'
+          R003F successor: import independently reviewed public source
+
+          Preserve both bootstrap files pending connected-app source finalization.
+
+          Co-Authored-By: ChatGPT <noreply@openai.com>
+          MESSAGE
+          )"
+          [[ "$(git rev-parse "$imported^{tree}")" == "$import_tree" &&
+              "$(git show -s --format=%P "$imported")" == "$BOOTSTRAP $SOURCE" ]] || refuse import-commit
+          stage=prepush
+          remote_is "$BOOTSTRAP"
+          # Verify the remote advertisement used by this exact push. A concurrent
+          # update after advertisement is rejected by the server's atomic old-OID check.
+          mkdir "$TMPDIR/push-hooks"
+          cat > "$TMPDIR/push-hooks/pre-push" <<'HOOK'
+          #!/bin/bash
+          set -euo pipefail
+          [[ "$1" == origin && "$2" == "https://github.com/theislampill/salah_widget" ]]
+          read -r localref new remote old
+          [[ "$localref" == "$EXPECTED_NEW" && "$new" == "$EXPECTED_NEW" && "$remote" == "$EXPECTED_REF" && "$old" == "$EXPECTED_OLD" ]]
+          if read -r extra; then exit 1; fi
+          HOOK
+          chmod 700 "$TMPDIR/push-hooks/pre-push"
+          stage=push
+          EXPECTED_NEW="$imported" EXPECTED_OLD="$BOOTSTRAP" EXPECTED_REF="$REF" git -c core.hooksPath="$TMPDIR/push-hooks" -c push.followTags=false push --porcelain origin "$imported:$REF" 2>&1 | tee "$LOGS/push.log"
+          stage=readback
+          remote_is "$imported"
+          python - "$LOGS/imported.json" "$BOOTSTRAP" "$SOURCE" "$TREE" "$imported" "$import_tree" <<'RESULT'
+          import json,pathlib,sys
+          out,bootstrap,source,tree,commit,import_tree=sys.argv[1:]
+          pathlib.Path(out).write_text(json.dumps({"verdict":"PUBLIC_SOURCE_IMPORTED_FINALIZATION_PENDING","branch":"pro/successor-r003f-20261129","parents":[bootstrap,source],"sourceTree":tree,"importCommit":commit,"importTree":import_tree},indent=2)+"\n")
+          RESULT
+          stage=imported
+      - name: Retain bounded custody logs
+        if: always()
+        timeout-minutes: 5
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: r003f-successor-import-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/r003f-custody/
+          if-no-files-found: warn
+          retention-days: 14
