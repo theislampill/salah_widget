@@ -55,9 +55,14 @@
   // 94f1927e -> 9b60b9b5, because the first-paint block holds the preview host (startNativeSkyPreview, whose clear()
   // now withdraws through SalahMoonDetail.clearFor); moon-initial 5aca14ba -> dcede55c, because that block holds the
   // moon-native wrapper that gains clearFor(owner). moon-refinement unchanged. Values below; awaits review.
+  // R003F explicit source rebind (issue 140): reviewed Moon transport 929c3a183aed43b07d80dc4b7e1c63c2e78537fe,
+  // delivered in 12dd85e59e14ccafb40db2a1a81d1ad3e8bb80e4 (tree equality verified).
+  // Previous moon-initial: dcede55ceca5cf562727a6ad024d58192b8ee686cc2a250d4bd855762e2e77ab.
+  // The sole initial-body change forwards an optional compositionReceipt through the existing compose wrapper.
+  // First-paint, refinement, native body, retained identities and admission predicates are unchanged.
   const SPLIT_PINS=Object.freeze({
     'first-paint':'9b60b9b5b64c8e84a112c6a82e45ce6f193a8c9f7719380a7d3faa66f6bc99c9',
-    'moon-initial':'dcede55ceca5cf562727a6ad024d58192b8ee686cc2a250d4bd855762e2e77ab',
+    'moon-initial':'c6e0484ffc82746f7d3b3a8c919a3911e803ef691fa16da4a71db3b70965fe1e',
     'moon-refinement':'93afaebdcb06b2d15d7d5381a90f0c976b3e465f70937cc7121045b186691117'
   });
   // Complete older or authored documents need an independent identity, not

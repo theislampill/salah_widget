@@ -305,7 +305,10 @@ function mentions(name, tokens) {
       // R0034 re-bind (issue 101): entry 3a93bfc9... -> dbc77c67...; R0034 changes only bundled real-sky modules
       // (first-paint script and native-sky bundle), not the native body (ae528330 unchanged) or the pinned block.
       // R0041 candidate re-bind (issue 143): entry c2c827c7... -> 73964824... -> 1cf18db5... -> 0b5e7038... -> 429c2f83... -> 4965456b... -> 8bcf3ecb... -> 675b182c... -> 88411488... (candidate; preview-clear route) (generated from the R0041 authored sources above).
-      assert.equal(digest(source),"88411488017ea590e6b4c5a21adc143977c0907089eabb80b0cbe8f0ba18a8a1",'delegated current generated entry changed');
+      // R003F explicit source rebind (issue 140), reviewed Moon transport 929c3a183aed43b07d80dc4b7e1c63c2e78537fe.
+      // Previous generated entry: 88411488017ea590e6b4c5a21adc143977c0907089eabb80b0cbe8f0ba18a8a1; only moon-initial changes.
+      // The delegated native body, eligibility block, helper, clamp and call remain byte-identical.
+      assert.equal(digest(source),"338c0c8834c7c329a0353fcdaa216409fca3bf8ab3a980e0ab61e9ce0da97b14",'delegated current generated entry changed');
       clampLine = clamps[0];
       eligibility = helper + '\n' + wrapper + '\n' + calls[0];
     } else if (source.includes('function lunarPresentation(')) {

@@ -12,7 +12,9 @@ Moon transport is now published as exact tree `7851b6032cc8426f8440ca23ccceddd02
 at `12dd85e59e14ccafb40db2a1a81d1ad3e8bb80e4`. The current raw-input consumer
 receives R0040's exact decoder and preserves the original numerical criterion;
 [its receiving record](HIDDEN-RAW-CONSUMER.md) distinguishes each result.
-No gain or tone has been selected.
+The current two-pin test-contract repair and both full source-gate failures are
+recorded in [SOURCE-PIN-REBIND.md](SOURCE-PIN-REBIND.md). No gain or tone has
+been selected.
 
 ## Row-by-row frontier
 
@@ -39,7 +41,7 @@ No gain or tone has been selected.
 | F-TR-1 | Full static transition grid has not been executed. | Required 15 altitudes × five phases × three engines × eight arms under the registered procedure. |
 | F-TR-2 | B0 f=.314 pilot: 50 frames / 49 minutes. No per-minute physical-reference masks; DB3 NOT_MEASURED. | Remaining f=.99, engines, candidates, reference masks and sequential visual judgment. Frozen/reduced photometry does not establish full-motion fidelity. |
 | F-SURF | One worker-only mutant was qualified at its cell. | All applicable cells, tiers and engines, including current/held/revoked/restored surface observations on the combined lifecycle. |
-| F-REG | New Linux exact-head source gate: J1/J4/J5 PASS; J2+J3 PASS_WITH_DECLARED_FAILURES (10), 86 terminal groups (81 PASS / five groups with declarations), source unchanged. | This does not erase the old Windows overlay FAIL or complete native three-engine/UI/motion, joined-tree or delivery checks. Moon group 260/260 and build/build/V1/focused12 evidence retains its recorded source identities; the new raw group still needs hosted receiving. Fresh combined candidate qualification remains required. |
+| F-REG | Earlier c6927/68f6 source gates retain PASS_WITH_DECLARED_FAILURES (10). Later exact12dd full gate FAIL (57 PASS / 14 FAIL / 14 INCOMPLETE / one declared group); exact41d8 full gate FAIL (58 PASS / 14 FAIL / 14 INCOMPLETE / one declared group). All have their own identities. Exact41d8 raw group passes90/90. The reviewed two-pin diagnosis and local32 transport/71 docs checks are scoped source evidence. | Receive a fresh full87-group result for the published repair, including healthy R0036 controls before using mutant kills. The15 contaminated old kills remain unusable. Preserve the old Windows FAIL and Moon260/build/build/V1/focused12 scopes. Native three-engine/UI/motion, joined-tree, acceptance and delivery remain open. |
 | F-OWN-1 | Private sheet drafts exist; G-F0 is not ready. | Complete prescribed identical owner sheets from qualified populations before G-F1. No diagnostic or missing image is presented as a qualified cell. |
 | F-OWN-2 | No F_L, optional F_U, M_D, gain/tone, E-S or final visual choices are recorded here. G-F3's conditional disposition alone is retained. | Reserved owner decisions against the exact qualified candidate, after their prerequisite gates. |
 | F-REV | Focused non-author source/schema/reduction reviews and new instrument reviews are scoped engineering evidence. | Fresh physical/experiential fidelity review, sequential skeptic panel of at least five, regression judge and reserved human/owner gates remain. A model source review is not human evaluation. |

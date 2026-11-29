@@ -7,14 +7,26 @@ publication does not establish native qualification, acceptance or delivery.
 
 ## Current source increment
 
-The optional Moon composition transport is durably received at
-`12dd85e59e14ccafb40db2a1a81d1ad3e8bb80e4`, exact reviewed tree
-`7851b6032cc8426f8440ca23ccceddd021e6fd42`. The current increment adds the
-independently reviewed original-criterion raw hidden-control consumer, its
-90-case registration and the unchanged R0040 PNG dependency. See
-[HIDDEN-RAW-CONSUMER.md](HIDDEN-RAW-CONSUMER.md) for exact source/review
-identities, actual hosted source checks, preserved failures and integration
-boundaries. None of these source results accepts a lunar variant or native cell.
+The reviewed optional Moon composition transport is durably received at
+`12dd85e59e14ccafb40db2a1a81d1ad3e8bb80e4`, tree
+`7851b6032cc8426f8440ca23ccceddd021e6fd42`. The original-criterion raw
+hidden-control consumer follows at `41d8a5f434c5fc4227beb231296c381cd9fe6387`,
+tree `5cf3727b1527305da321980a2212da04e0cdda92`. Its exact hosted group passed
+90/90 checks; [HIDDEN-RAW-CONSUMER.md](HIDDEN-RAW-CONSUMER.md) records the source
+and unchanged R0040 PNG dependency.
+
+Both subsequent full hosted source runs failed: 12dd has 57 PASS / 14 FAIL /
+14 INCOMPLETE / one group with declared failures (86 groups); 41d8 has 58 PASS /
+14 FAIL / 14 INCOMPLETE / one group with declared failures (87 groups). A
+non-author diagnosis accounts for the same 28 nonpassing groups through two
+stale expected source identities after the reviewed 95-byte Moon wrapper change.
+This increment explicitly rebinds only those two test-contract literals, retaining
+the historical identities and all other predicates. The actual local transport
+and documentation suites pass 32 and 71 checks; arbitrary Moon, native-body and
+unrelated-entry changes still reject. See
+[SOURCE-PIN-REBIND.md](SOURCE-PIN-REBIND.md) for the exact evidence and limits.
+Fresh full qualification of the published correction remains required. No failed
+run is rescored, and no native cell or lunar variant is accepted.
 
 ## Received source and review (initial contribution)
 
