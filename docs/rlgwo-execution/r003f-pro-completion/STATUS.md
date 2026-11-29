@@ -88,8 +88,14 @@ Subsequent source review found that a late or still-pending failure screenshot
 can still be followed by `terminalRead` in the published caller `f488d6ef…`.
 Two additional actual-source controls returned **0 PASS / 2 FAIL**, recorded in
 [issue140/7255701173](https://github.com/theislampill/salah_widget/issues/140#issuecomment-7255701173).
-The separate caller repair and independent review remain open; this new finding
-does not change the literal result or population of run46257762450.
+The exact diagnostic guard is now independently reviewed and accepted, with the
+original70 prefix preserved and four appended controls. Root's selected registered
+caller command reports **PASS:74 PASS/zero FAIL**, source unchanged and setup errors
+empty; its whole-tree census does not constitute a new full qualification.
+[FIREFOX-DIAGNOSTIC-REPAIR.md](FIREFOX-DIAGNOSTIC-REPAIR.md) retains the complete plan,
+reviews and RED/GREEN/registered evidence. The repaired subject's full hosted gate
+remains pending. This repair does not change the literal result or population of
+run46257762450.
 
 A2's optional V3 selected parent is now published at `edcbfec0`; its actual
 production host installation is still pending. Its new exact-selection Moon
