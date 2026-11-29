@@ -1,0 +1,18 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/a3f2deece507/intake/ownership-pack-receiving/inspect_pack.py", line 531, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/workspace/scratch/a3f2deece507/intake/ownership-pack-receiving/inspect_pack.py", line 519, in main
+    result = receive(binding, reader)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/a3f2deece507/intake/ownership-pack-receiving/inspect_pack.py", line 442, in receive
+    body = reader.body(row["newBlob"], "blob", row["bytes"])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/a3f2deece507/intake/ownership-pack-receiving/inspect_pack.py", line 186, in body
+    body = self.git("cat-file", kind, oid, limit=size)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/a3f2deece507/intake/ownership-pack-receiving/inspect_pack.py", line 158, in git
+    require(code == 0, "read-only Git command failed: " + args[0])
+  File "/workspace/scratch/a3f2deece507/intake/ownership-pack-receiving/inspect_pack.py", line 57, in require
+    raise ValueError(reason)
+ValueError: read-only Git command failed: cat-file
