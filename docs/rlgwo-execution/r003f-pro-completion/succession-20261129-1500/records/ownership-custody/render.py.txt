@@ -1,0 +1,200 @@
+"""Later, verify frozen inputs and render carriers. Unbound preparation cannot render."""
+import argparse
+import base64
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shlex
+import subprocess
+import tempfile
+from textwrap import indent
+
+from bindings import (BASE, BASE_TREE, BRANCH, REF, COMPOSITION_PATH, TRANSPORT_PATH,
+                      canonical, check, check_tap, digest, sha256, strict_json, validate)
+
+HERE = Path(__file__).resolve().parent
+VERIFIER = (HERE / "bindings.py").read_text() + "\n" + (HERE / "verify.py").read_text()
+# Same verifier source runs at preparation and on the hosted runner.
+VERIFY = {}
+exec(compile(VERIFIER, "embedded_verifier", "exec"), VERIFY)
+
+def substitute(s, mapping):
+    for key, value in mapping.items():
+        s = s.replace("@" + key + "@", str(value))
+    check(not re.search(r"@[A-Z][A-Z_]+@", s), "unresolved-template-field")
+    return s
+
+CHECKOUT = """      - name: Check out exact bootstrap
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        timeout-minutes: 10
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 3
+          filter: blob:none
+          persist-credentials: @CREDENTIALS@
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/docs/real-sky/evidence/
+            !/docs/state-contracts/evidence/
+            !/docs/rlgwo-execution/
+            !/docs/moon/evidence/
+            !/docs/real-sky/archive/
+"""
+SETUP = """      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        timeout-minutes: 5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        timeout-minutes: 5
+        with:
+          node-version: '24.14.0'
+"""
+HEADER = """name: R003F ownership and B0 source custody
+on:
+  push:
+    branches: [pro/successor-r003f-20261129]
+    paths: [.github/workflows/r003f-successor-source-custody.yml]
+permissions: {}
+concurrency:
+  group: r003f-successor-source-custody-20261129
+  cancel-in-progress: false
+jobs:
+"""
+JOB = """  @JOB@:
+@NEEDS@    if: >-
+      github.repository == 'theislampill/salah_widget' &&
+      github.ref == 'refs/heads/pro/successor-r003f-20261129' &&
+      github.event_name == 'push' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: @JOB_TIME@
+    permissions:
+      contents: @PERMISSION@
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+"""
+RUN = """      - name: @DESCRIPTION@
+        timeout-minutes: @STEP_TIME@
+        shell: bash
+        run: |
+"""
+UPLOAD = """      - name: Retain bounded custody logs
+        if: always()
+        timeout-minutes: 5
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: r003f-successor-@JOB@-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/r003f-custody/
+          if-no-files-found: warn
+          retention-days: 14
+"""
+
+def render(m, stage):
+    validate(m)
+    check(set(stage) == {"bundleBlob", "bundleStageTree", "bundleStageGithub"} and
+          all(digest(v, 40) for v in stage.values()), "prospective-bundle-stage")
+    encoded_meta = json.dumps(m, sort_keys=True, separators=(",", ":"))
+    chunks = [encoded_meta[i:i+8192] for i in range(0, len(encoded_meta), 8192)]
+    common = substitute((HERE / "guard.sh.in").read_text(),
+                        {"BASE":BASE, "BASE_TREE":BASE_TREE,
+                         "STAGE_TREE":stage["bundleStageTree"], "BUNDLE_BLOB":stage["bundleBlob"],
+                         "SOURCE":m["source"], "TREE":m["tree"],
+                         "METADATA_SHA":sha256(encoded_meta.encode()),
+                         "VERIFIER":VERIFIER.rstrip()})
+    out = HEADER
+    for name, permission, credentials, bounds, description in [
+        ("smoke", "read", "false", (30, 20), "Verify public source and run bounded smoke"),
+        ("import", "write", "true", (20, 12), "Import reviewed objects with identical bootstrap files"),
+    ]:
+        out += substitute(JOB, {"JOB":name, "NEEDS":"    needs: smoke\n" if name=="import" else "",
+                                "JOB_TIME":bounds[0], "PERMISSION":permission})
+        out += substitute(CHECKOUT, {"CREDENTIALS":credentials})
+        if name=="smoke":
+            out += SETUP
+        for index, chunk in enumerate(chunks):
+            redirection = ">" if index == 0 else ">>"
+            out += f"      - name: Bind reviewed metadata {index + 1} of {len(chunks)}\n"
+            out += "        timeout-minutes: 1\n        shell: bash\n        run: |\n"
+            out += f"""          printf '%s' {shlex.quote(chunk)} {redirection} "$RUNNER_TEMP/r003f-source-bindings.json"\n"""
+        body = substitute((HERE / (name + ".sh.in")).read_text(),
+                          {"BASE":BASE, "MOON_TESTS":m["moonTests"]})
+        out += substitute(RUN, {"DESCRIPTION":description, "STEP_TIME":bounds[1]})
+        out += indent(common + body, "          ")
+        out += substitute(UPLOAD, {"JOB":name})
+    return out.encode()
+
+def build(meta, source_receipt, public_receipt, moon_tap, bundle, repository, output):
+    meta_raw = meta.read_bytes()
+    m = strict_json(meta_raw)
+    validate(m)
+    rows_digest = sha256(canonical(m["rows"]))
+    paths_digest = sha256(canonical(m["expectedPaths"]))
+    preimages_digest = sha256(canonical(m["preimages"]))
+    source_rows = {r["path"]:r for r in m["rows"]}
+    tap = moon_tap.read_bytes()
+    check(sha256(tap) == m["moonTapSha256"], "moonTapSha256")
+    check_tap(tap, m["moonTests"])
+    for path, key, subjects in [
+        (source_receipt, "sourceReviewSha256", (m["source"], m["tree"],
+            source_rows[COMPOSITION_PATH]["sha256"], source_rows[TRANSPORT_PATH]["sha256"],
+            m["moonTapSha256"])),
+        (public_receipt, "publicScopeReviewSha256", (BASE, m["source"], m["tree"],
+            m["bundleSha256"], rows_digest, paths_digest, preimages_digest)),
+    ]:
+        data = path.read_bytes()
+        check(sha256(data) == m[key], key)
+        check(all(x.encode() in data for x in subjects), "review-receipt-subject")
+    raw = bundle.read_bytes()
+    bundle = bundle.resolve()
+    output = output.resolve()
+    repo = repository.resolve()
+    check(not output.exists(), "output-must-be-new")
+    os.chdir(repo)
+    os.environ.update(GIT_NO_LAZY_FETCH="1", GIT_NO_REPLACE_OBJECTS="1", GIT_OPTIONAL_LOCKS="0")
+    pack, count = VERIFY["check_bundle"](raw, m)
+    subprocess.run(["git", "bundle", "verify", str(bundle)], check=True, capture_output=True)
+    check(VERIFY["single"]("bundle","list-heads",str(bundle)) == m["source"] + " " + REF,
+          "git-bundle-head")
+    VERIFY["scope"](m)
+    VERIFY["preimage_content"](m)
+    closure = VERIFY["closure"](pack, count, m, str(output.parent))
+    encoded = base64.b64encode(raw) + b"\n"
+    stage = VERIFY["prospective_trees"](encoded)
+    workflow = render(m, stage)
+    expected_trees = VERIFY["prospective_trees"](encoded, workflow, m["tree"])
+    expected_trees.update(base=BASE, baseTree=BASE_TREE,
+                          topology="BASE -> B1(bundle only) -> B2(workflow only)",
+                          bundleStageCommit=None, bootstrapCommit=None,
+                          importParents=["actual observed B2", m["source"]])
+    # Stage exact output files, then rename a new directory into place atomically.
+    with tempfile.TemporaryDirectory(dir=output.parent) as staging:
+        dst = Path(staging) / "review"
+        dst.mkdir()
+        (dst / "r003f-successor-source-custody.yml").write_bytes(workflow)
+        (dst / "r003f-successor-public-source.bundle.b64").write_bytes(encoded)
+        (dst / "expected-trees.json").write_text(json.dumps(expected_trees,indent=2)+"\n")
+        record = {"schema":"r003f-ownership-local-render/1", "base":BASE,
+                  "baseTree":BASE_TREE, "branch":BRANCH, "metadataSha256":sha256(meta_raw),
+                  "embeddedMetadataSha256":sha256(canonical(m)),
+                  "source":m["source"], "tree":m["tree"], "publicScopeReviewSha256":m["publicScopeReviewSha256"],
+                  "sourceReviewSha256":m["sourceReviewSha256"], "rowsSha256":rows_digest,
+                  "expectedRowCount":m["expectedRowCount"], "pathsSha256":paths_digest,
+                  "preimagesSha256":preimages_digest,
+                  "moonTests":m["moonTests"], "moonTapSha256":m["moonTapSha256"],
+                  "packObjectIds":closure, "workflowSha256":sha256(workflow),
+                  "base64Sha256":sha256(encoded), "bundleSha256":sha256(raw)}
+        (dst / "local-render.json").write_text(json.dumps(record,indent=2)+"\n")
+        dst.rename(output)
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    for field in ("meta", "source-receipt", "public-receipt", "moon-tap", "bundle", "repo", "output"):
+        parser.add_argument("--"+field, type=Path, required=True)
+    args = parser.parse_args()
+    build(args.meta.resolve(),args.source_receipt.resolve(),args.public_receipt.resolve(),
+          args.moon_tap.resolve(),
+          args.bundle.resolve(),args.repo.resolve(),args.output.resolve())
