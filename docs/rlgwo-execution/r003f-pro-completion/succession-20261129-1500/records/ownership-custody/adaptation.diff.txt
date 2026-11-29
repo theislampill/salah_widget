@@ -1,0 +1,934 @@
+--- historical-custody-recovery-v2/bindings.py
++++ ownership-custody/bindings.py
+@@ -1,26 +1,51 @@
+-"""Closed schema for the exact successor source and its public transport."""
++"""Closed schema for the pending ownership+B0 source custody, not authorization."""
+ import hashlib
+ import json
+ import re
+ 
+ BRANCH = "pro/successor-r003f-20261129"
+ REF = "refs/heads/" + BRANCH
+-BASE = "b706f090feab1ef0f36fbc0a66fc7d2a50046157"
+-BASE_TREE = "3b30066a81c7d89f92e5be74409d408e91bf3152"
++BASE = "9ff1d891a7858e4a2b926625b7c84eb9af982ad3"
++BASE_TREE = "8340c5ba83ed93803a31de3c4058b0bc8ef40d99"
+ BASE_GITHUB = "caa87f67bb7687ad4b4d369b2b2c03823f84506d"
+-CORE = {
++WORKFLOW_PATH = ".github/workflows/r003f-successor-source-custody.yml"
++BUNDLE_PATH = ".github/r003f-successor-public-source.bundle.b64"
++COMPOSITION_PATH = "moon/tests/r003f-composition.test.cjs"
++TRANSPORT_PATH = "moon/tests/r003f-compose-transport.test.cjs"
++MOON = {
+     "GENERATED.json", "index.html", "offline.html", "moon/BUILD.json",
+-    "moon/initial-source-association.json", "moon/moon-host.js",
++    "moon/initial-source-association.json", "moon/moon-host.js", "moon/moon-worker.js",
+     "moon/src/moon-detail.mjs", "moon/src/moon-native.mjs",
+-    "moon/tests/r003f-composition.test.cjs", "tests/regression-population.json",
++    COMPOSITION_PATH, TRANSPORT_PATH, "tools/build_moon.py",
++    "tests/native-script-contract.js", "tests/rlgwo-docs-contract.cjs",
++    "tests/r0022-baseline-balance.cjs",
+ }
+-POSSIBLE = {"tools/build_moon.py", "moon/moon-worker.js",
+-            "tests/native-script-contract.js", "tests/rlgwo-docs-contract.cjs",
+-            "tests/r0022-baseline-balance.cjs"}
+-DOC = re.compile(r"docs/(?:rlgwo-execution/r003f-pro-completion|state-contracts/evidence/R003F)/(?:[A-Za-z0-9_-][A-Za-z0-9_.-]*/)*[A-Za-z0-9_-][A-Za-z0-9_.-]*\.(?:json|md)")
++B0 = {
++    "tools/qa/r003f/r003f-extracted-source-generator.cjs",
++    "tools/qa/r003f/original-b0-capture-checks.cjs",
++    "tools/qa/r003f/original-b0-capture-checks.manifest.json",
++    "tests/r003f-b0-capture-checks.test.cjs", "tests/regression-population.json",
++    "docs/rlgwo-execution/r003f-pro-completion/FIREFOX-CAPTURE-CHECKS.md",
++}
++CORE = MOON | B0
++# This grammar is only a preliminary admission boundary. The supplied exact
++# expectedPaths/count and independently reviewed rows close the final population.
++# .tap is inert public text evidence; executable instrument suffixes stay out.
++DOC = re.compile(r"docs/(?:rlgwo-execution/r003f-pro-completion|state-contracts/evidence/R003F)/(?:[A-Za-z0-9_-][A-Za-z0-9_.-]*/)*[A-Za-z0-9_-][A-Za-z0-9_.-]*\.(?:json|md|tap)")
++TEXT_DOC = re.compile(r"docs/rlgwo-execution/r003f-pro-completion/(?:firefox-b0-capture-checks|moon-ownership)/(?:[A-Za-z0-9_-][A-Za-z0-9_.-]*/)*[A-Za-z0-9_-][A-Za-z0-9_.-]*\.(?:txt|log|stderr)")
++EXCLUDED_DOC_PREFIXES = (
++    "docs/real-sky/evidence/", "docs/state-contracts/evidence/",
++    "docs/rlgwo-execution/", "docs/moon/evidence/", "docs/real-sky/archive/",
++)
++MAX_ROWS = 256  # Proposed outer ceiling; never truncate a larger complete packet.
++MAX_BUNDLE_BYTES = 8 * 1024**2
++MAX_PREIMAGE_BYTES = 8 * 1024**2
+ RECEIPTS = {"sourceReviewSha256", "publicScopeReviewSha256"}
+-PUBLIC_KEYS = {"schema", "branch", "sourceRef", "base", "baseTree", "source", "tree",
+-               "bundleSha256", "bundleBytes", "rows", "compositionTests", "transportTests"}
++PUBLIC_KEYS = {
++    "schema", "branch", "sourceRef", "base", "baseTree", "source", "tree",
++    "bundleSha256", "bundleBytes", "rows", "expectedPaths", "expectedRowCount",
++    "preimages", "moonTests", "moonTapSha256",
++}
+ 
+ def check(test, reason):
+     if not test:
+@@ -29,27 +54,43 @@
+ def digest(s, size):
+     return isinstance(s, str) and re.fullmatch(rf"[0-9a-f]{{{size}}}", s) and len(set(s)) > 1
+ 
++def sha256(data):
++    return hashlib.sha256(data).hexdigest()
++
++def canonical(data):
++    return json.dumps(data, sort_keys=True, separators=(",", ":")).encode()
++
++def expected_preimage_rows(rows):
++    return [r for r in rows if r["status"] == "M" and
++            r["path"].startswith(EXCLUDED_DOC_PREFIXES)]
++
+ def validate(m):
+-    check(isinstance(m, dict) and set(m) == PUBLIC_KEYS | RECEIPTS, "metadata-keys")
+-    check(m["schema"] == "r003f-successor-custody/1", "schema")
++    check(type(m) is dict and set(m) == PUBLIC_KEYS | RECEIPTS, "metadata-keys")
++    check(m["schema"] == "r003f-ownership-custody/1", "schema")
+     check(m["branch"] == BRANCH and m["sourceRef"] == REF, "branch")
+     check(m["base"] == BASE and m["baseTree"] == BASE_TREE, "base")
+     check(all(digest(m[k], 40) for k in ("source", "tree")), "source-hash")
+     check(m["source"] != BASE and m["tree"] != BASE_TREE, "unchanged-source")
+-    check(all(digest(m[k], 64) for k in RECEIPTS | {"bundleSha256"}), "receipt-or-bundle-hash")
+-    check(type(m["bundleBytes"]) is int and 0 < m["bundleBytes"] <= 8 * 1024**2, "bundle-size")
+-    check(type(m["compositionTests"]) is int and m["compositionTests"] >= 31 and
+-          m["transportTests"] == 12 and type(m["transportTests"]) is int, "test-population")
++    check(all(digest(m[k], 64) for k in RECEIPTS | {
++        "bundleSha256", "moonTapSha256"}), "receipt-or-evidence-hash")
++    check(type(m["bundleBytes"]) is int and 0 < m["bundleBytes"] <= MAX_BUNDLE_BYTES, "bundle-size")
++    # One explicit two-file run binds the observed aggregate; no inferred
++    # per-file counts or counts inherited from the historical 34/12 run.
++    check(type(m["moonTests"]) is int and 0 < m["moonTests"] <= 10000, "test-population")
+     validate_rows(m["rows"])
++    paths = [r["path"] for r in m["rows"]]
++    check(type(m["expectedPaths"]) is list and m["expectedPaths"] == paths, "exact-path-set")
++    check(type(m["expectedRowCount"]) is int and m["expectedRowCount"] == len(paths), "exact-row-count")
++    validate_preimages(m["preimages"], m["rows"])
+ 
+ def validate_rows(rows):
+-    check(type(rows) is list and 0 < len(rows) <= 128, "row-population")
++    check(type(rows) is list and 0 < len(rows) <= MAX_ROWS, "row-population")
+     paths = []
+     for r in rows:
+         check(type(r) is dict and set(r) == {"path", "status", "oldMode", "newMode",
+               "oldBlob", "newBlob", "sha256", "bytes"}, "row-keys")
+         p = r["path"]
+-        check(type(p) is str and (p in CORE | POSSIBLE or DOC.fullmatch(p)), "path")
++        check(type(p) is str and (p in CORE or DOC.fullmatch(p) or TEXT_DOC.fullmatch(p)), "path")
+         check(len(p) <= 255, "path-length")
+         check(r["newMode"] == "100644" and r["status"] in {"A", "M"}, "new-mode-or-status")
+         if r["status"] == "A":
+@@ -61,6 +102,24 @@
+         paths.append(p)
+     check(paths == sorted(set(paths)) and CORE <= set(paths), "ordered-path-population")
+ 
++def validate_preimages(preimages, rows):
++    expected = expected_preimage_rows(rows)
++    check(type(preimages) is list and len(preimages) == len(expected), "preimage-population")
++    total = 0
++    for p, row in zip(preimages, expected):
++        check(type(p) is dict and set(p) == {"path", "blob", "bytes", "sha256"}, "preimage-keys")
++        check(p["path"] == row["path"] and p["blob"] == row["oldBlob"], "preimage-exact-base-row")
++        check(type(p["bytes"]) is int and 0 <= p["bytes"] <= MAX_PREIMAGE_BYTES, "preimage-size")
++        check(digest(p["sha256"], 64), "preimage-digest")
++        total += p["bytes"]
++    check(total <= MAX_PREIMAGE_BYTES, "preimage-total-size")
++
++def check_tap(data, expected):
++    text = data.decode("utf-8")
++    for key, want in (("tests", expected), ("pass", expected), ("fail", 0),
++                      ("cancelled", 0), ("skipped", 0), ("todo", 0)):
++        check(re.findall(r"^# " + key + r" ([0-9]+)$", text, re.M) == [str(want)], "tap-" + key)
++
+ def strict_json(data):
+     def unique(pairs):
+         result = {}
+@@ -69,6 +128,3 @@
+             result[k] = v
+         return result
+     return json.loads(data, object_pairs_hook=unique)
+-
+-def sha256(data):
+-    return hashlib.sha256(data).hexdigest()
+--- historical-custody-recovery-v2/verify.py
++++ ownership-custody/verify.py
+@@ -6,8 +6,12 @@
+ import tempfile
+ 
+ def git(*args, data=None, env=None):
++    # Read-only callers and isolated pack inspection never enable lazy fetching.
++    runenv = dict(os.environ)
++    runenv.update(env or {})
++    runenv.update(GIT_NO_LAZY_FETCH="1", GIT_NO_REPLACE_OBJECTS="1", GIT_OPTIONAL_LOCKS="0")
+     return subprocess.run(["git", *args], input=data, capture_output=True, check=True,
+-                          env=env).stdout
++                          env=runenv).stdout
+ 
+ def single(*args):
+     return git(*args).decode("ascii").strip()
+@@ -81,3 +85,73 @@
+         check(len(supplied) == count == len(reachable) and set(supplied) == reachable,
+               "source-pack-closure")
+         return sorted(reachable)
++
++def preimage_content(m):
++    """Local frozen-input check only; missing old objects refuse without fetching."""
++    validate_preimages(m["preimages"], m["rows"])
++    for p in m["preimages"]:
++        check(single("rev-parse", BASE + ":" + p["path"]) == p["blob"], "preimage-base-path")
++        check(single("cat-file", "-t", p["blob"]) == "blob", "preimage-type")
++        check(single("cat-file", "-s", p["blob"]) == str(p["bytes"]), "preimage-size")
++        data = git("cat-file", "blob", p["blob"])
++        check(len(data) == p["bytes"] and sha256(data) == p["sha256"], "preimage-content")
++
++def object_oid(kind, data):
++    return hashlib.sha1(kind.encode() + b" " + str(len(data)).encode() + b"\0" + data).hexdigest()
++
++def tree_entries(tree):
++    """Read direct tree entries without updating an object store or index."""
++    raw = git("ls-tree", "-z", tree).split(b"\0")
++    check(raw[-1:] == [b""], "tree-list")
++    entries = {}
++    for row in raw[:-1]:
++        fields, name = row.split(b"\t", 1)
++        mode, kind, oid = fields.decode("ascii").split()
++        check(name not in entries and b"/" not in name and name not in {b"", b".", b".."}, "tree-name")
++        check(digest(oid, 40), "tree-oid")
++        entries[name] = (mode, kind, oid)
++    return entries
++
++def tree_oid(entries):
++    """Pure Git tree serialization; no git mktree/hash-object -w mutation."""
++    body = b""
++    for name in sorted(entries, key=lambda n: n + (b"/" if entries[n][1] == "tree" else b"")):
++        mode, kind, oid = entries[name]
++        check(mode in {"040000", "100644", "100755", "120000", "160000"} and
++              kind in {"tree", "blob", "commit"} and digest(oid, 40), "tree-entry")
++        body += mode.lstrip("0").encode() + b" " + name + b"\0" + bytes.fromhex(oid)
++    return object_oid("tree", body)
++
++def prospective_trees(encoded, workflow=None, source_tree=None):
++    """Derive B1, then B2/import trees from exact bytes, without creating objects."""
++    base_root = tree_entries(BASE_TREE)
++    github = tree_entries(BASE_GITHUB)
++    check(tree_oid(base_root) == BASE_TREE and tree_oid(github) == BASE_GITHUB, "base-tree-reconstruction")
++    check(base_root.get(b".github") == ("040000", "tree", BASE_GITHUB), "base-github-entry")
++    bundle_name = BUNDLE_PATH.split("/")[-1].encode()
++    workflow_name = WORKFLOW_PATH.split("/")[-1].encode()
++    check(bundle_name not in github and github.get(b"workflows", (None,))[0] == "040000", "carrier-precondition")
++    workflows = tree_entries(github[b"workflows"][2])
++    check(tree_oid(workflows) == github[b"workflows"][2], "base-workflows-reconstruction")
++    check(workflow_name not in workflows, "workflow-precondition")
++    bundle_blob = object_oid("blob", encoded)
++    github[bundle_name] = ("100644", "blob", bundle_blob)
++    stage_github = tree_oid(github)
++    base_root[b".github"] = ("040000", "tree", stage_github)
++    result = {"bundleBlob": bundle_blob, "bundleStageTree": tree_oid(base_root),
++              "bundleStageGithub": stage_github}
++    if workflow is not None:
++        workflow_blob = object_oid("blob", workflow)
++        workflows[workflow_name] = ("100644", "blob", workflow_blob)
++        github[b"workflows"] = ("040000", "tree", tree_oid(workflows))
++        bootstrap_github = tree_oid(github)
++        base_root[b".github"] = ("040000", "tree", bootstrap_github)
++        result.update(workflowBlob=workflow_blob, bootstrapTree=tree_oid(base_root),
++                      bootstrapGithub=bootstrap_github)
++        if source_tree is not None:
++            source = tree_entries(source_tree)
++            check(tree_oid(source) == source_tree and source.get(b".github") ==
++                  ("040000", "tree", BASE_GITHUB), "source-github-entry")
++            source[b".github"] = ("040000", "tree", bootstrap_github)
++            result.update(importTree=tree_oid(source), finalTree=source_tree)
++    return result
+--- historical-custody-recovery-v2/inventory.py
++++ ownership-custody/inventory.py
+@@ -5,7 +5,8 @@
+ import subprocess
+ from pathlib import Path
+ 
+-from bindings import BASE, BASE_GITHUB, BASE_TREE, check, digest, sha256, validate_rows
++from bindings import (BASE, BASE_GITHUB, BASE_TREE, canonical, check, digest,
++                      expected_preimage_rows, sha256, validate_preimages, validate_rows)
+ 
+ def git(*args):
+     return subprocess.check_output(["git", *args])
+@@ -28,8 +29,20 @@
+                      "oldBlob":old, "newBlob":new, "status":status,
+                      "sha256":sha256(data), "bytes":len(data)})
+     validate_rows(rows)
++    preimages = []
++    for row in expected_preimage_rows(rows):
++        check(git("rev-parse", BASE + ":" + row["path"]).strip().decode() == row["oldBlob"], "preimage-base-path")
++        check(git("cat-file", "-t", row["oldBlob"]).strip() == b"blob", "preimage-type")
++        # A missing local object is a stop, never permission to hydrate broadly.
++        data = git("cat-file", "blob", row["oldBlob"])
++        preimages.append({"path":row["path"], "blob":row["oldBlob"],
++                          "bytes":len(data), "sha256":sha256(data)})
++    validate_preimages(preimages, rows)
++    paths = [r["path"] for r in rows]
+     return {"source":source, "tree":git("rev-parse",source+"^{tree}").strip().decode(),
+-            "rows":rows, "rowsSha256":sha256(json.dumps(rows,sort_keys=True,separators=(",",":")).encode())}
++            "rows":rows, "rowsSha256":sha256(canonical(rows)),
++            "expectedPaths":paths, "expectedRowCount":len(paths), "pathsSha256":sha256(canonical(paths)),
++            "preimages":preimages, "preimagesSha256":sha256(canonical(preimages))}
+ 
+ if __name__ == "__main__":
+     p = argparse.ArgumentParser(description=__doc__)
+--- historical-custody-recovery-v2/render.py
++++ ownership-custody/render.py
+@@ -1,4 +1,4 @@
+-"""Verify supplied frozen inputs and render the two exact bootstrap file bytes."""
++"""Later, verify frozen inputs and render carriers. Unbound preparation cannot render."""
+ import argparse
+ import base64
+ import hashlib
+@@ -11,7 +11,8 @@
+ import tempfile
+ from textwrap import indent
+ 
+-from bindings import BASE, BASE_TREE, BRANCH, REF, check, sha256, strict_json, validate
++from bindings import (BASE, BASE_TREE, BRANCH, REF, COMPOSITION_PATH, TRANSPORT_PATH,
++                      canonical, check, check_tap, digest, sha256, strict_json, validate)
+ 
+ HERE = Path(__file__).resolve().parent
+ VERIFIER = (HERE / "bindings.py").read_text() + "\n" + (HERE / "verify.py").read_text()
+@@ -51,7 +52,7 @@
+         with:
+           node-version: '24.14.0'
+ """
+-HEADER = """name: R003F successor source custody recovery
++HEADER = """name: R003F ownership and B0 source custody
+ on:
+   push:
+     branches: [pro/successor-r003f-20261129]
+@@ -92,12 +93,16 @@
+           retention-days: 14
+ """
+ 
+-def render(m):
++def render(m, stage):
+     validate(m)
++    check(set(stage) == {"bundleBlob", "bundleStageTree", "bundleStageGithub"} and
++          all(digest(v, 40) for v in stage.values()), "prospective-bundle-stage")
+     encoded_meta = json.dumps(m, sort_keys=True, separators=(",", ":"))
+     chunks = [encoded_meta[i:i+8192] for i in range(0, len(encoded_meta), 8192)]
+     common = substitute((HERE / "guard.sh.in").read_text(),
+-                        {"SOURCE":m["source"], "TREE":m["tree"],
++                        {"BASE":BASE, "BASE_TREE":BASE_TREE,
++                         "STAGE_TREE":stage["bundleStageTree"], "BUNDLE_BLOB":stage["bundleBlob"],
++                         "SOURCE":m["source"], "TREE":m["tree"],
+                          "METADATA_SHA":sha256(encoded_meta.encode()),
+                          "VERIFIER":VERIFIER.rstrip()})
+     out = HEADER
+@@ -116,20 +121,29 @@
+             out += "        timeout-minutes: 1\n        shell: bash\n        run: |\n"
+             out += f"""          printf '%s' {shlex.quote(chunk)} {redirection} "$RUNNER_TEMP/r003f-source-bindings.json"\n"""
+         body = substitute((HERE / (name + ".sh.in")).read_text(),
+-                          {"COMPOSITION":m["compositionTests"], "TRANSPORT":m["transportTests"]})
++                          {"BASE":BASE, "MOON_TESTS":m["moonTests"]})
+         out += substitute(RUN, {"DESCRIPTION":description, "STEP_TIME":bounds[1]})
+         out += indent(common + body, "          ")
+         out += substitute(UPLOAD, {"JOB":name})
+     return out.encode()
+ 
+-def build(meta, source_receipt, public_receipt, bundle, repository, output):
++def build(meta, source_receipt, public_receipt, moon_tap, bundle, repository, output):
+     meta_raw = meta.read_bytes()
+     m = strict_json(meta_raw)
+     validate(m)
+-    rows_digest = sha256(json.dumps(m["rows"], sort_keys=True, separators=(",", ":")).encode())
++    rows_digest = sha256(canonical(m["rows"]))
++    paths_digest = sha256(canonical(m["expectedPaths"]))
++    preimages_digest = sha256(canonical(m["preimages"]))
++    source_rows = {r["path"]:r for r in m["rows"]}
++    tap = moon_tap.read_bytes()
++    check(sha256(tap) == m["moonTapSha256"], "moonTapSha256")
++    check_tap(tap, m["moonTests"])
+     for path, key, subjects in [
+-        (source_receipt, "sourceReviewSha256", (m["source"], m["tree"])),
+-        (public_receipt, "publicScopeReviewSha256", (m["source"], m["tree"], m["bundleSha256"], rows_digest)),
++        (source_receipt, "sourceReviewSha256", (m["source"], m["tree"],
++            source_rows[COMPOSITION_PATH]["sha256"], source_rows[TRANSPORT_PATH]["sha256"],
++            m["moonTapSha256"])),
++        (public_receipt, "publicScopeReviewSha256", (BASE, m["source"], m["tree"],
++            m["bundleSha256"], rows_digest, paths_digest, preimages_digest)),
+     ]:
+         data = path.read_bytes()
+         check(sha256(data) == m[key], key)
+@@ -146,19 +160,31 @@
+     check(VERIFY["single"]("bundle","list-heads",str(bundle)) == m["source"] + " " + REF,
+           "git-bundle-head")
+     VERIFY["scope"](m)
+-    closure = VERIFY["closure"](pack, count, m, tempfile.gettempdir())
+-    workflow = render(m)
++    VERIFY["preimage_content"](m)
++    closure = VERIFY["closure"](pack, count, m, str(output.parent))
+     encoded = base64.b64encode(raw) + b"\n"
+-    # Stage all three files, then rename a new directory into place atomically.
++    stage = VERIFY["prospective_trees"](encoded)
++    workflow = render(m, stage)
++    expected_trees = VERIFY["prospective_trees"](encoded, workflow, m["tree"])
++    expected_trees.update(base=BASE, baseTree=BASE_TREE,
++                          topology="BASE -> B1(bundle only) -> B2(workflow only)",
++                          bundleStageCommit=None, bootstrapCommit=None,
++                          importParents=["actual observed B2", m["source"]])
++    # Stage exact output files, then rename a new directory into place atomically.
+     with tempfile.TemporaryDirectory(dir=output.parent) as staging:
+         dst = Path(staging) / "review"
+         dst.mkdir()
+         (dst / "r003f-successor-source-custody.yml").write_bytes(workflow)
+         (dst / "r003f-successor-public-source.bundle.b64").write_bytes(encoded)
+-        record = {"schema":"r003f-successor-local-render/1", "base":BASE,
++        (dst / "expected-trees.json").write_text(json.dumps(expected_trees,indent=2)+"\n")
++        record = {"schema":"r003f-ownership-local-render/1", "base":BASE,
+                   "baseTree":BASE_TREE, "branch":BRANCH, "metadataSha256":sha256(meta_raw),
++                  "embeddedMetadataSha256":sha256(canonical(m)),
+                   "source":m["source"], "tree":m["tree"], "publicScopeReviewSha256":m["publicScopeReviewSha256"],
+                   "sourceReviewSha256":m["sourceReviewSha256"], "rowsSha256":rows_digest,
++                  "expectedRowCount":m["expectedRowCount"], "pathsSha256":paths_digest,
++                  "preimagesSha256":preimages_digest,
++                  "moonTests":m["moonTests"], "moonTapSha256":m["moonTapSha256"],
+                   "packObjectIds":closure, "workflowSha256":sha256(workflow),
+                   "base64Sha256":sha256(encoded), "bundleSha256":sha256(raw)}
+         (dst / "local-render.json").write_text(json.dumps(record,indent=2)+"\n")
+@@ -166,8 +192,9 @@
+ 
+ if __name__ == "__main__":
+     parser = argparse.ArgumentParser(description=__doc__)
+-    for field in ("meta", "source-receipt", "public-receipt", "bundle", "repo", "output"):
++    for field in ("meta", "source-receipt", "public-receipt", "moon-tap", "bundle", "repo", "output"):
+         parser.add_argument("--"+field, type=Path, required=True)
+     args = parser.parse_args()
+     build(args.meta.resolve(),args.source_receipt.resolve(),args.public_receipt.resolve(),
++          args.moon_tap.resolve(),
+           args.bundle.resolve(),args.repo.resolve(),args.output.resolve())
+--- historical-custody-recovery-v2/controls.py
++++ ownership-custody/controls.py
+@@ -1,145 +1,235 @@
+-"""Non-publishing template controls. Synthetic subjects never leave memory."""
+-import base64
++"""Finite preparation controls: no real repo mutations, candidate code, or network."""
++import argparse
+ import copy
+ import hashlib
+ import json
+ import os
+ from pathlib import Path
++import shlex
+ import subprocess
+-import shlex
+ import tempfile
+ 
+ import yaml
+ from render import HERE, VERIFY, render
+-from bindings import BASE, BASE_TREE, BRANCH, CORE, REF, sha256, strict_json, validate
+-
+-def oid(s):
+-    return hashlib.sha1(s.encode()).hexdigest()
+-
+-def h(s):
+-    return sha256(s.encode())
++from bindings import (BASE, BASE_TREE, BRANCH, BUNDLE_PATH, CORE, MAX_ROWS, REF,
++                      WORKFLOW_PATH, check_tap, expected_preimage_rows, sha256,
++                      strict_json, validate)
++
++checks = []
++
++def passed(name):
++    checks.append({"name":name,"result":"PASS"})
++
++def oid(text):
++    return hashlib.sha1(text.encode()).hexdigest()
++
++def h(text):
++    return sha256(text.encode())
+ 
+ def rejects(name, fn):
+     try:
+         fn()
+-    except ValueError as e:
+-        print(f"PASS {name} refused ({e})")
++    except ValueError:
++        passed(name)
+     else:
+-        raise AssertionError("expected refusal: "+name)
+-
+-rows = [{"path":p,"status":"M","oldMode":"100644","newMode":"100644",
+-         "oldBlob":oid("old"+p),"newBlob":oid("new"+p),"sha256":h("new"+p),"bytes":8}
+-        for p in sorted(CORE)]
+-meta = dict(schema="r003f-successor-custody/1",branch=BRANCH,sourceRef=REF,base=BASE,
+-            baseTree=BASE_TREE,source=oid("synthetic source"),tree=oid("synthetic tree"),
+-            bundleSha256=h("synthetic bundle"),bundleBytes=37,rows=rows,
+-            compositionTests=31,transportTests=12,
+-            sourceReviewSha256=h("synthetic source review"),publicScopeReviewSha256=h("synthetic scope"))
++        raise AssertionError("expected refusal: " + name)
++
++def row(path, status="M"):
++    return dict(path=path, status=status, oldMode="100644" if status=="M" else "000000",
++                newMode="100644", oldBlob=oid("old"+path) if status=="M" else "0"*40,
++                newBlob=oid("new"+path), sha256=h("new"+path), bytes=8)
++
++rows = [row(p) for p in sorted(CORE)]
++meta = dict(schema="r003f-ownership-custody/1", branch=BRANCH, sourceRef=REF,
++            base=BASE, baseTree=BASE_TREE, source=oid("SYNTHETIC source"),
++            tree=oid("SYNTHETIC source tree"), bundleSha256=h("SYNTHETIC bundle"),
++            bundleBytes=37, rows=rows, expectedPaths=[r["path"] for r in rows],
++            expectedRowCount=len(rows), moonTests=2, moonTapSha256=h("SYNTHETIC TAP"),
++            sourceReviewSha256=h("SYNTHETIC source review"),
++            publicScopeReviewSha256=h("SYNTHETIC public review"),
++            preimages=[dict(path=r["path"],blob=r["oldBlob"],bytes=8,sha256=h("old"+r["path"]))
++                       for r in expected_preimage_rows(rows)])
++stage = dict(bundleBlob=oid("SYNTHETIC carrier"), bundleStageTree=oid("SYNTHETIC B1 tree"),
++             bundleStageGithub=oid("SYNTHETIC B1 github"))
+ validate(meta)
+-assert b"r003f-composition.test.cjs 33 180s" in render(dict(meta,compositionTests=33))
+-for key, value in [("source","bad"),("source","0"*40),("branch","main"),("sourceRef","refs/heads/other"),
+-                   ("base",oid("other base")),("publicScopeReviewSha256",""),("compositionTests",30)]:
+-    rejects(key+" "+str(value)[:16],lambda: render(dict(meta, **{key:value})))
+-rejects("missing review",lambda: render({k:v for k,v in meta.items() if k!="sourceReviewSha256"}))
+-rejects("duplicate JSON key",lambda: strict_json('{"a":1,"a":2}'))
+-for name, update in [("forbidden workflow path",{"path":".github/workflows/qualification.yml"}),
++passed("complete synthetic metadata accepted; no final subject inferred")
++for key, value in [("source",None),("source","0"*40),("branch","main"),
++                   ("base",oid("other base")),("moonTests",0),("moonTests",True),
++                   ("moonTapSha256",None),("bundleBytes",8*1024**2+1),
++                   ("expectedRowCount",len(rows)+1),("expectedPaths",[])]:
++    rejects("refuse " + key + " mismatch", lambda k=key,v=value: validate(dict(meta,**{k:v})))
++rejects("missing review",lambda:validate({k:v for k,v in meta.items() if k!="sourceReviewSha256"}))
++rejects("duplicate JSON key",lambda:strict_json('{"a":1,"a":2}'))
++for name, update in [("workflow path",{"path":".github/workflows/qualification.yml"}),
+                      ("unrelated docs",{"path":"docs/state-contracts/R002A.md"}),
+                      ("traversal",{"path":"docs/rlgwo-execution/r003f-pro-completion/../leak.md"}),
++                     ("executable doc",{"path":"docs/rlgwo-execution/r003f-pro-completion/moon-ownership/probe.cjs"}),
+                      ("deletion",{"status":"D"}),("symlink",{"newMode":"120000"}),
+-                     ("gitlink",{"newMode":"160000"}),("mode drift",{"oldMode":"100755"})]:
++                     ("gitlink",{"newMode":"160000"}),("old executable mode",{"oldMode":"100755"})]:
+     bad=copy.deepcopy(meta)
+     bad["rows"][0].update(update)
+-    rejects(name,lambda: render(bad))
+-rejects("duplicate row",lambda:render(dict(meta,rows=rows+[rows[-1]])))
+-rejects("missing core row",lambda:render(dict(meta,rows=rows[:-1])))
+-rejects("bundle bytes mismatch",lambda:VERIFY["check_bundle"](b"not bundle",meta))
+-
+-rendered=render(meta)
++    rejects(name,lambda b=bad:validate(b))
++rejects("missing preimage",lambda:validate(dict(meta,preimages=[])))
++bad=copy.deepcopy(meta)
++bad["preimages"][0]["blob"]=oid("wrong old blob")
++rejects("preimage detached from actual old row",lambda:validate(bad))
++
++def with_rows(rs):
++    rs=sorted(rs,key=lambda r:r["path"])
++    return dict(meta,rows=rs,expectedPaths=[r["path"] for r in rs],expectedRowCount=len(rs))
++
++for suffix in ("tap","cjs.txt","log","stderr"):
++    validate(with_rows(rows+[row("docs/rlgwo-execution/r003f-pro-completion/firefox-b0-capture-checks/synthetic."+suffix,"A")]))
++passed("inert TAP, mutant text, log, and stderr admitted under exact evidence root")
++many=rows+[row(f"docs/rlgwo-execution/r003f-pro-completion/moon-ownership/synthetic-{i:03d}.tap","A")
++           for i in range(MAX_ROWS-len(rows))]
++validate(with_rows(many))
++passed("complete 256-row synthetic population admitted")
++rejects("257 rows refused without truncation",lambda:validate(with_rows(many+[row("docs/rlgwo-execution/r003f-pro-completion/moon-ownership/extra.tap","A")])))
++rejects("duplicate row",lambda:validate(with_rows(rows+[rows[-1]])))
++rejects("missing required transport source row",lambda:validate(with_rows([r for r in rows if not r["path"].endswith("r003f-compose-transport.test.cjs")])))
++
++tap=b"# tests 2\n# pass 2\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n"
++check_tap(tap,2)
++passed("combined TAP summary positive control")
++for name,data,want in [("wrong aggregate",tap,3),("failed test",tap.replace(b"# fail 0",b"# fail 1"),2),
++                       ("duplicate summary",tap+tap,2),("missing summary",b"",2)]:
++    rejects(name,lambda d=data,w=want:check_tap(d,w))
++
++rendered=render(meta,stage)  # Memory only: no runnable workflow/carrier is written.
+ doc=yaml.load(rendered,Loader=yaml.BaseLoader)
+-assert doc["on"]=={"push":{"branches":[BRANCH],"paths":[".github/workflows/r003f-successor-source-custody.yml"]}}
+-assert list(doc["jobs"])==["smoke","import"]
+-assert doc["jobs"]["import"]["needs"]=="smoke"
+-assert doc["jobs"]["smoke"]["permissions"]=={"contents":"read"}
+-assert doc["jobs"]["import"]["permissions"]=={"contents":"write"}
+-for name, job in doc["jobs"].items():
++assert doc["on"]=={"push":{"branches":[BRANCH],"paths":[WORKFLOW_PATH]}}
++assert doc["permissions"]=={} and doc["concurrency"]=={
++    "group":"r003f-successor-source-custody-20261129","cancel-in-progress":"false"}
++assert list(doc["jobs"])==["smoke","import"] and doc["jobs"]["import"]["needs"]=="smoke"
++scripts={}
++for name,job in doc["jobs"].items():
++    assert job["permissions"]=={"contents":"read" if name=="smoke" else "write"}
+     assert job["steps"][0]["with"]["persist-credentials"]==("false" if name=="smoke" else "true")
+-    run_steps = [s["run"] for s in job["steps"] if "run" in s]
+-    for piece in run_steps:
+-        subprocess.run(["bash","-n"],input=piece.encode(),check=True)
+-    script=run_steps[-1]
+-    subprocess.run(["bash","-n"],input=script.encode(),check=True)
+-    parsed="".join(shlex.split(piece)[2] for piece in run_steps[:-1])
+-    assert strict_json(parsed)==meta
+-    assert ("commit-tree" in script)==(name=="import")
+-    assert ("tools/build_native.py" in script)==(name=="smoke")
+-    if name=="import":
+-        hook=script.split("<<'HOOK'\n",1)[1].split("\nHOOK\n",1)[0]
+-        env=dict(os.environ,EXPECTED_REF=REF,EXPECTED_OLD=oid("old"),EXPECTED_NEW=oid("new"))
+-        def hook_rc(data):
+-            return subprocess.run(["bash","-c",hook,"hook","origin","https://github.com/theislampill/salah_widget"],
+-                                  env=env,input=data.encode(),capture_output=True).returncode
+-        authorized=f'{oid("new")} {oid("new")} {REF} {oid("old")}\n'
+-        assert hook_rc(authorized)==0
+-        for data in [authorized.replace(REF,"refs/heads/main"),authorized.replace(oid("old"),oid("stale")),
+-                     authorized*2,authorized.replace(oid("new"),oid("other"))]:
+-            assert hook_rc(data)!=0
+-print("PASS YAML, bash syntax, independent job permissions, bound fields and push advertisement hook")
+-# Real toy source + thin pack. Creates only private disposable files within
+-# this directory. No builders, source checkout, repository credentials or push.
+-with tempfile.TemporaryDirectory(dir=HERE) as tmp:
+-    old=Path.cwd()
+-    os.chdir(tmp)
++    assert job["steps"][0]["with"]["fetch-depth"]=="3"
++    assert "github.run_attempt == 1" in job["if"] and "github.event_name == 'push'" in job["if"]
++    runs=[s["run"] for s in job["steps"] if "run" in s]
++    for script in runs:
++        subprocess.run(["bash","-n"],input=script.encode(),check=True,capture_output=True)
++    reconstructed="".join(shlex.split(piece)[2] for piece in runs[:-1])
++    assert strict_json(reconstructed)==meta
++    scripts[name]=runs[-1]
++    assert ("tools/build_native.py" in runs[-1])==(name=="smoke")
++    assert ("commit-tree" in runs[-1])==(name=="import")
++assert "node --test" not in scripts["import"] and "git checkout --detach" not in scripts["import"]
++assert "fetch.negotiationAlgorithm=noop" in scripts["import"]
++assert "GIT_NO_LAZY_FETCH=1" in scripts["import"] and "GIT_NO_LAZY_FETCH=0" not in rendered.decode()
++assert 'rows=metadata["preimages"]' in scripts["import"]
++assert 'git -c core.hooksPath="$TMPDIR/push-hooks" -c push.followTags=false push --porcelain origin' in scripts["import"]
++passed("YAML, shell syntax, permissions, metadata reconstruction, and preserved transport invariants")
++
++hook=scripts["import"].split("<<'HOOK'\n",1)[1].split("\nHOOK\n",1)[0]
++env=dict(os.environ,EXPECTED_REF=REF,EXPECTED_OLD=oid("old"),EXPECTED_NEW=oid("new"))
++authorized=f'{oid("new")} {oid("new")} {REF} {oid("old")}\n'
++def hook_rc(data,endpoint="https://github.com/theislampill/salah_widget"):
++    return subprocess.run(["bash","-c",hook,"hook","origin",endpoint],env=env,
++                          input=data.encode(),capture_output=True).returncode
++assert hook_rc(authorized)==0
++for data in [authorized.replace(REF,"refs/heads/main"),authorized.replace(oid("old"),oid("stale")),
++             authorized*2,authorized.replace(oid("new"),oid("other")),""]:
++    assert hook_rc(data)!=0
++assert hook_rc(authorized,"https://github.com/other/repo")!=0
++passed("actual pre-push hook positive and wrong ref/old/new/endpoint/multiple-row refusals")
++
++# Execute the actual ancestry/event guard against a finite fake Git read service.
++# This creates only temporary owned files. It launches no real Git or network.
++guard=scripts["import"].split("stage=bundle\n",1)[0]+"stage=synthetic-guard-complete\n"
++b1,b2=oid("SYNTHETIC B1"),oid("SYNTHETIC B2")
++def key(*args):return json.dumps(list(args),separators=(",",":"))
++responses={
++    key("remote","get-url","origin"):"https://github.com/theislampill/salah_widget",
++    key("remote","get-url","--push","--all","origin"):"https://github.com/theislampill/salah_widget",
++    key("config","--get-all","remote.origin.pushurl"):"",
++    key("rev-parse","HEAD"):b2,
++    key("status","--porcelain=v1","--untracked-files=all"):"",
++    key("show","-s","--format=%P",b2):b1,
++    key("show","-s","--format=%P",b1):BASE,
++    key("rev-parse",b1+"^{tree}"):stage["bundleStageTree"],
++    key("rev-parse",BASE+"^{tree}"):BASE_TREE,
++    key("rev-parse",b1+":"+BUNDLE_PATH):stage["bundleBlob"],
++    key("rev-parse",b2+":"+BUNDLE_PATH):stage["bundleBlob"],
++    key("rev-parse",b2+":"+WORKFLOW_PATH):oid("workflow"),
++    key("ls-tree",b1,"--",BUNDLE_PATH):f'100644 blob {stage["bundleBlob"]}\t{BUNDLE_PATH}',
++    key("ls-tree",b2,"--",BUNDLE_PATH):f'100644 blob {stage["bundleBlob"]}\t{BUNDLE_PATH}',
++    key("ls-tree",b2,"--",WORKFLOW_PATH):f'100644 blob {oid("workflow")}\t{WORKFLOW_PATH}',
++    key("diff-tree","--no-commit-id","--no-renames","--name-status","-r",BASE,b1):"A\t"+BUNDLE_PATH,
++    key("diff-tree","--no-commit-id","--no-renames","--name-status","-r",b1,b2):"A\t"+WORKFLOW_PATH,
++    key("diff-tree","--no-commit-id","--no-renames","--name-status","-r",BASE,b2):"A\t"+BUNDLE_PATH+"\nA\t"+WORKFLOW_PATH,
++    key("ls-remote","--exit-code","--refs","origin",REF):b2+"\t"+REF,
++}
++event={"repository":{"full_name":"theislampill/salah_widget"},"ref":REF,"before":b1,"after":b2,
++       "created":False,"deleted":False,"forced":False}
++with tempfile.TemporaryDirectory(prefix="controls-",dir=HERE) as temp:
++    root=Path(temp)
++    (root/"bin").mkdir()
++    fake=root/"bin"/"git"
++    fake.write_text("#!/usr/bin/env python3\nimport json,os,pathlib,sys\nr=json.loads(pathlib.Path(os.environ['CONTROL_RESPONSES']).read_bytes())\nk=json.dumps(sys.argv[1:],separators=(',',':'))\nif k not in r: raise SystemExit(91)\nprint(r[k])\n")
++    fake.chmod(0o700)
++    def run_guard(label, changes=None, event_changes=None, env_changes=None):
++        case=root/label
++        case.mkdir()
++        (case/"checkout").mkdir()
++        (case/"responses.json").write_text(json.dumps(dict(responses,**(changes or {}))))
++        (case/"event.json").write_text(json.dumps(dict(event,**(event_changes or {}))))
++        env=dict(os.environ,PATH=str(root/"bin")+":"+os.environ["PATH"],
++                 CONTROL_RESPONSES=str(case/"responses.json"),GITHUB_WORKSPACE=str(case/"checkout"),
++                 RUNNER_TEMP=str(case),GITHUB_SHA=b2,GITHUB_EVENT_PATH=str(case/"event.json"),
++                 GITHUB_REPOSITORY="theislampill/salah_widget",GITHUB_REF=REF,
++                 GITHUB_EVENT_NAME="push",GITHUB_RUN_ATTEMPT="1")
++        env.update(env_changes or {})
++        result=subprocess.run(["bash"],input=guard.encode(),env=env,capture_output=True,timeout=10)
++        return result.returncode
++    assert run_guard("positive")==0
++    mutations=[
++        ("multiple-parent",{key("show","-s","--format=%P",b2):b1+" "+BASE}),
++        ("wrong-b1-parent",{key("show","-s","--format=%P",b1):oid("wrong")}),
++        ("wrong-b1-tree",{key("rev-parse",b1+"^{tree}"):oid("wrong")}),
++        ("extra-b1-path",{key("diff-tree","--no-commit-id","--no-renames","--name-status","-r",BASE,b1):"A\t"+BUNDLE_PATH+"\nA\tother"}),
++        ("modified-workflow",{key("diff-tree","--no-commit-id","--no-renames","--name-status","-r",b1,b2):"M\t"+WORKFLOW_PATH}),
++        ("changed-carrier",{key("rev-parse",b2+":"+BUNDLE_PATH):oid("other")}),
++        ("wrong-b1-mode",{key("ls-tree",b1,"--",BUNDLE_PATH):f'100755 blob {stage["bundleBlob"]}\t{BUNDLE_PATH}'}),
++        ("wrong-b2-mode",{key("ls-tree",b2,"--",WORKFLOW_PATH):f'100755 blob {oid("workflow")}\t{WORKFLOW_PATH}'}),
++        ("extra-cumulative-path",{key("diff-tree","--no-commit-id","--no-renames","--name-status","-r",BASE,b2):"A\t"+BUNDLE_PATH+"\nA\t"+WORKFLOW_PATH+"\nA\tother"}),
++        ("stale-ref",{key("ls-remote","--exit-code","--refs","origin",REF):oid("stale")+"\t"+REF}),
++    ]
++    for label,changes in mutations:
++        assert run_guard(label,changes=changes)!=0, label
++    for label,changes in [("wrong-before",{"before":oid("other")}),
++                          ("forced",{"forced":True}),("created",{"created":True}),
++                          ("wrong-after",{"after":oid("other")})]:
++        assert run_guard(label,event_changes=changes)!=0,label
++    assert run_guard("attempt-2",env_changes={"GITHUB_RUN_ATTEMPT":"2"})!=0
++passed("actual B1/B2 guard accepted once and refused 15 topology/event/current-ref mutations")
++
++parser=argparse.ArgumentParser(description=__doc__)
++parser.add_argument("--repo",type=Path,help="Optional read-only base-tree serialization check")
++args=parser.parse_args()
++if args.repo:
++    previous=Path.cwd()
++    os.chdir(args.repo)
+     try:
+-        def git(*args, data=None):
+-            return subprocess.check_output(["git",*args],input=data,stderr=subprocess.PIPE).decode().strip()
+-        git("init","-q")
+-        git("config","user.name","test")
+-        git("config","user.email","test@invalid")
+-        Path("file").write_bytes(b"reviewed fixture\n"*2000)
+-        git("add","file")
+-        git("commit","-qm","base")
+-        base=git("rev-parse","HEAD")
+-        with Path("file").open("ab") as f: f.write(b"next\n")
+-        git("commit","-qam","candidate")
+-        source=git("rev-parse","HEAD")
+-        git("update-ref",REF,source)
+-        git("bundle","create","--version=2","source.bundle",REF,"^"+base)
+-        raw=Path("source.bundle").read_bytes()
+-        m=dict(meta,source=source,bundleSha256=sha256(raw),bundleBytes=len(raw))
+-        VERIFY["BASE"]=base
+-        pack,count=VERIFY["check_bundle"](raw,m)
+-        expected=VERIFY["closure"](pack,count,m,tmp)
+-        assert len(expected)==count==3
+-        for label, old_bytes,new_bytes in [("wrong advertised ref", REF.encode(),b"refs/heads/other"),
+-                                          ("wrong prerequisite",base.encode(),b"0"*40)]:
+-            b=raw.replace(old_bytes,new_bytes,1)
+-            rejects(label,lambda: VERIFY["check_bundle"](b,dict(m,bundleSha256=sha256(b),bundleBytes=len(b))))
+-        # Extra packed object: a second advertised ref is removed from the
+-        # envelope, but its unreachable object is still in the binary pack.
+-        extra=git("hash-object","-w","--stdin",data=b"extraneous bytes")
+-        git("update-ref","refs/fixture/extra",extra)
+-        git("bundle","create","--version=2","extra.bundle",REF,"refs/fixture/extra","^"+base)
+-        head,payload=Path("extra.bundle").read_bytes().split(b"\n\n",1)
+-        bad=b"\n".join(line for line in head.splitlines() if not line.endswith(b"refs/fixture/extra"))+b"\n\n"+payload
+-        p,n=VERIFY["check_bundle"](bad,dict(m,bundleSha256=sha256(bad),bundleBytes=len(bad)))
+-        rejects("extraneous object with valid named head",lambda: VERIFY["closure"](p,n,m,tmp))
+-        # Exercise exact raw path population, allowing the toy base and .github.
+-        VERIFY["BASE_TREE"]=git("rev-parse",base+"^{tree}")
+-        VERIFY["BASE_GITHUB"]="toy-github"
+-        real_single=VERIFY["single"]
+-        def mock_only_github(*args):
+-            if args[0]=="rev-parse" and args[1].endswith(":.github"):
+-                return "toy-github"
+-            return real_single(*args)
+-        VERIFY["single"]=mock_only_github
+-        fixture=Path("file").read_bytes()
+-        row=dict(path="file",status="M",oldMode="100644",newMode="100644",oldBlob=git("rev-parse",base+":file"),
+-                 newBlob=git("rev-parse",source+":file"),sha256=sha256(fixture),bytes=len(fixture))
+-        m.update(tree=git("rev-parse",source+"^{tree}"),rows=[row])
+-        VERIFY["scope"](m)
+-        rejects("raw diff array mismatch",lambda: VERIFY["scope"](dict(m,rows=[row,row])))
+-        rejects("raw blob mismatch",lambda: VERIFY["scope"](dict(m,rows=[dict(row,newBlob=oid("bad"))])))
+-        rejects("blob SHA-256 mismatch",lambda: VERIFY["scope"](dict(m,rows=[dict(row,sha256=h("bad"))])))
+-        print("PASS real disposable Git v2 bundle closure and raw row checks")
++        # Use known immutable public base trees as an independent serialization
++        # oracle. Synthetic new bytes stay in memory and no object is written.
++        result=VERIFY["prospective_trees"](b"SYNTHETIC carrier bytes\n",
++                                           b"SYNTHETIC non-workflow control bytes\n",BASE_TREE)
++        assert result["bundleStageTree"]!=BASE_TREE
++        assert result["bootstrapTree"]!=result["bundleStageTree"]
++        assert result["importTree"]==result["bootstrapTree"]
+     finally:
+-        os.chdir(old)
++        os.chdir(previous)
++    passed("prospective tree serialization reconstructed immutable BASE/.github/workflows with read-only Git")
++
++for p in HERE.glob("*.py"):
++    compile(p.read_bytes(),str(p),"exec")
++passed("all preparation Python source compiles without creating pycache")
++print(json.dumps({"verdict":"PREPARATION_CONTROLS_PASSED", "checks":checks,
++                  "realRepositoryMutation":False,"candidateExecution":False,"network":False,
++                  "finalRunnableWorkflowWritten":False,
++                  "limitations":["synthetic metadata and fake Git read service only",
++                    "new frozen bundle closure and actual Git send-pack simulation not run",
++                    "independent final workflow/source/public reviews remain required"]},indent=2))
+--- historical-custody-recovery-v2/guard.sh.in
++++ ownership-custody/guard.sh.in
+@@ -1,10 +1,10 @@
+ set -euo pipefail
+ readonly REPOSITORY=theislampill/salah_widget
+ readonly REF=refs/heads/pro/successor-r003f-20261129
+-readonly BASE=b706f090feab1ef0f36fbc0a66fc7d2a50046157
+-readonly PREVIOUS_BOOTSTRAP=107c16dd5d2cab6ea373c5726041df06d0a3d2ee
+-readonly PREVIOUS_TREE=f8391e69346d9874081598a7d5b135f18b754626
+-readonly BASE_TREE=3b30066a81c7d89f92e5be74409d408e91bf3152
++readonly BASE=@BASE@
++readonly BASE_TREE=@BASE_TREE@
++readonly BUNDLE_STAGE_TREE=@STAGE_TREE@
++readonly BUNDLE_BLOB=@BUNDLE_BLOB@
+ readonly SOURCE=@SOURCE@
+ readonly TREE=@TREE@
+ readonly WORKFLOW_PATH=.github/workflows/r003f-successor-source-custody.yml
+@@ -20,23 +20,30 @@
+ [[ "$GITHUB_REPOSITORY" == "$REPOSITORY" && "$GITHUB_REF" == "$REF" ]] || refuse identity
+ [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_RUN_ATTEMPT" == 1 ]] || refuse event
+ [[ "$BOOTSTRAP" =~ ^[0-9a-f]{40}$ ]] || refuse bootstrap-sha
+-python - "$GITHUB_EVENT_PATH" "$REPOSITORY" "$REF" "$PREVIOUS_BOOTSTRAP" "$BOOTSTRAP" <<'EVENT'
+-import json,pathlib,sys
+-path,repo,ref,base,sha=sys.argv[1:]
+-p=json.loads(pathlib.Path(path).read_bytes())
+-if (p["repository"]["full_name"],p["ref"],p["before"],p["after"]) != (repo,ref,base,sha) or any(p.get(k) is not False for k in ("created","deleted","forced")): raise SystemExit("REFUSE:event-payload")
+-EVENT
+ cd "${GITHUB_WORKSPACE:?}"
+ [[ "$(git remote get-url origin)" == "https://github.com/$REPOSITORY" ]] || refuse fetch-url
+ [[ "$(git remote get-url --push --all origin)" == "https://github.com/$REPOSITORY" ]] || refuse push-url
+ [[ -z "$(git config --get-all remote.origin.pushurl || true)" ]] || refuse custom-push-url
+ [[ "$(git rev-parse HEAD)" == "$BOOTSTRAP" ]] || refuse checkout
+ [[ -z "$(git status --porcelain=v1 --untracked-files=all)" ]] || refuse dirty-checkout
+-[[ "$(git show -s --format=%P "$BOOTSTRAP")" == "$PREVIOUS_BOOTSTRAP" ]] || refuse recovery-parent
+-[[ "$(git show -s --format=%P "$PREVIOUS_BOOTSTRAP")" == "$BASE" ]] || refuse previous-bootstrap-parent
+-[[ "$(git rev-parse "$PREVIOUS_BOOTSTRAP^{tree}")" == "$PREVIOUS_TREE" ]] || refuse previous-bootstrap-tree
+-[[ "$(git diff-tree --no-commit-id --no-renames --name-status -r "$PREVIOUS_BOOTSTRAP" "$BOOTSTRAP")" == "$(printf 'M\t%s' "$WORKFLOW_PATH")" ]] || refuse recovery-scope
++# B1's commit metadata is prospective, but its complete tree and sole parent
++# are pinned. Derivation from B2 is not acceptance of an unconstrained parent.
++readonly BUNDLE_STAGE="$(git show -s --format=%P "$BOOTSTRAP")"
++[[ "$BUNDLE_STAGE" =~ ^[0-9a-f]{40}$ ]] || refuse bootstrap-sole-parent
++[[ "$(git show -s --format=%P "$BUNDLE_STAGE")" == "$BASE" ]] || refuse bundle-stage-parent
++[[ "$(git rev-parse "$BUNDLE_STAGE^{tree}")" == "$BUNDLE_STAGE_TREE" ]] || refuse bundle-stage-tree
++[[ "$(git diff-tree --no-commit-id --no-renames --name-status -r "$BASE" "$BUNDLE_STAGE")" == "$(printf 'A\t%s' "$BUNDLE_PATH")" ]] || refuse bundle-stage-scope
++[[ "$(git diff-tree --no-commit-id --no-renames --name-status -r "$BUNDLE_STAGE" "$BOOTSTRAP")" == "$(printf 'A\t%s' "$WORKFLOW_PATH")" ]] || refuse workflow-stage-scope
+ [[ "$(git rev-parse "$BASE^{tree}")" == "$BASE_TREE" ]] || refuse base-tree
++[[ "$(git rev-parse "$BUNDLE_STAGE:$BUNDLE_PATH")" == "$BUNDLE_BLOB" &&
++    "$(git rev-parse "$BOOTSTRAP:$BUNDLE_PATH")" == "$BUNDLE_BLOB" ]] || refuse bundle-stage-bytes
++[[ "$(git ls-tree "$BUNDLE_STAGE" -- "$BUNDLE_PATH")" == "$(printf '100644 blob %s\t%s' "$BUNDLE_BLOB" "$BUNDLE_PATH")" ]] || refuse bundle-stage-mode
++python - "$GITHUB_EVENT_PATH" "$REPOSITORY" "$REF" "$BUNDLE_STAGE" "$BOOTSTRAP" <<'EVENT'
++import json,pathlib,sys
++path,repo,ref,b1,b2=sys.argv[1:]
++p=json.loads(pathlib.Path(path).read_bytes())
++if (p["repository"]["full_name"],p["ref"],p["before"],p["after"]) != (repo,ref,b1,b2) or any(p.get(k) is not False for k in ("created","deleted","forced")): raise SystemExit("REFUSE:event-payload")
++EVENT
+ delta="$(printf 'A\t%s\nA\t%s' "$BUNDLE_PATH" "$WORKFLOW_PATH")"
+ [[ "$(git diff-tree --no-commit-id --no-renames --name-status -r "$BASE" "$BOOTSTRAP")" == "$delta" ]] || refuse bootstrap-scope
+ for path in "$BUNDLE_PATH" "$WORKFLOW_PATH"; do
+@@ -45,7 +52,7 @@
+ done
+ remote_is() {
+   local observed
+-  observed="$(git ls-remote --exit-code --refs origin "$REF")" || refuse remote-read
++  observed="$(timeout --signal=TERM --kill-after=5s 60s git ls-remote --exit-code --refs origin "$REF")" || refuse remote-read
+   printf '%s\n' "$observed" > "$LOGS/remote-$stage.txt"
+   [[ "$observed" == "$(printf '%s\t%s' "$1" "$REF")" ]] || refuse remote-head
+ }
+@@ -60,7 +67,9 @@
+ import base64, sys
+ meta = strict_json(Path(sys.argv[2]).read_bytes())
+ validate(meta)
+-encoded = Path(sys.argv[3]).read_bytes()
++carrier = Path(sys.argv[3])
++check(carrier.stat().st_size == 4 * ((meta["bundleBytes"] + 2) // 3) + 1, "encoded-bundle-size")
++encoded = carrier.read_bytes()
+ raw = base64.b64decode(encoded.rstrip(b"\n"), validate=True)
+ check(encoded == base64.b64encode(raw) + b"\n", "canonical-base64")
+ pack, count = check_bundle(raw, meta)
+--- historical-custody-recovery-v2/smoke.sh.in
++++ ownership-custody/smoke.sh.in
+@@ -17,8 +17,9 @@
+ timeout --signal=TERM --kill-after=5s 60s python tools/verify_v1.py 2>&1 | tee "$LOGS/v1.log"
+ clean_source
+ check_tap() {
+-  local path="$1" want="$2" limit="$3" log="$4"
+-  timeout --signal=TERM --kill-after=5s "$limit" node --test --test-reporter=tap --test-concurrency=1 "$path" 2>&1 | tee "$log"
++  local want="$1" limit="$2" log="$3"
++  shift 3
++  timeout --signal=TERM --kill-after=5s "$limit" node --test --test-reporter=tap --test-concurrency=1 "$@" 2>&1 | tee "$log"
+   python - "$log" "$want" <<'TAP'
+ import pathlib,re,sys
+ text=pathlib.Path(sys.argv[1]).read_text()
+@@ -27,6 +28,6 @@
+ TAP
+   clean_source
+ }
+-check_tap moon/tests/r003f-composition.test.cjs @COMPOSITION@ 180s "$LOGS/composition.tap"
+-check_tap moon/tests/r003f-compose-transport.test.cjs @TRANSPORT@ 90s "$LOGS/transport.tap"
++check_tap @MOON_TESTS@ 270s "$LOGS/moon-focused.tap" \
++  moon/tests/r003f-composition.test.cjs moon/tests/r003f-compose-transport.test.cjs
+ stage=smoke-complete
+--- historical-custody-recovery-v2/import.sh.in
++++ ownership-custody/import.sh.in
+@@ -18,7 +18,7 @@
+ [[ "$(git diff-tree --no-commit-id --no-renames --name-status -r "$TREE" "$import_tree")" == "$delta" ]] || refuse import-scope
+ [[ "$(git rev-parse "$import_tree:.github")" == "$(git rev-parse "$BOOTSTRAP:.github")" ]] || refuse bootstrap-files-drift
+ imported="$(git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit-tree "$import_tree" -p "$BOOTSTRAP" -p "$SOURCE" <<'MESSAGE'
+-R003F successor: import independently reviewed public source
++R003F ownership and B0: import independently reviewed public source
+ 
+ Preserve both bootstrap files pending connected-app source finalization.
+ 
+@@ -27,20 +27,22 @@
+ )"
+ [[ "$(git rev-parse "$imported^{tree}")" == "$import_tree" &&
+     "$(git show -s --format=%P "$imported")" == "$BOOTSTRAP $SOURCE" ]] || refuse import-commit
+-# HOST-01: outgoing send-pack also needs these exact public base preimages.
+-# Keep lazy fetching disabled; explicitly receive only this reviewed finite set.
++# Preserve the diagnosed old send-pack countermeasure, not its historical blobs.
++# Exact rows are all modified excluded-document preimages in this new metadata.
++# Keep lazy fetching disabled; receive only that independently reviewed set.
+ stage=outgoing-preimages
+-python -I - "$BASE" "$LOGS/outgoing-preimages.json" <<'PREIMAGES'
+-import hashlib,json,pathlib,subprocess,sys
+-base,out=sys.argv[1:]
+-if base != "b706f090feab1ef0f36fbc0a66fc7d2a50046157": raise ValueError("preimage-base")
+-rows=[
+-    ("docs/rlgwo-execution/r003f-pro-completion/REQUIREMENTS.md","2b5a4b5d64fcc31ad9a3ff26417e5370c6e70048",11150,"2e632fb227bfafa4023078810844fa9ecdc9c9e579adf2e90f4e79a33640fb40"),
+-    ("docs/rlgwo-execution/r003f-pro-completion/STATUS.md","36a094c3d9e96f68bfdac9ed873abbf33576dd69",11466,"4fa3fdcfc68231463abb244d5d0c0c53e9cee78062451d6477a3b28a0b4f5332"),
+-    ("docs/rlgwo-execution/r003f-pro-completion/SUCCESSOR-PLAN.md","3be1430b40e63b1132aad449a4da78ac310828ea",9234,"dd54d7f42e497a0d38558a727909eb5e95b20edcb90dbb49709870c23e7d2e60"),
+-]
++timeout --signal=TERM --kill-after=5s 240s python -I - "$BASE" "$meta" "$LOGS/outgoing-preimages.json" <<'PREIMAGES'
++import hashlib,json,os,pathlib,subprocess,sys
++base,metadata_path,out=sys.argv[1:]
++if base != "@BASE@" or os.environ.get("GIT_NO_LAZY_FETCH") != "1": raise ValueError("preimage-base-or-lazy-fetch")
++metadata=json.loads(pathlib.Path(metadata_path).read_bytes())
++if metadata["base"] != base: raise ValueError("preimage-metadata-base")
++# The common verifier already checked canonical metadata hash, exact path set,
++# row count, and every preimage's equality to the modified excluded old-blob row.
++rows=metadata["preimages"]
+ received=[]
+-for path,oid,size,sha in rows:
++for row in rows:
++    path,oid,size,sha=(row[k] for k in ("path","blob","bytes","sha256"))
+     bound=subprocess.check_output(["git","rev-parse",base+":"+path]).decode().strip()
+     if bound != oid: raise ValueError("preimage-base-path")
+     subprocess.run(["timeout","--signal=TERM","--kill-after=5s","60s","git","-c","gc.auto=0","-c","fetch.negotiationAlgorithm=noop","fetch","--no-tags","--no-recurse-submodules","--no-write-fetch-head","origin",oid],check=True)
+@@ -49,7 +51,8 @@
+     data=subprocess.check_output(["git","cat-file","blob",oid])
+     if len(data)!=size or hashlib.sha256(data).hexdigest()!=sha: raise ValueError("preimage-digest")
+     received.append({"path":path,"blob":oid,"bytes":size,"sha256":sha})
+-pathlib.Path(out).write_text(json.dumps({"base":base,"received":received,"lazyFetchingEnabled":False},indent=2)+"\n")
++pathlib.Path(out).write_text(json.dumps({"base":base,"received":received,"lazyFetchingEnabled":False,
++    "preimagesSha256":hashlib.sha256(json.dumps(rows,sort_keys=True,separators=(",",":")).encode()).hexdigest()},indent=2)+"\n")
+ PREIMAGES
+ stage=prepush
+ remote_is "$BOOTSTRAP"
+@@ -66,12 +69,12 @@
+ HOOK
+ chmod 700 "$TMPDIR/push-hooks/pre-push"
+ stage=push
+-EXPECTED_NEW="$imported" EXPECTED_OLD="$BOOTSTRAP" EXPECTED_REF="$REF" git -c core.hooksPath="$TMPDIR/push-hooks" -c push.followTags=false push --porcelain origin "$imported:$REF" 2>&1 | tee "$LOGS/push.log"
++EXPECTED_NEW="$imported" EXPECTED_OLD="$BOOTSTRAP" EXPECTED_REF="$REF" timeout --signal=TERM --kill-after=5s 180s git -c core.hooksPath="$TMPDIR/push-hooks" -c push.followTags=false push --porcelain origin "$imported:$REF" 2>&1 | tee "$LOGS/push.log"
+ stage=readback
+ remote_is "$imported"
+-python - "$LOGS/imported.json" "$BOOTSTRAP" "$SOURCE" "$TREE" "$imported" "$import_tree" <<'RESULT'
++python - "$LOGS/imported.json" "$BUNDLE_STAGE" "$BOOTSTRAP" "$SOURCE" "$TREE" "$imported" "$import_tree" <<'RESULT'
+ import json,pathlib,sys
+-out,bootstrap,source,tree,commit,import_tree=sys.argv[1:]
+-pathlib.Path(out).write_text(json.dumps({"verdict":"PUBLIC_SOURCE_IMPORTED_FINALIZATION_PENDING","branch":"pro/successor-r003f-20261129","parents":[bootstrap,source],"sourceTree":tree,"importCommit":commit,"importTree":import_tree},indent=2)+"\n")
++out,bundle_stage,bootstrap,source,tree,commit,import_tree=sys.argv[1:]
++pathlib.Path(out).write_text(json.dumps({"verdict":"PUBLIC_SOURCE_IMPORTED_FINALIZATION_PENDING","branch":"pro/successor-r003f-20261129","bundleStage":bundle_stage,"parents":[bootstrap,source],"sourceTree":tree,"importCommit":commit,"importTree":import_tree},indent=2)+"\n")
+ RESULT
+ stage=imported
