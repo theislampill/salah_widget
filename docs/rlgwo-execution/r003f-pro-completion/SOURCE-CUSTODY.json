@@ -1,0 +1,243 @@
+{
+  "schema": "r003f-source-custody/1",
+  "preparedOn": "2026-11-29",
+  "recordKind": "historical source transport and source-finalization custody",
+  "branch": "pro/successor-r003f-20261129",
+  "scope": "This records the source-finalization step and prior review/transport history, not the current head after any later successor increment.",
+  "source": {
+    "commit": "4386670fbcb72b399f8e108cf574940faf45da14",
+    "commitUrl": "https://github.com/theislampill/salah_widget/commit/4386670fbcb72b399f8e108cf574940faf45da14",
+    "tree": "adc4c432493563be3f160daee35b1c74ae88cc17",
+    "soleParent": "b706f090feab1ef0f36fbc0a66fc7d2a50046157",
+    "baseTree": "3b30066a81c7d89f92e5be74409d408e91bf3152",
+    "pathCount": 20,
+    "canonicalRowsSha256": "b75a0169d9baf5391ce89742fc4a6095f0d831a046fbed01de20659fbcec45cb",
+    "bundleBytes": 61690,
+    "bundleSha256": "2ed80fb6bb736652432bb15f77743aeac17ae97c66ea23edb5a4bca77b7de5cf",
+    "packedSourceMinusBaseObjects": 30
+  },
+  "history": [
+    {
+      "stage": "first-hosted-attempt",
+      "runId": 46242627665,
+      "attempt": 1,
+      "runUrl": "https://github.com/theislampill/salah_widget/actions/runs/46242627665",
+      "head": "107c16dd5d2cab6ea373c5726041df06d0a3d2ee",
+      "verdict": "FAIL_SOURCE_IMPORT",
+      "boundedSmoke": "PASS",
+      "failureStage": "push",
+      "finding": "HOST-01: outgoing pack needed an absent public old-document blob while lazy fetching was disabled.",
+      "publishedImportObserved": false,
+      "report": "custody-hosted-review.md",
+      "originalReportSha256": "a7244a7692d489a559efa7335e79f3bdab1664b7f3b7e07eb477d6b63ba3fc67"
+    },
+    {
+      "stage": "unpublished-recovery-v1",
+      "verdict": "GAP-REVISE",
+      "published": false,
+      "finding": "REC-01: exact preimage fetch failed negotiating through a partial repository with existing bootstrap HEAD.",
+      "report": "custody-recovery-review.md",
+      "originalReportSha256": "4757d48eaf1d92afadf3e45271105779885b967e2ba41fddb01af15568049c49"
+    },
+    {
+      "stage": "frozen-recovery-v2-review",
+      "verdict": "PASS_FOR_EXACT_FROZEN_PACKET",
+      "report": "custody-recovery-v2-review.md",
+      "originalReportSha256": "95a6ee96fffc7d1b362be8187c695557faefcec31fa8e3be1fa99244c824edb8"
+    },
+    {
+      "stage": "actual-recovery-run",
+      "runId": 46253339393,
+      "attempt": 1,
+      "runUrl": "https://github.com/theislampill/salah_widget/actions/runs/46253339393",
+      "head": "0b698fa3c89382165437b328aeb54802dba1bfe6",
+      "headUrl": "https://github.com/theislampill/salah_widget/commit/0b698fa3c89382165437b328aeb54802dba1bfe6",
+      "verdict": "PASS_ACTUAL_RECOVERY_SOURCE_TRANSPORT",
+      "runConclusion": "success",
+      "report": "custody-recovery-hosted-review.md",
+      "originalReportSha256": "ea3e6b2dab591bf76cd7a3ba37641f669df0d8c79b4f9a732a22b1e55a3d622b"
+    }
+  ],
+  "actualImport": {
+    "commit": "f7bb69c35393a5c6804dfc4ab5ccc97574fc2232",
+    "commitUrl": "https://github.com/theislampill/salah_widget/commit/f7bb69c35393a5c6804dfc4ab5ccc97574fc2232",
+    "tree": "ce80f884b76ab8517da53406b6a37b724aa8dffe",
+    "orderedParents": [
+      "0b698fa3c89382165437b328aeb54802dba1bfe6",
+      "4386670fbcb72b399f8e108cf574940faf45da14"
+    ],
+    "wholeGithubTree": "64eee763c8f882c3a7e7d2ef7607418680d0c59d",
+    "jobVerdict": "PUBLIC_SOURCE_IMPORTED_FINALIZATION_PENDING",
+    "status": {
+      "exit": 0,
+      "stage": "imported"
+    },
+    "evidenceBasis": "Independent hosted receipt binds downloaded artifacts, exact scripts, metadata/closure and API/native Git ref readbacks."
+  },
+  "sourceFinalization": {
+    "commit": "eb953d51ee882bd6d749a01d62bf146a96a80456",
+    "commitUrl": "https://github.com/theislampill/salah_widget/commit/eb953d51ee882bd6d749a01d62bf146a96a80456",
+    "tree": "adc4c432493563be3f160daee35b1c74ae88cc17",
+    "soleParent": "f7bb69c35393a5c6804dfc4ab5ccc97574fc2232",
+    "exactChangesFromImport": [
+      {
+        "status": "D",
+        "path": ".github/r003f-successor-public-source.bundle.b64"
+      },
+      {
+        "status": "D",
+        "path": ".github/workflows/r003f-successor-source-custody.yml"
+      }
+    ],
+    "transportFilesAbsent": true,
+    "evidenceBasis": "R003F successor executor explicitly reported successful connected-app publication and its independent API/native Git commit, tree, parent, exact-two-deletion and ref readbacks in the preparation commission. The transcription preparer did not perform a new finalization verification.",
+    "historicalStepNotCurrentHeadClaim": true
+  },
+  "actualRecoverySmoke": {
+    "composition": {
+      "tests": 34,
+      "pass": 34,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "transport": {
+      "tests": 12,
+      "pass": 12,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "builds": [
+      {
+        "pass": 1,
+        "written": 0,
+        "removed": 0,
+        "unchanged": 117,
+        "indexSha256": "914335e18b9a9e639cf070b15e45f7c740f56ee3b96e1c3805fdc825bb24ade2",
+        "inventorySha256": "ebc376b9660a429c8f5c30c87f45b21e429dd40cf3e1e06a1e962e874d5a31e3"
+      },
+      {
+        "pass": 2,
+        "written": 0,
+        "removed": 0,
+        "unchanged": 117,
+        "indexSha256": "914335e18b9a9e639cf070b15e45f7c740f56ee3b96e1c3805fdc825bb24ade2",
+        "inventorySha256": "ebc376b9660a429c8f5c30c87f45b21e429dd40cf3e1e06a1e962e874d5a31e3"
+      }
+    ],
+    "v1": "PASS: frozen V1 payload and anchored manifest",
+    "cleanSourceChecks": 6,
+    "cleanSourceBasis": "exact fail-fast main script plus exit=0 at smoke-complete; no separate runner-filesystem snapshot",
+    "status": {
+      "exit": 0,
+      "stage": "smoke-complete"
+    }
+  },
+  "preimages": {
+    "count": 3,
+    "totalBytes": 31850,
+    "base": "b706f090feab1ef0f36fbc0a66fc7d2a50046157",
+    "received": [
+      {
+        "path": "docs/rlgwo-execution/r003f-pro-completion/REQUIREMENTS.md",
+        "blob": "2b5a4b5d64fcc31ad9a3ff26417e5370c6e70048",
+        "bytes": 11150,
+        "sha256": "2e632fb227bfafa4023078810844fa9ecdc9c9e579adf2e90f4e79a33640fb40"
+      },
+      {
+        "path": "docs/rlgwo-execution/r003f-pro-completion/STATUS.md",
+        "blob": "36a094c3d9e96f68bfdac9ed873abbf33576dd69",
+        "bytes": 11466,
+        "sha256": "4fa3fdcfc68231463abb244d5d0c0c53e9cee78062451d6477a3b28a0b4f5332"
+      },
+      {
+        "path": "docs/rlgwo-execution/r003f-pro-completion/SUCCESSOR-PLAN.md",
+        "blob": "3be1430b40e63b1132aad449a4da78ac310828ea",
+        "bytes": 9234,
+        "sha256": "dd54d7f42e497a0d38558a727909eb5e95b20edcb90dbb49709870c23e7d2e60"
+      }
+    ],
+    "lazyFetchingEnabled": false,
+    "fetchNegotiationAlgorithm": "noop",
+    "commandLocalConfiguration": true
+  },
+  "artifactBindings": [
+    {
+      "phase": "first-failed-run",
+      "runId": 46242627665,
+      "attempt": 1,
+      "artifactId": 15302685924,
+      "name": "r003f-successor-smoke-107c16dd5d2cab6ea373c5726041df06d0a3d2ee-1",
+      "bytes": 7273,
+      "sha256": "8d6958c2a559fde0e297147d8fdb45f4ebf20be7dc5db7ba0fa743f1911211f3",
+      "runUrl": "https://github.com/theislampill/salah_widget/actions/runs/46242627665"
+    },
+    {
+      "phase": "first-failed-run",
+      "runId": 46242627665,
+      "attempt": 1,
+      "artifactId": 15302537805,
+      "name": "r003f-successor-import-107c16dd5d2cab6ea373c5726041df06d0a3d2ee-1",
+      "bytes": 4522,
+      "sha256": "188b5ce1d7a8114c5d3e15f69bf91bf01cdd5e566d9eae0ebff631c7fe617bf3",
+      "runUrl": "https://github.com/theislampill/salah_widget/actions/runs/46242627665"
+    },
+    {
+      "phase": "successful-recovery-run",
+      "runId": 46253339393,
+      "attempt": 1,
+      "artifactId": 15306369080,
+      "name": "r003f-successor-import-0b698fa3c89382165437b328aeb54802dba1bfe6-1",
+      "bytes": 5788,
+      "sha256": "11fb8f556371ed2e84eee2016065bbdda72e434d2505a721762a28b7b040ff9b",
+      "runUrl": "https://github.com/theislampill/salah_widget/actions/runs/46253339393"
+    },
+    {
+      "phase": "successful-recovery-run",
+      "runId": 46253339393,
+      "attempt": 1,
+      "artifactId": 15306094727,
+      "name": "r003f-successor-smoke-0b698fa3c89382165437b328aeb54802dba1bfe6-1",
+      "bytes": 7287,
+      "sha256": "74ae08a5604302313827e4530e3c2fae8a6d2cc2855fd040ae2a3ce1ca20697d",
+      "runUrl": "https://github.com/theislampill/salah_widget/actions/runs/46253339393"
+    }
+  ],
+  "originalBranches": {
+    "status": "UNCHANGED_PER_R003F_SUCCESSOR_EXECUTOR_LATEST_READBACK",
+    "evidenceBasis": "R003F successor executor latest readback supplied with this preparation commission; no new branch verification by the transcription preparer.",
+    "perpetualLockClaim": false
+  },
+  "separateFutureCI3": {
+    "status": "SEPARATE_FUTURE_INCREMENT",
+    "paths": [
+      ".github/workflows/qualification.yml",
+      "tests/test_r002a_qualification.py",
+      "docs/state-contracts/R002A.md"
+    ],
+    "priorReview": "Static-source PASS recorded in moon-admission-review.md; the three reviewed CI edits are excluded from the twenty-path source increment and are not included in the source-finalization tree.",
+    "fullHostedGateRunClaim": false
+  },
+  "scopeClaims": {
+    "fullHostedQualification": false,
+    "actualA2ParentIntegration": false,
+    "nativeRendering": false,
+    "physicalOrExperientialAcceptance": false,
+    "ownerAcceptance": false,
+    "deploymentOrClosure": false
+  },
+  "publicReviewTranscriptions": {
+    "manifestPath": "docs/state-contracts/evidence/R003F/successor-20261129/reviews/TRANSCRIPTION-MANIFEST.json",
+    "count": 14,
+    "newIndependentApproval": false,
+    "originalByteIdentityClaim": false,
+    "originalAndPublicHashesInManifest": true
+  },
+  "publicationOfThisPacket": {
+    "status": "PREPARED_CANDIDATE_REQUIRES_ROOT_AND_SEPARATE_PUBLIC_SCOPE_VALIDATION",
+    "noPublicationPerformedByPreparer": true
+  }
+}
