@@ -9,7 +9,7 @@ try {
   if (error.code !== 'MODULE_NOT_FOUND') throw error;
 }
 
-const SUPERVISOR = '68dbadbc9acd36ffc1b191e156fb090109a747ed088a0c9dfa42e9fb8fbeaa2d';
+const SUPERVISOR = '7acf335ed825b583bd5a761174cfaa7ee406deabb35356ff9a3ad539723b1a37';
 const hash = character => character.repeat(64);
 const copy = value => structuredClone(value);
 const file = (path, character, bytes = 32) => ({path, bytes, sha256: hash(character)});
@@ -140,6 +140,535 @@ function rejected(result, path) {
   assert(result.errors.some(error => error.path.includes(path)),
     'expected diagnostic containing ' + path + '; got ' + JSON.stringify(result.errors));
 }
+
+// Synthetic lifecycle facts only: no server, browser, request or socket exists.
+// One live socket/context is shared across two separately closed pages.
+function heldFixture() {
+  const input = fixture();
+  const {expected, receipt, witnesses} = input;
+  expected.source.files.push(file('moon/assets/dem.bin.gz', '0', 120),
+    file('moon/assets/colour.bin.gz', '1', 240));
+  receipt.sourceAfter = copy(expected.source);
+  witnesses.heldResponses = file('/output/caller/held-responses.jsonl', '2', 4096);
+  receipt.cleanup.witnesses = copy(witnesses);
+  let ordinal = 0;
+  const mark = () => ({ordinal: ++ordinal, monotonicMs: 10000 + ordinal * 10});
+  const server = {schema: 'r0040-held-server-terminal/1', serverId: 'fixture-server',
+    events: [{kind: 'server-listening', at: mark(), origin: 'http://127.0.0.1:8123'}]};
+  expected.documents.forEach((document, index) => {
+    document.holdPolicy = {schema: 'r0040-initial-moon-hold-policy/1', tier: 'initial',
+      serverId: 'fixture-server', contextId: 'shared-context', pageId: 'page-' + index,
+      closeMethod: 'page.close'};
+    const observed = receipt.documents[index];
+    observed.source = copy(expected.source);
+    const events = [], states = [];
+    for (const [asset, character] of [['dem', '0'], ['colour', '1']]) {
+      const route = {id: 'moon-' + asset, attempts: 1,
+        url: 'http://127.0.0.1:8123/moon/assets/' + asset + '.bin.gz',
+        method: 'GET', resourceType: 'fetch', disposition: 'hold',
+        sourcePath: 'moon/assets/' + asset + '.bin.gz', intendedSourceSha256: hash(character)};
+      document.routes.push(route);
+      const {id, attempts, ...fields} = route;
+      const requestId = id, responseId = 'response-' + index + '-' + asset, socketId = 'shared-socket';
+      observed.document.requests.push({requestId, routeId: id, ...copy(fields)});
+      events.push({kind: 'browser-request', at: mark(), requestId},
+        {kind: 'route-continue-returned', at: mark(), requestId});
+      if (index === 0 && asset === 'dem')
+        server.events.push({kind: 'held-socket-observed', at: mark(), socketId});
+      events.push({kind: 'server-hold', at: mark(), requestId, responseId, socketId,
+        method: 'GET', requestTarget: '/moon/assets/' + asset + '.bin.gz'});
+      states.push({requestId, responseId, socketId, headersSent: false,
+        bodyBytesSubmitted: 0, writableEnded: false, writableFinished: false, responseClosed: false});
+    }
+    const checkpoint = {at: mark(), responses: copy(states),
+      pendingBrowserRequestIds: states.map(state => state.requestId),
+      pendingServerResponseIds: states.map(state => state.responseId)};
+    observed.observedMonotonicMs = checkpoint.at.monotonicMs;
+    events.push({kind: 'page-close-requested', at: mark(), closeMethod: 'page.close'},
+      {kind: 'page-close-observed', at: mark(), pageId: document.holdPolicy.pageId},
+      {kind: 'close-call-fulfilled', at: mark(), closeMethod: 'page.close'},
+      {kind: 'fixture-release-called', at: mark(), responseIds: states.map(state => state.responseId)});
+    for (const state of states) events.push({kind: 'response-destroy-called', at: mark(),
+      responseId: state.responseId, destroyedBefore: false, closedBefore: false});
+    events.push({kind: 'fixture-release-returned', at: mark()});
+    for (const state of states) events.push(
+      {kind: 'browser-request-failed', at: mark(), requestId: state.requestId},
+      {kind: 'server-response-close', at: mark(), responseId: state.responseId,
+        headersSent: false, bodyBytesSubmitted: 0, writableEnded: false, writableFinished: false});
+    observed.document.holdLifecycle = {schema: 'r0040-held-document-lifecycle/1',
+      serverId: 'fixture-server', contextId: 'shared-context', pageId: document.holdPolicy.pageId,
+      checkpoint, events, finalCheckpoint: {at: mark(),
+        pendingBrowserRequestIds: [], pendingServerResponseIds: []}};
+  });
+  server.events.push({kind: 'final-release-called', at: mark(), responseIds: []},
+    {kind: 'final-release-returned', at: mark()},
+    {kind: 'server-close-called', at: mark()},
+    {kind: 'socket-close', at: mark(), socketId: 'shared-socket', hadError: false},
+    {kind: 'server-close-callback', at: mark(), ok: true});
+  server.finalCheckpoint = {at: mark(), pendingServerResponseIds: [], openHeldSocketIds: []};
+  receipt.heldServer = server;
+  receipt.finishedMonotonicMs = server.finalCheckpoint.at.monotonicMs + 1;
+  return input;
+}
+
+test('literal named Moon holds validate original pending snapshots and separately timed cleanup', () => {
+  const input = heldFixture(), before = copy(input);
+  for (const result of [gate(input), terminal(input)]) {
+    assert.equal(result.admitted, true, JSON.stringify(result.errors));
+    assert.equal(result.prototypeOnly, true);
+    for (const field of ['runtimeAdmitted', 'nativeQualified', 'physicalDisplayQualified', 'humanAccepted'])
+      assert.equal(result[field], false);
+  }
+  assert.equal(gate(input).continueToNextDocument, true);
+  assert.equal(terminal(input).continueToNextDocument, false);
+  for (const document of input.receipt.documents) {
+    for (const request of document.document.requests.filter(item => item.disposition === 'hold'))
+      for (const field of ['responseStatus', 'responseMime', 'bodySha256'])
+        assert.equal(Object.hasOwn(request, field), false);
+    assert.equal(document.document.holdLifecycle.checkpoint.responses[0].responseClosed, false);
+  }
+  assert.deepEqual(input, before);
+});
+
+// Arrange synthetic callback variations; production validation never retimes
+// or normalizes its input. Fractional temporary sort positions do not reach it.
+function retimeHeld(input, sameMillisecond = false) {
+  const arrays = [input.receipt.heldServer.events];
+  const marks = [input.receipt.heldServer.finalCheckpoint.at];
+  for (const observed of input.receipt.documents) {
+    const life = observed.document.holdLifecycle;
+    if (!life) continue;
+    arrays.push(life.events);
+    marks.push(life.checkpoint.at, life.finalCheckpoint.at);
+  }
+  for (const events of arrays) {
+    events.sort((a, b) => a.at.ordinal - b.at.ordinal);
+    marks.push(...events.map(event => event.at));
+  }
+  marks.sort((a, b) => a.ordinal - b.ordinal);
+  marks.forEach((at, index) => {
+    at.ordinal = index + 1;
+    at.monotonicMs = sameMillisecond ? 11000 : 10000 + (index + 1) * 10;
+  });
+  for (const observed of input.receipt.documents)
+    if (observed.document.holdLifecycle)
+      observed.observedMonotonicMs = observed.document.holdLifecycle.checkpoint.at.monotonicMs;
+  input.receipt.finishedMonotonicMs = marks.at(-1).monotonicMs + 1;
+}
+const firstLife = input => input.first.document.holdLifecycle;
+const eventOf = (life, kind) => life.events.find(event => event.kind === kind);
+function cancelledDuringClose(input) {
+  const life = firstLife(input), close = eventOf(life, 'page-close-requested');
+  life.events.filter(event => ['browser-request-failed', 'server-response-close'].includes(event.kind))
+    .forEach((event, index) => {event.at.ordinal = close.at.ordinal + (index + 1) / 10;});
+  life.events = life.events.filter(event => event.kind !== 'response-destroy-called');
+  eventOf(life, 'fixture-release-called').responseIds = [];
+  retimeHeld(input);
+}
+function assertHeldAccepted(input) {
+  const before = copy(input);
+  for (const result of [gate(input), terminal(input)]) {
+    assert.equal(result.admitted, true, JSON.stringify(result.errors));
+    assert.equal(result.runtimeAdmitted, false);
+  }
+  assert.deepEqual(input, before);
+}
+
+test('held callbacks permit cancellation during close and genuinely empty release membership', () => {
+  const input = heldFixture();
+  cancelledDuringClose(input);
+  assertHeldAccepted(input);
+});
+
+test('destroyed but not yet closed response can receive a no-op without inventing closure', () => {
+  const input = heldFixture();
+  eventOf(firstLife(input), 'response-destroy-called').destroyedBefore = true;
+  assertHeldAccepted(input);
+});
+
+test('actual response close after release entry can precede a later no-op destroy', () => {
+  const input = heldFixture(), life = firstLife(input);
+  eventOf(life, 'server-response-close').at.ordinal = eventOf(life, 'fixture-release-called').at.ordinal + 0.1;
+  Object.assign(eventOf(life, 'response-destroy-called'), {destroyedBefore: true, closedBefore: true});
+  retimeHeld(input);
+  assertHeldAccepted(input);
+});
+
+test('independent callback orders and equal-millisecond marks remain valid', () => {
+  const input = heldFixture(), life = firstLife(input);
+  for (const [left, right] of [['route-continue-returned', 'server-hold'],
+    ['page-close-observed', 'close-call-fulfilled']]) {
+    const a = eventOf(life, left), b = eventOf(life, right);
+    [a.at, b.at] = [b.at, a.at];
+  }
+  // The first socket association must still precede its first server-hold.
+  const association = eventOf(input.receipt.heldServer, 'held-socket-observed');
+  association.at.ordinal = eventOf(life, 'server-hold').at.ordinal - 0.1;
+  retimeHeld(input, true);
+  assertHeldAccepted(input);
+});
+
+test('still-pending initial observation stays intact and cannot authorize page two', () => {
+  const input = heldFixture(), life = firstLife(input);
+  life.events = life.events.filter(event => event.at.ordinal < life.checkpoint.at.ordinal);
+  life.finalCheckpoint.pendingBrowserRequestIds = copy(life.checkpoint.pendingBrowserRequestIds);
+  life.finalCheckpoint.pendingServerResponseIds = copy(life.checkpoint.pendingServerResponseIds);
+  const before = copy(input), result = gate(input);
+  assert.equal(result.schemaValid, true);
+  rejected(result, 'holdLifecycle');
+  assert.deepEqual(input, before);
+});
+
+for (const [label, mutate] of [
+  ['closed response reappears in release entry', input => {
+    cancelledDuringClose(input);
+    const life = firstLife(input), release = eventOf(life, 'fixture-release-called');
+    release.responseIds = life.checkpoint.responses.map(row => row.responseId);
+    for (const [index, responseId] of release.responseIds.entries()) life.events.push({
+      kind: 'response-destroy-called', at: {ordinal: release.at.ordinal + (index + 1) / 10, monotonicMs: 0},
+      responseId, destroyedBefore: true, closedBefore: true});
+    retimeHeld(input);
+  }],
+  ['nonempty actual release falsely reported empty', input => {
+    const life = firstLife(input);
+    eventOf(life, 'fixture-release-called').responseIds = [];
+    life.events = life.events.filter(event => event.kind !== 'response-destroy-called');
+  }],
+  ['response close missing after destroy', input => {
+    const life = firstLife(input), id = eventOf(life, 'server-response-close').responseId;
+    life.events = life.events.filter(event => !(event.kind === 'server-response-close' && event.responseId === id));
+  }],
+  ['browser terminal event missing', input => {
+    const life = firstLife(input), event = eventOf(life, 'browser-request-failed');
+    life.events = life.events.filter(item => item !== event);
+  }],
+  ['release precedes actual page-close observation', input => {
+    const life = firstLife(input);
+    eventOf(life, 'page-close-observed').at.ordinal = eventOf(life, 'fixture-release-returned').at.ordinal + 0.1;
+    retimeHeld(input);
+  }],
+  ['release precedes close-call fulfillment', input => {
+    const life = firstLife(input);
+    eventOf(life, 'close-call-fulfilled').at.ordinal = eventOf(life, 'fixture-release-returned').at.ordinal + 0.1;
+    retimeHeld(input);
+  }],
+  ['response ends before page-close invocation', input => {
+    const life = firstLife(input);
+    eventOf(life, 'server-response-close').at.ordinal = life.checkpoint.at.ordinal + 0.1;
+    retimeHeld(input);
+  }],
+  ['destroy closedBefore contradicts actual close order', input => {
+    eventOf(firstLife(input), 'response-destroy-called').closedBefore = true;
+  }],
+  ['live pending census omits an actual response', input => {firstLife(input).checkpoint.pendingServerResponseIds.pop();}],
+  ['final pending census adds a closed response', input => {
+    firstLife(input).finalCheckpoint.pendingServerResponseIds.push(firstLife(input).checkpoint.responses[0].responseId);
+  }],
+  ['correlated server request target differs', input => {eventOf(firstLife(input), 'server-hold').requestTarget += '?unexpected=1';}],
+  ['unbound server request identity', input => {eventOf(firstLife(input), 'server-hold').requestId = 'unknown';}],
+  ['document final checkpoint precedes required closure', input => {
+    const life = firstLife(input);
+    life.finalCheckpoint.at.ordinal = eventOf(life, 'fixture-release-returned').at.ordinal + 0.1;
+    retimeHeld(input);
+  }],
+  ['negative actual response body is retained', input => {eventOf(firstLife(input), 'server-response-close').bodyBytesSubmitted = 1;}],
+  ['negative actual response headers are retained', input => {eventOf(firstLife(input), 'server-response-close').headersSent = true;}],
+  ['negative browser finished outcome is retained', input => {eventOf(firstLife(input), 'browser-request-failed').kind = 'browser-request-finished';}],
+  ['negative rejected page close is retained', input => {eventOf(firstLife(input), 'close-call-fulfilled').kind = 'close-call-rejected';}],
+]) {
+  test('held lifecycle rejects ' + label + ' without changing evidence', () => {
+    const input = heldFixture(); mutate(input);
+    const before = copy(input);
+    for (const result of [gate(input), terminal(input)]) rejected(result, 'holdLifecycle');
+    assert.deepEqual(input, before);
+  });
+}
+
+test('every held event cardinality and exclusive terminal outcome is checked independently of ordinal uniqueness', () => {
+  for (const kind of Object.keys({
+    'browser-request': 1, 'route-continue-returned': 1, 'server-hold': 1,
+    'browser-request-failed': 1, 'server-response-close': 1, 'page-close-requested': 1,
+    'page-close-observed': 1, 'close-call-fulfilled': 1, 'fixture-release-called': 1,
+    'fixture-release-returned': 1, 'response-destroy-called': 1,
+  })) {
+    const input = heldFixture(), life = firstLife(input), extra = copy(eventOf(life, kind));
+    extra.at.ordinal += 0.1; life.events.push(extra); retimeHeld(input);
+    for (const result of [gate(input), terminal(input)]) rejected(result, 'holdLifecycle');
+  }
+  const input = heldFixture(), life = firstLife(input), extra = copy(eventOf(life, 'browser-request-failed'));
+  extra.kind = 'browser-request-finished'; extra.at.ordinal += 0.1;
+  life.events.push(extra); retimeHeld(input);
+  rejected(gate(input), 'holdLifecycle');
+});
+
+test('closed context cannot be reused but a new context after context.close is valid', () => {
+  const input = heldFixture();
+  input.expected.documents[0].holdPolicy.closeMethod = 'context.close';
+  for (const event of firstLife(input).events)
+    if (Object.hasOwn(event, 'closeMethod')) event.closeMethod = 'context.close';
+  assert.equal(gate(input).admitted, true);
+  rejected(terminal(input), 'contextId');
+  input.expected.documents[1].holdPolicy.contextId = 'new-context';
+  input.receipt.documents[1].document.holdLifecycle.contextId = 'new-context';
+  assertHeldAccepted(input);
+});
+
+test('closed socket cannot be reused or re-associated to disguise a new connection', () => {
+  for (const reassociate of [false, true]) {
+    const input = heldFixture(), server = input.receipt.heldServer;
+    eventOf(server, 'socket-close').at.ordinal = firstLife(input).finalCheckpoint.at.ordinal + 0.1;
+    if (reassociate) server.events.push({kind: 'held-socket-observed',
+      at: {ordinal: firstLife(input).finalCheckpoint.at.ordinal + 0.2, monotonicMs: 0}, socketId: 'shared-socket'});
+    retimeHeld(input);
+    rejected(terminal(input), 'events');
+  }
+});
+
+test('fresh socket identity after the previous socket closes preserves actual lifetimes', () => {
+  const input = heldFixture(), server = input.receipt.heldServer, second = input.receipt.documents[1].document.holdLifecycle;
+  eventOf(server, 'socket-close').at.ordinal = firstLife(input).finalCheckpoint.at.ordinal + 0.1;
+  for (const event of second.events) if (Object.hasOwn(event, 'socketId')) event.socketId = 'new-socket';
+  for (const state of second.checkpoint.responses) state.socketId = 'new-socket';
+  server.events.push({kind: 'held-socket-observed',
+    at: {ordinal: eventOf(second, 'server-hold').at.ordinal - 0.1, monotonicMs: 0}, socketId: 'new-socket'},
+  {kind: 'socket-close', at: {ordinal: eventOf(server, 'server-close-callback').at.ordinal - 0.1, monotonicMs: 0},
+    socketId: 'new-socket', hadError: true});
+  retimeHeld(input);
+  assertHeldAccepted(input);
+});
+
+test('response identities cannot be reused across documents despite valid per-document traces', () => {
+  const input = heldFixture();
+  input.receipt = JSON.parse(JSON.stringify(input.receipt).replaceAll('response-1-dem', 'response-0-dem'));
+  input.first = input.receipt.documents[0];
+  assert.equal(gate(input).admitted, true);
+  const result = terminal(input);
+  rejected(result, 'events');
+  assert(result.errors.some(error => error.code === 'RESPONSE_ID_REUSED'));
+});
+
+for (const [label, mutate] of [
+  ['missing actual socket close', input => {
+    input.receipt.heldServer.events = input.receipt.heldServer.events.filter(event => event.kind !== 'socket-close');
+  }],
+  ['missing actual server callback', input => {
+    input.receipt.heldServer.events = input.receipt.heldServer.events.filter(event => event.kind !== 'server-close-callback');
+  }],
+  ['negative server-close callback', input => {eventOf(input.receipt.heldServer, 'server-close-callback').ok = false;}],
+  ['callback after reported server checkpoint', input => {
+    const server = input.receipt.heldServer;
+    eventOf(server, 'server-close-callback').at.ordinal = server.finalCheckpoint.at.ordinal + 0.1;
+    retimeHeld(input);
+  }],
+  ['finish before a retained callback', input => {
+    input.receipt.finishedMonotonicMs = eventOf(input.receipt.heldServer, 'server-close-callback').at.monotonicMs - 1;
+  }],
+  ['terminal open-socket census contradicts close', input => {input.receipt.heldServer.finalCheckpoint.openHeldSocketIds.push('shared-socket');}],
+  ['final release resurrects a closed response', input => {
+    eventOf(input.receipt.heldServer, 'final-release-called').responseIds.push('response-0-dem');
+  }],
+  ['second page lacks real cleanup', input => {
+    input.receipt.documents[1].document.holdLifecycle.events =
+      input.receipt.documents[1].document.holdLifecycle.events.filter(event => event.kind !== 'server-response-close');
+  }],
+]) {
+  test('held terminal rejects ' + label, () => {
+    const input = heldFixture(); mutate(input);
+    const before = copy(input), result = terminal(input);
+    assert.equal(result.admitted, false, JSON.stringify(result));
+    assert.equal(result.continueToNextDocument, false);
+    assert.deepEqual(input, before);
+  });
+}
+
+test('whole-fixture events cannot be duplicated with fresh ordinals', () => {
+  for (const kind of ['server-listening', 'held-socket-observed', 'socket-close', 'final-release-called',
+    'final-release-returned', 'server-close-called', 'server-close-callback']) {
+    const input = heldFixture(), server = input.receipt.heldServer, extra = copy(eventOf(server, kind));
+    extra.at.ordinal += 0.1; server.events.push(extra); retimeHeld(input);
+    rejected(terminal(input), 'heldServer');
+  }
+});
+
+test('hold variants require literal absence, exact named source, initial tier and positive main/CSS sources', () => {
+  const mutations = [
+    input => {input.expected.documents[0].routes.at(-1).responseStatus = null;},
+    input => {input.first.document.requests.at(-1).responseMime = null;},
+    input => {input.first.document.requests.at(-1).bodySha256 = EMPTY_SHA256;},
+    input => {delete input.expected.documents[0].holdPolicy;},
+    input => {input.expected.documents[0].holdPolicy.tier = 'refined';},
+    input => {input.expected.documents[0].routes.at(-1).url += '?undeclared=1';},
+    input => {input.expected.documents[0].routes.at(-1).sourcePath = 'moon/assets/other.bin.gz';},
+    input => {input.expected.documents[0].routes.at(-1).intendedSourceSha256 = hash('3');},
+    input => {input.expected.documents[0].routes.at(-1).resourceType = 'document';},
+    input => {input.expected.documents[0].mainRouteId = input.expected.documents[0].routes.at(-1).id;},
+    input => {input.expected.documents[0].appliedCss[0].routeId = input.expected.documents[0].routes.at(-1).id;},
+    input => {input.first.document.requests.at(-1).disposition = 'abort';},
+    input => {input.first.document.requests.pop();},
+    input => {input.first.document.requests.push({...copy(input.first.document.requests.at(-1)), requestId: 'extra'});},
+    input => {input.expected.documents[0].routes.at(-1).responseStatus = 503;},
+    input => {input.first.document.holdLifecycle.checkpoint.responses = [];},
+  ];
+  for (const mutate of mutations) {
+    const input = heldFixture(); mutate(input);
+    const before = copy(input);
+    for (const result of [gate(input), terminal(input)]) assert.equal(result.admitted, false);
+    assert.deepEqual(input, before);
+  }
+});
+
+test('held transcript is a separate mandatory nonempty independently matched witness', () => {
+  for (const mutate of [
+    input => {delete input.witnesses.heldResponses;},
+    input => {input.witnesses.heldResponses.bytes = 0;},
+    input => {input.witnesses.heldResponses.path = input.witnesses.supervision.path;},
+    input => {input.witnesses.heldResponses.sha256 = hash('3');},
+    input => {delete input.receipt.heldServer;},
+  ]) {
+    const input = heldFixture(); mutate(input);
+    assert.equal(terminal(input).admitted, false);
+  }
+});
+
+test('held transcript cannot reuse the supervision digest even when both inventories assert it', () => {
+  const input = heldFixture();
+  input.witnesses.heldResponses.sha256 = input.witnesses.supervision.sha256;
+  input.receipt.cleanup.witnesses.heldResponses.sha256 = input.witnesses.supervision.sha256;
+  rejected(terminal(input), 'heldResponses');
+});
+
+test('honest typed held negatives retain schema and binding validity without admission', () => {
+  for (const mutate of [
+    input => {eventOf(firstLife(input), 'server-response-close').bodyBytesSubmitted = 1;},
+    input => {eventOf(firstLife(input), 'browser-request-failed').kind = 'browser-request-finished';},
+    input => {eventOf(firstLife(input), 'close-call-fulfilled').kind = 'close-call-rejected';},
+  ]) {
+    const input = heldFixture(); mutate(input);
+    const before = copy(input);
+    for (const result of [gate(input), terminal(input)]) {
+      assert.equal(result.schemaValid, true, JSON.stringify(result.errors));
+      assert.equal(result.contractValid, true, JSON.stringify(result.errors));
+      assert.equal(result.admitted, false);
+    }
+    assert.deepEqual(input, before);
+  }
+});
+
+test('hold continuation and terminal retain strict original acquisition deadlines and source identity', () => {
+  for (const mutate of [
+    input => {firstLife(input).finalCheckpoint.at.monotonicMs = input.expected.supervision.deadlineMonotonicMs;},
+    input => {input.first.document.requests[0].bodySha256 = hash('0');},
+    input => {input.first.source.files.at(-1).sha256 = hash('2');},
+    input => {input.first.supervision.pidFdWitness.browserBound = false;},
+  ]) {
+    const input = heldFixture(); mutate(input);
+    for (const result of [gate(input), terminal(input)]) assert.equal(result.admitted, false);
+  }
+});
+
+test('held arrays retain dense membership, strict types, descriptor refusal and bounded diagnostics', () => {
+  for (const variant of ['hole', 'accessor', 'string-ordinal', 'extra-field', 'boolean-counter']) {
+    const input = heldFixture(), life = firstLife(input);
+    let reads = 0;
+    if (variant === 'hole') {delete life.events[0]; life.events['4294967295'] = null;}
+    if (variant === 'accessor') Object.defineProperty(life.events, '0', {
+      enumerable: true, get() {reads++; throw new Error('must not execute');}});
+    if (variant === 'string-ordinal') life.checkpoint.at.ordinal = String(life.checkpoint.at.ordinal);
+    if (variant === 'extra-field') life.events[0].unobserved = true;
+    if (variant === 'boolean-counter') life.checkpoint.responses[0].bodyBytesSubmitted = false;
+    for (const result of [gate(input), terminal(input)]) {
+      assert.equal(result.schemaValid, false);
+      assert.equal(result.admitted, false);
+      assert(result.errors.length <= 64);
+      assert(result.errors.every(error => error.path.length <= 512));
+    }
+    assert.equal(reads, 0);
+  }
+});
+
+test('a subsequent non-held document cannot precede the held first document final checkpoint', () => {
+  const input = heldFixture(), second = input.receipt.documents[1];
+  input.expected.documents[1].routes = input.expected.documents[1].routes.filter(route => route.disposition !== 'hold');
+  delete input.expected.documents[1].holdPolicy;
+  second.document.requests = second.document.requests.filter(request => request.disposition !== 'hold');
+  delete second.document.holdLifecycle;
+  second.observedMonotonicMs = firstLife(input).checkpoint.at.monotonicMs + 1;
+  const result = terminal(input);
+  rejected(result, 'documents[1].observedMonotonicMs');
+});
+
+function ordinaryDocument(input, index) {
+  const declared = input.expected.documents[index], observed = input.receipt.documents[index];
+  declared.routes = declared.routes.filter(route => route.disposition !== 'hold');
+  delete declared.holdPolicy;
+  observed.document.requests = observed.document.requests.filter(request => request.disposition !== 'hold');
+  delete observed.document.holdLifecycle;
+}
+function ordinaryBetweenHolds() {
+  const input = heldFixture();
+  input.expected.documents.splice(1, 0, copy(input.expected.documents[0]));
+  input.receipt.documents.splice(1, 0, copy(input.receipt.documents[0]));
+  ordinaryDocument(input, 1);
+  input.expected.documents[1].id = input.receipt.documents[1].document.id = 'ordinary-middle';
+  return input;
+}
+
+test('H1 rejects held requests at 24001/24004 preceding the ordinary observation at 24010', () => {
+  const input = heldFixture();
+  ordinaryDocument(input, 0);
+  const second = input.receipt.documents[1], life = second.document.holdLifecycle, server = input.receipt.heldServer;
+  input.first.observedMonotonicMs = 24010;
+  life.events.forEach((event, index) => {event.at.monotonicMs = index < 6 ? 24001 + index : 24021 + index - 6;});
+  second.observedMonotonicMs = life.checkpoint.at.monotonicMs = 24020;
+  life.finalCheckpoint.at.monotonicMs = 24050;
+  server.events.forEach((event, index) => {event.at.monotonicMs = index < 2 ? 24000 : 24060 + index;});
+  server.finalCheckpoint.at.monotonicMs = 24080;
+  input.receipt.finishedMonotonicMs = 24090;
+  assert.deepEqual(life.events.filter(event => event.kind === 'browser-request').map(event => event.at.monotonicMs),
+    [24001, 24004]);
+  const before = copy(input);
+  assert.equal(gate(input).admitted, true);
+  rejected(terminal(input), 'documents[1].document.holdLifecycle');
+  assert.deepEqual(input, before);
+});
+
+test('H1 carries an intervening ordinary boundary between held documents', () => {
+  const input = ordinaryBetweenHolds(), middle = input.receipt.documents[1];
+  const later = input.receipt.documents[2].document.holdLifecycle;
+  middle.observedMonotonicMs = later.checkpoint.at.monotonicMs - 1;
+  const before = copy(input);
+  rejected(terminal(input), 'documents[2].document.holdLifecycle');
+  assert.deepEqual(input, before);
+  middle.observedMonotonicMs = later.events[0].at.monotonicMs;
+  assertHeldAccepted(input);
+});
+
+test('H1 preserves valid ordinary-to-held and held-to-ordinary populations', () => {
+  for (const index of [0, 1]) {
+    const input = heldFixture();
+    ordinaryDocument(input, index);
+    assertHeldAccepted(input);
+  }
+});
+
+test('H1 ordinary predecessor has no invented ordinal and permits same-millisecond held marks', () => {
+  const input = heldFixture();
+  ordinaryDocument(input, 0);
+  retimeHeld(input, true);
+  input.first.observedMonotonicMs = 11000;
+  assertHeldAccepted(input);
+});
+
+test('H1 retains the stronger held-final ordinal boundary across an ordinary document', () => {
+  const input = ordinaryBetweenHolds(), later = input.receipt.documents[2].document.holdLifecycle;
+  later.events[0].at.ordinal = firstLife(input).finalCheckpoint.at.ordinal - 0.1;
+  retimeHeld(input, true);
+  input.receipt.documents[1].observedMonotonicMs = 11000;
+  const result = terminal(input);
+  rejected(result, 'documents[2].document.holdLifecycle.events');
+  assert(result.errors.some(error => error.code === 'HOLD_EVENT_ORDER'
+    && error.path.includes('documents[2].document.holdLifecycle.events')));
+});
 
 for (const engine of ['chromium', 'firefox', 'webkit']) {
   test('exact ' + engine + ' fixture validates only the prototype contract', () => {

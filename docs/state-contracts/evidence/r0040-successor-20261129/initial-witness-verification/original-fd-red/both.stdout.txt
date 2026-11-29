@@ -1,0 +1,18 @@
+sourceSha256=68dbadbc9acd36ffc1b191e156fb090109a747ed088a0c9dfa42e9fb8fbeaa2d
+test_post_open_process_disappears_closes_unretained_fd (__main__.PidFdRetentionControls.test_post_open_process_disappears_closes_unretained_fd) ... FAIL
+test_matching_post_open_identity_transfers_handle_until_tracker_close (__main__.PidFdRetentionControls.test_matching_post_open_identity_transfers_handle_until_tracker_close) ... ok
+
+======================================================================
+FAIL: test_post_open_process_disappears_closes_unretained_fd (__main__.PidFdRetentionControls.test_post_open_process_disappears_closes_unretained_fd)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/03904059ffe0/receiving/supervisor-fd-leak-red/probe_retention.py", line 64, in test_post_open_process_disappears_closes_unretained_fd
+    close_fd.assert_called_once_with(SENTINEL_FD)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/mock.py", line 960, in assert_called_once_with
+    raise AssertionError(msg)
+AssertionError: Expected 'close' to be called once. Called 0 times.
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.002s
+
+FAILED (failures=1)

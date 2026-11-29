@@ -3,7 +3,7 @@
 // Pure prototype contract validation. This file performs no I/O, imports no
 // caller code, launches nothing, and authenticates no runtime witness.
 const {isProxy} = require('node:util').types;
-const SUPERVISOR_SHA256 = '68dbadbc9acd36ffc1b191e156fb090109a747ed088a0c9dfa42e9fb8fbeaa2d';
+const SUPERVISOR_SHA256 = '7acf335ed825b583bd5a761174cfaa7ee406deabb35356ff9a3ad539723b1a37';
 const EMPTY_SHA256 = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
 const SHA256 = /^[0-9a-f]{64}$/;
 const GIT_ID = /^[0-9a-f]{40}$/;
@@ -35,6 +35,7 @@ function equal(left, right) {
 
 function validator(stage) {
   const errors = [];
+  const holdRecords = [];
   const inspection = {nodes: 0, exhausted: false};
   let diagnosticsTruncated = false, diagnosticLimitReached = false;
   const add = (kind, path, code) => {
@@ -224,10 +225,16 @@ function validator(stage) {
       unique([value.supervisorPid, value.driver.pid, value.browser.pid], path + '.processIds');
     }
   }
-  const routeFields = ['url', 'method', 'resourceType', 'disposition', 'sourcePath',
+  const servedRouteFields = ['url', 'method', 'resourceType', 'disposition', 'sourcePath',
     'bodySha256', 'responseMime', 'responseStatus'];
+  const heldRouteFields = ['url', 'method', 'resourceType', 'disposition', 'sourcePath', 'intendedSourceSha256'];
+  const routeFields = value => value && value.disposition === 'hold' ? heldRouteFields : servedRouteFields;
+  const hasHolds = document => Boolean(document && Array.isArray(document.routes)
+    && document.routes.some(item => item && item.disposition === 'hold'));
+  const holdsIn = expected => Boolean(expected && Array.isArray(expected.documents) && expected.documents.some(hasHolds));
   function route(value, path, expected) {
-    if (!keys(value, expected ? ['id', 'attempts', ...routeFields] : ['requestId', 'routeId', ...routeFields], path)) return;
+    const fields = routeFields(value);
+    if (!keys(value, expected ? ['id', 'attempts', ...fields] : ['requestId', 'routeId', ...fields], path)) return;
     if (expected) {
       string(value.id, path + '.id');
       check(value.attempts, v => Number.isSafeInteger(v) && v > 0, path + '.attempts');
@@ -235,8 +242,12 @@ function validator(stage) {
     check(value.url, isUrl, path + '.url');
     check(value.method, v => typeof v === 'string' && /^[A-Z]+$/.test(v), path + '.method');
     check(value.resourceType, v => TYPES.includes(v), path + '.resourceType');
-    check(value.disposition, v => ['serve', 'abort'].includes(v), path + '.disposition');
-    if (value.disposition === 'abort') {
+    check(value.disposition, v => ['serve', 'abort', 'hold'].includes(v), path + '.disposition');
+    if (value.disposition === 'hold') {
+      literal(value.method, 'GET', path + '.method');
+      check(value.sourcePath, v => isPath(v, false), path + '.sourcePath');
+      hash(value.intendedSourceSha256, path + '.intendedSourceSha256');
+    } else if (value.disposition === 'abort') {
       for (const field of ['sourcePath', 'bodySha256', 'responseMime', 'responseStatus']) literal(value[field], null, path + '.' + field);
     } else {
       check(value.sourcePath, v => isPath(v, false), path + '.sourcePath');
@@ -273,11 +284,13 @@ function validator(stage) {
     });
   }
   function documentExpectation(value, path, expected) {
-    if (!keys(value, ['id', 'url', 'mainRouteId', 'routes', 'appliedCss'], path)) return;
+    const held = hasHolds(value);
+    if (!keys(value, ['id', 'url', 'mainRouteId', 'routes', 'appliedCss', ...(held ? ['holdPolicy'] : [])], path)) return;
     string(value.id, path + '.id'); check(value.url, v => isUrl(v, true), path + '.url');
     string(value.mainRouteId, path + '.mainRouteId');
     array(value.routes, path + '.routes', 1, (v, p) => route(v, p, true));
     array(value.appliedCss, path + '.appliedCss', expected.purpose === 'product' ? 1 : 0, (v, p) => css(v, p, true));
+    if (held) holdPolicy(value.holdPolicy, path + '.holdPolicy');
     if (errors.some(error => error.kind === 'schema')) return;
     unique(value.routes.map(item => item.id), path + '.routes');
     unique(value.routes.map(item => [item.url, item.method, item.resourceType].join('\0')), path + '.routes');
@@ -291,6 +304,17 @@ function validator(stage) {
         && sourceFile && sourceFile.bytes === 0 && sourceFile.sha256 === EMPTY_SHA256
         && declared.bodySha256 === EMPTY_SHA256,
       path + '.routes.' + declared.id + '.responseStatus', 'HEALTH_EMPTY_404_REQUIRED');
+    }
+    for (const declared of value.routes) if (declared.disposition === 'hold') {
+      const url = new URL(declared.url), mainUrl = new URL(value.url);
+      const sourceFile = expected.source.files.find(item => item.path === declared.sourcePath);
+      requireValue(['moon/assets/dem.bin.gz', 'moon/assets/colour.bin.gz'].includes(declared.sourcePath)
+        && url.pathname === '/' + declared.sourcePath && url.origin === mainUrl.origin
+        && url.protocol === 'http:' && url.hostname === '127.0.0.1'
+        && declared.id !== value.mainRouteId && declared.resourceType !== 'document',
+      path + '.routes.' + declared.id, 'NAMED_INITIAL_MOON_HOLD_REQUIRED');
+      requireValue(Boolean(sourceFile), path + '.routes', 'SOURCE_NOT_IN_INVENTORY');
+      if (sourceFile) match(declared.intendedSourceSha256, sourceFile.sha256, path + '.routes', 'schema');
     }
     const main = value.routes.find(item => item.id === value.mainRouteId);
     requireValue(Boolean(main) && main.resourceType === 'document' && main.disposition === 'serve'
@@ -317,6 +341,14 @@ function validator(stage) {
     array(value.documents, path + '.documents', 1, (v, p) => documentExpectation(v, p, value));
     if (errors.some(error => error.kind === 'schema')) return;
     unique(value.documents.map(item => item.id), path + '.documents');
+    const held = value.documents.filter(hasHolds);
+    if (held.length) {
+      unique(held.map(item => item.holdPolicy.pageId), path + '.documents.holdPolicy.pageId');
+      for (const document of held) {
+        match(document.holdPolicy.serverId, held[0].holdPolicy.serverId, path + '.documents.holdPolicy.serverId', 'schema');
+        match(new URL(document.url).origin, new URL(held[0].url).origin, path + '.documents.holdPolicy.origin', 'schema');
+      }
+    }
     match(value.supervision.driver.executable, value.caller.node.path, path + '.supervision.driver.executable', 'schema');
     match(value.supervision.browser.executable, value.caller.browser.path, path + '.supervision.browser.executable', 'schema');
     if (value.authority) requireValue(value.authority.clockId !== value.supervision.clockId, path + '.authority.clockId', 'DISTINCT_CLOCKS_REQUIRED');
@@ -347,7 +379,8 @@ function validator(stage) {
         || (eligible && expected.authority.sourceAllowsPrecipitation),
       path + '.authority.precipitationPermitted', 'PRECIPITATION_WITHOUT_AUTHORITY', 'observation');
     }
-    if (!keys(value.document, ['id', 'url', 'requests', 'appliedCss'], path + '.document')) return;
+    if (!keys(value.document, ['id', 'url', 'requests', 'appliedCss',
+      ...(hasHolds(document) ? ['holdLifecycle'] : [])], path + '.document')) return;
     string(value.document.id, path + '.document.id'); check(value.document.url, v => isUrl(v, true), path + '.document.url');
     match(value.document.id, document.id, path + '.document.id');
     match(value.document.url, document.url, path + '.document.url');
@@ -360,7 +393,7 @@ function validator(stage) {
       const declared = document.routes.find(item => item.id === request.routeId);
       if (!declared) { add('binding', path + '.document.requests', 'UNDECLARED_REQUEST_ATTEMPT'); continue; }
       counts.set(declared.id, counts.get(declared.id) + 1);
-      for (const field of routeFields) match(request[field], declared[field], path + '.document.requests.' + field);
+      for (const field of routeFields(declared)) match(request[field], declared[field], path + '.document.requests.' + field);
     }
     for (const declared of document.routes)
       match(counts.get(declared.id), declared.attempts, path + '.document.requests.' + declared.id + '.attempts');
@@ -372,12 +405,357 @@ function validator(stage) {
         match(sheet[field], declared[field], path + '.document.appliedCss.' + field);
     }
     match(value.document.appliedCss, document.appliedCss, path + '.document.appliedCss', 'observation');
+    if (hasHolds(document)) heldDocument(value.document.holdLifecycle, value, expected, document,
+      path + '.document.holdLifecycle');
   }
-  function witnesses(value, path) {
-    if (!keys(value, ['supervision', 'lease', 'lockTerminal'], path)) return;
-    for (const role of ['supervision', 'lease', 'lockTerminal']) file(value[role], path + '.' + role, true, true);
-    if (!errors.some(error => error.kind === 'schema'))
+  function holdPolicy(value, path) {
+    if (!keys(value, ['schema', 'tier', 'serverId', 'contextId', 'pageId', 'closeMethod'], path)) return;
+    literal(value.schema, 'r0040-initial-moon-hold-policy/1', path + '.schema');
+    literal(value.tier, 'initial', path + '.tier');
+    for (const field of ['serverId', 'contextId', 'pageId']) string(value[field], path + '.' + field);
+    check(value.closeMethod, v => ['page.close', 'context.close'].includes(v), path + '.closeMethod');
+  }
+  function ids(value, path) {
+    if (array(value, path, 0, string)) unique(value, path);
+  }
+  function mark(value, path, expected) {
+    if (!keys(value, ['ordinal', 'monotonicMs'], path)) return;
+    check(value.ordinal, v => isInteger(v) && v > 0, path + '.ordinal');
+    integer(value.monotonicMs, path + '.monotonicMs');
+    requireValue(value.monotonicMs >= expected.supervision.startedMonotonicMs
+      && value.monotonicMs < expected.supervision.deadlineMonotonicMs,
+    path, 'OUTSIDE_ACQUISITION_DEADLINE', 'binding');
+  }
+  function responseState(value, path, closed = false) {
+    for (const field of ['headersSent', 'writableEnded', 'writableFinished', ...(closed ? ['responseClosed'] : [])])
+      bool(value[field], path + '.' + field);
+    integer(value.bodyBytesSubmitted, path + '.bodyBytesSubmitted');
+  }
+  function noResponse(value, path, closed = false) {
+    for (const field of ['headersSent', 'writableEnded', 'writableFinished', ...(closed ? ['responseClosed'] : [])])
+      match(value[field], false, path + '.' + field, 'observation');
+    match(value.bodyBytesSubmitted, 0, path + '.bodyBytesSubmitted', 'observation');
+  }
+  const documentEvents = {
+    'browser-request': ['requestId'],
+    'route-continue-returned': ['requestId'],
+    'server-hold': ['requestId', 'responseId', 'socketId', 'method', 'requestTarget'],
+    'browser-request-failed': ['requestId'],
+    'browser-request-finished': ['requestId'],
+    'page-close-requested': ['closeMethod'],
+    'page-close-observed': ['pageId'],
+    'close-call-fulfilled': ['closeMethod'],
+    'close-call-rejected': ['closeMethod'],
+    'fixture-release-called': ['responseIds'],
+    'response-destroy-called': ['responseId', 'destroyedBefore', 'closedBefore'],
+    'fixture-release-returned': [],
+    'server-response-close': ['responseId', 'headersSent', 'bodyBytesSubmitted', 'writableEnded', 'writableFinished'],
+  };
+  const serverEvents = {
+    'server-listening': ['origin'],
+    'held-socket-observed': ['socketId'],
+    'socket-close': ['socketId', 'hadError'],
+    'final-release-called': ['responseIds'],
+    'response-destroy-called': ['responseId', 'destroyedBefore', 'closedBefore'],
+    'final-release-returned': [],
+    'server-close-called': [],
+    'server-close-callback': ['ok'],
+  };
+  function holdEvent(value, path, expected, server = false) {
+    const vocabulary = server ? serverEvents : documentEvents;
+    if (!value || !Object.hasOwn(vocabulary, value.kind)) return add('schema', path, 'UNKNOWN_HOLD_EVENT');
+    const fields = vocabulary[value.kind];
+    if (!keys(value, ['kind', 'at', ...fields], path)) return;
+    mark(value.at, path + '.at', expected);
+    for (const field of fields) {
+      if (field === 'responseIds') ids(value[field], path + '.' + field);
+      else if (field === 'bodyBytesSubmitted') integer(value[field], path + '.' + field);
+      else if (['headersSent', 'writableEnded', 'writableFinished', 'destroyedBefore', 'closedBefore', 'hadError', 'ok'].includes(field))
+        bool(value[field], path + '.' + field);
+      else string(value[field], path + '.' + field);
+    }
+    if (Object.hasOwn(value, 'closeMethod'))
+      check(value.closeMethod, v => ['page.close', 'context.close'].includes(v), path + '.closeMethod');
+  }
+  function pendingCheckpoint(value, path, expected, live = false) {
+    if (!keys(value, ['at', ...(live ? ['responses'] : []),
+      'pendingBrowserRequestIds', 'pendingServerResponseIds'], path)) return;
+    mark(value.at, path + '.at', expected);
+    for (const field of ['pendingBrowserRequestIds', 'pendingServerResponseIds']) ids(value[field], path + '.' + field);
+    if (live) array(value.responses, path + '.responses', 1, (row, p) => {
+      if (!keys(row, ['requestId', 'responseId', 'socketId', 'headersSent', 'bodyBytesSubmitted',
+        'writableEnded', 'writableFinished', 'responseClosed'], p)) return;
+      for (const field of ['requestId', 'responseId', 'socketId']) string(row[field], p + '.' + field);
+      responseState(row, p, true);
+    });
+  }
+  const before = (first, last, path) => !first || !last || requireValue(
+    first.ordinal < last.ordinal && first.monotonicMs <= last.monotonicMs,
+    path, 'HOLD_EVENT_ORDER', 'binding');
+  function markOrder(marks, path) {
+    unique(marks.map(item => item.ordinal), path);
+    const ordered = [...marks].sort((a, b) => a.ordinal - b.ordinal);
+    for (let index = 1; index < ordered.length && !diagnosticLimitReached; index++)
+      requireValue(ordered[index].monotonicMs >= ordered[index - 1].monotonicMs,
+        path, 'CLOCK_REVERSED', 'binding');
+  }
+  function eventOrder(events, path) {
+    for (let index = 1; index < events.length && !diagnosticLimitReached; index++)
+      before(events[index - 1].at, events[index].at, path);
+  }
+  function one(events, kinds, path) {
+    const found = events.filter(event => kinds.includes(event.kind));
+    requireValue(found.length === 1, path, 'HOLD_EVENT_CARDINALITY', found.length ? 'binding' : 'observation');
+    return found[0];
+  }
+  function heldDocument(value, observed, expected, document, path) {
+    if (!keys(value, ['schema', 'serverId', 'contextId', 'pageId', 'checkpoint', 'events', 'finalCheckpoint'], path)) return;
+    literal(value.schema, 'r0040-held-document-lifecycle/1', path + '.schema');
+    for (const field of ['serverId', 'contextId', 'pageId']) {
+      string(value[field], path + '.' + field);
+      match(value[field], document.holdPolicy[field], path + '.' + field);
+    }
+    pendingCheckpoint(value.checkpoint, path + '.checkpoint', expected, true);
+    pendingCheckpoint(value.finalCheckpoint, path + '.finalCheckpoint', expected);
+    array(value.events, path + '.events', 0, (event, p) => holdEvent(event, p, expected));
+    if (errors.some(error => error.kind === 'schema')) return;
+    const {events, checkpoint, finalCheckpoint} = value, policy = document.holdPolicy;
+    const marks = [checkpoint.at, finalCheckpoint.at, ...events.map(event => event.at)];
+    markOrder(marks, path); eventOrder(events, path + '.events');
+    match(checkpoint.at.monotonicMs, observed.observedMonotonicMs, path + '.checkpoint.at.monotonicMs');
+    before(checkpoint.at, finalCheckpoint.at, path + '.finalCheckpoint');
+    for (const event of events) before(event.at, finalCheckpoint.at, path + '.finalCheckpoint');
+    const close = one(events, ['page-close-requested'], path + '.events.page-close-requested');
+    const pageClosed = one(events, ['page-close-observed'], path + '.events.page-close-observed');
+    const settled = one(events, ['close-call-fulfilled', 'close-call-rejected'], path + '.events.close-call-settled');
+    const release = one(events, ['fixture-release-called'], path + '.events.fixture-release-called');
+    const returned = one(events, ['fixture-release-returned'], path + '.events.fixture-release-returned');
+    before(checkpoint.at, close?.at, path + '.events.page-close-requested');
+    before(close?.at, pageClosed?.at, path + '.events.page-close-observed');
+    before(close?.at, settled?.at, path + '.events.close-call-settled');
+    before(pageClosed?.at, release?.at, path + '.events.fixture-release-called');
+    before(settled?.at, release?.at, path + '.events.fixture-release-called');
+    before(release?.at, returned?.at, path + '.events.fixture-release-returned');
+    if (settled) match(settled.kind, 'close-call-fulfilled', path + '.events.close-call-settled', 'observation');
+    for (const event of events) {
+      if (Object.hasOwn(event, 'closeMethod')) match(event.closeMethod, policy.closeMethod, path + '.events.closeMethod');
+      if (event.kind === 'page-close-observed') match(event.pageId, policy.pageId, path + '.events.pageId');
+    }
+    const requests = new Map(observed.document.requests.filter(request => request.disposition === 'hold')
+      .map(request => [request.requestId, request]));
+    const started = new Set(), continued = new Set(), held = new Set(), ended = new Set();
+    const pendingRequests = new Set(), pendingResponses = new Set(), responses = new Map(), closed = new Set();
+    const destroys = new Map();
+    const stream = [...events.map(event => ({at: event.at, event})),
+      {at: checkpoint.at, checkpoint}, {at: finalCheckpoint.at, checkpoint: finalCheckpoint}]
+      .sort((a, b) => a.at.ordinal - b.at.ordinal);
+    for (const item of stream) {
+      if (diagnosticLimitReached) break;
+      if (item.checkpoint) {
+        const current = item.checkpoint, live = current === checkpoint;
+        const p = path + (live ? '.checkpoint' : '.finalCheckpoint');
+        match(current.pendingBrowserRequestIds, [...pendingRequests], p + '.pendingBrowserRequestIds');
+        match(current.pendingServerResponseIds, [...pendingResponses], p + '.pendingServerResponseIds');
+        if (live) {
+          requireValue(started.size === requests.size && continued.size === requests.size && held.size === requests.size,
+            p, 'INCOMPLETE_HOLD_CHECKPOINT', 'observation');
+          requireValue(pendingRequests.size === requests.size && pendingResponses.size === requests.size,
+            p, 'HOLD_NOT_PENDING', 'observation');
+          match(current.responses.map(row => row.responseId), [...pendingResponses], p + '.responses');
+          unique(current.responses.map(row => row.requestId), p + '.responses');
+          for (const row of current.responses) {
+            const associated = responses.get(row.responseId);
+            requireValue(Boolean(associated), p + '.responses', 'UNBOUND_HELD_RESPONSE', 'binding');
+            if (associated) for (const field of ['requestId', 'socketId'])
+              match(row[field], associated[field], p + '.responses.' + field);
+            noResponse(row, p + '.responses', true);
+          }
+        } else {
+          match(current.pendingBrowserRequestIds, [], p + '.pendingBrowserRequestIds', 'observation');
+          match(current.pendingServerResponseIds, [], p + '.pendingServerResponseIds', 'observation');
+        }
+        continue;
+      }
+      const event = item.event, p = path + '.events.' + event.kind;
+      if (Object.hasOwn(event, 'requestId'))
+        requireValue(requests.has(event.requestId), p, 'UNBOUND_HELD_REQUEST', 'binding');
+      switch (event.kind) {
+        case 'browser-request':
+          requireValue(!started.has(event.requestId), p, 'HOLD_EVENT_CARDINALITY', 'binding');
+          started.add(event.requestId); pendingRequests.add(event.requestId); break;
+        case 'route-continue-returned':
+          requireValue(started.has(event.requestId) && !continued.has(event.requestId), p, 'HOLD_EVENT_CARDINALITY', 'binding');
+          continued.add(event.requestId); before(event.at, checkpoint.at, p); break;
+        case 'server-hold': {
+          requireValue(started.has(event.requestId) && !held.has(event.requestId)
+            && !responses.has(event.responseId), p, 'HOLD_EVENT_CARDINALITY', 'binding');
+          const request = requests.get(event.requestId);
+          if (request) {
+            const url = new URL(request.url);
+            match(event.method, request.method, p + '.method');
+            match(event.requestTarget, url.pathname + url.search, p + '.requestTarget');
+          }
+          held.add(event.requestId); responses.set(event.responseId, event);
+          pendingResponses.add(event.responseId); before(event.at, checkpoint.at, p); break;
+        }
+        case 'browser-request-failed':
+        case 'browser-request-finished':
+          requireValue(started.has(event.requestId) && !ended.has(event.requestId), p, 'HOLD_EVENT_CARDINALITY', 'binding');
+          ended.add(event.requestId); pendingRequests.delete(event.requestId);
+          before(close?.at, event.at, p);
+          match(event.kind, 'browser-request-failed', p, 'observation'); break;
+        case 'server-response-close':
+          requireValue(responses.has(event.responseId) && !closed.has(event.responseId), p, 'HOLD_EVENT_CARDINALITY', 'binding');
+          closed.add(event.responseId); pendingResponses.delete(event.responseId);
+          before(close?.at, event.at, p); noResponse(event, p); break;
+        case 'fixture-release-called':
+          match(event.responseIds, [...pendingResponses], p + '.responseIds'); break;
+        case 'response-destroy-called':
+          requireValue(Boolean(release) && release.responseIds.includes(event.responseId), p, 'DESTROY_OUTSIDE_RELEASE', 'binding');
+          requireValue(responses.has(event.responseId), p, 'UNBOUND_HELD_RESPONSE', 'binding');
+          before(release?.at, event.at, p); before(event.at, returned?.at, p);
+          match(event.closedBefore, closed.has(event.responseId), p + '.closedBefore');
+          destroys.set(event.responseId, (destroys.get(event.responseId) || 0) + 1); break;
+      }
+    }
+    for (const requestId of requests.keys()) {
+      requireValue(started.has(requestId) && continued.has(requestId) && held.has(requestId) && ended.has(requestId),
+        path + '.events', 'INCOMPLETE_HELD_REQUEST', 'observation');
+    }
+    for (const responseId of responses.keys())
+      requireValue(closed.has(responseId), path + '.events', 'UNCLOSED_HELD_RESPONSE', 'observation');
+    if (release) for (const responseId of release.responseIds)
+      requireValue(destroys.get(responseId) === 1, path + '.events.response-destroy-called',
+        'HOLD_EVENT_CARDINALITY', destroys.has(responseId) ? 'binding' : 'observation');
+    holdRecords.push({value, document, path, marks});
+  }
+  function heldTerminal(value, receipt, expected, path) {
+    if (!keys(value, ['schema', 'serverId', 'events', 'finalCheckpoint'], path)) return;
+    literal(value.schema, 'r0040-held-server-terminal/1', path + '.schema');
+    string(value.serverId, path + '.serverId');
+    array(value.events, path + '.events', 0, (event, p) => holdEvent(event, p, expected, true));
+    if (keys(value.finalCheckpoint, ['at', 'pendingServerResponseIds', 'openHeldSocketIds'], path + '.finalCheckpoint')) {
+      mark(value.finalCheckpoint.at, path + '.finalCheckpoint.at', expected);
+      ids(value.finalCheckpoint.pendingServerResponseIds, path + '.finalCheckpoint.pendingServerResponseIds');
+      ids(value.finalCheckpoint.openHeldSocketIds, path + '.finalCheckpoint.openHeldSocketIds');
+    }
+    if (errors.some(error => error.kind === 'schema')) return;
+    const declared = expected.documents.filter(hasHolds);
+    match(holdRecords.length, declared.length, path + '.documents');
+    match(value.serverId, declared[0].holdPolicy.serverId, path + '.serverId');
+    const marks = [value.finalCheckpoint.at, ...value.events.map(event => event.at), ...holdRecords.flatMap(record => record.marks)];
+    markOrder(marks, path + '.marks'); eventOrder(value.events, path + '.events');
+    for (const at of marks) requireValue(receipt.finishedMonotonicMs >= at.monotonicMs,
+      'receipt.finishedMonotonicMs', 'FINISHED_BEFORE_HOLD_EVIDENCE', 'binding');
+    const listening = one(value.events, ['server-listening'], path + '.events.server-listening');
+    const release = one(value.events, ['final-release-called'], path + '.events.final-release-called');
+    const returned = one(value.events, ['final-release-returned'], path + '.events.final-release-returned');
+    const close = one(value.events, ['server-close-called'], path + '.events.server-close-called');
+    const callback = one(value.events, ['server-close-callback'], path + '.events.server-close-callback');
+    if (listening) match(listening.origin, new URL(declared[0].url).origin, path + '.events.server-listening.origin');
+    if (callback) match(callback.ok, true, path + '.events.server-close-callback.ok', 'observation');
+    before(release?.at, returned?.at, path); before(returned?.at, close?.at, path); before(close?.at, callback?.at, path);
+    for (const event of value.events) before(event.at, value.finalCheckpoint.at, path + '.finalCheckpoint');
+    const retiredContexts = new Set(), pages = new Set();
+    const recordsByDocument = new Map(holdRecords.map(record => [record.document, record]));
+    let previousFinal = null, previousMonotonicMs = expected.supervision.startedMonotonicMs;
+    for (let index = 0; index < expected.documents.length && !diagnosticLimitReached; index++) {
+      const record = recordsByDocument.get(expected.documents[index]);
+      if (!record) {
+        if (receipt.documents[index]) previousMonotonicMs = receipt.documents[index].observedMonotonicMs;
+        continue;
+      }
+      const life = record.value, policy = record.document.holdPolicy;
+      // An ordinary predecessor supplies time, but no ordinal. Keep the last
+      // held final mark as an additional stronger boundary across either kind.
+      for (const at of record.marks) requireValue(at.monotonicMs >= previousMonotonicMs,
+        record.path + '.marks', 'HOLD_PRECEDES_DOCUMENT', 'binding');
+      requireValue(!retiredContexts.has(policy.contextId), record.path + '.contextId', 'CLOSED_CONTEXT_REUSED', 'binding');
+      requireValue(!pages.has(policy.pageId), record.path + '.pageId', 'PAGE_ID_REUSED', 'binding');
+      pages.add(policy.pageId);
+      if (policy.closeMethod === 'context.close' && life.events.some(event => event.kind === 'close-call-fulfilled'))
+        retiredContexts.add(policy.contextId);
+      before(previousFinal, life.checkpoint.at, record.path + '.checkpoint');
+      for (const event of life.events) before(previousFinal, event.at, record.path + '.events');
+      previousFinal = life.finalCheckpoint.at;
+      previousMonotonicMs = previousFinal.monotonicMs;
+      before(life.finalCheckpoint.at, release?.at, path + '.events.final-release-called');
+      before(life.finalCheckpoint.at, value.finalCheckpoint.at, path + '.finalCheckpoint');
+    }
+    const pending = new Set(), responseIds = new Set(), sockets = new Map(), openSockets = new Set(), destroys = new Map();
+    const stream = value.events.map(event => ({at: event.at, event, server: true}));
+    for (const record of holdRecords) {
+      for (const event of record.value.events) stream.push({at: event.at, event, record});
+      for (const checkpoint of [record.value.checkpoint, record.value.finalCheckpoint])
+        stream.push({at: checkpoint.at, checkpoint, record});
+    }
+    stream.push({at: value.finalCheckpoint.at, final: true});
+    stream.sort((a, b) => a.at.ordinal - b.at.ordinal);
+    for (const item of stream) {
+      if (diagnosticLimitReached) break;
+      if (item.checkpoint) {
+        match(item.checkpoint.pendingServerResponseIds, [...pending], item.record.path + '.pendingServerResponseIds');
+        continue;
+      }
+      if (item.final) {
+        match(value.finalCheckpoint.pendingServerResponseIds, [...pending], path + '.finalCheckpoint.pendingServerResponseIds');
+        match(value.finalCheckpoint.openHeldSocketIds, [...openSockets], path + '.finalCheckpoint.openHeldSocketIds');
+        match(value.finalCheckpoint.pendingServerResponseIds, [], path + '.finalCheckpoint.pendingServerResponseIds', 'observation');
+        match(value.finalCheckpoint.openHeldSocketIds, [], path + '.finalCheckpoint.openHeldSocketIds', 'observation');
+        continue;
+      }
+      const event = item.event, p = (item.record ? item.record.path : path) + '.events.' + event.kind;
+      switch (event.kind) {
+        case 'held-socket-observed':
+          requireValue(!sockets.has(event.socketId), p, 'SOCKET_ID_REUSED', 'binding');
+          if (!sockets.has(event.socketId)) sockets.set(event.socketId, {closed: false, used: false});
+          openSockets.add(event.socketId); break;
+        case 'socket-close': {
+          const socket = sockets.get(event.socketId);
+          requireValue(Boolean(socket) && !socket.closed, p, 'SOCKET_CLOSE_CARDINALITY', 'binding');
+          if (socket) socket.closed = true;
+          openSockets.delete(event.socketId); break;
+        }
+        case 'server-hold': {
+          requireValue(!responseIds.has(event.responseId), p, 'RESPONSE_ID_REUSED', 'binding');
+          responseIds.add(event.responseId); pending.add(event.responseId);
+          before(listening?.at, event.at, p);
+          const socket = sockets.get(event.socketId);
+          requireValue(Boolean(socket) && !socket.closed, p + '.socketId', 'SOCKET_NOT_LIVE', 'binding');
+          if (socket) socket.used = true;
+          break;
+        }
+        case 'server-response-close':
+          requireValue(pending.delete(event.responseId), p, 'RESPONSE_CLOSE_CARDINALITY', 'binding'); break;
+        case 'fixture-release-called':
+        case 'final-release-called':
+          match(event.responseIds, [...pending], p + '.responseIds');
+          if (item.server) match(event.responseIds, [], p + '.responseIds', 'observation');
+          break;
+        case 'response-destroy-called':
+          if (!item.server) break;
+          requireValue(Boolean(release) && release.responseIds.includes(event.responseId)
+            && responseIds.has(event.responseId), p, 'DESTROY_OUTSIDE_RELEASE', 'binding');
+          before(release?.at, event.at, p); before(event.at, returned?.at, p);
+          match(event.closedBefore, responseIds.has(event.responseId) && !pending.has(event.responseId), p + '.closedBefore');
+          destroys.set(event.responseId, (destroys.get(event.responseId) || 0) + 1); break;
+      }
+    }
+    for (const socket of sockets.values())
+      requireValue(socket.used && socket.closed, path + '.events', 'INCOMPLETE_HELD_SOCKET', 'observation');
+    if (release) for (const responseId of release.responseIds)
+      requireValue(destroys.get(responseId) === 1, path + '.events.response-destroy-called',
+        'HOLD_EVENT_CARDINALITY', destroys.has(responseId) ? 'binding' : 'observation');
+  }
+  function witnesses(value, path, held = false) {
+    const roles = ['supervision', 'lease', 'lockTerminal', ...(held ? ['heldResponses'] : [])];
+    if (!keys(value, roles, path)) return;
+    for (const role of roles) file(value[role], path + '.' + role, true, true);
+    if (!errors.some(error => error.kind === 'schema')) {
       unique(Object.values(value).map(item => item.path), path);
+      if (held) requireValue(value.heldResponses.sha256 !== value.supervision.sha256,
+        path + '.heldResponses', 'HELD_TRANSCRIPT_REUSES_SUPERVISION', 'binding');
+    }
   }
   function cleanup(value, expected, trusted, path) {
     if (!keys(value, ['supervisorSha256', 'commonLock', 'supervisorPid', 'driver', 'browser',
@@ -390,7 +768,7 @@ function validator(stage) {
     check(value.supervisorPid, v => Number.isSafeInteger(v) && v > 1, path + '.supervisorPid');
     for (const role of ['driver', 'browser']) processIdentity(value[role], path + '.' + role);
     hash(value.pidFdWitnessSha256, path + '.pidFdWitnessSha256');
-    witnesses(value.witnesses, path + '.witnesses');
+    witnesses(value.witnesses, path + '.witnesses', holdsIn(expected));
     for (const field of ['supervisorSha256', 'commonLock', 'supervisorPid', 'driver', 'browser'])
       match(value[field], expected.supervision[field], path + '.' + field);
     match(value.pidFdWitnessSha256, expected.supervision.pidFdWitness.sha256, path + '.pidFdWitnessSha256');
@@ -423,7 +801,7 @@ function validator(stage) {
   function terminal(value, expected, trusted) {
     const path = 'receipt';
     if (!keys(value, ['schema', 'runId', 'purpose', 'callerAfter', 'sourceAfter',
-      'documents', 'finishedMonotonicMs', 'cleanup'], path)) return;
+      'documents', 'finishedMonotonicMs', 'cleanup', ...(holdsIn(expected) ? ['heldServer'] : [])], path)) return;
     literal(value.schema, 'r0040-caller-terminal/1', path + '.schema');
     string(value.runId, path + '.runId'); check(value.purpose, v => ['health', 'product'].includes(v), path + '.purpose');
     caller(value.callerAfter, path + '.callerAfter'); source(value.sourceAfter, path + '.sourceAfter');
@@ -440,7 +818,9 @@ function validator(stage) {
         let previous = expected.supervision.startedMonotonicMs, logical = -1;
         value.documents.forEach((item, index) => {
           requireValue(item.observedMonotonicMs >= previous, path + '.documents[' + index + '].observedMonotonicMs', 'CLOCK_REVERSED', 'binding');
-          previous = item.observedMonotonicMs;
+          previous = hasHolds(expected.documents[index])
+            ? Math.max(item.observedMonotonicMs, item.document.holdLifecycle.finalCheckpoint.at.monotonicMs)
+            : item.observedMonotonicMs;
           if (item.authority) {
             requireValue(item.authority.logicalNowMs >= logical, path + '.documents[' + index + '].authority.logicalNowMs', 'CLOCK_REVERSED', 'binding');
             logical = item.authority.logicalNowMs;
@@ -451,6 +831,8 @@ function validator(stage) {
         path + '.finishedMonotonicMs', 'OUTSIDE_ACQUISITION_DEADLINE', 'binding');
       }
     } else add('schema', path + '.documents', 'ARRAY_REQUIRED');
+    if (holdsIn(expected) && !errors.some(error => error.kind === 'schema'))
+      heldTerminal(value.heldServer, value, expected, path + '.heldServer');
     cleanup(value.cleanup, expected, trusted, path + '.cleanup');
   }
   function result() {
@@ -465,7 +847,7 @@ function validator(stage) {
       limitation: 'Prototype contract validation only; a separately reviewed canonical execution adapter, real pinned runtime, and independently obtained lease and cleanup witnesses remain required.',
     };
   }
-  return {data, expectation, observation, witnesses, terminal, result,
+  return {data, expectation, observation, witnesses, terminal, result, holdsIn,
     invalid: () => errors.some(error => error.kind === 'schema'),
     unexpected: () => add('schema', stage, 'INVALID_DATA')};
 }
@@ -484,7 +866,7 @@ function validateTerminal(expected, receipt, trustedTerminalWitnesses) {
   try {
     if (!v.data(expected, 'expected') || !v.data(receipt, 'receipt')
         || !v.data(trustedTerminalWitnesses, 'trustedTerminalWitnesses')) return v.result();
-    v.expectation(expected); v.witnesses(trustedTerminalWitnesses, 'trustedTerminalWitnesses');
+    v.expectation(expected); v.witnesses(trustedTerminalWitnesses, 'trustedTerminalWitnesses', v.holdsIn(expected));
     if (!v.invalid()) v.terminal(receipt, expected, trustedTerminalWitnesses);
   } catch { v.unexpected(); }
   return v.result();

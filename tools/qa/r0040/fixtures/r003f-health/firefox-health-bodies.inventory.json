@@ -1,0 +1,277 @@
+{
+  "schema": "R003F/materialized-health-sources/1",
+  "status": "SOURCE_MATERIALIZED_NOT_EXECUTED_NOT_CANONICALLY_ADMITTED",
+  "cell": "1D",
+  "nativeQualified": false,
+  "canonical404Admitted": false,
+  "sourceFixture": {
+    "bytes": 7123,
+    "sha256": "2fc9fb382cbd23f5003a05fb0d6b365e3288e78246442a7b87d89004653a9395",
+    "path": "tools/qa/r003f/r003f-firefox-health-fixture.json"
+  },
+  "productManifestIsSeparate": {
+    "bytes": 15953,
+    "sha256": "fc29743b1f40d19b6b5cd043ecfff3a16ca8adb1c952f8aab41e3e1a77d34304",
+    "path": "docs/rlgwo-execution/r003f-pro-completion/firefox-new-serving-manifest.json"
+  },
+  "origin": "http://127.0.0.1:43991",
+  "files": [
+    {
+      "path": "tools/qa/r003f/firefox-health-bodies/health-1.html",
+      "bytes": 426,
+      "sha256": "5437cda20148a1f877a19a8920d585dd067dc79699ed184ae02fbc142aaf4ae5",
+      "mime": "text/html"
+    },
+    {
+      "path": "tools/qa/r003f/firefox-health-bodies/config.js.body",
+      "bytes": 44,
+      "sha256": "bcb0f939e637a2a1798c989f367b8bf7b19254f4ed4da273f7745da392503042",
+      "mime": "text/javascript"
+    },
+    {
+      "path": "tools/qa/r003f/firefox-health-bodies/native-sky.css.body",
+      "bytes": 59,
+      "sha256": "c546ce2fd7b8ecea5f7754916b95fc0f294a980c019bf07ee5bb92d6b65cf67f",
+      "mime": "text/css"
+    },
+    {
+      "path": "tools/qa/r003f/firefox-health-bodies/native-sky.js.body",
+      "bytes": 92,
+      "sha256": "31e5be8e72497bb0ccad8fdac50eff4148e6abc6d896c82ebd29f9dbc3b66b71",
+      "mime": "text/javascript"
+    },
+    {
+      "path": "tools/qa/r003f/firefox-health-bodies/native-data-404.empty",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mime": "text/javascript"
+    },
+    {
+      "path": "tools/qa/r003f/firefox-health-bodies/health-2.html",
+      "bytes": 339,
+      "sha256": "5806a7ffcffaa56e84329f0531aba5cfe372179c19d837fddadea8b5068ace32",
+      "mime": "text/html"
+    },
+    {
+      "path": "tools/qa/r003f/firefox-health-bodies/native-data-200.js.body",
+      "bytes": 42,
+      "sha256": "5c9982733d7326fe6a5625053216350f166847440c3f6bc3953cfdc5600f2f69",
+      "mime": "text/javascript"
+    }
+  ],
+  "localRequests": [
+    {
+      "pageId": "new-health-1",
+      "pageIndex": 0,
+      "requestIndex": 0,
+      "url": "http://127.0.0.1:43991/index.html?health=1",
+      "method": "GET",
+      "resourceType": "document",
+      "status": 200,
+      "mime": "text/html",
+      "bytes": 426,
+      "sha256": "5437cda20148a1f877a19a8920d585dd067dc79699ed184ae02fbc142aaf4ae5",
+      "routeDisposition": "fulfill-local",
+      "terminal": "requestfinished",
+      "bodySourcePath": "tools/qa/r003f/firefox-health-bodies/health-1.html"
+    },
+    {
+      "pageId": "new-health-1",
+      "pageIndex": 0,
+      "requestIndex": 1,
+      "url": "http://127.0.0.1:43991/config.js",
+      "method": "GET",
+      "resourceType": "script",
+      "status": 200,
+      "mime": "text/javascript",
+      "bytes": 44,
+      "sha256": "bcb0f939e637a2a1798c989f367b8bf7b19254f4ed4da273f7745da392503042",
+      "routeDisposition": "fulfill-local",
+      "terminal": "requestfinished",
+      "bodySourcePath": "tools/qa/r003f/firefox-health-bodies/config.js.body"
+    },
+    {
+      "pageId": "new-health-1",
+      "pageIndex": 0,
+      "requestIndex": 2,
+      "url": "http://127.0.0.1:43991/real-sky/native-sky.css",
+      "method": "GET",
+      "resourceType": "stylesheet",
+      "status": 200,
+      "mime": "text/css",
+      "bytes": 59,
+      "sha256": "c546ce2fd7b8ecea5f7754916b95fc0f294a980c019bf07ee5bb92d6b65cf67f",
+      "routeDisposition": "fulfill-local",
+      "terminal": "requestfinished",
+      "bodySourcePath": "tools/qa/r003f/firefox-health-bodies/native-sky.css.body"
+    },
+    {
+      "pageId": "new-health-1",
+      "pageIndex": 0,
+      "requestIndex": 3,
+      "url": "http://127.0.0.1:43991/real-sky/native-sky.js",
+      "method": "GET",
+      "resourceType": "script",
+      "status": 200,
+      "mime": "text/javascript",
+      "bytes": 92,
+      "sha256": "31e5be8e72497bb0ccad8fdac50eff4148e6abc6d896c82ebd29f9dbc3b66b71",
+      "routeDisposition": "fulfill-local",
+      "terminal": "requestfinished",
+      "bodySourcePath": "tools/qa/r003f/firefox-health-bodies/native-sky.js.body"
+    },
+    {
+      "pageId": "new-health-1",
+      "pageIndex": 0,
+      "requestIndex": 4,
+      "url": "http://127.0.0.1:43991/real-sky/native-data.js",
+      "method": "GET",
+      "resourceType": "script",
+      "status": 404,
+      "mime": "text/javascript",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "routeDisposition": "fulfill-local",
+      "terminal": "requestfinished",
+      "bodySourcePath": "tools/qa/r003f/firefox-health-bodies/native-data-404.empty"
+    },
+    {
+      "pageId": "new-health-2",
+      "pageIndex": 1,
+      "requestIndex": 0,
+      "url": "http://127.0.0.1:43991/index.html?health=2",
+      "method": "GET",
+      "resourceType": "document",
+      "status": 200,
+      "mime": "text/html",
+      "bytes": 339,
+      "sha256": "5806a7ffcffaa56e84329f0531aba5cfe372179c19d837fddadea8b5068ace32",
+      "routeDisposition": "fulfill-local",
+      "terminal": "requestfinished",
+      "bodySourcePath": "tools/qa/r003f/firefox-health-bodies/health-2.html"
+    },
+    {
+      "pageId": "new-health-2",
+      "pageIndex": 1,
+      "requestIndex": 1,
+      "url": "http://127.0.0.1:43991/config.js",
+      "method": "GET",
+      "resourceType": "script",
+      "status": 200,
+      "mime": "text/javascript",
+      "bytes": 44,
+      "sha256": "bcb0f939e637a2a1798c989f367b8bf7b19254f4ed4da273f7745da392503042",
+      "routeDisposition": "fulfill-local",
+      "terminal": "requestfinished",
+      "bodySourcePath": "tools/qa/r003f/firefox-health-bodies/config.js.body"
+    },
+    {
+      "pageId": "new-health-2",
+      "pageIndex": 1,
+      "requestIndex": 2,
+      "url": "http://127.0.0.1:43991/real-sky/native-sky.css",
+      "method": "GET",
+      "resourceType": "stylesheet",
+      "status": 200,
+      "mime": "text/css",
+      "bytes": 59,
+      "sha256": "c546ce2fd7b8ecea5f7754916b95fc0f294a980c019bf07ee5bb92d6b65cf67f",
+      "routeDisposition": "fulfill-local",
+      "terminal": "requestfinished",
+      "bodySourcePath": "tools/qa/r003f/firefox-health-bodies/native-sky.css.body"
+    },
+    {
+      "pageId": "new-health-2",
+      "pageIndex": 1,
+      "requestIndex": 3,
+      "url": "http://127.0.0.1:43991/real-sky/native-sky.js",
+      "method": "GET",
+      "resourceType": "script",
+      "status": 200,
+      "mime": "text/javascript",
+      "bytes": 92,
+      "sha256": "31e5be8e72497bb0ccad8fdac50eff4148e6abc6d896c82ebd29f9dbc3b66b71",
+      "routeDisposition": "fulfill-local",
+      "terminal": "requestfinished",
+      "bodySourcePath": "tools/qa/r003f/firefox-health-bodies/native-sky.js.body"
+    },
+    {
+      "pageId": "new-health-2",
+      "pageIndex": 1,
+      "requestIndex": 4,
+      "url": "http://127.0.0.1:43991/real-sky/native-data.js",
+      "method": "GET",
+      "resourceType": "script",
+      "status": 200,
+      "mime": "text/javascript",
+      "bytes": 42,
+      "sha256": "5c9982733d7326fe6a5625053216350f166847440c3f6bc3953cfdc5600f2f69",
+      "routeDisposition": "fulfill-local",
+      "terminal": "requestfinished",
+      "bodySourcePath": "tools/qa/r003f/firefox-health-bodies/native-data-200.js.body"
+    }
+  ],
+  "externalAborts": [
+    {
+      "pageId": "new-health-1",
+      "pageIndex": 0,
+      "requestIndex": 5,
+      "url": "https://r003f-health.invalid/declared-negative",
+      "method": "GET",
+      "resourceType": "fetch",
+      "status": null,
+      "mime": null,
+      "bytes": 0,
+      "sha256": null,
+      "routeDisposition": "abort-declared",
+      "terminal": "requestfailed",
+      "bodySourcePath": null
+    }
+  ],
+  "pages": [
+    {
+      "id": "new-health-1",
+      "url": "http://127.0.0.1:43991/index.html?health=1",
+      "documentSha256": "5437cda20148a1f877a19a8920d585dd067dc79699ed184ae02fbc142aaf4ae5",
+      "markers": [
+        "config",
+        "native"
+      ],
+      "pageErrors": [
+        "R003F_EXPECTED_HEALTH_ERROR"
+      ],
+      "style": {
+        "selector": "#r003f-health",
+        "position": "absolute",
+        "left": "3px",
+        "top": "4px"
+      }
+    },
+    {
+      "id": "new-health-2",
+      "url": "http://127.0.0.1:43991/index.html?health=2",
+      "documentSha256": "5806a7ffcffaa56e84329f0531aba5cfe372179c19d837fddadea8b5068ace32",
+      "markers": [
+        "config",
+        "native",
+        "data"
+      ],
+      "pageErrors": [
+        "R003F_EXPECTED_HEALTH_ERROR"
+      ],
+      "style": {
+        "selector": "#r003f-health",
+        "position": "absolute",
+        "left": "3px",
+        "top": "4px"
+      }
+    }
+  ],
+  "totals": {
+    "uniqueBodyFiles": 7,
+    "uniqueBodyBytes": 1002,
+    "localRequests": 10,
+    "externalAborts": 1
+  },
+  "limits": "New source inventory only. Does not amend the frozen inline fixture or product-eight closure, implement a server, admit a canonical route status, or authorize execution."
+}

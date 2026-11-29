@@ -66,7 +66,7 @@ No PC, Codex quota, Fable, Opus, renderer selection, production merge, human-evi
 Retain failed attempts and raw evidence. Revert only successor changes if needed and recheck affected source/claims. A transport interruption requires destination reconciliation before retry. Any code/image/clock/source mismatch stops that dependent measurement; unaffected source work continues. No completion marker is emitted while whole-R0040 gates remain unmet.
 
 
-## Verified implementation state before publication
+## Historical first increment before publication
 
 The reviewed source increment is prepared. Final focused synthetic controls pass206/206 (capture21, caller106, shared receiving35, A2 receiving8 and existing shared/PNG36). Registered selected census: native-runner-contract46PASS and capability7PASS; setupErrors empty. The earlier registered full native-glob attempt remains FAIL: five missing sparse R002B evidence fixtures were restored from exact tracked source and their file then passed23/23; the unchanged R0036 Node isolation/fetch control still fails on this local Node24.22.3 runtime. No expected-failure entry was changed. That pre-publication state is now superseded by exact c8a13b05 hosted run46240449295: PASS_WITH_DECLARED_FAILURES(10),87groups82PASS/five declared/zero unexpected; all four ZIPs and103members independently verified. It applies to c8a13b05, before the later health404 extension. See the successor report for the retained evidence and review identities.
 
@@ -88,6 +88,30 @@ ineffective; whole-R0040 gates remain open.
 - [x] Reproduce the coordinator's exact sparse-document counterexample against published64aa Git blobs and retain the original failure separately from its hosted result.
 - [x] Correct own-index completeness before semantic traversal; retain all product, health, descriptor, prototype and budget boundaries. New controls first3PASS/8FAIL, then11/11PASS; full caller128/128 and registered census46PASS.
 - [x] Obtain non-author review of the frozen three-file delta:48 independent probes and20 focused controls PASS; prior reviewer context explicitly disclosed.
-- [ ] Publish the reviewed correction and exact peer/source receipts, then receive its own hosted gate and coordinator counterexample replay.
+- [x] Publish709914c9, independently receive its exact87-group hosted gate and the coordinator counterexample replay. Original negatives remain retained.
 
-R003F's actual inline health404 JSON has no zero-byte source inventory member; the file-bound extension does not admit that representation. Its explicit materialization or separately reviewed representation join remains pending. A2 finalecf996e custody is received at scoped source/metadata level; two historical asset paths changed and require prospective bindings. R0035 response-body acquisition, explicitunits=c,503 fixtures and transformed prayer outputs remain separate caller/source joins. No original native, physical or human result is promoted.
+At that earlier receiving point, R003F's inline health404 JSON had no zero-byte source inventory member, so the file-bound extension could not admit it. Later b28 supplies the actual seven bodies, including the zero-byte file; the canonical data/route receiving preserves the earlier missing-source result. A2 finalecf996e custody is received at scoped source/metadata level; two historical asset paths changed and require prospective bindings. R0035 response-body acquisition, explicitunits=c,503 fixtures and transformed prayer outputs remain separate caller/source joins. No original native, physical or human result is promoted.
+
+## Canonical initial-process and held-response continuation
+
+- [x] Reproduce the original68 open-but-unretained descriptor leak and preserve the source-only finding.
+- [x] Independently review canonical initial-witness design, correct its incomplete reader boundary, and implement the opt-in producer with27 pure controls.
+- [x] Retain the first39b5 candidate's independent S1 GAP and correct both initial-file terminal integrity checks; exact7acf source receives narrow non-author PASS9908d9e6.
+- [x] Execute the separately reviewed local five-process control:4PASS/1FAIL, missing required time namespace before driver launch. Retain exact negative/15files; do not weaken clock identity.
+- [x] Union the current7acf pin and historical/current metadata; root177caller+8health,8wrapper+7capability and46census+27pure controls pass. Preserve the corrected registry conflict and its original aggregateINCOMPLETE.
+- [ ] Qualify the separate reviewed hosted Linux five-process route on its own exact published head/artifact.
+- [x] Freeze/review the narrow initial-tier held-Moon response design against the original historical producer; implement the pure comparison without invented HTTP status/body observations.
+- [x] Receive independent held-source H1 GAP, correct ordinary→held predecessor time across the full document population, and receive narrow non-author PASS936f38e7; preserve original REDs and172-test predecessor.
+- [x] Receive seven exact R003F body sources and unchanged original fixture/inventory into the canonical data-only namespace with explicit route/relocation declarations.
+- [x] Complete independent health-source receiving:13 exact files,8 source controls and18 isolated mutations; no material finding.
+- [x] Correct both hosted-workflow source GAPs and receive narrow14-method/22-scenario non-author PASS; retain original8PASS/2FAIL.
+- [x] Complete final root pin/registry/documentation review and correct U1's two stale coverage descriptions; independent narrow PASS15828234 and final registered46+27PASS.
+- [ ] Review the exact source/pin/evidence union, publish successor-only, then independently receive the new exact-head source gate.
+
+The historical capability tuple remains68/c9/f64. The current wrapper pin does
+not opt the fixed Canvas recipe into the new witness and supplies no executed
+browser result. A product/Firefox adapter, real original-clock observations,
+initial-document enforcement and independently received raw terminal witnesses
+remain separate. The continuing combined owner receives source semantically
+through PR166; c8a's lane-only CI and the new lane-only process workflow remain excluded unless separately received by the coordinator. Human-resource amendment
+D1–D7 remains proposed and ineffective.

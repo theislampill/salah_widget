@@ -1,0 +1,152 @@
+{
+  "schema": "R0040/health-route-declarations/1",
+  "purpose": "health",
+  "documents": [
+    {
+      "id": "new-health-1",
+      "url": "http://127.0.0.1:43991/index.html?health=1",
+      "mainRouteId": "new-health-1-request-0",
+      "routes": [
+        {
+          "id": "new-health-1-request-0",
+          "url": "http://127.0.0.1:43991/index.html?health=1",
+          "method": "GET",
+          "resourceType": "document",
+          "attempts": 1,
+          "disposition": "serve",
+          "sourcePath": "tools/qa/r0040/fixtures/r003f-health/bodies/health-1.html",
+          "bodySha256": "5437cda20148a1f877a19a8920d585dd067dc79699ed184ae02fbc142aaf4ae5",
+          "responseMime": "text/html",
+          "responseStatus": 200
+        },
+        {
+          "id": "new-health-1-request-1",
+          "url": "http://127.0.0.1:43991/config.js",
+          "method": "GET",
+          "resourceType": "script",
+          "attempts": 1,
+          "disposition": "serve",
+          "sourcePath": "tools/qa/r0040/fixtures/r003f-health/bodies/config.js.body",
+          "bodySha256": "bcb0f939e637a2a1798c989f367b8bf7b19254f4ed4da273f7745da392503042",
+          "responseMime": "text/javascript",
+          "responseStatus": 200
+        },
+        {
+          "id": "new-health-1-request-2",
+          "url": "http://127.0.0.1:43991/real-sky/native-sky.css",
+          "method": "GET",
+          "resourceType": "stylesheet",
+          "attempts": 1,
+          "disposition": "serve",
+          "sourcePath": "tools/qa/r0040/fixtures/r003f-health/bodies/native-sky.css.body",
+          "bodySha256": "c546ce2fd7b8ecea5f7754916b95fc0f294a980c019bf07ee5bb92d6b65cf67f",
+          "responseMime": "text/css",
+          "responseStatus": 200
+        },
+        {
+          "id": "new-health-1-request-3",
+          "url": "http://127.0.0.1:43991/real-sky/native-sky.js",
+          "method": "GET",
+          "resourceType": "script",
+          "attempts": 1,
+          "disposition": "serve",
+          "sourcePath": "tools/qa/r0040/fixtures/r003f-health/bodies/native-sky.js.body",
+          "bodySha256": "31e5be8e72497bb0ccad8fdac50eff4148e6abc6d896c82ebd29f9dbc3b66b71",
+          "responseMime": "text/javascript",
+          "responseStatus": 200
+        },
+        {
+          "id": "new-health-1-request-4",
+          "url": "http://127.0.0.1:43991/real-sky/native-data.js",
+          "method": "GET",
+          "resourceType": "script",
+          "attempts": 1,
+          "disposition": "serve",
+          "sourcePath": "tools/qa/r0040/fixtures/r003f-health/bodies/native-data-404.empty",
+          "bodySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "responseMime": "text/javascript",
+          "responseStatus": 404
+        },
+        {
+          "id": "new-health-1-request-5",
+          "url": "https://r003f-health.invalid/declared-negative",
+          "method": "GET",
+          "resourceType": "fetch",
+          "attempts": 1,
+          "disposition": "abort",
+          "sourcePath": null,
+          "bodySha256": null,
+          "responseMime": null,
+          "responseStatus": null
+        }
+      ]
+    },
+    {
+      "id": "new-health-2",
+      "url": "http://127.0.0.1:43991/index.html?health=2",
+      "mainRouteId": "new-health-2-request-0",
+      "routes": [
+        {
+          "id": "new-health-2-request-0",
+          "url": "http://127.0.0.1:43991/index.html?health=2",
+          "method": "GET",
+          "resourceType": "document",
+          "attempts": 1,
+          "disposition": "serve",
+          "sourcePath": "tools/qa/r0040/fixtures/r003f-health/bodies/health-2.html",
+          "bodySha256": "5806a7ffcffaa56e84329f0531aba5cfe372179c19d837fddadea8b5068ace32",
+          "responseMime": "text/html",
+          "responseStatus": 200
+        },
+        {
+          "id": "new-health-2-request-1",
+          "url": "http://127.0.0.1:43991/config.js",
+          "method": "GET",
+          "resourceType": "script",
+          "attempts": 1,
+          "disposition": "serve",
+          "sourcePath": "tools/qa/r0040/fixtures/r003f-health/bodies/config.js.body",
+          "bodySha256": "bcb0f939e637a2a1798c989f367b8bf7b19254f4ed4da273f7745da392503042",
+          "responseMime": "text/javascript",
+          "responseStatus": 200
+        },
+        {
+          "id": "new-health-2-request-2",
+          "url": "http://127.0.0.1:43991/real-sky/native-sky.css",
+          "method": "GET",
+          "resourceType": "stylesheet",
+          "attempts": 1,
+          "disposition": "serve",
+          "sourcePath": "tools/qa/r0040/fixtures/r003f-health/bodies/native-sky.css.body",
+          "bodySha256": "c546ce2fd7b8ecea5f7754916b95fc0f294a980c019bf07ee5bb92d6b65cf67f",
+          "responseMime": "text/css",
+          "responseStatus": 200
+        },
+        {
+          "id": "new-health-2-request-3",
+          "url": "http://127.0.0.1:43991/real-sky/native-sky.js",
+          "method": "GET",
+          "resourceType": "script",
+          "attempts": 1,
+          "disposition": "serve",
+          "sourcePath": "tools/qa/r0040/fixtures/r003f-health/bodies/native-sky.js.body",
+          "bodySha256": "31e5be8e72497bb0ccad8fdac50eff4148e6abc6d896c82ebd29f9dbc3b66b71",
+          "responseMime": "text/javascript",
+          "responseStatus": 200
+        },
+        {
+          "id": "new-health-2-request-4",
+          "url": "http://127.0.0.1:43991/real-sky/native-data.js",
+          "method": "GET",
+          "resourceType": "script",
+          "attempts": 1,
+          "disposition": "serve",
+          "sourcePath": "tools/qa/r0040/fixtures/r003f-health/bodies/native-data-200.js.body",
+          "bodySha256": "5c9982733d7326fe6a5625053216350f166847440c3f6bc3953cfdc5600f2f69",
+          "responseMime": "text/javascript",
+          "responseStatus": 200
+        }
+      ]
+    }
+  ]
+}

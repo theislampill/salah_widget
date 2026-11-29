@@ -6,21 +6,39 @@ It draws one controlled 128×128 Canvas line on an otherwise empty page. It does
 not load the widget, acquire a qualification population, or establish physical
 display, low-end device, temporal fidelity, human or renderer acceptance.
 
-## Source and actual result
+## Current source and historical execution
 
-The six executable/control files are byte-identical to the independently
-reviewed self-contained revision04. Canonical relocation changes no executable
-byte. The source review executed 19 controls: seven Node admission tests, eight
-Python wrapper tests and four Linux process-supervision tests. Source review
+The successor supervisor repairs open-but-unretained descriptor custody and adds
+an explicit required initial-witness mode with bounded lease reads, original
+clock/process observations and terminal readback of both original artifacts.
+The current source tuple is:
+
+| Current file | SHA-256 |
+| --- | --- |
+| `capability-smoke.cjs` | `f64d654c76f53b687c269726d4ce651d39a343faf1f7a562c68bb371bb504d4b` |
+| `run-capability.py` | `47cd5ac98b4a09c355ca30032ff5dd43c51b25ab8e063c023d3ac41e62f1abc5` |
+| `pidfd-supervisor.py` | `7acf335ed825b583bd5a761174cfaa7ee406deabb35356ff9a3ad539723b1a37` |
+
+This tuple has **no executed browser capability result**. The fixed Canvas
+wrapper changes only its supervisor pin and continues the legacy call without
+`initial_witness`; it produces no new initial-witness authority. The separately
+documented [initial-process API](../../../../docs/state-contracts/R0040-initial-process-witness.md)
+is an opt-in source capability for a future reviewed execution adapter. It
+does not supply that adapter or admit another engine/product caller.
+
+At the original canonical relocation, six executable/control files were
+byte-identical to independently reviewed revision04. Its source review executed
+19 controls: seven Node admission tests, eight Python wrapper tests and four
+Linux process-supervision tests. That historical source review
 SHA-256: `374c635830edf721199e8407725d3ed6ab04e896bd9aad8cdb9ad83d2deaf16e`.
 
-| Executed file | SHA-256 |
+| Historically executed file | SHA-256 |
 | --- | --- |
 | `capability-smoke.cjs` | `f64d654c76f53b687c269726d4ce651d39a343faf1f7a562c68bb371bb504d4b` |
 | `run-capability.py` | `c9f03370dc67a17bf55be0bb29f94152fda950b2ddebda200fb1052ecfad6aec` |
 | `pidfd-supervisor.py` | `68dbadbc9acd36ffc1b191e156fb090109a747ed088a0c9dfa42e9fb8fbeaa2d` |
 
-This exact tuple has now executed once with Python 3.11.18, Node 24.14.0,
+That exact historical tuple executed once with Python 3.11.18, Node 24.14.0,
 Playwright 1.62.1 and official headless-shell 158.0.8127.88. The separately
 reviewed [runtime receipt](../../../../docs/state-contracts/evidence/R0040/capability-run-01.json), SHA-256
 `ef524d7181a0584fe82354c1094178435f5ed916a15e19ce3457e458375b531b`, records
@@ -41,8 +59,10 @@ The immutable preparation ZIP has SHA-256
 `7a8965381f680a4603e1b151588d6a14b067258f91d734f3b95c5ee49d2129c7` and manifest
 `7ce8e9456a54d946241983470b1a9b37c3f86b53616f55ee90df3d3d4090a19c`.
 Its historical `PREPARED_NOT_EXECUTED` state remains correct at that snapshot.
-This directory's current metadata explicitly supplements it with the later
-actual receipt; it does not rewrite the snapshot.
+This directory's metadata preserves the later actual receipt with its original
+three source hashes; it does not rewrite the snapshot or transfer its execution
+result to the current successor source. `extraction.json` likewise remains the
+original byte-identity record, not a description of the changed supervisor.
 
 ## Platform, ownership and launch
 
@@ -70,7 +90,7 @@ actual attempt; source availability is not permission to run concurrent captures
 "$PYTHON_BINARY" -B "$SOURCE_DIR/run-capability.py" \
   --node "$NODE_BINARY" \
   --supervisor "$SOURCE_DIR/pidfd-supervisor.py" \
-  --expected-supervisor-sha256 68dbadbc9acd36ffc1b191e156fb090109a747ed088a0c9dfa42e9fb8fbeaa2d \
+  --expected-supervisor-sha256 7acf335ed825b583bd5a761174cfaa7ee406deabb35356ff9a3ad539723b1a37 \
   --capability-script "$SOURCE_DIR/capability-smoke.cjs" \
   --expected-capability-sha256 f64d654c76f53b687c269726d4ce651d39a343faf1f7a562c68bb371bb504d4b \
   --playwright-root "$PLAYWRIGHT_ROOT" \
@@ -99,8 +119,11 @@ backend or physical display.
 
 `r0040-capability-admission` is an ordinary Node command in
 `tests/regression-population.json`; it executes seven synthetic admission tests
-without launching an executable. The two Python suites require Linux and are
-explicit registered exclusions from the portable whole-tree runner. Exclusion
+without launching an executable. `r0040-pidfd-retention-unit` is separately
+registered with 27 pure mocked controls; its required-witness cases require
+Linux, and skipped cases cannot count as passing execution. The wrapper and
+real-process Python suites remain explicit registered exclusions from the
+portable whole-tree runner. Exclusion
 means listed but **not executed or passed** by that runner. They retain separate
 recipes and results; no expected-failure ledger or platform dispatch was changed.
 
@@ -115,11 +138,15 @@ R0040_SUPERVISOR_TEST_OUTPUT="$FRESH_CONTROL_OUTPUT" \
 
 `FRESH_CONTROL_OUTPUT` must be an absolute, nonexistent directory with an existing
 parent, outside the source tree. The eight wrapper tests create and remove inert
-fixture directories beside their source; they run no child or browser. The four
-supervisor tests create a short Python process tree, verify detached-descendant
-cleanup and exclusion of an unrelated child, and retain journals in the fresh
-output. Those process tests are synthetic, not browser acquisition. The original
-19-control review and this one actual capability run remain distinct populations.
+fixture directories beside their source; they run no child or browser. The five
+supervisor controls include the original detached-descendant cleanup and
+unrelated-child exclusion checks, plus actual initial-witness production using
+short Python processes in both distinct roles. Their journals remain in the
+fresh output. The fixture owner directory in that added test is not a shared
+browser reservation; no browser or socket is opened. Test definitions are not
+execution results. See the successor evidence for exact executed controls. The
+original 19-control review and historical capability run remain separate
+populations and source subjects.
 
 The wrapper's native PNG check binds its hash and header; full pixel decoding is
 a separate receiving step through the canonical [raw PNG decoder](../png.cjs).

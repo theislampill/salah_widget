@@ -11,8 +11,10 @@ The [published capability recipe](../../tools/qa/r0040/capability/README.md)
 remains the fixed Chromium empty-page 128×128 Canvas recipe. Changing an engine
 name or executable in this contract does not extend that recipe to Firefox,
 WebKit, WPE or a product page. The existing recorder, cadence/physics predicates
-and supervisor are unchanged. This document grants no execution or acceptance
-authority.
+are unchanged. The canonical supervisor now has the separately reviewed
+[optional initial-witness API](R0040-initial-process-witness.md); the fixed
+capability recipe does not opt into it. This document grants no execution or
+acceptance authority.
 
 ## Entry points and result
 
@@ -109,7 +111,7 @@ Arrays are ordered unless request interleaving is explicitly allowed below.
 | `Process` | `pid`, `ppid`, `pgid`, `sid` (integer IDs greater than 1); `startTicks` (positive canonical decimal **string**); `bootId` (lowercase UUID); `executable` (absolute path). |
 | `CommonLock` | `path`, `ownerFile`, `ownerSha256`. `ownerFile` must be exactly `path + '/owner.txt'`. |
 | `Source` | `revision`, `tree`, `files`: a nonempty, duplicate-free ordered array of relative-path `File` records. This is the complete intended input inventory, not a sample of files that happened to load. |
-| `TerminalWitnesses` | `supervision`, `lease`, `lockTerminal`: three nonempty absolute-path `File` records with distinct paths. Both the independent argument and `receipt.cleanup.witnesses` must match exactly. |
+| `TerminalWitnesses` | `supervision`, `lease`, `lockTerminal`: three nonempty absolute-path `File` records with distinct paths. A trusted expectation containing held Moon routes additionally requires `heldResponses` as a fourth distinct-path nonempty `File`; its digest cannot reuse the supervision digest. Both the independent argument and `receipt.cleanup.witnesses` must match exactly. |
 
 ### Caller identity
 
@@ -138,7 +140,7 @@ Matching one does not establish another.
 
 ```javascript
 {
-  supervisorSha256: '68dbadbc9acd36ffc1b191e156fb090109a747ed088a0c9dfa42e9fb8fbeaa2d',
+  supervisorSha256: '7acf335ed825b583bd5a761174cfaa7ee406deabb35356ff9a3ad539723b1a37',
   commonLock: CommonLock,
   supervisorPid: 101, // actual integer > 1, not this illustrative value
   driver: Process,
@@ -160,9 +162,12 @@ Node. PGID/SID remain evidence, never cleanup signal targets.
 
 The PID-fd witness hash identifies an independently retained acquisition
 witness for both identities. A boolean assertion or a matching hash is not a
-PID-fd handle. This contract does not assert that the existing supervisor's
-present raw journal alone produces that witness. Defining and reviewing a
-canonical adapter that obtains it remains separate work.
+PID-fd handle. The canonical supervisor's optional initial-witness API can
+produce retained original-clock/process/file observations under its documented
+preconditions. A separately reviewed adapter must obtain those actual bytes,
+bind the Node and page clock observations correctly, and carry their original
+identities into this contract. The fixed Canvas recipe and historical raw
+journals do not acquire that authority retroactively.
 
 `deadlineMonotonicMs` is greater than `startedMonotonicMs`. Every observation is
 inside that half-open interval; terminal time is at least the last observation
@@ -205,8 +210,8 @@ This check establishes no physics, factual weather correctness or visual result.
 
 ### Routes and actual response observations
 
-Each document expectation contains a nonempty `routes` array. Each `Route`
-has exactly:
+Each document expectation contains a nonempty `routes` array. A served or
+aborted `Route` has exactly:
 
 ```javascript
 {
@@ -225,7 +230,7 @@ has exactly:
 
 Route IDs and `(url, method, resourceType)` tuples are unique per document.
 `attempts` is a positive exact count. Request order may interleave; the complete
-multiset and counts must match. A request record uses all eight fields from
+multiset and counts must match. A served/aborted request record uses all eight fields from
 `url` through `responseStatus`, plus `requestId` and `routeId`, and omits `id`
 and `attempts`. Request IDs are unique within the document.
 
@@ -247,7 +252,7 @@ instead retain literal status **404**, only when all these conditions hold:
   the digest of the empty byte sequence; the route body digest matches.
 - It does not supply any positive applied-CSS assertion.
 
-Every product route, every document route and every positive applied-CSS source
+Every served product route, every document route and every positive applied-CSS source
 still requires 200–299. No other 4xx/5xx declaration is admitted. The literal
 negative status is never changed to 200, synthesized or inferred from a URL.
 The request record must contain the actual response
@@ -271,6 +276,299 @@ For `disposition: 'abort'`, `sourcePath`, `bodySha256`, `responseMime` and
 No response is invented for an aborted request. The main document route must
 be a single served `document` request with HTML MIME and the document URL
 without its fragment.
+
+### Initial-tier held Moon responses
+
+The narrow third disposition is `hold`. The
+[historical initial-tier owner](https://github.com/theislampill/salah_widget/blob/c6927a66d3e46ff7bbe6378106d707f4c3ee8c8f/tools/qa/r003f_capture.cjs#L79-L150)
+returns from its handler for `/moon/assets/dem.bin.gz` and
+`/moon/assets/colour.bin.gz` before file checks, headers or a body. Its local
+browser route continues to that server. Its later explicit release destroys
+only response objects still in the held set; actual close removes them.
+This is neither a completed served response nor an explicit route abort.
+
+Only these two literal source paths may use the new variant. It has exactly:
+
+```javascript
+{
+  id: 'moon-dem',
+  attempts: 1, // exact independently intended count, not a count inferred here
+  url: 'http://127.0.0.1:8123/moon/assets/dem.bin.gz',
+  method: 'GET',
+  resourceType: 'fetch', // actual intended resource type from the existing enum
+  disposition: 'hold',
+  sourcePath: 'moon/assets/dem.bin.gz',
+  intendedSourceSha256: SHA256
+}
+```
+
+The port, full URL/query, resource type and attempt count above are illustrative;
+actual values must be independently pinned. The URL uses the document's exact
+`http://127.0.0.1:<actual-port>` origin and the pathname corresponding to its
+literal source path. The intended source digest joins the complete unchanged
+source inventory. It is not a delivered body hash. The hold branch itself
+does not prove the file existed or was read.
+
+An actual held request has these fields except `id` and `attempts`, replaced by
+`requestId` and `routeId`. Both forms **omit** `responseStatus`, `responseMime`
+and `bodySha256`. Supplying any of them rejects, including `null`, a default
+200, or an empty-body digest. No source/status/body rewriting is performed.
+The actual server request target must retain the exact query. Additional
+attempts, unknown requests and missing attempts still reject.
+
+A held route cannot be the main route or a `document` request and cannot supply
+positive CSS evidence. Product callers retain every applied-CSS requirement.
+No generic error status, generated/inline body representation or change to the
+health-only empty-404 exception is introduced.
+
+Exactly when a document declares held routes, its expectation additionally has:
+
+```text
+holdPolicy = {
+  schema: 'r0040-initial-moon-hold-policy/1',
+  tier: 'initial',
+  serverId: NonemptyString,
+  contextId: NonemptyString,
+  pageId: NonemptyString,
+  closeMethod: 'page.close' | 'context.close'
+}
+```
+
+The corresponding actual `document` additionally has `holdLifecycle` below.
+These conditional fields are forbidden on documents without held routes.
+All held documents name the same fixture server and exact origin; page IDs
+cannot repeat. Context IDs may repeat for a genuinely live shared context.
+The producer must bind each ID to one actual object; the strings alone do not
+establish that binding.
+
+#### Live snapshot and later per-document cleanup
+
+The original `observedMonotonicMs` remains the live page observation time,
+alongside the original source, authority, main-document, request and CSS
+observations. It is never rewritten to a later completion time.
+
+```text
+Mark = {ordinal: PositiveSafeInteger, monotonicMs: NonnegativeSafeInteger}
+HeldState = {
+  requestId: NonemptyString, responseId: NonemptyString, socketId: NonemptyString,
+  headersSent: Boolean, bodyBytesSubmitted: NonnegativeSafeInteger,
+  writableEnded: Boolean, writableFinished: Boolean, responseClosed: Boolean
+}
+holdLifecycle = {
+  schema: 'r0040-held-document-lifecycle/1',
+  serverId: NonemptyString, contextId: NonemptyString, pageId: NonemptyString,
+  checkpoint: {
+    at: Mark,
+    responses: [HeldState, ...],
+    pendingBrowserRequestIds: [RequestId, ...],
+    pendingServerResponseIds: [ResponseId, ...]
+  },
+  events: [DocumentEvent, ...],
+  finalCheckpoint: {
+    at: Mark,
+    pendingBrowserRequestIds: [RequestId, ...],
+    pendingServerResponseIds: [ResponseId, ...]
+  }
+}
+```
+
+Every object has exactly these fields. `checkpoint.at.monotonicMs` equals the
+original observation time. Its response rows and pending censuses account for
+every held attempt, without filtering unexpected objects. The live positive
+observation requires all four booleans false and `bodyBytesSubmitted: 0`:
+the response is still pending and has sent no headers/body or end.
+`bodyBytesSubmitted` is a cumulative producer observation of bytes submitted
+to Node response write/end operations, not a wire-delivery measurement.
+The producer must observe operations from response creation through close;
+a hold-route label cannot establish the count.
+
+Each document event has exactly `kind`, `at: Mark` and the additional fields
+in the table. IDs and request target/method are nonempty strings; flag fields
+are booleans, byte counts are nonnegative safe integers, and identity arrays
+are dense and duplicate-free. Close method uses the policy's exact enum.
+
+| `kind` | Additional fields |
+|---|---|
+| `browser-request` | `requestId` |
+| `route-continue-returned` | `requestId` |
+| `server-hold` | `requestId, responseId, socketId, method, requestTarget` |
+| `browser-request-failed` / `browser-request-finished` | `requestId` |
+| `page-close-requested` | `closeMethod` |
+| `page-close-observed` | `pageId` |
+| `close-call-fulfilled` / `close-call-rejected` | `closeMethod` |
+| `fixture-release-called` | `responseIds` |
+| `response-destroy-called` | `responseId, destroyedBefore, closedBefore` |
+| `fixture-release-returned` | none |
+| `server-response-close` | `responseId, headersSent, bodyBytesSubmitted, writableEnded, writableFinished` |
+
+The producer observes these distinct events, not merely intended operations.
+`route-continue-returned` is actual successful continuation settlement.
+`requestTarget` is the literal server request path plus query and must match
+the exact browser request. `page-close-observed` is the actual page-close event,
+not pagehide, a close invocation or its promise settlement. A destroy call may
+be a no-op and is never itself a response/socket-close observation.
+
+For admission, each held attempt has one browser-request event, one continuation
+return and one server-hold association before the live checkpoint. The browser
+request precedes the other two; continuation return and server arrival may
+occur in either order. Request IDs remain scoped by their enclosing document;
+response IDs are unique across the run and join exactly one request.
+
+Each request has exactly one failed/finished terminal event; only the actual
+failed outcome satisfies a no-response hold. It remains `disposition: 'hold'`:
+a browser cancellation on close does not become `route.abort()`. Each held
+response requires exactly one actual server-response-close event with zero
+submitted bytes and false header/end/finished observations.
+
+Each document has one page-close invocation, one actual page-close event and
+exactly one fulfilled/rejected close settlement. Admission requires fulfillment.
+The live checkpoint precedes invocation. Actual page close and fulfillment
+both precede release, without imposing an order between those two observations.
+Browser cancellation and server response close may occur during the close
+call, before the page-close event or promise settlement. An earlier response
+end, before the close invocation, remains negative evidence.
+
+Each document has exactly one release invocation and one return. Its actual
+destroy-call population is exactly the release-entry response population,
+once per ID, between invocation and return. Empty membership has no destroys.
+A response whose close notification precedes release entry has already left
+the held set and cannot reappear in it. A destroyed-but-not-yet-closed response
+may remain in the set and receive a no-op destroy. Close after release entry
+may precede a later no-op destroy within that release; `closedBefore` must
+match the actual recorded close order. No new close event is manufactured.
+
+The validator replays the supplied events for comparison. Browser request
+events add pending requests; their terminal events remove them. Server-hold
+events add pending responses; actual response-close events remove them.
+Page close, release and destroy do not remove pending entries. At every
+checkpoint and release entry the observed arrays must exactly match these
+derived populations, ordered by first-observed identities. Response rows
+also join the exact request/response/socket associations. The validator never
+replaces, sorts, filters or repairs the observed populations.
+
+The document final checkpoint follows every retained document event and must
+report actual empty pending populations. Missing events stay missing, rather
+than receiving invented timestamps or empty success records. Complete typed
+negative observations can retain schema/binding validity while failing
+admission; contradictory census/identity claims fail binding. All raw inputs
+remain unchanged.
+
+#### Initial continuation, terminal replay and fixture closure
+
+For a held first document, `admitDocument` returns positive continuation only
+after its later per-document lifecycle is complete. Its final checkpoint is a
+fresh actual handoff-time observation before the gate; the live snapshot stays
+unchanged. The reviewed producer must call and honor the gate before creating
+or navigating page two, and check the same original deadline again immediately
+before that operation. The pure validator reads no clock and cannot authorize
+a delayed operation through an earlier supplied timestamp.
+
+Every later document's observation must follow the preceding held document's
+final checkpoint, including when the later document has no held routes. A held
+second/final document needs its own actual close/release/lifetime completion.
+Conversely, an ordinary preceding document's `observedMonotonicMs` is a
+necessary lower bound for every later held lifecycle event and checkpoint.
+That boundary is carried through the complete ordered document population,
+including an ordinary document between two held documents. An ordinary
+timestamp has no ordinal: no ordinal is invented, and equal-millisecond
+observations remain allowed. The stronger time/ordinal boundary from the last
+held final checkpoint is also retained across an intervening ordinary document.
+There is no new per-document deadline. Terminal replay retains the original
+ordered document envelopes and cannot cure a skipped, failed, late or ignored
+initial gate.
+
+Only a terminal receipt whose trusted expectation includes held routes has
+this additional field:
+
+```text
+heldServer = {
+  schema: 'r0040-held-server-terminal/1',
+  serverId: NonemptyString,
+  events: [ServerEvent, ...],
+  finalCheckpoint: {
+    at: Mark,
+    pendingServerResponseIds: [ResponseId, ...],
+    openHeldSocketIds: [SocketId, ...]
+  }
+}
+```
+
+Each server event has exactly `kind`, `at` and the following payload:
+
+| `kind` | Additional fields |
+|---|---|
+| `server-listening` | `origin` |
+| `held-socket-observed` | `socketId` |
+| `socket-close` | `socketId, hadError` |
+| `final-release-called` | `responseIds` |
+| `response-destroy-called` | `responseId, destroyedBefore, closedBefore` |
+| `final-release-returned` | none |
+| `server-close-called` | none |
+| `server-close-callback` | `ok` |
+
+The listener event names the exact intended origin and precedes every
+server-hold. There is one listener event, one finalizer release/return, and
+one server-close invocation/callback. This records the historical main
+finalizer's extra release separately from per-page releases. The finalizer
+release follows all document final checkpoints; server-close invocation
+follows finalizer return and its callback follows invocation. Clean terminal
+requires an actual empty release population and a successful observed callback.
+Calling server close without observing its callback is insufficient.
+
+Each socket ID binds one actual socket, has one first-association observation
+before its first server-hold reference and at most one actual close event.
+All references join the same bound fixture record. Live sharing across
+responses/documents is allowed. A close retires the ID: later holds cannot
+reuse it, a second association cannot reset it, and its old close cannot
+satisfy a later connection's lifetime. The socket close does not substitute
+for each response's close. Clean terminal requires actual close observations
+for all referenced held sockets and an actual empty open-socket census,
+cross-checked against replay.
+
+A fulfilled `context.close` retires that context ID, forbidding reuse in later
+held documents. `page.close` retires only the page, permitting the same live
+shared context with new page IDs. These are comparisons of supplied identity
+and lifetime facts; they cannot authenticate the actual objects.
+
+Marks use the one pinned host monotonic clock. Event arrays are strictly
+ordered by unique observation ordinal; the merged document/server marks
+cannot reuse an ordinal or reverse monotonic time. Equal integer milliseconds
+are allowed. These are observed partial-order checks, not inferred physical
+causality between independent callbacks.
+
+The fixture final checkpoint follows all server events and document final
+checkpoints, including actual socket closures and the server callback.
+`finishedMonotonicMs` covers **every retained mark**, not just the checkpoints.
+Every mark and finish remain inside the original half-open acquisition window.
+The authority clock and immutable source eligibility rules remain separate.
+No cleanup wait, page transition or witness adds time to the original budget.
+
+#### Retained evidence and producer boundary
+
+A held expectation requires the fourth `heldResponses` file in both terminal
+witness inventories. It identifies a complete independently retained raw
+request/server/page lifecycle transcript, with positive byte count and a
+distinct absolute path; the supervision digest cannot substitute for it.
+Both inventories must match exactly. The reviewed receiver must actually
+obtain/hash that file and join its raw events to these records, including the
+original initial gate and ordered page transitions. The pure module performs
+none of that authentication.
+
+The historical owner does not emit this complete per-attempt event stream or
+await its final server-close callback. A separately reviewed prospective
+producer must establish an unambiguous browser-request/server-response join;
+URL-only pairing is insufficient for overlapping/repeated requests. If an
+engine cannot expose a required request terminal event on page closure, retain
+that limitation and fail admission; do not synthesize the event from a page-close
+return. Changed producer/adapter bytes need their actual new identities.
+
+All existing source inventory, executable/argv, shared-lock ownership, PID-fd,
+whole-run supervision, process census and normal cleanup requirements remain.
+The held-response representation adds no execution mode to the fixed capability
+wrapper. Its current supervisor pin refers to the separately reviewed optional
+initial-witness source, without opting that wrapper into the new API.
+No held comparison establishes runtime admission, source/DOM authenticity,
+cadence, physics, native/physical qualification or human acceptance.
 
 ### Applied CSS
 
@@ -380,7 +678,7 @@ invented hashes and process identities are never runtime evidence.
 
 ```javascript
 {
-  supervisorSha256: '68dbadbc9acd36ffc1b191e156fb090109a747ed088a0c9dfa42e9fb8fbeaa2d',
+  supervisorSha256: '7acf335ed825b583bd5a761174cfaa7ee406deabb35356ff9a3ad539723b1a37',
   commonLock: CommonLock,
   supervisorPid: 101,
   driver: Process, browser: Process,

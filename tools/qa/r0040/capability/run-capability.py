@@ -17,7 +17,7 @@ import re
 import struct
 import sys
 
-REVIEWED_SUPERVISOR_SHA256 = '68dbadbc9acd36ffc1b191e156fb090109a747ed088a0c9dfa42e9fb8fbeaa2d'
+REVIEWED_SUPERVISOR_SHA256 = '7acf335ed825b583bd5a761174cfaa7ee406deabb35356ff9a3ad539723b1a37'
 NEGATIVE_URL = 'https://r0040-capability.invalid/blocked'
 
 

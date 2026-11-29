@@ -1,0 +1,82 @@
+{
+  "scope": "Root counterexample using author fixture harness; no real child/kernel PID fd/browser. Not a cold independent review.",
+  "supervisorSha256": "7acf335ed825b583bd5a761174cfaa7ee406deabb35356ff9a3ad539723b1a37",
+  "testFixtureSha256": "b949adcf6f90ba2d4ef50c4cb7c8054188e24bdb93bfe212249397fab079b27c",
+  "cases": [
+    {
+      "subject": null,
+      "action": null,
+      "cleanTerminal": true,
+      "failures": [],
+      "initialWitnessStatus": "published-in-window",
+      "reportedWitnessSha256": "1440764206def8a56a67db98bc055e8301f7e0eb15ad1413f3d3256a61646df4",
+      "actualWitnessSha256": "1440764206def8a56a67db98bc055e8301f7e0eb15ad1413f3d3256a61646df4",
+      "initialLeaseExists": true,
+      "actualInitialLeaseSha256": "9a80109797303317fce2e54f4f5bcba127c6a89c2a6e746ddb5bd2febd7d1549"
+    },
+    {
+      "subject": "initial-witness.json",
+      "action": "rewrite",
+      "cleanTerminal": false,
+      "failures": [
+        {
+          "stage": "initial-witness-integrity",
+          "type": "ContentMismatch"
+        }
+      ],
+      "initialWitnessStatus": "published-in-window",
+      "reportedWitnessSha256": "afd0a10e56a2c2ede5519125bbf425c9644dc56aecfbbfe1a89d103f6e292691",
+      "actualWitnessSha256": "2b844f682181d347cc39a7bafb273aeb5ff2fdbe052e7bf912fd904ad6141809",
+      "initialLeaseExists": true,
+      "actualInitialLeaseSha256": "9a80109797303317fce2e54f4f5bcba127c6a89c2a6e746ddb5bd2febd7d1549"
+    },
+    {
+      "subject": "initial-witness.json",
+      "action": "unlink",
+      "cleanTerminal": false,
+      "failures": [
+        {
+          "stage": "initial-witness-integrity",
+          "type": "FileNotFoundError"
+        }
+      ],
+      "initialWitnessStatus": "published-in-window",
+      "reportedWitnessSha256": "a8be42dbb58f2bd078c8ed29696347decd4157384e964696cf6c1df707972f4f",
+      "actualWitnessSha256": null,
+      "initialLeaseExists": true,
+      "actualInitialLeaseSha256": "9a80109797303317fce2e54f4f5bcba127c6a89c2a6e746ddb5bd2febd7d1549"
+    },
+    {
+      "subject": "initial-lease.json",
+      "action": "rewrite",
+      "cleanTerminal": false,
+      "failures": [
+        {
+          "stage": "initial-lease-integrity",
+          "type": "ContentMismatch"
+        }
+      ],
+      "initialWitnessStatus": "published-in-window",
+      "reportedWitnessSha256": "ab702b9333836b10445e90c453807e01911ccc81b17484ef906ba532d4e3794e",
+      "actualWitnessSha256": "ab702b9333836b10445e90c453807e01911ccc81b17484ef906ba532d4e3794e",
+      "initialLeaseExists": true,
+      "actualInitialLeaseSha256": "2b844f682181d347cc39a7bafb273aeb5ff2fdbe052e7bf912fd904ad6141809"
+    },
+    {
+      "subject": "initial-lease.json",
+      "action": "unlink",
+      "cleanTerminal": false,
+      "failures": [
+        {
+          "stage": "initial-lease-integrity",
+          "type": "FileNotFoundError"
+        }
+      ],
+      "initialWitnessStatus": "published-in-window",
+      "reportedWitnessSha256": "476f9069f37928a7775348ac060b5e731a1a96658cd6c5af3c5cb013d0385e83",
+      "actualWitnessSha256": "476f9069f37928a7775348ac060b5e731a1a96658cd6c5af3c5cb013d0385e83",
+      "initialLeaseExists": false,
+      "actualInitialLeaseSha256": null
+    }
+  ]
+}

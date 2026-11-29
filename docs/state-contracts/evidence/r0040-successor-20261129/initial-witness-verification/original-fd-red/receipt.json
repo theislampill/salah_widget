@@ -1,0 +1,83 @@
+{
+  "schema": "r0040-supervisor-fd-leak-source-probe/1",
+  "scope": "Synthetic Python mock controls. No kernel PID fd, supervised process, browser, or capture.",
+  "gitCommit": "709914c9a53074b1e23b7346c02be35fdfd493fa",
+  "gitPath": "tools/qa/r0040/capability/pidfd-supervisor.py",
+  "sourceSha256": "68dbadbc9acd36ffc1b191e156fb090109a747ed088a0c9dfa42e9fb8fbeaa2d",
+  "probeSha256": "245f7fd65f2b59aae427092025656381683f7c99cbc8be5764ace9c8649fcc47",
+  "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "runs": [
+    {
+      "case": "both",
+      "argv": [
+        "python3",
+        "-I",
+        "-B",
+        "/workspace/scratch/03904059ffe0/receiving/supervisor-fd-leak-red/probe_retention.py",
+        "/workspace/scratch/03904059ffe0/receiving/supervisor-fd-leak-red/pidfd-supervisor.exact68.py",
+        "--case",
+        "both"
+      ],
+      "cwd": "/workspace/scratch/03904059ffe0/receiving/supervisor-fd-leak-red",
+      "exitCode": 1,
+      "stdout": {
+        "path": "both.stdout.txt",
+        "bytes": 1305,
+        "sha256": "16a5f4c3caeefcfe2c4237fc2763a4105af0976d86e92fbedde31c90de7e9563"
+      },
+      "stderr": {
+        "path": "both.stderr.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "case": "leak",
+      "argv": [
+        "python3",
+        "-I",
+        "-B",
+        "/workspace/scratch/03904059ffe0/receiving/supervisor-fd-leak-red/probe_retention.py",
+        "/workspace/scratch/03904059ffe0/receiving/supervisor-fd-leak-red/pidfd-supervisor.exact68.py",
+        "--case",
+        "leak"
+      ],
+      "cwd": "/workspace/scratch/03904059ffe0/receiving/supervisor-fd-leak-red",
+      "exitCode": 1,
+      "stdout": {
+        "path": "leak.stdout.txt",
+        "bytes": 1123,
+        "sha256": "077a5e0a86c1fc01230e3cd91c89e8b3bee2e5b55655ba63dd87756bf65ce4a7"
+      },
+      "stderr": {
+        "path": "leak.stderr.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "case": "valid",
+      "argv": [
+        "python3",
+        "-I",
+        "-B",
+        "/workspace/scratch/03904059ffe0/receiving/supervisor-fd-leak-red/probe_retention.py",
+        "/workspace/scratch/03904059ffe0/receiving/supervisor-fd-leak-red/pidfd-supervisor.exact68.py",
+        "--case",
+        "valid"
+      ],
+      "cwd": "/workspace/scratch/03904059ffe0/receiving/supervisor-fd-leak-red",
+      "exitCode": 0,
+      "stdout": {
+        "path": "valid.stdout.txt",
+        "bytes": 356,
+        "sha256": "025bf27b0fe2e0ed2c774b4030aeae2e1b0419f69d1b45bbffc5d828346c207f"
+      },
+      "stderr": {
+        "path": "valid.stderr.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  ]
+}

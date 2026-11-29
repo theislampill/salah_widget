@@ -1,17 +1,29 @@
 {
-  "schema": "r0040-portable-capability-dependencies/3",
+  "schema": "r0040-portable-capability-dependencies/4",
   "instrumentSourceSelfContained": true,
   "supervisor": {
     "artifactName": "pidfd-supervisor.py",
-    "sha256": "68dbadbc9acd36ffc1b191e156fb090109a747ed088a0c9dfa42e9fb8fbeaa2d",
+    "sha256": "7acf335ed825b583bd5a761174cfaa7ee406deabb35356ff9a3ad539723b1a37",
     "bundled": true,
     "usage": "Library imported by the wrapper; no standalone acquisition CLI",
-    "parentSha256": "2721a00f9607a637186a9aa978bde0e5535b35e517dd1a29f00f10a7fda8ec4c",
-    "retainedDefinitionsByteIdentical": true
+    "priorCanonicalSha256": "68dbadbc9acd36ffc1b191e156fb090109a747ed088a0c9dfa42e9fb8fbeaa2d",
+    "retainedDefinitionsByteIdentical": false,
+    "historicalExtraction": {
+      "record": "extraction.json",
+      "extractedSha256": "68dbadbc9acd36ffc1b191e156fb090109a747ed088a0c9dfa42e9fb8fbeaa2d",
+      "parentSha256": "2721a00f9607a637186a9aa978bde0e5535b35e517dd1a29f00f10a7fda8ec4c",
+      "retainedDefinitionsByteIdentical": true
+    },
+    "initialWitness": {
+      "keyword": "initial_witness",
+      "schema": "r0040-supervisor-initial-witness/1",
+      "canonicalCapabilityWrapperOptedIn": false,
+      "sourceContract": "../../../../docs/state-contracts/R0040-initial-process-witness.md"
+    }
   },
   "platform": "Linux with /proc, PID file descriptors and process-local child subreaper",
   "runtimeInputs": "Explicit Node executable, Playwright package root and expected-SHA-bound official Chrome headless-shell executable are caller-provided. No runtime binaries are bundled.",
-  "state": "Exact executable tuple executed once in the recorded Linux venue; independently received. Canonical relocation adds no acquisition or product qualification.",
+  "state": "Current successor wrapper/supervisor tuple has not executed a browser capability acquisition. Historical independently received execution below binds only its explicitly named original source tuple. Current source controls and any synthetic Linux process controls are separate evidence.",
   "launchBinding": {
     "playwrightNamespace": "chromium",
     "methods": [
@@ -24,7 +36,13 @@
   "actualRuntimeReceipt": {
     "path": "../../../../docs/state-contracts/evidence/R0040/capability-run-01.json",
     "sha256": "ef524d7181a0584fe82354c1094178435f5ed916a15e19ce3457e458375b531b",
-    "independentReviewSha256": "cc17b9a2b3153a62a0d1d0ba899fd4a71f471de822a6d30cdd96c1dd857ba016"
+    "independentReviewSha256": "cc17b9a2b3153a62a0d1d0ba899fd4a71f471de822a6d30cdd96c1dd857ba016",
+    "executedSourceTuple": {
+      "capabilitySha256": "f64d654c76f53b687c269726d4ce651d39a343faf1f7a562c68bb371bb504d4b",
+      "wrapperSha256": "c9f03370dc67a17bf55be0bb29f94152fda950b2ddebda200fb1052ecfad6aec",
+      "supervisorSha256": "68dbadbc9acd36ffc1b191e156fb090109a747ed088a0c9dfa42e9fb8fbeaa2d"
+    },
+    "qualifiesCurrentSourceTuple": false
   },
   "sourcePreparationSnapshot": {
     "sha256": "7a8965381f680a4603e1b151588d6a14b067258f91d734f3b95c5ee49d2129c7",
@@ -32,5 +50,6 @@
     "stateAtSnapshot": "PREPARED_NOT_EXECUTED",
     "immutable": true,
     "includedHere": false
-  }
+  },
+  "currentWrapperSha256": "47cd5ac98b4a09c355ca30032ff5dd43c51b25ab8e063c023d3ac41e62f1abc5"
 }

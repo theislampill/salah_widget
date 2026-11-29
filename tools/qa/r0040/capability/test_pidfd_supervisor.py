@@ -5,6 +5,7 @@ A short Python process tree stands in for the detached browser session.
 The test output parent is explicit and must not contain prior control output.
 """
 import importlib.util
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -12,6 +13,7 @@ import signal
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from unittest import mock
 
@@ -31,6 +33,106 @@ class SupervisionControls(unittest.TestCase):
         out = OUTPUT / name
         out.mkdir()
         return out
+
+
+    def test_initial_witness_binds_live_processes_and_original_files(self):
+        """Real Linux processes and PID fds, with Python in both synthetic roles."""
+        out = self.folder('initial-witness')
+        executable = str(Path(sys.executable).resolve())
+        source_hash = hashlib.sha256((HERE / 'pidfd-supervisor.py').read_bytes()).hexdigest()
+        lock = out / 'synthetic-lock'
+        lock.mkdir()
+        owner = f'R0040 synthetic-witness-control / PID {os.getpid()} / {supervisor.utc()}\n'.encode()
+        (lock / 'owner.txt').write_bytes(owner)
+        owner_hash = hashlib.sha256(owner).hexdigest()
+        driver = '''import hashlib,json,os,pathlib,subprocess,sys,time
+out = pathlib.Path.cwd()
+browser = subprocess.Popen([sys.executable, '-c', 'import sys; sys.stdin.buffer.read()'], stdin=subprocess.PIPE)
+def write_lease(value):
+    temporary = out / 'lease.pending'
+    temporary.write_text(json.dumps(value) + '\\n')
+    os.replace(temporary, out / 'lease.json')
+try:
+    raw = pathlib.Path(f'/proc/{browser.pid}/stat').read_text()
+    fields = raw[raw.rfind(')') + 2:].split()
+    identity = {'pid': browser.pid, 'ppid': int(fields[1]), 'pgid': int(fields[2]),
+                'sid': int(fields[3]), 'startTicks': fields[19],
+                'bootId': pathlib.Path('/proc/sys/kernel/random/boot_id').read_text().strip(),
+                'executable': os.readlink(f'/proc/{browser.pid}/exe')}
+    lease = {'schema': 'r0040-portable-capability-lease/1', 'runId': 'synthetic-live-initial',
+             'supervisorPid': os.getppid(), 'ownerSha256': sys.argv[1],
+             'browserPid': browser.pid, 'browserProcessIdentity': identity, 'released': False}
+    write_lease(lease)
+    witness_path = out / 'journal' / 'initial-witness.json'
+    until = time.monotonic() + 4
+    while not witness_path.exists():
+        if time.monotonic() >= until:
+            raise RuntimeError('No initial witness observed within the synthetic driver wait')
+        time.sleep(.01)
+    witness_bytes = witness_path.read_bytes()
+    witness = json.loads(witness_bytes)
+    observed = {'readMonotonicSeconds': time.monotonic(), 'browserProcessIdentity': identity,
+                'witnessSha256': hashlib.sha256(witness_bytes).hexdigest()}
+    (out / 'driver-observed-witness.json').write_text(json.dumps(observed) + '\\n')
+finally:
+    browser.stdin.close()
+    browser.wait(timeout=1)
+lease['released'] = True
+write_lease(lease)
+'''
+        (out / 'driver.py').write_text(driver)
+        before = time.monotonic()
+        result = supervisor.supervise(
+            [executable, str(out / 'driver.py'), owner_hash], out, out / 'journal',
+            out / 'lease.json', executable, deadline_seconds=8, term_seconds=5,
+            kill_seconds=5, initial_witness={
+                'runId': 'synthetic-live-initial', 'supervisorSha256': source_hash,
+                'expectedDriverExecutable': executable,
+                'commonLock': {'path': str(lock), 'ownerFile': str(lock / 'owner.txt'),
+                               'ownerSha256': owner_hash}})
+        after = time.monotonic()
+        self.assertTrue(result['cleanTerminal'], result)
+        self.assertEqual(result['failures'], [])
+        self.assertFalse(result['cleanupIntervention'])
+        self.assertEqual(result['initialWitnessStatus'], 'published-in-window')
+        witness = json.loads((out / 'journal' / 'initial-witness.json').read_bytes())
+        initial_lease = json.loads((out / 'journal' / 'initial-lease.json').read_bytes())
+        final_lease = json.loads((out / 'lease.json').read_bytes())
+        observed = json.loads((out / 'driver-observed-witness.json').read_bytes())
+        for field in ('initialWitness', 'initialLease'):
+            actual = Path(result[field]['path']).read_bytes()
+            self.assertEqual(len(actual), result[field]['bytes'])
+            self.assertEqual(hashlib.sha256(actual).hexdigest(), result[field]['sha256'])
+        self.assertEqual(result['initialLease'], witness['initialLease'])
+        self.assertEqual(result['initialWitness']['sha256'], observed['witnessSha256'])
+        self.assertEqual(witness['supervisorSha256'], source_hash)
+        self.assertEqual(witness['supervisorPid'], os.getpid())
+        self.assertEqual(witness['driver']['ppid'], os.getpid())
+        self.assertEqual(witness['browser']['ppid'], witness['driver']['pid'])
+        self.assertNotEqual(witness['driver']['pid'], witness['browser']['pid'])
+        self.assertEqual(witness['driver']['executable'], executable)
+        self.assertEqual(witness['browser'], observed['browserProcessIdentity'])
+        self.assertEqual(initial_lease['browserProcessIdentity'], final_lease['browserProcessIdentity'])
+        self.assertFalse(initial_lease['released'])
+        self.assertTrue(final_lease['released'])
+        boot = Path('/proc/sys/kernel/random/boot_id').read_text().strip()
+        namespace = os.readlink('/proc/self/ns/time')
+        self.assertEqual(witness['clockId'], f'linux:CLOCK_MONOTONIC:{boot}:{namespace}')
+        self.assertLessEqual(before, witness['startedMonotonicSeconds'])
+        self.assertLessEqual(witness['startedMonotonicSeconds'], witness['witnessedMonotonicSeconds'])
+        self.assertLessEqual(witness['witnessedMonotonicSeconds'], observed['readMonotonicSeconds'])
+        self.assertLessEqual(observed['readMonotonicSeconds'], after)
+        self.assertLess(after, witness['startedMonotonicSeconds'] + witness['budgetSeconds'])
+        self.assertEqual(witness['budgetSeconds'], 8)
+        self.assertEqual((witness['termGraceMs'], witness['killVerificationMs']), (5000, 5000))
+        for role in ('driver', 'browser'):
+            self.assertTrue(witness[role + 'Bound'])
+            self.assertLessEqual(witness['startedMonotonicSeconds'], witness[role + 'RetainedMonotonicSeconds'])
+            self.assertLessEqual(witness[role + 'RetainedMonotonicSeconds'], witness['witnessedMonotonicSeconds'])
+            self.assertFalse(Path(f"/proc/{witness[role]['pid']}").exists())
+        self.assertEqual(result['remainingOwnedProcesses'], [])
+        self.assertEqual(result['remainingLiveOwnedProcesses'], [])
+        self.assertEqual((lock / 'owner.txt').read_bytes(), owner)
 
 
     def test_detached_browser_group_killed_without_touching_existing_child(self):

@@ -85,7 +85,8 @@
   "tests/r0040-a2-receiving.test.cjs",
   "tests/r0040-capture-timing.test.cjs",
   "tests/r0040-shared-received-controls.test.cjs",
-  "tests/r0040-caller-contract.test.cjs"
+  "tests/r0040-caller-contract.test.cjs",
+  "tests/r0040-health-fixture-receiving.test.cjs"
  ],
  "commands": [
   {
@@ -1512,6 +1513,29 @@
     "real-sky/native-host.mjs",
     "real-sky/native-preview.mjs"
    ]
+  },
+  {
+   "name": "r0040-pidfd-retention-unit",
+   "argv": [
+    "{python}",
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tools/qa/r0040/capability",
+    "-p",
+    "test_pidfd_retention_unit.py",
+    "-v"
+   ],
+   "protocol": "unittest-cases",
+   "covers": [
+    "tools/qa/r0040/capability/test_pidfd_retention_unit.py"
+   ],
+   "inputs": [
+    "tools/qa/r0040/capability/test_pidfd_retention_unit.py"
+   ],
+   "timeout": 60
   }
  ],
  "modules": [
@@ -1736,7 +1760,7 @@
   },
   {
    "path": "tools/qa/r0040/capability/test_pidfd_supervisor.py",
-   "reason": "Linux /proc and PID-file-descriptor process-ownership controls; four synthetic cases spawn a short Python process tree. Requires Linux pidfd/subreaper support and a fresh external output; not a portable population pass.",
+   "reason": "Five synthetic Linux /proc and PID-file-descriptor process-ownership controls, including the opt-in initial witness. Process fixtures use short Python trees. Requires Linux pidfd/subreaper support, a fresh external output, and a readable time namespace for the initial-witness case; not a portable population pass.",
    "owner": "R0040",
    "recipe": {
     "argv": [
@@ -1747,7 +1771,7 @@
     "env": {
      "R0040_SUPERVISOR_TEST_OUTPUT": "<absolute fresh external directory; parent exists>"
     },
-    "protocol": "verbose unittest, four cases plus retained process journals; no browser; unsupported platform is not a pass"
+    "protocol": "verbose unittest, five cases plus retained process journals and initial-witness artifacts when obtained; no browser; unsupported platform or time namespace is not a pass"
    }
   },
   {
@@ -1764,7 +1788,7 @@
      "--supervisor",
      "<absolute source directory>/pidfd-supervisor.py",
      "--expected-supervisor-sha256",
-     "68dbadbc9acd36ffc1b191e156fb090109a747ed088a0c9dfa42e9fb8fbeaa2d",
+     "7acf335ed825b583bd5a761174cfaa7ee406deabb35356ff9a3ad539723b1a37",
      "--capability-script",
      "<absolute source directory>/capability-smoke.cjs",
      "--expected-capability-sha256",
