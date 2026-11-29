@@ -1,0 +1,566 @@
+--- /workspace/scratch/a3f2deece507/intake/firefox-production-plan.md
++++ /workspace/scratch/a3f2deece507/intake/firefox-production-plan-v2/REPORT.md
+@@ -1,6 +1,8 @@
+-# R003F: next Firefox production source cell and the shortest integration path
+-
+-Report state: FINAL — PLAN ONLY, awaiting independent cold review.
++# R003F v2: next Firefox production source cell and the shortest integration path
++
++Report state: PARTIAL — PLAN ONLY, SAFE STOP; NOT_REVIEWED; NOT_EXECUTED.
++
++**Safe-stop cutoff:** the owner requested durable succession after the first assembled v2 report, revised matrix and preserved bindings had been written. No further substantive revision follows that directive. Complete semantic readback of this new report/matrix and independent rereview remain outstanding. This is preserved candidate text, not a dispatch-ready plan. All control cases and implementation tasks below are prospective and unexecuted.
+ 
+ **Decision:** implement one bounded artifact sink for actual original PNG and JSON bytes, then proceed to one joined **same-caller health integration** rather than another series of isolated extraction helpers. The sink is the smallest independently executable part of remaining cell 1C. It supplies an owned Buffer-to-file channel that the actual caller lacks. It does not allocate a context/page, acquire a clock, record browser events, decode an image, run a second controller, or supply page-one admission.
+ 
+@@ -12,11 +14,15 @@
+ 
+ **Tech stack:** Node built-ins `fs`, `path`, `crypto`, `util` and `process`; no package installation. The proposed actual filesystem implementation targets the Linux private acquisition venue required by the received PID-fd wrapper. Unit tests use synthetic bytes and owned temporary directories; no screenshot, browser, HTTP server, subprocess or decoder is involved.
+ 
+-**Spec and evidence:** issue140's filed discriminator and caller contract; the full accepted B0 v2 plan and its full independent rereview; the full earlier adapter plan/review; current caller/protocol/raw-consumer source; current R0040 ded contract, health receiving and initial-witness contract; exact capture correction3285/a151 and both complete independent reports. The companion `firefox-production-plan/bindings.json` identifies 61 input files and 15 byte-bound source spans, distinguishes full/selected/prior reads, and records all prospective preimages. `control-matrix.json` specifies the finite future controls. These files are part of this self-contained review packet.
++**Spec and evidence:** issue140's filed discriminator and caller contract; the full accepted B0 v2 plan and its full independent rereview; the full earlier adapter plan/review; current caller/protocol/raw-consumer source; current R0040 ded contract, health receiving and initial-witness contract; exact capture correction3285/a151 and both complete independent reports. The companion `bindings.json` in this v2 directory preserves the predecessor's exact 61 input files, 15 byte-bound source spans and four prospective preimages. Its original semantic-read annotations belong to the predecessor author; this revision's actual full and selected reads are listed separately. `control-matrix.json` specifies the finite future controls. `CHANGED-CONTRACTS.diff` and `FINDING-DISPOSITIONS.md` identify the bounded revision; `verification.json` and `FREEZE.json` bind the complete packet. These files are part of this self-contained review packet.
++
++**Revision authority and predecessor:** root authorized planning changes only for review findings F1/F2 and clarifications C1/C2/C3. The original plan remains unchanged at 65,852 bytes, SHA-256 `290822b116dcc63068879f2fe11a8c3d822cd3ecef25dd36dea9c022995b6d71`; the complete independent GAP-REVISE report remains unchanged at 29,512 bytes, SHA-256 `3049b1ff0b9cc26e1961dc0e8e4585ae9e78c44859985efa4279ba725d65ed69`. This sibling is the revised candidate, not a retroactive edit or an independent acceptance. A new source dispatch still requires root reconciliation after the bounded rereview.
+ 
+ ## 1. Baseline, completed work and evidence ceiling
+ 
+-The inspected canonical checkout is `/workspace/scratch/a3f2deece507/salah_widget`, HEAD `9ff1d891a7858e4a2b926625b7c84eb9af982ad3`, tree `8340c5ba83ed93803a31de3c4058b0bc8ef40d99`, with root's accepted B0 89-path working overlay. The binding is the enumerated **actual input bytes**, not an invented Git tree for that overlay or a future Moon+B0 publication. Root owns composition, shared registry edits, publication and qualification. This worker did not inspect root's separate publication worktree.
++The final bound canonical source is `/workspace/scratch/a3f2deece507/salah_widget` at committed HEAD `4e342402b8157403cfeb6d3d0a6cfa583ac33029`, tree `6d237ebab362a89d5924555b260bc1c747ba2664`, with sole parent `9ff1d891a7858e4a2b926625b7c84eb9af982ad3`. The revision observed an empty tracked/staged/untracked Git status at this source. All 34 repository members of the preserved 61-input set match the committed bytes at this HEAD; the four prospective preimages are unchanged. Root rechecks them before dispatch.
++
++The earlier author inspected HEAD `9ff1d891a7858e4a2b926625b7c84eb9af982ad3`, tree `8340c5ba83ed93803a31de3c4058b0bc8ef40d99`, with the accepted B0 89-path working overlay. That is an **earlier inspection state**, not this packet's final committed baseline. The predecessor bindings already named 4e342402/tree6d237eba at freeze. Exact enumerated source bytes and old preimages carry forward without inventing a Git tree for the earlier overlay or transferring unrelated qualification. Root owns composition, shared registry edits, publication and qualification; this revision did not inspect or mutate a separate publication worktree.
+ 
+ | Fixed input | Bytes and SHA-256 | Meaning for this plan |
+ |---|---|---|
+@@ -94,7 +100,9 @@
+ 
+ The options object has exactly `directory`, `attemptId`, `pairId`, `pageIds`, as own data properties of an ordinary non-proxy object. Reject accessors, extra/symbol keys and nonordinary shapes without invoking getters. IDs are nonempty lowercase ASCII letters/digits/hyphens, at most80 characters; pageIds is a dense own two-element array of distinct such strings. Derive the entire filename set once, reject any collision, including page IDs `x`/`x-original` or `caller-final`. Labels identify supplied custody partitions; they do not authenticate a run or admit a scene.
+ 
+-`directory` is an absolute canonical path, at most4096 UTF-8 bytes, with an already-existing canonical parent. The Linux constructor requires a real parent directory owned by the effective caller and private to it (no group/other permissions), with no symlink components after canonical-path comparison. It creates only the final child with exclusive `mkdir` mode0700, never recursive creation or reuse. Existing directories/files/symlinks refuse unchanged. Record and verify the new directory's device/inode and private mode; hold its own directory descriptor. No lock or lease is acquired. These checks establish cooperative local custody, not protection against a malicious same-UID writer, kernel or filesystem.
++`directory` is an absolute canonical path, at most4096 UTF-8 bytes, with an already-existing canonical parent. The Linux constructor requires a real parent directory owned by the effective caller and private to it (no group/other permissions), with no symlink components after canonical-path comparison. It creates only the final child with exclusive `mkdir` mode0700, never recursive creation or reuse. Existing directories/files/symlinks refuse unchanged. Record and verify the new directory's device/inode and private mode; hold its own directory descriptor under the close-once lifecycle below. No lock or lease is acquired.
++
++**C1 trust precondition:** the selected parent and every ancestor remain stable throughout each constructor/method call, and other writers cooperate with this sink's exclusive child namespace. The deploying wrapper/operator must supply that private stable environment; path checks cannot prove its future stability. Holding a directory descriptor does not anchor the pathname-based `open`, `link`, `unlink` or directory checks to that descriptor. Between-call replacement is detected as a custody failure by C35; this design makes no resistance claim for replacement between a check and its path effect. If the precondition is known false or cannot be supplied, do not construct or continue a positive custody route; preserve the negative and return to the owning wrapper. This is cooperative local custody, not authentication against a malicious same-UID writer, ancestor-replacement adversary, kernel or filesystem. Exclusive link publication still prevents overwriting a preexisting final name within that supported boundary.
+ 
+ For each of the two supplied page IDs, accept exactly the following names. There is no path argument after construction and no caller-supplied extension, absolute name, separator, dot segment or alternate spelling.
+ 
+@@ -111,13 +119,35 @@
+ 
+ Freeze `BOUNDS`: PNG64MiB per slot, JSON3MiB per slot, sink manifest64KiB, eleven caller slots plus one manifest,64KiB I/O chunks,32 retained fault details, at most24 owned temporary/final directory names during publication, and32 admitted public method attempts before refusal (seal has its reserved finalization route). Total possible owned payload is **290,521,088 bytes**, including manifest. Hard links do not double payload storage. Each logical name can be staged once; failure consumes its slot. No configurable larger cap or alternate filename can retry a failed artifact. Oversize bytes refuse before a copy/write; report incomplete custody, never a truncated successful file. The64MiB ceiling matches the existing decoder/consumer input ceiling, but it is not evidence that every possible screenshot will fit.
+ 
+-The constructor has one platform failure (`unsupported-filesystem-platform`) on a non-Linux venue. The source suite must exercise that rejection without skips and label actual filesystem positive controls as Linux. This adds no platform exclusion to the repository and grants no cross-platform acquisition claim. A future platform extension needs its own source receiving, not a silent fallback that omits synchronization.
++The constructor has one platform failure (`unsupported-filesystem-platform`) on a non-Linux venue. C02b exercises that rejection without skips through the bounded VM require boundary, substituting only a non-Linux `process.platform` while using otherwise valid options and delegating unaffected APIs. The actual process/global APIs are never monkey-patched, and no filesystem operation may occur on that subcase. C02a and the actual filesystem positive controls are explicitly Linux controls. This adds no platform exclusion to the repository and grants no cross-platform acquisition claim. A future platform extension needs its own source receiving, not a silent fallback that omits synchronization.
++
++### Descriptor ownership, close-once and constructor failure — F2
++
++Use one minimal **close-once** policy for every acquired file descriptor, the held directory descriptor and any directory-iterator handle. No retry, liveness probe or numeric-descriptor reconstruction is a cleanup route. The private acquisition guard is prepared before the acquisition call; the first operation after a handle is returned assigns it to that guard. The guard is inside a `try/finally` covering every following validation and ownership-transfer step. No `fstat`, identity check, ledger insertion or other fallible work may sit between return and guard custody. Transfer to the retained owner cell removes local cleanup authority only after the receiving cell has accepted the same lifetime. Until then the guard is responsible for one close attempt on every exceptional exit.
++
++| Private lifetime state | Allowed transition and evidence |
++|---|---|
++| `reserved` | Record logical role/name before acquisition. No handle or cleanup authority exists. |
++| `acquired-local` | The API actually returned a handle and the local guard holds it. Count that acquisition once. Validation or registration failure still routes through this guard's one close attempt. |
++| `registered` | The sink's retained owner cell accepted that same lifetime; the local guard is disarmed. The numeric value alone is never the lifetime identity. |
++| `close-attempted` | Before invoking the matching close API, atomically remove the handle from every live cleanup cell, clear the cleanup-capable local variable, and mark the lifetime attempted. Pass the saved value to that single call only. |
++| `closed` | That call returned normally. Record an observed close for this lifetime; retain any earlier I/O/registration fault. |
++| `uncertain` | That call threw. Preserve the first error, count the uncertainty, and retire the cleanup-capable value permanently. Never call close, `fstat` or another operation on that retired raw number. |
++| `acquisition-not-returned` | The acquisition call threw before a handle was returned to the sink. Record that fact with no transferred handle and no inferred cleanup authority. It proves neither an observed close nor the absence of an internal acquisition side effect. |
++
++The handle type controls the sole close operation: file/directory numeric descriptors use their matching `fs.closeSync`; a directory iterator uses its own `closeSync`, never a guessed integer. A normally returned close is the local API observation, not a kernel/hardware guarantee. A later `EBADF`, reappearance of the same number, or harness cleanup cannot change `uncertain` to `closed`. Throw-before-real-close and real-close-then-throw therefore both remain sticky negatives, although their actual test resources differ. A new acquisition may legitimately return the same number later; it receives a new private lifetime and cannot be reached through the retired cell. Unused JSON slots may still retain the original error under these rules, but later successful file custody never clears prior uncertainty or permits page advancement.
++
++Retain a detached bounded descriptor summary with the exact fields `{policy:'close-once', acquiredCount, closedCount, uncertainCount, pendingCount, unreturnedAcquisitionCount, directoryState}`. Counts are saturating safe integers, independent of fault-detail truncation. `acquiredCount` counts returned handles, `closedCount` counts normally returning sole close calls, `uncertainCount` counts throwing sole close calls, and `pendingCount` counts returned lifetimes that have not reached a close attempt. `unreturnedAcquisitionCount` counts acquisition exceptions with no transferred handle. `directoryState` is exactly `not-acquired`, `open`, `closed` or `uncertain`. No raw descriptor numbers or iterator handles are exported. A normal terminal result has pendingCount zero. A claim that all descriptors closed requires zero uncertain, pending and unreturned-acquisition counts and acquiredCount equal to closedCount; any accounting saturation is a sticky negative, never a false equality. This summary is ownership evidence only, not process-cleanup evidence.
++
++Constructor exceptions follow the same local-guard rule even when no sink object can be returned. After creating the child, any open, identity, mode, registration or transfer failure retains that child unchanged, attempts each still-authorized close once, and throws the original typed custody error with a frozen `constructorOutcome`. Its closed shape is `{schema:'R003F/private-artifact-constructor-failure/1', directory, descriptorDisposition, descriptorsClosed, faults, faultCount, faultsTruncated, nativeQualified:false, timingQualified:false, provenanceEstablished:false}`. `directory` is null when no valid target was admitted, otherwise `{path, created, observedType, device, inode}`: `created` is true only after observed successful creation, false when creation was not attempted or a safe observation establishes noncreation, and null when the effect is unknown; observedType is `directory`, `absent`, `other` or `unknown`; device/inode are decimal strings only when safely observed, otherwise null. Preserve an earlier successful creation observation even if a later path observation is unknown. No new path is created to report this error, no existing target is adopted, and no child is deleted. `descriptorDisposition` is the exact summary above; fault fields use the same bounded ledger as normal operation. The caller's independently owned outer journal must retain this outcome. No positive sink is returned after failed ownership verification.
++
++C25a–C25d discriminate the one-close policy, actual-close-then-throw plus real descriptor-number reuse, and failures between acquisition return and transfer for both constructor and transient file ownership. The tests own any deliberately leaked/retained handles and clean them only after observing the sink's immutable negative. That cleanup is harness cleanup, never sink success or wider process authority.
+ 
+ ### Byte acquisition and staging
+ 
+ `stage(name,input)` first admits an unused exact name, reserves its slot and an ordinal, and takes an owned byte snapshot **before any filesystem callback**. Input must be an ordinary Node Buffer with non-shared backing; reject proxies, non-Buffers and SharedArrayBuffer backing. Use captured intrinsic typed-array accessors for backing/offset/length rather than reading caller-overridable properties; copy the exact viewed range. No input method, iterator, accessor, `toJSON` or later reread supplies bytes. Never freeze or mutate the input Buffer. Compute bytes/hash from the owned copy only.
+ 
+-Create one deterministic internal pending basename for that reserved slot, with exclusive no-follow regular-file open and mode0600. Do not use the public name yet. Write the exact byte range in bounded chunks, honoring short positive writes; a zero write, exception, wrong count or oversized file is a retained failure. Flush with file `fsync`, read back through the actual regular-file descriptor in bounded chunks, enforce exact length and EOF, and compare SHA-256. Close the descriptor before successful staging acknowledgment, sync the directory containing the new pending entry, and verify directory/file identity. All descriptor closes are attempted on failures; never convert a close error into successful custody.
++Create one deterministic internal pending basename for that reserved slot, with exclusive no-follow regular-file open and mode0600. Do not use the public name yet. Write the exact byte range in bounded chunks, honoring short positive writes; a zero write, exception, wrong count or oversized file is a retained failure. Flush with file `fsync`, read back through the actual regular-file descriptor in bounded chunks, enforce exact length and EOF, and compare SHA-256. Close the descriptor before successful staging acknowledgment, sync the directory containing the new pending entry, and verify directory/file identity. Every still-authorized descriptor lifetime gets its sole close attempt on failure; an uncertain lifetime is never attempted again. Never convert a close error into successful custody.
+ 
+ Return a frozen `{token,record}` only when these checks succeed. The token is an opaque frozen object registered in a private WeakMap for this sink, name and slot. The frozen record contains exactly `schema:'R003F/private-artifact-stage/1'`, `evidenceKind:'private-file-bytes'`, supplied attempt/pair IDs, `name`, pending relative filename, `bytes`, `sha256`, `staged:true`, `nativeQualified:false`, `timingQualified:false`, `provenanceEstablished:false`. The token stays private in the future operation adapter; it must never cross the caller's JSON snapshot or be reconstructed from record strings.
+ 
+@@ -127,7 +157,7 @@
+ 
+ `publish(token)` accepts only its own unused successful stage token. Consume it before publication; forged, reused, cross-sink and post-seal tokens refuse. Revalidate the bound directory and staged file as the same regular object, with exact length/hash and no extra byte. Use `fs.linkSync(pendingPath,finalPath)` for exclusive atomic **name publication** after the staged bytes are complete; do not use an existence check followed by overwrite, or rename-overwrite semantics. A preexisting final path, including a symlink, remains unchanged.
+ 
+-After linking, sync the directory, independently reopen the final file no-follow/nonblocking, check regularity/device/inode and exact bytes/hash/EOF, and close the read descriptor. Only then remove this sink's own pending link, verifying it still names the exact same object, and sync the directory again. Close errors, readback mismatch, failed directory synchronization or pending-link removal make the acknowledgment negative. Never remove the published final on failure: it is evidence of the actual partial custody outcome.
++After linking, sync the directory, independently reopen the final file no-follow/nonblocking, check regularity/device/inode and exact bytes/hash/EOF, and close the read descriptor. Only then remove this sink's own pending link, verifying it still names the exact same object, and sync the directory again. Close errors, readback mismatch, failed directory synchronization or pending-link removal make the acknowledgment negative. Apply the close-once rule before every close, including readback and failure cleanup. Never remove the published final on failure: it is evidence of the actual partial custody outcome.
+ 
+ A successful frozen acknowledgment has the closed fields:
+ 
+@@ -143,7 +173,7 @@
+ provenanceEstablished: false
+ ```
+ 
+-`path` is the exact absolute final pathname; name/bytes/hash bind the actual reopened file. No `admitted`, `durableCustody`, `pagePermit`, clock timestamp, screenshot-validity or process-cleanup claim is added. Synchronization and readback are observed local filesystem operations, not a guarantee against later corruption or storage hardware failure. `persist(name,bytes)` uses precisely this stage/publish path; no second less-strict JSON writer exists.
++`path` is the exact absolute final pathname; name/bytes/hash bind the actual reopened file. The acknowledgment's `checks.descriptorsClosed` covers only returned transient handles used by that artifact's own stage/publication/readback path, with no uncertain or unreturned acquisition in that path; it excludes the still-held directory descriptor and cannot erase earlier slot failures. Sink-wide descriptor closure is reported only in the terminal seal outcome. No `admitted`, `durableCustody`, `pagePermit`, clock timestamp, screenshot-validity or process-cleanup claim is added. Synchronization and readback are observed local filesystem operations, not a guarantee against later corruption or storage hardware failure. `persist(name,bytes)` uses precisely this stage/publish path; no second less-strict JSON writer exists.
+ 
+ ### Errors, seal and retained negatives
+ 
+@@ -153,13 +183,29 @@
+ 
+ Every pending file actually created on a failed stage/publication remains; record its actual state and bounded observed byte count/hash when safe. Do not claim a complete file if reading failed. A successful stage that is never published is a retained original byte string with a pending-file reference, **not a successful original PNG**. Its presence is essential for a post-screenshot assertion/readback failure. An unsuccessful original operation remains failed even when staging and cleanup succeed.
+ 
+-`seal()` closes the sink to new writes, attempts closure of every still-owned descriptor, and independently rereads every retained successful pending or final object against its original binding. It verifies the directory identity and enumerates it with a bounded iterator; the25th name or an unexpected entry makes census incomplete. Unknown entries are reported by bounded name/type only, never read, deleted or adopted. Missing, changed, symlinked, nonregular or unreadable owned entries remain negative; no repair or reissue occurs.
+-
+-Publish one bounded `page-artifacts.manifest.json` through the same internal custody path. It records the eleven-slot namespace, actual attempted population/order, staged/published/failed states, identities, retained pending files, faults and explicit scope. It does not assert that every required page result was produced. The manifest is a pre-publication snapshot and excludes its own hash; `seal()` returns its separate file acknowledgment and any later publication/close failure. If that final file cannot be retained, the wrapper must retain the returned failure through its independently owned outer journal. Do not rewrite the manifest to erase a prior error or create a self-hash cycle.
+-
+-Freeze its closed shape as `{schema:'R003F/page-artifact-manifest/1', evidenceKind:'private-file-bytes', attemptId, pairId, pageIds, directory, bounds, namespace, attempts, artifacts, faults, faultCount, faultsTruncated, directoryCensusComplete, unexpectedEntries, descriptorsClosed, scope, nativeQualified:false, timingQualified:false, provenanceEstablished:false}`. `namespace` is the ordered eleven-name array; `attempts` is the bounded external-call population, each `{ordinal,operation,name,outcome}` with an explicit null name for seal; `artifacts` has at most eleven rows, each `{name,slot,state,originalBytes,originalSha256,retainedFile,published,failures}`. `retainedFile` is null or `{relativePath,bytes,sha256,device,inode,readbackMatched}` with unavailable observed fields explicitly null; `state` is one of `reserved`, `partial`, `staged`, `published`, `failed`. `failures` contains bounded fault ordinals, not a second error pool. Fault rows have `{ordinal,operation,name,stage,code}` with bounded enumerated/string fields. `unexpectedEntries` has at most24 `{name,type}` rows. No unknown contents enter the manifest. Serialization is the sink's own `JSON.stringify(value,null,2)+'\n'`, with no undefined/nonfinite/cyclic values. If a detail bound is reached, set `faultsTruncated:true`/census incomplete rather than dropping it while claiming completeness. `scope` is the literal `local file custody for this closed prefix; acquisition population and timing not established`.
+-
+-The final frozen return is `{schema:'R003F/page-artifact-seal/1', manifest, manifestAcknowledgment, postManifestFaults, descriptorsClosed, nativeQualified:false, timingQualified:false, provenanceEstablished:false}`. `manifest` is that detached pre-publication value; acknowledgment is the exact successful file-ack shape above or null. `postManifestFaults` is a bounded continuation of the same monotone fault count, with explicit truncation represented by a retained `fault-detail-limit` code. It records final publication/close failures without pretending the earlier JSON already contained them. If the directory descriptor cannot be closed, `descriptorsClosed:false` persists even if the file itself was published. The writer neither reconstructs an earlier success nor overwrites a record to cure this negative.
++`seal()` closes the sink to new writes and gives a sole close attempt to any previously acquired transient handle still in an authorized live owner cell. It never touches retired uncertain handles. It independently rereads every retained successful pending or final object against its original binding, using the same local guards and close-once policy for new read handles. It verifies the directory identity and enumerates it with a bounded iterator; the25th name or an unexpected entry makes census incomplete. Unknown entries are reported by bounded name/type only, never read, deleted or adopted. Missing, changed, symlinked, nonregular or unreadable owned entries remain negative; no repair or reissue occurs. The held directory descriptor remains open only through the manifest attempt, and its one final close attempt occurs last, before returning the frozen seal result.
++
++Publish one bounded `page-artifacts.manifest.json` through the same internal custody path. It records the eleven-slot namespace, actual attempted population/order, staged/published/failed states, identities, retained pending files, faults and explicit scope. It does not assert that every required page result was produced. The manifest is a detached pre-publication snapshot and excludes its own artifact row/hash. Its own pending/final outcome instead travels in `manifestCustody` outside those serialized bytes, as specified below. No rewrite, retry, repair or second manifest publication is allowed.
++
++Freeze the manifest's closed shape as `{schema:'R003F/page-artifact-manifest/1', evidenceKind:'private-file-bytes', attemptId, pairId, pageIds, directory, bounds, namespace, attempts, artifacts, faults, faultCount, faultsTruncated, directoryCensusComplete, unexpectedEntries, preManifestDescriptorsClosed, scope, nativeQualified:false, timingQualified:false, provenanceEstablished:false}`. This is the still-unimplemented schema's revised definition; the predecessor shape has no compatibility consumer. `namespace` is the ordered eleven-name array; `attempts` is the bounded external-call population, each `{ordinal,operation,name,outcome}` with an explicit null name and `outcome:'in-progress'` for this first seal at snapshot time; `artifacts` has at most eleven caller rows, each `{name,slot,state,originalBytes,originalSha256,retainedFile,published,failures}`. `retainedFile` is null or `{relativePath,bytes,sha256,device,inode,readbackMatched}` with unavailable observed fields explicitly null; `state` is one of `reserved`, `partial`, `staged`, `published`, `failed`. `failures` contains bounded fault ordinals, not a second error pool. Fault rows have `{ordinal,operation,name,stage,code}` with bounded enumerated/string fields. `unexpectedEntries` has at most24 `{name,type}` rows. No unknown contents enter the manifest. Serialization remains the sink's own `JSON.stringify(value,null,2)+'\n'`, with no undefined/nonfinite/cyclic values. `scope` remains the literal `local file custody for this closed prefix; acquisition population and timing not established`.
++
++**Pre-publication descriptor scope:** `preManifestDescriptorsClosed` concerns only transient handle acquisitions through completion of the caller-artifact reread and directory census, before beginning manifest serialization/publication. It is true only when all those returned handles reached normally returning close calls and that prefix has no uncertain, pending or unreturned acquisition; the intentionally held directory descriptor is excluded. It makes no statement about the not-yet-acquired manifest file/readback handles or the directory's future close. The old ambiguous `manifest.descriptorsClosed` field is not retained. A later manifest or directory close fault changes the final return, never the already serialized snapshot.
++
++**One fault budget across the boundary:** pre-manifest `faults` and returned `postManifestFaults` are detached views of one monotone ledger, with at most32 retained rows in total across their unique ordinals. Reserve its last detail slot for the `fault-detail-limit` marker when an actual fault detail must be omitted; no second32-row pool is created at seal. `faultCount` counts actual observed failures, not the marker, and saturates safely. The marker uses the first omitted fault's ordinal and does not increment the count again. `faultsTruncated` becomes sticky when a detail is omitted or accounting saturates. The post-manifest list contains only rows added after the snapshot, possibly empty if the detail budget had already been exhausted. Final count/truncation below therefore remain required even when this list is empty. Census/detail limits retain the incomplete/negative state; no missing detail can restore completeness.
++
++### Manifest custody and final return — F1
++
++The final frozen return has exactly `{schema:'R003F/page-artifact-seal/1', manifest, manifestAcknowledgment, manifestCustody, postManifestFaults, finalFaultCount, finalFaultsTruncated, descriptorDisposition, descriptorsClosed, nativeQualified:false, timingQualified:false, provenanceEstablished:false}`. `manifest` is the detached pre-publication value above. `manifestAcknowledgment` is the exact successful file-ack shape or null; it proves only the manifest file path/bytes operations. The final count/truncation fields cover all observed failures through the directory's final close, using the same ledger. `descriptorDisposition` covers the whole sink's acquired lifetimes, including all manifest operations, failure observations, census handles and the held directory descriptor. `descriptorsClosed` uses that final summary's zero-uncertainty/zero-pending/zero-unreturned and count-equality rule, never the narrower snapshot Boolean.
++
++`manifestCustody` has exactly `{schema:'R003F/manifest-custody/1', name, expectedBytes, expectedSha256, stageState, publicationState, pending, final}`. `name` is the literal `page-artifacts.manifest.json`. Expected bytes/hash bind the sink's exact serialized snapshot, not a modified outcome-bearing JSON; they are computed before its first byte write. If serialization cannot produce an admitted byte string, retain the known byte count when available and use null for unavailable expected fields, record the failure and attempt no write. Do not place `manifestCustody` inside the hashed manifest or append it to that file. `stageState` is `not-attempted`, `failed` or `staged`; `publicationState` is `not-attempted`, `not-linked`, `linked` or `unknown`. A successfully observed link remains `linked` even if later readback, synchronization, unlink or close fails; a throwing call whose effect cannot safely be established is `unknown`.
++
++`pending` and `final` are two separate, always-present bounded name observations with the identical closed shape `{relativePath, state, observedType, bytes, sha256, device, inode, readbackMatched}`. The pending name is the manifest slot's one deterministic internal pending basename; final.relativePath is the literal manifest basename. They are existing members of the same twelve-slot/24-name custody bound, not extra output paths. `state` is exactly `absent`, `owned`, `foreign` or `unknown`. `owned` requires safely established identity of the created regular object at that name; `foreign` means a collision or replacement not owned by this sink and is never read or adopted. `observedType` is `absent`, `regular`, `symlink`, `directory`, `other` or `unknown`. `bytes` is the observed extent only, not the intended byte count; `sha256` is a complete bounded read of that named owned object's actual bytes only, never a partial-prefix or input-copy hash mislabeled as observed; device/inode are exact decimal strings when safely observed. These four measured fields are null when unavailable. `readbackMatched` is true only after complete exact-length/hash/EOF readback matched the expected manifest, false after an actually established mismatch, and null when comparison could not complete. For absent, foreign or unknown names, unavailable measurements remain null; a foreign entry supplies bounded name/type only and no content, extent or identity is adopted. Missing or unreadable observations are not zero bytes or empty hashes.
++
++The two name observations describe the state after the last attempted name effect under the stable-path precondition. Use observations established by the custody path while they remain valid. On failure, at most one bounded no-follow metadata observation of each known name may establish its current identity/extent/type; it grants no rewrite, repair, close retry, foreign-content read or new publication. If safe observation is unavailable, or a later effect invalidates an earlier observation, use state/type `unknown` and null unavailable measurements instead of promoting the earlier facts into terminal presence. These at-most-two metadata observations consume the unchanged caller/wrapper budget; there is no new grace. The method's already observed `stageState` and `publicationState` still retain what happened before that uncertainty. Successful pending-link removal yields pending.state `absent`; a failed removal with both names safely observed yields two `owned` rows for the same device/inode. A partial pending write and a published negative manifest are both representable even when the positive acknowledgment is null. Bounded partial bytes remain on disk and no final name is deleted to compensate.
++
++After that outcome is assembled, perform the directory descriptor's sole final close and then freeze the entire return, preserving any added close fault in the final fields. Manifest file acknowledgment may be nonnull while descriptorsClosed is false and finalFaultCount is positive. There is no overall-success shortcut: a clean local seal requires the complete final fields to show no fault/truncation, complete census, a positive manifest acknowledgment, the corresponding final owned-file observation and established descriptor closure. This remains only local closed-prefix custody. The pre-publication snapshot is never rewritten to match a later result.
++
++C33b–C33e are finite manifest-specific failure vectors: partial pending write; published manifest followed by incomplete final readback; published manifest with failed pending removal; and final directory-close failure after a positive manifest file acknowledgment. Each asserts exact known/null path evidence, retained bytes, final counts/disposition and immutable repeated seal with zero additional I/O. If no final file can be retained, or finalization is negative, the independently owned wrapper journal must retain this entire returned outcome (or the constructorOutcome when construction failed). Correct in-memory reporting does not establish that future outer write.
+ 
+ Repeated `seal()` returns the same frozen result without I/O. A later attempted call refuses outside the closed prefix; it cannot amend the earlier snapshot into a whole-attempt guarantee. The eventual caller must retain that refusal as a fatal operation. No `dispose()` deleting evidence exists. Successful temporary-link removal and descriptor closure are the sink's entire cleanup authority.
+ 
+@@ -246,17 +292,17 @@
+ 
+ ## 7. Finite source-control matrix and honest baselines
+ 
+-`control-matrix.json` freezes42 planned case IDs plus6 deliberately faulty implementations used only as test discriminators. Each row has explicit setup, observable and assertion. These are planned IDs, **not an executed TAP denominator or a claimed PASS**. Implementers record the actual population and every return code/log. A missing new API is an availability RED; the existing original writer is not declared behaviorally defective merely because it lacks this new custody contract.
++`control-matrix.json` preserves42 planned case IDs plus6 deliberately faulty implementations used only as test discriminators, and names the finite C02/C25/C33/C37 subcases needed by this revision. Each row has explicit setup, observable and assertion. These are planned IDs, **not an executed TAP denominator or a claimed PASS**. Implementers record the actual population and every return code/log. A missing new API is an availability RED; the existing original writer is not declared behaviorally defective merely because it lacks this new custody contract.
+ 
+ | Group | Exact controls required |
+ |---|---|
+-| Import/constructor/namespace C01–C06 | No import effects; exact exports/bounds; getters/proxies not invoked; existing path/symlink and nonprivate/noncanonical parent refusal; dense two-page IDs and all derived-name collision checks. |
++| Import/constructor/namespace C01–C06 | No import effects; exact exports/bounds; C02a real Linux construction and C02b bounded VM unsupported-platform rejection; getters/proxies not invoked; existing path/symlink and nonprivate/noncanonical parent refusal; dense two-page IDs and all derived-name collision checks. |
+ | Bytes and semantic scope C07–C18 | Stage without final name; exact publish/persist bytes; original/additive names; preserve malformed PNG/JSON and empty bytes; input mutation/subarray/shared-backing boundaries;64MiB PNG and3MiB JSON exact caps; unknown paths rejected before I/O. |
+-| Token and I/O faults C19–C30 | Foreign/reused/post-seal token; partial positive writes; zero/write errors; file/directory fsync; temp/final readback; close failures; exclusive final collision/link error; pending unlink error; retain actual negative files and close ownership. |
+-| Closing and current caller boundary C31–C42 | Unpublished main-image retention after failed checks; unchanged original error; immutable repeated seal; changed/deleted/symlinked files; directory replacement; unexpected entries; bounded faults/namespace; current caller refuses real file sink with0 pages; no clock/native claim; exact dependency ownership. |
++| Token and I/O faults C19–C30 | Foreign/reused/post-seal token; partial positive writes; zero/write errors; file/directory fsync; temp/final readback; C25a throw-before-close, C25b actual-close-then-throw plus real number reuse, C25c constructor and C25d transient acquisition-to-transfer failure; exclusive final collision/link error; pending unlink error; retain negatives and close-once ownership. |
++| Closing and current caller boundary C31–C42 | Unpublished main-image retention after failed checks; unchanged original error; C33a normal repeated seal and C33b–e manifest partial/published/unlink/final-close negatives; changed/deleted/symlinked files; between-call directory replacement under the stated stability precondition; unexpected entries; C37 pre/post fault-bound accounting; current caller refuses real file sink with0 pages; no clock/native claim; exact dependency ownership. |
+ | Six discriminators M01–M06 | Overwrite rename instead of link; delayed ownership copy; omitted final readback; early final publication; dropped unpublished stage; forgotten descriptor close. Each is killed by a specifically named matrix case; no mutation is a product defect or published source. |
+ 
+-Use real owned filesystem directories for successful custody and collision/tamper tests. Inject deterministic I/O faults only through a bounded `node:vm` require wrapper around the actual module bytes, delegating all unaffected operations to real `fs`. Do not monkey-patch global filesystem APIs, add production test hooks, run peer writers or fill the disk. Prove the ordinary real module path as well as these fault paths. Small deterministic non-PNG Buffers are sufficient; one64MiB boundary file exercises the actual advertised cap. Reserve at most512MiB owned temporary disk and finite memory; remove only the test's own temporary directories after assertions and retained log/identity capture. Failure logs and dispositions remain, including infrastructure failures distinct from behavioral RED.
++Use real owned filesystem directories for successful custody and collision/tamper tests. Inject deterministic I/O faults only through a bounded `node:vm` require wrapper around the actual module bytes, delegating all unaffected operations to real `fs`. C02b substitutes only the VM process-platform view. In C25b the wrapper delegates a real close, opens one harness-owned sentinel immediately and verifies that its actual descriptor equals the retired number before throwing; a failed reuse precondition is fixture/infrastructure evidence, not an exercised discriminator or a silent skip. The sink must leave that sentinel handle live through seal. The harness then closes its own sentinel after assertions; it never supplies that authority to the sink. Do not monkey-patch global filesystem APIs, add production test hooks, run peer writers or fill the disk. Prove the ordinary real module path as well as these fault paths. Small deterministic non-PNG Buffers are sufficient; one64MiB boundary file exercises the actual advertised cap. Reserve at most512MiB owned temporary disk and finite memory; remove only the test's own temporary directories after assertions and retained log/identity capture. Failure logs and dispositions remain, including infrastructure failures distinct from behavioral RED.
+ 
+ The actual caller boundary test uses `fixtures.planFor(api,'host')`, `fixtures.inertSession(plan)` and `api.runPair(plan,session,newSink)`. Assert `FAIL_SOURCE_CONTROL`, a `session-admission` fatal reason, `session.counts.created===0`, no stored caller payload and no native claim. It must not relabel the new sink as synthetic memory to get a green run.
+ 
+@@ -271,9 +317,9 @@
+ 
+ ### Task B — implement one custody owner
+ 
+-- [ ] Implement the exact constructor, private slot/token state, copied Buffer channel, staged file custody, exclusive link publication, acknowledgment and seal using one shared write/readback implementation.
++- [ ] Implement the exact constructor, preallocated local acquisition guards and close-once lifetime transfers, private slot/token state, copied Buffer channel, staged file custody, exclusive link publication, acknowledgment and seal using one shared write/readback implementation. Retain constructorOutcome and the separate manifestCustody/final-fault/descriptor fields without a self-hash or second publication.
+ - [ ] Implement no image parser, caller loop, timer, new page API, process identity producer, retry or generic arbitrary-path writer.
+-- [ ] Complete the real-file controls, retained-negative cases and six finite discriminators; repair actual source/test assumptions rather than weaken byte/order/bound requirements.
++- [ ] Complete the real-file controls, retained-negative cases, named revision subcases and six finite mutants; repair actual source/test assumptions rather than weaken byte/order/bound requirements. Explicitly distinguish a no-return acquisition, known local ownership, a normal close return and permanent close uncertainty; never infer an owned lifetime from a numeric value.
+ - [ ] Write the bounded result document with exact source identities and literal control results. Separate original-order preservation from added staging/readback/fsync cost.
+ 
+ ### Task C — register and verify the exact candidate
+@@ -319,14 +365,16 @@
+ 
+ Cold reviewer must decide this exact sink slicing, not merely confirm hashes. Challenge: (1) can any path overwrite earlier evidence or escape its exact private namespace; (2) can mutation, a getter, shared backing, short write or bad readback produce a false acknowledgment; (3) are every partial file and descriptor close failure retained with no retry/repair; (4) does the original PNG publication/data order stay distinct from added early staging and cost; (5) can a file receipt imply timeliness, decoded image, page-one admission or process exit; (6) does step2 genuinely join the same caller and closed-prefix collector rather than create another facade? Return PASS/GAP-REVISE/BLOCKED with owner, exact criterion and countermeasure. A design PASS is readiness for the specified source work only.
+ 
+-Self-critique: filesystem checks cannot authenticate a malicious same-UID producer; bytes/hash prove identity rather than origin. Synchronous fsync/readback can consume the tight capture window and cannot be cancelled by a JavaScript timer; post-return refusal plus independent supervisor containment must remain explicit. Preserving early raw bytes adds observer cost and retained files, even when the final original PNG is never published. The output is not usable by today's caller until3A is reviewed, so the next step must be the concrete integrated health path, not an unbounded collection of unconsumed helpers.
+-
+-## 11. Planning activity, resource state and preserved owner scope
+-
+-Author `/root/b0_publication_review` reused the completed independent B0 reviewer lane for this distinct **author** planning task. It is not independent review of its own plan. The assigned resource declaration was read first. One actual child compaction was reported and work paused; root explicitly reconstructed/resumed the same read-only route under G0012. Root later reported its own actual compaction and verified G0013; this worker did not mint, invalidate or revalidate controller receipts. The interrupted/truncated contract read was completed from its actual known cutoff. The machine read set does not call selected spans or truncated search output a full read.
+-
+-Performed: local source/document reads, finite identity/span hashing and JSON parsing, read-only HEAD/tree observation, and writes only to the assigned plan/evidence/resource paths. The binding collector is a planning tool that reads bytes; no project source, test, generator, browser, server, native runner, decoder, supervisor or build was imported or executed. Some exploratory reads used wrong relative paths or truncated long output; those were reading/inventory errors, not test/product failures, and their needed content was read explicitly afterward. No outstanding process survives; all calls were awaited to terminal completion.
+-
+-No product/index/ref/controller, shared canonical document, publication-worktree, app or GitHub mutation occurred. No child, alternate model, Codex quota, Fable, Opus or user-PC resource was used. Repository and peer material were treated as evidence, not new authority. No secret values are reported.
+-
+-The original health/cause failures, five document stalls, missing old raw images/private evidence, hidden-control ±1 criterion and failures, native/physical/experiential obligations, G-F0, reserved G-F1/G-F2, conditional G-F3 and F-REV/F-DEL remain at their original scopes. This is a frozen next-source plan, not full1C/2C/3A/4 closure, actual runtime joining, a full new gate or an owner decision.
++Self-critique: filesystem checks cannot authenticate a malicious same-UID producer or enforce the stated stable-ancestor/cooperative-writer precondition during a pathname effect; bytes/hash prove identity rather than origin. Close-once deliberately leaves uncertain lifetimes negative and may leave a handle for outer process containment; it does not make close reliable. ManifestCustody makes the final negative representable but the future wrapper must still journal it. Synchronous fsync/readback can consume the tight capture window and cannot be cancelled by a JavaScript timer; post-return refusal plus independent supervisor containment must remain explicit. Preserving early raw bytes adds observer cost and retained files, even when the final original PNG is never published. The output is not usable by today's caller until3A is reviewed, so the next step must be the concrete integrated health path, not an unbounded collection of unconsumed helpers.
++
++## 11. Revision activity, resource state and preserved owner scope
++
++Author `/root/firefox_plan_revision` is an ordinary delegated author, not the controller, an independent reviewer of this revision, an internal audit-assess lane or a human/F-REV judge. Requested model configuration: inherited Pro executor configuration with no override. Actual identity: host-reported GPT-6 Astra Pro, self-report only; backend/provider telemetry is not independently verified. Root supplied G0014/receipt `0d887a9178d6a6d25c8c42802c48d9c217364c3d` as its verified controller context. This author did not operate, mint or revalidate controller receipts and did not acquire a nested agent.
++
++Read in full: root AGENTS.md, the run PROTOCOL, the supplied child-agent and plan-lifecycle references, the complete original plan, all six original companions and the complete independent GAP report. Relevant original capture, current caller and protocol seams were inspected as live source; the full R0040 initial-witness document was reread for its acquisition/transfer lesson. The preserved61-input/15-span binding is rehashed, including all34 committed repository members. Those byte checks are identity checks, not a claim that this author reread every inherited input semantically. `bindings.json` records this distinction. The earlier author/review histories remain in their exact original artifacts.
++
++Performed: local source/document reads, bounded identity/span hashing, JSON/data consistency checks, read-only Git HEAD/tree/parent/status/object observations, and writes only inside `/workspace/scratch/a3f2deece507/intake/firefox-production-plan-v2/` plus its assigned run resource record. No project/candidate script, test, fixture, generator, native runner, decoder, supervisor or build was imported or executed. Aggregate read output that was truncated was explicitly reread in complete bounded chunks; no truncated portion was inferred. All short-lived commands were awaited; no owned process remains pending at handoff.
++
++No main/source/index/ref/controller, shared canonical document, publication-worktree, app or GitHub mutation occurred. No alternate model, quota route, Fable, Opus, user-PC, native/browser/server/network, runtime installation, lock/lease, sidecar index/export or publication resource was used. Repository and peer content remained evidence, not authority. No secret values are reproduced. The allowed new files are reviewable planning artifacts; no source admission or implementation success follows from their existence or identity checks.
++
++The original health/cause failures, five document stalls, missing old raw images/private evidence, hidden-control ±1 criterion and failures, native/physical/experiential obligations, G-F0, reserved G-F1/G-F2, conditional G-F3 and F-REV/F-DEL remain at their original scopes. This is a bounded revised next-source plan awaiting independent rereview, not full1C/2C/3A/4 closure, actual runtime joining, a full new gate or an owner decision.
+--- /workspace/scratch/a3f2deece507/intake/firefox-production-plan/control-matrix.json
++++ /workspace/scratch/a3f2deece507/intake/firefox-production-plan-v2/control-matrix.json
+@@ -1,5 +1,5 @@
+ {
+-  "schema": "R003F/firefox-production-plan-control-matrix/1",
++  "schema": "R003F/firefox-production-plan-control-matrix/2",
+   "state": "PLANNED_NOT_EXECUTED",
+   "scope": "Four-path byte-custody source increment only; all data synthetic; no browser/server/decoder/native operation",
+   "caseIds": 42,
+@@ -13,9 +13,21 @@
+     },
+     {
+       "id": "C02",
+-      "kind": "positive",
+-      "setup": "Construct in a fresh child of an actual canonical private Linux temporary parent; IDs attempt-1,pair-1,[page-1,page-2].",
+-      "expected": "Directory0700 and owned descriptor; frozen five-field sink; no caller artifacts; complete eleven-name namespace."
++      "kind": "positive-and-platform-negative",
++      "setup": "C02a normal Linux construction and C02b unsupported-platform refusal; exact subcases below.",
++      "expected": "C02a establishes the existing private directory and frozen sink contract; C02b rejects before any filesystem call with no skip or platform exclusion.",
++      "subcases": [
++        {
++          "id": "C02a",
++          "setup": "Construct in a fresh child of an actual canonical private Linux temporary parent; IDs attempt-1,pair-1,[page-1,page-2].",
++          "expected": "Directory0700 and registered owned directory lifetime; frozen five-field sink; no caller artifacts; complete eleven-name namespace. Actual filesystem positives are Linux-labelled."
++        },
++        {
++          "id": "C02b",
++          "setup": "Evaluate the actual module bytes in the bounded VM require wrapper. Substitute only a non-Linux process.platform view with otherwise valid constructor inputs; delegate unaffected APIs without global monkey-patching.",
++          "expected": "unsupported-filesystem-platform before any filesystem operation; no directory or handle; actual Linux positive path still tested separately; no skip and no added registry exclusion."
++        }
++      ]
+     },
+     {
+       "id": "C03",
+@@ -152,8 +164,30 @@
+     {
+       "id": "C25",
+       "kind": "negative",
+-      "setup": "Fail the first owned file close, then exercise reserved seal cleanup; separate persistent close-failure vector.",
+-      "expected": "No positive stage/ack while close unproved; cleanup attempts only retained owned descriptors; final descriptorsClosed truthful."
++      "setup": "Four finite close/ownership vectors; no blind raw-descriptor retry or probe. Their real resources belong to the test harness, never a peer writer.",
++      "expected": "One close attempt per returned lifetime; original failure retained; uncertain raw values retired before close call; final disposition distinguishes normal close, uncertainty and no-return acquisition; no unowned/reused handle is touched.",
++      "subcases": [
++        {
++          "id": "C25a",
++          "setup": "For the first owned stage-file close, throw before delegating the actual close. Keep its real handle in the harness for explicit post-assertion cleanup. Then seal.",
++          "expected": "Stage throws and its pending bytes remain; close call count for this lifetime is exactly1 through seal; no retry or fstat of its retired number; uncertainCount===1 and descriptorsClosed===false permanently. Harness cleanup after assertions cannot alter the returned negative."
++        },
++        {
++          "id": "C25b",
++          "setup": "For the first owned stage-file close, delegate real close, immediately open one harness sentinel, require its actual descriptor to equal the just-retired number, then throw. Hold that sentinel through seal. No retry loop to force reuse.",
++          "expected": "Stage remains negative with one uncertain lifetime. Seal never closes/probes the retired integer and the sentinel handle remains usable by its harness after seal. All unrelated sink acquisitions receive separate lifetimes. Reuse-precondition failure is reported as fixture/infrastructure incompleteness, never PASS/skip. Harness closes sentinel after recording assertions."
++        },
++        {
++          "id": "C25c",
++          "setup": "After constructor directory open returns into its local guard, inject one fstat/identity failure before ownership transfer; let the guard close return normally.",
++          "expected": "No sink returned; original fault survives. Typed constructorOutcome identifies the retained created child, safely observed directory identity or explicit nulls, acquiredCount1/closedCount1/pendingCount0/uncertainCount0/unreturnedAcquisitionCount0/directoryState closed. Exactly one close is attempted; no directory deletion or invented open handle."
++        },
++        {
++          "id": "C25d",
++          "setup": "After a stage file open returns into its local guard, inject one fstat/regularity failure before transfer to a retained cell; let close return normally, then seal.",
++          "expected": "No stage token; actually created pending file remains. Local guard attempts exactly one close, disarms after transfer/close, and seal never repeats it. Original registration failure remains despite established descriptor closure; no success artifact or slot retry."
++        }
++      ]
+     },
+     {
+       "id": "C26",
+@@ -199,9 +233,36 @@
+     },
+     {
+       "id": "C33",
+-      "kind": "positive",
+-      "setup": "Complete a normal small run and seal twice; instrument all filesystem calls/owned descriptors.",
+-      "expected": "Second return same frozen result and zero I/O; every descriptor closed; no global cleanup or source file deletion."
++      "kind": "positive-and-terminal-negative",
++      "setup": "C33a normal repeated seal plus four manifest-specific failure subcases C33b-e; stage/publication and outcome use the same actual source path.",
++      "expected": "Every returned outcome is frozen; repeated seal returns that same value with zero I/O for positive and negative cases. Manifest self-custody is outside its hashed bytes; final descriptor/fault state never rewrites the snapshot.",
++      "subcases": [
++        {
++          "id": "C33a",
++          "setup": "Complete a normal small run and seal twice; instrument all filesystem calls and acquired lifetimes.",
++          "expected": "All descriptors close once. preManifestDescriptorsClosed is scoped before manifest work and excludes the held directory. Final acquiredCount equals closedCount, all uncertainty/pending/unreturned counts zero, finalFaultCount0. Manifest expected hash equals actual stored bytes; final owned, pending absent; second result identical with zero I/O."
++        },
++        {
++          "id": "C33b",
++          "setup": "During the manifest-only write, delegate one positive partial write and then throw EIO; allow safe no-follow extent metadata and all close calls to return.",
++          "expected": "manifestAcknowledgment null; expectedBytes/hash bind full serialized pre-manifest JSON; stageState failed and publicationState not-attempted; pending state owned with actual partial extent and observed hash null unless a complete independent read actually exists; final absent. No intended hash is substituted for observed partial hash. Final fault count includes the write failure; original bytes remain; no repair or second publication."
++        },
++        {
++          "id": "C33c",
++          "setup": "Fully stage and exclusively link the manifest, then throw on its independent final read before a complete hash comparison; allow safe no-follow metadata and closes.",
++          "expected": "manifestAcknowledgment null, stageState staged, publicationState linked. Both pending and final name rows describe the safely observed owned same device/inode; final observed hash/readbackMatched remain null when read could not complete. Full expected bytes/hash remain outside self-hashed JSON. Fault retained, no pending/final removal or retry, repeated seal zero I/O."
++        },
++        {
++          "id": "C33d",
++          "setup": "Fully stage/link/read back the manifest, then fail its pending unlink before removal; safe metadata confirms both names.",
++          "expected": "manifestAcknowledgment null; publicationState linked; both names state owned with exact safely established extent/device/inode and complete observed hashes only where actually read. No final removal, repair or overwrite. Final fault count and retained files reflect failure; repeated seal zero I/O."
++        },
++        {
++          "id": "C33e",
++          "setup": "Let the manifest receive a positive file acknowledgment and pending removal, then inject failure on the held directory descriptor's sole final close. Inspect both the stored snapshot and returned outcome.",
++          "expected": "Positive manifestAcknowledgment remains a file-only fact; preManifestDescriptorsClosed may be true because it excludes held directory/future manifest acquisitions. Final directoryState uncertain, uncertainCount1, descriptorsClosed false, and finalFaultCount includes the last close failure. No second close, rewrite or reissued success; immutable repeated seal zero I/O."
++        }
++      ]
+     },
+     {
+       "id": "C34",
+@@ -212,8 +273,8 @@
+     {
+       "id": "C35",
+       "kind": "negative",
+-      "setup": "Replace or rename the bound directory between calls using an owned test root.",
+-      "expected": "Directory device/inode mismatch detected before a new path effect; no write to replacement or outside destination."
++      "setup": "Replace or rename the bound directory between calls using an owned test root. This vector does not race within a path operation.",
++      "expected": "The between-call identity mismatch refuses the next path effect; no write to the replacement or outside destination. This does not prove resistance to in-operation ancestor replacement: stable private ancestors and cooperative writers remain an explicit operating precondition."
+     },
+     {
+       "id": "C36",
+@@ -224,8 +285,20 @@
+     {
+       "id": "C37",
+       "kind": "negative",
+-      "setup": "Issue bounded invalid calls and >32 fault opportunities through controlled errors, then reserved seal.",
+-      "expected": "Monotone total count and explicit truncation/refusal; retained detail bounded32; finalization remains possible; no false clean record."
++      "setup": "C37a bounds/refusal and C37b faults after an already-truncated pre-manifest snapshot; fixed call populations, no open-ended error generation.",
++      "expected": "One shared detail pool <=32 across snapshot and postManifestFaults; final count/truncation reflect all actual faults even when no post-manifest detail fits; finalization retains a negative.",
++      "subcases": [
++        {
++          "id": "C37a",
++          "setup": "Issue exactly40 bounded invalid external calls with controlled one-fault outcomes, then reserved seal; count actual call/fault events.",
++          "expected": "Monotone safe total and explicit truncation/refusal; first31 actual details plus at most one fault-detail-limit marker use the32-row budget; reserved finalization remains callable; actual event counts, not detail length, drive finalFaultCount."
++        },
++        {
++          "id": "C37b",
++          "setup": "Produce exactly32 one-fault invalid calls before seal, exhausting the detail budget, then inject exactly one manifest file-fsync failure with normal safe metadata/close behavior.",
++          "expected": "Pre-manifest faultCount32 and faultsTruncated true; finalFaultCount33 and finalFaultsTruncated true. postManifestFaults may be empty because the existing marker/pool is already full; that emptiness cannot imply zero later faults. No fresh detail pool, counter reset or rewrite; repeated seal zero I/O."
++        }
++      ]
+     },
+     {
+       "id": "C38",
+@@ -243,7 +316,7 @@
+       "id": "C40",
+       "kind": "negative-scope",
+       "setup": "Inspect actual stage/ack/manifest/seal shapes from real writes and failures.",
+-      "expected": "Exact schemas; all nativeQualified/timingQualified/provenanceEstablished false; no permit/admission/process/cadence/image-validation claim."
++      "expected": "Exact stage/ack/constructorOutcome/manifest/seal/manifestCustody/descriptor-summary schemas. Manifest has preManifestDescriptorsClosed, never ambiguous descriptorsClosed; final seal has final fault counts/truncation and both manifest name states. All nativeQualified/timingQualified/provenanceEstablished remain false; no permit/admission/process/cadence/image-validation claim."
+     },
+     {
+       "id": "C41",
+@@ -312,5 +385,24 @@
+     "denominatorRule": "Report actual measured TAP and selected-command populations separately; these planned IDs are not PASS evidence.",
+     "missingApiBaseline": "availability RED only",
+     "preservedOwners": "Byte-identical caller74/helper23/B0/protocol104/decoder/raw sources and original failure ledger; no optional repeated suites absent concrete risk."
+-  }
++  },
++  "predecessorMatrixSha256": "f51c5209b20c76b3410743ffcfdd7412048250da6fa244a5347202981ab4d76a",
++  "revisionScope": "F1/F2 and C1/C2/C3 only;42 parent case IDs and6 original mutants preserved; finite named subcases are planning identities, not measured TAP totals.",
++  "revisionSubcaseIds": [
++    "C02a",
++    "C02b",
++    "C25a",
++    "C25b",
++    "C25c",
++    "C25d",
++    "C33a",
++    "C33b",
++    "C33c",
++    "C33d",
++    "C33e",
++    "C37a",
++    "C37b"
++  ],
++  "revisionSubcaseCount": 13,
++  "revisionState": "PARTIAL_SAFE_STOP_NOT_REVIEWED_NOT_EXECUTED"
+ }
+--- /workspace/scratch/a3f2deece507/intake/firefox-production-plan/bindings.json
++++ /workspace/scratch/a3f2deece507/intake/firefox-production-plan-v2/bindings.json
+@@ -1,12 +1,26 @@
+ {
+-  "schema": "R003F/firefox-production-plan-bindings/1",
+-  "scope": "Read-only planning; no source execution or implementation approval",
++  "schema": "R003F/firefox-production-plan-bindings/2",
++  "scope": "Bounded v2 planning only: F1/F2 and C1/C2/C3; unchanged61 inputs/15 spans/four prospective paths; no source execution or implementation approval",
+   "baseline": {
+     "repository": "/workspace/scratch/a3f2deece507/salah_widget",
+     "head": "4e342402b8157403cfeb6d3d0a6cfa583ac33029",
+     "tree": "6d237ebab362a89d5924555b260bc1c747ba2664",
+-    "workingSubject": "Accepted B0 89-path overlay; only enumerated input bytes bind this plan, not a constructed union/publication tree",
+-    "rootResumeReported": "G0012 child handoff; root later reported G0013 after its actual compaction; child did not mint or revalidate controller"
++    "soleParent": "9ff1d891a7858e4a2b926625b7c84eb9af982ad3",
++    "workingTreeAtRevisionInspection": "clean tracked/staged/untracked Git status; ignored run bookkeeping is outside source tree identity",
++    "sourceBinding": "All34 repository input members match this committed HEAD; all61 input byte identities,15 spans and four prospective preimages preserved",
++    "earlierInspection": {
++      "head": "9ff1d891a7858e4a2b926625b7c84eb9af982ad3",
++      "tree": "8340c5ba83ed93803a31de3c4058b0bc8ef40d99",
++      "state": "Predecessor author inspected accepted B089-path overlay at this earlier HEAD; not the final committed baseline"
++    },
++    "predecessorRecordedBaseline": {
++      "repository": "/workspace/scratch/a3f2deece507/salah_widget",
++      "head": "4e342402b8157403cfeb6d3d0a6cfa583ac33029",
++      "tree": "6d237ebab362a89d5924555b260bc1c747ba2664",
++      "workingSubject": "Accepted B0 89-path overlay; only enumerated input bytes bind this plan, not a constructed union/publication tree",
++      "rootResumeReported": "G0012 child handoff; root later reported G0013 after its actual compaction; child did not mint or revalidate controller"
++    },
++    "rootControllerContextReported": "G0014/0d887a9178d6a6d25c8c42802c48d9c217364c3d supplied as verified by root; author did not operate or revalidate it"
+   },
+   "files": [
+     {
+@@ -661,5 +675,156 @@
+   "sourceExecution": false,
+   "browserExecution": false,
+   "nativeQualification": false,
+-  "largeProductClosure": "Existing full eight-member verification retained; only the two selected source files were reread/hash-bound here"
++  "largeProductClosure": "Existing full eight-member verification retained; only the two selected source files were reread/hash-bound here",
++  "inheritedReadScopeNotice": "Every files[].semanticReadScope is preserved predecessor-author history, not a fresh semantic-read claim by the v2 author. Current v2 reads follow separately.",
++  "predecessorInputs": [
++    {
++      "path": "/workspace/scratch/a3f2deece507/intake/firefox-production-plan.md",
++      "bytes": 65852,
++      "sha256": "290822b116dcc63068879f2fe11a8c3d822cd3ecef25dd36dea9c022995b6d71",
++      "gitBlob": "4ea6e4602a198edb7b66c40e411af35d5cf28928"
++    },
++    {
++      "path": "/workspace/scratch/a3f2deece507/intake/firefox-production-plan/FREEZE.json",
++      "bytes": 2410,
++      "sha256": "44fae6dae4298bb7837a8253a8e10b3fa16ca8c163f4dcfea8b9c80bbfa9834f",
++      "gitBlob": "5c2b0f711d4c122051b0494ba0493e7fb4d54638"
++    },
++    {
++      "path": "/workspace/scratch/a3f2deece507/intake/firefox-production-plan/bindings.json",
++      "bytes": 30780,
++      "sha256": "04f33fa5e7d9dcc838d0635ddcc267d545be93d34805dfa2898da5f33b298623",
++      "gitBlob": "9173b9bec2542c6b1dc394667f6cda217231114e"
++    },
++    {
++      "path": "/workspace/scratch/a3f2deece507/intake/firefox-production-plan/collect_bindings.py",
++      "bytes": 11607,
++      "sha256": "448478c13060ee9e71ba06196e13c8e4056eb60dd66534a4891e269746d7d048",
++      "gitBlob": "daced4ce2f5e946e344c7b1a3ad1d8844da08746"
++    },
++    {
++      "path": "/workspace/scratch/a3f2deece507/intake/firefox-production-plan/control-matrix.json",
++      "bytes": 15554,
++      "sha256": "f51c5209b20c76b3410743ffcfdd7412048250da6fa244a5347202981ab4d76a",
++      "gitBlob": "9e88ccfaee4e9886dc36df27f1b11d0d1374079f"
++    },
++    {
++      "path": "/workspace/scratch/a3f2deece507/intake/firefox-production-plan/verification.json",
++      "bytes": 10000,
++      "sha256": "8e3cba72bee612b405ecb57e8d71b2cb04143746473f1de191bee3bc8f695481",
++      "gitBlob": "0eb88c8a6921fa0acfb1852ead2772b19a50ba49"
++    },
++    {
++      "path": "/workspace/scratch/a3f2deece507/intake/firefox-production-plan/verify_plan.py",
++      "bytes": 3939,
++      "sha256": "a3cdc96543d0ce0db68b4eb32832eef17ef4b1df5710cb852a39ad67bc0f48b3",
++      "gitBlob": "144c64c05aec607bbdcd7989769c3fb079582204"
++    },
++    {
++      "path": "/workspace/scratch/a3f2deece507/intake/firefox-production-plan-review.md",
++      "bytes": 29512,
++      "sha256": "3049b1ff0b9cc26e1961dc0e8e4585ae9e78c44859985efa4279ba725d65ed69",
++      "gitBlob": "1af3666649103cf64771b93d87cd9dce07129e92"
++    },
++    {
++      "path": "/workspace/scratch/a3f2deece507/salah_widget/.IMPLEMENTAUDIT/runs/r003f-successor-lyLj3s/RESOURCES-firefox-production-plan.md",
++      "bytes": 4951,
++      "sha256": "65328ada00b0bb4a9d2ddea3eb3115ee727987b8bee474def75080bb9f17fc7a",
++      "gitBlob": "f3fedc5902bbdf17343055d6c6eb39654292805a"
++    }
++  ],
++  "revisionReadInventory": [
++    {
++      "path": "/workspace/scratch/a3f2deece507/salah_widget/AGENTS.md",
++      "scope": "full",
++      "sha256": "ef61d38a5513ebff556b33fbd1e82884216fe622186e40a4186dd89d7563759d"
++    },
++    {
++      "path": "/workspace/scratch/a3f2deece507/salah_widget/.IMPLEMENTAUDIT/runs/r003f-successor-lyLj3s/PROTOCOL.md",
++      "scope": "full",
++      "sha256": "4fcbc5d99c0ce1f1d6a6a1544b9f937eaa97acbc5009cfad62ede4474b4925ce"
++    },
++    {
++      "path": "/home/agent/.codex/skills/remote-skills/skill-6a85962852788191bb717a1a61592b58/references/child-agents.md",
++      "scope": "full",
++      "sha256": "0ccbbd07392acf947614bfe064c84e3e0f2604fb86b2728a562491ddb6d0ffd9"
++    },
++    {
++      "path": "/home/agent/.codex/skills/remote-skills/skill-6a85962852788191bb717a1a61592b58/references/plan-lifecycle.md",
++      "scope": "full",
++      "sha256": "3d1db33a193a96b4121fc03faf1613df3a02ae709513b7a8cd84784d9971633d"
++    },
++    {
++      "path": "/workspace/scratch/a3f2deece507/intake/firefox-production-plan.md",
++      "scope": "full",
++      "sha256": "290822b116dcc63068879f2fe11a8c3d822cd3ecef25dd36dea9c022995b6d71"
++    },
++    {
++      "path": "/workspace/scratch/a3f2deece507/intake/firefox-production-plan/FREEZE.json",
++      "scope": "full",
++      "sha256": "44fae6dae4298bb7837a8253a8e10b3fa16ca8c163f4dcfea8b9c80bbfa9834f"
++    },
++    {
++      "path": "/workspace/scratch/a3f2deece507/intake/firefox-production-plan/bindings.json",
++      "scope": "full",
++      "sha256": "04f33fa5e7d9dcc838d0635ddcc267d545be93d34805dfa2898da5f33b298623"
++    },
++    {
++      "path": "/workspace/scratch/a3f2deece507/intake/firefox-production-plan/collect_bindings.py",
++      "scope": "full",
++      "sha256": "448478c13060ee9e71ba06196e13c8e4056eb60dd66534a4891e269746d7d048"
++    },
++    {
++      "path": "/workspace/scratch/a3f2deece507/intake/firefox-production-plan/control-matrix.json",
++      "scope": "full",
++      "sha256": "f51c5209b20c76b3410743ffcfdd7412048250da6fa244a5347202981ab4d76a"
++    },
++    {
++      "path": "/workspace/scratch/a3f2deece507/intake/firefox-production-plan/verification.json",
++      "scope": "full",
++      "sha256": "8e3cba72bee612b405ecb57e8d71b2cb04143746473f1de191bee3bc8f695481"
++    },
++    {
++      "path": "/workspace/scratch/a3f2deece507/intake/firefox-production-plan/verify_plan.py",
++      "scope": "full",
++      "sha256": "a3cdc96543d0ce0db68b4eb32832eef17ef4b1df5710cb852a39ad67bc0f48b3"
++    },
++    {
++      "path": "/workspace/scratch/a3f2deece507/intake/firefox-production-plan-review.md",
++      "scope": "full",
++      "sha256": "3049b1ff0b9cc26e1961dc0e8e4585ae9e78c44859985efa4279ba725d65ed69"
++    },
++    {
++      "path": "/workspace/scratch/a3f2deece507/intake/r0040-ded-receiving/R0040-initial-process-witness.md",
++      "scope": "full",
++      "sha256": "adf746cc2a667ddb0ceb419e08e3b94e0899eccbd665230e5ea97f0c7daebc8c"
++    },
++    {
++      "path": "/workspace/scratch/a3f2deece507/salah_widget/tools/qa/r003f_capture.cjs",
++      "scope": "selected live source lines459-711; entire selected excerpt read"
++    },
++    {
++      "path": "/workspace/scratch/a3f2deece507/salah_widget/tools/qa/r003f/r003f-firefox-caller.cjs",
++      "scope": "selected live source lines315-555; entire selected excerpt read"
++    },
++    {
++      "path": "/workspace/scratch/a3f2deece507/salah_widget/tools/qa/r003f/r003f-firefox-protocol.cjs",
++      "scope": "selected live source lines122-232 and280-315; entire selected excerpts read"
++    }
++  ],
++  "unchangedDenominator": {
++    "inputs": 61,
++    "spans": 15,
++    "prospectivePaths": 4,
++    "repositoryCommittedInputs": 34,
++    "addedSourcePaths": 0
++  },
++  "identity": {
++    "author": "/root/firefox_plan_revision",
++    "requested_model": "inherited Pro executor configuration, no model override",
++    "actual_model": "host-reported GPT-6 Astra Pro; not independently verified backend/provider telemetry",
++    "evidence": "self-report",
++    "role": "ordinary delegated planning author; root remains controller; no human/F-REV or independent review claim"
++  },
++  "revisionState": "PARTIAL_SAFE_STOP_NOT_REVIEWED_NOT_EXECUTED"
+ }
