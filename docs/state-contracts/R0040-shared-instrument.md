@@ -112,3 +112,15 @@ isolation, strict output floor, queued lunar state, unknown/malformed flags,
 both PNG sides, independent recipe binding, original marker ordinals and reversed
 endpoint markers. Synthetic fixtures are not native acquisition. Full FFV1
 readback controls and the registered repository suite remain separate checks.
+
+## Canonical platform capability recipe
+
+The shared [Linux Chrome capability source](../../tools/qa/r0040/capability/README.md)
+provides an explicitly bounded empty-page launch, genuine host reservation,
+PID-file-descriptor cleanup and sanitized actual runtime receipt. Its fixed
+Chromium/headless-shell route does not admit Firefox or WebKit through a changed
+executable argument. The seven Node controls are registered; the eight wrapper
+and four process controls have separate Linux-only recipes and results.
+Neither a capability pass nor a registered exclusion establishes product
+capture, R40-L1, physical-display or human acceptance. The existing recorder and
+all acceptance predicates remain unchanged.

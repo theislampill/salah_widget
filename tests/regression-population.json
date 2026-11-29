@@ -85,6 +85,23 @@
  ],
  "commands": [
   {
+   "name": "r0040-capability-admission",
+   "argv": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "tools/qa/r0040/capability/test-capability-admission.cjs"
+   ],
+   "protocol": "auto",
+   "covers": [
+    "tools/qa/r0040/capability/test-capability-admission.cjs"
+   ],
+   "inputs": [
+    "tools/qa/r0040/capability/test-capability-admission.cjs",
+    "tools/qa/r0040/capability/capability-smoke.cjs"
+   ]
+  },
+  {
    "name": "r0040-phase1-rain",
    "argv": ["node", "--test-reporter=tap", "tests/r0040-rain-red.cjs", "--phase1"],
    "protocol": "auto",
@@ -1495,6 +1512,10 @@
  ],
  "modules": [
   {
+   "path": "tools/qa/r0040/capability/pidfd-supervisor.py",
+   "reason": "Imported Linux /proc, PID-file-descriptor and subreaper ownership helper for the bounded R0040 capability wrapper; importing launches nothing. Synthetic Linux controls have a separate owned exclusion recipe."
+  },
+  {
    "path": "tools/qa/r0040/arm-binding.cjs",
    "reason": "R0040 preregistered renderer identity and actual arm observation module"
   },
@@ -1664,6 +1685,70 @@
   }
  ],
  "exclusions": [
+  {
+   "path": "tools/qa/r0040/capability/test_run_capability.py",
+   "reason": "Linux-only wrapper admission/receipt unit controls; preflight requires Linux. Eight synthetic cases, no child or browser; creates and cleans temporary inert fixtures beside its source. Separately executed, not a portable population pass.",
+   "owner": "R0040",
+   "recipe": {
+    "argv": [
+     "python",
+     "-B",
+     "tools/qa/r0040/capability/test_run_capability.py"
+    ],
+    "protocol": "verbose unittest, eight cases; separate pinned Linux execution and receipt; no browser"
+   }
+  },
+  {
+   "path": "tools/qa/r0040/capability/test_pidfd_supervisor.py",
+   "reason": "Linux /proc and PID-file-descriptor process-ownership controls; four synthetic cases spawn a short Python process tree. Requires Linux pidfd/subreaper support and a fresh external output; not a portable population pass.",
+   "owner": "R0040",
+   "recipe": {
+    "argv": [
+     "python",
+     "-B",
+     "tools/qa/r0040/capability/test_pidfd_supervisor.py"
+    ],
+    "env": {
+     "R0040_SUPERVISOR_TEST_OUTPUT": "<absolute fresh external directory; parent exists>"
+    },
+    "protocol": "verbose unittest, four cases plus retained process journals; no browser; unsupported platform is not a pass"
+   }
+  },
+  {
+   "path": "tools/qa/r0040/capability/run-capability.py",
+   "reason": "Native Linux Chrome headless-shell capability acquisition with explicit runtimes, reviewed supervisor, bounded whole-run deadline and genuine shared host lock; not a unit test or product/physical qualification.",
+   "owner": "R0040",
+   "recipe": {
+    "argv": [
+     "python",
+     "-B",
+     "tools/qa/r0040/capability/run-capability.py",
+     "--node",
+     "<absolute Node binary>",
+     "--supervisor",
+     "<absolute source directory>/pidfd-supervisor.py",
+     "--expected-supervisor-sha256",
+     "68dbadbc9acd36ffc1b191e156fb090109a747ed088a0c9dfa42e9fb8fbeaa2d",
+     "--capability-script",
+     "<absolute source directory>/capability-smoke.cjs",
+     "--expected-capability-sha256",
+     "f64d654c76f53b687c269726d4ce651d39a343faf1f7a562c68bb371bb504d4b",
+     "--playwright-root",
+     "<absolute Playwright package>",
+     "--executable",
+     "<absolute official Chrome headless-shell>",
+     "--expected-executable-sha256",
+     "<expected executable SHA-256>",
+     "--out",
+     "<absolute fresh output>",
+     "--lock",
+     "<agreed common host lock>",
+     "--deadline-seconds",
+     "60"
+    ],
+    "protocol": "wrapper-receipt.json plus source/lease/supervision/lock records; exit0 only scoped capability validation; actual image bytes remain private"
+   }
+  },
   {
    "path": "tests/r0040-native-media.py",
    "reason": "Explicit FFV1 codec recipe with external ffmpeg/ffprobe prerequisites and an owned-process-tree deadline; not part of the source-only default glob",
