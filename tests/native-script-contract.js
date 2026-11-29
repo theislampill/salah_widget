@@ -100,7 +100,19 @@
   const A2_SUCCESSOR_SPLIT_PINS=Object.freeze({
     'first-paint':'d95a1468f49c52c3b7e4a38fe55600f681d4103b14ecb6ba11508eb89ebda85b'
   });
+  // R002F-A2 passive provider: published source 4bb53f18fa863e17334e1f66373750e1fedf476e, tree 1a0ec9ee9a4cf3ce6980def350c89bab43775f19.
+  // Complete source/generated review manifest 52db994802aaa88ce66aa9f275a0dccaf9286b82c1c91fbaa9671ef9322a1025;
+  // canonical port review manifest 02e7cb39bf35f13408a93cb82e0e4c49cdeb4ef87d760eb441238e21f3802777.
+  // The actual first-paint body adds only the reviewed parent/bridge/bootstrap installation.
+  // Native and Moon bodies remain exact. Retain all earlier pins; no runtime qualification follows.
+  const A2_PASSIVE_BOOTSTRAP_SPLIT_PINS=Object.freeze({
+    'first-paint':'f4678a69aeff0af66929e7a4ce7cdb6400b2de1df42d97aeaaf7a3e3c6f84c17'
+  });
   const RETAINED_INPUTS=Object.freeze({
+    // Exact transport-only transformation of the published passive-bootstrap entry.
+    '5e4d7882ad95ed3d222b138f966cbbd0e350c89475209c6e120bed584ffa1d6d':Object.freeze({profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'4bb53f18fa863e17334e1f66373750e1fedf476e',tree:'1a0ec9ee9a4cf3ce6980def350c89bab43775f19',sourceReviewManifestSha256:'52db994802aaa88ce66aa9f275a0dccaf9286b82c1c91fbaa9671ef9322a1025',portReviewManifestSha256:'02e7cb39bf35f13408a93cb82e0e4c49cdeb4ef87d760eb441238e21f3802777',path:'index.html',parentSha256:'a96a7ea44e04556701f05a36a37e4c43d657a21b2b9682fea324dcb2932b55c9',
+      transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.',
+      layout:'config,first-paint,native,sky,moon-file,moon-host'}),
     // Actual structural transformation of the successor-generated entry; no invented final commit/tree.
     '1550bf2e416c8fe31f415814b57ebdc47d89552bc8195cd16deaea2206d30f63':Object.freeze({profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'candidate',tree:null,baseTree:'782e5dbafc5020a8083ea05c625068f13762f19c',sourceManifestSha256:'eea55f6a9e97e491dc0d5c0bddc5289a7599ad46383fed36425c7b16c4d2f1d1',reviewSha256:'bcfd1c1f581b453195b235794dc8c36151479c2d766ea4a1fb0bed6fc7c6031a',buildReceiptSha256:'f1300704607497a97caad95a533ab9855bceacb49bee97a0c898302bbc9a7e6e',path:'index.html',parentSha256:'876eb9ebd2c6d3e1cc48f5d040af289bdd58687762c7d435084e982fdc6cd4d6',
       transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.',
@@ -494,7 +506,7 @@
     for(let i=0;i<scripts.length;i++){
       const role=roles[i],body=scripts[i].body;
       if(role==='first-paint')requireSetup(scripts[i].attributes.includes('data-sha256="'+digests[i]+'"')&&body.includes('function prepareNativeFirstPaint()'),'First-paint source identity mismatch');
-      if(split&&SPLIT_PINS[role])requireSetup((digests[i]===SPLIT_PINS[role]||digests[i]===A2_SPLIT_PINS[role]||digests[i]===A2_REVIEWED_SPLIT_PINS[role]||digests[i]===A2_STARTUP_SPLIT_PINS[role]||digests[i]===A2_HELD_SCRIM_SPLIT_PINS[role]||digests[i]===A2_SUCCESSOR_SPLIT_PINS[role]),role==='first-paint'?'First-paint source identity mismatch':'Moon prerequisite source identity mismatch: '+role);
+      if(split&&SPLIT_PINS[role])requireSetup((digests[i]===SPLIT_PINS[role]||digests[i]===A2_SPLIT_PINS[role]||digests[i]===A2_REVIEWED_SPLIT_PINS[role]||digests[i]===A2_STARTUP_SPLIT_PINS[role]||digests[i]===A2_HELD_SCRIM_SPLIT_PINS[role]||digests[i]===A2_SUCCESSOR_SPLIT_PINS[role]||digests[i]===A2_PASSIVE_BOOTSTRAP_SPLIT_PINS[role]),role==='first-paint'?'First-paint source identity mismatch':'Moon prerequisite source identity mismatch: '+role);
       if(role!=='native'&&body.trim())prerequisites.push({role,sha256:digests[i]});
     }
     return {native,nativeIndex,profile:split?'split-moon':retained?.profile??'structural-snippet',prerequisites,

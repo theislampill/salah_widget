@@ -39,6 +39,9 @@ const legacySource=legacyHostCount===0
 // Reviewed 2c source: FINAL-SOURCE-REVIEW.md SHA256 db16e71a91364b796bad341091aab558bbe45fdcf7dd571b9c5bc2ec4ddf70e2.
 // CSS-scope v2 static review SHA256 919fca2bd6dc49a932c84ad89f6cead7c31062099e526a35a4866a36a4c3c007; real builder match is required before applying this rebind.
 const reviewedLegacyInputs=Object.freeze({
+  // Published passive bootstrap 4bb53f18fa863e17334e1f66373750e1fedf476e; exact source/port reviews in native-script-contract.js.
+  // Only the established transport-shell transform is admitted; no runtime or geometry claim.
+  'a96a7ea44e04556701f05a36a37e4c43d657a21b2b9682fea324dcb2932b55c9':Object.freeze({tree:'1a0ec9ee9a4cf3ce6980def350c89bab43775f19',structuralSha256:'5e4d7882ad95ed3d222b138f966cbbd0e350c89475209c6e120bed584ffa1d6d'}),
   // Successor optional component: non-author review bcfd1c1f581b453195b235794dc8c36151479c2d766ea4a1fb0bed6fc7c6031a;
   // actual two-build receipt f1300704607497a97caad95a533ab9855bceacb49bee97a0c898302bbc9a7e6e. Earlier pairs remain unchanged.
   '876eb9ebd2c6d3e1cc48f5d040af289bdd58687762c7d435084e982fdc6cd4d6':Object.freeze({tree:null,baseTree:'782e5dbafc5020a8083ea05c625068f13762f19c',structuralSha256:'1550bf2e416c8fe31f415814b57ebdc47d89552bc8195cd16deaea2206d30f63'}),

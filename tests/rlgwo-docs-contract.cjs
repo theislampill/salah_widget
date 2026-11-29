@@ -308,6 +308,9 @@ function mentions(name, tokens) {
       // CSS-scope v2: same native body; independent CSS review SHA256 919fca2bd6dc49a932c84ad89f6cead7c31062099e526a35a4866a36a4c3c007.
       // Its generated entry is admitted only after the actual builder matches this exact pin.
       const reviewedDelegatedBodies=Object.freeze({
+        // Passive bootstrap 4bb53f18fa863e17334e1f66373750e1fedf476e, tree 1a0ec9ee9a4cf3ce6980def350c89bab43775f19: native body unchanged.
+        // Complete generated-source review 52db994802aaa88ce66aa9f275a0dccaf9286b82c1c91fbaa9671ef9322a1025; canonical port review 02e7cb39bf35f13408a93cb82e0e4c49cdeb4ef87d760eb441238e21f3802777.
+        'a96a7ea44e04556701f05a36a37e4c43d657a21b2b9682fea324dcb2932b55c9':'6877e8919f107ba6a4494113f2484da0ddf81d5cac7c1b9c4ed784bed16f32f6',
         // Successor optional composition component changes first-paint only. The native body remains exact.
         // Source review bcfd1c1f581b453195b235794dc8c36151479c2d766ea4a1fb0bed6fc7c6031a; two-build receipt f1300704607497a97caad95a533ab9855bceacb49bee97a0c898302bbc9a7e6e.
         '876eb9ebd2c6d3e1cc48f5d040af289bdd58687762c7d435084e982fdc6cd4d6':'6877e8919f107ba6a4494113f2484da0ddf81d5cac7c1b9c4ed784bed16f32f6',
