@@ -83,6 +83,16 @@ path. A count limit retains up to 63 detailed diagnostics plus a
 Either case sets `diagnosticsTruncated: true` and fails admission; no truncated
 result can claim a valid schema.
 
+Before any semantic traversal, each array must own every canonical index from
+`0` through `length - 1` and have exactly those own keys plus `length`. A
+decimal-looking property such as `'4294967295'` is not a substitute for a real
+array index. Missing indices, noncanonical or out-of-range property names and
+extra enumerable or nonenumerable keys reject even when total key count matches
+the claimed length. Each index must also remain an own enumerable data property;
+accessor indices and altered array prototypes reject without invoking getters.
+An empty array has only its own `length` key and is admissible only where the
+field's separate schema permits an empty population.
+
 No value is normalized. SHA-256 is 64 lowercase hexadecimal characters; Git
 identities are 40 lowercase hexadecimal characters. Paths use canonical POSIX
 segments, with no traversal, backslash or empty segment. Runtime/witness/lock
@@ -429,13 +439,17 @@ supplied trusted data; hashes bind bytes, not observation origin. No F-NET,
 process-wide network silence, native capture, physical-display, physics,
 cadence, renderer, low-end-device or human acceptance follows.
 
-The 117 offline tests cover strict types and inventories; wrong initial
+The 128 offline tests cover strict types and inventories; wrong initial
 documents; cross-engine and executable/argv drift; aborted and undeclared
 requests; response MIME/body binding; inline/external CSS and complete negative
 observations; both original authority lower bounds and inclusive expiry;
 bounded traversal and diagnostics; monotonic acquisition bounds; owner,
 PID-fd, process/boot/start identity and normal cleanup; immutable inputs; and
-malformed JSON objects. The added health controls exercise a synthetic two-page,
+malformed JSON objects. Dense-array controls reject one or all omitted terminal
+documents concealed by non-index keys, enforce the same preflight at initial
+and terminal expected/observation array boundaries, preserve legitimate empty
+and singleton arrays, and retain descriptor/prototype guards. The health
+controls exercise a synthetic two-page,
 ten-local-request population and one declared external abort, retaining an
 initial literal empty 404. They reject status/body/MIME drift, product/document
 use, nonempty or wrongly hashed sources, 404 as positive CSS, and undeclared

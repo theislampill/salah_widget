@@ -1,0 +1,228 @@
+TAP version 13
+# Subtest: dense array preflight rejects missing terminal document indices 0
+not ok 1 - dense array preflight rejects missing terminal document indices 0
+  ---
+  duration_ms: 15.323801
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/salah_widget/tests/r0040-caller-contract.test.cjs:634:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/salah_widget/tests/r0040-caller-contract.test.cjs:643:12)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: dense array preflight rejects missing terminal document indices 1
+not ok 2 - dense array preflight rejects missing terminal document indices 1
+  ---
+  duration_ms: 2.50889
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/salah_widget/tests/r0040-caller-contract.test.cjs:634:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/salah_widget/tests/r0040-caller-contract.test.cjs:643:12)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: dense array preflight rejects missing terminal document indices 0,1
+not ok 3 - dense array preflight rejects missing terminal document indices 0,1
+  ---
+  duration_ms: 1.283531
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/salah_widget/tests/r0040-caller-contract.test.cjs:634:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/salah_widget/tests/r0040-caller-contract.test.cjs:643:12)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: dense array preflight rejects decimal-looking non-indices and noncanonical keys
+not ok 4 - dense array preflight rejects decimal-looking non-indices and noncanonical keys
+  ---
+  duration_ms: 8.881795
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/salah_widget/tests/r0040-caller-contract.test.cjs:650:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    array key 4294967295 must not replace index 1
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/salah_widget/tests/r0040-caller-contract.test.cjs:657:12)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: dense array preflight rejects extra keys on otherwise dense or empty arrays
+ok 5 - dense array preflight rejects extra keys on otherwise dense or empty arrays
+  ---
+  duration_ms: 2.947624
+  type: 'test'
+  ...
+# Subtest: dense array preflight protects both APIs at expected documents
+not ok 6 - dense array preflight protects both APIs at expected documents
+  ---
+  duration_ms: 9.245956
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/salah_widget/tests/r0040-caller-contract.test.cjs:683:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+    
+      assert(result.errors.some(error => error.code === 'DENSE_ARRAY_REQUIRED'))
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/salah_widget/tests/r0040-caller-contract.test.cjs:691:7)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: dense array preflight protects both APIs at expected routes
+not ok 7 - dense array preflight protects both APIs at expected routes
+  ---
+  duration_ms: 1.113326
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/salah_widget/tests/r0040-caller-contract.test.cjs:683:3'
+  failureType: 'testCodeFailure'
+  error: 'expected diagnostic containing expected.documents.0.routes; got [{"kind":"schema","path":"expected.documents[0].routes[0]","code":"OBJECT_REQUIRED"}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rejected (/workspace/scratch/03904059ffe0/salah_widget/tests/r0040-caller-contract.test.cjs:140:3)
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/salah_widget/tests/r0040-caller-contract.test.cjs:690:7)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: dense array preflight protects both APIs at observed requests
+not ok 8 - dense array preflight protects both APIs at observed requests
+  ---
+  duration_ms: 1.76117
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/salah_widget/tests/r0040-caller-contract.test.cjs:683:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+    
+      assert(result.errors.some(error => error.code === 'DENSE_ARRAY_REQUIRED'))
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/salah_widget/tests/r0040-caller-contract.test.cjs:691:7)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: dense array preflight protects both APIs at observed matched rules
+not ok 9 - dense array preflight protects both APIs at observed matched rules
+  ---
+  duration_ms: 4.176733
+  type: 'test'
+  location: '/workspace/scratch/03904059ffe0/salah_widget/tests/r0040-caller-contract.test.cjs:683:3'
+  failureType: 'testCodeFailure'
+  error: 'expected diagnostic containing .document.appliedCss.0.matchedRules; got [{"kind":"schema","path":"observation.document.appliedCss[0].matchedRules[0]","code":"OBJECT_REQUIRED"}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rejected (/workspace/scratch/03904059ffe0/salah_widget/tests/r0040-caller-contract.test.cjs:140:3)
+    TestContext.<anonymous> (/workspace/scratch/03904059ffe0/salah_widget/tests/r0040-caller-contract.test.cjs:690:7)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: dense array preflight preserves valid singleton populations and allowed empty arrays
+ok 10 - dense array preflight preserves valid singleton populations and allowed empty arrays
+  ---
+  duration_ms: 5.053735
+  type: 'test'
+  ...
+# Subtest: dense array preflight retains descriptor and plain-prototype rejection without index getters
+ok 11 - dense array preflight retains descriptor and plain-prototype rejection without index getters
+  ---
+  duration_ms: 4.787824
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 3
+# fail 8
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 212.896377

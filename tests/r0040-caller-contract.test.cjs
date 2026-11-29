@@ -629,3 +629,102 @@ test('health literal empty 404 allowance does not admit undesignated error statu
     assert.deepEqual(input, before);
   }
 });
+
+for (const removed of [[0], [1], [0, 1]]) {
+  test('dense array preflight rejects missing terminal document indices ' + removed.join(','), () => {
+    const input = fixture();
+    for (const index of removed) {
+      delete input.receipt.documents[index];
+      input.receipt.documents[String(4294967295 + index)] = null;
+    }
+    const before = copy(input);
+    assert.equal(input.receipt.documents.length, 2);
+    const result = terminal(input);
+    assert.equal(result.schemaValid, false);
+    rejected(result, 'receipt.documents');
+    assert(result.errors.some(error => error.code === 'DENSE_ARRAY_REQUIRED'));
+    assert.deepEqual(input, before);
+  });
+}
+
+test('dense array preflight rejects decimal-looking non-indices and noncanonical keys', () => {
+  for (const key of ['01', '-0', '-1', '+1', '1.0', '1e0',
+    '4294967295', '4294967296', '9007199254740991', '9007199254740992', 'metadata']) {
+    const input = fixture();
+    delete input.receipt.documents[1];
+    input.receipt.documents[key] = null;
+    const result = terminal(input);
+    assert.equal(result.schemaValid, false, 'array key ' + key + ' must not replace index 1');
+    rejected(result, 'receipt.documents');
+    assert(result.errors.some(error => error.code === 'DENSE_ARRAY_REQUIRED'));
+  }
+});
+
+test('dense array preflight rejects extra keys on otherwise dense or empty arrays', () => {
+  for (const select of [
+    input => input.receipt.documents,
+    input => input.receipt.cleanup.remainingOwnedProcesses,
+  ]) {
+    const input = fixture(), array = select(input);
+    Object.defineProperty(array, '4294967295', {value: null, enumerable: false});
+    const result = terminal(input);
+    assert.equal(result.schemaValid, false);
+    assert.equal(result.admitted, false);
+    assert(result.errors.some(error => error.code === 'DENSE_ARRAY_REQUIRED'));
+  }
+});
+
+for (const [label, select, path] of [
+  ['expected documents', input => input.expected.documents, 'expected.documents'],
+  ['expected routes', input => input.expected.documents[0].routes, 'expected.documents.0.routes'],
+  ['observed requests', input => input.first.document.requests, '.document.requests'],
+  ['observed matched rules', input => input.first.document.appliedCss[0].matchedRules, '.document.appliedCss.0.matchedRules'],
+]) {
+  test('dense array preflight protects both APIs at ' + label, () => {
+    const input = fixture(), array = select(input);
+    delete array[0];
+    array['4294967295'] = null;
+    const before = copy(input);
+    for (const result of [gate(input), terminal(input)]) {
+      assert.equal(result.schemaValid, false);
+      rejected(result, path);
+      assert(result.errors.some(error => error.code === 'DENSE_ARRAY_REQUIRED'));
+    }
+    assert.deepEqual(input, before);
+  });
+}
+
+test('dense array preflight preserves valid singleton populations and allowed empty arrays', () => {
+  const input = fixture();
+  input.expected.documents.pop(); input.receipt.documents.pop();
+  input.expected.purpose = input.receipt.purpose = input.first.purpose = 'health';
+  input.expected.authority = input.first.authority = null;
+  input.expected.documents[0].appliedCss = [];
+  input.first.document.appliedCss = [];
+  const before = copy(input);
+  for (const result of [gate(input), terminal(input)]) {
+    assert.equal(result.schemaValid, true);
+    assert.equal(result.contractValid, true);
+    assert.equal(result.admitted, true);
+    assert.deepEqual(result.errors, []);
+    assert.equal(result.runtimeAdmitted, false);
+  }
+  assert.deepEqual(input, before);
+});
+
+test('dense array preflight retains descriptor and plain-prototype rejection without index getters', () => {
+  for (const variant of ['accessor', 'nonenumerable', 'custom-prototype']) {
+    const input = fixture(), requests = input.first.document.requests;
+    let reads = 0;
+    if (variant === 'accessor') Object.defineProperty(requests, '0', {
+      enumerable: true, get() {reads++; throw new Error('array index accessor must not execute');},
+    });
+    if (variant === 'nonenumerable') Object.defineProperty(requests, '0', {enumerable: false});
+    if (variant === 'custom-prototype') Object.setPrototypeOf(requests, Object.create(Array.prototype));
+    for (const result of [gate(input), terminal(input)]) {
+      assert.equal(result.schemaValid, false);
+      rejected(result, '.document.requests');
+    }
+    assert.equal(reads, 0);
+  }
+});

@@ -1,0 +1,27 @@
+{
+  "schema": "r0040-dense-array-review-packet/1",
+  "repository": "/workspace/scratch/03904059ffe0/salah_widget",
+  "baseCommit": "64aa930964db59fc4c1daa99b8b826adb394e1ce",
+  "baseTree": "d462d6e768a85942538772be13998c54b52a1175",
+  "scope": "Dense own array membership before semantic traversal; supplied-data completeness only",
+  "files": [
+    {
+      "path": "tools/qa/r0040/caller-contract.cjs",
+      "bytes": 32054,
+      "sha256": "d8190b1e7bade2138cd815ec2948bedace64f90460e8c8be49eaecc5aa3f4637"
+    },
+    {
+      "path": "tests/r0040-caller-contract.test.cjs",
+      "bytes": 38740,
+      "sha256": "9ceb51168820f2c1e1a96612685b7c5c9573b8082e18cde548208dee99566876"
+    },
+    {
+      "path": "docs/state-contracts/R0040-caller-contract.md",
+      "bytes": 23507,
+      "sha256": "47985cd1011292c28ccf6a2a28e663a302b7c270c901bea8b9489f9111d2f15e"
+    }
+  ],
+  "frozen": true,
+  "authorityCeiling": "Technical findings only; no mutation, publication, execution/runtime admission, lifecycle or owner acceptance authority",
+  "counterexample": "From a healthy length2 receipt.documents array, delete own indices0 and/or1 and add null at4294967295 and/or4294967296. Exact64 accepts healthy, one missing, all missing. Require dense own indices; no noncanonical/out-of-range replacement keys. Preserve healthy case, existing descriptor/prototype/budget rules and narrowhealth404 semantics."
+}

@@ -105,9 +105,13 @@ function validator(stage) {
     if (!isArray && names.length > 128) return add('schema', path, 'OBJECT_MEMBER_LIMIT');
     if (names.some(name => typeof name !== 'string')) return add('schema', path, 'SYMBOL_FIELD');
     if (names.some(name => name.length > 256)) return add('schema', path, 'OBJECT_KEY_LIMIT');
-    if (isArray && (names.length !== value.length + 1
-        || names.some(name => name !== 'length' && !/^(0|[1-9]\d*)$/.test(name))))
-      return add('schema', path, 'DENSE_ARRAY_REQUIRED');
+    if (isArray) {
+      if (names.length !== value.length + 1) return add('schema', path, 'DENSE_ARRAY_REQUIRED');
+      // Count alone permits non-index properties to replace holes. Every real
+      // index must be own; together with the count this also excludes extras.
+      for (let index = 0; index < value.length; index++)
+        if (!Object.hasOwn(value, String(index))) return add('schema', path, 'DENSE_ARRAY_REQUIRED');
+    }
     ancestors.add(value);
     for (const name of names) {
       if (isArray && name === 'length') continue;

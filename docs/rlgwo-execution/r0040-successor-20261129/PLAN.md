@@ -82,3 +82,12 @@ no synthetic fixture grants execution. A source-law Phase3 calculation and fresh
 independent arithmetic verification add a conditional fixed-scalar limitation,
 without renderer changes. The exact proposed human-resource amendment is still
 ineffective; whole-R0040 gates remain open.
+
+## Canonical dense-array correction after peer receiving
+
+- [x] Reproduce the coordinator's exact sparse-document counterexample against published64aa Git blobs and retain the original failure separately from its hosted result.
+- [x] Correct own-index completeness before semantic traversal; retain all product, health, descriptor, prototype and budget boundaries. New controls first3PASS/8FAIL, then11/11PASS; full caller128/128 and registered census46PASS.
+- [x] Obtain non-author review of the frozen three-file delta:48 independent probes and20 focused controls PASS; prior reviewer context explicitly disclosed.
+- [ ] Publish the reviewed correction and exact peer/source receipts, then receive its own hosted gate and coordinator counterexample replay.
+
+R003F's actual inline health404 JSON has no zero-byte source inventory member; the file-bound extension does not admit that representation. Its explicit materialization or separately reviewed representation join remains pending. A2 finalecf996e custody is received at scoped source/metadata level; two historical asset paths changed and require prospective bindings. R0035 response-body acquisition, explicitunits=c,503 fixtures and transformed prayer outputs remain separate caller/source joins. No original native, physical or human result is promoted.
