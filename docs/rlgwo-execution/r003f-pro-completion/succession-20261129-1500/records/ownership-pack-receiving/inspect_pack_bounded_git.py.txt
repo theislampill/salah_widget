@@ -1,0 +1,532 @@
+"""Bounded read-only exact-pack receiving; never index, fetch, or run a candidate.
+
+Preparation alone does not authorize invocation. Root must bind and admit the
+exact input JSON and this helper before the first scan. See adjacent PLAN.md.
+"""
+import argparse
+import collections
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import resource
+import selectors
+import signal
+import struct
+import subprocess
+import sys
+import time
+import zlib
+
+BASE = "9ff1d891a7858e4a2b926625b7c84eb9af982ad3"
+BASE_TREE = "8340c5ba83ed93803a31de3c4058b0bc8ef40d99"
+BASE_GITHUB = "caa87f67bb7687ad4b4d369b2b2c03823f84506d"
+REF = "refs/heads/pro/successor-r003f-20261129"
+OWNED = Path(__file__).resolve().parent
+REPO = OWNED.parent.parent / "salah_widget"
+CUSTODY = OWNED.parent / "ownership-custody"
+TEMPLATES = {
+    "bindings.py": "e359a578ff1a03907ee9d5d975a99b190f3e2d4660ffb994f1b9ca281d82c767",
+    "verify.py": "833af211f9026bcd5fae673f60b71aa2e6fca1b2b208b7a52a5d9353b947e019",
+    "inventory.py": "7b67bc6ac3a570b0bfc235f130e754581361733e4cf314e1091c5e234fe952cf",
+    "render.py": "e24990bbb6981c2340a2a8610d6a48d5e6d37d0516e8081c3ffebf7bff28203b",
+    "guard.sh.in": "d00f8c508f2c7ec3e41a41fb5d13623ec778ef7ee0249f9d99b1df1bc6d215d5",
+    "import.sh.in": "9375f28c8f9c76cc1c503c50ab028a0a8aabaa95a12f51b49572cf6cc3842805",
+}
+EXCLUDED = (
+    "docs/real-sky/evidence/", "docs/state-contracts/evidence/",
+    "docs/rlgwo-execution/", "docs/moon/evidence/", "docs/real-sky/archive/",
+)
+MIB = 1024 ** 2
+CHUNK = 65536
+LIMITS = {
+    "rawBundleBytes": 8*MIB, "inventoryBytes": 2*MIB, "rows": 256,
+    "objects": 1024, "resultObjectBytes": 128*MIB,
+    "resultTotalBytes": 256*MIB, "representationObjectBytes": 128*MIB,
+    "representationTotalBytes": 256*MIB, "baseReadTotalBytes": 512*MIB,
+    "gitMetadataBytes": 16*MIB, "gitStderrBytes": 65536,
+    "streamChunkBytes": CHUNK, "deltaChainDepth": 50,
+    "addressSpaceBytes": 768*MIB, "cpuSeconds": 45, "wallSeconds": 50,
+    "gitChildSeconds": 15,
+}
+
+
+def require(ok, reason):
+    if not ok:
+        raise ValueError(reason)
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def canonical(value):
+    return json.dumps(value, sort_keys=True, separators=(",", ":")).encode()
+
+
+def strict_json(data):
+    def unique(pairs):
+        result = {}
+        for key, value in pairs:
+            require(key not in result, "duplicate JSON key")
+            result[key] = value
+        return result
+    return json.loads(data, object_pairs_hook=unique)
+
+
+def digest(value, length):
+    return isinstance(value, str) and re.fullmatch(r"[0-9a-f]{%d}" % length, value)
+
+
+def checked_file(path, ceiling, exact=None):
+    path = Path(path)
+    require(path.is_file() and not path.is_symlink(), "input must be regular nonsymlink")
+    st = path.stat()
+    require(st.st_size <= ceiling, "input byte ceiling")
+    data = path.read_bytes()
+    end = path.stat()
+    require((st.st_size, st.st_mtime_ns, st.st_ino) ==
+            (end.st_size, end.st_mtime_ns, end.st_ino), "input changed while reading")
+    if exact is not None:
+        require(set(exact) == {"path", "bytes", "sha256"}, "file binding keys")
+        require(type(exact["bytes"]) is int and exact["bytes"] == len(data) and
+                digest(exact["sha256"], 64) and sha(data) == exact["sha256"],
+                "input identity mismatch")
+    return data
+
+
+class Reader:
+    def __init__(self):
+        self.deadline = time.monotonic() + LIMITS["wallSeconds"]
+        self.base_reads = 0
+        self.env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+        self.env.update(
+            GIT_NO_LAZY_FETCH="1", GIT_NO_REPLACE_OBJECTS="1", GIT_OPTIONAL_LOCKS="0",
+            GIT_TERMINAL_PROMPT="0", GIT_CONFIG_NOSYSTEM="1",
+            GIT_CONFIG_GLOBAL="/dev/null", GIT_CONFIG_SYSTEM="/dev/null",
+            GIT_CONFIG_COUNT="0", GIT_ALLOW_PROTOCOL="", LC_ALL="C",
+        )
+
+    def check_time(self):
+        require(time.monotonic() < self.deadline, "wall deadline")
+
+    def git(self, *args, data=None, limit=None):
+        self.check_time()
+        cap = LIMITS["gitMetadataBytes"] if limit is None else limit
+        require(0 <= cap <= LIMITS["resultObjectBytes"], "Git output bound")
+        argv = ["git", "--no-optional-locks", "-C", str(REPO),
+                "-c", "protocol.allow=never", "-c", "credential.helper=",
+                "-c", "gc.auto=0", "-c", "core.hooksPath=/dev/null",
+                "-c", "core.packedGitWindowSize=1m", "-c", "core.packedGitLimit=16m", *args]
+        proc = subprocess.Popen(argv, stdin=subprocess.PIPE if data is not None else subprocess.DEVNULL,
+                                stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                env=self.env, start_new_session=True)
+        selector = selectors.DefaultSelector()
+        result = bytearray()
+        errors = bytearray()
+        child_deadline = min(self.deadline, time.monotonic() + LIMITS["gitChildSeconds"])
+        try:
+            for stream, tag in ((proc.stdout, "out"), (proc.stderr, "err")):
+                os.set_blocking(stream.fileno(), False)
+                selector.register(stream, selectors.EVENT_READ, tag)
+            pending = memoryview(data) if data is not None else None
+            sent = 0
+            if pending is not None:
+                os.set_blocking(proc.stdin.fileno(), False)
+                selector.register(proc.stdin, selectors.EVENT_WRITE, "in")
+            while selector.get_map():
+                require(time.monotonic() < child_deadline, "Git child deadline")
+                for key, mask in selector.select(min(0.25, child_deadline-time.monotonic())):
+                    stream, tag = key.fileobj, key.data
+                    if tag == "in":
+                        if sent < len(pending):
+                            sent += os.write(stream.fileno(), pending[sent:sent+CHUNK])
+                        if sent == len(pending):
+                            selector.unregister(stream)
+                            stream.close()
+                        continue
+                    block = os.read(stream.fileno(), CHUNK)
+                    if not block:
+                        selector.unregister(stream)
+                        stream.close()
+                    else:
+                        target = result if tag == "out" else errors
+                        bound = cap if tag == "out" else LIMITS["gitStderrBytes"]
+                        require(len(target) + len(block) <= bound, "Git stream byte ceiling")
+                        target.extend(block)
+            code = proc.wait(timeout=max(0.001, child_deadline-time.monotonic()))
+            require(code == 0, "read-only Git command failed: argv=" + json.dumps(argv) + " exit=" + str(code) + " stderr=" + errors.decode("utf-8", "backslashreplace"))
+            return bytes(result)
+        finally:
+            if proc.poll() is None:
+                os.killpg(proc.pid, signal.SIGKILL)
+                proc.wait()
+            selector.close()
+            for stream in (proc.stdin, proc.stdout, proc.stderr):
+                if stream is not None and not stream.closed:
+                    stream.close()
+
+    def text(self, *args):
+        return self.git(*args).decode("ascii").strip()
+
+    def object_info(self, oid):
+        value = self.git("cat-file", "--batch-check=%(objectname) %(objecttype) %(objectsize)",
+                         data=(oid+"\n").encode(), limit=1024).decode().strip().split()
+        require(len(value) == 3 and value[0] == oid and value[1] in {"commit", "tree", "blob"},
+                "missing/unexpected local object")
+        size = int(value[2])
+        require(0 <= size <= LIMITS["resultObjectBytes"], "local object size ceiling")
+        return value[1], size
+
+    def body(self, oid, kind, size, delta_base=False):
+        require(0 <= size <= LIMITS["resultObjectBytes"], "body size ceiling")
+        if delta_base:
+            self.base_reads += size
+            require(self.base_reads <= LIMITS["baseReadTotalBytes"], "delta base-read aggregate ceiling")
+        body = self.git("cat-file", kind, oid, limit=size)
+        require(len(body) == size, "local body size")
+        h = hashlib.sha1((kind+" "+str(size)+"\0").encode())
+        h.update(body)
+        require(h.hexdigest() == oid, "local body Git identity")
+        return body
+
+
+def tree_population(reader, commit):
+    raw = reader.git("ls-tree", "-r", "-t", "-z", commit)
+    require(raw.endswith(b"\0"), "tree population termination")
+    result = {}
+    for item in raw[:-1].split(b"\0"):
+        fields, name = item.split(b"\t", 1)
+        mode, kind, oid = fields.decode("ascii").split()
+        require(digest(oid, 40) and kind in {"tree", "blob", "commit"}, "tree entry")
+        path = name.decode("utf-8")
+        result.setdefault(oid, {"type": kind, "paths": [], "modes": []})
+        require(result[oid]["type"] == kind, "tree type ambiguity")
+        result[oid]["paths"].append(path)
+        result[oid]["modes"].append(mode)
+    root = reader.text("rev-parse", commit+"^{tree}")
+    result.setdefault(root, {"type": "tree", "paths": [""], "modes": ["040000"]})
+    return result
+
+
+class Delta:
+    def __init__(self, kind, base, expected, tick):
+        self.kind, self.base, self.expected, self.tick = kind, base, expected, tick
+        self.phase, self.value, self.shift, self.produced = "base", 0, 0, 0
+        self.output_size = None
+        self.h = None
+
+    def copy_done(self):
+        length = self.length or 65536
+        require(self.offset + length <= len(self.base), "copy exceeds exact base")
+        require(self.produced + length <= self.output_size, "copy exceeds result")
+        end = self.offset + length
+        for start in range(self.offset, end, CHUNK):
+            self.tick()
+            self.h.update(memoryview(self.base)[start:min(end, start+CHUNK)])
+        self.produced += length
+        self.phase = "op"
+
+    def feed(self, data):
+        self.tick()
+        for byte in data:
+            if self.phase in {"base", "result"}:
+                self.value |= (byte & 127) << self.shift
+                self.shift += 7
+                require(self.shift <= 63, "delta size varint ceiling")
+                if not byte & 128:
+                    if self.phase == "base":
+                        require(self.value == len(self.base), "delta base length")
+                        self.phase = "result"
+                    else:
+                        self.output_size = self.value
+                        require((self.kind, self.output_size) in self.expected.values(),
+                                "unknown delta result type/size")
+                        self.h = hashlib.sha1((self.kind+" "+str(self.output_size)+"\0").encode())
+                        self.phase = "op"
+                    self.value = self.shift = 0
+            elif self.phase == "literal":
+                self.h.update(bytes([byte]))
+                self.left -= 1
+                if not self.left:
+                    self.phase = "op"
+            elif self.phase == "copy":
+                kind, shift = self.fields.pop(0)
+                if kind == "offset":
+                    self.offset |= byte << shift
+                else:
+                    self.length |= byte << shift
+                if not self.fields:
+                    self.copy_done()
+            else:
+                require(byte != 0, "zero delta opcode")
+                if byte & 128:
+                    self.offset = self.length = 0
+                    self.fields = [("offset", i*8) for i in range(4) if byte & (1 << i)]
+                    self.fields += [("length", i*8) for i in range(3) if byte & (1 << (i+4))]
+                    if self.fields:
+                        self.phase = "copy"
+                    else:
+                        self.copy_done()
+                else:
+                    self.left = byte
+                    self.produced += byte
+                    require(self.produced <= self.output_size, "literal exceeds result")
+                    self.phase = "literal"
+
+    def finish(self):
+        require(self.phase == "op" and self.produced == self.output_size, "incomplete delta")
+        return self.h.hexdigest(), self.output_size
+
+
+def scan_pack(reader, raw, binding, expected, public):
+    header, sep, pack = raw.partition(b"\n\n")
+    head = header.split(b"\n")
+    require(sep and len(head) == 3 and head[0] == b"# v2 git bundle", "bundle header")
+    require(head[1].split(b" ", 1)[0] == ("-"+BASE).encode(), "bundle prerequisite")
+    require(head[2] == (binding["source"]+" "+REF).encode(), "bundle head")
+    require(len(pack) > 32 and pack[:4] == b"PACK", "pack magic/size")
+    require(hashlib.sha1(pack[:-20]).digest() == pack[-20:], "pack checksum")
+    version, count = struct.unpack(">II", pack[4:12])
+    require(version in {2, 3} and count == len(expected), "pack version/count")
+    largest = max(size for kind, size in expected.values())
+    total = sum(size for kind, size in expected.values())
+    rep_max = min(LIMITS["representationObjectBytes"], 8*largest+20)
+    rep_total_max = min(LIMITS["representationTotalBytes"], 8*total+20*count)
+    cursor, rep_total, result_total = 12, 0, 0
+    objects, by_offset, external = [], {}, {}
+
+    def byte():
+        nonlocal cursor
+        require(cursor < len(pack)-20, "truncated pack entry")
+        value = pack[cursor]
+        cursor += 1
+        return value
+
+    for index in range(count):
+        reader.check_time()
+        start = cursor
+        value = byte()
+        kind, declared, shift = (value >> 4) & 7, value & 15, 4
+        while value & 128:
+            value = byte()
+            declared |= (value & 127) << shift
+            shift += 7
+            require(shift <= 67, "pack object varint ceiling")
+        require(kind in {1, 2, 3, 6, 7}, "pack kind")
+        require(declared <= rep_max, "representation per-object ceiling")
+        rep_total += declared
+        require(rep_total <= rep_total_max, "representation aggregate ceiling")
+        base_oid = None
+        base_offset = None
+        delta = None
+        if kind == 7:
+            require(cursor+20 <= len(pack)-20, "truncated REF delta")
+            base_oid = pack[cursor:cursor+20].hex()
+            cursor += 20
+        elif kind == 6:
+            value = byte()
+            distance, length = value & 127, 1
+            while value & 128:
+                value = byte()
+                distance = ((distance+1) << 7) | (value & 127)
+                length += 1
+                require(length <= 10, "OFS distance varint ceiling")
+            base_offset = start-distance
+            require(distance > 0 and base_offset in by_offset, "OFS base not preceding entry")
+            base_oid = by_offset[base_offset]["oid"]
+        if base_oid is not None:
+            require(base_oid in expected or base_oid in public, "base outside source/public snapshot")
+            base_type, base_size = expected.get(base_oid) or reader.object_info(base_oid)
+            if base_oid not in expected:
+                require(public[base_oid]["type"] == base_type, "external base snapshot type")
+                external[base_oid] = {"type": base_type, "bytes": base_size}
+            base_body = reader.body(base_oid, base_type, base_size, delta_base=True)
+            delta = Delta(base_type, base_body, expected, reader.check_time)
+        else:
+            base_type = {1: "commit", 2: "tree", 3: "blob"}[kind]
+            require((base_type, declared) in expected.values(), "unknown full result type/size")
+            checksum = hashlib.sha1((base_type+" "+str(declared)+"\0").encode())
+        inflater = zlib.decompressobj()
+        pending = pack[cursor:-20]
+        initial_length, inflated = len(pending), 0
+        while not inflater.eof:
+            reader.check_time()
+            chunk = inflater.decompress(pending, min(CHUNK, declared-inflated+1))
+            pending = inflater.unconsumed_tail
+            inflated += len(chunk)
+            require(inflated <= declared, "inflate exceeds representation declaration")
+            if delta is not None:
+                delta.feed(chunk)
+            else:
+                checksum.update(chunk)
+            require(inflater.eof or chunk or pending, "truncated compressed object")
+        cursor += initial_length-len(inflater.unused_data)
+        require(inflated == declared, "inflated representation length mismatch")
+        if delta is not None:
+            oid, result_size = delta.finish()
+            del delta, base_body
+        else:
+            oid, result_size = checksum.hexdigest(), declared
+        require(expected.get(oid) == (base_type, result_size), "reconstructed object not exact source")
+        result_total += result_size
+        require(result_total <= total, "reconstructed aggregate exceeds exact population")
+        record = dict(index=index, offset=start, kind=kind, type=base_type,
+                      representationBytes=declared, resultBytes=result_size,
+                      oid=oid, baseOid=base_oid, baseOffset=base_offset)
+        objects.append(record)
+        by_offset[start] = record
+    require(cursor == len(pack)-20, "unconsumed pack bytes")
+    require(len({x["oid"] for x in objects}) == count and
+            {x["oid"] for x in objects} == set(expected), "exact reconstructed closure")
+    require(result_total == total, "exact reconstructed total")
+    pending = {x["oid"]: x["baseOid"] if x["baseOid"] in expected else None for x in objects}
+    depths = {}
+    while pending:
+        ready = [oid for oid, base in pending.items() if base is None or base in depths]
+        require(ready, "cyclic/unresolved in-pack delta dependency")
+        for oid in ready:
+            base = pending.pop(oid)
+            depths[oid] = depths[base]+1 if base is not None else 0
+            require(depths[oid] <= LIMITS["deltaChainDepth"], "delta depth ceiling")
+    return {"version": version, "packBytes": len(pack), "objects": count,
+            "representationBytes": rep_total, "representationPerObjectCeiling": rep_max,
+            "representationAggregateCeiling": rep_total_max, "resultBytes": total,
+            "maxResultBytes": largest, "maxDeltaDepth": max(depths.values()),
+            "externalDeltaBases": external,
+            "externalDeltaBaseBytes": sum(x["bytes"] for x in external.values()),
+            "deltaBaseReadBytes": reader.base_reads, "packedObjects": objects,
+            "allCompressedStreamsConsumed": True, "exactObjectClosure": True}
+
+
+def receive(binding, reader):
+    require(set(binding) == {"schema", "repo", "base", "baseTree", "source", "tree",
+                             "bundle", "inventory"}, "binding keys")
+    require(binding["schema"] == "r003f-ownership-pack-receiving/1", "binding schema")
+    require(Path(binding["repo"]).resolve() == REPO.resolve(), "repository binding")
+    require(binding["base"] == BASE and binding["baseTree"] == BASE_TREE, "BASE binding")
+    source, tree = binding["source"], binding["tree"]
+    require(digest(source, 40) and digest(tree, 40) and source != BASE and tree != BASE_TREE,
+            "unbound/invalid source")
+    for name, expected_hash in TEMPLATES.items():
+        require(sha(checked_file(CUSTODY/name, 65536)) == expected_hash, "frozen template drift")
+    inventory_raw = checked_file(binding["inventory"]["path"], LIMITS["inventoryBytes"], binding["inventory"])
+    inv = strict_json(inventory_raw)
+    require(set(inv) == {"source", "tree", "rows", "rowsSha256", "expectedPaths",
+                         "expectedRowCount", "pathsSha256", "preimages", "preimagesSha256"},
+            "inventory schema")
+    require(inv["source"] == source and inv["tree"] == tree, "inventory subject")
+    # This is reviewed custody control code, not candidate code or the indexing verifier.
+    control = {}
+    exec(compile(checked_file(CUSTODY/"bindings.py", 65536), "frozen-custody-bindings", "exec"), control)
+    control["validate_rows"](inv["rows"])
+    control["validate_preimages"](inv["preimages"], inv["rows"])
+    rows, paths = inv["rows"], [r["path"] for r in inv["rows"]]
+    require(inv["expectedPaths"] == paths and inv["expectedRowCount"] == len(rows), "exact inventory population")
+    for key, value in (("rowsSha256", rows), ("pathsSha256", paths), ("preimagesSha256", inv["preimages"])):
+        require(inv[key] == sha(canonical(value)), "canonical inventory digest")
+    require(reader.text("cat-file", "-t", source) == "commit", "source type")
+    require(reader.text("show", "-s", "--format=%P", source) == BASE, "source sole parent")
+    require(reader.text("rev-parse", source+"^{tree}") == tree and
+            reader.text("rev-parse", BASE+"^{tree}") == BASE_TREE, "tree identity")
+    require(reader.text("rev-parse", source+":.github") ==
+            reader.text("rev-parse", BASE+":.github") == BASE_GITHUB, "source github drift")
+    raw_rows = reader.git("diff-tree", "--no-commit-id", "--no-renames", "--raw", "--no-abbrev", "-r", "-z", BASE, source).split(b"\0")
+    require(raw_rows[-1:] == [b""] and len(raw_rows) == 2*len(rows)+1, "raw row population")
+    postimage_total = 0
+    for row, fields, name in zip(rows, raw_rows[::2], raw_rows[1::2]):
+        expected = (":"+" ".join(row[k] for k in ("oldMode", "newMode", "oldBlob", "newBlob", "status"))).encode()
+        require(fields == expected and name == row["path"].encode(), "raw row identity")
+        postimage_total += row["bytes"]
+        require(postimage_total <= LIMITS["resultTotalBytes"], "postimage aggregate ceiling")
+        body = reader.body(row["newBlob"], "blob", row["bytes"])
+        require(sha(body) == row["sha256"], "postimage SHA256")
+        del body
+    oids = reader.text("rev-list", "--objects", "--no-object-names", source, "^"+BASE).splitlines()
+    require(0 < len(oids) <= LIMITS["objects"] and len(set(oids)) == len(oids), "reachable object count")
+    require(all(digest(oid, 40) for oid in oids), "reachable object ID")
+    expected = {}
+    for line in reader.git("cat-file", "--batch-check=%(objectname) %(objecttype) %(objectsize)",
+                           data=("\n".join(oids)+"\n").encode()).decode().splitlines():
+        oid, kind, size = line.split()
+        require(oid in oids and kind in {"commit", "tree", "blob"}, "reachable object metadata")
+        require(0 <= int(size) <= LIMITS["resultObjectBytes"], "reachable per-object ceiling")
+        expected[oid] = (kind, int(size))
+    require(set(expected) == set(oids) and sum(x[1] for x in expected.values()) <= LIMITS["resultTotalBytes"],
+            "reachable aggregate ceiling")
+    public = {oid: entry for oid, entry in tree_population(reader, BASE).items()
+              if entry["type"] in {"blob", "tree"}}
+    public[BASE] = {"type": "commit", "paths": [], "modes": []}
+    source_objects = tree_population(reader, source)
+    raw = checked_file(binding["bundle"]["path"], LIMITS["rawBundleBytes"], binding["bundle"])
+    pack = scan_pack(reader, raw, binding, expected, public)
+    dependencies = {}
+    for oid, data in pack["externalDeltaBases"].items():
+        dependencies.setdefault(oid, {"type": data["type"], "uses": []})["uses"].append("incoming external delta base")
+    for oid, entry in source_objects.items():
+        if entry["type"] == "tree" and oid not in expected:
+            dependencies.setdefault(oid, {"type": "tree", "uses": []})["uses"].append("source tree omitted from pack")
+    reused = []
+    for row in rows:
+        oid = row["newBlob"]
+        if oid not in expected:
+            dependencies.setdefault(oid, {"type": "blob", "uses": []})["uses"].append("source postimage: "+row["path"])
+            reused.append({"path": row["path"], "blob": oid, "bytes": row["bytes"]})
+    missing = []
+    for oid, data in dependencies.items():
+        entry = public.get(oid)
+        all_paths = entry["paths"] if entry else []
+        included = [p for p in all_paths if not p.startswith(EXCLUDED)]
+        if oid == BASE:
+            reason = "BASE commit in depth-3 BASE/B1/B2 population"
+        elif entry and entry["type"] == "tree":
+            reason = "BASE snapshot tree retained by blob:none fetch"
+        elif entry and entry["type"] == "blob" and included:
+            reason = "same BASE blob at unchanged sparse-included bootstrap path"
+        else:
+            reason = "NOT GUARANTEED before incoming import/inspection"
+            missing.append(oid)
+        data.update(basePaths=all_paths, sparseIncludedAliases=included,
+                    guaranteed=oid not in missing, reason=reason)
+    return {"schema": "r003f-ownership-pack-scan/1", "source": source, "tree": tree,
+            "base": BASE, "baseTree": BASE_TREE, "bundle": binding["bundle"],
+            "inventory": binding["inventory"], "rowsSha256": inv["rowsSha256"],
+            "pathsSha256": inv["pathsSha256"], "preimagesSha256": inv["preimagesSha256"],
+            "expectedRowCount": len(rows), "postimageBytes": postimage_total,
+            "templates": TEMPLATES, "limits": LIMITS, "pack": pack,
+            "reusedPostimages": reused, "initialPopulationDependencies": dependencies,
+            "unavailableOrUnprovenObjects": missing,
+            "incomingAvailability": "UNRESOLVED" if missing else "DETERMINISTICALLY_COVERED_BY_PROPOSED_POPULATION",
+            "checkoutBinding": {"fetchDepth": 3, "filter": "blob:none", "cone": False,
+                                "patterns": ["/*"]+["!/"+p for p in EXCLUDED],
+                                "topology": "BASE -> B1(bundle only) -> B2(workflow only)"},
+            "scope": "Exact read-only raw-pack reconstruction and proposed initial-population proof; no index, fetch, cold import, network, candidate execution, publication, or final workflow acceptance"}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--binding", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    output = args.output.resolve()
+    require(output.is_relative_to(OWNED) and not output.exists(), "new owned output required")
+    resource.setrlimit(resource.RLIMIT_AS, (LIMITS["addressSpaceBytes"], LIMITS["addressSpaceBytes"]))
+    resource.setrlimit(resource.RLIMIT_CPU, (LIMITS["cpuSeconds"], LIMITS["cpuSeconds"]+1))
+    raw = checked_file(args.binding, 65536)
+    binding = strict_json(raw)
+    reader = Reader()
+    started = time.time()
+    result = receive(binding, reader)
+    result.update(bindingSha256=sha(raw), helperSha256=sha(Path(__file__).read_bytes()),
+                  elapsedSeconds=time.time()-started)
+    output.write_text(json.dumps(result, indent=2)+"\n")
+    print(json.dumps({"output": str(output), "sha256": sha(output.read_bytes()),
+                      "objects": result["pack"]["objects"],
+                      "rows": result["expectedRowCount"],
+                      "incomingAvailability": result["incomingAvailability"]}))
+    return 2 if result["unavailableOrUnprovenObjects"] else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
