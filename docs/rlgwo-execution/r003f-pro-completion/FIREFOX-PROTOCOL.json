@@ -1,0 +1,478 @@
+{
+  "schema": "R003F/firefox-protocol-source-receiving/1",
+  "state": "independent-source-PASS-and-selected-registered-command-PASS",
+  "scope": "Approved cells 2A/2B only: inert logger/parser and deterministic projection.",
+  "sourceFiles": [
+    {
+      "path": "tools/qa/r003f/r003f-firefox-protocol.cjs",
+      "bytes": 30996,
+      "sha256": "60d3f19bf1d27fbc143726ead4c8b89e8b3a267d6ab27842c39e8c7f777f7cc9"
+    },
+    {
+      "path": "tools/qa/r003f/r003f-firefox-protocol-fixtures.cjs",
+      "bytes": 2944,
+      "sha256": "b6089dfdbd26bf2b135ae1b8cd9e93ef5625f8b6955855b26fcbdfc689f112e1"
+    },
+    {
+      "path": "tools/qa/r003f/r003f-firefox-protocol.test.cjs",
+      "bytes": 38763,
+      "sha256": "90e4f0b89f5bf850f1ad122e8fcdd7803e27a870f998a2670d3ba850ab723f56"
+    },
+    {
+      "path": "tools/qa/r003f/r003f-firefox-protocol-bindings.json",
+      "bytes": 5666,
+      "sha256": "7a4cb5905cd65fc6c542a64608f4a44358d956286064829d8a94d5c39352fad1"
+    }
+  ],
+  "staticSeam": {
+    "playwrightVersion": "1.62.1",
+    "publicApi": "firefox.launchServer({logger}) then firefox.connect(server.wsEndpoint())",
+    "ordinaryLaunchProvidesThisHook": false,
+    "sourceBindingsPath": "tools/qa/r003f/r003f-firefox-protocol-bindings.json",
+    "runtimeHookExecuted": false
+  },
+  "api": [
+    "createCollector",
+    "project",
+    "SOURCE_IDENTITY",
+    "BOUNDS"
+  ],
+  "bounds": {
+    "messageBytes": 16777216,
+    "pageBytes": 33554432,
+    "attemptBytes": 67108864,
+    "pageEvents": 4096,
+    "attemptEvents": 8192,
+    "parsedDepth": 64,
+    "parsedNodes": 65536,
+    "pages": 2,
+    "pendingAttachments": 2,
+    "attachmentLagEvents": 128,
+    "persistenceMs": 1000,
+    "projectionFaultEntries": 128
+  },
+  "repairs": [
+    {
+      "finding": "F1",
+      "problem": "Passive execution-context events could claim an unknown frame and remain complete.",
+      "change": "Require the observed live main frame for auxData.frameId and any directly carried frameId; retain unknown or detached ownership as unowned failure."
+    },
+    {
+      "finding": "F2",
+      "problem": "Outgoing worker commands and paired replies could bypass received-event-only refusal.",
+      "change": "Classify worker operations and their exact replies before root/target ownership branching; retain unsupported traffic and opaque nested worker bytes."
+    },
+    {
+      "finding": "F3",
+      "problem": "A monotonic injected clock could reenter log, duplicating an outer ordinal while remaining complete.",
+      "change": "Capture callback-local ordinal and entry position, retain bounded nested raw records without clock recursion, and latch clock/reentry failure permanently."
+    }
+  ],
+  "controls": {
+    "originalTestPrefix": {
+      "bytes": 30573,
+      "sha256": "fe5a8d91477b91b93e8f5b8fd4158a7556eda32fdae3a9de357b074a34c94f51",
+      "controls": 89,
+      "unchanged": true
+    },
+    "appendedAuthorControls": 15,
+    "registeredSourceTests": 104,
+    "independentReceivingRuns": [
+      {
+        "label": "revised-submitted-suite",
+        "rawReceipt": {
+          "file": "received-suite.json",
+          "bytes": 1028,
+          "sha256": "4321347dc1eb9bb66f379733550c1b2853eedfd72630f5ce531b0ed9bc9b2d5c"
+        },
+        "counts": {
+          "tests": 104,
+          "suites": 0,
+          "pass": 104,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "subject": {
+          "bytes": 30996,
+          "sha256": "60d3f19bf1d27fbc143726ead4c8b89e8b3a267d6ab27842c39e8c7f777f7cc9"
+        },
+        "test": {
+          "bytes": 38763,
+          "sha256": "90e4f0b89f5bf850f1ad122e8fcdd7803e27a870f998a2670d3ba850ab723f56"
+        },
+        "stdout": {
+          "bytes": 21229,
+          "sha256": "042fb4b8afada40a4efb9f7d3482d52d629020ec78710b6d13cb5e542bd2dd65"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "exitCode": 0,
+        "outerTimeoutSeconds": 60,
+        "publicMeaning": "Separate independent source-control denominator; not an additional registered repository command."
+      },
+      {
+        "label": "original-reviewer-bodies-replayed",
+        "rawReceipt": {
+          "file": "original-reviewer-replay.json",
+          "bytes": 1018,
+          "sha256": "22b21c0a8408d791e29024b2996c016f2fbcbcb2762c660a3c701e1910df5f45"
+        },
+        "counts": {
+          "tests": 4,
+          "suites": 0,
+          "pass": 4,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "subject": {
+          "bytes": 30996,
+          "sha256": "60d3f19bf1d27fbc143726ead4c8b89e8b3a267d6ab27842c39e8c7f777f7cc9"
+        },
+        "test": {
+          "bytes": 3882,
+          "sha256": "2aa5e81363858a1b2c2748a1ee53c142cb923290b38f6fe009ea288b68fc2674"
+        },
+        "stdout": {
+          "bytes": 2785,
+          "sha256": "6a2fcaeb3f2f80fd7a3fe129888b1fee51927c4d36c528435e2b8dacf869b1f2"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "exitCode": 0,
+        "outerTimeoutSeconds": 20,
+        "publicMeaning": "Separate independent source-control denominator; not an additional registered repository command."
+      },
+      {
+        "label": "additional-independent-controls",
+        "rawReceipt": {
+          "file": "additional-controls.json",
+          "bytes": 948,
+          "sha256": "aabdd98109f040f0cdcdaab33f15181fe56c0907ed08491274f29fbcd12ca024"
+        },
+        "counts": {
+          "tests": 5,
+          "pass": 5,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "subject": {
+          "bytes": 30996,
+          "sha256": "60d3f19bf1d27fbc143726ead4c8b89e8b3a267d6ab27842c39e8c7f777f7cc9"
+        },
+        "test": {
+          "bytes": 4973,
+          "sha256": "10f7b34b72bcd42b6b24b0f3de4c8068b8a09156e60c78b8458c5a540e096f63"
+        },
+        "stdout": {
+          "bytes": 1245,
+          "sha256": "a7b01ebf369686d8a739b1983113c5cc87988cb8e59a74336a4cb69a1cc019c1"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "exitCode": 0,
+        "outerTimeoutSeconds": 20,
+        "publicMeaning": "Separate independent source-control denominator; not an additional registered repository command."
+      }
+    ],
+    "denominatorRule": "104 submitted tests, 4 reviewer replay tests and 5 additional independent tests are separate executions and denominators; they are not 113 registered tests. The pure census 89 is planned commands, not executed test cases."
+  },
+  "reviewHistory": [
+    {
+      "disposition": "GAP-original-source",
+      "original": {
+        "file": "firefox-protocol-source-review.md",
+        "bytes": 18033,
+        "sha256": "6a84cac65e10f76c9272bcaf758b67c6efaf5b2951806a86658c47d270d3078a"
+      },
+      "publicPath": "docs/state-contracts/evidence/R003F/successor-20261129/reviews/firefox-protocol-source-review.md",
+      "public": {
+        "bytes": 18033,
+        "sha256": "6a84cac65e10f76c9272bcaf758b67c6efaf5b2951806a86658c47d270d3078a"
+      },
+      "byteIdenticalOriginal": true
+    },
+    {
+      "disposition": "PASS-exact-revised-four-file-source",
+      "original": {
+        "file": "firefox-protocol-source-rereview.md",
+        "bytes": 14804,
+        "sha256": "806ab7b11a2e5b60f1bcd7b0368bce033844b917e2c7f87273e4a8a3cecb3ecc"
+      },
+      "publicPath": "docs/state-contracts/evidence/R003F/successor-20261129/reviews/firefox-protocol-source-rereview.md",
+      "public": {
+        "bytes": 14804,
+        "sha256": "806ab7b11a2e5b60f1bcd7b0368bce033844b917e2c7f87273e4a8a3cecb3ecc"
+      },
+      "byteIdenticalOriginal": true
+    }
+  ],
+  "transcriptionManifest": {
+    "path": "docs/state-contracts/evidence/R003F/successor-20261129/reviews/firefox-protocol-transcriptions.json",
+    "bytes": 4816,
+    "sha256": "85349b426009d4e845ec25500fb113ea8f5d74f277cd16d517201f2a102ad81e"
+  },
+  "preservedHistory": {
+    "originalSource": {
+      "moduleSha256": "307ee6973a55fe3e8831cd52b248c1f28f8f2387f372f33bcabc5fc3c5b9d2d5",
+      "sourceSuite": {
+        "rawReceipt": {
+          "file": "received-suite.json",
+          "bytes": 614,
+          "sha256": "a8c11655d6005be5428042437a2a4eafa91a2115dc6083352608322e2ab174af"
+        },
+        "counts": {
+          "tests": 89,
+          "suites": 0,
+          "pass": 89,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "SIGKILL": false
+        },
+        "tap": {
+          "bytes": 18016,
+          "sha256": "286c856fcab3625751b723fb5dab2fed154281a67d53660880ec2996ed1eb908"
+        }
+      },
+      "independentCounterexamples": {
+        "rawReceipt": {
+          "file": "adversarial.json",
+          "bytes": 648,
+          "sha256": "72eb57598b3c81c889cd1c42763a1fd67a556dd5cffd17a9d34b5c5ad6bfb81d"
+        },
+        "testSha256": "432669592fe7515bfd41c4a32c3f056bd510e592fc62a462461b1069b7fa50cc",
+        "counts": {
+          "tests": 4,
+          "suites": 0,
+          "pass": 1,
+          "fail": 3,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "tap": {
+          "bytes": 5235,
+          "sha256": "fe9d0a009c02ee0b26d1795fbf791708a079f50c4fff7ce3550badace10410cf"
+        }
+      },
+      "disposition": "GAP; 89 passing submitted controls did not close the three false-complete counterexamples."
+    },
+    "firstRevisionRed": {
+      "subjectModuleSha256": "307ee6973a55fe3e8831cd52b248c1f28f8f2387f372f33bcabc5fc3c5b9d2d5",
+      "rawReceipt": {
+        "file": "revision-red.json",
+        "bytes": 1818,
+        "sha256": "6524e42b6d3c58155cd15e36dc9c8d7b685c277167675f2cc20589cee7a8b2cf"
+      },
+      "counts": {
+        "tests": 13,
+        "suites": 0,
+        "pass": 3,
+        "fail": 10,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "tapSha256": "b5bc6762cca0e646f615dd0de2eb6347c184617c7589d85d2a94f65738edc45f"
+    },
+    "interimRootWorkerRed": {
+      "subjectModuleSha256": "7d960c5cd9424a4e5481c83662a369e9e2b911ff7b09f98c73226e3110c69105",
+      "rawReceipt": {
+        "file": "04-worker-root-red.json",
+        "bytes": 835,
+        "sha256": "1b2fc46b6f9bbed2437fb5a17420591d3641914a1398846ca2f241f34de457fb"
+      },
+      "counts": {
+        "tests": 2,
+        "suites": 0,
+        "pass": 0,
+        "fail": 2,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "tapSha256": "a82c84856fa4acebac6309573095d584ef5e5ff1f9cd8264d4c05a82febd88e4",
+      "disposition": "Preserved 0 PASS / 2 FAIL on the interim source; both branches are refused by the accepted revision."
+    },
+    "earlyIncompleteRuns": [
+      {
+        "file": "stage-03-bounds-red.tap",
+        "bytes": 490,
+        "sha256": "04339a817884c087b5b77ee8be933fedbfd8a3f784be0d67f87732f14ed01d1e",
+        "status": "INCOMPLETE",
+        "signal": "SIGKILL",
+        "behavioralCaseCounts": null,
+        "meaning": "No usable case qualification; the TAP file-level failure is not a behavioral-red case result."
+      },
+      {
+        "file": "stage-03b-bounds-red-heap256.tap",
+        "bytes": 488,
+        "sha256": "2d48447cfb079bd8367e346e1fbd89c386ef06f6a5a622e3494290920014eb30",
+        "status": "INCOMPLETE",
+        "signal": "SIGKILL",
+        "behavioralCaseCounts": null,
+        "meaning": "No usable case qualification; the TAP file-level failure is not a behavioral-red case result."
+      }
+    ],
+    "retentionMeaning": "These historical receipts remain preserved on their own exact subjects. This public summary binds their identities; it does not publish their complete raw files or relabel them as final results."
+  },
+  "registration": {
+    "registry": {
+      "path": "tests/regression-population.json",
+      "bytes": 79866,
+      "sha256": "7a1a67074be5711cfe41f3f94ddcb13e3ea3182a7dde368ccbf9db17d5da0f19"
+    },
+    "entry": {
+      "name": "r003f-firefox-protocol",
+      "argv": [
+        "node",
+        "--max-old-space-size=256",
+        "--test",
+        "--test-reporter=tap",
+        "--test-concurrency=1",
+        "tools/qa/r003f/r003f-firefox-protocol.test.cjs"
+      ],
+      "inputs": [
+        "tools/qa/r003f/r003f-firefox-protocol.cjs",
+        "tools/qa/r003f/r003f-firefox-protocol-fixtures.cjs",
+        "tools/qa/r003f/r003f-firefox-protocol.test.cjs",
+        "tools/qa/r003f/r003f-firefox-protocol-bindings.json"
+      ],
+      "protocol": "auto",
+      "timeout": 60,
+      "covers": [
+        "tools/qa/r003f/r003f-firefox-protocol.test.cjs"
+      ]
+    },
+    "oneCommandOnly": true,
+    "duplicateModuleEntries": 0,
+    "duplicateNativeGlobEntries": 0,
+    "receipt": {
+      "path": "docs/state-contracts/evidence/R003F/successor-20261129/firefox-protocol-registered-receipt.json",
+      "bytes": 8112,
+      "sha256": "baabae9a00af2bc986c743d4d59eb6eee6428dccd27f3e934ca574ce25896076"
+    },
+    "actualTAP": {
+      "path": "docs/state-contracts/evidence/R003F/successor-20261129/r003f-firefox-protocol.log",
+      "bytes": 21234,
+      "sha256": "af9504acc2734d7a0140b02d62254a0c71b9e4e67b81997374c252cd480bddfb",
+      "byteIdenticalRaw": true
+    },
+    "counts": {
+      "tests": 104,
+      "pass": 104,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "exitCode": 0,
+    "sourceUnchanged": true,
+    "setupErrors": [],
+    "literalVerdict": "PASS",
+    "expectedFailureLedger": {
+      "file": "tests/expected-failures.json",
+      "sha256": "6e952b6b73be6589a8e8433b82420a67666ec11abd4dd159292894a68b34d968",
+      "active": 0,
+      "retired": [
+        "R28-R10"
+      ],
+      "capabilities": {
+        "symlink-unavailable": false
+      },
+      "declared": []
+    },
+    "pureCensus": {
+      "schema": "R003F/protocol-registration-census/1",
+      "plannedCommands": 89,
+      "errors": [],
+      "fullPopulationExecuted": false,
+      "registrySha256": "7a1a67074be5711cfe41f3f94ddcb13e3ea3182a7dde368ccbf9db17d5da0f19"
+    },
+    "invocationSourceIdentity": {
+      "head": "b28e699d2fd27e6fc331404d6bb9f752342fbea5",
+      "tree": "bc1ef2f68a161edf184bcbf068058e78e29c052e",
+      "available": true,
+      "kind": "git-tree-with-working-overlay",
+      "workingChanges": [
+        {
+          "path": ".github/workflows/qualification.yml",
+          "available": true,
+          "sha256": "012fc21bf32a9e3714761be355310ca03d48cf77c38ae84dc4665a6780a1824b"
+        },
+        {
+          "path": "docs/state-contracts/R002A.md",
+          "available": true,
+          "sha256": "0906970584a9881e1de6f39723497b86c0c6cd074061ff0d04f7fe61063e621d"
+        },
+        {
+          "path": "tests/regression-population.json",
+          "available": true,
+          "sha256": "7a1a67074be5711cfe41f3f94ddcb13e3ea3182a7dde368ccbf9db17d5da0f19"
+        },
+        {
+          "path": "tests/test_r002a_qualification.py",
+          "available": true,
+          "sha256": "6a4935c6636e662671b1d05685284be5d88aa0a8b00e0d568d9035d361aea310"
+        },
+        {
+          "path": "tools/qa/r003f/r003f-firefox-protocol-bindings.json",
+          "available": true,
+          "sha256": "7a4cb5905cd65fc6c542a64608f4a44358d956286064829d8a94d5c39352fad1"
+        },
+        {
+          "path": "tools/qa/r003f/r003f-firefox-protocol-fixtures.cjs",
+          "available": true,
+          "sha256": "b6089dfdbd26bf2b135ae1b8cd9e93ef5625f8b6955855b26fcbdfc689f112e1"
+        },
+        {
+          "path": "tools/qa/r003f/r003f-firefox-protocol.cjs",
+          "available": true,
+          "sha256": "60d3f19bf1d27fbc143726ead4c8b89e8b3a267d6ab27842c39e8c7f777f7cc9"
+        },
+        {
+          "path": "tools/qa/r003f/r003f-firefox-protocol.test.cjs",
+          "available": true,
+          "sha256": "90e4f0b89f5bf850f1ad122e8fcdd7803e27a870f998a2670d3ba850ab723f56"
+        }
+      ]
+    },
+    "identityMeaning": "Exact recorded base and eight working-overlay entries. This is not a claimed run against a later publication commit; the three recorded CI3 overlay files were present but were not qualified by this selected command."
+  },
+  "ceilings": {
+    "nativeQualified": false,
+    "runtimeAdmitted": false,
+    "processQualified": false,
+    "durableCustody": false,
+    "pagePermit": null,
+    "sourceExecutionEstablished": false,
+    "publicRequestJoin": "NOT_ESTABLISHED",
+    "hostResponseJoin": "NOT_ESTABLISHED",
+    "fullHostedQualificationEstablished": false,
+    "canonicalCallerJoined": false,
+    "productionConstructor": false,
+    "ownerAccepted": false
+  },
+  "openJoins": [
+    "Same-caller production operation mapping and production constructor",
+    "Canonical R0040 receiving and actual source/route/response joins",
+    "Actual Firefox runtime, argv/profile and one-browser/common-lock admission",
+    "Raw protocol/public Request/server identity joins and held-response lifecycle",
+    "Original PID-fd/deadline witnesses and independent process exit/lock release",
+    "Canonical PNG decoding and native/physical/human/owner acceptance"
+  ],
+  "publicationMeaning": "This receiving record supplies exact source and a selected registered execution; exact integration/publication receiving and later whole-source hosted qualification remain separate."
+}

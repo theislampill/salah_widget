@@ -1577,6 +1577,28 @@
         "tools/qa/r003f/r003f-firefox-health-fixture.json"
       ],
       "timeout": 60
+    },
+    {
+      "name": "r003f-firefox-protocol",
+      "argv": [
+        "node",
+        "--max-old-space-size=256",
+        "--test",
+        "--test-reporter=tap",
+        "--test-concurrency=1",
+        "tools/qa/r003f/r003f-firefox-protocol.test.cjs"
+      ],
+      "inputs": [
+        "tools/qa/r003f/r003f-firefox-protocol.cjs",
+        "tools/qa/r003f/r003f-firefox-protocol-fixtures.cjs",
+        "tools/qa/r003f/r003f-firefox-protocol.test.cjs",
+        "tools/qa/r003f/r003f-firefox-protocol-bindings.json"
+      ],
+      "protocol": "auto",
+      "timeout": 60,
+      "covers": [
+        "tools/qa/r003f/r003f-firefox-protocol.test.cjs"
+      ]
     }
   ],
   "modules": [

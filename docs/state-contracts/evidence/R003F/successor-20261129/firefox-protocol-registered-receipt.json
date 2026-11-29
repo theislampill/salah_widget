@@ -1,0 +1,257 @@
+{
+  "schema": "R003F/firefox-protocol-registered-receipt-reduction/1",
+  "rawReceipt": {
+    "file": "results.json",
+    "bytes": 36980,
+    "sha256": "e05c324cb82efc5395bd642b8dd7a117c860b756fc84e197c6c008ad65d4c7b7",
+    "schema": "salah-native-regressions/2"
+  },
+  "reduction": {
+    "kind": "partial-public-reduction",
+    "notFullRawCopy": true,
+    "retainedExactly": [
+      "status",
+      "commands",
+      "plannedCommands",
+      "identity.invocation",
+      "identity.startedAt",
+      "identity.source (all eight workingChanges)",
+      "identity.runnerSha256",
+      "continuationPolicy",
+      "notRunHistorical",
+      "population.manifest",
+      "population.sha256",
+      "ledger",
+      "setupErrors",
+      "scope",
+      "sourceUnchanged",
+      "verdict"
+    ],
+    "omitted": [
+      "identity.host",
+      "population.exclusions",
+      "population.modules"
+    ],
+    "sourceIdentityChanged": false,
+    "workingChangesOriginalCount": 8,
+    "workingChangesRetainedCount": 8,
+    "workingChangesOmittedCount": 0,
+    "added": [
+      "rawReceipt and reduction disclosure",
+      "exact census with raw identity",
+      "public log identity",
+      "runner repository path"
+    ],
+    "meaning": "One actual selected registered invocation. It is not a later publication-commit invocation or a full-population execution."
+  },
+  "status": "PASS",
+  "commands": [
+    {
+      "name": "r003f-firefox-protocol",
+      "command": [
+        "node",
+        "--max-old-space-size=256",
+        "--test",
+        "--test-reporter=tap",
+        "--test-concurrency=1",
+        "tools/qa/r003f/r003f-firefox-protocol.test.cjs"
+      ],
+      "exitCode": 0,
+      "seconds": 3.5906057939973834,
+      "boundSeconds": 60,
+      "counts": {
+        "tests": 104,
+        "pass": 104,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": "r003f-firefox-protocol.log",
+      "explicitExclusions": [],
+      "caseExclusions": [],
+      "status": "PASS",
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "lifecycle": [
+        "selected",
+        "setup-checked",
+        "running",
+        "exited",
+        "output-classified",
+        "terminal"
+      ],
+      "setup": {
+        "status": "READY",
+        "files": [
+          {
+            "path": "tools/qa/r003f/r003f-firefox-protocol.cjs",
+            "available": true,
+            "sha256": "60d3f19bf1d27fbc143726ead4c8b89e8b3a267d6ab27842c39e8c7f777f7cc9"
+          },
+          {
+            "path": "tools/qa/r003f/r003f-firefox-protocol-fixtures.cjs",
+            "available": true,
+            "sha256": "b6089dfdbd26bf2b135ae1b8cd9e93ef5625f8b6955855b26fcbdfc689f112e1"
+          },
+          {
+            "path": "tools/qa/r003f/r003f-firefox-protocol.test.cjs",
+            "available": true,
+            "sha256": "90e4f0b89f5bf850f1ad122e8fcdd7803e27a870f998a2670d3ba850ab723f56"
+          },
+          {
+            "path": "tools/qa/r003f/r003f-firefox-protocol-bindings.json",
+            "available": true,
+            "sha256": "7a4cb5905cd65fc6c542a64608f4a44358d956286064829d8a94d5c39352fad1"
+          }
+        ],
+        "history": [],
+        "reason": null
+      },
+      "output": {
+        "format": "tap",
+        "status": "PASS",
+        "executionProven": true,
+        "counts": {
+          "tests": 104,
+          "pass": 104,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "reason": "complete TAP terminal",
+        "exclusions": []
+      },
+      "reason": "complete TAP terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    }
+  ],
+  "plannedCommands": [
+    {
+      "name": "r003f-firefox-protocol",
+      "command": [
+        "node",
+        "--max-old-space-size=256",
+        "--test",
+        "--test-reporter=tap",
+        "--test-concurrency=1",
+        "tools/qa/r003f/r003f-firefox-protocol.test.cjs"
+      ]
+    }
+  ],
+  "continuationPolicy": "continue after terminal fixture results; stop later launches after timeout, launch failure or cancellation",
+  "notRunHistorical": {},
+  "ledger": {
+    "file": "tests/expected-failures.json",
+    "sha256": "6e952b6b73be6589a8e8433b82420a67666ec11abd4dd159292894a68b34d968",
+    "active": 0,
+    "retired": [
+      "R28-R10"
+    ],
+    "capabilities": {
+      "symlink-unavailable": false
+    },
+    "declared": []
+  },
+  "setupErrors": [],
+  "scope": "Only explicitly selected source-contract commands. Counts are descriptive; exclusions are not passes. No native pixels, live provider, platform, performance or delivery certification.",
+  "sourceUnchanged": true,
+  "verdict": "PASS",
+  "identity": {
+    "invocation": "91aa2c64-4cfa-4b91-9fca-2c1b26770e5e",
+    "startedAt": "2026-11-29T11:05:16.456886+00:00",
+    "source": {
+      "head": "b28e699d2fd27e6fc331404d6bb9f752342fbea5",
+      "tree": "bc1ef2f68a161edf184bcbf068058e78e29c052e",
+      "available": true,
+      "kind": "git-tree-with-working-overlay",
+      "workingChanges": [
+        {
+          "path": ".github/workflows/qualification.yml",
+          "available": true,
+          "sha256": "012fc21bf32a9e3714761be355310ca03d48cf77c38ae84dc4665a6780a1824b"
+        },
+        {
+          "path": "docs/state-contracts/R002A.md",
+          "available": true,
+          "sha256": "0906970584a9881e1de6f39723497b86c0c6cd074061ff0d04f7fe61063e621d"
+        },
+        {
+          "path": "tests/regression-population.json",
+          "available": true,
+          "sha256": "7a1a67074be5711cfe41f3f94ddcb13e3ea3182a7dde368ccbf9db17d5da0f19"
+        },
+        {
+          "path": "tests/test_r002a_qualification.py",
+          "available": true,
+          "sha256": "6a4935c6636e662671b1d05685284be5d88aa0a8b00e0d568d9035d361aea310"
+        },
+        {
+          "path": "tools/qa/r003f/r003f-firefox-protocol-bindings.json",
+          "available": true,
+          "sha256": "7a4cb5905cd65fc6c542a64608f4a44358d956286064829d8a94d5c39352fad1"
+        },
+        {
+          "path": "tools/qa/r003f/r003f-firefox-protocol-fixtures.cjs",
+          "available": true,
+          "sha256": "b6089dfdbd26bf2b135ae1b8cd9e93ef5625f8b6955855b26fcbdfc689f112e1"
+        },
+        {
+          "path": "tools/qa/r003f/r003f-firefox-protocol.cjs",
+          "available": true,
+          "sha256": "60d3f19bf1d27fbc143726ead4c8b89e8b3a267d6ab27842c39e8c7f777f7cc9"
+        },
+        {
+          "path": "tools/qa/r003f/r003f-firefox-protocol.test.cjs",
+          "available": true,
+          "sha256": "90e4f0b89f5bf850f1ad122e8fcdd7803e27a870f998a2670d3ba850ab723f56"
+        }
+      ]
+    },
+    "runnerSha256": "f9d1e2763716b380ba7498c549bcb3a7a853f58fc225ec124f41c98575ecebdc"
+  },
+  "population": {
+    "manifest": "tests/regression-population.json",
+    "sha256": "7a1a67074be5711cfe41f3f94ddcb13e3ea3182a7dde368ccbf9db17d5da0f19"
+  },
+  "runner": {
+    "path": "tools/cp9/run_native_regressions.py",
+    "bytes": 58805,
+    "sha256": "f9d1e2763716b380ba7498c549bcb3a7a853f58fc225ec124f41c98575ecebdc"
+  },
+  "pureCensus": {
+    "raw": {
+      "file": "census.json",
+      "bytes": 219,
+      "sha256": "831ebf1ba5a90349c0fcef1c5f1c6a23cc4addcb33b63ddceb31f3ede7a3453f"
+    },
+    "exactContent": {
+      "schema": "R003F/protocol-registration-census/1",
+      "plannedCommands": 89,
+      "errors": [],
+      "fullPopulationExecuted": false,
+      "registrySha256": "7a1a67074be5711cfe41f3f94ddcb13e3ea3182a7dde368ccbf9db17d5da0f19"
+    }
+  },
+  "publicLog": {
+    "path": "docs/state-contracts/evidence/R003F/successor-20261129/r003f-firefox-protocol.log",
+    "originalFile": "r003f-firefox-protocol.log",
+    "bytes": 21234,
+    "sha256": "af9504acc2734d7a0140b02d62254a0c71b9e4e67b81997374c252cd480bddfb",
+    "byteIdenticalRaw": true,
+    "pathSubstitutions": 0,
+    "containsHostPaths": false
+  }
+}
