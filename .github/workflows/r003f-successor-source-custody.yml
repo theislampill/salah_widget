@@ -1,4 +1,4 @@
-name: R003F successor one-use source custody
+name: R003F successor source custody recovery
 on:
   push:
     branches: [pro/successor-r003f-20261129]
@@ -26,7 +26,7 @@ jobs:
         timeout-minutes: 10
         with:
           ref: ${{ github.sha }}
-          fetch-depth: 2
+          fetch-depth: 3
           filter: blob:none
           persist-credentials: false
           sparse-checkout-cone-mode: false
@@ -58,6 +58,8 @@ jobs:
           readonly REPOSITORY=theislampill/salah_widget
           readonly REF=refs/heads/pro/successor-r003f-20261129
           readonly BASE=b706f090feab1ef0f36fbc0a66fc7d2a50046157
+          readonly PREVIOUS_BOOTSTRAP=107c16dd5d2cab6ea373c5726041df06d0a3d2ee
+          readonly PREVIOUS_TREE=f8391e69346d9874081598a7d5b135f18b754626
           readonly BASE_TREE=3b30066a81c7d89f92e5be74409d408e91bf3152
           readonly SOURCE=4386670fbcb72b399f8e108cf574940faf45da14
           readonly TREE=adc4c432493563be3f160daee35b1c74ae88cc17
@@ -74,7 +76,7 @@ jobs:
           [[ "$GITHUB_REPOSITORY" == "$REPOSITORY" && "$GITHUB_REF" == "$REF" ]] || refuse identity
           [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_RUN_ATTEMPT" == 1 ]] || refuse event
           [[ "$BOOTSTRAP" =~ ^[0-9a-f]{40}$ ]] || refuse bootstrap-sha
-          python - "$GITHUB_EVENT_PATH" "$REPOSITORY" "$REF" "$BASE" "$BOOTSTRAP" <<'EVENT'
+          python - "$GITHUB_EVENT_PATH" "$REPOSITORY" "$REF" "$PREVIOUS_BOOTSTRAP" "$BOOTSTRAP" <<'EVENT'
           import json,pathlib,sys
           path,repo,ref,base,sha=sys.argv[1:]
           p=json.loads(pathlib.Path(path).read_bytes())
@@ -86,7 +88,10 @@ jobs:
           [[ -z "$(git config --get-all remote.origin.pushurl || true)" ]] || refuse custom-push-url
           [[ "$(git rev-parse HEAD)" == "$BOOTSTRAP" ]] || refuse checkout
           [[ -z "$(git status --porcelain=v1 --untracked-files=all)" ]] || refuse dirty-checkout
-          [[ "$(git show -s --format=%P "$BOOTSTRAP")" == "$BASE" ]] || refuse bootstrap-parent
+          [[ "$(git show -s --format=%P "$BOOTSTRAP")" == "$PREVIOUS_BOOTSTRAP" ]] || refuse recovery-parent
+          [[ "$(git show -s --format=%P "$PREVIOUS_BOOTSTRAP")" == "$BASE" ]] || refuse previous-bootstrap-parent
+          [[ "$(git rev-parse "$PREVIOUS_BOOTSTRAP^{tree}")" == "$PREVIOUS_TREE" ]] || refuse previous-bootstrap-tree
+          [[ "$(git diff-tree --no-commit-id --no-renames --name-status -r "$PREVIOUS_BOOTSTRAP" "$BOOTSTRAP")" == "$(printf 'M\t%s' "$WORKFLOW_PATH")" ]] || refuse recovery-scope
           [[ "$(git rev-parse "$BASE^{tree}")" == "$BASE_TREE" ]] || refuse base-tree
           delta="$(printf 'A\t%s\nA\t%s' "$BUNDLE_PATH" "$WORKFLOW_PATH")"
           [[ "$(git diff-tree --no-commit-id --no-renames --name-status -r "$BASE" "$BOOTSTRAP")" == "$delta" ]] || refuse bootstrap-scope
@@ -347,7 +352,7 @@ jobs:
         timeout-minutes: 10
         with:
           ref: ${{ github.sha }}
-          fetch-depth: 2
+          fetch-depth: 3
           filter: blob:none
           persist-credentials: true
           sparse-checkout-cone-mode: false
@@ -371,6 +376,8 @@ jobs:
           readonly REPOSITORY=theislampill/salah_widget
           readonly REF=refs/heads/pro/successor-r003f-20261129
           readonly BASE=b706f090feab1ef0f36fbc0a66fc7d2a50046157
+          readonly PREVIOUS_BOOTSTRAP=107c16dd5d2cab6ea373c5726041df06d0a3d2ee
+          readonly PREVIOUS_TREE=f8391e69346d9874081598a7d5b135f18b754626
           readonly BASE_TREE=3b30066a81c7d89f92e5be74409d408e91bf3152
           readonly SOURCE=4386670fbcb72b399f8e108cf574940faf45da14
           readonly TREE=adc4c432493563be3f160daee35b1c74ae88cc17
@@ -387,7 +394,7 @@ jobs:
           [[ "$GITHUB_REPOSITORY" == "$REPOSITORY" && "$GITHUB_REF" == "$REF" ]] || refuse identity
           [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_RUN_ATTEMPT" == 1 ]] || refuse event
           [[ "$BOOTSTRAP" =~ ^[0-9a-f]{40}$ ]] || refuse bootstrap-sha
-          python - "$GITHUB_EVENT_PATH" "$REPOSITORY" "$REF" "$BASE" "$BOOTSTRAP" <<'EVENT'
+          python - "$GITHUB_EVENT_PATH" "$REPOSITORY" "$REF" "$PREVIOUS_BOOTSTRAP" "$BOOTSTRAP" <<'EVENT'
           import json,pathlib,sys
           path,repo,ref,base,sha=sys.argv[1:]
           p=json.loads(pathlib.Path(path).read_bytes())
@@ -399,7 +406,10 @@ jobs:
           [[ -z "$(git config --get-all remote.origin.pushurl || true)" ]] || refuse custom-push-url
           [[ "$(git rev-parse HEAD)" == "$BOOTSTRAP" ]] || refuse checkout
           [[ -z "$(git status --porcelain=v1 --untracked-files=all)" ]] || refuse dirty-checkout
-          [[ "$(git show -s --format=%P "$BOOTSTRAP")" == "$BASE" ]] || refuse bootstrap-parent
+          [[ "$(git show -s --format=%P "$BOOTSTRAP")" == "$PREVIOUS_BOOTSTRAP" ]] || refuse recovery-parent
+          [[ "$(git show -s --format=%P "$PREVIOUS_BOOTSTRAP")" == "$BASE" ]] || refuse previous-bootstrap-parent
+          [[ "$(git rev-parse "$PREVIOUS_BOOTSTRAP^{tree}")" == "$PREVIOUS_TREE" ]] || refuse previous-bootstrap-tree
+          [[ "$(git diff-tree --no-commit-id --no-renames --name-status -r "$PREVIOUS_BOOTSTRAP" "$BOOTSTRAP")" == "$(printf 'M\t%s' "$WORKFLOW_PATH")" ]] || refuse recovery-scope
           [[ "$(git rev-parse "$BASE^{tree}")" == "$BASE_TREE" ]] || refuse base-tree
           delta="$(printf 'A\t%s\nA\t%s' "$BUNDLE_PATH" "$WORKFLOW_PATH")"
           [[ "$(git diff-tree --no-commit-id --no-renames --name-status -r "$BASE" "$BOOTSTRAP")" == "$delta" ]] || refuse bootstrap-scope
@@ -629,6 +639,30 @@ jobs:
           )"
           [[ "$(git rev-parse "$imported^{tree}")" == "$import_tree" &&
               "$(git show -s --format=%P "$imported")" == "$BOOTSTRAP $SOURCE" ]] || refuse import-commit
+          # HOST-01: outgoing send-pack also needs these exact public base preimages.
+          # Keep lazy fetching disabled; explicitly receive only this reviewed finite set.
+          stage=outgoing-preimages
+          python -I - "$BASE" "$LOGS/outgoing-preimages.json" <<'PREIMAGES'
+          import hashlib,json,pathlib,subprocess,sys
+          base,out=sys.argv[1:]
+          if base != "b706f090feab1ef0f36fbc0a66fc7d2a50046157": raise ValueError("preimage-base")
+          rows=[
+              ("docs/rlgwo-execution/r003f-pro-completion/REQUIREMENTS.md","2b5a4b5d64fcc31ad9a3ff26417e5370c6e70048",11150,"2e632fb227bfafa4023078810844fa9ecdc9c9e579adf2e90f4e79a33640fb40"),
+              ("docs/rlgwo-execution/r003f-pro-completion/STATUS.md","36a094c3d9e96f68bfdac9ed873abbf33576dd69",11466,"4fa3fdcfc68231463abb244d5d0c0c53e9cee78062451d6477a3b28a0b4f5332"),
+              ("docs/rlgwo-execution/r003f-pro-completion/SUCCESSOR-PLAN.md","3be1430b40e63b1132aad449a4da78ac310828ea",9234,"dd54d7f42e497a0d38558a727909eb5e95b20edcb90dbb49709870c23e7d2e60"),
+          ]
+          received=[]
+          for path,oid,size,sha in rows:
+              bound=subprocess.check_output(["git","rev-parse",base+":"+path]).decode().strip()
+              if bound != oid: raise ValueError("preimage-base-path")
+              subprocess.run(["timeout","--signal=TERM","--kill-after=5s","60s","git","-c","gc.auto=0","-c","fetch.negotiationAlgorithm=noop","fetch","--no-tags","--no-recurse-submodules","--no-write-fetch-head","origin",oid],check=True)
+              if subprocess.check_output(["git","cat-file","-t",oid]).strip()!=b"blob": raise ValueError("preimage-type")
+              if subprocess.check_output(["git","cat-file","-s",oid]).strip()!=str(size).encode(): raise ValueError("preimage-size")
+              data=subprocess.check_output(["git","cat-file","blob",oid])
+              if len(data)!=size or hashlib.sha256(data).hexdigest()!=sha: raise ValueError("preimage-digest")
+              received.append({"path":path,"blob":oid,"bytes":size,"sha256":sha})
+          pathlib.Path(out).write_text(json.dumps({"base":base,"received":received,"lazyFetchingEnabled":False},indent=2)+"\n")
+          PREIMAGES
           stage=prepush
           remote_is "$BOOTSTRAP"
           # Verify the remote advertisement used by this exact push. A concurrent
