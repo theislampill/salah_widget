@@ -1,0 +1,150 @@
+{
+  "schema": "R003F/independent-diagnostic-review-final-check/1",
+  "verifiedUtc": "2026-11-29T12:38:51.427713+00:00",
+  "frozenPacketStillMatches": true,
+  "candidateUnchanged": true,
+  "canonicalPreimagesStillMatch": true,
+  "freshOriginal70NamesAndOutcomesMatchBaseline": true,
+  "runs": [
+    {
+      "stage": "green",
+      "receiptSha256": "768ad25893c58a8a59cb9e74af905d2a1522533d364b59db798d13b3988a956f",
+      "logSha256": "396f3b304beea541231b690c8466a2a794d5850a1a7cb18b8ae0693c77282497",
+      "seconds": 5.984514539999509,
+      "exitCode": 0,
+      "counts": {
+        "tests": 74,
+        "suites": 0,
+        "pass": 74,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "controls": [
+        {
+          "control": "settled-late",
+          "terminalReads": 0,
+          "created": 1,
+          "elapsedMs": null,
+          "fatalReasons": [
+            {
+              "code": "operation-deadline",
+              "detail": "failureScreenshot returned after its unchanged deadline"
+            }
+          ]
+        },
+        {
+          "control": "still-pending-real-timer",
+          "terminalReads": 0,
+          "created": 1,
+          "elapsedMs": 5017.856586,
+          "fatalReasons": [
+            {
+              "code": "pending-operation",
+              "detail": "failureScreenshot may still act after cutoff"
+            },
+            {
+              "code": "operation-deadline",
+              "detail": "failureScreenshot timer cutoff"
+            },
+            {
+              "code": "pending-operation",
+              "detail": "unclosed operation after page cleanup"
+            }
+          ]
+        },
+        {
+          "control": "malformed-settled-snapshot",
+          "terminalReads": 0,
+          "created": 1,
+          "elapsedMs": null,
+          "fatalReasons": [
+            {
+              "code": "record-snapshot",
+              "detail": "failureScreenshot: snapshot non-data or proxy value"
+            }
+          ]
+        },
+        {
+          "control": "ordinary-settled-rejection",
+          "terminalReads": 1,
+          "created": 2,
+          "elapsedMs": null,
+          "fatalReasons": []
+        }
+      ]
+    },
+    {
+      "stage": "red",
+      "receiptSha256": "40f03d45155102dceeb97f08fdcecb403b4eb3019501c85408e68c8333424106",
+      "logSha256": "9b7f20f8e5d0cfdfe5f4db076b96dd35f9e4a1ec9fcaccc11036cf99e94dc940",
+      "seconds": 5.909211876001791,
+      "exitCode": 1,
+      "counts": {
+        "tests": 74,
+        "suites": 0,
+        "pass": 71,
+        "fail": 3,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "controls": [
+        {
+          "control": "settled-late",
+          "terminalReads": 1,
+          "created": 1,
+          "elapsedMs": null,
+          "fatalReasons": [
+            {
+              "code": "operation-deadline",
+              "detail": "failureScreenshot returned after its unchanged deadline"
+            }
+          ]
+        },
+        {
+          "control": "still-pending-real-timer",
+          "terminalReads": 1,
+          "created": 1,
+          "elapsedMs": 5022.913565,
+          "fatalReasons": [
+            {
+              "code": "pending-operation",
+              "detail": "failureScreenshot may still act after cutoff"
+            },
+            {
+              "code": "operation-deadline",
+              "detail": "failureScreenshot timer cutoff"
+            },
+            {
+              "code": "pending-operation",
+              "detail": "unclosed operation after page cleanup"
+            }
+          ]
+        },
+        {
+          "control": "malformed-settled-snapshot",
+          "terminalReads": 1,
+          "created": 1,
+          "elapsedMs": null,
+          "fatalReasons": [
+            {
+              "code": "record-snapshot",
+              "detail": "failureScreenshot: snapshot non-data or proxy value"
+            }
+          ]
+        },
+        {
+          "control": "ordinary-settled-rejection",
+          "terminalReads": 1,
+          "created": 2,
+          "elapsedMs": null,
+          "fatalReasons": []
+        }
+      ]
+    }
+  ],
+  "bindingsSha256": "6505b48f792271afaaef69c11478389eeab931b4f770d49aa8e86f185931ed4a",
+  "probeScriptSha256": "b9a214b7b886e4732fe9c747af2db480b5751bb338b8971d26e944ffac7d08cf"
+}
