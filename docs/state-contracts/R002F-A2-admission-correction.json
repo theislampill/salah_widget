@@ -1,0 +1,1046 @@
+{
+  "schema": "r002fa2-admission-correction-receipt/1",
+  "baseCommit": "928aa49048bd6abf479b282171f2ed2f219a118b",
+  "baseTree": "54d2464faa601fba2b4468276cc4fb3490d8b2b3",
+  "state": "INDEPENDENTLY_REVIEWED_TEST_CORRECTION_FULL_RERUN_DUE",
+  "scope": "Four test/fixture files; product and generated artifacts unchanged. No assertion, threshold, acceptance criterion, population or expected-failure entry changed.",
+  "changes": [
+    {
+      "path": "tests/native-script-contract.js",
+      "before": "9193faed60ff8e15cc611d77c0ceb9afe94cded91c7f25036127b2d78ae9ebbc",
+      "after": "15e18afe325d853cde8386e63534430ffed598e8073ef4e03c13b99112658deb"
+    },
+    {
+      "path": "tests/r0017-transport.cjs",
+      "before": "d850bf569009b88183b04ffd3ba04ee73c1ee7742e979d5e07cfcfe76df28f5b",
+      "after": "205225378c17920f0442cabeeb9d9d8407ee03f29df4db400e819bd3aeb74620"
+    },
+    {
+      "path": "tests/rlgwo-docs-contract.cjs",
+      "before": "3316ca017bf802d88cd26ffc1ae564c521717cd904440748140447a8d81f88be",
+      "after": "666e5d7d6d3cf099201a61754a9153d3028d282094f28244b6bb734932b594d7"
+    },
+    {
+      "path": "tests/r0011-fixture.cjs",
+      "before": "08be7b5a0e720d82abc4dbeef519ed185347274b6fb49e9a84982105d324dd60",
+      "after": "2b65c27fa6fdb5ebe2be9e88b2a633dd267c4d3b07db2129b26d7fd955530777"
+    }
+  ],
+  "baseline": {
+    "status": "FAIL",
+    "commandPopulation": 85,
+    "counts": {
+      "PASS": 75,
+      "INCOMPLETE": 2,
+      "FAIL": 4,
+      "PASS_WITH_DECLARED_FAILURES": 4
+    },
+    "sourceUnchanged": true,
+    "resultSha256": "974f90fddf666ae4301a45b2bfb16adff10226b19fe5ca7f2af8e05941e190ed",
+    "terminalSha256": "de13c87cbf4914e48f01764b51e146996d137e435a43d7f80f0a72cc547b9fc8",
+    "seconds": 1249.7132113389998,
+    "runtimeDistinction": "Local Python3.12.14 Node24.22.3 SciPy1.17.0; hosted gate pins Python3.11 Node24.14.0 SciPy1.17.1. All registered argv, criteria and time bounds unchanged.",
+    "groups": [
+      {
+        "name": "native-runner-contract",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "tests": 46
+        },
+        "logSha256": "c7b473532e321598dd6275b7aa97cc191afea5ca4bf682676b68d4ae4c4c1c9b"
+      },
+      {
+        "name": "native-test-glob",
+        "status": "INCOMPLETE",
+        "exitCode": 1,
+        "counts": {
+          "tests": 1600,
+          "pass": 1574,
+          "fail": 22,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 4
+        },
+        "logSha256": "2a877cd23f43600b33d922544f0cbf55972e45babfbe28ddcc263a4e0e2af4d2"
+      },
+      {
+        "name": "r0001-date-sinks",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passCases": 13,
+          "failCases": 0
+        },
+        "logSha256": "db927409d9803019a7a464991c0f88c9a0b62c7cef690dabc31e8fbb4b367916"
+      },
+      {
+        "name": "r0007-countdown",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "tests": 23,
+          "pass": 23,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "logSha256": "dce9fd2925115431e0ace3007919d0777db297042db5cb531dce7b1ba4944ac3"
+      },
+      {
+        "name": "r0008-timezone",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "tests": 37,
+          "pass": 37,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "logSha256": "dd90fb5f68044573ce69feee613d6e01c542d381a5293a701b8eb7626a545698"
+      },
+      {
+        "name": "r0009-date-selection",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passCases": 22,
+          "failCases": 0
+        },
+        "logSha256": "cd968eb38de04bb1f5a0212b4507247b453af211c154e76ef901ee978873584a"
+      },
+      {
+        "name": "r000f-intent",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passLines": 21,
+          "failLines": 0
+        },
+        "logSha256": "232c7be318d2a16bd15af7b7970c8c62db6c1b066b8556f54db3b75f3407a694"
+      },
+      {
+        "name": "r000f-reset",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passLines": 9,
+          "failLines": 0
+        },
+        "logSha256": "50dcc2072016aa0b2956816c94d8a150d0d5f50e7b0ea21408bcba119980782e"
+      },
+      {
+        "name": "r0010-preferences",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passLines": 9,
+          "failLines": 0
+        },
+        "logSha256": "7389692ffe29d5728c210e697d937578b976a2287e6ed89b682f7dd07afe125f"
+      },
+      {
+        "name": "r0011-storage",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passLines": 18,
+          "failLines": 0
+        },
+        "logSha256": "f22524a6607f3f87f0a9946e03f59202ce9981f53521097055eae000aa59850c"
+      },
+      {
+        "name": "r0012-clipboard",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passLines": 11,
+          "failLines": 0
+        },
+        "logSha256": "9227725ae92832e5f69fb516b8bfe228fd7153e05cf0fa2b6e9980fdaeda9499"
+      },
+      {
+        "name": "r0012-effects",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passLines": 3,
+          "failLines": 0
+        },
+        "logSha256": "f9fdcd320d50c216146817ad5a95154cdb3e6c774ff8ecb1fb1684772a1e7e40"
+      },
+      {
+        "name": "r0017-cloud-visibility",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passCases": 39,
+          "failCases": 0
+        },
+        "logSha256": "517dd3e8529de3512b0452a642b3baa8c17071d938cef2e71b4c1f157c2b4fab"
+      },
+      {
+        "name": "r0017-contract",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passCases": 35,
+          "failCases": 0
+        },
+        "logSha256": "b776e104bbf86ce8a20da1c8b19810f26c86947f364ea8e3c2d6eb457dd2bcf1"
+      },
+      {
+        "name": "r0017-transport",
+        "status": "FAIL",
+        "exitCode": 1,
+        "counts": {
+          "passCases": 31,
+          "failCases": 1
+        },
+        "logSha256": "b0791844406d186bd7631c4b09d7946fc15a35a9e1edd436fa6bf5c86f4ec700"
+      },
+      {
+        "name": "r0017-weather",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passCases": 6,
+          "failCases": 0
+        },
+        "logSha256": "8f34fb8bde90705850e68c9b02876a4f653b81010683350f1595613b4637e489"
+      },
+      {
+        "name": "r0018-appearance",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passCases": 17,
+          "failCases": 0
+        },
+        "logSha256": "339fd710b0aeb0ca9144a631eadeca680ebbf07205d2cc3f1b9cd36db00a1808"
+      },
+      {
+        "name": "r0018-timetable-contrast",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passCases": 11,
+          "failCases": 0
+        },
+        "logSha256": "8208ec54e69453b6777fc537a34212e601665263e32f67104c2f60a241393b30"
+      },
+      {
+        "name": "r0019-date-disclosure",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passCases": 16,
+          "failCases": 0
+        },
+        "logSha256": "dd248bf69899f8181bf66f77951aa15c3d4470b96596c09c179ae13bb9373ae9"
+      },
+      {
+        "name": "r001a-radio",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passLines": 8,
+          "failLines": 0
+        },
+        "logSha256": "62ce2fc8bdd15fb1bb9aba87b6e391b559e99573bb54ea44f77b84563c48cddd"
+      },
+      {
+        "name": "r001d-lifecycle",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passLines": 11,
+          "failLines": 0
+        },
+        "logSha256": "3637c808e02608fc142ca3d29039bdfceaa3d346c6f19766ed8a6bc9c77c3f31"
+      },
+      {
+        "name": "r001f-deadline",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passLines": 13,
+          "failLines": 0
+        },
+        "logSha256": "fb971dfcff209df53fe2bd070fd58094694828682936f586843e8bbf110aa072"
+      },
+      {
+        "name": "r0020-clock",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "tests": 44,
+          "pass": 44,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "logSha256": "3691b6c7eb9c56d44a92d676adeec5deca1a17d771d2b005fc535781a5a0d9f4"
+      },
+      {
+        "name": "r0021-reveal",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passLines": 18,
+          "failLines": 0
+        },
+        "logSha256": "27acd7910c09a58ea69e7a0a9ec7bddf56f47c87e0c7cbfab585bc45ffec4640"
+      },
+      {
+        "name": "r0022-baseline-balance",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passCases": 37,
+          "failCases": 0,
+          "notExecutedCases": 0
+        },
+        "logSha256": "232c718249dac7e0748020e28d13898289fad6c907562948b4fa05f6d58485fe"
+      },
+      {
+        "name": "r0022-lunar-consumers",
+        "status": "PASS_WITH_DECLARED_FAILURES",
+        "exitCode": 0,
+        "counts": {
+          "passLines": 24,
+          "failLines": 0
+        },
+        "logSha256": "60fbf34cd0daf90be3831d78cabe1390d9c1b5eba53635c0de6cdb0bab4bc2d7"
+      },
+      {
+        "name": "r0023-metadata",
+        "status": "FAIL",
+        "exitCode": 1,
+        "counts": {
+          "passLines": 26,
+          "failLines": 5
+        },
+        "logSha256": "777eb3f960cf0fe0e6d1f5f129a22c0a208597b8ca81b6e84a7088bc98e407eb"
+      },
+      {
+        "name": "r0025-continuity",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passLines": 9,
+          "failLines": 0
+        },
+        "logSha256": "c0f0bf2ab65b5c7f0996a987cd3186bd81f374a9f6f874a6bc8769d498e4fc32"
+      },
+      {
+        "name": "r0025-lifecycle",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passLines": 16,
+          "failLines": 0
+        },
+        "logSha256": "13ec68e04ba919742b16c79ac6b20441153cb39b7370feb25c6c3e5b3334177c"
+      },
+      {
+        "name": "native-test-glob-mjs",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "tests": 19,
+          "pass": 19,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "logSha256": "967fa10cc14ff7553d127c9aea9a7b96a8dda31b07352f9e301e279f5b5c1612"
+      },
+      {
+        "name": "r0009-date-mutations",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passCases": 10,
+          "failCases": 0
+        },
+        "logSha256": "f613d6b0a6daf95bdf7dd6fe438caafa5216f9dec929f0c91fe458d7ea0c7f39"
+      },
+      {
+        "name": "r000f-mutations",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passCases": 7,
+          "failCases": 0,
+          "notExecutedCases": 0
+        },
+        "logSha256": "235fafac6f6d36b919e64fd009eeae57908b94a30e5591dd1c8087aac1b7d167"
+      },
+      {
+        "name": "r000f-reset-mutations",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passCases": 3,
+          "failCases": 0,
+          "notExecutedCases": 0
+        },
+        "logSha256": "11b47031fcc5d71ad9b5e84c7d4d679f8a6a5b43456be699a54b5ac4cd95bdcc"
+      },
+      {
+        "name": "r0010-mutations",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passCases": 2,
+          "failCases": 0,
+          "notExecutedCases": 0
+        },
+        "logSha256": "f83fedb1a0394aa570d5f20bd823c5e46c1eafa3128655146b8b8ebcbb2e9cb1"
+      },
+      {
+        "name": "r0036-mutations",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passCases": 28,
+          "failCases": 0
+        },
+        "logSha256": "a3559d1d0a9942c60eb44af904255f3bff05c533d881c9ad6c636648bae5cc2d"
+      },
+      {
+        "name": "r0011-mutations",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passCases": 7,
+          "failCases": 0,
+          "notExecutedCases": 0
+        },
+        "logSha256": "1f4eaf97799c43738dceeeb28b7d3df09bf87800588beb2a29cc53cec209b79c"
+      },
+      {
+        "name": "r0012-effects-mutations",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passCases": 1,
+          "failCases": 0,
+          "notExecutedCases": 0
+        },
+        "logSha256": "d05dfd9bc77cdd42b02167e82c4fed789ff9ef04481c4cb5e1f352cab29f045e"
+      },
+      {
+        "name": "r0012-mutations",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passCases": 3,
+          "failCases": 0,
+          "notExecutedCases": 0
+        },
+        "logSha256": "f748f04fb750479677e52669486a89cc6a1f0354852924929493b2fa883d7558"
+      },
+      {
+        "name": "r0018-appearance-mutations",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passCases": 6,
+          "failCases": 0
+        },
+        "logSha256": "299c9fb08376f5fa3aa7e7dd6adf1454ea7fb03d63579aff8765fb223bc845b5"
+      },
+      {
+        "name": "r001a-mutations",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passCases": 2,
+          "failCases": 0,
+          "notExecutedCases": 0
+        },
+        "logSha256": "4ca7b47d0406d4efd44a1a1b6d60e7065cc59a3ced1dccc12c224c71ad14d728"
+      },
+      {
+        "name": "r001d-diagnostics",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passLines": 21,
+          "failLines": 0
+        },
+        "logSha256": "a22b3b326762cf0ad2f23d27b5f952fa89be0ee42e7413466aed1a260d353713"
+      },
+      {
+        "name": "r001d-mutations",
+        "status": "PASS_WITH_DECLARED_FAILURES",
+        "exitCode": 1,
+        "counts": {
+          "passCases": 6,
+          "failCases": 1,
+          "notExecutedCases": 0
+        },
+        "logSha256": "0507426a7618dc58005a933d4c25c43df79f8318d1412a6474f8c6ac38eed821"
+      },
+      {
+        "name": "r001f-mutations",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passCases": 2,
+          "failCases": 0,
+          "notExecutedCases": 0
+        },
+        "logSha256": "ee7b48bd86505ef8a44ae3dc7a6c28dcc745744ed91a2bdf1a9a38c5d58e82aa"
+      },
+      {
+        "name": "r0022-native-navigation",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passLines": 2,
+          "failLines": 0
+        },
+        "logSha256": "f0c8a6c89fb58919b4e9633f676674bcf6b266dda6b9eb83500376d53057d0e3"
+      },
+      {
+        "name": "r0023-mutations",
+        "status": "FAIL",
+        "exitCode": 1,
+        "counts": {
+          "passCases": 0,
+          "failCases": 0,
+          "notExecutedCases": 0
+        },
+        "logSha256": "6a2949a268755e3319b2bc1f2e4e54edb9f707f02b99a43cd3f197942725f13e"
+      },
+      {
+        "name": "r0025-mutations",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passCases": 12,
+          "failCases": 0,
+          "notExecutedCases": 0
+        },
+        "logSha256": "ef7d7de7b32de510f8ad6388781a954a18d11cf56ca07995990dfb72db483445"
+      },
+      {
+        "name": "rlgwo-docs-contract",
+        "status": "FAIL",
+        "exitCode": 1,
+        "counts": {
+          "passCases": 70,
+          "failCases": 1,
+          "notExecutedCases": 0
+        },
+        "logSha256": "ee14fd05fa665238638966de28e69f00b69e12cde668ed3c93a542cc71d6a2ac"
+      },
+      {
+        "name": "v1_storage",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passCases": 10,
+          "failCases": 0,
+          "notExecutedCases": 0
+        },
+        "logSha256": "31b0e3be9a6fdb5c28a57b0d9e987a4ea419f095c3845815928ebfc10f654348"
+      },
+      {
+        "name": "r0022-lunar-consumers-direct",
+        "status": "PASS_WITH_DECLARED_FAILURES",
+        "exitCode": 1,
+        "counts": {
+          "passLines": 24,
+          "failLines": 2
+        },
+        "logSha256": "dbda780a569d4340172476ae276d2eb54fa7e0736fb7456059d30fa5a7112172"
+      },
+      {
+        "name": "tools-qa-r0021-native-sanitize",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passCases": 1,
+          "failCases": 0,
+          "notExecutedCases": 0
+        },
+        "logSha256": "015ee4f62deb88ffb43b6befbe30059c397212374365da7d0624e8923acb6f43"
+      },
+      {
+        "name": "real-sky-moon-projection-cache",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "logSha256": "25f79ffe0aafd23dfa258e3489ee619580faaccfe5fd4a3a429bff15b9be4ee4"
+      },
+      {
+        "name": "real-sky-native-lunar-boundaries",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "logSha256": "752d7c889485d70b84551aafbacda7a0a40e91d007505564fe875dd03d118bee"
+      },
+      {
+        "name": "real-sky-mjs",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "tests": 497,
+          "pass": 497,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "logSha256": "ad61edd06eaee2854d89809aa2add3dc30ac1d13e8171e26935fa027a3914be5"
+      },
+      {
+        "name": "real-sky-cjs",
+        "status": "INCOMPLETE",
+        "exitCode": 1,
+        "counts": {
+          "tests": 18,
+          "pass": 12,
+          "fail": 6,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "logSha256": "f5caaa08c5dc7d0c587be7f556e77708e9e81c7ed49b03aef4b278633697421a"
+      },
+      {
+        "name": "real-sky-native-head-handoff",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passCases": 6,
+          "failCases": 0,
+          "notExecutedCases": 0
+        },
+        "logSha256": "131bd5f0d00024e96a4423839f34b24fec41225a34b09bedf94f06a51384afa8"
+      },
+      {
+        "name": "moon-tests-cjs",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "tests": 256,
+          "pass": 256,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "logSha256": "7103895dde5a19c5888b17132a8ef3b785625f039c92922e2c37a8d6a39e3b44"
+      },
+      {
+        "name": "py-real-sky-chromium_startup_defaults_test",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passCases": 2,
+          "failCases": 0,
+          "notExecutedCases": 0
+        },
+        "logSha256": "08706775344d0e47f3e512068816a5a97a6333eeb2739f90f7df74727968dff4"
+      },
+      {
+        "name": "py-real-sky-cp9_browser_runtime_test",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passCases": 5,
+          "failCases": 0,
+          "notExecutedCases": 0
+        },
+        "logSha256": "36693e160506138ce9c5d07ed80ca345ba7728bd044843651094be70c3a25842"
+      },
+      {
+        "name": "py-real-sky-first_complete_scene_test",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passCases": 13,
+          "failCases": 0,
+          "notExecutedCases": 0
+        },
+        "logSha256": "6d1ff9e623720e38f3b60a6e0bee8f30c53e5491c81748f47f3dce4f9b4e0398"
+      },
+      {
+        "name": "py-real-sky-generator_atomicity_test",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passCases": 12,
+          "failCases": 0,
+          "notExecutedCases": 0
+        },
+        "logSha256": "a68745395cb95ca2c02d3708febab11830f3b6e12c84084412792c431de33a44"
+      },
+      {
+        "name": "py-real-sky-geography_harness_test",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passCases": 2,
+          "failCases": 0,
+          "notExecutedCases": 0
+        },
+        "logSha256": "e2a6611deb334eb112911980769c5f698fe180e8aefab622f9fa0fbb3cd58513"
+      },
+      {
+        "name": "py-real-sky-initial_source_association_test",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passCases": 7,
+          "failCases": 0,
+          "notExecutedCases": 0
+        },
+        "logSha256": "e84aa474d270896dbcdb3822aeaeea595d761da785f212f1449e2d44e54d46b5"
+      },
+      {
+        "name": "py-real-sky-moon_build_guard_test",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passCases": 8,
+          "failCases": 0,
+          "notExecutedCases": 0
+        },
+        "logSha256": "4b62ed94083001c423ba54c46c89bd892b99dad103f5083ab50e2d7d35a599f8"
+      },
+      {
+        "name": "py-real-sky-moon_runtime_identity_test",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passCases": 1,
+          "failCases": 0,
+          "notExecutedCases": 0
+        },
+        "logSha256": "3a4744b3cfde77aacd8eba29a9906c581004ad5027f37914767333c61662ba2b"
+      },
+      {
+        "name": "py-real-sky-native_entry_order_test",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passCases": 1,
+          "failCases": 0,
+          "notExecutedCases": 0
+        },
+        "logSha256": "55a1a7916a7bcd43717f84483cefade1fd258a01a8bb214de477627fc9772065"
+      },
+      {
+        "name": "py-real-sky-native_horizon_build_test",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passCases": 1,
+          "failCases": 0,
+          "notExecutedCases": 0
+        },
+        "logSha256": "490a53b4a3ccb6a24a407f3f30921ac927b08dc7ed698473e2c156be6436e9b6"
+      },
+      {
+        "name": "py-real-sky-native_spectral_cache_build_test",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passCases": 8,
+          "failCases": 0,
+          "notExecutedCases": 0
+        },
+        "logSha256": "3117456cbf226203f1562b7c63f89799f9314f27a202d4184ec26f8787d8773f"
+      },
+      {
+        "name": "py-real-sky-platform_acceptance_test",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passCases": 11,
+          "failCases": 0,
+          "notExecutedCases": 0
+        },
+        "logSha256": "25568ee6f878ab99023e1542504bb3fa03658b291631f8359ed34f17a77282da"
+      },
+      {
+        "name": "py-moon-build",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passCases": 2,
+          "failCases": 0,
+          "notExecutedCases": 0
+        },
+        "logSha256": "91678eda3bdffc9389f4d5ad22660bbddd43dc9734df61b67e43be5555d44fe1"
+      },
+      {
+        "name": "py-test_installer_preview_normal_profile",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passCases": 11,
+          "failCases": 0,
+          "notExecutedCases": 0
+        },
+        "logSha256": "319bc6ba2cfe09d7e065d3531360182d2a9663659b86ba155a3d2f7df18d5369"
+      },
+      {
+        "name": "py-test_install_select_asset",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passCases": 6,
+          "failCases": 0,
+          "notExecutedCases": 0
+        },
+        "logSha256": "dc1d57d2a1fab8d6f1a78c45cd133574cf7db1a14ae5d86f679bf4d8f4d4937e"
+      },
+      {
+        "name": "py-test_r0007_native_qualification",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passCases": 24,
+          "failCases": 0,
+          "notExecutedCases": 0
+        },
+        "logSha256": "d245b6ae21dc061d5eb0dd154259d4827a0952ca2293db7a0624933e403f6593"
+      },
+      {
+        "name": "py-test_r0007_native_request",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passCases": 24,
+          "failCases": 0,
+          "notExecutedCases": 0
+        },
+        "logSha256": "02b6496c0cfa8ba23923a03df7b5fd3da2df9fc4c70f181b4e82287482d474a3"
+      },
+      {
+        "name": "py-test_r0007_operation_timing",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passCases": 6,
+          "failCases": 0,
+          "notExecutedCases": 0
+        },
+        "logSha256": "865e82c93d7b05821e6f4f252a7d7934d89ab254592deb23f5a28c41c7bb9488"
+      },
+      {
+        "name": "py-test_r0007_public_delivery",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passCases": 23,
+          "failCases": 0,
+          "notExecutedCases": 0
+        },
+        "logSha256": "26e2a6b6ee8177629d1c0eec21c884309f3f32de01cdf396a5fffdfa24cf0f3c"
+      },
+      {
+        "name": "py-test_r000f_native_helpers",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passCases": 7,
+          "failCases": 0,
+          "notExecutedCases": 0
+        },
+        "logSha256": "21dde886c891282b6de5c0ee420f492a309221ccd5756ed29822eb3abd61aa13"
+      },
+      {
+        "name": "py-test_r002a_qualification",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passCases": 54,
+          "failCases": 0,
+          "notExecutedCases": 0
+        },
+        "logSha256": "46479b990ce3821d42bb9ea7a477b98ad9d08d31b1107d35cd24406255c9b907"
+      },
+      {
+        "name": "py-test_regression_ledger",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passCases": 20,
+          "failCases": 0,
+          "notExecutedCases": 0
+        },
+        "logSha256": "1b2095a632ca2bedd9348d1714d6bb011e8e9228076ed69f7d9c4ce780c15065"
+      },
+      {
+        "name": "py-test_solar_continuity",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passCases": 6,
+          "failCases": 0,
+          "notExecutedCases": 0
+        },
+        "logSha256": "ea3e748f0f97b97ce3d6a911bdc11138a6838f32d70e5d9586ddd59ab7bb45bb"
+      },
+      {
+        "name": "py-test_verify_v1_pages",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passCases": 21,
+          "failCases": 0,
+          "notExecutedCases": 0
+        },
+        "logSha256": "0e408df2fd8288264fafbafa387c6a29e4ac9f16c81adfdfc10c690b243d7a4c"
+      },
+      {
+        "name": "py-r0022-paint-cost",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passCases": 32,
+          "failCases": 0,
+          "notExecutedCases": 0
+        },
+        "logSha256": "4eb56487fbfeddc5b77544497b418123f70dd4415e62fa193bdcca158d0a191d"
+      },
+      {
+        "name": "py-weather-no-timetable-assembly",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passCases": 9,
+          "failCases": 0,
+          "notExecutedCases": 0
+        },
+        "logSha256": "4181b40803b509d6b02136904ad35abced0ff83b651b85412fcf1b6143b2bddd"
+      },
+      {
+        "name": "py-weather-no-timetable-native-oracles",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "passCases": 78,
+          "failCases": 0,
+          "notExecutedCases": 0
+        },
+        "logSha256": "8e7d4d7689599d9ee6966b67a27507787eff91ced5327f06b98efa1394830777"
+      },
+      {
+        "name": "vendor-scientific",
+        "status": "PASS_WITH_DECLARED_FAILURES",
+        "exitCode": 1,
+        "counts": {
+          "passCases": 422,
+          "failCases": 1,
+          "notExecutedCases": 0
+        },
+        "logSha256": "167ae8d8263b65268d6ad344eeb00d2dfc2c1d0ea9dddbfaddb0dacd4df2cb4c"
+      },
+      {
+        "name": "real-sky-r0034-a1-aureole-lattice",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "tests": 7,
+          "pass": 7,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "logSha256": "4fd0bd2405403c4baf78ecf62fb049a7dfef779ffb003453316348f1f8640549"
+      }
+    ]
+  },
+  "authorVerification": {
+    "bindingControls": {
+      "tests": 16,
+      "pass": 16
+    },
+    "affectedNodeFiles": {
+      "tests": 38,
+      "pass": 38,
+      "skipped": 0,
+      "todo": 0
+    },
+    "selectedRegistered": {
+      "groups": 7,
+      "status": "PASS",
+      "caseCountsByGroup": {
+        "r0011-storage": 18,
+        "r0017-transport": 32,
+        "r0023-metadata": 31,
+        "r0011-mutations": 7,
+        "r0023-mutations": 5,
+        "rlgwo-docs-contract": 71,
+        "real-sky-cjs": 18
+      },
+      "resultSha256": "c223a299160dd6f3dfcf860437fcfc419f68a76c9aee74ecd40c0c178e11834d"
+    },
+    "manifestSha256": "372dffb79f5c85ffb4559a08f7a9398f52b719bd5358c4d1b25c007ae37177b4"
+  },
+  "independentReview": {
+    "disposition": "No blocking engineering findings in exact four-file correction; full registered verification still due.",
+    "authorOfCorrection": false,
+    "staticIdentityChecks": 105,
+    "evidenceChecks": 111,
+    "freshExecutedCases": {
+      "differentialControls": 38,
+      "r0023-metadata": 31,
+      "r0017-transport": 32,
+      "rlgwo-docs-contract": 71
+    },
+    "reportSha256": "96c973cf4ed88b6f672522c0c7117872f743f1af11558e4ae1b5bb27663bdae7",
+    "manifestSha256": "c3357cc9d5fe8129331dc50ae3eacb89f76b066322cbc5e81724c9371f5e4286",
+    "retainedReviewerFailure": {
+      "counts": "37 PASS / 1 FAIL",
+      "cause": "Reviewer requested --scope=R001C without its required accepted reuse manifest; direct diagnostic reproduced this invocation failure.",
+      "correction": "Remove only reviewer scope flag; execute full actual callbacks. No source or assertion change.",
+      "failedAttemptRetained": true
+    }
+  },
+  "productApplicability": {
+    "productCommit": "0e1794df9e2e189cf65ba372fa5de6c81b8b300b",
+    "productTree": "ab94dfbb7dd7de4ce899aef3fcdfeb39679d5f00",
+    "authoredNativeSha256": "475245fc6648ec87d58c964794e247fd9f5a6360297e3b2d395e96de4df49e60",
+    "generatedIndexSha256": "136ce71732eddb86042c2cb100375af7455ca80fd10b17f1c4e38b2af2a882be",
+    "nativeBodySha256": "6877e8919f107ba6a4494113f2484da0ddf81d5cac7c1b9c4ed784bed16f32f6",
+    "legacyStructuralSha256": "736ebe058da24d86d181385680dbdd754f29e8af67b7f0e0cb75bc99a22ee664",
+    "buildReuse": "Existing independently checked canonical build/repeat remains applicable because no product/generated byte changes. This is not a new rebuild claim."
+  },
+  "integration": "Three source-digest tables overlap peer lanes. The coordinator must derive/review fresh combined-tree bindings; this lane exact identity is not the combined identity.",
+  "limitations": [
+    "Complete new85-group result remains due.",
+    "Historical failures and declared failures remain.",
+    "No native, physical, human, performance, acceptance, production merge, delivery or closure result.",
+    "Private full logs and reviewer controls remain separate; this is a sanitized identity and outcome receipt."
+  ]
+}

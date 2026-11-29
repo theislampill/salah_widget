@@ -39,6 +39,8 @@ const legacySource=legacyHostCount===0
 // Reviewed 2c source: FINAL-SOURCE-REVIEW.md SHA256 db16e71a91364b796bad341091aab558bbe45fdcf7dd571b9c5bc2ec4ddf70e2.
 // CSS-scope v2 static review SHA256 919fca2bd6dc49a932c84ad89f6cead7c31062099e526a35a4866a36a4c3c007; real builder match is required before applying this rebind.
 const reviewedLegacyInputs=Object.freeze({
+  // Pending-prayer correction: exact public source and repeated canonical build, documented in R002F-A2-completion-verification.json.
+  '136ce71732eddb86042c2cb100375af7455ca80fd10b17f1c4e38b2af2a882be':Object.freeze({tree:'ab94dfbb7dd7de4ce899aef3fcdfeb39679d5f00',structuralSha256:'736ebe058da24d86d181385680dbdd754f29e8af67b7f0e0cb75bc99a22ee664'}),
   // Held-receipt/scrim V2: actual two-build receipt c51061380fb5cd6292c68c82de593762d3b86cedb43dafa87fca9d855ccdf73c; independent source manifests retained in native-script-contract.js.
   'c082abe5c92802957c2fe2f094d97c6c0b4e55ddce69ea977c386443c812eafe':Object.freeze({tree:'01087153e4c1adf620cf1c32976648fa19abe7f5',structuralSha256:'8ecfdb98cd5c104f9ae578841ef13cd5fde1bf6dd63ebc5f4b4b6a91449f396e'}),
   // Startup pair: source review c2f89174e7f379f2e65c094acc051ecd9faa9fd3438385fec33dc290e51e886b, actual build 32e4bdc48438c25be1a2a81a547a395f77d5482af50421882c4c5d6b70ec6814.

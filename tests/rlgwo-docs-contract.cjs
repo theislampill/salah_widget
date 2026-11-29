@@ -308,6 +308,8 @@ function mentions(name, tokens) {
       // CSS-scope v2: same native body; independent CSS review SHA256 919fca2bd6dc49a932c84ad89f6cead7c31062099e526a35a4866a36a4c3c007.
       // Its generated entry is admitted only after the actual builder matches this exact pin.
       const reviewedDelegatedBodies=Object.freeze({
+        // Pending-prayer correction: exact independently reviewed native body and generated entry; all historical pairs retained.
+        '136ce71732eddb86042c2cb100375af7455ca80fd10b17f1c4e38b2af2a882be':'6877e8919f107ba6a4494113f2484da0ddf81d5cac7c1b9c4ed784bed16f32f6',
         // Held-receipt/scrim V2 actual build c51061380fb5cd6292c68c82de593762d3b86cedb43dafa87fca9d855ccdf73c; native change is confined to captureCloudPublication, protected lunar owners stay exact.
         'c082abe5c92802957c2fe2f094d97c6c0b4e55ddce69ea977c386443c812eafe':'b6705342ee2fe360f758d3e2116b5a4b59a60b53b23d045eacaa820c1893f3e6',
         // Startup pair: source review c2f89174e7f379f2e65c094acc051ecd9faa9fd3438385fec33dc290e51e886b, actual build 32e4bdc48438c25be1a2a81a547a395f77d5482af50421882c4c5d6b70ec6814.
