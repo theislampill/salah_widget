@@ -1,0 +1,80 @@
+stage=prepare
+import_tree="$(python - "$TREE" "$BASE" "$BOOTSTRAP" <<'TREE'
+import subprocess,sys
+def git(*args, data=None):
+    return subprocess.check_output(["git",*args],input=data)
+def entry(tree):
+    rows=git("ls-tree","-z",tree,"--",".github").split(b"\0")
+    if len(rows)!=2 or rows[1] or not rows[0].startswith(b"040000 tree ") or rows[0].split(b"\t")[1:]!=[b".github"]: raise ValueError("github-entry")
+    return rows[0]
+source,base,bootstrap=sys.argv[1:]
+rows=git("ls-tree","-z",source).split(b"\0")
+old=entry(base)
+if old!=entry(source) or rows[-1] or rows.count(old)!=1: raise ValueError("source-root")
+rows[rows.index(old)]=entry(bootstrap)
+print(git("mktree","-z",data=b"\0".join(rows)).decode().strip())
+TREE
+)"
+[[ "$(git diff-tree --no-commit-id --no-renames --name-status -r "$TREE" "$import_tree")" == "$delta" ]] || refuse import-scope
+[[ "$(git rev-parse "$import_tree:.github")" == "$(git rev-parse "$BOOTSTRAP:.github")" ]] || refuse bootstrap-files-drift
+imported="$(git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit-tree "$import_tree" -p "$BOOTSTRAP" -p "$SOURCE" <<'MESSAGE'
+R003F ownership and B0: import independently reviewed public source
+
+Preserve both bootstrap files pending connected-app source finalization.
+
+Co-Authored-By: ChatGPT <noreply@openai.com>
+MESSAGE
+)"
+[[ "$(git rev-parse "$imported^{tree}")" == "$import_tree" &&
+    "$(git show -s --format=%P "$imported")" == "$BOOTSTRAP $SOURCE" ]] || refuse import-commit
+# Preserve the diagnosed old send-pack countermeasure, not its historical blobs.
+# Exact rows are all modified excluded-document preimages in this new metadata.
+# Keep lazy fetching disabled; receive only that independently reviewed set.
+stage=outgoing-preimages
+timeout --signal=TERM --kill-after=5s 240s python -I - "$BASE" "$meta" "$LOGS/outgoing-preimages.json" <<'PREIMAGES'
+import hashlib,json,os,pathlib,subprocess,sys
+base,metadata_path,out=sys.argv[1:]
+if base != "@BASE@" or os.environ.get("GIT_NO_LAZY_FETCH") != "1": raise ValueError("preimage-base-or-lazy-fetch")
+metadata=json.loads(pathlib.Path(metadata_path).read_bytes())
+if metadata["base"] != base: raise ValueError("preimage-metadata-base")
+# The common verifier already checked canonical metadata hash, exact path set,
+# row count, and every preimage's equality to the modified excluded old-blob row.
+rows=metadata["preimages"]
+received=[]
+for row in rows:
+    path,oid,size,sha=(row[k] for k in ("path","blob","bytes","sha256"))
+    bound=subprocess.check_output(["git","rev-parse",base+":"+path]).decode().strip()
+    if bound != oid: raise ValueError("preimage-base-path")
+    subprocess.run(["timeout","--signal=TERM","--kill-after=5s","60s","git","-c","gc.auto=0","-c","fetch.negotiationAlgorithm=noop","fetch","--no-tags","--no-recurse-submodules","--no-write-fetch-head","origin",oid],check=True)
+    if subprocess.check_output(["git","cat-file","-t",oid]).strip()!=b"blob": raise ValueError("preimage-type")
+    if subprocess.check_output(["git","cat-file","-s",oid]).strip()!=str(size).encode(): raise ValueError("preimage-size")
+    data=subprocess.check_output(["git","cat-file","blob",oid])
+    if len(data)!=size or hashlib.sha256(data).hexdigest()!=sha: raise ValueError("preimage-digest")
+    received.append({"path":path,"blob":oid,"bytes":size,"sha256":sha})
+pathlib.Path(out).write_text(json.dumps({"base":base,"received":received,"lazyFetchingEnabled":False,
+    "preimagesSha256":hashlib.sha256(json.dumps(rows,sort_keys=True,separators=(",",":")).encode()).hexdigest()},indent=2)+"\n")
+PREIMAGES
+stage=prepush
+remote_is "$BOOTSTRAP"
+# Verify the remote advertisement used by this exact push. A concurrent
+# update after advertisement is rejected by the server's atomic old-OID check.
+mkdir "$TMPDIR/push-hooks"
+cat > "$TMPDIR/push-hooks/pre-push" <<'HOOK'
+#!/bin/bash
+set -euo pipefail
+[[ "$1" == origin && "$2" == "https://github.com/theislampill/salah_widget" ]]
+read -r localref new remote old
+[[ "$localref" == "$EXPECTED_NEW" && "$new" == "$EXPECTED_NEW" && "$remote" == "$EXPECTED_REF" && "$old" == "$EXPECTED_OLD" ]]
+if read -r extra; then exit 1; fi
+HOOK
+chmod 700 "$TMPDIR/push-hooks/pre-push"
+stage=push
+EXPECTED_NEW="$imported" EXPECTED_OLD="$BOOTSTRAP" EXPECTED_REF="$REF" timeout --signal=TERM --kill-after=5s 180s git -c core.hooksPath="$TMPDIR/push-hooks" -c push.followTags=false push --porcelain origin "$imported:$REF" 2>&1 | tee "$LOGS/push.log"
+stage=readback
+remote_is "$imported"
+python - "$LOGS/imported.json" "$BUNDLE_STAGE" "$BOOTSTRAP" "$SOURCE" "$TREE" "$imported" "$import_tree" <<'RESULT'
+import json,pathlib,sys
+out,bundle_stage,bootstrap,source,tree,commit,import_tree=sys.argv[1:]
+pathlib.Path(out).write_text(json.dumps({"verdict":"PUBLIC_SOURCE_IMPORTED_FINALIZATION_PENDING","branch":"pro/successor-r003f-20261129","bundleStage":bundle_stage,"parents":[bootstrap,source],"sourceTree":tree,"importCommit":commit,"importTree":import_tree},indent=2)+"\n")
+RESULT
+stage=imported
