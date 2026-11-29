@@ -87,7 +87,8 @@
     "tests/r003f-delivery-observer.test.cjs",
     "tests/r003f-delivery-boundaries.test.cjs",
     "tests/r003f-delivery-lifetimes.test.cjs",
-    "tests/r003f-delivery-adversarial.test.cjs"
+    "tests/r003f-delivery-adversarial.test.cjs",
+    "tests/r003f-extracted-source.test.cjs"
   ],
   "commands": [
     {
@@ -1718,6 +1719,14 @@
     {
       "path": "tools/qa/r003f_delivery_observer.cjs",
       "reason": "passive R003F host delivery observer with bounded independent request/response/source lifetimes; imported by registered Node-only source and adversarial suites"
+    },
+    {
+      "path": "tools/qa/r003f/original-page-functions.cjs",
+      "reason": "R003F cells 1A/1B: inert exact original page/helper extractions and frozen B0 data, imported by the registered source-only extraction controls; no native admission or capture controller"
+    },
+    {
+      "path": "tools/qa/r003f/r003f-extracted-source-generator.cjs",
+      "reason": "Pure digest-guarded generator for original helper extraction and seven health body sources; imported by the registered source-only extraction controls; no file I/O or execution of supplied sources"
     }
   ],
   "exclusions": [

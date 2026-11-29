@@ -101,9 +101,9 @@ Every receipt keeps `nativeQualified:false`, `GF0Satisfied:false`, `durableCusto
 | Body SHA-256 | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
 | Route/terminal | `fulfill-local`, `requestfinished` |
 
-That body is inline in the health JSON. **There is no separately materialized zero-byte file and no R0040 `source.files` entry for it.** A future fixture-body materialization must be a separately reviewed identity that preserves both the frozen health JSON and the product eight-file manifest. It is not silently supplied by this source packet.
+At the caller packet's original receiving, that body existed only inline in the health JSON. The subsequent [reviewed extraction increment](FIREFOX-EXTRACTION.md) now materializes seven explicit body files, including a genuine zero-byte `native-data-404.empty`, while preserving the frozen health JSON and product-eight manifest. These are newly reviewed files, not recovered historical private files. The actual canonical R0040 `source.files` and route/response join is still pending.
 
-The canonical contract increment is `e918088fc8623404839faffe863b7ab6e762730d`, but [the coordinator's current receiving](https://github.com/theislampill/salah_widget/issues/102#issuecomment-7253075083) is HOLD for the reported sparse-document completeness bypass; the peer repair remains pending. This caller does not import that contract or claim the join is installed.
+The original contract increment `e918088fc8623404839faffe863b7ab6e762730d` received a [historical coordinator HOLD](https://github.com/theislampill/salah_widget/issues/102#issuecomment-7253075083) for sparse-document completeness. R0040 subsequently published the dense-array repair at `709914c9`; [its owner's receiving](https://github.com/theislampill/salah_widget/issues/145#issuecomment-7254565440) retains the literal source-gate result. This caller does not import that contract or claim the actual join is installed.
 
 ## Remaining work and unchanged failures
 

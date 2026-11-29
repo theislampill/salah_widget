@@ -1,0 +1,150 @@
+{
+  "schema": "R003F/firefox-extraction-source-receiving/1",
+  "baseCommit": "7232ab40f4866ffcffbd5b010b30bfd2b745e671",
+  "baseTree": "d9fd2bbd7debeaa558601e8f851da98315578c25",
+  "state": "independent-source-PASS; integration-publication-separate",
+  "sourceFiles": [
+    {
+      "path": "tests/r003f-extracted-source.test.cjs",
+      "bytes": 28017,
+      "sha256": "d8c819455fe91453d6b52e72b4a62b4ba934aaf653754d60371664cf178e8148"
+    },
+    {
+      "path": "tools/qa/r003f/r003f-extracted-source-generator.cjs",
+      "bytes": 12619,
+      "sha256": "417915beb836cd14da4736a877e75005789a55e84cb636a5b7b4070f27eae1bd"
+    },
+    {
+      "path": "tools/qa/r003f/original-page-functions.cjs",
+      "bytes": 9284,
+      "sha256": "a846837106defa1923764105e22705d411ec30cee46cdd54dcd17bfc9eaada1e"
+    },
+    {
+      "path": "tools/qa/r003f/original-source.manifest.json",
+      "bytes": 10542,
+      "sha256": "18dacd22a91e5a03c25e7f41ee14d534be5cc3d830a445b941d371224b563a54"
+    },
+    {
+      "path": "tools/qa/r003f/firefox-health-bodies.inventory.json",
+      "bytes": 9149,
+      "sha256": "81bd99d01abaf9397092a8b403becbd9e89d2f119fbf195793ecdbe629cd8f4f"
+    },
+    {
+      "path": "tools/qa/r003f/firefox-health-bodies/health-1.html",
+      "bytes": 426,
+      "sha256": "5437cda20148a1f877a19a8920d585dd067dc79699ed184ae02fbc142aaf4ae5"
+    },
+    {
+      "path": "tools/qa/r003f/firefox-health-bodies/config.js.body",
+      "bytes": 44,
+      "sha256": "bcb0f939e637a2a1798c989f367b8bf7b19254f4ed4da273f7745da392503042"
+    },
+    {
+      "path": "tools/qa/r003f/firefox-health-bodies/native-sky.css.body",
+      "bytes": 59,
+      "sha256": "c546ce2fd7b8ecea5f7754916b95fc0f294a980c019bf07ee5bb92d6b65cf67f"
+    },
+    {
+      "path": "tools/qa/r003f/firefox-health-bodies/native-sky.js.body",
+      "bytes": 92,
+      "sha256": "31e5be8e72497bb0ccad8fdac50eff4148e6abc6d896c82ebd29f9dbc3b66b71"
+    },
+    {
+      "path": "tools/qa/r003f/firefox-health-bodies/native-data-404.empty",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "tools/qa/r003f/firefox-health-bodies/health-2.html",
+      "bytes": 339,
+      "sha256": "5806a7ffcffaa56e84329f0531aba5cfe372179c19d837fddadea8b5068ace32"
+    },
+    {
+      "path": "tools/qa/r003f/firefox-health-bodies/native-data-200.js.body",
+      "bytes": 42,
+      "sha256": "5c9982733d7326fe6a5625053216350f166847440c3f6bc3953cfdc5600f2f69"
+    }
+  ],
+  "existingInputs": [
+    {
+      "id": "captureSource",
+      "bytes": 54327,
+      "sha256": "bef7d68f46112993d3790e6fa9538668c891ed6d6e694b2553a40a63acfcf662",
+      "path": "tools/qa/r003f_capture.cjs",
+      "receipt": "actual repository bytes read and hash-verified before FINAL"
+    },
+    {
+      "id": "healthFixture",
+      "bytes": 7123,
+      "sha256": "2fc9fb382cbd23f5003a05fb0d6b365e3288e78246442a7b87d89004653a9395",
+      "path": "tools/qa/r003f/r003f-firefox-health-fixture.json",
+      "receipt": "actual repository bytes read and hash-verified before FINAL"
+    },
+    {
+      "id": "productManifest",
+      "bytes": 15953,
+      "sha256": "fc29743b1f40d19b6b5cd043ecfff3a16ca8adb1c952f8aab41e3e1a77d34304",
+      "path": "docs/rlgwo-execution/r003f-pro-completion/firefox-new-serving-manifest.json",
+      "receipt": "actual repository bytes read and hash-verified before FINAL"
+    },
+    {
+      "id": "prayerTemplate",
+      "bytes": 347,
+      "sha256": "40c6412a36a4644ec9db9a5c92ae2e682aa22dfd6bac45be249886cfe7e76282",
+      "path": "tests/r0002-ordinary.json",
+      "receipt": "actual repository bytes read and hash-verified before FINAL"
+    }
+  ],
+  "reviewHistory": [
+    {
+      "disposition": "GAP-REVISE",
+      "originalSha256": "64fc3c0d9da01618f714093a6371f9db632c05a4f6d53cce4f23430134bf5389",
+      "publicPath": "docs/state-contracts/evidence/R003F/successor-20261129/reviews/firefox-extracted-source-review.md"
+    },
+    {
+      "disposition": "PASS-source-cells-1A-1B-1D",
+      "originalSha256": "3b8d8ede6fe2e9b5ff6b76c541b5e139784e222065359d834cdd23dfb5cf8f9f",
+      "publicPath": "docs/state-contracts/evidence/R003F/successor-20261129/reviews/firefox-extracted-source-rereview.md"
+    }
+  ],
+  "F1": {
+    "oldControls": 19,
+    "appendedControls": 4,
+    "oldGeneratorWithNewControls": {
+      "pass": 19,
+      "fail": 4
+    },
+    "revisedControls": {
+      "pass": 23,
+      "fail": 0
+    },
+    "countermeasure": "Read each input property once, copy into owned Buffer, verify that copy, use only admitted copies."
+  },
+  "repositoryControls": {
+    "receiptPath": "docs/state-contracts/evidence/R003F/successor-20261129/firefox-extraction-repository.json",
+    "receiptSha256": "aa9e052d66ba2762059098f541801d43e90ec052bd11881b65692b5f1968a8e2",
+    "pass": 23,
+    "fail": 0,
+    "exitCode": 0,
+    "sourceUnchanged": true,
+    "censusOnlyPlannedCommands": 88,
+    "censusErrors": [],
+    "fullPopulationExecuted": false,
+    "registrySha256": "18ec2e1c69ebb97c1e6c4fe2dc31865bb31722d450bc8c16e9c7cdc8794961dc"
+  },
+  "health": {
+    "bodyFiles": 7,
+    "totalBodyBytes": 1002,
+    "localRequestInstances": 10,
+    "externalAborts": 1,
+    "empty404File": "tools/qa/r003f/firefox-health-bodies/native-data-404.empty",
+    "historicalPrivateFileIdentity": false
+  },
+  "nativeQualified": false,
+  "runtimeQualified": false,
+  "processQualified": false,
+  "durableCustody": false,
+  "GF0Satisfied": false,
+  "ownerAccepted": false,
+  "productionJoinInstalled": false
+}
