@@ -1,0 +1,24 @@
+# Firefox next production source plan
+
+Report state: FINAL
+Root delegates a new read-only planning cell to /root/b0_publication_review after its exact B0 publication review is terminal. Owner may write only intake/firefox-production-plan.md, sibling bindings/evidence files under intake/firefox-production-plan/, and this resource file. Canonical source, frozen B0/diagnostic/source evidence, peer receipts and actual GitHub source reads are read-only. No source changes, source execution, native/browser/server/process acquisition, build, index/ref/controller or external writes. Goal: choose the smallest next executable original-context/page/clock/retention source cell and explicitly join or block raw/public/server/caller/observer contracts. Existing reviewed B0 and diagnostic work stays done. Only a digest-bound plan is deliverable; separate independent review needed before implementation. Capacity census root+Moonadmission+custodypreparation3 active, one completed reviewer reused as fourth. No duplicate plan worker.
+
+## Planning activity declaration
+
+The delegated worker read this declaration before other planning source inspection. It acquires no browser, server, runtime, package, private native evidence or subordinate worker. Read commands are short-lived and serially awaited; no source or test module is imported or executed. One fresh evidence directory under the explicitly owned intake path is reserved for file identities, source-location mappings, the finite future control matrix and plan-freeze evidence. It is not an implementation checkout or output sink for native material.
+
+An actual child host compaction interrupted a large read. The worker stopped and informed root without continuity-helper activity. Root reconstructed the child handoff and explicitly resumed this same read-only route under G0012 receipt f748988f19e31641132650608cc088fe8150bdfd. That is root's report of its verified continuity, not a child-minted receipt or an instruction to revalidate it after authorized root changes. The read set distinguishes completed reads from the interrupted/truncated read, which is being completed explicitly. No pending process or unknown write crossed the boundary.
+
+The selected design candidate is a bounded, exclusive byte-retention sink for the future caller's original PNG and JSON artifacts, with the complete remaining context/page/clock/raw/public/server/constructor/runtime mapping recorded in the plan. This declaration authorizes planning files only; implementation remains subject to independent cold review and root dispatch.
+
+## Terminal planning result
+
+The worker completed the full source-owner-anchored plan at `intake/firefox-production-plan.md`: 65,852 bytes, SHA-256 `290822b116dcc63068879f2fe11a8c3d822cd3ecef25dd36dea9c022995b6d71`, Git blob `4ea6e4602a198edb7b66c40e411af35d5cf28928`. Disposition is FINAL PLAN ONLY / awaiting independent cold review, not a source PASS, dispatch grant or production admission.
+
+The exact bindings are `intake/firefox-production-plan/bindings.json`: 30,780 bytes, SHA-256 `04f33fa5e7d9dcc838d0635ddcc267d545be93d34805dfa2898da5f33b298623`. They contain 61 input identities with honest semantic-read scopes, 15 exact source spans and the four prospective source preimages. The finite future matrix is `control-matrix.json`: 15,554 bytes, SHA-256 `f51c5209b20c76b3410743ffcfdd7412048250da6fa244a5347202981ab4d76a`, 42 planned IDs and six bounded test discriminators. None of those source controls ran.
+
+The worker's read-only planning verification produced 94/94 identity/internal-packet checks, no failures. `verification.json`: 10,000 bytes, SHA-256 `8e3cba72bee612b405ecb57e8d71b2cb04143746473f1de191bee3bc8f695481`. It did not import project source or run tests. The collection and verification scripts are retained in the owned evidence directory as planning instruments only. `FREEZE.json` records the complete final artifact identities, including this resource record, without a self-hash cycle.
+
+Root later reported its own genuine compaction/reconstruction under G0013 receipt cba758ebbd395f14eb84cbdb4bec575eb312dd36. The child continued only the same delegated route, without controller activity. The final input check found the 61 bound inputs and all prospective preimages unchanged. The completed B0 review and packet were not modified.
+
+Terminal resource/process state: no active worker-owned subprocess; no browser/server/native session, runtime installation, lock, lease, staged Git change, ref/controller write, source/test/build execution, external action or child agent was acquired. Every local read/metadata command was awaited to completion. Only this resource and the assigned plan/evidence paths were written. The small retained planning directory is the complete output; it is not a production sink or native artifact directory. Root owns future plan review, execution dispatch, registry serialization, composition and publication.
