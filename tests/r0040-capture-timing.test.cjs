@@ -10,7 +10,7 @@ const zlib = require('node:zlib');
 const crypto = require('node:crypto');
 const {createRequire} = require('node:module');
 const {deserialize} = require('node:v8');
-const {capture, readMarker, hostClockSample} = require('../tools/qa/r0040/capture.cjs');
+const {capture, readMarker, hostClockSample, analyseCadence} = require('../tools/qa/r0040/capture.cjs');
 const hash = b => crypto.createHash('sha256').update(b).digest('hex');
 function chunk(type, data) {
   const body = Buffer.concat([Buffer.from(type),data]);
@@ -42,7 +42,7 @@ function clockCheck(clock) {
   assert(Number.isFinite(clock.monotonicAfterMs));
   assert(clock.monotonicAfterMs>=clock.monotonicBeforeMs);
 }
-function transport(samples,{screenshotError=false,pageReadError=false,pageReadMissing=false,ackError=false,pendingAck=false,lateFrame=false,malformedRows=false}={}) {
+function transport(samples,{screenshotError=false,pageReadError=false,pageReadMissing=false,ackError=false,pendingAck=false,lateFrame=false,malformedRows=false,pageObservation}={}) {
   const callbacks=new Map(),calls=[];
   const cdp={
     on:(name,fn)=>callbacks.set(name,fn),
@@ -62,6 +62,7 @@ function transport(samples,{screenshotError=false,pageReadError=false,pageReadMi
       if(arg!==undefined)return;
       if(pageReadError)throw Error('page read control');
       if(pageReadMissing)return undefined;
+      if(pageObservation!==undefined)return pageObservation;
       return {frames:rows,timeOrigin:0,claims:[],clockWindow:{start:0,deadline:30,end:31.25}};
     },
     waitForTimeout:async()=>{
@@ -195,6 +196,112 @@ test('malformed page rows preserve the original observation and all image metada
   assert.match(result.collectionError,/page clock/);
   assert.equal(result.cadence.eligible,false);
 });
+
+function observation() {
+  return {frames:[
+    {frame:1,t:0,wall:1000,label:'dry',precip:'off',visible:false},
+    {frame:2,t:7.8125,wall:1008,label:'dry',precip:'off',visible:false},
+    {frame:3,t:15.625,wall:1016,label:'dry',precip:'off',visible:false}
+  ],claims:[
+    {t:1,wall:1001,label:'dry',precip:'off'},
+    {t:2,wall:1002,label:'dry',precip:'off'}
+  ],timeOrigin:0,clockWindow:{start:0,deadline:30,end:31.25}};
+}
+function inheritSlot(rows,index) {
+  const row=rows[index],prototype=Object.create(Array.prototype);
+  delete rows[index];
+  prototype[index]=row;
+  Object.setPrototypeOf(rows,prototype);
+}
+function retainedMedia(folder,result,samples) {
+  assert.equal(result.rawFrames.length,samples.length);
+  assert.deepEqual(result.images.map(image=>image.frame),[1,2,3]);
+  for(let i=0;i<samples.length;i++) {
+    const raw=result.rawFrames[i];
+    assert.equal(raw.ordinal,i);assert.equal(raw.sha256,hash(samples[i]));
+    assert.deepEqual(fs.readFileSync(path.join(folder,raw.file)),samples[i]);
+    assert.equal(raw.observation.protocol.sessionId,300+i);
+  }
+  assert.equal(result.evidenceScope,'point-png-diagnostic');
+  assert.equal(result.nativeScoredPackEligible,false);
+}
+test('dense own page-frame and claim rows retain the complete positive association',async t=>{
+  const observed=observation(),samples=[png(1),png(2),png(3),png(65535)];
+  const {folder,result}=await collect(t,samples,'chromium',{pageObservation:observed});
+  assert.equal(result.collectionError,null);assert.equal(result.rejectedPageClockObservation,null);
+  assert.deepEqual(result.rows,observed.frames);assert.deepEqual(result.claims,observed.claims);
+  assert.equal(result.cadence.matched,3);assert.equal(result.cadence.eligible,true);
+  retainedMedia(folder,result,samples);
+});
+for(const field of ['frames','claims']) for(const shape of ['sparse','inherited']) {
+  test(shape+' '+field+' reject page-clock admission while preserving original media and own slots',async t=>{
+    const observed=observation(),samples=[png(1),png(2),png(3),png(65535)];
+    if(shape==='sparse')delete observed[field][1];
+    else inheritSlot(observed[field],1);
+    const {folder,result}=await collect(t,samples,'chromium',{pageObservation:observed});
+    assert.match(result.collectionError || '',/page clock row is malformed/);
+    assert.deepEqual(result.rows,[]);assert.deepEqual(result.claims,[]);
+    assert.equal(result.cadence.eligible,false);
+    const saved=result.rejectedPageClockObservation;
+    assert.equal(saved.encoding,'node:v8.serialize');
+    const bytes=fs.readFileSync(path.join(folder,saved.file)),restored=deserialize(bytes);
+    assert.equal(bytes.length,saved.bytes);assert.equal(hash(bytes),saved.sha256);
+    for(const key of ['frames','claims']) {
+      assert.equal(restored[key].length,observed[key].length);
+      assert.deepEqual(Object.keys(restored[key]),Object.keys(observed[key]));
+      for(const index of Object.keys(observed[key]))assert.deepEqual(restored[key][index],observed[key][index]);
+    }
+    assert.equal(Object.hasOwn(restored[field],1),false);
+    assert.equal(restored.timeOrigin,0);
+    assert.deepEqual(restored.clockWindow,{start:0,deadline:30,end:31.25});
+    assert.doesNotThrow(()=>JSON.stringify(result));
+    retainedMedia(folder,result,samples);
+  });
+}
+test('a dense duplicate row ID remains visible but cannot qualify unmatched selected images',async t=>{
+  const observed=observation(),samples=[png(1),png(2),png(3),png(65535)];
+  observed.frames[1].frame=1;
+  const {folder,result}=await collect(t,samples,'chromium',{pageObservation:observed});
+  assert.equal(result.collectionError,null);assert.equal(result.rejectedPageClockObservation,null);
+  assert.deepEqual(result.rows,observed.frames);
+  assert.equal(result.cadence.imageCount,3);assert.equal(result.cadence.matched,2);
+  assert.deepEqual(result.cadence.missing,[]);assert.equal(result.cadence.coverage,true);
+  assert.equal(result.cadence.eligible,false);
+  retainedMedia(folder,result,samples);
+});
+for(const duration of [30,3000]) {
+  function cadenceInput() {
+    const rows=Array.from({length:duration===30?3:360},(_,i)=>({frame:i+1,t:duration===30?i*7.8125:i*1000/120}));
+    return {rows,images:rows.map(row=>({frame:row.frame})),clockWindow:{start:0,deadline:duration,end:duration===30?31.25:3000}};
+  }
+  test('exported cadence admits complete dense associations over '+duration+' ms',()=>{
+    const {rows,images,clockWindow}=cadenceInput();
+    const actual=analyseCadence(rows,images,duration,clockWindow),count=duration===30?3:360;
+    assert.equal(actual.imageCount,count);assert.equal(actual.matched,count);
+    assert.equal(actual.distinctMatched,count);assert.deepEqual(actual.missing,[]);
+    assert.equal(actual.minimumFrames,duration===30?2:180);assert.equal(actual.fps,duration===30?128:120);
+    assert.equal(actual.coverage,true);assert.equal(actual.eligible,true);
+  });
+  for(const shape of ['sparse','inherited','duplicate-id','invalid-time']) {
+    test('exported cadence refuses an unvalidated '+shape+' row over '+duration+' ms',()=>{
+      const {rows,images,clockWindow}=cadenceInput(),index=duration===30?1:180,count=duration===30?3:360;
+      if(shape==='sparse')delete rows[index];
+      else if(shape==='inherited')inheritSlot(rows,index);
+      else if(shape==='duplicate-id')rows[index].frame=index;
+      else rows[index].t=NaN;
+      const actual=analyseCadence(rows,images,duration,clockWindow);
+      assert.equal(actual.applicationFrames,count);assert.equal(actual.imageCount,count);
+      assert.equal(actual.matched,count-1);assert.equal(actual.distinctMatched,count-1);
+      assert.equal(actual.eligible,false);
+    });
+  }
+  test('exported cadence keeps a missing selected image ineligible over '+duration+' ms',()=>{
+    const {rows,images,clockWindow}=cadenceInput(),index=duration===30?1:180;
+    images.splice(index,1);
+    const actual=analyseCadence(rows,images,duration,clockWindow);
+    assert.deepEqual(actual.missing,[duration===30?2:181]);assert.equal(actual.eligible,false);
+  });
+}
 
 // Run the actual CLI body with only transport/environment boundaries replaced.
 // The source receives no code substitutions; the appended return exposes its

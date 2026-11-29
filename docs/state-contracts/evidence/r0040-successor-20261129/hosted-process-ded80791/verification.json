@@ -1,0 +1,91 @@
+{
+  "schema": "r0040-independent-hosted-process-verification/1",
+  "receiver": "/root/review_caller",
+  "inputScope": "Received bytes only; no received code imported or executed, no hosted process rerun.",
+  "commands": [
+    {
+      "argv": [
+        "python",
+        "/workspace/scratch/03904059ffe0/receiving/hosted-process-ded80791/reduce.py"
+      ],
+      "exitCode": 0,
+      "stdout": "{\"verified\": true, \"disposition\": \"PASS_FOR_EXACT_FIVE_PYTHON_INSTRUMENT_CONTROLS\", \"receipt\": \"/workspace/scratch/03904059ffe0/receiving/hosted-process-ded80791/receipt.json\", \"failure\": null}\n"
+    },
+    {
+      "argv": [
+        "python",
+        "/workspace/scratch/03904059ffe0/receiving/hosted-process-ded80791/reduce.py",
+        "--output",
+        "/workspace/scratch/03904059ffe0/receiving/hosted-process-ded80791/replay-receipt.json"
+      ],
+      "exitCode": 0,
+      "stdout": "{\"verified\": true, \"disposition\": \"PASS_FOR_EXACT_FIVE_PYTHON_INSTRUMENT_CONTROLS\", \"receipt\": \"/workspace/scratch/03904059ffe0/receiving/hosted-process-ded80791/replay-receipt.json\", \"failure\": null}\n"
+    },
+    {
+      "description": "Offline SHA256 recomputation and byte-for-byte comparison of independent first and replay receipts",
+      "exitCode": 0,
+      "result": {
+        "replayByteIdentical": true,
+        "files": [
+          {
+            "path": "raw/15309958084.zip",
+            "bytes": 30513,
+            "sha256": "5112a326179624ea23097de330f395c815811255a809dfcb40fb2804102f9b66"
+          },
+          {
+            "path": "raw/job-141341469640.connector-decoded.log",
+            "bytes": 34424,
+            "sha256": "4fa3e4b0dcdc181a6b634c89cae212f5f3ffc28494d1c80fc4e3c1950607e9e0"
+          },
+          {
+            "path": "api/run.json",
+            "bytes": 13992,
+            "sha256": "dccf456992483f205c15f67d4e98cec6039ee9f042b23c46367aed6b6aa5c19a"
+          },
+          {
+            "path": "api/jobs-attempt1.json",
+            "bytes": 2517,
+            "sha256": "c217fa68d549b57341d6024668159ba80d6d5d08435d8fdf0a697c2b564eedb1"
+          },
+          {
+            "path": "api/artifacts.json",
+            "bytes": 789,
+            "sha256": "81f52fcc57e0eae8953c961c1273ad5a4ef22789543f593908e61f12c21ac24b"
+          },
+          {
+            "path": "source/.github/workflows/r0040-process-controls.yml",
+            "bytes": 9973,
+            "sha256": "ab3ac9093527eea58907b6d56f3f08f5d1dcb6049183767a5d27003b3aefb766"
+          },
+          {
+            "path": "source/tools/qa/r0040/capability/pidfd-supervisor.py",
+            "bytes": 35749,
+            "sha256": "7acf335ed825b583bd5a761174cfaa7ee406deabb35356ff9a3ad539723b1a37"
+          },
+          {
+            "path": "source/tools/qa/r0040/capability/test_pidfd_supervisor.py",
+            "bytes": 13365,
+            "sha256": "9a26b61600c01e7d348317a48fd2c044b2f91944fdf4fc317b9376499114dfce"
+          },
+          {
+            "path": "reduce.py",
+            "bytes": 30592,
+            "sha256": "0546a32924e57f8028713d6d128ce3c104dc16c0299e25e760720cd22a1dafee"
+          },
+          {
+            "path": "receipt.json",
+            "bytes": 13307,
+            "sha256": "39d9dac62b143ff2ea0675a6d5df2c10964cbe4630836c7808a7f2f2f0847098"
+          },
+          {
+            "path": "replay-receipt.json",
+            "bytes": 13307,
+            "sha256": "39d9dac62b143ff2ea0675a6d5df2c10964cbe4630836c7808a7f2f2f0847098"
+          }
+        ]
+      }
+    }
+  ],
+  "beforeAfter": "Known acquired input hashes are constants in reduce.py; both executions checked them, the original ZIP and all archived/exact-commit source bytes. The final offline hash pass below agrees.",
+  "completedScope": "Exact five Python instrument controls only; no caller or browser admission and no audit or owner acceptance."
+}

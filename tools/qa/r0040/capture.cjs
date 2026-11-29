@@ -171,9 +171,19 @@ function readMarker(bytes) {
   return frame === 65535 ? -1 : frame || null;
 }
 
+function everyOwnRow(rows, predicate) {
+  // Array.every skips holes and visits inherited indices. Neither is an
+  // observed page row, so inspect each own slot without repairing the input.
+  for (let i = 0; i < rows.length; i++) {
+    if (!Object.hasOwn(rows, i) || !predicate(rows[i])) return false;
+  }
+  return true;
+}
+
 function analyseCadence(rows, images, duration, clockWindow) {
   const ids = images.map(image => image.frame);
-  const matched = ids.filter(id => Number.isInteger(id) && rows[id - 1]?.frame === id);
+  const matched = ids.filter(id => Number.isInteger(id) && id >= 1 && id <= rows.length &&
+    Object.hasOwn(rows, id - 1) && rows[id - 1]?.frame === id && Number.isFinite(rows[id - 1].t));
   const unique = new Set(matched);
   const missing = rows.filter(row => !unique.has(row.frame)).map(row => row.frame);
   const duplicate = matched.length - unique.size;
@@ -190,7 +200,9 @@ function analyseCadence(rows, images, duration, clockWindow) {
     Math.abs(deadline - start - duration) < 0.001 &&
     times[0] === start && tailMs > 0 && tailMs <= boundaryToleranceMs &&
     end >= deadline && end - last <= boundaryToleranceMs;
-  const eligible = coverage && rows.length >= minimumFrames && ids.length === rows.length && missing.length === 0 &&
+  // A plausible cadence among the matched subset cannot qualify an unmatched
+  // selected image, even when duplicate row IDs hide it from the missing list.
+  const eligible = coverage && rows.length >= minimumFrames && ids.length === rows.length && matched.length === ids.length && missing.length === 0 &&
     duplicate === 0 && orderOkay && fps >= 60 && maxGapMs <= boundaryToleranceMs;
   return {applicationFrames:rows.length, imageCount:ids.length, matched:matched.length, distinctMatched:unique.size, missing,
     duplicate, orderOkay, fps, maxGapMs, minimumFrames, tailMs, coverage, eligible};
@@ -282,10 +294,10 @@ async function capture(native, run, engine, folder, duration, observeExpiry = fa
     assert(observed && Array.isArray(observed.frames) && Array.isArray(observed.claims) &&
       Number.isFinite(observed.timeOrigin) && observed.clockWindow && typeof observed.clockWindow === 'object',
       'page clock observation is missing or malformed');
-    assert(observed.frames.every(row => row && Number.isInteger(row.frame) && Number.isFinite(row.t) &&
+    assert(everyOwnRow(observed.frames, row => row && Number.isInteger(row.frame) && Number.isFinite(row.t) &&
       (!observeExpiry || (Number.isFinite(row.wall) && typeof row.label === 'string' &&
         typeof row.precip === 'string' && typeof row.visible === 'boolean'))) &&
-      observed.claims.every(row => row && Number.isFinite(row.t) && Number.isFinite(row.wall) &&
+      everyOwnRow(observed.claims, row => row && Number.isFinite(row.t) && Number.isFinite(row.wall) &&
         typeof row.label === 'string' && typeof row.precip === 'string'),
       'page clock row is malformed');
     // Page evaluation can return BigInt or circular data. A malformed record
