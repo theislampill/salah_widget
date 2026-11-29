@@ -1,0 +1,11 @@
+{
+  "schema": "a2-root-package-receiving-negative/1",
+  "subject": "nonblank-publication-package/PACKAGE-MANIFEST.json",
+  "subjectSha256": "5b75c8b49254004573d425beee7f6bc5f486427dfd4758ffd47f8e958d472758",
+  "exitCode": 1,
+  "stderr": "Traceback (most recent call last):\n  File \"<stdin>\", line 12, in <module>\nKeyError: 'originalPath'\n",
+  "finding": "Root's new receiving check incorrectly assumed every archive payload row supplied originalPath; the four publication-metadata rows omit that field. Outer seal/census and all outer size/SHA256/Git-blob checks completed before this metadata lookup failure. No success receipt was written.",
+  "disposition": "RECEIVING SCRIPT ERROR; inspect actual metadata and correct only root receiving logic",
+  "sourceOrBrowserReplay": false,
+  "packageMutation": false
+}
