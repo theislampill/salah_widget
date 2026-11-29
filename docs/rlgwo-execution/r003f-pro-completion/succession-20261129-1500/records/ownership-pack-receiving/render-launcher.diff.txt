@@ -1,0 +1,49 @@
+--- run_render-before-terminal-receipt-fix.py.txt
++++ run_render.py
+@@ -19,7 +19,8 @@
+ 
+ def git(*args):
+     return subprocess.check_output(['git', *args], cwd=REPO,
+-        env=dict(os.environ, GIT_NO_LAZY_FETCH='1', GIT_OPTIONAL_LOCKS='0'), timeout=15)
++        env=dict(os.environ, GIT_NO_LAZY_FETCH='1', GIT_OPTIONAL_LOCKS='0',
++                 GIT_NO_REPLACE_OBJECTS='1'), timeout=15)
+ 
+ def state():
+     index = Path(git('rev-parse', '--path-format=absolute', '--git-path', 'index').decode().strip())
+@@ -37,7 +38,10 @@
+     args = parser.parse_args()
+     meta = HERE / 'metadata.json'
+     output = HERE / 'rendered'
+-    assert not output.exists() and not (HERE / 'render-execution.json').exists()
++    assert not output.exists()
++    assert not any((HERE / name).exists() for name in (
++        'render-start.json', 'render-terminal.json', 'render-execution.json',
++        'render.stdout', 'render.stderr'))
+     binding = json.loads(meta.read_bytes())
+     assert binding['source'] == SOURCE and binding['tree'] == TREE
+     assert binding['publicScopeReviewSha256'] == sha(args.public_receipt)
+@@ -62,14 +66,22 @@
+         'before': before, 'metadataSha256': sha(meta), 'rendererSha256': sha(args.renderer)}, indent=2)+'\n')
+     with (HERE / 'render.stdout').open('xb') as out, (HERE / 'render.stderr').open('xb') as err:
+         result = subprocess.run(command, cwd=REPO, env=env, stdin=subprocess.DEVNULL, stdout=out, stderr=err)
+-    receipt = {'command': command, 'start': start, 'end': datetime.datetime.now(datetime.timezone.utc).isoformat(),
+-        'seconds': time.monotonic()-tick, 'exitCode': result.returncode, 'before': before, 'after': state(),
++    terminal = {'command': command, 'start': start, 'end': datetime.datetime.now(datetime.timezone.utc).isoformat(),
++        'seconds': time.monotonic()-tick, 'exitCode': result.returncode, 'before': before,
+         'stdoutSha256': sha(HERE / 'render.stdout'), 'stderrSha256': sha(HERE / 'render.stderr'),
+         'temporaryCleanup': 'renderer-owned normal context cleanup; any abnormal residue retained for receiving',
+         'publication': False}
++    (HERE / 'render-terminal.json').write_text(json.dumps(terminal, indent=2)+'\n')
++    receipt = dict(terminal, terminalReceiptSha256=sha(HERE / 'render-terminal.json'))
++    try:
++        receipt.update(after=state(), poststateCollection='COMPLETE')
++    except Exception as error:
++        receipt.update(after=None, poststateCollection='FAILED',
++                       collectionError={'type': type(error).__name__, 'message': str(error)[:1024]})
+     (HERE / 'render-execution.json').write_text(json.dumps(receipt, indent=2)+'\n')
+     print(json.dumps(receipt, indent=2))
+     assert result.returncode == 0
++    assert receipt['poststateCollection'] == 'COMPLETE'
+     assert all(receipt['after'][k] == before[k] for k in ('head', 'tree', 'status', 'indexSha256'))
+ 
+ if __name__ == '__main__':
