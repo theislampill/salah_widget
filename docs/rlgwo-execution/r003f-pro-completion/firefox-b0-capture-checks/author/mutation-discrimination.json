@@ -1,0 +1,139 @@
+{
+  "schema": "R003F/B0-actual-mutation-discrimination/1",
+  "sourceSha256": "7d7445d74048f3c1f67877fb1b6a28979e7625b8894e4e1db9aa4791aa104e8b",
+  "executedMutants": 10,
+  "discriminated": 10,
+  "vmTimeoutMs": 1000,
+  "observations": [
+    {
+      "name": "composed-only",
+      "mutatedSource": ".evidence/mutants/composed-only.cjs.txt",
+      "bytes": 1344,
+      "sha256": "960ae6730d9f208046793e9f7338270e04066d59a054fe1d507cff7b42948537",
+      "originalControlPass": true,
+      "mutantControlFailed": true,
+      "controlFailure": {
+        "name": "AssertionError",
+        "code": "ERR_ASSERTION",
+        "message": "Expected values to be strictly equal:\n\ntrue !== false\n"
+      }
+    },
+    {
+      "name": "always-ready",
+      "mutatedSource": ".evidence/mutants/always-ready.cjs.txt",
+      "bytes": 1334,
+      "sha256": "5c54258747fd101274e5562ae48ce4d2fbfebdf677e8d99958f561f70b4dc967",
+      "originalControlPass": true,
+      "mutantControlFailed": true,
+      "controlFailure": {
+        "name": "AssertionError",
+        "code": "ERR_ASSERTION",
+        "message": "Expected values to be strictly equal:\n\ntrue !== false\n"
+      }
+    },
+    {
+      "name": "wrong-tier",
+      "mutatedSource": ".evidence/mutants/wrong-tier.cjs.txt",
+      "bytes": 1642,
+      "sha256": "58c125f3924a31cab9ce36895376d8b4e5a84719cd1a7db661bcbb26562698af",
+      "originalControlPass": true,
+      "mutantControlFailed": true,
+      "controlFailure": {
+        "name": "AssertionError",
+        "code": "ERR_ASSERTION",
+        "message": "Expected values to be strictly equal:\n\nfalse !== true\n"
+      }
+    },
+    {
+      "name": "omitted-before",
+      "mutatedSource": ".evidence/mutants/omitted-before.cjs.txt",
+      "bytes": 1574,
+      "sha256": "9b1acbf6a34bf047d75c2dd3c9a0a82f20673727c04997299d704b2d4bdc45e7",
+      "originalControlPass": true,
+      "mutantControlFailed": true,
+      "controlFailure": {
+        "name": "AssertionError",
+        "code": "ERR_ASSERTION",
+        "message": "Missing expected exception."
+      }
+    },
+    {
+      "name": "omitted-readiness",
+      "mutatedSource": ".evidence/mutants/omitted-readiness.cjs.txt",
+      "bytes": 1534,
+      "sha256": "5cba58376a2e18dd497f6531e6a85ac247f2d38f5b8386ef26699dae68fcc559",
+      "originalControlPass": true,
+      "mutantControlFailed": true,
+      "controlFailure": {
+        "name": "AssertionError",
+        "code": "ERR_ASSERTION",
+        "message": "Missing expected exception."
+      }
+    },
+    {
+      "name": "omitted-disc",
+      "mutatedSource": ".evidence/mutants/omitted-disc.cjs.txt",
+      "bytes": 1557,
+      "sha256": "f572fa23edba4a9ded9d6e5a644091d670dbfe560c24631063ff124f2c8adf9e",
+      "originalControlPass": true,
+      "mutantControlFailed": true,
+      "controlFailure": {
+        "name": "AssertionError",
+        "code": "ERR_ASSERTION",
+        "message": "Missing expected exception."
+      }
+    },
+    {
+      "name": "omitted-strap",
+      "mutatedSource": ".evidence/mutants/omitted-strap.cjs.txt",
+      "bytes": 1547,
+      "sha256": "ed2d6ec24ab0218b0cd406f9860eb431d4f8b379f9c015f5e0e07255ee6d0534",
+      "originalControlPass": true,
+      "mutantControlFailed": true,
+      "controlFailure": {
+        "name": "AssertionError",
+        "code": "ERR_ASSERTION",
+        "message": "Missing expected exception."
+      }
+    },
+    {
+      "name": "omitted-filters",
+      "mutatedSource": ".evidence/mutants/omitted-filters.cjs.txt",
+      "bytes": 1540,
+      "sha256": "d0d01aeec0e35f122fa36b5b1e4c1732e43cba827cd673f008a93023159f66d0",
+      "originalControlPass": true,
+      "mutantControlFailed": true,
+      "controlFailure": {
+        "name": "AssertionError",
+        "code": "ERR_ASSERTION",
+        "message": "Missing expected exception."
+      }
+    },
+    {
+      "name": "omitted-censusDisc",
+      "mutatedSource": ".evidence/mutants/omitted-censusDisc.cjs.txt",
+      "bytes": 1544,
+      "sha256": "00b9838d237538926642a188986eb604bf394fed5c48eedf821ab05317a1964c",
+      "originalControlPass": true,
+      "mutantControlFailed": true,
+      "controlFailure": {
+        "name": "AssertionError",
+        "code": "ERR_ASSERTION",
+        "message": "Missing expected exception."
+      }
+    },
+    {
+      "name": "omitted-header",
+      "mutatedSource": ".evidence/mutants/omitted-header.cjs.txt",
+      "bytes": 1539,
+      "sha256": "49af21095d31a174b52f4f33fdf8540b9a321707a02a8fa5e9f61377242b5eb0",
+      "originalControlPass": true,
+      "mutantControlFailed": true,
+      "controlFailure": {
+        "name": "AssertionError",
+        "code": "ERR_ASSERTION",
+        "message": "Missing expected exception."
+      }
+    }
+  ]
+}

@@ -70,8 +70,8 @@
   // this explicit admission is source scope only, with actual A2/native/owner gates still open.
   const SPLIT_PINS=Object.freeze({
     'first-paint':'9b60b9b5b64c8e84a112c6a82e45ce6f193a8c9f7719380a7d3faa66f6bc99c9',
-    'moon-initial':'435f4cc6d814d362d11d559ca7fc97a17524ab3df29ea7d16173db89a6de5c50',
-    'moon-refinement':'a4eaba08579e82199bb95e41d7443f960f1ec73fe0cba132897eff1556bb2ce0'
+    'moon-initial':'08179de62a05253f3d78bf39f91c47c20ae50da10ce18ceda0920d49198fa64c',
+    'moon-refinement':'946d03f86f74fb82de34a9e60301967dd6deb008795c0a5648a94af34bc29439'
   });
   // Complete older or authored documents need an independent identity, not
   // merely fewer surviving script tags. Current generated semantic mutants remain admissible:

@@ -32,8 +32,14 @@ PASS_WITH_DECLARED_FAILURES (10),89 terminal groups84PASS/five declared/zero
 FAIL/INCOMPLETE, source unchanged and setup errors empty. See
 [SOURCE-GATE-1b985855.md](SOURCE-GATE-1b985855.md) and
 [its census](SOURCE-GATE-1b985855.json). Restored99b has source42 tree d59;
-the tested full tree remains1b/tree168. The new exact-selection ownership
-extension and actualA2edcb host join require separate source/qualification.
+the tested full tree remains1b/tree168. The new [exact-selection ownership
+extension](MOON-OWNERSHIP.md) has independent97-control source review and8
+reviewer probes, generator/pin admission and an actual345-case local Moon PASS
+after the retained missing-fixture FAIL. The [B0 source extraction](FIREFOX-CAPTURE-CHECKS.md)
+has130/23 controls and actual registered46/74 receiving. These selected results
+do not replace a full hosted gate on the new published subject. Actual selected
+A2 host integration, production Firefox construction and native qualification
+remain separate; no accepting row below is promoted by source controls.
 
 ## Row-by-row frontier
 
@@ -60,7 +66,7 @@ extension and actualA2edcb host join require separate source/qualification.
 | F-TR-1 | Full static transition grid has not been executed. | Required 15 altitudes × five phases × three engines × eight arms under the registered procedure. |
 | F-TR-2 | B0 f=.314 pilot: 50 frames / 49 minutes. No per-minute physical-reference masks; DB3 NOT_MEASURED. | Remaining f=.99, engines, candidates, reference masks and sequential visual judgment. Frozen/reduced photometry does not establish full-motion fidelity. |
 | F-SURF | One worker-only mutant was qualified at its cell. | All applicable cells, tiers and engines, including current/held/revoked/restored surface observations on the combined lifecycle. |
-| F-REG | Exact successor activation1b/tree168 has received PASS_WITH_DECLARED_FAILURES (10):89 terminal groups84PASS/five declared/zero FAIL/INCOMPLETE, source unchanged/setupErrors[]. CI restoration99b returns exact source42/treed59 without renaming the tested tree. Prior db14387groups and earlier c6927/68f6 results retain their subjects; exact12dd/41d8 full FAILs and old15 contaminated mutation labels remain preserved. | Requalify future source changes, including new Moon exact-selection custody, on their exact reviewed/published subject. Preserve prior Windows FAIL, Moon294/raw90 and every earlier scoped result. Native three-engine/UI/motion, actual joined tree, physical/experiential acceptance and delivery remain open. |
+| F-REG | Exact successor activation1b/tree168 has received PASS_WITH_DECLARED_FAILURES (10):89 terminal groups84PASS/five declared/zero FAIL/INCOMPLETE, source unchanged/setupErrors[]. CI restoration99b returns exact source42/treed59 without renaming the tested tree. Prior db14387groups and earlier c6927/68f6 results retain their subjects; exact12dd/41d8 full FAILs and old15 contaminated mutation labels remain preserved. | Run the full gate for this reviewed/published Moon exact-selection and B0 source increment. Local Moon345, B0 source130/extraction23 and registered46/caller74 remain selected evidence; preserve the initial missing-fixture FAIL, index receiving limitation, prior Windows FAIL, Moon294/raw90 and every earlier scoped result. Native three-engine/UI/motion, actual joined tree, physical/experiential acceptance and delivery remain open. |
 | F-OWN-1 | Private sheet drafts exist; G-F0 is not ready. | Complete prescribed identical owner sheets from qualified populations before G-F1. No diagnostic or missing image is presented as a qualified cell. |
 | F-OWN-2 | No F_L, optional F_U, M_D, gain/tone, E-S or final visual choices are recorded here. G-F3's conditional disposition alone is retained. | Reserved owner decisions against the exact qualified candidate, after their prerequisite gates. |
 | F-REV | Focused non-author source/schema/reduction reviews and new instrument reviews are scoped engineering evidence. | Fresh physical/experiential fidelity review, sequential skeptic panel of at least five, regression judge and reserved human/owner gates remain. A model source review is not human evaluation. |

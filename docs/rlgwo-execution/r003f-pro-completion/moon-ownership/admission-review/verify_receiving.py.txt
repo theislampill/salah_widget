@@ -1,0 +1,281 @@
+"""Independent finite read-only receiver. No candidate imports or execution.
+
+Writes only this reviewer's receipt. Every Git call is a finite local read with
+lazy fetching, replacement objects, optional locks and prompts disabled.
+"""
+from pathlib import Path
+import ast, base64, collections, datetime, gzip, hashlib, json, os, re, struct, subprocess, traceback
+
+HERE = Path(__file__).resolve().parent
+INTAKE = HERE.parent
+P = INTAKE / 'moon-ownership-admission'
+W = Path('<ownership-build>')
+ROOT = INTAKE.parent / 'salah_widget'
+BASE = '448d2525bd76235dcb3219ce57a91aaa39ef849e'
+TREE = 'a2468df2c4af3df4446560cf773b6efc77e660ba'
+ROOTBASE = '9ff1d891a7858e4a2b926625b7c84eb9af982ad3'
+REVIEW = 'd895a14ec691cb9c100a736596c05fcf327bac8f24d5a8237322f9be17036270'
+OLDINDEX = '4dde9a1516c947655840815457ebf59badfb8421dad560faaf50c10140fe528e'
+NEWINDEX = '9d4209d5bc4857b016c02e24ca6fd909a8b8aad9b5bfb47dffb40363c11b3f64'
+ENV = dict(os.environ, GIT_NO_LAZY_FETCH='1', GIT_NO_REPLACE_OBJECTS='1', GIT_OPTIONAL_LOCKS='0', GIT_TERMINAL_PROMPT='0', PYTHONDONTWRITEBYTECODE='1')
+OUT = {'schema':'R003F/independent-moon-admission-receiving/1', 'startedAt':datetime.datetime.now(datetime.timezone.utc).isoformat(), 'checks':[], 'gitEnvironment':{k:ENV[k] for k in ('GIT_NO_LAZY_FETCH','GIT_NO_REPLACE_OBJECTS','GIT_OPTIONAL_LOCKS','GIT_TERMINAL_PROMPT')}}
+
+def sha(b): return hashlib.sha256(b).hexdigest()
+def ident_bytes(b): return {'bytes':len(b),'sha256':sha(b),'gitBlob':hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()}
+def ident(path):
+    path=Path(path)
+    if path.is_symlink(): return dict(ident_bytes(os.readlink(path).encode()),kind='symlink',target=os.readlink(path))
+    n=path.stat().st_size; h=hashlib.sha256(); g=hashlib.sha1(b'blob '+str(n).encode()+b'\0')
+    with path.open('rb') as f:
+        for b in iter(lambda:f.read(1048576),b''): h.update(b); g.update(b)
+    return {'bytes':n,'sha256':h.hexdigest(),'gitBlob':g.hexdigest()}
+def j(path): return json.loads(Path(path).read_bytes())
+def ck(name, condition, detail=None):
+    OUT['checks'].append({'name':name,'pass':bool(condition),'detail':detail})
+def git(*args):
+    r=subprocess.run(['git',*args],cwd=W,env=ENV,capture_output=True,timeout=30)
+    if r.returncode: raise RuntimeError({'gitRead':args,'exit':r.returncode,'stderr':r.stderr.decode(errors='replace')[:500]})
+    return r.stdout
+def meta():
+    gd=Path(git('rev-parse','--absolute-git-dir').decode().strip())
+    return {'head':git('rev-parse','HEAD').decode().strip(),'tree':git('rev-parse','HEAD^{tree}').decode().strip(),'gitDir':str(gd),'HEAD':ident(gd/'HEAD'),'index':ident(gd/'index'),'pointer':ident(W/'.git')}
+def inventory(root): return {x.relative_to(root).as_posix():ident(x) for x in sorted(root.rglob('*')) if (x.is_file() or x.is_symlink()) and x!=root/'.git'}
+def summary_tap(text):
+    return {k:int(v) for k,v in re.findall(r'^# (tests|pass|fail|cancelled|skipped|todo) (\d+)\s*$',text,re.M)}
+def patch_apply(patch, before):
+    """Strict unified-hunk reconstruction; no patch tool, files or Git writes."""
+    ls=patch.splitlines(keepends=True); out={}; k=0
+    while k<len(ls):
+        m=re.fullmatch(r'diff --git a/(.+) b/(.+)\n',ls[k]); assert m and m[1]==m[2]
+        path=m[1]; old=before[path].decode().splitlines(keepends=True); new=[]; cursor=0; k+=1
+        while k<len(ls) and not ls[k].startswith('@@ '): k+=1
+        while k<len(ls) and not ls[k].startswith('diff --git '):
+            m=re.match(r'@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@',ls[k]); assert m
+            a=int(m[1])-1; oldn=int(m[2] or 1); newn=int(m[4] or 1); assert a>=cursor
+            new.extend(old[cursor:a]); cursor=a; gotold=gotnew=0; k+=1
+            while k<len(ls) and not ls[k].startswith(('@@ ','diff --git ')):
+                line=ls[k]; tag=line[0]; body=line[1:]; assert tag in ' +-'
+                if tag in ' -': assert cursor<len(old) and old[cursor]==body; cursor+=1; gotold+=1
+                if tag in ' +': new.append(body); gotnew+=1
+                k+=1
+            assert (gotold,gotnew)==(oldn,newn)
+        new.extend(old[cursor:]); out[path]=''.join(new).encode()
+    return out
+
+try:
+    metadata_before=meta(); OUT['metadataBefore']=metadata_before
+    expected={
+      'packet-bindings.json':(25696,'4a6a93de0245a6932b986126125e48c559944aed14c9bab0f7e51e7b324890cf'),
+      'REPORT.md':(27209,'497de3d5b5604c89aed13a40f55272560f4544fade7a9fe429297932623f5020'),
+      'file-inventory.json':(280963,'40a85afc3fb395955561cde3a3cbd32bc140dd5de3b0687233d10c002a0ad374'),
+      'final-verification.json':(26252,'27a247cf26b9dde49bc8b9d3d3beaf0465bf92405485020fc732351b9c763931'),
+      'source-and-pin.patch':(61244,'0354aab018a6a3a4c24c34faceb0a3c4652591959bde37a581fe2b250c4c8a95')}
+    OUT['frozenInputs']={n:ident(P/n) for n in expected}
+    for n,(b,h) in expected.items(): ck('frozen '+n,(OUT['frozenInputs'][n]['bytes'],OUT['frozenInputs'][n]['sha256'])==(b,h))
+    packet=j(P/'packet-bindings.json'); inv=j(P/'file-inventory.json'); final=j(P/'final-verification.json'); pre=j(P/'preflight-02.json')
+    evidence_before=inventory(P); OUT['admissionFileList']=evidence_before
+    ck('complete admission file list: 77 evidence plus packet',set(evidence_before)==set(packet['evidence'])|{'packet-bindings.json'} and len(packet['evidence'])==77)
+    for n,v in packet['evidence'].items(): ck('bound evidence '+n,evidence_before[n]==v)
+    ck('source review full identity',ident(INTAKE/'moon-ownership-source-review.md')==packet['sourceReview'] and packet['sourceReview']['sha256']==REVIEW)
+    ck('resource record frozen',ident(packet['resourceRecord']['path'])=={k:v for k,v in packet['resourceRecord'].items() if k!='path'})
+    ck('assigned candidate base',packet['base']==BASE and packet['baseTree']==TREE and metadata_before['head']==BASE and metadata_before['tree']==TREE)
+    ck('explicit no publication/native/owner claim',not any(packet[k] for k in ('nativeQualification','ownerAccepted','published')))
+    materialized=inventory(W); OUT['observedMaterializedCount']=len(materialized)
+    ck('all 1236 final materialized files exact',materialized==inv['finalInventory'] and len(materialized)==1236)
+    ck('1233 originals plus exactly three materializations',len(pre['baselineInventory'])==1233 and len(inv['environmentMaterializations'])==3 and set(materialized)-set(pre['baselineInventory'])=={r['path'] for r in inv['environmentMaterializations']})
+    changed={r['path']:r for r in packet['files']}; ck('exact 15 overlay rows match inventory',packet['files']==inv['changes'] and len(changed)==15)
+    before_bytes={}
+    for name,row in changed.items():
+        ck('postimage '+name,materialized[name]==row['after'])
+        b=git('cat-file','blob',BASE+':'+name)
+        ck('Git448 preimage '+name,ident_bytes(b)==row['before'])
+        ck('Git9ff same preimage '+name,git('rev-parse',ROOTBASE+':'+name).decode().strip()==row['before']['gitBlob'])
+        if len(b)<3_000_000: before_bytes[name]=b
+    allbase=dict(pre['baselineInventory'])
+    for row in inv['environmentMaterializations']: allbase[row['path']]=row['after']
+    observedchanges=[{'path':n,'before':allbase.get(n),'after':materialized.get(n)} for n in sorted(set(allbase)|set(materialized)) if allbase.get(n)!=materialized.get(n)]
+    ck('all materialized differences exactly 15 and 1221 unchanged',observedchanges==packet['files'] and len(materialized)-len(observedchanges)==1221)
+    smallpatch=patch_apply((P/'source-and-pin.patch').read_text(),before_bytes)
+    ck('strict nine-file patch reconstruction',set(smallpatch)==set(inv['authoredAndPinChanges']) and len(smallpatch)==9 and all(b==(W/n).read_bytes() for n,b in smallpatch.items()))
+    for n in inv['authoredAndPinChanges']: ck('retained preimage '+n,(P/'preimages'/n).read_bytes()==before_bytes[n])
+    source4=['moon/src/moon-detail.mjs','moon/src/moon-native.mjs','moon/tests/r003f-compose-transport.test.cjs','moon/tests/r003f-composition.test.cjs']
+    for n in source4: ck('exact independently reviewed authored bytes '+n,ident(INTAKE/'moon-ownership-author'/n)==changed[n]['after'])
+    native=(W/source4[1]).read_bytes(); oldnative=before_bytes[source4[1]]
+    forward=b' observeComposition(selection){return inner.observeComposition.apply(inner,arguments);},\n withdrawComposition(selection,control){return inner.withdrawComposition.apply(inner,arguments);},\n retireComposition(previousSelection,successorSelection,control){return inner.retireComposition.apply(inner,arguments);},\n'
+    ck('native only three exact forwarding methods',native.count(forward)==1 and native.replace(forward,b'')==oldnative)
+    for off,num,h in [(33275,185,'65dddfd988a4bd0d9e1f4f5ba7e1c9b065212dccffee53f74a7cbb45cc7a703f'),(33462,3850,'6ff362b6ef00b6c7837699619ba580147c249b2ba7e6cba0f86dad64cf7e891a8')]:
+        if num==3850: h='6ff362b6ef00b6c7837699619ba580147c249b2ba6fa531d9baad88c4cf6bc7a'
+        ck('protected native span '+str(num),native[off:off+num]==oldnative[off:off+num] and sha(native[off:off+num])==h)
+    detail=(W/source4[0]).read_bytes(); olddetail=before_bytes[source4[0]]
+    delim=b' function captureComposition('; pos=detail.index(delim); oldpos=olddetail.index(delim)
+    ck('protected leading-space inner capture',pos==9692 and oldpos==6239 and detail[pos:pos+1511]==olddetail[oldpos:oldpos+1511] and sha(detail[pos:pos+1511])=='6152180c978bc7e12db2ba7f8bdbe458db3fc61105f24d70086ad89a3d0db619')
+    ck('unchanged numerical prefix and suffix',detail[:detail.index(b'function startMoonDetail')]==olddetail[:olddetail.index(b'function startMoonDetail')] and detail[detail.index(b'function projectSurfaceCodes'):]==olddetail[olddetail.index(b'function projectSurfaceCodes'):])
+    association=j(W/'moon/initial-source-association.json'); oldassociation=json.loads(before_bytes['moon/initial-source-association.json'])
+    ck('complete predecessor retained', (P/'predecessor-association.json').read_bytes()==before_bytes['moon/initial-source-association.json'])
+    ck('new association exact',ident(W/'moon/initial-source-association.json')==packet['association'] and (P/'prospective-association.json').read_bytes()==(W/'moon/initial-source-association.json').read_bytes())
+    ck('association chain and fixed provenance',association['independentReviewSha256']==REVIEW and association['predecessorAssociationSha256']==sha(before_bytes['moon/initial-source-association.json']) and association['predecessorIndependentReviewSha256']==oldassociation['independentReviewSha256'] and association['candidateBaseCommit']==BASE and all(association[k]==oldassociation[k] for k in ['schema','initialManifestSha256','scope','baselineProductionCommit']))
+    ck('association engine/asset pairs unchanged',association['pairs'][1:]==oldassociation['pairs'][1:])
+    ck('detail pair only current digest and explanation', {k:v for k,v in association['pairs'][0].items() if k not in ['currentSha256','reason']}=={k:v for k,v in oldassociation['pairs'][0].items() if k not in ['currentSha256','reason']} and association['pairs'][0]['currentSha256']==sha(detail))
+    builder=(W/'tools/build_moon.py').read_bytes(); oldbuilder=before_bytes['tools/build_moon.py']; oldhash=sha(before_bytes['moon/initial-source-association.json']).encode(); newhash=packet['association']['sha256'].encode()
+    ck('builder sole exact association literal change',oldbuilder.count(oldhash)==1 and builder.count(newhash)==1 and builder.replace(newhash,oldhash)==oldbuilder)
+    manifest=j(W/'moon/initial-manifest.json')
+    ck('immutable initial manifest',sha((W/'moon/initial-manifest.json').read_bytes())==association['initialManifestSha256']=='f1184150163bb992279fe7a4f031917cd71d8558b2951b1997bf8dd67a3705f5')
+    actualdrift={n:(h,materialized[n]['sha256']) for n,h in manifest['source'].items() if h!=materialized[n]['sha256']}
+    ck('association exactly admits actual derivation drift',actualdrift=={r['path']:(r['originalSha256'],r['currentSha256']) for r in association['pairs']})
+    for n,v in pre['guardInputs'].items():
+        if n!='tools/build_moon.py': ck('protected build/provenance input '+n,materialized[n]==v)
+    pins=j(P/'pin-admission.json'); ck('exact four literal bindings in three files',len(pins['bindings'])==4 and len({r['path'] for r in pins['bindings']})==3)
+    for n in {r['path'] for r in pins['bindings']}:
+        b=(W/n).read_bytes()
+        for row in pins['bindings']:
+            if row['path']==n:
+                ck('one literal '+row['role'],b.count(row['new'].encode())==1)
+                b=b.replace(row['new'].encode(),row['old'].encode())
+        ck('full consumer reversal preserves predicates and history '+n,b==before_bytes[n])
+    idx=(W/'index.html').read_bytes(); oldidx=before_bytes['index.html']
+    def scripts(b): return re.findall(rb'<script id="moon-(initial|refinement)-code">(.*?)</script>',b,re.S)
+    bodies=dict(scripts(idx)); oldbodies=dict(scripts(oldidx))
+    ck('exact two Moon entry bodies',len(scripts(idx))==2 and set(bodies)=={b'initial',b'refinement'})
+    strip=lambda b:re.sub(rb'(<script id="moon-(?:initial|refinement)-code">).*?(</script>)',rb'\1\2',b,flags=re.S)
+    ck('complete index outside Moon bodies unchanged',strip(idx)==strip(oldidx))
+    for row in pins['bindings']:
+        if row['role'].startswith('moon-'):
+            key=row['role'].split('-')[1].encode();ck('actual consumer body hash '+row['role'],sha(bodies[key])==row['newSha256'] and sha(oldbodies[key])==row['oldSha256'])
+    generated=j(W/'GENERATED.json'); build=j(W/'moon/BUILD.json')
+    ck('generated inventory 116 / 165697855',len(generated['files'])==generated['fileCount']==116 and sum(v['bytes'] for v in generated['files'].values())==generated['byteCount']==165697855)
+    for n,v in generated['files'].items(): ck('declared generated output '+n,{k:materialized[n][k] for k in v}==v)
+    for n,h in build['source'].items(): ck('BUILD exact source '+n,materialized[n]['sha256']==h)
+    for key,n in [('kernelSha256','moon/moon_kernel.wasm'),('workerSha256','moon/moon-worker.js'),('hostSha256','moon/moon-host.js'),('assetManifestSha256','moon/asset-manifest.json'),('initialReceiverSha256','moon/assets/initial-receivers.bin'),('initialManifestSha256','moon/initial-manifest.json'),('initialSourceAssociationSha256','moon/initial-source-association.json')]: ck('BUILD identity '+key,materialized[n]['sha256']==build[key])
+    worker=(W/'moon/moon-worker.js').read_bytes(); host=(W/'moon/moon-host.js').read_bytes()
+    worker_units=['asset-digest.mjs','surface_v5.mjs','moon-detail.mjs','moon-calendar.mjs','moon-engine.mjs','moon-quality.mjs','moon-pool.mjs','moon-worker.mjs']
+    workerparts=b''.join(b'// '+n.encode()+b'\n'+(W/'moon/src'/n).read_bytes().rstrip()+b'\n' for n in worker_units)
+    ck('worker actual exact ordered sources',worker.endswith(workerparts) and all(worker.count(b'// '+n.encode()+b'\n'+(W/'moon/src'/n).read_bytes().rstrip()+b'\n')==1 for n in worker_units))
+    refinement=b'window.SalahMoonRuntime?.installWorkerSource('+json.dumps(worker.decode()).encode()+b');\n'
+    ck('actual host exact worker tail',host.endswith(refinement))
+    hpart=host[:-len(refinement)]; flags=b'window.__SALAH_MOON_INLINE__=true;if(location.protocol==="file:")window.__SALAH_MOON_OFFLINE__=true;\n'
+    ck('index exact generated host/worker bodies',bodies[b'initial']==flags+hpart.replace(b'</script',b'<\\/script') and bodies[b'refinement']==refinement.replace(b'</script',b'<\\/script'))
+    for n in ['moon-detail.mjs','moon-native.mjs']:
+        segment=b'// '+n.encode()+b'\n'+(W/'moon/src'/n).read_bytes().rstrip()+b'\n';ck('host exact reviewed source '+n,hpart.count(segment)==1)
+    offline=(W/'offline.html').read_bytes(); offbodies=dict(scripts(offline)); offlags=b'window.__SALAH_MOON_INLINE__=true;window.__SALAH_MOON_OFFLINE__=true;window.__SALAH_MOON_EMBEDDED__=true;\n'
+    ck('offline exact generated host/worker bodies',len(scripts(offline))==2 and offbodies[b'initial']==offlags+hpart.replace(b'</script',b'<\\/script') and offbodies[b'refinement']==bodies[b'refinement'])
+    del offline
+    b1=j(P/'build-01.json'); b2=j(P/'build-02.json')
+    expectedgenerated=sorted(inv['generatedChanges'])
+    OUT['commands']=[]
+    for label,exitcode,bound in [('build-01',0,180),('build-02',0,180),('verify-v1',0,60),('registered-controls',1,2100),('registered-moon-02',0,660)]:
+        r=j(P/(label+'.json')); OUT['commands'].append({k:r[k] for k in ['label','argv','cwd','exitCode','outerBoundSeconds','elapsedSeconds','timedOut','sourceUnchanged','entireWorktreeUnchanged','gitMetadataUnchanged','cleanup']})
+        ck('actual finite terminal command '+label,r['exitCode']==exitcode and r['outerBoundSeconds']==bound and not r['timedOut'] and 0<r['elapsedSeconds']<bound and r['cwd']==str(W) and r['cleanup']==[] and r['sourceUnchanged'] and r['gitMetadataBefore']==r['gitMetadataAfter'] and r['gitMetadataUnchanged'])
+        for stream in ['stdout','stderr']: ck('actual command stream '+label+' '+stream,ident(P/(label+'.'+stream+'.log'))==r[stream])
+        ck('actual clean source environment '+label,set(r['environmentUnsets'])=={'SALAH_MOON_SOURCE_DIR','SALAH_MOON_HOST_FIXTURE','NODE_OPTIONS'})
+        if label!='build-01': ck('whole tree stable during '+label,r['entireWorktreeUnchanged'] and r['beforeInventorySha256']==r['afterInventorySha256'] and r['changes']==[])
+    for r,written,unchanged in [(b1,6,111),(b2,0,117)]:
+        stdout=j(P/(r['label']+'.stdout.log'))
+        ck('canonical builder invocation '+r['label'],r['argv']==['python','tools/build_native.py'])
+        ck('actual builder result '+r['label'],stdout==r['builderResult'] and [stdout[k] for k in ['written','unchanged','removed','crossVolumeCopies']]==[written,unchanged,0,0] and stdout['inventorySha256']==packet['files'][0]['after']['sha256'] and stdout['phase']=='published')
+        ck('117 actual generated outputs after '+r['label'],len(r['generatedInventoryAfter'])==117 and all(materialized[n]==v for n,v in r['generatedInventoryAfter'].items()))
+    ck('actual first six-write set',sorted(r['path'] for r in b1['changes'])==expectedgenerated and len(expectedgenerated)==6 and all(r==changed[r['path']] for r in b1['changes']))
+    ck('sequential builder receipts',b1['finishedAt']<b2['startedAt'] and b1['afterInventorySha256']==b2['beforeInventorySha256'])
+    ck('original failed preflight preserved',j(P/'preflight.json')['status']=='FAIL' and j(P/'preflight.json')['failure']=='inner capture unchanged')
+    ck('corrected preflight 42 checks retains protected hash',pre['status']=='PASS' and len(pre['checks'])==42 and all(r['pass'] for r in pre['checks']) and pre['protectedInnerCapture']['sha256']=='6152180c978bc7e12db2ba7f8bdbe458db3fc61105f24d70086ad89a3d0db619')
+    ck('wrong slice corroborated, not blessed',sha(detail[pos+1:pos+1512])=='974cd508529383d19bc9feeaa0d9d2014391e3c91ebea0906c3c5f3d3b83efd9' and sha(detail[pos+1:pos+1512])!=sha(detail[pos:pos+1511]))
+    initial=j(P/'registered/results.json'); rerun=j(P/'registered-moon-02/results.json')
+    selected=['native-runner-contract','r0017-transport','r0022-baseline-balance','rlgwo-docs-contract','real-sky-moon-projection-cache','real-sky-native-head-handoff','moon-tests-cjs','py-real-sky-initial_source_association_test','py-real-sky-moon_runtime_identity_test']
+    OUT['registeredVerdicts']={'initial':initial['verdict'],'affectedRerun':rerun['verdict']}
+    OUT['registeredCounts']={}
+    for name,d,plan,verdict in [('registered',initial,selected,'FAIL'),('registered-moon-02',rerun,['moon-tests-cjs'],'PASS')]:
+        ck('exact selected terminal population '+name,[c['name'] for c in d['commands']]==[c['name'] for c in d['plannedCommands']]==plan and len(set(plan))==len(plan))
+        ck('literal separate verdict '+name,d['status']==d['verdict']==verdict and d['setupErrors']==[] and d['sourceUnchanged'])
+        source=d['identity']['source']; ck('exact source overlay '+name,source['head']==BASE and source['tree']==TREE and {v['path']:v['sha256'] for v in source['workingChanges']}=={n:r['after']['sha256'] for n,r in changed.items()})
+        OUT['registeredCounts'][name]=[]
+        for c in d['commands']:
+            OUT['registeredCounts'][name].append({k:c[k] for k in ['name','status','exitCode','seconds','boundSeconds','counts']})
+            ck('terminal setup and bounds '+name+'/'+c['name'],c['execution']=={'state':'exited','returnCode':c['exitCode']} and c['setup']['status']=='READY' and 0<c['seconds']<c['boundSeconds'] and c['explicitExclusions']==[] and c['caseExclusions']==[] and all(v==[] for v in c['ledger'].values()))
+            ck('actual setup bytes '+name+'/'+c['name'],all(v['available'] and materialized[v['path']]['sha256']==v['sha256'] for v in c['setup']['files']))
+            raw=(P/name/c['log']).read_text()
+            fmt=c['output']['format']; counts=c['counts']
+            if fmt=='tap':
+                summary=summary_tap(raw); terminal=re.findall(r'^1\.\.(\d+)\s*$',raw,re.M)
+                ck('TAP terminal summary '+name+'/'+c['name'],summary==counts and terminal==[str(counts['tests'])])
+                if c['status']=='PASS':
+                    ok=re.findall(r'^ok (\d+) - (.*)$',raw,re.M)
+                    ck('TAP complete actual passing cases '+name+'/'+c['name'],len(ok)==counts['tests'] and [int(v[0]) for v in ok]==list(range(1,counts['tests']+1)) and not re.search(r'^not ok ',raw,re.M))
+            elif fmt.startswith('unittest'):
+                terminal=re.findall(r'^Ran (\d+) tests? in [^\n]+\n\nOK\s*$',raw,re.M)
+                expectedcount=counts.get('tests',counts.get('passCases')); actualok=re.findall(r'^test_.* \.\.\. ok$',raw,re.M)
+                ck('unittest actual complete cases '+name+'/'+c['name'],terminal==[str(expectedcount)] and len(actualok)==expectedcount)
+            elif fmt=='case-lines': ck('actual case lines '+name+'/'+c['name'],len(re.findall(r'^PASS ',raw,re.M))==counts['passCases'] and not re.search(r'^(?:FAIL|SKIP|TODO) ',raw,re.M))
+            elif fmt=='json-results':
+                results=json.loads(raw)['results'];ck('actual JSON result cases '+name+'/'+c['name'],len(results)==counts['passCases'] and all(v['result']=='PASS' for v in results))
+            elif fmt=='json-cases':
+                results=json.loads(raw);ck('actual JSON case object '+name+'/'+c['name'],results['allPassed'] and len(results['cases'])==counts['passCases'] and all(v['passed'] for v in results['cases']))
+            else: ck('known protocol '+name+'/'+c['name'],False,fmt)
+    ck('first batch exactly eight PASS and one Moon FAIL',collections.Counter(c['status'] for c in initial['commands'])=={'PASS':8,'FAIL':1} and initial['commands'][6]['counts']=={'tests':343,'pass':342,'fail':1,'cancelled':0,'skipped':0,'todo':0} and initial['commands'][6]['output']['status']=='INCOMPLETE')
+    mc=rerun['commands'][0]
+    ck('full Moon rerun exact 345 PASS under original 600 bound',mc['status']=='PASS' and mc['exitCode']==0 and mc['boundSeconds']==600 and mc['counts']=={'tests':345,'pass':345,'fail':0,'cancelled':0,'skipped':0,'todo':0})
+    ck('same entire Moon argv across failure and rerun',initial['commands'][6]['command']==mc['command'])
+    fixture=j(P/'quality-fixture-materialization.json')
+    for row in fixture['changes']:
+        n=row['path'];ck('exact existing fixture '+n,row['before'] is None and materialized[n]==row['after'] and ident_bytes(git('cat-file','blob',BASE+':'+n))==row['after'] and git('rev-parse',ROOTBASE+':'+n).decode().strip()==row['after']['gitBlob'])
+    failtap=(P/'registered/moon-tests-cjs.log').read_text(); passtap=(P/'registered-moon-02/moon-tests-cjs.log').read_text(); quality=(W/'moon/tests/quality.test.cjs').read_text()
+    qualitynames=re.findall(r"test\(['\"]([^'\"]+)['\"]",quality)
+    ck('first failure is missing retained RESULT top-level import',"ENOENT" in failtap and 'r114/RESULT.json' in failtap and 'not ok' in failtap and 'quality.test.cjs' in failtap)
+    ck('all three quality cases actually run on rerun',len(qualitynames)==3 and all(re.search(r'^ok \d+ - '+re.escape(n)+r'$',passtap,re.M) for n in qualitynames) and all(not re.search(r'^ok \d+ - '+re.escape(n)+r'$',failtap,re.M) for n in qualitynames))
+    OUT['qualityCases']=qualitynames
+    registry=j(W/'tests/regression-population.json'); ledger=ident(W/'tests/expected-failures.json')
+    ck('unchanged exact registry ledger runner',ident(W/'tests/regression-population.json')==pre['registry']['manifest'] and ledger==pre['registry']['ledger'] and ident(W/'tools/cp9/run_native_regressions.py')==pre['registry']['runner'])
+    for d in [initial,rerun]: ck('recorded registry/ledger match actual',d['population']['sha256']==pre['registry']['manifest']['sha256'] and d['ledger']['sha256']==ledger['sha256'] and d['identity']['runnerSha256']==pre['registry']['runner']['sha256'])
+    patterns=('tests/*.cjs','tests/*.js','tests/*.mjs','tests/*.py','tests/**/*.test.cjs','tests/**/*.test.mjs','tests/**/*_test.py','tests/**/*.cjs','moon/tests/*.test.cjs','moon/tests/*.py','tools/**/test_*.py')
+    found=sorted({p.relative_to(W).as_posix() for pat in patterns for p in W.glob(pat) if p.is_file()})
+    ck('independent complete 305 instrument census',found==pre['registry']['wholeTreeInstrumentPaths'] and len(found)==305)
+    ck('native 80 / modules 37 / exclusions 60',len(registry['nativeTestGlob'])==80 and sorted(registry['nativeTestGlob'])==sorted(p.relative_to(W).as_posix() for p in (W/'tests').glob('*.test.cjs')) and len(registry['modules'])==37 and len(registry['exclusions'])==60)
+    parsed=ast.parse((W/'tools/cp9/run_native_regressions.py').read_text()); named=next(ast.literal_eval(n.value) for n in parsed.body if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='NAMED' for t in n.targets))
+    ck('89 full plan definitions remain distinct from selected nine',2+len(named)+len(registry['commands'])==89)
+    ck('actual frozen V1 command',j(P/'verify-v1.json')['argv']==['python','tools/verify_v1.py'] and (P/'verify-v1.stdout.log').read_text()=='PASS: frozen V1 payload and anchored manifest\n')
+    ck('all five V1 payloads unchanged',len(final['v1Files'])==5 and all(materialized[n]==v==pre['baselineInventory'][n] for n,v in final['v1Files'].items()))
+    runtime=j(P/'runtime-identity.json'); lines=''.join(v['sha256']+'  '+n+'\n' for n,v in sorted(runtime['files'].items())).encode()
+    ck('complete runtime identity 142 files / 222258757 bytes',len(runtime['files'])==142 and sum(v['bytes'] for v in runtime['files'].values())==222258757 and sha(lines)==runtime['treeSha256']=='cb847121ec8d347be0891c5a894bc77c6ad469574531ac20abc9c65229cb9bee' and all(all(materialized[n][k]==v[k] for k in v) for n,v in runtime['files'].items()))
+    for label,num,js,tap in [('focused',97,'focused-run.json','focused-run.tap'),('supplemental',8,'independent-probes-run.json','independent-probes-run.tap')]:
+        sr=INTAKE/'moon-ownership-source-review'; rr=j(sr/js); tt=(sr/tap).read_text()
+        ck('retained independent '+label+' actual terminal evidence',rr['state']=='COMPLETE' and rr['exitCode']==0 and not rr['timedOut'] and rr['sourceUnchanged'] and rr['before']==rr['after'] and rr['elapsedSeconds']<rr['timeoutSeconds']==120 and summary_tap(tt)=={'tests':num,'pass':num,'fail':0,'cancelled':0,'skipped':0,'todo':0})
+    failure=j(P/'finalization-failure.json'); diagnostic=j(P/'index-metadata-diagnosis.json')
+    ck('original whole-index equality FAIL retained',failure['failure']=='owned git metadata unchanged' and any(not c['pass'] and c['name']=='owned git metadata unchanged' for c in failure['checks']))
+    ck('old-to-new index window as recorded',pre['metadata']['index']['sha256']==fixture['gitMetadataBefore']['index']['sha256']==fixture['gitMetadataAfter']['index']['sha256']==OLDINDEX and j(P/'registered-moon-02.json')['gitMetadataBefore']['index']['sha256']==j(P/'registered-moon-02.json')['gitMetadataAfter']['index']['sha256']==metadata_before['index']['sha256']==NEWINDEX)
+    raw=(Path(metadata_before['gitDir'])/'index').read_bytes(); retained=gzip.decompress((P/'index-metadata-observed.idx.gz').read_bytes())
+    ck('compressed observed index matches actual current bytes',raw==retained and len(raw)==3139481 and sha(raw)==NEWINDEX)
+    ck('raw index checksum',hashlib.sha1(raw[:-20]).digest()==raw[-20:])
+    sig,ver,count=struct.unpack('!4sII',raw[:12]); entries=[]; at=12
+    for i in range(count):
+        begin=at; mode=struct.unpack('!I',raw[at+24:at+28])[0]; blob=raw[at+40:at+60].hex(); flags=struct.unpack('!H',raw[at+60:at+62])[0]; at+=62; ext=0
+        if flags&0x4000: ext=struct.unpack('!H',raw[at:at+2])[0]; at+=2
+        pathstart=at; end=raw.index(b'\0',at); name=raw[at:end].decode(); at=begin+((end+1-begin+7)//8)*8
+        entries.append({'path':name,'mode':format(mode,'o'),'gitBlob':blob,'stage':(flags>>12)&3,'flags':flags,'extendedFlags':ext,'skipWorktree':bool(ext&0x4000),'start':begin,'end':at,'pathStart':pathstart})
+    baseentries={}
+    for line in git('ls-tree','-r','-z','--full-tree',BASE).split(b'\0'):
+        if line:
+            head,n=line.split(b'\t',1); mode,kind,blob=head.decode().split(' '); baseentries[n.decode()]={'mode':mode,'gitBlob':blob,'stage':0}
+    staged={e['path']:{k:e[k] for k in ('mode','gitBlob','stage')} for e in entries}
+    ck('all raw staged entries exactly 18320 base entries',sig==b'DIRC' and ver==3 and count==len(baseentries)==18320 and staged==baseentries)
+    ck('actual staged diff empty',git('diff','--cached','--name-only','--no-ext-diff','--no-textconv').strip()==b'')
+    fixturepaths={r['path'] for r in fixture['changes']}; observedfixture=[e for e in entries if e['path'] in fixturepaths]
+    ck('actual three fixture index entries corroborate diagnostic',observedfixture==diagnostic['fixtureIndexEntries'])
+    restored=bytearray(raw[:12])
+    for e in entries:
+        if e['path'] in fixturepaths:
+            item=bytearray(raw[e['start']:e['start']+60]);item.extend(struct.pack('!H',e['flags']|0x4000));item.extend(struct.pack('!H',e['extendedFlags']|0x4000));item.extend(e['path'].encode()+b'\0');item.extend(b'\0'*((-len(item))%8));restored.extend(item)
+        else: restored.extend(raw[e['start']:e['end']])
+    restored.extend(raw[at:-20]);restored.extend(hashlib.sha1(restored).digest()); restoration=ident_bytes(restored)
+    ck('three sparse flags alone still do not explain old index',restoration==diagnostic['priorSparseFlagsReconstructedInMemory'] and restoration['sha256']!=OLDINDEX and not diagnostic['reconstructingOnlyThreeSkipWorktreeFlagsMatchesExactPreflightIndex'])
+    for m in [pre['metadata'],fixture['gitMetadataBefore'],fixture['gitMetadataAfter'],diagnostic['before'],diagnostic['after']]: ck('HEAD/tree/pointer retained across recorded index window',all(m[k]==metadata_before[k] for k in ['head','tree','gitDir','HEAD','pointer']))
+    OUT['indexReceiving']={'rawIndexVersion':ver,'entryCount':count,'stagedEntriesExactlyBase':staged==baseentries,'observedIndex':ident_bytes(raw),'threeFlagsCounterfactual':restoration,'wholeAdmissionRawIndexEquality':'FAIL','cause':'UNKNOWN','wholeAdmissionRawIndexContinuity':'NOT PROVEN','repositoryIndexWritten':False}
+    ck('final scoped verifier 101 passing without erasing original',len(final['checks'])==101 and all(c['pass'] for c in final['checks']) and final['registeredVerdicts']=={'initialNineCommandBatch':'FAIL','affectedMoonRerun':'PASS'})
+    ck('all admission inputs still byte identical',inventory(P)==evidence_before)
+    ck('all candidate materialized files still byte identical',inventory(W)==materialized)
+    OUT['metadataAfter']=meta(); ck('review did not change candidate metadata',OUT['metadataAfter']==metadata_before)
+except Exception as exc:
+    OUT['instrumentException']={'type':type(exc).__name__,'message':str(exc),'traceback':traceback.format_exc()}
+finally:
+    OUT['finishedAt']=datetime.datetime.now(datetime.timezone.utc).isoformat(); OUT['passed']=sum(c['pass'] for c in OUT['checks']); OUT['failed']=sum(not c['pass'] for c in OUT['checks']); OUT['status']='PASS' if OUT['failed']==0 and 'instrumentException' not in OUT else 'INCOMPLETE' if 'instrumentException' in OUT else 'GAP'
+    target=HERE/'receiving-checks.json'
+    if target.exists(): raise RuntimeError('Do not overwrite a prior receipt')
+    target.write_text(json.dumps(OUT,indent=2)+'\n')
+    print(json.dumps({'status':OUT['status'],'passed':OUT['passed'],'failed':OUT['failed'],'instrumentException':OUT.get('instrumentException'),'failures':[r for r in OUT['checks'] if not r['pass']],'receipt':ident(target)}))

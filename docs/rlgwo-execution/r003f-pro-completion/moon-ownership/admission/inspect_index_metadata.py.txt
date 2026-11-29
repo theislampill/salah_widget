@@ -1,0 +1,59 @@
+"""Read-only sparse-index diagnosis; reconstructed bytes are evidence, never installed."""
+import gzip, hashlib, json, struct
+from admission_common import *
+
+pre=json.loads((OUT/'preflight-02.json').read_bytes())['metadata']
+before=metadata();path=Path(before['gitDir'])/'index';raw=path.read_bytes()
+guarded_assert(raw[:4]==b'DIRC','Unknown index signature')
+version,count=struct.unpack('>II',raw[4:12])
+guarded_assert(version in (2,3),'Unsupported diagnostic index version')
+guarded_assert(hashlib.sha1(raw[:-20]).digest()==raw[-20:],'Index checksum mismatch')
+entries=[];pos=12
+for _ in range(count):
+    start=pos;fields=struct.unpack('>10I',raw[pos:pos+40]);mode=fields[6]
+    oid=raw[pos+40:pos+60].hex();flags=struct.unpack('>H',raw[pos+60:pos+62])[0]
+    pos+=62;extended=0
+    if flags&0x4000:extended=struct.unpack('>H',raw[pos:pos+2])[0];pos+=2
+    end=raw.index(b'\0',pos);name=raw[pos:end].decode();pos=start+((end-start+1+7)//8)*8
+    entries.append({'path':name,'mode':f'{mode:06o}','gitBlob':oid,'stage':(flags>>12)&3,
+        'flags':flags,'extendedFlags':extended,'skipWorktree':bool(extended&0x4000),
+        'start':start,'end':pos,'pathStart':end-len(name.encode())})
+tree={}
+for row in git('ls-tree','-r','-z','--full-tree',BASE).split(b'\0'):
+    if not row:continue
+    metadata_bytes,name=row.split(b'\t',1);mode,kind,oid=metadata_bytes.decode().split()
+    tree[name.decode()]={'mode':mode,'gitBlob':oid,'stage':0}
+stage={e['path']:{k:e[k] for k in ['mode','gitBlob','stage']} for e in entries}
+differences_from_base=[{'path':name,'base':tree.get(name),'index':stage.get(name)}
+    for name in sorted(set(tree)|set(stage)) if tree.get(name)!=stage.get(name)]
+diagnosis=json.loads((OUT/'quality-fixture-diagnosis.json').read_bytes())
+fixtures={r['path'] for r in diagnosis['requiredFiles']}
+fixture_entries=[e for e in entries if e['path'] in fixtures]
+guarded_assert(len(fixture_entries)==3,'Missing fixture index entry')
+rebuilt=bytearray(raw[:12])
+for e in entries:
+    original=raw[e['start']:e['end']]
+    if e['path'] not in fixtures:rebuilt.extend(original);continue
+    flags=e['flags']|0x4000;extended=e['extendedFlags']|0x4000
+    body=raw[e['start']:e['start']+60]+struct.pack('>HH',flags,extended)+e['path'].encode()+b'\0'
+    body+=b'\0'*((-len(body))%8);rebuilt.extend(body)
+rebuilt.extend(raw[pos:-20]);rebuilt.extend(hashlib.sha1(rebuilt).digest())
+reconstructed=bytes(rebuilt)
+matches=ident_bytes(reconstructed)==pre['index']
+staged_diff=git('diff','--cached','--name-only',BASE).decode()
+after=metadata()
+result={'schema':'R003F/admission-index-metadata-diagnosis/1','at':now(),
+    'before':before,'after':after,'rawIndexVersion':version,'indexEntryCount':count,
+    'baseEntryCount':len(tree),'stagedEntryDifferences':differences_from_base,'stagedDiff':staged_diff,
+    'stagedEntriesExactlyBase':not differences_from_base and not staged_diff,
+    'fixtureIndexEntries':fixture_entries,
+    'canonicalStagedEntriesSha256':ident_bytes(json.dumps(stage,sort_keys=True,separators=(',',':')).encode())['sha256'],
+    'priorSparseFlagsReconstructedInMemory':ident_bytes(reconstructed),
+    'reconstructingOnlyThreeSkipWorktreeFlagsMatchesExactPreflightIndex':matches,
+    'repositoryIndexWritten':False,'metadataUnchangedDuringDiagnostic':before==after,
+    'cause':'Exactly the three materialized fixtures lost their skip-worktree flags; restoring only those flags and the index checksum in memory reproduces the full preflight index bytes.' if matches else 'Logical staged identity is measured; exact raw metadata transition remains only bounded, not fully reconstructed.'}
+guarded_assert(not differences_from_base and not staged_diff and before==after,'Staged content or diagnostic metadata mutation')
+(OUT/'index-metadata-observed.idx.gz').write_bytes(gzip.compress(raw,mtime=0))
+if matches:(OUT/'index-preflight-reconstructed.idx.gz').write_bytes(gzip.compress(reconstructed,mtime=0))
+write_json('index-metadata-diagnosis.json',result)
+print(json.dumps(result,indent=2))

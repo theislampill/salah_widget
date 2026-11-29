@@ -1,0 +1,36 @@
+"""Read-only diagnosis of the exact sparse-checkout fixture omission."""
+import json, re
+from admission_common import *
+CANONICAL='9ff1d891a7858e4a2b926625b7c84eb9af982ad3'
+DIR='docs/real-sky/evidence/r0021-terminal-20261018/r114/'
+data=git('show',BASE+':'+DIR+'RESULT.json'); fixture=json.loads(data)
+paths=[DIR+'RESULT.json']
+for spec in fixture['reference']['qualityImages'][:2]:
+    guarded_assert(Path(spec['file']).name==spec['file'],'Unexpected fixture reference path')
+    paths.append(DIR+spec['file'])
+guarded_assert(len(paths)==3 and len(set(paths))==3,'Expected RESULT plus two actual reference inputs')
+rows=[]
+for path in paths:
+    raw=git('show',BASE+':'+path); base_blob=git('rev-parse',BASE+':'+path).decode().strip()
+    current_blob=git('rev-parse',CANONICAL+':'+path).decode().strip()
+    root_path=Path('<successor-workspace>/salah_widget')/path
+    current=ident(root_path)
+    observed=ident_bytes(raw)
+    guarded_assert(observed['gitBlob']==base_blob==current_blob and observed==current,'Canonical fixture identity mismatch '+path)
+    rows.append({'path':path,'baseCommit':BASE,'canonicalCommit':CANONICAL,
+        'baseGitBlob':base_blob,'canonicalGitBlob':current_blob,'identity':observed,
+        'rootCheckoutIdentity':current,'presentBefore':(ROOT/path).exists()})
+test=(ROOT/'moon/tests/quality.test.cjs').read_text()
+names=re.findall(r"^test\('([^']+)'",test,re.M)
+log=(OUT/'registered/moon-tests-cjs.log').read_text()
+result={'schema':'R003F/moon-quality-sparse-fixture-diagnosis/1','at':now(),
+    'classification':'environment receiving: deliberately sparse checkout omits retained quality fixture; not a source-owner assertion failure',
+    'qualityInstrument':ident(ROOT/'moon/tests/quality.test.cjs'),'requiredFiles':rows,
+    'unregisteredDueToImportFailure':names,'declaredQualityCaseCount':len(names),
+    'fileLevelFailureCount':len(re.findall(r'^not ok \d+ - moon/tests/quality.test.cjs$',log,re.M)),
+    'actualTerminalCounts':next(c['counts'] for c in json.loads((OUT/'registered/results.json').read_bytes())['commands'] if c['name']=='moon-tests-cjs'),
+    'denominatorExplanation':'The three quality test declarations were never reached; Node emitted one file-level failure. The two-case net difference explains 343 versus the projected 345, which remains unproven until a complete rerun.',
+    'registrySetupLimitation':'The unchanged census checks instruments; the selected command input list does not enumerate these transitive retained data files. setupErrors=[] does not prove those files exist.',
+    'sourceUnchanged':json.loads((OUT/'registered/results.json').read_bytes())['sourceUnchanged']}
+write_json('quality-fixture-diagnosis.json',result)
+print(json.dumps(result,indent=2))

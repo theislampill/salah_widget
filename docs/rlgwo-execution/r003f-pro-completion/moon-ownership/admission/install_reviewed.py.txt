@@ -1,0 +1,55 @@
+"""Install the exact received source and narrow chained association in the owned tree."""
+import json, traceback
+from admission_common import *
+
+pre=json.loads((OUT/'preflight-02.json').read_bytes())
+record={'schema':'R003F/moon-ownership-source-installation/1','startedAt':now(),'status':'RUNNING'}
+try:
+    guarded_assert(pre['status']=='PASS','No passing mechanical preflight')
+    before=inventory(); meta=metadata()
+    guarded_assert(before==pre['baselineInventory'],'Worktree changed since preflight')
+    guarded_assert(meta==pre['metadata'],'Git metadata changed since preflight')
+    guarded_assert(ident(INTAKE/'moon-ownership-source-review.md')['sha256']==REVIEW_SHA,'Final review identity drift')
+    old=(ROOT/'moon/initial-source-association.json').read_bytes()
+    guarded_assert(ident_bytes(old)['sha256']==OLD_ASSOC,'Association preimage drift')
+    assoc=json.loads(old)
+    old_pairs=json.loads(old)['pairs']
+    rows=source_files()
+    for row in rows:
+        guarded_assert(ident(ROOT/row['path'])==row['before'],'Source preimage drift '+row['path'])
+        guarded_assert(ident(AUTHOR/row['path'])==row['after'],'Reviewed postimage drift '+row['path'])
+    assoc['predecessorAssociationSha256']=OLD_ASSOC
+    assoc['predecessorIndependentReviewSha256']=assoc['independentReviewSha256']
+    assoc['independentReviewSha256']=REVIEW_SHA
+    assoc['candidateBaseCommit']=BASE
+    detail=next(p for p in assoc['pairs'] if p['path']=='moon/src/moon-detail.mjs')
+    detail['currentSha256']=rows[0]['after']['sha256']
+    detail['reason']='Only startMoonDetail changes: retained projection/cache/preview and selected composition staging plus exact-selection output custody, shared entered-effect exclusion, and fenced publication metadata. Receiver derivation does not call it; prefixSurface, boxSurface, sampleField and every helper outside startMoonDetail retain original bytes. The inner captureComposition retains its predecessor-reviewed bytes.'
+    assoc['independentReviewScope']='Independent final exact four-file Moon ownership source review: selected output custody, controlled withdrawal/retirement, entered-effect exclusion and publication metadata fencing; protected native compose/capture and numerical helpers unchanged. The unchanged derivation helpers and earlier engine/digest pairs retain predecessor custody. Generated delivery, consumer pins, actual A2 integration, native timing, visual qualification and owner acceptance require separate evidence.'
+    guarded_assert(assoc['pairs'][1:]==old_pairs[1:],'Other protected source pairs changed')
+    guarded_assert(assoc['initialManifestSha256']==MANIFEST_SHA,'Initial manifest ancestry changed')
+    candidate=(json.dumps(assoc,indent=2)+'\n').encode()
+    new_sha=ident_bytes(candidate)['sha256']
+    prospective=OUT/'prospective-association.json'
+    guarded_assert(not prospective.exists(),'Prospective association already exists')
+    prospective.write_bytes(candidate)
+    builder_path=ROOT/'tools/build_moon.py'; builder=builder_path.read_bytes()
+    old_literal=("INITIAL_SOURCE_ASSOCIATION_SHA256='"+OLD_ASSOC+"'").encode()
+    new_literal=("INITIAL_SOURCE_ASSOCIATION_SHA256='"+new_sha+"'").encode()
+    guarded_assert(builder.count(old_literal)==1,'Association builder literal occurrence')
+    for row in rows:(ROOT/row['path']).write_bytes((AUTHOR/row['path']).read_bytes())
+    (ROOT/'moon/initial-source-association.json').write_bytes(candidate)
+    builder_path.write_bytes(builder.replace(old_literal,new_literal))
+    after=inventory(); changes=differences(before,after)
+    expected={r['path'] for r in rows}|{'moon/initial-source-association.json','tools/build_moon.py'}
+    guarded_assert({c['path'] for c in changes}==expected,'Installation scope mismatch')
+    guarded_assert(metadata()==meta,'Git metadata mutation')
+    record.update(status='PASS',association=ident_bytes(candidate),associationData=assoc,
+        exactReview=ident(INTAKE/'moon-ownership-source-review.md'),changes=changes,
+        sourcePostimagesExact=all(ident(ROOT/r['path'])==r['after'] for r in rows),
+        metadataBefore=meta,metadataAfter=metadata(),finishedAt=now())
+except BaseException as e:
+    record.update(status='FAIL',failure=str(e),traceback=traceback.format_exc(),finishedAt=now())
+    write_json('installation.json',record);raise
+write_json('installation.json',record)
+print(json.dumps({'status':record['status'],'changedFiles':len(changes),'association':record['association']},indent=2))

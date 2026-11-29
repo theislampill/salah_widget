@@ -1,0 +1,250 @@
+"""Close the bounded admission from actual terminal receipts, without publishing."""
+import importlib.util, json, re, shutil, sys, traceback
+from admission_common import *
+
+pre=json.loads((OUT/'preflight-02.json').read_bytes())
+installed=json.loads((OUT/'installation.json').read_bytes())
+pins=json.loads((OUT/'pin-admission.json').read_bytes())
+runs={name:json.loads((OUT/(name+'.json')).read_bytes())
+      for name in ['build-01','build-02','registered-controls','verify-v1']}
+registered=json.loads((OUT/'registered/results.json').read_bytes())
+checks=[]
+def check(name,value,detail=None):
+    checks.append({'name':name,'pass':bool(value),'detail':detail})
+    guarded_assert(value,name)
+
+def module(name,path):
+    spec=importlib.util.spec_from_file_location(name,path)
+    mod=importlib.util.module_from_spec(spec);spec.loader.exec_module(mod);return mod
+
+def identity_table(rows,side):
+    lines=['| Path | Bytes | SHA-256 | Git blob |','| --- | ---: | --- | --- |']
+    for row in rows:
+        x=row[side]
+        lines.append(f"| `{row['path']}` | {x['bytes']:,} | `{x['sha256']}` | `{x['gitBlob']}` |")
+    return '\n'.join(lines)
+
+try:
+    check('passing preflight/installation/pins',all(x['status']=='PASS' for x in [pre,installed,pins]))
+    for name,run in runs.items():
+        check(name+' terminal',run['exitCode']==0 and not run['timedOut'] and run['admissionInstrumentStatus']=='PASS')
+        check(name+' source and metadata unchanged',run['sourceUnchanged'] and run['gitMetadataUnchanged'])
+        check(name+' process group reaped',run['cleanup']==[],{'pidNamespaceLocal':run['pid'],'finishedAt':run['finishedAt']})
+    check('registered exact terminal verdict',registered['verdict']=='PASS')
+    check('registered source unchanged',registered['sourceUnchanged'] is True)
+    check('registered setup errors empty',registered['setupErrors']==[])
+    check('all nine selected terminal commands',len(registered['commands'])==9 and {c['name'] for c in registered['commands']}==set(SELECTED))
+    for row in registered['commands']:
+        check('registered command '+row['name'],row['status']=='PASS' and row['exitCode']==0 and row['execution']['state']=='exited')
+        check('no omitted/failing cases '+row['name'],all(row['counts'].get(k,0)==0 for k in ['fail','failCases','cancelled','skipped','todo','notExecutedCases']))
+    moon=next(c for c in registered['commands'] if c['name']=='moon-tests-cjs')
+    check('Moon complete TAP and unchanged bound',moon['counts']['tests']==moon['counts']['pass'] and moon['boundSeconds']==600)
+    check('second builder zero writes/removals',tuple(runs['build-02']['builderResult'][k] for k in ['written','removed','unchanged'])==(0,0,117))
+    check('second builder byte identity',runs['build-02']['entireWorktreeUnchanged'] and runs['build-02']['changes']==[])
+    before=pre['baselineInventory']; after=inventory(); changes=differences(before,after)
+    generated=generated_paths(); changed_generated={c['path'] for c in runs['build-01']['changes']}
+    expected={r['path'] for r in source_files()}|{'moon/initial-source-association.json','tools/build_moon.py'}|set(PINS)|changed_generated
+    check('exact owned final overlay',{c['path'] for c in changes}==expected)
+    check('no file creation or deletion',set(before)==set(after))
+    check('no final canonical staging',not list(ROOT.glob('salah-generated-*')))
+    check('owned git metadata unchanged',metadata()==pre['metadata'])
+    status=git('status','--porcelain=v1','--untracked-files=all').decode()
+    changed_git=set(git('diff','--name-only','HEAD').decode().splitlines())
+    check('git diff scope exact',changed_git==expected and not git('ls-files','--others','--exclude-standard').strip())
+    for row in source_files():check('exact reviewed postimage '+row['path'],after[row['path']]==row['after'])
+    for path,expected_id in pre['frozenInputs'].items():check('frozen input unchanged '+path,ident(INTAKE/path)==expected_id)
+    assoc_bytes=(ROOT/'moon/initial-source-association.json').read_bytes();assoc=json.loads(assoc_bytes)
+    old=json.loads((OUT/'predecessor-association.json').read_bytes())
+    assoc_sha=ident_bytes(assoc_bytes)['sha256']
+    check('full predecessor bytes retained',ident(OUT/'predecessor-association.json')=={k:pre['predecessorAssociation'][k] for k in ['bytes','sha256','gitBlob']})
+    check('association exact prepared bytes',assoc_bytes==(OUT/'prospective-association.json').read_bytes())
+    check('association review and ancestry',assoc['independentReviewSha256']==REVIEW_SHA and assoc['predecessorAssociationSha256']==OLD_ASSOC and assoc['predecessorIndependentReviewSha256']==old['independentReviewSha256'] and assoc['candidateBaseCommit']==BASE)
+    check('immutable manifest preserved',after['moon/initial-manifest.json']==before['moon/initial-manifest.json'] and after['moon/initial-manifest.json']['sha256']==MANIFEST_SHA)
+    check('other two source associations unchanged',assoc['pairs'][1:]==old['pairs'][1:])
+    old_builder=(OUT/'preimages/tools/build_moon.py').read_bytes();new_builder=(ROOT/'tools/build_moon.py').read_bytes()
+    check('builder only one association literal',new_builder==old_builder.replace(OLD_ASSOC.encode(),assoc_sha.encode()) and old_builder.count(OLD_ASSOC.encode())==1)
+    for path in PINS:
+        current=(ROOT/path).read_text()
+        for b in reversed([b for b in pins['bindings'] if b['path']==path]):current=current.replace(b['new'],b['old'])
+        check('consumer predicates/history unchanged '+path,current==(OUT/'preimages'/path).read_text())
+    native=(ROOT/'moon/src/moon-native.mjs').read_bytes();oldnative=(OUT/'preimages/moon/src/moon-native.mjs').read_bytes()
+    spans=[]
+    for name,start,length,want in [('native compose',33275,185,'65dddfd988a4bd0d9e1f4f5ba7e1c9b065212dccffee53f74a7cbb45cc7a703f'),
+        ('native capture',33462,3850,'6ff362b6ef00b6c7837699619ba580147c249b2ba6fa531d9baad88c4cf6bc7a')]:
+        body=native[start:start+length]
+        check(name+' bytes unchanged',body==oldnative[start:start+length] and ident_bytes(body)['sha256']==want)
+        spans.append({'name':name,'startByte':start,**ident_bytes(body)})
+    detail=(ROOT/'moon/src/moon-detail.mjs').read_bytes();olddetail=(OUT/'preimages/moon/src/moon-detail.mjs').read_bytes()
+    capture_start=b' function captureComposition(';capture_end=b' // A new valid selection can reuse a frame wrapper'
+    cb=detail[detail.index(capture_start):detail.index(capture_end)]
+    check('inner capture protected digest',len(cb)==1511 and ident_bytes(cb)['sha256']=='6152180c978bc7e12db2ba7f8bdbe458db3fc61105f24d70086ad89a3d0db619')
+    check('numerical prefix/suffix unchanged',detail.split(b'function startMoonDetail(')[0]==olddetail.split(b'function startMoonDetail(')[0] and detail.split(b'function projectSurfaceCodes(')[1]==olddetail.split(b'function projectSurfaceCodes(')[1])
+    gen=json.loads((ROOT/'GENERATED.json').read_bytes());build=json.loads((ROOT/'moon/BUILD.json').read_bytes())
+    check('generated complete identity inventory',gen['fileCount']==len(gen['files'])==116 and gen['byteCount']==sum(r['bytes'] for r in gen['files'].values()) and all({k:after[p][k] for k in ['bytes','sha256']}==r for p,r in gen['files'].items()))
+    check('Moon build manifest custody',build['initialSourceAssociationSha256']==assoc_sha and build['source']['moon/initial-source-association.json']==assoc_sha and all(build['source'][p]==after[p]['sha256'] for p in ['moon/src/moon-detail.mjs','moon/src/moon-native.mjs']) and build['workerSha256']==after['moon/moon-worker.js']['sha256'] and build['hostSha256']==after['moon/moon-host.js']['sha256'])
+    sys.path.insert(0,str(ROOT/'tools'))
+    moon_builder=module('final_admission_moon_builder',ROOT/'tools/build_moon.py')
+    check('final actual source association guard',moon_builder.validate_initial_sources(ROOT,json.loads((ROOT/'moon/initial-manifest.json').read_bytes()))==assoc_sha)
+    runner=module('final_admission_runner',ROOT/'tools/cp9/run_native_regressions.py')
+    manifest,errors=runner.load_population(ROOT);full=runner.build_plan(ROOT,None,OUT/'registered',manifest)
+    errors+=runner.census(ROOT,full,manifest)
+    paths=sorted({p.relative_to(ROOT).as_posix() for pattern in runner.CENSUS_PATTERNS for p in ROOT.glob(pattern) if p.is_file()})
+    check('final whole-tree census unchanged',errors==[] and paths==pre['registry']['wholeTreeInstrumentPaths'])
+    check('registry/expected-failure ledger unchanged',after['tests/regression-population.json']==before['tests/regression-population.json'] and after['tests/expected-failures.json']==before['tests/expected-failures.json'])
+    runtime=module('final_admission_runtime_identity',ROOT/'tools/cp9/runtime_identity.py').runtime_identity(ROOT)
+    write_json('runtime-identity.json',runtime)
+    v1={p:after[p] for p in sorted(after) if p.startswith('v1/')}
+    check('all frozen V1 bytes unchanged',v1=={p:before[p] for p in v1})
+    check('V1 actual terminal',(OUT/'verify-v1.stdout.log').read_text()=='PASS: frozen V1 payload and anchored manifest\n')
+    nongenerated=sorted(expected-generated)
+    patch=git('diff','--binary','--no-ext-diff','--',*nongenerated)
+    (OUT/'source-and-pin.patch').write_bytes(patch)
+    inv={'schema':'R003F/moon-ownership-admission-inventory/1','base':BASE,'baseTree':TREE,
+        'materializedBefore':len(before),'materializedAfter':len(after),'changed':len(changes),
+        'unchanged':len(after)-len(changes),'changes':changes,'finalInventory':after,
+        'generatedChanges':sorted(changed_generated),'authoredAndPinChanges':nongenerated}
+    write_json('file-inventory.json',inv)
+    final={'schema':'R003F/moon-ownership-admission-final/1','status':'PASS','finishedAt':now(),
+        'scope':'Exact reviewed source plus chained association, canonical generated outputs and selected local controls; independent root receiving/publication/full hosted/combined/native/owner gates remain.',
+        'checks':checks,'gitMetadata':metadata(),'gitStatus':status,'sourceReviewFullRead':pre['fullReadConfirmation'],
+        'association':ident_bytes(assoc_bytes),'initialManifest':after['moon/initial-manifest.json'],
+        'protectedNativeSpans':spans,'protectedInnerCapture':ident_bytes(cb),
+        'generatedInventoryCountIncludingInventory':len(generated),'generatedByteCountExcludingInventory':gen['byteCount'],
+        'registeredVerdict':registered['verdict'],'registeredSetupErrors':registered['setupErrors'],
+        'registeredSourceUnchanged':registered['sourceUnchanged'],'registry':{k:pre['registry'][k] for k in ['wholeTreeInstrumentCount','registeredGlobCount','fullCommandCount','moduleCount','exclusionCount']},
+        'registeredCounts':[{k:r[k] for k in ['name','command','status','exitCode','counts','seconds','boundSeconds']} for r in registered['commands']],
+        'runtimeIdentity':{'treeSha256':runtime['treeSha256'],'files':len(runtime['files']),'bytes':sum(x['bytes'] for x in runtime['files'].values())},
+        'v1Files':v1,'ownedOverlayFiles':len(changes),'processesStopped':True,
+        'temporaryEvidenceFiles':[p.relative_to(OUT).as_posix() for p in sorted(OUT.rglob('*')) if p.is_file() and '/tmp/' in str(p)],
+        'diskFreeBytes':{str(p):shutil.disk_usage(p).free for p in [ROOT,OUT]}}
+    write_json('final-verification.json',final)
+except BaseException as e:
+    write_json('finalization-failure.json',{'at':now(),'failure':str(e),'checks':checks,'traceback':traceback.format_exc()});raise
+
+commands='\n'.join(f"| `{r['name']}` | {r['exitCode']} | **{r['status']}** | `{json.dumps(r['counts'],separators=(',',':'))}` | {r['seconds']:.3f} | {r['boundSeconds']} |" for r in registered['commands'])
+pin_rows='\n'.join(f"| `{b['path']}` / {b['role']} | `{b['oldSha256']}` | `{b['newSha256']}` |" for b in pins['bindings'])
+build_rows='\n'.join(f"| `{name}` | {r['exitCode']} | {r['elapsedSeconds']:.3f} | {r['builderResult']['written']} | {r['builderResult']['unchanged']} | {r['builderResult']['removed']} | {r['builderResult']['crossVolumeCopies']} |" for name,r in runs.items() if name.startswith('build-'))
+argv=' '.join(runs['registered-controls']['argv'])
+report=f'''# R003F #140 — Moon source/generated admission
+
+Report state: **FINAL**. Disposition: **PASS for this exact source, association, generated-output and selected-local-control subject.** Root's independent composed receiving, publication and fresh full hosted qualification remain separate. This is not native, visual, combined A2, owner, release or whole-RLGWO acceptance.
+
+## 1. Authority, complete review and exact base
+
+Worker: `/root/moon_ownership_admission`; root is the sole controller and publication owner. This ordinary source/build cell used the already owned sparse worktree `{ROOT}`. Its HEAD remained `{BASE}`, tree `{TREE}`. Root's later publication in its separate checkout did not alter this admission base; no fast-forward/reset, git index/ref/commit/push or external publication was performed here.
+
+I read the **complete 152-line FINAL source review**, 21,354 bytes, SHA-256 `{REVIEW_SHA}`, including its source-only conclusion and all limitations. Its final identity was mechanically verified before installation and again at finalization. I also read the complete v2 plan/bindings, author report/packet, AGENTS, real-sky integration, retained DAG and Moon qualification, and the relevant ISM-MOON-013 entry. Original N001/N002 PARTIAL and N003 BLOCKED obligations remain untouched.
+
+The immutable authored packet is 10,351 bytes, SHA-256 `e8d8ef338fc76911c7088a2353add4a1637a12c4042c28cdd7e609ed6b13fdf4`; its report is 14,854 bytes, `7e4c64fb86c5c50c801d42eba53432b93a5e5b609b23dcedd47511ad2b72628f`; its exact four-file patch is 50,875 bytes, `e5a69bcdb8ce1f7c533136cb724d2db0ef0402830355f8b8a82b1cbcc0152591`. The accepted plan is 49,454 bytes, `badc6805f196962bef10832b1535ec23240b53535f0d0f82b3800609c7980741`, with 15,942-byte bindings `4c0c6d4d309752518c2fad27f45daf6268a8dc9793a3713bb79eb2af5243e407`.
+
+Author Smoke A (46), retained RED/GREEN controls, independent focused reproduction (97) and supplemental probes (8) are received earlier source evidence. I did not repeat a separate focused command. The requested complete registered Moon command below necessarily includes the two reviewed instruments.
+
+## 2. Preflight and preserved abnormality
+
+The first receiving preflight stopped before product writes: its 1,511-byte inner-capture slice began at `function`, one byte after the independent review's ` function` delimiter. Full source identities, native spans and numerical helper regions already matched. `ANDON-01.md`, original `preflight.py`/`preflight.json`, and `span-diagnostic.json` preserve the failure, traceback, exact wrong/correct slices and the diagnosis. Root was informed before correction.
+
+The expected protected hash was retained. The sibling `preflight-02.py` corrected only that leading-space boundary and used a fresh receipt path. It passed **42 mechanical checks**: reviewed preimages/postimages, source association and its builder literal, immutable manifest, baseline generated inventory, literal consumer inputs, full census and selected-command setup. This was a receiving-instrument correction, with no product or assertion relaxation. No builder/test failure, timeout or source mutation during a check occurred afterward.
+
+Rulings: use root's existing isolated worktree and evidence directory instead of a new generic skill workspace; retain the already accepted RED/GREEN/source-review evidence rather than rerunning it; preserve the worktree and artifacts for root instead of deleting or committing them. Those rulings follow the explicit bounded commission. The executing-plans, systematic-debugging and verification-before-completion skills guided execution and evidence checks without creating a new permission or controller loop.
+
+## 3. Chained source association and protected scope
+
+New `moon/initial-source-association.json`: **{len(assoc_bytes):,} bytes**, SHA-256 `{assoc_sha}`, Git blob `{ident_bytes(assoc_bytes)['gitBlob']}`. The exact same digest is the sole changed literal in `tools/build_moon.py`.
+
+- Independent review: `{REVIEW_SHA}`.
+- Predecessor association: `{OLD_ASSOC}`; complete predecessor bytes are retained unchanged in `predecessor-association.json` and `preimages/moon/initial-source-association.json`.
+- Predecessor review: `fd1c4bc36238bf3f20f115e9db75f5f68f6a1137e88431249b75ed234beb18d4`.
+- Actual candidate base: `{BASE}`.
+- Immutable initial manifest: `{MANIFEST_SHA}`.
+
+Only the detail pair's current digest and explanatory reason changed. Its original derivation digest is retained. Both complete engine and asset-digest pairs, the production baseline, original scope and initial-manifest identity remain unchanged. The new reason is limited to `startMoonDetail` exact-selection custody, entered-effect exclusion and metadata fencing; the numerical helpers and inner capture remain protected. Historical chain bytes were preserved rather than rewritten.
+
+The native source differs from its complete preimage only by the three reviewed forwarding methods. The compose wrapper is still the original 185 bytes at offset 33,275, SHA-256 `65dddfd988a4bd0d9e1f4f5ba7e1c9b065212dccffee53f74a7cbb45cc7a703f`; native capture is the original 3,850 bytes at 33,462, `6ff362b6ef00b6c7837699619ba580147c249b2ba6fa531d9baad88c4cf6bc7a`. Inner capture is exactly 1,511 bytes, `6152180c978bc7e12db2ba7f8bdbe458db3fc61105f24d70086ad89a3d0db619`. Prefix before `startMoonDetail` and suffix beginning `projectSurfaceCodes` are byte-identical. All four installed source/test files exactly equal the reviewed postimages.
+
+## 4. Exact before/after file inventory
+
+There are **{len(changes)} modified tracked files**, no created/deleted product path, no untracked product file, and **{len(after)-len(changes)} unchanged materialized files** out of {len(after)}. `file-inventory.json` supplies the complete final 1,233-file inventory as well as every before/after byte count, SHA-256 and Git blob below. The baseline complete inventory is in `preflight-02.json`. `source-and-pin.patch` contains the complete nine-file authored/association/literal-pin delta; generated files remain in the owned worktree and are bound by hashes rather than duplicated as large evidence copies.
+
+### Preimages
+
+{identity_table(changes,'before')}
+
+### Postimages
+
+{identity_table(changes,'after')}
+
+## 5. Canonical generation and pin admission
+
+Both runs used the exact canonical argv `python tools/build_native.py`, sequentially in the owned tree, with a finite 180-second outer bound each. Raw stdout/stderr and terminal/process-group receipts are `build-01.*` and `build-02.*`. No generated output was hand edited. Canonical temporary staging stayed inside the owned `/tmp` worktree and was removed by the publisher; no cross-volume copy was needed.
+
+| Run | Exit | Seconds | Written | Unchanged | Removed | Cross-volume copies |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+{build_rows}
+
+The first build actually changed `GENERATED.json`, `index.html`, `moon/BUILD.json`, `moon/moon-host.js`, `moon/moon-worker.js`, and `offline.html`. The set was derived from before/after inventories and matched the builder's six-write result. The second run changed no byte anywhere in the worktree. `GENERATED.json` lists 116 outputs / {gen['byteCount']:,} bytes; the builder's 117 includes the inventory itself. Generated inventory SHA-256 is `{after['GENERATED.json']['sha256']}`. The new generated index is `{after['index.html']['sha256']}`.
+
+The three permitted consumer files received exactly four digest-literal substitutions. Their predicates, comments and all retained history remain byte-identical after reversing those substitutions. The complete generated index outside the two Moon script bodies is byte-identical to the base. Neither first-paint nor delegated native-body/eligibility bytes changed.
+
+| Consumer / role | Previous literal | New literal |
+| --- | --- | --- |
+{pin_rows}
+
+Final association validation used the actual unmodified `validate_initial_sources` predicate. `moon/BUILD.json` agrees with the new association, both reviewed source owners and generated host/worker identities. The regression registry and expected-failure ledger were unchanged.
+
+## 6. Actual registered local controls
+
+Literal runner verdict: **`{registered['verdict']}`**. Runner exit **0**, `setupErrors: []`, `sourceUnchanged: true`. All nine selected commands have exactly one terminal record; every child exited 0. No failure, skipped/cancelled/TODO or unexecuted case was admitted as a pass. Raw counts below preserve each command's real protocol; they are correlated controls, not independent reviewers or native trials.
+
+```sh
+{argv}
+```
+
+The runner used its existing 180-second default per command and the unchanged **600-second** registry bound for `moon-tests-cjs`; the process-group wrapper's outer batch bound was 2,100 seconds. Its source environment cleared `SALAH_MOON_SOURCE_DIR`, `SALAH_MOON_HOST_FIXTURE` and `NODE_OPTIONS`; actual worktree owners were used. No browser, server, native application, installation or provider request was launched.
+
+| Registered command | Exit | Verdict | Raw counts | Seconds | Bound seconds |
+| --- | ---: | --- | --- | ---: | ---: |
+{commands}
+
+The actual complete Moon TAP denominator is **{moon['counts']['tests']} tests / {moon['counts']['pass']} pass / {moon['counts']['fail']} fail / {moon['counts']['cancelled']} cancelled / {moon['counts']['skipped']} skipped / {moon['counts']['todo']} TODO**. It was derived from the terminal registered receipt, not assumed from the prior 294-case result. Native-script admission is exercised through the actual registered `r0017-transport` command; `native-script-contract.js` is an imported module, not an invented standalone command.
+
+The unmodified whole-tree census covers **305 instrument-shaped paths**, with **80 registered native-glob members**, **37 modules**, **60 exclusions**, and **89 full-plan command definitions**. This invocation selected only the nine named commands. Initial and final census results agree and have zero setupErrors; no sparse missing path was fabricated or waived. The selected command setups, including required historical Git blobs, were READY before installation. Full local/hosted population qualification was not run or claimed here.
+
+All raw logs and the complete classified receipt are under `registered/`. The wrapper separately confirmed the entire worktree and owned Git metadata stayed unchanged during the registered run and V1 check. Its recorded process-group probes found no surviving descendants; all command parents were waited/reaped normally, with no cleanup signal required.
+
+## 7. V1, runtime identity and limits
+
+Exact argv `python tools/verify_v1.py` exited 0 and printed:
+
+```text
+{(OUT/'verify-v1.stdout.log').read_text().rstrip()}
+```
+
+Every materialized `v1/` byte is identical to preflight, including its anchored manifest. This is frozen-payload verification, not deployed Pages readback.
+
+The repository's actual `tools/cp9/runtime_identity.py` function produced tree SHA-256 **`{runtime['treeSha256']}`**, covering {len(runtime['files'])} runtime-identity paths / {sum(x['bytes'] for x in runtime['files'].values()):,} bytes. The complete inventory is `runtime-identity.json`. Identity binds the candidate; it does not qualify appearance, timing or delivery.
+
+No new native/visual evidence was acquired. Physical fidelity, experiential fidelity/transitions, actual A2 adapters/combined support recovery, native timing/resource teardown, G-F gates, owner acceptance and whole-RLGWO completion remain outside this local admission. Source controlled reentry does not make DOM mutation atomic or establish native liveness. Root must independently receive this composed subject, publish the exact reviewed bytes, and run fresh full hosted qualification; subsequent A2/combined/native/owner acceptance remains separately owned.
+
+## 8. Resource disposition and evidence custody
+
+The owned worktree is retained at `{ROOT}` with exactly the 15-file overlay above on the assigned base, ready for root packaging. It is intentionally not reset, removed or committed. No process, builder staging directory, browser/server or native resource remains active. Test temporary evidence stays inside the receipt tree; its exact retained file list is in `final-verification.json`.
+
+The complete predecessor association, original failed preflight, corrected preflight, Andon/diagnostic, source installation, prospective association, four literal rebindings, both canonical build outputs/receipts, registered raw logs/results, V1 result, runtime identity, final verification and source/pin patch are retained here. `packet-bindings.json` binds this report and the full evidence inventory. The only root-checkout write by this worker is the specifically authorized `RESOURCES-moon-ownership-admission.md`; no root product/document/controller file was edited.
+
+**Final disposition: PASS at the stated local source/generated admission scope, pending root's independent composed receiving.**
+'''
+(OUT/'REPORT.md').write_text(report,encoding='utf-8')
+resource=Path('<successor-workspace>/salah_widget/.IMPLEMENTAUDIT/runs/r003f-successor-lyLj3s/RESOURCES-moon-ownership-admission.md')
+resource_text=resource.read_text().replace('Report state: PARTIAL','Report state: FINAL — exact owned overlay retained for root')
+resource_text+='\n## Final disposition\n\nReport '+str(OUT/'REPORT.md')+' SHA-256 '+ident(OUT/'REPORT.md')['sha256']+'. Registered literal verdict PASS, nine terminal commands, Moon '+str(moon['counts']['tests'])+'/'+str(moon['counts']['pass'])+', zero failures/skips/cancel/TODO. Whole-tree census 305, setupErrors [], sourceUnchanged true. Canonical builds 6 written/111 unchanged/0 removed then 0/117/0. V1 exit 0. Exact owned overlay: '+str(len(changes))+' modified tracked files; no untracked product file, no staging residue; all invoked process groups stopped/reaped normally. Worktree remains at '+BASE+' for root packaging. No root product/docs/index/ref/controller mutation by this worker.\n\n'+''.join('- '+c['path']+'\n' for c in changes)
+resource.write_text(resource_text)
+evidence={p.relative_to(OUT).as_posix():ident(p) for p in sorted(OUT.rglob('*')) if p.is_file() and p.name!='packet-bindings.json'}
+packet={'schema':'R003F/moon-ownership-generated-admission-packet/1','state':'FINAL_LOCAL_ADMISSION_PENDING_INDEPENDENT_ROOT_RECEIVING',
+    'createdAt':now(),'base':BASE,'baseTree':TREE,'worktree':str(ROOT),'sourceReview':ident(INTAKE/'moon-ownership-source-review.md'),
+    'report':ident(OUT/'REPORT.md'),'association':ident(ROOT/'moon/initial-source-association.json'),
+    'files':changes,'evidence':evidence,'resourceRecord':{'path':str(resource),**ident(resource)},
+    'registeredVerdict':registered['verdict'],'nativeQualification':False,'ownerAccepted':False,'published':False}
+write_json('packet-bindings.json',packet)
+print(json.dumps({'status':'PASS','checks':len(checks),'report':ident(OUT/'REPORT.md'),
+    'packetBindings':ident(OUT/'packet-bindings.json'),'changedFiles':len(changes),'moonCounts':moon['counts'],
+    'registeredVerdict':registered['verdict'],'runtimeTreeSha256':runtime['treeSha256'],'evidenceFiles':len(evidence)},indent=2))

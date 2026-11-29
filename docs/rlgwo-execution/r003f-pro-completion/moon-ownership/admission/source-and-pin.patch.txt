@@ -1,0 +1,955 @@
+diff --git a/moon/initial-source-association.json b/moon/initial-source-association.json
+index 4d268b91..9214dea4 100644
+--- a/moon/initial-source-association.json
++++ b/moon/initial-source-association.json
+@@ -1,14 +1,14 @@
+ {
+   "schema": "moon-initial-source-association/1",
+   "initialManifestSha256": "f1184150163bb992279fe7a4f031917cd71d8558b2951b1997bf8dd67a3705f5",
+-  "independentReviewSha256": "fd1c4bc36238bf3f20f115e9db75f5f68f6a1137e88431249b75ed234beb18d4",
++  "independentReviewSha256": "d895a14ec691cb9c100a736596c05fcf327bac8f24d5a8237322f9be17036270",
+   "scope": "Retained receiver custody only. Original derivation and compact numerical approximation are unchanged; current rendering, timing and full composition require separate qualification.",
+   "pairs": [
+     {
+       "path": "moon/src/moon-detail.mjs",
+       "originalSha256": "3cfa1498918706adf21a5f8462f27f9919bed9402f179b03ae3e932500c5cba0",
+-      "currentSha256": "ba6ac7883ead37163cfb5fe8ab5619469b710ae7384b8cdac609b98cc7c9239d",
+-      "reason": "Only startMoonDetail changes: retained projection/cache/preview behavior plus selected composition staging and per-effect parent guards. Receiver derivation does not call it; prefixSurface, boxSurface, sampleField and every helper outside startMoonDetail retain original bytes."
++      "currentSha256": "721a654f8386a730679fcdb84dd86f67a777cd739725a4040e212a5f3ea212c2",
++      "reason": "Only startMoonDetail changes: retained projection/cache/preview and selected composition staging plus exact-selection output custody, shared entered-effect exclusion, and fenced publication metadata. Receiver derivation does not call it; prefixSurface, boxSurface, sampleField and every helper outside startMoonDetail retain original bytes. The inner captureComposition retains its predecessor-reviewed bytes."
+     },
+     {
+       "path": "moon/src/moon-engine.mjs",
+@@ -23,9 +23,9 @@
+       "reason": "Two direct-word-access substitutions retain SHA-256 arithmetic, input bounds and every identity check. Receiver derivation uses this helper only to verify asset identities; its output contract is checked against independent SHA vectors and OpenSSL on boundaries, byte views, the 64 MiB limit and actual receiver/terrain assets. No receiver field or physical calculation changes."
+     }
+   ],
+-  "predecessorAssociationSha256": "48ca605daaefdc836adfb4a7da6b85114a4a0d9d144f5b4e056a7857b1cfd00f",
+-  "predecessorIndependentReviewSha256": "e17ea5d85f7246c39b9a213b87addf4d3e74a369ca994150e10ba485f4764f38",
++  "predecessorAssociationSha256": "0ae214d1f54fac0baaf1c80ec7682b2f1e4daf73e7bf735f0bf7bf23f82d6952",
++  "predecessorIndependentReviewSha256": "fd1c4bc36238bf3f20f115e9db75f5f68f6a1137e88431249b75ed234beb18d4",
+   "baselineProductionCommit": "f270792f39ef8bf4cabffbe6746ac0ea0dd9d3de",
+-  "candidateBaseCommit": "b706f090feab1ef0f36fbc0a66fc7d2a50046157",
+-  "independentReviewScope": "Independent revised canonical Moon detail/native source review after R3F-REV-01 correction. The unchanged derivation helpers and earlier engine/digest pairs retain predecessor custody. Generated delivery, consumer pins, actual A2 integration, native timing, visual qualification and owner acceptance require separate evidence."
++  "candidateBaseCommit": "448d2525bd76235dcb3219ce57a91aaa39ef849e",
++  "independentReviewScope": "Independent final exact four-file Moon ownership source review: selected output custody, controlled withdrawal/retirement, entered-effect exclusion and publication metadata fencing; protected native compose/capture and numerical helpers unchanged. The unchanged derivation helpers and earlier engine/digest pairs retain predecessor custody. Generated delivery, consumer pins, actual A2 integration, native timing, visual qualification and owner acceptance require separate evidence."
+ }
+diff --git a/moon/src/moon-detail.mjs b/moon/src/moon-detail.mjs
+index 8487ad18..26d8c9ce 100644
+--- a/moon/src/moon-detail.mjs
++++ b/moon/src/moon-detail.mjs
+@@ -42,12 +42,81 @@ function joinLunarPixel({gas,direct,premult,coverage:a,opacity,cloud,exposure}){
+ }
+ function startMoonDetail(){
+  let table=null,calendarTable=null,surface=null,last=null,prepared=null,projected=null,disposed=false,compositionEpoch=0;
+- const compositionCaptures=new WeakMap();
++ const compositionCaptures=new WeakMap(),compositionStates=new WeakMap();
++ let activeOutput=null,enteredEffect=false;
+  const cv=document.createElement('canvas'),cloudCv=document.createElement('canvas');cv.className='moon-detail-canvas';cv.setAttribute('aria-hidden','true');
+  Object.assign(cv.style,{position:'absolute',pointerEvents:'none',zIndex:'0',visibility:'hidden'});
+  const context=cv.getContext('2d'),cx=cloudCv.getContext('2d',{willReadFrequently:true});
+  const stat={renders:0,skips:0,totalMs:0,maxMs:0,dpr:0,pixels:0,mode:'local-device-resolution; inherited physics grid unchanged'};
+- const clear=()=>{compositionEpoch++;cv.style.visibility='hidden';last=null;prepared=null;projected=null;};
++ // Custody is independent of source eligibility. In particular, a failed
++ // setter already belongs to its attempt, even after its source has expired.
++ function retireOutput(output){
++  if(activeOutput!==output)return;
++  if(output){output.complete=false;if(output.state?.attempt===output)output.state.retired=true;}
++  activeOutput=null;
++ }
++ function visibleEffect(output,effect){
++  output.touched=true;output.complete=false;last=null;enteredEffect=true;
++  try{return effect();}finally{enteredEffect=false;}
++ }
++ function lifecycleEffect(effect){
++  const nested=enteredEffect,output=activeOutput;
++  if(output)output.complete=false;
++  if(!nested)enteredEffect=true;
++  try{
++   effect();
++   // A nested hide/removal can be followed by the older setter resuming.
++   // Only an idle lifecycle effect may discharge that exact output here.
++   if(!nested)retireOutput(output);
++  }finally{if(!nested)enteredEffect=false;}
++ }
++ const clear=()=>{compositionEpoch++;last=null;prepared=null;projected=null;lifecycleEffect(()=>{cv.style.visibility='hidden';});};
++ function observeComposition(selection){
++  const state=compositionStates.get(selection),attempt=state?.attempt,owned=!!attempt&&activeOutput===attempt;
++  return Object.freeze({schema:'lunar-composition-ownership/1',known:!!state,owned,
++   touched:!!attempt?.touched,complete:owned&&attempt.complete,retired:!!state?.retired});
++ }
++ // A captured capability is called at most once per synchronous effect. Its
++ // callback's private refusal cannot be turned into success by the parent.
++ function controlled(control,method,valid,effect){
++  if(typeof method!=='function'||!valid())return false;
++  let active=true,called=false,completed=false;
++  try{
++   const result=method.call(control,()=>{
++    if(!active||called)return false;
++    called=true;if(!valid())return false;
++    effect();completed=valid();return completed;
++   });
++   return called&&completed&&result===true&&valid();
++  }finally{active=false;}
++ }
++ function removeComposition(selection,control,methodName){
++  const state=compositionStates.get(selection);if(!state)return false;
++  // Capture both identities before acquiring any caller-owned property.
++  const output=activeOutput,attempt=state.attempt;
++  if(output!==null&&output!==attempt)return false;
++  const method=control?.[methodName];
++  const valid=()=>!enteredEffect&&activeOutput===output&&state.attempt===attempt;
++  if(!controlled(control,method,valid,()=>{
++   if(output)visibleEffect(output,()=>{cv.style.visibility='hidden';});
++  }))return false;
++  if(output)retireOutput(output);
++  state.retired=true;return true;
++ }
++ function withdrawComposition(selection,control){return removeComposition(selection,control,'withdraw');}
++ function retireComposition(previousSelection,successorSelection,control){
++  if(successorSelection===null)return removeComposition(previousSelection,control,'write');
++  if(previousSelection===successorSelection)return false;
++  const previous=compositionStates.get(previousSelection),successor=compositionStates.get(successorSelection);
++  if(!previous||!successor)return false;
++  const before=previous.attempt,output=successor.attempt;
++  if(!output||activeOutput!==output||!output.complete)return false;
++  const method=control?.write;
++  const valid=()=>!enteredEffect&&previous.attempt===before&&successor.attempt===output&&activeOutput===output&&output.complete;
++  if(!controlled(control,method,valid,()=>{}))return false;
++  if(before)before.complete=false;
++  previous.retired=true;return true;
++ }
+  function geometry(selected=null){
+   const card=document.querySelector('.c'),photo=document.querySelector('.mphoto'),group=document.querySelector('.moon'),features=document.querySelector('.mfeatures'),disc=document.querySelector('.moon-mask-disc'),t=photo?.getScreenCTM(),cardRect=card?.getBoundingClientRect(),rect=selected?.bounds??document.querySelector(card?.classList.contains('real-sky-composed')?'.real-sky-canvas':'.real-sky-preview')?.getBoundingClientRect();
+   if(!surface||!table||!t||!rect||!(rect.width>0&&rect.height>0)||!cardRect||!card.classList.contains('moon-ready')||!disc?.classList.contains('mask-on')||+getComputedStyle(disc).opacity===0||t.a<=0||t.d<=0||Math.abs(t.b)>1e-8||Math.abs(t.c)>1e-8)return null;
+@@ -93,7 +162,11 @@ function startMoonDetail(){
+  function sameCompositionInputs(a,b){return !!a&&!!b&&a.length===b.length&&a.every((value,i)=>value===b[i]);}
+  function available(){try{return !disposed&&!!context&&!!cx&&!!geometry();}catch{return false;}}
+  function compose(frame,encode,selection){
++  const initialOutput=activeOutput;
+   if(arguments.length>2&&(!selection||typeof selection!=='object'))return null;
++  // The legacy path shares the selected writer's exclusion. Refusing an
++  // entered legacy call must not fall through to its broad clear fallback.
++  if(arguments.length<3&&enteredEffect)return;
+   const selectedMoon=selection?.moon,selectedCloud=selection?.cloud,selectedSampler=selectedCloud?.sampleRaw,selectedFactor=selection?.cloudFactor,selectedOwnerCurrent=selection?.current;
+   const captured=selection?compositionCaptures.get(selectedMoon):null,selectedRaster=frame?.raster;
+   let placementCurrent=()=>true;
+@@ -105,13 +178,26 @@ function startMoonDetail(){
+   if(selection){
+    if(selection.schema!=='native-composition-selection/1'||!selectedCurrent())return null;
+    if(!Number.isFinite(selection.cloudFactor)||selection.cloudFactor<0||selection.cloudFactor>1||typeof selection.cloud?.sampleRaw!=='function')throw new RangeError('Lunar selected cloud capture');
+-  }else if(disposed||!frame||!window.SalahMoonRuntime?.surface()||!context||!cx){clear();return;}
++  }else if(disposed||!frame||!window.SalahMoonRuntime?.surface()||!context||!cx){if(activeOutput===initialOutput&&!enteredEffect)clear();return;}
++  const epoch=compositionEpoch,material=surface,materialTable=table,materialCalendar=calendarTable;
++  const materialCurrent=()=>!disposed&&compositionEpoch===epoch&&surface===material&&table===materialTable&&calendarTable===materialCalendar;
++  let legacyAttempt=null,legacyExpected=initialOutput;
++  const legacyCurrent=()=>!enteredEffect&&activeOutput===legacyExpected&&materialCurrent();
++  const legacyWrite=effect=>{
++   if(!legacyCurrent())return false;
++   if(!legacyAttempt){legacyAttempt={state:null,touched:false,complete:false};activeOutput=legacyExpected=legacyAttempt;}
++   visibleEffect(legacyAttempt,effect);return legacyCurrent();
++  };
++  const legacyFinish=publish=>{
++   if(!legacyCurrent())return false;
++   publish();if(legacyAttempt)legacyAttempt.complete=true;return true;
++  };
+   // The preview stages this opaque lunar join before publishing its ready
+   // class. Its current frame is the authority here; requiring that later
+   // class creates an empty Moon slot when the preview hides the SVG fallback.
+-  const g=selection?captured.g:geometry();if(!g||!selection&&!(g.card.classList.contains('real-sky-composed')||frame.preview&&frame.current())){if(!selection)clear();return;}
++  const g=selection?captured.g:geometry();if(!g||!selection&&!(g.card.classList.contains('real-sky-composed')||selectedPreview&&frame.current())){if(!selection&&legacyCurrent())clear();return;}
+   const began=performance.now(),r=frame.raster;
+-  const base=selection?selection.canvas:document.querySelector(frame.preview?'.real-sky-preview':'.real-sky-canvas');
++  const base=selection?selection.canvas:document.querySelector(selectedPreview?'.real-sky-preview':'.real-sky-canvas');
+   // Native lunar optics precede the original opaque SVG photo. Preserve that
+   // ownership when the photo is replaced: placing this canvas immediately
+   // after the base sky put the WHOLE native SVG (including its bright-centred
+@@ -124,9 +210,14 @@ function startMoonDetail(){
+   // containing-block origin/scale, even when the sampled pixel bounds match.
+   // No token identity is included: a fresh eligible capture of exactly equal
+   // inputs may reuse the result after its own authority checks pass.
+-  const inputs=Object.freeze([frame,r,frame.preview,encode,selection?'captured-selection':'legacy-live',base,behind,g.card,g.photo,geometryKey(g),...fieldNames.map(k=>r[k])]);
+-  const place=()=>{if(behind&&cv.previousSibling!==behind)behind.after(cv);else if(!cv.isConnected)g.card.prepend(cv);};
+-  if(!selection)place();
++  const inputs=Object.freeze([frame,r,selectedPreview,encode,selection?'captured-selection':'legacy-live',base,behind,g.card,g.photo,geometryKey(g),...fieldNames.map(k=>r[k])]);
++  // Legacy placement precedes its cache check. Keep the exact candidate
++  // locally while that real mutation invalidates the shared visible cache.
++  const cacheCandidate=last;
++  if(!selection){
++   if(behind&&cv.previousSibling!==behind){if(!legacyWrite(()=>behind.after(cv)))return;}
++   else if(!cv.isConnected&&!legacyWrite(()=>g.card.prepend(cv)))return;
++  }
+   const {width:W,height:H,dpr}=g;
+   let cloudRGBA;
+   if(selection){
+@@ -150,6 +241,8 @@ function startMoonDetail(){
+   }
+   const key=JSON.stringify([surface.identity,W,H,g.left,g.top,g.x,g.y,g.w,g.h,g.rect.left,g.rect.top,g.rect.width,g.rect.height,g.opacity,dpr,r.effectiveExposure,g.up,...(selection?[selection.cloudFactor]:[])]);
+   const stage=(write,visibleCurrent=()=>true)=>{
++   let state=compositionStates.get(selection);
++   if(!state){state={attempt:null,retired:false};compositionStates.set(selection,state);}
+    let used=false;
+    const current=()=>selectedCurrent()&&visibleCurrent();
+    return Object.freeze({schema:'staged-lunar-composition/1',current,
+@@ -159,29 +252,32 @@ function startMoonDetail(){
+     commit(control){
+      if(used)return false;
+      used=true;
++     const attempt={state,touched:false,complete:false};
++     let expected=activeOutput,previous=state.attempt,claimed=false;
+      const parentWrite=control?.write;
+      if(typeof parentWrite!=='function')return false;
+-     const guarded=effect=>{
++     const valid=()=>!enteredEffect&&activeOutput===expected&&state.attempt===previous&&materialCurrent()&&visibleCurrent();
++     const guarded=(effect,mutates=true)=>{
+       if(!current())return false;
+-      let active=true,called=false;
+-      try{
+-       const result=parentWrite.call(control,()=>{
+-        if(!active||called)return;
+-        called=true;return effect();
+-       });
+-       return called&&result===true;
+-      }finally{active=false;}
++      return controlled(control,parentWrite,valid,()=>{
++       if(!claimed){activeOutput=expected=state.attempt=previous=attempt;state.retired=false;claimed=true;}
++       if(mutates)visibleEffect(attempt,effect);else effect();
++      });
++     };
++     const finish=publish=>{
++      if(!claimed||!valid())return false;
++      publish();attempt.complete=true;return true;
+      };
+-     return write(guarded);
++     return write(guarded,finish);
+     },
+     bounds:Object.freeze({left:g.left,top:g.top,width:W,height:H,dpr})});
+   };
+-  if(last&&sameCompositionInputs(last.inputs,inputs)&&last.key===key&&last.cloud.length===cloudRGBA.length&&last.cloud.every((x,i)=>x===cloudRGBA[i])){
+-   if(selection){const visible=last;return stage(guarded=>{
+-    if(!guarded(()=>{}))return false;
+-    stat.skips++;return true;
++  if(cacheCandidate&&sameCompositionInputs(cacheCandidate.inputs,inputs)&&cacheCandidate.key===key&&cacheCandidate.cloud.length===cloudRGBA.length&&cacheCandidate.cloud.every((x,i)=>x===cloudRGBA[i])){
++   if(selection){const visible=cacheCandidate;return stage((guarded,finish)=>{
++    if(!guarded(()=>{},false))return false;
++    return finish(()=>{stat.skips++;});
+    },()=>last===visible);}
+-   stat.skips++;return;
++   legacyFinish(()=>{last=cacheCandidate;stat.skips++;});return;
+   }
+   const exposure=r.effectiveExposure;
+   const linear=new Float64Array(W*H*3);
+@@ -218,16 +314,21 @@ function startMoonDetail(){
+   }
+   const rgba=encode(linear,exposure);for(let i=0;i<covered.length;i++)rgba[4*i+3]=covered[i]?255:0;
+   if(selection&&!selectedCurrent())return null;
+-  if(!selection&&frame.preview&&!frame.current()){clear();return;}
++  if(!selection&&selectedPreview&&!frame.current()){if(legacyCurrent())clear();return;}
+   const image=new ImageData(rgba,W,H);
+   const styles={left:`${(g.left/dpr-g.originX)/g.scaleX}px`,top:`${(g.top/dpr-g.originY)/g.scaleY}px`,width:`${W/dpr/g.scaleX}px`,height:`${H/dpr/g.scaleY}px`,visibility:'visible'};
+-  const published=()=>{
+-   last={frame,inputs,key,cloud:cloudRGBA};stat.renders++;stat.totalMs=performance.now()-began;stat.maxMs=Math.max(stat.maxMs,stat.totalMs);stat.dpr=dpr;stat.pixels=W*H;stat.skyOwner=frame.preview?'atmospheric-preview':'refined-sky';stat.atmosphereOwner='foreground path radiance, never lunar-occluded';
++  const published=finish=>{
++   // Timing can call out. Observe it before the exact-attempt fence and all
++   // publication assignments, so an old tail cannot overwrite a successor.
++   const totalMs=performance.now()-began,maxMs=Math.max(stat.maxMs,totalMs),renders=stat.renders+1;
++   const next={frame,inputs,key,cloud:cloudRGBA},skyOwner=selectedPreview?'atmospheric-preview':'refined-sky';
++   return finish(()=>{
++    last=next;stat.renders=renders;stat.totalMs=totalMs;stat.maxMs=maxMs;stat.dpr=dpr;stat.pixels=W*H;stat.skyOwner=skyOwner;stat.atmosphereOwner='foreground path radiance, never lunar-occluded';
++   });
+   };
+-  if(selection)return stage(guarded=>{
++  if(selection)return stage((write,finish)=>{
+    // Until the last effect's postguard succeeds, a predecessor restored by
+    // its owner must repaint. A partial resize, pixel or CSS write can throw.
+-   const write=effect=>guarded(()=>{last=null;effect();});
+    if(behind&&cv.previousSibling!==behind){
+     if(!write(()=>behind.after(cv)))return false;
+    }else if(!cv.isConnected&&!write(()=>g.card.prepend(cv)))return false;
+@@ -239,18 +340,21 @@ function startMoonDetail(){
+    for(const [name,value] of Object.entries(styles)){
+     if(!write(()=>{cv.style[name]=value;}))return false;
+    }
+-   published();return true;
++   return published(finish);
+   });
+-  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}
+-  context.putImageData(image,0,0);
+-  Object.assign(cv.style,styles);
+-  published();
++  if(cv.width!==W||cv.height!==H){
++   if(!legacyWrite(()=>{cv.width=W;}))return;
++   if(!legacyWrite(()=>{cv.height=H;}))return;
++  }
++  if(!legacyWrite(()=>context.putImageData(image,0,0)))return;
++  for(const [name,value] of Object.entries(styles))if(!legacyWrite(()=>{cv.style[name]=value;}))return;
++  published(legacyFinish);
+  }
+  return {adopt(s){
+   compositionEpoch++;last=null;prepared=null;projected=null;
+   try{const next=prefixSurface(s),calendar=s.calendarLinear?prefixSurface({size:s.size,linear:s.calendarLinear,coverage:s.coverage}):null;table=next;calendarTable=calendar;surface=s;}
+   catch(error){clear();table=null;calendarTable=null;surface=null;throw error;}
+- },clear,compose,captureComposition,get available(){return available();},get state(){return {...stat,visible:cv.style.visibility==='visible'};},dispose(){disposed=true;clear();cv.remove();table=null;calendarTable=null;surface=null;prepared=null;projected=null;}};
++ },clear,compose,captureComposition,observeComposition,withdrawComposition,retireComposition,get available(){return available();},get state(){return {...stat,visible:cv.style.visibility==='visible'};},dispose(){disposed=true;clear();lifecycleEffect(()=>cv.remove());table=null;calendarTable=null;surface=null;prepared=null;projected=null;}};
+ }
+ function projectSurfaceCodes({size,linear,coverage,extent},diameter=312,shift=[0,0]){
+  const p=prefixSurface({size,linear,coverage}),N=Math.ceil(diameter*1.1),scale=size/(diameter*extent),out=new Float32Array(N*N*3);
+diff --git a/moon/src/moon-native.mjs b/moon/src/moon-native.mjs
+index eac518e0..35da69b4 100644
+--- a/moon/src/moon-native.mjs
++++ b/moon/src/moon-native.mjs
+@@ -456,6 +456,9 @@
+     epoch: selectedEpoch, originalClock: selectedClock, nativeAdmission: selectedAdmission, absence,
+     current, detail: detailCapture, nativeSurface: record ? canvas : null});
+ },
++ observeComposition(selection){return inner.observeComposition.apply(inner,arguments);},
++ withdrawComposition(selection,control){return inner.withdrawComposition.apply(inner,arguments);},
++ retireComposition(previousSelection,successorSelection,control){return inner.retireComposition.apply(inner,arguments);},
+  get available(){return !retired&&inner.available;},get state(){return inner.state;},dispose(){if(retired)return;retired=true;inner.dispose();}};})(startMoonDetail());
+  let registered=null;
+  try{
+diff --git a/moon/tests/r003f-compose-transport.test.cjs b/moon/tests/r003f-compose-transport.test.cjs
+index 1a248119..9bf44928 100644
+--- a/moon/tests/r003f-compose-transport.test.cjs
++++ b/moon/tests/r003f-compose-transport.test.cjs
+@@ -129,3 +129,29 @@ test('R3F-CT-10 actual runtime repeated observe leaves a queued preview unadopte
+  for(let n=0;n<50;n++)assert.equal(rt.observe().current,true);
+  assert.equal(adoptions,1);assert.equal(r.published,1);
+ });
++
++// O17: the captured handle is also the cleanup route after retirement. These
++// controls observe the real forwarding methods; the inner double records the
++// exact call boundary and never invents ownership or cleanup semantics.
++for (const retired of [false, true]) for (const method of ['observeComposition', 'withdrawComposition', 'retireComposition'])
++ test('O17 '+method+' forwards exact calls without presentation on a '+(retired?'retired':'live')+' handle', () => {
++ const trap = () => { throw new Error('cleanup wrapper acted'); };
++ const h = handle({present: trap}), first = new Proxy({}, {get: trap, ownKeys: trap}), second = Symbol('selection'), control = Object.freeze({});
++ if (retired) h.api.dispose();
++ h.inner.captureComposition = trap;
++ Object.defineProperty(h.inner, 'state', {get: trap});
++ const seen = [], value = Object.freeze({result: method});
++ h.inner[method] = function(...args) { seen.push({receiver: this, args}); return value; };
++ const ordinary = method === 'observeComposition' ? [first] : method === 'withdrawComposition' ? [first, control] : [first, second, control];
++ for (const args of [[], ordinary, [...ordinary, undefined]]) {
++  assert.equal(h.api[method](...args), value);
++  const call = seen.at(-1); assert.equal(call.receiver, h.inner); assert.equal(call.args.length, args.length);
++  args.forEach((arg, i) => assert.equal(call.args[i], arg));
++ }
++ assert.equal(h.presents, 0); assert.equal(h.adoptions, 0);
++ const thrown = Symbol(method); h.inner[method] = function(...args) {
++  assert.equal(this, h.inner); assert.equal(args.length, ordinary.length); throw thrown;
++ };
++ assert.throws(() => h.api[method](...ordinary), e => e === thrown);
++ assert.equal(h.presents, 0);
++});
+diff --git a/moon/tests/r003f-composition.test.cjs b/moon/tests/r003f-composition.test.cjs
+index edda393b..58385b4f 100644
+--- a/moon/tests/r003f-composition.test.cjs
++++ b/moon/tests/r003f-composition.test.cjs
+@@ -20,6 +20,7 @@ const effects = ['placement', 'width', 'height', 'pixels', 'left', 'top', 'width
+ 
+ function rig({record = true, geometry = true} = {}) {
+  const s = {now: 0, deadline: 100, armed: false, events: [], writes: 0, surfaces: 0, geometry};
++ const receipts = new WeakMap();
+  const bounds = {left: 0, top: 0, width: 325, height: 530};
+  function effect(name) {
+   if (!s.armed) return;
+@@ -54,6 +55,11 @@ function rig({record = true, geometry = true} = {}) {
+    const cv = create(tag);
+    if (tag !== 'canvas') return cv;
+    const isDetail = () => cv.className === 'moon-detail-canvas';
++   const remove = cv.remove;
++   cv.remove = function() {
++    if (isDetail()) effect('removal');
++    remove.call(this); this.isConnected = false; this.previousSibling = null;
++   };
+    cv.setAttribute = () => {};
+    cv.style = new Proxy({}, {set(target, key, value) {
+     if (isDetail()) effect(key === 'width' || key === 'height' ? key+'-css' : key);
+@@ -66,16 +72,16 @@ function rig({record = true, geometry = true} = {}) {
+      size = value;
+     }});
+    }
+-   cv.getContext = () => ({resetTransform(){}, clearRect(){},
++   cv.getContext = () => { if (isDetail()) s.canvas = cv; return {resetTransform(){}, clearRect(){},
+     getImageData: (_x, _y, w, h) => ({data: new Uint8ClampedArray(w*h*4)}),
+     putImageData(image) {
+      if (isDetail()) { effect('pixels'); s.bytes = image.data.slice(); s.writes++; }
+      else cv.pixels = image.data.slice();
+-    }});
++    }}; };
+    return cv;
+   };
+   const context = vm.createContext({...globals, devicePixelRatio: 1, getComputedStyle: () => ({opacity: 1}),
+-   nativeCloudChannel, validateNativeRGBA, blendCalendarBytes, performance: {now: () => s.now}});
++   nativeCloudChannel, validateNativeRGBA, blendCalendarBytes, performance: {now: () => s.onNow ? s.onNow() : s.now}});
+   vm.runInContext(fs.readFileSync(path.join(src, 'moon-detail.mjs'), 'utf8'), context);
+   return context;
+  }};
+@@ -113,14 +119,15 @@ function rig({record = true, geometry = true} = {}) {
+  return control;
+  }
+  const control = parentControl(current);
+- function selection(eligible = current) {
++ function selection(eligible = current, selectedFrame = frame) {
+   const receipt = capture();
+   assert.equal(receipt.mode, 'detail');
+-  return {schema: 'native-composition-selection/1', frame, canvas: base, moon: receipt.detail,
++  const selected = {schema: 'native-composition-selection/1', frame: selectedFrame, canvas: base, moon: receipt.detail,
+    cloud: {sampleRaw: ({width, height}) => new Uint8ClampedArray(width*height*4)}, cloudFactor: 1, current: eligible};
++  receipts.set(selected, receipt); return selected;
+  }
+- const stage = (selected = selection()) => api.compose(frame, encodeNativeDisplay, selected);
+- return {...hostRig, hostRig, poll, s, rt, api, capture, selection, stage, respond, frame, control, parentControl};
++ const stage = (selected = selection()) => api.compose(selected.frame, encodeNativeDisplay, selected);
++ return {...hostRig, hostRig, poll, s, rt, api, capture, selection, stage, respond, frame, control, parentControl, receipts};
+ }
+ 
+ test('only the omitted argument reaches the live surface through the actual wrapper', () => {
+@@ -367,3 +374,492 @@ test('native capture binds blended pixels after a subsequent publication', () =>
+  assert.notEqual(receipt.nativeSurface.pixels[0], 147);
+  assert.equal(receipt.current(), false, 'backing no longer matches the selected scene');
+ });
++
++// O01–O27 exercise the actual inner owner through the real captured handle.
++// These controls catch lost partial custody, wrong-owner cleanup, nested writes
++// and stale metadata; fixture hooks expose the actual canvas effects, not a
++// second implementation of ownership.
++function owns(r, selected, expected = {}) {
++ const actual = r.api.observeComposition(selected);
++ assert.equal(Object.isFrozen(actual), true);
++ assert.deepEqual({...actual}, {schema: 'lunar-composition-ownership/1', known: true,
++  owned: false, touched: false, complete: false, retired: false, ...expected});
++ return actual;
++}
++function cleanupControl(r) {
++ const control = {};
++ for (const name of ['write', 'withdraw']) control[name] = function(effect) {
++  assert.equal(this, control);
++  r.s.inGuard = name;
++  try { effect(); } finally { r.s.inGuard = null; }
++  return true;
++ };
++ return control;
++}
++function otherFrame(r, preview = false, gas = .03) {
++ return {...r.frame, preview, raster: {...r.frame.raster, skyBackgroundLinear: Float64Array.of(gas,gas,gas)}};
++}
++function material() {
++ return {identity: 'replacement-material', size: 1, extent: 1,
++  linear: Float32Array.of(.06,.06,.06), calendarLinear: Float32Array.of(.03,.03,.03), coverage: Float32Array.of(1)};
++}
++function afterVisibleGuard(r, action) {
++ return {write(effect) {
++  const result = r.control.write(effect);
++  if (result === true && r.s.events.at(-1)?.name === 'visibility') {
++   r.s.onNow = () => { r.s.onNow = null; return action(); };
++  }
++  return result;
++ }};
++}
++
++test('O01 unknown keys are a frozen, effect-free all-false observation', () => {
++ const r = rig(), trap = () => { throw new Error('observation acted'); };
++ r.s.onNow = trap; r.doc.querySelector = trap;
++ const style = r.s.canvas.style;
++ r.s.canvas.style = new Proxy(style, {get: trap});
++ const proxy = new Proxy({}, {get: trap, ownKeys: trap, getOwnPropertyDescriptor: trap});
++ for (const value of [null, undefined, false, 0, '', Symbol('unknown'), {}, proxy]) {
++  owns(r, value, {known: false}); owns(r, value, {known: false});
++ }
++});
++
++test('O02 preparation is known but unowned; only an entered actual commit claims output', () => {
++ const r = rig(), a = r.selection();
++ owns(r, a, {known: false});
++ const first = r.stage(a); owns(r, a);
++ assert.equal(first.commit(r.control), true);
++ owns(r, a, {owned: true, touched: true, complete: true});
++ const cached = r.stage(a), b = r.selection();
++ assert.equal(r.stage(b).commit({write: () => true}), false);
++ owns(r, b);
++ owns(r, a, {owned: true, touched: true, complete: true});
++ assert.equal(cached.commit(r.control), true);
++ assert.equal(r.s.writes, 1);
++});
++
++test('O03 expired exact ownership can hide without source, clock, layout or runtime reads', () => {
++ const r = rig(), a = r.selection();
++ assert.equal(r.stage(a).commit(r.control), true);
++ r.s.now = r.s.deadline;
++ const trap = () => { throw new Error('cleanup renewed source authority'); };
++ Object.defineProperty(a, 'current', {get: trap});
++ r.s.onNow = trap; r.w.SalahMoonHost.capture = trap; r.rt.surface = trap;
++ r.doc.querySelector = trap;
++ const style = r.s.canvas.style; r.s.canvas.style = new Proxy(style, {get: trap});
++ r.s.armed = true;
++ assert.equal(r.api.withdrawComposition(a, cleanupControl(r)), true);
++ assert.deepEqual(r.s.events.map(e => e.name), ['visibility']);
++ assert.equal(style.visibility, 'hidden');
++ owns(r, a, {touched: true, retired: true});
++});
++
++test('O04 withdrawal captures withdraw once with its receiver and never falls back to expired write', () => {
++ const r = rig(), a = r.selection();
++ assert.equal(r.stage(a).commit(r.control), true);
++ r.s.now = r.s.deadline;
++ let reads = 0, calls = 0, writes = 0;
++ const control = {write() { writes++; return false; }, get withdraw() {
++  reads++;
++  return function(effect) { assert.equal(this, control); calls++; effect(); return true; };
++ }};
++ assert.equal(r.api.withdrawComposition(a, {write() { writes++; return true; }}), false);
++ assert.equal(writes, 0);
++ assert.equal(r.api.retireComposition(a, null, control), false);
++ assert.equal(writes, 1);
++ assert.equal(r.api.withdrawComposition(a, control), true);
++ assert.equal(reads, 1); assert.equal(calls, 1);
++ owns(r, a, {touched: true, retired: true});
++});
++
++for (const effect of ['placement', 'pixels', 'visibility']) test('O05 '+effect+' throw retains the entered exact owner for later cleanup', () => {
++ const r = rig(), a = r.selection(), stage = r.stage(a), thrown = Symbol(effect);
++ r.s.armed = true; r.s.throwOn = effect; r.s.error = thrown;
++ assert.throws(() => stage.commit(r.control), e => e === thrown);
++ owns(r, a, {owned: true, touched: true});
++ r.s.throwOn = null;
++ assert.equal(r.api.withdrawComposition(a, cleanupControl(r)), true);
++ assert.equal(r.s.canvas.style.visibility, 'hidden');
++ owns(r, a, {touched: true, retired: true});
++});
++
++test('O06 equal cached pixels transfer exact custody to a fresh selection without a visible write', () => {
++ const r = rig(), a = r.selection(), b = r.selection();
++ assert.equal(r.stage(a).commit(r.control), true);
++ r.s.armed = true;
++ assert.equal(r.stage(b).commit(r.control), true);
++ assert.deepEqual(r.s.events, []); assert.equal(r.s.writes, 1);
++ assert.equal(r.api.observeComposition(a).owned, false);
++ owns(r, b, {owned: true, complete: true});
++});
++
++test('O07 cache refusal keeps A; failed postguard attributes incomplete untouched B and permits original A restoration', () => {
++ const r = rig(), a = r.selection(), b = r.selection();
++ assert.equal(r.stage(a).commit(r.control), true);
++ assert.equal(r.stage(b).commit({write: () => false}), false);
++ owns(r, a, {owned: true, touched: true, complete: true});
++ assert.equal(r.stage(b).commit({write(effect) { effect(); return false; }}), false);
++ owns(r, b, {owned: true});
++ assert.equal(r.api.withdrawComposition(b, cleanupControl(r)), true);
++ assert.equal(r.stage(a).commit(r.control), true);
++ owns(r, a, {owned: true, touched: true, complete: true});
++ assert.equal(r.s.writes, 2);
++});
++
++for (const previousPreview of [true, false]) test('O08 completed '+(previousPreview?'preview-to-refined':'same-renderer')+' retirement preserves successor output and epoch', () => {
++ const r = rig(), a = r.selection(undefined, otherFrame(r, previousPreview, .01)), b = r.selection(undefined, otherFrame(r, false, .03));
++ assert.equal(r.stage(a).commit(r.control), true);
++ assert.equal(r.stage(b).commit(r.control), true);
++ const bytes = r.s.bytes.slice(), receipt = r.receipts.get(b), cached = r.stage(b);
++ r.s.armed = true;
++ assert.equal(r.api.retireComposition(a, b, cleanupControl(r)), true);
++ assert.deepEqual(r.s.events, []); assert.deepEqual(r.s.bytes, bytes);
++ assert.equal(receipt.current(), true);
++ assert.equal(r.api.observeComposition(a).retired, true);
++ owns(r, b, {owned: true, touched: true, complete: true});
++ assert.equal(cached.commit(r.control), true); assert.equal(r.s.writes, 2);
++});
++
++for (const mode of ['native', 'unavailable']) test('O09 '+mode+' retirement uses explicit null from the fixed outer receipt', () => {
++ const r = rig(), a = r.selection();
++ assert.equal(r.stage(a).commit(r.control), true);
++ for (const successor of [undefined, false, {}, a]) assert.equal(r.api.retireComposition(a, successor, cleanupControl(r)), false);
++ if (mode === 'native') r.s.geometry = false;
++ else r.rt.invalidate('controlled unavailable successor');
++ const receipt = r.capture(); assert.equal(receipt.mode, mode);
++ const successor = ['native', 'unavailable'].includes(receipt.mode) ? null : receipt.detail;
++ const control = r.parentControl(() => receipt.current());
++ r.s.armed = true;
++ // The same captured successor predicate refuses at its original 1001 ms
++ // clock discontinuity; cleanup must not silently replace that capability.
++ const now = r.s.now; r.s.now = receipt.originalClock.now + 1001;
++ assert.equal(receipt.current(), false);
++ assert.equal(r.api.retireComposition(a, successor, control), false);
++ assert.deepEqual(r.s.events, []);
++ r.s.now = now;
++ assert.equal(r.api.retireComposition(a, successor, control), true);
++ assert.equal(r.s.canvas.style.visibility, 'hidden');
++ assert.equal(r.api.observeComposition(a).retired, true);
++ assert.equal(receipt.current(), true);
++});
++
++test('O10 stale A cleanup and wrong detail successor cannot hide B', () => {
++ const r = rig(), a = r.selection(), b = r.selection(), c = r.selection();
++ assert.equal(r.stage(a).commit(r.control), true);
++ assert.equal(r.stage(b).commit(r.control), true);
++ r.stage(c); r.s.armed = true;
++ assert.equal(r.api.withdrawComposition(a, cleanupControl(r)), false);
++ assert.equal(r.api.retireComposition(a, null, cleanupControl(r)), false);
++ assert.equal(r.api.retireComposition(a, c, cleanupControl(r)), false);
++ assert.deepEqual(r.s.events, []);
++ owns(r, b, {owned: true, complete: true});
++});
++
++test('O11 a prepared or partial successor cannot certify detail retirement', () => {
++ const r = rig(), a = r.selection(), b = r.selection(undefined, otherFrame(r));
++ assert.equal(r.stage(a).commit(r.control), true);
++ const next = r.stage(b); r.s.armed = true;
++ assert.equal(r.api.retireComposition(a, b, cleanupControl(r)), false);
++ assert.deepEqual(r.s.events, []);
++ r.s.throwOn = 'pixels'; r.s.error = Symbol('partial successor');
++ assert.throws(() => next.commit(r.control), e => e === r.s.error);
++ r.s.throwOn = null; r.s.events.length = 0;
++ assert.equal(r.api.retireComposition(a, b, cleanupControl(r)), false);
++ assert.deepEqual(r.s.events, []);
++ owns(r, b, {owned: true, touched: true});
++ assert.equal(r.api.observeComposition(a).retired, false);
++});
++
++for (const operation of ['withdraw', 'retire']) test('O12 '+operation+' rejects retained/malformed callbacks and preserves exact thrown values', () => {
++ const r = rig(), a = r.selection(), method = operation === 'withdraw' ? 'withdraw' : 'write';
++ const run = control => operation === 'withdraw' ? r.api.withdrawComposition(a, control) : r.api.retireComposition(a, null, control);
++ const cases = ['deferred', 'no-callback', 'non-true', 'promise', 'method-throw', 'post-throw', 'callback-throw', 'duplicate'];
++ for (const kind of cases) {
++  assert.equal(r.stage(a).commit(r.control), true);
++  r.s.armed = true; r.s.events.length = 0;
++  let saved; const thrown = Symbol(kind);
++  if (kind === 'callback-throw') { r.s.throwOn = 'visibility'; r.s.error = thrown; }
++  const control = {[method](effect) {
++   if (kind === 'deferred') { saved = effect; return true; }
++   if (kind === 'no-callback') return true;
++   if (kind === 'method-throw') throw thrown;
++   effect();
++   if (kind === 'duplicate') effect();
++   if (kind === 'post-throw') throw thrown;
++   return kind === 'non-true' ? 1 : kind === 'promise' ? Promise.resolve(true) : true;
++  }};
++  if (kind.includes('throw')) assert.throws(() => run(control), e => e === thrown);
++  else assert.equal(run(control), kind === 'duplicate', kind);
++  r.s.throwOn = null;
++  if (saved) { const count = r.s.events.length; saved(); assert.equal(r.s.events.length, count); }
++  assert.equal(r.s.events.length, ['deferred', 'no-callback', 'method-throw'].includes(kind) ? 0 : 1, kind);
++  assert.equal(r.api.observeComposition(a).retired, kind === 'duplicate', kind);
++  if (kind !== 'duplicate') assert.equal(run(cleanupControl(r)), true);
++ }
++});
++
++for (const operation of ['withdraw', 'retire']) test('O13 '+operation+' false postguard retains incomplete custody and invalidates the old cache', () => {
++ const r = rig(), a = r.selection(), method = operation === 'withdraw' ? 'withdraw' : 'write';
++ assert.equal(r.stage(a).commit(r.control), true); const cached = r.stage(a);
++ const run = control => operation === 'withdraw' ? r.api.withdrawComposition(a, control) : r.api.retireComposition(a, null, control);
++ assert.equal(run({[method](effect) { effect(); return false; }}), false);
++ assert.equal(r.s.canvas.style.visibility, 'hidden');
++ owns(r, a, {owned: true, touched: true}); assert.equal(cached.current(), false);
++ assert.equal(run(cleanupControl(r)), true);
++ owns(r, a, {touched: true, retired: true});
++ assert.equal(run(cleanupControl(r)), true, 'retirement remains idempotent with no newer owner');
++});
++
++test('O14 a throwing owned hide excludes nested selected commit and cleanup without releasing custody', () => {
++ const r = rig(), a = r.selection(), b = r.selection(undefined, otherFrame(r));
++ assert.equal(r.stage(a).commit(r.control), true); const next = r.stage(b);
++ const thrown = Symbol('outer hide'); r.s.armed = true; r.s.throwOn = 'visibility'; r.s.error = thrown;
++ r.s.onEffect = name => {
++  if (name !== 'visibility') return;
++  r.s.onEffect = null;
++  assert.equal(next.commit(r.control), false);
++  assert.equal(r.api.withdrawComposition(a, cleanupControl(r)), false);
++ };
++ assert.throws(() => r.api.withdrawComposition(a, cleanupControl(r)), e => e === thrown);
++ assert.deepEqual(r.s.events.map(e => e.name), ['visibility']);
++ owns(r, a, {owned: true, touched: true}); owns(r, b);
++ r.s.throwOn = null;
++ assert.equal(r.api.withdrawComposition(a, cleanupControl(r)), true);
++ assert.equal(next.commit(r.control), false, 'nested refusal still consumed its stage');
++ assert.equal(r.stage(b).commit(r.control), true, 'exclusion unwinds after a thrown hide');
++});
++
++for (const site of ['getter', 'body']) test('O15 '+site+' reentry protects newer selections and same-selection fresh attempts', () => {
++ const r = rig();
++ for (const same of [false, true]) for (const operation of ['withdraw', 'retire']) {
++  const a = r.selection(), b = same ? a : r.selection();
++  assert.equal(r.stage(a).commit(r.control), true); const successor = r.stage(b);
++  const method = operation === 'withdraw' ? 'withdraw' : 'write';
++  let entered = false;
++  const publish = () => { assert.equal(successor.commit(r.control), true); entered = true; };
++  const control = {get [method]() {
++   if (site === 'getter') publish();
++   return function(effect) { assert.equal(this, control); if (site === 'body') publish(); effect(); return true; };
++  }};
++  r.s.armed = true; r.s.events.length = 0;
++  assert.equal(operation === 'withdraw' ? r.api.withdrawComposition(a, control) : r.api.retireComposition(a, null, control), false);
++  assert.equal(entered, true); assert.deepEqual(r.s.events, []);
++  owns(r, b, {owned: true, complete: true});
++ }
++});
++
++test('O16 adoption keeps cleanup custody; global clear releases only after a successful hide; legacy writes acquire distinct custody', () => {
++ const r = rig(); let a = r.selection();
++ assert.equal(r.stage(a).commit(r.control), true);
++ r.api.adopt(material()); assert.equal(r.receipts.get(a).detail.current(), false);
++ assert.equal(r.api.observeComposition(a).owned, true);
++ assert.equal(r.api.withdrawComposition(a, cleanupControl(r)), true);
++ a = r.selection(); assert.equal(r.stage(a).commit(r.control), true);
++ r.s.armed = true; r.s.throwOn = 'visibility'; r.s.error = Symbol('global hide');
++ assert.throws(() => r.api.clear(), e => e === r.s.error);
++ owns(r, a, {owned: true, touched: true});
++ r.s.throwOn = null; r.api.clear(); owns(r, a, {touched: true, retired: true});
++ a = r.selection(); assert.equal(r.stage(a).commit(r.control), true);
++ const legacy = otherFrame(r, false, .06);
++ assert.equal(r.api.compose(legacy, encodeNativeDisplay), undefined);
++ r.s.events.length = 0;
++ assert.equal(r.api.withdrawComposition(a, cleanupControl(r)), false);
++ assert.deepEqual(r.s.events, []); assert.equal(r.s.canvas.style.visibility, 'visible');
++ const count = r.s.writes; r.api.compose(legacy, encodeNativeDisplay); assert.equal(r.s.writes, count);
++});
++
++test('O17 ordinary disposal retires the old output while its captured observation and cleanup remain usable', () => {
++ const r = rig(), other = rig(), a = r.selection(), b = other.selection();
++ assert.equal(r.stage(a).commit(r.control), true); assert.equal(other.stage(b).commit(other.control), true);
++ r.api.dispose(); r.api.dispose();
++ owns(r, a, {touched: true, retired: true}); assert.equal(r.s.canvas.removed, true);
++ owns(r, b, {known: false});
++ assert.equal(r.api.withdrawComposition(b, cleanupControl(r)), false);
++ assert.equal(r.api.withdrawComposition(a, cleanupControl(r)), true);
++ owns(other, b, {owned: true, touched: true, complete: true});
++ assert.equal(other.s.canvas.style.visibility, 'visible'); assert.equal(other.s.canvas.removed, undefined);
++});
++
++test('O18 original eligible restoration obtains fresh ownership without renewing an expired predecessor', () => {
++ const r = rig(), eligible = () => r.s.now < 200, a = r.selection(eligible), b = r.selection(undefined, otherFrame(r));
++ const restoration = r.parentControl(eligible);
++ assert.equal(r.stage(a).commit(restoration), true); const before = r.s.bytes.slice();
++ r.s.armed = true; r.s.expireOn = 'pixels';
++ assert.equal(r.stage(b).commit(r.control), false); r.s.expireOn = null;
++ owns(r, b, {owned: true, touched: true});
++ const stage = r.stage(a); assert.equal(stage.commit(restoration), true); assert.equal(stage.commit(restoration), false);
++ owns(r, a, {owned: true, touched: true, complete: true}); assert.deepEqual(r.s.bytes, before);
++ r.s.now = 200; const count = r.s.writes;
++ assert.equal(r.stage(a), null); assert.equal(r.s.writes, count);
++});
++
++test('O19 clear inside an entered visibility setter retains the output that reappears on unwind', () => {
++ const r = rig(), a = r.selection(), stage = r.stage(a); r.s.armed = true;
++ r.s.onEffect = name => { if (name === 'visibility') { r.s.onEffect = null; r.api.clear(); } };
++ assert.equal(stage.commit(r.control), false);
++ assert.equal(r.s.canvas.style.visibility, 'visible');
++ owns(r, a, {owned: true, touched: true}); assert.equal(r.api.state.renders, 0);
++ r.s.events.length = 0;
++ assert.equal(r.api.withdrawComposition(a, cleanupControl(r)), true);
++ assert.deepEqual(r.s.events.map(e => e.name), ['visibility']); assert.equal(r.s.canvas.style.visibility, 'hidden');
++ const b = r.selection(); assert.equal(r.stage(b).commit(r.control), true);
++ r.api.clear(); owns(r, b, {touched: true, retired: true}); assert.equal(r.s.canvas.style.visibility, 'hidden');
++});
++
++for (const action of ['adopt', 'dispose', 'dispose-throw', 'adopt-clear-throw']) test('O20 entered '+action+' revokes publication without erasing residual custody', () => {
++ const r = rig(), a = r.selection(), stage = r.stage(a), thrown = Symbol(action);
++ r.s.armed = true;
++ const throws = action.endsWith('throw'), seam = throws ? 'pixels' : 'visibility';
++ r.s.onEffect = name => {
++  if (name !== seam) return; r.s.onEffect = null;
++  if (throws) { r.s.throwOn = 'visibility'; r.s.error = thrown; }
++  if (action.startsWith('dispose')) r.api.dispose();
++  else r.api.adopt(action === 'adopt' ? material() : {size: 0});
++ };
++ if (throws) assert.throws(() => stage.commit(r.control), e => e === thrown);
++ else assert.equal(stage.commit(r.control), false);
++ owns(r, a, {owned: true, touched: true}); assert.equal(r.api.state.renders, 0);
++ if (!throws) assert.equal(r.s.canvas.style.visibility, 'visible', 'outer visibility resumes after lifecycle work');
++ if (action === 'dispose') { assert.equal(r.s.canvas.removed, true); assert.equal(r.s.canvas.isConnected, false); }
++ if (action === 'dispose-throw') assert.equal(r.s.canvas.removed, undefined);
++ r.s.throwOn = null; r.s.events.length = 0;
++ assert.equal(r.api.withdrawComposition(a, cleanupControl(r)), true);
++ assert.deepEqual(r.s.events.map(e => e.name), ['visibility']); assert.equal(r.s.canvas.style.visibility, 'hidden');
++ owns(r, a, {touched: true, retired: true});
++});
++
++test('O21 legacy inside selected pixels is inert and cannot publish a cache over the resumed selected bytes', () => {
++ const r = rig(), a = r.selection(), legacy = otherFrame(r, false, .2);
++ assert.equal(r.stage(a).commit(r.control), true); const expected = r.s.bytes.slice();
++ assert.equal(r.api.withdrawComposition(a, cleanupControl(r)), true); const stage = r.stage(a);
++ r.s.armed = true;
++ r.s.onEffect = name => { if (name === 'pixels') {
++  r.s.onEffect = null; const count = r.s.events.length, writes = r.s.writes;
++  assert.equal(r.api.compose(legacy, encodeNativeDisplay), undefined);
++  assert.equal(r.s.events.length, count); assert.equal(r.s.writes, writes);
++ }};
++ assert.equal(stage.commit(r.control), true); assert.deepEqual(r.s.bytes, expected);
++ owns(r, a, {owned: true, touched: true, complete: true});
++ const count = r.s.writes; r.api.compose(legacy, encodeNativeDisplay);
++ assert.equal(r.s.writes, count+1); assert.notDeepEqual(r.s.bytes, expected);
++ r.api.compose(legacy, encodeNativeDisplay); assert.equal(r.s.writes, count+1);
++});
++
++test('O22 legacy effects exclude selected, cleanup and another legacy mutation until unwind', () => {
++ const r = rig(), a = r.selection(); assert.equal(r.stage(a).commit(r.control), true);
++ const firstLegacy = otherFrame(r, true, .07); r.api.compose(firstLegacy, encodeNativeDisplay);
++ const expected = r.s.bytes.slice(), legacy = {...firstLegacy}, b = r.selection(undefined, otherFrame(r, false, .12)), next = r.stage(b);
++ r.s.armed = true;
++ r.s.onEffect = name => { if (name === 'pixels') {
++  r.s.onEffect = null; const count = r.s.events.length;
++  assert.equal(next.commit(r.control), false);
++  assert.equal(r.api.withdrawComposition(a, cleanupControl(r)), false);
++  assert.equal(r.api.compose(otherFrame(r, false, .3), encodeNativeDisplay), undefined);
++  assert.equal(r.s.events.length, count);
++ }};
++ r.api.compose(legacy, encodeNativeDisplay);
++ assert.deepEqual(r.s.bytes, expected); assert.equal(r.api.state.skyOwner, 'atmospheric-preview');
++ owns(r, b); assert.equal(next.commit(r.control), false);
++ const count = r.s.writes; r.api.compose(legacy, encodeNativeDisplay); assert.equal(r.s.writes, count);
++ assert.equal(r.stage(b).commit(r.control), true);
++ owns(r, b, {owned: true, touched: true, complete: true});
++});
++
++for (const operation of ['withdraw', 'retire']) for (const throws of [false, true])
++ test('O23 '+operation+' hide '+(throws?'throw':'success')+' excludes nested legacy output', () => {
++ const r = rig(), a = r.selection(), legacy = otherFrame(r, true, .2), thrown = Symbol('hide');
++ assert.equal(r.stage(a).commit(r.control), true); r.s.armed = true;
++ r.s.onEffect = name => { if (name === 'visibility') {
++  r.s.onEffect = null; const count = r.s.events.length;
++  assert.equal(r.api.compose(legacy, encodeNativeDisplay), undefined); assert.equal(r.s.events.length, count);
++ }};
++ if (throws) { r.s.throwOn = 'visibility'; r.s.error = thrown; }
++ const run = () => operation === 'withdraw' ? r.api.withdrawComposition(a, cleanupControl(r)) : r.api.retireComposition(a, null, cleanupControl(r));
++ if (throws) assert.throws(run, e => e === thrown); else assert.equal(run(), true);
++ assert.deepEqual(r.s.events.map(e => e.name), ['visibility']);
++ owns(r, a, throws ? {owned: true, touched: true} : {touched: true, retired: true});
++ r.s.throwOn = null; const count = r.s.writes;
++ r.api.compose(legacy, encodeNativeDisplay); assert.equal(r.s.writes, count+1); assert.equal(r.s.canvas.style.visibility, 'visible');
++});
++
++for (const site of ['getter', 'body']) test('O24 fresh legacy identity detects L2 installed during selected control '+site, () => {
++ const r = rig(), l1 = otherFrame(r, false, .04), l2 = otherFrame(r, false, .14);
++ r.api.compose(l1, encodeNativeDisplay);
++ const a = r.selection(), stage = r.stage(a); let bytes, writes;
++ const publish = () => { r.api.compose(l2, encodeNativeDisplay); bytes = r.s.bytes.slice(); writes = r.s.writes; };
++ const control = {get write() {
++  if (site === 'getter') publish();
++  return function(effect) { assert.equal(this, control); if (site === 'body') publish(); effect(); return true; };
++ }};
++ assert.equal(stage.commit(control), false);
++ assert.deepEqual(r.s.bytes, bytes); assert.equal(r.s.writes, writes); owns(r, a);
++ r.api.compose(l2, encodeNativeDisplay); assert.equal(r.s.writes, writes, 'L2 cache still describes the actual surviving bytes');
++ const fresh = r.stage(a);
++ assert.equal(fresh.commit({get write() {
++  r.api.compose(l2, encodeNativeDisplay);
++  assert.equal(r.s.writes, writes, 'an unchanged legacy cache hit did not enter a mutation');
++  return effect => { effect(); return true; };
++ }}), true, 'an unchanged legacy cache hit preserves the existing attempt identity');
++ owns(r, a, {owned: true, touched: true, complete: true});
++});
++
++for (const writer of ['selected', 'legacy']) test('O25 '+writer+' final timing reentry cannot overwrite completed successor metadata or clearFor label', () => {
++ const r = rig(), af = otherFrame(r, true, .01), bf = otherFrame(r, false, .12);
++ const a = r.selection(undefined, af), b = r.selection(undefined, bf), astage = r.stage(a), bstage = r.stage(b);
++ let metadata, bytes;
++ const publishB = () => {
++  r.s.now = 17; assert.equal(bstage.commit(r.control), true);
++  metadata = r.api.state; bytes = r.s.bytes.slice(); return 999;
++ };
++ r.s.armed = true;
++ if (writer === 'selected') assert.equal(astage.commit(afterVisibleGuard(r, publishB)), false);
++ else {
++  r.s.onEffect = name => { if (name === 'visibility') {
++   r.s.onEffect = null; r.s.onNow = () => { r.s.onNow = null; return publishB(); };
++  }};
++  assert.equal(r.api.compose(af, encodeNativeDisplay), undefined);
++ }
++ assert.deepEqual(r.s.bytes, bytes); assert.deepEqual({...r.api.state}, {...metadata});
++ assert.equal(metadata.renders, 1); assert.equal(metadata.totalMs, 17); assert.equal(metadata.maxMs, 17);
++ assert.equal(metadata.skyOwner, 'refined-sky');
++ owns(r, b, {owned: true, touched: true, complete: true});
++ assert.equal(r.api.clearFor('atmospheric-preview'), false); assert.equal(r.s.canvas.style.visibility, 'visible');
++ const count = r.s.writes; assert.equal(r.stage(b).commit(r.control), true); assert.equal(r.s.writes, count);
++ assert.equal(r.api.state.skips, 1);
++});
++
++for (const action of ['clear', 'adopt', 'dispose']) test('O26 final timing '+action+' prevents stale publication metadata and completion', () => {
++ const r = rig(), a = r.selection(), stage = r.stage(a); r.s.armed = true;
++ assert.equal(stage.commit(afterVisibleGuard(r, () => {
++  if (action === 'adopt') r.api.adopt(material()); else r.api[action](); return 22;
++ })), false);
++ assert.equal(r.api.state.renders, 0); assert.equal(r.api.state.totalMs, 0); assert.equal(r.api.state.maxMs, 0);
++ assert.equal(r.api.state.skyOwner, undefined);
++ assert.equal(r.receipts.get(a).detail.current(), false, 'the original capture remains revoked');
++ owns(r, a, action === 'adopt' ? {owned: true, touched: true} : {touched: true, retired: true});
++ assert.equal(r.s.canvas.style.visibility, action === 'adopt' ? 'visible' : 'hidden');
++ if (action === 'dispose') assert.equal(r.s.canvas.removed, true);
++ if (action === 'adopt') assert.equal(r.api.withdrawComposition(a, cleanupControl(r)), true);
++});
++
++test('O27 final timing throw precedes every publication assignment and preserves exact exception identity', () => {
++ const r = rig(), a = r.selection(), stage = r.stage(a), thrown = Symbol('timing'); r.s.armed = true;
++ assert.throws(() => stage.commit(afterVisibleGuard(r, () => { throw thrown; })), e => e === thrown);
++ owns(r, a, {owned: true, touched: true}); assert.equal(r.s.canvas.style.visibility, 'visible');
++ assert.equal(r.api.state.renders, 0); assert.equal(r.api.state.totalMs, 0); assert.equal(r.api.state.maxMs, 0);
++ assert.equal(r.api.state.skyOwner, undefined);
++ assert.equal(r.api.withdrawComposition(a, cleanupControl(r)), true);
++});
++
++test('O27 publication uses captured mode without a late caller preview getter', () => {
++ const r = rig(), frame = otherFrame(r, true), a = r.selection(undefined, frame); let late = false;
++ Object.defineProperty(frame, 'preview', {get() { if (late) throw new Error('late preview read'); return true; }});
++ const stage = r.stage(a); r.s.armed = true;
++ const control = {write(effect) {
++  const result = r.control.write(effect);
++  if (result === true && r.s.events.at(-1)?.name === 'visibility') late = true;
++  return result;
++ }};
++ assert.equal(stage.commit(control), true);
++ owns(r, a, {owned: true, touched: true, complete: true}); assert.equal(r.api.state.skyOwner, 'atmospheric-preview');
++});
+diff --git a/tests/native-script-contract.js b/tests/native-script-contract.js
+index 2f1eb8fb..30041835 100644
+--- a/tests/native-script-contract.js
++++ b/tests/native-script-contract.js
+@@ -70,8 +70,8 @@
+   // this explicit admission is source scope only, with actual A2/native/owner gates still open.
+   const SPLIT_PINS=Object.freeze({
+     'first-paint':'9b60b9b5b64c8e84a112c6a82e45ce6f193a8c9f7719380a7d3faa66f6bc99c9',
+-    'moon-initial':'435f4cc6d814d362d11d559ca7fc97a17524ab3df29ea7d16173db89a6de5c50',
+-    'moon-refinement':'a4eaba08579e82199bb95e41d7443f960f1ec73fe0cba132897eff1556bb2ce0'
++    'moon-initial':'08179de62a05253f3d78bf39f91c47c20ae50da10ce18ceda0920d49198fa64c',
++    'moon-refinement':'946d03f86f74fb82de34a9e60301967dd6deb008795c0a5648a94af34bc29439'
+   });
+   // Complete older or authored documents need an independent identity, not
+   // merely fewer surviving script tags. Current generated semantic mutants remain admissible:
+diff --git a/tests/r0022-baseline-balance.cjs b/tests/r0022-baseline-balance.cjs
+index 9e17b478..3c8577d3 100644
+--- a/tests/r0022-baseline-balance.cjs
++++ b/tests/r0022-baseline-balance.cjs
+@@ -127,7 +127,7 @@ test('current material guard rejects altered Earthshine without relying on old P
+ // Previous detail c5f336a5f42e3774866d66215e2944b2cde7afad05db801868980121fa70a8b8;
+ // all numerical/material helpers outside that function, other protected files and the
+ // exact generated-consumer inclusion predicates below remain unchanged.
+-const protectedCurrentMaterial={"moon/src/surface_v5.mjs":"f0d0b4ab0b5478979371c8c9839d53dfb688596dd08773769d7d9c254c02b65f","moon/src/moon-calendar.mjs":"b508ea0a0bbc2a68039ba71bb4be75299cfa57bcb74992be1b1b0a0eddfad953","moon/src/moon-detail.mjs":"ba6ac7883ead37163cfb5fe8ab5619469b710ae7384b8cdac609b98cc7c9239d","moon/src/moon-precision.mjs":"57bd2781b12dddf68857a96fb3046089b4f730611da82e9c974d66bef9f253d2","moon/src/moon_kernel.c":"919bf0b0a17ceb1ce3d3d7e0b5d9958bba3835b96e8558d6b518e7db1137f57f","moon/moon_kernel.wasm":"4fcf7888b55486947189c4a701c75ab25465714036c42fc60980e98ac0bdcbb7","moon/asset-manifest.json":"3d4cb527489acda67082bbc97d984abbb28a11a40f0aec8b4030223fb15e9afa"};
++const protectedCurrentMaterial={"moon/src/surface_v5.mjs":"f0d0b4ab0b5478979371c8c9839d53dfb688596dd08773769d7d9c254c02b65f","moon/src/moon-calendar.mjs":"b508ea0a0bbc2a68039ba71bb4be75299cfa57bcb74992be1b1b0a0eddfad953","moon/src/moon-detail.mjs":"721a654f8386a730679fcdb84dd86f67a777cd739725a4040e212a5f3ea212c2","moon/src/moon-precision.mjs":"57bd2781b12dddf68857a96fb3046089b4f730611da82e9c974d66bef9f253d2","moon/src/moon_kernel.c":"919bf0b0a17ceb1ce3d3d7e0b5d9958bba3835b96e8558d6b518e7db1137f57f","moon/moon_kernel.wasm":"4fcf7888b55486947189c4a701c75ab25465714036c42fc60980e98ac0bdcbb7","moon/asset-manifest.json":"3d4cb527489acda67082bbc97d984abbb28a11a40f0aec8b4030223fb15e9afa"};
+ test('frozen pre-cache compositor remains the exact adopted reference',()=>assert.equal(sha(fs.readFileSync(path.join(candidateRoot,'tests/fixtures/moon-detail-pre-cache.mjs'))),'3cfa1498918706adf21a5f8462f27f9919bed9402f179b03ae3e932500c5cba0'));
+ for(const [file,expected] of Object.entries(protectedCurrentMaterial))test(file+' matches adopted V5 material/profile/opaque source',()=>assert.equal(sha(fs.readFileSync(path.join(candidateRoot,file))),expected,file));
+ const moonHost=fs.readFileSync(path.join(candidateRoot,'moon/moon-host.js'),'utf8');
+diff --git a/tests/rlgwo-docs-contract.cjs b/tests/rlgwo-docs-contract.cjs
+index 11766e8d..5b8395c7 100644
+--- a/tests/rlgwo-docs-contract.cjs
++++ b/tests/rlgwo-docs-contract.cjs
+@@ -311,7 +311,7 @@ function mentions(name, tokens) {
+       // R003F successor canonical composition rebind after independent source review fd1c4bc3.
+       // Previous entry 338c0c8834c7c329a0353fcdaa216409fca3bf8ab3a980e0ab61e9ce0da97b14;
+       // generator-only Moon initial/refinement changes. Delegated native body and eligibility pins unchanged.
+-      assert.equal(digest(source),"914335e18b9a9e639cf070b15e45f7c740f56ee3b96e1c3805fdc825bb24ade2",'delegated current generated entry changed');
++      assert.equal(digest(source),"70ae3a8c2d65017a541f84d3a0bf588c151bf982ee304a9775704df3b36fe378",'delegated current generated entry changed');
+       clampLine = clamps[0];
+       eligibility = helper + '\n' + wrapper + '\n' + calls[0];
+     } else if (source.includes('function lunarPresentation(')) {
+diff --git a/tools/build_moon.py b/tools/build_moon.py
+index 47393326..775738be 100644
+--- a/tools/build_moon.py
++++ b/tools/build_moon.py
+@@ -17,7 +17,7 @@ HOST_UNITS=['moon-install-guard.mjs','asset-digest.mjs','surface_v5.mjs','moon-d
+ PROFILE={'schema':'lunar-presentation/5','profile_id':'calendar-neutral-v5-01','mode':'calendar','exposure':2.9195482731525044,'lift':0.003,'knee':5.388411226362526e-6,'colour_basis':'linear-sRGB','gamut':'luminance-preserving-neutral-axis'}
+ CHUNK_BYTES=786432  # independently padded base64 chunks, 1 MiB script text
+ INITIAL_MANIFEST_SHA256='f1184150163bb992279fe7a4f031917cd71d8558b2951b1997bf8dd67a3705f5'
+-INITIAL_SOURCE_ASSOCIATION_SHA256='0ae214d1f54fac0baaf1c80ec7682b2f1e4daf73e7bf735f0bf7bf23f82d6952'
++INITIAL_SOURCE_ASSOCIATION_SHA256='7353fd8a8d6d6f673f5d6ac7cd57f22e0c1d68514b83c2e6143394a35e9db4a0'
+ 
+ def sha(data):return hashlib.sha256(data).hexdigest()
+ def inline(text):return text.replace('</script','<\\/script')

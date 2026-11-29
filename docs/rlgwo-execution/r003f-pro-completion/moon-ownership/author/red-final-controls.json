@@ -1,0 +1,117 @@
+{
+  "stage": "red-final-controls-original-owners",
+  "argv": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "--test-concurrency=1",
+    "moon/tests/r003f-composition.test.cjs",
+    "moon/tests/r003f-compose-transport.test.cjs"
+  ],
+  "cwd": "<successor-workspace>/intake/moon-ownership-author",
+  "environment": {
+    "SALAH_MOON_SOURCE_DIR": "<successor-workspace>/intake/moon-ownership-author/base/moon/src"
+  },
+  "timeoutSeconds": 120,
+  "startedAtUtc": "2026-11-29T12:26:24.910247+00:00",
+  "before": {
+    "moon/src/moon-detail.mjs": {
+      "bytes": 20418,
+      "sha256": "ba6ac7883ead37163cfb5fe8ab5619469b710ae7384b8cdac609b98cc7c9239d"
+    },
+    "moon/src/moon-native.mjs": {
+      "bytes": 46347,
+      "sha256": "7924e69fa47b78180cef343e0d5330d2937b475c0aed36bb995e1a111ccd8845"
+    },
+    "moon/tests/r003f-composition.test.cjs": {
+      "bytes": 45725,
+      "sha256": "b01bacdcf165350ace731b90bef0866abf098b8a4f894e414f7e32565347fc82"
+    },
+    "moon/tests/r003f-compose-transport.test.cjs": {
+      "bytes": 11221,
+      "sha256": "3954d33961a549f7408ed55cd6d0e1fc573a3e3a44d45764f8c3db468da7847a"
+    }
+  },
+  "exitCode": 1,
+  "timedOut": false,
+  "elapsedSeconds": 61.71482332400046,
+  "after": {
+    "moon/src/moon-detail.mjs": {
+      "bytes": 20418,
+      "sha256": "ba6ac7883ead37163cfb5fe8ab5619469b710ae7384b8cdac609b98cc7c9239d"
+    },
+    "moon/src/moon-native.mjs": {
+      "bytes": 46347,
+      "sha256": "7924e69fa47b78180cef343e0d5330d2937b475c0aed36bb995e1a111ccd8845"
+    },
+    "moon/tests/r003f-composition.test.cjs": {
+      "bytes": 45725,
+      "sha256": "b01bacdcf165350ace731b90bef0866abf098b8a4f894e414f7e32565347fc82"
+    },
+    "moon/tests/r003f-compose-transport.test.cjs": {
+      "bytes": 11221,
+      "sha256": "3954d33961a549f7408ed55cd6d0e1fc573a3e3a44d45764f8c3db468da7847a"
+    }
+  },
+  "summary": [
+    "# tests 97",
+    "# pass 46",
+    "# fail 51",
+    "# cancelled 0",
+    "# skipped 0",
+    "# todo 0"
+  ],
+  "failedTests": [
+    "not ok 13 - O17 observeComposition forwards exact calls without presentation on a live handle",
+    "not ok 14 - O17 withdrawComposition forwards exact calls without presentation on a live handle",
+    "not ok 15 - O17 retireComposition forwards exact calls without presentation on a live handle",
+    "not ok 16 - O17 observeComposition forwards exact calls without presentation on a retired handle",
+    "not ok 17 - O17 withdrawComposition forwards exact calls without presentation on a retired handle",
+    "not ok 18 - O17 retireComposition forwards exact calls without presentation on a retired handle",
+    "not ok 53 - O01 unknown keys are a frozen, effect-free all-false observation",
+    "not ok 54 - O02 preparation is known but unowned; only an entered actual commit claims output",
+    "not ok 55 - O03 expired exact ownership can hide without source, clock, layout or runtime reads",
+    "not ok 56 - O04 withdrawal captures withdraw once with its receiver and never falls back to expired write",
+    "not ok 57 - O05 placement throw retains the entered exact owner for later cleanup",
+    "not ok 58 - O05 pixels throw retains the entered exact owner for later cleanup",
+    "not ok 59 - O05 visibility throw retains the entered exact owner for later cleanup",
+    "not ok 60 - O06 equal cached pixels transfer exact custody to a fresh selection without a visible write",
+    "not ok 61 - O07 cache refusal keeps A; failed postguard attributes incomplete untouched B and permits original A restoration",
+    "not ok 62 - O08 completed preview-to-refined retirement preserves successor output and epoch",
+    "not ok 63 - O08 completed same-renderer retirement preserves successor output and epoch",
+    "not ok 64 - O09 native retirement uses explicit null from the fixed outer receipt",
+    "not ok 65 - O09 unavailable retirement uses explicit null from the fixed outer receipt",
+    "not ok 66 - O10 stale A cleanup and wrong detail successor cannot hide B",
+    "not ok 67 - O11 a prepared or partial successor cannot certify detail retirement",
+    "not ok 68 - O12 withdraw rejects retained/malformed callbacks and preserves exact thrown values",
+    "not ok 69 - O12 retire rejects retained/malformed callbacks and preserves exact thrown values",
+    "not ok 70 - O13 withdraw false postguard retains incomplete custody and invalidates the old cache",
+    "not ok 71 - O13 retire false postguard retains incomplete custody and invalidates the old cache",
+    "not ok 72 - O14 a throwing owned hide excludes nested selected commit and cleanup without releasing custody",
+    "not ok 73 - O15 getter reentry protects newer selections and same-selection fresh attempts",
+    "not ok 74 - O15 body reentry protects newer selections and same-selection fresh attempts",
+    "not ok 75 - O16 adoption keeps cleanup custody; global clear releases only after a successful hide; legacy writes acquire distinct custody",
+    "not ok 76 - O17 ordinary disposal retires the old output while its captured observation and cleanup remain usable",
+    "not ok 77 - O18 original eligible restoration obtains fresh ownership without renewing an expired predecessor",
+    "not ok 78 - O19 clear inside an entered visibility setter retains the output that reappears on unwind",
+    "not ok 79 - O20 entered adopt revokes publication without erasing residual custody",
+    "not ok 80 - O20 entered dispose revokes publication without erasing residual custody",
+    "not ok 81 - O20 entered dispose-throw revokes publication without erasing residual custody",
+    "not ok 82 - O20 entered adopt-clear-throw revokes publication without erasing residual custody",
+    "not ok 83 - O21 legacy inside selected pixels is inert and cannot publish a cache over the resumed selected bytes",
+    "not ok 84 - O22 legacy effects exclude selected, cleanup and another legacy mutation until unwind",
+    "not ok 85 - O23 withdraw hide success excludes nested legacy output",
+    "not ok 86 - O23 withdraw hide throw excludes nested legacy output",
+    "not ok 87 - O23 retire hide success excludes nested legacy output",
+    "not ok 88 - O23 retire hide throw excludes nested legacy output",
+    "not ok 89 - O24 fresh legacy identity detects L2 installed during selected control getter",
+    "not ok 90 - O24 fresh legacy identity detects L2 installed during selected control body",
+    "not ok 91 - O25 selected final timing reentry cannot overwrite completed successor metadata or clearFor label",
+    "not ok 92 - O25 legacy final timing reentry cannot overwrite completed successor metadata or clearFor label",
+    "not ok 93 - O26 final timing clear prevents stale publication metadata and completion",
+    "not ok 94 - O26 final timing adopt prevents stale publication metadata and completion",
+    "not ok 95 - O26 final timing dispose prevents stale publication metadata and completion",
+    "not ok 96 - O27 final timing throw precedes every publication assignment and preserves exact exception identity",
+    "not ok 97 - O27 publication uses captured mode without a late caller preview getter"
+  ]
+}

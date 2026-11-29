@@ -311,7 +311,7 @@ function mentions(name, tokens) {
       // R003F successor canonical composition rebind after independent source review fd1c4bc3.
       // Previous entry 338c0c8834c7c329a0353fcdaa216409fca3bf8ab3a980e0ab61e9ce0da97b14;
       // generator-only Moon initial/refinement changes. Delegated native body and eligibility pins unchanged.
-      assert.equal(digest(source),"914335e18b9a9e639cf070b15e45f7c740f56ee3b96e1c3805fdc825bb24ade2",'delegated current generated entry changed');
+      assert.equal(digest(source),"70ae3a8c2d65017a541f84d3a0bf588c151bf982ee304a9775704df3b36fe378",'delegated current generated entry changed');
       clampLine = clamps[0];
       eligibility = helper + '\n' + wrapper + '\n' + calls[0];
     } else if (source.includes('function lunarPresentation(')) {

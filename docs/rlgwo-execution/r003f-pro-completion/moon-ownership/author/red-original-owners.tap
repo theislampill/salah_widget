@@ -1,0 +1,1404 @@
+TAP version 13
+# Subtest: R3F-CT-01 two-argument calls preserve argument count, references, receiver and return value
+ok 1 - R3F-CT-01 two-argument calls preserve argument count, references, receiver and return value
+  ---
+  duration_ms: 2.648413
+  type: 'test'
+  ...
+# Subtest: R3F-CT-02 opaque object identity reaches the inner consumer without inspection, cloning or freezing
+ok 2 - R3F-CT-02 opaque object identity reaches the inner consumer without inspection, cloning or freezing
+  ---
+  duration_ms: 0.75522
+  type: 'test'
+  ...
+# Subtest: R3F-CT-03 a Symbol is forwarded by identity without imposing an object schema
+ok 3 - R3F-CT-03 a Symbol is forwarded by identity without imposing an object schema
+  ---
+  duration_ms: 0.599311
+  type: 'test'
+  ...
+# Subtest: R3F-CT-04 omitted third argument stays omitted; explicit undefined and null stay present
+ok 4 - R3F-CT-04 omitted third argument stays omitted; explicit undefined and null stay present
+  ---
+  duration_ms: 0.691715
+  type: 'test'
+  ...
+# Subtest: R3F-CT-05 existing presentation and adoption complete before the inner compose
+ok 5 - R3F-CT-05 existing presentation and adoption complete before the inner compose
+  ---
+  duration_ms: 0.748691
+  type: 'test'
+  ...
+# Subtest: R3F-CT-06 throwing inner consumer preserves exact thrown value (two arguments)
+ok 6 - R3F-CT-06 throwing inner consumer preserves exact thrown value (two arguments)
+  ---
+  duration_ms: 0.971062
+  type: 'test'
+  ...
+# Subtest: R3F-CT-06 throwing inner consumer preserves exact thrown value (third argument)
+ok 7 - R3F-CT-06 throwing inner consumer preserves exact thrown value (third argument)
+  ---
+  duration_ms: 0.754787
+  type: 'test'
+  ...
+# Subtest: R3F-CT-07 a throwing presenter still prevents inner composition and propagates unchanged
+ok 8 - R3F-CT-07 a throwing presenter still prevents inner composition and propagates unchanged
+  ---
+  duration_ms: 1.539455
+  type: 'test'
+  ...
+# Subtest: R3F-CT-08 retirement still skips presentation, refuses adoption, disposes once and delegates inner compose
+ok 9 - R3F-CT-08 retirement still skips presentation, refuses adoption, disposes once and delegates inner compose
+  ---
+  duration_ms: 0.964183
+  type: 'test'
+  ...
+# Subtest: R3F-CT-09 actual runtime resume adopts the successor before composition (two arguments)
+ok 10 - R3F-CT-09 actual runtime resume adopts the successor before composition (two arguments)
+  ---
+  duration_ms: 281.113698
+  type: 'test'
+  ...
+# Subtest: R3F-CT-09 actual runtime resume adopts the successor before composition (third argument)
+ok 11 - R3F-CT-09 actual runtime resume adopts the successor before composition (third argument)
+  ---
+  duration_ms: 266.492103
+  type: 'test'
+  ...
+# Subtest: R3F-CT-10 actual runtime repeated observe leaves a queued preview unadopted; production read still adopts once
+ok 12 - R3F-CT-10 actual runtime repeated observe leaves a queued preview unadopted; production read still adopts once
+  ---
+  duration_ms: 268.946075
+  type: 'test'
+  ...
+# Subtest: O17 observeComposition forwards exact calls without presentation on a live handle
+not ok 13 - O17 observeComposition forwards exact calls without presentation on a live handle
+  ---
+  duration_ms: 1.375331
+  type: 'test'
+  location: '<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-compose-transport.test.cjs:137:2'
+  failureType: 'testCodeFailure'
+  error: 'h.api[method] is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-compose-transport.test.cjs:147:29)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: O17 withdrawComposition forwards exact calls without presentation on a live handle
+not ok 14 - O17 withdrawComposition forwards exact calls without presentation on a live handle
+  ---
+  duration_ms: 0.587089
+  type: 'test'
+  location: '<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-compose-transport.test.cjs:137:2'
+  failureType: 'testCodeFailure'
+  error: 'h.api[method] is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-compose-transport.test.cjs:147:29)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: O17 retireComposition forwards exact calls without presentation on a live handle
+not ok 15 - O17 retireComposition forwards exact calls without presentation on a live handle
+  ---
+  duration_ms: 0.64256
+  type: 'test'
+  location: '<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-compose-transport.test.cjs:137:2'
+  failureType: 'testCodeFailure'
+  error: 'h.api[method] is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-compose-transport.test.cjs:147:29)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: O17 observeComposition forwards exact calls without presentation on a retired handle
+not ok 16 - O17 observeComposition forwards exact calls without presentation on a retired handle
+  ---
+  duration_ms: 0.482901
+  type: 'test'
+  location: '<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-compose-transport.test.cjs:137:2'
+  failureType: 'testCodeFailure'
+  error: 'h.api[method] is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-compose-transport.test.cjs:147:29)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: O17 withdrawComposition forwards exact calls without presentation on a retired handle
+not ok 17 - O17 withdrawComposition forwards exact calls without presentation on a retired handle
+  ---
+  duration_ms: 0.555988
+  type: 'test'
+  location: '<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-compose-transport.test.cjs:137:2'
+  failureType: 'testCodeFailure'
+  error: 'h.api[method] is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-compose-transport.test.cjs:147:29)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: O17 retireComposition forwards exact calls without presentation on a retired handle
+not ok 18 - O17 retireComposition forwards exact calls without presentation on a retired handle
+  ---
+  duration_ms: 0.49983
+  type: 'test'
+  location: '<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-compose-transport.test.cjs:137:2'
+  failureType: 'testCodeFailure'
+  error: 'h.api[method] is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-compose-transport.test.cjs:147:29)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: only the omitted argument reaches the live surface through the actual wrapper
+ok 19 - only the omitted argument reaches the live surface through the actual wrapper
+  ---
+  duration_ms: 734.262334
+  type: 'test'
+  ...
+# Subtest: healthy commit guards placement, both resizes, pixels and each style separately
+ok 20 - healthy commit guards placement, both resizes, pixels and each style separately
+  ---
+  duration_ms: 787.900154
+  type: 'test'
+  ...
+# Subtest: expiry during bounds stops the remaining Moon effects
+ok 21 - expiry during bounds stops the remaining Moon effects
+  ---
+  duration_ms: 718.339557
+  type: 'test'
+  ...
+# Subtest: expiry during placement stops the remaining Moon effects
+ok 22 - expiry during placement stops the remaining Moon effects
+  ---
+  duration_ms: 726.207844
+  type: 'test'
+  ...
+# Subtest: expiry during width stops the remaining Moon effects
+ok 23 - expiry during width stops the remaining Moon effects
+  ---
+  duration_ms: 834.820622
+  type: 'test'
+  ...
+# Subtest: expiry during height stops the remaining Moon effects
+ok 24 - expiry during height stops the remaining Moon effects
+  ---
+  duration_ms: 1000.851843
+  type: 'test'
+  ...
+# Subtest: expiry during pixels stops the remaining Moon effects
+ok 25 - expiry during pixels stops the remaining Moon effects
+  ---
+  duration_ms: 681.73716
+  type: 'test'
+  ...
+# Subtest: expiry during left stops the remaining Moon effects
+ok 26 - expiry during left stops the remaining Moon effects
+  ---
+  duration_ms: 687.358161
+  type: 'test'
+  ...
+# Subtest: expiry during top stops the remaining Moon effects
+ok 27 - expiry during top stops the remaining Moon effects
+  ---
+  duration_ms: 694.176113
+  type: 'test'
+  ...
+# Subtest: expiry during width-css stops the remaining Moon effects
+ok 28 - expiry during width-css stops the remaining Moon effects
+  ---
+  duration_ms: 689.420911
+  type: 'test'
+  ...
+# Subtest: expiry during height-css stops the remaining Moon effects
+ok 29 - expiry during height-css stops the remaining Moon effects
+  ---
+  duration_ms: 679.441108
+  type: 'test'
+  ...
+# Subtest: expiry during visibility stops the remaining Moon effects
+ok 30 - expiry during visibility stops the remaining Moon effects
+  ---
+  duration_ms: 700.70008
+  type: 'test'
+  ...
+# Subtest: refused, malformed and throwing authorizations consume their stages
+ok 31 - refused, malformed and throwing authorizations consume their stages
+  ---
+  duration_ms: 713.107799
+  type: 'test'
+  ...
+# Subtest: a cache hit needs live parent authority and a stable visible owner
+ok 32 - a cache hit needs live parent authority and a stable visible owner
+  ---
+  duration_ms: 698.969052
+  type: 'test'
+  ...
+# Subtest: exception after pixel damage requires an actual predecessor repaint
+ok 33 - exception after pixel damage requires an actual predecessor repaint
+  ---
+  duration_ms: 725.800305
+  type: 'test'
+  ...
+# Subtest: postguard after pixel damage requires an actual predecessor repaint
+ok 34 - postguard after pixel damage requires an actual predecessor repaint
+  ---
+  duration_ms: 749.332544
+  type: 'test'
+  ...
+# Subtest: replacing raster width invalidates a prepared stage and its cached pixels
+ok 35 - replacing raster width invalidates a prepared stage and its cached pixels
+  ---
+  duration_ms: 1058.383787
+  type: 'test'
+  ...
+# Subtest: replacing raster height invalidates a prepared stage and its cached pixels
+ok 36 - replacing raster height invalidates a prepared stage and its cached pixels
+  ---
+  duration_ms: 738.687973
+  type: 'test'
+  ...
+# Subtest: replacing raster effectiveExposure invalidates a prepared stage and its cached pixels
+ok 37 - replacing raster effectiveExposure invalidates a prepared stage and its cached pixels
+  ---
+  duration_ms: 699.911364
+  type: 'test'
+  ...
+# Subtest: replacing raster skyBackgroundLinear invalidates a prepared stage and its cached pixels
+ok 38 - replacing raster skyBackgroundLinear invalidates a prepared stage and its cached pixels
+  ---
+  duration_ms: 729.37281
+  type: 'test'
+  ...
+# Subtest: replacing raster backgroundLinear invalidates a prepared stage and its cached pixels
+ok 39 - replacing raster backgroundLinear invalidates a prepared stage and its cached pixels
+  ---
+  duration_ms: 747.582687
+  type: 'test'
+  ...
+# Subtest: replacing raster stellarLinear invalidates a prepared stage and its cached pixels
+ok 40 - replacing raster stellarLinear invalidates a prepared stage and its cached pixels
+  ---
+  duration_ms: 701.910644
+  type: 'test'
+  ...
+# Subtest: replacing raster diffusePhysicalLinear invalidates a prepared stage and its cached pixels
+ok 41 - replacing raster diffusePhysicalLinear invalidates a prepared stage and its cached pixels
+  ---
+  duration_ms: 713.581258
+  type: 'test'
+  ...
+# Subtest: unavailable binds the original clock, admission, presentation and lifetime in the actual runtime
+ok 42 - unavailable binds the original clock, admission, presentation and lifetime in the actual runtime
+  ---
+  duration_ms: 3.013938
+  type: 'test'
+  ...
+# Subtest: native binds the original clock, admission, presentation and lifetime in the actual runtime
+ok 43 - native binds the original clock, admission, presentation and lifetime in the actual runtime
+  ---
+  duration_ms: 625.980306
+  type: 'test'
+  ...
+# Subtest: detail binds the original clock, admission, presentation and lifetime in the actual runtime
+ok 44 - detail binds the original clock, admission, presentation and lifetime in the actual runtime
+  ---
+  duration_ms: 636.093126
+  type: 'test'
+  ...
+# Subtest: queued preview is observed without adoption and is settled once by acting capture
+ok 45 - queued preview is observed without adoption and is settled once by acting capture
+  ---
+  duration_ms: 1320.169527
+  type: 'test'
+  ...
+# Subtest: a refused first effect leaves the still-owned predecessor cache available
+ok 46 - a refused first effect leaves the still-owned predecessor cache available
+  ---
+  duration_ms: 718.958124
+  type: 'test'
+  ...
+# Subtest: a guard cannot claim a completed write without calling its effect synchronously
+ok 47 - a guard cannot claim a completed write without calling its effect synchronously
+  ---
+  duration_ms: 705.453098
+  type: 'test'
+  ...
+# Subtest: local lunar validity is observed again between individually authorized effects
+ok 48 - local lunar validity is observed again between individually authorized effects
+  ---
+  duration_ms: 679.449125
+  type: 'test'
+  ...
+# Subtest: commit captures the original write method once and keeps its receiver
+ok 49 - commit captures the original write method once and keeps its receiver
+  ---
+  duration_ms: 701.885483
+  type: 'test'
+  ...
+# Subtest: native capture binds blended pixels when publication keeps up stable
+ok 50 - native capture binds blended pixels when publication keeps up stable
+  ---
+  duration_ms: 714.167066
+  type: 'test'
+  ...
+# Subtest: native capture binds blended pixels when publication changes up
+ok 51 - native capture binds blended pixels when publication changes up
+  ---
+  duration_ms: 718.984567
+  type: 'test'
+  ...
+# Subtest: native capture binds blended pixels after a subsequent publication
+ok 52 - native capture binds blended pixels after a subsequent publication
+  ---
+  duration_ms: 732.915494
+  type: 'test'
+  ...
+# Subtest: O01 unknown keys are a frozen, effect-free all-false observation
+not ok 53 - O01 unknown keys are a frozen, effect-free all-false observation
+  ---
+  duration_ms: 670.360833
+  type: 'test'
+  location: '<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:416:1'
+  failureType: 'testCodeFailure'
+  error: 'r.api.observeComposition is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    owns (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:383:23)
+    TestContext.<anonymous> (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:423:3)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: O02 preparation is known but unowned; only an entered actual commit claims output
+not ok 54 - O02 preparation is known but unowned; only an entered actual commit claims output
+  ---
+  duration_ms: 978.896194
+  type: 'test'
+  location: '<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:427:1'
+  failureType: 'testCodeFailure'
+  error: 'r.api.observeComposition is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    owns (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:383:23)
+    TestContext.<anonymous> (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:429:2)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: O03 expired exact ownership can hide without source, clock, layout or runtime reads
+not ok 55 - O03 expired exact ownership can hide without source, clock, layout or runtime reads
+  ---
+  duration_ms: 839.699934
+  type: 'test'
+  location: '<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:441:1'
+  failureType: 'testCodeFailure'
+  error: 'r.api.withdrawComposition is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:451:21)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: O04 withdrawal captures withdraw once with its receiver and never falls back to expired write
+not ok 56 - O04 withdrawal captures withdraw once with its receiver and never falls back to expired write
+  ---
+  duration_ms: 758.957807
+  type: 'test'
+  location: '<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:457:1'
+  failureType: 'testCodeFailure'
+  error: 'r.api.withdrawComposition is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:466:21)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: O05 placement throw retains the entered exact owner for later cleanup
+not ok 57 - O05 placement throw retains the entered exact owner for later cleanup
+  ---
+  duration_ms: 770.805761
+  type: 'test'
+  location: '<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:475:61'
+  failureType: 'testCodeFailure'
+  error: 'r.api.observeComposition is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    owns (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:383:23)
+    TestContext.<anonymous> (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:479:2)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: O05 pixels throw retains the entered exact owner for later cleanup
+not ok 58 - O05 pixels throw retains the entered exact owner for later cleanup
+  ---
+  duration_ms: 769.65818
+  type: 'test'
+  location: '<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:475:61'
+  failureType: 'testCodeFailure'
+  error: 'r.api.observeComposition is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    owns (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:383:23)
+    TestContext.<anonymous> (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:479:2)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: O05 visibility throw retains the entered exact owner for later cleanup
+not ok 59 - O05 visibility throw retains the entered exact owner for later cleanup
+  ---
+  duration_ms: 685.743247
+  type: 'test'
+  location: '<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:475:61'
+  failureType: 'testCodeFailure'
+  error: 'r.api.observeComposition is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    owns (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:383:23)
+    TestContext.<anonymous> (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:479:2)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: O06 equal cached pixels transfer exact custody to a fresh selection without a visible write
+not ok 60 - O06 equal cached pixels transfer exact custody to a fresh selection without a visible write
+  ---
+  duration_ms: 685.096408
+  type: 'test'
+  location: '<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:486:1'
+  failureType: 'testCodeFailure'
+  error: 'r.api.observeComposition is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:492:21)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: O07 cache refusal keeps A; failed postguard attributes incomplete untouched B and permits original A restoration
+not ok 61 - O07 cache refusal keeps A; failed postguard attributes incomplete untouched B and permits original A restoration
+  ---
+  duration_ms: 714.475891
+  type: 'test'
+  location: '<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:496:1'
+  failureType: 'testCodeFailure'
+  error: 'r.api.observeComposition is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    owns (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:383:23)
+    TestContext.<anonymous> (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:500:2)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: O08 completed preview-to-refined retirement preserves successor output and epoch
+not ok 62 - O08 completed preview-to-refined retirement preserves successor output and epoch
+  ---
+  duration_ms: 717.179969
+  type: 'test'
+  location: '<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:509:46'
+  failureType: 'testCodeFailure'
+  error: 'r.api.retireComposition is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:515:21)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: O08 completed same-renderer retirement preserves successor output and epoch
+not ok 63 - O08 completed same-renderer retirement preserves successor output and epoch
+  ---
+  duration_ms: 700.228605
+  type: 'test'
+  location: '<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:509:46'
+  failureType: 'testCodeFailure'
+  error: 'r.api.retireComposition is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:515:21)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: O09 native retirement uses explicit null from the fixed outer receipt
+not ok 64 - O09 native retirement uses explicit null from the fixed outer receipt
+  ---
+  duration_ms: 707.418894
+  type: 'test'
+  location: '<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:523:47'
+  failureType: 'testCodeFailure'
+  error: 'r.api.retireComposition is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:526:72)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: O09 unavailable retirement uses explicit null from the fixed outer receipt
+not ok 65 - O09 unavailable retirement uses explicit null from the fixed outer receipt
+  ---
+  duration_ms: 711.11179
+  type: 'test'
+  location: '<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:523:47'
+  failureType: 'testCodeFailure'
+  error: 'r.api.retireComposition is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:526:72)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: O10 stale A cleanup and wrong detail successor cannot hide B
+not ok 66 - O10 stale A cleanup and wrong detail successor cannot hide B
+  ---
+  duration_ms: 702.328266
+  type: 'test'
+  location: '<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:540:1'
+  failureType: 'testCodeFailure'
+  error: 'r.api.withdrawComposition is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:545:21)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: O11 a prepared or partial successor cannot certify detail retirement
+not ok 67 - O11 a prepared or partial successor cannot certify detail retirement
+  ---
+  duration_ms: 758.797669
+  type: 'test'
+  location: '<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:552:1'
+  failureType: 'testCodeFailure'
+  error: 'r.api.retireComposition is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:556:21)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: O12 withdraw rejects retained/malformed callbacks and preserves exact thrown values
+not ok 68 - O12 withdraw rejects retained/malformed callbacks and preserves exact thrown values
+  ---
+  duration_ms: 712.545274
+  type: 'test'
+  location: '<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:567:49'
+  failureType: 'testCodeFailure'
+  error: 'r.api.withdrawComposition is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    run (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:569:58)
+    TestContext.<anonymous> (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:586:21)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: O12 retire rejects retained/malformed callbacks and preserves exact thrown values
+not ok 69 - O12 retire rejects retained/malformed callbacks and preserves exact thrown values
+  ---
+  duration_ms: 696.992448
+  type: 'test'
+  location: '<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:567:49'
+  failureType: 'testCodeFailure'
+  error: 'r.api.retireComposition is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    run (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:569:98)
+    TestContext.<anonymous> (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:586:21)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: O13 withdraw false postguard retains incomplete custody and invalidates the old cache
+not ok 70 - O13 withdraw false postguard retains incomplete custody and invalidates the old cache
+  ---
+  duration_ms: 725.515019
+  type: 'test'
+  location: '<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:595:49'
+  failureType: 'testCodeFailure'
+  error: 'r.api.withdrawComposition is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    run (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:598:58)
+    TestContext.<anonymous> (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:599:15)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: O13 retire false postguard retains incomplete custody and invalidates the old cache
+not ok 71 - O13 retire false postguard retains incomplete custody and invalidates the old cache
+  ---
+  duration_ms: 766.258635
+  type: 'test'
+  location: '<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:595:49'
+  failureType: 'testCodeFailure'
+  error: 'r.api.retireComposition is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    run (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:598:98)
+    TestContext.<anonymous> (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:599:15)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: O14 a throwing owned hide excludes nested selected commit and cleanup without releasing custody
+not ok 72 - O14 a throwing owned hide excludes nested selected commit and cleanup without releasing custody
+  ---
+  duration_ms: 797.729361
+  type: 'test'
+  location: '<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:607:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The validation function is expected to return "true". Received false
+    
+    Caught error:
+    
+    TypeError: r.api.withdrawComposition is not a function
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  stack: |-
+    TestContext.<anonymous> (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:617:9)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: O15 getter reentry protects newer selections and same-selection fresh attempts
+not ok 73 - O15 getter reentry protects newer selections and same-selection fresh attempts
+  ---
+  duration_ms: 773.971675
+  type: 'test'
+  location: '<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:626:40'
+  failureType: 'testCodeFailure'
+  error: 'r.api.withdrawComposition is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:639:49)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: O15 body reentry protects newer selections and same-selection fresh attempts
+not ok 74 - O15 body reentry protects newer selections and same-selection fresh attempts
+  ---
+  duration_ms: 766.018788
+  type: 'test'
+  location: '<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:626:40'
+  failureType: 'testCodeFailure'
+  error: 'r.api.withdrawComposition is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:639:49)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: O16 adoption keeps cleanup custody; global clear releases only after a successful hide; legacy writes acquire distinct custody
+not ok 75 - O16 adoption keeps cleanup custody; global clear releases only after a successful hide; legacy writes acquire distinct custody
+  ---
+  duration_ms: 824.156858
+  type: 'test'
+  location: '<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:645:1'
+  failureType: 'testCodeFailure'
+  error: 'r.api.observeComposition is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:649:21)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: O17 ordinary disposal retires the old output while its captured observation and cleanup remain usable
+not ok 76 - O17 ordinary disposal retires the old output while its captured observation and cleanup remain usable
+  ---
+  duration_ms: 1410.560539
+  type: 'test'
+  location: '<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:665:1'
+  failureType: 'testCodeFailure'
+  error: 'r.api.observeComposition is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    owns (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:383:23)
+    TestContext.<anonymous> (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:669:2)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: O18 original eligible restoration obtains fresh ownership without renewing an expired predecessor
+not ok 77 - O18 original eligible restoration obtains fresh ownership without renewing an expired predecessor
+  ---
+  duration_ms: 716.80653
+  type: 'test'
+  location: '<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:675:1'
+  failureType: 'testCodeFailure'
+  error: 'r.api.observeComposition is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    owns (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:383:23)
+    TestContext.<anonymous> (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:681:2)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: O19 clear inside an entered visibility setter retains the output that reappears on unwind
+not ok 78 - O19 clear inside an entered visibility setter retains the output that reappears on unwind
+  ---
+  duration_ms: 674.242923
+  type: 'test'
+  location: '<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:688:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:691:9)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: O20 entered adopt revokes publication without erasing residual custody
+not ok 79 - O20 entered adopt revokes publication without erasing residual custody
+  ---
+  duration_ms: 682.614481
+  type: 'test'
+  location: '<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:701:82'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:712:14)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: O20 entered dispose revokes publication without erasing residual custody
+not ok 80 - O20 entered dispose revokes publication without erasing residual custody
+  ---
+  duration_ms: 683.601301
+  type: 'test'
+  location: '<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:701:82'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:712:14)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: O20 entered dispose-throw revokes publication without erasing residual custody
+not ok 81 - O20 entered dispose-throw revokes publication without erasing residual custody
+  ---
+  duration_ms: 720.010844
+  type: 'test'
+  location: '<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:701:82'
+  failureType: 'testCodeFailure'
+  error: 'r.api.observeComposition is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    owns (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:383:23)
+    TestContext.<anonymous> (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:713:2)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: O20 entered adopt-clear-throw revokes publication without erasing residual custody
+not ok 82 - O20 entered adopt-clear-throw revokes publication without erasing residual custody
+  ---
+  duration_ms: 680.712499
+  type: 'test'
+  location: '<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:701:82'
+  failureType: 'testCodeFailure'
+  error: 'r.api.observeComposition is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    owns (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:383:23)
+    TestContext.<anonymous> (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:713:2)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: O21 legacy inside selected pixels is inert and cannot publish a cache over the resumed selected bytes
+not ok 83 - O21 legacy inside selected pixels is inert and cannot publish a cache over the resumed selected bytes
+  ---
+  duration_ms: 728.34715
+  type: 'test'
+  location: '<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:723:1'
+  failureType: 'testCodeFailure'
+  error: 'r.api.withdrawComposition is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:726:21)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: O22 legacy effects exclude selected, cleanup and another legacy mutation until unwind
+not ok 84 - O22 legacy effects exclude selected, cleanup and another legacy mutation until unwind
+  ---
+  duration_ms: 764.133037
+  type: 'test'
+  location: '<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:740:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    r.s.onEffect (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:747:10)
+    effect (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:28:15)
+    Object.putImageData (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:78:24)
+    Object.compose (evalmachine.<anonymous>:245:11)
+    Object.compose (evalmachine.<anonymous>:427:420)
+    TestContext.<anonymous> (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:752:8)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+  ...
+# Subtest: O23 withdraw hide success excludes nested legacy output
+not ok 85 - O23 withdraw hide success excludes nested legacy output
+  ---
+  duration_ms: 697.707354
+  type: 'test'
+  location: '<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:761:2'
+  failureType: 'testCodeFailure'
+  error: 'r.api.withdrawComposition is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    run (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:769:53)
+    TestContext.<anonymous> (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:770:71)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: O23 withdraw hide throw excludes nested legacy output
+not ok 86 - O23 withdraw hide throw excludes nested legacy output
+  ---
+  duration_ms: 683.329547
+  type: 'test'
+  location: '<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:761:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    The validation function is expected to return "true". Received false
+    
+    Caught error:
+    
+    TypeError: r.api.withdrawComposition is not a function
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  stack: |-
+    TestContext.<anonymous> (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:770:21)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: O23 retire hide success excludes nested legacy output
+not ok 87 - O23 retire hide success excludes nested legacy output
+  ---
+  duration_ms: 748.457438
+  type: 'test'
+  location: '<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:761:2'
+  failureType: 'testCodeFailure'
+  error: 'r.api.retireComposition is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    run (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:769:103)
+    TestContext.<anonymous> (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:770:71)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: O23 retire hide throw excludes nested legacy output
+not ok 88 - O23 retire hide throw excludes nested legacy output
+  ---
+  duration_ms: 836.168766
+  type: 'test'
+  location: '<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:761:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    The validation function is expected to return "true". Received false
+    
+    Caught error:
+    
+    TypeError: r.api.retireComposition is not a function
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  stack: |-
+    TestContext.<anonymous> (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:770:21)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: O24 fresh legacy identity detects L2 installed during selected control getter
+not ok 89 - O24 fresh legacy identity detects L2 installed during selected control getter
+  ---
+  duration_ms: 930.740699
+  type: 'test'
+  location: '<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:777:40'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:786:9)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: O24 fresh legacy identity detects L2 installed during selected control body
+not ok 90 - O24 fresh legacy identity detects L2 installed during selected control body
+  ---
+  duration_ms: 818.234374
+  type: 'test'
+  location: '<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:777:40'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:786:9)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: O25 selected final timing reentry cannot overwrite completed successor metadata or clearFor label
+not ok 91 - O25 selected final timing reentry cannot overwrite completed successor metadata or clearFor label
+  ---
+  duration_ms: 872.373833
+  type: 'test'
+  location: '<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:791:46'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:800:36)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: O25 legacy final timing reentry cannot overwrite completed successor metadata or clearFor label
+not ok 92 - O25 legacy final timing reentry cannot overwrite completed successor metadata or clearFor label
+  ---
+  duration_ms: 742.818405
+  type: 'test'
+  location: '<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:791:46'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      {
+        atmosphereOwner: 'foreground path radiance, never lunar-occluded',
+        dpr: 1,
+    +   maxMs: 999,
+    -   maxMs: 17,
+        mode: 'local-device-resolution; inherited physics grid unchanged',
+        pixels: 2304,
+        renders: 2,
+        skips: 0,
+    +   skyOwner: 'atmospheric-preview',
+    +   totalMs: 999,
+    -   skyOwner: 'refined-sky',
+    -   totalMs: 17,
+        visible: true
+      }
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    renders: 2
+    skips: 0
+    totalMs: 17
+    maxMs: 17
+    dpr: 1
+    pixels: 2304
+    mode: 'local-device-resolution; inherited physics grid unchanged'
+    skyOwner: 'refined-sky'
+    atmosphereOwner: 'foreground path radiance, never lunar-occluded'
+    visible: true
+  actual:
+    renders: 2
+    skips: 0
+    totalMs: 999
+    maxMs: 999
+    dpr: 1
+    pixels: 2304
+    mode: 'local-device-resolution; inherited physics grid unchanged'
+    skyOwner: 'atmospheric-preview'
+    atmosphereOwner: 'foreground path radiance, never lunar-occluded'
+    visible: true
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:807:45)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: O26 final timing clear prevents stale publication metadata and completion
+not ok 93 - O26 final timing clear prevents stale publication metadata and completion
+  ---
+  duration_ms: 679.177405
+  type: 'test'
+  location: '<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:816:53'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:818:9)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: O26 final timing adopt prevents stale publication metadata and completion
+not ok 94 - O26 final timing adopt prevents stale publication metadata and completion
+  ---
+  duration_ms: 747.399645
+  type: 'test'
+  location: '<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:816:53'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:818:9)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: O26 final timing dispose prevents stale publication metadata and completion
+not ok 95 - O26 final timing dispose prevents stale publication metadata and completion
+  ---
+  duration_ms: 693.492637
+  type: 'test'
+  location: '<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:816:53'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:818:9)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: O27 final timing throw precedes every publication assignment and preserves exact exception identity
+not ok 96 - O27 final timing throw precedes every publication assignment and preserves exact exception identity
+  ---
+  duration_ms: 734.309287
+  type: 'test'
+  location: '<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:829:1'
+  failureType: 'testCodeFailure'
+  error: 'r.api.observeComposition is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    owns (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:383:23)
+    TestContext.<anonymous> (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:832:2)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: O27 publication uses captured mode without a late caller preview getter
+not ok 97 - O27 publication uses captured mode without a late caller preview getter
+  ---
+  duration_ms: 756.371405
+  type: 'test'
+  location: '<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:838:1'
+  failureType: 'testCodeFailure'
+  error: 'late preview read'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    Object.get [as preview] (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:840:67)
+    published (evalmachine.<anonymous>:225:190)
+    evalmachine.<anonymous>:242:4
+    Object.commit (evalmachine.<anonymous>:175:13)
+    TestContext.<anonymous> (<successor-workspace>/intake/moon-ownership-author/moon/tests/r003f-composition.test.cjs:847:21)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+  ...
+1..97
+# tests 97
+# suites 0
+# pass 46
+# fail 51
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 60103.593928

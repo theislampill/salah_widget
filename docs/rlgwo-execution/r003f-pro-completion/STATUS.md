@@ -21,8 +21,8 @@ contaminated kill labels remain unusable on their old subject.
 [machine-readable census](SOURCE-GATE-db143517.json) bind this exact result.
 No repair, hosted run or earlier campaign was repeated merely for succession.
 
-[SUCCESSOR-PLAN.md](SUCCESSOR-PLAN.md) tracks canonical Moon receiving and new
-Firefox caller preparation. This source increment receives A2's V2 transfer
+[SUCCESSOR-PLAN.md](SUCCESSOR-PLAN.md) tracks canonical Moon receiving and
+Firefox source integration. This source increment receives A2's V2 transfer
 into the existing Moon owners, with explicit-undefined refusal and per-effect
 parent guards bound to [A2's actual interface](https://github.com/theislampill/salah_widget/issues/140#issuecomment-7252385377).
 Independent review also found and then verified the repair of a native-backing
@@ -97,15 +97,36 @@ reviews and RED/GREEN/registered evidence. The repaired subject's full hosted ga
 remains pending. This repair does not change the literal result or population of
 run46257762450.
 
-A2's optional V3 selected parent is now published at `edcbfec0`; its actual
-production host installation is still pending. Its new exact-selection Moon
-ownership dependency is in a separate plan/source workstream in the canonical
-Moon owners and is absent from the tested1b source. The first plan's entered-effect
-custody and publication-metadata findings are retained. A revised plan has
-passed independent review and its isolated source implementation is underway;
-no extension is qualified by the1b result. [Successor draft169](https://github.com/theislampill/salah_widget/pull/169)
+The new exact-selection Moon extension now has independent source review of
+the canonical detail/native owners:97 focused controls and8 additional reviewer
+probes pass. [MOON-OWNERSHIP.md](MOON-OWNERSHIP.md) binds the exact observe,
+withdraw and retire interfaces, entered-effect exclusion, final metadata fence,
+source association, generator-only output and consumer pin admission. The first
+plan's F1/F2 findings and actual source RED remain retained. Canonical builds
+write6 then0 files, with0 removals and117 unchanged on the second. V1 and the
+eight non-Moon selected commands pass. The original nine-command batch remains
+FAIL:Moon343 tests/342 PASS/one missing-fixture failure. After receiving three
+exact existing tracked quality fixtures, only the affected full Moon command
+was rerun:345 PASS/zero FAIL, source unchanged, within its600-second bound.
+The index-metadata discrepancy and bounded receiving limitation remain explicit.
+These are local source/admission results; this extension requires its own
+exact published full hosted qualification and actual A2 host integration.
+
+The narrow [B0 capture-check extraction](FIREFOX-CAPTURE-CHECKS.md) is also
+independently reviewed:130 source controls,23 preserved extraction controls,
+and root selected registered46/74 controls pass. Full1C context/page/original
+clock/PNG-retention/cleanup,2C raw/public/server,3A production construction and
+4 runtime witnesses remain open. It creates no native Firefox observation.
+
+[Current peer receiving](moon-ownership/peer-receiving/current-peer-frontier.json)
+records A2's final passive bootstrap4bb53f18 and its reported new suites FAILURE;
+selected hosts remain inactive. R0040's canonical CS1 correction3285c0f3/a151
+is received at exact source/report scope, with original9594 failures retained.
+The older CS1 HOLD is not transferred to the corrected source. Actual required-mode
+adapter, original-clock/lease/common-lock, route/body and held-response joins
+still require their own evidence. [Successor draft169](https://github.com/theislampill/salah_widget/pull/169)
 targets the continuing successor integration branch. R0035 owns the cumulative
-combined union; original draft162 and original branches remain separate.
+combined union at PR166; original draft162 and original branches remain separate.
 
 ## Predecessor source increment and preserved failures
 

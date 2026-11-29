@@ -456,6 +456,9 @@
     epoch: selectedEpoch, originalClock: selectedClock, nativeAdmission: selectedAdmission, absence,
     current, detail: detailCapture, nativeSurface: record ? canvas : null});
 },
+ observeComposition(selection){return inner.observeComposition.apply(inner,arguments);},
+ withdrawComposition(selection,control){return inner.withdrawComposition.apply(inner,arguments);},
+ retireComposition(previousSelection,successorSelection,control){return inner.retireComposition.apply(inner,arguments);},
  get available(){return !retired&&inner.available;},get state(){return inner.state;},dispose(){if(retired)return;retired=true;inner.dispose();}};})(startMoonDetail());
  let registered=null;
  try{

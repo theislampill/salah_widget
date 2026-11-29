@@ -27,28 +27,34 @@ repair is reconstructed by assertion. This plan uses the existing execution-docu
 | Cell | Current status | Owner, output and acceptance |
 |---|---|---|
 | Receive inherited source gate | DONE at source scope | Existing run46220102412: 87 terminal groups, 82 PASS/five declared, `PASS_WITH_DECLARED_FAILURES (10)`, four archives verified. No rerun. Preserve old12dd/41d8 FAILs and contaminated old mutation labels. Publish a sanitized receiving receipt/census and update F-REG's source frontier. |
-| Canonical Moon receiving | Prior canonical repair published; new exact-selection plan independently reviewed; isolated source cell active | Canonical438 finalizedeb; generated/admission294Moon controls and affected consumer results are preserved in [MOON-COMPOSITION.md](MOON-COMPOSITION.md). Full milestone1b/tree168 now has literal PASS_WITH_DECLARED_FAILURES (10),89groups. A2edcb optional selected parent needs exact observation/expired withdrawal/successor retirement; first plan GAP F1/F2 is retained, revised plan badc6805 passed independent review552bd7db, and the four-file source cell now requires actual RED/GREEN controls and independent source review. No duplicate Moon owner or installed parent is claimed. |
-| Actual A2 parent join | BLOCKED on A2 source | A2 supplies its original authority/currentness/effect guard, complete publication, support-rectangle recovery and retirement. R003F's selected stage cannot claim whole-parent success. Bind actual method/return/throw semantics before combined qualification. |
-| Firefox caller recovery | Caller, helper extraction and protocol source published; next1C design active | [FIREFOX-CALLER.md](FIREFOX-CALLER.md) preserves70controls and independent4/9 cases; [FIREFOX-EXTRACTION.md](FIREFOX-EXTRACTION.md) preserves23controls and explicit empty404; [FIREFOX-PROTOCOL.md](FIREFOX-PROTOCOL.md) preserves104controls and independent4/5 cases. Full milestone has89terminalgroups. Remaining original capture/context/readiness1C needs its own bounded reviewed extraction; raw/public/server2C, same-caller production3A, canonical held/original-witness3B/4 joins remain open. Frozen df644 closure is not current product/native evidence. |
+| Canonical Moon receiving | New exact-selection source independently reviewed; generated/pin admission received; new full gate pending | [MOON-OWNERSHIP.md](MOON-OWNERSHIP.md) retains original plan GAP F1/F2, revised plan/source review, actual97 focused+8 reviewer controls, canonical builds6/0 writes, V1 and selected345 Moon controls after the preserved343/342P/1F missing-fixture batch. Original source438/eb and full1b milestone retain their subjects. Observe/withdraw/retire live only in canonical Moon owners. Actual A2 selected host and new exact published full gate remain separate. |
+| Actual A2 parent join | BLOCKED on actual selected-host installation and joined evidence | A2 final4bb passive document provider is published; selected preview/refined hosts remain inactive and its new full suites gate is reported FAILURE under diagnosis. A2 retains original authority/currentness/effect guard, complete publication, support-rectangle recovery and retirement. Bind the actual same-parent method/return/throw semantics before combined qualification; no whole-parent success transfers from Moon source controls. |
+| Firefox caller recovery | Caller74 diagnostic repair published; B0 source extraction independently reviewed; production joins open | [FIREFOX-DIAGNOSTIC-REPAIR.md](FIREFOX-DIAGNOSTIC-REPAIR.md) preserves original70, new RED and actual registered74; [FIREFOX-CAPTURE-CHECKS.md](FIREFOX-CAPTURE-CHECKS.md) preserves130 B0/23 extraction plus registered46/74 and full89-path evidence. Existing [helper](FIREFOX-EXTRACTION.md)/[protocol](FIREFOX-PROTOCOL.md) results remain23/104. Full1C context/page/original-clock/retention/cleanup,2C raw/public/server,3A same-caller production and4 actualruntime witnesses remain open. R0040 canonical3285/a151 source correction is received narrowly; no native admission follows. |
 | Firefox/product launch | BLOCKED on exact admission | R0040 owns shared reservation/supervisor and engine/caller admission. Require reviewed caller, exact browser/source/fixtures, complete immutable manifest, unchanged original bounds, request accounting and terminal cleanup before any launch. Frozen df644 input is not current db143 input. |
 | Combined source/native qualification | BLOCKED on exact joined tree | R0035 owns one successor integration route, registration union and exact combined pin derivation after regeneration. Prior lane results remain scoped. Native populations and G-F0/F-REV/owner gates remain open. |
 
 Independent read-only receiving/diagnosis cells may run in parallel; canonical shared-file
 edits, builds, branch writes and actual browser resources have one writer/owner at a time.
-No private capture, evaluation key, raw browser trace or local path is published.
+Public source/control evidence uses explicit reversible mappings for relevant ephemeral
+workspace paths. Private captures, evaluation keys, raw browser traces and unrelated
+local paths remain excluded.
 
 ## Canonical Moon contract and smallest repair
 
 The prior implementation below is now published and covered by the exact1b
 hosted source milestone; see [SOURCE-GATE-1b985855.md](SOURCE-GATE-1b985855.md).
 It remains the historical contract for that increment. The next exact-selection
-ownership cell follows A2's filed request7254897967 and newly published optional
-parentedcb. Its first plan review found entered-effect custody and stale-owner
-metadata gaps. Revised plan badc6805 resolves those design findings under
-independent review552bd7db; the authorized four-file implementation now needs
-actual RED/GREEN controls and independent source review against the same
-canonical owners. The original wrapper, clocks, per-effect controls
-and physical/native/owner boundaries remain binding.
+ownership cell follows A2's filed request7254897967 and optional parentedcb.
+Its first plan review found entered-effect custody and stale-owner metadata gaps.
+Revised plan badc6805 resolves those design findings under independent
+review552bd7db. Exact source reviewd895a14e now binds the four canonical files,
+actual97 focused controls and8 independent probes; generated/pin receiving and
+the original failures are in [MOON-OWNERSHIP.md](MOON-OWNERSHIP.md). The new
+extension supplies exact selection observation, controlled expired withdrawal
+and successor retirement without renewing authority. The original wrapper,
+clocks, per-effect controls and physical/native/owner boundaries remain binding.
+The later A2 passive bootstrap4bb leaves actual selected hosts inactive; its
+new suites failure remains its own diagnostic obligation.
 
 
 The exact transfer is [f1572aa](https://github.com/theislampill/salah_widget/commit/f1572aa427dc0a8c28a064f9df208ca4f6d1eaa9).
