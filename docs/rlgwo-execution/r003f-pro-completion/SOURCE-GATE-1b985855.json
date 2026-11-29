@@ -1,0 +1,863 @@
+{
+  "schema": "salah-r003f-hosted-receiving-census/1",
+  "reportState": "FINAL",
+  "title": "Actual full hosted source qualification, 2026-11-29",
+  "scope": "Independent receiving of one existing GitHub Actions attempt; no rerun, project-code execution, source mutation, native qualification, owner acceptance or closure authority.",
+  "receiver": "/root/custody_hosted_receiver",
+  "run": {
+    "id": 46257762450,
+    "run_attempt": 1,
+    "event": "push",
+    "head_branch": "pro/successor-r003f-20261129",
+    "head_sha": "1b985855c5d4b770c1b74b935610be836e103ac8",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-11-29T11:32:39Z",
+    "updated_at": "2026-11-29T11:49:39Z",
+    "run_started_at": "2026-11-29T11:32:39Z",
+    "html_url": "https://github.com/theislampill/salah_widget/actions/runs/46257762450"
+  },
+  "testedTree": "168393de005b7c43d118c77059bda394a25326c9",
+  "sourceMilestone": {
+    "commit": "42d87b8e7d26aad9e4eb7ab9eb20212c385fb44e",
+    "tree": "d59cce690e70761fbcd64e3a8a47b15bcd56d5b2"
+  },
+  "restoration": {
+    "commit": "99b8d8869bca88bcd4d442dd22334270e3f1bf77",
+    "tree": "d59cce690e70761fbcd64e3a8a47b15bcd56d5b2",
+    "equalsSourceMilestoneTree": true,
+    "apiReadbackReceived": true,
+    "nativeRefReadbackAt": "2026-11-29T11:42:57.035839+00:00",
+    "runStayedAtActivationHead": true
+  },
+  "chronology": [
+    {
+      "commit": "42d87b8e7d26aad9e4eb7ab9eb20212c385fb44e",
+      "tree": "d59cce690e70761fbcd64e3a8a47b15bcd56d5b2",
+      "parents": [
+        "5885dbd0173196e8fd25d57a9c14977b85cfa66d"
+      ],
+      "url": "https://github.com/theislampill/salah_widget/commit/42d87b8e7d26aad9e4eb7ab9eb20212c385fb44e",
+      "role": "source milestone",
+      "testedByThisRun": false
+    },
+    {
+      "commit": "9e4ca5695847684cbfa681cfdacc2df8de19aabe",
+      "tree": "75f884a6fef7f7cee9e757c6d7ba103614bde58a",
+      "parents": [
+        "42d87b8e7d26aad9e4eb7ab9eb20212c385fb44e"
+      ],
+      "url": "https://github.com/theislampill/salah_widget/commit/9e4ca5695847684cbfa681cfdacc2df8de19aabe",
+      "role": "activation: qualification test",
+      "testedByThisRun": false
+    },
+    {
+      "commit": "83d943e0c299ae664f07a63963a8c2c7306f3f9d",
+      "tree": "4652bc0f50ad40709bef37a0e6b19aa7c5e30bdb",
+      "parents": [
+        "9e4ca5695847684cbfa681cfdacc2df8de19aabe"
+      ],
+      "url": "https://github.com/theislampill/salah_widget/commit/83d943e0c299ae664f07a63963a8c2c7306f3f9d",
+      "role": "activation: qualification documentation",
+      "testedByThisRun": false
+    },
+    {
+      "commit": "1b985855c5d4b770c1b74b935610be836e103ac8",
+      "tree": "168393de005b7c43d118c77059bda394a25326c9",
+      "parents": [
+        "83d943e0c299ae664f07a63963a8c2c7306f3f9d"
+      ],
+      "url": "https://github.com/theislampill/salah_widget/commit/1b985855c5d4b770c1b74b935610be836e103ac8",
+      "role": "activation: workflow; exact tested head",
+      "testedByThisRun": true
+    },
+    {
+      "commit": "17e58fc689957e24709b66214d485a1409b6c371",
+      "tree": "4652bc0f50ad40709bef37a0e6b19aa7c5e30bdb",
+      "parents": [
+        "1b985855c5d4b770c1b74b935610be836e103ac8"
+      ],
+      "url": "https://github.com/theislampill/salah_widget/commit/17e58fc689957e24709b66214d485a1409b6c371",
+      "role": "restoration: original workflow",
+      "testedByThisRun": false
+    },
+    {
+      "commit": "cc820b2dff5fd0bdfc4b51509fe7d4ee2c32944f",
+      "tree": "75f884a6fef7f7cee9e757c6d7ba103614bde58a",
+      "parents": [
+        "17e58fc689957e24709b66214d485a1409b6c371"
+      ],
+      "url": "https://github.com/theislampill/salah_widget/commit/cc820b2dff5fd0bdfc4b51509fe7d4ee2c32944f",
+      "role": "restoration: original documentation",
+      "testedByThisRun": false
+    },
+    {
+      "commit": "99b8d8869bca88bcd4d442dd22334270e3f1bf77",
+      "tree": "d59cce690e70761fbcd64e3a8a47b15bcd56d5b2",
+      "parents": [
+        "cc820b2dff5fd0bdfc4b51509fe7d4ee2c32944f"
+      ],
+      "url": "https://github.com/theislampill/salah_widget/commit/99b8d8869bca88bcd4d442dd22334270e3f1bf77",
+      "role": "restoration: original qualification test; source tree restored",
+      "testedByThisRun": false
+    }
+  ],
+  "activationChangePaths": [
+    ".github/workflows/qualification.yml",
+    "docs/state-contracts/R002A.md",
+    "tests/test_r002a_qualification.py"
+  ],
+  "sourceActivationRestorationRule": "The hosted run tested 1b985855/168393de. It did not run at 42d87b8e or 99b8d886. The three activation paths are the only source-to-activation differences; forward restoration returned the full tree to d59cce69. This result does not qualify any later source change.",
+  "jobs": [
+    {
+      "job": "parity",
+      "jobId": 141330207841,
+      "name": "J1 parity (build twice, clean tree)",
+      "apiStatus": "completed",
+      "apiConclusion": "success",
+      "literalVerdict": "PASS",
+      "allStepsSucceeded": true,
+      "url": "https://github.com/theislampill/salah_widget/actions/runs/46257762450/job/141330207841",
+      "receiptMember": "parity/parity.json",
+      "jobLogSha256": "83a1d15b56f68075424647eec96f7ca9c9124af06ca93b7dcccf2906b51ad4f2"
+    },
+    {
+      "job": "suites",
+      "jobId": 141330208116,
+      "name": "J2+J3 suites (R0028 runner and ledger)",
+      "apiStatus": "completed",
+      "apiConclusion": "success",
+      "literalVerdict": "PASS_WITH_DECLARED_FAILURES (10)",
+      "allStepsSucceeded": true,
+      "url": "https://github.com/theislampill/salah_widget/actions/runs/46257762450/job/141330208116",
+      "receiptMember": "suites/suites.json",
+      "jobLogSha256": "95c7ee0caa7d471821f0d7f454f26bc9d39a29c3dd113a4a5ac917e8a7166e64"
+    },
+    {
+      "job": "v1",
+      "jobId": 141330208245,
+      "name": "J4 v1 (verify_v1 and Pages inclusion preflight)",
+      "apiStatus": "completed",
+      "apiConclusion": "success",
+      "literalVerdict": "PASS",
+      "allStepsSucceeded": true,
+      "url": "https://github.com/theislampill/salah_widget/actions/runs/46257762450/job/141330208245",
+      "receiptMember": "v1/v1.json",
+      "jobLogSha256": "2dbbf442811da2fd64f44c677424ae20e618d8a5b5dd567401da231e0830696a"
+    },
+    {
+      "job": "pins",
+      "jobId": 141330208122,
+      "name": "J5 pin coherence (docs receipt, README installer pins)",
+      "apiStatus": "completed",
+      "apiConclusion": "success",
+      "literalVerdict": "PASS",
+      "allStepsSucceeded": true,
+      "url": "https://github.com/theislampill/salah_widget/actions/runs/46257762450/job/141330208122",
+      "receiptMember": "pins/pins.json",
+      "jobLogSha256": "f16dba5f1c451ab16ede6ca35071fdd9c5e97c21d62a8fd5f57ec891b1c5bb4f"
+    }
+  ],
+  "suite": {
+    "literalVerdict": "PASS_WITH_DECLARED_FAILURES (10)",
+    "status": "DECLARED",
+    "runnerExitCode": 3,
+    "seconds": 896.435,
+    "plannedCommands": 89,
+    "terminalCommands": 89,
+    "commandStatusCounts": {
+      "PASS": 84,
+      "PASS_WITH_DECLARED_FAILURES": 5
+    },
+    "groups": {
+      "J2": {
+        "status": "DECLARED",
+        "verdict": "PASS_WITH_DECLARED_FAILURES (9)",
+        "declared": [
+          "R28-L01",
+          "R28-L02",
+          "R28-L03",
+          "R28-L04",
+          "R28-L08",
+          "R28-L09",
+          "R28-L10",
+          "R28-L15",
+          "R28-L16"
+        ],
+        "commands": 57,
+        "notPass": [
+          {
+            "name": "native-test-glob",
+            "status": "PASS_WITH_DECLARED_FAILURES",
+            "reason": "every failure/unexecuted case is an exact ledger entry",
+            "unexpected": {}
+          },
+          {
+            "name": "r0022-lunar-consumers",
+            "status": "PASS_WITH_DECLARED_FAILURES",
+            "reason": "every failure/unexecuted case is an exact ledger entry",
+            "unexpected": {}
+          },
+          {
+            "name": "r001d-mutations",
+            "status": "PASS_WITH_DECLARED_FAILURES",
+            "reason": "every failure/unexecuted case is an exact ledger entry",
+            "unexpected": {}
+          },
+          {
+            "name": "r0022-lunar-consumers-direct",
+            "status": "PASS_WITH_DECLARED_FAILURES",
+            "reason": "every failure/unexecuted case is an exact ledger entry",
+            "unexpected": {}
+          }
+        ]
+      },
+      "J3": {
+        "status": "DECLARED",
+        "verdict": "PASS_WITH_DECLARED_FAILURES (1)",
+        "declared": [
+          "R28-L13"
+        ],
+        "commands": 32,
+        "notPass": [
+          {
+            "name": "vendor-scientific",
+            "status": "PASS_WITH_DECLARED_FAILURES",
+            "reason": "every failure/unexecuted case is an exact ledger entry",
+            "unexpected": {}
+          }
+        ]
+      }
+    },
+    "declaredFailedCases": 4,
+    "declaredUnexecutedCases": 6,
+    "setupErrors": [],
+    "sourceUnchanged": true,
+    "initialWorkingChanges": [],
+    "acceptedHistoryChecks": 8,
+    "acceptedHistoryUniqueLocators": 6,
+    "acceptedHistoryMissing": [],
+    "nativeGlobFiles": 80,
+    "registryExclusions": 60,
+    "nonInstrumentModules": 37
+  },
+  "runnerIdentity": {
+    "invocation": "5f770074-78be-4992-9797-ba8c0be063b3",
+    "startedAt": "2026-11-29T11:34:38.173758+00:00",
+    "source": {
+      "head": "1b985855c5d4b770c1b74b935610be836e103ac8",
+      "tree": "168393de005b7c43d118c77059bda394a25326c9",
+      "available": true,
+      "kind": "git-tree-with-working-overlay",
+      "workingChanges": []
+    },
+    "runnerSha256": "f9d1e2763716b380ba7498c549bcb3a7a853f58fc225ec124f41c98575ecebdc",
+    "host": {
+      "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+      "python": "3.11.18",
+      "node": "v24.14.0"
+    }
+  },
+  "runtimeWheels": {
+    "numpy": "2.3.5",
+    "scipy": "1.17.1",
+    "hashLockedRequirementsSha256": "5ace0520aaa1d8c373f3e0f6f06c16a17b35e79351cdbd065e9c4d66c3f23580"
+  },
+  "sourceBindings": [
+    {
+      "path": ".github/workflows/qualification.yml",
+      "bytes": 7936,
+      "sha256": "012fc21bf32a9e3714761be355310ca03d48cf77c38ae84dc4665a6780a1824b",
+      "blob": "c51feb95223ec3c2fd863fdfa03c1d6e31f532bd",
+      "equalsSourceMilestone": false
+    },
+    {
+      "path": "tools/qualification/qualification_gate.py",
+      "bytes": 27005,
+      "sha256": "7da798c22bd157352268993db1124b79bfdd45af693b15e6f292405c6043ba5a",
+      "blob": "b9d64dcb02ff0822e36d4b44ffaf09c1ebd32d3c",
+      "equalsSourceMilestone": true
+    },
+    {
+      "path": "tools/cp9/run_native_regressions.py",
+      "bytes": 58805,
+      "sha256": "f9d1e2763716b380ba7498c549bcb3a7a853f58fc225ec124f41c98575ecebdc",
+      "blob": "aff0b32d0be076fa112fbca33172fd467f895bcd",
+      "equalsSourceMilestone": true
+    },
+    {
+      "path": "tests/expected-failures.json",
+      "bytes": 14522,
+      "sha256": "6e952b6b73be6589a8e8433b82420a67666ec11abd4dd159292894a68b34d968",
+      "blob": "914d03fd9f32edec4184e8e2a1fdd2ea3721279f",
+      "equalsSourceMilestone": true
+    },
+    {
+      "path": "tests/regression-population.json",
+      "bytes": 79866,
+      "sha256": "7a1a67074be5711cfe41f3f94ddcb13e3ea3182a7dde368ccbf9db17d5da0f19",
+      "blob": "155312e5f9fd42eec0532a1a567d1547ea352c82",
+      "equalsSourceMilestone": true
+    },
+    {
+      "path": "tools/qualification/gate-requirements.txt",
+      "bytes": 728,
+      "sha256": "5ace0520aaa1d8c373f3e0f6f06c16a17b35e79351cdbd065e9c4d66c3f23580",
+      "blob": "8332c2935e763c380e935df18e733aa393b1816a",
+      "equalsSourceMilestone": true
+    }
+  ],
+  "registrySha256": "7a1a67074be5711cfe41f3f94ddcb13e3ea3182a7dde368ccbf9db17d5da0f19",
+  "ledgerSha256": "6e952b6b73be6589a8e8433b82420a67666ec11abd4dd159292894a68b34d968",
+  "ledger": {
+    "activeEntries": 13,
+    "retiredEntries": [
+      "R28-R10"
+    ],
+    "actualDeclaredIds": [
+      "R28-L01",
+      "R28-L02",
+      "R28-L03",
+      "R28-L04",
+      "R28-L08",
+      "R28-L09",
+      "R28-L10",
+      "R28-L13",
+      "R28-L15",
+      "R28-L16"
+    ],
+    "actualDeclarations": [
+      {
+        "id": "R28-L01",
+        "kind": "case-not-executed",
+        "command": "native-test-glob",
+        "case": "R0003 join: obsolete acquisition cannot install/persist or clear successor attempt",
+        "messagePrefix": "# TODO",
+        "owner": "R0003",
+        "disposition": "retained unexecuted obligation (R0017 residual); never counted as a pass"
+      },
+      {
+        "id": "R28-L02",
+        "kind": "case-not-executed",
+        "command": "native-test-glob",
+        "case": "R000D join: unresolving JSON and image bodies settle within accepted deadline",
+        "messagePrefix": "# TODO",
+        "owner": "R000D",
+        "disposition": "retained unexecuted obligation (R0017 residual); never counted as a pass"
+      },
+      {
+        "id": "R28-L03",
+        "kind": "case-not-executed",
+        "command": "native-test-glob",
+        "case": "R0024 join: fresh current model eligibility remains positive while final live strong-particle permission is withheld",
+        "messagePrefix": "# TODO",
+        "owner": "R0024",
+        "disposition": "retained unexecuted obligation (R0017 residual); never counted as a pass"
+      },
+      {
+        "id": "R28-L04",
+        "kind": "case-not-executed",
+        "command": "native-test-glob",
+        "case": "native/browser qualification: fixture chip/data-fx, zero-axis consumer, layout/moon/motion pixel evidence",
+        "messagePrefix": "# TODO",
+        "owner": "R0017",
+        "disposition": "retained unexecuted obligation (R0017 residual); never counted as a pass"
+      },
+      {
+        "id": "R28-L08",
+        "kind": "case-not-executed",
+        "command": "r0022-lunar-consumers",
+        "case": "glints release wash with held star projection",
+        "messagePrefix": "real catalogue/physical compositor replaces synthetic arrays",
+        "owner": "R0035",
+        "disposition": "retained residual R17-STAR-04: tests the replaced authored synthetic star block (R0035 supplies the decision)"
+      },
+      {
+        "id": "R28-L09",
+        "kind": "case-not-executed",
+        "command": "r0022-lunar-consumers",
+        "case": "ordinary render refreshes star appearance while held projection stays fixed",
+        "messagePrefix": "real catalogue/physical compositor replaces synthetic arrays",
+        "owner": "R0035",
+        "disposition": "retained residual R17-STAR-05: tests the replaced authored synthetic star block (R0035 supplies the decision)"
+      },
+      {
+        "id": "R28-L10",
+        "kind": "case-fail",
+        "command": "r001d-mutations",
+        "case": "omit held-position appearance refresh",
+        "messagePrefix": "healthy positive control failed",
+        "owner": "R0035",
+        "disposition": "same synthetic-star appearance producer as R17-STAR-05; the probe has no live producer to observe"
+      },
+      {
+        "id": "R28-L13",
+        "kind": "case-fail",
+        "command": "vendor-scientific",
+        "case": "scientific-js: diffuse-off is bit-identical to all 12 captured CP6 cases",
+        "messagePrefix": "Expected values to be strictly equal:",
+        "owner": "R0038",
+        "disposition": "immutable vendor oracle; no vendor edit. Cause narrowed by R0038 R38-X1 to Node-runtime-version sensitivity of an exact-bit fixture: green at the qualification-recorded Node v22.16.0, red at the gate's Node v24.14.0 on Windows and Linux with the same digest, so not host-OS dependent and not a vendor or product byte change. causeClass stays 'undetermined' because the runner's closed vocabulary (R0028 section 1) has no runtime-version class and none of the other four fits; the vocabulary is unchanged. Entry retained active by owner decision 2026-11-22: the hosted Node runtime is not changed, the vendor oracle is not re-captured and the entry is not retired to make the gate green. Not established: the runtime component responsible (V8, ICU or other), the runtime that captured the CP6 fixtures (unknown), any effect on browser-shipped bundles"
+      },
+      {
+        "id": "R28-L15",
+        "kind": "case-fail",
+        "command": "r0022-lunar-consumers-direct",
+        "case": "glints release wash with held star projection",
+        "messagePrefix": "_glintEls is not defined",
+        "owner": "R0035",
+        "disposition": "the case drives the replaced authored synthetic star block, which the builder stubs out"
+      },
+      {
+        "id": "R28-L16",
+        "kind": "case-fail",
+        "command": "r0022-lunar-consumers-direct",
+        "case": "ordinary render refreshes star appearance while held projection stays fixed",
+        "messagePrefix": "held projector retained previous moon wash",
+        "owner": "R0035",
+        "disposition": "the case drives the replaced authored synthetic star block, which the builder stubs out"
+      }
+    ],
+    "conditionalEntries": [
+      {
+        "id": "R28-L12",
+        "command": "py-test_r0007_native_request",
+        "case": "test_main_rejects_a_committed_request_symlink_before_launch (test_r0007_native_request.SelectorMainTests.test_main_rejects_a_committed_request_symlink_before_launch)",
+        "condition": "symlink-unavailable",
+        "conditionHolds": false,
+        "observed": "case passed (entry inert on this host)"
+      },
+      {
+        "id": "R28-L14",
+        "command": "vendor-scientific",
+        "case": "scientific-python: test_symlinks_never_pull_external_bytes_into_archive (cp75_seal_test.SealTests.test_symlinks_never_pull_external_bytes_into_archive)",
+        "condition": "symlink-unavailable",
+        "conditionHolds": false,
+        "observed": "case passed (entry inert on this host)"
+      },
+      {
+        "id": "R28-L17",
+        "command": "native-test-glob",
+        "case": "site: a symlink in _site is an instrument error",
+        "condition": "symlink-unavailable",
+        "conditionHolds": false,
+        "observed": "case passed (entry inert on this host)"
+      }
+    ],
+    "capabilities": {
+      "symlink-unavailable": false
+    },
+    "unexpectedCases": 0
+  },
+  "focusedPopulations": [
+    {
+      "name": "moon-tests-cjs",
+      "command": "moon-tests-cjs",
+      "counts": {
+        "tests": 294,
+        "pass": 294,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "name": "r003f-firefox-caller",
+      "command": "r003f-firefox-caller",
+      "counts": {
+        "tests": 70,
+        "pass": 70,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "name": "r003f-firefox-protocol",
+      "command": "r003f-firefox-protocol",
+      "counts": {
+        "tests": 104,
+        "pass": 104,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "name": "helper",
+      "containingCommand": "native-test-glob",
+      "count": 23,
+      "passed": 23,
+      "firstTapRecord": 1215,
+      "lastTapRecord": 1237
+    },
+    {
+      "name": "composition",
+      "containingCommand": "moon-tests-cjs",
+      "count": 34,
+      "passed": 34,
+      "firstTapRecord": 198,
+      "lastTapRecord": 231
+    },
+    {
+      "name": "transport",
+      "containingCommand": "moon-tests-cjs",
+      "count": 12,
+      "passed": 12,
+      "firstTapRecord": 186,
+      "lastTapRecord": 197
+    }
+  ],
+  "parity": {
+    "builds": [
+      {
+        "run": 1,
+        "exitCode": 0,
+        "seconds": 2.936,
+        "report": {
+          "phase": "published",
+          "written": 0,
+          "unchanged": 117,
+          "removed": 0,
+          "removedPaths": null,
+          "inventorySha256": "ebc376b9660a429c8f5c30c87f45b21e429dd40cf3e1e06a1e962e874d5a31e3",
+          "indexSha256": "914335e18b9a9e639cf070b15e45f7c740f56ee3b96e1c3805fdc825bb24ade2"
+        }
+      },
+      {
+        "run": 2,
+        "exitCode": 0,
+        "seconds": 2.824,
+        "report": {
+          "phase": "published",
+          "written": 0,
+          "unchanged": 117,
+          "removed": 0,
+          "removedPaths": null,
+          "inventorySha256": "ebc376b9660a429c8f5c30c87f45b21e429dd40cf3e1e06a1e962e874d5a31e3",
+          "indexSha256": "914335e18b9a9e639cf070b15e45f7c740f56ee3b96e1c3805fdc825bb24ade2"
+        }
+      }
+    ],
+    "statusPorcelain": [],
+    "diffExitCode": 0,
+    "diffStat": [],
+    "secondBuildWroteNothing": true,
+    "firstBuildWroteNothing": true,
+    "reasons": [],
+    "verdict": "PASS"
+  },
+  "pins": {
+    "docsReceipt": {
+      "rows": [
+        {
+          "path": "README.md",
+          "pinned": "c2ad371391ca10cc59363b1ccd22a8082401ad6ba4ec017af447cb512678652b",
+          "actual": "c2ad371391ca10cc59363b1ccd22a8082401ad6ba4ec017af447cb512678652b",
+          "equal": true
+        },
+        {
+          "path": "src/native/builder.html",
+          "pinned": "8b3e4c0c2580171f4b7007f40533d50f28ac48d2dc5bfee15aa635de5f8ae8a0",
+          "actual": "8b3e4c0c2580171f4b7007f40533d50f28ac48d2dc5bfee15aa635de5f8ae8a0",
+          "equal": true
+        },
+        {
+          "path": "src/native/config.js",
+          "pinned": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f",
+          "actual": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f",
+          "equal": true
+        }
+      ],
+      "errors": []
+    },
+    "installerPins": {
+      "rows": [
+        {
+          "path": "install.sh",
+          "pinnedCommit": "a4c617ebeedfb507c0cb7a472683cce47ad62522",
+          "pinnedBlob": "e2e2640eb85adf302c87305cd68d642743785bb1",
+          "currentBlob": "e2e2640eb85adf302c87305cd68d642743785bb1",
+          "state": "equal"
+        },
+        {
+          "path": "install.ps1",
+          "pinnedCommit": "a4c617ebeedfb507c0cb7a472683cce47ad62522",
+          "pinnedBlob": "28cfdae73305a2a2e5a58e30878bffea7b5142b8",
+          "currentBlob": "28cfdae73305a2a2e5a58e30878bffea7b5142b8",
+          "state": "equal"
+        }
+      ],
+      "declaredDivergence": [],
+      "errors": []
+    },
+    "verdict": "PASS"
+  },
+  "v1": {
+    "checks": [
+      {
+        "argv": [
+          "tools/verify_v1.py",
+          "--negative-control"
+        ],
+        "exitCode": 0,
+        "output": [
+          "PASS: frozen V1 payload and anchored manifest",
+          "PASS: disposable tamper rejected: Frozen payload changed or missing: v1/index.html"
+        ]
+      },
+      {
+        "argv": [
+          "tools/verify_v1.py",
+          "--check-pages"
+        ],
+        "exitCode": 0,
+        "output": [
+          "PASS: frozen V1 payload and anchored manifest",
+          "PASS: plain static V1 files; reviewed Jekyll configuration _config.yml e11bdd3d0dbe981f1ae6de2537e4353421dbc2e4b79f051e59242f1d01506a24; inclusion preflight only; deployment not checked"
+        ]
+      }
+    ],
+    "verdict": "PASS"
+  },
+  "archives": [
+    {
+      "job": "parity",
+      "artifactId": 15309290626,
+      "name": "gate-parity-1b985855c5d4b770c1b74b935610be836e103ac8-1",
+      "bytes": 1765,
+      "sha256": "8833280e985003b1fcdc3aadc1a1d4e48aaeb296bcbf47b2af321e5a684e82f4",
+      "apiDigest": "sha256:8833280e985003b1fcdc3aadc1a1d4e48aaeb296bcbf47b2af321e5a684e82f4",
+      "memberCount": 4,
+      "uncompressedBytes": 2444,
+      "url": "https://github.com/theislampill/salah_widget/actions/runs/46257762450/artifacts/15309290626",
+      "apiZipLogAndDownloadedBytesAgree": true
+    },
+    {
+      "job": "pins",
+      "artifactId": 15308906508,
+      "name": "gate-pins-1b985855c5d4b770c1b74b935610be836e103ac8-1",
+      "bytes": 1126,
+      "sha256": "de52bed04c0decae52e254f4b91847247548fb5dcd50c23adc4be9a45531cb0b",
+      "apiDigest": "sha256:de52bed04c0decae52e254f4b91847247548fb5dcd50c23adc4be9a45531cb0b",
+      "memberCount": 2,
+      "uncompressedBytes": 2196,
+      "url": "https://github.com/theislampill/salah_widget/actions/runs/46257762450/artifacts/15308906508",
+      "apiZipLogAndDownloadedBytesAgree": true
+    },
+    {
+      "job": "suites",
+      "artifactId": 15308758039,
+      "name": "gate-suites-1b985855c5d4b770c1b74b935610be836e103ac8-1",
+      "bytes": 273980,
+      "sha256": "a43bbc481dd009befd86ca353576b768e0b410e57db23fcaac4c4cf39e78fe53",
+      "apiDigest": "sha256:a43bbc481dd009befd86ca353576b768e0b410e57db23fcaac4c4cf39e78fe53",
+      "memberCount": 97,
+      "uncompressedBytes": 1561293,
+      "url": "https://github.com/theislampill/salah_widget/actions/runs/46257762450/artifacts/15308758039",
+      "apiZipLogAndDownloadedBytesAgree": true
+    },
+    {
+      "job": "v1",
+      "artifactId": 15308607299,
+      "name": "gate-v1-1b985855c5d4b770c1b74b935610be836e103ac8-1",
+      "bytes": 1098,
+      "sha256": "eb6941912de985703a34d912ebd7c0f43fe4fb4fd6bd31c0ed61ddbfd6d1cbfa",
+      "apiDigest": "sha256:eb6941912de985703a34d912ebd7c0f43fe4fb4fd6bd31c0ed61ddbfd6d1cbfa",
+      "memberCount": 2,
+      "uncompressedBytes": 1602,
+      "url": "https://github.com/theislampill/salah_widget/actions/runs/46257762450/artifacts/15308607299",
+      "apiZipLogAndDownloadedBytesAgree": true
+    }
+  ],
+  "receiptAndSummaryHashes": [
+    {
+      "bytes": 1434,
+      "sha256": "a50f8c9b462bee15d11b1de56abf96892aef5fa083f1196b9ba56912a3e03cc6",
+      "artifactId": 15309290626,
+      "member": "parity/parity.json"
+    },
+    {
+      "bytes": 212,
+      "sha256": "ea56e40041eb30c9dae3bdfe7725897a19733bb54ecf2c29fab33ce38d3f1ee0",
+      "artifactId": 15309290626,
+      "member": "parity/parity-summary.md"
+    },
+    {
+      "bytes": 316,
+      "sha256": "0cb92a671c8486d5af8415eaab670714827eb4c56df6239c76396cac6573ca0b",
+      "artifactId": 15308906508,
+      "member": "pins/pins-summary.md"
+    },
+    {
+      "bytes": 1880,
+      "sha256": "a84e3421e903b78d6da50965cc5efd1d7d66a73dfbb5f212be33111c66840cdf",
+      "artifactId": 15308906508,
+      "member": "pins/pins.json"
+    },
+    {
+      "bytes": 535146,
+      "sha256": "063bd90595769c5bcfa327164ef3ccdac4e73a110de8a777827c42ffff6bbcfc",
+      "artifactId": 15308758039,
+      "member": "suites/runner/results.json"
+    },
+    {
+      "bytes": 4976,
+      "sha256": "4f8d81672edf3ce4be4252b3cab7bf90c3e07c2b77bc69d555ccc76250535fe0",
+      "artifactId": 15308758039,
+      "member": "suites/runner/scientific/results.json"
+    },
+    {
+      "bytes": 1392,
+      "sha256": "884149046e1e5a742da60ff9d6a8a23ec04e984add1e304af0007c58ea70f42f",
+      "artifactId": 15308758039,
+      "member": "suites/suites-summary.md"
+    },
+    {
+      "bytes": 5038,
+      "sha256": "782103d9787d12225ff004d69591aaf57143b67e3cb34d8af7f3cf8f6857b0ac",
+      "artifactId": 15308758039,
+      "member": "suites/suites.json"
+    },
+    {
+      "bytes": 466,
+      "sha256": "b7eff07453109e64d51b63db389c738a7b1af3639da708b69a2e1fda38effd4c",
+      "artifactId": 15308607299,
+      "member": "v1/v1-summary.md"
+    },
+    {
+      "bytes": 1136,
+      "sha256": "db1715830b57799a3afb138fdc518d6c3b99c88c35a562dcf7eb0cf57a569ca8",
+      "artifactId": 15308607299,
+      "member": "v1/v1.json"
+    }
+  ],
+  "independentChecks": {
+    "result": "PASS_RECEIVING",
+    "all89CommandCountersReconciledWithRawLogs": true,
+    "setupFileHashesMatchedImmutableHead": 262,
+    "allFourArchiveApiLogAndDownloadedDigestsMatch": true,
+    "exactWorkflowRunScriptsMatchedActualLogs": true,
+    "checkFile": {
+      "path": "independent-checks.json",
+      "bytes": 121669,
+      "sha256": "dcaf69122b281ed821b50d308b41690cdc2435d877149b4ada3f2bd8ecc14238"
+    },
+    "verifierFile": {
+      "path": "verify_received.py",
+      "bytes": 22552,
+      "sha256": "7e5af4b686627a65d8735bcf92031204afe04372acf9133431c4881718c69d70"
+    }
+  },
+  "commandFieldSemantics": {
+    "verdict": "Literal runner command status; declared results retain their label.",
+    "counts": "Exact typed counters in the actual runner receipt, independently reconciled with the raw command logs; heterogeneous counters are not summed.",
+    "setupErrors": "Derived empty list after READY and all declared preimages/history were observed available.",
+    "sourceUnchangedRunnerScope": "The runner-wide before/after identity flag, not a per-command hosted working-tree snapshot.",
+    "sourceIdentityRef": "Refers to runnerIdentity.source in this census.",
+    "rawCounterReconciliation": "Independent evidence parser compared raw log counters to the command receipt without executing project source."
+  },
+  "limits": [
+    "This is source/VM/headless qualification only. Names containing native, browser or Firefox do not establish native browser execution.",
+    "No user-PC, live-provider, physical, owner, deployment, combined integration or full RLGWO acceptance claim.",
+    "Sixty registry exclusions and thirty-seven fixture/modules are outside the selected command census and are not passes.",
+    "The nested scientific receipt remains FAIL with one declared failure; four failed and six unexecuted cases are not relabelled as passes.",
+    "Historical db143517/run46220102412 with 87 commands remains a separate historical result.",
+    "No later Moon ownership amendment or other future source is qualified by this run.",
+    "Public receiving files are new audit records. They confer no publication, owner-acceptance or closure authority."
+  ],
+  "commands": [
+    {"ordinal":1,"name":"native-runner-contract","group":"J3","verdict":"PASS","exitCode":0,"counts":{"tests":46},"format":"unittest","seconds":2.119283,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":2,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/native-runner-contract.log","bytes":8244,"sha256":"20069dfb55e2d0edc5fd084d0a546dd5374c15a2694bbcd5a530c20feedd90b2"}},
+    {"ordinal":2,"name":"native-test-glob","group":"J2","verdict":"PASS_WITH_DECLARED_FAILURES","exitCode":0,"counts":{"tests":1640,"pass":1636,"fail":0,"cancelled":0,"skipped":0,"todo":4},"format":"tap","seconds":188.176833,"boundSeconds":600,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":80,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":["R28-L01","R28-L02","R28-L03","R28-L04"],"unexecutedCaseCount":4,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/native-test-glob.log","bytes":391322,"sha256":"abbb02cff091082a368e1ae18d7532b49d354d3a7f22d22041b0fc18de3647af"}},
+    {"ordinal":3,"name":"r0001-date-sinks","group":"J2","verdict":"PASS","exitCode":0,"counts":{"passCases":13,"failCases":0},"format":"json-results","seconds":0.565284,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/r0001-date-sinks.log","bytes":1615,"sha256":"31e84f1fd172a8b5d035b8182f672dfc8cf961c25e9c16f11c7e16d2ee0d398d"}},
+    {"ordinal":4,"name":"r0007-countdown","group":"J2","verdict":"PASS","exitCode":0,"counts":{"tests":23,"pass":23,"fail":0,"cancelled":0,"skipped":0,"todo":0},"format":"tap","seconds":1.216884,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/r0007-countdown.log","bytes":5420,"sha256":"3087bc137ea92bbb561891e7046029adc130682e6f3e277cd3ca2cebc35b4a00"}},
+    {"ordinal":5,"name":"r0008-timezone","group":"J2","verdict":"PASS","exitCode":0,"counts":{"tests":37,"pass":37,"fail":0,"cancelled":0,"skipped":0,"todo":0},"format":"tap","seconds":1.166632,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/r0008-timezone.log","bytes":7503,"sha256":"92e535349c3340c7e1348a7e4b31c084e12f819d8f02c04dce4aa675af4d4d00"}},
+    {"ordinal":6,"name":"r0009-date-selection","group":"J2","verdict":"PASS","exitCode":0,"counts":{"passCases":22,"failCases":0},"format":"json-results","seconds":1.216949,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/r0009-date-selection.log","bytes":4386,"sha256":"1b6c1c23ea08b23c232ab968fd0d455297c5437251e1dcb46869b6ac1af4cbc8"}},
+    {"ordinal":7,"name":"r000f-intent","group":"J2","verdict":"PASS","exitCode":0,"counts":{"passLines":21,"failLines":0},"format":"json-summary","seconds":0.315081,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/r000f-intent.log","bytes":1522,"sha256":"232c7be318d2a16bd15af7b7970c8c62db6c1b066b8556f54db3b75f3407a694"}},
+    {"ordinal":8,"name":"r000f-reset","group":"J2","verdict":"PASS","exitCode":0,"counts":{"passLines":9,"failLines":0},"format":"json-summary","seconds":0.164453,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/r000f-reset.log","bytes":756,"sha256":"50dcc2072016aa0b2956816c94d8a150d0d5f50e7b0ea21408bcba119980782e"}},
+    {"ordinal":9,"name":"r0010-preferences","group":"J2","verdict":"PASS","exitCode":0,"counts":{"passLines":9,"failLines":0},"format":"json-summary","seconds":0.918306,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/r0010-preferences.log","bytes":702,"sha256":"7389692ffe29d5728c210e697d937578b976a2287e6ed89b682f7dd07afe125f"}},
+    {"ordinal":10,"name":"r0011-storage","group":"J2","verdict":"PASS","exitCode":0,"counts":{"passLines":18,"failLines":0},"format":"json-summary","seconds":0.465367,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/r0011-storage.log","bytes":1535,"sha256":"f22524a6607f3f87f0a9946e03f59202ce9981f53521097055eae000aa59850c"}},
+    {"ordinal":11,"name":"r0012-clipboard","group":"J2","verdict":"PASS","exitCode":0,"counts":{"passLines":11,"failLines":0},"format":"json-summary","seconds":0.114308,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/r0012-clipboard.log","bytes":849,"sha256":"9227725ae92832e5f69fb516b8bfe228fd7153e05cf0fa2b6e9980fdaeda9499"}},
+    {"ordinal":12,"name":"r0012-effects","group":"J2","verdict":"PASS","exitCode":0,"counts":{"passLines":3,"failLines":0},"format":"json-summary","seconds":0.064201,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/r0012-effects.log","bytes":356,"sha256":"f9fdcd320d50c216146817ad5a95154cdb3e6c774ff8ecb1fb1684772a1e7e40"}},
+    {"ordinal":13,"name":"r0017-cloud-visibility","group":"J2","verdict":"PASS","exitCode":0,"counts":{"passCases":39,"failCases":0},"format":"json-results","seconds":0.114142,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/r0017-cloud-visibility.log","bytes":42080,"sha256":"f2361619047a4e36e8244dd7df3f2102b6f0ec1724636eae69981bbb03b83915"}},
+    {"ordinal":14,"name":"r0017-contract","group":"J2","verdict":"PASS","exitCode":0,"counts":{"passCases":35,"failCases":0},"format":"json-results","seconds":0.114268,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/r0017-contract.log","bytes":22767,"sha256":"74d1d678d829fa14e3f63bc8e7b01e9bdda837d203150b8ac459c2f669b46408"}},
+    {"ordinal":15,"name":"r0017-transport","group":"J2","verdict":"PASS","exitCode":0,"counts":{"passCases":32,"failCases":0},"format":"json-results","seconds":0.517011,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/r0017-transport.log","bytes":5361,"sha256":"c51a15c5edcbae55eae61d0233a64a372ac9cb28d517d117a15628f1851f411e"}},
+    {"ordinal":16,"name":"r0017-weather","group":"J2","verdict":"PASS","exitCode":0,"counts":{"passCases":6,"failCases":0},"format":"json-results","seconds":4.075118,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/r0017-weather.log","bytes":10289,"sha256":"63fc01e482473577f7d9a3452d30917ebe82667cfcc99a11fb5f48fcd4df1ffe"}},
+    {"ordinal":17,"name":"r0018-appearance","group":"J2","verdict":"PASS","exitCode":0,"counts":{"passCases":17,"failCases":0},"format":"json-results","seconds":0.465242,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/r0018-appearance.log","bytes":2763,"sha256":"38672c4b354d31b4a0dd855553d8ce02f21376fdd2185b97dbe1b7cbbdf8a082"}},
+    {"ordinal":18,"name":"r0018-timetable-contrast","group":"J2","verdict":"PASS","exitCode":0,"counts":{"passCases":11,"failCases":0},"format":"json-results","seconds":0.063954,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":1,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/r0018-timetable-contrast.log","bytes":6817,"sha256":"f9a0cec6c34cca179b57e42a9e30b529a19f6a46bd68ca848322819f3aa5e3fc"}},
+    {"ordinal":19,"name":"r0019-date-disclosure","group":"J2","verdict":"PASS","exitCode":0,"counts":{"passCases":16,"failCases":0},"format":"json-results","seconds":1.066656,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/r0019-date-disclosure.log","bytes":3022,"sha256":"efd0517dfeddd7e9a42b3c01003f63ebcdf546de0e2b803373ff673aefcab69c"}},
+    {"ordinal":20,"name":"r001a-radio","group":"J2","verdict":"PASS","exitCode":0,"counts":{"passLines":8,"failLines":0},"format":"json-summary","seconds":0.064026,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/r001a-radio.log","bytes":591,"sha256":"62ce2fc8bdd15fb1bb9aba87b6e391b559e99573bb54ea44f77b84563c48cddd"}},
+    {"ordinal":21,"name":"r001d-lifecycle","group":"J2","verdict":"PASS","exitCode":0,"counts":{"passLines":11,"failLines":0},"format":"json-summary","seconds":0.866162,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/r001d-lifecycle.log","bytes":1149,"sha256":"9e31f9ea2e8d72376746e28b76050d274ce7a4911f6e51cd63781231491649de"}},
+    {"ordinal":22,"name":"r001f-deadline","group":"J2","verdict":"PASS","exitCode":0,"counts":{"passLines":13,"failLines":0},"format":"json-summary","seconds":0.164401,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/r001f-deadline.log","bytes":1088,"sha256":"ef3b3c79e227392ef21ecb62d684b6858118b1addc04d3ef04320146c40b98bb"}},
+    {"ordinal":23,"name":"r0020-clock","group":"J2","verdict":"PASS","exitCode":0,"counts":{"tests":44,"pass":44,"fail":0,"cancelled":0,"skipped":0,"todo":0},"format":"tap","seconds":0.565289,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/r0020-clock.log","bytes":9002,"sha256":"131bc614b5897a8f2990c7a3493bb40ec9c685e1cf861f5ad10dd4b50c7e38ba"}},
+    {"ordinal":24,"name":"r0021-reveal","group":"J2","verdict":"PASS","exitCode":0,"counts":{"passLines":18,"failLines":0},"format":"json-summary","seconds":1.969035,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":1,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/r0021-reveal.log","bytes":1794,"sha256":"0948fd71b945a72dc0bbfd8bb33e760048a6f832deb0e23d04d346f11cb01b92"}},
+    {"ordinal":25,"name":"r0022-baseline-balance","group":"J2","verdict":"PASS","exitCode":0,"counts":{"passCases":37,"failCases":0,"notExecutedCases":0},"format":"case-lines","seconds":2.420193,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":4,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/r0022-baseline-balance.log","bytes":11842,"sha256":"5f19527434d31ef87ad3df0a5c63d1d18aad759555d136e667135a345cf47256"}},
+    {"ordinal":26,"name":"r0022-lunar-consumers","group":"J2","verdict":"PASS_WITH_DECLARED_FAILURES","exitCode":0,"counts":{"passLines":24,"failLines":0},"format":"json-summary","seconds":2.170224,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":["R28-L08","R28-L09"],"unexecutedCaseCount":2,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/r0022-lunar-consumers.log","bytes":2217,"sha256":"12e9cc527e92640c9d87177e90f27177bb81d26fb71e80754baf981decfd9033"}},
+    {"ordinal":27,"name":"r0023-metadata","group":"J2","verdict":"PASS","exitCode":0,"counts":{"passLines":31,"failLines":0},"format":"json-summary","seconds":1.217152,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":2,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/r0023-metadata.log","bytes":2801,"sha256":"51251f5258ba60ffba7f8c6914e9c3741d87ed1649289dcca2c9e41091159c1f"}},
+    {"ordinal":28,"name":"r0025-continuity","group":"J2","verdict":"PASS","exitCode":0,"counts":{"passLines":9,"failLines":0},"format":"json-summary","seconds":1.016647,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/r0025-continuity.log","bytes":1021,"sha256":"3c19c84d9319b4289cf6f9c1a854b8b1d26cab426b46a03b67d18e35134a9629"}},
+    {"ordinal":29,"name":"r0025-lifecycle","group":"J2","verdict":"PASS","exitCode":0,"counts":{"passLines":16,"failLines":0},"format":"json-summary","seconds":1.568451,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/r0025-lifecycle.log","bytes":1670,"sha256":"f4364234e4c8ea0ce6cf7d507aebd146414e05033ac9644f5aae5078da2c008f"}},
+    {"ordinal":30,"name":"native-test-glob-mjs","group":"J2","verdict":"PASS","exitCode":0,"counts":{"tests":19,"pass":19,"fail":0,"cancelled":0,"skipped":0,"todo":0},"format":"tap","seconds":0.164653,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":4,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/native-test-glob-mjs.log","bytes":4212,"sha256":"63dc454539d82550a246d2629195715bfaeb5e321db263854afd0e3f7952b1d2"}},
+    {"ordinal":31,"name":"r0009-date-mutations","group":"J2","verdict":"PASS","exitCode":0,"counts":{"passCases":10,"failCases":0},"format":"json-results","seconds":11.193373,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/r0009-date-mutations.log","bytes":19100,"sha256":"3b1fd1d1938c6fe66cb50f5b02b5a85bcb1d0893268256b5fb6bf2266bbef267"}},
+    {"ordinal":32,"name":"r000f-mutations","group":"J2","verdict":"PASS","exitCode":0,"counts":{"passCases":7,"failCases":0,"notExecutedCases":0},"format":"case-lines","seconds":1.919051,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/r000f-mutations.log","bytes":396,"sha256":"235fafac6f6d36b919e64fd009eeae57908b94a30e5591dd1c8087aac1b7d167"}},
+    {"ordinal":33,"name":"r000f-reset-mutations","group":"J2","verdict":"PASS","exitCode":0,"counts":{"passCases":3,"failCases":0,"notExecutedCases":0},"format":"case-lines","seconds":0.515314,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/r000f-reset-mutations.log","bytes":215,"sha256":"11b47031fcc5d71ad9b5e84c7d4d679f8a6a5b43456be699a54b5ac4cd95bdcc"}},
+    {"ordinal":34,"name":"r0010-mutations","group":"J2","verdict":"PASS","exitCode":0,"counts":{"passCases":2,"failCases":0,"notExecutedCases":0},"format":"case-lines","seconds":1.116867,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/r0010-mutations.log","bytes":53,"sha256":"f83fedb1a0394aa570d5f20bd823c5e46c1eafa3128655146b8b8ebcbb2e9cb1"}},
+    {"ordinal":35,"name":"r0036-mutations","group":"J2","verdict":"PASS","exitCode":0,"counts":{"passCases":28,"failCases":0},"format":"json-results","seconds":29.689752,"boundSeconds":600,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":7,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/r0036-mutations.log","bytes":10093,"sha256":"a3559d1d0a9942c60eb44af904255f3bff05c533d881c9ad6c636648bae5cc2d"}},
+    {"ordinal":36,"name":"r0011-mutations","group":"J2","verdict":"PASS","exitCode":0,"counts":{"passCases":7,"failCases":0,"notExecutedCases":0},"format":"case-lines","seconds":3.071139,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/r0011-mutations.log","bytes":237,"sha256":"1f4eaf97799c43738dceeeb28b7d3df09bf87800588beb2a29cc53cec209b79c"}},
+    {"ordinal":37,"name":"r0012-effects-mutations","group":"J2","verdict":"PASS","exitCode":0,"counts":{"passCases":1,"failCases":0,"notExecutedCases":0},"format":"case-lines","seconds":0.064119,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/r0012-effects-mutations.log","bytes":104,"sha256":"d05dfd9bc77cdd42b02167e82c4fed789ff9ef04481c4cb5e1f352cab29f045e"}},
+    {"ordinal":38,"name":"r0012-mutations","group":"J2","verdict":"PASS","exitCode":0,"counts":{"passCases":3,"failCases":0,"notExecutedCases":0},"format":"case-lines","seconds":0.264488,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/r0012-mutations.log","bytes":197,"sha256":"f748f04fb750479677e52669486a89cc6a1f0354852924929493b2fa883d7558"}},
+    {"ordinal":39,"name":"r0018-appearance-mutations","group":"J2","verdict":"PASS","exitCode":0,"counts":{"passCases":6,"failCases":0},"format":"json-results","seconds":0.314682,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/r0018-appearance-mutations.log","bytes":2711,"sha256":"cfbdbfd4c7d789f8fc344a021d6c5db4ddbc121bad8aca80d3e8a6ef6a0fd46c"}},
+    {"ordinal":40,"name":"r001a-mutations","group":"J2","verdict":"PASS","exitCode":0,"counts":{"passCases":2,"failCases":0,"notExecutedCases":0},"format":"case-lines","seconds":0.164449,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/r001a-mutations.log","bytes":110,"sha256":"4ca7b47d0406d4efd44a1a1b6d60e7065cc59a3ced1dccc12c224c71ad14d728"}},
+    {"ordinal":41,"name":"r001d-diagnostics","group":"J2","verdict":"PASS","exitCode":0,"counts":{"passLines":21,"failLines":0},"format":"json-summary","seconds":2.120175,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/r001d-diagnostics.log","bytes":1709,"sha256":"c20b3288c45c53ce88a0690cf90d6cfc04bbc172e649b7b3666da62d0c8871cb"}},
+    {"ordinal":42,"name":"r001d-mutations","group":"J2","verdict":"PASS_WITH_DECLARED_FAILURES","exitCode":1,"counts":{"passCases":6,"failCases":1,"notExecutedCases":0},"format":"case-lines","seconds":1.016374,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":["R28-L10"],"unexecutedCaseCount":0,"expectedFailedCaseCount":1,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/r001d-mutations.log","bytes":1132,"sha256":"4009d2aa1761f43b495c84e739f59f1fe4252337d1c858f1962c745977b7f3ef"}},
+    {"ordinal":43,"name":"r001f-mutations","group":"J2","verdict":"PASS","exitCode":0,"counts":{"passCases":2,"failCases":0,"notExecutedCases":0},"format":"case-lines","seconds":0.314686,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/r001f-mutations.log","bytes":59,"sha256":"ee7b48bd86505ef8a44ae3dc7a6c28dcc745744ed91a2bdf1a9a38c5d58e82aa"}},
+    {"ordinal":44,"name":"r0022-native-navigation","group":"J2","verdict":"PASS","exitCode":0,"counts":{"passLines":2,"failLines":0},"format":"json-summary","seconds":0.765845,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/r0022-native-navigation.log","bytes":1179,"sha256":"c6d5f091f9dbdf20ceeff317896d094433531b6e0647596a8940f8d37b6b2990"}},
+    {"ordinal":45,"name":"r0023-mutations","group":"J2","verdict":"PASS","exitCode":0,"counts":{"passCases":5,"failCases":0,"notExecutedCases":0},"format":"case-lines","seconds":5.377159,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/r0023-mutations.log","bytes":158,"sha256":"b65a12b57263bb7e4fe8e29d7cb596ea5040d902a6eff286352efc5cd1c88020"}},
+    {"ordinal":46,"name":"r0025-mutations","group":"J2","verdict":"PASS","exitCode":0,"counts":{"passCases":12,"failCases":0,"notExecutedCases":0},"format":"case-lines","seconds":23.570418,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/r0025-mutations.log","bytes":2845,"sha256":"4bb4be15d2a2511e4f7ffb1e6136f5b4932b00057a978341d8352463a1f2af4f"}},
+    {"ordinal":47,"name":"rlgwo-docs-contract","group":"J2","verdict":"PASS","exitCode":0,"counts":{"passCases":71,"failCases":0,"notExecutedCases":0},"format":"json-lines","seconds":0.214445,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/rlgwo-docs-contract.log","bytes":28874,"sha256":"eb859b9e6256f57513a4fe9436e803c089994385bc35d7e74716b96596fa3796"}},
+    {"ordinal":48,"name":"v1_storage","group":"J2","verdict":"PASS","exitCode":0,"counts":{"passCases":10,"failCases":0,"notExecutedCases":0},"format":"case-lines","seconds":0.032073,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/v1_storage.log","bytes":594,"sha256":"31b0e3be9a6fdb5c28a57b0d9e987a4ea419f095c3845815928ebfc10f654348"}},
+    {"ordinal":49,"name":"r0022-lunar-consumers-direct","group":"J2","verdict":"PASS_WITH_DECLARED_FAILURES","exitCode":1,"counts":{"passLines":24,"failLines":2},"format":"json-summary","seconds":2.269001,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":["R28-L15","R28-L16"],"unexecutedCaseCount":0,"expectedFailedCaseCount":2,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/r0022-lunar-consumers-direct.log","bytes":2109,"sha256":"b945a6a8f743dc2f035b9bdf00ae1e1fdbe3d4e7f2bab1eb365b5e021d1b1ab9"}},
+    {"ordinal":50,"name":"tools-qa-r0021-native-sanitize","group":"J3","verdict":"PASS","exitCode":0,"counts":{"passCases":1,"failCases":0,"notExecutedCases":0},"format":"case-lines","seconds":0.114115,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":2,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/tools-qa-r0021-native-sanitize.log","bytes":137,"sha256":"015ee4f62deb88ffb43b6befbe30059c397212374365da7d0624e8923acb6f43"}},
+    {"ordinal":51,"name":"real-sky-moon-projection-cache","group":"J2","verdict":"PASS","exitCode":0,"counts":{"tests":1,"pass":1,"fail":0,"cancelled":0,"skipped":0,"todo":0},"format":"tap","seconds":3.671737,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/real-sky-moon-projection-cache.log","bytes":12571,"sha256":"8a38a8ae20a8c0eaec7290fe9ab51a79cf0933bfcf1006c1908c91ebc1f21421"}},
+    {"ordinal":52,"name":"real-sky-native-lunar-boundaries","group":"J2","verdict":"PASS","exitCode":0,"counts":{"tests":1,"pass":1,"fail":0,"cancelled":0,"skipped":0,"todo":0},"format":"tap","seconds":1.166607,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/real-sky-native-lunar-boundaries.log","bytes":903,"sha256":"1c6810910781aecbb9615defc1a5b38cfeecb920ac7ce711d2227691e2f047fa"}},
+    {"ordinal":53,"name":"real-sky-mjs","group":"J2","verdict":"PASS","exitCode":0,"counts":{"tests":380,"pass":380,"fail":0,"cancelled":0,"skipped":0,"todo":0},"format":"tap","seconds":228.877065,"boundSeconds":900,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":50,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/real-sky-mjs.log","bytes":90281,"sha256":"9ecaf2486f975a303c978a0c843052da155921eb91b57fd9a6116434da73b719"}},
+    {"ordinal":54,"name":"real-sky-cjs","group":"J2","verdict":"PASS","exitCode":0,"counts":{"tests":18,"pass":18,"fail":0,"cancelled":0,"skipped":0,"todo":0},"format":"tap","seconds":1.116273,"boundSeconds":300,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":5,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/real-sky-cjs.log","bytes":4084,"sha256":"e0ef3bfc15314b77572beef79d18cee42c994ac881d37debdd3d45c5b5bbeb88"}},
+    {"ordinal":55,"name":"real-sky-native-head-handoff","group":"J2","verdict":"PASS","exitCode":0,"counts":{"passCases":6,"failCases":0,"notExecutedCases":0},"format":"json-cases","seconds":0.06424,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/real-sky-native-head-handoff.log","bytes":1228,"sha256":"131bd5f0d00024e96a4423839f34b24fec41225a34b09bedf94f06a51384afa8"}},
+    {"ordinal":56,"name":"moon-tests-cjs","group":"J2","verdict":"PASS","exitCode":0,"counts":{"tests":294,"pass":294,"fail":0,"cancelled":0,"skipped":0,"todo":0},"format":"tap","seconds":268.163371,"boundSeconds":600,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":17,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/moon-tests-cjs.log","bytes":72008,"sha256":"379f8b95757db42cc83994f05b4cd3af70f5e52ab3fa3fba09ea142dce356118"}},
+    {"ordinal":57,"name":"py-real-sky-chromium_startup_defaults_test","group":"J3","verdict":"PASS","exitCode":0,"counts":{"passCases":2,"failCases":0,"notExecutedCases":0},"format":"unittest-cases","seconds":0.064052,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/py-real-sky-chromium_startup_defaults_test.log","bytes":472,"sha256":"08706775344d0e47f3e512068816a5a97a6333eeb2739f90f7df74727968dff4"}},
+    {"ordinal":58,"name":"py-real-sky-cp9_browser_runtime_test","group":"J3","verdict":"PASS","exitCode":0,"counts":{"passCases":5,"failCases":0,"notExecutedCases":0},"format":"unittest-cases","seconds":0.114174,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/py-real-sky-cp9_browser_runtime_test.log","bytes":746,"sha256":"36693e160506138ce9c5d07ed80ca345ba7728bd044843651094be70c3a25842"}},
+    {"ordinal":59,"name":"py-real-sky-first_complete_scene_test","group":"J3","verdict":"PASS","exitCode":0,"counts":{"passCases":13,"failCases":0,"notExecutedCases":0},"format":"unittest-cases","seconds":0.064088,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/py-real-sky-first_complete_scene_test.log","bytes":2066,"sha256":"6d1ff9e623720e38f3b60a6e0bee8f30c53e5491c81748f47f3dce4f9b4e0398"}},
+    {"ordinal":60,"name":"py-real-sky-generator_atomicity_test","group":"J3","verdict":"PASS","exitCode":0,"counts":{"passCases":12,"failCases":0,"notExecutedCases":0},"format":"unittest-cases","seconds":35.046896,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/py-real-sky-generator_atomicity_test.log","bytes":1859,"sha256":"4137aa262423a7e95eaddb75afff5aa6ed9efad499905311e93b68c5d7aa92ab"}},
+    {"ordinal":61,"name":"py-real-sky-geography_harness_test","group":"J3","verdict":"PASS","exitCode":0,"counts":{"passCases":2,"failCases":0,"notExecutedCases":0},"format":"unittest-cases","seconds":0.064107,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/py-real-sky-geography_harness_test.log","bytes":470,"sha256":"64b1eaabcf5b303fc29df57c9216038ca391d074ff3d050c7b7f4dd025e4917b"}},
+    {"ordinal":62,"name":"py-real-sky-initial_source_association_test","group":"J3","verdict":"PASS","exitCode":0,"counts":{"passCases":7,"failCases":0,"notExecutedCases":0},"format":"unittest-cases","seconds":0.114112,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/py-real-sky-initial_source_association_test.log","bytes":1246,"sha256":"4207168b106114c6f051273841d2d578a4e8212ef22f3e479fe5318f1b0bf63c"}},
+    {"ordinal":63,"name":"py-real-sky-moon_build_guard_test","group":"J3","verdict":"PASS","exitCode":0,"counts":{"passCases":8,"failCases":0,"notExecutedCases":0},"format":"unittest-cases","seconds":0.164449,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/py-real-sky-moon_build_guard_test.log","bytes":2980,"sha256":"67a2243ed86febd0619c242d3f939aa0eb442439e74ce92aaf9878af08e59fb3"}},
+    {"ordinal":64,"name":"py-real-sky-moon_runtime_identity_test","group":"J3","verdict":"PASS","exitCode":0,"counts":{"passCases":1,"failCases":0,"notExecutedCases":0},"format":"unittest-cases","seconds":0.064082,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/py-real-sky-moon_runtime_identity_test.log","bytes":231,"sha256":"24530ff1931c765cedb83bad5563ce283e51aec0fdd7dd8b780445d6fd4385c3"}},
+    {"ordinal":65,"name":"py-real-sky-native_entry_order_test","group":"J3","verdict":"PASS","exitCode":0,"counts":{"passCases":1,"failCases":0,"notExecutedCases":0},"format":"unittest-cases","seconds":1.367283,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/py-real-sky-native_entry_order_test.log","bytes":283,"sha256":"c32e22a8122e0a785c9cac35c3ae2103a2b2d4765d7d1762cb20489f46bf88b2"}},
+    {"ordinal":66,"name":"py-real-sky-native_horizon_build_test","group":"J3","verdict":"PASS","exitCode":0,"counts":{"passCases":1,"failCases":0,"notExecutedCases":0},"format":"unittest-cases","seconds":0.06421,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/py-real-sky-native_horizon_build_test.log","bytes":233,"sha256":"e4f27cce59100b7acf7ee5a91a0fcbff099cfb4d57a9f4c2829b14743de22e42"}},
+    {"ordinal":67,"name":"py-real-sky-native_spectral_cache_build_test","group":"J3","verdict":"PASS","exitCode":0,"counts":{"passCases":8,"failCases":0,"notExecutedCases":0},"format":"unittest-cases","seconds":0.264612,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/py-real-sky-native_spectral_cache_build_test.log","bytes":2415,"sha256":"3765d427e3fdbc0868fdf3ddb86a20a0452be19781dd6e3baaee04f108a9e7fd"}},
+    {"ordinal":68,"name":"py-real-sky-platform_acceptance_test","group":"J3","verdict":"PASS","exitCode":0,"counts":{"passCases":11,"failCases":0,"notExecutedCases":0},"format":"unittest-cases","seconds":0.114118,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/py-real-sky-platform_acceptance_test.log","bytes":1760,"sha256":"13360f77fd8d23f5ecc914832f0443c9f9f2b2d3936e0e5012c3aa0196a65c1d"}},
+    {"ordinal":69,"name":"py-moon-build","group":"J3","verdict":"PASS","exitCode":0,"counts":{"passCases":2,"failCases":0,"notExecutedCases":0},"format":"unittest-cases","seconds":0.114178,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/py-moon-build.log","bytes":258,"sha256":"9be560377618dadc927af019b30198f3895da8a513276da38b6ad2fb0847172c"}},
+    {"ordinal":70,"name":"py-test_installer_preview_normal_profile","group":"J3","verdict":"PASS","exitCode":0,"counts":{"passCases":11,"failCases":0,"notExecutedCases":0},"format":"unittest-cases","seconds":0.164448,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/py-test_installer_preview_normal_profile.log","bytes":1947,"sha256":"c2112fbf5e6f1434ae96ec3a8c16cb238153141e4478d770e638f0eabc55c2fa"}},
+    {"ordinal":71,"name":"py-test_install_select_asset","group":"J3","verdict":"PASS","exitCode":0,"counts":{"passCases":6,"failCases":0,"notExecutedCases":0},"format":"unittest-cases","seconds":0.114163,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/py-test_install_select_asset.log","bytes":892,"sha256":"4f0308f6bbcc5902f4af617377578233d5780acf3a7906a403ad77905b9ea80e"}},
+    {"ordinal":72,"name":"py-test_r0007_native_qualification","group":"J3","verdict":"PASS","exitCode":0,"counts":{"passCases":24,"failCases":0,"notExecutedCases":0},"format":"unittest-cases","seconds":0.264512,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/py-test_r0007_native_qualification.log","bytes":4531,"sha256":"750c5c36a98d9d8476f06eea08ac9eb898daa3ffecd6471f91c8bfd710976c65"}},
+    {"ordinal":73,"name":"py-test_r0007_native_request","group":"J3","verdict":"PASS","exitCode":0,"counts":{"passCases":24,"failCases":0,"notExecutedCases":0},"format":"unittest-cases","seconds":0.414609,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/py-test_r0007_native_request.log","bytes":4414,"sha256":"195ac1da263842c2f554d51e826ad92ae97272397df4c6800efdfb82710bdc64"}},
+    {"ordinal":74,"name":"py-test_r0007_operation_timing","group":"J3","verdict":"PASS","exitCode":0,"counts":{"passCases":6,"failCases":0,"notExecutedCases":0},"format":"unittest-cases","seconds":0.164273,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/py-test_r0007_operation_timing.log","bytes":1171,"sha256":"bcae974cb544eb8c129624e30c07691977eecb097214afe59015840f0e57c3ec"}},
+    {"ordinal":75,"name":"py-test_r0007_public_delivery","group":"J3","verdict":"PASS","exitCode":0,"counts":{"passCases":23,"failCases":0,"notExecutedCases":0},"format":"unittest-cases","seconds":0.264396,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/py-test_r0007_public_delivery.log","bytes":4641,"sha256":"0136de191b02d04bb06a11bc9dd9ae02e3ac1d4f48757f7399a04e05583b27fd"}},
+    {"ordinal":76,"name":"py-test_r000f_native_helpers","group":"J3","verdict":"PASS","exitCode":0,"counts":{"passCases":7,"failCases":0,"notExecutedCases":0},"format":"unittest-cases","seconds":0.114204,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/py-test_r000f_native_helpers.log","bytes":933,"sha256":"21dde886c891282b6de5c0ee420f492a309221ccd5756ed29822eb3abd61aa13"}},
+    {"ordinal":77,"name":"py-test_r002a_qualification","group":"J3","verdict":"PASS","exitCode":0,"counts":{"passCases":54,"failCases":0,"notExecutedCases":0},"format":"unittest-cases","seconds":1.316098,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":6,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/py-test_r002a_qualification.log","bytes":6656,"sha256":"ca79e2f8eef788113cef9d2bd3e3de63b99892f16911b10cfa76809aa7cbc894"}},
+    {"ordinal":78,"name":"py-test_regression_ledger","group":"J3","verdict":"PASS","exitCode":0,"counts":{"passCases":20,"failCases":0,"notExecutedCases":0},"format":"unittest-cases","seconds":0.965709,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/py-test_regression_ledger.log","bytes":3275,"sha256":"f5ae6e68ffc28317dc871e66eb41824c77be147ccab625ae742cd983dd18c333"}},
+    {"ordinal":79,"name":"py-test_solar_continuity","group":"J3","verdict":"PASS","exitCode":0,"counts":{"passCases":6,"failCases":0,"notExecutedCases":0},"format":"unittest-cases","seconds":0.063967,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/py-test_solar_continuity.log","bytes":1078,"sha256":"ea3e748f0f97b97ce3d6a911bdc11138a6838f32d70e5d9586ddd59ab7bb45bb"}},
+    {"ordinal":80,"name":"py-test_verify_v1_pages","group":"J3","verdict":"PASS","exitCode":0,"counts":{"passCases":21,"failCases":0,"notExecutedCases":0},"format":"unittest-cases","seconds":0.614937,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/py-test_verify_v1_pages.log","bytes":2638,"sha256":"8aaf15fc6267d145a62e772daff2d1f8045b386204834e193b23b7fff688d991"}},
+    {"ordinal":81,"name":"py-r0022-paint-cost","group":"J3","verdict":"PASS","exitCode":0,"counts":{"passCases":32,"failCases":0,"notExecutedCases":0},"format":"unittest-cases","seconds":0.214289,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/py-r0022-paint-cost.log","bytes":4334,"sha256":"d8f55c70d8afb317d5da894a4b68810089c6f7e47619434196c30e6189b4ac59"}},
+    {"ordinal":82,"name":"py-weather-no-timetable-assembly","group":"J3","verdict":"PASS","exitCode":0,"counts":{"passCases":9,"failCases":0,"notExecutedCases":0},"format":"unittest-cases","seconds":0.114136,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/py-weather-no-timetable-assembly.log","bytes":1444,"sha256":"2f8d25835c7f3a51b391afb188a831c5a7ab17f56850a4e6ebe304d6626db0ef"}},
+    {"ordinal":83,"name":"py-weather-no-timetable-native-oracles","group":"J3","verdict":"PASS","exitCode":0,"counts":{"passCases":78,"failCases":0,"notExecutedCases":0},"format":"unittest-cases","seconds":8.332157,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/py-weather-no-timetable-native-oracles.log","bytes":12810,"sha256":"dc151e6f5bdf41171b79c9660039c8536a5e7a74f71f87832030a91ea11775ce"}},
+    {"ordinal":84,"name":"vendor-scientific","group":"J3","verdict":"PASS_WITH_DECLARED_FAILURES","exitCode":1,"counts":{"passCases":422,"failCases":1,"notExecutedCases":0},"format":"scientific","seconds":19.516766,"boundSeconds":900,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":2,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":["R28-L13"],"unexecutedCaseCount":0,"expectedFailedCaseCount":1,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/vendor-scientific.log","bytes":51,"sha256":"167ae8d8263b65268d6ad344eeb00d2dfc2c1d0ea9dddbfaddb0dacd4df2cb4c"}},
+    {"ordinal":85,"name":"real-sky-r0034-a1-aureole-lattice","group":"J2","verdict":"PASS","exitCode":0,"counts":{"tests":7,"pass":7,"fail":0,"cancelled":0,"skipped":0,"todo":0},"format":"tap","seconds":1.267451,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":3,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/real-sky-r0034-a1-aureole-lattice.log","bytes":1822,"sha256":"3c771383bfe15c3f7bfbeabac02f9ecde402e620f105f19a842988ca701cce60"}},
+    {"ordinal":86,"name":"r003f-observation-schema","group":"J3","verdict":"PASS","exitCode":0,"counts":{"passCases":9,"failCases":0,"notExecutedCases":0},"format":"unittest-cases","seconds":0.16445,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":2,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/r003f-observation-schema.log","bytes":1374,"sha256":"54ce46d98a1582e306ac3a14a287d3ed277f9e419f318aaa56af9d10cacea7ad"}},
+    {"ordinal":87,"name":"r003f-hidden-raw","group":"J3","verdict":"PASS","exitCode":0,"counts":{"passCases":90,"failCases":0,"notExecutedCases":0},"format":"unittest-cases","seconds":17.902847,"boundSeconds":180,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":10,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/r003f-hidden-raw.log","bytes":15171,"sha256":"9c3e8de165fc430574055f4d3a6d3a20fbb911496e87c0b676ae8710cccda7fe"}},
+    {"ordinal":88,"name":"r003f-firefox-caller","group":"J2","verdict":"PASS","exitCode":0,"counts":{"tests":70,"pass":70,"fail":0,"cancelled":0,"skipped":0,"todo":0},"format":"tap","seconds":0.464918,"boundSeconds":60,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":5,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/r003f-firefox-caller.log","bytes":14910,"sha256":"b89e6a076e95de8bc808cccf554783862b12b002ef245095887e0b697699d96d"}},
+    {"ordinal":89,"name":"r003f-firefox-protocol","group":"J2","verdict":"PASS","exitCode":0,"counts":{"tests":104,"pass":104,"fail":0,"cancelled":0,"skipped":0,"todo":0},"format":"tap","seconds":2.37021,"boundSeconds":60,"executionState":"exited","terminalRecords":1,"setupStatus":"READY","setupFilesAvailable":4,"setupHistoryAvailable":0,"setupErrors":[],"sourceIdentityRef":"runnerIdentity.source","sourceUnchangedRunnerScope":true,"declaredIds":[],"unexecutedCaseCount":0,"expectedFailedCaseCount":0,"unexpectedLedgerCases":0,"rawCounterReconciliation":true,"log":{"member":"suites/runner/r003f-firefox-protocol.log","bytes":21231,"sha256":"90b2e58d3d32db8a07d67bfa03e6f7c5b63563a4e4d0a54f1c812b2ae3262a8e"}}
+  ]
+}
