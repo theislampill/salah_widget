@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/a3f2deece507/intake/ownership-pack-receiving/inspect_pack_bounded_git.py", line 532, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/workspace/scratch/a3f2deece507/intake/ownership-pack-receiving/inspect_pack_bounded_git.py", line 520, in main
+    result = receive(binding, reader)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/a3f2deece507/intake/ownership-pack-receiving/inspect_pack_bounded_git.py", line 463, in receive
+    pack = scan_pack(reader, raw, binding, expected, public)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/a3f2deece507/intake/ownership-pack-receiving/inspect_pack_bounded_git.py", line 292, in scan_pack
+    require(version in {2, 3} and count == len(expected), "pack version/count")
+  File "/workspace/scratch/a3f2deece507/intake/ownership-pack-receiving/inspect_pack_bounded_git.py", line 57, in require
+    raise ValueError(reason)
+ValueError: pack version/count
