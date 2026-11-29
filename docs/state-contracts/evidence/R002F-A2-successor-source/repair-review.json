@@ -1,0 +1,77 @@
+{
+  "schema": "a2-combined-source-repair-review/1",
+  "disposition": "GAP-REVISE",
+  "scope": "optional source component only; no readiness, merge, native or owner acceptance authority",
+  "manifest_sha256": "cd13b2e355d613abc2d1b3d71e8949ed76600d3394bef79062e08d75d3cb1d78",
+  "composition_sha256": "0b8230f5324980c1958dd3b278ac900a3acc724c09df673263a8f655a3a879b1",
+  "packet_tests": {
+    "tests": 138,
+    "passed": 138,
+    "failed": 0
+  },
+  "unchanged_portable_original_tests": {
+    "tests": 15,
+    "passed": 15,
+    "failed": 0,
+    "duplicates_registered_original_population": true
+  },
+  "adjacent_tests": {
+    "tests": 7,
+    "suites": 0,
+    "pass": 4,
+    "fail": 3,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "original_findings": [
+    {
+      "id": "F1",
+      "original_cases": "A1-A4 PASS",
+      "status": "callback substitution repaired; distinct phase-reentrancy F5 open"
+    },
+    {
+      "id": "F2",
+      "original_cases": "B1-B3 PASS",
+      "status": "broader custody invariant remains open under F2-R"
+    },
+    {
+      "id": "F3",
+      "original_cases": "C1-C2 PASS",
+      "status": "closed at reviewed source component scope"
+    },
+    {
+      "id": "F4",
+      "original_cases": "C3-C5 PASS",
+      "status": "closed at reviewed research source component scope"
+    }
+  ],
+  "open_findings": [
+    {
+      "id": "F5",
+      "title": "Receipt phase is not revalidated after reentrant callback capture",
+      "source_lines": [
+        "175-179",
+        "190-194"
+      ],
+      "failed_tests": [
+        "R1",
+        "R2"
+      ]
+    },
+    {
+      "id": "F2-R",
+      "title": "Cached tile custody survives a callback transfer before removal",
+      "source_lines": [
+        "96-103",
+        "182-184"
+      ],
+      "failed_tests": [
+        "R3"
+      ]
+    }
+  ],
+  "repair_files_verified_before_and_after": 14,
+  "prior_evidence_files_unchanged": 30,
+  "report_sha256": "1857d05e2964fa8c06d3a08afa3b912452ee4f15a1ae9d6eca48f89c0112d379"
+}

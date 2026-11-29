@@ -167,3 +167,32 @@ and combined source still require their own review and qualification.
 
 No merge, production delivery, acceptance or issue closure is claimed. No live
 weather provider has been contacted by this recovery or publication.
+
+## Owner-appointed successor — 2026-11-29
+
+The owner appointed a continuing Pro executor because the prior conversation
+became inaccessible. The published predecessor work remains authoritative.
+The new branch `pro/successor-r002f-a2-20261129` starts at exact prior tip
+`0c111f478272d613c202d91772d56a8c16525b01`; the original completion and integration
+branches retain their custody. The mandatory
+[successor checkpoint](https://github.com/theislampill/salah_widget/issues/96#issuecomment-7252276393)
+and [implementation plan](R002F-A2-successor-plan.md) retain the original
+requirements and unapproved owner decisions.
+
+Receiving documents were published at `93b5d033c01aa3c394734817622b92315f29cc7b`
+and verified through GitHub and native Git readback. They recover exact
+publication V2, cloud V3 and styled geometry run002 evidence at their actual
+scopes, including the blank cloud and earlier CSS-MIME instrument negative.
+The [successor source increment](R002F-A2-successor-source.md) records the
+prospective optional publication/cloud implementation, complete fresh negative
+review sequence, final component PASS, canonical outputs and source-admission
+checks. Parent/runtime/native acceptance does not follow from this increment.
+
+R0035's continuing combined path is
+`pro/successor-integration-four-lane-20261129`. Its published combined subject
+`57399549a2808eca631fc19fbfe1876df1cc81c7` is received through
+[#102/7252780685](https://github.com/theislampill/salah_widget/issues/102#issuecomment-7252780685)
+and [A2's response](https://github.com/theislampill/salah_widget/issues/102#issuecomment-7252799212).
+That combined tree does not install the A2 selected parent or staged Moon V2.
+All lane-only integration exclusions remain explicit; no later combined
+qualification result is inferred here.

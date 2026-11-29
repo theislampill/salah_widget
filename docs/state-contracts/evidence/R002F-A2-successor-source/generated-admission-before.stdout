@@ -1,0 +1,167 @@
+{
+  "kind": "source-bound wrapper transport/hooks; controlled parser stop, no widget/native qualification",
+  "root": "/workspace/scratch/b36a38df86ff/a2-qualification-minimal",
+  "indexSha256": "876eb9ebd2c6d3e1cc48f5d040af289bdd58687762c7d435084e982fdc6cd4d6",
+  "wrapperSha256": "0afa75b956347beb48e66714c01fcb9d8fc5d133622640d2f2e9050aa2d58af7",
+  "scriptContractSha256": "15e18afe325d853cde8386e63534430ffed598e8073ef4e03c13b99112658deb",
+  "sourceProfiles": {
+    "actual": {
+      "scriptCount": 6,
+      "firstPaint": true,
+      "legacyHostCount": 0
+    },
+    "legacyMoon": {
+      "input": "source-derived structural fixture",
+      "sourceSha256": "1550bf2e416c8fe31f415814b57ebdc47d89552bc8195cd16deaea2206d30f63",
+      "runtimeQualified": false,
+      "parentCommit": null,
+      "parentTree": null,
+      "parentBaseTree": null,
+      "parentSha256": "876eb9ebd2c6d3e1cc48f5d040af289bdd58687762c7d435084e982fdc6cd4d6",
+      "transform": "Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged."
+    }
+  },
+  "results": [
+    {
+      "name": "actual wrapper loads source digest and isolates all hooks before parser",
+      "result": "FAIL",
+      "error": "Expected values to be strictly equal:\n\nfalse !== true\n"
+    },
+    {
+      "name": "both actual fixture policies admit required WASM without general eval",
+      "result": "FAIL",
+      "error": "The input did not match the regular expression /Controlled parser stop/. Input:\n\n'SETUP_INCOMPLETE: First-paint source identity mismatch'\n"
+    },
+    {
+      "name": "old, one-sided and broader fixture policies cannot satisfy the capability contract",
+      "result": "FAIL",
+      "error": "The input did not match the regular expression /Controlled parser stop/. Input:\n\n'SETUP_INCOMPLETE: First-paint source identity mismatch'\n"
+    },
+    {
+      "name": "healthy transport uses real Response/json and distinct synthetic dates",
+      "result": "FAIL",
+      "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'https://api.aladhan.com/v1/timings/07-09-2026?latitude=24.47&longitude=39.61&method=4&school=0'\n- 'http://127.0.0.1:8765/index.html'\n"
+    },
+    {
+      "name": "private clock requires exact ready document/attempt/source and rejects omitted or stale ownership",
+      "result": "FAIL",
+      "error": "Cannot read properties of undefined (reading 'identity')"
+    },
+    {
+      "name": "private clock rejects out-of-bound values and changed current document",
+      "result": "FAIL",
+      "error": "Cannot read properties of undefined (reading 'identity')"
+    },
+    {
+      "name": "controlled rejection has no JSON reads/network fallback",
+      "result": "FAIL",
+      "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'https://api.aladhan.com/v1/timings/07-09-2026?latitude=24.47&longitude=39.61&method=4&school=0'\n- 'http://127.0.0.1:8765/index.html'\n"
+    },
+    {
+      "name": "controlled hang remains pending with no JSON/network fallback",
+      "result": "FAIL",
+      "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'https://api.aladhan.com/v1/timings/07-09-2026?latitude=24.47&longitude=39.61&method=4&school=0'\n- 'http://127.0.0.1:8765/index.html'\n"
+    },
+    {
+      "name": "pre-parse fixture bootstrap-error is explicit error with no source/storage",
+      "result": "PASS"
+    },
+    {
+      "name": "pre-parse fixture unknown is explicit error with no source/storage",
+      "result": "PASS"
+    },
+    {
+      "name": "transport rejects unadmitted request https://api.aladhan.com/v1/timings/07-09-2026?latitude=24.48&longitude=39.61&method=4&school=0",
+      "result": "FAIL",
+      "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'https://api.aladhan.com/v1/timings/07-09-2026?latitude=24.48&longitude=39.61&method=4&school=0'\n- 'http://127.0.0.1:8765/index.html'\n"
+    },
+    {
+      "name": "transport rejects unadmitted request https://api.aladhan.com/v1/timings/07-09-2026?latitude=24.47&longitude=39.61&method=4&school=0&extra=1",
+      "result": "FAIL",
+      "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'https://api.aladhan.com/v1/timings/07-09-2026?latitude=24.47&longitude=39.61&method=4&school=0&extra=1'\n- 'http://127.0.0.1:8765/index.html'\n"
+    },
+    {
+      "name": "transport rejects unadmitted request https://api.aladhan.com/v1/timings/09-09-2026?latitude=24.47&longitude=39.61&method=4&school=0",
+      "result": "FAIL",
+      "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'https://api.aladhan.com/v1/timings/09-09-2026?latitude=24.47&longitude=39.61&method=4&school=0'\n- 'http://127.0.0.1:8765/index.html'\n"
+    },
+    {
+      "name": "transport rejects unadmitted request https://api.open-meteo.com/v1/forecast",
+      "result": "FAIL",
+      "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'https://api.open-meteo.com/v1/forecast'\n- 'http://127.0.0.1:8765/index.html'\n       ^\n"
+    },
+    {
+      "name": "source fetch rejection fails before hook installation",
+      "result": "PASS"
+    },
+    {
+      "name": "missing script contract is setup incomplete before source or storage access",
+      "result": "PASS"
+    },
+    {
+      "name": "wrong widget document is setup incomplete before hook installation",
+      "result": "PASS"
+    },
+    {
+      "name": "changed script anchor fails before hook installation",
+      "result": "PASS"
+    },
+    {
+      "name": "current first-paint digest mismatch fails before hook installation",
+      "result": "PASS"
+    },
+    {
+      "name": "moon-initial-code missing is setup incomplete before hook installation",
+      "result": "PASS"
+    },
+    {
+      "name": "moon-initial-code duplicate is setup incomplete before hook installation",
+      "result": "PASS"
+    },
+    {
+      "name": "moon-initial-code changed is setup incomplete before hook installation",
+      "result": "PASS"
+    },
+    {
+      "name": "moon-refinement-code missing is setup incomplete before hook installation",
+      "result": "PASS"
+    },
+    {
+      "name": "moon-refinement-code duplicate is setup incomplete before hook installation",
+      "result": "PASS"
+    },
+    {
+      "name": "moon-refinement-code changed is setup incomplete before hook installation",
+      "result": "PASS"
+    },
+    {
+      "name": "removing moon-initial-code + moon-refinement-code cannot downgrade current source to a retained profile",
+      "result": "PASS"
+    },
+    {
+      "name": "removing native-first-paint-code + moon-initial-code + moon-refinement-code cannot downgrade current source to a retained profile",
+      "result": "PASS"
+    },
+    {
+      "name": "wrong script cannot replace the actual product owner behind valid prerequisites",
+      "result": "PASS"
+    },
+    {
+      "name": "legacy Moon structural branch admits its exact positive source before parser stop",
+      "result": "FAIL",
+      "error": "retained structural input must be explicitly rebound on source change\n+ actual - expected\n\n+ '1550bf2e416c8fe31f415814b57ebdc47d89552bc8195cd16deaea2206d30f63'\n- undefined\n"
+    },
+    {
+      "name": "legacy Moon structural offline flag mutant fails before hook installation",
+      "result": "PASS"
+    },
+    {
+      "name": "legacy Moon structural host mutant fails before hook installation",
+      "result": "PASS"
+    },
+    {
+      "name": "extra script fails before hook installation on actual source",
+      "result": "PASS"
+    }
+  ]
+}

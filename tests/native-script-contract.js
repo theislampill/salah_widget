@@ -91,7 +91,20 @@
   const A2_HELD_SCRIM_SPLIT_PINS=Object.freeze({
     'first-paint':'b8f4c2c78cca602c049b25a7c76a11db2a6007f3886accb59203f79ada9ae207'
   });
+  // R002F-A2 successor optional publication/cloud component over received tree
+  // 782e5dbafc5020a8083ea05c625068f13762f19c. Source packet eea55f6a9e97e491dc0d5c0bddc5289a7599ad46383fed36425c7b16c4d2f1d1;
+  // non-author final review bcfd1c1f581b453195b235794dc8c36151479c2d766ea4a1fb0bed6fc7c6031a;
+  // actual two-build receipt f1300704607497a97caad95a533ab9855bceacb49bee97a0c898302bbc9a7e6e.
+  // Only first-paint changes; both Moon bodies and the native body stay exact.
+  // This literal addition retains every earlier identity and confers no runtime qualification.
+  const A2_SUCCESSOR_SPLIT_PINS=Object.freeze({
+    'first-paint':'d95a1468f49c52c3b7e4a38fe55600f681d4103b14ecb6ba11508eb89ebda85b'
+  });
   const RETAINED_INPUTS=Object.freeze({
+    // Actual structural transformation of the successor-generated entry; no invented final commit/tree.
+    '1550bf2e416c8fe31f415814b57ebdc47d89552bc8195cd16deaea2206d30f63':Object.freeze({profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'candidate',tree:null,baseTree:'782e5dbafc5020a8083ea05c625068f13762f19c',sourceManifestSha256:'eea55f6a9e97e491dc0d5c0bddc5289a7599ad46383fed36425c7b16c4d2f1d1',reviewSha256:'bcfd1c1f581b453195b235794dc8c36151479c2d766ea4a1fb0bed6fc7c6031a',buildReceiptSha256:'f1300704607497a97caad95a533ab9855bceacb49bee97a0c898302bbc9a7e6e',path:'index.html',parentSha256:'876eb9ebd2c6d3e1cc48f5d040af289bdd58687762c7d435084e982fdc6cd4d6',
+      transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.',
+      layout:'config,first-paint,native,sky,moon-file,moon-host'}),
     // R002F-A2 pending-prayer correction: exact independently reviewed source, canonical build twice.
     // Public correction receipt SHA256 7b932869c173018f6bfecb357fa99b1575c20f8669d369cb6f502b1a808e473d; no runtime qualification is implied.
     '475245fc6648ec87d58c964794e247fd9f5a6360297e3b2d395e96de4df49e60':Object.freeze({profile:'current-authored-native',kind:'current-authored-source',commit:'0e1794df9e2e189cf65ba372fa5de6c81b8b300b',tree:'ab94dfbb7dd7de4ce899aef3fcdfeb39679d5f00',reviewManifestSha256:'901739bdfe052ba4501babd5032627955aed1c4cfaaabcad115a504b1a90e9bc',path:'src/native/index.html',layout:'config,native'}),
@@ -481,7 +494,7 @@
     for(let i=0;i<scripts.length;i++){
       const role=roles[i],body=scripts[i].body;
       if(role==='first-paint')requireSetup(scripts[i].attributes.includes('data-sha256="'+digests[i]+'"')&&body.includes('function prepareNativeFirstPaint()'),'First-paint source identity mismatch');
-      if(split&&SPLIT_PINS[role])requireSetup((digests[i]===SPLIT_PINS[role]||digests[i]===A2_SPLIT_PINS[role]||digests[i]===A2_REVIEWED_SPLIT_PINS[role]||digests[i]===A2_STARTUP_SPLIT_PINS[role]||digests[i]===A2_HELD_SCRIM_SPLIT_PINS[role]),role==='first-paint'?'First-paint source identity mismatch':'Moon prerequisite source identity mismatch: '+role);
+      if(split&&SPLIT_PINS[role])requireSetup((digests[i]===SPLIT_PINS[role]||digests[i]===A2_SPLIT_PINS[role]||digests[i]===A2_REVIEWED_SPLIT_PINS[role]||digests[i]===A2_STARTUP_SPLIT_PINS[role]||digests[i]===A2_HELD_SCRIM_SPLIT_PINS[role]||digests[i]===A2_SUCCESSOR_SPLIT_PINS[role]),role==='first-paint'?'First-paint source identity mismatch':'Moon prerequisite source identity mismatch: '+role);
       if(role!=='native'&&body.trim())prerequisites.push({role,sha256:digests[i]});
     }
     return {native,nativeIndex,profile:split?'split-moon':retained?.profile??'structural-snippet',prerequisites,

@@ -1,0 +1,921 @@
+TAP version 13
+# Subtest: C01-original-144x232-copy-not-logical-upsample
+ok 1 - C01-original-144x232-copy-not-logical-upsample
+  ---
+  duration_ms: 15.057028
+  type: 'test'
+  ...
+# Subtest: C02-same-authority-source-redraw-keeps-captured-A
+ok 2 - C02-same-authority-source-redraw-keeps-captured-A
+  ---
+  duration_ms: 1.899793
+  type: 'test'
+  ...
+# Subtest: C03-source-and-DOM-forbidden-after-capture
+ok 3 - C03-source-and-DOM-forbidden-after-capture
+  ---
+  duration_ms: 1.274224
+  type: 'test'
+  ...
+# Subtest: C04-native-weight-is-metadata-never-applied-twice
+ok 4 - C04-native-weight-is-metadata-never-applied-twice
+  ---
+  duration_ms: 0.917345
+  type: 'test'
+  ...
+# Subtest: C05-new-output-even-with-borrowed-adapter-readback
+ok 5 - C05-new-output-even-with-borrowed-adapter-readback
+  ---
+  duration_ms: 0.805724
+  type: 'test'
+  ...
+# Subtest: C06-input-bound-and-projection-aliases-cannot-retarget
+ok 6 - C06-input-bound-and-projection-aliases-cannot-retarget
+  ---
+  duration_ms: 1.390003
+  type: 'test'
+  ...
+# Subtest: C07-equalbounds-logical-and-device-use-identical-mapping
+ok 7 - C07-equalbounds-logical-and-device-use-identical-mapping
+  ---
+  duration_ms: 0.626396
+  type: 'test'
+  ...
+# Subtest: C08-cropped-device-equals-same-mapping-full-region
+ok 8 - C08-cropped-device-equals-same-mapping-full-region
+  ---
+  duration_ms: 0.515992
+  type: 'test'
+  ...
+# Subtest: C09-unequal-source-destination-bounds-map-explicitly
+ok 9 - C09-unequal-source-destination-bounds-map-explicitly
+  ---
+  duration_ms: 1.689287
+  type: 'test'
+  ...
+# Subtest: C10-fractional-origin-and-DPR-are-captured
+ok 10 - C10-fractional-origin-and-DPR-are-captured
+  ---
+  duration_ms: 0.85784
+  type: 'test'
+  ...
+# Subtest: C11-filter-uses-full-CSS-projection-and-output-scale
+ok 11 - C11-filter-uses-full-CSS-projection-and-output-scale
+  ---
+  duration_ms: 1.614833
+  type: 'test'
+  ...
+# Subtest: C12-mask-stops-and-origin-survive-fractional-crop
+ok 12 - C12-mask-stops-and-origin-survive-fractional-crop
+  ---
+  duration_ms: 0.52469
+  type: 'test'
+  ...
+# Subtest: C13-prefix-rows-do-not-shorten-native-mask
+ok 13 - C13-prefix-rows-do-not-shorten-native-mask
+  ---
+  duration_ms: 0.398731
+  type: 'test'
+  ...
+# Subtest: C14-original-alpha-preserved-before-native-mask
+ok 14 - C14-original-alpha-preserved-before-native-mask
+  ---
+  duration_ms: 0.347585
+  type: 'test'
+  ...
+# Subtest: C15-mask-extended-clear-and-rows-restored-between-samples
+ok 15 - C15-mask-extended-clear-and-rows-restored-between-samples
+  ---
+  duration_ms: 0.580417
+  type: 'test'
+  ...
+# Subtest: C16-different-selected-bounds-and-extents-reject
+ok 16 - C16-different-selected-bounds-and-extents-reject
+  ---
+  duration_ms: 0.29238
+  type: 'test'
+  ...
+# Subtest: C17-unknown-rotated-skewed-reflected-and-nonuniform-projection-reject
+ok 17 - C17-unknown-rotated-skewed-reflected-and-nonuniform-projection-reject
+  ---
+  duration_ms: 0.850428
+  type: 'test'
+  ...
+# Subtest: C18-nonuniform-logical-destination-with-no-filter-maps-both-axes
+ok 18 - C18-nonuniform-logical-destination-with-no-filter-maps-both-axes
+  ---
+  duration_ms: 0.617685
+  type: 'test'
+  ...
+# Subtest: C19-unknown-and-malformed-filter-reject
+ok 19 - C19-unknown-and-malformed-filter-reject
+  ---
+  duration_ms: 0.732524
+  type: 'test'
+  ...
+# Subtest: C20-bounds-dimensions-weight-and-crop-budget-reject
+ok 20 - C20-bounds-dimensions-weight-and-crop-budget-reject
+  ---
+  duration_ms: 1.135723
+  type: 'test'
+  ...
+# Subtest: C21-invalid-before-capture-does-not-allocate
+ok 21 - C21-invalid-before-capture-does-not-allocate
+  ---
+  duration_ms: 0.180809
+  type: 'test'
+  ...
+# Subtest: C22-invalid-during-copy-releases-only-private-storage
+ok 22 - C22-invalid-during-copy-releases-only-private-storage
+  ---
+  duration_ms: 0.339263
+  type: 'test'
+  ...
+# Subtest: C23-invalid-during-read-returns-no-buffer-and-stays-revoked
+ok 23 - C23-invalid-during-read-returns-no-buffer-and-stays-revoked
+  ---
+  duration_ms: 0.55674
+  type: 'test'
+  ...
+# Subtest: C24-current-error-revokes-permanently
+ok 24 - C24-current-error-revokes-permanently
+  ---
+  duration_ms: 0.220416
+  type: 'test'
+  ...
+# Subtest: C25-first-factory-source-alias-leaves-source-untouched
+ok 25 - C25-first-factory-source-alias-leaves-source-untouched
+  ---
+  duration_ms: 0.285832
+  type: 'test'
+  ...
+# Subtest: C26-second-factory-source-alias-leaves-source-untouched
+ok 26 - C26-second-factory-source-alias-leaves-source-untouched
+  ---
+  duration_ms: 0.341007
+  type: 'test'
+  ...
+# Subtest: C27-connected-factory-canvas-never-enters-cleanup
+ok 27 - C27-connected-factory-canvas-never-enters-cleanup
+  ---
+  duration_ms: 0.204352
+  type: 'test'
+  ...
+# Subtest: C28-duplicate-private-factory-and-null-context-clean-up
+ok 28 - C28-duplicate-private-factory-and-null-context-clean-up
+  ---
+  duration_ms: 0.287148
+  type: 'test'
+  ...
+# Subtest: C29-dispose-is-terminal-idempotent-and-source-safe
+ok 29 - C29-dispose-is-terminal-idempotent-and-source-safe
+  ---
+  duration_ms: 0.2801
+  type: 'test'
+  ...
+# Subtest: C30-source-dimension-change-during-copy-rejects
+ok 30 - C30-source-dimension-change-during-copy-rejects
+  ---
+  duration_ms: 0.250728
+  type: 'test'
+  ...
+# Subtest: C31-legacy-capture-body-and-entry-path-retained
+ok 31 - C31-legacy-capture-body-and-entry-path-retained
+  ---
+  duration_ms: 0.064057
+  type: 'test'
+  ...
+# Subtest: C32-native-border-plan-retains-both-axes-and-refuses-missing-filter
+ok 32 - C32-native-border-plan-retains-both-axes-and-refuses-missing-filter
+  ---
+  duration_ms: 0.588565
+  type: 'test'
+  ...
+# Subtest: C33-native-border-research-receipt-maps-full-logical-extent
+ok 33 - C33-native-border-research-receipt-maps-full-logical-extent
+  ---
+  duration_ms: 8.866181
+  type: 'test'
+  ...
+# Subtest: C34-static-uniform-1p1-counterexample-uses-canonical-affine-steps
+ok 34 - C34-static-uniform-1p1-counterexample-uses-canonical-affine-steps
+  ---
+  duration_ms: 9.672646
+  type: 'test'
+  ...
+# Subtest: C35-captured-local-extent-admits-uniform-scale-without-quotient-inference
+ok 35 - C35-captured-local-extent-admits-uniform-scale-without-quotient-inference
+  ---
+  duration_ms: 23.445863
+  type: 'test'
+  ...
+# Subtest: C36-actual-nonuniform-CSS-matrix-still-rejects-without-epsilon
+ok 36 - C36-actual-nonuniform-CSS-matrix-still-rejects-without-epsilon
+  ---
+  duration_ms: 0.743874
+  type: 'test'
+  ...
+# Subtest: C37-original-Moon-bottom-endpoint-operation-order
+ok 37 - C37-original-Moon-bottom-endpoint-operation-order
+  ---
+  duration_ms: 1.501709
+  type: 'test'
+  ...
+# Subtest: C38-captured-endpoints-are-owned-and-explicit-retargeting-rejects
+ok 38 - C38-captured-endpoints-are-owned-and-explicit-retargeting-rejects
+  ---
+  duration_ms: 0.517873
+  type: 'test'
+  ...
+# Subtest: C39-pending-research-resource-refuses-logical-without-silent-blur
+ok 39 - C39-pending-research-resource-refuses-logical-without-silent-blur
+  ---
+  duration_ms: 7.274343
+  type: 'test'
+  ...
+# Subtest: C40-resource-value-and-method-aliases-are-captured-once
+ok 40 - C40-resource-value-and-method-aliases-are-captured-once
+  ---
+  duration_ms: 4.468436
+  type: 'test'
+  ...
+# Subtest: C41-research-resource-failure-during-read-yields-no-logical-result
+ok 41 - C41-research-resource-failure-during-read-yields-no-logical-result
+  ---
+  duration_ms: 4.447009
+  type: 'test'
+  ...
+# Subtest: C42-filter-factory-failure-cleans-only-owned-canvases
+ok 42 - C42-filter-factory-failure-cleans-only-owned-canvases
+  ---
+  duration_ms: 0.240347
+  type: 'test'
+  ...
+# Subtest: C43-unbound-or-external-filter-resource-is-not-admitted
+ok 43 - C43-unbound-or-external-filter-resource-is-not-admitted
+  ---
+  duration_ms: 0.423149
+  type: 'test'
+  ...
+# Subtest: C44-resource-disposal-is-once-and-foreign-source-stays-intact
+ok 44 - C44-resource-disposal-is-once-and-foreign-source-stays-intact
+  ---
+  duration_ms: 0.229566
+  type: 'test'
+  ...
+# Subtest: C45-native-weight-still-not-reapplied-in-ellipse-research-route
+ok 45 - C45-native-weight-still-not-reapplied-in-ellipse-research-route
+  ---
+  duration_ms: 4.376941
+  type: 'test'
+  ...
+# Subtest: C46-original-currentness-rechecked-after-resource-wait
+ok 46 - C46-original-currentness-rechecked-after-resource-wait
+  ---
+  duration_ms: 0.503732
+  type: 'test'
+  ...
+# Subtest: C47-ready-research-resource-does-not-grant-canonical-acceptance
+ok 47 - C47-ready-research-resource-does-not-grant-canonical-acceptance
+  ---
+  duration_ms: 0.408535
+  type: 'test'
+  ...
+# Subtest: C48-exact-independent-compound-reference-is-rejected
+ok 48 - C48-exact-independent-compound-reference-is-rejected
+  ---
+  duration_ms: 0.488686
+  type: 'test'
+  ...
+# Subtest: C49-whole-reference-grammar-rejects-escapes-malformed-and-extra-tokens
+ok 49 - C49-whole-reference-grammar-rejects-escapes-malformed-and-extra-tokens
+  ---
+  duration_ms: 1.020188
+  type: 'test'
+  ...
+# Subtest: C50-one-encoded-data-reference-preserves-admitted-value
+ok 50 - C50-one-encoded-data-reference-preserves-admitted-value
+  ---
+  duration_ms: 0.548284
+  type: 'test'
+  ...
+# Subtest: C51-independent-fourth-read-accessor-cannot-change-used-value
+ok 51 - C51-independent-fourth-read-accessor-cannot-change-used-value
+  ---
+  duration_ms: 0.235377
+  type: 'test'
+  ...
+# Subtest: C52-invalid-first-accessor-value-is-not-replaced-before-validation
+ok 52 - C52-invalid-first-accessor-value-is-not-replaced-before-validation
+  ---
+  duration_ms: 0.195799
+  type: 'test'
+  ...
+# Subtest: C53-all-resource-fields-and-methods-are-read-once-and-bound
+ok 53 - C53-all-resource-fields-and-methods-are-read-once-and-bound
+  ---
+  duration_ms: 0.622589
+  type: 'test'
+  ...
+# Subtest: C54-invalid-first-method-accessor-retains-factory-ownership
+ok 54 - C54-invalid-first-method-accessor-retains-factory-ownership
+  ---
+  duration_ms: 0.863953
+  type: 'test'
+  ...
+# Subtest: C55-throwing-resource-accessor-cleans-canvases-without-taking-resource
+ok 55 - C55-throwing-resource-accessor-cleans-canvases-without-taking-resource
+  ---
+  duration_ms: 0.968692
+  type: 'test'
+  ...
+# Subtest: C56-captured-functions-cannot-substitute-their-own-bind-method
+ok 56 - C56-captured-functions-cannot-substitute-their-own-bind-method
+  ---
+  duration_ms: 0.280039
+  type: 'test'
+  ...
+# Subtest: C57-exact-independent-local-step-collision-keeps-distinct-sigmas
+ok 57 - C57-exact-independent-local-step-collision-keeps-distinct-sigmas
+  ---
+  duration_ms: 0.668843
+  type: 'test'
+  ...
+# Subtest: C58-measured-basis-reciprocal-collision-also-keeps-both-axes
+ok 58 - C58-measured-basis-reciprocal-collision-also-keeps-both-axes
+  ---
+  duration_ms: 0.834
+  type: 'test'
+  ...
+# Subtest: C59-collision-research-plan-retains-original-deviations
+ok 59 - C59-collision-research-plan-retains-original-deviations
+  ---
+  duration_ms: 0.276045
+  type: 'test'
+  ...
+# Subtest: C60-zero-deviation-does-not-prove-uniform-affine-basis
+ok 60 - C60-zero-deviation-does-not-prove-uniform-affine-basis
+  ---
+  duration_ms: 0.249067
+  type: 'test'
+  ...
+# Subtest: C61-genuine-uniform-map-keeps-different-exact-legacy-expression
+ok 61 - C61-genuine-uniform-map-keeps-different-exact-legacy-expression
+  ---
+  duration_ms: 1.649935
+  type: 'test'
+  ...
+# {"id":"A1","observed":{"reads":1,"firstCalls":1,"replacementCalls":0,"effects":0,"status":null}}
+# {"id":"A2","observed":{"originalCalls":1,"bindCalls":0,"effects":0,"status":null}}
+# {"id":"A3","observed":{"reads":1,"actualObservationCalls":1,"replacementCalls":0,"completed":false,"status":"failed"}}
+# {"id":"A4","observed":{"result":true,"restored":0,"withdrawn":1,"actualCurrentCalls":1,"bindCalls":0,"status":"aborted"}}
+# {"id":"B1","observed":{"completed":false,"status":"failed","remainedForeign":true,"operations":[]}}
+# {"id":"B2","observed":{"recovered":false,"status":"failed","remainedForeign":true,"operations":[]}}
+# {"id":"B3","observed":{"recovered":false,"status":"failed","remainedForeign":true,"operations":[]}}
+# {"id":"C1","observed":{"disposed":true,"returnedCurrent":false,"nextCurrent":false,"privateReleased":true}}
+# {"id":"C2","observed":{"disposed":true,"returnedBytes":0,"error":"Captured cloud source is no longer current","current":false}}
+# {"id":"C3","observed":{"readyCalls":2,"originalDeadline":10,"clockAtReturn":11,"returnedBytes":0,"error":"Captured logical cloud filter changed during sampling"}}
+# {"id":"C4","observed":{"ready":false,"originalDeadline":10,"clockAtReturn":11}}
+# {"id":"C5","observed":{"ready":null,"error":"Captured logical cloud filter is not ready","originalDeadline":10,"clockAtReturn":11}}
+# Subtest: A0 ordinary false original eligibility rejects before writing
+ok 62 - A0 ordinary false original eligibility rejects before writing
+  ---
+  duration_ms: 1.590741
+  type: 'test'
+  ...
+# Subtest: A1 owner current accessor must validate and invoke the same captured method
+ok 63 - A1 owner current accessor must validate and invoke the same captured method
+  ---
+  duration_ms: 0.860332
+  type: 'test'
+  ...
+# Subtest: A2 owner current must not delegate binding to a function-owned bind method
+ok 64 - A2 owner current must not delegate binding to a function-owned bind method
+  ---
+  duration_ms: 0.279457
+  type: 'test'
+  ...
+# Subtest: A3 retirement observation accessor must use its first captured method
+ok 65 - A3 retirement observation accessor must use its first captured method
+  ---
+  duration_ms: 0.39947
+  type: 'test'
+  ...
+# Subtest: A4 recovery must invoke the exact predecessor current method despite an own bind hook
+ok 66 - A4 recovery must invoke the exact predecessor current method despite an own bind hook
+  ---
+  duration_ms: 0.477518
+  type: 'test'
+  ...
+# Subtest: B0 ordinary completion releases exactly the predecessor
+ok 67 - B0 ordinary completion releases exactly the predecessor
+  ---
+  duration_ms: 2.074168
+  type: 'test'
+  ...
+# Subtest: B1 completion must not remove a predecessor tile now in foreign custody
+ok 68 - B1 completion must not remove a predecessor tile now in foreign custody
+  ---
+  duration_ms: 0.674308
+  type: 'test'
+  ...
+# Subtest: B2 restoration must not steal a predecessor tile from foreign custody
+ok 69 - B2 restoration must not steal a predecessor tile from foreign custody
+  ---
+  duration_ms: 0.664404
+  type: 'test'
+  ...
+# Subtest: B3 withdrawal must not remove a predecessor tile from foreign custody
+ok 70 - B3 withdrawal must not remove a predecessor tile from foreign custody
+  ---
+  duration_ms: 0.571271
+  type: 'test'
+  ...
+# Subtest: C0 ordinary raw reads use private input and return distinct buffers
+ok 71 - C0 ordinary raw reads use private input and return distinct buffers
+  ---
+  duration_ms: 1.716421
+  type: 'test'
+  ...
+# Subtest: C1 cloud current must recheck terminal state after its external predicate returns
+ok 72 - C1 cloud current must recheck terminal state after its external predicate returns
+  ---
+  duration_ms: 0.400018
+  type: 'test'
+  ...
+# Subtest: C2 raw sampling must not return pixels after disposal in the final current predicate
+ok 73 - C2 raw sampling must not return pixels after disposal in the final current predicate
+  ---
+  duration_ms: 0.406204
+  type: 'test'
+  ...
+# Subtest: C3 logical sampling must check original eligibility after the last resource readiness observation
+ok 74 - C3 logical sampling must check original eligibility after the last resource readiness observation
+  ---
+  duration_ms: 0.604929
+  type: 'test'
+  ...
+# Subtest: C4 logicalReady cannot report true after its resource observation spends original eligibility
+ok 75 - C4 logicalReady cannot report true after its resource observation spends original eligibility
+  ---
+  duration_ms: 0.327767
+  type: 'test'
+  ...
+# Subtest: C5 whenLogicalReady must reject eligibility lost in its final resource observation
+ok 76 - C5 whenLogicalReady must reject eligibility lost in its final resource observation
+  ---
+  duration_ms: 0.474491
+  type: 'test'
+  ...
+# {"caseId":"C01","observed":{"displayed":"linear-gradient(\#fff,\#fff)","decoded":"linear-gradient(\#fff,\#fff)","visible":null,"transaction":null,"completed":true,"tiles":[]},"observationalCurrentRead":true}
+# {"caseId":"C02","observed":{"displayed":"url(\\"data:image/png;base64,a\\")","decoded":"url(\\"data:image/png;base64,a\\")","visible":5,"transaction":null,"completed":true,"tiles":[{"id":5,"opacity":"1","href":"data:image/png;base64,a"}]},"imageLoads":1}
+# {"caseId":"C03-before-candidate","failed":{"displayed":"url(\\"data:image/png;base64,a\\")","decoded":"url(\\"data:image/png;base64,b\\")","visible":5,"transaction":"failed","completed":false,"tiles":[{"id":5,"opacity":"1","href":"data:image/png;base64,a"},{"id":6,"opacity":"0","href":"data:image/png;base64,b"}]},"restored":{"displayed":"url(\\"data:image/png;base64,a\\")","decoded":"url(\\"data:image/png;base64,a\\")","visible":5,"transaction":null,"completed":true,"tiles":[{"id":5,"opacity":"1","href":"data:image/png;base64,a"}]}}
+# {"caseId":"C03-before-opaque","failed":{"displayed":"url(\\"data:image/png;base64,a\\")","decoded":"url(\\"data:image/png;base64,b\\")","visible":5,"transaction":"failed","completed":false,"tiles":[{"id":5,"opacity":"1","href":"data:image/png;base64,a"},{"id":6,"opacity":"1","href":"data:image/png;base64,b"}]},"restored":{"displayed":"url(\\"data:image/png;base64,a\\")","decoded":"url(\\"data:image/png;base64,a\\")","visible":5,"transaction":null,"completed":true,"tiles":[{"id":5,"opacity":"1","href":"data:image/png;base64,a"}]}}
+# {"caseId":"C03-before-predecessor","failed":{"displayed":"url(\\"data:image/png;base64,a\\")","decoded":"url(\\"data:image/png;base64,b\\")","visible":5,"transaction":"failed","completed":false,"tiles":[{"id":5,"opacity":"1","href":"data:image/png;base64,a"},{"id":6,"opacity":"1","href":"data:image/png;base64,b"}]},"restored":{"displayed":"url(\\"data:image/png;base64,a\\")","decoded":"url(\\"data:image/png;base64,a\\")","visible":5,"transaction":null,"completed":true,"tiles":[{"id":5,"opacity":"1","href":"data:image/png;base64,a"}]}}
+# {"caseId":"C03-after-candidate","failed":{"displayed":"url(\\"data:image/png;base64,a\\")","decoded":"url(\\"data:image/png;base64,b\\")","visible":5,"transaction":"failed","completed":false,"tiles":[{"id":5,"opacity":"1","href":"data:image/png;base64,a"},{"id":6,"opacity":"1","href":"data:image/png;base64,b"}]},"restored":{"displayed":"url(\\"data:image/png;base64,a\\")","decoded":"url(\\"data:image/png;base64,a\\")","visible":5,"transaction":null,"completed":true,"tiles":[{"id":5,"opacity":"1","href":"data:image/png;base64,a"}]}}
+# {"caseId":"C03-after-opaque","failed":{"displayed":"url(\\"data:image/png;base64,a\\")","decoded":"url(\\"data:image/png;base64,b\\")","visible":5,"transaction":"failed","completed":false,"tiles":[{"id":5,"opacity":"1","href":"data:image/png;base64,a"},{"id":6,"opacity":"1","href":"data:image/png;base64,b"}]},"restored":{"displayed":"url(\\"data:image/png;base64,a\\")","decoded":"url(\\"data:image/png;base64,a\\")","visible":5,"transaction":null,"completed":true,"tiles":[{"id":5,"opacity":"1","href":"data:image/png;base64,a"}]}}
+# {"caseId":"C03-after-predecessor","failed":{"displayed":"url(\\"data:image/png;base64,a\\")","decoded":"url(\\"data:image/png;base64,b\\")","visible":5,"transaction":"failed","completed":false,"tiles":[{"id":5,"opacity":"0","href":"data:image/png;base64,a"},{"id":6,"opacity":"1","href":"data:image/png;base64,b"}]},"restored":{"displayed":"url(\\"data:image/png;base64,a\\")","decoded":"url(\\"data:image/png;base64,a\\")","visible":5,"transaction":null,"completed":true,"tiles":[{"id":5,"opacity":"1","href":"data:image/png;base64,a"}]}}
+# {"caseId":"C04-before","failed":{"displayed":"url(\\"data:image/png;base64,b\\")","decoded":"url(\\"data:image/png;base64,b\\")","visible":6,"transaction":"failed","completed":false,"tiles":[{"id":5,"opacity":"0","href":"data:image/png;base64,a"},{"id":6,"opacity":"1","href":"data:image/png;base64,b"}]},"recovered":{"displayed":"url(\\"data:image/png;base64,a\\")","decoded":"url(\\"data:image/png;base64,a\\")","visible":5,"transaction":null,"completed":true,"tiles":[{"id":5,"opacity":"1","href":"data:image/png;base64,a"}]}}
+# {"caseId":"C04-after","failed":{"displayed":"url(\\"data:image/png;base64,b\\")","decoded":"url(\\"data:image/png;base64,b\\")","visible":6,"transaction":"failed","completed":false,"tiles":[{"id":6,"opacity":"1","href":"data:image/png;base64,b"}]},"recovered":{"displayed":"url(\\"data:image/png;base64,a\\")","decoded":"url(\\"data:image/png;base64,a\\")","visible":5,"transaction":null,"completed":true,"tiles":[{"id":5,"opacity":"1","href":"data:image/png;base64,a"}]}}
+# {"caseId":"C05","state":{"displayed":null,"decoded":"url(\\"data:image/png;base64,b\\")","visible":5,"transaction":null,"completed":false,"tiles":[{"id":5,"opacity":"1","href":"data:image/png;base64,a"},{"id":6,"opacity":"0","href":"data:image/png;base64,b"}]},"retainedErrors":["Publication writer rejected or superseded","withdrawal failed"],"failureCount":2}
+# {"caseId":"C06","state":{"displayed":"linear-gradient(\#fff,\#fff)","decoded":"linear-gradient(\#fff,\#fff)","visible":null,"transaction":null,"completed":true,"tiles":[]},"oldStatus":"cancelled","lateWrites":0}
+# {"caseId":"C07","state":{"displayed":"linear-gradient(\#fff,\#fff)","decoded":"linear-gradient(\#fff,\#fff)","visible":null,"transaction":null,"completed":true,"tiles":[]},"oldStatus":"superseded"}
+# {"caseId":"C08","state":{"displayed":"url(\\"data:image/png;base64,a\\")","decoded":"url(\\"data:image/png;base64,a\\")","visible":5,"transaction":null,"completed":true,"tiles":[{"id":5,"opacity":"1","href":"data:image/png;base64,a"}]}}
+# {"caseId":"C09","history":[{"action":"complete","state":{"displayed":"url(\\"data:image/png;base64,next0\\")","decoded":"url(\\"data:image/png;base64,next0\\")","visible":6,"transaction":null,"completed":true,"tiles":[{"id":6,"opacity":"1","href":"data:image/png;base64,next0"}]}},{"action":"restore","state":{"displayed":"url(\\"data:image/png;base64,next0\\")","decoded":"url(\\"data:image/png;base64,next0\\")","visible":6,"transaction":null,"completed":true,"tiles":[{"id":6,"opacity":"1","href":"data:image/png;base64,next0"}]}},{"action":"cancel","state":{"displayed":null,"decoded":"url(\\"data:image/png;base64,next2\\")","visible":8,"transaction":null,"completed":false,"tiles":[{"id":8,"opacity":"1","href":"data:image/png;base64,next2"}]}},{"action":"withdraw","state":{"displayed":null,"decoded":"url(\\"data:image/png;base64,next3\\")","visible":9,"transaction":null,"completed":false,"tiles":[{"id":9,"opacity":"1","href":"data:image/png;base64,next3"}]}},{"action":"complete","state":{"displayed":"url(\\"data:image/png;base64,next4\\")","decoded":"url(\\"data:image/png;base64,next4\\")","visible":10,"transaction":null,"completed":true,"tiles":[{"id":10,"opacity":"1","href":"data:image/png;base64,next4"}]}},{"action":"restore","state":{"displayed":"url(\\"data:image/png;base64,next4\\")","decoded":"url(\\"data:image/png;base64,next4\\")","visible":10,"transaction":null,"completed":true,"tiles":[{"id":10,"opacity":"1","href":"data:image/png;base64,next4"}]}},{"action":"cancel","state":{"displayed":null,"decoded":"url(\\"data:image/png;base64,next6\\")","visible":12,"transaction":null,"completed":false,"tiles":[{"id":12,"opacity":"1","href":"data:image/png;base64,next6"}]}},{"action":"withdraw","state":{"displayed":null,"decoded":"url(\\"data:image/png;base64,next7\\")","visible":13,"transaction":null,"completed":false,"tiles":[{"id":13,"opacity":"1","href":"data:image/png;base64,next7"}]}}]}
+# {"caseId":"C10","deadlineRelativeMs":200,"endRelativeMs":205.065406,"writes":0}
+# {"caseId":"G01","deadlineRelativeMs":200,"currentChecksRelativeMs":[0.023125000000050022,0.03612100000003693,0.03760000000005448,0.05174200000004703,0.0522860000000378,0.05260200000003579,0.05616700000001629,0.05728100000004588,0.0623920000000453,0.07666500000004817,0.0781130000000303,0.07864700000004632,0.07888600000001134,0.07913600000000542,0.07934099999999944,0.08065200000004324,206.38945800000005],"returnedCurrent":false,"endRelativeMs":207.26755100000008,"expiredAtReturn":true,"state":{"displayed":"linear-gradient(\#fff,\#fff)","decoded":"linear-gradient(\#fff,\#fff)","visible":null,"transaction":null,"completed":true,"tiles":[]}}
+# {"caseId":"G02","deadlineRelativeMs":200,"ownerChecks":3,"currentChecksRelativeMs":[0.16072799999994913,242.34477800000002],"effectsRelativeMs":[],"status":"failed","state":{"displayed":null,"decoded":"linear-gradient(\#fff,\#fff)","visible":null,"transaction":"failed","completed":false,"tiles":[]}}
+# {"caseId":"G03","error":"cancel predecessor removal failed","oldReceiptStatus":"cancelled","oldReceiptOwns":false,"afterCancel":{"displayed":null,"decoded":"url(\\"data:image/png;base64,b\\")","visible":6,"transaction":null,"completed":false,"tiles":[{"id":5,"opacity":"0","href":"data:image/png;base64,a"},{"id":6,"opacity":"1","href":"data:image/png;base64,b"}]},"thirdAdmitted":false,"afterThird":{"displayed":null,"decoded":"url(\\"data:image/png;base64,b\\")","visible":6,"transaction":null,"completed":false,"tiles":[{"id":5,"opacity":"0","href":"data:image/png;base64,a"},{"id":6,"opacity":"1","href":"data:image/png;base64,b"}]},"attachedMaskResources":2}
+# Subtest: C01 ordinary clear publication requires completion and current retirement observation
+ok 77 - C01 ordinary clear publication requires completion and current retirement observation
+  ---
+  duration_ms: 4.265606
+  type: 'test'
+  ...
+# Subtest: C02 merely ready cached and clear stages preserve the exact completed predecessor
+ok 78 - C02 merely ready cached and clear stages preserve the exact completed predecessor
+  ---
+  duration_ms: 1.241198
+  type: 'test'
+  ...
+# Subtest: C03 before failure at candidate opacity restores every touched mask field
+ok 79 - C03 before failure at candidate opacity restores every touched mask field
+  ---
+  duration_ms: 2.869697
+  type: 'test'
+  ...
+# Subtest: C03 before failure at opaque opacity restores every touched mask field
+ok 80 - C03 before failure at opaque opacity restores every touched mask field
+  ---
+  duration_ms: 0.863151
+  type: 'test'
+  ...
+# Subtest: C03 before failure at predecessor opacity restores every touched mask field
+ok 81 - C03 before failure at predecessor opacity restores every touched mask field
+  ---
+  duration_ms: 2.622198
+  type: 'test'
+  ...
+# Subtest: C03 after failure at candidate opacity restores every touched mask field
+ok 82 - C03 after failure at candidate opacity restores every touched mask field
+  ---
+  duration_ms: 1.398544
+  type: 'test'
+  ...
+# Subtest: C03 after failure at opaque opacity restores every touched mask field
+ok 83 - C03 after failure at opaque opacity restores every touched mask field
+  ---
+  duration_ms: 1.319066
+  type: 'test'
+  ...
+# Subtest: C03 after failure at predecessor opacity restores every touched mask field
+ok 84 - C03 after failure at predecessor opacity restores every touched mask field
+  ---
+  duration_ms: 0.746318
+  type: 'test'
+  ...
+# Subtest: C04 before failure during completion cleanup retains recovery custody
+ok 85 - C04 before failure during completion cleanup retains recovery custody
+  ---
+  duration_ms: 2.239157
+  type: 'test'
+  ...
+# Subtest: C04 after failure during completion cleanup retains recovery custody
+ok 86 - C04 after failure during completion cleanup retains recovery custody
+  ---
+  duration_ms: 0.9764
+  type: 'test'
+  ...
+# Subtest: C05 failed withdrawal retains custody and a later successful withdrawal can terminate
+ok 87 - C05 failed withdrawal retains custody and a later successful withdrawal can terminate
+  ---
+  duration_ms: 1.039498
+  type: 'test'
+  ...
+# Subtest: C06 restore reservation loss stops later effects and old cleanup cannot touch a successor
+ok 88 - C06 restore reservation loss stops later effects and old cleanup cannot touch a successor
+  ---
+  duration_ms: 1.984133
+  type: 'test'
+  ...
+# Subtest: C07 reentrant replacement in restoration mask writes stops old mask cleanup
+ok 89 - C07 reentrant replacement in restoration mask writes stops old mask cleanup
+  ---
+  duration_ms: 0.804917
+  type: 'test'
+  ...
+# Subtest: C08 same-mask failed write and restoration retain exactly the one live tile
+ok 90 - C08 same-mask failed write and restoration retain exactly the one live tile
+  ---
+  duration_ms: 1.534248
+  type: 'test'
+  ...
+# Subtest: C09 completed and restored replacement cycles do not accumulate mask resources
+ok 91 - C09 completed and restored replacement cycles do not accumulate mask resources
+  ---
+  duration_ms: 4.48283
+  type: 'test'
+  ...
+# Subtest: C10 a slow ownership observation before source eligibility rejects without a writer
+ok 92 - C10 a slow ownership observation before source eligibility rejects without a writer
+  ---
+  duration_ms: 205.609365
+  type: 'test'
+  ...
+# Subtest: G01 completed currentness must reject expiry spent in its later pure retirement observation
+ok 93 - G01 completed currentness must reject expiry spent in its later pure retirement observation
+  ---
+  duration_ms: 220.018109
+  type: 'test'
+  ...
+# Subtest: G02 a later pure ownership observation may not spend source eligibility before a controlled effect
+ok 94 - G02 a later pure ownership observation may not spend source eligibility before a controlled effect
+  ---
+  duration_ms: 245.35285
+  type: 'test'
+  ...
+# Subtest: G03 cancellation cleanup failure may not orphan a predecessor and admit a third mask resource
+ok 95 - G03 cancellation cleanup failure may not orphan a predecessor and admit a third mask resource
+  ---
+  duration_ms: 4.715884
+  type: 'test'
+  ...
+# {"id":"R1","observed":{"inner":true,"outer":false,"status":"complete","current":true,"stillCompleted":true,"transaction":null}}
+# {"id":"R2","observed":{"inner":true,"outer":false,"status":"complete","current":true,"stillCompleted":true,"withdrawals":0}}
+# {"id":"R3","observed":{"completed":false,"status":"failed","observations":2,"remainedForeign":true,"operations":[{"op":"append","id":5,"parent":7}]}}
+# Subtest: P1 stage capture preserves a reentrant inner commit
+ok 96 - P1 stage capture preserves a reentrant inner commit
+  ---
+  duration_ms: 2.053682
+  type: 'test'
+  ...
+# Subtest: R1 reentrant completion during retirement capture must preserve the winning completed receipt
+ok 97 - R1 reentrant completion during retirement capture must preserve the winning completed receipt
+  ---
+  duration_ms: 1.045177
+  type: 'test'
+  ...
+# Subtest: R2 reentrant completion during recovery capture must preserve the winning completed receipt
+ok 98 - R2 reentrant completion during recovery capture must preserve the winning completed receipt
+  ---
+  duration_ms: 0.472745
+  type: 'test'
+  ...
+# Subtest: R3 a final retirement observation cannot transfer custody and still authorize old removal
+ok 99 - R3 a final retirement observation cannot transfer custody and still authorize old removal
+  ---
+  duration_ms: 1.840052
+  type: 'test'
+  ...
+# Subtest: P2 removal that silently leaves an owned tile attached retains failed transaction custody
+ok 100 - P2 removal that silently leaves an owned tile attached retains failed transaction custody
+  ---
+  duration_ms: 1.086441
+  type: 'test'
+  ...
+# Subtest: P3-current resource callback disposal cannot cross logical readiness
+ok 101 - P3-current resource callback disposal cannot cross logical readiness
+  ---
+  duration_ms: 1.8735
+  type: 'test'
+  ...
+# Subtest: P3-isReady resource callback disposal cannot cross logical readiness
+ok 102 - P3-isReady resource callback disposal cannot cross logical readiness
+  ---
+  duration_ms: 0.360022
+  type: 'test'
+  ...
+# {"caseId":"R01","deadlineRelativeMs":200,"ownerCalls":13,"checksRelativeMs":[0.1056430000000006,205.813449],"effectsRelativeMs":[],"withdrawals":1,"answer":true,"status":"aborted"}
+# {"caseId":"R02","deadlineRelativeMs":200,"ownerCalls":5,"checksRelativeMs":[0.04038100000002487,0.05449500000003127,205.061236],"effects":[],"status":"failed"}
+# {"caseId":"R03-before","retryEvents":[{"op":"remove","node":5}],"oldFailureRetained":["cancel-before"],"successorCurrent":true}
+# {"caseId":"R03-after","retryEvents":[],"oldFailureRetained":["cancel-after"],"successorCurrent":true}
+# {"caseId":"R04-before","successorCurrent":true,"imageLoads":3}
+# {"caseId":"R04-after","successorCurrent":true,"imageLoads":3}
+# {"caseId":"R05","reentered":false,"admitted":false,"successorCurrent":true}
+# Subtest: R01 original predecessor eligibility is last before a controlled restoration effect
+ok 103 - R01 original predecessor eligibility is last before a controlled restoration effect
+  ---
+  duration_ms: 216.20825
+  type: 'test'
+  ...
+# Subtest: R02 original source eligibility is last before the stable mask mutation
+ok 104 - R02 original source eligibility is last before the stable mask mutation
+  ---
+  duration_ms: 206.442964
+  type: 'test'
+  ...
+# Subtest: R03 before cancellation removal failure retains cleanup and a safe explicit retry
+ok 105 - R03 before cancellation removal failure retains cleanup and a safe explicit retry
+  ---
+  duration_ms: 2.168315
+  type: 'test'
+  ...
+# Subtest: R03 after cancellation removal failure retains cleanup and a safe explicit retry
+ok 106 - R03 after cancellation removal failure retains cleanup and a safe explicit retry
+  ---
+  duration_ms: 1.647672
+  type: 'test'
+  ...
+# Subtest: R04 before pending-decode cancellation cleanup failure blocks another load
+ok 107 - R04 before pending-decode cancellation cleanup failure blocks another load
+  ---
+  duration_ms: 1.195249
+  type: 'test'
+  ...
+# Subtest: R04 after pending-decode cancellation cleanup failure blocks another load
+ok 108 - R04 after pending-decode cancellation cleanup failure blocks another load
+  ---
+  duration_ms: 0.439609
+  type: 'test'
+  ...
+# Subtest: R05 reentrant cancellation cannot reopen admission during its unfinished cleanup
+ok 109 - R05 reentrant cancellation cannot reopen admission during its unfinished cleanup
+  ---
+  duration_ms: 0.845914
+  type: 'test'
+  ...
+# Subtest: R06 cancellation never removes the still-visible tile or its same-mask reuse
+ok 110 - R06 cancellation never removes the still-visible tile or its same-mask reuse
+  ---
+  duration_ms: 0.600768
+  type: 'test'
+  ...
+# Subtest: R07 changed tile custody remains blocked and is never removed by an old cleanup
+ok 111 - R07 changed tile custody remains blocked and is never removed by an old cleanup
+  ---
+  duration_ms: 0.872397
+  type: 'test'
+  ...
+# Subtest: R08 repeated failed cleanup preserves causes and custody until a successful retry
+ok 112 - R08 repeated failed cleanup preserves causes and custody until a successful retry
+  ---
+  duration_ms: 1.544341
+  type: 'test'
+  ...
+# Subtest: changed masks prepare only after HTML and SVG readiness in either order
+ok 113 - changed masks prepare only after HTML and SVG readiness in either order
+  ---
+  duration_ms: 2.305275
+  type: 'test'
+  ...
+# Subtest: cached mask preparation never changes displayed or activates a new receipt
+ok 114 - cached mask preparation never changes displayed or activates a new receipt
+  ---
+  duration_ms: 2.038717
+  type: 'test'
+  ...
+# Subtest: clear preparation is synchronous but committed is distinct from complete
+ok 115 - clear preparation is synchronous but committed is distinct from complete
+  ---
+  duration_ms: 0.729932
+  type: 'test'
+  ...
+# Subtest: complete handoff activates only after sky, Moon, mask and outgoing retirement
+ok 116 - complete handoff activates only after sky, Moon, mask and outgoing retirement
+  ---
+  duration_ms: 1.435832
+  type: 'test'
+  ...
+# Subtest: a retirement callback true does not establish retirement when outgoing remains
+ok 117 - a retirement callback true does not establish retirement when outgoing remains
+  ---
+  duration_ms: 1.042661
+  type: 'test'
+  ...
+# Subtest: partial writer failure retains custody and restores exact prior bytes and mask
+ok 118 - partial writer failure retains custody and restores exact prior bytes and mask
+  ---
+  duration_ms: 0.825234
+  type: 'test'
+  ...
+# Subtest: expired predecessor forces owned withdrawal without restoration
+ok 119 - expired predecessor forces owned withdrawal without restoration
+  ---
+  duration_ms: 0.712853
+  type: 'test'
+  ...
+# Subtest: cancel between preparation and commit refuses the old stage and reuses readiness only
+ok 120 - cancel between preparation and commit refuses the old stage and reuses readiness only
+  ---
+  duration_ms: 0.428561
+  type: 'test'
+  ...
+# Subtest: cancel after commit fences old completion and rollback from a successor
+ok 121 - cancel after commit fences old completion and rollback from a successor
+  ---
+  duration_ms: 0.687881
+  type: 'test'
+  ...
+# Subtest: reentrant successor prevents old writer continuation and rollback
+ok 122 - reentrant successor prevents old writer continuation and rollback
+  ---
+  duration_ms: 0.616895
+  type: 'test'
+  ...
+# Subtest: reentrant successor prevents old retirement continuation and rollback
+ok 123 - reentrant successor prevents old retirement continuation and rollback
+  ---
+  duration_ms: 0.549966
+  type: 'test'
+  ...
+# Subtest: external parent ownership loss refuses cleanup until the new owner cancels
+ok 124 - external parent ownership loss refuses cleanup until the new owner cancels
+  ---
+  duration_ms: 0.273725
+  type: 'test'
+  ...
+# Subtest: partial SVG write can restore both touched tile opacities without trusting visible pointer
+ok 125 - partial SVG write can restore both touched tile opacities without trusting visible pointer
+  ---
+  duration_ms: 0.528769
+  type: 'test'
+  ...
+# Subtest: reentrant successor inside a mask mutation prevents all following old mask effects
+ok 126 - reentrant successor inside a mask mutation prevents all following old mask effects
+  ---
+  duration_ms: 0.517387
+  type: 'test'
+  ...
+# Subtest: failed and cancelled dual readiness never invokes prepared callbacks
+ok 127 - failed and cancelled dual readiness never invokes prepared callbacks
+  ---
+  duration_ms: 1.49571
+  type: 'test'
+  ...
+# Subtest: unknown or expired original currentness rejects before any writer or receipt
+ok 128 - unknown or expired original currentness rejects before any writer or receipt
+  ---
+  duration_ms: 0.269221
+  type: 'test'
+  ...
+# Subtest: asynchronous write steps are rejected and retain a failed custody receipt
+ok 129 - asynchronous write steps are rejected and retain a failed custody receipt
+  ---
+  duration_ms: 0.452582
+  type: 'test'
+  ...
+# Subtest: failed exact restoration falls through to owned withdrawal and keeps both failures
+ok 130 - failed exact restoration falls through to owned withdrawal and keeps both failures
+  ---
+  duration_ms: 0.634756
+  type: 'test'
+  ...
+# Subtest: stale prepared callback exception does not invoke an old failure writer
+ok 131 - stale prepared callback exception does not invoke an old failure writer
+  ---
+  duration_ms: 0.179647
+  type: 'test'
+  ...
+# Subtest: legacy publication stays available and revokes an earlier optional completion receipt
+ok 132 - legacy publication stays available and revokes an earlier optional completion receipt
+  ---
+  duration_ms: 0.281878
+  type: 'test'
+  ...
+# Subtest: non-stable masks use the same prepared, committed and complete receipt boundary
+ok 133 - non-stable masks use the same prepared, committed and complete receipt boundary
+  ---
+  duration_ms: 0.201012
+  type: 'test'
+  ...
+# Subtest: stable publication callbacks receive their original context across decode, cached reuse, failure and cancellation
+ok 134 - stable publication callbacks receive their original context across decode, cached reuse, failure and cancellation
+  ---
+  duration_ms: 14.817694
+  type: 'test'
+  ...
+# Subtest: reentrant replacement owns its displayed resource after old commit returns
+ok 135 - reentrant replacement owns its displayed resource after old commit returns
+  ---
+  duration_ms: 0.634629
+  type: 'test'
+  ...
+# Subtest: reentrant replacement owns its displayed resource after old commit throws
+ok 136 - reentrant replacement owns its displayed resource after old commit throws
+  ---
+  duration_ms: 0.692988
+  type: 'test'
+  ...
+# Subtest: changing solar mask cannot expose an undecoded frame; CSS anonymous request mode is required
+ok 137 - changing solar mask cannot expose an undecoded frame; CSS anonymous request mode is required
+  ---
+  duration_ms: 1.064794
+  type: 'test'
+  ...
+# Subtest: one pending decode bounds work; cancellation fences late A after B and disposal
+ok 138 - one pending decode bounds work; cancellation fences late A after B and disposal
+  ---
+  duration_ms: 1.15051
+  type: 'test'
+  ...
+# Subtest: decoded bytes can be reused after a rejected scene, but failed and cancelled decodes never enter the cache
+ok 139 - decoded bytes can be reused after a rejected scene, but failed and cancelled decodes never enter the cache
+  ---
+  duration_ms: 1.187265
+  type: 'test'
+  ...
+# Subtest: exactly transparent captured clouds need no encoded solar mask; one alpha code still does
+ok 140 - exactly transparent captured clouds need no encoded solar mask; one alpha code still does
+  ---
+  duration_ms: 1.803505
+  type: 'test'
+  ...
+# Subtest: full transmission publishes synchronously through the same commit guard
+ok 141 - full transmission publishes synchronously through the same commit guard
+  ---
+  duration_ms: 0.512319
+  type: 'test'
+  ...
+# Subtest: clear/cloud/clear transition retains decode and cancellation fences
+ok 142 - clear/cloud/clear transition retains decode and cancellation fences
+  ---
+  duration_ms: 2.355703
+  type: 'test'
+  ...
+# Subtest: stable SVG waits for both decoders and publishes actual new transmission without moving the CSS mask
+ok 143 - stable SVG waits for both decoders and publishes actual new transmission without moving the CSS mask
+  ---
+  duration_ms: 2.065693
+  type: 'test'
+  ...
+# Subtest: stable SVG cancellation and failed tile keep the still authorized displayed transmission
+ok 144 - stable SVG cancellation and failed tile keep the still authorized displayed transmission
+  ---
+  duration_ms: 1.766038
+  type: 'test'
+  ...
+# Subtest: stable preview and refinement mask resources carry separate owner lifetimes
+ok 145 - stable preview and refinement mask resources carry separate owner lifetimes
+  ---
+  duration_ms: 1.509585
+  type: 'test'
+  ...
+1..145
+# tests 145
+# suites 0
+# pass 145
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2145.621627

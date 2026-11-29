@@ -143,3 +143,29 @@ After the real context boundary, the supplied helper again reported zero
 controllers. No invalidation, resume receipt, or controller passage is claimed.
 The owner's explicit GitHub-baseline succession and native issue lifecycle
 remain the actual authority; all product and review criteria stay in force.
+
+## Prospective source milestone
+
+The exact recovered publication and cloud components were combined and the
+predecessor controls relocated to the canonical owner. Fresh non-author review
+then found actual callback, tile-custody, cloud-currentness and reentry defects.
+Both failed populations remain retained. Their prospective repairs culminate
+in composition SHA256
+`794bcfc44694a75f8d7171b7efc70ff11134a706a259b5191674b6d6023d00e1`
+and an independent optional-component PASS with 145 distinct controls.
+
+This advances Task 1's implementation, registration, focused verification and
+source review, and Task 3's cloud receiving and immutable-source capability.
+It does not complete their actual preview/refined parent join. Both canonical
+builds completed and the actual generated source received explicit admission
+associations. The [source increment record](R002F-A2-successor-source.md)
+provides exact scopes and retained receipts; remote publication and whole-source
+qualification must bind their own actual commit.
+
+Task 2's historical geometry receiving was published in `93b5d033`. One
+separately reviewed synthetic filter-resource experiment has now executed;
+its observations and outcome review are separate from the historical product
+geometry and from a nonblank initialized cloud producer. The data-URL load
+negatives, Blob no-effect impulse result and distinct viewport-resampling
+pixels do not authorize a production backend. No new native or acceptance
+criterion was introduced.

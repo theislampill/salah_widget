@@ -2262,6 +2262,17 @@ Original audit: **R11** · Lane papers: [D](docs/audit/post-rlgwo/lanes/D-sky-re
   while its existing visible owner remains eligible. Disposal removes only that owner's mask.
   An all-clear transmission is synchronous through the same stable reference. See
   \`tests/real-sky/native-solar-publication.test.mjs\`. Native-rate and cross-engine qualification remain separate.
+- **R002F-A2 successor optional publication component (issue96; pending integration/acceptance).**
+  `prepare` separates dual resource readiness from `stage.commit` and the explicit
+  `receipt.complete` retirement boundary. Original parent eligibility guards
+  each individual effect; failures retain exact predecessor/candidate custody.
+  Cancellation with a failed release blocks admission until explicit cleanup
+  succeeds. Fresh source review also requires single callback acquisition,
+  foreign-tile refusal in ordinary recovery, and original cloud eligibility
+  after resource observations. See [selected publication interface](docs/state-contracts/R002F-A2-publication-interface.md)
+  and its registered transaction/cloud boundary controls. Existing host callers
+  remain on the legacy entry; component controls do not establish a complete
+  parent handoff or native qualification. Historical status cells are unchanged.
 - **Original catalogue contract** ([R11 at f71fef6c](https://github.com/theislampill/salah_widget/blob/f71fef6ccf7e4efcb57b5a26688d2360461a3253/real-sky/native-composition.mjs#L35-L68); carried forward for reference, not re-derived):
   - States: empty; one pending decode; decoded but not committed; displayed; canceled; disposed
   - Transitions: publish refuses when disposed or already pending; cached decoded/displayed and opaque gradient commit synchronously.; new URL image uses anonymous mode and waits for decode; completion fenced by revision/disposed.; finish stores decoded, invokes original context callback, and marks displayed only if callback succeeds without revision change.; cancel increments revision, blanks pending src, drops pending/displayed; dispose additionally retires decoded.

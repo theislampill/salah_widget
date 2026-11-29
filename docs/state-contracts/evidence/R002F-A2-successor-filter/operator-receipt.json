@@ -1,0 +1,447 @@
+{
+  "schema": "a2-filter-browser-operator-receipt/1",
+  "role": "delegated operator; not independent outcome reviewer",
+  "status": "ONE_INVOCATION_TERMINATED_OPERATOR_RECEIVING_COMPLETE",
+  "startedUtc": "2026-11-29T07:51:09.412418+00:00",
+  "argv": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+    "-B",
+    "/workspace/scratch/b36a38df86ff/filter-instrument-review/canonical/run-capability.py",
+    "--node",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "--supervisor",
+    "/workspace/scratch/b36a38df86ff/filter-instrument-review/canonical/pidfd-supervisor.py",
+    "--expected-supervisor-sha256",
+    "68dbadbc9acd36ffc1b191e156fb090109a747ed088a0c9dfa42e9fb8fbeaa2d",
+    "--capability-script",
+    "/workspace/scratch/b36a38df86ff/filter-instrument-review/subject-v2/filter-research.cjs",
+    "--expected-capability-sha256",
+    "5d1568fdf8e147e96ebffee6f0158e6386e3d05a1695e4842132c19585d8ef34",
+    "--playwright-root",
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright",
+    "--executable",
+    "/workspace/scratch/c1255643dee2/completion/browser-venues/cft158-headless/unpacked/chrome-headless-shell-linux64/chrome-headless-shell",
+    "--expected-executable-sha256",
+    "ff725c1ed878243206416340acd981e9f60bb8265557f927967c782cfa480db4",
+    "--out",
+    "/workspace/scratch/b36a38df86ff/filter-instrument-review/browser-run-001",
+    "--lock",
+    "/workspace/scratch/c1255643dee2/completion/browser-venues/shared-browser.lock",
+    "--deadline-seconds",
+    "60"
+  ],
+  "cwd": "/workspace/scratch/b36a38df86ff/filter-instrument-review",
+  "reviewSealSha256": "d9cbea188084bb2cc48af7df1f6e178e7f120d5ce273a4b4dfc66c6b23abb22c",
+  "reportSha256": "2a8c93f6d56f078a2d5427abb29a2a636525f787a3efd07943a9c655a397b286",
+  "preparationSha256": "bb4a500205f2767a50f3987217e4e21ecf533f75a9964ab77d1822c6be9c0482",
+  "sealedFilesRehashedBefore": 39,
+  "runtimeInputsRehashedBefore": 5,
+  "environmentAdjustments": {
+    "unset": [
+      "NODE_USE_ENV_PROXY"
+    ],
+    "set": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "PYTHONUTF8": "1"
+    }
+  },
+  "diskFreeBytesBefore": 725905408,
+  "outputAbsentBefore": true,
+  "commonLockAbsentBefore": true,
+  "invocationsAuthorized": 1,
+  "wrapperInvocationsAttempted": 1,
+  "retries": 0,
+  "browserOutcomeQualification": "NONE; root receives separately",
+  "finishedUtc": "2026-11-29T07:51:13.064572+00:00",
+  "elapsedSeconds": 3.6515226510000502,
+  "wrapperExitCode": 0,
+  "wrapperStdout": "{\n  \"capabilityValidated\": true,\n  \"lockReleased\": true,\n  \"failures\": [],\n  \"output\": \"/workspace/scratch/b36a38df86ff/filter-instrument-review/browser-run-001\"\n}\n",
+  "wrapperStderr": "",
+  "wrapperStdoutSha256": "0ace276fc05c5058612268f95fb9aa6f7403bee2be194d17db9dc560fd9c550a",
+  "wrapperStderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "outputExistsAfter": true,
+  "commonLockAbsentAfter": true,
+  "receivingFinishedUtc": "2026-11-29T07:53:04.037197+00:00",
+  "mechanicalReceivingFailures": [],
+  "prior39SealedFilesUnchanged": true,
+  "runtimeAfter": {
+    "python": {
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7",
+      "unchanged": true
+    },
+    "node": {
+      "sha256": "acbe4b8d9153b841ed0697cbfc4f93e767386620edb745ab9358306c0a6f31aa",
+      "unchanged": true
+    },
+    "playwrightPackage": {
+      "sha256": "ca170ec143a88ed3043ac953eb3b2377b2b97304104f4e1e23316684ce2c35af",
+      "unchanged": true
+    },
+    "playwrightCorePackage": {
+      "sha256": "07c47543631fef9508760365dee9fbe958c562093ec8d122543949ed231f233f",
+      "unchanged": true
+    },
+    "browser": {
+      "sha256": "ff725c1ed878243206416340acd981e9f60bb8265557f927967c782cfa480db4",
+      "unchanged": true
+    }
+  },
+  "outputManifestEntries": 34,
+  "outputManifestExact": true,
+  "artifactIdentities": {
+    "artifact-manifest.json": {
+      "bytes": 5898,
+      "sha256": "04e3a0d6e0f2e910305ee1426edd7e02f4bbee85e55c7ccb0206e2a046b904ec"
+    },
+    "wrapper-receipt.json": {
+      "bytes": 864,
+      "sha256": "7a987ca5ff1d72cf6a5cfe3d37e7ef187e519268e95b5e96218f728646bd8e06"
+    },
+    "validation.json": {
+      "bytes": 4191,
+      "sha256": "9fca0a1e28c1fc67b73cec888bf6ad6965fc7194db41e3082bfd8797ae799287"
+    },
+    "invocation.json": {
+      "bytes": 1022,
+      "sha256": "1467459f0a9510fbc0dad5f40db40c57ba65855d2c5295286c38026a2052a011"
+    },
+    "inputs-before.json": {
+      "bytes": 1196,
+      "sha256": "f8b8185cd94e848f6c8e8e03ad8aa9b5163267f5ac1fcb60d8039bc39491c8a0"
+    },
+    "inputs-after.json": {
+      "bytes": 1196,
+      "sha256": "f8b8185cd94e848f6c8e8e03ad8aa9b5163267f5ac1fcb60d8039bc39491c8a0"
+    },
+    "lock-acquisition.json": {
+      "bytes": 381,
+      "sha256": "8000de9606545e919fa6ad77c02942426c87f081d4cf0cb4c4378233a25706e2"
+    },
+    "lock-terminal.json": {
+      "bytes": 476,
+      "sha256": "2938fa49c656425861b9a9e097cc8973a0534db88543df8c245c9f9c250d9f10"
+    },
+    "supervision/supervision.json": {
+      "bytes": 5491,
+      "sha256": "b90bb0ce497666ecac7416ac9206dd4f43974044966acf19799ce620b70e09c4"
+    },
+    "capability/capability-receipt.json": {
+      "bytes": 16334,
+      "sha256": "653be34ec5f5bbd91c0ac26d07e9cd7b03d7fd2afe69d12ffdd8afb43afd1fa4"
+    },
+    "capability/lease.json": {
+      "bytes": 668,
+      "sha256": "5361db85279f9bb1dde4980573542315da42904671307213a659c58d815a0bcf"
+    },
+    "capability/cloud-filter-research.json": {
+      "bytes": 11910,
+      "sha256": "eacc5a54a803cdd73e55036bf005beab428c0e6443f71db633cfe86574413e24"
+    }
+  },
+  "wrapperReportedCapabilityValidated": true,
+  "wrapperFailures": [],
+  "sourceBrowserVersion": "158.0.8127.88",
+  "sourceBrowserExitCode": 0,
+  "sourceBrowserExitSignal": null,
+  "supervisorElapsedSeconds": 3.0263309639994986,
+  "supervisorOwnedProcessCount": 8,
+  "supervisorFailures": [],
+  "cleanup": {
+    "supervisorCleanTerminal": true,
+    "supervisorEmptyOwnedCensus": true,
+    "supervisorRemainingOwnedCount": 0,
+    "postRunSameIdentityProcessesRemaining": [],
+    "commonLockReleasedInReceipt": true,
+    "commonLockAbsentNow": true,
+    "ownedBrowserProfiles": [
+      {
+        "name": "playwright_chromiumdev_profile-F56IuL",
+        "absentAfter": true
+      }
+    ],
+    "cleanupIntervention": false,
+    "deadlineExceeded": false
+  },
+  "pngRgbaJoins": {
+    "schema": "a2-filter-operator-png-rgba-joins/1",
+    "scope": "mechanical retained PNG/RGBA equality only; no native qualification",
+    "decoderSha256": "9d8209913ff7b4fdeb0aed737932391c0b215645017a693acb4222917036e567",
+    "nodeVersion": "v24.22.3",
+    "joins": [
+      {
+        "name": "canonical-capability",
+        "status": "EXACT_JOIN",
+        "width": 128,
+        "height": 128,
+        "pngBytes": 882,
+        "rgbaBytes": 65536,
+        "pngSha256": "48290888537af4e686818b4a6b9dc8b547aa42033ab50734743be446c345aece",
+        "rgbaSha256": "bca238ec59fc106f0869739fdfe02f5726f15767f097053153457492c3b444fa",
+        "decodedRgbaSha256": "bca238ec59fc106f0869739fdfe02f5726f15767f097053153457492c3b444fa",
+        "alphaSum": 2048,
+        "nonzeroAlphaPixels": 64
+      },
+      {
+        "name": "ellipse-impulse/none",
+        "status": "EXACT_JOIN",
+        "width": 64,
+        "height": 64,
+        "pngBytes": 289,
+        "rgbaBytes": 16384,
+        "pngSha256": "a8577d934432dc33d1c3dc869a1fb19cc4e3ba9d0eab1e0b546370083fb1acc3",
+        "rgbaSha256": "7e36e57aae3ea0a0dde15142d7a86bda79e828b401796030360caf4b71cd59b2",
+        "decodedRgbaSha256": "7e36e57aae3ea0a0dde15142d7a86bda79e828b401796030360caf4b71cd59b2",
+        "alphaSum": 1020,
+        "nonzeroAlphaPixels": 4
+      },
+      {
+        "name": "ellipse-impulse/scalar",
+        "status": "EXACT_JOIN",
+        "width": 64,
+        "height": 64,
+        "pngBytes": 516,
+        "rgbaBytes": 16384,
+        "pngSha256": "1145d718769552210b14be5ed03a3faeabae01285eaae9f823c609b1c48f1252",
+        "rgbaSha256": "e1aa2a504143bac483413791888b3bcfe5d91ad05493d8f3c84077de4678dd00",
+        "decodedRgbaSha256": "e1aa2a504143bac483413791888b3bcfe5d91ad05493d8f3c84077de4678dd00",
+        "alphaSum": 996,
+        "nonzeroAlphaPixels": 332
+      },
+      {
+        "name": "ellipse-impulse/inlineEllipse",
+        "status": "EXACT_JOIN",
+        "width": 64,
+        "height": 64,
+        "pngBytes": 494,
+        "rgbaBytes": 16384,
+        "pngSha256": "621fd1262e1b5d932f030c8b1a63f21f6429c85502be6b448f9af89fc118e601",
+        "rgbaSha256": "79c36854c742b3d471442d7e51c6591d10a357791fe4db4376f953d564b43749",
+        "decodedRgbaSha256": "79c36854c742b3d471442d7e51c6591d10a357791fe4db4376f953d564b43749",
+        "alphaSum": 1008,
+        "nonzeroAlphaPixels": 124
+      },
+      {
+        "name": "ellipse-impulse/blobEllipse",
+        "status": "EXACT_JOIN",
+        "width": 64,
+        "height": 64,
+        "pngBytes": 289,
+        "rgbaBytes": 16384,
+        "pngSha256": "a8577d934432dc33d1c3dc869a1fb19cc4e3ba9d0eab1e0b546370083fb1acc3",
+        "rgbaSha256": "7e36e57aae3ea0a0dde15142d7a86bda79e828b401796030360caf4b71cd59b2",
+        "decodedRgbaSha256": "7e36e57aae3ea0a0dde15142d7a86bda79e828b401796030360caf4b71cd59b2",
+        "alphaSum": 1020,
+        "nonzeroAlphaPixels": 4
+      },
+      {
+        "name": "native-border-synthetic-rgba/none",
+        "status": "EXACT_JOIN",
+        "width": 325,
+        "height": 530,
+        "pngBytes": 137587,
+        "rgbaBytes": 689000,
+        "pngSha256": "0e639b1f06383272fce521c54205e046f2e447a2c78e361f0186ab1ac5b7feb7",
+        "rgbaSha256": "dd50bdf4c398311d4296872b8982d9160d3ca1a55508938f57c8d28c6c66fd4d",
+        "decodedRgbaSha256": "dd50bdf4c398311d4296872b8982d9160d3ca1a55508938f57c8d28c6c66fd4d",
+        "alphaSum": 6822078,
+        "nonzeroAlphaPixels": 58496
+      },
+      {
+        "name": "native-border-synthetic-rgba/scalar",
+        "status": "EXACT_JOIN",
+        "width": 325,
+        "height": 530,
+        "pngBytes": 137587,
+        "rgbaBytes": 689000,
+        "pngSha256": "0e639b1f06383272fce521c54205e046f2e447a2c78e361f0186ab1ac5b7feb7",
+        "rgbaSha256": "dd50bdf4c398311d4296872b8982d9160d3ca1a55508938f57c8d28c6c66fd4d",
+        "decodedRgbaSha256": "dd50bdf4c398311d4296872b8982d9160d3ca1a55508938f57c8d28c6c66fd4d",
+        "alphaSum": 6822078,
+        "nonzeroAlphaPixels": 58496
+      },
+      {
+        "name": "native-border-synthetic-rgba/inlineEllipse",
+        "status": "EXACT_JOIN",
+        "width": 325,
+        "height": 530,
+        "pngBytes": 137587,
+        "rgbaBytes": 689000,
+        "pngSha256": "0e639b1f06383272fce521c54205e046f2e447a2c78e361f0186ab1ac5b7feb7",
+        "rgbaSha256": "dd50bdf4c398311d4296872b8982d9160d3ca1a55508938f57c8d28c6c66fd4d",
+        "decodedRgbaSha256": "dd50bdf4c398311d4296872b8982d9160d3ca1a55508938f57c8d28c6c66fd4d",
+        "alphaSum": 6822078,
+        "nonzeroAlphaPixels": 58496
+      },
+      {
+        "name": "native-border-synthetic-rgba/blobEllipse",
+        "status": "EXACT_JOIN",
+        "width": 325,
+        "height": 530,
+        "pngBytes": 137587,
+        "rgbaBytes": 689000,
+        "pngSha256": "0e639b1f06383272fce521c54205e046f2e447a2c78e361f0186ab1ac5b7feb7",
+        "rgbaSha256": "dd50bdf4c398311d4296872b8982d9160d3ca1a55508938f57c8d28c6c66fd4d",
+        "decodedRgbaSha256": "dd50bdf4c398311d4296872b8982d9160d3ca1a55508938f57c8d28c6c66fd4d",
+        "alphaSum": 6822078,
+        "nonzeroAlphaPixels": 58496
+      },
+      {
+        "name": "native-border-synthetic-rgba/viewportThenResample",
+        "status": "EXACT_JOIN",
+        "width": 325,
+        "height": 530,
+        "pngBytes": 139815,
+        "rgbaBytes": 689000,
+        "pngSha256": "79e434d51fca3dac02da3ddf0f03af277350917d57bd01c5fd12b977d826f949",
+        "rgbaSha256": "4987bae486671fe4c234b06673da70bab644d4013121af5fde2fccf6e98d7cb6",
+        "decodedRgbaSha256": "4987bae486671fe4c234b06673da70bab644d4013121af5fde2fccf6e98d7cb6",
+        "alphaSum": 6794475,
+        "nonzeroAlphaPixels": 58445
+      }
+    ],
+    "allExact": true
+  },
+  "pngDecoderSource": {
+    "commit": "70c77f69191153cd6da2d63280936c67e8a1c3f6",
+    "path": "tools/qa/r0040/png.cjs",
+    "sha256": "9d8209913ff7b4fdeb0aed737932391c0b215645017a693acb4222917036e567",
+    "persistedCopy": false
+  },
+  "researchObservations": {
+    "sourceReportedStatus": "RESEARCH_OBSERVED",
+    "sourceMeasurementValid": true,
+    "caseIds": [
+      "ellipse-impulse",
+      "native-border-synthetic-rgba"
+    ],
+    "dpr": 1,
+    "pageErrorCount": 0,
+    "consoleErrorCount": 2,
+    "ownedPreloadElementsRemaining": 0,
+    "remainingSvgElements": 0,
+    "events": [
+      {
+        "label": "ellipse-impulse:data-url-use",
+        "type": "error",
+        "elapsedMs": 1.300000000745058
+      },
+      {
+        "label": "ellipse-impulse:blob-url-use",
+        "type": "load",
+        "elapsedMs": 3.300000000745058
+      },
+      {
+        "label": "native-border-synthetic-rgba:data-url-use",
+        "type": "error",
+        "elapsedMs": 3
+      },
+      {
+        "label": "native-border-synthetic-rgba:blob-url-use",
+        "type": "load",
+        "elapsedMs": 2.099999999627471
+      }
+    ],
+    "cases": [
+      {
+        "id": "ellipse-impulse",
+        "inlineEffectObserved": true,
+        "ellipseAxisWitness": true,
+        "dataURLUse": {
+          "loaded": false,
+          "status": "UNSUPPORTED_OR_LOAD_FAILED",
+          "error": "SVG use resource error"
+        },
+        "blobURLUse": {
+          "loaded": true,
+          "status": "LOADED",
+          "measurement": "COMPLETE"
+        },
+        "comparisons": {
+          "inlineVsNone": {
+            "bytes": 16384,
+            "changedBytes": 484,
+            "maxAbsoluteByteDifference": 255,
+            "totalAbsoluteByteDifference": 93612
+          },
+          "inlineVsScalar": {
+            "bytes": 16384,
+            "changedBytes": 1004,
+            "maxAbsoluteByteDifference": 255,
+            "totalAbsoluteByteDifference": 172476
+          },
+          "blobVsInline": {
+            "bytes": 16384,
+            "changedBytes": 484,
+            "maxAbsoluteByteDifference": 255,
+            "totalAbsoluteByteDifference": 93612
+          },
+          "blobVsScalar": {
+            "bytes": 16384,
+            "changedBytes": 1316,
+            "maxAbsoluteByteDifference": 255,
+            "totalAbsoluteByteDifference": 252872
+          }
+        },
+        "ownedPreloadElementsRemaining": 0
+      },
+      {
+        "id": "native-border-synthetic-rgba",
+        "inlineEffectObserved": false,
+        "dataURLUse": {
+          "loaded": false,
+          "status": "UNSUPPORTED_OR_LOAD_FAILED",
+          "error": "SVG use resource error"
+        },
+        "blobURLUse": {
+          "loaded": true,
+          "status": "LOADED",
+          "measurement": "COMPLETE"
+        },
+        "comparisons": {
+          "inlineVsNone": {
+            "bytes": 689000,
+            "changedBytes": 0,
+            "maxAbsoluteByteDifference": 0,
+            "totalAbsoluteByteDifference": 0
+          },
+          "inlineVsScalar": {
+            "bytes": 689000,
+            "changedBytes": 0,
+            "maxAbsoluteByteDifference": 0,
+            "totalAbsoluteByteDifference": 0
+          },
+          "blobVsInline": {
+            "bytes": 689000,
+            "changedBytes": 0,
+            "maxAbsoluteByteDifference": 0,
+            "totalAbsoluteByteDifference": 0
+          },
+          "blobVsScalar": {
+            "bytes": 689000,
+            "changedBytes": 0,
+            "maxAbsoluteByteDifference": 0,
+            "totalAbsoluteByteDifference": 0
+          },
+          "viewportResampleVsInline": {
+            "bytes": 689000,
+            "changedBytes": 159404,
+            "maxAbsoluteByteDifference": 255,
+            "totalAbsoluteByteDifference": 615361
+          },
+          "viewportResampleVsScalar": {
+            "bytes": 689000,
+            "changedBytes": 159404,
+            "maxAbsoluteByteDifference": 255,
+            "totalAbsoluteByteDifference": 615361
+          }
+        },
+        "ownedPreloadElementsRemaining": 0
+      }
+    ],
+    "classificationBoundary": "Reported synthetic research completion and explicit negatives only; no backend selection, ellipse admission, product failure or acceptance verdict"
+  },
+  "actualOutputBytes": 4323904,
+  "diskFreeBytesAfter": 660987904,
+  "newMediaDisposition": "all actual research/canonical PNG and RGBA retained; no output modified or deleted",
+  "rootIndependentOutcomeReview": "PENDING"
+}

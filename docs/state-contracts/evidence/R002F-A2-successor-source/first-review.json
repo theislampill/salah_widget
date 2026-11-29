@@ -1,0 +1,84 @@
+{
+  "schema": "a2-combined-source-review/1",
+  "disposition": "GAP-REVISE",
+  "scope": "optional publication and immutable cloud helper source component only",
+  "authority": "findings only; no mutation, native qualification, readiness, merge, acceptance or closure authority",
+  "manifest_sha256": "98cc7e69f2a002f3f781d873615e93ca32d0b47f9a3b572c684e999cf8b174ff",
+  "composition_sha256": "f1b0ab9ccad53611003213341c58d907a4109aaecd35bcd0bf8ba57447666e40",
+  "included_tests": {
+    "total": 123,
+    "pass_count": 123,
+    "fail_count": 0
+  },
+  "fresh_tests": {
+    "total": 15,
+    "pass_count": 3,
+    "fail_count": 12,
+    "positive_tests": [
+      "A0",
+      "B0",
+      "C0"
+    ],
+    "exit_code": 1
+  },
+  "findings": [
+    {
+      "id": "F1",
+      "title": "Publication callback capture can substitute original predicates",
+      "source_lines": [
+        "119-120",
+        "155-156",
+        "169-171"
+      ],
+      "failed_tests": [
+        "A1",
+        "A2",
+        "A3",
+        "A4"
+      ]
+    },
+    {
+      "id": "F2",
+      "title": "Normal completion and recovery do not enforce retained-tile custody",
+      "source_lines": [
+        "78-86",
+        "161",
+        "177-188"
+      ],
+      "failed_tests": [
+        "B1",
+        "B2",
+        "B3"
+      ]
+    },
+    {
+      "id": "F3",
+      "title": "Cloud currentness can survive terminal disposal during its predicate",
+      "source_lines": [
+        "414-428",
+        "499-502"
+      ],
+      "failed_tests": [
+        "C1",
+        "C2"
+      ]
+    },
+    {
+      "id": "F4",
+      "title": "Final cloud resource observations can spend original eligibility",
+      "source_lines": [
+        "477-480",
+        "505-508",
+        "520-524"
+      ],
+      "failed_tests": [
+        "C3",
+        "C4",
+        "C5"
+      ]
+    }
+  ],
+  "immutable_packet_verified_before_and_after": true,
+  "report_file": "REVIEW.md",
+  "report_sha256": "fbec200ef6408d69b25af565a7fdb3613cbaec2009cbc62347372859a5826e0c"
+}
