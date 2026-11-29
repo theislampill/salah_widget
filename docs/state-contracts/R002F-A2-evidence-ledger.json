@@ -408,6 +408,81 @@
       ],
       "scope": "Trigger/source custody is not hosted qualification, deployment or acceptance. The workflow/assertion pair is excluded from integration pending coordinator acknowledgement; no acknowledgement is invented.",
       "event_sha256": "33a58ad0adb0f339f7dd61ed5d385e41a2e47f1442706e3f27745a86eac929c7"
+    },
+    {
+      "id": "E16-HOSTED400-TERMINAL",
+      "kind": "complete_registered_hosted_source_qualification",
+      "observed_at_utc": "2026-11-29T02:53:55.747106+00:00",
+      "subject": {
+        "commit": "40057379c83b5a2d3f6c14b7b2da90356c0a0a7e",
+        "tree": "f66a374abd83d4fed7b29565d517d214cffbd5a9"
+      },
+      "actor": {
+        "executor": "GitHub Actions existing Qualification gate",
+        "receiver": "R002F-A2 complementary executor",
+        "authority": "Source qualification receiving only; no reserved owner acceptance or closure"
+      },
+      "result": {
+        "verdict": "PASS_WITH_DECLARED_FAILURES (10)",
+        "command_groups": 85,
+        "counts": {
+          "PASS": 80,
+          "PASS_WITH_DECLARED_FAILURES": 5,
+          "FAIL": 0,
+          "INCOMPLETE": 0
+        },
+        "runner_exit_code": 3,
+        "setup_errors": [],
+        "source_unchanged": true,
+        "seconds": 815.414,
+        "builds": "Both0written/117unchanged",
+        "v1": "PASS including negative control and static inclusion preflight",
+        "pins": "PASS"
+      },
+      "instrument": {
+        "runner_sha256": "f9d1e2763716b380ba7498c549bcb3a7a853f58fc225ec124f41c98575ecebdc",
+        "runtime": {
+          "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+          "python": "3.11.18",
+          "node": "v24.14.0"
+        },
+        "run_id": 46214391873,
+        "run_attempt": 1,
+        "selection_filter": null
+      },
+      "declared_ledger_entries": [
+        "R28-L01",
+        "R28-L02",
+        "R28-L03",
+        "R28-L04",
+        "R28-L08",
+        "R28-L09",
+        "R28-L10",
+        "R28-L13",
+        "R28-L15",
+        "R28-L16"
+      ],
+      "requirements": [
+        "G-REGRESSIONS"
+      ],
+      "receipts": [
+        "HOSTED400-SUITES-ZIP",
+        "HOSTED400-PARITY-ZIP",
+        "HOSTED400-V1-ZIP",
+        "HOSTED400-PINS-ZIP",
+        "HOSTED400-RESULT",
+        "HOSTED400-PUBLIC-SUMMARY"
+      ],
+      "supersedes": "E15-OWNED-BRANCH-SOURCE-GATE pending-hosted observation only; E15 event bytes/digest are retained.",
+      "limitations": [
+        "Historical full85 local FAIL results E04/E05/E12 and selected retry E14 retain their original subjects and verdicts.",
+        "Ten pre-existing declared ledger entries remain; no expected-failure amendment, predicate change or new exclusion.",
+        "The next85e9f9e8 increment changes five documentation records only; no runtime/test/generated-byte change. This hosted event remains bound to400, not renamed85e9.",
+        "New material product/integration changes require fresh reviewed qualification.",
+        "No native S1, Safari/BFCache, physical hardware, human visual evaluation, delivery, merge or whole-work-order acceptance is established.",
+        "The two lane-only400 workflow-trigger/assertion paths remain excluded from integration pending coordinator acknowledgement."
+      ],
+      "event_sha256": "65d2887b1df2ba0a84a6a002020b1fd891721166ab5f2946c78cddbb329ccfd9"
     }
   ],
   "receipt_catalog": {
@@ -1308,6 +1383,57 @@
       "public_url": "https://github.com/theislampill/salah_widget/issues/96#issuecomment-7248958974",
       "body_sha256": "601c3623c521e373a258dcb1b6e74e29d215cfcde1b9917ddf731309f39d17e4",
       "scope": "Exact primary identity retained by the frozen independent review; existing engineering frontier remains open, no new owner acceptance."
+    },
+    "HOSTED400-SUITES-ZIP": {
+      "id": "HOSTED400-SUITES-ZIP",
+      "kind": "received_github_actions_artifact",
+      "artifact_id": 15291233202,
+      "bytes": 257566,
+      "sha256": "83c37ffd432a52cf236e23bd7cbbc8e6b4f621e17404e83f314561595465529d",
+      "public_run_url": "https://github.com/theislampill/salah_widget/actions/runs/46214391873",
+      "scope": "ZIP SHA-256 and size match GitHub artifact metadata; CRC, safe members and every extracted file are verified in private receiving."
+    },
+    "HOSTED400-PARITY-ZIP": {
+      "id": "HOSTED400-PARITY-ZIP",
+      "kind": "received_github_actions_artifact",
+      "artifact_id": 15290654655,
+      "bytes": 1761,
+      "sha256": "45291ed651767c789df72992139138d7d7eec4803a201b86daa05d038cd7bbd4",
+      "public_run_url": "https://github.com/theislampill/salah_widget/actions/runs/46214391873",
+      "scope": "ZIP SHA-256 and size match GitHub artifact metadata; CRC, safe members and every extracted file are verified in private receiving."
+    },
+    "HOSTED400-V1-ZIP": {
+      "id": "HOSTED400-V1-ZIP",
+      "kind": "received_github_actions_artifact",
+      "artifact_id": 15291227600,
+      "bytes": 1093,
+      "sha256": "5b28be443afc92d0ed501d73b104cbcb32649eed9f4ddacefef4592b7f57b455",
+      "public_run_url": "https://github.com/theislampill/salah_widget/actions/runs/46214391873",
+      "scope": "ZIP SHA-256 and size match GitHub artifact metadata; CRC, safe members and every extracted file are verified in private receiving."
+    },
+    "HOSTED400-PINS-ZIP": {
+      "id": "HOSTED400-PINS-ZIP",
+      "kind": "received_github_actions_artifact",
+      "artifact_id": 15290209236,
+      "bytes": 1122,
+      "sha256": "89bba5d4fe4a0178ec64e0536df3a8c77bc580461633e1015cc2bd329528efd9",
+      "public_run_url": "https://github.com/theislampill/salah_widget/actions/runs/46214391873",
+      "scope": "ZIP SHA-256 and size match GitHub artifact metadata; CRC, safe members and every extracted file are verified in private receiving."
+    },
+    "HOSTED400-RESULT": {
+      "id": "HOSTED400-RESULT",
+      "kind": "registered_runner_result",
+      "sha256": "e27dbf3e0cd87cde670cbe3fef65dbc36864672c6a4893273875378ca39f8a19",
+      "artifact_id": 15291233202,
+      "path_in_artifact": "suites/runner/results.json",
+      "scope": "Exact full85 result with existing ten declared ledger entries."
+    },
+    "HOSTED400-PUBLIC-SUMMARY": {
+      "id": "HOSTED400-PUBLIC-SUMMARY",
+      "kind": "sanitized_complete_command_census",
+      "public_path": "docs/state-contracts/R002F-A2-hosted-source-gate-400.json",
+      "sha256": "362540f7dff774f0eb0b9436f4d33d561386cd6ec18550063930f167c083bfde",
+      "scope": "All85 command statuses/counts/log hashes plus run/jobs/artifact identities; no raw private evidence or media."
     }
   },
   "append_policy": {
