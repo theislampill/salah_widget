@@ -26,8 +26,8 @@ No PC, Codex quota, Fable, Opus, renderer selection, production merge, human-evi
 ### 1. Exact-base source receiving
 - [x] Read immutable source, issue/current peers and terminal hosted receipts.
 - [x] Verify87 ordered command/argv population, all four ZIPs, all103members and ten declared entries.
-- [ ] Publish sanitized source result with exact scope and original failures retained.
-- [ ] Inspect published post-state.
+- [x] Publish sanitized source result with exact scope and original failures retained.
+- [x] Inspect published post-state.
 
 ### 2. R0035 discriminator receiving
 - [x] Verify the published25495 source envelope and source/patch hashes.
@@ -57,8 +57,8 @@ No PC, Codex quota, Fable, Opus, renderer selection, production merge, human-evi
 - [x] Root alone unions the shared registry. No concurrent builds/recorders.
 - [x] Run focused behavior/mutation checks plus mandatory native-runner-contract census and declared appropriate groups.
 - [x] Fresh non-author review of exact source diff and proposal; fix demonstrated findings.
-- [ ] Commit/publish only successor changes with co-author footer; read back exact branch/tree/file identities.
-- [ ] Send concrete increment and remaining artifact requests through#102/#140/#96.
+- [x] Commit/publish only successor changes with co-author footer; read back exact branch/tree/file identities.
+- [x] Send concrete increment and remaining artifact requests through#102/#140/#96.
 - [ ] Continue ready authorized work; report only actual remaining owner/resource decisions.
 
 ## Failure and recovery
@@ -68,6 +68,17 @@ Retain failed attempts and raw evidence. Revert only successor changes if needed
 
 ## Verified implementation state before publication
 
-The reviewed source increment is prepared. Final focused synthetic controls pass206/206 (capture21, caller106, shared receiving35, A2 receiving8 and existing shared/PNG36). Registered selected census: native-runner-contract46PASS and capability7PASS; setupErrors empty. The earlier registered full native-glob attempt remains FAIL: five missing sparse R002B evidence fixtures were restored from exact tracked source and their file then passed23/23; the unchanged R0036 Node isolation/fetch control still fails on this local Node24.22.3 runtime. No expected-failure entry was changed. Full exact-candidate hosted qualification is pending publication. See the successor report for the retained evidence and review identities.
+The reviewed source increment is prepared. Final focused synthetic controls pass206/206 (capture21, caller106, shared receiving35, A2 receiving8 and existing shared/PNG36). Registered selected census: native-runner-contract46PASS and capability7PASS; setupErrors empty. The earlier registered full native-glob attempt remains FAIL: five missing sparse R002B evidence fixtures were restored from exact tracked source and their file then passed23/23; the unchanged R0036 Node isolation/fetch control still fails on this local Node24.22.3 runtime. No expected-failure entry was changed. That pre-publication state is now superseded by exact c8a13b05 hosted run46240449295: PASS_WITH_DECLARED_FAILURES(10),87groups82PASS/five declared/zero unexpected; all four ZIPs and103members independently verified. It applies to c8a13b05, before the later health404 extension. See the successor report for the retained evidence and review identities.
 
 Capture and caller source corrections have non-author PASS dispositions. The exact owner amendment has technical correction PASS with operative OWNER DECISION; no amendment is effective and no human credit is claimed. The fixed capability, PID-fd supervisor, canonical PNG/native cadence and product sources are unchanged.
+
+## Peer-driven continuation after publication
+
+R003F7252934512 supplied a concrete deliberate empty404 health resource that the
+first caller contract could not represent. A narrow health-only, non-main,
+non-document, empty-source-bound extension is separately implemented and reviewed.
+Actual fixture-body binding and runtime admission remain with exact peer receiving;
+no synthetic fixture grants execution. A source-law Phase3 calculation and fresh
+independent arithmetic verification add a conditional fixed-scalar limitation,
+without renderer changes. The exact proposed human-resource amendment is still
+ineffective; whole-R0040 gates remain open.

@@ -4,6 +4,7 @@
 // caller code, launches nothing, and authenticates no runtime witness.
 const {isProxy} = require('node:util').types;
 const SUPERVISOR_SHA256 = '68dbadbc9acd36ffc1b191e156fb090109a747ed088a0c9dfa42e9fb8fbeaa2d';
+const EMPTY_SHA256 = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
 const SHA256 = /^[0-9a-f]{64}$/;
 const GIT_ID = /^[0-9a-f]{40}$/;
 const BOOT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -237,8 +238,9 @@ function validator(stage) {
       check(value.sourcePath, v => isPath(v, false), path + '.sourcePath');
       hash(value.bodySha256, path + '.bodySha256');
       check(value.responseMime, v => typeof v === 'string' && MIME.test(v), path + '.responseMime');
-      check(value.responseStatus, v => Number.isSafeInteger(v) && v >= (expected ? 200 : 100)
-        && v <= (expected ? 299 : 599), path + '.responseStatus');
+      check(value.responseStatus, v => Number.isSafeInteger(v) && (expected
+        ? (v >= 200 && v <= 299) || v === 404
+        : v >= 100 && v <= 599), path + '.responseStatus');
     }
   }
   function css(value, path, expected) {
@@ -280,14 +282,21 @@ function validator(stage) {
       const sourceFile = expected.source.files.find(item => item.path === declared.sourcePath);
       requireValue(Boolean(sourceFile), path + '.routes', 'SOURCE_NOT_IN_INVENTORY');
       if (sourceFile) match(declared.bodySha256, sourceFile.sha256, path + '.routes', 'schema');
+      if (declared.responseStatus === 404) requireValue(expected.purpose === 'health'
+        && declared.id !== value.mainRouteId && declared.resourceType !== 'document'
+        && sourceFile && sourceFile.bytes === 0 && sourceFile.sha256 === EMPTY_SHA256
+        && declared.bodySha256 === EMPTY_SHA256,
+      path + '.routes.' + declared.id + '.responseStatus', 'HEALTH_EMPTY_404_REQUIRED');
     }
     const main = value.routes.find(item => item.id === value.mainRouteId);
     requireValue(Boolean(main) && main.resourceType === 'document' && main.disposition === 'serve'
+      && main.responseStatus >= 200 && main.responseStatus <= 299
       && main.attempts === 1 && main.url === value.url.split('#')[0]
       && /^text\/html(?:;|$)/i.test(main.responseMime), path + '.mainRouteId', 'INITIAL_DOCUMENT_ROUTE_REQUIRED');
     for (const sheet of value.appliedCss) {
       const served = value.routes.find(item => item.id === sheet.routeId);
       requireValue(Boolean(served) && served.disposition === 'serve'
+        && served.responseStatus >= 200 && served.responseStatus <= 299
         && served.sourcePath === sheet.sourcePath && served.bodySha256 === sheet.bodySha256
         && (sheet.inlineStyleIndex === null
           ? served.resourceType === 'stylesheet' && /^text\/css(?:;|$)/i.test(served.responseMime)

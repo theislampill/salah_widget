@@ -1,0 +1,166 @@
+{
+  "schema": "r0040-volume-law-sensitivity/1",
+  "sourceCommit": "c8a13b05b73bd46c4c6912012e838770e4e0bf6f",
+  "sourceTree": "df16aeb9fef3ec40daf12edbc12effc98abdd0d1",
+  "sourceHashes": {
+    "docs/state-contracts/R0040.md": "842ffa243b2e11f90dbf8b277c133aff43a22a43c758bc9afdb740080a69cbac",
+    "docs/state-contracts/R0040-physics-findings.md": "4f7c8ab4a775a94da3ca295b2fbae9341b04b6cf96920aa94eabed4bb9ce6646",
+    "src/native/index.html": "6a70743c77105b016d68df6141fea6e0f5582b0f001b39d49f3878114ca7c4ce",
+    "issue145-snapshot": "2bbc299e7154cf3dea755a266510fbae7e6ee1b37e91507edcd8b1880cdc167e"
+  },
+  "scriptSha256": "dd5d5668e5d05342d5e3209ef4203b0b28b28fa67843cb7ab89f45bad12ff28a",
+  "protocolSha256": "a91c89e83315d4288a71507ee56914cdac20c09ef5c8f1f8396f6d1eebe52849",
+  "runtime": {
+    "python": "3.12.14",
+    "scipy": "1.17.0"
+  },
+  "diameterMm": {
+    "lower": 0.5,
+    "upper": "infinity"
+  },
+  "population": {
+    "count": 10001,
+    "rateRangeMmPerHour": [
+      1.2,
+      12
+    ],
+    "spacing": "log10"
+  },
+  "anchors": [
+    {
+      "rate": 1.2,
+      "slope": 3.94598831663384,
+      "flux": 1.3479447608598618,
+      "ratio": 1.1232873007165516,
+      "excessPercent": 12.328730071655158,
+      "diagnosticMultiplier": 0.8902441960859827,
+      "relativeDerivativeNumerator": 0.06231858622161468
+    },
+    {
+      "rate": 2.0,
+      "slope": 3.544602648362247,
+      "flux": 2.288983687432166,
+      "ratio": 1.144491843716083,
+      "excessPercent": 14.449184371608293,
+      "diagnosticMultiplier": 0.8737502197945525,
+      "relativeDerivativeNumerator": 0.06293000570875229
+    },
+    {
+      "rate": 5.0,
+      "slope": 2.924153426923764,
+      "flux": 5.792375016159155,
+      "ratio": 1.158475003231831,
+      "excessPercent": 15.847500323183095,
+      "diagnosticMultiplier": 0.8632037784244557,
+      "relativeDerivativeNumerator": 0.0007574752142947005
+    },
+    {
+      "rate": 12.0,
+      "slope": 2.4330766734402296,
+      "flux": 13.771040869142189,
+      "ratio": 1.1475867390951824,
+      "excessPercent": 14.758673909518238,
+      "diagnosticMultiplier": 0.8713938266561467,
+      "relativeDerivativeNumerator": -0.29062699286253313
+    }
+  ],
+  "detectedStationaryPoints": [
+    {
+      "initialBracket": [
+        5.0243657452447446,
+        5.02552278141502
+      ],
+      "finalBracket": [
+        5.024744328026189,
+        5.024744328095155
+      ],
+      "observation": {
+        "rate": 5.024744328060672,
+        "slope": 2.9211235318348936,
+        "flux": 5.821042580286318,
+        "ratio": 1.1584753771010239,
+        "excessPercent": 15.847537710102388,
+        "diagnosticMultiplier": 0.8632034998468473,
+        "relativeDerivativeNumerator": -1.3944401189291966e-13
+      }
+    }
+  ],
+  "gridMin": {
+    "rate": 1.2,
+    "slope": 3.94598831663384,
+    "flux": 1.3479447608598618,
+    "ratio": 1.1232873007165516,
+    "excessPercent": 12.328730071655158,
+    "diagnosticMultiplier": 0.8902441960859827,
+    "relativeDerivativeNumerator": 0.06231858622161468
+  },
+  "gridMax": {
+    "rate": 5.0243657452447446,
+    "slope": 2.9211697524737223,
+    "flux": 5.820604000978452,
+    "ratio": 1.1584753770139642,
+    "excessPercent": 15.84753770139642,
+    "diagnosticMultiplier": 0.8632034999117173,
+    "relativeDerivativeNumerator": 1.1610943765560933e-05
+  },
+  "quadrature": [
+    {
+      "rate": 1.2,
+      "finiteUpper": 32,
+      "finiteIntegral": 1.347944760859861,
+      "errorEstimate": 9.39172321036149e-13,
+      "positiveTailUpper": 1.792670288171511e-49,
+      "closedMinusFinite": 8.881784197001252e-16
+    },
+    {
+      "rate": 2.0,
+      "finiteUpper": 32,
+      "finiteIntegral": 2.2889836874321654,
+      "errorEstimate": 2.637554114591114e-13,
+      "positiveTailUpper": 7.576928364468667e-44,
+      "closedMinusFinite": 4.440892098500626e-16
+    },
+    {
+      "rate": 5.0,
+      "finiteUpper": 32,
+      "finiteIntegral": 5.792375016159153,
+      "errorEstimate": 1.053489408577595e-13,
+      "positiveTailUpper": 3.874060547012853e-35,
+      "closedMinusFinite": 1.7763568394002505e-15
+    },
+    {
+      "rate": 12.0,
+      "finiteUpper": 32,
+      "finiteIntegral": 13.77104086914218,
+      "errorEstimate": 1.5900193164149204e-13,
+      "positiveTailUpper": 3.1300732218526557e-28,
+      "closedMinusFinite": 8.881784197001252e-15
+    },
+    {
+      "rate": 5.024744328060672,
+      "finiteUpper": 32,
+      "finiteIntegral": 5.821042580286317,
+      "errorEstimate": 1.0511703824516631e-13,
+      "positiveTailUpper": 4.2730597249364757e-35,
+      "closedMinusFinite": 8.881784197001252e-16
+    }
+  ],
+  "twoPointNecessaryBound": {
+    "rates": [
+      1.2,
+      5
+    ],
+    "ratios": [
+      1.1232873007165516,
+      1.158475003231831
+    ],
+    "multiplier": 0.8765154882869182,
+    "unavoidableMaximumRelativeError": 0.015421283125937456
+  },
+  "limits": [
+    "Numerical grid/root search is not a proof of a unique global extremum.",
+    "No empirical, finite-particle, native, physical or human result.",
+    "No multiplier or new model is adopted."
+  ],
+  "fullResultSha256": "e4f3e47ab5c4029b5a5c8f5861dc79df11553d99c3ec28f20865f31c812b2777"
+}

@@ -1,0 +1,996 @@
+{
+  "schema": "salah-native-regressions/2",
+  "status": "PASS",
+  "commands": [
+    {
+      "name": "native-runner-contract",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_native_regression_runner.py",
+        "-v"
+      ],
+      "exitCode": 0,
+      "seconds": 2.3845816920002108,
+      "boundSeconds": 180,
+      "counts": {
+        "tests": 46
+      },
+      "log": "native-runner-contract.log",
+      "explicitExclusions": [],
+      "caseExclusions": [],
+      "status": "PASS",
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "lifecycle": [
+        "selected",
+        "setup-checked",
+        "running",
+        "exited",
+        "output-classified",
+        "terminal"
+      ],
+      "setup": {
+        "status": "READY",
+        "files": [
+          {
+            "path": "tests/test_native_regression_runner.py",
+            "available": true,
+            "sha256": "73c70d8ca13d44bb5497407a404dfe3894dd16cbc627677860c77dd5718caca1"
+          },
+          {
+            "path": "tools/cp9/run_native_regressions.py",
+            "available": true,
+            "sha256": "f9d1e2763716b380ba7498c549bcb3a7a853f58fc225ec124f41c98575ecebdc"
+          }
+        ],
+        "history": [],
+        "reason": null
+      },
+      "output": {
+        "format": "unittest",
+        "status": "PASS",
+        "executionProven": true,
+        "counts": {
+          "tests": 46
+        },
+        "reason": "complete unittest terminal",
+        "exclusions": []
+      },
+      "reason": "complete unittest terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    }
+  ],
+  "plannedCommands": [
+    {
+      "name": "native-runner-contract",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_native_regression_runner.py",
+        "-v"
+      ]
+    }
+  ],
+  "identity": {
+    "invocation": "4d7a1489-5f4d-4185-bb35-5751c4e2c67a",
+    "startedAt": "2026-11-29T08:22:40.192596+00:00",
+    "source": {
+      "head": "c8a13b05b73bd46c4c6912012e838770e4e0bf6f",
+      "tree": "df16aeb9fef3ec40daf12edbc12effc98abdd0d1",
+      "available": true,
+      "kind": "git-tree-with-working-overlay",
+      "workingChanges": [
+        {
+          "path": "docs/rlgwo-execution/r0040-successor-20261129/PLAN.md",
+          "available": true,
+          "sha256": "94e9c43cd7a7d6e4b591c77dcc70a35f09b4d3f3bb208106628b00eb8aef1f97"
+        },
+        {
+          "path": "docs/state-contracts/R0040-caller-contract.md",
+          "available": true,
+          "sha256": "f9502ac67c2ec6a573f0538be0e047566f1ce73bd0e0001390024c8799bfa46f"
+        },
+        {
+          "path": "docs/state-contracts/R0040-successor-20261129.md",
+          "available": true,
+          "sha256": "481068fc2c0a63ff2bab5e57550e3f93b8d8fcca86e7e5c3cc9cac93b30b4d15"
+        },
+        {
+          "path": "docs/state-contracts/R0040-volume-law-sensitivity.md",
+          "available": true,
+          "sha256": "8d2f6733b8d2470e56af06612cc9f2de1124d669d0d37eefc9de952942981532"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0040-successor-20261129/qualification-c8a13b05/PUBLIC-MANIFEST.json",
+          "available": true,
+          "sha256": "5374b2af09149b8a752dbc673c3f7c230dbbc620d0f594fa6c21feff7d74b7d9"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0040-successor-20261129/qualification-c8a13b05/REPORT.md",
+          "available": true,
+          "sha256": "0010cdcda869d5a305813913b3d461d6bd6dc0cdfe0a17447cc498163b9d7aa5"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0040-successor-20261129/qualification-c8a13b05/archives/15301144570.zip",
+          "available": true,
+          "sha256": "de8a5b4ed7ec2a0799f8671662f0582be09e9c1870fd425e4cd2631d6fbe2ba6"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0040-successor-20261129/qualification-c8a13b05/archives/15301302672.zip",
+          "available": true,
+          "sha256": "1c09ad5472fc381d4b1291dfe57b0343552fe05b0dfb01002b2306ef8bc3111a"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0040-successor-20261129/qualification-c8a13b05/archives/15301678712.zip",
+          "available": true,
+          "sha256": "d9750b7471a0c446f6f58ef400ab64b711a88bf918ef40a88920d4856b3c7272"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0040-successor-20261129/qualification-c8a13b05/archives/15302125448.zip",
+          "available": true,
+          "sha256": "988f4985c63d6a9e0dd3d2278a73ecbc239c9aa88229c5a6b89f1405d1e3748b"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0040-successor-20261129/qualification-c8a13b05/receipt.json",
+          "available": true,
+          "sha256": "a369f95cfb55c1b27bc5d7f787951f8385ad4233720d3449c63579e98aa02234"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0040-successor-20261129/volume-law/MANIFEST.json",
+          "available": true,
+          "sha256": "944ff1358f8eb82df139c9cff06689b9f78552f9e298c4a442eda61e6e5615b1"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0040-successor-20261129/volume-law/independent-arithmetic-check.md",
+          "available": true,
+          "sha256": "5b1263aaf4959f33fccd1f7f0acaf7e84cb398459ba40de7fbb7bceb09edbfdf"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0040-successor-20261129/volume-law/summary.json",
+          "available": true,
+          "sha256": "7f8525e73e154ab6f9a4fb62efaed19d470f54567dcf773456ead23631181f40"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0040-successor-20261129/volume-law/volume-law-calculation.zip",
+          "available": true,
+          "sha256": "a52645049d3ff7a1d80adfa8cae86c0a1672da92f538935ec4040efec3cffac6"
+        },
+        {
+          "path": "tests/r0040-caller-contract.test.cjs",
+          "available": true,
+          "sha256": "e1d1c1f03d96ebad4d71fa4546f925fbf803033c391fd4e8f8c55ee2b9a59bd6"
+        },
+        {
+          "path": "tools/qa/r0040/caller-contract.cjs",
+          "available": true,
+          "sha256": "b3673593921205566ae097f9bd91031e357b710a14f4865ec9b558e77f07f6dd"
+        }
+      ]
+    },
+    "runnerSha256": "f9d1e2763716b380ba7498c549bcb3a7a853f58fc225ec124f41c98575ecebdc",
+    "host": {
+      "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+      "python": "3.12.14",
+      "pythonExecutable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "node": "v24.22.3"
+    }
+  },
+  "continuationPolicy": "continue after terminal fixture results; stop later launches after timeout, launch failure or cancellation",
+  "notRunHistorical": {},
+  "population": {
+    "manifest": "tests/regression-population.json",
+    "sha256": "7b87c9699407bdbc97cce02e4c9b21eefac13d35db334f3dc01d4d536ee13f1d",
+    "exclusions": [
+      {
+        "path": "tools/qa/r0040/capability/test_run_capability.py",
+        "reason": "Linux-only wrapper admission/receipt unit controls; preflight requires Linux. Eight synthetic cases, no child or browser; creates and cleans temporary inert fixtures beside its source. Separately executed, not a portable population pass.",
+        "owner": "R0040",
+        "recipe": {
+          "argv": [
+            "python",
+            "-B",
+            "tools/qa/r0040/capability/test_run_capability.py"
+          ],
+          "protocol": "verbose unittest, eight cases; separate pinned Linux execution and receipt; no browser"
+        }
+      },
+      {
+        "path": "tools/qa/r0040/capability/test_pidfd_supervisor.py",
+        "reason": "Linux /proc and PID-file-descriptor process-ownership controls; four synthetic cases spawn a short Python process tree. Requires Linux pidfd/subreaper support and a fresh external output; not a portable population pass.",
+        "owner": "R0040",
+        "recipe": {
+          "argv": [
+            "python",
+            "-B",
+            "tools/qa/r0040/capability/test_pidfd_supervisor.py"
+          ],
+          "env": {
+            "R0040_SUPERVISOR_TEST_OUTPUT": "<absolute fresh external directory; parent exists>"
+          },
+          "protocol": "verbose unittest, four cases plus retained process journals; no browser; unsupported platform is not a pass"
+        }
+      },
+      {
+        "path": "tools/qa/r0040/capability/run-capability.py",
+        "reason": "Native Linux Chrome headless-shell capability acquisition with explicit runtimes, reviewed supervisor, bounded whole-run deadline and genuine shared host lock; not a unit test or product/physical qualification.",
+        "owner": "R0040",
+        "recipe": {
+          "argv": [
+            "python",
+            "-B",
+            "tools/qa/r0040/capability/run-capability.py",
+            "--node",
+            "<absolute Node binary>",
+            "--supervisor",
+            "<absolute source directory>/pidfd-supervisor.py",
+            "--expected-supervisor-sha256",
+            "68dbadbc9acd36ffc1b191e156fb090109a747ed088a0c9dfa42e9fb8fbeaa2d",
+            "--capability-script",
+            "<absolute source directory>/capability-smoke.cjs",
+            "--expected-capability-sha256",
+            "f64d654c76f53b687c269726d4ce651d39a343faf1f7a562c68bb371bb504d4b",
+            "--playwright-root",
+            "<absolute Playwright package>",
+            "--executable",
+            "<absolute official Chrome headless-shell>",
+            "--expected-executable-sha256",
+            "<expected executable SHA-256>",
+            "--out",
+            "<absolute fresh output>",
+            "--lock",
+            "<agreed common host lock>",
+            "--deadline-seconds",
+            "60"
+          ],
+          "protocol": "wrapper-receipt.json plus source/lease/supervision/lock records; exit0 only scoped capability validation; actual image bytes remain private"
+        }
+      },
+      {
+        "path": "tests/r0040-native-media.py",
+        "reason": "Explicit FFV1 codec recipe with external ffmpeg/ffprobe prerequisites and an owned-process-tree deadline; not part of the source-only default glob",
+        "owner": "R0040",
+        "recipe": {
+          "argv": [
+            "{python}",
+            "tests/r0040-native-media.py",
+            "--output",
+            "<fresh-output-dir>"
+          ],
+          "protocol": "Bounded synthetic codec controls only, requiring Python, Node, ffmpeg and ffprobe. receipt.json records source/tool identities and PASS/FAIL/INCOMPLETE; controls.log retains TAP; media/results.json records actual decoded positive/negative outcomes. Exit 0 only for PASS. No browser/native acquisition or human evidence."
+        }
+      },
+      {
+        "path": "tests/r0040-native-media.cjs",
+        "reason": "Synthetic codec instrument launched by the bounded Python recipe; real FFV1 decode is intentionally separate from the source-only default glob",
+        "owner": "R0040",
+        "recipe": {
+          "argv": [
+            "{python}",
+            "tests/r0040-native-media.py",
+            "--output",
+            "<fresh-output-dir>"
+          ],
+          "protocol": "Bounded synthetic codec controls only, requiring Python, Node, ffmpeg and ffprobe. receipt.json records source/tool identities and PASS/FAIL/INCOMPLETE; controls.log retains TAP; media/results.json records actual decoded positive/negative outcomes. Exit 0 only for PASS. No browser/native acquisition or human evidence."
+        }
+      },
+      {
+        "path": "tools/qa/r0040/capture.cjs",
+        "reason": "Requires Playwright, isolated loopback and the shared browser lock",
+        "owner": "R0040",
+        "recipe": {
+          "argv": [
+            "node",
+            "tools/qa/r0040/capture.cjs",
+            "<capture|red|dry|expiry|night>",
+            "<engine>",
+            "<fresh-output-dir>"
+          ],
+          "protocol": "Explicitly diagnostic PNG evidence and receipt.json with engine timing, outcomes, and isolation"
+        }
+      },
+      {
+        "path": "tools/qa/r0040/verify.cjs",
+        "reason": "Verification requires a trusted convention for parameters, or a native FFV1 pack, trusted key and preregistered arms; contained checks run in r0040-instruments.test.cjs",
+        "owner": "R0040",
+        "recipe": {
+          "argv": [
+            "node",
+            "tools/qa/r0040/verify.cjs",
+            "<parameters|pack>",
+            "<input>",
+            "<trusted-convention-or-public-key>",
+            "<preregistered-arm-registry if pack>"
+          ],
+          "protocol": "Exit 0 only if the selected declaration or complete signed matrix verifies"
+        }
+      },
+      {
+        "path": "tests/install-builder.cjs",
+        "reason": "spawns Bash against the installer; not headless/effect-free here",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/r0018-default-readability.py",
+        "reason": "requires Python Playwright, Pillow and a browser",
+        "owner": "native/browser qualification (R0018 native evidence)"
+      },
+      {
+        "path": "tests/v1_browser.py",
+        "reason": "requires Python Playwright, Pillow and a browser",
+        "owner": "V1 preservation qualification (docs/V1_PRESERVATION.md)"
+      },
+      {
+        "path": "moon/tests/browser_check.py",
+        "reason": "requires Python Playwright and a browser",
+        "owner": "Moon browser qualification (docs/moon/QUALIFICATION.md)"
+      },
+      {
+        "path": "tests/r0037-v1-wrapper-native.cjs",
+        "reason": "native browser recipe (Playwright Chromium, served disposable v1 copy, fixture providers); not a headless unit instrument",
+        "owner": "R0037",
+        "recipe": {
+          "argv": [
+            "node",
+            "tests/r0037-v1-wrapper-native.cjs",
+            "<fresh-output-dir>",
+            "<directory containing the playwright package>"
+          ],
+          "protocol": "native capture result.json (docs/state-contracts/evidence/R0037/native-r37-13/result.json)"
+        }
+      },
+      {
+        "path": "tools/qa/run_r002d_native.cjs",
+        "reason": "native browser recipe (Playwright Chromium/Firefox/WebKit, served generated tree, stubbed prayer provider, mocked clock); not a headless unit instrument",
+        "owner": "R002D",
+        "recipe": {
+          "argv": [
+            "node",
+            "tools/qa/run_r002d_native.cjs",
+            "--root",
+            "<tree>",
+            "--out",
+            "<fresh dir>",
+            "--engines",
+            "chromium,firefox,webkit"
+          ],
+          "protocol": "per-engine discriminator counts in <out> (R002D D-06/D-13/D-15; docs/state-contracts/R002D.md)"
+        }
+      },
+      {
+        "path": "tools/qa/run_r0031_native.cjs",
+        "reason": "native browser recipe (Playwright Chromium/Firefox/WebKit, loopback-served generated tree, every provider routed to a fixture or aborted, stubbed geolocation, mocked clock); not a headless unit instrument",
+        "owner": "R0031",
+        "recipe": {
+          "argv": [
+            "node",
+            "tools/qa/run_r0031_native.cjs",
+            "--root",
+            "<tree>",
+            "--out",
+            "<fresh dir>",
+            "--engines",
+            "chromium,firefox,webkit",
+            "[--cells gps [--variants <list>] [--reset 0]]",
+            "--playwright",
+            "<path to the playwright package>"
+          ],
+          "protocol": "per-engine cell PASS/FAIL in <out>/report.json (builder: R31-13 builder cells, R31-09 wrapper; --cells gps: settings GPS per permission-diagnostic variant and Reset-then-GPS; docs/state-contracts/evidence/R0031/native and gps-native)"
+        }
+      },
+      {
+        "path": "tools/qa/run_r0032_native.cjs",
+        "reason": "native browser recipe (Playwright Chromium/Firefox/WebKit, loopback-served candidate and base trees, every provider routed to a fixture, counted or aborted, mocked clock, forced zone); not a headless unit instrument",
+        "owner": "R0032",
+        "recipe": {
+          "argv": [
+            "node",
+            "tools/qa/run_r0032_native.cjs",
+            "--root",
+            "<candidate tree>",
+            "--base",
+            "<base tree>",
+            "--out",
+            "<fresh dir>",
+            "--engines",
+            "chromium,firefox,webkit",
+            "--cells",
+            "requests,pixels,elevation",
+            "--playwright",
+            "<path to the playwright package>"
+          ],
+          "protocol": "per-engine cell PASS/FAIL in <out>/report.json (R32-02 radar request log, R32-11 base-vs-candidate pixels with base-vs-base repeat, R32-06 elevation readers and probe; docs/state-contracts/R0032.md section 6)"
+        }
+      },
+      {
+        "path": "tools/qa/r0028_g12b_native.cjs",
+        "reason": "native browser observation (Playwright Chromium/Firefox/WebKit, loopback-served tree, prayer fixture, every other request aborted, frozen clock); not a headless unit instrument",
+        "owner": "R0028",
+        "recipe": {
+          "argv": [
+            "node",
+            "tools/qa/r0028_g12b_native.cjs",
+            "<tree root>",
+            "<directory containing the playwright package>"
+          ],
+          "protocol": "JSON on stdout: per-engine qaState().wxTruth and data-fx; summary in docs/state-contracts/evidence/R0028/g12b-native.json"
+        }
+      },
+      {
+        "path": "tools/test_moon.py",
+        "reason": "receipt wrapper over moon/tests/*.test.cjs (requires --output); the same files run directly as moon-tests-cjs",
+        "owner": "Moon qualification (docs/moon/QUALIFICATION.md)"
+      },
+      {
+        "path": "tools/qualification/test_installer_preview_linux_namespace_probe.py",
+        "reason": "POSIX-only receipt tests (os.getuid); 4 errors on Windows by construction; Linux installer qualification",
+        "owner": "installer qualification (Linux namespace probe, tools/qualification)"
+      },
+      {
+        "path": "tests/real-sky/moon_continuity_observer_test.py",
+        "reason": "imports Python Playwright (tools/cp9 browser harness); not installed in headless source qualification",
+        "owner": "native/browser qualification (tools/cp9 and tools/qualification harness owners)"
+      },
+      {
+        "path": "tests/real-sky/playback_publication_gate_test.py",
+        "reason": "imports Python Playwright (tools/cp9 browser harness); not installed in headless source qualification",
+        "owner": "native/browser qualification (tools/cp9 and tools/qualification harness owners)"
+      },
+      {
+        "path": "tests/real-sky/presented_sky_owner_test.py",
+        "reason": "imports Python Playwright (tools/cp9 browser harness); not installed in headless source qualification",
+        "owner": "native/browser qualification (tools/cp9 and tools/qualification harness owners)"
+      },
+      {
+        "path": "tests/test_r0007_font_ingress.py",
+        "reason": "imports Python Playwright (tools/cp9 browser harness); not installed in headless source qualification",
+        "owner": "native/browser qualification (tools/cp9 and tools/qualification harness owners)"
+      },
+      {
+        "path": "tests/install-bash.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-detectors.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-discovery-mutations.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-discovery.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-entry-bash.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-entry-composition-support.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-entry-coverage-support.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-entry-driver-diagnostic.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-entry-fixture-parent-order.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-entry-input-publication.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-entry-native-composition.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-entry-native-coverage.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-entry-native.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-entry-product-support.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-json-lexer-mutations.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-linux-owner.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-mutations.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-native-receipts.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-powershell-mutations.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-preview-native-controls.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-preview.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-staging-native.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-staging-parent.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-staging-readonly.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-volume-mutations.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tools/qa/run_r002c_native.cjs",
+        "reason": "native browser recipe (Playwright Chromium/Firefox/WebKit, two served generated trees, stubbed prayer provider, mocked clock, injected Moon faults); not a headless unit instrument",
+        "owner": "R002C",
+        "recipe": {
+          "argv": [
+            "node",
+            "tools/qa/run_r002c_native.cjs",
+            "--base",
+            "<baseline tree>",
+            "--cand",
+            "<tree>",
+            "--out",
+            "<fresh dir>",
+            "--engines",
+            "chromium,firefox,webkit",
+            "--playwright",
+            "<playwright package>"
+          ],
+          "protocol": "one JSON line per healthy scene / motion cell / fault cell on stdout and <out>/report.json (R2C-13/R2C-14; docs/state-contracts/R002C.md \u00a75)"
+        }
+      },
+      {
+        "path": "tools/qa/r002c_natural_watch.cjs",
+        "reason": "native browser recipe (real-time 30-minute watch per engine, no injection, stubbed prayer provider); not a headless unit instrument",
+        "owner": "R002C",
+        "recipe": {
+          "argv": [
+            "node",
+            "tools/qa/r002c_natural_watch.cjs",
+            "--root",
+            "<tree>",
+            "--out",
+            "<fresh dir>",
+            "--minutes",
+            "30",
+            "--playwright",
+            "<playwright package>"
+          ],
+          "protocol": "<out>/watch.json per engine: page errors, renderFaults samples, receipt advance (R2C-15)"
+        }
+      },
+      {
+        "path": "tools/qa/r002c_clock_skew.cjs",
+        "reason": "native browser measurement (Playwright Chromium, timeScale stage-entry offsets); not a pass/fail instrument",
+        "owner": "R002C",
+        "recipe": {
+          "argv": [
+            "node",
+            "tools/qa/r002c_clock_skew.cjs",
+            "<playwright package>",
+            "<tree>",
+            "1800"
+          ],
+          "protocol": "one JSON summary line of per-stage entry offsets (docs/state-contracts/R002C.md \u00a73a)"
+        }
+      },
+      {
+        "path": "tools/qa/r002c_healthy_differential.cjs",
+        "reason": "two-tree VM differential: needs a baseline generated index.html from another tree, so it cannot run inside the single-tree population; headless and effect-free when given one",
+        "owner": "R002C",
+        "recipe": {
+          "argv": [
+            "node",
+            "tools/qa/r002c_healthy_differential.cjs",
+            "<baseline index.html>",
+            "<candidate index.html>"
+          ],
+          "protocol": "JSON on stdout {scenes, failures, rows[identical, candidateFaults]}; exit 1 on any difference (R2C-10)"
+        }
+      },
+      {
+        "path": "tools/qa/r003a_pixel_control.cjs",
+        "reason": "native browser recipe (Playwright Chromium/Firefox/WebKit, one served tree with only /index.html swapped, fixture prayer record, in-page weather fixture, every other non-loopback request aborted, forced zone, mocked clock, reduced motion); same-tree pixel control, not a headless unit instrument",
+        "owner": "R003A",
+        "recipe": {
+          "argv": [
+            "node",
+            "tools/qa/r003a_pixel_control.cjs",
+            "--root",
+            "<tree>",
+            "--index-a",
+            "<baseline index.html>",
+            "--index-b",
+            "<candidate index.html>",
+            "--out",
+            "<fresh dir>",
+            "--engine",
+            "chromium|firefox|webkit",
+            "--mode",
+            "pixel|fault|motion|moonprobe",
+            "--dpr",
+            "1|2",
+            "--playwright",
+            "<playwright package>"
+          ],
+          "protocol": "pixel: one JSON line per scene {noise A vs A2, change A2 vs B, pass, optics}; fault: .godray opacity and --ray at 0/2.5/5 s per tree with and without the injected withdrawal fault; motion: cloud-canvas centroid deltas at 10/60 s for A, B, A2, OS-reduced and motion=full; <out>/<mode>-<engine>[-dpr<n>].json (docs/state-contracts/R003A.md R3A-01.8, R3A-02.5, R3A-07.4)"
+        }
+      },
+      {
+        "path": "tools/qa/r002e_fit_discriminator.cjs",
+        "reason": "native browser measurement (Playwright Chromium/Firefox/WebKit, served generated tree, fixture prayer records, every request route-stubbed, mocked clock); stage-1 discriminator for PRA-F-23, not a headless unit instrument",
+        "owner": "R002E",
+        "recipe": {
+          "argv": [
+            "node",
+            "tools/qa/r002e_fit_discriminator.cjs",
+            "--root",
+            "<tree>",
+            "--out",
+            "<fresh dir>",
+            "--engines",
+            "chromium,firefox,webkit",
+            "--playwright",
+            "<playwright package>"
+          ],
+          "protocol": "one JSON line per engine/pair cell and a final summary line {decision: DEFECT ESTABLISHED | NO DEFECT ESTABLISHED | INCOMPLETE}; <out>/report.json and .cn crops; exit 3 when INCOMPLETE (docs/state-contracts/R002E.md \u00a72)"
+        }
+      },
+      {
+        "path": "tools/qa/r002e_smoke_stubbed.cjs",
+        "reason": "native browser recipe (Playwright Chromium/Firefox/WebKit running the unchanged tests/smoke.html with every non-loopback request route-aborted); not a headless unit instrument",
+        "owner": "R002E",
+        "recipe": {
+          "argv": [
+            "node",
+            "tools/qa/r002e_smoke_stubbed.cjs",
+            "<tree>",
+            "<playwright package>"
+          ],
+          "protocol": "one JSON line per engine {status, pass, fail, skip, pageErrors, abortedHosts, rolloverRow} (docs/state-contracts/R002E.md E-05)"
+        }
+      },
+      {
+        "path": "tests/r0039-installer-probes.py",
+        "reason": "hosted-only native Windows recipe (needs a host whose TEMP ancestry the installer admits; runs the exact install.ps1 entry against fixtures with real Read-Host); not a headless unit instrument",
+        "owner": "R0039",
+        "recipe": {
+          "argv": [
+            "python",
+            "tests/r0039-installer-probes.py",
+            "--host-name",
+            "ps51|ps7",
+            "--host-exe",
+            "<host exe>",
+            "--source",
+            "install.ps1",
+            "--preset",
+            "presets/salah-widget.tablissng.json",
+            "--fixture-parent",
+            "<fresh dir>",
+            "--output",
+            "<receipt.json>"
+          ],
+          "protocol": "receipt rows R39-07 / R39-08 verdict MET | FINDING | GAP, exit 0 only when both MET (.github/workflows/r0039-installer-probes.yml; docs/state-contracts/R0039.md section 9)"
+        }
+      },
+      {
+        "path": "tools/qa/run_r002f_native.cjs",
+        "reason": "native browser recipe (Playwright Chromium/Firefox/WebKit, one served generated tree, every non-loopback request route-stubbed: floor-to-15-min Open-Meteo stub, Aladhan fixture, empty RainViewer; mocked Date/timers/rAF/performance.now); not a headless unit instrument",
+        "owner": "R002F",
+        "recipe": {
+          "argv": [
+            "node",
+            "tools/qa/run_r002f_native.cjs",
+            "<playwright package>",
+            "<tree>",
+            "<fresh dir>",
+            "chromium,firefox,webkit"
+          ],
+          "protocol": "one JSON summary line per engine and poll phase {withdrawnAtMs, selectedAgainAtMs, deckBackAtMs, headerBackAtMs, withdrawnFramesShowNothing, identityKept, requestsRelativeToB, pageErrors}; per-run JSON with 4 fps samples and three PNG crops (docs/state-contracts/R002F.md 5.2); exit 0 when every run completed"
+        }
+      },
+      {
+        "path": "tools/qa/run_r002f_native_extra.cjs",
+        "reason": "native browser recipe (Playwright Chromium/Firefox/WebKit, candidate and baseline served trees, every non-loopback request route-stubbed from the recorded Aladhan fixture and a floor-to-15-min Open-Meteo stub; mocked clock, one real-time cell); not a headless unit instrument",
+        "owner": "R002F",
+        "recipe": {
+          "argv": [
+            "node",
+            "tools/qa/run_r002f_native_extra.cjs",
+            "<playwright package>",
+            "<candidate tree>",
+            "<baseline tree>",
+            "<fresh dir>",
+            "chromium,firefox,webkit",
+            "hidden,crops,preview,notimetable,pixeldiff,motion"
+          ],
+          "protocol": "one JSON line per engine and cell (hidden, crops, preview, notimetable, pixeldiff, motion) with PNG hashes; exit 0 when every cell completed (docs/state-contracts/R002F.md 5.2a)"
+        }
+      },
+      {
+        "path": "tests/r002f-renewal-matrix.cjs",
+        "reason": "pre-merge evidence instrument: compares the candidate's built entry with main's built entry read from git (origin/main or R002F_MATRIX_MAIN_REF) over 9 skew/lag values x 45 poll phases x 2 kinds; ~35 min; meaningless after R002F is merged into that ref",
+        "owner": "R002F",
+        "recipe": {
+          "argv": [
+            "node",
+            "--test",
+            "tests/r002f-renewal-matrix.cjs"
+          ],
+          "protocol": "node:test, two tests; each prints a diagnostic table of mean gaps and fails with every counterexample (candidate gap > main gap) listed (docs/state-contracts/R002F.md 1a)"
+        }
+      },
+      {
+        "path": "tools/qa/r0033_remaining_cells.cjs",
+        "reason": "native browser recipes for the remaining R0033 rows (Playwright Chromium/Firefox/WebKit, served generated tree or file entry, fixture prayer and weather, every browser started through tools/qa/r0033_isolation.cjs); measurements and smokes, not a headless unit instrument",
+        "owner": "R0033",
+        "recipe": {
+          "argv": [
+            "node",
+            "tools/qa/r0033_remaining_cells.cjs",
+            "--cell",
+            "<secondload|fileentry|smoke|m5|throttle>",
+            "--root",
+            "<tree>",
+            "--out",
+            "<fresh dir>",
+            "--engine",
+            "<chromium|firefox|webkit>",
+            "--playwright",
+            "<playwright package>"
+          ],
+          "protocol": "one JSON line per cell with its isolation verdict, and <out>/<cell>-<engine>-requests.json (every request and its disposition); exit 0 complete, 1 error, 2 INCOMPLETE, 3 isolation escape, 4 FAIL (measured, accepting observation does not hold; secondload, fileentry, smoke) (docs/state-contracts/R0033.md section 13)"
+        }
+      },
+      {
+        "path": "tools/qa/r0033_m6_lunar_divergence.mjs",
+        "reason": "Node-only research computation for R33-20 (authored refined-sky boundary and copied core, fixed instants, no browser, no network); it prints a record and asserts only its own self-check, so it is not a pass/fail regression instrument",
+        "owner": "R0033",
+        "recipe": {
+          "argv": [
+            "node",
+            "tools/qa/r0033_m6_lunar_divergence.mjs",
+            "--out",
+            "<report.json>"
+          ],
+          "protocol": "the JSON report on stdout and at --out (or, with --instants <utc,...> --lat --lon, the same evaluation at those instants only); exit 1 when the local preview assembly is not byte-identical to renderNativeBackgroundPreview (docs/state-contracts/R0033.md section 14)"
+        }
+      },
+      {
+        "path": "tools/qa/r0033_r0007_ashen.cjs",
+        "reason": "native browser recipe for the controlled re-capture of the accepted R0007 warm-ashen case at an astronomically consistent instant (owner decision 2026-11-22; Playwright Chromium/Firefox, served generated tree, fixture prayer, weather and radar offline, every browser started through tools/qa/r0033_isolation.cjs); evidence capture, not a headless unit instrument",
+        "owner": "R0033",
+        "recipe": {
+          "argv": [
+            "node",
+            "tools/qa/r0033_r0007_ashen.cjs",
+            "--root",
+            "<tree>",
+            "--out",
+            "<fresh dir>",
+            "--engine",
+            "<chromium|firefox>",
+            "--playwright",
+            "<playwright package>"
+          ],
+          "protocol": "record.json, card and Moon crops at 1 s and 15 s, requests.json, one JSON line on stdout; exit 0 every check holds, 1 error, 2 INCOMPLETE, 3 isolation escape, 4 FAIL (docs/state-contracts/R0033.md section 14.5)"
+        }
+      },
+      {
+        "path": "tools/qa/r0033_worker_throttle.cjs",
+        "reason": "native browser recipe for row R33-09 (Playwright Chromium on Windows, every browser started through tools/qa/r0033_isolation.cjs, synthetic fixtures): calibrates CPU-slowdown methods with a fixed worker benchmark and measures the Moon refinement under a Windows Job Object CPU hard cap on the renderer processes (helper tools/qa/r0033_jobcap.ps1); a measurement, not a headless unit instrument",
+        "owner": "R0033",
+        "recipe": {
+          "argv": [
+            "node",
+            "tools/qa/r0033_worker_throttle.cjs",
+            "--mode",
+            "<calibrate|refine|refine-throughput>",
+            "--method",
+            "<none|cdp-page|cdp-worker|jobcap|affinity>",
+            "--rate",
+            "<4|6>",
+            "--dpr",
+            "<1|3>",
+            "--root",
+            "<tree>",
+            "--out",
+            "<fresh dir>",
+            "--playwright",
+            "<playwright package>"
+          ],
+          "protocol": "one JSON line on stdout with the isolation verdict, <out>/<tag>-requests.json; exit 0 complete, 1 error, 2 INCOMPLETE (calibration outside its tolerance, or no measurement), 3 isolation escape (docs/state-contracts/R0033.md section 13.3)"
+        }
+      },
+      {
+        "path": "tools/qa/r0033_closure_cells.cjs",
+        "reason": "native browser recipe for the R0033 closure audit (rows R33-17, R33-11, R33-15; Playwright Chromium/Firefox/WebKit, served generated trees, fixture prayer and weather, faults injected from the harness, every browser started through tools/qa/r0033_isolation.cjs); measurements and pixel comparisons, not a headless unit instrument",
+        "owner": "R0033",
+        "recipe": {
+          "argv": [
+            "node",
+            "tools/qa/r0033_closure_cells.cjs",
+            "--cell",
+            "<neutrality|twotier|cloudlight>",
+            "--root",
+            "<tree> (neutrality: --before <tree> --after <tree>)",
+            "--out",
+            "<fresh dir>",
+            "--engine",
+            "<chromium|firefox|webkit>",
+            "--playwright",
+            "<playwright package>"
+          ],
+          "protocol": "one JSON line on stdout and <out>/result.json with the isolation verdict, card and Moon-slot PNGs, <out>/<cell>-<engine>-requests.json; exit 0 complete, 1 error, 2 INCOMPLETE, 3 isolation escape, 4 FAIL (docs/state-contracts/R0033.md section 15.5)"
+        }
+      },
+      {
+        "path": "tools/qa/r0040/lifecycle/r002f-a2/a2-transition/after-cutoff-v7/run-capture-v7.py",
+        "reason": "Received historical Linux x64 headless WPE after-cutoff capture wrapper. Acquisition requires a separately admitted 82-asset runtime, WPE recipe and shared PIDfd/host reservation adapter.",
+        "owner": "R0040",
+        "recipe": {
+          "argv": [
+            "python3",
+            "tools/qa/r0040/lifecycle/r002f-a2/a2-transition/after-cutoff-v7/run-capture-v7.py",
+            "<fresh-label>",
+            "<absolute immutable runtime>",
+            "<late-equal-after-cutoff|late-equal-after-cutoff-reduced>",
+            "--capture-root",
+            "<absolute existing external capture root>",
+            "--playwright-package",
+            "<absolute admitted Playwright package>",
+            "--browser-cache",
+            "<absolute admitted browser cache>",
+            "--webkit-root",
+            "<absolute admitted WebKit MiniBrowser WPE root>",
+            "--webkit-library-dir",
+            "<absolute admitted WebKit support-library root>"
+          ],
+          "protocol": "Reference capture argv for the admitted R0040 caller. Wrapper records terminal.json, chain.done, logs and case outputs. Scope is stepped Linux WPE diagnostics, with 300-second child bound and a separately established shared process guard."
+        }
+      },
+      {
+        "path": "tools/qa/r0040/lifecycle/r002f-a2/a2-transition/before-cutoff-early-v5/run-capture-early-v5.py",
+        "reason": "Received historical Linux x64 headless WPE before-cutoff capture wrapper. Acquisition requires a separately admitted 82-asset runtime, WPE recipe and shared PIDfd/host reservation adapter.",
+        "owner": "R0040",
+        "recipe": {
+          "argv": [
+            "python3",
+            "tools/qa/r0040/lifecycle/r002f-a2/a2-transition/before-cutoff-early-v5/run-capture-early-v5.py",
+            "<fresh-label>",
+            "<absolute immutable runtime>",
+            "<late-equal-rain|late-equal-rain-reduced>",
+            "--capture-root",
+            "<absolute existing external capture root>",
+            "--playwright-package",
+            "<absolute admitted Playwright package>",
+            "--browser-cache",
+            "<absolute admitted browser cache>",
+            "--webkit-root",
+            "<absolute admitted WebKit MiniBrowser WPE root>",
+            "--webkit-library-dir",
+            "<absolute admitted WebKit support-library root>"
+          ],
+          "protocol": "Reference capture argv for the admitted R0040 caller. Wrapper records terminal.json, chain.done, logs and case outputs. Scope is stepped Linux WPE diagnostics, with 300-second child bound and a separately established shared process guard."
+        }
+      },
+      {
+        "path": "tools/qa/r0040/lifecycle/r002f-a2/a2-transition/score-linux-capture-v7.py",
+        "reason": "R0040 A2 V4 scope-bound offline scorer requiring authenticated Linux WPE capture outputs, original observer identity and exact matching runtime, with Python NumPy/Pillow.",
+        "owner": "R0040",
+        "recipe": {
+          "argv": [
+            "python3",
+            "tools/qa/r0040/lifecycle/r002f-a2/a2-transition/score-linux-capture-v7.py",
+            "<authenticated capture directory>",
+            "<fresh score directory>",
+            "--observer",
+            "<observer matching terminal SHA-256>",
+            "--runner",
+            "<matching capture wrapper>",
+            "--runtime",
+            "<exact immutable runtime>",
+            "--frames-root",
+            "<authenticated frame root>",
+            "--browser-wrapper",
+            "<matching browser shim>"
+          ],
+          "protocol": "Capture and relocation identity checks, complete 81-frame/80-pair whole-card S1 and retained batch/case statuses. Original strict 3.0 ceiling, Linux/headless scope and original incomplete handling apply."
+        }
+      }
+    ],
+    "modules": 51
+  },
+  "ledger": {
+    "file": "tests/expected-failures.json",
+    "sha256": "6e952b6b73be6589a8e8433b82420a67666ec11abd4dd159292894a68b34d968",
+    "active": 0,
+    "retired": [
+      "R28-R10"
+    ],
+    "capabilities": {
+      "symlink-unavailable": false
+    },
+    "declared": []
+  },
+  "setupErrors": [],
+  "scope": "Only explicitly selected source-contract commands. Counts are descriptive; exclusions are not passes. No native pixels, live provider, platform, performance or delivery certification.",
+  "sourceUnchanged": true,
+  "verdict": "PASS"
+}

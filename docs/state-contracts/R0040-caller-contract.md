@@ -227,10 +227,34 @@ aborted. Extra attempts, redirects, wrong URLs, changed counts, wrong MIME or
 hashes and a declared serve replaced by an abort reject admission.
 
 A served route must join an exact source inventory path/hash. Its declared
-response status is 200–299. The request record must contain the actual response
+response status is normally 200–299. An explicitly declared health negative may
+instead retain literal status **404**, only when all these conditions hold:
+
+- The independent trusted expectation has `purpose: 'health'`.
+- The route is neither `mainRouteId` nor a `resourceType: 'document'` request.
+- Its exact bound source inventory entry has `bytes: 0` and SHA-256
+  `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`,
+  the digest of the empty byte sequence; the route body digest matches.
+- It does not supply any positive applied-CSS assertion.
+
+Every product route, every document route and every positive applied-CSS source
+still requires 200–299. No other 4xx/5xx declaration is admitted. The literal
+negative status is never changed to 200, synthesized or inferred from a URL.
+The request record must contain the actual response
 body digest, actual HTTP Content-Type value (including parameters) and actual
 status. Filename extension, requested MIME, route configuration and intended
 fulfillment headers are not substitutes for those response observations.
+The exact request population, counts, route/source identity, actual MIME, body
+digest and observed status comparisons also apply to the declared empty 404.
+
+The motivating [R003F health-fixture handoff](https://github.com/theislampill/salah_widget/issues/145#issuecomment-7252934512)
+identifies manifest SHA-256
+`fc29743b1f40d19b6b5cd043ecfff3a16ca8adb1c952f8aab41e3e1a77d34304`.
+This source-contract allowance does not admit that fixture or authenticate its
+actual response. Its independently verified empty-body source inventory mapping
+remains a separate handoff requirement. If the frozen fixture generates the
+404 without a corresponding pinned empty source file, this allowance supplies
+no such mapping; an empty file must not be fabricated to make the receipt fit.
 
 For `disposition: 'abort'`, `sourcePath`, `bodySha256`, `responseMime` and
 `responseStatus` must all be explicitly `null` in both declaration and request.
@@ -268,7 +292,7 @@ Expected sizes must be positive. Only an explicit trusted `purpose: 'health'`
 expectation may have an empty applied-CSS population. Changing purpose inside a
 receipt cannot remove product requirements.
 
-External sheets join a declared served stylesheet route with CSS MIME and
+External sheets join a declared served 200–299 stylesheet route with CSS MIME and
 matching source path/hash. Inline sheets join the containing main document's
 route/path/hash and use a nonnegative `inlineStyleIndex`: zero-based source-order
 ordinal of the inline style element, counted regardless of enabled state.
@@ -405,13 +429,17 @@ supplied trusted data; hashes bind bytes, not observation origin. No F-NET,
 process-wide network silence, native capture, physical-display, physics,
 cadence, renderer, low-end-device or human acceptance follows.
 
-The 106 offline tests cover strict types and inventories; wrong initial
+The 117 offline tests cover strict types and inventories; wrong initial
 documents; cross-engine and executable/argv drift; aborted and undeclared
 requests; response MIME/body binding; inline/external CSS and complete negative
 observations; both original authority lower bounds and inclusive expiry;
 bounded traversal and diagnostics; monotonic acquisition bounds; owner,
 PID-fd, process/boot/start identity and normal cleanup; immutable inputs; and
-malformed JSON objects. Run:
+malformed JSON objects. The added health controls exercise a synthetic two-page,
+ten-local-request population and one declared external abort, retaining an
+initial literal empty 404. They reject status/body/MIME drift, product/document
+use, nonempty or wrongly hashed sources, 404 as positive CSS, and undeclared
+error statuses. They neither replay nor qualify the real peer fixture. Run:
 
 ```sh
 node --test --test-reporter=tap tests/r0040-caller-contract.test.cjs

@@ -492,3 +492,140 @@ test('deep diagnostic paths are bounded with explicit truncation', () => {
   assert(result.errors.every(error => error.path.length <= 512));
   assert(JSON.stringify(result).length < 5000);
 });
+
+const EMPTY_SHA256 = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
+function health404Fixture() {
+  const input = fixture();
+  input.expected.purpose = input.receipt.purpose = 'health';
+  input.expected.source.files.push(
+    {path: 'health/empty404', bytes: 0, sha256: EMPTY_SHA256},
+    file('health/helper.js', '6'),
+    file('health/pixel.png', '7'),
+  );
+  const extraRoutes = [
+    {id: 'health-empty', url: 'http://127.0.0.1:8123/health/empty404', method: 'GET',
+      resourceType: 'fetch', attempts: 1, disposition: 'serve', sourcePath: 'health/empty404',
+      bodySha256: EMPTY_SHA256, responseMime: 'text/plain; charset=utf-8', responseStatus: 404},
+    {id: 'health-script', url: 'http://127.0.0.1:8123/health/helper.js', method: 'GET',
+      resourceType: 'script', attempts: 1, disposition: 'serve', sourcePath: 'health/helper.js',
+      bodySha256: hash('6'), responseMime: 'application/javascript', responseStatus: 200},
+    {id: 'health-pixel', url: 'http://127.0.0.1:8123/health/pixel.png', method: 'GET',
+      resourceType: 'image', attempts: 1, disposition: 'serve', sourcePath: 'health/pixel.png',
+      bodySha256: hash('7'), responseMime: 'image/png', responseStatus: 200},
+  ];
+  input.expected.documents.forEach((document, index) => {
+    document.routes.push(...copy(extraRoutes));
+    if (index === 1) {
+      document.routes = document.routes.filter(route => route.disposition !== 'abort');
+      document.routes.find(route => route.id === 'health-empty').responseStatus = 200;
+    }
+    const observed = input.receipt.documents[index];
+    observed.purpose = 'health';
+    observed.source = copy(input.expected.source);
+    observed.document.requests = document.routes.map(({id, attempts, ...route}, requestIndex) => ({
+      requestId: 'd' + index + '-r' + requestIndex, routeId: id, ...copy(route),
+    }));
+  });
+  input.receipt.sourceAfter = copy(input.expected.source);
+  return input;
+}
+
+test('health literal empty 404 admits initial and terminal comparison without rewriting the negative', () => {
+  const input = health404Fixture(), before = copy(input);
+  assert.equal(input.first.document.requests.filter(request => request.disposition === 'serve').length, 5);
+  assert.equal(input.receipt.documents.flatMap(document => document.document.requests)
+    .filter(request => request.disposition === 'serve').length, 10);
+  assert.equal(input.receipt.documents.flatMap(document => document.document.requests)
+    .filter(request => request.disposition === 'abort').length, 1);
+  for (const result of [gate(input), terminal(input)]) {
+    assert.equal(result.contractValid, true);
+    assert.equal(result.admitted, true);
+    assert.equal(result.prototypeOnly, true);
+    assert.equal(result.runtimeAdmitted, false);
+    assert.equal(result.nativeQualified, false);
+    assert.equal(result.physicalDisplayQualified, false);
+    assert.equal(result.humanAccepted, false);
+    assert.deepEqual(result.errors, []);
+  }
+  assert.equal(input.first.document.requests.find(request => request.routeId === 'health-empty').responseStatus, 404);
+  assert.deepEqual(input, before);
+});
+
+for (const [field, replacement] of [
+  ['responseStatus', 200], ['bodySha256', hash('0')], ['responseMime', 'text/css'],
+]) {
+  test('health literal empty 404 retains exact observed ' + field + ' binding', () => {
+    const input = health404Fixture();
+    input.first.document.requests.find(request => request.routeId === 'health-empty')[field] = replacement;
+    const before = copy(input);
+    for (const result of [gate(input), terminal(input)]) {
+      assert.equal(result.schemaValid, true);
+      rejected(result, '.document.requests.' + field);
+    }
+    assert.deepEqual(input, before);
+  });
+}
+
+for (const [label, mutate] of [
+  ['product purpose', input => {
+    input.expected.purpose = input.receipt.purpose = 'product';
+    input.receipt.documents.forEach(document => {document.purpose = 'product';});
+  }],
+  ['main document', input => {
+    const route = input.expected.documents[0].routes.find(route => route.id === 'main');
+    const request = input.first.document.requests.find(request => request.routeId === 'main');
+    for (const record of [route, request]) Object.assign(record, {
+      sourcePath: 'health/empty404', bodySha256: EMPTY_SHA256, responseStatus: 404,
+    });
+  }],
+  ['non-main document request', input => {
+    input.expected.documents[0].routes.find(route => route.id === 'health-empty').resourceType = 'document';
+    input.first.document.requests.find(request => request.routeId === 'health-empty').resourceType = 'document';
+  }],
+  ['nonempty source', input => {
+    for (const source of [input.expected.source, input.receipt.sourceAfter,
+      ...input.receipt.documents.map(document => document.source)])
+      source.files.find(file => file.path === 'health/empty404').bytes = 1;
+  }],
+  ['self-consistent wrong empty hash', input => {
+    for (const source of [input.expected.source, input.receipt.sourceAfter,
+      ...input.receipt.documents.map(document => document.source)])
+      source.files.find(file => file.path === 'health/empty404').sha256 = hash('0');
+    for (const document of input.expected.documents)
+      document.routes.find(route => route.id === 'health-empty').bodySha256 = hash('0');
+    for (const document of input.receipt.documents)
+      document.document.requests.find(request => request.routeId === 'health-empty').bodySha256 = hash('0');
+  }],
+]) {
+  test('health literal empty 404 allowance rejects ' + label, () => {
+    const input = health404Fixture(); mutate(input);
+    const before = copy(input);
+    for (const result of [gate(input), terminal(input)]) rejected(result, 'expected.documents');
+    assert.deepEqual(input, before);
+  });
+}
+
+test('health literal empty 404 cannot satisfy positive applied CSS evidence', () => {
+  const input = health404Fixture();
+  const route = input.expected.documents[0].routes.find(route => route.id === 'health-empty');
+  const request = input.first.document.requests.find(request => request.routeId === 'health-empty');
+  for (const record of [route, request]) Object.assign(record, {
+    resourceType: 'stylesheet', responseMime: 'text/css; charset=utf-8',
+  });
+  for (const sheet of [input.expected.documents[0].appliedCss[0], input.first.document.appliedCss[0]])
+    Object.assign(sheet, {sourcePath: 'health/empty404', bodySha256: EMPTY_SHA256, routeId: 'health-empty'});
+  const before = copy(input);
+  for (const result of [gate(input), terminal(input)]) rejected(result, 'appliedCss');
+  assert.deepEqual(input, before);
+});
+
+test('health literal empty 404 allowance does not admit undesignated error statuses or coerced 404', () => {
+  for (const status of [100, 199, 300, 399, 400, 403, 405, 410, 500, 599, 600, '404']) {
+    const input = health404Fixture();
+    input.expected.documents[0].routes.find(route => route.id === 'health-empty').responseStatus = status;
+    input.first.document.requests.find(request => request.routeId === 'health-empty').responseStatus = status;
+    const before = copy(input);
+    for (const result of [gate(input), terminal(input)]) rejected(result, 'responseStatus');
+    assert.deepEqual(input, before);
+  }
+});
