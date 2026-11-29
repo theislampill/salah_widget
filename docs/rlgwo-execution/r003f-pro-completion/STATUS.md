@@ -29,7 +29,8 @@ Independent review also found and then verified the repair of a native-backing
 blend/currentness mismatch. [MOON-COMPOSITION.md](MOON-COMPOSITION.md) and its
 compact receipt preserve the red controls, exact revised-source review,
 generator results, consumer pins and qualification limits. The actual A2 parent
-join and fresh complete hosted result require their own exact subjects.
+join requires its own exact subject. The later complete hosted result is received
+below at activation1b; it does not qualify the new exact-selection extension.
 
 The private predecessor caller repairs are not asserted recovered. The new
 eight-file df644 product closure remains separate from the new inline health
@@ -37,15 +38,68 @@ fixture and the unrecovered thirteen/fifteen-file claims. The new caller is now
 independently reviewed and registered: [FIREFOX-CALLER.md](FIREFOX-CALLER.md)
 records the original four source findings, exact repairs,70/70 selected registered
 controls, and the separate four repeated/nine additional independent cases.
-The full88-command census has no errors; only the named caller command ran.
+That increment's88-command census had no errors; only the named caller command
+ran in its selected receipt. The later full89-group milestone is received below.
 Original frozen df644 diagnostic input stays distinct from current product
-source. R0040 retains engine/caller/common-lock admission, including the pending
-health404/source-inventory mapping and canonical completeness correction. No
+source. R0040 retains engine/caller/common-lock admission. The later health404 body
+materialization and canonical dense-array repair are received below; actual
+production route and initial-witness joins remain open. No
 Firefox run, native qualification or historical rescore follows from this work.
 
 R0035's continuing combined route is `pro/successor-integration-four-lane-20261129`.
 Original branches/main remain unchanged. Combined source pins and native
 qualification require the actual joined tree; no lane PASS is transferred.
+
+## Published successor milestone and exact hosted result
+
+Canonical Moon source438 was finalized at `eb953d51`; Firefox caller15 followed
+at `7232ab40`, original-helper/health21 at `b28e699d`, full review/custody17 at
+`5885dbd0`, and protocol12 at `42d87b8e7d26aad9e4eb7ab9eb20212c385fb44e`,
+tree `d59cce690e70761fbcd64e3a8a47b15bcd56d5b2`.
+[SOURCE-CUSTODY.md](SOURCE-CUSTODY.md), [FIREFOX-EXTRACTION.md](FIREFOX-EXTRACTION.md)
+and [FIREFOX-PROTOCOL.md](FIREFOX-PROTOCOL.md) preserve the complete original
+GAP reports, repairs, exact source results and publication boundaries.
+
+The actual [run46257762450 attempt1](https://github.com/theislampill/salah_widget/actions/runs/46257762450)
+qualifies activation `1b985855c5d4b770c1b74b935610be836e103ac8`, tree
+`168393de005b7c43d118c77059bda394a25326c9`: literal
+**PASS_WITH_DECLARED_FAILURES (10)**, **89 terminal groups:84 PASS/five declared,
+zero FAIL/INCOMPLETE**, source unchanged and setup errors empty.
+[Full independent receiving](SOURCE-GATE-1b985855.md) and
+[exact census](SOURCE-GATE-1b985855.json) bind the job/receipt/archive evidence.
+The ten declarations preserve four failed cases and six unexecuted cases;
+they are not ten failed command groups. The prior expected-failure ledger and
+historical failed runs remain unchanged.
+
+The tested activation differs from source42 by exactly the reviewed three CI
+paths. After its actual run ID and tested head were received, three forward
+commits restored them while the run continued, ending at `99b8d8869bca88bcd4d442dd22334270e3f1bf77` with exact source42 tree d59.
+The run remains bound to1b/tree168; the restored head is not relabelled as its
+tested full tree. Failed Git Data ref operations and the successful serial
+Contents fallback are recorded with their actual poststates.
+
+The helper source's health404 body mapping and R0040's dense-array correction
+are now received at their source scopes. Actual route/body/public/raw joins,
+held-response admission and initial supervision witnesses remain open. The
+104-control protocol observer and70-control caller remain source components;
+they do not create a production page permit or a native Firefox result.
+
+Subsequent source review found that a late or still-pending failure screenshot
+can still be followed by `terminalRead` in the published caller `f488d6ef…`.
+Two additional actual-source controls returned **0 PASS / 2 FAIL**, recorded in
+[issue140/7255701173](https://github.com/theislampill/salah_widget/issues/140#issuecomment-7255701173).
+The separate caller repair and independent review remain open; this new finding
+does not change the literal result or population of run46257762450.
+
+A2's optional V3 selected parent is now published at `edcbfec0`; its actual
+production host installation is still pending. Its new exact-selection Moon
+ownership dependency is in a separate plan/source workstream in the canonical
+Moon owners and is absent from the tested1b source. The first plan's entered-effect
+custody and publication-metadata findings are retained. A revised plan has
+passed independent review and its isolated source implementation is underway;
+no extension is qualified by the1b result. [Successor draft169](https://github.com/theislampill/salah_widget/pull/169)
+targets the continuing successor integration branch. R0035 owns the cumulative
+combined union; original draft162 and original branches remain separate.
 
 ## Predecessor source increment and preserved failures
 
