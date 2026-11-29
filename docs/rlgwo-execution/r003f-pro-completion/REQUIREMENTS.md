@@ -5,9 +5,14 @@ This is a sanitized progress index over its 26 acceptance rows, not a replacemen
 procedures, environments, red controls or accepting actors. Historical private receipts remain
 in their original custody. Counts and numerical results below retain their recorded scope.
 
-The completion contribution through `c6927a66d3e46ff7bbe6378106d707f4c3ee8c8f`
+The initial completion contribution through `c6927a66d3e46ff7bbe6378106d707f4c3ee8c8f`
 changes QA observation and schema only. The product source remains public base
-`df644ef60156b67b5c487395176369bcec7a0d7b`. No gain or tone has been selected.
+`df644ef60156b67b5c487395176369bcec7a0d7b` at that checkpoint. The later optional
+Moon transport is now published as exact tree `7851b6032cc8426f8440ca23ccceddd021e6fd42`
+at `12dd85e59e14ccafb40db2a1a81d1ad3e8bb80e4`. The current raw-input consumer
+receives R0040's exact decoder and preserves the original numerical criterion;
+[its receiving record](HIDDEN-RAW-CONSUMER.md) distinguishes each result.
+No gain or tone has been selected.
 
 ## Row-by-row frontier
 
@@ -17,7 +22,7 @@ changes QA observation and schema only. The product source remains public base
 | F-NET | Individual qualified Chromium/WebKit and specified Firefox launches retain their network evidence. Thirteen-page Firefox campaign: 112 classified routes (80 continued, 20 fulfilled, 12 aborted external-font requests), zero continued off-loopback requests and zero proxy/Node-guard refusals; capture exit 2 and accepted teardown. Earlier updater/proxy failures remain strict FAIL. | Every new launch requires its own before-navigation route, binary/profile/process ownership, strict network ledger and teardown. Source diagnostics or a blocked external request alone do not establish whole-launch admission. |
 | F-GAIN | Joined source population is 288 unique rows. The 40 formerly missing unprotected rows were completed in bounded fresh processes. Protected population remains 24 no-tone PASS / 24 corresponding capped-tone FAIL. Original SIGKILL attempt retained, cause UNKNOWN. | Fixed 256-sample kernel/token results are not adaptive terrain or native photometry. Preserve sense/cap/floor mutants and exact source applicability; native B2 D2 remains separate. |
 | F-KT | G-F3's existing conditional choice is retained. Pure B0 keeps its original kernel test. | A changed selected rule requires the prescribed selected-constant assertion, behavioral properties and real thin/full surfaces. No test rewrite anticipates an unmade owner selection. |
-| F-LEG-1 | Hidden-sky validity remains failed: restored Chromium child +2.8540091560 L* against ±1; parent and scoped Firefox/WebKit negatives retained. New raw tooling is under correction/review. | Obtain original reference/offset PNGs for the exact Chromium session; establish valid same-session reference/hidden/exterior controls and the complete phase/engine/DPR population without changing masks or the ±1 criterion. |
+| F-LEG-1 | Hidden-sky validity remains failed: restored Chromium child +2.8540091560 L* against ±1; parent and scoped Firefox/WebKit negatives retained. The raw consumer now has scoped independent source review with original masks/numerics and a 90-case population; actual original control PNGs remain missing. | Obtain original reference/offset PNGs for the exact Chromium session; establish valid same-session reference/hidden/exterior controls and the complete phase/engine/DPR population without changing masks or the ±1 criterion. |
 | F-LEG-2 | Chromium DPR1 initial-tier f=.08 all eight arms have scoped qualified cell evidence. | Refined tier, remaining phases, engines and DPRs remain incomplete. A cell pass is not the population. |
 | F-LEG-3 | Owner-scene eight-arm Chromium initial captures are retained. | Complete required engines, DPRs, states and positive controls with the actual shared source/lifecycle identity. |
 | F-LEG-4 | Partial cloud/twilight captures and their limits retained; original timetable preserved. | Complete fog/haze/overcast and remaining weather/phase populations. Display-only weather holding cannot extend factual authority. |
@@ -34,11 +39,11 @@ changes QA observation and schema only. The product source remains public base
 | F-TR-1 | Full static transition grid has not been executed. | Required 15 altitudes × five phases × three engines × eight arms under the registered procedure. |
 | F-TR-2 | B0 f=.314 pilot: 50 frames / 49 minutes. No per-minute physical-reference masks; DB3 NOT_MEASURED. | Remaining f=.99, engines, candidates, reference masks and sequential visual judgment. Frozen/reduced photometry does not establish full-motion fidelity. |
 | F-SURF | One worker-only mutant was qualified at its cell. | All applicable cells, tiers and engines, including current/held/revoked/restored surface observations on the combined lifecycle. |
-| F-REG | New Linux exact-head source gate: J1/J4/J5 PASS; J2+J3 PASS_WITH_DECLARED_FAILURES (10), 86 terminal groups (81 PASS / five groups with declarations), source unchanged. | This does not erase the old Windows overlay FAIL or complete native three-engine/UI/motion, joined-tree or delivery checks. Fresh combined candidate qualification remains required. |
+| F-REG | New Linux exact-head source gate: J1/J4/J5 PASS; J2+J3 PASS_WITH_DECLARED_FAILURES (10), 86 terminal groups (81 PASS / five groups with declarations), source unchanged. | This does not erase the old Windows overlay FAIL or complete native three-engine/UI/motion, joined-tree or delivery checks. Moon group 260/260 and build/build/V1/focused12 evidence retains its recorded source identities; the new raw group still needs hosted receiving. Fresh combined candidate qualification remains required. |
 | F-OWN-1 | Private sheet drafts exist; G-F0 is not ready. | Complete prescribed identical owner sheets from qualified populations before G-F1. No diagnostic or missing image is presented as a qualified cell. |
 | F-OWN-2 | No F_L, optional F_U, M_D, gain/tone, E-S or final visual choices are recorded here. G-F3's conditional disposition alone is retained. | Reserved owner decisions against the exact qualified candidate, after their prerequisite gates. |
 | F-REV | Focused non-author source/schema/reduction reviews and new instrument reviews are scoped engineering evidence. | Fresh physical/experiential fidelity review, sequential skeptic panel of at least five, regression judge and reserved human/owner gates remain. A model source review is not human evaluation. |
-| F-DEL | No selected product change, production merge, delivery or closure. Draft #162 is a QA contribution only. | Follow the single coordinated integration path and exact applicable acceptance/merge/delivery process. Pure owner-selected B0 has its specific no-change delivery disposition; it still requires the other gates and truthful certificate. |
+| F-DEL | Optional Moon transport and QA source are published; no lunar variant, production merge, delivery or closure is selected. Draft #162 follows the sole integration path. | Follow the single coordinated integration path and exact applicable acceptance/merge/delivery process. Pure owner-selected B0 has its specific no-change delivery disposition; it still requires the other gates and truthful certificate. |
 
 ## Gates and ownership
 

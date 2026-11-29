@@ -1515,6 +1515,42 @@
         "tools/qa/r003f_observation_schema.py",
         "tools/qa/test_r003f_observation_schema.py"
       ]
+    },
+    {
+      "name": "r003f-hidden-raw",
+      "argv": [
+        "{python}",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tools/qa",
+        "-p",
+        "test_r003f_hidden*.py",
+        "-v"
+      ],
+      "protocol": "unittest-cases",
+      "covers": [
+        "tools/qa/test_r003f_hidden_admission.py",
+        "tools/qa/test_r003f_hidden_decoder.py",
+        "tools/qa/test_r003f_hidden_raw.py",
+        "tools/qa/test_r003f_hidden_science_inputs.py",
+        "tools/qa/test_r003f_hidden_sky_audit.py"
+      ],
+      "inputs": [
+        "tools/qa/r003f_hidden_core.py",
+        "tools/qa/r003f_hidden_png.py",
+        "tools/qa/r003f_hidden_raw.py",
+        "tools/qa/r003f_hidden_test_fixtures.py",
+        "tools/qa/r0040/png.cjs",
+        "tools/qa/test_r003f_hidden_admission.py",
+        "tools/qa/test_r003f_hidden_decoder.py",
+        "tools/qa/test_r003f_hidden_raw.py",
+        "tools/qa/test_r003f_hidden_science_inputs.py",
+        "tools/qa/test_r003f_hidden_sky_audit.py"
+      ],
+      "timeout": 180
     }
   ],
   "modules": [

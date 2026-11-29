@@ -1,11 +1,23 @@
-# R003F completion execution — source custody checkpoint
+# R003F completion execution — current frontier and custody history
 
 Governing issue: [#140](https://github.com/theislampill/salah_widget/issues/140).
 Owner directive: four-lane drive-to-completion commission, 2026-11-28.
 Branch: `pro/completion-r003f`. This is an isolated QA/source-custody branch;
 publication does not establish native qualification, acceptance or delivery.
 
-## Received source and review
+## Current source increment
+
+The optional Moon composition transport is durably received at
+`12dd85e59e14ccafb40db2a1a81d1ad3e8bb80e4`, exact reviewed tree
+`7851b6032cc8426f8440ca23ccceddd021e6fd42`. The current increment adds the
+independently reviewed original-criterion raw hidden-control consumer, its
+90-case registration and the unchanged R0040 PNG dependency. See
+[HIDDEN-RAW-CONSUMER.md](HIDDEN-RAW-CONSUMER.md) for exact source/review
+identities, actual hosted source checks, preserved failures and integration
+boundaries. None of these source results accepts a lunar variant or native cell.
+
+## Received source and review (initial contribution)
+
 
 The previous cloud return was recovered byte for byte (archive SHA-256
 `3031ed3ebbdec0a8c19a531a883ed60a1f5fbd3cfbd264f697b6fd398e30ebc9`).
@@ -87,7 +99,7 @@ retains isolation and acquisition failures. This recovered capture does not
 supersede it. Reconcile exact common behavior with its owner/coordinator before
 integrating shared-name files or selecting a hosted run.
 
-Durable source publication and separate remote readback are complete at
+The initial durable source publication and separate remote readback completed at
 `c6927a66d3e46ff7bbe6378106d707f4c3ee8c8f`, tree
 `320d140fbb28fdf185978243df0bebb5b2f4c0de`. All three peers have substantively
 responded. See [RECONCILIATION.md](RECONCILIATION.md) for agreed requirements,
