@@ -1,0 +1,125 @@
+"""Read-only source identity collection; writes only the delegated plan evidence."""
+from pathlib import Path
+from hashlib import sha256, sha1
+import json
+import subprocess
+
+W = Path('/workspace/scratch/a3f2deece507')
+R = W / 'salah_widget'
+E = W / 'intake/firefox-production-plan'
+
+def identity(p):
+    b = p.read_bytes()
+    return {'path': str(p), 'bytes': len(b), 'sha256': sha256(b).hexdigest(),
+            'gitBlob': sha1(b'blob ' + str(len(b)).encode() + b'\0' + b).hexdigest()}
+
+items = [
+('repo instructions', R/'AGENTS.md', 'full read in preceding completed review; carried forward'),
+('original capture owner', R/'tools/qa/r003f_capture.cjs', 'selected source spans: 1-152 and 433-712; complete selected B0 path'),
+('isolation original owner', R/'tools/qa/r0033_isolation.cjs', 'full'),
+('host observer actual API', R/'tools/qa/r003f_delivery_observer.cjs', 'selected: 1-32 and actual API/export locations; full contract read'),
+('DOM observer actual API', R/'tools/qa/r003f_script_boundary.cjs', 'selected: 1-40, 112-208'),
+('canonical caller', R/'tools/qa/r003f/r003f-firefox-caller.cjs', 'full before child compaction; operation/retention/finally spans reread after resume'),
+('caller control fixture', R/'tools/qa/r003f/r003f-firefox-caller-fixtures.cjs', 'selected: 1-100 and function/export inventory'),
+('caller tests', R/'tools/qa/r003f/r003f-firefox-caller.test.cjs', 'selected: 1-115; complete prefix identities received in completed review'),
+('caller immutable subject', R/'tools/qa/r003f/r003f-firefox-caller-subject.json', 'full'),
+('health fixture', R/'tools/qa/r003f/r003f-firefox-health-fixture.json', 'full in preceding completed review; current identity only'),
+('accepted page functions', R/'tools/qa/r003f/original-page-functions.cjs', 'full across primary read and explicit tail read'),
+('accepted B0 checks', R/'tools/qa/r003f/original-b0-capture-checks.cjs', 'full in preceding completed review; current identity only'),
+('B0 extraction manifest', R/'tools/qa/r003f/original-b0-capture-checks.manifest.json', 'full in preceding completed review; current identity only'),
+('accepted generator', R/'tools/qa/r003f/r003f-extracted-source-generator.cjs', 'full in preceding completed review; current identity only'),
+('accepted B0 tests', R/'tests/r003f-b0-capture-checks.test.cjs', 'full in preceding completed review; current identity only'),
+('accepted helper tests', R/'tests/r003f-extracted-source.test.cjs', 'full in preceding completed review; current identity only'),
+('protocol source', R/'tools/qa/r003f/r003f-firefox-protocol.cjs', 'full'),
+('protocol tests', R/'tools/qa/r003f/r003f-firefox-protocol.test.cjs', 'identity only; accepted 104 population retained'),
+('protocol fixture', R/'tools/qa/r003f/r003f-firefox-protocol-fixtures.cjs', 'identity only; accepted source retained'),
+('protocol source binding', R/'tools/qa/r003f/r003f-firefox-protocol-bindings.json', 'received provenance in prior review; identity only'),
+('raw consumer', R/'tools/qa/r003f_hidden_raw.py', 'full'),
+('raw PNG bridge', R/'tools/qa/r003f_hidden_png.py', 'full'),
+('raw metadata/science preconditions', R/'tools/qa/r003f_hidden_core.py', 'selected: 80-136, 231-310'),
+('canonical PNG owner', R/'tools/qa/r0040/png.cjs', 'full'),
+('registry prospective preimage', R/'tests/regression-population.json', 'selected new-registration, caller/protocol and module sections; parsed as data'),
+('registered runner CLI', R/'tools/cp9/run_native_regressions.py', 'selected: 985-999, actual --select nargs+ parser'),
+('caller source contract', R/'docs/rlgwo-execution/r003f-pro-completion/FIREFOX-CALLER-CONTRACT.md', 'full'),
+('protocol receiving', R/'docs/rlgwo-execution/r003f-pro-completion/FIREFOX-PROTOCOL.md', 'full'),
+('host observer contract', R/'docs/rlgwo-execution/r003f-pro-completion/DELIVERY-OBSERVER-API.md', 'full'),
+('filed discriminator', R/'docs/rlgwo-execution/r003f-pro-completion/firefox-delivery-discriminator.json', 'full'),
+('issue140 row bounds', R/'docs/rlgwo-execution/r003f-pro-completion/REQUIREMENTS.md', 'full'),
+('integration/acquisition reconciliation', R/'docs/rlgwo-execution/r003f-pro-completion/RECONCILIATION.md', 'full'),
+('current status at read cutoff', R/'docs/rlgwo-execution/r003f-pro-completion/STATUS.md', 'full before child compaction'),
+('successor scope', R/'docs/rlgwo-execution/r003f-pro-completion/SUCCESSOR-PLAN.md', 'full before child compaction'),
+('accepted B0 full plan', W/'intake/firefox-capture-plan-v2.md', 'full reread after resume'),
+('accepted B0 plan bindings', W/'intake/firefox-capture-plan-v2.bindings.json', 'full in preceding completed review; current identity only'),
+('accepted B0 rereview', W/'intake/firefox-capture-plan-v2-review.md', 'full in preceding completed review; current identity only'),
+('original adapter plan', W/'intake/firefox-adapter-plan.md', 'full'),
+('original adapter plan review', W/'intake/firefox-adapter-plan-review.md', 'full across full read and explicit first-50-line recovery of truncated region'),
+('adapter bindings', W/'intake/firefox-adapter-bindings.json', 'full in preceding completed review; current identity only'),
+('cell readiness', W/'intake/plan-cell-readiness.md', 'full'),
+('accepted B0 publication review', W/'intake/firefox-b0-publication-review.md', 'authored in preceding completed independent review; current identity only'),
+('B0 full source review', W/'intake/firefox-capture-checks-source-review.md', 'full in preceding completed review; current identity only'),
+('R0040 full caller contract', W/'intake/r0040-ded-receiving/R0040-caller-contract.md', 'full: 1-180 before compaction; 180-761 explicitly after resume'),
+('R0040 full initial witness API', W/'intake/r0040-ded-receiving/R0040-initial-process-witness.md', 'full after resume; interrupted read not counted'),
+('R0040 health receiving', W/'intake/r0040-ded-receiving/R0040-health-fixture-receiving.md', 'full'),
+('R0040 receiving inventory', W/'intake/r0040-ded-receiving/receiving.json', 'selected header; prior nine-file receiving retained'),
+('R0040 exact routes', W/'intake/r0040-ded-receiving/route-declarations.json', 'data identity; full route meanings from full receiving contract'),
+('R0040 relocation map', W/'intake/r0040-ded-receiving/source-relocation-manifest.json', 'identity only; prior exact nine-file joins retained'),
+('R0040 caller source', W/'intake/r0040-ded-receiving/files/tools/qa/r0040/caller-contract.cjs', 'selected: 196-235, 800-875; complete API/held semantics read in owner contract'),
+('R0040 initial witness source', W/'intake/r0040-ded-receiving/files/tools/qa/r0040/capability/pidfd-supervisor.py', 'selected: witness request/clock 110-180, prepared snapshot 186-198, publication 480-542; call/clock inventory'),
+('R0040 fixed capability wrapper', W/'intake/r0040-ded-receiving/files/tools/qa/r0040/capability/run-capability.py', 'selected argument/preflight/writer/supervisor/terminal/manifest spans'),
+('R0040 capture source at 3285', W/'intake/r0040-cs1-receiving/files/tools/qa/r0040/capture.cjs', 'full after resume'),
+('R0040 capture controls', W/'intake/r0040-cs1-receiving/files/tests/r0040-capture-timing.test.cjs', 'identity only; received report populations not rerun'),
+('R0040 capture observations', W/'intake/r0040-cs1-receiving/capture-observations.md', 'full before child compaction'),
+('R0040 original diagnosis', W/'intake/r0040-cs1-receiving/files/docs/state-contracts/evidence/r0040-successor-20261129/capture-cs1-verification/independent-diagnosis.md', 'full before child compaction'),
+('R0040 correction review', W/'intake/r0040-cs1-receiving/files/docs/state-contracts/evidence/r0040-successor-20261129/capture-cs1-verification/independent-correction-review.md', 'full before child compaction'),
+('peer source frontier', W/'intake/r0040-cs1-receiving/current-peer-frontier.json', 'full; independent currentness not invented'),
+('frozen product manifest', W/'intake/firefox/new-serving-manifest.json', 'full in preceding completed review; current identity only'),
+('frozen product native loader', W/'intake/firefox/new-serving-snapshot/real-sky/native-sky.js', 'selected exact lines 2288-2370; long embedded-worker search truncation not counted as full read'),
+('frozen product prayer transport', W/'intake/firefox/new-serving-snapshot/index.html', 'selected exact lines 5005-5108 and two direct call-site locations'),
+]
+
+spanspec = [
+('original-context', R/'tools/qa/r003f_capture.cjs',459,465),
+('original-capture', R/'tools/qa/r003f_capture.cjs',467,711),
+('original-start-and-setup', R/'tools/qa/r003f_capture.cjs',470,515),
+('original-readiness', R/'tools/qa/r003f_capture.cjs',537,558),
+('original-card-and-write', R/'tools/qa/r003f_capture.cjs',631,642),
+('original-census', R/'tools/qa/r003f_capture.cjs',663,685),
+('original-failure-and-final', R/'tools/qa/r003f_capture.cjs',686,708),
+('current-caller-retain', R/'tools/qa/r003f/r003f-firefox-caller.cjs',401,420),
+('current-caller-run-finally', R/'tools/qa/r003f/r003f-firefox-caller.cjs',470,555),
+('protocol-seal-persist', R/'tools/qa/r003f/r003f-firefox-protocol.cjs',176,232),
+('protocol-project-prefix-refusal', R/'tools/qa/r003f/r003f-firefox-protocol.cjs',280,306),
+('R0040-capture-retain-all', W/'intake/r0040-cs1-receiving/files/tools/qa/r0040/capture.cjs',222,340),
+('R0040-witness-exclusive-publication', W/'intake/r0040-ded-receiving/files/tools/qa/r0040/capability/pidfd-supervisor.py',480,542),
+('product-native-loader', W/'intake/firefox/new-serving-snapshot/real-sky/native-sky.js',2288,2370),
+('product-prayer-transport', W/'intake/firefox/new-serving-snapshot/index.html',5031,5070),
+]
+spans = []
+for name, p, first, last in spanspec:
+    lines = p.read_bytes().splitlines(keepends=True)
+    b = b''.join(lines[first-1:last])
+    spans.append({'name':name,'path':str(p),'firstLine':first,'lastLine':last,
+                  'offset':sum(map(len,lines[:first-1])),'bytes':len(b),'sha256':sha256(b).hexdigest()})
+
+prospective = [
+  'tools/qa/r003f/r003f-firefox-artifact-sink.cjs',
+  'tools/qa/r003f/r003f-firefox-artifact-sink.test.cjs',
+  'tests/regression-population.json',
+  'docs/rlgwo-execution/r003f-pro-completion/FIREFOX-ARTIFACT-SINK.md',
+]
+out = {'schema':'R003F/firefox-production-plan-bindings/1',
+       'scope':'Read-only planning; no source execution or implementation approval',
+       'baseline':{'repository':str(R),
+         'head':subprocess.check_output(['git','-C',str(R),'rev-parse','HEAD'],text=True).strip(),
+         'tree':subprocess.check_output(['git','-C',str(R),'rev-parse','HEAD^{tree}'],text=True).strip(),
+         'workingSubject':'Accepted B0 89-path overlay; only enumerated input bytes bind this plan, not a constructed union/publication tree',
+         'rootResumeReported':'G0012 child handoff; root later reported G0013 after its actual compaction; child did not mint or revalidate controller'},
+       'files':[{'role':role,**identity(p),'semanticReadScope':scope} for role,p,scope in items],
+       'spans':spans,
+       'prospectiveWrites':[{'path':p,'before':identity(R/p) if (R/p).exists() else None} for p in prospective],
+       'sourceExecution':False,'browserExecution':False,'nativeQualification':False,
+       'largeProductClosure':'Existing full eight-member verification retained; only the two selected source files were reread/hash-bound here'}
+E.mkdir(exist_ok=True)
+(E/'bindings.json').write_text(json.dumps(out,indent=2,ensure_ascii=False)+'\n')
+print(json.dumps({'files':len(items),'spans':len(spans),'binding':identity(E/'bindings.json'),
+                  'prospectiveWrites':out['prospectiveWrites']},indent=2))
