@@ -1,0 +1,23 @@
+{
+  "schema": "R003F/union-registration-launch-refusal/1",
+  "state": "PRE_EXECUTION_REFUSAL_PRESERVED",
+  "outerToolExit": 1,
+  "childExit": "not persisted by failed wrapper; argparse refusal is visible in stderr",
+  "productCommandsExecuted": 0,
+  "cause": "Root wrapper created the runner output directory; runner requires a new absent receipt directory. Outer collector then tried to open nonexistent results.json.",
+  "countermeasure": "Retain this directory unchanged; use a new absent nested receipt directory and record missing-output state without an assertion crash. No product, registry, criterion or timeout change.",
+  "evidence": {
+    "execution.start.json": {
+      "bytes": 741,
+      "sha256": "1e8485b32920f4414238caa2610a3f263ac67c3df68d491f54fb2463870d1385"
+    },
+    "stdout.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stderr.log": {
+      "bytes": 311,
+      "sha256": "82e158dc8d8f87d3c3dfe9b55993646be377497b238cdf0fa4c6c7aba7272c6a"
+    }
+  }
+}
