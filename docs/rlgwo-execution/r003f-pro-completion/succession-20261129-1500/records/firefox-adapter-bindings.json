@@ -1,0 +1,403 @@
+{
+  "schema": "R003F/firefox-adapter-source-preparation/1",
+  "status": "SOURCE_PREPARATION_ONLY_NOT_IMPLEMENTED_NOT_ADMITTED",
+  "author": "/root/firefox_adapter_plan",
+  "nativeQualified": false,
+  "browserLaunched": false,
+  "oldPrivateCallerRecovered": false,
+  "sourceFiles": {
+    "capture": {
+      "path": "/workspace/scratch/a3f2deece507/intake/firefox/caller-inputs/tools/qa/r003f_capture.cjs",
+      "bytes": 54327,
+      "sha256": "bef7d68f46112993d3790e6fa9538668c891ed6d6e694b2553a40a63acfcf662"
+    },
+    "isolation": {
+      "path": "/workspace/scratch/a3f2deece507/intake/firefox/caller-inputs/tools/qa/r0033_isolation.cjs",
+      "bytes": 12205,
+      "sha256": "2aef5788ea21cf33a201348e2e4ab901c6d0a8d7c16251859411768cb4b8132a"
+    },
+    "nodeGuard": {
+      "path": "/workspace/scratch/a3f2deece507/intake/firefox/caller-inputs/tools/qa/v1_net_guard.cjs",
+      "bytes": 4169,
+      "sha256": "2b00cb52a72384862156f7ba771bc5daedcb420780b05b84cf8366962b4affab"
+    },
+    "hostObserver": {
+      "path": "/workspace/scratch/a3f2deece507/intake/firefox/caller-inputs/tools/qa/r003f_delivery_observer.cjs",
+      "bytes": 21004,
+      "sha256": "2a2c43c0c345204a253220dca69ebd380df486b9862f330a6b8d7698b81f0532"
+    },
+    "domObserver": {
+      "path": "/workspace/scratch/a3f2deece507/intake/firefox/caller-inputs/tools/qa/r003f_script_boundary.cjs",
+      "bytes": 14521,
+      "sha256": "da4d4ae82039021368cd19bb5665907ec87ba42bf6913c1763382e134f32309d"
+    },
+    "servingManifest": {
+      "path": "/workspace/scratch/a3f2deece507/intake/firefox/new-serving-manifest.json",
+      "bytes": 15953,
+      "sha256": "fc29743b1f40d19b6b5cd043ecfff3a16ca8adb1c952f8aab41e3e1a77d34304"
+    },
+    "callerContract": {
+      "path": "/workspace/scratch/a3f2deece507/intake/firefox/CALLER-CONTRACT.md",
+      "bytes": 22669,
+      "sha256": "d8541c3f7fcae8ece56bfe14c293ca9a1c06c8248612d0dce0cb8e57396a92d1"
+    },
+    "syntheticCaller": {
+      "path": "/workspace/scratch/a3f2deece507/intake/firefox-caller-revision/r003f-firefox-caller.cjs",
+      "bytes": 44064,
+      "sha256": "f488d6efaf36dcbe20baf4cd5325693d14d90c3c4291171addf0572250fc81f4"
+    },
+    "healthFixture": {
+      "path": "/workspace/scratch/a3f2deece507/intake/firefox-caller-revision/r003f-firefox-health-fixture.json",
+      "bytes": 7123,
+      "sha256": "2fc9fb382cbd23f5003a05fb0d6b365e3288e78246442a7b87d89004653a9395"
+    },
+    "r0040Contract": {
+      "path": "/workspace/scratch/a3f2deece507/intake/r0040-e918/caller-contract.cjs",
+      "bytes": 31167,
+      "sha256": "c12b1d3434bd4b6b42f353a7d45bd1006bf5de6adf33fffb7a143b84f855f72c"
+    },
+    "supervisor": {
+      "path": "/workspace/scratch/a3f2deece507/intake/firefox/recovered-70c77/tools/qa/r0040/capability/pidfd-supervisor.py",
+      "bytes": 16633,
+      "sha256": "68dbadbc9acd36ffc1b191e156fb090109a747ed088a0c9dfa42e9fb8fbeaa2d"
+    },
+    "capabilityWrapper": {
+      "path": "/workspace/scratch/a3f2deece507/intake/firefox/recovered-70c77/tools/qa/r0040/capability/run-capability.py",
+      "bytes": 15734,
+      "sha256": "c9f03370dc67a17bf55be0bb29f94152fda950b2ddebda200fb1052ecfad6aec"
+    },
+    "canonicalPng": {
+      "path": "/workspace/scratch/a3f2deece507/salah_widget/tools/qa/r0040/png.cjs",
+      "bytes": 11179,
+      "sha256": "9d8209913ff7b4fdeb0aed737932391c0b215645017a693acb4222917036e567"
+    },
+    "playwrightCoreBundle": {
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright-core/lib/coreBundle.js",
+      "bytes": 3425603,
+      "sha256": "9393fa79e1c67c74edc26b610d65a4f7ed73d345a762465cc88340a33a2454ac"
+    },
+    "playwrightTypes": {
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright-core/types/types.d.ts",
+      "bytes": 1110840,
+      "sha256": "6c688250f2b7061cec3a17ab8797671137b653f8c4e81a6df3190cb112a7579a"
+    }
+  },
+  "spans": [
+    {
+      "id": "prayer-fixture",
+      "source": "capture",
+      "firstLine": 137,
+      "lastLineInclusive": 146,
+      "byteOffset": 6376,
+      "bytes": 592,
+      "sha256": "a6ad62b2ea6753e988ca637194ce9f038554d9263f01bc1c44f1f0a4d010f3a2",
+      "purpose": "Copy nested method body with explicit synthetic/zone closure; no provider access"
+    },
+    {
+      "id": "held-release",
+      "source": "capture",
+      "firstLine": 147,
+      "lastLineInclusive": 149,
+      "byteOffset": 6968,
+      "bytes": 84,
+      "sha256": "20d52e4c8bed412dc3aae62b309c70484a28ccb64005f8c76ab79ea33ddc147c",
+      "purpose": "Keep destroy-after-close semantics"
+    },
+    {
+      "id": "weather-fixture",
+      "source": "capture",
+      "firstLine": 177,
+      "lastLineInclusive": 197,
+      "byteOffset": 8042,
+      "bytes": 1430,
+      "sha256": "77a6f1610c9b1ec6c4d722de6f30c93b270b9ec6fe8417443c0ebb04708124d2",
+      "purpose": "Copy self-contained serialized page function unchanged"
+    },
+    {
+      "id": "passive-state",
+      "source": "capture",
+      "firstLine": 199,
+      "lastLineInclusive": 235,
+      "byteOffset": 9473,
+      "bytes": 2261,
+      "sha256": "cc05ae996e2e542fbda43e8bddcfec7d8ee3b2c7c9b8829c2b0a3c64a2ce0b7b",
+      "purpose": "Copy passive observe/qaState/model/geometry read"
+    },
+    {
+      "id": "terminal-sky",
+      "source": "capture",
+      "firstLine": 237,
+      "lastLineInclusive": 251,
+      "byteOffset": 11735,
+      "bytes": 1079,
+      "sha256": "e02dfd27f09fb31a26de29d82130f8f839470c077d78a454aa8a6f162654c2ba",
+      "purpose": "Copy terminal state function without clock conversion"
+    },
+    {
+      "id": "pixel-census",
+      "source": "capture",
+      "firstLine": 304,
+      "lastLineInclusive": 342,
+      "byteOffset": 15864,
+      "bytes": 1559,
+      "sha256": "53e80c6a5eb70df76fbba139de88e2c690d6c618940130d6703a500fd6a7ff8b",
+      "purpose": "Copy original spatial census without pixel/native qualification promotion"
+    },
+    {
+      "id": "served-fragment",
+      "source": "capture",
+      "firstLine": 421,
+      "lastLineInclusive": 431,
+      "byteOffset": 21502,
+      "bytes": 507,
+      "sha256": "ec607cdfcdd3b1c51f18f561422354041eb820363088db6143ff7f6a292e47b1",
+      "purpose": "Copy original fragment function; caller restricts exact frozen cell"
+    },
+    {
+      "id": "original-context",
+      "source": "capture",
+      "firstLine": 459,
+      "lastLineInclusive": 465,
+      "byteOffset": 23462,
+      "bytes": 407,
+      "sha256": "c10d486fd4ce2868988a71826f54b4b086fc2e71773f35e0a58e1e552724377a",
+      "purpose": "Retain viewport/DPR/timezone/locale/reduced-motion values; new wrapper owns allocation"
+    },
+    {
+      "id": "capture-reference",
+      "source": "capture",
+      "firstLine": 467,
+      "lastLineInclusive": 711,
+      "byteOffset": 23870,
+      "bytes": 14471,
+      "sha256": "20b7d71a34d5e8bda47b66eccb48f557f26491e4b5262b1c78d0514d39d20f47",
+      "purpose": "Reference complete original capture owner including inactive branches and finally; new adapter must publish exact extraction diff"
+    },
+    {
+      "id": "protocol-logger-bridge",
+      "source": "playwrightCoreBundle",
+      "firstLine": 56791,
+      "lastLineInclusive": 56796,
+      "byteOffset": 2707103,
+      "bytes": 278,
+      "sha256": "34ace197e70a00c38f22d5ac51aeff9d2e0222446e9391df7beb0e4af17374ef",
+      "purpose": "Public launchServer logger converts each raw message to exact direction-prefixed JSON"
+    },
+    {
+      "id": "launch-server",
+      "source": "playwrightCoreBundle",
+      "firstLine": 56823,
+      "lastLineInclusive": 56876,
+      "byteOffset": 2708117,
+      "bytes": 3199,
+      "sha256": "343af5b2d034c8e4585cd2dcb18389becc1d7fc6cac1debcb5e05afa3d4731bd",
+      "purpose": "Public launcher passes logger before connection; binds process and loopback server"
+    },
+    {
+      "id": "ff-connection",
+      "source": "playwrightCoreBundle",
+      "firstLine": 44109,
+      "lastLineInclusive": 44156,
+      "byteOffset": 2160349,
+      "bytes": 1887,
+      "sha256": "c4c715d27669df499db018af23a5bb462354f873ff20ac0929019776aaed165e",
+      "purpose": "Raw receive callback precedes per-session filtering"
+    },
+    {
+      "id": "ff-target-binding",
+      "source": "playwrightCoreBundle",
+      "firstLine": 45351,
+      "lastLineInclusive": 45360,
+      "byteOffset": 2212801,
+      "bytes": 638,
+      "sha256": "cf4ce11dbb45eea512bcd7cfd020d07dbbaa63637c66bc154cad0a6fd917258d",
+      "purpose": "Exact target/context/session association on attach"
+    },
+    {
+      "id": "ff-navigation-lifecycle",
+      "source": "playwrightCoreBundle",
+      "firstLine": 44911,
+      "lastLineInclusive": 44939,
+      "byteOffset": 2194214,
+      "bytes": 1368,
+      "sha256": "0b753ca58e9b7f2549387670bac2803057c55c5668db9e1dd8c8810f8d64aadf",
+      "purpose": "Committed nav carries navigationId; lifecycle uses frameId/name only"
+    },
+    {
+      "id": "ff-request-filter",
+      "source": "playwrightCoreBundle",
+      "firstLine": 44535,
+      "lastLineInclusive": 44555,
+      "byteOffset": 2176274,
+      "bytes": 1060,
+      "sha256": "e8f0ab57790b66459731a43654dcb3996656eedf7595c9d416a93669e890cf82",
+      "purpose": "Public request pipeline drops no-frame/nonintercepted OPTIONS; raw log must retain"
+    },
+    {
+      "id": "ordinary-launch-dispatch",
+      "source": "playwrightCoreBundle",
+      "firstLine": 55157,
+      "lastLineInclusive": 55162,
+      "byteOffset": 2639705,
+      "bytes": 286,
+      "sha256": "66d9d34017a069027eb99946cf723bdbb968be90c70fa80dfc9018d404c89af4",
+      "purpose": "Ordinary client launch omits protocolLogger third argument"
+    },
+    {
+      "id": "library-startup-retry",
+      "source": "playwrightCoreBundle",
+      "firstLine": 39437,
+      "lastLineInclusive": 39448,
+      "byteOffset": 1971530,
+      "bytes": 674,
+      "sha256": "3c1f2035389125be9ec610473fb70df2cfaa27e47382d2cbd2b38219695ff7e5",
+      "purpose": "Existing ld.so-triggered retry needs explicit one-attempt receiving"
+    }
+  ],
+  "productSource": {
+    "commit": "df644ef60156b67b5c487395176369bcec7a0d7b",
+    "tree": "11117a0ba83c3db632bf4482c2db8feb5d52a769",
+    "manifestSha256": "fc29743b1f40d19b6b5cd043ecfff3a16ca8adb1c952f8aab41e3e1a77d34304",
+    "files": 8,
+    "bytes": 64347669,
+    "verifiedActualBodies": true
+  },
+  "proposedProtocolSeam": {
+    "api": "firefox.launchServer({logger,host:\"127.0.0.1\",...}) then firefox.connect(server.wsEndpoint())",
+    "version": "1.62.1",
+    "coreBundleSha256": "9393fa79e1c67c74edc26b610d65a4f7ed73d345a762465cc88340a33a2454ac",
+    "withoutMethodReplacement": true,
+    "sourceFeasible": true,
+    "runtimeAdmitted": false,
+    "genericLoggerCompletenessPromised": false
+  },
+  "healthBodyRows": [
+    {
+      "pageId": "new-health-1",
+      "requestIndex": 0,
+      "url": "http://127.0.0.1:43991/index.html?health=1",
+      "status": 200,
+      "bytes": 426,
+      "sha256": "5437cda20148a1f877a19a8920d585dd067dc79699ed184ae02fbc142aaf4ae5",
+      "materializedSourcePath": null
+    },
+    {
+      "pageId": "new-health-1",
+      "requestIndex": 1,
+      "url": "http://127.0.0.1:43991/config.js",
+      "status": 200,
+      "bytes": 44,
+      "sha256": "bcb0f939e637a2a1798c989f367b8bf7b19254f4ed4da273f7745da392503042",
+      "materializedSourcePath": null
+    },
+    {
+      "pageId": "new-health-1",
+      "requestIndex": 2,
+      "url": "http://127.0.0.1:43991/real-sky/native-sky.css",
+      "status": 200,
+      "bytes": 59,
+      "sha256": "c546ce2fd7b8ecea5f7754916b95fc0f294a980c019bf07ee5bb92d6b65cf67f",
+      "materializedSourcePath": null
+    },
+    {
+      "pageId": "new-health-1",
+      "requestIndex": 3,
+      "url": "http://127.0.0.1:43991/real-sky/native-sky.js",
+      "status": 200,
+      "bytes": 92,
+      "sha256": "31e5be8e72497bb0ccad8fdac50eff4148e6abc6d896c82ebd29f9dbc3b66b71",
+      "materializedSourcePath": null
+    },
+    {
+      "pageId": "new-health-1",
+      "requestIndex": 4,
+      "url": "http://127.0.0.1:43991/real-sky/native-data.js",
+      "status": 404,
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "materializedSourcePath": null
+    },
+    {
+      "pageId": "new-health-2",
+      "requestIndex": 0,
+      "url": "http://127.0.0.1:43991/index.html?health=2",
+      "status": 200,
+      "bytes": 339,
+      "sha256": "5806a7ffcffaa56e84329f0531aba5cfe372179c19d837fddadea8b5068ace32",
+      "materializedSourcePath": null
+    },
+    {
+      "pageId": "new-health-2",
+      "requestIndex": 1,
+      "url": "http://127.0.0.1:43991/config.js",
+      "status": 200,
+      "bytes": 44,
+      "sha256": "bcb0f939e637a2a1798c989f367b8bf7b19254f4ed4da273f7745da392503042",
+      "materializedSourcePath": null
+    },
+    {
+      "pageId": "new-health-2",
+      "requestIndex": 2,
+      "url": "http://127.0.0.1:43991/real-sky/native-sky.css",
+      "status": 200,
+      "bytes": 59,
+      "sha256": "c546ce2fd7b8ecea5f7754916b95fc0f294a980c019bf07ee5bb92d6b65cf67f",
+      "materializedSourcePath": null
+    },
+    {
+      "pageId": "new-health-2",
+      "requestIndex": 3,
+      "url": "http://127.0.0.1:43991/real-sky/native-sky.js",
+      "status": 200,
+      "bytes": 92,
+      "sha256": "31e5be8e72497bb0ccad8fdac50eff4148e6abc6d896c82ebd29f9dbc3b66b71",
+      "materializedSourcePath": null
+    },
+    {
+      "pageId": "new-health-2",
+      "requestIndex": 4,
+      "url": "http://127.0.0.1:43991/real-sky/native-data.js",
+      "status": 200,
+      "bytes": 42,
+      "sha256": "5c9982733d7326fe6a5625053216350f166847440c3f6bc3953cfdc5600f2f69",
+      "materializedSourcePath": null
+    }
+  ],
+  "canonicalContractReceiving": {
+    "observedCommit": "e918088fc8623404839faffe863b7ab6e762730d",
+    "observedSha256": "c12b1d3434bd4b6b42f353a7d45bd1006bf5de6adf33fffb7a143b84f855f72c",
+    "status": "HELD_PENDING_OWNER_CORRECTION",
+    "arrayBlockerComment": "https://github.com/theislampill/salah_widget/issues/145#issuecomment-7253035988",
+    "health404ProposalComment": "https://github.com/theislampill/salah_widget/issues/140#issuecomment-7253005615",
+    "fixedSourceReceived": false
+  },
+  "unresolvedMappings": [
+    "held-local-response-without-headers/body",
+    "health404-body-inventory",
+    "exact-prayer-fulfilled-body-inventory",
+    "exact-positive-generation-query-and-request-multiplicity",
+    "opaque-native-identity/prod-constructor",
+    "independent-original-pidfd/deadline-witness"
+  ],
+  "unchangedBoundsMs": {
+    "navigation": 30000,
+    "tierFromOriginalStarted": 150000,
+    "postReadinessSettle": 2500,
+    "png": 15000,
+    "failurePng": 5000,
+    "terminalRead": 2500,
+    "perPageCleanup": 5000,
+    "healthOuter": 90000,
+    "productPairOuter": 390000,
+    "supervisorTerm": 5000,
+    "supervisorKill": 5000
+  },
+  "actions": {
+    "readOnlyCodeAndPeerReads": true,
+    "sourceBodyHashVerification": true,
+    "browserServerSupervisorOrProcessProbe": false,
+    "repositoryGitOrRemoteMutation": false,
+    "candidateProgramExecution": false
+  },
+  "limits": "New source-bound adapter design; no old private recovery, production interface grant, native evidence, owner acceptance or closure."
+}
