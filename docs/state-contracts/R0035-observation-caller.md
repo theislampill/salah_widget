@@ -7,12 +7,23 @@ missing historical private caller, a replacement shared recorder, or a native,
 temporal, opacity, performance, physical-display or perceptual qualification.
 The mature renderer and accepted numerical performance scope are unchanged.
 
-The first actual product attempt failed before capturing frames. The reviewed
-successor caller now observes bodies through its own public CDP sessions and
-requires explicit`units=c`; see the [source review and preserved failed attempt](R0035-observation-source-review.md).
-The correction has passed source controls and independent receiving. Its actual
-runtime behavior still requires the fresh bounded invocation; passing pure
-controls do not admit a browser attempt or qualify product observations.
+The first actual product attempt failed before capturing frames. Published
+caller9fcb added public CDP response receiving and explicit`units=c`.
+Actual ordinary03 then failed at request-URL validation, again with zero frames.
+Its five rejected long-URL identities were not retained, so their exact schemes
+and payloads are unknown. The installed product and Playwright source establish
+a separate local-resource census gap; they do not reconstruct those events.
+See the [source review and preserved attempts](R0035-observation-source-review.md).
+
+The current increment adds bounded local PNG and worker-source receiving while
+preserving HTTP body custody. Its author controls pass64 Node and44 Python cases.
+Independent source receiving passed8 callback and22 parent controls, with exact
+source/registry preservation checks in the
+[independent report](evidence/R0035-local-resource-receiving-20261129/INDEPENDENT-SOURCE-REVIEW.md).
+Actual runtime event shape and product
+observation remain unqualified. The prior detached ordinary02 outer terminal
+remains UNVERIFIED. A new source version requires a fresh exact plan, input
+pins, review and preflight; no prior failed attempt is replayed or rescored.
 
 ## Owners and dependencies
 
@@ -132,15 +143,16 @@ proxy attempts remain visible. These controls do not prove process-wide network
 isolation. Only one page is created; no subsequent document is admitted by this
 recipe.
 
-The repaired driver attaches one public page CDP session to the sole about:blank
-page before navigation. It enables explicit response buffers, then owns recursive
+The driver attaches one public page CDP session to the sole about:blank page
+before navigation. It enables explicit response buffers, then owns recursive
 nonflattened worker sessions through public Target commands/events. Every worker
-must be attached while paused; its own Network and recursive-attachment commands
-must acknowledge before resume. Both outer envelope and exact inner replies are
-required. Late replies fail by the actual monotonic deadline even if their timer
-has not fired. No Playwright private session or patched runtime is used.
+must be attached while paused; its own Network, recursive attachment and
+Debugger.enable commands must acknowledge before resume. Both outer envelope
+and exact inner replies are required. Late replies fail by the actual monotonic
+deadline even if their timer has not fired. No Playwright private session or
+patched runtime is used.
 
-Response bodies are obtained with Network.getResponseBody on the exact auxiliary
+HTTP response bodies are obtained with Network.getResponseBody on the exact auxiliary
 session/request identity that observed their metadata and terminal event. The
 independent Playwright request/route/response/terminal population must join
 one-to-one by exact unique raw URL, method, type, status and MIME. Redirects,
@@ -151,21 +163,77 @@ Source/prayer failures refuse. A declared empty503 may have an allowed failed
 terminal only if its actual empty body is still received and both channels agree;
 unavailable body bytes are never replaced by fulfillment bytes or an empty hash.
 
-Bounds are explicit:512 logical attempts (PW requests plus every raw proxy
-attempt),32 MiB per received body,256 MiB total received bodies, one page,
-two direct workers and four nested workers at depth at most2. Auxiliary rows
-observe the PW population and are not counted as a second logical request.
-Repeated proxy attempts count individually. Method/URL retention is bounded
-to32/8192 characters. Overflow, diagnostic truncation or missing retained rows
-prevent parent admission. HTTP and CONNECT callbacks share the actual ledger.
+### Local resources and shared bounds
+
+Local resources have distinct, narrower receipts. A canonical
+`data:image/png;base64,` GET may be received only as an Image in the owned page
+session. It requires a bounded canonical payload, compact URL/payload hashes and
+lengths, an exact matching response descriptor,200/image/png metadata and one
+successful same-session terminal. Static source literals are distinguished from
+dynamic derived payloads. This is URL-payload/event custody, not decoded-image,
+compositor or independently attributed producer evidence. It cannot satisfy an
+HTTP core-resource declaration.
+
+A blob worker URL must have the declared loopback origin and UUID shape. Each
+owned worker has its own exact target/session/scriptParsed identity and
+Debugger.getScriptSource command/result. The returned JavaScript bytes must
+match a prospective catalogue extracted without evaluation from the exact
+manifest's`index.html` and`real-sky/native-sky.js`. Parent preflight and driver
+derive that catalogue independently and bind it in the generated driver input.
+The exact same-session Debugger.disable acknowledgement closes source receiving.
+This happens after execution resumes; it is not a pre-execution sandbox.
+
+At most one direct sky role, one direct Moon role and four nested Moon workers
+are accepted. Four nested workers can share one blob URL. The receiver then
+requires an explicit parent-session/URL group with equal target/load cardinality
+and individual per-target executable-source receipts; it never invents an
+individual pairing from URL or arrival order. If the protocol supplies each
+worker's own load instead, that exact target join is required. Mixed, orphaned or
+ambiguous reporting refuses. Optional PW blob events must join the same group,
+metadata and terminal population. Playwright's omitted data-URL events are not
+invented.
+
+| Bound | Exact scope |
+| --- | --- |
+|512 observations | PW HTTP, optional PW local, auxiliary local and every raw proxy attempt; auxiliary HTTP is its already-counted exact PW counterpart |
+|256 MiB retained payloads | All received HTTP bodies, every PNG URL payload and every returned worker source; repeated payloads count again |
+|32 MiB /8192 characters | Maximum HTTP response body / HTTP URL |
+|5 MiB /6,990,530 characters | Maximum PNG payload / full data URL before decoding |
+|256 characters | Blob URL, retained only as compact identity |
+|256 KiB | Each worker source and configured Debugger script cache |
+|64 records | Total retained Debugger parse records, including entry records; conservatively tighter than the reviewed proposal's additional-event allowance |
+|2048 commands | Whole auxiliary command ledger |
+|One page / two direct / four nested | Target population, maximum depth2 |
+
+Full local URLs and script texts are absent from receipts and errors. Rejected
+local requests retain compact type/length/hash-or-explicit-hash-omission evidence;
+the attempt is charged before classification. An over-cap payload is refused
+before decoding. Overflow, truncation, missing rows, unsupported resource
+classes, failed local terminals or source disagreement prevent parent admission.
+These bounds are not a total JavaScript-heap or process-RSS guarantee.
 
 The page configures32/64 MiB resource/total buffers; each direct worker64/96 MiB;
 each nested worker1/1 MiB. Their maximum configured total is260 MiB, not a
 process-RSS guarantee. Setup/body command limits are5s/30s, capped by the whole
-run; body reads are serialized. Attachment, worker pauses and buffers are
-diagnostic instrument effects, so this caller supplies no native startup timing
-or performance qualification. Handlers remain active through ordered close, and
-the parent independently validates the complete terminal session/request census.
+run; body reads are serialized. One readiness deadline is established after
+navigation returns and before the first drain: the earlier of the whole-run
+deadline and that host-monotonic instant plus the declared readiness interval.
+Already-pending commands are clipped to it. Initial drain, missing script
+parses, entry-source replies, Debugger acknowledgements and composed-readiness
+polls share the same deadline; progress never grants another interval. Workers
+already attached by positive readiness must complete source receiving and the
+Debugger.disable acknowledgement by that boundary. Later attachments retain
+the original source cutoff. A worker attached by a capture bracket's end must
+have completed custody before its start; custody crossing that bracket refuses.
+Source commands retain a five-second command ceiling as well.
+
+Attachment, worker pauses, Debugger and buffering are diagnostic instrument
+effects, so this caller supplies no native startup timing or performance
+qualification. Handlers remain active through ordered close. The parent
+recomputes the complete session/request/worker-group and byte/attempt census,
+exact source-command and response-descriptor joins, readiness order and original
+input hashes. It receives evidence from the pinned driver; it does not claim
+independent reacquisition of the same bytes.
 
 Styled refined readiness requires the actual enabled CSSOM, relative325×530
 card and absolute323×528 canvas. Each screenshot is bracketed by passive page
@@ -205,8 +273,9 @@ failure. These negatives are preserved and require repaired-source re-review.
 
 The Node core and driver test files belong to the ordinary native-test glob.
 The wrapper has one explicit `r0035-observation-wrapper` source command; its
-inputs bind the wrapper, core, driver, canonical PNG dependency and actual
-`config.js` used by the units-resolution control. Imported
+inputs bind the wrapper, core, driver, canonical PNG dependency, actual
+`config.js` used by the units-resolution control, and actual`index.html` and
+`real-sky/native-sky.js` used by the catalogue-extraction controls. Imported
 files are not also declared as modules or exclusions. The test command imports
 the wrapper under boundary doubles; it launches no Node child, supervisor or
 browser. Standard filesystem and symlink support is required. Exact runtime
@@ -220,6 +289,27 @@ check the actual callback/observer/parent joins. Root's complete core+driver run
 passes70; the selected registered runner passes46 runner and32 wrapper controls.
 These counts identify their separate populations and are not summed into a new
 qualification population.
+
+The local-resource increment preserves the original candidate02 results above
+as historical populations. Its new complete author suites pass64 driver and44
+wrapper cases. A separate pure synthetic CDP-wire → real observer → actual
+Python parent-validation control returns no parent errors; it is not a live
+browser or independent network response. Node/Python catalogue extraction
+matches semantically and in serialized bytes. Original missing-API TypeErrors,
+fixture-only failures, expired-event hashing, response-descriptor, parent-source
+ordering,513th-observation and mixed-worker-group negatives are retained at their
+own exact subjects. The original driver diagnostic and missing-frame guards are
+preserved. Independent source review passed at this exact four-file cut;
+it supplies no native invocation or acceptance authority. Root's selected
+registered source run separately passed46 runner controls and44 wrapper cases,
+with no setup errors and unchanged source. The complete preserved records are
+in the [receiving archive](evidence/R0035-local-resource-receiving-20261129/README.md).
+
+This source cut retains its existing canonical supervisor/capability/PNG pins.
+The later R0040ded80791 increment is a separate dependency receiving task. Its
+optional initial witness is not silently enabled by this caller publication.
+Before a new actual observation, receive the applicable canonical instrument
+cut and bind a fresh plan, catalogue, input tuple and output identity.
 
 This document records the repaired contract and its bounded source controls.
 It does not report a product run or a completed full registered gate. Actual

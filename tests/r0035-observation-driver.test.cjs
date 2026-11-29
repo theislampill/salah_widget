@@ -93,7 +93,7 @@ test('decoder dependency must match the explicit reviewed identity before import
 const {EventEmitter}=require('node:events');
 const turn=()=>new Promise(resolve=>setImmediate(resolve));
 class CdpWire extends EventEmitter{
- constructor(){super();this.commands=[];this.holds=new Set();this.held=[];this.bodies=new Map();}
+ constructor(){super();this.commands=[];this.holds=new Set();this.held=[];this.bodies=new Map();this.autoWorkers=new Map();}
  event(chain,method,params){let message={method,params};for(let i=chain.length-1;i>=0;i--)
   message={method:'Target.receivedMessageFromTarget',params:{sessionId:chain[i],message:JSON.stringify(message)}};
   this.emit(message.method,message.params);}
@@ -101,6 +101,12 @@ class CdpWire extends EventEmitter{
   envelope={method:'Target.receivedMessageFromTarget',params:{sessionId:chain[i],message:JSON.stringify(envelope)}};
   this.emit(envelope.method,envelope.params);}
  result(chain,method,params){if(method==='Target.getTargetInfo')return{targetInfo:{targetId:'T0',type:'page',url:'about:blank'}};
+  if(method==='Debugger.getScriptSource'){assert.equal(params.scriptId,'entry');return{scriptSource:MOON_SCRIPT};}
+  if(method==='Runtime.runIfWaitingForDebugger'&&this.autoWorkers.has(chain.join('/'))){const worker=this.autoWorkers.get(chain.join('/'));queueMicrotask(()=>{
+   this.event(chain,'Debugger.scriptParsed',{scriptId:'entry',url:worker.url,scriptLanguage:'JavaScript',isLiveEdit:false});
+   this.event(chain.slice(0,-1),'Network.requestWillBeSent',{requestId:'B'+chain.join('_'),type:'Script',request:{url:worker.url,method:'GET'}});
+   this.event(chain.slice(0,-1),'Network.responseReceived',{requestId:'B'+chain.join('_'),type:'Script',response:{url:worker.url,status:200,mimeType:'text/javascript',headers:{'Content-Type':'text/javascript'}}});
+   this.event(chain.slice(0,-1),'Network.loadingFinished',{requestId:'B'+chain.join('_'),encodedDataLength:0});});}
   if(method==='Network.getResponseBody'){const value=this.bodies.get(chain.join('/')+':'+params.requestId);if(value instanceof Error)throw value;assert.ok(value,'test supplies actual received body');return value;}
   return{};}
  dispatch(chain,message,released=false){if(!released)this.commands.push({chain:[...chain],...message});
@@ -113,10 +119,11 @@ class CdpWire extends EventEmitter{
   return this.result([],method,params);}
  release(){const held=this.held.splice(0);this.holds.clear();for(const {chain,message}of held)this.dispatch(chain,message,true);}
  attach(chain=[],sessionId='w',targetId='TW',type='worker',waitingForDebugger=true){
-  this.event(chain,'Target.attachedToTarget',{sessionId,targetInfo:{targetId,type,url:'blob:'+ORIGIN+'/worker',parentFrameId:'T0'},waitingForDebugger});}
+  const url=BLOB.replace(/1$/,chain.length?'2':'1');this.autoWorkers.set([...chain,sessionId].join('/'),{url});
+  this.event(chain,'Target.attachedToTarget',{sessionId,targetInfo:{targetId,type,url,parentFrameId:'T0'},waitingForDebugger});}
 }
 function observedSource(body=Buffer.from('actual selected bytes')){
- return new Map([['/asset.bin',{path:'asset.bin',role:'asset',mime:'application/octet-stream',bytes:body.length,sha256:sha(body),body}]]);
+ const sources=localSources();sources.set('/asset.bin',{path:'asset.bin',role:'asset',mime:'application/octet-stream',bytes:body.length,sha256:sha(body),body});return sources;
 }
 async function observerCase(sources=observedSource(),deadline=performance.now()+2000){
  const wire=new CdpWire(),observer=call('createResponseObserver',{session:wire,sources,deadline});await observer.start();return{wire,observer,sources};
@@ -126,10 +133,11 @@ function observedRequest(x,{chain=[],id='R1',url=ORIGIN+'/asset.bin',body=x.sour
  x.wire.event(chain,'Network.requestWillBeSent',{requestId:id,loaderId:'',type,request:{url,method:'GET'}});
  x.wire.event(chain,'Network.responseReceived',{requestId:id,type,response:{url,status,mimeType:mime,headers:{'Content-Type':mime}}});
  x.wire.event(chain,failure?'Network.loadingFailed':'Network.loadingFinished',{requestId:id,...(failure?{errorText:failure,canceled:true}:{encodedDataLength:body.length})});
- return{id:0,url,method:'GET',requestType:type.toLowerCase(),seen:true,routed:true,kind:'source',path:'/asset.bin',
+ const row=x.observer.attempts.rowFor({url:()=>url,method:()=> 'GET',resourceType:()=>type.toLowerCase()});
+ return Object.assign(row,{url,method:'GET',requestType:type.toLowerCase(),seen:true,routed:true,kind:'source',path:'/asset.bin',
   fulfilledSha256:sha(body),fulfilledBytes:body.length,pwResponse:{status,contentType:mime},
   pwTerminals:[{state:failure?'failed':'finished',atHostMs:performance.now(),duringClose:false,...(failure?{errorText:failure}:{})}],
-  ...(failure?{transportFailure:failure}:{})};
+  ...(failure?{transportFailure:failure}:{})});
 }
 async function closedObserver(x,rows){await x.observer.drain(rows);x.observer.beginClose();x.wire.emit('close');return x.observer.finishClose(rows);}
 
@@ -141,11 +149,11 @@ test('observer configures page and recursively paused worker sessions before eac
  assert.equal(x.wire.commands.some(c=>c.chain.join('/')==='w'&&c.method==='Runtime.runIfWaitingForDebugger'),false);
  x.wire.release();await turn();x.wire.attach(['w'],'nested','TN');await turn();
  for(const chain of ['w','w/nested'])assert.deepEqual(x.wire.commands.filter(c=>c.chain.join('/')===chain&&c.method!=='Target.sendMessageToTarget').map(c=>c.method),
-  ['Network.enable','Target.setAutoAttach','Runtime.runIfWaitingForDebugger']);
+  ['Network.enable','Target.setAutoAttach','Debugger.enable','Runtime.runIfWaitingForDebugger','Debugger.getScriptSource','Debugger.disable']);
  const row=observedRequest(x,{chain:['w']});const receipt=await closedObserver(x,[row]);
  assert.equal(receipt.complete,true);assert.equal(receipt.nativeStartupPerformance,false);
- assert.equal(receipt.requests[0].sessionKey,'page/w');assert.equal(receipt.requests[0].targetId,'TW');
- assert.equal(receipt.requests[0].responseSha256,sha(x.sources.get('/asset.bin').body));
+ const received=receipt.requests.find(r=>r.kind==='source');assert.equal(received.sessionKey,'page/w');assert.equal(received.targetId,'TW');
+ assert.equal(received.responseSha256,sha(x.sources.get('/asset.bin').body));
  assert.equal(row.auxiliary.sessionKey,'page/w');assert.equal(row.verified,true);
 });
 test('outer send success without exact inner acknowledgement never resumes a worker',async()=>{
@@ -189,7 +197,7 @@ test('late, wrong-type, duplicate and excessive-depth worker attachments fail cl
 test('large original binary is received on its worker session without using fulfillment bytes',async()=>{
  const body=Buffer.alloc(20_137_935,97),x=await observerCase(observedSource(body),performance.now()+10000);x.wire.attach();await turn();
  const row=observedRequest(x,{chain:['w'],body});const r=await closedObserver(x,[row]);
- assert.equal(r.receivedBytes,20_137_935);assert.equal(r.requests[0].bytes,20_137_935);assert.equal(row.response.responseSha256,sha(body));
+ assert.equal(r.byteCounts.http,20_137_935);assert.equal(r.receivedBytes,20_137_935+Buffer.byteLength(MOON_SCRIPT));assert.equal(r.requests.find(r=>r.kind==='source').bytes,20_137_935);assert.equal(row.response.responseSha256,sha(body));
 });
 test('actual response bytes, status and MIME cannot be rescued by correct fulfillment',async()=>{
  for(const mode of ['body','mime','status','eviction']){
@@ -290,7 +298,7 @@ test('actual proxy callback refuses unexpected destinations immediately',()=>{
 test('duplicate URL in either population, orphan and cross-worker duplicate are refused',async()=>{
  for(const mode of ['pw-duplicate','aux-duplicate','orphan','cross-worker']){
   const x=await observerCase();const row=observedRequest(x);let rows=[row];
-  if(mode==='pw-duplicate')rows.push({...row,id:1});
+  if(mode==='pw-duplicate')rows.push(Object.assign(x.observer.attempts.rowFor(pwRequest()),{...row,id:1}));
   if(mode==='orphan')rows=[];
   if(mode==='aux-duplicate')observedRequest(x,{id:'R2'});
   if(mode==='cross-worker'){x.wire.attach();await turn();observedRequest(x,{chain:['w'],id:'R2'});}
@@ -326,8 +334,9 @@ test('received body decoder rejects noncanonical base64, encoded overflow and ag
 test('observer refuses an incompatible source or attempt population before allocating body buffers',async()=>{
  const sources=observedSource();sources.get('/asset.bin').bytes=33554433;
  assert.throws(()=>call('createResponseObserver',{session:new CdpWire(),sources,deadline:performance.now()+1000}),/source|body|bound/);
- const many=new Map(Array.from({length:512},(_,i)=>['/a'+i,{path:'a'+i,role:'asset',bytes:0,mime:'text/plain',sha256:sha(Buffer.alloc(0)),body:Buffer.alloc(0)}]));
- const x=await observerCase(many);for(let i=0;i<=512;i++)x.wire.event([],'Network.requestWillBeSent',{requestId:'R'+i,type:'Fetch',request:{url:ORIGIN+'/a'+i,method:'GET'}});
+ const many=new Map(Array.from({length:510},(_,i)=>['/a'+i,{path:'a'+i,role:'asset',bytes:0,mime:'text/plain',sha256:sha(Buffer.alloc(0)),body:Buffer.alloc(0)}]));
+ for(const key of ['/index.html','/real-sky/native-sky.js'])many.set(key,localSources().get(key));
+ const x=await observerCase(many),paths=[...many.keys()];for(let i=0;i<=512;i++)x.wire.event([],'Network.requestWillBeSent',{requestId:'R'+i,type:'Fetch',request:{url:ORIGIN+(paths[i]??'/overflow'),method:'GET'}});
  await assert.rejects(x.observer.drain([]),/attempt|bound/);x.observer.beginClose();x.wire.emit('close');await assert.rejects(x.observer.finishClose([]));
 });
 test('late requests during ordered close remain visible and prevent positive terminal receiving',async()=>{
@@ -353,4 +362,179 @@ test('driver-accepted scene fragments resolve Celsius through the actual product
   const resolved=context.SalahConfig.resolve(plan.scenario.hash);assert.equal(resolved.mode,'hardcoded');assert.equal(resolved.needsDetect,false);
   for(const key of ['lat','lon','tz','method','units'])assert.equal(resolved.cfg[key],plan.scenario.config[key],key);
  }
+});
+
+// Local-resource controls use actual observer callbacks; only the CDP wire is
+// replaced. A payload/event receipt deliberately does not claim PNG decoding.
+const SKY_SCRIPT='self.onmessage=()=>1;',MOON_SCRIPT='self.onmessage=()=>2;';
+const STATIC_A='data:image/png;base64,YQ==',STATIC_B='data:image/png;base64,Yg==';
+function localSources(){
+ const values=[['/asset.bin','actual selected bytes','application/octet-stream'],
+  ['/index.html','const MOON_ALBEDO='+JSON.stringify(STATIC_A)+';\nconst MOON_NORMAL='+JSON.stringify(STATIC_B)+';\nwindow.SalahMoonRuntime?.installWorkerSource('+JSON.stringify(MOON_SCRIPT)+');','text/html'],
+  ['/real-sky/native-sky.js','startNativeSkyAssets(pack=>startNativeSky(pack,'+JSON.stringify(SKY_SCRIPT)+',physical));','text/javascript']];
+ return new Map(values.map(([p,text,mime])=>{const body=Buffer.from(text);return[p,{path:p.slice(1),role:'asset',mime,bytes:body.length,sha256:sha(body),body}];}));
+}
+const BLOB='blob:'+ORIGIN+'/00000000-0000-4000-8000-000000000001';
+class LocalWire extends CdpWire{
+ constructor(){super();this.scripts=new Map();}
+ result(chain,method,params){if(method==='Debugger.getScriptSource'){
+   const value=this.scripts.get(chain.join('/')+':'+params.scriptId);assert.notEqual(value,undefined,'wire entry source supplied');return{scriptSource:value};}
+  return super.result(chain,method,params);}
+ worker(parent,sid,target,url=BLOB){this.event(parent,'Target.attachedToTarget',{sessionId:sid,targetInfo:{targetId:target,type:'worker',url},waitingForDebugger:true});}
+ parse(chain,source=MOON_SCRIPT,url=BLOB,id='entry'){this.scripts.set(chain.join('/')+':'+id,source);
+  this.event(chain,'Debugger.scriptParsed',{scriptId:id,url,startLine:0,startColumn:0,endLine:0,endColumn:source.length,executionContextId:1,
+   hash:'0'.repeat(64),isLiveEdit:false,isModule:false,scriptLanguage:'JavaScript',length:source.length});}
+ local(chain,id,url,type='Image',mime='image/png',method='GET'){
+  this.event(chain,'Network.requestWillBeSent',{requestId:id,loaderId:'L0',type,request:{url,method}});
+  this.event(chain,'Network.responseReceived',{requestId:id,type,response:{url,status:200,mimeType:mime,headers:{'Content-Type':mime}}});
+  this.event(chain,'Network.loadingFinished',{requestId:id,encodedDataLength:0});
+ }
+}
+async function localCase({clock,deadline}={}){
+ const sources=localSources(),wire=new LocalWire(),ledger=call('createRequestLedger',new Set(sources.keys()));
+ const options={session:wire,sources,deadline:deadline??(clock?10000:performance.now()+2000),ledger,...(clock?{now:clock}:{})};
+ const observer=call('createResponseObserver',options);await observer.start();return{wire,observer,sources,ledger};
+}
+test('local-resource data PNG beyond the HTTP URL cap is received without a PW counterpart',async()=>{
+ const x=await localCase(),url='data:image/png;base64,'+Buffer.alloc(10000,97).toString('base64');x.wire.local([],'D1',url);
+ const r=await closedObserver(x,[]);assert.equal(r.complete,true);assert.equal(r.requests[0].kind,'local-data-png');
+ assert.equal(r.requests[0].urlIdentity.sha256,sha(url));assert.equal(r.requests[0].payloadSha256,sha(Buffer.alloc(10000,97)));
+ assert.equal(r.byteCounts.png,10000);assert.equal(r.joinedCount,0);assert.equal(r.localCounts.png,1);
+ assert.equal(JSON.stringify(r).includes(url),false);assert.equal(r.requests[0].url,undefined);
+});
+test('local-resource invalid URL retains compact original identity through response and completion',async()=>{
+ const x=await localCase(),url='data:text/html;base64,'+'YQ=='.repeat(3000);x.wire.local([],'bad',url);
+ await assert.rejects(x.observer.drain([]));const r=x.observer.receipt;
+ assert.equal(r.requests.length,1);assert.equal(r.requests[0].requestId,'bad');assert.equal(r.requests[0].urlIdentity.length,url.length);
+ assert.equal(JSON.stringify(r).includes(url),false);assert.equal(r.errors.some(e=>/without same-session request/.test(e.message)),false);
+ x.observer.beginClose();x.wire.emit('close');await assert.rejects(x.observer.finishClose([]));
+});
+test('local-resource four same-URL workers have exact sources and an owner-group load census',async()=>{
+ const x=await localCase();x.wire.worker([],'moon','TM');await turn();x.wire.parse(['moon']);x.wire.local([],'BM',BLOB,'Script','text/javascript');await turn();
+ const nested=BLOB.replace(/1$/,'2');
+ for(let i=0;i<4;i++){x.wire.worker(['moon'],'n'+i,'TN'+i,nested);await turn();x.wire.parse(['moon','n'+i],MOON_SCRIPT,nested);x.wire.local(['moon'],'BN'+i,nested,'Script','text/javascript');}
+ const r=await closedObserver(x,[]);assert.equal(r.complete,true);
+ assert.equal(r.sessions.filter(s=>s.entrySource?.sha256===sha(MOON_SCRIPT)).length,5);
+ const g=r.workerGroups.find(g=>g.ownerSessionKey==='page/moon');assert.equal(g.mode,'parent-group');assert.equal(g.targetKeys.length,4);assert.equal(g.requestKeys.length,4);
+ assert.equal(r.byteCounts.scripts,Buffer.byteLength(MOON_SCRIPT)*5);
+ for(const s of r.sessions.filter(s=>s.depth))assert.ok(s.debuggerEnabledAt<=s.resumeSentAt&&s.entrySource.receivedHostMs<=s.debuggerDisabledAt);
+ assert.equal(JSON.stringify(r).includes(BLOB),false);
+});
+test('local-resource source catalogue is extracted from exact owner anchors, not observed scripts',()=>{
+ const sources=localSources(),c=call('extractLocalCatalogue',sources);
+ assert.equal(c.workers.sky.sha256,sha(SKY_SCRIPT));assert.equal(c.workers.moon.sha256,sha(MOON_SCRIPT));
+ assert.equal(c.workers.sky.ownerSha256,sources.get('/real-sky/native-sky.js').sha256);
+ for(const mode of ['missing','duplicate']){
+  const broken=localSources(),f=broken.get('/real-sky/native-sky.js');f.body=Buffer.from(mode==='missing'?'none':f.body.toString()+f.body.toString());f.bytes=f.body.length;f.sha256=sha(f.body);
+  assert.throws(()=>call('extractLocalCatalogue',broken),/anchor/);
+ }
+});
+test('local-resource missing entry parse expires at the single navigation readiness cutoff',async()=>{
+ let time=0;const x=await localCase({clock:()=>time});x.observer.beginReadiness(100);x.wire.worker([],'moon','TM');await turn();
+ time=100;await assert.rejects(x.observer.drain([]),/readiness/);
+ assert.equal(x.observer.receipt.readiness.startedHostMs,0);assert.equal(x.observer.receipt.readiness.deadlineHostMs,100);
+ assert.throws(()=>x.observer.beginReadiness(100),/already|once/);
+ x.observer.beginClose();x.wire.emit('close');await assert.rejects(x.observer.finishClose([]));
+});
+test('local-resource source command already pending at navigation return cannot outlive readiness',async()=>{
+ let time=0;const x=await localCase({clock:()=>time});x.wire.worker([],'moon','TM');await turn();
+ x.wire.holds.add('moon:Debugger.getScriptSource');x.wire.parse(['moon']);await turn();
+ x.observer.beginReadiness(100);time=101;x.wire.release();await turn();
+ await assert.rejects(x.observer.drain([]),/readiness|deadline|late/);
+ const command=x.observer.receipt.commands.find(c=>c.method==='Debugger.getScriptSource');assert.equal(command.status,'error');assert.equal(command.replyObservedHostMs,101);
+ x.observer.beginClose();x.wire.emit('close');await assert.rejects(x.observer.finishClose([]));
+});
+test('local-resource 512 observation budget includes repeated PNGs and raw proxy attempts',async()=>{
+ const x=await localCase();for(let i=0;i<511;i++)x.ledger.recordProxy('CONNECT','fonts.googleapis.com:443');
+ x.wire.local([],'D1',STATIC_A);await x.observer.drain([]);x.ledger.assertHealthy();assert.equal(x.ledger.receipt.totalCount,512);
+ x.wire.local([],'D2',STATIC_A);await assert.rejects(x.observer.drain([]),/attempt|bound/);
+ assert.equal(x.ledger.receipt.totalCount,513);assert.equal(x.ledger.receipt.overflow,true);
+ x.observer.beginClose();x.wire.emit('close');await assert.rejects(x.observer.finishClose([]));
+});
+
+test('local-resource edge expired request retains length but does not hash or decode its payload',async()=>{
+ let time=0;const x=await localCase({clock:()=>time});x.observer.beginReadiness(100);time=101;
+ x.wire.local([],'expired',STATIC_A);await assert.rejects(x.observer.drain([]),/readiness/);
+ const row=x.observer.receipt.requests[0];assert.equal(row.urlIdentity.length,STATIC_A.length);
+ assert.equal(row.urlIdentity.hashOmitted,true);assert.equal(row.urlIdentity.sha256,null);assert.equal(row.payloadSha256,undefined);
+ x.observer.beginClose();x.wire.emit('close');await assert.rejects(x.observer.finishClose([]));
+});
+test('local-resource edge retains the actual compact response URL join independently',async()=>{
+ const x=await localCase();x.wire.local([],'D',STATIC_A);await x.observer.drain([]);
+ const row=x.observer.receipt.requests[0];assert.deepEqual(row.responseUrlIdentity,row.urlIdentity);await closedObserver(x,[]);
+});
+test('local-resource edge nested source may arrive before its parent source receipt without inventing ownership',async()=>{
+ const x=await localCase();x.wire.worker([],'moon','TM');await turn();
+ x.wire.holds.add('moon:Debugger.getScriptSource');x.wire.parse(['moon']);x.wire.local([],'BM',BLOB,'Script','text/javascript');await turn();
+ const nested=BLOB.replace(/1$/,'2');x.wire.worker(['moon'],'n','TN',nested);await turn();
+ x.wire.parse(['moon','n'],MOON_SCRIPT,nested);x.wire.local(['moon'],'BN',nested,'Script','text/javascript');await turn();
+ x.wire.release();await turn();const r=await closedObserver(x,[]);
+ assert.equal(r.complete,true);assert.equal(r.sessions.find(s=>s.key==='page/moon/n').entrySource.role,'moon');
+});
+test('local-resource edge malformed PNG classes retain refusal and never satisfy an HTTP source row',async()=>{
+ for(const edit of [x=>x.wire.local([],'D',STATIC_A,'Script'),x=>x.wire.local([],'D',STATIC_A,'Image','text/plain'),
+  x=>x.wire.local([],'D','data:image/png;base64,YR=='),x=>x.wire.local([],'D','data:text/html;base64,YQ=='),
+  x=>x.wire.local([],'D',STATIC_A,'Image','image/png','POST')]){
+  const x=await localCase();edit(x);await assert.rejects(x.observer.drain([]));
+  assert.equal(x.observer.receipt.requests.length,1);assert.equal(x.observer.responses.size,0);
+  x.observer.beginClose();x.wire.emit('close');await assert.rejects(x.observer.finishClose([]));
+ }
+});
+test('local-resource edge missing duplicate failed and late PNG terminals refuse complete admission',async()=>{
+ for(const mode of ['missing','duplicate','failed','late']){
+  const x=await localCase();
+  if(mode==='missing')x.wire.event([],'Network.requestWillBeSent',{requestId:'D',type:'Image',request:{url:STATIC_A,method:'GET'}});
+  else{x.wire.local([],'D',STATIC_A);if(mode==='late')x.observer.beginClose();
+   x.wire.event([],mode==='failed'?'Network.loadingFailed':'Network.loadingFinished',{requestId:'D',errorText:'net::ERR_FAILED'});}
+  x.observer.beginClose();x.wire.emit('close');await assert.rejects(x.observer.finishClose([]),/completion|incomplete|orphan|terminal|late|detached/);
+ }
+});
+test('local-resource edge wrong entry bytes and duplicate entry parse refuse the exact target',async()=>{
+ for(const mode of ['bytes','duplicate']){
+  const x=await localCase();x.wire.worker([],'moon','TM');await turn();x.wire.parse(['moon'],mode==='bytes'?'unlisted executable':MOON_SCRIPT);
+  if(mode==='duplicate')x.wire.parse(['moon']);await turn();await assert.rejects(x.observer.drain([]),/source identity|duplicate/);
+  x.observer.beginClose();x.wire.emit('close');await assert.rejects(x.observer.finishClose([]));
+ }
+});
+test('local-resource edge optional PW blob terminals require a complete owner group',async()=>{
+ for(const missing of [false,true]){
+  const x=await localCase();x.wire.worker([],'moon','TM');await turn();x.wire.parse(['moon']);x.wire.local([],'BM',BLOB,'Script','text/javascript');await turn();
+  const row=x.ledger.rowFor({url:()=>BLOB,method:()=> 'GET',resourceType:()=> 'script'});
+  Object.assign(row,{seen:true,pwResponse:{status:200,contentType:'text/javascript'},pwTerminals:missing?[]:[{state:'finished',duringClose:false,atHostMs:performance.now()}]});
+  if(missing){x.observer.beginClose();x.wire.emit('close');await assert.rejects(x.observer.finishClose([row]),/incomplete|terminal|orphan/);}
+  else{const r=await closedObserver(x,[row]);assert.equal(r.complete,true);assert.deepEqual(r.workerGroups[0].pwIds,[0]);assert.equal(x.ledger.receipt.totalCount,2);}
+ }
+});
+test('local-resource edge catalogue reads actual generated product anchors',()=>{
+ const sources=new Map(['/index.html','/real-sky/native-sky.js'].map(p=>{const body=fs.readFileSync(path.resolve(__dirname,'..'+p));
+  return[p,{path:p.slice(1),body,bytes:body.length,sha256:sha(body),role:'asset',mime:p.endsWith('.html')?'text/html':'text/javascript'}];}));
+ const c=call('extractLocalCatalogue',sources);assert.ok(c.workers.sky.bytes>10000&&c.workers.sky.bytes<=262144);
+ assert.ok(c.workers.moon.bytes>10000&&c.workers.moon.bytes<=262144);assert.equal(c.png.length,2);
+ const f=sources.get('/index.html');f.body=Buffer.from(f.body.toString().replace('window.SalahMoonRuntime?.installWorkerSource(','window.unlisted('));f.bytes=f.body.length;f.sha256=sha(f.body);
+ assert.throws(()=>call('extractLocalCatalogue',sources),/anchor/);
+});
+test('local-resource bound all-auxiliary overflow still counts the 513th local observation',async()=>{
+ const x=await localCase();for(let i=0;i<512;i++)x.wire.local([],'D'+i,STATIC_A);
+ await x.observer.drain([]);assert.equal(x.ledger.receipt.totalCount,512);
+ x.wire.local([],'overflow',STATIC_A);await assert.rejects(x.observer.drain([]),/attempt|bound/);
+ assert.equal(x.ledger.receipt.totalCount,513);assert.equal(x.ledger.receipt.overflow,true);
+ assert.equal(x.observer.receipt.overflowRequests.count,1);assert.equal(x.observer.receipt.overflowRequests.first.requestId,'overflow');
+ assert.equal(x.observer.receipt.requests.length,512);
+ x.observer.beginClose();x.wire.emit('close');await assert.rejects(x.observer.finishClose([]));
+});
+test('local-resource bound one blob owner group cannot claim two different executable sources',async()=>{
+ const x=await localCase();
+ for(const [sid,target,source]of [['moon','TM',MOON_SCRIPT],['sky','TS',SKY_SCRIPT]]){
+  x.wire.worker([],sid,target);await turn();x.wire.parse([sid],source);x.wire.local([],'B'+sid,BLOB,'Script','text/javascript');await turn();
+ }
+ await assert.rejects(closedObserver(x,[]),/group.*source|source.*group/);
+ x.observer.beginClose();x.wire.emit('close');await assert.rejects(x.observer.finishClose([]));
+});
+test('local-resource bound repeated payloads debit the complete 256 MiB budget before another decode',async()=>{
+ const x=await localCase({deadline:performance.now()+30000}),url='data:image/png;base64,'+Buffer.alloc(2*1024*1024,97).toString('base64');
+ for(let i=0;i<128;i++)x.wire.local([],'D'+i,url);
+ await x.observer.drain([]);assert.equal(x.observer.receipt.byteCounts.png,268435456);
+ x.wire.local([],'overflow',STATIC_A);await assert.rejects(x.observer.drain([]),/aggregate.*bound/);
+ assert.equal(x.observer.receipt.requests.at(-1).payloadSha256,undefined);assert.equal(x.observer.receipt.receivedBytes,268435456);
+ x.observer.beginClose();x.wire.emit('close');await assert.rejects(x.observer.finishClose([]));
 });

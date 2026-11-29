@@ -14,6 +14,7 @@ No browser execution or native/perceptual qualification is implied by source tes
 """
 from __future__ import annotations
 import argparse
+import base64
 import hashlib
 import importlib.util
 import json
@@ -33,7 +34,8 @@ PNG_DECODER_SHA='9d8209913ff7b4fdeb0aed737932391c0b215645017a693acb4222917036e56
 OBSERVER_BOUNDS={'attempts':512,'bodyBytes':33554432,'totalBytes':268435456,'commands':2048,
  'directWorkers':2,'nestedWorkers':4,'maxDepth':2,'setupMs':5000,'bodyMs':30000,
  'pageResource':33554432,'pageTotal':67108864,'workerResource':67108864,'workerTotal':100663296,
- 'nestedResource':1048576,'nestedTotal':1048576,'aggregateBuffers':272629760,'errors':128,'errorChars':4096}
+ 'nestedResource':1048576,'nestedTotal':1048576,'aggregateBuffers':272629760,'errors':128,'errorChars':4096,
+ 'pngBytes':5242880,'pngUrlChars':6990530,'blobUrlChars':256,'scriptBytes':262144,'debuggerCache':262144,'parseEvents':64}
 
 def digest(path):
     h=hashlib.sha256()
@@ -104,7 +106,40 @@ def package_inventory(playwright_root,core_root):
             lines.append(label+'/'+p.relative_to(root).as_posix()+'\0'+str(row['bytes'])+'\0'+row['sha256']+'\n')
     return hashlib.sha256(''.join(lines).encode()).hexdigest(),rows
 
-def validate_observer(raw,source_snapshot):
+LOCAL_ANCHORS={
+    'sky':('/real-sky/native-sky.js','startNativeSkyAssets(pack=>startNativeSky(pack,'),
+    'moon':('/index.html','window.SalahMoonRuntime?.installWorkerSource('),
+    'albedo':('/index.html','const MOON_ALBEDO='),
+    'normal':('/index.html','const MOON_NORMAL='),
+}
+
+def extract_local_catalogue(root,source_snapshot):
+    """Prospective pinned-owner extraction; no JS execution or observed fitting."""
+    sources={f['path']:f for f in source_snapshot};workers={};png=[]
+    for role,(owner,anchor) in LOCAL_ANCHORS.items():
+        f=sources.get(owner[1:])
+        if not f or f.get('role')!='asset':raise ValueError('local source owner missing')
+        b=(root/owner[1:]).read_bytes()
+        if len(b)!=f['bytes'] or hashlib.sha256(b).hexdigest()!=f['sha256']:raise ValueError('local source owner identity')
+        text=b.decode('utf8')
+        if text.count(anchor)!=1:raise ValueError('local source anchor population')
+        value,_=json.JSONDecoder().raw_decode(text.split(anchor,1)[1].lstrip())
+        if not isinstance(value,str):raise ValueError('local source anchor string')
+        source={'ownerPath':owner,'ownerSha256':f['sha256'],'anchor':anchor}
+        if role in ('sky','moon'):
+            raw=value.encode('utf8')
+            if not 0<len(raw)<=262144 or re.search(r'[#@]\s*sourceURL\s*=',value):raise ValueError('worker entry source bound/sourceURL')
+            workers[role]={**source,'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest()}
+        else:
+            prefix='data:image/png;base64,'
+            if not value.startswith(prefix) or len(value)>6990530:raise ValueError('local PNG catalogue URL')
+            encoded=value[len(prefix):];raw=base64.b64decode(encoded,validate=True)
+            if not 0<len(raw)<=5242880 or base64.b64encode(raw).decode()!=encoded:raise ValueError('local PNG catalogue base64')
+            png.append({'role':role,**source,'urlIdentity':{'scheme':'data','length':len(value),'sha256':hashlib.sha256(value.encode()).hexdigest(),
+                'hashOmitted':False,'preview':'data:[payload redacted]'},'payloadBytes':len(raw),'payloadSha256':hashlib.sha256(raw).hexdigest()})
+    return {'schema':'salah-r0035-local-catalogue/1','workers':workers,'png':png}
+
+def validate_observer(raw,source_snapshot,local_catalogue=None,readiness_ms=None):
     """Receive pinned-driver custody and joins, not an independent body acquisition."""
     def need(ok,why):
         if not ok:raise ValueError('observer '+why)
@@ -114,25 +149,70 @@ def validate_observer(raw,source_snapshot):
     def sha(value):return isinstance(value,str) and re.fullmatch('[a-f0-9]{64}',value) is not None
     try:
         obs=raw.get('observer');need(isinstance(obs,dict),'receipt required')
-        need(obs.get('schema')=='salah-r0035-response-observer/1' and obs.get('transport')=='public-page-cdp-nonflat/1','schema/transport')
+        need(obs.get('schema')=='salah-r0035-response-observer/2' and obs.get('transport')=='public-page-cdp-nonflat/1','schema/transport')
         need(obs.get('bounds')==OBSERVER_BOUNDS,'declared bounds')
         need(all(obs.get(k) is True for k in ('ready','complete','closed')) and obs.get('nativeStartupPerformance') is False
              and obs.get('diagnosticTruncated') is False and obs.get('errors')==[],'terminal evidence')
         need(not any(re.search('error|failure',k,re.I) for k in obs if k!='errors'),'error/failure field')
-        need(all(type(obs.get(k)) is int and obs[k]==0 for k in ('pendingCommands','pendingBodies','pendingSetups')),'pending census')
+        need(all(type(obs.get(k)) is int and obs[k]==0 for k in ('pendingCommands','pendingBodies','pendingSetups','pendingSources')),'pending census')
         need(ordered(obs.get('startedHostMs'),obs.get('readyHostMs'),obs.get('closingHostMs'),obs.get('closedHostMs'))
              and obs['closedHostMs']-obs['startedHostMs']<=300000,'whole deadline/timings')
         population=obs.get('sessions');commands=obs.get('commands');requests=obs.get('requests');pw=raw.get('requests')
         need(isinstance(population,list) and 1<=len(population)<=7,'session population')
         need(isinstance(commands,list) and 3<=len(commands)<=2048,'command population')
-        need(isinstance(requests,list) and isinstance(pw,list) and 2<=len(requests)==len(pw)<=512,'request populations')
-        need(type(obs.get('joinedCount')) is int and obs['joinedCount']==len(requests),'joined census')
+        need(isinstance(requests,list) and isinstance(pw,list) and 2<=len(requests)<=512 and 2<=len(pw)<=512,'request populations')
+        local_requests=[r for r in requests if isinstance(r,dict) and r.get('kind') in ('local-data-png','local-blob-worker')]
+        http_requests=[r for r in requests if r not in local_requests]
+        local_pw=[r for r in pw if isinstance(r,dict) and r.get('kind')=='local-blob-worker']
+        need(type(obs.get('joinedCount')) is int and obs['joinedCount']==len(http_requests)==len(pw)-len(local_pw),'HTTP joined census')
+        need(obs.get('localCounts')=={'png':sum(r.get('kind')=='local-data-png' for r in local_requests),
+             'blob':sum(r.get('kind')=='local-blob-worker' for r in local_requests),'rejected':0,'unclassified':0},'local classification census')
+        need(obs.get('eventCounts')=={'requests':len(requests),'responses':len(requests),'terminals':len(requests)}
+             and obs.get('overflowRequests')=={'count':0,'first':None},'complete auxiliary event/overflow census')
+        need(finite(obs.get('deadlineHostMs')) and obs['closedHostMs']<obs['deadlineHostMs']
+             and 0<obs['deadlineHostMs']-obs['startedHostMs']<=300000,'whole deadline')
+        window=obs.get('readiness')
+        need(isinstance(window,dict) and set(window)=={'navigationReturnedHostMs','startedHostMs','deadlineHostMs','positiveHostMs'}
+             and type(readiness_ms) in (int,float) and 100<=readiness_ms<=120000,'readiness declaration')
+        need(window['navigationReturnedHostMs']==window['startedHostMs']
+             and ordered(obs['readyHostMs'],window['startedHostMs'],window['positiveHostMs'],obs['closingHostMs'])
+             and window['deadlineHostMs']==min(obs['deadlineHostMs'],window['startedHostMs']+readiness_ms)
+             and window['positiveHostMs']<window['deadlineHostMs'],'single readiness cutoff/order')
+        need(isinstance(local_catalogue,dict) and local_catalogue.get('schema')=='salah-r0035-local-catalogue/1'
+             and obs.get('catalogue')==local_catalogue,'predeclared local source catalogue')
+        need(isinstance(source_snapshot,list),'source snapshot required');sources={f['path']:f for f in source_snapshot}
+        need(len(sources)==len(source_snapshot),'source snapshot unique')
+        need(set(local_catalogue.get('workers',{}))=={'sky','moon'} and len(local_catalogue.get('png',[]))==2,'local catalogue population')
+        for role,entry in list(local_catalogue['workers'].items())+[(v.get('role'),v) for v in local_catalogue['png']]:
+            need(role in LOCAL_ANCHORS,'catalogue role');owner,anchor=LOCAL_ANCHORS[role];f=sources.get(owner[1:])
+            need(f and f.get('role')=='asset' and entry.get('ownerPath')==owner and entry.get('ownerSha256')==f['sha256']
+                 and entry.get('anchor')==anchor,'catalogue pinned source owner')
+            if role in ('sky','moon'):need(type(entry.get('bytes')) is int and 0<entry['bytes']<=262144 and sha(entry.get('sha256')),'catalogue script bytes/hash')
+        def local_identity(value,scheme):
+            need(isinstance(value,dict) and set(value)=={'scheme','length','sha256','hashOmitted','preview'}
+                 and value.get('scheme')==scheme and value.get('hashOmitted') is False and sha(value.get('sha256')),'compact local URL identity')
+            need(type(value.get('length')) is int and (value['length']==64 if scheme=='blob' else 22<value['length']<=6990530)
+                 and value.get('preview')==('blob:[identifier redacted]' if scheme=='blob' else 'data:[payload redacted]'),'local URL bound/preview')
+        for v in local_catalogue['png']:
+            local_identity(v.get('urlIdentity'),'data')
+            need(type(v.get('payloadBytes')) is int and 0<v['payloadBytes']<=5242880 and sha(v.get('payloadSha256'))
+                 and v['urlIdentity']['length']==22+4*((v['payloadBytes']+2)//3),'catalogue PNG payload identity')
+        def no_raw_local(value):
+            if isinstance(value,str):
+                need(not re.search(r'(?:data|blob):',value) or value in ('data:[payload redacted]','blob:[identifier redacted]'),'full local URL retained')
+            elif isinstance(value,dict):
+                for v in value.values():no_raw_local(v)
+            elif isinstance(value,list):
+                for v in value:no_raw_local(v)
+        no_raw_local(obs);no_raw_local(pw)
         ledger=raw.get('attemptLedger');proxy=raw.get('proxyBlocked')
-        need(isinstance(ledger,dict) and ledger.get('schema')=='salah-r0035-attempt-ledger/1','attempt ledger required')
+        need(isinstance(ledger,dict) and ledger.get('schema')=='salah-r0035-attempt-ledger/2','attempt ledger required')
         need(ledger.get('limit')==512 and ledger.get('methodChars')==32 and ledger.get('urlChars')==8192,'attempt bounds')
         need(ledger.get('overflow') is False and ledger.get('truncated') is False and ledger.get('errors')==[],'attempt overflow/truncation/error')
         need(isinstance(proxy,list) and len(proxy)<=512,'attempt proxy population')
-        counts={'pwCount':len(pw),'proxyCount':len(proxy),'proxyRetained':len(proxy),'totalCount':len(pw)+len(proxy)}
+        counts={'pwCount':len(pw),'pwHttpCount':len(pw)-len(local_pw),'pwLocalCount':len(local_pw),'auxiliaryLocalCount':len(local_requests),
+                'proxyCount':len(proxy),'proxyRetained':len(proxy),'totalCount':len(pw)+len(proxy)+len(local_requests)}
+        need(ledger.get('budgetScope')=='conservative-observations; HTTP auxiliary counterparts excluded','attempt budget scope')
         need(all(type(ledger.get(k)) is int and ledger[k]==v for k,v in counts.items()) and ledger['totalCount']<=512,'attempt total/count census')
         for attempt in proxy:
             need(isinstance(attempt,dict) and set(attempt)=={'method','url','kind'},'attempt proxy record')
@@ -162,35 +242,52 @@ def validate_observer(raw,source_snapshot):
             sessions[s['key']]=s;targets.add(s['targetId'])
         need('page' in sessions and sum(s['depth']==1 for s in population)<=2 and sum(s['depth']==2 for s in population)<=4
              and aggregate<=272629760,'target/buffer census')
-        ids=set();methods={'Target.getTargetInfo','Network.enable','Target.setAutoAttach','Runtime.runIfWaitingForDebugger','Target.sendMessageToTarget','Network.getResponseBody'}
+        ids=set();methods={'Target.getTargetInfo','Network.enable','Target.setAutoAttach','Runtime.runIfWaitingForDebugger','Target.sendMessageToTarget','Network.getResponseBody','Debugger.enable','Debugger.getScriptSource','Debugger.disable'}
         for c in commands:
             need(isinstance(c,dict) and type(c.get('id')) is int and c['id']>0 and c['id'] not in ids and c.get('sessionKey') in sessions,'command identity');ids.add(c['id'])
             need(c.get('method') in methods and c.get('status')=='ack' and not any(k in c for k in ('message','error','failure','lateAcknowledgement')),'inner command acknowledgement')
             need(ordered(obs['startedHostMs'],c.get('startedHostMs'),c.get('finishedHostMs'),obs['closingHostMs'])
-                 and ordered(c['finishedHostMs'],c.get('deadlineHostMs')),'command deadline/timing')
+                 and ordered(c['finishedHostMs'],c.get('acknowledgedHostMs')) and c['acknowledgedHostMs']<c.get('deadlineHostMs',0),'command deadline/timing')
             limit=30000 if c['method']=='Network.getResponseBody' else 5000
             need(0<c['deadlineHostMs']-c['startedHostMs']<=limit+0.000001,'command deadline bound')
         def exactly(key,method,request_id=None):
             hits=[c for c in commands if c['sessionKey']==key and c['method']==method and (request_id is None or c.get('requestId')==request_id)]
             need(len(hits)==1,'required exact command '+method);return hits[0]
+        command_by_id={c['id']:c for c in commands}
+        for c in commands:
+            session=sessions[c['sessionKey']]
+            if session['depth']:
+                outer=command_by_id.get(c.get('outerCommandId'))
+                need(outer and outer['method']=='Target.sendMessageToTarget' and outer['sessionKey']==session['parentKey']
+                     and outer.get('childSessionId')==session['sessionId'] and outer.get('innerCommandId')==c['id']
+                     and outer.get('innerMethod')==c['method'] and outer['acknowledgedHostMs']<=c['acknowledgedHostMs'],'exact outer/inner acknowledgement chain')
+            else:need('outerCommandId' not in c,'root command has outer identity')
+            if c['method']=='Target.sendMessageToTarget':
+                child=command_by_id.get(c.get('innerCommandId'))
+                need(child and child.get('outerCommandId')==c['id'],'orphan outer command')
+            if c['method']=='Debugger.getScriptSource':
+                need(c['acknowledgedHostMs']<min(c['startedHostMs']+5000,obs['deadlineHostMs'],window['deadlineHostMs']),'source/readiness command deadline')
+            if window['startedHostMs']<=c['startedHostMs']<=window['positiveHostMs']:
+                need(c['acknowledgedHostMs']<window['deadlineHostMs'],'initial drain command readiness cutoff')
         info=exactly('page','Target.getTargetInfo')
         for s in population:
             network=exactly(s['key'],'Network.enable');attach=exactly(s['key'],'Target.setAutoAttach')
             need(network.get('parameters')==s['buffers'] and attach.get('parameters')=={'autoAttach':True,'waitForDebuggerOnStart':True,'flatten':False},'acknowledged setup parameters')
-            need(ordered(s['attachedHostMs'],network['startedHostMs'],network['finishedHostMs'],s['networkEnabledAt'],attach['startedHostMs'],attach['finishedHostMs'],s['autoAttachAt']),'acknowledged setup order')
+            need(ordered(s['attachedHostMs'],network['startedHostMs'],network['acknowledgedHostMs'],s['networkEnabledAt'],attach['startedHostMs'],attach['acknowledgedHostMs'],s['autoAttachAt']),'acknowledged setup order')
             if s['depth']:
                 resume=exactly(s['key'],'Runtime.runIfWaitingForDebugger')
-                need(ordered(s['autoAttachAt'],s['resumeSentAt'],resume['startedHostMs'],resume['finishedHostMs'],s['resumeAckAt']),'acknowledged resume order')
+                need(ordered(s['autoAttachAt'],s['resumeSentAt'],resume['startedHostMs'],resume['acknowledgedHostMs'],s['resumeAckAt']),'acknowledged resume order')
             else:need(ordered(info['finishedHostMs'],network['startedHostMs'],s['autoAttachAt'],obs['readyHostMs']),'page readiness order')
         need(isinstance(source_snapshot,list),'source snapshot required');sources={f['path']:f for f in source_snapshot}
         need(len(sources)==len(source_snapshot),'source snapshot unique');urls=set();keys=set();total=0;source_responses={}
-        for r in requests:
+        for r in http_requests:
             need(isinstance(r,dict) and r.get('sessionKey') in sessions,'response session identity');s=sessions[r['sessionKey']]
             rid=r.get('requestId');need(isinstance(rid,str) and re.fullmatch('[A-Za-z0-9_.-]{1,128}',rid),'request ID')
             need(r.get('targetId')==s['targetId'] and r.get('key')==s['key']+':'+rid and r['key'] not in keys,'request target/key');keys.add(r['key'])
             url=r.get('url');need(isinstance(url,str) and len(url)<=8192 and url not in urls and r.get('method')=='GET','unique request URL/method');urls.add(url)
             need(isinstance(r.get('requestType'),str) and 1<=len(r['requestType'])<=32,'request type')
-            need(r.get('responseReceived') is True and r.get('verified') is True and r.get('transportState') in ('finished','failed'),'received response completeness')
+            need(r.get('responseReceived') is True and r.get('verified') is True and r.get('transportState') in ('finished','failed')
+                 and r.get('responseCount')==1 and r.get('terminalCount')==1,'received response completeness')
             need(not any(re.search('error|failure',k,re.I) for k in r if k!='transportFailure'),'response error field')
             expected=r.get('expected');need(isinstance(expected,dict),'response declaration')
             n=r.get('bytes');need(type(n) is int and 0<=n<=33554432 and n==expected.get('bytes'),'received bytes');total+=n
@@ -198,7 +295,7 @@ def validate_observer(raw,source_snapshot):
             need(r.get('status')==expected.get('status') and mime(r.get('contentType'))==mime(r.get('mimeType'))==expected.get('mime'),'received status/MIME')
             need(ordered(s['autoAttachAt'] if not s['depth'] else s['resumeSentAt'],r.get('startedHostMs'),r.get('completedHostMs'),r.get('bodyStartedHostMs'),r.get('bodyFinishedHostMs'),obs['closingHostMs']),'response timing')
             body=exactly(s['key'],'Network.getResponseBody',rid)
-            need(ordered(r['bodyStartedHostMs'],body['startedHostMs'],body['finishedHostMs'],r['bodyFinishedHostMs']),'same-session body command join')
+            need(ordered(r['bodyStartedHostMs'],body['startedHostMs'],body['acknowledgedHostMs'],r['bodyFinishedHostMs']),'same-session body command join')
             kind=r.get('kind')
             if kind=='source':
                 path=r.get('path');need(isinstance(path,str) and path.startswith('/'),'source path');f=sources.get(path[1:])
@@ -228,9 +325,121 @@ def validate_observer(raw,source_snapshot):
             need(p.get('auxiliary')=={'sessionKey':s['key'],'targetId':s['targetId'],'requestId':rid},'PW same-session body identity')
             need(p.get('pwResponse',{}).get('status')==r['status'] and mime(p.get('pwResponse',{}).get('contentType'))==mime(r['contentType']),'independent PW metadata')
             if kind=='source':need(p.get('response')==source_responses[r['path']],'PW source response join')
-        need(len({r['joinedPwId'] for r in requests})==len(pw) and len({p.get('url') for p in pw})==len(pw),'unique complete PW population')
-        need(type(obs.get('receivedBytes')) is int and obs['receivedBytes']==total<=268435456,'received aggregate byte census')
-        need(sum(c['method']=='Network.getResponseBody' for c in commands)==len(requests),'complete body command population')
+        need(len({r['joinedPwId'] for r in http_requests})==len(pw)-len(local_pw)
+             and len({p.get('url') for p in pw if p not in local_pw})==len(pw)-len(local_pw),'unique complete HTTP PW population')
+        need(sum(c['method']=='Network.getResponseBody' for c in commands)==len(http_requests),'complete HTTP body command population')
+        http_total=total
+
+        png_total=0
+        for r in local_requests:
+            need(isinstance(r,dict) and r.get('sessionKey') in sessions and 'url' not in r,'local request session/retention')
+            session=sessions[r['sessionKey']];rid=r.get('requestId')
+            need(isinstance(rid,str) and re.fullmatch('[A-Za-z0-9_.-]{1,128}',rid)
+                 and r.get('key')==session['key']+':'+rid and r['key'] not in keys
+                 and r.get('targetId')==session['targetId'],'local request identity');keys.add(r['key'])
+            kind=r['kind'];scheme='data' if kind=='local-data-png' else 'blob';local_identity(r.get('urlIdentity'),scheme)
+            need(r.get('responseUrlIdentity')==r['urlIdentity'],'local actual response URL join')
+            need(r.get('method')=='GET' and r.get('requestType')==('image' if scheme=='data' else 'script')
+                 and r.get('responseReceived') is True and r.get('responseCount')==1 and r.get('terminalCount')==1
+                 and r.get('transportState')=='finished' and r.get('verified') is True,'local event/terminal census')
+            need(not any(re.search('error|failure|rejected|refused',k,re.I) for k in r)
+                 and not any(k in r for k in ('expected','responseSha256','sourceSha256','bodyStartedHostMs','bodyFinishedHostMs','joinedPwId')),'local custody scope')
+            expected_mime='image/png' if scheme=='data' else 'text/javascript'
+            need(r.get('status')==200 and r.get('mimeType')==expected_mime
+                 and (r.get('contentType') is None or mime(r['contentType'])==expected_mime),'local response status/MIME')
+            need(ordered(session['autoAttachAt'] if not session['depth'] else session['resumeSentAt'],
+                         r.get('startedHostMs'),r.get('responseHostMs'),r.get('completedHostMs'),obs['closingHostMs']),'local terminal timing')
+            if scheme=='data':
+                need(session['depth']==0 and type(r.get('payloadBytes')) is int and 0<r['payloadBytes']<=5242880
+                     and sha(r.get('payloadSha256')) and r['urlIdentity']['length']==22+4*((r['payloadBytes']+2)//3),'PNG URL-payload identity')
+                matches=[v for v in local_catalogue['png'] if v['urlIdentity']==r['urlIdentity']]
+                need(r.get('provenance')==('static-source-literal' if matches else 'derived-local-png/producer-not-independently-attributed'),'PNG scope/provenance')
+                if matches:need(len(matches)==1 and all(r[k]==matches[0][k] for k in ('payloadBytes','payloadSha256')),'static PNG source identity')
+                png_total+=r['payloadBytes']
+        parse_events=obs.get('parseEvents');need(isinstance(parse_events,list) and len(parse_events)<=64,'Debugger parse census')
+        for event in parse_events:
+            need(isinstance(event,dict) and event.get('sessionKey') in sessions and sessions[event['sessionKey']]['depth']>0
+                 and isinstance(event.get('scriptId'),str) and re.fullmatch('[A-Za-z0-9_.-]{1,128}',event['scriptId'])
+                 and event.get('isLiveEdit') is False and event.get('kind') in ('entry','diagnostic')
+                 and ordered(sessions[event['sessionKey']]['attachedHostMs'],event.get('atHostMs'),obs['closingHostMs']),'Debugger parse metadata')
+            if event['kind']=='entry':local_identity(event.get('urlIdentity'),'blob');need(event.get('language')=='JavaScript','entry parse language')
+            else:
+                identity=event.get('urlIdentity')
+                need(isinstance(identity,dict) and identity.get('hashOmitted') is False and sha(identity.get('sha256'))
+                     and type(identity.get('length')) is int and 0<=identity['length']<=8192
+                     and (event.get('language')=='WebAssembly' or identity['length']==0),'bounded non-entry parse metadata')
+        captures=raw.get('observation',{}).get('captures')
+        need(isinstance(captures,list) and captures,'capture timing population')
+        for capture in captures:
+            need(ordered(window['positiveHostMs'],capture.get('beforeHostMs'),capture.get('afterHostMs'),obs['closingHostMs']),'readiness before capture')
+        workers=[s for s in population if s['depth']];script_total=0;direct_roles=[]
+        for session in workers:
+            local_identity(session.get('urlIdentity'),'blob')
+            entry=session.get('entryParse');source=session.get('entrySource')
+            events=[e for e in parse_events if e.get('sessionKey')==session['key'] and e.get('kind')=='entry']
+            need(len(events)==1 and entry==events[0] and entry['urlIdentity']==session['urlIdentity'],'same-session entry parse identity')
+            need(isinstance(source,dict) and source.get('sessionKey')==session['key'] and source.get('targetId')==session['targetId']
+                 and source.get('scriptId')==entry['scriptId'] and source.get('role') in ('sky','moon'),'exact target entry source')
+            role=source['role'];expected=local_catalogue['workers'][role]
+            need(type(source.get('bytes')) is int and source['bytes']==expected['bytes'] and source.get('sha256')==expected['sha256'],'received worker source identity')
+            owner_response=source_responses.get(expected['ownerPath'])
+            need(owner_response and owner_response['sourceSha256']==expected['ownerSha256'],'executed source owner response custody')
+            if session['depth']==1:direct_roles.append(role)
+            else:need(role=='moon' and sessions[session['parentKey']].get('entrySource',{}).get('role')=='moon','nested worker source owner')
+            enable=exactly(session['key'],'Debugger.enable');source_command=exactly(session['key'],'Debugger.getScriptSource');disable=exactly(session['key'],'Debugger.disable')
+            need(enable.get('parameters')=={'maxScriptsCacheSize':262144}
+                 and ordered(session['autoAttachAt'],enable['startedHostMs'],enable['acknowledgedHostMs'],session.get('debuggerEnabledAt'),session['resumeSentAt']),'Debugger before resume')
+            need(source.get('commandId')==source_command['id'] and source_command.get('scriptId')==entry['scriptId']
+                 and ordered(enable['startedHostMs'],entry['atHostMs'],source_command['startedHostMs'])
+                 and ordered(session['resumeAckAt'],source_command['startedHostMs'],source_command['acknowledgedHostMs'],source.get('receivedHostMs'),
+                             disable['startedHostMs'],disable['acknowledgedHostMs'],session.get('debuggerDisabledAt'),obs['closingHostMs'])
+                 and source['receivedHostMs']<window['deadlineHostMs'],'same-session source command/readiness join')
+            if session['attachedHostMs']<=window['positiveHostMs']:
+                need(session['debuggerDisabledAt']<=window['positiveHostMs'],'worker custody before positive readiness')
+            for capture in captures:
+                if session['attachedHostMs']<=capture['afterHostMs']:
+                    need(session['debuggerDisabledAt']<=capture['beforeHostMs'],'worker custody crossed capture bracket')
+            script_total+=source['bytes']
+        need(len(set(direct_roles))==len(direct_roles),'unique direct worker roles')
+        need(sum(e['kind']=='entry' for e in parse_events)==len(workers)
+             and all(sum(c['method']==m for c in commands)==len(workers) for m in ('Debugger.enable','Debugger.getScriptSource','Debugger.disable')),'complete worker source command census')
+        blobs=[r for r in local_requests if r['kind']=='local-blob-worker'];groups=[];claimed=set()
+        for session in workers:
+            digest=session['urlIdentity']['sha256']
+            peers=[v for v in workers if v['parentKey']==session['parentKey'] and v['urlIdentity']['sha256']==digest]
+            need(len({(v['entrySource']['bytes'],v['entrySource']['sha256']) for v in peers})==1,'worker owner-group source identity')
+            own=[r for r in blobs if r['sessionKey']==session['key'] and r['urlIdentity']['sha256']==digest]
+            parent=[r for r in blobs if r['sessionKey']==session['parentKey'] and r['urlIdentity']['sha256']==digest]
+            need(not(own and parent),'ambiguous mixed worker load reporting')
+            if own:
+                need(len(own)==1,'one own-target load');r=own[0];claimed.add(r['key'])
+                groups.append({'mode':'own-target','ownerSessionKey':session['key'],'urlSha256':digest,'targetKeys':[session['key']],'requestKeys':[r['key']],'pwIds':[]})
+            else:
+                if any(g['mode']=='parent-group' and g['ownerSessionKey']==session['parentKey'] and g['urlSha256']==digest for g in groups):continue
+                need(len(parent)==len(peers),'worker owner-group cardinality')
+                claimed.update(r['key'] for r in parent)
+                groups.append({'mode':'parent-group','ownerSessionKey':session['parentKey'],'urlSha256':digest,'targetKeys':[v['key'] for v in peers],
+                               'requestKeys':[r['key'] for r in parent],'pwIds':[]})
+        need(claimed=={r['key'] for r in blobs},'orphan blob load census')
+        for i,p in enumerate(pw):
+            if p not in local_pw:continue
+            local_identity(p.get('urlIdentity'),'blob');need('url' not in p and p.get('id')==i,'PW local compact identity')
+            hits=[g for g in groups if g['urlSha256']==p['urlIdentity']['sha256']]
+            need(len(hits)==1,'PW local owner-group identity');group=hits[0];group['pwIds'].append(i)
+            need(p.get('method')=='GET' and p.get('requestType')=='script' and p.get('seen') is True and p.get('verified') is True
+                 and type(p.get('routed')) is bool and (p.get('continued') is True if p['routed'] else 'continued' not in p)
+                 and not any(k in p for k in ('fulfilledBytes','fulfilledSha256','responseSha256','sourceSha256','transportFailure','pwTerminalsTruncated')),'PW local scope/continuation')
+            response=p.get('pwResponse',{})
+            need(response.get('status')==200 and (response.get('contentType') is None or mime(response['contentType'])=='text/javascript'),'PW local response metadata')
+            terms=p.get('pwTerminals');need(isinstance(terms,list) and len(terms)==1,'PW local terminal census');term=terms[0]
+            need(set(term)=={'state','atHostMs','duringClose'} and term['state']=='finished' and term['duringClose'] is False
+                 and ordered(obs['readyHostMs'],term['atHostMs'],obs['closingHostMs']),'PW local group terminal agreement')
+            need(p.get('localGroup')=={'ownerSessionKey':group['ownerSessionKey'],'urlSha256':group['urlSha256'],'mode':group['mode']},'PW local declared group')
+        for group in groups:
+            need(not group['pwIds'] or len(group['pwIds'])==len(group['requestKeys']),'complete optional PW local group')
+        need(obs.get('workerGroups')==groups,'recomputed worker owner groups')
+        need(obs.get('byteCounts')=={'http':http_total,'png':png_total,'scripts':script_total}
+             and type(obs.get('receivedBytes')) is int and obs['receivedBytes']==http_total+png_total+script_total<=268435456,'received payload byte census')
         resources=raw.get('observation',{}).get('resources');need(isinstance(resources,list) and len(resources)>=2,'core resource subset')
         need(len({r.get('path') for r in resources})==len(resources) and all(r==source_responses.get(r.get('path')) for r in resources),'core resource response joins')
         need(all(p in {r['path'] for r in resources} for p in ('/index.html','/real-sky/native-sky.css')),'required entry/CSS responses')
@@ -246,6 +455,12 @@ def validate_terminal(raw,lease,supervision,expected):
     need(raw.get('runId')==lease.get('runId')==expected['runId'],'run identity')
     need(raw.get('inputs')==expected['inputs'],'runtime/source/caller inputs')
     need(not any(re.search('error|failure|close',k,re.I) for k in raw),'raw error/close/failure field present')
+    if 'error' in raw:
+        error=raw['error']
+        if (isinstance(error,dict) and isinstance(error.get('name'),str) and 0<len(error['name'])<=128
+                and isinstance(error.get('message'),str) and 0<len(error['message'])<=4096):
+            errors.append('driver reported '+error['name']+': '+error['message'])
+        else:errors.append('driver error diagnostic malformed or exceeds bound')
     need(raw.get('completed') is True and raw.get('childExited') is True,'driver incomplete')
     need(type(supervision.get('driverReturnCode')) is int and supervision['driverReturnCode']==0,'driver exit')
     for obj in (raw,lease):
@@ -268,7 +483,7 @@ def validate_terminal(raw,lease,supervision,expected):
     admission=raw.get('admission') or {}
     need(admission.get('admitted') is True and admission.get('errors')==[] and admission.get('nativeQualified') is False
          and admission.get('exactScreenshotPublication')=='NOT_ESTABLISHED','bounded observation admission')
-    errors.extend(validate_observer(raw,expected.get('sourceSnapshot')))
+    errors.extend(validate_observer(raw,expected.get('sourceSnapshot'),expected.get('localCatalogue'),expected.get('readinessMs')))
     return errors
 
 def validate_frames(child_out,raw,count,expected_decoder):
@@ -335,7 +550,9 @@ def preflight(a):
     files.extend(packages)
     manifest=json.loads(a.manifest.read_bytes());source=admit_manifest(a.source_root,manifest);plan=json.loads(a.plan.read_bytes())
     if type(plan.get('captureCount')) is not int or not 1<=plan['captureCount']<=60:raise ValueError('capture population')
-    return {'inputs':inputs,'inputFiles':files,'sourceSnapshot':source,'plan':plan}
+    if type(plan.get('readinessMs')) not in (int,float) or not 100<=plan['readinessMs']<=120000:raise ValueError('readiness declaration')
+    catalogue=extract_local_catalogue(a.source_root,source)
+    return {'inputs':inputs,'inputFiles':files,'sourceSnapshot':source,'plan':plan,'localCatalogue':catalogue}
 
 def unchanged(before,a):
     for f in before['inputFiles']:
@@ -372,7 +589,7 @@ def main(argv=None):
         supervisor.write_new(a.out/'lock-acquisition.json',lock)
         path_names=('node','supervisor','capability_source','driver','core','png_decoder','playwright_root','playwright_core_root','executable','source_root','manifest','plan')
         cfg={'runId':run_id,'paths':{k:str(getattr(a,k)) for k in path_names},'inputs':before['inputs'],'inputFiles':before['inputFiles'],
-             'sourceSnapshot':before['sourceSnapshot'],'ownerFile':str(owner_file),'ownerSha256':owner_sha,'childOut':str(child_out),
+             'sourceSnapshot':before['sourceSnapshot'],'localCatalogue':before['localCatalogue'],'ownerFile':str(owner_file),'ownerSha256':owner_sha,'childOut':str(child_out),
              'remainingSeconds':max(0,a.deadline_seconds-(time.monotonic()-started))}
         if cfg['remainingSeconds']<=1:raise ValueError('whole-run deadline before launch')
         cfg_path=a.out/'driver-input.json';supervisor.write_new(cfg_path,cfg)
@@ -390,16 +607,21 @@ def main(argv=None):
         validate_generated_input(cfg_identity)
         raw=supervisor.read_json(child_out/'driver-receipt.json');lease=supervisor.read_json(child_out/'lease.json')
         expected={'runId':run_id,'inputs':before['inputs'],'ownerSha256':owner_sha,'supervisorPid':os.getpid(),
-                  'executable':str(a.executable),'captureCount':before['plan']['captureCount'],'sourceSnapshot':before['sourceSnapshot']}
+                  'executable':str(a.executable),'captureCount':before['plan']['captureCount'],'sourceSnapshot':before['sourceSnapshot'],
+                  'localCatalogue':before['localCatalogue'],'readinessMs':before['plan']['readinessMs']}
         errors=validate_terminal(raw,lease,terminal,expected)
         if raw.get('sourceSnapshot')!=before['sourceSnapshot']:errors.append('source snapshot differs')
         if raw.get('ownerFile')!=str(owner_file):errors.append('owner path differs')
         if not isinstance(raw.get('launchArgv'),list) or not raw['launchArgv'] or raw['launchArgv'][0]!=str(a.executable):errors.append('actual browser argv absent/different')
-        decoded_outputs=validate_frames(child_out,raw,expected['captureCount'],{'path':str(a.png_decoder),'sha256':before['inputs']['png_decoder']})
+        # A failed driver may have no observation at all. Preserve its original
+        # terminal refusal before requiring complete frame artifacts; never turn
+        # that refusal into a secondary KeyError or a partial-frame admission.
+        frame_receiving='NOT_RUN_TERMINAL_REFUSED' if errors else 'RECEIVED'
+        decoded_outputs=[] if errors else validate_frames(child_out,raw,expected['captureCount'],{'path':str(a.png_decoder),'sha256':before['inputs']['png_decoder']})
         unchanged(before,a);validate_generated_input(cfg_identity)
         if time.monotonic()-started>a.deadline_seconds+10:errors.append('whole-run plus cleanup bound exceeded')
         supervisor.write_new(a.out/'validation.json',{'errors':errors,'sourceUnchanged':True,'inputFilesUnchanged':True,
-            'generatedInputUnchanged':True,'generatedInputIdentity':cfg_identity,'receivedDecodings':decoded_outputs,
+            'generatedInputUnchanged':True,'generatedInputIdentity':cfg_identity,'receivedDecodings':decoded_outputs,'frameReceiving':frame_receiving,
             'rawReceiptSha256':digest(child_out/'driver-receipt.json'),
             'scope':'Independent PNG/RGBA byte, decoder and complete auxiliary-CDP receipt receiving; no independent body re-acquisition, decode execution, native startup-performance or perceptual judgment'})
         if errors:raise ValueError('; '.join(errors))

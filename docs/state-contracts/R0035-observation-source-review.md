@@ -1,5 +1,10 @@
 # R0035 observation tools: source receiving record
 
+The latest increment continues `9fcb9f9c83e4e827a9e11adc4295d65ff8e21b58`.
+Its local-resource source review and actual ordinary03 failure are recorded at
+the end of this document. Earlier subjects and negative results below retain
+their original scope.
+
 This record receives the new observation tools on the successor branch based on
 `25495c2773ce1a0b96a061ca95bc3778f5818bad`, tree
 `ee5f592b1fb62f2e41495a7700b4598df7fd9de2`. It does not transfer historical native
@@ -275,3 +280,112 @@ The repaired runtime transport, worker holds,503 body availability and actual
 product observations remain unverified until the separately reviewed invocation
 runs. These source passes resolve the demonstrated source findings only. They
 do not erase ordinary01 or admit an unexecuted observation.
+
+## Actual ordinary02 and ordinary03: original terminal distinctions
+
+Ordinary02's detached outer monitor terminal remains **UNVERIFIED**. The later
+foreground ordinary03 was a new declared attempt, not a replay or rescore.
+Its actual outer process returned exit2 after5.566337817 seconds, from
+2026-11-29T10:57:41.717172Z to10:57:47.283665Z, with zero frames.
+The first retained driver failures were request-URL-bound assertions. Five
+rejected long-URL identities were not retained; later blob/closing errors cannot
+establish their original schemes or payloads. Actual product local PNG/blob
+owners and Playwright's omission of data-URL requests establish a separate
+observation-contract gap, not reconstructed identities for those five errors.
+
+The actual supervisor reported driverReturnCode2, no deadline expiry or cleanup
+intervention, an empty remaining owned-process census and all observed owned
+processes absent. The browser exited0 with no signal and the common lock was
+released. `cleanTerminal:false`, `admitted:false` and zero frames remain the
+result. One actual empty503 font-denial body was received by the auxiliary
+channel; the complete PW/worker join did not qualify. Driver receiptSHA256:
+`0472be09e86edf789103091d8a4bebaed5e5cd2ceead40c8a7ca196fafdf17bf`.
+
+The original wrapper then raised `KeyError: 'observation'` on a missing frame
+collection, obscuring the prior failure. Root retained a failing control before
+repairing that path. The correction preserves the bounded original driver
+error and marks positive frame/core validation `NOT_RUN_TERMINAL_REFUSED`;
+successful-terminal PNG/RGBA receiving remains intact. Its33 author and13
+independent diagnostic controls passed. Independent reportSHA256:
+`3421ab84b04e5b3e3f73ec530de6bead210a423558b46ceaf769ea9ceb7748bb`.
+Those controls were not replayed or added to the later review population.
+
+## Local-resource implementation and independent receiving
+
+The V2 proposalSHA256
+`3b4e4d2f134a1f5cb283d811ded06e92631139efc5bede244f8c7632ff73803b`
+and independent timing supplementSHA256
+`9213b098a69eaf6a077074d60c938d94e1db6c8196e08032f0ea4e8c44676851`
+define the prospective local-resource census. Original proposal negatives are
+preserved. The [caller contract](R0035-observation-caller.md) describes the
+strict HTTP-body joins, bounded local PNG payload/event custody, prospectively
+derived worker-source catalogue, same-session Debugger source receiving,
+explicit shared-URL worker groups and one absolute readiness cutoff. No local
+payload receipt becomes HTTP-body, compositor or producer-attribution evidence.
+Worker source receiving follows resume and is not an execution sandbox.
+
+| Frozen subject | SHA-256 |
+| --- | --- |
+| Driver | `7d78c9c67f40b9fc7ccb8bc6d01eaca298555336bd4ce21d4c8daf981735c036` |
+| Node tests | `46755cdee63becd82101f873f3a897634cbd5c58c4c58ab3caf738e00adb1554` |
+| Python wrapper | `38a63d3bfd93aae7622e1b839eb43ba27061a815675fd57485713c67885ba03d` |
+| Python tests | `8593dccec3840a381e2cfdf8e236276f01c1ce7a2626fa599717d22eebd691fd` |
+| Registry | `c1f301389c80e7f1e6d5022076a5c851ec2bd47d92016be6b31a3d305000c35b` |
+
+Final author suites returned64/64 Node and44/44 Python PASS. A pure synthetic
+CDP-wire-to-observer-to-parent seam returned no parent errors. The archive keeps
+initial missing-API TypeErrors separate from actual exercised predicate
+failures; duplicate-URL/count fixture corrections; expired-event hashing and
+missing-response-descriptor negatives; parent-source reply ordering; forged
+descriptors; the513th-observation omission; and a mixed-worker-source group
+failure. Complete preimages and original outputs retain their own subjects.
+
+Reviewer `/root/r003f_source_review` did not author the implementation. It
+verified all97 author manifest members and the four live source/test files,
+inspected actual callbacks and the parent validator, and returned **bounded
+source PASS**. Its8/8 independent callback controls and22/22 actual Python parent
+controls passed, with exact source/registry preservation checks. It did not
+replay the author64/44 suites.
+
+The healthy independent receipt contained one direct Moon worker and four
+nested workers sharing one URL. Actual callbacks and the actual parent accepted
+the complete group. Missing parses, descriptor/source/ACK mismatches, late
+inner or outer acknowledgements, incomplete or mixed groups and restarted
+readiness refused. Compact parent receipts passed512 observations/exactly256MiB
+and refused513/+1byte; those arithmetic controls did not acquire256MiB of data.
+Actual HTTP body-command custody and the empty503 rule were also challenged.
+
+Source comparison proved byte preservation of the original diagnostic block,
+frame-refusal guard, complete PNG/RGBA receiver, input rechecks, deadline helper
+and lock matcher. The registry's sole semantic delta adds `index.html` and
+`real-sky/native-sky.js` to the existing wrapper command inputs. No command,
+module or exclusion was silently added or removed. Independent reportSHA256:
+`56b572d700848833957f613a651a2204955562a30c007c86d87f4e6c77d0c59e`;
+55-member review manifestSHA256:
+`de9fdf1a38e97183f8729fe2db07c92bdae1e8cb42be2ab502914e8f79a3a7fa`.
+
+Root separately ran the selected canonical registered population:46 runner
+controls and44 wrapper controls, literal `PASS`, `setupErrors:[]` and
+`sourceUnchanged:true`. ResultSHA256:
+`cc353cf620e3ce20ef77e3ced6163c194f722773c704e860ffcf687caf29ee96`.
+This was a selected source run, not the complete combined gate.
+The [complete report and preserved archive](evidence/R0035-local-resource-receiving-20261129/README.md)
+retain these subjects and original negative executions.
+
+### Remaining invocation and integration boundaries
+
+Actual CFT/Playwright local request visibility, grouping, Debugger source text,
+event shape and acknowledgement timing remain unverified. No product frame,
+motion population, temporal/opacity requirement or human judgment is admitted
+by this source publication. The64-total parse-event bound includes entry parses
+and is conservatively narrower than the proposal's64-additional allowance.
+Unsupported, incomplete or over-budget workloads still refuse.
+
+The caller retains its existing canonical supervisor/capability/PNG pins.
+R0040ded80791 is a separate newly published source-receiving subject; its
+optional initial witness is not silently wired here. A new observation requires
+fresh exact plans/catalogue/input pins, the applicable reviewed canonical
+instrument cut, prospective preflight and a fresh ordinary04 output identity.
+PR166 remains the sole combined route. Pending host/HTML/Moon union, actual
+generation/consumer associations, complete combined gate and owner acceptance
+remain separate requirements.
