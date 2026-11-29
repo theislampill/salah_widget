@@ -1,0 +1,242 @@
+--- ownership-custody/bindings.py
++++ ownership-incoming-repair/templates/bindings.py
+@@ -1,4 +1,5 @@
+ """Closed schema for the pending ownership+B0 source custody, not authorization."""
++import base64
+ import hashlib
+ import json
+ import re
+@@ -44,7 +45,7 @@
+ PUBLIC_KEYS = {
+     "schema", "branch", "sourceRef", "base", "baseTree", "source", "tree",
+     "bundleSha256", "bundleBytes", "rows", "expectedPaths", "expectedRowCount",
+-    "preimages", "moonTests", "moonTapSha256",
++    "preimages", "moonTests", "moonTapSha256", "incomingBaseBlobs",
+ }
+ 
+ def check(test, reason):
+@@ -66,7 +67,7 @@
+ 
+ def validate(m):
+     check(type(m) is dict and set(m) == PUBLIC_KEYS | RECEIPTS, "metadata-keys")
+-    check(m["schema"] == "r003f-ownership-custody/1", "schema")
++    check(m["schema"] == "r003f-ownership-custody/2", "schema")
+     check(m["branch"] == BRANCH and m["sourceRef"] == REF, "branch")
+     check(m["base"] == BASE and m["baseTree"] == BASE_TREE, "base")
+     check(all(digest(m[k], 40) for k in ("source", "tree")), "source-hash")
+@@ -82,6 +83,7 @@
+     check(type(m["expectedPaths"]) is list and m["expectedPaths"] == paths, "exact-path-set")
+     check(type(m["expectedRowCount"]) is int and m["expectedRowCount"] == len(paths), "exact-row-count")
+     validate_preimages(m["preimages"], m["rows"])
++    incoming_payloads(m)
+ 
+ def validate_rows(rows):
+     check(type(rows) is list and 0 < len(rows) <= MAX_ROWS, "row-population")
+@@ -114,6 +116,59 @@
+         total += p["bytes"]
+     check(total <= MAX_PREIMAGE_BYTES, "preimage-total-size")
+ 
++# O-01 is an exact-subject repair: two already-public BASE blobs, no fetch.
++INCOMING_COUNT = 2
++INCOMING_BYTES = 1274
++INCOMING_ROWS_SHA256 = "4ff661337d46b7178dc7405a52016e24446c78aa5aa3d8cf2013b1a2d92e5280"
++INCOMING_SUBJECT = {'source': '4e342402b8157403cfeb6d3d0a6cfa583ac33029',
++ 'tree': '6d237ebab362a89d5924555b260bc1c747ba2664',
++ 'bundleSha256': '619cfc5cf877c04f5e66ccddb846bb06ebc564c7c17a6b2a8fad4f4a50df0614',
++ 'bundleBytes': 1053015,
++ 'expectedRowCount': 229}
++INCOMING_ROWS = ({'sourcePath': 'docs/rlgwo-execution/r003f-pro-completion/moon-ownership/admission/registered/real-sky-native-head-handoff.log',
++  'publicBasePath': 'docs/state-contracts/evidence/R000B/20261110-source/generated-cohorts/final-native-head-handoff.log',
++  'blob': '9b2fe2caa78ab2256fa132a04de46c493b802ca5',
++  'type': 'blob',
++  'mode': '100644',
++  'bytes': 1228,
++  'sha256': '131bd5f0d00024e96a4423839f34b24fec41225a34b09bedf94f06a51384afa8'},
++ {'sourcePath': 'docs/rlgwo-execution/r003f-pro-completion/moon-ownership/admission/verify-v1.stdout.log',
++  'publicBasePath': 'docs/real-sky/evidence/r0021-empty-surface-20261018/v1.txt',
++  'blob': '61ba7c65bf09dba657578085b5442849db21889d',
++  'type': 'blob',
++  'mode': '100644',
++  'bytes': 46,
++  'sha256': '98ab0148dc1403f1ea2c1a8897e676a437640e78c0a9e5dc166bb33314dda789'})
++
++def incoming_payloads(m):
++    """Validate every declaration and payload before any Git object mutation."""
++    check(all(m[k] == v for k, v in INCOMING_SUBJECT.items()), "incoming-subject")
++    check(sha256(canonical(m["rows"])) == INCOMING_ROWS_SHA256, "incoming-rows")
++    incoming = m["incomingBaseBlobs"]
++    check(type(incoming) is list and len(incoming) == INCOMING_COUNT, "incoming-population")
++    source_rows = {r["path"]: r for r in m["rows"]}
++    decoded = []
++    for row, expected in zip(incoming, INCOMING_ROWS):
++        check(type(row) is dict and set(row) == set(expected) | {"base64"}, "incoming-keys")
++        check(all(type(row[k]) is type(v) and row[k] == v for k, v in expected.items()),
++              "incoming-exact-identity")
++        source = source_rows.get(row["sourcePath"])
++        check(source is not None and
++              (source["newBlob"], source["newMode"], source["bytes"], source["sha256"]) ==
++              (row["blob"], row["mode"], row["bytes"], row["sha256"]), "incoming-source-row")
++        encoded = row["base64"]
++        check(type(encoded) is str and len(encoded) == 4 * ((row["bytes"] + 2) // 3),
++              "incoming-encoded-length")
++        payload = base64.b64decode(encoded, validate=True)
++        check(base64.b64encode(payload).decode("ascii") == encoded, "incoming-canonical-base64")
++        check(len(payload) == row["bytes"], "incoming-payload-length")
++        check(sha256(payload) == row["sha256"], "incoming-payload-sha256")
++        oid = hashlib.sha1(b"blob " + str(len(payload)).encode() + b"\0" + payload).hexdigest()
++        check(oid == row["blob"], "incoming-payload-git-oid")
++        decoded.append((row, payload))
++    check(sum(len(payload) for _, payload in decoded) == INCOMING_BYTES, "incoming-total-bytes")
++    return decoded
++
+ def check_tap(data, expected):
+     text = data.decode("utf-8")
+     for key, want in (("tests", expected), ("pass", expected), ("fail", 0),
+--- ownership-custody/guard.sh.in
++++ ownership-incoming-repair/templates/guard.sh.in
+@@ -74,7 +74,9 @@
+ check(encoded == base64.b64encode(raw) + b"\n", "canonical-base64")
+ pack, count = check_bundle(raw, meta)
+ if sys.argv[1] == "decode":
++    incoming = incoming_content(meta, materialize=True)
+     Path(sys.argv[4]).write_bytes(raw)
++    print(json.dumps(incoming, indent=2))
+ elif sys.argv[1] == "inspect":
+     scope(meta)
+     print(json.dumps({"packedObjects": closure(pack,count,meta,os.environ["TMPDIR"]),
+@@ -82,7 +84,9 @@
+ else:
+     raise ValueError("unknown-verification-mode")
+ VERIFY
+-python -I "$TMPDIR/verify.py" decode "$meta" "$BUNDLE_PATH" "$bundle"
++stage=incoming-base-blobs
++timeout --signal=TERM --kill-after=5s 30s python -I "$TMPDIR/verify.py" decode "$meta" "$BUNDLE_PATH" "$bundle" > "$LOGS/incoming-base-blobs.json"
++stage=bundle
+ git bundle verify "$bundle" > "$LOGS/bundle-verify.txt" 2>&1
+ [[ "$(git bundle list-heads "$bundle")" == "$SOURCE $REF" ]] || refuse head
+ git -c gc.auto=0 fetch --no-tags --no-recurse-submodules "$bundle" "$REF" > "$LOGS/import.txt" 2>&1
+--- ownership-custody/render.py
++++ ownership-incoming-repair/templates/render.py
+@@ -134,6 +134,7 @@
+     rows_digest = sha256(canonical(m["rows"]))
+     paths_digest = sha256(canonical(m["expectedPaths"]))
+     preimages_digest = sha256(canonical(m["preimages"]))
++    incoming_digest = sha256(canonical(m["incomingBaseBlobs"]))
+     source_rows = {r["path"]:r for r in m["rows"]}
+     tap = moon_tap.read_bytes()
+     check(sha256(tap) == m["moonTapSha256"], "moonTapSha256")
+@@ -143,7 +144,7 @@
+             source_rows[COMPOSITION_PATH]["sha256"], source_rows[TRANSPORT_PATH]["sha256"],
+             m["moonTapSha256"])),
+         (public_receipt, "publicScopeReviewSha256", (BASE, m["source"], m["tree"],
+-            m["bundleSha256"], rows_digest, paths_digest, preimages_digest)),
++            m["bundleSha256"], rows_digest, paths_digest, preimages_digest, incoming_digest)),
+     ]:
+         data = path.read_bytes()
+         check(sha256(data) == m[key], key)
+@@ -155,6 +156,7 @@
+     check(not output.exists(), "output-must-be-new")
+     os.chdir(repo)
+     os.environ.update(GIT_NO_LAZY_FETCH="1", GIT_NO_REPLACE_OBJECTS="1", GIT_OPTIONAL_LOCKS="0")
++    incoming = VERIFY["incoming_content"](m)  # Read-only; never materialize during rendering.
+     pack, count = VERIFY["check_bundle"](raw, m)
+     subprocess.run(["git", "bundle", "verify", str(bundle)], check=True, capture_output=True)
+     check(VERIFY["single"]("bundle","list-heads",str(bundle)) == m["source"] + " " + REF,
+@@ -183,7 +185,7 @@
+                   "source":m["source"], "tree":m["tree"], "publicScopeReviewSha256":m["publicScopeReviewSha256"],
+                   "sourceReviewSha256":m["sourceReviewSha256"], "rowsSha256":rows_digest,
+                   "expectedRowCount":m["expectedRowCount"], "pathsSha256":paths_digest,
+-                  "preimagesSha256":preimages_digest,
++                  "preimagesSha256":preimages_digest, "incomingBaseBlobs":incoming,
+                   "moonTests":m["moonTests"], "moonTapSha256":m["moonTapSha256"],
+                   "packObjectIds":closure, "workflowSha256":sha256(workflow),
+                   "base64Sha256":sha256(encoded), "bundleSha256":sha256(raw)}
+--- ownership-custody/verify.py
++++ ownership-incoming-repair/templates/verify.py
+@@ -1,5 +1,7 @@
+ """Read Git identities and inspect an isolated copy of the bundle pack."""
+ import os
++import selectors
++import time
+ from pathlib import Path
+ import struct
+ import subprocess
+@@ -155,3 +157,78 @@
+             source[b".github"] = ("040000", "tree", bootstrap_github)
+             result.update(importTree=tree_oid(source), finalTree=source_tree)
+     return result
++
++
++def incoming_git(*args, data=None):
++    """Five-second, capped-output, protocol-disabled Git child for two blobs."""
++    check(data is None or type(data) is bytes and len(data) <= 1228, "incoming-git-input")
++    env = dict(os.environ, GIT_NO_LAZY_FETCH="1", GIT_NO_REPLACE_OBJECTS="1",
++               GIT_OPTIONAL_LOCKS="0", GIT_TERMINAL_PROMPT="0", GIT_ALLOW_PROTOCOL="")
++    command = ["git", "-c", "core.packedGitWindowSize=1m", "-c", "core.packedGitLimit=16m",
++               "-c", "protocol.allow=never", *args]
++    process = subprocess.Popen(command, stdin=subprocess.PIPE if data is not None else subprocess.DEVNULL,
++                               stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env)
++    deadline = time.monotonic() + 5
++    output = {"stdout": bytearray(), "stderr": bytearray()}
++    try:
++        if data is not None:
++            process.stdin.write(data)
++            process.stdin.close()
++        with selectors.DefaultSelector() as selector:
++            selector.register(process.stdout, selectors.EVENT_READ, ("stdout", 2048))
++            selector.register(process.stderr, selectors.EVENT_READ, ("stderr", 4096))
++            while selector.get_map():
++                remaining = deadline - time.monotonic()
++                if remaining <= 0:
++                    raise TimeoutError("incoming-git-timeout")
++                for key, _ in selector.select(remaining):
++                    name, cap = key.data
++                    block = os.read(key.fd, min(1024, cap + 1 - len(output[name])))
++                    if not block:
++                        selector.unregister(key.fileobj)
++                        continue
++                    output[name].extend(block)
++                    check(len(output[name]) <= cap, "incoming-git-" + name + "-limit")
++        code = process.wait(timeout=max(0.001, deadline - time.monotonic()))
++        check(code == 0, "incoming-git-exit-" + str(code))
++        return bytes(output["stdout"])
++    finally:
++        if process.poll() is None:
++            process.kill()
++            process.wait(timeout=1)
++        for stream in (process.stdin, process.stdout, process.stderr):
++            if stream is not None:
++                stream.close()
++
++
++def incoming_content(m, materialize=False):
++    """Check the complete set first; optional insertion belongs only to decode."""
++    validate(m)
++    decoded = incoming_payloads(m)
++    check(incoming_git("rev-parse", BASE + "^{tree}") == (BASE_TREE + "\n").encode(),
++          "incoming-base-tree")
++    for row, _ in decoded:
++        expected = (row["mode"] + " " + row["type"] + " " + row["blob"] +
++                    "\t" + row["publicBasePath"]).encode() + b"\0"
++        # Tree metadata is available before the two blob bodies. Do not read a
++        # missing blob to decide whether receiving its body is admissible.
++        check(incoming_git("ls-tree", "-z", BASE, "--", row["publicBasePath"]) == expected,
++              "incoming-public-base-entry")
++    if materialize:
++        # No write is reachable until ALL metadata, payloads and BASE entries pass.
++        for row, payload in decoded:
++            check(incoming_git("hash-object", "-w", "--stdin", data=payload) ==
++                  (row["blob"] + "\n").encode(), "incoming-written-oid")
++        for row, payload in decoded:
++            check(incoming_git("cat-file", "-t", row["blob"]) == b"blob\n", "incoming-readback-type")
++            check(incoming_git("cat-file", "-s", row["blob"]) ==
++                  (str(row["bytes"]) + "\n").encode(), "incoming-readback-size")
++            received = incoming_git("cat-file", "blob", row["blob"])
++            check(received == payload and len(received) == row["bytes"] and
++                  sha256(received) == row["sha256"], "incoming-readback-content")
++    return {"base": BASE, "source": m["source"], "tree": m["tree"],
++            "incomingBaseBlobsSha256": sha256(canonical(m["incomingBaseBlobs"])),
++            "count": INCOMING_COUNT, "bytes": INCOMING_BYTES,
++            "materialized": materialize, "lazyFetchingEnabled": False,
++            "networkProtocolsAllowed": False,
++            "received": [{k: v for k, v in row.items() if k != "base64"} for row, _ in decoded]}
