@@ -1,0 +1,253 @@
+name: R003F one-use public source custody
+
+# Prepared exact source transport. Publication requires independent exact-byte review.
+# Source checks and public pack scope are bound by external receiving records.
+# No source publication, workflow dispatch or acceptance is performed by preparation.
+
+# One-use public-source transport, not qualification acceptance or deployment.
+# The token imports source while preserving both bootstrap files exactly.
+# The connected app separately finalizes the exact tree and removes transport.
+on:
+  push:
+    branches: [pro/completion-r003f]
+    paths: [.github/workflows/r003f-source-custody.yml]
+
+permissions: {}
+
+concurrency:
+  group: r003f-one-use-source-custody
+  cancel-in-progress: false
+
+jobs:
+  custody:
+    if: >-
+      github.repository == 'theislampill/salah_widget' &&
+      github.ref == 'refs/heads/pro/completion-r003f' &&
+      github.event_name == 'push' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      GIT_TERMINAL_PROMPT: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1; existing qualification pin
+        timeout-minutes: 10
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          filter: blob:none
+          persist-credentials: true # ephemeral GITHUB_TOKEN, removed by checkout post-job
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/docs/real-sky/evidence/
+            !/docs/state-contracts/evidence/
+            !/docs/rlgwo-execution/
+            !/docs/moon/evidence/
+            !/docs/real-sky/archive/
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0; existing qualification pin
+        timeout-minutes: 5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0; existing qualification pin
+        timeout-minutes: 5
+        with:
+          node-version: '24.14.0'
+      - name: Validate exact public source and import one branch
+        id: custody
+        timeout-minutes: 15
+        shell: bash
+        run: |
+          set -euo pipefail
+          readonly REPOSITORY=theislampill/salah_widget
+          readonly REF=refs/heads/pro/completion-r003f
+          readonly SOURCE_REF=refs/heads/pro/r003f-moon-transport-reviewed
+          readonly SOURCE_RECEIVING_SHA256=7826e65c559c8c2d635897d8638f37c725945cd762b23d2acf68a65e633607d7
+          readonly BASE=68f6839d54cacf62923fa672a186d84cd0f4bdd1
+          readonly BASE_GITHUB_TREE=caa87f67bb7687ad4b4d369b2b2c03823f84506d
+          readonly SOURCE=929c3a183aed43b07d80dc4b7e1c63c2e78537fe
+          readonly TREE=7851b6032cc8426f8440ca23ccceddd021e6fd42
+          readonly BUNDLE_SHA256=16f5aaec89bacbe1b164bbeb9c38812c832a6b030cc2b195f83863b982843863
+          readonly BUNDLE_BYTES=11898
+          readonly PUBLIC_SCOPE_REVIEW_SHA256=a50036a37ae2c9ce2dd02eaa6e9e7f3ba9046105f6e58355bc01a0bf51d5deec
+          readonly BUNDLE_PATH=.github/r003f-public-source.bundle.b64
+          readonly WORKFLOW_PATH=.github/workflows/r003f-source-custody.yml
+          : "${RUNNER_TEMP:?missing runner temporary directory}"
+          readonly LOGS="$RUNNER_TEMP/r003f-custody-evidence"
+          mkdir -p "$LOGS" "$RUNNER_TEMP/r003f-custody-tmp"
+          export TMPDIR="$RUNNER_TEMP/r003f-custody-tmp" TMP="$RUNNER_TEMP/r003f-custody-tmp" TEMP="$RUNNER_TEMP/r003f-custody-tmp"
+          export GIT_NO_LAZY_FETCH=1 GIT_OPTIONAL_LOCKS=0
+          stage=scope
+          trap 'code=$?; printf "exit=%s\nstage=%s\n" "$code" "$stage" > "$LOGS/status.txt"' EXIT
+          refuse() { printf 'REFUSE:%s\n' "$1" >&2; exit 1; }
+          [[ "$SOURCE" =~ ^[0-9a-f]{40}$ && "$TREE" =~ ^[0-9a-f]{40}$ ]] || refuse unbound-source
+          [[ "$BUNDLE_SHA256" =~ ^[0-9a-f]{64}$ && "$BUNDLE_BYTES" =~ ^[1-9][0-9]*$ ]] || refuse unbound-bundle
+          [[ "$PUBLIC_SCOPE_REVIEW_SHA256" =~ ^[0-9a-f]{64}$ ]] || refuse unbound-public-scope-review
+          [[ "${GITHUB_REPOSITORY:-}" == "$REPOSITORY" ]] || refuse repository
+          [[ "${GITHUB_REF:-}" == "$REF" ]] || refuse ref
+          [[ "${GITHUB_EVENT_NAME:-}" == push ]] || refuse event
+          [[ "${GITHUB_RUN_ATTEMPT:-}" == 1 ]] || refuse attempt
+          [[ "${GITHUB_SHA:-}" =~ ^[0-9a-f]{40}$ ]] || refuse event-sha
+          readonly BOOTSTRAP="$GITHUB_SHA"
+          cd "${GITHUB_WORKSPACE:?missing checkout}"
+          [[ "$(git config --get remote.origin.url)" == "https://github.com/$REPOSITORY" ]] || refuse origin
+          [[ -z "$(git config --get-all remote.origin.pushurl || true)" ]] || refuse pushurl
+          [[ "$(git rev-parse HEAD)" == "$BOOTSTRAP" ]] || refuse checkout-head
+          [[ -z "$(git status --porcelain=v1 --untracked-files=all)" ]] || refuse dirty-bootstrap
+          [[ "$(git show -s --format=%P "$BOOTSTRAP")" == "$BASE" ]] || refuse bootstrap-parent
+          [[ "$(git rev-parse "$BASE:.github")" == "$BASE_GITHUB_TREE" ]] || refuse base-github-tree
+          expected_delta="$(printf 'A\t%s\nA\t%s' "$BUNDLE_PATH" "$WORKFLOW_PATH")"
+          [[ "$(git diff-tree --no-commit-id --name-status -r "$BASE" "$BOOTSTRAP")" == "$expected_delta" ]] || refuse bootstrap-scope
+          remote_is() {
+            local observed
+            observed="$(git ls-remote --exit-code --refs origin "$REF")" || refuse remote-read
+            printf '%s\n' "$observed" > "$LOGS/remote-$stage.txt"
+            [[ "$observed" == "$(printf '%s\t%s' "$1" "$REF")" ]] || refuse remote-head
+          }
+          remote_is "$BOOTSTRAP"
+          stage=bundle
+          bundle="$RUNNER_TEMP/r003f-public-source.bundle"
+          python - "$BUNDLE_PATH" "$bundle" "$BUNDLE_SHA256" "$BASE" "$BUNDLE_BYTES" <<'PY' > "$LOGS/bundle.json"
+          import base64,hashlib,json,pathlib,sys
+          raw=base64.b64decode(b''.join(pathlib.Path(sys.argv[1]).read_bytes().split()),validate=True)
+          digest=hashlib.sha256(raw).hexdigest()
+          if digest!=sys.argv[3] or len(raw)!=int(sys.argv[5]): raise SystemExit('REFUSE:bundle-digest')
+          header=raw.split(b'\n\n',1)[0].splitlines()
+          prerequisites=[line.split()[0][1:].decode() for line in header if line.startswith(b'-')]
+          if header[0]!=b'# v2 git bundle' or prerequisites!=[sys.argv[4]]: raise SystemExit('REFUSE:bundle-prerequisite')
+          pathlib.Path(sys.argv[2]).write_bytes(raw)
+          print(json.dumps({'bytes':len(raw),'sha256':digest,'prerequisites':prerequisites}))
+          PY
+          git bundle verify "$bundle" > "$LOGS/bundle-verify.txt" 2>&1
+          [[ "$(git bundle list-heads "$bundle")" == "$SOURCE $SOURCE_REF" ]] || refuse bundle-head
+          git fetch --no-tags "$bundle" "$SOURCE_REF" > "$LOGS/bundle-import.txt" 2>&1
+          [[ "$(git rev-parse FETCH_HEAD)" == "$SOURCE" ]] || refuse imported-head
+          [[ "$(git cat-file -t "$SOURCE")" == commit ]] || refuse source-type
+          [[ "$(git show -s --format=%P "$SOURCE")" == "$BASE" ]] || refuse source-parent
+          [[ "$(git rev-list --count "$BASE..$SOURCE")" == 1 ]] || refuse source-history
+          [[ "$(git rev-parse "$SOURCE^{tree}")" == "$TREE" ]] || refuse source-tree
+          [[ "$(git rev-parse "$SOURCE:.github")" == "$BASE_GITHUB_TREE" ]] || refuse source-github-drift
+          # Exact eight-path source scope. New blob/mode/SHA-256/length identities
+          # must also be frozen in the external public-scope receiving receipt.
+          expected_source_delta="$(printf '%s\n' \
+            $'M\tGENERATED.json' $'M\tindex.html' $'M\tmoon/BUILD.json' \
+            $'M\tmoon/moon-host.js' $'M\tmoon/src/moon-native.mjs' \
+            $'A\tmoon/tests/r003f-compose-transport.test.cjs' \
+            $'M\toffline.html' $'M\ttests/regression-population.json')"
+          [[ "$(git diff-tree --no-commit-id --no-renames --name-status -r "$BASE" "$SOURCE")" == "$expected_source_delta" ]] || refuse source-paths
+          # Only regular source files; no symlink, executable-mode or gitlink changes.
+          python - "$BASE" "$SOURCE" <<'PYSCOPE' > "$LOGS/source-scope.json"
+          import json,subprocess,sys
+          base,source=sys.argv[1:]
+          raw=subprocess.check_output(['git','diff-tree','--no-commit-id','--no-renames','--raw','--no-abbrev','-r','-z',base,source]).split(b'\0')
+          if raw[-1:]!=[b''] or len(raw)!=17: raise SystemExit('REFUSE:source-raw-population')
+          rows=[]
+          for i in range(0,len(raw)-1,2):
+              fields=raw[i].decode('ascii').split()
+              oldmode,newmode,oldoid,newoid,status=fields
+              if newmode!='100644' or oldmode not in (':100644',':000000'): raise SystemExit('REFUSE:source-file-mode')
+              if status not in ('M','A'): raise SystemExit('REFUSE:source-status')
+              rows.append({'path':raw[i+1].decode('utf-8'),'status':status,'oldMode':oldmode[1:],'newMode':newmode,'oldBlob':oldoid,'newBlob':newoid})
+          print(json.dumps(rows,indent=2))
+          PYSCOPE
+          stage=qualification
+          git checkout --detach "$SOURCE" > "$LOGS/source-checkout.txt" 2>&1
+          clean_source() {
+            [[ "$(git rev-parse HEAD)" == "$SOURCE" ]] || refuse changed-source-head
+            [[ -z "$(git status --porcelain=v1 --untracked-files=all)" ]] || refuse working-tree-not-clean
+            [[ "$(git write-tree)" == "$TREE" ]] || refuse generated-tree
+          }
+          clean_source
+          for pass in 1 2; do
+            timeout --signal=TERM --kill-after=5s 180s python tools/build_native.py 2>&1 | tee "$LOGS/build-$pass.log"
+            python - "$LOGS/build-$pass.log" <<'PYBUILD'
+          import json,pathlib,sys
+          data=json.loads(pathlib.Path(sys.argv[1]).read_text())
+          if data.get('written')!=0 or data.get('removed')!=0: raise SystemExit('REFUSE:build-wrote-source')
+          PYBUILD
+            clean_source
+          done
+          timeout --signal=TERM --kill-after=5s 60s python tools/verify_v1.py 2>&1 | tee "$LOGS/v1.log"
+          # The prior registered260 PASS applies through identical Moon inputs;
+          # it retains its actual 5ca5+eight-file-overlay identity in receiving.
+          # These exact-source checks are deliberately bounded and source-only.
+          timeout --signal=TERM --kill-after=5s 90s node --test --test-reporter=tap --test-concurrency=1 moon/tests/r003f-compose-transport.test.cjs 2>&1 | tee "$LOGS/focused-12.tap"
+          python - "$LOGS/focused-12.tap" <<'PYTAP'
+          import pathlib,re,sys
+          text=pathlib.Path(sys.argv[1]).read_text()
+          for key,want in [('tests',12),('pass',12),('fail',0),('cancelled',0),('skipped',0),('todo',0)]:
+              found=re.findall(r'^# '+key+r' ([0-9]+)$',text,re.M)
+              if found!=[str(want)]: raise SystemExit('REFUSE:focused-TAP-'+key)
+          PYTAP
+          clean_source
+          stage=prepare
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          # A separate read-tree index can hydrate sparse-excluded blobs. Build
+          # only root tree metadata; the unchanged source .github subtree must
+          # equal BASE before replacing it with the exact bootstrap subtree.
+          for path in "$BUNDLE_PATH" "$WORKFLOW_PATH"; do
+            blob="$(git rev-parse "$BOOTSTRAP:$path")"
+            [[ "$(git ls-tree "$BOOTSTRAP" -- "$path")" == "$(printf '100644 blob %s\t%s' "$blob" "$path")" ]] || refuse bootstrap-file-mode
+          done
+          import_tree="$(python - "$TREE" "$BASE" "$BOOTSTRAP" <<'PYTREE'
+          import subprocess,sys
+          def git(*args):
+              return subprocess.check_output(['git',*args])
+          def github_entry(tree):
+              rows=git('ls-tree','-z',tree,'--','.github').split(b'\0')
+              if len(rows)!=2 or rows[-1]!=b'': raise SystemExit('REFUSE:github-tree-membership')
+              header,name=rows[0].split(b'\t',1)
+              if not header.startswith(b'040000 tree ') or name!=b'.github': raise SystemExit('REFUSE:github-tree-kind')
+              return rows[0]
+          source,base,bootstrap=sys.argv[1:]
+          source_entry=github_entry(source)
+          if source_entry!=github_entry(base): raise SystemExit('REFUSE:source-workflow-drift')
+          rows=git('ls-tree','-z',source).split(b'\0')
+          if rows[-1]!=b'' or rows.count(source_entry)!=1: raise SystemExit('REFUSE:source-root-membership')
+          rows[rows.index(source_entry)]=github_entry(bootstrap)
+          print(subprocess.check_output(['git','mktree','-z'],input=b'\0'.join(rows)).decode().strip())
+          PYTREE
+          )"
+          [[ "$(git diff-tree --no-commit-id --name-status -r "$TREE" "$import_tree")" == "$expected_delta" ]] || refuse import-scope
+          git diff-tree --exit-code -r "$BOOTSTRAP" "$import_tree" -- .github/workflows "$BUNDLE_PATH" > "$LOGS/unchanged-workflows.txt" || refuse workflow-change
+          clean_source
+          imported="$(git commit-tree "$import_tree" -p "$BOOTSTRAP" -p "$SOURCE" <<'MESSAGE'
+          R003F: import validated public source
+
+          Import the exact independently reviewed source plus the byte-identical
+          bootstrap files. No workflow is changed by this token. The connected
+          app must separately finalize the exact reviewed tree without transport.
+          No main, tag, release, deployment, or acceptance change is authorized.
+
+          Co-Authored-By: ChatGPT <noreply@openai.com>
+          MESSAGE
+          )"
+          [[ "$(git rev-parse "$imported^{tree}")" == "$import_tree" ]] || refuse import-tree
+          [[ "$(git show -s --format=%P "$imported")" == "$BOOTSTRAP $SOURCE" ]] || refuse import-parents
+          printf '%s\n' "$imported" > "$LOGS/prepared-import-commit.txt"
+          stage=prepush
+          remote_is "$BOOTSTRAP"
+          stage=push
+          git -c push.followTags=false push --porcelain origin "$imported:$REF" 2>&1 | tee "$LOGS/push.log"
+          stage=readback
+          remote_is "$imported"
+          python - "$LOGS/imported.json" "$BOOTSTRAP" "$SOURCE" "$TREE" "$imported" "$import_tree" <<'PY'
+          import json,pathlib,sys
+          pathlib.Path(sys.argv[1]).write_text(json.dumps({'verdict':'PUBLIC_SOURCE_IMPORTED_FINALIZATION_PENDING','parents':sys.argv[2:4],'sourceTree':sys.argv[4],'importCommit':sys.argv[5],'importTree':sys.argv[6],'branch':'pro/completion-r003f','bootstrapFilesUnchanged':True,'requiredFinalTree':sys.argv[4],'finalizer':'connected GitHub app with workflows write permission','acceptance':False},indent=2)+'\n')
+          PY
+          printf 'import_commit=%s\nsource_tree=%s\nimport_tree=%s\n' "$imported" "$TREE" "$import_tree" >> "$GITHUB_OUTPUT"
+          printf 'Imported validated source `%s` at `%s`, retaining both bootstrap files. Connected-app finalization to the exact source tree remains PENDING. No acceptance or deployment disposition.\n' "$TREE" "$imported" >> "$GITHUB_STEP_SUMMARY"
+          stage=imported
+      - name: Retain one-use custody and failure logs
+        if: always()
+        timeout-minutes: 5
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4; existing qualification pin
+        with:
+          name: r003f-source-custody-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/r003f-custody-evidence/
+          if-no-files-found: warn
+          retention-days: 14
