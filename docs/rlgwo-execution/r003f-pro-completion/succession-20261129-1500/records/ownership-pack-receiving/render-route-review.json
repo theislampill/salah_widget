@@ -1,0 +1,39 @@
+{
+  "state": "STATIC_ROUTE_RECEIVED_AFTER_PRE_EXECUTION_GAP_CORRECTION",
+  "executed": false,
+  "source": "4e342402b8157403cfeb6d3d0a6cfa583ac33029",
+  "tree": "6d237ebab362a89d5924555b260bc1c747ba2664",
+  "before": {
+    "path": "/workspace/scratch/a3f2deece507/intake/ownership-custody-final/run_render-before-terminal-receipt-fix.py.txt",
+    "bytes": 4054,
+    "sha256": "7ea54789ad5710a48a75ab9360b82fe3b29187fd76a3f735546564931b76426f"
+  },
+  "current": {
+    "path": "/workspace/scratch/a3f2deece507/intake/ownership-custody-final/run_render.py",
+    "bytes": 4712,
+    "sha256": "7a29c85ce6d57081cca93a4d2a297996d9992752d6778ba6b07976c9f87b5a2a"
+  },
+  "plan": {
+    "path": "/workspace/scratch/a3f2deece507/intake/ownership-custody-final/EXECUTION-PLAN.md",
+    "bytes": 3223,
+    "sha256": "bd4521a7574e6b9492c6935086760ef7031823e206368fdd2842120139103548"
+  },
+  "diffSha256": "b99c4e3c46ca0527b58fb09e13c29b6732cc51a0b87e23cb5e80b3df28b1b773",
+  "finding": "Fallible post-state collection formerly preceded durable producer exit recording; static preparation defect, not an observed producer failure.",
+  "receivedCorrection": [
+    "Separate render-terminal.json before after-state collection",
+    "Guarded collector stores its own failure without erasing producer exit",
+    "Explicit GIT_NO_REPLACE_OBJECTS for state reads",
+    "Single-attempt precondition protects start/terminal/execution/stdout/stderr/output"
+  ],
+  "bounds": {
+    "addressSpaceBytes": 1073741824,
+    "cpuSeconds": 120,
+    "wallSeconds": 180,
+    "termKillAfterSeconds": 5,
+    "freeBytesRequired": 134217728,
+    "packedGitWindowSize": "1m",
+    "packedGitLimit": "16m"
+  },
+  "remaining": "Incoming candidate and complete metadata/review inputs still pending. No renderer execution, native indexing or publication permission is conferred by this static receipt."
+}
