@@ -1,0 +1,11 @@
+--- inspect_pack.py
++++ inspect_pack_diagnostic.py
+@@ -155,7 +155,7 @@
+                         require(len(target) + len(block) <= bound, "Git stream byte ceiling")
+                         target.extend(block)
+             code = proc.wait(timeout=max(0.001, child_deadline-time.monotonic()))
+-            require(code == 0, "read-only Git command failed: " + args[0])
++            require(code == 0, "read-only Git command failed: argv=" + json.dumps(argv) + " exit=" + str(code) + " stderr=" + errors.decode("utf-8", "backslashreplace"))
+             return bytes(result)
+         finally:
+             if proc.poll() is None:
