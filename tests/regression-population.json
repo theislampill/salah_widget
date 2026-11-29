@@ -82,6 +82,13 @@
  ],
  "commands": [
   {
+   "name": "r0040-phase1-rain",
+   "argv": ["node", "--test-reporter=tap", "tests/r0040-rain-red.cjs", "--phase1"],
+   "protocol": "auto",
+   "inputs": ["src/native/index.html", "docs/state-contracts/R0040.md"],
+   "covers": ["tests/r0040-rain-red.cjs"]
+  },
+  {
    "name": "native-test-glob-mjs",
    "argv": [
     "node",

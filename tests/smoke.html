@@ -281,11 +281,12 @@ function weatherCurrent(ww,code=95,precip=5){const n=ww.partsInTz(ww.Date.now())
   temperature_2m:20,apparent_temperature:19,relative_humidity_2m:90,dew_point_2m:18,
   wind_speed_10m:2,wind_direction_10m:180,wind_gusts_10m:4,cloud_cover:95,cloud_cover_low:60,cloud_cover_mid:60,cloud_cover_high:30,
   visibility:20000,is_day:1,precipitation:precip,rain:precip,showers:0,snowfall:0};}
-function syntheticPresent(ww,target,present={state:"wet",type:"rain",lightning:"unavailable",quantity:null}){const now=ww.Date.now();return {
+function syntheticPresent(ww,target,present){const now=ww.Date.now();return {
   scope:"simulation-fixture",provider:"Synthetic QA",product:"present/nearby contract",policy:"synthetic-present-v1",
   target:{generation:target.generation,lat:target.lat,lon:target.lon},measurementAt:now,validFrom:now,validUntil:now+60000,retrievedAt:now,frameAt:now,issuedAt:now,
   units:"categorical",footprint:{kind:"point",lat:target.lat,lon:target.lon,coverage:"target"},
-  quality:{status:"qualified",sampling:"direct",localObservationAt:now,operationalHealth:"operational"},present};}
+  quality:{status:"qualified",sampling:"direct",localObservationAt:now,operationalHealth:"operational"},
+  present:present??{state:"wet",type:"rain",lightning:"unavailable",quantity:{kind:"rate",value:8,units:"mm/h",from:now,to:now}}};}
 const strong=state=>state.qa.wxTruth.activePrecip||state.qa.wxTruth.activeThunder||state.rainOpacity!==0;
 const liveWeatherReady=ww=>{try{const q=ww.qaState();return q.cache.currentEligible&&q.wxTruth.rawCode===95&&q.wxTruth.finalDataFx===q.wxTruth.displayCondition;}catch(e){return false;}};
 async function weatherScene(hash,name,fn,ready=prayerReady){return scene(hash,name,(ww,q,ok)=>fn(ww,ww.__smokeWeather,ww.__smokeWeather.identity(),ok),ready);}
@@ -332,7 +333,8 @@ async function weatherConsumers(){
     ok("supported wet records model-dry disagreement",q.current==="supported-wet"&&q.disagreement&&q.model.state==="dry");
     ok("admitted wet reaches actual rain paint",q.displayCondition==="rain"&&q.finalDataFx==="rain"&&s.rainOpacity>0);
     ok("permission is rain with no fabricated lightning",q.permissions.rain&&!q.permissions.lightning&&q.activePrecip&&!q.activeThunder);
-    ok("unknown amount remains null",q.observedPrecipMm===null);
+    const missing=b.installSynthetic(owner,syntheticPresent(ww,model.state.target,{state:"wet",type:"rain",lightning:"unavailable",quantity:null})).state;
+    ok("unknown amount remains null and cannot authorize particles",missing.qa.wxTruth.observedPrecipMm===null&&!strong(missing));
     ok("synthetic lane is visibly marked",q.lane==="simulation-fixture"&&/SIM supported-wet/.test(ww.document.querySelector("#wi").title));
   });
   await weatherScene(synthetic,"admitted synthetic snow + lightning",(ww,b,owner,ok)=>{
@@ -341,7 +343,8 @@ async function weatherConsumers(){
     ok("actual snow evidence admitted",snow.admission.ok);
     ok("snow reaches actual snow paint",snow.state.qa.wxTruth.finalDataFx==="snow"&&snow.state.rainOpacity>0);
     ok("snow cannot invent rain or lightning",snow.state.qa.wxTruth.permissions.snow&&!snow.state.qa.wxTruth.permissions.rain&&!snow.state.qa.wxTruth.permissions.lightning);
-    const thunder=b.installSynthetic(owner,syntheticPresent(ww,target,{state:"wet",type:"rain",lightning:"observed",quantity:null}));
+    const thunderRaw=syntheticPresent(ww,target);thunderRaw.present.lightning="observed";
+    const thunder=b.installSynthetic(owner,thunderRaw);
     ok("actual lightning evidence admitted",thunder.admission.ok);
     ok("observed synthetic lightning reaches actual thunder paint",thunder.state.qa.wxTruth.finalDataFx==="thunder"&&thunder.state.rainOpacity>0);
     ok("rain and lightning permissions independently consumed",thunder.state.qa.wxTruth.permissions.rain&&thunder.state.qa.wxTruth.permissions.lightning&&thunder.state.qa.wxTruth.activeThunder);
