@@ -14,13 +14,27 @@ inspected source, generated-runtime, test and documentation paths, plus current 
 candidate history or its 61 evidence paths (including 19 PNGs) reachable.
 
 The source-to-publication mapping is [R0035-source-custody.json](R0035-source-custody.json).
-The generated entry remains SHA-256
+For this R0035 donor, the generated entry remains SHA-256
 `ff54e0251c895af3d92ea724c677933ed090a3c8ee762c465f848bf860358106`;
 the refined bundle remains
 `f53fa5f4dcb3c23cbd0bf0ae812205c229cd18bda10ffb2ff24ad441657d0820`.
 The only initial correction to those 29 recovered files is the independently reviewed DESIGN
 cadence sentence, 120 ms to 100 ms. The runtime already enforces 100 ms; no waveform or renderer
 change is made by this adoption.
+
+Materialized source custody is public at commit
+`a0307055d71bdaf75dd0c2dab16bc7e4a550bcb0`, tree
+`3bbeb6740a7cdd95c945d2a0d282006f17085ab9`, exactly the reviewed sanitized source tree.
+Authenticated API and native Git receiving agree. The two temporary transfer files were
+removed by a normal forward commit. Successful hosted source run `46203791850`, attempt 1,
+passed both builds (0 written / 117 unchanged), V1 and 51/51 model tests. Separate non-author
+receiving verified all 17 artifact members, source/import/final identities and ordered parents;
+final custody receipt SHA-256 is
+`4fdf4a7586d4539281774037a5a32b4002131731d16aa24e8f0b0240b4eb26bb`.
+Earlier run `46202901884` remains a preserved FAIL: it passed those checks, then accessed an
+intentionally excluded promisor blob during tree preparation. The cause-bounded tree-metadata
+repair passed 11 independent actual partial-clone controls before the successful run. Source
+publication establishes no acceptance. Draft #163 targets the sole integration branch.
 
 Historical sections in [R0035.md](R0035.md) preserve earlier reports and failures, including
 references to evidence that remains private. Those references are not public artifacts and do
@@ -63,8 +77,8 @@ the original signature would not establish its cause and is not treated as requi
 | Proposal | Exact reviewed identity | Adoption / boundary |
 |---|---|---|
 | DESIGN 100 ms statement | Patch SHA-256 `037a565f1b0cffaf3af1fcb5e335147a179d81cf671f8f9d4b941ae0c299c454`; resulting DESIGN SHA-256 `4dd820799cd08706219204c28aa2b3c576f2dbe31f031211174a352f9f12d82e` | Adopted in this branch; non-author review and five direct gate controls retained |
-| Positive capture brackets | [Exact patch](proposals/R0035-positive-bracket-gaps.patch.json), SHA-256 `92a11530823694110dca902771962d22eb79c46f90b223acad15cc96ad057c71` | R0040 canonical-owner adoption PENDING; proposed scorer SHA-256 `aa9c98a913729ac7cb0d20555db4d04058d2e58d73640946c1e7d30a671dd1df` |
-| Unique active X11 mode and CRLF boundaries | [Exact patch](proposals/R0035-unique-active-mode-crlf.patch.json), SHA-256 `2a95c5e6b4266ed7b0920b885b8ca391b98777836ff5554358314b6f0bf904c3` | R0035 wrapper correction, integration with R0040 acquisition PENDING; proposed source SHA-256 `820cd366d1d708c33e3c38b629398bd8c8578766354056031df7e19f82036a32` |
+| Positive capture brackets | [Exact patch](proposals/R0035-positive-bracket-gaps.patch.json), SHA-256 `92a11530823694110dca902771962d22eb79c46f90b223acad15cc96ad057c71` | R0040 canonical owner confirms semantic coverage by its stronger existing scorer; proposed legacy scorer SHA-256 `aa9c98a913729ac7cb0d20555db4d04058d2e58d73640946c1e7d30a671dd1df` |
+| Unique active X11 mode and CRLF boundaries | [Exact patch](proposals/R0035-unique-active-mode-crlf.patch.json), SHA-256 `2a95c5e6b4266ed7b0920b885b8ca391b98777836ff5554358314b6f0bf904c3` | Parser received byte-exactly in R0040 a984 shared instrument; portable caller wiring/qualification PENDING; proposed legacy source SHA-256 `820cd366d1d708c33e3c38b629398bd8c8578766354056031df7e19f82036a32` |
 
 The two transfer files are base64 JSON envelopes: decode `payload` and verify `decodedSha256` before applying. This preserves the exact reviewed patch bytes, including original line endings, without treating embedded patch context as source whitespace.
 
@@ -75,11 +89,59 @@ active markers and prevents CRLF connector headers from borrowing another output
 rate; independent controls passed 45/45, with two targeted removal mutants discriminated.
 These are instrument results, not physical-display or native-rate qualifications.
 
+The legacy scorer target is `plans/evidence/R0040/shared-capture/display-pilot.cjs` (a prior
+coordination comment incorrectly said `.py`). Its original SHA-256 is
+`632ad26ab25ca75b28006c413ba3f6020b47ec2b6f2257a5a525d6db749848ce`.
+The portable wrapper's original path is
+`plans/evidence/R0035/integrated/portable-star-capture.cjs`, SHA-256
+`cdd63e872f19d0a3a3d1fa6eddb929a0f93c8157252ec0fd89c8581542547fdf`.
+R0040 has acknowledged the common invariants and supplied its exact seven-file correction.
+Current `native-cadence.cjs` already enforces positive brackets and strict PTS progression;
+R0040 reports that a984 preserves that stronger scorer and receives the exact proposed parser in one
+canonical shared instrument; coordinator source receiving remains pending. The full composed recorder and caller wiring remain pending. Exact independent
+40/45-control source is being transferred on request; no newly executed case count is inferred.
+
 An independently reviewed opacity capture instrument and offline reducer are retained privately.
 The reducer has 14 author controls, 47 independent controls, four CLI controls and four targeted
 mutants; all passed after retaining and repairing the initial failures. Actual production
 acquisition in that cloud slice was **zero frames**. Its temporal median test alone cannot rule
 out static leakage; absent excluded-star coordinates/flux remain an explicit witness gap.
+
+## Complete local registered run and execution inputs
+
+The default `tools/cp9/run_native_regressions.py` run on sanitized source
+`1efcc01c5787082a41f361dc56bdb0935f5d47b3`, tree `3bbeb6740a7cdd95c945d2a0d282006f17085ab9`,
+ended **FAIL**: 72 PASS, six FAIL, four INCOMPLETE and four PASS_WITH_DECLARED_FAILURES across
+86 groups. Source remained unchanged. This source tree is exactly the materialized a030 tree;
+its commit/history availability is recorded separately. The earlier detached launch produced
+no terminal test receipt and remains an infrastructure-incomplete attempt.
+
+Five native-glob cases could not read sparse-excluded public R002B fixtures; the Moon test
+could not load an inherited r0021 result; two Python groups lacked public R0007/R002B files.
+Four historical test groups were incomplete, one Python history assertion failed, and the
+mutation group stopped on its healthy child's missing historical index before any mutant ran.
+These are concrete missing execution inputs, not evidence of resource exhaustion. Their
+original failed logs and source identities are preserved. A separate loopback comparison
+reproduced V1I-03's failure under the host's inherited startup proxy environment and succeeded
+when proxy settings were absent before launching the child. No source test or acceptance
+predicate was changed.
+
+The proper next full-run route must admit all exact inherited fixtures and historical Git
+subjects and its network environment before execution. The existing hosted qualification gate
+provides a full-history, nonsparse source route; PRs to the integration branch do not trigger it.
+Focused model51, real-sky380 and the source-contract checks passed at their stated scopes;
+none converts the whole registered FAIL into acceptance.
+
+## Further temporal discrimination
+
+[R0035-temporal-discrimination.md](R0035-temporal-discrimination.md) records the next bounded
+source-level result: under ideal 60 Hz callbacks the 60 ms throttle produces 15 Hz updates;
+the 100 ms gate restores only when a callback runs; and four contrast-two fixtures remain
+encoded-constant over all source-bounded phases. Seven author-run analytic controls and six
+separate non-author review groups pass. These are not actual display timing or human evidence.
+The 103 ms retained profiling observation and 96 ms rAF-argument cadence use different clocks
+and incomplete pairing. They are not a newly established product failure or a performance
+acceptance revision. Native i-03/i-05 remain open.
 
 ## Coordination and next execution
 
@@ -90,7 +152,8 @@ parity findings therefore do not revoke or expand the mature candidate's numeric
 They also do not qualify this candidate. Source reconciliation must precede reuse of their
 hosted instrumentation or results.
 
-1. Publish this sanitized source and verify the remote commit, tree and runtime blobs.
+1. Maintain source custody and the full exact-tree registered regression result; initial
+   authenticated source publication is complete as recorded above.
 2. Reconcile the two capture patches with R0040's clock and RGBA repairs in one reviewed owner
    implementation; keep different R0035 and R0040 timing criteria explicit.
 3. Qualify a usable acquisition venue and exact-candidate opacity, cloud/day/twilight and motion

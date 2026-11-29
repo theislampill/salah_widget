@@ -58,8 +58,10 @@ F-REV's physical-fidelity or reserved visual-panel acceptance.
 - Two real fixed-quadrature guarded-tone probes passed 36 registered checks.
   They remain source-level research, with no selected renderer or native
   qualification. Normative tone-cue protected-state failures remain failures.
-- Full overlay regression qualification remains unresolved. Focused test or
-  instrument-census success is not a whole-regression result.
+- The first published head now has a complete Linux source-regression result:
+  `PASS_WITH_DECLARED_FAILURES (10)`, 86 terminal command groups, with source
+  unchanged. The old Windows overlay FAIL remains preserved; native and
+  combined-tree F-REG duties remain open.
 
 ## Open contractual requirements
 
@@ -85,11 +87,25 @@ retains isolation and acquisition failures. This recovered capture does not
 supersede it. Reconcile exact common behavior with its owner/coordinator before
 integrating shared-name files or selecting a hosted run.
 
-Next: publish and independently read back this source; issue a sanitized #140
-coordination checkpoint; receive peer interfaces; instrument the missing
-document/resource/evaluation boundaries; establish a qualified acquisition
-route; investigate hidden-sky validity with the original criterion intact;
-continue independent protected-state and integration qualification work.
+Durable source publication and separate remote readback are complete at
+`c6927a66d3e46ff7bbe6378106d707f4c3ee8c8f`, tree
+`320d140fbb28fdf185978243df0bebb5b2f4c0de`. All three peers have substantively
+responded. See [RECONCILIATION.md](RECONCILIATION.md) for agreed requirements,
+the proposed exact namespace map and bounded acquisition specification;
+[REQUIREMENTS.md](REQUIREMENTS.md) tracks all 26 rows and four gates.
+
+Next: finish independently reviewed document/resource boundary corrections;
+receive their canonical adapter and qualified acquisition route; correct new
+hidden-input validity defects without changing the original criterion;
+continue protected-state and exact combined-tree qualification.
+
+The next source increment receives three separately reviewed, browser-free helpers:
+bounded per-emitter host delivery observation, optional literal DOM resource-event
+observation, and passive logical-raster component sampling. Their exact source and
+review identities, preserved failures and receiving limits are in
+[OBSERVERS.md](OBSERVERS.md). Tests are portable, and every new instrument is registered.
+The existing capture recipe is not wired to these helpers by this increment; the
+canonical adapter still needs separate R0040/coordinator receiving and review.
 
 R003F accountability remains with this executor. No merge, deployment, issue
 closure, physical-PC operation or private-evidence publication is performed by
@@ -105,3 +121,20 @@ combined selection used an invalid comma-separated CLI argument and exited 2
 before testing; the corrected space-separated selection was used for the
 reported result. None of these results replaces the outstanding full F-REG
 population or a browser measurement.
+
+### Hosted source qualification received
+
+[Run 46201839110](https://github.com/theislampill/salah_widget/actions/runs/46201839110)
+checked out exact head `c6927a66d3e46ff7bbe6378106d707f4c3ee8c8f`:
+J1 parity/build twice `PASS`, J4 V1/Pages inclusion `PASS`, J5 pins `PASS`,
+and J2+J3 suites `PASS_WITH_DECLARED_FAILURES (10)`. The 86 terminal groups
+comprise 81 `PASS` and five `PASS_WITH_DECLARED_FAILURES` groups; the 10 count
+is declared ledger entries, not failed command groups. The original
+expected-failure ledger is unchanged. Three symlink-conditional declarations
+are inert on this host. The ancillary R0017 payload workflow was skipped.
+
+The downloaded suites ZIP has 94 members, verified CRC and SHA-256
+`8f4669f2c8c6ad1dc7ffc4e845d295322a0f445842b7d31f69ef07462d177796`.
+The [compact receipt](source-ci-c6927a6.json) binds the actual head/tree,
+runner/population/ledger and result identities. This is source qualification,
+not native capture, human acceptance, production delivery or full F-REG.

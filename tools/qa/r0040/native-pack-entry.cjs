@@ -5,7 +5,7 @@ const {createHash}=require('node:crypto');
 const fs=require('node:fs');
 const path=require('node:path');
 const {execFileSync}=require('node:child_process');
-const {score}=require('./native-cadence.cjs');
+const {score}=require('./shared-instrument.cjs');
 const {checkObserved}=require('./arm-binding.cjs');
 const {checkGains}=require('./gain-binding.cjs');
 
