@@ -162,3 +162,116 @@ control and new caller/plan identities are required before another attempt.
 The failed run and these source findings do not overturn the scoped synthetic
 review results, and those reviews do not erase the failed acquisition. No
 motion/UI row, temporal condition or native qualification is closed here.
+
+## Response-body diagnosis and first observer repair review
+
+Inspection of the actual installed Playwright1.62.1 bundle exposed a second
+evidence boundary: for fulfilled status503, its response body path can return
+the supplied fulfillment body. The original run's503 body hashes therefore do
+not independently establish received-body custody. Its successful source200
+rows use a different path. The original report and failed attempt remain
+unchanged; neither their supplied503 bytes nor their generic navigation-error
+suffix are promoted into new evidence.
+
+The frozen repair proposal SHA256
+`27dc40e74ba5a4191e759900b462490818e826eac6307d1026d7f89a50e0ab13`
+received a separate bounded implementation-readiness review. It uses only the
+public page CDP session and recursively routed auxiliary worker sessions,
+configured before worker resume. Actual bodies must be returned by the same
+session/request identity that observed the request, then joined uniquely to
+the independent Playwright attempt/route/metadata population. Expected or
+fulfilled bytes are never substituted for a missing received body, including
+the declared503 responses. The configured buffers, worker suspension and
+diagnostic attachment are instrument effects, not native startup-performance
+evidence. Behavior of this route on the actual CFT runtime remains to be tested.
+
+The actual product `config.js` resolver was exercised in four cases. The old
+ordinary/override fragments resolve Fahrenheit; adding explicit`units=c`
+resolves Celsius in both. New v2 plans retain all earlier numerical and timing
+bounds and change the declared fragment and plan identity prospectively. The
+old plan and failed invocation are not rewritten.
+
+The first frozen repair candidate had driverSHA
+`33240defeb1542a3909e1d622c275bd1a6ca3a6229aee64f32c880b7ab1f105d`
+and wrapperSHA
+`151230549abeb7bb1468fe488f14394c24c9f548fea2a32e55b1e236293787de`.
+Its33 driver and24 wrapper controls passed independently; root also ran the
+complete24 core plus33 driver population,57 PASS. Independent review nevertheless
+returned **GAP-REVISE**, with two actual counterexamples:
+
+| Finding | Actual negative result | Required narrow correction |
+| --- | --- | --- |
+| Terminal correspondence | Three declared empty503 cases with conflicting PW/auxiliary endings still yielded observer complete and no parent errors | Record each real PW finished/failed event once, require a completed exact terminal join, and refuse missing, duplicate or conflicting outcomes |
+| Proxy retention and population | The exact callbacks, invoked with inert doubles, retained1200 denied font attempts and still satisfied their terminal kind predicate | Bound retained strings and all logical attempts, record overflow as failure, and receive the same census in the parent |
+
+The independent report SHA256 is
+`26f25248e29e30e4f451ba9cec32e1feada563990bd21d53eba2df3b4a8253e9`;
+its45-record evidence manifest SHA256 is
+`9dd77e3ee23139d25112e4c2b6a566a45d5eee71aa33ff5b37d409b74d0d37f7`.
+The reviewer also independently confirmed refusal of a late outer command
+acknowledgement before worker resume. These are source/protocol-double tests;
+no browser was launched by the review.
+
+Exact published407 preimages and frozen candidate01 files are retained. Actual
+intermediate WIP checks have logs, argv, exit results and recorded source/test
+hashes, but complete raw intermediate preimages were not saved. That limitation
+is explicit; no retrospective reconstruction is represented as an original.
+The next candidate must close both findings through new source and independent
+recheck before a new runtime attempt. No native, pixel, human or owner gate is
+closed by these repairs.
+
+## Second observer candidate: both source findings corrected
+
+The revised packet was frozen before its verification, with complete source,
+test and dependency copies retained before both new red and green executions.
+Pre-execution subject manifest SHA256:
+`f8931d77d859cf38dcc05a2886bfc6edad5833ee72a63fe40677759da4196fad`.
+
+| File | SHA-256 |
+| --- | --- |
+| `tools/qa/r0035-observation-driver.cjs` | `5406bae4cd7eba0a29e2d1ebc09d8b768ce88407d27b8f3434705d82ebdbab10` |
+| `tests/r0035-observation-driver.test.cjs` | `a7513525dbb095fcaefcde24db7085becff76715c6a0fb09438e2781524bb4fd` |
+| `tools/qa/run-r0035-observation.py` | `ead87829161dfdab217f6657174cd78911b88221b8ab94982085360998c700bf` |
+| `tools/qa/test_r0035_observation_wrapper.py` | `3062daddca7c0d3560bec4b4299cc065bc1a74c1d464714feb0f9373fab6fcb5` |
+
+With the new tests on actual candidate01 production, Node returned33 PASS/13 FAIL
+and Python25 PASS/7 FAIL. The same test bytes on candidate02 returned46/46 Node
+and32/32 Python PASS. The author also exercised the actual observer kernel,
+PW terminal handlers and proxy callback through transport doubles into the
+actual parent validator; matching finished and matching allowed-failed503
+receipts had no parent errors. No browser or listener was started by that seam.
+
+Independent reviewer`/root/peer_instruments_receiving` returned **bounded PASS**
+for the two repaired findings. It executed the real callbacks and observer with
+transport doubles and the actual parent validator. Ten terminal/body scenarios
+and the original late outer-acknowledgement check behaved as expected. A limit
+case of3 PW requests plus509 raw proxy attempts admitted; attempt513 was counted,
+not retained, and left overflow/truncation/error evidence that refused. Method33
+and URL8193 were refused before retaining invalid rows. Eight independent
+terminal mutations and six parent census/string mutations also refused while
+the successful kernel complete flags remained intact. Unavailable actual503
+body bytes still refused. All seven frozen closure files remained unchanged.
+
+The review report SHA256 is
+`36d2ad217ddb156fc98eabcdebd1debb5f5e7f977fde1e7ec0aae43c1e56b2e3`;
+its30-record manifest SHA256 is
+`597127785e48bb62683f8a5c69032cead788eae098b5190eb6a38c8e8173e80f`.
+The reviewer received the author's46/32 logs without replaying those suites.
+It authored the unchanged core, so this disposition independently reviews only
+the caller repair. The separate earlier independent core review remains its
+own source evidence; no human or native credit is added.
+
+Root separately executed the complete core+driver population:70/70 PASS, stdoutSHA
+`d96a489cc7f349f558dd210abecdd5b4bcdb2d867e5b6175a3bba9f17c1d23ad`.
+The selected canonical registry runner returned literal`PASS`, no setup errors,
+unchanged source,46 runner controls and32 wrapper controls. ResultSHA:
+`650f8e8050039e690f1172bd0a540f52cc7a1664c0e3bb69f0a93071cda8bcb2`.
+RegistrySHA`58a5e0c2b971c6b06eae3b8e85c9182d9190d05942e2da19a1ca0c02b8f51b36`
+adds actual`config.js` to the existing wrapper command inputs without changing
+the command/module/exclusion population or creating a second decoder owner.
+
+The v2 plans prospectively declare explicit Celsius and fresh output names.
+The repaired runtime transport, worker holds,503 body availability and actual
+product observations remain unverified until the separately reviewed invocation
+runs. These source passes resolve the demonstrated source findings only. They
+do not erase ordinary01 or admit an unexecuted observation.

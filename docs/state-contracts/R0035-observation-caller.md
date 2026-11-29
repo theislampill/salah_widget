@@ -7,11 +7,12 @@ missing historical private caller, a replacement shared recorder, or a native,
 temporal, opacity, performance, physical-display or perceptual qualification.
 The mature renderer and accepted numerical performance scope are unchanged.
 
-The first actual product attempt failed before capturing frames. Inspector
-response-body eviction and a source-derived units mismatch remain open in this
-initial caller version; see the [source review and failed attempt](R0035-observation-source-review.md).
-Do not treat the passing pure controls as runtime admission or replay this
-prospective plan without a reviewed correction.
+The first actual product attempt failed before capturing frames. The reviewed
+successor caller now observes bodies through its own public CDP sessions and
+requires explicit`units=c`; see the [source review and preserved failed attempt](R0035-observation-source-review.md).
+The correction has passed source controls and independent receiving. Its actual
+runtime behavior still requires the fresh bounded invocation; passing pure
+controls do not admit a browser attempt or qualify product observations.
 
 ## Owners and dependencies
 
@@ -43,21 +44,24 @@ The source manifest has schema `salah-r0035-source-manifest/1` and a `files`
 array. Each member supplies a safe relative `path`, exact integer `bytes`,
 SHA-256 `sha256`, bare `mime`, and `role` equal to `asset` or `prayer-fixture`.
 Every member must exist beneath the canonical source root without a symlink.
-The declared population is bounded to 512 files and 256 MiB; no file may exceed
-128 MiB. Expected hashes are chosen before acquisition and checked against the
+The source loader bounds the declared population to512 files and256 MiB with a
+128 MiB per-file ceiling. This observer further restricts every declared member
+to32 MiB before execution. Expected hashes are chosen before acquisition and checked against the
 actual source bytes before fulfillment and again after execution.
 
 The driver serves only those exact buffered assets through Playwright route
 fulfillment at its declared loopback origin. No product source is rewritten.
 `tests/r0002-ordinary.json` is required as the prayer fixture. Its requested
 Gregorian date and Asia/Riyadh metadata are explicitly adapted in the fixture
-response. The actual fixture response bytes are independently hashed and
-checked. Weather and radar receive declared empty 503 responses; web fonts are
+response. Actual fixture response bytes must be independently received, hashed
+and checked before admission. Weather and radar receive declared empty503 responses; web fonts are
 denied and the system-font state is observed. No live-provider result is claimed.
 
-The initial supported scene is the existing clear Madinah scenario at
+The initial supported scene uses the existing clear-labelled Madinah scenario at
 `2026-11-10T19:30:00Z`, latitude24.47, longitude39.61, method string`"4"`,
-Asia/Riyadh, Celsius. Date advances at ordinary rate from that declared epoch;
+Asia/Riyadh, Celsius, with explicit fragment`units=c`. Its declared weather is
+unavailable/null; the label does not establish physically clear weather.
+Date advances at ordinary rate from that declared epoch;
 performance, rAF and timers stay native. The three distinct plans are ordinary
 motion, reduced motion, and reduced motion with fragment`motion=full` override.
 The startup scene generation is0; the asset loader's first request serial is1.
@@ -128,6 +132,41 @@ proxy attempts remain visible. These controls do not prove process-wide network
 isolation. Only one page is created; no subsequent document is admitted by this
 recipe.
 
+The repaired driver attaches one public page CDP session to the sole about:blank
+page before navigation. It enables explicit response buffers, then owns recursive
+nonflattened worker sessions through public Target commands/events. Every worker
+must be attached while paused; its own Network and recursive-attachment commands
+must acknowledge before resume. Both outer envelope and exact inner replies are
+required. Late replies fail by the actual monotonic deadline even if their timer
+has not fired. No Playwright private session or patched runtime is used.
+
+Response bodies are obtained with Network.getResponseBody on the exact auxiliary
+session/request identity that observed their metadata and terminal event. The
+independent Playwright request/route/response/terminal population must join
+one-to-one by exact unique raw URL, method, type, status and MIME. Redirects,
+repeated URLs, orphans and ambiguous or partial joins refuse. Each PW request
+must have one real finished/failed event with matching auxiliary state and exact
+failure text. Missing, duplicate, during-close and at-deadline terminals refuse.
+Source/prayer failures refuse. A declared empty503 may have an allowed failed
+terminal only if its actual empty body is still received and both channels agree;
+unavailable body bytes are never replaced by fulfillment bytes or an empty hash.
+
+Bounds are explicit:512 logical attempts (PW requests plus every raw proxy
+attempt),32 MiB per received body,256 MiB total received bodies, one page,
+two direct workers and four nested workers at depth at most2. Auxiliary rows
+observe the PW population and are not counted as a second logical request.
+Repeated proxy attempts count individually. Method/URL retention is bounded
+to32/8192 characters. Overflow, diagnostic truncation or missing retained rows
+prevent parent admission. HTTP and CONNECT callbacks share the actual ledger.
+
+The page configures32/64 MiB resource/total buffers; each direct worker64/96 MiB;
+each nested worker1/1 MiB. Their maximum configured total is260 MiB, not a
+process-RSS guarantee. Setup/body command limits are5s/30s, capped by the whole
+run; body reads are serialized. Attachment, worker pauses and buffers are
+diagnostic instrument effects, so this caller supplies no native startup timing
+or performance qualification. Handlers remain active through ordered close, and
+the parent independently validates the complete terminal session/request census.
+
 Styled refined readiness requires the actual enabled CSSOM, relative325×530
 card and absolute323×528 canvas. Each screenshot is bracketed by passive page
 observations and distinct host monotonic timestamps. Original PNG bytes remain
@@ -166,13 +205,23 @@ failure. These negatives are preserved and require repaired-source re-review.
 
 The Node core and driver test files belong to the ordinary native-test glob.
 The wrapper has one explicit `r0035-observation-wrapper` source command; its
-inputs bind the wrapper, core, driver and canonical PNG dependency. Imported
+inputs bind the wrapper, core, driver, canonical PNG dependency and actual
+`config.js` used by the units-resolution control. Imported
 files are not also declared as modules or exclusions. The test command imports
 the wrapper under boundary doubles; it launches no Node child, supervisor or
 browser. Standard filesystem and symlink support is required. Exact runtime
 execution remains the separate guarded recipe above.
 
-This document records the intended repaired contract and its source controls.
+The repaired observer's first candidate passed its original controls but failed
+independent terminal-correspondence and proxy-retention probes. The second
+candidate corrects both; full pre-execution red/green files and original findings
+are retained. Its46 driver and32 wrapper controls pass, and independent probes
+check the actual callback/observer/parent joins. Root's complete core+driver run
+passes70; the selected registered runner passes46 runner and32 wrapper controls.
+These counts identify their separate populations and are not summed into a new
+qualification population.
+
+This document records the repaired contract and its bounded source controls.
 It does not report a product run or a completed full registered gate. Actual
 run identities, failures, observations, independent receiving and any later
 qualification result must be filed separately at their exact subjects.

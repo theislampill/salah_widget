@@ -16,6 +16,46 @@ import zlib
 DECODER_SHA='9d8209913ff7b4fdeb0aed737932391c0b215645017a693acb4222917036e567'
 DECODER={'path':'/declared/canonical/png.cjs','sha256':DECODER_SHA}
 
+def observer_fixture():
+    """Hand-declared complete receipt; parent never re-acquires its received bodies."""
+    bounds={'attempts':512,'bodyBytes':33554432,'totalBytes':268435456,'commands':2048,
+            'directWorkers':2,'nestedWorkers':4,'maxDepth':2,'setupMs':5000,'bodyMs':30000,
+            'pageResource':33554432,'pageTotal':67108864,'workerResource':67108864,'workerTotal':100663296,
+            'nestedResource':1048576,'nestedTotal':1048576,'aggregateBuffers':272629760,'errors':128,'errorChars':4096}
+    sessions=[{'key':'page','parentKey':None,'sessionId':None,'targetId':'T0','type':'page','depth':0,'waitingForDebugger':False,
+               'attachedHostMs':0,'networkEnabledAt':2,'autoAttachAt':3,'resumeSentAt':None,'resumeAckAt':None,
+               'buffers':{'maxResourceBufferSize':33554432,'maxTotalBufferSize':67108864},'transportClosed':True,'closedBy':'page-session-close','closedHostMs':12},
+              {'key':'page/w','parentKey':'page','sessionId':'w','targetId':'TW','type':'worker','depth':1,'waitingForDebugger':True,
+               'attachedHostMs':4,'networkEnabledAt':5,'autoAttachAt':6,'resumeSentAt':7,'resumeAckAt':8,
+               'buffers':{'maxResourceBufferSize':67108864,'maxTotalBufferSize':100663296},'transportClosed':True,'closedBy':'page-session-close','closedHostMs':12}]
+    commands=[]
+    for session,method,start,end in [('page','Target.getTargetInfo',0,1),('page','Network.enable',1,2),('page','Target.setAutoAttach',2,3),
+                                    ('page/w','Network.enable',4,5),('page/w','Target.setAutoAttach',5,6),('page/w','Runtime.runIfWaitingForDebugger',7,8)]:
+        commands.append({'sessionKey':session,'id':len(commands)+1,'method':method,'startedHostMs':start,'finishedHostMs':end,'deadlineHostMs':start+5000,'status':'ack'})
+        if method=='Network.enable':commands[-1]['parameters']=copy.deepcopy(next(s['buffers'] for s in sessions if s['key']==session))
+        if method=='Target.setAutoAttach':commands[-1]['parameters']={'autoAttach':True,'waitForDebuggerOnStart':True,'flatten':False}
+    requests=[];pw=[];sources=[];resources=[]
+    for i,(p,mime,body,session,target) in enumerate([('index.html','text/html',b'<html>','page','T0'),('real-sky/native-sky.css','text/css',b'.c{}','page','T0'),('asset.bin','application/octet-stream',b'abc','page/w','TW')]):
+        digest=hashlib.sha256(body).hexdigest();request_id='R'+str(i);url='http://127.0.0.1:39235/'+p
+        request={'key':session+':'+request_id,'sessionKey':session,'targetId':target,'requestId':request_id,'url':url,'method':'GET','requestType':'fetch',
+                 'kind':'source','path':'/'+p,'startedHostMs':8,'expected':{'status':200,'mime':mime,'bytes':len(body),'sha256':digest},
+                 'responseReceived':True,'status':200,'contentType':mime,'mimeType':mime,'completedHostMs':8.5,'transportState':'finished',
+                 'bodyStartedHostMs':8.6,'bodyFinishedHostMs':9,'bytes':len(body),'responseSha256':digest,'sourceSha256':digest,'verified':True,'joinedPwId':i}
+        requests.append(request)
+        commands.append({'sessionKey':session,'id':len(commands)+1,'method':'Network.getResponseBody','requestId':request_id,
+                         'startedHostMs':8.6,'finishedHostMs':9,'deadlineHostMs':30008.6,'status':'ack'})
+        response={'path':'/'+p,'sourceSha256':digest,'responseSha256':digest,'status':200,'contentType':mime}
+        pw.append({'id':i,'url':url,'method':'GET','requestType':'fetch','kind':'source','path':'/'+p,'seen':True,'routed':True,'verified':True,
+                   'fulfilledSha256':digest,'fulfilledBytes':len(body),'pwResponse':{'status':200,'contentType':mime},
+                   'pwTerminals':[{'state':'finished','atHostMs':8.7,'duringClose':False}],
+                   'auxiliary':{'sessionKey':session,'targetId':target,'requestId':request_id},'status':200,'contentType':mime,'responseSha256':digest,'response':response})
+        sources.append({'path':p,'bytes':len(body),'sha256':digest,'mime':mime,'role':'asset'})
+        if i<2:resources.append(response)
+    receipt={'schema':'salah-r0035-response-observer/1','transport':'public-page-cdp-nonflat/1','nativeStartupPerformance':False,'bounds':bounds,
+             'ready':True,'complete':True,'closed':True,'diagnosticTruncated':False,'sessions':sessions,'commands':commands,'requests':requests,'errors':[],
+             'receivedBytes':13,'pendingCommands':0,'pendingBodies':0,'pendingSetups':0,'startedHostMs':0,'readyHostMs':3,'closingHostMs':11,'closedHostMs':12,'joinedCount':3}
+    return receipt,pw,sources,resources
+
 def frame_fixture():
     def chunk(kind,data):
         return struct.pack('>I',len(data))+kind+data+struct.pack('>I',zlib.crc32(kind+data))
@@ -53,6 +93,12 @@ class Admission(unittest.TestCase):
         sup={'cleanTerminal':True,'allObservedOwnedProcessesAbsent':True,'driverPid':21,'driverReturnCode':0,
              'browserLeaseIdentity':copy.deepcopy(identity),'remainingOwnedProcesses':[],'remainingLiveOwnedProcesses':[],
              'failures':[],'cleanupIntervention':False,'deadlineExceeded':False,'leaseParseError':None}
+        observer,requests,sources,resources=observer_fixture()
+        raw['observer']=observer;raw['requests']=requests;raw['sourceSnapshot']=copy.deepcopy(sources);expected['sourceSnapshot']=sources
+        raw['observation']['resources']=resources
+        raw['proxyBlocked']=[]
+        raw['attemptLedger']={'schema':'salah-r0035-attempt-ledger/1','limit':512,'methodChars':32,'urlChars':8192,
+                              'pwCount':3,'proxyCount':0,'totalCount':3,'proxyRetained':0,'overflow':False,'truncated':False,'errors':[]}
         return raw,lease,sup,expected
 
     def reject(self,edit,part):
@@ -75,6 +121,104 @@ class Admission(unittest.TestCase):
 
     def test_even_empty_error_field_is_refused(self):
         self.reject(lambda r,l,s,e:r.update(error=None),'error')
+
+    def test_missing_or_partial_observer_receipt_is_refused(self):
+        self.reject(lambda r,l,s,e:r.pop('observer'),'observer')
+        for key,value in [('complete',False),('closed',False),('pendingBodies',1),('diagnosticTruncated',True),('schema','old')]:
+            self.reject(lambda r,l,s,e:r['observer'].update({key:value}),'observer')
+
+    def test_observer_errors_and_unacknowledged_inner_commands_are_refused(self):
+        self.reject(lambda r,l,s,e:r['observer']['errors'].append({'sessionKey':'page/w','message':'original protocol error'}),'observer')
+        self.reject(lambda r,l,s,e:r['observer']['commands'][3].update(status='pending'),'observer')
+        self.reject(lambda r,l,s,e:r['observer']['commands'].pop(5),'observer')
+
+    def test_observer_cannot_hide_a_failed_source_attempt_in_the_pw_population(self):
+        self.reject(lambda r,l,s,e:r['requests'][0].update(transportFailure='net::ERR_ABORTED'),'observer')
+        self.reject(lambda r,l,s,e:r['requests'][0].update(error=None),'observer')
+
+    def unavailable_witness(self,failed=False):
+        values=self.witness();raw=values[0];aux=raw['observer']['requests'][2];pw=raw['requests'][2]
+        empty=hashlib.sha256(b'').hexdigest();url='https://api.open-meteo.com/v1/forecast?latitude=24.47&longitude=39.61'
+        common={'url':url,'kind':'weather-unavailable','status':503,'contentType':'text/plain','responseSha256':empty}
+        aux.update(common);pw.update(common)
+        for row in (aux,pw):row.pop('path',None);row.pop('sourceSha256',None)
+        aux.update(mimeType='text/plain',bytes=0,expected={'status':503,'mime':'text/plain','bytes':0,'sha256':empty})
+        pw.update(fulfilledBytes=0,fulfilledSha256=empty,pwResponse={'status':503,'contentType':'text/plain'});pw.pop('response')
+        raw['observer']['receivedBytes']=10
+        if failed:
+            aux.update(transportState='failed',transportFailure='net::ERR_ABORTED');pw['transportFailure']='net::ERR_ABORTED'
+            pw['pwTerminals'][0].update(state='failed',errorText='net::ERR_ABORTED')
+        return values
+
+    def test_observer_matching_finished_and_allowed_failed_terminals_remain_admissible(self):
+        for failed in (False,True):self.assertEqual(self.call('validate_terminal',*self.unavailable_witness(failed)),[])
+
+    def test_observer_requires_an_explicit_pw_terminal_for_every_request(self):
+        self.reject(lambda r,l,s,e:r['requests'][0].pop('pwTerminals'),'observer')
+        self.reject(lambda r,l,s,e:r['requests'][0].update(pwTerminals=[]),'observer')
+
+    def test_observer_refuses_disagreeing_pw_and_aux_terminal_states(self):
+        for aux_failed in (False,True):
+            values=self.unavailable_witness(aux_failed);pw=values[0]['requests'][2]
+            if aux_failed:pw['pwTerminals'][0]={'state':'finished','atHostMs':8.7,'duringClose':False};pw.pop('transportFailure')
+            else:pw['pwTerminals'][0].update(state='failed',errorText='net::ERR_ABORTED');pw['transportFailure']='net::ERR_ABORTED'
+            self.assertTrue(any('observer' in e for e in self.call('validate_terminal',*values)))
+
+    def test_observer_refuses_unequal_failed_terminal_diagnostics(self):
+        values=self.unavailable_witness(True);pw=values[0]['requests'][2]
+        pw['transportFailure']='net::ERR_FAILED';pw['pwTerminals'][0]['errorText']='net::ERR_FAILED'
+        self.assertTrue(any('observer' in e for e in self.call('validate_terminal',*values)))
+
+    def test_observer_refuses_duplicate_late_or_unbounded_pw_terminals(self):
+        self.reject(lambda r,l,s,e:r['requests'][0]['pwTerminals'].append(copy.deepcopy(r['requests'][0]['pwTerminals'][0])),'observer')
+        self.reject(lambda r,l,s,e:r['requests'][0]['pwTerminals'][0].update(duringClose=True),'observer')
+        self.reject(lambda r,l,s,e:r['requests'][0]['pwTerminals'][0].update(atHostMs=12),'observer')
+        self.reject(lambda r,l,s,e:r['requests'][0].update(pwTerminalsTruncated=True),'observer')
+        values=self.unavailable_witness(True);pw=values[0]['requests'][2];aux=values[0]['observer']['requests'][2]
+        pw['transportFailure']=aux['transportFailure']='X'*4097;pw['pwTerminals'][0]['errorText']=pw['transportFailure']
+        self.assertTrue(any('observer' in e for e in self.call('validate_terminal',*values)))
+
+    def proxy_witness(self,count):
+        values=self.witness();raw=values[0]
+        raw['proxyBlocked']=[{'method':'CONNECT','url':'fonts.googleapis.com:443','kind':'fonts-denied'} for _ in range(count)]
+        raw['attemptLedger'].update(proxyCount=count,proxyRetained=count,totalCount=3+count)
+        return values
+
+    def test_parent_admits_512_combined_attempts_and_refuses_513(self):
+        self.assertEqual(self.call('validate_terminal',*self.proxy_witness(509)),[])
+        self.assertTrue(any('attempt' in e for e in self.call('validate_terminal',*self.proxy_witness(510))))
+
+    def test_parent_requires_complete_attempt_counts_and_refuses_overflow_or_truncation(self):
+        self.reject(lambda r,l,s,e:r.pop('attemptLedger'),'attempt')
+        self.reject(lambda r,l,s,e:r.pop('proxyBlocked'),'attempt')
+        for key,value in [('pwCount',2),('proxyCount',1),('totalCount',4),('proxyRetained',1),('overflow',True),('truncated',True),('errors',['original overflow'])]:
+            self.reject(lambda r,l,s,e:r['attemptLedger'].update({key:value}),'attempt')
+
+    def test_parent_refuses_oversized_or_unexpected_retained_proxy_attempts(self):
+        for patch in ({'method':'X'*33},{'url':'x'*8193},{'url':'unlisted.invalid:443'},{'kind':'unexpected'}):
+            values=self.proxy_witness(1);values[0]['proxyBlocked'][0].update(patch)
+            self.assertTrue(any('attempt' in e for e in self.call('validate_terminal',*values)))
+
+    def test_observer_wrong_session_source_bytes_and_url_ambiguity_are_refused(self):
+        self.reject(lambda r,l,s,e:r['observer']['requests'][0].update(sessionKey='foreign'),'observer')
+        self.reject(lambda r,l,s,e:r['requests'][0]['auxiliary'].update(targetId='foreign'),'observer')
+        self.reject(lambda r,l,s,e:r['observer']['requests'][0].update(responseSha256='0'*64),'observer')
+        self.reject(lambda r,l,s,e:r['observer']['requests'][1].update(url=r['observer']['requests'][0]['url']),'observer')
+        self.reject(lambda r,l,s,e:r['observer']['requests'][0].update(joinedPwId=1),'observer')
+        self.reject(lambda r,l,s,e:r['observation']['resources'][0].update(responseSha256='0'*64),'observer')
+
+    def test_observer_setup_order_deadlines_and_declared_caps_are_required(self):
+        self.reject(lambda r,l,s,e:r['observer']['sessions'][1].update(resumeSentAt=4.5),'observer')
+        self.reject(lambda r,l,s,e:r['observer']['sessions'][1].update(waitingForDebugger=False),'observer')
+        self.reject(lambda r,l,s,e:r['observer']['sessions'][1]['buffers'].update(maxTotalBufferSize=999999999),'observer')
+        self.reject(lambda r,l,s,e:r['observer']['commands'][0].update(finishedHostMs=6000),'observer')
+        self.reject(lambda r,l,s,e:r['observer'].update(receivedBytes=268435457),'observer')
+
+    def test_observer_terminal_census_requires_every_received_request_and_actual_source_member(self):
+        self.reject(lambda r,l,s,e:r['observer']['requests'].pop(),'observer')
+        self.reject(lambda r,l,s,e:r['requests'].pop(),'observer')
+        self.reject(lambda r,l,s,e:e['sourceSnapshot'].pop(),'observer')
+        self.reject(lambda r,l,s,e:r['observer']['sessions'][1].update(transportClosed=False),'observer')
 
     def test_missing_frame_stale_run_and_changed_input_are_refused(self):
         self.reject(lambda r,l,s,e:r['observation']['captures'].pop(),'frames')
