@@ -1,0 +1,2397 @@
+{
+  "schema": "r003f-source-gate-receiving/1",
+  "scope": "Existing exact-source hosted qualification receiving only; no native, combined, human, owner, delivery or closure claim.",
+  "runId": 46220102412,
+  "attempt": 1,
+  "runUrl": "https://github.com/theislampill/salah_widget/actions/runs/46220102412",
+  "source": {
+    "head": "db143517662128c0d95502e6d85bff1325df91e2",
+    "tree": "5ab1578ae5d65f0c09b273e2120ff03927454fa3",
+    "available": true,
+    "kind": "git-tree-with-working-overlay",
+    "workingChanges": []
+  },
+  "runnerSha256": "f9d1e2763716b380ba7498c549bcb3a7a853f58fc225ec124f41c98575ecebdc",
+  "populationSha256": "bc306d22583977634ebc378d8d514402c4769abe9176cb3d59ee84d9b2a9e0f0",
+  "ledger": {
+    "file": "tests/expected-failures.json",
+    "sha256": "6e952b6b73be6589a8e8433b82420a67666ec11abd4dd159292894a68b34d968",
+    "active": 13,
+    "retired": [
+      "R28-R10"
+    ],
+    "capabilities": {
+      "symlink-unavailable": false
+    },
+    "declared": [
+      "R28-L01",
+      "R28-L02",
+      "R28-L03",
+      "R28-L04",
+      "R28-L08",
+      "R28-L09",
+      "R28-L10",
+      "R28-L13",
+      "R28-L15",
+      "R28-L16"
+    ]
+  },
+  "actualVerdict": "PASS_WITH_DECLARED_FAILURES (10)",
+  "sourceUnchanged": true,
+  "setupErrors": [],
+  "resultsSha256": "d837e83acdb91337c0400c0e8a4c60f660962bd23c0c7942193d0f1b1406786b",
+  "reviewReportSha256": "6284a76379b1b315428609ccd7ab9ab5da73277ca5c87fde0f89466fcf6ce102",
+  "archives": [
+    {
+      "id": 15293725383,
+      "name": "gate-pins-db143517662128c0d95502e6d85bff1325df91e2-1",
+      "bytes": 1123,
+      "sha256": "100f532f20e4e99603b33ef8202392784ebf449dacd0bb1888eb6838b6d1f980",
+      "matches_api": true,
+      "crc_ok": true,
+      "members": 2
+    },
+    {
+      "id": 15293534241,
+      "name": "gate-suites-db143517662128c0d95502e6d85bff1325df91e2-1",
+      "bytes": 263827,
+      "sha256": "ddd65a43aa8a81ac6ce691204210af42b5404ba1d51e77874373edb42d0493d0",
+      "matches_api": true,
+      "crc_ok": true,
+      "members": 95
+    },
+    {
+      "id": 15293248887,
+      "name": "gate-v1-db143517662128c0d95502e6d85bff1325df91e2-1",
+      "bytes": 1091,
+      "sha256": "ae2904f5fdf39d41e63d1aa3f77fe032adc236937eef17cf05737447c5ece7c9",
+      "matches_api": true,
+      "crc_ok": true,
+      "members": 2
+    },
+    {
+      "id": 15292909042,
+      "name": "gate-parity-db143517662128c0d95502e6d85bff1325df91e2-1",
+      "bytes": 1757,
+      "sha256": "da800e48f0a9a5904a4e931a763600e4edf89852875f322ad9d1e3768a08bfc2",
+      "matches_api": true,
+      "crc_ok": true,
+      "members": 4
+    }
+  ],
+  "groups": [
+    {
+      "name": "native-runner-contract",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 2.2685396420000075,
+      "boundSeconds": 180,
+      "counts": {
+        "tests": 46
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "native-test-glob",
+      "status": "PASS_WITH_DECLARED_FAILURES",
+      "exitCode": 0,
+      "seconds": 223.145534603,
+      "boundSeconds": 600,
+      "counts": {
+        "tests": 1617,
+        "pass": 1613,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 4
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [
+          {
+            "case": "R0003 join: obsolete acquisition cannot install/persist or clear successor attempt",
+            "id": "R28-L01"
+          },
+          {
+            "case": "R000D join: unresolving JSON and image bodies settle within accepted deadline",
+            "id": "R28-L02"
+          },
+          {
+            "case": "R0024 join: fresh current model eligibility remains positive while final live strong-particle permission is withheld",
+            "id": "R28-L03"
+          },
+          {
+            "case": "native/browser qualification: fixture chip/data-fx, zero-axis consumer, layout/moon/motion pixel evidence",
+            "id": "R28-L04"
+          }
+        ],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "r0001-date-sinks",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.6654960739999751,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 13,
+        "failCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "r0007-countdown",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 1.3690369409999903,
+      "boundSeconds": 180,
+      "counts": {
+        "tests": 23,
+        "pass": 23,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "r0008-timezone",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 1.316888399999982,
+      "boundSeconds": 180,
+      "counts": {
+        "tests": 37,
+        "pass": 37,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "r0009-date-selection",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 1.417361106000044,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 22,
+        "failCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "r000f-intent",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.3147049640000432,
+      "boundSeconds": 180,
+      "counts": {
+        "passLines": 21,
+        "failLines": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "r000f-reset",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.21446319100004985,
+      "boundSeconds": 180,
+      "counts": {
+        "passLines": 9,
+        "failLines": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "r0010-preferences",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 1.0164666429999443,
+      "boundSeconds": 180,
+      "counts": {
+        "passLines": 9,
+        "failLines": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "r0011-storage",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.5152086930000905,
+      "boundSeconds": 180,
+      "counts": {
+        "passLines": 18,
+        "failLines": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "r0012-clipboard",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.11422175600000628,
+      "boundSeconds": 180,
+      "counts": {
+        "passLines": 11,
+        "failLines": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "r0012-effects",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.06407621400001062,
+      "boundSeconds": 180,
+      "counts": {
+        "passLines": 3,
+        "failLines": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "r0017-cloud-visibility",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.11423254399994676,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 39,
+        "failCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "r0017-contract",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.11420736599995962,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 35,
+        "failCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "r0017-transport",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.5151741610000045,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 32,
+        "failCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "r0017-weather",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 4.524500010999986,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 6,
+        "failCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "r0018-appearance",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.5150912970000263,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 17,
+        "failCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "r0018-timetable-contrast",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.06439467100005913,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 11,
+        "failCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "r0019-date-disclosure",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 1.216684803000021,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 16,
+        "failCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "r001a-radio",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.06402553800000987,
+      "boundSeconds": 180,
+      "counts": {
+        "passLines": 8,
+        "failLines": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "r001d-lifecycle",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.9662134689999675,
+      "boundSeconds": 180,
+      "counts": {
+        "passLines": 11,
+        "failLines": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "r001f-deadline",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.16444798300005914,
+      "boundSeconds": 180,
+      "counts": {
+        "passLines": 13,
+        "failLines": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "r0020-clock",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.6654713450000145,
+      "boundSeconds": 180,
+      "counts": {
+        "tests": 44,
+        "pass": 44,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "r0021-reveal",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 2.41996200899996,
+      "boundSeconds": 180,
+      "counts": {
+        "passLines": 18,
+        "failLines": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "r0022-baseline-balance",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 2.6702479599999833,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 37,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "r0022-lunar-consumers",
+      "status": "PASS_WITH_DECLARED_FAILURES",
+      "exitCode": 0,
+      "seconds": 2.469791363000013,
+      "boundSeconds": 180,
+      "counts": {
+        "passLines": 24,
+        "failLines": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [
+          {
+            "case": "glints release wash with held star projection",
+            "id": "R28-L08"
+          },
+          {
+            "case": "ordinary render refreshes star appearance while held projection stays fixed",
+            "id": "R28-L09"
+          }
+        ],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "r0023-metadata",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 1.3169443569998975,
+      "boundSeconds": 180,
+      "counts": {
+        "passLines": 31,
+        "failLines": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "r0025-continuity",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 1.1166824370000086,
+      "boundSeconds": 180,
+      "counts": {
+        "passLines": 9,
+        "failLines": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "r0025-lifecycle",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 1.7181196170000703,
+      "boundSeconds": 180,
+      "counts": {
+        "passLines": 16,
+        "failLines": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "native-test-glob-mjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.16442308099999536,
+      "boundSeconds": 180,
+      "counts": {
+        "tests": 19,
+        "pass": 19,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "r0009-date-mutations",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 12.59693680700002,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 10,
+        "failCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "r000f-mutations",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 2.122505412999999,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 7,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "r000f-reset-mutations",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.5653198360000715,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 3,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "r0010-mutations",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 1.2669813280000426,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 2,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "r0036-mutations",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 34.25136174800002,
+      "boundSeconds": 600,
+      "counts": {
+        "passCases": 28,
+        "failCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "r0011-mutations",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 3.4220324050000954,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 7,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "r0012-effects-mutations",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.11427326700004414,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 1,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "r0012-mutations",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.31472053300001335,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 3,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "r0018-appearance-mutations",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.3650360830000636,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 6,
+        "failCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "r001a-mutations",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.16434784600005514,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 2,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "r001d-diagnostics",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 2.519901926999978,
+      "boundSeconds": 180,
+      "counts": {
+        "passLines": 21,
+        "failLines": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "r001d-mutations",
+      "status": "PASS_WITH_DECLARED_FAILURES",
+      "exitCode": 1,
+      "seconds": 1.1167332930000384,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 6,
+        "failCases": 1,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 1
+      },
+      "ledger": {
+        "expectedFail": [
+          {
+            "case": "omit held-position appearance refresh",
+            "id": "R28-L10"
+          }
+        ],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "r001f-mutations",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.31482807499992305,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 2,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "r0022-native-navigation",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.9162405609999951,
+      "boundSeconds": 180,
+      "counts": {
+        "passLines": 2,
+        "failLines": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "r0023-mutations",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 6.030007122000029,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 5,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "r0025-mutations",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 28.08135215799996,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 12,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "rlgwo-docs-contract",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.21445908499993038,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 71,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "v1_storage",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.03210112199997184,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 10,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "r0022-lunar-consumers-direct",
+      "status": "PASS_WITH_DECLARED_FAILURES",
+      "exitCode": 1,
+      "seconds": 2.570524608000028,
+      "boundSeconds": 180,
+      "counts": {
+        "passLines": 24,
+        "failLines": 2
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 1
+      },
+      "ledger": {
+        "expectedFail": [
+          {
+            "case": "glints release wash with held star projection",
+            "id": "R28-L15"
+          },
+          {
+            "case": "ordinary render refreshes star appearance while held projection stays fixed",
+            "id": "R28-L16"
+          }
+        ],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "tools-qa-r0021-native-sanitize",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.1141749590000245,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 1,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "real-sky-moon-projection-cache",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 5.427048172000013,
+      "boundSeconds": 180,
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "real-sky-native-lunar-boundaries",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 1.266847594000069,
+      "boundSeconds": 180,
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "real-sky-mjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 258.06830109500004,
+      "boundSeconds": 900,
+      "counts": {
+        "tests": 380,
+        "pass": 380,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "real-sky-cjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 1.2670502420000957,
+      "boundSeconds": 300,
+      "counts": {
+        "tests": 18,
+        "pass": 18,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "real-sky-native-head-handoff",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.06411874700006592,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 6,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "moon-tests-cjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 315.13802801099996,
+      "boundSeconds": 600,
+      "counts": {
+        "tests": 260,
+        "pass": 260,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "py-real-sky-chromium_startup_defaults_test",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.11423537599989686,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 2,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "py-real-sky-cp9_browser_runtime_test",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.11416449199987255,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 5,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "py-real-sky-first_complete_scene_test",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.06402510799989614,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 13,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "py-real-sky-generator_atomicity_test",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 37.90915328300002,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 12,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "py-real-sky-geography_harness_test",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.11418136900010722,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 2,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "py-real-sky-initial_source_association_test",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.1141502739999396,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 7,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "py-real-sky-moon_build_guard_test",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.16421364999996513,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 8,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "py-real-sky-moon_runtime_identity_test",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.1141101510002045,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 1,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "py-real-sky-native_entry_order_test",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 1.5180505900000298,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 1,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "py-real-sky-native_horizon_build_test",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.06401228499998979,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 1,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "py-real-sky-native_spectral_cache_build_test",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.31457383299994035,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 8,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "py-real-sky-platform_acceptance_test",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.16432165200012605,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 11,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "py-moon-build",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.16431401899990306,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 2,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "py-test_installer_preview_normal_profile",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.1642385570000897,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 11,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "py-test_install_select_asset",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.16432343399992533,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 6,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "py-test_r0007_native_qualification",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.414733182999953,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 24,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "py-test_r0007_native_request",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.5650636029999987,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 24,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "py-test_r0007_operation_timing",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.21430474799990407,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 6,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "py-test_r0007_public_delivery",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.3646983700000419,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 23,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "py-test_r000f_native_helpers",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.11422858199989605,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 7,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "py-test_r002a_qualification",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 2.01792793300001,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 54,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "py-test_regression_ledger",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 1.2665398969998023,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 20,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "py-test_solar_continuity",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.1141794679999748,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 6,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "py-test_verify_v1_pages",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.7653991860001952,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 21,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "py-r0022-paint-cost",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.264477874000022,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 32,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "py-weather-no-timetable-assembly",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.11414327400007096,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 9,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "py-weather-no-timetable-native-oracles",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 11.793088699999998,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 78,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "vendor-scientific",
+      "status": "PASS_WITH_DECLARED_FAILURES",
+      "exitCode": 1,
+      "seconds": 21.883471224999994,
+      "boundSeconds": 900,
+      "counts": {
+        "passCases": 422,
+        "failCases": 1,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 1
+      },
+      "ledger": {
+        "expectedFail": [
+          {
+            "case": "scientific-js: diffuse-off is bit-identical to all 12 captured CP6 cases",
+            "id": "R28-L13"
+          }
+        ],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "real-sky-r0034-a1-aureole-lattice",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 1.469370017999836,
+      "boundSeconds": 180,
+      "counts": {
+        "tests": 7,
+        "pass": 7,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "r003f-observation-schema",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 0.2144105910001599,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 9,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "r003f-hidden-raw",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 22.514379823000127,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 90,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    }
+  ],
+  "groupCounts": {
+    "PASS": 82,
+    "PASS_WITH_DECLARED_FAILURES": 5
+  }
+}

@@ -1,11 +1,39 @@
 # R003F completion execution — current frontier and custody history
 
 Governing issue: [#140](https://github.com/theislampill/salah_widget/issues/140).
-Owner directive: four-lane drive-to-completion commission, 2026-11-28.
-Branch: `pro/completion-r003f`. This is an isolated QA/source-custody branch;
+Owner directives: four-lane drive-to-completion commission, 2026-11-28, and
+successor commission, 2026-11-29. Current branch: `pro/successor-r003f-20261129`,
+based on original `pro/completion-r003f` at `db143517662128c0d95502e6d85bff1325df91e2`.
+This is an isolated QA/source-custody branch;
 publication does not establish native qualification, acceptance or delivery.
 
-## Current source increment
+## Successor receiving and current work
+
+The minimal two-pin repair was already durably published by the predecessor.
+Its existing [run46220102412](https://github.com/theislampill/salah_widget/actions/runs/46220102412)
+has now been independently received: **PASS_WITH_DECLARED_FAILURES (10)**,
+87 terminal groups: **82 PASS / five declared / zero FAIL / zero INCOMPLETE**.
+All four artifact digests, lengths and ZIP CRCs verify; source is unchanged and
+setup errors are empty. Both builds retain117 files/write0; V1/pins PASS.
+Fresh R0036 has four healthy controls and24 named mutant kills. The old15
+contaminated kill labels remain unusable on their old subject.
+[Full receiving report](SOURCE-GATE-db143517.md) and
+[machine-readable census](SOURCE-GATE-db143517.json) bind this exact result.
+No repair, hosted run or earlier campaign was repeated merely for succession.
+
+[SUCCESSOR-PLAN.md](SUCCESSOR-PLAN.md) tracks the ready canonical Moon receiving
+and new Firefox caller preparation. A2's V2 transfer is available at f1572aa;
+the explicit-undefined and per-effect parent-guard defects are separately
+reproduced source negatives, not a native frequency claim. Current source has
+not yet adopted that transfer. The private predecessor caller repairs are
+not asserted recovered. Original frozen df644 diagnostic input stays distinct
+from db143 product source. R0040 retains engine/caller/common-lock admission.
+
+R0035's continuing combined route is `pro/successor-integration-four-lane-20261129`.
+Original branches/main remain unchanged. Combined source pins and native
+qualification require the actual joined tree; no lane PASS is transferred.
+
+## Predecessor source increment and preserved failures
 
 The reviewed optional Moon composition transport is durably received at
 `12dd85e59e14ccafb40db2a1a81d1ad3e8bb80e4`, tree
@@ -25,8 +53,9 @@ the historical identities and all other predicates. The actual local transport
 and documentation suites pass 32 and 71 checks; arbitrary Moon, native-body and
 unrelated-entry changes still reject. See
 [SOURCE-PIN-REBIND.md](SOURCE-PIN-REBIND.md) for the exact evidence and limits.
-Fresh full qualification of the published correction remains required. No failed
-run is rescored, and no native cell or lunar variant is accepted.
+Fresh full qualification was pending at publication and is received above at
+its exact db143 subject. No failed run is rescored, and no native cell or lunar
+variant is accepted.
 
 ## Received source and review (initial contribution)
 

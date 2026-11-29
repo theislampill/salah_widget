@@ -16,6 +16,12 @@ The current two-pin test-contract repair and both full source-gate failures are
 recorded in [SOURCE-PIN-REBIND.md](SOURCE-PIN-REBIND.md). No gain or tone has
 been selected.
 
+Successor receiving of the existing exact db143517 hosted result is complete:
+**PASS_WITH_DECLARED_FAILURES (10)**,87 terminal groups82PASS/five declared,
+zero FAIL/INCOMPLETE; [receipt](SOURCE-GATE-db143517.md) and
+[complete compact census](SOURCE-GATE-db143517.json). This advances only the
+F-REG source frontier. All native/scientific/owner duties below remain.
+
 ## Row-by-row frontier
 
 | Row | Preserved result and scope | Remaining requirement / next discriminator |
@@ -41,7 +47,7 @@ been selected.
 | F-TR-1 | Full static transition grid has not been executed. | Required 15 altitudes × five phases × three engines × eight arms under the registered procedure. |
 | F-TR-2 | B0 f=.314 pilot: 50 frames / 49 minutes. No per-minute physical-reference masks; DB3 NOT_MEASURED. | Remaining f=.99, engines, candidates, reference masks and sequential visual judgment. Frozen/reduced photometry does not establish full-motion fidelity. |
 | F-SURF | One worker-only mutant was qualified at its cell. | All applicable cells, tiers and engines, including current/held/revoked/restored surface observations on the combined lifecycle. |
-| F-REG | Earlier c6927/68f6 source gates retain PASS_WITH_DECLARED_FAILURES (10). Later exact12dd full gate FAIL (57 PASS / 14 FAIL / 14 INCOMPLETE / one declared group); exact41d8 full gate FAIL (58 PASS / 14 FAIL / 14 INCOMPLETE / one declared group). All have their own identities. Exact41d8 raw group passes90/90. The reviewed two-pin diagnosis and local32 transport/71 docs checks are scoped source evidence. | Receive a fresh full87-group result for the published repair, including healthy R0036 controls before using mutant kills. The15 contaminated old kills remain unusable. Preserve the old Windows FAIL and Moon260/build/build/V1/focused12 scopes. Native three-engine/UI/motion, joined-tree, acceptance and delivery remain open. |
+| F-REG | Exact db143517 now has received PASS_WITH_DECLARED_FAILURES (10):87 terminal groups82PASS/five declared/zero FAIL/INCOMPLETE, source unchanged; builds/V1/pins PASS. New R0036 controls4/4healthy and24/24named kills. Earlier c6927/68f6 passes and exact12dd/41d8 full FAILs retain their own subjects; old15 contaminated labels remain unusable. | Requalify future source changes on their exact reviewed/published subject. Preserve old Windows FAIL and Moon260/raw90/build/build/V1/focused12 scopes. Native three-engine/UI/motion, the actual joined tree, physical/experiential acceptance and delivery remain open. |
 | F-OWN-1 | Private sheet drafts exist; G-F0 is not ready. | Complete prescribed identical owner sheets from qualified populations before G-F1. No diagnostic or missing image is presented as a qualified cell. |
 | F-OWN-2 | No F_L, optional F_U, M_D, gain/tone, E-S or final visual choices are recorded here. G-F3's conditional disposition alone is retained. | Reserved owner decisions against the exact qualified candidate, after their prerequisite gates. |
 | F-REV | Focused non-author source/schema/reduction reviews and new instrument reviews are scoped engineering evidence. | Fresh physical/experiential fidelity review, sequential skeptic panel of at least five, regression judge and reserved human/owner gates remain. A model source review is not human evaluation. |
