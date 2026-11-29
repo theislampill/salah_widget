@@ -1,0 +1,185 @@
+"""Closed schema for the pending ownership+B0 source custody, not authorization."""
+import base64
+import hashlib
+import json
+import re
+
+BRANCH = "pro/successor-r003f-20261129"
+REF = "refs/heads/" + BRANCH
+BASE = "9ff1d891a7858e4a2b926625b7c84eb9af982ad3"
+BASE_TREE = "8340c5ba83ed93803a31de3c4058b0bc8ef40d99"
+BASE_GITHUB = "caa87f67bb7687ad4b4d369b2b2c03823f84506d"
+WORKFLOW_PATH = ".github/workflows/r003f-successor-source-custody.yml"
+BUNDLE_PATH = ".github/r003f-successor-public-source.bundle.b64"
+COMPOSITION_PATH = "moon/tests/r003f-composition.test.cjs"
+TRANSPORT_PATH = "moon/tests/r003f-compose-transport.test.cjs"
+MOON = {
+    "GENERATED.json", "index.html", "offline.html", "moon/BUILD.json",
+    "moon/initial-source-association.json", "moon/moon-host.js", "moon/moon-worker.js",
+    "moon/src/moon-detail.mjs", "moon/src/moon-native.mjs",
+    COMPOSITION_PATH, TRANSPORT_PATH, "tools/build_moon.py",
+    "tests/native-script-contract.js", "tests/rlgwo-docs-contract.cjs",
+    "tests/r0022-baseline-balance.cjs",
+}
+B0 = {
+    "tools/qa/r003f/r003f-extracted-source-generator.cjs",
+    "tools/qa/r003f/original-b0-capture-checks.cjs",
+    "tools/qa/r003f/original-b0-capture-checks.manifest.json",
+    "tests/r003f-b0-capture-checks.test.cjs", "tests/regression-population.json",
+    "docs/rlgwo-execution/r003f-pro-completion/FIREFOX-CAPTURE-CHECKS.md",
+}
+CORE = MOON | B0
+# This grammar is only a preliminary admission boundary. The supplied exact
+# expectedPaths/count and independently reviewed rows close the final population.
+# .tap is inert public text evidence; executable instrument suffixes stay out.
+DOC = re.compile(r"docs/(?:rlgwo-execution/r003f-pro-completion|state-contracts/evidence/R003F)/(?:[A-Za-z0-9_-][A-Za-z0-9_.-]*/)*[A-Za-z0-9_-][A-Za-z0-9_.-]*\.(?:json|md|tap)")
+TEXT_DOC = re.compile(r"docs/rlgwo-execution/r003f-pro-completion/(?:firefox-b0-capture-checks|moon-ownership)/(?:[A-Za-z0-9_-][A-Za-z0-9_.-]*/)*[A-Za-z0-9_-][A-Za-z0-9_.-]*\.(?:txt|log|stderr)")
+EXCLUDED_DOC_PREFIXES = (
+    "docs/real-sky/evidence/", "docs/state-contracts/evidence/",
+    "docs/rlgwo-execution/", "docs/moon/evidence/", "docs/real-sky/archive/",
+)
+MAX_ROWS = 256  # Proposed outer ceiling; never truncate a larger complete packet.
+MAX_BUNDLE_BYTES = 8 * 1024**2
+MAX_PREIMAGE_BYTES = 8 * 1024**2
+RECEIPTS = {"sourceReviewSha256", "publicScopeReviewSha256"}
+PUBLIC_KEYS = {
+    "schema", "branch", "sourceRef", "base", "baseTree", "source", "tree",
+    "bundleSha256", "bundleBytes", "rows", "expectedPaths", "expectedRowCount",
+    "preimages", "moonTests", "moonTapSha256", "incomingBaseBlobs",
+}
+
+def check(test, reason):
+    if not test:
+        raise ValueError(reason)
+
+def digest(s, size):
+    return isinstance(s, str) and re.fullmatch(rf"[0-9a-f]{{{size}}}", s) and len(set(s)) > 1
+
+def sha256(data):
+    return hashlib.sha256(data).hexdigest()
+
+def canonical(data):
+    return json.dumps(data, sort_keys=True, separators=(",", ":")).encode()
+
+def expected_preimage_rows(rows):
+    return [r for r in rows if r["status"] == "M" and
+            r["path"].startswith(EXCLUDED_DOC_PREFIXES)]
+
+def validate(m):
+    check(type(m) is dict and set(m) == PUBLIC_KEYS | RECEIPTS, "metadata-keys")
+    check(m["schema"] == "r003f-ownership-custody/2", "schema")
+    check(m["branch"] == BRANCH and m["sourceRef"] == REF, "branch")
+    check(m["base"] == BASE and m["baseTree"] == BASE_TREE, "base")
+    check(all(digest(m[k], 40) for k in ("source", "tree")), "source-hash")
+    check(m["source"] != BASE and m["tree"] != BASE_TREE, "unchanged-source")
+    check(all(digest(m[k], 64) for k in RECEIPTS | {
+        "bundleSha256", "moonTapSha256"}), "receipt-or-evidence-hash")
+    check(type(m["bundleBytes"]) is int and 0 < m["bundleBytes"] <= MAX_BUNDLE_BYTES, "bundle-size")
+    # One explicit two-file run binds the observed aggregate; no inferred
+    # per-file counts or counts inherited from the historical 34/12 run.
+    check(type(m["moonTests"]) is int and 0 < m["moonTests"] <= 10000, "test-population")
+    validate_rows(m["rows"])
+    paths = [r["path"] for r in m["rows"]]
+    check(type(m["expectedPaths"]) is list and m["expectedPaths"] == paths, "exact-path-set")
+    check(type(m["expectedRowCount"]) is int and m["expectedRowCount"] == len(paths), "exact-row-count")
+    validate_preimages(m["preimages"], m["rows"])
+    incoming_payloads(m)
+
+def validate_rows(rows):
+    check(type(rows) is list and 0 < len(rows) <= MAX_ROWS, "row-population")
+    paths = []
+    for r in rows:
+        check(type(r) is dict and set(r) == {"path", "status", "oldMode", "newMode",
+              "oldBlob", "newBlob", "sha256", "bytes"}, "row-keys")
+        p = r["path"]
+        check(type(p) is str and (p in CORE or DOC.fullmatch(p) or TEXT_DOC.fullmatch(p)), "path")
+        check(len(p) <= 255, "path-length")
+        check(r["newMode"] == "100644" and r["status"] in {"A", "M"}, "new-mode-or-status")
+        if r["status"] == "A":
+            check(r["oldMode"] == "000000" and r["oldBlob"] == "0"*40, "added-preimage")
+        else:
+            check(r["oldMode"] == "100644" and digest(r["oldBlob"], 40), "modified-preimage")
+        check(digest(r["newBlob"], 40) and digest(r["sha256"], 64), "postimage")
+        check(type(r["bytes"]) is int and r["bytes"] >= 0, "byte-length")
+        paths.append(p)
+    check(paths == sorted(set(paths)) and CORE <= set(paths), "ordered-path-population")
+
+def validate_preimages(preimages, rows):
+    expected = expected_preimage_rows(rows)
+    check(type(preimages) is list and len(preimages) == len(expected), "preimage-population")
+    total = 0
+    for p, row in zip(preimages, expected):
+        check(type(p) is dict and set(p) == {"path", "blob", "bytes", "sha256"}, "preimage-keys")
+        check(p["path"] == row["path"] and p["blob"] == row["oldBlob"], "preimage-exact-base-row")
+        check(type(p["bytes"]) is int and 0 <= p["bytes"] <= MAX_PREIMAGE_BYTES, "preimage-size")
+        check(digest(p["sha256"], 64), "preimage-digest")
+        total += p["bytes"]
+    check(total <= MAX_PREIMAGE_BYTES, "preimage-total-size")
+
+# O-01 is an exact-subject repair: two already-public BASE blobs, no fetch.
+INCOMING_COUNT = 2
+INCOMING_BYTES = 1274
+INCOMING_ROWS_SHA256 = "4ff661337d46b7178dc7405a52016e24446c78aa5aa3d8cf2013b1a2d92e5280"
+INCOMING_SUBJECT = {'source': '4e342402b8157403cfeb6d3d0a6cfa583ac33029',
+ 'tree': '6d237ebab362a89d5924555b260bc1c747ba2664',
+ 'bundleSha256': '619cfc5cf877c04f5e66ccddb846bb06ebc564c7c17a6b2a8fad4f4a50df0614',
+ 'bundleBytes': 1053015,
+ 'expectedRowCount': 229}
+INCOMING_ROWS = ({'sourcePath': 'docs/rlgwo-execution/r003f-pro-completion/moon-ownership/admission/registered/real-sky-native-head-handoff.log',
+  'publicBasePath': 'docs/state-contracts/evidence/R000B/20261110-source/generated-cohorts/final-native-head-handoff.log',
+  'blob': '9b2fe2caa78ab2256fa132a04de46c493b802ca5',
+  'type': 'blob',
+  'mode': '100644',
+  'bytes': 1228,
+  'sha256': '131bd5f0d00024e96a4423839f34b24fec41225a34b09bedf94f06a51384afa8'},
+ {'sourcePath': 'docs/rlgwo-execution/r003f-pro-completion/moon-ownership/admission/verify-v1.stdout.log',
+  'publicBasePath': 'docs/real-sky/evidence/r0021-empty-surface-20261018/v1.txt',
+  'blob': '61ba7c65bf09dba657578085b5442849db21889d',
+  'type': 'blob',
+  'mode': '100644',
+  'bytes': 46,
+  'sha256': '98ab0148dc1403f1ea2c1a8897e676a437640e78c0a9e5dc166bb33314dda789'})
+
+def incoming_payloads(m):
+    """Validate every declaration and payload before any Git object mutation."""
+    check(all(m[k] == v for k, v in INCOMING_SUBJECT.items()), "incoming-subject")
+    check(sha256(canonical(m["rows"])) == INCOMING_ROWS_SHA256, "incoming-rows")
+    incoming = m["incomingBaseBlobs"]
+    check(type(incoming) is list and len(incoming) == INCOMING_COUNT, "incoming-population")
+    source_rows = {r["path"]: r for r in m["rows"]}
+    decoded = []
+    for row, expected in zip(incoming, INCOMING_ROWS):
+        check(type(row) is dict and set(row) == set(expected) | {"base64"}, "incoming-keys")
+        check(all(type(row[k]) is type(v) and row[k] == v for k, v in expected.items()),
+              "incoming-exact-identity")
+        source = source_rows.get(row["sourcePath"])
+        check(source is not None and
+              (source["newBlob"], source["newMode"], source["bytes"], source["sha256"]) ==
+              (row["blob"], row["mode"], row["bytes"], row["sha256"]), "incoming-source-row")
+        encoded = row["base64"]
+        check(type(encoded) is str and len(encoded) == 4 * ((row["bytes"] + 2) // 3),
+              "incoming-encoded-length")
+        payload = base64.b64decode(encoded, validate=True)
+        check(base64.b64encode(payload).decode("ascii") == encoded, "incoming-canonical-base64")
+        check(len(payload) == row["bytes"], "incoming-payload-length")
+        check(sha256(payload) == row["sha256"], "incoming-payload-sha256")
+        oid = hashlib.sha1(b"blob " + str(len(payload)).encode() + b"\0" + payload).hexdigest()
+        check(oid == row["blob"], "incoming-payload-git-oid")
+        decoded.append((row, payload))
+    check(sum(len(payload) for _, payload in decoded) == INCOMING_BYTES, "incoming-total-bytes")
+    return decoded
+
+def check_tap(data, expected):
+    text = data.decode("utf-8")
+    for key, want in (("tests", expected), ("pass", expected), ("fail", 0),
+                      ("cancelled", 0), ("skipped", 0), ("todo", 0)):
+        check(re.findall(r"^# " + key + r" ([0-9]+)$", text, re.M) == [str(want)], "tap-" + key)
+
+def strict_json(data):
+    def unique(pairs):
+        result = {}
+        for k, v in pairs:
+            check(k not in result, "duplicate-json-key")
+            result[k] = v
+        return result
+    return json.loads(data, object_pairs_hook=unique)
