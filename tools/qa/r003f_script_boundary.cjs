@@ -145,7 +145,7 @@ async function attachScriptBoundary(page,{targetURL,contextId,pageId,
   const receive=(source,message)=>{
     if(!accepting||state.closed)return {accepted:false,reason:'page closed'};
     try {
-      if(source?.page!==page||source?.frame!==frame||source?.browserContext!==context||page.mainFrame()!==frame)return reject('binding owner mismatch');
+      if(source?.page!==page||source?.frame!==frame||source?.context!==context||page.mainFrame()!==frame)return reject('binding owner mismatch');
       const current=new URL(page.url());current.hash='';if(current.href!==target.href)return reject('document owner mismatch');
       const raw=JSON.stringify(message);if(typeof raw!=='string'||raw.length>8192)return reject('bounded bridge message required');
       const data=JSON.parse(raw);

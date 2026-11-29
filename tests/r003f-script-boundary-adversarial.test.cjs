@@ -40,7 +40,7 @@ class FakePage extends EventEmitter {
   }
   navigate(url = TARGET) { this.href = url; this.emit('framenavigated', this.frame); }
   closeForTest() { this.closed = true; this.emit('close'); }
-  invoke(message, source = { page: this, frame: this.frame, browserContext: this.owner }) {
+  invoke(message, source = { page: this, frame: this.frame, context: this.owner }) {
     return this.binding.callback(source, message);
   }
 }

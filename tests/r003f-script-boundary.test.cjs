@@ -54,7 +54,7 @@ class Page extends EventEmitter {
   async exposeBinding(name,callback){this.binding={name,callback};}
   async addInitScript(script,arg){this.init={script,arg};}
   closeForTest(){this.closed=true;this.emit('close');}
-  invoke(payload,source={page:this,frame:this.frame,browserContext:this.ctx}){return this.binding.callback(source,payload);}
+  invoke(payload,source={page:this,frame:this.frame,context:this.ctx}){return this.binding.callback(source,payload);}
 }
 async function host(options={}){
   assert.equal(typeof api.attachScriptBoundary,'function','host adapter must exist');
@@ -140,7 +140,7 @@ test('host setup occurs before navigation and uses serialized self-contained pay
 });
 test('host rejects foreign page frame or context binding sources',async()=>{
   const {page,observer}=await host();page.href=TARGET;
-  for(const source of [{page:{},frame:page.frame,browserContext:page.ctx},{page,frame:{},browserContext:page.ctx},{page,frame:page.frame,browserContext:{}}])
+  for(const source of [{page:{},frame:page.frame,context:page.ctx},{page,frame:{},context:page.ctx},{page,frame:page.frame,context:{}}])
     assert.throws(()=>page.invoke(payload(page),source),/owner/);
   page.closeForTest();assert.equal(observer.finish().hostCollectionComplete,false);
 });
@@ -225,4 +225,23 @@ test('resource counters cannot regress without invalidating collection',async()=
   page.invoke(payload(page,2,'resource',detail));
   assert.throws(()=>page.invoke({...payload(page,3,'resource',detail),observedResources:0}),/counter/);
   page.closeForTest();assert.equal(observer.finish().hostCollectionComplete,false);
+});
+
+// Playwright BindingSource uses `context` in both the inspected1.58.2 and1.62.1
+// type/runtime source. The prose docs say browserContext; real execution exposed
+// that discrepancy. The callback owner must still match all three exact objects.
+test('host accepts actual BindingSource context without a browserContext alias',async()=>{
+  const {page,observer}=await host();page.href=TARGET;
+  assert.deepEqual(page.invoke(payload(page),{context:page.ctx,page,frame:page.frame}),{accepted:true});
+  page.closeForTest();assert.equal(observer.finish().hostCollectionComplete,true);
+});
+for(const context of [undefined,null,{}])test('legacy browserContext alias cannot authorize missing or foreign actual context '+String(context),async()=>{
+  const {page,observer}=await host();page.href=TARGET;
+  assert.throws(()=>page.invoke(payload(page),{context,browserContext:page.ctx,page,frame:page.frame}),/owner/);
+  page.closeForTest();assert.equal(observer.finish().hostCollectionComplete,false);
+});
+test('only the actual context field authorizes the callback despite a foreign prose-doc alias',async()=>{
+  const {page,observer}=await host();page.href=TARGET;
+  assert.deepEqual(page.invoke(payload(page),{context:page.ctx,browserContext:{},page,frame:page.frame}),{accepted:true});
+  page.closeForTest();assert.equal(observer.finish().hostCollectionComplete,true);
 });
