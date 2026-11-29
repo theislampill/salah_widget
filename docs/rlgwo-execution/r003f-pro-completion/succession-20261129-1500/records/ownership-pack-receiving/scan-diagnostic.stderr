@@ -1,0 +1,19 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/a3f2deece507/intake/ownership-pack-receiving/inspect_pack_diagnostic.py", line 531, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/workspace/scratch/a3f2deece507/intake/ownership-pack-receiving/inspect_pack_diagnostic.py", line 519, in main
+    result = receive(binding, reader)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/a3f2deece507/intake/ownership-pack-receiving/inspect_pack_diagnostic.py", line 442, in receive
+    body = reader.body(row["newBlob"], "blob", row["bytes"])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/a3f2deece507/intake/ownership-pack-receiving/inspect_pack_diagnostic.py", line 186, in body
+    body = self.git("cat-file", kind, oid, limit=size)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/a3f2deece507/intake/ownership-pack-receiving/inspect_pack_diagnostic.py", line 158, in git
+    require(code == 0, "read-only Git command failed: argv=" + json.dumps(argv) + " exit=" + str(code) + " stderr=" + errors.decode("utf-8", "backslashreplace"))
+  File "/workspace/scratch/a3f2deece507/intake/ownership-pack-receiving/inspect_pack_diagnostic.py", line 57, in require
+    raise ValueError(reason)
+ValueError: read-only Git command failed: argv=["git", "--no-optional-locks", "-C", "/workspace/scratch/a3f2deece507/salah_widget", "-c", "protocol.allow=never", "-c", "credential.helper=", "-c", "gc.auto=0", "-c", "core.hooksPath=/dev/null", "cat-file", "blob", "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"] exit=128 stderr=fatal: packfile .git/objects/pack/pack-efc341392c848d11aa51c4c21bf67054271be668.pack cannot be mapped, check sys.vm.max_map_count and/or RLIMIT_DATA: Cannot allocate memory
+
