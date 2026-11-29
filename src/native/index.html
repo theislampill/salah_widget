@@ -163,6 +163,7 @@ html.webfonts body{
 @media (prefers-reduced-motion:reduce){
   .c:not(.motionfull) .stars circle,.c:not(.motionfull) .starglints g,.c:not(.motionfull) .wfx .fog,.c:not(.motionfull) .wfx .drop,.c:not(.motionfull) .wfx .flake,.c:not(.motionfull) .wfx .flash,.c:not(.motionfull) .wfx .bolt,
   .c:not(.motionfull) .climate .heatwave,.c:not(.motionfull) .atmo .sun,.c:not(.motionfull) .atmo .scatter,.c:not(.motionfull) .milkyway{animation:none!important}
+  .c:not(.motionfull) .wfx .drop{display:none!important}
 }
 /* bright-anchor 4-ray glints SCINTILLATE: each pulses around its projected base opacity (--go) at its own phase/
    rate, so the luminaries the eye tracks visibly glint instead of sitting static. */
@@ -235,6 +236,8 @@ html.webfonts body{
    the whole card — so drops belong to the clouds overhead. Slants with the live wind via --rain-slant. */
 .wfx .drop{position:absolute;top:19%;width:1.5px;height:14px;border-radius:2px;display:none;will-change:transform;
   background:linear-gradient(#b9dcf500,#b9dcf5cc);animation:fall linear infinite}
+.c[data-rain-light=scene] .wfx .drop{background:linear-gradient(transparent,var(--rain-scene-color));mix-blend-mode:darken}
+.c[data-rain-light=none] .wfx .drop{display:none!important}
 .wfx .flake{position:absolute;top:19%;border-radius:50%;display:none;background:#eef4ff;box-shadow:0 0 3px #dfeaffaa;will-change:transform;animation:snowfall linear infinite}
 .wfx .flash{position:absolute;inset:0;opacity:0;mix-blend-mode:screen;
   background:radial-gradient(115% 60% at 60% 9%,#eaecffe6,#c2b6ff77 26%,#9aa0ff22 44%,transparent 60%)}  /* localized on the upper cloud DECK, not the whole screen */
@@ -247,7 +250,7 @@ html.webfonts body{
    fall). Base = 0 (vertical) in calm air; snow slants ~2.5× rain for the same wind (far lower fall speed). */
 /* rain falls from the cloud deck and FADES OUT in the lower sky (≈the horizon band), so streaks belong to the
    clouds overhead and never rain over the opaque prayer list below. */
-@keyframes fall{0%{transform:translate(0,-10px);opacity:0}22%{opacity:var(--rain-op,.75)}60%{opacity:var(--rain-op,.75)}100%{transform:translate(var(--rain-slant,0px),132px);opacity:0}}
+@keyframes fall{0%{transform:translate(0,-10px) rotate(var(--rain-angle,0deg));opacity:0}22%{opacity:var(--rain-op,.75)}60%{opacity:var(--rain-op,.75)}100%{transform:translate(var(--rain-slant,0px),132px) rotate(var(--rain-angle,0deg));opacity:0}}
 @keyframes snowfall{0%{transform:translate(0,-14px);opacity:0}10%{opacity:.95}25%{transform:translate(calc(var(--snow-slant,0px)*.22 + 8px),128px)}50%{transform:translate(calc(var(--snow-slant,0px)*.5 - 6px),280px)}75%{transform:translate(calc(var(--snow-slant,0px)*.78 + 8px),420px)}90%{opacity:.95}100%{transform:translate(var(--snow-slant,0px),560px);opacity:0}}
 /* lightning: an irregular multi-strike pattern (not a fixed metronome). Three strikes at non-uniform offsets
    over a long period; flash + bolt run at different (coprime-ish) periods so the combined cadence doesn't
@@ -270,8 +273,7 @@ html.webfonts body{
 .c[data-fx=snow]     .veil{opacity:.34}
 .c[data-fx=fog]      .fog{opacity:.62}
 .c[data-precip=on][data-fx=rain] .drop,.c[data-precip=on][data-fx=thunder] .drop{display:block}
-.c[data-precip=on][data-fx=drizzle] .drop:nth-child(3n+1){display:block;opacity:.6;animation-duration:.85s}
-.c[data-fx=thunder]  .drop{animation-duration:.4s}
+.c[data-precip=on][data-fx=drizzle] .drop:nth-child(3n+1){display:block}
 .c[data-precip=on][data-fx=snow] .flake{display:block}
 .c[data-fx=thunder][data-lightning=on] .flash{animation:flash 19s linear infinite}
 .c[data-fx=thunder][data-lightning=on] .bolt{animation:flash 23s linear infinite -4s}
@@ -1910,10 +1912,13 @@ function weatherForecast(T,target,now){
     code:T.weather_code[i],resolution:"native/interpolated provenance unavailable"};
 }
 // Pure reconciliation. Source eligibility is an input; the closed live lane cannot gain present permissions.
-function reconcileWeatherEvidence({target,model,modelCategory,present,presentRejection=null,forecast=null,lane="live"},now){
-  const p=model?wxNumber(model.precip,0):null, interval=model?wxNumber(model.currentIntervalSec,Number.MIN_VALUE):null;
+function reconcileWeatherEvidence({target,model,modelCategory,previewCategory=modelCategory,present,presentRejection=null,forecast=null,lane="live"},now){
+  const p=model?wxNumber(model.precip,0):null;
   const modelState=p==null?"unknown":p>0?"wet":"dry";
   const simulated=model&&model.src==="sim", interpolated=model&&model.src==="forecast";
+  // The SIM reference and forecast-hour sum are presentation units. Only a
+  // current provider record carries a currentIntervalSec acquisition field.
+  const interval=simulated?900:interpolated?3600:wxNumber(model?.currentIntervalSec,Number.MIN_VALUE);
   const modelEvidence={state:modelState,provider:model?model.provider||(simulated?"Synthetic preview":"Open-Meteo"):null,
     product:model?model.product||(simulated?"explicit simulation":interpolated?"hourly forecast preview":"current weather model"):null,
     code:model?model.code:null,category:modelCategory,sourceValidAt:model?model.currentValidAt??null:null,retrievedAt:model?model.retrievedAt??null:null,
@@ -1929,34 +1934,56 @@ function reconcileWeatherEvidence({target,model,modelCategory,present,presentRej
   const horizon=e&&e.approach&&spatial.state==="nearby-precipitation"&&now<=e.approach.to?{state:"approaching",arrival:{...e.approach}}:spatial.state==="nearby-precipitation"?{state:"nearby-without-arrival",arrival:null}:
     forecast?{state:"numerical-forecast-only",arrival:null}:spatial.state==="observed-area-no-echo"?{state:"none-supported",arrival:null}:{state:"unknown",arrival:null};
   const preview=lane==="preview", wet=state==="wet";
-  const permissions={rain:e?wet&&e.present.type==="rain":preview&&["drizzle","rain","thunder"].includes(modelCategory),
+  const permissions={rain:e?wet&&e.present.type==="rain":preview&&isRainCategory(previewCategory),
     // A forecast thunder category is not a lightning detection. Only an
     // explicitly synthetic weather scene may preview invented strikes; normal
     // current/forecast model presentation retains the independent evidence gate.
-    snow:e?wet&&e.present.type==="snow":preview&&modelCategory==="snow",lightning:e?wet&&e.present.type==="rain"&&e.present.lightning==="observed":preview&&model?.src==="sim"&&modelCategory==="thunder",
+    snow:e?wet&&e.present.type==="snow":preview&&previewCategory==="snow",lightning:e?wet&&e.present.type==="rain"&&e.present.lightning==="observed":preview&&model?.src==="sim"&&previewCategory==="thunder",
     expiresAt:e?e.expiresAt:null,reason:e?"qualified synthetic present "+state:preview?"explicit simulation/forecast preview":presentRejection||eligible.reason};
   return {lane,target,current,model:modelEvidence,present:{available:!!e,reason:e?e.pointPolicy:presentRejection||eligible.reason,evidence:e},
     disagreement,spatial,horizon,forecast,permissions:Object.freeze(permissions)};
+}
+// This partition is presentation only. The selected record and its expiry keep
+// their existing owners. A category with missing amount may label, never emit.
+function isRainCategory(category){
+  return category==="drizzle"||category==="rain"||category==="thunder";
+}
+function admittedRainRate(decision){
+  if(decision.lane==="live"||decision.lane==="preview") return decision.model.quantity?.averageRateMmH??null;
+  const q=decision.present.evidence?.present.quantity;
+  if(!q) return null;
+  return q.kind==="rate"?q.value:wxNumber(q.value*3600000/(q.to-q.from),0);
 }
 function weatherDecision(now=Date.now()){
   const target=currentWeatherTarget(), current=selectedWeather(now), preview=SIM.wx!=null||ADVANCING||_clockPreview;
   const synthetic=preview?weatherSynthetic:null, cache=_wxDecisionCache;
   if(cache&&cache.target===target&&cache.current===current&&cache.track===weatherTrack&&cache.synthetic===synthetic&&cache.preview===preview&&now>=cache.at&&now<cache.until) return cache.decision;
   const effectCode=gateWeatherCode(current?current.code:null,current,0),effectCategory=wxClass(effectCode),modelDowngrade=_wxDowngrade;
-  const modelCode=!preview&&current?current.code:effectCode,modelCategory=wxClass(modelCode);
+  const modelRain=!!current&&!synthetic&&isRainCategory(wxClass(current.code));
+  const modelAmount=modelRain?wxNumber(current.precip,0):null;
+  const categoryOnly=modelRain&&modelAmount==null, zero=modelRain&&modelAmount===0;
+  const modelCode=current&&(!preview||categoryOnly||zero)?current.code:effectCode,modelCategory=wxClass(modelCode);
   const forecast=weatherForecast(weatherTrack,target,now), lane=synthetic?"simulation-fixture":preview?"preview":"live";
-  const decision=reconcileWeatherEvidence({target,model:current,modelCategory,present:synthetic&&synthetic.ok?synthetic.evidence:null,
+  const decision=reconcileWeatherEvidence({target,model:current,modelCategory,previewCategory:effectCategory,present:synthetic&&synthetic.ok?synthetic.evidence:null,
     presentRejection:synthetic&&!synthetic.ok?synthetic.reason:null,forecast,lane},now), permission=decision.permissions;
   // Condition presentation and direct-present evidence are different contracts.
   // A fresh CURRENT model may present supported precipitation without claiming
   // an observed event. Forecast-only and synthetic leases keep their old fences.
   const modelLive=lane==="live"&&!!current;
-  decision.visualPermissions=Object.freeze({rain:permission.rain||(modelLive&&["drizzle","rain","thunder"].includes(effectCategory)),
+  const rate=admittedRainRate(decision);
+  const rainPermission=modelLive?isRainCategory(effectCategory):permission.rain;
+  const rain=rainPermission&&rate!=null&&rate>0;
+  decision.visualPermissions=Object.freeze({rain,
     snow:permission.snow||(modelLive&&effectCategory==="snow"),lightning:permission.lightning,
-    source:modelLive?"current model estimate":permission.reason,quantitativeSupport:modelLive?modelDowngrade||"current interval amount supports category":null});
-  decision.renderCode=modelLive||lane==="preview"?modelCode:permission.rain?(permission.lightning?95:63):permission.snow?73:
+    source:modelLive?"current model estimate":permission.reason,quantitativeSupport:modelLive?
+      (categoryOnly?"amount unavailable":zero?"zero interval amount":modelDowngrade||"current interval amount supports category"):null});
+  decision.renderCode=zero?_coverCode(current):modelLive||lane==="preview"?modelCode:permission.rain?(permission.lightning?95:63):permission.snow?73:
     ["drizzle","rain","snow","thunder"].includes(modelCategory)?_coverCode(current):modelCode;
-  decision.modelCode=modelCode; decision.modelDowngrade=modelDowngrade;
+  decision.appearanceCode=categoryOnly?_coverCode(current):decision.renderCode;
+  decision.rainRateMmH=rain?rate:null;
+  const rainAmount=lane==="simulation-fixture"?decision.present.evidence?.present.quantity?.value:decision.model.quantity?.value;
+  decision.rainAmountState=rainAmount==null?"unavailable":rainAmount===0?"zero":"positive";
+  decision.modelCode=modelCode; decision.modelDowngrade=categoryOnly||zero?"":modelDowngrade;
   decision.record=current;decision.observedPresent=false;
   decision.conditionState=!current&&!decision.present.available?"unavailable":lane==="live"?"model-estimated-"+wxClass(decision.renderCode):lane+"-"+wxClass(decision.renderCode);
   const e=synthetic&&synthetic.ok?synthetic.evidence:null;
@@ -2041,7 +2068,11 @@ function describeWeatherInformation(element){
 let _lastWeatherHeader=null;
 function weatherHeader(decision,day){
   const current=decision.record,description=wxInfo(decision.renderCode,day),available=!!current||decision.present.available;
-  const info=!available?{icon:"—",label:"Weather unavailable — no eligible current condition"}:decision.lane==="live"?
+  const isModel=decision.lane==="live"||decision.lane==="preview";
+  const categoryOnly=!!current&&isModel&&decision.rainAmountState==="unavailable"&&isRainCategory(description.cond);
+  const amountUnavailableLabel=decision.lane==="live"?"Model estimate: "+description.label.toLowerCase():"SIM weather preview: "+description.label;
+  const info=!available?{icon:"—",label:"Weather unavailable — no eligible current condition"}:categoryOnly?
+    {...description,label:amountUnavailableLabel+" — amount unavailable; not observed"}:decision.lane==="live"?
     {...description,label:description.label+" — Open-Meteo current model estimate; direct local observation unavailable (unobserved)"+(decision.modelDowngrade?"; quantitative effect decision: "+decision.modelDowngrade:"")}:
     {...description,label:decision.lane==="simulation-fixture"?"SIM "+decision.current+"; "+decision.permissions.reason:"SIM weather preview: "+description.label};
   const information=weatherInformation(decision,day);
@@ -2965,8 +2996,8 @@ function rememberWeatherEffects(decision,reason){
 }
 function withdrawWeatherEffects(decision,reason){
   const c=$(".c");
-  c.dataset.fx=decision.conditionState==="unavailable"?"unavailable":wxClass(decision.renderCode);
-  c.dataset.lightning="off";c.dataset.precip="off";
+  c.dataset.fx=decision.conditionState==="unavailable"?"unavailable":wxClass(decision.appearanceCode);
+  c.dataset.rainLight="none";c.dataset.lightning="off";c.dataset.precip="off";
   for(const key of ["--rain-op","--ray","--anticrep","--heat","--warm","--cool","--frost","--sunhalo","--sundogs","--sunpillar"])c.style.setProperty(key,"0");
   for(const key of ["--mhalo","--mcorona","--mparhelia"])paintLunarOptic(c,key,"0");
   rememberWeatherEffects(decision,reason);
@@ -3289,7 +3320,7 @@ function paintCelestialWithoutTimetable(decision=weatherDecision()){
   projectStars(simDate());
   const a=lunarPresentation(sun.altDeg),c=$(".c");
   const drivers=wxDrivers(decision.record);
-  const solar=nativeSolarPresentation(sun.altDeg,drivers,wxClass(decision.renderCode));
+  const solar=nativeSolarPresentation(sun.altDeg,drivers,wxClass(decision.appearanceCode));
   paintSolarPresentation(c,{...solar,solarElevationDeg:sun.altDeg,heat:drivers.heat},isMotionReduced());
   // Optional cloud optics need the current complete atmosphere's condition
   // gates. Until that state is admitted, withdraw every prior-scene optical
@@ -3308,9 +3339,31 @@ function paintCelestialWithoutTimetable(decision=weatherDecision()){
   // Preserve the existing first-theme transition suppression until paint(A)
   // installs its complete palette; pending prayer data must not cause a fade.
 }
+// Centre-screen projection. Gust is a maximum statistic; G-11c records it as
+// unused. The existing cloud advection remains camera-independent (issue 124).
+function rainDisplacement(record,rate,code){
+  const wind=wxNumber(record?.wind,0), direction=wxNumber(record?.windDir);
+  if(rate==null||!wind||direction==null) return 0;
+  const azimuth=q.has("skyAz")?Number(q.get("skyAz").trim()||NaN):180;
+  if(!Number.isFinite(azimuth)) return 0;
+  const transverse=wind*Math.sin((azimuth-direction)*Math.PI/180);
+  // Stratiform rate gives the Marshall–Palmer characteristic diameter. The
+  // drizzle and convective form are distinct empirical distributions. The
+  // characteristic size describes the existing streak, not individual drop estimates.
+  const category=wxClass(code), convective=category==="thunder"||(code>=80&&code<=82);
+  const slope=category==="drizzle"?5.7:convective?3:4.1;
+  const diameter=3.67/(slope*Math.pow(rate,-0.21));
+  // Below the Atlas table, interpolate the measured 0.1–0.5 mm terminal speeds.
+  const small=[0,0.27,0.72,1.17,1.62,2.06];
+  const i=Math.floor(diameter*10);
+  const fallSpeed=diameter<0.5?small[i]+(small[i+1]-small[i])*(diameter*10-i):9.65-10.3*Math.exp(-0.6*diameter);
+  if(!Number.isFinite(fallSpeed)||fallSpeed<=0) return 0;
+  const fallDistance=142; // the existing keyframe moves from -10px to +132px
+  return fallDistance*transverse/fallSpeed;
+}
 function atmosphere(M){
   const day=isDayNow(M.nowMin);
-  const decision=weatherDecision(),current=decision.record,code=decision.renderCode,info=weatherHeader(decision,day);
+  const decision=weatherDecision(),current=decision.record,code=decision.appearanceCode,info=weatherHeader(decision,day);
   const cls=wxClass(code), w=WX[cls];
   // The prayer arc's altitude fit passes through admitted timetable events;
   // it is not an independent solar ephemeris. Keep its decorative x/y, but
@@ -3441,7 +3494,16 @@ function atmosphere(M){
   // grants direct observation or lightning permission.
   const presentQuantity=decision.present.evidence&&decision.present.evidence.present.quantity;
   const pmm=(decision.lane==="preview"||decision.lane==="live")&&current?wxNumber(current.precip,0):presentQuantity&&presentQuantity.kind==="amount"?presentQuantity.value:null;
-  const rainOp=decision.visualPermissions.rain||decision.visualPermissions.snow?(pmm==null?0.72:clamp(0.42+0.6*clamp((pmm-0.1)/6))):0;
+  const rainAmountAt900s=decision.rainRateMmH==null?null:decision.rainRateMmH/4;
+  // Snow is a different renderer and retains its own original mapping.
+  const opacityAmount=decision.visualPermissions.snow?pmm:rainAmountAt900s;
+  const rainOp=decision.visualPermissions.rain||decision.visualPermissions.snow?
+    (opacityAmount==null?0.72:clamp(0.42+0.6*clamp((opacityAmount-0.1)/6))):0;
+  const rainSlant=rainDisplacement(current,decision.rainRateMmH,code);
+  // The calendar Moon contributes no light. For a lit night/twilight scene the
+  // existing lower-sky colour is applied with a darken blend. A lightning-only
+  // scene keeps its established flash without a new contrast or timing path.
+  const rainLight=sm.altDeg>=0?"day":sm.altDeg>-18||moonlight>0||LPOLL>0?"scene":"none";
   const solar=nativeSolarPresentation(sm.altDeg,D,cls);
   const moonObservation=Object.freeze({...moonGeometryObservation(M),light:Object.freeze({eligibility:moonObject,eligible:moonLightEligible,reason:moonLightReason,
     illumination:moonlight,beam:0.6*moonlight,cloudLight:moonlight,localStarWash:moonLocalWash,localGlow:moonGlow,halo:lunarHalo,corona:lunarCorona,paraselenae:moonParhelia})});
@@ -3457,7 +3519,7 @@ function atmosphere(M){
     skyTop: g1, skyMid: g2, skyHorizon: g3, glow, horizon: hor,
     // —— night sky ——
     starOpacity: stars, milkyWayOpacity: milkyWay, mwTilt,
-    starTurb: 0.62+0.62*clamp(0.5*D.humid+0.42*D.wind+0.3*D.haze),   // scintillation amplitude ← live air turbulence (humidity/wind/haze)
+    starTurb: 0.62+0.62*clamp(0.5*D.humid+0.42*D.wind+0.3*D.haze),   // legacy CSS twinkle depth (authored starfield only; the generated app replaces it). Not a validated turbulence predictor; R0035 real-sky scintillation does not read it
     moonDisc: moon, moonOcc: moon, moonBeam: 0.6*moonlight, moonGrp: moonShow,   // PBR surface/group presence; binary stellar occlusion is applied independently in paint()
     moonSky: mixRGB(g1,g2,0.22), starBlur: Math.max(0,Math.min(0.6, (w.blur + 0.6*D.humid)*(1-0.5*altClarity) + 0.3*(airDrift-0.5))), lunarHalo, lunarCorona,
     // —— accent / text ——
@@ -3466,8 +3528,8 @@ function atmosphere(M){
     heat: D.heat, warm: 0.20*D.heat, cool: 0.22*D.cold, frost: 0.5*D.cold,
     // —— clouds / wind / precip ——
     cloudTint: cloudBase, cloudTint2: mixRGB(cloudBase,[20,26,40],0.12), cloudTintHi: mixRGB(cloudBase,[255,255,255],0.32),cloudLighting,cloudWarmth,cloudElevation,
-    windDirSign: D.windX>=0?1:-1, rainOp,
-    rainSlant: D.windX*D.wind*120, snowSlant: D.windX*D.wind*300,
+    windDirSign: D.windX>=0?1:-1, rainOp, rainLight,
+    rainSlant, snowSlant: D.windX*D.wind*300,
     // —— clouds: layered coverage (low/mid/high) + wind VELOCITY vector for the canvas density field's advection ——
     cloudLayerLow: clLow, cloudLayerMid: clMid, cloudLayerHigh: clHigh,
     cloudSunCol, cloudMoonCol, cloudMoonX: (moonSky.sx!=null?moonSky.sx:0.84), cloudMoonY: (moonSky.sy!=null?moonSky.sy:0.1), cloudMoonLit: moonlight,
@@ -3533,7 +3595,7 @@ function paint(A){
   c.style.setProperty("--stars",A.starOpacity.toFixed(3));
   c.style.setProperty("--mw",A.milkyWayOpacity.toFixed(3));
   c.style.setProperty("--mwtilt",A.mwTilt.toFixed(1)+"deg");   // Milky Way band tilts with the galactic centre's hour angle
-  c.style.setProperty("--star-turb",A.starTurb.toFixed(2));    // live scintillation amplitude (atmospheric turbulence)
+  c.style.setProperty("--star-turb",A.starTurb.toFixed(2));    // consumed only by the legacy @keyframes tw (hidden in the generated app); see R0035
   c.style.setProperty("--moonocc",A.moonOcc.toFixed(3));        // solid night disc + occluder; atmospheric light permission never makes the calendar surface transparent
   c.style.setProperty("--starblur",A.starBlur.toFixed(2)+"px");
   c.style.setProperty("--moonfeat",A.moonDisc.toFixed(3));
@@ -3553,7 +3615,10 @@ function paint(A){
   c.style.setProperty("--cool",A.cool.toFixed(3));
   c.style.setProperty("--frost",A.frost.toFixed(3));
   c.style.setProperty("--wind-dir", A.windDirSign>=0?"1":"-1"); // wind FROM the west ⇒ clouds drift east(+)
-  c.style.setProperty("--rain-slant",A.rainSlant.toFixed(0)+"px");
+  c.style.setProperty("--rain-slant",A.rainSlant.toFixed(3)+"px");
+  c.style.setProperty("--rain-angle",(-Math.atan2(A.rainSlant,142)*180/Math.PI).toFixed(3)+"deg");
+  c.style.setProperty("--rain-scene-color",rgb(A.skyHorizon));
+  c.dataset.rainLight=A.rainLight;
   c.style.setProperty("--snow-slant",A.snowSlant.toFixed(0)+"px");
   c.style.setProperty("--rain-op",A.rainOp.toFixed(3));        // zero immediately without present/explicit preview permission
   applyCloudState(A);   // MUTATE the shared cloud-canvas state (ease/snap coverage, wind, tints, sun/moon lighting) — a render-layer SIDE EFFECT kept out of the pure sky-CSS writes (extracted from paint for SRP; identical code, same call site)
@@ -3840,7 +3905,8 @@ function render(){
     runRenderStage("celestial",()=>paintCelestialWithoutTimetable(d));return;
   }
   runRenderStage("moon-geometry",()=>{ const mm=Math.floor(M.nowMin); if(mm!==lastMoonMin || moonGeometryObservation(M).fresh!==true){ renderMoon(); lastMoonMin=moonSky._min; } });   // minute cadence + date/location invalidation; failed production never advances the success marker
-  // REAL-TIME: star POSITIONS stay fixed (no record-player spin) — only CSS per-star scintillation varies. The sky
+  // REAL-TIME: star POSITIONS stay fixed (no record-player spin). In the generated app stars are real-sky catalogue
+  // pixels; only their brightness scintillates, in real-sky/native-scintillation.mjs (R0035), never here. The sky
   // is re-projected ONLY under timeScale (ADVANCING), or once per new day, so fast-forward shows celestial motion.
   runRenderStage("stars",()=>{ if(ADVANCING || !_starsProjected || _starProjectionKey!==skySceneIdentity()) projectStars(simDate()); });
   // applyTheme captures the geometry actually consumed; a later producer cannot erase stale/failure evidence.
@@ -3885,7 +3951,6 @@ function _qaStateRead(){
   try{ const cv=document.querySelector(".cloudcanvas"), x=cv.getContext("2d"), d=x.getImageData(0,0,cv.width,cv.height).data;
     for(let i=3;i<d.length;i+=4){ cloudAlpha+=d[i]; cloudHash=(cloudHash + d[i]*((((i>>2)*2654435761)>>>20)&2047))%2147483647; } }catch(e){}
   const cs=getComputedStyle(document.querySelector(".c")); let A={}; try{ const M=model();if(M)A=atmosphere(M); }catch(e){}
-  let starsVis=0; for(const e of _starEls) if(e.style.display!=="none") starsVis++;
   const n=nowParts();
   const current=selectedWeather(),candidate=weatherDecision();
   return {
@@ -3914,6 +3979,9 @@ function _qaStateRead(){
         localObservationAgeMs:decision.present.evidence?Date.now()-decision.present.evidence.localObservationAt:null,
         localOperationalHealth:decision.present.evidence?decision.present.evidence.quality.operationalHealth:"unknown",
         rawCode:raw,rawForecastCode:fc,observedPrecipMm:decision.present.evidence&&decision.present.evidence.present.quantity&&decision.present.evidence.present.quantity.kind==="amount"?decision.present.evidence.present.quantity.value:null,
+        rainPresentation:{amountState:decision.rainAmountState,
+          rateMmH:decision.rainRateMmH,appearance:wxClass(decision.appearanceCode),light:$(".c").dataset.rainLight||"none",
+          reducedMotion:isMotionReduced(),expiry:"immediate"},
         modelPrecipMm:p,effectivePrecipMm:decision.lane==="preview"||decision.lane==="live"?p:null,activePrecip:$(".c").dataset.precip==="on",activeThunder:$(".c").dataset.lightning==="on",consumed:_lastWeatherEffects?.receipt||null,
         displayCondition:decision.conditionState==="unavailable"?"unavailable":wxClass(decision.renderCode),modelCondition:decision.modelCode==null?"unavailable":wxClass(decision.modelCode),finalDataFx:(document.querySelector(".c").dataset.fx||null),
         downgradeReason:decision.lane==="live"?decision.permissions.reason:decision.modelDowngrade||decision.permissions.reason,
@@ -3979,7 +4047,9 @@ function _qaStateRead(){
     renderFaults:(()=>{ try{ return renderFaultSnapshot(); }catch(e){ return null; } })(),
     clouds:{low:cloudState.covLow,mid:cloudState.covMid,high:cloudState.covHigh,targets:[cloudState.tgtLow,cloudState.tgtMid,cloudState.tgtHigh],ready:_cloudReady,density:_colDens?Math.max(..._colDens):0,publication:cloudPublicationReceipt(),hash:cloudHash,alpha:cloudAlpha,
       lighting:cloudPublicationReceipt().state==="eligible-published"&&cloudState.physicalLight?{owner:cloudState.physicalLight.owner,utcMs:cloudState.physicalLight.utcMs,sun:cloudState.physicalLight.sun,camera:cloudState.physicalLight.camera,warmth:cloudState.warmth}:null},
-    stars:{op:+(cs.getPropertyValue("--stars").trim()||0), visible:starsVis, blur:cs.getPropertyValue("--starblur").trim(), mw:+(cs.getPropertyValue("--mw").trim()||0)},
+    // R0035: star pixels belong to real-sky; no hidden legacy count. op/blur/mw are published CSS variables of the
+    // hidden legacy group. scintillation is the presented layer's producer state (null before a layer exists).
+    stars:{owner:'real-sky', visible:null, scintillation:(()=>{ try{ const c=document.querySelector('.c'), o=c&&c.classList.contains('real-sky-composed')?window.SalahRealSky:window.SalahSkyPreview; return (o&&o.scintillation)||null; }catch(e){ return null; } })(),   /* self-contained: qaState is read without the debugMotion helpers */ op:+(cs.getPropertyValue("--stars").trim()||0), blur:cs.getPropertyValue("--starblur").trim(), mw:+(cs.getPropertyValue("--mw").trim()||0)},
     sky:{airglow:cs.getPropertyValue("--airglow").trim(), haze:+(A.aerosolDensity||0).toFixed(2), airDrift:+(A.airDrift||0).toFixed(3), moonBeam:+(A.moonBeam||0).toFixed(2), lunarCorona:+(A.lunarCorona||0).toFixed(2), aurora:+(A.aurora||0).toFixed(2)},
     // Visible owner, not legacy decode status. Current terrain preview and final
     // accepted physical and below-horizon calendar presentations remain distinct.
@@ -4019,19 +4089,22 @@ function _qaStateRead(){
 // visibility + offscreen behaviour are untouched. Behaviour is identical to the old inner closures.
 const _motHist=[];
 function _cloudAlphaNow(){ try{ const cv=document.querySelector('.cloudcanvas'),x=cv.getContext('2d'),d=x.getImageData(0,0,cv.width,cv.height).data; let a=0; for(let i=3;i<d.length;i+=4)a+=d[i]; return a; }catch(e){ return 0; } }
-function _starSampleNow(){ const els=document.querySelectorAll('.stars circle'); for(const e of els){ if(e.style.display!=='none' && getComputedStyle(e).animationName==='tw') return +getComputedStyle(e).opacity; } return 0; }   // sample a VISIBLE twinkling star (not a display:none pool star) so starΔ is representative
+// R0035: star rows read the real producer — the presentation-rate scintillation layer of whichever real-sky
+// owner is presented (refined when composed, else preview). The legacy CSS starfield is replaced by the builder.
+function _starProducerNow(){ try{ const c=document.querySelector('.c'), o=c&&c.classList.contains('real-sky-composed')?window.SalahRealSky:window.SalahSkyPreview; return (o&&o.scintillation)||null; }catch(e){ return null; } }
+function _starSampleNow(){ const p=_starProducerNow(); return p&&p.brightest?{id:p.brightest.id,v:p.sample}:null; }   // displayed RGB byte sum of the brightest modulated star's patch (null: no producer)
 function updateMotionDbg(rafPS, cloudPS, cEl){
   const dm=document.querySelector('.dbgmotion'); if(!dm) return; if(dm.style.display!=='block') dm.style.display='block';
   _motHist.push({a:_cloudAlphaNow(), s:_starSampleNow()}); if(_motHist.length>61)_motHist.shift();
   const cur=_motHist[_motHist.length-1], h10=_motHist[Math.max(0,_motHist.length-11)], h60=_motHist[0];
   const pct=(a,b)=> b? (Math.abs(a-b)/b*100):0;
-  const starAnim=(()=>{ const e=document.querySelector('.stars circle'); return e?getComputedStyle(e).animationName==='tw':false; })();
+  const sp=_starProducerNow(), sb=sp&&sp.brightest, sd=h=>cur.s&&h&&h.s&&h.s.id===cur.s.id?String(cur.s.v-h.s.v):'n/a';   // Δ only for the same star
   const wt=(()=>{try{return qaState().wxTruth;}catch(e){return {};}})(); const rm=isMotionReduced();   // LIVE (honours a mid-session OS toggle)
   dm.textContent=`MOTION rAF ${rafPS}/s  cloudPaint ${cloudPS}/s\n`
     +`reduced ${rm?'YES':'no'}  motion=full ${MOTIONFULL?'YES':'no'}  paused ${cEl.classList.contains('paused')?'YES':'no'}\n`
     +`timeScale ${TIMESCALE}  advancing ${ADVANCING?'yes':'no'}\n`
     +`cloudΔ 10s ${pct(cur.a,h10&&h10.a).toFixed(1)}%  60s ${pct(cur.a,h60&&h60.a).toFixed(1)}%\n`
-    +`starΔ 10s ${(cur.s-(h10?h10.s:cur.s)).toFixed(3)}  starAnim ${starAnim?'on':'OFF'}\n`
+    +`starΔ 10s ${sd(h10)}  60s ${_motHist.length>=61?sd(h60):'n/a'}  scint ${sp?(sp.active?'ON':'off')+' '+sp.layer+' n='+sp.eligible:'none'}${sb?' f='+sb.factor.toFixed(3)+' Δpx='+sb.pixelDelta:''}${sp&&!sp.active&&sp.reason?' ('+sp.reason+')':''}\n`
     +`wx ${wt.currentWeatherSource||'?'}  fx ${cEl.dataset.fx||'?'}\n`
     +`reason ${rm?'OS reduced-motion (add motion=full to override)':(cEl.classList.contains('paused')?'offscreen/hidden → paused (battery)':'full real-time motion')}`;
 }
@@ -4048,10 +4121,11 @@ function startWeather(deferNetwork=false){
     // default a code-appropriate synthetic preview precip so a bare simWx still shows its precip visuals; simPrecip overrides
     // it (e.g. simWx=95&simPrecip=0 → a "forecast thunder but dry" case the gate must downgrade).
     const sCls=wxClass(+SIM.wx), defP=(sCls==="thunder")?5:(sCls==="rain")?2:(sCls==="drizzle")?0.3:(sCls==="snow")?1:0;
+    const shownPrecip=SIM.precip==null?defP:SIM.precip.trim()===""?null:wxNumber(Number(SIM.precip),0);
     weather={code:+SIM.wx, temp: sTemp,
       feels: SIM.feels!=null?+SIM.feels:sTemp, rh: sRh, dew: units==="f"?dC*9/5+32:dC,
       wind: SIM.wind!=null?+SIM.wind:3, windDir: SIM.windDir!=null?+SIM.windDir:225,
-      gust: (SIM.wind!=null?+SIM.wind:3)+2, cloud: SIM.cloud!=null?+SIM.cloud:0, precip: SIM.precip!=null?+SIM.precip:defP,
+      gust: (SIM.wind!=null?+SIM.wind:3)+2, cloud: SIM.cloud!=null?+SIM.cloud:0, precip:shownPrecip,
       vis: SIM.humid!=null&&+SIM.humid>92?2000:20000, isDay:1, src:"sim"};
   }
   if(!deferNetwork){fetchWeather(); fetchRadar();}

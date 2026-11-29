@@ -1,0 +1,60 @@
+{
+  "schema": "R003F/firefox-delivery-discriminator/1",
+  "status": "PROPOSED_NOT_ADMITTED_NOT_EXECUTED",
+  "ownerIssue": 140,
+  "coordinatorIssue": 102,
+  "canonicalRecorderIssue": 145,
+  "integrationBranch": "pro/integration-four-lane",
+  "completionRecipeCommit": "c6927a66d3e46ff7bbe6378106d707f4c3ee8c8f",
+  "completionRecipeSha256": "bef7d68f46112993d3790e6fa9538668c891ed6d6e694b2553a40a63acfcf662",
+  "productBase": "df644ef60156b67b5c487395176369bcec7a0d7b",
+  "indexSha256": "88411488017ea590e6b4c5a21adc143977c0907089eabb80b0cbe8f0ba18a8a1",
+  "pendingAdmission": [
+    "Exact new adapter and independently reviewed host/DOM observer hashes",
+    "Exact selected Firefox executable/package/profile/OS and launch arguments",
+    "Reviewed integration with the shared acquisition/recording instrument",
+    "Private recipient custody and actual receiving route",
+    "Strict before-navigation network and teardown controls for this venue",
+    "Independent review of unchanged served bytes, deadlines, first-page operations and finite population"
+  ],
+  "scene": {
+    "engine": "firefox",
+    "arm": "B0",
+    "dpr": 1,
+    "viewport": {"width": 325, "height": 530},
+    "f": 0.85,
+    "wax": false,
+    "altitudeDeg": -20,
+    "hourAngleDeg": 150,
+    "tier": "initial",
+    "reducedMotion": true,
+    "instant": "2026-11-15T09:42:00Z",
+    "timezone": "America/New_York",
+    "locale": "en-US",
+    "fragment": "#lat=28.54&lon=-81.38&label=Orlando&method=2&tz=America%2FNew_York&seed=1&qa=1&simMoon=0.85&simWax=0&simMoonAlt=-20&simMoonH=150",
+    "raster": "default",
+    "moonAssets": "original initial-tier hold; original release after close",
+    "fixtures": "completion recipe's original prayer/weather fixtures"
+  },
+  "deadlinesMs": {"navigation": 30000, "tierFromOriginalStarted": 150000, "capturePng": 15000, "failureScreenshot": 5000, "terminalReadCap": 2500},
+  "pairs": [
+    {"id": "delivery-host-pair", "freshBrowser": true, "freshContext": true, "observer": "host-only", "pages": ["delivery-host-b0-1", "delivery-host-b0-2"]},
+    {"id": "delivery-dom-pair", "freshBrowser": true, "freshContext": true, "observer": "host-and-literal-dom-resource-events", "pages": ["delivery-dom-b0-1", "delivery-dom-b0-2"]}
+  ],
+  "maxPages": 4,
+  "automaticRetries": 0,
+  "sequence": "pairs and pages run in listed order; preserve failure, close and teardown before any next eligible operation",
+  "page2Admission": "page1 close completed, retained streams finalized and strict session isolation remains valid; page1 outcome is retained even if capture failed",
+  "stopConditions": ["source or manifest mismatch", "instrument installation failure", "strict isolation failure", "unverified process ownership", "incomplete teardown", "output custody failure", "unhandled operation outside the unchanged deadlines"],
+  "receivingArtifacts": ["identities.json", "ordered-cells.json", "per-page-capture.json", "per-page-delivery.json", "per-page-dom-boundaries.json when enabled", "actual PNG or explicit NOT_OBTAINED", "network.jsonl", "teardown.json", "artifact-manifest.json"],
+  "interpretation": {
+    "serverFinish": "local operating-system handoff only",
+    "browserRequestFinished": "browser response-body completion only",
+    "trustedScriptLoad": "DOM resource boundary; successful evaluation and asynchronous startup NOT_ESTABLISHED",
+    "missingEvent": "not proof of nonexecution",
+    "success": "new-scope instrument health and acquisition only; no historical causal proof",
+    "nativeQualified": false,
+    "GF0Satisfied": false
+  },
+  "preserve": ["old three-page and thirteen-page input guards", "old capture failures and consumed grants", "strict isolation predicates", "source-byte identity", "original readiness and expiry deadlines", "no adopting getter", "no selected renderer or tone", "private raw evidence"]
+}

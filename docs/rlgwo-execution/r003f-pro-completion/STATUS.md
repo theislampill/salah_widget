@@ -1,0 +1,140 @@
+# R003F completion execution — source custody checkpoint
+
+Governing issue: [#140](https://github.com/theislampill/salah_widget/issues/140).
+Owner directive: four-lane drive-to-completion commission, 2026-11-28.
+Branch: `pro/completion-r003f`. This is an isolated QA/source-custody branch;
+publication does not establish native qualification, acceptance or delivery.
+
+## Received source and review
+
+The previous cloud return was recovered byte for byte (archive SHA-256
+`3031ed3ebbdec0a8c19a531a883ed60a1f5fbd3cfbd264f697b6fd398e30ebc9`).
+All 480 return payloads and 766 nested donor payloads verified. The donor
+and private evidence remain preserved separately; no captures or evaluation
+keys are included in this public increment.
+
+Base commit: `df644ef60156b67b5c487395176369bcec7a0d7b`.
+Base tree: `11117a0ba83c3db632bf4482c2db8feb5d52a769`.
+Recovered five-file QA tree: `a6727129191a53c54669f33a7529e1c25e72953f`.
+Full recovered patch SHA-256:
+`d83dbe23a9661a006cd29e0da7a7e2f8b45eb26ff1bc959e5b6f4335b880ea99`.
+Capture SHA-256:
+`bef7d68f46112993d3790e6fa9538668c891ed6d6e694b2553a40a63acfcf662`.
+
+`readHiddenMaskPath()` now uses one non-adopting `observe()` call. Unknown
+runtime fields remain unknown; `detailEnabled` is the conjunction of observed
+Boolean current/detail-availability fields only when both are known. This
+removes a conditional observation side effect. Historical receipts do not
+prove that the old getter actually adopted a preview or caused pixel changes.
+
+The standalone strict schema checks both actual hidden/visibility PNG-bracket
+wrappers, rejects unknown or malformed Boolean fields, requires the exact R2
+recipe and reports `nativeQualified: false`. It does not validate photometry,
+geometry, native admission, timing, isolation or source/scene equivalence.
+Any later capture edit requires deliberate review of the new recipe identity;
+old launch pins and failed receipts must remain immutable.
+
+Three previous non-author reviews passed at their bounded offline scopes
+after recorded GAP findings were corrected. A separate receiving/public-source
+review verified all five file/blob identities, the seven observer tests
+(R2 passes, donor fails), nine schema tests in ordinary and optimized Python,
+and absence of private material from this increment. The observer test default
+path and Python module/test names are adapted for this repository. Both new
+tests are registered in the regression population. These reviews are not
+F-REV's physical-fidelity or reserved visual-panel acceptance.
+
+## Evidence preserved at its original scope
+
+- Firefox campaign: thirteen intended pages, eight PNGs, five 30-second
+  DOMContentLoaded failures, exit 2. Missing native-data state is not proof of
+  a native-data timeout. Document delivery/evaluation remains unresolved.
+- Hidden-sky control: the reconstructed Chromium child control is
+  +2.8540091560 L*, outside the unchanged +/-1 L* criterion. The prior parent
+  and Firefox controls also fail at their documented scopes. No estimator,
+  mask or acceptance threshold has been changed to make a failure pass.
+- The 40 previously missing unprotected source rows are complete; the joined
+  source ledger has 288 unique rows. The original protected 24 PASS/24 FAIL
+  outcomes remain. One SIGKILL attempt is preserved with cause UNKNOWN.
+- Two real fixed-quadrature guarded-tone probes passed 36 registered checks.
+  They remain source-level research, with no selected renderer or native
+  qualification. Normative tone-cue protected-state failures remain failures.
+- The first published head now has a complete Linux source-regression result:
+  `PASS_WITH_DECLARED_FAILURES (10)`, 86 terminal command groups, with source
+  unchanged. The old Windows overlay FAIL remains preserved; native and
+  combined-tree F-REG duties remain open.
+
+## Open contractual requirements
+
+G-F0 is unmet. G-F1/G-F2 remain reserved owner decisions after applicable
+evidence completeness; no brightness/tone choice, threshold or waiver is
+implied. G-F3's existing conditional disposition is retained. Native F-LEG,
+F-D/F-DB, F-INV, F-OUT, F-TR and F-SURF populations, evidence sheets, F-REV,
+combined-tree F-REG and eventual delivery remain open at their original
+scopes. Neither a software cloud display nor source-level success substitutes
+for a required physical or human observation.
+
+## Coordination and next actions
+
+R0035 (#102) coordinates the single four-lane integration path. R0040 (#145)
+owns the shared recording/qualification instrument; this lane supplies the
+non-adopting lunar-observation semantics and strict unknown-state boundary.
+R002F-A2 (#96) owns factual authority, original expiry deadlines and decorative
+lifecycle continuity. Moon/stars consume those interfaces without inventing
+factual authority or presentation-only moonlight.
+
+The existing hosted-native research PR #161 is a distinct implementation and
+retains isolation and acquisition failures. This recovered capture does not
+supersede it. Reconcile exact common behavior with its owner/coordinator before
+integrating shared-name files or selecting a hosted run.
+
+Durable source publication and separate remote readback are complete at
+`c6927a66d3e46ff7bbe6378106d707f4c3ee8c8f`, tree
+`320d140fbb28fdf185978243df0bebb5b2f4c0de`. All three peers have substantively
+responded. See [RECONCILIATION.md](RECONCILIATION.md) for agreed requirements,
+the proposed exact namespace map and bounded acquisition specification;
+[REQUIREMENTS.md](REQUIREMENTS.md) tracks all 26 rows and four gates.
+
+Next: finish independently reviewed document/resource boundary corrections;
+receive their canonical adapter and qualified acquisition route; correct new
+hidden-input validity defects without changing the original criterion;
+continue protected-state and exact combined-tree qualification.
+
+The next source increment receives three separately reviewed, browser-free helpers:
+bounded per-emitter host delivery observation, optional literal DOM resource-event
+observation, and passive logical-raster component sampling. Their exact source and
+review identities, preserved failures and receiving limits are in
+[OBSERVERS.md](OBSERVERS.md). Tests are portable, and every new instrument is registered.
+The existing capture recipe is not wired to these helpers by this increment; the
+canonical adapter still needs separate R0040/coordinator receiving and review.
+
+R003F accountability remains with this executor. No merge, deployment, issue
+closure, physical-PC operation or private-evidence publication is performed by
+this checkpoint.
+
+### Verification scope for this increment
+
+The restored overlay's `native-runner-contract` passed (46 tests). After adding
+the registered instruments, the same contract and the schema command passed
+(46 and 9 tests respectively); the direct observer suite passed all seven
+tests. The schema also passed nine tests under optimized Python. An initial
+combined selection used an invalid comma-separated CLI argument and exited 2
+before testing; the corrected space-separated selection was used for the
+reported result. None of these results replaces the outstanding full F-REG
+population or a browser measurement.
+
+### Hosted source qualification received
+
+[Run 46201839110](https://github.com/theislampill/salah_widget/actions/runs/46201839110)
+checked out exact head `c6927a66d3e46ff7bbe6378106d707f4c3ee8c8f`:
+J1 parity/build twice `PASS`, J4 V1/Pages inclusion `PASS`, J5 pins `PASS`,
+and J2+J3 suites `PASS_WITH_DECLARED_FAILURES (10)`. The 86 terminal groups
+comprise 81 `PASS` and five `PASS_WITH_DECLARED_FAILURES` groups; the 10 count
+is declared ledger entries, not failed command groups. The original
+expected-failure ledger is unchanged. Three symlink-conditional declarations
+are inert on this host. The ancillary R0017 payload workflow was skipped.
+
+The downloaded suites ZIP has 94 members, verified CRC and SHA-256
+`8f4669f2c8c6ad1dc7ffc4e845d295322a0f445842b7d31f69ef07462d177796`.
+The [compact receipt](source-ci-c6927a6.json) binds the actual head/tree,
+runner/population/ledger and result identities. This is source qualification,
+not native capture, human acceptance, production delivery or full F-REG.
