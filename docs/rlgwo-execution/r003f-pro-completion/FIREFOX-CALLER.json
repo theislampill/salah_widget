@@ -1,0 +1,243 @@
+{
+  "schema": "R003F/firefox-caller-receiving/1",
+  "ownerIssue": 140,
+  "date": "2026-11-29",
+  "state": "SOURCE_REVIEWED_REGISTERED_SELECTED_COMMAND_PASS",
+  "nativeQualified": false,
+  "GF0Satisfied": false,
+  "durableCustody": false,
+  "wrapperProcessQualification": "NOT_ESTABLISHED",
+  "lockReleaseClaim": false,
+  "sourceFiles": [
+    {
+      "path": "tools/qa/r003f/r003f-firefox-caller.cjs",
+      "bytes": 44064,
+      "sha256": "f488d6efaf36dcbe20baf4cd5325693d14d90c3c4291171addf0572250fc81f4"
+    },
+    {
+      "path": "tools/qa/r003f/r003f-firefox-caller-fixtures.cjs",
+      "bytes": 12109,
+      "sha256": "eb659f9fa4baeb851eba428726efa3ed988ac12ac8fcc04a217c6ec05de8d9b1"
+    },
+    {
+      "path": "tools/qa/r003f/r003f-firefox-caller.test.cjs",
+      "bytes": 25302,
+      "sha256": "4ebe82c52160e2c44dab52dca23f78cb6933112f26512d8137425846b7909787"
+    },
+    {
+      "path": "tools/qa/r003f/r003f-firefox-caller-subject.json",
+      "bytes": 4136,
+      "sha256": "afec1072f301a03f5eefb2f15257c61c16f68d5193cdb862efd392b2a6c870a8"
+    },
+    {
+      "path": "tools/qa/r003f/r003f-firefox-health-fixture.json",
+      "bytes": 7123,
+      "sha256": "2fc9fb382cbd23f5003a05fb0d6b365e3288e78246442a7b87d89004653a9395"
+    }
+  ],
+  "registration": {
+    "name": "r003f-firefox-caller",
+    "argv": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-concurrency=1",
+      "tools/qa/r003f/r003f-firefox-caller.test.cjs"
+    ],
+    "protocol": "auto",
+    "covers": [
+      "tools/qa/r003f/r003f-firefox-caller.test.cjs"
+    ],
+    "inputs": [
+      "tools/qa/r003f/r003f-firefox-caller.cjs",
+      "tools/qa/r003f/r003f-firefox-caller-fixtures.cjs",
+      "tools/qa/r003f/r003f-firefox-caller.test.cjs",
+      "tools/qa/r003f/r003f-firefox-caller-subject.json",
+      "tools/qa/r003f/r003f-firefox-health-fixture.json"
+    ],
+    "timeout": 60,
+    "moduleEntries": [],
+    "repositoryInvocationReceipt": {
+      "path": "docs/state-contracts/evidence/R003F/successor-20261129/firefox-registration.json",
+      "sha256": "ad7471270c96e53c107a5f37b55a42143691fa250904abf973de0a72c16cae1e"
+    },
+    "receiptMeaning": "Actual registered invocation passed70/70 with no setup errors and source unchanged; pure all-command census has88 entries and no errors. Only one selected command ran; no whole hosted/native verdict."
+  },
+  "sourceContract": {
+    "path": "docs/rlgwo-execution/r003f-pro-completion/FIREFOX-CALLER-CONTRACT.md",
+    "sha256": "d8541c3f7fcae8ece56bfe14c293ca9a1c06c8248612d0dce0cb8e57396a92d1",
+    "copy": "EXACT",
+    "historicalLabelsPreserved": true
+  },
+  "productServingClosure": {
+    "path": "docs/rlgwo-execution/r003f-pro-completion/firefox-new-serving-manifest.json",
+    "sha256": "fc29743b1f40d19b6b5cd043ecfff3a16ca8adb1c952f8aab41e3e1a77d34304",
+    "copy": "EXACT",
+    "sourceCommit": "df644ef60156b67b5c487395176369bcec7a0d7b",
+    "sourceTree": "11117a0ba83c3db632bf4482c2db8feb5d52a769",
+    "files": 8,
+    "bytes": 64347669,
+    "httpBodies": 7,
+    "driverOnlyFixtures": 1,
+    "historicalThirteenPinMembership": "UNRECOVERED",
+    "historicalFifteenFileClosure": "NOT_RECONSTRUCTED"
+  },
+  "healthFixture": {
+    "path": "tools/qa/r003f/r003f-firefox-health-fixture.json",
+    "bytes": 7123,
+    "sha256": "2fc9fb382cbd23f5003a05fb0d6b365e3288e78246442a7b87d89004653a9395",
+    "identity": "r003f-health-source-control-20261129",
+    "bodyStorage": "INLINE_JSON",
+    "partOfProductEightFileClosure": false,
+    "localRequestsAcrossPair": 10,
+    "declaredExternalAbortsAcrossPair": 1,
+    "deliberate404": {
+      "pageId": "new-health-1",
+      "requestIndex": 4,
+      "method": "GET",
+      "path": "/real-sky/native-data.js",
+      "resourceType": "script",
+      "status": 404,
+      "mime": "text/javascript",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "routeDisposition": "fulfill-local",
+      "terminal": "requestfinished",
+      "materializedBodyFile": null,
+      "r0040SourceFilesEntry": null
+    }
+  },
+  "reviews": {
+    "original": {
+      "path": "docs/state-contracts/evidence/R003F/successor-20261129/firefox-source-review.md",
+      "sha256": "f1da8cc7aa1362bc8fb4fed88a4a7dc1038200a974d7190da15ae7c548d84f9d",
+      "subjectCallerSha256": "3d23150bccafb848870ca90a2f369256099f65da4a277738e537b095d6d56963",
+      "disposition": "GAP-REVISE",
+      "copy": "EXACT"
+    },
+    "revised": {
+      "path": "docs/state-contracts/evidence/R003F/successor-20261129/firefox-source-rereview.md",
+      "sha256": "49951d060bd6024c3171b8b24caf672fa82abcd147d9b8985b82635d70b1b33a",
+      "subjectCallerSha256": "f488d6efaf36dcbe20baf4cd5325693d14d90c3c4291171addf0572250fc81f4",
+      "disposition": "PASS_SOURCE_ONLY",
+      "copy": "EXACT"
+    },
+    "relativeIntakeReferences": "Historical custody paths retained literally; raw local evidence is not claimed published."
+  },
+  "findings": [
+    {
+      "id": "R003F-SR-01",
+      "severity": "P1",
+      "oldGap": "Final persistence could exceed the shared cleanup deadline and still admit page 2.",
+      "repair": "Check deadline after exact-byte acknowledgment; preserve observed late acknowledgment and refuse timing/advancement."
+    },
+    {
+      "id": "R003F-SR-02",
+      "severity": "P1",
+      "oldGap": "Adapter-owned mutable final records could change between evaluation and retention.",
+      "repair": "Copy bounded plain data into caller-owned immutable snapshots; expected sink bytes are bound before transfer."
+    },
+    {
+      "id": "R003F-SR-03",
+      "severity": "P1",
+      "oldGap": "Source-clock failure suppressed evidence retention and cleanup/teardown calls.",
+      "repair": "Permanent fatal source-clock latch with separate finite containment-only scheduling; no scientific-clock reset."
+    },
+    {
+      "id": "R003F-SR-04",
+      "severity": "P2",
+      "oldGap": "Target load-before-DCL was accepted by count-only check.",
+      "repair": "Require target commit then DCL then load; retain separate blank bucket and no invented navigation ID."
+    }
+  ],
+  "sourceVerification": {
+    "oldTestPrefixControls": 58,
+    "appendedControls": 12,
+    "currentSuiteControls": 70,
+    "originalTestPrefixByteIdentical": true,
+    "exactOldSourceWithNewTests": {
+      "pass": 58,
+      "fail": 12
+    },
+    "authorRepairSequence": [
+      {
+        "pass": 65,
+        "fail": 5
+      },
+      {
+        "pass": 66,
+        "fail": 4
+      },
+      {
+        "pass": 67,
+        "fail": 3
+      },
+      {
+        "pass": 70,
+        "fail": 0
+      }
+    ],
+    "independentFreshSuite": {
+      "tests": 70,
+      "pass": 70,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "independentRepeatedOriginalExperimentBodies": 4,
+    "independentAdditionalAssertionCases": 9,
+    "populationsAreSeparate": true,
+    "independentAdditionalCases": [
+      "healthy health census",
+      "late original persistence",
+      "invalid initial clock",
+      "permanent source-clock latch after transient fault",
+      "record alias mutation at next-page seam",
+      "teardown alias mutation during final sink await",
+      "late caller-final acknowledgment",
+      "abandoned rejecting creation",
+      "never-settling close after clock fault"
+    ],
+    "currentMutations": {
+      "selectedAssertionsFailed": 5,
+      "falsePassDemonstrations": 2,
+      "ownershipAssertions": 1,
+      "missingCleanupOrTeardownAssertions": 2
+    },
+    "historicalRenewCleanupMutation": "Still failed overall through output-custody; selected assertion detected absent operation-deadline classification."
+  },
+  "canonicalR0040Join": {
+    "state": "NOT_IMPORTED_NOT_INSTALLED",
+    "increment": "e918088fc8623404839faffe863b7ab6e762730d",
+    "contractPath": "docs/state-contracts/R0040-caller-contract.md",
+    "mappingProposal": "Only a trusted health, non-main, non-document served route with an exactly bound empty body may return 404; product/main responses stay 200\u2013299; other error statuses are refused; 404 is not positive CSS evidence.",
+    "mappingComment": "https://github.com/theislampill/salah_widget/issues/140#issuecomment-7253005615",
+    "r003fFixtureResponse": "https://github.com/theislampill/salah_widget/issues/145#issuecomment-7253068168",
+    "coordinatorDisposition": "HOLD_FOR_REPORTED_SPARSE_DOCUMENT_COMPLETENESS_BYPASS",
+    "coordinatorComment": "https://github.com/theislampill/salah_widget/issues/102#issuecomment-7253075083",
+    "zeroByteInventoryGap": "Inline JSON body is not a materialized zero-byte file or source.files entry.",
+    "futureMaterialization": "Separate reviewed fixture-body identity; keep health JSON and product manifest unchanged."
+  },
+  "blockedJoins": [
+    "original prayer/weather/capture extraction and minimal-delta review",
+    "actual Firefox raw protocol adapter and source identity",
+    "exact browser executable/profile/argv/runtime admission",
+    "repaired canonical R0040 continuation/terminal mapping including the deliberate 404",
+    "genuine common reservation and one-browser lease/supervisor integration",
+    "actual process parent/exit/ownership/termination evidence",
+    "private durable output custody and receiving",
+    "campaign-level sequential pair gate"
+  ],
+  "preservedFailures": [
+    "original Firefox health001/cause001 failures",
+    "duplicate 404 uncertainty",
+    "thirteen-page campaign: eight PNGs and five document-loading misses",
+    "unrecovered historical caller and thirteen/fifteen-file membership",
+    "native and raw PNG/measurement gaps retain original subjects",
+    "full G-F0 populations remain incomplete",
+    "physical/experiential/human review remains open",
+    "owner brightness/tone and G-F1/G-F2 remain open"
+  ],
+  "publicationContents": "Source files, frozen public source declarations and source-only review reports; no raw adversarial receipt JSON or native captures."
+}

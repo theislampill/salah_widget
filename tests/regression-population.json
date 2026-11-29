@@ -1554,6 +1554,28 @@
         "tools/qa/test_r003f_hidden_sky_audit.py"
       ],
       "timeout": 180
+    },
+    {
+      "name": "r003f-firefox-caller",
+      "argv": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "--test-concurrency=1",
+        "tools/qa/r003f/r003f-firefox-caller.test.cjs"
+      ],
+      "protocol": "auto",
+      "covers": [
+        "tools/qa/r003f/r003f-firefox-caller.test.cjs"
+      ],
+      "inputs": [
+        "tools/qa/r003f/r003f-firefox-caller.cjs",
+        "tools/qa/r003f/r003f-firefox-caller-fixtures.cjs",
+        "tools/qa/r003f/r003f-firefox-caller.test.cjs",
+        "tools/qa/r003f/r003f-firefox-caller-subject.json",
+        "tools/qa/r003f/r003f-firefox-health-fixture.json"
+      ],
+      "timeout": 60
     }
   ],
   "modules": [

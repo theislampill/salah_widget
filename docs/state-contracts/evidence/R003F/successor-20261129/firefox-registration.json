@@ -1,0 +1,71 @@
+{
+  "schema": "R003F/firefox-registered-source-receiving/1",
+  "scope": "WORKING_CANDIDATE_SELECTED_SOURCE_ONLY",
+  "baseHead": "4386670fbcb72b399f8e108cf574940faf45da14",
+  "baseTree": "adc4c432493563be3f160daee35b1c74ae88cc17",
+  "sourceIdentityKind": "git-tree-with-working-overlay",
+  "invocation": "e8c1fc61-9e48-44d2-9332-584da0dd48f5",
+  "startedAt": "2026-11-29T08:35:15.827038+00:00",
+  "runnerSha256": "f9d1e2763716b380ba7498c549bcb3a7a853f58fc225ec124f41c98575ecebdc",
+  "registrySha256": "895878d304fea16859409de5cc9a7bd94723f5ff4173e247ff1d75e21dc7d2dd",
+  "allPlannedCommands": 88,
+  "censusErrors": [],
+  "selectedCommands": 1,
+  "command": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "--test-concurrency=1",
+    "tools/qa/r003f/r003f-firefox-caller.test.cjs"
+  ],
+  "boundSeconds": 60,
+  "exitCode": 0,
+  "counts": {
+    "tests": 70,
+    "pass": 70,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "status": "PASS",
+  "verdict": "PASS",
+  "sourceUnchanged": true,
+  "setupErrors": [],
+  "inputFiles": [
+    {
+      "path": "tools/qa/r003f/r003f-firefox-caller.cjs",
+      "available": true,
+      "sha256": "f488d6efaf36dcbe20baf4cd5325693d14d90c3c4291171addf0572250fc81f4"
+    },
+    {
+      "path": "tools/qa/r003f/r003f-firefox-caller-fixtures.cjs",
+      "available": true,
+      "sha256": "eb659f9fa4baeb851eba428726efa3ed988ac12ac8fcc04a217c6ec05de8d9b1"
+    },
+    {
+      "path": "tools/qa/r003f/r003f-firefox-caller.test.cjs",
+      "available": true,
+      "sha256": "4ebe82c52160e2c44dab52dca23f78cb6933112f26512d8137425846b7909787"
+    },
+    {
+      "path": "tools/qa/r003f/r003f-firefox-caller-subject.json",
+      "available": true,
+      "sha256": "afec1072f301a03f5eefb2f15257c61c16f68d5193cdb862efd392b2a6c870a8"
+    },
+    {
+      "path": "tools/qa/r003f/r003f-firefox-health-fixture.json",
+      "available": true,
+      "sha256": "2fc9fb382cbd23f5003a05fb0d6b365e3288e78246442a7b87d89004653a9395"
+    }
+  ],
+  "fullRunnerReceiptSha256": "a6dbc7b4d9f5ac39cf06ccfc879e6637b4459473afe34633102579e671725dd6",
+  "selectedLogSha256": "51159be18bf41841e30d74dfd1f8a2d0120f6c71868a4b88128030f5fef0be76",
+  "limits": [
+    "Pure census enumerates all commands; only the named command ran.",
+    "The base Git tree plus explicit working changes identifies this candidate; no complete hosted or combined verdict is claimed.",
+    "Three separate reviewed CI activation files were present in the working overlay but are not part of this source increment."
+  ],
+  "nativeQualified": false,
+  "wholeHostedQualified": false
+}

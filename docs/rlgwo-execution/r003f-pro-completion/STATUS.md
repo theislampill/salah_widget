@@ -31,12 +31,17 @@ compact receipt preserve the red controls, exact revised-source review,
 generator results, consumer pins and qualification limits. The actual A2 parent
 join and fresh complete hosted result require their own exact subjects.
 
-The private predecessor caller repairs are not asserted recovered. A new finite
-eight-file df644 serving/fixture closure and source-only caller plan have been
-independently checked; the old thirteen/fifteen-file claims are not reconstructed
-from them. Original frozen df644 diagnostic input stays distinct from current
-product source. R0040 retains engine/caller/common-lock admission. No Firefox
-run or rescore follows from the new source preparation.
+The private predecessor caller repairs are not asserted recovered. The new
+eight-file df644 product closure remains separate from the new inline health
+fixture and the unrecovered thirteen/fifteen-file claims. The new caller is now
+independently reviewed and registered: [FIREFOX-CALLER.md](FIREFOX-CALLER.md)
+records the original four source findings, exact repairs,70/70 selected registered
+controls, and the separate four repeated/nine additional independent cases.
+The full88-command census has no errors; only the named caller command ran.
+Original frozen df644 diagnostic input stays distinct from current product
+source. R0040 retains engine/caller/common-lock admission, including the pending
+health404/source-inventory mapping and canonical completeness correction. No
+Firefox run, native qualification or historical rescore follows from this work.
 
 R0035's continuing combined route is `pro/successor-integration-four-lane-20261129`.
 Original branches/main remain unchanged. Combined source pins and native
