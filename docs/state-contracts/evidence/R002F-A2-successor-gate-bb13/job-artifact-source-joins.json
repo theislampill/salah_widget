@@ -1,0 +1,2061 @@
+{
+  "schema": "bb13-hosted-job-artifact-source-joins/1",
+  "receivingIntegrity": "CONSISTENT",
+  "commit": "bb13ad870ae2a8d2fee38d94620783f265171e99",
+  "tree": "bbf39d18cae8399c8813636f4f026910e3c03674",
+  "runId": 46253024035,
+  "runAttempt": 1,
+  "runConclusion": "success",
+  "runCreatedAt": "2026-11-29T10:34:57Z",
+  "runUpdatedAt": "2026-11-29T10:52:13Z",
+  "artifactJoins": [
+    {
+      "kind": "suites",
+      "jobId": 141315326881,
+      "artifactId": 15307347180,
+      "archivePath": "archives/gate-suites-bb13ad870ae2a8d2fee38d94620783f265171e99-1.zip",
+      "zipSha256": "1632152df21188f3405c96bbe4fd06589decf4ceb4d2e5d697934d73329ae112",
+      "zipBytes": 264761,
+      "members": 93,
+      "jobConclusion": "success",
+      "literalVerdict": "PASS_WITH_DECLARED_FAILURES (10)",
+      "executionStep": {
+        "name": "Run the registered population under the exact ledger",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 6,
+        "started_at": "2026-11-29T10:36:32Z",
+        "completed_at": "2026-11-29T10:52:10Z"
+      }
+    },
+    {
+      "kind": "pins",
+      "jobId": 141315326886,
+      "artifactId": 15307120641,
+      "archivePath": "archives/gate-pins-bb13ad870ae2a8d2fee38d94620783f265171e99-1.zip",
+      "zipSha256": "6cf40db7f1403f9588bdde10a117985dac9f922e81b9d44e0379804f8137d17c",
+      "zipBytes": 1128,
+      "members": 2,
+      "jobConclusion": "success",
+      "literalVerdict": "PASS",
+      "executionStep": {
+        "name": "Check pin coherence",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3,
+        "started_at": "2026-11-29T10:35:04Z",
+        "completed_at": "2026-11-29T10:35:04Z"
+      }
+    },
+    {
+      "kind": "parity",
+      "jobId": 141315326694,
+      "artifactId": 15306698024,
+      "archivePath": "archives/gate-parity-bb13ad870ae2a8d2fee38d94620783f265171e99-1.zip",
+      "zipSha256": "740e6d61f9e65031272ada1919f06cc2c6b0df936ec80c7c2f7ee8b147e55812",
+      "zipBytes": 1766,
+      "members": 4,
+      "jobConclusion": "success",
+      "literalVerdict": "PASS",
+      "executionStep": {
+        "name": "Build twice and require a clean tree",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 4,
+        "started_at": "2026-11-29T10:35:41Z",
+        "completed_at": "2026-11-29T10:35:49Z"
+      }
+    },
+    {
+      "kind": "v1",
+      "jobId": 141315326911,
+      "artifactId": 15306648301,
+      "archivePath": "archives/gate-v1-bb13ad870ae2a8d2fee38d94620783f265171e99-1.zip",
+      "zipSha256": "c2deeed12a06abd0414da33ee266ad372fe6ad348db30169d1f3db3987c2205e",
+      "zipBytes": 1097,
+      "members": 2,
+      "jobConclusion": "success",
+      "literalVerdict": "PASS",
+      "executionStep": {
+        "name": "Verify the frozen V1 payload",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3,
+        "started_at": "2026-11-29T10:35:46Z",
+        "completed_at": "2026-11-29T10:35:47Z"
+      }
+    }
+  ],
+  "originalZipBytes": 268752,
+  "originalMemberCount": 101,
+  "originalMemberBytes": 1523116,
+  "gateSourceExitMap": {
+    "PASS": 0,
+    "DECLARED": 0,
+    "FAIL": 1,
+    "INCOMPLETE": 1
+  },
+  "runnerExitCode": 3,
+  "gateStatus": "DECLARED",
+  "derivedWrapperExitCode": 0,
+  "literalSourceVerdict": "PASS_WITH_DECLARED_FAILURES (10)",
+  "orderedAggregateRows": 85,
+  "partitions": {
+    "J2": {
+      "status": "DECLARED",
+      "verdict": "PASS_WITH_DECLARED_FAILURES (9)",
+      "declared": [
+        "R28-L01",
+        "R28-L02",
+        "R28-L03",
+        "R28-L04",
+        "R28-L08",
+        "R28-L09",
+        "R28-L10",
+        "R28-L15",
+        "R28-L16"
+      ],
+      "commands": 55,
+      "notPass": [
+        {
+          "name": "native-test-glob",
+          "status": "PASS_WITH_DECLARED_FAILURES",
+          "reason": "every failure/unexecuted case is an exact ledger entry",
+          "unexpected": {}
+        },
+        {
+          "name": "r0022-lunar-consumers",
+          "status": "PASS_WITH_DECLARED_FAILURES",
+          "reason": "every failure/unexecuted case is an exact ledger entry",
+          "unexpected": {}
+        },
+        {
+          "name": "r001d-mutations",
+          "status": "PASS_WITH_DECLARED_FAILURES",
+          "reason": "every failure/unexecuted case is an exact ledger entry",
+          "unexpected": {}
+        },
+        {
+          "name": "r0022-lunar-consumers-direct",
+          "status": "PASS_WITH_DECLARED_FAILURES",
+          "reason": "every failure/unexecuted case is an exact ledger entry",
+          "unexpected": {}
+        }
+      ]
+    },
+    "J3": {
+      "status": "DECLARED",
+      "verdict": "PASS_WITH_DECLARED_FAILURES (1)",
+      "declared": [
+        "R28-L13"
+      ],
+      "commands": 30,
+      "notPass": [
+        {
+          "name": "vendor-scientific",
+          "status": "PASS_WITH_DECLARED_FAILURES",
+          "reason": "every failure/unexecuted case is an exact ledger entry",
+          "unexpected": {}
+        }
+      ]
+    }
+  },
+  "sourceBlobBindings": [
+    {
+      "path": "README.md",
+      "bytes": 50510,
+      "blob": "119c7712b12a9a0c8a4067214c4d7dc88183484f",
+      "sha256": "c2ad371391ca10cc59363b1ccd22a8082401ad6ba4ec017af447cb512678652b"
+    },
+    {
+      "path": "src/native/builder.html",
+      "bytes": 38695,
+      "blob": "66ed28a767ea0a647a11b566d36f84899810da68",
+      "sha256": "8b3e4c0c2580171f4b7007f40533d50f28ac48d2dc5bfee15aa635de5f8ae8a0"
+    },
+    {
+      "path": "src/native/config.js",
+      "bytes": 30388,
+      "blob": "d7407beb435fa1b719050aa0490b7adc6b8c7012",
+      "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+    },
+    {
+      "path": "index.html",
+      "bytes": 1787626,
+      "blob": "966ad9b69aec0a9898f922cb7f3c2a3c0cff305b",
+      "sha256": "876eb9ebd2c6d3e1cc48f5d040af289bdd58687762c7d435084e982fdc6cd4d6"
+    },
+    {
+      "path": "GENERATED.json",
+      "bytes": 16650,
+      "blob": "94d37a177c49e6a027fdcd104573b6f1549be40d",
+      "sha256": "1481083bf537d1fbb491835cc0f650c3bb6959d2dd0148cd341abf0e7cb97943"
+    },
+    {
+      "path": "tools/qualification/installer_preview_docs.cjs",
+      "bytes": 7314,
+      "blob": "f6411151b026dc5de8647341eafab698d7955d01",
+      "sha256": "60dd978c196fcaf523d0b60c337e6d7612d8b68843b5a54c2827e98a3c1a44c1"
+    },
+    {
+      "path": "install.sh",
+      "bytes": 46460,
+      "blob": "e2e2640eb85adf302c87305cd68d642743785bb1",
+      "sha256": "27442c0e6a6dbd6390ba1ea9b8b3efa2bfb2a910037e2c415756f9169a5c7b3f"
+    },
+    {
+      "path": "install.ps1",
+      "bytes": 111249,
+      "blob": "28cfdae73305a2a2e5a58e30878bffea7b5142b8",
+      "sha256": "07671cb9e6a0afb8eb9051a0a5f378d12e577877453a773860b3cf94d5e2951a"
+    }
+  ],
+  "historicalInstallerEvidence": [
+    {
+      "originalRoot": "/workspace/scratch/b36a38df86ff/source-gate-d4b665-review",
+      "originalPath": "observations/installer-pin-commit.json",
+      "retainedPath": "historical-pin-evidence/installer-pin-commit.json",
+      "bytes": 2280,
+      "sha256": "b9963902acf28c61aa3dcdc9496642ffdf4bacdbb0cb41ec4ed9afd5e912022f"
+    },
+    {
+      "originalRoot": "/workspace/scratch/b36a38df86ff/source-gate-d4b665-review",
+      "originalPath": "observations/installer-pin-tree.json",
+      "retainedPath": "historical-pin-evidence/installer-pin-tree.json",
+      "bytes": 5934,
+      "sha256": "16a04e3d1bb356b99a3a32956b926a90b15a4e6e002d2f08b0aa5c8b29222837"
+    }
+  ],
+  "historicalInstallerEvidenceMeaning": "Exact retained public Git commit/tree metadata, verified against original d4 seal. Reused only as immutable pin-object evidence; prior gate was not reexecuted or substituted for bb13.",
+  "historicalTreeShaVerified": "7f7aca595593db5014dd0932476c35a85eb8ba0c",
+  "checks": [
+    {
+      "check": "exact completed run",
+      "passed": true
+    },
+    {
+      "check": "qualification workflow path",
+      "passed": true
+    },
+    {
+      "check": "remote commit/tree/parent",
+      "passed": true
+    },
+    {
+      "check": "read immutable Git object: cat-file commit bb13ad870ae2a8d2fee38d94620783f265171e99",
+      "passed": true
+    },
+    {
+      "check": "local exact commit object",
+      "passed": true
+    },
+    {
+      "check": "read immutable Git object: rev-parse bb13ad870ae2a8d2fee38d94620783f265171e99^{tree}",
+      "passed": true
+    },
+    {
+      "check": "local exact tree locator",
+      "passed": true
+    },
+    {
+      "check": "read immutable Git object: cat-file tree bbf39d18cae8399c8813636f4f026910e3c03674",
+      "passed": true
+    },
+    {
+      "check": "local exact root tree bytes",
+      "passed": true
+    },
+    {
+      "check": "complete four-job census",
+      "passed": true
+    },
+    {
+      "check": "normalized job census",
+      "passed": true
+    },
+    {
+      "check": "raw/normalized job identity 141315326694",
+      "passed": true
+    },
+    {
+      "check": "raw/normalized job steps 141315326694",
+      "passed": true
+    },
+    {
+      "check": "raw/normalized job identity 141315326881",
+      "passed": true
+    },
+    {
+      "check": "raw/normalized job steps 141315326881",
+      "passed": true
+    },
+    {
+      "check": "raw/normalized job identity 141315326886",
+      "passed": true
+    },
+    {
+      "check": "raw/normalized job steps 141315326886",
+      "passed": true
+    },
+    {
+      "check": "raw/normalized job identity 141315326911",
+      "passed": true
+    },
+    {
+      "check": "raw/normalized job steps 141315326911",
+      "passed": true
+    },
+    {
+      "check": "four artifact metadata records",
+      "passed": true
+    },
+    {
+      "check": "unique artifact IDs",
+      "passed": true
+    },
+    {
+      "check": "artifact acquisition/API equality suites",
+      "passed": true
+    },
+    {
+      "check": "artifact exact name suites",
+      "passed": true
+    },
+    {
+      "check": "artifact run/source binding suites",
+      "passed": true
+    },
+    {
+      "check": "original ZIP size/digest suites",
+      "passed": true
+    },
+    {
+      "check": "unique complete archive census suites",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/native-runner-contract.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/native-runner-contract.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/native-test-glob.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/native-test-glob.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/native-test-glob-mjs.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/native-test-glob-mjs.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/moon-tests-cjs.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/moon-tests-cjs.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/py-moon-build.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/py-moon-build.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/py-r0022-paint-cost.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/py-r0022-paint-cost.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/py-real-sky-chromium_startup_defaults_test.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/py-real-sky-chromium_startup_defaults_test.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/py-real-sky-cp9_browser_runtime_test.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/py-real-sky-cp9_browser_runtime_test.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/py-real-sky-first_complete_scene_test.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/py-real-sky-first_complete_scene_test.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/py-real-sky-generator_atomicity_test.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/py-real-sky-generator_atomicity_test.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/py-real-sky-geography_harness_test.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/py-real-sky-geography_harness_test.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/py-real-sky-initial_source_association_test.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/py-real-sky-initial_source_association_test.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/py-real-sky-moon_build_guard_test.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/py-real-sky-moon_build_guard_test.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/py-real-sky-moon_runtime_identity_test.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/py-real-sky-moon_runtime_identity_test.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/py-real-sky-native_entry_order_test.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/py-real-sky-native_entry_order_test.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/py-real-sky-native_horizon_build_test.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/py-real-sky-native_horizon_build_test.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/py-real-sky-native_spectral_cache_build_test.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/py-real-sky-native_spectral_cache_build_test.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/py-real-sky-platform_acceptance_test.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/py-real-sky-platform_acceptance_test.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/py-test_install_select_asset.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/py-test_install_select_asset.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/py-test_installer_preview_normal_profile.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/py-test_installer_preview_normal_profile.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/py-test_r0007_native_qualification.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/py-test_r0007_native_qualification.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/py-test_r0007_native_request.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/py-test_r0007_native_request.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/py-test_r0007_operation_timing.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/py-test_r0007_operation_timing.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/py-test_r0007_public_delivery.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/py-test_r0007_public_delivery.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/py-test_r000f_native_helpers.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/py-test_r000f_native_helpers.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/py-test_r002a_qualification.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/py-test_r002a_qualification.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/py-test_regression_ledger.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/py-test_regression_ledger.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/py-test_solar_continuity.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/py-test_solar_continuity.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/py-test_verify_v1_pages.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/py-test_verify_v1_pages.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/py-weather-no-timetable-assembly.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/py-weather-no-timetable-assembly.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/py-weather-no-timetable-native-oracles.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/py-weather-no-timetable-native-oracles.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0001-date-sinks.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0001-date-sinks.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0007-countdown.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0007-countdown.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0008-timezone.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0008-timezone.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0009-date-mutations.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0009-date-mutations.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0009-date-selection.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0009-date-selection.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r000f-intent.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r000f-intent.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r000f-mutations.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r000f-mutations.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r000f-reset-mutations.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r000f-reset-mutations.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r000f-reset.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r000f-reset.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0010-mutations.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0010-mutations.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0010-preferences.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0010-preferences.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0011-mutations.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0011-mutations.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0011-storage.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0011-storage.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0012-clipboard.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0012-clipboard.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0012-effects-mutations.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0012-effects-mutations.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0012-effects.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0012-effects.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0012-mutations.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0012-mutations.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0017-cloud-visibility.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0017-cloud-visibility.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0017-contract.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0017-contract.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0017-transport.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0017-transport.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0017-weather.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0017-weather.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0018-appearance-mutations.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0018-appearance-mutations.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0018-appearance.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0018-appearance.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0018-timetable-contrast.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0018-timetable-contrast.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0019-date-disclosure.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0019-date-disclosure.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r001a-mutations.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r001a-mutations.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r001a-radio.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r001a-radio.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r001d-diagnostics.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r001d-diagnostics.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r001d-lifecycle.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r001d-lifecycle.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r001d-mutations.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r001d-mutations.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r001f-deadline.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r001f-deadline.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r001f-mutations.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r001f-mutations.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0020-clock.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0020-clock.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0021-reveal.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0021-reveal.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0022-lunar-consumers-direct.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0022-lunar-consumers-direct.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0022-baseline-balance.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0022-baseline-balance.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0022-lunar-consumers.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0022-lunar-consumers.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0022-native-navigation.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0022-native-navigation.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0023-metadata.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0023-metadata.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0023-mutations.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0023-mutations.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0025-continuity.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0025-continuity.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0025-mutations.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0025-mutations.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0025-lifecycle.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0025-lifecycle.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0036-mutations.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0036-mutations.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/real-sky-cjs.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/real-sky-cjs.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/real-sky-moon-projection-cache.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/real-sky-moon-projection-cache.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/real-sky-native-head-handoff.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/real-sky-native-head-handoff.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/real-sky-mjs.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/real-sky-mjs.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/real-sky-native-lunar-boundaries.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/real-sky-native-lunar-boundaries.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/results.json",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/results.json",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/real-sky-r0034-a1-aureole-lattice.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/real-sky-r0034-a1-aureole-lattice.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/rlgwo-docs-contract.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/rlgwo-docs-contract.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/scientific/results.json",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/scientific/results.json",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/scientific/scientific-js.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/scientific/scientific-js.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/scientific/scientific-python.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/scientific/scientific-python.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/tools-qa-r0021-native-sanitize.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/tools-qa-r0021-native-sanitize.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/scientific/viewer-build.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/scientific/viewer-build.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/v1_storage.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/v1_storage.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/vendor-scientific.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/vendor-scientific.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/suites-summary.md",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/suites-summary.md",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/suites.json",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/suites.json",
+      "passed": true
+    },
+    {
+      "check": "completed exact job suites",
+      "passed": true
+    },
+    {
+      "check": "all job steps terminal successful suites",
+      "passed": true
+    },
+    {
+      "check": "unique execution step suites",
+      "passed": true
+    },
+    {
+      "check": "logged checkout exact head suites",
+      "passed": true
+    },
+    {
+      "check": "job log literal verdict suites",
+      "passed": true
+    },
+    {
+      "check": "upload log ZIP digest suites",
+      "passed": true
+    },
+    {
+      "check": "upload log artifact ID/name/size suites",
+      "passed": true
+    },
+    {
+      "check": "artifact acquisition/API equality pins",
+      "passed": true
+    },
+    {
+      "check": "artifact exact name pins",
+      "passed": true
+    },
+    {
+      "check": "artifact run/source binding pins",
+      "passed": true
+    },
+    {
+      "check": "original ZIP size/digest pins",
+      "passed": true
+    },
+    {
+      "check": "unique complete archive census pins",
+      "passed": true
+    },
+    {
+      "check": "safe member pins/pins-summary.md",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity pins/pins-summary.md",
+      "passed": true
+    },
+    {
+      "check": "safe member pins/pins.json",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity pins/pins.json",
+      "passed": true
+    },
+    {
+      "check": "completed exact job pins",
+      "passed": true
+    },
+    {
+      "check": "all job steps terminal successful pins",
+      "passed": true
+    },
+    {
+      "check": "unique execution step pins",
+      "passed": true
+    },
+    {
+      "check": "logged checkout exact head pins",
+      "passed": true
+    },
+    {
+      "check": "job log literal verdict pins",
+      "passed": true
+    },
+    {
+      "check": "upload log ZIP digest pins",
+      "passed": true
+    },
+    {
+      "check": "upload log artifact ID/name/size pins",
+      "passed": true
+    },
+    {
+      "check": "artifact acquisition/API equality parity",
+      "passed": true
+    },
+    {
+      "check": "artifact exact name parity",
+      "passed": true
+    },
+    {
+      "check": "artifact run/source binding parity",
+      "passed": true
+    },
+    {
+      "check": "original ZIP size/digest parity",
+      "passed": true
+    },
+    {
+      "check": "unique complete archive census parity",
+      "passed": true
+    },
+    {
+      "check": "safe member parity/build-1.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity parity/build-1.log",
+      "passed": true
+    },
+    {
+      "check": "safe member parity/parity.json",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity parity/parity.json",
+      "passed": true
+    },
+    {
+      "check": "safe member parity/parity-summary.md",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity parity/parity-summary.md",
+      "passed": true
+    },
+    {
+      "check": "safe member parity/build-2.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity parity/build-2.log",
+      "passed": true
+    },
+    {
+      "check": "completed exact job parity",
+      "passed": true
+    },
+    {
+      "check": "all job steps terminal successful parity",
+      "passed": true
+    },
+    {
+      "check": "unique execution step parity",
+      "passed": true
+    },
+    {
+      "check": "logged checkout exact head parity",
+      "passed": true
+    },
+    {
+      "check": "job log literal verdict parity",
+      "passed": true
+    },
+    {
+      "check": "upload log ZIP digest parity",
+      "passed": true
+    },
+    {
+      "check": "upload log artifact ID/name/size parity",
+      "passed": true
+    },
+    {
+      "check": "artifact acquisition/API equality v1",
+      "passed": true
+    },
+    {
+      "check": "artifact exact name v1",
+      "passed": true
+    },
+    {
+      "check": "artifact run/source binding v1",
+      "passed": true
+    },
+    {
+      "check": "original ZIP size/digest v1",
+      "passed": true
+    },
+    {
+      "check": "unique complete archive census v1",
+      "passed": true
+    },
+    {
+      "check": "safe member v1/v1-summary.md",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity v1/v1-summary.md",
+      "passed": true
+    },
+    {
+      "check": "safe member v1/v1.json",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity v1/v1.json",
+      "passed": true
+    },
+    {
+      "check": "completed exact job v1",
+      "passed": true
+    },
+    {
+      "check": "all job steps terminal successful v1",
+      "passed": true
+    },
+    {
+      "check": "unique execution step v1",
+      "passed": true
+    },
+    {
+      "check": "logged checkout exact head v1",
+      "passed": true
+    },
+    {
+      "check": "job log literal verdict v1",
+      "passed": true
+    },
+    {
+      "check": "upload log ZIP digest v1",
+      "passed": true
+    },
+    {
+      "check": "upload log artifact ID/name/size v1",
+      "passed": true
+    },
+    {
+      "check": "download byte bound",
+      "passed": true
+    },
+    {
+      "check": "complete expanded byte census",
+      "passed": true
+    },
+    {
+      "check": "source gate exit map",
+      "passed": true
+    },
+    {
+      "check": "source expected runner exit and wrapper return",
+      "passed": true
+    },
+    {
+      "check": "runner exit three mapped to wrapper declared zero",
+      "passed": true
+    },
+    {
+      "check": "J2 terminal status population",
+      "passed": true
+    },
+    {
+      "check": "J2 independently reconstructed partition",
+      "passed": true
+    },
+    {
+      "check": "J3 terminal status population",
+      "passed": true
+    },
+    {
+      "check": "J3 independently reconstructed partition",
+      "passed": true
+    },
+    {
+      "check": "aggregate exact row census",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal native-runner-contract",
+      "passed": true
+    },
+    {
+      "check": "unittest exact counts and clean terminal native-runner-contract",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal native-test-glob",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0001-date-sinks",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0007-countdown",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0008-timezone",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0009-date-selection",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r000f-intent",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r000f-reset",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0010-preferences",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0011-storage",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0012-clipboard",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0012-effects",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0017-cloud-visibility",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0017-contract",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0017-transport",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0017-weather",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0018-appearance",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0018-timetable-contrast",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0019-date-disclosure",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r001a-radio",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r001d-lifecycle",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r001f-deadline",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0020-clock",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0021-reveal",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0022-baseline-balance",
+      "passed": true
+    },
+    {
+      "check": "case-line exact counts r0022-baseline-balance",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0022-lunar-consumers",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0023-metadata",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0025-continuity",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0025-lifecycle",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal native-test-glob-mjs",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0009-date-mutations",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r000f-mutations",
+      "passed": true
+    },
+    {
+      "check": "case-line exact counts r000f-mutations",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r000f-reset-mutations",
+      "passed": true
+    },
+    {
+      "check": "case-line exact counts r000f-reset-mutations",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0010-mutations",
+      "passed": true
+    },
+    {
+      "check": "case-line exact counts r0010-mutations",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0036-mutations",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0011-mutations",
+      "passed": true
+    },
+    {
+      "check": "case-line exact counts r0011-mutations",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0012-effects-mutations",
+      "passed": true
+    },
+    {
+      "check": "case-line exact counts r0012-effects-mutations",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0012-mutations",
+      "passed": true
+    },
+    {
+      "check": "case-line exact counts r0012-mutations",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0018-appearance-mutations",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r001a-mutations",
+      "passed": true
+    },
+    {
+      "check": "case-line exact counts r001a-mutations",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r001d-diagnostics",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r001d-mutations",
+      "passed": true
+    },
+    {
+      "check": "case-line exact counts r001d-mutations",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r001f-mutations",
+      "passed": true
+    },
+    {
+      "check": "case-line exact counts r001f-mutations",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0022-native-navigation",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0023-mutations",
+      "passed": true
+    },
+    {
+      "check": "case-line exact counts r0023-mutations",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0025-mutations",
+      "passed": true
+    },
+    {
+      "check": "case-line exact counts r0025-mutations",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal rlgwo-docs-contract",
+      "passed": true
+    },
+    {
+      "check": "JSON-line exact counts rlgwo-docs-contract",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal v1_storage",
+      "passed": true
+    },
+    {
+      "check": "case-line exact counts v1_storage",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0022-lunar-consumers-direct",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal tools-qa-r0021-native-sanitize",
+      "passed": true
+    },
+    {
+      "check": "case-line exact counts tools-qa-r0021-native-sanitize",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal real-sky-moon-projection-cache",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal real-sky-native-lunar-boundaries",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal real-sky-mjs",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal real-sky-cjs",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal real-sky-native-head-handoff",
+      "passed": true
+    },
+    {
+      "check": "JSON-case exact counts real-sky-native-head-handoff",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal moon-tests-cjs",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal py-real-sky-chromium_startup_defaults_test",
+      "passed": true
+    },
+    {
+      "check": "unittest exact counts and clean terminal py-real-sky-chromium_startup_defaults_test",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal py-real-sky-cp9_browser_runtime_test",
+      "passed": true
+    },
+    {
+      "check": "unittest exact counts and clean terminal py-real-sky-cp9_browser_runtime_test",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal py-real-sky-first_complete_scene_test",
+      "passed": true
+    },
+    {
+      "check": "unittest exact counts and clean terminal py-real-sky-first_complete_scene_test",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal py-real-sky-generator_atomicity_test",
+      "passed": true
+    },
+    {
+      "check": "unittest exact counts and clean terminal py-real-sky-generator_atomicity_test",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal py-real-sky-geography_harness_test",
+      "passed": true
+    },
+    {
+      "check": "unittest exact counts and clean terminal py-real-sky-geography_harness_test",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal py-real-sky-initial_source_association_test",
+      "passed": true
+    },
+    {
+      "check": "unittest exact counts and clean terminal py-real-sky-initial_source_association_test",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal py-real-sky-moon_build_guard_test",
+      "passed": true
+    },
+    {
+      "check": "unittest exact counts and clean terminal py-real-sky-moon_build_guard_test",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal py-real-sky-moon_runtime_identity_test",
+      "passed": true
+    },
+    {
+      "check": "unittest exact counts and clean terminal py-real-sky-moon_runtime_identity_test",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal py-real-sky-native_entry_order_test",
+      "passed": true
+    },
+    {
+      "check": "unittest exact counts and clean terminal py-real-sky-native_entry_order_test",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal py-real-sky-native_horizon_build_test",
+      "passed": true
+    },
+    {
+      "check": "unittest exact counts and clean terminal py-real-sky-native_horizon_build_test",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal py-real-sky-native_spectral_cache_build_test",
+      "passed": true
+    },
+    {
+      "check": "unittest exact counts and clean terminal py-real-sky-native_spectral_cache_build_test",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal py-real-sky-platform_acceptance_test",
+      "passed": true
+    },
+    {
+      "check": "unittest exact counts and clean terminal py-real-sky-platform_acceptance_test",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal py-moon-build",
+      "passed": true
+    },
+    {
+      "check": "unittest exact counts and clean terminal py-moon-build",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal py-test_installer_preview_normal_profile",
+      "passed": true
+    },
+    {
+      "check": "unittest exact counts and clean terminal py-test_installer_preview_normal_profile",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal py-test_install_select_asset",
+      "passed": true
+    },
+    {
+      "check": "unittest exact counts and clean terminal py-test_install_select_asset",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal py-test_r0007_native_qualification",
+      "passed": true
+    },
+    {
+      "check": "unittest exact counts and clean terminal py-test_r0007_native_qualification",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal py-test_r0007_native_request",
+      "passed": true
+    },
+    {
+      "check": "unittest exact counts and clean terminal py-test_r0007_native_request",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal py-test_r0007_operation_timing",
+      "passed": true
+    },
+    {
+      "check": "unittest exact counts and clean terminal py-test_r0007_operation_timing",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal py-test_r0007_public_delivery",
+      "passed": true
+    },
+    {
+      "check": "unittest exact counts and clean terminal py-test_r0007_public_delivery",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal py-test_r000f_native_helpers",
+      "passed": true
+    },
+    {
+      "check": "unittest exact counts and clean terminal py-test_r000f_native_helpers",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal py-test_r002a_qualification",
+      "passed": true
+    },
+    {
+      "check": "unittest exact counts and clean terminal py-test_r002a_qualification",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal py-test_regression_ledger",
+      "passed": true
+    },
+    {
+      "check": "unittest exact counts and clean terminal py-test_regression_ledger",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal py-test_solar_continuity",
+      "passed": true
+    },
+    {
+      "check": "unittest exact counts and clean terminal py-test_solar_continuity",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal py-test_verify_v1_pages",
+      "passed": true
+    },
+    {
+      "check": "unittest exact counts and clean terminal py-test_verify_v1_pages",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal py-r0022-paint-cost",
+      "passed": true
+    },
+    {
+      "check": "unittest exact counts and clean terminal py-r0022-paint-cost",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal py-weather-no-timetable-assembly",
+      "passed": true
+    },
+    {
+      "check": "unittest exact counts and clean terminal py-weather-no-timetable-assembly",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal py-weather-no-timetable-native-oracles",
+      "passed": true
+    },
+    {
+      "check": "unittest exact counts and clean terminal py-weather-no-timetable-native-oracles",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal vendor-scientific",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal real-sky-r0034-a1-aureole-lattice",
+      "passed": true
+    },
+    {
+      "check": "native TODO counts retained",
+      "passed": true
+    },
+    {
+      "check": "read immutable Git object: rev-parse bb13ad870ae2a8d2fee38d94620783f265171e99:README.md",
+      "passed": true
+    },
+    {
+      "check": "read immutable Git object: cat-file blob 119c7712b12a9a0c8a4067214c4d7dc88183484f",
+      "passed": true
+    },
+    {
+      "check": "blob bytes README.md",
+      "passed": true
+    },
+    {
+      "check": "exact Git docs pin README.md",
+      "passed": true
+    },
+    {
+      "check": "read immutable Git object: rev-parse bb13ad870ae2a8d2fee38d94620783f265171e99:src/native/builder.html",
+      "passed": true
+    },
+    {
+      "check": "read immutable Git object: cat-file blob 66ed28a767ea0a647a11b566d36f84899810da68",
+      "passed": true
+    },
+    {
+      "check": "blob bytes src/native/builder.html",
+      "passed": true
+    },
+    {
+      "check": "exact Git docs pin src/native/builder.html",
+      "passed": true
+    },
+    {
+      "check": "read immutable Git object: rev-parse bb13ad870ae2a8d2fee38d94620783f265171e99:src/native/config.js",
+      "passed": true
+    },
+    {
+      "check": "read immutable Git object: cat-file blob d7407beb435fa1b719050aa0490b7adc6b8c7012",
+      "passed": true
+    },
+    {
+      "check": "blob bytes src/native/config.js",
+      "passed": true
+    },
+    {
+      "check": "exact Git docs pin src/native/config.js",
+      "passed": true
+    },
+    {
+      "check": "read immutable Git object: rev-parse bb13ad870ae2a8d2fee38d94620783f265171e99:index.html",
+      "passed": true
+    },
+    {
+      "check": "read immutable Git object: cat-file blob 966ad9b69aec0a9898f922cb7f3c2a3c0cff305b",
+      "passed": true
+    },
+    {
+      "check": "blob bytes index.html",
+      "passed": true
+    },
+    {
+      "check": "exact Git generated output index.html",
+      "passed": true
+    },
+    {
+      "check": "read immutable Git object: rev-parse bb13ad870ae2a8d2fee38d94620783f265171e99:GENERATED.json",
+      "passed": true
+    },
+    {
+      "check": "read immutable Git object: cat-file blob 94d37a177c49e6a027fdcd104573b6f1549be40d",
+      "passed": true
+    },
+    {
+      "check": "blob bytes GENERATED.json",
+      "passed": true
+    },
+    {
+      "check": "exact Git generated output GENERATED.json",
+      "passed": true
+    },
+    {
+      "check": "read immutable Git object: rev-parse bb13ad870ae2a8d2fee38d94620783f265171e99:tools/qualification/installer_preview_docs.cjs",
+      "passed": true
+    },
+    {
+      "check": "read immutable Git object: cat-file blob f6411151b026dc5de8647341eafab698d7955d01",
+      "passed": true
+    },
+    {
+      "check": "blob bytes tools/qualification/installer_preview_docs.cjs",
+      "passed": true
+    },
+    {
+      "check": "docs pinned literals remain in exact source",
+      "passed": true
+    },
+    {
+      "check": "read immutable Git object: rev-parse bb13ad870ae2a8d2fee38d94620783f265171e99:README.md",
+      "passed": true
+    },
+    {
+      "check": "read immutable Git object: cat-file blob 119c7712b12a9a0c8a4067214c4d7dc88183484f",
+      "passed": true
+    },
+    {
+      "check": "blob bytes README.md",
+      "passed": true
+    },
+    {
+      "check": "README two exact immutable installer pins",
+      "passed": true
+    },
+    {
+      "check": "unchanged prior d4 review seal",
+      "passed": true
+    },
+    {
+      "check": "unchanged original historical metadata observations/installer-pin-commit.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged original historical metadata observations/installer-pin-tree.json",
+      "passed": true
+    },
+    {
+      "check": "historical immutable commit/tree metadata",
+      "passed": true
+    },
+    {
+      "check": "complete unique immediate historical tree entries",
+      "passed": true
+    },
+    {
+      "check": "historical raw tree object ID reconstructed",
+      "passed": true
+    },
+    {
+      "check": "read immutable Git object: rev-parse bb13ad870ae2a8d2fee38d94620783f265171e99:install.sh",
+      "passed": true
+    },
+    {
+      "check": "read immutable Git object: cat-file blob e2e2640eb85adf302c87305cd68d642743785bb1",
+      "passed": true
+    },
+    {
+      "check": "blob bytes install.sh",
+      "passed": true
+    },
+    {
+      "check": "historical/current exact installer blob install.sh",
+      "passed": true
+    },
+    {
+      "check": "read immutable Git object: rev-parse bb13ad870ae2a8d2fee38d94620783f265171e99:install.ps1",
+      "passed": true
+    },
+    {
+      "check": "read immutable Git object: cat-file blob 28cfdae73305a2a2e5a58e30878bffea7b5142b8",
+      "passed": true
+    },
+    {
+      "check": "blob bytes install.ps1",
+      "passed": true
+    },
+    {
+      "check": "historical/current exact installer blob install.ps1",
+      "passed": true
+    },
+    {
+      "check": "prior d4 report unchanged",
+      "passed": true
+    },
+    {
+      "check": "bb13 thirty documentation/evidence additions only",
+      "passed": true
+    },
+    {
+      "check": "independently derived required input and unchanged ledger binding",
+      "passed": true
+    }
+  ],
+  "noProjectCodeExecution": true,
+  "noCanonicalMutation": true,
+  "noNetworkFromReceiverProgram": true,
+  "noNewNativeOrAcceptanceClaim": true
+}

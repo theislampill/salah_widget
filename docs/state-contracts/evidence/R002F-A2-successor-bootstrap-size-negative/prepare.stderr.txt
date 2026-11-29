@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/b36a38df86ff/source-publication-proposal-v3/prepare.py", line 44, in <module>
+    m, h = package(Git(args.repo), BASE, args.target_tree, json.loads(Path(args.allowed_paths_json).read_text()), Path(args.out))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/b36a38df86ff/source-publication-proposal-v3/prepare.py", line 22, in package
+    require(len(pack) <= MAX_PACK, "thin pack exceeds the reviewed size bound")
+  File "/workspace/scratch/b36a38df86ff/source-publication-proposal-v3/materialize.py", line 44, in require
+    raise ValueError(message)
+ValueError: thin pack exceeds the reviewed size bound

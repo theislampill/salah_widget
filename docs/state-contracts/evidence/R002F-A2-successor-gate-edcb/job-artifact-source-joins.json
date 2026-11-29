@@ -1,0 +1,2971 @@
+{
+  "schema": "edcb-hosted-job-artifact-source-joins/1",
+  "receivingIntegrity": "CONSISTENT",
+  "commit": "edcbfec0b6d077f376367290a044f257f2688871",
+  "tree": "76f8374ebe80ce3fd62574f9104215ba03fa6c1a",
+  "runId": 46256949380,
+  "runAttempt": 1,
+  "runConclusion": "success",
+  "runCreatedAt": "2026-11-29T11:22:47Z",
+  "runUpdatedAt": "2026-11-29T11:40:04Z",
+  "artifactJoins": [
+    {
+      "kind": "v1",
+      "jobId": 141327595688,
+      "artifactId": 15308461367,
+      "archivePath": "archives/gate-v1-edcbfec0b6d077f376367290a044f257f2688871-1.zip",
+      "zipSha256": "fc34a14d2add2b5bd29162a6d066303188a38deece8372a55c02a42d071e1106",
+      "zipBytes": 1099,
+      "members": 2,
+      "jobConclusion": "success",
+      "literalVerdict": "PASS",
+      "executionStep": {
+        "name": "Verify the frozen V1 payload",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3,
+        "started_at": "2026-11-29T11:23:24Z",
+        "completed_at": "2026-11-29T11:23:24Z"
+      }
+    },
+    {
+      "kind": "parity",
+      "jobId": 141327595941,
+      "artifactId": 15308313061,
+      "archivePath": "archives/gate-parity-edcbfec0b6d077f376367290a044f257f2688871-1.zip",
+      "zipSha256": "50d4b8249a07244629be9e663899016a8a12dfb6bd37aa605b86a571076befec",
+      "zipBytes": 1770,
+      "members": 4,
+      "jobConclusion": "success",
+      "literalVerdict": "PASS",
+      "executionStep": {
+        "name": "Build twice and require a clean tree",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 4,
+        "started_at": "2026-11-29T11:23:38Z",
+        "completed_at": "2026-11-29T11:23:47Z"
+      }
+    },
+    {
+      "kind": "pins",
+      "jobId": 141327595930,
+      "artifactId": 15308178802,
+      "archivePath": "archives/gate-pins-edcbfec0b6d077f376367290a044f257f2688871-1.zip",
+      "zipSha256": "bb023618e8d498b7ebf563d961f770012bdcc6fd77ec9e3cac38c55eec5107c8",
+      "zipBytes": 1128,
+      "members": 2,
+      "jobConclusion": "success",
+      "literalVerdict": "PASS",
+      "executionStep": {
+        "name": "Check pin coherence",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3,
+        "started_at": "2026-11-29T11:22:56Z",
+        "completed_at": "2026-11-29T11:22:56Z"
+      }
+    },
+    {
+      "kind": "suites",
+      "jobId": 141327596052,
+      "artifactId": 15308378382,
+      "archivePath": "archives/gate-suites-edcbfec0b6d077f376367290a044f257f2688871-1.zip",
+      "zipSha256": "1171c05331888045ce9c48c37a287d7eb36235089a9b4f8880ea5b57930374f6",
+      "zipBytes": 267975,
+      "members": 93,
+      "jobConclusion": "success",
+      "literalVerdict": "PASS_WITH_DECLARED_FAILURES (10)",
+      "executionStep": {
+        "name": "Run the registered population under the exact ledger",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 6,
+        "started_at": "2026-11-29T11:24:20Z",
+        "completed_at": "2026-11-29T11:40:00Z"
+      }
+    }
+  ],
+  "originalZipBytes": 271972,
+  "originalMemberCount": 101,
+  "originalMemberBytes": 1540636,
+  "gateSourceExitMap": {
+    "PASS": 0,
+    "DECLARED": 0,
+    "FAIL": 1,
+    "INCOMPLETE": 1
+  },
+  "runnerExitCode": 3,
+  "gateStatus": "DECLARED",
+  "derivedWrapperExitCode": 0,
+  "literalSourceVerdict": "PASS_WITH_DECLARED_FAILURES (10)",
+  "orderedAggregateRows": 85,
+  "partitions": {
+    "J2": {
+      "status": "DECLARED",
+      "verdict": "PASS_WITH_DECLARED_FAILURES (9)",
+      "declared": [
+        "R28-L01",
+        "R28-L02",
+        "R28-L03",
+        "R28-L04",
+        "R28-L08",
+        "R28-L09",
+        "R28-L10",
+        "R28-L15",
+        "R28-L16"
+      ],
+      "commands": 55,
+      "notPass": [
+        {
+          "name": "native-test-glob",
+          "status": "PASS_WITH_DECLARED_FAILURES",
+          "reason": "every failure/unexecuted case is an exact ledger entry",
+          "unexpected": {}
+        },
+        {
+          "name": "r0022-lunar-consumers",
+          "status": "PASS_WITH_DECLARED_FAILURES",
+          "reason": "every failure/unexecuted case is an exact ledger entry",
+          "unexpected": {}
+        },
+        {
+          "name": "r001d-mutations",
+          "status": "PASS_WITH_DECLARED_FAILURES",
+          "reason": "every failure/unexecuted case is an exact ledger entry",
+          "unexpected": {}
+        },
+        {
+          "name": "r0022-lunar-consumers-direct",
+          "status": "PASS_WITH_DECLARED_FAILURES",
+          "reason": "every failure/unexecuted case is an exact ledger entry",
+          "unexpected": {}
+        }
+      ]
+    },
+    "J3": {
+      "status": "DECLARED",
+      "verdict": "PASS_WITH_DECLARED_FAILURES (1)",
+      "declared": [
+        "R28-L13"
+      ],
+      "commands": 30,
+      "notPass": [
+        {
+          "name": "vendor-scientific",
+          "status": "PASS_WITH_DECLARED_FAILURES",
+          "reason": "every failure/unexecuted case is an exact ledger entry",
+          "unexpected": {}
+        }
+      ]
+    }
+  },
+  "sourceBlobBindings": [
+    {
+      "path": "README.md",
+      "bytes": 50510,
+      "blob": "119c7712b12a9a0c8a4067214c4d7dc88183484f",
+      "sha256": "c2ad371391ca10cc59363b1ccd22a8082401ad6ba4ec017af447cb512678652b"
+    },
+    {
+      "path": "src/native/builder.html",
+      "bytes": 38695,
+      "blob": "66ed28a767ea0a647a11b566d36f84899810da68",
+      "sha256": "8b3e4c0c2580171f4b7007f40533d50f28ac48d2dc5bfee15aa635de5f8ae8a0"
+    },
+    {
+      "path": "src/native/config.js",
+      "bytes": 30388,
+      "blob": "d7407beb435fa1b719050aa0490b7adc6b8c7012",
+      "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+    },
+    {
+      "path": "index.html",
+      "bytes": 1787626,
+      "blob": "966ad9b69aec0a9898f922cb7f3c2a3c0cff305b",
+      "sha256": "876eb9ebd2c6d3e1cc48f5d040af289bdd58687762c7d435084e982fdc6cd4d6"
+    },
+    {
+      "path": "GENERATED.json",
+      "bytes": 16650,
+      "blob": "94d37a177c49e6a027fdcd104573b6f1549be40d",
+      "sha256": "1481083bf537d1fbb491835cc0f650c3bb6959d2dd0148cd341abf0e7cb97943"
+    },
+    {
+      "path": "tools/qualification/installer_preview_docs.cjs",
+      "bytes": 7314,
+      "blob": "f6411151b026dc5de8647341eafab698d7955d01",
+      "sha256": "60dd978c196fcaf523d0b60c337e6d7612d8b68843b5a54c2827e98a3c1a44c1"
+    },
+    {
+      "path": "install.sh",
+      "bytes": 46460,
+      "blob": "e2e2640eb85adf302c87305cd68d642743785bb1",
+      "sha256": "27442c0e6a6dbd6390ba1ea9b8b3efa2bfb2a910037e2c415756f9169a5c7b3f"
+    },
+    {
+      "path": "install.ps1",
+      "bytes": 111249,
+      "blob": "28cfdae73305a2a2e5a58e30878bffea7b5142b8",
+      "sha256": "07671cb9e6a0afb8eb9051a0a5f378d12e577877453a773860b3cf94d5e2951a"
+    },
+    {
+      "path": "real-sky/native-composition-selection.mjs",
+      "bytes": 32721,
+      "blob": "4fbd1cfafdf44377011cbaac3c15855b4541b222",
+      "sha256": "f8c8250a003834b827ec7dae114cec1d77909f913f6aa1d0ac6b8c252d325b59"
+    }
+  ],
+  "newParentCaseReceiving": [
+    {
+      "path": "tests/real-sky/native-parent-admission-boundary.test.mjs",
+      "sourceSha256": "06b157289bb14d6a1065c959182bd1f9afb6701195d8c4957b95efb33c408583",
+      "caseCount": 8,
+      "cases": [
+        {
+          "case": "F01 all three publisher observations refuse reentrant stage before nested input custody",
+          "tapOrdinal": 300,
+          "rawStatus": "ok"
+        },
+        {
+          "case": "F02 a direct busy query guards recursive busy and stage for every publisher observation",
+          "tapOrdinal": 301,
+          "rawStatus": "ok"
+        },
+        {
+          "case": "F03 throwing publisher observations preserve the exact error, acquire no input and clear their guard",
+          "tapOrdinal": 302,
+          "rawStatus": "ok"
+        },
+        {
+          "case": "F04 successful nested active withdrawal finishes before subsequent outer admission",
+          "tapOrdinal": 303,
+          "rawStatus": "ok"
+        },
+        {
+          "case": "F05 nested own withdrawal with failed capture cleanup refuses outer input until cleanup is retried",
+          "tapOrdinal": 304,
+          "rawStatus": "ok"
+        },
+        {
+          "case": "F06 a distinct publisher retaining shared-card cleanup refuses outer input without acquiring foreign custody",
+          "tapOrdinal": 305,
+          "rawStatus": "ok"
+        },
+        {
+          "case": "F07 a distinct publisher committing during observation retains its shared-card reservation before outer input",
+          "tapOrdinal": 306,
+          "rawStatus": "ok"
+        },
+        {
+          "case": "F08 a failed nested visible withdrawal keeps its recovery reservation ahead of outer input",
+          "tapOrdinal": 307,
+          "rawStatus": "ok"
+        }
+      ]
+    },
+    {
+      "path": "tests/real-sky/native-parent-capture-custody.test.mjs",
+      "sourceSha256": "7c3deb2b5677830c659fc5656e7b841583f448301d4b467c98bc16976b1a54c2",
+      "caseCount": 1,
+      "cases": [
+        {
+          "case": "B01 followup: every admitted capture remains releasable through the owning parent API",
+          "tapOrdinal": 308,
+          "rawStatus": "ok"
+        }
+      ]
+    },
+    {
+      "path": "tests/real-sky/native-parent-ownership.test.mjs",
+      "sourceSha256": "c10a7c25be66c59fda33bbe678acf745dfef04fb65d79f3b1bed5d36da79842d",
+      "caseCount": 10,
+      "cases": [
+        {
+          "case": "O01 changed Q06 contract: explicit alias rejection before mutation OR a safe admitted shared sequence",
+          "tapOrdinal": 309,
+          "rawStatus": "ok"
+        },
+        {
+          "case": "O02 exclusive lifetime claim precedes alias method acquisition and survives withdraw, unregister and disposal",
+          "tapOrdinal": 310,
+          "rawStatus": "ok"
+        },
+        {
+          "case": "O03 method acquisition reentry cannot construct a usable publisher alias",
+          "tapOrdinal": 311,
+          "rawStatus": "ok"
+        },
+        {
+          "case": "O04 failed constructor method validation rolls back only its own uncompleted claim",
+          "tapOrdinal": 312,
+          "rawStatus": "ok"
+        },
+        {
+          "case": "O05 cancellation failure retains exclusivity and exact retry without replaying visible withdrawal",
+          "tapOrdinal": 313,
+          "rawStatus": "ok"
+        },
+        {
+          "case": "O06 visible withdrawal is separate from unfinished capture cleanup and neither releases publisher ownership",
+          "tapOrdinal": 314,
+          "rawStatus": "ok"
+        },
+        {
+          "case": "O07 disposed publisher refuses construction and existing-owner admission before input custody",
+          "tapOrdinal": 315,
+          "rawStatus": "ok"
+        },
+        {
+          "case": "O08 existing publisher disposal failure remains owned and retryable without replaying parent release",
+          "tapOrdinal": 316,
+          "rawStatus": "ok"
+        },
+        {
+          "case": "O09 supported same-card distinct publishers keep the foreign completed display current",
+          "tapOrdinal": 317,
+          "rawStatus": "ok"
+        },
+        {
+          "case": "O10 disposed-state acquisition reentry is refused and a throwing constructor leaves no usable alias or retained claim",
+          "tapOrdinal": 318,
+          "rawStatus": "ok"
+        }
+      ]
+    },
+    {
+      "path": "tests/real-sky/native-parent-preservation.test.mjs",
+      "sourceSha256": "796b252e80659774bf37e5487cde26a1d64a2f734402ca1b14fe353ef763f4fa",
+      "caseCount": 25,
+      "cases": [
+        {
+          "case": "P01: an issued selection cannot be rebound by a second capture",
+          "tapOrdinal": 319,
+          "rawStatus": "ok"
+        },
+        {
+          "case": "P02: required actual fields/exposure reject; legitimate missing diffuse and either background alias pass",
+          "tapOrdinal": 320,
+          "rawStatus": "ok"
+        },
+        {
+          "case": "P03: actual blended payload and metadata are copied together without producer aliases",
+          "tapOrdinal": 321,
+          "rawStatus": "ok"
+        },
+        {
+          "case": "P04: ordinary Moon receives the real control and stops after an effect revokes original eligibility",
+          "tapOrdinal": 322,
+          "rawStatus": "ok"
+        },
+        {
+          "case": "P05: same-owner replacement must observe actual retirement",
+          "tapOrdinal": 323,
+          "rawStatus": "ok"
+        },
+        {
+          "case": "P06: explicit same-canvas replacement covers old support without deleting the new canvas",
+          "tapOrdinal": 324,
+          "rawStatus": "ok"
+        },
+        {
+          "case": "P07: partial replacement restores the complete carried support, not only the old prefix",
+          "tapOrdinal": 325,
+          "rawStatus": "ok"
+        },
+        {
+          "case": "P08: recovery Moon receives original owns/current even after the candidate expires",
+          "tapOrdinal": 326,
+          "rawStatus": "ok"
+        },
+        {
+          "case": "P09: cross-publication restoration keeps predecessor eligibility and shared support",
+          "tapOrdinal": 327,
+          "rawStatus": "ok"
+        },
+        {
+          "case": "P10: failed restoration observation withdraws all affected support under ownership",
+          "tapOrdinal": 328,
+          "rawStatus": "ok"
+        },
+        {
+          "case": "P11: recovery stops when predecessor expires during the first restored Moon effect",
+          "tapOrdinal": 329,
+          "rawStatus": "ok"
+        },
+        {
+          "case": "P12: stale entry operations and successor reentry cannot revoke the active successor",
+          "tapOrdinal": 330,
+          "rawStatus": "ok"
+        },
+        {
+          "case": "P13: private predecessor cleanup retries without reopening shared admission or replaying visible work",
+          "tapOrdinal": 331,
+          "rawStatus": "ok"
+        },
+        {
+          "case": "P14: owned withdrawal rejects thenables and can retry after the bad callback is removed by its own state",
+          "tapOrdinal": 332,
+          "rawStatus": "ok"
+        },
+        {
+          "case": "P15: cancelling a prepared replacement does not revoke its completed predecessor",
+          "tapOrdinal": 333,
+          "rawStatus": "ok"
+        },
+        {
+          "case": "P16: a thenable restore effect is never converted into successful recovery",
+          "tapOrdinal": 334,
+          "rawStatus": "ok"
+        },
+        {
+          "case": "P17: native fallback rejects equal-geometry photo/cloud replacements and destination reparenting",
+          "tapOrdinal": 335,
+          "rawStatus": "ok"
+        },
+        {
+          "case": "P18: capture cleanup retries the original private canvases after an interrupted release",
+          "tapOrdinal": 336,
+          "rawStatus": "ok"
+        },
+        {
+          "case": "P19: cancellation during pending decode retains the original complete display until private readiness settles",
+          "tapOrdinal": 337,
+          "rawStatus": "ok"
+        },
+        {
+          "case": "P20: cancellation reentry during a visible effect stops later effects and recovers the original predecessor",
+          "tapOrdinal": 338,
+          "rawStatus": "ok"
+        },
+        {
+          "case": "P21: cleanup refuses transferred private canvas custody before changing any dimensions",
+          "tapOrdinal": 339,
+          "rawStatus": "ok"
+        },
+        {
+          "case": "P22: failed preparation retains an explicit retry for a failed private release",
+          "tapOrdinal": 340,
+          "rawStatus": "ok"
+        },
+        {
+          "case": "P23: selected-field observations spend the caller original clock before its final eligibility decision",
+          "tapOrdinal": 341,
+          "rawStatus": "ok"
+        },
+        {
+          "case": "P24: withdrawal reentry during recovery prevents later restoration effects",
+          "tapOrdinal": 342,
+          "rawStatus": "ok"
+        },
+        {
+          "case": "P25: prepared Moon bounds enter old/new recovery support without a host remeasurement",
+          "tapOrdinal": 343,
+          "rawStatus": "ok"
+        }
+      ]
+    },
+    {
+      "path": "tests/real-sky/native-parent-publisher-adjacent.test.mjs",
+      "sourceSha256": "94c88836d40f5ff400b5c3339a4e1eab22a4d5fc7f3920e6346ecc7592bc20e5",
+      "caseCount": 7,
+      "cases": [
+        {
+          "case": "B01 new disposed admission observation must not admit two stages and orphan one capture on reentry",
+          "tapOrdinal": 344,
+          "rawStatus": "ok"
+        },
+        {
+          "case": "B02 each late constructor acquisition failure releases only its failed provisional claim",
+          "tapOrdinal": 345,
+          "rawStatus": "ok"
+        },
+        {
+          "case": "B03 failed outer acquisition cannot erase a different publisher acquired during that getter",
+          "tapOrdinal": 346,
+          "rawStatus": "ok"
+        },
+        {
+          "case": "B04 rejected alias cannot read any publisher getter or change the foreign completed owner",
+          "tapOrdinal": 347,
+          "rawStatus": "ok"
+        },
+        {
+          "case": "B05 repeated disposed-constructor refusal does not become a false permanent owned claim",
+          "tapOrdinal": 348,
+          "rawStatus": "ok"
+        },
+        {
+          "case": "B06 distinct publisher pending-cancel retry preserves a foreign completed receipt and its capture",
+          "tapOrdinal": 349,
+          "rawStatus": "ok"
+        },
+        {
+          "case": "B07 successful reentrant disposed-state acquisition retains its one owner for normal operation",
+          "tapOrdinal": 350,
+          "rawStatus": "ok"
+        }
+      ]
+    },
+    {
+      "path": "tests/real-sky/native-parent-recovery-adjacent.test.mjs",
+      "sourceSha256": "38874f2afd37af829cd59855cd9629a3dee88ca7116d2b36ce46fa3fae54671b",
+      "caseCount": 5,
+      "cases": [
+        {
+          "case": "Q01 retirement method acquisition reentry cannot activate an aborted candidate",
+          "tapOrdinal": 351,
+          "rawStatus": "ok"
+        },
+        {
+          "case": "Q02 late readiness after owned withdrawal cannot revoke or release the successor",
+          "tapOrdinal": 352,
+          "rawStatus": "ok"
+        },
+        {
+          "case": "Q03 failed private image cancellation retains reservation and does not replay visible withdrawal",
+          "tapOrdinal": 353,
+          "rawStatus": "ok"
+        },
+        {
+          "case": "Q04 malformed prepared Moon bounds and failed capture release keep shared admission closed",
+          "tapOrdinal": 354,
+          "rawStatus": "ok"
+        },
+        {
+          "case": "Q05 stale exact withdrawal handles cannot clear the completed successor",
+          "tapOrdinal": 355,
+          "rawStatus": "ok"
+        }
+      ]
+    },
+    {
+      "path": "tests/real-sky/native-parent-reviewer-boundaries.test.mjs",
+      "sourceSha256": "8f4930da550a795805bd67a3c82e55b424cac542aecce90892d9d92719813a79",
+      "caseCount": 3,
+      "cases": [
+        {
+          "case": "C01 disposal completed inside its observation refuses input and preserves permanent ownership",
+          "tapOrdinal": 356,
+          "rawStatus": "ok"
+        },
+        {
+          "case": "C02 getter exception preserves a foreign commit reservation while clearing only its own reading guard",
+          "tapOrdinal": 357,
+          "rawStatus": "ok"
+        },
+        {
+          "case": "C03 recursive busy and nested stage remain guarded when the final publisher observation then throws",
+          "tapOrdinal": 358,
+          "rawStatus": "ok"
+        }
+      ]
+    }
+  ],
+  "sameIndependentReceiver": true,
+  "freshContextClaim": false,
+  "historicalInstallerEvidence": [
+    {
+      "originalRoot": "/workspace/scratch/b36a38df86ff/source-gate-d4b665-review",
+      "originalPath": "observations/installer-pin-commit.json",
+      "retainedPath": "historical-pin-evidence/installer-pin-commit.json",
+      "bytes": 2280,
+      "sha256": "b9963902acf28c61aa3dcdc9496642ffdf4bacdbb0cb41ec4ed9afd5e912022f"
+    },
+    {
+      "originalRoot": "/workspace/scratch/b36a38df86ff/source-gate-d4b665-review",
+      "originalPath": "observations/installer-pin-tree.json",
+      "retainedPath": "historical-pin-evidence/installer-pin-tree.json",
+      "bytes": 5934,
+      "sha256": "16a04e3d1bb356b99a3a32956b926a90b15a4e6e002d2f08b0aa5c8b29222837"
+    }
+  ],
+  "historicalInstallerEvidenceMeaning": "Exact retained public Git commit/tree metadata, verified against original d4 seal. Reused only as immutable pin-object evidence; prior gate was not reexecuted or substituted for bb13.",
+  "historicalTreeShaVerified": "7f7aca595593db5014dd0932476c35a85eb8ba0c",
+  "checks": [
+    {
+      "check": "exact completed run",
+      "passed": true
+    },
+    {
+      "check": "qualification workflow path",
+      "passed": true
+    },
+    {
+      "check": "remote commit/tree/parent",
+      "passed": true
+    },
+    {
+      "check": "read immutable Git object: cat-file commit edcbfec0b6d077f376367290a044f257f2688871",
+      "passed": true
+    },
+    {
+      "check": "local exact commit object",
+      "passed": true
+    },
+    {
+      "check": "read immutable Git object: rev-parse edcbfec0b6d077f376367290a044f257f2688871^{tree}",
+      "passed": true
+    },
+    {
+      "check": "local exact tree locator",
+      "passed": true
+    },
+    {
+      "check": "read immutable Git object: cat-file tree 76f8374ebe80ce3fd62574f9104215ba03fa6c1a",
+      "passed": true
+    },
+    {
+      "check": "local exact root tree bytes",
+      "passed": true
+    },
+    {
+      "check": "complete four-job census",
+      "passed": true
+    },
+    {
+      "check": "retained tool/raw record equality observations/001-run",
+      "passed": true
+    },
+    {
+      "check": "retained tool/raw record equality observations/001-jobs",
+      "passed": true
+    },
+    {
+      "check": "retained tool/raw record equality observations/001-artifacts",
+      "passed": true
+    },
+    {
+      "check": "retained tool/raw record equality observations/001-git-commit",
+      "passed": true
+    },
+    {
+      "check": "retained tool/raw record equality observations/002-run",
+      "passed": true
+    },
+    {
+      "check": "retained tool/raw record equality observations/003-run",
+      "passed": true
+    },
+    {
+      "check": "retained tool/raw record equality observations/003-jobs",
+      "passed": true
+    },
+    {
+      "check": "retained tool/raw record equality observations/003-artifacts",
+      "passed": true
+    },
+    {
+      "check": "initial pending suites preserved",
+      "passed": true
+    },
+    {
+      "check": "both initial pending run observations preserved",
+      "passed": true
+    },
+    {
+      "check": "initial three-artifact census preserved",
+      "passed": true
+    },
+    {
+      "check": "terminal sibling record unchanged parity",
+      "passed": true
+    },
+    {
+      "check": "terminal sibling record unchanged pins",
+      "passed": true
+    },
+    {
+      "check": "terminal sibling record unchanged v1",
+      "passed": true
+    },
+    {
+      "check": "complete final API artifact census",
+      "passed": true
+    },
+    {
+      "check": "four artifact metadata records",
+      "passed": true
+    },
+    {
+      "check": "unique artifact IDs",
+      "passed": true
+    },
+    {
+      "check": "artifact acquisition/API equality v1",
+      "passed": true
+    },
+    {
+      "check": "artifact exact name v1",
+      "passed": true
+    },
+    {
+      "check": "artifact run/source binding v1",
+      "passed": true
+    },
+    {
+      "check": "original ZIP size/digest v1",
+      "passed": true
+    },
+    {
+      "check": "unique complete archive census v1",
+      "passed": true
+    },
+    {
+      "check": "safe member v1/v1-summary.md",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity v1/v1-summary.md",
+      "passed": true
+    },
+    {
+      "check": "safe member v1/v1.json",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity v1/v1.json",
+      "passed": true
+    },
+    {
+      "check": "completed exact job v1",
+      "passed": true
+    },
+    {
+      "check": "all job steps terminal successful v1",
+      "passed": true
+    },
+    {
+      "check": "unique execution step v1",
+      "passed": true
+    },
+    {
+      "check": "logged checkout exact head v1",
+      "passed": true
+    },
+    {
+      "check": "job log literal verdict v1",
+      "passed": true
+    },
+    {
+      "check": "upload log ZIP digest v1",
+      "passed": true
+    },
+    {
+      "check": "upload log artifact ID/name/size v1",
+      "passed": true
+    },
+    {
+      "check": "artifact acquisition/API equality parity",
+      "passed": true
+    },
+    {
+      "check": "artifact exact name parity",
+      "passed": true
+    },
+    {
+      "check": "artifact run/source binding parity",
+      "passed": true
+    },
+    {
+      "check": "original ZIP size/digest parity",
+      "passed": true
+    },
+    {
+      "check": "unique complete archive census parity",
+      "passed": true
+    },
+    {
+      "check": "safe member parity/build-2.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity parity/build-2.log",
+      "passed": true
+    },
+    {
+      "check": "safe member parity/build-1.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity parity/build-1.log",
+      "passed": true
+    },
+    {
+      "check": "safe member parity/parity-summary.md",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity parity/parity-summary.md",
+      "passed": true
+    },
+    {
+      "check": "safe member parity/parity.json",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity parity/parity.json",
+      "passed": true
+    },
+    {
+      "check": "completed exact job parity",
+      "passed": true
+    },
+    {
+      "check": "all job steps terminal successful parity",
+      "passed": true
+    },
+    {
+      "check": "unique execution step parity",
+      "passed": true
+    },
+    {
+      "check": "logged checkout exact head parity",
+      "passed": true
+    },
+    {
+      "check": "job log literal verdict parity",
+      "passed": true
+    },
+    {
+      "check": "upload log ZIP digest parity",
+      "passed": true
+    },
+    {
+      "check": "upload log artifact ID/name/size parity",
+      "passed": true
+    },
+    {
+      "check": "artifact acquisition/API equality pins",
+      "passed": true
+    },
+    {
+      "check": "artifact exact name pins",
+      "passed": true
+    },
+    {
+      "check": "artifact run/source binding pins",
+      "passed": true
+    },
+    {
+      "check": "original ZIP size/digest pins",
+      "passed": true
+    },
+    {
+      "check": "unique complete archive census pins",
+      "passed": true
+    },
+    {
+      "check": "safe member pins/pins-summary.md",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity pins/pins-summary.md",
+      "passed": true
+    },
+    {
+      "check": "safe member pins/pins.json",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity pins/pins.json",
+      "passed": true
+    },
+    {
+      "check": "completed exact job pins",
+      "passed": true
+    },
+    {
+      "check": "all job steps terminal successful pins",
+      "passed": true
+    },
+    {
+      "check": "unique execution step pins",
+      "passed": true
+    },
+    {
+      "check": "logged checkout exact head pins",
+      "passed": true
+    },
+    {
+      "check": "job log literal verdict pins",
+      "passed": true
+    },
+    {
+      "check": "upload log ZIP digest pins",
+      "passed": true
+    },
+    {
+      "check": "upload log artifact ID/name/size pins",
+      "passed": true
+    },
+    {
+      "check": "artifact acquisition/API equality suites",
+      "passed": true
+    },
+    {
+      "check": "artifact exact name suites",
+      "passed": true
+    },
+    {
+      "check": "artifact run/source binding suites",
+      "passed": true
+    },
+    {
+      "check": "original ZIP size/digest suites",
+      "passed": true
+    },
+    {
+      "check": "unique complete archive census suites",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/moon-tests-cjs.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/moon-tests-cjs.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/native-runner-contract.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/native-runner-contract.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/native-test-glob-mjs.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/native-test-glob-mjs.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/native-test-glob.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/native-test-glob.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/py-moon-build.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/py-moon-build.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/py-r0022-paint-cost.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/py-r0022-paint-cost.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/py-real-sky-chromium_startup_defaults_test.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/py-real-sky-chromium_startup_defaults_test.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/py-real-sky-cp9_browser_runtime_test.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/py-real-sky-cp9_browser_runtime_test.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/py-real-sky-first_complete_scene_test.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/py-real-sky-first_complete_scene_test.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/py-real-sky-generator_atomicity_test.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/py-real-sky-generator_atomicity_test.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/py-real-sky-geography_harness_test.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/py-real-sky-geography_harness_test.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/py-real-sky-initial_source_association_test.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/py-real-sky-initial_source_association_test.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/py-real-sky-moon_build_guard_test.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/py-real-sky-moon_build_guard_test.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/py-real-sky-moon_runtime_identity_test.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/py-real-sky-moon_runtime_identity_test.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/py-real-sky-native_entry_order_test.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/py-real-sky-native_entry_order_test.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/py-real-sky-native_horizon_build_test.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/py-real-sky-native_horizon_build_test.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/py-real-sky-native_spectral_cache_build_test.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/py-real-sky-native_spectral_cache_build_test.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/py-real-sky-platform_acceptance_test.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/py-real-sky-platform_acceptance_test.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/py-test_install_select_asset.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/py-test_install_select_asset.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/py-test_r0007_native_qualification.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/py-test_r0007_native_qualification.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/py-test_r0007_native_request.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/py-test_r0007_native_request.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/py-test_installer_preview_normal_profile.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/py-test_installer_preview_normal_profile.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/py-test_r0007_operation_timing.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/py-test_r0007_operation_timing.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/py-test_r0007_public_delivery.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/py-test_r0007_public_delivery.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/py-test_r000f_native_helpers.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/py-test_r000f_native_helpers.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/py-test_r002a_qualification.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/py-test_r002a_qualification.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/py-test_regression_ledger.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/py-test_regression_ledger.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/py-test_solar_continuity.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/py-test_solar_continuity.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/py-weather-no-timetable-assembly.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/py-weather-no-timetable-assembly.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/py-test_verify_v1_pages.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/py-test_verify_v1_pages.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/py-weather-no-timetable-native-oracles.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/py-weather-no-timetable-native-oracles.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0001-date-sinks.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0001-date-sinks.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0007-countdown.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0007-countdown.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0008-timezone.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0008-timezone.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0009-date-mutations.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0009-date-mutations.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0009-date-selection.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0009-date-selection.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r000f-mutations.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r000f-mutations.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r000f-intent.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r000f-intent.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r000f-reset-mutations.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r000f-reset-mutations.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r000f-reset.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r000f-reset.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0010-mutations.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0010-mutations.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0010-preferences.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0010-preferences.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0011-mutations.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0011-mutations.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0011-storage.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0011-storage.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0012-clipboard.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0012-clipboard.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0012-effects.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0012-effects.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0012-mutations.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0012-mutations.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0017-cloud-visibility.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0017-cloud-visibility.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0012-effects-mutations.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0012-effects-mutations.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0017-contract.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0017-contract.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0017-transport.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0017-transport.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0017-weather.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0017-weather.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0018-appearance-mutations.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0018-appearance-mutations.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0018-appearance.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0018-appearance.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0018-timetable-contrast.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0018-timetable-contrast.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0019-date-disclosure.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0019-date-disclosure.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r001a-mutations.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r001a-mutations.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r001a-radio.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r001a-radio.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r001d-lifecycle.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r001d-lifecycle.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r001d-diagnostics.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r001d-diagnostics.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r001d-mutations.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r001d-mutations.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r001f-deadline.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r001f-deadline.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r001f-mutations.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r001f-mutations.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0020-clock.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0020-clock.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0021-reveal.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0021-reveal.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0022-baseline-balance.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0022-baseline-balance.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0022-lunar-consumers-direct.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0022-lunar-consumers-direct.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0022-native-navigation.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0022-native-navigation.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0022-lunar-consumers.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0022-lunar-consumers.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0023-metadata.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0023-metadata.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0023-mutations.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0023-mutations.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0025-lifecycle.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0025-lifecycle.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0025-mutations.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0025-mutations.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0025-continuity.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0025-continuity.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/r0036-mutations.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/r0036-mutations.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/real-sky-cjs.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/real-sky-cjs.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/real-sky-mjs.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/real-sky-mjs.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/real-sky-moon-projection-cache.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/real-sky-moon-projection-cache.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/real-sky-native-head-handoff.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/real-sky-native-head-handoff.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/real-sky-r0034-a1-aureole-lattice.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/real-sky-r0034-a1-aureole-lattice.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/real-sky-native-lunar-boundaries.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/real-sky-native-lunar-boundaries.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/results.json",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/results.json",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/rlgwo-docs-contract.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/rlgwo-docs-contract.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/scientific/results.json",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/scientific/results.json",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/scientific/scientific-js.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/scientific/scientific-js.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/scientific/scientific-python.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/scientific/scientific-python.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/scientific/viewer-build.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/scientific/viewer-build.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/tools-qa-r0021-native-sanitize.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/tools-qa-r0021-native-sanitize.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/v1_storage.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/v1_storage.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner/vendor-scientific.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner/vendor-scientific.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/runner.log",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/runner.log",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/suites-summary.md",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/suites-summary.md",
+      "passed": true
+    },
+    {
+      "check": "safe member suites/suites.json",
+      "passed": true
+    },
+    {
+      "check": "ZIP/original inventory/expanded byte identity suites/suites.json",
+      "passed": true
+    },
+    {
+      "check": "completed exact job suites",
+      "passed": true
+    },
+    {
+      "check": "all job steps terminal successful suites",
+      "passed": true
+    },
+    {
+      "check": "unique execution step suites",
+      "passed": true
+    },
+    {
+      "check": "logged checkout exact head suites",
+      "passed": true
+    },
+    {
+      "check": "job log literal verdict suites",
+      "passed": true
+    },
+    {
+      "check": "upload log ZIP digest suites",
+      "passed": true
+    },
+    {
+      "check": "upload log artifact ID/name/size suites",
+      "passed": true
+    },
+    {
+      "check": "download byte bound",
+      "passed": true
+    },
+    {
+      "check": "complete expanded byte census",
+      "passed": true
+    },
+    {
+      "check": "source gate exit map",
+      "passed": true
+    },
+    {
+      "check": "source expected runner exit and wrapper return",
+      "passed": true
+    },
+    {
+      "check": "runner exit three mapped to wrapper declared zero",
+      "passed": true
+    },
+    {
+      "check": "J2 terminal status population",
+      "passed": true
+    },
+    {
+      "check": "J2 independently reconstructed partition",
+      "passed": true
+    },
+    {
+      "check": "J3 terminal status population",
+      "passed": true
+    },
+    {
+      "check": "J3 independently reconstructed partition",
+      "passed": true
+    },
+    {
+      "check": "aggregate exact row census",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal native-runner-contract",
+      "passed": true
+    },
+    {
+      "check": "unittest exact counts and clean terminal native-runner-contract",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal native-test-glob",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0001-date-sinks",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0007-countdown",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0008-timezone",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0009-date-selection",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r000f-intent",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r000f-reset",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0010-preferences",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0011-storage",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0012-clipboard",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0012-effects",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0017-cloud-visibility",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0017-contract",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0017-transport",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0017-weather",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0018-appearance",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0018-timetable-contrast",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0019-date-disclosure",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r001a-radio",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r001d-lifecycle",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r001f-deadline",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0020-clock",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0021-reveal",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0022-baseline-balance",
+      "passed": true
+    },
+    {
+      "check": "case-line exact counts r0022-baseline-balance",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0022-lunar-consumers",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0023-metadata",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0025-continuity",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0025-lifecycle",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal native-test-glob-mjs",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0009-date-mutations",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r000f-mutations",
+      "passed": true
+    },
+    {
+      "check": "case-line exact counts r000f-mutations",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r000f-reset-mutations",
+      "passed": true
+    },
+    {
+      "check": "case-line exact counts r000f-reset-mutations",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0010-mutations",
+      "passed": true
+    },
+    {
+      "check": "case-line exact counts r0010-mutations",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0036-mutations",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0011-mutations",
+      "passed": true
+    },
+    {
+      "check": "case-line exact counts r0011-mutations",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0012-effects-mutations",
+      "passed": true
+    },
+    {
+      "check": "case-line exact counts r0012-effects-mutations",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0012-mutations",
+      "passed": true
+    },
+    {
+      "check": "case-line exact counts r0012-mutations",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0018-appearance-mutations",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r001a-mutations",
+      "passed": true
+    },
+    {
+      "check": "case-line exact counts r001a-mutations",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r001d-diagnostics",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r001d-mutations",
+      "passed": true
+    },
+    {
+      "check": "case-line exact counts r001d-mutations",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r001f-mutations",
+      "passed": true
+    },
+    {
+      "check": "case-line exact counts r001f-mutations",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0022-native-navigation",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0023-mutations",
+      "passed": true
+    },
+    {
+      "check": "case-line exact counts r0023-mutations",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0025-mutations",
+      "passed": true
+    },
+    {
+      "check": "case-line exact counts r0025-mutations",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal rlgwo-docs-contract",
+      "passed": true
+    },
+    {
+      "check": "JSON-line exact counts rlgwo-docs-contract",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal v1_storage",
+      "passed": true
+    },
+    {
+      "check": "case-line exact counts v1_storage",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal r0022-lunar-consumers-direct",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal tools-qa-r0021-native-sanitize",
+      "passed": true
+    },
+    {
+      "check": "case-line exact counts tools-qa-r0021-native-sanitize",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal real-sky-moon-projection-cache",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal real-sky-native-lunar-boundaries",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal real-sky-mjs",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal real-sky-cjs",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal real-sky-native-head-handoff",
+      "passed": true
+    },
+    {
+      "check": "JSON-case exact counts real-sky-native-head-handoff",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal moon-tests-cjs",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal py-real-sky-chromium_startup_defaults_test",
+      "passed": true
+    },
+    {
+      "check": "unittest exact counts and clean terminal py-real-sky-chromium_startup_defaults_test",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal py-real-sky-cp9_browser_runtime_test",
+      "passed": true
+    },
+    {
+      "check": "unittest exact counts and clean terminal py-real-sky-cp9_browser_runtime_test",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal py-real-sky-first_complete_scene_test",
+      "passed": true
+    },
+    {
+      "check": "unittest exact counts and clean terminal py-real-sky-first_complete_scene_test",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal py-real-sky-generator_atomicity_test",
+      "passed": true
+    },
+    {
+      "check": "unittest exact counts and clean terminal py-real-sky-generator_atomicity_test",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal py-real-sky-geography_harness_test",
+      "passed": true
+    },
+    {
+      "check": "unittest exact counts and clean terminal py-real-sky-geography_harness_test",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal py-real-sky-initial_source_association_test",
+      "passed": true
+    },
+    {
+      "check": "unittest exact counts and clean terminal py-real-sky-initial_source_association_test",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal py-real-sky-moon_build_guard_test",
+      "passed": true
+    },
+    {
+      "check": "unittest exact counts and clean terminal py-real-sky-moon_build_guard_test",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal py-real-sky-moon_runtime_identity_test",
+      "passed": true
+    },
+    {
+      "check": "unittest exact counts and clean terminal py-real-sky-moon_runtime_identity_test",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal py-real-sky-native_entry_order_test",
+      "passed": true
+    },
+    {
+      "check": "unittest exact counts and clean terminal py-real-sky-native_entry_order_test",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal py-real-sky-native_horizon_build_test",
+      "passed": true
+    },
+    {
+      "check": "unittest exact counts and clean terminal py-real-sky-native_horizon_build_test",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal py-real-sky-native_spectral_cache_build_test",
+      "passed": true
+    },
+    {
+      "check": "unittest exact counts and clean terminal py-real-sky-native_spectral_cache_build_test",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal py-real-sky-platform_acceptance_test",
+      "passed": true
+    },
+    {
+      "check": "unittest exact counts and clean terminal py-real-sky-platform_acceptance_test",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal py-moon-build",
+      "passed": true
+    },
+    {
+      "check": "unittest exact counts and clean terminal py-moon-build",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal py-test_installer_preview_normal_profile",
+      "passed": true
+    },
+    {
+      "check": "unittest exact counts and clean terminal py-test_installer_preview_normal_profile",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal py-test_install_select_asset",
+      "passed": true
+    },
+    {
+      "check": "unittest exact counts and clean terminal py-test_install_select_asset",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal py-test_r0007_native_qualification",
+      "passed": true
+    },
+    {
+      "check": "unittest exact counts and clean terminal py-test_r0007_native_qualification",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal py-test_r0007_native_request",
+      "passed": true
+    },
+    {
+      "check": "unittest exact counts and clean terminal py-test_r0007_native_request",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal py-test_r0007_operation_timing",
+      "passed": true
+    },
+    {
+      "check": "unittest exact counts and clean terminal py-test_r0007_operation_timing",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal py-test_r0007_public_delivery",
+      "passed": true
+    },
+    {
+      "check": "unittest exact counts and clean terminal py-test_r0007_public_delivery",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal py-test_r000f_native_helpers",
+      "passed": true
+    },
+    {
+      "check": "unittest exact counts and clean terminal py-test_r000f_native_helpers",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal py-test_r002a_qualification",
+      "passed": true
+    },
+    {
+      "check": "unittest exact counts and clean terminal py-test_r002a_qualification",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal py-test_regression_ledger",
+      "passed": true
+    },
+    {
+      "check": "unittest exact counts and clean terminal py-test_regression_ledger",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal py-test_solar_continuity",
+      "passed": true
+    },
+    {
+      "check": "unittest exact counts and clean terminal py-test_solar_continuity",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal py-test_verify_v1_pages",
+      "passed": true
+    },
+    {
+      "check": "unittest exact counts and clean terminal py-test_verify_v1_pages",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal py-r0022-paint-cost",
+      "passed": true
+    },
+    {
+      "check": "unittest exact counts and clean terminal py-r0022-paint-cost",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal py-weather-no-timetable-assembly",
+      "passed": true
+    },
+    {
+      "check": "unittest exact counts and clean terminal py-weather-no-timetable-assembly",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal py-weather-no-timetable-native-oracles",
+      "passed": true
+    },
+    {
+      "check": "unittest exact counts and clean terminal py-weather-no-timetable-native-oracles",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal vendor-scientific",
+      "passed": true
+    },
+    {
+      "check": "ordered aggregate terminal real-sky-r0034-a1-aureole-lattice",
+      "passed": true
+    },
+    {
+      "check": "native TODO counts retained",
+      "passed": true
+    },
+    {
+      "check": "read immutable Git object: rev-parse edcbfec0b6d077f376367290a044f257f2688871:README.md",
+      "passed": true
+    },
+    {
+      "check": "read immutable Git object: cat-file blob 119c7712b12a9a0c8a4067214c4d7dc88183484f",
+      "passed": true
+    },
+    {
+      "check": "blob bytes README.md",
+      "passed": true
+    },
+    {
+      "check": "exact Git docs pin README.md",
+      "passed": true
+    },
+    {
+      "check": "read immutable Git object: rev-parse edcbfec0b6d077f376367290a044f257f2688871:src/native/builder.html",
+      "passed": true
+    },
+    {
+      "check": "read immutable Git object: cat-file blob 66ed28a767ea0a647a11b566d36f84899810da68",
+      "passed": true
+    },
+    {
+      "check": "blob bytes src/native/builder.html",
+      "passed": true
+    },
+    {
+      "check": "exact Git docs pin src/native/builder.html",
+      "passed": true
+    },
+    {
+      "check": "read immutable Git object: rev-parse edcbfec0b6d077f376367290a044f257f2688871:src/native/config.js",
+      "passed": true
+    },
+    {
+      "check": "read immutable Git object: cat-file blob d7407beb435fa1b719050aa0490b7adc6b8c7012",
+      "passed": true
+    },
+    {
+      "check": "blob bytes src/native/config.js",
+      "passed": true
+    },
+    {
+      "check": "exact Git docs pin src/native/config.js",
+      "passed": true
+    },
+    {
+      "check": "read immutable Git object: rev-parse edcbfec0b6d077f376367290a044f257f2688871:index.html",
+      "passed": true
+    },
+    {
+      "check": "read immutable Git object: cat-file blob 966ad9b69aec0a9898f922cb7f3c2a3c0cff305b",
+      "passed": true
+    },
+    {
+      "check": "blob bytes index.html",
+      "passed": true
+    },
+    {
+      "check": "exact Git generated output index.html",
+      "passed": true
+    },
+    {
+      "check": "read immutable Git object: rev-parse edcbfec0b6d077f376367290a044f257f2688871:GENERATED.json",
+      "passed": true
+    },
+    {
+      "check": "read immutable Git object: cat-file blob 94d37a177c49e6a027fdcd104573b6f1549be40d",
+      "passed": true
+    },
+    {
+      "check": "blob bytes GENERATED.json",
+      "passed": true
+    },
+    {
+      "check": "exact Git generated output GENERATED.json",
+      "passed": true
+    },
+    {
+      "check": "read immutable Git object: rev-parse edcbfec0b6d077f376367290a044f257f2688871:tools/qualification/installer_preview_docs.cjs",
+      "passed": true
+    },
+    {
+      "check": "read immutable Git object: cat-file blob f6411151b026dc5de8647341eafab698d7955d01",
+      "passed": true
+    },
+    {
+      "check": "blob bytes tools/qualification/installer_preview_docs.cjs",
+      "passed": true
+    },
+    {
+      "check": "docs pinned literals remain in exact source",
+      "passed": true
+    },
+    {
+      "check": "read immutable Git object: rev-parse edcbfec0b6d077f376367290a044f257f2688871:README.md",
+      "passed": true
+    },
+    {
+      "check": "read immutable Git object: cat-file blob 119c7712b12a9a0c8a4067214c4d7dc88183484f",
+      "passed": true
+    },
+    {
+      "check": "blob bytes README.md",
+      "passed": true
+    },
+    {
+      "check": "README two exact immutable installer pins",
+      "passed": true
+    },
+    {
+      "check": "unchanged prior d4 review seal",
+      "passed": true
+    },
+    {
+      "check": "unchanged original historical metadata observations/installer-pin-commit.json",
+      "passed": true
+    },
+    {
+      "check": "unchanged original historical metadata observations/installer-pin-tree.json",
+      "passed": true
+    },
+    {
+      "check": "historical immutable commit/tree metadata",
+      "passed": true
+    },
+    {
+      "check": "complete unique immediate historical tree entries",
+      "passed": true
+    },
+    {
+      "check": "historical raw tree object ID reconstructed",
+      "passed": true
+    },
+    {
+      "check": "read immutable Git object: rev-parse edcbfec0b6d077f376367290a044f257f2688871:install.sh",
+      "passed": true
+    },
+    {
+      "check": "read immutable Git object: cat-file blob e2e2640eb85adf302c87305cd68d642743785bb1",
+      "passed": true
+    },
+    {
+      "check": "blob bytes install.sh",
+      "passed": true
+    },
+    {
+      "check": "historical/current exact installer blob install.sh",
+      "passed": true
+    },
+    {
+      "check": "read immutable Git object: rev-parse edcbfec0b6d077f376367290a044f257f2688871:install.ps1",
+      "passed": true
+    },
+    {
+      "check": "read immutable Git object: cat-file blob 28cfdae73305a2a2e5a58e30878bffea7b5142b8",
+      "passed": true
+    },
+    {
+      "check": "blob bytes install.ps1",
+      "passed": true
+    },
+    {
+      "check": "historical/current exact installer blob install.ps1",
+      "passed": true
+    },
+    {
+      "check": "prior d4 report unchanged",
+      "passed": true
+    },
+    {
+      "check": "edcb exact nine source/registry paths and eighty-nine documentation paths",
+      "passed": true
+    },
+    {
+      "check": "seven new required files; all old inputs and exact ledger preserved",
+      "passed": true
+    },
+    {
+      "check": "read immutable Git object: rev-parse edcbfec0b6d077f376367290a044f257f2688871:real-sky/native-composition-selection.mjs",
+      "passed": true
+    },
+    {
+      "check": "read immutable Git object: cat-file blob 4fbd1cfafdf44377011cbaac3c15855b4541b222",
+      "passed": true
+    },
+    {
+      "check": "blob bytes real-sky/native-composition-selection.mjs",
+      "passed": true
+    },
+    {
+      "check": "new parent immutable module binding",
+      "passed": true
+    },
+    {
+      "check": "actual expanded real-sky group 689 of 689",
+      "passed": true
+    },
+    {
+      "check": "new parent test executed exactly once in argv tests/real-sky/native-parent-admission-boundary.test.mjs",
+      "passed": true
+    },
+    {
+      "check": "actual raw parent PASS case F01 all three publisher observations refuse reentrant stage before nested input custody",
+      "passed": true
+    },
+    {
+      "check": "unique raw parent subtest F01 all three publisher observations refuse reentrant stage before nested input custody",
+      "passed": true
+    },
+    {
+      "check": "actual raw parent PASS case F02 a direct busy query guards recursive busy and stage for every publisher observation",
+      "passed": true
+    },
+    {
+      "check": "unique raw parent subtest F02 a direct busy query guards recursive busy and stage for every publisher observation",
+      "passed": true
+    },
+    {
+      "check": "actual raw parent PASS case F03 throwing publisher observations preserve the exact error, acquire no input and clear their guard",
+      "passed": true
+    },
+    {
+      "check": "unique raw parent subtest F03 throwing publisher observations preserve the exact error, acquire no input and clear their guard",
+      "passed": true
+    },
+    {
+      "check": "actual raw parent PASS case F04 successful nested active withdrawal finishes before subsequent outer admission",
+      "passed": true
+    },
+    {
+      "check": "unique raw parent subtest F04 successful nested active withdrawal finishes before subsequent outer admission",
+      "passed": true
+    },
+    {
+      "check": "actual raw parent PASS case F05 nested own withdrawal with failed capture cleanup refuses outer input until cleanup is retried",
+      "passed": true
+    },
+    {
+      "check": "unique raw parent subtest F05 nested own withdrawal with failed capture cleanup refuses outer input until cleanup is retried",
+      "passed": true
+    },
+    {
+      "check": "actual raw parent PASS case F06 a distinct publisher retaining shared-card cleanup refuses outer input without acquiring foreign custody",
+      "passed": true
+    },
+    {
+      "check": "unique raw parent subtest F06 a distinct publisher retaining shared-card cleanup refuses outer input without acquiring foreign custody",
+      "passed": true
+    },
+    {
+      "check": "actual raw parent PASS case F07 a distinct publisher committing during observation retains its shared-card reservation before outer input",
+      "passed": true
+    },
+    {
+      "check": "unique raw parent subtest F07 a distinct publisher committing during observation retains its shared-card reservation before outer input",
+      "passed": true
+    },
+    {
+      "check": "actual raw parent PASS case F08 a failed nested visible withdrawal keeps its recovery reservation ahead of outer input",
+      "passed": true
+    },
+    {
+      "check": "unique raw parent subtest F08 a failed nested visible withdrawal keeps its recovery reservation ahead of outer input",
+      "passed": true
+    },
+    {
+      "check": "new parent test executed exactly once in argv tests/real-sky/native-parent-capture-custody.test.mjs",
+      "passed": true
+    },
+    {
+      "check": "actual raw parent PASS case B01 followup: every admitted capture remains releasable through the owning parent API",
+      "passed": true
+    },
+    {
+      "check": "unique raw parent subtest B01 followup: every admitted capture remains releasable through the owning parent API",
+      "passed": true
+    },
+    {
+      "check": "new parent test executed exactly once in argv tests/real-sky/native-parent-ownership.test.mjs",
+      "passed": true
+    },
+    {
+      "check": "actual raw parent PASS case O01 changed Q06 contract: explicit alias rejection before mutation OR a safe admitted shared sequence",
+      "passed": true
+    },
+    {
+      "check": "unique raw parent subtest O01 changed Q06 contract: explicit alias rejection before mutation OR a safe admitted shared sequence",
+      "passed": true
+    },
+    {
+      "check": "actual raw parent PASS case O02 exclusive lifetime claim precedes alias method acquisition and survives withdraw, unregister and disposal",
+      "passed": true
+    },
+    {
+      "check": "unique raw parent subtest O02 exclusive lifetime claim precedes alias method acquisition and survives withdraw, unregister and disposal",
+      "passed": true
+    },
+    {
+      "check": "actual raw parent PASS case O03 method acquisition reentry cannot construct a usable publisher alias",
+      "passed": true
+    },
+    {
+      "check": "unique raw parent subtest O03 method acquisition reentry cannot construct a usable publisher alias",
+      "passed": true
+    },
+    {
+      "check": "actual raw parent PASS case O04 failed constructor method validation rolls back only its own uncompleted claim",
+      "passed": true
+    },
+    {
+      "check": "unique raw parent subtest O04 failed constructor method validation rolls back only its own uncompleted claim",
+      "passed": true
+    },
+    {
+      "check": "actual raw parent PASS case O05 cancellation failure retains exclusivity and exact retry without replaying visible withdrawal",
+      "passed": true
+    },
+    {
+      "check": "unique raw parent subtest O05 cancellation failure retains exclusivity and exact retry without replaying visible withdrawal",
+      "passed": true
+    },
+    {
+      "check": "actual raw parent PASS case O06 visible withdrawal is separate from unfinished capture cleanup and neither releases publisher ownership",
+      "passed": true
+    },
+    {
+      "check": "unique raw parent subtest O06 visible withdrawal is separate from unfinished capture cleanup and neither releases publisher ownership",
+      "passed": true
+    },
+    {
+      "check": "actual raw parent PASS case O07 disposed publisher refuses construction and existing-owner admission before input custody",
+      "passed": true
+    },
+    {
+      "check": "unique raw parent subtest O07 disposed publisher refuses construction and existing-owner admission before input custody",
+      "passed": true
+    },
+    {
+      "check": "actual raw parent PASS case O08 existing publisher disposal failure remains owned and retryable without replaying parent release",
+      "passed": true
+    },
+    {
+      "check": "unique raw parent subtest O08 existing publisher disposal failure remains owned and retryable without replaying parent release",
+      "passed": true
+    },
+    {
+      "check": "actual raw parent PASS case O09 supported same-card distinct publishers keep the foreign completed display current",
+      "passed": true
+    },
+    {
+      "check": "unique raw parent subtest O09 supported same-card distinct publishers keep the foreign completed display current",
+      "passed": true
+    },
+    {
+      "check": "actual raw parent PASS case O10 disposed-state acquisition reentry is refused and a throwing constructor leaves no usable alias or retained claim",
+      "passed": true
+    },
+    {
+      "check": "unique raw parent subtest O10 disposed-state acquisition reentry is refused and a throwing constructor leaves no usable alias or retained claim",
+      "passed": true
+    },
+    {
+      "check": "new parent test executed exactly once in argv tests/real-sky/native-parent-preservation.test.mjs",
+      "passed": true
+    },
+    {
+      "check": "actual raw parent PASS case P01: an issued selection cannot be rebound by a second capture",
+      "passed": true
+    },
+    {
+      "check": "unique raw parent subtest P01: an issued selection cannot be rebound by a second capture",
+      "passed": true
+    },
+    {
+      "check": "actual raw parent PASS case P02: required actual fields/exposure reject; legitimate missing diffuse and either background alias pass",
+      "passed": true
+    },
+    {
+      "check": "unique raw parent subtest P02: required actual fields/exposure reject; legitimate missing diffuse and either background alias pass",
+      "passed": true
+    },
+    {
+      "check": "actual raw parent PASS case P03: actual blended payload and metadata are copied together without producer aliases",
+      "passed": true
+    },
+    {
+      "check": "unique raw parent subtest P03: actual blended payload and metadata are copied together without producer aliases",
+      "passed": true
+    },
+    {
+      "check": "actual raw parent PASS case P04: ordinary Moon receives the real control and stops after an effect revokes original eligibility",
+      "passed": true
+    },
+    {
+      "check": "unique raw parent subtest P04: ordinary Moon receives the real control and stops after an effect revokes original eligibility",
+      "passed": true
+    },
+    {
+      "check": "actual raw parent PASS case P05: same-owner replacement must observe actual retirement",
+      "passed": true
+    },
+    {
+      "check": "unique raw parent subtest P05: same-owner replacement must observe actual retirement",
+      "passed": true
+    },
+    {
+      "check": "actual raw parent PASS case P06: explicit same-canvas replacement covers old support without deleting the new canvas",
+      "passed": true
+    },
+    {
+      "check": "unique raw parent subtest P06: explicit same-canvas replacement covers old support without deleting the new canvas",
+      "passed": true
+    },
+    {
+      "check": "actual raw parent PASS case P07: partial replacement restores the complete carried support, not only the old prefix",
+      "passed": true
+    },
+    {
+      "check": "unique raw parent subtest P07: partial replacement restores the complete carried support, not only the old prefix",
+      "passed": true
+    },
+    {
+      "check": "actual raw parent PASS case P08: recovery Moon receives original owns/current even after the candidate expires",
+      "passed": true
+    },
+    {
+      "check": "unique raw parent subtest P08: recovery Moon receives original owns/current even after the candidate expires",
+      "passed": true
+    },
+    {
+      "check": "actual raw parent PASS case P09: cross-publication restoration keeps predecessor eligibility and shared support",
+      "passed": true
+    },
+    {
+      "check": "unique raw parent subtest P09: cross-publication restoration keeps predecessor eligibility and shared support",
+      "passed": true
+    },
+    {
+      "check": "actual raw parent PASS case P10: failed restoration observation withdraws all affected support under ownership",
+      "passed": true
+    },
+    {
+      "check": "unique raw parent subtest P10: failed restoration observation withdraws all affected support under ownership",
+      "passed": true
+    },
+    {
+      "check": "actual raw parent PASS case P11: recovery stops when predecessor expires during the first restored Moon effect",
+      "passed": true
+    },
+    {
+      "check": "unique raw parent subtest P11: recovery stops when predecessor expires during the first restored Moon effect",
+      "passed": true
+    },
+    {
+      "check": "actual raw parent PASS case P12: stale entry operations and successor reentry cannot revoke the active successor",
+      "passed": true
+    },
+    {
+      "check": "unique raw parent subtest P12: stale entry operations and successor reentry cannot revoke the active successor",
+      "passed": true
+    },
+    {
+      "check": "actual raw parent PASS case P13: private predecessor cleanup retries without reopening shared admission or replaying visible work",
+      "passed": true
+    },
+    {
+      "check": "unique raw parent subtest P13: private predecessor cleanup retries without reopening shared admission or replaying visible work",
+      "passed": true
+    },
+    {
+      "check": "actual raw parent PASS case P14: owned withdrawal rejects thenables and can retry after the bad callback is removed by its own state",
+      "passed": true
+    },
+    {
+      "check": "unique raw parent subtest P14: owned withdrawal rejects thenables and can retry after the bad callback is removed by its own state",
+      "passed": true
+    },
+    {
+      "check": "actual raw parent PASS case P15: cancelling a prepared replacement does not revoke its completed predecessor",
+      "passed": true
+    },
+    {
+      "check": "unique raw parent subtest P15: cancelling a prepared replacement does not revoke its completed predecessor",
+      "passed": true
+    },
+    {
+      "check": "actual raw parent PASS case P16: a thenable restore effect is never converted into successful recovery",
+      "passed": true
+    },
+    {
+      "check": "unique raw parent subtest P16: a thenable restore effect is never converted into successful recovery",
+      "passed": true
+    },
+    {
+      "check": "actual raw parent PASS case P17: native fallback rejects equal-geometry photo/cloud replacements and destination reparenting",
+      "passed": true
+    },
+    {
+      "check": "unique raw parent subtest P17: native fallback rejects equal-geometry photo/cloud replacements and destination reparenting",
+      "passed": true
+    },
+    {
+      "check": "actual raw parent PASS case P18: capture cleanup retries the original private canvases after an interrupted release",
+      "passed": true
+    },
+    {
+      "check": "unique raw parent subtest P18: capture cleanup retries the original private canvases after an interrupted release",
+      "passed": true
+    },
+    {
+      "check": "actual raw parent PASS case P19: cancellation during pending decode retains the original complete display until private readiness settles",
+      "passed": true
+    },
+    {
+      "check": "unique raw parent subtest P19: cancellation during pending decode retains the original complete display until private readiness settles",
+      "passed": true
+    },
+    {
+      "check": "actual raw parent PASS case P20: cancellation reentry during a visible effect stops later effects and recovers the original predecessor",
+      "passed": true
+    },
+    {
+      "check": "unique raw parent subtest P20: cancellation reentry during a visible effect stops later effects and recovers the original predecessor",
+      "passed": true
+    },
+    {
+      "check": "actual raw parent PASS case P21: cleanup refuses transferred private canvas custody before changing any dimensions",
+      "passed": true
+    },
+    {
+      "check": "unique raw parent subtest P21: cleanup refuses transferred private canvas custody before changing any dimensions",
+      "passed": true
+    },
+    {
+      "check": "actual raw parent PASS case P22: failed preparation retains an explicit retry for a failed private release",
+      "passed": true
+    },
+    {
+      "check": "unique raw parent subtest P22: failed preparation retains an explicit retry for a failed private release",
+      "passed": true
+    },
+    {
+      "check": "actual raw parent PASS case P23: selected-field observations spend the caller original clock before its final eligibility decision",
+      "passed": true
+    },
+    {
+      "check": "unique raw parent subtest P23: selected-field observations spend the caller original clock before its final eligibility decision",
+      "passed": true
+    },
+    {
+      "check": "actual raw parent PASS case P24: withdrawal reentry during recovery prevents later restoration effects",
+      "passed": true
+    },
+    {
+      "check": "unique raw parent subtest P24: withdrawal reentry during recovery prevents later restoration effects",
+      "passed": true
+    },
+    {
+      "check": "actual raw parent PASS case P25: prepared Moon bounds enter old/new recovery support without a host remeasurement",
+      "passed": true
+    },
+    {
+      "check": "unique raw parent subtest P25: prepared Moon bounds enter old/new recovery support without a host remeasurement",
+      "passed": true
+    },
+    {
+      "check": "new parent test executed exactly once in argv tests/real-sky/native-parent-publisher-adjacent.test.mjs",
+      "passed": true
+    },
+    {
+      "check": "actual raw parent PASS case B01 new disposed admission observation must not admit two stages and orphan one capture on reentry",
+      "passed": true
+    },
+    {
+      "check": "unique raw parent subtest B01 new disposed admission observation must not admit two stages and orphan one capture on reentry",
+      "passed": true
+    },
+    {
+      "check": "actual raw parent PASS case B02 each late constructor acquisition failure releases only its failed provisional claim",
+      "passed": true
+    },
+    {
+      "check": "unique raw parent subtest B02 each late constructor acquisition failure releases only its failed provisional claim",
+      "passed": true
+    },
+    {
+      "check": "actual raw parent PASS case B03 failed outer acquisition cannot erase a different publisher acquired during that getter",
+      "passed": true
+    },
+    {
+      "check": "unique raw parent subtest B03 failed outer acquisition cannot erase a different publisher acquired during that getter",
+      "passed": true
+    },
+    {
+      "check": "actual raw parent PASS case B04 rejected alias cannot read any publisher getter or change the foreign completed owner",
+      "passed": true
+    },
+    {
+      "check": "unique raw parent subtest B04 rejected alias cannot read any publisher getter or change the foreign completed owner",
+      "passed": true
+    },
+    {
+      "check": "actual raw parent PASS case B05 repeated disposed-constructor refusal does not become a false permanent owned claim",
+      "passed": true
+    },
+    {
+      "check": "unique raw parent subtest B05 repeated disposed-constructor refusal does not become a false permanent owned claim",
+      "passed": true
+    },
+    {
+      "check": "actual raw parent PASS case B06 distinct publisher pending-cancel retry preserves a foreign completed receipt and its capture",
+      "passed": true
+    },
+    {
+      "check": "unique raw parent subtest B06 distinct publisher pending-cancel retry preserves a foreign completed receipt and its capture",
+      "passed": true
+    },
+    {
+      "check": "actual raw parent PASS case B07 successful reentrant disposed-state acquisition retains its one owner for normal operation",
+      "passed": true
+    },
+    {
+      "check": "unique raw parent subtest B07 successful reentrant disposed-state acquisition retains its one owner for normal operation",
+      "passed": true
+    },
+    {
+      "check": "new parent test executed exactly once in argv tests/real-sky/native-parent-recovery-adjacent.test.mjs",
+      "passed": true
+    },
+    {
+      "check": "actual raw parent PASS case Q01 retirement method acquisition reentry cannot activate an aborted candidate",
+      "passed": true
+    },
+    {
+      "check": "unique raw parent subtest Q01 retirement method acquisition reentry cannot activate an aborted candidate",
+      "passed": true
+    },
+    {
+      "check": "actual raw parent PASS case Q02 late readiness after owned withdrawal cannot revoke or release the successor",
+      "passed": true
+    },
+    {
+      "check": "unique raw parent subtest Q02 late readiness after owned withdrawal cannot revoke or release the successor",
+      "passed": true
+    },
+    {
+      "check": "actual raw parent PASS case Q03 failed private image cancellation retains reservation and does not replay visible withdrawal",
+      "passed": true
+    },
+    {
+      "check": "unique raw parent subtest Q03 failed private image cancellation retains reservation and does not replay visible withdrawal",
+      "passed": true
+    },
+    {
+      "check": "actual raw parent PASS case Q04 malformed prepared Moon bounds and failed capture release keep shared admission closed",
+      "passed": true
+    },
+    {
+      "check": "unique raw parent subtest Q04 malformed prepared Moon bounds and failed capture release keep shared admission closed",
+      "passed": true
+    },
+    {
+      "check": "actual raw parent PASS case Q05 stale exact withdrawal handles cannot clear the completed successor",
+      "passed": true
+    },
+    {
+      "check": "unique raw parent subtest Q05 stale exact withdrawal handles cannot clear the completed successor",
+      "passed": true
+    },
+    {
+      "check": "new parent test executed exactly once in argv tests/real-sky/native-parent-reviewer-boundaries.test.mjs",
+      "passed": true
+    },
+    {
+      "check": "actual raw parent PASS case C01 disposal completed inside its observation refuses input and preserves permanent ownership",
+      "passed": true
+    },
+    {
+      "check": "unique raw parent subtest C01 disposal completed inside its observation refuses input and preserves permanent ownership",
+      "passed": true
+    },
+    {
+      "check": "actual raw parent PASS case C02 getter exception preserves a foreign commit reservation while clearing only its own reading guard",
+      "passed": true
+    },
+    {
+      "check": "unique raw parent subtest C02 getter exception preserves a foreign commit reservation while clearing only its own reading guard",
+      "passed": true
+    },
+    {
+      "check": "actual raw parent PASS case C03 recursive busy and nested stage remain guarded when the final publisher observation then throws",
+      "passed": true
+    },
+    {
+      "check": "unique raw parent subtest C03 recursive busy and nested stage remain guarded when the final publisher observation then throws",
+      "passed": true
+    },
+    {
+      "check": "complete seven-file fifty-nine-case parent increment",
+      "passed": true
+    },
+    {
+      "check": "prior bb13 seal unchanged",
+      "passed": true
+    },
+    {
+      "check": "prior bb13 report unchanged",
+      "passed": true
+    }
+  ],
+  "noProjectCodeExecution": true,
+  "noCanonicalMutation": true,
+  "noNetworkFromReceiverProgram": true,
+  "noNewNativeOrAcceptanceClaim": true
+}

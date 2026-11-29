@@ -1,0 +1,2279 @@
+{
+  "commit": "bb13ad870ae2a8d2fee38d94620783f265171e99",
+  "tree": "bbf39d18cae8399c8813636f4f026910e3c03674",
+  "runId": 46253024035,
+  "runAttempt": 1,
+  "literalSourceVerdict": "PASS_WITH_DECLARED_FAILURES (10)",
+  "rows": [
+    {
+      "ordinal": 1,
+      "name": "native-runner-contract",
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_native_regression_runner.py",
+        "-v"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "unittest",
+      "counts": {
+        "tests": 46
+      },
+      "seconds": 1.867904780999993,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/native-runner-contract.log",
+      "rawLogSha256": "6a762aba9633797448d0ec81c5fbbd8a30cd36aed2791c2a08381f8d8fbb4f0f"
+    },
+    {
+      "ordinal": 2,
+      "name": "native-test-glob",
+      "argv": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "--test-concurrency=1",
+        "tests/builder-preview-publication-mutations.test.cjs",
+        "tests/builder-preview-publication.test.cjs",
+        "tests/builder-reverse-admission-mutations.test.cjs",
+        "tests/builder-reverse-admission.test.cjs",
+        "tests/cache-retention.test.cjs",
+        "tests/config-effects-mutations.test.cjs",
+        "tests/config-effects-state.test.cjs",
+        "tests/hotfix-prayer-weather.test.cjs",
+        "tests/location-admission-mutations.test.cjs",
+        "tests/location-admission-outcomes.test.cjs",
+        "tests/moon-fixture-anchors.test.cjs",
+        "tests/native-appearance-currentness.test.cjs",
+        "tests/prayer-next-event-state.test.cjs",
+        "tests/prayer-presentation-residuals.test.cjs",
+        "tests/r0002-admission.test.cjs",
+        "tests/r0003-ownership.test.cjs",
+        "tests/r0004-boot-day.test.cjs",
+        "tests/r0004-currentness-controls.test.cjs",
+        "tests/r0005-adoption.test.cjs",
+        "tests/r0005-day-return.test.cjs",
+        "tests/r0006-recovery.test.cjs",
+        "tests/r0007-async-observation.test.cjs",
+        "tests/r0007-font-gate.test.cjs",
+        "tests/r0007-font-use.test.cjs",
+        "tests/r0007-recovery-precondition.test.cjs",
+        "tests/r000a-markers.test.cjs",
+        "tests/r000b-remaining.test.cjs",
+        "tests/r000c-weather.test.cjs",
+        "tests/r000d-weather.test.cjs",
+        "tests/r0017-adapters.test.cjs",
+        "tests/r0018-prayer-row-status.test.cjs",
+        "tests/r0024-cloud-expiry.test.cjs",
+        "tests/r0024-information.test.cjs",
+        "tests/r0024-particle-origin.test.cjs",
+        "tests/r0024-response-zone.test.cjs",
+        "tests/r0024-weather.test.cjs",
+        "tests/r0028-closure-index.test.cjs",
+        "tests/r002b-pages-payload.test.cjs",
+        "tests/r002f-a2-cloud-optics.test.cjs",
+        "tests/r002f-a2-lifecycle.test.cjs",
+        "tests/r0030-reset-authority-mutations.test.cjs",
+        "tests/r0030-reset-authority.test.cjs",
+        "tests/r0033-isolation-wiring.test.cjs",
+        "tests/r0033-isolation.test.cjs",
+        "tests/r0033-lunar-surface-gate.test.cjs",
+        "tests/r0033-moonlight-gate-controls.test.cjs",
+        "tests/r0036-acquisition-flags.test.cjs",
+        "tests/r0036-diagnostic-purity.test.cjs",
+        "tests/r0036-outcome-records.test.cjs",
+        "tests/r0036-v1-isolation.test.cjs",
+        "tests/r0038-f1-worker-dispose-inflight.test.cjs",
+        "tests/r0038-f12-moon-lightkey-reset.test.cjs",
+        "tests/r003a-cloud-wind-truth.test.cjs",
+        "tests/r003a-docs-truth.test.cjs",
+        "tests/r0041-presenter-census.test.cjs",
+        "tests/r0041-preview-clear.test.cjs",
+        "tests/radar-acquisition-scope.test.cjs",
+        "tests/render-liveness-containment.test.cjs",
+        "tests/site-elevation-binding.test.cjs",
+        "tests/timezone-authority-state.test.cjs",
+        "tests/v1_limitations.test.cjs",
+        "tests/weather-effects-contract.test.cjs",
+        "tests/weather-no-timetable-handoff.test.cjs",
+        "tests/weather-no-timetable-withdrawal.test.cjs",
+        "tests/weather-preview-range.test.cjs",
+        "tests/weather-renewal-miss.test.cjs",
+        "tests/weather-renewal-mutations.test.cjs",
+        "tests/weather-renewal-state.test.cjs",
+        "tests/weather-retry-clock-mutations.test.cjs",
+        "tests/weather-retry-clock-state.test.cjs",
+        "tests/weather-withdrawal-authority.test.cjs",
+        "tests/weather-withdrawal-mutations.test.cjs"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS_WITH_DECLARED_FAILURES",
+      "protocol": "tap",
+      "counts": {
+        "tests": 1600,
+        "pass": 1596,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 4
+      },
+      "seconds": 251.743284087,
+      "boundSeconds": 600,
+      "declared": [
+        "R28-L01",
+        "R28-L02",
+        "R28-L03",
+        "R28-L04"
+      ],
+      "rawLog": "expanded/suites/suites/runner/native-test-glob.log",
+      "rawLogSha256": "dbabb00c52a14076db94f79d7d5b03968419efdc568ce781755c723141a4770a"
+    },
+    {
+      "ordinal": 3,
+      "name": "r0001-date-sinks",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0001-date-sinks.cjs"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "json-results",
+      "counts": {
+        "passCases": 13,
+        "failCases": 0
+      },
+      "seconds": 0.6157458199999724,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/r0001-date-sinks.log",
+      "rawLogSha256": "98ccce8761b06562cd1f226600b4b69a37caf1a93388f0835ee7e43254a726dd"
+    },
+    {
+      "ordinal": 4,
+      "name": "r0007-countdown",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0007-countdown.cjs"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "tap",
+      "counts": {
+        "tests": 23,
+        "pass": 23,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "seconds": 1.2170317449999857,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/r0007-countdown.log",
+      "rawLogSha256": "e066600440684393a238a19b03cf93d42ee53ec68bb9563fbe03fb5191804ce4"
+    },
+    {
+      "ordinal": 5,
+      "name": "r0008-timezone",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0008-timezone.cjs"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "tap",
+      "counts": {
+        "tests": 37,
+        "pass": 37,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "seconds": 1.1667813429999683,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/r0008-timezone.log",
+      "rawLogSha256": "d0b0e689d0ab7f0bd3ef961e6c3de359c48cf7d1b21eebfd5b03a2a679f4192f"
+    },
+    {
+      "ordinal": 6,
+      "name": "r0009-date-selection",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0009-date-selection.cjs"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "json-results",
+      "counts": {
+        "passCases": 22,
+        "failCases": 0
+      },
+      "seconds": 1.3174965520000228,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/r0009-date-selection.log",
+      "rawLogSha256": "2461e0faaab01e57e60bbe8f24531953371b9b7cfec4df37881d2daac7008747"
+    },
+    {
+      "ordinal": 7,
+      "name": "r000f-intent",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r000f-intent.cjs"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "json-summary",
+      "counts": {
+        "passLines": 21,
+        "failLines": 0
+      },
+      "seconds": 0.31498109199998225,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/r000f-intent.log",
+      "rawLogSha256": "232c7be318d2a16bd15af7b7970c8c62db6c1b066b8556f54db3b75f3407a694"
+    },
+    {
+      "ordinal": 8,
+      "name": "r000f-reset",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r000f-reset.cjs"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "json-summary",
+      "counts": {
+        "passLines": 9,
+        "failLines": 0
+      },
+      "seconds": 0.2149845669999877,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/r000f-reset.log",
+      "rawLogSha256": "50dcc2072016aa0b2956816c94d8a150d0d5f50e7b0ea21408bcba119980782e"
+    },
+    {
+      "ordinal": 9,
+      "name": "r0010-preferences",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0010-preferences.cjs"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "json-summary",
+      "counts": {
+        "passLines": 9,
+        "failLines": 0
+      },
+      "seconds": 0.9667701619999889,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/r0010-preferences.log",
+      "rawLogSha256": "7389692ffe29d5728c210e697d937578b976a2287e6ed89b682f7dd07afe125f"
+    },
+    {
+      "ordinal": 10,
+      "name": "r0011-storage",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0011-storage.cjs"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "json-summary",
+      "counts": {
+        "passLines": 18,
+        "failLines": 0
+      },
+      "seconds": 0.46528301299997565,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/r0011-storage.log",
+      "rawLogSha256": "f22524a6607f3f87f0a9946e03f59202ce9981f53521097055eae000aa59850c"
+    },
+    {
+      "ordinal": 11,
+      "name": "r0012-clipboard",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0012-clipboard.cjs"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "json-summary",
+      "counts": {
+        "passLines": 11,
+        "failLines": 0
+      },
+      "seconds": 0.11431447100000014,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/r0012-clipboard.log",
+      "rawLogSha256": "9227725ae92832e5f69fb516b8bfe228fd7153e05cf0fa2b6e9980fdaeda9499"
+    },
+    {
+      "ordinal": 12,
+      "name": "r0012-effects",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0012-effects.cjs"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "json-summary",
+      "counts": {
+        "passLines": 3,
+        "failLines": 0
+      },
+      "seconds": 0.06414329299997235,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/r0012-effects.log",
+      "rawLogSha256": "f9fdcd320d50c216146817ad5a95154cdb3e6c774ff8ecb1fb1684772a1e7e40"
+    },
+    {
+      "ordinal": 13,
+      "name": "r0017-cloud-visibility",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0017-cloud-visibility.cjs"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "json-results",
+      "counts": {
+        "passCases": 39,
+        "failCases": 0
+      },
+      "seconds": 0.114229024999986,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/r0017-cloud-visibility.log",
+      "rawLogSha256": "89bd806faba9e1720782a2d9f63284e79c06758dd8d0ffe60e731fce149ab775"
+    },
+    {
+      "ordinal": 14,
+      "name": "r0017-contract",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0017-contract.cjs"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "json-results",
+      "counts": {
+        "passCases": 35,
+        "failCases": 0
+      },
+      "seconds": 0.11435875800003714,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/r0017-contract.log",
+      "rawLogSha256": "c8d7eef7ad2f7ac61bd5aa2821836fae0db32f07ac5aea0b6348212b68382024"
+    },
+    {
+      "ordinal": 15,
+      "name": "r0017-transport",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0017-transport.cjs"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "json-results",
+      "counts": {
+        "passCases": 32,
+        "failCases": 0
+      },
+      "seconds": 0.5657764520000228,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/r0017-transport.log",
+      "rawLogSha256": "fc779b68f60558a736dcabb52a5db5a460b2bda5842d3a2e067fdb7213838c76"
+    },
+    {
+      "ordinal": 16,
+      "name": "r0017-weather",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0017-weather.cjs"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "json-results",
+      "counts": {
+        "passCases": 6,
+        "failCases": 0
+      },
+      "seconds": 4.227826342000014,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/r0017-weather.log",
+      "rawLogSha256": "cb7ef1850cb546bda7689cceb7fbc3c7d0fa22e15cc3a5faa9ca1a4d24500f16"
+    },
+    {
+      "ordinal": 17,
+      "name": "r0018-appearance",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0018-appearance.cjs"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "json-results",
+      "counts": {
+        "passCases": 17,
+        "failCases": 0
+      },
+      "seconds": 0.46542930399999705,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/r0018-appearance.log",
+      "rawLogSha256": "1dd28382672d8bb11132d80c233cef8de0704040154a689cb937259d9afb5e51"
+    },
+    {
+      "ordinal": 18,
+      "name": "r0018-timetable-contrast",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0018-timetable-contrast.cjs"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "json-results",
+      "counts": {
+        "passCases": 11,
+        "failCases": 0
+      },
+      "seconds": 0.06397336999998515,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/r0018-timetable-contrast.log",
+      "rawLogSha256": "650638d39a5f1398afd91b10edd0ab8d04c708a206e1ce3cdc6e8e1daa2a0b60"
+    },
+    {
+      "ordinal": 19,
+      "name": "r0019-date-disclosure",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0019-date-disclosure.cjs"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "json-results",
+      "counts": {
+        "passCases": 16,
+        "failCases": 0
+      },
+      "seconds": 1.1168727200000035,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/r0019-date-disclosure.log",
+      "rawLogSha256": "2651b1da9418598b15521eba195fbca19e247fb2dfe4e1f21bb3d82514b93ab8"
+    },
+    {
+      "ordinal": 20,
+      "name": "r001a-radio",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r001a-radio.cjs"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "json-summary",
+      "counts": {
+        "passLines": 8,
+        "failLines": 0
+      },
+      "seconds": 0.06416680700004918,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/r001a-radio.log",
+      "rawLogSha256": "62ce2fc8bdd15fb1bb9aba87b6e391b559e99573bb54ea44f77b84563c48cddd"
+    },
+    {
+      "ordinal": 21,
+      "name": "r001d-lifecycle",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r001d-lifecycle.cjs"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "json-summary",
+      "counts": {
+        "passLines": 11,
+        "failLines": 0
+      },
+      "seconds": 0.9167037070000106,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/r001d-lifecycle.log",
+      "rawLogSha256": "ff1616216cdb9d6e164e3e1b06af7d7ee25ee1f9bad118d9b1232a51db355fed"
+    },
+    {
+      "ordinal": 22,
+      "name": "r001f-deadline",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r001f-deadline.cjs"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "json-summary",
+      "counts": {
+        "passLines": 13,
+        "failLines": 0
+      },
+      "seconds": 0.16468209200002093,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/r001f-deadline.log",
+      "rawLogSha256": "68a6d84395955dfe19c584538d79bb261a3f118acefeea2c1225a5ae7277cf3a"
+    },
+    {
+      "ordinal": 23,
+      "name": "r0020-clock",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0020-clock.cjs"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "tap",
+      "counts": {
+        "tests": 44,
+        "pass": 44,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "seconds": 0.6163728660000061,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/r0020-clock.log",
+      "rawLogSha256": "17065211bca60d14dead424bc2cc76da7c8520656954f995353c9471ca1f7421"
+    },
+    {
+      "ordinal": 24,
+      "name": "r0021-reveal",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0021-reveal.cjs"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "json-summary",
+      "counts": {
+        "passLines": 18,
+        "failLines": 0
+      },
+      "seconds": 2.0700819889999593,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/r0021-reveal.log",
+      "rawLogSha256": "36008e357b64d5449cc1eee1978c8452feb9bbd1fc454aa91d02a2338392cc72"
+    },
+    {
+      "ordinal": 25,
+      "name": "r0022-baseline-balance",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0022-baseline-balance.cjs"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "case-lines",
+      "counts": {
+        "passCases": 37,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "seconds": 2.4723157030000493,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/r0022-baseline-balance.log",
+      "rawLogSha256": "3385976d3fad22bb6109194e064814e0230314badc876a037a7da833b365016f"
+    },
+    {
+      "ordinal": 26,
+      "name": "r0022-lunar-consumers",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0022-lunar-consumers.cjs",
+        "--cp8-snapshot-only"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS_WITH_DECLARED_FAILURES",
+      "protocol": "json-summary",
+      "counts": {
+        "passLines": 24,
+        "failLines": 0
+      },
+      "seconds": 2.2206129120000355,
+      "boundSeconds": 180,
+      "declared": [
+        "R28-L08",
+        "R28-L09"
+      ],
+      "rawLog": "expanded/suites/suites/runner/r0022-lunar-consumers.log",
+      "rawLogSha256": "36c70ac8d298aacf129071fdfbdbfa88bd3e0197dd3e7f266e74d18aa41b16be"
+    },
+    {
+      "ordinal": 27,
+      "name": "r0023-metadata",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0023-metadata.cjs"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "json-summary",
+      "counts": {
+        "passLines": 31,
+        "failLines": 0
+      },
+      "seconds": 1.268391381000015,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/r0023-metadata.log",
+      "rawLogSha256": "51251f5258ba60ffba7f8c6914e9c3741d87ed1649289dcca2c9e41091159c1f"
+    },
+    {
+      "ordinal": 28,
+      "name": "r0025-continuity",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0025-continuity.cjs"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "json-summary",
+      "counts": {
+        "passLines": 9,
+        "failLines": 0
+      },
+      "seconds": 1.0669912870000076,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/r0025-continuity.log",
+      "rawLogSha256": "9ab0fd6c280301095dde71a59ec33a1928f676adc19ef1a47fa83aad5681ca7b"
+    },
+    {
+      "ordinal": 29,
+      "name": "r0025-lifecycle",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0025-lifecycle.cjs"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "json-summary",
+      "counts": {
+        "passLines": 16,
+        "failLines": 0
+      },
+      "seconds": 1.5686154379999948,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/r0025-lifecycle.log",
+      "rawLogSha256": "ee246e912503457612791245cf71267abf9fd4bfaf5faf8f8bcc34b392cd0183"
+    },
+    {
+      "ordinal": 30,
+      "name": "native-test-glob-mjs",
+      "argv": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "--test-concurrency=1",
+        "tests/r000b-sky-withdrawal.test.mjs",
+        "tests/r0022-paint-cost.test.mjs"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "tap",
+      "counts": {
+        "tests": 19,
+        "pass": 19,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "seconds": 0.16441280300000471,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/native-test-glob-mjs.log",
+      "rawLogSha256": "a261e4ab47660d3dc7b728ab7ead07c30b089bc20a43edc1bf967bfb5bb14d4d"
+    },
+    {
+      "ordinal": 31,
+      "name": "r0009-date-mutations",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0009-date-mutations.cjs",
+        "index.html",
+        "/home/runner/work/_temp/gate/suites/runner/tmp/r0009-date-mutations"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "json-results",
+      "counts": {
+        "passCases": 10,
+        "failCases": 0
+      },
+      "seconds": 11.799082932000033,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/r0009-date-mutations.log",
+      "rawLogSha256": "d839f4670431e23f7fb37f77da58ab6333223de7049a11c64662370d33a82367"
+    },
+    {
+      "ordinal": 32,
+      "name": "r000f-mutations",
+      "argv": [
+        "node",
+        "tests/r000f-mutations.cjs"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "case-lines",
+      "counts": {
+        "passCases": 7,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "seconds": 2.071333600999992,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/r000f-mutations.log",
+      "rawLogSha256": "235fafac6f6d36b919e64fd009eeae57908b94a30e5591dd1c8087aac1b7d167"
+    },
+    {
+      "ordinal": 33,
+      "name": "r000f-reset-mutations",
+      "argv": [
+        "node",
+        "tests/r000f-reset-mutations.cjs"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "case-lines",
+      "counts": {
+        "passCases": 3,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "seconds": 0.5657571959999927,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/r000f-reset-mutations.log",
+      "rawLogSha256": "11b47031fcc5d71ad9b5e84c7d4d679f8a6a5b43456be699a54b5ac4cd95bdcc"
+    },
+    {
+      "ordinal": 34,
+      "name": "r0010-mutations",
+      "argv": [
+        "node",
+        "tests/r0010-mutations.cjs"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "case-lines",
+      "counts": {
+        "passCases": 2,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "seconds": 1.2175617350000039,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/r0010-mutations.log",
+      "rawLogSha256": "f83fedb1a0394aa570d5f20bd823c5e46c1eafa3128655146b8b8ebcbb2e9cb1"
+    },
+    {
+      "ordinal": 35,
+      "name": "r0036-mutations",
+      "argv": [
+        "node",
+        "tests/r0036-mutations.cjs",
+        "--work",
+        "/home/runner/work/_temp/gate/suites/runner/tmp/r0036-mutations"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "json-results",
+      "counts": {
+        "passCases": 28,
+        "failCases": 0
+      },
+      "seconds": 31.203110208999988,
+      "boundSeconds": 600,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/r0036-mutations.log",
+      "rawLogSha256": "a3559d1d0a9942c60eb44af904255f3bff05c533d881c9ad6c636648bae5cc2d"
+    },
+    {
+      "ordinal": 36,
+      "name": "r0011-mutations",
+      "argv": [
+        "node",
+        "tests/r0011-mutations.cjs"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "case-lines",
+      "counts": {
+        "passCases": 7,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "seconds": 3.3234677749999832,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/r0011-mutations.log",
+      "rawLogSha256": "1f4eaf97799c43738dceeeb28b7d3df09bf87800588beb2a29cc53cec209b79c"
+    },
+    {
+      "ordinal": 37,
+      "name": "r0012-effects-mutations",
+      "argv": [
+        "node",
+        "tests/r0012-effects-mutations.cjs"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "case-lines",
+      "counts": {
+        "passCases": 1,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "seconds": 0.11462864200001377,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/r0012-effects-mutations.log",
+      "rawLogSha256": "d05dfd9bc77cdd42b02167e82c4fed789ff9ef04481c4cb5e1f352cab29f045e"
+    },
+    {
+      "ordinal": 38,
+      "name": "r0012-mutations",
+      "argv": [
+        "node",
+        "tests/r0012-mutations.cjs"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "case-lines",
+      "counts": {
+        "passCases": 3,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "seconds": 0.2647375489999604,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/r0012-mutations.log",
+      "rawLogSha256": "f748f04fb750479677e52669486a89cc6a1f0354852924929493b2fa883d7558"
+    },
+    {
+      "ordinal": 39,
+      "name": "r0018-appearance-mutations",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0018-appearance-mutations.cjs"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "json-results",
+      "counts": {
+        "passCases": 6,
+        "failCases": 0
+      },
+      "seconds": 0.3149139390000073,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/r0018-appearance-mutations.log",
+      "rawLogSha256": "fdf7b649ef192413cac55fd4342f5bfae014b43ec1f62e51ff0c2ba613d4e6df"
+    },
+    {
+      "ordinal": 40,
+      "name": "r001a-mutations",
+      "argv": [
+        "node",
+        "tests/r001a-mutations.cjs"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "case-lines",
+      "counts": {
+        "passCases": 2,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "seconds": 0.16449116299997968,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/r001a-mutations.log",
+      "rawLogSha256": "4ca7b47d0406d4efd44a1a1b6d60e7065cc59a3ced1dccc12c224c71ad14d728"
+    },
+    {
+      "ordinal": 41,
+      "name": "r001d-diagnostics",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r001d-diagnostics.cjs",
+        "index.html"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "json-summary",
+      "counts": {
+        "passLines": 21,
+        "failLines": 0
+      },
+      "seconds": 2.270469115000026,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/r001d-diagnostics.log",
+      "rawLogSha256": "083c73d1427820ddf177d89e625edae98684bef7550ec1eed7ace0f51ef3408f"
+    },
+    {
+      "ordinal": 42,
+      "name": "r001d-mutations",
+      "argv": [
+        "node",
+        "tests/r001d-mutations.cjs"
+      ],
+      "executionState": "exited",
+      "exitCode": 1,
+      "status": "PASS_WITH_DECLARED_FAILURES",
+      "protocol": "case-lines",
+      "counts": {
+        "passCases": 6,
+        "failCases": 1,
+        "notExecutedCases": 0
+      },
+      "seconds": 1.067337426999984,
+      "boundSeconds": 180,
+      "declared": [
+        "R28-L10"
+      ],
+      "rawLog": "expanded/suites/suites/runner/r001d-mutations.log",
+      "rawLogSha256": "87dea3afe81cf2c003fa2170a33a09b508d9ff7163f0d73321f8c7405937393a"
+    },
+    {
+      "ordinal": 43,
+      "name": "r001f-mutations",
+      "argv": [
+        "node",
+        "tests/r001f-mutations.cjs"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "case-lines",
+      "counts": {
+        "passCases": 2,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "seconds": 0.31504200299997365,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/r001f-mutations.log",
+      "rawLogSha256": "ee7b48bd86505ef8a44ae3dc7a6c28dcc745744ed91a2bdf1a9a38c5d58e82aa"
+    },
+    {
+      "ordinal": 44,
+      "name": "r0022-native-navigation",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0022-native-navigation.cjs"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "json-summary",
+      "counts": {
+        "passLines": 2,
+        "failLines": 0
+      },
+      "seconds": 0.7659198610000431,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/r0022-native-navigation.log",
+      "rawLogSha256": "b8d43e6f1e93ae02ca4416c89828e3839b58893078f55ba26b2c6a3a6fc3fc33"
+    },
+    {
+      "ordinal": 45,
+      "name": "r0023-mutations",
+      "argv": [
+        "node",
+        "tests/r0023-mutations.cjs"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "case-lines",
+      "counts": {
+        "passCases": 5,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "seconds": 5.730380756999978,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/r0023-mutations.log",
+      "rawLogSha256": "b65a12b57263bb7e4fe8e29d7cb596ea5040d902a6eff286352efc5cd1c88020"
+    },
+    {
+      "ordinal": 46,
+      "name": "r0025-mutations",
+      "argv": [
+        "node",
+        "tests/r0025-mutations.cjs",
+        "--output-dir=/home/runner/work/_temp/gate/suites/runner/tmp/r0025-mutations/out"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "case-lines",
+      "counts": {
+        "passCases": 12,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "seconds": 24.183600615000046,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/r0025-mutations.log",
+      "rawLogSha256": "1db2d72b7d3f07a8180293d2ab56a4b505abe3a2c68ba9b30a1a9363b5b5d1a8"
+    },
+    {
+      "ordinal": 47,
+      "name": "rlgwo-docs-contract",
+      "argv": [
+        "node",
+        "tests/rlgwo-docs-contract.cjs"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "json-lines",
+      "counts": {
+        "passCases": 71,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "seconds": 0.2145695400000136,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/rlgwo-docs-contract.log",
+      "rawLogSha256": "afe55a9a17b28e4001b214ec52a322484bf20902d14ef185dd5e3dca03d8dffd"
+    },
+    {
+      "ordinal": 48,
+      "name": "v1_storage",
+      "argv": [
+        "node",
+        "tests/v1_storage.cjs"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "case-lines",
+      "counts": {
+        "passCases": 10,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "seconds": 0.03219814400000587,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/v1_storage.log",
+      "rawLogSha256": "31b0e3be9a6fdb5c28a57b0d9e987a4ea419f095c3845815928ebfc10f654348"
+    },
+    {
+      "ordinal": 49,
+      "name": "r0022-lunar-consumers-direct",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0022-lunar-consumers.cjs"
+      ],
+      "executionState": "exited",
+      "exitCode": 1,
+      "status": "PASS_WITH_DECLARED_FAILURES",
+      "protocol": "json-summary",
+      "counts": {
+        "passLines": 24,
+        "failLines": 2
+      },
+      "seconds": 2.3711011350000035,
+      "boundSeconds": 180,
+      "declared": [
+        "R28-L15",
+        "R28-L16"
+      ],
+      "rawLog": "expanded/suites/suites/runner/r0022-lunar-consumers-direct.log",
+      "rawLogSha256": "cb4f33f2e07b3154de33cf880902bb421666ce37bf16efd9416d4066b2493d52"
+    },
+    {
+      "ordinal": 50,
+      "name": "tools-qa-r0021-native-sanitize",
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python",
+        "tools/qa/test_run_r0021_native_sanitize.py"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "case-lines",
+      "counts": {
+        "passCases": 1,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "seconds": 0.11428557400000727,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/tools-qa-r0021-native-sanitize.log",
+      "rawLogSha256": "015ee4f62deb88ffb43b6befbe30059c397212374365da7d0624e8923acb6f43"
+    },
+    {
+      "ordinal": 51,
+      "name": "real-sky-moon-projection-cache",
+      "argv": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "tests/real-sky/moon-projection-cache.test.mjs"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "tap",
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "seconds": 3.6731330229999912,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/real-sky-moon-projection-cache.log",
+      "rawLogSha256": "c29c3201072e5eddb3380347b918657b782c0be596ac07d2d5ca48264658114c"
+    },
+    {
+      "ordinal": 52,
+      "name": "real-sky-native-lunar-boundaries",
+      "argv": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "tests/real-sky/native-lunar-boundaries.test.mjs"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "tap",
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "seconds": 1.1193285790000118,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/real-sky-native-lunar-boundaries.log",
+      "rawLogSha256": "968626d7b310b529dca8ad16a378937857f6f79c7ecf7d0610c78a13071277cb"
+    },
+    {
+      "ordinal": 53,
+      "name": "real-sky-mjs",
+      "argv": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "--test-concurrency=1",
+        "tests/real-sky/cloud-transfer.test.mjs",
+        "tests/real-sky/cp9-elevation.test.mjs",
+        "tests/real-sky/cp9-mask-performance.test.mjs",
+        "tests/real-sky/cp9-native-qa.test.mjs",
+        "tests/real-sky/cp9-ownership-age.test.mjs",
+        "tests/real-sky/cp9-page-lifecycle.test.mjs",
+        "tests/real-sky/cp9-presentation-cache.test.mjs",
+        "tests/real-sky/cp9-scintillation.test.mjs",
+        "tests/real-sky/cp9-worker-policy.test.mjs",
+        "tests/real-sky/moon-worker-fixture.test.mjs",
+        "tests/real-sky/native-assets.test.mjs",
+        "tests/real-sky/native-bootstrap.test.mjs",
+        "tests/real-sky/native-celestial-startup.test.mjs",
+        "tests/real-sky/native-cloud-snapshot.test.mjs",
+        "tests/real-sky/native-cloud-unresolved.test.mjs",
+        "tests/real-sky/native-composition.test.mjs",
+        "tests/real-sky/native-construction-ownership.test.mjs",
+        "tests/real-sky/native-contract.test.mjs",
+        "tests/real-sky/native-display-geometry-cache.test.mjs",
+        "tests/real-sky/native-encoding.test.mjs",
+        "tests/real-sky/native-engine.test.mjs",
+        "tests/real-sky/native-first-paint.test.mjs",
+        "tests/real-sky/native-geometry-census.test.mjs",
+        "tests/real-sky/native-horizon.test.mjs",
+        "tests/real-sky/native-host-composition.test.mjs",
+        "tests/real-sky/native-host-encoding.test.mjs",
+        "tests/real-sky/native-host-streams.test.mjs",
+        "tests/real-sky/native-identity-minimality.test.mjs",
+        "tests/real-sky/native-lifecycle.test.mjs",
+        "tests/real-sky/native-lunar-cache.test.mjs",
+        "tests/real-sky/native-lunar-component.test.mjs",
+        "tests/real-sky/native-lunar-display.test.mjs",
+        "tests/real-sky/native-lunar-fused.test.mjs",
+        "tests/real-sky/native-moon-admission.test.mjs",
+        "tests/real-sky/native-pinned-contrast.test.mjs",
+        "tests/real-sky/native-preservation.test.mjs",
+        "tests/real-sky/native-preview-host.test.mjs",
+        "tests/real-sky/native-preview-lifecycle.test.mjs",
+        "tests/real-sky/native-preview.test.mjs",
+        "tests/real-sky/native-publication-cloud-boundaries.test.mjs",
+        "tests/real-sky/native-publication-counterexamples.test.mjs",
+        "tests/real-sky/native-publication-reentry.test.mjs",
+        "tests/real-sky/native-publication-repair.test.mjs",
+        "tests/real-sky/native-publication-transaction.test.mjs",
+        "tests/real-sky/native-rate-availability.test.mjs",
+        "tests/real-sky/native-solar-publication.test.mjs",
+        "tests/real-sky/native-star-preview.test.mjs",
+        "tests/real-sky/native-startup-critical-path.test.mjs",
+        "tests/real-sky/native-weather-withdrawal.test.mjs",
+        "tests/real-sky/native-worker-lunar-display.test.mjs",
+        "tests/real-sky/spectral-fit-cache-generated.test.mjs",
+        "tests/real-sky/spectral-fit-cache-mutations.test.mjs",
+        "tests/real-sky/spectral-fit-cache-oracle.test.mjs",
+        "tests/real-sky/spectral-fit-cache-state.test.mjs"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "tap",
+      "counts": {
+        "tests": 630,
+        "pass": 630,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "seconds": 234.389834371,
+      "boundSeconds": 900,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/real-sky-mjs.log",
+      "rawLogSha256": "b47d1450efa89365c914ce69f9e23336f9ac1a7250c8b6597d74905e5590d3c1"
+    },
+    {
+      "ordinal": 54,
+      "name": "real-sky-cjs",
+      "argv": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "--test-concurrency=1",
+        "tests/real-sky/native-prayer-arc-samples.test.cjs",
+        "tests/real-sky/native-solar-startup.test.cjs",
+        "tests/real-sky/native-startup-handoff.test.cjs"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "tap",
+      "counts": {
+        "tests": 18,
+        "pass": 18,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "seconds": 1.1167530559999932,
+      "boundSeconds": 300,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/real-sky-cjs.log",
+      "rawLogSha256": "2b8dc8629693b3e259e52f096a0040ec2269ba2be86b34ed768769df950d2157"
+    },
+    {
+      "ordinal": 55,
+      "name": "real-sky-native-head-handoff",
+      "argv": [
+        "node",
+        "tests/real-sky/native-head-handoff.cjs"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "json-cases",
+      "counts": {
+        "passCases": 6,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "seconds": 0.06409477399995467,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/real-sky-native-head-handoff.log",
+      "rawLogSha256": "131bd5f0d00024e96a4423839f34b24fec41225a34b09bedf94f06a51384afa8"
+    },
+    {
+      "ordinal": 56,
+      "name": "moon-tests-cjs",
+      "argv": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "--test-concurrency=1",
+        "moon/tests/asset-digest.test.cjs",
+        "moon/tests/compact-codec.test.cjs",
+        "moon/tests/engine-exclusivity.test.cjs",
+        "moon/tests/host.test.cjs",
+        "moon/tests/initial.test.cjs",
+        "moon/tests/kernel.test.cjs",
+        "moon/tests/native-instance-retirement.test.cjs",
+        "moon/tests/native-lunar-factors.test.cjs",
+        "moon/tests/pool.test.cjs",
+        "moon/tests/quality.test.cjs",
+        "moon/tests/r0033-recovery.test.cjs",
+        "moon/tests/r0036-observe.test.cjs",
+        "moon/tests/r0041-calendar-fallback.test.cjs",
+        "moon/tests/r0041-census.test.cjs",
+        "moon/tests/r0041-direction.test.cjs",
+        "moon/tests/r0041-phase-disc.test.cjs",
+        "moon/tests/worker-pump.test.cjs"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "tap",
+      "counts": {
+        "tests": 256,
+        "pass": 256,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "seconds": 255.10087148599996,
+      "boundSeconds": 600,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/moon-tests-cjs.log",
+      "rawLogSha256": "af5d7d3018b317c1f19ea072770c8489d57e02d11feb60b5f21049e2d7d3cf50"
+    },
+    {
+      "ordinal": 57,
+      "name": "py-real-sky-chromium_startup_defaults_test",
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/real-sky",
+        "-p",
+        "chromium_startup_defaults_test.py",
+        "-v"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "unittest-cases",
+      "counts": {
+        "passCases": 2,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "seconds": 0.06410538300008284,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/py-real-sky-chromium_startup_defaults_test.log",
+      "rawLogSha256": "08706775344d0e47f3e512068816a5a97a6333eeb2739f90f7df74727968dff4"
+    },
+    {
+      "ordinal": 58,
+      "name": "py-real-sky-cp9_browser_runtime_test",
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/real-sky",
+        "-p",
+        "cp9_browser_runtime_test.py",
+        "-v"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "unittest-cases",
+      "counts": {
+        "passCases": 5,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "seconds": 0.11434855599998173,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/py-real-sky-cp9_browser_runtime_test.log",
+      "rawLogSha256": "36693e160506138ce9c5d07ed80ca345ba7728bd044843651094be70c3a25842"
+    },
+    {
+      "ordinal": 59,
+      "name": "py-real-sky-first_complete_scene_test",
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/real-sky",
+        "-p",
+        "first_complete_scene_test.py",
+        "-v"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "unittest-cases",
+      "counts": {
+        "passCases": 13,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "seconds": 0.06410190999997667,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/py-real-sky-first_complete_scene_test.log",
+      "rawLogSha256": "6d1ff9e623720e38f3b60a6e0bee8f30c53e5491c81748f47f3dce4f9b4e0398"
+    },
+    {
+      "ordinal": 60,
+      "name": "py-real-sky-generator_atomicity_test",
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/real-sky",
+        "-p",
+        "generator_atomicity_test.py",
+        "-v"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "unittest-cases",
+      "counts": {
+        "passCases": 12,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "seconds": 35.96498071100007,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/py-real-sky-generator_atomicity_test.log",
+      "rawLogSha256": "ed22a25ce11f118a2adb9cbc04435388d7099998195d3e22bb6383b11f3542ef"
+    },
+    {
+      "ordinal": 61,
+      "name": "py-real-sky-geography_harness_test",
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/real-sky",
+        "-p",
+        "geography_harness_test.py",
+        "-v"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "unittest-cases",
+      "counts": {
+        "passCases": 2,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "seconds": 0.06430220699985512,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/py-real-sky-geography_harness_test.log",
+      "rawLogSha256": "64b1eaabcf5b303fc29df57c9216038ca391d074ff3d050c7b7f4dd025e4917b"
+    },
+    {
+      "ordinal": 62,
+      "name": "py-real-sky-initial_source_association_test",
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/real-sky",
+        "-p",
+        "initial_source_association_test.py",
+        "-v"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "unittest-cases",
+      "counts": {
+        "passCases": 7,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "seconds": 0.11415266900007737,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/py-real-sky-initial_source_association_test.log",
+      "rawLogSha256": "4207168b106114c6f051273841d2d578a4e8212ef22f3e479fe5318f1b0bf63c"
+    },
+    {
+      "ordinal": 63,
+      "name": "py-real-sky-moon_build_guard_test",
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/real-sky",
+        "-p",
+        "moon_build_guard_test.py",
+        "-v"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "unittest-cases",
+      "counts": {
+        "passCases": 8,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "seconds": 0.16473465100011708,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/py-real-sky-moon_build_guard_test.log",
+      "rawLogSha256": "320aefcdec24beb594a550e623649757fb92e1d000df37c8a178024fde4215a8"
+    },
+    {
+      "ordinal": 64,
+      "name": "py-real-sky-moon_runtime_identity_test",
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/real-sky",
+        "-p",
+        "moon_runtime_identity_test.py",
+        "-v"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "unittest-cases",
+      "counts": {
+        "passCases": 1,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "seconds": 0.06414096899993638,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/py-real-sky-moon_runtime_identity_test.log",
+      "rawLogSha256": "dafd50ffaee72bc3222856900fce776c536fef349ede3592f40e92a738269fb5"
+    },
+    {
+      "ordinal": 65,
+      "name": "py-real-sky-native_entry_order_test",
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/real-sky",
+        "-p",
+        "native_entry_order_test.py",
+        "-v"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "unittest-cases",
+      "counts": {
+        "passCases": 1,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "seconds": 1.368261407000091,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/py-real-sky-native_entry_order_test.log",
+      "rawLogSha256": "cd86d99b33381888a6f03b1528952cb2b58fa9d33be84c89c9a34a666257add8"
+    },
+    {
+      "ordinal": 66,
+      "name": "py-real-sky-native_horizon_build_test",
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/real-sky",
+        "-p",
+        "native_horizon_build_test.py",
+        "-v"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "unittest-cases",
+      "counts": {
+        "passCases": 1,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "seconds": 0.06434525600002416,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/py-real-sky-native_horizon_build_test.log",
+      "rawLogSha256": "e4f27cce59100b7acf7ee5a91a0fcbff099cfb4d57a9f4c2829b14743de22e42"
+    },
+    {
+      "ordinal": 67,
+      "name": "py-real-sky-native_spectral_cache_build_test",
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/real-sky",
+        "-p",
+        "native_spectral_cache_build_test.py",
+        "-v"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "unittest-cases",
+      "counts": {
+        "passCases": 8,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "seconds": 0.2645772500000021,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/py-real-sky-native_spectral_cache_build_test.log",
+      "rawLogSha256": "832f8fb4a0ef3fa11eaa35d2f21f56716c119a0a061f25f6f6d49e3b94d6fd4d"
+    },
+    {
+      "ordinal": 68,
+      "name": "py-real-sky-platform_acceptance_test",
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/real-sky",
+        "-p",
+        "platform_acceptance_test.py",
+        "-v"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "unittest-cases",
+      "counts": {
+        "passCases": 11,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "seconds": 0.11429232800014688,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/py-real-sky-platform_acceptance_test.log",
+      "rawLogSha256": "13360f77fd8d23f5ecc914832f0443c9f9f2b2d3936e0e5012c3aa0196a65c1d"
+    },
+    {
+      "ordinal": 69,
+      "name": "py-moon-build",
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "moon/tests",
+        "-p",
+        "test_build.py",
+        "-v"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "unittest-cases",
+      "counts": {
+        "passCases": 2,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "seconds": 0.11443764799992096,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/py-moon-build.log",
+      "rawLogSha256": "0da7fd2892742d5f33213150c6d004ae90eee8266975c8c566e5fd11be34ca72"
+    },
+    {
+      "ordinal": 70,
+      "name": "py-test_installer_preview_normal_profile",
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_installer_preview_normal_profile.py",
+        "-v"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "unittest-cases",
+      "counts": {
+        "passCases": 11,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "seconds": 0.1644827909999549,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/py-test_installer_preview_normal_profile.log",
+      "rawLogSha256": "7b9573c302d462a5dd805d014ad2bf1999ab84d497d60c58db4dcf4ea8d8fcc1"
+    },
+    {
+      "ordinal": 71,
+      "name": "py-test_install_select_asset",
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_install_select_asset.py",
+        "-v"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "unittest-cases",
+      "counts": {
+        "passCases": 6,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "seconds": 0.11440280900001198,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/py-test_install_select_asset.log",
+      "rawLogSha256": "4f0308f6bbcc5902f4af617377578233d5780acf3a7906a403ad77905b9ea80e"
+    },
+    {
+      "ordinal": 72,
+      "name": "py-test_r0007_native_qualification",
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_r0007_native_qualification.py",
+        "-v"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "unittest-cases",
+      "counts": {
+        "passCases": 24,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "seconds": 0.3149006690000533,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/py-test_r0007_native_qualification.log",
+      "rawLogSha256": "0c68e618ae354286d0edaa2bf86644f5d425e8d182a80a7571d9da89ccaa7bd8"
+    },
+    {
+      "ordinal": 73,
+      "name": "py-test_r0007_native_request",
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_r0007_native_request.py",
+        "-v"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "unittest-cases",
+      "counts": {
+        "passCases": 24,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "seconds": 0.41497299299999213,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/py-test_r0007_native_request.log",
+      "rawLogSha256": "05d3fa89c2af88f68f8e0a01439997cbc241b9b24de18ed793906264bac8cf8e"
+    },
+    {
+      "ordinal": 74,
+      "name": "py-test_r0007_operation_timing",
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_r0007_operation_timing.py",
+        "-v"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "unittest-cases",
+      "counts": {
+        "passCases": 6,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "seconds": 0.21452645599993048,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/py-test_r0007_operation_timing.log",
+      "rawLogSha256": "33966a2727429fed576203aa641ad65b24fbd65fd5162ac1fcf4f69bd911983e"
+    },
+    {
+      "ordinal": 75,
+      "name": "py-test_r0007_public_delivery",
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_r0007_public_delivery.py",
+        "-v"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "unittest-cases",
+      "counts": {
+        "passCases": 23,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "seconds": 0.26474358100017525,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/py-test_r0007_public_delivery.log",
+      "rawLogSha256": "e095ad4baa50dc4fe484c4a2a7b45c581983244f74a8a4a83cc4935cbe6bd061"
+    },
+    {
+      "ordinal": 76,
+      "name": "py-test_r000f_native_helpers",
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_r000f_native_helpers.py",
+        "-v"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "unittest-cases",
+      "counts": {
+        "passCases": 7,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "seconds": 0.11422939399994902,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/py-test_r000f_native_helpers.log",
+      "rawLogSha256": "21dde886c891282b6de5c0ee420f492a309221ccd5756ed29822eb3abd61aa13"
+    },
+    {
+      "ordinal": 77,
+      "name": "py-test_r002a_qualification",
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_r002a_qualification.py",
+        "-v"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "unittest-cases",
+      "counts": {
+        "passCases": 54,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "seconds": 1.3667403379999996,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/py-test_r002a_qualification.log",
+      "rawLogSha256": "7d27335d732baec752b1c3c810f4a90cb2906beeac800d5ceec7d1186712978f"
+    },
+    {
+      "ordinal": 78,
+      "name": "py-test_regression_ledger",
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_regression_ledger.py",
+        "-v"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "unittest-cases",
+      "counts": {
+        "passCases": 20,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "seconds": 1.0161882989998503,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/py-test_regression_ledger.log",
+      "rawLogSha256": "8390da2af16e049b561ce596b6e43211b64c511ae411dda63385597dbdea2650"
+    },
+    {
+      "ordinal": 79,
+      "name": "py-test_solar_continuity",
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_solar_continuity.py",
+        "-v"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "unittest-cases",
+      "counts": {
+        "passCases": 6,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "seconds": 0.06412662200000341,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/py-test_solar_continuity.log",
+      "rawLogSha256": "ea3e748f0f97b97ce3d6a911bdc11138a6838f32d70e5d9586ddd59ab7bb45bb"
+    },
+    {
+      "ordinal": 80,
+      "name": "py-test_verify_v1_pages",
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_verify_v1_pages.py",
+        "-v"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "unittest-cases",
+      "counts": {
+        "passCases": 21,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "seconds": 0.6653160219998426,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/py-test_verify_v1_pages.log",
+      "rawLogSha256": "c44800f71a934727ddacd4470121614934d4184c88e4e5ff2728555daaee2a21"
+    },
+    {
+      "ordinal": 81,
+      "name": "py-r0022-paint-cost",
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python",
+        "tests/r0022-paint-cost.test.py",
+        "-v"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "unittest-cases",
+      "counts": {
+        "passCases": 32,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "seconds": 0.21471879800014904,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/py-r0022-paint-cost.log",
+      "rawLogSha256": "5aff49237a50ff96c04ec3a6e92aebe174006850f5c16a2e899ecd017e09345c"
+    },
+    {
+      "ordinal": 82,
+      "name": "py-weather-no-timetable-assembly",
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python",
+        "tests/weather-no-timetable-assembly.test.py",
+        "-v"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "unittest-cases",
+      "counts": {
+        "passCases": 9,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "seconds": 0.11434252499998365,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/py-weather-no-timetable-assembly.log",
+      "rawLogSha256": "1165c9af4469e4eaf274f7fbb5a853270eb192c5cb51579a321fdccca39bf677"
+    },
+    {
+      "ordinal": 83,
+      "name": "py-weather-no-timetable-native-oracles",
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python",
+        "tests/weather-no-timetable-native-oracles.test.py",
+        "-v"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "unittest-cases",
+      "counts": {
+        "passCases": 78,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "seconds": 8.688566472000048,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/py-weather-no-timetable-native-oracles.log",
+      "rawLogSha256": "e8bd5c85a845d0e8a2a34c9902d565526dbc0c4a71565d99f86d7b79db152dab"
+    },
+    {
+      "ordinal": 84,
+      "name": "vendor-scientific",
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python",
+        "tools/cp9/run_scientific_regressions.py",
+        "--output",
+        "/home/runner/work/_temp/gate/suites/runner/scientific"
+      ],
+      "executionState": "exited",
+      "exitCode": 1,
+      "status": "PASS_WITH_DECLARED_FAILURES",
+      "protocol": "scientific",
+      "counts": {
+        "passCases": 422,
+        "failCases": 1,
+        "notExecutedCases": 0
+      },
+      "seconds": 19.929255310999906,
+      "boundSeconds": 900,
+      "declared": [
+        "R28-L13"
+      ],
+      "rawLog": "expanded/suites/suites/runner/vendor-scientific.log",
+      "rawLogSha256": "167ae8d8263b65268d6ad344eeb00d2dfc2c1d0ea9dddbfaddb0dacd4df2cb4c"
+    },
+    {
+      "ordinal": 85,
+      "name": "real-sky-r0034-a1-aureole-lattice",
+      "argv": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "tests/real-sky/r0034-a1-aureole-lattice.test.mjs"
+      ],
+      "executionState": "exited",
+      "exitCode": 0,
+      "status": "PASS",
+      "protocol": "tap",
+      "counts": {
+        "tests": 7,
+        "pass": 7,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "seconds": 1.3192681089999496,
+      "boundSeconds": 180,
+      "declared": [],
+      "rawLog": "expanded/suites/suites/runner/real-sky-r0034-a1-aureole-lattice.log",
+      "rawLogSha256": "ef814f76bd6d7d5db074c3cc31e138819b3a2694f2db9a8b308603aa5760c07c"
+    }
+  ]
+}

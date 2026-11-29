@@ -1,0 +1,34 @@
+{
+  "schema": "a2-bridge-v2-independent-findings/1",
+  "verdict": "BLOCKED_FOR_SOURCE_ADOPTION_BRI_2",
+  "subjectManifestSha256": "c00867ad787abc35bab14ab9625404bd2287d55c8205eb16cfcf0243af7adc2c",
+  "helperSha256": "041a903f72b7913b4757e3a23286113e59314bee7ead23f548bd46e16d225c59",
+  "findings": [
+    {
+      "id": "BRI-1",
+      "status": "REPAIRED_IN_V2_SOURCE_FOR_RECEIVED_COUNTEREXAMPLE",
+      "control": "RL4",
+      "unchangedProgramSha256": "fc89d3a5f301d64ccf5e18ea1c39323c95f1b3be900cca5b2b41eef3cc917286",
+      "exactV1": {"pass": 11, "fail": 1, "exitCode": 1},
+      "V2": {"pass": 12, "fail": 0, "exitCode": 0},
+      "historicalV1FindingAndFailurePreserved": true
+    },
+    {
+      "id": "BRI-2",
+      "status": "OPEN",
+      "severity": "source-currentness-and-input-contract-defect",
+      "control": "RN2",
+      "actual": "A nonenumerable nested Proxy is traversed twice but omitted from both clones. Its second getPrototypeOf trap increments the original lifecycle epoch after the last lifecycle/job fence. current() returns true while job.native.lifecycleEpoch differs from lifecycle.epoch.",
+      "expected": "Reject the declared-unsupported proxy and refuse changed original lifecycle eligibility without new clocks, observations or jobs",
+      "evidence": ["tests/shape-adjacent.test.mjs", "runs/new-reviewer-v2/stdout.tap", "runs/new-reviewer-v2/result.json"],
+      "actualNativeOccurrenceClaimed": false,
+      "repairAppliedByReviewer": false
+    }
+  ],
+  "newReviewerControls": {"tests": 3, "pass": 2, "fail": 1, "exitCode": 1},
+  "formalAuditReceipt": false,
+  "actualGeneratedTopologyQualified": false,
+  "hostInstalledByThisReview": false,
+  "nativeQualified": false,
+  "acceptanceOrClosureClaimed": false
+}
