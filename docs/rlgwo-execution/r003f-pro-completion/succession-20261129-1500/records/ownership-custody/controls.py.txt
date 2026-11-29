@@ -1,0 +1,235 @@
+"""Finite preparation controls: no real repo mutations, candidate code, or network."""
+import argparse
+import copy
+import hashlib
+import json
+import os
+from pathlib import Path
+import shlex
+import subprocess
+import tempfile
+
+import yaml
+from render import HERE, VERIFY, render
+from bindings import (BASE, BASE_TREE, BRANCH, BUNDLE_PATH, CORE, MAX_ROWS, REF,
+                      WORKFLOW_PATH, check_tap, expected_preimage_rows, sha256,
+                      strict_json, validate)
+
+checks = []
+
+def passed(name):
+    checks.append({"name":name,"result":"PASS"})
+
+def oid(text):
+    return hashlib.sha1(text.encode()).hexdigest()
+
+def h(text):
+    return sha256(text.encode())
+
+def rejects(name, fn):
+    try:
+        fn()
+    except ValueError:
+        passed(name)
+    else:
+        raise AssertionError("expected refusal: " + name)
+
+def row(path, status="M"):
+    return dict(path=path, status=status, oldMode="100644" if status=="M" else "000000",
+                newMode="100644", oldBlob=oid("old"+path) if status=="M" else "0"*40,
+                newBlob=oid("new"+path), sha256=h("new"+path), bytes=8)
+
+rows = [row(p) for p in sorted(CORE)]
+meta = dict(schema="r003f-ownership-custody/1", branch=BRANCH, sourceRef=REF,
+            base=BASE, baseTree=BASE_TREE, source=oid("SYNTHETIC source"),
+            tree=oid("SYNTHETIC source tree"), bundleSha256=h("SYNTHETIC bundle"),
+            bundleBytes=37, rows=rows, expectedPaths=[r["path"] for r in rows],
+            expectedRowCount=len(rows), moonTests=2, moonTapSha256=h("SYNTHETIC TAP"),
+            sourceReviewSha256=h("SYNTHETIC source review"),
+            publicScopeReviewSha256=h("SYNTHETIC public review"),
+            preimages=[dict(path=r["path"],blob=r["oldBlob"],bytes=8,sha256=h("old"+r["path"]))
+                       for r in expected_preimage_rows(rows)])
+stage = dict(bundleBlob=oid("SYNTHETIC carrier"), bundleStageTree=oid("SYNTHETIC B1 tree"),
+             bundleStageGithub=oid("SYNTHETIC B1 github"))
+validate(meta)
+passed("complete synthetic metadata accepted; no final subject inferred")
+for key, value in [("source",None),("source","0"*40),("branch","main"),
+                   ("base",oid("other base")),("moonTests",0),("moonTests",True),
+                   ("moonTapSha256",None),("bundleBytes",8*1024**2+1),
+                   ("expectedRowCount",len(rows)+1),("expectedPaths",[])]:
+    rejects("refuse " + key + " mismatch", lambda k=key,v=value: validate(dict(meta,**{k:v})))
+rejects("missing review",lambda:validate({k:v for k,v in meta.items() if k!="sourceReviewSha256"}))
+rejects("duplicate JSON key",lambda:strict_json('{"a":1,"a":2}'))
+for name, update in [("workflow path",{"path":".github/workflows/qualification.yml"}),
+                     ("unrelated docs",{"path":"docs/state-contracts/R002A.md"}),
+                     ("traversal",{"path":"docs/rlgwo-execution/r003f-pro-completion/../leak.md"}),
+                     ("executable doc",{"path":"docs/rlgwo-execution/r003f-pro-completion/moon-ownership/probe.cjs"}),
+                     ("deletion",{"status":"D"}),("symlink",{"newMode":"120000"}),
+                     ("gitlink",{"newMode":"160000"}),("old executable mode",{"oldMode":"100755"})]:
+    bad=copy.deepcopy(meta)
+    bad["rows"][0].update(update)
+    rejects(name,lambda b=bad:validate(b))
+rejects("missing preimage",lambda:validate(dict(meta,preimages=[])))
+bad=copy.deepcopy(meta)
+bad["preimages"][0]["blob"]=oid("wrong old blob")
+rejects("preimage detached from actual old row",lambda:validate(bad))
+
+def with_rows(rs):
+    rs=sorted(rs,key=lambda r:r["path"])
+    return dict(meta,rows=rs,expectedPaths=[r["path"] for r in rs],expectedRowCount=len(rs))
+
+for suffix in ("tap","cjs.txt","log","stderr"):
+    validate(with_rows(rows+[row("docs/rlgwo-execution/r003f-pro-completion/firefox-b0-capture-checks/synthetic."+suffix,"A")]))
+passed("inert TAP, mutant text, log, and stderr admitted under exact evidence root")
+many=rows+[row(f"docs/rlgwo-execution/r003f-pro-completion/moon-ownership/synthetic-{i:03d}.tap","A")
+           for i in range(MAX_ROWS-len(rows))]
+validate(with_rows(many))
+passed("complete 256-row synthetic population admitted")
+rejects("257 rows refused without truncation",lambda:validate(with_rows(many+[row("docs/rlgwo-execution/r003f-pro-completion/moon-ownership/extra.tap","A")])))
+rejects("duplicate row",lambda:validate(with_rows(rows+[rows[-1]])))
+rejects("missing required transport source row",lambda:validate(with_rows([r for r in rows if not r["path"].endswith("r003f-compose-transport.test.cjs")])))
+
+tap=b"# tests 2\n# pass 2\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n"
+check_tap(tap,2)
+passed("combined TAP summary positive control")
+for name,data,want in [("wrong aggregate",tap,3),("failed test",tap.replace(b"# fail 0",b"# fail 1"),2),
+                       ("duplicate summary",tap+tap,2),("missing summary",b"",2)]:
+    rejects(name,lambda d=data,w=want:check_tap(d,w))
+
+rendered=render(meta,stage)  # Memory only: no runnable workflow/carrier is written.
+doc=yaml.load(rendered,Loader=yaml.BaseLoader)
+assert doc["on"]=={"push":{"branches":[BRANCH],"paths":[WORKFLOW_PATH]}}
+assert doc["permissions"]=={} and doc["concurrency"]=={
+    "group":"r003f-successor-source-custody-20261129","cancel-in-progress":"false"}
+assert list(doc["jobs"])==["smoke","import"] and doc["jobs"]["import"]["needs"]=="smoke"
+scripts={}
+for name,job in doc["jobs"].items():
+    assert job["permissions"]=={"contents":"read" if name=="smoke" else "write"}
+    assert job["steps"][0]["with"]["persist-credentials"]==("false" if name=="smoke" else "true")
+    assert job["steps"][0]["with"]["fetch-depth"]=="3"
+    assert "github.run_attempt == 1" in job["if"] and "github.event_name == 'push'" in job["if"]
+    runs=[s["run"] for s in job["steps"] if "run" in s]
+    for script in runs:
+        subprocess.run(["bash","-n"],input=script.encode(),check=True,capture_output=True)
+    reconstructed="".join(shlex.split(piece)[2] for piece in runs[:-1])
+    assert strict_json(reconstructed)==meta
+    scripts[name]=runs[-1]
+    assert ("tools/build_native.py" in runs[-1])==(name=="smoke")
+    assert ("commit-tree" in runs[-1])==(name=="import")
+assert "node --test" not in scripts["import"] and "git checkout --detach" not in scripts["import"]
+assert "fetch.negotiationAlgorithm=noop" in scripts["import"]
+assert "GIT_NO_LAZY_FETCH=1" in scripts["import"] and "GIT_NO_LAZY_FETCH=0" not in rendered.decode()
+assert 'rows=metadata["preimages"]' in scripts["import"]
+assert 'git -c core.hooksPath="$TMPDIR/push-hooks" -c push.followTags=false push --porcelain origin' in scripts["import"]
+passed("YAML, shell syntax, permissions, metadata reconstruction, and preserved transport invariants")
+
+hook=scripts["import"].split("<<'HOOK'\n",1)[1].split("\nHOOK\n",1)[0]
+env=dict(os.environ,EXPECTED_REF=REF,EXPECTED_OLD=oid("old"),EXPECTED_NEW=oid("new"))
+authorized=f'{oid("new")} {oid("new")} {REF} {oid("old")}\n'
+def hook_rc(data,endpoint="https://github.com/theislampill/salah_widget"):
+    return subprocess.run(["bash","-c",hook,"hook","origin",endpoint],env=env,
+                          input=data.encode(),capture_output=True).returncode
+assert hook_rc(authorized)==0
+for data in [authorized.replace(REF,"refs/heads/main"),authorized.replace(oid("old"),oid("stale")),
+             authorized*2,authorized.replace(oid("new"),oid("other")),""]:
+    assert hook_rc(data)!=0
+assert hook_rc(authorized,"https://github.com/other/repo")!=0
+passed("actual pre-push hook positive and wrong ref/old/new/endpoint/multiple-row refusals")
+
+# Execute the actual ancestry/event guard against a finite fake Git read service.
+# This creates only temporary owned files. It launches no real Git or network.
+guard=scripts["import"].split("stage=bundle\n",1)[0]+"stage=synthetic-guard-complete\n"
+b1,b2=oid("SYNTHETIC B1"),oid("SYNTHETIC B2")
+def key(*args):return json.dumps(list(args),separators=(",",":"))
+responses={
+    key("remote","get-url","origin"):"https://github.com/theislampill/salah_widget",
+    key("remote","get-url","--push","--all","origin"):"https://github.com/theislampill/salah_widget",
+    key("config","--get-all","remote.origin.pushurl"):"",
+    key("rev-parse","HEAD"):b2,
+    key("status","--porcelain=v1","--untracked-files=all"):"",
+    key("show","-s","--format=%P",b2):b1,
+    key("show","-s","--format=%P",b1):BASE,
+    key("rev-parse",b1+"^{tree}"):stage["bundleStageTree"],
+    key("rev-parse",BASE+"^{tree}"):BASE_TREE,
+    key("rev-parse",b1+":"+BUNDLE_PATH):stage["bundleBlob"],
+    key("rev-parse",b2+":"+BUNDLE_PATH):stage["bundleBlob"],
+    key("rev-parse",b2+":"+WORKFLOW_PATH):oid("workflow"),
+    key("ls-tree",b1,"--",BUNDLE_PATH):f'100644 blob {stage["bundleBlob"]}\t{BUNDLE_PATH}',
+    key("ls-tree",b2,"--",BUNDLE_PATH):f'100644 blob {stage["bundleBlob"]}\t{BUNDLE_PATH}',
+    key("ls-tree",b2,"--",WORKFLOW_PATH):f'100644 blob {oid("workflow")}\t{WORKFLOW_PATH}',
+    key("diff-tree","--no-commit-id","--no-renames","--name-status","-r",BASE,b1):"A\t"+BUNDLE_PATH,
+    key("diff-tree","--no-commit-id","--no-renames","--name-status","-r",b1,b2):"A\t"+WORKFLOW_PATH,
+    key("diff-tree","--no-commit-id","--no-renames","--name-status","-r",BASE,b2):"A\t"+BUNDLE_PATH+"\nA\t"+WORKFLOW_PATH,
+    key("ls-remote","--exit-code","--refs","origin",REF):b2+"\t"+REF,
+}
+event={"repository":{"full_name":"theislampill/salah_widget"},"ref":REF,"before":b1,"after":b2,
+       "created":False,"deleted":False,"forced":False}
+with tempfile.TemporaryDirectory(prefix="controls-",dir=HERE) as temp:
+    root=Path(temp)
+    (root/"bin").mkdir()
+    fake=root/"bin"/"git"
+    fake.write_text("#!/usr/bin/env python3\nimport json,os,pathlib,sys\nr=json.loads(pathlib.Path(os.environ['CONTROL_RESPONSES']).read_bytes())\nk=json.dumps(sys.argv[1:],separators=(',',':'))\nif k not in r: raise SystemExit(91)\nprint(r[k])\n")
+    fake.chmod(0o700)
+    def run_guard(label, changes=None, event_changes=None, env_changes=None):
+        case=root/label
+        case.mkdir()
+        (case/"checkout").mkdir()
+        (case/"responses.json").write_text(json.dumps(dict(responses,**(changes or {}))))
+        (case/"event.json").write_text(json.dumps(dict(event,**(event_changes or {}))))
+        env=dict(os.environ,PATH=str(root/"bin")+":"+os.environ["PATH"],
+                 CONTROL_RESPONSES=str(case/"responses.json"),GITHUB_WORKSPACE=str(case/"checkout"),
+                 RUNNER_TEMP=str(case),GITHUB_SHA=b2,GITHUB_EVENT_PATH=str(case/"event.json"),
+                 GITHUB_REPOSITORY="theislampill/salah_widget",GITHUB_REF=REF,
+                 GITHUB_EVENT_NAME="push",GITHUB_RUN_ATTEMPT="1")
+        env.update(env_changes or {})
+        result=subprocess.run(["bash"],input=guard.encode(),env=env,capture_output=True,timeout=10)
+        return result.returncode
+    assert run_guard("positive")==0
+    mutations=[
+        ("multiple-parent",{key("show","-s","--format=%P",b2):b1+" "+BASE}),
+        ("wrong-b1-parent",{key("show","-s","--format=%P",b1):oid("wrong")}),
+        ("wrong-b1-tree",{key("rev-parse",b1+"^{tree}"):oid("wrong")}),
+        ("extra-b1-path",{key("diff-tree","--no-commit-id","--no-renames","--name-status","-r",BASE,b1):"A\t"+BUNDLE_PATH+"\nA\tother"}),
+        ("modified-workflow",{key("diff-tree","--no-commit-id","--no-renames","--name-status","-r",b1,b2):"M\t"+WORKFLOW_PATH}),
+        ("changed-carrier",{key("rev-parse",b2+":"+BUNDLE_PATH):oid("other")}),
+        ("wrong-b1-mode",{key("ls-tree",b1,"--",BUNDLE_PATH):f'100755 blob {stage["bundleBlob"]}\t{BUNDLE_PATH}'}),
+        ("wrong-b2-mode",{key("ls-tree",b2,"--",WORKFLOW_PATH):f'100755 blob {oid("workflow")}\t{WORKFLOW_PATH}'}),
+        ("extra-cumulative-path",{key("diff-tree","--no-commit-id","--no-renames","--name-status","-r",BASE,b2):"A\t"+BUNDLE_PATH+"\nA\t"+WORKFLOW_PATH+"\nA\tother"}),
+        ("stale-ref",{key("ls-remote","--exit-code","--refs","origin",REF):oid("stale")+"\t"+REF}),
+    ]
+    for label,changes in mutations:
+        assert run_guard(label,changes=changes)!=0, label
+    for label,changes in [("wrong-before",{"before":oid("other")}),
+                          ("forced",{"forced":True}),("created",{"created":True}),
+                          ("wrong-after",{"after":oid("other")})]:
+        assert run_guard(label,event_changes=changes)!=0,label
+    assert run_guard("attempt-2",env_changes={"GITHUB_RUN_ATTEMPT":"2"})!=0
+passed("actual B1/B2 guard accepted once and refused 15 topology/event/current-ref mutations")
+
+parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--repo",type=Path,help="Optional read-only base-tree serialization check")
+args=parser.parse_args()
+if args.repo:
+    previous=Path.cwd()
+    os.chdir(args.repo)
+    try:
+        # Use known immutable public base trees as an independent serialization
+        # oracle. Synthetic new bytes stay in memory and no object is written.
+        result=VERIFY["prospective_trees"](b"SYNTHETIC carrier bytes\n",
+                                           b"SYNTHETIC non-workflow control bytes\n",BASE_TREE)
+        assert result["bundleStageTree"]!=BASE_TREE
+        assert result["bootstrapTree"]!=result["bundleStageTree"]
+        assert result["importTree"]==result["bootstrapTree"]
+    finally:
+        os.chdir(previous)
+    passed("prospective tree serialization reconstructed immutable BASE/.github/workflows with read-only Git")
+
+for p in HERE.glob("*.py"):
+    compile(p.read_bytes(),str(p),"exec")
+passed("all preparation Python source compiles without creating pycache")
+print(json.dumps({"verdict":"PREPARATION_CONTROLS_PASSED", "checks":checks,
+                  "realRepositoryMutation":False,"candidateExecution":False,"network":False,
+                  "finalRunnableWorkflowWritten":False,
+                  "limitations":["synthetic metadata and fake Git read service only",
+                    "new frozen bundle closure and actual Git send-pack simulation not run",
+                    "independent final workflow/source/public reviews remain required"]},indent=2))
