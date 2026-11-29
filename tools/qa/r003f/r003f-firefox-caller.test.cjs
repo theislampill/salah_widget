@@ -327,3 +327,102 @@ test('SR-04 target load before DCL is rejected without dropping blank-document o
   const r=await attempt('host',{records(records){[records.protocol.events[4],records.protocol.events[5]]=[records.protocol.events[5],records.protocol.events[4]];records.protocol.events.forEach((event,i)=>{event.ordinal=i+1;});}});
   failed(r);reason(r,'document-lifecycle-order');assert.equal(r.session.counts.created,1);assert.equal(r.receipt.pages[0].evaluation.documents.blank.DOMContentLoaded,1);
 });
+
+// Diagnostic-boundary controls: the original 70-control prefix is byte-identical.
+const diagnosticOriginalError={name:'Error',message:'controlled original capture failure'};
+function diagnosticEvidence(t,control,r,elapsedMs=null){
+  const trace=r.session.trace.map(row=>row[0]);
+  t.diagnostic(JSON.stringify({control,elapsedMs,trace,counts:r.session.counts,status:r.receipt.status,
+    operationError:r.receipt.pages[0].operationError,cleanupErrors:r.receipt.pages[0].cleanupErrors,
+    fatalReasons:r.receipt.fatalReasons,canAdvance:r.receipt.pages[0].canAdvance,teardown:r.receipt.teardown}));
+  return trace;
+}
+function retainedDiagnosticFailure(r,pageCount){
+  failed(r);assert.equal(r.receipt.pages.length,pageCount);
+  assert.deepEqual(r.session.counts,{created:pageCount,navigated:pageCount,captured:pageCount,
+    closed:pageCount,released:pageCount,finalized:pageCount,domFinished:0,teardown:1});
+  const first=r.receipt.pages[0];
+  assert.deepEqual(first.operationError,diagnosticOriginalError);
+  assert.equal(first.closed,true);assert.equal(first.released,true);assert.equal(first.evaluation.ok,true);
+  assert.equal(first.originalPersisted,true);assert.equal(first.originalPersistenceTimely,true);
+  assert.equal(first.finalPersisted,true);assert.equal(first.finalPersistenceTimely,true);
+  for(const suffix of ['original','final']){
+    const retained=JSON.parse(r.sink.retained.get(first.pageId+'-'+suffix+'.json'));
+    assert.deepEqual(retained.operationError,diagnosticOriginalError);
+  }
+  assert.equal(r.receipt.finalReceiptPersisted,true);assert.equal(r.receipt.syntheticCustodyAcknowledged,true);
+  assert.equal(r.receipt.nativeQualified,false);assert.equal(r.receipt.GF0Satisfied,false);
+  assert.equal(r.receipt.productionAdapter,'BLOCKED');assert.equal(r.receipt.wrapperProcessQualification,'NOT_ESTABLISHED');
+  assert.equal(r.receipt.lockReleased,false);assert.equal(r.receipt.durableCustody,false);
+  assert.deepEqual(r.receipt.teardown,{requested:true,processExit:'NOT_ESTABLISHED',lockRelease:'NOT_ESTABLISHED',adverseFacts:[]});
+  return first;
+}
+function refusedTerminalDiagnostic(r,trace,fatalReasons,message){
+  const first=retainedDiagnosticFailure(r,1);
+  assert.deepEqual(r.receipt.fatalReasons,fatalReasons);assert.equal(first.canAdvance,false);
+  assert.deepEqual(first.cleanupErrors,[{operation:'failureScreenshot',name:'Error',message}]);
+  const screenshot=r.session.trace.filter(row=>row[0]==='failure-screenshot');
+  assert.equal(screenshot.length,1);assert.equal(screenshot[0][2].timeoutMs,5000);
+  assert.ok(trace.indexOf('failure-screenshot')<trace.indexOf('close'));
+  assert.ok(trace.indexOf('close')<trace.indexOf('release'));
+  assert.ok(trace.indexOf('release')<trace.indexOf('finalize'));
+  assert.ok(trace.indexOf('finalize')<trace.indexOf('teardown'));
+  assert.equal(trace.filter(name=>name==='terminal-read').length,0,'no terminal read after diagnostic fatal or pending uncertainty');
+  assert.deepEqual(trace,['integrity','create','listeners','fixed-time','weather','observers','navigate','tier','settle',
+    'capture','failure-screenshot','close','release','finalize','integrity','teardown']);
+}
+test('DG-01 settled-late failure screenshot refuses terminal read and preserves failure cleanup',async t=>{
+  const r=await attempt('host',{operation(o){
+    if(o.name==='capture')throw Error(diagnosticOriginalError.message);
+    if(o.name==='failure-screenshot')o.advance(5001);
+  }});
+  const trace=diagnosticEvidence(t,'settled-late',r);
+  assert.equal(r.session.now(),6001);
+  refusedTerminalDiagnostic(r,trace,[{code:'operation-deadline',detail:'failureScreenshot returned after its unchanged deadline'}],
+    'failureScreenshot late result');
+});
+test('DG-02 still-pending failure screenshot crosses the real 5000 ms cutoff and refuses terminal read',async t=>{
+  const {performance}=require('node:perf_hooks'),started=performance.now();
+  const r=await attempt('host',{operation(o){
+    if(o.name==='capture')throw Error(diagnosticOriginalError.message);
+    if(o.name==='failure-screenshot')return new Promise(()=>{});
+  }});
+  const elapsedMs=performance.now()-started,trace=diagnosticEvidence(t,'still-pending-real-timer',r,elapsedMs);
+  assert.ok(elapsedMs>=5000,'the unchanged real diagnostic timer must expire');
+  assert.equal(r.session.now(),1000);
+  refusedTerminalDiagnostic(r,trace,[
+    {code:'pending-operation',detail:'failureScreenshot may still act after cutoff'},
+    {code:'operation-deadline',detail:'failureScreenshot timer cutoff'},
+    {code:'pending-operation',detail:'unclosed operation after page cleanup'}
+  ],'failureScreenshot timer cutoff');
+});
+test('DG-03 malformed settled screenshot data latches record-snapshot and refuses terminal read',async t=>{
+  const r=await attempt('host',{operation(o){
+    if(o.name==='capture')throw Error(diagnosticOriginalError.message);
+    // The fixture ignores hook return values: poison the actual returned data.
+    if(o.name==='failure-screenshot')o.value.png=()=>{};
+  }});
+  const trace=diagnosticEvidence(t,'malformed-settled-snapshot',r);
+  assert.equal(r.session.now(),1000);
+  refusedTerminalDiagnostic(r,trace,[{code:'record-snapshot',detail:'failureScreenshot: snapshot non-data or proxy value'}],
+    'snapshot non-data or proxy value');
+});
+test('DG-04 ordinary settled screenshot rejection still permits terminal read and the cleaned next page',async t=>{
+  const r=await attempt('host',{operation(o){
+    if(o.name==='capture'&&o.page.pageId==='delivery-host-b0-1')throw Error(diagnosticOriginalError.message);
+    if(o.name==='failure-screenshot')throw Error('ordinary settled diagnostic rejection');
+  }});
+  const trace=diagnosticEvidence(t,'ordinary-settled-rejection',r),first=retainedDiagnosticFailure(r,2);
+  assert.deepEqual(r.receipt.fatalReasons,[]);assert.equal(r.session.now(),1000);assert.equal(first.canAdvance,true);
+  assert.deepEqual(first.cleanupErrors,[{operation:'failureScreenshot',name:'Error',message:'ordinary settled diagnostic rejection'}]);
+  const firstTrace=r.session.trace.filter(row=>row[1]===first.pageId).map(row=>row[0]);
+  assert.deepEqual(firstTrace,['create','listeners','fixed-time','weather','observers','navigate','tier','settle','capture',
+    'failure-screenshot','terminal-read','close','release','finalize']);
+  assert.equal(trace.filter(name=>name==='failure-screenshot').length,1);assert.equal(trace.filter(name=>name==='terminal-read').length,1);
+  assert.equal(r.session.trace.find(row=>row[0]==='failure-screenshot')[2].timeoutMs,5000);
+  assert.equal(r.session.trace.find(row=>row[0]==='terminal-read')[2].timeoutMs,2500);
+  assert.ok(r.session.trace.findIndex(row=>row[0]==='finalize'&&row[1]===first.pageId)<
+    r.session.trace.findIndex(row=>row[0]==='create'&&row[1]==='delivery-host-b0-2'));
+  assert.ok(r.sink.calls.indexOf(first.pageId+'-final.json')<r.sink.calls.indexOf('delivery-host-b0-2-original.json'));
+  assert.equal(r.receipt.pages[1].operationError,null);assert.equal(r.receipt.pages[1].canAdvance,true);
+});
