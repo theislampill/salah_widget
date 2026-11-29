@@ -79,7 +79,15 @@
   "tests/weather-retry-clock-mutations.test.cjs",
   "tests/weather-retry-clock-state.test.cjs",
   "tests/weather-withdrawal-authority.test.cjs",
-  "tests/weather-withdrawal-mutations.test.cjs"
+  "tests/weather-withdrawal-mutations.test.cjs",
+  "tests/r003f-script-boundary.test.cjs",
+  "tests/r003f-script-boundary-adversarial.test.cjs",
+  "tests/r003f-hidden-components.test.cjs",
+  "tests/r003f-hidden-components-adversarial.test.cjs",
+  "tests/r003f-delivery-observer.test.cjs",
+  "tests/r003f-delivery-boundaries.test.cjs",
+  "tests/r003f-delivery-lifetimes.test.cjs",
+  "tests/r003f-delivery-adversarial.test.cjs"
  ],
  "commands": [
   {
@@ -1634,6 +1642,18 @@
   {
    "path": "tests/r0033-fake-playwright.cjs",
    "reason": "imported fake of the Playwright surface used by the R0033 isolation module and recipes (records call order, replays synthetic requests through the installed routes); harness of tests/r0033-isolation-wiring.test.cjs, not an instrument"
+  },
+  {
+   "path": "tools/qa/r003f_script_boundary.cjs",
+   "reason": "optional R003F DOM resource-event observer; imported by its registered Node/VM author and adversarial suites; neither native execution nor event authentication"
+  },
+  {
+   "path": "tools/qa/r003f_hidden_components.cjs",
+   "reason": "passive selected logical-raster source-component sampler; imported by registered native-type/accessor suites; no displayed-frame or P1 admission"
+  },
+  {
+   "path": "tools/qa/r003f_delivery_observer.cjs",
+   "reason": "passive R003F host delivery observer with bounded independent request/response/source lifetimes; imported by registered Node-only source and adversarial suites"
   }
  ],
  "exclusions": [
