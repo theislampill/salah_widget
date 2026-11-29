@@ -1,0 +1,302 @@
+"""Admission-only finite O-01 controls; never run the candidate or import a pack."""
+import argparse
+import base64
+import copy
+import hashlib
+import json
+import os
+from pathlib import Path
+import resource
+import shlex
+import shutil
+import subprocess
+import sys
+import zlib
+
+HERE = Path(__file__).resolve().parent
+REPO = Path("/workspace/scratch/a3f2deece507/salah_widget")
+WORK = HERE / "control-work"
+INVENTORY = REPO.parent / "intake/moon-b0-source-freeze/source-inventory.json"
+ORIGINAL = REPO.parent / "intake/ownership-custody"
+BUNDLE = Path("/tmp/r003f-ownership-source-4e342402-exact.bundle")
+
+
+def require(condition, reason):
+    if not condition:
+        raise AssertionError(reason)
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def inventory_size(path):
+    files = [p for p in path.rglob("*") if p.is_file()]
+    require(not any(p.is_symlink() for p in path.rglob("*")), "control-symlink")
+    total = sum(p.stat().st_size for p in files)
+    require(total <= 32 * 1024**2 and len(files) <= 512, "control-resource-ceiling")
+    return {"files": len(files), "bytes": total}
+
+
+# This shim routes only the production helper's finite read/write argv. BASE
+# tree reads use the real immutable repository. Blob writes/readbacks use an
+# initially empty private object directory with no alternates. It cannot run
+# fetch, index-pack, checkout, tests, hooks, or arbitrary Git commands.
+SHIM = r'''#!/usr/bin/env python3
+import json,os,pathlib,subprocess,sys
+prefix=["-c","core.packedGitWindowSize=1m","-c","core.packedGitLimit=16m","-c","protocol.allow=never"]
+args=sys.argv[1:]
+case=pathlib.Path(os.environ["CONTROL_CASE"])
+info=json.loads(pathlib.Path(os.environ["CONTROL_INFO"]).read_bytes())
+required={"GIT_NO_LAZY_FETCH":"1","GIT_NO_REPLACE_OBJECTS":"1","GIT_OPTIONAL_LOCKS":"0","GIT_TERMINAL_PROMPT":"0","GIT_ALLOW_PROTOCOL":""}
+entry={"argv":args,"environment":{k:os.environ.get(k) for k in required}}
+def record():
+    with (case/"git-calls.jsonl").open("a") as out: out.write(json.dumps(entry,sort_keys=True)+"\n")
+if args[:len(prefix)]!=prefix or any(os.environ.get(k)!=v for k,v in required.items()):
+    entry["refused"]="prefix-or-environment"; record(); raise SystemExit(90)
+tail=args[len(prefix):]
+aliases=[r["publicBasePath"] for r in info["incomingBaseBlobs"]]
+oids=[r["blob"] for r in info["incomingBaseBlobs"]]
+base=info["base"]
+read=tail==["rev-parse",base+"^{tree}"] or any(tail==["ls-tree","-z",base,"--",p] for p in aliases)
+write=tail==["hash-object","-w","--stdin"]
+readback=any(tail==["cat-file",kind,oid] for kind in ("-t","-s","blob") for oid in oids)
+if not (read or write or readback):
+    entry["refused"]="unknown-argv"; record(); raise SystemExit(91)
+data=sys.stdin.buffer.read(1229) if write else None
+if data is not None and len(data)>1228:
+    entry["refused"]="oversized-input"; record(); raise SystemExit(92)
+entry.update(phase="base-read" if read else "object-write" if write else "object-readback",inputBytes=0 if data is None else len(data))
+record()
+env=dict(os.environ)
+for name in ("GIT_DIR","GIT_WORK_TREE","GIT_COMMON_DIR","GIT_OBJECT_DIRECTORY","GIT_ALTERNATE_OBJECT_DIRECTORIES","GIT_INDEX_FILE","GIT_CONFIG_COUNT","GIT_CONFIG_PARAMETERS"):
+    env.pop(name,None)
+env.update(GIT_CONFIG_NOSYSTEM="1",GIT_CONFIG_GLOBAL="/dev/null")
+if not read:
+    env.update(GIT_OBJECT_DIRECTORY=str(case/"objects"),GIT_ALTERNATE_OBJECT_DIRECTORIES="",GIT_INDEX_FILE=str(case/"unused-index"))
+result=subprocess.run([info["realGit"],"-C",info["repo"],*args],input=data,capture_output=True,env=env,timeout=4)
+out=result.stdout
+fault=os.environ.get("CONTROL_BASE_FAULT","")
+if result.returncode==0 and tail==["rev-parse",base+"^{tree}"] and fault=="wrong-base-tree": out=b"1234567890123456789012345678901234567890\n"
+if result.returncode==0 and tail==["ls-tree","-z",base,"--",aliases[1]]:
+    if fault=="missing-base-alias": out=b""
+    elif fault=="duplicate-base-alias": out+=out
+    elif fault=="wrong-base-oid": out=out.replace(oids[1].encode(),b"1234567890123456789012345678901234567890")
+    elif fault=="wrong-base-mode": out=out.replace(b"100644 ",b"100755 ",1)
+    elif fault=="wrong-base-type": out=out.replace(b" blob ",b" tree ",1)
+    elif fault=="wrong-base-path": out=out.replace(aliases[1].encode(),b"unrelated-public-path")
+sys.stdout.buffer.write(out)
+sys.stderr.buffer.write(result.stderr)
+raise SystemExit(result.returncode)
+'''
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--repo", type=Path, required=True)
+    parser.add_argument("--work-root", type=Path, required=True)
+    args = parser.parse_args()
+    require(args.repo.resolve() == REPO and args.work_root.resolve() == WORK, "fixed-control-resource")
+    require(not WORK.exists(), "control-work-must-be-new")
+    resource.setrlimit(resource.RLIMIT_AS, (512 * 1024**2, 512 * 1024**2))
+    resource.setrlimit(resource.RLIMIT_CPU, (30, 31))
+    resource.setrlimit(resource.RLIMIT_FSIZE, (4 * 1024**2, 4 * 1024**2))
+    resource.setrlimit(resource.RLIMIT_NOFILE, (64, 64))
+    sys.dont_write_bytecode = True
+    sys.path.insert(0, str(HERE / "templates"))
+    import yaml
+    from bindings import BASE, BASE_TREE, BRANCH, REF, canonical, strict_json
+    from render import render
+
+    source = INVENTORY.read_bytes()
+    require(digest(source) == "ec7882b8bd42f3bf1459d073d05317e8ef318c581c7652ffd43f68ee8a0c3972", "inventory-identity")
+    inventory = strict_json(source)
+    fragment = strict_json((HERE / "incoming-base-blobs.json").read_bytes())
+    raw = BUNDLE.read_bytes()
+    require(len(raw) == 1053015 and digest(raw) == fragment["bundleSha256"], "exact-bundle-identity")
+    # Review/TAP digests are explicitly synthetic control fields; no final
+    # execution metadata or public source/review approval is manufactured.
+    meta = dict(schema="r003f-ownership-custody/2", branch=BRANCH, sourceRef=REF,
+                base=BASE, baseTree=BASE_TREE, source=fragment["source"], tree=fragment["tree"],
+                bundleSha256=fragment["bundleSha256"], bundleBytes=len(raw),
+                rows=inventory["rows"], expectedPaths=inventory["expectedPaths"],
+                expectedRowCount=inventory["expectedRowCount"], preimages=inventory["preimages"],
+                moonTests=2, moonTapSha256=digest(b"SYNTHETIC CONTROL TAP"),
+                sourceReviewSha256=digest(b"SYNTHETIC CONTROL SOURCE REVIEW"),
+                publicScopeReviewSha256=digest(b"SYNTHETIC CONTROL PUBLIC REVIEW"),
+                incomingBaseBlobs=fragment["incomingBaseBlobs"])
+    stage = {k: hashlib.sha1(("SYNTHETIC CONTROL " + k).encode()).hexdigest()
+             for k in ("bundleBlob", "bundleStageTree", "bundleStageGithub")}
+    rendered = render(meta, stage)  # Memory only; build() and final rendering are not called.
+    doc = yaml.load(rendered, Loader=yaml.BaseLoader)
+    require(list(doc["jobs"]) == ["smoke", "import"], "two-jobs")
+    programs = {}
+    for name, job in doc["jobs"].items():
+        require(job["permissions"] == {"contents": "read" if name == "smoke" else "write"}, "job-permissions")
+        require(job["steps"][0]["with"]["persist-credentials"] == ("false" if name == "smoke" else "true"), "credentials")
+        runs = [s["run"] for s in job["steps"] if "run" in s]
+        require(strict_json("".join(shlex.split(s)[2] for s in runs[:-1])) == meta, "embedded-metadata")
+        script = runs[-1]
+        program = script.split("<<'VERIFY'\n", 1)[1].split("\nVERIFY\n", 1)[0]
+        programs[name] = program
+        command = 'timeout --signal=TERM --kill-after=5s 30s python -I "$TMPDIR/verify.py" decode'
+        require(script.count(command) == 1, "one-receive-before-import")
+        require(script.index(command) < script.index('git bundle verify "$bundle"') <
+                script.index('fetch --no-tags --no-recurse-submodules "$bundle"') <
+                script.index('python -I "$TMPDIR/verify.py" inspect'), "two-job-receiving-order")
+        require('incoming_content(meta, materialize=True)' in program, "same-decoder-materializer")
+        require('GIT_NO_LAZY_FETCH=1' in script and 'GIT_NO_LAZY_FETCH=0' not in script, "continuous-no-lazy-fetch")
+    require(programs["smoke"] == programs["import"], "identical-shared-verifier")
+    require((HERE / "templates/import.sh.in").read_bytes() ==
+            (ORIGINAL / "import.sh.in").read_bytes(), "outgoing-loop-unchanged")
+    require((HERE / "templates/smoke.sh.in").read_bytes() ==
+            (ORIGINAL / "smoke.sh.in").read_bytes(), "smoke-body-unchanged")
+
+    WORK.mkdir()
+    (WORK / "bin").mkdir()
+    fake = WORK / "bin/git"
+    fake.write_text(SHIM)
+    fake.chmod(0o700)
+    info = dict(fragment, repo=str(REPO), realGit=shutil.which("git"))
+    require(info["realGit"] is not None, "git-executable")
+    (WORK / "info.json").write_text(json.dumps(info, sort_keys=True) + "\n")
+    (WORK / "carrier.b64").write_bytes(base64.b64encode(raw) + b"\n")
+    records = []
+
+    def run_case(name, data, reason=None, fault="", mode="decode", job="smoke"):
+        require(len(records) < 64, "finite-case-ceiling")
+        case = WORK / name
+        case.mkdir()
+        (case / "objects").mkdir()
+        (case / "meta.json").write_bytes(data)
+        program = programs[job]
+        if mode == "read-only":
+            program = program.rsplit("\nimport base64, sys\n", 1)[0] + (
+                '\nimport sys\nmeta = strict_json(Path(sys.argv[2]).read_bytes())\n'
+                'print(json.dumps(incoming_content(meta), indent=2))\n')
+        (case / "verify.py").write_text(program)
+        env = dict(os.environ, PATH=str(WORK / "bin") + ":" + os.environ["PATH"],
+                   CONTROL_CASE=str(case), CONTROL_INFO=str(WORK / "info.json"),
+                   CONTROL_BASE_FAULT=fault, TMPDIR=str(case), PYTHONDONTWRITEBYTECODE="1",
+                   GIT_NO_LAZY_FETCH="1", GIT_NO_REPLACE_OBJECTS="1", GIT_OPTIONAL_LOCKS="0",
+                   GIT_TERMINAL_PROMPT="0", GIT_ALLOW_PROTOCOL="")
+        argv = [sys.executable, "-I", str(case / "verify.py"), mode, str(case / "meta.json"),
+                str(WORK / "carrier.b64"), str(case / "decoded.bundle")]
+        with (case / "stdout").open("wb") as stdout, (case / "stderr").open("wb") as stderr:
+            result = subprocess.run(argv, cwd=REPO, env=env, stdout=stdout, stderr=stderr, timeout=12)
+        out, err = (case / "stdout").read_bytes(), (case / "stderr").read_bytes()
+        require(len(out) <= 16384 and len(err) <= 16384, "case-stream-bound")
+        log = case / "git-calls.jsonl"
+        calls = [json.loads(line) for line in log.read_text().splitlines()] if log.exists() else []
+        require(not any("refused" in call for call in calls), "unexpected-git-path")
+        writes = [c for c in calls if c["phase"] == "object-write"]
+        objects = sorted(p.relative_to(case / "objects").as_posix() for p in (case / "objects").rglob("*") if p.is_file())
+        if reason is not None:
+            require(result.returncode != 0 and reason.encode() in err, "wrong-refusal:" + name)
+            require(writes == [] and objects == [] and not (case / "decoded.bundle").exists(), "write-before-refusal:" + name)
+        elif mode == "read-only":
+            require(result.returncode == 0 and not err, "read-only-receiving")
+            receipt = strict_json(out)
+            require(receipt["count"] == 2 and receipt["bytes"] == 1274 and receipt["materialized"] is False,
+                    "read-only-receipt")
+            require(writes == [] and objects == [] and not (case / "decoded.bundle").exists(),
+                    "read-only-incoming-mutation")
+            require([c["phase"] for c in calls] == ["base-read"] * 3, "read-only-base-reads")
+        else:
+            require(result.returncode == 0 and not err, "positive-decoder:" + name)
+            receipt = strict_json(out)
+            require(receipt["count"] == 2 and receipt["bytes"] == 1274 and receipt["materialized"] is True, "positive-receipt")
+            expected = sorted(r["blob"][:2] + "/" + r["blob"][2:] for r in fragment["incomingBaseBlobs"])
+            require(objects == expected and len(writes) == 2, "exact-two-object-population")
+            require([c["phase"] for c in calls] == ["base-read"] * 3 + ["object-write"] * 2 + ["object-readback"] * 6, "all-base-reads-before-write")
+            for row in fragment["incomingBaseBlobs"]:
+                compressed = (case / "objects" / row["blob"][:2] / row["blob"][2:]).read_bytes()
+                inflater = zlib.decompressobj()
+                body = inflater.decompress(compressed, 2048)
+                require(inflater.eof and not inflater.unconsumed_tail and not inflater.unused_data, "loose-object-stream")
+                payload = base64.b64decode(row["base64"])
+                require(body == b"blob " + str(len(payload)).encode() + b"\0" + payload and
+                        hashlib.sha1(body).hexdigest() == row["blob"], "independent-loose-object-receipt")
+            require((case / "decoded.bundle").read_bytes() == raw, "unchanged-bundle-decode")
+        records.append({"name": name, "mode": mode, "job": job, "exitCode": result.returncode,
+                        "expectedRefusal": reason, "writes": len(writes), "objects": objects,
+                        "stdoutSha256": digest(out), "stderrSha256": digest(err),
+                        "metadataSha256": digest(data), "result": "PASS"})
+        inventory_size(WORK)
+
+    negative = []
+
+    def changed(name, fn, reason):
+        value = copy.deepcopy(meta)
+        fn(value)
+        negative.append((name, canonical(value), reason))
+
+    def field(key, value):
+        return lambda m: m["incomingBaseBlobs"][1].__setitem__(key, value)
+
+    changed("extra-metadata", lambda m: m.update(extra=True), "metadata-keys")
+    changed("missing-incoming", lambda m: m.pop("incomingBaseBlobs"), "metadata-keys")
+    changed("missing-review", lambda m: m.pop("sourceReviewSha256"), "metadata-keys")
+    changed("unrelated-invalid-preimage", lambda m: m["preimages"][0].update(blob="1234567890123456789012345678901234567890"), "preimage-exact-base-row")
+    changed("wrong-source", lambda m: m.update(source="1234567890123456789012345678901234567890"), "incoming-subject")
+    changed("wrong-tree", lambda m: m.update(tree="1234567890123456789012345678901234567890"), "incoming-subject")
+    changed("wrong-bundle-hash", lambda m: m.update(bundleSha256=digest(b"other")), "incoming-subject")
+    changed("wrong-bundle-size", lambda m: m.update(bundleBytes=m["bundleBytes"] + 1), "incoming-subject")
+    changed("wrong-source-rows", lambda m: m["rows"][-1].update(sha256=digest(b"other")), "incoming-rows")
+    changed("wrong-row-count", lambda m: m.update(expectedRowCount=228), "exact-row-count")
+    changed("extra-incoming-row", lambda m: m["incomingBaseBlobs"].append(copy.deepcopy(m["incomingBaseBlobs"][0])), "incoming-population")
+    changed("missing-incoming-row", lambda m: m["incomingBaseBlobs"].pop(), "incoming-population")
+    changed("non-list-incoming", lambda m: m.update(incomingBaseBlobs={}), "incoming-population")
+    changed("duplicate-incoming-row", lambda m: m["incomingBaseBlobs"].__setitem__(1, copy.deepcopy(m["incomingBaseBlobs"][0])), "incoming-exact-identity")
+    changed("reordered-incoming-rows", lambda m: m["incomingBaseBlobs"].reverse(), "incoming-exact-identity")
+    changed("extra-incoming-key", field("extra", True), "incoming-keys")
+    changed("missing-incoming-key", lambda m: m["incomingBaseBlobs"][1].pop("type"), "incoming-keys")
+    for key, value in (("sourcePath", "unrelated-source-path"), ("publicBasePath", "docs/state-contracts/evidence/R0007/source/review-verify-v1.log"),
+                       ("blob", "1234567890123456789012345678901234567890"), ("type", "tree"),
+                       ("mode", "100755"), ("bytes", 47), ("bytes", True), ("sha256", digest(b"other"))):
+        changed("wrong-incoming-" + key + ("-bool" if value is True else ""), field(key, value), "incoming-exact-identity")
+    changed("non-string-base64", field("base64", 3), "incoming-encoded-length")
+    changed("base64-whitespace", field("base64", meta["incomingBaseBlobs"][1]["base64"] + "\n"), "incoming-encoded-length")
+    changed("base64-invalid-alphabet", field("base64", "!" + meta["incomingBaseBlobs"][1]["base64"][1:]), "Only base64 data is allowed")
+    pad = meta["incomingBaseBlobs"][1]["base64"]
+    alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+    noncanonical = pad[:-3] + alphabet[alphabet.index(pad[-3]) + 1] + "=="
+    changed("base64-noncanonical-pad-bits", field("base64", noncanonical), "incoming-canonical-base64")
+    body = base64.b64decode(meta["incomingBaseBlobs"][1]["base64"])
+    changed("payload-same-length-corruption", field("base64", base64.b64encode(b"X" + body[1:]).decode()), "incoming-payload-sha256")
+    changed("payload-wrong-decoded-length", field("base64", base64.b64encode(body + b"X").decode()), "incoming-payload-length")
+    negative.append(("malformed-json", b"{", "JSONDecodeError"))
+    negative.append(("duplicate-json-key", canonical(meta).replace(b'"incomingBaseBlobs":', b'"incomingBaseBlobs":[],"incomingBaseBlobs":', 1), "duplicate-json-key"))
+    for name, data, reason in negative:
+        run_case(name, data, reason)
+    # Inspection enters exactly the same strict metadata gate, before scope or
+    # closure. Valid inspect is deliberately not run: that would import/index.
+    for name, data, reason in negative:
+        if name in {"wrong-source", "wrong-tree", "wrong-source-rows", "duplicate-json-key"}:
+            run_case("inspect-" + name, data, reason, mode="inspect", job="import")
+    for fault in ("wrong-base-tree", "missing-base-alias", "duplicate-base-alias", "wrong-base-oid",
+                  "wrong-base-mode", "wrong-base-type", "wrong-base-path"):
+        reason = "incoming-base-tree" if fault == "wrong-base-tree" else "incoming-public-base-entry"
+        run_case(fault, canonical(meta), reason, fault=fault)
+    run_case("renderer-incoming-read-only", canonical(meta), mode="read-only")
+    for job in ("smoke", "import"):
+        run_case("positive-" + job, canonical(meta), job=job)
+    result = {"schema": "r003f-incoming-repair-controls/1", "verdict": "FINITE_INCOMING_CONTROLS_PASSED",
+              "cases": records, "caseCount": len(records), "resourceUse": inventory_size(WORK),
+              "exactSource": fragment["source"], "exactTree": fragment["tree"],
+              "exactBundleSha256": fragment["bundleSha256"], "candidateExecution": False,
+              "packImportOrIndex": False, "network": False, "sharedRepositoryWrites": False,
+              "objectStoreDirectories": len(records), "populatedObjectStores": 2,
+              "publicBlobBodiesPerPositiveStore": 2,
+              "limits": {"addressSpaceBytes": 512 * 1024**2, "cpuSeconds": 30,
+                         "perFileBytes": 4 * 1024**2, "caseWallSeconds": 12,
+                         "workBytes": 32 * 1024**2, "workFileCount": 512, "maxCases": 64},
+              "limitations": ["BASE tree reads and tiny object stores use explicitly separated backends",
+                              "not a cold repository, bundle import, source scope, hosted run, or send-pack test",
+                              "review and TAP fields in control metadata are synthetic; final rendering is separate"]}
+    (WORK / "result.json").write_text(json.dumps(result, indent=2) + "\n")
+    print(json.dumps(result, indent=2))
+
+
+if __name__ == "__main__":
+    main()
