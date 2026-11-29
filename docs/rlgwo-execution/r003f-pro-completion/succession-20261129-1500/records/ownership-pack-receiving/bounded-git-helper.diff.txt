@@ -1,0 +1,12 @@
+--- inspect_pack_diagnostic.py
++++ inspect_pack_bounded_git.py
+@@ -117,7 +117,8 @@
+         require(0 <= cap <= LIMITS["resultObjectBytes"], "Git output bound")
+         argv = ["git", "--no-optional-locks", "-C", str(REPO),
+                 "-c", "protocol.allow=never", "-c", "credential.helper=",
+-                "-c", "gc.auto=0", "-c", "core.hooksPath=/dev/null", *args]
++                "-c", "gc.auto=0", "-c", "core.hooksPath=/dev/null",
++                "-c", "core.packedGitWindowSize=1m", "-c", "core.packedGitLimit=16m", *args]
+         proc = subprocess.Popen(argv, stdin=subprocess.PIPE if data is not None else subprocess.DEVNULL,
+                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                 env=self.env, start_new_session=True)
