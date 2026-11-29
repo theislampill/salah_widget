@@ -1,0 +1,89 @@
+"""Immutable source-commit and default-whitespace receiving. No mutation."""
+from pathlib import Path
+import collections, datetime, hashlib, json, os, re, subprocess, traceback
+H=Path(__file__).resolve().parent;I=H.parent;R=I.parent/'salah_widget';F=I/'moon-b0-source-freeze'
+SOURCE='4e342402b8157403cfeb6d3d0a6cfa583ac33029';TREE='6d237ebab362a89d5924555b260bc1c747ba2664';BASE='9ff1d891a7858e4a2b926625b7c84eb9af982ad3'
+ENV=dict(os.environ,GIT_NO_LAZY_FETCH='1',GIT_NO_REPLACE_OBJECTS='1',GIT_OPTIONAL_LOCKS='0',GIT_TERMINAL_PROMPT='0',PYTHONDONTWRITEBYTECODE='1')
+o={'schema':'R003F/independent-Moon-B0-source-commit-receiving/1','startedAt':datetime.datetime.now(datetime.timezone.utc).isoformat(),'source':SOURCE,'tree':TREE,'soleParent':BASE,'checks':[]}
+def sha(b):return hashlib.sha256(b).hexdigest()
+def ident(p):
+    h=hashlib.sha256();n=p.stat().st_size
+    with p.open('rb') as f:
+        for b in iter(lambda:f.read(1048576),b''):h.update(b)
+    return {'bytes':n,'sha256':h.hexdigest()}
+def j(p):return json.loads(p.read_bytes())
+def ck(n,v,d=None):o['checks'].append({'name':n,'pass':bool(v),'detail':d})
+def command(*args):return subprocess.run(['git',*args],cwd=R,env=ENV,capture_output=True,timeout=30)
+def git(*args):
+    r=command(*args)
+    if r.returncode:raise RuntimeError({'args':args,'exit':r.returncode,'stderr':r.stderr.decode(errors='replace')[:300]})
+    return r.stdout
+def tree(commit):
+    rows={}
+    for r in git('ls-tree','-r','-z','--full-tree',commit).split(b'\0'):
+        if r:
+            h,p=r.split(b'\t',1);mode,kind,oid=h.decode().split();rows[p.decode()]={'mode':mode,'type':kind,'oid':oid}
+    return rows
+try:
+    source=j(F/'source.json');stage=j(F/'stage.json');expected=j(F/'expected-rows.json');public=j(H/'public-receiving.json')
+    gd=Path(git('rev-parse','--absolute-git-dir').decode().strip());metadata_before={'HEAD':ident(gd/'HEAD'),'index':ident(gd/'index')};o['metadataBefore']=metadata_before
+    ck('frozen source metadata',source['source']==SOURCE and source['tree']==TREE and source['soleParent']==BASE and source['paths']==229)
+    raw=git('cat-file','commit',SOURCE);headers,body=raw.split(b'\n\n',1);h=headers.decode().splitlines()
+    ck('actual commit sole parent and tree',[x for x in h if x.startswith('tree ')]==['tree '+TREE] and [x for x in h if x.startswith('parent ')]==['parent '+BASE])
+    ck('commit message matches retained exact text',body==(F/'commit-message.txt').read_bytes() and sha(body)==source['commitMessageSha256'])
+    base=tree(BASE);current=tree(SOURCE);wanted=dict(base)
+    expectedpaths=[x['path']for x in expected]
+    ck('exact229 expected rows equal independently received union',len(expected)==len(set(expectedpaths))==229 and [{'path':r['path'],'after':r['after'],'gitMode':r.get('gitMode','100644')}for r in expected]==public['unionRows'])
+    for row in expected:
+        n=row['path'];wanted[n]={'mode':row.get('gitMode','100644'),'type':'blob','oid':row['after']['gitBlob']}
+        ck('exact committed postimage '+n,current.get(n)==wanted[n] and ident(R/n)=={k:row['after'][k]for k in ('bytes','sha256')})
+    ck('whole immutable tree exactly parent plus229',current==wanted)
+    delta=git('diff-tree','--no-commit-id','--name-only','-r','-z',BASE,SOURCE).decode().rstrip('\0').split('\0')
+    ck('actual exact229 changed paths',delta==expectedpaths)
+    gh=git('rev-parse',SOURCE+':.github').decode().strip();ck('GitHub workflow subtree unchanged',gh==source['githubTree']==git('rev-parse',BASE+':.github').decode().strip()=='caa87f67bb7687ad4b4d369b2b2c03823f84506d')
+    ck('clean root current index and worktree',git('rev-parse','HEAD').decode().strip()==SOURCE and git('status','--porcelain=v1','--untracked-files=all')==b'' and git('diff','--cached','--name-only')==b'')
+    wc=j(F/'whitespace-classification.json');diff=(F/'diff-check.txt').read_bytes()
+    ck('frozen default whitespace classification identity',ident(F/'whitespace-classification.json')['sha256']==source['whitespaceClassificationSha256']=='cc3f24ac29ec5a2cf378b9e0f2bc4f438e964d82a7a0236345e87bf775963ab7' and sha(diff)==wc['defaultOutputSha256']==stage['diffCheckSha256']=='2f4f91e499eab4423538de7b6c06768bfa10b3c9880dda3a9d48276f7a680ec8')
+    measured=command('diff','--no-ext-diff','--no-textconv','--check',BASE,SOURCE)
+    ck('actual immutable default check retains exit2 and exact diagnostics',measured.returncode==wc['defaultDiffCheckExit']==stage['diffCheckExit']==2 and measured.stdout==diff and measured.stderr==b'')
+    actual=[]
+    for line in diff.decode().splitlines():
+        m=re.fullmatch(r'(.+):(\d+): (trailing whitespace\.|new blank line at EOF\.)',line)
+        if m:actual.append({'path':m[1],'line':int(m[2]),'kind':m[3]})
+    ck('all470 diagnostics classified',[{k:r[k]for k in ('path','line','kind')}for r in wc['findings']]==actual and len(actual)==470 and collections.Counter(r['kind']for r in actual)==wc['counts']=={'trailing whitespace.':469,'new blank line at EOF.':1})
+    grouped=collections.defaultdict(list)
+    for r in wc['findings']:grouped[r['path']].append(r)
+    ck('exact seven original evidence paths',len(grouped)==wc['paths']==7)
+    whitespace=[]
+    for n,rows in sorted(grouped.items()):
+        original=Path(rows[0]['original']);before=original.read_bytes();after=(R/n).read_bytes()
+        prefix='/workspace/scratch/a3f2deece507';dst='<workspace-root>' if '/firefox-b0-capture-checks/' in n else '<successor-workspace>'
+        transformed=before.replace(prefix.encode(),dst.encode()).replace(b'/tmp/r003f-ownership-build-20261129',b'<ownership-build>')
+        ck('complete original whitespace evidence '+n,transformed==after and all(r['original']==str(original) and r['originalSha256']==sha(before) and r['originalFormattingPreservedExactly'] for r in rows))
+        lines=after.splitlines()
+        for row in rows:
+            line=row['line'];ck('actual preserved whitespace '+n+':'+str(line),1<=line<=len(lines) and (lines[line-1].rstrip(b' \t')!=lines[line-1] if row['kind']=='trailing whitespace.' else after.endswith(b'\n\n')))
+        whitespace.append({'path':n,'original':str(original),'counts':dict(collections.Counter(r['kind']for r in rows)),'originalSha256':sha(before),'portableSha256':sha(after)})
+    o['whitespace']=whitespace
+    cleanpaths=[n for n in expectedpaths if n not in grouped]
+    non=command('diff','--no-ext-diff','--no-textconv','--check',BASE,SOURCE,'--',*cleanpaths)
+    ck('new source/prose outside preserved evidence default check0',non.returncode==wc['nonEvidenceDefaultCheckExit']==0 and non.stdout==non.stderr==b'' and not wc['persistentGitConfigurationChanged'])
+    ck('old B0 410 lines separately retained',sum(len(rows)for n,rows in grouped.items()if '/firefox-b0-capture-checks/'in n)==410)
+    capacity=j(F/'staging-capacity-refusal.json');recovery=j(F/'packed-duplicate-recovery.json');temp=capacity['partialTemporaryObject']
+    ck('capacity refusal recorded without source rewrite',capacity['failedCommandExit']==128 and capacity['headUnchanged']==BASE and capacity['stagedDeltaEmpty'] and capacity['indexLockAbsent'] and 'No space left on device' in capacity['failedEffect'])
+    ck('actual failed temporary object retained exact',ident(Path(temp['retainedPath']))=={k:temp[k]for k in ('bytes','sha256')} and temp['bytes']==50167808 and temp['sha256']=='a3b9d38f2ce31d20b61032a657dc91986cc59107b419157fae2a76d66b040d53')
+    objects=recovery['removedOnlyPackedDuplicates']
+    ck('bounded duplicate-only recovery recorded',recovery['command']==['git','prune-packed'] and len(objects)==len({r['oid']for r in objects})==recovery['count']==333 and sum(r['compressedBytes']for r in objects)==recovery['recoveredCompressedBytes']==59087553 and all(recovery[k]for k in ['allObjectTypesAndSizesUnchanged','allRefsUnchanged','indexBytesUnchanged','packFilesSizeAndMtimeUnchanged']))
+    check=subprocess.run(['git','cat-file','--batch-check=%(objectname) %(objecttype) %(objectsize)'],cwd=R,env=ENV,input=('\n'.join(r['oid']for r in objects)+'\n').encode(),capture_output=True,timeout=30)
+    objlines=check.stdout.decode().splitlines();ck('all333 duplicate objects remain locally readable',check.returncode==0 and len(objlines)==333 and all(re.fullmatch(r'[0-9a-f]{40} (?:blob|tree|commit|tag) [0-9]+',l)for l in objlines))
+    ck('old offline object unchanged',recovery['oldOfflinePackedBytesVerified']=={'bytes':81842154,'sha256':'dc080b49e5bc617c03cdf1e9329460d48dbd3d58598a73c82e0e134543a89646'} and len(git('cat-file','blob',BASE+':offline.html'))==81842154)
+    o['capacityReceiving']={'refusal':ident(F/'staging-capacity-refusal.json'),'recovery':ident(F/'packed-duplicate-recovery.json'),'partialTemporaryObject':{k:temp[k]for k in ['bytes','sha256']},'duplicateCount':333,'compressedBytes':59087553,'historicalRefIndexIdentity':'received from root recovery record; not independently observed before recovery','current333ObjectsReadable':True}
+    ck('selected actual two-command result bound',ident(I/'moon-b0-union-registration-02/registered/results.json')['sha256']==stage['selectedResultSha256']=='86b7499114a2232787552826bcedf3d2f9762519edce7bff2b1be14912f48630')
+    o['sourcePacket']={n:ident(F/n)for n in ['source.json','stage.json','expected-rows.json','diff-check.txt','whitespace-classification.json','staging-capacity-refusal.json','packed-duplicate-recovery.json']}
+    o['metadataAfter']={'HEAD':ident(gd/'HEAD'),'index':ident(gd/'index')};ck('review leaves root HEAD/index unchanged',o['metadataAfter']==metadata_before)
+except Exception as e:o['instrumentException']={'type':type(e).__name__,'message':str(e),'traceback':traceback.format_exc()}
+finally:
+    o['passed']=sum(r['pass']for r in o['checks']);o['failed']=sum(not r['pass']for r in o['checks']);o['status']='INCOMPLETE'if'instrumentException'in o else 'PASS'if o['failed']==0 else 'GAP';o['finishedAt']=datetime.datetime.now(datetime.timezone.utc).isoformat()
+    f=H/'source-commit-receiving.json'
+    if f.exists():raise RuntimeError('Never overwrite prior receipt')
+    f.write_text(json.dumps(o,indent=2)+'\n');print(json.dumps({'status':o['status'],'passed':o['passed'],'failed':o['failed'],'failures':[x for x in o['checks']if not x['pass']],'instrumentException':o.get('instrumentException'),'receipt':ident(f)}))
