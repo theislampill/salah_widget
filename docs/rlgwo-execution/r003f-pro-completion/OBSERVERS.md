@@ -9,12 +9,16 @@ R0040/coordinator receiving step.
 
 `tools/qa/r003f_script_boundary.cjs` observes resource `load`/`error` events for the
 predeclared config, native-sky CSS/JS and native-data script paths. Source SHA-256:
-`3add25f3a761b9e7c230fbc38e1c9d6529a192d8e2600d83c2f174080efd2f7a`.
-The source is byte-identical to its reviewed subject. The two registered test suites
-have only repository-relative import-path and terminal-whitespace changes.
+`da4d4ae82039021368cd19bb5665907ec87ba42bf6913c1763382e134f32309d`.
+This is the later68f6 correction described in
+[SCRIPT-BINDING-CORRECTION.md](SCRIPT-BINDING-CORRECTION.md). The original
+reviewed helper SHA `3add25f3a761b9e7c230fbc38e1c9d6529a192d8e2600d83c2f174080efd2f7a`
+and its historical49 simulated tests remain evidence at that earlier subject;
+the corrected registered tests have54 cases, with the actual client ownership
+field and five additional controls.
 
 The adapter requires a fresh open `about:blank` page. Await installation before the
-original navigation. It uses Playwright's `browserContext` binding-source field and
+original navigation. It uses Playwright's actual `context` binding-source field and
 does not rely on a remove-binding API unavailable in the preserved Playwright version.
 The caller closes the page/context; the observer does not add a timeout or query a
 hung page. Page destruction bounds the exposed binding's lifetime.
@@ -93,7 +97,7 @@ by Node/VM tests. No original launch grant or old recipe digest is reused for it
 
 ### Review and tests
 
-Cold non-author review reran 25 author tests, 24 independent tests and all nine frozen
+Historical original-helper cold review reran25 author tests,24 independent tests and all nine frozen
 mutants. The 49 normal tests passed. Every mutant failed through its intended assertion
 (205 passing / 20 failing assertions across 225 aggregate tests). The incorrect receiving
 example remains a separate preserved 0/1 negative; the failure-safe arrangement passes.
@@ -171,10 +175,11 @@ established. Ordinary own-data records and trusted platform intrinsics are expli
 assumptions; arbitrary Proxy/global purity is not promised. Missing components remain
 `NOT_OBSERVED`; samples and index lists are detached from their source arrays.
 
-This component has no Pillow dependency. The separate Python raw admission/reducer
-remains outside this contribution pending its complete rereview and canonical
-dependency disposition. Component review does not resolve its HR-1/2/3/5 findings or
-the historical +2.8540091560 L* failure.
+This component has no Pillow dependency. The later canonical raw consumer received
+R0040's unchanged dependency-free decoder and its own independent review; see
+[HIDDEN-RAW-CONSUMER.md](HIDDEN-RAW-CONSUMER.md). That later source scope does not
+turn component sampling into PNG projection or resolve the historical
++2.8540091560 L* failure. Original raw-admission review failures remain preserved.
 
 Primary API definitions: [Playwright Page](https://playwright.dev/docs/api/class-page),
 [BrowserContext](https://playwright.dev/docs/api/class-browsercontext),

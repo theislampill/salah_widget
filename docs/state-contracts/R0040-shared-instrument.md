@@ -22,6 +22,7 @@ capture-time instrument hash cannot be replaced retroactively.
 | `outputMode` | R0035 reviewed X11 output parser: isolated selected output, one active rate including adjacent tokens, terminal CR normalization and the original greater-than-60 physical-output precondition |
 | `readHiddenMaskPath` | Exact R003F R2 pure observation helper: one `.observe()` call, no adopting getter, unknown current/detail states retained, observation errors propagated |
 | `validateLunarBracket` | Both PNG-side observations must contain Boolean flags and the correct current-and-available conjunction, against an independently supplied recipe hash and explicit expected detail state |
+| `decodePng8` | Strict raw static 8-bit RGB/RGBA PNG capture subset, with explicit metadata and optional opaque-alpha precondition; no colour conversion or native admission |
 
 The marker is an application timing label. It is not evidence that the associated
 product paint reached a physical display. The decoder must independently bind
@@ -29,6 +30,10 @@ ordered native window/crop pixels, original timestamps and the associated marker
 Keep source and delivered media, original ordinals, raw clock domains, full stop
 bytes and failed streams. PNG diagnostics and complete FFV1 capture populations
 retain their distinct admission criteria.
+
+The [raw PNG receiving contract](R0040-png-receiving.md) supplies byte-preserving
+readback and a fresh-output CLI without an undeclared image-library dependency.
+Unlabelled colour data remains unlabelled; lane colour/admission policy is separate.
 
 ## Exact received source and dispositions
 
@@ -107,3 +112,15 @@ isolation, strict output floor, queued lunar state, unknown/malformed flags,
 both PNG sides, independent recipe binding, original marker ordinals and reversed
 endpoint markers. Synthetic fixtures are not native acquisition. Full FFV1
 readback controls and the registered repository suite remain separate checks.
+
+## Canonical platform capability recipe
+
+The shared [Linux Chrome capability source](../../tools/qa/r0040/capability/README.md)
+provides an explicitly bounded empty-page launch, genuine host reservation,
+PID-file-descriptor cleanup and sanitized actual runtime receipt. Its fixed
+Chromium/headless-shell route does not admit Firefox or WebKit through a changed
+executable argument. The seven Node controls are registered; the eight wrapper
+and four process controls have separate Linux-only recipes and results.
+Neither a capability pass nor a registered exclusion establishes product
+capture, R40-L1, physical-display or human acceptance. The existing recorder and
+all acceptance predicates remain unchanged.

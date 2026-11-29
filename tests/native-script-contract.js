@@ -61,7 +61,10 @@
   const SPLIT_PINS=Object.freeze({
     // R0035 with R0041 on main: rebind for the preview host and stellar-layer modules.
     'first-paint':'a5f77a22b044b69119765bf0920b2c0e0ed466b2909c2c4553bfa721c006db16',
-    'moon-initial':'dcede55ceca5cf562727a6ad024d58192b8ee686cc2a250d4bd855762e2e77ab',
+    // Successor combined receiving of R003F 929c3a18: only the opaque optional
+    // third-argument wrapper changes. Prior Stage 2 Moon initial retained here:
+    // dcede55ceca5cf562727a6ad024d58192b8ee686cc2a250d4bd855762e2e77ab.
+    'moon-initial':'c6e0484ffc82746f7d3b3a8c919a3911e803ef691fa16da4a71db3b70965fe1e',
     'moon-refinement':'93afaebdcb06b2d15d7d5381a90f0c976b3e465f70937cc7121045b186691117'
   });
   // Complete older or authored documents need an independent identity, not

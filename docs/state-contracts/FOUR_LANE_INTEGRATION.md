@@ -1,5 +1,10 @@
 # Four-lane dependency and integration record
 
+**Current successor route:** [2026-11-29 receiving](FOUR_LANE_SUCCESSOR_20261129.md)
+continues the finalized Stage 2 source on `pro/successor-integration-four-lane-20261129`.
+It supersedes this document's active-path/next-action statements. The original
+branches, exact Stage 1/2 results and boundaries below remain historical evidence.
+
 Coordinator: R0035 Pro executor, provisionally appointed by the owner on 2026-11-28.
 Status: **active; no combined production candidate qualified**. This C3 record supersedes the
 initial absence-of-branches observation and records the first staged source combination. The coordinator cannot accept its own work or override

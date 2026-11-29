@@ -7,4 +7,5 @@ module.exports = Object.freeze({
   ...require('./native-cadence.cjs'),
   ...require('./x11-output.cjs'),
   ...require('./lunar-observation.cjs'),
+  ...require('./png.cjs'),
 });

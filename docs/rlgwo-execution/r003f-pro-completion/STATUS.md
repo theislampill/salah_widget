@@ -1,11 +1,64 @@
-# R003F completion execution — source custody checkpoint
+# R003F completion execution — current frontier and custody history
 
 Governing issue: [#140](https://github.com/theislampill/salah_widget/issues/140).
-Owner directive: four-lane drive-to-completion commission, 2026-11-28.
-Branch: `pro/completion-r003f`. This is an isolated QA/source-custody branch;
+Owner directives: four-lane drive-to-completion commission, 2026-11-28, and
+successor commission, 2026-11-29. Current branch: `pro/successor-r003f-20261129`,
+based on original `pro/completion-r003f` at `db143517662128c0d95502e6d85bff1325df91e2`.
+This is an isolated QA/source-custody branch;
 publication does not establish native qualification, acceptance or delivery.
 
-## Received source and review
+## Successor receiving and current work
+
+The minimal two-pin repair was already durably published by the predecessor.
+Its existing [run46220102412](https://github.com/theislampill/salah_widget/actions/runs/46220102412)
+has now been independently received: **PASS_WITH_DECLARED_FAILURES (10)**,
+87 terminal groups: **82 PASS / five declared / zero FAIL / zero INCOMPLETE**.
+All four artifact digests, lengths and ZIP CRCs verify; source is unchanged and
+setup errors are empty. Both builds retain117 files/write0; V1/pins PASS.
+Fresh R0036 has four healthy controls and24 named mutant kills. The old15
+contaminated kill labels remain unusable on their old subject.
+[Full receiving report](SOURCE-GATE-db143517.md) and
+[machine-readable census](SOURCE-GATE-db143517.json) bind this exact result.
+No repair, hosted run or earlier campaign was repeated merely for succession.
+
+[SUCCESSOR-PLAN.md](SUCCESSOR-PLAN.md) tracks the ready canonical Moon receiving
+and new Firefox caller preparation. A2's V2 transfer is available at f1572aa;
+the explicit-undefined and per-effect parent-guard defects are separately
+reproduced source negatives, not a native frequency claim. Current source has
+not yet adopted that transfer. The private predecessor caller repairs are
+not asserted recovered. Original frozen df644 diagnostic input stays distinct
+from db143 product source. R0040 retains engine/caller/common-lock admission.
+
+R0035's continuing combined route is `pro/successor-integration-four-lane-20261129`.
+Original branches/main remain unchanged. Combined source pins and native
+qualification require the actual joined tree; no lane PASS is transferred.
+
+## Predecessor source increment and preserved failures
+
+The reviewed optional Moon composition transport is durably received at
+`12dd85e59e14ccafb40db2a1a81d1ad3e8bb80e4`, tree
+`7851b6032cc8426f8440ca23ccceddd021e6fd42`. The original-criterion raw
+hidden-control consumer follows at `41d8a5f434c5fc4227beb231296c381cd9fe6387`,
+tree `5cf3727b1527305da321980a2212da04e0cdda92`. Its exact hosted group passed
+90/90 checks; [HIDDEN-RAW-CONSUMER.md](HIDDEN-RAW-CONSUMER.md) records the source
+and unchanged R0040 PNG dependency.
+
+Both subsequent full hosted source runs failed: 12dd has 57 PASS / 14 FAIL /
+14 INCOMPLETE / one group with declared failures (86 groups); 41d8 has 58 PASS /
+14 FAIL / 14 INCOMPLETE / one group with declared failures (87 groups). A
+non-author diagnosis accounts for the same 28 nonpassing groups through two
+stale expected source identities after the reviewed 95-byte Moon wrapper change.
+This increment explicitly rebinds only those two test-contract literals, retaining
+the historical identities and all other predicates. The actual local transport
+and documentation suites pass 32 and 71 checks; arbitrary Moon, native-body and
+unrelated-entry changes still reject. See
+[SOURCE-PIN-REBIND.md](SOURCE-PIN-REBIND.md) for the exact evidence and limits.
+Fresh full qualification was pending at publication and is received above at
+its exact db143 subject. No failed run is rescored, and no native cell or lunar
+variant is accepted.
+
+## Received source and review (initial contribution)
+
 
 The previous cloud return was recovered byte for byte (archive SHA-256
 `3031ed3ebbdec0a8c19a531a883ed60a1f5fbd3cfbd264f697b6fd398e30ebc9`).
@@ -87,7 +140,7 @@ retains isolation and acquisition failures. This recovered capture does not
 supersede it. Reconcile exact common behavior with its owner/coordinator before
 integrating shared-name files or selecting a hosted run.
 
-Durable source publication and separate remote readback are complete at
+The initial durable source publication and separate remote readback completed at
 `c6927a66d3e46ff7bbe6378106d707f4c3ee8c8f`, tree
 `320d140fbb28fdf185978243df0bebb5b2f4c0de`. All three peers have substantively
 responded. See [RECONCILIATION.md](RECONCILIATION.md) for agreed requirements,

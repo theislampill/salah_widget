@@ -1,0 +1,104 @@
+{
+  "schema": "r0040-portable-supervisor-extraction/1",
+  "status": "PREPARED_NOT_EXECUTED",
+  "parentArtifact": "canvas-supervisor.py",
+  "parentSha256": "2721a00f9607a637186a9aa978bde0e5535b35e517dd1a29f00f10a7fda8ec4c",
+  "extractedArtifact": "pidfd-supervisor.py",
+  "extractedSha256": "68dbadbc9acd36ffc1b191e156fb090109a747ed088a0c9dfa42e9fb8fbeaa2d",
+  "retainedDefinitions": [
+    {
+      "name": "utc",
+      "originalFirstLine": 52,
+      "originalLastLine": 54,
+      "bytes": 105,
+      "sha256": "99424f52daac94979bd5a7528b49b7401f760cf4ef2dad15e9120c843d88e308",
+      "extractedFirstLine": 22,
+      "extractedLastLine": 24,
+      "byteIdentical": true
+    },
+    {
+      "name": "write_new",
+      "originalFirstLine": 57,
+      "originalLastLine": 60,
+      "bytes": 174,
+      "sha256": "917df971b0ba211ae6551b46025dcf6f9ef79d773febd3ecf074eac4c42a1222",
+      "extractedFirstLine": 27,
+      "extractedLastLine": 30,
+      "byteIdentical": true
+    },
+    {
+      "name": "read_json",
+      "originalFirstLine": 63,
+      "originalLastLine": 67,
+      "bytes": 219,
+      "sha256": "f2aefbe230addeae330e171757312146bba97d9dacc188371492144476c42e9a",
+      "extractedFirstLine": 33,
+      "extractedLastLine": 37,
+      "byteIdentical": true
+    },
+    {
+      "name": "process_stat",
+      "originalFirstLine": 94,
+      "originalLastLine": 98,
+      "bytes": 283,
+      "sha256": "0b6112536bf19a90710bd47c28ac90cc93ea91c912da481599728dd558911002",
+      "extractedFirstLine": 40,
+      "extractedLastLine": 44,
+      "byteIdentical": true
+    },
+    {
+      "name": "scan_processes",
+      "originalFirstLine": 101,
+      "originalLastLine": 113,
+      "bytes": 484,
+      "sha256": "334d298def1dc3e93954274181e1c082ef99e132824de8dbd806912b73047048",
+      "extractedFirstLine": 47,
+      "extractedLastLine": 59,
+      "byteIdentical": true
+    },
+    {
+      "name": "identity_matches",
+      "originalFirstLine": 116,
+      "originalLastLine": 117,
+      "bytes": 146,
+      "sha256": "cfa39c1661d160cf8b90edcf3ab388085bff386fb35f870405aec6bf872da80f",
+      "extractedFirstLine": 62,
+      "extractedLastLine": 63,
+      "byteIdentical": true
+    },
+    {
+      "name": "become_subreaper",
+      "originalFirstLine": 120,
+      "originalLastLine": 127,
+      "bytes": 486,
+      "sha256": "005a31b00b586371afdf57129fe3d860ba70859bbc03fdb0020fbcb6e30651b8",
+      "extractedFirstLine": 66,
+      "extractedLastLine": 73,
+      "byteIdentical": true
+    },
+    {
+      "name": "OwnedProcesses",
+      "originalFirstLine": 130,
+      "originalLastLine": 308,
+      "bytes": 8439,
+      "sha256": "228bdc448b2c7e51c5752af883220d483357a3fc504e4e8188280f614d91e5c1",
+      "extractedFirstLine": 76,
+      "extractedLastLine": 254,
+      "byteIdentical": true
+    },
+    {
+      "name": "supervise",
+      "originalFirstLine": 311,
+      "originalLastLine": 409,
+      "bytes": 5682,
+      "sha256": "8f35201e54d89692bca26fc10861d2ab87528057fa3dca9932bfcf116fe02c28",
+      "extractedFirstLine": 257,
+      "extractedLastLine": 355,
+      "byteIdentical": true
+    }
+  ],
+  "retainedConstant": "LIVE_EXCLUDED = {'Z', 'X', 'x'}",
+  "retainedDefinitionsByteIdentical": true,
+  "removed": "Canvas input/path constants, Canvas-specific receipt/artifact inspection, CLI and their unused imports/helpers",
+  "scope": "Process supervision library only; no browser capability or product acceptance is inferred from extraction."
+}
