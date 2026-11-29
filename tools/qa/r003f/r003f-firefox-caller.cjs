@@ -484,6 +484,7 @@ async function run(plan,session,sink,wantedKind){
         if(!ordinaryPhase&&!receipt.fatalReasons.length)fatal('page-setup',errorRecord(e).message);
         if(page&&ordinaryPhase&&!receipt.fatalReasons.length){
           for(const [name,limit] of [['failureScreenshot',5000],['terminalRead',2500]]){
+            if(receipt.fatalReasons.length||pending.size)break;
             try{await bounded(name,[page,{timeoutMs:limit}],limit);}catch(extra){result.cleanupErrors.push({operation:name,...errorRecord(extra)});}
           }
         }
