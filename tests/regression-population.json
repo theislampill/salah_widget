@@ -78,7 +78,9 @@
   "tests/weather-retry-clock-mutations.test.cjs",
   "tests/weather-retry-clock-state.test.cjs",
   "tests/weather-withdrawal-authority.test.cjs",
-  "tests/weather-withdrawal-mutations.test.cjs"
+  "tests/weather-withdrawal-mutations.test.cjs",
+  "tests/r0035-observation.test.cjs",
+  "tests/r0035-observation-driver.test.cjs"
  ],
  "commands": [
   {
@@ -1500,6 +1502,32 @@
     "real-sky/native-host.mjs",
     "real-sky/native-star-preview.mjs",
     "real-sky/native-composition.mjs"
+   ]
+  },
+  {
+   "name": "r0035-observation-wrapper",
+   "argv": [
+    "{python}",
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tools/qa",
+    "-p",
+    "test_r0035_observation_wrapper.py",
+    "-v"
+   ],
+   "protocol": "unittest-cases",
+   "covers": [
+    "tools/qa/test_r0035_observation_wrapper.py"
+   ],
+   "inputs": [
+    "tools/qa/test_r0035_observation_wrapper.py",
+    "tools/qa/run-r0035-observation.py",
+    "tools/qa/r0035-observation.cjs",
+    "tools/qa/r0035-observation-driver.cjs",
+    "tools/qa/r0040/png.cjs"
    ]
   }
  ],
