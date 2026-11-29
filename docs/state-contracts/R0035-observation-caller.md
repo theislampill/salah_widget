@@ -33,7 +33,7 @@ pins, review and preflight; no prior failed attempt is replayed or rescored.
 | R0035 | `tools/qa/r0035-observation-driver.cjs`: one context and one product document, exact response verification, passive brackets and original screenshots |
 | R0035 | `tools/qa/r0035-observation.cjs`: pure observation comparison and synchronous passive evaluator |
 | R0040 | `tools/qa/r0040/png.cjs`: canonical preserving PNG decoder, unchanged SHA-256 `9d8209913ff7b4fdeb0aed737932391c0b215645017a693acb4222917036e567` |
-| R0040 | Explicit `pidfd-supervisor.py`, unchanged SHA-256 `68dbadbc9acd36ffc1b191e156fb090109a747ed088a0c9dfa42e9fb8fbeaa2d` |
+| R0040 | Explicit `pidfd-supervisor.py`, received from `ded80791c548ebd19c4e9700a90b656791887192`, SHA-256 `7acf335ed825b583bd5a761174cfaa7ee406deabb35356ff9a3ad539723b1a37` |
 | R0040 | Explicit `capability-smoke.cjs` admission helper, unchanged SHA-256 `f64d654c76f53b687c269726d4ce651d39a343faf1f7a562c68bb371bb504d4b` |
 
 The R0035 branch receives the canonical PNG file byte for byte from combined
@@ -107,7 +107,7 @@ manifest. Python and wrapper identities are retained as additional inputs.
 python -B tools/qa/run-r0035-observation.py \
   --node <absolute-node> --expected-node-sha256 <sha256> \
   --supervisor <absolute-pidfd-supervisor.py> \
-  --expected-supervisor-sha256 68dbadbc9acd36ffc1b191e156fb090109a747ed088a0c9dfa42e9fb8fbeaa2d \
+  --expected-supervisor-sha256 7acf335ed825b583bd5a761174cfaa7ee406deabb35356ff9a3ad539723b1a37 \
   --capability-source <absolute-capability-smoke.cjs> \
   --expected-capability-sha256 f64d654c76f53b687c269726d4ce651d39a343faf1f7a562c68bb371bb504d4b \
   --driver <absolute-r0035-observation-driver.cjs> --expected-driver-sha256 <sha256> \
@@ -305,13 +305,40 @@ registered source run separately passed46 runner controls and44 wrapper cases,
 with no setup errors and unchanged source. The complete preserved records are
 in the [receiving archive](evidence/R0035-local-resource-receiving-20261129/README.md).
 
-This source cut retains its existing canonical supervisor/capability/PNG pins.
-The later R0040ded80791 increment is a separate dependency receiving task. Its
-optional initial witness is not silently enabled by this caller publication.
-Before a new actual observation, receive the applicable canonical instrument
-cut and bind a fresh plan, catalogue, input tuple and output identity.
+The published local-resource cut `fc0a0ed7` retained its existing canonical supervisor/capability/PNG pins.
+At that publication, R0040ded80791 was a separate dependency receiving task.
+Its optional initial witness was not enabled. The later pin reception below
+keeps that distinction and requires a fresh plan, catalogue, input tuple and
+output identity before an actual observation.
 
 This document records the repaired contract and its bounded source controls.
 It does not report a product run or a completed full registered gate. Actual
 run identities, failures, observations, independent receiving and any later
 qualification result must be filed separately at their exact subjects.
+
+## Canonical supervisor reception — 2026-11-29
+
+The current wrapper changes only its `SUPERVISOR_SHA` constant to the canonical
+[ded80791 supervisor](https://github.com/theislampill/salah_widget/blob/ded80791c548ebd19c4e9700a90b656791887192/tools/qa/r0040/capability/pidfd-supervisor.py).
+The resulting wrapper is58,396 bytes, SHA-256
+`7fc25401c6878237557a20c1d5adc0711409a8ec0115763ad29603f4a03b50ee`.
+All function bodies, the `supervise()` call and the driver/core/PNG/capability
+helper are unchanged. Actual argument-gate checks accept the new pin and refuse
+the old pin; before the change those outcomes were reversed. These checks did
+not run preflight, a supervisor or a browser.
+
+This remains the existing single-document R0035 diagnostic route. The canonical
+supervisor explicitly supports legacy `initial_witness=None`; this caller keeps
+its existing invocation. A future adapter claiming R0040's initial/document-two
+contract needs that actual witness, original clock/lease/process associations
+and gate. This pin update supplies no such adapter or receiving result.
+
+Before ordinary04, the prospective sequence requires a fresh empty-page
+capability acquisition on supervisor7acf335e and canonical Python wrapper
+47cd5ac9, with helperf64d654c unchanged, followed by independent original-byte
+receiving. The Python capability wrapper is not the driver's
+`--capability-source`. Fresh execution plans must bind the actual published
+caller, runtime, catalogue, foreground monitor, output location and resource
+headroom. Prior capability and product attempts remain at their original tuples.
+Neither the pin nor a future empty-page result supplies product, native,
+physical, perceptual, human or owner qualification.

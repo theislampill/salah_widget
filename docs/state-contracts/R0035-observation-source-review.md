@@ -381,11 +381,43 @@ by this source publication. The64-total parse-event bound includes entry parses
 and is conservatively narrower than the proposal's64-additional allowance.
 Unsupported, incomplete or over-budget workloads still refuse.
 
-The caller retains its existing canonical supervisor/capability/PNG pins.
-R0040ded80791 is a separate newly published source-receiving subject; its
-optional initial witness is not silently wired here. A new observation requires
+The published local-resource caller `fc0a0ed7` retained its existing canonical supervisor/capability/PNG pins.
+At that cut, R0040ded80791 was a separate newly published source-receiving
+subject; its optional initial witness was not wired. A new observation requires
 fresh exact plans/catalogue/input pins, the applicable reviewed canonical
 instrument cut, prospective preflight and a fresh ordinary04 output identity.
 PR166 remains the sole combined route. Pending host/HTML/Moon union, actual
 generation/consumer associations, complete combined gate and owner acceptance
 remain separate requirements.
+
+## Canonical supervisor pin increment — 2026-11-29
+
+Parent source publication: `fc0a0ed7a938ab00dd7cc6d846bef6ecb02d99d0`,
+tree `1235c041c86ada7fa1e554f34cef39f9d7888b3a`. The sole executable-source delta
+replaces the wrapper's68dbadbc supervisor constant with
+`7acf335ed825b583bd5a761174cfaa7ee406deabb35356ff9a3ad539723b1a37`.
+Every other wrapper byte and all driver/core/test/registry bytes are unchanged.
+Result:58,396-byte wrapper,
+`7fc25401c6878237557a20c1d5adc0711409a8ec0115763ad29603f4a03b50ee`.
+
+Actual baseline argument checks admitted the old pin and refused7acf. After the
+change, the new pin is admitted and the old pin refuses with the original
+supervision/capability identity error. These are argument-gate controls only;
+they executed no supervisor, browser or preflight. Earlier64/44 and selected46/44
+results stay bound to their original local-resource source, rather than being
+relabeled as reruns of this pin increment.
+
+Canonical ded source receiving is separately complete at report
+`1740c9fe47991d231446c60fe19a6e9a57e2d4ebbd52d1d300569aca050b7e34`.
+The unchanged call uses its explicitly supported legacy mode. This neither
+enables an initial-witness adapter nor closes the separate capture/cadence CS1
+finding. R0035 does not invoke that capture path. Canonical empty-page wrapper
+47cd5ac9 and helperf64d654c are distinct source inputs.
+
+The prospective next steps are a fresh exact-tuple empty-page capability and
+independent PNG/terminal receiving, then the separately bound ordinary04
+acquisition. Both need a reviewed foreground plan/monitor, adequate fresh output
+storage and the genuine common lock. No result from either attempt is claimed
+here. Ordinary03 remains failed, ordinary02's outer terminal remains UNVERIFIED,
+and all combined-tree, native, physical, experiential and owner gates remain
+separate.

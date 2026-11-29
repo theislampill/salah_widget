@@ -28,7 +28,7 @@ import sys
 import time
 from urllib.parse import urlsplit
 
-SUPERVISOR_SHA='68dbadbc9acd36ffc1b191e156fb090109a747ed088a0c9dfa42e9fb8fbeaa2d'
+SUPERVISOR_SHA='7acf335ed825b583bd5a761174cfaa7ee406deabb35356ff9a3ad539723b1a37'
 CAPABILITY_SHA='f64d654c76f53b687c269726d4ce651d39a343faf1f7a562c68bb371bb504d4b'
 PNG_DECODER_SHA='9d8209913ff7b4fdeb0aed737932391c0b215645017a693acb4222917036e567'
 OBSERVER_BOUNDS={'attempts':512,'bodyBytes':33554432,'totalBytes':268435456,'commands':2048,
