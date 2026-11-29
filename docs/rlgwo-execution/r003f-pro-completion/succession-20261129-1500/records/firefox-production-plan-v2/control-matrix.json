@@ -1,0 +1,408 @@
+{
+  "schema": "R003F/firefox-production-plan-control-matrix/2",
+  "state": "PLANNED_NOT_EXECUTED",
+  "scope": "Four-path byte-custody source increment only; all data synthetic; no browser/server/decoder/native operation",
+  "caseIds": 42,
+  "mutantIds": 6,
+  "cases": [
+    {
+      "id": "C01",
+      "kind": "positive",
+      "setup": "Import the actual new module in a bounded VM with only the five declared Node built-ins.",
+      "expected": "No filesystem call, timer, process creation, browser/module import or clock read; exports exactly createArtifactSink and BOUNDS."
+    },
+    {
+      "id": "C02",
+      "kind": "positive-and-platform-negative",
+      "setup": "C02a normal Linux construction and C02b unsupported-platform refusal; exact subcases below.",
+      "expected": "C02a establishes the existing private directory and frozen sink contract; C02b rejects before any filesystem call with no skip or platform exclusion.",
+      "subcases": [
+        {
+          "id": "C02a",
+          "setup": "Construct in a fresh child of an actual canonical private Linux temporary parent; IDs attempt-1,pair-1,[page-1,page-2].",
+          "expected": "Directory0700 and registered owned directory lifetime; frozen five-field sink; no caller artifacts; complete eleven-name namespace. Actual filesystem positives are Linux-labelled."
+        },
+        {
+          "id": "C02b",
+          "setup": "Evaluate the actual module bytes in the bounded VM require wrapper. Substitute only a non-Linux process.platform view with otherwise valid constructor inputs; delegate unaffected APIs without global monkey-patching.",
+          "expected": "unsupported-filesystem-platform before any filesystem operation; no directory or handle; actual Linux positive path still tested separately; no skip and no added registry exclusion."
+        }
+      ]
+    },
+    {
+      "id": "C03",
+      "kind": "negative",
+      "setup": "Separate exact vectors: proxy options, accessor directory, extra key, symbol key, custom prototype; count every trap/getter.",
+      "expected": "Refuse before any filesystem operation; accessors and proxy traps are not invoked; no new directory."
+    },
+    {
+      "id": "C04",
+      "kind": "negative",
+      "setup": "Page vectors: sparse length2, inherited index, extra array key, duplicate IDs, x/x-original, caller-final/x, uppercase, slash, dot, >80 chars.",
+      "expected": "Each explicit vector refuses before directory creation; derived-name collisions are rejected, not deduplicated."
+    },
+    {
+      "id": "C05",
+      "kind": "negative",
+      "setup": "Precreate target as directory, regular sentinel file, then symlink in three independent owned roots.",
+      "expected": "Each refuses without overwriting/removing content or target; no adoption of existing custody."
+    },
+    {
+      "id": "C06",
+      "kind": "negative",
+      "setup": "Use relative directory, noncanonical dot path, symlink parent and a group-readable parent in independent cases.",
+      "expected": "Refuse without child creation; actual parent canonicality/private permissions checked; no recursive creation."
+    },
+    {
+      "id": "C07",
+      "kind": "positive",
+      "setup": "stage('page-1.png',Buffer.from([0,255,1,2])) before any publication.",
+      "expected": "Owned pending file equals four bytes/hash; final page-1.png absent; opaque token and frozen stage record; no image-validity claim."
+    },
+    {
+      "id": "C08",
+      "kind": "positive",
+      "setup": "Publish the exact C07 token once.",
+      "expected": "Exclusive final basename contains identical bytes; independent final readback; own pending link removed; file/directory sync and close observations true."
+    },
+    {
+      "id": "C09",
+      "kind": "positive",
+      "setup": "persist('page-1.json',Buffer.from(' {\"error\":\"original failure\"}\\n\\n')).",
+      "expected": "Exact whitespace and newlines survive; bytes/hash bind actual final file; no parse/stringify or metadata normalization."
+    },
+    {
+      "id": "C10",
+      "kind": "positive",
+      "setup": "Use both page IDs and all original .png/.diagnostic.png/.json plus additive -original.json/-final.json and caller-final.json names.",
+      "expected": "Exactly eleven accepted caller slots, at most twelve final files including sink manifest; no conflation of original and additive metadata."
+    },
+    {
+      "id": "C11",
+      "kind": "positive",
+      "setup": "Retain a non-PNG Buffer, zero-byte PNG Buffer and invalid JSON bytes in distinct admitted slots.",
+      "expected": "Custody succeeds within bounds without validating or converting content; later qualification is not claimed."
+    },
+    {
+      "id": "C12",
+      "kind": "negative-discriminator",
+      "setup": "Real fs wrapper mutates the supplied Buffer at the first filesystem callback, after stage entry.",
+      "expected": "Retained bytes/hash equal the original pre-callback copy, not mutated input; no reread through input methods."
+    },
+    {
+      "id": "C13",
+      "kind": "positive",
+      "setup": "Supply a Buffer subarray whose backing has sentinel prefix/suffix; change outer storage after return.",
+      "expected": "Only the exact viewed bytes retained; no prefix/suffix or later mutation enters the artifact."
+    },
+    {
+      "id": "C14",
+      "kind": "negative",
+      "setup": "Separate values: string, Uint8Array, proxy Buffer, SharedArrayBuffer-backed Buffer; accessor-shadowed Buffer properties are separately exercised.",
+      "expected": "Invalid type/shared inputs refuse without byte write; ordinary Buffer shadow properties cannot redirect intrinsic byte-range acquisition."
+    },
+    {
+      "id": "C15",
+      "kind": "positive",
+      "setup": "Stage and publish one deterministic exactly64MiB Buffer under a PNG name, with bounded readback chunks.",
+      "expected": "Actual complete file/hash accepted at cap; descriptors close; no full readback-buffer allocation required."
+    },
+    {
+      "id": "C16",
+      "kind": "negative",
+      "setup": "Supply64MiB+1 bytes under a PNG name.",
+      "expected": "Refuse before owned copy or filesystem byte write; slot failure retained, no truncated file or fallback name."
+    },
+    {
+      "id": "C17",
+      "kind": "boundary",
+      "setup": "Use one exactly3MiB JSON byte string and a separate3MiB+1 string.",
+      "expected": "First retained exactly; second refuses before copy/write; neither parsed or compressed."
+    },
+    {
+      "id": "C18",
+      "kind": "negative",
+      "setup": "Exact names '../x','/tmp/x','page-1.png/extra','page-1.PNG','supervision.json','lease.json','heldResponses.json','page-artifacts.manifest.json'.",
+      "expected": "All refuse before file access; only the sink's private seal path may produce its manifest."
+    },
+    {
+      "id": "C19",
+      "kind": "negative",
+      "setup": "Duplicate stage name; publish forged empty token, token from another sink, used token, and token after seal in separate roots.",
+      "expected": "Each refuses with no overwrite or retry; foreign handles grant no access; genuine prior evidence unchanged."
+    },
+    {
+      "id": "C20",
+      "kind": "positive",
+      "setup": "Delegate real writes but return short positive counts until every byte is written; inspect final-name absence during writes.",
+      "expected": "Loop advances exact offsets, final publication starts only after complete write/fsync/readback/close; bytes remain exact."
+    },
+    {
+      "id": "C21",
+      "kind": "negative",
+      "setup": "Delegate one partial write then return0.",
+      "expected": "Fail with retained partial pending file and observed extent; no final file/success acknowledgment; descriptor close attempted."
+    },
+    {
+      "id": "C22",
+      "kind": "negative",
+      "setup": "Delegate one partial write then throw a typed EIO.",
+      "expected": "Original I/O failure plus any cleanup failures retained; actual partial bytes preserved; no slot retry."
+    },
+    {
+      "id": "C23",
+      "kind": "negative",
+      "setup": "Fail the stage file fsync once after real writes.",
+      "expected": "No successful staging token or final publication; created bytes retained; later seal reports the failed slot."
+    },
+    {
+      "id": "C24",
+      "kind": "negative",
+      "setup": "Separate scoped injections: change staged readback bytes; unexpected extra byte; shortened read; nonregular read descriptor.",
+      "expected": "Exact size/hash/EOF/regularity failures refuse; no apparent successful stage or corrected rewrite."
+    },
+    {
+      "id": "C25",
+      "kind": "negative",
+      "setup": "Four finite close/ownership vectors; no blind raw-descriptor retry or probe. Their real resources belong to the test harness, never a peer writer.",
+      "expected": "One close attempt per returned lifetime; original failure retained; uncertain raw values retired before close call; final disposition distinguishes normal close, uncertainty and no-return acquisition; no unowned/reused handle is touched.",
+      "subcases": [
+        {
+          "id": "C25a",
+          "setup": "For the first owned stage-file close, throw before delegating the actual close. Keep its real handle in the harness for explicit post-assertion cleanup. Then seal.",
+          "expected": "Stage throws and its pending bytes remain; close call count for this lifetime is exactly1 through seal; no retry or fstat of its retired number; uncertainCount===1 and descriptorsClosed===false permanently. Harness cleanup after assertions cannot alter the returned negative."
+        },
+        {
+          "id": "C25b",
+          "setup": "For the first owned stage-file close, delegate real close, immediately open one harness sentinel, require its actual descriptor to equal the just-retired number, then throw. Hold that sentinel through seal. No retry loop to force reuse.",
+          "expected": "Stage remains negative with one uncertain lifetime. Seal never closes/probes the retired integer and the sentinel handle remains usable by its harness after seal. All unrelated sink acquisitions receive separate lifetimes. Reuse-precondition failure is reported as fixture/infrastructure incompleteness, never PASS/skip. Harness closes sentinel after recording assertions."
+        },
+        {
+          "id": "C25c",
+          "setup": "After constructor directory open returns into its local guard, inject one fstat/identity failure before ownership transfer; let the guard close return normally.",
+          "expected": "No sink returned; original fault survives. Typed constructorOutcome identifies the retained created child, safely observed directory identity or explicit nulls, acquiredCount1/closedCount1/pendingCount0/uncertainCount0/unreturnedAcquisitionCount0/directoryState closed. Exactly one close is attempted; no directory deletion or invented open handle."
+        },
+        {
+          "id": "C25d",
+          "setup": "After a stage file open returns into its local guard, inject one fstat/regularity failure before transfer to a retained cell; let close return normally, then seal.",
+          "expected": "No stage token; actually created pending file remains. Local guard attempts exactly one close, disarms after transfer/close, and seal never repeats it. Original registration failure remains despite established descriptor closure; no success artifact or slot retry."
+        }
+      ]
+    },
+    {
+      "id": "C26",
+      "kind": "negative",
+      "setup": "After successful stage, precreate final with a sentinel, then attempt publish; repeat with final symlink.",
+      "expected": "Exclusive link refuses; sentinel/link target unchanged; pending original retained; no rename overwrite."
+    },
+    {
+      "id": "C27",
+      "kind": "negative",
+      "setup": "Fail linkSync before the final name is created.",
+      "expected": "Completed pending bytes retained; no fabricated final identity or success ack; token remains consumed."
+    },
+    {
+      "id": "C28",
+      "kind": "negative",
+      "setup": "Allow final link then fail directory fsync.",
+      "expected": "Final and pending bytes remain as actually created; no positive acknowledgment; failure survives seal."
+    },
+    {
+      "id": "C29",
+      "kind": "negative",
+      "setup": "Allow link then inject different bytes or unreadability into independent final-path readback.",
+      "expected": "No success ack; published negative file remains; complete state/hash mismatch cannot be hidden by input-buffer hash."
+    },
+    {
+      "id": "C30",
+      "kind": "negative",
+      "setup": "After successful final readback, fail removal of the own pending hard link.",
+      "expected": "Both actual names remain and are reported; no clean success ack; no deletion of final to compensate."
+    },
+    {
+      "id": "C31",
+      "kind": "positive-negative-evidence",
+      "setup": "Stage main PNG, model an ordinary post-screenshot assertion failure without publish, then persist its error JSON and seal.",
+      "expected": "Complete staged original appears with pending path/hash and published:false; final main name absent; no fabricated successful capture."
+    },
+    {
+      "id": "C32",
+      "kind": "positive-negative-evidence",
+      "setup": "Publish main at original seam, then persist original census failure and diagnostic PNG plus original/additive JSON.",
+      "expected": "Main stays retained; original error text/ordering unchanged; successful storage does not change original failure or assert page eligibility."
+    },
+    {
+      "id": "C33",
+      "kind": "positive-and-terminal-negative",
+      "setup": "C33a normal repeated seal plus four manifest-specific failure subcases C33b-e; stage/publication and outcome use the same actual source path.",
+      "expected": "Every returned outcome is frozen; repeated seal returns that same value with zero I/O for positive and negative cases. Manifest self-custody is outside its hashed bytes; final descriptor/fault state never rewrites the snapshot.",
+      "subcases": [
+        {
+          "id": "C33a",
+          "setup": "Complete a normal small run and seal twice; instrument all filesystem calls and acquired lifetimes.",
+          "expected": "All descriptors close once. preManifestDescriptorsClosed is scoped before manifest work and excludes the held directory. Final acquiredCount equals closedCount, all uncertainty/pending/unreturned counts zero, finalFaultCount0. Manifest expected hash equals actual stored bytes; final owned, pending absent; second result identical with zero I/O."
+        },
+        {
+          "id": "C33b",
+          "setup": "During the manifest-only write, delegate one positive partial write and then throw EIO; allow safe no-follow extent metadata and all close calls to return.",
+          "expected": "manifestAcknowledgment null; expectedBytes/hash bind full serialized pre-manifest JSON; stageState failed and publicationState not-attempted; pending state owned with actual partial extent and observed hash null unless a complete independent read actually exists; final absent. No intended hash is substituted for observed partial hash. Final fault count includes the write failure; original bytes remain; no repair or second publication."
+        },
+        {
+          "id": "C33c",
+          "setup": "Fully stage and exclusively link the manifest, then throw on its independent final read before a complete hash comparison; allow safe no-follow metadata and closes.",
+          "expected": "manifestAcknowledgment null, stageState staged, publicationState linked. Both pending and final name rows describe the safely observed owned same device/inode; final observed hash/readbackMatched remain null when read could not complete. Full expected bytes/hash remain outside self-hashed JSON. Fault retained, no pending/final removal or retry, repeated seal zero I/O."
+        },
+        {
+          "id": "C33d",
+          "setup": "Fully stage/link/read back the manifest, then fail its pending unlink before removal; safe metadata confirms both names.",
+          "expected": "manifestAcknowledgment null; publicationState linked; both names state owned with exact safely established extent/device/inode and complete observed hashes only where actually read. No final removal, repair or overwrite. Final fault count and retained files reflect failure; repeated seal zero I/O."
+        },
+        {
+          "id": "C33e",
+          "setup": "Let the manifest receive a positive file acknowledgment and pending removal, then inject failure on the held directory descriptor's sole final close. Inspect both the stored snapshot and returned outcome.",
+          "expected": "Positive manifestAcknowledgment remains a file-only fact; preManifestDescriptorsClosed may be true because it excludes held directory/future manifest acquisitions. Final directoryState uncertain, uncertainCount1, descriptorsClosed false, and finalFaultCount includes the last close failure. No second close, rewrite or reissued success; immutable repeated seal zero I/O."
+        }
+      ]
+    },
+    {
+      "id": "C34",
+      "kind": "negative",
+      "setup": "After successful acknowledgment and before seal, separately change/delete/replace-with-symlink each owned retained file.",
+      "expected": "Seal reports missing/drift/nonregular; no repair, reissue, false final integrity or reading symlink target."
+    },
+    {
+      "id": "C35",
+      "kind": "negative",
+      "setup": "Replace or rename the bound directory between calls using an owned test root. This vector does not race within a path operation.",
+      "expected": "The between-call identity mismatch refuses the next path effect; no write to the replacement or outside destination. This does not prove resistance to in-operation ancestor replacement: stable private ancestors and cooperative writers remain an explicit operating precondition."
+    },
+    {
+      "id": "C36",
+      "kind": "negative",
+      "setup": "Insert one unexpected file; separately exceed24 directory entries in a test root.",
+      "expected": "Unexpected name/type retained without reading/deleting/adopting contents;25th marks incomplete census; bounded iteration closes."
+    },
+    {
+      "id": "C37",
+      "kind": "negative",
+      "setup": "C37a bounds/refusal and C37b faults after an already-truncated pre-manifest snapshot; fixed call populations, no open-ended error generation.",
+      "expected": "One shared detail pool <=32 across snapshot and postManifestFaults; final count/truncation reflect all actual faults even when no post-manifest detail fits; finalization retains a negative.",
+      "subcases": [
+        {
+          "id": "C37a",
+          "setup": "Issue exactly40 bounded invalid external calls with controlled one-fault outcomes, then reserved seal; count actual call/fault events.",
+          "expected": "Monotone safe total and explicit truncation/refusal; first31 actual details plus at most one fault-detail-limit marker use the32-row budget; reserved finalization remains callable; actual event counts, not detail length, drive finalFaultCount."
+        },
+        {
+          "id": "C37b",
+          "setup": "Produce exactly32 one-fault invalid calls before seal, exhausting the detail budget, then inject exactly one manifest file-fsync failure with normal safe metadata/close behavior.",
+          "expected": "Pre-manifest faultCount32 and faultsTruncated true; finalFaultCount33 and finalFaultsTruncated true. postManifestFaults may be empty because the existing marker/pool is already full; that emptiness cannot imply zero later faults. No fresh detail pool, counter reset or rewrite; repeated seal zero I/O."
+        }
+      ]
+    },
+    {
+      "id": "C38",
+      "kind": "positive",
+      "setup": "Compute namespace caps from two admitted page IDs and frozen BOUNDS; exercise all small slots.",
+      "expected": "Four PNG plus seven JSON plus one64KiB manifest; total maximum290521088 bytes; finite slot/state population; unknown/retry names cannot exceed it."
+    },
+    {
+      "id": "C39",
+      "kind": "negative-integration",
+      "setup": "Use actual fixtures.planFor(api,'host'), fixtures.inertSession(plan), and api.runPair(plan,session,newSink).",
+      "expected": "FAIL_SOURCE_CONTROL with session-admission; session.counts.created===0; no caller payload stored; no synthetic tag substitution or native claim."
+    },
+    {
+      "id": "C40",
+      "kind": "negative-scope",
+      "setup": "Inspect actual stage/ack/manifest/seal shapes from real writes and failures.",
+      "expected": "Exact stage/ack/constructorOutcome/manifest/seal/manifestCustody/descriptor-summary schemas. Manifest has preManifestDescriptorsClosed, never ambiguous descriptorsClosed; final seal has final fault counts/truncation and both manifest name states. All nativeQualified/timingQualified/provenanceEstablished remain false; no permit/admission/process/cadence/image-validation claim."
+    },
+    {
+      "id": "C41",
+      "kind": "positive-scope",
+      "setup": "In bounded VM replace host wall/performance/timer functions with throwing sentinels, then exercise stage/publish/persist/seal.",
+      "expected": "No clock/timer invoked; no fresh allowance or alleged timestamp; filesystem return timing remains future caller duty."
+    },
+    {
+      "id": "C42",
+      "kind": "positive-owner",
+      "setup": "Trace require calls/export inventory and run the ordinary actual new module path as well as fault-wrapped instances.",
+      "expected": "Only fs/path/crypto/util/process; no original guarded recipe, Playwright, R0040 capture/decoder, child process or parallel controller; ordinary implementation path verified."
+    }
+  ],
+  "mutants": [
+    {
+      "id": "M01",
+      "change": "Replace exclusive hard-link publication with overwriting rename.",
+      "killedBy": "C26",
+      "disposition": "test discriminator only; not a product or historical source defect"
+    },
+    {
+      "id": "M02",
+      "change": "Delay copying caller Buffer until after the first fs callback.",
+      "killedBy": "C12",
+      "disposition": "test discriminator only; not a product or historical source defect"
+    },
+    {
+      "id": "M03",
+      "change": "Return acknowledgment without independently reading the published pathname.",
+      "killedBy": "C29",
+      "disposition": "test discriminator only; not a product or historical source defect"
+    },
+    {
+      "id": "M04",
+      "change": "Link the final name before completing staged writes/readback.",
+      "killedBy": "C20",
+      "disposition": "test discriminator only; not a product or historical source defect"
+    },
+    {
+      "id": "M05",
+      "change": "Remove or omit successfully staged but unpublished bytes from the closing inventory.",
+      "killedBy": "C31",
+      "disposition": "test discriminator only; not a product or historical source defect"
+    },
+    {
+      "id": "M06",
+      "change": "Forget a retained owned-descriptor close while claiming descriptorsClosed.",
+      "killedBy": "C33",
+      "disposition": "test discriminator only; not a product or historical source defect"
+    }
+  ],
+  "sourceVerification": {
+    "directArgv": [
+      "node",
+      "--max-old-space-size=256",
+      "--test",
+      "--test-reporter=tap",
+      "--test-concurrency=1",
+      "tools/qa/r003f/r003f-firefox-artifact-sink.test.cjs"
+    ],
+    "registeredSelection": [
+      "native-runner-contract",
+      "r003f-firefox-artifact-sink"
+    ],
+    "denominatorRule": "Report actual measured TAP and selected-command populations separately; these planned IDs are not PASS evidence.",
+    "missingApiBaseline": "availability RED only",
+    "preservedOwners": "Byte-identical caller74/helper23/B0/protocol104/decoder/raw sources and original failure ledger; no optional repeated suites absent concrete risk."
+  },
+  "predecessorMatrixSha256": "f51c5209b20c76b3410743ffcfdd7412048250da6fa244a5347202981ab4d76a",
+  "revisionScope": "F1/F2 and C1/C2/C3 only;42 parent case IDs and6 original mutants preserved; finite named subcases are planning identities, not measured TAP totals.",
+  "revisionSubcaseIds": [
+    "C02a",
+    "C02b",
+    "C25a",
+    "C25b",
+    "C25c",
+    "C25d",
+    "C33a",
+    "C33b",
+    "C33c",
+    "C33d",
+    "C33e",
+    "C37a",
+    "C37b"
+  ],
+  "revisionSubcaseCount": 13,
+  "revisionState": "PARTIAL_SAFE_STOP_NOT_REVIEWED_NOT_EXECUTED"
+}
