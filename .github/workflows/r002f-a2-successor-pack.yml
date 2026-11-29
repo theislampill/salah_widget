@@ -1,0 +1,29 @@
+name: R002F-A2 successor source transport
+on:
+  push:
+    branches: [pro/successor-r002f-a2-20261129]
+    paths: [.github/workflows/r002f-a2-successor-pack.yml]
+permissions:
+  contents: write
+concurrency:
+  group: r002f-a2-successor-pack
+  cancel-in-progress: false
+jobs:
+  transfer:
+    if: github.repository == 'theislampill/salah_widget' && github.ref == 'refs/heads/pro/successor-r002f-a2-20261129' && github.event.before == '93b5d033c01aa3c394734817622b92315f29cc7b' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: true
+      - name: Verify and transfer the pinned objects
+        env:
+          EXPECTED_BEFORE: ${{ github.event.before }}
+          MANIFEST_SHA256: 58f46d6774485051a833d59859c4e66ff24d53cf73bc03bc52faed9f16cadf8e
+        run: |
+          set -eu
+          echo '8f9f7478c1df893321831dfd8be53c3ba2d32e19bd37d0bb93433d980d54accb  .github/r002f-a2-successor-pack/materialize.py' | sha256sum --check --status
+          python3 -I -B .github/r002f-a2-successor-pack/materialize.py
