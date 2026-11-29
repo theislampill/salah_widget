@@ -1651,6 +1651,21 @@ Original audit: **N14** · Lane papers: [D](docs/audit/post-rlgwo/lanes/D-sky-re
 - **Findings.** [PRA-F-11](docs/audit/post-rlgwo/FINDINGS.md#pra-f-11)
 - **R0028 (issue 89).** The synthetic-star cases `r0022-lunar-consumers` R17-STAR-04/05 (snapshot skips and the two direct-mode failures) and `r001d-mutations` "omit held-position appearance refresh" are exact active ledger entries in `tests/expected-failures.json` owned by R0035; the runner fails if any of them starts passing or changes message. `r0021-reveal` R17-STAR-01..03 now run directly and pass (R0028 slice 2).
 
+- **PROPOSED — R0035 (issue 102, branch (i), candidate; not accepted).** Documented: a presentation-rate scintillation machine
+  owned by `real-sky/native-scintillation.mjs` (`NativeScintillationLayer`), one instance per real-sky layer
+  (preview, refined). States: `withdrawn` (no context) -> `prepared` (context bound to the displayed publication:
+  frame sources, calendar mask, captured cloud/Moon bytes, presented disc, glass) -> `planned` (eligible stars,
+  patch indices) -> `modulating` or `gated` (frame gate reason) -> `restoring` (one unmodulated write when a gate
+  closes or a publication supersedes modulated patches; only the superseded plan's active rectangles are carried, once, into the next plan and retired on a complete write; a restored plan carries nothing).
+  An incomplete draw stays pending until restored or the owning canvas clears. A failed successor with carry and no restore plan requires the host clear path. Guards: reduced motion unless
+  `&motion=full`, paused/hidden, `timeScale` 1, settings closed, cadence <= 100 ms (100 admitted, 101 refused); per star: drawn, altitude > 0,
+  V <= 4.5, >= 2 display codes of contrast, patch clear of the presented disc and frosted glass. Effects: patch
+  bytes recomposed through the layer's own exact pipeline (gain 1 byte-identical). Both hosts restore the possibly
+  modified patch after a draw fault, clear it on a failed restore, and record the fault. The work order links the
+  focused tests in `docs/state-contracts/R0035.md`. Native timing, visual approval, the sequential
+  >= 5-judge panel, and the rendered scope decisions remain unresolved. The worker contract (CP9-F007) is unchanged.
+  Proposed status (effective on acceptance): D EIV / I EEV / V PEX (independent review and panel pending).
+
 <a id="ism-sky-003"></a>
 ### ISM-SKY-003 — Cloud population, motion integration, coverage and paint cache
 
@@ -2543,6 +2558,13 @@ Original audit: **new (NEW-D-05; OM-05 adds sticky acquisition flags)** · Lane 
 - **R0036 (issue 103), branch `claude/r0036-diagnostic-purity-20261115` (not merged; no independent review yet).** Documented: [R0036 contract](docs/state-contracts/R0036.md) machine DIAG-READ. Enforced in code: `qaState()` reports storage by a read-only access check plus the last real write outcome (no `__sw_probe__` write), reads the Moon only through the non-adopting `SalahMoonRuntime.observe()`, restores the weather decision/target/information memos and `_wxDowngrade` on exit; the CP9 wrapper and the 1 Hz `debugMotion` read inherit that; boot detection ends `superseded` when a newer generation abandons it; Reset detection (`resetDetect`) and the GPS attempt (`geolocationAttempt`, read-time `superseded`) have their own records; `cache.simulated`/`overrides`/`inertOverrides` cover every effective override (N2); `moonTruth` reports a recorded construction failure. Verified (VM, not independently): `tests/r0036-diagnostic-purity.test.cjs` (R36-01..08), `tests/r0036-acquisition-flags.test.cjs` (R36-20..22), RED at main `a196351b`, 17/17 mutants killed (`tests/r0036-mutations.cjs`); Chromium same-tree pixel and per-frame-polling observer control, ten scenes, 0 changed pixels. Unresolved: Firefox/WebKit observer cells and the sibling-frame `storage`-event cell (PENDING-NATIVE); star telemetry rows stay with R0035.
   - Proposed status (effective on acceptance): D EIV / I EEV / V EIV for the qaState read-path and acquisition-flag rows; star-telemetry rows unchanged (R0035).
 
+- **PROPOSED — R0035 star rows (candidate; not accepted).** The overlay star line now reads the presented real-sky layer's
+  scintillation producer (`_starProducerNow`): `starΔ 10s/60s` is the change of the brightest modulated star's patch
+  byte sum for the same star id only (`n/a` until 60 s of 1 Hz history exists), followed by `scint ON|off`, layer,
+  eligible count, factor and pixel deviation, or the gate reason. `qaState().stars` reports `owner:'real-sky'`,
+  `visible:null` and `scintillation` (producer state) instead of the hidden legacy count. The cloud rows and the
+  other ISM-SKY-031 fields (R0036) are unchanged. Proposed status for the star rows (effective on acceptance):
+  D EIV / I EEV / V PEX.
 
 ### Entries from the R0034 sky-physics registry pass
 

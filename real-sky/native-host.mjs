@@ -5,6 +5,7 @@ import {NativeSkyLifecycle} from './native-lifecycle.mjs';
 import {nativeEncodingThresholds} from './native-encoding.mjs';
 import {nativeAtmosphereFields,nativeSkyPresentation} from './native-preview.mjs';
 import {NativeForegroundCapture,NativeSolarMaskPublication,nativeForeground,nativeCalendarRegion,nativeForegroundRows,sameNativePresentation} from './native-composition.mjs';
+import {NativeScintillationLayer} from './native-scintillation.mjs';
 // Exact acceleration of the existing native encoder. Buckets bound a search
 // among its oracle-derived binary64 transition values; they never approximate
 // an output or interpolate a value. Only immutable table geometry is retained.
@@ -46,6 +47,33 @@ export function encodeNativeDisplayInto(linear,exposure,bytes,offset=0){
   bytes[j+3]=255;
  }
  return bytes;
+}
+
+/** R0035: exact recomposition of chosen refined pixels with each pixel's
+ * stellar light scaled by a gain. Leading rows repeat nativeCalendarRegion and
+ * nativeForeground with the SAME captured cloud/Moon bytes and calendar mask;
+ * the tail repeats the raw-frame encode. Gain 1 reproduces the displayed bytes
+ * exactly. Inside the opaque calendar disc (mask 0) the stellar term is zero,
+ * so no gain can put star light there. Atmosphere/diffuse are never scaled. */
+export function nativeRefinedScintillationPixels(raster,{mask=null,rows=raster.height,cloudRGBA,moonRGBA}={}){
+ const sky=raster.skyBackgroundLinear??raster.backgroundLinear,diffuse=raster.diffusePhysicalLinear,stellar=raster.stellarLinear,raw=raster.linear,E=raster.effectiveExposure,split=raster.width*rows;
+ if(!stellar||!sky||!raw||raw.length!==raster.width*raster.height*3||mask&&mask.length!==split||cloudRGBA?.length!==split*4||moonRGBA?.length!==split*4)throw new RangeError('Refined scintillation inputs');
+ return (indices,gains)=>{
+  const n=indices.length,out=new Uint8ClampedArray(n*4);let head=0;
+  for(let j=0;j<n;j++)if(indices[j]<split)head++;
+  const base=new Float64Array(head*3),gas=new Float64Array(head*3),cloud=new Uint8ClampedArray(head*4),moon=new Uint8ClampedArray(head*4),tail=new Float64Array((n-head)*3),headAt=new Int32Array(head),tailAt=new Int32Array(n-head);
+  let h=0,t=0;
+  for(let j=0;j<n;j++){
+   const p=indices[j],g=gains[j];if(!Number.isFinite(g)||g<0)throw new RangeError('Scintillation gain');
+   if(p<split){const m=mask?mask[p]:1;for(let k=0;k<3;k++){const i=3*p+k;base[3*h+k]=sky[i]+(stellar[i]*g+(diffuse?.[i]??0))*m;gas[3*h+k]=sky[i];}
+    for(let k=0;k<4;k++){cloud[4*h+k]=cloudRGBA[4*p+k];moon[4*h+k]=moonRGBA[4*p+k];}headAt[h++]=j;}
+   else{for(let k=0;k<3;k++){const i=3*p+k;tail[3*t+k]=raw[i]+(g-1)*stellar[i];}tailAt[t++]=j;}
+  }
+  const headBytes=head?encodeNativeDisplay(nativeForeground(base,{cloudRGBA:cloud,moonRGBA:moon,atmosphereLinear:gas,exposure:E}).linear,E):null,tailBytes=t?encodeNativeDisplay(tail,E):null;
+  for(let i=0;i<head;i++)out.set(headBytes.subarray(4*i,4*i+4),4*headAt[i]);
+  for(let i=0;i<t;i++)out.set(tailBytes.subarray(4*i,4*i+4),4*tailAt[i]);
+  return out;
+ };
 }
 
 // Solar obstruction depends on captured alpha only. Existing owned capture
@@ -250,13 +278,42 @@ export function startNativeSky(pack,workerSource,physical){
  // without the presentation withdrawal, which reaches shared Moon/preview owners.
  own(()=>{lifecycle.hooks.onInvalidate=()=>{};lifecycle.dispose();});
  const request=(force=false)=>lifecycle.request(force);
+ // R0035 presentation-rate scintillation (physical frames only). It follows the
+ // composition owner: each published presentation is re-planned from the same
+ // frame, rows, calendar mask and captured cloud/Moon bytes; an unchanged one
+ // only re-evaluates gains. Optional owner: absent module, no producer. Any
+ // failure restores unmodulated bytes (or withdraws the refined sky) and
+ // records the reason; prayer and the sky owner continue.
+ const scintillation=physical&&typeof NativeScintillationLayer==='function'?new NativeScintillationLayer('refined'):null;
+ let scintillationDraws=-1,lastScintillation=-Infinity,scintillationMask=null,patchCanvas=null;
+ function scintillate(state,now){
+  if(!scintillation||now-lastScintillation<60)return;lastScintillation=now;
+  try{
+   const shown=previousPresentation;
+   if(!frame||!paintedFrame||!shown||shown.frame!==paintedFrame||!card.classList.contains('real-sky-composed')){if(scintillation.context)scintillation.withdraw('no displayed refined presentation');scintillationDraws=-1;return;}
+   if(scintillationDraws!==status.presentationDraws||!scintillation.context){
+    const geometry=calendarGeometry(shown.rows);
+    if(geometry.key!==shown.maskKey)return; // the next composition publishes the moved geometry
+    // The calendar mask is a pure function of its geometry key: reuse it while the key holds.
+    if(scintillationMask?.key!==geometry.key)scintillationMask={key:geometry.key,mask:geometry.mask()};
+    const mask=scintillationMask.mask;
+    scintillation.prepare({...scintillation.geometry(canvas,now),planKey:shown.maskKey??'none',sources:paintedFrame.sources??[],mask,maskRows:shown.rows,width:paintedFrame.raster.width,height:paintedFrame.raster.height,pixels:nativeRefinedScintillationPixels(paintedFrame.raster,{mask,rows:shown.rows,cloudRGBA:shown.cloudRGBA,moonRGBA:shown.moonRGBA}),put:(image,x,y,rects)=>{if(!patchCanvas||patchCanvas.width!==image.width||patchCanvas.height!==image.height){patchCanvas=document.createElement('canvas');patchCanvas.width=image.width;patchCanvas.height=image.height;}patchCanvas.getContext('2d').putImageData(image,0,0);if(!rects)ctx.drawImage(patchCanvas,x,y);else for(const [rx,ry,w,h] of rects)ctx.drawImage(patchCanvas,rx-x,ry-y,w,h,rx,ry,w,h);},createImageData:(w,h)=>new ImageData(w,h)});
+    scintillationDraws=status.presentationDraws;
+   }
+   scintillation.apply({...state,overlay:card.classList.contains('settings-open')},now);
+  }catch(e){
+   const reason='error: '+String(e?.message??e);
+   try{scintillation.restore();scintillation.withdraw(reason);}catch{scintillation.withdraw(reason);clear('scintillation restore failure');}
+   status.scintillationError=reason;
+  }
+ }
  // Presentation sampling is not an astronomical clock. It samples native painter
  // output and native SVG transforms; only accepted host UTC drives physics jobs.
  const timer=setInterval(()=>request(),500);own(()=>clearInterval(timer));
- function animate(now){if(disposed)return;try{const state=snapshot();if(frame&&(!lifecycle.current(job,state)||(paintedJob&&!lifecycle.current(paintedJob,state))))clear('host or displayed target changed or expired');if(frame&&!state.paused&&now-lastCompose>=(state.reducedMotion?250:50))compose();}catch(e){failure(e);}animationId=requestAnimationFrame(animate);}
+ function animate(now){if(disposed)return;try{const state=snapshot();if(frame&&(!lifecycle.current(job,state)||(paintedJob&&!lifecycle.current(paintedJob,state))))clear('host or displayed target changed or expired');if(frame&&!state.paused&&now-lastCompose>=(state.reducedMotion?250:50))compose();if(frame&&!state.paused)scintillate(state,now);}catch(e){failure(e);}animationId=requestAnimationFrame(animate);}
  animationId=requestAnimationFrame(animate);own(()=>cancelAnimationFrame(animationId));
  const visibility=()=>request(true);document.addEventListener('visibilitychange',visibility);own(()=>document.removeEventListener('visibilitychange',visibility));
- const readState=()=>({...structuredClone(status),lifecycle:lifecycle.state});
+ const readState=()=>({...structuredClone(status),lifecycle:lifecycle.state,scintillation:scintillation?{...scintillation.state}:null});
  // Retirement (constructing -> active/pending -> retiring -> disposed) is owned by
  // this instance: status.retirement records the asset owner's intent before the
  // lifecycle withdrawal runs. That withdrawal (`clear`) is a live owner's and
@@ -264,6 +321,8 @@ export function startNativeSky(pack,workerSource,physical){
  // own card clear) change only while this instance is still registered.
  // Every owned release completes even if withdrawal throws; the cause rethrows.
  window.SalahRealSky=instance={request,compose,invalidate:reason=>lifecycle.invalidate(reason),get state(){return readState();},dispose({previewHandoff=true}={}){if(disposed||status.retirement)return;const owner=window.SalahRealSky===instance;status.retirement={previewHandoff};status.status='retiring';let failure=null;try{lifecycle.dispose();}catch(error){failure=error;}disposed=true;if(owner){card.classList.remove('real-sky-composed');card.style.removeProperty('--native-sun-cloud-mask');}const cleanup=release();frame=null;job=null;previousPresentation=null;previousSolarMask=null;status.last=null;status.status='disposed';if(failure??cleanup)throw failure??cleanup;}};
+ // R0035 diagnostic read of the producer (not render authority).
+ Object.defineProperty(instance,'scintillation',{get(){return scintillation?{...scintillation.state,brightest:scintillation.state.brightest&&{...scintillation.state.brightest}}:null;}});
  own(()=>{if(window.SalahRealSky===instance){window.SalahRealSky=null;window.realSkyFrame=()=>null;}});
  window.realSkyState=readState;window.realSkyFrame=()=>frame; // Diagnostics, not render authority.
  publish();request(true);
