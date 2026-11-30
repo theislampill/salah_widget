@@ -1,0 +1,557 @@
+'use strict';
+
+// Manual Playwright entry point. See docs/state-contracts/R003F.md.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const {parseArgs} = require('node:util');
+const B = require('./r003f_browser.cjs');
+const S = require('./r003f_scenes.cjs');
+const M = require('./r003f_metrics.cjs');
+const R = require('./r003f_rows.cjs');
+const {decodePng} = require('./r0041/png.cjs');
+const V = require('./r003f_variants.cjs');
+const {motion} = require('./r003f_motion.cjs');
+const measurementSha256 = B.sourceDigest(module);
+const repeatMinimum = {out2: 10, out3: 20};
+
+const options = Object.fromEntries(['commit', 'out', 'engine', 'dpr', 'tier', 'plan', 'only', 'arms', 'repeat', 'style', 'control',
+  'playwright', 'motion', 'start', 'phase', 'seconds'].map(k => [k, {type: 'string'}]));
+for (const k of ['gpu-off', 'net-red', 'help']) options[k] = {type: 'boolean'};
+function args(argv) {
+  const {values: a} = parseArgs({args: argv, options});
+  if (a.help) return a;
+  a.engine ??= 'chromium';
+  a.dpr = Number(a.dpr ?? 1);
+  a.tier ??= 'refined';
+  a.plan ??= 'd-all';
+  a.style ??= 'shipped';
+  a.arms = (a.arms ?? 'B0').split(',');
+  const minimum = repeatMinimum[a.plan] ?? 2;
+  a.repeat = Number(a.repeat ?? minimum);
+  assert.ok(a.out && a.commit, '--commit and fresh --out required');
+  assert.ok(['chromium', 'firefox', 'webkit'].includes(a.engine) && [1, 2].includes(a.dpr));
+  assert.ok(['initial', 'refined'].includes(a.tier) && Object.hasOwn(S.STYLES, a.style));
+  assert.ok(Object.hasOwn(S.PLANS, a.plan) || a.plan === 'tr2');
+  assert.ok(Number.isInteger(a.repeat) && a.repeat >= minimum, `${a.plan} requires at least ${minimum} repeat pairs`);
+  assert.equal(new Set(a.arms).size, a.arms.length, 'duplicate arms');
+  assert.ok(a.arms[0] === 'B0' && a.arms.every(id => [...V.candidates, 'B2', 'NOCAP', ...(a.control ? ['CONTROL'] : [])].includes(id)));
+  if (a.motion) assert.ok(['reduce', 'no-preference'].includes(a.motion));
+  if (a['gpu-off']) assert.equal(a.engine, 'chromium', 'GPU-raster toggle implemented only for Chromium');
+  return a;
+}
+
+function controlsFor(a, cell, arm) {
+  return [...new Set([cell.control, arm === 'B0' ? null : a.control].filter(Boolean))].join(',') || null;
+}
+
+async function sample(C, site, a, cell, dir, name, options = {}) {
+  const open = await B.open(C, site, cell, options);
+  const tier = options.tier ?? 'refined';
+  const status = await B.settle(open.page, tier, 'calendar', cell);
+  const capture = await B.capture(open.page, dir, name, {settled: status, tier, cell, painted: options.painted,
+    cloud: options.cloud});
+  B.save(dir, name + '.settle.json', {sha256: open.sha256, settled: status.settled, state: status.state, reason: status.reason, trail: status.trail});
+  return {...open, ...capture, entrySha256: open.sha256, settled: capture.admitted};
+}
+
+function lit(img, mask) {
+  const y = M.Yplane(img);
+  return mask.lit.length ? M.Lstar(M.mean(mask.lit.map(p => y[p]))) : null;
+}
+
+async function outside(page, base, capture, G) {
+  const b = base.g.buckle;
+  const dpr = base.g.dpr;
+  const buckle = [(b.x - 2) * dpr, (b.y - 2) * dpr, (b.x + b.w + 2) * dpr, (b.y + b.h + 2) * dpr];
+  const result = M.diff(base.img, capture.img, G, {buckle});
+  const ownerPaths = [];
+  // Chunk the protocol payload. No truncation of the census.
+  for (let at = 0; at < result.outsideList.length; at += 2000) {
+    const points = result.outsideList.slice(at, at + 2000).map(p => [(p.x + 0.5) / dpr, (p.y + 0.5) / dpr]);
+    ownerPaths.push(...await B.hitTest(page, points));
+  }
+  result.outsideList.forEach((pixel, i) => { pixel.domStack = ownerPaths[i]; });
+  return result;
+}
+
+async function stateOnly(C, site, a, cell, dir) {
+  const expected = cell.control === 'surface-unavailable' ? cell.control : cell.wx.isDay ? 'daylight' : 'near-new';
+  const captures = [];
+  for (const arm of a.arms) {
+    const control = controlsFor(a, cell, arm);
+    const o = await B.open(C, site, cell, {arm: arm === 'CONTROL' ? 'B0' : arm, tier: a.tier, control});
+    try {
+      const deadline = performance.now() + 150000;
+      while (performance.now() < deadline) {
+        if (B.sceneReady(await B.readState(o.page), cell)) break;
+        await o.page.waitForTimeout(250);
+      }
+      await o.page.waitForTimeout(2500);
+      const capture = await B.capture(o.page, dir, arm + '-state', {cell, stateOnly: true});
+      const record = {arm, file: arm + '-state.png', settled: capture.admitted, reason: capture.reason, pixelSha256: capture.sha256,
+        servedSha256: o.sha256, state: capture.state};
+      record.inv1 = R.invariant(record.state, record.settled, cell, control, expected);
+      captures.push(record);
+      if (R.stopFor(record.inv1)) return {status: 'andon', captures};
+    } finally {
+      await o.page.close();
+    }
+  }
+  return {status: captures.every(c => c.settled && c.inv1.verdict !== 'INCONCLUSIVE') ? 'captured' : 'incomplete', captures};
+}
+
+const repeatBaseline = (samples, repeat) => samples.find(c => c.arm === 'B0' && c.repeat === repeat);
+// The physical host omits its stellar cutout only on the separate detail path.
+// Zero backing pixels and the painted detail owner witness that same publication.
+const detailOwnsDisc = path => path?.moonSurface === 'device-resolution-owned' && path.moonAlpha === 0 &&
+  path.moonPixels === 0 && path.detailOwner === 'refined-sky' && path.detailPainted === true && path.skyVisibility === 'visible';
+const registered = (a, b) => Math.hypot(a.cx - b.cx, a.cy - b.cy) < 0.05 && Math.abs(a.R - b.R) < 0.05;
+function displacement(base, moved) {
+  const within = (a, b, tolerance) => Math.abs(a - b) <= tolerance;
+  const aligned = g => g?.footprint && within(g.cx, g.footprint.cx, 2) && within(g.cy, g.footprint.cy, 2) &&
+    within(g.R, g.footprint.R, 3) && within(g.R, g.footprint.ry, 3);
+  const x = moved.cx - base.cx, y = moved.cy - base.cy;
+  const from = base.footprint, to = moved.footprint;
+  const painted = from && to ? {x: to.cx - from.cx, y: to.cy - from.cy} : null;
+  return {x, y, painted, admitted: Boolean(aligned(base) && aligned(moved) &&
+    within(x, -60, 0.1) && within(y, 60, 0.1) && within(painted.x, x, 1) && within(painted.y, y, 1))};
+}
+
+async function stills(C, site, a, cell, dir) {
+  const incomplete = reason => ({status: 'incomplete', reason, captures: []});
+  const style = S.STYLES[a.style], moved = a.style.includes('moonaway');
+  const plain = await sample(C, site, a, cell, dir, 'B0-reference-calendar', {style});
+  const probeInvariant = R.invariant(plain.state, plain.settled, cell);
+  if (R.stopFor(probeInvariant)) {
+    await plain.page.close();
+    return {status: 'andon', captures: [{arm: 'B0', file: 'B0-reference-calendar.png', pixelSha256: plain.sha256,
+      settled: plain.settled, state: plain.state, inv1: probeInvariant}]};
+  }
+  const {alt, f, H, wax} = S.observedMoon(cell, plain.state);
+  const newborn = S.g0Cell(cell, plain.state);
+  if (!plain.settled || !newborn || !Number.isFinite(f)) {
+    await plain.page.close();
+    return incomplete(plain.reason || 'calendar reference or G0 geometry unavailable');
+  }
+
+  await plain.page.evaluate(() => window.SalahMoonRuntime.setProfile('reference'));
+  const refState = await B.settle(plain.page, 'refined', 'reference', cell);
+  const ref = await B.capture(plain.page, dir, 'REF', {settled: refState, profile: 'reference', cell});
+  B.save(dir, 'REF.settle.json', {settled: refState.settled, state: refState.state, reason: refState.reason, trail: refState.trail});
+  await plain.page.close();
+  if (!ref.admitted || !B.sameScene(plain.state, ref.state) || !registered(plain.g, ref.g) ||
+      plain.state.surface.identity !== ref.state.surface.identity || plain.state.runtime.profile === ref.state.runtime.profile) {
+    return incomplete(ref.reason || 'B0 and REF disagree on physical scene, geometry or profile transition');
+  }
+
+  const companion = await sample(C, site, a, newborn, dir, 'G0', {style});
+  await companion.page.close();
+  if (!companion.settled || !B.sameScene(ref.state, companion.state, {companion: true}) || !registered(ref.g, companion.g)) {
+    return incomplete(companion.reason || 'G0 and REF disagree on observed geometry or sky');
+  }
+  const G = M.dev(ref.g, a.dpr), offset = M.offsetG0(companion.img, M.dev(companion.g, a.dpr));
+  const mask = M.masks(ref.img, G, offset);
+  const radius = M.radiusMap(ref.img, G);
+  const disc = Array.from(radius.keys()).filter(p => radius[p] < 0.9);
+  const darkOpacity = f <= 0.02 ? disc : mask.dark;
+  if (f <= 0.02) { mask.lit = []; mask.dark = []; }
+
+  // A separate B0 replay declares §E.1 gains from the actual V5 inputs. Bind to the B0 surface identity.
+  let gains = null;
+  if (a.mainRuntime && a.tier === 'refined' && a.style === 'shipped' && alt <= -2 && f >= 0.04) {
+    const probe = await B.open(C, site, cell, {probe: true, style});
+    const settled = await B.settle(probe.page, 'refined', 'calendar', cell);
+    if (settled.settled && B.sameScene(plain.state, settled.state) && settled.state.surface.identity === plain.state.surface.identity &&
+        settled.state.runtime.profile === plain.state.runtime.profile) {
+      gains = probe.declarations.get(plain.state.surface.identity) ?? null;
+    }
+    B.save(dir, 'gain-declarations.json', {servedSha256: probe.sha256, identity: plain.state.surface.identity,
+      observed: settled.state, gains});
+    await probe.page.close();
+  }
+
+  let hidden = null, opacityWitness = null;
+  if (a.plan === 'd-all' && darkOpacity.length) {
+    const o = await sample(C, site, a, cell, dir, 'Moon-hidden', {style: style + S.STYLES.hidden});
+    const nominal = ref.state.opacityPath, concealed = o.state.opacityPath;
+    const sceneRegistered = o.settled && B.sameScene(ref.state, o.state) && registered(ref.g, o.g);
+    const separateDetail = detailOwnsDisc(nominal) && nominal.detailVisibility === 'visible' && detailOwnsDisc(concealed);
+    const cssHidden = concealed?.detailVisibility === 'hidden' && concealed?.groupVisibility === 'hidden' &&
+      concealed?.photoVisibility === 'hidden';
+    const admitted = Boolean(sceneRegistered && separateDetail && cssHidden);
+    opacityWitness = {admitted, sceneRegistered, separateDetail, cssHidden, reference: nominal ?? null,
+      hidden: concealed ?? null, pixelSha256: o.sha256,
+      reason: admitted ? null : !sceneRegistered ? 'hidden capture lacks settled scene or geometry registration' :
+        !separateDetail ? 'unmasked separate detail composition unproved; backing path has no hidden witness' :
+          'CSS did not hide both lunar layers'};
+    if (admitted) hidden = o.img;
+    await o.page.close();
+  }
+  const registration = {geometry: G, width: ref.img.width, lit: mask.lit, dark: mask.dark};
+  B.save(dir, 'registration.json', registration);
+  const maskSha256 = V.sha(JSON.stringify(registration));
+  const geometryImages = new Map();
+  const captures = [];
+  let undisplaced = null, firstBaseline = null;
+  if (moved) {
+    const original = await sample(C, site, a, cell, dir, 'B0-undisplaced', {tier: a.tier, painted: true});
+    await original.page.close();
+    if (original.settled && B.sameScene(ref.state, original.state)) undisplaced = original.g;
+  }
+  for (let repeat = 0; repeat < a.repeat; repeat++) {
+    const order = repeat % 2 ? [...a.arms].reverse() : a.arms;
+    const samples = [];
+    try {
+      for (const arm of order) {
+        const name = `${arm}-r${repeat}`;
+        const control = controlsFor(a, cell, arm);
+        const c = await sample(C, site, a, cell, dir, name, {arm: arm === 'CONTROL' ? 'B0' : arm, tier: a.tier,
+          style, painted: moved, control, cloud: a.plan === 'leg-weather'});
+        samples.push({...c, arm, repeat, name});
+        const inv1 = R.invariant(c.state, c.settled, cell, control);
+        samples.at(-1).inv1 = inv1;
+        if (R.stopFor(inv1)) {
+          captures.push(...samples.map(s => ({arm: s.arm, repeat, file: s.name + '.png', pixelSha256: s.sha256,
+            settled: s.settled, state: s.state, inv1: s.inv1})));
+          return {status: 'andon', captures};
+        }
+      }
+      const baseline = repeatBaseline(samples, repeat);
+      for (const c of samples) {
+        const {arm, name} = c;
+        const record = {arm, repeat, file: name + '.png', pixelSha256: c.sha256, servedSha256: c.entrySha256,
+          settled: c.settled, reason: c.reason, state: c.state, geometry: c.g, order, inv1: c.inv1, cloud: c.cloud,
+          pairedB0: baseline ? {file: baseline.name + '.png', pixelSha256: baseline.sha256} : null};
+        if (a.plan === 'leg-weather') record.cloudComparison = {verdict: 'INCONCLUSIVE', pairedB0: baseline?.cloud ?? null};
+        captures.push(record);
+        const geometry = M.dev(c.g, a.dpr);
+        const sameGeometry = registered(G, geometry);
+        const move = moved && undisplaced ? displacement(undisplaced, c.g) : null;
+        record.styleWitness = {moonDisplacement: move, strapWidth: c.g.wt?.w ?? null};
+        if (!c.settled || !baseline?.settled || !sameGeometry ||
+            !B.sameScene(ref.state, c.state) || !B.sameScene(baseline.state, c.state) || (moved && !move?.admitted)) {
+          record.settled = false;
+          record.reason ||= 'paired B0, physical scene, registration or painted displacement unproved';
+          continue;
+        }
+        const diff = await outside(c.page, baseline, c, M.dev(baseline.g, a.dpr));
+        if (a.style === 'widetext') {
+          record.styleWitness.pairedB0StrapWidth = baseline.g.wt?.w ?? null;
+          const wide = record.styleWitness.strapWidth === 128 && record.styleWitness.pairedB0StrapWidth === 128;
+          record.styleWitness.wideText = wide ? 'PASS' : 'INCONCLUSIVE';
+          if (wide) record.diff = diff;
+          else record.observedOutside = diff;
+        } else {
+          record.diff = diff;
+        }
+        if (arm === 'B0') {
+          firstBaseline ??= c;
+          record.b0RepeatDiff = {firstPixelSha256: firstBaseline.sha256, ...M.diff(firstBaseline.img, c.img, geometry)};
+        }
+        record.light = R.light(c.state);
+        record.referenceLitL = lit(ref.img, mask);
+        record.db2 = R.db2(c.state, alt, f);
+        record.maskRegistered = true;
+        record.maskSha256 = maskSha256;
+        {
+          const allow = await B.skyAllow(c.page, c.g, a.dpr);
+          record.sky = M.sky(c.img, geometry, a.dpr, allow, c.g.ui);
+          record.metrics = M.cellMetrics(c.img, mask, geometry, record.sky);
+          const refLit = lit(ref.img, mask);
+          record.physMinusCandidate = refLit == null || record.metrics.litL == null ? null : refLit - record.metrics.litL;
+          const w = c.img.width;
+          const points = R.skyControlPoints(mask, G, a.dpr, w).map(p => [p, (p % w + 0.5) / a.dpr, (Math.floor(p / w) + 0.5) / a.dpr]);
+          const visible = new Set(await B.cleanSkyAllow(c.page, points));
+          record.skyOnly = R.skyControl(c.img, mask, G, a.dpr, record.sky, c.g.ui, visible);
+          if (alt <= -2 && f >= 0.04) {
+            record.literal = R.literal(baseline.img, ref.img, c.img, mask, G);
+            record.literalControls = R.literalControls(baseline.img, ref.img, c.img, mask, G);
+            if (f < 0.15 || f > 0.85) record.literal.inv5 = null;
+            if (f < 0.15 || f > 0.85) {
+              record.literalControls.gamma = null;
+              record.literalControls.gammaDetected = null;
+              record.literalControls.refSelf = null;
+            }
+            const rule = arm.split('+')[0], g0 = gains?.B0;
+            const g = gains?.[rule] ?? (g0 == null ? null : arm === 'B2' ? Math.min(1, 0.057 / 0.020 * g0) : arm === 'NOCAP' ? 2 * g0 : null);
+            record.declared = g == null ? null : {g0, g, identity: plain.state.surface.identity};
+            const matchesB0 = c.state.surface.identity === plain.state.surface.identity &&
+              c.state.runtime.profile === plain.state.runtime.profile;
+            record.amended = a.tier === 'refined' && matchesB0 && a.style === 'shipped' && V.candidates.includes(arm) && !controlsFor(a, cell, arm) ?
+              R.amended(plain.img, ref.img, c.img, G, offset, record.declared, f) : null;
+            if (!record.amended && f >= 0.08) record.amendedLimit =
+              'requires unmodified calendar/reference captures, matched refined identity, and exact declared gain';
+          }
+          if (a.plan === 'd-all') {
+            const candidateDetail = detailOwnsDisc(c.state.opacityPath) && c.state.opacityPath.detailVisibility === 'visible';
+            record.opacity = R.opacity(c.img, ref.img, candidateDetail ? hidden : null, darkOpacity);
+            if (record.opacity) record.opacity.witnessLimit = !candidateDetail ?
+              'candidate separate detail composition unproved' : opacityWitness?.reason ?? null;
+          }
+        }
+        const after = B.captureAdmission(c.state, await B.readState(c.page), null, a.tier, 'calendar', cell);
+        if (!after.admitted) {
+          record.settled = false;
+          record.reason = 'state drift during pixel witness collection';
+        } else {
+          if (repeat === 0) geometryImages.set(arm, c.img);
+          if (record.cloudComparison && c.cloud?.status === 'ADMITTED' && baseline.cloud?.status === 'ADMITTED') {
+            record.cloudComparison.verdict = R.verdict(c.cloud.rgbaSha256 === baseline.cloud.rgbaSha256);
+          }
+        }
+      }
+    } finally {
+      for (const sample of samples) await sample.page.close();
+    }
+  }
+  for (const rec of captures) {
+    if (rec.repeat !== 0 || !rec.arm.endsWith('+T')) continue;
+    const base = geometryImages.get(rec.arm.split('+')[0]), tone = geometryImages.get(rec.arm);
+    if (base && tone) rec.toneDeltaEab = M.deltaE(base, tone, disc);
+  }
+  return {status: captures.every(c => c.settled && c.styleWitness.wideText !== 'INCONCLUSIVE' &&
+    c.cloudComparison?.verdict !== 'INCONCLUSIVE') ? 'captured' : 'incomplete', f, wax, alt, H, offset,
+    reference: {file: 'REF.png', pixelSha256: ref.sha256}, opacityWitness,
+    nLit: mask.lit.length, nDark: mask.dark.length, captures};
+}
+
+async function buckle(C, site, a, cell, dir) {
+  const pairs = [];
+  const all = a.arms.slice(1);
+  for (let pair = 0; pair < a.repeat; pair++) {
+    const treatments = pair % 2 ? [...all].reverse().concat('B0') : ['B0', ...all];
+    for (const treatment of treatments) {
+      const name = `${treatment}-pair${pair}`;
+      const specs = [{arm: 'B0', label: 'baseline'}, {arm: treatment, label: 'treated'}];
+      if (pair % 2) specs.reverse();
+      const captures = {};
+      try {
+        for (const {arm, label} of specs) {
+          const sampleName = name + '-' + label;
+          const c = captures[label] = await sample(C, site, a, cell, dir, sampleName, {arm, tier: a.tier});
+          const inv1 = R.invariant(c.state, c.settled, cell);
+          if (R.stopFor(inv1)) return {status: 'andon', pairs,
+            captures: [{arm, file: sampleName + '.png', pixelSha256: c.sha256, state: c.state, settled: c.settled, inv1}]};
+        }
+        const {baseline, treated} = captures;
+        let diff = null, noop = null;
+        if (baseline.settled && treated.settled && B.sameScene(baseline.state, treated.state) && registered(baseline.g, treated.g)) {
+          const g = M.dev(baseline.g, a.dpr);
+          diff = await outside(treated.page, baseline, treated, g);
+          const h = treated.page.locator('.h');
+          await h.evaluate(e => { e.style.willChange = 'transform'; });
+          const toggled = await B.capture(treated.page, dir, name + '-toggle', {tier: a.tier, cell});
+          await h.evaluate(e => { e.style.removeProperty('will-change'); });
+          const restored = await B.capture(treated.page, dir, name + '-restore', {tier: a.tier, cell});
+          noop = {toggle: toggled.admitted && B.sameScene(treated.state, toggled.state) ? await outside(treated.page, treated, toggled, g) : null,
+            restore: restored.admitted && B.sameScene(treated.state, restored.state) ? await outside(treated.page, treated, restored, g) : null};
+        }
+        pairs.push({treatment, pair, order: specs.map(s => s.label), diff, noop});
+      } finally {
+        for (const c of Object.values(captures)) await c.page.close();
+      }
+    }
+  }
+  const signature = diff => {
+    const pixels = diff?.outsideList.filter(p => p.x >= 151 * a.dpr && p.x < 174 * a.dpr &&
+      p.y >= 17 * a.dpr && p.y < 40 * a.dpr) ?? [];
+    return pixels.length === 51 && Math.max(...pixels.map(p => p.d)) === 16;
+  };
+  const rates = Object.fromEntries(a.arms.map(arm => {
+    const group = pairs.filter(p => p.treatment === arm && p.diff);
+    return [arm, {n: group.length, affectedBuckle: group.filter(p => p.diff.classes.buckle > 0).length,
+      hits: a.dpr === 1 ? group.filter(p => signature(p.diff)).length : null,
+      toggles: a.dpr === 1 ? group.filter(p => signature(p.noop?.toggle) || signature(p.noop?.restore)).length : null}];
+  }));
+  const compare = all.map(arm => ({arm, twoProportionP: twoProportionP(rates.B0, rates[arm])}));
+  return {status: pairs.every(pair => pair.diff && pair.noop?.toggle && pair.noop?.restore) ? 'captured' : 'incomplete', pairs, rates, compare};
+}
+
+function twoProportionP(a, b) {
+  if (a.n < 20 || b.n < 20 || a.hits == null || b.hits == null) return null;
+  const p = (a.hits + b.hits) / (a.n + b.n);
+  const expected = [a.n * p, a.n * (1 - p), b.n * p, b.n * (1 - p)];
+  if (expected.some(count => count < 5)) return null;
+  const z = Math.abs(a.hits / a.n - b.hits / b.n) / Math.sqrt(p * (1 - p) * (1 / a.n + 1 / b.n));
+  // Two-sided normal tail approximation for the pooled z statistic.
+  const t = 1 / (1 + 0.2316419 * z);
+  return Math.min(1, 2 * Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI) *
+    t * (0.319381530 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429)))));
+}
+
+function transition(dir, cells, arms) {
+  const phaseCells = f => cells.filter(c => c.scene.f === f).sort((a, b) => a.scene.alt - b.scene.alt);
+  const captureFor = (c, arm) => c?.captures?.find(x => x.arm === arm && x.repeat === 0 && x.settled);
+  const registrations = new Map();
+  const registration = cell => {
+    if (!registrations.has(cell.id)) {
+      registrations.set(cell.id, JSON.parse(fs.readFileSync(path.join(dir, cell.id, 'registration.json'))));
+    }
+    return registrations.get(cell.id);
+  };
+  const result = [];
+  for (const f of new Set(cells.map(c => c.scene.f))) {
+    const ordered = phaseCells(f), endpoint = ordered.find(c => c.scene.alt === -2);
+    for (const arm of arms) {
+      const atFloor = captureFor(endpoint, arm);
+      const image = atFloor && decodePng(fs.readFileSync(path.join(dir, endpoint.id, atFloor.file)));
+      const plane = image && M.Yplane(image);
+      const samples = ordered.map(c => {
+        const frame = captureFor(c, arm);
+        const litL = frame?.metrics?.litL ?? null, referenceLitL = frame?.referenceLitL ?? null;
+        let lowerLitL = null, db1 = null;
+        if (plane && litL != null && referenceLitL != null && c.scene.alt > -2 && c.scene.alt < 4) {
+          const floor = registration(endpoint).geometry, {geometry: g, lit, width} = registration(c);
+          const values = lit.map(p => {
+            const x = Math.floor(floor.cx + ((p % width + 0.5 - g.cx) / g.R) * floor.R);
+            const y = Math.floor(floor.cy + ((Math.floor(p / width) + 0.5 - g.cy) / g.R) * floor.R);
+            return x >= 0 && x < image.width && y >= 0 && y < image.height ? plane[y * image.width + x] : NaN;
+          });
+          if (values.length && values.every(Number.isFinite)) {
+            lowerLitL = M.Lstar(M.mean(values));
+            db1 = R.verdict(litL >= lowerLitL - 0.5 && litL <= referenceLitL + 0.5);
+          }
+        }
+        return {alt: c.scene.alt, litL, referenceLitL, lowerLitL, db1, db2: frame?.db2 ?? null};
+      });
+      const full = S.TR_ALTS.every(alt => samples.some(s => s.alt === alt && s.litL != null));
+      const diffs = samples.slice(1).map((s, i) => s.litL == null || samples[i].litL == null ? null : s.litL - samples[i].litL);
+      const minusOne = samples.find(s => s.alt === -1)?.litL, floorLit = atFloor?.metrics?.litL;
+      result.push({arm, f, samples, diffs, stepMinusTwoToMinusOne: minusOne == null || floorLit == null ? null : minusOne - floorLit,
+        monotonic: full ? R.verdict(diffs.every(v => v >= 0)) : 'INCONCLUSIVE'});
+    }
+  }
+  return result;
+}
+
+async function main(argv = process.argv.slice(2)) {
+  const a = args(argv);
+  if (a.help) {
+    console.log('node tools/qa/r003f_run.cjs --commit <sha> --out <new directory> --plan <plan> [--engine chromium|firefox|webkit] [--dpr 1|2] [--tier refined|initial]');
+    return;
+  }
+  const out = path.resolve(a.out);
+  let cells = S.PLANS[a.plan] ?? [];
+  const planCells = cells.map(cell => cell.id);
+  if (a.only) {
+    const wanted = a.only.split(',');
+    cells = cells.filter(cell => wanted.includes(cell.id));
+    assert.equal(cells.length, wanted.length, 'unknown --only cell');
+  }
+  fs.mkdirSync(out);
+  const expectedCells = a['net-red'] ? ['network-red'] : a.plan === 'tr2' ? [`motion-${a.phase}`] : cells.map(cell => cell.id);
+  const outData = {schema: 'r003f-p1/3', commit: a.commit, indexSha256: null, measurementSha256, engine: a.engine,
+    zone: B.zone, dpr: a.dpr, tier: a.tier, plan: a.plan, style: a.style, control: a.control ?? null,
+    arms: a.arms, repeats: a.repeat, planCells, expectedCells, obtainedCells: [], disposition: 'interrupted', cells: []};
+  const checkpoint = () => {
+    outData.missingCells = expectedCells.filter(id => !outData.obtainedCells.includes(id));
+    outData.incompleteCells = outData.cells.filter(cell => cell.status !== 'captured').map(cell => cell.id);
+    B.checkpoint(out, outData);
+  };
+  const recordCell = (id, scene, row) => {
+    outData.cells.push({id, scene, ...row});
+    outData.obtainedCells.push(id);
+    const forbidden = row.captures?.find(cap => R.stopFor(cap.inv1));
+    if (forbidden) {
+      outData.andon = {row: 'F-INV-1', cell: id, arm: forbidden.arm, cause: forbidden.inv1.cause};
+      outData.disposition = 'andon';
+    }
+    checkpoint();
+    if (forbidden) throw new Error(`F-INV-1: ${forbidden.arm} in ${id}: ${forbidden.inv1.cause}`);
+  };
+  checkpoint();
+  let site, session, finished = false;
+  try {
+    a.mainRuntime = B.mainRuntime(a.commit);
+    const tree = B.archive(a.commit, out);
+    site = await B.serve(tree);
+    outData.indexSha256 = site.stockSha;
+    outData.mainRuntime = a.mainRuntime;
+    const PW = require(a.playwright || process.env.PLAYWRIGHT_PKG || 'playwright');
+    const engine = a['gpu-off'] ? {launch: opts => PW.chromium.launch({...opts, args: [...opts.args, '--disable-gpu-rasterization']})} : PW[a.engine];
+    session = await B.isolation.launch({[a.engine]: engine}, a.engine);
+    outData.version = session.browser.version();
+    outData.gpuRasterDisabled = Boolean(a['gpu-off']);
+    checkpoint();
+    if (a['net-red']) {
+      const classify = B.isolation.classify;
+      B.isolation.classify = (raw, policy) => raw === 'https://r003f-control.invalid/' ?
+        {action: 'continue', why: 'seeded routing defect', host: 'r003f-control.invalid'} : classify(raw, policy);
+      const C = await B.context(session, a, site, tree, S.WX.clear);
+      const page = await C.newPage();
+      await page.goto('https://r003f-control.invalid/').catch(() => {});
+      await C.context.close();
+      outData.obtainedCells.push('network-red');
+      checkpoint();
+      finished = true;
+      return;
+    }
+    if (a.plan === 'tr2') {
+      const C = await B.context(session, a, site, tree, S.WX.clear, a.motion ?? 'reduce');
+      try {
+        outData.motion = await motion(C, site, a, out);
+        if (outData.motion.stopped) recordCell(expectedCells[0], null, {status: 'andon', captures: outData.motion.stopped});
+        outData.obtainedCells.push(...expectedCells);
+        checkpoint();
+      }
+      finally { await C.context.close(); }
+      finished = true;
+      return;
+    }
+    for (const planned of cells) {
+      const dir = path.join(out, planned.id);
+      fs.mkdirSync(dir);
+      const C = await B.context(session, a, site, tree, planned.wx);
+      try {
+        let cell = planned;
+        if (a.plan === 'owner-physical-control') {
+          const parent = await sample(C, site, a, S.PLANS.owner[0], dir, 'owner-parent');
+          await parent.page.close();
+          cell = parent.settled ? S.physicalCell(S.PLANS.owner[0], 'stills', parent.state) : null;
+        }
+        const row = !cell ? {status: 'incomplete', reason: 'owner parent geometry unavailable', captures: []} :
+          a.plan === 'ineligible' ? await stateOnly(C, site, a, cell, dir)
+            : a.plan === 'out3' ? await buckle(C, site, a, cell, dir) : await stills(C, site, a, cell, dir);
+        recordCell(planned.id, cell ?? planned, row);
+      } finally {
+        await C.context.close();
+      }
+    }
+    if (a.plan === 'tr1') outData.transition = transition(out, outData.cells, a.arms);
+    finished = true;
+  } catch (error) {
+    outData.error = error.message;
+    throw error;
+  } finally {
+    try {
+      if (session) {
+        try { await session.close(); }
+        finally {
+          outData.network = session.verdict();
+          const log = session.ledger.requests.map(({url, ...row}) => {
+            // Port is assigned at launch and has no bearing on the request disposition.
+            return JSON.stringify({...row, url: url.replace(/^http:\/\/127\.0\.0\.1:\d+/, 'http://127.0.0.1')});
+          });
+          fs.writeFileSync(path.join(out, 'network.jsonl'), log.join('\n') + (log.length ? '\n' : ''), {flush: true});
+          if (!outData.network.ok || outData.network.allowedOffLoopback !== 0) outData.disposition = 'isolation-failed';
+          assert.ok(outData.network.ok && outData.network.allowedOffLoopback === 0, 'F-NET: isolation escape');
+          assert.ok(!a['net-red'], 'F-NET: seeded defect was not detected');
+        }
+      }
+      if (finished) {
+        outData.disposition = outData.cells.some(cell => cell.status !== 'captured') ||
+          outData.motion?.runs.some(run => !run.complete) ? 'incomplete' : 'completed';
+      }
+    } finally {
+      checkpoint();
+      await site?.close();
+    }
+  }
+}
+
+if (require.main === module) main().catch(error => {
+  console.error(error.message);
+  process.exitCode = 1;
+});
+module.exports = {main, sample, stateOnly, stills, buckle, transition, repeatBaseline, displacement};

@@ -43,6 +43,13 @@ HISTORY_INPUTS = {
         '18ff14860ff41c084b1db5f396bb62aa9c22b1be', 'f71fef6ccf7e4efcb57b5a26688d2360461a3253')),
     'r0023-metadata': tuple('fd2972ba64225fe9d6848e92497e6d0ed20ea624:' + path
                           for path in ('index.html', 'config.js')),
+    'r003f-phase0-offline': tuple('349b0e16be16f9aeb1796b0d06bdd31852f44fb9:' + path
+                                for path in ('AGENTS.md', 'docs/moon/INTEGRATION.md', 'docs/moon/QUALIFICATION.md',
+                                             'moon/src/moon-calendar.mjs', 'moon/src/moon-detail.mjs',
+                                             'moon/src/moon-initial.mjs', 'moon/src/moon-native.mjs',
+                                             'moon/src/moon-worker.mjs', 'moon/src/surface_v5.mjs',
+                                             'moon/tests/kernel.test.cjs', 'real-sky/native-composition.mjs',
+                                             'src/native/index.html')),
 }
 SCHEMA = 'salah-native-regressions/2'
 FIELDS = ('tests', 'pass', 'fail', 'cancelled', 'skipped', 'todo')

@@ -3638,6 +3638,16 @@ Original audit: **new (NEW-E-05 + NEW-D-04)** · Lane papers: [D](docs/audit/pos
 - **R0033 reconciliation, 2026-11-23 (issue 100; [R0033 contract](docs/state-contracts/R0033.md) §15).** What changed after the row above was written, all on `main`. Smoke case 22 now reads its scene through `calendarScene` (pull request 148, main `88a6cebe`; an instrument correction, the product gate is unchanged) and passes in Chromium and Firefox; the single-gate controls are the negative-controls row above (pull request 150, main `50a46a4d`). Guards `moonUp` (zero at or below -2°) and `phaseVis` (zero at or below fraction 0.02): documented (contract §11, DESIGN, OPTICS); enforced in `nativeLunarPresentation`; verified outside the browser smoke by `tests/r0022-lunar-consumers.cjs` and `tests/r0033-moonlight-gate-controls.test.cjs` (VM computed state, edge margins 0.5° and 0.005). Not verified: the browser smoke still passes with either gate removed alone; WebKit does not reach smoke cases 21 and 22 (R002E E-05). Presence predicate `moonSurfacePresentable()` (runtime `presentable`, published `.mphoto` href, established scene key): documented, enforced and verified as in the first-slice row. EF-E11 was measured with an OS CPU cap that reaches the workers (pull request 149; see [ISM-MOON-004](#ism-moon-004)). Unresolved, not judged from a clip: `--moonbeam` observed at 0 for about 100–150 ms when the card returns on screen (see [ISM-MOON-019](#ism-moon-019)). Final acceptance is the owner's and is pending, so the status cells stay at the audit baseline and the proposals above stay proposals.
 - **R0041 row (issue 143), branch `claude/r0041-moon-presence-phase-direction-20261116` (not merged; merged-main candidate; product tree of `a2c22a35` plus the preview-clear correction (`ae7e4e2f`, merged `3c93b5b6`); independently reviewed by separate model contexts; no production merge authorised; recorded 2026-11-23; dated note, 2026-11-24: conditional merge authority given, issue 143 comment 7120434469; not merged at the time of writing; not accepted).** The predicate is unchanged: `lunarPresentation` (`src/native/index.html` L3247) still passes `!moonSurfacePresentable()` to `nativeLunarPresentation` (L3236), and the surface's source is not an input. Consequence under ISM-MOON-021: a presented phase disc carries exactly the light the ephemeris rules grant at that instant (the value the refined disc would carry), and none when the Moon is new, below the horizon, in daylight or not presented. Owner decisions: 2026-11-22, physically correct moonlight is kept under a genuinely presented fallback and a renderer failure must not invent or increase illumination; the fault fallback itself is authorised (same date). This is decided, not open. Documented: [R0041 contract](docs/state-contracts/R0041.md) §7.2; AGENTS gate D fault-path clause and its forbidden-regression bullet. Enforced: as cited (no code change to the predicate). Verified (VM): R41-PD-LIGHT, R41-G1-NOLIGHT, -RULES, -NEVERMORE in `moon/tests/r0041-phase-disc.test.cjs`, with mutants killed (contract §7.9); native readings as recorded in contract §7.5 and §7.8. Limit: `tests/r0033-moonlight-gate-controls.test.cjs` stubs a refined surface and so does not exercise a presented fallback. No status change proposed.
 
+- **PROPOSED — R003F display label versus physical eligibility.** Phase 0 leaves both
+  machines in place. `nativeLunarPresentation` writes the physical-light decision
+  at `src/native/index.html` L3266–3280; the consumed paint observation publishes it
+  via `qaState().moonTruth.lunarLight`. Given the Sun, phase and presentability
+  guards, light becomes eligible above −2°. The diagnostic label at L4056–4080
+  independently requires altitude > −0.5° and intensity > 0.02 to say physical.
+  Between those thresholds the label can say calendar while light is eligible.
+  Read both values and the unrounded current/consumed geometry in F-DB and F-INV-1.
+  The blend itself belongs to ISM-MOON-022. Actual P1 cells have not been measured.
+
 <a id="ism-moon-021"></a>
 ### ISM-MOON-021 — Phase-disc fault-fallback producer and Moon-slot source selection
 
@@ -3691,6 +3701,112 @@ Original audit: **new (R0041, issue 143)** · Status D / I / V: **not counted; p
 - **Observed facts.** Source read at `a2c22a35`: the line references above; `phaseDisc.state` has no assignment back to `idle`. Re-read on the merged-main candidate (product tree of `a2c22a35` plus the preview-clear correction, `ae7e4e2f` merged `3c93b5b6`, which inserts `moon/src/moon-native.mjs` L395-399 and does not move the lines cited here) for the two post-review rows: `composeAdopted` (L188-192) wraps each of its two calls in its own `try`/`catch`, so it does not itself throw to its caller; after `adopt` at L214, a throw can reach the `catch` at L218 only from `note` (L71) or from `result.diagnostics.totalMs` at L217, which `renderPhaseDisc` always sets (`moon-phase-disc.mjs` L40-41). Whether that `catch` is reachable after adoption is therefore not established; the effect if it is reached is as tabulated. The `matches` rejection at L213 returns before `errorEpoch` is written.
 - **Unknowns.** Owner gates not ruled on: the uniform material value (G4), the start-up head (G5), the main-thread cost (G7) (dated note, 2026-11-23: evidence and the dispositions put to the owner in contract §9; no product change; dated note, 2026-11-24: ruled by the owner, G4 and G5 closed, G7 accepted as a specific measured tradeoff, G2 extended to the full-Moon fault appearance; contract §11; dated note, 2026-11-24: blinded visual panel by five model judges, not human viewers, recorded in contract §11.11; every missing-disc item was on `main`, none on the candidate; owner to accept or require human viewing; no status or count change; dated note, 2026-11-24, later: the owner ruled G41-1 = C1 and G41-2 = existing lead kept, accepted the panel as model review (not human viewing) for the qualified merge, authorised a bounded preview-host-clear correction on a separate branch, and granted no blanket waiver of rows not obtained, issue 143 comment 7132603989, contract §11.12; no status or count change; dated note, 2026-11-24, last pre-merge round: owner dispositions (owner disposition of 2026-11-24, recorded on issue 143), not passed tests, for R41-PIX compatibility in Chromium (ratio 1 gibbous, full, new, `simMoon`; ratio 2 half, gibbous, full, `simMoon`; start-up nonidentity recorded separately), the R41-LGT day detector half, the missing Firefox ratio 1 R41-NAT control readings, the reuse of pre-preview-fix R41-SWP evidence (pending reviewer confirmation) and the Chromium-only sky-host coverage (missing Firefox and WebKit observations carried into the R002F lifecycle follow-up, issue 96); the last Firefox VIS control and preview-route reduced-motion cells recorded; contract §11.22; no status or count change; dated note, 2026-11-24, final adjudication: the independent review confirmed the R41-SWP reuse on a restated basis (logged clear counts; `clearFor` only skips withdrawals) and adjudicated the set-aside WebKit ratio 2 preview clears present and opaque, the Firefox ratio 1 reduced VIS `new` cell acceptable and the Chromium ratio 1 reduced preview cell as labelled, as reviewer pixel judgements on 1× compositor recordings, not passes; the dispositions are issue 143 comment 7147834107; contract §11.22; no status or count change). Field incidence of the fault states. Whether the post-adoption `catch` (L218) is reachable; whether a persistent `matches` rejection occurs outside a test (no enforcement and no test covers either path).
 - **Proposed status (effective on acceptance).** D EIV / I EEV / V EEV.
+
+<a id="ism-moon-022"></a>
+### ISM-MOON-022 — Calendar surface selection, luminance rule and horizon blend
+
+**Proposed status (effective on acceptance): PROPOSED.** No change to registry counts.
+
+- **Scope and decision.** Select the gain-weighted V5 calendar surface, blend, or
+  physical surface for a presentable Moon. See [R003F](docs/state-contracts/R003F.md) §1–3.
+- **Sources.** `moon/src/moon-calendar.mjs` L8–30 and L33–41,
+  `moon/src/moon-initial.mjs` L60–61, `moon/src/moon-native.mjs` L57–67
+  and L443–448, `moon/src/moon-detail.mjs` L104–114,
+  `src/native/index.html` L2318–2330.
+- **States and transitions.** Calendar at up=0, blended at 0<up<1, physical at
+  up=1. Keep profile (ordinary/reference), surface tier (initial/preview/refined
+  or fault), and composition path (device/detail or backing canvas) independent.
+  Geometry minute and surface adoption re-evaluate projection. The backing
+  texture caches its last blend in `textureUp`. Reference mode forces up=1.
+- **Actors and readers.** The initial receiver and worker call one `calendarProxy`.
+  The existing Moon presenter (ISM-MOON-003/013/014/021) owns adoption and the
+  renderers consume its selected arrays. The physical-light consumer is
+  ISM-MOON-020. The visual label is its own diagnostic decision.
+- **Guards and effects.** The 0.020 display-linear material integral caps one
+  gain per produced surface at 1. Coverage stays opaque and physical data and
+  eligibility remain with their owners. R0033 M7 handles a failed byte blend.
+  The algorithm is observable through `calendarProxyWeight`, the profile,
+  surface identity/tier and captures, with gain formulas checked offline.
+- **Status evidence.** Existing product machine LEAVES. The phase 0 overlay
+  makes the experimental arm and B0 byte comparison explicit in the instrument.
+  Runtime and owner acceptance pending. Shared sky publication, star producer,
+  canvas registration, weather expiry and encoding retain their existing entries.
+
+<a id="ism-moon-023"></a>
+### ISM-MOON-023 — R003F capture admission and Moon-surface settle
+
+**Proposed status (effective on acceptance): PROPOSED.** No change to registry counts.
+
+- **Scope and decision.** Admit a PNG, score a row, and assemble a comparable
+  run in distinct transitions. Product ownership stays in ISM-MOON-003/013/014/017
+  and ISM-MOON-020/022. Sky publication stays in ISM-SKY-015/017, scintillation in
+  ISM-SKY-002, registration in ISM-SKY-037, encoding in ISM-SKY-023, weather
+  admission and cloud authority in ISM-WX-001/005, and civil time, prayer date
+  and prayer publication in ISM-PRAY-001/003/004/005. Native regression input
+  setup remains in ISM-BLD-007.
+- **Sources.** `tools/qa/r003f_browser.cjs` (`readState`, `settle`, `capture`),
+  `tools/qa/r003f_run.cjs` (`sample`, `stills`, `main`),
+  `tools/qa/r003f_rows.cjs` (`db2`, `inv1`, `amended`),
+  `tools/qa/r003f_gain.cjs` (`verifySense`),
+  `tools/qa/r003f_motion.cjs` (`scoreRun`), `tools/qa/r003f_report.cjs` (`summarize`), and
+  [R003F](docs/state-contracts/R003F.md) §2.
+- **States and transitions.** Loading → settled tier/profile/scene → PNG
+  admitted against that same key on both sides → row admissible with its
+  references, comparator and controls → comparable run or strip. A reference
+  profile switch requires a fresh settle with the same physical identity.
+  For DB2 and F-INV-1, completed light consumption must match fresh actual
+  geometry for the planned observer in both the stamp and the displayed sky
+  job. A nominal forbidden-light observation checkpoints and ends acquisition.
+  The forced-light seed exercises the same scorer and has its own disposition.
+  The calendar label has its own rules. Capture admission reads the
+  six keyed prayer rows and requires one formatted time for each. Weather
+  admission binds the fixture temperature and visibility-derived AOD to the
+  displayed job's weather receipt. F-LEG-4 brackets the PNG with the raw cloud
+  bytes and producer receipt (ISM-WX-005), and the covering displayed draw and
+  consumed receipt (ISM-SKY-017). A missing or changed witness withholds the
+  cloud comparison while retaining the PNG. F-INV-3 admits the hidden sky only with
+  scene and geometry registration, a published unmasked separate detail path
+  and observed CSS concealment. The backing path needs a distinct witness.
+  Opacity qualification also requires a matched leaky-coverage control to
+  fail the nominal scorer. A surviving seed fails qualification.
+  F-INV-4c records whether the registered dark mask and baseline correlation
+  define the flattening control. G0 substitutes
+  fraction only. The +20° strip control changes altitude in its parent scene
+  and preserves instant, weather, phase, sense and protocol scope. The owner
+  control requires the physical label, eligible light and positive measured
+  opacity. F-GAIN exports the kernel's returned sense and oriented Sun vector
+  only after verifying both against the intended row.
+  F-OUT-2 registers the observed moved footprint and pairs each treatment with
+  that repeat's B0. Both strap widths must witness 128 CSS px for the wide-text
+  row. F-OUT-2/3 reject below-minimum requested populations before acquisition.
+  F-OUT-2 comparison requires the requested admitted pairs for each style.
+  DB3 requires an unbroken onset-to-physical minute sequence and the same
+  minutes across arms and motion settings. F-TR-2 also requires DB2,
+  a measured rise at light onset and a larger rise when skipping a minute.
+  Missing motion preferences limit coverage while preserving individual
+  DB2, DB3, onset and frame-drop findings.
+  F-SURF requires registered finite repeats from compatible paired tier runs,
+  then applies its lit L* bound.
+- **Actors, readers and observability.** The capture tool writes settle trails and
+  before/after receipts using `qaState`, `observe`, displayed sky state,
+  composition classes and texture href. The runner writes row admission,
+  controls, expected and obtained cells, disposition, archived runtime and
+  loaded measurement-source digests. It atomically checkpoints at start and
+  after each finished cell. The reporter joins matching measurement digests
+  and scopes, keeps each per-plan finding with its source receipt, exposes
+  finite counts and gaps per metric and acquisition, and marks an
+  owner strip incomplete when captures are absent. The private strip uses
+  verified digest-named PNGs shared by both scales. Reviewers consume the
+  capture, run and comparison receipts before evaluating pixels.
+- **Failure and recovery.** Preserve incomplete captures, stale paints,
+  skipped minutes, surviving controls and interrupted runs in downstream
+  receipts. An interrupted checkpoint keeps its finished cells provisional.
+  A terminal clean isolation verdict admits eligible samples for comparison.
+  A fresh controlled capture can supply a missing cell. Owner acceptance
+  is a later gate.
+- **Status evidence.** MAKES IT EXPLICIT in the measurement recipe. Offline
+  statistics do not prove native timing. Exact-tree native verification pending.
+
 
 ## Build, deployment and qualification (`ISM-BLD`)
 

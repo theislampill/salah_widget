@@ -1,0 +1,1205 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const test = require('node:test');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const {spawnSync} = require('node:child_process');
+
+function card(surfaceGain, shift = 0, skyCode = 26) {
+  const width = 128, height = 128;
+  const data = Buffer.alloc(width * height * 4);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const dx = x + 0.5 - 64 - shift, dy = y + 0.5 - 64;
+      const i = 4 * (y * width + x);
+      const lit = Math.max(0, Math.min(1, (dx + 8) / 18));
+      const terrain = 0.16 + 0.055 * Math.sin(x * 1.6 + y * 2.7) + 0.035 * Math.cos(y * 0.7);
+      const earth = 0.008 + 0.004 * Math.sin(x * 0.75 + y * 0.41);
+      const linear = 0.004 + surfaceGain * (earth + lit * terrain);
+      const code = Math.round(255 * (linear <= 0.0031308 ? 12.92 * linear : 1.055 * linear ** (1 / 2.4) - 0.055));
+      data.fill(Math.hypot(dx, dy) < 40 ? code : skyCode, i, i + 3);
+      data[i + 3] = 255;
+    }
+  }
+  return {width, height, data};
+}
+
+const geometry = {cx: 64, cy: 64, R: 40};
+
+test('R003F one-code and alpha-only outside changes have an exact census', () => {
+  const M = require('./r003f_metrics.cjs');
+  const base = card(1);
+  for (const [x, y, channel, delta] of [[4, 7, 1, 1], [8, 5, 3, -1]]) {
+    const image = {...base, data: Buffer.from(base.data)};
+    image.data[4 * (y * image.width + x) + channel] += delta;
+    const diff = M.diff(base, image, geometry);
+    assert.deepEqual(diff.classes, {disc106: 0, outside106: 1});
+    assert.equal(diff.differing, 1);
+    assert.deepEqual(diff.outsideList.map(({x, y, d, s}) => [x, y, d, s]), [[x, y, 1, delta]]);
+  }
+});
+
+const S = require('./r003f_scenes.cjs');
+const R = require('./r003f_rows.cjs');
+const B = require('./r003f_browser.cjs');
+const baseCommit = '349b0e16be16f9aeb1796b0d06bdd31852f44fb9';
+const instant = S.NIGHT, epochMinute = instant / 60000;
+const zeroLight = Object.fromEntries(['eligibility', 'illumination', 'beam', 'cloudLight', 'localStarWash', 'localGlow',
+  'halo', 'corona', 'paraselenae'].map(k => [k, 0]));
+const cell = S.cell('test', {f: 0.85, alt: -1.5});
+function observed(altitudeDeg = -1.5, phaseFraction = 0.85, minute = epochMinute) {
+  const key = {epochMinute: minute, minute: 282 + minute - epochMinute, context: '28.54|-81.38|America/New_York'};
+  const light = {...zeroLight, eligible: altitudeDeg > -2, reason: altitudeDeg > -2 ? 'eligible' : 'below-horizon'};
+  const geometry = {fresh: true, produced: key, expected: key, altitudeDeg, phaseFraction, light};
+  const step = Math.floor(instant / 900000) * 900000;
+  const weather = {rawCode: 0, lane: 'live', currentWeatherSource: 'current (Open-Meteo model estimate)',
+    requests: {weather: {admission: 'admitted'}},
+    consumed: {sourceValidAt: step, retrievedAt: instant, lane: 'live'}, model: {sourceValidAt: step, retrievedAt: instant}};
+  return {surface: {identity: 'A', status: 'v5-terrain', visibleSource: 'refined-terrain', quality: 'empirical-adaptive'},
+    runtime: {current: true, profile: 'p', scene: {mode: 'calendar-canonical', profile: {mode: 'calendar'}},
+      up: Math.max(0, Math.min(1, (altitudeDeg + 2) / 6))},
+    composed: true, moonReady: true, pending: false, fonts: 'loaded', prayerRows: 6, prayerReady: true,
+    prayerDate: '15-11-2026', sunAltitude: -17, presentable: true, nativeHourAngle: 150, clockMs: instant,
+    weather, cloud: 0, humidity: 30, visibility: 24000, weatherDay: 0, beam: '0',
+    weatherCandidate: {src: 'current', currentValidAt: step, retrievedAt: instant},
+    skyPublication: {identity: 'sky-A', utcMs: instant, retained: false, observer: {latDeg: 28.54, lonDeg: -81.38},
+      weather: {accepted: true, source: 'current', temperatureC: (18 - 32) * 5 / 9, aerosolTau550: 0.06}},
+    moon: {waxing: true, moonlightOpacity: 0, lunarLight: light, currentGeometry: geometry,
+      lastConsumed: {status: 'completed', fresh: true, observation: structuredClone(geometry)}}};
+}
+
+test('R003F capture rejects a stable replacement after settle and publication drift', () => {
+  const a = observed(), replacement = observed(), publication = observed();
+  replacement.surface.identity = 'B';
+  publication.skyPublication.identity = 'sky-B';
+  assert.equal(B.captureAdmission(a, a, {settled: true, state: a}, 'refined', 'calendar').admitted, true);
+  assert.equal(B.captureAdmission(replacement, replacement, {settled: true, state: a}, 'refined', 'calendar').admitted, false);
+  assert.equal(B.captureAdmission(a, publication, {settled: true, state: a}, 'refined', 'calendar').admitted, false);
+  assert.equal(B.captureAdmission(a, a, {settled: true, state: a}, 'initial', 'calendar').admitted, false);
+  assert.equal(B.captureAdmission(a, a, {settled: true, state: a}, 'refined', 'reference').admitted, false);
+  const different = observed(-1.5, 0.85, epochMinute + 1);
+  assert.equal(B.sameScene(a, different), false);
+  const motion = structuredClone(a), advanced = structuredClone(a);
+  for (const state of [motion, advanced]) {
+    state.weather.lane = state.weather.consumed.lane = 'preview';
+    state.weatherCandidate.src = state.skyPublication.weather.source = 'forecast';
+  }
+  advanced.clockMs += 300;
+  advanced.sunAltitude += 0.001;
+  advanced.moon.currentGeometry.light = {...advanced.moon.currentGeometry.light, beam: 0.001};
+  assert.equal(B.captureAdmission(motion, advanced, null, 'refined', 'calendar', cell, {moving: true}).admitted, true);
+  advanced.moon.currentGeometry.light.eligible = false;
+  assert.equal(B.captureAdmission(motion, advanced, null, 'refined', 'calendar', cell, {moving: true}).admitted, false);
+});
+
+test('R003F DB2 rejects stale consumption and the wrong unrounded altitude', () => {
+  const stale = observed(20);
+  stale.runtime.up = 0.5 / 6;
+  stale.moon.lastConsumed.observation = observed(-1.5, 0.85, epochMinute - 1).moon.currentGeometry;
+  assert.equal(R.db2(stale, -1.5)?.verdict ?? 'INCONCLUSIVE', 'INCONCLUSIVE');
+  assert.equal(R.db2(observed(20), -1.5)?.verdict ?? 'INCONCLUSIVE', 'INCONCLUSIVE');
+  const shifted = observed(-1.5);
+  shifted.runtime.up = 0;
+  assert.equal(R.db2(shifted, -1.5).verdict, 'FAIL');
+  assert.equal(R.db2(observed(-1.5), -1.5).verdict, 'PASS');
+  const sunlit = observed(-1.5);
+  sunlit.sunAltitude = 1;
+  assert.equal(R.db2(sunlit, -1.5), null);
+});
+
+test('R003F F-INV-1 catches actual opacity and forced eligible light', () => {
+  const state = observed(-20);
+  assert.equal(R.light(state).zero, true);
+  state.moon.moonlightOpacity = 0.01;
+  assert.equal(R.light(state).zero, false);
+  state.moon.moonlightOpacity = 0;
+  state.moon.lunarLight.eligible = true;
+  state.moon.lastConsumed.observation.light.eligible = true;
+  assert.equal(R.light(state).zero, false);
+  state.moon.lastConsumed.observation.fresh = false;
+  assert.equal(R.light(state), null);
+});
+
+test('R003F state-only runner captures every requested arm and preserves a rejected PNG', async t => {
+  const {stateOnly} = require('./r003f_run.cjs');
+  const target = S.PLANS.ineligible[0], state = observed(20, 0.01);
+  state.moon.lunarLight.eligible = false;
+  state.moon.lunarLight.reason = 'near-new';
+  state.moon.lastConsumed.observation.light = structuredClone(state.moon.lunarLight);
+  t.mock.method(B, 'open', async (_ctx, _site, _cell, {arm}) => ({
+    sha256: arm, page: {waitForTimeout: async () => {}, close: async () => {}, arm}
+  }));
+  t.mock.method(B, 'readState', async () => state);
+  t.mock.method(B, 'capture', async page => ({state, admitted: page.arm === 'B0',
+    reason: page.arm === 'B0' ? null : 'publication changed', sha256: page.arm + '-capture'}));
+  const result = await stateOnly({}, {}, {arms: ['B0', 'B4'], tier: 'refined'}, target, '');
+  assert.equal(result.status, 'incomplete');
+  assert.deepEqual(result.captures.map(c => [c.arm, c.pixelSha256, c.inv1.verdict]),
+    [['B0', 'B0-capture', 'PASS'], ['B4', 'B4-capture', 'INCONCLUSIVE']]);
+});
+
+test('R003F DB3 requires a continuous blend with stable paint and comparable minutes', () => {
+  const {scoreRun, compareRuns} = require('./r003f_motion.cjs');
+  const frame = (minute, altitude, litL) => ({minute, altitude, litL, stable: true,
+    surface: {visibleSource: 'refined-terrain', quality: 'empirical-adaptive'}, profileMode: 'calendar',
+    light: {eligible: altitude > -2}, db2: {verdict: 'PASS'}});
+  const missing = [frame(100, -2.5, 2), frame(101, -2.2, 2), frame(132, 6, 20)];
+  assert.equal(scoreRun(missing).complete, false);
+  const good = [frame(101, -2.2, 2), frame(102, -1, 4), frame(103, 1, 6), frame(104, 4, 8)];
+  const baseline = scoreRun(good);
+  assert.equal(baseline.maximumPerMinute, 2);
+  assert.equal(baseline.skippedMinuteControl, 4);
+  const step = scoreRun(good.map((f, i) => ({...f, litL: i ? 8 : 2})));
+  assert.equal(compareRuns(baseline, step), 'FAIL');
+  assert.equal(compareRuns(baseline, scoreRun(good.map(f => ({...f, minute: f.minute + 1})))), 'INCONCLUSIVE');
+  assert.equal(scoreRun(good.map((f, i) => i === 1 ? {...f, stable: false, light: null} : f)).complete, false);
+});
+
+test('R003F owner trial gives G0 the observed altitude and hour angle', () => {
+  const owner = S.PLANS.owner[0], state = observed(-81.9, 0.314);
+  state.nativeHourAngle = 147.1;
+  assert.equal(owner.alt, null);
+  assert.equal(S.observedMoon(owner, state).alt, -81.9);
+  assert.equal(new URLSearchParams(S.g0Cell(owner, state).hash.slice(1)).get('simMoonAlt'), '-81.9');
+  assert.equal(S.g0Cell(owner, state).H, 147.1);
+  assert.equal(B.sameScene(state, observed(-20, 0.01), {companion: true}), false);
+});
+
+test('R003F reverse repeats carry their own B0 and check the painted displacement', () => {
+  const {repeatBaseline, displacement} = require('./r003f_run.cjs');
+  const samples = [{arm: 'B0', repeat: 0, sha256: 'first'}, {arm: 'B4', repeat: 1}, {arm: 'B0', repeat: 1, sha256: 'second'}];
+  assert.equal(repeatBaseline(samples, 1).sha256, 'second');
+  assert.equal(repeatBaseline(samples, 2), undefined);
+  const base = {cx: 269, cy: 56, R: 50, footprint: {cx: 269, cy: 56, R: 51, ry: 51}};
+  const moved = {cx: 209, cy: 116, R: 50, footprint: {cx: 209, cy: 116, R: 51, ry: 51}};
+  assert.equal(displacement(base, moved).admitted, true);
+  moved.footprint.cx = 149;
+  assert.equal(displacement(base, moved).admitted, false);
+  assert.ok(!S.STYLES.moonaway.includes('moon-detail-canvas'));
+});
+
+test('R003F required mutant survival and missing REF dark median block qualification', () => {
+  const C = require('./r003f_criteria.cjs');
+  const model = C.prepare(card(0.25), card(1), geometry, 0.004, 0.25);
+  assert.equal(C.evaluate({...model, dark: []}, card(0.5), 0.5).inv5c.pass, null);
+  assert.equal(R.qualify('PASS', ['PASS']), 'FAIL');
+  assert.equal(R.qualify('PASS', ['INCONCLUSIVE']), 'INCONCLUSIVE');
+  assert.equal(R.qualify('PASS', ['FAIL'], 0), 'PASS');
+  assert.equal(R.qualify('PASS', ['FAIL'], null), 'INCONCLUSIVE');
+  const result = R.amended(card(0.25), card(1), card(0.5), geometry, 0.004, {g0: 0.25, g: 0.5}, 0.5);
+  assert.equal(result.inv4c.qualification, 'PASS');
+  assert.equal(result.inv5c.qualification, 'PASS');
+  const literal = R.literalControls(card(0.25), card(1), card(0.5), Mmask(model), geometry);
+  assert.equal(literal.refSelf.max, 0);
+  assert.ok(literal.floor.ratio < 0.9);
+  assert.equal(literal.floorDetected, 'PASS');
+  assert.ok(literal.gamma.max > 0.5);
+});
+
+function Mmask(model) {
+  return {lit: model.lit, dark: model.dark, G0: model.offset};
+}
+
+test('R003F reporting keeps partial matrix gaps and overlapping plans with repeat envelopes', () => {
+  const {summarize, ownerStrips} = require('./r003f_report.cjs');
+  const point = {...cell, alt: -20, hash: S.BASE + S.moon(0.85, 1, -20)};
+  const cap = (repeat, value) => ({arm: 'B0', repeat, settled: true, maskRegistered: true,
+    pixelSha256: 'frame-' + repeat, metrics: {dLitSky: value}, maskSha256: 'mask'});
+  const data = {schema: 'r003f-p1/3', commit: 'a', indexSha256: 'b', measurementSha256: toolDigest, engine: 'chromium', version: '148', dpr: 1,
+    tier: 'refined', style: 'shipped', control: null, disposition: 'completed', expectedCells: ['one'], arms: ['B0'],
+    network: {ok: true, allowedOffLoopback: 0}, cells: [{id: 'one', scene: point, captures: [cap(0, 5), cap(1, 7)]}]};
+  const duplicate = {...data, plan: 'leg-half-full'};
+  const rows = summarize([{dir: 'a', data}, {dir: 'b', data: duplicate}]);
+  assert.equal(rows.rows.length, 1);
+  assert.equal(rows.rows[0].spread, null);
+  assert.equal(rows.rows[0].missingComparators.length, 11);
+  assert.deepEqual(rows.rows[0].repeatEnvelopes[0].spread, {n: 2, min: 5, max: 7});
+  const strip = ownerStrips(rows.rows).find(s => s.cell === 'f0.85-wax-a-20-clear' && s.engine === 'chromium' && s.dpr === 1);
+  assert.ok(!strip.missing.includes('B0'));
+  assert.ok(strip.missing.includes('B4') && strip.missing.includes('REF') && strip.missing.includes('+20° physical'));
+  const partial = summarize([{dir: 'a', data: {...data, disposition: 'interrupted', cells: []}}]);
+  assert.equal(partial.status, 'INCOMPLETE');
+  assert.deepEqual(partial.runs[0].missingCells, ['one']);
+});
+
+test('R003F scene admission requires prayer and weather consumption, and sky excludes translated hits', () => {
+  const state = observed();
+  assert.equal(B.sceneReady(state, cell), true);
+  const pending = {...state, prayerReady: false};
+  assert.equal(B.sceneReady(pending, cell), false);
+  const expired = structuredClone(state);
+  expired.weather.consumed.sourceValidAt -= 900000;
+  assert.equal(B.sceneReady(expired, cell), false);
+  const img = card(0);
+  const g = {cx: 64, cy: 64, R: 10};
+  const points = [64 * 128 + 62, 64 * 128 + 63];
+  const result = R.skyControl(img, {lit: points}, g, 1, {L: 9}, [], new Set([points[0] - 22]));
+  assert.equal(result.information.pixels, 1);
+  assert.equal(typeof result.information.detector, 'string');
+});
+
+test('R003F manual inventory covers owned recipes and helpers exactly once', () => {
+  const fs = require('node:fs');
+  const manifest = require('../../tests/regression-population.json');
+  const expected = fs.readdirSync(__dirname).filter(file => file.startsWith('r003f_'))
+    .map(file => 'tools/qa/' + file).sort();
+  const entries = [...manifest.commands.flatMap(c => c.covers ?? []),
+    ...manifest.modules.map(m => m.path), ...manifest.exclusions.map(e => e.path)];
+  assert.deepEqual(entries.filter(p => p.startsWith('tools/qa/r003f_')).sort(), expected);
+  for (const name of ['run', 'report', 'gain']) {
+    const manual = manifest.exclusions.find(e => e.path === `tools/qa/r003f_${name}.cjs`);
+    assert.equal(manual.owner, 'R003F');
+    assert.equal(manual.recipe.argv[1], manual.path);
+    assert.ok(manual.recipe.protocol.length > 0);
+  }
+});
+
+function historicalSource(repo, locator) {
+  const result = spawnSync('git', ['show', locator], {cwd: repo, encoding: 'utf8'});
+  if (result.status !== 0) {
+    throw Object.assign(new Error('SETUP_INCOMPLETE: unavailable historical blob ' + locator),
+      {code: 'SETUP_INCOMPLETE', cause: result.error ?? result.stderr.trim()});
+  }
+  return result.stdout.split(/\r?\n/);
+}
+
+test('R003F all §B base citations resolve and a deliberately wrong line is rejected', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const repo = path.resolve(__dirname, '../..');
+  const doc = fs.readFileSync(path.join(repo, 'docs/state-contracts/R003F.md'), 'utf8');
+  const refs = [...doc.matchAll(/\]\(\.\.\/\.\.\/([^#)]+)#L(\d+)\) `([^\n`]+)`/g)];
+  assert.equal(refs.length, 31);
+  const sources = new Map();
+  const matches = ([, file, n, token], shift = 0) => {
+    if (!sources.has(file)) sources.set(file, historicalSource(repo, baseCommit + ':' + file));
+    return sources.get(file)[+n + shift - 1]?.includes(token) === true;
+  };
+  for (const ref of refs) assert.ok(matches(ref), ref[0]);
+  assert.equal(matches(refs[0], 1), false);
+});
+
+test('R003F metrics locate lit and dark samples and detect a device-pixel translation', () => {
+  const M = require('./r003f_metrics.cjs');
+  const ref = card(1);
+  const masks = M.masks(ref, geometry, 0.004);
+  assert.ok(masks.lit.includes(64 * 128 + 88));
+  assert.ok(masks.dark.includes(64 * 128 + 37));
+  assert.ok(masks.lit.every(p => !masks.dark.includes(p)));
+  const shifted = M.diff(ref, card(1, 1), geometry);
+  assert.ok(shifted.classes.disc106 > 0);
+  assert.equal(shifted.classes.outside106, 0);
+  assert.equal(M.diff(ref, card(1), geometry).differing, 0);
+  assert.equal(M.diff(ref, card(1, 0, 27), geometry).outsideList.length,
+    M.diff(ref, card(1, 0, 27), geometry).classes.outside106);
+});
+
+test('R003F P1 sky and masks measure an independently encoded doubled gain', () => {
+  const M = require('./r003f_metrics.cjs');
+  const masks = M.masks(card(1), geometry, 0.004);
+  const base = card(0.25);
+  const raised = card(0.5);
+  const sky = M.sky(base, geometry, 1, null, []);
+  assert.equal(sky.fallback, 'none');
+  assert.ok(Math.abs(sky.Y - M.DEC[26]) < 1e-12);
+  const a = M.cellMetrics(base, masks, geometry, sky);
+  const b = M.cellMetrics(raised, masks, geometry, sky);
+  const baseY = M.Yplane(base);
+  const y1 = M.mean(masks.lit.map(p => baseY[p]));
+  const raisedY = M.Yplane(raised);
+  const y2 = M.mean(masks.lit.map(p => raisedY[p]));
+  assert.ok(Math.abs((y2 - 0.004) / (y1 - 0.004) - 2) < 0.02);
+  assert.ok(b.dLitSky > a.dLitSky);
+});
+
+test('R003F amended criteria accept proportional gain and reject seven specified defects', () => {
+  const C = require('./r003f_criteria.cjs');
+  const ref = card(1), base = card(0.25), arm = card(0.5);
+  const model = C.prepare(base, ref, geometry, 0.004, 0.25);
+  const good = C.evaluate(model, arm, 0.5);
+  assert.equal(good.inv4c.pass, true);
+  assert.equal(good.inv5c.pass, true);
+  assert.equal(C.evaluate(model, ref, 1).inv5c.residual, 0);
+  assert.equal(C.evaluate(model, base, 0.25).inv4c.pass, true);
+  for (const defect of ['floor', 'blur', 'compression', 'earthshine', 'gamma']) {
+    assert.equal(C.evaluate(model, C.mutate(model, arm, defect), 0.5).inv4c.pass, false, defect);
+  }
+  assert.equal(C.evaluate(model, arm, 0.525).inv4c.slopePass, false);
+  assert.equal(C.evaluate(model, C.mutate(model, arm, 'translation'), 0.5).inv5c.pass, false);
+});
+
+test('R003F missing contrast cannot pass the amended terminator criterion', () => {
+  const C = require('./r003f_criteria.cjs');
+  const model = C.prepare(card(0.25), card(1), geometry, 0.004, 0.25);
+  assert.equal(C.evaluate(model, card(0), 0.5).inv5c.pass, null);
+});
+
+test('R003F verifies both served copies and all actual kernel phases and senses', async () => {
+  const G = require('./r003f_gain.cjs');
+  const result = await G.verify();
+  assert.deepEqual(result.sizes, [160, 540]);
+  assert.equal(result.rows.length, 36);
+  assert.deepEqual(Object.keys(result.controls), ['baseline', 'B2', 'capRemoved', 'floorBelowBaseline', 'senseSwapped']);
+  for (const [name, value] of Object.entries(result.controls)) assert.equal(value, true, name);
+  assert.ok(result.rows.some(r => r.rules.B4.atCap && r.rules.B4.bytesEqualB0));
+});
+
+function scratch(t) {
+  const root = fs.realpathSync(require('node:os').tmpdir());
+  const dir = fs.mkdtempSync(path.join(root, 'r003f-'));
+  assert.equal(path.dirname(fs.realpathSync(dir)), root);
+  t.after(() => fs.rmSync(dir, {recursive: true, force: true}));
+  return dir;
+}
+
+test('R003F review timetable reader requires each shipped event and a displayed time', async () => {
+  const native = fs.readFileSync('src/native/index.html', 'utf8');
+  const keys = JSON.parse(native.match(/const prayers = (\[[^\n]+\]);/)[1]);
+  const times = require('../../tests/r0002-ordinary.json').timings;
+  const rows = keys.map((key, i) => {
+    const row = {dataset: {prayerKey: key}, querySelectorAll: () => [time]};
+    const time = {textContent: i % 2 ? '7:04 AM' : times[key], closest: () => row};
+    return row;
+  });
+  const read = list => B.readState({evaluate: callback => vm.runInNewContext(`(${callback})()`, {
+    document: {fonts: {status: 'loaded'}, querySelector: selector => selector === '.c' ? {
+      classList: {contains: () => true}, style: {getPropertyValue: () => '0'},
+      querySelectorAll: selector => selector.endsWith('.tm') ? list.flatMap(r => r.querySelectorAll('.tm')) : list
+    } : null},
+    window: {qaState: () => ({cache: {prayerLoaded: true, prayerStale: false}})}
+  })});
+  assert.equal((await read(rows)).prayerReady, true);
+  assert.equal((await read(rows.slice(1))).prayerReady, false);
+  assert.equal((await read([rows[1], ...rows.slice(1)])).prayerReady, false);
+  assert.equal((await read([{...rows[0], querySelectorAll: () => [{textContent: '—'}]}, ...rows.slice(1)])).prayerReady, false);
+  assert.equal((await read([{...rows[0], querySelectorAll: () => [{textContent: '99:00'}]}, ...rows.slice(1)])).prayerReady, false);
+  assert.equal((await read([{...rows[0], querySelectorAll: () => [{textContent: '05:00'}, {textContent: '06:00'}]}, ...rows.slice(1)])).prayerReady, false);
+});
+
+function blendWitness(html, altitude) {
+  const clamp = x => Math.max(0, Math.min(1, x));
+  const snapshots = [...html.matchAll(/function nativeLunarSnapshot\([\s\S]*?^}/gm)].map(([code]) =>
+    vm.runInNewContext(`const MOON_SCALE_MIN=1.11,MOON_SCALE_MAX=1.13;(${code})(date,0,0,SIM)`,
+      {clamp, date: new Date(S.NIGHT), SIM: {moon: 0.85, wax: '1', moonAlt: altitude, moonH: 150}}));
+  assert.equal(snapshots.length, 2);
+  const [head, moon] = snapshots;
+  const capture = html.match(/window.SalahMoonHost=Object.freeze\(\{\s*(capture\(\)\{[\s\S]*?^ \}),/m)[1];
+  const native = vm.runInNewContext(`const MOON_SCALE_MIN=1.11,MOON_SCALE_MAX=1.13;({${capture}}).capture()`, {
+    skySceneIdentity: () => 'fixture', simNow: () => S.NIGHT, _runtimeGeneration: 0,
+    moonSky: moon, nativeLunarPhaseDirection: () => ({}), _skySceneKey: '', _skyMoonPresence: 1,
+    clamp, window: {devicePixelRatio: 1}, TIMESCALE: 0, document: {hidden: false}, $: () => null
+  });
+  return {head, moon, up: native.up, scaleBound: native.maximumPresentationRatio};
+}
+
+function mockStills(t, witness, strapWidth = () => 128, observePath = () => {}, hideImage = img => img) {
+  const phase = (point, reference, options) => {
+    const state = observed(point.alt, point.f);
+    state.moon.waxing = Boolean(point.wax);
+    state.nativeHourAngle = point.H;
+    state.weather.rawCode = point.wx.code;
+    state.cloud = point.wx.cloud;
+    state.humidity = point.wx.rh;
+    state.visibility = point.wx.visibility;
+    state.weatherDay = point.wx.isDay;
+    state.skyPublication.weather.aerosolTau550 = 0.06 + 0.3 * Math.max(0, 1 - point.wx.visibility / 20000);
+    state.runtime.up = options.control ? witness.control.up : witness.stock.up;
+    observePath(state, options);
+    if (reference) {
+      state.runtime.profile = 'reference';
+      state.runtime.scene.profile.mode = 'reference';
+    }
+    return state;
+  };
+  const image = (page, options) => {
+    const scale = page.options.control ? witness.control.moon.scale : witness.stock.moon.scale;
+    const snapshot = page.options.control ? witness.control.moon : witness.stock.moon;
+    const gain = options.profile === 'reference' ? 1 : page.point.f === 0.01 ? 0 : page.options.control ? 0.01 : 0.4;
+    const img = card(gain);
+    return {img: page.options.style?.includes(S.STYLES.hidden) ? hideImage(img) : img,
+      g: {cx: 64, cy: 64 + snapshot.y - witness.stock.moon.y,
+      R: 40 * scale / witness.stock.moon.scale, ui: [], buckle: {x: 0, y: 0, w: 1, h: 1},
+      dpr: 1, wt: {w: strapWidth(page)}}, sha256: 'png', admitted: true,
+    state: phase(page.point, page.reference, page.options)};
+  };
+  t.mock.method(B, 'open', async (_ctx, _site, point, options) => {
+    const page = {point, options, reference: false, close: async () => {},
+      evaluate: async function (_fn, rect) { if (rect) return null; this.reference = true; }};
+    return {page, sha256: 'entry'};
+  });
+  t.mock.method(B, 'settle', async page => ({settled: true, state: phase(page.point, page.reference, page.options)}));
+  t.mock.method(B, 'capture', async (page, _dir, _name, options) => image(page, options));
+  t.mock.method(B, 'readState', async page => phase(page.point, page.reference, page.options));
+  t.mock.method(B, 'hitTest', async (_page, points) => points.map(() => ['.c']));
+  t.mock.method(B, 'skyAllow', async () => null);
+  t.mock.method(B, 'cleanSkyAllow', async () => []);
+}
+
+test('R003F review blend seeds preserve geometry in both snapshots and reach still/transition scoring', async t => {
+  const V = require('./r003f_variants.cjs');
+  const runner = require('./r003f_run.cjs');
+  const stock = fs.readFileSync('index.html', 'utf8');
+  const dir = scratch(t);
+  for (const [control, altitude] of [['shifted-blend', -1.5], ['reverse-blend', 2]]) {
+    const overlaid = V.overlay(stock, 'B0', {control}).html;
+    const witness = {stock: blendWitness(stock, altitude), control: blendWitness(overlaid, altitude)};
+    for (const role of ['head', 'moon']) {
+      assert.deepEqual({...witness.control[role]}, {...witness.stock[role]});
+    }
+    assert.equal(witness.control.scaleBound, witness.stock.scaleBound);
+    assert.notEqual(witness.control.up, witness.stock.up);
+    const headUp = /up:([^,]+),phaseDiameter:g.phaseDiameter/.exec(overlaid)[1];
+    assert.equal(vm.runInNewContext(headUp, {moon: witness.control.head,
+      clamp: x => Math.max(0, Math.min(1, x))}), witness.control.up);
+    await t.test(control, async tt => {
+      mockStills(tt, witness);
+      const point = S.cell(control, {alt: altitude, f: 0.85});
+      const captureDir = path.join(dir, point.id);
+      fs.mkdirSync(captureDir);
+      const result = await runner.stills({}, {}, {style: 'shipped', tier: 'refined', dpr: 1, plan: 'tr1',
+        repeat: 2, arms: ['B0', 'CONTROL'], control}, point, captureDir);
+      const candidate = result.captures.find(c => c.arm === 'CONTROL');
+      assert.equal(candidate.settled, true);
+      assert.equal(candidate.maskRegistered, true);
+      assert.equal(candidate.db2.verdict, 'FAIL');
+      if (control === 'reverse-blend') {
+        const stockLit = result.captures[0].metrics.litL;
+        const cells = S.TR_ALTS.map(alt => alt === altitude ? {id: point.id, scene: point, ...result} :
+          {id: 'alt' + alt, scene: {...point, alt}, captures: ['B0', 'CONTROL'].map(arm => ({
+            arm, settled: true, repeat: 0, file: 'endpoint.png', metrics: {litL: stockLit + (alt - altitude) * 0.5}
+          }))});
+        const endpoint = path.join(dir, 'alt-2');
+        fs.mkdirSync(endpoint);
+        fs.copyFileSync(path.join(captureDir, 'registration.json'), path.join(endpoint, 'registration.json'));
+        fs.copyFileSync(cardFixture, path.join(endpoint, 'endpoint.png'));
+        const [stockRow, seedRow] = runner.transition(dir, cells, ['B0', 'CONTROL']);
+        assert.equal(stockRow.monotonic, 'PASS');
+        assert.equal(seedRow.monotonic, 'FAIL');
+        assert.equal(seedRow.samples.find(s => s.alt === altitude).db2.verdict, 'FAIL');
+      }
+    });
+  }
+});
+
+const toolDigest = 'a'.repeat(64);
+const cardFixture = 'docs/moon/evidence/post-horizon/moon-http/opacity-control-restored.png';
+function receipt(scene, {tier = 'refined', plan = 'd-all', engine = 'chromium', dpr = 1,
+  mask = 'shared', lightness = 5, control = null, arm = 'B0'} = {}) {
+  return {schema: 'r003f-p1/3', commit: 'a', indexSha256: 'b', measurementSha256: toolDigest,
+    engine, version: '148', dpr, tier, plan, style: 'shipped', control, disposition: 'completed',
+    arms: [arm], network: {ok: true, allowedOffLoopback: 0}, cells: scene ? [{id: scene.id, scene,
+      captures: [0, 1].map(repeat => ({arm, repeat, file: 'frame.png', settled: true, maskRegistered: true, maskSha256: mask,
+        metrics: {dLitSky: lightness, litL: lightness},
+        state: {moon: {currentGeometry: {altitudeDeg: scene.alt, phaseFraction: scene.f}, waxing: Boolean(scene.wax)},
+          runtime: {up: 1}}, light: {eligible: true}}))
+    }] : []};
+}
+const wrap = data => ({dir: '', data});
+
+test('R003F follow-up: displayed native job must consume the intended weather', async () => {
+  const {nativeJob} = await import('../../real-sky/native-contract.mjs');
+  const haze = {...cell, wx: S.WX.haze};
+  for (const units of ['f', 'c']) {
+    const point = {...haze, hash: haze.hash + '&units=' + units};
+    const state = observed();
+    state.visibility = haze.wx.visibility;
+    state.humidity = haze.wx.rh;
+    const publish = (vis, temp) => {
+      const job = nativeJob({utcMs: instant, sceneIdentity: 'scene', generation: 0, lat: 28.54, lon: -81.38,
+        heightM: 30, camera: {azDeg: 0, altDeg: 0, fovYDeg: 90, rollDeg: 0}, units,
+        weather: {vis, temp, src: 'current'}}, true);
+      state.skyPublication = {identity: job.native.identity, utcMs: instant, retained: false, observer: job.observer,
+        weather: {accepted: true, source: 'current', temperatureC: job.observer.temperatureC,
+          aerosolTau550: job.options.atmosphere.aerosolTau550}};
+    };
+    publish(haze.wx.visibility, 18);
+    assert.equal(B.sceneReady(state, point), true);
+    publish(S.WX.clear.visibility, 18);
+    assert.equal(B.sceneReady(state, point), false, 'clear publication substituted for haze');
+    publish(haze.wx.visibility, 19);
+    assert.equal(B.sceneReady(state, point), false, 'wrong temperature consumed');
+  }
+});
+
+test('R003F follow-up: CSS-hidden capture must expose an unmasked detail-path sky', async t => {
+  const {stills} = require('./r003f_run.cjs');
+  const point = S.PLANS['d-all'].find(c => c.f === 0.85 && c.wax === 1);
+  const witness = {stock: blendWitness(fs.readFileSync('index.html', 'utf8'), point.alt)};
+  const args = {plan: 'd-all', dpr: 1, tier: 'refined', style: 'shipped', arms: ['B0'], repeat: 2};
+  let backing = true, hide = true;
+  mockStills(t, witness, undefined, (state, options) => {
+    const hidden = options.style?.includes(S.STYLES.hidden);
+    state.opacityPath = {moonSurface: backing ? 'native-300px-backing-canvas' : 'device-resolution-owned',
+      moonAlpha: backing ? 1 : 0, moonPixels: backing ? 500 : 0, detailOwner: 'refined-sky',
+      detailPainted: true, detailVisibility: hidden && hide ? 'hidden' : 'visible',
+      groupVisibility: hidden && hide ? 'hidden' : 'visible',
+      photoVisibility: hidden && hide ? 'hidden' : 'visible', skyVisibility: 'visible'};
+  }, img => {
+    const p = 4 * (64 * img.width + 40);
+    img.data.fill(120, p, p + 3);
+    return img;
+  });
+  const output = scratch(t);
+  const run = () => stills(null, null, args, point, output);
+  const denied = await run();
+  assert.equal(denied.captures[0].opacity.verdict, 'INCONCLUSIVE');
+  assert.equal(denied.opacityWitness.admitted, false);
+  backing = false;
+  const allowed = await run();
+  assert.equal(allowed.opacityWitness.admitted, true);
+  assert.equal(allowed.captures[0].opacity.verdict, 'PASS');
+  hide = false;
+  assert.equal((await run()).opacityWitness.admitted, false);
+});
+
+test('R003F follow-up: flat or late rise cannot pass F-TR-2 with correct DB2 state', () => {
+  const {scoreRun} = require('./r003f_motion.cjs');
+  const {summarize} = require('./r003f_report.cjs');
+  const frames = [-3, -1, 1, 4].map((altitude, i) => ({minute: 100 + i, altitude, stable: true,
+    surface: {visibleSource: 'refined-terrain', quality: 'empirical-adaptive'},
+    profileMode: 'calendar', light: {eligible: i > 0}, db2: {verdict: 'PASS'}}));
+  const score = values => scoreRun(frames.map((f, i) => ({...f, litL: values[i]})));
+  const base = score([10, 11, 13, 16]);
+  const summary = (reduced, full) => summarize(['reduce', 'no-preference'].map((reducedMotion, i) =>
+    wrap({...receipt(null, {plan: 'tr2'}), motion: {phase: 0.314, start: 'fixture', reducedMotion,
+      runs: [{arm: 'B0', ...base}, {arm: 'CONTROL', ...[reduced, full][i]}]}})))
+    .motion.find(row => row.arm === 'CONTROL');
+  const flat = score([10, 10, 10, 10]);
+  const late = score([10, 10, 11, 12]);
+  const isolated = score([10, 12, 12, 12]);
+  for (const [arm, verdict, onset, control] of [[flat, 'INCONCLUSIVE', 'INCONCLUSIVE', 'INCONCLUSIVE'],
+    [late, 'FAIL', 'FAIL', 'PASS'], [isolated, 'INCONCLUSIVE', 'PASS', 'INCONCLUSIVE'], [base, 'PASS', 'PASS', 'PASS']]) {
+    for (const pair of [[base, arm], [arm, base]]) {
+      const row = summary(...pair);
+      assert.equal(row.verdict, verdict);
+      assert.deepEqual(row.pairs[0].db3, ['PASS', 'PASS']);
+    }
+    assert.equal(arm.pixelOnset.verdict, onset);
+    assert.equal(arm.frameDrop.verdict, control);
+  }
+});
+
+test('R003F follow-up: identical images retain every per-plan opacity finding', () => {
+  const {summarize} = require('./r003f_report.cjs');
+  const make = (plan, verdict) => {
+    const data = receipt(cell, {plan});
+    for (const sample of data.cells[0].captures) {
+      sample.pixelSha256 = 'duplicate-' + sample.repeat;
+      if (verdict) sample.opacity = {verdict};
+    }
+    return {dir: plan + '-' + verdict, data};
+  };
+  const runs = [make('leg-half-full'), make('d-all', 'FAIL'), make('d-all', 'PASS')];
+  const observations = inputs => {
+    const report = summarize(inputs);
+    const row = report.rows[0];
+    assert.deepEqual(row.repeatEnvelopes[0].spread, {n: 2, min: 5, max: 5});
+    return row.samples.map(s => [inputs[s.run].dir, s.repeat, s.opacity?.verdict ?? null]).sort();
+  };
+  assert.equal(observations(runs).length, 6);
+  assert.deepEqual(observations([...runs].reverse()), observations(runs));
+});
+
+test('R003F follow-up: each metric needs finite paired repeats within its acquisition', () => {
+  const {summarize} = require('./r003f_report.cjs');
+  const grid = () => ['chromium', 'firefox', 'webkit'].flatMap(engine => [1, 2].flatMap(dpr =>
+    ['initial', 'refined'].map(tier => {
+      const data = receipt(cell, {engine, dpr, tier});
+      for (const cap of data.cells[0].captures) cap.physMinusCandidate = 5;
+      return wrap(data);
+    })));
+  const row = runs => summarize(runs).rows[0];
+  assert.equal(row(grid()).status, 'COMPARABLE');
+  const missing = grid();
+  for (const {data} of missing) data.cells[0].captures[1].metrics.dLitSky = null;
+  assert.equal(row(missing).status, 'INCOMPLETE');
+  assert.equal(row(missing).spread, null);
+  assert.equal(row(missing).repeatEnvelopes[0].spread.n, 1);
+  assert.equal(row(grid()).physicalStatus, 'COMPARABLE');
+  assert.equal(row(missing).physicalStatus, 'COMPARABLE');
+  const noPhysical = grid();
+  for (const {data} of noPhysical) data.cells[0].captures[1].physMinusCandidate = null;
+  assert.equal(row(noPhysical).status, 'COMPARABLE');
+  assert.equal(row(noPhysical).physicalStatus, 'INCOMPLETE');
+  assert.equal(row(noPhysical).physicalSpread, null);
+  assert.equal(row(noPhysical).physicalRepeatEnvelopes[0].spread.n, 1);
+  for (const splitBuild of [false, true]) {
+    const split = grid().flatMap(({data}) => [0, 1].map(repeat => {
+      const part = structuredClone(data);
+      part.disposition = 'incomplete';
+      part.cells[0].captures = [part.cells[0].captures[repeat]];
+      if (splitBuild && repeat) part.version = '149';
+      return wrap(part);
+    }));
+    assert.equal(row(split).status, 'INCOMPLETE');
+    assert.equal(row(split).surface.verdict, 'INCONCLUSIVE');
+  }
+});
+
+test('R003F follow-up: Earthshine seed follows the qualifying mask at f=0.99', () => {
+  const baseline = card(0.25), ref = card(1), img = card(0.5);
+  const C = require('./r003f_criteria.cjs');
+  const model = C.prepare(baseline, ref, geometry, 0.004, 0.25);
+  assert.ok(model.dark.length > 20);
+  assert.equal(C.evaluate(model, C.mutate(model, img, 'earthshine'), 0.5).inv4c.pass, false);
+  const result = R.amended(baseline, ref, img, geometry, 0.004, {g0: 0.25, g: 0.5}, 0.99);
+  assert.equal(result.mutants.earthshine, 'FAIL');
+  assert.equal(result.inv5c, null);
+  const absent = R.amended(baseline, ref, img, geometry, -1, {g0: 0.25, g: 0.5}, 0.99);
+  assert.equal(absent.mutants.earthshine, undefined);
+  assert.match(absent.controlLimits.earthshine, /20/);
+});
+
+test('R003F follow-up: short F-OUT populations are refused before acquisition', t => {
+  const runner = path.join(__dirname, 'r003f_run.cjs');
+  for (const [plan, minimum] of [['out2', 10], ['out3', 20]]) {
+    const out = path.join(scratch(t), 'receipt');
+    const probe = repeats => spawnSync(process.execPath, [runner, '--commit', 'unavailable', '--out', out,
+      '--plan', plan, '--repeat', String(repeats)], {encoding: 'utf8'});
+    const short = probe(minimum - 1);
+    assert.equal(short.status, 1);
+    assert.match(short.stderr, new RegExp(plan + ' requires at least ' + minimum));
+    assert.equal(fs.existsSync(out), false);
+    assert.equal(probe(minimum).status, 1);
+    assert.equal(JSON.parse(fs.readFileSync(path.join(out, 'results.json'))).repeats, minimum);
+  }
+});
+
+test('R003F follow-up: F-P0 Git inputs are registered as exact historical blobs', () => {
+  const doc = fs.readFileSync('docs/state-contracts/R003F.md', 'utf8');
+  const paths = [...new Set([...doc.matchAll(/\]\(\.\.\/\.\.\/([^#)]+)#L\d+\) `[^\n`]+`/g)].map(m => m[1]))].sort();
+  const runner = fs.readFileSync('tools/cp9/run_native_regressions.py', 'utf8');
+  const setup = runner.match(/'r003f-phase0-offline': tuple\('([a-f0-9]{40}):' \+ path\s+for path in \(([^)]+)\)\)/);
+  assert.ok(setup, 'missing full-SHA F-P0 history registration');
+  const [, commit, members] = setup;
+  assert.equal(commit, baseCommit);
+  assert.deepEqual([...members.matchAll(/'([^']+)'/g)].map(m => m[1]).sort(), paths);
+  for (const file of paths) {
+    const result = spawnSync('git', ['cat-file', '-t', commit + ':' + file], {encoding: 'utf8'});
+    assert.equal(result.stdout.trim(), 'blob', file);
+  }
+  assert.notEqual(spawnSync('git', ['cat-file', '-t', commit + ':missing-r003f-input']).status, 0);
+  assert.throws(() => historicalSource('.', commit + ':missing-r003f-input'), {code: 'SETUP_INCOMPLETE'});
+});
+
+test('R003F review motion retains numerical DB3 but fails co-onset under either preference', () => {
+  const {scoreRun, compareRuns} = require('./r003f_motion.cjs');
+  const {summarize} = require('./r003f_report.cjs');
+  const frames = [-3, -1, 1, 4].map((altitude, i) => ({minute: 100 + i, altitude, litL: 2 * i, stable: true,
+    surface: {visibleSource: 'refined-terrain', quality: 'empirical-adaptive'},
+    profileMode: 'calendar', light: {eligible: altitude > -2}, db2: {verdict: 'PASS'}}));
+  const base = scoreRun(frames), noLight = scoreRun(frames.map(f =>
+    ({...f, light: {eligible: false}, db2: {verdict: f.altitude > -2 ? 'FAIL' : 'PASS'}})));
+  assert.equal(noLight.maximumPerMinute, base.maximumPerMinute);
+  assert.equal(compareRuns(base, noLight), 'FAIL');
+  const unknown = scoreRun(frames.map((f, i) => i === 1 ? {...f, db2: null} : f));
+  assert.equal(unknown.maximumPerMinute, base.maximumPerMinute);
+  assert.equal(compareRuns(base, unknown), 'INCONCLUSIVE');
+  const motion = (reducedMotion, candidate) => wrap({...receipt(null, {plan: 'tr2'}),
+    motion: {phase: 0.314, start: 'fixture', reducedMotion,
+      runs: [{arm: 'B0', ...base}, {arm: 'CONTROL', ...candidate}]}});
+  for (const arms of [[noLight, base], [base, noLight]]) {
+    const summary = summarize([motion('reduce', arms[0]), motion('no-preference', arms[1])]);
+    assert.equal(summary.motion.find(row => row.arm === 'CONTROL').verdict, 'FAIL');
+  }
+  assert.equal(summarize([motion('reduce', base), motion('no-preference', unknown)])
+    .motion.find(row => row.arm === 'CONTROL').verdict, 'INCONCLUSIVE');
+});
+
+test('R003F review opacity detects isolated and connected equal-code star footprints', () => {
+  const width = 12, height = 12, dark = [4, 5, 6, 7].flatMap(y => [4, 5, 6, 7].map(x => y * width + x));
+  const pixel = (img, p, code) => img.data.fill(code, p * 4, p * 4 + 3);
+  const image = () => ({width, height, data: Buffer.alloc(width * height * 4, 25)});
+  const ref = image();
+  pixel(ref, dark[0], 80);
+  for (const points of [[dark[5], dark[6]], [dark[5]], [dark[5], dark[10]]]) {
+    const candidate = image(), hidden = image();
+    for (const p of points) {
+      pixel(candidate, p, 70);
+      pixel(hidden, p, 70);
+    }
+    pixel(hidden, dark[12], 90);
+    const score = R.opacity(candidate, ref, hidden, dark);
+    assert.ok(score.candidateRatio > 3 && score.candidateRatio <= score.referenceRatio);
+    assert.equal(score.peaks, 1);
+    assert.equal(score.coincidentPeaks, 1);
+    assert.deepEqual(score.peakFootprints, [points]);
+    assert.equal(score.verdict, 'FAIL');
+    assert.equal(R.opacity(image(), ref, hidden, dark).verdict, 'PASS');
+  }
+});
+
+test('R003F review phase-only G0 and owner +20 comparator preserve fixture, instant, sense and scope', () => {
+  const {summarize, ownerStrips} = require('./r003f_report.cjs');
+  const target = S.PLANS['d-all'].find(c => c.f === 0.85 && c.wax === 0);
+  const waning = observed(-20, 0.85), newborn = observed(-20, 0.01);
+  waning.moon.waxing = newborn.moon.waxing = false;
+  assert.equal(S.g0Cell(target, waning).wax, 0);
+  assert.equal(B.sameScene(waning, newborn, {companion: true}), true);
+  newborn.moon.waxing = true;
+  assert.equal(B.sameScene(waning, newborn, {companion: true}), false);
+  const owner = S.PLANS.owner[0], actual = observed(-81.9, 0.314);
+  actual.nativeHourAngle = 147.1;
+  const ownerPhysical = S.physicalCell(owner, 'stills', actual);
+  assert.equal(ownerPhysical.H, 147.1);
+  assert.equal(ownerPhysical.hash, owner.hash + '&simMoonAlt=20&simMoonH=147.1');
+  for (const scene of S.PLANS['leg-weather'].filter(c => c.f === 0.314 &&
+    (c.wxName === 'fog' || c.instant === S.TWILIGHT))) {
+    const parent = wrap(receipt(scene, {plan: 'leg-weather'}));
+    const clear = S.PLANS.physical.find(c => c.f === scene.f && c.wax === scene.wax && c.instant === S.NIGHT && c.wxName === 'clear');
+    const sample = runs => ownerStrips(summarize(runs).rows)
+      .find(row => row.cell === scene.id && row.engine === 'chromium' && row.dpr === 1).entries.at(-1).sample;
+    assert.equal(sample([parent, wrap(receipt(clear, {plan: 'physical'}))]), undefined);
+    const matched = S.PLANS.physical.find(c => c.f === scene.f && c.wax === scene.wax &&
+      c.wxName === scene.wxName && c.instant === scene.instant && c.comparisonScope === 'stills');
+    assert.equal(sample([parent, wrap(receipt({...matched, comparisonScope: 'tr1'}, {plan: 'physical'}))]), undefined);
+    assert.equal(sample([parent, wrap(receipt(matched, {plan: 'physical'}))]).id, matched.id);
+  }
+});
+
+test('R003F review F-SURF requires registered finite pairs and checks the 0.5 L* bound', () => {
+  const {summarize} = require('./r003f_report.cjs');
+  const scene = S.PLANS['d-all'].find(c => c.f === 0.85);
+  const grid = (mask, delta, control = null) => ['chromium', 'firefox', 'webkit'].flatMap(engine =>
+    [1, 2].flatMap(dpr => ['initial', 'refined'].map(tier => wrap(receipt(scene, {engine, dpr, tier, control,
+      arm: control ? 'B4' : 'B0', mask: tier === 'initial' ? mask : 'shared', lightness: tier === 'initial' ? 5 : 5 + delta})))));
+  const missing = summarize(grid('mismatch', 0));
+  assert.equal(missing.status, 'INCOMPLETE');
+  assert.equal(missing.rows[0].status, 'COMPARABLE');
+  assert.equal(missing.rows[0].surface.verdict, 'INCONCLUSIVE');
+  assert.ok(missing.rows[0].deltas.every(d => d.verdict === 'INCONCLUSIVE'));
+  assert.equal(summarize(grid('shared', 0.5)).rows[0].surface.verdict, 'PASS');
+  assert.equal(summarize(grid('shared', -0.501)).rows[0].surface.verdict, 'FAIL');
+  const unmeasured = grid('shared', 0);
+  unmeasured[0].data.cells[0].captures[0].metrics.litL = null;
+  const finiteRequired = summarize(unmeasured).rows[0];
+  assert.equal(finiteRequired.status, 'COMPARABLE');
+  assert.equal(finiteRequired.surface.verdict, 'INCONCLUSIVE');
+  const worker = summarize(grid('shared', 1, 'worker-only'));
+  assert.equal(worker.rows.length, 0);
+  assert.equal(worker.surfaceControls[0].surface.verdict, 'FAIL');
+});
+
+test('R003F review worker-only seed changes only the refined calendar implementation', () => {
+  const V = require('./r003f_variants.cjs');
+  const stock = fs.readFileSync('index.html', 'utf8');
+  const text = V.overlay(stock, 'B4', {control: 'worker-only'}).html;
+  const source = (html) => {
+    const parsed = V.inspect(html);
+    return {initial: V.calendarFunction(html.slice(parsed.initialStart, parsed.initialEnd)), worker: parsed.worker};
+  };
+  assert.equal(source(text).initial, source(stock).initial);
+  assert.notEqual(source(text).worker, source(stock).worker);
+  assert.equal(source(text).worker, V.inspect(V.overlay(stock, 'B4').html).worker);
+  const initial = V.overlay(stock, 'B4', {control: 'worker-only', initial: true}).html;
+  assert.ok(!initial.includes('window.SalahMoonRuntime?.installWorkerSource('));
+  assert.ok(initial.includes(source(stock).initial));
+});
+
+test('R003F review private sheet reuses one verified local PNG across scales and strips', t => {
+  const dir = scratch(t), scene = S.PLANS['d-all'].find(c => c.f === 0.85);
+  const image = fs.readFileSync(cardFixture);
+  const sha = require('./r003f_variants.cjs').sha(image);
+  const data = receipt(scene);
+  for (const cap of data.cells[0].captures) cap.pixelSha256 = sha;
+  fs.mkdirSync(path.join(dir, scene.id));
+  fs.writeFileSync(path.join(dir, scene.id, 'frame.png'), image);
+  data.cells[0].reference = {file: 'frame.png', pixelSha256: sha};
+  fs.writeFileSync(path.join(dir, 'results.json'), JSON.stringify(data));
+  const out = path.join(dir, 'private');
+  const run = destination => spawnSync(process.execPath,
+    ['tools/qa/r003f_report.cjs', '--sheet', '--out', destination, dir], {encoding: 'utf8'});
+  const result = run(out);
+  assert.equal(result.status, 0, result.stderr);
+  const html = fs.readFileSync(path.join(out, 'private-sheet.html'), 'utf8');
+  assert.ok(html.length < image.length && !html.includes('base64,'));
+  assert.equal([...html.matchAll(new RegExp(`src="images/${sha}\\.png"`, 'g'))].length, 4);
+  assert.deepEqual(fs.readdirSync(path.join(out, 'images')), [sha + '.png']);
+  assert.deepEqual(fs.readFileSync(path.join(out, 'images', sha + '.png')), image);
+  fs.writeFileSync(path.join(dir, scene.id, 'frame.png'), 'changed');
+  const corrupt = run(path.join(dir, 'corrupt'));
+  assert.equal(corrupt.status, 1);
+  assert.match(corrupt.stderr, /capture digest mismatch/);
+});
+
+test('R003F review abrupt stop leaves an inspectable, provisional cell checkpoint', t => {
+  const out = path.join(scratch(t), 'capture');
+  const probe = `
+    const B = require('./tools/qa/r003f_browser.cjs');
+    const S = require('./tools/qa/r003f_scenes.cjs');
+    const {main} = require('./tools/qa/r003f_run.cjs');
+    B.mainRuntime = () => true;
+    B.archive = () => '';
+    B.serve = async () => ({stockSha: 'stock'});
+    B.isolation.launch = async () => ({browser: {version: () => 'fixture'}});
+    let opened = 0;
+    B.context = async () => {
+      if (++opened === 2) process.exit(77);
+      return {context: {close: async () => {}}};
+    };
+    B.open = async () => ({page: {waitForTimeout: async () => {}, close: async () => {}}});
+    B.sceneReady = () => true;
+    B.readState = async () => ({});
+    B.capture = async () => ({admitted: false, state: {}, sha256: 'first-frame'});
+    main(['--out', process.argv[1], '--commit', 'a', '--plan', 'ineligible', '--only',
+      S.PLANS.ineligible.slice(0, 2).map(c => c.id).join(','), '--playwright', 'node:fs'])
+      .catch(e => { console.error(e); process.exit(1); });
+  `;
+  const child = spawnSync(process.execPath, ['-e', probe, out], {encoding: 'utf8'});
+  assert.equal(child.status, 77, child.stderr);
+  const data = JSON.parse(fs.readFileSync(path.join(out, 'results.json'), 'utf8'));
+  const ids = S.PLANS.ineligible.slice(0, 2).map(c => c.id);
+  assert.equal(data.disposition, 'interrupted');
+  assert.deepEqual(data.expectedCells, ids);
+  assert.deepEqual(data.obtainedCells, ids.slice(0, 1));
+  assert.deepEqual(data.missingCells, ids.slice(1));
+  assert.equal(data.cells[0].captures[0].pixelSha256, 'first-frame');
+  assert.match(data.measurementSha256, /^[a-f0-9]{64}$/);
+  const report = out + '-report';
+  const summarized = spawnSync(process.execPath, ['tools/qa/r003f_report.cjs', '--out', report, out], {encoding: 'utf8'});
+  assert.equal(summarized.status, 0, summarized.stderr);
+  const terminal = JSON.parse(fs.readFileSync(path.join(report, 'comparison.json'), 'utf8')).runs[0];
+  assert.equal(terminal.usable, false);
+  assert.deepEqual(terminal.missingCells, ids.slice(1));
+});
+
+test('R003F review F-OUT-2 includes both clear-full extremes and withholds unproved wide-strap scoring', async t => {
+  const {stills} = require('./r003f_run.cjs');
+  const anglePlan = (f, wx) => S.PLANS.out2.filter(scene => scene.f === f && scene.wxName === wx).map(scene => scene.H).sort((a, b) => a - b);
+  assert.deepEqual(anglePlan(0.99, 'clear'), [-180, 150, 180]);
+  assert.deepEqual(anglePlan(0.85, 'partly'), [-180, 150, 180]);
+  const stock = blendWitness(fs.readFileSync('index.html', 'utf8'), -20);
+  const dir = scratch(t), point = S.PLANS.out2[0];
+  let narrowArm = 'B4';
+  mockStills(t, {stock}, page => page.options.arm === narrowArm ? 127 : 128);
+  const capture = () => stills({}, {}, {style: 'widetext', tier: 'refined', dpr: 1, plan: 'out2',
+    repeat: 2, arms: ['B0', 'B4']}, point, dir);
+  const result = await capture();
+  const candidate = result.captures.find(c => c.arm === 'B4');
+  assert.equal(result.status, 'incomplete');
+  assert.equal(candidate.styleWitness.strapWidth, 127);
+  assert.equal(candidate.styleWitness.wideText, 'INCONCLUSIVE');
+  assert.equal(candidate.diff, undefined);
+  assert.equal(candidate.observedOutside.differing, 0);
+  assert.equal(result.captures[0].styleWitness.wideText, 'PASS');
+  assert.equal(result.captures[0].diff.differing, 0);
+  narrowArm = 'B0';
+  const wrongBaseline = (await capture()).captures.find(c => c.arm === 'B4');
+  assert.equal(wrongBaseline.styleWitness.strapWidth, 128);
+  assert.equal(wrongBaseline.styleWitness.pairedB0StrapWidth, 127);
+  assert.equal(wrongBaseline.styleWitness.wideText, 'INCONCLUSIVE');
+});
+
+test('R003F review mixed RGBA differences store one signed maximum component', () => {
+  const M = require('./r003f_metrics.cjs');
+  const base = card(1), image = {...base, data: Buffer.from(base.data)};
+  image.data[0]++;
+  image.data[1]--;
+  assert.deepEqual(M.diff(base, image, geometry).outsideList[0], {x: 0, y: 0, d: 1, s: 1, limbDist: 49.8});
+});
+
+test('R003F review rejects cross-run comparisons of different measurement sources', t => {
+  const {summarize} = require('./r003f_report.cjs');
+  const data = receipt(S.PLANS['d-all'][0]);
+  assert.throws(() => summarize([wrap(data), wrap({...data, measurementSha256: 'c'.repeat(64)})]), /measurement source digests differ/);
+  const legacy = {...data, schema: 'r003f-p1/2', measurementSha256: undefined};
+  assert.equal(summarize([wrap(data), wrap(legacy)]).runs[1].usable, false);
+  const dir = scratch(t);
+  const loadedPaths = ['r0033_isolation.cjs', 'v1_net_guard.cjs', 'r0041/png.cjs',
+    ...fs.readdirSync(__dirname).filter(p => p.startsWith('r003f_') && p !== path.basename(__filename))];
+  for (const relative of loadedPaths) {
+    const dest = path.join(dir, relative);
+    fs.mkdirSync(path.dirname(dest), {recursive: true});
+    fs.copyFileSync(path.join(__dirname, relative), dest);
+  }
+  const digest = () => {
+    const probe = `
+      const run = require.resolve('./r003f_run.cjs');
+      require(run);
+      console.log(require('./r003f_browser.cjs').sourceDigest(require.cache[run]));
+    `;
+    const result = spawnSync(process.execPath, ['-e', probe], {cwd: dir, encoding: 'utf8'});
+    assert.equal(result.status, 0, result.stderr);
+    return result.stdout.trim();
+  };
+  const before = digest();
+  assert.equal(digest(), before);
+  fs.appendFileSync(path.join(dir, 'r003f_rows.cjs'), '\n// Changed measurement source.\n');
+  assert.match(before, /^[a-f0-9]{64}$/);
+  assert.notEqual(digest(), before);
+});
+
+test('R003F exact review: nominal forbidden light stops the CLI and survives reporting', async t => {
+  const {main} = require('./r003f_run.cjs');
+  const {summarize} = require('./r003f_report.cjs');
+  const out = path.join(scratch(t), 'run');
+  const opened = [];
+  let inject = 'B0';
+  t.mock.method(B, 'mainRuntime', () => true);
+  t.mock.method(B, 'archive', () => '.');
+  t.mock.method(B, 'serve', async () => ({stockSha: 'stock', close: async () => {}}));
+  t.mock.method(B.isolation, 'launch', async () => ({browser: {version: () => 'fixture'},
+    close: async () => {}, verdict: () => ({ok: true, allowedOffLoopback: 0}), ledger: {requests: []}}));
+  t.mock.method(B, 'context', async () => ({context: {close: async () => {}}}));
+  t.mock.method(B, 'open', async (_ctx, _site, point, {arm, control}) => {
+    const seed = control === 'forced-light';
+    opened.push([point.id, seed ? 'CONTROL' : arm]);
+    return {page: {point, arm: seed ? 'CONTROL' : arm, waitForTimeout: async () => {}, close: async () => {}}};
+  });
+  t.mock.method(B, 'sceneReady', () => true);
+  t.mock.method(B, 'readState', async () => ({}));
+  t.mock.method(B, 'capture', async ({point, arm}) => {
+    const state = observed(point.alt, point.f);
+    state.moon.lunarLight = {...zeroLight, eligible: false, reason: 'near-new'};
+    state.moon.currentGeometry.light = state.moon.lunarLight;
+    state.moon.lastConsumed.observation.light = state.moon.lunarLight;
+    if (arm === inject) state.moon.moonlightOpacity = 0.2;
+    return {admitted: true, state, sha256: 'first-frame'};
+  });
+  const ids = S.PLANS.ineligible.slice(0, 2).map(c => c.id);
+  const run = (dest, arms, extra = []) => main(['--out', dest, '--commit', 'fixture', '--plan', 'ineligible',
+    '--only', ids.join(','), '--arms', arms, '--playwright', 'node:fs', ...extra]);
+  const read = dest => JSON.parse(fs.readFileSync(path.join(dest, 'results.json')));
+  await assert.rejects(run(out, 'B0,B4'), /F-INV-1.*B0.*ineligible-new/);
+  assert.deepEqual(opened, [[ids[0], 'B0']]);
+  const data = read(out);
+  assert.equal(data.disposition, 'andon');
+  assert.deepEqual(data.missingCells, ids.slice(1));
+  assert.equal(data.cells[0].captures[0].inv1.verdict, 'FAIL');
+  const report = summarize([wrap(data)]);
+  assert.equal(report.status, 'FAIL');
+  assert.deepEqual(report.invariantFindings.map(f => [f.cell, f.arm, f.verdict, f.cause]),
+    [[ids[0], 'B0', 'FAIL', 'forbidden lunar light']]);
+  const partialLight = structuredClone(data.cells[0].captures[0].state);
+  partialLight.beam = '';
+  assert.equal(R.inv1(partialLight, 'near-new').verdict, 'FAIL', 'missing CSS evidence cannot erase known forbidden opacity');
+  inject = 'CONTROL';
+  const seed = out + '-seed';
+  await run(seed, 'B0,CONTROL', ['--control', 'forced-light']);
+  assert.equal(read(seed).disposition, 'completed');
+  const seeded = summarize([wrap(read(seed))]).invariantFindings;
+  assert.deepEqual(seeded.filter(f => f.verdict === 'FAIL').map(f => [f.cell, f.arm, f.seeded]),
+    ids.map(id => [id, 'CONTROL', true]));
+});
+
+test('R003F exact review: reversing the real kernel input must fail F-GAIN', async () => {
+  const Module = require('node:module');
+  const filename = require.resolve('./r003f_gain.cjs');
+  const stock = fs.readFileSync(filename, 'utf8');
+  const reversed = stock.replace('canonicalScene({fraction: f, waxing, size})',
+    'canonicalScene({fraction: f, waxing: !waxing, size})');
+  assert.notEqual(reversed, stock, 'mutation must reach the real call');
+  const mutant = new Module(filename, module);
+  mutant.filename = filename;
+  mutant.paths = module.paths;
+  mutant._compile(reversed, filename);
+  await assert.rejects(mutant.exports.verify({sizes: [160]}), /kernel waxing sense/);
+});
+
+test('R003F exact review: accepted sky observer and native context must both match the plan', async () => {
+  const {nativeJob} = await import('../../real-sky/native-contract.mjs');
+  const state = observed();
+  const publish = (lat, lon) => {
+    const job = nativeJob({utcMs: instant, sceneIdentity: 'scene', generation: 0, lat, lon,
+      heightM: 30, camera: {azDeg: 0, altDeg: 0, fovYDeg: 90, rollDeg: 0},
+      weather: {vis: 24000, temp: 18, src: 'current'}}, true);
+    state.skyPublication = {...state.skyPublication, identity: job.native.identity, observer: job.observer};
+  };
+  const stamp = (lat, lon, tz = B.zone) => {
+    for (const g of [state.moon.currentGeometry, state.moon.lastConsumed.observation]) {
+      g.produced.context = g.expected.context = [lat, lon, tz].join('|');
+    }
+  };
+  publish(28.54, -81.38);
+  assert.equal(B.sceneReady(state, cell), true);
+  publish(40.71, -74.01);
+  stamp(40.71, -74.01);
+  assert.equal(B.sceneReady(state, cell), false, 'both witnesses agree about the wrong city');
+  stamp(28.54, -81.38);
+  assert.equal(B.sceneReady(state, cell), false, 'sky job alone is wrong');
+  publish(28.54, -81.38);
+  stamp(28.54, -81.38, 'UTC');
+  assert.equal(B.sceneReady(state, cell), false, 'native context alone is wrong');
+});
+
+test('R003F exact review: cloud canvas witness is bracketed with the saved PNG', async t => {
+  const out = scratch(t), bytes = fs.readFileSync(cardFixture);
+  const published = {revision: 7, state: 'eligible-published'};
+  let change = () => {};
+  const capture = async (initial = published) => {
+    let raw = initial, composed = initial, draws = 4, alpha = 50;
+    const rect = {width: 325, height: 530, left: 0, top: 0};
+    const el = {getBoundingClientRect: () => rect, querySelectorAll: () => [],
+      style: {getPropertyValue: () => '0'}, classList: {contains: () => true}};
+    const geometry = {getBoundingClientRect: () => ({width: 200, height: 200, left: 0, top: 0})};
+    const canvas = {width: 4, height: 4, getContext: () => ({getImageData: () => ({data: Buffer.alloc(64, alpha)})})};
+    const obs = observed(), sky = obs.skyPublication;
+    const window = {devicePixelRatio: 1, qaState: () => ({clouds: {publication: raw}, moonTruth: obs.moon}),
+      realSkyState: () => ({displayed: sky, presentationDraws: draws,
+        last: {utcMs: sky.utcMs, native: {identity: sky.identity}, composition: {cloudAuthority: composed, updatedRows: 530}}})};
+    return B.capture({
+      evaluate: (fn, arg) => vm.runInNewContext(`(${fn})(arg)`, {arg, window,
+        document: {fonts: {status: 'loaded'}, querySelectorAll: () => [],
+          querySelector: s => ({'.c': el, '.cloudcanvas': canvas, '.moccluder': geometry}[s] ?? null)}}),
+      locator: () => ({screenshot: async () => {
+        change({raw: v => { raw = v; }, composed: v => { composed = v; }, draw: () => { draws++; }, paint: () => { alpha++; }});
+        return bytes;
+      }})
+    }, out, 'witness', {cloud: true, stateOnly: true});
+  };
+  const good = await capture();
+  assert.equal(good.cloud?.status, 'ADMITTED');
+  assert.equal(good.cloud.before.producer.revision, 7);
+  for (const mutate of [
+    s => s.raw({revision: 8, state: 'withdrawn-unavailable'}),
+    s => s.composed(null), s => s.draw(), s => s.paint()
+  ]) {
+    change = mutate;
+    const rejected = await capture();
+    assert.equal(rejected.cloud.status, 'INCONCLUSIVE');
+    assert.equal(rejected.sha256, good.sha256);
+    assert.deepEqual(fs.readFileSync(path.join(out, 'witness.png')), bytes);
+  }
+  change = () => {};
+  assert.equal((await capture({revision: 7, state: 'withdrawn-unavailable'})).cloud.status, 'INCONCLUSIVE');
+});
+
+test('R003F exact review: a surviving opacity seed withholds qualification', () => {
+  const {summarize} = require('./r003f_report.cjs');
+  const candidate = card(0, 0, 25), hidden = card(0, 0, 20), ref = card(0, 0, 25);
+  const dark = [];
+  for (let y = 3; y < 12; y++) for (let x = 3; x < 12; x++) dark.push(y * candidate.width + x);
+  const pixel = (im, p, code) => im.data.fill(code, 4 * p, 4 * p + 3);
+  pixel(hidden, dark[40], 44);
+  pixel(ref, dark[40], 38);
+  const seed = {...candidate, data: Buffer.from(candidate.data)};
+  pixel(seed, dark[40], 28);
+  const nominal = R.opacity(candidate, ref, hidden, dark), survivor = R.opacity(seed, ref, hidden, dark);
+  pixel(seed, dark[40], 70);
+  const detected = R.opacity(seed, ref, hidden, dark);
+  assert.deepEqual([nominal.verdict, survivor.verdict, detected.verdict], ['PASS', 'PASS', 'FAIL']);
+  const row = (score, mask = 'shared', admitted = true) => {
+    const base = receipt(cell), control = receipt(cell, {control: 'leaky-coverage', arm: 'CONTROL', mask});
+    for (const data of [base, control]) {
+      data.cells[0].reference = {pixelSha256: 'ref'};
+      data.cells[0].opacityWitness = {admitted: data === base || admitted, pixelSha256: 'hidden'};
+      for (const sample of data.cells[0].captures) Object.assign(sample, {opacity: data === base ? nominal : score,
+        pixelSha256: data === base ? 'baseline' : 'seed', pairedB0: {pixelSha256: 'baseline'}});
+    }
+    return summarize([wrap(base), ...(score ? [wrap(control)] : [])]).rows[0];
+  };
+  assert.equal(row(survivor).opacityQualification.verdict, 'FAIL');
+  assert.equal(row(survivor).samples[0].opacity.verdict, 'PASS');
+  assert.equal(row(detected).opacityQualification.verdict, 'PASS');
+  assert.equal(row(detected, 'other-mask').opacityQualification.verdict, 'INCONCLUSIVE');
+  assert.equal(row(detected, 'shared', false).opacityQualification.verdict, 'INCONCLUSIVE');
+  assert.equal(row(null).opacityQualification.verdict, 'INCONCLUSIVE');
+});
+
+test('R003F exact review: F-OUT population and DPR-1 DB2 coverage follow their plans', () => {
+  const {summarize} = require('./r003f_report.cjs');
+  const grid = (plan, dprs, admit, requested = 2) => ['chromium', 'firefox', 'webkit'].flatMap(engine =>
+    dprs.flatMap(dpr => ['refined', 'initial'].map(tier => {
+      const data = receipt(S.PLANS[plan][0], {engine, dpr, tier, plan, arm: 'B4'});
+      data.repeats = requested;
+      data.cells[0].captures = Array.from({length: requested}, (_, repeat) => ({...data.cells[0].captures[0], repeat,
+        settled: repeat < admit, physMinusCandidate: 4, pairedB0: {pixelSha256: 'B0-' + repeat},
+        diff: {differing: 0, classes: {outside106: 0}}, db2: {verdict: 'PASS'}}));
+      return wrap(data);
+    })));
+  const partial = summarize(grid('out2', [1, 2], 2, 10)).rows[0];
+  assert.equal(partial.status, 'INCOMPLETE');
+  assert.equal(partial.legibilityEstimate.status, 'COMPARABLE');
+  assert.equal(partial.repeatEnvelopes[0].acquisitions[0].missing.length, 8);
+  assert.equal(summarize(grid('out2', [1, 2], 10, 10)).rows[0].status, 'COMPARABLE');
+  assert.equal(summarize(grid('db2', [1], 2)).rows[0].status, 'COMPARABLE');
+  const missingDB2 = grid('db2', [1], 2);
+  missingDB2[0].data.cells[0].captures[1].db2 = null;
+  assert.equal(summarize(missingDB2).rows[0].status, 'INCOMPLETE');
+});
+
+test('R003F exact review: known motion failure holds with one preference absent', () => {
+  const {scoreRun} = require('./r003f_motion.cjs');
+  const {summarize} = require('./r003f_report.cjs');
+  const frames = [-3, -1, 1, 4].map((altitude, i) => ({minute: 100 + i, altitude, stable: true, litL: 2 * i,
+    surface: {visibleSource: 'refined-terrain', quality: 'empirical-adaptive'},
+    profileMode: 'calendar', light: {eligible: i > 0}, db2: {verdict: 'PASS'}}));
+  const bad = scoreRun(frames.map(f => ({...f, db2: {verdict: 'FAIL'}})));
+  const data = {...receipt(null, {plan: 'tr2'}), motion: {phase: 0.314, start: 'fixture', reducedMotion: 'reduce',
+    runs: [{arm: 'B0', ...scoreRun(frames)}, {arm: 'B4', ...bad}]}};
+  const row = summarize([wrap(data)]).motion.find(r => r.arm === 'B4');
+  assert.equal(row.verdict, 'FAIL');
+  assert.deepEqual(row.missingPreferences, ['no-preference']);
+  assert.deepEqual([row.samples[0].db2, row.samples[0].db3], ['FAIL', 'PASS']);
+  assert.deepEqual(row.samples[0].pixelOnset, bad.pixelOnset);
+  assert.deepEqual(row.samples[0].frameDrop, bad.frameDrop);
+});
+
+test('R003F exact review: zero measured light cannot fill the owner plus-20 slot', () => {
+  const {summarize, ownerStrips} = require('./r003f_report.cjs');
+  const scene = S.PLANS.owner[0];
+  const parent = receipt(scene, {plan: 'owner'});
+  for (const cap of parent.cells[0].captures) {
+    cap.state.moon.currentGeometry = {phaseFraction: 0.314, altitudeDeg: -81.9};
+    cap.state.moon.waxing = true;
+    cap.state.nativeHourAngle = 150;
+  }
+  const physical = receipt(S.physicalCell(scene, 'stills', parent.cells[0].captures[0].state), {plan: 'owner-physical-control'});
+  for (const cap of physical.cells[0].captures) {
+    cap.state.mode = 'physical';
+    cap.state.moon.currentGeometry.phaseFraction = 0.314;
+    cap.state.moon.waxing = true;
+    cap.light = {eligible: true, moonlightOpacity: 0, cssBeam: 0};
+  }
+  const strip = () => ownerStrips(summarize([wrap(parent), wrap(physical)]).rows)
+    .find(r => r.cell === scene.id && r.engine === 'chromium' && r.dpr === 1);
+  assert.ok(strip().missing.includes('+20° physical'));
+  assert.deepEqual(strip().physicalControls.map(c => [c.verdict, c.moonlightOpacity, c.cssBeam]), [['FAIL', 0, 0]]);
+  physical.cells[0].captures[0].light = {eligible: true, moonlightOpacity: 0.2, cssBeam: 0.1};
+  assert.ok(!strip().missing.includes('+20° physical'));
+  assert.deepEqual(strip().physicalControls.map(c => [c.verdict, c.moonlightOpacity, c.cssBeam]), [['PASS', 0.2, 0.1]]);
+});
+
+test('R003F exact review: F-NET text accounts for pre-session checkpoint without a ledger', t => {
+  const out = path.join(scratch(t), 'unavailable');
+  const result = spawnSync(process.execPath, ['tools/qa/r003f_run.cjs', '--commit', 'unavailable', '--out', out], {encoding: 'utf8'});
+  assert.equal(result.status, 1, result.stderr);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(out, 'results.json'))).disposition, 'interrupted');
+  assert.equal(fs.existsSync(path.join(out, 'network.jsonl')), false);
+  const protocol = fs.readFileSync('docs/state-contracts/R003F.md', 'utf8');
+  assert.match(protocol, /F-NET \| Session finalization emits the ledger\. Pre-session failures or abrupt termination may leave only a provisional checkpoint\./);
+});
+
+test('R003F exact review: first forbidden motion frame ends acquisition before the next frame', async t => {
+  const {motion} = require('./r003f_motion.cjs');
+  const state = observed(-2.1, 0.314);
+  state.moon.moonlightOpacity = 0.2;
+  const page = {waitForFunction: async () => {}, close: async () => {}};
+  t.mock.method(B, 'open', async () => ({page, sha256: 'entry'}));
+  let frames = 0;
+  t.mock.method(B, 'capture', async () => {
+    assert.equal(++frames, 1, 'acquisition continued past forbidden Moonlight');
+    return {admitted: true, state, sha256: 'first-frame'};
+  });
+  const result = await motion({}, {}, {phase: '0.314', start: new Date(S.NIGHT).toISOString(),
+    dpr: 1, tier: 'refined', arms: ['B0', 'B4']}, '');
+  assert.equal(B.open.mock.callCount(), 1);
+  assert.equal(result.stopped[0].inv1.verdict, 'FAIL');
+  assert.equal(result.stopped[0].pixelSha256, 'first-frame');
+});
+
+test('R003F exact review: first forbidden buckle capture ends the pair', async t => {
+  const {buckle} = require('./r003f_run.cjs');
+  const state = observed(-20);
+  state.moon.moonlightOpacity = 0.2;
+  const opened = t.mock.method(B, 'open', async () => ({page: {close: async () => {}}, sha256: 'entry'}));
+  t.mock.method(B, 'settle', async () => ({settled: true, state}));
+  t.mock.method(B, 'capture', async () => ({admitted: true, state, sha256: 'first-frame'}));
+  const result = await buckle({}, {}, {plan: 'out3', tier: 'refined', repeat: 20, arms: ['B0', 'B4']},
+    S.PLANS.out3[0], scratch(t));
+  assert.equal(opened.mock.callCount(), 1);
+  assert.equal(result.status, 'andon');
+  assert.equal(result.captures[0].inv1.verdict, 'FAIL');
+});

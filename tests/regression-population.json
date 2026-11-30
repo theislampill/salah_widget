@@ -84,6 +84,49 @@
  ],
  "commands": [
   {
+   "name": "r003f-phase0-offline",
+   "owner": "R003F",
+   "argv": ["node", "--test", "--test-reporter=tap", "--test-concurrency=1", "tools/qa/r003f_offline_test.cjs"],
+   "protocol": "auto",
+   "timeout": 900,
+   "inputs": [
+    "tools/qa/r003f_metrics.cjs",
+    "tools/qa/r003f_criteria.cjs",
+    "tools/qa/r003f_gain.cjs",
+    "tools/qa/r003f_variants.cjs",
+    "tools/qa/r003f_browser.cjs",
+    "tools/qa/r003f_motion.cjs",
+    "tools/qa/r003f_report.cjs",
+    "tools/qa/r003f_rows.cjs",
+    "tools/qa/r003f_run.cjs",
+    "tools/qa/r003f_scenes.cjs",
+    "tools/qa/r0033_isolation.cjs",
+    "tools/qa/r0041/png.cjs",
+    "tools/qa/v1_net_guard.cjs",
+    "tools/cp9/run_native_regressions.py",
+    "tests/regression-population.json",
+    "tests/r0002-ordinary.json",
+    "docs/state-contracts/R003F.md",
+    "docs/moon/evidence/post-horizon/moon-http/opacity-control-restored.png",
+    "index.html",
+    "offline.html",
+    "src/native/index.html",
+    "real-sky/native-contract.mjs",
+    "moon/src/asset-digest.mjs",
+    "moon/src/surface_v5.mjs",
+    "moon/src/moon-detail.mjs",
+    "moon/src/moon-calendar.mjs",
+    "moon/src/moon-engine.mjs",
+    "moon/src/moon-quality.mjs",
+    "moon/src/moon-precision.mjs",
+    "moon/asset-manifest.json",
+    "moon/assets/dem.bin.gz",
+    "moon/assets/colour.bin.gz",
+    "moon/moon_kernel.wasm"
+   ],
+   "covers": ["tools/qa/r003f_offline_test.cjs"]
+  },
+  {
    "name": "r0040-phase1-rain",
    "argv": ["node", "--test-reporter=tap", "tests/r0040-rain-red.cjs", "--phase1"],
    "protocol": "auto",
@@ -1536,6 +1579,34 @@
  ],
  "modules": [
   {
+   "path": "tools/qa/r003f_browser.cjs",
+   "reason": "R003F measurement capture and admission module"
+  },
+  {
+   "path": "tools/qa/r003f_criteria.cjs",
+   "reason": "R003F expected-image and amended criteria module"
+  },
+  {
+   "path": "tools/qa/r003f_metrics.cjs",
+   "reason": "R003F pixel measurement module"
+  },
+  {
+   "path": "tools/qa/r003f_motion.cjs",
+   "reason": "R003F motion capture and comparison module"
+  },
+  {
+   "path": "tools/qa/r003f_rows.cjs",
+   "reason": "R003F still-row scoring module"
+  },
+  {
+   "path": "tools/qa/r003f_scenes.cjs",
+   "reason": "R003F scene and plan definitions"
+  },
+  {
+   "path": "tools/qa/r003f_variants.cjs",
+   "reason": "R003F experimental overlays and seeded source controls"
+  },
+  {
    "path": "tests/builder-preview-publication-fixture.cjs",
    "reason": "imported harness/fixture module, not an instrument"
   },
@@ -1669,6 +1740,33 @@
   }
  ],
  "exclusions": [
+  {
+   "path": "tools/qa/r003f_run.cjs",
+   "reason": "Manual R003F P1 evidence capture requiring a browser slot and exact local commit",
+   "owner": "R003F",
+   "recipe": {
+    "argv": ["node", "tools/qa/r003f_run.cjs", "--commit", "<full local SHA>", "--out", "<fresh dir>", "--plan", "<R003F plan>", "--playwright", "<Playwright package>"],
+    "protocol": "Writes results.json with terminal disposition and expected/obtained cells, network.jsonl, and PNG/JSON capture pairs. Nonzero on execution or isolation failure. Read row admission and missing cells even on exit 0."
+   }
+  },
+  {
+   "path": "tools/qa/r003f_report.cjs",
+   "reason": "Manual R003F comparison and private sheet assembly from recorded captures",
+   "owner": "R003F",
+   "recipe": {
+    "argv": ["node", "tools/qa/r003f_report.cjs", "--out", "<fresh dir>", "--sheet", "<run directory>", "<other run directories>"],
+    "protocol": "Writes comparison.json with availability, repeat envelopes and missing comparators. An optional digest-verified private-sheet.html is flagged incomplete when required captures are missing."
+   }
+  },
+  {
+   "path": "tools/qa/r003f_gain.cjs",
+   "reason": "Manual R003F gain-table export. The registered r003f-phase0-offline command exercises the assertions.",
+   "owner": "R003F",
+   "recipe": {
+    "argv": ["node", "tools/qa/r003f_gain.cjs"],
+    "protocol": "JSON gain, surface, and seeded-control results on stdout. Nonzero if a gain or byte guard fails."
+   }
+  },
   {
    "path": "tests/install-builder.cjs",
    "reason": "spawns Bash against the installer; not headless/effect-free here",
