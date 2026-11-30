@@ -242,6 +242,7 @@ async function main(){
     assert.equal(h.report.scriptProvenance.kind,'structural-control');
     assert.equal(indexSha256,h.report.scriptProvenance.parentSha256,'executed transform must use the admitted structural-control parent');
     assert.equal(sourceProfiles.legacyMoon.parentSha256,h.report.scriptProvenance.parentSha256,'receipt parent digest must match the admitted structural-control pin');
+    assert.equal(sourceProfiles.legacyMoon.parentCommit,h.report.scriptProvenance.commit,'receipt parent commit must match the admitted structural-control provenance');
   });
   for(const [name,before,after] of [
     ["offline flag",legacyFlag,legacyFlag.replace('true;','false;')],

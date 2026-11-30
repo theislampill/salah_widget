@@ -4,6 +4,7 @@
 // gate runs the actual tieRainToClouds region; permissions, the renewal withdrawal and the strike bucket run the
 // actual authored runtime (tests/weather-renewal-fixture.cjs). Contained doubles only; no provider is contacted.
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const path=require('node:path');
 const F=require('./weather-renewal-fixture.cjs'),{B,FRAME}=F;
 const SOURCE=fs.readFileSync(require('./weather-no-timetable-fixture.cjs').sourcePath,'utf8');
 
@@ -48,6 +49,8 @@ test('R0040 no interval rejects live selection but keeps the rain category in a 
   assert.equal(h.run('selectedWeather()'),null);
   assert.equal(h.run('weatherDecision().conditionState'),'unavailable');
   assert.equal(h.run('weatherHeader(weatherDecision(),true).code'),null);
+  assert.match(h.run('weatherHeader(weatherDecision(),true).label'),/^Weather unavailable\b/,
+    'live rejection must publish the unavailable label');
   assert.equal(h.run('weatherDecision().visualPermissions.rain'),false);
 
   h.run('SalahClock.set({rate:0});');
@@ -57,8 +60,17 @@ test('R0040 no interval rejects live selection but keeps the rain category in a 
   assert.equal(h.run('wxClass(weatherDecision().appearanceCode)'),'rain');
   assert.equal(h.run('weatherDecision().model.quantity.value'),1.25);
   assert.equal(h.run('weatherDecision().model.quantity.averageRateMmH'),null);
+  assert.equal(h.run('weatherDecision().rainRateMmH'),null,'held preview must publish no presentation rate');
   assert.equal(h.run('weatherDecision().visualPermissions.rain'),false);
   assert.equal(h.run('atmosphere(model()).rainOp'),0);
+
+  const contract=fs.readFileSync(path.join(__dirname,'../docs/state-contracts/R0040.md'),'utf8');
+  const limits=contract.split(/^## Known limits of phase 1\b[^\n]*\n/m)[1]?.split(/^## /m)[0]??'';
+  const noInterval=limits.split(/^- /m).find(bullet=>/\bno interval\b/i.test(bullet))?.replace(/\s+/g,' ')??'';
+  assert.match(noInterval,/live selection rejects a record with no interval before it can supply a weather label\b/i,
+    'no-interval limit must describe live rejection before labelling');
+  assert.match(noInterval,/\bheld preview\b.*\bcurrent-model rain record\b.*\bqualifying positive amount and no interval\b.*\blabel and categorical appearance remain rain\b.*\bno rain rate or particles\b/i,
+    'no-interval limit must qualify held-preview category, rate and particles');
 });
 test('R2F-19 one strike path per 2.6 s bucket of the scene clock',async()=>{
   const s=await F.scene({phaseMs:25000,hash:'&simWx=95&simPrecip=5'}); await s.run(B-60000);
