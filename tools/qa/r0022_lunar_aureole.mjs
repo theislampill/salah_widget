@@ -118,9 +118,8 @@ function atmospherePair({ job, state, frame }, mode, worker) {
  const raw = refinedSample ? worker.raw : fields.background;
  const exposure = refinedSample ? worker.raster.effectiveExposure : nominalExposure / (1 + nominalExposure * fields.mean / 0.5);
  const { lunarBackgroundLinear, solarBackgroundLinear, solarAerosolLinear, twilightDisplay } = fields;
- // Prepared fields are checked in workerRaster. Here the raw sky and lunar
- // share come from different producers. Check their join even when the H1
- // display weight is zero and the display mapper skips its lunar guard.
+ // Prepared fields are checked in workerRaster. In the unprepared path,
+ // check the raw sky and modeled share even at zero H1 display weight.
  if (refinedSample && !prepared) {
   for (let i = 0; i < raw.length; i++) {
    if (!Number.isFinite(raw[i]) || raw[i] < 0) {
@@ -130,6 +129,14 @@ function atmospherePair({ job, state, frame }, mode, worker) {
    if (!Number.isFinite(lunar) || lunar < 0 || lunar > raw[i]) {
     throw new RangeError('Invalid lunar share of raw non-solar atmosphere');
    }
+  }
+  // The worker divides by the flux constant after multiplying by solid angle.
+  // The model multiplies by their quotient. Allow rounding from those operations
+  // and interpolation, then measure with the worker's original values.
+  const relativeTolerance = 8 * Number.EPSILON;
+  if (!raw.every((value, i) => Math.abs(value - fields.background[i]) <=
+      relativeTolerance * Math.max(value, fields.background[i]))) {
+   throw new Error('Refined sky unavailable: worker raw sky disagrees with the requested scene');
   }
  }
  const display = (sky, lunar) => nativeSkyPresentation({
@@ -200,7 +207,9 @@ async function workerRaster(job, sunAltDeg) {
     linear: raw, skyBackgroundLinear: raw, lunarBackgroundLinear: lunar,
     effectiveExposure: raster.effectiveExposure, physicalState: raster.physicalState,
    }, job.options.view);
-   if (expected.lunarDisplayPresentation && raw.buffer === sky.buffer) {
+   const overlapsDisplay = raw.buffer === sky.buffer &&
+    raw.byteOffset < sky.byteOffset + sky.byteLength && sky.byteOffset < raw.byteOffset + raw.byteLength;
+   if (expected.lunarDisplayPresentation && overlapsDisplay) {
     throw new Error('Refined sky unavailable: worker lunar shoulder requires a separate original sky');
    }
    if (!sky.every((value, i) => value === expected.skyBackgroundLinear[i])) {

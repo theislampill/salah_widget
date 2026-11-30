@@ -48,7 +48,7 @@ function sampleWithWorkerDrift(edit, ...args) {
    assert.equal(result.status, 'ready');
    assert.equal(result.diffuseAsset.mode, 'registered');
    const raster = { ...result.raster };
-   return { ...result, raster: (${edit})(raster) };
+   return { ...result, raster: await (${edit})(raster, job, render, this) };
   };
  `, ...args);
 }
@@ -154,6 +154,24 @@ test('brighter twilight measures the intact unprepared worker sky', async () => 
  assert.ok(report.sunAltDeg > -12 && report.sunAltDeg < 0);
  assert.equal(report.status, 'measured');
  assert.deepEqual([report.tiers.refined.workerPrepared, report.tiers.refined.outsideSlot.codes], [false, 198]);
+});
+
+test('brighter twilight refuses a genuine worker sky rendered for a different UTC', () => {
+ const result = sampleWithWorkerDrift(async (raster, job, render, engine) => {
+  assert.notEqual(raster.nativeLunarDisplayPrepared, true);
+  const utcMs = Date.parse('2026-11-30T04:00:00Z');
+  assert.notEqual(job.observer.utcMs, utcMs);
+  const other = await render.call(engine, { ...job, observer: { ...job.observer, utcMs } });
+  assert.equal(other.status, 'ready');
+  assert.equal(other.diffuseAsset.mode, 'registered');
+  assert.equal(other.raster.physicalState.utcMs, utcMs);
+  assert.notEqual(other.raster.nativeLunarDisplayPrepared, true);
+  raster.skyBackgroundLinear = other.raster.skyBackgroundLinear;
+  return raster;
+ }, '--utc', brighterTwilight);
+ assert.equal(result.status, 1, result.stderr || result.stdout);
+ assert.equal(result.stdout, '');
+ assert.match(result.stderr, /Refined sky unavailable: worker raw sky disagrees with the requested scene/);
 });
 
 for (const [fault, edit, error] of [
@@ -330,6 +348,34 @@ test('a real deep-night worker below the lunar knee can measure without a separa
  assert.equal(report.status, 'measured');
  assert.deepEqual([report.tiers.refined.workerPrepared, report.tiers.refined.outsideSlot.codes], [true, 3]);
 });
+
+for (const overlap of [false, true]) {
+ test(`a prepared worker with ${overlap ? 'overlapping' : 'disjoint'} views of one buffer ${overlap ? 'is refused' : 'can measure'}`, () => {
+  const result = sampleWithWorkerDrift(`raster => {
+   assert.ok(raster.lunarDisplayPresentation.pixels > 0);
+   const original = raster.physicalSkyBackgroundLinear;
+   const display = raster.skyBackgroundLinear;
+   assert.equal(original.length, display.length);
+   const offset = original.byteLength - ${overlap ? 'Float64Array.BYTES_PER_ELEMENT' : '0'};
+   const shared = new ArrayBuffer(offset + display.byteLength);
+   raster.physicalSkyBackgroundLinear = new Float64Array(shared, 0, original.length);
+   raster.skyBackgroundLinear = new Float64Array(shared, offset, display.length);
+   raster.skyBackgroundLinear.set(display);
+   raster.physicalSkyBackgroundLinear.set(original);
+   return raster;
+  }`, '--utc', '2026-11-30T01:30:00Z');
+  if (overlap) {
+   assert.equal(result.status, 1, result.stderr);
+   assert.equal(result.stdout, '');
+   assert.match(result.stderr, /Refined sky unavailable: worker lunar shoulder requires a separate original sky/);
+  } else {
+   assert.equal(result.status, 0, result.stderr);
+   const report = JSON.parse(result.stdout);
+   assert.equal(report.status, 'measured');
+   assert.deepEqual([report.tiers.refined.workerPrepared, report.tiers.refined.outsideSlot.codes], [true, 29]);
+  }
+ });
+}
 
 test('completed reports own independent snapshots of the scene and method', async () => {
  const scene = { ...publicScene(), utc: '2026-11-30T14:40:00Z', context: { label: 'fixture' } };

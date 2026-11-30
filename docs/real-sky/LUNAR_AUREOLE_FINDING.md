@@ -29,13 +29,16 @@ and matching dimensions for the sky fields it consumes. Below −20° solar
 altitude the worker must also supply its prepared lunar display and lunar field.
 Before subtraction on both refined paths, the diagnostic checks the raw sky
 values and requires a lunar share that is finite, nonnegative and bounded by the
-original raw sky, even when the display weight is zero. For prepared frames, it
-replays the solar-zero display mapping and checks the worker display field. If any
-pixel crosses the lunar shoulder knee, the worker must supply a separate original
-raw sky field even when shoulder metadata is absent. Below the knee the worker
-may reuse its unchanged sky field, including for nonzero lunar light. A rejected
-asset or invalid required input causes the CLI to report the error and exit
-nonzero without JSON.
+original raw sky, even when the display weight is zero. For unprepared frames,
+the worker raw sky must agree channel by channel with the modeled raw sky for
+the requested scene, within floating-point rounding. The measurement uses the
+original worker values. For prepared frames, the diagnostic replays the
+solar-zero display mapping and checks the worker display field. If any pixel
+crosses the lunar shoulder knee, the original raw and display fields must occupy
+non-overlapping byte ranges, even when shoulder metadata is absent. Below the
+knee the worker may reuse its unchanged sky field, including for nonzero lunar
+light. A rejected asset or invalid required input causes the CLI to report the
+error and exit nonzero without JSON.
 The measurement uses a 325×530 logical raster, a 28 px rounded card, a sea-level
 observer, clear sky with 20 km visibility and a 72 °F scenario temperature, no
 added local light, and the default camera (azimuth 180°, elevation 45°, vertical
