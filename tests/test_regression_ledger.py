@@ -6,6 +6,7 @@ import contextlib
 import importlib.util
 import io
 import json
+import random
 import subprocess
 import sys
 import tempfile
@@ -15,6 +16,8 @@ from unittest.mock import patch
 
 
 RUNNER_PATH = Path(__file__).resolve().parents[1] / "tools/cp9/run_native_regressions.py"
+ROW_HELPER_PATH = RUNNER_PATH.with_name("row_inventory.cjs")
+RUN_CHILD = subprocess.run
 spec = importlib.util.spec_from_file_location("native_regression_runner_ledger", RUNNER_PATH)
 runner = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = runner
@@ -297,6 +300,9 @@ class PopulationTests(unittest.TestCase):
             self.manifest(commands=[spec])
 
             def child(argv, **kwargs):
+                if argv == ["node", "--expose-internals", str(ROW_HELPER_PATH)]:
+                    return RUN_CHILD(argv, **kwargs)
+                self.assertEqual(argv, spec["argv"])
                 kwargs["stdout"].write(tap)
                 if cancelled:
                     raise KeyboardInterrupt
@@ -336,6 +342,10 @@ class PopulationTests(unittest.TestCase):
              "literal row registration"),
             ("new-row", instrument + "later('R40-D13 new case', () => {});\n", scoped, "undeclared row R40-D13"),
         ]
+        d1 = "later('R40-D1 fixed spawn columns', () => {});"
+        for label, comment in (("block", f"/*\n{d1}\n*/"), ("line", "// " + d1)):
+            controls.append((f"D1-{label}-comment", instrument.replace(d1, comment), scoped,
+                             "declared row R40-D1 is absent from instrument"))
         for label, source, entry, message in controls:
             with self.subTest(scope=label):
                 result, row = replay(label, source, entry, RAIN_TAP)
@@ -348,6 +358,8 @@ class PopulationTests(unittest.TestCase):
             ("phase4.register", "const phase4 = {register() {}};\nphase4.register('R40-D13 gated off');\n"),
             ("(phase4)", "const phase4=()=>{}; (phase4)(/* first row */ 'R40-D13 gated off');\n"),
             ("phase4()", "const phase4=()=>()=>{}; phase4()('R40-D13 gated off');\n"),
+            ("phase4", 'const explanation = `text ${`nested ${phase4("R40-D13 actual call")}`} text`;\n'),
+            ("phase4?.register", 'phase4?.register?.("R40-D13 optional call");\n'),
         ]
         for index, (wrapper, registration) in enumerate(wrappers):
             with self.subTest(scope="unrecognised wrapper", registration=registration):
@@ -355,6 +367,46 @@ class PopulationTests(unittest.TestCase):
                 self.assertEqual((result["verdict"], row["status"], row["counts"]), ("FAIL", "FAIL", counts))
                 self.assertIn("R40-D13", row["rowPopulationError"])
                 self.assertIn(wrapper, row["rowPopulationError"])
+        with self.subTest(scope="unclassifiable source"):
+            result, row = replay("invalid-source", instrument + "const malformed = /[;\n", scoped, RAIN_TAP)
+            self.assertEqual((result["verdict"], row["status"], row["counts"]), ("FAIL", "FAIL", counts))
+            self.assertIn("cannot parse row inventory source", row["rowPopulationError"])
+            self.assertIsNone(row["outOfPopulationCases"])
+
+        families = (
+            '/* "string // in comment"\nCALL\n*/',
+            '// "string /* in line comment" CALL',
+            'const inert = "string with // and /* and CALL";',
+            'const inert = `template with \\` and \\${ CALL\n${`nested ${"/* // */"}`}\nCALL\n`;',
+            r"const inert = /[/'\x60]CALL/u;",
+            "if (true) /CALL/.test('');",
+            "const total = (6 + 2) / 4; const inert = /CALL/;",
+            'const inert = `${{value: /CALL/.source}.value} CALL`;',
+        )
+        for seed in range(40):
+            rng = random.Random(seed)
+            row_id = f"R40-D{rng.randrange(100, 10000)}"
+            marker = rng.choice(("//", "/*", "/* // */", "' //", '" /*'))
+            live_title = f"{selected_names[0]} {marker} seed-{seed}"
+            encoded_title = json.dumps(live_title) if seed % 2 else "'" + live_title.replace("'", "\\'") + "'"
+            source = instrument.replace("'" + selected_names[0] + "'", encoded_title)
+            fake = f"later('{row_id} ghost', stub);"
+            inert = families[seed % len(families)]
+            source = inert.replace("CALL", fake) + "\n" + source
+            with self.subTest(scope="lexical variant", seed=seed):
+                result, row = replay(f"seed-{seed}", source, scoped, RAIN_TAP.replace(selected_names[0], live_title))
+                self.assertEqual((result["verdict"], row["counts"], row.get("outOfPopulationCases")),
+                                 ("PASS", counts, declarations), row["reason"])
+        with self.subTest(scope="live Node TAP title escaping"):
+            source = (r"""const test = require('node:test');
+test('R40-D3 live // and /* with quote \' and \\ and # inside', () => {});
+""")
+            tap = RUN_CHILD(["node", "--test-reporter=tap", "-e", source], check=True,
+                            capture_output=True, encoding="utf-8", timeout=10).stdout
+            self.assertIn(r"ok 1 - R40-D3 live // and /* with quote ' and \\ and \# inside", tap)
+            result, row = replay("tap-escaping", source, dict(scoped, outOfPopulationCases=[]), tap)
+            self.assertEqual((result["verdict"], row["counts"]["pass"], row.get("outOfPopulationCases")),
+                             ("PASS", 1, []), row["reason"])
         unfinished = RAIN_TAP.removesuffix("# todo 0\n")
         cancelled_tap = RAIN_TAP.replace("ok 9 - ", "not ok 9 - ").replace("# pass 9", "# pass 8").replace(
             "# cancelled 0", "# cancelled 1")
@@ -531,8 +583,6 @@ class LedgerMutationTests(unittest.TestCase):
              ("PopulationTests.test_g10_deleted_or_unlisted_glob_member_is_a_setup_error",)),
             ("undeclared-row-ignored", "    if absent:\n", "    if False:\n",
              ("PopulationTests.test_g10_registered_population_has_no_census_error",)),
-            ("unknown-wrapper-ignored", "        if call['row'] and call['wrapper'] not in ('test', 'later'):\n",
-             "        if False:\n", ("PopulationTests.test_g10_registered_population_has_no_census_error",)),
             ("named-incompletion-treated-as-complete", "        reason = ('named result array contains incomplete observations' if 'INCOMPLETE' in states\n"
              "                  else 'complete named result array')\n",
              "        reason = 'complete named result array'\n", ("LedgerTests.test_named_incomplete_cannot_satisfy_a_case_failure_entry",)),
@@ -541,34 +591,53 @@ class LedgerMutationTests(unittest.TestCase):
             ("python-named-denominator-ignored", "                and len(failing.union(passed)) == int(ran[0])\n",
              "", ("PopulationTests.test_unittest_missing_named_observation_cannot_pass",)),
         ]
+        scope_control = ("PopulationTests.test_g10_registered_population_has_no_census_error",)
+        parser_mutations = [
+            ("unknown-wrapper-ignored", "if (row && !directWrapper) {",
+             "if (false) {", scope_control),
+            ("raw-line-inventory", "  return rows;",
+             "  for (const [, title, row] of source.matchAll(/^later\\('(([A-Z][A-Z0-9]*-D[0-9]+) [^']+)',/gm)) {\n"
+             "    if (!rows.some(pair => pair[1] === row)) rows.push([title, row]);\n"
+             "  }\n"
+             "  return rows;", scope_control),
+        ]
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / "tools/cp9").mkdir(parents=True)
             (root / "tests").mkdir()
             runner_path = root / "tools/cp9/run_native_regressions.py"
+            helper_path = runner_path.with_name(ROW_HELPER_PATH.name)
             test_path = root / "tests/test_regression_ledger.py"
-            test_path.write_text(tests, encoding="utf-8")
-            runner_path.write_text(source, encoding="utf-8")
+            parser_source = ROW_HELPER_PATH.read_text(encoding="utf-8")
+            test_path.write_text(tests, encoding="utf-8", newline="\n")
+            sources = ((runner_path, source, mutations), (helper_path, parser_source, parser_mutations))
+            for path, original, _ in sources:
+                path.write_text(original, encoding="utf-8", newline="\n")
 
             def execute(names):
-                return subprocess.run([sys.executable, str(test_path), "-v", *names], capture_output=True, text=True, timeout=60)
+                return subprocess.run([sys.executable, "-B", str(test_path), "-v", *names],
+                                      capture_output=True, text=True, encoding="utf-8", timeout=60)
 
-            names = [name for *_, group in mutations for name in group]
+            names = dict.fromkeys(name for *_, group in mutations + parser_mutations for name in group)
             healthy = execute(names)
             self.assertEqual(healthy.returncode, 0, healthy.stdout + healthy.stderr)
-            for label, before, after, group in mutations:
-                with self.subTest(mutant=label):
-                    self.assertEqual(source.count(before), 1, label + " mutation anchor")
-                    runner_path.write_text(source.replace(before, after), encoding="utf-8")
-                    mutated = execute(group)
-                    output = mutated.stdout + mutated.stderr
-                    self.assertNotEqual(mutated.returncode, 0, label + " survived")
-                    self.assertIn("Ran ", output)
-                    self.assertNotIn("SyntaxError", output)
-                    if label == "undeclared-row-ignored":
-                        self.assertIn("scope='undeclared'", output)
-                    if label == "unknown-wrapper-ignored":
-                        self.assertIn("scope='unrecognised wrapper'", output)
+            for path, original, changes in sources:
+                for label, before, after, group in changes:
+                    with self.subTest(mutant=label):
+                        self.assertEqual(original.count(before), 1, label + " mutation anchor")
+                        path.write_text(original.replace(before, after), encoding="utf-8", newline="\n")
+                        mutated = execute(group)
+                        output = mutated.stdout + mutated.stderr
+                        self.assertNotEqual(mutated.returncode, 0, label + " survived")
+                        self.assertIn("Ran ", output)
+                        self.assertNotIn("SyntaxError", output)
+                        if label == "undeclared-row-ignored":
+                            self.assertIn("scope='undeclared'", output)
+                        if label == "unknown-wrapper-ignored":
+                            self.assertIn("scope='unrecognised wrapper'", output)
+                        if label == "raw-line-inventory":
+                            self.assertIn("scope='D1-block-comment'", output)
+                path.write_text(original, encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

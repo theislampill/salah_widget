@@ -19,6 +19,7 @@ import uuid
 from datetime import datetime, timezone
 
 ROOT = Path(__file__).resolve().parents[2]
+ROW_INVENTORY_HELPER = Path(__file__).resolve().with_name('row_inventory.cjs')
 NAMED = [
     'r0001-date-sinks.cjs', 'r0007-countdown.cjs', 'r0008-timezone.cjs', 'r0009-date-selection.cjs',
     'r000f-intent.cjs', 'r000f-reset.cjs', 'r0010-preferences.cjs', 'r0011-storage.cjs',
@@ -754,6 +755,25 @@ def extract_cases(text, output):
     return cases
 
 
+def read_row_registrations(path):
+    """Run the Node source parser without loading or evaluating the instrument."""
+    source = path.read_bytes().decode('utf-8')
+    try:
+        parsed = subprocess.run(['node', '--expose-internals', str(ROW_INVENTORY_HELPER)],
+                                input=source, capture_output=True, encoding='utf-8', timeout=10)
+    except subprocess.TimeoutExpired as error:
+        raise ValueError('row inventory parser exceeded its 10 second bound') from error
+    if parsed.returncode != 0:
+        raise ValueError(f'{path.name}: {parsed.stderr.strip() or "row inventory parser failed"}')
+    rows = json.loads(parsed.stdout)
+    if not isinstance(rows, list) or any(
+        not isinstance(pair, list) or len(pair) != 2 or any(not isinstance(value, str) for value in pair)
+        for pair in rows
+    ):
+        raise ValueError('invalid row inventory parser output')
+    return rows
+
+
 def reconcile_row_population(root, spec, text, output):
     """Check an opted-in instrument's literal row registrations against terminal TAP."""
     _, argv, inputs, _, _, options = spec
@@ -773,41 +793,17 @@ def reconcile_row_population(root, spec, text, output):
             raise ValueError('duplicate out-of-population row ' + case['row'])
         omitted.add(case['row'])
 
-    source = (root / path).read_text(encoding='utf-8')
-    row_id = r'[A-Z][A-Z0-9]*-D\d+'
-    comment = r'//[^\r\n]*|/\*[\s\S]*?\*/'
-    trivia = rf'(?:\s|{comment})*'
-    reference = r'[\w$]+(?:\s*(?:\??\.\s*#?[\w$]+|\[[^\]\r\n]+\]))*'
-    # Check row-like call sites independently of the known registration names. Skip
-    # comments and quoted text so an example of a call cannot become a source row.
-    row_calls = re.finditer(
-        rf"{comment}|(?P<text>['\"`])(?:\\[\s\S]|(?!\\|(?P=text))[\s\S])*(?P=text)"
-        rf"|(?P<wrapper>(?:(?<![\w$.#])(?:{reference}|\(\s*{reference}\s*\))|[)\]}}])(?:\s*\?\.)?)"
-        rf"{trivia}\({trivia}(?P<quote>['\"])(?P<row>{row_id}) "
-        r"(?:\\[\s\S]|(?!\\|(?P=quote))[\s\S])*(?P=quote)",
-        source)
-    for call in row_calls:
-        if call['row'] and call['wrapper'] not in ('test', 'later'):
-            wrapper = call['wrapper']
-            if wrapper[0] in ')]}':
-                # A compound callee can end in a call, subscript or grouped expression.
-                line_start = source.rfind('\n', 0, call.start('wrapper')) + 1
-                wrapper = source[line_start:call.end('wrapper')].strip()
-            raise ValueError('unrecognised row wrapper ' + wrapper + ' for ' + call['row'])
-
-    # The actual registrations are the inventory. No second list of source rows can drift.
+    # Match the Node TAP reporter's case names. It escapes controls before
+    # doubling backslashes, then escapes hashes so they cannot start directives.
+    tap_controls = str.maketrans(dict(zip('\b\f\t\v', (r'\b', r'\f', r'\t', r'\v'))))
     registrations = {}
-    for line in source.splitlines():
-        if not re.search(r'(?<![\w.])(?:test|later)\s*(?:\(|\.\w+\s*\()', line):
-            continue
-        match = re.match(rf"^(?:test|later)\('(({row_id}) [^'\\]+)',", line)
-        if not match:
-            raise ValueError('expected a literal row registration in ' + path)
-        name, row = match.groups()
-        if row in registrations.values():
+    inventory = set()
+    for name, row in read_row_registrations(root / path):
+        if row in inventory:
             raise ValueError('duplicate instrument row ' + row)
-        registrations[name] = row
-    inventory = set(registrations.values())
+        inventory.add(row)
+        tap_name = name.translate(tap_controls).replace('\\', '\\\\').replace('#', r'\#')
+        registrations[tap_name] = row
     missing = omitted - inventory
     if missing:
         raise ValueError('declared row ' + ', '.join(sorted(missing)) + ' is absent from instrument')
