@@ -433,7 +433,9 @@ function nativePause(b,{requestThrows=false}={}){
  const classes=new Set(),log=[],cEl={classList:{contains:k=>classes.has(k),toggle(k,on){on?classes.add(k):classes.delete(k);},add(k){classes.add(k);}}};
  Object.defineProperty(b.state,'paused',{get:()=>classes.has('paused'),enumerable:true,configurable:true});
  const w=requestThrows?{SalahMoonRuntime:{request(){log.push('request');throw new Error('injected Moon fault');}}}:{get SalahMoonRuntime(){return b.rt();}};
- const env={visible:()=>!b.r.c.document.hidden,rebaseCloudMotion(){},cEl,ADVANCING:false,start(){log.push('start');},stop(){log.push('stop');},window:w,updateSkySurface(){log.push('surface');},recordRenderFault(name,e){log.push('fault:'+name+':'+e.message);}};
+ const env={visible:()=>!b.r.c.document.hidden,rebaseCloudMotion(){},cEl,ADVANCING:false,start(){log.push('start');},stop(){log.push('stop');},window:w,updateSkySurface(){log.push('surface');},recordRenderFault(name,e){log.push('fault:'+name+':'+e.message);},
+  // R002F-A2 S1 (issue 96): the prayer-first resume publication is outside this Moon fixture (tests/r002f-resume-prayer.test.cjs).
+  runRenderStage(){},publishResumePrayer(){}};
  return {log,classes,setVis:new Function(...Object.keys(env),setVisText+';return setVis;')(...Object.values(env))};
 }
 // The event task of a visibility change: every Moon-runtime listener first, then the native host's.
@@ -467,10 +469,13 @@ test('R41-G8-2: the restoration composition is contained and narrow: a Moon faul
  visibilityTask(b,n,true);assert.deepEqual(n.log,['start','stop'],'hide: no Moon call');
  b.r.c.document.hidden=false;assert.doesNotThrow(()=>n.setVis());assert.deepEqual(n.log.slice(2),['start','request','fault:moon-resume:injected Moon fault']);
  n.setVis();assert.deepEqual(n.log.slice(5),['start'],'already visible: no Moon call');
- // Static: one guarded call, after the loop is (re)started; no prayer symbol in the function.
+ // Static: one guarded call, after the loop is (re)started; no prayer symbol in the function other than the R002F-A2 S1
+ // prayer-first publication (owner direction, issue 96), which is the first statement of the resumed branch.
  assert.match(setVisText,/if\(on\) start\(\); else stop\(\);\n    if\(resumed\)\{ try\{ window\.SalahMoonRuntime\?\.request\(\); updateSkySurface\(\); \}catch\(e\)\{ recordRenderFault\("moon-resume",e\); \} \} \}/);
  assert.match(setVisText,/resumed=on&&!!cEl&&cEl\.classList\.contains\("paused"\)/);
- assert.doesNotMatch(setVisText.replace(/\/\/[^\n]*/g,''),/prayer|timings|countdown|fetch|aladhan/i);
+ const PRAYER_FIRST='if(resumed) runRenderStage("prayer-resume",publishResumePrayer); rebaseCloudMotion(!on);';
+ assert.equal(setVisText.split(PRAYER_FIRST).length,2,'R002F-A2 S1: prayer publication precedes the cloud rebase, the loop start and the Moon');
+ assert.doesNotMatch(setVisText.replace(/\/\/[^\n]*/g,'').replace(PRAYER_FIRST,''),/prayer|timings|countdown|fetch|aladhan/i);
 });
 
 test('R41-R3-1: a recovered presenter fault is not reported again while the slot merely awaits its next record',()=>{

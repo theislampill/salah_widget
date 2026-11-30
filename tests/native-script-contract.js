@@ -67,6 +67,14 @@
   // merely fewer surviving script tags. Current generated semantic mutants remain admissible:
   // no current native-body digest is pinned here.
   const RETAINED_INPUTS=Object.freeze({
+    // R002F-A2 S1 rebind (issue 96): rebuilt native source and legacy Moon structural control.
+    'a9545ee8b9a1d1c71422642c0cef9893047f8c9c7ba6c55fbae71d857278afce':Object.freeze({
+      profile:'current-authored-native',kind:'current-authored-source',commit:'candidate',path:'src/native/index.html',layout:'config,native'}),
+    'f2d3648473e578d04ce25a0c8b7f68db5901c8cfc5bd26d6ed3a06ee984bf683':Object.freeze({
+      profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'candidate',path:'index.html',
+      parentSha256:'9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61',
+      transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.',
+      layout:'config,first-paint,native,sky,moon-file,moon-host'}),
     // R0035 candidate rebind (issue 102): authored native qaState/debugMotion star rows; existing split-tier pins and previous retained inputs stay.
     '66d0f2d642ecdace4be274be61c1d71b32d37fb7d54c3dcdfe626a52e7d0c08a':Object.freeze({
       profile:'current-authored-native',kind:'current-authored-source',commit:'candidate',path:'src/native/index.html',layout:'config,native'}),

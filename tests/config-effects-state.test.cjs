@@ -18,7 +18,7 @@ test("D1 actual settings Reset control passes the explicit reset intent (equal d
 for(const late of ["ok","fail"])test(`ES03-10/11 cosmetic edit during A->B: B commits, late A ${late} rejected, edit shows`,T,()=>F.cosmeticDuringB({},late));
 test("ES03-10 A->B->A with a cosmetic edit during the second A: first A and B stay obsolete",T,()=>F.abaWithCosmetic());
 // ---- D8 ----
-test("D8 hidden/paused widget: no background render; the first resumed frame shows the pending formats",T,()=>F.hiddenThenResumed());
+test("D8 hidden/paused widget: no background render; the first resumed frame shows pending formats and refreshes the location label",T,()=>F.hiddenThenResumed());
 // ---- ES03-07 ----
 test("ES03-07 acquisition source/time/accuracy survive an unrelated saved edit; savedAt separate",T,()=>F.evidenceSurvivesSave());
 // ---- ES03-05/12 and D1 retry ----

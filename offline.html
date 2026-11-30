@@ -8459,6 +8459,7 @@ function genLightning(seed){
   return d;
 }
 let _lastBolt=-1, _lastRender=null;   // _lastRender: last actually-rendered state summary (observability, read by qaState)
+let _prayerResume=null;               // R002F-A2 S1: current resume prayer attempt (publishResumePrayer), read by qaState
 // R002C stage containment (docs/state-contracts/R002C.md). Prayer publication runs first; every optional
 // stage after it (weather presentation, sky, Moon, stars, clouds, preview, telemetry) is contained, so its
 // failure can never block prayer, reject boot/apply or strand the render loop. A failure is never silent:
@@ -8499,6 +8500,47 @@ function render(){
   _frameFaults.clear(); _frameRecorded=new WeakSet();         // this render's own fault set (P-3 receipt truth)
   if(!simulationReady()){ runRenderStage("prayer",withdrawnPrayerStage);runRenderStage("weather-header",()=>paintWeatherHeader(weatherHeader(weatherDecision(),false)));return; }
   setLocLabel();                                              // keep the header location label in sync with runtime config (local mode / settings panel)
+  const {M,prayerPublished}=publishPrayerStage();
+  runRenderStage("weather-sync",syncWeather);                 // sim/fast-forward: pull weather from the forecast track at simTime
+  if(!M || !prayerPublished){
+    let d=null; runRenderStage("weather-decision",()=>{ d=weatherDecision(); });
+    if(!d) return;
+    runRenderStage("weather-header",()=>paintWeatherHeader(weatherHeader(d,d.record?.isDay!==0)));
+    // No accepted scene paint may leave another epoch's particles behind. The
+    // independently admitted header remains usable while the timetable loads.
+    // One stage for this R000B pair (its accepted mutation instrument edits the exact two-call text). If the
+    // reconcile fails, the effects withdrawal still runs in its own stage, so no stale weather effects stay shown;
+    // only when the effects call itself was the failure is it attempted once more (bounded, both recorded).
+    runRenderStage("weather-withdrawal",()=>{ let effects=false; try{ reconcileCloudPublication(d);withdrawWeatherEffects(d,"prayer timetable unavailable");effects=true; }finally{ if(!effects) runRenderStage("weather-effects",()=>withdrawWeatherEffects(d,"prayer timetable unavailable")); } });
+    runRenderStage("celestial",()=>paintCelestialWithoutTimetable(d));return;
+  }
+  runRenderStage("moon-geometry",()=>{ const mm=Math.floor(M.nowMin); if(mm!==lastMoonMin || moonGeometryObservation(M).fresh!==true){ renderMoon(); lastMoonMin=moonSky._min; } });   // minute cadence + date/location invalidation; failed production never advances the success marker
+  // REAL-TIME: star POSITIONS stay fixed (no record-player spin). In the generated app stars are real-sky catalogue
+  // pixels; only their brightness scintillates, in real-sky/native-scintillation.mjs (R0035), never here. The sky
+  // is re-projected ONLY under timeScale (ADVANCING), or once per new day, so fast-forward shows celestial motion.
+  runRenderStage("stars",()=>{ if(ADVANCING || !_starsProjected || _starProjectionKey!==skySceneIdentity()) projectStars(simDate()); });
+  // applyTheme captures the geometry actually consumed; a later producer cannot erase stale/failure evidence.
+  // It records its own failure (theme-atmosphere / theme-paint) and rethrows it, as accepted since R0021; the
+  // finally block still writes this frame's receipt and runs the lightning stage before the failure reaches the
+  // caller's stage boundary (loop, boot, apply, clock), which contains it without counting it twice.
+  try{
+  applyTheme(M);
+  // OBSERVABILITY: capture the state actually rendered this tick (read by qaState().render — a real last-render
+  // summary, not a recompute), so the next failure is diagnosable. fx comes only from this frame's completed
+  // theme stage; when that stage failed this frame, fx is null (not produced), never an earlier frame's value.
+  }finally{
+  const themed=!_frameFaults.has("theme-atmosphere") && !_frameFaults.has("theme-paint");
+  _lastRender={ atMs:Math.round(_RAFNOW()), sim:`${M.nowWall.dateStr} ${pad(M.nowWall.h)}:${pad(M.nowWall.mi)}`,
+    currentKey:M.currentKey,nextKey:M.nextKey,leftMin:M.leftMin,progress:M.progress,fx:themed?$(".c").dataset.fx:null,
+    generation:M.selection.generation,acceptedUtcMs:M.nowEpoch,timetableDate:M.nowWall.dateStr,nextDate:M.nextDateStr,nextEpoch:M.nextEpoch,nextTime:M.nextTime,nextZone:M.nextZone,zone:tz,timetable:{...M.t},
+    selectionState:M.selection.state,selectionReason:M.selection.reason,progressKind:M.progressKind,prevMin:M.prevMin,nextMin:M.nextMin,previousEpoch:M.previousEpoch,previousDate:M.previousDateStr };
+  // regenerate the branching bolt each ~2.6s strike-window while a thunderstorm is active (deterministic from simTime)
+  runRenderStage("lightning",()=>{ if($(".c").dataset.lightning==="on"){ const bk=Math.floor(simNow()/2600); if(bk!==_lastBolt){ _lastBolt=bk; const bp=document.querySelector(".bolt path"); if(bp) bp.setAttribute("d",genLightning(bk)); } } });
+  }
+}
+// The prayer stage (R002C P-1/P-2), shared by render() above and the resume publication below. It writes prayer
+// text only (current/next rows, countdown, bar, arc, Gregorian/Hijri dates) and never the frame receipt.
+function publishPrayerStage(){
   // PRAYER STAGE FIRST (R002C P-1): nothing below reads optional-stage state, so the timetable, countdown,
   // rows and calendar are published before any optional producer can fail. If the prayer stage itself
   // fails (P-2), the truthful withdrawal replaces it — a frozen previous countdown never stays as if current.
@@ -8535,41 +8577,29 @@ function render(){
     // No receipt describes a frame that was not published. When the withdrawal itself was what failed, it is not retried this frame.
     if(M || !modelDone) runRenderStage("prayer-withdrawal",withdrawnPrayerStage);
   }
-  runRenderStage("weather-sync",syncWeather);                 // sim/fast-forward: pull weather from the forecast track at simTime
-  if(!M || !prayerPublished){
-    let d=null; runRenderStage("weather-decision",()=>{ d=weatherDecision(); });
-    if(!d) return;
-    runRenderStage("weather-header",()=>paintWeatherHeader(weatherHeader(d,d.record?.isDay!==0)));
-    // No accepted scene paint may leave another epoch's particles behind. The
-    // independently admitted header remains usable while the timetable loads.
-    // One stage for this R000B pair (its accepted mutation instrument edits the exact two-call text). If the
-    // reconcile fails, the effects withdrawal still runs in its own stage, so no stale weather effects stay shown;
-    // only when the effects call itself was the failure is it attempted once more (bounded, both recorded).
-    runRenderStage("weather-withdrawal",()=>{ let effects=false; try{ reconcileCloudPublication(d);withdrawWeatherEffects(d,"prayer timetable unavailable");effects=true; }finally{ if(!effects) runRenderStage("weather-effects",()=>withdrawWeatherEffects(d,"prayer timetable unavailable")); } });
-    runRenderStage("celestial",()=>paintCelestialWithoutTimetable(d));return;
-  }
-  runRenderStage("moon-geometry",()=>{ const mm=Math.floor(M.nowMin); if(mm!==lastMoonMin || moonGeometryObservation(M).fresh!==true){ renderMoon(); lastMoonMin=moonSky._min; } });   // minute cadence + date/location invalidation; failed production never advances the success marker
-  // REAL-TIME: star POSITIONS stay fixed (no record-player spin). In the generated app stars are real-sky catalogue
-  // pixels; only their brightness scintillates, in real-sky/native-scintillation.mjs (R0035), never here. The sky
-  // is re-projected ONLY under timeScale (ADVANCING), or once per new day, so fast-forward shows celestial motion.
-  runRenderStage("stars",()=>{ if(ADVANCING || !_starsProjected || _starProjectionKey!==skySceneIdentity()) projectStars(simDate()); });
-  // applyTheme captures the geometry actually consumed; a later producer cannot erase stale/failure evidence.
-  // It records its own failure (theme-atmosphere / theme-paint) and rethrows it, as accepted since R0021; the
-  // finally block still writes this frame's receipt and runs the lightning stage before the failure reaches the
-  // caller's stage boundary (loop, boot, apply, clock), which contains it without counting it twice.
+  return {M,prayerPublished};
+}
+// R002F-A2 S1 (ISM-PRAY-010): prayer text validity across hide/resume has ONE owner. The task that clears the
+// pause (setVis on resume) calls this first, before cloud rebase, the Moon request and the sky surface, so the
+// prayer DOM is current at the end of that task instead of waiting for the first frame. Display-only: the same
+// day maintenance and prayer stage the loop uses, from the current clock; no weather, sky or Moon work, and no
+// full-render receipt. The shared stage clears _lastRender on prayer withdrawal or failure.
+function publishResumePrayer(){
+  const attempt={stage:"prayer-resume",atMs:Math.round(_RAFNOW()),published:false,acceptedUtcMs:null};
+  _prayerResume=Object.freeze({...attempt,reason:"pending"});
   try{
-  applyTheme(M);
-  // OBSERVABILITY: capture the state actually rendered this tick (read by qaState().render — a real last-render
-  // summary, not a recompute), so the next failure is diagnosable. fx comes only from this frame's completed
-  // theme stage; when that stage failed this frame, fx is null (not produced), never an earlier frame's value.
-  }finally{
-  const themed=!_frameFaults.has("theme-atmosphere") && !_frameFaults.has("theme-paint");
-  _lastRender={ atMs:Math.round(_RAFNOW()), sim:`${M.nowWall.dateStr} ${pad(M.nowWall.h)}:${pad(M.nowWall.mi)}`,
-    currentKey:M.currentKey,nextKey:M.nextKey,leftMin:M.leftMin,progress:M.progress,fx:themed?$(".c").dataset.fx:null,
-    generation:M.selection.generation,acceptedUtcMs:M.nowEpoch,timetableDate:M.nowWall.dateStr,nextDate:M.nextDateStr,nextEpoch:M.nextEpoch,nextTime:M.nextTime,nextZone:M.nextZone,zone:tz,timetable:{...M.t},
-    selectionState:M.selection.state,selectionReason:M.selection.reason,progressKind:M.progressKind,prevMin:M.prevMin,nextMin:M.nextMin,previousEpoch:M.previousEpoch,previousDate:M.previousDateStr };
-  // regenerate the branching bolt each ~2.6s strike-window while a thunderstorm is active (deterministic from simTime)
-  runRenderStage("lightning",()=>{ if($(".c").dataset.lightning==="on"){ const bk=Math.floor(simNow()/2600); if(bk!==_lastBolt){ _lastBolt=bk; const bp=document.querySelector(".bolt path"); if(bp) bp.setAttribute("d",genLightning(bk)); } } });
+    if(!simulationReady()){
+      _prayerResume=Object.freeze({...attempt,reason:"not-ready"});
+      return;
+    }
+    const dayMaintained=runRenderStage("prayer-resume-day",maintainPrayerDay);
+    const r=publishPrayerStage();                             // its P-2 catch can return a publication failure
+    if(!r.prayerPublished) _prayerResume=Object.freeze({...attempt,reason:"error"});
+    else if(!r.M) _prayerResume=Object.freeze({...attempt,reason:"timetable-withdrawn"});
+    else _prayerResume=Object.freeze({stage:"prayer-resume",atMs:Math.round(_RAFNOW()),published:true,acceptedUtcMs:r.M.nowEpoch,reason:dayMaintained?null:"day-maintenance-error"});
+  }catch(e){
+    _prayerResume=Object.freeze({...attempt,reason:"error"});
+    throw e;                                                  // the existing prayer-resume stage records the fault
   }
 }
 
@@ -8686,6 +8716,8 @@ function _qaStateRead(){
       };
     })(),
     render: _lastRender,weatherHeader:_lastWeatherHeader,
+    // R002F-A2 S1 current resume prayer attempt (null before the first); best-effort like renderFaults below.
+    prayerResume:(()=>{ try{ return _prayerResume; }catch(e){ return null; } })(),
     // R002C contained stage failures: frozen per-stage {count, first, last}; pure read. Best-effort like the
     // other readouts: isolated fixtures without the render owner report null.
     renderFaults:(()=>{ try{ return renderFaultSnapshot(); }catch(e){ return null; } })(),
@@ -9032,8 +9064,9 @@ function startRenderLoop(){
   // card scrolling back into view) composes the Moon before it ends, so no frame after restoration lacks it. The Moon
   // runtime stays the one presenter (request() -> its own adopt()); this is the existing native read, made in this
   // task instead of the next frame. It runs last and any Moon fault is contained: the frame loop is already
-  // scheduled, and prayer publication neither waits for nor depends on it (optional astronomy).
-  function setVis(){ const on=visible(), resumed=on&&!!cEl&&cEl.classList.contains("paused"); rebaseCloudMotion(!on); if(cEl){ cEl.classList.toggle("paused",!on); if(ADVANCING) cEl.classList.add("fast"); } if(on) start(); else stop();
+  // scheduled, and prayer publication neither waits for nor depends on it (optional astronomy). Prayer text is
+  // published FIRST in that same task (R002F-A2 S1, publishResumePrayer), before any cloud, Moon or sky work.
+  function setVis(){ const on=visible(), resumed=on&&!!cEl&&cEl.classList.contains("paused"); if(resumed) runRenderStage("prayer-resume",publishResumePrayer); rebaseCloudMotion(!on); if(cEl){ cEl.classList.toggle("paused",!on); if(ADVANCING) cEl.classList.add("fast"); } if(on) start(); else stop();
     if(resumed){ try{ window.SalahMoonRuntime?.request(); updateSkySurface(); }catch(e){ recordRenderFault("moon-resume",e); } } }
   document.addEventListener("visibilitychange",setVis);
   if("IntersectionObserver" in window && cEl)
