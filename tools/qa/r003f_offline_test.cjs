@@ -45,13 +45,16 @@ const S = require('./r003f_scenes.cjs');
 const R = require('./r003f_rows.cjs');
 const B = require('./r003f_browser.cjs');
 const baseCommit = '349b0e16be16f9aeb1796b0d06bdd31852f44fb9';
+const baseCitations = /\]\((?:\.\.\/\.\.\/|https:\/\/github\.com\/theislampill\/salah_widget\/blob\/349b0e16be16f9aeb1796b0d06bdd31852f44fb9\/)([^#)]+)#L(\d+)\) `([^\n`]+)`/g;
 const instant = S.NIGHT, epochMinute = instant / 60000;
+const fixtureTimings = require('../../tests/r0002-ordinary.json').timings;
 const zeroLight = Object.fromEntries(['eligibility', 'illumination', 'beam', 'cloudLight', 'localStarWash', 'localGlow',
   'halo', 'corona', 'paraselenae'].map(k => [k, 0]));
 const cell = S.cell('test', {f: 0.85, alt: -1.5});
 function observed(altitudeDeg = -1.5, phaseFraction = 0.85, minute = epochMinute) {
   const key = {epochMinute: minute, minute: 282 + minute - epochMinute, context: '28.54|-81.38|America/New_York'};
-  const light = {...zeroLight, eligible: altitudeDeg > -2, reason: altitudeDeg > -2 ? 'eligible' : 'below-horizon'};
+  const reason = altitudeDeg <= -2 ? 'below-horizon' : phaseFraction <= 0.02 ? 'near-new' : 'eligible';
+  const light = {...zeroLight, eligible: reason === 'eligible', reason};
   const geometry = {fresh: true, produced: key, expected: key, altitudeDeg, phaseFraction, light};
   const step = Math.floor(instant / 900000) * 900000;
   const weather = {rawCode: 0, lane: 'live', currentWeatherSource: 'current (Open-Meteo model estimate)',
@@ -61,6 +64,7 @@ function observed(altitudeDeg = -1.5, phaseFraction = 0.85, minute = epochMinute
     runtime: {current: true, profile: 'p', scene: {mode: 'calendar-canonical', profile: {mode: 'calendar'}},
       up: Math.max(0, Math.min(1, (altitudeDeg + 2) / 6))},
     composed: true, moonReady: true, pending: false, fonts: 'loaded', prayerRows: 6, prayerReady: true,
+    prayerFixture: fixtureTimings, prayerDisplay: Object.entries(fixtureTimings).filter(([key]) => key !== 'Sunset'),
     prayerDate: '15-11-2026', sunAltitude: -17, presentable: true, nativeHourAngle: 150, clockMs: instant,
     weather, cloud: 0, humidity: 30, visibility: 24000, weatherDay: 0, beam: '0',
     weatherCandidate: {src: 'current', currentValidAt: step, retrievedAt: instant},
@@ -270,7 +274,7 @@ test('R003F all §B base citations resolve and a deliberately wrong line is reje
   const path = require('node:path');
   const repo = path.resolve(__dirname, '../..');
   const doc = fs.readFileSync(path.join(repo, 'docs/state-contracts/R003F.md'), 'utf8');
-  const refs = [...doc.matchAll(/\]\(\.\.\/\.\.\/([^#)]+)#L(\d+)\) `([^\n`]+)`/g)];
+  const refs = [...doc.matchAll(baseCitations)];
   assert.equal(refs.length, 31);
   const sources = new Map();
   const matches = ([, file, n, token], shift = 0) => {
@@ -394,7 +398,8 @@ function blendWitness(html, altitude) {
   return {head, moon, up: native.up, scaleBound: native.maximumPresentationRatio};
 }
 
-function mockStills(t, witness, strapWidth = () => 128, observePath = () => {}, hideImage = img => img) {
+function mockStills(t, witness, strapWidth = () => 128, observePath = () => {}, hideImage = img => img,
+    {afterCapture = () => {}, afterRead = () => {}} = {}) {
   const phase = (point, reference, options) => {
     const state = observed(point.alt, point.f);
     state.moon.waxing = Boolean(point.wax);
@@ -430,8 +435,17 @@ function mockStills(t, witness, strapWidth = () => 128, observePath = () => {}, 
     return {page, sha256: 'entry'};
   });
   t.mock.method(B, 'settle', async page => ({settled: true, state: phase(page.point, page.reference, page.options)}));
-  t.mock.method(B, 'capture', async (page, _dir, _name, options) => image(page, options));
-  t.mock.method(B, 'readState', async page => phase(page.point, page.reference, page.options));
+  t.mock.method(B, 'capture', async (page, _dir, name, options) => {
+    page.captureName = name;
+    const frame = image(page, options);
+    afterCapture(frame, name);
+    return frame;
+  });
+  t.mock.method(B, 'readState', async page => {
+    const state = phase(page.point, page.reference, page.options);
+    afterRead(state, page.captureName);
+    return state;
+  });
   t.mock.method(B, 'hitTest', async (_page, points) => points.map(() => ['.c']));
   t.mock.method(B, 'skyAllow', async () => null);
   t.mock.method(B, 'cleanSkyAllow', async () => []);
@@ -669,7 +683,7 @@ test('R003F follow-up: short F-OUT populations are refused before acquisition', 
 
 test('R003F follow-up: F-P0 Git inputs are registered as exact historical blobs', () => {
   const doc = fs.readFileSync('docs/state-contracts/R003F.md', 'utf8');
-  const paths = [...new Set([...doc.matchAll(/\]\(\.\.\/\.\.\/([^#)]+)#L\d+\) `[^\n`]+`/g)].map(m => m[1]))].sort();
+  const paths = [...new Set([...doc.matchAll(baseCitations)].map(m => m[1]))].sort();
   const runner = fs.readFileSync('tools/cp9/run_native_regressions.py', 'utf8');
   const setup = runner.match(/'r003f-phase0-offline': tuple\('([a-f0-9]{40}):' \+ path\s+for path in \(([^)]+)\)\)/);
   assert.ok(setup, 'missing full-SHA F-P0 history registration');
@@ -682,6 +696,11 @@ test('R003F follow-up: F-P0 Git inputs are registered as exact historical blobs'
   }
   assert.notEqual(spawnSync('git', ['cat-file', '-t', commit + ':missing-r003f-input']).status, 0);
   assert.throws(() => historicalSource('.', commit + ':missing-r003f-input'), {code: 'SETUP_INCOMPLETE'});
+  for (const locator of [
+    '004339e4741a4478c49dc963489f4ad50f3cf20d:index.html',
+    '004339e4741a4478c49dc963489f4ad50f3cf20d:src/native/index.html',
+    'd1ced0a056464ad3bf0eadcdd37df6de9566936a:index.html'
+  ]) assert.ok(runner.includes(`'${locator}'`), locator);
 });
 
 test('R003F review motion retains numerical DB3 but fails co-onset under either preference', () => {
@@ -1202,4 +1221,219 @@ test('R003F exact review: first forbidden buckle capture ends the pair', async t
   assert.equal(opened.mock.callCount(), 1);
   assert.equal(result.status, 'andon');
   assert.equal(result.captures[0].inv1.verdict, 'FAIL');
+});
+
+test('R003F rebased review: rejected repeat baseline withholds paired metrics in both orders', async t => {
+  const {stills} = require('./r003f_run.cjs');
+  const point = S.PLANS['d-all'].find(c => c.f === 0.85 && c.wax === 1);
+  const witness = {stock: blendWitness(fs.readFileSync('index.html', 'utf8'), point.alt)};
+  let rejected = 'B0-r0';
+  mockStills(t, witness, undefined, undefined, undefined, {
+    afterCapture: (frame, name) => { if (name === rejected) frame.g.cx += 12; },
+    afterRead: (state, name) => { if (name === 'B0-r1') state.hrefHash = 'replaced after capture'; }
+  });
+  const args = {plan: 'd-all', dpr: 1, tier: 'refined', style: 'shipped', arms: ['B0', 'B4'], repeat: 2};
+  const run = () => stills(null, null, args, point, scratch(t));
+  const result = await run();
+  assert.equal(result.status, 'incomplete');
+  assert.deepEqual(result.captures.map(c => [c.arm, c.repeat, c.settled, Boolean(c.diff), Boolean(c.maskRegistered)]),
+    [['B0', 0, false, false, false], ['B4', 0, false, false, false],
+      ['B4', 1, false, false, false], ['B0', 1, false, false, false]]);
+  rejected = null;
+  const accepted = (await run()).captures.find(c => c.arm === 'B4' && c.repeat === 0);
+  assert.ok(accepted.settled && accepted.maskRegistered && accepted.diff && accepted.pairedB0.pixelSha256);
+});
+
+test('R003F rebased review: reference and G0 veto, and a confirmed nominal star coincidence stops the CLI', async t => {
+  const {main} = require('./r003f_run.cjs');
+  const point = S.PLANS['d-all'].find(c => c.f === 0.85 && c.wax === 1);
+  const stock = blendWitness(fs.readFileSync('index.html', 'utf8'), point.alt);
+  const witness = {stock, control: stock};
+  const hiddenStyle = options => options.style?.includes(S.STYLES.hidden);
+  const mark = (img, code) => img.data.fill(code, 4 * (64 * img.width + 40), 4 * (64 * img.width + 40) + 3);
+  let inject, seen, aligned = true;
+  mockStills(t, witness, undefined, (state, options) => {
+    const visibility = hiddenStyle(options) ? 'hidden' : 'visible';
+    state.opacityPath = {moonSurface: 'device-resolution-owned', moonAlpha: 0, moonPixels: 0, detailOwner: 'refined-sky',
+      detailPainted: true, detailVisibility: visibility, groupVisibility: visibility, photoVisibility: visibility, skyVisibility: 'visible'};
+  }, img => { mark(img, 120); return img; }, {afterCapture: (frame, name) => {
+    seen.push(name);
+    frame.state.moon.moonlightOpacity = name === inject && ['REF', 'G0'].includes(inject) ? 0.2 : 0;
+    if (name === inject && /-r0$/.test(inject)) mark(frame.img, 220);
+    if (name === 'Moon-hidden' && !aligned) {
+      mark(frame.img, 20);
+      frame.img.data.fill(120, 4 * (64 * frame.img.width + 42), 4 * (64 * frame.img.width + 42) + 3);
+    }
+  }});
+  t.mock.method(B, 'mainRuntime', () => false);
+  t.mock.method(B, 'archive', () => '.');
+  t.mock.method(B, 'serve', async () => ({stockSha: 'stock', close: async () => {}}));
+  t.mock.method(B.isolation, 'launch', async () => ({browser: {version: () => 'fixture'},
+    close: async () => {}, verdict: () => ({ok: true, allowedOffLoopback: 0}), ledger: {requests: []}}));
+  t.mock.method(B, 'context', async () => ({context: {close: async () => {}}}));
+  const run = async (name, row, arms = 'B0,B4,B6', control = []) => {
+    inject = name; seen = [];
+    const dest = path.join(scratch(t), 'run');
+    const operation = main(['--out', dest, '--commit', 'fixture', '--plan', 'd-all', '--only', point.id,
+      '--arms', arms, '--playwright', 'node:fs', ...control]);
+    if (row) await assert.rejects(operation, new RegExp(row));
+    else await operation;
+    return JSON.parse(fs.readFileSync(path.join(dest, 'results.json')));
+  };
+  for (const frame of ['REF', 'G0']) {
+    await t.test(`${frame} forbidden light`, async () => {
+      const result = await run(frame, 'F-INV-1');
+      assert.equal(seen.at(-1), frame);
+      assert.equal(result.andon.file, frame + '.png');
+      assert.equal(result.andon.cause, 'forbidden lunar light');
+    });
+  }
+  await t.test('nominal coincident peak', async () => {
+    const leak = await run('B4-r0', 'F-INV-3');
+    assert.equal(seen.at(-1), 'B4-r0', 'the next treatment must not be acquired');
+    assert.equal(leak.andon.file, 'B4-r0.png');
+    assert.equal(leak.cells[0].captures.at(-1).opacity.coincidentPeaks, 1);
+    assert.equal(require('./r003f_report.cjs').summarize([wrap(leak)]).status, 'FAIL');
+  });
+  aligned = false;
+  assert.equal((await run('B4-r0', null)).disposition, 'completed', 'a peak at a different location is not a confirmed leak');
+  aligned = true;
+  const seed = await run('CONTROL-r0', null, 'B0,CONTROL', ['--control', 'leaky-coverage']);
+  assert.equal(seed.disposition, 'completed');
+  assert.equal(seed.cells[0].captures.find(c => c.arm === 'CONTROL').opacity.coincidentPeaks, 1);
+});
+
+test('R003F rebased review: E(g) binds the rebased parent and tools-only subject, with current source citations', () => {
+  const parent = '004339e4741a4478c49dc963489f4ad50f3cf20d';
+  assert.equal(B.mainRuntime(parent), true);
+  assert.equal(B.mainRuntime('d1ced0a056464ad3bf0eadcdd37df6de9566936a'), true);
+  assert.equal(B.mainRuntime(baseCommit), false);
+  const doc = fs.readFileSync('docs/state-contracts/R003F.md', 'utf8');
+  const native = fs.readFileSync('src/native/index.html', 'utf8').split('\n');
+  for (const [label, token] of [['moonTruth', 'moonTruth:'], ['physical-label predicate', '(A.moonlightIntensity||0)>0.02']]) {
+    const line = Number(doc.match(new RegExp(`\\[${label}\\]\\(\\.\\./\\.\\./src/native/index.html#L(\\d+)\\)`))?.[1]);
+    assert.ok(native[line - 1]?.includes(token), `${label} must link to its current source line`);
+  }
+});
+
+test('R003F rebased review: six valid-looking wrong prayer times cannot settle, pair or span the PNG', async () => {
+  const original = observed();
+  const times = Object.entries(require('../../tests/r0002-ordinary.json').timings).filter(([key]) => key !== 'Sunset');
+  const read = async (rows, point = cell) => {
+    const page = {evaluate: (callback, input) => vm.runInNewContext(`(${callback})(input)`, {input,
+      document: {fonts: {status: 'loaded'}, querySelector: selector => selector === '.c' ? {
+        classList: {contains: () => true}, style: {getPropertyValue: () => '0'},
+        querySelectorAll: () => rows.map(([key, textContent]) => ({dataset: {prayerKey: key},
+          querySelectorAll: () => [{textContent}]}))} : null},
+      window: {qaState: () => ({cache: {prayerLoaded: true, prayerStale: false, prayerDate: original.prayerDate}})} }),
+      clock: {setFixedTime: async () => {}}, mouse: {move: async () => {}},
+      goto: async () => ({ok: () => true, headerValue: async () => 'a'.repeat(64)})};
+    const context = await B.context({context: async () => ({context: {addInitScript: async () => {}}, newPage: async () => page})},
+      {dpr: 1}, {origin: 'http://127.0.0.1'}, '.', point.wx);
+    await B.open(context, {origin: 'http://127.0.0.1'}, point);
+    const state = await B.readState(page);
+    return {...original, ...Object.fromEntries(Object.entries(state).filter(([key]) => key.startsWith('prayer')))};
+  };
+  const correct = await read(times);
+  const wrong = await read(times.map(([key]) => [key, '23:59']));
+  assert.ok(B.sceneReady(correct, cell));
+  assert.deepEqual([B.sceneReady(wrong, cell), B.sameScene(correct, wrong),
+    B.captureAdmission(correct, wrong, null, 'refined', 'calendar', cell).stable,
+    B.captureAdmission(wrong, wrong, {settled: true, state: correct}, 'refined', 'calendar', cell).admitted],
+  [false, false, false, false]);
+  assert.deepEqual(JSON.parse(JSON.stringify(correct.prayerDisplay)), times);
+  const pm = {...cell, hash: cell.hash + '&time=12'};
+  const twelve = ['5:00 AM', '6:00 AM', '12:00 PM', '3:30 PM', '6:00 PM', '7:30 PM'];
+  assert.ok(B.sceneReady(await read(times.map(([key], i) => [key, twelve[i]]), pm), pm));
+  assert.equal(B.sceneReady(await read(times, pm), pm), false);
+});
+
+test('R003F rebased review: every planned opacity scope and repeat retains an unavailable measurement', () => {
+  const {summarize} = require('./r003f_report.cjs');
+  const point = S.PLANS['d-all'].find(c => c.f === 0.85 && c.wax === 1);
+  const img = card(1);
+  const runs = ['chromium', 'firefox', 'webkit'].flatMap(engine => [1, 2].flatMap(dpr => ['refined', 'initial'].map(tier =>
+    wrap(receipt(point, {engine, dpr, tier})))));
+  const opacity = () => summarize(runs).rows[0].opacityQualification;
+  assert.deepEqual([R.opacity(img, img, img, [])?.verdict, opacity().verdict, opacity().observations.length],
+    ['INCONCLUSIVE', 'INCONCLUSIVE', 24]);
+  runs[0].data.cells[0].captures[0].opacity = {verdict: 'PASS'};
+  runs[0].data.cells[0].captures.pop();
+  assert.equal(opacity().observations.length, 24);
+  assert.equal(opacity().observations.filter(s => s.nominal === 'PASS').length, 1);
+  assert.equal(opacity().observations.filter(s => s.nominal === 'INCONCLUSIVE').length, 23);
+});
+
+test('R003F rebased review: provisional and isolation-failed observations retain stop signals only', () => {
+  const {summarize} = require('./r003f_report.cjs');
+  const point = S.PLANS.ineligible[0];
+  const data = receipt(point, {plan: 'ineligible'});
+  data.cells[0].captures = [{arm: 'B0', file: 'B0-state.png', settled: true, inv1: {verdict: 'FAIL', seeded: false}}];
+  const cases = [
+    ['andon', data.network, 'FAIL', 'ADMISSIBLE'],
+    ['interrupted', undefined, 'INCOMPLETE', 'PROVISIONAL'],
+    ['isolation-failed', {ok: false, allowedOffLoopback: 1}, 'ISOLATION_FAILED', 'ISOLATION_FAILED']
+  ];
+  const results = cases.map(([disposition, network]) => summarize([wrap({...data, disposition, network})]));
+  assert.deepEqual(results.map(r => r.status), cases.map(([, , status]) => status));
+  for (const [i, result] of results.entries()) {
+    assert.deepEqual(result.invariantFindings.map(f => [f.verdict, f.stopSignal, f.evidence]), [['FAIL', true, cases[i][3]]]);
+  }
+});
+
+test('R003F rebased review: only current native bytes have current authored provenance', () => {
+  const adapter = require('../../tests/native-script-contract.js');
+  for (const [ref, profile, commit] of [
+    [baseCommit, 'retained-historical-native', baseCommit],
+    ['004339e4741a4478c49dc963489f4ad50f3cf20d', 'current-authored-native', 'candidate']
+  ]) {
+    const source = historicalSource(path.resolve(__dirname, '../..'), ref + ':src/native/index.html').join('\n');
+    const hash = require('./r003f_variants.cjs').sha;
+    const scripts = adapter.parseScripts(source);
+    const admitted = adapter.admitScripts(source, scripts, scripts.map(s => hash(s.body)), hash(source));
+    assert.equal(admitted.profile, profile);
+    assert.equal(admitted.provenance.commit, commit);
+  }
+});
+
+test('R003F rebased review: retired R0041 rebind cannot overwrite historical provenance', t => {
+  const dir = scratch(t), adapter = 'tests/native-script-contract.js', transport = 'tests/r0017-transport.cjs';
+  fs.mkdirSync(path.join(dir, 'src/native'), {recursive: true});
+  fs.mkdirSync(path.join(dir, 'tests'));
+  for (const file of [adapter, transport, 'index.html', 'src/native/index.html']) fs.copyFileSync(file, path.join(dir, file));
+  const before = fs.readFileSync(path.join(dir, adapter));
+  const result = spawnSync(process.execPath, [path.resolve('tools/qa/r0041/rebind-pins.cjs')], {cwd: dir, encoding: 'utf8'});
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /R0041 pins are retained history/);
+  assert.deepEqual(fs.readFileSync(path.join(dir, adapter)), before);
+  assert.deepEqual(fs.readFileSync(path.join(dir, transport)), fs.readFileSync(transport));
+});
+
+test('R003F rebased review: an interior skipped minute invalidates an otherwise complete blend', () => {
+  const {scoreRun} = require('./r003f_motion.cjs');
+  const frames = [-3, -1, 1, 4].map((altitude, i) => ({minute: 100 + i, altitude, litL: [10, 11, 13, 16][i],
+    stable: true, surface: {visibleSource: 'refined-terrain', quality: 'empirical-adaptive'}, profileMode: 'calendar',
+    light: {eligible: altitude > -2}, db2: {verdict: 'PASS'}}));
+  assert.equal(scoreRun(frames).complete, true);
+  const filename = require.resolve('./r003f_motion.cjs');
+  const stock = fs.readFileSync(filename, 'utf8');
+  const mutant = stock.replace('s.increment === 1', 's.increment >= 1');
+  assert.notEqual(mutant, stock);
+  const Module = require('node:module');
+  const copy = new Module(filename, module);
+  copy.filename = filename;
+  copy._compile(mutant, filename);
+  const dropped = frames.map((frame, i) => ({...frame, minute: [100, 101, 104, 105][i]}));
+  const requireCompletePopulation = score => assert.equal(score(dropped).numericComplete, false);
+  requireCompletePopulation(scoreRun);
+  assert.throws(() => requireCompletePopulation(copy.exports.scoreRun), {code: 'ERR_ASSERTION'});
+});
+
+test('R003F rebased review: registry dates the S1 merge and records one watchdog discovery', () => {
+  const doc = fs.readFileSync('IMPLICIT_STATES.md', 'utf8');
+  const s1 = doc.split('\n').find(line => line.startsWith('- **R002F-A2 slice S1:'));
+  assert.ok(s1.includes('004339e4') && s1.includes('Status: PROPOSED'));
+  const watchdog = doc.split('\n').filter(line => line.startsWith('- **PROPOSED (R0028 watchdogs).**'));
+  assert.equal(watchdog.length, 1);
+  assert.match(watchdog[0], /realm-local state survives interruption/);
 });

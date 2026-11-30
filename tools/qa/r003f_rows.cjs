@@ -125,7 +125,7 @@ function peakFootprints(values, width, height, mask, threshold) {
 }
 
 function opacity(img, ref, hidden, dark) {
-  if (!dark.length) return null;
+  if (!dark.length) return {verdict: 'INCONCLUSIVE', reason: 'opacity mask is empty'};
   const y = M.Yplane(img), refY = M.Yplane(ref), sky = hidden ? M.Yplane(hidden) : null;
   const ratio = values => {
     const samples = dark.map(p => values[p]), median = M.median(samples);
@@ -195,5 +195,15 @@ function invariant(state, admitted, cell, control, expected) {
 
 const stopFor = score => score?.verdict === 'FAIL' && !score.seeded;
 
+function lightObservation(capture, cell, file, arm = 'B0', control) {
+  return {arm, file, pixelSha256: capture.sha256, state: capture.state,
+    captureAdmitted: capture.admitted, settled: capture.admitted,
+    inv1: invariant(capture.state, capture.admitted, cell, control)};
+}
+
+function opacityStop(score) {
+  return score?.verdict === 'FAIL' && score.coincidentPeaks > 0 && !score.seeded;
+}
+
 module.exports = {verdict, literal, literalControls, skyControlPoints, skyControl, qualify, amended, opacity, light, db2,
-  inv1, invariant, stopFor};
+  inv1, invariant, stopFor, lightObservation, opacityStop};

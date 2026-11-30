@@ -22,6 +22,9 @@ const END="      layout:'config,first-paint,native,sky,moon-file,moon-host'}),"+
 const span=x=>{const s=x.indexOf(MARK),e=x.indexOf(END,s);if(s<0||e<0)throw Error('R0041 block bounds');return [s,e+END.length];};
 const [start,end]=span(c),block=c.slice(start,end);
 if(block.split('Object.freeze({').length!==3)throw Error('R0041 block must hold exactly two records');
+if(!block.includes("profile:'current-authored-native',kind:'current-authored-source',commit:'candidate'")||
+   !block.includes("profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'candidate'"))
+  throw Error('R0041 pins are retained history; rebind the current candidate records instead');
 const key=profile=>new RegExp(NL+"    '[0-9a-f]{64}'(:Object\\.freeze\\(\\{"+NL+"      profile:'"+profile+"')");
 const nextBlock=block.replace(key('current-authored-native'),NL+"    '"+authored+"'$1")
  .replace(key('retained-legacy-moon-structural-control'),NL+"    '"+legacy+"'$1")

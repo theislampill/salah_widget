@@ -49,7 +49,11 @@ HISTORY_INPUTS = {
                                              'moon/src/moon-initial.mjs', 'moon/src/moon-native.mjs',
                                              'moon/src/moon-worker.mjs', 'moon/src/surface_v5.mjs',
                                              'moon/tests/kernel.test.cjs', 'real-sky/native-composition.mjs',
-                                             'src/native/index.html')),
+                                             'src/native/index.html')) + (
+        '004339e4741a4478c49dc963489f4ad50f3cf20d:index.html',
+        '004339e4741a4478c49dc963489f4ad50f3cf20d:src/native/index.html',
+        'd1ced0a056464ad3bf0eadcdd37df6de9566936a:index.html',
+    ),
 }
 SCHEMA = 'salah-native-regressions/2'
 FIELDS = ('tests', 'pass', 'fail', 'cancelled', 'skipped', 'todo')

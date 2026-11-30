@@ -102,8 +102,10 @@ async function motion(C, site, a, dir) {
         } finally {
           await ref.page.close();
         }
-        if (reference.admitted) {
-          const newborn = S.g0Cell(at, reference.state);
+        const referenceLight = R.lightObservation(reference, at, arm + '-motion-REF.png', arm);
+        if (R.stopFor(referenceLight.inv1)) return {...result, stopped: [referenceLight]};
+        const newborn = reference.admitted ? S.g0Cell(at, reference.state) : null;
+        if (newborn) {
           const opened = await B.open(C, site, newborn);
           let g0;
           try {
@@ -112,6 +114,8 @@ async function motion(C, site, a, dir) {
           } finally {
             await opened.page.close();
           }
+          const companionLight = R.lightObservation(g0, newborn, arm + '-motion-G0.png', arm);
+          if (R.stopFor(companionLight.inv1)) return {...result, stopped: [companionLight]};
           if (g0.admitted && B.sameScene(reference.state, g0.state, {companion: true})) {
             const mask = M.masks(reference.img, reference.g, M.offsetG0(g0.img, g0.g));
             masks = mask.lit.map(p => [((p % reference.img.width) + 0.5 - reference.g.cx) / reference.g.R,

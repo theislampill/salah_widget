@@ -15,6 +15,10 @@ const S = require('./r003f_scenes.cjs');
 
 const repo = path.resolve(__dirname, '../..');
 const zone = 'America/New_York';
+const mainComparator = '004339e4741a4478c49dc963489f4ad50f3cf20d';
+const archiveEntries = ['index.html', 'config.js', 'real-sky', 'moon', 'tests/r0002-ordinary.json'];
+const prayerKeys = ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+const pageTimetables = new WeakMap();
 const fixtureTemperature = 18;
 const mime = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript',
   '.json': 'application/json', '.css': 'text/css', '.wasm': 'application/wasm', '.svg': 'image/svg+xml'};
@@ -43,9 +47,8 @@ function sourceDigest(entry) {
 
 function archive(commit, out) {
   assert.match(commit, /^[a-f0-9]{40}$/, '--commit requires a full local commit ID');
-  const entries = ['index.html', 'config.js', 'real-sky', 'moon', 'tests/r0002-ordinary.json'];
   const tar = path.join(out, 'tree.tar'), root = path.join(out, 'tree');
-  execFileSync('git', ['archive', '--format=tar', '--output=' + tar, commit, ...entries], {cwd: repo});
+  execFileSync('git', ['archive', '--format=tar', '--output=' + tar, commit, ...archiveEntries], {cwd: repo});
   fs.mkdirSync(root);
   execFileSync('python', ['-c',
     'import sys, tarfile; t=tarfile.open(sys.argv[1]); t.extractall(sys.argv[2], filter="data")', tar, root]);
@@ -54,9 +57,9 @@ function archive(commit, out) {
 
 // E(g) in this Phase 0 recipe uses the pinned main runtime, including its served assets.
 function mainRuntime(commit) {
-  const identity = ref => execFileSync('git', ['rev-parse', ...['index.html', 'config.js', 'real-sky', 'moon', 'tests/r0002-ordinary.json']
-    .map(entry => ref + ':' + entry)], {cwd: repo, encoding: 'utf8'});
-  return identity(commit) === identity('349b0e16be16f9aeb1796b0d06bdd31852f44fb9');
+  const identity = ref => execFileSync('git', ['rev-parse', ...archiveEntries.map(entry => ref + ':' + entry)],
+    {cwd: repo, encoding: 'utf8'});
+  return identity(commit) === identity(mainComparator);
 }
 
 async function serve(root) {
@@ -108,8 +111,7 @@ async function serve(root) {
     stockSha: V.sha(index), close: () => new Promise(resolve => server.close(resolve))};
 }
 
-function prayerFixture(root) {
-  const ordinary = JSON.parse(fs.readFileSync(path.join(root, 'tests/r0002-ordinary.json'), 'utf8'));
+function prayerFixture(ordinary) {
   return url => {
     if (url.origin !== 'https://api.aladhan.com') return null;
     const date = url.pathname.match(/^\/v1\/timings\/(\d{2})-(\d{2})-(\d{4})$/);
@@ -154,14 +156,19 @@ function installWeather({wx, zone, temperature}) {
 }
 
 async function context(session, args, site, root, wx, reducedMotion = 'reduce') {
+  const ordinary = JSON.parse(fs.readFileSync(path.join(root, 'tests/r0002-ordinary.json'), 'utf8'));
   const C = await session.context({viewport: {width: 420, height: 620}, deviceScaleFactor: args.dpr,
-    timezoneId: zone, locale: 'en-US', reducedMotion}, {origin: site.origin, fixture: prayerFixture(root)});
+    timezoneId: zone, locale: 'en-US', reducedMotion}, {origin: site.origin, fixture: prayerFixture(ordinary)});
   await C.context.addInitScript(installWeather, {wx, zone, temperature: fixtureTemperature});
-  return C;
+  return {...C, newPage: async () => {
+    const page = await C.newPage();
+    pageTimetables.set(page, ordinary.timings);
+    return page;
+  }};
 }
 
 async function readState(page, cloudGeometry = null) {
-  return page.evaluate(cloudGeometry => {
+  const state = await page.evaluate(cloudGeometry => {
     const card = document.querySelector('.c'), q = window.qaState?.(), mt = q?.moonTruth;
     const runtime = window.SalahMoonRuntime, obs = runtime?.observe?.()?.state;
     const sky = window.realSkyState?.(), displayed = sky?.displayed;
@@ -199,11 +206,13 @@ async function readState(page, cloudGeometry = null) {
     };
     const prayer = [...(card?.querySelectorAll('.times .p') ?? [])];
     const expected = new Set(['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha']);
-    const populated = prayer.length === expected.size && prayer.every(row => {
+    let populated = prayer.length === expected.size;
+    const prayerDisplay = prayer.map(row => {
       const times = row.querySelectorAll('.tm');
-      const displayed = times[0]?.textContent.trim();
-      return expected.delete(row.dataset.prayerKey) && times.length === 1 &&
-        /^(?:(?:[01]\d|2[0-3]):[0-5]\d|(?:[1-9]|1[0-2]):[0-5]\d (?:AM|PM))$/.test(displayed);
+      const displayed = times[0]?.textContent.trim() ?? null, key = row.dataset.prayerKey;
+      if (!expected.delete(key) || times.length !== 1 ||
+          !/^(?:(?:[01]\d|2[0-3]):[0-5]\d|(?:[1-9]|1[0-2]):[0-5]\d (?:AM|PM))$/.test(displayed)) populated = false;
+      return [key, displayed];
     });
     const modelNow = typeof model === 'function' ? model() : null;
     const physicalSun = window.SalahNativeSkyHost?.cloudLighting?.()?.sun?.altDeg;
@@ -212,7 +221,7 @@ async function readState(page, cloudGeometry = null) {
     for (let i = 0; i < href.length; i++) hash = (Math.imul(31, hash) + href.charCodeAt(i)) | 0;
     return {surface: mt?.surface ?? null, mode: mt?.displayMode ?? null, moonReady: card?.classList.contains('moon-ready'),
       composed: card?.classList.contains('real-sky-composed'), pending: card?.classList.contains('sky-pending'),
-      prayerRows: prayer.length, prayerReady: q?.cache?.prayerLoaded === true && q.cache.prayerStale === false &&
+      prayerRows: prayer.length, prayerDisplay, prayerReady: q?.cache?.prayerLoaded === true && q.cache.prayerStale === false &&
         populated,
       prayerDate: q?.cache?.prayerDate, className: card?.className,
       fonts: document.fonts.status, hrefHash: hash, hrefLength: href.length,
@@ -233,6 +242,7 @@ async function readState(page, cloudGeometry = null) {
         detailVisibility: visibility('.moon-detail-canvas'), groupVisibility: visibility('.moon'),
         photoVisibility: visibility('.mphoto'), skyVisibility: visibility('.real-sky-canvas')} : null};
   }, cloudGeometry);
+  return {...state, prayerFixture: pageTimetables.get(page) ?? null};
 }
 
 const profileMode = state => state.runtime?.scene?.profile?.mode;
@@ -251,6 +261,18 @@ function currentPaint(state) {
     read.light.reason === now.light.reason ? read : null;
 }
 
+function prayerMatches(state, format) {
+  if (state.prayerDisplay?.length !== prayerKeys.length) return false;
+  return prayerKeys.every((key, i) => {
+    const time = state.prayerFixture?.[key];
+    if (typeof time !== 'string' || !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)) return false;
+    const hour = Number(time.slice(0, 2));
+    const expected = format === '12' ? `${hour % 12 || 12}:${time.slice(3)} ${hour < 12 ? 'AM' : 'PM'}` : time;
+    const [actualKey, actualTime] = state.prayerDisplay[i];
+    return actualKey === key && actualTime === expected;
+  });
+}
+
 function sceneReady(state, cell, moving = false) {
   const paint = currentPaint(state);
   if (!paint || !state.prayerReady || !state.prayerDate || !Number.isFinite(state.clockMs) ||
@@ -267,6 +289,7 @@ function sceneReady(state, cell, moving = false) {
   const wx = state.weather, source = wx?.consumed, fixture = cell.wx;
   const sky = state.skyPublication;
   const params = new URLSearchParams(cell.hash?.slice(1));
+  if (!prayerMatches(state, params.get('time'))) return false;
   const lat = Number(params.get('lat')), lon = Number(params.get('lon'));
   if (!params.has('lat') || !params.has('lon') || params.get('tz') !== zone ||
       sky?.observer?.latDeg !== lat || sky.observer.lonDeg !== lon ||
@@ -305,7 +328,7 @@ function sceneKey(s, companion, moving = false) {
   const paint = currentPaint(s);
   if (!paint || !s.skyPublication?.identity || !Number.isFinite(s.nativeHourAngle)) return null;
   return JSON.stringify([stampKey(geometryKey(s)), paint.altitudeDeg, s.nativeHourAngle,
-    moving ? s.sunAltitude < -3 : s.sunAltitude, s.prayerDate,
+    moving ? s.sunAltitude < -3 : s.sunAltitude, s.prayerDate, s.prayerDisplay,
     s.weather?.consumed?.sourceValidAt, s.weather?.consumed?.retrievedAt, s.weather?.rawCode, s.cloud, s.humidity, s.visibility,
     skyKey(s), s.moon.waxing, ...(companion ? [] : [paint.phaseFraction])]);
 }
@@ -501,6 +524,6 @@ async function capture(page, dir, name, options = {}) {
   return {img, sha256, g, state: after, cloud: witness, ...admission};
 }
 
-module.exports = {archive, mainRuntime, serve, isolation, context, open, settle, ready, readState, currentPaint,
+module.exports = {archive, mainRuntime, mainComparator, serve, isolation, context, open, settle, ready, readState, currentPaint,
   sceneReady, sameScene, profileMode, captureAdmission, geometry, hitTest, skyAllow, cleanSkyAllow, capture,
   checkpoint, save, sourceDigest, zone};
