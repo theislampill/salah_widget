@@ -44,7 +44,7 @@ test('R0040 no interval rejects live selection but keeps the rain category in a 
   assert.equal(control.h.run('weatherDecision().lane'),'live');
   assert.equal(control.h.run('weatherDecision().rainRateMmH'),5,'positive control with the admitted 900 s interval');
 
-  const {h}=await F.scene({code:63,precipitation:1.25,mutate(_h,body){
+  const {h}=await F.scene({code:80,precipitation:1.25,mutate(_h,body){
     delete body.current.interval;
     delete body.hourly;
   }});
@@ -63,12 +63,13 @@ test('R0040 no interval rejects live selection but keeps the rain category in a 
   assert.equal(h.run('weatherDecision().lane'),'preview');
   assert.equal(h.run('!ADVANCING && selectedWeather()===weather'),true);
   const label=h.run('weatherHeader(weatherDecision(),true).label');
-  assert.match(label,/^SIM weather preview: rain\b/i);
+  assert.match(label,/^SIM weather preview: Showers\b/);
   assert.equal(h.run('wxClass(weatherDecision().appearanceCode)'),'rain');
   assert.equal(h.run('weatherDecision().model.quantity.value'),1.25);
   assert.equal(h.run('weatherDecision().model.quantity.averageRateMmH'),null);
   assert.equal(h.run('weatherDecision().rainRateMmH'),null,'held preview must publish no presentation rate');
   assert.doesNotMatch(label,/mm\/h/i,'held-preview header must publish no rate text');
+  assert.equal(h.run('weatherDecision().permissions.rain'),true,'held preview retains categorical rain permission');
   assert.equal(h.run('weatherDecision().visualPermissions.rain'),false);
   assert.equal(h.run('atmosphere(model()).rainOp'),0);
 
