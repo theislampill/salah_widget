@@ -59,11 +59,8 @@ function sampleWithFormerEngineDrift(edit, ...args) {
  `, ...args);
 }
 
-// Corrupt the trusted producer inside a fresh test process to keep the
-// pre-existing structural guards exercised. Production exposes no such hook.
-function sampleWithDerivedDrift(edit, ...args) {
- const anchor = 'const raster = await deriveRefinedRaster(g.job);';
- const replacement = `const raster = await (${edit})(await deriveRefinedRaster(g.job), g.job, deriveRefinedRaster);`;
+// Change a single diagnostic source site for one fresh CLI invocation.
+function sampleWithDiagnosticDrift(anchor, replacement, ...args) {
  return sampleCli(`
   import assert from 'node:assert/strict';
   import { registerHooks } from 'node:module';
@@ -71,11 +68,18 @@ function sampleWithDerivedDrift(edit, ...args) {
    const result = next(url, context);
    if (url !== ${JSON.stringify(diagnostic.href)}) return result;
    const source = String(result.source), anchor = ${JSON.stringify(anchor)};
-   assert.equal(source.split(anchor).length, 2, 'The raster derivation test anchor must occur once');
+   assert.equal(source.split(anchor).length, 2, 'The diagnostic test anchor must occur once');
    return { ...result, source: "import assert from 'node:assert/strict';\\n" +
     source.replace(anchor, () => ${JSON.stringify(replacement)}) };
   } });
  `, ...args);
+}
+
+// Corrupt the trusted producer while keeping the structural guards exercised.
+function sampleWithDerivedDrift(edit, ...args) {
+ const anchor = 'const raster = await deriveRefinedRaster(job);';
+ const replacement = `const raster = await (${edit})(await deriveRefinedRaster(job), job, deriveRefinedRaster);`;
+ return sampleWithDiagnosticDrift(anchor, replacement, ...args);
 }
 
 test('reference subtraction yields zero sampled RGB contrast for equal bytes', () => {
@@ -141,6 +145,27 @@ test('the rounded card excludes a brighter corner pixel from both maxima', () =>
  });
 });
 
+// R0022 exact-tree review at 86ba7136. These digests were calculated from
+// the product engine and encoders independently of the diagnostic receipt.
+const publicDigests = {
+ refined: {
+  skySha256: '4a917fd62e0566148dc87f565917c2edaffc2f8d109fb7a57aae08fa76e2a96b',
+  counterfactualSha256: '48d0da899f47df0604c5f24a9f04e1bc57b0c89c237cce16af9f86ca11413da9',
+ },
+ preview: {
+  skySha256: 'bd7bc343d9ad1b71c5cd726e3fa4b4750b36bd20305b9b99f71ef3bd8dc14ca4',
+  counterfactualSha256: '2110a3d74d07173562057196c8b2425df1e6bfbb23b072052475eceb1be5f6aa',
+ },
+};
+
+function assertPublicDigests(report) {
+ for (const [tier, digests] of Object.entries(publicDigests)) {
+  for (const [field, digest] of Object.entries(digests)) {
+   assert.equal(report.tiers[tier][field], digest, `${tier}.${field}`);
+  }
+ }
+}
+
 test('public scene agrees with the recorded logical coordinates and both tier contrasts', async () => {
  const report = await sampleScene(publicScene());
  assert.deepEqual([report.slot.x, report.slot.y], [268.1, 55]);
@@ -156,7 +181,22 @@ test('public scene agrees with the recorded logical coordinates and both tier co
   `refined exposure was ${report.tiers.refined.exposure}`);
  assert.equal(report.tiers.preview.matchesProductSkyBytes, true);
  assert.match(report.method.contrast, /zenith colour gains remain fixed at their full-scene values/);
+ assertPublicDigests(report);
 });
+
+for (const tier of ['refined', 'preview']) {
+ test(`public receipt assertions catch a full-sky digest in the ${tier} lunar-removed arm`, () => {
+  const result = sampleWithDiagnosticDrift('counterfactualSha256: sha256(removed)',
+   `counterfactualSha256: sha256(tier === '${tier}' ? full : removed)`);
+  assert.equal(result.status, 0, result.stderr);
+  const report = JSON.parse(result.stdout);
+  assert.equal(report.status, 'measured');
+  assert.throws(() => assertPublicDigests(report), {
+   code: 'ERR_ASSERTION', message: new RegExp(`^${tier}\\.counterfactualSha256\\b`),
+   actual: publicDigests[tier].skySha256, expected: publicDigests[tier].counterfactualSha256,
+  });
+ });
+}
 
 test('a projection behind the camera reports unavailable geometry without an RGB claim', async () => {
  const report = await sampleScene({ ...publicScene(), utc: '2026-11-30T14:40:00Z' });
@@ -274,7 +314,7 @@ test('receipt observer and digests bind to the job that produced the measured sk
  const requested = { ...publicScene(), utc: brighterTwilight, lat: 25, lon: 39.9 };
  const pending = sampleScene(requested);
  const original = { ...requested };
- Object.assign(requested, publicScene());
+ Object.assign(requested, publicScene(), { zone: 'UTC' });
  const report = await pending;
  assert.equal(report.status, 'measured');
  assert.deepEqual(report.observer, original);
@@ -291,6 +331,26 @@ test('receipt observer and digests bind to the job that produced the measured sk
  assert.equal(report.tiers.preview.skySha256, hash(encodeNativeFrame(raster.skyBackgroundLinear, raster.effectiveExposure)));
  assert.match(report.tiers.refined.skySha256, /^[0-9a-f]{64}$/);
  assert.notEqual(report.tiers.refined.skySha256, report.tiers.preview.skySha256);
+ requested.zone = 'America/New_York';
+ assert.equal(report.observer.zone, original.zone);
+});
+
+test('a caller-owned mutable zone is refused before it can enter a measured receipt', async () => {
+ const zone = { name: 'UTC' };
+ const pending = sampleScene({ ...publicScene(), zone });
+ zone.name = 'Asia/Riyadh';
+ await assert.rejects(pending, { name: 'TypeError', message: /time zone.*primitive string/i });
+});
+
+test('a supplied zone string must be supported by the runtime', async () => {
+ await assert.rejects(sampleScene({ ...publicScene(), zone: 'Bogus/Station' }), RangeError);
+});
+
+test('the zone remains optional for a UTC scene', async () => {
+ const { lat, lon } = publicScene();
+ const report = await sampleScene({ lat, lon, utc: '2026-11-30T14:40:00Z' });
+ assert.equal(report.status, 'behind-camera');
+ assert.equal(report.observer.zone, undefined);
 });
 
 test('brighter twilight measures the intact unprepared worker sky', async () => {

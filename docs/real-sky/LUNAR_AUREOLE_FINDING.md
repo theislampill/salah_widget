@@ -29,7 +29,9 @@ raster locally using the product's registered diffuse asset admission, catalogue
 projection, physical renderer and lunar display mapping. It derives the preview
 from the same job using the product's preview sampler and display mapping. The
 measurement interface rejects supplied sky, lunar or atmosphere fields and
-additional arguments. Each `r0022-lunar-aureole/2` measurement carries SHA-256
+additional arguments. An optional API `zone` must be a primitive string the
+runtime supports. The sample captures it before rendering. Each
+`r0022-lunar-aureole/2` measurement carries SHA-256
 digests of the normalized atmosphere parameters (UTF-8 JSON in product field
 order) and each tier's full and lunar-removed encoded RGBA bytes.
 

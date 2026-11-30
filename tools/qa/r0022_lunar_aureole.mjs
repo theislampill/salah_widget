@@ -260,6 +260,10 @@ export async function sampleScene(scene, ...extra) {
      !Number.isFinite(utcMs) || new Date(utcMs).toISOString().replace('.000Z', 'Z') !== utc.replace('.000Z', 'Z')) {
   throw new RangeError('Use a valid UTC instant such as 2026-11-30T02:40:00Z');
  }
+ if (zone !== undefined) {
+  if (typeof zone !== 'string') throw new TypeError('Time zone must be a primitive string');
+  new Intl.DateTimeFormat('en', { timeZone: zone });
+ }
  const g = geometry(snapshotFor({ lat, lon, zone, context }, utcMs));
  const { sun, moon } = g.state;
  const status = projectionStatus(g);
@@ -271,15 +275,17 @@ export async function sampleScene(scene, ...extra) {
   sunAltDeg: sun.altDeg, moonAltDeg: moon.altDeg, moonFraction: moon.illuminatedFraction,
   slot: g.slot, physical: g.physical, separationPx: g.separationPx, tiers: null };
  if (status !== 'measured') return report;
- options.atmosphere = resolveSkyInputs(jobObserver, options.atmosphere).atmosphere;
- const raster = await deriveRefinedRaster(g.job);
- const refinedSky = refinedFields(raster, g.job, sun.altDeg);
+ const atmosphere = resolveSkyInputs(jobObserver, options.atmosphere).atmosphere;
+ const job = Object.freeze({ ...g.job, observer: Object.freeze(jobObserver),
+  options: Object.freeze({ ...options, atmosphere }) });
+ const raster = await deriveRefinedRaster(job);
+ const refinedSky = refinedFields(raster, job, sun.altDeg);
  const previewRaster = renderNativeBackgroundPreview(g.snapshot).raster;
  const previewBytes = encodeNativeFrame(previewRaster.skyBackgroundLinear, previewRaster.effectiveExposure);
- report.atmosphereSha256 = sha256(JSON.stringify(options.atmosphere));
+ report.atmosphereSha256 = sha256(JSON.stringify(atmosphere));
  report.tiers = {};
  for (const tier of ['refined', 'preview']) {
-  const { full, removed, workerPrepared, ...metadata } = atmospherePair(g, tier, tier === 'refined' ? refinedSky : null);
+  const { full, removed, workerPrepared, ...metadata } = atmospherePair({ ...g, job }, tier, tier === 'refined' ? refinedSky : null);
   report.tiers[tier] = { ...metadata, skySha256: sha256(full), counterfactualSha256: sha256(removed),
    ...measureContrast(full, removed, g) };
   if (tier === 'preview') report.tiers[tier].matchesProductSkyBytes = Buffer.from(full).equals(Buffer.from(previewBytes));
