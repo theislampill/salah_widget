@@ -445,7 +445,8 @@ def resolve(arg, out):
 def population_specs(manifest, out):
     specs = []
     for entry in manifest.get('commands', []):
-        options = {key: entry[key] for key in ('env', 'timeout', 'expectedCases', 'resultsDir') if key in entry}
+        options = {key: entry[key] for key in ('env', 'timeout', 'expectedCases', 'resultsDir',
+                                             'rowInventory', 'outOfPopulationCases') if key in entry}
         if 'resultsDir' in options:
             options['resultsDir'] = resolve(options['resultsDir'], out)
         argv = tuple(resolve(arg, out) for arg in entry['argv'])
@@ -701,7 +702,7 @@ def classify_extended(text, protocol, options):
 
 
 def extract_cases(text, output):
-    """Per-case identities for the R0017 protocols; used only by the ledger adjudication."""
+    """Per-case identities for the R0017 protocols."""
     if output.get('cases') is not None:
         return output['cases']
     cases = []
@@ -739,6 +740,69 @@ def extract_cases(text, output):
         name, _, why = line.split(' ', 1)[1].partition(' — ')
         cases.append({'name': name.strip(), 'state': 'not-executed', 'message': why.strip()})
     return cases
+
+
+def reconcile_row_population(root, spec, text, output):
+    """Check an opted-in instrument's literal row registrations against terminal TAP."""
+    _, argv, inputs, _, _, options = spec
+    path = options.get('rowInventory')
+    if (not isinstance(path, str) or not re.fullmatch(r'tests/[\w-]+\.cjs', path)
+            or path not in argv or path not in inputs):
+        raise ValueError('rowInventory must name a tests/*.cjs instrument bound in argv and inputs')
+    declared = options.get('outOfPopulationCases')
+    if not isinstance(declared, list):
+        raise ValueError('rowInventory requires an outOfPopulationCases list')
+    omitted = set()
+    for case in declared:
+        if (not isinstance(case, dict) or set(case) != {'row', 'reason', 'owner', 'phase'}
+                or any(not isinstance(value, str) or not value.strip() for value in case.values())):
+            raise ValueError('outOfPopulationCases requires nonempty row, reason, owner and phase strings')
+        if case['row'] in omitted:
+            raise ValueError('duplicate out-of-population row ' + case['row'])
+        omitted.add(case['row'])
+
+    # The actual registrations are the inventory. No second list of source rows can drift.
+    registrations = {}
+    for line in (root / path).read_text(encoding='utf-8').splitlines():
+        if not re.search(r'(?<![\w.])(?:test|later)\s*(?:\(|\.\w+\s*\()', line):
+            continue
+        match = re.match(r"^(?:test|later)\('(([A-Z][A-Z0-9]*-D\d+) [^'\\]+)',", line)
+        if not match:
+            raise ValueError('expected a literal row registration in ' + path)
+        name, row = match.groups()
+        if row in registrations.values():
+            raise ValueError('duplicate instrument row ' + row)
+        registrations[name] = row
+    inventory = set(registrations.values())
+    missing = omitted - inventory
+    if missing:
+        raise ValueError('declared row ' + ', '.join(sorted(missing)) + ' is absent from instrument')
+    if not registrations:
+        raise ValueError('no literal row registrations in ' + path)
+
+    if output['reason'] != 'complete TAP terminal':
+        if output['status'] == 'PASS':
+            raise ValueError('rowInventory requires a complete TAP terminal')
+        return None
+    if output['counts']['cancelled']:
+        return None  # The terminal cannot prove execution of cancelled cases.
+    reported = set()
+    executed = set()
+    for case in extract_cases(text, output):
+        row = registrations.get(case['name'])
+        if row is None:
+            raise ValueError('TAP case absent from instrument inventory: ' + case['name'])
+        if row in reported:
+            raise ValueError('duplicate TAP row ' + row)
+        if row in omitted:
+            raise ValueError('reported out-of-population row ' + row)
+        reported.add(row)
+        if case['state'] != 'not-executed':
+            executed.add(row)
+    absent = inventory - executed - omitted
+    if absent:
+        raise ValueError('undeclared row ' + ', '.join(sorted(absent)) + ' absent from executed TAP')
+    return declared
 
 
 def adjudicate(row, out, entries, capabilities):
@@ -794,8 +858,8 @@ def adjudicate(row, out, entries, capabilities):
             report['unexpectedPass'].append(entry['id'])
         elif not group:
             report['notExecuted'].append(entry['id'])
-    if not applicable:
-        return row  # Without entries the R0017 verdict stands; failures are listed above.
+    if not applicable or row.get('rowPopulationError'):
+        return row  # The ledger cannot override a row-population contract failure.
     if report['unexpectedFail'] or report['unexpectedPass'] or report['notExecuted']:
         row['status'] = 'FAIL'
         row['reason'] = 'ledger: unexpected failure, unexpected pass or absent ledgered case'
@@ -894,6 +958,16 @@ def execute_command(root, out, spec, timeout, stop_reason=None):
         if row['caseExclusions'] and row['status'] == 'PASS':
             row['status'] = 'INCOMPLETE'
             row['reason'] = 'selected observations remain unexecuted; see caseExclusions'
+        if (row['execution']['state'] == 'exited' and row['setup']['status'] == 'READY'
+                and ('rowInventory' in options or 'outOfPopulationCases' in options)):
+            try:
+                omitted = reconcile_row_population(root, spec, text, output)
+            except (ValueError, OSError) as error:
+                row.update(status='FAIL', reason=str(error), rowPopulationError=str(error))
+            else:
+                if omitted is not None:
+                    row['outOfPopulationCases'] = omitted
+                    row['outOfPopulationCount'] = len(omitted)
     if not log.exists():
         log.write_text(row['reason'] + '\n', encoding='utf-8')
     if 'output' not in row:

@@ -8,6 +8,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {scene} = require('./weather-renewal-fixture.cjs');
 
+// R0028 rowInventory reads the column-zero literal test/later registrations below.
 const later = process.argv.includes('--phase1') ? () => {} : test;
 const root = path.join(__dirname, '..');
 const source = fs.readFileSync(path.join(root, 'src/native/index.html'), 'utf8');

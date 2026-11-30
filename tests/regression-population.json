@@ -85,8 +85,29 @@
    "name": "r0040-phase1-rain",
    "argv": ["node", "--test-reporter=tap", "tests/r0040-rain-red.cjs", "--phase1"],
    "protocol": "auto",
-   "inputs": ["src/native/index.html", "docs/state-contracts/R0040.md"],
-   "covers": ["tests/r0040-rain-red.cjs"]
+   "inputs": ["src/native/index.html", "docs/state-contracts/R0040.md", "tests/r0040-rain-red.cjs"],
+   "covers": ["tests/r0040-rain-red.cjs"],
+   "rowInventory": "tests/r0040-rain-red.cjs",
+   "outOfPopulationCases": [
+    {
+     "row": "R40-D1",
+     "reason": "Phase 3 fixed spawn-column probe is red by design pending gates G-1, G-7 and G-9.",
+     "owner": "R0040",
+     "phase": "3"
+    },
+    {
+     "row": "R40-D2",
+     "reason": "Phase 3 rate-dependent geometry probe is red by design pending gates G-1, G-7 and G-9.",
+     "owner": "R0040",
+     "phase": "3"
+    },
+    {
+     "row": "R40-D12",
+     "reason": "Sun radiometry and transmittance ownership is outside R0040.",
+     "owner": "Sun work order",
+     "phase": "unassigned"
+    }
+   ]
   },
   {
    "name": "native-test-glob-mjs",
