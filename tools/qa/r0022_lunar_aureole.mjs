@@ -1,22 +1,30 @@
 // Offline R0022 diagnostic. It reports the two placements and a whole-lunar
 // atmosphere counterfactual. It has no acceptance threshold for the product.
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { runInNewContext } from 'node:vm';
 import { nativeJob } from '../../real-sky/native-contract.mjs';
 import { encodeNativeFrame } from '../../real-sky/native-encoding.mjs';
-import { NativeSkyEngine } from '../../real-sky/native-engine.mjs';
 import { encodeNativeDisplay } from '../../real-sky/native-host.mjs';
-import { nativeAtmosphereFields, nativeSkyPresentation, renderNativeBackgroundPreview } from '../../real-sky/native-preview.mjs';
+import { nativeAtmosphereFields, nativeLunarNightPresentation, nativeSkyPresentation, renderNativeBackgroundPreview } from '../../real-sky/native-preview.mjs';
+import { DiffuseAssetStore } from '../../real-sky/core/src/diffuse-assets.mjs';
+import { DIFFUSE_MANIFEST_SHA256 } from '../../real-sky/core/src/diffuse-manifest-pin.mjs';
+import { renderPhysicalSky, resolveSkyInputs } from '../../real-sky/core/src/physical-sky-renderer.mjs';
 import { projectPerspective } from '../../real-sky/core/src/projection.mjs';
+import { projectCatalogue } from '../../real-sky/core/src/scene.mjs';
 import { physicalSkyState } from '../../real-sky/core/src/sky-state.mjs';
 
-const CAMERA = Object.freeze({ azDeg: 180, altDeg: 45, fovYDeg: 90, rollDeg: 0 });
-const CLEAR = Object.freeze({ vis: 20_000, temp: 72, cloud: 0, code: 0, src: 'sim' });
+const SCENARIO = Object.freeze({
+ heightM: 0, generation: 1, sceneIdentity: 'r0022-lunar-aureole', units: 'f', lp: 0, reducedMotion: false, timeScale: 0,
+ camera: Object.freeze({ azDeg: 180, altDeg: 45, fovYDeg: 90, rollDeg: 0 }),
+ weather: Object.freeze({ vis: 20_000, temp: 72, cloud: 0, code: 0, src: 'sim' }),
+});
 const SEARCH_RADIUS = 12;
 const LIMB_GUARD = 2;
 const readRepo = path => readFileSync(new URL('../../' + path, import.meta.url), 'utf8');
+const sha256 = value => createHash('sha256').update(value).digest('hex');
 
 // Evaluate the authored calculation, including the exact SVG transform
 // rounding, without instantiating the widget or duplicating its ephemeris.
@@ -72,13 +80,14 @@ function insideCard(x, y, { width, height, cornerRadiusPx: r }) {
   Math.hypot(Math.max(0, r - x, x - width + r), Math.max(0, r - y, y - height + r)) <= r;
 }
 
-function geometry(scene, utcMs) {
- const snapshot = { utcMs, lat: scene.lat, lon: scene.lon, tz: scene.zone,
-  heightM: 0, generation: 1, sceneIdentity: 'r0022-lunar-aureole', camera: CAMERA,
-  weather: CLEAR, units: 'f', lp: 0, reducedMotion: false, timeScale: 0 };
+function snapshotFor({ lat, lon, zone, context }, utcMs) {
+ return Object.freeze({ ...SCENARIO, utcMs, lat, lon, tz: zone, context: structuredClone(context) });
+}
+
+function geometry(snapshot) {
  const job = nativeJob(snapshot, true);
  const state = physicalSkyState(job.observer);
- const native = lunarSnapshot(new Date(utcMs), scene.lat, scene.lon, {});
+ const native = lunarSnapshot(new Date(job.observer.utcMs), job.observer.latDeg, job.observer.lonDeg, {});
  const transform = /^translate\(([-\d.]+) ([-\d.]+)\) scale\(([\d.]+)\)$/.exec(native.transform);
  if (!native.valid || !transform) throw new Error('Native lunar snapshot has no recognized finite transform');
  const [x, y, scale] = transform.slice(1).map(Number);
@@ -108,19 +117,16 @@ export function measureContrast(full, removed, { frame, physical, slot }) {
  return { peak, outsideSlot };
 }
 
-function atmospherePair({ job, state, frame }, mode, worker) {
- const { view, atmosphere: assumedAtmosphere, diffuse, nominalExposure, backgroundStepCss } = job.options;
+function atmospherePair({ job, state, frame }, mode, refinedSky) {
+ const { view, atmosphere, diffuse, nominalExposure, backgroundStepCss } = job.options;
  const grid = mode === 'preview' ? [24, 40] : [Math.ceil(frame.width / backgroundStepCss), Math.ceil(frame.height / backgroundStepCss)];
- const refinedSample = mode === 'refined';
- const atmosphere = refinedSample ? worker.raster.atmosphere : assumedAtmosphere;
- const prepared = refinedSample && worker.prepared;
- const fields = prepared ? worker.raster : nativeAtmosphereFields(state, atmosphere, view, diffuse.residualNight, ...grid);
- const raw = refinedSample ? worker.raw : fields.background;
- const exposure = refinedSample ? worker.raster.effectiveExposure : nominalExposure / (1 + nominalExposure * fields.mean / 0.5);
+ const prepared = refinedSky?.prepared ?? false;
+ const fields = prepared ? refinedSky.raster : nativeAtmosphereFields(state, atmosphere, view, diffuse.residualNight, ...grid);
+ const raw = refinedSky?.raw ?? fields.background;
+ const exposure = refinedSky?.raster.effectiveExposure ?? nominalExposure / (1 + nominalExposure * fields.mean / 0.5);
  const { lunarBackgroundLinear, solarBackgroundLinear, solarAerosolLinear, twilightDisplay } = fields;
- // Prepared fields are checked in workerRaster. In the unprepared path,
- // check the raw sky and modeled share even at zero H1 display weight.
- if (refinedSample && !prepared) {
+ // Verify agreement between the authored samplers, including at zero H1 weight.
+ if (refinedSky && !prepared) {
   for (let i = 0; i < raw.length; i++) {
    if (!Number.isFinite(raw[i]) || raw[i] < 0) {
     throw new Error('Refined sky unavailable: invalid worker raw sky values');
@@ -144,7 +150,7 @@ function atmospherePair({ job, state, frame }, mode, worker) {
   atmosphere, nominalExposure, effectiveExposure: exposure, solarBackgroundLinear, solarAerosolLinear, twilightDisplay,
   lunarBackgroundLinear: lunar,
  }, view, { x: 20, y: 40 + 176 * (1 - Math.min(1, Math.max(0, state.sun.altDeg / 40))) });
- const full = prepared ? worker.raster : display(raw, lunarBackgroundLinear);
+ const full = prepared ? refinedSky.raster : display(raw, lunarBackgroundLinear);
  // Hold the original numeric exposure, raw non-lunar inputs and full-scene
  // twilight zenith gains. The twilight mapper recomputes its meter and shoulder per arm.
  const removed = display(Float64Array.from(raw, (value, i) => Math.max(0, value - lunarBackgroundLinear[i])), null);
@@ -154,79 +160,87 @@ function atmospherePair({ job, state, frame }, mode, worker) {
    removed: removed.displayPresentation?.displayExposure ?? null } };
 }
 
-async function workerRaster(job, sunAltDeg) {
- const data = path => readRepo('vendor/real-sky/data/' + path);
- const tier = String(job.tier);
- const engine = new NativeSkyEngine({
-  catalogueText: data('bright-stars.json'),
-  manifestText: data('registered-starlight/runtime-manifest.json'),
-  assetTexts: { [tier]: data(`registered-starlight/V-nside${tier}.json`) },
- });
+// Use the product's asset admission, projection, renderer and lunar mapper
+// directly. No worker frame or its atmosphere crosses the diagnostic boundary.
+async function deriveRefinedRaster(job) {
+ const data = path => readRepo('vendor/real-sky/' + path);
+ const store = new DiffuseAssetStore(data('data/registered-starlight/runtime-manifest.json'),
+  DIFFUSE_MANIFEST_SHA256, data('data/bright-stars.json'));
  try {
-  const result = await engine.render(job);
-  const asset = result.diffuseAsset;
-  if (asset?.mode !== 'registered' || asset.status !== 'ready' || asset.tier !== tier) {
-   throw new Error(`Refined sky unavailable: ${asset?.error ?? `requested diffuse tier ${tier} was not admitted`}`);
+  const tier = String(job.tier);
+  const asset = await store.load(tier, data);
+  if (asset.status !== 'ready' || asset.tier !== tier) {
+   throw new Error(`Refined sky unavailable: ${asset.error ?? `requested diffuse tier ${tier} was not admitted`}`);
   }
-  const { raster } = result;
-  if (result.status !== 'ready' || !raster) throw new Error('Refined sky unavailable: ' + result.error);
-  const { width, height } = job.options.view;
-  if (!Number.isFinite(raster.effectiveExposure) || raster.effectiveExposure <= 0) {
-   throw new Error('Refined sky unavailable: invalid worker effectiveExposure');
-  }
-  if (raster.width !== width || raster.height !== height) throw new Error('Refined sky unavailable: invalid worker raster dimensions');
-  if (raster.atmosphere?.__cp6Atmosphere !== true) throw new Error('Refined sky unavailable: invalid worker atmosphere');
-  if (raster.physicalState?.sun?.altDeg !== sunAltDeg) throw new Error('Refined sky unavailable: invalid worker solar altitude');
-  const requireSkyField = name => {
-   const field = raster[name];
-   if (!(field instanceof Float64Array) || field.length !== width * height * 3) {
-    throw new Error(`Refined sky unavailable: invalid worker ${name}`);
-   }
-   return field;
-  };
-  // Match the native host's deep-night admission. The fused worker keeps the
-  // unmodified sky field in place when no pixel needs the lunar shoulder.
-  const prepared = sunAltDeg < -20;
-  if (prepared && raster.nativeLunarDisplayPrepared !== true) {
-   throw new Error('Refined sky unavailable: missing worker lunar display');
-  }
-  const sky = requireSkyField('skyBackgroundLinear');
-  let raw = sky;
-  if (prepared) {
-   const lunar = requireSkyField('lunarBackgroundLinear');
-   if (raster.physicalSkyBackgroundLinear || raster.lunarDisplayPresentation || raster.lunarNightDisplayLinear) {
-    raw = requireSkyField('physicalSkyBackgroundLinear');
-   }
-   // Reapply the producer's solar-zero mapping to the proposed original. It
-   // validates the lunar share and derives the knee crossing from the fields.
-   // Also check raw values for the all-zero lunar case, which skips the mapper's checks.
-   if (!raw.every(value => Number.isFinite(value) && value >= 0)) {
-    throw new Error('Refined sky unavailable: invalid worker raw sky values');
-   }
-   const expected = nativeSkyPresentation({
-    linear: raw, skyBackgroundLinear: raw, lunarBackgroundLinear: lunar,
-    effectiveExposure: raster.effectiveExposure, physicalState: raster.physicalState,
-   }, job.options.view);
-   const overlapsDisplay = raw.buffer === sky.buffer &&
-    raw.byteOffset < sky.byteOffset + sky.byteLength && sky.byteOffset < raw.byteOffset + raw.byteLength;
-   if (expected.lunarDisplayPresentation && overlapsDisplay) {
-    throw new Error('Refined sky unavailable: worker lunar shoulder requires a separate original sky');
-   }
-   if (!sky.every((value, i) => value === expected.skyBackgroundLinear[i])) {
-    throw new Error('Refined sky unavailable: worker lunar display disagrees with original sky');
-   }
-  }
-  return { raster, raw, prepared };
+  const { view, diffuse, backgroundStepCss } = job.options;
+  const { observer, atmosphere } = resolveSkyInputs(job.observer, job.options.atmosphere);
+  const sources = projectCatalogue(asset.binding.catalogue, observer, direction => projectPerspective(direction, view));
+  const raw = renderPhysicalSky(sources, { ...job.options, observer, atmosphere, diffuse: { ...diffuse, binding: asset.binding } });
+  if (raw.physicalState.sun.altDeg >= -20) return raw;
+  const prepared = nativeLunarNightPresentation(raw, view, diffuse.residualNight,
+   Math.ceil(view.width / backgroundStepCss), Math.ceil(view.height / backgroundStepCss));
+  return { ...prepared, nativeLunarDisplayPrepared: true };
  } finally {
-  engine.dispose();
+  store.dispose();
  }
 }
 
-const method = {
- camera: CAMERA, heightM: 0, weather: { visibilityM: CLEAR.vis, temperatureF: CLEAR.temp, sky: 'clear' },
- localLight: 0, searchRadiusPx: SEARCH_RADIUS, limbGuardPx: LIMB_GUARD,
- contrast: 'Maximum positive RGB code delta within the search circle, with a separate maximum outside the modeled slot limb plus guard. The pair subtracts the whole lunar sky term from the raw raster. Twilight zenith colour gains remain fixed at their full-scene values. The twilight mapper re-evaluates its meter and shoulder per arm.',
-};
+function refinedFields(raster, job, sunAltDeg) {
+ const { width, height } = job.options.view;
+ if (!Number.isFinite(raster.effectiveExposure) || raster.effectiveExposure <= 0) {
+  throw new Error('Refined sky unavailable: invalid worker effectiveExposure');
+ }
+ if (raster.width !== width || raster.height !== height) throw new Error('Refined sky unavailable: invalid worker raster dimensions');
+ if (raster.atmosphere?.__cp6Atmosphere !== true) throw new Error('Refined sky unavailable: invalid worker atmosphere');
+ if (raster.physicalState?.sun?.altDeg !== sunAltDeg) throw new Error('Refined sky unavailable: invalid worker solar altitude');
+ const requireSkyField = name => {
+  const field = raster[name];
+  if (!(field instanceof Float64Array) || field.length !== width * height * 3) {
+   throw new Error(`Refined sky unavailable: invalid worker ${name}`);
+  }
+  return field;
+ };
+ // Match the native host's deep-night admission. The fused worker keeps the
+ // unmodified sky field in place when no pixel needs the lunar shoulder.
+ const prepared = sunAltDeg < -20;
+ if (prepared && raster.nativeLunarDisplayPrepared !== true) {
+  throw new Error('Refined sky unavailable: missing worker lunar display');
+ }
+ const sky = requireSkyField('skyBackgroundLinear');
+ let raw = sky;
+ if (prepared) {
+  const lunar = requireSkyField('lunarBackgroundLinear');
+  if (raster.physicalSkyBackgroundLinear || raster.lunarDisplayPresentation || raster.lunarNightDisplayLinear) {
+   raw = requireSkyField('physicalSkyBackgroundLinear');
+  }
+  // Reapply the producer's solar-zero mapping to the proposed original. It
+  // validates the lunar share and derives the knee crossing from the fields.
+  // Also check raw values for the all-zero lunar case, which skips the mapper's checks.
+  if (!raw.every(value => Number.isFinite(value) && value >= 0)) {
+   throw new Error('Refined sky unavailable: invalid worker raw sky values');
+  }
+  const expected = nativeSkyPresentation({
+   linear: raw, skyBackgroundLinear: raw, lunarBackgroundLinear: lunar,
+   effectiveExposure: raster.effectiveExposure, physicalState: raster.physicalState,
+  }, job.options.view);
+  const overlapsDisplay = raw.buffer === sky.buffer &&
+   raw.byteOffset < sky.byteOffset + sky.byteLength && sky.byteOffset < raw.byteOffset + raw.byteLength;
+  if (expected.lunarDisplayPresentation && overlapsDisplay) {
+   throw new Error('Refined sky unavailable: worker lunar shoulder requires a separate original sky');
+  }
+  if (!sky.every((value, i) => value === expected.skyBackgroundLinear[i])) {
+   throw new Error('Refined sky unavailable: worker lunar display disagrees with original sky');
+  }
+ }
+ return { raster, raw, prepared };
+}
+
+function methodFor({ camera, heightM, weather, lp }) {
+ return { camera: { ...camera }, heightM, weather: { visibilityM: weather.vis, temperatureF: weather.temp, sky: 'clear' },
+  localLight: lp, searchRadiusPx: SEARCH_RADIUS, limbGuardPx: LIMB_GUARD,
+  contrast: 'Maximum positive RGB code delta within the search circle, with a separate maximum outside the modeled slot limb plus guard. The pair subtracts the whole lunar sky term from the raw raster. Twilight zenith colour gains remain fixed at their full-scene values. The twilight mapper re-evaluates its meter and shoulder per arm.',
+ };
+}
 
 function projectionStatus(g) {
  if (!g.physical) return 'behind-camera';
@@ -235,27 +249,39 @@ function projectionStatus(g) {
  return 'measured';
 }
 
-export async function sampleScene(scene) {
- const utcMs = Date.parse(scene.utc);
- if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(scene.utc) ||
-     !Number.isFinite(utcMs) || new Date(utcMs).toISOString().replace('.000Z', 'Z') !== scene.utc.replace('.000Z', 'Z')) {
+export async function sampleScene(scene, ...extra) {
+ if (extra.length || !scene || typeof scene !== 'object') throw new TypeError('Expected one scene request');
+ for (const key of Reflect.ownKeys(scene)) {
+  if (!['utc', 'lat', 'lon', 'zone', 'context'].includes(key)) throw new TypeError(`Unknown scene field: ${String(key)}`);
+ }
+ const { utc, lat, lon, zone, context } = scene;
+ const utcMs = Date.parse(utc);
+ if (typeof utc !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(utc) ||
+     !Number.isFinite(utcMs) || new Date(utcMs).toISOString().replace('.000Z', 'Z') !== utc.replace('.000Z', 'Z')) {
   throw new RangeError('Use a valid UTC instant such as 2026-11-30T02:40:00Z');
  }
- const g = geometry(scene, utcMs);
+ const g = geometry(snapshotFor({ lat, lon, zone, context }, utcMs));
  const { sun, moon } = g.state;
  const status = projectionStatus(g);
- const report = { schema: 'r0022-lunar-aureole/1', observer: structuredClone(scene), method: structuredClone(method),
+ const { observer: jobObserver, options } = g.job;
+ const observer = { utc: date(jobObserver.utcMs).replace('.000Z', 'Z'), lat: jobObserver.latDeg, lon: jobObserver.lonDeg,
+  zone: g.snapshot.tz, ...(g.snapshot.context === undefined ? {} : { context: g.snapshot.context }) };
+ const report = { schema: 'r0022-lunar-aureole/2', observer, method: methodFor(g.snapshot),
   frame: g.frame, status,
   sunAltDeg: sun.altDeg, moonAltDeg: moon.altDeg, moonFraction: moon.illuminatedFraction,
   slot: g.slot, physical: g.physical, separationPx: g.separationPx, tiers: null };
  if (status !== 'measured') return report;
- const worker = await workerRaster(g.job, sun.altDeg);
+ options.atmosphere = resolveSkyInputs(jobObserver, options.atmosphere).atmosphere;
+ const raster = await deriveRefinedRaster(g.job);
+ const refinedSky = refinedFields(raster, g.job, sun.altDeg);
  const previewRaster = renderNativeBackgroundPreview(g.snapshot).raster;
  const previewBytes = encodeNativeFrame(previewRaster.skyBackgroundLinear, previewRaster.effectiveExposure);
+ report.atmosphereSha256 = sha256(JSON.stringify(options.atmosphere));
  report.tiers = {};
  for (const tier of ['refined', 'preview']) {
-  const { full, removed, workerPrepared, ...metadata } = atmospherePair(g, tier, tier === 'refined' ? worker : null);
-  report.tiers[tier] = { ...metadata, ...measureContrast(full, removed, g) };
+  const { full, removed, workerPrepared, ...metadata } = atmospherePair(g, tier, tier === 'refined' ? refinedSky : null);
+  report.tiers[tier] = { ...metadata, skySha256: sha256(full), counterfactualSha256: sha256(removed),
+   ...measureContrast(full, removed, g) };
   if (tier === 'preview') report.tiers[tier].matchesProductSkyBytes = Buffer.from(full).equals(Buffer.from(previewBytes));
   else report.tiers[tier].workerPrepared = workerPrepared;
  }
@@ -324,7 +350,7 @@ function censusNight(site, { openingNoonDate, start, end }) {
  const measured = [];
  for (let ms = start; ms < end; ms += STEP) {
   counts.clockSamples++;
-  const g = geometry(site, ms);
+  const g = geometry(snapshotFor(site, ms));
   const { status, contrast } = screenedContrast(g);
   if (status === 'sun-at-or-above-minus-6' || status === 'moon-at-or-below-horizon') continue;
   counts.eligible++;
@@ -361,7 +387,7 @@ function morningAlignment(site) {
  const fixedTimes = ['06:00', '06:08', '06:10'];
  const sunriseOffsetsMinutes = Array.from({ length: 13 }, (_, i) => 60 - 5 * i);
  function sunrise(day) {
-  const isDay = ms => geometry(site, ms).state.sun.altDeg >= -0.833;
+  const isDay = ms => geometry(snapshotFor(site, ms)).state.sun.altDeg >= -0.833;
   let low = clock(day, '04:00'), high = clock(day, '09:00');
   if (isDay(low) || !isDay(high)) throw new Error('Illustrative sunrise is not bracketed on ' + day);
   while (high - low > 1000) {
@@ -372,7 +398,7 @@ function morningAlignment(site) {
   return high;
  }
  function measure(ms) {
-  const g = geometry(site, ms), { status, contrast } = screenedContrast(g);
+  const g = geometry(snapshotFor(site, ms)), { status, contrast } = screenedContrast(g);
   return { utc: date(ms), local: local(ms), status: contrast && !contrast.outsideSlot ? 'no-pixels-outside-limb' : status,
    sunAltDeg: g.state.sun.altDeg, moonAltDeg: g.state.moon.altDeg, separationPx: g.separationPx,
    outsideSlotCodes: contrast?.outsideSlot?.codes ?? null };
@@ -391,7 +417,7 @@ function morningAlignment(site) {
 function census() {
  const { lat, lon, zone } = publicScene();
  const site = { lat, lon, zone, label: 'Public synthetic fixture site' };
- return { schema: 'r0022-lunar-aureole-census/1', method: structuredClone(method), site, cadenceMinutes: 10,
+ return { schema: 'r0022-lunar-aureole-census/1', method: methodFor(SCENARIO), site, cadenceMinutes: 10,
   screening: 'Local opening noon to next noon, exclusive. Sun < -6°, Moon > 0°, centre in rounded card, separation > 40 px. Refined lattice with atmosphere-only physical meter.',
   periods: censusSchedule(zone).map(period => censusPeriod(site, period)),
   morningAlignment: morningAlignment(MORNING_SITE) };

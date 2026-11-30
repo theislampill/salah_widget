@@ -1,10 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { nativeJob } from '../../real-sky/native-contract.mjs';
 import { encodeNativeFrame } from '../../real-sky/native-encoding.mjs';
+import { NativeSkyEngine } from '../../real-sky/native-engine.mjs';
 import { renderNativeBackgroundPreview } from '../../real-sky/native-preview.mjs';
+import { resolveSkyInputs } from '../../real-sky/core/src/physical-sky-renderer.mjs';
+import { physicalSkyState } from '../../real-sky/core/src/sky-state.mjs';
 import { measureContrast, publicScene, sampleScene } from '../../tools/qa/r0022_lunar_aureole.mjs';
 
 const diagnostic = new URL('../../tools/qa/r0022_lunar_aureole.mjs', import.meta.url);
@@ -37,19 +42,39 @@ function sampleWithInputDrift(path, edit) {
  return sampleCli(preload);
 }
 
-// Edit only the returned raster, after the real engine admits and renders the job.
-function sampleWithWorkerDrift(edit, ...args) {
+// Reproduce the reviewer preloads at the old engine-return boundary.
+function sampleWithFormerEngineDrift(edit, ...args) {
  return sampleCli(`
   import assert from 'node:assert/strict';
   import { NativeSkyEngine } from ${JSON.stringify(engine.href)};
   const render = NativeSkyEngine.prototype.render;
   NativeSkyEngine.prototype.render = async function (job) {
+   console.error('Former engine seam reached');
    const result = await render.call(this, job);
    assert.equal(result.status, 'ready');
    assert.equal(result.diffuseAsset.mode, 'registered');
    const raster = { ...result.raster };
    return { ...result, raster: await (${edit})(raster, job, render, this) };
   };
+ `, ...args);
+}
+
+// Corrupt the trusted producer inside a fresh test process to keep the
+// pre-existing structural guards exercised. Production exposes no such hook.
+function sampleWithDerivedDrift(edit, ...args) {
+ const anchor = 'const raster = await deriveRefinedRaster(g.job);';
+ const replacement = `const raster = await (${edit})(await deriveRefinedRaster(g.job), g.job, deriveRefinedRaster);`;
+ return sampleCli(`
+  import assert from 'node:assert/strict';
+  import { registerHooks } from 'node:module';
+  registerHooks({ load(url, context, next) {
+   const result = next(url, context);
+   if (url !== ${JSON.stringify(diagnostic.href)}) return result;
+   const source = String(result.source), anchor = ${JSON.stringify(anchor)};
+   assert.equal(source.split(anchor).length, 2, 'The raster derivation test anchor must occur once');
+   return { ...result, source: "import assert from 'node:assert/strict';\\n" +
+    source.replace(anchor, () => ${JSON.stringify(replacement)}) };
+  } });
  `, ...args);
 }
 
@@ -149,6 +174,125 @@ test('deep-night refined contrast consumes the prepared worker raster', async ()
 
 const brighterTwilight = '2026-11-30T03:00:00Z';
 
+for (const [name, utc, patch, prepared, codes] of [
+ ['wrong UTC', brighterTwilight, { utcMs: Date.parse('2026-11-30T04:00:00Z') }, false, 198],
+ ['wrong location', '2026-11-30T01:30:00Z', { latDeg: 31.5, lonDeg: 40.97959083646553 }, true, 29],
+ ['wrong UTC at identical solar altitude', '2026-11-30T01:30:00Z', {
+  utcMs: Date.parse('2026-11-30T00:30:00Z'), latDeg: 30.6, lonDeg: 55.82124816875101,
+ }, true, 29],
+ ['wrong phase at the requested site', '2026-11-30T01:30:00Z', { utcMs: Date.parse('2026-11-09T01:30:00Z') }, true, 29],
+ ['wrong phase with fixed time and direction', '2026-11-30T01:30:00Z', {}, true, 29],
+ ['near-new prepared sky at identical solar altitude', '2026-11-30T01:30:00Z', {
+  utcMs: Date.parse('2026-11-09T01:30:00Z'), latDeg: 30.1, lonDeg: 37.272112112058934,
+ }, true, 29],
+ ['donor sky together with its aerosol settings', brighterTwilight, {}, false, 198],
+]) {
+ test(`the former engine return seam cannot supply ${name}`, () => {
+  const result = sampleWithFormerEngineDrift(`async (raster, job, render, engine) => {
+   const aerosols = ${name === 'donor sky together with its aerosol settings'};
+   const phaseOnly = ${name === 'wrong phase with fixed time and direction'};
+   const options = { ...job.options };
+   if (aerosols) options.atmosphere = { ...options.atmosphere, aerosolTau550: 0.36 };
+   if (phaseOnly) {
+    const physicalState = raster.physicalState;
+    options.physicalState = { ...physicalState, moon: { ...physicalState.moon,
+     phaseAngleDeg: 175, illuminatedFraction: (1 + Math.cos(175 * Math.PI / 180)) / 2 } };
+   }
+   const donor = await render.call(engine, { ...job, options, observer: { ...job.observer, ...${JSON.stringify(patch)} } });
+   assert.equal(donor.status, 'ready');
+   assert.equal(donor.diffuseAsset.mode, 'registered');
+   assert.notDeepEqual(donor.raster.skyBackgroundLinear, raster.skyBackgroundLinear);
+   if (${name.includes('identical solar altitude') || name === 'wrong location'} || phaseOnly) {
+    assert.equal(donor.raster.physicalState.sun.altDeg, raster.physicalState.sun.altDeg);
+   }
+   if (${prepared}) {
+    assert.equal(donor.raster.nativeLunarDisplayPrepared, true);
+    if (${name === 'wrong phase at the requested site'}) {
+     assert.ok(donor.raster.physicalState.moon.illuminatedFraction < 0.003);
+     return { ...donor.raster, physicalState: raster.physicalState };
+    }
+    return donor.raster;
+   }
+   return { ...raster, skyBackgroundLinear: donor.raster.skyBackgroundLinear,
+    atmosphere: aerosols ? donor.raster.atmosphere : raster.atmosphere };
+  }`, '--utc', utc);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stderr, '');
+  const report = JSON.parse(result.stdout);
+  assert.equal(report.observer.utc, utc);
+  assert.deepEqual([report.status, report.tiers.refined.workerPrepared, report.tiers.refined.outsideSlot.codes],
+   ['measured', prepared, codes]);
+ });
+}
+
+test('a requested job refuses raster, lunar and atmosphere evidence at the public boundary', async () => {
+ for (const extra of [{ raster: {} }, { skyBackgroundLinear: new Float64Array(3) },
+  { lunarBackgroundLinear: new Float64Array(3) }, { atmosphere: { aerosolTau550: 0.36 } }]) {
+  await assert.rejects(sampleScene({ ...publicScene(), ...extra }), /Unknown scene field/);
+ }
+});
+
+test('a real prepared donor with matching solar altitude cannot enter as a second argument', async () => {
+ const requested = { ...publicScene(), utc: '2026-11-30T01:30:00Z' };
+ const readData = path => readFileSync(new URL('../../vendor/real-sky/data/' + path, import.meta.url), 'utf8');
+ const engine = new NativeSkyEngine({ catalogueText: readData('bright-stars.json'),
+  manifestText: readData('registered-starlight/runtime-manifest.json'),
+  assetTexts: { 128: readData('registered-starlight/V-nside128.json') } });
+ try {
+  const job = nativeJob({ utcMs: Date.parse('2026-11-09T01:30:00Z'), lat: 30.1, lon: 37.272112112058934,
+   heightM: 0, generation: 1, sceneIdentity: 'donor', camera: { azDeg: 180, altDeg: 45, fovYDeg: 90, rollDeg: 0 },
+   weather: { vis: 20_000, temp: 72, src: 'sim' }, units: 'f', lp: 0 }, true);
+  const donor = await engine.render(job);
+  assert.equal(donor.status, 'ready');
+  assert.equal(donor.diffuseAsset.mode, 'registered');
+  assert.ok(donor.raster.nativeLunarDisplayPrepared);
+  assert.ok(donor.raster.physicalState.moon.illuminatedFraction < 0.003);
+  assert.equal(donor.raster.physicalState.sun.altDeg, -30.695361813136884);
+  await assert.rejects(sampleScene(requested, donor.raster), /Expected one scene request/);
+ } finally {
+  engine.dispose();
+ }
+});
+
+test('64 seeded pairs cannot supply a second job or raster to a measured request', async () => {
+ let seed = 0x34a0022;
+ const random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32);
+ const job = () => ({ ...publicScene(),
+  utc: new Date(Date.parse('2026-11-30T01:30:00Z') + Math.floor(random() * 4_800_000)).toISOString(),
+  lat: 24 + random(), lon: 39 + random(),
+ });
+ for (let i = 0; i < 64; i++) {
+  const requested = job(), supplied = job();
+  assert.notDeepEqual(requested, supplied);
+  await assert.rejects(sampleScene(requested, {
+   ...supplied, raster: { skyBackgroundLinear: Float64Array.of(random()), atmosphere: { aerosolTau550: random() } },
+  }), /Expected one scene request/);
+ }
+});
+
+test('receipt observer and digests bind to the job that produced the measured sky', async () => {
+ const requested = { ...publicScene(), utc: brighterTwilight, lat: 25, lon: 39.9 };
+ const pending = sampleScene(requested);
+ const original = { ...requested };
+ Object.assign(requested, publicScene());
+ const report = await pending;
+ assert.equal(report.status, 'measured');
+ assert.deepEqual(report.observer, original);
+ const snapshot = { utcMs: Date.parse(original.utc), lat: original.lat, lon: original.lon, tz: original.zone,
+  heightM: 0, generation: 1, sceneIdentity: 'receipt-reference',
+  camera: { azDeg: 180, altDeg: 45, fovYDeg: 90, rollDeg: 0 },
+  weather: { vis: 20_000, temp: 72, cloud: 0, code: 0, src: 'sim' }, units: 'f', lp: 0 };
+ const job = nativeJob(snapshot, true), state = physicalSkyState(job.observer);
+ assert.equal(report.sunAltDeg, state.sun.altDeg);
+ assert.equal(report.moonFraction, state.moon.illuminatedFraction);
+ const hash = value => createHash('sha256').update(value).digest('hex');
+ const { raster } = renderNativeBackgroundPreview(snapshot);
+ assert.equal(report.atmosphereSha256, hash(JSON.stringify(resolveSkyInputs(job.observer, job.options.atmosphere).atmosphere)));
+ assert.equal(report.tiers.preview.skySha256, hash(encodeNativeFrame(raster.skyBackgroundLinear, raster.effectiveExposure)));
+ assert.match(report.tiers.refined.skySha256, /^[0-9a-f]{64}$/);
+ assert.notEqual(report.tiers.refined.skySha256, report.tiers.preview.skySha256);
+});
+
 test('brighter twilight measures the intact unprepared worker sky', async () => {
  const report = await sampleScene({ ...publicScene(), utc: brighterTwilight });
  assert.ok(report.sunAltDeg > -12 && report.sunAltDeg < 0);
@@ -157,16 +301,14 @@ test('brighter twilight measures the intact unprepared worker sky', async () => 
 });
 
 test('brighter twilight refuses a genuine worker sky rendered for a different UTC', () => {
- const result = sampleWithWorkerDrift(async (raster, job, render, engine) => {
+ const result = sampleWithDerivedDrift(async (raster, job, derive) => {
   assert.notEqual(raster.nativeLunarDisplayPrepared, true);
   const utcMs = Date.parse('2026-11-30T04:00:00Z');
   assert.notEqual(job.observer.utcMs, utcMs);
-  const other = await render.call(engine, { ...job, observer: { ...job.observer, utcMs } });
-  assert.equal(other.status, 'ready');
-  assert.equal(other.diffuseAsset.mode, 'registered');
-  assert.equal(other.raster.physicalState.utcMs, utcMs);
-  assert.notEqual(other.raster.nativeLunarDisplayPrepared, true);
-  raster.skyBackgroundLinear = other.raster.skyBackgroundLinear;
+  const other = await derive({ ...job, observer: { ...job.observer, utcMs } });
+  assert.equal(other.physicalState.utcMs, utcMs);
+  assert.notEqual(other.nativeLunarDisplayPrepared, true);
+  raster.skyBackgroundLinear = other.skyBackgroundLinear;
   return raster;
  }, '--utc', brighterTwilight);
  assert.equal(result.status, 1, result.stderr || result.stdout);
@@ -181,7 +323,7 @@ for (const [fault, edit, error] of [
  ['a nonfinite raw channel', sky => { sky[0] = NaN; }, /invalid worker raw sky values/],
 ]) {
  test(`brighter twilight refuses ${fault} before reporting refined contrast`, () => {
-  const result = sampleWithWorkerDrift(`raster => {
+  const result = sampleWithDerivedDrift(`raster => {
    assert.ok(raster.physicalState.sun.altDeg > -12);
    assert.notEqual(raster.nativeLunarDisplayPrepared, true);
    const sky = raster.skyBackgroundLinear;
@@ -203,7 +345,7 @@ test('a one-byte tier-128 asset drift refuses the refined sample without a JSON 
 });
 
 test('the refined CLI refuses a worker result missing only the exposure', () => {
- const result = sampleWithWorkerDrift(raster => {
+ const result = sampleWithDerivedDrift(raster => {
   assert.ok(raster.effectiveExposure > 0);
   delete raster.effectiveExposure;
   return raster;
@@ -214,7 +356,7 @@ test('the refined CLI refuses a worker result missing only the exposure', () => 
 });
 
 test('the refined CLI refuses a dimension-mismatched worker sky field', () => {
- const result = sampleWithWorkerDrift(raster => {
+ const result = sampleWithDerivedDrift(raster => {
   assert.equal(raster.skyBackgroundLinear.length, 325 * 530 * 3);
   raster.skyBackgroundLinear = raster.skyBackgroundLinear.subarray(3);
   return raster;
@@ -225,7 +367,7 @@ test('the refined CLI refuses a dimension-mismatched worker sky field', () => {
 });
 
 test('the refined CLI refuses a worker result missing only the atmosphere', () => {
- const result = sampleWithWorkerDrift(raster => {
+ const result = sampleWithDerivedDrift(raster => {
   assert.equal(raster.atmosphere.__cp6Atmosphere, true);
   delete raster.atmosphere;
   return raster;
@@ -236,7 +378,7 @@ test('the refined CLI refuses a worker result missing only the atmosphere', () =
 });
 
 test('the refined CLI refuses a deep-night worker result missing only the prepared marker', () => {
- const result = sampleWithWorkerDrift(raster => {
+ const result = sampleWithDerivedDrift(raster => {
   assert.ok(raster.physicalState.sun.altDeg < -20);
   assert.equal(raster.nativeLunarDisplayPrepared, true);
   delete raster.nativeLunarDisplayPrepared;
@@ -248,7 +390,7 @@ test('the refined CLI refuses a deep-night worker result missing only the prepar
 });
 
 test('the refined CLI refuses a prepared deep-night result missing its original raw sky field', () => {
- const result = sampleWithWorkerDrift(raster => {
+ const result = sampleWithDerivedDrift(raster => {
   assert.equal(raster.nativeLunarDisplayPrepared, true);
   assert.equal(raster.physicalSkyBackgroundLinear.length, 325 * 530 * 3);
   delete raster.physicalSkyBackgroundLinear;
@@ -260,7 +402,7 @@ test('the refined CLI refuses a prepared deep-night result missing its original 
 });
 
 test('the refined CLI refuses a prepared deep-night result missing its lunar field', () => {
- const result = sampleWithWorkerDrift(raster => {
+ const result = sampleWithDerivedDrift(raster => {
   assert.equal(raster.nativeLunarDisplayPrepared, true);
   assert.equal(raster.lunarBackgroundLinear.length, 325 * 530 * 3);
   delete raster.lunarBackgroundLinear;
@@ -303,7 +445,7 @@ for (const [fault, edit, error] of [
  }, /RangeError: Invalid lunar share of raw non-solar atmosphere/],
 ]) {
  test(`the refined CLI refuses ${fault} in a prepared deep-night result`, () => {
-  const result = sampleWithWorkerDrift(`raster => {
+  const result = sampleWithDerivedDrift(`raster => {
    assert.equal(raster.nativeLunarDisplayPrepared, true);
    assert.ok(raster.lunarDisplayPresentation.pixels > 0);
    assert.notEqual(raster.physicalSkyBackgroundLinear, raster.skyBackgroundLinear);
@@ -320,29 +462,15 @@ for (const [fault, edit, error] of [
 }
 
 test('a real deep-night worker below the lunar knee can measure without a separate raw sky', () => {
- const bridge = new URL('../../real-sky/core/integration/resilient-sky-bridge.mjs', import.meta.url);
- const result = sampleCli(`
-  import assert from 'node:assert/strict';
-  import { ResilientPhysicalSkyBridge } from ${JSON.stringify(bridge.href)};
-  import { NativeSkyEngine } from ${JSON.stringify(engine.href)};
-  const bridgeRender = ResilientPhysicalSkyBridge.prototype.render;
-  ResilientPhysicalSkyBridge.prototype.render = function (observer, options) {
-   return bridgeRender.call(this, observer, { ...options, nominalExposure: 0.001 });
-  };
-  const render = NativeSkyEngine.prototype.render;
-  NativeSkyEngine.prototype.render = async function (job) {
-   const result = await render.call(this, job);
-   assert.equal(result.status, 'ready');
-   assert.equal(result.diffuseAsset.mode, 'registered');
-   const { raster } = result;
-   assert.equal(raster.nativeLunarDisplayPrepared, true);
-   assert.ok(raster.lunarBackgroundLinear.some(value => value > 0));
-   assert.equal(raster.physicalSkyBackgroundLinear, undefined);
-   assert.equal(raster.lunarNightDisplayLinear, undefined);
-   assert.equal(raster.lunarDisplayPresentation, undefined);
-   return result;
-  };
- `, '--utc', '2026-11-30T01:30:00Z');
+ const result = sampleWithDerivedDrift(async (_raster, job, derive) => {
+  const raster = await derive({ ...job, options: { ...job.options, nominalExposure: 0.001 } });
+  assert.equal(raster.nativeLunarDisplayPrepared, true);
+  assert.ok(raster.lunarBackgroundLinear.some(value => value > 0));
+  assert.equal(raster.physicalSkyBackgroundLinear, undefined);
+  assert.equal(raster.lunarNightDisplayLinear, undefined);
+  assert.equal(raster.lunarDisplayPresentation, undefined);
+  return raster;
+ }, '--utc', '2026-11-30T01:30:00Z');
  assert.equal(result.status, 0, result.stderr);
  const report = JSON.parse(result.stdout);
  assert.equal(report.status, 'measured');
@@ -351,7 +479,7 @@ test('a real deep-night worker below the lunar knee can measure without a separa
 
 for (const overlap of [false, true]) {
  test(`a prepared worker with ${overlap ? 'overlapping' : 'disjoint'} views of one buffer ${overlap ? 'is refused' : 'can measure'}`, () => {
-  const result = sampleWithWorkerDrift(`raster => {
+  const result = sampleWithDerivedDrift(`raster => {
    assert.ok(raster.lunarDisplayPresentation.pixels > 0);
    const original = raster.physicalSkyBackgroundLinear;
    const display = raster.skyBackgroundLinear;

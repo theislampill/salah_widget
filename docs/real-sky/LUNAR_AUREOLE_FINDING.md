@@ -23,29 +23,33 @@ node --test tests/real-sky/r0022-aureole-diagnostic.test.mjs
 The default sample is 05:40 in Asia/Riyadh at the public synthetic site. Use
 the equals form for signed coordinates, for example `--lat=40 --lon=-75`.
 The diagnostic emits JSON for measured and unavailable-projection reports.
-A measured refined sample requires a ready frame with the requested diffuse tier
-admitted as registered, the worker atmosphere and positive finite exposure,
-and matching dimensions for the sky fields it consumes. Below −20° solar
-altitude the worker must also supply its prepared lunar display and lunar field.
-Before subtraction on both refined paths, the diagnostic checks the raw sky
-values and requires a lunar share that is finite, nonnegative and bounded by the
-original raw sky, even when the display weight is zero. For unprepared frames,
-the worker raw sky must agree channel by channel with the modeled raw sky for
-the requested scene, within floating-point rounding. The measurement uses the
-original worker values. For prepared frames, the diagnostic replays the
-solar-zero display mapping and checks the worker display field. If any pixel
-crosses the lunar shoulder knee, the original raw and display fields must occupy
-non-overlapping byte ranges, even when shoulder metadata is absent. Below the
-knee the worker may reuse its unchanged sky field, including for nonzero lunar
-light. A rejected asset or invalid required input causes the CLI to report the
-error and exit nonzero without JSON.
+One requested observer job supplies the UTC, location, atmosphere and derived
+lunar state used for both measurement and receipt. The tool derives the refined
+raster locally using the product's registered diffuse asset admission, catalogue
+projection, physical renderer and lunar display mapping. It derives the preview
+from the same job using the product's preview sampler and display mapping. The
+measurement interface rejects supplied sky, lunar or atmosphere fields and
+additional arguments. Each `r0022-lunar-aureole/2` measurement carries SHA-256
+digests of the normalized atmosphere parameters (UTF-8 JSON in product field
+order) and each tier's full and lunar-removed encoded RGBA bytes.
+
+The refined raster must have matching dimensions and positive finite exposure.
+Below −20° solar altitude the authored lunar mapper prepares the display and
+lunar field. The diagnostic checks that the lunar share is finite, nonnegative
+and bounded by the original raw sky, including at zero display weight. In
+unprepared scenes it checks the two authored raw-sky samplers agree within
+floating-point rounding. In prepared scenes it checks the solar-zero display
+mapping and requires distinct raw and display byte ranges when any pixel
+crosses the lunar shoulder knee. Below the knee the unchanged field can serve
+both roles. A rejected asset or invalid required input causes the CLI to exit
+nonzero with an error and empty JSON output.
 The measurement uses a 325×530 logical raster, a 28 px rounded card, a sea-level
 observer, clear sky with 20 km visibility and a 72 °F scenario temperature, no
 added local light, and the default camera (azimuth 180°, elevation 45°, vertical
 FOV 90°, roll 0°). It compares atmosphere-only RGB buffers within 12 logical
 pixels of the physical Moon. Both arms start with the same raw non-lunar fields
-and numeric exposure (worker exposure for the refined sample). The
-counterfactual subtracts the whole lunar sky term from the raw raster, then
+and numeric exposure (the physical renderer's exposure for the refined sample).
+The counterfactual subtracts the whole lunar sky term from the raw raster, then
 reuses the display mapping and encoder. Twilight zenith colour gains
 remain fixed at their full-scene values, which include the lunar contribution
 to zenith luminance and RGB. Twilight re-evaluates its display meter and
