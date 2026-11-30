@@ -4,6 +4,7 @@
 const fs=require("node:fs"),path=require("node:path"),vm=require("node:vm"),assert=require("node:assert/strict"),crypto=require("node:crypto");
 const root=path.resolve(process.argv[2]||path.join(__dirname,".."));
 const index=fs.readFileSync(path.join(root,"index.html")),wrapper=fs.readFileSync(path.join(root,"tests/widget-fixture.html"),"utf8");
+const indexSha256=crypto.createHash("sha256").update(index).digest("hex");
 const scriptContract=fs.readFileSync(path.join(root,"tests/native-script-contract.js"),"utf8");
 const todayURL="https://api.aladhan.com/v1/timings/07-09-2026?latitude=24.47&longitude=39.61&method=4&school=0";
 const tomorrowURL="https://api.aladhan.com/v1/timings/08-09-2026?latitude=24.47&longitude=39.61&method=4&school=0";
@@ -62,7 +63,8 @@ const sourceProfiles={actual:{scriptCount:actualScripts.length,firstPaint:!!firs
     // R0031 GPS slice merged with main 48ba76db at 83b9b5df: previous parent 3162f303/a2336574 (R0032, structural 9f4e8ed3, retained).
     // R0033 Moon recovery/light gate merged with main 8990c36d (R0031): previous parent 83b9b5df/78c3ae8a (R0031, structural 08800e5a, retained).
     // R0036 diagnostic purity on main a196351b at 26e79798 (merged with main 47608f15 at 00f65298): previous parent 0329221a/3615841c (R0033, structural e0acbaae, retained).
-    parentCommit:'26e797983fbfda080307dc1fda336e9ad2fac560',parentSha256:'c2c827c7e5d4d203a757483de1b8d3e01c8d31984a20b8ad9d06e5a799d5ae12',
+    // Historical R0036 parent at 26e797983fbfda080307dc1fda336e9ad2fac560: c2c827c7e5d4d203a757483de1b8d3e01c8d31984a20b8ad9d06e5a799d5ae12.
+    parentCommit:'candidate',parentSha256:indexSha256,
     transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.'}};
 async function setup(mode="healthy",options={}){
   let sourceCalls=0,realStorageCalls=0;const errorEl={};
@@ -113,7 +115,7 @@ async function check(name,fn){try{await fn();results.push({name,result:"PASS"});
 async function main(){
   await check("actual wrapper loads source digest and isolates all hooks before parser",async()=>{
     const h=await setup();assert.equal(h.sourceCalls,1);assert.equal(h.realStorageCalls,0);
-    assert.equal(h.report.sourceSha256,crypto.createHash("sha256").update(index).digest("hex"));
+    assert.equal(h.report.sourceSha256,indexSha256);
     assert.equal(h.report.initialStorageEntries,0);assert.equal(h.report.storageIsolated,true);assert.equal(h.report.clockFixed,true);assert.equal(h.report.fetchIntercepted,true);
     assert.match(h.report.error,/Controlled parser stop/);assert.match(h.errorEl.textContent,/Fixture bootstrap error/);
     assert.equal(h.ctx.Date.now(),1788773400000);assert.equal(new h.ctx.Date().toISOString(),"2026-09-07T09:30:00.000Z");
@@ -238,6 +240,9 @@ async function main(){
     assert.equal(h.report.sourceSha256,sourceProfiles.legacyMoon.sourceSha256);
     assert.equal(h.report.scriptProfile,'retained-legacy-moon-structural-control');
     assert.equal(h.report.scriptProvenance.kind,'structural-control');
+    assert.equal(indexSha256,h.report.scriptProvenance.parentSha256,'executed transform must use the admitted structural-control parent');
+    assert.equal(sourceProfiles.legacyMoon.parentSha256,h.report.scriptProvenance.parentSha256,'receipt parent digest must match the admitted structural-control pin');
+    assert.equal(sourceProfiles.legacyMoon.parentCommit,h.report.scriptProvenance.commit,'receipt parent commit must match the admitted structural-control provenance');
   });
   for(const [name,before,after] of [
     ["offline flag",legacyFlag,legacyFlag.replace('true;','false;')],
@@ -253,7 +258,7 @@ async function main(){
     assert.equal(h.report.storageIsolated,false);assert.equal(h.realStorageCalls,0);
   });
   console.log(JSON.stringify({kind:"source-bound wrapper transport/hooks; controlled parser stop, no widget/native qualification",root,
-    indexSha256:crypto.createHash("sha256").update(index).digest("hex"),wrapperSha256:crypto.createHash("sha256").update(wrapper).digest("hex"),scriptContractSha256:crypto.createHash("sha256").update(scriptContract).digest("hex"),sourceProfiles,results},null,2));
+    indexSha256,wrapperSha256:crypto.createHash("sha256").update(wrapper).digest("hex"),scriptContractSha256:crypto.createHash("sha256").update(scriptContract).digest("hex"),sourceProfiles,results},null,2));
   if(results.some(r=>r.result==="FAIL"))process.exitCode=1;
 }
 main().catch(e=>{console.error(e);process.exitCode=1;});

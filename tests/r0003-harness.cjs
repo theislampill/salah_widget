@@ -5,6 +5,7 @@
 const fs=require("node:fs"),vm=require("node:vm"),path=require("node:path");
 const assert=require("node:assert/strict"),crypto=require("node:crypto");
 const {recordingDocument}=require("./r0002-harness.cjs");
+const {bindVmWatchdog}=require("./vm-watchdog.cjs");
 const repo=path.resolve(__dirname,"..");
 const sourcePath=process.env.SALAH_REQUEST_SOURCE||path.join(repo,"index.html");
 const source=()=>fs.readFileSync(sourcePath,"utf8");
@@ -23,10 +24,9 @@ async function settle(){for(let i=0;i<16;i++)await Promise.resolve();}
 function harness(options={}){
   const raw=options.source||source();
   const slice=(a,b)=>between(raw,a,b);
-  let elapsed=0,wall=Date.parse(options.epoch||"2026-09-07T12:00:00Z"),serial=0,context;
+  let elapsed=0,wall=Date.parse(options.epoch||"2026-09-07T12:00:00Z"),serial=0;
   const timers=new Map(),frames=new Map(),tasks=[],nodes=new Map(),storage=new Map(),reads=[],writes=[],requests=[],paints=[],errors=[],skyBuilders=[],cloudClears=[];
   class ClockDate extends Date {constructor(...a){super(...(a.length?a:[wall]));}static now(){return wall;}}
-  function run(code){return vm.runInContext(code,context,{timeout:300});}
   function state(){return copy(run("({today,tomorrow,tz,lat,lon,method,school,lastDate,fetchingTomorrow,_prayerStale,_loopStarted})"));}
   const {document,events}=recordingDocument(raw,{nodes,
     onText:(selector,text)=>{if(selector===".left")errors.push({text,at:elapsed});}
@@ -75,7 +75,8 @@ function harness(options={}){
       req.fail=()=>headers.reject(new Error("offline fixture"));
       if(options.offline)req.fail();return headers.promise;
     }
-  };sandbox.window=sandbox;context=vm.createContext(sandbox);
+  };sandbox.window=sandbox;
+  const run=bindVmWatchdog(vm.createContext(sandbox));
   run(config);
   run('"use strict";\n'+slice('// ---- config:',"// ---- weather (Open-Meteo:")+"\n"+
     "let weather=null,weatherTrack=null,weatherRadar=null,lastWxAt=0,lastWxTry=0,lastRadarAt=0,wxBusy=false,radarBusy=false,_wxRetry={weather:null,radar:null};\n"+

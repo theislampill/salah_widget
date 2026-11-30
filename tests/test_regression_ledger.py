@@ -33,6 +33,27 @@ ok 1 - glob case
 # duration_ms 1
 """
 
+# Phase-1 TAP recorded at 349b0e16, with comments/diagnostics and timings elided.
+RAIN_TAP = """TAP version 13
+ok 1 - R40-D3 opacity consumes rate, with the 900 s mapping preserved
+ok 2 - R40-D4 opposing winds follow the camera projection at both azimuths
+ok 3 - R40-D5 lean discriminates the absolute angle, across rates and wind speeds
+ok 4 - R40-D6 admitted gust has a documented, testable disposition
+ok 5 - R40-D7 translated drop body has an orientation owner
+ok 6 - R40-D8 category styles do not advertise declarations that always lose
+ok 7 - R40-D9 reduced-motion rule has an explicit rain presentation outcome
+ok 8 - R40-D10 streaks are withheld below the horizon; no scene-coloured streak rule
+ok 9 - R40-D11 distinguishes positive, zero and unavailable, including explicit SIM
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+"""
+
 
 def lines(*cases):
     """json-summary instrument output: PASS/FAIL lines plus the matching terminal."""
@@ -223,6 +244,115 @@ class PopulationTests(unittest.TestCase):
     def test_g10_registered_population_has_no_census_error(self):
         self.manifest()
         self.assertEqual(self.errors(), [])
+        # Keep the registered unittest denominator while extending this census control.
+        self.check_row_population()
+
+    def check_row_population(self):
+        path = "tests/extra.cjs"
+        selected_names = [line.split(" - ", 1)[1] for line in RAIN_TAP.splitlines() if line.startswith("ok ")]
+        instrument = "".join(f"test('{name}', () => {{}});\n" for name in selected_names)
+        instrument += ("later('R40-D1 fixed spawn columns', () => {});\n"
+                       "later('R40-D2 rate changes geometry', () => {});\n"
+                       "later('R40-D12 Sun ownership', () => {});\n")
+        declarations = [
+            {"row": row, "reason": "controlled scope boundary", "owner": owner, "phase": phase}
+            for row, owner, phase in (("R40-D1", "R0040", "3"), ("R40-D2", "R0040", "3"),
+                                      ("R40-D12", "Sun work order", "unassigned"))
+        ]
+        command = {"name": "extra", "argv": ["node", path], "covers": [path], "inputs": [path], "protocol": "auto"}
+        scoped = dict(command, rowInventory=path, outOfPopulationCases=declarations)
+        counts = {"tests": 9, "pass": 9, "fail": 0, "cancelled": 0, "skipped": 0, "todo": 0}
+
+        def replay(label, source, spec, tap, *, cancelled=False):
+            (self.root / path).write_text(source, encoding="utf-8")
+            self.manifest(commands=[spec])
+
+            def child(argv, **kwargs):
+                kwargs["stdout"].write(tap)
+                if cancelled:
+                    raise KeyboardInterrupt
+                return subprocess.CompletedProcess(argv, 0)
+
+            out = self.root / label
+            with patch.object(runner.subprocess, "run", side_effect=child), \
+                    patch.object(runner, "source_identity", return_value={"head": None}), \
+                    patch.object(runner, "host_identity", return_value={}), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                result = runner.run(self.root, out, selected=["extra"])
+            self.assertEqual(json.loads((out / "results.json").read_text(encoding="utf-8")), result)
+            return result, result["commands"][0]
+
+        baseline, ordinary = replay("baseline", instrument, command, RAIN_TAP)
+        self.assertEqual((baseline["verdict"], ordinary["counts"], baseline["ledger"]["declared"]),
+                         ("PASS", counts, []))
+        scope_fields = {"outOfPopulationCases", "outOfPopulationCount", "outOfPopulationReason"}
+        self.assertTrue(scope_fields.isdisjoint(ordinary))
+        with self.subTest(scope="recorded output"):
+            result, row = replay("recorded", instrument, scoped, RAIN_TAP)
+            self.assertEqual((result["verdict"], row["counts"], row["ledger"]),
+                             (baseline["verdict"], ordinary["counts"], ordinary["ledger"]))
+            self.assertEqual(row.get("outOfPopulationCases"), declarations)
+            self.assertEqual(row.get("outOfPopulationCount"), 3)
+            self.assertNotIn("outOfPopulationReason", row)
+        controls = [
+            ("undeclared", instrument, dict(scoped, outOfPopulationCases=declarations[1:]), "undeclared row R40-D1"),
+            ("overlap", instrument, dict(scoped, outOfPopulationCases=declarations + [
+                dict(declarations[0], row="R40-D3")]), "reported out-of-population row R40-D3"),
+            ("missing", instrument.replace("later('R40-D12 Sun ownership', () => {});\n", ""), scoped,
+             "declared row R40-D12 is absent from instrument"),
+            ("duplicate", instrument, dict(scoped, outOfPopulationCases=declarations + declarations[:1]),
+             "duplicate out-of-population row R40-D1"),
+            ("malformed-source", instrument + "later(computedName, () => {});\n", scoped, "literal row registration"),
+            ("inline-registration", instrument + "if (phase3) later('R40-D13 hidden', () => {});\n", scoped,
+             "literal row registration"),
+            ("new-row", instrument + "later('R40-D13 new case', () => {});\n", scoped, "undeclared row R40-D13"),
+        ]
+        for label, source, entry, message in controls:
+            with self.subTest(scope=label):
+                result, row = replay(label, source, entry, RAIN_TAP)
+                self.assertEqual((result["verdict"], row["status"], row["counts"]), ("FAIL", "FAIL", counts))
+                self.assertIn(message, row["reason"])
+                self.assertEqual(result["ledger"]["declared"], [])
+        wrappers = [
+            ("phase4", "const phase4=()=>{}; phase4('R40-D13 gated off');\n"),
+            ("phase4", 'const phase4 = () => {};\nconst hidden = phase4(\n  "R40-D13 gated off");\n'),
+            ("phase4.register", "const phase4 = {register() {}};\nphase4.register('R40-D13 gated off');\n"),
+            ("(phase4)", "const phase4=()=>{}; (phase4)(/* first row */ 'R40-D13 gated off');\n"),
+            ("phase4()", "const phase4=()=>()=>{}; phase4()('R40-D13 gated off');\n"),
+        ]
+        for index, (wrapper, registration) in enumerate(wrappers):
+            with self.subTest(scope="unrecognised wrapper", registration=registration):
+                result, row = replay(f"wrapper-{index}", instrument + registration, scoped, RAIN_TAP)
+                self.assertEqual((result["verdict"], row["status"], row["counts"]), ("FAIL", "FAIL", counts))
+                self.assertIn("R40-D13", row["rowPopulationError"])
+                self.assertIn(wrapper, row["rowPopulationError"])
+        unfinished = RAIN_TAP.removesuffix("# todo 0\n")
+        cancelled_tap = RAIN_TAP.replace("ok 9 - ", "not ok 9 - ").replace("# pass 9", "# pass 8").replace(
+            "# cancelled 0", "# cancelled 1")
+        terminals = [
+            ("incomplete TAP", unfinished, False, "missing/ambiguous TAP totals"),
+            ("cancelled TAP", cancelled_tap, False, "cancelled"),
+            ("cancelled invocation", "", True, "cancelled"),
+        ]
+        for label, tap, cancelled, reason in terminals:
+            with self.subTest(scope=label):
+                result, row = replay(label, instrument, scoped, tap, cancelled=cancelled)
+                ordinary_result, ordinary = replay(label + " ordinary", instrument, command, tap, cancelled=cancelled)
+                self.assertEqual((result["verdict"], row["status"], row["counts"], row["execution"]),
+                                 ("INCOMPLETE", "INCOMPLETE", ordinary["counts"], ordinary["execution"]))
+                self.assertEqual(result["verdict"], ordinary_result["verdict"])
+                self.assertTrue(scope_fields.isdisjoint(ordinary))
+                self.assertTrue(scope_fields.issubset(row))
+                self.assertIsNone(row["outOfPopulationCases"])
+                self.assertIsNone(row["outOfPopulationCount"])
+                self.assertIn(reason, row["outOfPopulationReason"])
+        with self.subTest(scope="selected row skipped"):
+            tap = RAIN_TAP.replace(selected_names[0], selected_names[0] + " # SKIP fixture")
+            tap = tap.replace("# pass 9", "# pass 8").replace("# skipped 0", "# skipped 1")
+            result, row = replay("skipped", instrument, scoped, tap)
+            self.assertEqual(result["verdict"], "FAIL")
+            self.assertIn("undeclared row R40-D3", row["reason"])
+            self.assertEqual(row["counts"], dict(counts, **{"pass": 8, "skipped": 1}))
 
     def test_g10_new_unregistered_instrument_is_a_setup_error(self):
         self.manifest()
@@ -312,6 +442,10 @@ class LedgerMutationTests(unittest.TestCase):
              ("PopulationTests.test_g10_new_unregistered_instrument_is_a_setup_error",)),
             ("glob-pin-ignored", "        errors += ['registered glob member missing: ' + path", "        errors += [] and ['registered glob member missing: ' + path",
              ("PopulationTests.test_g10_deleted_or_unlisted_glob_member_is_a_setup_error",)),
+            ("undeclared-row-ignored", "    if absent:\n", "    if False:\n",
+             ("PopulationTests.test_g10_registered_population_has_no_census_error",)),
+            ("unknown-wrapper-ignored", "        if call['row'] and call['wrapper'] not in ('test', 'later'):\n",
+             "        if False:\n", ("PopulationTests.test_g10_registered_population_has_no_census_error",)),
         ]
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -337,6 +471,10 @@ class LedgerMutationTests(unittest.TestCase):
                     self.assertNotEqual(mutated.returncode, 0, label + " survived")
                     self.assertIn("Ran ", output)
                     self.assertNotIn("SyntaxError", output)
+                    if label == "undeclared-row-ignored":
+                        self.assertIn("scope='undeclared'", output)
+                    if label == "unknown-wrapper-ignored":
+                        self.assertIn("scope='unrecognised wrapper'", output)
 
 
 if __name__ == "__main__":

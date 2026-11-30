@@ -4,6 +4,7 @@
 // gate runs the actual tieRainToClouds region; permissions, the renewal withdrawal and the strike bucket run the
 // actual authored runtime (tests/weather-renewal-fixture.cjs). Contained doubles only; no provider is contacted.
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const path=require('node:path');
 const F=require('./weather-renewal-fixture.cjs'),{B,FRAME}=F;
 const SOURCE=fs.readFileSync(require('./weather-no-timetable-fixture.cjs').sourcePath,'utf8');
 
@@ -37,6 +38,48 @@ test('R2F-19 lightning permission: SIM thunder may strike; live model thunder an
   const fc=await F.scene({phaseMs:25000,hash:'&timeScale=2'}); const ff=await fc.run(B-50000);
   assert.equal(fc.h.run('weather.src'),'forecast'); assert.equal(fc.h.run('weatherDecision().visualPermissions.lightning'),false);
   assert(ff.every(f=>f.lightning==='off'),'forecast thunder in a preview never strikes');
+});
+test('R0040 no interval rejects live selection but keeps the rain category in a held preview',async()=>{
+  const control=await F.scene({code:63,precipitation:1.25});
+  assert.equal(control.h.run('weatherDecision().lane'),'live');
+  assert.equal(control.h.run('weatherDecision().rainRateMmH'),5,'positive control with the admitted 900 s interval');
+
+  const {h}=await F.scene({code:80,precipitation:1.25,mutate(_h,body){
+    delete body.current.interval;
+    delete body.hourly;
+  }});
+  assert.equal(h.run('weather.src'),'current');
+  assert.equal(h.run('Object.hasOwn(weather,"currentIntervalSec")'),true);
+  assert.equal(h.run('weather.currentIntervalSec'),null,'admission represents the omitted interval as null');
+  assert.equal(h.run('weatherTrack'),null);
+  assert.equal(h.run('selectedWeather()'),null);
+  assert.equal(h.run('weatherDecision().conditionState'),'unavailable');
+  assert.equal(h.run('weatherHeader(weatherDecision(),true).code'),null);
+  assert.match(h.run('weatherHeader(weatherDecision(),true).label'),/^Weather unavailable\b/,
+    'live rejection must publish the unavailable label');
+  assert.equal(h.run('weatherDecision().visualPermissions.rain'),false);
+
+  h.run('SalahClock.set({rate:0});');
+  assert.equal(h.run('weatherDecision().lane'),'preview');
+  assert.equal(h.run('!ADVANCING && selectedWeather()===weather'),true);
+  const label=h.run('weatherHeader(weatherDecision(),true).label');
+  assert.match(label,/^SIM weather preview: Showers\b/);
+  assert.equal(h.run('wxClass(weatherDecision().appearanceCode)'),'rain');
+  assert.equal(h.run('weatherDecision().model.quantity.value'),1.25);
+  assert.equal(h.run('weatherDecision().model.quantity.averageRateMmH'),null);
+  assert.equal(h.run('weatherDecision().rainRateMmH'),null,'held preview must publish no presentation rate');
+  assert.doesNotMatch(label,/mm\/h/i,'held-preview header must publish no rate text');
+  assert.equal(h.run('weatherDecision().permissions.rain'),true,'held preview retains categorical rain permission');
+  assert.equal(h.run('weatherDecision().visualPermissions.rain'),false);
+  assert.equal(h.run('atmosphere(model()).rainOp'),0);
+
+  const contract=fs.readFileSync(path.join(__dirname,'../docs/state-contracts/R0040.md'),'utf8');
+  const limits=contract.split(/^## Known limits of phase 1\b[^\n]*\n/m)[1]?.split(/^## /m)[0]??'';
+  const noInterval=limits.split(/^- /m).find(bullet=>/\bno interval\b/i.test(bullet))?.replace(/\s+/g,' ')??'';
+  assert.match(noInterval,/live selection rejects a record with no interval before it can supply a weather label\b/i,
+    'no-interval limit must describe live rejection before labelling');
+  assert.match(noInterval,/\bheld preview\b.*\bcurrent-model rain record\b.*\bqualifying positive amount and no interval\b.*\bthe record keeps its condition label and rain appearance\b.*\bno rain rate or particles\b/i,
+    'no-interval limit must qualify held-preview category, rate and particles');
 });
 test('R2F-19 one strike path per 2.6 s bucket of the scene clock',async()=>{
   const s=await F.scene({phaseMs:25000,hash:'&simWx=95&simPrecip=5'}); await s.run(B-60000);

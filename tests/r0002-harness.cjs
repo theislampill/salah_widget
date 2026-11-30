@@ -6,6 +6,7 @@ const path = require("node:path");
 const vm = require("node:vm");
 const crypto = require("node:crypto");
 const assert = require("node:assert/strict");
+const {bindVmWatchdog} = require("./vm-watchdog.cjs");
 const sourcePath = path.resolve(__dirname, "../index.html");
 const source = () => fs.readFileSync(sourcePath, "utf8");
 const sha256 = value => crypto.createHash("sha256").update(value).digest("hex");
@@ -80,7 +81,6 @@ function harness(options = {}) {
     constructor(...args) { super(...(args.length ? args : [epoch])); }
     static now() { return epoch; }
   }
-  let context;
   const {document}=recordingDocument(raw,{nodes});
   const sandbox = {
     location, URLSearchParams, Intl, Date:FixedDate, AbortController, performance:{now:()=>elapsed},
@@ -99,8 +99,7 @@ function harness(options = {}) {
     render:()=>{ rendered.push({today:run("today"),tomorrow:run("tomorrow"),zone:run("tz")}); }
   };
   sandbox.window=sandbox;
-  context=vm.createContext(sandbox);
-  function run(code) { return vm.runInContext(code,context,{timeout:300}); }
+  const run = bindVmWatchdog(vm.createContext(sandbox));
   if(options.config !== false) run(fs.readFileSync(path.resolve(__dirname,"../config.js"),"utf8"));
   const prefix='"use strict";\n'+sliceBetween(raw,'// ---- config:',"// ---- weather (Open-Meteo:");
   const state=sliceBetween(raw,"// ---- state ----","// ---- continuous time-of-day sky");
