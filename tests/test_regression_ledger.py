@@ -1,6 +1,6 @@
 """R0028 controls for the expected-failure ledger and registered population (G-05..G-10).
 
-Child execution is a controlled double; no renderer, provider or real instrument runs.
+Child execution uses controlled doubles and small real Node fixtures.
 """
 import contextlib
 import importlib.util
@@ -292,7 +292,10 @@ class PopulationTests(unittest.TestCase):
                                       ("R40-D12", "Sun work order", "unassigned"))
         ]
         command = {"name": "extra", "argv": ["node", path], "covers": [path], "inputs": [path], "protocol": "auto"}
-        scoped = dict(command, rowInventory=path, outOfPopulationCases=declarations)
+        helper = "tools/cp9/row_inventory.cjs"
+        (self.root / helper).parent.mkdir(parents=True)
+        (self.root / helper).write_bytes(ROW_HELPER_PATH.read_bytes())
+        scoped = dict(command, inputs=[path, helper], rowInventory=path, outOfPopulationCases=declarations)
         counts = {"tests": 9, "pass": 9, "fail": 0, "cancelled": 0, "skipped": 0, "todo": 0}
 
         def replay(label, source, spec, tap, *, cancelled=False):
@@ -435,6 +438,100 @@ test('R40-D3 live // and /* with quote \' and \\ and # inside', () => {});
             self.assertIn("undeclared row R40-D3", row["reason"])
             self.assertEqual(row["counts"], dict(counts, **{"pass": 8, "skipped": 1}))
 
+    def scoped_node(self, source):
+        path = "tests/extra.cjs"
+        helper = "tools/cp9/row_inventory.cjs"
+        (self.root / path).write_bytes(source)
+        (self.root / helper).parent.mkdir(parents=True, exist_ok=True)
+        (self.root / helper).write_bytes(ROW_HELPER_PATH.read_bytes())
+        return ("alpha", ("node", "--test-reporter=tap", path), (path, helper), "auto", None,
+                {"rowInventory": path, "outOfPopulationCases": []})
+
+    def test_scoped_parser_must_be_bound_and_match_the_executed_helper(self):
+        spec = self.scoped_node(b"const test = require('node:test');\ntest('R40-D3 live', () => {});\n")
+        helper = self.root / spec[2][1]
+        good = runner.execute_command(self.root, self.root, spec, 10)
+        self.assertEqual((good["status"], good.get("outOfPopulationCases")), ("PASS", []), good["reason"])
+        self.assertEqual(good["setup"]["files"][1]["sha256"], runner.digest(ROW_HELPER_PATH))
+
+        missing_input = spec[:2] + (spec[2][:1],) + spec[3:]
+        unbound = runner.execute_command(self.root, self.root, missing_input, 10)
+        with self.subTest(binding="missing"):
+            self.assertEqual(unbound["status"], "INCOMPLETE")
+            self.assertEqual(unbound["execution"]["state"], "not-started")
+            self.assertRegex(unbound["reason"], "row inventory parser.*bound input")
+            self.assertIsNone(unbound["outOfPopulationCases"])
+
+        helper.write_bytes(b"process.exit(1);\n")
+        mismatched = runner.execute_command(self.root, self.root, spec, 10)
+        with self.subTest(binding="different bytes"):
+            self.assertEqual(mismatched["setup"]["files"][1]["sha256"], runner.digest(helper))
+            self.assertEqual(mismatched["status"], "INCOMPLETE")
+            self.assertEqual(mismatched["execution"]["state"], "not-started")
+            self.assertRegex(mismatched["reason"], "row inventory parser.*does not match")
+            self.assertIsNone(mismatched["outOfPopulationCases"])
+
+    def test_actual_cancelled_tap_never_earns_a_case_declaration(self):
+        spec = self.scoped_node(b"const test = require('node:test');\n"
+                                b"test('R40-D3 cancelled', {signal: AbortSignal.abort()}, () => {});\n")
+        row = runner.execute_command(self.root, self.root, spec, 10)
+        self.assertEqual(row["execution"], {"state": "exited", "returnCode": 1})
+        self.assertEqual(row["counts"], {"tests": 1, "pass": 0, "fail": 0, "cancelled": 1, "skipped": 0, "todo": 0})
+        self.assertIn("This operation was aborted", (self.root / row["log"]).read_text(encoding="utf-8"))
+        self.assertIsNone(row["outOfPopulationCases"])
+        self.assertIn("cancelled cases", row["outOfPopulationReason"])
+        declaration = entry(case="R40-D3 cancelled", message="This operation was aborted")
+        row = runner.adjudicate(row, self.root, [declaration], {})
+        self.assertEqual((row["status"], row["ledger"]["expectedFail"], row["ledger"]["notAdjudicated"]),
+                         ("FAIL", [], [declaration["id"]]))
+
+    def test_reconciliation_interrupt_preserves_exit_and_stops_later_launches(self):
+        alpha = self.scoped_node(b"const test = require('node:test');\n"
+                                 b"test('R40-D3 failing', () => { throw new Error('controlled red'); });\n")
+        beta = ("beta", alpha[1], alpha[2], "auto", None)
+        declarations = [entry(case="R40-D3 failing", message="controlled red")]
+        out = self.root / "interrupted"
+        # Use a real child exit, then inject one interruption at the post-exit launch.
+        with patch.object(runner, "build_plan", return_value=[alpha, beta]), \
+                patch.object(runner, "census", return_value=[]), \
+                patch.object(runner, "load_ledger", return_value=(declarations, [], [])), \
+                patch.object(runner, "read_row_registrations", side_effect=KeyboardInterrupt), \
+                contextlib.redirect_stdout(io.StringIO()):
+            try:
+                result = runner.run(self.root, out)
+            except KeyboardInterrupt:
+                self.fail("post-exit parser interruption escaped before a terminal receipt")
+        self.assertEqual(json.loads((out / "results.json").read_text(encoding="utf-8")), result)
+        row, later = result["commands"]
+        self.assertEqual((result["verdict"], row["status"]), ("INCOMPLETE", "INCOMPLETE"))
+        self.assertEqual((row["exitCode"], row["execution"]), (1, {"state": "exited", "returnCode": 1}))
+        self.assertEqual(row["counts"], {"tests": 1, "pass": 0, "fail": 1, "cancelled": 0, "skipped": 0, "todo": 0})
+        self.assertIn("controlled red", (out / row["log"]).read_text(encoding="utf-8"))
+        self.assertTrue(row["interrupted"])
+        self.assertIsNone(row["outOfPopulationCases"])
+        self.assertIsNone(row["outOfPopulationCount"])
+        self.assertIn("classification cancelled", row["outOfPopulationReason"])
+        self.assertEqual(row["ledger"]["expectedFail"], [])
+        self.assertEqual(row["ledger"]["notAdjudicated"], [declarations[0]["id"]])
+        self.assertEqual(result["ledger"]["declared"], [])
+        self.assertEqual(later["execution"]["state"], "not-started")
+        self.assertIn("not launched after alpha", later["reason"])
+
+    def test_scoped_parser_preserves_real_crlf_source_and_exact_tap_titles(self):
+        controls = [
+            (b"test('R40-D3 \\\r\ncontinued', () => {});\r\n", "R40-D3 continued"),
+            (b"test('R40-D3 trailing ', () => {});\n", "R40-D3 trailing "),
+        ]
+        for source, title in controls:
+            with self.subTest(title=title):
+                spec = self.scoped_node(b"const test = require('node:test');\r\n" + source)
+                row = runner.execute_command(self.root, self.root, spec, 10)
+                raw = (self.root / row["log"]).read_text(encoding="utf-8")
+                self.assertIn(f"ok 1 - {title}\n", raw)
+                self.assertEqual(row["execution"]["returnCode"], 0)
+                self.assertEqual((row["status"], row.get("outOfPopulationCases")), ("PASS", []), row["reason"])
+                self.assertEqual(runner.extract_cases(raw, row["output"])[0]["name"], title.strip())
+
     def test_g10_new_unregistered_instrument_is_a_setup_error(self):
         self.manifest()
         for path in ("tests/new-instrument.cjs", "tests/real-sky/new.test.mjs", "tests/real-sky/new_test.py"):
@@ -540,6 +637,40 @@ test('R40-D3 live // and /* with quote \' and \\ and # inside', () => {});
                 self.assertFalse(output["complete"])
                 self.assertEqual([case["name"] for case in output["cases"]], ["test_alpha (suite.C.test_alpha)"])
 
+    def test_unittest_observed_unfinished_start_cannot_pass_with_a_smaller_footer(self):
+        alpha = "test_alpha (suite.C.test_alpha) ... ok\n"
+        controls = [
+            (alpha + "test_beta (suite.C.test_beta) ... \n", "1 test"),
+            (alpha + "test_beta (suite.C.test_beta)\nAn unfinished description. ... \n", "1 test"),
+            ("test_alpha (suite.C.test_alpha) ... \n" + alpha, "2 tests"),
+        ]
+        for observations, footer in controls:
+            with self.subTest(observations=observations, footer=footer):
+                text = observations + f"Ran {footer} in 0.01s\nOK\n"
+                output = runner.classify_extended(text, "unittest-cases", {})
+                self.assertEqual((output["status"], output["complete"], output["counts"]["passCases"]),
+                                 ("INCOMPLETE", False, 1))
+
+    def test_unittest_multiple_failed_subtests_resolve_one_described_parent(self):
+        with tempfile.TemporaryDirectory(dir=self.root) as directory:
+            fixture = Path(directory) / "subtests.py"
+            fixture.write_text(
+                'import unittest\n'
+                'class Fixture(unittest.TestCase):\n'
+                '    def test_parent(self):\n'
+                '        """A description shared by the parent and its subtests."""\n'
+                '        for part in range(2):\n'
+                '            with self.subTest(part=part):\n'
+                '                self.fail("controlled red")\n'
+                'unittest.main(verbosity=2)\n', encoding="utf-8")
+            child = RUN_CHILD([sys.executable, "-B", str(fixture)], capture_output=True, encoding="utf-8", timeout=10)
+        self.assertEqual(child.returncode, 1)
+        output = runner.classify_extended(child.stderr, "unittest-cases", {})
+        self.assertEqual((output["status"], output["complete"]), ("FAIL", True), child.stderr)
+        self.assertEqual([(case["name"], case["message"]) for case in output["cases"]], [
+            (f"test_parent (__main__.Fixture.test_parent) (part={part})", "AssertionError: controlled red")
+            for part in range(2)])
+
     def test_scientific_denominator_is_relative_to_the_child_terminal(self):
         reports = {
             "viewer-build": "built\n",
@@ -588,8 +719,12 @@ class LedgerMutationTests(unittest.TestCase):
              "        reason = 'complete named result array'\n", ("LedgerTests.test_named_incomplete_cannot_satisfy_a_case_failure_entry",)),
             ("python-unsupported-terminal-ignored", "key not in ('failures', 'errors', 'skipped') or key in detail or not value.isdecimal()",
              "not value.isdecimal()", ("PopulationTests.test_unittest_expected_failure_cannot_pass",)),
-            ("python-named-denominator-ignored", "                and len(failing.union(passed)) == int(ran[0])\n",
-             "", ("PopulationTests.test_unittest_missing_named_observation_cannot_pass",)),
+             ("python-named-denominator-ignored", "len(starts) == len(resolved) == int(ran[0]) and set(starts) == resolved",
+              "len(starts) == len(resolved) and set(starts) == resolved",
+              ("PopulationTests.test_unittest_missing_named_observation_cannot_pass",)),
+             ("python-observed-starts-ignored", "len(starts) == len(resolved) == int(ran[0]) and set(starts) == resolved",
+              "len(resolved) == int(ran[0])",
+              ("PopulationTests.test_unittest_observed_unfinished_start_cannot_pass_with_a_smaller_footer",)),
         ]
         scope_control = ("PopulationTests.test_g10_registered_population_has_no_census_error",)
         parser_mutations = [

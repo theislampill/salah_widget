@@ -19,7 +19,8 @@ import uuid
 from datetime import datetime, timezone
 
 ROOT = Path(__file__).resolve().parents[2]
-ROW_INVENTORY_HELPER = Path(__file__).resolve().with_name('row_inventory.cjs')
+ROW_INVENTORY_INPUT = 'tools/cp9/row_inventory.cjs'
+ROW_INVENTORY_HELPER = ROOT / ROW_INVENTORY_INPUT
 NAMED = [
     'r0001-date-sinks.cjs', 'r0007-countdown.cjs', 'r0008-timezone.cjs', 'r0009-date-selection.cjs',
     'r000f-intent.cjs', 'r000f-reset.cjs', 'r0010-preferences.cjs', 'r0011-storage.cjs',
@@ -365,8 +366,19 @@ def check_setup(root, spec):
     files = [file_input(root, path) for path in inputs]
     history = [history_input(root, locator) for locator in HISTORY_INPUTS.get(name, ())]
     ready = bool(inputs) and all(row['available'] for row in files + history)
-    return {'status': 'READY' if ready else 'INCOMPLETE', 'files': files, 'history': history,
-            'reason': None if ready else 'required source/test or exact historical input unavailable'}
+    reason = None if ready else 'required source/test or exact historical input unavailable'
+    if len(spec) > 5 and scope_requested(spec[5]):
+        helper = next((row for row in files if row['path'] == ROW_INVENTORY_INPUT), None)
+        if helper is None:
+            reason = 'row inventory parser must be declared as a bound input'
+        elif helper['available']:
+            try:
+                if helper['sha256'] != digest(ROW_INVENTORY_HELPER):
+                    reason = 'bound row inventory parser does not match the runner-side parser'
+            except OSError:
+                reason = 'runner-side row inventory parser unavailable'
+    return {'status': 'READY' if reason is None else 'INCOMPLETE', 'files': files,
+            'history': history, 'reason': reason}
 
 
 def case_dispositions(command, exclusions):
@@ -604,8 +616,10 @@ def unittest_cases(text):
     test_id = r'test\w* \([\w.]+\)'
     # unittest prints a test's optional short description on the next line.
     description = rf'(?:\n(?!{test_id})[^\n]+)?'
+    observations, *blocks = re.split(r'^={60,}\n', body, flags=re.M)
+    starts = re.findall(rf'^({test_id})(?=[ \t]|$)', observations, re.M)
     cases, failing = [], set()
-    for block in re.split(r'^={60,}\n', body, flags=re.M)[1:]:
+    for block in blocks:
         header = re.match(rf'(?:FAIL|ERROR): ({test_id})( \([^\n]*\))?{description}\n-{{60,}}\n', block)
         if not header:
             return cases, False
@@ -615,7 +629,7 @@ def unittest_cases(text):
         cases.append({'name': base + (header[2] or ''), 'state': 'fail', 'message': message})
         failing.add(base)
     passed = []
-    for match in re.finditer(rf'^({test_id}){description}[^\n]*? \.\.\. (ok[ \t]*|skipped (.*))$', body, re.M):
+    for match in re.finditer(rf'^({test_id}){description}[^\n]*? \.\.\. (ok[ \t]*|skipped (.*))$', observations, re.M):
         base, _, skip_reason = match.groups()
         if skip_reason is None:
             passed.append(base)
@@ -623,8 +637,9 @@ def unittest_cases(text):
             cases.append({'name': base, 'state': 'not-executed', 'message': skip_reason.strip()})
             failing.add(base)
     cases += [{'name': base, 'state': 'pass', 'message': ''} for base in sorted(set(passed) - failing)]
+    resolved = failing.union(passed)
     complete = (len(passed) == len(set(passed)) and not failing.intersection(passed)
-                and len(failing.union(passed)) == int(ran[0])
+                and len(starts) == len(resolved) == int(ran[0]) and set(starts) == resolved
                 and sum(case['state'] == 'fail' for case in cases) == failures
                 and sum(case['state'] == 'not-executed' for case in cases) == skipped
                 and (terms[0][0] == 'OK') == (failures == 0))
@@ -714,7 +729,7 @@ def classify_extended(text, protocol, options):
     raise ValueError('unknown extended protocol ' + str(protocol))
 
 
-def extract_cases(text, output):
+def extract_cases(text, output, *, exact_tap_names=False):
     """Per-case identities for the R0017 protocols."""
     if output.get('cases') is not None:
         return output['cases']
@@ -727,8 +742,10 @@ def extract_cases(text, output):
             if re.search(r'^' + match[1] + r"  type: ['\"]suite['\"]$", block, re.M):
                 continue
             name, _, directive = match[4].partition(' # ')
+            if not exact_tap_names:
+                name = name.strip()
             if directive and re.match(r'(TODO|SKIP)\b', directive, re.I):
-                cases.append({'name': name.strip(), 'state': 'not-executed', 'message': '# ' + directive.strip()})
+                cases.append({'name': name, 'state': 'not-executed', 'message': '# ' + directive.strip()})
                 continue
             message = ''
             error = re.search(r'^' + match[1] + r"  error: (.*)$", block, re.M)
@@ -738,7 +755,7 @@ def extract_cases(text, output):
                     rest = block[error.end():].splitlines()
                     value = next((line.strip() for line in rest if line.strip()), '')
                 message = value.strip('\'"')
-            cases.append({'name': name.strip(), 'state': 'pass' if match[2] == 'ok' else 'fail', 'message': message})
+            cases.append({'name': name, 'state': 'pass' if match[2] == 'ok' else 'fail', 'message': message})
     elif output['format'] == 'json-results':
         payload = terminal_json(text)
         for item in payload['results']:
@@ -757,14 +774,16 @@ def extract_cases(text, output):
 
 def read_row_registrations(path):
     """Run the Node source parser without loading or evaluating the instrument."""
-    source = path.read_bytes().decode('utf-8')
+    source = path.read_bytes()
+    source.decode('utf-8')  # Validate, then preserve the original bytes through stdin.
     try:
         parsed = subprocess.run(['node', '--expose-internals', str(ROW_INVENTORY_HELPER)],
-                                input=source, capture_output=True, encoding='utf-8', timeout=10)
+                                input=source, capture_output=True, timeout=10)
     except subprocess.TimeoutExpired as error:
         raise ValueError('row inventory parser exceeded its 10 second bound') from error
     if parsed.returncode != 0:
-        raise ValueError(f'{path.name}: {parsed.stderr.strip() or "row inventory parser failed"}')
+        message = parsed.stderr.decode('utf-8', errors='replace').strip()
+        raise ValueError(f'{path.name}: {message or "row inventory parser failed"}')
     rows = json.loads(parsed.stdout)
     if not isinstance(rows, list) or any(
         not isinstance(pair, list) or len(pair) != 2 or any(not isinstance(value, str) for value in pair)
@@ -772,6 +791,10 @@ def read_row_registrations(path):
     ):
         raise ValueError('invalid row inventory parser output')
     return rows
+
+
+def scope_requested(options):
+    return 'rowInventory' in options or 'outOfPopulationCases' in options
 
 
 def reconcile_row_population(root, spec, text, output):
@@ -818,7 +841,7 @@ def reconcile_row_population(root, spec, text, output):
         return None, 'TAP terminal contains cancelled cases'
     reported = set()
     executed = set()
-    for case in extract_cases(text, output):
+    for case in extract_cases(text, output, exact_tap_names=True):
         row = registrations.get(case['name'])
         if row is None:
             raise ValueError('TAP case absent from instrument inventory: ' + case['name'])
@@ -846,6 +869,9 @@ def adjudicate(row, out, entries, capabilities):
     exited = row['execution']['state'] == 'exited'
     complete = exited and (output.get('complete') is True or output.get('reason') in COMPLETE_REASONS)
     if row['status'] in ('HISTORICAL_EXCLUDED', 'NOT_APPLICABLE'):
+        return row
+    if row.get('interrupted') or (output.get('format') == 'tap' and output['counts'].get('cancelled')):
+        report['notAdjudicated'] = [entry['id'] for entry in applicable]
         return row
     log = out / row['log']
     text = log.read_text(encoding='utf-8') if log.exists() else ''
@@ -917,6 +943,8 @@ def command_env(out, name, options):
 def execute_command(root, out, spec, timeout, stop_reason=None):
     name, argv, _, protocol, disposition = spec[:5]
     options = spec[5] if len(spec) > 5 else {}
+    scoped = scope_requested(options)
+    omitted, scope_reason = None, None
     timeout = options.get('timeout', timeout)
     log = out / (name + '.log')
     row = {'name': name, 'command': list(argv), 'exitCode': None, 'seconds': 0.0, 'boundSeconds': timeout,
@@ -959,24 +987,35 @@ def execute_command(root, out, spec, timeout, stop_reason=None):
                 row['reason'] = 'invocation cancelled; completion unproved'
         row['seconds'] = time.monotonic() - started_elapsed
         row['lifecycle'].append(row['execution']['state'])
+        output = output_result('unparsed')
         try:
-            text = log.read_text(encoding='utf-8')
-            output = (classify_extended(text, protocol, options) if protocol in EXTENDED_PROTOCOLS
-                      else classify_output(text, protocol))
-        except UnicodeError:
-            text = ''
-            output = output_result('unparsed', reason='output is not valid UTF-8; raw log retained')
+            try:
+                text = log.read_text(encoding='utf-8')
+                output = (classify_extended(text, protocol, options) if protocol in EXTENDED_PROTOCOLS
+                          else classify_output(text, protocol))
+            except UnicodeError:
+                text = ''
+                output = output_result('unparsed', reason='output is not valid UTF-8; raw log retained')
+            if row['execution']['state'] == 'exited':
+                setup_exception = re.search(r'^(?:SetupError: )?SETUP_INCOMPLETE: .+$', text, re.M)
+                setup_failure = output.get('setupFailure') or (setup_exception[0] if setup_exception else None)
+                if scoped and not setup_failure:
+                    try:
+                        omitted, scope_reason = reconcile_row_population(root, spec, text, output)
+                    except (ValueError, OSError) as error:
+                        scope_reason = row['rowPopulationError'] = str(error)
         except KeyboardInterrupt:
             text = ''
             row['interrupted'] = True
-            output = output_result('unparsed', reason='classification cancelled; observed process exit and raw log retained')
+            output = output_result(output['format'], counts=output['counts'], exclusions=output['exclusions'],
+                                   reason='classification cancelled; observed process exit and raw log retained')
         row['output'] = output
         row['counts'] = output['counts']
         row['explicitExclusions'] = output['exclusions']
         row['caseExclusions'] = case_dispositions(name, output['exclusions'])
-        if row['execution']['state'] == 'exited':
-            setup_exception = re.search(r'^(?:SetupError: )?SETUP_INCOMPLETE: .+$', text, re.M)
-            setup_failure = output.get('setupFailure') or (setup_exception[0] if setup_exception else None)
+        if row.get('interrupted'):
+            row['reason'] = output['reason']
+        elif row['execution']['state'] == 'exited':
             if setup_failure:
                 row['setup']['status'] = 'INCOMPLETE'
                 row['setup']['reason'] = setup_failure
@@ -988,15 +1027,11 @@ def execute_command(root, out, spec, timeout, stop_reason=None):
         if row['caseExclusions'] and row['status'] == 'PASS':
             row['status'] = 'INCOMPLETE'
             row['reason'] = 'selected observations remain unexecuted; see caseExclusions'
-    if 'rowInventory' in options or 'outOfPopulationCases' in options:
-        omitted = None
-        scope_reason = row['reason']
-        if row['execution']['state'] == 'exited' and row['setup']['status'] == 'READY':
-            try:
-                omitted, scope_reason = reconcile_row_population(root, spec, text, output)
-            except (ValueError, OSError) as error:
-                scope_reason = str(error)
-                row.update(status='FAIL', reason=scope_reason, rowPopulationError=scope_reason)
+    if scoped:
+        if row.get('rowPopulationError'):
+            row.update(status='FAIL', reason=scope_reason)
+        if omitted is None and scope_reason is None:
+            scope_reason = row['reason']
         row['outOfPopulationCases'] = omitted
         row['outOfPopulationCount'] = len(omitted) if omitted is not None else None
         if scope_reason is not None:
