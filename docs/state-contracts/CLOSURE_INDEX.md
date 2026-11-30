@@ -124,3 +124,9 @@ The R0034 certificate is dated 2026-11-15; the two Pages readback runs it cites 
 
 This is a disclosure index, not a certificate defect: both the certificate and R0007.md already state the
 reuse. R0007 is not reopened by this row.
+
+## Drafts awaiting delivery
+
+| WO | Issue | Contract and disposition | Admission required |
+|---|---|---|---|
+| R0028 | #89 | [Re-anchored evidence and draft frontier](R0028.md#13-post-landing-reconciliation-and-closure-draft). The R0015 supersession and R0007 reuse entries above remain the controlling records for those subjects. | Exact-candidate G-01–G-18 evidence, independent review, owner-approved merge, Pages readback and a posted FINAL with its comment ID and bound commit. |

@@ -326,7 +326,9 @@ def classify_output(text, protocol='auto'):
                                               for item in setup_failures)
         counts = {'passCases': states.count('PASS'), 'failCases': states.count('FAIL')}
         status = 'FAIL' if failures or fail_lines else 'INCOMPLETE' if setup_failures or 'INCOMPLETE' in states else 'PASS'
-        result = output_result('json-results', status, counts, 'complete named result array', exclusions)
+        reason = ('named result array contains incomplete observations' if 'INCOMPLETE' in states
+                  else 'complete named result array')
+        result = output_result('json-results', status, counts, reason, exclusions)
         if setup_failures:
             result['setupFailure'] = '; '.join(str(item['error']) for item in setup_failures)
     else:
@@ -592,27 +594,37 @@ def unittest_cases(text):
     detail = {}
     for part in filter(None, terms[0][1].split(', ')):
         key, _, value = part.partition('=')
-        detail[key] = int(value) if value.isdigit() else -1
+        if key not in ('failures', 'errors', 'skipped') or key in detail or not value.isdecimal():
+            return [], False
+        detail[key] = int(value)
     failures = detail.get('failures', 0) + detail.get('errors', 0)
     skipped = detail.get('skipped', 0)
     body = text[:text.rfind('\nRan ' + ran[0] + ' test')]
+    test_id = r'test\w* \([\w.]+\)'
+    # unittest prints a test's optional short description on the next line.
+    description = rf'(?:\n(?!{test_id})[^\n]+)?'
     cases, failing = [], set()
     for block in re.split(r'^={60,}\n', body, flags=re.M)[1:]:
-        header = re.match(r'(FAIL|ERROR): (test\w*) \(([\w.]+)\)( \([^\n]*\))?\n-{60,}\n', block)
+        header = re.match(rf'(?:FAIL|ERROR): ({test_id})( \([^\n]*\))?{description}\n-{{60,}}\n', block)
         if not header:
             return cases, False
-        base = header[2] + ' (' + header[3] + ')'
+        base = header[1]
         trace = [line for line in block[header.end():].splitlines() if line.strip() and not re.match(r'-{60,}$', line)]
         message = next((line.strip() for line in reversed(trace) if not line.startswith((' ', '\t'))), '')
-        cases.append({'name': base + (header[4] or ''), 'state': 'fail', 'message': message})
+        cases.append({'name': base + (header[2] or ''), 'state': 'fail', 'message': message})
         failing.add(base)
-    for match in re.finditer(r'^(test\w*) \(([\w.]+)\)[^\n]*? \.\.\. skipped (.*)$', text, re.M):
-        base = match[1] + ' (' + match[2] + ')'
-        cases.append({'name': base, 'state': 'not-executed', 'message': match[3].strip()})
-        failing.add(base)
-    seen = sorted({match[1] + ' (' + match[2] + ')' for match in re.finditer(r'^(test\w*) \(([\w.]+)\)', text, re.M)})
-    cases += [{'name': base, 'state': 'pass', 'message': ''} for base in seen if base not in failing]
-    complete = (failures >= 0 and skipped >= 0 and sum(case['state'] == 'fail' for case in cases) == failures
+    passed = []
+    for match in re.finditer(rf'^({test_id}){description}[^\n]*? \.\.\. (ok[ \t]*|skipped (.*))$', body, re.M):
+        base, _, skip_reason = match.groups()
+        if skip_reason is None:
+            passed.append(base)
+        else:
+            cases.append({'name': base, 'state': 'not-executed', 'message': skip_reason.strip()})
+            failing.add(base)
+    cases += [{'name': base, 'state': 'pass', 'message': ''} for base in sorted(set(passed) - failing)]
+    complete = (len(passed) == len(set(passed)) and not failing.intersection(passed)
+                and len(failing.union(passed)) == int(ran[0])
+                and sum(case['state'] == 'fail' for case in cases) == failures
                 and sum(case['state'] == 'not-executed' for case in cases) == skipped
                 and (terms[0][0] == 'OK') == (failures == 0))
     return cases, complete
@@ -730,7 +742,7 @@ def extract_cases(text, output):
         payload = terminal_json(text)
         for item in payload['results']:
             state = item.get('status', item.get('result'))
-            cases.append({'name': item['name'], 'state': 'pass' if state == 'PASS' else 'fail',
+            cases.append({'name': item['name'], 'state': {'PASS': 'pass', 'FAIL': 'fail', 'INCOMPLETE': 'incomplete'}[state],
                           'message': first_line(item.get('error'))})
     elif output['format'] == 'json-summary':
         for match in re.finditer(r'^(PASS|FAIL)\s+(.+?)(?: :: (.*))?$', text, re.M):

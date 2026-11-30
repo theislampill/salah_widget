@@ -122,6 +122,24 @@ class LedgerTests(unittest.TestCase):
         with patch.object(runner, "run", return_value=result), contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(runner.main(["--output", str(self.root / "cli")]), 3)
 
+    def test_aggregate_preserves_host_conditional_counts_and_exit(self):
+        # Model the recorded 10 unconditional and 3 capability-bound witnesses.
+        ordinary = tuple(entry(case=f"case-{i}") for i in range(10))
+        conditional = tuple(entry(case=f"case-{i}", condition="symlink-unavailable") for i in range(10, 13))
+        self.write_ledger(*ordinary, *conditional)
+        for unavailable, count in ((True, 13), (False, 10)):
+            with self.subTest(symlink_unavailable=unavailable):
+                expected = ordinary + (conditional if unavailable else ())
+                report = lines(*((record["case"], record["messagePrefix"]) for record in expected))
+                result, _ = self.run_fixture(report, capabilities={"symlink-unavailable": unavailable})
+                verdict = f"PASS_WITH_DECLARED_FAILURES ({count})"
+                self.assertEqual(result["verdict"], verdict)
+                self.assertEqual(result["ledger"]["declared"], sorted(record["id"] for record in expected))
+                stdout = io.StringIO()
+                with patch.object(runner, "run", return_value=result), contextlib.redirect_stdout(stdout):
+                    self.assertEqual(runner.main(["--output", str(self.root / "cli")]), 3)
+                self.assertEqual(stdout.getvalue(), f"VERDICT {verdict}\n")
+
     def test_g05_new_failure_inside_ledgered_instrument_fails_by_name(self):
         self.write_ledger(entry())
         result, row = self.run_fixture(lines(("beta", "Expected values"), ("gamma", "new regression")))
@@ -141,6 +159,17 @@ class LedgerTests(unittest.TestCase):
         self.assertIn(result["status"], ("FAIL", "INCOMPLETE"))
         self.assertEqual(row["ledger"]["notAdjudicated"], ["L-beta"])
         self.assertEqual(row["ledger"]["expectedFail"], [])
+
+    def test_named_incomplete_cannot_satisfy_a_case_failure_entry(self):
+        self.write_ledger(entry())
+        incomplete = {"name": "beta", "status": "INCOMPLETE", "error": "Expected values"}
+        for cases in ([incomplete], [incomplete, {"name": "new red", "status": "FAIL", "error": "new defect"}]):
+            with self.subTest(cases=cases):
+                result, row = self.run_fixture(json.dumps({"results": cases}))
+                self.assertEqual(result["status"], "FAIL")
+                self.assertEqual(row["ledger"]["expectedFail"], [])
+                self.assertEqual(row["ledger"]["notAdjudicated"], ["L-beta"])
+                self.assertEqual(row["output"]["status"], "FAIL" if len(cases) > 1 else "INCOMPLETE")
 
     def test_g07_only_an_exact_whole_command_signature_covers_an_incomplete_command(self):
         signature = "SETUP_INCOMPLETE: controlled missing capability"
@@ -424,6 +453,64 @@ class PopulationTests(unittest.TestCase):
         _, complete = runner.unittest_cases(log.replace("FAILED (failures=1, errors=1, skipped=1)", "FAILED (failures=2, errors=1, skipped=1)"))
         self.assertFalse(complete)
 
+    def test_unittest_accepts_described_verbose_observations(self):
+        log = "\n".join([
+            "test_a (pkg.Case.test_a)", "A documented pass. ... ok",
+            "test_b (pkg.Case.test_b)", "A documented failure. ... FAIL",
+            "test_c (pkg.Case.test_c)", "A documented skip. ... skipped 'optional'", "",
+            "=" * 70, "FAIL: test_b (pkg.Case.test_b)", "A documented failure.", "-" * 70,
+            "AssertionError: red", "", "-" * 70, "Ran 3 tests in 0.010s", "", "FAILED (failures=1, skipped=1)", "",
+        ])
+        cases, complete = runner.unittest_cases(log)
+        self.assertTrue(complete)
+        self.assertEqual({case["name"]: (case["state"], case["message"]) for case in cases}, {
+            "test_a (pkg.Case.test_a)": ("pass", ""), "test_b (pkg.Case.test_b)": ("fail", "AssertionError: red"),
+            "test_c (pkg.Case.test_c)": ("not-executed", "'optional'"),
+        })
+
+
+    def test_unittest_expected_failure_cannot_pass(self):
+        for outcome in ("expected failure", "ok"):
+            with self.subTest(outcome=outcome):
+                text = f"test_beta (suite.C.test_beta) ... {outcome}\n\nRan 1 test in 0.001s\n\nOK (expected failures=1)\n"
+                output = runner.classify_extended(text, "unittest-cases", {})
+                self.assertEqual(output["status"], "INCOMPLETE")
+                self.assertFalse(output["complete"])
+                self.assertEqual(output["counts"]["passCases"], 0)
+
+    def test_unittest_missing_named_observation_cannot_pass(self):
+        alpha = "test_alpha (suite.C.test_alpha) ... ok\n"
+        for beta in ("", "test_beta (suite.C.test_beta) ... \n"):
+            with self.subTest(beta=beta):
+                text = alpha + beta + "\nRan 2 tests in 0.001s\n\nOK\n"
+                output = runner.classify_extended(text, "unittest-cases", {})
+                self.assertEqual(output["status"], "INCOMPLETE")
+                self.assertFalse(output["complete"])
+                self.assertEqual([case["name"] for case in output["cases"]], ["test_alpha (suite.C.test_alpha)"])
+
+    def test_scientific_denominator_is_relative_to_the_child_terminal(self):
+        reports = {
+            "viewer-build": "built\n",
+            "scientific-js": TAP_PASS,
+            "scientific-python": "test_beta (suite.C.test_beta) ... ok\n\nRan 1 test in 0.001s\n\nOK\n",
+        }
+        receipt = {"oracleUnchanged": True, "commands": [{"name": name, "exitCode": 0} for name in reports]}
+        (self.root / "results.json").write_text(json.dumps(receipt), encoding="utf-8")
+        for name, report in reports.items():
+            (self.root / f"{name}.log").write_text(report, encoding="utf-8")
+        options = {"resultsDir": str(self.root)}
+        js_log = self.root / "scientific-js.log"
+        two = TAP_PASS.replace("1..1", "ok 2 - second case\n1..2").replace("# tests 1", "# tests 2").replace("# pass 1", "# pass 2")
+        js_log.write_text(two, encoding="utf-8")
+        full = runner.classify_extended("", "scientific", options)
+        self.assertEqual((full["status"], full["counts"]["passCases"]), ("PASS", 4))
+        js_log.write_text(two.replace("ok 2 - second case\n", ""), encoding="utf-8")
+        self.assertEqual(runner.classify_extended("", "scientific", options)["status"], "INCOMPLETE")
+        js_log.write_text(TAP_PASS, encoding="utf-8")
+        shrunk = runner.classify_extended("", "scientific", options)
+        # A coherent smaller child terminal still passes. The runner has no independent case inventory.
+        self.assertEqual((shrunk["status"], shrunk["counts"]["passCases"]), ("PASS", 3))
+
 
 class LedgerMutationTests(unittest.TestCase):
     def test_runner_ledger_mutants_fail_their_named_controls(self):
@@ -446,6 +533,13 @@ class LedgerMutationTests(unittest.TestCase):
              ("PopulationTests.test_g10_registered_population_has_no_census_error",)),
             ("unknown-wrapper-ignored", "        if call['row'] and call['wrapper'] not in ('test', 'later'):\n",
              "        if False:\n", ("PopulationTests.test_g10_registered_population_has_no_census_error",)),
+            ("named-incompletion-treated-as-complete", "        reason = ('named result array contains incomplete observations' if 'INCOMPLETE' in states\n"
+             "                  else 'complete named result array')\n",
+             "        reason = 'complete named result array'\n", ("LedgerTests.test_named_incomplete_cannot_satisfy_a_case_failure_entry",)),
+            ("python-unsupported-terminal-ignored", "key not in ('failures', 'errors', 'skipped') or key in detail or not value.isdecimal()",
+             "not value.isdecimal()", ("PopulationTests.test_unittest_expected_failure_cannot_pass",)),
+            ("python-named-denominator-ignored", "                and len(failing.union(passed)) == int(ran[0])\n",
+             "", ("PopulationTests.test_unittest_missing_named_observation_cannot_pass",)),
         ]
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
