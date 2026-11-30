@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const {createHash} = require('node:crypto');
+const {bindVmWatchdog} = require('./vm-watchdog.cjs');
 
 const sourcePath = process.env.SALAH_CLOCK_SOURCE || path.join(__dirname, '..', 'index.html');
 const source = fs.readFileSync(sourcePath, 'utf8');
@@ -54,7 +55,7 @@ function realm({query = '', zone = 'UTC', wall = Date.parse('2026-09-07T12:00:00
   const context = vm.createContext({Date: ClockDate, Intl: intl, URLSearchParams, q,
     SIM: {time: q.get('simTime')}, tz: zone, performance: {now: () => clock.mono},
     pad: n => String(n).padStart(2, '0'), ...globals});
-  const run = text => vm.runInContext(text, context, {timeout: 5000});
+  const run = bindVmWatchdog(context);
   run(block);
   return {context, clock, run};
 }

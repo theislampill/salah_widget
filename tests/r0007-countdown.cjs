@@ -1,6 +1,5 @@
 'use strict';
 const assert = require('node:assert/strict');
-const vm = require('node:vm');
 const {test} = require('node:test');
 const {modelRealm, prayerRecord, loadRender, loadLifecycle, source, modelSource, renderSource, lifecycle, sha256, countedIntl} = require('./r0008-clock-harness.cjs');
 console.log(`SOURCE ${sha256(source)} MODEL ${sha256(modelSource)} RENDER ${sha256(renderSource)}`);
@@ -76,7 +75,7 @@ for(const [name,date,next,now,target] of [
 for(const clocks of [{Fajr:'--:--'},{Sunset:'Infinity:00'},{Sunset:'1e300:00'}]) test('finite model defense precedes normalization '+JSON.stringify(clocks), () => {
   const c=loadRender(modelRealm({zone:'UTC',globals:{today:prayerRecord('2026-09-07','UTC',clocks)}}));
   let result;
-  assert.doesNotThrow(()=>{result=vm.runInContext('model()',c.context,{timeout:100});});
+  assert.doesNotThrow(()=>{result=c.run('model()');});
   assert.equal(result,null);
   c.run('render()');
   assert.equal(c.dom.querySelector('.left').textContent,'Prayer times unavailable');
