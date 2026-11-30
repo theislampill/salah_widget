@@ -3760,10 +3760,14 @@ Original audit: **new (R0041, issue 143)** · Status D / I / V: **not counted; p
   For DB2 and F-INV-1, completed light consumption must match fresh actual
   geometry for the planned observer in both the stamp and the displayed sky
   job. An admitted nominal forbidden-light observation, including REF or G0,
-  or a spatially confirmed star coincidence checkpoints and ends acquisition.
+  or an applicable nominal DB2 failure ends acquisition. DB2 retains the
+  observed weight, expected weight, and consumed eligibility predicates.
+  A failed opacity metric with coincident hidden-sky and disc peaks also
+  ends acquisition as a precaution. Stellar attribution remains unverified
+  until a matched control isolates the stellar contribution.
   The light veto considers every observed ineligibility guard.
   The planned guard has separate exercise evidence.
-  The forced-light and leaky-coverage seeds exercise the same scorers and keep
+  The forced-light, leaky-coverage and blend seeds exercise the same scorers and keep
   their own dispositions. Without a matched hidden witness or coincidence the
   opacity observation cannot confirm a leak. The calendar label has its own
   rules. Capture admission binds the six ordered key/time pairs to the archived
@@ -3772,8 +3776,10 @@ Original audit: **new (R0041, issue 143)** · Status D / I / V: **not counted; p
   displayed job's weather receipt. F-LEG-4 brackets the PNG with the raw cloud
   bytes and producer receipt (ISM-WX-005), and the covering displayed draw and
   consumed receipt (ISM-SKY-017). A missing or changed witness withholds the
-  cloud comparison while retaining the PNG. An admitted treatment cloud RGBA
-  mismatch suspends treatment acquisition pending the necessary B0 repeat.
+  cloud comparison while retaining the PNG. Compare each treatment before
+  opening the next once the repeat's B0 is accepted. In the reversed order
+  buffer observations until B0 is accepted. A treatment cloud RGBA mismatch
+  suspends treatment acquisition pending the necessary B0 repeat.
   Stable, matching B0 witnesses attribute the difference and cause an Andon.
   Variable or missing B0 witnesses leave the comparison inconclusive.
   F-INV-3 admits the hidden sky only with
@@ -3783,7 +3789,8 @@ Original audit: **new (R0041, issue 143)** · Status D / I / V: **not counted; p
   fail the nominal scorer at a spatially coincident hidden-sky peak. Other
   seed failures remain observations. A surviving matched seed fails
   qualification. An empty mask, absent measurement or missing required scope
-  withholds a pass while preserving established failures.
+  withholds a pass. The exact early, admitted opacity stop can supply a
+  negative verdict before paired photometry, subject to isolation finalization.
   F-INV-4c records whether the registered dark mask and baseline correlation
   define the flattening control. G0 substitutes
   fraction only. The +20° strip control changes altitude in its parent scene
@@ -3801,8 +3808,12 @@ Original audit: **new (R0041, issue 143)** · Status D / I / V: **not counted; p
   An admitted, applicable DB2 failure survives missing sequence endpoints.
   Missing motion preferences limit coverage while preserving individual
   DB2, DB3, onset and frame-drop findings.
-  F-SURF requires registered finite repeats from compatible paired tier runs,
-  then applies its lit L* bound.
+  A measured F-INV-5 maximum above one device pixel vetoes the row even when
+  other crossings are missing. A positive verdict needs all reference rows.
+  F-SURF keeps the nominal lit L* bound on finite registered tier pairs and
+  separately joins a compatible worker-only seed for each applicable raised
+  gain arm. A surviving seed fails qualification. Missing matched repeats
+  hold it inconclusive.
 - **Actors, readers and observability.** The capture tool writes settle trails and
   before/after receipts using `qaState`, `observe`, displayed sky state,
   composition classes, timetable pairs and texture href. The runner writes row admission,
@@ -3816,8 +3827,8 @@ Original audit: **new (R0041, issue 143)** · Status D / I / V: **not counted; p
   capture, run and comparison receipts before evaluating pixels.
 - **Failure and recovery.** Preserve incomplete captures, stale paints,
   skipped minutes, surviving controls and interrupted runs in downstream
-  receipts. A stop ends acquisition and enters the checkpoint before isolation
-  finalization. The runner can publish an admissible terminal only after
+  receipts. A stop ends acquisition. The observed frame and any page-close
+  errors enter the checkpoint before isolation finalization. The runner can publish an admissible terminal only after
   successful session close, flushed ledger persistence and a clean isolation
   verdict. The reporter checks the explicit finalization receipt before
   admitting eligible samples or allowing a nominal stop to establish subject

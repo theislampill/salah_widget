@@ -94,13 +94,18 @@ function qualifyOpacity(samples, controls, acquisitions, expected) {
   });
   const evidence = observations.map(sample => {
     const admitted = qualified(sample);
+    const earlyFailure = sample.usable && sample.earlyOpacityStop && opacityStop(sample.opacity) &&
+      sample.captureAdmitted === true && sample.maskSha256 && sample.maskSha256 === sample.cellMaskSha256 &&
+      sample.reference?.pixelSha256 &&
+      sample.opacityWitness?.admitted && sample.opacityWitness.pixelSha256;
     const key = admitted ? opacityKey(sample) : null;
     const matches = key ? controls.get(key) ?? [] : [];
-    const nominal = admitted ? sample.opacity?.verdict ?? 'INCONCLUSIVE' : 'INCONCLUSIVE';
+    const nominal = earlyFailure ? 'FAIL' : admitted ? sample.opacity?.verdict ?? 'INCONCLUSIVE' : 'INCONCLUSIVE';
     const verdict = nominal === 'FAIL' || matches.some(s => s.opacity.verdict === 'PASS') ? 'FAIL' :
       nominal === 'PASS' && matches.length && matches.every(s => s.opacity.verdict === 'FAIL' && s.opacity.coincidentPeaks > 0) ?
         'PASS' : 'INCONCLUSIVE';
-    const reason = !sample.file ? 'capture missing' : !admitted ? 'capture or pairing not admitted' :
+    const reason = earlyFailure && !admitted ? 'admitted opacity stop before paired photometry' :
+      !sample.file ? 'capture missing' : !admitted ? 'capture or pairing not admitted' :
       !sample.opacity ? 'opacity measurement missing' : sample.opacity.reason ?? sample.opacity.witnessLimit ?? null;
     return {run: sample.run, id: sample.id, engine: sample.engine, dpr: sample.dpr, tier: sample.tier, repeat: sample.repeat,
       nominal, observedVerdict: sample.opacity?.verdict ?? null, verdict, reason,
@@ -135,14 +140,19 @@ function summarize(runs) {
     return {run, source: dir, plan: data.plan, commit: data.commit, measurementSha256: data.measurementSha256 ?? null,
       disposition: data.disposition ?? 'unrecorded', usable, isolationFailed,
       expectedCells, obtainedCells, missingCells, incompleteCells, andon: data.andon ?? null, error: data.error ?? null,
+      cleanupErrors: data.cells.flatMap(cell => (cell.cleanupErrors ?? []).map(error => ({cell: cell.id, ...error}))),
       isolationFinalized: data.isolationFinalized === true, finalizationErrors: data.finalizationErrors ?? null};
   });
   for (const [run, {data}] of runs.entries()) {
     const workerOnly = data.control === 'worker-only';
     for (const cell of data.cells) {
       const rowProtocol = protocol(data, cell.scene);
+      const stop = terminals[run].andon;
       const sample = cap => ({...cap, run, id: cell.id, scene: cell.scene, protocol: rowProtocol, reference: cell.reference,
-        opacityWitness: cell.opacityWitness, plan: data.plan, usable: terminals[run].usable, requestedRepeats: data.repeats,
+        opacityWitness: cell.opacityWitness, cellMaskSha256: cell.maskSha256, plan: data.plan,
+        usable: terminals[run].usable, requestedRepeats: data.repeats,
+        earlyOpacityStop: data.disposition === 'andon' && stop?.row === 'F-INV-3' && stop.cell === cell.id && stop.arm === cap.arm &&
+          stop.repeat === cap.repeat && stop.file === cap.file && Boolean(cap.pixelSha256) && stop.pixelSha256 === cap.pixelSha256,
         engine: data.engine, version: data.version, dpr: data.dpr, tier: data.tier});
       const captures = [];
       for (const cap of cell.captures ?? []) {
@@ -152,6 +162,7 @@ function summarize(runs) {
         const provenance = {run, cell: cell.id, arm: cap.arm, repeat: cap.repeat ?? null, file: cap.file ?? null,
           pixelSha256: cap.pixelSha256 ?? null, evidence};
         if (cap.inv1) invariantFindings.push({...provenance, ...cap.inv1, row: 'F-INV-1', stopSignal: Boolean(stopFor(cap.inv1))});
+        if (cap.db2) invariantFindings.push({...provenance, ...cap.db2, row: 'F-DB', stopSignal: Boolean(stopFor(cap.db2))});
         if (cap.opacity) invariantFindings.push({...provenance, ...cap.opacity, row: 'F-INV-3', stopSignal: Boolean(opacityStop(cap.opacity))});
         if (cap.cloudComparison) invariantFindings.push({...provenance, ...cap.cloudComparison, cloud: cap.cloud,
           row: 'F-LEG-4', stopSignal: Boolean(cloudStop(cap.cloudComparison))});
@@ -174,7 +185,7 @@ function summarize(runs) {
       for (const arm of new Set([...(data.arms ?? []), ...captures.map(cap => cap.arm)])) {
         // B0 runs unmodified even in a worker-only session. The seed applies to treatment arms.
         if (workerOnly && (arm === 'B0' || !candidates.includes(arm))) continue;
-        const key = JSON.stringify([physicalKey(cell.scene), rowProtocol, arm, workerOnly, data.style]);
+        const key = comparisonKey({scene: cell.scene, protocol: rowProtocol, arm, style: data.style}, workerOnly);
         if (!rows.has(key)) rows.set(key, {cell: cell.id, scene: cell.scene, protocol: rowProtocol,
           arm, workerOnly, style: data.style, samples: [], opacityAcquisitions: [], weatherOnly: true, surfaceApplicable: false});
         const row = rows.get(key);
@@ -214,15 +225,25 @@ function summarize(runs) {
   });
   const motion = motionComparisons(runs, terminals);
   const nominal = compared.filter(row => !row.workerOnly), surfaceControls = compared.filter(row => row.workerOnly);
-  return {status: invariantFindings.some(f => f.stopSignal && f.evidence === 'ADMISSIBLE') ? 'FAIL' :
+  const workerByRow = new Map(surfaceControls.map(row => [comparisonKey(row, true), row]));
+  for (const row of nominal) {
+    row.surfaceQualification = qualifySurface(row, workerByRow.get(comparisonKey(row, true)));
+  }
+  return {status: invariantFindings.some(f => f.stopSignal && f.evidence === 'ADMISSIBLE') ||
+    nominal.some(row => row.surfaceQualification.verdict === 'FAIL') ? 'FAIL' :
     terminals.some(r => r.isolationFailed) ? 'ISOLATION_FAILED' :
     terminals.some(r => r.disposition !== 'completed' || !r.usable || r.missingCells.length || r.incompleteCells.length) ||
     nominal.some(row => row.status === 'INCOMPLETE' || row.physicalStatus === 'INCOMPLETE' || row.surface.verdict === 'INCONCLUSIVE' ||
+      row.surfaceQualification.verdict === 'INCONCLUSIVE' ||
       row.opacityQualification.verdict === 'INCONCLUSIVE' || row.opacityQualification.missingScopes.length) ||
     surfaceControls.some(row => row.status === 'INCOMPLETE' || row.surface.verdict === 'INCONCLUSIVE') ||
     motion.some(row => row.verdict === 'INCONCLUSIVE') ? 'INCOMPLETE' : 'RECORDED',
     measurementSha256: [...toolDigests][0] ?? null, reporterSha256: measurementSha256,
     runs: terminals, rows: nominal, invariantFindings, opacityControls, surfaceControls, motion};
+}
+
+function comparisonKey(row, workerOnly) {
+  return JSON.stringify([physicalKey(row.scene), row.protocol, row.arm, workerOnly, row.style]);
 }
 
 function compareSurfaces(good, refined, expected, applicable) {
@@ -237,24 +258,50 @@ function compareSurfaces(good, refined, expected, applicable) {
     const verdict = pairs.some(p => p.verdict === 'FAIL') ? 'FAIL' :
       pairs.length && pairs.every(p => p.verdict === 'PASS') ? 'PASS' : 'INCONCLUSIVE';
     return {engine: r.engine, dpr: r.dpr, repeat: r.repeat, refinedRun: r.run, refinedId: r.id, initialRuns: pairs.map(p => p.initialRun),
-      refinedMinusInitial: spread(pairs.map(p => p.delta)), pairs, verdict};
+      version: r.version, plan: r.plan, maskSha256: r.maskSha256, refinedMinusInitial: spread(pairs.map(p => p.delta)), pairs, verdict};
   });
+  const pairKey = (d, pair) => JSON.stringify([d.engine, d.dpr, d.refinedRun, d.refinedId, pair.initialRun, pair.initialId]);
   const pairedRepeats = new Map();
   for (const d of deltas) {
     for (const pair of d.pairs.filter(p => p.verdict !== 'INCONCLUSIVE')) {
-      const key = JSON.stringify([d.engine, d.dpr, d.refinedRun, d.refinedId, pair.initialRun, pair.initialId]);
+      const key = pairKey(d, pair);
       if (!pairedRepeats.has(key)) pairedRepeats.set(key, {engine: d.engine, dpr: d.dpr, repeats: []});
       pairedRepeats.get(key).repeats.push(d.repeat);
     }
   }
+  const completePair = p => p && p.repeats.includes(0) && p.repeats.includes(1) &&
+    new Set(p.repeats).size === p.repeats.length;
+  for (const d of deltas) {
+    for (const pair of d.pairs) {
+      pair.completeRepeats = Boolean(completePair(pairedRepeats.get(pairKey(d, pair))));
+    }
+  }
   const missingScopes = expected.filter(s => s.tier === 'refined' && ![...pairedRepeats.values()].some(p =>
-    p.engine === s.engine && p.dpr === s.dpr && p.repeats.includes(0) && p.repeats.includes(1) &&
-    new Set(p.repeats).size === p.repeats.length));
+    p.engine === s.engine && p.dpr === s.dpr && completePair(p)));
   const unmatchedInitial = initial.filter(i => !refined.some(r => samePair(r, i)))
     .map(i => ({run: i.run, engine: i.engine, dpr: i.dpr, repeat: i.repeat}));
   return {deltas, surface: {verdict: !applicable ? 'NOT_APPLICABLE' : deltas.some(d => d.verdict === 'FAIL') ? 'FAIL' :
     missingScopes.length || unmatchedInitial.length || deltas.some(d => d.verdict === 'INCONCLUSIVE') ? 'INCONCLUSIVE' : 'PASS',
     missingScopes: applicable ? missingScopes : [], unmatchedInitial: applicable ? unmatchedInitial : []}};
+}
+
+function qualifySurface(row, control) {
+  const raisedGainRule = candidates.includes(row.arm) && row.arm.split('+')[0] !== 'B0';
+  const required = row.surface.verdict !== 'NOT_APPLICABLE' && raisedGainRule && (row.scene.alt == null || row.scene.alt < 4);
+  if (!required) return {verdict: row.surface.verdict, required, observations: []};
+  const key = d => JSON.stringify([d.engine, d.dpr, d.version, d.plan, d.repeat, d.maskSha256]);
+  const observations = row.deltas.map(d => {
+    const controls = (control?.deltas ?? []).filter(seed => key(seed) === key(d)).flatMap(seed =>
+      seed.pairs.map(pair => ({...pair, refinedRun: seed.refinedRun, refinedId: seed.refinedId})));
+    const verdict = d.verdict === 'FAIL' || controls.some(seed => seed.verdict === 'PASS') ? 'FAIL' :
+      d.verdict === 'PASS' && controls.length && controls.every(seed => seed.verdict === 'FAIL' && seed.completeRepeats) ?
+        'PASS' : 'INCONCLUSIVE';
+    return {engine: d.engine, dpr: d.dpr, repeat: d.repeat, refinedRun: d.refinedRun,
+      refinedId: d.refinedId, nominal: d.verdict, verdict, controls};
+  });
+  const verdict = row.surface.verdict === 'FAIL' || observations.some(o => o.verdict === 'FAIL') ? 'FAIL' :
+    row.surface.verdict === 'PASS' && observations.every(o => o.verdict === 'PASS') ? 'PASS' : 'INCONCLUSIVE';
+  return {verdict, required, observations};
 }
 
 function motionComparisons(runs, terminals) {

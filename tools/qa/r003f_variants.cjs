@@ -143,4 +143,5 @@ function overlay(html, id, {initial = false, control = null, probeSource = null}
   return {html, pin};
 }
 
-module.exports = {sha, candidates, calendarFunction, editCalendar, inspect, overlay};
+const hasBlendControl = control => control?.split(',').some(name => Object.hasOwn(blendControls, name)) ?? false;
+module.exports = {sha, candidates, calendarFunction, editCalendar, inspect, overlay, hasBlendControl};

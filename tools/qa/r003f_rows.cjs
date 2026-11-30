@@ -3,6 +3,7 @@
 const M = require('./r003f_metrics.cjs');
 const C = require('./r003f_criteria.cjs');
 const {currentPaint} = require('./r003f_browser.cjs');
+const {hasBlendControl} = require('./r003f_variants.cjs');
 
 const verdict = pass => pass == null ? 'INCONCLUSIVE' : pass ? 'PASS' : 'FAIL';
 const lightFields = ['eligibility', 'illumination', 'beam', 'cloudLight', 'localStarWash', 'localGlow',
@@ -19,11 +20,12 @@ function literal(baseline, ref, img, mask, geometry) {
   const cCross = new Map(M.terminatorCrossings(img, mask, geometry).map(p => [p.y, p.x]));
   const shifts = rCross.filter(p => cCross.has(p.y)).map(p => Math.abs(p.x - cCross.get(p.y)));
   const mean = shifts.length ? M.mean(shifts) : null, max = shifts.length ? Math.max(...shifts) : null;
-  const geometryPass = shifts.length > 0 && shifts.length === rCross.length ? mean <= 0.25 && max <= 1 : null;
+  const missingSamples = rCross.length - shifts.length;
+  const geometryPass = max > 1 ? false : shifts.length > 0 && missingSamples === 0 ? mean <= 0.25 : null;
   return {
     inv4: {ratio, baselineDarkLsd: b.darkLsd, darkLsd: c.darkLsd, terrainPass, darkPass,
       verdict: verdict(terrainPass === false || darkPass === false ? false : terrainPass === true && darkPass === true ? true : null)},
-    inv5: {samples: shifts.length, referenceSamples: rCross.length, mean, max, verdict: verdict(geometryPass)}
+    inv5: {samples: shifts.length, referenceSamples: rCross.length, missingSamples, mean, max, verdict: verdict(geometryPass)}
   };
 }
 
@@ -140,7 +142,8 @@ function opacity(img, ref, hidden, dark) {
   const pass = brightPoints.length || (candidateRatio != null && referenceRatio != null && candidateRatio > referenceRatio) ?
     false : !sky || !skyPeaks.length || candidateRatio == null || referenceRatio == null ? null : true;
   return {candidateRatio, referenceRatio, peaks: brightPoints.length, hiddenSkyPeaks: skyPeaks.length,
-    coincidentPeaks: matches.length, peakFootprints: brightPoints, coincidentFootprints: matches, verdict: verdict(pass)};
+    coincidentPeaks: matches.length, peakFootprints: brightPoints, coincidentFootprints: matches,
+    stellarAttribution: matches.length ? 'unverified' : null, verdict: verdict(pass)};
 }
 
 function light(state) {
@@ -153,7 +156,7 @@ function light(state) {
     calendarLabelWithLight: lunar.eligible === true && state.mode?.endsWith('-calendar')};
 }
 
-function db2(state, expectedAltitude, expectedPhase) {
+function db2(state, expectedAltitude, expectedPhase, control) {
   const l = light(state);
   const up = state.runtime?.up;
   const paint = currentPaint(state), alt = paint?.altitudeDeg, f = paint?.phaseFraction;
@@ -162,9 +165,11 @@ function db2(state, expectedAltitude, expectedPhase) {
       !Number.isFinite(expectedAltitude) || Math.abs(alt - expectedAltitude) > 1e-9 ||
       (expectedPhase != null && Math.abs(expectedPhase - f) > 1e-9)) return null;
   const expectedUp = Math.max(0, Math.min(1, (alt + 2) / 6));
+  const weightMatches = Math.abs(up - expectedUp) < 1e-10;
+  const eligibilityMatches = (up > 0) === l.eligible;
   return {up, expectedUp, alt, f, sunAltitude: state.sunAltitude, minute: paint.produced,
-    eligible: l.eligible, displayMode: state.mode,
-    verdict: verdict(Math.abs(up - expectedUp) < 1e-10 && (up > 0) === l.eligible)};
+    eligible: l.eligible, displayMode: state.mode, seeded: hasBlendControl(control),
+    weightMatches, eligibilityMatches, verdict: verdict(weightMatches && eligibilityMatches)};
 }
 
 function inv1(state, expected) {

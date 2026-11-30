@@ -68,6 +68,7 @@ async function motion(C, site, a, dir) {
     const control = arm === 'B0' ? null : a.control;
     const {page, sha256} = await B.open(C, site, {...fixed, hash: fixed.hash + '&timeScale=60'},
       {arm: arm === 'CONTROL' ? 'B0' : arm, control});
+    let stop, frameFile;
     try {
       await page.waitForFunction(() => {
         const q = window.qaState?.()?.moonTruth?.currentGeometry;
@@ -77,16 +78,17 @@ async function motion(C, site, a, dir) {
       for (let s = 0; s < seconds; s++) {
         await sleep(Math.max(0, begun + 1000 * s - performance.now()));
         const name = `${arm}-frame-${String(s).padStart(3, '0')}`;
+        frameFile = name + '.png';
         const capture = await B.capture(page, dir, name, {cell: fixed, moving: true});
         const state = capture.state, geometry = state.moon?.currentGeometry;
-        const inv1 = R.invariant(state, capture.admitted, fixed, control);
-        if (R.stopFor(inv1)) return {...result,
-          stopped: [{arm, file: name + '.png', pixelSha256: capture.sha256, state, settled: capture.admitted, inv1}]};
+        const observation = R.lightObservation(capture, fixed, frameFile, arm, control);
         const altitude = geometry?.altitudeDeg;
+        observation.db2 = capture.admitted ? R.db2(state, altitude, phase, control) : null;
+        if (R.stopFor(observation.inv1) || R.stopFor(observation.db2)) return stop = {...result, stopped: [observation]};
         const minute = geometry?.produced?.epochMinute ?? null;
         frames.push({s, elapsedMs: Math.round(performance.now() - begun), minute,
           stable: capture.admitted, reason: capture.reason, altitude, light: capture.admitted ? R.light(state) : null,
-          db2: capture.admitted ? R.db2(state, altitude, phase) : null, geometry: capture.g,
+          db2: observation.db2, geometry: capture.g,
           surface: state.surface, profileMode: B.profileMode(state),
           image: capture.img, sha256: capture.sha256});
       }
@@ -96,28 +98,30 @@ async function motion(C, site, a, dir) {
         const ms = physical.minute * 60000;
         const at = {...fixed, instant: ms};
         const ref = await B.open(C, site, at);
+        const referenceFile = arm + '-motion-REF';
         let reference;
         try {
           await ref.page.evaluate(() => window.SalahMoonRuntime.setProfile('reference'));
           const settled = await B.settle(ref.page, 'refined', 'reference', at);
-          reference = await B.capture(ref.page, dir, arm + '-motion-REF', {settled, profile: 'reference', cell: at});
+          reference = await B.capture(ref.page, dir, referenceFile, {settled, profile: 'reference', cell: at});
+          const light = R.lightObservation(reference, at, referenceFile + '.png', arm);
+          if (R.stopFor(light.inv1)) return stop = {...result, stopped: [light]};
         } finally {
-          await ref.page.close();
+          await B.closePages([{page: ref.page, file: referenceFile + '.png'}], stop);
         }
-        const referenceLight = R.lightObservation(reference, at, arm + '-motion-REF.png', arm);
-        if (R.stopFor(referenceLight.inv1)) return {...result, stopped: [referenceLight]};
         const newborn = reference.admitted ? S.g0Cell(at, reference.state) : null;
         if (newborn) {
           const opened = await B.open(C, site, newborn);
+          const companionFile = arm + '-motion-G0';
           let g0;
           try {
             const settled = await B.settle(opened.page, 'refined', 'calendar', newborn);
-            g0 = await B.capture(opened.page, dir, arm + '-motion-G0', {settled, cell: newborn});
+            g0 = await B.capture(opened.page, dir, companionFile, {settled, cell: newborn});
+            const light = R.lightObservation(g0, newborn, companionFile + '.png', arm);
+            if (R.stopFor(light.inv1)) return stop = {...result, stopped: [light]};
           } finally {
-            await opened.page.close();
+            await B.closePages([{page: opened.page, file: companionFile + '.png'}], stop);
           }
-          const companionLight = R.lightObservation(g0, newborn, arm + '-motion-G0.png', arm);
-          if (R.stopFor(companionLight.inv1)) return {...result, stopped: [companionLight]};
           if (g0.admitted && B.sameScene(reference.state, g0.state, {companion: true})) {
             const mask = M.masks(reference.img, reference.g, M.offsetG0(g0.img, g0.g));
             masks = mask.lit.map(p => [((p % reference.img.width) + 0.5 - reference.g.cx) / reference.g.R,
@@ -137,7 +141,7 @@ async function motion(C, site, a, dir) {
       }
       runs.push({arm, sha256, frames, ...scoreRun(frames)});
     } finally {
-      await page.close();
+      await B.closePages([{page, file: frameFile}], stop);
     }
   }
   return {...result,

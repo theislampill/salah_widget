@@ -75,12 +75,20 @@ async function outside(page, base, capture, G) {
   return result;
 }
 
+async function closeObservation(page, observation) {
+  const stop = R.stopFor(observation.inv1) ? {status: 'andon', captures: [observation]} : null;
+  await B.closePages([{page, file: observation.file}], stop);
+  return stop;
+}
+
 async function stateOnly(C, site, a, cell, dir) {
   const expected = cell.control === 'surface-unavailable' ? cell.control : cell.wx.isDay ? 'daylight' : 'near-new';
   const captures = [];
   for (const arm of a.arms) {
     const control = controlsFor(a, cell, arm);
     const o = await B.open(C, site, cell, {arm: arm === 'CONTROL' ? 'B0' : arm, tier: a.tier, control});
+    const file = arm + '-state.png';
+    let stop;
     try {
       const deadline = performance.now() + 150000;
       while (performance.now() < deadline) {
@@ -89,13 +97,13 @@ async function stateOnly(C, site, a, cell, dir) {
       }
       await o.page.waitForTimeout(2500);
       const capture = await B.capture(o.page, dir, arm + '-state', {cell, stateOnly: true});
-      const record = {arm, file: arm + '-state.png', settled: capture.admitted, reason: capture.reason, pixelSha256: capture.sha256,
+      const record = {arm, file, settled: capture.admitted, reason: capture.reason, pixelSha256: capture.sha256,
         servedSha256: o.sha256, state: capture.state};
       record.inv1 = R.invariant(record.state, record.settled, cell, control, expected);
       captures.push(record);
-      if (R.stopFor(record.inv1)) return {status: 'andon', captures};
+      if (R.stopFor(record.inv1)) return stop = {status: 'andon', captures};
     } finally {
-      await o.page.close();
+      await B.closePages([{page: o.page, file}], stop);
     }
   }
   return {status: captures.every(c => c.settled && c.inv1.verdict !== 'INCONCLUSIVE') ? 'captured' : 'incomplete', captures};
@@ -122,11 +130,9 @@ async function stills(C, site, a, cell, dir) {
   const incomplete = reason => ({status: 'incomplete', reason, captures: []});
   const style = S.STYLES[a.style], moved = a.style.includes('moonaway');
   const plain = await sample(C, site, a, cell, dir, 'B0-reference-calendar', {style});
-  const probeInvariant = R.invariant(plain.state, plain.settled, cell);
-  if (R.stopFor(probeInvariant)) {
-    await plain.page.close();
-    return {status: 'andon', captures: [{arm: 'B0', file: 'B0-reference-calendar.png', pixelSha256: plain.sha256,
-      settled: plain.settled, state: plain.state, inv1: probeInvariant}]};
+  const plainLight = R.lightObservation(plain, cell, 'B0-reference-calendar.png');
+  if (R.stopFor(plainLight.inv1)) {
+    return closeObservation(plain.page, plainLight);
   }
   const {alt, f, H, wax} = S.observedMoon(cell, plain.state);
   const newborn = S.g0Cell(cell, plain.state);
@@ -139,18 +145,16 @@ async function stills(C, site, a, cell, dir) {
   const refState = await B.settle(plain.page, 'refined', 'reference', cell);
   const ref = await B.capture(plain.page, dir, 'REF', {settled: refState, profile: 'reference', cell});
   B.save(dir, 'REF.settle.json', {settled: refState.settled, state: refState.state, reason: refState.reason, trail: refState.trail});
-  await plain.page.close();
-  const referenceLight = R.lightObservation(ref, cell, 'REF.png');
-  if (R.stopFor(referenceLight.inv1)) return {status: 'andon', captures: [referenceLight]};
+  const referenceStop = await closeObservation(plain.page, R.lightObservation(ref, cell, 'REF.png'));
+  if (referenceStop) return referenceStop;
   if (!ref.admitted || !B.sameScene(plain.state, ref.state) || !registered(plain.g, ref.g) ||
       plain.state.surface.identity !== ref.state.surface.identity || plain.state.runtime.profile === ref.state.runtime.profile) {
     return incomplete(ref.reason || 'B0 and REF disagree on physical scene, geometry or profile transition');
   }
 
   const companion = await sample(C, site, a, newborn, dir, 'G0', {style});
-  await companion.page.close();
-  const companionLight = R.lightObservation(companion, newborn, 'G0.png');
-  if (R.stopFor(companionLight.inv1)) return {status: 'andon', captures: [companionLight]};
+  const companionStop = await closeObservation(companion.page, R.lightObservation(companion, newborn, 'G0.png'));
+  if (companionStop) return companionStop;
   if (!companion.settled || !B.sameScene(ref.state, companion.state, {companion: true}) || !registered(ref.g, companion.g)) {
     return incomplete(companion.reason || 'G0 and REF disagree on observed geometry or sky');
   }
@@ -161,7 +165,7 @@ async function stills(C, site, a, cell, dir) {
   const darkOpacity = f <= 0.02 ? disc : mask.dark;
   if (f <= 0.02) { mask.lit = []; mask.dark = []; }
 
-  // A separate B0 replay declares §E.1 gains from the actual V5 inputs. Bind to the B0 surface identity.
+  // A separate B0 replay declares Â§E.1 gains from the actual V5 inputs. Bind to the B0 surface identity.
   let gains = null;
   if (a.mainRuntime && a.tier === 'refined' && a.style === 'shipped' && alt <= -2 && f >= 0.04) {
     const probe = await B.open(C, site, cell, {probe: true, style});
@@ -178,9 +182,8 @@ async function stills(C, site, a, cell, dir) {
   let hidden = null, opacityWitness = null;
   if (a.plan === 'd-all' && darkOpacity.length) {
     const o = await sample(C, site, a, cell, dir, 'Moon-hidden', {style: style + S.STYLES.hidden});
-    await o.page.close();
-    const hiddenLight = R.lightObservation(o, cell, 'Moon-hidden.png');
-    if (R.stopFor(hiddenLight.inv1)) return {status: 'andon', captures: [hiddenLight]};
+    const hiddenStop = await closeObservation(o.page, R.lightObservation(o, cell, 'Moon-hidden.png'));
+    if (hiddenStop) return hiddenStop;
     const nominal = ref.state.opacityPath, concealed = o.state.opacityPath;
     const sceneRegistered = o.settled && B.sameScene(ref.state, o.state) && registered(ref.g, o.g);
     const separateDetail = detailOwnsDisc(nominal) && nominal.detailVisibility === 'visible' && detailOwnsDisc(concealed);
@@ -200,16 +203,15 @@ async function stills(C, site, a, cell, dir) {
   const geometryImages = new Map();
   const captures = [];
   const result = (status, reason = null) => ({status, reason, f, wax, alt, H, offset,
-    reference: {file: 'REF.png', pixelSha256: ref.sha256}, opacityWitness,
+    reference: {file: 'REF.png', pixelSha256: ref.sha256}, opacityWitness, maskSha256,
     nLit: mask.lit.length, nDark: mask.dark.length, captures});
   const cloudBaselines = [];
   let pendingCloudChange = null;
   let undisplaced = null, firstBaseline = null;
   if (moved) {
     const original = await sample(C, site, a, cell, dir, 'B0-undisplaced', {tier: a.tier, painted: true});
-    await original.page.close();
-    const originalLight = R.lightObservation(original, cell, 'B0-undisplaced.png');
-    if (R.stopFor(originalLight.inv1)) return {status: 'andon', captures: [originalLight]};
+    const originalStop = await closeObservation(original.page, R.lightObservation(original, cell, 'B0-undisplaced.png'));
+    if (originalStop) return originalStop;
     if (original.settled && B.sameScene(ref.state, original.state)) undisplaced = original.g;
   }
   for (let repeat = 0; repeat < a.repeat; repeat++) {
@@ -217,6 +219,85 @@ async function stills(C, site, a, cell, dir) {
     // can distinguish a candidate effect from a varying baseline.
     const order = pendingCloudChange ? ['B0'] : repeat % 2 ? [...a.arms].reverse() : a.arms;
     const samples = [];
+    let baseline, stop;
+    const score = async c => {
+      const {arm, geometry, record} = c;
+      const paired = c === baseline || (baseline.record.settled && B.sameScene(baseline.state, c.state));
+      if (!c.registeredFrame || !paired) {
+        record.settled = false;
+        record.reason ||= !c.registeredFrame ? 'frame scene, registration or painted displacement unproved' : 'paired B0 not accepted';
+        return;
+      }
+      const scored = {...record, pairedB0: {file: baseline.record.file, pixelSha256: baseline.sha256}};
+      if (a.plan === 'leg-weather') scored.cloudComparison = {verdict: 'INCONCLUSIVE', pairedB0: baseline.cloud};
+      const diff = await outside(c.page, baseline, c, M.dev(baseline.g, a.dpr));
+      if (a.style === 'widetext') {
+        scored.styleWitness.pairedB0StrapWidth = baseline.g.wt?.w ?? null;
+        const wide = scored.styleWitness.strapWidth === 128 && scored.styleWitness.pairedB0StrapWidth === 128;
+        scored.styleWitness.wideText = wide ? 'PASS' : 'INCONCLUSIVE';
+        if (wide) scored.diff = diff;
+        else scored.observedOutside = diff;
+      } else {
+        scored.diff = diff;
+      }
+      scored.light = R.light(c.state);
+      scored.referenceLitL = lit(ref.img, mask);
+      scored.maskRegistered = true;
+      scored.maskSha256 = maskSha256;
+      {
+        const allow = await B.skyAllow(c.page, c.g, a.dpr);
+        scored.sky = M.sky(c.img, geometry, a.dpr, allow, c.g.ui);
+        scored.metrics = M.cellMetrics(c.img, mask, geometry, scored.sky);
+        scored.physMinusCandidate = scored.referenceLitL == null || scored.metrics.litL == null ? null :
+          scored.referenceLitL - scored.metrics.litL;
+        const w = c.img.width;
+        const points = R.skyControlPoints(mask, G, a.dpr, w).map(p => [p, (p % w + 0.5) / a.dpr, (Math.floor(p / w) + 0.5) / a.dpr]);
+        const visible = new Set(await B.cleanSkyAllow(c.page, points));
+        scored.skyOnly = R.skyControl(c.img, mask, G, a.dpr, scored.sky, c.g.ui, visible);
+        if (alt <= -2 && f >= 0.04) {
+          scored.literal = R.literal(baseline.img, ref.img, c.img, mask, G);
+          scored.literalControls = R.literalControls(baseline.img, ref.img, c.img, mask, G);
+          if (f < 0.15 || f > 0.85) {
+            scored.literal.inv5 = null;
+            scored.literalControls.gamma = null;
+            scored.literalControls.gammaDetected = null;
+            scored.literalControls.refSelf = null;
+          }
+          const rule = arm.split('+')[0], g0 = gains?.B0;
+          const g = gains?.[rule] ?? (g0 == null ? null : arm === 'B2' ? Math.min(1, 0.057 / 0.020 * g0) : arm === 'NOCAP' ? 2 * g0 : null);
+          scored.declared = g == null ? null : {g0, g, identity: plain.state.surface.identity};
+          const matchesB0 = c.state.surface.identity === plain.state.surface.identity &&
+            c.state.runtime.profile === plain.state.runtime.profile;
+          scored.amended = a.tier === 'refined' && matchesB0 && a.style === 'shipped' && V.candidates.includes(arm) && !controlsFor(a, cell, arm) ?
+            R.amended(plain.img, ref.img, c.img, G, offset, scored.declared, f) : null;
+          if (!scored.amended && f >= 0.08) scored.amendedLimit =
+            'requires unmodified calendar/reference captures, matched refined identity, and exact declared gain';
+        }
+      }
+      const after = B.captureAdmission(c.state, await B.readState(c.page), null, a.tier, 'calendar', cell);
+      if (!after.admitted) {
+        record.settled = false;
+        record.reason = 'state drift during pixel witness collection';
+      } else {
+        if (repeat === 0) geometryImages.set(arm, c.img);
+        if (scored.cloudComparison && c.cloud?.status === 'ADMITTED' && baseline.cloud?.status === 'ADMITTED') {
+          const comparison = scored.cloudComparison;
+          comparison.byteMatch = c.cloud.rgbaSha256 === baseline.cloud.rgbaSha256;
+          const nominalChange = !comparison.byteMatch && V.candidates.includes(arm) && !controlsFor(a, cell, arm);
+          if (nominalChange) {
+            comparison.attribution = 'pending-baseline';
+            pendingCloudChange = comparison;
+          } else {
+            comparison.verdict = R.verdict(comparison.byteMatch);
+          }
+        }
+        if (arm === 'B0') {
+          firstBaseline ??= c;
+          scored.b0RepeatDiff = {firstPixelSha256: firstBaseline.sha256, ...M.diff(firstBaseline.img, c.img, geometry)};
+        }
+        Object.assign(record, scored);
+      }
+    };
     try {
       for (const arm of order) {
         const name = `${arm}-r${repeat}`;
@@ -229,99 +310,34 @@ async function stills(C, site, a, cell, dir) {
         const move = moved && undisplaced ? displacement(undisplaced, c.g) : null;
         record.styleWitness = {moonDisplacement: move, strapWidth: c.g.wt?.w ?? null};
         const registeredFrame = c.settled && registered(G, geometry) && B.sameScene(ref.state, c.state) && (!moved || move?.admitted);
-        samples.push({...c, arm, repeat, record, geometry, registeredFrame});
+        const frame = {...c, arm, repeat, record, geometry, registeredFrame};
+        samples.push(frame);
         captures.push(record);
-        if (R.stopFor(record.inv1)) return {status: 'andon', captures};
+        if (R.stopFor(record.inv1)) return stop = result('andon');
+        if (registeredFrame) {
+          record.db2 = R.db2(c.state, alt, f, control);
+          if (R.stopFor(record.db2)) return stop = result('andon');
+        }
         if (a.plan === 'd-all' && registeredFrame) {
+          record.maskSha256 = maskSha256;
           const candidateDetail = detailOwnsDisc(c.state.opacityPath) && c.state.opacityPath.detailVisibility === 'visible';
           record.opacity = {...R.opacity(c.img, ref.img, candidateDetail ? hidden : null, darkOpacity),
             seeded: control?.split(',').includes('leaky-coverage') === true,
             witnessLimit: !candidateDetail ? 'candidate separate detail composition unproved' : opacityWitness?.reason ?? null};
-          if (R.opacityStop(record.opacity)) return {status: 'andon', captures, opacityWitness, maskSha256,
-            reference: {file: 'REF.png', pixelSha256: ref.sha256}};
+          if (R.opacityStop(record.opacity)) return stop = result('andon');
         }
-      }
-      const baseline = repeatBaseline(samples, repeat);
-      // Score the B0 frame first even when it was acquired last. Its final witness must
-      // be accepted before any dependent score or paired comparator can be published.
-      for (const c of [baseline, ...samples.filter(s => s !== baseline)]) {
-        const {arm, geometry, record} = c;
-        const paired = c === baseline || (baseline.record.settled && B.sameScene(baseline.state, c.state));
-        if (!c.registeredFrame || !paired) {
-          record.settled = false;
-          record.reason ||= !c.registeredFrame ? 'frame scene, registration or painted displacement unproved' : 'paired B0 not accepted';
-          continue;
-        }
-        const scored = {...record, pairedB0: {file: baseline.record.file, pixelSha256: baseline.sha256}};
-        if (a.plan === 'leg-weather') scored.cloudComparison = {verdict: 'INCONCLUSIVE', pairedB0: baseline.cloud};
-        const diff = await outside(c.page, baseline, c, M.dev(baseline.g, a.dpr));
-        if (a.style === 'widetext') {
-          scored.styleWitness.pairedB0StrapWidth = baseline.g.wt?.w ?? null;
-          const wide = scored.styleWitness.strapWidth === 128 && scored.styleWitness.pairedB0StrapWidth === 128;
-          scored.styleWitness.wideText = wide ? 'PASS' : 'INCONCLUSIVE';
-          if (wide) scored.diff = diff;
-          else scored.observedOutside = diff;
-        } else {
-          scored.diff = diff;
-        }
-        scored.light = R.light(c.state);
-        scored.referenceLitL = lit(ref.img, mask);
-        scored.db2 = R.db2(c.state, alt, f);
-        scored.maskRegistered = true;
-        scored.maskSha256 = maskSha256;
-        {
-          const allow = await B.skyAllow(c.page, c.g, a.dpr);
-          scored.sky = M.sky(c.img, geometry, a.dpr, allow, c.g.ui);
-          scored.metrics = M.cellMetrics(c.img, mask, geometry, scored.sky);
-          scored.physMinusCandidate = scored.referenceLitL == null || scored.metrics.litL == null ? null :
-            scored.referenceLitL - scored.metrics.litL;
-          const w = c.img.width;
-          const points = R.skyControlPoints(mask, G, a.dpr, w).map(p => [p, (p % w + 0.5) / a.dpr, (Math.floor(p / w) + 0.5) / a.dpr]);
-          const visible = new Set(await B.cleanSkyAllow(c.page, points));
-          scored.skyOnly = R.skyControl(c.img, mask, G, a.dpr, scored.sky, c.g.ui, visible);
-          if (alt <= -2 && f >= 0.04) {
-            scored.literal = R.literal(baseline.img, ref.img, c.img, mask, G);
-            scored.literalControls = R.literalControls(baseline.img, ref.img, c.img, mask, G);
-            if (f < 0.15 || f > 0.85) {
-              scored.literal.inv5 = null;
-              scored.literalControls.gamma = null;
-              scored.literalControls.gammaDetected = null;
-              scored.literalControls.refSelf = null;
-            }
-            const rule = arm.split('+')[0], g0 = gains?.B0;
-            const g = gains?.[rule] ?? (g0 == null ? null : arm === 'B2' ? Math.min(1, 0.057 / 0.020 * g0) : arm === 'NOCAP' ? 2 * g0 : null);
-            scored.declared = g == null ? null : {g0, g, identity: plain.state.surface.identity};
-            const matchesB0 = c.state.surface.identity === plain.state.surface.identity &&
-              c.state.runtime.profile === plain.state.runtime.profile;
-            scored.amended = a.tier === 'refined' && matchesB0 && a.style === 'shipped' && V.candidates.includes(arm) && !controlsFor(a, cell, arm) ?
-              R.amended(plain.img, ref.img, c.img, G, offset, scored.declared, f) : null;
-            if (!scored.amended && f >= 0.08) scored.amendedLimit =
-              'requires unmodified calendar/reference captures, matched refined identity, and exact declared gain';
+        if (arm === 'B0') {
+          // Reversed repeats retain their acquisition order. Pending frames
+          // are scored only after the repeat's B0 passes its later state read.
+          baseline = repeatBaseline(samples, repeat);
+          await score(baseline);
+          for (const pending of samples.slice(0, -1)) {
+            await score(pending);
+            if (pendingCloudChange) break;
           }
-        }
-        const after = B.captureAdmission(c.state, await B.readState(c.page), null, a.tier, 'calendar', cell);
-        if (!after.admitted) {
-          record.settled = false;
-          record.reason = 'state drift during pixel witness collection';
-        } else {
-          if (repeat === 0) geometryImages.set(arm, c.img);
-          if (scored.cloudComparison && c.cloud?.status === 'ADMITTED' && baseline.cloud?.status === 'ADMITTED') {
-            const comparison = scored.cloudComparison;
-            comparison.byteMatch = c.cloud.rgbaSha256 === baseline.cloud.rgbaSha256;
-            const nominalChange = !comparison.byteMatch && V.candidates.includes(arm) && !controlsFor(a, cell, arm);
-            if (nominalChange) {
-              comparison.attribution = 'pending-baseline';
-              pendingCloudChange ??= comparison;
-            } else {
-              comparison.verdict = R.verdict(comparison.byteMatch);
-            }
-          }
-          if (arm === 'B0') {
-            firstBaseline ??= c;
-            scored.b0RepeatDiff = {firstPixelSha256: firstBaseline.sha256, ...M.diff(firstBaseline.img, c.img, geometry)};
-          }
-          Object.assign(record, scored);
-          if (scored.cloudComparison?.attribution === 'pending-baseline') break;
+        } else if (baseline) {
+          await score(frame);
+          if (pendingCloudChange) break;
         }
       }
       if (a.plan === 'leg-weather') {
@@ -333,11 +349,11 @@ async function stills(C, site, a, cell, dir) {
           const stable = Boolean(firstHash && cloudBaselines.every(base => base.rgbaSha256 === firstHash));
           Object.assign(pendingCloudChange, {baselineWitnesses: cloudBaselines,
             verdict: stable ? 'FAIL' : 'INCONCLUSIVE', attribution: stable ? 'candidate' : 'baseline-unconfirmed'});
-          return stable ? result('andon') : result('incomplete', 'cloud difference could not be attributed against B0 repeats');
+          return stable ? (stop = result('andon')) : result('incomplete', 'cloud difference could not be attributed against B0 repeats');
         }
       }
     } finally {
-      for (const sample of samples) await sample.page.close();
+      await B.closePages(samples.map(({page, record}) => ({page, file: record.file})), stop);
     }
   }
   for (const rec of captures) {
@@ -359,13 +375,14 @@ async function buckle(C, site, a, cell, dir) {
       const specs = [{arm: 'B0', label: 'baseline'}, {arm: treatment, label: 'treated'}];
       if (pair % 2) specs.reverse();
       const captures = {};
+      let stop;
       try {
         for (const {arm, label} of specs) {
           const sampleName = name + '-' + label;
           const c = captures[label] = await sample(C, site, a, cell, dir, sampleName, {arm, tier: a.tier});
-          const inv1 = R.invariant(c.state, c.settled, cell);
-          if (R.stopFor(inv1)) return {status: 'andon', pairs,
-            captures: [{arm, file: sampleName + '.png', pixelSha256: c.sha256, state: c.state, settled: c.settled, inv1}]};
+          c.file = sampleName + '.png';
+          const observation = R.lightObservation(c, cell, c.file, arm);
+          if (R.stopFor(observation.inv1)) return stop = {status: 'andon', pairs, captures: [observation]};
         }
         const {baseline, treated} = captures;
         let diff = null, noop = null;
@@ -376,17 +393,17 @@ async function buckle(C, site, a, cell, dir) {
           await h.evaluate(e => { e.style.willChange = 'transform'; });
           const toggled = await B.capture(treated.page, dir, name + '-toggle', {tier: a.tier, cell});
           const toggleLight = R.lightObservation(toggled, cell, name + '-toggle.png', treatment);
-          if (R.stopFor(toggleLight.inv1)) return {status: 'andon', pairs, captures: [toggleLight]};
+          if (R.stopFor(toggleLight.inv1)) return stop = {status: 'andon', pairs, captures: [toggleLight]};
           await h.evaluate(e => { e.style.removeProperty('will-change'); });
           const restored = await B.capture(treated.page, dir, name + '-restore', {tier: a.tier, cell});
           const restoreLight = R.lightObservation(restored, cell, name + '-restore.png', treatment);
-          if (R.stopFor(restoreLight.inv1)) return {status: 'andon', pairs, captures: [restoreLight]};
+          if (R.stopFor(restoreLight.inv1)) return stop = {status: 'andon', pairs, captures: [restoreLight]};
           noop = {toggle: toggled.admitted && B.sameScene(treated.state, toggled.state) ? await outside(treated.page, treated, toggled, g) : null,
             restore: restored.admitted && B.sameScene(treated.state, restored.state) ? await outside(treated.page, treated, restored, g) : null};
         }
         pairs.push({treatment, pair, order: specs.map(s => s.label), diff, noop});
       } finally {
-        for (const c of Object.values(captures)) await c.page.close();
+        await B.closePages(Object.values(captures), stop);
       }
     }
   }
@@ -490,14 +507,18 @@ async function main(argv = process.argv.slice(2)) {
   const recordCell = (id, scene, row) => {
     outData.cells.push({id, scene, ...row});
     outData.obtainedCells.push(id);
-    const forbidden = row.captures?.find(cap => R.stopFor(cap.inv1) || R.opacityStop(cap.opacity) || R.cloudStop(cap.cloudComparison));
+    const forbidden = row.captures?.find(cap =>
+      R.stopFor(cap.inv1) || R.stopFor(cap.db2) || R.opacityStop(cap.opacity) || R.cloudStop(cap.cloudComparison));
     if (forbidden) {
       const light = R.stopFor(forbidden.inv1);
+      const db2 = R.stopFor(forbidden.db2);
       const cloud = R.cloudStop(forbidden.cloudComparison);
-      outData.andon = {row: light ? 'F-INV-1' : cloud ? 'F-LEG-4' : 'F-INV-3', cell: id, arm: forbidden.arm, file: forbidden.file,
+      const cause = light ? forbidden.inv1.cause : db2 ? 'DB2 blend weight or consumed light eligibility predicate failed' :
+        cloud ? 'cloud RGBA differs against stable B0 repeats' : 'peak coincides with a hidden-sky peak; stellar attribution unverified';
+      outData.andon = {row: light ? 'F-INV-1' : db2 ? 'F-DB' : cloud ? 'F-LEG-4' : 'F-INV-3',
+        cell: id, arm: forbidden.arm, file: forbidden.file,
         pixelSha256: forbidden.pixelSha256, repeat: forbidden.repeat ?? null,
-        cause: light ? forbidden.inv1.cause : cloud ? 'cloud RGBA differs against stable B0 repeats' :
-          'peak coincides with admitted hidden-sky star'};
+        cause};
     }
     checkpoint();
     if (forbidden) throw new Error(`${outData.andon.row}: ${forbidden.arm} in ${id}: ${outData.andon.cause}`);
@@ -534,7 +555,8 @@ async function main(argv = process.argv.slice(2)) {
       const C = await B.context(session, a, site, tree, S.WX.clear, a.motion ?? 'reduce');
       try {
         outData.motion = await motion(C, site, a, out);
-        if (outData.motion.stopped) recordCell(expectedCells[0], null, {status: 'andon', captures: outData.motion.stopped});
+        if (outData.motion.stopped) recordCell(expectedCells[0], null, {status: 'andon', captures: outData.motion.stopped,
+          cleanupErrors: outData.motion.cleanupErrors});
         outData.obtainedCells.push(...expectedCells);
         checkpoint();
       }
@@ -550,9 +572,8 @@ async function main(argv = process.argv.slice(2)) {
         let cell = planned;
         if (a.plan === 'owner-physical-control') {
           const parent = await sample(C, site, a, S.PLANS.owner[0], dir, 'owner-parent');
-          await parent.page.close();
-          const seen = R.lightObservation(parent, S.PLANS.owner[0], 'owner-parent.png');
-          if (R.stopFor(seen.inv1)) recordCell(planned.id, planned, {status: 'andon', captures: [seen]});
+          const stop = await closeObservation(parent.page, R.lightObservation(parent, S.PLANS.owner[0], 'owner-parent.png'));
+          if (stop) recordCell(planned.id, planned, stop);
           cell = parent.settled ? S.physicalCell(S.PLANS.owner[0], 'stills', parent.state) : null;
         }
         const row = !cell ? {status: 'incomplete', reason: 'owner parent geometry unavailable', captures: []} :

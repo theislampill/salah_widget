@@ -400,7 +400,7 @@ function blendWitness(html, altitude) {
 }
 
 function mockStills(t, witness, strapWidth = () => 128, observePath = () => {}, hideImage = img => img,
-    {afterCapture = () => {}, afterRead = () => {}} = {}) {
+    {afterCapture = () => {}, afterRead = () => {}, close = async () => {}} = {}) {
   const phase = (point, reference, options) => {
     const state = observed(point.alt, point.f);
     state.moon.waxing = Boolean(point.wax);
@@ -431,7 +431,7 @@ function mockStills(t, witness, strapWidth = () => 128, observePath = () => {}, 
     state: phase(page.point, page.reference, page.options)};
   };
   t.mock.method(B, 'open', async (_ctx, _site, point, options) => {
-    const page = {point, options, reference: false, close: async () => {},
+    const page = {point, options, reference: false, close: async function () { await close(this.captureName); },
       evaluate: async function (_fn, rect) { if (rect) return null; this.reference = true; }};
     return {page, sha256: 'entry'};
   });
@@ -479,6 +479,7 @@ test('R003F review blend seeds preserve geometry in both snapshots and reach sti
       assert.equal(candidate.settled, true);
       assert.equal(candidate.maskRegistered, true);
       assert.equal(candidate.db2.verdict, 'FAIL');
+      assert.equal(result.status, 'captured');
       if (control === 'reverse-blend') {
         const stockLit = result.captures[0].metrics.litL;
         const cells = S.TR_ALTS.map(alt => alt === altitude ? {id: point.id, scene: point, ...result} :
@@ -957,7 +958,7 @@ test('R003F exact review: nominal forbidden light stops the CLI and survives rep
   const out = path.join(scratch(t), 'run');
   const opened = [];
   let inject = 'B0';
-  let failClose = false, ledgerDestination;
+  let failClose = false, ledgerDestination, pageCloseFailure = false;
   t.mock.method(B, 'mainRuntime', () => true);
   t.mock.method(B, 'archive', (_commit, destination) => {
     if (destination === ledgerDestination) fs.mkdirSync(path.join(destination, 'network.jsonl'));
@@ -972,7 +973,9 @@ test('R003F exact review: nominal forbidden light stops the CLI and survives rep
   t.mock.method(B, 'open', async (_ctx, _site, point, {arm, control}) => {
     const seed = control === 'forced-light';
     opened.push([point.id, seed ? 'CONTROL' : arm]);
-    return {page: {point, arm: seed ? 'CONTROL' : arm, waitForTimeout: async () => {}, close: async () => {}}};
+    return {page: {point, arm: seed ? 'CONTROL' : arm, waitForTimeout: async () => {}, close: async () => {
+      if (pageCloseFailure) throw new Error('state page close refused');
+    }}};
   });
   t.mock.method(B, 'sceneReady', () => true);
   t.mock.method(B, 'readState', async () => ({}));
@@ -996,6 +999,19 @@ test('R003F exact review: nominal forbidden light stops the CLI and survives rep
     {url: 'http://127.0.0.1/index.html', action: 'continue'});
   assert.deepEqual(data.missingCells, ids.slice(1));
   assert.equal(data.cells[0].captures[0].inv1.verdict, 'FAIL');
+  await t.test('R003F successor review: page close cannot erase the state-only stop', async () => {
+    const destination = path.join(scratch(t), 'run');
+    pageCloseFailure = true;
+    try { await assert.rejects(run(destination, 'B0,B4'), /F-INV-1.*B0/); }
+    finally { pageCloseFailure = false; }
+    const row = read(destination);
+    assert.deepEqual([row.disposition, row.isolationFinalized, row.andon.pixelSha256, row.missingCells],
+      ['andon', true, 'first-frame', ids.slice(1)]);
+    assert.deepEqual(row.cells[0].cleanupErrors, [{file: 'B0-state.png', message: 'state page close refused'}]);
+    const reported = summarize([wrap(row)]);
+    assert.equal(reported.status, 'FAIL');
+    assert.deepEqual(reported.runs[0].cleanupErrors, [{cell: ids[0], file: 'B0-state.png', message: 'state page close refused'}]);
+  });
   for (const [failure, message] of [['sessionClose', /session close refused/], ['ledger', /EISDIR/]]) {
     await t.test(`R003F current review: ${failure} failure leaves the Andon provisional`, async () => {
       const destination = path.join(scratch(t), 'run');
@@ -1320,11 +1336,11 @@ test('R003F current review: a cloud alpha mismatch pauses treatments until B0 re
   t.mock.method(B.isolation, 'launch', async () => ({browser: {version: () => 'fixture'},
     close: async () => {}, verdict: () => ({ok: true, allowedOffLoopback: 0}), ledger: {requests: []}}));
   t.mock.method(B, 'context', async () => ({context: {close: async () => {}}}));
-  const run = async (b0RepeatAlpha, treatmentAlpha, stop) => {
+  const run = async (b0RepeatAlpha, treatmentAlpha, stop, arms = 'B0,B4') => {
     seen = []; alpha0 = 128; alpha1 = b0RepeatAlpha; alphaB4 = treatmentAlpha;
     const dest = path.join(scratch(t), 'run');
     const operation = main(['--out', dest, '--commit', 'fixture', '--plan', 'leg-weather', '--only',
-      points.map(c => c.id).join(','), '--arms', 'B0,B4', '--playwright', 'node:fs']);
+      points.map(c => c.id).join(','), '--arms', arms, '--playwright', 'node:fs']);
     if (stop) await assert.rejects(operation, /F-LEG-4.*B4/);
     else await operation;
     return JSON.parse(fs.readFileSync(path.join(dest, 'results.json')));
@@ -1355,6 +1371,14 @@ test('R003F current review: a cloud alpha mismatch pauses treatments until B0 re
   const matching = await run(128, 128, false);
   assert.equal(matching.disposition, 'completed');
   assert.deepEqual(seen.slice(-4), ['B0-r0', 'B4-r0', 'B4-r1', 'B0-r1']);
+  await t.test('R003F successor review: known cloud mismatch prevents opening a third arm', async () => {
+    const stopped = await run(128, 129, true, 'B0,B4,B6');
+    assert.deepEqual(seen.filter(name => /-r\d$/.test(name)), ['B0-r0', 'B4-r0', 'B0-r1']);
+    assert.deepEqual(stopped.missingCells, [points[1].id]);
+    const matched = await run(128, 128, false, 'B0,B4,B6');
+    assert.equal(matched.disposition, 'completed');
+    assert.deepEqual(seen.slice(-6), ['B0-r0', 'B4-r0', 'B6-r0', 'B6-r1', 'B4-r1', 'B0-r1']);
+  });
 });
 
 test('R003F current review: overlapping guards cannot hide forbidden light from the state-only plan', async t => {
@@ -1398,14 +1422,14 @@ test('R003F current review: a confirmed DB2 failure survives a clip without the 
   assert.equal(scoreRun(frames).coOnset, 'INCONCLUSIVE');
 });
 
-test('R003F rebased review: reference and G0 veto, and a confirmed nominal star coincidence stops the CLI', async t => {
+test('R003F rebased review: reference and G0 veto, and a nominal opacity coincidence stops the CLI', async t => {
   const {main} = require('./r003f_run.cjs');
   const point = S.PLANS['d-all'].find(c => c.f === 0.85 && c.wax === 1);
   const stock = blendWitness(fs.readFileSync('index.html', 'utf8'), point.alt);
   const witness = {stock, control: stock};
   const hiddenStyle = options => options.style?.includes(S.STYLES.hidden);
   const mark = (img, code) => img.data.fill(code, 4 * (64 * img.width + 40), 4 * (64 * img.width + 40) + 3);
-  let inject, seen, aligned = true;
+  let inject, seen, aligned = true, failClose;
   mockStills(t, witness, undefined, (state, options) => {
     const visibility = hiddenStyle(options) ? 'hidden' : 'visible';
     state.opacityPath = {moonSurface: 'device-resolution-owned', moonAlpha: 0, moonPixels: 0, detailOwner: 'refined-sky',
@@ -1418,7 +1442,7 @@ test('R003F rebased review: reference and G0 veto, and a confirmed nominal star 
       mark(frame.img, 20);
       frame.img.data.fill(120, 4 * (64 * frame.img.width + 42), 4 * (64 * frame.img.width + 42) + 3);
     }
-  }});
+  }, close: async name => { if (name === failClose) throw new Error('still page close refused'); }});
   t.mock.method(B, 'mainRuntime', () => false);
   t.mock.method(B, 'archive', () => '.');
   t.mock.method(B, 'serve', async () => ({stockSha: 'stock', close: async () => {}}));
@@ -1448,6 +1472,32 @@ test('R003F rebased review: reference and G0 veto, and a confirmed nominal star 
     assert.equal(leak.andon.file, 'B4-r0.png');
     assert.equal(leak.cells[0].captures.at(-1).opacity.coincidentPeaks, 1);
     assert.equal(require('./r003f_report.cjs').summarize([wrap(leak)]).status, 'FAIL');
+  });
+  await t.test('R003F successor review: finalized early opacity failure reaches the named row', async () => {
+    const {summarize} = require('./r003f_report.cjs');
+    const stop = await run('B4-r0', 'F-INV-3');
+    const qualify = data => summarize([wrap(data)]).rows.find(row => row.arm === 'B4').opacityQualification;
+    const admitted = qualify(stop);
+    assert.equal(admitted.verdict, 'FAIL');
+    assert.deepEqual(admitted.observations.map(row => [row.repeat, row.nominal, row.verdict]),
+      [[0, 'FAIL', 'FAIL'], [1, 'INCONCLUSIVE', 'INCONCLUSIVE']]);
+    assert.equal(admitted.missingScopes.length, 11);
+    const provisional = {...stop, isolationFinalized: false, disposition: 'interrupted'};
+    assert.equal(qualify(provisional).verdict, 'INCONCLUSIVE');
+    const wrongFrame = {...stop, andon: {...stop.andon, pixelSha256: 'other-frame'}};
+    assert.equal(qualify(wrongFrame).verdict, 'INCONCLUSIVE');
+    const wrongMask = {...stop, cells: stop.cells.map(cell => ({...cell, maskSha256: 'other-mask'}))};
+    assert.equal(qualify(wrongMask).verdict, 'INCONCLUSIVE');
+  });
+  await t.test('R003F successor review: still page close cannot erase reference or candidate stop', async () => {
+    for (const [frame, row] of [['REF', 'F-INV-1'], ['B4-r0', 'F-INV-3']]) {
+      failClose = frame;
+      const stop = await run(frame, row).finally(() => { failClose = undefined; });
+      assert.equal(stop.disposition, 'andon');
+      assert.equal(stop.andon.file, frame + '.png');
+      assert.deepEqual(stop.cells[0].cleanupErrors, [{file: frame + '.png', message: 'still page close refused'}]);
+      assert.equal(seen.at(-1), frame);
+    }
   });
   aligned = false;
   assert.equal((await run('B4-r0', null)).disposition, 'completed', 'a peak at a different location is not a confirmed leak');
@@ -1592,4 +1642,148 @@ test('R003F rebased review: registry dates the S1 merge and records one watchdog
   const watchdog = doc.split('\n').filter(line => line.startsWith('- **PROPOSED (R0028 watchdogs).**'));
   assert.equal(watchdog.length, 1);
   assert.match(watchdog[0], /realm-local state survives interruption/);
+});
+
+test('R003F successor review: nominal DB2 stops before a third arm or second cell', async t => {
+  const {main} = require('./r003f_run.cjs');
+  const {summarize} = require('./r003f_report.cjs');
+  const points = S.PLANS.db2.filter(c => c.f === 0.85 && c.alt > -2);
+  assert.equal(points.length, 2);
+  const seen = [];
+  mockStills(t, {stock: blendWitness(fs.readFileSync('index.html', 'utf8'), points[0].alt)},
+    undefined, undefined, undefined, {afterCapture: (frame, name) => {
+      seen.push(name);
+      const alt = frame.state.moon.currentGeometry.altitudeDeg;
+      frame.state.runtime.up = name.startsWith('B4-r') ? 0 : (alt + 2) / 6;
+      frame.sha256 = name + '-digest';
+    }});
+  t.mock.method(B, 'mainRuntime', () => false);
+  t.mock.method(B, 'archive', () => '.');
+  t.mock.method(B, 'serve', async () => ({stockSha: 'stock', close: async () => {}}));
+  t.mock.method(B.isolation, 'launch', async () => ({browser: {version: () => 'fixture'},
+    close: async () => {}, verdict: () => ({ok: true, allowedOffLoopback: 0}), ledger: {requests: []}}));
+  const openedCells = [];
+  t.mock.method(B, 'context', async () => {
+    openedCells.push(true);
+    return {context: {close: async () => {}}};
+  });
+  const dest = path.join(scratch(t), 'run');
+  await assert.rejects(main(['--out', dest, '--commit', 'fixture', '--plan', 'db2', '--only',
+    points.map(c => c.id).join(','), '--arms', 'B0,B4,B6', '--playwright', 'node:fs']), /F-DB.*B4/);
+  const data = JSON.parse(fs.readFileSync(path.join(dest, 'results.json')));
+  assert.deepEqual(seen.filter(name => /-r\d$/.test(name)), ['B0-r0', 'B4-r0']);
+  assert.equal(openedCells.length, 1);
+  assert.deepEqual(data.missingCells, [points[1].id]);
+  assert.deepEqual([data.andon.row, data.andon.arm, data.andon.file, data.andon.pixelSha256],
+    ['F-DB', 'B4', 'B4-r0.png', 'B4-r0-digest']);
+  const observation = data.cells[0].captures.at(-1).db2;
+  assert.deepEqual([observation.verdict, observation.eligible, observation.up, observation.expectedUp],
+    ['FAIL', true, 0, (points[0].alt + 2) / 6]);
+  assert.deepEqual([observation.weightMatches, observation.eligibilityMatches], [false, false]);
+  const report = summarize([wrap(data)]);
+  assert.equal(report.status, 'FAIL');
+  assert.equal(report.invariantFindings.find(finding => finding.row === 'F-DB').evidence, 'ADMISSIBLE');
+});
+
+test('R003F successor review: nominal motion DB2 stops before the next frame', async t => {
+  const {motion} = require('./r003f_motion.cjs');
+  const state = observed(-1.5, 0.99), opened = [];
+  state.runtime.up = 0;
+  t.mock.method(B, 'open', async (_context, _site, _scene, {arm}) => {
+    opened.push(arm);
+    return {page: {waitForFunction: async () => {}, close: async () => { throw new Error('motion page close refused'); }}};
+  });
+  const capture = t.mock.method(B, 'capture', async (_page, _dir, name) => {
+    assert.equal(name, 'B0-frame-000', 'a second frame opened after a known DB2 failure');
+    return {admitted: true, state, sha256: 'motion-frame'};
+  });
+  const stopped = await motion({}, {}, {phase: '0.99', start: new Date(S.NIGHT).toISOString(),
+    dpr: 1, tier: 'refined', arms: ['B0', 'B4']}, '');
+  assert.deepEqual(opened, ['B0']);
+  assert.equal(capture.mock.callCount(), 1);
+  assert.equal(stopped.stopped[0].db2.verdict, 'FAIL');
+  assert.deepEqual(stopped.cleanupErrors, [{file: 'B0-frame-000.png', message: 'motion page close refused'}]);
+});
+
+test('R003F successor review: a buckle-pair page close cannot erase forbidden light', async t => {
+  const {buckle} = require('./r003f_run.cjs');
+  const [scene] = S.PLANS.out3, seen = [];
+  const name = 'B0-pair0-baseline';
+  mockStills(t, {stock: blendWitness(fs.readFileSync('index.html', 'utf8'), scene.alt)}, undefined, undefined, undefined,
+    {afterCapture: (frame, file) => {
+      seen.push(file);
+      frame.state.moon.moonlightOpacity = 0.2;
+    }, close: async () => { throw new Error('buckle page close refused'); }});
+  const result = await buckle({}, {}, {arms: ['B0', 'B4'], repeat: 20, tier: 'refined'}, scene, scratch(t));
+  assert.deepEqual(seen, [name]);
+  assert.equal(result.status, 'andon');
+  assert.equal(result.captures[0].inv1.verdict, 'FAIL');
+  assert.deepEqual(result.cleanupErrors, [{file: name + '.png', message: 'buckle page close refused'}]);
+});
+
+test('R003F successor review: opaque terrain coincidence leaves stellar attribution unverified', () => {
+  const grey = code => ({width: 9, height: 9, data: Buffer.from(Array.from({length: 81}, () => [code, code, code, 255]).flat())});
+  const opaque = grey(40), hidden = grey(20), p = 4 * 9 + 4;
+  opaque.data.fill(105, 4 * p, 4 * p + 3);
+  hidden.data.fill(21, 4 * p, 4 * p + 3);
+  const dark = Array.from({length: 81}, (_, i) => i);
+  const result = R.opacity(opaque, opaque, hidden, dark);
+  assert.equal(result.candidateRatio, result.referenceRatio);
+  assert.ok(result.candidateRatio > 3);
+  assert.deepEqual([result.verdict, result.coincidentPeaks, R.opacityStop(result), result.stellarAttribution],
+    ['FAIL', 1, true, 'unverified']);
+});
+
+test('R003F successor review: measured terminator displacement survives a missing crossing', () => {
+  const width = 13, height = 9;
+  const img = (first, second) => ({width, height, data: Buffer.from(Array.from({length: width * height}, (_, p) => {
+    const y = Math.floor(p / width), x = p % width;
+    const code = y === 4 && second == null ? 20 : x < (y === 4 ? second : first) ? 20 : 100;
+    return [code, code, code, 255];
+  }).flat())});
+  const ref = img(5, 5), g = {cx: 6.5, cy: 4.5, R: 6};
+  const mask = {lit: [3 * width + 10, 4 * width + 10], dark: [3 * width + 2, 4 * width + 2]};
+  const score = candidate => R.literal(ref, ref, candidate, mask, g).inv5;
+  assert.deepEqual(score(img(7, null)), {samples: 1, referenceSamples: 2, missingSamples: 1, mean: 2, max: 2, verdict: 'FAIL'});
+  assert.equal(score(img(5, null)).verdict, 'INCONCLUSIVE');
+  assert.equal(score(ref).verdict, 'PASS');
+});
+
+test('R003F successor review: F-SURF requires a matched, detected worker-only seed', () => {
+  const {summarize} = require('./r003f_report.cjs');
+  const scene = S.PLANS['d-all'].find(c => c.f === 0.99 && c.wax === 1);
+  const grid = (delta, control = null, mask = 'shared') => ['chromium', 'firefox', 'webkit'].flatMap(engine =>
+    [1, 2].flatMap(dpr => ['initial', 'refined'].map(tier => {
+      const data = receipt(scene, {engine, dpr, tier, control, arm: 'B4', mask,
+        plan: 'leg-half-full', lightness: tier === 'initial' ? 5 : 5 + delta});
+      for (const cap of data.cells[0].captures) cap.physMinusCandidate = 2;
+      return wrap(data);
+    })));
+  const nominal = grid(0);
+  const rate = (controls, verdict) => {
+    const report = summarize([...nominal, ...controls]);
+    const [row] = report.rows;
+    assert.equal(row.surface.verdict, 'PASS');
+    assert.equal(row.surfaceQualification.verdict, verdict);
+    assert.equal(row.surfaceQualification.observations.length, 12);
+    return report;
+  };
+  assert.equal(rate([], 'INCONCLUSIVE').status, 'INCOMPLETE');
+  assert.equal(rate(grid(0, 'worker-only'), 'FAIL').status, 'FAIL');
+  assert.equal(rate(grid(1, 'worker-only'), 'PASS').status, 'RECORDED');
+  rate(grid(1, 'worker-only', 'different-mask'), 'INCONCLUSIVE');
+  const oneRepeat = grid(1, 'worker-only');
+  oneRepeat[0].data.cells[0].captures.pop();
+  rate(oneRepeat, 'INCONCLUSIVE');
+  const wrongBuild = grid(1, 'worker-only');
+  wrongBuild[0].data.version = 'another-browser-build';
+  rate(wrongBuild, 'INCONCLUSIVE');
+});
+
+test('R003F successor review: offline setup inputs cover the instrument and transport pin fixture', () => {
+  const setup = require('../../tests/regression-population.json').commands.find(row => row.name === 'r003f-phase0-offline');
+  for (const file of [setup.argv.at(-1), 'tests/r0017-transport.cjs']) {
+    assert.ok(setup.inputs.includes(file), 'missing setup input: ' + file);
+    assert.ok(fs.statSync(file).isFile());
+  }
 });

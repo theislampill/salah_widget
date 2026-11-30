@@ -524,6 +524,16 @@ async function capture(page, dir, name, options = {}) {
   return {img, sha256, g, state: after, cloud: witness, ...admission};
 }
 
+async function closePages(pages, stop) {
+  for (const {page, file} of pages) {
+    try { await page.close(); }
+    catch (error) {
+      if (!stop) throw error;
+      (stop.cleanupErrors ??= []).push({file, message: error.message});
+    }
+  }
+}
+
 module.exports = {archive, mainRuntime, mainComparator, serve, isolation, context, open, settle, ready, readState, currentPaint,
   sceneReady, sameScene, profileMode, captureAdmission, geometry, hitTest, skyAllow, cleanSkyAllow, capture,
-  checkpoint, save, sourceDigest, zone};
+  checkpoint, save, sourceDigest, zone, closePages};
