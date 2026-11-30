@@ -27,9 +27,10 @@ A measured refined sample requires a ready frame with the requested diffuse tier
 admitted as registered, the worker atmosphere and positive finite exposure,
 and matching dimensions for the sky fields it consumes. Below −20° solar
 altitude the worker must also supply its prepared lunar display and lunar field.
-Before subtraction, the diagnostic checks that the lunar share is finite,
-nonnegative and bounded by the original raw sky. It replays the solar-zero
-display mapping and checks the result against the worker display field. If any
+Before subtraction on both refined paths, the diagnostic checks the raw sky
+values and requires a lunar share that is finite, nonnegative and bounded by the
+original raw sky, even when the display weight is zero. For prepared frames, it
+replays the solar-zero display mapping and checks the worker display field. If any
 pixel crosses the lunar shoulder knee, the worker must supply a separate original
 raw sky field even when shoulder metadata is absent. Below the knee the worker
 may reuse its unchanged sky field, including for nonzero lunar light. A rejected

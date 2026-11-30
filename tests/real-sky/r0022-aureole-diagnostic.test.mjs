@@ -147,6 +147,36 @@ test('deep-night refined contrast consumes the prepared worker raster', async ()
  assert.deepEqual([workerPrepared, outsideSlot?.codes], [true, 29]);
 });
 
+const brighterTwilight = '2026-11-30T03:00:00Z';
+
+test('brighter twilight measures the intact unprepared worker sky', async () => {
+ const report = await sampleScene({ ...publicScene(), utc: brighterTwilight });
+ assert.ok(report.sunAltDeg > -12 && report.sunAltDeg < 0);
+ assert.equal(report.status, 'measured');
+ assert.deepEqual([report.tiers.refined.workerPrepared, report.tiers.refined.outsideSlot.codes], [false, 198]);
+});
+
+for (const [fault, edit, error] of [
+ ['a zero raw sky', sky => sky.fill(0), /Invalid lunar share of raw non-solar atmosphere/],
+ ['an underscaled raw sky', sky => sky.forEach((value, i) => { sky[i] = value * 0.1; }), /Invalid lunar share of raw non-solar atmosphere/],
+ ['a negative raw channel', sky => { sky[0] = -1; }, /invalid worker raw sky values/],
+ ['a nonfinite raw channel', sky => { sky[0] = NaN; }, /invalid worker raw sky values/],
+]) {
+ test(`brighter twilight refuses ${fault} before reporting refined contrast`, () => {
+  const result = sampleWithWorkerDrift(`raster => {
+   assert.ok(raster.physicalState.sun.altDeg > -12);
+   assert.notEqual(raster.nativeLunarDisplayPrepared, true);
+   const sky = raster.skyBackgroundLinear;
+   assert.ok(sky.some(value => value > 0));
+   (${edit})(sky);
+   return raster;
+  }`, '--utc', brighterTwilight);
+  assert.equal(result.status, 1, result.stderr);
+  assert.equal(result.stdout, '');
+  assert.match(result.stderr, error);
+ });
+}
+
 test('a one-byte tier-128 asset drift refuses the refined sample without a JSON report', () => {
  const result = sampleWithInputDrift('/registered-starlight/V-nside128.json', text => text + ' ');
  assert.equal(result.status, 1);

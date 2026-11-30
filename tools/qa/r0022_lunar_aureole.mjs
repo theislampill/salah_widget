@@ -118,6 +118,20 @@ function atmospherePair({ job, state, frame }, mode, worker) {
  const raw = refinedSample ? worker.raw : fields.background;
  const exposure = refinedSample ? worker.raster.effectiveExposure : nominalExposure / (1 + nominalExposure * fields.mean / 0.5);
  const { lunarBackgroundLinear, solarBackgroundLinear, solarAerosolLinear, twilightDisplay } = fields;
+ // Prepared fields are checked in workerRaster. Here the raw sky and lunar
+ // share come from different producers. Check their join even when the H1
+ // display weight is zero and the display mapper skips its lunar guard.
+ if (refinedSample && !prepared) {
+  for (let i = 0; i < raw.length; i++) {
+   if (!Number.isFinite(raw[i]) || raw[i] < 0) {
+    throw new Error('Refined sky unavailable: invalid worker raw sky values');
+   }
+   const lunar = lunarBackgroundLinear[i];
+   if (!Number.isFinite(lunar) || lunar < 0 || lunar > raw[i]) {
+    throw new RangeError('Invalid lunar share of raw non-solar atmosphere');
+   }
+  }
+ }
  const display = (sky, lunar) => nativeSkyPresentation({
   ...frame, linear: sky, skyBackgroundLinear: sky, backgroundLinear: sky, physicalState: state,
   atmosphere, nominalExposure, effectiveExposure: exposure, solarBackgroundLinear, solarAerosolLinear, twilightDisplay,
