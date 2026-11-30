@@ -109,7 +109,7 @@ function assertGeneratedHide(css) {
 
 function tagAttributes(tag) {
   const values = new Map();
-  const attribute = /\s+([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>]+)))?/g;
+  const attribute = /\s*([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>]+)))?/g;
   for (const [, name, double, single, bare] of tag.matchAll(attribute)) {
     if (!values.has(name.toLowerCase())) values.set(name.toLowerCase(), double ?? single ?? bare ?? '');
   }
@@ -118,15 +118,17 @@ function tagAttributes(tag) {
 
 const voidTags = new Set('area base br col embed hr img input link meta param source track wbr'.split(' '));
 const classTokens = attributes => (attributes.get('class') ?? '').split(/[\t\n\f\r ]+/);
+const elementTags = /<(\/?)([a-z][\w:-]*)((?:[^"'<>]|"[^"]*"|'[^']*')*)>/gi;
+const fontSheet = 'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=Inter:wght@400;500;600&display=swap';
+const generatedSheet = 'real-sky/native-sky.css';
 
 function activeFanDivs(markup) {
   // Walk the explicit generated body after stripping raw text. Track template
   // ancestry because its children belong to a separate, inert document fragment.
   const body = markup.match(/<body\b[^>]*>([\s\S]*?)<\/body\s*>/i)?.[1] ?? '';
-  const elements = /<(\/?)([a-z][\w:-]*)((?:[^"'<>]|"[^"]*"|'[^']*')*)>/gi;
   const ancestors = [];
   const fans = [];
-  for (const [, closing, name, attributes] of body.matchAll(elements)) {
+  for (const [, closing, name, attributes] of body.matchAll(elementTags)) {
     const tag = name.toLowerCase();
     if (closing) {
       const index = ancestors.findLastIndex(element => element.tag === tag);
@@ -147,7 +149,7 @@ function activeFanDivs(markup) {
   return fans;
 }
 
-function assertNoEntryCompetition(entry, html, generatedInline) {
+function assertNoEntryCompetition(entry, html, {generatedInline, allowedSheets = []} = {}) {
   const markup = html.replace(/<!--[\s\S]*?-->|<(script|style|title|textarea|noscript|iframe|xmp|noembed|noframes)\b[^>]*>([\s\S]*?)<\/\1\s*>/gi,
     (node, tag, content) => {
       if (tag?.toLowerCase() === 'style' && node !== generatedInline) {
@@ -156,6 +158,16 @@ function assertNoEntryCompetition(entry, html, generatedInline) {
       }
       return '';
     });
+  const linkedSheets = [];
+  for (const [, closing, name, attributes] of markup.matchAll(elementTags)) {
+    if (closing || name.toLowerCase() !== 'link') continue;
+    const attrs = tagAttributes(attributes);
+    const rel = (attrs.get('rel') ?? '').toLowerCase();
+    if (rel.includes('&') || rel.split(/[\t\n\f\r ]+/).includes('stylesheet')) {
+      linkedSheets.push(attrs.get('href'));
+    }
+  }
+  assert.deepEqual(linkedSheets, allowedSheets, entry + ' stylesheet link inventory has an uninspected link or missing known sheet');
   const fans = activeFanDivs(markup);
   assert.equal(fans.length, 1, entry + ' must contain one active native fan div');
   const [{attrs, inAtmosphere}] = fans;
@@ -165,12 +177,9 @@ function assertNoEntryCompetition(entry, html, generatedInline) {
     entry + ' has a competing inline fan declaration');
 }
 
-test('Disposition B binds the emitted fan hide to both current entries', () => {
-  const css = read('real-sky/native-sky.css');
-  const index = read('index.html');
-  const html = read('offline.html');
+function assertEntriesHide(css, index, html) {
   assert.equal(headChildren('index.html', index).at(-1),
-    '<link rel="stylesheet" href="real-sky/native-sky.css">',
+    '<link rel="stylesheet" href="' + generatedSheet + '">',
     'index.html must link the emitted stylesheet as its final head child');
   const offline = headChildren('offline.html', html);
   const inline = '<style>' + css + '</style>';
@@ -178,8 +187,26 @@ test('Disposition B binds the emitted fan hide to both current entries', () => {
     'offline.html must inline the exact emitted stylesheet once in its head');
   assert.ok(offline.at(-1) === inline, 'offline.html must inline the emitted stylesheet as its final head child');
   assertGeneratedHide(css);
-  assertNoEntryCompetition('index.html', index);
-  assertNoEntryCompetition('offline.html', html, inline);
+  // The pinned optional font stylesheet is assumed to return typography rules only.
+  assertNoEntryCompetition('index.html', index, {allowedSheets: [fontSheet, generatedSheet]});
+  assertNoEntryCompetition('offline.html', html, {generatedInline: inline, allowedSheets: [fontSheet]});
+}
+
+test('Disposition B binds the emitted fan hide to both current entries', () => {
+  assertEntriesHide(read('real-sky/native-sky.css'), read('index.html'), read('offline.html'));
+});
+
+test('each entry rejects an uninspected stylesheet link before crediting the fan hide', () => {
+  const css = read('real-sky/native-sky.css');
+  const index = read('index.html');
+  const offline = read('offline.html');
+  const link = '<link rel="stylesheet" href="review-fan-override.css">';
+  const addToHead = html => html.replace('<head>', '<head>' + link);
+  const addToBody = html => html.replace(/<body\b[^>]*>/i, opening => opening + link);
+  for (const insert of [addToHead, addToBody]) {
+    assert.throws(() => assertEntriesHide(css, insert(index), offline), /index\.html stylesheet link inventory/);
+    assert.throws(() => assertEntriesHide(css, index, insert(offline)), /offline\.html stylesheet link inventory/);
+  }
 });
 
 const controlHide = '.atmo .airglow,.atmo .anticrep{display:none!important}';

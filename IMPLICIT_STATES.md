@@ -2893,7 +2893,12 @@ Original audit: **new (R0034 sky-physics registry pass)** · Status D / I / V: *
   hide in a valid selector group, supplied by the final, active direct head child of each generated entry
   ([ISM-BLD-001](#ism-bld-001)), and one active fan under the live card atmosphere. A fan inside a
   template leaves the claim open. A competing display declaration in the generated sheet, other inline
-  entry CSS or the fan's inline style leaves the hide claim open. The native check reads computed display.
+  entry CSS or the fan's inline style leaves the hide claim open. The entry check inventories stylesheet
+  links and allows the existing font CSS under its typography-only resource assumption and the online
+  generated sheet. An uninspected link keeps the offline claim open. The native check reads computed display.
+  For the crop recipe, the geometry instrument compares the authored apex, unblurred mask and alpha
+  estimates with the contract at the stated precision. A mismatch invalidates the published bounds
+  until the source and contract agree. Rendered interference still requires the native comparison.
   For S3-05b, the capture operator leaves the shortlist open if the panel misses the alpha-1.0 control
   or reports a difference in blind identical pairs. Apply the measured threshold only after both controls
   pass. Disposition selection remains with the owner.

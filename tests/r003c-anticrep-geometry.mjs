@@ -6,6 +6,21 @@ import { projectPerspective } from '../real-sky/core/src/projection.mjs';
 import { skyProjection } from '../real-sky/core/src/physical-sky-renderer.mjs';
 
 const read = name => readFileSync(new URL('../' + name, import.meta.url), 'utf8');
+
+function assertPublishedFanBounds(contract, { fan, paddingHeight }) {
+  const apex = contract.match(/CSS apex is at y = (\d+\.\d+) px in the (\d+) px padding box, (\d+\.\d+) px below its bottom\s+\((\d+\.\d+) px below the outer border\)/);
+  const position = contract.match(/yield x = (\d+\.\d+)% \((\d+\.\d+) px in the padding box\)/);
+  const alpha = contract.match(/radial mask reaches into the card from y ≈(\d+\.\d+) px\. An upper bound of about (\d+\.\d+) for\s+the mask inside the padding box gives alpha bounds of about (\d+\.\d+) natural and (\d+\.\d+) forced/);
+  assert.ok(apex && position && alpha, 'identify the documented fan coordinates and pre-blur alpha bounds');
+  const actual = [
+    fan.y, paddingHeight, fan.belowPaddingBottom, fan.belowOuterBorder, fan.xPercent, fan.x,
+    fan.maskTop, fan.bottomMaskAlpha, fan.peakUnblurredAlpha.natural, fan.peakUnblurredAlpha.forced
+  ];
+  const published = [...apex.slice(1), ...position.slice(1), ...alpha.slice(1)];
+  const rounded = actual.map((value, index) => value.toFixed(published[index].split('.')[1]?.length ?? 0));
+  assert.deepEqual(rounded, published, 'fresh fan geometry and alpha bounds must match the contract at its stated precision');
+}
+
 test('R003C S3-03 camera census, CSS geometry and wrong-camera control', t => {
   const source = read('src/native/index.html');
   const firstPaint = read('real-sky/native-first-paint.mjs');
@@ -101,29 +116,38 @@ test('R003C S3-03 camera census, CSS geometry and wrong-camera control', t => {
 
   const [, border] = source.match(/width:325px;height:530px;[^}]+border:(\d+)px solid/).map(Number);
   const fanRule = source.match(/\.atmo \.anticrep\{([^}]+)\}/)[0];
-  const [, topPercent, fanWidth, fanHeight] = fanRule
-    .match(/\.atmo \.anticrep\{position:absolute;left:var\(--antix,50%\);top:(\d+)%;width:(\d+)px;height:(\d+)px;transform:translate\(-50%,-50%\)/).map(Number);
   const stops = 'radial-gradient(circle,#000 6%,rgba(0,0,0,.4) 30%,transparent 60%)';
   assert.ok(fanRule.includes('mask-image:' + stops), 'mask calculation uses the authored stops');
   assert.match(fanRule, /background:repeating-conic-gradient\([^;]*?rgba\(255,238,222,\.12\)/);
+  const gradient = fanRule.match(/background:repeating-conic-gradient\(from \d+deg,([^;]+)\);/);
+  assert.ok(gradient, 'identify the authored fan gradient');
+  const gradientStops = Array.from(gradient[1].matchAll(/(?:^|,)rgba\(\d+,\d+,\d+,(\d*\.?\d+)\) \d+(?:\.\d+)?deg/g));
+  assert.equal(gradientStops.map(stop => stop[0]).join(''), gradient[1], 'account for every fan gradient stop');
+  const gradientPeakAlpha = Math.max(...gradientStops.map(stop => Number(stop[1])));
   const paddingHeight = height - 2 * border;
   const paddingWidth = width - 2 * border;
-  const fanY = paddingHeight * topPercent / 100;
-  const farthestCorner = Math.hypot(fanWidth / 2, fanHeight / 2);
-  assert.ok((fanY - paddingHeight) / farthestCorner < 0.3);
-  // At the bottom edge the mask is still in its 6–30% interval.
-  const alphaAtEdge = 1 - 0.6 * ((fanY - paddingHeight) / farthestCorner - 0.06) / (0.30 - 0.06);
   const runtimeSunMetrics = new Function('sunAltAt', source.match(/function sunMetrics\(M\)\{[^]*?\n\}/)[0] + ';return sunMetrics;')(() => 40);
   assert.match(source, /antiX: 100-sm\.x/);
   // This is the geometry estimate. The gate recipe checks the actual paint write.
   const fanXPercent = +(100 - runtimeSunMetrics({ noon: 720, nowAbs: 18 * 60 + 55 }).x).toFixed(1);
-  const fan = {
-    coordinates: 'card padding box, illustrative 12:00 timetable noon / 18:55 clock',
-    xPercent: fanXPercent, x: paddingWidth * fanXPercent / 100,
-    y: fanY, belowPaddingBottom: fanY - paddingHeight, belowOuterBorder: fanY + border - height,
-    maskTop: fanY - farthestCorner * 0.6, bottomMaskAlpha: alphaAtEdge,
-    peakUnblurredAlpha: { natural: 0.20 * 0.12 * alphaAtEdge, forced: 0.64 * 0.12 * alphaAtEdge }
-  };
+  function fanGeometry(rule) {
+    const [, topPercent, fanWidth, fanHeight] = rule
+      .match(/\.atmo \.anticrep\{position:absolute;left:var\(--antix,50%\);top:(\d+)%;width:(\d+)px;height:(\d+)px;transform:translate\(-50%,-50%\)/).map(Number);
+    const fanY = paddingHeight * topPercent / 100;
+    const farthestCorner = Math.hypot(fanWidth / 2, fanHeight / 2);
+    const edgeRadius = (fanY - paddingHeight) / farthestCorner;
+    // At the bottom edge the mask is still in its 6–30% interval.
+    assert.ok(edgeRadius >= 0.06 && edgeRadius < 0.30, 'bottom edge must be inside the modelled mask interval');
+    const alphaAtEdge = 1 - 0.6 * (edgeRadius - 0.06) / (0.30 - 0.06);
+    return {
+      coordinates: 'card padding box, illustrative 12:00 timetable noon / 18:55 clock',
+      xPercent: fanXPercent, x: paddingWidth * fanXPercent / 100,
+      y: fanY, belowPaddingBottom: fanY - paddingHeight, belowOuterBorder: fanY + border - height,
+      maskTop: fanY - farthestCorner * 0.6, bottomMaskAlpha: alphaAtEdge,
+      peakUnblurredAlpha: { natural: 0.20 * gradientPeakAlpha * alphaAtEdge, forced: 0.64 * gradientPeakAlpha * alphaAtEdge }
+    };
+  }
+  const fan = fanGeometry(fanRule);
   const oppositeCorner = { x: width - 20, y: height - 40 };
   assert.notEqual(fan.x, oppositeCorner.x);
   assert.ok(fan.y > height);
@@ -139,6 +163,11 @@ test('R003C S3-03 camera census, CSS geometry and wrong-camera control', t => {
   const table = [...contract.matchAll(/^\| (Madinah|London|Sydney|Total) \| ([\d,]+) \| (\d+) \| (\d+) \| (\d+) \| (\d+) \|$/gm)]
     .map(([, site, ...counts]) => [site, ...counts.map(count => Number(count.replaceAll(',', '')))]);
   assert.deepEqual(census, table, 'fresh projection census must match the contract');
+  assertPublishedFanBounds(contract, { fan, paddingHeight });
+  const movedFan = fanGeometry(fanRule.replace('top:122%', 'top:118%'));
+  assert.notEqual(movedFan.y, fan.y, 'the seeded CSS move must change the apex');
+  assert.throws(() => assertPublishedFanBounds(contract, { fan: movedFan, paddingHeight }),
+    /fresh fan geometry and alpha bounds must match the contract/);
   t.diagnostic(JSON.stringify({
     views, rows, totals, bottomAltitudes, maximumProjectionResidualPx, maximumInverseResidualDeg,
     witness: projectPerspective(witness, views.northLow), nullDifferences: 0,
