@@ -1,0 +1,384 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { encodeNativeFrame } from '../../real-sky/native-encoding.mjs';
+import { renderNativeBackgroundPreview } from '../../real-sky/native-preview.mjs';
+import { measureContrast, publicScene, sampleScene } from '../../tools/qa/r0022_lunar_aureole.mjs';
+
+const diagnostic = new URL('../../tools/qa/r0022_lunar_aureole.mjs', import.meta.url);
+const engine = new URL('../../real-sky/native-engine.mjs', import.meta.url);
+
+function sampleCli(preload, ...args) {
+ const child = spawnSync(process.execPath, [
+  '--import', 'data:text/javascript,' + encodeURIComponent(preload), fileURLToPath(diagnostic), ...args,
+ ], { encoding: 'utf8' });
+ assert.ifError(child.error);
+ return child;
+}
+
+// Change only the named input read in a fresh CLI process. The actual engine,
+// native source and checked-in diffuse asset stay in place.
+function sampleWithInputDrift(path, edit) {
+ const preload = `
+  import fs from 'node:fs';
+  import { syncBuiltinESMExports } from 'node:module';
+  const read = fs.readFileSync;
+  fs.readFileSync = function (file, ...args) {
+   const value = read.call(this, file, ...args);
+   if (!(file instanceof URL) || !file.pathname.endsWith(${JSON.stringify(path)})) return value;
+   const changed = (${edit})(value);
+   if (changed === value) throw new Error('Input drift was not seeded');
+   return changed;
+  };
+  syncBuiltinESMExports();
+ `;
+ return sampleCli(preload);
+}
+
+// Edit only the returned raster, after the real engine admits and renders the job.
+function sampleWithWorkerDrift(edit, ...args) {
+ return sampleCli(`
+  import assert from 'node:assert/strict';
+  import { NativeSkyEngine } from ${JSON.stringify(engine.href)};
+  const render = NativeSkyEngine.prototype.render;
+  NativeSkyEngine.prototype.render = async function (job) {
+   const result = await render.call(this, job);
+   assert.equal(result.status, 'ready');
+   assert.equal(result.diffuseAsset.mode, 'registered');
+   const raster = { ...result.raster };
+   return { ...result, raster: (${edit})(raster) };
+  };
+ `, ...args);
+}
+
+test('reference subtraction yields zero sampled RGB contrast for equal bytes', () => {
+ const frame = { width: 32, height: 32, cornerRadiusPx: 0 };
+ const physical = { x: 16.5, y: 16.5 };
+ const slot = { x: 28, y: 16.5, radiusPx: 2 };
+ const first = new Uint8Array(frame.width * frame.height * 4).fill(25);
+ const reference = Uint8Array.from(first);
+ assert.deepEqual(first, reference);
+ const result = measureContrast(first, reference, { frame, physical, slot });
+ assert.equal(result.peak.codes, 0);
+ assert.equal(result.outsideSlot.codes, 0);
+});
+
+test('reference preview display and encoder independently reproduce the same bytes', () => {
+ const { utc, lat, lon, zone } = publicScene();
+ const snapshot = { utcMs: Date.parse(utc), lat, lon, tz: zone, heightM: 0,
+  generation: 1, sceneIdentity: 'r0022-reference',
+  camera: { azDeg: 180, altDeg: 45, fovYDeg: 90, rollDeg: 0 },
+  weather: { vis: 20_000, temp: 72, cloud: 0, code: 0, src: 'sim' }, units: 'f', lp: 0 };
+ const encodeReference = () => {
+  const { raster } = renderNativeBackgroundPreview(snapshot);
+  return encodeNativeFrame(raster.skyBackgroundLinear, raster.effectiveExposure);
+ };
+ const first = encodeReference();
+ const reference = encodeReference();
+ assert.ok(first.some((code, index) => index % 4 !== 3 && code > 0));
+ assert.notEqual(first.buffer, reference.buffer);
+ assert.ok(Buffer.from(first).equals(Buffer.from(reference)), 'independent reference encodings differ');
+});
+
+test('a seeded displaced slot exposes the same signal past the limb guard', () => {
+ const frame = { width: 32, height: 32, cornerRadiusPx: 0 };
+ const physical = { x: 16.5, y: 16.5 };
+ const aligned = { x: 16.5, y: 16.5, radiusPx: 10 };
+ const displaced = { ...aligned, x: 29.5 };
+ const control = new Uint8Array(frame.width * frame.height * 4).fill(25);
+ const full = Uint8Array.from(control);
+ const green = (16 * frame.width + 16) * 4 + 1;
+ for (const codes of [19, 20, 25]) {
+  full[green] = control[green] + codes;
+  const covered = measureContrast(full, control, { frame, physical, slot: aligned });
+  const exposed = measureContrast(full, control, { frame, physical, slot: displaced });
+  assert.equal(covered.peak.codes, codes);
+  assert.equal(covered.outsideSlot, null, 'the search circle is inside the aligned limb guard');
+  assert.deepEqual(exposed.outsideSlot, {
+   x: 16.5, y: 16.5, codes, on: [25, 25 + codes, 25], off: [25, 25, 25],
+  });
+ }
+});
+
+test('the rounded card excludes a brighter corner pixel from both maxima', () => {
+ const frame = { width: 32, height: 32, cornerRadiusPx: 8 };
+ const physical = { x: 6.5, y: 2.5 };
+ const slot = { x: 28.5, y: 28.5, radiusPx: 2 };
+ const control = new Uint8Array(frame.width * frame.height * 4).fill(25);
+ const full = Uint8Array.from(control);
+ full[1] += 60; // (0.5, 0.5) is inside the search circle but outside the rounded card.
+ full[4 * (frame.width + 8) + 1] += 20;
+ const included = { x: 8.5, y: 1.5, codes: 20, on: [25, 45, 25], off: [25, 25, 25] };
+ assert.deepEqual(measureContrast(full, control, { frame, physical, slot }), {
+  peak: included, outsideSlot: included,
+ });
+});
+
+test('public scene agrees with the recorded logical coordinates and both tier contrasts', async () => {
+ const report = await sampleScene(publicScene());
+ assert.deepEqual([report.slot.x, report.slot.y], [268.1, 55]);
+ assert.ok(Math.abs(report.slot.radiusPx - 52.0704) < 1e-6);
+ assert.ok(Math.abs(report.physical.x - 178.483) < 0.005);
+ assert.ok(Math.abs(report.physical.y - 85.358) < 0.005);
+ assert.ok(Math.abs(report.separationPx - 94.6194) < 0.005);
+ assert.equal(report.tiers.refined.peak.codes, 85);
+ assert.equal(report.tiers.preview.peak.codes, 67);
+ assert.equal(report.tiers.refined.outsideSlot?.codes, 85);
+ assert.equal(report.tiers.preview.outsideSlot?.codes, 67);
+ assert.ok(Math.abs(report.tiers.refined.exposure - 17.3202511254) < 1e-8,
+  `refined exposure was ${report.tiers.refined.exposure}`);
+ assert.equal(report.tiers.preview.matchesProductSkyBytes, true);
+ assert.match(report.method.contrast, /zenith colour gains remain fixed at their full-scene values/);
+});
+
+test('a projection behind the camera reports unavailable geometry without an RGB claim', async () => {
+ const report = await sampleScene({ ...publicScene(), utc: '2026-11-30T14:40:00Z' });
+ assert.equal(report.status, 'behind-camera');
+ assert.equal(report.physical, null);
+ assert.equal(report.separationPx, null);
+ assert.equal(report.tiers, null);
+});
+
+test('deep-night refined contrast consumes the prepared worker raster', async () => {
+ const report = await sampleScene({ ...publicScene(), utc: '2026-11-30T01:30:00Z' });
+ const { workerPrepared, outsideSlot } = report.tiers.refined;
+ assert.deepEqual([workerPrepared, outsideSlot?.codes], [true, 29]);
+});
+
+test('a one-byte tier-128 asset drift refuses the refined sample without a JSON report', () => {
+ const result = sampleWithInputDrift('/registered-starlight/V-nside128.json', text => text + ' ');
+ assert.equal(result.status, 1);
+ assert.equal(result.stdout, '');
+ assert.match(result.stderr, /diffuse tier 128 byte size mismatch/);
+});
+
+test('the refined CLI refuses a worker result missing only the exposure', () => {
+ const result = sampleWithWorkerDrift(raster => {
+  assert.ok(raster.effectiveExposure > 0);
+  delete raster.effectiveExposure;
+  return raster;
+ });
+ assert.equal(result.status, 1);
+ assert.equal(result.stdout, '');
+ assert.match(result.stderr, /Refined sky unavailable: invalid worker effectiveExposure/);
+});
+
+test('the refined CLI refuses a dimension-mismatched worker sky field', () => {
+ const result = sampleWithWorkerDrift(raster => {
+  assert.equal(raster.skyBackgroundLinear.length, 325 * 530 * 3);
+  raster.skyBackgroundLinear = raster.skyBackgroundLinear.subarray(3);
+  return raster;
+ });
+ assert.equal(result.status, 1);
+ assert.equal(result.stdout, '');
+ assert.match(result.stderr, /Refined sky unavailable: invalid worker skyBackgroundLinear/);
+});
+
+test('the refined CLI refuses a worker result missing only the atmosphere', () => {
+ const result = sampleWithWorkerDrift(raster => {
+  assert.equal(raster.atmosphere.__cp6Atmosphere, true);
+  delete raster.atmosphere;
+  return raster;
+ });
+ assert.equal(result.status, 1);
+ assert.equal(result.stdout, '');
+ assert.match(result.stderr, /Refined sky unavailable: invalid worker atmosphere/);
+});
+
+test('the refined CLI refuses a deep-night worker result missing only the prepared marker', () => {
+ const result = sampleWithWorkerDrift(raster => {
+  assert.ok(raster.physicalState.sun.altDeg < -20);
+  assert.equal(raster.nativeLunarDisplayPrepared, true);
+  delete raster.nativeLunarDisplayPrepared;
+  return raster;
+ }, '--utc', '2026-11-30T01:30:00Z');
+ assert.equal(result.status, 1);
+ assert.equal(result.stdout, '');
+ assert.match(result.stderr, /Refined sky unavailable: missing worker lunar display/);
+});
+
+test('the refined CLI refuses a prepared deep-night result missing its original raw sky field', () => {
+ const result = sampleWithWorkerDrift(raster => {
+  assert.equal(raster.nativeLunarDisplayPrepared, true);
+  assert.equal(raster.physicalSkyBackgroundLinear.length, 325 * 530 * 3);
+  delete raster.physicalSkyBackgroundLinear;
+  return raster;
+ }, '--utc', '2026-11-30T01:30:00Z');
+ assert.equal(result.status, 1);
+ assert.equal(result.stdout, '');
+ assert.match(result.stderr, /Refined sky unavailable: invalid worker physicalSkyBackgroundLinear/);
+});
+
+test('the refined CLI refuses a prepared deep-night result missing its lunar field', () => {
+ const result = sampleWithWorkerDrift(raster => {
+  assert.equal(raster.nativeLunarDisplayPrepared, true);
+  assert.equal(raster.lunarBackgroundLinear.length, 325 * 530 * 3);
+  delete raster.lunarBackgroundLinear;
+  return raster;
+ }, '--utc', '2026-11-30T01:30:00Z');
+ assert.equal(result.status, 1);
+ assert.equal(result.stdout, '');
+ assert.match(result.stderr, /Refined sky unavailable: invalid worker lunarBackgroundLinear/);
+});
+
+for (const [fault, edit, error] of [
+ ['aliased raw and display arrays', raster => {
+  raster.physicalSkyBackgroundLinear = raster.skyBackgroundLinear;
+ }, /RangeError: Invalid lunar share of raw non-solar atmosphere/],
+ ['display bytes copied into the raw array', raster => {
+  raster.physicalSkyBackgroundLinear = raster.skyBackgroundLinear.slice();
+ }, /RangeError: Invalid lunar share of raw non-solar atmosphere/],
+ ['all shoulder fields removed', raster => {
+  delete raster.physicalSkyBackgroundLinear;
+  delete raster.lunarDisplayPresentation;
+  delete raster.lunarNightDisplayLinear;
+ }, /RangeError: Invalid lunar share of raw non-solar atmosphere/],
+ ['an above-knee unmodified sky with no shoulder fields', raster => {
+  raster.skyBackgroundLinear = raster.physicalSkyBackgroundLinear;
+  delete raster.physicalSkyBackgroundLinear;
+  delete raster.lunarDisplayPresentation;
+  delete raster.lunarNightDisplayLinear;
+ }, /Refined sky unavailable: worker lunar shoulder requires a separate original sky/],
+ ['an above-knee display with a separate copy of the unmodified sky', raster => {
+  raster.skyBackgroundLinear = raster.physicalSkyBackgroundLinear.slice();
+ }, /Refined sky unavailable: worker lunar display disagrees with original sky/],
+ ['a negative lunar channel', (raster, channel) => {
+  raster.lunarBackgroundLinear[channel] *= -1;
+ }, /RangeError: Invalid lunar share of raw non-solar atmosphere/],
+ ['a nonfinite lunar channel', (raster, channel) => {
+  raster.lunarBackgroundLinear[channel] = NaN;
+ }, /RangeError: Invalid lunar share of raw non-solar atmosphere/],
+ ['a lunar channel larger than its raw sky channel', (raster, channel) => {
+  raster.lunarBackgroundLinear[channel] = 2 * raster.physicalSkyBackgroundLinear[channel];
+ }, /RangeError: Invalid lunar share of raw non-solar atmosphere/],
+]) {
+ test(`the refined CLI refuses ${fault} in a prepared deep-night result`, () => {
+  const result = sampleWithWorkerDrift(`raster => {
+   assert.equal(raster.nativeLunarDisplayPrepared, true);
+   assert.ok(raster.lunarDisplayPresentation.pixels > 0);
+   assert.notEqual(raster.physicalSkyBackgroundLinear, raster.skyBackgroundLinear);
+   const channel = raster.lunarBackgroundLinear.findIndex((value, i) =>
+    value > raster.lunarNightDisplayLinear[i]);
+   assert.ok(channel >= 0);
+   (${edit})(raster, channel);
+   return raster;
+  }`, '--utc', '2026-11-30T01:30:00Z');
+  assert.equal(result.status, 1, result.stderr);
+  assert.equal(result.stdout, '');
+  assert.match(result.stderr, error);
+ });
+}
+
+test('a real deep-night worker below the lunar knee can measure without a separate raw sky', () => {
+ const bridge = new URL('../../real-sky/core/integration/resilient-sky-bridge.mjs', import.meta.url);
+ const result = sampleCli(`
+  import assert from 'node:assert/strict';
+  import { ResilientPhysicalSkyBridge } from ${JSON.stringify(bridge.href)};
+  import { NativeSkyEngine } from ${JSON.stringify(engine.href)};
+  const bridgeRender = ResilientPhysicalSkyBridge.prototype.render;
+  ResilientPhysicalSkyBridge.prototype.render = function (observer, options) {
+   return bridgeRender.call(this, observer, { ...options, nominalExposure: 0.001 });
+  };
+  const render = NativeSkyEngine.prototype.render;
+  NativeSkyEngine.prototype.render = async function (job) {
+   const result = await render.call(this, job);
+   assert.equal(result.status, 'ready');
+   assert.equal(result.diffuseAsset.mode, 'registered');
+   const { raster } = result;
+   assert.equal(raster.nativeLunarDisplayPrepared, true);
+   assert.ok(raster.lunarBackgroundLinear.some(value => value > 0));
+   assert.equal(raster.physicalSkyBackgroundLinear, undefined);
+   assert.equal(raster.lunarNightDisplayLinear, undefined);
+   assert.equal(raster.lunarDisplayPresentation, undefined);
+   return result;
+  };
+ `, '--utc', '2026-11-30T01:30:00Z');
+ assert.equal(result.status, 0, result.stderr);
+ const report = JSON.parse(result.stdout);
+ assert.equal(report.status, 'measured');
+ assert.deepEqual([report.tiers.refined.workerPrepared, report.tiers.refined.outsideSlot.codes], [true, 3]);
+});
+
+test('completed reports own independent snapshots of the scene and method', async () => {
+ const scene = { ...publicScene(), utc: '2026-11-30T14:40:00Z', context: { label: 'fixture' } };
+ const first = await sampleScene(scene);
+ scene.utc = publicScene().utc;
+ scene.context.label = 'changed';
+ const observerAfterInputEdit = structuredClone(first.observer);
+ first.method.searchRadiusPx = 3;
+ first.method.weather.sky = 'changed';
+ const second = await sampleScene({ ...publicScene(), utc: '2026-11-30T14:40:00Z' });
+ assert.deepEqual([observerAfterInputEdit.utc, observerAfterInputEdit.context.label,
+  second.method.searchRadiusPx, second.method.weather.sky],
+ ['2026-11-30T14:40:00Z', 'fixture', 12, 'clear']);
+});
+
+test('an authored photo-width change cannot leave a stale modeled limb in a sample', () => {
+ const result = sampleWithInputDrift('/src/native/index.html', text =>
+  text.replace(/(<image class="mphoto"[^>]* width=")96"/, (_match, prefix) => prefix + '108"'));
+ assert.equal(result.status, 1);
+ assert.equal(result.stdout, '');
+ assert.match(result.stderr, /Initial Moon mask radius 46\.08 disagrees with ordinary painter radius 51\.84/);
+});
+
+test('the registered setup names both direct geometry imports', () => {
+ const manifest = JSON.parse(readFileSync(new URL('../regression-population.json', import.meta.url), 'utf8'));
+ const command = manifest.commands.find(entry => entry.name === 'real-sky-r0022-aureole-diagnostic');
+ assert.deepEqual(['real-sky/core/src/projection.mjs', 'real-sky/core/src/sky-state.mjs']
+  .filter(path => !command.inputs.includes(path)), []);
+});
+
+test('the census schedule includes the final local noon-to-noon interval of each period', async () => {
+ const { censusSchedule } = await import('../../tools/qa/r0022_lunar_aureole.mjs');
+ assert.equal(typeof censusSchedule, 'function', 'the census schedule must be testable without sky rendering');
+ const schedule = censusSchedule(publicScene().zone);
+ const iso = ms => new Date(ms).toISOString();
+ assert.deepEqual(schedule.map(({ nights }) => {
+  const first = nights[0], last = nights.at(-1);
+  return [nights.length, first.openingNoonDate, iso(first.start), last.openingNoonDate, iso(last.start), iso(last.end)];
+ }), [
+  [60, '2026-10-01', '2026-10-01T09:00:00.000Z', '2026-11-29', '2026-11-29T09:00:00.000Z', '2026-11-30T09:00:00.000Z'],
+  [30, '2026-12-01', '2026-12-01T09:00:00.000Z', '2026-12-30', '2026-12-30T09:00:00.000Z', '2026-12-31T09:00:00.000Z'],
+ ]);
+ for (const { nights } of schedule) {
+  for (const [index, night] of nights.entries()) {
+   assert.equal(night.end - night.start, 86_400_000);
+   if (index > 0) assert.equal(night.start, nights[index - 1].end);
+  }
+ }
+});
+
+test('the census period consumer emits the opening date and counts each interval', async () => {
+ const { censusPeriod, censusSchedule } = await import(diagnostic);
+ const site = publicScene();
+ const { nights } = censusSchedule(site.zone)[0];
+ const intervals = nights.slice(0, 2).map(night => ({ ...night, end: night.start + 600_000 }));
+ const period = censusPeriod(site, { first: '2026-10-01', last: '2026-10-02', nights: intervals });
+ assert.deepEqual(period.nights.map(night => [night.openingNoonDate, night.counts.clockSamples]),
+  [['2026-10-01', 1], ['2026-10-02', 1]]);
+ assert.equal(period.totals.clockSamples, 2);
+});
+
+test('the census period counts an outside-limb sample exactly at 20 codes', async () => {
+ const { censusPeriod } = await import(diagnostic);
+ const day = '2026-10-17';
+ const start = Date.parse(day + 'T16:10:00Z');
+ const period = censusPeriod(publicScene(), { first: day, last: day,
+  nights: [{ openingNoonDate: day, start, end: start + 600_000 }] });
+ assert.deepEqual(period.nights[0].measured.map(row => row.outsideSlotCodes), [20]);
+ assert.equal(period.totals.outside20, 1);
+ assert.deepEqual(period.thresholds.find(row => row.codes === 20).all, { samples: 1, nights: 1 });
+});
+
+test('the census period counts two qualifying samples in one opening-noon interval as one night', async () => {
+ const { censusPeriod } = await import(diagnostic);
+ const day = '2026-11-29';
+ const start = Date.parse('2026-11-30T02:30:00Z');
+ const period = censusPeriod(publicScene(), { first: day, last: day,
+  nights: [{ openingNoonDate: day, start, end: start + 1_200_000 }] });
+ assert.deepEqual(period.nights[0].measured.map(row => row.outsideSlotCodes), [40, 85]);
+ assert.equal(period.totals.outside20, 2);
+ assert.deepEqual(period.thresholds.find(row => row.codes === 20).all, { samples: 2, nights: 1 });
+});

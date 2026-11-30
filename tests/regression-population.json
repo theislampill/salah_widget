@@ -1495,6 +1495,36 @@
    }
   },
   {
+   "name": "real-sky-r0022-aureole-diagnostic",
+   "argv": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "tests/real-sky/r0022-aureole-diagnostic.test.mjs"
+   ],
+   "protocol": "auto",
+   "covers": [
+    "tests/real-sky/r0022-aureole-diagnostic.test.mjs"
+   ],
+   "inputs": [
+    "tests/real-sky/r0022-aureole-diagnostic.test.mjs",
+    "tools/qa/r0022_lunar_aureole.mjs",
+    "tests/regression-population.json",
+    "src/native/index.html",
+    "real-sky/native-contract.mjs",
+    "real-sky/native-encoding.mjs",
+    "real-sky/native-engine.mjs",
+    "real-sky/native-preview.mjs",
+    "real-sky/native-host.mjs",
+    "real-sky/core/integration/resilient-sky-bridge.mjs",
+    "real-sky/core/src/projection.mjs",
+    "real-sky/core/src/sky-state.mjs",
+    "vendor/real-sky/data/bright-stars.json",
+    "vendor/real-sky/data/registered-starlight/runtime-manifest.json",
+    "vendor/real-sky/data/registered-starlight/V-nside128.json"
+   ]
+  },
+  {
    "name": "real-sky-r0034-a1-aureole-lattice",
    "argv": [
     "node",
@@ -2159,6 +2189,18 @@
      "<playwright package>"
     ],
     "protocol": "one JSON line per cell with its isolation verdict, and <out>/<cell>-<engine>-requests.json (every request and its disposition); exit 0 complete, 1 error, 2 INCOMPLETE, 3 isolation escape, 4 FAIL (measured, accepting observation does not hold; secondload, fileentry, smoke) (docs/state-contracts/R0033.md section 13)"
+   }
+  },
+  {
+   "path": "tools/qa/r0022_lunar_aureole.mjs",
+   "reason": "Offline research diagnostic for the R0022 registration finding. The CLI measures the baseline and has no product verdict. The diagnostic's own unit test is registered separately.",
+   "owner": "R0022",
+   "recipe": {
+    "argv": [
+     "node",
+     "tools/qa/r0022_lunar_aureole.mjs"
+    ],
+    "protocol": "JSON sample on stdout, or JSON census and morning alignment with --census. Exit 0 for a completed report, including unavailable sample geometry; nonzero for an input or execution error."
    }
   },
   {
