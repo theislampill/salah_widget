@@ -3520,7 +3520,7 @@ function atmosphere(M){
     skyTop: g1, skyMid: g2, skyHorizon: g3, glow, horizon: hor,
     // —— night sky ——
     starOpacity: stars, milkyWayOpacity: milkyWay, mwTilt,
-    starTurb: 0.62+0.62*clamp(0.5*D.humid+0.42*D.wind+0.3*D.haze),   // scintillation amplitude ← live air turbulence (humidity/wind/haze)
+    starTurb: 0.62+0.62*clamp(0.5*D.humid+0.42*D.wind+0.3*D.haze),   // legacy CSS twinkle depth (authored starfield only; the generated app replaces it). Not a validated turbulence predictor; R0035 real-sky scintillation does not read it
     moonDisc: moon, moonOcc: moon, moonBeam: 0.6*moonlight, moonGrp: moonShow,   // PBR surface/group presence; binary stellar occlusion is applied independently in paint()
     moonSky: mixRGB(g1,g2,0.22), starBlur: Math.max(0,Math.min(0.6, (w.blur + 0.6*D.humid)*(1-0.5*altClarity) + 0.3*(airDrift-0.5))), lunarHalo, lunarCorona,
     // —— accent / text ——
@@ -3596,7 +3596,7 @@ function paint(A){
   c.style.setProperty("--stars",A.starOpacity.toFixed(3));
   c.style.setProperty("--mw",A.milkyWayOpacity.toFixed(3));
   c.style.setProperty("--mwtilt",A.mwTilt.toFixed(1)+"deg");   // Milky Way band tilts with the galactic centre's hour angle
-  c.style.setProperty("--star-turb",A.starTurb.toFixed(2));    // live scintillation amplitude (atmospheric turbulence)
+  c.style.setProperty("--star-turb",A.starTurb.toFixed(2));    // consumed only by the legacy @keyframes tw (hidden in the generated app); see R0035
   c.style.setProperty("--moonocc",A.moonOcc.toFixed(3));        // solid night disc + occluder; atmospheric light permission never makes the calendar surface transparent
   c.style.setProperty("--starblur",A.starBlur.toFixed(2)+"px");
   c.style.setProperty("--moonfeat",A.moonDisc.toFixed(3));
@@ -3905,7 +3905,8 @@ function render(){
     runRenderStage("celestial",()=>paintCelestialWithoutTimetable(d));return;
   }
   runRenderStage("moon-geometry",()=>{ const mm=Math.floor(M.nowMin); if(mm!==lastMoonMin || moonGeometryObservation(M).fresh!==true){ renderMoon(); lastMoonMin=moonSky._min; } });   // minute cadence + date/location invalidation; failed production never advances the success marker
-  // REAL-TIME: star POSITIONS stay fixed (no record-player spin) — only CSS per-star scintillation varies. The sky
+  // REAL-TIME: star POSITIONS stay fixed (no record-player spin). In the generated app stars are real-sky catalogue
+  // pixels; only their brightness scintillates, in real-sky/native-scintillation.mjs (R0035), never here. The sky
   // is re-projected ONLY under timeScale (ADVANCING), or once per new day, so fast-forward shows celestial motion.
   runRenderStage("stars",()=>{ if(ADVANCING || !_starsProjected || _starProjectionKey!==skySceneIdentity()) projectStars(simDate()); });
   // applyTheme captures the geometry actually consumed; a later producer cannot erase stale/failure evidence.
@@ -3950,7 +3951,6 @@ function _qaStateRead(){
   try{ const cv=document.querySelector(".cloudcanvas"), x=cv.getContext("2d"), d=x.getImageData(0,0,cv.width,cv.height).data;
     for(let i=3;i<d.length;i+=4){ cloudAlpha+=d[i]; cloudHash=(cloudHash + d[i]*((((i>>2)*2654435761)>>>20)&2047))%2147483647; } }catch(e){}
   const cs=getComputedStyle(document.querySelector(".c")); let A={}; try{ const M=model();if(M)A=atmosphere(M); }catch(e){}
-  let starsVis=0; for(const e of _starEls) if(e.style.display!=="none") starsVis++;
   const n=nowParts();
   const current=selectedWeather(),candidate=weatherDecision();
   return {
@@ -4047,7 +4047,9 @@ function _qaStateRead(){
     renderFaults:(()=>{ try{ return renderFaultSnapshot(); }catch(e){ return null; } })(),
     clouds:{low:cloudState.covLow,mid:cloudState.covMid,high:cloudState.covHigh,targets:[cloudState.tgtLow,cloudState.tgtMid,cloudState.tgtHigh],ready:_cloudReady,density:_colDens?Math.max(..._colDens):0,publication:cloudPublicationReceipt(),hash:cloudHash,alpha:cloudAlpha,
       lighting:cloudPublicationReceipt().state==="eligible-published"&&cloudState.physicalLight?{owner:cloudState.physicalLight.owner,utcMs:cloudState.physicalLight.utcMs,sun:cloudState.physicalLight.sun,camera:cloudState.physicalLight.camera,warmth:cloudState.warmth}:null},
-    stars:{op:+(cs.getPropertyValue("--stars").trim()||0), visible:starsVis, blur:cs.getPropertyValue("--starblur").trim(), mw:+(cs.getPropertyValue("--mw").trim()||0)},
+    // R0035: star pixels belong to real-sky; no hidden legacy count. op/blur/mw are published CSS variables of the
+    // hidden legacy group. scintillation is the presented layer's producer state (null before a layer exists).
+    stars:{owner:'real-sky', visible:null, scintillation:(()=>{ try{ const c=document.querySelector('.c'), o=c&&c.classList.contains('real-sky-composed')?window.SalahRealSky:window.SalahSkyPreview; return (o&&o.scintillation)||null; }catch(e){ return null; } })(),   /* self-contained: qaState is read without the debugMotion helpers */ op:+(cs.getPropertyValue("--stars").trim()||0), blur:cs.getPropertyValue("--starblur").trim(), mw:+(cs.getPropertyValue("--mw").trim()||0)},
     sky:{airglow:cs.getPropertyValue("--airglow").trim(), haze:+(A.aerosolDensity||0).toFixed(2), airDrift:+(A.airDrift||0).toFixed(3), moonBeam:+(A.moonBeam||0).toFixed(2), lunarCorona:+(A.lunarCorona||0).toFixed(2), aurora:+(A.aurora||0).toFixed(2)},
     // Visible owner, not legacy decode status. Current terrain preview and final
     // accepted physical and below-horizon calendar presentations remain distinct.
@@ -4087,19 +4089,22 @@ function _qaStateRead(){
 // visibility + offscreen behaviour are untouched. Behaviour is identical to the old inner closures.
 const _motHist=[];
 function _cloudAlphaNow(){ try{ const cv=document.querySelector('.cloudcanvas'),x=cv.getContext('2d'),d=x.getImageData(0,0,cv.width,cv.height).data; let a=0; for(let i=3;i<d.length;i+=4)a+=d[i]; return a; }catch(e){ return 0; } }
-function _starSampleNow(){ const els=document.querySelectorAll('.stars circle'); for(const e of els){ if(e.style.display!=='none' && getComputedStyle(e).animationName==='tw') return +getComputedStyle(e).opacity; } return 0; }   // sample a VISIBLE twinkling star (not a display:none pool star) so starΔ is representative
+// R0035: star rows read the real producer — the presentation-rate scintillation layer of whichever real-sky
+// owner is presented (refined when composed, else preview). The legacy CSS starfield is replaced by the builder.
+function _starProducerNow(){ try{ const c=document.querySelector('.c'), o=c&&c.classList.contains('real-sky-composed')?window.SalahRealSky:window.SalahSkyPreview; return (o&&o.scintillation)||null; }catch(e){ return null; } }
+function _starSampleNow(){ const p=_starProducerNow(); return p&&p.brightest?{id:p.brightest.id,v:p.sample}:null; }   // displayed RGB byte sum of the brightest modulated star's patch (null: no producer)
 function updateMotionDbg(rafPS, cloudPS, cEl){
   const dm=document.querySelector('.dbgmotion'); if(!dm) return; if(dm.style.display!=='block') dm.style.display='block';
   _motHist.push({a:_cloudAlphaNow(), s:_starSampleNow()}); if(_motHist.length>61)_motHist.shift();
   const cur=_motHist[_motHist.length-1], h10=_motHist[Math.max(0,_motHist.length-11)], h60=_motHist[0];
   const pct=(a,b)=> b? (Math.abs(a-b)/b*100):0;
-  const starAnim=(()=>{ const e=document.querySelector('.stars circle'); return e?getComputedStyle(e).animationName==='tw':false; })();
+  const sp=_starProducerNow(), sb=sp&&sp.brightest, sd=h=>cur.s&&h&&h.s&&h.s.id===cur.s.id?String(cur.s.v-h.s.v):'n/a';   // Δ only for the same star
   const wt=(()=>{try{return qaState().wxTruth;}catch(e){return {};}})(); const rm=isMotionReduced();   // LIVE (honours a mid-session OS toggle)
   dm.textContent=`MOTION rAF ${rafPS}/s  cloudPaint ${cloudPS}/s\n`
     +`reduced ${rm?'YES':'no'}  motion=full ${MOTIONFULL?'YES':'no'}  paused ${cEl.classList.contains('paused')?'YES':'no'}\n`
     +`timeScale ${TIMESCALE}  advancing ${ADVANCING?'yes':'no'}\n`
     +`cloudΔ 10s ${pct(cur.a,h10&&h10.a).toFixed(1)}%  60s ${pct(cur.a,h60&&h60.a).toFixed(1)}%\n`
-    +`starΔ 10s ${(cur.s-(h10?h10.s:cur.s)).toFixed(3)}  starAnim ${starAnim?'on':'OFF'}\n`
+    +`starΔ 10s ${sd(h10)}  60s ${_motHist.length>=61?sd(h60):'n/a'}  scint ${sp?(sp.active?'ON':'off')+' '+sp.layer+' n='+sp.eligible:'none'}${sb?' f='+sb.factor.toFixed(3)+' Δpx='+sb.pixelDelta:''}${sp&&!sp.active&&sp.reason?' ('+sp.reason+')':''}\n`
     +`wx ${wt.currentWeatherSource||'?'}  fx ${cEl.dataset.fx||'?'}\n`
     +`reason ${rm?'OS reduced-motion (add motion=full to override)':(cEl.classList.contains('paused')?'offscreen/hidden → paused (battery)':'full real-time motion')}`;
 }

@@ -302,11 +302,13 @@ function mentions(name, tokens) {
       // phase disc, the slot state and a limitation reported only when one exists); R0041 adds the phase-direction authority beside SalahMoonHost.capture and the
       // Moon texture publication, not the pinned block, helper, clamp or call.
       // R0040 candidate rebind (issue 145): native rain-only change; the executed force branches retain their assertions.
-      assert.equal(digest(body),"006f87fa76e6124797b832473f79ab65a00811fbfd1c7f7661a378dea48af0ac",'delegated native script changed');
+      // R0035 candidate rebind (issue 102): 006f87fa... -> f2c38ac2... (qaState/debugMotion star rows read the real-sky producer).
+      assert.equal(digest(body),"f2c38ac298a988f79f68a469f3db8e8c4a87cd8b7354993fad67c15f6ad0e5f4",'delegated native script changed');
       // R0034 re-bind (issue 101): entry 3a93bfc9... -> dbc77c67...; R0034 changes only bundled real-sky modules
       // (first-paint script and native-sky bundle), not the native body (ae528330 unchanged) or the pinned block.
       // R0041 candidate re-bind (issue 143): entry c2c827c7... -> 73964824... -> 1cf18db5... -> 0b5e7038... -> 429c2f83... -> 4965456b... -> 8bcf3ecb... -> 675b182c... -> 88411488... (candidate; preview-clear route) (generated from the R0041 authored sources above).
-      assert.equal(digest(source),"4c10d3c074c6151c49488065f03f63b3e18e09c71d8e42dfe6e756ef6d211c7e",'delegated current generated entry changed');
+      // R0035 candidate rebind (issue 102): generated entry 4c10d3c0... -> 2d867bc8... (bundles native-scintillation.mjs) -> fa83162b... (corrections: host driver) -> e4a43a8e... (failure bound) -> 2d7f3d62... (amplitude 2026-11-30).
+      assert.equal(digest(source),"2d7f3d621b7e0090ed444d52459bd91b6c84f582e7a371fcadb5dd9701352069",'delegated current generated entry changed');
       clampLine = clamps[0];
       eligibility = helper + '\n' + wrapper + '\n' + calls[0];
     } else if (source.includes('function lunarPresentation(')) {

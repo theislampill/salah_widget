@@ -55,8 +55,11 @@
   // 94f1927e -> 9b60b9b5, because the first-paint block holds the preview host (startNativeSkyPreview, whose clear()
   // now withdraws through SalahMoonDetail.clearFor); moon-initial 5aca14ba -> dcede55c, because that block holds the
   // moon-native wrapper that gains clearFor(owner). moon-refinement unchanged. Values below; awaits review.
+  // R0035 candidate rebind (issue 102): first-paint 9b60b9b5 -> a5f77a22, because the first-paint block bundles the
+  // preview host and native-scintillation.mjs (presentation-rate star scintillation). moon-initial and
+  // moon-refinement unchanged. Corrections rebind (review of 4a073fb3, host driver): a5f77a22 -> f8950c96 -> e529285a (failure bound) -> f78bcd7a (amplitude 2026-11-30). Awaits review.
   const SPLIT_PINS=Object.freeze({
-    'first-paint':'9b60b9b5b64c8e84a112c6a82e45ce6f193a8c9f7719380a7d3faa66f6bc99c9',
+    'first-paint':'f78bcd7a73b3d489e5138b9d2831e45347e1f9800649da4bb551b933e947afe8',
     'moon-initial':'dcede55ceca5cf562727a6ad024d58192b8ee686cc2a250d4bd855762e2e77ab',
     'moon-refinement':'93afaebdcb06b2d15d7d5381a90f0c976b3e465f70937cc7121045b186691117'
   });
@@ -64,6 +67,15 @@
   // merely fewer surviving script tags. Current generated semantic mutants remain admissible:
   // no current native-body digest is pinned here.
   const RETAINED_INPUTS=Object.freeze({
+    // R0035 candidate rebind (issue 102): authored native qaState/debugMotion star rows; existing split-tier pins and previous retained inputs stay.
+    '66d0f2d642ecdace4be274be61c1d71b32d37fb7d54c3dcdfe626a52e7d0c08a':Object.freeze({
+      profile:'current-authored-native',kind:'current-authored-source',commit:'candidate',path:'src/native/index.html',layout:'config,native'}),
+    // R0035 corrections rebind: structural control e73e66bd -> 3f19df1d -> a1a7d9e4 -> 4f06c442, parent 2d867bc8 -> fa83162b -> e4a43a8e -> 2d7f3d62.
+    '4f06c4423a9f6a7bdb765b6b55b49c7267a5ad94ef28dc2a09f261f8a94f39c1':Object.freeze({
+      profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'candidate',path:'index.html',
+      parentSha256:'2d7f3d621b7e0090ed444d52459bd91b6c84f582e7a371fcadb5dd9701352069',
+      transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.',
+      layout:'config,first-paint,native,sky,moon-file,moon-host'}),
     // R0040 candidate rebind (issue 145): rain-only native corrections; existing split-tier pins and previous retained inputs stay.
     '5466d49511c8ee8ee16ebfa19652a87c8dab2b9e50ffdc7d934b32ae0e44e5c0':Object.freeze({
       profile:'current-authored-native',kind:'current-authored-source',commit:'candidate',path:'src/native/index.html',layout:'config,native'}),

@@ -3,7 +3,8 @@ import {renderNativeBackgroundPreview} from './native-preview.mjs';
 import {NativeForegroundCapture,NativeSolarMaskPublication,nativeForegroundRows} from './native-composition.mjs';
 import {encodeNativeFrame} from './native-encoding.mjs';
 import {nativeCloudDisplayFrame} from './native-cloud-transfer.mjs';
-import {NativeStarPreview,joinNativeStarPreview,nativeStarPreviewRegion} from './native-star-preview.mjs';
+import {NativeStarPreview,joinNativeStarPreview,nativeStarPreviewRegion,nativeStarPreviewSources,nativeStarPreviewScintillationPixels} from './native-star-preview.mjs';
+import {NativeScintillationLayer,NativeScintillationDriver} from './native-scintillation.mjs';
 
 /** Immediate atmospheric owner; expensive catalogue/diffuse work stays in its
  * existing worker. A preview is never reported as a refined physical frame. */
@@ -25,6 +26,26 @@ export function startNativeSkyPreview(){
  const background=document.createElement('canvas'),back=background.getContext('2d');background.width=325;background.height=530;
  let value=null,pendingValue=null,baseBytes=null,previewFrame=null,previousMoonBottom=0,disposed=false,lastPaint=-Infinity,raf,catalogue=window.SalahStarBootstrap??null,nativeDriven=false,catalogueRevision=0,paintedCatalogueRevision=0,catalogueRequest=0,awaiting=null,clearedReceipt=null;
  own(()=>{disposed=true;});
+ // R0035 presentation-rate scintillation of the preview's drawn bright stars:
+ // the same function and star ids as the refined layer. Each published preview
+ // is re-planned from its own mask and captured cloud/Moon bytes. Optional
+ // owner (absent module, no producer); a failure withdraws the layer, records the
+ // reason and, if its bytes may remain, repaints the preview (never clears it).
+ const scintillation=typeof NativeScintillationLayer==='function'?new NativeScintillationLayer('preview'):null;
+ let shownPreview=null,patchCanvas=null;
+ const scintillationDriver=scintillation&&typeof NativeScintillationDriver==='function'?new NativeScintillationDriver(scintillation,{
+  displayed(){const shown=shownPreview;return card.classList.contains('real-sky-composed')?'preview not presented':!shown||shown.value!==value||canvas.style.visibility!=='visible'?'no displayed preview':null;},
+  context(now){
+   const shown=shownPreview,sources=typeof nativeStarPreviewSources==='function'?nativeStarPreviewSources(shown.value):[];
+   // Star selection depends on these sources, rows, mask presence and the presented disc (keyed in the layer).
+   return {...scintillation.geometry(canvas,now),planKey:shown.rows+(shown.mask?':mask':':none'),sources,mask:shown.mask,maskRows:shown.rows,width:shown.value.raster.width,height:shown.value.raster.height,pixels:nativeStarPreviewScintillationPixels(shown.value,shown),put:(image,x,y,rects)=>{if(!patchCanvas||patchCanvas.width!==image.width||patchCanvas.height!==image.height){patchCanvas=document.createElement('canvas');patchCanvas.width=image.width;patchCanvas.height=image.height;}patchCanvas.getContext('2d').putImageData(image,0,0);if(!rects)ctx.drawImage(patchCanvas,x,y);else for(const [rx,ry,w,h] of rects)ctx.drawImage(patchCanvas,rx-x,ry-y,w,h,rx,ry,w,h);},createImageData:(w,h)=>new ImageData(w,h)};
+  },
+  // Rows below the published foreground are the base bytes exactly: rewrite them now; the next present() repaints
+  // the foreground rows through the ordinary paint path.
+  repaint(){const rows=shownPreview?.rows??0,w=canvas.width,h=canvas.height;if(baseBytes&&rows<h)ctx.putImageData(new ImageData(baseBytes.slice(w*rows*4,w*h*4),w,h-rows),0,rows);lastPaint=-Infinity;},
+  report(reason){if(reason)status.scintillationError=reason;else delete status.scintillationError;},
+  sceneKey:()=>shownPreview?.value
+ }):null;
  // The retained final-rAF observer measured up to3.3ms after publication.
  // Reserve5ms of wall time inside (never beyond) the30 accepted-second fence.
  // This is admission headroom, not a guarantee under arbitrary OS stalls.
@@ -112,10 +133,14 @@ export function startNativeSkyPreview(){
      if(pixels)ctx.putImageData(pixels,0,0);
      ctx.putImageData(image,0,0);card.style.setProperty('--native-sun-cloud-mask',solarMask);
      previousMoonBottom=bottom;previewFrame=nextFrame;value=next;baseBytes=base;if(pixels)paintedCatalogueRevision=revision;
+     shownPreview={value:next,mask:prepared.mask,rows,cloudRGBA:capture.cloudRGBA,moonRGBA:capture.moonRGBA};
      Object.assign(status,{status:'ready',quality:next.quality,retained:false,utcMs:next.utcMs,native:next.native,solarAltitudeDeg:next.raster.physicalState.sun.altDeg,display:next.raster.displayPresentation,diagnostics:next.diagnostics,catalogue:next.raster.starPreview??null,reason:null});
     canvas.style.visibility='visible';retireFirstPaint();card.classList.add('real-sky-preview-ready');
     status.publication={utcMs:published.utcMs,ageMs:published.utcMs-next.utcMs,at:performance.now()};
-    status.composition={...capture.native,updatedRows:rows,atmosphere:'foreground path retained',cloudApplications:1};status.draws++;lastPaint=performance.now();return true;
+    status.composition={...capture.native,updatedRows:rows,atmosphere:'foreground path retained',cloudApplications:1};status.draws++;lastPaint=performance.now();
+    // R0035: modulate the new publication in this same turn (no base-star frame between modulated frames).
+    scintillationDriver?.published({...published,overlay:card.classList.contains('settings-open')},lastPaint);
+    return true;
  }
  function paint(next=value,pixels=null,prepared=null,retried=false){
   if(!next||disposed)return;
@@ -184,7 +209,7 @@ export function startNativeSkyPreview(){
    if(paint(value,null,null,retried)===false)retryPreview(retried);
    }catch(e){const reason=String(e.message??e);if(value){const retained=host.capture(false);if(!retained.paused&&publishable(value,retained)&&host.cloudsCurrent(status.composition?.cloudAuthority))retain(reason,retained);else{missed(value,'preview preparation exception lacks currentness headroom: '+reason,retained);retryPreview(retried);}}else if(!retainFirstPaint(reason,host.capture(false)))clear(reason);}
  }
- function present(now){if(disposed)return;const s=host.capture(false);if(!card.classList.contains('real-sky-composed')&&(catalogueRevision!==paintedCatalogueRevision||Math.abs(s.timeScale??1)>10||!value||!nativeResultCurrent(value.job,s)||now-lastPaint>100))update();}
+ function present(now){if(disposed)return;const s=host.capture(false);if(!card.classList.contains('real-sky-composed')&&(catalogueRevision!==paintedCatalogueRevision||Math.abs(s.timeScale??1)>10||!value||!nativeResultCurrent(value.job,s)||now-lastPaint>100))update();if(!card.classList.contains('real-sky-composed')&&!s.paused)scintillationDriver?.tick({...s,overlay:card.classList.contains('settings-open')},now);else if(scintillation?.context)scintillation.withdraw('preview not presented');}
  function tick(now){if(disposed||nativeDriven)return;present(now);raf=requestAnimationFrame(tick);}
  window.SalahSkyPreview=preview={update,clear,present(now){
   // Native's final paint opportunity follows its UI and cloud updates. Once
@@ -204,7 +229,7 @@ export function startNativeSkyPreview(){
    // new displayed catalogue. Avoid rebuilding a current sky before first paint.
    if(catalogue!==next){catalogue=next;catalogueRevision++;}
   }catch(error){if(!disposed&&revision===catalogueRequest)status.catalogueError=String(error.message??error);}
- },get frame(){return previewFrame;},get state(){return structuredClone(status);},dispose(){
+ },get frame(){return previewFrame;},get state(){return structuredClone(status);},get scintillation(){return scintillation?{...scintillation.state,brightest:scintillation.state.brightest&&{...scintillation.state.brightest}}:null;},dispose(){
   // R0034 single idempotent terminal transition: the same owned releases as a
   // failed construction (publication, canvas, registry slot and ready class only
   // while this instance is registered), so a successor is never touched.
