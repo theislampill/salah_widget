@@ -142,10 +142,25 @@ async function hiddenThenResumed(options={}){
   await apply(h,{...base,time:"12",datefmt:"DD MMMM YYYY"});
   assert.equal(h.frames.size,0,"no background frame is forced while hidden");
   assert.equal(text(h,".nt"),nt,"hidden widget is not re-rendered");assert.equal(text(h,"#ce"),ce);
-  h.show();assert.equal(h.frames.size,1);await h.frame();
+  // Apply writes the label directly. Seed a stale label after Apply so only the dirty full render can refresh it.
+  h.document.querySelector("#loc").textContent="stale label";
+  h.show();assert.equal(h.frames.size,1);
+  assert.equal(text(h,"#loc"),"stale label","resume prayer publication leaves the location label to the frame");
+  await h.frame();
   assert.match(text(h,".nt"),/(AM|PM)$/,"first resumed frame shows the pending time format");
   assert.match(text(h,"#ce"),/^07 September 2026/,"first resumed frame shows the pending date format");
+  assert.equal(text(h,"#loc"),base.label,"first resumed frame refreshes the location label");
   assert.deepEqual(ledger(h),before);
+  return h;
+}
+// A visible cosmetic apply: the next frame (same clock second) repaints only because the presentation path marks the
+// frame dirty. R002F-A2 S1 (issue 96) publishes prayer text in the restoring task, so D8 checks the location
+// label for the dirty render and this route checks the time format.
+async function visibleCosmeticFrame(options={}){
+  const {h,base}=await established(options);
+  await apply(h,{...base,time:"12",datefmt:"DD MMMM YYYY"});
+  await h.frame();
+  assert.match(text(h,".nt"),/(AM|PM)$/,"next visible frame shows the pending time format");
   return h;
 }
 // ---- actual settings route (r0011 fixture: real settings form + applyConfig + persistence publisher) -----
@@ -306,5 +321,5 @@ async function admittedEvidenceSeam(raw=source()){
 }
 
 module.exports={classifierDecisions,tableCoverage,admittedEvidenceSeam,harness,record,cfg,req,settle,copy,source,sourcePath,authoredPath,classifierBlock,isolatedClassifier,established,seedOwners,
-  ledger,apply,text,COSMETIC,GENUINE,cosmeticPreserves,genuineBroad,explicitResetEqual,cosmeticDuringB,abaWithCosmetic,hiddenThenResumed,
+  ledger,apply,text,COSMETIC,GENUINE,cosmeticPreserves,genuineBroad,explicitResetEqual,cosmeticDuringB,abaWithCosmetic,hiddenThenResumed,visibleCosmeticFrame,
   evidenceSurvivesSave,settingsWidget,failedSaveRetry,settingsResetEqual,settingsCloseCosmetic,SAVED,BLOCK_START};

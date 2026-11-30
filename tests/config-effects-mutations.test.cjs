@@ -39,7 +39,8 @@ const MUTANTS={
   m12_unknown_field_cosmetic:[r=>edit(r,"    if(!row) differs=true;\n","    if(!row) continue;\n"),
     raw=>F.genuineBroad("unknownField",{source:raw}),/unknownField: broad path begins a new generation/],
   m13_cosmetic_skips_render_dirty:[r=>edit(r,"    _renderDirty=true;                              // time/date strings on the next eligible (visible) frame\n",""),
-    raw=>F.hiddenThenResumed({source:raw}),/first resumed frame shows the pending time format/],
+    // R002F-A2 S1 (issue 96): a visible apply isolates the dirty mark for the time format.
+    raw=>F.visibleCosmeticFrame({source:raw}),/next visible frame shows the pending time format/],
   m14_table_row_missing:[r=>edit(r,', seed:{kind:"seed",path:"broad"}',''),
     raw=>F.tableCoverage(raw,{source:raw}),/config field without an effect row: seed/],
   // Issue mutants not covered above.
@@ -59,6 +60,9 @@ const MUTANTS={
   // place evidence carries. Dropping `provider` fails closed (an identical copy turns broad).
   m19_evidence_field_unclassified:[r=>edit(r,'["intent","source","accuracyM","acquiredAt","provider","area","bounds"]','["intent","source","accuracyM","acquiredAt","area","bounds"]'),
     raw=>F.admittedEvidenceSeam(raw),/every delivered evidence key is classified: place\/Nominatim/],
+  m20_resume_clears_render_dirty:[r=>edit(r,'if(resumed) runRenderStage("prayer-resume",publishResumePrayer);',
+      'if(resumed){ runRenderStage("prayer-resume",publishResumePrayer); _renderDirty=false; }'),
+    raw=>F.hiddenThenResumed({source:raw}),/first resumed frame refreshes the location label/],
 };
 for(const [name,[mutate,scenario,reason]] of Object.entries(MUTANTS))test("mutant "+name+" is killed",T,async()=>{
   const raw=mutate(F.source());
