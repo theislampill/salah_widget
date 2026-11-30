@@ -1,5 +1,6 @@
 'use strict';
 const assert = require('node:assert/strict');
+const vm = require('node:vm');
 const {test} = require('node:test');
 const {modelRealm, prayerRecord, loadRender, loadLifecycle, source, modelSource, renderSource, lifecycle, sha256, countedIntl} = require('./r0008-clock-harness.cjs');
 console.log(`SOURCE ${sha256(source)} MODEL ${sha256(modelSource)} RENDER ${sha256(renderSource)}`);
@@ -72,11 +73,15 @@ for(const [name,date,next,now,target] of [
   assert.equal(c.run('tomorrowStr()'),next.split('-').reverse().join('-'));
 });
 
-for(const clocks of [{Fajr:'--:--'},{Sunset:'Infinity:00'},{Sunset:'1e300:00'}]) test('finite model defense precedes normalization '+JSON.stringify(clocks), () => {
+for(const clocks of [{Fajr:'--:--'},{Sunset:'Infinity:00'},{Sunset:'1e300:00'}]) test('finite model defense precedes normalization '+JSON.stringify(clocks), t => {
+  const timeout=Number(process.env.SALAH_TEST_VM_TIMEOUT_MS ?? 5000);
   const c=loadRender(modelRealm({zone:'UTC',globals:{today:prayerRecord('2026-09-07','UTC',clocks)}}));
+  const evaluations=t.mock.method(vm,'runInContext');
   let result;
   assert.doesNotThrow(()=>{result=c.run('model()');});
   assert.equal(result,null);
+  assert.equal(evaluations.mock.callCount(),1);
+  assert.deepEqual(evaluations.mock.calls[0].arguments,['model()',c.context,{timeout}]);
   c.run('render()');
   assert.equal(c.dom.querySelector('.left').textContent,'Prayer times unavailable');
 });
