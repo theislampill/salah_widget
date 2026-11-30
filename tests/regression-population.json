@@ -151,6 +151,27 @@
    ]
   },
   {
+   "name": "r003c-fan-browser",
+   "owner": "R003C",
+   "argv": [
+    "node",
+    "tests/r003c-fan-browser.cjs"
+   ],
+   "protocol": "auto",
+   "covers": [
+    "tests/r003c-fan-browser.cjs"
+   ],
+   "inputs": [
+    "tests/r003c-fan-browser.cjs",
+    "tests/r0002-ordinary.json",
+    "index.html",
+    "offline.html",
+    "real-sky/native-sky.css",
+    "docs/state-contracts/R003C-S3.md",
+    "GENERATED.json"
+   ]
+  },
+  {
    "name": "r0040-phase1-rain",
    "argv": ["node", "--test-reporter=tap", "tests/r0040-rain-red.cjs", "--phase1"],
    "protocol": "auto",
@@ -1604,12 +1625,37 @@
  "modules": [
   {
    "path": "tests/r003c-fan-cascade.cjs",
-   "reason": "R003C scoped cascade shared by the two entry checks and syntax unit tests",
+   "reason": "R003C fail-closed offline pre-filter shared by the entry checks and syntax unit tests",
    "owner": "R003C"
   },
   {
    "path": "tests/r003c-fan-syntax.cjs",
    "reason": "R003C stylesheet and entry tokenizer used by the cascade and syntax unit tests",
+   "owner": "R003C"
+  },
+  {
+   "path": "tests/r003c-chromium.cjs",
+   "reason": "R003C Chromium pipe transport for the registered computed-style browser command",
+   "owner": "R003C"
+  },
+  {
+   "path": "tests/r003c-fan-observation.cjs",
+   "reason": "R003C in-engine CSSOM and layout observations used by the registered browser command",
+   "owner": "R003C"
+  },
+  {
+   "path": "tests/r003c-fan-playwright.cjs",
+   "reason": "R003C optional local Firefox and WebKit browser driver imported by the browser command",
+   "owner": "R003C"
+  },
+  {
+   "path": "tests/r003c-fan-mutants.cjs",
+   "reason": "R003C optional browser mutation campaign imported by the browser command; isolated scratch inputs",
+   "owner": "R003C"
+  },
+  {
+   "path": "tests/r003c-fan-mutation-inputs.cjs",
+   "reason": "R003C mutation inputs shared by the offline pre-filter tests and the browser campaign",
    "owner": "R003C"
   },
   {

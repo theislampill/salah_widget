@@ -61,8 +61,8 @@ test('specificity, importance, inline precedence and equal-order ties determine 
   expect(compute('', '<div class="anticrep" style="display:block!important"></div>'), 'display', 'block');
   expect(compute(':where(.c) .atmo>.anticrep{display:block!important}'), 'display', 'none');
   expect(compute(':is(#absent,.c) .atmo>.anticrep{display:block!important}'), 'display', 'block');
-  expect(compute('.atmo>.anticrep{display:block!important}', undefined, '@media print{' + hide + '}'),
-    'display', 'block');
+  assert.throws(() => compute('.atmo>.anticrep{display:block!important}', undefined, '@media print{' + hide + '}'),
+    /pre-filter.*at-rule/);
 });
 
 test('mask shorthand resets longhands only when it wins, including alias modes', () => {
@@ -93,7 +93,7 @@ test('unsupported CSS that could affect an admitted fan fails closed', () => {
     ['@layer overrides{.anticrep{display:block}}', /unsupported at-rule @layer/],
     ['@supports(display:grid){.anticrep{display:grid}}', /unsupported at-rule @supports/],
     ['@property --anticrep{syntax:"<number>";initial-value:1;inherits:false}', /@property for a fan input/],
-    ['@media (width > 400px){.anticrep{display:block}}', /unsupported @media affecting fan/],
+    ['@media (width > 400px){.anticrep{display:block}}', /pre-filter.*at-rule/],
     ['.anticrep:hover{display:block}', /unsupported conditional selector/],
     ['.c[data-mode=changed] .anticrep{opacity:1}', /unsupported conditional selector/],
     ['.anticrep{mask:radial-gradient(#000,transparent) center/cover}', /unsupported mask shorthand/],

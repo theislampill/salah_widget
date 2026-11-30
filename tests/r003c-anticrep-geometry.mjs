@@ -112,7 +112,6 @@ test('R003C S3-03 camera census, CSS geometry and wrong-camera control', t => {
     }
   }
   assert.ok(maximumProjectionResidualPx < 1e-4);
-  assert.ok(maximumInverseResidualDeg < 1e-9);
   const bottomAltitudes = [0, width / 2, width].map(x => viewMappings.default.unproject(x, height).altDeg);
   assert.ok(bottomAltitudes.every(alt => Math.abs(alt) < 1e-12));
 
@@ -168,6 +167,9 @@ test('R003C S3-03 camera census, CSS geometry and wrong-camera control', t => {
   const residualBound = contract.match(/maximum coordinate residual below (0\.\d+) px\./);
   assert.ok(residualBound, 'describe the measured coordinate residual using an explicit upper bound');
   assert.ok(maximumProjectionResidualPx < Number(residualBound[1]), 'measured residual must be below the documented bound');
+  const inverseBound = contract.match(/In-frame samples inverted through `skyProjection` within (0\.\d+)°/);
+  assert.ok(inverseBound, 'describe the measured inverse residual using an explicit upper bound');
+  assert.ok(maximumInverseResidualDeg < Number(inverseBound[1]), 'measured inverse residual must be below the documented bound');
   const table = [...contract.matchAll(/^\| (Madinah|London|Sydney|Total) \| ([\d,]+) \| (\d+) \| (\d+) \| (\d+) \| (\d+) \|$/gm)]
     .map(([, site, ...counts]) => [site, ...counts.map(count => Number(count.replaceAll(',', '')))]);
   assert.deepEqual(census, table, 'fresh projection census must match the contract');

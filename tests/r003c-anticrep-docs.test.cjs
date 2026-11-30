@@ -4,6 +4,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
 const { checkScenario, prepareEntry, verifyEntry } = require('./r003c-fan-cascade.cjs');
+const { replaceOnce, fanNode, atmoTag, style, authored, fanInline, atmoInline, changedValues, cssEscape, generatedVariants } =
+  require('./r003c-fan-mutation-inputs.cjs');
 
 const read = name => fs.readFileSync(path.join(__dirname, '..', name), 'utf8');
 
@@ -22,20 +24,6 @@ function fixtures() {
   return fixture ??= entries.map(name => prepareEntry(name, read(name), emitted));
 }
 
-function replaceOnce(source, from, to) {
-  const position = source.indexOf(from);
-  assert.ok(position !== -1 && source.indexOf(from, position + from.length) === -1, 'one mutation anchor: ' + from);
-  return source.slice(0, position) + to + source.slice(position + from.length);
-}
-
-const fanTag = '<div class="anticrep">';
-const fanNode = fanTag + '</div>';
-const atmoTag = '<div class="atmo" aria-hidden="true">';
-const style = rule => html => replaceOnce(html, '</title>', '</title><style>' + rule + '</style>');
-const authored = rule => html => html.replace('</style>', rule + '</style>');
-const fanInline = declaration => html => replaceOnce(html, fanTag, '<div class="anticrep" style="' + declaration + '">');
-const atmoInline = declaration => html => replaceOnce(html, atmoTag,
-  '<div class="atmo" aria-hidden="true" style="' + declaration + '">');
 const lf = source => source.replace(/\r\n/g, '\n');
 const alterEmitted = (name, html, changed) => name === 'offline.html' ?
   replaceOnce(lf(html), lf(emitted), lf(changed)) : html;
@@ -54,8 +42,21 @@ test('Disposition B binds the emitted fan hide to both current entries', () => {
   for (const entry of fixtures()) verifyEntry(entry);
 });
 
-test('Round 3 escaped important display competes in both generated entries', () => {
-  rejectBoth(authored('.c .atmo .anticrep{d\\69splay:block!important}'), /fan display/);
+test('Round 3 escaped important display is outside the offline pre-filter', () => {
+  rejectBoth(authored('.c .atmo .anticrep{d\\69splay:block!important}'), /pre-filter.*escaped.*display/);
+});
+
+test('the offline fan pre-filter fails closed on Round 4 CSS', () => {
+  for (const selector of ['html.webfonts', 'html[class~="webfonts"]', 'html[data-next]', ':root.webfonts',
+    'html:is(.future)', ':root:not([class])', '[data-next]']) {
+    rejectBoth(authored(selector + ' .atmo .anticrep{display:block!important}'), /pre-filter.*root/);
+  }
+  for (const property of ['min-width', 'max-height', 'inline-size', 'block-size', 'max-inline-size', 'min-block-size']) {
+    rejectBoth(authored('.atmo .anticrep{' + property + ':0}'), /pre-filter.*sizing/);
+  }
+  rejectBoth(authored('.atmo .anticrep{transform:translate(-50\\%,-50%)}'), /pre-filter.*escaped/);
+  rejectBoth(authored('@media print{.atmo .anticrep{opacity:1}}'), /pre-filter.*at-rule/);
+  rejectBoth(authored('@media print{.atmo .anticrep{color:red}}'), /pre-filter.*at-rule/);
 });
 
 test('each entry rejects an uninspected stylesheet link before crediting the fan hide', () => {
@@ -92,9 +93,10 @@ test('both entries reject an HTML-encoded inline fan override', () => {
 
 test('the final generated hide must remain active and win declaration order on screen', () => {
   const hide = '.atmo .airglow,.atmo .aurora,.atmo .scatter,.atmo .belt,.atmo .anticrep,.atmo>.sun{display:none!important}';
-  for (const replacement of ['@media print{' + hide + '}', hide + '.atmo .anticrep{display:block!important}',
-    hide.replace('.atmo .anticrep,', '')]) {
-    rejectBoth(html => html, /fan display/, { sheet: replaceOnce(emitted, hide, replacement) });
+  for (const [replacement, reason] of [['@media print{' + hide + '}', /pre-filter.*at-rule/],
+    [hide + '.atmo .anticrep{display:block!important}', /fan display/],
+    [hide.replace('.atmo .anticrep,', ''), /fan display/]]) {
+    rejectBoth(html => html, reason, { sheet: replaceOnce(emitted, hide, replacement) });
   }
   const [online, offline] = fixtures().map(entry => entry.fixture);
   const link = '<link rel="stylesheet" href="real-sky/native-sky.css">';
@@ -121,60 +123,26 @@ test('the geometry check rejects mask resets, either missing alias and constant 
     rejectBoth(html => replaceOnce(html, 'opacity:var(--anticrep,0);', 'opacity:' + value + ';'), /fan opacity/);
   }
   rejectBoth(html => replaceOnce(html, 'opacity:var(--anticrep,0);', '--anticrep:1;opacity:var(--anticrep,0);'), /fan --anticrep/);
-  rejectBoth(html => replaceOnce(html, 'top:122%;width:560px;', 'top:118%;width:560px;'), /fan top/);
-  rejectBoth(html => replaceOnce(html, 'top:122%;width:560px;', 'top:122%;width:600px;'), /fan width/);
+  for (const [property, value] of [['top', '118%'], ['width', '600px']]) {
+    const override = authored('.atmo .anticrep{' + property + ':' + value + '}');
+    rejectBoth(override, new RegExp('fan ' + property));
+    rejectBoth(html => override(html.replace('top:122%;width:560px;', 'top:122.0%;width:560.0px;')),
+      new RegExp('fan ' + property));
+  }
 });
 
-const maskChanges = {
-  image: 'none', mode: 'luminance', position: '10px', size: '10px', repeat: 'no-repeat',
-  origin: 'content-box', clip: 'no-clip', composite: 'subtract'
-};
-const changedValues = {
-  display: 'block', visibility: 'collapse', opacity: '.37', '--anticrep': '1', '--antix': '75%',
-  mask: 'none', '-webkit-mask': 'none',
-  ...Object.fromEntries(Object.entries(maskChanges).map(([key, value]) => ['mask-' + key, value])),
-  ...Object.fromEntries(Object.entries(maskChanges).filter(([key]) => key !== 'mode').map(([key, value]) =>
-    ['-webkit-mask-' + key, key === 'composite' ? 'source-in' : key === 'clip' ? 'content-box' : value])),
-  position: 'fixed', top: '118%', right: '8px', bottom: '8px', left: '10px', width: '600px', height: '600px',
-  'box-sizing': 'content-box', transform: 'none', filter: 'none', 'mix-blend-mode': 'normal',
-  'overflow-x': 'hidden', 'overflow-y': 'hidden',
-  background: 'none', 'background-image': 'none', 'background-position': 'top', 'background-size': '10px',
-  'background-repeat': 'no-repeat', 'background-origin': 'content-box', 'background-clip': 'content-box',
-  'background-color': 'red', 'background-attachment': 'fixed',
-  transition: 'none', 'transition-property': 'none', 'transition-duration': '2s',
-  'transition-delay': '1s', 'transition-timing-function': 'linear', 'transition-behavior': 'allow-discrete'
-};
-
-const cssEscape = char => '\\' + char.codePointAt(0).toString(16) + ' ';
-const htmlEscape = char => '&#x' + char.codePointAt(0).toString(16) + ';';
-const later = rule => html => replaceOnce(html, '</body>', '<style>' + rule + '</style></body>');
-const namedMutation = property => property.startsWith('--') ? property : property.toUpperCase();
 for (const [property, value] of Object.entries(changedValues)) {
   test('both entries reject eleven cascade overrides of ' + property, () => {
-    const selector = '.c .atmo .anticrep';
-    const declaration = property + ':' + value;
-    const escaped = cssEscape(property[0]) + property.slice(1);
-    const variants = [
-      authored(selector + '{' + declaration + '!important}'),
-      authored(selector + '{' + escaped + ':' + value + '!important}'),
-      authored(selector + '{' + namedMutation(property) + ':' + value + '!IMPORTANT}'),
-      authored(selector + '{\n\t' + property + '\t : \n' + value + ' \t! important \n}'),
-      authored(selector + '{' + property + '/**/:/**/' + value + '/**/!/**/important}'),
-      later('.atmo .anticrep{' + declaration + '!important}'),
-      authored('DIV.c > DIV.atmo[aria-hidden="true"] > DIV.anticrep{' + declaration + '!important}'),
-      fanInline(declaration + '!important'),
-      fanInline(htmlEscape(property[0]) + property.slice(1) + '&colon;' + value + '&excl;important'),
-      fanInline(escaped + '&#58;initial; ' + declaration + '!important'),
-      authored(selector + '{' + property + ':initial;' + declaration + '!important}')
-    ];
+    const variants = generatedVariants(property, value);
     assert.equal(variants.length, 11);
-    // Parse errors or failures on another property cannot earn a mutant kill.
+    // A scoped pre-filter refusal or the intended property failure is required.
     const canonical = property.replace(/^-webkit-/, '').replace(/^mask$/, 'mask-image')
       .replace(/^background$/, 'background-image').replace(/^transition$/, 'transition-property');
     const message = 'fan ' + canonical;
     for (const mutate of variants) {
       rejectBoth(mutate, error => error instanceof assert.AssertionError &&
-        (error.message.split('\n', 1)[0] === message || error.message.startsWith(message + ' ')));
+        (error.message.split('\n', 1)[0] === message || error.message.startsWith(message + ' ') ||
+          error.message === 'offline fan pre-filter cannot govern escaped tokens: ' + property));
     }
   });
 }
@@ -185,18 +153,22 @@ test('the published custom inputs cannot be shadowed along the live fan ancestry
     for (const target of ['.c', '.atmo', 'body', 'html']) {
       rejectBoth(authored(target + '{' + name + ':' + value + '}'), error);
     }
-    for (const declaration of [name + ':' + value, name + '&colon;' + value, cssEscape('-') + name.slice(1) + ':' + value]) {
+    for (const declaration of [name + ':' + value, name + '&colon;' + value]) {
       rejectBoth(atmoInline(declaration), error, { scenario: { publication: '.64' } });
     }
+    rejectBoth(atmoInline(cssEscape('-') + name.slice(1) + ':' + value), /pre-filter.*escaped/,
+      { scenario: { publication: '.64' } });
   }
 });
 
-test('equivalent escaped, encoded and shorthand winners preserve both entries', () => {
+test('equivalent encoded and shorthand winners preserve both entries, and escapes require an engine', () => {
   const mask = 'radial-gradient(circle,#000 6%,rgba(0,0,0,.4) 30%,transparent 60%)';
   for (const [index, { fixture: html }] of fixtures().entries()) {
-    const changed = fanInline('d&#105;splay&colon;block;top:122.0%;visibility:inherit')(
-      authored('.c .atmo .\\61 nticrep{OPAC\\49 TY:VAR(--anticrep,0.0);mask:' + mask + '}')(html));
+    const encoded = fanInline('d&#105;splay&colon;block;top:122.0%;visibility:inherit');
+    const changed = encoded(authored('.c .atmo .anticrep{OPACITY:VAR(--anticrep,0.0);mask:' + mask + '}')(html));
     verifyEntry(prepareEntry(entries[index], changed, emitted));
+    const escaped = encoded(authored('.c .atmo .\\61 nticrep{OPAC\\49 TY:VAR(--anticrep,0.0);mask:' + mask + '}')(html));
+    assert.throws(() => verifyEntry(prepareEntry(entries[index], escaped, emitted)), /pre-filter.*escaped/);
   }
 });
 

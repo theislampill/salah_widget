@@ -160,28 +160,32 @@ function attributeMatch(actual, { operator, expected, caseInsensitive }) {
 // in the same compound. An uncertain selector cannot license a governed value.
 const NO = 0;
 const MAYBE = 1;
-const YES = 2;
-function matches(selector, node, context, index = selector.parts.length - 1) {
+const ROOT = 2;
+const YES = 3;
+function matches(selector, node, context, index = selector.parts.length - 1, rootSubject = false) {
   if (!node?.tag) return NO;
   const { tests } = selector.parts[index];
+  const root = node.tag === 'html';
+  const explicitRoot = root && (rootSubject || tests.some(test => test.kind === 'tag' && test.name === 'html'));
   function match(test) {
     const { kind, name, alternatives } = test;
     switch (kind) {
       case 'tag': return node.tag === name ? YES : NO;
       case 'class': {
+        if (explicitRoot || root && name === 'webfonts') return ROOT;
         const present = node === context.card && stateClasses.has(name) ? context.states.has(name) : classes(node).includes(name);
         if (present) return YES;
-        return node === context.card && conditionalCardClasses.has(name) ||
-          node.tag === 'html' && name === 'webfonts' ? MAYBE : NO;
+        return node === context.card && conditionalCardClasses.has(name) ? MAYBE : NO;
       }
       case 'attribute':
+        if (root) return ROOT;
         if (node === context.card && (name.startsWith('data-') || name === 'class' || name === 'style')) return MAYBE;
         return attributeMatch(node.attrs.get(name), test) ? YES : NO;
       case 'conditional': return MAYBE;
       case 'universal': return YES;
       default: {
-        const result = Math.max(...alternatives.map(item => matches(item, node, context)));
-        return kind === 'not' ? YES - result : result;
+        const result = Math.max(...alternatives.map(item => matches(item, node, context, item.parts.length - 1, explicitRoot)));
+        return kind === 'not' && (result === NO || result === YES) ? YES - result : result;
       }
     }
   }
@@ -236,13 +240,6 @@ function parseStylesheet(source, emitted = false) {
   return rules;
 }
 
-const mediaQueries = new Map([
-  ['all', () => true], ['screen', () => true], ['print', () => false],
-  ['(prefers-reduced-motion:no-preference)', m => !m.reduced],
-  ['(prefers-reduced-motion:reduce)', m => m.reduced],
-  ['(forced-colors:active)', m => m.forcedColors]
-].map(([query, condition]) => [signature(css(query)), condition]));
-
 const maskInitial = {
   'mask-image': 'none', 'mask-mode': 'match-source', 'mask-position': '0% 0%', 'mask-size': 'auto',
   'mask-repeat': 'repeat', 'mask-origin': 'border-box', 'mask-clip': 'border-box', 'mask-composite': 'add'
@@ -282,7 +279,8 @@ const cardProperties = new Set([...shared, ...maskNames, 'position', 'width', 'h
   'overflow-x', 'overflow-y', ...borderWidths, ...borderStyles]);
 const atmosphereProperties = new Set([...shared, ...maskNames, 'position', ...edges, 'width', 'height',
   'overflow-x', 'overflow-y', 'mix-blend-mode', ...borderWidths, ...borderStyles]);
-const unsupportedEffect = /^(?:animation(?:$|-(?!play-state$))|-webkit-(?:animation|backdrop-filter|filter|transform|transition|mask)|mask-|clip(?:$|-)|rotate$|scale$|translate$|transform-origin$|perspective(?:$|-)|will-change$|content(?:$|-visibility$)|contain(?:$|-)|container(?:$|-)|backdrop-filter$|zoom$|offset(?:$|-)|padding(?:$|-)|margin(?:$|-)|(?:min|max)-(?:width|height)$|(?:block|inline)-size$|inset-)/;
+const unsupportedSizing = /^(?:(?:min|max)-(?:width|height)|(?:(?:min|max)-)?(?:block|inline)-size)$/;
+const unsupportedEffect = /^(?:animation(?:$|-(?!play-state$))|-webkit-(?:animation|backdrop-filter|filter|transform|transition|mask)|mask-|clip(?:$|-)|rotate$|scale$|translate$|transform-origin$|perspective(?:$|-)|will-change$|content(?:$|-visibility$)|contain(?:$|-)|container(?:$|-)|backdrop-filter$|zoom$|offset(?:$|-)|padding(?:$|-)|margin(?:$|-)|inset-)/;
 const global = new Set(['inherit', 'initial', 'unset']);
 const isGlobal = value => value.length === 1 && global.has(word(value[0]));
 const reset = (defaults, override) => Object.entries(defaults).map(([property, value]) =>
@@ -368,7 +366,7 @@ function expand(property, value, watched, maskMode, node, context) {
 const shorthands = new Set(['all', 'mask', 'background', 'transition', 'inset', 'overflow', 'border', 'border-width']);
 function relevant(property, watched) {
   const standard = property.replace(/^-webkit-(?=mask)/, '');
-  return watched.has(standard) || shorthands.has(standard) || unsupportedEffect.test(property) ||
+  return watched.has(standard) || shorthands.has(standard) || unsupportedEffect.test(property) || unsupportedSizing.test(property) ||
     /^border(?:-(?:top|bottom|left|right)(?:-style)?|-style)$/.test(property);
 }
 
@@ -377,16 +375,15 @@ function cascade(rules, node, context, maskMode, parent, publication) {
     node === context.card ? cardProperties : shared;
   const winners = new Map();
   let order = 0;
-  function admit(declarations, specificity, conditions, emitted = false) {
-    for (const { property, value, important } of declarations) {
+  function admit(declarations, specificity, conditions, emitted = false, match = YES) {
+    for (const { property, value, important, escaped } of declarations) {
       if (!relevant(property, watched)) continue;
+      assert.ok(!unsupportedSizing.test(property), 'offline fan pre-filter cannot govern sizing: ' + property);
+      assert.ok(!escaped, 'offline fan pre-filter cannot govern escaped tokens: ' + property);
       const expanded = expand(property, value, watched, maskMode, node, context);
       if (!expanded.some(([name]) => watched.has(name))) continue;
-      for (const query of conditions) {
-        const test = mediaQueries.get(signature(query));
-        assert.ok(test, 'unsupported @media affecting fan');
-        if (!test(context.media)) return;
-      }
+      assert.ok(!conditions.length, 'offline fan pre-filter cannot govern an at-rule affecting fan: ' + property);
+      assert.notEqual(match, ROOT, 'offline fan pre-filter cannot govern a root class or attribute selector: ' + property);
       assert.ok(specificity, 'unsupported conditional selector affecting fan: ' + property);
       assert.ok(value.length && !['revert', 'revert-layer'].includes(word(value[0])),
         'unsupported cascade value for ' + property);
@@ -401,11 +398,14 @@ function cascade(rules, node, context, maskMode, parent, publication) {
     }
   }
   for (const rule of rules) {
-    if (!rule.declarations.some(({ property }) => relevant(property, watched))) continue;
+    const governs = rule.declarations.some(({ property }) => relevant(property, watched));
+    if (!governs && !(node === context.fan && rule.conditions.length)) continue;
     for (const selector of rule.selectors) {
       const match = matches(selector, node, context);
-      if (match !== NO) admit(rule.declarations, match === YES ? [0, ...selector.specificity] : null,
-        rule.conditions, rule.emitted);
+      if (match === NO) continue;
+      assert.ok(node !== context.fan || !rule.conditions.length, 'offline fan pre-filter cannot govern an at-rule touching the fan');
+      admit(rule.declarations, match === YES ? [0, ...selector.specificity] : null,
+        rule.conditions, rule.emitted, match);
     }
   }
   admit(node.inline, [1, 0, 0, 0], []);

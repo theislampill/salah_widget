@@ -47,6 +47,8 @@ function cssTokens(input) {
   function block(end = '') {
     const tokens = [];
     while (i < text.length && at() !== end) {
+      const start = i;
+      const count = tokens.length;
       if (space.test(at())) {
         while (space.test(at())) i++;
         tokens.push({ type: 'space' });
@@ -84,6 +86,7 @@ function cssTokens(input) {
           tokens.push({ type: text[i++] });
         }
       }
+      if (tokens.length > count && text.slice(start, i).includes('\\')) tokens.at(-1).escaped = true;
     }
     if (end) {
       assert.equal(at(), end, 'unclosed CSS component value');
@@ -124,7 +127,7 @@ function declarations(tokens) {
     const value = important ? rest.slice(0, -2) : rest;
     assert.ok(!value.some(token => token.type === '{' || token.type === '!'), 'unsupported CSS declaration value');
     const property = name.value.startsWith('--') ? name.value : name.value.toLowerCase();
-    return [{ property, value, important }];
+    return [{ property, value, important, escaped: chunk.some(token => token.escaped) }];
   });
 }
 
