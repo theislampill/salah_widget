@@ -40,12 +40,18 @@ test('R2F-19 lightning permission: SIM thunder may strike; live model thunder an
   assert(ff.every(f=>f.lightning==='off'),'forecast thunder in a preview never strikes');
 });
 test('R0040 no interval rejects live selection but keeps the rain category in a held preview',async()=>{
-  const {h}=await F.scene({code:63,precipitation:1.25});
-  assert.equal(h.run('weatherDecision().lane'),'live');
-  assert.equal(h.run('weatherDecision().rainRateMmH'),5,'positive control with the admitted 900 s interval');
+  const control=await F.scene({code:63,precipitation:1.25});
+  assert.equal(control.h.run('weatherDecision().lane'),'live');
+  assert.equal(control.h.run('weatherDecision().rainRateMmH'),5,'positive control with the admitted 900 s interval');
 
-  // Exercise the selection boundary with an otherwise admitted record and no preview track.
-  h.run('delete weather.currentIntervalSec; weatherTrack=null;');
+  const {h}=await F.scene({code:63,precipitation:1.25,mutate(_h,body){
+    delete body.current.interval;
+    delete body.hourly;
+  }});
+  assert.equal(h.run('weather.src'),'current');
+  assert.equal(h.run('Object.hasOwn(weather,"currentIntervalSec")'),true);
+  assert.equal(h.run('weather.currentIntervalSec'),null,'admission represents the omitted interval as null');
+  assert.equal(h.run('weatherTrack'),null);
   assert.equal(h.run('selectedWeather()'),null);
   assert.equal(h.run('weatherDecision().conditionState'),'unavailable');
   assert.equal(h.run('weatherHeader(weatherDecision(),true).code'),null);
@@ -56,11 +62,13 @@ test('R0040 no interval rejects live selection but keeps the rain category in a 
   h.run('SalahClock.set({rate:0});');
   assert.equal(h.run('weatherDecision().lane'),'preview');
   assert.equal(h.run('!ADVANCING && selectedWeather()===weather'),true);
-  assert.match(h.run('weatherHeader(weatherDecision(),true).label'),/^SIM weather preview: rain\b/i);
+  const label=h.run('weatherHeader(weatherDecision(),true).label');
+  assert.match(label,/^SIM weather preview: rain\b/i);
   assert.equal(h.run('wxClass(weatherDecision().appearanceCode)'),'rain');
   assert.equal(h.run('weatherDecision().model.quantity.value'),1.25);
   assert.equal(h.run('weatherDecision().model.quantity.averageRateMmH'),null);
   assert.equal(h.run('weatherDecision().rainRateMmH'),null,'held preview must publish no presentation rate');
+  assert.doesNotMatch(label,/mm\/h/i,'held-preview header must publish no rate text');
   assert.equal(h.run('weatherDecision().visualPermissions.rain'),false);
   assert.equal(h.run('atmosphere(model()).rainOp'),0);
 
@@ -69,7 +77,7 @@ test('R0040 no interval rejects live selection but keeps the rain category in a 
   const noInterval=limits.split(/^- /m).find(bullet=>/\bno interval\b/i.test(bullet))?.replace(/\s+/g,' ')??'';
   assert.match(noInterval,/live selection rejects a record with no interval before it can supply a weather label\b/i,
     'no-interval limit must describe live rejection before labelling');
-  assert.match(noInterval,/\bheld preview\b.*\bcurrent-model rain record\b.*\bqualifying positive amount and no interval\b.*\blabel and categorical appearance remain rain\b.*\bno rain rate or particles\b/i,
+  assert.match(noInterval,/\bheld preview\b.*\bcurrent-model rain record\b.*\bqualifying positive amount and no interval\b.*\bthe record keeps its condition label and rain appearance\b.*\bno rain rate or particles\b/i,
     'no-interval limit must qualify held-preview category, rate and particles');
 });
 test('R2F-19 one strike path per 2.6 s bucket of the scene clock',async()=>{
