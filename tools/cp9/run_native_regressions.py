@@ -761,12 +761,34 @@ def reconcile_row_population(root, spec, text, output):
             raise ValueError('duplicate out-of-population row ' + case['row'])
         omitted.add(case['row'])
 
+    source = (root / path).read_text(encoding='utf-8')
+    row_id = r'[A-Z][A-Z0-9]*-D\d+'
+    comment = r'//[^\r\n]*|/\*[\s\S]*?\*/'
+    trivia = rf'(?:\s|{comment})*'
+    reference = r'[\w$]+(?:\s*(?:\??\.\s*#?[\w$]+|\[[^\]\r\n]+\]))*'
+    # Check row-like call sites independently of the known registration names. Skip
+    # comments and quoted text so an example of a call cannot become a source row.
+    row_calls = re.finditer(
+        rf"{comment}|(?P<text>['\"`])(?:\\[\s\S]|(?!\\|(?P=text))[\s\S])*(?P=text)"
+        rf"|(?P<wrapper>(?:(?<![\w$.#])(?:{reference}|\(\s*{reference}\s*\))|[)\]}}])(?:\s*\?\.)?)"
+        rf"{trivia}\({trivia}(?P<quote>['\"])(?P<row>{row_id}) "
+        r"(?:\\[\s\S]|(?!\\|(?P=quote))[\s\S])*(?P=quote)",
+        source)
+    for call in row_calls:
+        if call['row'] and call['wrapper'] not in ('test', 'later'):
+            wrapper = call['wrapper']
+            if wrapper[0] in ')]}':
+                # A compound callee can end in a call, subscript or grouped expression.
+                line_start = source.rfind('\n', 0, call.start('wrapper')) + 1
+                wrapper = source[line_start:call.end('wrapper')].strip()
+            raise ValueError('unrecognised row wrapper ' + wrapper + ' for ' + call['row'])
+
     # The actual registrations are the inventory. No second list of source rows can drift.
     registrations = {}
-    for line in (root / path).read_text(encoding='utf-8').splitlines():
+    for line in source.splitlines():
         if not re.search(r'(?<![\w.])(?:test|later)\s*(?:\(|\.\w+\s*\()', line):
             continue
-        match = re.match(r"^(?:test|later)\('(([A-Z][A-Z0-9]*-D\d+) [^'\\]+)',", line)
+        match = re.match(rf"^(?:test|later)\('(({row_id}) [^'\\]+)',", line)
         if not match:
             raise ValueError('expected a literal row registration in ' + path)
         name, row = match.groups()
@@ -783,9 +805,9 @@ def reconcile_row_population(root, spec, text, output):
     if output['reason'] != 'complete TAP terminal':
         if output['status'] == 'PASS':
             raise ValueError('rowInventory requires a complete TAP terminal')
-        return None
+        return None, 'complete TAP terminal unavailable: ' + output['reason']
     if output['counts']['cancelled']:
-        return None  # The terminal cannot prove execution of cancelled cases.
+        return None, 'TAP terminal contains cancelled cases'
     reported = set()
     executed = set()
     for case in extract_cases(text, output):
@@ -802,7 +824,7 @@ def reconcile_row_population(root, spec, text, output):
     absent = inventory - executed - omitted
     if absent:
         raise ValueError('undeclared row ' + ', '.join(sorted(absent)) + ' absent from executed TAP')
-    return declared
+    return declared, None
 
 
 def adjudicate(row, out, entries, capabilities):
@@ -958,16 +980,19 @@ def execute_command(root, out, spec, timeout, stop_reason=None):
         if row['caseExclusions'] and row['status'] == 'PASS':
             row['status'] = 'INCOMPLETE'
             row['reason'] = 'selected observations remain unexecuted; see caseExclusions'
-        if (row['execution']['state'] == 'exited' and row['setup']['status'] == 'READY'
-                and ('rowInventory' in options or 'outOfPopulationCases' in options)):
+    if 'rowInventory' in options or 'outOfPopulationCases' in options:
+        omitted = None
+        scope_reason = row['reason']
+        if row['execution']['state'] == 'exited' and row['setup']['status'] == 'READY':
             try:
-                omitted = reconcile_row_population(root, spec, text, output)
+                omitted, scope_reason = reconcile_row_population(root, spec, text, output)
             except (ValueError, OSError) as error:
-                row.update(status='FAIL', reason=str(error), rowPopulationError=str(error))
-            else:
-                if omitted is not None:
-                    row['outOfPopulationCases'] = omitted
-                    row['outOfPopulationCount'] = len(omitted)
+                scope_reason = str(error)
+                row.update(status='FAIL', reason=scope_reason, rowPopulationError=scope_reason)
+        row['outOfPopulationCases'] = omitted
+        row['outOfPopulationCount'] = len(omitted) if omitted is not None else None
+        if scope_reason is not None:
+            row['outOfPopulationReason'] = scope_reason
     if not log.exists():
         log.write_text(row['reason'] + '\n', encoding='utf-8')
     if 'output' not in row:

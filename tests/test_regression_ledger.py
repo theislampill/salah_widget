@@ -263,12 +263,14 @@ class PopulationTests(unittest.TestCase):
         scoped = dict(command, rowInventory=path, outOfPopulationCases=declarations)
         counts = {"tests": 9, "pass": 9, "fail": 0, "cancelled": 0, "skipped": 0, "todo": 0}
 
-        def replay(label, source, spec, tap):
+        def replay(label, source, spec, tap, *, cancelled=False):
             (self.root / path).write_text(source, encoding="utf-8")
             self.manifest(commands=[spec])
 
             def child(argv, **kwargs):
                 kwargs["stdout"].write(tap)
+                if cancelled:
+                    raise KeyboardInterrupt
                 return subprocess.CompletedProcess(argv, 0)
 
             out = self.root / label
@@ -283,12 +285,15 @@ class PopulationTests(unittest.TestCase):
         baseline, ordinary = replay("baseline", instrument, command, RAIN_TAP)
         self.assertEqual((baseline["verdict"], ordinary["counts"], baseline["ledger"]["declared"]),
                          ("PASS", counts, []))
+        scope_fields = {"outOfPopulationCases", "outOfPopulationCount", "outOfPopulationReason"}
+        self.assertTrue(scope_fields.isdisjoint(ordinary))
         with self.subTest(scope="recorded output"):
             result, row = replay("recorded", instrument, scoped, RAIN_TAP)
             self.assertEqual((result["verdict"], row["counts"], row["ledger"]),
                              (baseline["verdict"], ordinary["counts"], ordinary["ledger"]))
             self.assertEqual(row.get("outOfPopulationCases"), declarations)
             self.assertEqual(row.get("outOfPopulationCount"), 3)
+            self.assertNotIn("outOfPopulationReason", row)
         controls = [
             ("undeclared", instrument, dict(scoped, outOfPopulationCases=declarations[1:]), "undeclared row R40-D1"),
             ("overlap", instrument, dict(scoped, outOfPopulationCases=declarations + [
@@ -308,6 +313,39 @@ class PopulationTests(unittest.TestCase):
                 self.assertEqual((result["verdict"], row["status"], row["counts"]), ("FAIL", "FAIL", counts))
                 self.assertIn(message, row["reason"])
                 self.assertEqual(result["ledger"]["declared"], [])
+        wrappers = [
+            ("phase4", "const phase4=()=>{}; phase4('R40-D13 gated off');\n"),
+            ("phase4", 'const phase4 = () => {};\nconst hidden = phase4(\n  "R40-D13 gated off");\n'),
+            ("phase4.register", "const phase4 = {register() {}};\nphase4.register('R40-D13 gated off');\n"),
+            ("(phase4)", "const phase4=()=>{}; (phase4)(/* first row */ 'R40-D13 gated off');\n"),
+            ("phase4()", "const phase4=()=>()=>{}; phase4()('R40-D13 gated off');\n"),
+        ]
+        for index, (wrapper, registration) in enumerate(wrappers):
+            with self.subTest(scope="unrecognised wrapper", registration=registration):
+                result, row = replay(f"wrapper-{index}", instrument + registration, scoped, RAIN_TAP)
+                self.assertEqual((result["verdict"], row["status"], row["counts"]), ("FAIL", "FAIL", counts))
+                self.assertIn("R40-D13", row["rowPopulationError"])
+                self.assertIn(wrapper, row["rowPopulationError"])
+        unfinished = RAIN_TAP.removesuffix("# todo 0\n")
+        cancelled_tap = RAIN_TAP.replace("ok 9 - ", "not ok 9 - ").replace("# pass 9", "# pass 8").replace(
+            "# cancelled 0", "# cancelled 1")
+        terminals = [
+            ("incomplete TAP", unfinished, False, "missing/ambiguous TAP totals"),
+            ("cancelled TAP", cancelled_tap, False, "cancelled"),
+            ("cancelled invocation", "", True, "cancelled"),
+        ]
+        for label, tap, cancelled, reason in terminals:
+            with self.subTest(scope=label):
+                result, row = replay(label, instrument, scoped, tap, cancelled=cancelled)
+                ordinary_result, ordinary = replay(label + " ordinary", instrument, command, tap, cancelled=cancelled)
+                self.assertEqual((result["verdict"], row["status"], row["counts"], row["execution"]),
+                                 ("INCOMPLETE", "INCOMPLETE", ordinary["counts"], ordinary["execution"]))
+                self.assertEqual(result["verdict"], ordinary_result["verdict"])
+                self.assertTrue(scope_fields.isdisjoint(ordinary))
+                self.assertTrue(scope_fields.issubset(row))
+                self.assertIsNone(row["outOfPopulationCases"])
+                self.assertIsNone(row["outOfPopulationCount"])
+                self.assertIn(reason, row["outOfPopulationReason"])
         with self.subTest(scope="selected row skipped"):
             tap = RAIN_TAP.replace(selected_names[0], selected_names[0] + " # SKIP fixture")
             tap = tap.replace("# pass 9", "# pass 8").replace("# skipped 0", "# skipped 1")
@@ -406,6 +444,8 @@ class LedgerMutationTests(unittest.TestCase):
              ("PopulationTests.test_g10_deleted_or_unlisted_glob_member_is_a_setup_error",)),
             ("undeclared-row-ignored", "    if absent:\n", "    if False:\n",
              ("PopulationTests.test_g10_registered_population_has_no_census_error",)),
+            ("unknown-wrapper-ignored", "        if call['row'] and call['wrapper'] not in ('test', 'later'):\n",
+             "        if False:\n", ("PopulationTests.test_g10_registered_population_has_no_census_error",)),
         ]
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -433,6 +473,8 @@ class LedgerMutationTests(unittest.TestCase):
                     self.assertNotIn("SyntaxError", output)
                     if label == "undeclared-row-ignored":
                         self.assertIn("scope='undeclared'", output)
+                    if label == "unknown-wrapper-ignored":
+                        self.assertIn("scope='unrecognised wrapper'", output)
 
 
 if __name__ == "__main__":
