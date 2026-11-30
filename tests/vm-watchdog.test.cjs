@@ -34,12 +34,14 @@ function watchBound(t, timeout) {
 
 for (const [name, create] of fixtures) {
   test(`${name} VM watchdog binds the host allowance for finite work`, t => {
-    const timeout = Number(process.env[override] ?? 5000);
-    const fixture = create();
+    // Exercise a non-default bound without reducing the operator's allowance.
+    const timeout = Math.max(10000, Number(process.env[override] ?? 0));
     const calls = watchBound(t, timeout);
-    const different = timeout === 1 ? '2' : '1';
-    assert.equal(withOverride(different, () => fixture.run('40 + 2')), 42);
-    assert.equal(calls.mock.callCount(), 1);
+    const fixture = withOverride(String(timeout), create);
+    const setupCalls = calls.mock.callCount();
+    assert.ok(setupCalls > 0, 'fixture setup must reach the bounded VM call');
+    assert.equal(withOverride('1', () => fixture.run('40 + 2')), 42);
+    assert.equal(calls.mock.callCount(), setupCalls + 1);
   });
 }
 
@@ -53,11 +55,11 @@ test('VM watchdog defaults to 5000 ms without an override', t => {
 test('VM watchdog interrupts a runaway and the same realm recovers', t => {
   const run = withOverride('1200', () => bindVmWatchdog(vm.createContext()));
   const calls = watchBound(t, 1200);
-  assert.equal(run('40 + 2'), 42);
+  assert.equal(run('globalThis.watchdogRecoveryMarker = 40 + 2'), 42);
   // A bypassed spy must fail before the infinite expression can run.
   assert.equal(calls.mock.callCount(), 1, 'finite preflight must reach the bounded VM call');
   assert.throws(() => run('for (;;) {}'), {code: 'ERR_SCRIPT_EXECUTION_TIMEOUT'});
-  assert.equal(run('40 + 2'), 42);
+  assert.equal(run('globalThis.watchdogRecoveryMarker'), 42);
   assert.equal(calls.mock.callCount(), 3);
 });
 
