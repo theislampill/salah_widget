@@ -668,7 +668,7 @@ html.webfonts body{
 </div>
 
 <script src="config.js"></script>
-<script id="native-first-paint-code" data-sha256="e529285ac119d8ed5a39f8fc45c03eb0b6d06dcf548e411ea9c8123f7855ebb3">(function(){"use strict";
+<script id="native-first-paint-code" data-sha256="f78bcd7a73b3d489e5138b9d2831e45347e1f9800649da4bb551b933e947afe8">(function(){"use strict";
 // real-sky/core/src/time-scales.mjs
 /** Time policy: USNO TAI-UTC table, IERS Bulletin C72 (2026-07-06), NASA historical DeltaT.
  * See docs/CHECKPOINT_4.md. Numeric POSIX milliseconds cannot represent a leap-second label.
@@ -2966,8 +2966,13 @@ function nativeStarPreviewScintillationPixels(preview,{mask=null,rows=preview.ra
  *  - perceived (eye-integrated, roughly 0.1 s) relative rms is assumed to grow
  *    as airmass^(7/6), between the two published exponents (11/12 and 3/2 for
  *    the rms), and to saturate smoothly near the horizon.
- *  - zenith rms 2 %, saturation rms 10 %: restrained values chosen for display;
- *    the declared hard bound is 0.3 (the vendored surrogate's own ceiling).
+ *  - zenith rms 8 %, saturation rms 20 % (constants; the tanh makes the zenith
+ *    value about 7.6 %): an owner visibility licence dated 2026-11-30. At the
+ *    earlier 2 % / 10 % the owner could not perceive the effect at native size
+ *    nor at double size; at 8 % / 20 % they could and judged it natural. These
+ *    values are NOT derived from measured turbulence. The temporal model, the
+ *    airmass exponent and the hard bound 0.3 (the vendored surrogate's own
+ *    ceiling) are unchanged.
  *  - four per-star carriers from 0.6 to 4 Hz, seeded from the star id. The
  *    phase wander adds sidebands. The 100 ms cadence gate bounds sample spacing
  *    while modulation is active. Irregular presentation can still affect the
@@ -2976,7 +2981,7 @@ function nativeStarPreviewScintillationPixels(preview,{mask=null,rows=preview.ra
  *    rendered (the work order forbids colour-index changes).
  */
 const NATIVE_SCINTILLATION_MODEL=Object.freeze({
- zenithRms:.02,saturationRms:.10,airmassExponent:7/6,bound:.3,
+ zenithRms:.08,saturationRms:.20,airmassExponent:7/6,bound:.3,
  modes:4,minHz:.6,maxHz:4,maxCadenceMs:100,
  contrastCodes:2,maxVmag:4.5,radiusPx:5,
  // Frame-budget guard with hysteresis: when the smoothed apply cost (EWMA) exceeds budgetMs the modulation depth

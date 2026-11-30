@@ -2388,8 +2388,13 @@ function startNativeSkyAssets(start,scriptUrl) {
  *  - perceived (eye-integrated, roughly 0.1 s) relative rms is assumed to grow
  *    as airmass^(7/6), between the two published exponents (11/12 and 3/2 for
  *    the rms), and to saturate smoothly near the horizon.
- *  - zenith rms 2 %, saturation rms 10 %: restrained values chosen for display;
- *    the declared hard bound is 0.3 (the vendored surrogate's own ceiling).
+ *  - zenith rms 8 %, saturation rms 20 % (constants; the tanh makes the zenith
+ *    value about 7.6 %): an owner visibility licence dated 2026-11-30. At the
+ *    earlier 2 % / 10 % the owner could not perceive the effect at native size
+ *    nor at double size; at 8 % / 20 % they could and judged it natural. These
+ *    values are NOT derived from measured turbulence. The temporal model, the
+ *    airmass exponent and the hard bound 0.3 (the vendored surrogate's own
+ *    ceiling) are unchanged.
  *  - four per-star carriers from 0.6 to 4 Hz, seeded from the star id. The
  *    phase wander adds sidebands. The 100 ms cadence gate bounds sample spacing
  *    while modulation is active. Irregular presentation can still affect the
@@ -2398,7 +2403,7 @@ function startNativeSkyAssets(start,scriptUrl) {
  *    rendered (the work order forbids colour-index changes).
  */
 const NATIVE_SCINTILLATION_MODEL=Object.freeze({
- zenithRms:.02,saturationRms:.10,airmassExponent:7/6,bound:.3,
+ zenithRms:.08,saturationRms:.20,airmassExponent:7/6,bound:.3,
  modes:4,minHz:.6,maxHz:4,maxCadenceMs:100,
  contrastCodes:2,maxVmag:4.5,radiusPx:5,
  // Frame-budget guard with hysteresis: when the smoothed apply cost (EWMA) exceeds budgetMs the modulation depth

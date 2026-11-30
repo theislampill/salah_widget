@@ -652,8 +652,10 @@ uses milliseconds, so the rounded age alone cannot decide a boundary.
   not the authored CSS glint scintillation of gate I. Both real-sky layers use the same function and star ids; each recomposes only the
   patch pixels through its own exact pipeline, so gain 1 is byte-identical and nothing is ever drawn inside the
   calendar mask. The worker keeps `scintillation:{strength:0}` (CP9-F007) and the copied core is unchanged.
-  Amplitude is a declared surrogate (not measured turbulence): relative rms 2 % at the zenith growing with air mass
-  as X^(7/6) and saturating near 10 % (hard bound +-30 %), four seeded 0.6-4 Hz modes, achromatic. Gates: drawn and
+  Amplitude is a declared surrogate (not measured turbulence): rms = 0.20*tanh(0.08*X^(7/6)/0.20), about 7.6 % at
+  the zenith and saturating just below 20 % near the horizon (hard bound +-30 %), four seeded 0.6-4 Hz modes,
+  achromatic. The constants 8 % / 20 % are an owner visibility licence (2026-11-30): at the earlier 2 % / 10 % the
+  owner could not perceive the effect at native or double size; at 8 % / 20 % they could and judged it natural. Gates: drawn and
   detectable in the displayed frame (>= 2 display codes after cloud, Moon wash, haze and twilight), above the horizon,
   patch clear of the presented Moon disc and of frosted-glass surfaces (prayer rows, header pills, buckle), real-time
   clock (`timeScale` 1), not paused/hidden, settings closed, presentation cadence <= 100 ms, and not OS reduced motion

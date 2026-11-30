@@ -89,18 +89,20 @@ const D={
   for(const id of ['hyg:32263','hyg:A','Sirius'])for(const t of [0,.05,1.5,T0,T0+59.95]){assert.equal(m.stellarScintillationFactor(id,t,20),m.stellarScintillationFactor(id,t,20));}
   assert.notEqual(m.stellarScintillationFactor('hyg:1',T0,20),m.stellarScintillationFactor('hyg:2',T0,20),'per-star seeds differ');
   // Reproducible across loads/sessions (mocked clock), not only within one process: pinned values.
-  for(const [id,t,alt,f] of [['hyg:A',T0,20,0.97823710954410614],['hyg:32263',T0+1.25,45,1.0225807068313211],['Sirius',0,10,1.1784249190610137]])assert(Math.abs(m.stellarScintillationFactor(id,t,alt)-f)<1e-9,id);
+  // Values at the 2026-11-30 amplitude (zenith .08 / saturation .20); none is at the +-0.3 clamp.
+  for(const [id,t,alt,f] of [['hyg:A',T0,20,0.93600409498214343],['hyg:32263',T0+1.25,45,1.0832875604639338],['Sirius',0,60,1.1740478178168052]])assert(Math.abs(m.stellarScintillationFactor(id,t,alt)-f)<1e-9,id);
  },
  async meanAndBound(m){
   const B=m.NATIVE_SCINTILLATION_MODEL;let worst=0,maxDev=0;
   for(let s=0;s<60;s++){const id='hyg:'+(1000+s*37);for(const alt of [3,10,30,60,89]){let sum=0,n=0;for(let t=0;t<60;t+=.05){const f=m.stellarScintillationFactor(id,T0+t,alt);sum+=f;n++;maxDev=Math.max(maxDev,Math.abs(f-1));}worst=Math.max(worst,Math.abs(sum/n-1));}}
-  assert(worst<=.005,'60 s mean within 0.005 of 1: '+worst);
-  assert(maxDev<=B.bound&&maxDev<=B.saturationRms*Math.sqrt(2*B.modes)+1e-12,'declared bound: '+maxDev);
+  // The 60 s sample mean of a 0.6-4 Hz series scatters in proportion to its rms: allow 5 % of the saturation rms.
+  assert(worst<=.05*B.saturationRms,'60 s mean within '+(.05*B.saturationRms)+' of 1: '+worst);
+  assert(maxDev<=B.bound+1e-12&&maxDev<=B.saturationRms*Math.sqrt(2*B.modes)+1e-12,'declared bound: '+maxDev);
   assert(maxDev>.1,'low stars reach a visible excursion: '+maxDev);
  },
  async horizon(m){
   let prev=Infinity;for(const alt of [1,3,5,10,15,20,30,45,60,75,90]){const r=m.scintillationRms(alt);assert(r<prev,'rms decreases with altitude at '+alt);prev=r;}
-  assert(Math.abs(m.scintillationRms(90)-.02)<.0005,'zenith rms ~2 %');assert(m.scintillationRms(.5)<=.1&&m.scintillationRms(.5)>.09,'saturated near horizon');
+  assert(Math.abs(m.scintillationRms(90)-.2*Math.tanh(.4))<5e-5,'zenith rms 0.20*tanh(0.08/0.20) ~7.6 %');assert(m.scintillationRms(.5)<=.2&&m.scintillationRms(.5)>.19,'saturated near horizon');
   assert.equal(m.scintillationRms(0),0);assert.equal(m.scintillationRms(-5),0);
   const v=alt=>{let a=0,n=0;for(let s=0;s<20;s++)for(let t=0;t<60;t+=.05){const d=m.stellarScintillationFactor('hyg:'+s,T0+t,alt)-1;a+=d*d;n++;}return a/n;};
   assert(v(10)>v(45)&&v(45)>v(85),'empirical variance increases toward the horizon');
@@ -166,6 +168,15 @@ const D={
   }
   layer.prepare(pub(15));assert.equal(layer.apply(live(T0*1000+2000),2000),false,'cadence gap after the gated interval');
   assert.equal(layer.apply(live(T0*1000+2075),2075),true);assert.equal(layer.plan.rects.length,1,'resumed plan carries no restored rectangle');
+ },
+ async amplitude(m){
+  // Owner visibility licence 2026-11-30: zenith .08, saturation .20, bound .3 (not measured turbulence).
+  const B=m.NATIVE_SCINTILLATION_MODEL;
+  assert.equal(B.zenithRms,.08);assert.equal(B.saturationRms,.2);assert.equal(B.bound,.3);assert.equal(B.airmassExponent,7/6);
+  for(const alt of [5,2,1,.25]){const r=m.scintillationRms(alt);assert(r<=.2&&r>.199,'saturates at or just below .20 at '+alt+' deg: '+r);}
+  assert(m.scintillationRms(90)>.075&&m.scintillationRms(90)<.077,'zenith ~7.6 %');
+  let lo=Infinity,hi=-Infinity;for(let s=0;s<40;s++)for(const alt of [1,10,45,90])for(let t=0;t<30;t+=.05){const f=m.stellarScintillationFactor('hyg:'+s,T0+t,alt);lo=Math.min(lo,f);hi=Math.max(hi,f);}
+  assert(lo>=.7-1e-12&&hi<=1.3+1e-12,'factor within [0.7, 1.3]: '+lo+' '+hi);assert(lo<.75&&hi>1.25,'low stars reach the bound region');
  },
  async refusalHold(m){
   // One refused interval holds the shown bytes; the second consecutive refusal restores base exactly once; resumption.
@@ -399,6 +410,7 @@ test('ES35-i-01 positive: a live clear-night layer modulates exactly the eligibl
 test('ES35-i-01 daylight/undetectable stars are never modulated',()=>D.daylight(realModule));
 test('ES35-i-02 determinism: same id and time give the same factor; seeds differ per star',()=>D.determinism(realModule));
 test('ES35-i-02 zero mean over 60 s and the declared bound (|f-1| <= 0.3)',()=>D.meanAndBound(realModule));
+test('ES35-i-02 amplitude constants (owner licence 2026-11-30): .08 / .20 / .3, saturation below .20, factor in [0.7, 1.3]',()=>D.amplitude(realModule));
 test('ES35-i-02 amplitude and empirical variance increase toward the horizon; zero at and below it',()=>D.horizon(realModule));
 test('ES35-i-03 cadence: 100/101 ms boundary, irregular timing, pause and UTC resume',()=>D.cadence(realModule));
 test('carried rectangles retire after restore and do not accumulate across publications',()=>D.carryLifetime(realModule));
@@ -469,6 +481,7 @@ const mutants=[
  ['amplitude grows with altitude','scint','return 1/(Math.sin(h*scintDeg)+','return 1/(Math.cos(h*scintDeg)+','horizon'],
  ['saturation raised and clamp removed','scint','return Math.max(1-scintModel.bound,Math.min(1+scintModel.bound,f));','return 1+(f-1)*2;','meanAndBound'],
  ['biased series (nonzero mean)','scint','return s*Math.sqrt(2/scintModel.modes);','return s*Math.sqrt(2/scintModel.modes)+.3;','meanAndBound'],
+ ['earlier restrained amplitude (2 % / 10 %)','scint','zenithRms:.08,saturationRms:.20','zenithRms:.02,saturationRms:.10','amplitude'],
  ['nondeterministic phase','scint','phase:2*Math.PI*next()','phase:2*Math.PI*Math.random()','determinism'],
  ['tail ignores the gain','host','tail[3*t+k]=raw[i]+(g-1)*stellar[i];','tail[3*t+k]=raw[i];','tail'],
  ['modulates ineligible owners','scint','o>=0&&plan.eligibleOwner[o]?factors[o]:1','o>=0?(factors[o]===1?1.25:factors[o]):1','ineligibleUntouched'],
