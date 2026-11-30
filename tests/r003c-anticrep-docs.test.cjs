@@ -173,7 +173,11 @@ function assertNoEntryCompetition(entry, html, {generatedInline, allowedSheets =
   const [{attrs, inAtmosphere}] = fans;
   assert.ok(inAtmosphere, entry + ' fan must be under the live card atmosphere');
   assert.equal(attrs.get('class'), 'anticrep', entry + ' changed the fan selector subject');
-  assert.deepEqual(displayDeclarations(withoutComments(attrs.get('style') ?? '')), [],
+  const style = attrs.get('style') ?? '';
+  // The static check consumes raw attribute text. Browsers decode HTML
+  // character references before parsing inline CSS.
+  assert.doesNotMatch(style, /&/, entry + ' inline fan style must use literal declarations');
+  assert.deepEqual(displayDeclarations(withoutComments(style)), [],
     entry + ' has a competing inline fan declaration');
 }
 
@@ -229,6 +233,37 @@ test('the fan element cannot carry an inline display override', () => {
   const markup = '<body><div class="c"><div class="atmo"><div class="anticrep" style="display:block!important"></div></div></div></body>';
   assert.throws(() => assertNoEntryCompetition('control', markup),
     /competing inline fan declaration/);
+});
+
+test('both entries reject an HTML-encoded inline fan override', () => {
+  const css = read('real-sky/native-sky.css');
+  const index = read('index.html');
+  const offline = read('offline.html');
+  const override = html => {
+    const anchor = '<div class="anticrep">';
+    assert.equal(html.split(anchor).length, 2, 'one generated fan markup mutation anchor');
+    return html.replace(anchor, '<div class="anticrep" style="display&#58;block!important">');
+  };
+  assert.throws(() => assertEntriesHide(css, override(index), offline), /index\.html.*inline fan/);
+  assert.throws(() => assertEntriesHide(css, index, override(offline)), /offline\.html.*inline fan/);
+});
+
+test('population command inputs do not reclassify registered modules or exclusions', () => {
+  const {commands, modules, exclusions} = JSON.parse(read('tests/regression-population.json'));
+  const declared = new Set([...modules, ...exclusions].map(({path}) => path));
+  const commandInputs = new Set(commands.flatMap(({inputs = []}) => inputs));
+  const overlaps = [...commandInputs].filter(file => declared.has(file)).sort();
+  assert.deepEqual(overlaps, [], 'the registered census rejects overlapping command inputs and module/exclusion paths');
+});
+
+test('the S3 layer-cover link locates the admitted-weather or preset branch', () => {
+  const contract = read('docs/state-contracts/R003C-S3.md');
+  const link = contract.match(/\[layer covers\]\(\.\.\/\.\.\/src\/native\/index\.html#L(\d+)\)/);
+  assert.ok(link, 'identify the layer-cover source link');
+  const lines = read('src/native/index.html').split('\n');
+  const line = Number(link[1]) - 1;
+  assert.match(lines[line], /if\(current && current\.cloudLow!=null\).*clMid=.*clHigh=/);
+  assert.match(lines[line + 1], /else \{ const sp=/);
 });
 
 test('fan markup inside a template cannot supply the live fan', () => {

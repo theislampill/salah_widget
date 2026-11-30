@@ -7,6 +7,38 @@ import { skyProjection } from '../real-sky/core/src/physical-sky-renderer.mjs';
 
 const read = name => readFileSync(new URL('../' + name, import.meta.url), 'utf8');
 
+const fanMask = 'radial-gradient(circle,#000 6%,rgba(0,0,0,.4) 30%,transparent 60%)';
+
+function readFanRule(source) {
+  return source.match(/\.atmo \.anticrep\{[^}]+\}/)[0];
+}
+
+function assertFanPresentation(rule) {
+  const declarations = rule.slice(rule.indexOf('{') + 1, -1).split(';').map(declaration => declaration.trim());
+  for (const [property, expected] of [
+    ['mask-image', fanMask], ['-webkit-mask-image', fanMask], ['opacity', 'var(--anticrep,0)']
+  ]) {
+    const prefix = new RegExp(`^${property}\\s*:`, 'i');
+    const values = declarations.filter(declaration => prefix.test(declaration))
+      .map(declaration => declaration.replace(prefix, '').trim());
+    assert.deepEqual(values, [expected], `fan bounds require exactly one ${property} declaration with the modelled value`);
+  }
+}
+
+for (const [property, value, replacement, error] of [
+  ['mask-image', fanMask, 'none', /mask-image/],
+  ['-webkit-mask-image', fanMask, 'none', /-webkit-mask-image/],
+  ['opacity', 'var(--anticrep,0)', '1', /opacity/]
+]) {
+  test(`the geometry check rejects a changed fan ${property} declaration`, () => {
+    const rule = readFanRule(read('src/native/index.html'));
+    const declaration = new RegExp(`([;{]\\s*)${property}:${value.replace(/[()]/g, '\\$&')}`);
+    assert.match(rule, declaration, 'one-declaration control must target the authored rule');
+    const mutant = rule.replace(declaration, `$1${property}:${replacement}`);
+    assert.throws(() => assertFanPresentation(mutant), error);
+  });
+}
+
 function assertPublishedFanBounds(contract, { fan, paddingHeight }) {
   const apex = contract.match(/CSS apex is at y = (\d+\.\d+) px in the (\d+) px padding box, (\d+\.\d+) px below its bottom\s+\((\d+\.\d+) px below the outer border\)/);
   const position = contract.match(/yield x = (\d+\.\d+)% \((\d+\.\d+) px in the padding box\)/);
@@ -115,9 +147,8 @@ test('R003C S3-03 camera census, CSS geometry and wrong-camera control', t => {
   assert.ok(bottomAltitudes.every(alt => Math.abs(alt) < 1e-12));
 
   const [, border] = source.match(/width:325px;height:530px;[^}]+border:(\d+)px solid/).map(Number);
-  const fanRule = source.match(/\.atmo \.anticrep\{([^}]+)\}/)[0];
-  const stops = 'radial-gradient(circle,#000 6%,rgba(0,0,0,.4) 30%,transparent 60%)';
-  assert.ok(fanRule.includes('mask-image:' + stops), 'mask calculation uses the authored stops');
+  const fanRule = readFanRule(source);
+  assertFanPresentation(fanRule);
   assert.match(fanRule, /background:repeating-conic-gradient\([^;]*?rgba\(255,238,222,\.12\)/);
   const gradient = fanRule.match(/background:repeating-conic-gradient\(from \d+deg,([^;]+)\);/);
   assert.ok(gradient, 'identify the authored fan gradient');
