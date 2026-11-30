@@ -38,6 +38,28 @@ test('R2F-19 lightning permission: SIM thunder may strike; live model thunder an
   assert.equal(fc.h.run('weather.src'),'forecast'); assert.equal(fc.h.run('weatherDecision().visualPermissions.lightning'),false);
   assert(ff.every(f=>f.lightning==='off'),'forecast thunder in a preview never strikes');
 });
+test('R0040 no interval rejects live selection but keeps the rain category in a held preview',async()=>{
+  const {h}=await F.scene({code:63,precipitation:1.25});
+  assert.equal(h.run('weatherDecision().lane'),'live');
+  assert.equal(h.run('weatherDecision().rainRateMmH'),5,'positive control with the admitted 900 s interval');
+
+  // Exercise the selection boundary with an otherwise admitted record and no preview track.
+  h.run('delete weather.currentIntervalSec; weatherTrack=null;');
+  assert.equal(h.run('selectedWeather()'),null);
+  assert.equal(h.run('weatherDecision().conditionState'),'unavailable');
+  assert.equal(h.run('weatherHeader(weatherDecision(),true).code'),null);
+  assert.equal(h.run('weatherDecision().visualPermissions.rain'),false);
+
+  h.run('SalahClock.set({rate:0});');
+  assert.equal(h.run('weatherDecision().lane'),'preview');
+  assert.equal(h.run('!ADVANCING && selectedWeather()===weather'),true);
+  assert.match(h.run('weatherHeader(weatherDecision(),true).label'),/^SIM weather preview: rain\b/i);
+  assert.equal(h.run('wxClass(weatherDecision().appearanceCode)'),'rain');
+  assert.equal(h.run('weatherDecision().model.quantity.value'),1.25);
+  assert.equal(h.run('weatherDecision().model.quantity.averageRateMmH'),null);
+  assert.equal(h.run('weatherDecision().visualPermissions.rain'),false);
+  assert.equal(h.run('atmosphere(model()).rainOp'),0);
+});
 test('R2F-19 one strike path per 2.6 s bucket of the scene clock',async()=>{
   const s=await F.scene({phaseMs:25000,hash:'&simWx=95&simPrecip=5'}); await s.run(B-60000);
   const path=s.h.run('document.querySelector(".bolt path")'), set=path.setAttribute.bind(path), writes=[];
