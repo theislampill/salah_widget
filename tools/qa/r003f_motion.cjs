@@ -20,9 +20,11 @@ function scoreRun(frames) {
     blend.every(f => Number.isInteger(f.minute) && Number.isFinite(f.altitude) && f.stable &&
       f.surface?.visibleSource === 'refined-terrain' && f.surface.quality === 'empirical-adaptive' &&
       f.profileMode === 'calendar');
-  const coOnset = !blend.length ? 'INCONCLUSIVE' :
-    blend.some(f => f.stable && f.db2?.verdict === 'FAIL') ? 'FAIL' :
-      R.verdict(blend.every(f => f.stable && typeof f.light?.eligible === 'boolean' && f.db2?.verdict === 'PASS') || null);
+  // DB2 is scored per admitted frame. Missing clip endpoints block a positive
+  // sequence result but cannot erase an observed violation.
+  const coOnset = frames.some(f => f.stable && f.db2?.verdict === 'FAIL') ? 'FAIL' :
+    R.verdict((blend.length > 0 && blend.every(f => f.stable &&
+      typeof f.light?.eligible === 'boolean' && f.db2?.verdict === 'PASS')) || null);
   const lightMinute = blend.find((f, i) => i > 0 && f.light?.eligible === true && blend[i - 1].light?.eligible === false)?.minute ?? null;
   const riseMinute = numericComplete ? steps.find(s => s.rise > 0)?.minute ?? null : null;
   const pixelOnset = {lightMinute, riseMinute, verdict: R.verdict(

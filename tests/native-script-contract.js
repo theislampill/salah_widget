@@ -184,12 +184,12 @@
       parentSha256:'401e34720bc29f6c77cf173f5689e0b6feb400d9cf43e55abd8b19a5ecaa130f',
       transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.',
       layout:'config,first-paint,native,sky,moon-file,moon-host'}),
-    // R0030 (issue 97) candidate 2969319f merged with main 9d903d6b (R002F): authored source fc353bf6 and the legacy-Moon
+    // R0030 (issue 97) merged with main 9d903d6b (R002F) at 67c36de8: authored source fc353bf6 and the legacy-Moon
     // structural control of its generated index 7c2175b2. Every entry below, including R002F's and the earlier R0030 ones, remains admitted.
     'fc353bf6562ef4fadc34a82366ef7f80587e8a3f977d9f6dc6a83ad29661a490':Object.freeze({
       profile:'retained-historical-native',kind:'historical-source',commit:'67c36de84f2fe28ea61ec213f4fbfdd5f6a4b62c',path:'src/native/index.html',layout:'config,native'}),
     '605f9d68658c7cd9b0f8e8496f6a71969f0eff3f2eb8f60c8c8e0234399ab9a5':Object.freeze({
-      profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'2969319fda7ab49b9b349faf2ffe22065b860aed',path:'index.html',
+      profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'67c36de84f2fe28ea61ec213f4fbfdd5f6a4b62c',path:'index.html',
       parentSha256:'7c2175b281e3f441ca803f4f63f2396a3fa70cea9e33b1235eeebba6eb6b9ffa',
       transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.',
       layout:'config,first-paint,native,sky,moon-file,moon-host'}),
@@ -220,21 +220,21 @@
       parentSha256:'78c3ae8a01a9c1398682f92a463d95a6bfd076f427c9af8042cb7ec1d3ec6bd0',
       transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.',
       layout:'config,first-paint,native,sky,moon-file,moon-host'}),
-    // R0032 (issue 99) review round merged with main 93f7c262 (R003A) on R0032 tip 3162f303: authored source 074bdc2a and the
+    // R0032 (issue 99) review round merged with main 93f7c262 (R003A) at 585f8dea: authored source 074bdc2a and the
     // legacy-Moon structural control of its generated index a2336574. Every entry below remains admitted.
     '074bdc2a599ffa02cab61b463800ad96991bbbde631b808d0991afa5993fbbd2':Object.freeze({
       profile:'retained-historical-native',kind:'historical-source',commit:'585f8dea1c4a3008fb82511e624f9a8916b34b00',path:'src/native/index.html',layout:'config,native'}),
     '9f4e8ed3ba7f5d2b397b0e430e6dd3946858decb5c2bfb0b40e40fc8fe41b553':Object.freeze({
-      profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'3162f30341c7d096ffcdef887090c1910b7b2c65',path:'index.html',
+      profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'585f8dea1c4a3008fb82511e624f9a8916b34b00',path:'index.html',
       parentSha256:'a233657480dd35f31364fa99d07aedb015e4204077410a5581f70a0d4290caaf',
       transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.',
       layout:'config,first-paint,native,sky,moon-file,moon-host'}),
-    // R0032 (issue 99) merged with main ab4a8751 (R0030) on R0032 tip b3529605: authored source a890727f and the legacy-Moon
+    // R0032 (issue 99) merged with main ab4a8751 (R0030) at 0deb231d: authored source a890727f and the legacy-Moon
     // structural control of its generated index 740ac7e7. Every entry below, including R0032's unmerged d78aab9f/583ae220, remains admitted.
     'a890727f1aec54b0bdde36aad209426a804aed20dcda08b60a39686c01895b4d':Object.freeze({
       profile:'retained-historical-native',kind:'historical-source',commit:'0deb231db192ee40828fd6413ca493afb17563f5',path:'src/native/index.html',layout:'config,native'}),
     'dd8b9cfdd232a3010d7b441a9dd0542bfe644a91b43d54e29cbe05fde3821b45':Object.freeze({
-      profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'b35296055a8a04f3a27d6e310109f422f377236d',path:'index.html',
+      profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'0deb231db192ee40828fd6413ca493afb17563f5',path:'index.html',
       parentSha256:'740ac7e746edf2a24d4f4c4400808f1c2d99ece079803c175bb7174832919ca1',
       transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.',
       layout:'config,first-paint,native,sky,moon-file,moon-host'}),

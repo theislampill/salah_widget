@@ -213,7 +213,8 @@ test('R003F reporting keeps partial matrix gaps and overlapping plans with repea
     pixelSha256: 'frame-' + repeat, metrics: {dLitSky: value}, maskSha256: 'mask'});
   const data = {schema: 'r003f-p1/3', commit: 'a', indexSha256: 'b', measurementSha256: toolDigest, engine: 'chromium', version: '148', dpr: 1,
     tier: 'refined', style: 'shipped', control: null, disposition: 'completed', expectedCells: ['one'], arms: ['B0'],
-    network: {ok: true, allowedOffLoopback: 0}, cells: [{id: 'one', scene: point, captures: [cap(0, 5), cap(1, 7)]}]};
+    isolationFinalized: true, network: {ok: true, allowedOffLoopback: 0},
+    cells: [{id: 'one', scene: point, captures: [cap(0, 5), cap(1, 7)]}]};
   const duplicate = {...data, plan: 'leg-half-full'};
   const rows = summarize([{dir: 'a', data}, {dir: 'b', data: duplicate}]);
   assert.equal(rows.rows.length, 1);
@@ -503,7 +504,7 @@ function receipt(scene, {tier = 'refined', plan = 'd-all', engine = 'chromium', 
   mask = 'shared', lightness = 5, control = null, arm = 'B0'} = {}) {
   return {schema: 'r003f-p1/3', commit: 'a', indexSha256: 'b', measurementSha256: toolDigest,
     engine, version: '148', dpr, tier, plan, style: 'shipped', control, disposition: 'completed',
-    arms: [arm], network: {ok: true, allowedOffLoopback: 0}, cells: scene ? [{id: scene.id, scene,
+    arms: [arm], isolationFinalized: true, network: {ok: true, allowedOffLoopback: 0}, cells: scene ? [{id: scene.id, scene,
       captures: [0, 1].map(repeat => ({arm, repeat, file: 'frame.png', settled: true, maskRegistered: true, maskSha256: mask,
         metrics: {dLitSky: lightness, litL: lightness},
         state: {moon: {currentGeometry: {altitudeDeg: scene.alt, phaseFraction: scene.f}, waxing: Boolean(scene.wax)},
@@ -956,11 +957,17 @@ test('R003F exact review: nominal forbidden light stops the CLI and survives rep
   const out = path.join(scratch(t), 'run');
   const opened = [];
   let inject = 'B0';
+  let failClose = false, ledgerDestination;
   t.mock.method(B, 'mainRuntime', () => true);
-  t.mock.method(B, 'archive', () => '.');
+  t.mock.method(B, 'archive', (_commit, destination) => {
+    if (destination === ledgerDestination) fs.mkdirSync(path.join(destination, 'network.jsonl'));
+    return '.';
+  });
   t.mock.method(B, 'serve', async () => ({stockSha: 'stock', close: async () => {}}));
   t.mock.method(B.isolation, 'launch', async () => ({browser: {version: () => 'fixture'},
-    close: async () => {}, verdict: () => ({ok: true, allowedOffLoopback: 0}), ledger: {requests: []}}));
+    close: async () => { if (failClose) throw new Error('session close refused'); },
+    verdict: () => ({ok: true, allowedOffLoopback: 0}),
+    ledger: {requests: [{url: 'http://127.0.0.1:8123/index.html', action: 'continue'}]}}));
   t.mock.method(B, 'context', async () => ({context: {close: async () => {}}}));
   t.mock.method(B, 'open', async (_ctx, _site, point, {arm, control}) => {
     const seed = control === 'forced-light';
@@ -985,8 +992,27 @@ test('R003F exact review: nominal forbidden light stops the CLI and survives rep
   assert.deepEqual(opened, [[ids[0], 'B0']]);
   const data = read(out);
   assert.equal(data.disposition, 'andon');
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(out, 'network.jsonl'), 'utf8')),
+    {url: 'http://127.0.0.1/index.html', action: 'continue'});
   assert.deepEqual(data.missingCells, ids.slice(1));
   assert.equal(data.cells[0].captures[0].inv1.verdict, 'FAIL');
+  for (const [failure, message] of [['sessionClose', /session close refused/], ['ledger', /EISDIR/]]) {
+    await t.test(`R003F current review: ${failure} failure leaves the Andon provisional`, async () => {
+      const destination = path.join(scratch(t), 'run');
+      failClose = failure === 'sessionClose';
+      ledgerDestination = failure === 'ledger' ? destination : undefined;
+      await assert.rejects(run(destination, 'B0,B4'), message);
+      const rejected = read(destination);
+      const comparison = summarize([wrap(rejected)]);
+      assert.deepEqual([rejected.disposition, comparison.runs[0].usable, comparison.status,
+        comparison.invariantFindings[0].evidence], ['interrupted', false, 'INCOMPLETE', 'PROVISIONAL']);
+      assert.equal(rejected.andon.row, 'F-INV-1');
+      assert.equal(rejected.network.allowedOffLoopback, 0);
+      assert.match(rejected.finalizationErrors[failure], message);
+      assert.equal(fs.statSync(path.join(destination, 'network.jsonl')).isFile(), failClose);
+    });
+  }
+  failClose = false;
   const report = summarize([wrap(data)]);
   assert.equal(report.status, 'FAIL');
   assert.deepEqual(report.invariantFindings.map(f => [f.cell, f.arm, f.verdict, f.cause]),
@@ -1085,7 +1111,7 @@ test('R003F exact review: cloud canvas witness is bracketed with the saved PNG',
   assert.equal((await capture({revision: 7, state: 'withdrawn-unavailable'})).cloud.status, 'INCONCLUSIVE');
 });
 
-test('R003F exact review: a surviving opacity seed withholds qualification', () => {
+function opacityFixture() {
   const {summarize} = require('./r003f_report.cjs');
   const candidate = card(0, 0, 25), hidden = card(0, 0, 20), ref = card(0, 0, 25);
   const dark = [];
@@ -1099,22 +1125,50 @@ test('R003F exact review: a surviving opacity seed withholds qualification', () 
   pixel(seed, dark[40], 70);
   const detected = R.opacity(seed, ref, hidden, dark);
   assert.deepEqual([nominal.verdict, survivor.verdict, detected.verdict], ['PASS', 'PASS', 'FAIL']);
-  const row = (score, mask = 'shared', admitted = true) => {
-    const base = receipt(cell), control = receipt(cell, {control: 'leaky-coverage', arm: 'CONTROL', mask});
+  const displacedImage = {...candidate, data: Buffer.from(candidate.data)};
+  pixel(displacedImage, dark[60], 70);
+  const displaced = R.opacity(displacedImage, ref, hidden, dark);
+  const scopes = ['chromium', 'firefox', 'webkit'].flatMap(engine => [1, 2].flatMap(dpr =>
+    ['refined', 'initial'].map(tier => ({engine, dpr, tier}))));
+  const row = (score, mask = 'shared', admitted = true, coverage = scopes) => summarize(coverage.flatMap(scope => {
+    const base = receipt(cell, scope), control = receipt(cell, {...scope, control: 'leaky-coverage', arm: 'CONTROL', mask});
     for (const data of [base, control]) {
       data.cells[0].reference = {pixelSha256: 'ref'};
       data.cells[0].opacityWitness = {admitted: data === base || admitted, pixelSha256: 'hidden'};
       for (const sample of data.cells[0].captures) Object.assign(sample, {opacity: data === base ? nominal : score,
         pixelSha256: data === base ? 'baseline' : 'seed', pairedB0: {pixelSha256: 'baseline'}});
     }
-    return summarize([wrap(base), ...(score ? [wrap(control)] : [])]).rows[0];
-  };
+    return [wrap(base), ...(score ? [wrap(control)] : [])];
+  })).rows[0];
+  return {row, nominal, survivor, detected, displaced, scopes};
+}
+
+test('R003F exact review: a surviving opacity seed withholds qualification', () => {
+  const {row, survivor, detected} = opacityFixture();
   assert.equal(row(survivor).opacityQualification.verdict, 'FAIL');
   assert.equal(row(survivor).samples[0].opacity.verdict, 'PASS');
   assert.equal(row(detected).opacityQualification.verdict, 'PASS');
   assert.equal(row(detected, 'other-mask').opacityQualification.verdict, 'INCONCLUSIVE');
   assert.equal(row(detected, 'shared', false).opacityQualification.verdict, 'INCONCLUSIVE');
   assert.equal(row(null).opacityQualification.verdict, 'INCONCLUSIVE');
+});
+
+test('R003F current review: an opacity seed must fail at the hidden star position', () => {
+  const {row, detected, displaced} = opacityFixture();
+  assert.deepEqual([displaced.verdict, displaced.peaks, displaced.hiddenSkyPeaks, displaced.coincidentPeaks], ['FAIL', 1, 1, 0]);
+  assert.equal(row(detected).opacityQualification.verdict, 'PASS');
+  const qualification = row(displaced).opacityQualification;
+  assert.equal(qualification.verdict, 'INCONCLUSIVE');
+  assert.equal(qualification.observations[0].controls[0].verdict, 'FAIL', 'retain the unrelated defect');
+});
+
+test('R003F current review: incomplete opacity coverage withholds PASS and preserves FAIL', () => {
+  const {row, detected, survivor, scopes} = opacityFixture();
+  const limited = row(detected, 'shared', true, scopes.slice(0, 1)).opacityQualification;
+  assert.equal(limited.missingScopes.length, 11);
+  assert.equal(limited.verdict, 'INCONCLUSIVE');
+  assert.equal(row(survivor, 'shared', true, scopes.slice(0, 1)).opacityQualification.verdict, 'FAIL');
+  assert.equal(row(detected).opacityQualification.verdict, 'PASS');
 });
 
 test('R003F exact review: F-OUT population and DPR-1 DB2 coverage follow their plans', () => {
@@ -1244,6 +1298,106 @@ test('R003F rebased review: rejected repeat baseline withholds paired metrics in
   assert.ok(accepted.settled && accepted.maskRegistered && accepted.diff && accepted.pairedB0.pixelSha256);
 });
 
+test('R003F current review: a cloud alpha mismatch pauses treatments until B0 repeat attribution', async t => {
+  const {main} = require('./r003f_run.cjs');
+  const {summarize} = require('./r003f_report.cjs');
+  const {sha} = require('./r003f_variants.cjs');
+  const points = S.PLANS['leg-weather'].filter(c => c.wxName === 'partly').slice(0, 2);
+  assert.equal(points.length, 2);
+  const [point] = points;
+  const stock = blendWitness(fs.readFileSync('index.html', 'utf8'), point.alt);
+  let seen = [], alpha0, alpha1, alphaB4;
+  const hash = alpha => sha(Buffer.from([24, 48, 60, alpha]));
+  mockStills(t, {stock}, undefined, undefined, undefined, {afterCapture: (frame, name) => {
+    seen.push(name);
+    const alpha = name === 'B0-r1' ? alpha1 : name.startsWith('B4-r') ? alphaB4 : alpha0;
+    frame.cloud = {status: 'ADMITTED', rgbaSha256: hash(alpha)};
+    frame.sha256 = name + '-digest';
+  }});
+  t.mock.method(B, 'mainRuntime', () => false);
+  t.mock.method(B, 'archive', () => '.');
+  t.mock.method(B, 'serve', async () => ({stockSha: 'stock', close: async () => {}}));
+  t.mock.method(B.isolation, 'launch', async () => ({browser: {version: () => 'fixture'},
+    close: async () => {}, verdict: () => ({ok: true, allowedOffLoopback: 0}), ledger: {requests: []}}));
+  t.mock.method(B, 'context', async () => ({context: {close: async () => {}}}));
+  const run = async (b0RepeatAlpha, treatmentAlpha, stop) => {
+    seen = []; alpha0 = 128; alpha1 = b0RepeatAlpha; alphaB4 = treatmentAlpha;
+    const dest = path.join(scratch(t), 'run');
+    const operation = main(['--out', dest, '--commit', 'fixture', '--plan', 'leg-weather', '--only',
+      points.map(c => c.id).join(','), '--arms', 'B0,B4', '--playwright', 'node:fs']);
+    if (stop) await assert.rejects(operation, /F-LEG-4.*B4/);
+    else await operation;
+    return JSON.parse(fs.readFileSync(path.join(dest, 'results.json')));
+  };
+  await t.test('R003F current review: stable B0 attributes the alpha-only difference and stops acquisition', async () => {
+    const receipt = await run(128, 129, true);
+    assert.deepEqual(seen.slice(-3), ['B0-r0', 'B4-r0', 'B0-r1']);
+    assert.deepEqual(receipt.missingCells, [points[1].id]);
+    assert.equal(receipt.andon.row, 'F-LEG-4');
+    assert.equal(receipt.andon.file, 'B4-r0.png');
+    const candidate = receipt.cells[0].captures.find(c => c.arm === 'B4');
+    assert.equal(candidate.cloud.rgbaSha256, hash(129));
+    assert.equal(candidate.cloudComparison.pairedB0.rgbaSha256, hash(128));
+    assert.equal(candidate.cloudComparison.verdict, 'FAIL');
+    assert.equal(summarize([wrap(receipt)]).status, 'FAIL');
+  });
+  await t.test('R003F current review: B0 variability preserves the mismatch without an attribution', async () => {
+    const receipt = await run(129, 130, false);
+    assert.equal(receipt.disposition, 'incomplete');
+    assert.equal(receipt.andon, undefined);
+    assert.deepEqual(receipt.cells[0].captures.map(c => c.file), ['B0-r0.png', 'B4-r0.png', 'B0-r1.png']);
+    const candidate = receipt.cells[0].captures.find(c => c.arm === 'B4');
+    assert.equal(candidate.cloudComparison.verdict, 'INCONCLUSIVE');
+    assert.equal(candidate.cloud.rgbaSha256, hash(130));
+    assert.equal(candidate.cloudComparison.pairedB0.rgbaSha256, hash(128));
+    assert.equal(receipt.cells[0].captures.at(-1).cloud.rgbaSha256, hash(129));
+  });
+  const matching = await run(128, 128, false);
+  assert.equal(matching.disposition, 'completed');
+  assert.deepEqual(seen.slice(-4), ['B0-r0', 'B4-r0', 'B4-r1', 'B0-r1']);
+});
+
+test('R003F current review: overlapping guards cannot hide forbidden light from the state-only plan', async t => {
+  const {stateOnly} = require('./r003f_run.cjs');
+  const target = S.PLANS.ineligible[0], state = observed(20, 0.01);
+  state.presentable = false;
+  state.moon.lunarLight.reason = state.moon.lastConsumed.observation.light.reason = 'surface-unavailable';
+  state.moon.moonlightOpacity = 0.2;
+  const opened = [];
+  t.mock.method(B, 'sceneReady', () => true);
+  t.mock.method(B, 'open', async (_ctx, _site, _cell, {arm}) => {
+    opened.push(arm);
+    return {page: {waitForTimeout: async () => {}, close: async () => {}}};
+  });
+  t.mock.method(B, 'readState', async () => state);
+  t.mock.method(B, 'capture', async () => ({state, admitted: true, sha256: 'near-new-frame'}));
+  const run = () => stateOnly({}, {}, {arms: ['B0', 'B4'], tier: 'refined'}, target, '');
+  const result = await run();
+  assert.equal(result.status, 'andon');
+  assert.deepEqual(opened, ['B0']);
+  const {inv1} = result.captures[0];
+  assert.deepEqual([inv1.verdict, inv1.expected, inv1.expectedExercised, inv1.light.reason, inv1.cause],
+    ['FAIL', 'near-new', false, 'surface-unavailable', 'forbidden lunar light']);
+  assert.deepEqual(inv1.observedGuards, ['surface-unavailable', 'near-new']);
+  state.moon.moonlightOpacity = 0;
+  assert.equal((await run()).captures[0].inv1.verdict, 'INCONCLUSIVE', 'zero light under the other guard does not qualify near-new');
+});
+
+test('R003F current review: a confirmed DB2 failure survives a clip without the physical endpoint', () => {
+  const {scoreRun, compareRuns} = require('./r003f_motion.cjs');
+  const frames = [-2.1, -1.5, -0.5].map((altitude, i) => ({minute: 100 + i, altitude, litL: 12 + i,
+    stable: true, surface: {visibleSource: 'refined-terrain', quality: 'empirical-adaptive'}, profileMode: 'calendar',
+    light: {eligible: i > 0}, db2: {verdict: 'PASS'}}));
+  assert.equal(scoreRun(frames).coOnset, 'INCONCLUSIVE');
+  frames[1].db2.verdict = 'FAIL';
+  const score = scoreRun(frames);
+  assert.deepEqual([score.coOnset, score.numericComplete, score.maximumPerMinute, score.frameDrop.verdict],
+    ['FAIL', false, null, 'INCONCLUSIVE']);
+  assert.equal(compareRuns(null, score), 'FAIL');
+  frames[1].stable = false;
+  assert.equal(scoreRun(frames).coOnset, 'INCONCLUSIVE');
+});
+
 test('R003F rebased review: reference and G0 veto, and a confirmed nominal star coincidence stops the CLI', async t => {
   const {main} = require('./r003f_run.cjs');
   const point = S.PLANS['d-all'].find(c => c.f === 0.85 && c.wax === 1);
@@ -1370,14 +1524,16 @@ test('R003F rebased review: provisional and isolation-failed observations retain
   const data = receipt(point, {plan: 'ineligible'});
   data.cells[0].captures = [{arm: 'B0', file: 'B0-state.png', settled: true, inv1: {verdict: 'FAIL', seeded: false}}];
   const cases = [
-    ['andon', data.network, 'FAIL', 'ADMISSIBLE'],
-    ['interrupted', undefined, 'INCOMPLETE', 'PROVISIONAL'],
-    ['isolation-failed', {ok: false, allowedOffLoopback: 1}, 'ISOLATION_FAILED', 'ISOLATION_FAILED']
+    ['andon', data.network, true, 'FAIL', 'ADMISSIBLE'],
+    ['interrupted', undefined, false, 'INCOMPLETE', 'PROVISIONAL'],
+    ['isolation-failed', {ok: false, allowedOffLoopback: 1}, true, 'ISOLATION_FAILED', 'ISOLATION_FAILED'],
+    ['andon', data.network, undefined, 'INCOMPLETE', 'PROVISIONAL']
   ];
-  const results = cases.map(([disposition, network]) => summarize([wrap({...data, disposition, network})]));
-  assert.deepEqual(results.map(r => r.status), cases.map(([, , status]) => status));
+  const results = cases.map(([disposition, network, isolationFinalized]) =>
+    summarize([wrap({...data, disposition, network, isolationFinalized})]));
+  assert.deepEqual(results.map(r => r.status), cases.map(([, , , status]) => status));
   for (const [i, result] of results.entries()) {
-    assert.deepEqual(result.invariantFindings.map(f => [f.verdict, f.stopSignal, f.evidence]), [['FAIL', true, cases[i][3]]]);
+    assert.deepEqual(result.invariantFindings.map(f => [f.verdict, f.stopSignal, f.evidence]), [['FAIL', true, cases[i][4]]]);
   }
 });
 

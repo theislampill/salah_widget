@@ -9,7 +9,7 @@ const {sourceDigest} = require('./r003f_browser.cjs');
 const {sha, candidates} = require('./r003f_variants.cjs');
 const {PLANS, physicalCell} = require('./r003f_scenes.cjs');
 const {compareDb3, compareRuns} = require('./r003f_motion.cjs');
-const {stopFor, opacityStop} = require('./r003f_rows.cjs');
+const {stopFor, opacityStop, cloudStop} = require('./r003f_rows.cjs');
 const measurementSha256 = sourceDigest(module);
 
 const escape = text => String(text).replace(/[&<>"']/g, c => ({
@@ -98,16 +98,19 @@ function qualifyOpacity(samples, controls, acquisitions, expected) {
     const matches = key ? controls.get(key) ?? [] : [];
     const nominal = admitted ? sample.opacity?.verdict ?? 'INCONCLUSIVE' : 'INCONCLUSIVE';
     const verdict = nominal === 'FAIL' || matches.some(s => s.opacity.verdict === 'PASS') ? 'FAIL' :
-      nominal === 'PASS' && matches.length && matches.every(s => s.opacity.verdict === 'FAIL') ? 'PASS' : 'INCONCLUSIVE';
+      nominal === 'PASS' && matches.length && matches.every(s => s.opacity.verdict === 'FAIL' && s.opacity.coincidentPeaks > 0) ?
+        'PASS' : 'INCONCLUSIVE';
     const reason = !sample.file ? 'capture missing' : !admitted ? 'capture or pairing not admitted' :
       !sample.opacity ? 'opacity measurement missing' : sample.opacity.reason ?? sample.opacity.witnessLimit ?? null;
     return {run: sample.run, id: sample.id, engine: sample.engine, dpr: sample.dpr, tier: sample.tier, repeat: sample.repeat,
       nominal, observedVerdict: sample.opacity?.verdict ?? null, verdict, reason,
-      controls: matches.map(s => ({run: s.run, id: s.id, repeat: s.repeat, verdict: s.opacity.verdict}))};
+      controls: matches.map(s => ({run: s.run, id: s.id, repeat: s.repeat, verdict: s.opacity.verdict,
+        coincidentPeaks: s.opacity.coincidentPeaks}))};
   });
+  const missingScopes = expected.filter(scope => !acquisitions.some(a => scopeKey(a) === scopeKey(scope)));
   return {verdict: evidence.some(s => s.verdict === 'FAIL') ? 'FAIL' :
-    evidence.every(s => s.verdict === 'PASS') ? 'PASS' : 'INCONCLUSIVE', observations: evidence,
-    missingScopes: expected.filter(scope => !acquisitions.some(a => scopeKey(a) === scopeKey(scope)))};
+    !missingScopes.length && evidence.every(s => s.verdict === 'PASS') ? 'PASS' : 'INCONCLUSIVE',
+    observations: evidence, missingScopes};
 }
 
 function summarize(runs) {
@@ -125,12 +128,14 @@ function summarize(runs) {
     const missingCells = expectedCells.filter(id => !obtainedCells.includes(id));
     const incompleteCells = data.cells.filter(cell => cell.status === 'incomplete').map(cell => cell.id);
     const usable = data.schema === 'r003f-p1/3' && Boolean(data.indexSha256) &&
-      /^[a-f0-9]{64}$/.test(data.measurementSha256) && data.network?.ok === true && data.network.allowedOffLoopback === 0 &&
+      /^[a-f0-9]{64}$/.test(data.measurementSha256) && data.isolationFinalized === true &&
+      data.network?.ok === true && data.network.allowedOffLoopback === 0 &&
       ['completed', 'incomplete', 'andon'].includes(data.disposition);
     const isolationFailed = data.disposition === 'isolation-failed' || data.network?.ok === false || data.network?.allowedOffLoopback > 0;
     return {run, source: dir, plan: data.plan, commit: data.commit, measurementSha256: data.measurementSha256 ?? null,
       disposition: data.disposition ?? 'unrecorded', usable, isolationFailed,
-      expectedCells, obtainedCells, missingCells, incompleteCells, andon: data.andon ?? null, error: data.error ?? null};
+      expectedCells, obtainedCells, missingCells, incompleteCells, andon: data.andon ?? null, error: data.error ?? null,
+      isolationFinalized: data.isolationFinalized === true, finalizationErrors: data.finalizationErrors ?? null};
   });
   for (const [run, {data}] of runs.entries()) {
     const workerOnly = data.control === 'worker-only';
@@ -148,6 +153,8 @@ function summarize(runs) {
           pixelSha256: cap.pixelSha256 ?? null, evidence};
         if (cap.inv1) invariantFindings.push({...provenance, ...cap.inv1, row: 'F-INV-1', stopSignal: Boolean(stopFor(cap.inv1))});
         if (cap.opacity) invariantFindings.push({...provenance, ...cap.opacity, row: 'F-INV-3', stopSignal: Boolean(opacityStop(cap.opacity))});
+        if (cap.cloudComparison) invariantFindings.push({...provenance, ...cap.cloudComparison, cloud: cap.cloud,
+          row: 'F-LEG-4', stopSignal: Boolean(cloudStop(cap.cloudComparison))});
         if (Number.isInteger(cap.repeat)) captures.push(cap);
       }
       if (data.plan === 'd-all' && data.style === 'shipped' && data.control === 'leaky-coverage' && !data.gpuRasterDisabled) {

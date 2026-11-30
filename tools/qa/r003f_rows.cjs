@@ -169,17 +169,20 @@ function db2(state, expectedAltitude, expectedPhase) {
 
 function inv1(state, expected) {
   const paint = currentPaint(state), measured = light(state);
-  const nightSurface = state.sunAltitude < -3 && state.presentable === true;
-  const guards = {'surface-unavailable': state.presentable === false, daylight: state.sunAltitude >= -3,
-    'near-new': nightSurface && paint?.phaseFraction <= 0.02, 'below-horizon': nightSurface && paint?.altitudeDeg <= -2};
-  const effectiveGuard = expected === 'daylight' && state.presentable === false ? 'surface-unavailable' : expected;
+  // Test all observed prohibitions, in the product's reason precedence.
+  const observedGuards = Object.entries({'surface-unavailable': state.presentable === false, daylight: state.sunAltitude >= -3,
+    'below-horizon': paint?.altitudeDeg <= -2, 'near-new': paint?.phaseFraction <= 0.02})
+    .filter(([, active]) => active).map(([guard]) => guard);
+  const effectiveGuard = observedGuards[0] ?? null;
+  expected ??= effectiveGuard;
+  const expectedExercised = expected !== null && expected === effectiveGuard;
   const nonzero = value => Number.isFinite(value) && value !== 0;
-  const forbidden = guards[expected] && measured && (measured.eligible === true || nonzero(measured.cssBeam) ||
+  const forbidden = effectiveGuard && measured && (measured.eligible === true || nonzero(measured.cssBeam) ||
     nonzero(measured.moonlightOpacity) || lightFields.some(k => nonzero(measured[k])));
-  const complete = guards[expected] && typeof state.presentable === 'boolean' &&
+  const complete = expectedExercised && typeof state.presentable === 'boolean' &&
     measured && typeof measured.eligible === 'boolean' && Number.isFinite(measured.cssBeam) &&
     Number.isFinite(measured.moonlightOpacity) && lightFields.every(k => Number.isFinite(measured[k]));
-  return {expected, effectiveGuard, light: measured,
+  return {expected, expectedExercised, observedGuards, effectiveGuard, light: measured,
     verdict: verdict(forbidden ? false : complete ? measured.zero && measured.reason === effectiveGuard : null)};
 }
 
@@ -187,8 +190,8 @@ function invariant(state, admitted, cell, control, expected) {
   const geometry = state?.moon?.currentGeometry;
   expected ??= state?.presentable === false ? 'surface-unavailable' : state?.sunAltitude >= -3 ? 'daylight' :
     (cell.alt ?? geometry?.altitudeDeg) <= -2 ? 'below-horizon' : geometry?.phaseFraction <= 0.02 ? 'near-new' : null;
-  if (!expected) return null;
-  const score = admitted ? inv1(state, expected) : {expected, verdict: 'INCONCLUSIVE'};
+  const score = admitted ? inv1(state, expected) : {expected, expectedExercised: false, verdict: 'INCONCLUSIVE'};
+  if (!score.expected) return null;
   return {...score, seeded: control?.split(',').includes('forced-light') === true,
     cause: score.verdict !== 'FAIL' ? null : score.light.zero ? 'unexpected ineligibility reason' : 'forbidden lunar light'};
 }
@@ -205,5 +208,7 @@ function opacityStop(score) {
   return score?.verdict === 'FAIL' && score.coincidentPeaks > 0 && !score.seeded;
 }
 
+const cloudStop = score => score?.verdict === 'FAIL' && score.attribution === 'candidate';
+
 module.exports = {verdict, literal, literalControls, skyControlPoints, skyControl, qualify, amended, opacity, light, db2,
-  inv1, invariant, stopFor, lightObservation, opacityStop};
+  inv1, invariant, stopFor, lightObservation, opacityStop, cloudStop};

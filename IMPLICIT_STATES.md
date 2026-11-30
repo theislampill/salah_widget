@@ -3761,6 +3761,8 @@ Original audit: **new (R0041, issue 143)** · Status D / I / V: **not counted; p
   geometry for the planned observer in both the stamp and the displayed sky
   job. An admitted nominal forbidden-light observation, including REF or G0,
   or a spatially confirmed star coincidence checkpoints and ends acquisition.
+  The light veto considers every observed ineligibility guard.
+  The planned guard has separate exercise evidence.
   The forced-light and leaky-coverage seeds exercise the same scorers and keep
   their own dispositions. Without a matched hidden witness or coincidence the
   opacity observation cannot confirm a leak. The calendar label has its own
@@ -3770,12 +3772,18 @@ Original audit: **new (R0041, issue 143)** · Status D / I / V: **not counted; p
   displayed job's weather receipt. F-LEG-4 brackets the PNG with the raw cloud
   bytes and producer receipt (ISM-WX-005), and the covering displayed draw and
   consumed receipt (ISM-SKY-017). A missing or changed witness withholds the
-  cloud comparison while retaining the PNG. F-INV-3 admits the hidden sky only with
+  cloud comparison while retaining the PNG. An admitted treatment cloud RGBA
+  mismatch suspends treatment acquisition pending the necessary B0 repeat.
+  Stable, matching B0 witnesses attribute the difference and cause an Andon.
+  Variable or missing B0 witnesses leave the comparison inconclusive.
+  F-INV-3 admits the hidden sky only with
   scene and geometry registration, a published unmasked separate detail path
   and observed CSS concealment. The backing path needs a distinct witness.
   Opacity qualification also requires a matched leaky-coverage control to
-  fail the nominal scorer. A surviving seed fails qualification. An empty mask
-  or absent measurement leaves that required scope and repeat inconclusive.
+  fail the nominal scorer at a spatially coincident hidden-sky peak. Other
+  seed failures remain observations. A surviving matched seed fails
+  qualification. An empty mask, absent measurement or missing required scope
+  withholds a pass while preserving established failures.
   F-INV-4c records whether the registered dark mask and baseline correlation
   define the flattening control. G0 substitutes
   fraction only. The +20° strip control changes altitude in its parent scene
@@ -3790,6 +3798,7 @@ Original audit: **new (R0041, issue 143)** · Status D / I / V: **not counted; p
   DB3 requires an unbroken onset-to-physical minute sequence and the same
   minutes across arms and motion settings. F-TR-2 also requires DB2,
   a measured rise at light onset and a larger rise when skipping a minute.
+  An admitted, applicable DB2 failure survives missing sequence endpoints.
   Missing motion preferences limit coverage while preserving individual
   DB2, DB3, onset and frame-drop findings.
   F-SURF requires registered finite repeats from compatible paired tier runs,
@@ -3807,10 +3816,14 @@ Original audit: **new (R0041, issue 143)** · Status D / I / V: **not counted; p
   capture, run and comparison receipts before evaluating pixels.
 - **Failure and recovery.** Preserve incomplete captures, stale paints,
   skipped minutes, surviving controls and interrupted runs in downstream
-  receipts. An interrupted checkpoint keeps its finished cells provisional.
-  A terminal clean isolation verdict admits eligible samples for comparison
-  and permits an admitted nominal stop to establish subject failure. An
-  isolation-failed run retains its stop observation and its isolation failure.
+  receipts. A stop ends acquisition and enters the checkpoint before isolation
+  finalization. The runner can publish an admissible terminal only after
+  successful session close, flushed ledger persistence and a clean isolation
+  verdict. The reporter checks the explicit finalization receipt before
+  admitting eligible samples or allowing a nominal stop to establish subject
+  failure. Interrupted or failed finalization preserves the stop, any observed
+  isolation verdict and the finalization errors. An isolation-failed run
+  retains its stop observation and its isolation failure.
   A fresh controlled capture can supply a missing cell. Owner acceptance
   is a later gate.
 - **Status evidence.** MAKES IT EXPLICIT in the measurement recipe. Offline
@@ -4076,6 +4089,9 @@ Original audit: **new (NEW-F-07)** · Lane papers: [F](docs/audit/post-rlgwo/lan
 - **R0028 (issue 89).** Re-pin rule documented in [R0028](docs/state-contracts/R0028.md) §2 (a pin re-binds only to bytes with a recorded acceptance; a changed predicate needs the accepting contract/certificate locator). Applied: `r0021-reveal` shader → `18ff1486`; `r0022-baseline-balance` material/moon-detail/moon-precision → `f71fef6c` (CLOSE-R0021 6326407465); `rlgwo-docs-contract` force-branch body/entry → R0021 FINAL 6809435795 / R0027 FINAL 6810490146. Each pin still fails a one-character mutant (R0028 mutation log). Implementation stays per-pin (no manifest; O-6 is R002A's gate). Status codes unchanged until accepted.
 - **PROPOSED (R0017 transport receipt).** The [transport control](tests/r0017-transport.cjs) emits the SHA-256 of the bytes supplied to its legacy Moon structural transform and verifies both that hash and the receipt field against the [wrapper's admitted pin](tests/native-script-contract.js). This removes the independent receipt digest that could stay historical after a rebind. The remaining receipt commit label is checked against the wrapper’s admitted provenance in the same case. The expected transformed-source digest still gates the structural case, and a mismatch fails that case in the existing JSON result array. This receipt records the VM structural control through parser stop.
 - **PROPOSED (R003F review of inherited source pins).** The [adapter](tests/native-script-contract.js) admits a current authored digest and a current structural-control digest/parent with `candidate` provenance. Earlier admitted digests retain their separate historical identities and name immutable source commits or structural parents. Unknown or malformed inputs fail setup. The R0041 rebind helper refuses to rewrite its original pair after it becomes historical. The wrapper publishes `scriptProvenance`; the Phase 0 offline command compares the previous and current authored Git blobs and tests the writer refusal. The transport test checks the current transform digest and parent. This is source admission for the adapter. Qualification still belongs to the applicable runtime owner.
+  The follow-up verifies the three repaired structural locators against both
+  the exact generated parent bytes and the replayed structural transform.
+  All admitted digest keys and parent pins are retained.
 
 <a id="ism-bld-010"></a>
 ### ISM-BLD-010 — Frozen v1 verification

@@ -199,6 +199,11 @@ async function stills(C, site, a, cell, dir) {
   const maskSha256 = V.sha(JSON.stringify(registration));
   const geometryImages = new Map();
   const captures = [];
+  const result = (status, reason = null) => ({status, reason, f, wax, alt, H, offset,
+    reference: {file: 'REF.png', pixelSha256: ref.sha256}, opacityWitness,
+    nLit: mask.lit.length, nDark: mask.dark.length, captures});
+  const cloudBaselines = [];
+  let pendingCloudChange = null;
   let undisplaced = null, firstBaseline = null;
   if (moved) {
     const original = await sample(C, site, a, cell, dir, 'B0-undisplaced', {tier: a.tier, painted: true});
@@ -208,7 +213,9 @@ async function stills(C, site, a, cell, dir) {
     if (original.settled && B.sameScene(ref.state, original.state)) undisplaced = original.g;
   }
   for (let repeat = 0; repeat < a.repeat; repeat++) {
-    const order = repeat % 2 ? [...a.arms].reverse() : a.arms;
+    // A cloud mismatch suspends treatment acquisition until the B0 repeat
+    // can distinguish a candidate effect from a varying baseline.
+    const order = pendingCloudChange ? ['B0'] : repeat % 2 ? [...a.arms].reverse() : a.arms;
     const samples = [];
     try {
       for (const arm of order) {
@@ -299,13 +306,34 @@ async function stills(C, site, a, cell, dir) {
         } else {
           if (repeat === 0) geometryImages.set(arm, c.img);
           if (scored.cloudComparison && c.cloud?.status === 'ADMITTED' && baseline.cloud?.status === 'ADMITTED') {
-            scored.cloudComparison.verdict = R.verdict(c.cloud.rgbaSha256 === baseline.cloud.rgbaSha256);
+            const comparison = scored.cloudComparison;
+            comparison.byteMatch = c.cloud.rgbaSha256 === baseline.cloud.rgbaSha256;
+            const nominalChange = !comparison.byteMatch && V.candidates.includes(arm) && !controlsFor(a, cell, arm);
+            if (nominalChange) {
+              comparison.attribution = 'pending-baseline';
+              pendingCloudChange ??= comparison;
+            } else {
+              comparison.verdict = R.verdict(comparison.byteMatch);
+            }
           }
           if (arm === 'B0') {
             firstBaseline ??= c;
             scored.b0RepeatDiff = {firstPixelSha256: firstBaseline.sha256, ...M.diff(firstBaseline.img, c.img, geometry)};
           }
           Object.assign(record, scored);
+          if (scored.cloudComparison?.attribution === 'pending-baseline') break;
+        }
+      }
+      if (a.plan === 'leg-weather') {
+        const {record} = baseline;
+        cloudBaselines.push({repeat, file: record.file, pixelSha256: record.pixelSha256,
+          rgbaSha256: record.cloudComparison?.byteMatch === true ? record.cloud.rgbaSha256 : null});
+        if (pendingCloudChange && cloudBaselines.length >= 2) {
+          const firstHash = cloudBaselines[0].rgbaSha256;
+          const stable = Boolean(firstHash && cloudBaselines.every(base => base.rgbaSha256 === firstHash));
+          Object.assign(pendingCloudChange, {baselineWitnesses: cloudBaselines,
+            verdict: stable ? 'FAIL' : 'INCONCLUSIVE', attribution: stable ? 'candidate' : 'baseline-unconfirmed'});
+          return stable ? result('andon') : result('incomplete', 'cloud difference could not be attributed against B0 repeats');
         }
       }
     } finally {
@@ -317,10 +345,8 @@ async function stills(C, site, a, cell, dir) {
     const base = geometryImages.get(rec.arm.split('+')[0]), tone = geometryImages.get(rec.arm);
     if (base && tone) rec.toneDeltaEab = M.deltaE(base, tone, disc);
   }
-  return {status: captures.every(c => c.settled && c.styleWitness.wideText !== 'INCONCLUSIVE' &&
-    c.cloudComparison?.verdict !== 'INCONCLUSIVE') ? 'captured' : 'incomplete', f, wax, alt, H, offset,
-    reference: {file: 'REF.png', pixelSha256: ref.sha256}, opacityWitness,
-    nLit: mask.lit.length, nDark: mask.dark.length, captures};
+  return result(captures.every(c => c.settled && c.styleWitness.wideText !== 'INCONCLUSIVE' &&
+    c.cloudComparison?.verdict !== 'INCONCLUSIVE') ? 'captured' : 'incomplete');
 }
 
 async function buckle(C, site, a, cell, dir) {
@@ -454,7 +480,8 @@ async function main(argv = process.argv.slice(2)) {
   const expectedCells = a['net-red'] ? ['network-red'] : a.plan === 'tr2' ? [`motion-${a.phase}`] : cells.map(cell => cell.id);
   const outData = {schema: 'r003f-p1/3', commit: a.commit, indexSha256: null, measurementSha256, engine: a.engine,
     zone: B.zone, dpr: a.dpr, tier: a.tier, plan: a.plan, style: a.style, control: a.control ?? null,
-    arms: a.arms, repeats: a.repeat, planCells, expectedCells, obtainedCells: [], disposition: 'interrupted', cells: []};
+    arms: a.arms, repeats: a.repeat, planCells, expectedCells, obtainedCells: [], disposition: 'interrupted',
+    isolationFinalized: false, cells: []};
   const checkpoint = () => {
     outData.missingCells = expectedCells.filter(id => !outData.obtainedCells.includes(id));
     outData.incompleteCells = outData.cells.filter(cell => cell.status !== 'captured').map(cell => cell.id);
@@ -463,13 +490,14 @@ async function main(argv = process.argv.slice(2)) {
   const recordCell = (id, scene, row) => {
     outData.cells.push({id, scene, ...row});
     outData.obtainedCells.push(id);
-    const forbidden = row.captures?.find(cap => R.stopFor(cap.inv1) || R.opacityStop(cap.opacity));
+    const forbidden = row.captures?.find(cap => R.stopFor(cap.inv1) || R.opacityStop(cap.opacity) || R.cloudStop(cap.cloudComparison));
     if (forbidden) {
       const light = R.stopFor(forbidden.inv1);
-      outData.andon = {row: light ? 'F-INV-1' : 'F-INV-3', cell: id, arm: forbidden.arm, file: forbidden.file,
+      const cloud = R.cloudStop(forbidden.cloudComparison);
+      outData.andon = {row: light ? 'F-INV-1' : cloud ? 'F-LEG-4' : 'F-INV-3', cell: id, arm: forbidden.arm, file: forbidden.file,
         pixelSha256: forbidden.pixelSha256, repeat: forbidden.repeat ?? null,
-        cause: light ? forbidden.inv1.cause : 'peak coincides with admitted hidden-sky star'};
-      outData.disposition = 'andon';
+        cause: light ? forbidden.inv1.cause : cloud ? 'cloud RGBA differs against stable B0 repeats' :
+          'peak coincides with admitted hidden-sky star'};
     }
     checkpoint();
     if (forbidden) throw new Error(`${outData.andon.row}: ${forbidden.arm} in ${id}: ${outData.andon.cause}`);
@@ -543,20 +571,31 @@ async function main(argv = process.argv.slice(2)) {
   } finally {
     try {
       if (session) {
+        const finalizationErrors = {};
         try { await session.close(); }
-        finally {
+        catch (error) { finalizationErrors.sessionClose = error.message; }
+        try {
           outData.network = session.verdict();
           const log = session.ledger.requests.map(({url, ...row}) => {
             // Port is assigned at launch and has no bearing on the request disposition.
             return JSON.stringify({...row, url: url.replace(/^http:\/\/127\.0\.0\.1:\d+/, 'http://127.0.0.1')});
           });
           fs.writeFileSync(path.join(out, 'network.jsonl'), log.join('\n') + (log.length ? '\n' : ''), {flush: true});
-          if (!outData.network.ok || outData.network.allowedOffLoopback !== 0) outData.disposition = 'isolation-failed';
-          assert.ok(outData.network.ok && outData.network.allowedOffLoopback === 0, 'F-NET: isolation escape');
-          assert.ok(!a['net-red'], 'F-NET: seeded defect was not detected');
         }
+        catch (error) { finalizationErrors.ledger = error.message; }
+        if (Object.keys(finalizationErrors).length) {
+          outData.finalizationErrors = finalizationErrors;
+          throw new Error(`F-NET finalization: ${Object.values(finalizationErrors).join(' / ')}`);
+        }
+        outData.isolationFinalized = true;
+        if (!outData.network.ok || outData.network.allowedOffLoopback !== 0) {
+          outData.disposition = 'isolation-failed';
+          throw new Error('F-NET: isolation escape');
+        }
+        assert.ok(!a['net-red'], 'F-NET: seeded defect was not detected');
       }
-      if (finished) {
+      if (outData.andon) outData.disposition = 'andon';
+      else if (finished) {
         outData.disposition = outData.cells.some(cell => cell.status !== 'captured') ||
           outData.motion?.runs.some(run => !run.complete) ? 'incomplete' : 'completed';
       }
