@@ -6,7 +6,7 @@ physically plausible inside a 2-D canvas/CSS widget, it is **removed from produc
 than left as a pretty lie. Gate formulas live in `atmosphere()` (index.html); DOM writes in `paint()`. The art is
 "realism-adjacent": believable and physics-gated, never random, never decorative.
 
-**What ships (R003A).** The anticrepuscular element is computed and published but hidden in every shipped entry by
+**What ships.** The anticrepuscular element is computed and published but hidden in both generated entries by
 the generated stylesheet (`tools/build_native.py`; `real-sky/native-sky.css`, inlined in `offline.html`); see its
 section below. Approximations are classified in DESIGN.md › "Known approximations".
 
@@ -26,6 +26,8 @@ See [the exact display contract and acceptance scope](docs/real-sky/LUNAR_DISPLA
 ## Diagnostic recipes
 
 Configuration and diagnostics are read from the fragment after #. Append &debugMotion=1 or &motion=full to that same fragment. A query-only ?debugMotion=1 is not read. The six debugOptic force names are halo, sundogs, pillar, anticrep, paraselene and lunarhalo. Corona, earthshine, refraction and the crepuscular ray require controlled physical scene inputs; no dedicated debugOptic switch forces them.
+
+Append `&debugOptic=anticrep` to force the computed scalar. Both generated entries continue to hide the fan.
 
 Real-time motion diagnostic:
 
@@ -128,8 +130,8 @@ Lunar force checks require an eligible night Moon. Near-new, below-horizon, dayl
 
 ## Group 2 — Discrete optics (gated, registered to the visible sun/moon)
 
-All discrete solar optics register to the **visible corner-sun** screen position (`--sunvx/--sunvy`), not the
-arc-sun azimuth — a halo centred mid-screen away from the sun is a bug.
+The displayed halo, sundogs, pillar and crepuscular shafts register to the **visible corner-sun**
+screen position (`--sunvx/--sunvy`). A halo centred mid-screen away from the sun is a bug.
 
 ### Crepuscular rays — *production (shipped)*
 - **Family:** geometric shadowing / Mie shafts through broken-deck gaps.
@@ -141,15 +143,21 @@ arc-sun azimuth — a halo centred mid-screen away from the sun is a bug.
 - **Shape:** soft radial shafts from the visible sun, fading from source.  **NOT:** a hard conic sticker; a single
   diagonal slash; a lens flare.  **Verdict:** keep.
 
-### Anticrepuscular rays — *computed + `&debugOptic=anticrep`; hidden in the shipped build*
-- **Family:** the far end of the same shafts, converging by perspective at the antisolar point.
-- **Shipped:** computed and published; hidden by the generated stylesheet rule `.atmo .anticrep{display:none!important}`
-  (`tools/build_native.py`, from the CP9 integration `7fe3ba1d`, under a comment saying discrete optical presentations
-  stay native; no record states that hiding it was intended). Display decision: R003B (issue 125). Forcing it changes
-  `--anticrep` only, so the AGENTS evidence crop for anticrepuscular rays cannot be produced while hidden (recorded,
-  owner gate G3 a; AGENTS.md unchanged).
-- **Gate:** `antiCrep = ray·0.5` (inherits every crepuscular gate; strictly fainter), at `--antix=100−sm.x`.
-- **NOT:** brighter than crepuscular; centred on the sun; aurora/false-dawn-like.  **Verdict:** keep.
+### Anticrepuscular rays — *computed and hidden*
+- **Family:** the far end of the same shafts, converging by perspective at the physical antisolar point.
+- **Display:** the CP9 rule (`7fe3ba1d`) in `tools/build_native.py` applies `display:none!important` to
+  `.atmo .anticrep` in both generated entries. The fan is retained hidden pending the owner's R003C
+  disposition selection. `debugOptic=anticrep` forces the hidden value. For this optic, the override
+  affects the hidden scalar and is recorded in diagnostic provenance. An anticrepuscular crop requires
+  a comparison build that exposes the layer.
+- **Gate:** the natural producer inherits the crepuscular gate and halves its scalar (`antiCrep = ray·0.5`).
+  `paint()` publishes `--anticrep = 0.8·antiCrep` (up to 0.20 naturally and 0.64 when forced).
+  These values are inputs to compositing.
+- **Geometry:** the authored fan converges below the card at `--antix = 100 − sm.x` (mirrored timetable
+  arc x). That point differs from both the physical antisolar projection and screen-space opposition to
+  the corner Sun. AGENTS gate C includes this optic in its visible-Sun registration requirement.
+  R003C G-C owns the decision about how that requirement would apply if the fan were shown.
+  See [the S3 contract](docs/state-contracts/R003C-S3.md).
 
 ### 22° sun halo — *production + `&debugOptic=halo`*
 - **Family:** ice-crystal refraction (cirrus).

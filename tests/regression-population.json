@@ -62,6 +62,7 @@
   "tests/r0038-f12-moon-lightkey-reset.test.cjs",
   "tests/r003a-cloud-wind-truth.test.cjs",
   "tests/r003a-docs-truth.test.cjs",
+  "tests/r003c-anticrep-docs.test.cjs",
   "tests/r0041-presenter-census.test.cjs",
   "tests/r0041-preview-clear.test.cjs",
   "tests/radar-acquisition-scope.test.cjs",
@@ -83,6 +84,71 @@
   "tests/weather-withdrawal-mutations.test.cjs"
  ],
  "commands": [
+  {
+   "name": "r003c-anticrep-gate",
+   "owner": "R003C",
+   "argv": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "tests/r003c-anticrep-gate.cjs"
+   ],
+   "protocol": "auto",
+   "covers": [
+    "tests/r003c-anticrep-gate.cjs"
+   ],
+   "inputs": [
+    "tests/r003c-anticrep-gate.cjs",
+    "src/native/index.html",
+    "docs/state-contracts/R003C-S3.md",
+    "docs/state-contracts/evidence/R003C/s3-gate.json",
+    "src/native/config.js",
+    "tests/native-script-contract.js",
+    "tests/r001d-harness.cjs",
+    "tests/weather-no-timetable-fixture.cjs"
+   ]
+  },
+  {
+   "name": "r003c-anticrep-geometry",
+   "owner": "R003C",
+   "argv": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "tests/r003c-anticrep-geometry.mjs"
+   ],
+   "protocol": "auto",
+   "covers": [
+    "tests/r003c-anticrep-geometry.mjs"
+   ],
+   "inputs": [
+    "tests/r003c-anticrep-geometry.mjs",
+    "src/native/index.html",
+    "docs/state-contracts/R003C-S3.md",
+    "real-sky/native-contract.mjs",
+    "real-sky/native-first-paint.mjs",
+    "real-sky/native-host-hooks.js",
+    "real-sky/core/src/astronomy.mjs",
+    "real-sky/core/src/atmosphere.mjs",
+    "real-sky/core/src/catalogue.mjs",
+    "real-sky/core/src/diffuse-binding.mjs",
+    "real-sky/core/src/diffuse-map.mjs",
+    "real-sky/core/src/diffuse-transport.mjs",
+    "real-sky/core/src/optics.mjs",
+    "real-sky/core/src/photometry.mjs",
+    "real-sky/core/src/physical-sky-renderer.mjs",
+    "real-sky/core/src/projection.mjs",
+    "real-sky/core/src/registered-starlight.mjs",
+    "real-sky/core/src/renderer.mjs",
+    "real-sky/core/src/sha256.mjs",
+    "real-sky/core/src/sky-background.mjs",
+    "real-sky/core/src/sky-state.mjs",
+    "real-sky/core/src/spectral-tables.mjs",
+    "real-sky/core/src/spectral.mjs",
+    "real-sky/core/src/time-scales.mjs",
+    "real-sky/core/src/visibility.mjs"
+   ]
+  },
   {
    "name": "r0040-phase1-rain",
    "argv": ["node", "--test-reporter=tap", "tests/r0040-rain-red.cjs", "--phase1"],

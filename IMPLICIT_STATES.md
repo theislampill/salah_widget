@@ -2861,6 +2861,43 @@ Original audit: **new (R0034 sky-physics registry pass)** · Status D / I / V: *
   and healthy-scene pixel control in [R003A](docs/state-contracts/R003A.md). Documented: OPTICS.md crepuscular gate
   (`directional = 1 − cloud²`, `humid` from dew point), corner-ray gate, anticrepuscular "computed, hidden".
   Residual routed to R002C: a throw in `weatherDecision()` returns before any withdrawal. Status accepted (R003A final certificate): D EIV / I IMS / V EEV (gates remain inline in `atmosphere()`). V stays at EEV: the withdrawal defect is demonstrated only under an injected fault, review was by a separate model context, and the full registered runner was run by the author only. Whether anticrepuscular rays are shown is undecided and belongs to R003C (issue 126); they are documented as computed, published and hidden.
+- **PROPOSED (R003C S3, disposition B).** The fan is retained hidden pending the owner's R003C disposition
+  selection. At the R0034 baseline, `OPTICS.md` called the computed, forceable rays production while both
+  generated entries hid the element. The R003A amendment above records the documentation correction.
+  The document's fragment selects the force for `atmosphere()`. The natural scalar can be zero
+  or positive under the current weather decision. `paint()` publishes the scalar and the mirrored timetable x.
+  Weather withdrawal and the CI-07 no-timetable painter independently write zero. A later complete paint
+  can republish a positive scalar, including 0.64 under force. Scene supersession sets `sky-pending` and
+  `sky-initializing`. Pending hides the layer by visibility with the last write still present. Initialization
+  suppresses transitions. The builder's `display:none!important` rule suppresses the layer in both generated
+  entries independently of those states. In an exposed build, the 1.6 s opacity easing applies when the layer
+  remains present and initialized with transitions enabled. The advancing preview can add `.fast` even at
+  `timeScale=1` and disable the opacity transition ([ISM-PRAY-001](#ism-pray-001)). Witness easing on a
+  mocked advancing wall clock with `.fast` absent and the computed opacity transition duration recorded
+  before withdrawal. Observe the last write via inline style, the pending and initialization states via
+  classes, and effective presentation via computed display, visibility and opacity. The authored
+  `top:122%` places the fan's apex below the card. Gate C applicability, registration, perceptibility and
+  text contrast remain open. See [the S3 contract](docs/state-contracts/R003C-S3.md) for source and controls.
+  Canonical neighbours remain ISM-SKY-005 (publication), ISM-WX-002/005 (weather decision and receipts),
+  ISM-SKY-036 (visible Sun) and ISM-SKY-037 (composition). The proposed comparison has hidden B, exposed
+  A1 and seeded-control build identities. The capture operator records the admitted timetable for the
+  scene's day and zone ([ISM-PRAY-003](#ism-pray-003)), phase, scale and renderer readiness before declaring
+  a matched pair. Missing, stale or mismatched timetables void healthy presentation and natural-null
+  pairs until a corrected fixture is admitted. The separately labelled S3-07 loss trace requires a
+  current timetable at the start and a missing timetable at the fault sample.
+  Healthy footer exhibits also require valid current and next-day calendar records and the expected
+  `qaState().dateTruth` display and Maghrib rollover ([ISM-PRAY-006](#ism-pray-006)). Calendar fallback is
+  a separate control even when the timetable is ready. For scalar evidence, clear the previous inline
+  property and admit only a fresh numeric `--anticrep` write. For the S3-03 illustration, read `--antix`
+  after `paint()` and compare it with the geometric estimate. The offline B check requires an unconditional
+  hide in a valid selector group, supplied by the final, active direct head child of each generated entry
+  ([ISM-BLD-001](#ism-bld-001)), and one active fan under the live card atmosphere. A fan inside a
+  template leaves the claim open. A competing display declaration in the generated sheet, other inline
+  entry CSS or the fan's inline style leaves the hide claim open. The native check reads computed display.
+  For S3-05b, the capture operator leaves the shortlist open if the panel misses the alpha-1.0 control
+  or reports a difference in blind identical pairs. Apply the measured threshold only after both controls
+  pass. Disposition selection remains with the owner.
+  The recipe uses the existing R0035 star producer, Moon presentation and canvas owners.
 
 <a id="ism-sky-036"></a>
 ### ISM-SKY-036 — Solar disc presentation (nucleus, limb, refraction flattening, visible-sun anchor, cloud obstruction)
