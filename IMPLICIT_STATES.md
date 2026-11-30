@@ -2889,18 +2889,13 @@ Original audit: **new (R0034 sky-physics registry pass)** · Status D / I / V: *
   `qaState().dateTruth` display and Maghrib rollover ([ISM-PRAY-006](#ism-pray-006)). Calendar fallback is
   a separate control even when the timetable is ready. For scalar evidence, clear the previous inline
   property and admit only a fresh numeric `--anticrep` write. For the S3-03 illustration, read `--antix`
-  after `paint()` and compare it with the geometric estimate. The offline B check requires an unconditional
-  hide in a valid selector group, supplied by the final, active direct head child of each generated entry
-  ([ISM-BLD-001](#ism-bld-001)), and one active fan under the live card atmosphere. A fan inside a
-  template leaves the claim open. A competing display declaration in the generated sheet, other inline
-  entry CSS or the fan's inline style leaves the hide claim open. The static entry check rejects an ampersand
-  in the fan's inline style because HTML decoding can expose a competing declaration. The entry check inventories stylesheet
-  links and allows the existing font CSS under its typography-only resource assumption and the online
-  generated sheet. An uninspected link keeps the offline claim open. The native check reads computed display.
-  For the crop recipe, the geometry instrument verifies both mask declarations and the opacity-variable
-  binding before comparing the authored apex, unblurred mask and alpha estimates with the contract at the
-  stated precision. A mismatch invalidates the published bounds
-  until the source and contract agree. Rendered interference still requires the native comparison.
+  after `paint()` and compare it with the geometric estimate. The [offline entry evaluator](tests/r003c-fan-cascade.cjs)
+  makes the evidence transition explicit: parse active markup and CSS, resolve declarations by importance, specificity
+  and order, then check inherited publication, mask resets and aliases, geometry and transition state. The builder owns
+  the stylesheet association ([ISM-BLD-001](#ism-bld-001)); the card publisher owns the scalar; the fan and its ancestor
+  styles are consumers. Unsupported relevant syntax or a different winner withholds offline credit. The clean and mutated
+  entry checks expose the winner or failed guard. The typography-only assumption for the optional font link remains.
+  Runtime publication, native computed display and rendered evidence retain their own readers and gates.
   For S3-05b, the capture operator leaves the shortlist open if the panel misses the alpha-1.0 control
   or reports a difference in blind identical pairs. Apply the measured threshold only after both controls
   pass. Disposition selection remains with the owner.
@@ -3766,6 +3761,10 @@ Original audit: **C13** · Lane papers: [F](docs/audit/post-rlgwo/lanes/F-instal
 - **Status accepted (R0029, issue 90).** D / I / V **EIV / EEV / EEV**, per the [R0029 final certificate](https://github.com/theislampill/salah_widget/issues/90#issuecomment-6860166513).
 - **Status evidence.** D: [R0029 contract](docs/state-contracts/R0029.md) + AGENTS CP9 sentence · I: explicit, centralised in `generated_outputs.py` · V: `tests/real-sky/generator_atomicity_test.py` (12 tests) and the re-expressed R0027 tests, with mutation controls recorded in R0029.md; independent review passed at candidate `c9290f8b` with advisories (orchestrator records the reference); codes change only on acceptance
 - **Work orders.** R0027 (issue 69: spectral transform added); R0029 (issue 90: staging, guards, inventory)
+- **PROPOSED (R003C S3 entry binding).** Credit the fan's offline CSS evidence after checking the active generated sheet
+  in each entry and the effective cascade under [ISM-SKY-035](#ism-sky-035). Builder byte custody and CSS effect are
+  independently observed. Inactive or unknown stylesheet association withholds credit. The builder remains the sole
+  generated-output writer.
 - **Accepted evidence.** `tests/real-sky/native_spectral_cache_build_test.py` 8 OK; build-twice parity (lane F probe: 0 diffs over 509 files; integrator re-run at hand-back). R0029 executor evidence (not yet accepted): see R0029.md ledger
 - **Tests.** `tests/real-sky/native_spectral_cache_build_test.py`, `native_horizon_build_test.py`, `generator_atomicity_test.py`
 - **Observed facts.** integrator confirmed write order and assert lines; R0029 re-ran S0–S4 at `5b846476` (G-01) and reproduced every partial state
@@ -3995,7 +3994,6 @@ Original audit: **new (NEW-F-07)** · Lane papers: [F](docs/audit/post-rlgwo/lan
 - **Findings.** [PRA-F-06](docs/audit/post-rlgwo/FINDINGS.md#pra-f-06)
 - **R0028 (issue 89).** Re-pin rule documented in [R0028](docs/state-contracts/R0028.md) §2 (a pin re-binds only to bytes with a recorded acceptance; a changed predicate needs the accepting contract/certificate locator). Applied: `r0021-reveal` shader → `18ff1486`; `r0022-baseline-balance` material/moon-detail/moon-precision → `f71fef6c` (CLOSE-R0021 6326407465); `rlgwo-docs-contract` force-branch body/entry → R0021 FINAL 6809435795 / R0027 FINAL 6810490146. Each pin still fails a one-character mutant (R0028 mutation log). Implementation stays per-pin (no manifest; O-6 is R002A's gate). Status codes unchanged until accepted.
 - **PROPOSED (R0017 transport receipt).** The [transport control](tests/r0017-transport.cjs) emits the SHA-256 of the bytes supplied to its legacy Moon structural transform and verifies both that hash and the receipt field against the [wrapper's admitted pin](tests/native-script-contract.js). This removes the independent receipt digest that could stay historical after a rebind. The remaining receipt commit label is checked against the wrapper’s admitted provenance in the same case. The expected transformed-source digest still gates the structural case, and a mismatch fails that case in the existing JSON result array. This receipt records the VM structural control through parser stop.
-- **PROPOSED (R003C S3 pin provenance).** The shared adapter binds the superseded R0035 authored and structural inputs to merged baseline `349b0e16`. Both digests remain admitted. The structural record names the commit of its exact generated parent and retains the transform and parent digest. The active R002F-A2 pair retains its candidate designation and the same admission guards. The adapter's provenance field observes the distinction independently of script layout.
 
 <a id="ism-bld-010"></a>
 ### ISM-BLD-010 — Frozen v1 verification

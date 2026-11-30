@@ -58,7 +58,12 @@ test('R003C S3-02 gate grid, controls and pinned receipt', async t => {
   const clearDry = evaluate({...specimen, mid: 0, humid: 0, total: 0});
   const solidOvercast = evaluate({...specimen, mid: 0.95, low: 0.5, total: 1});
   const forced = (await run(source, '&debugOptic=anticrep'))({...specimen, e: -2, mid: 0, total: 0});
-  assert.deepEqual([clearDry, solidOvercast, forced], [0, 0, 0.64]);
+  const requireControls = level => assert.deepEqual([clearDry, solidOvercast, level], [0, 0, 0.64]);
+  requireControls(forced);
+  const weakerForce = await run(mutatePublisher('antiCrep=0.8', 'antiCrep=0.7'), '&debugOptic=anticrep');
+  const weakerLevel = weakerForce({...specimen, e: -2, mid: 0, total: 0});
+  assert.equal(weakerLevel, 0.56);
+  assert.throws(() => requireControls(weakerLevel), assert.AssertionError);
   const mutant = grid(await run(source.replace(before, 'antiCrep=ray')));
   assert.equal(maximum(mutant), 0.40);
   assert.throws(() => requireMaximum(mutant), /natural --anticrep cap/);
@@ -68,11 +73,15 @@ test('R003C S3-02 gate grid, controls and pinned receipt', async t => {
   };
   const contracts = path.join(__dirname, '../docs/state-contracts');
   const document = fs.readFileSync(path.join(contracts, 'R003C-S3.md'), 'utf8');
-  const binding = document.match(/\[retained VM gate table\]\(evidence\/R003C\/s3-gate\.json\)[^.]+\. SHA-256\s+`([a-f0-9]{64})`/s);
+  const binding = document.match(/\[retained VM gate table\]\(\.\.\/real-sky\/evidence\/R003C\/s3-gate\.json\)[^.]+\. SHA-256\s+`([a-f0-9]{64})`/s);
   assert.ok(binding, 'S3 contract must bind the retained gate table');
-  const bytes = fs.readFileSync(path.join(contracts, 'evidence/R003C/s3-gate.json'));
+  const bytes = fs.readFileSync(path.join(contracts, '../real-sky/evidence/R003C/s3-gate.json'));
   assert.equal(createHash('sha256').update(bytes).digest('hex'), binding[1], 'retained gate table digest');
-  assert.deepEqual(actual, JSON.parse(bytes), 'fresh gate grid and controls must match the retained table');
+  const pinned = JSON.parse(bytes);
+  const requireReceipt = row => assert.deepEqual(row, pinned, 'fresh gate grid and controls must match the retained table');
+  requireReceipt(actual);
+  const ramp = grid(await run(mutatePublisher('clamp(sm.altDeg/8)*broken', 'clamp(sm.altDeg/7)*broken')));
+  assert.throws(() => requireReceipt({...actual, rows: ramp}), /must match the retained table/);
   t.diagnostic(`${natural.length} rows matched; natural max ${actual.naturalMax}, forced ${forced}, half-factor mutant ${actual.mutantMax}; clear-dry ${clearDry}, solid overcast ${solidOvercast}`);
 });
 

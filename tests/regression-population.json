@@ -63,6 +63,7 @@
   "tests/r003a-cloud-wind-truth.test.cjs",
   "tests/r003a-docs-truth.test.cjs",
   "tests/r003c-anticrep-docs.test.cjs",
+  "tests/r003c-fan-syntax.test.cjs",
   "tests/r0041-presenter-census.test.cjs",
   "tests/r0041-preview-clear.test.cjs",
   "tests/radar-acquisition-scope.test.cjs",
@@ -101,7 +102,7 @@
     "tests/r003c-anticrep-gate.cjs",
     "src/native/index.html",
     "docs/state-contracts/R003C-S3.md",
-    "docs/state-contracts/evidence/R003C/s3-gate.json",
+    "docs/real-sky/evidence/R003C/s3-gate.json",
     "src/native/config.js"
    ]
   },
@@ -122,6 +123,9 @@
     "tests/r003c-anticrep-geometry.mjs",
     "src/native/index.html",
     "docs/state-contracts/R003C-S3.md",
+    "index.html",
+    "offline.html",
+    "real-sky/native-sky.css",
     "real-sky/native-contract.mjs",
     "real-sky/native-first-paint.mjs",
     "real-sky/native-host-hooks.js",
@@ -1598,6 +1602,16 @@
   }
  ],
  "modules": [
+  {
+   "path": "tests/r003c-fan-cascade.cjs",
+   "reason": "R003C scoped cascade shared by the two entry checks and syntax unit tests",
+   "owner": "R003C"
+  },
+  {
+   "path": "tests/r003c-fan-syntax.cjs",
+   "reason": "R003C stylesheet and entry tokenizer used by the cascade and syntax unit tests",
+   "owner": "R003C"
+  },
   {
    "path": "tests/builder-preview-publication-fixture.cjs",
    "reason": "imported harness/fixture module, not an instrument"
