@@ -1,12 +1,8 @@
-# R0035 current source anchors — PROPOSED record
+# R0035 current source anchors — offline record
 
-Refs #102. These are observed source:function:line locators for the frozen offline candidate. The external publication manifest must bind the final candidate head/tree and this record's SHA-256; no final Git identity is guessed here. A source anchor proves where a predicate is implemented, not that its native or visual acceptance has passed.
+Refs #102. The external publication manifest binds final head/tree and this record. A locator does not establish native or visual PASS.
 
-The audited and currently retrieved issue body differ by a single trailing blank line. Requirement text is unchanged. All 112 issue-body primary quotes, and their retained repeated quotes, occur verbatim in the retrieved body. Three further rows record repository closure duties. Raw body SHA-256 values are retained in [source-anchors.json](evidence/R0035/closure-offline/source-anchors.json).
-
-## Current locators
-
-| Source | Function, member or section | Line | Audit rows |
+| Source | Function or section | Line | Audit rows |
 |---|---|---:|---|
 | [real-sky/native-scintillation.mjs](../../real-sky/native-scintillation.mjs) | `NATIVE_SCINTILLATION_MODEL` | 38 | P13, P14, P15, P18, P19 |
 | [real-sky/native-scintillation.mjs](../../real-sky/native-scintillation.mjs) | `scintillationRms` | 61 | P14, P15 |
@@ -99,6 +95,4 @@ The audited and currently retrieved issue body differ by a single trailing blank
 | [docs/state-contracts/R0035.md](../../docs/state-contracts/R0035.md) | `preserved historical completion line` | 5 | D05, K02 |
 | [docs/state-contracts/R0035.md](../../docs/state-contracts/R0035.md) | `current status` | 8 | D05, E16 |
 
-## Final binding
-
-Compare each file's SHA-256 with the final publication manifest. If any source changes after this snapshot, regenerate its symbol/line/hash together and retain the earlier packet under its original subject. The final exact-tree assessment must cover the final record delta. E01 and D05 remain PARTLY MET at this checkpoint; conditional record-scope upgrades are listed in the [complete matrix](R0035-acceptance-matrix.md).
+Every file hash and exact line text is retained in [source-anchors.json](evidence/R0035/closure-offline/source-anchors.json). Confirm the final source relation and separately assessed records delta in the external manifest. No final containing Git identity is embedded.

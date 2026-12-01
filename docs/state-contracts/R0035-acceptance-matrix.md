@@ -1,41 +1,26 @@
-# R0035 complete acceptance matrix — PROPOSED offline checkpoint
+# R0035 complete acceptance matrix — offline evidence record
 
-Refs #102. **115 total / 20 MET / 8 MET ON AN UNMERGED BRANCH / 35 PARTLY MET / 24 NOT MET / 28 NOT APPLICABLE.** This is the evidence-bounded proposed checkpoint, before the final integrated local gates and separately attributed assessment. It is not closure, owner adoption or native qualification.
+Refs #102. **115 total / 20 MET / 14 MET ON AN UNMERGED BRANCH / 32 PARTLY MET / 21 NOT MET / 28 NOT APPLICABLE.**
 
-The 115 IDs and source order are retained from the adopted audit: 112 issue-body obligations plus three repository closure duties. Each row below preserves its filed heading and exact quoted text, accepting property, applicability, evidence, current status, remaining kind and named records. Repeated source clauses are retained rather than silently dropped. The current body differs from the audited body only by an extra trailing blank line; its raw bytes are not described as identical.
+Counts are derived mechanically from all115 preserved matrix rows. Main/recorded-authority MET credit remains20. Scoped unmerged evidence now includes the actual clean source parity/V1/Moon results and the independently assessed anchors, contract and records, with final derived byte/head readback bound externally. The complete93-command source invocation remains literal FAIL; E06 stays NOT MET and E07 PARTLY MET. The separate eight-command PASS does not replace that result. All seven owner proposals remain unadopted. Native, Windows, hosted, visual, receiving, merge, served-byte and canonical closure duties remain separate.
 
-`MET` carries only recorded authority or an unchanged accepting predicate from pinned main `7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3`. `MET ON AN UNMERGED BRANCH` carries the specific stated offline/source scope. Final subject identity, source hashes and retained receipt locations are bound by the external publication manifest. Current source locators are in [R0035-source-anchors.md](R0035-source-anchors.md); complete structured fields are in [audit-row-status.json](evidence/R0035/closure-offline/audit-row-status.json). No local or offline review supplies an unobserved visual verdict.
+The 115 IDs retain 112 issue-body obligations and three repository closure duties. All filed headings, primary quotations and repeated clauses are preserved. Final candidate head/tree and retained receipt locators are bound externally; this record contains no self-referential final Git identity. The 28 NOT APPLICABLE rows keep individual reasons and active stop-rule cross-checks.
 
 ## Count checkpoints
 
 | Checkpoint | Total | MET | MET ON AN UNMERGED BRANCH | PARTLY MET | NOT MET | NOT APPLICABLE |
 |---|---:|---:|---:|---:|---:|---:|
-| Adopted audit | 115 | 35 | 0 | 40 | 12 | 28 |
-| Recorded owner authority | 115 | 37 | 0 | 38 | 12 | 28 |
-| Proposed offline checkpoint | 115 | 20 | 8 | 35 | 24 | 28 |
+| Adopted audit |115| 35 | 0 | 40 | 12 | 28 |
+| Recorded authority |115| 37 | 0 | 38 | 12 | 28 |
+| Final unmerged offline record; complete registered Linux gate FAIL |115| 20 | 14 | 32 | 21 | 28 |
 
-There are 87 active rows: 28 with scoped credit (20 + 8) and 59 still partly or wholly open (35 + 24). The 28 NOT APPLICABLE rows comprise N01–N20, R01–R07 and C01. Each keeps its own reason below, including the active-row cross-checks for conditional stop rules. No completion percentage is inferred.
-
-## Conditional promotions — excluded from counts
-
-| Row | Current | Conditional target | Evidence required |
-|---|---|---|---|
-| E01 | PARTLY MET | MET ON AN UNMERGED BRANCH | The explicit source:function:line anchors and file hashes are verified against the final subject externally bound by the publication manifest. No guessed or self-referential commit/tree is embedded. |
-| D05 | PARTLY MET | MET ON AN UNMERGED BRANCH | The current source contract, preserved historical completion line, separate dated candidate status and final row map are included in the exact independently assessed record delta. This credit is for accurate offline implementation documentation only; registry adoption and native acceptance remain in their own rows. |
-| E04 | PARTLY MET | MET ON AN UNMERGED BRANCH | Same final integrated source builds twice, second run writes zero, and generated parity and clean-tree receipts are bound. |
-| E05 | NOT MET | MET ON AN UNMERGED BRANCH | Passing tools/verify_v1.py receipt bound to the exact final generated entries. |
-| E06 | NOT MET | MET ON AN UNMERGED BRANCH | Complete exact final Linux root suite matches the declared R0028 ledger; preserve Windows/hosted as their own pending evidence when applicable. |
-| E07 | PARTLY MET | MET ON AN UNMERGED BRANCH | Complete exact final Linux real-sky suite matches the declared R0028 ledger; focus run alone never upgrades it. |
-| E08 | NOT MET | MET ON AN UNMERGED BRANCH | Complete exact final Linux Moon suite and associated generated-entry pins match the declared R0028 ledger. |
-| E10 | NOT MET | MET ON AN UNMERGED BRANCH | A separately attributed final assessment must cover the immutable candidate including the final record delta. The first and second BLOCKED reviews are retained. The second review rejects the same-star judge's refusal of valid sidereal motion. A clean assessment of the repaired campaign and final records remains pending; any blocking result prevents this upgrade. An offline-only review never supplies native visual qualification. |
-
-E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an explicit applicable owner disposition. No such locator or disposition is present. The final Linux population was still running and had an unresolved V1I-03 loopback-fetch failure. The second independent assessment is BLOCKED by refusal of valid sidereal star motion. A repaired campaign and clean final assessment remain pending; no conditional upgrade has been applied.
+Current locators: [source anchors](R0035-source-anchors.md). Complete machine record: [audit-row-status.json](evidence/R0035/closure-offline/audit-row-status.json). E17 still requires a durable R0028 receiving record. The seven proposed owner answers are unadopted. Native, hosted, Windows, visual, owner and lifecycle evidence are credited only where an actual record says so.
 
 ## Detailed matrix
 
 ### A01 — Record the owner's branch selection at D1 in the issue.
 
-**Current proposed status: MET.** Authority-checkpoint status: MET. Filed basis: Issue body.
+**Status: MET.** Authority-checkpoint status: MET. Filed basis: Issue body.
 
 **Filed heading:** 8. Execution plan
 
@@ -47,7 +32,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > The owner selects the branch at gate D1
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#8-execution-plan`; retrieved body line 130. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#8-execution-plan`. Acceptance IDs: none separately assigned.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -57,17 +42,17 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 **Artifacts and evidence:**
 
-- [docs/state-contracts/R0035.md](../../docs/state-contracts/R0035.md) — source, preparation or record at its stated scope.
-- [docs/state-contracts/R0035-closure-reconciliation.md](../../docs/state-contracts/R0035-closure-reconciliation.md) — source, preparation or record at its stated scope.
+- [docs/state-contracts/R0035.md](../../docs/state-contracts/R0035.md) — at its stated source, preparation or evidence scope.
+- [docs/state-contracts/R0035-closure-reconciliation.md](../../docs/state-contracts/R0035-closure-reconciliation.md) — at its stated source, preparation or evidence scope.
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0035.md).
 
-**Evidence kind from the audit:** Record (decision provenance). **Remaining kind:** none within the stated historical or unchanged scope.
+**Audit evidence kind:** Record (decision provenance). **Remaining kind:** none within the stated historical or unchanged scope.
 
 **Named remaining records:** `PENDING_EXACT_D1_ISSUE_LOCATOR`.
 
 ### A02 — Obtain the owner's execution commission for implementation.
 
-**Current proposed status: MET.** Authority-checkpoint status: MET. Filed basis: Issue body.
+**Status: MET.** Authority-checkpoint status: MET. Filed basis: Issue body.
 
 **Filed heading:** Front matter
 
@@ -75,7 +60,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > implementation, merge to `main` (= Pages deployment), delivery verification and closure each need the owner's separate execution commission.
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#body`; retrieved body line 12. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#body`. Acceptance IDs: none separately assigned.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -88,13 +73,13 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/pull/171).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0035.md).
 
-**Evidence kind from the audit:** Record (existing authority). **Remaining kind:** none within the stated historical or unchanged scope.
+**Audit evidence kind:** Record (existing authority). **Remaining kind:** none within the stated historical or unchanged scope.
 
 **Named remaining records:** none additional within this stated scope.
 
 ### A03 — Obtain the owner's execution commission and decision for merge.
 
-**Current proposed status: NOT MET.** Authority-checkpoint status: MET. Filed basis: Issue body.
+**Status: NOT MET.** Authority-checkpoint status: MET. Filed basis: Issue body.
 
 **Filed heading:** Front matter
 
@@ -106,7 +91,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > owner merge decision
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#body`; retrieved body line 12. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#body`. Acceptance IDs: none separately assigned.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -116,17 +101,17 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 **Artifacts and evidence:**
 
-- [docs/state-contracts/R0035-offline-work.md](../../docs/state-contracts/R0035-offline-work.md) — source, preparation or record at its stated scope.
-- [docs/state-contracts/R0035-final-records-proposed.md](../../docs/state-contracts/R0035-final-records-proposed.md) — source, preparation or record at its stated scope.
+- [docs/state-contracts/R0035-offline-work.md](../../docs/state-contracts/R0035-offline-work.md) — at its stated source, preparation or evidence scope.
+- [docs/state-contracts/R0035-final-records-proposed.md](../../docs/state-contracts/R0035-final-records-proposed.md) — at its stated source, preparation or evidence scope.
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/pull/171).
 
-**Evidence kind from the audit:** None. **Remaining kind:** owner; delivery.
+**Audit evidence kind:** None. **Remaining kind:** owner; delivery.
 
 **Named remaining records:** `PENDING_OWNER_MERGE_AND_NEW_MAIN_TREE`.
 
 ### A04 — Obtain the owner's execution commission for delivery verification.
 
-**Current proposed status: PARTLY MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
+**Status: PARTLY MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
 
 **Filed heading:** Front matter
 
@@ -134,7 +119,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > implementation, merge to `main` (= Pages deployment), delivery verification and closure each need the owner's separate execution commission.
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#body`; retrieved body line 12. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#body`. Acceptance IDs: none separately assigned.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -144,18 +129,18 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 **Artifacts and evidence:**
 
-- [docs/state-contracts/R0035-offline-work.md](../../docs/state-contracts/R0035-offline-work.md) — source, preparation or record at its stated scope.
-- [docs/state-contracts/R0035-final-records-proposed.md](../../docs/state-contracts/R0035-final-records-proposed.md) — source, preparation or record at its stated scope.
+- [docs/state-contracts/R0035-offline-work.md](../../docs/state-contracts/R0035-offline-work.md) — at its stated source, preparation or evidence scope.
+- [docs/state-contracts/R0035-final-records-proposed.md](../../docs/state-contracts/R0035-final-records-proposed.md) — at its stated source, preparation or evidence scope.
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/AGENTS.md).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/actions/runs/46593739314).
 
-**Evidence kind from the audit:** Record (existing authority). **Remaining kind:** owner; record.
+**Audit evidence kind:** Record (existing authority). **Remaining kind:** owner; record.
 
 **Named remaining records:** `PENDING_DELIVERY_AUTHORITY_RECORD`.
 
 ### A05 — Obtain the owner's execution commission for closure.
 
-**Current proposed status: NOT MET.** Authority-checkpoint status: NOT MET. Filed basis: Issue body.
+**Status: NOT MET.** Authority-checkpoint status: NOT MET. Filed basis: Issue body.
 
 **Filed heading:** Front matter
 
@@ -163,7 +148,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > implementation, merge to `main` (= Pages deployment), delivery verification and closure each need the owner's separate execution commission.
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#body`; retrieved body line 12. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#body`. Acceptance IDs: none separately assigned.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -176,13 +161,13 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0035.md).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/CLOSURE_INDEX.md).
 
-**Evidence kind from the audit:** Owner decision + record. **Remaining kind:** owner; record.
+**Audit evidence kind:** Owner decision + record. **Remaining kind:** owner; record.
 
 **Named remaining records:** `PENDING_OWNER_CLOSURE_COMMISSION`.
 
 ### A06 — Record the owner's visual approval before merge.
 
-**Current proposed status: NOT MET.** Authority-checkpoint status: NOT MET. Filed basis: Issue body.
+**Status: NOT MET.** Authority-checkpoint status: NOT MET. Filed basis: Issue body.
 
 **Filed heading:** 7. Branch (i) — executable specification
 
@@ -194,7 +179,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > Branch (i) additionally needs the owner's visual approval because the card's look is otherwise finished.
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`; retrieved body line 124. Acceptance IDs: ES35-i-11.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`. Acceptance IDs: ES35-i-11.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -204,18 +189,18 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 **Artifacts and evidence:**
 
-- [docs/state-contracts/R0035-owner-decisions-proposed.md](../../docs/state-contracts/R0035-owner-decisions-proposed.md) — source, preparation or record at its stated scope.
+- [docs/state-contracts/R0035-owner-decisions-proposed.md](../../docs/state-contracts/R0035-owner-decisions-proposed.md) — at its stated source, preparation or evidence scope.
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0035.md).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/pull/171).
 - [Pinned historical/authority evidence 3](https://github.com/theislampill/salah_widget/commit/349b0e16be16f9aeb1796b0d06bdd31852f44fb9).
 
-**Evidence kind from the audit:** Owner viewing/decision + record. **Remaining kind:** owner; record; browser/viewing.
+**Audit evidence kind:** Owner viewing/decision + record. **Remaining kind:** owner; record; browser/viewing.
 
 **Named remaining records:** `PENDING_PR171_APPROVAL_RECEIPT_OR_EXCEPTION`, `PENDING_FINAL_VISUAL_APPROVAL_RECEIPT`.
 
 ### B01 — Make every named repository claim and qualification claim truthful about the shipped generated app.
 
-**Current proposed status: PARTLY MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
+**Status: PARTLY MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
 
 **Filed heading:** 1. Obligation and non-goals
 
@@ -223,7 +208,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > Make every repository statement about star scintillation — AGENTS gates and roles, DESIGN.md, the `&debugMotion=1` overlay, `qaState()` and high-value source comments — true of the shipped generated app, either by shipping a physically gated producer (branch i) or by describing the shipped behaviour (branch ii). No qualification record may again cite star twinkle that does not exist.
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#1-obligation-and-non-goals`; retrieved body line 16. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#1-obligation-and-non-goals`. Acceptance IDs: none separately assigned.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -233,23 +218,23 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 **Artifacts and evidence:**
 
-- [DESIGN.md](../../DESIGN.md) — source, preparation or record at its stated scope.
-- [docs/real-sky/QUALIFICATION.md](../../docs/real-sky/QUALIFICATION.md) — source, preparation or record at its stated scope.
-- [docs/state-contracts/R0035-owner-decisions-proposed.md](../../docs/state-contracts/R0035-owner-decisions-proposed.md) — source, preparation or record at its stated scope.
-- [docs/state-contracts/R0035-closure-reconciliation.md](../../docs/state-contracts/R0035-closure-reconciliation.md) — source, preparation or record at its stated scope.
+- [DESIGN.md](../../DESIGN.md) — at its stated source, preparation or evidence scope.
+- [docs/real-sky/QUALIFICATION.md](../../docs/real-sky/QUALIFICATION.md) — at its stated source, preparation or evidence scope.
+- [docs/state-contracts/R0035-owner-decisions-proposed.md](../../docs/state-contracts/R0035-owner-decisions-proposed.md) — at its stated source, preparation or evidence scope.
+- [docs/state-contracts/R0035-closure-reconciliation.md](../../docs/state-contracts/R0035-closure-reconciliation.md) — at its stated source, preparation or evidence scope.
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/DESIGN.md).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/src/native/index.html).
 - [Pinned historical/authority evidence 3](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/real-sky/QUALIFICATION.md).
 - [Pinned historical/authority evidence 4](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0035.md).
 - [Pinned historical/authority evidence 5](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/AGENTS.md).
 
-**Evidence kind from the audit:** Offline document + owner amendment + native observation. **Remaining kind:** owner; record; browser/viewing.
+**Audit evidence kind:** Offline document + owner amendment + native observation. **Remaining kind:** owner; record; browser/viewing.
 
 **Named remaining records:** `PENDING_OWNER_DECISIONS_ON_FILED_SCOPE`, `PENDING_INDEPENDENT_PROSE_REVIEW`.
 
 ### B02 — Use the identified authored owners; do not modify the vendored core or copied real-sky/core.
 
-**Current proposed status: MET.** Authority-checkpoint status: MET. Filed basis: Issue body.
+**Status: MET.** Authority-checkpoint status: MET. Filed basis: Issue body.
 
 **Filed heading:** Front matter
 
@@ -261,7 +246,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > Implement in authored sources
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#body`; retrieved body line 11. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#body`. Acceptance IDs: none separately assigned.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -274,13 +259,13 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/pull/171).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/tools/build_native.py).
 
-**Evidence kind from the audit:** None. **Remaining kind:** none within the stated historical or unchanged scope.
+**Audit evidence kind:** None. **Remaining kind:** none within the stated historical or unchanged scope.
 
 **Named remaining records:** none additional within this stated scope.
 
 ### B03 — Preserve star positions, catalogue, photometry and extinction.
 
-**Current proposed status: MET.** Authority-checkpoint status: MET. Filed basis: Issue body.
+**Status: MET.** Authority-checkpoint status: MET. Filed basis: Issue body.
 
 **Filed heading:** 1. Obligation and non-goals
 
@@ -288,7 +273,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > no change to star positions, catalogue, photometry, extinction
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#1-obligation-and-non-goals`; retrieved body line 18. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#1-obligation-and-non-goals`. Acceptance IDs: none separately assigned.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -301,13 +286,13 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/real-sky/native-scintillation.mjs).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/tests/real-sky/r0035-scintillation.test.mjs).
 
-**Evidence kind from the audit:** None. **Remaining kind:** none within the stated historical or unchanged scope.
+**Audit evidence kind:** None. **Remaining kind:** none within the stated historical or unchanged scope.
 
 **Named remaining records:** none additional within this stated scope.
 
 ### B04 — Preserve Moon occlusion and lunar-wash eligibility.
 
-**Current proposed status: PARTLY MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
+**Status: PARTLY MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
 
 **Filed heading:** 1. Obligation and non-goals
 
@@ -319,7 +304,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > Lunar-light eligibility shared with stars; unchanged.
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#1-obligation-and-non-goals`; retrieved body line 18. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#1-obligation-and-non-goals`. Acceptance IDs: none separately assigned.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -333,13 +318,13 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0035.md).
 - [Pinned historical/authority evidence 3](https://github.com/theislampill/salah_widget/pull/171).
 
-**Evidence kind from the audit:** Native browser run (Moon phases/transitions). **Remaining kind:** browser.
+**Audit evidence kind:** Native browser run (Moon phases/transitions). **Remaining kind:** browser.
 
 **Named remaining records:** `PENDING_WINDOWS_MOON_PHASE_AND_OPACITY_CELLS`.
 
 ### B05 — Preserve clouds, prayer and weather.
 
-**Current proposed status: MET.** Authority-checkpoint status: MET. Filed basis: Issue body.
+**Status: MET.** Authority-checkpoint status: MET. Filed basis: Issue body.
 
 **Filed heading:** 1. Obligation and non-goals
 
@@ -347,7 +332,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > clouds, prayer or weather
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#1-obligation-and-non-goals`; retrieved body line 18. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#1-obligation-and-non-goals`. Acceptance IDs: none separately assigned.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -360,13 +345,13 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/pull/171).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/src/native/index.html).
 
-**Evidence kind from the audit:** None. **Remaining kind:** none within the stated historical or unchanged scope.
+**Audit evidence kind:** None. **Remaining kind:** none within the stated historical or unchanged scope.
 
 **Named remaining records:** none additional within this stated scope.
 
 ### B06 — Keep the synthetic CSS starfield retired and the generated app's synthetic star-node count at zero.
 
-**Current proposed status: PARTLY MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
+**Status: PARTLY MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
 
 **Filed heading:** 1. Obligation and non-goals
 
@@ -378,7 +363,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > generated app still has zero synthetic star nodes
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#1-obligation-and-non-goals`; retrieved body line 18. Acceptance IDs: ES35-ii-03.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#1-obligation-and-non-goals`. Acceptance IDs: ES35-ii-03.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -388,20 +373,20 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 **Artifacts and evidence:**
 
-- [docs/state-contracts/R0035-browser-campaign.md](../../docs/state-contracts/R0035-browser-campaign.md) — source, preparation or record at its stated scope.
-- [docs/state-contracts/R0035-viewing-pack.md](../../docs/state-contracts/R0035-viewing-pack.md) — source, preparation or record at its stated scope.
-- [docs/state-contracts/R0035-r0028-handoff-proposed.md](../../docs/state-contracts/R0035-r0028-handoff-proposed.md) — source, preparation or record at its stated scope.
+- [docs/state-contracts/R0035-browser-campaign.md](../../docs/state-contracts/R0035-browser-campaign.md) — at its stated source, preparation or evidence scope.
+- [docs/state-contracts/R0035-viewing-pack.md](../../docs/state-contracts/R0035-viewing-pack.md) — at its stated source, preparation or evidence scope.
+- [docs/state-contracts/R0035-r0028-handoff-proposed.md](../../docs/state-contracts/R0035-r0028-handoff-proposed.md) — at its stated source, preparation or evidence scope.
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/tools/build_native.py).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/actions/runs/46593544936).
 - [Pinned historical/authority evidence 3](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/tools/cp9/native_lifecycle_check.py#L86-L149).
 
-**Evidence kind from the audit:** Native browser run (generated DOM). **Remaining kind:** browser.
+**Audit evidence kind:** Native browser run (generated DOM). **Remaining kind:** browser.
 
 **Named remaining records:** `PENDING_WINDOWS_ZERO_SYNTHETIC_NODES_CELL`.
 
 ### B07 — Keep worker strength at zero and retain a passing cp9-scintillation.test.mjs contract test.
 
-**Current proposed status: MET.** Authority-checkpoint status: MET. Filed basis: Issue body.
+**Status: MET.** Authority-checkpoint status: MET. Filed basis: Issue body.
 
 **Filed heading:** 6. Branch (ii) — executable specification
 
@@ -417,7 +402,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > Preserved: worker `strength:0`; legacy telemetry inactive.
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#6-branch-ii--executable-specification`; retrieved body line 85. Acceptance IDs: ES35-ii-03.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#6-branch-ii--executable-specification`. Acceptance IDs: ES35-ii-03.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -427,20 +412,20 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 **Artifacts and evidence:**
 
-- [real-sky/native-contract.mjs](../../real-sky/native-contract.mjs) — source, preparation or record at its stated scope.
-- [tests/real-sky/cp9-scintillation.test.mjs](../../tests/real-sky/cp9-scintillation.test.mjs) — source, preparation or record at its stated scope.
-- External receipt `FOCUSED_MODEL_JOINED_CP9_LOG` — preserve its original source and verdict; final published locator is pending in the external manifest.
+- [real-sky/native-contract.mjs](../../real-sky/native-contract.mjs) — at its stated source, preparation or evidence scope.
+- [tests/real-sky/cp9-scintillation.test.mjs](../../tests/real-sky/cp9-scintillation.test.mjs) — at its stated source, preparation or evidence scope.
+- External receipt `FOCUSED_MODEL_JOINED_CP9_LOG` — exact bytes, source and literal verdict retained in the publication receipt manifest.
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/tests/real-sky/r0035-scintillation.test.mjs).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/tests/real-sky/cp9-scintillation.test.mjs).
 - [Pinned historical/authority evidence 3](https://github.com/theislampill/salah_widget/actions/runs/46593544936).
 
-**Evidence kind from the audit:** None. **Remaining kind:** none within the stated historical or unchanged scope.
+**Audit evidence kind:** None. **Remaining kind:** none within the stated historical or unchanged scope.
 
 **Named remaining records:** none additional within this stated scope.
 
 ### B08 — Keep legacy synthetic-star telemetry inactive.
 
-**Current proposed status: MET.** Authority-checkpoint status: MET. Filed basis: Issue body.
+**Status: MET.** Authority-checkpoint status: MET. Filed basis: Issue body.
 
 **Filed heading:** 9. Dependencies and overlap
 
@@ -452,7 +437,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > `legacySyntheticStarTelemetry.active` stays false
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#9-dependencies-and-overlap`; retrieved body line 144. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#9-dependencies-and-overlap`. Acceptance IDs: none separately assigned.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -462,20 +447,20 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 **Artifacts and evidence:**
 
-- [real-sky/native-host-hooks.js](../../real-sky/native-host-hooks.js) — source, preparation or record at its stated scope.
-- [tests/real-sky/cp9-native-qa.test.mjs](../../tests/real-sky/cp9-native-qa.test.mjs) — source, preparation or record at its stated scope.
-- External receipt `FOCUSED_MODEL_JOINED_CP9_LOG` — preserve its original source and verdict; final published locator is pending in the external manifest.
+- [real-sky/native-host-hooks.js](../../real-sky/native-host-hooks.js) — at its stated source, preparation or evidence scope.
+- [tests/real-sky/cp9-native-qa.test.mjs](../../tests/real-sky/cp9-native-qa.test.mjs) — at its stated source, preparation or evidence scope.
+- External receipt `FOCUSED_MODEL_JOINED_CP9_LOG` — exact bytes, source and literal verdict retained in the publication receipt manifest.
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/tests/real-sky/cp9-native-qa.test.mjs).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/real-sky/native-host-hooks.js).
 - [Pinned historical/authority evidence 3](https://github.com/theislampill/salah_widget/actions/runs/46593544936).
 
-**Evidence kind from the audit:** None. **Remaining kind:** none within the stated historical or unchanged scope.
+**Audit evidence kind:** None. **Remaining kind:** none within the stated historical or unchanged scope.
 
 **Named remaining records:** none additional within this stated scope.
 
 ### B09 — Limit R0035's qaState work to its star rows; leave purity and other fields to R0036.
 
-**Current proposed status: MET.** Authority-checkpoint status: MET. Filed basis: Issue body.
+**Status: MET.** Authority-checkpoint status: MET. Filed basis: Issue body.
 
 **Filed heading:** 1. Obligation and non-goals
 
@@ -487,7 +472,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > R0035 owns star rows, R0036 owns purity and other fields
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#1-obligation-and-non-goals`; retrieved body line 18. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#1-obligation-and-non-goals`. Acceptance IDs: none separately assigned.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -501,13 +486,13 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/tests/real-sky/r0035-scintillation.test.mjs).
 - [Pinned historical/authority evidence 3](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0036.md).
 
-**Evidence kind from the audit:** None. **Remaining kind:** none within the stated historical or unchanged scope.
+**Audit evidence kind:** None. **Remaining kind:** none within the stated historical or unchanged scope.
 
 **Named remaining records:** none additional within this stated scope.
 
 ### B10 — Leave changes to the red r0022 instruments with R0028; the affirmative decision handoff is E17.
 
-**Current proposed status: MET.** Authority-checkpoint status: MET. Filed basis: Issue body.
+**Status: MET.** Authority-checkpoint status: MET. Filed basis: Issue body.
 
 **Filed heading:** 1. Obligation and non-goals
 
@@ -515,7 +500,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > no change to the red `r0022-*` instruments other than supplying this decision to R0028 (#89).
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#1-obligation-and-non-goals`; retrieved body line 18. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#1-obligation-and-non-goals`. Acceptance IDs: none separately assigned.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -528,13 +513,13 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/pull/171).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0028.md).
 
-**Evidence kind from the audit:** None. **Remaining kind:** none within the stated historical or unchanged scope.
+**Audit evidence kind:** None. **Remaining kind:** none within the stated historical or unchanged scope.
 
 **Named remaining records:** none additional within this stated scope.
 
 ### P01 — Modulate only rendered point-star brightness, leaving every excluded quantity and object unmodulated.
 
-**Current proposed status: MET.** Authority-checkpoint status: MET. Filed basis: Issue body.
+**Status: MET.** Authority-checkpoint status: MET. Filed basis: Issue body.
 
 **Filed heading:** 7. Branch (i) — executable specification
 
@@ -542,7 +527,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > Brightness modulation of rendered point stars only. Never position, colour index, catalogue identity, diffuse light ("diffuse light never scintillates" is an existing vendored property), Moon, planets or clouds.
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`; retrieved body line 98. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`. Acceptance IDs: none separately assigned.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -557,13 +542,13 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 - [Pinned historical/authority evidence 3](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/real-sky/native-star-preview.mjs).
 - [Pinned historical/authority evidence 4](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/tests/real-sky/r0035-scintillation.test.mjs).
 
-**Evidence kind from the audit:** None. **Remaining kind:** none within the stated historical or unchanged scope.
+**Audit evidence kind:** None. **Remaining kind:** none within the stated historical or unchanged scope.
 
 **Named remaining records:** none additional within this stated scope.
 
 ### P02 — Use one authored presentation-layer module driven by the existing native present opportunity.
 
-**Current proposed status: MET.** Authority-checkpoint status: MET. Filed basis: Issue body.
+**Status: MET.** Authority-checkpoint status: MET. Filed basis: Issue body.
 
 **Filed heading:** 7. Branch (i) — executable specification
 
@@ -571,7 +556,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > One presentation-layer module in `real-sky/` (authored), driven by the native loop's existing `present` opportunity
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`; retrieved body line 99. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`. Acceptance IDs: none separately assigned.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -585,13 +570,13 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/real-sky/native-host.mjs).
 - [Pinned historical/authority evidence 3](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/real-sky/native-preview-host.mjs).
 
-**Evidence kind from the audit:** None. **Remaining kind:** none within the stated historical or unchanged scope.
+**Audit evidence kind:** None. **Remaining kind:** none within the stated historical or unchanged scope.
 
 **Named remaining records:** none additional within this stated scope.
 
 ### P03 — Use the actual accepted frame's star identity, geometry, displayed flux, captured attenuation/mask and altitude.
 
-**Current proposed status: MET.** Authority-checkpoint status: MET. Filed basis: Issue body.
+**Status: MET.** Authority-checkpoint status: MET. Filed basis: Issue body.
 
 **Filed heading:** 7. Branch (i) — executable specification
 
@@ -599,7 +584,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > Per accepted frame: the stars actually drawn (id, x, y, displayed flux after extinction, cloud transmission and display mask, altitude)
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`; retrieved body line 100. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`. Acceptance IDs: none separately assigned.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -613,13 +598,13 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/real-sky/native-star-preview.mjs).
 - [Pinned historical/authority evidence 3](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/tests/real-sky/r0035-scintillation.test.mjs).
 
-**Evidence kind from the audit:** None. **Remaining kind:** none within the stated historical or unchanged scope.
+**Audit evidence kind:** None. **Remaining kind:** none within the stated historical or unchanged scope.
 
 **Named remaining records:** none additional within this stated scope.
 
 ### P04 — Use presentation time derived from the native simNow clock, never a private clock.
 
-**Current proposed status: MET.** Authority-checkpoint status: MET. Filed basis: Issue body.
+**Status: MET.** Authority-checkpoint status: MET. Filed basis: Issue body.
 
 **Filed heading:** 7. Branch (i) — executable specification
 
@@ -627,7 +612,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > presentation time from the native clock (`simNow()`), never a private clock
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`; retrieved body line 100. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`. Acceptance IDs: none separately assigned.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -640,13 +625,13 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/real-sky/native-host-hooks.js).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/real-sky/native-scintillation.mjs).
 
-**Evidence kind from the audit:** None. **Remaining kind:** none within the stated historical or unchanged scope.
+**Audit evidence kind:** None. **Remaining kind:** none within the stated historical or unchanged scope.
 
 **Named remaining records:** none additional within this stated scope.
 
 ### P05 — Supply reduced-motion and paused-state inputs.
 
-**Current proposed status: MET.** Authority-checkpoint status: MET. Filed basis: Issue body.
+**Status: MET.** Authority-checkpoint status: MET. Filed basis: Issue body.
 
 **Filed heading:** 7. Branch (i) — executable specification
 
@@ -654,7 +639,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > reduced-motion state; paused state.
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`; retrieved body line 100. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`. Acceptance IDs: none separately assigned.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -668,13 +653,13 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/real-sky/native-host.mjs).
 - [Pinned historical/authority evidence 3](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/real-sky/native-preview-host.mjs).
 
-**Evidence kind from the audit:** None. **Remaining kind:** none within the stated historical or unchanged scope.
+**Audit evidence kind:** None. **Remaining kind:** none within the stated historical or unchanged scope.
 
 **Named remaining records:** none additional within this stated scope.
 
 ### P06 — Require the star to be drawn and detectable in the current frame before nonzero modulation.
 
-**Current proposed status: MET.** Authority-checkpoint status: MET. Filed basis: Issue body.
+**Status: MET.** Authority-checkpoint status: MET. Filed basis: Issue body.
 
 **Filed heading:** 7. Branch (i) — executable specification
 
@@ -682,7 +667,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > Star drawn and detectable in the current frame
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`; retrieved body line 101. Acceptance IDs: ES35-i-01.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`. Acceptance IDs: ES35-i-01.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -695,13 +680,13 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/real-sky/native-scintillation.mjs).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/tests/real-sky/r0035-scintillation.test.mjs).
 
-**Evidence kind from the audit:** None. **Remaining kind:** none within the stated historical or unchanged scope.
+**Audit evidence kind:** None. **Remaining kind:** none within the stated historical or unchanged scope.
 
 **Named remaining records:** none additional within this stated scope.
 
 ### P07 — Require positive altitude and return factor exactly one for altitude at or below zero.
 
-**Current proposed status: MET.** Authority-checkpoint status: MET. Filed basis: Issue body.
+**Status: MET.** Authority-checkpoint status: MET. Filed basis: Issue body.
 
 **Filed heading:** 7. Branch (i) — executable specification
 
@@ -713,7 +698,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > Unit: factor is exactly 1 for daylight-undetectable stars, altitude ≤ 0, Moon-occluded stars, reduced motion without `motion=full`, paused; > 0 amplitude otherwise
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`; retrieved body line 101. Acceptance IDs: ES35-i-01.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`. Acceptance IDs: ES35-i-01.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -726,13 +711,13 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/real-sky/native-scintillation.mjs).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/tests/real-sky/r0035-scintillation.test.mjs).
 
-**Evidence kind from the audit:** None. **Remaining kind:** none within the stated historical or unchanged scope.
+**Audit evidence kind:** None. **Remaining kind:** none within the stated historical or unchanged scope.
 
 **Named remaining records:** none additional within this stated scope.
 
 ### P08 — Respect renderer-decided night visibility and return factor exactly one for daylight-undetectable stars.
 
-**Current proposed status: MET.** Authority-checkpoint status: MET. Filed basis: Issue body.
+**Status: MET.** Authority-checkpoint status: MET. Filed basis: Issue body.
 
 **Filed heading:** 7. Branch (i) — executable specification
 
@@ -744,7 +729,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > Unit: factor is exactly 1 for daylight-undetectable stars, altitude ≤ 0, Moon-occluded stars, reduced motion without `motion=full`, paused; > 0 amplitude otherwise
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`; retrieved body line 101. Acceptance IDs: ES35-i-01.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`. Acceptance IDs: ES35-i-01.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -757,13 +742,13 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/real-sky/native-scintillation.mjs).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/tests/real-sky/r0035-scintillation.test.mjs).
 
-**Evidence kind from the audit:** None. **Remaining kind:** none within the stated historical or unchanged scope.
+**Audit evidence kind:** None. **Remaining kind:** none within the stated historical or unchanged scope.
 
 **Named remaining records:** none additional within this stated scope.
 
 ### P09 — Gate Moon-occluded stars to factor one and demonstrate Moon opacity using native crescent, half, gibbous and full-Moon crops with 60 sampled frames per phase and a pixel check.
 
-**Current proposed status: PARTLY MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
+**Status: PARTLY MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
 
 **Filed heading:** 7. Branch (i) — executable specification
 
@@ -779,7 +764,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > Clear-night crop at crescent, half, gibbous, full: no star pixel inside the disc in any of 60 sampled frames
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`; retrieved body line 106. Acceptance IDs: ES35-i-01, ES35-i-04.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`. Acceptance IDs: ES35-i-01, ES35-i-04.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -793,13 +778,13 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/pull/171).
 - [Pinned historical/authority evidence 3](https://github.com/theislampill/salah_widget/blob/25495c2773ce1a0b96a061ca95bc3778f5818bad/docs/state-contracts/R0035-completion.md).
 
-**Evidence kind from the audit:** Native browser run (four phases; pixel checks). **Remaining kind:** browser.
+**Audit evidence kind:** Native browser run (four phases; pixel checks). **Remaining kind:** browser.
 
 **Named remaining records:** `PENDING_WINDOWS_MOON_PHASE_AND_OPACITY_CELLS`.
 
 ### P10 — Attenuate star modulation by the star's own cloud transmission and demonstrate proportional behavior under broken cloud with crops.
 
-**Current proposed status: PARTLY MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
+**Status: PARTLY MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
 
 **Filed heading:** 7. Branch (i) — executable specification
 
@@ -811,7 +796,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > Under broken cloud stars attenuate and modulate proportionally; near Fajr no artefacts; daytime none
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`; retrieved body line 101. Acceptance IDs: ES35-i-07.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`. Acceptance IDs: ES35-i-07.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -824,13 +809,13 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/tests/real-sky/r0035-scintillation.test.mjs).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/pull/171).
 
-**Evidence kind from the audit:** Native browser run (broken cloud). **Remaining kind:** browser.
+**Audit evidence kind:** Native browser run (broken cloud). **Remaining kind:** browser.
 
 **Named remaining records:** `PENDING_WINDOWS_CLOUD_FAJR_DAY_CELLS`.
 
 ### P11 — Return factor one under OS reduced motion unless motion=full is selected; demonstrate both native states.
 
-**Current proposed status: PARTLY MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
+**Status: PARTLY MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
 
 **Filed heading:** 7. Branch (i) — executable specification
 
@@ -846,7 +831,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > OS reduced motion: no modulation; `&motion=full`: modulation
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`; retrieved body line 101. Acceptance IDs: ES35-i-01, ES35-i-06.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`. Acceptance IDs: ES35-i-01, ES35-i-06.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -860,13 +845,13 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/pull/171).
 - [Pinned historical/authority evidence 3](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/real-sky/native-host-hooks.js).
 
-**Evidence kind from the audit:** Native browser run (three engines, accessibility). **Remaining kind:** browser.
+**Audit evidence kind:** Native browser run (three engines, accessibility). **Remaining kind:** browser.
 
 **Named remaining records:** `PENDING_WINDOWS_REDUCED_AND_FULL_CELLS`.
 
 ### P12 — Disable modulation while paused or hidden; return factor exactly one when paused.
 
-**Current proposed status: PARTLY MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
+**Status: PARTLY MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
 
 **Filed heading:** 7. Branch (i) — executable specification
 
@@ -878,7 +863,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > Unit: factor is exactly 1 for daylight-undetectable stars, altitude ≤ 0, Moon-occluded stars, reduced motion without `motion=full`, paused; > 0 amplitude otherwise
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`; retrieved body line 101. Acceptance IDs: ES35-i-01.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`. Acceptance IDs: ES35-i-01.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -888,24 +873,24 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 **Artifacts and evidence:**
 
-- [tests/real-sky/r0035-joined-host.test.mjs](../../tests/real-sky/r0035-joined-host.test.mjs) — source, preparation or record at its stated scope.
-- [docs/state-contracts/R0035-browser-campaign.md](../../docs/state-contracts/R0035-browser-campaign.md) — source, preparation or record at its stated scope.
-- [docs/state-contracts/R0035-viewing-pack.md](../../docs/state-contracts/R0035-viewing-pack.md) — source, preparation or record at its stated scope.
-- External receipt `FOCUSED_MODEL_JOINED_CP9_LOG` — preserve its original source and verdict; final published locator is pending in the external manifest.
-- External receipt `FOCUSED_MODEL_JOINED_CP9_INPUT_HASHES` — preserve its original source and verdict; final published locator is pending in the external manifest.
-- External receipt `INTERMEDIATE_RECOVERY_RED_GREEN_AND_MUTANTS` — preserve its original source and verdict; final published locator is pending in the external manifest.
+- [tests/real-sky/r0035-joined-host.test.mjs](../../tests/real-sky/r0035-joined-host.test.mjs) — at its stated source, preparation or evidence scope.
+- [docs/state-contracts/R0035-browser-campaign.md](../../docs/state-contracts/R0035-browser-campaign.md) — at its stated source, preparation or evidence scope.
+- [docs/state-contracts/R0035-viewing-pack.md](../../docs/state-contracts/R0035-viewing-pack.md) — at its stated source, preparation or evidence scope.
+- External receipt `FOCUSED_MODEL_JOINED_CP9_LOG` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `FOCUSED_MODEL_JOINED_CP9_INPUT_HASHES` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `INTERMEDIATE_RECOVERY_RED_GREEN_AND_MUTANTS` — exact bytes, source and literal verdict retained in the publication receipt manifest.
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/tests/real-sky/r0035-scintillation.test.mjs).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/real-sky/native-host.mjs).
 - [Pinned historical/authority evidence 3](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/real-sky/native-preview-host.mjs).
 - [Pinned historical/authority evidence 4](https://github.com/theislampill/salah_widget/pull/171).
 
-**Evidence kind from the audit:** Offline integration test + native browser run. **Remaining kind:** browser.
+**Audit evidence kind:** Offline integration test + native browser run. **Remaining kind:** browser.
 
 **Named remaining records:** `PENDING_WINDOWS_REDUCED_AND_FULL_CELLS`, `PENDING_JOINED_HOST_CONTROL_AND_RECOVERY_RECEIPTS`, `PENDING_WINDOWS_CADENCE_LIFECYCLE_AND_RENEWAL`.
 
 ### P13 — Provide positive amplitude when the specified gating conditions permit it.
 
-**Current proposed status: PARTLY MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
+**Status: PARTLY MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
 
 **Filed heading:** 7. Branch (i) — executable specification
 
@@ -913,7 +898,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > > 0 amplitude otherwise
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`; retrieved body line 114. Acceptance IDs: ES35-i-01.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`. Acceptance IDs: ES35-i-01.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -923,21 +908,21 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 **Artifacts and evidence:**
 
-- [tests/real-sky/r0035-joined-host.test.mjs](../../tests/real-sky/r0035-joined-host.test.mjs) — source, preparation or record at its stated scope.
-- [docs/state-contracts/R0035-owner-decisions-proposed.md](../../docs/state-contracts/R0035-owner-decisions-proposed.md) — source, preparation or record at its stated scope.
-- External receipt `FOCUSED_MODEL_JOINED_CP9_LOG` — preserve its original source and verdict; final published locator is pending in the external manifest.
-- External receipt `FOCUSED_MODEL_JOINED_CP9_INPUT_HASHES` — preserve its original source and verdict; final published locator is pending in the external manifest.
-- External receipt `INTERMEDIATE_RECOVERY_RED_GREEN_AND_MUTANTS` — preserve its original source and verdict; final published locator is pending in the external manifest.
+- [tests/real-sky/r0035-joined-host.test.mjs](../../tests/real-sky/r0035-joined-host.test.mjs) — at its stated source, preparation or evidence scope.
+- [docs/state-contracts/R0035-owner-decisions-proposed.md](../../docs/state-contracts/R0035-owner-decisions-proposed.md) — at its stated source, preparation or evidence scope.
+- External receipt `FOCUSED_MODEL_JOINED_CP9_LOG` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `FOCUSED_MODEL_JOINED_CP9_INPUT_HASHES` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `INTERMEDIATE_RECOVERY_RED_GREEN_AND_MUTANTS` — exact bytes, source and literal verdict retained in the publication receipt manifest.
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0035.md).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/real-sky/native-scintillation.mjs).
 
-**Evidence kind from the audit:** Owner decision (eligible population) + document. **Remaining kind:** owner; browser.
+**Audit evidence kind:** Owner decision (eligible population) + document. **Remaining kind:** owner; browser.
 
 **Named remaining records:** `PENDING_OWNER_DECISIONS_ON_FILED_SCOPE`.
 
 ### P14 — Declare the permitted surrogate model, including its exposure-averaging and altitude/airmass behavior.
 
-**Current proposed status: MET ON AN UNMERGED BRANCH.** Authority-checkpoint status: MET. Filed basis: Issue body.
+**Status: MET ON AN UNMERGED BRANCH.** Authority-checkpoint status: MET. Filed basis: Issue body.
 
 **Filed heading:** 7. Branch (i) — executable specification
 
@@ -945,7 +930,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > A declared surrogate: either the vendored `scintillationFactor` (deterministic, zero-mean, exposure-averaged, altitude-weighted, bounded ≤ 0.3) or a documented airmass-steeper variant
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`; retrieved body line 102. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`. Acceptance IDs: none separately assigned.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -955,19 +940,19 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 **Artifacts and evidence:**
 
-- [real-sky/native-scintillation.mjs](../../real-sky/native-scintillation.mjs) — source, preparation or record at its stated scope.
-- [DESIGN.md](../../DESIGN.md) — source, preparation or record at its stated scope.
-- [docs/state-contracts/R0035-offline-work.md](../../docs/state-contracts/R0035-offline-work.md) — source, preparation or record at its stated scope.
+- [real-sky/native-scintillation.mjs](../../real-sky/native-scintillation.mjs) — at its stated source, preparation or evidence scope.
+- [DESIGN.md](../../DESIGN.md) — at its stated source, preparation or evidence scope.
+- [docs/state-contracts/R0035-offline-work.md](../../docs/state-contracts/R0035-offline-work.md) — at its stated source, preparation or evidence scope.
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/real-sky/native-scintillation.mjs).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0035.md).
 
-**Evidence kind from the audit:** None. **Remaining kind:** record: bind scoped offline evidence to final publication subject.
+**Audit evidence kind:** None. **Remaining kind:** record: bind scoped offline evidence to final publication subject.
 
 **Named remaining records:** none additional within this stated scope.
 
 ### P15 — Record base strength as an explicit assumption rather than a turbulence measurement.
 
-**Current proposed status: MET.** Authority-checkpoint status: MET. Filed basis: Issue body.
+**Status: MET.** Authority-checkpoint status: MET. Filed basis: Issue body.
 
 **Filed heading:** 7. Branch (i) — executable specification
 
@@ -975,7 +960,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > the base strength is an explicit assumption recorded in the contract, not presented as measured turbulence.
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`; retrieved body line 102. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`. Acceptance IDs: none separately assigned.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -987,13 +972,13 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0035.md).
 
-**Evidence kind from the audit:** None. **Remaining kind:** none within the stated historical or unchanged scope.
+**Audit evidence kind:** None. **Remaining kind:** none within the stated historical or unchanged scope.
 
 **Named remaining records:** none additional within this stated scope.
 
 ### P16 — Demonstrate deterministic factors for the same star identity and time.
 
-**Current proposed status: MET ON AN UNMERGED BRANCH.** Authority-checkpoint status: MET. Filed basis: Issue body.
+**Status: MET ON AN UNMERGED BRANCH.** Authority-checkpoint status: MET. Filed basis: Issue body.
 
 **Filed heading:** 7. Branch (i) — executable specification
 
@@ -1001,7 +986,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > Same id/time → same factor
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`; retrieved body line 115. Acceptance IDs: ES35-i-02.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`. Acceptance IDs: ES35-i-02.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -1011,20 +996,20 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 **Artifacts and evidence:**
 
-- [tests/real-sky/r0035-mean.test.mjs](../../tests/real-sky/r0035-mean.test.mjs) — source, preparation or record at its stated scope.
-- [real-sky/native-scintillation.mjs](../../real-sky/native-scintillation.mjs) — source, preparation or record at its stated scope.
-- External receipt `FOCUSED_MODEL_JOINED_CP9_LOG` — preserve its original source and verdict; final published locator is pending in the external manifest.
-- External receipt `FOCUSED_MODEL_JOINED_CP9_INPUT_HASHES` — preserve its original source and verdict; final published locator is pending in the external manifest.
+- [tests/real-sky/r0035-mean.test.mjs](../../tests/real-sky/r0035-mean.test.mjs) — at its stated source, preparation or evidence scope.
+- [real-sky/native-scintillation.mjs](../../real-sky/native-scintillation.mjs) — at its stated source, preparation or evidence scope.
+- External receipt `FOCUSED_MODEL_JOINED_CP9_LOG` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `FOCUSED_MODEL_JOINED_CP9_INPUT_HASHES` — exact bytes, source and literal verdict retained in the publication receipt manifest.
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/tests/real-sky/r0035-scintillation.test.mjs).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/actions/runs/46593544936).
 
-**Evidence kind from the audit:** None. **Remaining kind:** record: bind scoped offline evidence to final publication subject.
+**Audit evidence kind:** None. **Remaining kind:** record: bind scoped offline evidence to final publication subject.
 
 **Named remaining records:** none additional within this stated scope.
 
 ### P17 — Demonstrate per-star zero mean over the specified 60-second interval.
 
-**Current proposed status: PARTLY MET.** Authority-checkpoint status: NOT MET. Filed basis: Issue body.
+**Status: PARTLY MET.** Authority-checkpoint status: NOT MET. Filed basis: Issue body.
 
 **Filed heading:** 7. Branch (i) — executable specification
 
@@ -1036,7 +1021,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > Zero-mean per star over time
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`; retrieved body line 115. Acceptance IDs: ES35-i-02.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`. Acceptance IDs: ES35-i-02.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -1046,22 +1031,22 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 **Artifacts and evidence:**
 
-- [tests/real-sky/r0035-mean.test.mjs](../../tests/real-sky/r0035-mean.test.mjs) — source, preparation or record at its stated scope.
-- [real-sky/native-scintillation.mjs](../../real-sky/native-scintillation.mjs) — source, preparation or record at its stated scope.
-- [docs/state-contracts/R0035-owner-decisions-proposed.md](../../docs/state-contracts/R0035-owner-decisions-proposed.md) — source, preparation or record at its stated scope.
-- External receipt `FOCUSED_MODEL_JOINED_CP9_LOG` — preserve its original source and verdict; final published locator is pending in the external manifest.
-- External receipt `FOCUSED_MODEL_JOINED_CP9_INPUT_HASHES` — preserve its original source and verdict; final published locator is pending in the external manifest.
+- [tests/real-sky/r0035-mean.test.mjs](../../tests/real-sky/r0035-mean.test.mjs) — at its stated source, preparation or evidence scope.
+- [real-sky/native-scintillation.mjs](../../real-sky/native-scintillation.mjs) — at its stated source, preparation or evidence scope.
+- [docs/state-contracts/R0035-owner-decisions-proposed.md](../../docs/state-contracts/R0035-owner-decisions-proposed.md) — at its stated source, preparation or evidence scope.
+- External receipt `FOCUSED_MODEL_JOINED_CP9_LOG` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `FOCUSED_MODEL_JOINED_CP9_INPUT_HASHES` — exact bytes, source and literal verdict retained in the publication receipt manifest.
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/tests/real-sky/r0035-scintillation.test.mjs).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0035.md).
 - [Pinned historical/authority evidence 3](https://github.com/theislampill/salah_widget/blob/25495c2773ce1a0b96a061ca95bc3778f5818bad/docs/state-contracts/R0035-completion.md).
 
-**Evidence kind from the audit:** Owner amendment or product correction + offline test. **Remaining kind:** owner; record; browser.
+**Audit evidence kind:** Owner amendment or product correction + offline test. **Remaining kind:** owner; record; browser.
 
 **Named remaining records:** `PENDING_OWNER_DECISIONS_ON_FILED_SCOPE`, `PENDING_EXACT_MEAN_DISCRIMINATOR_AND_REPAIR_IF_REQUIRED`.
 
 ### P18 — Keep modulation within the declared bound, no greater than 0.3, and never exceed the corresponding unmodulated-flux upper limit.
 
-**Current proposed status: MET ON AN UNMERGED BRANCH.** Authority-checkpoint status: MET. Filed basis: Issue body.
+**Status: MET ON AN UNMERGED BRANCH.** Authority-checkpoint status: MET. Filed basis: Issue body.
 
 **Filed heading:** 7. Branch (i) — executable specification
 
@@ -1077,7 +1062,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > never beyond declared bound
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`; retrieved body line 106. Acceptance IDs: ES35-i-02.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`. Acceptance IDs: ES35-i-02.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -1087,21 +1072,21 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 **Artifacts and evidence:**
 
-- [tests/real-sky/r0035-mean.test.mjs](../../tests/real-sky/r0035-mean.test.mjs) — source, preparation or record at its stated scope.
-- [real-sky/native-scintillation.mjs](../../real-sky/native-scintillation.mjs) — source, preparation or record at its stated scope.
-- External receipt `FOCUSED_MODEL_JOINED_CP9_LOG` — preserve its original source and verdict; final published locator is pending in the external manifest.
-- External receipt `FOCUSED_MODEL_JOINED_CP9_INPUT_HASHES` — preserve its original source and verdict; final published locator is pending in the external manifest.
+- [tests/real-sky/r0035-mean.test.mjs](../../tests/real-sky/r0035-mean.test.mjs) — at its stated source, preparation or evidence scope.
+- [real-sky/native-scintillation.mjs](../../real-sky/native-scintillation.mjs) — at its stated source, preparation or evidence scope.
+- External receipt `FOCUSED_MODEL_JOINED_CP9_LOG` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `FOCUSED_MODEL_JOINED_CP9_INPUT_HASHES` — exact bytes, source and literal verdict retained in the publication receipt manifest.
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/real-sky/native-scintillation.mjs).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/tests/real-sky/r0035-scintillation.test.mjs).
 - [Pinned historical/authority evidence 3](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0035.md).
 
-**Evidence kind from the audit:** None. **Remaining kind:** record: bind scoped offline evidence to final publication subject.
+**Audit evidence kind:** None. **Remaining kind:** record: bind scoped offline evidence to final publication subject.
 
 **Named remaining records:** none additional within this stated scope.
 
 ### P19 — Evaluate at presentation cadence of at least 10 Hz when motion is allowed, avoid worker-cadence aliasing, and show that the four-second sampling negative control fails the cadence check.
 
-**Current proposed status: PARTLY MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
+**Status: PARTLY MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
 
 **Filed heading:** 7. Branch (i) — executable specification
 
@@ -1113,7 +1098,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > Factor evaluated at presentation cadence; a test that samples only every 4 s fails the cadence check
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`; retrieved body line 103. Acceptance IDs: ES35-i-03.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`. Acceptance IDs: ES35-i-03.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -1123,20 +1108,20 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 **Artifacts and evidence:**
 
-- [docs/state-contracts/R0035-browser-campaign.md](../../docs/state-contracts/R0035-browser-campaign.md) — source, preparation or record at its stated scope.
-- [docs/state-contracts/R0035-viewing-pack.md](../../docs/state-contracts/R0035-viewing-pack.md) — source, preparation or record at its stated scope.
-- [docs/state-contracts/R0035-owner-decisions-proposed.md](../../docs/state-contracts/R0035-owner-decisions-proposed.md) — source, preparation or record at its stated scope.
+- [docs/state-contracts/R0035-browser-campaign.md](../../docs/state-contracts/R0035-browser-campaign.md) — at its stated source, preparation or evidence scope.
+- [docs/state-contracts/R0035-viewing-pack.md](../../docs/state-contracts/R0035-viewing-pack.md) — at its stated source, preparation or evidence scope.
+- [docs/state-contracts/R0035-owner-decisions-proposed.md](../../docs/state-contracts/R0035-owner-decisions-proposed.md) — at its stated source, preparation or evidence scope.
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/tests/real-sky/r0035-scintillation.test.mjs).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0035.md).
 - [Pinned historical/authority evidence 3](https://github.com/theislampill/salah_widget/pull/171).
 
-**Evidence kind from the audit:** Native browser run (three engines, timing) + possible owner amendment. **Remaining kind:** owner; browser.
+**Audit evidence kind:** Native browser run (three engines, timing) + possible owner amendment. **Remaining kind:** owner; browser.
 
 **Named remaining records:** `PENDING_OWNER_DECISIONS_ON_FILED_SCOPE`, `PENDING_WINDOWS_CADENCE_LIFECYCLE_AND_RENEWAL`.
 
 ### P20 — Select and measure a permitted presentation composition option; preserve the specified star-only contribution and captured cloud/Moon clipping semantics; do not enable worker strength.
 
-**Current proposed status: PARTLY MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
+**Status: PARTLY MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
 
 **Filed heading:** 7. Branch (i) — executable specification
 
@@ -1156,7 +1141,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > (c) enabling the worker strength is rejected (aliasing; CP9-F007).
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`; retrieved body line 104. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`. Acceptance IDs: none separately assigned.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -1166,25 +1151,25 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 **Artifacts and evidence:**
 
-- [tests/real-sky/r0035-joined-host.test.mjs](../../tests/real-sky/r0035-joined-host.test.mjs) — source, preparation or record at its stated scope.
-- [docs/state-contracts/R0035-browser-campaign.md](../../docs/state-contracts/R0035-browser-campaign.md) — source, preparation or record at its stated scope.
-- [docs/state-contracts/R0035-viewing-pack.md](../../docs/state-contracts/R0035-viewing-pack.md) — source, preparation or record at its stated scope.
-- External receipt `FOCUSED_MODEL_JOINED_CP9_LOG` — preserve its original source and verdict; final published locator is pending in the external manifest.
-- External receipt `FOCUSED_MODEL_JOINED_CP9_INPUT_HASHES` — preserve its original source and verdict; final published locator is pending in the external manifest.
-- External receipt `INTERMEDIATE_RECOVERY_RED_GREEN_AND_MUTANTS` — preserve its original source and verdict; final published locator is pending in the external manifest.
+- [tests/real-sky/r0035-joined-host.test.mjs](../../tests/real-sky/r0035-joined-host.test.mjs) — at its stated source, preparation or evidence scope.
+- [docs/state-contracts/R0035-browser-campaign.md](../../docs/state-contracts/R0035-browser-campaign.md) — at its stated source, preparation or evidence scope.
+- [docs/state-contracts/R0035-viewing-pack.md](../../docs/state-contracts/R0035-viewing-pack.md) — at its stated source, preparation or evidence scope.
+- External receipt `FOCUSED_MODEL_JOINED_CP9_LOG` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `FOCUSED_MODEL_JOINED_CP9_INPUT_HASHES` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `INTERMEDIATE_RECOVERY_RED_GREEN_AND_MUTANTS` — exact bytes, source and literal verdict retained in the publication receipt manifest.
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/real-sky/native-host.mjs).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/real-sky/native-preview-host.mjs).
 - [Pinned historical/authority evidence 3](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/tests/real-sky/r0035-scintillation.test.mjs).
 - [Pinned historical/authority evidence 4](https://github.com/theislampill/salah_widget/pull/171).
 - [Pinned historical/authority evidence 5](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0035.md).
 
-**Evidence kind from the audit:** Native browser performance measurement. **Remaining kind:** browser.
+**Audit evidence kind:** Native browser performance measurement. **Remaining kind:** browser.
 
 **Named remaining records:** `PENDING_WINDOWS_MEASUREMENT_AND_LONG_TASK_ATTRIBUTION`.
 
 ### P21 — Share factor function and star identities across preview/refined layers and avoid a twinkle jump at handoff.
 
-**Current proposed status: PARTLY MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
+**Status: PARTLY MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
 
 **Filed heading:** 7. Branch (i) — executable specification
 
@@ -1192,7 +1177,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > Preview and refined layers use the same function and star ids so twinkle does not jump at preview→refined handoff.
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`; retrieved body line 105. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`. Acceptance IDs: none separately assigned.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -1202,25 +1187,25 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 **Artifacts and evidence:**
 
-- [tests/real-sky/r0035-joined-host.test.mjs](../../tests/real-sky/r0035-joined-host.test.mjs) — source, preparation or record at its stated scope.
-- [docs/state-contracts/R0035-browser-campaign.md](../../docs/state-contracts/R0035-browser-campaign.md) — source, preparation or record at its stated scope.
-- [docs/state-contracts/R0035-viewing-pack.md](../../docs/state-contracts/R0035-viewing-pack.md) — source, preparation or record at its stated scope.
-- External receipt `FOCUSED_MODEL_JOINED_CP9_LOG` — preserve its original source and verdict; final published locator is pending in the external manifest.
-- External receipt `FOCUSED_MODEL_JOINED_CP9_INPUT_HASHES` — preserve its original source and verdict; final published locator is pending in the external manifest.
-- External receipt `INTERMEDIATE_RECOVERY_RED_GREEN_AND_MUTANTS` — preserve its original source and verdict; final published locator is pending in the external manifest.
+- [tests/real-sky/r0035-joined-host.test.mjs](../../tests/real-sky/r0035-joined-host.test.mjs) — at its stated source, preparation or evidence scope.
+- [docs/state-contracts/R0035-browser-campaign.md](../../docs/state-contracts/R0035-browser-campaign.md) — at its stated source, preparation or evidence scope.
+- [docs/state-contracts/R0035-viewing-pack.md](../../docs/state-contracts/R0035-viewing-pack.md) — at its stated source, preparation or evidence scope.
+- External receipt `FOCUSED_MODEL_JOINED_CP9_LOG` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `FOCUSED_MODEL_JOINED_CP9_INPUT_HASHES` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `INTERMEDIATE_RECOVERY_RED_GREEN_AND_MUTANTS` — exact bytes, source and literal verdict retained in the publication receipt manifest.
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0035.md).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/real-sky/native-scintillation.mjs).
 - [Pinned historical/authority evidence 3](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/real-sky/native-host.mjs).
 - [Pinned historical/authority evidence 4](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/real-sky/native-preview-host.mjs).
 - [Pinned historical/authority evidence 5](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/tests/real-sky/r0035-scintillation.test.mjs).
 
-**Evidence kind from the audit:** Offline integration tests + native transition clips; targeted product work if invariant fails. **Remaining kind:** browser.
+**Audit evidence kind:** Offline integration tests + native transition clips; targeted product work if invariant fails. **Remaining kind:** browser.
 
 **Named remaining records:** `PENDING_OWNER_DECISIONS_ON_FILED_SCOPE`, `PENDING_JOINED_HOST_CONTROL_AND_RECOVERY_RECEIPTS`, `PENDING_WINDOWS_CADENCE_LIFECYCLE_AND_RENEWAL`.
 
 ### P22 — Withdraw the scintillation layer on any exception.
 
-**Current proposed status: MET ON AN UNMERGED BRANCH.** Authority-checkpoint status: MET. Filed basis: Issue body.
+**Status: MET ON AN UNMERGED BRANCH.** Authority-checkpoint status: MET. Filed basis: Issue body.
 
 **Filed heading:** 7. Branch (i) — executable specification
 
@@ -1228,7 +1213,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > Any exception withdraws the layer
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`; retrieved body line 107. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`. Acceptance IDs: none separately assigned.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -1238,20 +1223,20 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 **Artifacts and evidence:**
 
-- [tests/real-sky/r0035-joined-host.test.mjs](../../tests/real-sky/r0035-joined-host.test.mjs) — source, preparation or record at its stated scope.
-- External receipt `FOCUSED_MODEL_JOINED_CP9_LOG` — preserve its original source and verdict; final published locator is pending in the external manifest.
-- External receipt `FOCUSED_MODEL_JOINED_CP9_INPUT_HASHES` — preserve its original source and verdict; final published locator is pending in the external manifest.
-- External receipt `INTERMEDIATE_RECOVERY_RED_GREEN_AND_MUTANTS` — preserve its original source and verdict; final published locator is pending in the external manifest.
+- [tests/real-sky/r0035-joined-host.test.mjs](../../tests/real-sky/r0035-joined-host.test.mjs) — at its stated source, preparation or evidence scope.
+- External receipt `FOCUSED_MODEL_JOINED_CP9_LOG` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `FOCUSED_MODEL_JOINED_CP9_INPUT_HASHES` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `INTERMEDIATE_RECOVERY_RED_GREEN_AND_MUTANTS` — exact bytes, source and literal verdict retained in the publication receipt manifest.
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/real-sky/native-scintillation.mjs).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/tests/real-sky/r0035-scintillation.test.mjs).
 
-**Evidence kind from the audit:** None. **Remaining kind:** record: bind scoped offline evidence to final publication subject.
+**Audit evidence kind:** None. **Remaining kind:** record: bind scoped offline evidence to final publication subject.
 
 **Named remaining records:** none additional within this stated scope.
 
 ### P23 — Record the failure reason when an exception withdraws the layer.
 
-**Current proposed status: MET ON AN UNMERGED BRANCH.** Authority-checkpoint status: MET. Filed basis: Issue body.
+**Status: MET ON AN UNMERGED BRANCH.** Authority-checkpoint status: MET. Filed basis: Issue body.
 
 **Filed heading:** 7. Branch (i) — executable specification
 
@@ -1259,7 +1244,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > records a reason
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`; retrieved body line 107. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`. Acceptance IDs: none separately assigned.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -1269,21 +1254,21 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 **Artifacts and evidence:**
 
-- [tests/real-sky/r0035-joined-host.test.mjs](../../tests/real-sky/r0035-joined-host.test.mjs) — source, preparation or record at its stated scope.
-- External receipt `FOCUSED_MODEL_JOINED_CP9_LOG` — preserve its original source and verdict; final published locator is pending in the external manifest.
-- External receipt `FOCUSED_MODEL_JOINED_CP9_INPUT_HASHES` — preserve its original source and verdict; final published locator is pending in the external manifest.
-- External receipt `INTERMEDIATE_RECOVERY_RED_GREEN_AND_MUTANTS` — preserve its original source and verdict; final published locator is pending in the external manifest.
+- [tests/real-sky/r0035-joined-host.test.mjs](../../tests/real-sky/r0035-joined-host.test.mjs) — at its stated source, preparation or evidence scope.
+- External receipt `FOCUSED_MODEL_JOINED_CP9_LOG` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `FOCUSED_MODEL_JOINED_CP9_INPUT_HASHES` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `INTERMEDIATE_RECOVERY_RED_GREEN_AND_MUTANTS` — exact bytes, source and literal verdict retained in the publication receipt manifest.
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/real-sky/native-scintillation.mjs).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/real-sky/native-host.mjs).
 - [Pinned historical/authority evidence 3](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/tests/real-sky/r0035-scintillation.test.mjs).
 
-**Evidence kind from the audit:** None. **Remaining kind:** record: bind scoped offline evidence to final publication subject.
+**Audit evidence kind:** None. **Remaining kind:** record: bind scoped offline evidence to final publication subject.
 
 **Named remaining records:** none additional within this stated scope.
 
 ### P24 — Preserve the sky when the scintillation layer fails.
 
-**Current proposed status: MET ON AN UNMERGED BRANCH.** Authority-checkpoint status: MET. Filed basis: Issue body.
+**Status: MET ON AN UNMERGED BRANCH.** Authority-checkpoint status: MET. Filed basis: Issue body.
 
 **Filed heading:** 7. Branch (i) — executable specification
 
@@ -1291,7 +1276,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > the sky remains
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`; retrieved body line 107. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`. Acceptance IDs: none separately assigned.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -1301,22 +1286,22 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 **Artifacts and evidence:**
 
-- [tests/real-sky/r0035-joined-host.test.mjs](../../tests/real-sky/r0035-joined-host.test.mjs) — source, preparation or record at its stated scope.
-- External receipt `FOCUSED_MODEL_JOINED_CP9_LOG` — preserve its original source and verdict; final published locator is pending in the external manifest.
-- External receipt `FOCUSED_MODEL_JOINED_CP9_INPUT_HASHES` — preserve its original source and verdict; final published locator is pending in the external manifest.
-- External receipt `INTERMEDIATE_RECOVERY_RED_GREEN_AND_MUTANTS` — preserve its original source and verdict; final published locator is pending in the external manifest.
+- [tests/real-sky/r0035-joined-host.test.mjs](../../tests/real-sky/r0035-joined-host.test.mjs) — at its stated source, preparation or evidence scope.
+- External receipt `FOCUSED_MODEL_JOINED_CP9_LOG` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `FOCUSED_MODEL_JOINED_CP9_INPUT_HASHES` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `INTERMEDIATE_RECOVERY_RED_GREEN_AND_MUTANTS` — exact bytes, source and literal verdict retained in the publication receipt manifest.
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/real-sky/native-scintillation.mjs).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/real-sky/native-host.mjs).
 - [Pinned historical/authority evidence 3](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/real-sky/native-preview-host.mjs).
 - [Pinned historical/authority evidence 4](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/tests/real-sky/r0035-scintillation.test.mjs).
 
-**Evidence kind from the audit:** None. **Remaining kind:** record: bind scoped offline evidence to final publication subject.
+**Audit evidence kind:** None. **Remaining kind:** record: bind scoped offline evidence to final publication subject.
 
 **Named remaining records:** none additional within this stated scope.
 
 ### P25 — Keep prayer behavior unaffected by scintillation failures.
 
-**Current proposed status: PARTLY MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
+**Status: PARTLY MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
 
 **Filed heading:** 7. Branch (i) — executable specification
 
@@ -1324,7 +1309,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > prayer unaffected by any failure (failures withdraw the layer)
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`; retrieved body line 106. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`. Acceptance IDs: none separately assigned.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -1334,24 +1319,24 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 **Artifacts and evidence:**
 
-- [tests/real-sky/r0035-joined-host.test.mjs](../../tests/real-sky/r0035-joined-host.test.mjs) — source, preparation or record at its stated scope.
-- [docs/state-contracts/R0035-browser-campaign.md](../../docs/state-contracts/R0035-browser-campaign.md) — source, preparation or record at its stated scope.
-- [docs/state-contracts/R0035-viewing-pack.md](../../docs/state-contracts/R0035-viewing-pack.md) — source, preparation or record at its stated scope.
-- External receipt `FOCUSED_MODEL_JOINED_CP9_LOG` — preserve its original source and verdict; final published locator is pending in the external manifest.
-- External receipt `FOCUSED_MODEL_JOINED_CP9_INPUT_HASHES` — preserve its original source and verdict; final published locator is pending in the external manifest.
-- External receipt `INTERMEDIATE_RECOVERY_RED_GREEN_AND_MUTANTS` — preserve its original source and verdict; final published locator is pending in the external manifest.
+- [tests/real-sky/r0035-joined-host.test.mjs](../../tests/real-sky/r0035-joined-host.test.mjs) — at its stated source, preparation or evidence scope.
+- [docs/state-contracts/R0035-browser-campaign.md](../../docs/state-contracts/R0035-browser-campaign.md) — at its stated source, preparation or evidence scope.
+- [docs/state-contracts/R0035-viewing-pack.md](../../docs/state-contracts/R0035-viewing-pack.md) — at its stated source, preparation or evidence scope.
+- External receipt `FOCUSED_MODEL_JOINED_CP9_LOG` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `FOCUSED_MODEL_JOINED_CP9_INPUT_HASHES` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `INTERMEDIATE_RECOVERY_RED_GREEN_AND_MUTANTS` — exact bytes, source and literal verdict retained in the publication receipt manifest.
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/tests/real-sky/r0035-scintillation.test.mjs).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/real-sky/native-host.mjs).
 - [Pinned historical/authority evidence 3](https://github.com/theislampill/salah_widget/pull/171).
 - [Pinned historical/authority evidence 4](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/AGENTS.md).
 
-**Evidence kind from the audit:** Offline integration test + native fault observation. **Remaining kind:** browser.
+**Audit evidence kind:** Offline integration test + native fault observation. **Remaining kind:** browser.
 
 **Named remaining records:** `PENDING_JOINED_HOST_CONTROL_AND_RECOVERY_RECEIPTS`, `PENDING_WINDOWS_CADENCE_LIFECYCLE_AND_RENEWAL`.
 
 ### P26 — Preserve R002C exception containment when the layer runs inside present.
 
-**Current proposed status: MET ON AN UNMERGED BRANCH.** Authority-checkpoint status: NOT MET. Filed basis: Issue body.
+**Status: MET ON AN UNMERGED BRANCH.** Authority-checkpoint status: NOT MET. Filed basis: Issue body.
 
 **Filed heading:** 9. Dependencies and overlap
 
@@ -1359,7 +1344,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > must not add an unguarded throw path
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#9-dependencies-and-overlap`; retrieved body line 150. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#9-dependencies-and-overlap`. Acceptance IDs: none separately assigned.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -1369,16 +1354,16 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 **Artifacts and evidence:**
 
-- [tests/real-sky/r0035-joined-host.test.mjs](../../tests/real-sky/r0035-joined-host.test.mjs) — source, preparation or record at its stated scope.
-- [docs/state-contracts/R0035-browser-campaign.md](../../docs/state-contracts/R0035-browser-campaign.md) — source, preparation or record at its stated scope.
-- External receipt `FOCUSED_MODEL_JOINED_CP9_LOG` — preserve its original source and verdict; final published locator is pending in the external manifest.
-- External receipt `FOCUSED_MODEL_JOINED_CP9_INPUT_HASHES` — preserve its original source and verdict; final published locator is pending in the external manifest.
-- External receipt `INTERMEDIATE_RECOVERY_RED_GREEN_AND_MUTANTS` — preserve its original source and verdict; final published locator is pending in the external manifest.
+- [tests/real-sky/r0035-joined-host.test.mjs](../../tests/real-sky/r0035-joined-host.test.mjs) — at its stated source, preparation or evidence scope.
+- [docs/state-contracts/R0035-browser-campaign.md](../../docs/state-contracts/R0035-browser-campaign.md) — at its stated source, preparation or evidence scope.
+- External receipt `FOCUSED_MODEL_JOINED_CP9_LOG` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `FOCUSED_MODEL_JOINED_CP9_INPUT_HASHES` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `INTERMEDIATE_RECOVERY_RED_GREEN_AND_MUTANTS` — exact bytes, source and literal verdict retained in the publication receipt manifest.
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/real-sky/native-scintillation.mjs).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/real-sky/native-preview-host.mjs#L37-L48).
 - [Pinned historical/authority evidence 3](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/src/native/index.html#L4413-L4415).
 
-**Evidence kind from the audit:** Product fix + offline fault test; native recovery observation. **Remaining kind:** record: bind scoped offline evidence to final publication subject.
+**Audit evidence kind:** Product fix + offline fault test; native recovery observation. **Remaining kind:** record: bind scoped offline evidence to final publication subject.
 
 **Named remaining records:** `PENDING_FINAL_BINDING_OF_SCOPED_RECOVERY_EVIDENCE`.
 
@@ -1386,7 +1371,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 ### P27 — Report the real producer's current factor for the brightest modulated visible star.
 
-**Current proposed status: PARTLY MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
+**Status: PARTLY MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
 
 **Filed heading:** 7. Branch (i) — executable specification
 
@@ -1394,7 +1379,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > The overlay star line samples the real producer (current factor and pixel Δ of the brightest modulated visible star, producer active/inactive with reason).
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`; retrieved body line 108. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`. Acceptance IDs: none separately assigned.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -1404,23 +1389,23 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 **Artifacts and evidence:**
 
-- [tests/real-sky/r0035-joined-host.test.mjs](../../tests/real-sky/r0035-joined-host.test.mjs) — source, preparation or record at its stated scope.
-- [docs/state-contracts/R0035-browser-campaign.md](../../docs/state-contracts/R0035-browser-campaign.md) — source, preparation or record at its stated scope.
-- [docs/state-contracts/R0035-viewing-pack.md](../../docs/state-contracts/R0035-viewing-pack.md) — source, preparation or record at its stated scope.
-- External receipt `FOCUSED_MODEL_JOINED_CP9_LOG` — preserve its original source and verdict; final published locator is pending in the external manifest.
-- External receipt `FOCUSED_MODEL_JOINED_CP9_INPUT_HASHES` — preserve its original source and verdict; final published locator is pending in the external manifest.
-- External receipt `INTERMEDIATE_RECOVERY_RED_GREEN_AND_MUTANTS` — preserve its original source and verdict; final published locator is pending in the external manifest.
+- [tests/real-sky/r0035-joined-host.test.mjs](../../tests/real-sky/r0035-joined-host.test.mjs) — at its stated source, preparation or evidence scope.
+- [docs/state-contracts/R0035-browser-campaign.md](../../docs/state-contracts/R0035-browser-campaign.md) — at its stated source, preparation or evidence scope.
+- [docs/state-contracts/R0035-viewing-pack.md](../../docs/state-contracts/R0035-viewing-pack.md) — at its stated source, preparation or evidence scope.
+- External receipt `FOCUSED_MODEL_JOINED_CP9_LOG` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `FOCUSED_MODEL_JOINED_CP9_INPUT_HASHES` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `INTERMEDIATE_RECOVERY_RED_GREEN_AND_MUTANTS` — exact bytes, source and literal verdict retained in the publication receipt manifest.
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/src/native/index.html).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/tests/real-sky/r0035-scintillation.test.mjs).
 - [Pinned historical/authority evidence 3](https://github.com/theislampill/salah_widget/pull/171).
 
-**Evidence kind from the audit:** Native browser observation + possible small telemetry repair. **Remaining kind:** browser.
+**Audit evidence kind:** Native browser observation + possible small telemetry repair. **Remaining kind:** browser.
 
 **Named remaining records:** `PENDING_JOINED_HOST_CONTROL_AND_RECOVERY_RECEIPTS`, `PENDING_WINDOWS_CADENCE_LIFECYCLE_AND_RENEWAL`, `PENDING_WINDOWS_PRODUCER_TELEMETRY_PIXEL_AND_CLIP_WITNESS`.
 
 ### P28 — Report the real pixel delta of the brightest modulated visible star.
 
-**Current proposed status: PARTLY MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
+**Status: PARTLY MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
 
 **Filed heading:** 7. Branch (i) — executable specification
 
@@ -1428,7 +1413,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > The overlay star line samples the real producer (current factor and pixel Δ of the brightest modulated visible star, producer active/inactive with reason).
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`; retrieved body line 108. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`. Acceptance IDs: none separately assigned.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -1438,23 +1423,23 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 **Artifacts and evidence:**
 
-- [tests/real-sky/r0035-joined-host.test.mjs](../../tests/real-sky/r0035-joined-host.test.mjs) — source, preparation or record at its stated scope.
-- [docs/state-contracts/R0035-browser-campaign.md](../../docs/state-contracts/R0035-browser-campaign.md) — source, preparation or record at its stated scope.
-- [docs/state-contracts/R0035-viewing-pack.md](../../docs/state-contracts/R0035-viewing-pack.md) — source, preparation or record at its stated scope.
-- External receipt `FOCUSED_MODEL_JOINED_CP9_LOG` — preserve its original source and verdict; final published locator is pending in the external manifest.
-- External receipt `FOCUSED_MODEL_JOINED_CP9_INPUT_HASHES` — preserve its original source and verdict; final published locator is pending in the external manifest.
-- External receipt `INTERMEDIATE_RECOVERY_RED_GREEN_AND_MUTANTS` — preserve its original source and verdict; final published locator is pending in the external manifest.
+- [tests/real-sky/r0035-joined-host.test.mjs](../../tests/real-sky/r0035-joined-host.test.mjs) — at its stated source, preparation or evidence scope.
+- [docs/state-contracts/R0035-browser-campaign.md](../../docs/state-contracts/R0035-browser-campaign.md) — at its stated source, preparation or evidence scope.
+- [docs/state-contracts/R0035-viewing-pack.md](../../docs/state-contracts/R0035-viewing-pack.md) — at its stated source, preparation or evidence scope.
+- External receipt `FOCUSED_MODEL_JOINED_CP9_LOG` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `FOCUSED_MODEL_JOINED_CP9_INPUT_HASHES` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `INTERMEDIATE_RECOVERY_RED_GREEN_AND_MUTANTS` — exact bytes, source and literal verdict retained in the publication receipt manifest.
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/real-sky/native-scintillation.mjs).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/src/native/index.html).
 - [Pinned historical/authority evidence 3](https://github.com/theislampill/salah_widget/pull/171).
 
-**Evidence kind from the audit:** Native browser run (actual pixel/telemetry correlation). **Remaining kind:** browser.
+**Audit evidence kind:** Native browser run (actual pixel/telemetry correlation). **Remaining kind:** browser.
 
 **Named remaining records:** `PENDING_WINDOWS_PRODUCER_TELEMETRY_PIXEL_AND_CLIP_WITNESS`.
 
 ### P29 — Report producer active/inactive state and its reason.
 
-**Current proposed status: PARTLY MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
+**Status: PARTLY MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
 
 **Filed heading:** 7. Branch (i) — executable specification
 
@@ -1462,7 +1447,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > producer active/inactive with reason
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`; retrieved body line 108. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`. Acceptance IDs: none separately assigned.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -1472,23 +1457,23 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 **Artifacts and evidence:**
 
-- [tests/real-sky/r0035-joined-host.test.mjs](../../tests/real-sky/r0035-joined-host.test.mjs) — source, preparation or record at its stated scope.
-- [docs/state-contracts/R0035-browser-campaign.md](../../docs/state-contracts/R0035-browser-campaign.md) — source, preparation or record at its stated scope.
-- [docs/state-contracts/R0035-viewing-pack.md](../../docs/state-contracts/R0035-viewing-pack.md) — source, preparation or record at its stated scope.
-- External receipt `FOCUSED_MODEL_JOINED_CP9_LOG` — preserve its original source and verdict; final published locator is pending in the external manifest.
-- External receipt `FOCUSED_MODEL_JOINED_CP9_INPUT_HASHES` — preserve its original source and verdict; final published locator is pending in the external manifest.
-- External receipt `INTERMEDIATE_RECOVERY_RED_GREEN_AND_MUTANTS` — preserve its original source and verdict; final published locator is pending in the external manifest.
+- [tests/real-sky/r0035-joined-host.test.mjs](../../tests/real-sky/r0035-joined-host.test.mjs) — at its stated source, preparation or evidence scope.
+- [docs/state-contracts/R0035-browser-campaign.md](../../docs/state-contracts/R0035-browser-campaign.md) — at its stated source, preparation or evidence scope.
+- [docs/state-contracts/R0035-viewing-pack.md](../../docs/state-contracts/R0035-viewing-pack.md) — at its stated source, preparation or evidence scope.
+- External receipt `FOCUSED_MODEL_JOINED_CP9_LOG` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `FOCUSED_MODEL_JOINED_CP9_INPUT_HASHES` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `INTERMEDIATE_RECOVERY_RED_GREEN_AND_MUTANTS` — exact bytes, source and literal verdict retained in the publication receipt manifest.
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/real-sky/native-scintillation.mjs).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/src/native/index.html).
 - [Pinned historical/authority evidence 3](https://github.com/theislampill/salah_widget/pull/171).
 
-**Evidence kind from the audit:** Offline integration test + native observation; targeted telemetry repair. **Remaining kind:** browser.
+**Audit evidence kind:** Offline integration test + native observation; targeted telemetry repair. **Remaining kind:** browser.
 
 **Named remaining records:** `PENDING_JOINED_HOST_CONTROL_AND_RECOVERY_RECEIPTS`, `PENDING_WINDOWS_CADENCE_LIFECYCLE_AND_RENEWAL`, `PENDING_WINDOWS_PRODUCER_TELEMETRY_PIXEL_AND_CLIP_WITNESS`.
 
 ### P30 — Make ISM-SKY-031 star telemetry rows measure the real producer and support that behavior with unit and native observations.
 
-**Current proposed status: PARTLY MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
+**Status: PARTLY MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
 
 **Filed heading:** 4. Status today and target
 
@@ -1496,7 +1481,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > rows measure the real producer, unit + native
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#4-status-today-and-target`; retrieved body line 49. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#4-status-today-and-target`. Acceptance IDs: none separately assigned.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -1506,23 +1491,23 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 **Artifacts and evidence:**
 
-- [tests/real-sky/r0035-joined-host.test.mjs](../../tests/real-sky/r0035-joined-host.test.mjs) — source, preparation or record at its stated scope.
-- [docs/state-contracts/R0035-browser-campaign.md](../../docs/state-contracts/R0035-browser-campaign.md) — source, preparation or record at its stated scope.
-- [docs/state-contracts/R0035-viewing-pack.md](../../docs/state-contracts/R0035-viewing-pack.md) — source, preparation or record at its stated scope.
-- External receipt `FOCUSED_MODEL_JOINED_CP9_LOG` — preserve its original source and verdict; final published locator is pending in the external manifest.
-- External receipt `FOCUSED_MODEL_JOINED_CP9_INPUT_HASHES` — preserve its original source and verdict; final published locator is pending in the external manifest.
-- External receipt `INTERMEDIATE_RECOVERY_RED_GREEN_AND_MUTANTS` — preserve its original source and verdict; final published locator is pending in the external manifest.
+- [tests/real-sky/r0035-joined-host.test.mjs](../../tests/real-sky/r0035-joined-host.test.mjs) — at its stated source, preparation or evidence scope.
+- [docs/state-contracts/R0035-browser-campaign.md](../../docs/state-contracts/R0035-browser-campaign.md) — at its stated source, preparation or evidence scope.
+- [docs/state-contracts/R0035-viewing-pack.md](../../docs/state-contracts/R0035-viewing-pack.md) — at its stated source, preparation or evidence scope.
+- External receipt `FOCUSED_MODEL_JOINED_CP9_LOG` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `FOCUSED_MODEL_JOINED_CP9_INPUT_HASHES` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `INTERMEDIATE_RECOVERY_RED_GREEN_AND_MUTANTS` — exact bytes, source and literal verdict retained in the publication receipt manifest.
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/src/native/index.html).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/tests/real-sky/r0035-scintillation.test.mjs).
 - [Pinned historical/authority evidence 3](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/IMPLICIT_STATES.md).
 
-**Evidence kind from the audit:** Native browser run + registry record. **Remaining kind:** browser.
+**Audit evidence kind:** Native browser run + registry record. **Remaining kind:** browser.
 
 **Named remaining records:** `PENDING_WINDOWS_PRODUCER_TELEMETRY_PIXEL_AND_CLIP_WITNESS`.
 
 ### P31 — Provide a real clear-night clip lasting 15–60 seconds in Chromium, Firefox and WebKit.
 
-**Current proposed status: NOT MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
+**Status: NOT MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
 
 **Filed heading:** 7. Branch (i) — executable specification
 
@@ -1530,7 +1515,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > Real 15–60 s clip and `debugMotion` 10 s/60 s star Δ ≠ 0 on a clear night in Chromium, Firefox, WebKit; judged "visible but not cartoonish" by the star/night-sky judge
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`; retrieved body line 118. Acceptance IDs: ES35-i-05.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`. Acceptance IDs: ES35-i-05.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -1540,18 +1525,18 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 **Artifacts and evidence:**
 
-- [docs/state-contracts/R0035-browser-campaign.md](../../docs/state-contracts/R0035-browser-campaign.md) — source, preparation or record at its stated scope.
-- [docs/state-contracts/R0035-viewing-pack.md](../../docs/state-contracts/R0035-viewing-pack.md) — source, preparation or record at its stated scope.
+- [docs/state-contracts/R0035-browser-campaign.md](../../docs/state-contracts/R0035-browser-campaign.md) — at its stated source, preparation or evidence scope.
+- [docs/state-contracts/R0035-viewing-pack.md](../../docs/state-contracts/R0035-viewing-pack.md) — at its stated source, preparation or evidence scope.
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/pull/171).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0035.md).
 
-**Evidence kind from the audit:** Native browser campaign (three engines, clips). **Remaining kind:** browser.
+**Audit evidence kind:** Native browser campaign (three engines, clips). **Remaining kind:** browser.
 
 **Named remaining records:** `PENDING_WINDOWS_PRODUCER_TELEMETRY_PIXEL_AND_CLIP_WITNESS`.
 
 ### P32 — Demonstrate nonzero debugMotion star deltas over both 10 seconds and 60 seconds in the required clear-night engine observations.
 
-**Current proposed status: NOT MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
+**Status: NOT MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
 
 **Filed heading:** 7. Branch (i) — executable specification
 
@@ -1563,7 +1548,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > Real 15–60 s clip and `debugMotion` 10 s/60 s star Δ ≠ 0 on a clear night in Chromium, Firefox, WebKit; judged "visible but not cartoonish" by the star/night-sky judge
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`; retrieved body line 118. Acceptance IDs: ES35-i-05.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`. Acceptance IDs: ES35-i-05.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -1573,22 +1558,22 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 **Artifacts and evidence:**
 
-- [tests/real-sky/r0035-mean.test.mjs](../../tests/real-sky/r0035-mean.test.mjs) — source, preparation or record at its stated scope.
-- [real-sky/native-scintillation.mjs](../../real-sky/native-scintillation.mjs) — source, preparation or record at its stated scope.
-- [docs/state-contracts/R0035-browser-campaign.md](../../docs/state-contracts/R0035-browser-campaign.md) — source, preparation or record at its stated scope.
-- [docs/state-contracts/R0035-viewing-pack.md](../../docs/state-contracts/R0035-viewing-pack.md) — source, preparation or record at its stated scope.
-- External receipt `FOCUSED_MODEL_JOINED_CP9_LOG` — preserve its original source and verdict; final published locator is pending in the external manifest.
-- External receipt `FOCUSED_MODEL_JOINED_CP9_INPUT_HASHES` — preserve its original source and verdict; final published locator is pending in the external manifest.
+- [tests/real-sky/r0035-mean.test.mjs](../../tests/real-sky/r0035-mean.test.mjs) — at its stated source, preparation or evidence scope.
+- [real-sky/native-scintillation.mjs](../../real-sky/native-scintillation.mjs) — at its stated source, preparation or evidence scope.
+- [docs/state-contracts/R0035-browser-campaign.md](../../docs/state-contracts/R0035-browser-campaign.md) — at its stated source, preparation or evidence scope.
+- [docs/state-contracts/R0035-viewing-pack.md](../../docs/state-contracts/R0035-viewing-pack.md) — at its stated source, preparation or evidence scope.
+- External receipt `FOCUSED_MODEL_JOINED_CP9_LOG` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `FOCUSED_MODEL_JOINED_CP9_INPUT_HASHES` — exact bytes, source and literal verdict retained in the publication receipt manifest.
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/src/native/index.html).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/pull/171).
 
-**Evidence kind from the audit:** Native browser campaign (three engines, overlay). **Remaining kind:** browser.
+**Audit evidence kind:** Native browser campaign (three engines, overlay). **Remaining kind:** browser.
 
 **Named remaining records:** `PENDING_WINDOWS_PRODUCER_TELEMETRY_PIXEL_AND_CLIP_WITNESS`.
 
 ### P33 — Obtain the star/night-sky judge's visible-but-not-cartoonish judgment.
 
-**Current proposed status: NOT MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
+**Status: NOT MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
 
 **Filed heading:** 7. Branch (i) — executable specification
 
@@ -1596,7 +1581,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > judged "visible but not cartoonish" by the star/night-sky judge
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`; retrieved body line 118. Acceptance IDs: ES35-i-05.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`. Acceptance IDs: ES35-i-05.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -1606,18 +1591,18 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 **Artifacts and evidence:**
 
-- [docs/state-contracts/R0035-browser-campaign.md](../../docs/state-contracts/R0035-browser-campaign.md) — source, preparation or record at its stated scope.
-- [docs/state-contracts/R0035-viewing-pack.md](../../docs/state-contracts/R0035-viewing-pack.md) — source, preparation or record at its stated scope.
+- [docs/state-contracts/R0035-browser-campaign.md](../../docs/state-contracts/R0035-browser-campaign.md) — at its stated source, preparation or evidence scope.
+- [docs/state-contracts/R0035-viewing-pack.md](../../docs/state-contracts/R0035-viewing-pack.md) — at its stated source, preparation or evidence scope.
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0035.md).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/pull/171).
 
-**Evidence kind from the audit:** Owner viewing / attributed star-judge review. **Remaining kind:** browser/viewing.
+**Audit evidence kind:** Owner viewing / attributed star-judge review. **Remaining kind:** browser/viewing.
 
 **Named remaining records:** `PENDING_FINAL_VISUAL_APPROVAL_RECEIPT`, `PENDING_SEQUENTIAL_PANEL_AND_REGRESSION_JUDGMENTS`.
 
 ### P34 — Demonstrate absence of near-Fajr artefacts using the required crops.
 
-**Current proposed status: NOT MET.** Authority-checkpoint status: NOT MET. Filed basis: Issue body.
+**Status: NOT MET.** Authority-checkpoint status: NOT MET. Filed basis: Issue body.
 
 **Filed heading:** 7. Branch (i) — executable specification
 
@@ -1625,7 +1610,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > near Fajr no artefacts
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`; retrieved body line 120. Acceptance IDs: ES35-i-07.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`. Acceptance IDs: ES35-i-07.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -1638,13 +1623,13 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/pull/171).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0035.md).
 
-**Evidence kind from the audit:** Native browser run (twilight/Fajr). **Remaining kind:** browser.
+**Audit evidence kind:** Native browser run (twilight/Fajr). **Remaining kind:** browser.
 
 **Named remaining records:** `PENDING_WINDOWS_CLOUD_FAJR_DAY_CELLS`.
 
 ### P35 — Demonstrate no daytime scintillation effect using the required crops.
 
-**Current proposed status: PARTLY MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
+**Status: PARTLY MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
 
 **Filed heading:** 7. Branch (i) — executable specification
 
@@ -1652,7 +1637,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > daytime none
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`; retrieved body line 120. Acceptance IDs: ES35-i-07.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`. Acceptance IDs: ES35-i-07.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -1665,13 +1650,13 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/tests/real-sky/r0035-scintillation.test.mjs).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/pull/171).
 
-**Evidence kind from the audit:** Native browser observation (day boundary). **Remaining kind:** browser.
+**Audit evidence kind:** Native browser observation (day boundary). **Remaining kind:** browser.
 
 **Named remaining records:** `PENDING_WINDOWS_CLOUD_FAJR_DAY_CELLS`.
 
 ### P36 — Demonstrate intact header buckle cut-out, footer and prayer rows, with the 325×530 geometry unchanged.
 
-**Current proposed status: PARTLY MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
+**Status: PARTLY MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
 
 **Filed heading:** 7. Branch (i) — executable specification
 
@@ -1679,7 +1664,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > Header buckle cut-out, footer and prayer rows intact; 325×530 unchanged
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`; retrieved body line 121. Acceptance IDs: ES35-i-08.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`. Acceptance IDs: ES35-i-08.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -1693,13 +1678,13 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/AGENTS.md).
 - [Pinned historical/authority evidence 3](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0035.md).
 
-**Evidence kind from the audit:** Native browser run + UI judge. **Remaining kind:** browser.
+**Audit evidence kind:** Native browser run + UI judge. **Remaining kind:** browser.
 
 **Named remaining records:** `PENDING_WINDOWS_CARD_AND_BUCKLE_CELLS`, `PENDING_SEQUENTIAL_PANEL_AND_REGRESSION_JUDGMENTS`.
 
 ### P37 — Use the referenced R0034 section 5.4 performance protocol.
 
-**Current proposed status: PARTLY MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
+**Status: PARTLY MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
 
 **Filed heading:** 7. Branch (i) — executable specification
 
@@ -1707,7 +1692,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > Same protocol as R0034 §5.4
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`; retrieved body line 122. Acceptance IDs: ES35-i-09.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`. Acceptance IDs: ES35-i-09.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -1717,22 +1702,22 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 **Artifacts and evidence:**
 
-- [tests/real-sky/r0035-joined-host.test.mjs](../../tests/real-sky/r0035-joined-host.test.mjs) — source, preparation or record at its stated scope.
-- [docs/state-contracts/R0035-browser-campaign.md](../../docs/state-contracts/R0035-browser-campaign.md) — source, preparation or record at its stated scope.
-- [docs/state-contracts/R0035-viewing-pack.md](../../docs/state-contracts/R0035-viewing-pack.md) — source, preparation or record at its stated scope.
-- External receipt `FOCUSED_MODEL_JOINED_CP9_LOG` — preserve its original source and verdict; final published locator is pending in the external manifest.
-- External receipt `FOCUSED_MODEL_JOINED_CP9_INPUT_HASHES` — preserve its original source and verdict; final published locator is pending in the external manifest.
-- External receipt `INTERMEDIATE_RECOVERY_RED_GREEN_AND_MUTANTS` — preserve its original source and verdict; final published locator is pending in the external manifest.
+- [tests/real-sky/r0035-joined-host.test.mjs](../../tests/real-sky/r0035-joined-host.test.mjs) — at its stated source, preparation or evidence scope.
+- [docs/state-contracts/R0035-browser-campaign.md](../../docs/state-contracts/R0035-browser-campaign.md) — at its stated source, preparation or evidence scope.
+- [docs/state-contracts/R0035-viewing-pack.md](../../docs/state-contracts/R0035-viewing-pack.md) — at its stated source, preparation or evidence scope.
+- External receipt `FOCUSED_MODEL_JOINED_CP9_LOG` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `FOCUSED_MODEL_JOINED_CP9_INPUT_HASHES` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `INTERMEDIATE_RECOVERY_RED_GREEN_AND_MUTANTS` — exact bytes, source and literal verdict retained in the publication receipt manifest.
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0034.md).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/pull/171).
 
-**Evidence kind from the audit:** Native browser performance campaign. **Remaining kind:** browser; owner.
+**Audit evidence kind:** Native browser performance campaign. **Remaining kind:** browser; owner.
 
 **Named remaining records:** `PENDING_WINDOWS_MEASUREMENT_AND_LONG_TASK_ATTRIBUTION`.
 
 ### P38 — Demonstrate no attributable long task.
 
-**Current proposed status: NOT MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
+**Status: NOT MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
 
 **Filed heading:** 7. Branch (i) — executable specification
 
@@ -1740,7 +1725,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > no attributable long task
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`; retrieved body line 122. Acceptance IDs: ES35-i-09.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`. Acceptance IDs: ES35-i-09.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -1750,20 +1735,20 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 **Artifacts and evidence:**
 
-- [docs/state-contracts/R0035-browser-campaign.md](../../docs/state-contracts/R0035-browser-campaign.md) — source, preparation or record at its stated scope.
-- [docs/state-contracts/R0035-viewing-pack.md](../../docs/state-contracts/R0035-viewing-pack.md) — source, preparation or record at its stated scope.
-- [docs/state-contracts/R0035-owner-decisions-proposed.md](../../docs/state-contracts/R0035-owner-decisions-proposed.md) — source, preparation or record at its stated scope.
+- [docs/state-contracts/R0035-browser-campaign.md](../../docs/state-contracts/R0035-browser-campaign.md) — at its stated source, preparation or evidence scope.
+- [docs/state-contracts/R0035-viewing-pack.md](../../docs/state-contracts/R0035-viewing-pack.md) — at its stated source, preparation or evidence scope.
+- [docs/state-contracts/R0035-owner-decisions-proposed.md](../../docs/state-contracts/R0035-owner-decisions-proposed.md) — at its stated source, preparation or evidence scope.
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/pull/171).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/blob/25495c2773ce1a0b96a061ca95bc3778f5818bad/docs/state-contracts/R0035-completion.md).
 - [Pinned historical/authority evidence 3](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0035.md).
 
-**Evidence kind from the audit:** Native browser performance campaign (task attribution). **Remaining kind:** browser; owner.
+**Audit evidence kind:** Native browser performance campaign (task attribution). **Remaining kind:** browser; owner.
 
 **Named remaining records:** `PENDING_OWNER_DECISIONS_ON_FILED_SCOPE`, `PENDING_WINDOWS_MEASUREMENT_AND_LONG_TASK_ATTRIBUTION`.
 
 ### P39 — Demonstrate compose p95 within the owner's budget.
 
-**Current proposed status: NOT MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
+**Status: NOT MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
 
 **Filed heading:** 7. Branch (i) — executable specification
 
@@ -1771,7 +1756,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > compose p95 within the owner's budget
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`; retrieved body line 122. Acceptance IDs: ES35-i-09.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`. Acceptance IDs: ES35-i-09.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -1781,20 +1766,20 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 **Artifacts and evidence:**
 
-- [docs/state-contracts/R0035-browser-campaign.md](../../docs/state-contracts/R0035-browser-campaign.md) — source, preparation or record at its stated scope.
-- [docs/state-contracts/R0035-viewing-pack.md](../../docs/state-contracts/R0035-viewing-pack.md) — source, preparation or record at its stated scope.
-- [docs/state-contracts/R0035-owner-decisions-proposed.md](../../docs/state-contracts/R0035-owner-decisions-proposed.md) — source, preparation or record at its stated scope.
+- [docs/state-contracts/R0035-browser-campaign.md](../../docs/state-contracts/R0035-browser-campaign.md) — at its stated source, preparation or evidence scope.
+- [docs/state-contracts/R0035-viewing-pack.md](../../docs/state-contracts/R0035-viewing-pack.md) — at its stated source, preparation or evidence scope.
+- [docs/state-contracts/R0035-owner-decisions-proposed.md](../../docs/state-contracts/R0035-owner-decisions-proposed.md) — at its stated source, preparation or evidence scope.
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/25495c2773ce1a0b96a061ca95bc3778f5818bad/docs/state-contracts/R0035-completion.md).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0034.md).
 - [Pinned historical/authority evidence 3](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0035.md).
 
-**Evidence kind from the audit:** Owner criterion confirmation if needed + native compose measurements. **Remaining kind:** browser; owner.
+**Audit evidence kind:** Owner criterion confirmation if needed + native compose measurements. **Remaining kind:** browser; owner.
 
 **Named remaining records:** `PENDING_OWNER_DECISIONS_ON_FILED_SCOPE`, `PENDING_WINDOWS_MEASUREMENT_AND_LONG_TASK_ATTRIBUTION`.
 
 ### P40 — Run at least five skeptical visual judges sequentially on one preview server, allowing failure.
 
-**Current proposed status: NOT MET.** Authority-checkpoint status: NOT MET. Filed basis: Issue body.
+**Status: NOT MET.** Authority-checkpoint status: NOT MET. Filed basis: Issue body.
 
 **Filed heading:** 7. Branch (i) — executable specification
 
@@ -1802,7 +1787,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > Skeptic visual panel ≥ 5, run sequentially on one preview server, may FAIL
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`; retrieved body line 123. Acceptance IDs: ES35-i-10.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`. Acceptance IDs: ES35-i-10.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -1812,18 +1797,18 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 **Artifacts and evidence:**
 
-- [docs/state-contracts/R0035-viewing-pack.md](../../docs/state-contracts/R0035-viewing-pack.md) — source, preparation or record at its stated scope.
+- [docs/state-contracts/R0035-viewing-pack.md](../../docs/state-contracts/R0035-viewing-pack.md) — at its stated source, preparation or evidence scope.
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/pull/171).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0035.md).
 - [Pinned historical/authority evidence 3](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/AGENTS.md).
 
-**Evidence kind from the audit:** Sequential visual panel (>=5). **Remaining kind:** browser/viewing.
+**Audit evidence kind:** Sequential visual panel (>=5). **Remaining kind:** browser/viewing.
 
 **Named remaining records:** `PENDING_SEQUENTIAL_PANEL_AND_REGRESSION_JUDGMENTS`.
 
 ### P41 — Have the regression judge compare against baseline with diffs.
 
-**Current proposed status: NOT MET.** Authority-checkpoint status: NOT MET. Filed basis: Issue body.
+**Status: NOT MET.** Authority-checkpoint status: NOT MET. Filed basis: Issue body.
 
 **Filed heading:** 7. Branch (i) — executable specification
 
@@ -1831,7 +1816,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > regression judge diffs against baseline
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`; retrieved body line 123. Acceptance IDs: ES35-i-10.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`. Acceptance IDs: ES35-i-10.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -1841,17 +1826,17 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 **Artifacts and evidence:**
 
-- [docs/state-contracts/R0035-viewing-pack.md](../../docs/state-contracts/R0035-viewing-pack.md) — source, preparation or record at its stated scope.
+- [docs/state-contracts/R0035-viewing-pack.md](../../docs/state-contracts/R0035-viewing-pack.md) — at its stated source, preparation or evidence scope.
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/AGENTS.md).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0035.md).
 
-**Evidence kind from the audit:** Visual review + record. **Remaining kind:** browser/viewing.
+**Audit evidence kind:** Visual review + record. **Remaining kind:** browser/viewing.
 
 **Named remaining records:** `PENDING_SEQUENTIAL_PANEL_AND_REGRESSION_JUDGMENTS`.
 
 ### P42 — List residual approximations in the panel record.
 
-**Current proposed status: PARTLY MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
+**Status: PARTLY MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
 
 **Filed heading:** 7. Branch (i) — executable specification
 
@@ -1859,7 +1844,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > residual approximations listed
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`; retrieved body line 123. Acceptance IDs: ES35-i-10.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`. Acceptance IDs: ES35-i-10.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -1869,16 +1854,16 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 **Artifacts and evidence:**
 
-- [docs/state-contracts/R0035-viewing-pack.md](../../docs/state-contracts/R0035-viewing-pack.md) — source, preparation or record at its stated scope.
+- [docs/state-contracts/R0035-viewing-pack.md](../../docs/state-contracts/R0035-viewing-pack.md) — at its stated source, preparation or evidence scope.
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0035.md).
 
-**Evidence kind from the audit:** Panel/owner decision + record. **Remaining kind:** browser/viewing; record.
+**Audit evidence kind:** Panel/owner decision + record. **Remaining kind:** browser/viewing; record.
 
 **Named remaining records:** `PENDING_SEQUENTIAL_PANEL_AND_REGRESSION_JUDGMENTS`, `PENDING_OWNER_RESIDUAL_DISPOSITIONS`.
 
 ### D01 — Keep AGENTS gate I and make its retained wording true.
 
-**Current proposed status: NOT MET.** Authority-checkpoint status: NOT MET. Filed basis: Issue body.
+**Status: NOT MET.** Authority-checkpoint status: NOT MET. Filed basis: Issue body.
 
 **Filed heading:** 7. Branch (i) — executable specification
 
@@ -1890,7 +1875,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > Gate I becomes true as written
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`; retrieved body line 126. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`. Acceptance IDs: none separately assigned.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -1900,20 +1885,20 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 **Artifacts and evidence:**
 
-- [AGENTS.md](../../AGENTS.md) — source, preparation or record at its stated scope.
-- [DESIGN.md](../../DESIGN.md) — source, preparation or record at its stated scope.
-- [docs/state-contracts/R0035-owner-decisions-proposed.md](../../docs/state-contracts/R0035-owner-decisions-proposed.md) — source, preparation or record at its stated scope.
+- [AGENTS.md](../../AGENTS.md) — at its stated source, preparation or evidence scope.
+- [DESIGN.md](../../DESIGN.md) — at its stated source, preparation or evidence scope.
+- [docs/state-contracts/R0035-owner-decisions-proposed.md](../../docs/state-contracts/R0035-owner-decisions-proposed.md) — at its stated source, preparation or evidence scope.
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/AGENTS.md).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0035.md).
 - [Pinned historical/authority evidence 3](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/DESIGN.md).
 
-**Evidence kind from the audit:** Owner amendment or product work + document. **Remaining kind:** owner; record; product work if literal glints retained.
+**Audit evidence kind:** Owner amendment or product work + document. **Remaining kind:** owner; record; product work if literal glints retained.
 
 **Named remaining records:** `PENDING_OWNER_DECISIONS_ON_FILED_SCOPE`.
 
 ### D02 — Keep and substantiate M0's stars-scintillate statement.
 
-**Current proposed status: PARTLY MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
+**Status: PARTLY MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
 
 **Filed heading:** 7. Branch (i) — executable specification
 
@@ -1921,7 +1906,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > M0 keeps "stars scintillate"
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`; retrieved body line 126. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`. Acceptance IDs: none separately assigned.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -1935,13 +1920,13 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0035.md).
 - [Pinned historical/authority evidence 3](https://github.com/theislampill/salah_widget/pull/171).
 
-**Evidence kind from the audit:** Native browser clips + visual decision. **Remaining kind:** browser/viewing; record.
+**Audit evidence kind:** Native browser clips + visual decision. **Remaining kind:** browser/viewing; record.
 
 **Named remaining records:** `PENDING_FINAL_VISUAL_APPROVAL_RECEIPT`, `PENDING_WINDOWS_PRODUCER_TELEMETRY_PIXEL_AND_CLIP_WITNESS`, `PENDING_SEQUENTIAL_PANEL_AND_REGRESSION_JUDGMENTS`.
 
 ### D03 — Rewrite DESIGN for the new presentation producer.
 
-**Current proposed status: PARTLY MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
+**Status: PARTLY MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
 
 **Filed heading:** 7. Branch (i) — executable specification
 
@@ -1949,7 +1934,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > DESIGN rewritten for the new producer
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`; retrieved body line 126. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`. Acceptance IDs: none separately assigned.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -1959,18 +1944,18 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 **Artifacts and evidence:**
 
-- [DESIGN.md](../../DESIGN.md) — source, preparation or record at its stated scope.
-- [docs/state-contracts/R0035-owner-decisions-proposed.md](../../docs/state-contracts/R0035-owner-decisions-proposed.md) — source, preparation or record at its stated scope.
+- [DESIGN.md](../../DESIGN.md) — at its stated source, preparation or evidence scope.
+- [docs/state-contracts/R0035-owner-decisions-proposed.md](../../docs/state-contracts/R0035-owner-decisions-proposed.md) — at its stated source, preparation or evidence scope.
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/DESIGN.md).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0035.md).
 
-**Evidence kind from the audit:** Offline document/review + owner scope decision. **Remaining kind:** owner; record.
+**Audit evidence kind:** Offline document/review + owner scope decision. **Remaining kind:** owner; record.
 
 **Named remaining records:** `PENDING_OWNER_DECISIONS_ON_FILED_SCOPE`, `PENDING_INDEPENDENT_PROSE_REVIEW`.
 
 ### D04 — Add the dated qualification note distinguishing the new presentation producer from unchanged worker strength.
 
-**Current proposed status: MET ON AN UNMERGED BRANCH.** Authority-checkpoint status: MET. Filed basis: Issue body.
+**Status: MET ON AN UNMERGED BRANCH.** Authority-checkpoint status: MET. Filed basis: Issue body.
 
 **Filed heading:** 7. Branch (i) — executable specification
 
@@ -1978,7 +1963,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > QUALIFICATION.md gains a dated note that presentation-layer scintillation now exists while the worker setting is unchanged.
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`; retrieved body line 126. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`. Acceptance IDs: none separately assigned.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -1988,16 +1973,16 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 **Artifacts and evidence:**
 
-- [docs/real-sky/QUALIFICATION.md](../../docs/real-sky/QUALIFICATION.md) — source, preparation or record at its stated scope.
+- [docs/real-sky/QUALIFICATION.md](../../docs/real-sky/QUALIFICATION.md) — at its stated source, preparation or evidence scope.
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/real-sky/QUALIFICATION.md).
 
-**Evidence kind from the audit:** None. **Remaining kind:** record: bind scoped offline evidence to final publication subject.
+**Audit evidence kind:** None. **Remaining kind:** record: bind scoped offline evidence to final publication subject.
 
 **Named remaining records:** none additional within this stated scope.
 
 ### D05 — Update the R0035 state contract to the selected branch and actual final implementation.
 
-**Current proposed status: PARTLY MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
+**Status: MET ON AN UNMERGED BRANCH.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
 
 **Filed heading:** 8. Execution plan
 
@@ -2009,33 +1994,38 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > the contract and registry rows are updated
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#8-execution-plan`; retrieved body line 135. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#8-execution-plan`. Acceptance IDs: none separately assigned.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
-**Current assessment:** The candidate contract now retains the exact historical completion opening at line 5 and gives a separate dated current-status paragraph. It describes the changed source and remaining limits. Final subject binding and independent assessment of the final documentation/row-map delta remain pending.
+**Current assessment:** The contract preserves its exact historical completion opening at line5 and records the selected branch, repaired implementation, changed mean assertion/model and literal full FAIL with separate selected PASS. The nine-record assessment is independently CLEAN; its approved derived record update and exact final head/tree are bound externally. Canonical registry adoption and final acceptance remain separate duties.
 
 **Historical/main or authority evidence:** R0035.md exists with decisions, model, gates and limits. Lines3–4 still say 'not merged', which is stale after PR171. Its withholding of complete native/visual qualification remains correct; PR171 author reports are partial observations, not a completed cycle.
 
 **Artifacts and evidence:**
 
-- [docs/state-contracts/R0035.md](../../docs/state-contracts/R0035.md) — source, preparation or record at its stated scope.
-- [docs/state-contracts/R0035-offline-work.md](../../docs/state-contracts/R0035-offline-work.md) — source, preparation or record at its stated scope.
-- [docs/state-contracts/R0035-final-records-proposed.md](../../docs/state-contracts/R0035-final-records-proposed.md) — source, preparation or record at its stated scope.
-- [docs/state-contracts/R0035-acceptance-matrix.md](../../docs/state-contracts/R0035-acceptance-matrix.md) — source, preparation or record at its stated scope.
-- [docs/state-contracts/R0035-closure-reconciliation.md](../../docs/state-contracts/R0035-closure-reconciliation.md) — source, preparation or record at its stated scope.
+- [docs/state-contracts/R0035.md](../../docs/state-contracts/R0035.md) — at its stated source, preparation or evidence scope.
+- [docs/state-contracts/R0035-offline-work.md](../../docs/state-contracts/R0035-offline-work.md) — at its stated source, preparation or evidence scope.
+- [docs/state-contracts/R0035-final-records-proposed.md](../../docs/state-contracts/R0035-final-records-proposed.md) — at its stated source, preparation or evidence scope.
+- [docs/state-contracts/R0035-acceptance-matrix.md](../../docs/state-contracts/R0035-acceptance-matrix.md) — at its stated source, preparation or evidence scope.
+- [docs/state-contracts/R0035-closure-reconciliation.md](../../docs/state-contracts/R0035-closure-reconciliation.md) — at its stated source, preparation or evidence scope.
+- External receipt `SOURCE_PRE_RECORD_BINDING` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `FINAL_SOURCE_REGISTERED_LINUX_SUITE` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `FINAL_SELECTED_SUPPLEMENT_IF_ANY` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `FINAL_SOURCE_CLEAN_BUILD_PARITY` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `FINAL_SOURCE_V1_VERIFICATION` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `FINAL_SOURCE_PIN_VERIFICATION` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `FINAL_RECORD_DELTA_ASSESSMENT` — exact bytes, source and literal verdict retained in the publication receipt manifest.
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0035.md).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/pull/171).
 
-**Evidence kind from the audit:** Offline document + final evidence record. **Remaining kind:** record; offline independent assessment.
+**Audit evidence kind:** Offline document + final evidence record. **Remaining kind:** record: canonical registry/index and delivered scope remain separate.
 
-**Named remaining records:** `PENDING_INDEPENDENT_PROSE_REVIEW`, `PENDING_FINAL_ROW_EVIDENCE_APPLICABILITY_MAP`.
-
-**Uncounted promotion condition:** The current source contract, preserved historical completion line, separate dated candidate status and final row map are included in the exact independently assessed record delta. This credit is for accurate offline implementation documentation only; registry adoption and native acceptance remain in their own rows.
+**Named remaining records:** none additional within this stated scope.
 
 ### D06 — Update ISM-SKY-002 to the supported selected-branch target with the required supporting observations.
 
-**Current proposed status: PARTLY MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
+**Status: PARTLY MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
 
 **Filed heading:** 4. Status today and target
 
@@ -2047,7 +2037,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > the contract and registry rows are updated
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#4-status-today-and-target`; retrieved body line 48. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#4-status-today-and-target`. Acceptance IDs: none separately assigned.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -2057,16 +2047,16 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 **Artifacts and evidence:**
 
-- [docs/state-contracts/R0035-final-records-proposed.md](../../docs/state-contracts/R0035-final-records-proposed.md) — source, preparation or record at its stated scope.
+- [docs/state-contracts/R0035-final-records-proposed.md](../../docs/state-contracts/R0035-final-records-proposed.md) — at its stated source, preparation or evidence scope.
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/IMPLICIT_STATES.md).
 
-**Evidence kind from the audit:** Registry record after native/review. **Remaining kind:** owner; browser; record.
+**Audit evidence kind:** Registry record after native/review. **Remaining kind:** owner; browser; record.
 
 **Named remaining records:** `PENDING_REGISTRY_INDEX_SUPERSESSION_AND_RECORDS_DELIVERY`.
 
 ### D07 — Update ISM-SKY-031 star rows to the supported selected-branch target, supported by unit and native observations.
 
-**Current proposed status: PARTLY MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
+**Status: PARTLY MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
 
 **Filed heading:** 4. Status today and target
 
@@ -2078,7 +2068,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > the contract and registry rows are updated
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#4-status-today-and-target`; retrieved body line 49. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#4-status-today-and-target`. Acceptance IDs: none separately assigned.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -2088,16 +2078,16 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 **Artifacts and evidence:**
 
-- [docs/state-contracts/R0035-final-records-proposed.md](../../docs/state-contracts/R0035-final-records-proposed.md) — source, preparation or record at its stated scope.
+- [docs/state-contracts/R0035-final-records-proposed.md](../../docs/state-contracts/R0035-final-records-proposed.md) — at its stated source, preparation or evidence scope.
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/IMPLICIT_STATES.md).
 
-**Evidence kind from the audit:** Registry record after native/review. **Remaining kind:** browser; record.
+**Audit evidence kind:** Registry record after native/review. **Remaining kind:** browser; record.
 
 **Named remaining records:** `PENDING_REGISTRY_INDEX_SUPERSESSION_AND_RECORDS_DELIVERY`.
 
 ### E01 — Re-anchor the cited lines for the applicable tree.
 
-**Current proposed status: PARTLY MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
+**Status: MET ON AN UNMERGED BRANCH.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
 
 **Filed heading:** 8. Execution plan
 
@@ -2105,32 +2095,32 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > Re-anchor cited lines
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#8-execution-plan`; retrieved body line 131. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#8-execution-plan`. Acceptance IDs: none separately assigned.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
-**Current assessment:** The filed issue quotes are verified against the retrieved body; the only body-byte difference is a terminal blank line. Current source:function:line anchors and per-file SHA-256 are prepared in source-anchors.json and R0035-source-anchors.md. Their final source match and external candidate head/tree binding remain pending.
+**Current assessment:** All90 current source:function:line anchors and per-file hashes were independently checked in the nine-record assessment. The approved record derivation refreshes them against the final documented source; actual containing head/tree and final record hashes are bound by the external final readback and FINAL_COMMIT_INPUT_RELATION. This is scoped anchor/identity evidence, not runtime or native acceptance.
 
 **Historical/main or authority evidence:** Current contract anchors module/function identities, but issue-body line links remain filing-baseline references and some current status text is stale.
 
 **Artifacts and evidence:**
 
-- [docs/state-contracts/R0035-offline-work.md](../../docs/state-contracts/R0035-offline-work.md) — source, preparation or record at its stated scope.
-- [docs/state-contracts/R0035-final-records-proposed.md](../../docs/state-contracts/R0035-final-records-proposed.md) — source, preparation or record at its stated scope.
-- [docs/state-contracts/R0035-source-anchors.md](../../docs/state-contracts/R0035-source-anchors.md) — source, preparation or record at its stated scope.
-- [docs/state-contracts/evidence/R0035/closure-offline/source-anchors.json](../../docs/state-contracts/evidence/R0035/closure-offline/source-anchors.json) — source, preparation or record at its stated scope.
-- [docs/state-contracts/R0035-closure-reconciliation.md](../../docs/state-contracts/R0035-closure-reconciliation.md) — source, preparation or record at its stated scope.
+- [docs/state-contracts/R0035-offline-work.md](../../docs/state-contracts/R0035-offline-work.md) — at its stated source, preparation or evidence scope.
+- [docs/state-contracts/R0035-final-records-proposed.md](../../docs/state-contracts/R0035-final-records-proposed.md) — at its stated source, preparation or evidence scope.
+- [docs/state-contracts/R0035-source-anchors.md](../../docs/state-contracts/R0035-source-anchors.md) — at its stated source, preparation or evidence scope.
+- [docs/state-contracts/evidence/R0035/closure-offline/source-anchors.json](../../docs/state-contracts/evidence/R0035/closure-offline/source-anchors.json) — at its stated source, preparation or evidence scope.
+- [docs/state-contracts/R0035-closure-reconciliation.md](../../docs/state-contracts/R0035-closure-reconciliation.md) — at its stated source, preparation or evidence scope.
+- External receipt `SOURCE_PRE_RECORD_BINDING` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `FINAL_RECORD_DELTA_ASSESSMENT` — exact bytes, source and literal verdict retained in the publication receipt manifest.
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0035.md).
 
-**Evidence kind from the audit:** Offline document. **Remaining kind:** record.
+**Audit evidence kind:** Offline document. **Remaining kind:** record: preserve the verified identity through merge and delivery.
 
-**Named remaining records:** `PENDING_FINAL_SOURCE_ANCHORS_AND_VERIFICATION`.
-
-**Uncounted promotion condition:** The explicit source:function:line anchors and file hashes are verified against the final subject externally bound by the publication manifest. No guessed or self-referential commit/tree is embedded.
+**Named remaining records:** none additional within this stated scope.
 
 ### E02 — Confirm R0036 has not preceded R0035 in the shared region and preserve serial order.
 
-**Current proposed status: NOT MET.** Authority-checkpoint status: NOT MET. Filed basis: Issue body.
+**Status: NOT MET.** Authority-checkpoint status: NOT MET. Filed basis: Issue body.
 
 **Filed heading:** 8. Execution plan
 
@@ -2142,7 +2132,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > R0035 first, serial.
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#8-execution-plan`; retrieved body line 131. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#8-execution-plan`. Acceptance IDs: none separately assigned.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -2152,17 +2142,17 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 **Artifacts and evidence:**
 
-- [docs/state-contracts/R0035-owner-decisions-proposed.md](../../docs/state-contracts/R0035-owner-decisions-proposed.md) — source, preparation or record at its stated scope.
+- [docs/state-contracts/R0035-owner-decisions-proposed.md](../../docs/state-contracts/R0035-owner-decisions-proposed.md) — at its stated source, preparation or evidence scope.
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0036.md).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/tests/real-sky/r0035-scintillation.test.mjs).
 
-**Evidence kind from the audit:** Owner decision + historical record. **Remaining kind:** owner; record.
+**Audit evidence kind:** Owner decision + historical record. **Remaining kind:** owner; record.
 
 **Named remaining records:** `PENDING_OWNER_R0036_REVERSE_ORDER_EXCEPTION`.
 
 ### E03 — Demonstrate baseline RED for the selected branch's ES35-i-01 through ES35-i-03 tests.
 
-**Current proposed status: PARTLY MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
+**Status: PARTLY MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
 
 **Filed heading:** 8. Execution plan
 
@@ -2170,7 +2160,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > RED tests (ES35-ii-01/02 or ES35-i-01…03) at baseline.
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#8-execution-plan`; retrieved body line 132. Acceptance IDs: ES35-i-01, ES35-i-02, ES35-i-03.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#8-execution-plan`. Acceptance IDs: ES35-i-01, ES35-i-02, ES35-i-03.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -2180,21 +2170,21 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 **Artifacts and evidence:**
 
-- [docs/state-contracts/evidence/R0035-baseline-red.json](../../docs/state-contracts/evidence/R0035-baseline-red.json) — source, preparation or record at its stated scope.
-- [tools/qa/r0035_baseline_red.cjs](../../tools/qa/r0035_baseline_red.cjs) — source, preparation or record at its stated scope.
-- External receipt `HISTORICAL_BASELINE_REPLAY_LOG` — preserve its original source and verdict; final published locator is pending in the external manifest.
-- External receipt `INTERMEDIATE_RECOVERY_RED_GREEN_AND_MUTANTS` — preserve its original source and verdict; final published locator is pending in the external manifest.
+- [docs/state-contracts/evidence/R0035-baseline-red.json](../../docs/state-contracts/evidence/R0035-baseline-red.json) — at its stated source, preparation or evidence scope.
+- [tools/qa/r0035_baseline_red.cjs](../../tools/qa/r0035_baseline_red.cjs) — at its stated source, preparation or evidence scope.
+- External receipt `HISTORICAL_BASELINE_REPLAY_LOG` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `INTERMEDIATE_RECOVERY_RED_GREEN_AND_MUTANTS` — exact bytes, source and literal verdict retained in the publication receipt manifest.
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/pull/171).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/tests/real-sky/r0035-scintillation.test.mjs).
 - [Pinned historical/authority evidence 3](https://github.com/theislampill/salah_widget/blob/25495c2773ce1a0b96a061ca95bc3778f5818bad/docs/state-contracts/R0035-completion.md).
 
-**Evidence kind from the audit:** Offline test + evidence record. **Remaining kind:** owner; record.
+**Audit evidence kind:** Offline test + evidence record. **Remaining kind:** owner; record.
 
 **Named remaining records:** `PENDING_BASELINE_RED_AND_EXACT_CANDIDATE_DISCRIMINATORS`.
 
 ### E04 — Run the native builder twice, obtain identical generated output, and leave a clean tree.
 
-**Current proposed status: PARTLY MET.** Authority-checkpoint status: MET. Filed basis: Issue body.
+**Status: MET ON AN UNMERGED BRANCH.** Authority-checkpoint status: MET. Filed basis: Issue body.
 
 **Filed heading:** 6. Branch (ii) — executable specification
 
@@ -2206,28 +2196,30 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > rebuild twice
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#6-branch-ii--executable-specification`; retrieved body line 88. Acceptance IDs: ES35-ii-06.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#6-branch-ii--executable-specification`. Acceptance IDs: ES35-ii-06.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
-**Current assessment:** A first integrated candidate generation receipt exists. Measurement-only worktree rebuilds and old main runs do not substitute for two builds of the same final candidate and a verified no-write second run with clean tree.
+**Current assessment:** The observed source commit 854002ced25653490f03788b4f62967afb304691, tree 993e02d47af98226d3f0482a35624df3abff35da, passes the native parity gate: two builds each write 0, retain 117 and remove 0, with identical generated inventory/index hashes and an empty status/diff. SOURCE_PRE_RECORD_BINDING ties that clean source to the executed input population. This is scoped source-commit branch credit. The later records commit still needs its own clean parity and exact unchanged-input relation; hosted and delivery evidence remain separate.
 
 **Historical/main or authority evidence:** Exact-main J1 receipt: two build_native.py runs, each117unchanged/0written/0removed, exits0, identical inventory/index hashes, clean status/diff. Artifact15460911124.
 
 **Artifacts and evidence:**
 
-- External receipt `INTERMEDIATE_CANDIDATE_FIRST_BUILD_LOG` — preserve its original source and verdict; final published locator is pending in the external manifest.
+- External receipt `INTERMEDIATE_CANDIDATE_FIRST_BUILD_LOG` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `FINAL_SOURCE_CLEAN_BUILD_PARITY` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `FINAL_SOURCE_BUILD_ONE_LOG` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `FINAL_SOURCE_BUILD_TWO_LOG` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `SOURCE_PRE_RECORD_BINDING` — exact bytes, source and literal verdict retained in the publication receipt manifest.
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/actions/runs/46593544936).
 
-**Evidence kind from the audit:** None. **Remaining kind:** offline qualification; record; delivery/hosted.
+**Audit evidence kind:** None. **Remaining kind:** record: final record-delta parity and unchanged-input binding; delivery/hosted.
 
-**Named remaining records:** `PENDING_FINAL_LINUX_AND_HOSTED_GATES`.
-
-**Uncounted promotion condition:** Same final integrated source builds twice, second run writes zero, and generated parity and clean-tree receipts are bound.
+**Named remaining records:** `PENDING_FINAL_RECORD_DELTA_PARITY_AND_SOURCE_RELATION`, `PENDING_HOSTED_QUALIFICATION`.
 
 ### E05 — Obtain a passing V1 verification.
 
-**Current proposed status: NOT MET.** Authority-checkpoint status: MET. Filed basis: Issue body.
+**Status: MET ON AN UNMERGED BRANCH.** Authority-checkpoint status: MET. Filed basis: Issue body.
 
 **Filed heading:** 6. Branch (ii) — executable specification
 
@@ -2239,27 +2231,27 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > verify V1
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#6-branch-ii--executable-specification`; retrieved body line 88. Acceptance IDs: ES35-ii-06.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#6-branch-ii--executable-specification`. Acceptance IDs: ES35-ii-06.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
-**Current assessment:** No V1 PASS receipt for the exact integrated candidate is present at this checkpoint. The preserved main gate does not adjudicate regenerated candidate entry files.
+**Current assessment:** V1 verification is literal PASS on observed source commit 854002ced25653490f03788b4f62967afb304691: frozen payload and anchored manifest pass, disposable tamper is rejected, and static Pages inclusion configuration passes. The receipt explicitly does not check deployment. Source relation is bound; the later record commit still requires its exact V1/source relation. This scoped branch credit supplies no hosted build or served-byte observation.
 
 **Historical/main or authority evidence:** Exact-main J4 receipt: anchored verify_v1 PASS, tamper negative control rejected, Pages inclusion preflight PASS. Artifact15459958551. Delivery independently verified elsewhere.
 
 **Artifacts and evidence:**
 
+- External receipt `FINAL_SOURCE_V1_VERIFICATION` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `SOURCE_PRE_RECORD_BINDING` — exact bytes, source and literal verdict retained in the publication receipt manifest.
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/actions/runs/46593544936).
 
-**Evidence kind from the audit:** None. **Remaining kind:** offline qualification; record; delivery/hosted.
+**Audit evidence kind:** None. **Remaining kind:** record: final record-delta V1 and unchanged-input binding; delivery/hosted.
 
-**Named remaining records:** `PENDING_FINAL_LINUX_AND_HOSTED_GATES`.
-
-**Uncounted promotion condition:** Passing tools/verify_v1.py receipt bound to the exact final generated entries.
+**Named remaining records:** `PENDING_FINAL_RECORD_DELTA_V1_AND_SOURCE_RELATION`, `PENDING_HOSTED_QUALIFICATION`.
 
 ### E06 — Evaluate the root regression suite against the declared R0028 baseline failure set.
 
-**Current proposed status: NOT MET.** Authority-checkpoint status: MET. Filed basis: Issue body.
+**Status: NOT MET.** Authority-checkpoint status: MET. Filed basis: Issue body.
 
 **Filed heading:** 6. Branch (ii) — executable specification
 
@@ -2267,29 +2259,35 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > root, `tests/real-sky`, `moon/tests` suites at the declared baseline failure set (R0028 (#89))
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#6-branch-ii--executable-specification`; retrieved body line 89. Acceptance IDs: ES35-ii-07.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#6-branch-ii--executable-specification`. Acceptance IDs: ES35-ii-07.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
-**Current assessment:** The full integrated Linux runner has not produced a qualifying final verdict at this checkpoint. Its native-glob portion recorded an unresolved V1I-03 loopback-fetch failure; the remaining population and runtime/environment investigation are separate ongoing work. Preserve the literal result and unchanged expected-failure ledger. No historical gate or partial output supplies a current full-suite pass.
+**Current assessment:** The final source-bound complete registered invocation is literal FAIL, with sourceUnchanged true, setupErrors empty, 93 planned commands and 93 records: 79 PASS, five PASS_WITH_DECLARED_FAILURES, generator atomicity FAIL from Errno28 during child fixture creation, unchanged aureole INCOMPLETE at 180.0105 s against 180 s, and seven not-started records. The separate unchanged-source eight-command selected supplement is PASS, including generator 12/12 and the seven later commands; it does not supersede the full FAIL or complete aureole. Owned process-group cleanup is observed separately. Adequate Linux disk and CPU capacity for the entire unchanged population remains required; no command, bound or ledger was weakened.
 
 **Historical/main or authority evidence:** Exact-main registered runner:88commands,83PASS+5declared; sourceUnchanged=true,setupErrors=[]; literal PASS_WITH_DECLARED_FAILURES(10), not all-green. Root population included.
 
 **Artifacts and evidence:**
 
-- External receipt `PINNED_MAIN_INCOMPLETE_LOCAL_SUITE` — preserve its original source and verdict; final published locator is pending in the external manifest.
-- External receipt `SUPERSEDED_MEASUREMENT_CONTROL_FAILED_SUITE` — preserve its original source and verdict; final published locator is pending in the external manifest.
+- External receipt `PINNED_MAIN_INCOMPLETE_LOCAL_SUITE` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `SUPERSEDED_MEASUREMENT_CONTROL_FAILED_SUITE` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `FINAL_SOURCE_REGISTERED_LINUX_SUITE` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `FINAL_SOURCE_GENERATOR_CAPACITY_FAILURE_LOG` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `FINAL_SOURCE_AUREOLE_TIMEOUT_LOG` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `FINAL_SOURCE_REGISTERED_LINUX_LAUNCHER_RECEIPT` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `FINAL_SELECTED_SUPPLEMENT_IF_ANY` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `SOURCE_PRE_RECORD_BINDING` — exact bytes, source and literal verdict retained in the publication receipt manifest.
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/actions/runs/46593544936).
 
-**Evidence kind from the audit:** None. **Remaining kind:** offline qualification; browser host/Windows regression; delivery/hosted.
+**Audit evidence kind:** None. **Remaining kind:** offline qualification: adequate Linux disk and CPU capacity for the complete unchanged population; browser host/Windows regression; delivery/hosted.
 
-**Named remaining records:** `PENDING_FINAL_LINUX_AND_HOSTED_GATES`, `PENDING_FINAL_WINDOWS_REGISTERED_POPULATION`.
+**Named remaining records:** `PENDING_COMPLETE_QUALIFIED_LINUX_REGISTERED_POPULATION`, `PENDING_FINAL_WINDOWS_REGISTERED_POPULATION`, `PENDING_HOSTED_QUALIFICATION`.
 
 **Uncounted promotion condition:** Complete exact final Linux root suite matches the declared R0028 ledger; preserve Windows/hosted as their own pending evidence when applicable.
 
 ### E07 — Evaluate the tests/real-sky regression suite against the declared R0028 baseline failure set.
 
-**Current proposed status: PARTLY MET.** Authority-checkpoint status: MET. Filed basis: Issue body.
+**Status: PARTLY MET.** Authority-checkpoint status: MET. Filed basis: Issue body.
 
 **Filed heading:** 6. Branch (ii) — executable specification
 
@@ -2297,34 +2295,38 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > root, `tests/real-sky`, `moon/tests` suites at the declared baseline failure set (R0028 (#89))
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#6-branch-ii--executable-specification`; retrieved body line 89. Acceptance IDs: ES35-ii-07.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#6-branch-ii--executable-specification`. Acceptance IDs: ES35-ii-07.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
-**Current assessment:** The current feature/cp9 real-sky population has a focused 27-case PASS. That is a subset, and no qualified terminal for the complete integrated real-sky population at the declared ledger is present.
+**Current assessment:** The final source-bound full receipt records real-sky MJS 380/380 and CJS 18/18 PASS. The separate selected supplement passes R0034 lattice 7/7, scintillation 72/72, measurement 11/11, joined-host 14/14 and mean 10/10, plus the baseline RED instrument and campaign-controller declared cases. The unchanged required R0022 aureole command remains INCOMPLETE at 180.0105 s against 180 s; generator child-fixture Errno28 also made the original whole receipt FAIL despite its later12/12 replay. These results provide scoped real-sky evidence without a complete real-sky qualification. Full and selected records remain separate; no ledger/bound change or test concurrency repair is included.
 
 **Historical/main or authority evidence:** Exact-main same88-command receipt includes real-sky group and separate R0035 group72/72; six input hashes independently checked. No native claim is inferred.
 
 **Artifacts and evidence:**
 
-- [tests/real-sky/r0035-joined-host.test.mjs](../../tests/real-sky/r0035-joined-host.test.mjs) — source, preparation or record at its stated scope.
-- [tests/real-sky/r0035-mean.test.mjs](../../tests/real-sky/r0035-mean.test.mjs) — source, preparation or record at its stated scope.
-- [real-sky/native-scintillation.mjs](../../real-sky/native-scintillation.mjs) — source, preparation or record at its stated scope.
-- External receipt `FOCUSED_MODEL_JOINED_CP9_LOG` — preserve its original source and verdict; final published locator is pending in the external manifest.
-- External receipt `FOCUSED_MODEL_JOINED_CP9_INPUT_HASHES` — preserve its original source and verdict; final published locator is pending in the external manifest.
-- External receipt `INTERMEDIATE_RECOVERY_RED_GREEN_AND_MUTANTS` — preserve its original source and verdict; final published locator is pending in the external manifest.
+- [tests/real-sky/r0035-joined-host.test.mjs](../../tests/real-sky/r0035-joined-host.test.mjs) — at its stated source, preparation or evidence scope.
+- [tests/real-sky/r0035-mean.test.mjs](../../tests/real-sky/r0035-mean.test.mjs) — at its stated source, preparation or evidence scope.
+- [real-sky/native-scintillation.mjs](../../real-sky/native-scintillation.mjs) — at its stated source, preparation or evidence scope.
+- External receipt `FOCUSED_MODEL_JOINED_CP9_LOG` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `FOCUSED_MODEL_JOINED_CP9_INPUT_HASHES` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `INTERMEDIATE_RECOVERY_RED_GREEN_AND_MUTANTS` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `FINAL_SOURCE_REGISTERED_LINUX_SUITE` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `FINAL_SOURCE_AUREOLE_TIMEOUT_LOG` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `FINAL_SELECTED_SUPPLEMENT_IF_ANY` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `SOURCE_PRE_RECORD_BINDING` — exact bytes, source and literal verdict retained in the publication receipt manifest.
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/actions/runs/46593544936).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/tests/real-sky/r0035-scintillation.test.mjs).
 
-**Evidence kind from the audit:** None. **Remaining kind:** offline qualification; browser host/Windows regression; delivery/hosted.
+**Audit evidence kind:** None. **Remaining kind:** offline qualification: adequate Linux capacity for the unchanged remaining real-sky instrument and complete population; browser host/Windows regression; delivery/hosted.
 
-**Named remaining records:** `PENDING_FINAL_LINUX_AND_HOSTED_GATES`, `PENDING_FINAL_WINDOWS_REGISTERED_POPULATION`.
+**Named remaining records:** `PENDING_COMPLETE_QUALIFIED_LINUX_REAL_SKY_POPULATION`, `PENDING_FINAL_WINDOWS_REGISTERED_POPULATION`, `PENDING_HOSTED_QUALIFICATION`.
 
 **Uncounted promotion condition:** Complete exact final Linux real-sky suite matches the declared R0028 ledger; focus run alone never upgrades it.
 
 ### E08 — Evaluate the moon/tests regression suite against the declared R0028 baseline failure set.
 
-**Current proposed status: NOT MET.** Authority-checkpoint status: MET. Filed basis: Issue body.
+**Status: MET ON AN UNMERGED BRANCH.** Authority-checkpoint status: MET. Filed basis: Issue body.
 
 **Filed heading:** 6. Branch (ii) — executable specification
 
@@ -2332,29 +2334,35 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > root, `tests/real-sky`, `moon/tests` suites at the declared baseline failure set (R0028 (#89))
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#6-branch-ii--executable-specification`; retrieved body line 89. Acceptance IDs: ES35-ii-07.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#6-branch-ii--executable-specification`. Acceptance IDs: ES35-ii-07.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
-**Current assessment:** No complete candidate Moon regression receipt is observed. Source preservation is narrower than running the tests against a freshly regenerated candidate.
+**Current assessment:** The complete moon/tests command in FINAL_SOURCE_REGISTERED_LINUX_SUITE is PASS 248/248, with zero failures, cancellations, skips or todos. All 15 recorded Moon test/generated input hashes match the current source, including index.html and config.js; SOURCE_PRE_RECORD_BINDING binds the full receipt and 263 input fingerprints to source commit 854002ced25653490f03788b4f62967afb304691. The clean parity, pin gate, source-bound docs-contract/baseline-balance checks and retained pin-rebind packet establish the associated generated-entry and preserved accepted Moon-section relation. This is scoped Linux Moon branch credit only. The full invocation remains FAIL, and Windows, hosted and later final-record source binding remain pending.
 
 **Historical/main or authority evidence:** Exact-main same88-command receipt includes the Moon population under unchanged exact expected-failure ledger. Three symlink-conditional cases pass on Linux;13active entries yield10declarations here.
 
 **Artifacts and evidence:**
 
-- External receipt `SUPERSEDED_MEASUREMENT_CONTROL_FAILED_SUITE` — preserve its original source and verdict; final published locator is pending in the external manifest.
+- External receipt `SUPERSEDED_MEASUREMENT_CONTROL_FAILED_SUITE` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `FINAL_SOURCE_REGISTERED_LINUX_SUITE` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `FINAL_SOURCE_MOON_SUBGROUP_LOG` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `SOURCE_PRE_RECORD_BINDING` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `FINAL_SOURCE_CLEAN_BUILD_PARITY` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `FINAL_SOURCE_PIN_VERIFICATION` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `FINAL_SOURCE_DOCS_CONTRACT_LOG` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `FINAL_SOURCE_BASELINE_BALANCE_LOG` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `PIN_REBIND_PACKET` — exact bytes, source and literal verdict retained in the publication receipt manifest.
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/actions/runs/46593544936).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/tests/expected-failures.json).
 
-**Evidence kind from the audit:** None. **Remaining kind:** offline qualification; browser host/Windows regression; delivery/hosted.
+**Audit evidence kind:** None. **Remaining kind:** record: final record-delta unchanged Moon/generated-input relation; browser host/Windows regression; delivery/hosted.
 
-**Named remaining records:** `PENDING_FINAL_LINUX_AND_HOSTED_GATES`, `PENDING_FINAL_WINDOWS_REGISTERED_POPULATION`.
-
-**Uncounted promotion condition:** Complete exact final Linux Moon suite and associated generated-entry pins match the declared R0028 ledger.
+**Named remaining records:** `PENDING_FINAL_RECORD_DELTA_MOON_INPUT_RELATION`, `PENDING_FINAL_WINDOWS_REGISTERED_POPULATION`, `PENDING_HOSTED_QUALIFICATION`.
 
 ### E09 — Complete the full AGENTS native visual cycle for branch (i).
 
-**Current proposed status: PARTLY MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
+**Status: PARTLY MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
 
 **Filed heading:** 8. Execution plan
 
@@ -2366,7 +2374,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > branch (i) is not complete without the native visual cycle.
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#8-execution-plan`; retrieved body line 134. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#8-execution-plan`. Acceptance IDs: none separately assigned.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -2376,18 +2384,18 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 **Artifacts and evidence:**
 
-- [docs/state-contracts/R0035-viewing-pack.md](../../docs/state-contracts/R0035-viewing-pack.md) — source, preparation or record at its stated scope.
-- [docs/state-contracts/R0035-browser-campaign.md](../../docs/state-contracts/R0035-browser-campaign.md) — source, preparation or record at its stated scope.
+- [docs/state-contracts/R0035-viewing-pack.md](../../docs/state-contracts/R0035-viewing-pack.md) — at its stated source, preparation or evidence scope.
+- [docs/state-contracts/R0035-browser-campaign.md](../../docs/state-contracts/R0035-browser-campaign.md) — at its stated source, preparation or evidence scope.
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/AGENTS.md).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/pull/171).
 
-**Evidence kind from the audit:** Native browser campaign + sequential judges + records. **Remaining kind:** browser/viewing.
+**Audit evidence kind:** Native browser campaign + sequential judges + records. **Remaining kind:** browser/viewing.
 
 **Named remaining records:** `PENDING_INDEPENDENT_PROSE_REVIEW`, `PENDING_WINDOWS_MOON_PHASE_AND_OPACITY_CELLS`, `PENDING_WINDOWS_CLOUD_FAJR_DAY_CELLS`, `PENDING_WINDOWS_REDUCED_AND_FULL_CELLS`, `PENDING_WINDOWS_CADENCE_LIFECYCLE_AND_RENEWAL`, `PENDING_WINDOWS_CARD_AND_BUCKLE_CELLS`, `PENDING_SEQUENTIAL_PANEL_AND_REGRESSION_JUDGMENTS`, `PENDING_OWNER_RESIDUAL_DISPOSITIONS`.
 
 ### E10 — Obtain a recorded, separately attributed independent review of the exact final tree.
 
-**Current proposed status: NOT MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
+**Status: MET ON AN UNMERGED BRANCH.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
 
 **Filed heading:** 8. Execution plan
 
@@ -2403,32 +2411,35 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > an independent exact-tree review is recorded
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#8-execution-plan`; retrieved body line 136. Acceptance IDs: ES35-ii-09.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#8-execution-plan`. Acceptance IDs: ES35-ii-09.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
-**Current assessment:** The first and second immutable offline assessments are BLOCKED and retained. The second independently confirms the failure-history and actual-source-timing repairs, but the same-star patch comparison refuses valid sidereal movement (R35-IR-03-V2). A clean separately attributed assessment of that repaired campaign remains pending. No clean review of the exact final candidate plus records delta is claimed. Any concrete remaining supported-workflow blocker prevents this row from advancing.
+**Current assessment:** V3 is independently CLEAN on its exact43-file implementation packet, now bound to source854002ce. The independently attributed nine-record assessment is CLEAN and explicitly permits this limited final derivation. The derived byte/head readback and FINAL_COMMIT_INPUT_RELATION bind the actual final candidate externally. Earlier BLOCKED reports retain their subjects; no whole-suite, native, hosted, visual or owner acceptance is inferred.
 
 **Historical/main or authority evidence:** PR171 claims independent exact-tree review/delta review with no remaining blocking finding, but a separately attributed report on final main/×4 subject is not included in inspected records; old drafts' reviews bind different source.
 
 **Artifacts and evidence:**
 
-- External receipt `INITIAL_INDEPENDENT_ASSESSMENT_MARKDOWN` — preserve its original source and verdict; final published locator is pending in the external manifest.
-- External receipt `INITIAL_INDEPENDENT_ASSESSMENT_JSON` — preserve its original source and verdict; final published locator is pending in the external manifest.
-- External receipt `SECOND_INDEPENDENT_ASSESSMENT_MARKDOWN` — preserve its original source and verdict; final published locator is pending in the external manifest.
-- External receipt `SECOND_INDEPENDENT_ASSESSMENT_JSON` — preserve its original source and verdict; final published locator is pending in the external manifest.
+- External receipt `INITIAL_INDEPENDENT_ASSESSMENT_MARKDOWN` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `INITIAL_INDEPENDENT_ASSESSMENT_JSON` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `SECOND_INDEPENDENT_ASSESSMENT_MARKDOWN` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `SECOND_INDEPENDENT_ASSESSMENT_JSON` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `THIRD_INDEPENDENT_ASSESSMENT_MARKDOWN` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `THIRD_INDEPENDENT_ASSESSMENT_JSON` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `THIRD_INDEPENDENT_PACKET` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `SOURCE_PRE_RECORD_BINDING` — exact bytes, source and literal verdict retained in the publication receipt manifest.
+- External receipt `FINAL_RECORD_DELTA_ASSESSMENT` — exact bytes, source and literal verdict retained in the publication receipt manifest.
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/pull/171).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0035.md).
 
-**Evidence kind from the audit:** Independent review + record. **Remaining kind:** offline independent assessment; record.
+**Audit evidence kind:** Independent review + record. **Remaining kind:** delivery: preserve assessed-to-merged identity; native and owner review remain separate.
 
-**Named remaining records:** `PENDING_NAMED_NONAUTHOR_EXACT_TREE_REVIEW`.
-
-**Uncounted promotion condition:** A separately attributed final assessment must cover the immutable candidate including the final record delta. The first and second BLOCKED reviews are retained. The second review rejects the same-star judge's refusal of valid sidereal motion. A clean assessment of the repaired campaign and final records remains pending; any blocking result prevents this upgrade. An offline-only review never supplies native visual qualification.
+**Named remaining records:** none additional within this stated scope.
 
 ### E11 — Bind satisfaction of each selected-branch obligation to the exact final tree.
 
-**Current proposed status: PARTLY MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
+**Status: PARTLY MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
 
 **Filed heading:** 11. Acceptance and truthful closure
 
@@ -2436,7 +2447,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > every row of the selected branch is satisfied with evidence on the exact final tree
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#11-acceptance-and-truthful-closure`; retrieved body line 159. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#11-acceptance-and-truthful-closure`. Acceptance IDs: none separately assigned.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -2446,19 +2457,19 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 **Artifacts and evidence:**
 
-- [docs/state-contracts/R0035-closure-reconciliation.md](../../docs/state-contracts/R0035-closure-reconciliation.md) — source, preparation or record at its stated scope.
+- [docs/state-contracts/R0035-closure-reconciliation.md](../../docs/state-contracts/R0035-closure-reconciliation.md) — at its stated source, preparation or evidence scope.
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/actions/runs/46593544936).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/actions/runs/46593739314).
 - [Pinned historical/authority evidence 3](https://github.com/theislampill/salah_widget/pull/171).
 - [Pinned historical/authority evidence 4](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0035.md).
 
-**Evidence kind from the audit:** Evidence record + targeted reruns. **Remaining kind:** browser; owner; delivery; record.
+**Audit evidence kind:** Evidence record + targeted reruns. **Remaining kind:** browser; owner; delivery; record.
 
 **Named remaining records:** `PENDING_FINAL_LINUX_AND_HOSTED_GATES`, `PENDING_FINAL_WINDOWS_REGISTERED_POPULATION`, `PENDING_NAMED_NONAUTHOR_EXACT_TREE_REVIEW`, `PENDING_FINAL_ROW_EVIDENCE_APPLICABILITY_MAP`.
 
 ### E12 — Complete the owner's authorized merge.
 
-**Current proposed status: NOT MET.** Authority-checkpoint status: MET. Filed basis: Issue body.
+**Status: NOT MET.** Authority-checkpoint status: MET. Filed basis: Issue body.
 
 **Filed heading:** 11. Acceptance and truthful closure
 
@@ -2466,7 +2477,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > the owner has merged
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#11-acceptance-and-truthful-closure`; retrieved body line 159. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#11-acceptance-and-truthful-closure`. Acceptance IDs: none separately assigned.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -2476,17 +2487,17 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 **Artifacts and evidence:**
 
-- [docs/state-contracts/R0035-offline-work.md](../../docs/state-contracts/R0035-offline-work.md) — source, preparation or record at its stated scope.
-- [docs/state-contracts/R0035-final-records-proposed.md](../../docs/state-contracts/R0035-final-records-proposed.md) — source, preparation or record at its stated scope.
+- [docs/state-contracts/R0035-offline-work.md](../../docs/state-contracts/R0035-offline-work.md) — at its stated source, preparation or evidence scope.
+- [docs/state-contracts/R0035-final-records-proposed.md](../../docs/state-contracts/R0035-final-records-proposed.md) — at its stated source, preparation or evidence scope.
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/pull/171).
 
-**Evidence kind from the audit:** None. **Remaining kind:** owner; delivery.
+**Audit evidence kind:** None. **Remaining kind:** owner; delivery.
 
 **Named remaining records:** `PENDING_OWNER_MERGE_AND_NEW_MAIN_TREE`.
 
 ### E13 — Read back public Pages index.html bytes and establish equality with the merged generated file.
 
-**Current proposed status: NOT MET.** Authority-checkpoint status: MET. Filed basis: Issue body.
+**Status: NOT MET.** Authority-checkpoint status: MET. Filed basis: Issue body.
 
 **Filed heading:** 8. Execution plan
 
@@ -2498,7 +2509,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > the public Pages bytes of the changed generated files read back equal to the merged tree.
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#8-execution-plan`; retrieved body line 136. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#8-execution-plan`. Acceptance IDs: none separately assigned.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -2508,17 +2519,17 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 **Artifacts and evidence:**
 
-- [docs/state-contracts/R0035-offline-work.md](../../docs/state-contracts/R0035-offline-work.md) — source, preparation or record at its stated scope.
-- [docs/state-contracts/R0035-final-records-proposed.md](../../docs/state-contracts/R0035-final-records-proposed.md) — source, preparation or record at its stated scope.
+- [docs/state-contracts/R0035-offline-work.md](../../docs/state-contracts/R0035-offline-work.md) — at its stated source, preparation or evidence scope.
+- [docs/state-contracts/R0035-final-records-proposed.md](../../docs/state-contracts/R0035-final-records-proposed.md) — at its stated source, preparation or evidence scope.
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/actions/runs/46593739314).
 
-**Evidence kind from the audit:** None. **Remaining kind:** delivery.
+**Audit evidence kind:** None. **Remaining kind:** delivery.
 
 **Named remaining records:** `PENDING_FINAL_PAGES_EXACT_TREE_READBACK`.
 
 ### E14 — Read back public Pages offline.html bytes and establish equality with the merged generated file.
 
-**Current proposed status: NOT MET.** Authority-checkpoint status: MET. Filed basis: Issue body.
+**Status: NOT MET.** Authority-checkpoint status: MET. Filed basis: Issue body.
 
 **Filed heading:** 8. Execution plan
 
@@ -2530,7 +2541,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > the public Pages bytes of the changed generated files read back equal to the merged tree.
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#8-execution-plan`; retrieved body line 136. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#8-execution-plan`. Acceptance IDs: none separately assigned.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -2540,17 +2551,17 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 **Artifacts and evidence:**
 
-- [docs/state-contracts/R0035-offline-work.md](../../docs/state-contracts/R0035-offline-work.md) — source, preparation or record at its stated scope.
-- [docs/state-contracts/R0035-final-records-proposed.md](../../docs/state-contracts/R0035-final-records-proposed.md) — source, preparation or record at its stated scope.
+- [docs/state-contracts/R0035-offline-work.md](../../docs/state-contracts/R0035-offline-work.md) — at its stated source, preparation or evidence scope.
+- [docs/state-contracts/R0035-final-records-proposed.md](../../docs/state-contracts/R0035-final-records-proposed.md) — at its stated source, preparation or evidence scope.
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/actions/runs/46593739314).
 
-**Evidence kind from the audit:** None. **Remaining kind:** delivery.
+**Audit evidence kind:** None. **Remaining kind:** delivery.
 
 **Named remaining records:** `PENDING_FINAL_PAGES_EXACT_TREE_READBACK`.
 
 ### E15 — Read back public Pages bytes for branch-(i) new or changed generated bundles and establish equality with the merged files.
 
-**Current proposed status: NOT MET.** Authority-checkpoint status: MET. Filed basis: Issue body.
+**Status: NOT MET.** Authority-checkpoint status: MET. Filed basis: Issue body.
 
 **Filed heading:** 8. Execution plan
 
@@ -2562,7 +2573,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > the public Pages bytes of the changed generated files read back equal to the merged tree.
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#8-execution-plan`; retrieved body line 136. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#8-execution-plan`. Acceptance IDs: none separately assigned.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -2572,17 +2583,17 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 **Artifacts and evidence:**
 
-- [docs/state-contracts/R0035-offline-work.md](../../docs/state-contracts/R0035-offline-work.md) — source, preparation or record at its stated scope.
-- [docs/state-contracts/R0035-final-records-proposed.md](../../docs/state-contracts/R0035-final-records-proposed.md) — source, preparation or record at its stated scope.
+- [docs/state-contracts/R0035-offline-work.md](../../docs/state-contracts/R0035-offline-work.md) — at its stated source, preparation or evidence scope.
+- [docs/state-contracts/R0035-final-records-proposed.md](../../docs/state-contracts/R0035-final-records-proposed.md) — at its stated source, preparation or evidence scope.
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/actions/runs/46593739314).
 
-**Evidence kind from the audit:** None. **Remaining kind:** delivery.
+**Audit evidence kind:** None. **Remaining kind:** delivery.
 
 **Named remaining records:** `PENDING_FINAL_PAGES_EXACT_TREE_READBACK`.
 
 ### E16 — Keep implementation, testing, review, merge, delivery and acceptance claims distinct.
 
-**Current proposed status: PARTLY MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
+**Status: PARTLY MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
 
 **Filed heading:** 11. Acceptance and truthful closure
 
@@ -2590,7 +2601,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > Planned, implemented, tested, reviewed, merged, delivered and accepted remain distinct
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#11-acceptance-and-truthful-closure`; retrieved body line 159. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#11-acceptance-and-truthful-closure`. Acceptance IDs: none separately assigned.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -2600,20 +2611,20 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 **Artifacts and evidence:**
 
-- [docs/state-contracts/R0035-offline-work.md](../../docs/state-contracts/R0035-offline-work.md) — source, preparation or record at its stated scope.
-- [docs/state-contracts/R0035-final-records-proposed.md](../../docs/state-contracts/R0035-final-records-proposed.md) — source, preparation or record at its stated scope.
-- [docs/state-contracts/R0035-closure-reconciliation.md](../../docs/state-contracts/R0035-closure-reconciliation.md) — source, preparation or record at its stated scope.
+- [docs/state-contracts/R0035-offline-work.md](../../docs/state-contracts/R0035-offline-work.md) — at its stated source, preparation or evidence scope.
+- [docs/state-contracts/R0035-final-records-proposed.md](../../docs/state-contracts/R0035-final-records-proposed.md) — at its stated source, preparation or evidence scope.
+- [docs/state-contracts/R0035-closure-reconciliation.md](../../docs/state-contracts/R0035-closure-reconciliation.md) — at its stated source, preparation or evidence scope.
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0035.md).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/pull/171).
 - [Pinned historical/authority evidence 3](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/CLOSURE_INDEX.md).
 
-**Evidence kind from the audit:** Document + owner/closure records. **Remaining kind:** record.
+**Audit evidence kind:** Document + owner/closure records. **Remaining kind:** record.
 
 **Named remaining records:** `PENDING_PR171_APPROVAL_RECEIPT_OR_EXCEPTION`, `PENDING_FINAL_VISUAL_APPROVAL_RECEIPT`, `PENDING_FINAL_LIFECYCLE_AND_PUBLISHED_CERTIFICATE`.
 
 ### E17 — Supply R0028 the scintillation decision and disposition of the two obsolete generated-app synthetic-star cases.
 
-**Current proposed status: PARTLY MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
+**Status: PARTLY MET.** Authority-checkpoint status: PARTLY MET. Filed basis: Issue body.
 
 **Filed heading:** 6. Branch (ii) — executable specification
 
@@ -2625,7 +2636,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > R0035 supplies the decision.
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#6-branch-ii--executable-specification`; retrieved body line 74. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#6-branch-ii--executable-specification`. Acceptance IDs: none separately assigned.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -2635,18 +2646,18 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 **Artifacts and evidence:**
 
-- [docs/state-contracts/R0035-r0028-handoff-proposed.md](../../docs/state-contracts/R0035-r0028-handoff-proposed.md) — source, preparation or record at its stated scope.
+- [docs/state-contracts/R0035-r0028-handoff-proposed.md](../../docs/state-contracts/R0035-r0028-handoff-proposed.md) — at its stated source, preparation or evidence scope.
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0028.md).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/tests/expected-failures.json).
 - [Pinned historical/authority evidence 3](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0035.md).
 
-**Evidence kind from the audit:** Offline tests/documents + inter-owner record. **Remaining kind:** record: receiving work order.
+**Audit evidence kind:** Offline tests/documents + inter-owner record. **Remaining kind:** record: receiving work order.
 
 **Named remaining records:** `PENDING_R0028_RECEIVER_AND_RECEIPT`.
 
 ### E18 — Integrate R0034 first and rebase R0035 over it.
 
-**Current proposed status: MET.** Authority-checkpoint status: MET. Filed basis: Issue body.
+**Status: MET.** Authority-checkpoint status: MET. Filed basis: Issue body.
 
 **Filed heading:** 9. Dependencies and overlap
 
@@ -2654,7 +2665,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > R0034 lands first, R0035 rebases
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#9-dependencies-and-overlap`; retrieved body line 148. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#9-dependencies-and-overlap`. Acceptance IDs: none separately assigned.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -2668,13 +2679,13 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0034.md).
 - [Pinned historical/authority evidence 3](https://github.com/theislampill/salah_widget/pull/171).
 
-**Evidence kind from the audit:** None. **Remaining kind:** none within the stated historical or unchanged scope.
+**Audit evidence kind:** None. **Remaining kind:** none within the stated historical or unchanged scope.
 
 **Named remaining records:** none additional within this stated scope.
 
 ### E19 — Preserve accepted R001C recipe text byte-for-byte outside the star-scintillation statements.
 
-**Current proposed status: MET.** Authority-checkpoint status: MET. Filed basis: Issue body.
+**Status: MET.** Authority-checkpoint status: MET. Filed basis: Issue body.
 
 **Filed heading:** 6. Branch (ii) — executable specification
 
@@ -2686,7 +2697,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > preserved except for the star statements (§6 item 7).
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#6-branch-ii--executable-specification`; retrieved body line 75. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#6-branch-ii--executable-specification`. Acceptance IDs: none separately assigned.
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
@@ -2699,13 +2710,13 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/pull/171).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/AGENTS.md).
 
-**Evidence kind from the audit:** None. **Remaining kind:** none within the stated historical or unchanged scope.
+**Audit evidence kind:** None. **Remaining kind:** none within the stated historical or unchanged scope.
 
 **Named remaining records:** none additional within this stated scope.
 
 ### R01 — Stop if a documentation change would contradict the real-sky qualification record.
 
-**Current proposed status: NOT APPLICABLE.** Authority-checkpoint status: NOT APPLICABLE. Filed basis: Issue body.
+**Status: NOT APPLICABLE.** Authority-checkpoint status: NOT APPLICABLE. Filed basis: Issue body.
 
 **Filed heading:** 10. Risks and Andon
 
@@ -2713,7 +2724,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > Stop if: a doc change would contradict the real-sky qualification record
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#10-risks-and-andon`; retrieved body line 155. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#10-risks-and-andon`. Acceptance IDs: none separately assigned.
 
 **Applicability:** This is a conditional stop rule, not a positive completion observation. Any triggered failure remains blocking in B01, D04; NOT APPLICABLE does not waive the trigger.
 
@@ -2728,13 +2739,13 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/real-sky/QUALIFICATION.md).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0035.md).
 
-**Evidence kind from the audit:** Conditional rule. **Remaining kind:** conditional or unselected scope.
+**Audit evidence kind:** Conditional rule. **Remaining kind:** conditional or unselected scope.
 
 **Named remaining records:** none additional within this stated scope.
 
 ### R02 — Stop if the diagnostic overlay change alters normal-operation pixels.
 
-**Current proposed status: NOT APPLICABLE.** Authority-checkpoint status: NOT APPLICABLE. Filed basis: Issue body.
+**Status: NOT APPLICABLE.** Authority-checkpoint status: NOT APPLICABLE. Filed basis: Issue body.
 
 **Filed heading:** 10. Risks and Andon
 
@@ -2742,7 +2753,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > the overlay change alters normal-operation pixels
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#10-risks-and-andon`; retrieved body line 155. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#10-risks-and-andon`. Acceptance IDs: none separately assigned.
 
 **Applicability:** This is a conditional stop rule, not a positive completion observation. Any triggered failure remains blocking in P20, P28, D02; NOT APPLICABLE does not waive the trigger.
 
@@ -2757,13 +2768,13 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/src/native/index.html).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/tests/real-sky/r0035-scintillation.test.mjs).
 
-**Evidence kind from the audit:** Conditional rule. **Remaining kind:** conditional or unselected scope.
+**Audit evidence kind:** Conditional rule. **Remaining kind:** conditional or unselected scope.
 
 **Named remaining records:** none additional within this stated scope.
 
 ### R03 — Stop if branch (i) shows a star through the Moon.
 
-**Current proposed status: NOT APPLICABLE.** Authority-checkpoint status: NOT APPLICABLE. Filed basis: Issue body.
+**Status: NOT APPLICABLE.** Authority-checkpoint status: NOT APPLICABLE. Filed basis: Issue body.
 
 **Filed heading:** 10. Risks and Andon
 
@@ -2771,7 +2782,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > branch (i) shows any star through the Moon
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#10-risks-and-andon`; retrieved body line 155. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#10-risks-and-andon`. Acceptance IDs: none separately assigned.
 
 **Applicability:** This is a conditional stop rule, not a positive completion observation. Any triggered failure remains blocking in B04, P09; NOT APPLICABLE does not waive the trigger.
 
@@ -2786,13 +2797,13 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0035.md).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/pull/171).
 
-**Evidence kind from the audit:** Conditional rule. **Remaining kind:** conditional or unselected scope.
+**Audit evidence kind:** Conditional rule. **Remaining kind:** conditional or unselected scope.
 
 **Named remaining records:** none additional within this stated scope.
 
 ### R04 — Stop on a daytime change under branch (i).
 
-**Current proposed status: NOT APPLICABLE.** Authority-checkpoint status: NOT APPLICABLE. Filed basis: Issue body.
+**Status: NOT APPLICABLE.** Authority-checkpoint status: NOT APPLICABLE. Filed basis: Issue body.
 
 **Filed heading:** 10. Risks and Andon
 
@@ -2800,7 +2811,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > any change at daytime
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#10-risks-and-andon`; retrieved body line 155. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#10-risks-and-andon`. Acceptance IDs: none separately assigned.
 
 **Applicability:** This is a conditional stop rule, not a positive completion observation. Any triggered failure remains blocking in P08, P35; NOT APPLICABLE does not waive the trigger.
 
@@ -2815,13 +2826,13 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/pull/171).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0035.md).
 
-**Evidence kind from the audit:** Conditional rule. **Remaining kind:** conditional or unselected scope.
+**Audit evidence kind:** Conditional rule. **Remaining kind:** conditional or unselected scope.
 
 **Named remaining records:** none additional within this stated scope.
 
 ### R05 — Stop on aliasing under branch (i).
 
-**Current proposed status: NOT APPLICABLE.** Authority-checkpoint status: NOT APPLICABLE. Filed basis: Issue body.
+**Status: NOT APPLICABLE.** Authority-checkpoint status: NOT APPLICABLE. Filed basis: Issue body.
 
 **Filed heading:** 10. Risks and Andon
 
@@ -2829,7 +2840,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > aliasing
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#10-risks-and-andon`; retrieved body line 104. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#10-risks-and-andon`. Acceptance IDs: none separately assigned.
 
 **Applicability:** This is a conditional stop rule, not a positive completion observation. Any triggered failure remains blocking in P19; NOT APPLICABLE does not waive the trigger.
 
@@ -2844,13 +2855,13 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0035.md).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/blob/25495c2773ce1a0b96a061ca95bc3778f5818bad/docs/state-contracts/R0035-completion.md).
 
-**Evidence kind from the audit:** Conditional rule. **Remaining kind:** conditional or unselected scope.
+**Audit evidence kind:** Conditional rule. **Remaining kind:** conditional or unselected scope.
 
 **Named remaining records:** none additional within this stated scope.
 
 ### R06 — Stop on a long task under branch (i).
 
-**Current proposed status: NOT APPLICABLE.** Authority-checkpoint status: NOT APPLICABLE. Filed basis: Issue body.
+**Status: NOT APPLICABLE.** Authority-checkpoint status: NOT APPLICABLE. Filed basis: Issue body.
 
 **Filed heading:** 10. Risks and Andon
 
@@ -2858,7 +2869,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > or a long task
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#10-risks-and-andon`; retrieved body line 155. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#10-risks-and-andon`. Acceptance IDs: none separately assigned.
 
 **Applicability:** This is a conditional stop rule, not a positive completion observation. Any triggered failure remains blocking in P37, P38, P39; NOT APPLICABLE does not waive the trigger.
 
@@ -2874,13 +2885,13 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/blob/25495c2773ce1a0b96a061ca95bc3778f5818bad/docs/state-contracts/R0035-completion.md).
 - [Pinned historical/authority evidence 3](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0035.md).
 
-**Evidence kind from the audit:** None for untriggered stop; owner/protocol clarification remains. **Remaining kind:** conditional or unselected scope.
+**Audit evidence kind:** None for untriggered stop; owner/protocol clarification remains. **Remaining kind:** conditional or unselected scope.
 
 **Named remaining records:** none additional within this stated scope.
 
 ### R07 — If rolling back branch (i), remove the layer and restore truthful branch-(ii)-style documentation without reinstating false claims.
 
-**Current proposed status: NOT APPLICABLE.** Authority-checkpoint status: NOT APPLICABLE. Filed basis: Issue body.
+**Status: NOT APPLICABLE.** Authority-checkpoint status: NOT APPLICABLE. Filed basis: Issue body.
 
 **Filed heading:** 8. Execution plan
 
@@ -2888,7 +2899,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > (i) remove the layer and restore (ii)-style truthful docs, never the old false claims.
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#8-execution-plan`; retrieved body line 138. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#8-execution-plan`. Acceptance IDs: none separately assigned.
 
 **Applicability:** No rollback is being executed. The rollback policy still binds if invoked; it is not a positive acceptance observation.
 
@@ -2902,13 +2913,13 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0035.md).
 
-**Evidence kind from the audit:** Conditional rule. **Remaining kind:** conditional or unselected scope.
+**Audit evidence kind:** Conditional rule. **Remaining kind:** conditional or unselected scope.
 
 **Named remaining records:** none additional within this stated scope.
 
 ### N01 — For branch (ii), obtain the owner's D1-b choice for M0 and the no-visible-motion regression; stop if it conflicts with another accepted gate.
 
-**Current proposed status: NOT APPLICABLE.** Authority-checkpoint status: NOT APPLICABLE. Filed basis: Issue body.
+**Status: NOT APPLICABLE.** Authority-checkpoint status: NOT APPLICABLE. Filed basis: Issue body.
 
 **Filed heading:** 5. Decision gate D1 (owner)
 
@@ -2920,7 +2931,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > the owner's D1-b choice conflicts with another accepted gate.
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#5-decision-gate-d1-owner`; retrieved body line 59. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#5-decision-gate-d1-owner`. Acceptance IDs: none separately assigned.
 
 **Applicability:** This is an unselected branch-(ii) obligation under recorded D1(i). Common ES35-ii-03/06/07/09 remain active in their separate branch-(i) rows.
 
@@ -2933,13 +2944,13 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0035.md).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/issues/102).
 
-**Evidence kind from the audit:** None — inactive alternative. **Remaining kind:** conditional or unselected scope.
+**Audit evidence kind:** None — inactive alternative. **Remaining kind:** conditional or unselected scope.
 
 **Named remaining records:** none additional within this stated scope.
 
 ### N02 — Before D1 is decided, limit work to re-anchoring, baseline inventory and branch RED tests; do not edit the named product documents or authored HTML.
 
-**Current proposed status: NOT APPLICABLE.** Authority-checkpoint status: NOT APPLICABLE. Filed basis: Issue body.
+**Status: NOT APPLICABLE.** Authority-checkpoint status: NOT APPLICABLE. Filed basis: Issue body.
 
 **Filed heading:** 5. Decision gate D1 (owner)
 
@@ -2947,7 +2958,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > The executor may only re-anchor the cited lines, record the baseline claim inventory (§6 step 0) and add the RED tests in a branch; nothing in `AGENTS.md`, `DESIGN.md` or `src/native/index.html` is edited, because gate wording and the visual direction are the owner's.
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#5-decision-gate-d1-owner`; retrieved body line 61. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#5-decision-gate-d1-owner`. Acceptance IDs: none separately assigned.
 
 **Applicability:** The pre-D1 restriction ceased to apply when the owner selected D1(i); it is retained as historical authority, not counted as unfinished work.
 
@@ -2960,13 +2971,13 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0035.md).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/issues/102).
 
-**Evidence kind from the audit:** None — inactive alternative. **Remaining kind:** conditional or unselected scope.
+**Audit evidence kind:** None — inactive alternative. **Remaining kind:** conditional or unselected scope.
 
 **Named remaining records:** none additional within this stated scope.
 
 ### N03 — Apply the combined ii-now/i-later route only if selected; retain the stated triggers for reconsidering branch (i).
 
-**Current proposed status: NOT APPLICABLE.** Authority-checkpoint status: NOT APPLICABLE. Filed basis: Issue body.
+**Status: NOT APPLICABLE.** Authority-checkpoint status: NOT APPLICABLE. Filed basis: Issue body.
 
 **Filed heading:** 5. Decision gate D1 (owner)
 
@@ -2978,7 +2989,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > Reconsideration trigger for (i): owner request for night-sky motion, or a judge panel recording that clear nights read as a static image.
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#5-decision-gate-d1-owner`; retrieved body line 57. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#5-decision-gate-d1-owner`. Acceptance IDs: none separately assigned.
 
 **Applicability:** The ii-now/i-later route was not selected; recorded D1(i) governs the current commission.
 
@@ -2991,13 +3002,13 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0035.md).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/issues/102).
 
-**Evidence kind from the audit:** None — inactive alternative. **Remaining kind:** conditional or unselected scope.
+**Audit evidence kind:** None — inactive alternative. **Remaining kind:** conditional or unselected scope.
 
 **Named remaining records:** none additional within this stated scope.
 
 ### N04 — For branch (ii), inventory scintillation/twinkle claims in the four named surfaces, record a disposition for every hit, and have the reviewer rerun the candidate search.
 
-**Current proposed status: NOT APPLICABLE.** Authority-checkpoint status: NOT APPLICABLE. Filed basis: Issue body.
+**Status: NOT APPLICABLE.** Authority-checkpoint status: NOT APPLICABLE. Filed basis: Issue body.
 
 **Filed heading:** 6. Branch (ii) — executable specification
 
@@ -3005,7 +3016,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > 0. Baseline claim inventory: run `grep -n -i "scintill\|twinkl"` over `AGENTS.md`, `DESIGN.md`, `README.md` and the authored comments of `src/native/index.html`, and record a disposition for every hit (rewrite, keep with reason, or out of scope). The reviewer re-runs the same search on the candidate (ES35-ii-04). This is an evidence list, not a shipped checker.
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#6-branch-ii--executable-specification`; retrieved body line 68. Acceptance IDs: ES35-ii-04.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#6-branch-ii--executable-specification`. Acceptance IDs: ES35-ii-04.
 
 **Applicability:** This is an unselected branch-(ii) obligation under recorded D1(i). Common ES35-ii-03/06/07/09 remain active in their separate branch-(i) rows.
 
@@ -3018,13 +3029,13 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0035.md).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/issues/102).
 
-**Evidence kind from the audit:** None — inactive alternative. **Remaining kind:** conditional or unselected scope.
+**Audit evidence kind:** None — inactive alternative. **Remaining kind:** conditional or unselected scope.
 
 **Named remaining records:** none additional within this stated scope.
 
 ### N05 — For branch (ii), rewrite the listed AGENTS statements and roles to describe unmodulated real-catalogue stars and apply D1-b.
 
-**Current proposed status: NOT APPLICABLE.** Authority-checkpoint status: NOT APPLICABLE. Filed basis: Issue body.
+**Status: NOT APPLICABLE.** Authority-checkpoint status: NOT APPLICABLE. Filed basis: Issue body.
 
 **Filed heading:** 6. Branch (ii) — executable specification
 
@@ -3032,7 +3043,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > 1. `AGENTS.md`: L62-L63, L72, L102, L104-L106, L115, L122-L123, L199-L202 restated per D1-b: stars are the real catalogue, physically placed, extinguished and Moon-occluded; no scintillation is rendered (CP9 decision, link `docs/real-sky/QUALIFICATION.md`); star judges assess variety, colour, Moon wash, occlusion and weather response, not twinkle; `debugMotion` reports star scintillation as not rendered.
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#6-branch-ii--executable-specification`; retrieved body line 69. Acceptance IDs: ES35-ii-04.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#6-branch-ii--executable-specification`. Acceptance IDs: ES35-ii-04.
 
 **Applicability:** This is an unselected branch-(ii) obligation under recorded D1(i). Common ES35-ii-03/06/07/09 remain active in their separate branch-(i) rows.
 
@@ -3045,13 +3056,13 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0035.md).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/issues/102).
 
-**Evidence kind from the audit:** None — inactive alternative. **Remaining kind:** conditional or unselected scope.
+**Audit evidence kind:** None — inactive alternative. **Remaining kind:** conditional or unselected scope.
 
 **Named remaining records:** none additional within this stated scope.
 
 ### N06 — For branch (ii), rewrite the listed DESIGN producer, pipeline, overlay and QA-matrix text to describe no rendered scintillation.
 
-**Current proposed status: NOT APPLICABLE.** Authority-checkpoint status: NOT APPLICABLE. Filed basis: Issue body.
+**Status: NOT APPLICABLE.** Authority-checkpoint status: NOT APPLICABLE. Filed basis: Issue body.
 
 **Filed heading:** 6. Branch (ii) — executable specification
 
@@ -3059,7 +3070,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > 2. `DESIGN.md`: rewrite L437-L450 for the real-sky star owner (bright-catalogue preview, registered worker raster, Moon occlusion, no scintillation); L452-L471 remove "star twinkle + glint scintillation … CSS" from the pipeline and describe the overlay's star line truthfully; L640 and L646 QA matrix accordingly.
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#6-branch-ii--executable-specification`; retrieved body line 70. Acceptance IDs: ES35-ii-04.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#6-branch-ii--executable-specification`. Acceptance IDs: ES35-ii-04.
 
 **Applicability:** This is an unselected branch-(ii) obligation under recorded D1(i). Common ES35-ii-03/06/07/09 remain active in their separate branch-(i) rows.
 
@@ -3072,13 +3083,13 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0035.md).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/issues/102).
 
-**Evidence kind from the audit:** None — inactive alternative. **Remaining kind:** conditional or unselected scope.
+**Audit evidence kind:** None — inactive alternative. **Remaining kind:** conditional or unselected scope.
 
 **Named remaining records:** none additional within this stated scope.
 
 ### N07 — For branch (ii), replace the legacy sampler output with a constant truthful no-scintillation message and demonstrate baseline RED plus candidate acceptance in the generated-app VM.
 
-**Current proposed status: NOT APPLICABLE.** Authority-checkpoint status: NOT APPLICABLE. Filed basis: Issue body.
+**Status: NOT APPLICABLE.** Authority-checkpoint status: NOT APPLICABLE. Filed basis: Issue body.
 
 **Filed heading:** 6. Branch (ii) — executable specification
 
@@ -3090,7 +3101,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > Generated `index.html` in the `tests/r001d-harness.cjs` VM with `debugMotion=1`: the star line states scintillation is not rendered; it prints no Δ number or `starAnim` value; RED at baseline (prints `starΔ … 0.000 starAnim OFF`)
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#6-branch-ii--executable-specification`; retrieved body line 71. Acceptance IDs: ES35-ii-01.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#6-branch-ii--executable-specification`. Acceptance IDs: ES35-ii-01.
 
 **Applicability:** This is an unselected branch-(ii) obligation under recorded D1(i). Common ES35-ii-03/06/07/09 remain active in their separate branch-(i) rows.
 
@@ -3103,13 +3114,13 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0035.md).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/issues/102).
 
-**Evidence kind from the audit:** None — inactive alternative. **Remaining kind:** conditional or unselected scope.
+**Audit evidence kind:** None — inactive alternative. **Remaining kind:** conditional or unselected scope.
 
 **Named remaining records:** none additional within this stated scope.
 
 ### N08 — For branch (ii), apply the specified truthful hidden-group star field shape and coordinate its exact shape with R0036.
 
-**Current proposed status: NOT APPLICABLE.** Authority-checkpoint status: NOT APPLICABLE. Filed basis: Issue body.
+**Status: NOT APPLICABLE.** Authority-checkpoint status: NOT APPLICABLE. Filed basis: Issue body.
 
 **Filed heading:** 6. Branch (ii) — executable specification
 
@@ -3125,7 +3136,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > `qaState().stars` no longer reports a visible-star count from the hidden group; `legacySyntheticStarTelemetry.active` stays false; `cp9-native-qa.test.mjs` passes
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#6-branch-ii--executable-specification`; retrieved body line 71. Acceptance IDs: ES35-ii-02.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#6-branch-ii--executable-specification`. Acceptance IDs: ES35-ii-02.
 
 **Applicability:** This is an unselected branch-(ii) obligation under recorded D1(i). Common ES35-ii-03/06/07/09 remain active in their separate branch-(i) rows.
 
@@ -3138,13 +3149,13 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0035.md).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/issues/102).
 
-**Evidence kind from the audit:** None — inactive alternative. **Remaining kind:** conditional or unselected scope.
+**Audit evidence kind:** None — inactive alternative. **Remaining kind:** conditional or unselected scope.
 
 **Named remaining records:** none additional within this stated scope.
 
 ### N09 — For branch (ii), leave --star-turb computation unless its optional removal is shown pixel-neutral.
 
-**Current proposed status: NOT APPLICABLE.** Authority-checkpoint status: NOT APPLICABLE. Filed basis: Issue body.
+**Status: NOT APPLICABLE.** Authority-checkpoint status: NOT APPLICABLE. Filed basis: Issue body.
 
 **Filed heading:** 6. Branch (ii) — executable specification
 
@@ -3152,7 +3163,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > Leave `--star-turb` computation in place unless removing it is shown pixel-neutral; removing dead output is optional, not required.
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#6-branch-ii--executable-specification`; retrieved body line 71. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#6-branch-ii--executable-specification`. Acceptance IDs: none separately assigned.
 
 **Applicability:** This is an unselected branch-(ii) obligation under recorded D1(i). Common ES35-ii-03/06/07/09 remain active in their separate branch-(i) rows.
 
@@ -3165,13 +3176,13 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0035.md).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/issues/102).
 
-**Evidence kind from the audit:** None — inactive alternative. **Remaining kind:** conditional or unselected scope.
+**Audit evidence kind:** None — inactive alternative. **Remaining kind:** conditional or unselected scope.
 
 **Named remaining records:** none additional within this stated scope.
 
 ### N10 — For branch (ii), include the specified before/after text map in the contract alongside decision, branch and supporting observations.
 
-**Current proposed status: NOT APPLICABLE.** Authority-checkpoint status: NOT APPLICABLE. Filed basis: Issue body.
+**Status: NOT APPLICABLE.** Authority-checkpoint status: NOT APPLICABLE. Filed basis: Issue body.
 
 **Filed heading:** 6. Branch (ii) — executable specification
 
@@ -3179,7 +3190,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > `docs/state-contracts/R0035.md`: decision, branch, before/after text map, evidence.
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#6-branch-ii--executable-specification`; retrieved body line 72. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#6-branch-ii--executable-specification`. Acceptance IDs: none separately assigned.
 
 **Applicability:** This is an unselected branch-(ii) obligation under recorded D1(i). Common ES35-ii-03/06/07/09 remain active in their separate branch-(i) rows.
 
@@ -3192,13 +3203,13 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0035.md).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/issues/102).
 
-**Evidence kind from the audit:** None — inactive alternative. **Remaining kind:** conditional or unselected scope.
+**Audit evidence kind:** None — inactive alternative. **Remaining kind:** conditional or unselected scope.
 
 **Named remaining records:** none additional within this stated scope.
 
 ### N11 — For branch (ii), preserve normal-operation pixels and establish baseline equality in all four specified controlled scenes across Chromium, Firefox and WebKit.
 
-**Current proposed status: NOT APPLICABLE.** Authority-checkpoint status: NOT APPLICABLE. Filed basis: Issue body.
+**Status: NOT APPLICABLE.** Authority-checkpoint status: NOT APPLICABLE. Filed basis: Issue body.
 
 **Filed heading:** 6. Branch (ii) — executable specification
 
@@ -3210,7 +3221,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > Normal-operation scenes (clear night, crescent night, clear day, broken cloud) with frozen clock and controlled weather: candidate equals baseline in Chromium, Firefox, WebKit
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#6-branch-ii--executable-specification`; retrieved body line 77. Acceptance IDs: ES35-ii-05.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#6-branch-ii--executable-specification`. Acceptance IDs: ES35-ii-05.
 
 **Applicability:** This is an unselected branch-(ii) obligation under recorded D1(i). Common ES35-ii-03/06/07/09 remain active in their separate branch-(i) rows.
 
@@ -3223,13 +3234,13 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0035.md).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/issues/102).
 
-**Evidence kind from the audit:** None — inactive alternative. **Remaining kind:** conditional or unselected scope.
+**Audit evidence kind:** None — inactive alternative. **Remaining kind:** conditional or unselected scope.
 
 **Named remaining records:** none additional within this stated scope.
 
 ### N12 — For branch (ii), accept prose by review rather than a phrase-counting doc-grading checker.
 
-**Current proposed status: NOT APPLICABLE.** Authority-checkpoint status: NOT APPLICABLE. Filed basis: Issue body.
+**Status: NOT APPLICABLE.** Authority-checkpoint status: NOT APPLICABLE. Filed basis: Issue body.
 
 **Filed heading:** 6. Branch (ii) — executable specification
 
@@ -3237,7 +3248,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > any doc-grading checker counting phrases (prose is accepted by review, ES35-ii-04).
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#6-branch-ii--executable-specification`; retrieved body line 77. Acceptance IDs: ES35-ii-04.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#6-branch-ii--executable-specification`. Acceptance IDs: ES35-ii-04.
 
 **Applicability:** This is an unselected branch-(ii) obligation under recorded D1(i). Common ES35-ii-03/06/07/09 remain active in their separate branch-(i) rows.
 
@@ -3250,13 +3261,13 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0035.md).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/issues/102).
 
-**Evidence kind from the audit:** None — inactive alternative. **Remaining kind:** conditional or unselected scope.
+**Audit evidence kind:** None — inactive alternative. **Remaining kind:** conditional or unselected scope.
 
 **Named remaining records:** none additional within this stated scope.
 
 ### N13 — For branch (ii), obtain the prescribed independent claim-disposition review, no-rendered-scintillation wording, D1-b application and preserved non-star R001C recipe.
 
-**Current proposed status: NOT APPLICABLE.** Authority-checkpoint status: NOT APPLICABLE. Filed basis: Issue body.
+**Status: NOT APPLICABLE.** Authority-checkpoint status: NOT APPLICABLE. Filed basis: Issue body.
 
 **Filed heading:** 6. Branch (ii) — executable specification
 
@@ -3264,7 +3275,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > Independent reviewer re-runs the step-0 inventory on the candidate, checks each hit's recorded disposition, and compares every AGENTS/DESIGN line listed in §6 with the generated app and the contract; no remaining claim of rendered scintillation; D1-b wording applied; R001C-accepted recipe text unchanged outside the star statements
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#6-branch-ii--executable-specification`; retrieved body line 86. Acceptance IDs: ES35-ii-04.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#6-branch-ii--executable-specification`. Acceptance IDs: ES35-ii-04.
 
 **Applicability:** This is an unselected branch-(ii) obligation under recorded D1(i). Common ES35-ii-03/06/07/09 remain active in their separate branch-(i) rows.
 
@@ -3277,13 +3288,13 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0035.md).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/issues/102).
 
-**Evidence kind from the audit:** None — inactive alternative. **Remaining kind:** conditional or unselected scope.
+**Audit evidence kind:** None — inactive alternative. **Remaining kind:** conditional or unselected scope.
 
 **Named remaining records:** none additional within this stated scope.
 
 ### N14 — For branch (ii), record a real-time 60-second clear-night watch per engine with controlled weather and no providers as an observation, not an M0 pass.
 
-**Current proposed status: NOT APPLICABLE.** Authority-checkpoint status: NOT APPLICABLE. Filed basis: Issue body.
+**Status: NOT APPLICABLE.** Authority-checkpoint status: NOT APPLICABLE. Filed basis: Issue body.
 
 **Filed heading:** 6. Branch (ii) — executable specification
 
@@ -3291,7 +3302,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > One real-time 60 s clear-night watch per engine (controlled weather, no providers) recorded with the measured refined-sky change, presented as an observation, not a PASS of M0
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#6-branch-ii--executable-specification`; retrieved body line 90. Acceptance IDs: ES35-ii-08.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#6-branch-ii--executable-specification`. Acceptance IDs: ES35-ii-08.
 
 **Applicability:** This is an unselected branch-(ii) obligation under recorded D1(i). Common ES35-ii-03/06/07/09 remain active in their separate branch-(i) rows.
 
@@ -3304,13 +3315,13 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0035.md).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/issues/102).
 
-**Evidence kind from the audit:** None — inactive alternative. **Remaining kind:** conditional or unselected scope.
+**Audit evidence kind:** None — inactive alternative. **Remaining kind:** conditional or unselected scope.
 
 **Named remaining records:** none additional within this stated scope.
 
 ### N15 — For branch (ii), show the legacy .stars circle sampler restoration mutation is rejected.
 
-**Current proposed status: NOT APPLICABLE.** Authority-checkpoint status: NOT APPLICABLE. Filed basis: Issue body.
+**Status: NOT APPLICABLE.** Authority-checkpoint status: NOT APPLICABLE. Filed basis: Issue body.
 
 **Filed heading:** 6. Branch (ii) — executable specification
 
@@ -3318,7 +3329,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > Mutation controls: restore the `.stars circle` sampler; reintroduce a numeric `visible` count — ES35-ii-01/02 must fail.
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#6-branch-ii--executable-specification`; retrieved body line 93. Acceptance IDs: ES35-ii-01, ES35-ii-02.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#6-branch-ii--executable-specification`. Acceptance IDs: ES35-ii-01, ES35-ii-02.
 
 **Applicability:** This is an unselected branch-(ii) obligation under recorded D1(i). Common ES35-ii-03/06/07/09 remain active in their separate branch-(i) rows.
 
@@ -3331,13 +3342,13 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0035.md).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/issues/102).
 
-**Evidence kind from the audit:** None — inactive alternative. **Remaining kind:** conditional or unselected scope.
+**Audit evidence kind:** None — inactive alternative. **Remaining kind:** conditional or unselected scope.
 
 **Named remaining records:** none additional within this stated scope.
 
 ### N16 — For branch (ii), show the numeric hidden-group visible-count mutation is rejected.
 
-**Current proposed status: NOT APPLICABLE.** Authority-checkpoint status: NOT APPLICABLE. Filed basis: Issue body.
+**Status: NOT APPLICABLE.** Authority-checkpoint status: NOT APPLICABLE. Filed basis: Issue body.
 
 **Filed heading:** 6. Branch (ii) — executable specification
 
@@ -3345,7 +3356,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > Mutation controls: restore the `.stars circle` sampler; reintroduce a numeric `visible` count — ES35-ii-01/02 must fail.
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#6-branch-ii--executable-specification`; retrieved body line 93. Acceptance IDs: ES35-ii-01, ES35-ii-02.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#6-branch-ii--executable-specification`. Acceptance IDs: ES35-ii-01, ES35-ii-02.
 
 **Applicability:** This is an unselected branch-(ii) obligation under recorded D1(i). Common ES35-ii-03/06/07/09 remain active in their separate branch-(i) rows.
 
@@ -3358,13 +3369,13 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0035.md).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/issues/102).
 
-**Evidence kind from the audit:** None — inactive alternative. **Remaining kind:** conditional or unselected scope.
+**Audit evidence kind:** None — inactive alternative. **Remaining kind:** conditional or unselected scope.
 
 **Named remaining records:** none additional within this stated scope.
 
 ### N17 — For branch (ii), obey the stated edit-region limit and R0033/R0034-before-R0035-before-R0036 integration chain, rebasing and rebuilding.
 
-**Current proposed status: NOT APPLICABLE.** Authority-checkpoint status: NOT APPLICABLE. Filed basis: Issue body.
+**Status: NOT APPLICABLE.** Authority-checkpoint status: NOT APPLICABLE. Filed basis: Issue body.
 
 **Filed heading:** 9. Dependencies and overlap
 
@@ -3372,7 +3383,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > (ii) edits only `updateMotionDbg`, `qaState` star fields and comments; merges after R0033 (#100) and R0034 (#101) and before R0036 (#103); rebase over earlier chain members, rebuild.
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#9-dependencies-and-overlap`; retrieved body line 151. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#9-dependencies-and-overlap`. Acceptance IDs: none separately assigned.
 
 **Applicability:** This is an unselected branch-(ii) obligation under recorded D1(i). Common ES35-ii-03/06/07/09 remain active in their separate branch-(i) rows.
 
@@ -3385,13 +3396,13 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0035.md).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/issues/102).
 
-**Evidence kind from the audit:** None — inactive alternative. **Remaining kind:** conditional or unselected scope.
+**Audit evidence kind:** None — inactive alternative. **Remaining kind:** conditional or unselected scope.
 
 **Named remaining records:** none additional within this stated scope.
 
 ### N18 — If rolling back branch (ii), revert documents and diagnostics together and disclose reinstatement of false claims.
 
-**Current proposed status: NOT APPLICABLE.** Authority-checkpoint status: NOT APPLICABLE. Filed basis: Issue body.
+**Status: NOT APPLICABLE.** Authority-checkpoint status: NOT APPLICABLE. Filed basis: Issue body.
 
 **Filed heading:** 8. Execution plan
 
@@ -3399,7 +3410,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > (ii) revert docs and diagnostics together (rollback reinstates false claims — say so)
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#8-execution-plan`; retrieved body line 138. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#8-execution-plan`. Acceptance IDs: none separately assigned.
 
 **Applicability:** This is an unselected branch-(ii) obligation under recorded D1(i). Common ES35-ii-03/06/07/09 remain active in their separate branch-(i) rows.
 
@@ -3412,13 +3423,13 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0035.md).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/issues/102).
 
-**Evidence kind from the audit:** None — inactive alternative. **Remaining kind:** conditional or unselected scope.
+**Audit evidence kind:** None — inactive alternative. **Remaining kind:** conditional or unselected scope.
 
 **Named remaining records:** none additional within this stated scope.
 
 ### N19 — Do not declare branch (ii) complete with only documentation or only telemetry changes.
 
-**Current proposed status: NOT APPLICABLE.** Authority-checkpoint status: NOT APPLICABLE. Filed basis: Issue body.
+**Status: NOT APPLICABLE.** Authority-checkpoint status: NOT APPLICABLE. Filed basis: Issue body.
 
 **Filed heading:** 10. Risks and Andon
 
@@ -3426,7 +3437,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > Partial (ii) (docs without telemetry, or the reverse) is not completion.
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#10-risks-and-andon`; retrieved body line 155. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#10-risks-and-andon`. Acceptance IDs: none separately assigned.
 
 **Applicability:** This is an unselected branch-(ii) obligation under recorded D1(i). Common ES35-ii-03/06/07/09 remain active in their separate branch-(i) rows.
 
@@ -3439,13 +3450,13 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0035.md).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/issues/102).
 
-**Evidence kind from the audit:** None — inactive alternative. **Remaining kind:** conditional or unselected scope.
+**Audit evidence kind:** None — inactive alternative. **Remaining kind:** conditional or unselected scope.
 
 **Named remaining records:** none additional within this stated scope.
 
 ### N20 — Do not use branch-(ii) completion to certify visual star quality.
 
-**Current proposed status: NOT APPLICABLE.** Authority-checkpoint status: NOT APPLICABLE. Filed basis: Issue body.
+**Status: NOT APPLICABLE.** Authority-checkpoint status: NOT APPLICABLE. Filed basis: Issue body.
 
 **Filed heading:** 11. Acceptance and truthful closure
 
@@ -3453,7 +3464,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > branch (ii) does not certify any visual star quality
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#11-acceptance-and-truthful-closure`; retrieved body line 159. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#11-acceptance-and-truthful-closure`. Acceptance IDs: none separately assigned.
 
 **Applicability:** This is an unselected branch-(ii) obligation under recorded D1(i). Common ES35-ii-03/06/07/09 remain active in their separate branch-(i) rows.
 
@@ -3466,13 +3477,13 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0035.md).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/issues/102).
 
-**Evidence kind from the audit:** None — inactive alternative. **Remaining kind:** conditional or unselected scope.
+**Audit evidence kind:** None — inactive alternative. **Remaining kind:** conditional or unselected scope.
 
 **Named remaining records:** none additional within this stated scope.
 
 ### C01 — If a wind or humidity proxy is used, label it as an assumption.
 
-**Current proposed status: NOT APPLICABLE.** Authority-checkpoint status: NOT APPLICABLE. Filed basis: Issue body.
+**Status: NOT APPLICABLE.** Authority-checkpoint status: NOT APPLICABLE. Filed basis: Issue body.
 
 **Filed heading:** 7. Branch (i) — executable specification
 
@@ -3484,7 +3495,7 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 > Ground humidity/wind are not validated scintillation predictors; any use of them is a labelled assumption.
 
-**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`; retrieved body line 102. Acceptance IDs: none separately assigned.
+**Filed source:** [Issue body](https://github.com/theislampill/salah_widget/issues/102); `issue102/#7-branch-i--executable-specification`. Acceptance IDs: none separately assigned.
 
 **Applicability:** No optional wind or humidity proxy is used. Reopen this conditional assumption disclosure if such a proxy is introduced.
 
@@ -3497,13 +3508,13 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0035.md).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/issues/102).
 
-**Evidence kind from the audit:** None — inactive alternative. **Remaining kind:** conditional or unselected scope.
+**Audit evidence kind:** None — inactive alternative. **Remaining kind:** conditional or unselected scope.
 
 **Named remaining records:** none additional within this stated scope.
 
 ### K01 — After acceptance and delivery, publish the authorized final certificate with exact source, acceptance evidence, decisions, review and delivery receipt.
 
-**Current proposed status: NOT MET.** Authority-checkpoint status: NOT MET. Filed basis: Repository closure form.
+**Status: NOT MET.** Authority-checkpoint status: NOT MET. Filed basis: Repository closure form.
 
 **Filed heading:** Repository closure form — CLOSURE_INDEX.md:3–16
 
@@ -3515,24 +3526,24 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
-**Current assessment:** No new executed evidence removes the existing boundary. Recover any existing certificate if one exists outside permitted inputs; otherwise, after all acceptance gates and owner closure commission, issue a FINAL or FINAL-DELIVERED certificate in the established form. Bind commit/tree, raw verdicts, exact native packet, review, decisions, residual dispositions and identical readback. Do not create one during this read-only audit.
+**Current assessment:** The adopted closure audit was read-only. The later owner commission authorizes offline implementation and preparation of inert FINAL/index/registry templates, which are now supplied. It does not authorize issuing a FINAL certificate, publishing an index acceptance or closing the issue. An issued certificate still requires all applicable acceptance gates, delivered-source readback and a separate owner closure commission, bound to exact source, raw verdicts, native evidence, review, decisions and residual dispositions. No certificate has been issued by this commission.
 
 **Historical/main or authority evidence:** CLOSURE_INDEX.md contains no R0035 certificate entry. Main R0035.md:3 says wholeContractComplete:false. Issue #102 remains open. Its comment history was deliberately not read.
 
 **Artifacts and evidence:**
 
-- [docs/state-contracts/R0035-final-records-proposed.md](../../docs/state-contracts/R0035-final-records-proposed.md) — source, preparation or record at its stated scope.
+- [docs/state-contracts/R0035-final-records-proposed.md](../../docs/state-contracts/R0035-final-records-proposed.md) — at its stated source, preparation or evidence scope.
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/CLOSURE_INDEX.md).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/audit/post-rlgwo/RLGWO_PORTFOLIO.md).
 - [Pinned historical/authority evidence 3](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/R0035.md).
 
-**Evidence kind from the audit:** Record + owner closure commission. **Remaining kind:** owner; record; delivery.
+**Audit evidence kind:** Record + owner closure commission. **Remaining kind:** owner; record; delivery.
 
 **Named remaining records:** `PENDING_OWNER_CLOSURE_COMMISSION`, `PENDING_FINAL_VISUAL_APPROVAL_RECEIPT`, `PENDING_OWNER_RESIDUAL_DISPOSITIONS`, `PENDING_NAMED_NONAUTHOR_EXACT_TREE_REVIEW`, `PENDING_FINAL_ROW_EVIDENCE_APPLICABILITY_MAP`, `PENDING_FINAL_PAGES_EXACT_TREE_READBACK`, `PENDING_FINAL_LIFECYCLE_AND_PUBLISHED_CERTIFICATE`.
 
 ### K02 — Append the certificate/index/delivery source rows and any exact historical-contract supersession needed by the closure checker.
 
-**Current proposed status: NOT MET.** Authority-checkpoint status: NOT MET. Filed basis: Repository closure form.
+**Status: NOT MET.** Authority-checkpoint status: NOT MET. Filed basis: Repository closure form.
 
 **Filed heading:** Repository closure form — CLOSURE_INDEX.md:8–16,111–117
 
@@ -3550,17 +3561,17 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 **Artifacts and evidence:**
 
-- [docs/state-contracts/R0035-final-records-proposed.md](../../docs/state-contracts/R0035-final-records-proposed.md) — source, preparation or record at its stated scope.
+- [docs/state-contracts/R0035-final-records-proposed.md](../../docs/state-contracts/R0035-final-records-proposed.md) — at its stated source, preparation or evidence scope.
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/CLOSURE_INDEX.md).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/IMPLICIT_STATES.md).
 
-**Evidence kind from the audit:** Record + offline checks + delivery. **Remaining kind:** record; delivery.
+**Audit evidence kind:** Record + offline checks + delivery. **Remaining kind:** record; delivery.
 
 **Named remaining records:** `PENDING_REGISTRY_INDEX_SUPERSESSION_AND_RECORDS_DELIVERY`.
 
 ### K03 — Perform the authorized issue-closure action only after the selected branch and repository closure record are complete.
 
-**Current proposed status: NOT MET.** Authority-checkpoint status: NOT MET. Filed basis: Closure execution step.
+**Status: NOT MET.** Authority-checkpoint status: NOT MET. Filed basis: Closure execution step.
 
 **Filed heading:** 11. Acceptance and truthful closure / execution
 
@@ -3572,17 +3583,17 @@ E17 remains PARTLY MET without a durable R0028 receiving/ownership locator or an
 
 **Applicability:** Selected branch (i), common branch-(i) form, or repository closure duty remains applicable at its stated scope.
 
-**Current assessment:** No new executed evidence removes the existing boundary. Once the remaining criteria, final owner approval, certificate, registry/index and delivery are complete, use the separately granted closure commission to close the issue. Current audit permission does not authorize that action.
+**Current assessment:** The issue action remains unperformed and unauthorized in this offline commission. Complete the remaining criteria, exact owner approval, certificate, registry/index and delivery, then obtain and use the separately granted closure commission. Offline implementation authority does not supply that later issue-action authority.
 
-**Historical/main or authority evidence:** Issue #102 metadata is open. The current user commission is a read-only closure audit, with no pushes, comments or issue edits.
+**Historical/main or authority evidence:** Issue102 metadata was observed open. The earlier user commission was a read-only closure audit. The later owner commission authorizes the scoped offline implementation and bundle preparation, while retaining the prohibition on issue comments/edits and withholding FINAL/index/closure authority. Original audit wording is retained separately as historical evidence.
 
 **Artifacts and evidence:**
 
-- [docs/state-contracts/R0035-final-records-proposed.md](../../docs/state-contracts/R0035-final-records-proposed.md) — source, preparation or record at its stated scope.
+- [docs/state-contracts/R0035-final-records-proposed.md](../../docs/state-contracts/R0035-final-records-proposed.md) — at its stated source, preparation or evidence scope.
 - [Pinned historical/authority evidence 1](https://github.com/theislampill/salah_widget/issues/102).
 - [Pinned historical/authority evidence 2](https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/state-contracts/CLOSURE_INDEX.md).
 
-**Evidence kind from the audit:** Owner commission + record/action. **Remaining kind:** owner; record.
+**Audit evidence kind:** Owner commission + record/action. **Remaining kind:** owner; record.
 
 **Named remaining records:** `PENDING_OWNER_CLOSURE_COMMISSION`, `PENDING_AUTHORIZED_ISSUE_ACTION_RECEIPT`.
 

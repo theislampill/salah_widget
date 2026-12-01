@@ -4,6 +4,12 @@ Refs #102. The owner commissioned the offline work. The certificate, index appen
 
 The [complete matrix](R0035-acceptance-matrix.md) and [source anchors](R0035-source-anchors.md) are proposed preparation records. Final candidate head/tree values are bound by the external publication manifest, which also hashes these records. Populate the future issued certificate from that manifest and the actual later lifecycle receipts. The certificate's merged/delivered source will be known only after those events; no local test, pending review or proposed owner answer fills it in advance.
 
+## Current preparation boundary
+
+The independent V3 implementation assessment is CLEAN on its recorded 43-file packet; the nine-record assessment is independently CLEAN, with its derived final wording/statuses and exact containing head/tree bound by the external final record readback. Earlier FAIL, INCOMPLETE and BLOCKED receipts retain their original subjects and literal verdicts. The final full registered Linux invocation is literal **FAIL** (`FINAL_SOURCE_REGISTERED_LINUX_SUITE`), with unchanged source, an empty runner setup-error census and 93 planned/recorded commands: 84 qualified, generator atomicity FAIL from Errno28 during child fixture creation, unchanged aureole INCOMPLETE at 180.0105 seconds against its 180-second bound, and seven not-started commands. Its launcher records successful owned-process-group cleanup. The separate eight-command supplement is literal **PASS** on unchanged source (`FINAL_SELECTED_SUPPLEMENT_IF_ANY`), including generator atomicity 12/12 on separate output storage and all seven formerly unstarted commands. It preserves the full FAIL and leaves the aureole/full-population gate open. Adequate disk and CPU execution capacity remains required. Scratch concurrency experiments are not part of the candidate.
+
+These templates cannot issue a FINAL certificate while that required gate or any native, owner, delivery or receiving obligation remains open. The package must be described as an unqualified handoff until the full required evidence exists. A passed subgroup, clean code assessment, verified Git bundle or correctly formatted certificate does not supply the missing population verdict.
+
 ## Issue certificate draft
 
 Use the repository's `FINAL-DELIVERED` form after the complete acceptance and delivery record exists. `PENDING_R0035_FINAL_MARKER` represents the first-line HTML comment marker `<!-- R0035-FINAL-CERTIFICATE -->` for the issued comment.
@@ -26,6 +32,12 @@ under PENDING_OWNER_CLOSURE_COMMISSION. Scope and verdict PENDING_OWNER_FINAL_SC
   main commit PENDING_COMPLETION_MAIN_SHA, tree PENDING_COMPLETION_TREE_SHA.
 - Exact reviewed-to-merged equality or bounded delta PENDING_MERGE_TREE_COMPARISON_AND_REVIEW.
   Evidence commit/tree/digests PENDING_FINAL_EVIDENCE_SUBJECTS_AND_HASHES.
+- Offline source-execution commit/tree 854002ced25653490f03788b4f62967afb304691 / 993e02d47af98226d3f0482a35624df3abff35da;
+  final records commit/tree EXTERNAL_PUBLICATION_MANIFEST_CANDIDATE_HEAD_AND_TREE;
+  final immediate first parent EXTERNAL_PUBLICATION_MANIFEST_CANDIDATE_FIRST_PARENT;
+  exact product/test/generated input relation FINAL_COMMIT_INPUT_RELATION.
+  These values describe the actual ancestry; the immediate parent need not be the
+  main-derived timing control. Review of the records delta FINAL_RECORD_DELTA_ASSESSMENT.
 
 ## Decisions
 - D1(i) recorded on 2026-11-12: PENDING_EXACT_D1_ISSUE_LOCATOR. ×4 is the 2026-11-30
@@ -54,7 +66,12 @@ under PENDING_OWNER_CLOSURE_COMMISSION. Scope and verdict PENDING_OWNER_FINAL_SC
   PENDING_EXACT_ROW_EVIDENCE_MAP_WITH_LIMITS. R0028 decision and receiving record:
   PENDING_R0028_RECEIVER_AND_RECEIPT.
 - Local Linux build/no-write/V1 and all registered results including the exact active ledger:
-  PENDING_FINAL_LINUX_VERDICTS_AND_ARTIFACTS. Windows run identity, engines, versions, DPRs,
+  PENDING_FINAL_LINUX_VERDICTS_AND_ARTIFACTS. Include the complete registered population's
+  literal terminal verdict and exact ledger; selected runs never substitute for it.
+  Preserve `FINAL_SOURCE_REGISTERED_LINUX_SUITE` as FAIL, including the Errno28
+  fixture failure and unchanged-aureole INCOMPLETE, and preserve the separate
+  `FINAL_SELECTED_SUPPLEMENT_IF_ANY` PASS. Any subsequent adequate-host whole-population
+  qualification is a separate result. Windows run identity, engines, versions, DPRs,
   cell attempts and literal verdicts: PENDING_FINAL_WINDOWS_VERDICTS_AND_ARTIFACTS.
 - Independent exact-tree non-author review and row dispositions: PENDING_ATTRIBUTED_FINAL_REVIEW.
   Physical and experiential verdicts: PENDING_PANEL_PHYSICAL_AND_EXPERIENTIAL_VERDICTS.

@@ -1,9 +1,10 @@
-# R0035 offline closure candidate
+# R0035 offline closure candidate — qualification open
 
 Refs #102. Base: `7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3`.
 Branch: `pro/r0035-closure-20261202`. This is the offline implementation
-commissioned on 2026-12-01. It is a candidate for evaluation. It grants no
-amendment, visual approval, merge permission or closure authority.
+commissioned on 2026-12-01. It is a candidate for evaluation. The required whole-population local gate has
+not yet qualified this handoff. It grants no amendment, visual approval, merge
+permission or closure authority.
 
 ## Work and verification plan
 
@@ -19,11 +20,20 @@ amendment, visual approval, merge permission or closure authority.
 
 Qualification of the integrated source requires the full registered Linux
 population, two native builds with an unchanged second run, V1 and pin gates.
-A separate reviewer must assess the immutable candidate, including the final
-record delta. Those final gate and review outcomes are not preclaimed here. The publication package retains actual local
-receipts and the exact candidate identity. Hosted qualification and the Windows
-native campaign remain separate steps. No browser or Windows run is claimed by
-these offline controls.
+The independent V3 assessment is CLEAN on its immutable implementation packet.
+Its exact scope and the separately assessed final record/head relation are stated below.
+The full registered Linux invocation terminated with literal **FAIL**
+(`FINAL_SOURCE_REGISTERED_LINUX_SUITE`). Its 93 command records include an
+Errno28 fixture-creation failure, an unchanged aureole timeout and seven
+commands not started after that timeout. A separate eight-command supplement
+passed (`FINAL_SELECTED_SUPPLEMENT_IF_ANY`); it does not replace the full FAIL.
+Final clean build, V1 and pin receipts are
+`FINAL_CLEAN_BUILD_V1_PIN_RECEIPTS`. The publication manifest
+binds the actual source, any subsequent evidence-only record delta and their
+receipts. Until that required local gate qualifies, describe the package as an
+unqualified handoff, not completed offline qualification. Hosted qualification
+and the Windows native campaign remain separate steps. No browser or Windows
+run is claimed by these offline controls.
 
 ## Facts, cause and correction
 
@@ -204,13 +214,25 @@ redesigned observation accepts its actual HYG1065 fixture and rejects moving
 constant gains 0.82, 1 and 1.19, static actual pixels and background-only changes.
 A saturated core remains admissible through observed halo pixels. The source-bound
 [replay packet](evidence/R0035/closure-offline/campaign-drift-red-green.json) retains
-both the old rejection and the repaired result. The newly integrated source still
-requires its own independent assessment; neither original BLOCKED report is relabelled. The final
-separately attributed assessment and local receipts must be bound in the
-publication dossier after they are observed; no clean assessment is preclaimed. No native Windows result is inferred from these controls.
+both the old rejection and the repaired result. The independently attributed
+V3 assessment is **CLEAN** on the 43-file packet with SHA-256
+`7a1431d79d1056c427a4dd7a5847fa314ed6202f8a910730295ef4b0f954d11a`.
+Its source hashes matched at the beginning and end. It independently replayed
+the actual moving star, fixed-gain/static-pixel negatives, failure-history
+controls and current timing/attribution controls. It reviewed the fixture-owner
+corrections by direct diff and independent subreview, verified their retained
+evidence and input hashes, and ran no new fixture tests. Neither original
+BLOCKED report is relabelled. The retained external receipts are
+`THIRD_INDEPENDENT_ASSESSMENT_MARKDOWN`, `THIRD_INDEPENDENT_ASSESSMENT_JSON`
+and `THIRD_INDEPENDENT_PACKET`. The independently attributed nine-record assessment is CLEAN in
+`FINAL_RECORD_DELTA_ASSESSMENT`. Its approved final derived statuses and actual
+containing head/tree are verified separately in the external final record readback
+and `FINAL_COMMIT_INPUT_RELATION`; V3 retains its original source scope. No native Windows, hosted or visual result is inferred.
 
 The [complete acceptance matrix](R0035-acceptance-matrix.md) preserves all 115
-filed rows and the proposed checkpoint counts. [Current source anchors](R0035-source-anchors.md)
+matrix rows (112 issue-body obligations plus three repository closure duties).
+Its final counts must be derived from the observed per-row evidence,
+with `115 total / 20 MET / 14 MET ON AN UNMERGED BRANCH / 32 PARTLY MET / 21 NOT MET / 28 NOT APPLICABLE; audit-row-status.json SHA-256 371d6652e01a4db3941fd171103fec6e9e91fbee9a43e6d8a2fa060b051f9dff` identifying the final binding. [Current source anchors](R0035-source-anchors.md)
 identify the observed source bytes without guessing the final commit. The
 external publication manifest binds the final head/tree and record hashes.
 
@@ -232,7 +254,60 @@ The loopback-fetch control failed with UND_ERR_SOCKET despite no guard refusal;
 ordinary HTTP loopback succeeded. Starting the hermetic check with
 `NODE_USE_ENV_PROXY=0` yielded all four isolation controls passing, including
 non-loopback HTTP, fetch, socket and DNS refusal. The repository guard is unchanged.
-A later unchanged R0022 aureole diagnostic exceeded its registered 180-second
-bound, leaving the final seven commands unrun. That timeout is an unresolved
-execution result, not an allowed failure. A fresh full run after integration is
-required; neither the ledger nor the registered time bounds has been changed.
+These environment and fixture corrections are established by focused controls;
+they do not themselves qualify the complete registered population.
+
+The earlier integrated run's R0022 aureole diagnostic exceeded its unchanged
+180-second bound, leaving the final seven commands unrun. The unrestricted-CPU replay of the
+original selected command also timed out. The original test remains SHA-256
+`19af5fd62af89b53721c4f7f68d09bb8abf458a221b4f8e91aa30c9e03253344`;
+the diagnostic remains
+`339bcefc63408eae48ba3b26a6f60392c26bac777913712fdd42c7b6f81b7be5`.
+Measured scratch diagnosis found progressing serial CPU work: approximately
+47 actual full-raster derivations, including 33 fresh CLI processes. It did
+not establish a network wait, a stuck command or an R0035 product regression.
+
+Two- and three-slot asynchronous test experiments also returned INCOMPLETE at
+the same bound. Neither experiment is integrated. The original case population,
+registered command, bound, diagnostic, core and failure ledger remain unchanged.
+The scratch experiments are failed-to-qualify research, not a delivered repair
+or a substitute gate. The external `AUREOLE_TIMEOUT_DIAGNOSIS_REPORT` retains
+their identities, literal results and measurement limitations.
+
+A separate owned-process probe established that killing the direct Node test
+parent alone did not prove descendant termination: its worker continued for
+650 ms until the owned process group was terminated. This finding does not
+establish that stale workers caused the earlier timeouts. The terminal full-run
+outer launcher receipt confirms that its owned process group was absent after
+cleanup, without changing repository code
+(`FINAL_SOURCE_REGISTERED_LINUX_LAUNCHER_RECEIPT`). This containment result
+is separate from the suite's qualification result.
+
+The final registered Linux invocation has literal **FAIL**, `sourceUnchanged:
+true`, `setupErrors: []`, 93 planned commands and 93 command records
+(`FINAL_SOURCE_REGISTERED_LINUX_SUITE`). Of those records, 79 are PASS and five
+are PASS_WITH_DECLARED_FAILURES: 84 qualified commands. Generator atomicity is
+FAIL because its child fixture copy/write exhausted the shared workspace with
+Errno28 (No space left on device); the empty runner setup-error census does not
+erase that later child failure. The unchanged R0022 aureole diagnostic is
+INCOMPLETE at 180.0105 seconds against its 180-second bound. The final seven
+command records are INCOMPLETE because their execution state is not-started.
+These failures and non-executions remain literal in the full result and logs.
+
+A separate registered selected invocation on independent output storage has
+literal **PASS**, `sourceUnchanged: true`, `setupErrors: []` and eight completed
+commands (`FINAL_SELECTED_SUPPLEMENT_IF_ANY`). It passed generator atomicity
+12/12, R0034 aureole lattice 7/7, scintillation 72/72, measurement 11/11,
+joined-host 14/14 and mean 10/10, plus the baseline RED instrument's one declared
+case and the campaign controller's one declared case. Passing the RED instrument
+confirms its retained counterexample; it does not make pinned-main product
+behavior satisfy the rejected mean assertion. The supplement's environment and
+launcher records preserve its separate storage, selection and process cleanup.
+It supplies only these bounded observations and does not relabel the full FAIL,
+complete the unchanged aureole command or supply the full-population gate.
+
+The remaining prerequisite is adequate disk and CPU execution capacity for the
+entire unchanged registered Linux population, followed separately by hosted
+qualification after publication. No criterion, registered command, timeout or
+failure ledger was weakened. This remains an unqualified handoff; the capacity
+boundary is not an accepted residual or completed offline qualification.
