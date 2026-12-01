@@ -2030,10 +2030,12 @@ function formatWeatherInformation(decision,day,zone){
   if(decision.lane==="simulation-fixture"){
     const state={"supported-wet":"supported wet","supported-dry":"supported dry","model-estimated-wet":"model-estimated wet","model-estimated-dry":"model-estimated dry",conflicting:"conflicting",unknown:"unknown"}[decision.current]||"unknown";
     const modelFallback=!present&&decision.current.startsWith("model-estimated-");
+    const modelFallbackSource=decision.record?.src==="forecast"?"Open-Meteo HOURLY FORECAST model estimate":
+      decision.record?.src==="sim"?"Synthetic preview — explicit simulation":"Open-Meteo CURRENT model estimate";
     currentText=`Current: SIM ${state}${present?.present.type?" "+present.present.type:""}; ${quantity(modelFallback?model?.quantity:present?.present.quantity)}`+
       (present?`; ${present.provider} — ${present.product}; valid ${interval(present.validFrom,present.validUntil)}; qualified direct operational fixture`:
         `; present evidence unavailable: ${decision.present?.reason||"source quality unavailable"}`)+
-      (modelFallback?`; Open-Meteo CURRENT model estimate; source valid ${instant(model?.sourceValidAt)||"time unavailable"} ${zone}; ${model?.resolution||"source resolution unavailable"}; ${model?.spatialSupport||"spatial support unavailable"}; direct local observation unavailable`:"")+
+      (modelFallback?`; ${modelFallbackSource}; source valid ${instant(model?.sourceValidAt)||"time unavailable"} ${zone}; ${model?.resolution||"source resolution unavailable"}; ${model?.spatialSupport||"spatial support unavailable"}; direct local observation unavailable`:"")+
       (decision.disagreement?"; model estimate disagrees":"");
   }else if(decision.record&&decision.lane==="live"){
     currentText=`Current: Open-Meteo CURRENT MODEL ESTIMATE — ${condition}; ${quantity(model?.quantity)}; direct local observation unavailable`+

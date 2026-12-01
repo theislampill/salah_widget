@@ -78,7 +78,10 @@ test('R0024 qualified present authority stays separate from clock-preview track 
     f.clock.now=NOW+60000;const expired=text(f);
     assert.equal(expired.snap.decision.present.available,false);assert.equal(expired.snap.decision.permissions.rain,false);
     assert.equal(expired.snap.decision.permissions.lightning,false);
-    if(noTrack)assert.equal(expired.snap.header.conditionState,'unavailable');
+    assert.equal(f.nodes.get('#weather-information').textContent,expired.info.summary);
+    assert.equal(f.nodes.get('#wi').getAttribute('aria-label'),expired.snap.header.label);
+    assert.equal(f.nodes.get('#wi').title,expired.snap.header.label);
+    if(noTrack){assert.equal(expired.snap.header.conditionState,'unavailable');assert.equal(expired.snap.header.temperature,null);}
   }
 });
 for(const probability of [null,0])test('R0024 owned forecast dependency '+String(probability)+' reaches real decision header sink',()=>{

@@ -71,6 +71,15 @@
   // merely fewer surviving script tags. Current generated semantic mutants remain admissible:
   // no current native-body digest is pinned here.
   const RETAINED_INPUTS=Object.freeze({
+    // R002F closure producer provenance: rejected/expired direct-fixture fallback names
+    // its actual hourly, explicit synthetic or current producer; optical and Moon bytes unchanged.
+    '67b9c001d909b9cd8fdd5fd04d35fcdfda58107fc147714e3304f59cd049ff12':Object.freeze({
+      profile:'current-authored-native',kind:'current-authored-source',commit:'candidate',path:'src/native/index.html',layout:'config,native'}),
+    '99fb7d9573a073bc7aab226813e66f4c7a853eb9e565ebe48d8aa596f082d259':Object.freeze({
+      profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'candidate',path:'index.html',
+      parentSha256:'74713da4bba167c7c41e89aaec78da8a09c90999bdf000cdad2ee60d49ff2757',
+      transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.',
+      layout:'config,first-paint,native,sky,moon-file,moon-host'}),
     // R002F closure track-age disclosure: pure preview metadata and accessible information.
     // Live leases, optical functions, split bodies and the protected Moon section remain unchanged.
     '100b443170b5546ef56620c9f31cc4bb3cc5472ca1b528a91ef277ef9ffcc6f8':Object.freeze({

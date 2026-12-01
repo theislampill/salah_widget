@@ -97,6 +97,40 @@ test('live and explicit simulated weather do not inherit forecast-preview track 
   assert.equal(h.run('qaState().weatherCandidate.previewTrack'),undefined);
   assert.equal(h.run('qaState().weatherCandidate.record.src'),'sim');
 });
+async function fallbackProvenance(source=SOURCE){
+  for(const mode of ['forecast','sim','current'])for(const disposition of ['rejected','expired']){
+    const s=await preview({source}),h=s.h;
+    if(mode==='sim')h.run('SIM.wx=63;SIM.precip="2";startWeather(true);SalahClock.set({rate:0,utcMs:Date.now()})');
+    if(mode==='current')h.run('SalahClock.set({live:true})');
+    h.ctx.__fixtureDisposition=disposition;
+    h.run(`{const t=currentWeatherTarget(),n=Date.now();
+      weatherSynthetic=admitWeatherFixture({scope:'simulation-fixture',provider:'Synthetic QA',product:'present/nearby contract',policy:'synthetic-present-v1',
+        target:{generation:t.generation,lat:t.lat,lon:t.lon},measurementAt:n,retrievedAt:n,validFrom:n,validUntil:n+1000,frameAt:n,issuedAt:n,
+        units:'categorical',footprint:{kind:'point',coverage:'target',lat:t.lat,lon:t.lon},
+        quality:{status:__fixtureDisposition==='rejected'?'ambiguous':'qualified',sampling:'direct',operationalHealth:'operational',localObservationAt:n},
+        present:{state:'wet',type:'rain',lightning:'observed',quantity:{kind:'rate',value:8,units:'mm/h',from:n,to:n}}},t,n);}`);
+    assert.equal(h.run('weatherSynthetic.ok'),disposition==='expired','the actual fixture admission reached the intended state');
+    if(disposition==='expired')s.elapse(1001);
+    h.run('publishWeatherFacts("fallback-provenance")');
+    const d=copy(h.run('weatherFactsFromInputs(captureWeatherFactInputs()).evidence')),header=copy(h.run('_lastWeatherHeader'));
+    assert.equal(d.record.src,mode,'the underlying model producer is exercised');assert.equal(d.present.available,false);
+    assert.equal(d.visualPermissions.rain,mode==='current','provenance formatting cannot grant fixture precipitation');
+    assert.equal(d.visualPermissions.lightning,false,'a rejected/expired fixture cannot grant lightning');
+    const expected=mode==='forecast'?/Open-Meteo HOURLY FORECAST model estimate/:mode==='sim'?/Synthetic preview — explicit simulation/:/Open-Meteo CURRENT MODEL ESTIMATE/;
+    assert.match(header.information.currentText,expected,'fallback provenance must identify its actual '+mode+' producer');
+    if(mode!=='current')assert.doesNotMatch(header.information.currentText,/Open-Meteo CURRENT/i,'preview must not claim a current-model product');
+    for(const text of [h.select('#weather-information').textContent,h.select('#wi').title,h.select('#wi').getAttribute('aria-label')]){
+      assert(text.includes(header.information.currentText),'actual visible and accessible sinks carry the producer-specific text');
+    }
+  }
+}
+test('R2F preview fallback information names the actual forecast or synthetic producer; ordinary live stays current',()=>fallbackProvenance());
+test('R2F producer-provenance control rejects the former hard-coded current-model label',async()=>{
+  const from='${modelFallbackSource}; source valid';
+  assert.equal(SOURCE.split(from).length,2,'one formatter provenance seam');
+  await assert.rejects(()=>fallbackProvenance(SOURCE.replace(from,'Open-Meteo CURRENT model estimate; source valid')),
+    e=>e instanceof assert.AssertionError&&/fallback provenance must identify/.test(e.message));
+});
 test('track-age controls kill wrong clock, omitted disclosure, and an invented age cutoff',async()=>{
   const edits=[
     ['retrievalAgeMs:retrievedAt==null?null:sample.realUtcMs-retrievedAt','retrievalAgeMs:retrievedAt==null?null:sample.sceneUtcMs-retrievedAt',realClock,/retrievalAgeMs|real receipt clock/],
