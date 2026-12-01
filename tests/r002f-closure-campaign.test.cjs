@@ -595,3 +595,90 @@ test('lifecycle acquisition requires three actual post-return seconds from the r
   try{assert.equal((await handlerModule(session).HANDLERS.lifecycle(session)).status,'CAPTURED');}
   finally{fs.rmSync(out,{recursive:true,force:true});}
 });
+
+test('interrupted recovery preserves completed or partial producer results, observed exit and log custody through the shared evidence path',async()=>{
+  for(const prefix of ['terminal','producer','before-exit'])for(const status of ['FAIL','PASS']){
+    const out=temporary(),identity='completed-'+prefix+'-'+status;
+    const producer=`const fs=require('node:fs'),path=require('node:path'),api=require(process.argv[1]),attempt=process.argv[2],status=process.argv[3];api.publishHandlerOutcome(api.makePlan()[0],attempt,{status:'PASS',reason:'handler completed'});fs.writeFileSync(path.join(attempt,'result.json'),JSON.stringify({status,reason:status==='FAIL'?'required finalization evidence failed':'capture completed'}));process.stdout.write('captured stdout\\n',()=>process.stderr.write('captured stderr\\n',()=>process.exit(status==='FAIL'?1:0)));`;
+    const controller=`const fs=require('node:fs'),path=require('node:path'),api=require(process.argv[1]),prefix=process.argv[3],identity=process.argv[4];const rename=fs.renameSync;fs.renameSync=function(a,b){if(path.basename(b)===(prefix==='before-exit'?'producer-exit.json':prefix))process.exit(77);return rename.call(this,a,b);};api.runQueue([api.makePlan()[0]],{out:process.argv[2],identity,inspectInputs:async()=>({source:'same'}),execute:(cell,attempt,signal)=>api.startManagedProducer(cell,attempt,{args:['-e',${JSON.stringify(producer)},process.argv[1],attempt,process.argv[5]],identity,signal})}).catch(e=>{console.error(e);process.exitCode=1;});`;
+    try{
+      const crashed=cp.spawnSync(process.execPath,['-e',controller,driverPath,out,prefix,identity,status],{encoding:'utf8',timeout:10000});assert.equal(crashed.status,77,crashed.stderr);
+      const cell=api.makePlan()[0],attemptName=fs.readdirSync(path.join(out,cell.id)).find(name=>name.startsWith('attempt-'));
+      const observed=await api.readAttemptEvidence(cell,path.join(out,cell.id,attemptName));
+      assert.equal(observed.status,status==='FAIL'?'FAIL':prefix==='terminal'?'PASS':'NOT RUN','normal and recovery use the same evidence-derived status');
+      const recovered=await run([api.makePlan()[1]],{out,identity,resume:true,inspectInputs:async()=>({source:'same'}),execute:async()=>({status:'PASS'})});
+      const old=recovered.cells[0];assert.equal(old.status,status==='FAIL'?'FAIL':'NOT RUN');
+      if(status==='FAIL')assert.match(old.reason,/required finalization evidence failed/);
+      if(prefix==='before-exit')assert.equal(Object.hasOwn(old,'producerExit'),false,'an uncommitted exit must not be invented');
+      else{assert.equal(old.producerExit,status==='FAIL'?1:0);assert.equal(old.signal,null);}
+      assert.ok(old.artifacts.some(a=>a.file==='result.json'));assert.ok(old.artifacts.some(a=>a.file==='producer.stdout.log'));assert.ok(old.artifacts.some(a=>a.file==='producer.stderr.log'));
+      await api.verifyArtifacts(out,old);
+      assert.equal(old.artifacts.some(a=>a.file==='producer/receipt.json'),prefix==='terminal','only committed producer completion certifies flush custody');
+    }finally{fs.rmSync(out,{recursive:true,force:true});}
+  }
+});
+
+test('valid NOT RUN exit2 stays incomplete through actual managed completion and interrupted recovery',async()=>{
+  for(const interrupted of [false,true])for(const payloadStatus of ['NOT RUN','PASS']){
+    const out=temporary(),identity='exit2-'+interrupted+'-'+payloadStatus,cell=api.makePlan()[0];
+    const payload={status:payloadStatus,reason:payloadStatus==='NOT RUN'?'native visibility was not observed':'bounded control completed'};
+    const producer=`const fs=require('node:fs'),path=require('node:path'),api=require(process.argv[1]),attempt=process.argv[2],result=${JSON.stringify(payload)};api.publishHandlerOutcome(api.makePlan()[0],attempt,result);fs.writeFileSync(path.join(attempt,'result.json'),JSON.stringify(result));process.exit(2);`;
+    try{
+      let report;
+      if(interrupted){
+        const script=`const fs=require('node:fs'),path=require('node:path'),api=require(process.argv[1]),identity=process.argv[3],rename=fs.renameSync;fs.renameSync=function(a,b){if(path.basename(b)==='terminal')process.exit(77);return rename.call(this,a,b);};api.runQueue([api.makePlan()[0]],{out:process.argv[2],identity,inspectInputs:async()=>({source:'same'}),execute:(cell,attempt,signal)=>api.startManagedProducer(cell,attempt,{args:['-e',${JSON.stringify(producer)},process.argv[1],attempt],identity,signal})}).catch(e=>{console.error(e);process.exitCode=1;});`;
+        const crashed=cp.spawnSync(process.execPath,['-e',script,driverPath,out,identity],{encoding:'utf8',timeout:10000});assert.equal(crashed.status,77,crashed.stderr);
+        report=await run([api.makePlan()[1]],{out,identity,resume:true,inspectInputs:async()=>({source:'same'}),execute:async()=>({status:'PASS'})});
+      }else report=await run([cell],{out,identity,execute:(c,attempt,signal)=>api.startManagedProducer(c,attempt,{args:['-e',producer,driverPath,attempt],identity,signal})});
+      assert.equal(report.cells[0].status,payloadStatus==='NOT RUN'?'NOT RUN':'FAIL');assert.equal(report.cells[0].producerExit,2);
+      assert.match(report.cells[0].reason,payloadStatus==='NOT RUN'?/native visibility was not observed/:/disagrees with PASS/);await api.verifyArtifacts(out,report.cells[0]);
+    }finally{fs.rmSync(out,{recursive:true,force:true});}
+  }
+});
+
+const producerTruthTable=[
+  {status:'PASS',declaredExit:0,verdicts:['PASS','FAIL','FAIL']},
+  {status:'CAPTURED',declaredExit:0,verdicts:['CAPTURED','FAIL','FAIL']},
+  {status:'FAIL',declaredExit:1,verdicts:['FAIL','FAIL','FAIL']},
+  {status:'NOT RUN',declaredExit:2,verdicts:['FAIL','FAIL','NOT RUN']}
+];
+test('declared child exit contract and all twelve status/exit pairs execute through the shared reader',async()=>{
+  for(const expected of producerTruthTable)for(const code of [0,1,2]){
+    assert.equal(api.producerExitCode(expected.status),expected.declaredExit,'CLI consumes the declared child protocol');
+    const exit={exitCode:code,signal:null,deadlineAborted:false,spawnError:null,stopError:null},classification=api.classifyProducerExit(exit,{status:expected.status});
+    assert.equal(classification.compatible,code===expected.declaredExit);assert.equal(classification.status,expected.verdicts[code]);
+    const out=temporary(),identity='table-'+expected.status+'-'+code,cell=api.makePlan()[0];
+    const producer=`const fs=require('node:fs'),path=require('node:path'),api=require(process.argv[1]),attempt=process.argv[2],status=process.argv[3];const result={status,...(status==='FAIL'?{reason:'required control failed'}:{})};api.publishHandlerOutcome(api.makePlan()[0],attempt,result);fs.writeFileSync(path.join(attempt,'result.json'),JSON.stringify(result));process.exit(Number(process.argv[4]));`;
+    try{
+      const report=await run([cell],{out,identity,execute:(c,attempt,signal)=>api.startManagedProducer(c,attempt,{args:['-e',producer,driverPath,attempt,expected.status,String(code)],identity,signal})});
+      const row=report.cells[0];assert.equal(row.status,expected.verdicts[code]);assert.equal(row.producerExit,code);
+      assert.equal((await api.readAttemptEvidence(cell,path.join(out,row.attempt))).status,expected.verdicts[code]);
+      if(code!==expected.declaredExit)assert.match(row.reason,/disagrees with/);
+      if(expected.status==='FAIL')assert.match(row.reason,/required control failed/,'required failure dominates every exit');
+      if(expected.status==='CAPTURED'&&code===0)assert.equal(report.exitCode,2,'outer campaign CAPTURED exit differs from successful child exit0');
+    }finally{fs.rmSync(out,{recursive:true,force:true});}
+  }
+});
+test('deadline cancellation, unobserved exit and process errors are distinct from ordinary exit compatibility',()=>{
+  const ordinary={exitCode:0,signal:null,deadlineAborted:false,spawnError:null,stopError:null};
+  assert.equal(api.classifyProducerExit(null,{status:'PASS'}).mode,'unobserved');
+  assert.equal(api.classifyProducerExit(ordinary,null).status,'FAIL');
+  for(const payload of [null,{status:'PASS'},{status:'CAPTURED'},{status:'FAIL'},{status:'NOT RUN'}]){
+    const cancelled=api.classifyProducerExit({...ordinary,exitCode:null,signal:'SIGKILL',deadlineAborted:true},payload);
+    assert.equal(cancelled.status,'NOT RUN');assert.equal(cancelled.compatible,null);
+    if(payload?.status==='FAIL')assert.equal(api.combineStages(api.makePlan()[0],[{stage:'capture',outcome:{status:'FAIL',reason:'required failure'}},{stage:'cancellation',outcome:{status:cancelled.status}}]).status,'FAIL');
+  }
+  assert.equal(api.classifyProducerExit({...ordinary,signal:'SIGTERM'},{status:'PASS'}).status,'FAIL');
+  assert.equal(api.classifyProducerExit({...ordinary,deadlineAborted:true,stopError:'process termination failed'},null).status,'FAIL');
+  const changed=mutant("FAIL:1,'NOT RUN':2","FAIL:1,'NOT RUN':1");assert.throws(()=>assert.equal(changed.producerExitCode('NOT RUN'),2),assert.AssertionError);
+});
+test('actual unplanned signal and missing payload cannot be accepted as successful producer completion',async()=>{
+  for(const mode of ['signal','missing']){
+    const out=temporary(),identity='abnormal-'+mode,cell=api.makePlan()[0];
+    const producer=`const fs=require('node:fs'),path=require('node:path'),api=require(process.argv[1]),attempt=process.argv[2];api.publishHandlerOutcome(api.makePlan()[0],attempt,{status:'PASS'});if(process.argv[3]==='signal'){fs.writeFileSync(path.join(attempt,'result.json'),JSON.stringify({status:'PASS'}));process.kill(process.pid,'SIGKILL');}else process.exit(0);`;
+    try{
+      const report=await run([cell],{out,identity,execute:(c,attempt,signal)=>api.startManagedProducer(c,attempt,{args:['-e',producer,driverPath,attempt,mode],identity,signal})});
+      assert.equal(report.cells[0].status,'FAIL');assert.match(report.cells[0].reason,mode==='signal'?/unplanned signal/:/without a complete cell receipt/);
+    }finally{fs.rmSync(out,{recursive:true,force:true});}
+  }
+});

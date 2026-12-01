@@ -57,6 +57,37 @@ These stage outcomes are monotone within an attempt: an already observed require
 in the terminal record. A healthy or incomplete handler followed by a timeout
 remains `NOT RUN`; it does not become acceptance.
 
+### Producer exit protocol
+
+The child CLI and the shared evidence reader consume the same declared map:
+`PASS → 0`, `CAPTURED → 0`, `FAIL → 1`, `NOT RUN → 2`. A valid child exit 2
+is therefore incomplete observation, not an execution failure. The complete
+ordinary-exit compatibility table is:
+
+| Complete child payload | Exit 0 | Exit 1 | Exit 2 |
+|---|---|---|---|
+| `PASS` | PASS, compatible | FAIL, mismatch | FAIL, mismatch |
+| `CAPTURED` | CAPTURED, compatible | FAIL, mismatch | FAIL, mismatch |
+| `FAIL` | FAIL, mismatch | FAIL, compatible | FAIL, mismatch |
+| `NOT RUN` | FAIL, mismatch | FAIL, mismatch | NOT RUN, compatible |
+
+Other ordinary exit codes, an unplanned signal, or an observed ordinary exit
+without a complete payload fail the producer protocol. An explicitly recorded
+controller deadline cancellation remains `NOT RUN`, independently of the
+platform's forced-termination exit representation. An earlier handler/capture
+failure still dominates; a recorded spawn or termination error also remains a
+failure. No absent exit is inferred. Before producer-completion certification,
+missing evidence remains incomplete while every recorded failure is retained.
+Normal completion, deadline handling and interrupted recovery use this same rule.
+
+The **outer campaign** has a different exit meaning: captured visual material
+still awaiting review returns 2, even though its successful child used exit 0.
+The offline suite independently specifies all twelve payload/exit combinations,
+executes them through real managed Node processes and the shared reader, and
+checks valid exit-2 and mismatched-success companions before and after controller
+interruption. Separate controls cover missing payload, unplanned signal,
+deadline cancellation and unobserved exit prefixes.
+
 `campaign.json` maps every cell to the original acceptance-row IDs, retains its
 source and artifact identities, and always has `wholeOrderAccepted:false`.
 It is a derived report, not a reuse authority. The immutable `manifest.json` and
@@ -272,6 +303,22 @@ completed attempt. A sealed `handler/receipt.json` records the handler outcome
 before teardown. Terminal stage aggregation preserves an observed failure even
 if ffprobe, cleanup or the outer cell deadline later times out.
 
+Normal completion, deadline handling and interrupted recovery all derive their
+outcomes through `readAttemptEvidence`. It binds the durable handler, complete
+`result.json`, observed `producer-exit.json` and retained artifact identities to
+the same pending attempt. After actual process close and log flush, the controller
+atomically publishes `producer/receipt.json` with its digest, exit record and
+artifact hashes. A subsequent controller crash before terminal publication
+cannot erase a completed finalization failure, real exit or flushed log custody.
+
+Earlier interrupted prefixes retain complete result/exit records that actually
+exist, while missing producer-completion certification remains `NOT RUN`.
+Unsealed files are identified as such; their retention does not certify a log
+flush. An exit that was not committed is absent from the result, never inferred
+from a dead PID or an unfinished temporary file. Six real-process companions
+cover healthy and failed captures interrupted before exit publication, before
+producer-completion publication and before terminal publication.
+
 On a deadline, the managed producer is stopped and the queue waits up to 15 s
 for actual process close and flushed logs before sealing the terminal receipt or
 starting another cell. The observed exit code/signal and late producer output
@@ -283,8 +330,9 @@ rerun starts only after that producer has stopped.
 
 One exclusive writer lock protects each output. A live writer is refused. After
 a process crash, `--resume` may recover the lock only when the recorded PID is
-observed dead. An unsealed attempt receives a sealed interruption `NOT RUN`
-receipt before a new attempt begins. A damaged or mismatched immutable receipt
+observed dead. An unsealed attempt receives an interruption stage before a new
+attempt begins: the terminal stays `FAIL` when durable evidence contains a
+required failure, and otherwise stays `NOT RUN`. A damaged or mismatched immutable receipt
 is refused rather than silently repaired; use a fresh directory and retain the
 old output for diagnosis. The offline suite kills a real child process to verify
 this recovery route. PowerShell UTF-8 with or without a BOM is supported.
@@ -369,6 +417,8 @@ The instrument applies the bounded audit-andon discipline:
 | R2F-13 only had historical credit, with no current failing-Aladhan route | Missing current candidate preservation cell; normal wet readiness could not reach the requested scene | Add three explicit 120 s cells and a separate weather-ready/timetable-absent guard, with real trace/crop artifacts and no fabricated result. |
 | R8-REV-2: preview collector refused valid current-product metadata | Instrument integration defect: the collector read the legacy decision cache, while metadata belongs to the public factual diagnostic | Read `qaState().wxTruth.previewTrack`. Execute the collector's actual expression against the authored native runtime across inside, both outside ranges, old/no-track, live and explicit-SIM states. Preserve its failing-before control and the legacy-expression mutant. |
 | A later teardown timeout erased an observed handler failure; outer timeout could precede flushed producer receipts | Systemic execution-stage boundary defect | Seal the handler outcome before teardown; combine same-attempt stages monotonically; wait for actual managed-producer close before terminal publication or the next cell. Real delayed-shutdown and still-live-producer controls verify custody and non-overlap. |
+| Recovery ignored a completed finalization failure and exit after a controller crash immediately before terminal publication | Recovery used less evidence than normal completion within the same custody boundary | Use one same-attempt evidence reader for completion, deadlines and recovery. Atomically seal producer completion after log flush; verify its artifact hashes and actual exit. Preserve observed failures through partial prefixes and leave absent exits unclaimed. The failing-before process control and six healthy/failed interruption companions exercise this boundary. |
+| R8-REV-5: valid NOT RUN payload with the declared child exit 2 became FAIL | Child and evidence-reader exit semantics were separate authorities | Declare one child status-to-exit map used by the CLI and reader, distinct from the outer campaign's exit meaning. Qualify the complete compatibility table and interrupted prefixes, including real exit-2, mismatched success, signal and missing-payload controls. |
 | Crash after attempt directory creation exposed absent or truncated pending metadata | Initial publication was weaker than terminal publication | Stage complete pending metadata, atomically expose the attempt, and retain incomplete staging separately across resumes. Actual process-exit controls cover both before and during pending write. |
 | Explicit SIM waited for a lane the native product never publishes; ordinary Back could admit an empty frame trace | Runtime integration/readiness defects | Use the actual public `preview` lane plus `record.src === 'sim'`, exercised against authored source. Resume acquisition after navigation and require a measured post-return span, document identity and native marker; zero-frame and short/wrong-document controls fail. |
 | Native visibility/BFCache or a named fault was not reached | Unsupported or nondiscriminating observation, not product success | Record `NOT RUN`, preserve the attempt, execute the concrete manual route or redesign the fixture before retry. |

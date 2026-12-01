@@ -9,6 +9,21 @@ const zlib=require('node:zlib');
 const ENGINES=Object.freeze(['chromium','firefox','webkit']);
 const PINS=Object.freeze({red:'5b84647686c28a3ce557fba2c2e6a801d0c0cb73',main:'7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3',pr182:'1ca9cc10358a4545bb4f4be401ff5ec913d98544',pr186:'2794a648b9543fbc316b6d6776f287d80f4b8f01'});
 const SCHEMA='r002f-browser-campaign/2';
+// Child protocol only. The outer campaign returns 2 for CAPTURED pending review.
+const PRODUCER_EXIT_CODES=Object.freeze({PASS:0,CAPTURED:0,FAIL:1,'NOT RUN':2});
+function producerExitCode(status){if(!Object.hasOwn(PRODUCER_EXIT_CODES,status))throw Error('unknown producer status: '+status);return PRODUCER_EXIT_CODES[status];}
+function classifyProducerExit(exit,payload){
+ const expectedExit=payload?producerExitCode(payload.status):null;
+ if(!exit)return {status:'NOT RUN',compatible:null,expectedExit,mode:'unobserved',reason:'producer exit was not observed'};
+ if(exit.spawnError||exit.stopError)return {status:'FAIL',compatible:false,expectedExit,mode:'process-error',reason:exit.spawnError||exit.stopError};
+ // An observed controller cancellation is an incomplete attempt. Any handler
+ // or capture FAIL still dominates when the shared reader combines stages.
+ if(exit.deadlineAborted)return {status:'NOT RUN',compatible:null,expectedExit,mode:'deadline-cancelled',reason:'deadline stopped the producer; observed exit retained'};
+ if(exit.signal!==null)return {status:'FAIL',compatible:false,expectedExit,mode:'unexpected-signal',reason:'producer ended by an unplanned signal: '+exit.signal};
+ if(!payload)return {status:'FAIL',compatible:false,expectedExit,mode:'missing-payload',reason:'producer exited without a complete cell receipt'};
+ if(exit.exitCode!==expectedExit)return {status:'FAIL',compatible:false,expectedExit,mode:'exit-mismatch',reason:'producer exit '+exit.exitCode+' disagrees with '+payload.status+' (requires '+expectedExit+')'};
+ return {status:payload.status,compatible:true,expectedExit,mode:'declared-exit',...(['FAIL','NOT RUN'].includes(payload.status)?{reason:'producer reported '+payload.status+' (declared exit '+expectedExit+')'}:{})};
+}
 const BOUNDARY=Date.parse('2026-09-08T09:00:00Z');
 const TTL=900000,SCENE_HASH='#lat=24.47&lon=39.61&label=Madinah&method=4&tz=Asia%2FRiyadh&units=c&seed=1';
 const sha=value=>crypto.createHash('sha256').update(value).digest('hex');
@@ -219,13 +234,50 @@ function publishHandlerOutcome(cell,attempt,outcome){
  const pendingBytes=fs.readFileSync(path.join(attempt,'pending.json'),'utf8'),pending=JSON.parse(pendingBytes);
  sealStage(attempt,'handler',{schema:SCHEMA+'/handler',cellId:cell.id,attemptId:pending.attemptId,campaignIdentity:pending.campaignIdentity,pendingDigest:sha(pendingBytes),outcome:freshOutcome(cell,outcome)});
 }
-function readHandlerOutcome(cell,attempt){
- const directory=path.join(attempt,'handler');if(!fs.existsSync(directory))return null;
+function readStageReceipt(cell,attempt,stage){
+ const directory=path.join(attempt,stage);if(!fs.existsSync(directory))return null;
  const pendingBytes=fs.readFileSync(path.join(attempt,'pending.json'),'utf8'),pending=JSON.parse(pendingBytes);
- for(const name of ['receipt.json','receipt.sha256']){const relative=path.relative(fs.realpathSync(attempt),fs.realpathSync(path.join(directory,name)));if(relative.startsWith('..')||path.isAbsolute(relative))throw Error('handler receipt escaped its attempt');}
+ for(const name of ['receipt.json','receipt.sha256']){const relative=path.relative(fs.realpathSync(attempt),fs.realpathSync(path.join(directory,name)));if(relative.startsWith('..')||path.isAbsolute(relative))throw Error(stage+' receipt escaped its attempt');}
  const bytes=fs.readFileSync(path.join(directory,'receipt.json'),'utf8'),receipt=JSON.parse(bytes);
- if(sha(bytes)!==fs.readFileSync(path.join(directory,'receipt.sha256'),'utf8').trim()||receipt.schema!==SCHEMA+'/handler'||receipt.cellId!==cell.id||receipt.attemptId!==pending.attemptId||receipt.campaignIdentity!==pending.campaignIdentity||receipt.pendingDigest!==sha(pendingBytes))throw Error('durable handler outcome binding mismatch');
- return freshOutcome(cell,receipt.outcome);
+ if(sha(bytes)!==fs.readFileSync(path.join(directory,'receipt.sha256'),'utf8').trim()||receipt.schema!==SCHEMA+'/'+stage||receipt.cellId!==cell.id||receipt.attemptId!==pending.attemptId||receipt.campaignIdentity!==pending.campaignIdentity||receipt.pendingDigest!==sha(pendingBytes))throw Error('durable '+stage+' evidence binding mismatch');
+ return receipt;
+}
+function readHandlerOutcome(cell,attempt){const receipt=readStageReceipt(cell,attempt,'handler');return receipt?freshOutcome(cell,receipt.outcome):null;}
+function attemptFile(attempt,name){
+ const file=path.join(attempt,name);if(!fs.existsSync(file))return null;
+ const relative=path.relative(fs.realpathSync(attempt),fs.realpathSync(file));if(relative.startsWith('..')||path.isAbsolute(relative)||!fs.statSync(file).isFile())throw Error('attempt evidence path escaped or is not a file: '+name);return file;
+}
+function readObservedExit(cell,attempt){
+ const file=attemptFile(attempt,'producer-exit.json');if(!file)return null;
+ const exit=readJSON(file),pendingBytes=fs.readFileSync(path.join(attempt,'pending.json'),'utf8'),pending=JSON.parse(pendingBytes),startFile=attemptFile(attempt,'producer-start.json'),start=startFile?readJSON(startFile):null;
+ if(exit.cellId!==cell.id||exit.attemptId!==pending.attemptId||exit.campaignIdentity!==pending.campaignIdentity||exit.pendingDigest!==sha(pendingBytes)||typeof exit.deadlineAborted!=='boolean'||(exit.exitCode!==null&&!Number.isInteger(exit.exitCode))||(exit.signal!==null&&typeof exit.signal!=='string')||(start&&exit.pid!==start.pid))throw Error('observed producer exit binding mismatch');
+ return exit;
+}
+async function producerArtifacts(attempt,kind='producer-receipt'){
+ const artifacts=[];for(const name of ['producer-start.json','producer-exit.json','producer.stdout.log','producer.stderr.log','result.json','handler/receipt.json','handler/receipt.sha256']){const file=attemptFile(attempt,name);if(file)artifacts.push({kind,file:name,sha256:await hashFile(file)});}return artifacts;
+}
+async function readAttemptEvidence(cell,attempt,{extraStages=[],requireProducer=false}={}){
+ // Normal completion, deadlines and interrupted recovery all read this same
+ // committed prefix. No path reconstructs a weaker terminal result in memory.
+ const stages=[{stage:'handler',outcome:readHandlerOutcome(cell,attempt)}],completion=readStageReceipt(cell,attempt,'producer');
+ const resultFile=attemptFile(attempt,'result.json'),payload=resultFile?freshOutcome(cell,readJSON(resultFile)):null,exit=readObservedExit(cell,attempt);
+ if(payload)stages.push({stage:'capture',outcome:payload});
+ const managed=requireProducer||!!attemptFile(attempt,'producer-start.json')||!!attemptFile(attempt,'producer.stdout.log')||!!attemptFile(attempt,'producer.stderr.log')||!!completion||!!exit;
+ let artifacts=[];
+ if(completion){
+  if(!exit||stable(completion.exit)!==stable(exit)||completion.logsFlushed!==true||!Array.isArray(completion.artifacts))throw Error('producer completion does not certify its observed exit and flushed logs');
+  const actual=await producerArtifacts(attempt);for(const artifact of actual)if(!completion.artifacts.some(a=>a.file===artifact.file&&a.sha256===artifact.sha256))throw Error('producer completion artifact binding mismatch: '+artifact.file);
+  for(const name of ['producer-exit.json','producer.stdout.log','producer.stderr.log'])if(!completion.artifacts.some(a=>a.file===name))throw Error('producer completion missing '+name);
+  await verifyArtifacts(attempt,{id:cell.id,attempt:'.',artifacts:completion.artifacts});artifacts=[...completion.artifacts];
+  for(const name of ['producer/receipt.json','producer/receipt.sha256'])artifacts.push({kind:'producer-completion-receipt',file:name,sha256:await hashFile(attemptFile(attempt,name))});
+ }else artifacts=await producerArtifacts(attempt,'unsealed-attempt-evidence');
+ if(exit){
+  const {status,reason}=classifyProducerExit(exit,payload);
+  stages.push({stage:'producer-exit',outcome:{status,...(status==='PASS'?{}:{reason}),producerExit:exit.exitCode,signal:exit.signal,...(exit.deadlineAborted?{timedOut:true}:{})}});
+ }
+ if(managed&&!completion)stages.push({stage:'producer-completion',outcome:{status:'NOT RUN',reason:'producer completion is unsealed; missing exit or log-flush certification remains incomplete'}});
+ if(artifacts.length){const owner=stages.findLast(s=>s.outcome);if(owner)owner.outcome={...owner.outcome,artifacts:[...(owner.outcome.artifacts||[]),...artifacts]};}
+ return combineStages(cell,[...stages,...extraStages]);
 }
 function publishPending(out,cell,identity,number,inputs){
  const attemptId='attempt-'+String(number).padStart(6,'0')+'-'+crypto.randomUUID(),directory=path.join(out,cell.id),attempt=path.join(directory,attemptId);
@@ -238,7 +290,7 @@ function publishPending(out,cell,identity,number,inputs){
 function producerAlive(attempt){
  const file=path.join(attempt,'producer-start.json');if(!fs.existsSync(file))return false;
  const start=readJSON(file);if(!Number.isInteger(start.pid)||start.pid<1)return true;
- const ended=path.join(attempt,'producer-exit.json');if(fs.existsSync(ended)){const receipt=readJSON(ended);if(receipt.pid===start.pid&&receipt.attemptId===start.attemptId&&receipt.campaignIdentity===start.campaignIdentity)return false;}
+ const pending=readJSON(path.join(attempt,'pending.json'));if(readObservedExit(pending.cell,attempt))return false;
  try{process.kill(start.pid,0);return true;}catch(error){return error.code!=='ESRCH';}
 }
 function projectAttempt(cell,pending,outcome,attempt){
@@ -300,7 +352,7 @@ async function runQueue(cells,{out,identity,execute,inspectInputs,diagnose=false
     const attempt=path.join(directory,name);let valid=await validateAttempt(out,cell,attempt,identity);
     if(!valid.record){
      if(producerAlive(attempt))throw Error('interrupted attempt still has a live or unverified producer; stop it before resume: '+cell.id);
-     const outcome=combineStages(cell,[{stage:'handler',outcome:readHandlerOutcome(cell,attempt)},{stage:'interruption',outcome:{status:'NOT RUN',reason:'interrupted attempt; no terminal receipt was published'}}]);
+     const outcome=await readAttemptEvidence(cell,attempt,{extraStages:[{stage:'interruption',outcome:{status:'NOT RUN',reason:'interrupted attempt; no terminal receipt was published'}}]});
      sealTerminal(attempt,{schema:SCHEMA+'/terminal',campaignIdentity:identity,attemptId:valid.pending.attemptId,pendingDigest:sha(fs.readFileSync(path.join(attempt,'pending.json'),'utf8')),finishedAt:new Date().toISOString(),outcome});valid=await validateAttempt(out,cell,attempt,identity);
     }
     if(valid.pending.sequence<=(sequence.get(cell.id)||0))throw Error('attempt sequence is duplicated or reordered');
@@ -341,12 +393,12 @@ async function runQueue(cells,{out,identity,execute,inspectInputs,diagnose=false
       try{stopped=await Promise.race([settled,new Promise(resolve=>{stopTimer=setTimeout(()=>resolve(null),shutdownTimeoutMs);})]);}finally{clearTimeout(stopTimer);}
       if(!stopped){unsafeShutdown=true;throw new NotRun('producer shutdown was not observed; campaign stopped without publishing a terminal receipt');}
      }
-     const stages=[{stage:'handler',outcome:readHandlerOutcome(cell,attempt)}];
+     const stages=[];
      if(stopped?.value)stages.push({stage:'producer',outcome:stopped.value});
      if(stopped?.error)stages.push({stage:'producer',outcome:{status:timedOut(stopped.error)?'NOT RUN':'FAIL',reason:String(stopped.error.message||stopped.error)}});
-     stages.push({stage:'deadline',outcome:{status:'NOT RUN',reason:'cell timeout; no pass may be inferred',timedOut:true}});outcome=combineStages(cell,stages);
-    }else{if(winner.error)throw winner.error;outcome=combineStages(cell,[{stage:'handler',outcome:readHandlerOutcome(cell,attempt)},{stage:'execution',outcome:freshOutcome(cell,winner.value)}]);}
-   }catch(error){outcome=combineStages(cell,[{stage:'handler',outcome:readHandlerOutcome(cell,attempt)},{stage:'execution-error',outcome:{status:timedOut(error)?'NOT RUN':'FAIL',reason:String(error.message||error)}}]);}
+     stages.push({stage:'deadline',outcome:{status:'NOT RUN',reason:'cell timeout; no pass may be inferred',timedOut:true}});outcome=await readAttemptEvidence(cell,attempt,{extraStages:stages,requireProducer:managed});
+    }else{if(winner.error)throw winner.error;outcome=await readAttemptEvidence(cell,attempt,{extraStages:[{stage:'execution',outcome:freshOutcome(cell,winner.value)}],requireProducer:managed});}
+   }catch(error){outcome=await readAttemptEvidence(cell,attempt,{extraStages:[{stage:'execution-error',outcome:{status:timedOut(error)?'NOT RUN':'FAIL',reason:String(error.message||error)}}]});}
    finally{clearTimeout(timer);}
    if(unsafeShutdown){latest.set(cell.id,{pending,directory:attempt,record:{...projectAttempt(cell,pending,outcome,path.relative(out,attempt).replaceAll('\\','/')),terminalPublished:false}});report();throw new NotRun(outcome.reason);}
    // The same artifact/current-input admission rules apply to new successes and
@@ -841,9 +893,10 @@ async function executeBrowserCell(cell,config,out,source){
 }
 
 function startManagedProducer(cell,attempt,{command=process.execPath,args,identity,signal,stopSignal='SIGKILL'}){
+ const pendingBytes=fs.readFileSync(path.join(attempt,'pending.json'),'utf8'),pending=JSON.parse(pendingBytes);
+ if(pending.cellId!==cell.id||pending.campaignIdentity!==identity)throw Error('producer launch does not belong to this immutable attempt');
  const child=cp.spawn(command,args,{stdio:['ignore','pipe','pipe'],windowsHide:false});
  const stdout=fs.createWriteStream(path.join(attempt,'producer.stdout.log')),stderr=fs.createWriteStream(path.join(attempt,'producer.stderr.log'));
- const pendingBytes=fs.readFileSync(path.join(attempt,'pending.json'),'utf8'),pending=JSON.parse(pendingBytes);
  if(child.pid)writeJSON(path.join(attempt,'producer-start.json'),{cellId:cell.id,campaignIdentity:identity,attemptId:pending.attemptId,pendingDigest:sha(pendingBytes),pid:child.pid});
  child.stdout?.pipe(stdout);child.stderr?.pipe(stderr);child.stdout?.on('data',chunk=>{for(const line of String(chunk).split(/\r?\n/))if(line.startsWith('R002F MANUAL:'))console.log(line);});
  let stopping=false,stopError,spawnError;
@@ -854,14 +907,14 @@ function startManagedProducer(cell,attempt,{command=process.execPath,args,identi
   child.on('close',async(code,killed)=>{
    signal.removeEventListener('abort',stop);
    try{
-    writeJSON(path.join(attempt,'producer-exit.json'),{cellId:cell.id,campaignIdentity:identity,attemptId:pending.attemptId,pid:child.pid??null,exitCode:code,signal:killed,spawnError:spawnError??null,stopError:stopError??null});
+    const exit={cellId:cell.id,campaignIdentity:identity,attemptId:pending.attemptId,pendingDigest:sha(pendingBytes),pid:child.pid??null,exitCode:code,signal:killed,deadlineAborted:signal.aborted,spawnError:spawnError??null,stopError:stopError??null};
+    writeJSON(path.join(attempt,'producer-exit.json'),exit);
     await Promise.all([stdout,stderr].map(stream=>stream.writableFinished?Promise.resolve():new Promise((done,fail)=>{stream.once('finish',done);stream.once('error',fail);stream.end();})));
-    const file=path.join(attempt,'result.json'),payload=fs.existsSync(file)?freshOutcome(cell,readJSON(file)):null,artifacts=[];
-    for(const name of ['producer-start.json','producer-exit.json','producer.stdout.log','producer.stderr.log','result.json','handler/receipt.json','handler/receipt.sha256'])if(fs.existsSync(path.join(attempt,name)))artifacts.push({kind:'producer-receipt',file:name,sha256:await hashFile(path.join(attempt,name))});
-    const status=signal.aborted?'NOT RUN':spawnError||stopError||code!==0||!payload?'FAIL':'PASS';
-    const reason=signal.aborted?'deadline stopped the producer; actual exit and flushed logs retained':spawnError||stopError||(code!==0?'producer exited unsuccessfully':'producer exited without a complete cell receipt');
-    const result=combineStages(cell,[{stage:'durable-handler',outcome:readHandlerOutcome(cell,attempt)},{stage:'capture',outcome:payload},
-      {stage:'producer-exit',outcome:{status,...(status==='PASS'?{}:{reason}),producerExit:code,signal:killed,artifacts}}]);resolve(result);
+    const artifacts=await producerArtifacts(attempt);
+    // This commit certifies actual close and flushed bytes. A controller crash
+    // before the terminal seal cannot erase the capture outcome or real exit.
+    sealStage(attempt,'producer',{schema:SCHEMA+'/producer',cellId:cell.id,attemptId:pending.attemptId,campaignIdentity:identity,pendingDigest:sha(pendingBytes),exit,logsFlushed:true,artifacts});
+    resolve(await readAttemptEvidence(cell,attempt,{requireProducer:true}));
    }catch(error){reject(error);}
   });
  });
@@ -878,7 +931,7 @@ async function main(argv=process.argv.slice(2)){
  if(process.platform!=='win32')throw Error('browser campaign execution is commissioned for the owner Windows host; this environment may run --plan and offline controls only');
  if(!args.config||!args.out)throw Error('browser execution requires --config FILE and --out DIR');
  const configFile=path.resolve(args.config),config=readJSON(configFile),out=path.resolve(args.out);
- if(args.child){const cell=makePlan().find(c=>c.id===args.child),identities=await verifyInputs(config,[cell.subject]);const result=await executeBrowserCell(cell,config,out,identities[cell.subject]);return result.status==='FAIL'?1:result.status==='NOT RUN'?2:0;}
+ if(args.child){const cell=makePlan().find(c=>c.id===args.child),identities=await verifyInputs(config,[cell.subject]);const result=await executeBrowserCell(cell,config,out,identities[cell.subject]);return producerExitCode(result.status);}
  const selected=makePlan().filter(c=>args.diagnose?c.kind==='diagnostic':args.cell?c.id===args.cell:true);
  // Inspect actual source bytes at the shared attempt/reuse boundary. Diagnose
  // retains independent engine attempts when any earlier input/browser fails.
@@ -888,5 +941,5 @@ async function main(argv=process.argv.slice(2)){
  console.log(JSON.stringify({schema:SCHEMA,summary:report.summary,cells:report.cells.map(c=>({id:c.id,status:c.status,reason:c.reason,rows:c.rows})),wholeOrderAccepted:false},null,2));return report.exitCode;
 }
 
-module.exports={ENGINES,PINS,BOUNDARY,makePlan,weatherFixture,classifyRequest,newNetworkLedger,installIsolation,assertZeroEscape,serve,validateVideo,validateNativeCapture,validateBoundaryCapture,validateLifecycleCapture,explicitSimReady,lifecycleEvidence,classifyPresentedFrame,readyForWetCell,readyWithoutTimetable,validatePreviewDisclosure,mainControlDiscriminates,acceptanceRows,runQueue,validateAttempt,combineStages,publishHandlerOutcome,readHandlerOutcome,startManagedProducer,parseArgs,readJSON,timedOut,verifyInputs,inspectRuntime,verifyArtifacts,pngPixels,pixelDiff,browserPreload,executeBrowserCell,HANDLERS};
+module.exports={ENGINES,PINS,BOUNDARY,PRODUCER_EXIT_CODES,producerExitCode,classifyProducerExit,makePlan,weatherFixture,classifyRequest,newNetworkLedger,installIsolation,assertZeroEscape,serve,validateVideo,validateNativeCapture,validateBoundaryCapture,validateLifecycleCapture,explicitSimReady,lifecycleEvidence,classifyPresentedFrame,readyForWetCell,readyWithoutTimetable,validatePreviewDisclosure,mainControlDiscriminates,acceptanceRows,runQueue,validateAttempt,combineStages,publishHandlerOutcome,readHandlerOutcome,readAttemptEvidence,startManagedProducer,parseArgs,readJSON,timedOut,verifyInputs,inspectRuntime,verifyArtifacts,pngPixels,pixelDiff,browserPreload,executeBrowserCell,HANDLERS};
 if(require.main===module)main().then(code=>{process.exitCode=code;},error=>{console.error(error.stack||String(error));process.exitCode=1;});
