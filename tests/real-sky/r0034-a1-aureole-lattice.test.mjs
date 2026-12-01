@@ -1,6 +1,6 @@
 // R0034-A1: the daytime display decomposition must sample the removed solar aureole on the SAME lattice as the
 // worker background it is removed from. Executes the authored host's actual accept() body (real-sky/native-host.mjs)
-// in a VM with the real nativeAtmosphereFields / nativeSkyPresentation; only lifecycle, capture and publication are
+// in a VM with its real display helpers; lifecycle, capture and publication are
 // replaced by owned stubs. RED on origin/main 516d8cc8 (daytime uses [24,40]); GREEN when every solar altitude uses
 // the worker lattice [ceil(325/step), ceil(530/step)].
 import test from 'node:test';
@@ -10,7 +10,7 @@ import vm from 'node:vm';
 import {nativeJob} from '../../real-sky/native-contract.mjs';
 import {renderPhysicalSky} from '../../real-sky/core/src/physical-sky-renderer.mjs';
 import {encodeNativeFrame} from '../../real-sky/native-encoding.mjs';
-import {nativeSkyPresentation,nativeAtmosphereFields,renderNativeBackgroundPreview} from '../../real-sky/native-preview.mjs';
+import {nativeSkyPresentation,nativeAtmosphereFields,nativeMoonAureole,renderNativeBackgroundPreview} from '../../real-sky/native-preview.mjs';
 import {luminanceToSurfaceMagnitude} from '../../real-sky/core/src/sky-background.mjs';
 
 const source=fs.readFileSync(new URL('../../real-sky/native-host.mjs',import.meta.url),'utf8');
@@ -22,7 +22,7 @@ function runAccept(result,request,{fields=nativeAtmosphereFields,present=nativeS
  const calls=[];
  const s={snapshot:()=>({}),lifecycle:{current:()=>true},status:{rejections:0,renders:0,errors:[]},physical:true,
   host:{capture:()=>({solarAnchor:anchor})},frame:null,job:null,compose(){},publish(){},
-  nativeAtmosphereFields:(...a)=>{calls.push(a.slice(4));return fields(...a);},nativeSkyPresentation:present,Error,Number,Math};
+  nativeAtmosphereFields:(...a)=>{calls.push(a.slice(4,6));return fields(...a);},nativeSkyPresentation:present,nativeMoonAureole,Error,Number,Math};
  vm.createContext(s);vm.runInContext(acceptBody+'\naccept(__result,1,__request);',Object.assign(s,{__result:result,__request:request}));
  return {frame:s.frame,calls};
 }
