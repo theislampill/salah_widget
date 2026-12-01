@@ -86,7 +86,7 @@ export class NativeDisplayEngine{
   if(this.disposed)throw new Error('Native display engine disposed');
   const started=performance.now(),e=this.endpoints;
   if(!e||request?.epoch!==e.epoch||request?.revision!==e.revision)throw new Error('Native display endpoint revision superseded');
-  const weight=displayNumber(request.weight,'weight',0,1),bucketMs=request.sampleBucketMs??(request.isChanging?250:1000);
+  const weight=displayNumber(request.weight,'weight',0,1),diffusePresentationGain=displayNumber(request.diffusePresentationGain??1,'diffuse presentation gain',0,1),bucketMs=request.sampleBucketMs??(request.isChanging?250:1000);
   displayNumber(bucketMs,'stellar bucket',1,1000);
   const {sample:stars,sampled}=this.sample(request.job,request.visualAtmosphere??request.job.options.atmosphere,bucketMs,request.stellarAfterUtcMs??-Infinity);
   const begin=performance.now(),from=e.from,to=e.to,exposure=weight===0?from.exposure:weight===1?to.exposure:from.exposure+(to.exposure-from.exposure)*weight;
@@ -98,7 +98,7 @@ export class NativeDisplayEngine{
    }
    // Registered unresolved starlight belongs to the current target, never to
    // the outgoing gas ease. Its real producing job UTC stays explicit.
-   const diffuse=to.diffuse?.[i]??0;
+   const diffuse=(to.diffuse?.[i]??0)*diffusePresentationGain;
    if(background!==gas)background[i]=gas[i]+diffuse;
    linear[i]=gas[i]+stars.linear[i]+diffuse;
   }
@@ -108,7 +108,7 @@ export class NativeDisplayEngine{
    stellarSampleId:stars.id,stellarUtcMs:stars.utcMs,stellarAtmosphere:stars.atmosphere,stellarQuality:this.quality,sources:stars.sources,
    catalogue:{...this.identity,records:this.catalogue.stars.length},
    raster:{width:displayWidth,height:displayHeight,linear,skyBackgroundLinear:gas,backgroundLinear:background,
-    diffusePhysicalLinear:to.diffuse,stellarLinear:stars.linear,effectiveExposure:exposure,encodedRGBA,gasRGBA,physicalState:stars.physicalState,atmosphere:stars.atmosphere,drawn:stars.drawn},
+    diffusePhysicalLinear:to.diffuse,diffusePresentationGain,stellarLinear:stars.linear,effectiveExposure:exposure,encodedRGBA,gasRGBA,physicalState:stars.physicalState,atmosphere:stars.atmosphere,drawn:stars.drawn},
    timings:{sampled,sampleMs:sampled?stars.sampleMs:0,composeMs:performance.now()-begin,totalMs:performance.now()-started}};
  }
  get state(){return {disposed:this.disposed,epoch:this.endpoints?.epoch??null,revision:this.endpoints?.revision??null,endpointCount:this.endpoints?2:0,stellarSamples:this.samples,stellarUtcMs:this.stars?.utcMs??null};}

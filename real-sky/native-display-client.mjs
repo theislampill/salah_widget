@@ -53,7 +53,8 @@ export class NativeDisplayClient{
    // later replies can name this worker's last transferred stellar sample.
    if(message.stellarChanged)this.#sample={id:result.stellarSampleId,linear:result.raster.stellarLinear};
    if(current){
-    if(result.epoch!==active.request.epoch||result.revision!==active.request.revision||this.#sample?.id!==result.stellarSampleId){this.#settle(active,'error');this.#report(new Error('Native display worker response identity mismatch'));}
+    if(result.epoch!==active.request.epoch||result.revision!==active.request.revision||this.#sample?.id!==result.stellarSampleId||
+       (result.raster?.diffusePresentationGain??1)!==(active.request.diffusePresentationGain??1)){this.#settle(active,'error');this.#report(new Error('Native display worker response identity mismatch'));}
     else{
      result.requestId=active.id;result.raster.stellarLinear=this.#sample.linear;
      result.raster.diffusePhysicalLinear=message.hasDiffuse?active.endpoints.to.diffuseLinear:null;

@@ -55,9 +55,10 @@ export function encodeNativeDisplayInto(linear,exposure,bytes,offset=0){
  * nativeForeground with the SAME captured cloud/Moon bytes and calendar mask;
  * the tail repeats the raw-frame encode. Gain 1 reproduces the displayed bytes
  * exactly. Inside the opaque calendar disc (mask 0) the stellar term is zero,
- * so no gain can put star light there. Atmosphere/diffuse are never scaled. */
+ * so no gain can put star light there. Scintillation never scales gas/diffuse;
+ * the separate current-diffuse presentation gain matches the composed frame. */
 export function nativeRefinedScintillationPixels(raster,{mask=null,rows=raster.height,cloudRGBA,moonRGBA,cloudGain=1}={}){
- const sky=raster.skyBackgroundLinear??raster.backgroundLinear,diffuse=raster.diffusePhysicalLinear,stellar=raster.stellarLinear,raw=raster.linear,E=raster.effectiveExposure,split=raster.width*rows;
+ const sky=raster.skyBackgroundLinear??raster.backgroundLinear,diffuse=raster.diffusePhysicalLinear,diffuseGain=raster.diffusePresentationGain??1,stellar=raster.stellarLinear,raw=raster.linear,E=raster.effectiveExposure,split=raster.width*rows;
  if(!stellar||!sky||!raw||raw.length!==raster.width*raster.height*3||mask&&mask.length!==split||cloudRGBA?.length!==split*4||moonRGBA?.length!==split*4||!Number.isFinite(cloudGain)||cloudGain<0||cloudGain>1)throw new RangeError('Refined scintillation inputs');
  return (indices,gains)=>{
   const n=indices.length,out=new Uint8ClampedArray(n*4);let head=0;
@@ -66,7 +67,7 @@ export function nativeRefinedScintillationPixels(raster,{mask=null,rows=raster.h
   let h=0,t=0;
   for(let j=0;j<n;j++){
    const p=indices[j],g=gains[j];if(!Number.isFinite(g)||g<0)throw new RangeError('Scintillation gain');
-   if(p<split){const m=mask?mask[p]:1;for(let k=0;k<3;k++){const i=3*p+k;base[3*h+k]=sky[i]+(stellar[i]*g+(diffuse?.[i]??0))*m;gas[3*h+k]=sky[i];}
+   if(p<split){const m=mask?mask[p]:1;for(let k=0;k<3;k++){const i=3*p+k;base[3*h+k]=sky[i]+(stellar[i]*g+diffuseGain*(diffuse?.[i]??0))*m;gas[3*h+k]=sky[i];}
     for(let k=0;k<4;k++){cloud[4*h+k]=cloudRGBA[4*p+k];moon[4*h+k]=moonRGBA[4*p+k];}headAt[h++]=j;}
    else{for(let k=0;k<3;k++){const i=3*p+k;tail[3*t+k]=raw[i]+(g-1)*stellar[i];}tailAt[t++]=j;}
   }

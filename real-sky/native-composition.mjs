@@ -112,8 +112,8 @@ export function nativeForeground(base,{cloudRGBA=null,moonRGBA=null,atmosphereLi
 export function nativeCalendarRegion(raster,mask=null,rows=raster.height){
  if(!Number.isInteger(rows)||rows<1||rows>raster.height)throw new RangeError('Native region rows');
  const pixels=raster.width*rows;if(mask&&mask.length!==pixels)throw new RangeError('Native regional mask dimensions');
- const out=new Float64Array(pixels*3),sky=raster.skyBackgroundLinear??raster.backgroundLinear,diffuse=raster.diffusePhysicalLinear;
- for(let i=0;i<out.length;i++){const m=mask?mask[Math.floor(i/3)]:1;out[i]=sky[i]+(raster.stellarLinear[i]+(diffuse?.[i]??0))*m;}return out;
+ const out=new Float64Array(pixels*3),sky=raster.skyBackgroundLinear??raster.backgroundLinear,diffuse=raster.diffusePhysicalLinear,diffuseGain=raster.diffusePresentationGain??1;
+ for(let i=0;i<out.length;i++){const m=mask?mask[Math.floor(i/3)]:1;out[i]=sky[i]+(raster.stellarLinear[i]+diffuseGain*(diffuse?.[i]??0))*m;}return out;
 }
 /** Cover the moving Moon's old and new bounds, and the native cloud support.
  * Two logical-pixel padding covers antialiasing; never crop the physical frame. */

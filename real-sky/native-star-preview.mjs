@@ -202,11 +202,11 @@ export function registerNativeStarPreview(preview){
 export function nativeStarPreviewScintillationPixels(preview,{mask=null,rows=preview.raster.height,cloudRGBA,moonRGBA,cloudGain=1}={}){
  const r=preview.raster,prepared=preparedFields.get(r),split=r.width*rows;
  if(!prepared||mask&&mask.length!==split||cloudRGBA?.length!==split*4||moonRGBA&&moonRGBA.length!==split*4||!Number.isFinite(cloudGain)||cloudGain<0||cloudGain>1)throw new RangeError('Preview scintillation inputs');
- const E=r.effectiveExposure,stellar=r.stellarLinear,diffuse=r.diffusePhysicalLinear,{source,decode}=prepared;
+ const E=r.effectiveExposure,stellar=r.stellarLinear,diffuse=r.diffusePhysicalLinear,diffuseGain=r.diffusePresentationGain??1,{source,decode}=prepared;
  const code=(p,k,g)=>{const m=p<split&&mask?mask[p]:1,v=stellar[3*p+k];
   if(m===0)return preview.atmosphereRGBA[4*p+k];
   if(m===1&&(g===1||v===0))return preview.rgba[4*p+k];
-  return previewCode(decode[source[4*p+k]]+(v*g+(diffuse?.[3*p+k]??0))*m,E);};
+  return previewCode(decode[source[4*p+k]]+(v*g+diffuseGain*(diffuse?.[3*p+k]??0))*m,E);};
  return (indices,gains)=>{
   const n=indices.length,out=new Uint8ClampedArray(n*4);let head=0;
   for(let j=0;j<n;j++)if(indices[j]<split)head++;
