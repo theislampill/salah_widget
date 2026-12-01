@@ -1,0 +1,45 @@
+{
+  "node": "v24.22.3",
+  "platform": "linux",
+  "architecture": "x64",
+  "measured": "binary presence only; no browser launch",
+  "engines": {
+    "chromium": {
+      "path": "/home/agent/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome",
+      "present": false,
+      "nativeResult": "UNMEASURED"
+    },
+    "firefox": {
+      "path": "/home/agent/.cache/ms-playwright/firefox-1538/firefox/firefox",
+      "present": false,
+      "nativeResult": "UNMEASURED"
+    },
+    "webkit": {
+      "path": "/home/agent/.cache/ms-playwright/webkit-2336/pw_run.sh",
+      "present": false,
+      "nativeResult": "UNMEASURED"
+    }
+  },
+  "playwright": {
+    "version": "1.62.1",
+    "module": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/index.js"
+  },
+  "chromiumFallbacks": [
+    {
+      "path": "/usr/bin/google-chrome",
+      "present": false
+    },
+    {
+      "path": "/usr/bin/chromium",
+      "present": true
+    }
+  ],
+  "chromiumVersionProbe": {
+    "command": "/usr/bin/chromium --version",
+    "exitCode": 127,
+    "stdout": "",
+    "stderr": "/usr/bin/chromium: 9: [: 5225701376: unexpected operator\n/usr/bin/chromium: 153: exec: /usr/lib/chromium/chromium: not found\n",
+    "meaning": "Launcher exists but backing Chromium executable is absent; no browser launched."
+  },
+  "nativeResult": "UNMEASURED"
+}

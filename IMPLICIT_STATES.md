@@ -2905,7 +2905,10 @@ Original audit: **new (R0034 sky-physics registry pass)** · Status D / I / V: *
   bounded byte facts and defers CSS presentation as NEEDS-ENGINE. A native result remains UNMEASURED until the
   entry and generated stylesheet identities, timetable admission, route settlement and context disposal are
   established. The painter owns publication, the builder owns stylesheet association and the visual comparison
-  supplies pixel evidence. The repair leaves disposition B PENDING OWNER SELECTION.
+  supplies pixel evidence. The observer independently calibrates shadow and canonical English language
+  in the same engine, records its reference writes and rejects changed-shadow/language controls. Raw custom
+  property tokens remain diagnostic; realisation uses the fan's engine-resolved opacity or centre X.
+  The repair leaves disposition B PENDING OWNER SELECTION.
   [Engine qualification boundary and owner commands](docs/state-contracts/R003C-S3-engine-authority.md)
   For S3-05b, the capture operator leaves the shortlist open if the panel misses the alpha-1.0 control
   or reports a difference in blind identical pairs. Apply the measured threshold only after both controls
@@ -3776,7 +3779,9 @@ Original audit: **C13** · Lane papers: [F](docs/audit/post-rlgwo/lanes/F-instal
   fulfilled to the browser with the expected rebuilt entry and linked sheet. The offline entry contains the
   generated CSS, which the sampler binds to the active style. Its inert control requires one matching template
   child and zero live copies. The A1 diagnostic excludes only the fan from the generated hide declaration and
-  restores it after measurement. The builder retains ownership of the generated outputs.
+  restores it after measurement. The font-fixture route has an explicit load or empty-CSS disposition;
+  two-phase teardown and early failure cannot start a TTF by releasing the real stylesheet. The builder
+  retains ownership of the generated outputs.
   [Served-byte transport](tests/r003c-fan-transport.cjs) · [Sampler](tests/r003c-fan-browser.cjs)
 - **Accepted evidence.** `tests/real-sky/native_spectral_cache_build_test.py` 8 OK; build-twice parity (lane F probe: 0 diffs over 509 files; integrator re-run at hand-back). R0029 executor evidence (not yet accepted): see R0029.md ledger
 - **Tests.** `tests/real-sky/native_spectral_cache_build_test.py`, `native_horizon_build_test.py`, `generator_atomicity_test.py`
@@ -3973,17 +3978,29 @@ Original audit: **new (NEW-F-05; carries EF01)** · Lane papers: [A](docs/audit/
   single bare terminal JSON object after cleanup. The runner's `auto` protocol requires named baseline cases.
   Invalid command modes stop before launch. A native reading requires the requested entry and sheet identity,
   admitted timetable, observed font phase, finite geometry where applicable, settled requests and successful
-  context disposal. Each adapter retains late failures through disposal and the final request drain. A failed
-  disposal bars subsequent pages on that engine. Sampling and cleanup errors remain available together.
+  context disposal. Each adapter retains request ID, owner, origin, resource type, route outcome and terminal
+  events. Only acknowledged disposal of the matching context can cancel a pending in-origin blob; live blob
+  errors, missing disposal acknowledgement, route/protocol errors and unresolved HTTP still fail. A failed
+  final drain or disposal bars subsequent pages on that engine. Sampling and cleanup causes remain together.
   The lifecycle and protocol tests use controlled failures and grant no native CSS credit.
   [Lifecycle](tests/r003c-fan-lifecycle.cjs) · [Sampler](tests/r003c-fan-browser.cjs)
+  Site and proxy owners retain accepted sockets, including CONNECT/upgrade handoff, through refusal and close.
+  A post-refusal peer reset is diagnostic without erasing the attempt; unexpected socket errors fail. Both
+  server and socket settlement are required. Browser-global startup traffic is distinct from page/context
+  routing and still defeats the zero-proxy-arrival gate. Firefox requests a per-invocation policy and service
+  preferences and reads their effective state, browser identity and service console before widget navigation
+  and before close. The startup-only probe cannot establish full-campaign isolation by itself.
+  [Firefox startup](tests/r003c-firefox-startup.cjs) · [Native owner recipe](docs/state-contracts/R003C-S3-engine-authority.md)
   The campaign requires independent REALISED evidence before DETECTED. A winning marked property must match
-  its requested value and change on removal. The detector must agree with the proof's phase, stage, observed
-  target and allowed effect. Binding, node and lane seeds have explicit structural proofs. A construction
-  failure or unrealised seed is UNCONSTRUCTED. An unadmitted, unsettled or missing observation is UNMEASURED.
-  A realised control without its assigned witness is SURVIVED. Independent targets continue and the terminal
-  reconciles every selected entry target. Native qualification remains UNMEASURED until all three engines
-  produce their complete evidence. [Campaign and owner totals](docs/state-contracts/R003C-S3-engine-authority.md)
+  its requested meaning and change on removal. For the two custom properties, engine-resolved opacity or
+  horizontal position supplies that meaning; raw values and every rejected phase's failed terms are retained.
+  The detector must agree with the proof's phase, stage, observed target and allowed effect. Binding, node,
+  mask-lane and root-language seeds have explicit structural proofs. A construction failure or unrealised
+  seed is UNCONSTRUCTED. An unadmitted, unsettled or missing observation is UNMEASURED. A realised control
+  without its assigned witness is SURVIVED. Independent targets continue and the terminal reconciles every
+  selected entry target. The earlier owner native run rejected `06203b14`; the repaired native gate remains
+  UNMEASURED until its startup, bounded controls and complete three-engine campaigns provide their evidence.
+  [Diagnosis, calibration and expected totals](docs/state-contracts/R003C-S3-engine-authority.md)
   The [S3 manifest check](tests/r003c-anticrep-docs.test.cjs) checks that command inputs do not overlap module
   and exclusion registrations. Separately, the row-scope reader still scans
   original lines after skipping comments in its wrapper check. A commented-out row can enter the omitted inventory
