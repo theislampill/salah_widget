@@ -9,6 +9,7 @@ const { nativeInlineRuntime } = require('./native-inline-runtime.cjs');
 const { ROOT, CLOCK, CANARY, HASH, prayer, mutate, sha } = require('./r0001-browser-fixture.cjs');
 const html = fs.readFileSync(process.argv[2] || path.join(ROOT,'index.html'),'utf8');
 const config = fs.readFileSync(path.join(ROOT,'config.js'),'utf8');
+const historicalBaseline = process.argv.includes('--baseline');
 function run({source=html, format='YYYY-MM-DD', saved=false, month=false, preview=false, time='12:30', stale=false, missing=false}={}) {
   const nodes = new Map();
   const node = selector => {
@@ -32,7 +33,7 @@ function run({source=html, format='YYYY-MM-DD', saved=false, month=false, previe
   const today=prayer('07',month), tomorrow=prayer('08',month);
   if(preview && !source.includes('function renderCalendarDates(projection)')) tomorrow.date.hijri.day=CANARY;
   if(missing){delete today.date;delete tomorrow.date;}
-  vm.runInContext(`
+  const renderFaults = vm.runInContext(`
     // Art/layout are unrelated to the three recording DOM sinks. Keep model/formatter/render real.
     syncWeather=()=>{}; renderMoon=()=>{}; projectStars=()=>{};
     drawArc=()=>''; fitCn=()=>{}; applyTheme=()=>{};
@@ -44,7 +45,12 @@ function run({source=html, format='YYYY-MM-DD', saved=false, month=false, previe
     today=${JSON.stringify(today)}; tomorrow=${JSON.stringify(tomorrow)};
     _prayerStale=${stale};
     render();
+    typeof renderFaultSnapshot==='function' ? renderFaultSnapshot() : null;
   `,context,{filename:'test-only-admitted-state'});
+  // The historical source comparator can predate R002C's fault receipt.
+  if(!historicalBaseline || renderFaults!==null){
+    assert.equal(JSON.stringify(renderFaults),'{}','Date render must finish without a contained stage fault');
+  }
   assert.equal((node('.times').innerHTML.match(/class="p(?:\s|")/g)||[]).length,6,'The actual timetable rendered');
   assert.equal(node('.cn').textContent,missing?'—':time==='19:00'?'Maghrib':'Dhuhr','Unadmitted date cannot retain a prayer selection');
   assert.ok(node('.nt').textContent,'A non-empty next-prayer time rendered');
@@ -67,7 +73,7 @@ test('ordinary held-out tokens stay plain text',()=>{const o=run({format:'YYYY Y
 test('Arabic quotes ampersand angle literals encode exactly once',()=>{const o=run({format:'التاريخ "\' & < > YYYY'});assert.equal(o.ce,'التاريخ &quot;&#39; &amp; &lt; &gt; 2026<span class="er">CE</span>');assert.doesNotMatch(o.ce,/&amp;(?:lt|gt|amp|quot);/);});
 test('stale markup remains trusted alongside inert text',()=>{const o=run({format:CANARY,stale:true});safe(o,'ah');assert.match(o.ah,/class="staletag"/);assert.match(o.ah,/>stale<\/span>/);});
 test('missing dates expose explicit successor unavailable output',()=>{const o=run({missing:true});assert.equal(o.ce,'Gregorian date unavailable');assert.equal(o.ah,'Hijri date unavailable');});
-for(const field of (process.argv.includes('--baseline') ? [] : ['ce','ah','preview'])) test(`${field}-only encoding mutant is detected`,()=>{
+for(const field of (historicalBaseline ? [] : ['ce','ah','preview'])) test(`${field}-only encoding mutant is detected`,()=>{
   const source=mutate(html,field);
   const o=run({source,format:field==='preview'?'YYYY-MM-DD':CANARY,preview:field==='preview'});
   assert.throws(()=>safe(o,field==='ce'?'ce':'ah'),assert.AssertionError,'Corresponding through-sink guard must reject its own mutant');

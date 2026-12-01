@@ -1,0 +1,85 @@
+{
+  "schema": "r0028-g14-span-repair/1",
+  "parent": "fe48339d339d1ebb86c373254ae26e9356d66da8",
+  "priorCheckerSha256": "1f651de05c28473ec61f4e1ec4bcdf1e094945acffa72823a2654ff17ac80a13",
+  "checkerSha256": "8ba5b35c0cb9877a598fa52fec36a108736cbb2d088d5ec83bccbaf6db817489",
+  "indexSha256": "201253d27b9aebefd65d6d5a3b4ef66aed3ec6c7aa1a46472cd3ecc71c7280e7",
+  "before": [
+    {
+      "name": "single",
+      "verdict": "REJECTED",
+      "diagnostic": "docs/state-contracts/R0037.md:207 has no disposition"
+    },
+    {
+      "name": "wrapped-prose",
+      "verdict": "ACCEPTED",
+      "covered": 25
+    },
+    {
+      "name": "wrapped-JSON",
+      "verdict": "ACCEPTED",
+      "covered": 25
+    }
+  ],
+  "after": [
+    {
+      "name": "single",
+      "verdict": "REJECTED",
+      "diagnostic": "docs/state-contracts/R0037.md:207 has no disposition"
+    },
+    {
+      "name": "wrapped-prose",
+      "verdict": "REJECTED",
+      "diagnostic": "docs/state-contracts/R0037.md:207-208 has no disposition"
+    },
+    {
+      "name": "wrapped-JSON",
+      "verdict": "REJECTED",
+      "diagnostic": "docs/state-contracts/R0037.md:208-209 has no disposition"
+    }
+  ],
+  "controls": {
+    "node": {
+      "tests": 7,
+      "passed": 7
+    },
+    "python": {
+      "tests": 4,
+      "passed": 4
+    },
+    "mutants": [
+      {
+        "mutant": "line_only",
+        "exit": 1,
+        "failedTest": "wrapped false declarations require their exact inclusive span and every quoted physical line"
+      },
+      {
+        "mutant": "start_only",
+        "exit": 1,
+        "failedTest": "wrapped false declarations require their exact inclusive span and every quoted physical line"
+      },
+      {
+        "mutant": "trim_quotes",
+        "exit": 1,
+        "failedTest": "wrapped false declarations require their exact inclusive span and every quoted physical line"
+      }
+    ]
+  },
+  "postRepairReplay": {
+    "resources": 94,
+    "comments": 39,
+    "deliveries": 25,
+    "failures": 0,
+    "outputSha256": "2efe3c84481e929a4e213a3111e5da251b0995eadb56b0f28ac9d8df9f5d64cf",
+    "receiptSha256": "85f80777ab519995374d2a6898d7255c2ff4ecd4cd018dfef4148d9bf3889181"
+  },
+  "rawSha256": {
+    "focus.log": "be6045ec87fed82b31aac09a59857fd99025b9e64987db3af2aa1d424fcfbfd9",
+    "python-tests.log": "e73c3805f810fdcf3d0167ced7085c48306c9482a952ffb710551d230cdb3e51",
+    "red.jsonl": "ecf8fc1978060346594c689cc7ec02d91dd7573080e1d59ced1b7a860cd724f0",
+    "green.jsonl": "ead05881e2012d1e32388737a92de163666270b87d634e0b00b002f49a162465",
+    "line_only.log": "9e8fcfd6506c676de0e97228769b16f5d77f9e3942a2472d1dd38c6bbcf3215a",
+    "start_only.log": "2f7f52fc696cc17cd3c04723d1927412df0eb619912f2f739aecc265af6f2fa6",
+    "trim_quotes.log": "f34a5c4d8883c9de3afe030ed78f3b5dc69220915442b9a3b168102f00f75327"
+  }
+}

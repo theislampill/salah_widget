@@ -67,10 +67,12 @@
   "tests/r0024-response-zone.test.cjs",
   "tests/r0024-weather.test.cjs",
   "tests/r0028-closure-index.test.cjs",
-  "tests/r0030-reset-authority-mutations.test.cjs",
-  "tests/r0030-reset-authority.test.cjs",
+  "tests/r0028-date-fault-guards.test.cjs",
+  "tests/r0028-g12-campaign.test.cjs",
   "tests/r002b-pages-payload.test.cjs",
   "tests/r002f-resume-prayer.test.cjs",
+  "tests/r0030-reset-authority-mutations.test.cjs",
+  "tests/r0030-reset-authority.test.cjs",
   "tests/r0033-isolation-wiring.test.cjs",
   "tests/r0033-isolation.test.cjs",
   "tests/r0033-lunar-surface-gate.test.cjs",
@@ -826,7 +828,10 @@
     "moon/tests/r0036-observe.test.cjs",
     "moon/tests/worker-pump.test.cjs",
     "index.html",
-    "config.js"
+    "config.js",
+    "docs/real-sky/evidence/r0021-terminal-20261018/r114/RESULT.json",
+    "docs/real-sky/evidence/r0021-terminal-20261018/r114/reference16384-projection0.bin.gz",
+    "docs/real-sky/evidence/r0021-terminal-20261018/r114/reference16384-projection1.bin.gz"
    ],
    "timeout": 600
   },
@@ -1552,6 +1557,43 @@
    "scientificInventory": "tests/scientific-inventory.json"
   },
   {
+   "name": "real-sky-r0022-aureole-diagnostic",
+   "argv": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "tests/real-sky/r0022-aureole-diagnostic.test.mjs"
+   ],
+   "protocol": "auto",
+   "covers": [
+    "tests/real-sky/r0022-aureole-diagnostic.test.mjs"
+   ],
+   "inputs": [
+    "tests/real-sky/r0022-aureole-diagnostic.test.mjs",
+    "tools/qa/r0022_lunar_aureole.mjs",
+    "tests/regression-population.json",
+    "IMPLICIT_STATES.md",
+    "docs/real-sky/LUNAR_AUREOLE_FINDING.md",
+    "src/native/index.html",
+    "real-sky/native-contract.mjs",
+    "real-sky/native-host-hooks.js",
+    "real-sky/native-encoding.mjs",
+    "real-sky/native-engine.mjs",
+    "real-sky/native-preview.mjs",
+    "real-sky/native-host.mjs",
+    "real-sky/core/integration/resilient-sky-bridge.mjs",
+    "real-sky/core/src/diffuse-assets.mjs",
+    "real-sky/core/src/diffuse-manifest-pin.mjs",
+    "real-sky/core/src/physical-sky-renderer.mjs",
+    "real-sky/core/src/projection.mjs",
+    "real-sky/core/src/scene.mjs",
+    "real-sky/core/src/sky-state.mjs",
+    "vendor/real-sky/data/bright-stars.json",
+    "vendor/real-sky/data/registered-starlight/runtime-manifest.json",
+    "vendor/real-sky/data/registered-starlight/V-nside128.json"
+   ]
+  },
+  {
    "name": "real-sky-r0034-a1-aureole-lattice",
    "argv": [
     "node",
@@ -1885,6 +1927,10 @@
   {
    "path": "tests/r0033-fake-playwright.cjs",
    "reason": "imported fake of the Playwright surface used by the R0033 isolation module and recipes (records call order, replays synthetic requests through the installed routes); harness of tests/r0033-isolation-wiring.test.cjs, not an instrument"
+  },
+  {
+   "path": "tools/qa/test_r0028_closure_readback.py",
+   "reason": "readback controls imported by unittest discovery in tests/r0028-closure-index.test.cjs"
   }
  ],
  "exclusions": [
@@ -1987,16 +2033,20 @@
   },
   {
    "path": "tools/qa/r0028_g12b_native.cjs",
-   "reason": "native browser observation (Playwright Chromium/Firefox/WebKit, loopback-served tree, prayer fixture, every other request aborted, frozen clock); not a headless unit instrument",
+   "reason": "native G-12 observation in Playwright Chromium/Firefox/WebKit; exact reviewed Git bytes, fixed clock, routed prayer fixture and pre-navigation loopback isolation; browser evidence, not a headless unit instrument",
    "owner": "R0028",
    "recipe": {
     "argv": [
      "node",
      "tools/qa/r0028_g12b_native.cjs",
-     "<tree root>",
-     "<directory containing the playwright package>"
+     "--commit",
+     "<full reviewed SHA>",
+     "--playwright",
+     "<installed package directory>",
+     "--out",
+     "<fresh directory>"
     ],
-    "protocol": "JSON on stdout: per-engine qaState().wxTruth and data-fx; summary in docs/state-contracts/evidence/R0028/g12b-native.json"
+    "protocol": "report.json maps exact source/engine/attempt to C06/C07; logs and action traces are hashed. Default three wet cells stop on first non-pass; --diagnose attempts all six wet/dry controls. --resume <prior directory> --cell <engine-wet|engine-dry> creates a new evidence set; timeout is NOT RUN. See docs/state-contracts/R0028-g12-windows.md."
    }
   },
   {
@@ -2173,7 +2223,7 @@
      "--playwright",
      "<playwright package>"
     ],
-    "protocol": "one JSON line per healthy scene / motion cell / fault cell on stdout and <out>/report.json (R2C-13/R2C-14; docs/state-contracts/R002C.md \u00a75)"
+    "protocol": "one JSON line per healthy scene / motion cell / fault cell on stdout and <out>/report.json (R2C-13/R2C-14; docs/state-contracts/R002C.md §5)"
    }
   },
   {
@@ -2208,7 +2258,7 @@
      "<tree>",
      "1800"
     ],
-    "protocol": "one JSON summary line of per-stage entry offsets (docs/state-contracts/R002C.md \u00a73a)"
+    "protocol": "one JSON summary line of per-stage entry offsets (docs/state-contracts/R002C.md §3a)"
    }
   },
   {
@@ -2270,7 +2320,7 @@
      "--playwright",
      "<playwright package>"
     ],
-    "protocol": "one JSON line per engine/pair cell and a final summary line {decision: DEFECT ESTABLISHED | NO DEFECT ESTABLISHED | INCOMPLETE}; <out>/report.json and .cn crops; exit 3 when INCOMPLETE (docs/state-contracts/R002E.md \u00a72)"
+    "protocol": "one JSON line per engine/pair cell and a final summary line {decision: DEFECT ESTABLISHED | NO DEFECT ESTABLISHED | INCOMPLETE}; <out>/report.json and .cn crops; exit 3 when INCOMPLETE (docs/state-contracts/R002E.md §2)"
    }
   },
   {

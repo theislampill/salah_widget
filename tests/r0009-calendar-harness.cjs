@@ -60,6 +60,7 @@ function session({sourcePath=path.join(ROOT,'index.html'),source,format='YYYY-MM
     // Record actual consumer effects before that instrument; retain its cost separately.
     const consumerEffects={...effects};
     const qa=vm.runInContext('window.qaState()',context);
+    assert.equal(JSON.stringify(qa.renderFaults),'{}','Calendar render must finish without a contained stage fault');
     return {ce:node('#ce').textContent,ah:node('#ah').textContent,ceHtml:node('#ce').innerHTML,ahHtml:node('#ah').innerHTML,
       title:node('#ah').getAttribute('title')||node('#ah').title||'',prayerStale:qa.cache.prayerStale,dateTruth:qa.dateTruth||null,
       ceButtonLabel:node('#ceDateButton')?.getAttribute('aria-label')||'',ahButtonLabel:node('#ahDateButton')?.getAttribute('aria-label')||'',
