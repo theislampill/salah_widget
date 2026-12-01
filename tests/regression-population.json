@@ -2297,6 +2297,28 @@
     ],
     "protocol": "twilight-spectral-fallback/1 compact signed summaries; exit 0 means measurement completed, not browser or product PASS"
    }
+  },
+  {
+   "path": "tools/qa/capture_twilight_chroma.cjs",
+   "reason": "Owner-machine Playwright acquisition with real workers/timers and explicit synthetic clock/weather/timetable; not executed here and not a product qualification verdict.",
+   "owner": "twilight-chroma-seam-20261130 draft (proposed R0034 amendment, unfiled)",
+   "recipe": {
+    "argv": [
+     "node",
+     "tools/qa/capture_twilight_chroma.cjs",
+     "--root",
+     "<candidate tree>",
+     "--baseline",
+     "<004339e4 tree>",
+     "--out",
+     "<fresh dir>",
+     "--engines",
+     "chromium,firefox,webkit",
+     "--lanes",
+     "still"
+    ],
+    "protocol": "record.json, raw/card/crop PNGs, video and request ledger; ACQUIRED means acquisition invariants only, not TC or visual PASS; exit 0 all acquired, 2 incomplete, 1 setup error"
+   }
   }
  ]
 }
