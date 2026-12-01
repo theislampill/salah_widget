@@ -14,7 +14,7 @@ const cases = [
   ['m5 fallback silently reported as monotonic', '?"monotonic":"wall-fallback"; }', '?"monotonic":"monotonic"; }', m => S.fallbackHost(m)],
   ['substitute simulated time', 'const now=Date.now(), elapsed=_RAFNOW();\n  if(retryGate("weather"', 'const now=Date.now(), elapsed=simNow();\n  if(retryGate("weather"', m => S.weatherRollback(m)],
   ['accept negative receipt shortcut', 'selectedWeather(now)&&weatherTrack&&now-lastWxAt<_WX_CURRENT_TTL', 'weather&&weatherTrack&&now-lastWxAt<_WX_CURRENT_TTL', m => S.weatherRollback(m, 5 * 60000)],
-  ['old finally clears successor', 'finally{ finishAttempt(op,a); if(finishRequest(op)) wxBusy=false; }', 'finally{ finishAttempt(op,a); finishRequest(op); wxBusy=false; }', m => S.supersededFinally(m)],
+  ['old finally clears successor', 'finishAttempt(op,a); if(finishRequest(op)) wxBusy=false;', 'finishAttempt(op,a); finishRequest(op); wxBusy=false;', m => S.supersededFinally(m)],
   ['retry every frame', '_wxRetry.weather={startedAt:elapsed,clock:retryClockDomain()};', '_wxRetry.weather=null;', m => S.forwardNoStorm(m)],
   ['negative control: relax freshness to mask the stranded retry', 'sourceAge>=0&&sourceAge<=_WX_CURRENT_TTL&&receiptAge>=0&&receiptAge<=_WX_CURRENT_TTL', 'sourceAge<=_WX_CURRENT_TTL&&receiptAge<=_WX_CURRENT_TTL', m => S.weatherRollback(m)],
 ];

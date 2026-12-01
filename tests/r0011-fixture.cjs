@@ -32,6 +32,8 @@ function widget(options={}) {
     QA:false, buildStars:()=>calls.stars++, buildWeather:()=>calls.buildWeather++,renderMoon:()=>{},
     startWeather:()=>calls.weather++,fetchWeather:()=>calls.weatherFetch++,fetchRadar:()=>calls.radarFetch++,
     // Explicit UI/condition boundary doubles; storage and config remain actual source.
+    runRenderStage(_stage,operation){try{operation();return true;}catch(e){return false;}},
+    publishWeatherFacts(){},weatherPublicationSummary(){return null;},
     withdrawPrayerPresentation(){}, weatherDecision:()=>({record:null}), weatherHeader:()=>({}), paintWeatherHeader(){},
     loadPrayerData:()=>queue("prayer",{}),startRenderLoop:()=>calls.loop++,
     render:()=>calls.render++,showError:msg=>calls.errors.push(msg)

@@ -64,7 +64,8 @@ const sourceProfiles={actual:{scriptCount:actualScripts.length,firstPaint:!!firs
     // R0033 Moon recovery/light gate merged with main 8990c36d (R0031): previous parent 83b9b5df/78c3ae8a (R0031, structural 08800e5a, retained).
     // R0036 diagnostic purity on main a196351b at 26e79798 (merged with main 47608f15 at 00f65298): previous parent 0329221a/3615841c (R0033, structural e0acbaae, retained).
     // Historical R0036 parent at 26e797983fbfda080307dc1fda336e9ad2fac560: c2c827c7e5d4d203a757483de1b8d3e01c8d31984a20b8ad9d06e5a799d5ae12.
-    parentCommit:'candidate',parentSha256:indexSha256,
+    // R002F-A2 independent facts: rebound generated parent; transport shells and historical pins retained.
+    parentCommit:'candidate',parentSha256:'7e11eb49e067c9f4ae4364ebf688b83a1986ccf06734cbe1d3478874fb038f81',
     transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.'}};
 async function setup(mode="healthy",options={}){
   let sourceCalls=0,realStorageCalls=0;const errorEl={};

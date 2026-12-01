@@ -52,7 +52,11 @@ test('control: explicit advancing forecast retains its marked preview positive',
 });
 
 test('R0024 A qualified synthetic present wet reaches actual rain with model dry disagreement',async()=>{
-  const f=policyFixture({hash:'timeScale=1',payload:healthy({weather_code:0,precipitation:0})}); await f.fetchWeather();
+  // The preview selects its hourly track. Keep the model dry in both current and hourly lanes.
+  const payload=healthy({weather_code:0,precipitation:0});
+  payload.hourly.weather_code=[0,0];
+  payload.hourly.precipitation=[0,0];
+  const f=policyFixture({hash:'timeScale=1',payload}); await f.fetchWeather();
   const missing=present(f);
   assert.equal(f.consume(missing).ok,true,'category observation remains admissible without a quantity');
   assert.equal(f.view().qa.wxTruth.activePrecip,false,'R0040 categorically wet is not quantitative evidence');

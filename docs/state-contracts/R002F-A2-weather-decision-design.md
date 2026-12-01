@@ -1,10 +1,10 @@
-# R002F-A2 — one weather-facts decision (draft)
+# R002F-A2 — one weather-facts decision
 
-**Status:** design and executable investigation; no production implementation, visual approval, R002F acceptance, or closure. The owner requested this analysis and a draft PR on `pro/r002f-a2-weather-decision-20261130`, with no issue comments or writes to main. This proposal leaves the activation choice open for the owner. It recommends independent factual publication with the existing particle-specific permissions.
+**Production candidate, PR 175.** The owner selected independent rain/snow activation on 2026-11-30. The candidate on `pro/r002f-a2-weather-decision-20261130` integrates that rule. Independent review, owner viewing and a merge decision remain pending. The source inventory and baseline traces below describe pinned main. The two-policy model and its counts preserve the investigation that informed the choice. [Candidate contract](R002F.md#10-r002f-a2-immediate-weather-facts) · [Owner's three-engine recipe](R002F-A2-weather-browser-recipe.md)
 
 **Source:** `main` at `004339e4741a4478c49dc963489f4ad50f3cf20d`, tree `8f86fb543152de9912ad1c0c92b39ca154dd4b4b`. The issue **body** of [R002F / #96](https://github.com/theislampill/salah_widget/issues/96) was read; no comment history or private fix branch was used. Source references below are to that commit, not to the historical line numbers embedded in the issue/registry. `S` means `src/native/index.html`; `G` means generated `index.html`. Generated runtime blob: `bac8ad890f9b6fe3150e01c97ddfc864d029760c`; SHA-256 `9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61`.
 
-## 1. Finding and scope
+## 1. Baseline finding and scope
 
 The existing `weatherDecision` already reconciles much of the evidence. The defect is that a decision is not the sole owner of all immediate publication. `paint` writes related facts in a sequence that is interspersed with optional work. Other entrances recalculate eligibility at different instants. Successful writes, cloud authority, whole-theme success, last-header receipt and the frame scheduling markers have different meanings. An exception can commit a prefix; an unchanged cloud receipt can then prevent repair; a consumed second/dirty marker can postpone another full render.
 
@@ -105,18 +105,18 @@ Only semantic boundary/version changes cause a repeat; ordinary advancement with
 
 The Node model proves state at script-controlled boundaries. It cannot prove compositor behavior while JavaScript is blocked, pixel-level fades, accessibility event timing, or correctness under arbitrary simultaneous failure of all write/withdraw paths. Those require native qualification and, for unbounded main-thread blockage, a separate claim about what the platform can guarantee. This draft does not add timers or a general clock manager to disguise that limit.
 
-## 4. The activation decision
+## 4. Policies compared before the owner decision
 
 | Policy | Same Snow and its own valid inputs; early vs late optional fault | What the user sees / trade-off | Required deterministic rule |
 |---|---|---|---|
-| **Independent particle publication — recommended** | On/on, subject to the same existing Snow and origin gates | Current Snow label and falling Snow can remain truthful while an unrelated halo/accent update fails. A genuinely missing particle input can still withhold particles. This avoids making an artwork fault look like Snow stopped | Selected authority + particle-specific amount/type, valid scene/timetable/origin, applicable light/motion/geometry rules. No dependency on success of unrelated paints |
+| **Independent particle publication — selected** | On/on, subject to the same existing Snow and origin gates | Current Snow label and falling Snow can remain truthful while an unrelated halo/accent update fails. A genuinely missing particle input can still withhold particles. This avoids making an artwork fault look like Snow stopped | Selected authority + particle-specific amount/type, valid scene/timetable/origin, applicable light/motion/geometry rules. No dependency on success of unrelated paints |
 | **Whole atmosphere completion** | Off/off | Current Snow label, no particles for the failed attempt. Simple conservative composition rule, but a persistent corona failure can prevent Snow indefinitely; unrelated software faults can make precipitation disappear/reappear | Explicit completion for this exact scene/input snapshot; final fail-off dominates all earlier prefixes and runs before lightning. Next successful eligible completion restores particles |
 
 Both policies must publish the header and accessible information independently. Neither may retain expired particles, borrow a completion from another scene, infer authority from `--rain-op`, or use whether a particular statement happened to execute as the rule.
 
-The physically required coupling is to precipitation's own source, type/quantity, movement, light where applicable, and permitted cloud-origin/scene relationship. Lunar corona, colour accents, debug text and unrelated sky publication have no physical authority over whether admitted Snow exists. Preserving coherent atmosphere is a real visual objective; requiring **every** optional paint to succeed is a software composition policy, not a weather fact. The smallest deterministic factual rule is independent activation with explicit narrow readiness. The whole-theme choice is also implementable if the owner prefers its conservative failure appearance.
+The physically required coupling is to precipitation's own source, type/quantity, movement, light where applicable, and permitted cloud-origin/scene relationship. Lunar corona, colour accents, debug text and unrelated sky publication have no physical authority over whether admitted Snow exists. Preserving coherent atmosphere is a real visual objective; requiring **every** optional paint to succeed is a software composition policy, not a weather fact. The smallest deterministic factual rule is independent activation with explicit narrow readiness. The executable model retains whole-atmosphere completion as the comparison case.
 
-No new stricter cloud-density rule, Snow daylight suppression, Snow reduced-motion rule, sky redraw or cloud redesign is silently included. Cloud-input receipt versus completed raster/masks remains a critical integration check whichever policy is chosen.
+No new stricter cloud-density rule, Snow daylight suppression, Snow reduced-motion rule, sky redraw or cloud redesign is silently included. Cloud-input receipt versus completed raster/masks is an integration check for the selected independent policy.
 
 ## 5. Executable model, generated plan and verification
 
@@ -174,11 +174,11 @@ The existing prayer model already shares one accepted UTC across current/next se
 
 These prayer probes used source extraction/VM boundaries and identify engineering candidates, not qualification or scope expansion. Frozen V1 is separately documented in ISM-V1 and was not changed or requalified.
 
-## 7. Small integration plan after the owner's activation choice
+## 7. Integration plan recorded during the investigation
 
 1. Extract the existing evidence and label rules into the pure projection with explicit inputs. Add healthy output comparisons against the current implementation, covering live/preview/fixture, missing/zero/positive amount, source/receipt asymmetry and target reset. Preserve exact formatting and permission fences.
 2. Install one factual publisher and actual per-sink readback/pending, with independent exception handling and a proven safety path. Remove duplicate authoritative writes from optional paint. Preserve settings accessibility and the shared appearance owner; avoid a new timer.
 3. Wire every opportunity, including invalid-clock/zone and resume, plus the final fence after optional work. Validate TTL crossing at early, mid and final work; source/clock version changes rederive the whole batch. Wire the chosen explicit activation policy and origin-currentness contract.
 4. Turn the retained actual-source counterexamples into candidate conformance checks without deleting their baseline characterization. Run the focused native daylight/twilight/night, Rain/Snow, no-timetable, hide/resume and fault/recovery observations; compare actual pixels and accessible facts. Run registered regression and builder gates on the final product tree if production code changes. Seek owner visual/merge decisions only on that concrete candidate.
 
-The present draft ends before step 1 changes product behavior. It supplies the proposed rule, both policy consequences and executable discrimination needed to choose it.
+The initial design investigation ended at this plan. The production candidate follows the owner’s independent activation rule. Candidate test results and visual judgments must identify the built revision and use the production publisher. The model counts in §5 describe the separate model experiment.

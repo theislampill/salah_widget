@@ -271,11 +271,13 @@ html.webfonts body{
 .c[data-fx=fog]      .veil{opacity:.5}
 .c[data-fx=snow]     .veil{opacity:.34}
 .c[data-fx=fog]      .fog{opacity:.62}
-.c[data-precip=on][data-fx=rain] .drop,.c[data-precip=on][data-fx=thunder] .drop{display:block}
-.c[data-precip=on][data-fx=drizzle] .drop:nth-child(3n+1){display:block}
-.c[data-precip=on][data-fx=snow] .flake{display:block}
-.c[data-fx=thunder][data-lightning=on] .flash{animation:flash 19s linear infinite}
-.c[data-fx=thunder][data-lightning=on] .bolt{animation:flash 23s linear infinite -4s}
+.c[data-precip=on][data-precip-type=rain] .drop,.c[data-precip=on][data-precip-type=thunder] .drop{display:block}
+.c[data-precip=on][data-precip-type=drizzle] .drop:nth-child(3n+1){display:block}
+.c[data-precip=on][data-precip-type=snow] .flake{display:block}
+.c[data-lightning=on] .flash{animation:flash 19s linear infinite}
+.c[data-lightning=on] .bolt{animation:flash 23s linear infinite -4s}
+
+.c[data-weather-effects-suppressed=true] .wfx .drop,.c[data-weather-effects-suppressed=true] .wfx .flake,.c[data-weather-effects-suppressed=true] .wfx .flash,.c[data-weather-effects-suppressed=true] .wfx .bolt{display:none!important}
 
 /* header — LIQUID-GLASS BELT (corrected geometry): NOT one full-width pill. Two CONTENT-FIT frosted straps
    (location-left, temperature-right), each sized to its text + symmetric VISIBLE padding, flanking a circular
@@ -5765,15 +5767,15 @@ function epochForTzTime(y,mo,d,h,mi,zone=tz){
   const ms=entry[0], p=projectInZone(profile.formatter,ms);
   return p && p.y===y && p.mo===mo && p.d===d && p.h===h && p.mi===mi && p.s===0 ? ms : NaN;
 }
-function initSim(){
-  const now=Date.now(); let base=now;
+function initSim(now=Date.now(),elapsed=null){
+  let base=now;
   if(SIM.time!=null){
     let real=null; try{ real=projectInZone(zoneFormatter(tz),now); }catch(e){}
     const t=String(SIM.time).split(":");
     base=real ? epochForTzTime(real.y,real.mo,real.d,((+t[0]%24)+24)%24,(+t[1]||0),tz) : NaN;
   }
   if(!Number.isFinite(base)){ _simBase=null; _simValid=false; _simInvalidTz=tz; return false; }
-  _simBase=base; _rafT0=_RAFNOW(); _simTz=tz; _simValid=true; _simInvalidTz=null;
+  _simBase=base; _rafT0=elapsed===null?_RAFNOW():elapsed; _simTz=tz; _simValid=true; _simInvalidTz=null;
   return true;
 }
 // re-anchor a FRAGMENT when the timezone settles (it loads from the location AFTER boot — only changes once,
@@ -6248,11 +6250,11 @@ function admitWeatherTrack(h,ctx,meta){
   }
   return T;
 }
-function weatherEligibility(w,now=Date.now()){
+function weatherEligibility(w,now=Date.now(),target=currentWeatherTarget()){
   const sourceAge=w&&wxNumber(w.currentValidAt)!=null?now-w.currentValidAt:null;
   const receiptAge=w&&wxNumber(w.retrievedAt)!=null?now-w.retrievedAt:null;
   const interval=w&&wxNumber(w.currentIntervalSec);
-  const targetMatches=!w||!w.target||weatherTargetSame(w.target,currentWeatherTarget());
+  const targetMatches=!w||!w.target||weatherTargetSame(w.target,target);
   const eligible=!!(w&&targetMatches&&_WX_CODES.has(w.code)&&interval!=null&&interval>0&&sourceAge!=null&&receiptAge!=null&&
     sourceAge>=0&&sourceAge<=_WX_CURRENT_TTL&&receiptAge>=0&&receiptAge<=_WX_CURRENT_TTL);
   return {eligible,sourceAgeMs:sourceAge,receiptAgeMs:receiptAge,
@@ -6267,26 +6269,26 @@ function selectedWeather(now=Date.now(),record=weather){
 }
 // A target describes the configured site or the actual device fix. Storage/save time never renews a fix.
 // Copy only the R0023 primitives: no retained mutable CONFIG/evidence reference and no inferred IP radius.
-function captureWeatherTarget(generation,la,lo){
+function captureWeatherTarget(generation,la,lo,now=Date.now()){
   const e=CONFIG&&CONFIG.locationEvidence||{}, bounds=e.bounds;
   const b=bounds&&[bounds.south,bounds.north,bounds.west,bounds.east].every(v=>wxNumber(v)!=null)&&
     bounds.south>=-90&&bounds.north<=90&&bounds.south<=bounds.north&&bounds.west>=-180&&bounds.east<=180&&bounds.west<=bounds.east?
     {south:bounds.south,north:bounds.north,west:bounds.west,east:bounds.east}:null;
   return {generation,lat:la,lon:lo,intent:["fixed-site","device-position","coarse-area","unknown"].includes(e.intent)?e.intent:"unknown",
     source:["hash","manual","place","browser-geolocation","coarse-ip","legacy","unknown"].includes(e.source)?e.source:"unknown",
-    accuracyM:wxNumber(e.accuracyM,0),acquiredAt:wxNumber(e.acquiredAt,Number.MIN_VALUE,Date.now()),
+    accuracyM:wxNumber(e.accuracyM,0),acquiredAt:wxNumber(e.acquiredAt,Number.MIN_VALUE,now),
     provider:typeof e.provider==="string"?e.provider:null,area:typeof e.area==="string"?e.area:null,bounds:b};
 }
 function weatherTargetSame(a,b){ return !!(a&&b&&a.generation===b.generation&&a.lat===b.lat&&a.lon===b.lon); }
 let _wxTargetCache=null;
-function currentWeatherTarget(){
+function currentWeatherTarget(now){
   const generation=typeof _runtimeGeneration==="number"?_runtimeGeneration:null, evidence=CONFIG&&CONFIG.locationEvidence;
   if(!_wxTargetCache||_wxTargetCache.config!==CONFIG||_wxTargetCache.evidence!==evidence||
     _wxTargetCache.target.generation!==generation||_wxTargetCache.target.lat!==lat||_wxTargetCache.target.lon!==lon)
-    _wxTargetCache={config:CONFIG,evidence,target:captureWeatherTarget(generation,lat,lon)};
+    _wxTargetCache={config:CONFIG,evidence,target:captureWeatherTarget(generation,lat,lon,now)};
   return _wxTargetCache.target;
 }
-function loadWx(){
+function loadWx(publish=true){
   try{
     const j=JSON.parse(localStorage.getItem(wxKey())), now=Date.now(), receipt=j&&wxNumber(j.ts);
     if(receipt==null||now-receipt<0||now-receipt>=_WX_CACHE_RETENTION) return;
@@ -6294,6 +6296,7 @@ function loadWx(){
     const w=admitWeatherRecord(j.w,{units,zone:tz,retrievedAt:receipt},true);
     if(w){ weather=w; if(weatherEligibility(w,now).eligible) lastWxAt=receipt; }
   }catch(e){}                                    // cache misses preserve bytes and never prevent a fetch
+  finally{if(publish)runRenderStage("weather-facts",()=>publishWeatherFacts("weather-cache"));}
 }
 const _WX_BODY_WAIT=10000, _RADAR_BODY_WAIT=10000, _RADAR_IMAGE_WAIT=10000;
 const _wxRequests={weather:null,radar:null};                  // last small attempt result; never a freshness/coverage grant
@@ -6387,17 +6390,17 @@ async function fetchWeather(renewal=null){            // renewal: only renewWeat
     const adoptedTrack=!!track&&attemptEligible(op,a);
     wxAdmission(op,a,adoptedCurrent?"admitted":miss?"early-renewal-miss":current?"retained-current":adoptedTrack?"admitted-track":"no-admissible-record",{current:adoptedCurrent,track:adoptedTrack});
   }catch(e){ wxAdmission(op,a,"admission-error"); }
-  finally{ finishAttempt(op,a); if(finishRequest(op)) wxBusy=false; }
+  finally{ finishAttempt(op,a); if(finishRequest(op)) wxBusy=false; runRenderStage("weather-facts",()=>publishWeatherFacts("weather-acceptance")); }
 }
 // RainViewer tiles retain mosaic provenance and UNIT-LESS pixel diagnostics only. Alpha/density is not rainfall,
 // reflectivity, on-site precipitation or lightning evidence. Until a qualified decoder exists its gate contribution
 // is unavailable. Source/frame age and download age remain separate even when the same mosaic is downloaded again.
 let weatherRadar=null, lastRadarAt=0, radarBusy=false;
 const _RADAR_Z=6, _RADAR_TTL=20*60*1000, _RADAR_REFRESH=10*60*1000;
-function radarEvidence(now=Date.now()){
+function radarEvidence(now=Date.now(),target=currentWeatherTarget()){
   const frameAge=weatherRadar&&wxNumber(weatherRadar.frameGeneratedAt)!=null?now-weatherRadar.frameGeneratedAt:null;
   const receiptAge=weatherRadar&&wxNumber(weatherRadar.retrievedAt)!=null?now-weatherRadar.retrievedAt:null;
-  const targetMatches=!weatherRadar||!weatherRadar.target||weatherTargetSame(weatherRadar.target,currentWeatherTarget());
+  const targetMatches=!weatherRadar||!weatherRadar.target||weatherTargetSame(weatherRadar.target,target);
   return {available:!!(SIM.wx==null&&targetMatches&&weatherRadar&&weatherRadar.sample&&frameAge!=null&&receiptAge!=null&&
     frameAge>=0&&frameAge<=_RADAR_TTL&&receiptAge>=0&&receiptAge<=_RADAR_TTL),frameAgeMs:frameAge,receiptAgeMs:receiptAge};
 }
@@ -6505,8 +6508,8 @@ async function acquireRadar(){                       // retained acquisition (te
 // unit-vectors so it wraps; weather_code is stepped — codes are categorical, not interpolable). Returns a
 // `weather`-shaped object, or null if there's no track. Clamps to the track's range (holds the endpoint); the
 // preview lane does not present a held endpoint (wxTrackRange/syncWeather below, R002F).
-function wxAt(ms){
-  const T=weatherTrack; if(!T||!T.ep||!T.ep.length||(T.target&&!weatherTargetSame(T.target,currentWeatherTarget()))) return null;
+function wxAt(ms,T=weatherTrack,target=currentWeatherTarget()){
+  if(!T||!T.ep||!T.ep.length||(T.target&&!weatherTargetSame(T.target,target))) return null;
   let i=0; while(i<T.ep.length-1 && T.ep[i+1]<=ms) i++;
   const i0=i, i1=Math.min(T.ep.length-1,i+1), span=(T.ep[i1]-T.ep[i0])||1, f=clamp((ms-T.ep[i0])/span);
   const lp=k=>{ const A=T[k]||[], a=A[i0], b=A[i1]; return a==null?(b==null?null:b):(b==null?a:a+(b-a)*f); };
@@ -6541,15 +6544,15 @@ function syncWeather(){
 }
 // Where an instant lies relative to the admitted hourly track: null (no usable track for this target), "before-first",
 // "inside" (first and last point inclusive) or "after-last". Pure.
-function wxTrackRange(ms){
-  const T=weatherTrack; if(!T||!T.ep||!T.ep.length||(T.target&&!weatherTargetSame(T.target,currentWeatherTarget()))) return null;
+function wxTrackRange(ms,T=weatherTrack,target=currentWeatherTarget()){
+  if(!T||!T.ep||!T.ep.length||(T.target&&!weatherTargetSame(T.target,target))) return null;
   return ms<T.ep[0]?"before-first":ms>T.ep[T.ep.length-1]?"after-last":"inside";
 }
 // normalise the current weather into 0..1 physical drivers (heat/cold/wind/humidity/cloud/haze)
-function wxDrivers(w=selectedWeather()){
+function wxDrivers(w=selectedWeather(),fallbackUnits=units){
   const r=(x,a,b)=>clamp((x-a)/(b-a));
   if(!w) return {heat:0,cold:0,wind:0,gust:0,windX:-0.7,humid:0,rh:0.5,cloud:0,haze:0};
-  const toC=v=> v==null?null : ((w.units||units)==="f"?(v-32)*5/9:v);
+  const toC=v=> v==null?null : ((w.units||fallbackUnits)==="f"?(v-32)*5/9:v);
   const feelsC=toC(w.feels!=null?w.feels:w.temp);
   const dewC=toC(w.dew);
   return {
@@ -6695,16 +6698,13 @@ function admittedRainRate(decision){
   if(!q) return null;
   return q.kind==="rate"?q.value:wxNumber(q.value*3600000/(q.to-q.from),0);
 }
-function weatherDecision(now=Date.now()){
-  const target=currentWeatherTarget(), current=selectedWeather(now), preview=SIM.wx!=null||ADVANCING||_clockPreview;
-  const synthetic=preview?weatherSynthetic:null, cache=_wxDecisionCache;
-  if(cache&&cache.target===target&&cache.current===current&&cache.track===weatherTrack&&cache.synthetic===synthetic&&cache.preview===preview&&now>=cache.at&&now<cache.until) return cache.decision;
-  const effectCode=gateWeatherCode(current?current.code:null,current,0),effectCategory=wxClass(effectCode),modelDowngrade=_wxDowngrade;
+function deriveWeatherEvidence(current,target,preview,synthetic,forecast,now){
+  const gated=weatherCodeDecision(current?current.code:null,current),effectCode=gated.code,effectCategory=wxClass(effectCode),modelDowngrade=gated.reason;
   const modelRain=!!current&&!synthetic&&isRainCategory(wxClass(current.code));
   const modelAmount=modelRain?wxNumber(current.precip,0):null;
   const categoryOnly=modelRain&&modelAmount==null, zero=modelRain&&modelAmount===0;
   const modelCode=current&&(!preview||categoryOnly||zero)?current.code:effectCode,modelCategory=wxClass(modelCode);
-  const forecast=weatherForecast(weatherTrack,target,now), lane=synthetic?"simulation-fixture":preview?"preview":"live";
+  const lane=synthetic?"simulation-fixture":preview?"preview":"live";
   const decision=reconcileWeatherEvidence({target,model:current,modelCategory,previewCategory:effectCategory,present:synthetic&&synthetic.ok?synthetic.evidence:null,
     presentRejection:synthetic&&!synthetic.ok?synthetic.reason:null,forecast,lane},now), permission=decision.permissions;
   // Condition presentation and direct-present evidence are different contracts.
@@ -6727,6 +6727,13 @@ function weatherDecision(now=Date.now()){
   decision.modelCode=modelCode; decision.modelDowngrade=categoryOnly||zero?"":modelDowngrade;
   decision.record=current;decision.observedPresent=false;
   decision.conditionState=!current&&!decision.present.available?"unavailable":lane==="live"?"model-estimated-"+wxClass(decision.renderCode):lane+"-"+wxClass(decision.renderCode);
+  return decision;
+}
+function weatherDecision(now=Date.now()){
+  const target=currentWeatherTarget(), current=selectedWeather(now), preview=SIM.wx!=null||ADVANCING||_clockPreview;
+  const synthetic=preview?weatherSynthetic:null, cache=_wxDecisionCache;
+  if(cache&&cache.target===target&&cache.current===current&&cache.track===weatherTrack&&cache.synthetic===synthetic&&cache.preview===preview&&now>=cache.at&&now<cache.until) return cache.decision;
+  const forecast=weatherForecast(weatherTrack,target,now),decision=deriveWeatherEvidence(current,target,preview,synthetic,forecast,now);
   const e=synthetic&&synthetic.ok?synthetic.evidence:null;
   const until=Math.min(current&&wxNumber(current.currentValidAt)!=null?current.currentValidAt+_WX_CURRENT_TTL+1:Infinity,
     current&&wxNumber(current.retrievedAt)!=null?current.retrievedAt+_WX_CURRENT_TTL+1:Infinity,e&&e.expiresAt>now?e.expiresAt:Infinity,
@@ -6736,9 +6743,7 @@ function weatherDecision(now=Date.now()){
 }
 // Information is downstream of one admitted decision: formatting cannot admit sources or grant effects.
 let _weatherInformationCache=null;
-function weatherInformation(decision,day){
-  const zone=tz, cache=_weatherInformationCache;
-  if(cache&&cache.decision===decision&&cache.day===day&&cache.zone===zone) return cache.value;
+function formatWeatherInformation(decision,day,zone){
   let formatter=null;
   try{ formatter=new Intl.DateTimeFormat("en-GB",{timeZone:zone,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}); }catch(e){}
   const instant=value=>{
@@ -6798,16 +6803,17 @@ function weatherInformation(decision,day){
       `${interval(forecast.validFrom,forecast.validUntil)}; ${quantity(forecast.amount)}; ${probabilityText}; ${forecast.resolution||"native/interpolated provenance unavailable"}`;
   }
   const value=Object.freeze({summary:[currentText,spatialText,horizonText,forecastText].join(". "),currentText,spatialText,horizonText,forecastText});
-  _weatherInformationCache={decision,day,zone,value};return value;
+  return value;
 }
-function describeWeatherInformation(element){
-  if(!element) return;
-  const tokens=(element.getAttribute("aria-describedby")||"").split(/\s+/).filter(Boolean);
-  if(!tokens.includes("weather-information")){tokens.push("weather-information");element.setAttribute("aria-describedby",tokens.join(" "));}
+function weatherInformation(decision,day){
+  const zone=tz,cache=_weatherInformationCache;
+  if(cache&&cache.decision===decision&&cache.day===day&&cache.zone===zone)return cache.value;
+  const value=formatWeatherInformation(decision,day,zone);
+  _weatherInformationCache={decision,day,zone,value};return value;
 }
 
 let _lastWeatherHeader=null;
-function weatherHeader(decision,day){
+function weatherHeader(decision,day,information=weatherInformation(decision,day)){
   const current=decision.record,description=wxInfo(decision.renderCode,day),available=!!current||decision.present.available;
   const isModel=decision.lane==="live"||decision.lane==="preview";
   const categoryOnly=!!current&&isModel&&decision.rainAmountState==="unavailable"&&isRainCategory(description.cond);
@@ -6816,20 +6822,366 @@ function weatherHeader(decision,day){
     {...description,label:amountUnavailableLabel+" — amount unavailable; not observed"}:decision.lane==="live"?
     {...description,label:description.label+" — Open-Meteo current model estimate; direct local observation unavailable (unobserved)"+(decision.modelDowngrade?"; quantitative effect decision: "+decision.modelDowngrade:"")}:
     {...description,label:decision.lane==="simulation-fixture"?"SIM "+decision.current+"; "+decision.permissions.reason:"SIM weather preview: "+description.label};
-  const information=weatherInformation(decision,day);
   return {...info,label:info.label+"; "+information.summary,information,temperature:current?.temp??null,code:available?decision.renderCode:null,rawCode:current?.code??null,
     generation:decision.target.generation,target:{lat:decision.target.lat,lon:decision.target.lon},
     sourceValidAt:current?.currentValidAt??null,retrievedAt:current?.retrievedAt??null,conditionState:decision.conditionState,observedPresent:decision.observedPresent};
 }
-function paintWeatherHeader(value){
-  // One synchronous commit from one admitted snapshot. Expiry/target withdrawal
-  // clears BOTH sinks even while prayer data is pending.
-  const wi=$("#wi"),wt=$("#wt");wi.textContent=value.icon;wi.title=value.label;wi.setAttribute("role","img");wi.setAttribute("aria-label",value.label);
-  wt.textContent=value.temperature!=null?`${value.temperature}°`:"";
-  const information=$("#weather-information");if(information)information.textContent=value.information?.summary||"";
-  describeWeatherInformation(wi);
-  if(_cfgMode==="local")describeWeatherInformation($(".buckle"));
-  _lastWeatherHeader={...value,paintedAt:Date.now()};
+// R002F-A2 (owner policy 2026-11-30): immediate facts have one pure decision.
+// Optional atmosphere painters retain artwork ownership; none supplies a factual success flag.
+function weatherFactCopy(value){
+  if(value===null||typeof value!=="object")return value;
+  const copy=Array.isArray(value)?value.map(weatherFactCopy):Object.fromEntries(Object.entries(value).map(([k,v])=>[k,weatherFactCopy(v)]));
+  return Object.freeze(copy);
+}
+function selectWeatherFactRecord(record,sample,target,overrides){
+  if(!sample.ready)return null;
+  if(overrides.explicit)return record&&(!record.target||weatherTargetSame(record.target,target))?record:null;
+  if(overrides.preview){
+    const track=overrides.forecastTrack,range=wxTrackRange(sample.sceneUtcMs,track,target);
+    if(range==="before-first"||range==="after-last")return null;
+    if(range==="inside")return wxAt(sample.sceneUtcMs,track,target);
+    return record&&!record.previewRange&&(!record.target||weatherTargetSame(record.target,target))?record:null;
+  }
+  return weatherEligibility(record,sample.realUtcMs,target).eligible?record:null;
+}
+function weatherFactOrigin(decision,sample,permissions,overrides){
+  const p=permissions.origin,d=p?.decision;
+  if(!p||p.state!=="eligible-published"||!d||decision.conditionState==="unavailable"||d.lane!==decision.lane||
+    !weatherTargetSame(d.target,decision.target)||p.scene===null||p.scene!==sample.sceneIdentity||p.mode!==permissions.mode)return false;
+  const evidence=d.present.evidence,other=decision.present.evidence;
+  if(evidence&&(JSON.stringify(evidence)!==JSON.stringify(other)||!weatherFixtureEligibility(evidence,decision.target,sample.realUtcMs).eligible))return false;
+  if(JSON.stringify(p.record)===JSON.stringify(decision.record))return !!(decision.record||
+    (JSON.stringify(evidence)===JSON.stringify(other)&&decision.present.available&&d.renderCode===decision.renderCode));
+  // Existing eligible A -> B handoff: it does not require a new optional paint of B.
+  return !!(permissions.timetable&&p.record&&decision.record&&
+    selectWeatherFactRecord(p.record,sample,decision.target,{...overrides,forecastTrack:null})&&decision.record);
+}
+function weatherFactEvidence(storedRecordOrNull,sample,permissions,overrides){
+  const target=permissions.target,preview=!!(overrides.explicit||overrides.preview);
+  const current=selectWeatherFactRecord(storedRecordOrNull,sample,target,overrides);
+  const admitted=sample.ready&&preview?overrides.synthetic:null;
+  // Supplemental envelopes have explicit read-only inputs and their existing leases.
+  // Formatting never lends them the current record's age or precipitation permission.
+  const synthetic=admitted?.ok?{...admitted,evidence:{...admitted.evidence,
+    spatial:overrides.nearby||{state:"unavailable",reason:"no qualified surrounding evidence"},approach:overrides.approach||null}}:admitted;
+  const forecast=sample.ready?weatherForecast(overrides.forecastTrack,target,sample.realUtcMs):null;
+  return deriveWeatherEvidence(current,target,preview,synthetic,forecast,sample.realUtcMs);
+}
+function weatherFactGates(evidence,sample,permissions,overrides){
+  const vp=evidence.visualPermissions,origin=weatherFactOrigin(evidence,sample,permissions,overrides);
+  const scene=sample.ready&&permissions.timetable&&sample.sceneIdentity!==null&&origin;
+  const profileCurrent=!permissions.profileOrigin||weatherFactOrigin(evidence,sample,{...permissions,origin:permissions.profileOrigin},overrides);
+  const particles=scene&&profileCurrent&&permissions.geometryReady!==false&&(!vp.rain||permissions.motionReady!==false);
+  return {origin,particles,lightning:scene&&vp.lightning};
+}
+// These categorical facts can expire or change while one publication is writing. A forecast
+// wind vector, sampled amount and opacity may evolve continuously within the same permission.
+function weatherFactBoundary(e,gates){
+  return [!!e.record,e.record?.code,e.record?.temp,e.record?.isDay,e.conditionState,e.modelCode,e.renderCode,e.appearanceCode,
+    e.current,e.rainAmountState,!!e.modelDowngrade,e.disagreement,e.present.available,e.present.reason,e.spatial.state,e.horizon.state,
+    e.forecast?.validFrom,e.forecast?.validUntil,e.visualPermissions.rain,e.visualPermissions.snow,e.visualPermissions.lightning,
+    gates.origin,gates.particles,gates.lightning];
+}
+function decideWeatherFacts(storedRecordOrNull,sample,permissions,overrides){
+  const evidence=weatherFactEvidence(storedRecordOrNull,sample,permissions,overrides),current=evidence.record,target=permissions.target;
+  const day=permissions.headerDay??(current?.isDay!==0);
+  const header=weatherHeader(evidence,day,formatWeatherInformation(evidence,day,sample.zone));
+  const gates=weatherFactGates(evidence,sample,permissions,overrides),vp=evidence.visualPermissions,scene=gates.particles;
+  const type=vp.snow?"snow":vp.rain?wxClass(evidence.appearanceCode):"none";
+  const quantity=evidence.present.evidence?.present.quantity;
+  const amount=(evidence.lane==="preview"||evidence.lane==="live")&&current?wxNumber(current.precip,0):quantity?.kind==="amount"?quantity.value:null;
+  const opacityAmount=vp.snow?amount:evidence.rainRateMmH==null?null:evidence.rainRateMmH/4;
+  const opacity=scene&&(vp.rain||vp.snow)?(opacityAmount==null?0.72:clamp(0.42+0.6*clamp((opacityAmount-0.1)/6))):0;
+  const drivers=wxDrivers(current,permissions.units),slant=scene?rainDisplacement(current,evidence.rainRateMmH,evidence.appearanceCode,permissions.azimuth):0;
+  const controls={
+    "data-precip-type":type,"--rain-slant":slant.toFixed(3)+"px",
+    "--rain-angle":(-Math.atan2(slant,142)*180/Math.PI).toFixed(3)+"deg",
+    "--snow-slant":(scene?drivers.windX*drivers.wind*300:0).toFixed(0)+"px",
+    "--rain-op":opacity.toFixed(3),"data-rain-light":scene&&permissions.solarElevation>=0?"day":"none",
+    "data-precip-motion":permissions.reducedMotion?"reduced":"full",
+    // Retain the existing permission flag and rain-only CSS light/motion gates.
+    // Snow's existing keyframes/motion rules are unchanged.
+    "data-precip":scene&&(vp.rain||vp.snow)?"on":"off",
+    "data-lightning":gates.lightning?"on":"off"
+  };
+  const columns=permissions.columns||[],width=columns.length,max=columns.reduce((a,b)=>Math.max(a,b),0);
+  const wet=type!=="none",masks=(permissions.particleLeft||[]).map(left=>!wet||!width||max<2?"":columns[Math.min(width-1,Math.max(0,(left/100*width)|0))]/max>0.16?"":"none");
+  const authority={target,scene:sample.sceneIdentity,mode:permissions.mode,zone:sample.zone,
+    sourceValidAt:current?.currentValidAt??null,retrievedAt:current?.retrievedAt??null,lane:evidence.lane,
+    present:evidence.present.evidence,forecast:evidence.forecast};
+  const payload={header,controls,masks,local:permissions.local,authority};
+  const visiblePrecipPermitted=controls["data-precip"]==="on"&&(type==="snow"||controls["data-rain-light"]==="day"&&!permissions.reducedMotion)&&
+    masks.some((v,i)=>v!=="none"&&permissions.particleKind?.[i]===(type==="snow"?"flake":"drop")&&
+      (type!=="drizzle"||permissions.particleIndex?.[i]%3===1));
+  return weatherFactCopy({...payload,evidence,boundary:weatherFactBoundary(evidence,gates),visiblePrecipPermitted,
+    reason:!sample.ready?"simulation time unavailable":!permissions.timetable?"prayer timetable unavailable":!gates.origin?"particle origin unavailable":"independent weather facts"});
+}
+function sampleWeatherFactClock(initialize){
+  const realUtcMs=Date.now(),elapsed=_RAFNOW(),zoneRelative=_anchorKind!=="control";
+  let sceneUtcMs=realUtcMs;
+  if(!FOLLOW_WALL_CLOCK){
+    if(initialize&&!(zoneRelative&&!_simValid&&_simInvalidTz===tz)&&(_simBase==null||zoneRelative&&_simTz!==tz))initSim(realUtcMs,elapsed);
+    sceneUtcMs=_simValid&&_simBase!=null?_simBase+(elapsed-_rafT0)*TIMESCALE:NaN;
+  }
+  return {realUtcMs,sceneUtcMs,elapsed,zone:tz,ready:Number.isFinite(sceneUtcMs),sceneIdentity:skySceneIdentity(sceneUtcMs)};
+}
+function weatherFactOwners(){
+  return [weather,weatherTrack,weatherSynthetic,weatherSynthetic?.evidence?.spatial,weatherSynthetic?.evidence?.approach,
+    _cloudPublication,_weatherParticleProfile,CONFIG,CONFIG?.locationEvidence,_runtimeGeneration,lat,lon,tz,_cacheTz,
+    SIM.wx,SIM.time,ADVANCING,_clockPreview,FOLLOW_WALL_CLOCK,_anchorKind,_simBase,_rafT0,_simTz,_simValid,_simInvalidTz,TIMESCALE,
+    today,tomorrow,_prayerRecordsGeneration,_cfgMode,units,_siteElevAt,siteElev];
+}
+function weatherSameFacts(a,b){return a.length===b.length&&a.every((v,i)=>Object.is(v,b[i]));}
+function weatherClockPermissions(sample,observation=null){
+  const {ready,sceneUtcMs}=sample;
+  let M=null;try{if(ready)M=model(sceneUtcMs);}catch(e){}
+  const cameraNumber=(name,fallback)=>q.has(name)?Number(q.get(name).trim()||NaN):fallback;
+  let solarElevation=NaN,physicalLight=false;try{if(M)solarElevation=sunMetrics(M).altDeg;}catch(e){}
+  // Use the existing physical-light calculation with this attempt's explicit UTC.
+  // Calling cloudLighting()/capture() here would resample time and could publish clouds.
+  try{if(ready&&window.SalahNativeCloudLighting&&usableWeatherCoordinates(lat,lon)){
+    const light=window.SalahNativeCloudLighting({utcMs:sceneUtcMs,lat,lon,heightM:siteElevation(),tz:_cacheTz,timeScale:TIMESCALE,units,lp:LPOLL,
+      camera:{azDeg:cameraNumber("skyAz",180),altDeg:cameraNumber("skyAlt",45),fovYDeg:cameraNumber("skyFov",90),rollDeg:cameraNumber("skyRoll",0)},allowEstimates:q.get("skyEstimates")!=="off"});
+    if(Number.isFinite(light?.sun?.altDeg)){solarElevation=light.sun.altDeg;physicalLight=true;}
+  }}catch(e){} // the existing timetable solar fallback remains available
+  let reducedMotion=false,motionReady=true;
+  try{reducedMotion=isMotionReduced();}catch(e){motionReady=false;}
+  if(observation){observation.model=M;observation.physicalLight=physicalLight;}
+  return {timetable:!!M,headerDay:M?isDayNow(M.nowMin):null,solarElevation,reducedMotion,motionReady,azimuth:cameraNumber("skyAz",180)};
+}
+function captureWeatherFactInputs(){
+  const sample=sampleWeatherFactClock(true),owners=weatherFactOwners(),record=weather,target=currentWeatherTarget(sample.realUtcMs);
+  const overrides={explicit:SIM.wx!=null,preview:ADVANCING||_clockPreview,synthetic:weatherSynthetic,forecastTrack:weatherTrack,
+    nearby:weatherSynthetic?.evidence?.spatial??null,approach:weatherSynthetic?.evidence?.approach??null};
+  const clockPermissions=weatherClockPermissions(sample);
+  let particles=[],children=[],geometryReady=true;
+  try{particles=[...document.querySelectorAll(".wfx .drop,.wfx .flake")];children=Array.from($("#wxfx")?.children||[]);}catch(e){geometryReady=false;}
+  const p=_cloudPublication,mode=cloudAuthorityMode(),profile=_weatherParticleProfile;
+  const permissions={...clockPermissions,target,units,local:_cfgMode==="local",geometryReady,mode,
+    origin:{state:p.receipt.state,decision:p.decision,record:p.record,scene:p.scene,mode:p.mode},
+    profileOrigin:profile?.origin??null,columns:profile?.columns||[],particleLeft:particles.map(d=>parseFloat(d.style.left)||50),
+    particleKind:particles.map(d=>String(d.className).split(/\s+/).includes("flake")?"flake":"drop"),particleIndex:particles.map(d=>children.indexOf(d)+1)};
+  return {record,sample,permissions,overrides,owners};
+}
+function weatherFactsFromInputs(input){return decideWeatherFacts(input.record,input.sample,input.permissions,input.overrides);}
+
+// Safety uses independent DOM operations. Native prototype methods bypass a failing instance setter;
+// retained methods provide graceful headless-adapter operation without pretending those adapters are browsers.
+const _weatherSafeNodes=new WeakMap();
+function weatherSafeNode(el){
+  let safe=_weatherSafeNodes.get(el);if(safe)return safe;
+  const node=typeof Node!=="undefined"?Object.getOwnPropertyDescriptor(Node.prototype,"textContent"):null;
+  const element=typeof Element!=="undefined"?Element.prototype:null;
+  const css=typeof CSSStyleDeclaration!=="undefined"?CSSStyleDeclaration.prototype:null;
+  safe={text:node?.set,get:element?.getAttribute||el.getAttribute,attr:element?.setAttribute||el.setAttribute,remove:element?.removeAttribute||el.removeAttribute,
+    replace:element?.replaceChildren||el.replaceChildren,style:css?.setProperty||el.style.setProperty,
+    unstyle:css?.removeProperty||el.style.removeProperty};_weatherSafeNodes.set(el,safe);return safe;
+}
+function weatherSafeAttribute(el,name,value){const safe=weatherSafeNode(el);if(value===null)safe.remove.call(el,name);else safe.attr.call(el,name,value);}
+function weatherSafeRead(el,name){return weatherSafeNode(el).get.call(el,name);}
+function weatherDescriptionValue(el,include){
+  let tokens=(weatherSafeNode(el).get.call(el,"aria-describedby")||"").split(/\s+/).filter(Boolean);
+  if(!include)tokens=tokens.filter(t=>t!=="weather-information");
+  else if(!tokens.includes("weather-information"))tokens.push("weather-information");
+  return tokens.length?tokens.join(" "):null;
+}
+function weatherDetachDescriptions(retained=null){
+  for(const selector of ["#wi",".buckle"]){const el=$(selector);if(el)weatherSafeAttribute(el,"aria-describedby",retained?retained[selector]:weatherDescriptionValue(el,false));}
+}
+function weatherSuppressText(el,description=false,retained=null){
+  const safe=weatherSafeNode(el);
+  // Visibility keeps the header geometry; detaching referenced descriptions is required in addition to hiding.
+  if(safe.text)safe.text.call(el,"");else safe.replace.call(el);
+  safe.style.call(el.style,"visibility","hidden","important");
+  weatherSafeAttribute(el,"aria-hidden","true");weatherSafeAttribute(el,"data-weather-text-suppressed","true");
+  if(description)weatherDetachDescriptions(retained);
+}
+function weatherRestoreText(el){
+  if(weatherSafeRead(el,"data-weather-text-suppressed")!=="true")return;
+  const safe=weatherSafeNode(el);safe.unstyle.call(el.style,"visibility");
+  weatherSafeAttribute(el,"aria-hidden",null);weatherSafeAttribute(el,"data-weather-text-suppressed",null);
+}
+function weatherSuppressEffects(){
+  const c=$(".c");weatherSafeAttribute(c,"data-weather-effects-suppressed","true");
+  // Both the independent reveal and the ordinary gates are closed. Never hide the shared cloud/sky wrapper.
+  weatherSafeAttribute(c,"data-precip","off");weatherSafeAttribute(c,"data-lightning","off");
+}
+function weatherFactSinks(facts){
+  const wi=$("#wi"),wt=$("#wt"),information=$("#weather-information"),buckle=$(".buckle"),c=$(".c");
+  const retained={"#wi":weatherDescriptionValue(wi,false),".buckle":buckle?weatherDescriptionValue(buckle,false):null};
+  const sinks=[],add=(id,value,read,write,suppress,group="header",hidden=()=>false)=>sinks.push({id,value,read,write,suppress,group,hidden});
+  const text=(id,el,value,description=false)=>{if(!el)return;add(id,value,()=>el.textContent,v=>{el.textContent=v;},()=>weatherSuppressText(el,description,retained),"header",()=>weatherSafeRead(el,"data-weather-text-suppressed")==="true");};
+  const attr=(id,el,key,value)=>{if(!el)return;add(id,value,()=>el.getAttribute(key),v=>v===null?el.removeAttribute(key):el.setAttribute(key,v),()=>weatherSafeAttribute(el,key,null));};
+  text("#wi.textContent",wi,facts.header.icon);text("#wt.textContent",wt,facts.header.temperature!=null?`${facts.header.temperature}°`:"");
+  add("#wi.title",facts.header.label,()=>wi.title,v=>{wi.title=v;},()=>weatherSafeAttribute(wi,"title",null));
+  attr("#wi.role",wi,"role","img");attr("#wi.aria-label",wi,"aria-label",facts.header.label);
+  text("#weather-information.textContent",information,facts.header.information.summary,true);
+  for(const [selector,el,include] of [["#wi",wi,true],[".buckle",buckle,facts.local]])if(el){
+    const value=weatherDescriptionValue(el,include);
+    add(selector+".aria-describedby",value,()=>el.getAttribute("aria-describedby"),
+      v=>{if(v===null)el.removeAttribute("aria-describedby");else el.setAttribute("aria-describedby",v);},
+      ()=>weatherSafeAttribute(el,"aria-describedby",retained[selector]));
+  }
+  for(const [key,value] of Object.entries(facts.controls)){
+    if(key.startsWith("--"))add(key,value,()=>c.style.getPropertyValue(key),v=>c.style.setProperty(key,v),weatherSuppressEffects,"controls");
+    else {const prop=key.slice(5).replace(/-([a-z])/g,(_,x)=>x.toUpperCase());
+      add(key,value,()=>c.dataset[prop],v=>{c.dataset[prop]=v;},weatherSuppressEffects,key==="data-precip"||key==="data-lightning"?"reveal":"controls");}
+  }
+  const particles=[...document.querySelectorAll(".wfx .drop,.wfx .flake")];
+  for(let i=0;i<facts.masks.length;i++){const el=particles[i];if(!el)continue;
+    add("particle-origin:"+i,facts.masks[i],()=>el.style.display||"",v=>{el.style.display=v;},weatherSuppressEffects,"controls");}
+  return sinks;
+}
+function weatherSinkMatches(sink){try{return sink.read()===sink.value&&!sink.hidden();}catch(e){return false;}}
+function weatherFactsReadback(facts){
+  const sinks=weatherFactSinks(facts),pending=sinks.filter(s=>!weatherSinkMatches(s)).map(s=>s.id),c=$(".c");
+  // Aggregate exposure uses independent native observations. A broken ordinary attribute/dataset
+  // getter remains pending on its own sink; it cannot abort other writers or this diagnostic.
+  const suppressed=weatherSafeRead(c,"data-weather-effects-suppressed")==="true";
+  if(suppressed)for(const id of ["data-precip","data-lightning"])if(facts.controls[id]==="on"&&!pending.includes(id))pending.push(id);
+  return {pending,complete:pending.length===0,precip:weatherSafeRead(c,"data-precip")==="on"&&!suppressed,lightning:weatherSafeRead(c,"data-lightning")==="on"&&!suppressed,
+    type:weatherSafeRead(c,"data-precip-type")||"none",suppressed,headerSuppressed:["#wi","#wt","#weather-information"].filter(s=>{const el=$(s);return el&&weatherSafeRead(el,"data-weather-text-suppressed")==="true";})};
+}
+let _weatherFactsPublication=null,_publishingWeatherFacts=false;
+function commitWeatherFacts(facts,sample,stage){
+  const sinks=weatherFactSinks(facts),c=$(".c"),errors=[];
+  const attempt=sink=>{
+    try{if(!weatherSinkMatches(sink))sink.write(sink.value);}catch(e){errors.push({sink:sink.id,message:String(e?.message||e)});}
+    // A setter that throws AFTER completing is acknowledged by readback, never by the exception alone.
+    let equal=false;try{equal=sink.read()===sink.value;}catch(e){errors.push({sink:sink.id,message:"readback: "+String(e?.message||e)});}
+    if(equal&&sink.id.endsWith(".textContent")){try{weatherRestoreText($(sink.id.slice(0,-12)));}catch(e){errors.push({sink:sink.id,message:String(e)});}}
+    if(!weatherSinkMatches(sink)){try{sink.suppress();}catch(e){errors.push({sink:sink.id,message:"suppression: "+String(e?.message||e)});}}
+  };
+  const controls=sinks.filter(s=>s.group==="controls"),reveal=sinks.filter(s=>s.group==="reveal");
+  if(controls.some(s=>!weatherSinkMatches(s))||reveal.some(s=>s.value==="off"&&!weatherSinkMatches(s))){
+    try{weatherSuppressEffects();}catch(e){errors.push({sink:"effect-suppression",message:String(e)});}
+  }
+  for(const sink of sinks.filter(s=>s.group==="header"))attempt(sink);
+  // An unavailable description is never kept reachable through either reference.
+  const information=sinks.find(s=>s.id==="#weather-information.textContent");
+  if(information&&!weatherSinkMatches(information))try{weatherDetachDescriptions();}catch(e){errors.push({sink:"description-suppression",message:String(e)});}
+  for(const sink of controls)attempt(sink);
+  const verified=controls.every(weatherSinkMatches);
+  if(verified){
+    try{weatherSafeAttribute(c,"data-weather-effects-suppressed",null);}catch(e){errors.push({sink:"effect-suppression",message:String(e)});}
+    for(const sink of reveal)attempt(sink); // enable LAST, after every dependent control and mask verifies
+  }else try{weatherSuppressEffects();}catch(e){errors.push({sink:"effect-suppression",message:String(e)});}
+  return {stage,sample,decision:facts,...weatherFactsReadback(facts),errors,
+    reason:errors.length?"weather sink write, readback or suppression reported an error":null};
+}
+function confirmWeatherFacts(result,validation){
+  const facts=result.decision,sample=result.sample,decision=facts.evidence;
+  if(!result.pending.some(id=>id.startsWith("#")||id.startsWith(".buckle")))_lastWeatherHeader={...facts.header,paintedAt:sample.realUtcMs};
+  if(!result.pending.some(id=>!id.startsWith("#")&&!id.startsWith(".buckle")))_lastWeatherEffects={decision,receipt:Object.freeze({
+    at:sample.realUtcMs,validatedAt:validation.realUtcMs,reason:facts.reason,fx:result.type,precip:result.precip,lightning:result.lightning,
+    lane:decision.lane,target:{...decision.target},sourceValidAt:decision.record?.currentValidAt??null,
+    retrievedAt:decision.record?.retrievedAt??null,conditionState:decision.conditionState})};
+  _weatherFactsPublication=result;return result;
+}
+function sameWeatherClockPermissions(a,b){
+  return a.timetable===b.timetable&&a.headerDay===b.headerDay&&(a.solarElevation>=0)===(b.solarElevation>=0)&&
+    a.motionReady===b.motionReady&&a.reducedMotion===b.reducedMotion;
+}
+// The timetable admits a local date and its sunrise/sunset minute interval. Consult the existing
+// inverse projection for that date when the final clock crosses a minute during a permission read.
+function sameWeatherTimetablePhase(before,after,observed){
+  const oldMinute=Math.floor(before/60000)*60000,newMinute=Math.floor(after/60000)*60000;
+  const M=observed.model;
+  if(Object.is(before,after)||!today?.timings)return true;
+  let wallMinute=M?Math.floor(M.nowMin):null;
+  if(!Object.is(oldMinute,newMinute)){
+    const date=prayerDayFields(today);
+    if(!date||today.meta?.timezone!==tz||_prayerRecordsGeneration!==_runtimeGeneration)return true;
+    const profile=_zoneDays.get(JSON.stringify([tz,date.y,date.mo,date.d]))?.minutes;
+    if(!profile)return false;
+    const lookup=minute=>profile.findIndex(epochs=>epochs.includes(minute));
+    const prior=lookup(oldMinute);wallMinute=lookup(newMinute);
+    if((prior<0)!==(wallMinute<0)||prior>=0&&isDayNow(prior)!==isDayNow(wallMinute))return false;
+  }
+  if(!M||observed.physicalLight)return true;
+  // The timetable fallback already computes the horizon from these same wall seconds and model.
+  const wall=wallMinute+Math.floor((after-newMinute)/1000)/60;
+  return (sunAltAt(M,M.nowAbs)>=0)===(sunAltAt(M,M.nowAbs+wall-M.nowMin)>=0);
+}
+function validateWeatherFacts(input,facts){
+  // Read external permissions before the terminal clock: a solar provider, a formatter or a media
+  // query can take long enough to cross a source lease. Only data predicates follow that clock.
+  const observed=sampleWeatherFactClock(false),permissionObservation={},current=weatherClockPermissions(observed,permissionObservation);
+  const terminal=sampleWeatherFactClock(false);
+  if(!weatherSameFacts(input.owners,weatherFactOwners())||terminal.ready!==input.sample.ready||
+    terminal.sceneIdentity!==input.sample.sceneIdentity||!sameWeatherClockPermissions(input.permissions,current)||
+    !sameWeatherTimetablePhase(observed.sceneUtcMs,terminal.sceneUtcMs,permissionObservation))return null;
+  const evidence=weatherFactEvidence(input.record,terminal,input.permissions,input.overrides);
+  const gates=weatherFactGates(evidence,terminal,input.permissions,input.overrides);
+  return weatherSameFacts(facts.boundary,weatherFactBoundary(evidence,gates))?{...terminal,permissionSceneUtcMs:observed.sceneUtcMs}:null;
+}
+function publishWeatherFacts(stage="weather-facts"){
+  if(_publishingWeatherFacts)return _weatherFactsPublication;
+  _publishingWeatherFacts=true;
+  const errors=[];
+  try{
+    let input,facts,result;
+    for(let attempt=1;attempt<=3;attempt++){
+      input=captureWeatherFactInputs();facts=weatherFactsFromInputs(input);
+      result=commitWeatherFacts(facts,input.sample,stage);
+      errors.push(...result.errors);
+      const validation=validateWeatherFacts(input,facts);
+      if(validation){
+        result.validatedAt=validation.realUtcMs;result.validatedSceneUtcMs=validation.sceneUtcMs;
+        result.permissionSceneUtcMs=validation.permissionSceneUtcMs;result.attempts=attempt;
+        result.errors=errors;if(errors.length&&!result.reason)result.reason="an earlier publication attempt reported a sink error";
+        return confirmWeatherFacts(result,validation);
+      }
+    }
+    // No sampled authority survived through readback. Close every independent exposure, retain
+    // each failure, and retry at the next opportunity. An obsolete decision cannot acknowledge success.
+    for(const sink of weatherFactSinks(facts))try{sink.suppress();}catch(e){errors.push({sink:sink.id,message:"suppression: "+String(e?.message||e)});}
+    const readback=weatherFactsReadback(facts);
+    result={stage,sample:input.sample,decision:facts,...readback,complete:false,pending:[...readback.pending,"authority"],errors,attempts:3,
+      reason:"weather authority or discrete permissions kept changing during publication"};
+    _weatherFactsPublication=result;return result;
+  }catch(e){
+    // Failure to prepare a decision cannot leave a previous claim exposed. The independent safety
+    // operations are best-effort individually; an unverified path is reported, never acknowledged.
+    errors.push({sink:"decision",message:String(e?.message||e)});
+    for(const selector of ["#wi","#wt","#weather-information"])try{const el=$(selector);if(el)weatherSuppressText(el,selector==="#weather-information");}catch(f){errors.push({sink:selector,message:String(f)});}
+    for(const name of ["title","aria-label","role"])try{weatherSafeAttribute($("#wi"),name,null);}catch(f){errors.push({sink:name,message:String(f)});}
+    try{weatherDetachDescriptions();}catch(f){errors.push({sink:"descriptions",message:String(f)});}
+    try{weatherSuppressEffects();}catch(f){errors.push({sink:"effects",message:String(f)});}
+    const result={stage,decision:null,pending:["decision"],complete:false,errors,reason:"weather decision or publication unavailable"};_weatherFactsPublication=result;return result;
+  }finally{_publishingWeatherFacts=false;}
+}
+function weatherPublicationSummary(publication){
+  if(!publication)return null;
+  return {stage:publication.stage,sampledAt:publication.sample?.realUtcMs??null,sceneUtcMs:publication.sample?.sceneUtcMs??null,
+    validatedAt:publication.validatedAt??null,validatedSceneUtcMs:publication.validatedSceneUtcMs??null,permissionSceneUtcMs:publication.permissionSceneUtcMs??null,
+    authority:publication.decision?.authority??null,pending:publication.pending.slice(),complete:publication.complete,
+    header:publication.pending.some(id=>id==="authority"||id.startsWith("#")||id.startsWith(".buckle"))?null:publication.decision?.header??null,
+    type:publication.type??null,precip:publication.precip??false,lightning:publication.lightning??false,suppressed:publication.suppressed??true,
+    reason:publication.reason??null,errors:(publication.errors||[]).map(error=>({...error}))};
+}
+function paintWeatherHeader(){return publishWeatherFacts("weather-header");} // compatibility entrance; no second writer
+
+// Before prayer acquisition settles there is no native render loop. Keep only weather facts
+// current through the boot paint handoff and a delayed provider; this owner starts no request,
+// prayer work or artwork. The normal resume task retains its prayer-first ordering after handoff.
+let _weatherBootstrap=null;
+function startWeatherBootstrapFacts(){
+  if(_loopStarted||_weatherBootstrap)return;
+  const owner={raf:null,resume:null};_weatherBootstrap=owner;
+  const publish=()=>{if(_weatherBootstrap===owner&&document.visibilityState!=="hidden")
+    runRenderStage("weather-facts",()=>publishWeatherFacts("startup-visible"));};
+  const frame=()=>{
+    if(_weatherBootstrap!==owner)return;owner.raf=null;
+    try{publish();}finally{if(_weatherBootstrap===owner)owner.raf=requestAnimationFrame(frame);}
+  };
+  owner.resume=publish;document.addEventListener("visibilitychange",owner.resume);
+  owner.raf=requestAnimationFrame(frame);
+}
+function stopWeatherBootstrapFacts(){
+  const owner=_weatherBootstrap;if(!owner)return;_weatherBootstrap=null;
+  if(owner.raf!==null)cancelAnimationFrame(owner.raf);
+  document.removeEventListener("visibilitychange",owner.resume);
 }
 
 // ---- accurate Moon position & orientation (SunCalc core, BSD-2, github.com/mourner/suncalc) ----
@@ -7111,8 +7463,9 @@ function buildStars(){
 }
 
 // Accepted target/explicit anchor, not ticking sidereal time. Ordinary positions remain held.
-function skySceneIdentity(){
-  if(lat==null || lon==null || !Number.isFinite(+lat) || !Number.isFinite(+lon) || !Number.isFinite(simNow())) return null;
+function skySceneIdentity(sceneUtcMs){
+  if(lat==null || lon==null || !Number.isFinite(+lat) || !Number.isFinite(+lon))return null;
+  if(!Number.isFinite(sceneUtcMs===undefined?simNow():sceneUtcMs))return null;
   // R002D D.3: the zone element is the configured effective hint (_cacheTz), not the live adopted zone.
   // Hint->adopted adoption is no astronomical change; fragment re-anchors still change the anchor element.
   return [lat,lon,_cacheTz,FOLLOW_WALL_CLOCK?"wall":[_simBase,_simTz,_rafT0,TIMESCALE].join(":")].join("|");
@@ -7266,9 +7619,10 @@ function selectPrayerEvent(currentRecord,nextRecord,nowEpoch,wallParts){
   if(next.unresolved) return result("endpoint-unresolved",null,next.unresolved.key+":"+next.unresolved.unavailableReason,1);
   return next.target ? result("next-day-target",next.target,null,1) : result("endpoint-unresolved",null,"no-supported-future-event",1);
 }
-function model(){
+function model(nowEpoch){
   if(!today || !today.timings || _prayerRecordsGeneration!==_runtimeGeneration) return null;
-  const nowEpoch=simNow(); if(!Number.isFinite(nowEpoch)) return null;
+  if(nowEpoch===undefined)nowEpoch=simNow();
+  if(!Number.isFinite(nowEpoch)) return null;
   const n=partsInTz(nowEpoch), nowMin=n.h*60+n.mi+n.s/60, t=today.timings;
   const selection=selectPrayerEvent(today,tomorrow,nowEpoch,n);
   if(selection.state==="current-record-unavailable") return null;
@@ -7526,19 +7880,22 @@ function physSky(M, sm){
 const _PRECIP_MIN=0.05, _THUNDER_MIN=0.8;   // model interval mm thresholds, not a lightning observation
 let _wxDowngrade="";                          // diagnostic (qaState): why the shown condition differs from the raw code
 function _coverCode(w){ const cov=w?wxNumber(w.cloud,0,100):null; return cov>=85?3:cov>=22?2:0; }   // decorative fallback, not confirmed dry
-function gateWeatherCode(raw,w,radarMm){
-  _wxDowngrade="";
-  if(raw==null) return raw;
-  if(!_WX_CODES.has(raw)) return null;
+function weatherCodeDecision(raw,w){
+  let reason=""; const result=code=>({code,reason});
+  if(raw==null) return result(raw);
+  if(!_WX_CODES.has(raw)) return result(null);
   const cls=wxClass(raw), precipCls=(cls==="drizzle"||cls==="rain"||cls==="thunder"||cls==="snow");
-  if(!precipCls) return raw;                                   // clear/cloud/overcast/fog — nothing to gate
+  if(!precipCls) return result(raw);                                   // clear/cloud/overcast/fog — nothing to gate
   const precip=w?wxNumber(w.precip,0):null, has=precip!=null&&precip>=_PRECIP_MIN;
   if(cls==="thunder"){
-    if(has&&precip>=_THUNDER_MIN) return raw;                  // eligible MODEL category only
-    const dc=has?63:_coverCode(w); _wxDowngrade=`thunder model code, interval precip ${precip==null?"n/a":precip.toFixed(2)+"mm"} below model threshold → ${wxClass(dc)}`; return dc;
+    if(has&&precip>=_THUNDER_MIN) return result(raw);                  // eligible MODEL category only
+    const dc=has?63:_coverCode(w); reason=`thunder model code, interval precip ${precip==null?"n/a":precip.toFixed(2)+"mm"} below model threshold → ${wxClass(dc)}`; return result(dc);
   }
-  if(!has){ const dc=_coverCode(w); _wxDowngrade=`${cls} model code but interval precip ${precip==null?"unavailable":precip.toFixed(2)+"mm"} → ${wxClass(dc)}`; return dc; }
-  return raw;                                                  // model amount supports its model category
+  if(!has){ const dc=_coverCode(w); reason=`${cls} model code but interval precip ${precip==null?"unavailable":precip.toFixed(2)+"mm"} → ${wxClass(dc)}`; return result(dc); }
+  return result(raw);                                                  // model amount supports its model category
+}
+function gateWeatherCode(raw,w,radarMm){
+  const result=weatherCodeDecision(raw,w);_wxDowngrade=result.reason;return result.code;
 }
 function wxClass(code){
   const c=code;
@@ -7602,6 +7959,9 @@ let _cloudCv=null,_cloudCtx=null,_cloudImg=null,_cloudDirty=true,_colDens=null;
 // A receipt of what the cloud consumer published, not a second freshness flag.
 // Raw record identity stays private; public receipts contain serializable values.
 let _cloudPublication={decision:null,record:null,scene:null,mode:null,receipt:Object.freeze({revision:0,state:"uninitialised",reason:"no cloud publication",target:null,lane:null,sourceValidAt:null,retrievedAt:null,conditionState:"unavailable",at:null})};
+// Particle origin consumes the last completed profile, never paintClouds' mutable scratch buffer.
+// A failed raster retains the prior completed profile and its own evidence authority.
+let _weatherParticleProfile=null;
 let _lastWeatherEffects=null;
 function cloudPublicationReceipt(){ return _cloudPublication.receipt; }
 function cloudAuthorityMode(){return [SIM.wx!=null,ADVANCING,_clockPreview].join(":");}
@@ -7628,23 +7988,15 @@ function publishCloudAuthority(state,decision,reason){
     lane:decision?.lane||null,sourceValidAt:record?.currentValidAt??null,retrievedAt:record?.retrievedAt??null,conditionState:decision?.conditionState||"unavailable",at:Date.now()});
   _cloudPublication={decision,record,scene,mode,receipt};return receipt;
 }
-function rememberWeatherEffects(decision,reason){
-  const c=$(".c"),prior=_lastWeatherEffects;
-  const precip=c.dataset.precip==="on",lightning=c.dataset.lightning==="on",fx=c.dataset.fx||"unavailable";
-  if(prior&&prior.decision===decision&&prior.receipt.reason===reason&&prior.receipt.precip===precip&&prior.receipt.lightning===lightning&&prior.receipt.fx===fx)return;
-  _lastWeatherEffects={decision,receipt:Object.freeze({at:Date.now(),reason,fx,precip,lightning,lane:decision.lane,
-    target:Object.freeze({generation:decision.target.generation,lat:decision.target.lat,lon:decision.target.lon}),
-    sourceValidAt:decision.record?.currentValidAt??null,retrievedAt:decision.record?.retrievedAt??null,conditionState:decision.conditionState})};
-}
 function withdrawWeatherEffects(decision,reason){
   const c=$(".c");
   c.dataset.fx=decision.conditionState==="unavailable"?"unavailable":wxClass(decision.appearanceCode);
-  c.dataset.rainLight="none";c.dataset.lightning="off";c.dataset.precip="off";
-  for(const key of ["--rain-op","--ray","--anticrep","--heat","--warm","--cool","--frost","--sunhalo","--sundogs","--sunpillar"])c.style.setProperty(key,"0");
+  for(const key of ["--ray","--anticrep","--heat","--warm","--cool","--frost","--sunhalo","--sundogs","--sunpillar"])c.style.setProperty(key,"0");
   for(const key of ["--mhalo","--mcorona","--mparhelia"])paintLunarOptic(c,key,"0");
-  rememberWeatherEffects(decision,reason);
+  // Immediate facts are reconciled by withdrawCloudState/render even if an optical setter throws.
 }
 function withdrawCloudState(decision,reason,state="withdrawn-unavailable"){
+  try{
   const previous=cloudPublicationReceipt(),receipt=publishCloudAuthority(state,decision,reason),S=cloudState;
   const changed=receipt!==previous||_cloudReady||S.covLow||S.covMid||S.covHigh||S.tgtLow||S.tgtMid||S.tgtHigh;
   if(changed){
@@ -7653,8 +8005,9 @@ function withdrawCloudState(decision,reason,state="withdrawn-unavailable"){
     if(_cloudCtx&&_cloudCv)_cloudCtx.clearRect(0,0,_cloudCv.width,_cloudCv.height);
     _cloudDirty=true;
   }
-  if(decision&&changed){withdrawWeatherEffects(decision,reason);paintWeatherHeader(weatherHeader(decision,decision.record?.isDay!==0));}
+  if(decision&&changed)withdrawWeatherEffects(decision,reason);
   return receipt;
+  }finally{publishWeatherFacts("cloud-withdrawal");}
 }
 function reconcileCloudPublication(decision=weatherDecision()){
   const receipt=cloudPublicationReceipt();
@@ -7795,19 +8148,11 @@ function paintClouds(t){
 // RAIN/SNOW ↔ CLOUD coupling: precipitation only falls under columns that actually carry cloud (from the per-column
 // density profile built in paintClouds), so a streak always traces back to a cloud overhead — not an empty patch
 // of sky. Drizzle keeps its CSS sparsity (nth-child) by clearing the inline display; clear columns are hidden.
-let _rainTiedFx="";
 function tieRainToClouds(){
-  const fx=$(".c")?$(".c").dataset.fx:"", raining=(fx==="rain"||fx==="drizzle"||fx==="thunder"||fx==="snow");
-  const drops=document.querySelectorAll(".wfx .drop,.wfx .flake");
-  if(!raining){ if(_rainTiedFx){ for(const d of drops) d.style.removeProperty("display"); _rainTiedFx=""; } return; }
-  _rainTiedFx=fx;
-  const W=_colDens?_colDens.length:0; if(!W) return;
-  let mx=0; for(let i=0;i<W;i++) if(_colDens[i]>mx) mx=_colDens[i];
-  if(mx<2){ for(const d of drops) d.style.removeProperty("display"); return; }   // no real cloud profile → don't gate
-  for(const d of drops){
-    const lp=parseFloat(d.style.left)||50, col=Math.min(W-1,Math.max(0,(lp/100*W)|0));
-    d.style.display = (_colDens[col]/mx > 0.16) ? "" : "none";
-  }
+  const p=_cloudPublication;
+  _weatherParticleProfile=p.receipt.state==="eligible-published"?Object.freeze({
+    origin:Object.freeze({state:p.receipt.state,decision:p.decision,record:p.record,scene:p.scene,mode:p.mode}),columns:Object.freeze(_colDens?Array.from(_colDens):[])}):null;
+  publishWeatherFacts("particle-origin");
 }
 
 // ---- ATMOSPHERE STATE — the timecycle lattice -----------------------------------------------------------
@@ -7983,10 +8328,10 @@ function paintCelestialWithoutTimetable(decision=weatherDecision()){
 }
 // Centre-screen projection. Gust is a maximum statistic; G-11c records it as
 // unused. The existing cloud advection remains camera-independent (issue 124).
-function rainDisplacement(record,rate,code){
+function rainDisplacement(record,rate,code,azimuth){
   const wind=wxNumber(record?.wind,0), direction=wxNumber(record?.windDir);
   if(rate==null||!wind||direction==null) return 0;
-  const azimuth=q.has("skyAz")?Number(q.get("skyAz").trim()||NaN):180;
+  if(azimuth===undefined)azimuth=q.has("skyAz")?Number(q.get("skyAz").trim()||NaN):180;
   if(!Number.isFinite(azimuth)) return 0;
   const transverse=wind*Math.sin((azimuth-direction)*Math.PI/180);
   // Stratiform rate gives the Marshall–Palmer characteristic diameter. The
@@ -8259,11 +8604,6 @@ function paint(A){
   c.style.setProperty("--cool",A.cool.toFixed(3));
   c.style.setProperty("--frost",A.frost.toFixed(3));
   c.style.setProperty("--wind-dir", A.windDirSign>=0?"1":"-1"); // wind FROM the west ⇒ clouds drift east(+)
-  c.style.setProperty("--rain-slant",A.rainSlant.toFixed(3)+"px");
-  c.style.setProperty("--rain-angle",(-Math.atan2(A.rainSlant,142)*180/Math.PI).toFixed(3)+"deg");
-  c.dataset.rainLight=A.rainLight;
-  c.style.setProperty("--snow-slant",A.snowSlant.toFixed(0)+"px");
-  c.style.setProperty("--rain-op",A.rainOp.toFixed(3));        // zero immediately without present/explicit preview permission
   applyCloudState(A);   // MUTATE the shared cloud-canvas state (ease/snap coverage, wind, tints, sun/moon lighting) — a render-layer SIDE EFFECT kept out of the pure sky-CSS writes (extracted from paint for SRP; identical code, same call site)
   c.style.setProperty("--ray",A.rayIntensity.toFixed(3));
   c.style.setProperty("--grain",A.grainStrength.toFixed(3));
@@ -8279,14 +8619,10 @@ function paint(A){
   c.style.setProperty("--anticrep",(0.8*A.antiCrep).toFixed(3));      // anticrepuscular rays (faint, opposite the sun)
   paintLunarOptic(c,"--mparhelia",(0.85*A.moonParhelia).toFixed(3)); // lunar paraselenae / moondogs (cirrus + bright moon)
   c.dataset.fx=A.weatherDecision.conditionState==="unavailable"?"unavailable":A.cls;
-  c.dataset.precip=A.weatherDecision.visualPermissions.rain||A.weatherDecision.visualPermissions.snow?"on":"off";
-  c.dataset.lightning=A.weatherDecision.visualPermissions.lightning?"on":"off";
-  rememberWeatherEffects(A.weatherDecision,"complete atmosphere");
   paintLunarOptic(c,"--mhalo",Math.min(0.85,1.5*A.lunarHalo).toFixed(3));     // 22° ice halo ring — only with thin cirrus (boosted so the ring reads through the cloud)
   paintLunarOptic(c,"--mcorona",Math.min(0.9,1.15*A.lunarCorona).toFixed(3)); // droplet corona aureole — requires thin water cloud or fog, not humidity alone
   // (cloud morphology is no longer rewritten per class — the low/mid/high LAYERS carry the morphology; the
   //  turbulence filters are static, and only the per-layer coverage opacities + drift transforms change.)
-  paintWeatherHeader(A.info);
   if(DEBUGLAYERS){ const dl=$(".dbglayers");
     if(dl){ if(dl.style.display!=="block") dl.style.display="block";
       let vis=0; for(const e of _starEls) if(e.style.display!=="none") vis++;
@@ -8498,14 +8834,15 @@ function withdrawPrayerPresentation(){
 }
 function render(){
   _frameFaults.clear(); _frameRecorded=new WeakSet();         // this render's own fault set (P-3 receipt truth)
-  if(!simulationReady()){ runRenderStage("prayer",withdrawnPrayerStage);runRenderStage("weather-header",()=>paintWeatherHeader(weatherHeader(weatherDecision(),false)));return; }
+  try{
+  if(!simulationReady()){ runRenderStage("prayer",withdrawnPrayerStage);return; }
   setLocLabel();                                              // keep the header location label in sync with runtime config (local mode / settings panel)
   const {M,prayerPublished}=publishPrayerStage();
   runRenderStage("weather-sync",syncWeather);                 // sim/fast-forward: pull weather from the forecast track at simTime
+  runRenderStage("weather-facts",()=>publishWeatherFacts("render"));
   if(!M || !prayerPublished){
     let d=null; runRenderStage("weather-decision",()=>{ d=weatherDecision(); });
     if(!d) return;
-    runRenderStage("weather-header",()=>paintWeatherHeader(weatherHeader(d,d.record?.isDay!==0)));
     // No accepted scene paint may leave another epoch's particles behind. The
     // independently admitted header remains usable while the timetable loads.
     // One stage for this R000B pair (its accepted mutation instrument edits the exact two-call text). If the
@@ -8534,9 +8871,11 @@ function render(){
     currentKey:M.currentKey,nextKey:M.nextKey,leftMin:M.leftMin,progress:M.progress,fx:themed?$(".c").dataset.fx:null,
     generation:M.selection.generation,acceptedUtcMs:M.nowEpoch,timetableDate:M.nowWall.dateStr,nextDate:M.nextDateStr,nextEpoch:M.nextEpoch,nextTime:M.nextTime,nextZone:M.nextZone,zone:tz,timetable:{...M.t},
     selectionState:M.selection.state,selectionReason:M.selection.reason,progressKind:M.progressKind,prevMin:M.prevMin,nextMin:M.nextMin,previousEpoch:M.previousEpoch,previousDate:M.previousDateStr };
+  runRenderStage("weather-facts",()=>publishWeatherFacts("render-before-lightning"));
   // regenerate the branching bolt each ~2.6s strike-window while a thunderstorm is active (deterministic from simTime)
   runRenderStage("lightning",()=>{ if($(".c").dataset.lightning==="on"){ const bk=Math.floor(simNow()/2600); if(bk!==_lastBolt){ _lastBolt=bk; const bp=document.querySelector(".bolt path"); if(bp) bp.setAttribute("d",genLightning(bk)); } } });
   }
+  }finally{runRenderStage("weather-facts",()=>{const publication=publishWeatherFacts("render-final");if(_lastRender)_lastRender.weather=weatherPublicationSummary(publication);});}
 }
 // The prayer stage (R002C P-1/P-2), shared by render() above and the resume publication below. It writes prayer
 // text only (current/next rows, countdown, bar, arc, Gregorian/Hijri dates) and never the frame receipt.
@@ -8626,7 +8965,8 @@ function _qaStateRead(){
     for(let i=3;i<d.length;i+=4){ cloudAlpha+=d[i]; cloudHash=(cloudHash + d[i]*((((i>>2)*2654435761)>>>20)&2047))%2147483647; } }catch(e){}
   const cs=getComputedStyle(document.querySelector(".c")); let A={}; try{ const M=model();if(M)A=atmosphere(M); }catch(e){}
   const n=nowParts();
-  const current=selectedWeather(),candidate=weatherDecision();
+  const factInput=captureWeatherFactInputs(),facts=weatherFactsFromInputs(factInput),factReadback=weatherFactsReadback(facts);
+  const current=facts.evidence.record,candidate=facts.evidence,weatherNow=factInput.sample.realUtcMs;
   return {
     sim:`${n.dateStr} ${pad(n.h)}:${pad(n.mi)}`,
     dateTruth:_lastDateTruth?{..._lastDateTruth}:null,
@@ -8639,30 +8979,32 @@ function _qaStateRead(){
     wx:{code:current?current.code:null, cloud:current&&current.cloud!=null?Math.round(current.cloud):null, temp:current?current.temp:null, rh:current&&current.rh!=null?Math.round(current.rh):null, vis:current?current.vis:null, wind:current&&current.wind!=null?+current.wind.toFixed(1):null},
     // ── WEATHER TRUTHFULNESS diagnostics: why the widget is / isn't showing rain or thunder ──
     weatherCandidate:candidate,
-    wxTruth:(()=>{ const decision=_lastWeatherEffects?.decision||candidate,current=decision.record,raw=current?current.code:null, p=current?wxNumber(current.precip,0):null, radar=radarEvidence();
-      const fc=(()=>{ try{ const w=weatherTrack?wxAt(simNow()):null; return w?w.code:null; }catch(e){ return null; } })();
+    wxTruth:(()=>{ const decision=candidate,current=decision.record,raw=current?current.code:null, p=current?wxNumber(current.precip,0):null, radar=radarEvidence(weatherNow,decision.target);
+      const fc=(()=>{ try{ const w=weatherTrack?wxAt(factInput.sample.sceneUtcMs,weatherTrack,decision.target):null; return w?w.code:null; }catch(e){ return null; } })();
       return { currentWeatherSource: current?(current.src||"current")+(current.src==="sim"?" (simulation)":" (Open-Meteo model estimate)"):"none (current unavailable)", forecastTrackSource: weatherTrack?"Open-Meteo hourly (forecast; particles in explicit preview only)":"none",
         radarSource: weatherRadar?weatherRadar.source:radarAcquisitionEnabled()?"none (RainViewer unavailable / simulation)":"none (radar acquisition disabled in the product)",
         radarAcquisition:{enabled:radarAcquisitionEnabled(),reason:RADAR_ACQUISITION.reason}, radarPrecipMm:0, radarAgeSec:radar.receiptAgeMs==null?null:Math.round(radar.receiptAgeMs/1000),
         radarFrameAgeSec:radar.frameAgeMs==null?null:Math.round(radar.frameAgeMs/1000), radarAvailable:radar.available, radarConfirming:false,
         radarDiagnostic:weatherRadar?weatherRadar.sample:null, radarQuantitativeReason:"unavailable: uncalibrated palette/alpha; no on-site precipitation or lightning authority",
         requests:{weather:_wxRequests.weather,radar:_wxRequests.radar},retry:retryDiagnostics(),
-        target:{...decision.target,fixAgeMs:decision.target.acquiredAt==null?null:Date.now()-decision.target.acquiredAt},
+        target:{...decision.target,fixAgeMs:decision.target.acquiredAt==null?null:weatherNow-decision.target.acquiredAt},
         current:decision.current,model:decision.model,present:decision.present,disagreement:decision.disagreement,
         spatial:decision.spatial,horizon:decision.horizon,forecast:decision.forecast,permissions:decision.permissions,visualPermissions:decision.visualPermissions,lane:decision.lane,conditionState:decision.conditionState,observedPresent:decision.observedPresent,
-        localObservationAgeMs:decision.present.evidence?Date.now()-decision.present.evidence.localObservationAt:null,
+        localObservationAgeMs:decision.present.evidence?weatherNow-decision.present.evidence.localObservationAt:null,
         localOperationalHealth:decision.present.evidence?decision.present.evidence.quality.operationalHealth:"unknown",
         rawCode:raw,rawForecastCode:fc,observedPrecipMm:decision.present.evidence&&decision.present.evidence.present.quantity&&decision.present.evidence.present.quantity.kind==="amount"?decision.present.evidence.present.quantity.value:null,
         rainPresentation:{amountState:decision.rainAmountState,
           rateMmH:decision.rainRateMmH,appearance:wxClass(decision.appearanceCode),light:$(".c").dataset.rainLight||"none",
-          reducedMotion:isMotionReduced(),expiry:"immediate"},
-        modelPrecipMm:p,effectivePrecipMm:decision.lane==="preview"||decision.lane==="live"?p:null,activePrecip:$(".c").dataset.precip==="on",activeThunder:$(".c").dataset.lightning==="on",consumed:_lastWeatherEffects?.receipt||null,
+          reducedMotion:factInput.permissions.reducedMotion,expiry:"immediate"},
+        modelPrecipMm:p,effectivePrecipMm:decision.lane==="preview"||decision.lane==="live"?p:null,activePrecip:factReadback.precip,activeThunder:factReadback.lightning,consumed:factReadback.pending.some(id=>!id.startsWith("#")&&!id.startsWith(".buckle"))?null:_lastWeatherEffects?.receipt||null,
+        publication:{sampledAt:weatherNow,pending:factReadback.pending,complete:factReadback.complete,suppressed:factReadback.suppressed,particleType:factReadback.type,
+          visiblePrecipPermitted:facts.visiblePrecipPermitted&&factReadback.precip,particlePixelsMeasured:false},
         displayCondition:decision.conditionState==="unavailable"?"unavailable":wxClass(decision.renderCode),modelCondition:decision.modelCode==null?"unavailable":wxClass(decision.modelCode),finalDataFx:(document.querySelector(".c").dataset.fx||null),
         downgradeReason:decision.lane==="live"?decision.permissions.reason:decision.modelDowngrade||decision.permissions.reason,
         modelGateReason:decision.modelDowngrade||null,advancing:ADVANCING,cloudFieldSeed:_cloudFieldSeed }; })(),
     // ── CACHE / STALE-STATE diagnostics (BASE): what may be stale and how old ──
     cacheRetention:typeof _cacheEviction!=="undefined"&&_cacheEviction?{..._cacheEviction}:null,   // R0032: the single eviction pass's counts (null until it runs)
-    cache:(()=>{ const eligibility=weatherEligibility(weather), wxAge=eligibility.receiptAgeMs==null?null:Math.round(eligibility.receiptAgeMs/1000);
+    cache:(()=>{ const eligibility=weatherEligibility(weather,weatherNow,candidate.target), wxAge=eligibility.receiptAgeMs==null?null:Math.round(eligibility.receiptAgeMs/1000);
       return { weatherSource: weather?(weather.src||"current"):"none", weatherAgeSec:wxAge, weatherSourceAgeSec:eligibility.sourceAgeMs==null?null:Math.round(eligibility.sourceAgeMs/1000),
         weatherStale:(SIM.wx!=null||ADVANCING||_clockPreview)?false:!eligibility.eligible, currentEligible:eligibility.eligible, currentUnavailableReason:eligibility.reason,
         lastWeatherRefresh: lastWxAt?new Date(lastWxAt).toISOString():null, forecastTrackLoaded: !!weatherTrack,
@@ -8715,7 +9057,9 @@ function _qaStateRead(){
            : "no lat/lon and no local flag → bare (showError)"
       };
     })(),
-    render: _lastRender,weatherHeader:_lastWeatherHeader,
+    render: _lastRender,weatherHeader:factReadback.pending.some(id=>id.startsWith("#")||id.startsWith(".buckle"))?null:{...facts.header,paintedAt:_lastWeatherHeader?.paintedAt??null},
+    weatherPublication:weatherPublicationSummary({stage:"readback",sample:factInput.sample,decision:facts,...factReadback}),
+    lastWeatherPublication:weatherPublicationSummary(_weatherFactsPublication),
     // R002F-A2 S1 current resume prayer attempt (null before the first); best-effort like renderFaults below.
     prayerResume:(()=>{ try{ return _prayerResume; }catch(e){ return null; } })(),
     // R002C contained stage failures: frozen per-stage {count, first, last}; pure read. Best-effort like the
@@ -8790,7 +9134,7 @@ let _loopStarted=false;
 // The post-config WEATHER pipeline, factored out of boot() so the settings panel's live
 // Apply (applyConfig) re-runs the SAME path — one source of truth, no page reload.
 function startWeather(deferNetwork=false){
-  loadWx();
+  loadWx(false);
   if(SIM.wx!=null){
     const sTemp=SIM.temp!=null?+SIM.temp:72, sRh=SIM.humid!=null?+SIM.humid:45;
     const tC=units==="f"?(sTemp-32)*5/9:sTemp, dC=tC-(100-Math.max(1,Math.min(100,sRh)))/5;   // derive dew point from temp+RH (Magnus approx) so simHumid drives the dew-point haze/blur
@@ -8804,17 +9148,20 @@ function startWeather(deferNetwork=false){
       gust: (SIM.wind!=null?+SIM.wind:3)+2, cloud: SIM.cloud!=null?+SIM.cloud:0, precip:shownPrecip,
       vis: SIM.humid!=null&&+SIM.humid>92?2000:20000, isDay:1, src:"sim"};
   }
+  runRenderStage("weather-facts",()=>publishWeatherFacts("weather-start"));
+  startWeatherBootstrapFacts();
   if(!deferNetwork){fetchWeather(); fetchRadar();}
 }
 // The post-config PRAYER-DATA pipeline (cache → live fetch → render).
 async function loadPrayerData(){
-  if(!simulationReady() || lat==null || lon==null) return;
-  const op=beginPrayerRequest("current",prayerCivilDay()); if(!op) return;
+  if(!simulationReady() || lat==null || lon==null){runRenderStage("weather-facts",()=>publishWeatherFacts("prayer-loader-unavailable"));return;}
+  const op=beginPrayerRequest("current",prayerCivilDay()); if(!op){runRenderStage("weather-facts",()=>publishWeatherFacts("prayer-loader-held"));return;}
   let alreadyRendered=false;
   try{
     const cached=readPrayerCache(op.cacheKey);
     if(cached && requestEligible(op)){
       tz=cached.timezone; _tzAdopted=tz; _tzAdoptedSource="cache";   // validated selected-envelope metadata, before requested-day filtering
+      runRenderStage("weather-facts",()=>publishWeatherFacts("timezone-adoption"));
       if(!simulationReady()) return;
       const day=prayerCivilDay();
       if(cached.date===day && adoptPrayerBundle(cached.data,day,op,true,false) && !_loopStarted){
@@ -8830,12 +9177,14 @@ async function loadPrayerData(){
     let data=await fetchTimings(requested,op);
     if(!prayerResultEligible(op)) return;
     tz=data.meta.timezone; _tzAdopted=tz; _tzAdoptedSource="network";   // guarded bootstrap metadata never paints the hint-day payload as current
+      runRenderStage("weather-facts",()=>publishWeatherFacts("timezone-adoption"));
     if(!simulationReady()) return;
     let day=prayerCivilDay(); _prayerCooldown.current.day=day;
     if(day!==requested){
       requested=day; data=await fetchTimings(requested,op);   // at most one corrected-day request, within the same three-attempt budget
       if(!prayerResultEligible(op)) return;
       tz=data.meta.timezone; _tzAdopted=tz; _tzAdoptedSource="network";
+      runRenderStage("weather-facts",()=>publishWeatherFacts("timezone-adoption"));
       if(!simulationReady()) return;
       day=prayerCivilDay(); _prayerCooldown.current.day=day;
     }
@@ -8846,7 +9195,7 @@ async function loadPrayerData(){
     else if(!today && requestEligible(op)) showError("Could not load prayer times");
   }catch(e){
     if(requestEligible(op) && !today) showError("Could not load prayer times");
-  }finally{ finishPrayerRequest(op,alreadyRendered); }
+  }finally{ finishPrayerRequest(op,alreadyRendered); runRenderStage("weather-facts",()=>publishWeatherFacts("prayer-loader-final")); }
 }
 // Invalid explicit boot postpones these builders; the first valid configuration must still initialize
 // their catalogs/overlay exactly once. Reconfiguration reprojects existing stars and retains weather DOM.
@@ -8857,6 +9206,7 @@ function buildSceneOnce(){
 }
 // clear per-location state so a runtime config change can't show the old place's data
 function resetForNewLocation(){
+  try{
   today=null; tomorrow=null; lastDate=null; fetchingTomorrow=false;
   weather=null; weatherTrack=null; lastWxAt=0; lastWxTry=0;
   weatherRadar=null; lastRadarAt=0; _wxRetry.weather=null; _wxRetry.radar=null;
@@ -8864,7 +9214,7 @@ function resetForNewLocation(){
   _rolloverBusy=false; _rolloverNextTry=0;
   withdrawPrayerPresentation();
   // R002C B-1: optional presentation failures are recorded and never stop the caller's acquisition.
-  try{ paintWeatherHeader(weatherHeader(weatherDecision(),false)); }catch(e){ recordRenderFault("weather-header",e); }
+  runRenderStage("weather-facts",()=>publishWeatherFacts("target-reset"));
   try{                                                          // (statement kept on its own line: accepted R0003 instruments edit it)
   beginSkyScene();
   }catch(e){ recordRenderFault("sky-scene",e); }
@@ -8872,6 +9222,7 @@ function resetForNewLocation(){
     try{ buildSceneOnce(); }catch(e){ recordRenderFault("scene-build",e); }
     try{ renderMoon(); }catch(e){ recordRenderFault("moon-geometry",e); }
   }
+  }finally{runRenderStage("weather-facts",()=>publishWeatherFacts("target-reset-final"));}
 }
 // Apply a new WidgetConfig at RUNTIME (settings panel) — IN-MEMORY, no reload, so it still
 // works when third-party-iframe localStorage is blocked/partitioned. opts.save persists it.
@@ -8917,21 +9268,27 @@ window.SalahClock=Object.freeze({set({rate=TIMESCALE,utcMs=null,live=false}={}){
   const next=live?Date.now():utcMs??simNow();if(!Number.isFinite(next))throw new RangeError("Native clock requires an accepted time");
   TIMESCALE=live?1:rate;FOLLOW_WALL_CLOCK=!!live;ADVANCING=!live&&rate>0;_clockPreview=!live;_anchorKind=live?"wall":"control";
   _simBase=next;_rafT0=_RAFNOW();_simTz=tz;_simValid=true;_simInvalidTz=null;
+  try{
+  const reloadLive=live&&weather?.src==="forecast";
+  if(reloadLive){weather=null;loadWx(false);}
+  runRenderStage("weather-facts",()=>publishWeatherFacts("clock-adoption"));
   // R002C B-4: the clock state above is committed; optional sky failures below are recorded and the
   // transition (including notify) still completes.
   try{ window.SalahRealSky?.invalidate("explicit native clock control"); }catch(e){ recordRenderFault("real-sky",e); }
   try{ window.SalahSkyPreview?.clear("explicit native clock control"); }catch(e){ recordRenderFault("sky-preview",e); }
   try{ beginSkyScene(); }catch(e){ recordRenderFault("sky-scene",e); }
-  if(live&&weather?.src==="forecast"){weather=null;loadWx();fetchWeather();}
+  if(reloadLive)fetchWeather();
   _wxDecisionCache=null;lastMoonMin=-1;_renderDirty=true;
   const c=$(".c"),sc=$(".simclock");c?.classList.toggle("fast",ADVANCING);if(sc)sc.style.display=live?"none":"block";
   maintainPrayerDay();
   try{ render(); }catch(e){ recordRenderFault("render",e); }
   try{ window.SalahNativeSkyHost?.notify(); }catch(e){ recordRenderFault("real-sky",e); }
   return {utcMs:simNow(),rate:TIMESCALE,live:FOLLOW_WALL_CLOCK};
+  }finally{runRenderStage("weather-facts",()=>publishWeatherFacts("clock-final"));}
 }});
 
 async function boot(){
+  try{
   const generation=_runtimeGeneration;
   if(_cfgMode==="local"||_cfgMode==="preferLocal") enableSettingsAffordance();  // recovery controls do not depend on a valid scene
   // R002C B-1..B-3: optional sky/Moon work before acquisition is contained (recorded, never a boot rejection),
@@ -8940,7 +9297,7 @@ async function boot(){
   try{                                                          // (statement kept on its own line: accepted R0003 instruments edit it)
   beginSkyScene(_skyInitialDocument);
   }catch(e){ recordRenderFault("sky-scene",e); }
-  if(!simulationReady()){finishInitialSkyDocument();return;}
+  if(!simulationReady()){runRenderStage("weather-facts",()=>publishWeatherFacts("boot-unavailable"));finishInitialSkyDocument();return;}
   if(QA){ lastWxAt=0; lastWxTry=0; }                          // QA: always build a fresh forecast track on boot (cache must not block it)
   try{ buildSceneOnce(); }catch(e){ recordRenderFault("scene-build",e); }
   try{ renderMoon(); }catch(e){ recordRenderFault("moon-geometry",e); }
@@ -8973,7 +9330,7 @@ async function boot(){
     }
   }
 
-  if(!simulationReady()){finishInitialSkyDocument();return;} // coordinate detection may have changed the explicit scene's zone
+  if(!simulationReady()){runRenderStage("weather-facts",()=>publishWeatherFacts("boot-unavailable"));finishInitialSkyDocument();return;} // coordinate detection may have changed the explicit scene's zone
   try{ startWeather(true); }catch(e){ recordRenderFault("weather-start",e); } // Retained/explicit weather participates in the first scene; weather never blocks prayer acquisition (R002C).
   try{ render(); }catch(e){ recordRenderFault("render",e); } // Current shell/header and explicit pending prayer rows precede network settlement.
   // The first native paint adopts its scene key and invalidates the head
@@ -8987,6 +9344,7 @@ async function boot(){
     else window.SalahStartSkyPreview?.();
   }catch(e){ recordRenderFault("sky-preview",e); }
   finishInitialSkyDocument(); // End the one-use handoff before any rAF/task yield.
+  runRenderStage("weather-facts",()=>publishWeatherFacts("boot-final"));
   // The complete celestial scene and settings controls are already published.
   // Let the browser present them before synchronous cached timetable fitting
   // (or a very fast provider response) consumes another long main-thread turn.
@@ -9008,6 +9366,7 @@ async function boot(){
   await loadPrayerData();
   if(generation!==_runtimeGeneration) return;
   startRenderLoop();
+  }finally{runRenderStage("weather-facts",()=>publishWeatherFacts("boot-return"));}
 }
 
 // SINGLE rAF render clock, factored into a function so the settings-panel Apply can (re)start it.
@@ -9015,7 +9374,7 @@ async function boot(){
 // prayer state and moon all advance from simTime. Decorative weather motion lives in CSS
 // (wind/precip-driven), independent of this clock. Stops entirely when the iframe is hidden/offscreen.
 function startRenderLoop(){
-  if(!simulationReady()) return;
+  if(!simulationReady()){runRenderStage("weather-facts",()=>publishWeatherFacts("loop-unavailable"));return;}
   if(_loopStarted) return; _loopStarted=true;
   const cEl=document.querySelector(".c");
   if(MOTIONFULL && cEl) cEl.classList.add("motionfull");    // CSS reduced-motion rules are scoped to .c:not(.motionfull)
@@ -9038,6 +9397,7 @@ function startRenderLoop(){
     if(!simulationReady()) return;
     const n=nowParts();
     runRenderStage("prayer-day",maintainPrayerDay);    // promotion, rollover and cold same-day recovery share this visible opportunity
+    runRenderStage("weather-facts",()=>publishWeatherFacts("frame-start"));
     const rt=_RAFNOW();
     if(!ADVANCING && rt-_lastWx>30000){ _lastWx=rt; fetchWeather(); fetchRadar(); }    // refresh real weather ~½-min + radar (self-throttled ~10min); both held during a fast sweep
     else runRenderStage("weather-renewal",()=>renewWeather());   // R002F: request once the record's provider step has ended (+ margin), via retryGate; no timer
@@ -9056,7 +9416,7 @@ function startRenderLoop(){
     // accepted UTC. Bootstrap owns its own callback until this handoff.
     runRenderStage("sky-preview",()=>window.SalahSkyPreview?.present(_RAFNOW()));
     }catch(e){ recordRenderFault("frame",e); }   // residual (unstaged) failure: recorded, never strands the loop
-    finally{ _running=false; if(_wanted) _raf=requestAnimationFrame(loop); }
+    finally{ runRenderStage("weather-facts",()=>publishWeatherFacts("frame-final")); _running=false; if(_wanted) _raf=requestAnimationFrame(loop); }
   }
   function start(){ _wanted=true; if(_raf===null && !_running) _raf=requestAnimationFrame(loop); }   // a running frame reschedules itself in finally
   function stop(){ _wanted=false; if(_raf!==null){ cancelAnimationFrame(_raf); _raf=null; } }
@@ -9066,13 +9426,14 @@ function startRenderLoop(){
   // task instead of the next frame. It runs last and any Moon fault is contained: the frame loop is already
   // scheduled, and prayer publication neither waits for nor depends on it (optional astronomy). Prayer text is
   // published FIRST in that same task (R002F-A2 S1, publishResumePrayer), before any cloud, Moon or sky work.
-  function setVis(){ const on=visible(), resumed=on&&!!cEl&&cEl.classList.contains("paused"); if(resumed) runRenderStage("prayer-resume",publishResumePrayer); rebaseCloudMotion(!on); if(cEl){ cEl.classList.toggle("paused",!on); if(ADVANCING) cEl.classList.add("fast"); } if(on) start(); else stop();
-    if(resumed){ try{ window.SalahMoonRuntime?.request(); updateSkySurface(); }catch(e){ recordRenderFault("moon-resume",e); } } }
+  function setVis(){ const on=visible(), resumed=on&&!!cEl&&cEl.classList.contains("paused"); if(resumed){runRenderStage("prayer-resume",publishResumePrayer);runRenderStage("weather-facts",()=>publishWeatherFacts("resume-before-exposure"));} rebaseCloudMotion(!on); if(cEl){ cEl.classList.toggle("paused",!on); if(ADVANCING) cEl.classList.add("fast"); } if(on) start(); else stop();
+    if(resumed){ try{ window.SalahMoonRuntime?.request(); updateSkySurface(); }catch(e){ recordRenderFault("moon-resume",e); }finally{runRenderStage("weather-facts",()=>publishWeatherFacts("resume-final"));} } }
   document.addEventListener("visibilitychange",setVis);
   if("IntersectionObserver" in window && cEl)
     new IntersectionObserver(es=>{ _onScreen=es[0].isIntersecting; setVis(); },{threshold:0}).observe(cEl);
   if(ADVANCING){ const sc=document.querySelector(".simclock"); if(sc) sc.style.display="block"; updateSimClock(nowParts()); }
   setVis();
+  stopWeatherBootstrapFacts(); // the existing frame/visibility owner now supplies every factual opportunity
 }
 
 // ——————————————————————— in-widget settings (local mode) ———————————————————————

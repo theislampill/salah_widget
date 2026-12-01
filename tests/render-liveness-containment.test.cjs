@@ -62,7 +62,12 @@ function orderSync(src){const h=harness(src);h.run('window.__seen=null;syncWeath
 function orderMoon(src){const h=harness(src);blank(h);h.run('window.__moonSeen=null;window.__moonMode="record";lastMoonMin=-1;render()');
   assert.equal(h.run('window.__moonSeen'),'Isha','the Moon request ran before the prayer stage');}
 function orderHeader(src,setup){const h=harness(src);
-  h.run(setup+'window.__seen=null;const __pwh=paintWeatherHeader;paintWeatherHeader=v=>{window.__seen=document.querySelector("#ce").innerHTML;return __pwh(v);};');
+  h.run(setup+`window.__seen=null;
+    const hook=typeof publishWeatherFacts==="function"?"publishWeatherFacts":"paintWeatherHeader";
+    const original=globalThis[hook];globalThis[hook]=function(...args){
+      if(__seen===null)__seen=document.querySelector("#ce").innerHTML;
+      return original(...args);
+    };`);
   if(setup===SIM_INVALID)assert.equal(h.run('simulationReady()'),false,'fixture must reach the sim-invalid branch');
   blank(h);h.run('render()');
   assert.notEqual(h.run('window.__seen'),null,'header painted');
@@ -70,11 +75,21 @@ function orderHeader(src,setup){const h=harness(src);
   assert.equal(h.select('.left').textContent,'Prayer times unavailable');}
 function headerFailure(src,setup){
   const ref=harness(src);ref.run(setup+'render()');
-  const h=harness(src);h.run(setup);blank(h);h.run('paintWeatherHeader=()=>{throw new Error("injected header failure")};');
+  const h=harness(src);h.run(setup);blank(h);
+  const independent=h.run('typeof publishWeatherFacts==="function"');
+  if(independent){
+    // Fault the concrete writer. Its independent sink receipt now owns this error.
+    Object.defineProperty(h.select('#wi'),'title',{configurable:true,get:()=>'SENTINEL',
+      set(){throw Error('injected header failure');}});
+  }else h.run('paintWeatherHeader=()=>{throw new Error("injected header failure")};');
   assert.equal(tryRun(h,'render()'),null);
   assert.equal(h.select('#ce').innerHTML,ref.select('#ce').innerHTML,'calendar published');
   assert.equal(h.select('.times').innerHTML,ref.select('.times').innerHTML,'withdrawn rows published');
-  assert.ok(faultCount(h,'weather-header')>=1,'the header failure is recorded');
+  if(independent){
+    const report=h.run('_weatherFactsPublication');
+    assert.ok(Array.from(report.errors).some(e=>e.sink==='#wi.title'&&e.message==='injected header failure'),'concrete header fault recorded');
+    assert.ok(Array.from(report.pending).includes('#wi.title'),'unverified header is pending');
+  }else assert.ok(faultCount(h,'weather-header')>=1,'the header failure is recorded');
 }
 
 // ---- R2C-02: loop survives a one-shot throw, stage-contained and residual (frame level) ----
@@ -311,15 +326,15 @@ const MOON_LINE=SOURCE.split('\n').find(s=>s.includes('runRenderStage("moon-geom
 const SYNC_LINE=SOURCE.split('\n').find(s=>s.startsWith('  runRenderStage("weather-sync",syncWeather);'));
 const MUTANTS=[
   ['m1 renderMoon back before the prayer writes',[[MOON_LINE+'\n',''],['    if(M){\n','    if(M){\n'+MOON_LINE+'\n']],src=>orderMoon(src)],
-  ['m2 drop the guaranteed reschedule',[['    finally{ _running=false; if(_wanted) _raf=requestAnimationFrame(loop); }','    finally{ _running=false; }'],
+  ['m2 drop the guaranteed reschedule',[['_running=false; if(_wanted) _raf=requestAnimationFrame(loop);','_running=false;'],
     ['    runRenderStage("sky-preview",()=>window.SalahSkyPreview?.present(_RAFNOW()));\n','    runRenderStage("sky-preview",()=>window.SalahSkyPreview?.present(_RAFNOW()));\n    _raf=requestAnimationFrame(loop);\n']],src=>loopOneShot(src,ARM_FRAME,'frame')],
   ['m3 stage guard swallows without a record',[['catch(e){ recordRenderFault(name,e); return false; }','catch(e){ return false; }']],src=>persistent(src)],
   ['m4 prayer catch-all without the withdrawal',[['if(M || !modelDone) runRenderStage("prayer-withdrawal",withdrawnPrayerStage);','void modelDone;']],src=>prayerFault(src)],
   ['m5 boot Moon guard removed',[['  try{ renderMoon(); }catch(e){ recordRenderFault("moon-geometry",e); }\n\n','  renderMoon();\n\n']],src=>bootContinues(src)],
   ['m6 start guard reads a consumed id',[['    _raf=null; _running=true;','    _running=true;'],['if(_raf===null && !_running) _raf=requestAnimationFrame(loop);','if(!_raf) _raf=requestAnimationFrame(loop);']],src=>hideShowInFrame(src,true)],
   ['m7a syncWeather back ahead of the prayer writes',[[SYNC_LINE+'\n',''],['  let M=null, prayerPublished=false, modelDone=false;\n',SYNC_LINE+'\n  let M=null, prayerPublished=false, modelDone=false;\n']],src=>orderSync(src)],
-  ['m7b sim-invalid header ahead of the calendar',[['runRenderStage("prayer",withdrawnPrayerStage);runRenderStage("weather-header",()=>paintWeatherHeader(weatherHeader(weatherDecision(),false)));',
-    'withdrawPrayerPresentation();runRenderStage("weather-header",()=>paintWeatherHeader(weatherHeader(weatherDecision(),false)));renderCalendarDates(selectCalendarDisplay(null));']],src=>orderHeader(src,SIM_INVALID)],
+  ['m7b sim-invalid header ahead of the calendar',[['if(!simulationReady()){ runRenderStage("prayer",withdrawnPrayerStage);return; }',
+    'if(!simulationReady()){ withdrawPrayerPresentation();publishWeatherFacts("mutant-before-calendar");renderCalendarDates(selectCalendarDisplay(null));return; }']],src=>orderHeader(src,SIM_INVALID)],
   ['m7c no-model header ahead of the calendar',[['    }else withdrawnPrayerStage();','    }else withdrawPrayerPresentation();'],
     ['    runRenderStage("celestial",()=>paintCelestialWithoutTimetable(d));return;','    runRenderStage("celestial",()=>paintCelestialWithoutTimetable(d));renderCalendarDates(selectCalendarDisplay(null));return;']],src=>orderHeader(src,NO_MODEL)],
   ['m8 dedupe by error instance for every stage',[['if((name==="render"||name==="frame") && _frameRecorded.has(error)) return;','if(_frameRecorded.has(error)) return;']],src=>sharedInstance(src)],

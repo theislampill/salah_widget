@@ -41,7 +41,7 @@ const runtime = [
   region('function moonGeometryIdentity(date){', '// Raw backing-canvas measurements only.'),
   region('let _starEls=[],', 'function projectStars(date){'),
   region('function refreshStarAppearance(A){', 'function buildStars(){'),
-  region('function skySceneIdentity(){', '// build the animated weather overlay'),
+  region('function skySceneIdentity(', '// build the animated weather overlay'),
   // Current entries also contain a generated head copy. Bind the helper next
   // to the actual native wrapper, rather than spanning two script elements.
   ...(source.includes('function nativeSolarPresentation(') ? [region('function nativeSolarPresentation(', '\nfunction nativeLunarPresentation(', source.slice(source.lastIndexOf('function nativeSolarPresentation(')))] : []),
@@ -50,6 +50,7 @@ const runtime = [
   region('function applyCloudState(A){', '// Size the present-prayer name'),
   // Joined calendar QA reads its actual last-painted declaration; older source has no such reader.
   ...(source.includes('let _lastDateTruth=') ? [region('let _lastDateTruth=', '\n')] : []),
+  ...(source.includes('const _renderFaults=') ? [region('const _renderFaults=', '// The truthful no-timetable')] : []),
   region('window.qaState=function(){', '// debugMotion telemetry'),
 ].join('\n');
 
@@ -81,7 +82,10 @@ function fixture(options = {}) {
   const nodes = new Map();
   function element() {
     const props = new Map(), attributes = new Map(), classes = new Set();
-    return { dataset: {}, textContent: '', title: '', style: {
+    // DOMStringMap reflects the same data-* attributes used for independent native readback.
+    const dataset=new Proxy(Object.create(null),{set(map,key,value){map[key]=String(value);return true;}});
+    const dataKey=name=>name.slice(5).replace(/-([a-z])/g,(_,letter)=>letter.toUpperCase());
+    return { dataset, textContent: '', title: '', style: {
       setProperty(k, v) { props.set(k, String(v)); },
       getPropertyValue(k) { return props.get(k) || ''; },
       removeProperty(k) { const old=props.get(k)||''; props.delete(k); return old; },
@@ -90,8 +94,9 @@ function fixture(options = {}) {
       remove(...names) { for (const name of names) classes.delete(name); },
       contains(name) { return classes.has(name); },
       toggle(name, force) { const on=force===undefined?!classes.has(name):!!force; if(on)classes.add(name);else classes.delete(name);return on; },
-    }, setAttribute(k,v) { attributes.set(k,String(v)); }, getAttribute(k) { return attributes.get(k) ?? null; },
-    removeAttribute(k) { attributes.delete(k); },
+    }, setAttribute(k,v) { if(k.startsWith('data-'))dataset[dataKey(k)]=v;else attributes.set(k,String(v)); },
+    getAttribute(k) { return k.startsWith('data-')?dataset[dataKey(k)]??null:attributes.get(k)??null; },
+    removeAttribute(k) { if(k.startsWith('data-'))delete dataset[dataKey(k)];else attributes.delete(k); },
     getBoundingClientRect() { return { x:0,y:0,top:0,left:0,right:325,bottom:530,width:325,height:530 }; } };
   }
   const pixels = new Uint8ClampedArray(256 * 256 * 4);
@@ -178,7 +183,7 @@ function fixture(options = {}) {
         if('radarBusy' in values)radarBusy=values.radarBusy;if('lastWxTry' in values)lastWxTry=values.lastWxTry;
         if('lastRadarAt' in values)lastRadarAt=values.lastRadarAt;
         if('retry' in values){_wxRetry.weather=values.retry.weather;_wxRetry.radar=values.retry.radar;}},
-      view:()=>{const a=atmosphere(model());paint(a);return {a,qa:window.qaState()};}
+      view:()=>{const a=atmosphere(model());paint(a);if(typeof publishWeatherFacts==='function')publishWeatherFacts('fixture-render-final');return {a,qa:window.qaState()};}
     };
   `, context, { filename: sourcePath });
   vm.runInContext(configSource, context, { filename: 'config.js' });

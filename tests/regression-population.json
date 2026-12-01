@@ -7,7 +7,7 @@
    "expectedCases": 37
   }
  },
- "nativeTestGlobTimeoutSeconds": 600,
+ "nativeTestGlobTimeoutSeconds": 1200,
  "nativeTestGlob": [
   "tests/builder-preview-publication-mutations.test.cjs",
   "tests/builder-preview-publication.test.cjs",
@@ -81,7 +81,8 @@
   "tests/weather-retry-clock-mutations.test.cjs",
   "tests/weather-retry-clock-state.test.cjs",
   "tests/weather-withdrawal-authority.test.cjs",
-  "tests/weather-withdrawal-mutations.test.cjs"
+  "tests/weather-withdrawal-mutations.test.cjs",
+  "tests/r002f-weather-publication.test.cjs"
  ],
  "commands": [
   {
@@ -1675,6 +1676,10 @@
   {
    "path": "tests/r0033-fake-playwright.cjs",
    "reason": "imported fake of the Playwright surface used by the R0033 isolation module and recipes (records call order, replays synthetic requests through the installed routes); harness of tests/r0033-isolation-wiring.test.cjs, not an instrument"
+  },
+  {
+   "path": "tests/r002f-weather-publisher-vm.cjs",
+   "reason": "R002F-A2 imported native VM adapter with reflected DOM and independent prototype suppression primitives; no production instrumentation"
   }
  ],
  "exclusions": [
@@ -2259,6 +2264,20 @@
      "<playwright package>"
     ],
     "protocol": "one JSON line on stdout and <out>/result.json with the isolation verdict, card and Moon-slot PNGs, <out>/<cell>-<engine>-requests.json; exit 0 complete, 1 error, 2 INCOMPLETE, 3 isolation escape, 4 FAIL (docs/state-contracts/R0033.md section 15.5)"
+   }
+  },
+  {
+   "path": "tools/qa/r002f_weather_steady_parity.cjs",
+   "reason": "Explicit fixed-scene generated-entry comparison requiring the optional @napi-rs/canvas CPU Canvas2D backend; not a dependency of the default regression population. Exercises real published preview and cloud RGBA, not browser CSS compositing.",
+   "owner": "R002F-A2 (docs/state-contracts/R002F.md section 10)",
+   "recipe": {
+    "argv": [
+     "node",
+     "tools/qa/r002f_weather_steady_parity.cjs",
+     "<pinned-baseline-root>",
+     "<candidate-root>"
+    ],
+    "protocol": "JSON comparison receipt; identical DOM payloads and exact 144x232 cloud / 325x530 published preview RGBA hashes, nonzero on any difference"
    }
   }
  ]

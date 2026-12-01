@@ -96,6 +96,8 @@ function harness(options = {}) {
       assert.ok(url.includes(`/timings/${date}?`), `wrong requested day: ${url}`);
       return {ok:options.httpOk === undefined ? true : options.httpOk, status:options.httpStatus || 200, json:async()=>clone(body)};
     },
+    // Weather presentation is an independent sibling of the prayer loader in this isolated fixture.
+    runRenderStage:(_name,operation)=>operation(), publishWeatherFacts(){},
     render:()=>{ rendered.push({today:run("today"),tomorrow:run("tomorrow"),zone:run("tz")}); }
   };
   sandbox.window=sandbox;

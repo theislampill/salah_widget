@@ -39,7 +39,7 @@ test('boot republishes the accepted preview after native scene invalidation befo
  const source=fs.readFileSync(new URL('../../src/native/index.html',import.meta.url),'utf8');
  const boot=source.slice(source.indexOf('async function boot(){'),source.indexOf('// SINGLE rAF render clock'));
  const events=[],frames=[],tasks=[];let visible=true;
- const context={_runtimeGeneration:0,_skyInitialDocument:true,finishInitialSkyDocument(){},_cfgMode:'bare',QA:false,lat:28.5,lon:-81.4,
+ const context={runRenderStage:(_name,operation)=>operation(),publishWeatherFacts(){},_runtimeGeneration:0,_skyInitialDocument:true,finishInitialSkyDocument(){},_cfgMode:'bare',QA:false,lat:28.5,lon:-81.4,
   beginSkyScene(){},simulationReady:()=>true,buildSceneOnce(){},renderMoon(){},startWeather(){events.push('weather');},
   // paint() invalidates the bootstrap scene when it first adopts its scene key.
   render(){visible=false;events.push('native-render');},
@@ -59,7 +59,7 @@ for(const cached of [true,false])test(`${cached?'cached':'network'} prayer boots
  const load=source.slice(source.indexOf('async function loadPrayerData(){'),source.indexOf('// Invalid explicit boot postpones'));
  let visible=true,resolve,updates=0,renders=0;
  const day='07-10-2026',data={meta:{timezone:'America/New_York'}};
- const s={simulationReady:()=>true,lat:28.5,lon:-81.4,tz:'America/New_York',today:null,
+ const s={runRenderStage:(_name,operation)=>operation(),publishWeatherFacts(){},simulationReady:()=>true,lat:28.5,lon:-81.4,tz:'America/New_York',today:null,
   _loopStarted:false,_renderDirty:true,_prayerCooldown:{current:{}},
   beginPrayerRequest:()=>({}),prayerCivilDay:()=>day,requestEligible:()=>true,prayerResultEligible:()=>true,
   readPrayerCache:()=>cached?{date:day,timezone:s.tz,data}:null,
@@ -120,7 +120,7 @@ test('ES34-11 temporal exclusion keys cover the native temporal owners (simTime,
  assert.equal(firstPaint('#local=1&simMoon=0.5').styles.length,1,'a non-temporal simulation key does not suppress the head');
 });
 test('ES34-11 scene identity and reduced motion equal the native owners for default and non-default zones',()=>{
- const scene=nativeSource.slice(nativeSource.indexOf('function skySceneIdentity(){'),nativeSource.indexOf('let _skySceneKey=null'));
+ const scene=nativeSource.slice(nativeSource.indexOf('function skySceneIdentity('),nativeSource.indexOf('let _skySceneKey=null'));
  const motion=nativeSource.match(/const MOTIONFULL = [^;]+;/)[0]+'\n'+nativeSource.match(/const isMotionReduced = [^;]+;/)[0];
  for(const cfg of [{lat:24.47,lon:39.61,tz:'Asia/Riyadh',units:'c'},{lat:51.5072,lon:-0.1276,tz:'Europe/London',units:'f'},{lat:28.5383,lon:-81.3792,units:'c'}])
   for(const hash of ['#local=1','#local=1&motion=full','#local=1&motion=FULL'])for(const reduce of [false,true]){
