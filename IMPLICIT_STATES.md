@@ -3900,6 +3900,15 @@ Original audit: **new (NEW-F-04; also covers the delivery-route omission FND-F-1
 <a id="ism-bld-007"></a>
 ### ISM-BLD-007 — Registered regression suites and the known-failure baseline
 
+**R4 successor draft:** the assessment of `abbe2efd` found remaining wrong verdicts and a refusal of
+valid registered unittest output. The proposed [captured outcome model](docs/state-contracts/R0028-outcome-model.md)
+preserves cases, protocol issues, aggregate claims and input identities before one pure reconciliation
+awards ledger credit atomically. Ordinary case declarations cannot discharge hook/fixture/process errors,
+cancellation, incompletion or conflicting evidence. Scientific receipt ownership is bound to each fresh
+invocation; evaluator imports execute captured source bytes. Catchable interruptions preserve failure
+facts and withhold all partial credit. This draft changes no acceptance/status cells and supplies no
+fresh full-population or native certificate; see [R0028 §14](docs/state-contracts/R0028.md#14-draft-outcome-model-after-the-r4-assessment).
+
 Original audit: **new (NEW-F-05; carries EF01)** · Lane papers: [A](docs/audit/post-rlgwo/lanes/A-prayer-time.md), [D](docs/audit/post-rlgwo/lanes/D-sky-rendering.md), [F](docs/audit/post-rlgwo/lanes/F-installers-build-workflows.md) · Status D / I / V: **DWE / IMS / PEX** · Historical disposition: *new*
 
 - **Scope and decision.** Which instruments count as evidence and which failures are 'known'.

@@ -19,7 +19,9 @@ RUNNER_PATH = Path(__file__).resolve().parents[1] / "tools/cp9/run_native_regres
 spec = importlib.util.spec_from_file_location("native_regression_runner", RUNNER_PATH)
 runner = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = runner
-spec.loader.exec_module(runner)
+# Execute the captured source even when a timestamp-valid older .pyc exists.
+runner_source = RUNNER_PATH.read_bytes()
+exec(compile(runner_source, str(RUNNER_PATH), "exec"), runner.__dict__)
 
 JSON_PASS = json.dumps({"results": [{"name": "actual case", "status": "PASS"}]})
 TAP_PASS = """TAP version 13
@@ -467,14 +469,14 @@ class RunnerMutationTests(unittest.TestCase):
              "        started_elapsed = log.read_text(encoding='utf-8').find('\\n{')\n        row['seconds'] = time.monotonic() - started_elapsed",
              ("test_leading_json_one_second", "test_prefixed_json_one_second")),
             ("success-overrides-nonzero",
-             "                row['status'] = 'FAIL' if row['exitCode'] != 0 else output['status']",
-             "                row['status'] = output['status']",
+             "    row.update(status=status, reason=reason, ledger=report)",
+             "    row.update(status=output['status'], reason=reason, ledger=report)",
              ("test_nonzero_exit_cannot_be_overridden_by_success_output",)),
             ("selected-command-dropped", "    for spec in plan:\n", "    for spec in plan[:-1]:\n",
              ("test_every_selected_command_has_exactly_one_terminal",)),
             ("missing-history-passes",
-             "    elif stop_reason or row['setup']['status'] != 'READY':\n        row['reason'] = stop_reason or row['setup']['reason']",
-             "    elif stop_reason or row['setup']['status'] != 'READY':\n        row['reason'] = stop_reason or row['setup']['reason']\n        row['status'] = 'PASS'",
+             "    status = 'FAIL' if failure else 'INCOMPLETE'",
+             "    status = 'FAIL' if failure else 'PASS'",
              ("test_missing_history_is_incomplete_without_current_substitution",)),
             ("glob-bound-ignored",
              "        glob_options['timeout'] = manifest['nativeTestGlobTimeoutSeconds']",

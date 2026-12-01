@@ -85,7 +85,12 @@
  "commands": [
   {
    "name": "r0040-phase1-rain",
-   "argv": ["node", "--test-reporter=tap", "tests/r0040-rain-red.cjs", "--phase1"],
+   "argv": [
+    "node",
+    "--test-reporter=tap",
+    "tests/r0040-rain-red.cjs",
+    "--phase1"
+   ],
    "protocol": "auto",
    "inputs": [
     "src/native/index.html",
@@ -93,7 +98,9 @@
     "tests/r0040-rain-red.cjs",
     "tools/cp9/row_inventory.cjs"
    ],
-   "covers": ["tests/r0040-rain-red.cjs"],
+   "covers": [
+    "tests/r0040-rain-red.cjs"
+   ],
    "rowInventory": "tests/r0040-rain-red.cjs",
    "outOfPopulationCases": [
     {
@@ -1539,6 +1546,114 @@
     "real-sky/native-star-preview.mjs",
     "real-sky/native-composition.mjs"
    ]
+  },
+  {
+   "name": "py-test_r0028_outcome_model",
+   "argv": [
+    "{python}",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests",
+    "-p",
+    "test_r0028_outcome_model.py",
+    "-v"
+   ],
+   "protocol": "unittest-cases",
+   "covers": [
+    "tests/test_r0028_outcome_model.py"
+   ],
+   "inputs": [
+    "tests/test_r0028_outcome_model.py",
+    "tools/cp9/run_native_regressions.py"
+   ],
+   "env": {
+    "PYTHONUTF8": "1",
+    "PYTHONDONTWRITEBYTECODE": "1"
+   }
+  },
+  {
+   "name": "py-test_r0028_unittest_outcomes",
+   "argv": [
+    "{python}",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests",
+    "-p",
+    "test_r0028_unittest_outcomes.py",
+    "-v"
+   ],
+   "protocol": "unittest-cases",
+   "covers": [
+    "tests/test_r0028_unittest_outcomes.py"
+   ],
+   "inputs": [
+    "tests/test_r0028_unittest_outcomes.py",
+    "tools/cp9/run_native_regressions.py"
+   ],
+   "env": {
+    "PYTHONUTF8": "1",
+    "PYTHONDONTWRITEBYTECODE": "1"
+   }
+  },
+  {
+   "name": "py-test_r0028_scientific_binding",
+   "argv": [
+    "{python}",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests",
+    "-p",
+    "test_r0028_scientific_binding.py",
+    "-v"
+   ],
+   "protocol": "unittest-cases",
+   "covers": [
+    "tests/test_r0028_scientific_binding.py"
+   ],
+   "inputs": [
+    "tests/test_r0028_scientific_binding.py",
+    "tools/cp9/run_native_regressions.py",
+    "tools/cp9/run_scientific_regressions.py"
+   ],
+   "env": {
+    "PYTHONUTF8": "1",
+    "PYTHONDONTWRITEBYTECODE": "1"
+   }
+  },
+  {
+   "name": "py-test_r0028_source_binding",
+   "argv": [
+    "{python}",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests",
+    "-p",
+    "test_r0028_source_binding.py",
+    "-v"
+   ],
+   "protocol": "unittest-cases",
+   "covers": [
+    "tests/test_r0028_source_binding.py"
+   ],
+   "inputs": [
+    "tests/test_r0028_source_binding.py",
+    "tools/cp9/run_native_regressions.py",
+    "tools/cp9/row_inventory.cjs",
+    "tests/test_native_regression_runner.py",
+    "tests/test_regression_ledger.py"
+   ],
+   "env": {
+    "PYTHONUTF8": "1",
+    "PYTHONDONTWRITEBYTECODE": "1"
+   }
   }
  ],
  "modules": [

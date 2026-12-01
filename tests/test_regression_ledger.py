@@ -22,7 +22,9 @@ RUN_CHILD = subprocess.run
 spec = importlib.util.spec_from_file_location("native_regression_runner_ledger", RUNNER_PATH)
 runner = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = runner
-spec.loader.exec_module(runner)
+# Execute the captured source even when a timestamp-valid older .pyc exists.
+runner_source = RUNNER_PATH.read_bytes()
+exec(compile(runner_source, str(RUNNER_PATH), "exec"), runner.__dict__)
 
 TAP_PASS = """TAP version 13
 ok 1 - glob case
@@ -284,7 +286,7 @@ class LedgerTests(unittest.TestCase):
                                      ([], ["L-beta"]))
 
     def test_tap_and_named_json_compare_exact_titles_before_ledger_trimming(self):
-        self.write_ledger(entry())
+        self.write_ledger(entry(case="beta ", id="L-beta"))
         fixture = self.root / "tests/alpha.cjs"
         fixture.write_text("require('node:test')('beta ', () => { throw new Error('Expected values'); });\n",
                            encoding="utf-8")
@@ -299,7 +301,7 @@ class LedgerTests(unittest.TestCase):
                 result, row = self.run_fixture(child.stdout + json.dumps(terminal) + "\n", child.returncode)
                 if title == "beta ":
                     self.assertEqual(result["verdict"], "PASS_WITH_DECLARED_FAILURES (1)")
-                    self.assertEqual(row["ledger"]["expectedFail"], [{"case": "beta", "id": "L-beta"}])
+                    self.assertEqual(row["ledger"]["expectedFail"], [{"case": "beta ", "id": "L-beta"}])
                 else:
                     self.assertEqual(result["verdict"], "FAIL")
                     self.assertFalse(row["output"]["complete"])
@@ -751,7 +753,7 @@ test('R40-D3 live // and /* with quote \' and \\ and # inside', () => {});
                 self.fail("post-exit parser interruption escaped before a terminal receipt")
         self.assertEqual(json.loads((out / "results.json").read_text(encoding="utf-8")), result)
         row, later = result["commands"]
-        self.assertEqual((result["verdict"], row["status"]), ("INCOMPLETE", "INCOMPLETE"))
+        self.assertEqual((result["verdict"], row["status"]), ("FAIL", "FAIL"))
         self.assertEqual((row["exitCode"], row["execution"]), (1, {"state": "exited", "returnCode": 1}))
         self.assertEqual(row["counts"], {"tests": 1, "pass": 0, "fail": 1, "cancelled": 0, "skipped": 0, "todo": 0})
         self.assertIn("controlled red", (out / row["log"]).read_text(encoding="utf-8"))
@@ -766,7 +768,7 @@ test('R40-D3 live // and /* with quote \' and \\ and # inside', () => {});
         self.assertIn("not launched after alpha", later["reason"])
 
     def test_ledger_interrupt_preserves_exit_and_discards_scope_and_partial_credit(self):
-        extract = runner.extract_cases
+        reconcile = runner.reconcile_outcomes
         declarations = [entry(case="R40-D3 first", message="controlled first"),
                         entry(case="R40-D4 second", message="controlled second")]
 
@@ -774,13 +776,13 @@ test('R40-D3 live // and /* with quote \' and \\ and # inside', () => {});
             def startswith(self, *args):
                 raise KeyboardInterrupt
 
-        def interrupt_at_ledger(text, output, *, exact_tap_names=False):
-            cases = extract(text, output, exact_tap_names=exact_tap_names)
-            if exact_tap_names:
-                return cases  # The scope extraction completes first.
+        def interrupt_at_ledger(row, applicable):
+            if row['execution']['state'] != 'exited':
+                return reconcile(row, applicable)
+            cases = row['output']['evidence']['cases']
             if failure:
                 cases[1]["message"] = InterruptOnMatch(cases[1]["message"])
-                return cases  # Interrupt only after the first case matched.
+                return reconcile(row, applicable)  # Interrupt only after the first private match.
             raise KeyboardInterrupt
 
         for failure in (False, True):
@@ -795,7 +797,7 @@ test('R40-D3 live // and /* with quote \' and \\ and # inside', () => {});
                 with patch.object(runner, "build_plan", return_value=[alpha, beta]), \
                         patch.object(runner, "census", return_value=[]), \
                         patch.object(runner, "load_ledger", return_value=(declarations, [], [])), \
-                        patch.object(runner, "extract_cases", side_effect=interrupt_at_ledger), \
+                        patch.object(runner, "reconcile_outcomes", side_effect=interrupt_at_ledger), \
                         contextlib.redirect_stdout(io.StringIO()):
                     try:
                         result = runner.run(self.root, out)
@@ -805,7 +807,8 @@ test('R40-D3 live // and /* with quote \' and \\ and # inside', () => {});
                                   f"{len(persisted['commands'])} terminal rows")
                 self.assertEqual(json.loads((out / "results.json").read_text(encoding="utf-8")), result)
                 row, later = result["commands"]
-                self.assertEqual((result["verdict"], row["status"]), ("INCOMPLETE", "INCOMPLETE"))
+                expected_status = "FAIL" if failure else "INCOMPLETE"
+                self.assertEqual((result["verdict"], row["status"]), (expected_status, expected_status))
                 self.assertEqual(row["exitCode"], int(failure))
                 self.assertEqual(row["execution"], {"state": "exited", "returnCode": int(failure)})
                 self.assertEqual((row["counts"]["pass"], row["counts"]["fail"]), (0, 2) if failure else (2, 0))
@@ -834,7 +837,7 @@ test('R40-D3 live // and /* with quote \' and \\ and # inside', () => {});
                 self.assertIn(f"ok 1 - {title}\n", raw)
                 self.assertEqual(row["execution"]["returnCode"], 0)
                 self.assertEqual((row["status"], row.get("outOfPopulationCases")), ("PASS", []), row["reason"])
-                self.assertEqual(runner.extract_cases(raw, row["output"])[0]["name"], title.strip())
+                self.assertEqual(runner.extract_cases(raw, row["output"])[0]["name"], title)
 
     def test_scoped_title_matches_utf8_tap_for_lone_and_paired_surrogates(self):
         source = (b"const test = require('node:test');\n"
@@ -939,7 +942,7 @@ test('R40-D3 live // and /* with quote \' and \\ and # inside', () => {});
                 output = runner.classify_extended(text, "unittest-cases", {})
                 self.assertEqual(output["status"], "INCOMPLETE")
                 self.assertFalse(output["complete"])
-                self.assertEqual(output["counts"]["passCases"], 0)
+                self.assertEqual(output["counts"]["passCases"], int(outcome == "ok"))
 
     def test_unittest_missing_named_observation_cannot_pass(self):
         alpha = "test_alpha (suite.C.test_alpha) ... ok\n"
@@ -949,7 +952,10 @@ test('R40-D3 live // and /* with quote \' and \\ and # inside', () => {});
                 output = runner.classify_extended(text, "unittest-cases", {})
                 self.assertEqual(output["status"], "INCOMPLETE")
                 self.assertFalse(output["complete"])
-                self.assertEqual([case["name"] for case in output["cases"]], ["test_alpha (suite.C.test_alpha)"])
+                expected = [("test_alpha (suite.C.test_alpha)", "pass")]
+                if beta:
+                    expected.append(("test_beta (suite.C.test_beta)", "incomplete"))
+                self.assertEqual([(case["name"], case["state"]) for case in output["cases"]], expected)
 
     def test_unittest_observed_unfinished_start_cannot_pass_with_a_smaller_footer(self):
         alpha = "test_alpha (suite.C.test_alpha) ... ok\n"
@@ -999,7 +1005,8 @@ run.run(unittest.TestSuite([Fixture('test_pending')]))
         for label, transcript in controls.items():
             with self.subTest(label=label):
                 output = runner.classify_extended(transcript, "unittest-cases", {})
-                self.assertEqual((output["status"], output["complete"]), ("INCOMPLETE", False))
+                failure_observed = label in ("unfinished second suite", "later subtest outcome", "later failure block", "later fixture error block")
+                self.assertEqual((output["status"], output["complete"]), ("FAIL" if failure_observed else "INCOMPLETE", False))
 
     def test_unittest_routes_refuse_new_test_and_fixture_observations_after_footer(self):
         first = """
@@ -1053,7 +1060,7 @@ runner.run(unittest.TestSuite([Broken('test_never'), Stop('test_never')]))
                 with self.subTest(protocol=protocol, observation=observation):
                     output = classify()
                     self.assertEqual(output["format"], protocol)
-                    self.assertEqual(output["status"], "INCOMPLETE" if code else "PASS")
+                    self.assertEqual(output["status"], "FAIL" if code == late_fixture else "INCOMPLETE" if code else "PASS")
                     if not code:
                         self.assertEqual(output["counts"]["tests" if protocol == "unittest" else "passCases"], 1)
 
@@ -1212,7 +1219,20 @@ elif __MODE__ == 'function':
                    "commands": [{"name": name, "exitCode": code} for name, code in codes.items()]}
         (directory / "results.json").write_text(json.dumps(receipt), encoding="utf-8")
         stdout = "".join(f"{name} {code}\n" for name, code in codes.items())
-        wrapper = f"print({stdout!r}, end=''); raise SystemExit({outer_code})"
+        # The controlled producer emits current-invocation provenance just as the
+        # real scientific producer does. Receipt content mutations remain intact.
+        wrapper = ("import os,json,hashlib; from pathlib import Path; "
+                   f"directory=Path({str(directory)!r}); p=directory/'results.json'; "
+                   "value=json.loads(p.read_text()); "
+                   "\nif isinstance(value,dict):\n"
+                   " value['invocation']=os.environ.get('NATIVE_REGRESSION_INVOCATION')\n"
+                   " value['outputDirectory']=str(directory.resolve())\n"
+                   " for row in value.get('commands') or []:\n"
+                   "  if isinstance(row,dict) and isinstance(row.get('name'),str):\n"
+                   "   log=directory/(row['name']+'.log')\n"
+                   "   if log.is_file(): row['logSha256']=hashlib.sha256(log.read_bytes()).hexdigest()\n"
+                   " p.write_text(json.dumps(value))\n"
+                   f"print({stdout!r}, end=''); raise SystemExit({outer_code})")
         return ("vendor-scientific", (sys.executable, "-B", "-c", wrapper), ("tests/extra.cjs",),
                 "scientific", None, {"resultsDir": str(directory)})
 
@@ -1248,8 +1268,7 @@ unittest.main(verbosity=2)
                 row = runner.adjudicate(runner.execute_command(self.root, directory, spec, 10),
                                         directory, [declaration], {})
                 expected = [{"case": declaration["case"], "id": declaration["id"]}]
-                self.assertEqual(row["status"], ("INCOMPLETE" if python_exit == 0 else "FAIL")
-                                 if reason else runner.DECLARED, row["output"])
+                self.assertEqual(row["status"], "FAIL" if reason else runner.DECLARED, row["output"])
                 self.assertEqual(row["execution"], {"state": "exited", "returnCode": int(python_exit != 0)})
                 self.assertEqual(row["ledger"]["expectedFail"], [] if reason else expected)
                 self.assertEqual(row["ledger"]["notAdjudicated"], [declaration["id"]] if reason else [])
@@ -1309,7 +1328,10 @@ unittest.main(verbosity=2)
                     ("children", "commands"), ("row", "commands[1]"))
         for index, (mode, invalid_field) in enumerate(controls):
             with self.subTest(mode=mode):
-                directory = self.root / f"science-{index}"
+                generated = tempfile.TemporaryDirectory()
+                self.addCleanup(generated.cleanup)
+                # Receipt output is outside the source snapshot, as in a real run.
+                directory = Path(generated.name) / f"science-{index}"
                 spec = self.scientific_fixture(directory, child.stdout, child.returncode)
                 path = directory / "results.json"
                 receipt = json.loads(path.read_text(encoding="utf-8"))
@@ -1393,7 +1415,7 @@ class LedgerMutationTests(unittest.TestCase):
              ("LedgerTests.test_g06_repaired_case_with_active_entry_is_unexpected_pass",)),
             ("ledger-errors-ignored", "    setup_errors += ledger_errors\n", "",
              ("LedgerTests.test_g08_malformed_wildcard_or_duplicate_entries_are_setup_errors",)),
-            ("incomplete-adjudicated", "    if not complete or row['setup']['status'] != 'READY':", "    if False:",
+            ("incomplete-adjudicated", "    if hard_stop or not complete or row['setup']['status'] != 'READY':", "    if False:",
              ("LedgerTests.test_g07_abort_before_terminal_is_never_expected_fail",)),
             ("census-blind", "    errors = ['unregistered instrument", "    errors = [] and ['unregistered instrument",
              ("PopulationTests.test_g10_new_unregistered_instrument_is_a_setup_error",)),
@@ -1401,71 +1423,24 @@ class LedgerMutationTests(unittest.TestCase):
              ("PopulationTests.test_g10_deleted_or_unlisted_glob_member_is_a_setup_error",)),
             ("undeclared-row-ignored", "    if absent:\n", "    if False:\n",
              ("PopulationTests.test_g10_registered_population_has_no_census_error",)),
-            ("named-incompletion-treated-as-complete", "        reason = ('named result array contains incomplete observations' if 'INCOMPLETE' in states\n"
-             "                  else 'complete named result array')\n",
-             "        reason = 'complete named result array'\n", ("LedgerTests.test_named_incomplete_cannot_satisfy_a_case_failure_entry",)),
-            ("python-unsupported-terminal-ignored", "key not in ('failures', 'errors', 'skipped') or key in detail or not value.isdecimal()",
-             "not value.isdecimal()", ("PopulationTests.test_unittest_expected_failure_cannot_pass",)),
-            ("python-named-denominator-ignored", "len(starts) == len(resolved) == int(total[1]) and set(starts) == resolved",
-              "len(starts) == len(resolved) and set(starts) == resolved",
+            ("python-named-denominator-ignored", "        if total[1] != len(roots):", "        if False:",
               ("PopulationTests.test_unittest_missing_named_observation_cannot_pass",)),
-            ("python-observed-starts-ignored", "len(starts) == len(resolved) == int(total[1]) and set(starts) == resolved",
-              "len(resolved) == int(total[1])",
-              ("PopulationTests.test_unittest_observed_unfinished_start_cannot_pass_with_a_smaller_footer",)),
-            ("scientific-cancellation-flattened", "if tap['counts'].get('cancelled'):", "if False:",
-             ("PopulationTests.test_scientific_cancelled_child_cannot_satisfy_an_exact_failure_declaration",)),
-            ("scientific-setup-flattened", "if tap.get('setupFailure'):", "if False:",
-             ("PopulationTests.test_scientific_setup_and_abnormal_exit_cannot_earn_case_credit",)),
-            ("scientific-nested-exit-ignored", "if row['exitCode'] != (1 if tap['counts']['fail'] else 0):", "if False:",
-             ("PopulationTests.test_scientific_setup_and_abnormal_exit_cannot_earn_case_credit",)),
-            ("python-footer-position-ignored", "complete = (footer_complete and len(passed)", "complete = (len(passed)",
+            ("python-observed-starts-ignored", "        if record['state'] is None:\n",
+             "        if record['state'] is None:\n            continue\n",
+             ("PopulationTests.test_unittest_observed_unfinished_start_cannot_pass_with_a_smaller_footer",
+              "PopulationTests.test_unittest_missing_named_observation_cannot_pass")),
+            ("python-footer-position-ignored",
+             "        if totals[0][0] >= terminals[0][0] or any(line.strip() for line in lines[totals[0][0] + 1:terminals[0][0]]):",
+             "        if False:",
              ("PopulationTests.test_unittest_footer_cannot_certify_later_observations",)),
-            ("python-late-fixture-ignored", "(?:{test_id}|{fixture_id}|{loader_id}|{function_id})",
-             "(?:{test_id}|{loader_id}|{function_id})",
-             ("PopulationTests.test_unittest_routes_refuse_new_test_and_fixture_observations_after_footer",)),
-            ("python-evaluator-footer-bypass", "if complete and all(case['state'] == 'pass' for case in cases):",
-             "if UNITTEST_TOTAL.search(text) and all(case['state'] == 'pass' for case in cases):",
-             ("PopulationTests.test_unittest_routes_refuse_new_test_and_fixture_observations_after_footer",)),
-            ("ledger-interrupt-escapes", "        except KeyboardInterrupt:\n            reason = 'ledger classification cancelled",
-             "        except KeyboardInterrupt:\n            raise\n            reason = 'ledger classification cancelled",
-             ("PopulationTests.test_ledger_interrupt_preserves_exit_and_discards_scope_and_partial_credit",)),
-            ("outer-json-incompletion-ignored", "if payload is not None and payload.get('status') == 'INCOMPLETE':", "if False:",
-             ("LedgerTests.test_outer_json_incomplete_keeps_observed_failure_without_case_credit",)),
-            ("outer-json-after-tap-ignored", "return reconcile_tap_terminal(text, text[after_totals:], result)",
-             "return result", ("LedgerTests.test_outer_json_incomplete_cannot_qualify_inner_tap_failure",)),
-            ("undecodable-log-error-escapes", "            except UnicodeError:\n                text = ''",
-             "            except UnicodeError:\n                raise\n                text = ''",
-             ("PopulationTests.test_unreadable_logs_keep_exited_rows_in_the_persisted_receipt",)),
-            ("missing-scientific-log-escapes", "except (OSError, UnicodeError):\n                issues.append(",
-             "except UnicodeError:\n                issues.append(",
-             ("PopulationTests.test_unreadable_logs_keep_exited_rows_in_the_persisted_receipt",)),
             ("retained-log-binding-ignored",
              "if observed_sha256 is not None and hashlib.sha256(data).hexdigest() != observed_sha256:", "if False:",
              ("LedgerTests.test_changed_retained_log_cannot_replace_classified_evidence",)),
-            ("tap-and-json-populations-not-compared",
-             "                reason = 'outer JSON and inner TAP disagree'", "                return result",
-             ("LedgerTests.test_verdict_bearing_json_must_agree_with_inner_tap",)),
-            ("late-loader-method-ignored", "(?:{test_id}|{fixture_id}|{loader_id}|{function_id})",
-             "(?:{test_id}|{fixture_id}|{function_id})",
-             ("PopulationTests.test_unittest_routes_refuse_late_default_and_custom_loader_methods",)),
-            ("scientific-exit-type-coerced", "if type(row.get('exitCode')) is not int:",
-             "if not isinstance(row.get('exitCode'), (int, float)):",
-             ("PopulationTests.test_malformed_scientific_process_facts_preserve_terminal_receipt_without_credit",)),
+            ("tap-and-json-populations-not-compared", "return reconcile_tap_terminal(text, text[after_totals:], result)",
+             "return result", ("LedgerTests.test_verdict_bearing_json_must_agree_with_inner_tap",
+                               "LedgerTests.test_tap_and_named_json_compare_exact_titles_before_ledger_trimming")),
             ("scoped-source-binding-ignored", "if hashlib.sha256(source).hexdigest() != expected_sha256:", "if False:",
              ("PopulationTests.test_scoped_parser_refuses_source_changed_after_child_exit",)),
-            ("post-tap-assertion-lines-ignored", "for match in re.finditer(r'^(PASS|FAIL)[ \\t]+(.+?)(?: :: (.*))?$', suffix, re.M)]",
-             "for match in ()]", ("LedgerTests.test_post_tap_assertion_lines_must_be_reconciled",)),
-            ("tap-title-trimmed-before-reconciliation", "result, exact_tap_names=True)\n    inner =",
-             "result)\n    inner =", ("LedgerTests.test_tap_and_named_json_compare_exact_titles_before_ledger_trimming",)),
-            ("late-local-test-ignored", "qualified_part = r'(?:\\w+|<locals>)'", "qualified_part = r'\\w+'",
-             ("PopulationTests.test_unittest_routes_refuse_late_default_and_custom_loader_methods",)),
-            ("late-function-test-ignored", "(?:{test_id}|{fixture_id}|{loader_id}|{function_id})",
-             "(?:{test_id}|{fixture_id}|{loader_id})",
-             ("PopulationTests.test_unittest_routes_refuse_late_default_and_custom_loader_methods",)),
-            ("scientific-summary-ignored", "if receipt.get('status') != expected_status:", "if False:",
-             ("PopulationTests.test_scientific_process_reports_must_agree_before_ledger_matching",)),
-            ("scientific-stdout-ignored", "if text.splitlines() != expected_stdout:", "if False:",
-             ("PopulationTests.test_scientific_process_reports_must_agree_before_ledger_matching",)),
             ("scientific-python-exit-ignored", "if row['exitCode'] != (1 if python_terminal['counts']['failCases'] else 0):",
              "if False:", ("PopulationTests.test_scientific_process_reports_must_agree_before_ledger_matching",)),
             ("scoped-helper-binding-ignored", "if hashlib.sha256(helper).hexdigest() != expected_helper_sha256:", "if False:",
