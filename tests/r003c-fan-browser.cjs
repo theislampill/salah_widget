@@ -81,12 +81,16 @@ function refusingProxy() {
 }
 
 const fixture = (body, type) => ({ body, headers: { 'content-type': type, 'access-control-allow-origin': '*' } });
-function routeFor(origin, fontGate, counts) {
+function routeFor(origin, entry, fontGate, counts) {
   const fonts = [['Inter', 400], ['Inter', 600], ['Fraunces', 600]].map(([family, weight]) =>
     '@font-face{font-family:' + family + ';font-weight:' + weight + ';src:url("' + origin + '/fixture.ttf")}').join('');
   return async raw => {
     const url = new URL(raw);
-    if (url.origin === origin || ['about:', 'data:', 'blob:'].includes(url.protocol)) return true;
+    if (url.origin === origin) {
+      if (url.pathname === '/' + entry) counts.entry++;
+      return true;
+    }
+    if (['about:', 'data:', 'blob:'].includes(url.protocol)) return true;
     if (url.origin === 'https://fonts.googleapis.com' && url.pathname === '/css2') {
       counts.font++;
       await fontGate;
@@ -96,6 +100,7 @@ function routeFor(origin, fontGate, counts) {
     if (date && url.origin === 'https://api.aladhan.com') {
       counts.prayer++;
       const [, day, month, year] = date;
+      counts.prayerDates.push(year + '-' + month + '-' + day);
       const result = structuredClone(prayer);
       Object.assign(result.date.gregorian, { date: date[0].split('/').at(-1), day, year,
         month: { number: +month, en: new Intl.DateTimeFormat('en', { month: 'long', timeZone: 'UTC' })
@@ -112,7 +117,8 @@ async function waitFor(page, fn, label, timeout = 22000) {
   const deadline = Date.now() + timeout;
   while (Date.now() < deadline) {
     try {
-      if (await page.evaluate(fn)) return;
+      const ready = await page.evaluate(fn);
+      if (ready) return ready;
     } catch (error) {
       if (!/execution context was destroyed|cannot find context with specified id/i.test(error.message)) throw error;
     }
@@ -121,29 +127,45 @@ async function waitFor(page, fn, label, timeout = 22000) {
   throw new Error('fixture did not reach ' + label);
 }
 
-async function sample(browser, origin, entry, forced, full = true) {
+async function sample(browser, origin, entry, forced, full = true, inertSheet) {
   const gate = Promise.withResolvers();
-  const counts = { font: 0, prayer: 0, aborted: 0 };
-  const page = await browser.page(routeFor(origin, gate.promise, counts));
+  const counts = { entry: 0, font: 0, prayer: 0, prayerDates: [], aborted: 0 };
+  const page = await browser.page(routeFor(origin, entry, gate.promise, counts));
   try {
     const scene = '#lat=24.47&lon=39.61&label=Madinah&method=4&tz=Asia%2FRiyadh&qa=1' +
       '&simTime=18:55&simWx=0&simCloud=0&simHumid=0' + (forced ? '&debugOptic=anticrep' : '');
-    await page.goto(origin + '/' + entry + scene);
+    const target = origin + '/' + entry + scene;
+    await page.goto(target);
     await waitFor(page, () => document.readyState !== 'loading' && !!document.querySelector('.c'), 'parsed entry');
-    // Missing/inert fan is a measured failure. It must not be turned into a readiness timeout.
-    const structure = await page.evaluate(() => ({
-      fan: document.querySelectorAll('.anticrep').length,
+    // Observe structure before waiting for the fixture, but score it only after admission.
+    const { url, ...structure } = await page.evaluate(() => ({
+      url: location.href, fan: document.querySelectorAll('.anticrep').length,
       nested: document.querySelectorAll('.c > .atmo > div.anticrep').length
     }));
-    if (structure.fan !== 1 || structure.nested !== 1) return { failures: ['one active native fan in its card atmosphere'], structure };
-    await waitFor(page, () => {
+    assert.equal(url, target, 'parsed entry URL matches the served target');
+    assert.ok(counts.entry > 0, 'local entry request observed');
+    const prayerDate = await waitFor(page, () => {
       const card = document.querySelector('.c');
       if (!card.style.getPropertyValue('--antix') ||
         card.classList.contains('sky-pending') || card.classList.contains('sky-initializing')) return false;
       const state = window.qaState?.();
-      return state?.cache.prayerLoaded && !state.cache.prayerStale &&
-        state.cache.prayerDate === state.sim.split(' ')[0] && state.zone?.live === 'Asia/Riyadh';
+      if (state?.cache.prayerLoaded && !state.cache.prayerStale &&
+        state.cache.prayerDate === state.sim.split(' ')[0] && state.zone?.live === 'Asia/Riyadh') return state.cache.prayerDate;
+      return false;
     }, 'current timetable and steady optic publication');
+    assert.ok(counts.prayerDates.includes(prayerDate), 'synthetic timetable request observed for ' + prayerDate);
+    if (inertSheet !== undefined) {
+      const binding = await page.evaluate(sheet => ({
+        inert: [...document.head.querySelectorAll(':scope > template')].flatMap(template =>
+          [...template.content.querySelectorAll('style')])
+          .filter(style => style.sheet === null && style.textContent === sheet).length,
+        live: [...document.querySelectorAll('style')].filter(style => style.textContent === sheet).length
+      }), inertSheet);
+      assert.ok(binding.inert === 1 && binding.live === 0, 'expected one inert generated stylesheet and no live copy');
+    }
+    if (structure.fan !== 1 || structure.nested !== 1) {
+      return { failures: ['one active native fan in its card atmosphere'], structure, counts };
+    }
     const results = [];
     for (const phase of ['before loader', 'explicit class']) {
       results.push(await page.evaluate(browserChecks, { phase, forced }));
@@ -154,7 +176,6 @@ async function sample(browser, origin, entry, forced, full = true) {
       assert.equal(counts.font, 1, 'synthetic font stylesheet consumed once');
       results.push(await page.evaluate(browserChecks, { phase: 'loader applied', forced }));
     }
-    assert.ok(counts.prayer > 0, 'synthetic timetable request observed');
     return { results, counts, failures: results.flatMap(row => row.failures.map(failure => row.phase + ': ' + failure)) };
   } finally {
     gate.resolve();
@@ -163,8 +184,11 @@ async function sample(browser, origin, entry, forced, full = true) {
 }
 
 async function main() {
-  guard.install();
   const args = new Set(process.argv.slice(2));
+  const mutationsRequested = ['--mutants', '--named-mutants', '--generated-mutants'].some(flag => args.has(flag));
+  const mutants = mutationsRequested ? require('./r003c-fan-mutants.cjs') : null;
+  mutants?.assertCompatibleSelectors(args);
+  guard.install();
   const engine = [...args].find(arg => arg.startsWith('--engine='))?.split('=')[1] ?? 'chromium';
   assert.ok(['chromium', 'firefox', 'webkit'].includes(engine), 'unknown engine');
   const temp = fs.realpathSync(process.env.R003C_SCRATCH_ROOT ||
@@ -182,7 +206,7 @@ async function main() {
     const proxyOrigin = await listen(proxy.server);
     browser = engine === 'chromium' ? await chromium.launch(path.join(scratch, 'profile'), proxyOrigin) :
       await require('./r003c-fan-playwright.cjs').launch(engine, proxyOrigin);
-    console.log(JSON.stringify({ engine, product: browser.product, fontFixtureSha256: sha(font),
+    console.log('R003C identity ' + JSON.stringify({ engine, product: browser.product, fontFixtureSha256: sha(font),
       stylesheetSha256: sha(fs.readFileSync(path.join(root, generated))),
       entries: Object.fromEntries(entries.map(name => [name, sha(fs.readFileSync(path.join(root, name)))])) }));
     let failures = 0;
@@ -190,23 +214,24 @@ async function main() {
     for (const entry of entries) {
       for (const forced of [false, true]) {
         const result = await sample(browser, origin, entry, forced);
-        console.log(JSON.stringify({ entry, forced, ...result }));
+        console.log('R003C sample ' + JSON.stringify({ entry, forced, ...result }));
         failures += result.failures.length;
         results.push({ name: entry + (forced ? ' forced' : ' default'), status: result.failures.length ? 'FAIL' : 'PASS' });
       }
     }
-    if (args.has('--mutants') || args.has('--named-mutants') || args.has('--generated-mutants')) {
+    let mutations;
+    if (mutants) {
       assert.equal(failures, 0, 'baseline browser checks must pass before scoring controls');
-      const { campaign } = require('./r003c-fan-mutants.cjs');
-      failures += await campaign({ args, root, scratch, site, entries, generated,
-        measure: (entry, forced) => sample(browser, origin, entry, forced, false) });
+      mutations = await mutants.campaign({ args, root, scratch, site, entries, generated,
+        measure: (entry, inertSheet) => sample(browser, origin, entry, true, false, inertSheet) });
     }
     await browser.close();
     browser = null;
     assert.deepEqual(proxy.attempts, [], 'refusing proxy observed an unrouted attempt');
     assert.deepEqual(guard.state.refused, [], 'Node refused an outbound attempt');
-    console.log(JSON.stringify({ status: failures ? 'FAIL' : 'PASS', results, failures }));
-    process.exitCode = failures ? 1 : 0;
+    const status = failures || mutations?.survived ? 'FAIL' : mutations?.unmeasured ? 'INCOMPLETE' : 'PASS';
+    console.log(JSON.stringify({ status, results, failures, mutations }));
+    process.exitCode = status === 'PASS' ? 0 : status === 'FAIL' ? 1 : 2;
   } finally {
     try { if (browser) await browser.close(); } finally {
       for (const server of [site.server, proxy.server]) {
@@ -217,7 +242,7 @@ async function main() {
   }
 }
 
-main().catch(error => {
+if (require.main === module) main().catch(error => {
   console.error(error);
   process.exitCode = 2;
 });

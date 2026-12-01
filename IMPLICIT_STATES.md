@@ -2894,8 +2894,11 @@ Original audit: **new (R0034 sky-physics registry pass)** · Status D / I / V: *
   admission ([ISM-PRAY-008](#ism-pray-008)). The browser instrument holds the stylesheet response for the fallback
   observation, drives the class as a control and then releases the fixture to observe the loader's own class write.
   Read fan style and the hidden box in each root state before using the separate A1 control for used size, centring
-  and unblurred mask bounds. A missing fixture, unusable geometry or mutated display withholds the corresponding
-  evidence. The [Node pre-filter](tests/r003c-fan-cascade.cjs) rejects unsupported governed constructs and checks
+  and unblurred mask bounds. The instrument observes structure early and admits the entry URL, local request,
+  and routed current timetable before scoring it. An unadmitted page is unmeasured. A measured display or
+  geometry mismatch can disprove the sampled baseline. For mutant credit the failure must match the named
+  witness. Campaign scope and terminal receipt admission are recorded under [ISM-BLD-007](#ism-bld-007).
+  The [Node pre-filter](tests/r003c-fan-cascade.cjs) rejects unsupported governed constructs and checks
   authored inputs without claiming browser effects. The builder owns the stylesheet association
   ([ISM-BLD-001](#ism-bld-001)); the native painter owns the scalar; CSS reads both. Pixel evidence still uses the
   matched visual comparison.
@@ -3766,8 +3769,10 @@ Original audit: **C13** · Lane papers: [F](docs/audit/post-rlgwo/lanes/F-instal
 - **Work orders.** R0027 (issue 69: spectral transform added); R0029 (issue 90: staging, guards, inventory)
 - **PROPOSED (R003C S3 entry binding).** The [browser instrument](tests/r003c-fan-browser.cjs) reads the active generated
   stylesheet, computed styles and real boxes in the linked and inlined entries under [ISM-SKY-035](#ism-sky-035).
-  Inactive stylesheet association withholds evidence. Mutant bytes are served from disposable scratch and a separate
-  CSSOM control removes and restores only the fan selector. The builder remains the sole generated-output writer.
+  It distinguishes active from inert association. The offline inert-sheet control wraps the full style element
+  and checks for one inert template child and no matching live sheet before measuring the loss of the generated
+  hide. Mutant bytes are served from disposable scratch and a separate CSSOM control removes and restores only
+  the fan selector. The builder remains the sole generated-output writer.
 - **Accepted evidence.** `tests/real-sky/native_spectral_cache_build_test.py` 8 OK; build-twice parity (lane F probe: 0 diffs over 509 files; integrator re-run at hand-back). R0029 executor evidence (not yet accepted): see R0029.md ledger
 - **Tests.** `tests/real-sky/native_spectral_cache_build_test.py`, `native_horizon_build_test.py`, `generator_atomicity_test.py`
 - **Observed facts.** integrator confirmed write order and assert lines; R0029 re-ran S0–S4 at `5b846476` (G-01) and reproduced every partial state
@@ -3960,9 +3965,15 @@ Original audit: **new (NEW-F-05; carries EF01)** · Lane papers: [A](docs/audit/
 - **Proposed status (R0028, issue 89).** D / I / V **EIV / EEV / EIV**, taking effect only after independent review and acceptance; the cells above stay at the audit baseline until then.
 - **PROPOSED (R0028, issue 89).** Make the phase 1 case scope explicit in the existing population machine. The instrument defines literal row registrations, the manifest maintainer declares omissions with their owning orders, and the runner writes scope for receipt readers after classifying the terminal. A missing, stale or overlapping declaration, or a row-shaped literal passed to an unrecognised wrapper, fails the command. Scope is absent for a command without opt-in, null with a reason when an opted-in terminal cannot prove it, and a list with its count after successful reconciliation. See [R0028 §12](docs/state-contracts/R0028.md#12-case-scope-in-the-registered-population) for the scope convention, guards and offline controls. Other instrument conventions, ledger state and aggregate verdict rules retain their current owners.
 - **PROPOSED (R003C S3 registration).** The manifest writer registers the S3 browser command and lists its helpers as
-  modules. The runner judges the command's named browser cases and terminal status. Launch, route, fixture or missing
-  observation errors withhold a complete result. The [S3 offline test](tests/r003c-anticrep-docs.test.cjs) checks that
-  command inputs do not overlap module and exclusion registrations. Separately, the row-scope reader still scans
+  modules. The driver emits prefixed observation diagnostics and one bare JSON terminal for the runner's `auto`
+  parser. The runner owns receipt admission, which requires a complete terminal with named browser cases.
+  Launch, route, fixture or missing observation errors withhold credit. The driver rejects conflicting campaign
+  selectors before launch and reconciles each selected target as detected, survived or unmeasured before exit.
+  Only a matching failure on an admitted subject earns mutant credit. A surviving control fails the campaign.
+  An unmeasured control leaves it incomplete unless a measured failure already defeats it.
+  The [offline driver controls](tests/r003c-fan-driver.test.cjs) exercise these guards with test doubles.
+  The [S3 manifest check](tests/r003c-anticrep-docs.test.cjs) checks that command inputs do not overlap module
+  and exclusion registrations. Separately, the row-scope reader still scans
   original lines after skipping comments in its wrapper check. A commented-out row can enter the omitted inventory
   while Node executes zero instances of it. That reconciliation gap remains with R0028.
 - **PROPOSED (R0028 watchdogs).** Test verdict depends on machine load through wall-clock watchdogs. The source-bound VM fixtures bind one validated host timeout per realm. The VM throws `ERR_SCRIPT_EXECUTION_TIMEOUT` to its caller. An uncaught timeout fails the case. The [watchdog contract](docs/state-contracts/R0028.md#vm-watchdogs-in-source-bound-tests) records the default, override, controls and residual load dependence. The controls observe setup and later dispatch separately. They require an observed bounded finite call before submitting the infinite script and check that realm-local state survives interruption. Command completion and exact ledger adjudication remain separate. The existing status cells are unchanged.

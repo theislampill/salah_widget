@@ -8,13 +8,16 @@ const { replaceOnce, fanNode, atmoTag, authored, fanInline, changedValues, gener
 
 const replace = (from, to) => html => replaceOnce(html, from, to);
 const link = '<link rel="stylesheet" href="real-sky/native-sky.css">';
+const inlineSheet = sheet => '<style>' + sheet + '</style>';
 const hide = '.atmo .airglow,.atmo .aurora,.atmo .scatter,.atmo .belt,.atmo .anticrep,.atmo>.sun{display:none!important}';
 const mask = 'radial-gradient(circle,#000 6%,rgba(0,0,0,.4) 30%,transparent 60%)';
 const noFan = hide.replace('.atmo .anticrep,', '');
 const stylesheet = '<link rel="stylesheet" href="review-fan-override.css">';
 const controls = [
   ['online-inert-sheet', 'index.html', replace(link, '<template>' + link + '</template>'), /sheet|display/],
-  ['offline-inert-sheet', 'offline.html', (html, sheet) => replaceOnce(html, sheet, '<template><style>' + sheet + '</style></template>'), /sheet|display/],
+  ['offline-inert-sheet', 'offline.html', (html, sheet) =>
+    replaceOnce(html, inlineSheet(sheet), '<template>' + inlineSheet(sheet) + '</template>'),
+    /generated sheet (?:binding|active on screen)|active generated hide group/, true],
   ['online-print-sheet', 'index.html', replace(link, link.replace('>', ' media="print">')), /sheet|display/],
   ['online-repointed-sheet', 'index.html', replace(link, link.replace('native-sky.css', 'other.css')), /sheet|display/],
   ['linked-or-inlined-print-hide', 'both', { sheet: replace(hide, '@media print{' + hide + '}') }, /hide|display/],
@@ -62,7 +65,14 @@ const expectedProperty = property => {
   return new RegExp(property);
 };
 
+function assertCompatibleSelectors(args) {
+  assert.ok(!args.has('--named-mutants') || !args.has('--generated-mutants'),
+    'cannot combine --named-mutants and --generated-mutants');
+}
+
 async function campaign({ args, root, scratch, site, entries, generated, measure }) {
+  assertCompatibleSelectors(args);
+  assert.deepEqual([...entries].sort(), ['index.html', 'offline.html'], 'mutation campaign requires both canonical entries');
   const variants = [];
   if (!args.has('--generated-mutants')) variants.push(...controls);
   if (!args.has('--named-mutants')) {
@@ -71,6 +81,8 @@ async function campaign({ args, root, scratch, site, entries, generated, measure
         ['family-' + property + '-' + (index + 1), 'both', mutate, expectedProperty(property)]));
     }
   }
+  const targets = variants.reduce((count, [, target]) => count + (target === 'both' ? 2 : 1), 0);
+  assert.ok(targets > 0, 'mutation campaign requires a nonempty target population');
   const directory = path.join(scratch, 'mutant');
   fs.mkdirSync(path.join(directory, 'real-sky'), { recursive: true });
   const sheet = fs.readFileSync(path.join(root, generated), 'utf8');
@@ -79,32 +91,35 @@ async function campaign({ args, root, scratch, site, entries, generated, measure
   let detected = 0;
   let survived = 0;
   let unmeasured = 0;
-  for (const [name, target, change, expected] of variants) {
-    const mutatedSheet = change.sheet?.(sheet) ?? sheet;
-    fs.writeFileSync(path.join(directory, generated), mutatedSheet);
-    for (const entry of entries.filter(entry => target === 'both' || target === entry)) {
-      const original = base[entry];
-      const mutated = change.sheet ? entry === 'offline.html' ? replaceOnce(original, sheet, mutatedSheet) : original :
-        change(original, sheet);
-      assert.ok(mutated !== original || mutatedSheet !== sheet, name + ' changes the served subject');
-      fs.writeFileSync(path.join(directory, entry), mutated);
-      const identity = { entrySha256: digest(mutated), sheetSha256: digest(mutatedSheet) };
-      try {
-        const reading = await measure(entry, true);
-        const witness = reading.failures.find(failure => expected.test(failure));
-        if (witness) detected++;
-        else survived++;
-        console.log(JSON.stringify({ name, entry, ...identity, result: witness ? 'DETECTED' : 'SURVIVED',
-          witness, failures: reading.failures }));
-      } catch (error) {
-        unmeasured++;
-        console.log(JSON.stringify({ name, entry, ...identity, result: 'UNMEASURED', error: error.message }));
+  try {
+    for (const [name, target, change, expected, needsInertSheet] of variants) {
+      const mutatedSheet = change.sheet?.(sheet) ?? sheet;
+      fs.writeFileSync(path.join(directory, generated), mutatedSheet);
+      for (const entry of entries.filter(entry => target === 'both' || target === entry)) {
+        const original = base[entry];
+        const mutated = change.sheet ? entry === 'offline.html' ? replaceOnce(original, sheet, mutatedSheet) : original :
+          change(original, sheet);
+        assert.ok(mutated !== original || mutatedSheet !== sheet, name + ' changes the served subject');
+        fs.writeFileSync(path.join(directory, entry), mutated);
+        const identity = { entrySha256: digest(mutated), sheetSha256: digest(mutatedSheet) };
+        try {
+          const reading = await measure(entry, needsInertSheet ? sheet : undefined);
+          const witness = reading.failures.find(failure => expected.test(failure));
+          if (witness) detected++;
+          else survived++;
+          console.log('R003C mutation ' + JSON.stringify({ name, entry, ...identity, result: witness ? 'DETECTED' : 'SURVIVED',
+            witness, failures: reading.failures }));
+        } catch (error) {
+          unmeasured++;
+          console.log('R003C mutation ' + JSON.stringify({ name, entry, ...identity, result: 'UNMEASURED', error: error.message }));
+        }
       }
     }
+  } finally {
+    site.use(undefined);
   }
-  site.use(undefined);
-  console.log(JSON.stringify({ controls: variants.length, detected, survived, unmeasured }));
-  return survived + unmeasured;
+  assert.equal(detected + survived + unmeasured, targets, 'mutation entry totals reconcile with selected targets');
+  return { controls: variants.length, targets, detected, survived, unmeasured };
 }
 
-module.exports = { campaign };
+module.exports = { assertCompatibleSelectors, campaign };
