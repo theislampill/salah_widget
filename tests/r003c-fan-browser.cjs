@@ -8,7 +8,8 @@ const { setTimeout: delay } = require('node:timers/promises');
 const guard = require('../tools/qa/v1_net_guard.cjs');
 const chromium = require('./r003c-chromium.cjs');
 const prayer = require('./r0002-ordinary.json');
-const { authoredMaskMismatches, browserChecks, maskImage } = require('./r003c-fan-observation.cjs');
+const { browserChecks, maskImage } = require('./r003c-fan-observation.cjs');
+const { boundResponse } = require('./r003c-fan-transport.cjs');
 
 const root = path.resolve(__dirname, '..');
 const entries = ['index.html', 'offline.html'];
@@ -82,13 +83,20 @@ function refusingProxy() {
 }
 
 const fixture = (body, type) => ({ body, headers: { 'content-type': type, 'access-control-allow-origin': '*' } });
-function routeFor(origin, entry, fontGate, counts) {
+function routeFor(origin, entry, fontGate, counts, identity) {
   const fonts = [['Inter', 400], ['Inter', 600], ['Fraunces', 600]].map(([family, weight]) =>
     '@font-face{font-family:' + family + ';font-weight:' + weight + ';src:url("' + origin + '/fixture.ttf")}').join('');
   return async raw => {
     const url = new URL(raw);
     if (url.origin === origin) {
       if (url.pathname === '/' + entry) counts.entry++;
+      const expected = url.pathname === '/' + entry ? identity?.entrySha256 :
+        url.pathname === '/' + generated ? identity?.sheetSha256 : null;
+      if (expected) {
+        const response = await boundResponse(url.href, expected);
+        counts.served.push(response.receipt);
+        return response;
+      }
       return true;
     }
     if (['about:', 'data:', 'blob:'].includes(url.protocol)) return true;
@@ -117,12 +125,8 @@ function routeFor(origin, entry, fontGate, counts) {
 async function waitFor(page, fn, label, timeout = 22000) {
   const deadline = Date.now() + timeout;
   while (Date.now() < deadline) {
-    try {
-      const ready = await page.evaluate(fn);
-      if (ready) return ready;
-    } catch (error) {
-      if (!/execution context was destroyed|cannot find context with specified id/i.test(error.message)) throw error;
-    }
+    const ready = await page.evaluate(fn);
+    if (ready) return ready;
     await delay(60);
   }
   throw new Error('fixture did not reach ' + label);
@@ -133,8 +137,9 @@ function requireBox(box, label) {
     label + ' requires a finite rectangle');
 }
 
-async function observePhase(page, phase, forced) {
-  const reading = await page.evaluate(browserChecks, { phase, forced, maskImage });
+async function observePhase(page, phase, forced, options = {}) {
+  const reading = await page.evaluate(browserChecks, { phase, forced, maskImage,
+    generatedCss:options.generatedCss,seed:options.seed });
   assert.equal(reading?.phase, phase, 'observation phase matches the requested ' + phase);
   assert.ok(Array.isArray(reading.mismatches), phase + ': expected observation mismatches array');
   requireBox(reading.hidden?.box, phase + ': B fan box');
@@ -150,12 +155,25 @@ async function observePhase(page, phase, forced) {
   return reading;
 }
 
-async function sample(browser, origin, entry, forced, full = true, inertSheet) {
+function entryBinding(generatedCss) {
+  const offline = location.pathname.endsWith('/offline.html');
+  const final = [...document.head.querySelectorAll(':scope > style, :scope > link[rel~="stylesheet"]')].at(-1);
+  const bound = offline ? final?.tagName === 'STYLE' && final.textContent === generatedCss :
+    final?.tagName === 'LINK' && new URL(final.href).origin === location.origin &&
+    new URL(final.href).pathname === '/real-sky/native-sky.css';
+  return {bound:!!bound,active:!!(bound && final.sheet && !final.sheet.disabled && matchMedia(final.media || 'all').matches)};
+}
+
+async function sample(browser, origin, entry, forced, full = true, inertSheet, options = {}) {
   const gate = Promise.withResolvers();
-  const counts = { entry: 0, font: 0, prayer: 0, prayerDates: [], aborted: 0 };
-  let page;
+  const counts = {entry:0,font:0,prayer:0,prayerDates:[],aborted:0,served:[]};
+  const generatedCss = options.generatedCss ?? fs.readFileSync(path.join(root,generated),'utf8');
+  const identity = options.identity ?? {entrySha256:sha(fs.readFileSync(path.join(root,entry))),sheetSha256:sha(generatedCss)};
+  assert.equal(sha(generatedCss),identity.sheetSha256,'supplied stylesheet identity matches its bytes');
+  let page, reading;
+  const errors = [];
   try {
-    page = await browser.page(routeFor(origin, entry, gate.promise, counts));
+    page = await browser.page(routeFor(origin,entry,gate.promise,counts,identity),() => gate.resolve());
     const scene = '#lat=24.47&lon=39.61&label=Madinah&method=4&tz=Asia%2FRiyadh&qa=1' +
       '&simTime=18:55&simWx=0&simCloud=0&simHumid=0' + (forced ? '&debugOptic=anticrep' : '');
     const target = origin + '/' + entry + scene;
@@ -168,6 +186,8 @@ async function sample(browser, origin, entry, forced, full = true, inertSheet) {
     }));
     assert.equal(url, target, 'parsed entry URL matches the served target');
     assert.ok(counts.entry > 0, 'local entry request observed');
+    assert.ok(counts.served.some(receipt => new URL(receipt.url).pathname === '/' + entry &&
+      receipt.sha256 === identity.entrySha256),'digest-checked entry response delivered to the browser');
     const prayerDate = await waitFor(page, () => {
       const card = document.querySelector('.c');
       if (!card.style.getPropertyValue('--antix') ||
@@ -188,46 +208,59 @@ async function sample(browser, origin, entry, forced, full = true, inertSheet) {
       assert.ok(binding.inert === 1 && binding.live === 0, 'expected one inert generated stylesheet and no live copy');
     }
     if (structure.fan !== 1 || structure.nested !== 1) {
+      const binding = await page.evaluate(entryBinding,generatedCss);
+      assert.ok(binding.bound && binding.active,'structural sample requires its active generated sheet binding');
+      if (entry === 'index.html') assert.ok(counts.served.some(receipt =>
+        new URL(receipt.url).pathname === '/' + generated && receipt.sha256 === identity.sheetSha256),
+        'structural sample requires its digest-checked generated stylesheet');
       const label = 'one active native fan in its card atmosphere';
-      return { failures: [label], mismatches: [{ label }], structure, counts };
+      reading = {failures:[label],mismatches:[{label,stage:'structure',target:'fan'}],structure,counts,identity};
+    } else {
+      const results = [];
+      for (const phase of ['before loader','explicit class']) {
+        results.push(await observePhase(page,phase,forced,{...options,generatedCss}));
+      }
+      gate.resolve();
+      if (full) {
+        await waitFor(page,() => document.documentElement.classList.contains('webfonts'),'font loader class');
+        assert.equal(counts.font,1,'synthetic font stylesheet consumed once');
+        results.push(await observePhase(page,'loader applied',forced,{...options,generatedCss}));
+      }
+      const mismatches = results.flatMap(({phase,mismatches}) => mismatches.map(mismatch => ({phase,...mismatch})));
+      const failures = mismatches.map(({phase,label,detail}) => phase + ': ' + label + (detail ? ' ' + detail : ''));
+      if (entry === 'index.html' && !mismatches.some(({label}) =>
+        ['generated sheet binding','generated sheet active on screen'].includes(label))) {
+        assert.ok(counts.served.some(receipt => new URL(receipt.url).pathname === '/' + generated &&
+          receipt.sha256 === identity.sheetSha256),'digest-checked generated stylesheet delivered to the browser');
+      }
+      reading = {results,counts,identity,structure,failures,mismatches};
     }
-    // CSSOM can coalesce aliases. Take a source snapshot of enabled screen
-    // sheets and tokenize it on the Node side, separately from computed style.
-    const authoredStyles = await page.evaluate(() => [...document.head.querySelectorAll(':scope > style')]
-      .filter(node => node.sheet && !node.sheet.disabled && matchMedia(node.media || 'all').matches)
-      .map(node => node.textContent));
-    const results = [];
-    for (const phase of ['before loader', 'explicit class']) {
-      results.push(await observePhase(page, phase, forced));
-    }
-    gate.resolve();
-    if (full) {
-      await waitFor(page, () => document.documentElement.classList.contains('webfonts'), 'font loader class');
-      assert.equal(counts.font, 1, 'synthetic font stylesheet consumed once');
-      results.push(await observePhase(page, 'loader applied', forced));
-    }
-    results[0].mismatches.push(...authoredMaskMismatches(authoredStyles));
-    const mismatches = results.flatMap(({ phase, mismatches }) => mismatches.map(mismatch => ({ phase, ...mismatch })));
-    const failures = mismatches.map(({ phase, label, detail }) => phase + ': ' + label + (detail ? ' ' + detail : ''));
-    return { results, counts, failures, mismatches };
-  } finally {
-    gate.resolve();
-    await page?.close();
-  }
+  } catch (error) { errors.push(error); }
+  // Every observation is provisional until request and context settlement.
+  // Release the gate on setup failure too, and preserve both error causes.
+  gate.resolve();
+  try { await page?.close(); } catch (error) { errors.push(error); }
+  if (errors.length) throw combined(errors,'sample and settlement failed');
+  assert.ok(reading,'settled sample requires an observation');
+  reading.settled = true;
+  return reading;
+}
+function combined(errors,message) {
+  return errors.length === 1 ? errors[0] : new AggregateError(errors,message + ': ' + errors.map(error => error.message).join('; '));
 }
 
 async function main() {
   const argv = process.argv.slice(2);
   const engines = argv.filter(arg => arg.startsWith('--engine='));
   for (const arg of argv) {
-    assert.ok(selectors.includes(arg) || engines.includes(arg), 'unknown option: ' + arg);
+    assert.ok(selectors.includes(arg) || arg === '--equivalents' || engines.includes(arg), 'unknown option: ' + arg);
   }
   assert.ok(engines.length <= 1, 'specify at most one engine');
   const engine = engines[0]?.slice('--engine='.length) ?? 'chromium';
   assert.ok(['chromium', 'firefox', 'webkit'].includes(engine), 'unknown engine: ' + engine);
   const args = new Set(argv);
   const mutationsRequested = selectors.some(flag => args.has(flag));
-  const mutants = mutationsRequested ? require('./r003c-fan-mutants.cjs') : null;
+  const mutants = mutationsRequested || args.has('--equivalents') ? require('./r003c-fan-mutants.cjs') : null;
   mutants?.assertCompatibleSelectors(args);
   guard.install();
   const temp = fs.realpathSync(process.env.R003C_SCRATCH_ROOT ||
@@ -239,7 +272,8 @@ async function main() {
   assert.equal(path.dirname(scratch), temp, 'resolved scratch is a direct child of the selected temp directory');
   const site = createSite(font);
   const proxy = refusingProxy();
-  let browser;
+  let browser, terminal;
+  const errors = [];
   try {
     const origin = await listen(site.server);
     const proxyOrigin = await listen(proxy.server);
@@ -258,30 +292,39 @@ async function main() {
         results.push({ name: entry + (forced ? ' forced' : ' default'), status: result.failures.length ? 'FAIL' : 'PASS' });
       }
     }
-    let mutations;
-    if (mutants) {
+    let mutations, equivalence;
+    if (mutationsRequested) {
       assert.equal(failures, 0, 'baseline browser checks must pass before scoring controls');
       mutations = await mutants.campaign({ args, root, scratch, site, entries, generated,
-        measure: (entry, inertSheet) => sample(browser, origin, entry, true, false, inertSheet) });
+        measure:(entry,inertSheet,options) => sample(browser,origin,entry,true,false,inertSheet,options) });
     }
-    await browser.close();
+    if (args.has('--equivalents')) {
+      assert.equal(failures,0,'baseline browser checks must pass before equivalent inputs');
+      equivalence = await mutants.equivalenceCampaign({root,scratch,site,entries,generated,
+        measure:(entry,forced,options) => sample(browser,origin,entry,forced,true,undefined,options)});
+    }
+    const closing = browser;
     browser = null;
+    await closing.close();
     assert.deepEqual(proxy.attempts, [], 'refusing proxy observed an unrouted attempt');
     assert.deepEqual(guard.state.refused, [], 'Node refused an outbound attempt');
-    const status = failures || mutations?.survived ? 'FAIL' : mutations?.unmeasured ? 'INCOMPLETE' : 'PASS';
-    console.log(JSON.stringify({ status, results, failures, mutations }));
-    process.exitCode = status === 'PASS' ? 0 : status === 'FAIL' ? 1 : 2;
-  } finally {
-    try { if (browser) await browser.close(); } finally {
-      for (const server of [site.server, proxy.server]) {
-        if (server.listening) await new Promise(resolve => server.close(resolve));
-      }
-      fs.rmSync(scratch, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
+    const status = failures || mutations?.survived || equivalence?.failed ? 'FAIL' :
+      mutations?.unmeasured || mutations?.unconstructed || equivalence?.unmeasured ? 'INCOMPLETE' : 'PASS';
+    terminal = {status,results,failures,mutations,equivalence};
+  } catch (error) { errors.push(error); }
+  if (browser) { try { await browser.close(); } catch (error) { errors.push(error); } }
+  for (const server of [site.server,proxy.server]) {
+    if (server.listening) {
+      try { await new Promise((resolve,reject) => server.close(error => error ? reject(error) : resolve())); }
+      catch (error) { errors.push(error); }
     }
   }
+  try { fs.rmSync(scratch,{recursive:true,force:true,maxRetries:3,retryDelay:100}); }
+  catch (error) { errors.push(error); }
+  if (errors.length) throw combined(errors,'browser run and cleanup failed');
+  assert.ok(terminal,'completed browser run requires a terminal result');
+  console.log(JSON.stringify(terminal));
+  process.exitCode = terminal.status === 'PASS' ? 0 : terminal.status === 'FAIL' ? 1 : 2;
 }
-
-if (require.main === module) main().catch(error => {
-  console.error(error);
-  process.exitCode = 2;
-});
+module.exports = {main,sample,observePhase,routeFor,createSite,listen,combined};
+if (require.main === module) main().catch(error => { console.error(error);process.exitCode = 2; });

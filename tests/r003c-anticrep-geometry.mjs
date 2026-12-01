@@ -1,8 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { checkScenario, prepareEntry } from './r003c-fan-cascade.cjs';
-import { compact, split } from './r003c-fan-syntax.cjs';
 import { physicalSkyState } from '../real-sky/core/src/sky-state.mjs';
 import { projectPerspective } from '../real-sky/core/src/projection.mjs';
 import { skyProjection } from '../real-sky/core/src/physical-sky-renderer.mjs';
@@ -23,7 +21,7 @@ function assertPublishedFanBounds(contract, { fan, paddingHeight }) {
   assert.deepEqual(rounded, published, 'fresh fan geometry and alpha bounds must match the contract at its stated precision');
 }
 
-test('R003C S3-03 camera census, CSS geometry and wrong-camera control', t => {
+test('R003C S3-03 camera census, documented analytic geometry and wrong-camera control', t => {
   const source = read('src/native/index.html');
   const firstPaint = read('real-sky/native-first-paint.mjs');
   const host = read('real-sky/native-host-hooks.js');
@@ -115,23 +113,10 @@ test('R003C S3-03 camera census, CSS geometry and wrong-camera control', t => {
   const bottomAltitudes = [0, width / 2, width].map(x => viewMappings.default.unproject(x, height).altDeg);
   assert.ok(bottomAltitudes.every(alt => Math.abs(alt) < 1e-12));
 
-  const emitted = read('real-sky/native-sky.css');
-  const entries = ['index.html', 'offline.html'].map(name => {
-    const entry = prepareEntry(name, read(name), emitted);
-    return { ...checkScenario(entry), naturalOpacity: checkScenario(entry, { publication: '.20' }).opacity,
-      forcedOpacity: checkScenario(entry, { publication: '.64' }).opacity };
-  });
-  assert.deepEqual(entries[1], entries[0], 'both rebuilt entries supply the same geometry inputs');
-  const { fan: styles, card, naturalOpacity, forcedOpacity } = entries[0];
-  const dimension = (style, property) => style.get(property)[0].value;
-  const border = dimension(card, 'border-top-width');
-  const [, ...gradientStops] = split(styles.get('background-image')[0].items, ',').map(compact);
-  const gradientPeakAlpha = Math.max(...gradientStops.map(([color]) => split(color.items, ',')[3][0].value));
-  const [, opaque, middle, clear] = split(styles.get('mask-image')[0].items, ',').map(compact);
-  const opaqueRadius = opaque[1].value / 100;
-  const middleRadius = middle[1].value / 100;
-  const middleAlpha = split(middle[0].items, ',')[3][0].value;
-  const clearRadius = clear[1].value / 100;
+  // Document arithmetic only. The browser independently measures used CSS geometry.
+  const border = 1, fanSize = 560, gradientPeakAlpha = 0.12;
+  const naturalOpacity = 0.20, forcedOpacity = 0.64;
+  const opaqueRadius = 0.06, middleRadius = 0.30, middleAlpha = 0.40, clearRadius = 0.60;
   const paddingHeight = height - 2 * border;
   const paddingWidth = width - 2 * border;
   const runtimeSunMetrics = new Function('sunAltAt', source.match(/function sunMetrics\(M\)\{[^]*?\n\}/)[0] + ';return sunMetrics;')(() => 40);
@@ -140,7 +125,7 @@ test('R003C S3-03 camera census, CSS geometry and wrong-camera control', t => {
   const fanXPercent = +(100 - runtimeSunMetrics({ noon: 720, nowAbs: 18 * 60 + 55 }).x).toFixed(1);
   function fanGeometry(topPercent) {
     const fanY = paddingHeight * topPercent / 100;
-    const farthestCorner = Math.hypot(dimension(styles, 'width') / 2, dimension(styles, 'height') / 2);
+    const farthestCorner = Math.hypot(fanSize / 2, fanSize / 2);
     const edgeRadius = (fanY - paddingHeight) / farthestCorner;
     assert.ok(edgeRadius >= opaqueRadius && edgeRadius < middleRadius,
       'bottom edge must be inside the modelled mask interval');
@@ -154,7 +139,7 @@ test('R003C S3-03 camera census, CSS geometry and wrong-camera control', t => {
         forced: forcedOpacity * gradientPeakAlpha * alphaAtEdge }
     };
   }
-  const fan = fanGeometry(dimension(styles, 'top'));
+  const fan = fanGeometry(122);
   const oppositeCorner = { x: width - 20, y: height - 40 };
   assert.notEqual(fan.x, oppositeCorner.x);
   assert.ok(fan.y > height);
@@ -175,10 +160,11 @@ test('R003C S3-03 camera census, CSS geometry and wrong-camera control', t => {
   assert.deepEqual(census, table, 'fresh projection census must match the contract');
   assertPublishedFanBounds(contract, { fan, paddingHeight });
   const movedFan = fanGeometry(118);
-  assert.notEqual(movedFan.y, fan.y, 'the seeded CSS move must change the apex');
+  assert.notEqual(movedFan.y, fan.y, 'the analytic top-percent control must change the apex');
   assert.throws(() => assertPublishedFanBounds(contract, { fan: movedFan, paddingHeight }),
     /fresh fan geometry and alpha bounds must match the contract/);
   t.diagnostic(JSON.stringify({
+    cssPresentation: 'UNMEASURED — engine required',
     views, rows, totals, bottomAltitudes, maximumProjectionResidualPx, maximumInverseResidualDeg,
     witness: projectPerspective(witness, views.northLow), nullDifferences: 0,
     seededWrongCameraRejected: true, fan, oppositeCorner

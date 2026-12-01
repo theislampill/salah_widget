@@ -64,7 +64,11 @@
   "tests/r003a-docs-truth.test.cjs",
   "tests/r003c-anticrep-docs.test.cjs",
   "tests/r003c-fan-driver.test.cjs",
+  "tests/r003c-fan-lifecycle.test.cjs",
+  "tests/r003c-fan-observation.test.cjs",
+  "tests/r003c-fan-prefilter.test.cjs",
   "tests/r003c-fan-syntax.test.cjs",
+  "tests/r003c-fan-transport.test.cjs",
   "tests/r0041-presenter-census.test.cjs",
   "tests/r0041-preview-clear.test.cjs",
   "tests/radar-acquisition-scope.test.cjs",
@@ -1626,17 +1630,32 @@
  "modules": [
   {
    "path": "tests/r003c-fan-cascade.cjs",
-   "reason": "R003C fail-closed offline pre-filter shared by the entry checks and syntax unit tests",
+   "reason": "R003C pre-filter establishes bounded entry and stylesheet byte facts and defers presentation to native engines",
    "owner": "R003C"
   },
   {
    "path": "tests/r003c-fan-syntax.cjs",
-   "reason": "R003C stylesheet and entry tokenizer used by the cascade and syntax unit tests",
+   "reason": "R003C bounded HTML reader for entry fixtures and tokenization helpers exercised by syntax tests",
    "owner": "R003C"
   },
   {
    "path": "tests/r003c-chromium.cjs",
    "reason": "R003C Chromium pipe transport for the registered computed-style browser command",
+   "owner": "R003C"
+  },
+  {
+   "path": "tests/r003c-fan-equivalents.cjs",
+   "reason": "R003C equivalent CSS fixtures shared by the pre-filter tests and native browser campaign",
+   "owner": "R003C"
+  },
+  {
+   "path": "tests/r003c-fan-lifecycle.cjs",
+   "reason": "R003C browser request settlement and cleanup shared by the native browser adapters",
+   "owner": "R003C"
+  },
+  {
+   "path": "tests/r003c-fan-transport.cjs",
+   "reason": "R003C loopback response transport binds browser-delivered entry and stylesheet bytes to their SHA-256 digests",
    "owner": "R003C"
   },
   {

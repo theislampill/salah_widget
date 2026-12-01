@@ -12,16 +12,20 @@ const { load } = require('./r001d-harness.cjs');
 const origin = 'http://127.0.0.1:8310';
 const sheet = '.atmo .anticrep{display:none!important}';
 const activeStyle = '<style>' + sheet + '</style>';
-const entryBytes = '<head><style>.c{overflow:hidden}</style>' + activeStyle +
-  '</head><body><div class="anticrep"></div></body>';
+
 const structureFailure = 'one active native fan in its card atmosphere';
 const currentDay = '08-09-2026';
 const activeFanRule = fs.readFileSync(path.join(__dirname, '../src/native/index.html'), 'utf8')
   .match(/^\.atmo \.anticrep\{[^{}]*\}/m)[0];
 
-function completeObservation(phase) {
+const entryBytes = '<head><style>.c{overflow:hidden}</style><style>' + activeFanRule + '</style>' + activeStyle +
+  '</head><body><div class="anticrep"></div></body>';
+
+function completeObservation(phase,seed) {
   return {
-    phase, mismatches: [], hidden: { box: { x: 0, y: 0, width: 0, height: 0 } },
+    phase,mismatches:[],binding:{bound:true,active:true,hideMatched:true,inventory:2},
+    realisation:seed ? {id:seed.id,property:seed.property,target:seed.target ?? 'fan',stage:seed.stage ?? 'exposed',
+      specified:seed.value,actual:'changed',requested:'changed',withoutSeed:'baseline',markerFound:true,supported:true} : null,hidden: { box: { x: 0, y: 0, width: 0, height: 0 } },
     exposed: { box: { x: -199.54, y: 365.16, width: 560, height: 560 },
       card: { x: 0, y: 0, width: 325, height: 530 }, atmo: { x: 1, y: 1, width: 323, height: 528 } },
     centerX: 79.46, centerY: 644.16, cutoff: 406.57
@@ -41,7 +45,7 @@ async function makeCurrentPrayerState(route) {
   return widgetPrayerState(JSON.parse(response.body).data);
 }
 
-function browserDouble({ fan = true, prayer = true, prayerDay = currentDay, documentRequest = true,
+function browserDouble({ fan = true, prayer = true, prayerDay = currentDay, documentRequest = true,fontRequest = true,
   rightPage = true, inert = false, liveStyle = !inert, observe = completeObservation,
   authoredCss = activeFanRule } = {}) {
   const observations = [];
@@ -70,15 +74,17 @@ function browserDouble({ fan = true, prayer = true, prayerDay = currentDay, docu
       return {
         async goto(target) {
           url = rightPage ? target : target.replace('index.html', 'offline.html');
-          if (documentRequest) await route(target.split('#')[0]);
+          if (documentRequest) { await route(target.split('#')[0]);
+            if (target.includes('/index.html')) await route(origin + '/real-sky/native-sky.css'); }
           if (prayer) await route('https://api.aladhan.com/v1/timings/' + prayerDay);
-          void route('https://fonts.googleapis.com/css2').then(() => { fontReady = true; });
+          if (fontRequest) void route('https://fonts.googleapis.com/css2').then(() => { fontReady = true; });
         },
         async close() {},
         async evaluate(fn, argument) {
+          if (fn.name === 'entryBinding') return {bound:true,active:true};
           if (fn.name === 'browserChecks') {
             observations.push(argument.phase);
-            return observe(argument.phase);
+            return observe(argument.phase,argument.seed);
           }
           const qaState = () => currentPrayerState;
           return vm.runInNewContext('(' + fn + ')(argument)', {
@@ -126,6 +132,12 @@ function fixture(file, { args = [], browser = browserDouble(), cli = false, prop
     if (id === 'node:fs') return fsDouble;
     if (id === 'node:http') return { createServer };
     if (id === 'node:timers/promises') return { setTimeout: async () => {} };
+    if (id === './r003c-fan-transport.cjs') return {async boundResponse(url,expectedSha256) {
+      const body = read(new URL(url).pathname);
+      const sha256 = load('node:crypto').createHash('sha256').update(body).digest('hex');
+      assert.equal(sha256,expectedSha256,'fixture served digest');
+      return {body,headers:{},receipt:{url,sha256,expectedSha256,bytes:body.length,status:200}};
+    }};
     if (id === './r003c-chromium.cjs') return { async launch() { effects.launch++; return browser; } };
     if (id === './r003c-fan-mutants.cjs') return {
       assertCompatibleSelectors: load(id).assertCompatibleSelectors,
@@ -244,35 +256,23 @@ test('a measured generated hide binding failure can omit A1 layout', async () =>
   ]);
 });
 
-const withoutPrefix = activeFanRule.replace(/-webkit-mask-image:[^;]+;/, '');
-const missingMaskLane = 'authored compatibility lane -webkit-mask-image';
-
-async function authoredLaneFailures(authoredCss) {
-  const reading = await sample(browserDouble({ authoredCss }));
-  return Array.from(reading.mismatches, ({ phase, label }) => phase + ': ' + label);
-}
-
-test('authored mask lanes are read from the top-level fan rule', async () => {
-  assert.notEqual(withoutPrefix, activeFanRule);
-  assert.deepEqual(await authoredLaneFailures(activeFanRule), []);
-  assert.deepEqual(await authoredLaneFailures(withoutPrefix), ['before loader: ' + missingMaskLane]);
+test('the sampler preserves the engine lane observation without a Node token veto', async () => {
+  const reading = await sample(browserDouble({authoredCss:activeFanRule.replaceAll('#000','#000000'),
+    observe:phase => ({...completeObservation(phase),mismatches:phase === 'explicit class'
+      ? [{label:'authored mask lane -webkit-mask-image',detail:'engine witness'}] : []})}));
+  assert.deepEqual(Array.from(reading.mismatches,row => row.label),['authored mask lane -webkit-mask-image']);
+  assert.equal(reading.settled,true);
 });
-
-for (const [name, wrap] of [
-  ['commented', rule => '/* ' + rule + ' */'],
-  ['quoted', rule => ':root{--inert:"' + rule.replace(/\s+/g, ' ') + '"}'],
-  ['print-only', rule => '@media print{' + rule + '}']
-]) {
-  test('a ' + name + ' fan rule cannot supply an authored mask lane', async () => {
-    assert.deepEqual(await authoredLaneFailures(wrap(activeFanRule) + '\n' + withoutPrefix),
-      ['before loader: ' + missingMaskLane]);
-  });
-}
-
-test('the sampler reports a changed authored mask even when the engine double has no mismatch', async () => {
-  const changed = activeFanRule.replace(/-webkit-mask-image:[^;]+;/, '-webkit-mask-image:none;');
-  assert.notEqual(changed, activeFanRule);
-  assert.deepEqual(await authoredLaneFailures(changed), ['before loader: authored mask lane -webkit-mask-image']);
+test('sampling and late settlement failures retain both original causes', async () => {
+  const sampling = new Error('sampling observation failed'),cleanup = new Error('late font route timed out');
+  const browser = browserDouble({observe:() => {throw sampling;}}),create = browser.page;
+  browser.page = async (...args) => ({...await create(...args),close:async () => {throw cleanup;}});
+  await assert.rejects(sample(browser),error => {assert.deepEqual(Array.from(error.errors),[sampling,cleanup]);return true;});
+});
+test('late settlement failure withholds an otherwise clean sample', async () => {
+  const late = new Error('late font route timed out'),browser = browserDouble(),create = browser.page;
+  browser.page = async (...args) => ({...await create(...args),close:async () => {throw late;}});
+  await assert.rejects(sample(browser),error => error === late);
 });
 
 test('a missing fan is scoreable only after independent document and timetable admission', async () => {
@@ -332,10 +332,9 @@ test('an incomplete clean observation leaves the mutation target unmeasured', as
     controls.splice(0, controls.length, controls.find(([name]) => name === 'font-class-show'));
     campaign;
   `, driver.context);
-  const result = await campaign(campaignOptions('--named-mutants', entry => sample(browserDouble({
-    observe: entry === 'index.html' ? emptyObservation : completeObservation
-  }), entry)));
-  assert.deepEqual({ ...result }, { controls: 1, targets: 2, detected: 0, survived: 1, unmeasured: 1 });
+  const result = await campaign(campaignOptions('--named-mutants', async (entry,_,options) => ({...await sample(browserDouble({
+    observe:entry === 'index.html' ? emptyObservation : completeObservation}),entry),identity:options.identity})));
+  assert.deepEqual({ ...result }, {controls:1,targets:2,detected:0,survived:0,unmeasured:1,unconstructed:1});
   const verdicts = driver.output.map(line => JSON.parse(line.slice('R003C mutation '.length)));
   assert.match(verdicts[0].error, /before loader.*B fan box/);
 });
@@ -362,9 +361,13 @@ test('mutation campaign reconciles admitted and unmeasured structural targets se
     args: new Set(['--named-mutants']), root: 'root', scratch: 'scratch',
     site: { use: directory => overlays.push(directory) },
     entries: ['index.html', 'offline.html'], generated: 'real-sky/native-sky.css',
-    measure: entry => sample(browserDouble({ fan: false, prayer: entry === 'index.html' }), entry)
+    measure:async (entry,_,options) => {
+      if (entry === 'offline.html') throw new Error('synthetic timetable request missing');
+      return {settled:true,identity:options.identity,structure:{fan:0,nested:0},
+        failures:[structureFailure],mismatches:[{label:structureFailure,stage:'structure',target:'fan'}]};
+    }
   });
-  assert.deepEqual({ ...result }, { controls: 1, targets: 2, detected: 1, survived: 0, unmeasured: 1 });
+  assert.deepEqual({ ...result }, {controls:1,targets:2,detected:1,survived:0,unmeasured:1,unconstructed:0});
   assert.equal(overlays.length, 2);
   assert.equal(overlays.at(-1), undefined);
   const verdicts = driver.output.map(line => JSON.parse(line.slice('R003C mutation '.length)));
@@ -375,7 +378,7 @@ test('mutation campaign reconciles admitted and unmeasured structural targets se
 const campaignOptions = (selector, measure) => ({
   args: new Set([selector]), root: 'root', scratch: 'scratch',
   site: { use() {} }, entries: ['index.html', 'offline.html'], generated: 'real-sky/native-sky.css',
-  measure
+  measure:async (...args) => ({identity:args[2].identity,...await measure(...args)})
 });
 
 const namedCampaign = (driver, names) => vm.runInContext(`
@@ -396,15 +399,15 @@ for (const [name, control, read, unbuiltEntries] of [
     const measuredEntries = [];
     const result = await campaign(campaignOptions('--named-mutants', entry => {
       measuredEntries.push(entry);
-      return { failures: [], mismatches: [] };
+      return {settled:true,results:[],failures:[],mismatches:[]};
     }));
     assert.deepEqual({ ...result }, { controls: 2, targets: 4, detected: 0,
-      survived: 4 - unbuiltEntries.length, unmeasured: unbuiltEntries.length });
+      survived:0,unmeasured:0,unconstructed:4 });
     assert.deepEqual(measuredEntries, unbuiltEntries.length === 1
       ? ['offline.html', 'index.html', 'offline.html'] : ['index.html', 'offline.html']);
     const verdicts = driver.output.map(line => JSON.parse(line.slice('R003C mutation '.length)));
     assert.equal(verdicts.length, 4);
-    assert.deepEqual(verdicts.filter(row => row.result === 'UNMEASURED').map(row => row.entry), unbuiltEntries);
+    assert.deepEqual(verdicts.filter(row => row.error).map(row => row.entry),unbuiltEntries);
     for (const row of verdicts.filter(row => row.name === control && unbuiltEntries.includes(row.entry))) {
       assert.match(row.error, /one mutation anchor/);
       assert.ok(!('entrySha256' in row) && !('sheetSha256' in row) && !('witness' in row));
@@ -420,8 +423,8 @@ test('campaign refuses an unchanged mutation subject and still measures the next
       controls.find(([name]) => name === 'font-class-show'));
     campaign;
   `, driver.context);
-  const result = await campaign(campaignOptions('--named-mutants', () => ({ failures: [], mismatches: [] })));
-  assert.deepEqual({ ...result }, { controls: 2, targets: 3, detected: 0, survived: 2, unmeasured: 1 });
+  const result = await campaign(campaignOptions('--named-mutants', () => ({settled:true,results:[],failures:[],mismatches:[]})));
+  assert.deepEqual({ ...result }, {controls:2,targets:3,detected:0,survived:0,unmeasured:0,unconstructed:3});
   const first = JSON.parse(driver.output[0].slice('R003C mutation '.length));
   assert.match(first.error, /noop changes the served subject/);
   assert.ok(!('entrySha256' in first) && !('sheetSha256' in first));
@@ -464,7 +467,7 @@ function chromiumFixture({ rejectDispose = false } = {}) {
       method === 'Target.disposeBrowserContext' && rejectDispose ? { message: disposeError } : undefined;
     queueMicrotask(() => {
       deliver({ id, error, result });
-      if (method === 'Browser.close') child.emit('close');
+      if (method === 'Browser.close') child.emit('close',0,null);
     });
   };
   child.stdio = [null, null, null, input, output];
@@ -556,15 +559,16 @@ for (const [driver, fake, engine, create] of [
   });
 }
 
-function measured(label, phase = 'explicit class') {
+function measured(label,phase = 'explicit class',seed) {
   const detail = 'expected the baseline value, got the changed value';
-  return { failures: [`${phase}: ${label} ${detail}`], mismatches: [{ phase, label, detail }] };
+  return {settled:true,results:[completeObservation(phase,seed)],failures:[`${phase}: ${label} ${detail}`],
+    mismatches:[{phase,label,detail,stage:seed?.stage ?? 'exposed',target:seed?.target ?? 'fan'}]};
 }
 
 function assertAttributedTargets(driver, result, variants) {
   const verdicts = driver.output.map(line => JSON.parse(line.slice('R003C mutation '.length)));
   assert.deepEqual({ ...result }, { controls: variants, targets: 2 * variants,
-    detected: variants, survived: variants, unmeasured: 0 });
+    detected:variants,survived:variants,unmeasured:0,unconstructed:0});
   assert.ok(verdicts.filter(row => row.entry === 'index.html').every(row => row.result === 'DETECTED'));
   assert.ok(verdicts.filter(row => row.entry === 'offline.html').every(row => row.result === 'SURVIVED'));
 }
@@ -579,8 +583,7 @@ for (const [property, expected, unrelated] of [
   test(`${property} mutants require an attributable witness on each entry`, async () => {
     const driver = fixture('r003c-fan-mutants.cjs', { property });
     const campaign = vm.runInContext('campaign', driver.context);
-    const result = await campaign(campaignOptions('--generated-mutants', entry =>
-      measured(entry === 'index.html' ? expected : unrelated)));
+    const result = await campaign(campaignOptions('--generated-mutants',(entry,_,options) => measured(entry === 'index.html' ? expected : unrelated,'explicit class',options.seed)));
     const { generatedVariants, changedValues } = require('./r003c-fan-mutation-inputs.cjs');
     assertAttributedTargets(driver, result, generatedVariants(property, changedValues[property]).length);
   });
@@ -592,7 +595,119 @@ test('the font-class control requires a display mismatch in the explicit class p
     controls.splice(0, controls.length, controls.find(([name]) => name === 'font-class-show'));
     campaign;
   `, driver.context);
-  const result = await campaign(campaignOptions('--named-mutants', entry =>
-    measured('B computed display', entry === 'index.html' ? 'explicit class' : 'before loader')));
+  const result = await campaign(campaignOptions('--named-mutants',(entry,_,options) => measured('B computed display',entry === 'index.html' ? 'explicit class' : 'before loader',options.seed)));
   assertAttributedTargets(driver, result, 1);
+});
+
+for (const [name,alter] of [
+  ['shadowed declaration',proof => {proof.withoutSeed = proof.actual;}],
+  ['unsupported declaration',proof => {proof.supported = false;}],
+  ['unmarked declaration',proof => {proof.markerFound = false;}],
+  ['wrong target',proof => {proof.target = 'body';}],
+  ['wrong stage',proof => {proof.stage = 'exposed';}],
+  ['different requested declaration',proof => {proof.specified = 'grid';}]
+]) {
+  test('a ' + name + ' cannot earn detection credit from a correct mismatch label', async () => {
+    const driver = fixture('r003c-fan-mutants.cjs'),campaign = namedCampaign(driver,['font-class-show']);
+    const result = await campaign(campaignOptions('--named-mutants',(entry,_,{seed}) => {
+      const reading = measured('B computed display','explicit class',seed);
+      alter(reading.results[0].realisation);return reading;
+    }));
+    assert.deepEqual({...result},{controls:1,targets:2,detected:0,survived:0,unmeasured:0,unconstructed:2});
+  });
+}
+test('a realised seed cannot borrow a detector witness from another root phase', async () => {
+  const driver = fixture('r003c-fan-mutants.cjs'),campaign = namedCampaign(driver,['font-class-show']);
+  const result = await campaign(campaignOptions('--named-mutants',(entry,_,{seed}) => {
+    const reading = measured('B computed display','explicit class',seed);
+    reading.results[0].phase = 'before loader';return reading;
+  }));
+  assert.deepEqual({...result},{controls:1,targets:2,detected:0,survived:2,unmeasured:0,unconstructed:0});
+});
+test('an exposed seed cannot borrow the same property label from its hidden-stage detector', async () => {
+  const driver = fixture('r003c-fan-mutants.cjs',{property:'filter'}),campaign = vm.runInContext('campaign',driver.context);
+  const result = await campaign(campaignOptions('--generated-mutants',(entry,_,{seed}) => {
+    const reading = measured('computed filter','explicit class',seed);reading.mismatches[0].stage = 'hidden';return reading;
+  }));
+  assert.deepEqual({...result},{controls:11,targets:22,detected:0,survived:22,unmeasured:0,unconstructed:0});
+});
+test('a stale measurement identity is unmeasured even with a realised seed and exact detector label', async () => {
+  const driver = fixture('r003c-fan-mutants.cjs'),campaign = namedCampaign(driver,['font-class-show']);
+  const result = await campaign(campaignOptions('--named-mutants',(entry,_,{seed}) => ({
+    ...measured('B computed display','explicit class',seed),identity:{entrySha256:'0'.repeat(64),sheetSha256:'0'.repeat(64)}
+  })));
+  assert.deepEqual({...result},{controls:1,targets:2,detected:0,survived:0,unmeasured:2,unconstructed:0});
+});
+test('seed overrides are inserted at the governing fan rule and preserve its baseline declaration', () => {
+  const {authored,generatedVariants} = require('./r003c-fan-mutation-inputs.cjs');
+  const rule = '.atmo .anticrep{position:absolute;opacity:var(--anticrep,0);width:560px}';
+  const original = '<style>.irrelevant{color:red}</style><style>' + rule + '</style>';
+  const changed = authored('.atmo .anticrep{width:600px}')(original);
+  assert.ok(changed.includes(rule + '.atmo .anticrep{width:600px}'));
+  assert.ok(changed.startsWith('<style>.irrelevant{color:red}</style>'));
+  const seeded = generatedVariants('opacity','.37')[0](original);
+  assert.ok(seeded.includes(rule));assert.equal((seeded.match(/--r003c-seed:/g) ?? []).length,1);
+  const {controls} = require('./r003c-fan-mutants.cjs');
+  for (const name of ['constant-opacity-1','removed-centering-transform']) {
+    assert.ok(controls.find(row => row[0] === name)[2](original).includes(rule),name + ' leaves a counterfactual baseline');
+  }
+});
+test('the full campaign visits all 1188 entry targets when every engine observation is unavailable', async () => {
+  const {prepareEntry} = require('./r003c-fan-cascade.cjs'),root = path.join(__dirname,'..');
+  const emitted = fs.readFileSync(path.join(root,'real-sky/native-sky.css'),'utf8');
+  const inputs = Object.fromEntries(['index.html','offline.html'].map(entry => [entry,
+    prepareEntry(entry,fs.readFileSync(path.join(root,entry)),emitted).fixture]));
+  const driver = fixture('r003c-fan-mutants.cjs',{read:file => file.endsWith('.css') ? emitted : inputs[path.basename(file)]});
+  const campaign = vm.runInContext('campaign',driver.context);let measured = 0;
+  const result = await campaign(campaignOptions('--mutants',() => {measured++;throw new Error('engine unavailable fixture');}));
+  assert.equal(measured,1188);
+  assert.deepEqual({...result},{controls:596,targets:1188,detected:0,survived:0,unmeasured:1188,unconstructed:0});
+  assert.equal(driver.output.length,1188);
+  assert.ok(driver.output.every(line => JSON.parse(line.slice('R003C mutation '.length)).result === 'UNMEASURED'));
+});
+test('the real sampler withholds a clean sample when its parked font fulfillment times out late', {timeout:20000}, async t => {
+  // Healthy DOM observations are doubles. Sampler and CDP lifetime are real;
+  // the parked font fulfillment reply alone is dropped at the real deadline.
+  const input = new EventEmitter(),output = new EventEmitter(),child = new EventEmitter();
+  output.setEncoding = () => output;child.stdio = [null,null,null,input,output];
+  child.kill = () => child.emit('close',null,'SIGTERM');
+  const deliver = frame => output.emit('data',JSON.stringify(frame) + '\0');
+  const domBrowser = browserDouble({documentRequest:false,prayer:false,fontRequest:false});
+  const dom = await domBrowser.page(() => assert.fail('DOM double cannot fulfil a routed request'));
+  let disposed = false,dropped = 0;
+  input.write = bytes => {
+    const {id,method,params} = JSON.parse(bytes.slice(0,-1));
+    if (method === 'Fetch.fulfillRequest' && params.requestId === 'font') {dropped++;return;}
+    queueMicrotask(async () => {
+      let result = {
+        'Browser.getVersion':{product:'late sampler protocol double'},'Target.createBrowserContext':{browserContextId:'context'},
+        'Target.createTarget':{targetId:'target'},'Target.attachToTarget':{sessionId:'session'}
+      }[method] ?? {};
+      if (method === 'Page.navigate') {
+        await dom.goto(params.url);result = {frameId:'main',loaderId:'entry'};
+        for (const [requestId,url] of [['entry',params.url.split('#')[0]],['css',origin + '/real-sky/native-sky.css'],
+          ['prayer','https://api.aladhan.com/v1/timings/' + currentDay],['font','https://fonts.googleapis.com/css2']]) {
+          deliver({sessionId:'session',method:'Fetch.requestPaused',params:{requestId,request:{url}}});
+        }
+        await new Promise(resolve => setImmediate(resolve));
+        deliver({sessionId:'session',method:'Page.frameNavigated',params:{frame:{id:'main',loaderId:'entry'}}});
+      }
+      if (method === 'Runtime.evaluate') {
+        const at = params.expression.lastIndexOf(')(');
+        const fn = vm.runInNewContext('(' + params.expression.slice(1,at) + ')');
+        const argument = JSON.parse(params.expression.slice(at+2,-1) || 'null');
+        result = {result:{value:await dom.evaluate(fn,argument)}};
+      }
+      if (method === 'Target.disposeBrowserContext') disposed = true;
+      deliver({id,result});if (method === 'Browser.close') child.emit('close',0,null);
+    });
+  };
+  const adapter = loadAdapter('r003c-chromium.cjs',{'node:child_process':{spawn:() => child},'node:fs':{existsSync:() => true}});
+  const browser = await adapter.launch('profile',origin),started = Date.now();
+  try {
+    await assert.rejects(sample(browser),/Chromium protocol timeout: Fetch.fulfillRequest/);
+    assert.equal(dropped,1);assert.equal(disposed,true);
+    assert.deepEqual(domBrowser.observations,['before loader','explicit class']);
+    t.diagnostic('real 12000ms protocol deadline; no sample returned; elapsed=' + (Date.now()-started) + 'ms');
+  } finally {await browser.close();}
 });
