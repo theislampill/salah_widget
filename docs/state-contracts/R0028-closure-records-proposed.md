@@ -73,6 +73,7 @@ its successor never silently overwrites its result.
 | Host-specific verdicts | `{{LINUX_VERDICT}}`, `{{WINDOWS_VERDICT}}`, `{{HOSTED_VERDICT}}` | Verbatim actual `verdict` strings. Do not fill a Windows value from a Linux result or a host-capability prediction. |
 | Debt breakdown | `{{LINUX_DEBT_BREAKDOWN}}`, `{{WINDOWS_DEBT_BREAKDOWN}}`, `{{HOSTED_DEBT_BREAKDOWN}}`, `{{LEDGER_ENTRY_REVIEW_LOCATOR}}` | Executed failed cases, declared nonexecution and any other declared state separately, with exact IDs, cause/evidence/owner/trigger and observed host conditions. |
 | Policies | `{{P1_DECISION_RECORD}}`, `{{P2_DECISION_RECORD}}`, `{{P3_DECISION_RECORD}}` | Owner's actual option and scope record. Until supplied, each policy remains PROPOSED. |
+| Historical sequence | `{{I01_HISTORICAL_SCOPE_DISPOSITION}}` | Contemporaneous evidence establishing the filed ordering, or an explicit owner exception/narrowing of that historical requirement for present acceptance. Cite the retained R002D/R0028/R002A commits in R0028 section 17.6, distinguish commit order from private start order, and never describe a present scope decision as proof of past compliance. Without either outcome I01 stays PARTLY. |
 | Native campaign | `{{G12_CAMPAIGN_RECORD}}`, `{{G12_CONFLICT_DISPOSITION}}`, `{{DIAGNOSTIC_VIEWING_RECORD}}` | Three admitted wet cells, plus any diagnostic dry cells, identities and terminals, source/clock/routes, external-request accounting, readouts and retained diagnostic crops/logs; observed conflict or evidenced absence of conflict. Viewing is recorded only if it occurred. |
 | Review and acceptance | `{{INDEPENDENT_REVIEW_RECORD}}`, `{{POST_REVIEW_DELTA_RECORD}}`, `{{FINAL_GATE_MATRIX_LOCATOR}}`, `{{OWNER_ACCEPTANCE_RECORD}}`, `{{ACCEPTED_SCOPE_STATEMENT}}` | Separately attributed whole-candidate review, any later delta assessment, applicable gate statuses, exact accepted subject/scope and recorded limitations. |
 | Merge | `{{MERGE_AUTHORITY_RECORD}}`, `{{MERGED_HEAD_SHA}}`, `{{MAIN_MERGE_SHA}}`, `{{MAIN_MERGE_TREE_SHA}}`, `{{MERGE_TREE_COMPARISON_RECORD}}` | Observed ordinary merge and full Git identities, authority and candidate-to-merge comparison. Any difference is examined and qualified. |
@@ -209,6 +210,11 @@ evidence ceilings found by the final review: {{FINAL_REVIEW_LIMITS}}.
 text, source and evidence at the stated scope. Publication authority:
 {{CERTIFICATE_PUBLICATION_AUTHORITY}}.
 
+**Historical ordering.** {{I01_HISTORICAL_SCOPE_DISPOSITION}} records either the
+contemporaneous evidence establishing the filed sequence or the owner's explicit
+present-scope exception/narrowing, with its retained chronology and limits. This
+continuation alone does not prove or waive historical sequence compliance.
+
 **Whole-contract assertion.** {{WHOLE_CONTRACT_COMPLETE_STATEMENT}}.
 ```
 
@@ -216,7 +222,7 @@ text, source and evidence at the stated scope. Publication authority:
 state the review's evidenced conclusion that it identified none additional.
 `{{WHOLE_CONTRACT_COMPLETE_STATEMENT}}` must be the owner's accepted statement.
 An assertion of complete R0028 requires every applicable obligation, the policy
-decisions and the merge/delivery/certificate requirements. If the accepted scope
+decisions, the explicit I01 historical disposition and the merge/delivery/certificate requirements. An unobserved I01 disposition cannot be filled by a current test run. If the accepted scope
 is bounded instead, preserve the false field and name the outstanding obligations;
 certificate issuance alone does not change it.
 

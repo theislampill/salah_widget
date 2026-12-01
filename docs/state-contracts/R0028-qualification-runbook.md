@@ -41,6 +41,12 @@ Excluding retained images/videos does
 not authorize omitting those test inputs. Restore their exact Git bytes; never
 replace missing receipts with synthetic content.
 
+Make these inclusions persistent in the sparse-checkout configuration. A checkout
+or reset can remove a manually restored excluded input: that occurred locally for
+the three Moon references after switching to the published candidate, and the
+attempt was interrupted without qualification credit. Verify exact tracked bytes
+and repeat the whole preflight after the final checkout/reset, before execution.
+
 Before the long run, check the **whole** declared input population, including the
 accepted historical objects. A shallow/partial clone may have the current tree
 but lack one of those objects. Fetch the required history and tags during

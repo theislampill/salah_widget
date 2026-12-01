@@ -13,6 +13,17 @@ already decided and are not reopened.
 
 ## Later decisions and receipts, not new implementation questions
 
+**I01 historical scope at final acceptance.** Retained R002D product commit
+`ee2f9d129d3d5debd12abeefaaca071fd01b6100` predates the available R0028 repair
+commits and its base lacks the R0028 population manifest and ledger. Actual private start order is
+unproved. **Options:** recover contemporaneous evidence establishing the filed
+ordering; or explicitly except/narrow that historical requirement while accepting
+the present scope. **Recommendation:** first use any recoverable evidence;
+otherwise record the limited present-scope decision, never a claim of past
+compliance. This is separate from P1–P3. With neither outcome, I01 stays PARTLY
+and an unqualified whole-contract-complete claim is unavailable. The FINAL draft
+requires `{{I01_HISTORICAL_SCOPE_DISPOSITION}}`; this sheet adopts no exception.
+
 The owner's agent may merge tests/tools/documents after a clean independent
 assessment of the exact candidate plus green full local and hosted gates, under
 the recorded commission. This sheet does not exercise that authority. Final

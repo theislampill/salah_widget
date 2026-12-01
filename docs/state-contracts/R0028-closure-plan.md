@@ -81,6 +81,9 @@ recommended options, but their policy interpretation remains pending.
 
 The owner-side continuation must run the full Windows population and the prepared
 Chromium/Firefox/WebKit campaign, decide the three policies, accept the exact
-package, and complete merge, Pages/served-byte readback and closure records.
+package with the explicit I01 historical-scope disposition, and complete merge,
+Pages/served-byte readback and closure records. Recover contemporaneous ordering
+evidence if available; otherwise only the owner can except/narrow that historical
+requirement. Current runs do not prove past compliance.
 WebKit is not Safari. No visual-panel criterion belongs to this test-instrument
 order. A diagnostic viewing specification is supplied with the campaign.
