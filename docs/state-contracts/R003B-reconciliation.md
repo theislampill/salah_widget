@@ -74,6 +74,9 @@ visual acceptance, main delivery and issued closure records remain distinct stat
   their actual INCONCLUSIVE disposition and owner reconciliation where required.
 - Hosted qualification after the owner's agent publishes the bundles. The existing
   workflow is preserved; it cannot qualify an unpublished branch here.
+- Complete local qualification in a stable execution allocation. The last baseline
+  population was interrupted after 84 of 88 commands; serial native suites were
+  killed during shared-host OOM churn. Focused PASS results do not replace it.
 - Separate approved merges, later-slice rerun of its own rows and both S1-07/S2-08,
   successful Pages builds and exact identical served-byte readbacks.
 - Actual per-slice and whole-order certificates, matching shipped-state registry
@@ -93,6 +96,19 @@ no authored native body. No generated file is hand-edited.
 The first two baseline attempts were interrupted during environmental resource
 containment and are NOT RUN, not qualification. A transient full workspace caused
 an ENOSPC write; two builder attempts were killed before completed receipts.
-Both slices subsequently completed two isolated builds with zero second-run writes. The first actionable countermeasure is to serialize heavy work and
-observe available memory/disk before starting. Partial logs remain in the delivery
-record. These facts are not product failures, and do not authorize a test waiver.
+Both slices subsequently completed two isolated builds with zero second-run writes.
+Serialization and a measured heap-containment trial did not establish a viable
+full-suite allocation: the unchanged native-engine file still received SIGKILL,
+and the host OOM counter continued rising after the child exited. Heavy runs are
+held until a stable allocation is available; another blind retry is not a remedy.
+Missing committed sparse-checkout fixtures were restored exactly and the Node
+startup loopback-proxy interaction was diagnosed separately. Partial logs and the
+unclassified original mutation-run result remain in the delivery record. These
+facts do not qualify the product or authorize a test waiver.
+
+Independent review also exposed instrument admission defects: missing stellar
+opacity proof, wrong feature-owner/precision assumptions, missing row dependencies,
+cross-time comparison admission, lost required failures, per-optic visibility and
+opacity gaps, and incomplete S2 stimulus/performance evidence. Repairs are tools
+and tests, with failing-before controls. Their final exact assessment and receipts
+belong to the delivery package; this document does not self-issue qualification.

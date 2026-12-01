@@ -47,3 +47,15 @@ test('registration acquisition archives measured positional calibrations without
   assert.equal(new Set(cal.cases.map(c=>c.truth.x)).size,4);assert.equal(new Set(cal.cases.map(c=>c.truth.y)).size,4);
   assert.equal(JSON.parse(fs.readFileSync(path.join(root,'registration.json'),'utf8')).features.sun.calibration.cases[0].image,undefined);
 });
+test('Moon contribution acquisition exercises the presenter, archives every raw arm, and restores its accepted surface',t=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'s1-moon-pairs-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  const width=40,height=40,count=width*height,original={size:40,extent:1,identity:'boundary-surface',coverage:new Float32Array(count).fill(1),linear:new Float32Array(count*3).fill(.2)};let adopted=original,compositions=0,pixels=new Uint8Array(count*4);
+  const canvas={width,height,parentElement:null,getContext:()=>({}),getBoundingClientRect:()=>({left:0,top:0,width,height}),toDataURL:()=> 'data:image/png;base64,'+A.encodePng({width,height,data:pixels}).toString('base64')};
+  const disc={getScreenCTM:()=>({a:1,b:0,c:0,d:1,e:20,f:20}),getAttribute:()=> '12'},instance={};
+  const observer={instance,surface:original,frame:{utcMs:123,native:{identity:'boundary-frame'},raster:{width,height,effectiveExposure:1,stellarLinear:new Float64Array(count*3).fill(.2),skyBackgroundLinear:new Float64Array(count*3).fill(.01)}},encode:linear=>{const out=new Uint8ClampedArray(count*4);for(let p=0;p<count;p++){for(let k=0;k<3;k++)out[4*p+k]=Math.round(20+200*linear[3*p+k]);out[4*p+3]=255;}return out;},originalAdopt:s=>{adopted=s;},originalCompose:(f,encode)=>{compositions++;const linear=Float64Array.from(f.raster.stellarLinear,(v,i)=>.01+v*(1-adopted.coverage[Math.floor(i/3)])+adopted.linear[i]);pixels=new Uint8Array(encode(linear,1));}};
+  let now=0;const context={window:{__r003bMoonObserver:observer,SalahMoonDetail:instance},document:{querySelector:s=>s==='.moon-detail-canvas'?canvas:s==='.moon-mask-disc'?disc:null},performance:{now:()=>now+=1},getComputedStyle:()=>({opacity:'1',mixBlendMode:'normal',visibility:'visible',display:'block'}),btoa:s=>Buffer.from(s,'binary').toString('base64')};
+  const probe=vm.runInNewContext('('+need('probeMoonContribution').toString()+')()',context);assert.equal(probe.available,true);assert.equal(compositions,7);assert.equal(adopted,original);assert.equal(probe.input.restored,true);
+  const archived=need('archiveMoonProbe')(root,'pair',probe);assert.equal(Object.keys(archived.record.variants).length,7);
+  for(const value of Object.values(archived.record.variants)){A.verifyArtifact(root,value.image);assert.equal(A.verifyArtifact(root,value.linear).length,count*3*8);}
+  assert.equal(A.moonContribution([archived.frames],{moon:probe.geometry,minimumFrames:1}).verdict,'PASS');
+});

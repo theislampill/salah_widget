@@ -146,7 +146,11 @@ creates a unique title-bound capture window. FFmpeg records it at the requested
 60 fps to lossless FFV1; existing targets are refused. The adjacent host panel
 shows frame index, native timestamps and measured centres. Capture timestamps,
 raw rAF records, fixture nonce and commit/tree identities are bound together.
-FFprobe checks every frame timestamp and gap. Missing frames or failure to sustain
+FFmpeg decodes every recorded video frame. A pixel marker outside the product
+binds its capture nonce, frame index, native/host timestamps and CRC to the live
+paint log; wrong-window, frozen or stale footage cannot borrow an advancing log.
+FFprobe checks every frame timestamp and gap. Both video timestamps and distinct
+decoded marker changes must meet the acquisition cadence. Missing frames or failure to sustain
 at least 30 fps with synchronized observations withholds the clip row. A default
 25 fps Playwright video is not substituted. Preserve originals: no re-encoding,
 sharpening, timeline resampling or product-burned overlay. Windows desktop capture
@@ -158,6 +162,9 @@ identifiability, residuals, current activity/elevation/blend and fresh accepted
 job identity must accompany it. Recompose-only and new accepted job are separate
 observations. No inactive or ambiguous fit can establish alignment. An actual
 eligible settled offset over 2 px is routed to R0034; it is not repaired here.
+Natural offscreen-return cells retain actual bounded canvas readbacks at native
+compose-counter changes, not only the accepted-frame metadata. Their fits run
+after the timed trace, with raw PNG hashes and simultaneous body/canvas rectangles.
 
 ## 5. Resume, interruption and reporting
 
@@ -167,7 +174,10 @@ S1 includes external owner/review/delivery rows, so its browser report alone is
 not a whole-slice success. Join those rows with their independent records; do
 not edit the report to invent PASS.
 
-Timeout, worker crash and interruption are NOT RUN. Each attempt is retained.
+Timeout, worker crash and interruption leave unfinished observations NOT RUN.
+Already observed required failures remain FAIL through a separate bound,
+durable failure record; a missing sibling capture, cleanup error or later
+successful retry cannot erase them. Each attempt is retained.
 A timed-out exact cell can be rerun alone without erasing other cells:
 
 ```powershell

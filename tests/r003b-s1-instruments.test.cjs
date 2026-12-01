@@ -25,6 +25,31 @@ test('Moon limb fit measures an offset opaque limb, not the supplied nominal cen
 test('horizon fit observes the raster row and detects a three-pixel displacement',()=>{const im=image(70,40,(x,y)=>[20+(x%7<3&&y===19?130:0),20,20,255]);const p=need('fitHorizon')(im,{box:[5,10,60,20]});assert.equal(p.y,19);const q=A.fitHorizon(need('translateImage')(im,0,3),{box:[5,10,60,20]});assert.equal(q.y-p.y,3);});
 test('60-frame Moon detector rejects a planted star and refuses an incomplete series',()=>{const frames=Array.from({length:60},()=>image(35,35));const moon={cx:17,cy:17,r:10};const clean=need('starThroughDisc')(frames,{moon,threshold:8});assert.equal(clean.suspects.length,0);frames[29].data.set([255,255,255,255],(17*35+17)*4);assert.ok(A.starThroughDisc(frames,{moon,threshold:8}).suspects.some(p=>p.x===17&&p.y===17));assert.throws(()=>A.starThroughDisc(frames.slice(0,59),{moon,threshold:8}),/60/);});
 test('Moon detector does not miss a static compact star present in every frame',()=>{const frames=Array.from({length:60},()=>image(35,35));for(const f of frames)f.data.set([240,240,240,255],(17*35+17)*4);assert.ok(need('starThroughDisc')(frames,{moon:{cx:17,cy:17,r:10},threshold:8}).suspects.some(p=>p.x===17&&p.y===17));});
+test('Moon screening sees a stationary2x2 plateau but never certifies absence from no detected peaks',()=>{
+  const frames=Array.from({length:60},()=>image(40,40));for(const f of frames)for(const [x,y]of [[20,20],[21,20],[20,21],[21,21]])f.data.set([100,100,100,255],(y*40+x)*4);
+  const plateau=need('starThroughDisc')(frames,{moon:{cx:20,cy:20,r:12},threshold:8});assert.ok(plateau.suspects.length>0,'stationary plateau escaped the screen');assert.equal(plateau.absenceProven,false);
+  const faint=Array.from({length:60},()=>image(40,40));for(const f of faint)f.data.set([27,27,27,255],(20*40+20)*4);
+  const unresolved=A.starThroughDisc(faint,{moon:{cx:20,cy:20,r:12},threshold:8});assert.equal(unresolved.absenceProven,false);assert.equal(unresolved.verdict,'INCONCLUSIVE');
+});
+function opacityFrames(points=[]){
+  const off=image(40,40),on=clone(off),challenge=clone(off),transparentOff=clone(off),transparentChallenge=image(40,40,()=>[40,40,40,255]);
+  for(const [x,y,value]of points)on.data.set([value,value,value,255],(y*40+x)*4);
+  const images={on,repeat:on,off,challenge,transparentOff,transparentChallenge,restore:on},linear=Object.fromEntries(Object.entries(images).map(([name,im])=>[name,Float64Array.from({length:im.width*im.height*3},(_,j)=>im.data[Math.floor(j/3)*4+j%3]/255)]));
+  return Array.from({length:60},(_,i)=>({...images,linear,nativeNow:i*16.7,source:'actual-moon-presenter',input:{stellarSeparated:true,coverageMutant:true,challengeApplied:true,restored:true,compositeOpaque:true}}));
+}
+test('paired stellar-contribution measure detects persistent seven-code, plateau and subpixel sources without a brightness cutoff',()=>{
+  for(const points of [[[20,20,27]],[[20,20,100],[21,20,100],[20,21,100],[21,21,100]],[[20,20,21],[21,20,22],[20,21,22],[21,21,21]]]){
+    const r=need('moonContribution')(opacityFrames(points),{moon:{cx:20,cy:20,r:12}});assert.equal(r.verdict,'FAIL',JSON.stringify(r));assert.ok(r.frames.some(f=>f.stellarChanged>0));
+  }
+});
+test('Moon absence requires sixty paired raw observations and a visible weakened-opacity response at every evaluated pixel',()=>{
+  const frames=opacityFrames(),moon={cx:20,cy:20,r:12};assert.equal(need('moonContribution')(frames,{moon}).verdict,'PASS');
+  assert.throws(()=>A.moonContribution(frames.slice(0,59),{moon}),/60/);
+  const bad=frames.map(f=>({...f,transparentChallenge:f.transparentOff}));assert.equal(A.moonContribution(bad,{moon}).verdict,'INCONCLUSIVE');
+  const subcode=opacityFrames().map(f=>({...f,linear:{...f.linear,on:Float64Array.from(f.linear.on,(v,i)=>i===3*(20*40+20)?v+1e-10:v),repeat:Float64Array.from(f.linear.repeat,(v,i)=>i===3*(20*40+20)?v+1e-10:v),restore:Float64Array.from(f.linear.restore,(v,i)=>i===3*(20*40+20)?v+1e-10:v)}}));assert.equal(A.moonContribution(subcode,{moon}).verdict,'INCONCLUSIVE');
+  const unadmitted=opacityFrames([[20,20,27]]).map(f=>({...f,input:{...f.input,stellarSeparated:false}}));assert.equal(A.moonContribution(unadmitted,{moon}).verdict,'INCONCLUSIVE');
+  const missing=frames.map(f=>({...f,off:null}));assert.throws(()=>A.moonContribution(missing,{moon}),/off|image/);
+});
 test('star sharpness measures peak excess and half-max support instead of average brightness',()=>{const im=image(31,31,(x,y)=>{const v=Math.round(20+180*Math.exp(-((x-15)**2+(y-15)**2)/2));return[v,v,v,255];});const m=need('starSharpness')(im,{exclude:()=>false});assert.equal(m.peaks[0].x,15);assert.equal(m.peaks[0].y,15);assert.ok(m.peaks[0].excess>170);assert.equal(m.peaks[0].halfMaxArea,5);});
 test('Moon sharpness measures a radial10–90 edge width and rejects an unresolved limb',()=>{const im=image(80,80,(x,y)=>{const r=Math.hypot(x-40,y-40),v=Math.round(20+180/(1+Math.exp((r-20)*2)));return[v,v,v,255];});const m=need('moonSharpness')(im,{cx:40,cy:40,r:20});assert.ok(m.valid,JSON.stringify(m));assert.ok(Math.abs(m.medianWidthPx-2.2)<.4,JSON.stringify(m));assert.equal(A.moonSharpness(image(80,80),{cx:40,cy:40,r:20}).valid,false);});
 test('first-paint series records native cadence gaps and cannot pass absent or relabelled stages',()=>{const frames=[0,50,100,150,200].map((t,i)=>({deadlineMs:t,actualMs:t,stage:i<1?'first-paint':i<3?'preview':'refined',stageAfter:i<1?'first-paint':i<3?'preview':'refined',identity:String(i<1?0:i<3?1:2),identityAfter:String(i<1?0:i<3?1:2)}));const r=need('seriesCoverage')(frames);assert.equal(r.complete,true);assert.equal(r.maxGapMs,50);const late=structuredClone(frames);late[2].actualMs=172;assert.equal(A.seriesCoverage(late).complete,false);assert.ok(A.seriesCoverage(late).missedDeadlines>0);assert.equal(A.seriesCoverage(frames.slice(1)).complete,false);const race=structuredClone(frames);race[1].stageAfter='refined';assert.equal(A.seriesCoverage(race).complete,false);});

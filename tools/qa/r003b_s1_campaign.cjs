@@ -43,6 +43,14 @@ function equal(a,b,tol=1e-7){return a.length===b.length&&a.every((x,i)=>Math.abs
 function masksFor(record,image){return A.regionMasks({width:image.width,height:image.height,dpr:record.meta.dpr,card:record.before.cardHost,radius:record.before.radius,boxes:record.before.regionBoxes});}
 function crops(outputDir,record,stem){const im=C.loadImage(outputDir,record),[x,y,w,h]=record.before.cardHost,d=record.meta.dpr;for(const [corner,box]of Object.entries({tl:[x,y,32,32],tr:[x+w-32,y,32,32],bl:[x,y+h-32,32,32],br:[x+w-32,y+h-32,32,32]}))K.saveArtifact(outputDir,stem+'-'+corner+'-8x.png',A.encodePng(A.enlarge(A.crop(im,box,d),8)));K.saveArtifact(outputDir,stem+'-card.png',A.encodePng(A.crop(im,[x,y,w,h],d)));K.saveArtifact(outputDir,stem+'-sky-4x.png',A.encodePng(A.enlarge(A.crop(im,[x+4,y+4,w-8,240],d),4)));K.saveArtifact(outputDir,stem+'-glass-2x.png',A.encodePng(A.enlarge(A.crop(im,[x+20,y+280,w-40,95],d),2)));}
 function regionPeriodicity(root,record){const im=C.loadImage(root,record),[x,y]=record.before.cardHost,d=record.meta.dpr;return Object.fromEntries(Object.entries({sky:[x+268,y+165,48,57],glass1:[x+70,y+294,180,26],glass2:[x+70,y+329,180,26]}).map(([n,b])=>[n,A.periodicity(A.crop(im,b,d))]));}
+function headedFirefoxVerdict(rows,glass){
+  const required=['S1-02','S1-03','S1-06'],observed=required.map(id=>rows.find(r=>r.id===id)),stages=['preview','refined'].map(stage=>glass.find(g=>g.stage===stage));
+  const all=[...observed,...stages],failed=all.filter(r=>r?.verdict==='FAIL');
+  if(failed.length)return{verdict:'FAIL',reason:'Required geometry/interior/glass observation failed: '+failed.map(r=>r.id??r.stage).join(', ')};
+  if(all.some(r=>!r))return{verdict:'NOT RUN',reason:'Missing required headed Firefox row or glass-stage observation'};
+  if(all.some(r=>r.verdict!=='PASS'))return{verdict:'INCONCLUSIVE',reason:'Required headed Firefox observation is unresolved; glass-path and actual GPU limits remain explicit'};
+  return{verdict:'PASS',reason:'S1-02, S1-03 and S1-06 plus both measured glass stages passed; requested GPU mode is not proof of hardware execution'};
+}
 async function runGeometry(ctx){
   const {cell:c,openSubject,outputDir,signal}=ctx,captures={},mutants={};
   for(const role of ['baseline','control','candidate']){
@@ -58,11 +66,13 @@ async function runGeometry(ctx){
   const measurements={fixture:c.exterior?'additional roomy-host exterior-shadow assay; card remains325x530':'primary325x530 iframe',captures,mutants,stages:{}};const flags={geometry:true,frozen:true,boxesOutside:true,offset2:true,overflow:true,ringControl:true,dpr:true,sharpness:true,periodicity:true,glass:[]};
   for(const stage of ['preview','refined']){
     const b=captures.baseline[stage],ctl=captures.control[stage],n=captures.candidate[stage],active=stage==='preview'?'preview':'refined',comparison=C.compareTriplet({root:outputDir,baseline:b,control:ctl,candidate:n,layoutReverted:mutants[stage].baselineLayout});
+    ctx.recordRows?.(comparison.rows.filter(r=>r.verdict==='FAIL'&&c.rowIds.includes(r.id)));
     const im=C.loadImage(outputDir,b),ci=C.loadImage(outputDir,ctl),ni=C.loadImage(outputDir,n),masks=masksFor(b,im),mu=mutants[stage];
     const restoration=mu[stage==='preview'?'insetPreview':'insetRefined'];flags.geometry&&=equal(layerRect(b),[1,1,323,528])&&equal(layerRect(n),[0,0,325,530])&&equal(n.before.layers[active].ratio,[1,1])&&!equal(layerRect(restoration),[0,0,325,530]);
+    if(!flags.geometry&&c.rowIds.includes('S1-02'))ctx.recordRows?.([row('S1-02','FAIL','Observed geometry or its restoration discriminator failed')]);
     flags.frozen&&=comparison.frozen&&comparison.outside&&comparison.border&&comparison.shadow;flags.boxesOutside&&=comparison.frozen&&comparison.outside&&comparison.shadow;
-    const overflow=maxDelta(ni,C.loadImage(outputDir,mu.overflow),masks.outside),borderOverflow=maxDelta(ni,C.loadImage(outputDir,mu.overflow),masks.straightBorder);flags.overflow&&=overflow.count+borderOverflow.count>0;
-    const offset=A.comparePixels({baseline:im,control:ci,candidate:C.loadImage(outputDir,mu.offset2),masks,field:{baseline:b.before.layers[active].hostRect,candidate:mu.offset2.before.layers[active].hostRect,dpr:c.dpr}});flags.offset2&&=offset.unattributed.length>0;flags.ringControl&&=comparison.pixels.regions.cornerRing.controlMax===0;
+    const overflow=maxDelta(ni,C.loadImage(outputDir,mu.overflow),masks.outside),borderOverflow=maxDelta(ni,C.loadImage(outputDir,mu.overflow),masks.straightBorder);flags.overflow&&=overflow.count+borderOverflow.count>0;if(!flags.overflow&&c.rowIds.includes('S1-03'))ctx.recordRows?.([row('S1-03','FAIL','Overflow discriminator did not change sampled border/outside pixels')]);
+    const offset=A.comparePixels({baseline:im,control:ci,candidate:C.loadImage(outputDir,mu.offset2),masks,field:{baseline:b.before.layers[active].hostRect,candidate:mu.offset2.before.layers[active].hostRect,dpr:c.dpr}});flags.offset2&&=offset.unattributed.length>0;if(!flags.offset2&&c.rowIds.includes('S1-06'))ctx.recordRows?.([row('S1-06','FAIL','Two-pixel offset discriminator remained attributed')]);flags.ringControl&&=comparison.pixels.regions.cornerRing.controlMax===0;
     if(mu.offset1){const move=maxDelta(ni,C.loadImage(outputDir,mu.offset1),masks.edgeBand);flags.dpr&&=move.count>0;}
     measurements.stages[stage]={comparison,controls:{overflow,borderOverflow,offset2Unattributed:offset.unattributed.length},rectangles:{baseline:layerRect(b),candidate:layerRect(n)},canvasRatio:n.before.layers[active].ratio};
     if(c.scene==='night'){
@@ -82,7 +92,8 @@ async function runGeometry(ctx){
   if(c.rowIds.includes('S1-06'))rows.push(row('S1-06',flags.offset2&&Object.values(measurements.stages).every(s=>s.comparison.rows.find(r=>r.id==='S1-06').verdict==='PASS')?'PASS':'FAIL','Every pixel over its measured region envelope is listed; unattributed pixels or an undetected2px mutant fail'));
   if(c.rowIds.includes('S1-10'))rows.push(row('S1-10',flags.sharpness?'OWNER':'FAIL','Star sharpness and baseline-layout restoration measured; Moon limb/crops and live R0035 join also required; sharper-not-harsh remains a judge verdict'));
   if(c.rowIds.includes('S1-11'))rows.push(row('S1-11',flags.periodicity?'PASS':'FAIL','Residual periodicity compared against measured control only; no artifact cause or resolution is claimed'));
-  if(c.rowIds.includes('S1-12'))rows.push(row('S1-12',flags.geometry&&flags.frozen&&flags.offset2?(flags.glass.some(x=>x.verdict==='INCONCLUSIVE')?'INCONCLUSIVE':'PASS'):'FAIL',flags.glass.some(x=>x.verdict==='INCONCLUSIVE')?"Headed Firefox on/off glass delta at most0.03; owner's glass path not exercised":'Headed Firefox requested preference, geometry and glass effect recorded; requested GPU mode is not proven hardware execution'));
+  if(c.rowIds.includes('S1-12')){const aggregate=headedFirefoxVerdict(rows,flags.glass);rows.push(row('S1-12',aggregate.verdict,aggregate.reason));}
+  ctx.recordRows?.(rows);
   await ctx.writeJSON('measurements.json',measurements);return{rows,measurements:{flags}};
 }
 async function runWeather(ctx){const {cell:c,openSubject,outputDir,signal}=ctx,records={},mutant={};
@@ -94,8 +105,8 @@ async function runWeather(ctx){const {cell:c,openSubject,outputDir,signal}=ctx,r
   await ctx.writeJSON('measurements.json',measurements);return{rows:[row('S1-08',fail?'FAIL':limit?'INCONCLUSIVE':'PASS','Measured baked-vs-DOM cloud shift, calibrated0.5px control, actual1px offset, admitted weather truth and rain origins; unexplained registration is disclosed')],measurements:{fail,limit}};
 }
 async function runRegistration(ctx){const {cell:c,openSubject,outputDir,signal}=ctx,all={};let mutant;
-  for(const role of ['baseline','control','candidate']){const subject=await openSubject(role,recipe(c,{holdMs:0}));try{all[role]=await K.collectS1Registration({subject,outputDir,stem:role+'-registration',meta:meta(c,role),signal,requiredFeatures:c.moonPhase?['moon','horizon']:['sun','horizon']});if(role==='candidate')mutant=await K.collectRegistrationMutant({subject,outputDir,stem:'candidate-offset3',meta:meta(c,role),signal,reference:all[role]});}finally{await subject.close();}}
-  const result=C.compareRegistration({root:outputDir,...all,mutant,artifact:'measurements.json'});await ctx.writeJSON('measurements.json',{...all,mutant,...result.measurements});return result;
+  for(const role of ['baseline','control','candidate']){const subject=await openSubject(role,recipe(c,{holdMs:0}));try{all[role]=await K.collectS1Registration({subject,outputDir,stem:role+'-registration',meta:meta(c,role),signal,recordRows:ctx.recordRows,onRegistration:partial=>{if(role==='candidate')C.observeRegistrationFailures({root:outputDir,baseline:all.baseline,control:all.control,candidate:partial,recordRows:ctx.recordRows});},requiredFeatures:c.moonPhase?['moon','horizon']:['sun','horizon']});if(role==='candidate'){C.observeRegistrationFailures({root:outputDir,...all,recordRows:ctx.recordRows});mutant=await K.collectRegistrationMutant({subject,outputDir,stem:'candidate-offset3',meta:meta(c,role),signal,reference:all[role]});}}finally{await subject.close();}}
+  const result=C.compareRegistration({root:outputDir,...all,mutant,artifact:'measurements.json',recordRows:ctx.recordRows});ctx.recordRows?.(result.rows);await ctx.writeJSON('measurements.json',{...all,mutant,...result.measurements});return result;
 }
 function handoffFeatures(root,capture,reference){
   const im=C.loadImage(root,capture),dpr=capture.meta.dpr,nominal=reference.before.features,features={};
@@ -143,5 +154,5 @@ async function runScintillation(ctx){const {cell:c,openSubject,outputDir,signal}
 }
 async function runCell(ctx){if(ctx.cell.kind==='external')return{rows:[row('S1-01','NOT RUN','Local source/parity/build receipts and hosted J1 are imported by the qualification owner, never inferred by a browser driver',[]),row('S1-14','NOT RUN','Full registered population, declared entries by name, V1 and hosted workflow receipt remain separate exact-tree gates',[]),row('S1-15','NOT RUN','Independent exact-tree assessment is a named external receipt',[]),row('S1-16','OWNER','D-S1 adopt/adopt+E/decline/defer requires the recorded owner decision',[]),row('S1-17','NOT RUN','Conditional delivery readback requires the approved merged commit',[])],measurements:{}};return({geometry:runGeometry,weather:runWeather,registration:runRegistration,handoff:runHandoff,performance:runPerformance,scintillation:runScintillation})[ctx.cell.kind](ctx);}
 const campaign={id:'R003B-S1',version:'1',driver:__filename,requiredRows:ROWS,registrationFiles:['tools/qa/r003b_s1_campaign.cjs','tools/qa/r003b_s1_capture.cjs','tools/qa/r003b_s1_compare.cjs','tools/qa/r003b_s1_analysis.cjs']};
-module.exports={campaign,cells,recipe,runCell,SCENES,WEATHER,weatherAdmission};
+module.exports={campaign,cells,recipe,runCell,SCENES,WEATHER,weatherAdmission,headedFirefoxVerdict};
 if(require.main===module)runCampaign({campaign,cells,runCell}).then(result=>{process.exitCode=result.exitCode;}).catch(error=>{console.error(error.message);process.exitCode=1;});

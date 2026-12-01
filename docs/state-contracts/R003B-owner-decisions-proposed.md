@@ -11,6 +11,15 @@ experiments awaiting native evidence and final approval. No issue comment histor
 | **D-S2-RM — How should reduced motion behave?** | **(i) Follow body:** optics glide with the existing 2.4 s body; registration claim can be qualified. **(ii) Retain jump:** residual up to J for about 2 s is recorded; universal registration cannot be claimed. **(iii) Snap both:** explicitly authorize the body's changed reduced-motion behavior, revise the candidate and rerun body/mode/clip rows. | Select (i), the body-preserving default already authorized for preparation. The candidate uses B (pixel anchors with identical easing), since wrapper blend/stack equality cannot be shown offline. Final clips and exact subject still require approval. |
 | **D-LIMIT — What if a required native observation remains INCONCLUSIVE?** | **Obtain an exercising environment:** preserve the filed claim and rerun the affected rows. **Explicit bounded acceptance/amendment:** name each row, limit and withheld claim, and reconcile §12's all-PASS wording; no automatic PASS. **Decline/defer the affected slice:** truthful terminal record without delivered-success claim. | First obtain an exercising environment where proportionate; otherwise make the bounded decision explicitly. Firefox filter inactivity does not authorize a glass repair. A failed/zero stimulus cannot establish "found unjustified." |
 
+**D-MEASURE also needs a current-layer ruling:** the dashed horizon is a DOM
+overlay and current detailed Moon pixels have their own canvas. The filed sky
+transform is not automatically their transform. Keep the literal filed
+expectation pending native measurements; if contradicted, retain FAIL. Options:
+require a calibrated actual canvas-horizon observation and the literal Moon
+field; or explicitly amend the reference/owner model after seeing those
+measurements; or defer S1. Recommendation: measure first, distinguish the
+invariant DOM reference from shifted sky pixels, and approve no inferred amendment.
+
 **Viewing approval still required:** qualified S1 crops/series for D-S1; S2 normal,
 reduced and full-override synchronized clips plus physical and experiential verdicts.
 Decisions bind exact head/tree/base; material later changes return for approval.
