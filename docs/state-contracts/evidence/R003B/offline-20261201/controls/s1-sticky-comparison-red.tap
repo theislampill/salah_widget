@@ -1,0 +1,63 @@
+TAP version 13
+# Subtest: a residual beyond its measured envelope stays FAIL even when precision is insufficient for a positive field claim
+not ok 1 - a residual beyond its measured envelope stays FAIL even when precision is insufficient for a positive field claim
+  ---
+  duration_ms: 24.482409
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-s1-custody.test.cjs:77:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'INCONCLUSIVE'
+    - 'FAIL'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'FAIL'
+  actual: 'INCONCLUSIVE'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-s1-custody.test.cjs:79:49)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: registration checkpoints an observed field FAIL before a later calibration artifact is missing
+not ok 2 - registration checkpoints an observed field FAIL before a later calibration artifact is missing
+  ---
+  duration_ms: 9.543379
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-s1-custody.test.cjs:81:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + undefined
+    - 'FAIL'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'FAIL'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-s1-custody.test.cjs:83:134)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 0
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 269.753971

@@ -1,0 +1,54 @@
+TAP version 13
+# Subtest: IA-02 a published failed calibration is conclusive before an unavailable observed fit
+not ok 1 - IA-02 a published failed calibration is conclusive before an unavailable observed fit
+  ---
+  duration_ms: 10.29937
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s2/tests/r003b-s2-assay.test.cjs:120:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    'NOT RUN' !== 'FAIL'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'FAIL'
+  actual: 'NOT RUN'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s2/tests/r003b-s2-assay.test.cjs:122:9)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: IA-02 compose pull delivers the fit before optional pixel serialization and the next fit
+not ok 2 - IA-02 compose pull delivers the fit before optional pixel serialization and the next fit
+  ---
+  duration_ms: 1.565132
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s2/tests/r003b-s2-assay.test.cjs:124:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    fit cannot be discarded by optional pixel transport
+    
+    'NOT RUN' !== 'FAIL'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'FAIL'
+  actual: 'NOT RUN'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s2/tests/r003b-s2-assay.test.cjs:128:9)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 0
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 640.401191

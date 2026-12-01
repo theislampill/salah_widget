@@ -1,8 +1,10 @@
 # R003B offline source and pin receipt
 
 Refs #125. Linux-only source evidence; not native observation, owner approval or delivery.
-The package's final manifest binds the exact branch commits/trees and unabridged
-qualification logs. This file explains semantic changes, not a self-issued gate.
+The package's final manifest binds the exact branch commits/trees and retained
+qualification logs. Any task-path or email redaction in a published copy is
+disclosed with original and retained hashes. This file explains semantic changes,
+not a self-issued gate.
 
 ## Generator and protected bytes
 

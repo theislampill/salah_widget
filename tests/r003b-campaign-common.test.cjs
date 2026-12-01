@@ -228,15 +228,89 @@ test('combined campaign retains every phase, forced optic/time and natural scene
  assert.ok(population.every(c=>c.dpr===1&&Number.isFinite(c.timeoutMs)));
 });
 
+const combinedGeometry='.real-sky-canvas{inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px)}.real-sky-preview{inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px)}';
+const combinedTransitions='.c{transition:--sunvx 2.4s ease,--sunvy 2.4s ease}.atmo .sunbody{transition:transform 2.4s ease}.atmo .suncorner{transition:transform 2.4s ease}';
+function combinedSourceFixture({geometry=combinedGeometry,transitions=combinedTransitions}={}){
+ const native='<head><style>'+transitions+'</style></head><script>c.style.setProperty("--sunlift",sunLift);c.style.setProperty("--sunx2",sunX2);c.style.setProperty("--sunvx",sunX2);c.style.setProperty("--sunvy",sunLift);</script>';
+ return {builder:"css='''"+geometry+"'''\nG.add('real-sky/native-sky.css',css)\n",generatedCSS:geometry,native,entryNative:native.replace('</head>','<link rel="stylesheet" href="real-sky/native-sky.css"></head>')};
+}
+const addScopeStyle=(html,css,media='')=>html.replace('</head>','<style'+(media?' media="'+media+'"':'')+'>'+css+'</style></head>');
+
 test('combined subject scope refuses either single slice and a stale generated canvas rule',()=>{
- const combined=combinedModule();assert.equal(typeof combined.assertCombinedScope,'function');
- const s1='.real-sky-canvas{inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px)}.real-sky-preview{inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px)}';
- const native='<style>.c{transition:--sunvx 2.4s ease,--sunvy 2.4s ease}.atmo .sunbody{transition:transform 2.4s ease}.atmo .suncorner{transition:transform 2.4s ease}</style><script>c.style.setProperty("--sunlift",sunLift);c.style.setProperty("--sunx2",sunX2);c.style.setProperty("--sunvx",sunX2);c.style.setProperty("--sunvy",sunLift);</script>';
- assert.equal(combined.assertCombinedScope({builder:s1,generatedCSS:s1,native}).slices.join(','),'S1,S2');
- assert.throws(()=>combined.assertCombinedScope({builder:s1,generatedCSS:s1,native:native.replace('setProperty("--sunvy",sunLift)','setProperty("--sunvy",(sunLiftPx/530*100)+"%")')}),/S2/);
- assert.throws(()=>combined.assertCombinedScope({builder:s1.replaceAll('inset:-1px','inset:0'),generatedCSS:s1,native}),/S1/);
- assert.throws(()=>combined.assertCombinedScope({builder:s1,generatedCSS:s1.replaceAll('inset:-1px','inset:0'),native}),/generated/);
- assert.throws(()=>combined.assertCombinedScope({builder:s1,generatedCSS:s1,native:native.replaceAll('--sunvy 2.4s ease','--sunvy 1.1s linear')}),/S2/);
+ const combined=combinedModule(),input=combinedSourceFixture();assert.equal(typeof combined.assertCombinedScope,'function');
+ assert.equal(combined.assertCombinedScope(input).slices.join(','),'S1,S2');
+ assert.throws(()=>combined.assertCombinedScope({...input,native:input.native.replace('setProperty("--sunvy",sunLift)','setProperty("--sunvy",(sunLiftPx/530*100)+"%")')}),/S2/);
+ assert.throws(()=>combined.assertCombinedScope({...input,builder:input.builder.replaceAll('inset:-1px','inset:0')}),/S1/);
+ assert.throws(()=>combined.assertCombinedScope({...input,generatedCSS:input.generatedCSS.replaceAll('inset:-1px','inset:0')}),/generated/);
+ assert.throws(()=>combined.assertCombinedScope({...input,native:input.native.replaceAll('--sunvy 2.4s ease','--sunvy 1.1s linear')}),/S2/);
+});
+
+test('combined source admission accepts semantic transition order, time units and CSS defaults',()=>{
+ const check=combinedModule().assertCombinedScope;
+ for(const declaration of ['PROPERTY ease 2.4s','2400ms PROPERTY','ease 2.4s PROPERTY 0ms','2.4s 0s ease PROPERTY','PROPERTY 2.4s cubic-bezier(.25,.1,.25,1)']){
+   const transitions=combinedTransitions.replace(/(--sunv[xy]|transform) 2\.4s ease/g,(_,property)=>declaration.replace('PROPERTY',property));
+   assert.equal(check(combinedSourceFixture({transitions})).s2Option,'B',declaration);
+ }
+ const grouped='.c{transition-property:--sunvx,--sunvy;transition-duration:2400ms;transition-timing-function:ease;transition-delay:0s}.atmo .sunbody,.atmo .suncorner{transition:2.4s transform}';
+ assert.equal(check(combinedSourceFixture({transitions:grouped})).s2Option,'B');
+});
+
+test('combined source admission resolves later grouped geometry and inset longhands in every sheet',()=>{
+ const check=combinedModule().assertCombinedScope,input=combinedSourceFixture();
+ for(const override of ['.real-sky-canvas,.real-sky-preview{inset:0;width:100%;height:100%}', '.real-sky-canvas{inset:-1px;bottom:0}', '.real-sky-preview{width:calc(100% + 2px);width:100%}']){
+   assert.throws(()=>check({...input,generatedCSS:input.generatedCSS+override}),/S1|geometry/,override);
+   assert.throws(()=>check({...input,entryNative:addScopeStyle(input.entryNative,override)}),/S1|geometry/,override);
+ }
+ assert.throws(()=>check({...input,entryNative:input.native}),/S1|geometry/,'missing served geometry must not be supplied by the checker');
+ const geometry='.real-sky-canvas,.real-sky-preview{inset:0;width:100%;height:100%}'+combinedGeometry;
+ assert.equal(check(combinedSourceFixture({geometry})).slices.length,2,'later direct declarations win');
+});
+
+test('combined source admission applies duplicate declarations, importance and transition longhand cascade',()=>{
+ const check=combinedModule().assertCombinedScope,input=combinedSourceFixture();
+ const importantGeometry=combinedGeometry.replace(/:(-1px|calc\(100% \+ 2px\))/g,':$1!important');
+ assert.equal(check(combinedSourceFixture({geometry:importantGeometry+'.real-sky-canvas,.real-sky-preview{inset:0;width:100%;height:100%}'})).slices.length,2);
+ assert.throws(()=>check({...input,generatedCSS:'.real-sky-canvas{inset:0!important}'+input.generatedCSS}),/S1|geometry/);
+ for(const override of ['.c{transition:--sunvx 2.4s ease,--sunvy 2.4s ease;transition:all 1s linear}', '.c{transition-duration:1s}', '.c{transition-delay:1ms}', '.atmo .sunbody,.atmo .suncorner{transition-timing-function:linear!important}', '.c{transition:all 2.4s,--sunvy 1s}', '.c{all:initial}']){
+   assert.throws(()=>check({...input,native:addScopeStyle(input.native,override)}),/S2/,override);
+   assert.throws(()=>check({...input,entryNative:addScopeStyle(input.entryNative,override)}),/S2/,override);
+ }
+ const transitions=combinedTransitions.replaceAll('ease}', 'ease!important}')+'.c{transition:all 1s linear}.atmo .sunbody,.atmo .suncorner{transition-duration:1s}';
+ assert.equal(check(combinedSourceFixture({transitions})).s2Option,'B','earlier important shorthand beats later normal longhand');
+ const reset='.c{transition:all 1s linear;transition-property:--sunvx,--sunvy;transition-duration:2400ms;transition-timing-function:ease;transition-delay:0s}.atmo .sunbody,.atmo .suncorner{transition:transform 1s;transition:transform 2.4s}';
+ assert.equal(check(combinedSourceFixture({transitions:reset})).s2Option,'B','later equivalent longhands and duplicate declarations restore the effective value');
+});
+
+test('combined source admission selects normal and reduced media without swallowing later styles',()=>{
+ const check=combinedModule().assertCombinedScope,input=combinedSourceFixture();
+ for(const media of ['(prefers-reduced-motion:reduce)','(prefers-reduced-motion:no-preference)','screen and (prefers-reduced-motion:reduce)']){
+   assert.throws(()=>check({...input,native:addScopeStyle(input.native,'@media '+media+'{.c{transition-duration:1s}}')}),/S2/,media);
+   assert.throws(()=>check({...input,entryNative:addScopeStyle(input.entryNative,'.c{transition-duration:1s}',media)}),/S2/,media+' attribute');
+   assert.throws(()=>check({...input,generatedCSS:input.generatedCSS+'@media '+media+'{.real-sky-canvas,.real-sky-preview{inset:0}}'}),/S1|geometry/,media+' geometry');
+ }
+ assert.equal(check({...input,native:addScopeStyle(input.native,'@media print{.c{transition:none}}'),entryNative:addScopeStyle(input.entryNative,'.real-sky-canvas{inset:0}','print')}).s2Option,'B');
+ assert.equal(check({...input,native:addScopeStyle(input.native,'@media (prefers-reduced-motion:reduce){.c{transition:--sunvx ease 2400ms,--sunvy 2.4s}}')}).s2Option,'B');
+ assert.throws(()=>check({...input,native:addScopeStyle(input.native,'@supports (display:grid){.c{transition-duration:1s}}')}),/unsupported|S2/,'unknown applicable grammar fails closed');
+});
+
+test('combined source admission extracts the builder CSS literal rather than Python decoy braces',()=>{
+ const check=combinedModule().assertCombinedScope,input=combinedSourceFixture(),badGeometry=combinedGeometry.replaceAll('inset:-1px','inset:0');
+ const decoy='"""css=\'\'\''+combinedGeometry+'\'\'\'"""\n# css=\'\'\''+combinedGeometry+'\'\'\'\n';
+ assert.throws(()=>check({...input,builder:decoy+input.builder.replace(combinedGeometry,badGeometry)}),/S1|geometry/);
+ assert.equal(check({...input,builder:'noise="'+badGeometry+'"\n'+input.builder}).slices.length,2);
+ assert.throws(()=>check({...input,builder:input.builder.replace("\nG.add", "\ncss+='''.real-sky-canvas,.real-sky-preview{inset:0}'''\nG.add")}),/S1|geometry/);
+ assert.throws(()=>check({...input,builder:input.builder.replace("\nG.add", "\nif physical:css+='''.real-sky-preview{bottom:0}'''\nG.add")}),/S1|geometry/);
+ assert.throws(()=>check({...input,builder:input.builder.replace("css='''"+combinedGeometry+"'''",'css=unverified_source()')}),/S1|builder|literal/);
+ assert.equal(check({...input,entryNative:addScopeStyle(input.entryNative,'/* .real-sky-canvas{inset:0} */ .unrelated{content:".c{transition:none}"}')+'<script>const ignored="<style>.c{transition:none}</style>";</script>'}).s2Option,'B');
+});
+
+test('combined source admission refuses malformed values that resemble the required declarations',()=>{
+ const check=combinedModule().assertCombinedScope;
+ assert.throws(()=>check(combinedSourceFixture({geometry:combinedGeometry.replaceAll('100% + 2px','100%+2px')})),/S1|geometry/,'calc binary plus requires surrounding whitespace');
+ for(const invalid of ['initial 1s,--sunvx 2.4s,--sunvy 2.4s','none 1s,--sunvx 2.4s,--sunvy 2.4s','--sunvx 2.4s cubic-bezier(.25,.1,.25,0x1),--sunvy 2.4s']){
+   assert.throws(()=>check(combinedSourceFixture({transitions:combinedTransitions.replace('--sunvx 2.4s ease,--sunvy 2.4s ease',invalid)})),/unsupported|S2/,invalid);
+ }
+ const input=combinedSourceFixture();assert.throws(()=>check({...input,native:addScopeStyle(input.native,'.c{transition-property:none,--sunvx,--sunvy;transition-duration:2.4s}')}),/unsupported|S2/);
 });
 
 test('resume refuses missing retained artifacts and binds the host runtime environment',async t=>{
@@ -510,4 +584,17 @@ test('combined driver records failures before artifact writes and passes require
  observed.length=0;
  await assert.rejects(compiled.exports.runCell({...context,cell:{id:'combined',engine:'chromium',instant:0,rowIds:['S2-08'],scene}}),/artifact write failure/);
  assert.equal(observed[0].id,'S2-08');assert.equal(observed[0].verdict,'FAIL');assert.deepEqual(gateArguments[0].requiredOptics,['sunhalo']);
+});
+
+test('combined registration mutant receives the live failure checkpoint before later persistence and cleanup',async()=>{
+ const Module=require('node:module'),file=path.resolve(__dirname,'../tools/qa/r003b_combined_campaign.cjs'),observed=[],events=[];
+ const recordRows=rows=>{events.push('checkpoint');observed.push(...rows);};
+ const stubs={
+  './r003b_s1_capture.cjs':{initObservation(){},waitForStage:async()=>{},collectS1Registration:async()=>({}),collectRegistrationMutant:async args=>{assert.equal(args.recordRows,recordRows);args.recordRows([row('S1-07','FAIL','synthetic undetected required 3px control')]);events.push('persistence failure');throw Error('seeded mutant archive write failure');}},
+  './r003b_s1_compare.cjs':{observeRegistrationFailures(){}}
+ };
+ const compiled=new Module(file,module);compiled.filename=file;compiled.paths=Module._nodeModulePaths(path.dirname(file));const originalRequire=compiled.require.bind(compiled);compiled.require=name=>stubs[name]||originalRequire(name);compiled._compile(fs.readFileSync(file,'utf8'),file);
+ const scene={id:'synthetic',hash:'#test',weather:{},weatherId:'synthetic',requiredFeatures:['sun','horizon']};
+ await assert.rejects(compiled.exports.runCell({cell:{id:'combined',engine:'chromium',instant:0,rowIds:['S1-07'],scene},outputDir:'/synthetic-only',recordRows,writeJSON:async()=>{},openSubject:async role=>({frame:{evaluate:async()=>{}},close:async()=>{if(role==='candidate')events.push('cleanup');}})}),/seeded mutant archive write failure/);
+ assert.equal(observed.length,1);assert.equal(observed[0].verdict,'FAIL');assert.deepEqual(events,['checkpoint','persistence failure','cleanup']);
 });

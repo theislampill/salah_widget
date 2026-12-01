@@ -3,8 +3,13 @@
 Refs #125. Status: offline preparation; no owner acceptance, native observation,
 merge, delivery or closure is inferred. Current main and the independent parent
 of both prepared branches is `7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3`.
-The body was reread without comment history and is unchanged from the adopted
-audit snapshot (SHA-256 `72146469cbb2187cb82ca7dd7b14f637cc143c3263cec0140ce570a097260178`).
+The body was reread without comment history. Its raw GitHub-body SHA-256 is
+`a3c2f4c801476490f7007348a4052ecb791590d504649e3d1f1604fceeacd226`.
+The adopted local snapshot adds one terminal LF and has SHA-256
+`72146469cbb2187cb82ca7dd7b14f637cc143c3263cec0140ce570a097260178`;
+all body content is unchanged. The current open-pull-request inventory contains
+30 entries, none referencing R003B or issue 125. The two unpublished branches in
+this delivery are current work; the public 3851194a donor is historical research.
 
 ## Controlling changes and facts
 
@@ -90,6 +95,17 @@ rebound only following actual registered-command failures and recorded reasons.
 The owner-accepted Moon material section and all Moon scientific source remain
 unchanged; its byte comparison is included in the offline receipt. S1 changes
 no authored native body. No generated file is hand-edited.
+
+## Contradictions and their disposition
+
+| Finding | Classification | Current treatment |
+|---|---|---|
+| The timing-only derivation omits the parent's rounded percentage-position error; literal zero-error snaps and a universal 0.7 px healthy bound conflict with the source arithmetic. | Owner clarification/amendment required | D-MEASURE separates the quantities; candidate absolute bounds are unchanged. No proposal becomes governing wording by implementation. |
+| The detailed Moon has a separate canvas and the dashed horizon is a DOM overlay; applying the sky-canvas shift to both is not established. | Owner measurement/reference decision required if the literal field is contradicted | Keep the literal filed Moon expectation and actual-canvas horizon gap visible. A DOM reference is not relabelled as a measured canvas feature. |
+| Reduced-motion registration cannot coexist with the existing body glide and anchor jump. | Owner selection required | Option (i) is prepared as authorized; final D-S2-RM remains open. |
+| Required INCONCLUSIVE rows cannot simultaneously count as all-PASS adoption. | Owner bounded disposition/amendment required | D-LIMIT names the exercising-environment, explicit bounded decision and non-adoption routes. |
+| Earlier instruments could discard a known FAIL after a later error or refuse valid opaque presenter input/equivalent CSS syntax. | Instrument defects | Retained RED controls drive source-grounded numerical admission and observation/recovery redesigns; final independent assessment remains separate. No criterion is waived. |
+| The first unpublished S1 commit omitted the required co-author trailer. | Local commit-policy defect, corrected | Its message and descendant parent hashes are corrected without changing any tree. The exact old review ancestry is retained under a separate audit ref and included in the bundle; it is not current work. |
 
 ## Abnormality record
 

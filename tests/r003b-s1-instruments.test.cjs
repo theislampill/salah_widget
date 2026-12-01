@@ -55,3 +55,17 @@ test('Moon sharpness measures a radial10–90 edge width and rejects an unresolv
 test('first-paint series records native cadence gaps and cannot pass absent or relabelled stages',()=>{const frames=[0,50,100,150,200].map((t,i)=>({deadlineMs:t,actualMs:t,stage:i<1?'first-paint':i<3?'preview':'refined',stageAfter:i<1?'first-paint':i<3?'preview':'refined',identity:String(i<1?0:i<3?1:2),identityAfter:String(i<1?0:i<3?1:2)}));const r=need('seriesCoverage')(frames);assert.equal(r.complete,true);assert.equal(r.maxGapMs,50);const late=structuredClone(frames);late[2].actualMs=172;assert.equal(A.seriesCoverage(late).complete,false);assert.ok(A.seriesCoverage(late).missedDeadlines>0);assert.equal(A.seriesCoverage(frames.slice(1)).complete,false);const race=structuredClone(frames);race[1].stageAfter='refined';assert.equal(A.seriesCoverage(race).complete,false);});
 test('performance requires three samples per tree and compares with measured spread',()=>{const p=(v)=>({durationMs:3000,frames:180,meanMs:v,p95Ms:v+2,releaseToComposedMs:400,domCanvasBackingBytes:1234,displayedCanvasArea:172250});const b=[p(16),p(17),p(18)],c=[p(16),p(17),p(18)],n=[p(17),p(17),p(17)];assert.equal(need('comparePerformance')({baseline:b,control:c,candidate:n}).verdict,'PASS');assert.throws(()=>A.comparePerformance({baseline:b,control:c,candidate:n.slice(0,2)}),/three/);n[2].p95Ms=25;assert.equal(A.comparePerformance({baseline:b,control:c,candidate:n}).verdict,'FAIL');});
 test('periodicity reports an observed planted axis period and leaves cause unclaimed',()=>{const im=image(80,70,(x,y)=>{const v=Math.round(80+6*Math.sin(2*Math.PI*x/8));return [v,v,v,255];});const p=need('periodicity')(im);assert.ok(Math.abs(p.x.pitchPx-8)<.8,JSON.stringify(p));assert.ok(p.residualStd>2);assert.equal(p.cause,undefined);});
+
+test('partial performance never passes and cannot use a still-growing control range as a failure oracle',()=>{
+  const p=v=>({durationMs:3000,frames:180,meanMs:v,p95Ms:v+2,releaseToComposedMs:400,domCanvasBackingBytes:1234,displayedCanvasArea:172250});
+  const runs={baseline:[p(16),p(17)],control:[p(16),p(17)],candidate:[p(90)]};
+  assert.equal(A.comparePerformance(runs,{partial:true}).verdict,'INCONCLUSIVE');
+  runs.baseline.push(p(18));runs.control.push(p(18));assert.equal(A.comparePerformance(runs,{partial:true}).verdict,'FAIL');
+  runs.control[2]=p(100);assert.equal(A.comparePerformance(runs,{partial:true}).verdict,'INCONCLUSIVE');
+});
+test('partial Moon stellar intervention checkpoints visible leakage but has no absence authority',()=>{
+  const moon={cx:20,cy:20,r:12},pair=opacityFrames([[20,20,21]])[0],partial={...pair,input:{...pair.input,restored:false,coverageMutant:false},challenge:undefined,transparentOff:undefined,transparentChallenge:undefined,restore:undefined};
+  assert.equal(need('observeMoonFailures')(partial,{moon}).verdict,'FAIL');
+  assert.equal(A.observeMoonFailures(opacityFrames()[0],{moon}).verdict,'INCONCLUSIVE');
+  assert.equal(A.observeMoonFailures({...partial,repeat:undefined},{moon}).verdict,'INCONCLUSIVE');
+});

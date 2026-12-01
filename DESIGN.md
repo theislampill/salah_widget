@@ -94,6 +94,15 @@ the art is "realism-adjacent" (believable, never random). Two standing rules:
 - Card is a fixed **325×530** with `overflow:hidden`. Margins, the prayer panel, the arc, the list grid, and the
   **date footer must stay fully visible** (the footer was clipped once when the header grew — never again).
 
+The R003B S1 candidate changes the generated preview/refined canvas rules to cover
+that border box (`inset:-1px`, `width/height:calc(100% + 2px)`). At DPR 1 this targets
+1:1 presentation of the unchanged 325×530 backing; device resampling remains at
+other DPRs. The card, clipping, border, glass, shadow and iframe keep their own geometry.
+The current Moon detail canvas remains separately owned. Native edge/sharpness,
+registration and handoff evidence and the owner's adoption decision remain pending
+in [R003B-S1](docs/state-contracts/R003B-S1.md); no stippling cause or resolution is
+claimed by this experiment.
+
 Either CE or AH is a stable native button that opens the same labeled Calendar dates dialog. The compact footer, accessible names and complete values consume one last-painted calendar projection, including any preview, unavailable/stale explanation and provider convention. Opening and closing this read-only view do not format or select another date, apply settings, save storage or request providers. Stable dialog/Close nodes survive ticks; unchanged text and attributes are not rewritten. Native modal behavior supplies background containment, Escape and focus return to the connected initiating trigger. Browser UI focus transfer is allowed; no custom circular focus trap or unmeasured assistive-technology speech behavior is promised.
 
 Complete values keep their 14px font, normal whitespace, anywhere wrapping and selectable literal text. The dialog scrolls vertically within viewport−28px height and at most 297px width, with horizontal overflow hidden. Very long values must remain obtainable through scrolling/selection and a usable Close route. The inner card and the current builder preview/copy iframe are 325×530. The owner clarification for #25 keeps the public builder preview/copy iframe at 325×530, equal to the inner card; the optional 330×534 personal TablissNG comparison is separate. Declared supported engines require actual native modal capability/input qualification; an unsupported declared host needs an approved tested fallback or resolved support policy before compatibility closure.
@@ -904,7 +913,7 @@ normalize/serialize/load-save-clear-local/coarse-detect. (This deliberately rela
   `real-sky/native-sky.css` and inlined in `offline.html`) hides the element in every shipped entry. The rule arrived
   with the CP9 integration (`7fe3ba1d`) under the comment "Broad sky radiance is now physical. Native discs and
   discrete optical presentations stay native."; no record says hiding this discrete optic was intended. Whether it is
-  shown is decided in R003B (issue 125); if it is enabled, this sentence and the OPTICS.md heading change with it.
+  shown is decided in R003C (issue 126), following the published order partition; if it is enabled, this sentence and the OPTICS.md heading change with it.
 - **Sky-stage approximations, classified (R003A).** Defect = demonstrated implementation defect; simplification =
   deliberate, accepted model simplification; limitation = affects a known observable; possibility = unverified,
   future improvement.

@@ -1,0 +1,26 @@
+✖ natural compose samples require actual captured pixels; inactive scenes and missing fits cannot pass (4.467591ms)
+✖ compose sampler captures changed native composes and defers all fits until after sampling (0.420072ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 168.026322
+
+✖ failing tests:
+
+test at tests/r003b-s2-assay.test.cjs:24:1
+✖ natural compose samples require actual captured pixels; inactive scenes and missing fits cannot pass (4.467591ms)
+  TypeError [Error]: qualifyComposeSamples is not a function
+      at TestContext.<anonymous> (<WORKSPACE>/r003b-s2/tests/r003b-s2-assay.test.cjs:27:77)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at tests/r003b-s2-assay.test.cjs:35:1
+✖ compose sampler captures changed native composes and defers all fits until after sampling (0.420072ms)
+  TypeError [Error]: createComposeSampler is not a function
+      at TestContext.<anonymous> (<WORKSPACE>/r003b-s2/tests/r003b-s2-assay.test.cjs:37:16)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

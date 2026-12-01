@@ -1,0 +1,276 @@
+SOURCE 9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61 TEMPORAL 4e6a24737192b8af4c60de3b9fb6ddb4baae09af3be37d7f83ee148318d9ab3d
+MUTANT anchor-only d05d37692654c16d57726eda45f276acb4b2b8076f42d85521a27d7ca49e8e6c / broad-default 64d78b9869fe9f588454f63cd5eef124adea32a13023e03ea28c5f3e938b9fd5 / increasing-only 026956d65ed3cff5dce88669391494b6dbccbb999ab2f1162e93c08a5a79f052 rejected
+TAP version 13
+# Subtest: ordinary simNow and nowParts follow wall step 0
+ok 1 - ordinary simNow and nowParts follow wall step 0
+  ---
+  duration_ms: 22.450055
+  type: 'test'
+  ...
+# Subtest: ordinary simNow and nowParts follow wall step 3600000
+ok 2 - ordinary simNow and nowParts follow wall step 3600000
+  ---
+  duration_ms: 2.495661
+  type: 'test'
+  ...
+# Subtest: ordinary simNow and nowParts follow wall step -3600000
+ok 3 - ordinary simNow and nowParts follow wall step -3600000
+  ---
+  duration_ms: 1.650044
+  type: 'test'
+  ...
+# Subtest: ordinary simNow and nowParts follow wall step 7200000
+ok 4 - ordinary simNow and nowParts follow wall step 7200000
+  ---
+  duration_ms: 1.77257
+  type: 'test'
+  ...
+# Subtest: ordinary simNow and nowParts follow wall step -7200000
+ok 5 - ordinary simNow and nowParts follow wall step -7200000
+  ---
+  duration_ms: 2.781434
+  type: 'test'
+  ...
+# Subtest: actual loop renders forward and backward prayer-boundary corrections
+ok 6 - actual loop renders forward and backward prayer-boundary corrections
+  ---
+  duration_ms: 128.438505
+  type: 'test'
+  ...
+# Subtest: actual hidden/resumed loop reads the current wall once without missed-second replay
+ok 7 - actual hidden/resumed loop reads the current wall once without missed-second replay
+  ---
+  duration_ms: 92.13451
+  type: 'test'
+  ...
+# Subtest: anchor-only, broad-default and increasing-only loop mutants fail their independent controls
+ok 8 - anchor-only, broad-default and increasing-only loop mutants fail their independent controls
+  ---
+  duration_ms: 73.591111
+  type: 'test'
+  ...
+# Subtest: timeScale=1 retains anchor/rate after wall step 3600000
+ok 9 - timeScale=1 retains anchor/rate after wall step 3600000
+  ---
+  duration_ms: 2.258161
+  type: 'test'
+  ...
+# Subtest: timeScale=60 retains anchor/rate after wall step 3600000
+ok 10 - timeScale=60 retains anchor/rate after wall step 3600000
+  ---
+  duration_ms: 1.788727
+  type: 'test'
+  ...
+# Subtest: timeScale=0 retains anchor/rate after wall step 3600000
+ok 11 - timeScale=0 retains anchor/rate after wall step 3600000
+  ---
+  duration_ms: 1.292687
+  type: 'test'
+  ...
+# Subtest: timeScale= retains anchor/rate after wall step 3600000
+ok 12 - timeScale= retains anchor/rate after wall step 3600000
+  ---
+  duration_ms: 1.240217
+  type: 'test'
+  ...
+# Subtest: timeScale=invalid retains anchor/rate after wall step 3600000
+ok 13 - timeScale=invalid retains anchor/rate after wall step 3600000
+  ---
+  duration_ms: 1.297439
+  type: 'test'
+  ...
+# Subtest: timeScale=-5 retains anchor/rate after wall step 3600000
+ok 14 - timeScale=-5 retains anchor/rate after wall step 3600000
+  ---
+  duration_ms: 1.045441
+  type: 'test'
+  ...
+# Subtest: simTime=03:30 retains anchor/rate after wall step 3600000
+ok 15 - simTime=03:30 retains anchor/rate after wall step 3600000
+  ---
+  duration_ms: 53.021765
+  type: 'test'
+  ...
+# Subtest: simTime=03:30&timeScale=1 retains anchor/rate after wall step 3600000
+ok 16 - simTime=03:30&timeScale=1 retains anchor/rate after wall step 3600000
+  ---
+  duration_ms: 43.833371
+  type: 'test'
+  ...
+# Subtest: simTime=03:30&timeScale=60 retains anchor/rate after wall step 3600000
+ok 17 - simTime=03:30&timeScale=60 retains anchor/rate after wall step 3600000
+  ---
+  duration_ms: 81.43093
+  type: 'test'
+  ...
+# Subtest: timeScale=1 retains anchor/rate after wall step -3600000
+ok 18 - timeScale=1 retains anchor/rate after wall step -3600000
+  ---
+  duration_ms: 2.655275
+  type: 'test'
+  ...
+# Subtest: timeScale=60 retains anchor/rate after wall step -3600000
+ok 19 - timeScale=60 retains anchor/rate after wall step -3600000
+  ---
+  duration_ms: 2.502599
+  type: 'test'
+  ...
+# Subtest: timeScale=0 retains anchor/rate after wall step -3600000
+ok 20 - timeScale=0 retains anchor/rate after wall step -3600000
+  ---
+  duration_ms: 2.663664
+  type: 'test'
+  ...
+# Subtest: timeScale= retains anchor/rate after wall step -3600000
+ok 21 - timeScale= retains anchor/rate after wall step -3600000
+  ---
+  duration_ms: 1.684765
+  type: 'test'
+  ...
+# Subtest: timeScale=invalid retains anchor/rate after wall step -3600000
+ok 22 - timeScale=invalid retains anchor/rate after wall step -3600000
+  ---
+  duration_ms: 1.533853
+  type: 'test'
+  ...
+# Subtest: timeScale=-5 retains anchor/rate after wall step -3600000
+ok 23 - timeScale=-5 retains anchor/rate after wall step -3600000
+  ---
+  duration_ms: 1.40809
+  type: 'test'
+  ...
+# Subtest: simTime=03:30 retains anchor/rate after wall step -3600000
+ok 24 - simTime=03:30 retains anchor/rate after wall step -3600000
+  ---
+  duration_ms: 126.89774
+  type: 'test'
+  ...
+# Subtest: simTime=03:30&timeScale=1 retains anchor/rate after wall step -3600000
+ok 25 - simTime=03:30&timeScale=1 retains anchor/rate after wall step -3600000
+  ---
+  duration_ms: 180.782916
+  type: 'test'
+  ...
+# Subtest: simTime=03:30&timeScale=60 retains anchor/rate after wall step -3600000
+ok 26 - simTime=03:30&timeScale=60 retains anchor/rate after wall step -3600000
+  ---
+  duration_ms: 94.412075
+  type: 'test'
+  ...
+# Subtest: timeScale=1 retains anchor/rate after wall step 7200000
+ok 27 - timeScale=1 retains anchor/rate after wall step 7200000
+  ---
+  duration_ms: 2.753874
+  type: 'test'
+  ...
+# Subtest: timeScale=60 retains anchor/rate after wall step 7200000
+ok 28 - timeScale=60 retains anchor/rate after wall step 7200000
+  ---
+  duration_ms: 2.008144
+  type: 'test'
+  ...
+# Subtest: timeScale=0 retains anchor/rate after wall step 7200000
+ok 29 - timeScale=0 retains anchor/rate after wall step 7200000
+  ---
+  duration_ms: 1.607362
+  type: 'test'
+  ...
+# Subtest: timeScale= retains anchor/rate after wall step 7200000
+ok 30 - timeScale= retains anchor/rate after wall step 7200000
+  ---
+  duration_ms: 1.729723
+  type: 'test'
+  ...
+# Subtest: timeScale=invalid retains anchor/rate after wall step 7200000
+ok 31 - timeScale=invalid retains anchor/rate after wall step 7200000
+  ---
+  duration_ms: 1.922955
+  type: 'test'
+  ...
+# Subtest: timeScale=-5 retains anchor/rate after wall step 7200000
+ok 32 - timeScale=-5 retains anchor/rate after wall step 7200000
+  ---
+  duration_ms: 1.552442
+  type: 'test'
+  ...
+# Subtest: simTime=03:30 retains anchor/rate after wall step 7200000
+ok 33 - simTime=03:30 retains anchor/rate after wall step 7200000
+  ---
+  duration_ms: 78.562366
+  type: 'test'
+  ...
+# Subtest: simTime=03:30&timeScale=1 retains anchor/rate after wall step 7200000
+ok 34 - simTime=03:30&timeScale=1 retains anchor/rate after wall step 7200000
+  ---
+  duration_ms: 78.093275
+  type: 'test'
+  ...
+# Subtest: simTime=03:30&timeScale=60 retains anchor/rate after wall step 7200000
+ok 35 - simTime=03:30&timeScale=60 retains anchor/rate after wall step 7200000
+  ---
+  duration_ms: 81.157018
+  type: 'test'
+  ...
+# Subtest: timeScale=1 retains anchor/rate after wall step -7200000
+ok 36 - timeScale=1 retains anchor/rate after wall step -7200000
+  ---
+  duration_ms: 2.701123
+  type: 'test'
+  ...
+# Subtest: timeScale=60 retains anchor/rate after wall step -7200000
+ok 37 - timeScale=60 retains anchor/rate after wall step -7200000
+  ---
+  duration_ms: 2.248973
+  type: 'test'
+  ...
+# Subtest: timeScale=0 retains anchor/rate after wall step -7200000
+ok 38 - timeScale=0 retains anchor/rate after wall step -7200000
+  ---
+  duration_ms: 1.6686
+  type: 'test'
+  ...
+# Subtest: timeScale= retains anchor/rate after wall step -7200000
+ok 39 - timeScale= retains anchor/rate after wall step -7200000
+  ---
+  duration_ms: 1.358183
+  type: 'test'
+  ...
+# Subtest: timeScale=invalid retains anchor/rate after wall step -7200000
+ok 40 - timeScale=invalid retains anchor/rate after wall step -7200000
+  ---
+  duration_ms: 2.06973
+  type: 'test'
+  ...
+# Subtest: timeScale=-5 retains anchor/rate after wall step -7200000
+ok 41 - timeScale=-5 retains anchor/rate after wall step -7200000
+  ---
+  duration_ms: 1.559809
+  type: 'test'
+  ...
+# Subtest: simTime=03:30 retains anchor/rate after wall step -7200000
+ok 42 - simTime=03:30 retains anchor/rate after wall step -7200000
+  ---
+  duration_ms: 92.371127
+  type: 'test'
+  ...
+# Subtest: simTime=03:30&timeScale=1 retains anchor/rate after wall step -7200000
+ok 43 - simTime=03:30&timeScale=1 retains anchor/rate after wall step -7200000
+  ---
+  duration_ms: 82.979145
+  type: 'test'
+  ...
+# Subtest: simTime=03:30&timeScale=60 retains anchor/rate after wall step -7200000
+ok 44 - simTime=03:30&timeScale=60 retains anchor/rate after wall step -7200000
+  ---
+  duration_ms: 91.249121
+  type: 'test'
+  ...
+1..44
+# tests 44
+# suites 0
+# pass 44
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1493.198137

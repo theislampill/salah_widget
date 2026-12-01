@@ -1,0 +1,80 @@
+TAP version 13
+# Subtest: acquisition archives raw images and both state reads before returning a synchronized record
+ok 1 - acquisition archives raw images and both state reads before returning a synchronized record
+  ---
+  duration_ms: 14.587101
+  type: 'test'
+  ...
+# Subtest: a screenshot straddling handoff retains a failure record instead of relabelling the pixels
+ok 2 - a screenshot straddling handoff retains a failure record instead of relabelling the pixels
+  ---
+  duration_ms: 3.999154
+  type: 'test'
+  ...
+# Subtest: missing raw layer is a retained acquisition failure, never an empty successful image
+ok 3 - missing raw layer is a retained acquisition failure, never an empty successful image
+  ---
+  duration_ms: 4.002547
+  type: 'test'
+  ...
+# Subtest: rain-origin observation reads the actual drop owner and excludes animated transform displacement
+ok 4 - rain-origin observation reads the actual drop owner and excludes animated transform displacement
+  ---
+  duration_ms: 5.286696
+  type: 'test'
+  ...
+# Subtest: registration acquisition archives measured positional calibrations without embedding raw arrays in metadata
+ok 5 - registration acquisition archives measured positional calibrations without embedding raw arrays in metadata
+  ---
+  duration_ms: 275.20518
+  type: 'test'
+  ...
+# Subtest: Moon contribution acquisition exercises the presenter, archives every raw arm, and restores its accepted surface
+ok 6 - Moon contribution acquisition exercises the presenter, archives every raw arm, and restores its accepted surface
+  ---
+  duration_ms: 177.063263
+  type: 'test'
+  ...
+# Subtest: actual opaque presenter admits certified binary64 area roundoff at integral and fractional placement
+not ok 7 - actual opaque presenter admits certified binary64 area roundoff at integral and fractional placement
+  ---
+  duration_ms: 2674.967318
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-s1-acquisition.test.cjs:100:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"index":0,"nativeNow":5,"pixels":2448,"stellarChanged":1452,"challengeChanged":1452,"opacityResponseMissing":0,"noisyPixels":0,"linearOnlyPixels":1452,"maxStellarCode":0,"maxStellarLinear":4.697631172945194e-15,"maxChallengeLinear":7.830541770559307e-14}
+    + actual - expected
+    
+    + 'INCONCLUSIVE'
+    - 'PASS'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'PASS'
+  actual: 'INCONCLUSIVE'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-s1-acquisition.test.cjs:103:12)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: actual presenter numerical admission retains a real leak and unresolved subcode or missing provenance
+ok 8 - actual presenter numerical admission retains a real leak and unresolved subcode or missing provenance
+  ---
+  duration_ms: 4005.988062
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 7
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7488.599091

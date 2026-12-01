@@ -1,0 +1,36 @@
+✖ IA-09 fresh acceptance with unchanged UTC cannot qualify an unpainted canvas (3.858981ms)
+✖ IA-09 publication observation follows successful native canvas writes, rejects delayed/stale acceptance, and restores descriptors (0.342712ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 243.591794
+
+✖ failing tests:
+
+test at tests/r003b-s2-assay.test.cjs:55:1
+✖ IA-09 fresh acceptance with unchanged UTC cannot qualify an unpainted canvas (3.858981ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'PASS' !== 'NOT RUN'
+  
+      at TestContext.<anonymous> (<WORKSPACE>/r003b-s2/tests/r003b-s2-assay.test.cjs:58:9)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'PASS',
+    expected: 'NOT RUN',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/r003b-s2-assay.test.cjs:60:1
+✖ IA-09 publication observation follows successful native canvas writes, rejects delayed/stale acceptance, and restores descriptors (0.342712ms)
+  TypeError [Error]: observeCanvasPublications is not a function
+      at TestContext.<anonymous> (<WORKSPACE>/r003b-s2/tests/r003b-s2-assay.test.cjs:63:187)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

@@ -1,0 +1,146 @@
+TAP version 13
+# Subtest: PNG custody round-trips actual pixel bytes and rejects a corrupt checksum
+ok 1 - PNG custody round-trips actual pixel bytes and rejects a corrupt checksum
+  ---
+  duration_ms: 5.659814
+  type: 'test'
+  ...
+# Subtest: inner corner ring rejects the old square metric and never includes outside-outline pixels
+ok 2 - inner corner ring rejects the old square metric and never includes outside-outline pixels
+  ---
+  duration_ms: 15.454301
+  type: 'test'
+  ...
+# Subtest: host coordinate frame measures shadow outside the card, including negative-control overflow
+ok 3 - host coordinate frame measures shadow outside the card, including negative-control overflow
+  ---
+  duration_ms: 34.805102
+  type: 'test'
+  ...
+# Subtest: every excess pixel is enumerated; broad one-pixel permission cannot excuse an arbitrary colour change
+ok 4 - every excess pixel is enumerated; broad one-pixel permission cannot excuse an arbitrary colour change
+  ---
+  duration_ms: 2.818709
+  type: 'test'
+  ...
+# Subtest: a supported one-pixel resampling explains only predicted pixels and a two-pixel mutant fails
+ok 5 - a supported one-pixel resampling explains only predicted pixels and a two-pixel mutant fails
+  ---
+  duration_ms: 22.30307
+  type: 'test'
+  ...
+# Subtest: region envelope refuses missing control instead of comparing against assumed zero noise
+ok 6 - region envelope refuses missing control instead of comparing against assumed zero noise
+  ---
+  duration_ms: 15.055888
+  type: 'test'
+  ...
+# Subtest: glass attribution uses an actual layout-reversal control and leaves unrelated pixels unexplained
+not ok 7 - glass attribution uses an actual layout-reversal control and leaves unrelated pixels unexplained
+  ---
+  duration_ms: 6.516268
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:15:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + null
+    - 'measured-layout-reversal'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'measured-layout-reversal'
+  actual: ~
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:19:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: cloud registration estimator recovers a planted half-pixel shift within 0.05 pixels
+ok 8 - cloud registration estimator recovers a planted half-pixel shift within 0.05 pixels
+  ---
+  duration_ms: 42.157493
+  type: 'test'
+  ...
+# Subtest: cloud comparison retains subpixel sensitivity through a different sky background and gain
+ok 9 - cloud comparison retains subpixel sensitivity through a different sky background and gain
+  ---
+  duration_ms: 22.207525
+  type: 'test'
+  ...
+# Subtest: Sun fit recovers a clipped two-dimensional peak rather than its biased centroid
+ok 10 - Sun fit recovers a clipped two-dimensional peak rather than its biased centroid
+  ---
+  duration_ms: 9.68064
+  type: 'test'
+  ...
+# Subtest: Moon limb fit measures an offset opaque limb, not the supplied nominal centre
+ok 11 - Moon limb fit measures an offset opaque limb, not the supplied nominal centre
+  ---
+  duration_ms: 8.359046
+  type: 'test'
+  ...
+# Subtest: horizon fit observes the raster row and detects a three-pixel displacement
+ok 12 - horizon fit observes the raster row and detects a three-pixel displacement
+  ---
+  duration_ms: 2.202213
+  type: 'test'
+  ...
+# Subtest: 60-frame Moon detector rejects a planted star and refuses an incomplete series
+ok 13 - 60-frame Moon detector rejects a planted star and refuses an incomplete series
+  ---
+  duration_ms: 27.014062
+  type: 'test'
+  ...
+# Subtest: Moon detector does not miss a static compact star present in every frame
+ok 14 - Moon detector does not miss a static compact star present in every frame
+  ---
+  duration_ms: 11.515787
+  type: 'test'
+  ...
+# Subtest: star sharpness measures peak excess and half-max support instead of average brightness
+ok 15 - star sharpness measures peak excess and half-max support instead of average brightness
+  ---
+  duration_ms: 1.109821
+  type: 'test'
+  ...
+# Subtest: Moon sharpness measures a radial10–90 edge width and rejects an unresolved limb
+ok 16 - Moon sharpness measures a radial10–90 edge width and rejects an unresolved limb
+  ---
+  duration_ms: 7.367646
+  type: 'test'
+  ...
+# Subtest: first-paint series records native cadence gaps and cannot pass absent or relabelled stages
+ok 17 - first-paint series records native cadence gaps and cannot pass absent or relabelled stages
+  ---
+  duration_ms: 0.787791
+  type: 'test'
+  ...
+# Subtest: performance requires three samples per tree and compares with measured spread
+ok 18 - performance requires three samples per tree and compares with measured spread
+  ---
+  duration_ms: 0.937563
+  type: 'test'
+  ...
+# Subtest: periodicity reports an observed planted axis period and leaves cause unclaimed
+ok 19 - periodicity reports an observed planted axis period and leaves cause unclaimed
+  ---
+  duration_ms: 12.463307
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 18
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 487.868752

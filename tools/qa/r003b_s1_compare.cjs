@@ -2,6 +2,12 @@
 const fs=require('node:fs'),path=require('node:path');
 const A=require('./r003b_s1_analysis.cjs');
 const FROZEN=['.c','.h','.buckle','.e','.wt','.arc','.bar','.cn','.nt','.times','.p','.d','.left','.sky','.cloudcanvas'];
+function readCaptureArtifact(root,record,artifact){
+  const acquired=record?._acquired?.[artifact?.path];
+  if(!acquired)return A.verifyArtifact(root,artifact);
+  if(acquired.length!==artifact.bytes||A.sha256(acquired)!==artifact.sha256)throw Error('acquired raw capture digest mismatch');
+  return acquired;
+}
 function requireIdentity(record,role){if(!record)throw Error('missing '+role+' capture');const id=record.identity;if(!id||!['commit','tree'].every(k=>/^[a-f0-9]{40}$/.test(id[k]))||!/^[a-f0-9]{64}$/.test(id.runtimeDigest))throw Error(role+' missing commit/tree/runtime identity');if(record.schema!=='r003b-s1-capture/1'||!record.meta)throw Error('invalid '+role+' capture schema');}
 function assertInventory(records,expected){if(!Array.isArray(records)||!records.length)throw Error('missing capture inventory');for(const cell of expected){const match=records.some(r=>['engine','scene','weather','dpr','stage'].every(k=>r.meta?.[k]===cell[k]));if(!match)throw Error('missing capture cell '+JSON.stringify(cell));}return true;}
 function validateCaptureBinding(root,record,reference=null){
@@ -19,7 +25,7 @@ function validateCaptureBinding(root,record,reference=null){
     if(A.canonicalJSON(record.before.effective)!==A.canonicalJSON(reference.before.effective))throw Error('cross-subject effective configuration/URL mismatch');
     if(record.before.clock!==reference.before.clock)throw Error('cross-subject native clock mismatch');
   }
-  const archived=JSON.parse(A.verifyArtifact(root,record.binding)),{binding,...unbound}=record;
+  const archived=JSON.parse(readCaptureArtifact(root,record,record.binding)),{binding,...unbound}=record;
   if(A.canonicalJSON(archived)!==A.canonicalJSON(unbound))throw Error('capture manifest does not bind these observations and raw-image hashes');
   return true;
 }
@@ -30,13 +36,13 @@ function validateTriplet({root,baseline,control,candidate,allowDynamic=false}){
     if(!r.synchronized||!r.before||!r.after||r.before.stage!==r.meta.stage||r.after.stage!==r.meta.stage||!r.before.publication||r.before.publication!==r.after.publication||!Number.isFinite(r.before.clock)||(!allowDynamic&&r.before.clock!==r.after.clock))throw Error(role+' unsynchronized stage/publication/clock capture');
     if(r.before.clock!==baseline.before.clock)throw Error('cross-subject native clock mismatch');
     const active=r.meta.stage==='refined'?'refined':'preview';if(!allowDynamic&&(!r.before.hashes?.[active]||r.before.hashes[active]!==r.after.hashes?.[active]))throw Error(role+' unsynchronized raster');
-    for(const name of ['host','preview','refined','cloud']){if(!r.artifacts?.[name])throw Error(role+' missing '+name+' raw capture');A.decodePng(A.verifyArtifact(root,r.artifacts[name]));}
+    for(const name of ['host','preview','refined','cloud']){if(!r.artifacts?.[name])throw Error(role+' missing '+name+' raw capture');A.decodePng(readCaptureArtifact(root,r,r.artifacts[name]));}
   }
   for(const k of ['commit','tree','runtimeDigest'])if(control.identity[k]!==baseline.identity[k])throw Error('control identity does not equal baseline '+k);
   for(const r of [baseline,control,candidate])validateCaptureBinding(root,r,baseline);
   return{valid:true};
 }
-function loadImage(root,record,name='host'){return A.decodePng(A.verifyArtifact(root,record.artifacts[name]));}
+function loadImage(root,record,name='host'){return A.decodePng(readCaptureArtifact(root,record,record.artifacts[name]));}
 function glassVerdict(mean){if(!Number.isFinite(mean))throw Error('missing glass observation');return mean<=.03?{verdict:'INCONCLUSIVE',reason:"glass on/off mean is at most0.03; owner's glass path not exercised"}:{verdict:'PASS',reason:'glass on/off effect was measured above0.03; this is filter-path observation only'};}
 function compareTriplet(args){validateTriplet(args);const {root,baseline,control,candidate,layoutReverted}=args,im=loadImage(root,baseline),ctl=loadImage(root,control),cand=loadImage(root,candidate),b=baseline.before,n=candidate.before,dpr=baseline.meta.dpr;if(!b.cardHost||!b.regionBoxes)throw Error('missing host-coordinate geometry');if(layoutReverted){requireIdentity(layoutReverted,'layout-reversal');if(layoutReverted.identity.commit!==candidate.identity.commit||layoutReverted.identity.tree!==candidate.identity.tree||layoutReverted.meta.variant!=='baselineLayout'||!layoutReverted.synchronized||!layoutReverted.clockStable)throw Error('invalid layout-reversal custody');for(const key of ['engine','version','dpr','scene','weather','stage'])if(layoutReverted.meta[key]!==candidate.meta[key])throw Error('mismatched layout-reversal cell '+key);validateCaptureBinding(root,layoutReverted,candidate);}
   const masks=A.regionMasks({width:im.width,height:im.height,dpr,card:b.cardHost,radius:b.radius,boxes:b.regionBoxes});const active=baseline.meta.stage==='refined'?'refined':'preview';const br=b.layers?.[active]?.hostRect,nr=n.layers?.[active]?.hostRect;if(!br||!nr)throw Error('missing displayed canvas geometry');const exclude=(x,y)=>!masks.sky[y*im.width+x]||b.features?.moon?.active&&Math.hypot(x-b.features.moon.cx*dpr,y-b.features.moon.cy*dpr)<(b.features.moon.r+2)*dpr;
@@ -59,7 +65,7 @@ function registrationField({root,name,baseline,control,candidate,model='filed'})
       let max=0;
       for(const c of calibration.cases){
         if(c.valid!==true||!Number.isFinite(c.truth?.[axis])||!Number.isFinite(c.observed?.[axis]))return{valid:false,reason:role+' unresolved positional calibration case'};
-        if(root)A.decodePng(A.verifyArtifact(root,c.artifact));
+        if(root)A.decodePng(readCaptureArtifact(root,calibration,c.artifact));
         max=Math.max(max,Math.abs(c.observed[axis]-c.truth[axis])*expectedScale[axis]);
       }
       bounds[role][axis]=max;const positions=[...new Set(calibration.cases.map(c=>c.truth[axis]))].sort((a,b)=>a-b),steps=positions.slice(1).map((v,i)=>(v-positions[i])*expectedScale[axis]);resolution[role][axis]=steps.length?Math.min(...steps):0;
@@ -89,8 +95,9 @@ function verifyMoonOpacity(root,registration){
     if(A.canonicalJSON(record.identity)!==A.canonicalJSON(registration.identity))throw Error('Moon opacity subject identity mismatch');
     for(const key of ['cell','engine','version','dpr','scene','weather','stage','moonPhase'])if(record.meta[key]!==registration.meta[key])throw Error('Moon opacity cell mismatch '+key);
     if(!normal[index]||record.sourceUtcMs!==normal[index].before.renderedClock||A.canonicalJSON(record.normalCapture)!==A.canonicalJSON(normal[index].artifacts.host))throw Error('Moon opacity pair is not bound to its normal raw frame');
-    const archived=JSON.parse(A.verifyArtifact(root,record.binding)),{binding,...payload}=record;if(A.canonicalJSON(archived)!==A.canonicalJSON(payload))throw Error('Moon opacity manifest mismatch');
+    const archived=JSON.parse(readCaptureArtifact(root,record,record.binding)),{binding,...payload}=record;if(A.canonicalJSON(archived)!==A.canonicalJSON(payload))throw Error('Moon opacity manifest mismatch');
     const frame={nativeNow:record.nativeNow,source:record.source,input:record.input,moon:record.geometry,linear:{}};
+    if(record.numerical){const coverage=A.decodePng(A.verifyArtifact(root,record.numerical.coverage));if(coverage.width!==record.numerical.size||coverage.height!==record.numerical.size)throw Error('Moon source coverage dimensions differ');frame.numerical={...record.numerical,coverageBase64:Buffer.from(coverage.data).toString('base64')};}
     for(const name of ['on','repeat','off','challenge','transparentOff','transparentChallenge','restore']){
       const v=record.variants[name];if(!v)throw Error('missing Moon opacity raw arm '+name);frame[name]=A.decodePng(A.verifyArtifact(root,v.image));const bytes=A.verifyArtifact(root,v.linear);if(bytes.length!==frame[name].width*frame[name].height*3*8)throw Error('Moon linear observation shape mismatch');const aligned=Uint8Array.from(bytes);frame.linear[name]=new Float64Array(aligned.buffer);
     }
@@ -122,4 +129,4 @@ function compareRegistration({root,baseline,control,candidate,mutant,artifact='r
     if(registration.moonPixels){for(const frame of registration.moonPixels.frameRecords||[]){if(frame.identity.commit!==registration.identity.commit||frame.identity.tree!==registration.identity.tree)throw Error('Moon frame identity mismatch');for(const key of ['cell','engine','version','dpr','scene','weather','stage','moonPhase'])if(frame.meta[key]!==registration.meta[key])throw Error('Moon frame cell mismatch');for(const image of Object.values(frame.artifacts))A.decodePng(A.verifyArtifact(root,image));validateCaptureBinding(root,frame,registration.capture);}if(registration.plantedStar?.artifact)A.decodePng(A.verifyArtifact(root,registration.plantedStar.artifact));}
   }
   const details={},fail=[],limits=[];const addFailure=reason=>{fail.push(reason);recordRows?.([{id:'S1-07',verdict:'FAIL',reason,evidence:[baseline.capture.binding.path,candidate.capture.binding.path]}]);};for(const name of candidate.requiredFeatures){const b=baseline.features[name],c=control.features[name],n=candidate.features[name];if(!b?.valid||!c?.valid||!n?.valid){limits.push(name+' raster fit unresolved');continue;}const delta={x:(n.x??0)-(b.x??0),y:(n.y??0)-(b.y??0)},noise={x:Math.abs((c.x??0)-(b.x??0)),y:Math.abs((c.y??0)-(b.y??0))};const field=registrationField({root,name,baseline,control,candidate});if(name==='horizon'&&n.domain==='dom-reference'){const rects=[b,c,n].map(f=>f.referenceRect);if(rects.some(r=>!Array.isArray(r)||r.length!==4))limits.push('DOM horizon reference rectangles missing');else if(JSON.stringify(rects[0])!==JSON.stringify(rects[1])||JSON.stringify(rects[0])!==JSON.stringify(rects[2]))addFailure('DOM horizon reference moved');}details[name]={baseline:b,control:c,candidate:n,delta,controlEnvelope:noise,field,...(name==='moon'?{physicalOwnerField:registrationField({root,name,baseline,control,candidate,model:'owner'})}:{})};if(field.exceeded?.length)addFailure(name+' measured shift field residual exceeds calibrated/control envelope on '+field.exceeded.join(','));if(!field.valid)limits.push(name+' '+field.reason);if(Math.max(Math.abs(delta.x),Math.abs(delta.y))>1+Math.max(noise.x,noise.y))addFailure(name+' displacement exceeds1px plus measured control');}if(candidate.requiredFeatures.includes('sun')){const halo=candidate.features.halo,body=candidate.features.body;if(!halo?.valid||!body?.valid)limits.push('halo/body geometry unavailable');else{details.haloToBody=Math.hypot(halo.x-body.x,halo.y-body.y);if(details.haloToBody>1)addFailure('halo does not ring the visible Sun');}}if(candidate.requiredFeatures.includes('moon')){details.moonOpacity={};for(const [role,registration]of Object.entries({baseline,control,candidate})){const opacity=verifyMoonOpacity(root,registration);details.moonOpacity[role]=opacity;if(opacity.verdict==='FAIL')addFailure(role+' actual stellar contribution or failed opaque-disc challenge');else if(opacity.verdict!=='PASS'||!registration.moonPixels?.complete||(registration.moonPixels?.frameRecords?.length??0)<60)limits.push(role+' actual stellar-contribution/opacity evidence unresolved; no detected peak is not proof of absence');if(registration.meta.moonPhase==='new'&&registration.capture.before.qa?.moonTruth?.moonlightOpacity!==0)addFailure(role+' new Moon grants moonlight');}}if(!mutant?.detected)addFailure('3px canvas-offset discriminator not rejected');if(candidate.requiredFeatures.includes('moon')&&!candidate.plantedStar?.detected)addFailure('planted-star discriminator not rejected');return{rows:[{id:'S1-07',verdict:fail.length?'FAIL':limits.length?'INCONCLUSIVE':'PASS',reason:[...fail,...limits].join('; ')||'Fitted Sun/Moon/horizon registration and eligible phase observations with rejected controls',evidence:[artifact]}],measurements:{features:details,fail,limits,moonPixels:candidate.moonPixels,plantedStar:candidate.plantedStar}};}
-module.exports={FROZEN,requireIdentity,assertInventory,validateTriplet,validateCaptureBinding,loadImage,glassVerdict,compareTriplet,registrationField,verifyMoonOpacity,observeRegistrationFailures,compareRegistration};
+module.exports={FROZEN,readCaptureArtifact,requireIdentity,assertInventory,validateTriplet,validateCaptureBinding,loadImage,glassVerdict,compareTriplet,registrationField,verifyMoonOpacity,observeRegistrationFailures,compareRegistration};

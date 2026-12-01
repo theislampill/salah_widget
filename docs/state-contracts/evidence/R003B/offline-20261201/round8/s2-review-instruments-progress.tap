@@ -1,0 +1,59 @@
+✔ 2-D clipped-lobe calibration recovers known offsets within0.5px and rejects nonfinite input (72.669545ms)
+✔ low Sun, partial blend and inactive registration are not mislabelled offset defects (0.334945ms)
+✔ compose-only and stale-acceptance controls cannot pass the fresh-job assay; real >2px routes R0034 (0.383037ms)
+✔ natural compose samples require actual captured pixels; inactive scenes and missing fits cannot pass (1.625619ms)
+✔ compose sampler captures changed native composes and defers all fits until after sampling (2.226686ms)
+✔ canvas snapshot reads actual RGBA and freezes the contemporaneous body position even when registration is inactive (1.183824ms)
+✔ IA-09 fresh acceptance with unchanged UTC cannot qualify an unpainted canvas (0.252522ms)
+✔ IA-09 publication observation follows successful native canvas writes, rejects delayed/stale acceptance, and restores descriptors (3.078953ms)
+✖ IA-09 collector waits for the exact delayed publication and times out on stale same-UTC pixels (129.529557ms)
+✔ IA-09 pre-navigation binding observes the initial canvas and keeps a skipped same-frame compose bound (20.497959ms)
+✔ retarget control rejects a new transition starting away from the identical presented value (24.642416ms)
+✔ natural stimulus rejects a snapped nonzero target instead of passing it as an eased return (6.120368ms)
+✔ a sample gap withholds an otherwise good bound and cannot hide an observed failure (3.518086ms)
+✔ healthy pixels require the repeated baseline and actual anchor-reverted composite at every changed pixel (0.984259ms)
+✔ Gate C detects centre-screen anchors and opacity changes, and refuses missing controls (7.946878ms)
+✔ clip identity refuses a tree label without exact runtime bytes (8.150237ms)
+✔ clip acquisition cannot pass wrong-window, frozen, or stale decoded frames behind healthy timing logs (0.367068ms)
+✔ Windows owned-title discovery tolerates a bounded native title-update delay (0.672755ms)
+✔ actual RGB marker decoding recovers nonce/index/microtimestamps across offsets and DPI, and rejects corruption or ambiguity (123.090301ms)
+✔ decoded video pixels bind acquisition to the live nonce and exact native samples; seeded wrong, frozen and stale footage fail (181.464487ms)
+✔ owned-window lookup rejects ambiguity and stops at its bounded deadline (21.655108ms)
+✔ marker disposal stops the actual installed host rAF and removes its surfaces after a failed capture (14.700584ms)
+✔ campaign exports executable bounded cells without browser import or implicit unsupported omissions (3.779671ms)
+✔ IA-07 actual target-adoption alignment tolerates IO scheduling but retains body-response and duration defects (11.304714ms)
+✔ IA-08 missing or incomplete Chromium style observations cannot pass; an observed regression survives missing style data (296.108406ms)
+✔ IA-10 both frozen roles are acquired and a transient candidate snap defect defeats the natural control (125.141169ms)
+✔ observed synthetic FAIL is checkpointed before trace artifact or subject cleanup failures (7.150854ms)
+✔ a surviving body-timing mutant fails S2-05 as well as the registration control (10.739972ms)
+✔ native target-write observation timestamps writes without inspecting or aligning to the body response (1.189089ms)
+✔ frozen snap admission preserves baseline raw percentage displacement and enforces candidate absolute geometry each frame (8.376371ms)
+✔ performance admission retains FF/WK style scope and records a long-task FAIL before a later trace failure (23.56576ms)
+✔ all S2 cell families checkpoint adjudicated failures before artifact, cleanup, or later-role awaits (227.05346ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 31
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1442.998038
+
+✖ failing tests:
+
+test at tests/r003b-s2-assay.test.cjs:71:1
+✖ IA-09 collector waits for the exact delayed publication and times out on stale same-UTC pixels (129.529557ms)
+  AssertionError [ERR_ASSERTION]: delayed
+  
+  'NOT RUN' !== 'PASS'
+  
+      at TestContext.<anonymous> (<WORKSPACE>/r003b-s2/tests/r003b-s2-assay.test.cjs:81:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'NOT RUN',
+    expected: 'PASS',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,34 @@
+test_runner_ledger_mutants_fail_their_named_controls (test_regression_ledger.LedgerMutationTests.test_runner_ledger_mutants_fail_their_named_controls) ... 
+  test_runner_ledger_mutants_fail_their_named_controls (test_regression_ledger.LedgerMutationTests.test_runner_ledger_mutants_fail_their_named_controls) (mutant='glob-pin-ignored') ... FAIL
+test_absent_ledgered_case_is_not_executed_failure (test_regression_ledger.LedgerTests.test_absent_ledgered_case_is_not_executed_failure) ... ok
+test_conditional_entry_applies_only_when_the_probed_condition_holds (test_regression_ledger.LedgerTests.test_conditional_entry_applies_only_when_the_probed_condition_holds) ... ok
+test_exact_declared_failure_is_never_plain_pass (test_regression_ledger.LedgerTests.test_exact_declared_failure_is_never_plain_pass) ... ok
+test_g05_new_failure_inside_ledgered_instrument_fails_by_name (test_regression_ledger.LedgerTests.test_g05_new_failure_inside_ledgered_instrument_fails_by_name) ... ok
+test_g06_repaired_case_with_active_entry_is_unexpected_pass (test_regression_ledger.LedgerTests.test_g06_repaired_case_with_active_entry_is_unexpected_pass) ... ok
+test_g07_abort_before_terminal_is_never_expected_fail (test_regression_ledger.LedgerTests.test_g07_abort_before_terminal_is_never_expected_fail) ... ok
+test_g07_only_an_exact_whole_command_signature_covers_an_incomplete_command (test_regression_ledger.LedgerTests.test_g07_only_an_exact_whole_command_signature_covers_an_incomplete_command) ... ok
+test_g08_malformed_wildcard_or_duplicate_entries_are_setup_errors (test_regression_ledger.LedgerTests.test_g08_malformed_wildcard_or_duplicate_entries_are_setup_errors) ... ok
+test_g09_same_case_with_different_message_prefix_fails (test_regression_ledger.LedgerTests.test_g09_same_case_with_different_message_prefix_fails) ... ok
+test_retired_entry_is_never_matched (test_regression_ledger.LedgerTests.test_retired_entry_is_never_matched) ... ok
+test_todo_exclusion_needs_an_exact_not_executed_entry (test_regression_ledger.LedgerTests.test_todo_exclusion_needs_an_exact_not_executed_entry) ... ok
+test_case_lines_require_the_declared_population (test_regression_ledger.PopulationTests.test_case_lines_require_the_declared_population) ... ok
+test_g10_deleted_or_unlisted_glob_member_is_a_setup_error (test_regression_ledger.PopulationTests.test_g10_deleted_or_unlisted_glob_member_is_a_setup_error) ... ok
+test_g10_module_or_exclusion_needs_reason_owner_and_an_existing_path (test_regression_ledger.PopulationTests.test_g10_module_or_exclusion_needs_reason_owner_and_an_existing_path) ... ok
+test_g10_new_unregistered_instrument_is_a_setup_error (test_regression_ledger.PopulationTests.test_g10_new_unregistered_instrument_is_a_setup_error) ... ok
+test_g10_registered_population_has_no_census_error (test_regression_ledger.PopulationTests.test_g10_registered_population_has_no_census_error) ... ok
+test_g10_unregistered_instrument_makes_the_whole_run_incomplete (test_regression_ledger.PopulationTests.test_g10_unregistered_instrument_makes_the_whole_run_incomplete) ... ok
+test_repository_shaped_root_requires_the_manifest (test_regression_ledger.PopulationTests.test_repository_shaped_root_requires_the_manifest) ... ok
+test_unittest_cases_names_failures_errors_and_skips (test_regression_ledger.PopulationTests.test_unittest_cases_names_failures_errors_and_skips) ... ok
+
+======================================================================
+FAIL: test_runner_ledger_mutants_fail_their_named_controls (test_regression_ledger.LedgerMutationTests.test_runner_ledger_mutants_fail_their_named_controls) (mutant='glob-pin-ignored')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<WORKSPACE>/r003b-baseline/tests/test_regression_ledger.py", line 471, in test_runner_ledger_mutants_fail_their_named_controls
+    self.assertNotEqual(mutated.returncode, 0, label + " survived")
+AssertionError: 0 == 0 : glob-pin-ignored survived
+
+----------------------------------------------------------------------
+Ran 20 tests in 4.434s
+
+FAILED (failures=1)

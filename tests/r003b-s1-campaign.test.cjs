@@ -57,3 +57,57 @@ test('registration wiring checkpoints candidate feature failure before later mut
     assert.equal(rows[0].verdict,'FAIL');assert.ok(events.indexOf('observed-failure')<events.indexOf('candidate-acquired'));assert.ok(events.indexOf('observed-failure')<events.indexOf('mutant'));
   }finally{K.collectS1Registration=saved.collect;K.collectRegistrationMutant=saved.mutant;C.observeRegistrationFailures=saved.observe;}
 });
+
+// These run the actual runCell callers. Only browser/I/O and fitted observations
+// are bounded doubles; an acquired required failure must precede every later
+// throwing persistence, cleanup, control, and role boundary.
+function patch(t,object,key,value){const previous=object[key];object[key]=value;t.after(()=>{if(previous===undefined)delete object[key];else object[key]=previous;});}
+function callerBoundary(t,kind,{failure='write',badGeometry=false}={}){
+  const driver=require('../tools/qa/r003b_s1_campaign.cjs'),K=require('../tools/qa/r003b_s1_capture.cjs'),A=require('../tools/qa/r003b_s1_analysis.cjs'),C=require('../tools/qa/r003b_s1_compare.cjs'),rows=[],events=[];
+  const cell=cells.find(c=>c.kind===kind&&(kind==='weather'?c.weather==='cloud50':kind==='geometry'?c.scene==='day':true));
+  const image={width:325,height:530,data:new Uint8Array(325*530*4).fill(20)};for(let p=0;p<325*530;p++)image.data[4*p+3]=255;
+  patch(t,K,'waitForStage',async()=>{});patch(t,K,'saveArtifact',()=>({path:'boundary-only',bytes:1,sha256:'0'.repeat(64)}));
+  patch(t,C,'validateTriplet',()=>({valid:true}));patch(t,C,'validateCaptureBinding',()=>true);patch(t,C,'loadImage',()=>image);
+  patch(t,A,'crop',im=>im);patch(t,A,'enlarge',im=>im);patch(t,A,'translateImage',im=>({...im,translation:.5}));
+  patch(t,A,'estimateCloudShift',(_a,b)=>({valid:true,dx:b.translation??.2,dy:0}));
+  let captures=0,opens=0;
+  const record=(role,stage='refined',variant='base')=>({meta:{role,stage,variant,dpr:1,scene:cell.scene},synchronized:true,clockStable:true,artifacts:{firstPaint0:{path:'first-paint.png'},preview:{path:'preview.png'},refined:{path:'refined.png'}},before:{stage,publication:stage,clock:0,hashes:{refined:'one',preview:'one'},cardHost:[0,0,325,530],cardBorder:{left:0,top:0,right:0,bottom:0},layers:{cloud:{visibility:'visible'},preview:{hostRect:role==='candidate'?[badGeometry?1:0,0,325,530]:[1,1,323,528],ratio:[1,1]},refined:{hostRect:role==='candidate'?[badGeometry?1:0,0,325,530]:[1,1,323,528],ratio:[1,1]}},features:{body:{x:20,y:20,opacity:1}},rain:[],refined:{scintillationError:'controlled stellar patch failure'},scintillation:{refined:{eligible:1}}},after:{stage,publication:stage}});
+  patch(t,K,'captureStable',async args=>{const r=record(args.subject.role,args.stage,args.meta.variant);args.onCapture?.(r);events.push('capture:'+args.subject.role+':'+r.meta.variant);if(failure==='capture-write'&&((kind==='geometry'&&args.subject.role==='candidate'&&r.meta.variant==='base')||(kind==='weather'&&r.meta.variant==='domClouds')))throw Error('controlled capture persistence failed');return r;});
+  patch(t,K,'withCss',async(subject,_css,fn)=>{const value=await fn();if(failure==='control-cleanup')throw Error('controlled control cleanup failed');return value;});
+  patch(t,K,'performanceSample',async({subject})=>({durationMs:3000,frames:180,meanMs:subject.role==='candidate'?100:16,p95Ms:subject.role==='candidate'?110:18,releaseToComposedMs:400,domCanvasBackingBytes:1234,displayedCanvasArea:172250}));
+  patch(t,K,'captureRecord',async args=>{if(captures++)throw Error('controlled later capture failed');const r=record(args.subject.role);args.onCapture?.(r);return r;});
+  patch(t,A,'estimateShift',()=>({valid:true,dx:0,dy:0}));
+  const png=A.encodePng(image);patch(t,A,'verifyArtifact',()=>png);
+  let fits=0;patch(t,A,'fitGaussianPeak',()=>({valid:true,x:20+(fits++%2)*2,y:20}));
+  patch(t,K,'captureSeries',async args=>{const frames=['first-paint','preview','refined'].map((stage,i)=>({deadlineMs:i*50,actualMs:i*50,stage,stageAfter:stage,identity:stage,identityAfter:stage,capture:record(args.subject.role,stage)})),value={frames,errors:[],coverage:{complete:true}};args.onObservation?.(value);events.push('series:'+args.subject.role);if(failure==='capture-write'&&args.subject.role==='candidate')throw Error('controlled series persistence failed');return value;});
+  const mask=new Uint8Array(image.width*image.height).fill(1);patch(t,A,'regionMasks',()=>Object.fromEntries(['sky','outside','straightBorder','shadow','glass','cornerRing','edgeBand'].map(k=>[k,mask])));
+  patch(t,C,'compareTriplet',()=>({frozen:true,outside:true,border:true,shadow:true,pixels:{regions:{cornerRing:{controlMax:0}}},rows:[{id:'S1-03',verdict:'PASS'},{id:'S1-06',verdict:'PASS'}]}));
+  patch(t,A,'comparePixels',()=>({unattributed:[{x:1,y:1}]}));
+  const ctx={cell,outputDir:'boundary-only',recordRows:value=>{events.push('checkpoint');rows.push(...value);},writeJSON:async()=>{events.push('report');if(failure==='write')throw Error('controlled report persistence failed');},openSubject:async role=>{opens++;events.push('open:'+role);if(failure==='next-role'&&((kind==='weather'&&role==='control')||(kind==='performance'&&opens===9)))throw Error('controlled later role failed');const ordinal=opens;return{role,frame:{evaluate:async()=>({})},close:async()=>{events.push('close:'+role);if(failure==='close'&&((kind==='weather'&&role==='baseline')||(kind==='performance'&&ordinal===8)||(kind==='handoff'&&role==='candidate')||(kind==='geometry'&&role==='candidate')))throw Error('controlled close failed');}};}};
+  return{driver,ctx,rows,events};
+}
+for(const [kind,id,failures]of [['weather','S1-08',['write','close','next-role','control-cleanup','capture-write']],['performance','S1-13',['write','close','next-role']],['handoff','S1-09',['write','close','capture-write']]]){
+  for(const failure of failures)test(kind+' acquired FAIL is checkpointed before '+failure,async t=>{
+    const h=callerBoundary(t,kind,{failure});await assert.rejects(()=>h.driver.runCell(h.ctx),/controlled/);assert.ok(h.rows.some(r=>r.id===id&&r.verdict==='FAIL'),JSON.stringify(h.events));assert.equal(h.rows.some(r=>r.verdict==='PASS'),false,'partial checkpoint cannot grant PASS');
+  });
+}
+test('geometry checkpoints a conclusive candidate rectangle failure before raw persistence or later mutants',async t=>{const h=callerBoundary(t,'geometry',{failure:'capture-write',badGeometry:true});await assert.rejects(()=>h.driver.runCell(h.ctx),/controlled/);assert.ok(h.rows.some(r=>r.id==='S1-02'&&r.verdict==='FAIL'),JSON.stringify(h.events));});
+test('live scintillation checkpoints the first acquired patch error before a later frame throws',async t=>{const h=callerBoundary(t,'scintillation',{failure:'later-capture'});await assert.rejects(()=>h.driver.runCell(h.ctx),/controlled later capture/);assert.ok(h.rows.some(r=>r.id==='S1-10'&&r.verdict==='FAIL'),JSON.stringify(h.events));});
+
+test('geometry preserves an interior failure before layout-control cleanup, without using a missing reversal as a failure oracle',async t=>{
+  const h=callerBoundary(t,'geometry',{failure:'later-control'}),K=require('../tools/qa/r003b_s1_capture.cjs'),C=require('../tools/qa/r003b_s1_compare.cjs');
+  patch(t,C,'compareTriplet',()=>({frozen:true,outside:true,border:true,shadow:true,pixels:{regions:{cornerRing:{controlMax:0}}},rows:[{id:'S1-03',verdict:'PASS'},{id:'S1-06',verdict:'FAIL',reason:'controlled unexplained interior delta',evidence:[]}]}));
+  patch(t,K,'withCss',async(_subject,css,fn)=>{const value=await fn();if(css===K.VARIANTS.baselineLayout){h.events.push('layout-cleanup');throw Error('controlled layout cleanup failed');}return value;});
+  await assert.rejects(()=>h.driver.runCell(h.ctx),/controlled layout cleanup/);assert.ok(h.rows.some(r=>r.id==='S1-06'&&r.verdict==='FAIL'));
+  assert.ok(h.events.indexOf('checkpoint')<h.events.indexOf('layout-cleanup'));
+});
+test('geometry refuses a premature interior failure when its layout-reversal observation is missing',async t=>{
+  const h=callerBoundary(t,'geometry',{failure:'capture-write'}),C=require('../tools/qa/r003b_s1_compare.cjs');
+  patch(t,C,'compareTriplet',()=>({frozen:true,outside:true,border:true,shadow:true,pixels:{regions:{cornerRing:{controlMax:0}}},rows:[{id:'S1-03',verdict:'PASS'},{id:'S1-06',verdict:'FAIL'}]}));
+  await assert.rejects(()=>h.driver.runCell(h.ctx),/controlled/);assert.equal(h.rows.some(r=>r.id==='S1-06'),false);assert.equal(h.rows.some(r=>r.verdict==='PASS'),false);
+});
+test('headed geometry checkpoints the aggregate dependency failure before candidate persistence fails',async t=>{
+  const h=callerBoundary(t,'geometry',{failure:'capture-write'}),C=require('../tools/qa/r003b_s1_compare.cjs');h.ctx.cell={...h.ctx.cell,headed:true,rowIds:['S1-02','S1-03','S1-06','S1-12']};
+  patch(t,C,'compareTriplet',()=>({frozen:false,outside:true,border:true,shadow:true,pixels:{regions:{cornerRing:{controlMax:0}}},rows:[{id:'S1-03',verdict:'FAIL',reason:'controlled frozen geometry failure',evidence:[]},{id:'S1-06',verdict:'PASS'}]}));
+  await assert.rejects(()=>h.driver.runCell(h.ctx),/controlled/);for(const id of ['S1-03','S1-12'])assert.ok(h.rows.some(r=>r.id===id&&r.verdict==='FAIL'));
+});

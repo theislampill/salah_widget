@@ -153,12 +153,18 @@ minute-long full campaign is made.
 The Moon-opacity assay deliberately retains seven presenter arms, each with the
 lossless local Moon PNG and binary64 encoder-input RGB, for 60 observations and
 three subject roles. At the current source's 63-by-63 local Moon raster this is
-140,026,320 bytes per Moon cell before PNG compression and metadata. Fifteen Moon
-cells imply about 2.1 GB of uncompressed arm payload in either the S1 or combined
-campaign, plus normal screenshots, other cells, clips and extracted subject
-archives. This is a source-derived capacity estimate, not a measured Windows
-output size. Provision and monitor free space; do not delete arms or reduce the
-filed frame population to make a run fit.
+140,026,320 bytes per Moon cell before PNG compression and metadata. Numerical
+admission also retains each observation's exact Float32 source-coverage array as
+a lossless PNG byte container (not a colour image): 4*N*N bytes, with no array or
+frame deduplication. At the current canonical N=540 this adds 209,952,000 bytes
+per 60-observation/three-role cell, for 349,978,320 total bytes per cell and
+5,249,674,800 across 15 Moon cells in either the S1 or combined campaign. At the
+engine's admitted N=768 ceiling, the corresponding total is 8,470,494,000 bytes
+across 15 cells. PNG compression reduces actual disk use by an unmeasured amount;
+normal screenshots, other cells, clips and extracted archives are additional.
+These are source-derived capacity estimates, not measured Windows output sizes.
+Provision and monitor free space; do not delete arms or reduce the filed frame
+population to make a run fit.
 
 ## 4. Isolation, clocks, controls and capture custody
 

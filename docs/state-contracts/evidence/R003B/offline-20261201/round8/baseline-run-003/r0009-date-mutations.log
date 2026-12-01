@@ -1,0 +1,295 @@
+{
+  "sourceSha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61",
+  "directory": "<WORKSPACE>/r003b-round8/baseline-run-003<OS_TEMP_PATH>",
+  "limit": "Actual source guard reachability/explicit recording focus/CSS contract controls; native interaction and pixel containment still require ROOT",
+  "results": [
+    {
+      "name": "r0009-date-selection.cjs unmodified positive",
+      "status": "PASS",
+      "cases": 22
+    },
+    {
+      "name": "r0019-date-disclosure.cjs unmodified positive",
+      "status": "PASS",
+      "cases": 16
+    },
+    {
+      "name": "after-only-title",
+      "status": "PASS",
+      "sourceSha256": "260f56b8cb3938a18b27f125b1f19878bf8e07d796459d473ac4fe1215ea14ec",
+      "file": "<WORKSPACE>/r003b-round8/baseline-run-003<OS_TEMP_PATH>",
+      "guard": "r0009-date-selection.cjs",
+      "guardExitCode": 1,
+      "detectedBy": {
+        "name": "missing tomorrow is visibly disclosed independently of prayer stale",
+        "status": "FAIL",
+        "error": "Actual footer title describes the painted decision\n+ actual - expected\n\n+ 'Hijri date already advanced at sunset'\n- 'Sunset date update unavailable; the displayed date could not advance. Aladhan; HJCoSA. Zone UTC; requested Gregorian day 07-09-2026; loaded day 07-09-2026.'\n"
+      },
+      "healthyPositive": "before Maghrib real render positive",
+      "allGuardFailures": [
+        {
+          "name": "missing tomorrow is visibly disclosed independently of prayer stale",
+          "status": "FAIL",
+          "error": "Actual footer title describes the painted decision\n+ actual - expected\n\n+ 'Hijri date already advanced at sunset'\n- 'Sunset date update unavailable; the displayed date could not advance. Aladhan; HJCoSA. Zone UTC; requested Gregorian day 07-09-2026; loaded day 07-09-2026.'\n"
+        },
+        {
+          "name": "late tomorrow arrival clears only calendar reason and is idempotent",
+          "status": "FAIL",
+          "error": "Actual footer title describes the painted decision\n+ actual - expected\n\n+ 'Hijri date already advanced at sunset'\n- \"Advanced at Maghrib using the next day's payload. Aladhan; HJCoSA. Zone UTC; requested Gregorian day 07-09-2026; loaded day 07-09-2026.\"\n"
+        },
+        {
+          "name": "selected tomorrow convention is disclosed rather than today convention",
+          "status": "FAIL",
+          "error": "Actual footer title describes the painted decision\n+ actual - expected\n\n+ 'Hijri date already advanced at sunset'\n- \"Advanced at Maghrib using the next day's payload. Aladhan; UAQ. Zone UTC; requested Gregorian day 07-09-2026; loaded day 07-09-2026.\"\n"
+        },
+        {
+          "name": "missing selected method explicitly reports unavailable convention",
+          "status": "FAIL",
+          "error": "Actual footer title describes the painted decision\n+ actual - expected\n\n+ 'Hijri date already advanced at sunset'\n- \"Advanced at Maghrib using the next day's payload. calendar convention unavailable. Zone UTC; requested Gregorian day 07-09-2026; loaded day 07-09-2026.\"\n"
+        },
+        {
+          "name": "actual dateTruth snapshot agrees with painted boundary and advance",
+          "status": "FAIL",
+          "error": "Actual footer title describes the painted decision\n+ actual - expected\n\n+ 'Hijri date already advanced at sunset'\n- \"Advanced at Maghrib using the next day's payload. Aladhan; HJCoSA. Zone UTC; requested Gregorian day 07-09-2026; loaded day 07-09-2026.\"\n"
+        },
+        {
+          "name": "model instant and calendar context remain one snapshot across midnight",
+          "status": "FAIL",
+          "error": "Actual footer title describes the painted decision\n+ actual - expected\n\n+ 'Hijri date already advanced at sunset'\n- \"Advanced at Maghrib using the next day's payload. Aladhan; HJCoSA. Zone UTC; requested Gregorian day 07-09-2026; loaded day 07-09-2026.\"\n"
+        },
+        {
+          "name": "invalid optional AH cannot advance or preview",
+          "status": "FAIL",
+          "error": "Actual footer title describes the painted decision\n+ actual - expected\n\n+ 'Hijri date already advanced at sunset'\n- 'Sunset date update unavailable; the displayed date could not advance. Aladhan; HJCoSA. Zone UTC; requested Gregorian day 07-09-2026; loaded day 07-09-2026.'\n"
+        },
+        {
+          "name": "untrusted selected method reaches only literal explanation owners",
+          "status": "FAIL",
+          "error": "Actual footer title describes the painted decision\n+ actual - expected\n\n+ 'Hijri date already advanced at sunset'\n- `Advanced at Maghrib using the next day's payload. Aladhan; <svg onload=\"window.__sw_sec_probe=1\"></svg> & \"التاريخ\". Zone UTC; requested Gregorian day 07-09-2026; loaded day 07-09-2026.`\n"
+        },
+        {
+          "name": "last-painted diagnostics do not recompute from unpainted state",
+          "status": "FAIL",
+          "error": "Actual footer title describes the painted decision\n+ actual - expected\n\n+ 'Hijri date already advanced at sunset'\n- \"Advanced at Maghrib using the next day's payload. Aladhan; UAQ. Zone UTC; requested Gregorian day 07-09-2026; loaded day 07-09-2026.\"\n"
+        }
+      ]
+    },
+    {
+      "name": "backwards-hold",
+      "status": "PASS",
+      "sourceSha256": "313db97c29c4f20135ad205f8bec4292ab63325bc9a116038e301bfd358b4296",
+      "file": "<WORKSPACE>/r003b-round8/baseline-run-003<OS_TEMP_PATH>",
+      "guard": "r0009-date-selection.cjs",
+      "guardExitCode": 1,
+      "detectedBy": {
+        "name": "same-day backwards provider correction remains provider-derived positive",
+        "status": "FAIL",
+        "error": "The input did not match the regular expression /1448-02-09/. Input:\n\n'ه1448-02-10 | 🌘 10'\n"
+      },
+      "healthyPositive": "before Maghrib real render positive",
+      "allGuardFailures": [
+        {
+          "name": "same-day backwards provider correction remains provider-derived positive",
+          "status": "FAIL",
+          "error": "The input did not match the regular expression /1448-02-09/. Input:\n\n'ه1448-02-10 | 🌘 10'\n"
+        },
+        {
+          "name": "reverse boundary correction does not hold tomorrow value positive",
+          "status": "FAIL",
+          "error": "The input did not match the regular expression /1448-02-19/. Input:\n\n'ه1448-02-20 | 🌘 20'\n"
+        },
+        {
+          "name": "long sleep followed by accepted current record remains provider-derived",
+          "status": "FAIL",
+          "error": "The input did not match the regular expression /1448-02-08/. Input:\n\n'ه1448-02-19 | 🌕 09'\n"
+        }
+      ]
+    },
+    {
+      "name": "second-calendar-instant",
+      "status": "PASS",
+      "sourceSha256": "45bb0bec9bc16bbefd7948220fb7b3a99204785eb9e5e4c394635a7c316f7a81",
+      "file": "<WORKSPACE>/r003b-round8/baseline-run-003<OS_TEMP_PATH>",
+      "guard": "r0009-date-selection.cjs",
+      "guardExitCode": 1,
+      "detectedBy": {
+        "name": "model instant and calendar context remain one snapshot across midnight",
+        "status": "FAIL",
+        "error": "The date decision consumes the same instant as its prayer boundary\n+ actual - expected\n\n+ '08-09-2026'\n- '07-09-2026'\n"
+      },
+      "healthyPositive": "before Maghrib real render positive",
+      "allGuardFailures": [
+        {
+          "name": "model instant and calendar context remain one snapshot across midnight",
+          "status": "FAIL",
+          "error": "The date decision consumes the same instant as its prayer boundary\n+ actual - expected\n\n+ '08-09-2026'\n- '07-09-2026'\n"
+        }
+      ]
+    },
+    {
+      "name": "title-only-triggers",
+      "status": "PASS",
+      "sourceSha256": "ba65d3e89e775839f11566a4aef63cbac3b7ba7606f7b0b15fb59f0fb6a3ab27",
+      "file": "<WORKSPACE>/r003b-round8/baseline-run-003<OS_TEMP_PATH>",
+      "guard": "r0019-date-disclosure.cjs",
+      "guardExitCode": 1,
+      "detectedBy": {
+        "name": "either real footer value has native keyboard/touch trigger",
+        "status": "FAIL",
+        "error": "ce actual footer has no native button trigger"
+      },
+      "healthyPositive": "long preset complete real footer text positive",
+      "allGuardFailures": [
+        {
+          "name": "either real footer value has native keyboard/touch trigger",
+          "status": "FAIL",
+          "error": "ce actual footer has no native button trigger"
+        },
+        {
+          "name": "all supplied presets open complete selected values from either trigger",
+          "status": "FAIL",
+          "error": "The expression evaluated to a falsy value:\n\n  assert.ok(trigger)\n"
+        },
+        {
+          "name": "saved long format remains full in the same labeled disclosure",
+          "status": "FAIL",
+          "error": "Cannot read properties of undefined (reading 'click')"
+        },
+        {
+          "name": "post-Maghrib click uses the already selected tomorrow value",
+          "status": "FAIL",
+          "error": "Cannot read properties of undefined (reading 'click')"
+        },
+        {
+          "name": "read-only open update and close leave config storage requests and selection unchanged",
+          "status": "FAIL",
+          "error": "Cannot read properties of undefined (reading 'click')"
+        },
+        {
+          "name": "unchanged render retains focused control stable nodes and unchanged date text",
+          "status": "FAIL",
+          "error": "Cannot read properties of undefined (reading 'click')"
+        },
+        {
+          "name": "open dialog updates the same nodes and reason at Maghrib without closing",
+          "status": "FAIL",
+          "error": "Cannot read properties of undefined (reading 'click')"
+        },
+        {
+          "name": "open late-arrival dialog clears calendar unavailability while retaining prayer stale",
+          "status": "FAIL",
+          "error": "Cannot read properties of undefined (reading 'click')"
+        },
+        {
+          "name": "missing invalid and no-model values clear previously hidden full dates",
+          "status": "FAIL",
+          "error": "Cannot read properties of undefined (reading 'click')"
+        },
+        {
+          "name": "unsafe Arabic quote and angle text stays literal in full-value owners",
+          "status": "FAIL",
+          "error": "Cannot read properties of undefined (reading 'click')"
+        },
+        {
+          "name": "long full values remain complete while actual dialog CSS wraps and bounds them",
+          "status": "FAIL",
+          "error": "Cannot read properties of undefined (reading 'click')"
+        }
+      ]
+    },
+    {
+      "name": "today-on-click",
+      "status": "PASS",
+      "sourceSha256": "19babf3a4f64906a77b06ec27cfd83b0e6397c9cfa737392d2cfc8e754a5dd6f",
+      "file": "<WORKSPACE>/r003b-round8/baseline-run-003<OS_TEMP_PATH>",
+      "guard": "r0019-date-disclosure.cjs",
+      "guardExitCode": 1,
+      "detectedBy": {
+        "name": "post-Maghrib click uses the already selected tomorrow value",
+        "status": "FAIL",
+        "error": "Click must not recompute AH from today\n+ actual - expected\n\n+ '1448-02-19'\n- '1448-02-20'\n           ^\n"
+      },
+      "healthyPositive": "long preset complete real footer text positive",
+      "allGuardFailures": [
+        {
+          "name": "post-Maghrib click uses the already selected tomorrow value",
+          "status": "FAIL",
+          "error": "Click must not recompute AH from today\n+ actual - expected\n\n+ '1448-02-19'\n- '1448-02-20'\n           ^\n"
+        },
+        {
+          "name": "unchanged render retains focused control stable nodes and unchanged date text",
+          "status": "FAIL",
+          "error": "dateHijri unchanged text is not rewritten\n\n2 !== 1\n"
+        }
+      ]
+    },
+    {
+      "name": "rebuild-focused-close",
+      "status": "PASS",
+      "sourceSha256": "1d28dac061893487c0f9e2f09b5055ff05b19114ee8c5c46831b74ea6de9b56a",
+      "file": "<WORKSPACE>/r003b-round8/baseline-run-003<OS_TEMP_PATH>",
+      "guard": "r0019-date-disclosure.cjs",
+      "guardExitCode": 1,
+      "detectedBy": {
+        "name": "unchanged render retains focused control stable nodes and unchanged date text",
+        "status": "FAIL",
+        "error": "Recording focus does not move during actual renderer calls\n+ actual - expected\n\n+ null\n- {\n-   addEventListener: [Function: addEventListener],\n-   attributeWrites: 0,\n-   attributes: {\n-     id: 'dateClose',\n-     type: 'button'\n-   },\n-   calls: [],\n-   classList: {\n-     add: [Function: add],\n-     contains: [Function: contains],\n-     remove: [Function: remove],\n-     toggle: [Function: toggle]\n-   },\n-   click: [Function: click],\n-   cloneNode: [Function: cloneNode],\n-   close: [Function: close],\n-   dataset: {},\n-   dispatchEvent: [Function: dispatchEvent],\n-   focus: [Function: focus],\n-   getAttribute: [Function: getAttribute],\n-   getBoundingClientRect: [Function: getBoundingClientRect],\n-   getContext: [Function: getContext],\n-   id: 'dateClose',\n-   innerHTML: [Getter/Setter: ''],\n-   isConnected: false,\n-   open: false,\n-   removeAttribute: [Function: removeAttribute],\n-   replaceWith: [Function: replaceWith],\n-   setAttribute: [Function: setAttribute],\n-   showModal: [Function: showModal],\n-   style: {\n-     getPropertyValue: [Function: getPropertyValue],\n-     removeProperty: [Function: removeProperty],\n-     setProperty: [Function: setProperty]\n-   },\n-   tabIndex: 0,\n-   tagName: 'BUTTON',\n-   textContent: [Getter/Setter: ''],\n-   writes: 1\n- }\n"
+      },
+      "healthyPositive": "long preset complete real footer text positive",
+      "allGuardFailures": [
+        {
+          "name": "unchanged render retains focused control stable nodes and unchanged date text",
+          "status": "FAIL",
+          "error": "Recording focus does not move during actual renderer calls\n+ actual - expected\n\n+ null\n- {\n-   addEventListener: [Function: addEventListener],\n-   attributeWrites: 0,\n-   attributes: {\n-     id: 'dateClose',\n-     type: 'button'\n-   },\n-   calls: [],\n-   classList: {\n-     add: [Function: add],\n-     contains: [Function: contains],\n-     remove: [Function: remove],\n-     toggle: [Function: toggle]\n-   },\n-   click: [Function: click],\n-   cloneNode: [Function: cloneNode],\n-   close: [Function: close],\n-   dataset: {},\n-   dispatchEvent: [Function: dispatchEvent],\n-   focus: [Function: focus],\n-   getAttribute: [Function: getAttribute],\n-   getBoundingClientRect: [Function: getBoundingClientRect],\n-   getContext: [Function: getContext],\n-   id: 'dateClose',\n-   innerHTML: [Getter/Setter: ''],\n-   isConnected: false,\n-   open: false,\n-   removeAttribute: [Function: removeAttribute],\n-   replaceWith: [Function: replaceWith],\n-   setAttribute: [Function: setAttribute],\n-   showModal: [Function: showModal],\n-   style: {\n-     getPropertyValue: [Function: getPropertyValue],\n-     removeProperty: [Function: removeProperty],\n-     setProperty: [Function: setProperty]\n-   },\n-   tabIndex: 0,\n-   tagName: 'BUTTON',\n-   textContent: [Getter/Setter: ''],\n-   writes: 1\n- }\n"
+        },
+        {
+          "name": "open dialog updates the same nodes and reason at Maghrib without closing",
+          "status": "FAIL",
+          "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ null\n- {\n-   addEventListener: [Function: addEventListener],\n-   attributeWrites: 0,\n-   attributes: {\n-     id: 'dateClose',\n-     type: 'button'\n-   },\n-   calls: [],\n-   classList: {\n-     add: [Function: add],\n-     contains: [Function: contains],\n-     remove: [Function: remove],\n-     toggle: [Function: toggle]\n-   },\n-   click: [Function: click],\n-   cloneNode: [Function: cloneNode],\n-   close: [Function: close],\n-   dataset: {},\n-   dispatchEvent: [Function: dispatchEvent],\n-   focus: [Function: focus],\n-   getAttribute: [Function: getAttribute],\n-   getBoundingClientRect: [Function: getBoundingClientRect],\n-   getContext: [Function: getContext],\n-   id: 'dateClose',\n-   innerHTML: [Getter/Setter: ''],\n-   isConnected: false,\n-   open: false,\n-   removeAttribute: [Function: removeAttribute],\n-   replaceWith: [Function: replaceWith],\n-   setAttribute: [Function: setAttribute],\n-   showModal: [Function: showModal],\n-   style: {\n-     getPropertyValue: [Function: getPropertyValue],\n-     removeProperty: [Function: removeProperty],\n-     setProperty: [Function: setProperty]\n-   },\n-   tabIndex: 0,\n-   tagName: 'BUTTON',\n-   textContent: [Getter/Setter: ''],\n-   writes: 1\n- }\n"
+        }
+      ]
+    },
+    {
+      "name": "dialog-nowrap",
+      "status": "PASS",
+      "sourceSha256": "ea33764935a7da473f449210e0a4d1f9a3a579464d6dba976fa873ee40126564",
+      "file": "<WORKSPACE>/r003b-round8/baseline-run-003<OS_TEMP_PATH>",
+      "guard": "r0019-date-disclosure.cjs",
+      "guardExitCode": 1,
+      "detectedBy": {
+        "name": "long full values remain complete while actual dialog CSS wraps and bounds them",
+        "status": "FAIL",
+        "error": "Expected values to be strictly equal:\n\n'nowrap' !== 'normal'\n"
+      },
+      "healthyPositive": "long preset complete real footer text positive",
+      "allGuardFailures": [
+        {
+          "name": "long full values remain complete while actual dialog CSS wraps and bounds them",
+          "status": "FAIL",
+          "error": "Expected values to be strictly equal:\n\n'nowrap' !== 'normal'\n"
+        }
+      ]
+    },
+    {
+      "name": "dialog-unbounded",
+      "status": "PASS",
+      "sourceSha256": "5ebb3064a8375f58de976486360b06654182851796ac070088dccc5376f69471",
+      "file": "<WORKSPACE>/r003b-round8/baseline-run-003<OS_TEMP_PATH>",
+      "guard": "r0019-date-disclosure.cjs",
+      "guardExitCode": 1,
+      "detectedBy": {
+        "name": "long full values remain complete while actual dialog CSS wraps and bounds them",
+        "status": "FAIL",
+        "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ '325px'\n- 'calc(100vw - 28px)'\n"
+      },
+      "healthyPositive": "long preset complete real footer text positive",
+      "allGuardFailures": [
+        {
+          "name": "long full values remain complete while actual dialog CSS wraps and bounds them",
+          "status": "FAIL",
+          "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ '325px'\n- 'calc(100vw - 28px)'\n"
+        }
+      ]
+    }
+  ]
+}

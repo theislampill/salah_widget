@@ -1,0 +1,53 @@
+{
+  "commit": "55167b90f0b2c3d4b358383225b73e4663de687d",
+  "knownSinglePublishedFit": {
+    "verdict": "FAIL",
+    "reason": "2-D fit is not calibrated/identifiable within0.5px"
+  },
+  "compose": {
+    "complete": {
+      "verdict": "FAIL",
+      "reason": "compose fit calibration/identifiability failed"
+    },
+    "laterMissing": {
+      "verdict": "NOT RUN",
+      "reason": "actual canvas readback is missing; accepted-frame metadata alone cannot qualify"
+    },
+    "laterUnpublished": {
+      "verdict": "NOT RUN",
+      "reason": "eligible compose pixels are not bound to their actual accepted-frame publication"
+    }
+  },
+  "natural": [
+    {
+      "failClose": false,
+      "measured": true,
+      "returned": "FAIL",
+      "callbacks": [
+        {
+          "hasAureole": false,
+          "verdict": null
+        }
+      ]
+    },
+    {
+      "failClose": true,
+      "measured": true,
+      "error": "controlled cleanup failed after completed aureole FAIL",
+      "callbacks": [
+        {
+          "hasAureole": false,
+          "verdict": null
+        }
+      ]
+    }
+  ],
+  "aureoleRoundTrip": {
+    "knownFit": "FAIL",
+    "result": {
+      "verdict": "NOT RUN",
+      "reason": "fresh accepted-frame publication/readback incomplete: controlled next browser operation failed"
+    },
+    "observed": []
+  }
+}
