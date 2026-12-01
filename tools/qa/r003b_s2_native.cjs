@@ -12,6 +12,16 @@ async function ready(subject,{refined=false}={}){
  await subject.frame.waitForFunction(refined?()=>document.querySelector('.c.real-sky-composed')&&window.realSkyFrame?.()?.raster&&window.realSkyState?.().status==='ready':()=>document.querySelector('.sunbody')&&!document.querySelector('.c').classList.contains('sky-pending'),{},{timeout:45000});
 }
 async function rafDelay(frame,ms){await frame.evaluate(ms=>new Promise(resolve=>{const start=performance.now();function step(t){if(t-start>=ms)resolve();else requestAnimationFrame(step);}requestAnimationFrame(step);}),ms);}
+function installTargetWriteObserver(){
+ const style=document.querySelector('.c').style,descriptor=Object.getOwnPropertyDescriptor(style,'setProperty'),original=style.setProperty;
+ if(window.__r003bTargetWrites)throw new Error('target-write observer already installed');
+ const targets=()=>({'--sunx2':style.getPropertyValue('--sunx2'),'--sunlift':style.getPropertyValue('--sunlift')}),state=window.__r003bTargetWrites={events:[],overflow:false};
+ function observed(name,value,priority){const relevant=this===style&&(name==='--sunlift'||name==='--sunx2'),before=relevant?targets():null,result=original.call(this,name,value,priority);
+  if(relevant&&before[name]!==style.getPropertyValue(name)){const event={type:'body-target-write',clock:'native-performance',t:performance.now(),property:name,beforeTargets:before,targets:targets()};if(state.events.length<2048)state.events.push(event);else state.overflow=true;}
+  return result;
+ }
+ style.setProperty=observed;state.dispose=()=>{if(style.setProperty!==observed)throw new Error('target-write observer ownership changed');if(descriptor)Object.defineProperty(style,'setProperty',descriptor);else delete style.setProperty;delete window.__r003bTargetWrites;};
+}
 async function sampleSynthetic(subject,{jump=20,xJump=0,retarget=false,mutant=null,snap=null,durationMs=retarget?3700:2900}={}){
  await ready(subject);
  const trace=await subject.frame.evaluate(async({reader,jump,xJump,retarget,mutant,snap,durationMs})=>{
@@ -52,29 +62,33 @@ function assessRetarget(trace){
 async function startLiveTrace(subject,{durationMs=3400,settledAfter=2600,composeSamples=false}={}){
  const result=subject.frame.evaluate(({reader,durationMs,settledAfter,composeSamples})=>new Promise(resolve=>{
   const read=(0,eval)('('+reader+')');window.__r003bLiveSampling=true;const frames=[];let start;
-  function step(t){if(start===undefined)start=t;frames.push({...read(),t,elapsedMs:t-start,settled:t-start>=settledAfter});if(composeSamples)window.__r003bComposeSampler.sample(t,t-start);if(t-start>=durationMs){window.__r003bLiveSampling=false;resolve({schema:'r003b-s2-trace/1',clock:'native-performance-and-rAF',completed:true,fixture:'unaltered live painter and native frame clock',frames});}else requestAnimationFrame(step);}requestAnimationFrame(step);
+  function step(t){if(start===undefined)start=t;frames.push({...read(),t,elapsedMs:t-start,settled:t-start>=settledAfter});if(composeSamples)window.__r003bComposeSampler.sample(t,t-start);if(t-start>=durationMs){window.__r003bLiveSampling=false;resolve({schema:'r003b-s2-trace/1',clock:'native-performance-and-rAF',completed:true,fixture:'unaltered live painter and native frame clock',frames,events:window.__r003bTargetWrites?.events??[],targetObserverOverflow:window.__r003bTargetWrites?.overflow??false});}else requestAnimationFrame(step);}requestAnimationFrame(step);
  }),{reader:q.readCentresInPage.toString(),durationMs,settledAfter,composeSamples});
  await subject.frame.waitForFunction(()=>window.__r003bLiveSampling===true,{}, {timeout:10000});
  return {result};
 }
-async function sampleNatural(subject,{frozen=false,captureAureole=false}={}){
+async function sampleNatural(subject,{frozen=false,captureAureole=false,onTrace=()=>{}}={}){
  await ready(subject,{refined:captureAureole});const moduleIdentity=captureAureole?await loadAureoleModule(subject):null;await rafDelay(subject.frame,2700);
  const before=await subject.frame.evaluate(q.readCentresInPage);
  // The host is extended by the fixture, outside the fixed product iframe.
  await subject.page.evaluate(()=>{document.body.style.minHeight='2400px';window.scrollTo(0,1900);});
  await subject.frame.waitForFunction(()=>document.querySelector('.c').classList.contains('paused'),{},{timeout:10000});
  const paused=await subject.frame.evaluate(q.readCentresInPage);
+ await subject.frame.evaluate(installTargetWriteObserver);
+ try{
  await subject.frame.evaluate(()=>window.__r003bFixtureClock.advance(30*60*1000));
  if(captureAureole)await subject.frame.evaluate(()=>{window.__r003bComposeSampler=window.__r003bAssay.createComposeSampler();});
- try{
  const live=await startLiveTrace(subject,{durationMs:4200,settledAfter:3200,composeSamples:captureAureole});
  await subject.page.evaluate(()=>window.scrollTo(0,0));
  await subject.frame.waitForFunction(()=>!document.querySelector('.c').classList.contains('paused'),{},{timeout:10000});
  const trace=await live.result,after=trace.frames.at(-1);
  const jump={x:parseFloat(after.targets['--sunx2'])-parseFloat(before.targets['--sunx2']),y:parseFloat(after.targets['--sunlift'])-parseFloat(before.targets['--sunlift'])};
+ const targetAdoption=trace.targetObserverOverflow?null:trace.events.find(e=>e.type==='body-target-write'&&['--sunlift','--sunx2'].some(key=>e.targets[key]!==before.targets[key]))??null;
+ const observed={...trace,identity:subject.identity,stimulus:{kind:frozen?'frozen negative control':'natural IntersectionObserver return after Date-only +30min',frozen,before,paused,jump,nonzeroJump:Math.hypot(jump.x,jump.y)>.5,targetAdoption}};
+ onTrace(observed);
  const aureole=captureAureole?await subject.frame.evaluate(()=>{const samples=window.__r003bComposeSampler.finish();return {...samples,result:window.__r003bAssay.qualifyComposeSamples(samples)};}):null;
- return {...trace,identity:subject.identity,stimulus:{kind:frozen?'frozen negative control':'natural IntersectionObserver return after Date-only +30min',before,paused,jump,nonzeroJump:Math.hypot(jump.x,jump.y)>.5},...(aureole?{aureole:{...aureole,moduleIdentity}}:{})};
- }finally{if(captureAureole)await subject.frame.evaluate(()=>{delete window.__r003bComposeSampler;}).catch(()=>{});}
+ return {...observed,...(aureole?{aureole:{...aureole,moduleIdentity}}:{})};
+ }finally{await subject.frame.evaluate(()=>{delete window.__r003bComposeSampler;window.__r003bTargetWrites?.dispose();const disposed=window.__r003bPublication?.dispose();delete window.__r003bPublication;window.__r003bPublicationBootstrap?.dispose();delete window.__r003bPublicationBootstrap;if(disposed&&disposed.restored!==true)throw new Error('publication observer ownership changed during cleanup');});}
 }
 async function sampleClockSeek(subject){
  await ready(subject);await rafDelay(subject.frame,2700);
@@ -104,10 +118,11 @@ function assessNaturalStimulus(trace,{baseline=false}={}){
  if(!before||!jump||!trace.stimulus.nonzeroJump)return {verdict:'INCONCLUSIVE',reason:'natural return did not establish a nonzero target change'};
  const middle=trace.frames.filter(f=>Math.hypot(f.body.x-before.body.x,f.body.y-before.body.y)>.25&&Math.hypot(f.body.x-last.body.x,f.body.y-last.body.y)>.25);
  if(middle.length<2||middle.some(f=>/(?:^|\s)(?:fast|sky-initializing)(?:\s|$)/.test(f.classes)))return {verdict:'INCONCLUSIVE',reason:'target changed but an eased presented-body path was not observed'};
- if(!baseline)return {verdict:'PASS',reason:'nonzero live target and intermediate native body centres establish an eased return',intermediateFrames:middle.length};
- const firstChanged=trace.frames.find(f=>f.targets['--sunlift']!==before.targets['--sunlift']);if(!firstChanged)return {verdict:'INCONCLUSIVE',reason:'no observed target adoption'};
+ const adoption=trace.stimulus.targetAdoption;if(adoption?.type!=='body-target-write'||!Number.isFinite(adoption.t))return {verdict:'NOT RUN',reason:'native body target-write event was not observed'};
+ if(!baseline)return {verdict:'PASS',reason:'nonzero observed target write and intermediate native body centres establish an eased return',intermediateFrames:middle.length};
+ const firstChanged=trace.frames.find(f=>f.t>=adoption.t);if(!firstChanged)return {verdict:'INCONCLUSIVE',reason:'no sampled frame after target adoption'};
  const reduced=firstChanged.reduced,d0=before.optics.sunhalo.y-before.body.y,d1=last.optics.sunhalo.y-last.body.y;let peak=0,rawResidual=0;
- for(const f of trace.frames){if(f.elapsedMs<firstChanged.elapsedMs)continue;const t=f.elapsedMs-firstChanged.elapsedMs,progress=reduced?1:q.cubicProgress(t,1100,'linear'),raw=f.optics.sunhalo.y-f.body.y,timing=raw-(d0+progress*(d1-d0));peak=Math.max(peak,Math.abs(timing));const prediction=d0+progress*(d1-d0)+q.timingOnly({jump:jump.y,time:t,reduced});rawResidual=Math.max(rawResidual,Math.abs(raw-prediction));}
+ for(const f of trace.frames){if(f.t<adoption.t)continue;const t=f.t-adoption.t,progress=reduced?1:q.cubicProgress(t,1100,'linear'),raw=f.optics.sunhalo.y-f.body.y,timing=raw-(d0+progress*(d1-d0));peak=Math.max(peak,Math.abs(timing));const prediction=d0+progress*(d1-d0)+q.timingOnly({jump:jump.y,time:t,reduced});rawResidual=Math.max(rawResidual,Math.abs(raw-prediction));}
  const expected=Math.abs(jump.y)*(reduced?1:.2423521601),ratio=expected?peak/expected:null;
  return {verdict:ratio!==null&&ratio>=.8&&ratio<=1.2&&rawResidual<=.5?'PASS':'FAIL',reason:'natural raw curve and separate timing-only baseline lead; no snapped path substituted',intermediateFrames:middle.length,peakTimingOnly:peak,expectedTimingPeak:expected,ratio,maxRawResidual:rawResidual};
 }
@@ -129,28 +144,48 @@ async function revertAnchorOnly(subject){
   paint(atmosphere(model()));return {control:'only the two authored anchor writes restored to parent representation',source,original,at:performance.now()};
  });
 }
+async function aureolePublicationScript(){
+ const module=await import(require('node:url').pathToFileURL(path.join(__dirname,'r003b_s2_aureole.mjs')).href);
+ return {content:'('+module.installPublicationBeforeNavigation.toString()+')('+JSON.stringify({observerSource:module.observeCanvasPublications.toString(),identifierSource:module.frameIdentifier.toString()})+');'};
+}
 async function loadAureoleModule(subject){
  const file=path.join(__dirname,'r003b_s2_aureole.mjs'),source=fs.readFileSync(file,'utf8');
  const moduleIdentity={path:'tools/qa/r003b_s2_aureole.mjs',sha256:digest(source)};
  await subject.frame.evaluate(async source=>{
   source=source.replaceAll("'../../real-sky/", "'"+new URL('/real-sky/',location.href).href);
-  const url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));try{window.__r003bAssay=await import(url);}finally{URL.revokeObjectURL(url);}
+  const url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));try{window.__r003bAssay=await import(url);if(!window.__r003bPublication)throw new Error('pre-navigation publication observer unavailable: '+(window.__r003bPublicationSetupError??'not installed'));}finally{URL.revokeObjectURL(url);}
  },source);
+ await subject.frame.waitForFunction(()=>window.__r003bPublication?.read(window.realSkyFrame?.()).verdict==='PASS',{}, {timeout:60000});
  return moduleIdentity;
 }
-async function assayAureole(subject){
- await ready(subject,{refined:true});await rafDelay(subject.frame,3000);
- const moduleIdentity=await loadAureoleModule(subject);
- const before=await subject.frame.evaluate(()=>window.__r003bAssay.assayCurrentCanvas());
- const recompose=await subject.frame.evaluate(()=>{const frame=window.realSkyFrame(),count=window.realSkyState().renders;window.SalahRealSky.compose();return {beforeRenders:count,afterRenders:window.realSkyState().renders,sameFrame:frame===window.realSkyFrame(),at:performance.now()};});
- const freshStart=await subject.frame.evaluate(()=>{window.__r003bBeforeFresh=window.realSkyFrame();const count=window.realSkyState().renders;window.SalahRealSky.request(true);return {beforeRenders:count,at:performance.now()};});
- await subject.frame.waitForFunction(n=>window.realSkyState().renders>n&&window.realSkyFrame()!==window.__r003bBeforeFresh,freshStart.beforeRenders,{timeout:60000});
- const after=await subject.frame.evaluate(()=>({...window.__r003bAssay.assayCurrentCanvas(),fresh:{afterRenders:window.realSkyState().renders,sameFrame:window.__r003bBeforeFresh===window.realSkyFrame(),at:performance.now()}}));
- const freshAccepted={...freshStart,...after.fresh};
- const result=await subject.frame.evaluate(({after,freshAccepted})=>window.__r003bAssay.qualifyAssay({...after,freshAccepted}),{after,freshAccepted});
- return {before,recompose,after,freshAccepted,result,moduleIdentity,identity:subject.identity};
+async function assayAureole(subject,{onObservation=()=>{},publicationTimeoutMs=60000}={}){
+ let moduleIdentity,before,recompose,freshStart;const observations=[],observe=result=>{observations.push(result);onObservation(result);};
+ try{
+  await ready(subject,{refined:true});await rafDelay(subject.frame,3000);moduleIdentity=await loadAureoleModule(subject);
+  before=await subject.frame.evaluate(()=>window.__r003bAssay.assayCurrentCanvas());
+  const beforeResult=await subject.frame.evaluate(record=>window.__r003bAssay.qualifyPublishedFit(record),before);observe(beforeResult);
+  const composeStart=await subject.frame.evaluate(()=>{window.__r003bComposeFrame=window.realSkyFrame();const state=window.realSkyState(),start={beforeRenders:state.renders,beforeDraws:state.presentationDraws,beforeSkips:state.presentationSkips,writeSequenceBefore:window.__r003bPublication.sequence,at:performance.now()};window.SalahRealSky.compose();return start;});
+  await subject.frame.waitForFunction(start=>{const s=window.realSkyState();return window.realSkyFrame()!==window.__r003bComposeFrame||s.presentationDraws>start.beforeDraws||s.presentationSkips>start.beforeSkips;},composeStart,{timeout:publicationTimeoutMs});
+  recompose=await subject.frame.evaluate(start=>{const state=window.realSkyState();return {...start,afterRenders:state.renders,sameFrame:window.__r003bComposeFrame===window.realSkyFrame(),writeSequenceAfter:window.__r003bPublication.sequence,observation:window.__r003bAssay.assayCurrentCanvas()};},composeStart);
+  const recomposeResult=await subject.frame.evaluate(record=>window.__r003bAssay.qualifyPublishedFit(record),recompose.observation);observe(recomposeResult);
+  freshStart=await subject.frame.evaluate(()=>{window.__r003bBeforeFresh=window.realSkyFrame();const beforeRenders=window.realSkyState().renders,beforeFrameId=window.__r003bAssay.frameIdentifier(window.__r003bBeforeFresh),beforeWriteSequence=window.__r003bPublication.sequence;window.SalahRealSky.request(true);return {beforeRenders,beforeFrameId,beforeWriteSequence,at:performance.now()};});
+  await subject.frame.waitForFunction(n=>window.realSkyState().renders>n&&window.realSkyFrame()!==window.__r003bBeforeFresh,freshStart.beforeRenders,{timeout:publicationTimeoutMs});
+  const wanted=await subject.frame.evaluate(()=>{window.__r003bWantedPublication=window.realSkyFrame();return {frameId:window.__r003bAssay.frameIdentifier(window.__r003bWantedPublication),renders:window.realSkyState().renders};});
+  await subject.frame.waitForFunction(()=>window.realSkyFrame()!==window.__r003bWantedPublication||window.__r003bPublication.read(window.__r003bWantedPublication).verdict==='PASS',{}, {timeout:publicationTimeoutMs});
+  const after=await subject.frame.evaluate(()=>{
+   if(window.realSkyFrame()!==window.__r003bWantedPublication)throw new Error('fresh accepted frame superseded before its canvas publication');
+   const measured=window.__r003bAssay.assayCurrentCanvas();if(!measured.presentationMatchesAccepted)throw new Error('fresh pixel readback has no matching canvas publication');
+   return {...measured,fresh:{afterRenders:window.realSkyState().renders,sameFrame:window.__r003bBeforeFresh===window.realSkyFrame(),frameId:measured.frameId,writeSequence:measured.publication.writeSequence,at:performance.now()}};
+  });
+  const freshAccepted={...freshStart,...after.fresh},freshResult=await subject.frame.evaluate(({after,freshAccepted})=>window.__r003bAssay.qualifyAssay({...after,freshAccepted}),{after,freshAccepted});
+  observe(freshResult);const controls=[beforeResult,recomposeResult,freshResult];if(!recompose.sameFrame||recompose.afterRenders!==recompose.beforeRenders)controls.push({verdict:'NOT RUN',reason:'recompose-only control did not retain exactly the same accepted frame'});
+  const order=['FAIL','NOT RUN','INCONCLUSIVE','PASS'],result={verdict:order.find(v=>controls.some(c=>c.verdict===v)),reason:controls.map(c=>c.reason).join('; '),routed:[...new Set(controls.flatMap(c=>c.routed?[c.routed]:[]))]};
+  const delta=(a,b)=>a?.offset&&b?.offset?{x:b.offset.x-a.offset.x,y:b.offset.y-a.offset.y,normChange:b.offset.norm-a.offset.norm}:null;
+  observe(result);return {before,beforeResult,recompose,recomposeResult,after,freshAccepted,freshResult,wanted,comparison:{recompose:delta(before,recompose.observation),fresh:delta(before,after)},result,moduleIdentity,identity:subject.identity};
+ }catch(e){const failures=observations.filter(r=>r.verdict==='FAIL'),incomplete='fresh accepted-frame publication/readback incomplete: '+String(e.message||e),result={verdict:failures.length?'FAIL':'NOT RUN',reason:[...failures.map(r=>r.reason),incomplete].join('; ')};return {before,recompose,freshStart,observations,result,completion:{status:'INCOMPLETE',reason:incomplete},moduleIdentity,identity:subject.identity};}
+ finally{await subject.frame.evaluate(()=>{const disposed=window.__r003bPublication?.dispose();delete window.__r003bPublication;delete window.__r003bBeforeFresh;delete window.__r003bWantedPublication;delete window.__r003bComposeFrame;window.__r003bPublicationBootstrap?.dispose();delete window.__r003bPublicationBootstrap;if(disposed&&disposed.restored!==true)throw new Error('publication observer ownership changed during cleanup');});}
 }
-async function startNativeClip(subject,{outputDir,ffmpeg,ffprobe,fps=60,fixture,headed}){
+async function startNativeClip(subject,{outputDir,ffmpeg,ffprobe,fps=60,fixture,headed,onObservation=()=>{}}){
  if(process.platform!=='win32')throw new Error('native clip acquisition requires the Windows host');
  if(!headed||!ffmpeg||!ffprobe)throw new Error('clips require --headed --capture-ffmpeg and --capture-ffprobe');
  if(!Number.isFinite(fps)||fps<30)throw new Error('capture FPS must be at least30');
@@ -185,9 +220,9 @@ async function startNativeClip(subject,{outputDir,ffmpeg,ffprobe,fps=60,fixture,
    const pts=probe.frames.map(f=>Number(f.best_effort_timestamp_time)*1000),cadence=q.captureCadence(pts),nativeCadence=q.captureCadence(trace.frames);
    const codecOkay=probe.streams?.[0]?.codec_name==='ffv1';
    const hostFrames=hostEnd.frames.slice(hostStart.count).filter(f=>Number.isFinite(f.hostTime??f.t));
-   const hostCadence=q.captureCadence(hostFrames.map(f=>f.hostTime??f.t));
+   const hostCadence=q.captureCadence(hostFrames.map(f=>f.hostTime??f.t));onObservation(assessClipAcquisition({codecOkay,cadence,nativeCadence,hostCadence}));
    const decodedFrames=await clipPixels.decodeClipFrames({ffmpeg,filename,probe});
-   const markerMatch=clipPixels.qualifyClipFrames({nonce,decodedFrames,hostFrames:hostEnd.frames,paintLog:hostEnd.paintLog,traceFrames:trace.frames});
+   const markerMatch=clipPixels.qualifyClipFrames({nonce,decodedFrames,hostFrames:hostEnd.frames,paintLog:hostEnd.paintLog,traceFrames:trace.frames});onObservation(assessClipAcquisition({codecOkay,cadence,nativeCadence,hostCadence,markerMatch}));
    const markerFile=path.join(outputDir,'markers-'+nonce+'.json'),markerBytes=Buffer.from(JSON.stringify({schema:'r003b-s2-video-markers/1',nonce,identity:subject.identity,fixture,decodedFrames,hostFrames:hostEnd.frames,paintLog:hostEnd.paintLog,result:markerMatch}));
    fs.writeFileSync(markerFile,markerBytes,{flag:'wx'});
    const traceBytes=Buffer.from(JSON.stringify(trace)),traceFile=path.join(outputDir,'trace-'+nonce+'.json');fs.writeFileSync(traceFile,traceBytes,{flag:'wx'});
@@ -197,4 +232,4 @@ async function startNativeClip(subject,{outputDir,ffmpeg,ffprobe,fps=60,fixture,
   }finally{await abort();}},abort};
  }catch(e){await abort();throw e;}
 }
-module.exports={ready,rafDelay,sampleSynthetic,assessRetarget,startLiveTrace,sampleNatural,sampleClockSeek,firstPaintScript,readFirstPaint,assessBaselineCurve,assessNaturalStimulus,startNativeClip,sourceBoundClipIdentity,assessClipAcquisition,revertAnchorOnly,assayAureole};
+module.exports={ready,rafDelay,installTargetWriteObserver,sampleSynthetic,assessRetarget,startLiveTrace,sampleNatural,sampleClockSeek,firstPaintScript,readFirstPaint,assessBaselineCurve,assessNaturalStimulus,startNativeClip,sourceBoundClipIdentity,assessClipAcquisition,revertAnchorOnly,aureolePublicationScript,assayAureole};

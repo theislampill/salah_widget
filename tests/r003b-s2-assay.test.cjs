@@ -14,7 +14,7 @@ test('low Sun, partial blend and inactive registration are not mislabelled offse
  assert.equal(eligibility({physicalState:{sun:{altDeg:30}},displayPresentation:{solarRegistration:{active:true,presence:.5}}}).eligible,false);
 });
 test('compose-only and stale-acceptance controls cannot pass the fresh-job assay; real >2px routes R0034',async()=>{
- const {qualifyAssay}=await api;const healthy={eligibility:{eligible:true},calibration:{error:.125},fit:{identifiable:true,atBoundary:false,rms:.2},freshAccepted:{sameFrame:false,beforeRenders:4,afterRenders:5},offset:{norm:.2}};
+ const {qualifyAssay}=await api;const healthy={eligibility:{eligible:true},calibration:{error:.125},fit:{identifiable:true,atBoundary:false,rms:.2},freshAccepted:{sameFrame:false,beforeRenders:4,afterRenders:5,beforeFrameId:1,frameId:2,beforeWriteSequence:0,writeSequence:1},offset:{norm:.2},frameId:2,presentationMatchesAccepted:true,publication:{verdict:'PASS',frameId:2,writeSequence:1}};
  assert.equal(qualifyAssay(healthy).verdict,'PASS');
  for(const freshAccepted of [undefined,{sameFrame:true,beforeRenders:4,afterRenders:4},{sameFrame:false,beforeRenders:4,afterRenders:4}])assert.equal(qualifyAssay({...healthy,freshAccepted}).verdict,'NOT RUN');
  assert.equal(qualifyAssay({...healthy,calibration:{error:.6}}).verdict,'FAIL');
@@ -23,7 +23,7 @@ test('compose-only and stale-acceptance controls cannot pass the fresh-job assay
 });
 test('natural compose samples require actual captured pixels; inactive scenes and missing fits cannot pass',async()=>{
  const {qualifyComposeSamples}=await api;
- const sample=elapsedMs=>({elapsedMs,settled:elapsedMs>=3200,composition:{draws:2,skips:0},pixelRead:{width:200,height:204,channels:4,bytes:163200},presentationMatchesAccepted:true,eligibility:{eligible:true},calibration:{error:.125},fit:{identifiable:true,atBoundary:false,rms:.2},offset:{norm:.2}});
+ const sample=elapsedMs=>({elapsedMs,settled:elapsedMs>=3200,composition:{draws:2,skips:0},pixelRead:{width:200,height:204,channels:4,bytes:163200},presentationMatchesAccepted:true,frameId:2,publication:{verdict:'PASS',frameId:2,writeSequence:1},eligibility:{eligible:true},calibration:{error:.125},fit:{identifiable:true,atBoundary:false,rms:.2},offset:{norm:.2}});
  const measured={samples:[sample(100),sample(3500)],errors:[]};assert.equal(qualifyComposeSamples(measured).verdict,'PASS');
  assert.equal(qualifyComposeSamples({samples:[],errors:[]}).verdict,'NOT RUN');
  assert.equal(qualifyComposeSamples({...measured,samples:measured.samples.map(s=>({...s,pixelRead:undefined}))}).verdict,'NOT RUN');
@@ -50,4 +50,45 @@ test('canvas snapshot reads actual RGBA and freezes the contemporaneous body pos
   const snapshot=captureCanvasSnapshot();bodyX=80;raw[0]=200;global.document.querySelector=()=>{throw new Error('deferred fit must not reread the live DOM');};
   const measured=assayCapturedCanvas(snapshot);assert.equal(snapshot.pixels.data[0],19);assert.equal(measured.bodyCSS.x,20);assert.equal(measured.pixelRead.bytes,163200);assert.equal(measured.eligibility.eligible,false);assert.equal(measured.fit,undefined);
  }finally{if(previousWindow===undefined)delete global.window;else global.window=previousWindow;if(previousDocument===undefined)delete global.document;else global.document=previousDocument;}
+});
+
+test('IA-09 fresh acceptance with unchanged UTC cannot qualify an unpainted canvas',async()=>{
+ const {qualifyAssay}=await api;
+ const record={eligibility:{eligible:true},calibration:{error:.125},fit:{identifiable:true,atBoundary:false,rms:.2},freshAccepted:{sameFrame:false,beforeRenders:4,afterRenders:5},offset:{norm:.2},frameId:2,presentationMatchesAccepted:false,publication:{verdict:'NOT RUN',reason:'accepted B; canvas still contains A'}};
+ assert.equal(qualifyAssay(record).verdict,'NOT RUN');
+});
+test('IA-09 publication observation follows successful native canvas writes, rejects delayed/stale acceptance, and restores descriptors',async()=>{
+ const {observeCanvasPublications}=await api;let frame={name:'A',utcMs:123},draws=4,now=100;const ids=new WeakMap();let next=0,pixels=null;
+ const identify=value=>{if(!ids.has(value))ids.set(value,++next);return ids.get(value);};
+ const proto={putImageData(image){if(image.fail)throw new Error('seeded native write failure');pixels=image.name;},clearRect(){pixels=null;}};const context=Object.create(proto),observer=observeCanvasPublications({context,getFrame:()=>frame,getState:()=>({presentationDraws:draws}),now:()=>now++,identify});
+ const A=frame;context.putImageData({name:'A'});draws++;await Promise.resolve();assert.equal(observer.read(A).verdict,'PASS');
+ const B=frame={name:'B',utcMs:123};draws++;assert.equal(observer.read(B).verdict,'NOT RUN','acceptance and unrelated counter advance are not a publication');assert.equal(pixels,'A');
+ context.putImageData({name:'B'});draws++;await Promise.resolve();const published=observer.read(B);assert.equal(published.verdict,'PASS');assert.equal(published.frameId,identify(B));assert.equal(pixels,'B');
+ context.putImageData({name:'B'});draws++;frame={name:'C',utcMs:123};await Promise.resolve();assert.equal(observer.read(frame).verdict,'NOT RUN','a superseding frame cannot borrow the delayed confirmation');
+ assert.throws(()=>context.putImageData({fail:true}),/seeded native/);assert.equal(observer.read(frame).verdict,'NOT RUN');observer.dispose();assert.equal(Object.hasOwn(context,'putImageData'),false);assert.equal(context.putImageData,proto.putImageData);assert.equal(Object.hasOwn(context,'clearRect'),false);
+});
+
+test('IA-09 collector waits for the exact delayed publication and times out on stale same-UTC pixels',async()=>{
+ const vm=require('node:vm'),native=require('../tools/qa/r003b_s2_native.cjs'),{qualifyAssay,qualifyPublishedFit}=await api;
+ for(const mode of ['delayed','stale','timeout','bad-before-timeout']){
+  const old={id:1,utcMs:123},next={id:2,utcMs:123};let accepted=old,painted=old,sequence=1,disposed=0;const reads=[],timeouts=[],state={renders:4,presentationDraws:4,presentationSkips:0},clock=performance;
+  const publication={get sequence(){return sequence;},read(frame){return frame===painted&&sequence>0?{verdict:'PASS',frameId:frame.id,writeSequence:sequence,at:clock.now()}:{verdict:'NOT RUN'};},dispose(){disposed++;return {restored:true};}};
+  const browser={performance:clock,window:{realSkyFrame:()=>accepted,realSkyState:()=>state,__r003bPublication:publication,SalahRealSky:{compose(){state.presentationSkips++;},request(){accepted=next;state.renders++;if(!mode.includes('timeout'))setTimeout(()=>{painted=mode==='delayed'?next:old;sequence++;state.presentationDraws++;},5);}}}};
+  browser.window.__r003bAssay={frameIdentifier:frame=>frame.id,qualifyAssay,qualifyPublishedFit,assayCurrentCanvas(){reads.push({accepted:accepted.id,painted:painted.id});const pub=publication.read(accepted);return {frameId:accepted.id,publication:pub,presentationMatchesAccepted:pub.verdict==='PASS',eligibility:{eligible:true},calibration:{error:mode==='bad-before-timeout'?.6:.125},fit:{identifiable:true,atBoundary:false,rms:.2},offset:{norm:.2}};}};
+  vm.createContext(browser);const frame={async evaluate(fn,arg){browser.argument=arg;return vm.runInContext('('+fn.toString()+')(argument)',browser);},async waitForFunction(fn,arg,options){timeouts.push(options.timeout);const deadline=performance.now()+options.timeout;while(performance.now()<deadline){if(await this.evaluate(fn,arg))return;await new Promise(resolve=>setTimeout(resolve,1));}throw new Error('bounded publication timeout');}};
+  const context={ready:async()=>{},rafDelay:async()=>{},loadAureoleModule:async()=>({test:'in-memory publication ordering'})};vm.createContext(context);vm.runInContext('this.collect=('+native.assayAureole.toString()+');',context);
+  const result=await context.collect({frame,identity:{test:mode}},{publicationTimeoutMs:100});
+  assert.equal(result.result.verdict,mode==='delayed'?'PASS':mode==='bad-before-timeout'?'FAIL':'NOT RUN',mode+' '+result.result.reason);assert.equal(disposed,1);assert.ok(timeouts.every(t=>t===100));
+  if(mode==='delayed')assert.deepEqual(reads.at(-1),{accepted:2,painted:2});else assert.ok(reads.every(r=>r.accepted===1),'unpublished accepted frame must never reach pixel measurement');
+ }
+});
+
+test('IA-09 pre-navigation binding observes the initial canvas and keeps a skipped same-frame compose bound',async()=>{
+ const vm=require('node:vm'),m=await api,context2D={putImageData(){},clearRect(){}};function Canvas(name){this.classList={contains:value=>value===name};}Canvas.prototype.getContext=function(){return context2D;};const original=Canvas.prototype.getContext;
+ let frame={utcMs:123},state={presentationDraws:0};const browser={HTMLCanvasElement:Canvas,performance,queueMicrotask,window:{realSkyFrame:()=>frame,realSkyState:()=>state}};
+ vm.runInNewContext('('+m.installPublicationBeforeNavigation.toString()+')('+JSON.stringify({observerSource:m.observeCanvasPublications.toString(),identifierSource:m.frameIdentifier.toString()})+')',browser);
+ new Canvas('other-canvas').getContext('2d');assert.notEqual(Canvas.prototype.getContext,original,'wait for the exact refined canvas');
+ const canvas=new Canvas('real-sky-canvas');assert.equal(canvas.getContext('2d'),context2D);assert.equal(Canvas.prototype.getContext,original,'prototype restored immediately after acquiring the exact context');
+ context2D.putImageData({});state.presentationDraws++;await Promise.resolve();const before=browser.window.__r003bPublication.read(frame);assert.equal(before.verdict,'PASS');
+ state.presentationSkips=1;const skipped=browser.window.__r003bPublication.read(frame);assert.equal(skipped.verdict,'PASS');assert.equal(skipped.writeSequence,before.writeSequence);assert.equal(skipped.frameId,before.frameId);browser.window.__r003bPublication.dispose();
 });

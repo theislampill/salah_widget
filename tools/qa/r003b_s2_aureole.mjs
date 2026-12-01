@@ -4,6 +4,46 @@
 import {nativeSkyPresentation} from '../../real-sky/native-preview.mjs';
 import {encodeNativeFrame} from '../../real-sky/native-encoding.mjs';
 
+export function frameIdentifier(frame){
+ window.__r003bFrameIds??=new WeakMap();window.__r003bNextFrameId??=1;
+ if(!window.__r003bFrameIds.has(frame))window.__r003bFrameIds.set(frame,window.__r003bNextFrameId++);
+ return window.__r003bFrameIds.get(frame);
+}
+// The unchanged native owner checks acceptedFrame===current frame immediately
+// before this exact context's putImageData, then advances presentationDraws.
+// Observe that real write; a new accepted object or equal UTC is not a receipt.
+export function observeCanvasPublications({context,getFrame,getState,identify=frameIdentifier,now=()=>performance.now(),enqueue=queueMicrotask}){
+ const saved=new Map(),wrappers=new Map();let active=true,sequence=0,receipt=null,error=null;
+ const invalidate=reason=>{receipt=null;error=reason;sequence++;};
+ function wrap(name,handler){const descriptor=Object.getOwnPropertyDescriptor(context,name),original=context[name];if(typeof original!=='function')throw new Error('canvas '+name+' unavailable');saved.set(name,descriptor);const wrapper=function(...args){return handler.call(this,original,args);};wrappers.set(name,wrapper);Object.defineProperty(context,name,{value:wrapper,writable:true,configurable:true});}
+ function dispose(){active=false;receipt=null;let restored=true;for(const [name,wrapper]of wrappers){if(context[name]!==wrapper){restored=false;continue;}const descriptor=saved.get(name);if(descriptor)Object.defineProperty(context,name,descriptor);else delete context[name];}return {restored};}
+ try{
+  wrap('putImageData',function(original,args){let frame,before;try{frame=getFrame();before=getState()?.presentationDraws;}catch(e){error=String(e.message||e);}
+   let result;try{result=Reflect.apply(original,this,args);}catch(e){invalidate('native canvas write threw');throw e;}
+   if(this!==context||!active)return result;const writeSequence=++sequence;receipt=null;
+   try{const at=now();enqueue(()=>{if(!active||writeSequence!==sequence)return;try{const after=getState()?.presentationDraws;if(!frame||getFrame()!==frame||!Number.isSafeInteger(before)||!Number.isSafeInteger(after)||after<=before){error='native write was not confirmed for the same accepted frame';return;}receipt={frame,frameId:identify(frame),writeSequence,at,presentationDraws:after};error=null;}catch(e){error=String(e.message||e);}});}catch(e){error=String(e.message||e);}
+   return result;
+  });
+  wrap('clearRect',function(original,args){if(this===context)invalidate('native canvas cleared');return Reflect.apply(original,this,args);});
+ }catch(e){dispose();throw e;}
+ return {get sequence(){return sequence;},read(frame){
+  if(!active||!receipt||receipt.frame!==frame||getFrame()!==frame)return {verdict:'NOT RUN',reason:error??'no observed publication of this exact accepted frame',writeSequence:sequence};
+  const {frame:unused,...bound}=receipt;return {verdict:'PASS',...bound};
+ },dispose};
+}
+export function installPublicationBeforeNavigation({observerSource,identifierSource}){
+ const observe=(0,eval)('('+observerSource+')'),identify=(0,eval)('('+identifierSource+')'),prototype=HTMLCanvasElement.prototype,descriptor=Object.getOwnPropertyDescriptor(prototype,'getContext'),original=prototype.getContext;
+ if(window.__r003bPublicationBootstrap)throw new Error('publication bootstrap already installed');
+ const restore=()=>{if(prototype.getContext===acquire){if(descriptor)Object.defineProperty(prototype,'getContext',descriptor);else delete prototype.getContext;return true;}return prototype.getContext===original;};
+ function acquire(...args){const context=Reflect.apply(original,this,args);
+  if(args[0]==='2d'&&this.classList?.contains('real-sky-canvas')){
+   restore();try{if(!context||window.__r003bPublication)throw new Error('refined publication context unavailable or ambiguous');window.__r003bPublication=observe({context,getFrame:()=>window.realSkyFrame?.(),getState:()=>window.realSkyState?.(),identify});}catch(e){window.__r003bPublicationSetupError=String(e.message||e);}
+  }
+  return context;
+ }
+ Object.defineProperty(prototype,'getContext',{value:acquire,writable:true,configurable:true});window.__r003bPublicationBootstrap={dispose:()=>({restored:restore()})};
+}
+
 export function eligibility(raster){
  const p=raster?.displayPresentation,s=p?.solarRegistration,altitude=raster?.physicalState?.sun?.altDeg;
  const u=Math.min(1,Math.max(0,((altitude??-90)-10)/10)),blend=u*u*(3-2*u)*(s?.presence??0);
@@ -20,27 +60,36 @@ export function fitTemplate2D(observed,template,{centre,radius=24,coarse=12,refi
  const contrasts=[score(best.x-1,best.y).mse,score(best.x+1,best.y).mse,score(best.x,best.y-1).mse,score(best.x,best.y+1).mse].map(v=>v-best.mse);
  return {...best,rms:Math.sqrt(best.mse),atBoundary,identifiable:contrasts.every(v=>v>1e-8),onePixelScoreRise:contrasts,evaluations};
 }
-export function qualifyAssay(record){
+export function qualifyPublishedFit(record){
  if(!record?.eligibility?.eligible)return {verdict:'INCONCLUSIVE',reason:'scene is outside fully active aureole registration'};
+ const published=record.publication;
+ if(record.presentationMatchesAccepted!==true||published?.verdict!=='PASS'||!Number.isSafeInteger(published.frameId)||published.frameId!==record.frameId||!(published.writeSequence>0))return {verdict:'NOT RUN',reason:'actual publication of this exact accepted frame is required before pixel fitting'};
+ if(!record.calibration||!record.fit)return {verdict:'NOT RUN',reason:'published canvas has no complete calibrated pixel fit'};
  if(!record.calibration||record.calibration.error>.5||!Number.isFinite(record.calibration.error)||!record.fit?.identifiable||record.fit.atBoundary)return {verdict:'FAIL',reason:'2-D fit is not calibrated/identifiable within0.5px'};
- if(!record.freshAccepted||record.freshAccepted.sameFrame!==false||!(record.freshAccepted.afterRenders>record.freshAccepted.beforeRenders))return {verdict:'NOT RUN',reason:'fresh accepted job is required; recompose-only cannot establish a new captured anchor'};
  if(!Number.isFinite(record.offset?.norm))return {verdict:'NOT RUN',reason:'missing fitted CSS offset'};
+ if(!Number.isFinite(record.fit.rms))return {verdict:'NOT RUN',reason:'missing canvas/template residual'};
  if(record.fit.rms>2)return {verdict:'INCONCLUSIVE',reason:'canvas/template residual exceeds2code diagnostic admission; inspect clouds/composition/model before claiming a centre'};
  return {verdict:'PASS',reason:record.offset.norm>2?'measured settled offset exceeds2px; routed to R0034, no S2 renderer correction':'calibrated eligible fitted centre recorded',routed:record.offset.norm>2?'R0034':null};
+}
+export function qualifyAssay(record){
+ const observed=qualifyPublishedFit(record);if(observed.verdict!=='PASS')return observed;
+ const fresh=record.freshAccepted,published=record.publication;
+ if(published.frameId!==fresh?.frameId||published.writeSequence!==fresh?.writeSequence||!(published.writeSequence>fresh?.beforeWriteSequence)||fresh?.beforeFrameId===published.frameId||fresh?.sameFrame!==false||!(fresh.afterRenders>fresh.beforeRenders))return {verdict:'NOT RUN',reason:'publication of a distinct fresh accepted job is required; a same-frame recompose is a separate control'};
+ return observed;
 }
 export function captureCanvasSnapshot(){
  const frame=window.realSkyFrame?.(),state=window.realSkyState?.(),r=frame?.raster;if(!r)throw new Error('no accepted refined frame');
  const canvas=document.querySelector('.real-sky-canvas'),body=document.querySelector('.sunbody');
  const cr=canvas.getBoundingClientRect(),br=body.getBoundingClientRect(),bodyCSS={x:br.x+br.width/2,y:br.y+br.height/2};
- const width=Math.min(200,r.width),height=Math.min(204,r.height),pixels=canvas.getContext('2d').getImageData(0,0,width,height);
- window.__r003bFrameIds??=new WeakMap();window.__r003bNextFrameId??=1;if(!window.__r003bFrameIds.has(frame))window.__r003bFrameIds.set(frame,window.__r003bNextFrameId++);
+ const publicationBefore=window.__r003bPublication?.read(frame),width=Math.min(200,r.width),height=Math.min(204,r.height),pixels=canvas.getContext('2d').getImageData(0,0,width,height),publication=window.__r003bPublication?.read(frame)??{verdict:'NOT RUN',reason:'canvas publication observer unavailable'};
+ const presentationMatchesAccepted=publicationBefore?.verdict==='PASS'&&publication.verdict==='PASS'&&publicationBefore.writeSequence===publication.writeSequence&&publication.frameId===frameIdentifier(frame);
  return {raster:r,view:state.last.view,pixels:{width,height,data:pixels.data},eligibility:eligibility(r),bodyCSS,canvas:{x:cr.x,y:cr.y,width:cr.width,height:cr.height,backingWidth:r.width,backingHeight:r.height},acceptedAnchor:r.displayPresentation?.solarRegistration?.display,
-  frameId:window.__r003bFrameIds.get(frame),presentationMatchesAccepted:state.presentationUtcMs===frame.utcMs,job:{renders:state.renders,utcMs:state.last.utcMs,identity:state.last.native?.identity??state.displayed?.identity},t:performance.now()};
+  frameId:frameIdentifier(frame),publication,presentationMatchesAccepted,job:{renders:state.renders,utcMs:state.last.utcMs,identity:state.last.native?.identity??state.displayed?.identity},t:performance.now()};
 }
 export function assayCapturedCanvas(snapshot){
- const {raster:r,view,pixels,eligibility:eligible,bodyCSS,canvas,acceptedAnchor,frameId,presentationMatchesAccepted,job,t}=snapshot;
- const measured={eligibility:eligible,bodyCSS,canvas,acceptedAnchor,frameId,presentationMatchesAccepted,job,t,pixelRead:{width:pixels.width,height:pixels.height,channels:4,bytes:pixels.data.length},scope:'2-D source-template fit to captured native canvas RGB at the recorded body position; not a centroid or metadata asserted as a measurement'};
- if(!eligible.eligible)return measured;
+ const {raster:r,view,pixels,eligibility:eligible,bodyCSS,canvas,acceptedAnchor,frameId,publication,presentationMatchesAccepted,job,t}=snapshot;
+ const measured={eligibility:eligible,bodyCSS,canvas,acceptedAnchor,frameId,publication,presentationMatchesAccepted,job,t,pixelRead:{width:pixels.width,height:pixels.height,channels:4,bytes:pixels.data.length},scope:'2-D source-template fit to captured native canvas RGB at the recorded body position; not a centroid or metadata asserted as a measurement'};
+ if(!eligible.eligible||!presentationMatchesAccepted)return measured;
  const centre={x:(bodyCSS.x-canvas.x)*r.width/canvas.width,y:(bodyCSS.y-canvas.y)*r.height/canvas.height};
  const physical=r.physicalSkyBackgroundLinear;if(!physical||physical.length!==r.linear.length)throw new Error('accepted raw physical field unavailable');
  const raw={...r,skyBackgroundLinear:physical,backgroundLinear:Float64Array.from(physical,(v,i)=>v+(r.diffuseLinear?.[i]??0)),linear:Float64Array.from(r.linear,(v,i)=>v-r.skyBackgroundLinear[i]+physical[i])};
@@ -78,6 +127,7 @@ export function qualifyComposeSamples({samples,errors=[]}={}){
  if(samples.some(s=>!s.pixelRead||s.pixelRead.bytes!==s.pixelRead.width*s.pixelRead.height*4))return {verdict:'NOT RUN',reason:'actual canvas readback is missing; accepted-frame metadata alone cannot qualify'};
  const eligible=samples.filter(s=>s.eligibility?.eligible),routed=[];
  if(!eligible.length)return {verdict:'INCONCLUSIVE',reason:'captured near-sunrise composes have no fully active relocated aureole; physical-lobe diagnostics retained without a body-coincidence claim',eligible:0,sampled:samples.length,routed};
+ if(eligible.some(s=>s.publication?.verdict!=='PASS'||s.publication.frameId!==s.frameId||!(s.publication.writeSequence>0)||s.presentationMatchesAccepted!==true))return {verdict:'NOT RUN',reason:'eligible compose pixels are not bound to their actual accepted-frame publication'};
  if(eligible.some(s=>!s.fit||!Number.isFinite(s.offset?.norm)))return {verdict:'NOT RUN',reason:'an eligible captured compose has no actual pixel fit'};
  if(eligible.some(s=>!s.calibration||!Number.isFinite(s.calibration.error)||s.calibration.error>.5||!s.fit.identifiable||s.fit.atBoundary))return {verdict:'FAIL',reason:'compose fit calibration/identifiability failed'};
  if(eligible.some(s=>s.settled&&s.offset.norm>2))routed.push('R0034');
