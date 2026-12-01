@@ -1,8 +1,44 @@
 'use strict';
+const { cssTokens, declarations, signature } = require('./r003c-fan-syntax.cjs');
+
+const maskImage = 'radial-gradient(circle,#000 6%,rgba(0,0,0,.4) 30%,transparent 60%)';
+const headerKey = tokens => JSON.stringify(tokens.map(({ type, value }) => [type, value]));
+const fanSelector = headerKey(cssTokens('.atmo .anticrep'));
+
+function authoredMaskMismatches(styles) {
+  const fanRules = [];
+  for (const css of styles) {
+    let header = [];
+    for (const token of cssTokens(css)) {
+      if (token.type !== '{' && token.type !== ';') {
+        if (token.type !== 'space' || (header.length && header.at(-1).type !== 'space')) header.push(token);
+        continue;
+      }
+      if (header.at(-1)?.type === 'space') header.pop();
+      if (token.type === '{' && headerKey(header) === fanSelector) {
+        const rules = declarations(token.items);
+        if (rules.some(({ property, value }) => property === 'background' &&
+          value.some(item => item.type === 'function' && item.value.toLowerCase() === 'repeating-conic-gradient'))) {
+          fanRules.push(rules);
+        }
+      }
+      header = [];
+    }
+  }
+  const expected = signature(cssTokens(maskImage));
+  return ['-webkit-mask-image', 'mask-image'].flatMap(lane => {
+    const matches = fanRules.length === 1 ? fanRules[0].filter(({ property }) => property === lane) : [];
+    if (!matches.length) return [{ label: 'authored compatibility lane ' + lane }];
+    if (matches.length !== 1 || signature(matches[0].value) !== expected) {
+      return [{ label: 'authored mask lane ' + lane, detail: 'expected one declared ' + maskImage }];
+    }
+    return [];
+  });
+}
 
 // Runs in the loaded document. CSSOM resolves the cascade and layout; the
 // reference element normalizes CSS serialization in the same engine.
-function browserChecks({ phase, forced }) {
+function browserChecks({ phase, forced, maskImage }) {
   const html = document.documentElement;
   const atmo = document.querySelector('.c > .atmo');
   const fan = atmo.querySelector('div.anticrep');
@@ -30,7 +66,7 @@ function browserChecks({ phase, forced }) {
     'background-origin': 'padding-box', 'background-clip': 'border-box', 'background-color': 'transparent',
     'background-attachment': 'scroll', 'transition-property': 'opacity', 'transition-duration': '1.6s',
     'transition-delay': '0s', 'transition-timing-function': 'ease', 'transition-behavior': 'normal',
-    'mask-image': 'radial-gradient(circle,#000 6%,rgba(0,0,0,.4) 30%,transparent 60%)',
+    'mask-image': maskImage,
     'mask-mode': 'match-source', 'mask-position': '0% 0%', 'mask-size': 'auto', 'mask-repeat': 'repeat',
     'mask-origin': 'border-box', 'mask-clip': 'border-box', 'mask-composite': 'add'
   };
@@ -86,26 +122,6 @@ function browserChecks({ phase, forced }) {
       rule.selectorText?.split(',').map(value => value.trim()).includes('.atmo .anticrep') &&
       rule.style.getPropertyValue('display') === 'none' && rule.style.getPropertyPriority('display') === 'important');
     check(!!group, 'active generated hide group');
-    // CSSOM can coalesce aliases, so read both source declarations from the
-    // active authored sheet. Consume quoted strings and escapes before comments.
-    const uncomment = css => css.replace(/"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|\\[\s\S]|\/\*[\s\S]*?(?:\*\/|$)/g,
-      token => token.startsWith('/*') ? ' ' : token);
-    const fanRule = [...document.head.querySelectorAll(':scope > style')]
-      .filter(node => node.sheet && !node.sheet.disabled && matchMedia(node.media || 'all').matches)
-      .flatMap(node => [...uncomment(node.textContent).matchAll(/\.atmo\s+\.anticrep\s*\{([^{}]*)\}/g)]
-        .map(match => match[1]))
-      .find(rule => /repeating-conic-gradient\(/.test(rule));
-    for (const lane of ['-webkit-mask-image', 'mask-image']) {
-      const declaration = fanRule?.split(';').find(item => item.split(':', 1)[0].trim().toLowerCase() === lane);
-      check(!!declaration, 'authored compatibility lane ' + lane);
-      if (declaration && CSS.supports(lane, expected['mask-image'])) {
-        const isolated = document.createElement('div').style;
-        isolated.cssText = declaration;
-        const canonical = document.createElement('div').style;
-        canonical.setProperty(lane, expected['mask-image']);
-        equals(isolated.getPropertyValue(lane), canonical.getPropertyValue(lane), 'authored mask lane ' + lane);
-      }
-    }
     if (!group) return { phase, hidden, mismatches };
 
     // Isolated A1 geometry control. Remove the fan selector only, from the
@@ -151,4 +167,4 @@ function browserChecks({ phase, forced }) {
   }
 }
 
-module.exports = { browserChecks };
+module.exports = { authoredMaskMismatches, browserChecks, maskImage };

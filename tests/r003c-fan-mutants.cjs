@@ -108,16 +108,17 @@ async function campaign({ args, root, scratch, site, entries, generated, measure
   let unmeasured = 0;
   try {
     for (const [name, target, change, expected, needsInertSheet] of variants) {
-      const mutatedSheet = change.sheet?.(sheet) ?? sheet;
-      fs.writeFileSync(path.join(directory, generated), mutatedSheet);
       for (const entry of entries.filter(entry => target === 'both' || target === entry)) {
-        const original = base[entry];
-        const mutated = change.sheet ? entry === 'offline.html' ? replaceOnce(original, sheet, mutatedSheet) : original :
-          change(original, sheet);
-        assert.ok(mutated !== original || mutatedSheet !== sheet, name + ' changes the served subject');
-        fs.writeFileSync(path.join(directory, entry), mutated);
-        const identity = { entrySha256: digest(mutated), sheetSha256: digest(mutatedSheet) };
+        let identity;
         try {
+          const original = base[entry];
+          const mutatedSheet = change.sheet?.(sheet) ?? sheet;
+          const mutated = change.sheet ? entry === 'offline.html' ? replaceOnce(original, sheet, mutatedSheet) : original :
+            change(original, sheet);
+          assert.ok(mutated !== original || mutatedSheet !== sheet, name + ' changes the served subject');
+          fs.writeFileSync(path.join(directory, generated), mutatedSheet);
+          fs.writeFileSync(path.join(directory, entry), mutated);
+          identity = { entrySha256: digest(mutated), sheetSha256: digest(mutatedSheet) };
           const reading = await measure(entry, needsInertSheet ? sheet : undefined);
           const witness = reading.mismatches.find(({ phase, label }) =>
             expected.includes(label) || expected.includes(phase + ': ' + label));

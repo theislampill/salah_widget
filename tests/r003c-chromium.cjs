@@ -71,51 +71,73 @@ async function launch(profile, proxy) {
       child.stdio[3].write(JSON.stringify({ id, method, params, sessionId }) + '\0');
     });
   }
+  let contextCleanupError;
   async function page(route) {
+    if (contextCleanupError) throw contextCleanupError;
     const { browserContextId } = await send('Target.createBrowserContext');
-    const { targetId } = await send('Target.createTarget', { url: 'about:blank', browserContextId });
-    const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
-    const command = (method, params) => send(method, params, sessionId);
-    let routeError;
-    const routes = new Set();
-    listeners.set(sessionId, ({ method, params }) => {
-      if (method !== 'Fetch.requestPaused') return;
-      const { requestId, request } = params;
-      const operation = Promise.resolve().then(() => route(request.url)).then(response => {
-        if (response === true) return command('Fetch.continueRequest', { requestId });
-        if (!response) return command('Fetch.failRequest', { requestId, errorReason: 'BlockedByClient' });
-        return command('Fetch.fulfillRequest', { requestId, responseCode: 200,
-          responseHeaders: Object.entries(response.headers).map(([name, value]) => ({ name, value })),
-          body: Buffer.from(response.body).toString('base64') });
-      }).catch(error => { routeError ??= error; }).finally(() => routes.delete(operation));
-      routes.add(operation);
-    });
-    await command('Network.enable');
-    await command('Network.setBypassServiceWorker', { bypass: true });
-    await command('Network.setCacheDisabled', { cacheDisabled: true });
-    await command('Fetch.enable', { patterns: [{ urlPattern: '*' }] });
-    await command('Emulation.setDeviceMetricsOverride', { width: 400, height: 600, deviceScaleFactor: 1, mobile: false });
-    await command('Emulation.setTimezoneOverride', { timezoneId: 'Asia/Riyadh' });
-    return {
-      async goto(url) {
-        const result = await command('Page.navigate', { url });
-        assert.ok(!result.errorText, result.errorText);
-      },
-      async evaluate(fn, argument) {
-        if (routeError) throw routeError;
-        const { result, exceptionDetails } = await command('Runtime.evaluate', {
-          expression: '(' + fn.toString() + ')(' + (JSON.stringify(argument) ?? '') + ')',
-          returnByValue: true, awaitPromise: true
-        });
-        if (exceptionDetails) throw new Error(result.description ?? exceptionDetails.text);
-        return result.value;
-      },
-      async close() {
-        await Promise.all([...routes]);
+    let sessionId;
+    async function dispose() {
+      listeners.delete(sessionId);
+      try {
         await send('Target.disposeBrowserContext', { browserContextId });
-        listeners.delete(sessionId);
+      } catch (error) {
+        contextCleanupError = error;
+        throw error;
       }
-    };
+    }
+    try {
+      const { targetId } = await send('Target.createTarget', { url: 'about:blank', browserContextId });
+      ({ sessionId } = await send('Target.attachToTarget', { targetId, flatten: true }));
+      const command = (method, params) => send(method, params, sessionId);
+      let routeError;
+      const routes = new Set();
+      listeners.set(sessionId, ({ method, params }) => {
+        if (method !== 'Fetch.requestPaused') return;
+        const { requestId, request } = params;
+        const operation = Promise.resolve().then(() => route(request.url)).then(response => {
+          if (response === true) return command('Fetch.continueRequest', { requestId });
+          if (!response) return command('Fetch.failRequest', { requestId, errorReason: 'BlockedByClient' });
+          return command('Fetch.fulfillRequest', { requestId, responseCode: 200,
+            responseHeaders: Object.entries(response.headers).map(([name, value]) => ({ name, value })),
+            body: Buffer.from(response.body).toString('base64') });
+        }).catch(error => { routeError ??= error; }).finally(() => routes.delete(operation));
+        routes.add(operation);
+      });
+      await command('Network.enable');
+      await command('Network.setBypassServiceWorker', { bypass: true });
+      await command('Network.setCacheDisabled', { cacheDisabled: true });
+      await command('Fetch.enable', { patterns: [{ urlPattern: '*' }] });
+      await command('Emulation.setDeviceMetricsOverride', { width: 400, height: 600, deviceScaleFactor: 1, mobile: false });
+      await command('Emulation.setTimezoneOverride', { timezoneId: 'Asia/Riyadh' });
+      return {
+        async goto(url) {
+          const result = await command('Page.navigate', { url });
+          assert.ok(!result.errorText, result.errorText);
+        },
+        async evaluate(fn, argument) {
+          if (routeError) throw routeError;
+          const { result, exceptionDetails } = await command('Runtime.evaluate', {
+            expression: '(' + fn.toString() + ')(' + (JSON.stringify(argument) ?? '') + ')',
+            returnByValue: true, awaitPromise: true
+          });
+          if (exceptionDetails) throw new Error(result.description ?? exceptionDetails.text);
+          return result.value;
+        },
+        async close() {
+          await Promise.all([...routes]);
+          await dispose();
+        }
+      };
+    } catch (setupError) {
+      try {
+        await dispose();
+      } catch (cleanupError) {
+        contextCleanupError = new AggregateError([setupError, cleanupError],
+          'Chromium page setup and context cleanup failed: ' + setupError.message + '; ' + cleanupError.message);
+        throw contextCleanupError;
+      }
+      throw setupError;
+    }
   }
   async function close() {
     try { await send('Browser.close'); } catch { child.kill(); }

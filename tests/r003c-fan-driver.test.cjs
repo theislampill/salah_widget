@@ -16,6 +16,8 @@ const entryBytes = '<head><style>.c{overflow:hidden}</style>' + activeStyle +
   '</head><body><div class="anticrep"></div></body>';
 const structureFailure = 'one active native fan in its card atmosphere';
 const currentDay = '08-09-2026';
+const activeFanRule = fs.readFileSync(path.join(__dirname, '../src/native/index.html'), 'utf8')
+  .match(/^\.atmo \.anticrep\{[^{}]*\}/m)[0];
 
 function completeObservation(phase) {
   return {
@@ -40,7 +42,8 @@ async function makeCurrentPrayerState(route) {
 }
 
 function browserDouble({ fan = true, prayer = true, prayerDay = currentDay, documentRequest = true,
-  rightPage = true, inert = false, liveStyle = !inert, observe = completeObservation } = {}) {
+  rightPage = true, inert = false, liveStyle = !inert, observe = completeObservation,
+  authoredCss = activeFanRule } = {}) {
   const observations = [];
   return {
     product: 'offline double',
@@ -53,7 +56,9 @@ function browserDouble({ fan = true, prayer = true, prayerDay = currentDay, docu
       const doc = {
         readyState: 'complete',
         head: {
-          querySelectorAll: () => inert ? [{ content: { querySelectorAll: () => [style] } }] : []
+          querySelectorAll: selector => selector === ':scope > style'
+            ? [{ textContent: authoredCss, sheet: {} }]
+            : inert ? [{ content: { querySelectorAll: () => [style] } }] : []
         },
         documentElement: { classList: { contains: name => name === 'webfonts' && fontReady } },
         querySelector: () => ({
@@ -77,7 +82,7 @@ function browserDouble({ fan = true, prayer = true, prayerDay = currentDay, docu
           }
           const qaState = () => currentPrayerState;
           return vm.runInNewContext('(' + fn + ')(argument)', {
-            argument, document: doc, location: new URL(url), window: { qaState }
+            argument, document: doc, location: new URL(url), window: { qaState }, matchMedia: () => ({ matches: true })
           });
         }
       };
@@ -85,7 +90,8 @@ function browserDouble({ fan = true, prayer = true, prayerDay = currentDay, docu
   };
 }
 
-function fixture(file, { args = [], browser = browserDouble(), cli = false, property } = {}) {
+function fixture(file, { args = [], browser = browserDouble(), cli = false, property,
+  read = file => file.endsWith('.css') ? sheet : entryBytes } = {}) {
   const filename = require.resolve('./' + file);
   const load = createRequire(filename);
   const output = [];
@@ -113,7 +119,7 @@ function fixture(file, { args = [], browser = browserDouble(), cli = false, prop
     mkdirSync() {},
     rmSync() {},
     writeFileSync() { effects.write++; },
-    readFileSync: file => file.endsWith('.css') ? sheet : entryBytes
+    readFileSync: read
   };
   const moduleDouble = { exports: {} };
   const loadDouble = id => {
@@ -198,6 +204,19 @@ async function sample(browser, entry = 'index.html', inertSheet) {
   return vm.runInContext('sample', driver.context)(browser, origin, entry, true, false, inertSheet);
 }
 
+test('the sampler releases a parked font route when the page adapter rejects setup', async () => {
+  let released = false;
+  const setupError = new Error('page setup fixture');
+  await assert.rejects(sample({
+    async page(route) {
+      void route('https://fonts.googleapis.com/css2').then(() => { released = true; });
+      throw setupError;
+    }
+  }), error => error === setupError);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(released, true);
+});
+
 for (const [name, change, message] of [
   ['phase identity', result => { result.phase = 'loader applied'; }, /observation phase/],
   ['B fan box', result => { delete result.hidden.box; }, /B fan box/],
@@ -225,42 +244,35 @@ test('a measured generated hide binding failure can omit A1 layout', async () =>
   ]);
 });
 
-test('a commented-out fan rule cannot supply an authored mask lane', () => {
-  const filename = require.resolve('./r003c-fan-observation.cjs');
-  const context = vm.createContext({ module: { exports: {} } });
-  vm.runInContext(fs.readFileSync(filename, 'utf8'), context);
-  const activeRule = fs.readFileSync(path.join(__dirname, '../src/native/index.html'), 'utf8')
-    .match(/^\.atmo \.anticrep\{[^{}]*\}/m)[0];
-  const withoutPrefix = activeRule.replace(/-webkit-mask-image:[^;]+;/, '');
-  assert.notEqual(withoutPrefix, activeRule);
-  const box = () => ({ toJSON: () => ({ x: 0, y: 0, width: 0, height: 0 }) });
-  const fan = { getBoundingClientRect: box };
-  const fanStyle = { display: 'none', getPropertyValue: () => '' };
-  const classList = { contains: () => false };
-  const inlineStyle = { sheet: {}, textContent: '' };
-  const styleDeclaration = () => ({
-    getPropertyValue: () => '', setProperty() {}
+const withoutPrefix = activeFanRule.replace(/-webkit-mask-image:[^;]+;/, '');
+const missingMaskLane = 'authored compatibility lane -webkit-mask-image';
+
+async function authoredLaneFailures(authoredCss) {
+  const reading = await sample(browserDouble({ authoredCss }));
+  return Array.from(reading.mismatches, ({ phase, label }) => phase + ': ' + label);
+}
+
+test('authored mask lanes are read from the top-level fan rule', async () => {
+  assert.notEqual(withoutPrefix, activeFanRule);
+  assert.deepEqual(await authoredLaneFailures(activeFanRule), []);
+  assert.deepEqual(await authoredLaneFailures(withoutPrefix), ['before loader: ' + missingMaskLane]);
+});
+
+for (const [name, wrap] of [
+  ['commented', rule => '/* ' + rule + ' */'],
+  ['quoted', rule => ':root{--inert:"' + rule.replace(/\s+/g, ' ') + '"}'],
+  ['print-only', rule => '@media print{' + rule + '}']
+]) {
+  test('a ' + name + ' fan rule cannot supply an authored mask lane', async () => {
+    assert.deepEqual(await authoredLaneFailures(wrap(activeFanRule) + '\n' + withoutPrefix),
+      ['before loader: ' + missingMaskLane]);
   });
-  const element = () => ({ style: styleDeclaration(), attachShadow: () => ({ append() {} }), remove() {} });
-  Object.assign(context, {
-    document: {
-      documentElement: { classList },
-      querySelector: () => ({ querySelector: () => fan, parentElement: { style: fanStyle } }),
-      querySelectorAll: () => [], createElement: element, body: { append() {} },
-      head: { querySelectorAll: selector => selector.includes('link') ? [] : [inlineStyle] }
-    },
-    location: { pathname: '/index.html' }, CSS: { supports: () => true },
-    getComputedStyle: () => fanStyle, matchMedia: () => ({ matches: true })
-  });
-  function authoredLaneFailures(css) {
-    inlineStyle.textContent = css;
-    return Array.from(vm.runInContext("browserChecks({ phase: 'before loader', forced: false }).mismatches",
-      context), mismatch => mismatch.label).filter(label => label.startsWith('authored '));
-  }
-  assert.deepEqual(authoredLaneFailures(activeRule), []);
-  assert.deepEqual(authoredLaneFailures(withoutPrefix), ['authored compatibility lane -webkit-mask-image']);
-  assert.deepEqual(authoredLaneFailures('/* ' + activeRule + ' */\n' + withoutPrefix),
-    ['authored compatibility lane -webkit-mask-image']);
+}
+
+test('the sampler reports a changed authored mask even when the engine double has no mismatch', async () => {
+  const changed = activeFanRule.replace(/-webkit-mask-image:[^;]+;/, '-webkit-mask-image:none;');
+  assert.notEqual(changed, activeFanRule);
+  assert.deepEqual(await authoredLaneFailures(changed), ['before loader: authored mask lane -webkit-mask-image']);
 });
 
 test('a missing fan is scoreable only after independent document and timetable admission', async () => {
@@ -365,6 +377,184 @@ const campaignOptions = (selector, measure) => ({
   site: { use() {} }, entries: ['index.html', 'offline.html'], generated: 'real-sky/native-sky.css',
   measure
 });
+
+const namedCampaign = (driver, names) => vm.runInContext(`
+  controls.splice(0, controls.length, ...controls.filter(([name]) => ${JSON.stringify(names)}.includes(name)));
+  campaign;
+`, driver.context);
+
+for (const [name, control, read, unbuiltEntries] of [
+  ['entry anchor', 'inert-fan',
+    file => file.endsWith('index.html') ? entryBytes.replace('class="anticrep">', 'class="anticrep" >') :
+      file.endsWith('.css') ? sheet : entryBytes, ['index.html']],
+  ['shared sheet anchor', 'removed-hide', file => file.endsWith('.css') ? sheet : entryBytes,
+    ['index.html', 'offline.html']]
+]) {
+  test('campaign records a missing ' + name + ' and measures later targets', async () => {
+    const driver = fixture('r003c-fan-mutants.cjs', { read });
+    const campaign = namedCampaign(driver, [control, 'font-class-show']);
+    const measuredEntries = [];
+    const result = await campaign(campaignOptions('--named-mutants', entry => {
+      measuredEntries.push(entry);
+      return { failures: [], mismatches: [] };
+    }));
+    assert.deepEqual({ ...result }, { controls: 2, targets: 4, detected: 0,
+      survived: 4 - unbuiltEntries.length, unmeasured: unbuiltEntries.length });
+    assert.deepEqual(measuredEntries, unbuiltEntries.length === 1
+      ? ['offline.html', 'index.html', 'offline.html'] : ['index.html', 'offline.html']);
+    const verdicts = driver.output.map(line => JSON.parse(line.slice('R003C mutation '.length)));
+    assert.equal(verdicts.length, 4);
+    assert.deepEqual(verdicts.filter(row => row.result === 'UNMEASURED').map(row => row.entry), unbuiltEntries);
+    for (const row of verdicts.filter(row => row.name === control && unbuiltEntries.includes(row.entry))) {
+      assert.match(row.error, /one mutation anchor/);
+      assert.ok(!('entrySha256' in row) && !('sheetSha256' in row) && !('witness' in row));
+    }
+    assert.ok(verdicts.slice(2).every(row => row.name === 'font-class-show' && /^[a-f0-9]{64}$/.test(row.entrySha256)));
+  });
+}
+
+test('campaign refuses an unchanged mutation subject and still measures the next control', async () => {
+  const driver = fixture('r003c-fan-mutants.cjs');
+  const campaign = vm.runInContext(`
+    controls.splice(0, controls.length, ['noop', 'index.html', html => html, []],
+      controls.find(([name]) => name === 'font-class-show'));
+    campaign;
+  `, driver.context);
+  const result = await campaign(campaignOptions('--named-mutants', () => ({ failures: [], mismatches: [] })));
+  assert.deepEqual({ ...result }, { controls: 2, targets: 3, detected: 0, survived: 2, unmeasured: 1 });
+  const first = JSON.parse(driver.output[0].slice('R003C mutation '.length));
+  assert.match(first.error, /noop changes the served subject/);
+  assert.ok(!('entrySha256' in first) && !('sheetSha256' in first));
+});
+
+function loadAdapter(file, doubles) {
+  const filename = require.resolve('./' + file);
+  const module = { exports: {} };
+  const load = createRequire(filename);
+  vm.runInNewContext(fs.readFileSync(filename, 'utf8'), {
+    module, require: name => doubles[name] ?? load(name), process: { env: { R003C_CHROMIUM: 'fixture' } },
+    setTimeout, clearTimeout, Buffer
+  }, { filename });
+  return module.exports;
+}
+
+function chromiumFixture({ rejectDispose = false } = {}) {
+  const events = [];
+  const setupError = 'fixture Fetch.enable rejection';
+  const disposeError = 'fixture disposal rejection';
+  const child = new EventEmitter();
+  const output = new EventEmitter();
+  output.setEncoding = () => output;
+  function deliver(message) { output.emit('data', JSON.stringify(message) + '\0'); }
+  const input = new EventEmitter();
+  const allocated = new Set();
+  let count = 0;
+  input.write = bytes => {
+    const { id, method, params } = JSON.parse(bytes.slice(0, -1));
+    events.push(method);
+    const result = {
+      'Browser.getVersion': { product: 'protocol double' },
+      'Target.createBrowserContext': { browserContextId: 'context-' + (count + 1) },
+      'Target.createTarget': { targetId: 'target-' + count },
+      'Target.attachToTarget': { sessionId: 'session-' + count }
+    }[method] ?? {};
+    if (method === 'Target.createBrowserContext') allocated.add('context-' + ++count);
+    if (method === 'Target.disposeBrowserContext' && !rejectDispose) allocated.delete(params.browserContextId);
+    const error = method === 'Fetch.enable' ? { message: setupError } :
+      method === 'Target.disposeBrowserContext' && rejectDispose ? { message: disposeError } : undefined;
+    queueMicrotask(() => {
+      deliver({ id, error, result });
+      if (method === 'Browser.close') child.emit('close');
+    });
+  };
+  child.stdio = [null, null, null, input, output];
+  const adapter = loadAdapter('r003c-chromium.cjs', {
+    'node:child_process': { spawn: () => child }, 'node:fs': { existsSync: () => true }
+  });
+  return { adapter, allocated, events, setupError, disposeError, emitStale: () =>
+    deliver({ sessionId: 'session-' + count, method: 'Fetch.requestPaused',
+      params: { requestId: 'stale', request: { url: origin } } }) };
+}
+
+function playwrightFixture({ rejectDispose = false } = {}) {
+  const events = [];
+  const allocated = new Set();
+  const setupError = new Error('fixture newPage rejection');
+  const disposeError = new Error('fixture close rejection');
+  const browser = {
+    version: () => 'driver double',
+    async close() {},
+    async newContext() {
+      const context = {
+        async route() {},
+        async routeWebSocket() {},
+        async newPage() { events.push('newPage'); throw setupError; },
+        async close() {
+          events.push('close');
+          if (rejectDispose) throw disposeError;
+          allocated.delete(context);
+        }
+      };
+      events.push('newContext');
+      allocated.add(context);
+      return context;
+    }
+  };
+  const adapter = loadAdapter('r003c-fan-playwright.cjs', { playwright: { firefox: { launch: async () => browser } } });
+  return { adapter, allocated, events, setupError, disposeError };
+}
+
+test('Chromium disposes each failed setup context and removes its session listener before retry', async () => {
+  const { adapter, allocated, events, setupError, emitStale } = chromiumFixture();
+  const browser = await adapter.launch('profile', origin);
+  let routed = 0;
+  try {
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      await assert.rejects(browser.page(() => { routed++; return false; }), { message: 'Fetch.enable: ' + setupError });
+      emitStale();
+      await new Promise(resolve => setImmediate(resolve));
+      assert.equal(allocated.size, 0);
+      assert.equal(routed, 0);
+      assert.deepEqual(events.filter(name => /createBrowserContext|disposeBrowserContext/.test(name)),
+        Array(attempt).fill(['Target.createBrowserContext', 'Target.disposeBrowserContext']).flat());
+    }
+  } finally { await browser.close(); }
+});
+
+test('Playwright closes each failed setup context before retry and preserves the setup error', async () => {
+  const { adapter, allocated, events, setupError } = playwrightFixture();
+  const browser = await adapter.launch('firefox', origin);
+  try {
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      await assert.rejects(browser.page(() => false), error => error === setupError);
+      assert.equal(allocated.size, 0);
+      assert.deepEqual(events, Array(attempt).fill(['newContext', 'newPage', 'close']).flat());
+    }
+  } finally { await browser.close(); }
+});
+
+for (const [driver, fake, engine, create] of [
+  ['Chromium', chromiumFixture, 'profile', 'Target.createBrowserContext'],
+  ['Playwright', playwrightFixture, 'firefox', 'newContext']
+]) {
+  test(driver + ' withholds later contexts if disposal fails during page setup', async () => {
+    const { adapter, events, setupError, disposeError } = fake({ rejectDispose: true });
+    const browser = await adapter.launch(engine, origin);
+    const message = error => error.message ?? error;
+    try {
+      let failure;
+      await assert.rejects(browser.page(() => false), error => {
+        failure = error;
+        assert.match(error.message, /page setup.*cleanup/i);
+        assert.ok(error.errors.some(item => item.message.includes(message(setupError))));
+        assert.ok(error.errors.some(item => item.message.includes(message(disposeError))));
+        return true;
+      });
+      await assert.rejects(browser.page(() => false), error => error === failure);
+      assert.equal(events.filter(name => name === create).length, 1);
+    } finally { await browser.close(); }
+  });
+}
 
 function measured(label, phase = 'explicit class') {
   const detail = 'expected the baseline value, got the changed value';

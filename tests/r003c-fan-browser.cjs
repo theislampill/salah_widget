@@ -8,7 +8,7 @@ const { setTimeout: delay } = require('node:timers/promises');
 const guard = require('../tools/qa/v1_net_guard.cjs');
 const chromium = require('./r003c-chromium.cjs');
 const prayer = require('./r0002-ordinary.json');
-const { browserChecks } = require('./r003c-fan-observation.cjs');
+const { authoredMaskMismatches, browserChecks, maskImage } = require('./r003c-fan-observation.cjs');
 
 const root = path.resolve(__dirname, '..');
 const entries = ['index.html', 'offline.html'];
@@ -134,7 +134,7 @@ function requireBox(box, label) {
 }
 
 async function observePhase(page, phase, forced) {
-  const reading = await page.evaluate(browserChecks, { phase, forced });
+  const reading = await page.evaluate(browserChecks, { phase, forced, maskImage });
   assert.equal(reading?.phase, phase, 'observation phase matches the requested ' + phase);
   assert.ok(Array.isArray(reading.mismatches), phase + ': expected observation mismatches array');
   requireBox(reading.hidden?.box, phase + ': B fan box');
@@ -153,8 +153,9 @@ async function observePhase(page, phase, forced) {
 async function sample(browser, origin, entry, forced, full = true, inertSheet) {
   const gate = Promise.withResolvers();
   const counts = { entry: 0, font: 0, prayer: 0, prayerDates: [], aborted: 0 };
-  const page = await browser.page(routeFor(origin, entry, gate.promise, counts));
+  let page;
   try {
+    page = await browser.page(routeFor(origin, entry, gate.promise, counts));
     const scene = '#lat=24.47&lon=39.61&label=Madinah&method=4&tz=Asia%2FRiyadh&qa=1' +
       '&simTime=18:55&simWx=0&simCloud=0&simHumid=0' + (forced ? '&debugOptic=anticrep' : '');
     const target = origin + '/' + entry + scene;
@@ -190,6 +191,11 @@ async function sample(browser, origin, entry, forced, full = true, inertSheet) {
       const label = 'one active native fan in its card atmosphere';
       return { failures: [label], mismatches: [{ label }], structure, counts };
     }
+    // CSSOM can coalesce aliases. Take a source snapshot of enabled screen
+    // sheets and tokenize it on the Node side, separately from computed style.
+    const authoredStyles = await page.evaluate(() => [...document.head.querySelectorAll(':scope > style')]
+      .filter(node => node.sheet && !node.sheet.disabled && matchMedia(node.media || 'all').matches)
+      .map(node => node.textContent));
     const results = [];
     for (const phase of ['before loader', 'explicit class']) {
       results.push(await observePhase(page, phase, forced));
@@ -200,12 +206,13 @@ async function sample(browser, origin, entry, forced, full = true, inertSheet) {
       assert.equal(counts.font, 1, 'synthetic font stylesheet consumed once');
       results.push(await observePhase(page, 'loader applied', forced));
     }
+    results[0].mismatches.push(...authoredMaskMismatches(authoredStyles));
     const mismatches = results.flatMap(({ phase, mismatches }) => mismatches.map(mismatch => ({ phase, ...mismatch })));
     const failures = mismatches.map(({ phase, label, detail }) => phase + ': ' + label + (detail ? ' ' + detail : ''));
     return { results, counts, failures, mismatches };
   } finally {
     gate.resolve();
-    await page.close();
+    await page?.close();
   }
 }
 

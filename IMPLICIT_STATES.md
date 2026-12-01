@@ -3978,12 +3978,23 @@ Original audit: **new (NEW-F-05; carries EF01)** · Lane papers: [A](docs/audit/
   Launch, route, fixture or missing observation errors withhold credit. The [observation code](tests/r003c-fan-observation.cjs)
   reports the phase, measurements and exact check labels with diagnostic details. The sampler requires the
   requested phase and finite B and A1 rectangles, centre and cutoff to admit a clean observation.
+  The sampler snapshots enabled screen-applicable inline head sheets. The Node tokenizer admits authored
+  mask lanes from the unique top-level fan rule with the conic background. Comments, strings and nested
+  print rules cannot supply declarations. The engine owns computed style and layout.
   A measured missing hide rule can report the B box and a binding failure without A1 layout.
   The driver withholds the baseline terminal on incomplete observations. The campaign records incomplete
   targets as unmeasured and reconciles every selected target before exit.
+  [Chromium](tests/r003c-chromium.cjs) and [Playwright](tests/r003c-fan-playwright.cjs) own each allocated context
+  until page setup completes. They dispose it on setup rejection before propagating the failure, and Chromium
+  removes the session listener. The sampler releases its font gate on either outcome and closes a returned page
+  after use. Failure to dispose a context
+  bars new pages on that engine until the driver closes it. Later targets on that engine report unmeasured.
   The [campaign](tests/r003c-fan-mutants.cjs) credits detection only on an admitted subject with a label
   assigned to the seeded change, including phase where required. A different property mismatch leaves the
-  control undetected. A surviving control fails the campaign.
+  control undetected. Each target needs a unique mutation anchor and a changed served subject before measurement.
+  Failure to construct or write the target yields an unmeasured record with the entry and reason, without
+  a subject digest or detection witness. A shared sheet anchor failure leaves both entries unmeasured.
+  The campaign continues with independent targets. A surviving control fails the campaign.
   An unmeasured control leaves it incomplete unless a measured failure already defeats it.
   The [offline driver controls](tests/r003c-fan-driver.test.cjs) exercise these guards with test doubles.
   The [S3 manifest check](tests/r003c-anticrep-docs.test.cjs) checks that command inputs do not overlap module
