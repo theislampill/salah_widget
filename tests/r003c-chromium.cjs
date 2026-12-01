@@ -5,15 +5,19 @@ const { existsSync } = require('node:fs');
 const { pageLifecycle } = require('./r003c-fan-lifecycle.cjs');
 
 function executable() {
-  const paths = [process.env.R003C_CHROMIUM, '/usr/bin/google-chrome', '/usr/bin/chromium',
-    process.env.LOCALAPPDATA && process.env.LOCALAPPDATA + '/Google/Chrome/Application/chrome.exe',
-    process.env.ProgramFiles && process.env.ProgramFiles + '/Google/Chrome/Application/chrome.exe'];
-  const installed = paths.find(file => file && existsSync(file));
+  const paths = [
+    { path: process.env.R003C_CHROMIUM, selectedBy: 'R003C_CHROMIUM' },
+    { path: '/usr/bin/google-chrome', selectedBy: 'Linux Chrome' },
+    { path: '/usr/bin/chromium', selectedBy: 'Linux Chromium' },
+    { path: process.env.LOCALAPPDATA && process.env.LOCALAPPDATA + '/Google/Chrome/Application/chrome.exe', selectedBy: 'Windows user-local Chrome' },
+    { path: process.env.ProgramFiles && process.env.ProgramFiles + '/Google/Chrome/Application/chrome.exe', selectedBy: 'Windows Program Files Chrome' }
+  ];
+  const installed = paths.find(file => file.path && existsSync(file.path));
   if (installed) return installed;
-  try { paths.push(require('playwright').chromium.executablePath()); } catch (error) {
+  try { paths.push({ path: require('playwright').chromium.executablePath(), selectedBy: 'playwright.chromium.executablePath' }); } catch (error) {
     if (error.code !== 'MODULE_NOT_FOUND') throw error;
   }
-  const found = paths.find(file => file && existsSync(file));
+  const found = paths.find(file => file.path && existsSync(file.path));
   assert.ok(found, 'Chromium unavailable: set R003C_CHROMIUM to a local Chrome/Chromium executable');
   return found;
 }
@@ -47,15 +51,18 @@ async function navigate(command, commitListeners, url) {
 }
 
 // Chromium's NUL-framed DevTools pipe needs no package and exposes no listening port.
-async function launch(profile, proxy) {
-  const child = spawn(executable(), [
+async function launch(profile, proxy, options = {}) {
+  const selected = executable();
+  const child = spawn(selected.path, [
     '--headless', '--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu', '--remote-debugging-pipe',
     '--no-first-run', '--no-default-browser-check', '--disable-background-networking',
     '--disable-component-update', '--disable-domain-reliability', '--disable-sync', '--no-pings',
     '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1',
     '--proxy-server=' + proxy, '--proxy-bypass-list=127.0.0.1',
     '--user-data-dir=' + profile, 'about:blank'
-  ], { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'], windowsHide: true });
+  ], { stdio: ['ignore', 'ignore', 'pipe', 'pipe', 'pipe'], windowsHide: true });
+  const identity = { engine: 'chromium', executable: selected.path, selectedBy: selected.selectedBy,
+    pid: child.pid, profile, stderrTail: '', stderrTruncated: false, status: 'launching' };
   const pending = new Map();
   const listeners = new Map();
   const lifecycles = new Set();
@@ -65,6 +72,7 @@ async function launch(profile, proxy) {
   let sequence = 0;
   let buffer = '';
   let transportError;
+  let diagnosticError;
   function fail(error) {
     transportError ??= error;
     for (const lifecycle of lifecycles) lifecycle.record(error);
@@ -74,8 +82,24 @@ async function launch(profile, proxy) {
     }
     pending.clear();
   }
+  function diagnostic(event) {
+    try { options.onDiagnostic?.({ component: 'chromium', event, identity: { ...identity } }); }
+    catch (error) { diagnosticError ??= error; fail(error); }
+  }
+  const stderr = child.stderr ?? child.stdio[2];
+  stderr?.setEncoding?.('utf8');
+  stderr?.on('data', chunk => {
+    const text = identity.stderrTail + chunk;
+    identity.stderrTruncated ||= text.length > 65536;
+    identity.stderrTail = text.slice(-65536);
+  });
+  stderr?.on('error', fail);
+  diagnostic('spawned');
   child.on('error', fail);
   child.on('exit', (code, signal) => {
+    identity.exit = { code, signal };
+    identity.status = 'exited';
+    diagnostic('exited');
     exitError = new Error(exitMessage(code, signal));
     fail(exitError);
   });
@@ -122,7 +146,7 @@ async function launch(profile, proxy) {
     if (contextCleanupError) throw contextCleanupError;
     const { browserContextId } = await send('Target.createBrowserContext');
     let sessionId;
-    const lifecycle = pageLifecycle({ driver: 'Chromium', releaseOnSetupFailure,
+    const lifecycle = pageLifecycle({ driver: 'Chromium', owner: browserContextId, releaseOnSetupFailure,
       dispose: () => send('Target.disposeBrowserContext', { browserContextId }),
       detach: () => { listeners.delete(sessionId); lifecycles.delete(lifecycle); },
       poison: error => { contextCleanupError = error; } });
@@ -139,7 +163,9 @@ async function launch(profile, proxy) {
           for (const commit of commitListeners) commit({ frameId: params.frameId, sameDocumentUrl: params.url });
         }
         if (method === 'Network.requestWillBeSent') {
-          lifecycle.requestStarted(params.requestId, params.request.url);
+          lifecycle.requestStarted(params.requestId, params.request.url, {
+            owner: browserContextId, resourceType: params.type ?? 'unknown',
+            initiator: params.initiator?.type ?? params.documentURL });
         } else if (method === 'Network.loadingFinished') {
           lifecycle.requestEnded(params.requestId);
         } else if (method === 'Network.loadingFailed') {
@@ -153,17 +179,31 @@ async function launch(profile, proxy) {
         const { requestId, request, networkId } = params;
         // CDP makes networkId optional. Network events are tracked independently
         // above; only an explicit ID can tie a deliberate refusal to its failure.
-        if (networkId !== undefined) lifecycle.requestStarted(networkId, request.url);
+        if (networkId !== undefined) lifecycle.requestStarted(networkId, request.url, {
+          owner: browserContextId, resourceType: params.resourceType ?? 'unknown', initiator: params.frameId });
         lifecycle.track(async () => {
-          const response = await route(request.url);
-          if (response === true) return command('Fetch.continueRequest', { requestId });
-          if (!response) {
-            lifecycle.requestRefused(networkId);
-            return command('Fetch.failRequest', { requestId, errorReason: 'BlockedByClient' });
+          const id = networkId ?? 'fetch-' + requestId;
+          const details = { url: request.url, interceptionId: requestId };
+          lifecycle.routeOutcome(id, 'intercepted', details);
+          try {
+            const response = await route(request.url);
+            if (response === true) {
+              await command('Fetch.continueRequest', { requestId });
+              lifecycle.routeOutcome(id, 'continued', details);
+            } else if (!response) {
+              lifecycle.requestRefused(networkId);
+              await command('Fetch.failRequest', { requestId, errorReason: 'BlockedByClient' });
+              lifecycle.routeOutcome(id, 'refused', details);
+            } else {
+              await command('Fetch.fulfillRequest', { requestId, responseCode: 200,
+                responseHeaders: Object.entries(response.headers).map(([name, value]) => ({ name, value })),
+                body: Buffer.from(response.body).toString('base64') });
+              lifecycle.routeOutcome(id, 'fulfilled', { ...details, contentType: response.headers?.['content-type'] });
+            }
+          } catch (error) {
+            lifecycle.routeOutcome(id, 'failed', { ...details, message: error.message });
+            throw error;
           }
-          return command('Fetch.fulfillRequest', { requestId, responseCode: 200,
-            responseHeaders: Object.entries(response.headers).map(([name, value]) => ({ name, value })),
-            body: Buffer.from(response.body).toString('base64') });
         });
       });
       await command('Page.enable');
@@ -174,7 +214,10 @@ async function launch(profile, proxy) {
       await command('Emulation.setDeviceMetricsOverride', { width: 400, height: 600, deviceScaleFactor: 1, mobile: false });
       await command('Emulation.setTimezoneOverride', { timezoneId: 'Asia/Riyadh' });
       return {
-        goto: url => lifecycle.observe(() => navigate(command, commitListeners, url)),
+        goto: url => lifecycle.observe(() => {
+          lifecycle.bindOrigin(url);
+          return navigate(command, commitListeners, url);
+        }),
         evaluate: (fn, argument) => lifecycle.observe(async () => {
           const { result, exceptionDetails } = await command('Runtime.evaluate', {
             expression: '(' + fn.toString() + ')(' + (JSON.stringify(argument) ?? '') + ')',
@@ -183,7 +226,8 @@ async function launch(profile, proxy) {
           if (exceptionDetails) throw new Error(result.description ?? exceptionDetails.text);
           return result.value;
         }),
-        close: () => lifecycle.close()
+        close: () => lifecycle.close(),
+        diagnostics: () => lifecycle.diagnostics()
       };
     } catch (setupError) {
       return lifecycle.close(setupError);
@@ -209,9 +253,13 @@ async function launch(profile, proxy) {
         errors.add(exitError?.message === message ? exitError : new Error(message));
       }
     } finally { clearTimeout(timeout); }
-    if (errors.size === 1) throw errors.values().next().value;
-    if (errors.size) throw new AggregateError([...errors], 'Chromium shutdown failed: ' +
-      [...errors].map(error => error.message).join('; '));
+    if (diagnosticError) errors.add(diagnosticError);
+    if (errors.size) {
+      const error = errors.size === 1 ? errors.values().next().value :
+        new AggregateError([...errors], 'Chromium shutdown failed: ' + [...errors].map(error => error.message).join('; '));
+      error.browserIdentity = { ...identity };
+      throw error;
+    }
   }
   function close() {
     closing ??= closeBrowser();
@@ -219,10 +267,15 @@ async function launch(profile, proxy) {
   }
   try {
     const { product } = await send('Browser.getVersion');
-    return { page, close, product };
+    identity.product = product;
+    identity.status = 'running';
+    diagnostic('launched');
+    if (diagnosticError) throw diagnosticError;
+    return { page, close, product, identity };
   } catch (error) {
     child.kill();
     await closed;
+    error.browserIdentity = { ...identity };
     throw error;
   }
 }

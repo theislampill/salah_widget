@@ -69,6 +69,10 @@ const controls = [
   ['wrapped-card-opacity','both',Object.assign(html => replaceOnce(replaceOnce(html,'<body>',
     '<body><div style="opacity:0;--r003c-seed:wrapped-card-opacity">'),'</body>','</div></body>'),
     {seed:propertySeed('wrapped-card-opacity','opacity','0','ancestor-1')}),['ancestor-1 opacity']],
+  ['card-shadow-removed','both',namedRule('card-shadow-removed','.c{box-shadow:none!important}',
+    'box-shadow','none','card'),['card box-shadow']],
+  ['root-language-changed','both',Object.assign(replace('<html lang="en">','<html lang="fr">'),
+    {seed:{kind:'root-language',value:'fr'}}),['root language']],
   ...[
     ['body-opacity','body','opacity','0',['body opacity']],
     ['body-visibility','body','visibility','hidden',['body visibility']],
@@ -86,6 +90,8 @@ const controls = [
 ];
 
 const digest = text => createHash('sha256').update(text).digest('hex');
+const repairControlNames = Object.freeze(['family---anticrep-5','family---antix-5',
+  'card-shadow-removed','root-language-changed']);
 // Longhands use the exact computed-property label. Shorthands, aliases and
 // layout inputs can use only the checks that directly observe their effects.
 const derivedChecks = {
@@ -102,7 +108,7 @@ function expectedProperty(property) {
 }
 
 function assertCompatibleSelectors(args) {
-  const selected = ['--mutants', '--named-mutants', '--generated-mutants'].filter(flag => args.has(flag));
+  const selected = ['--mutants', '--named-mutants', '--generated-mutants', '--repair-controls'].filter(flag => args.has(flag));
   assert.ok(selected.length <= 1, 'cannot combine ' + selected.join(' and '));
 }
 
@@ -121,18 +127,46 @@ function seedFor(name,change) {
 }
 // A property seed needs a changed removal counterfactual. Structural/removal
 // seeds prove the intended absent node, binding or lane directly instead.
+function propertyProofTerms(seed,proof) {
+  if (!proof) return ['phase proof present'];
+  const terms = {
+    'seed id':proof.id === seed.id,
+    'property':proof.property === seed.property,
+    'target':proof.target === (seed.target ?? 'fan'),
+    'stage':proof.stage === (seed.stage ?? 'exposed'),
+    'specified value':proof.specified === seed.value,
+    'engine support':proof.supported === true,
+    'unique marker':proof.markerFound === true,
+    'raw values observed':[proof.actual,proof.requested,proof.withoutSeed].every(value => typeof value === 'string')
+  };
+  if (seed.property === '--anticrep' || seed.property === '--antix') {
+    const consumer = proof.consumer;
+    const opacity = seed.property === '--anticrep';
+    terms['consumer descriptor'] = consumer?.name === (opacity ? 'opacity' : 'center-x') &&
+      consumer.target === 'fan' && consumer.unit === (opacity ? 'number' : 'css-px');
+    terms['finite consumer values'] = !!consumer &&
+      [consumer.actual,consumer.requested,consumer.withoutSeed].every(Number.isFinite);
+    terms['consumer matches requested'] = !!consumer && consumer.actual === consumer.requested;
+    terms['consumer removal changes value'] = !!consumer && consumer.actual !== consumer.withoutSeed;
+  } else {
+    terms['computed value present'] = typeof proof.actual === 'string' && proof.actual !== '';
+    terms['computed value matches requested'] = proof.actual === proof.requested;
+    terms['removal changes computed value'] = proof.actual !== proof.withoutSeed;
+  }
+  return Object.entries(terms).filter(([,passed]) => !passed).map(([name]) => name);
+}
 function realisation(seed,reading,entry) {
   assert.equal(reading?.settled,true,'only a settled sample can establish realisation');
   assert.ok(Array.isArray(reading.mismatches),'realisation requires a measured sample');
   const observations = reading.results ?? [];
-  let witnesses = [];
+  let witnesses = [],attempts;
   if (seed.kind === 'property') {
-    witnesses = observations.flatMap(row => row.realisation ? [{phase:row.phase,...row.realisation}] : [])
-      .filter(proof => proof.id === seed.id && proof.property === seed.property &&
-        proof.target === (seed.target ?? 'fan') && proof.stage === (seed.stage ?? 'exposed') &&
-        proof.specified === seed.value && proof.supported === true && proof.markerFound === true &&
-        typeof proof.actual === 'string' && proof.actual !== '' && proof.actual === proof.requested &&
-        typeof proof.withoutSeed === 'string' && proof.actual !== proof.withoutSeed);
+    attempts = observations.map(row => ({phase:row.phase,proof:row.realisation ?? null,
+      failedTerms:propertyProofTerms(seed,row.realisation)}));
+    witnesses = attempts.filter(row => !row.failedTerms.length).map(row => ({phase:row.phase,...row.proof}));
+  } else if (seed.kind === 'root-language') {
+    witnesses = observations.filter(row => row.calibration?.language?.canonical === seed.value)
+      .map(row => ({phase:row.phase,stage:'hidden',target:'root',language:row.calibration.language}));
   } else if (seed.kind === 'fan-absent' && reading.structure?.fan === 0 ||
       seed.kind === 'fan-outside' && reading.structure?.fan === 1 && reading.structure.nested === 0) {
     witnesses = [{stage:'structure',target:'fan',structure:reading.structure}];
@@ -148,7 +182,7 @@ function realisation(seed,reading,entry) {
       return false;
     });
   }
-  return witnesses.length ? {status:'REALISED',seed,witnesses} : {status:'UNCONSTRUCTED',seed,
+  return witnesses.length ? {status:'REALISED',seed,witnesses,attempts} : {status:'UNCONSTRUCTED',seed,attempts,
     reason:'the intended declaration did not win, or the intended structural change was not observed'};
 }
 function requireIdentity(reading,expected) {
@@ -167,6 +201,11 @@ async function campaign({args,root,scratch,site,entries,generated,measure}) {
       variants.push(...generatedVariants(property,value).map((mutate,index) =>
         ['family-' + property + '-' + (index+1),'both',mutate,expectedProperty(property)]));
     }
+  }
+  if (args.has('--repair-controls')) {
+    const selected = variants.filter(([name]) => repairControlNames.includes(name));
+    assert.equal(selected.length,repairControlNames.length,'every named native repair control is present');
+    variants.splice(0,variants.length,...selected);
   }
   const targets = variants.reduce((count,[,target]) => count + (target === 'both' ? 2 : 1),0);
   assert.ok(targets > 0,'mutation campaign requires a nonempty target population');
@@ -260,4 +299,4 @@ async function equivalenceCampaign({root,scratch,site,entries,generated,measure}
   assert.equal(passed + failed + unmeasured,samples,'equivalence sample totals reconcile');
   return {variants:equivalents.length,targets:equivalents.length * entries.length,samples,passed,failed,unmeasured};
 }
-module.exports = {assertCompatibleSelectors,campaign,equivalenceCampaign,realisation,requireIdentity,controls,expectedProperty};
+module.exports = {assertCompatibleSelectors,campaign,equivalenceCampaign,realisation,requireIdentity,controls,expectedProperty,propertyProofTerms,repairControlNames};

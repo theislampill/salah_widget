@@ -25,7 +25,9 @@ function completeObservation(phase,seed) {
   return {
     phase,mismatches:[],binding:{bound:true,active:true,hideMatched:true,inventory:2},
     realisation:seed ? {id:seed.id,property:seed.property,target:seed.target ?? 'fan',stage:seed.stage ?? 'exposed',
-      specified:seed.value,actual:'changed',requested:'changed',withoutSeed:'baseline',markerFound:true,supported:true} : null,hidden: { box: { x: 0, y: 0, width: 0, height: 0 } },
+      specified:seed.value,actual:'changed',requested:'changed',withoutSeed:'baseline',markerFound:true,supported:true,
+      ...(['--anticrep','--antix'].includes(seed.property) ? {consumer:{name:seed.property === '--anticrep' ? 'opacity' : 'center-x',
+        target:'fan',unit:seed.property === '--anticrep' ? 'number' : 'css-px',actual:1,requested:1,withoutSeed:0}} : {})} : null,hidden: { box: { x: 0, y: 0, width: 0, height: 0 } },
     exposed: { box: { x: -199.54, y: 365.16, width: 560, height: 560 },
       card: { x: 0, y: 0, width: 325, height: 530 }, atmo: { x: 1, y: 1, width: 323, height: 528 } },
     centerX: 79.46, centerY: 644.16, cutoff: 406.57
@@ -96,7 +98,7 @@ function browserDouble({ fan = true, prayer = true, prayerDay = currentDay, docu
   };
 }
 
-function fixture(file, { args = [], browser = browserDouble(), cli = false, property,
+function fixture(file, { args = [], browser = browserDouble(), cli = false, property, stream,
   read = file => file.endsWith('.css') ? sheet : entryBytes } = {}) {
   const filename = require.resolve('./' + file);
   const load = createRequire(filename);
@@ -107,8 +109,9 @@ function fixture(file, { args = [], browser = browserDouble(), cli = false, prop
   const temp = path.join(fixtureRoot, 'r003c-test-fixture');
   const processDouble = { argv: ['', '', ...args], platform: process.platform,
     env: { R003C_FIXTURE_FONT: 'font.ttf', R003C_SCRATCH_ROOT: temp } };
-  function createServer() {
+  function createServer(handler) {
     const server = new EventEmitter();
+    if (handler) server.on('request',handler);
     server.listen = () => {
       effects.listen++;
       server.listening = true;
@@ -120,13 +123,15 @@ function fixture(file, { args = [], browser = browserDouble(), cli = false, prop
   }
   const fsDouble = {
     realpathSync: value => value,
-    existsSync: () => true,
+    existsSync: value => !removed.has(value),
     mkdtempSync: prefix => prefix + 'fixture',
     mkdirSync() {},
-    rmSync() {},
+    rmSync(value) { removed.add(value); },
     writeFileSync() { effects.write++; },
+    createReadStream() { assert.ok(stream,'an IO stream must be supplied for this control');return stream; },
     readFileSync: read
   };
+  const removed = new Set();
   const moduleDouble = { exports: {} };
   const loadDouble = id => {
     if (id === 'node:fs') return fsDouble;
@@ -158,7 +163,7 @@ function fixture(file, { args = [], browser = browserDouble(), cli = false, prop
   };
   loadDouble.main = cli ? moduleDouble : null;
   const context = vm.createContext({
-    require: loadDouble, module: moduleDouble, __dirname, process: processDouble, URL, structuredClone,
+    require: loadDouble, module: moduleDouble, __dirname, process: processDouble, URL, structuredClone,setTimeout,clearTimeout,
     console: { log: line => output.push(line), error: error => errors.push(error.message) }
   });
   const completion = vm.runInContext(fs.readFileSync(filename, 'utf8'), context, { filename });
@@ -652,7 +657,7 @@ test('seed overrides are inserted at the governing fan rule and preserve its bas
     assert.ok(controls.find(row => row[0] === name)[2](original).includes(rule),name + ' leaves a counterfactual baseline');
   }
 });
-test('the full campaign visits all 1188 entry targets when every engine observation is unavailable', async () => {
+test('the full campaign visits all 1192 entry targets when every engine observation is unavailable', async () => {
   const {prepareEntry} = require('./r003c-fan-cascade.cjs'),root = path.join(__dirname,'..');
   const emitted = fs.readFileSync(path.join(root,'real-sky/native-sky.css'),'utf8');
   const inputs = Object.fromEntries(['index.html','offline.html'].map(entry => [entry,
@@ -660,9 +665,9 @@ test('the full campaign visits all 1188 entry targets when every engine observat
   const driver = fixture('r003c-fan-mutants.cjs',{read:file => file.endsWith('.css') ? emitted : inputs[path.basename(file)]});
   const campaign = vm.runInContext('campaign',driver.context);let measured = 0;
   const result = await campaign(campaignOptions('--mutants',() => {measured++;throw new Error('engine unavailable fixture');}));
-  assert.equal(measured,1188);
-  assert.deepEqual({...result},{controls:596,targets:1188,detected:0,survived:0,unmeasured:1188,unconstructed:0});
-  assert.equal(driver.output.length,1188);
+  assert.equal(measured,1192);
+  assert.deepEqual({...result},{controls:598,targets:1192,detected:0,survived:0,unmeasured:1192,unconstructed:0});
+  assert.equal(driver.output.length,1192);
   assert.ok(driver.output.every(line => JSON.parse(line.slice('R003C mutation '.length)).result === 'UNMEASURED'));
 });
 test('the real sampler withholds a clean sample when its parked font fulfillment times out late', {timeout:20000}, async t => {
@@ -710,4 +715,185 @@ test('the real sampler withholds a clean sample when its parked font fulfillment
     assert.deepEqual(domBrowser.observations,['before loader','explicit class']);
     t.diagnostic('real 12000ms protocol deadline; no sample returned; elapsed=' + (Date.now()-started) + 'ms');
   } finally {await browser.close();}
+});
+
+for (const event of ['connect', 'upgrade']) {
+  test('proxy owns a handed-off ' + event + ' socket before refusing it and retains a peer reset', async () => {
+    const driver = fixture('r003c-fan-browser.cjs');
+    const proxy = vm.runInContext('refusingProxy', driver.context)();
+    const socket = new EventEmitter();
+    Object.assign(socket, {localAddress:'127.0.0.1',remoteAddress:'127.0.0.1',localPort:8311,remotePort:49200});
+    let response = '', destroyed = false;
+    socket.end = bytes => {
+      assert.ok(socket.listenerCount('error') > 0, 'detached socket has an error owner before the 403 write');
+      response += bytes;
+    };
+    socket.destroy = () => { destroyed = true; socket.emit('close', true); };
+    proxy.server.emit(event, {method:event === 'connect' ? 'CONNECT' : 'GET',url:'aus5.mozilla.org:443',headers:{}},socket);
+    assert.match(response, /^HTTP\/1\.1 403 Forbidden/);
+    assert.doesNotThrow(() => socket.emit('error',Object.assign(new Error('read ECONNRESET'),{code:'ECONNRESET',syscall:'read'})));
+    assert.equal(destroyed,true);
+    assert.equal(proxy.attempts.length,1);
+    const state = proxy.diagnostics();
+    assert.ok(state.events.some(row => row.event === 'peer-reset-after-refusal' && row.role === 'proxy' && row.method === (event === 'connect' ? 'CONNECT' : 'GET')));
+    assert.ok(state.events.some(row => row.event === 'socket-close'));
+    assert.throws(() => proxy.assertIsolated(),/unrouted attempt/,'a handled reset never erases the forbidden attempt');
+  });
+}
+
+test('unexpected proxy socket errors remain command failures after refusal', () => {
+  const driver = fixture('r003c-fan-browser.cjs');
+  const proxy = vm.runInContext('refusingProxy', driver.context)();
+  const socket = new EventEmitter();
+  socket.end = () => {};
+  socket.destroy = () => socket.emit('close',true);
+  proxy.server.emit('connect',{method:'CONNECT',url:'example.test:443',headers:{}},socket);
+  assert.doesNotThrow(() => socket.emit('error',Object.assign(new Error('write EPIPE'),{code:'EPIPE',syscall:'write'})));
+  assert.throws(() => proxy.assertHealthy(),/EPIPE/);
+  assert.equal(proxy.attempts.length,1);
+});
+
+test('font route has an explicit empty outcome that cannot start the fixture TTF', async () => {
+  const driver = fixture('r003c-fan-browser.cjs');
+  const counts = {font:0};
+  const route = vm.runInContext('routeFor',driver.context)(origin,'index.html',Promise.resolve('empty'),counts);
+  const response = await route('https://fonts.googleapis.com/css2');
+  assert.equal(response.body,'');
+  assert.equal(response.headers['content-type'],'text/css');
+  assert.deepEqual(Array.from(counts.fontDispositions),['empty']);
+});
+
+test('three-phase font route retains the real local fixture stylesheet', async () => {
+  const driver = fixture('r003c-fan-browser.cjs');
+  const counts = {font:0};
+  const route = vm.runInContext('routeFor',driver.context)(origin,'index.html',Promise.resolve('load'),counts);
+  const response = await route('https://fonts.googleapis.com/css2');
+  assert.match(response.body,/@font-face/);
+  assert.match(response.body,/http:\/\/127\.0\.0\.1:8310\/fixture\.ttf/);
+  assert.deepEqual(Array.from(counts.fontDispositions),['load']);
+});
+
+for (const [name,full,fail,expected] of [['two-phase',false,false,'empty'],['three-phase',true,false,'load'],['early failure',true,true,'empty']]) {
+  test('sampler gives its parked font route the ' + name + ' close disposition', async () => {
+    const driver = fixture('r003c-fan-browser.cjs');
+    const browser = browserDouble({observe:fail ? emptyObservation : completeObservation});
+    const makePage = browser.page.bind(browser);
+    const fonts = [];
+    browser.page = async route => {
+      const page = await makePage(async url => {
+        const result = await route(url);
+        if (url.startsWith('https://fonts.googleapis.com/')) fonts.push(result.body);
+        return result;
+      });
+      page.close = async () => { await new Promise(resolve => setImmediate(resolve)); };
+      return page;
+    };
+    const task = vm.runInContext('sample',driver.context)(browser,origin,'index.html',true,full);
+    if (fail) await assert.rejects(task,/B fan box/); else await task;
+    assert.equal(fonts.length,1);
+    if (expected === 'empty') assert.equal(fonts[0],''); else assert.match(fonts[0],/@font-face/);
+  });
+}
+
+test('a normal TCP proxy refusal forwards no bytes and still fails strict isolation', async () => {
+  const net = require('node:net');
+  const {once} = require('node:events');
+  const {refusingProxy,listen} = require('./r003c-fan-browser.cjs');
+  let forwarded = 0;
+  const target = net.createServer(socket => {forwarded++;socket.destroy();});
+  target.listen(0,'127.0.0.1');
+  await once(target,'listening');
+  const proxy = refusingProxy();
+  const address = new URL(await listen(proxy.server));
+  const client = net.connect(Number(address.port),'127.0.0.1');
+  let response = '';
+  client.setEncoding('utf8');client.on('data',bytes => {response += bytes;});
+  try {
+    await once(client,'connect');
+    client.write('CONNECT 127.0.0.1:' + target.address().port + ' HTTP/1.1\r\nHost: local-control\r\n\r\n');
+    await once(client,'close');
+    assert.match(response,/^HTTP\/1\.1 403 Forbidden/);
+    assert.equal(forwarded,0);
+    assert.equal(proxy.attempts.length,1);
+    assert.equal(proxy.attempts[0].method,'CONNECT');
+    assert.ok(proxy.diagnostics().events.some(row => row.event === 'socket-close'));
+    proxy.assertHealthy();
+    assert.throws(() => proxy.assertIsolated(),/unrouted attempt/);
+  } finally {
+    client.destroy();await proxy.close();await new Promise(resolve => target.close(resolve));
+  }
+});
+
+test('network settlement waits for owned socket close after the HTTP server acknowledgement', async () => {
+  const {networkOwner} = require('./r003c-fan-browser.cjs');
+  const server = new EventEmitter();server.listening = true;
+  server.close = callback => {server.listening = false;callback();};
+  const socket = new EventEmitter();socket.destroy = () => {};
+  const owner = networkOwner(server,'site');server.emit('connection',socket);
+  let settled = false;
+  const closing = owner.close().then(() => {settled = true;});
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(settled,false,'server close acknowledgement cannot stand in for socket close');
+  socket.emit('error',Object.assign(new Error('late socket failure'),{code:'EPIPE'}));
+  socket.emit('close',true);
+  await closing;
+  assert.equal(owner.diagnostics().openSockets.length,0);
+  assert.throws(() => owner.assertHealthy(),/late socket failure/);
+});
+
+test('repair-controls visits the four diagnosed seed kinds on both entries without substituting other targets', async () => {
+  const {prepareEntry} = require('./r003c-fan-cascade.cjs'),root = path.join(__dirname,'..');
+  const emitted = fs.readFileSync(path.join(root,'real-sky/native-sky.css'),'utf8');
+  const inputs = Object.fromEntries(['index.html','offline.html'].map(entry => [entry,
+    prepareEntry(entry,fs.readFileSync(path.join(root,entry)),emitted).fixture]));
+  const driver = fixture('r003c-fan-mutants.cjs',{read:file => file.endsWith('.css') ? emitted : inputs[path.basename(file)]});
+  const result = await vm.runInContext('campaign',driver.context)(campaignOptions('--repair-controls',() => {
+    throw new Error('native fixture unavailable');
+  }));
+  assert.deepEqual({...result},{controls:4,targets:8,detected:0,survived:0,unmeasured:8,unconstructed:0});
+  const rows = driver.output.map(line => JSON.parse(line.slice('R003C mutation '.length)));
+  assert.deepEqual([...new Set(rows.map(row => row.name))].sort(),
+    ['card-shadow-removed','family---anticrep-5','family---antix-5','root-language-changed']);
+  assert.ok(rows.every(row => row.result === 'UNMEASURED'));
+});
+
+for (const [name,args,reason] of [
+  ['unscoped duration',['--startup-ms=60000'],/requires --startup-probe/],
+  ['wrong engine',['--startup-probe','--engine=webkit'],/requires --engine=firefox/],
+  ['short hold',['--startup-probe','--engine=firefox','--startup-ms=31000'],/60000/],
+  ['fractional hold',['--startup-probe','--engine=firefox','--startup-ms=60000.5'],/integer/],
+  ['mixed campaign',['--startup-probe','--engine=firefox','--mutants'],/cannot select a campaign/]
+]) {
+  test('startup CLI refuses ' + name + ' before network or launch effects', async () => {
+    const driver = fixture('r003c-fan-browser.cjs',{cli:true,args});
+    await driver.completion;
+    assert.equal(driver.processDouble.exitCode,2);
+    assert.match(driver.errors.join('\n'),reason);
+    assert.deepEqual(driver.effects,{guard:0,listen:0,launch:0,write:0});
+  });
+}
+
+test('a site read error after headers fails through owned cleanup without a second header write', () => {
+  const stream = new EventEmitter();stream.pipe = () => {};stream.destroy = () => {};
+  const driver = fixture('r003c-fan-browser.cjs',{stream});
+  const site = vm.runInContext('createSite',driver.context)('font');
+  const socket = new EventEmitter();socket.destroy = () => socket.emit('close',true);
+  const response = new EventEmitter();let headers = 0,destroyed = false;
+  response.writeHead = () => {assert.equal(headers++,0,'headers cannot be written again');response.headersSent = true;return response;};
+  response.end = () => {};
+  response.destroy = () => {destroyed = true;response.emit('close');};
+  site.server.emit('request',{url:'/real-sky/native-sky.js',method:'GET',headers:{},socket},response);
+  stream.emit('open');
+  assert.doesNotThrow(() => stream.emit('error',new Error('seeded interrupted file read')));
+  assert.equal(destroyed,true);
+  assert.equal(headers,1);
+  assert.throws(() => site.assertHealthy(),/seeded interrupted file read/);
+  assert.doesNotThrow(() => response.emit('error',new Error('seeded response failure')));
+  assert.throws(() => site.assertHealthy(),error => {
+    assert.match(error.message,/site network failed/);
+    assert.equal(error.errors.length,2);
+    assert.match(error.errors[0].message,/seeded interrupted file read/);
+    assert.match(error.errors[1].message,/seeded response failure/);
+    return true;
+  });
 });

@@ -1,7 +1,9 @@
 'use strict';
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const { ancestorElements, assertBoundMaskRules, browserChecks, isolateMaskLane, measuredStyle, observationChecks, requireSheetProvenance } = require('./r003c-fan-observation.cjs');
+const { ancestorElements, assertBoundMaskRules, browserChecks, isolateMaskLane, measuredStyle, observationChecks, requireSheetProvenance,
+  independentReference, applyReferenceCalibration, rootLanguage } = require('./r003c-fan-observation.cjs');
+const { realisation } = require('./r003c-fan-mutants.cjs');
 
 const marker = '--probe';
 const project = (css, lane, accepts = () => true) => isolateMaskLane(css, lane, marker, accepts);
@@ -105,4 +107,121 @@ test('an identical computed-property label retains its own stage and actual targ
     ['hidden', 'fan', 'computed filter'], ['exposed', 'card', 'card width'],
     ['exposed', 'ancestor-1', 'ancestor-1 participating ancestor box']
   ]);
+});
+
+function customProof(property, overrides = {}) {
+  const scalar = property === '--anticrep';
+  return { id:'commented-seed',property,target:'fan',stage:'exposed',specified:scalar ? '1' : '75%',
+    actual:scalar ? '1/**/' : '75%/**/',requested:scalar ? '1' : '75%',withoutSeed:scalar ? '0.64' : '24.6%',
+    supported:true,markerFound:true,markerCount:1,consumer:{name:scalar ? 'opacity' : 'center-x',target:'fan',
+      unit:scalar ? 'number' : 'css-px',actual:scalar ? 1 : 242.25,requested:scalar ? 1 : 242.25,
+      withoutSeed:scalar ? .64 : 79.453125},...overrides };
+}
+function proofReading(...proofs) {
+  return {settled:true,mismatches:[],results:proofs.map((realisation,index) =>
+    ({phase:index ? 'explicit class' : 'before loader',realisation}))};
+}
+for (const property of ['--anticrep','--antix']) for (const entry of ['index.html','offline.html']) {
+  test('comment-wrapped ' + property + ' proof uses its engine consumer on ' + entry, () => {
+    const proof = customProof(property);
+    const seed = {kind:'property',id:proof.id,property,value:proof.specified,target:'fan',stage:'exposed'};
+    const result = realisation(seed,proofReading(proof),entry);
+    assert.equal(result.status,'REALISED');
+    assert.equal(result.witnesses[0].actual,proof.actual,'retain comment-preserving raw tokens');
+    assert.deepEqual(result.witnesses[0].consumer,proof.consumer);
+  });
+}
+
+test('consumer effects cannot bypass source identity, support, marker or removal gates', () => {
+  const initial = customProof('--anticrep');
+  const seed = {kind:'property',id:initial.id,property:initial.property,value:initial.specified};
+  for (const [overrides,term] of [
+    [{markerFound:false},'unique marker'],
+    [{supported:false},'engine support'],
+    [{consumer:{...initial.consumer,actual:.64}},'consumer matches requested'],
+    [{consumer:{...initial.consumer,withoutSeed:1}},'consumer removal changes value'],
+    [{consumer:undefined},'consumer descriptor'],
+    [{consumer:{...initial.consumer,target:'atmo'}},'consumer descriptor'],
+    [{consumer:{...initial.consumer,actual:NaN}},'finite consumer values']
+  ]) {
+    const proof = {...initial,...overrides};
+    const result = realisation(seed,proofReading(proof),'index.html');
+    assert.equal(result.status,'UNCONSTRUCTED',term);
+    assert.ok(result.attempts[0].failedTerms.includes(term),JSON.stringify(result));
+    assert.deepEqual(result.attempts[0].proof,proof,'retain each rejected proof');
+  }
+});
+
+test('all rejected font-phase proofs report their exact failed terms', () => {
+  const proof = customProof('--antix');
+  const seed = {kind:'property',id:proof.id,property:proof.property,value:proof.specified};
+  const first = {...proof,markerFound:false};
+  const second = {...proof,consumer:{...proof.consumer,requested:0}};
+  const result = realisation(seed,proofReading(first,second),'offline.html');
+  assert.equal(result.status,'UNCONSTRUCTED');
+  assert.deepEqual(result.attempts.map(({phase}) => phase),['before loader','explicit class']);
+  assert.ok(result.attempts[0].failedTerms.includes('unique marker'));
+  assert.ok(result.attempts[1].failedTerms.includes('consumer matches requested'));
+  assert.deepEqual(result.attempts[1].proof.consumer,second.consumer);
+});
+
+function referenceDocument({rejectShadow = false} = {}) {
+  const events = [];
+  const declaration = () => {
+    const values = new Map(),priorities = new Map();
+    return {setProperty(name,value,priority) {events.push(['write',name,value,priority]);values.set(name,value);priorities.set(name,priority);},
+      getPropertyValue:name => values.get(name) || '',getPropertyPriority:name => priorities.get(name) || '',
+      get cssText() {return [...values].map(([name,value]) => name+':'+value).join(';');},set cssText(value) {events.push(['cssText',value]);}};
+  };
+  const root = {lang:'',style:declaration()};
+  const probe = {style:declaration()};
+  const child = {documentElement:root,body:{append(element) {assert.equal(element,probe);}},createElement(tag) {
+    assert.equal(tag,'div');return probe;
+  }};
+  const frame = {style:declaration(),setAttribute() {},contentDocument:child,
+    contentWindow:{getComputedStyle(element) {return {getPropertyValue(name) {
+      if (name === '-webkit-locale') return element === root ? root.lang : 'en';
+      if (name.endsWith('box-shadow')) return rejectShadow ? 'none' : 'rgba(0, 0, 0, 0.533) 0px 18px 50px 0px';
+      return '';
+    }};}},remove() {events.push(['remove']);}};
+  const document = {createElement(tag) {assert.equal(tag,'iframe');return frame;},body:{append(element) {
+    assert.equal(element,frame);events.push(['append']);}}};
+  return {document,events,root,probe};
+}
+
+test('independent shadow and language references never reset their declared values with all', () => {
+  const fixture = referenceDocument();
+  const calibration = independentReference(fixture.document,() => fixture.events.push(['unchanged']));
+  assert.equal(calibration.shadow.computed,'rgba(0, 0, 0, 0.533) 0px 18px 50px 0px');
+  assert.equal(calibration.locale.computed,'en');
+  assert.equal(fixture.root.lang,'en');
+  assert.ok(fixture.events.some(([event,name]) => event==='write' && name==='box-shadow'));
+  assert.ok(!fixture.events.some(([event,name]) => event==='write' && name==='all'));
+  assert.equal(fixture.events.at(-1)[0],'remove');
+});
+
+test('an invalid independent shadow reference withholds evidence and always removes its frame', () => {
+  const fixture = referenceDocument({rejectShadow:true});
+  assert.throws(() => independentReference(fixture.document,() => {}),error =>
+    /reference calibration/.test(error.message) && /box-shadow/.test(error.message) && /none/.test(error.message));
+  assert.equal(fixture.events.at(-1)[0],'remove');
+});
+
+test('calibration replaces only its independently measured fields and leaves unknown inputs comparable', () => {
+  const fixture = referenceDocument();
+  const calibration = independentReference(fixture.document,() => {});
+  const original = {'box-shadow':'none','-webkit-locale':'auto',opacity:'1','future-paint-input':'default'};
+  const card = applyReferenceCalibration('card',{...original},calibration);
+  assert.equal(card['box-shadow'],calibration.shadow.computed);
+  assert.equal(card['future-paint-input'],'default');
+  const root = applyReferenceCalibration('root',{...original},calibration);
+  assert.equal(root['-webkit-locale'],'en');
+  assert.equal(root.opacity,'1');
+});
+
+test('the root language contract accepts canonical English spelling and detects another language', () => {
+  assert.equal(rootLanguage('en'),'en');
+  assert.equal(rootLanguage('EN'),'en');
+  assert.equal(rootLanguage('fr'),'fr');
+  assert.equal(rootLanguage('not a language'),null);
 });

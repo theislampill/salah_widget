@@ -33,7 +33,10 @@ async function chromiumFixture(hooks) {
   const output = new EventEmitter();
   output.setEncoding = () => output;
   const child = new EventEmitter();
-  child.stdio = [null, null, null, input, output];
+  const stderr = new EventEmitter();
+  stderr.setEncoding = () => stderr;
+  child.stdio = [null, null, stderr, input, output];
+  child.pid = 43210;
   function exitProcess(code, signal) {
     child.emit('exit', code, signal);
     child.emit('close', code, signal);
@@ -121,6 +124,7 @@ async function chromiumFixture(hooks) {
       for (const callback of deadlines) callback();
       deadlines.clear();
     },
+    stderr: text => stderr.emit('data', text),
     pipeError: error => output.emit('error', error) };
 }
 
@@ -130,7 +134,7 @@ async function playwrightFixture(hooks) {
   const requests = new Map();
   let contexts = 0;
   let disposals = 0;
-  const browserDouble = {
+  const browserDouble = Object.assign(new EventEmitter(), {
     version: () => 'playwright double', async close() {},
     async newContext() {
       contexts++;
@@ -140,20 +144,24 @@ async function playwrightFixture(hooks) {
         async routeWebSocket() {},
         async newPage() {
           await hooks.setup?.();
-          return { evaluate: async () => await hooks.evaluate?.() ?? 'observed' };
+          return { goto: async url => hooks.navigate?.(url),
+            evaluate: async () => await hooks.evaluate?.() ?? 'observed' };
         },
         async close() { disposals++; await hooks.dispose?.(); }
       });
     }
-  };
+  });
   const adapter = loadAdapter('r003c-fan-playwright.cjs', {
     './r003c-fan-lifecycle.cjs': lifecycleDouble(hooks),
-    playwright: { firefox: { launch: async () => browserDouble } }
+    ...(hooks.startup ? { './r003c-firefox-startup.cjs': hooks.startup } : {}),
+    playwright: { firefox: { executablePath: () => '/fixture/firefox',
+      launch: async options => { hooks.launched?.(options); return browserDouble; } } }
   });
-  const browser = await adapter.launch('firefox', proxy);
+  const browser = await adapter.launch('firefox', proxy, {scratch:hooks.scratch,onDiagnostic:hooks.onDiagnostic});
   return { browser, contexts: () => contexts, disposals: () => disposals,
+    disconnect: () => browserDouble.emit('disconnected'),
     start(url) {
-      const request = { url: () => url };
+      const request = { url: () => url, resourceType: () => 'script' };
       requests.set(url, request);
       events.emit('request', request);
       return handler({ request: () => request, continue: async () => {}, abort: async () => {},
@@ -457,4 +465,190 @@ test('an idle Chromium pipe error survives a successful evaluation and prevents 
   await assert.rejects(page.close(), hasCauses('broken pipe'));
   await assert.rejects(fixture.browser.page(() => response), /broken pipe/);
   await assert.rejects(fixture.browser.close(), /broken pipe/);
+});
+
+function typedLifecycle(hooks = {}) {
+  const { pageLifecycle } = require('./r003c-fan-lifecycle.cjs');
+  const state = { disposals: 0, poisoned: [] };
+  const lifecycle = pageLifecycle({ driver: 'typed control', owner: 'context-A',
+    origin: 'http://127.0.0.1:8310', timeoutMs: 25,
+    async dispose() { state.disposals++; await hooks.dispose?.(); },
+    poison(error) { state.poisoned.push(error); }
+  });
+  return { lifecycle, state };
+}
+
+test('an in-origin blob stays provisional until its own context disposal acknowledges cancellation', async () => {
+  const acknowledgement = Promise.withResolvers();
+  const { lifecycle, state } = typedLifecycle({ dispose: () => acknowledgement.promise });
+  lifecycle.requestStarted('blob-1', 'blob:http://127.0.0.1:8310/local-worker',
+    { owner: 'context-A', resourceType: 'script' });
+  let settled = false;
+  const closing = lifecycle.close().then(() => { settled = true; });
+  closing.catch(() => {});
+  try {
+    await turn();
+    assert.equal(state.disposals, 1, 'local blob lifetime is owned by context disposal');
+    assert.equal(settled, false, 'unacknowledged teardown cannot credit the sample');
+  } finally { acknowledgement.resolve(); }
+  await closing;
+  const trace = lifecycle.diagnostics();
+  const acknowledged = trace.events.findIndex(event => event.event === 'disposal-acknowledged');
+  const cancelled = trace.events.findIndex(event => event.event === 'request-cancelled-by-disposal');
+  assert.ok(acknowledged >= 0 && cancelled > acknowledged);
+  assert.equal(trace.events[cancelled].owner, 'context-A');
+  assert.equal(trace.events[cancelled].resourceType, 'script');
+  assert.equal(trace.events[cancelled].networkId, 'blob-1');
+  assert.equal(trace.pendingRequests.length, 0);
+});
+
+test('a late in-origin blob is explicitly cancelled after disposal while late HTTP still needs its terminal event', async () => {
+  const { lifecycle } = typedLifecycle({ dispose() {
+    lifecycle.requestStarted('blob-late', 'blob:http://127.0.0.1:8310/late-worker', { owner:'context-A',resourceType:'script' });
+    lifecycle.requestStarted('http-late', 'http://127.0.0.1:8310/fixture.ttf', { owner:'context-A',resourceType:'font' });
+  } });
+  const closing = lifecycle.close();
+  await assert.rejects(closing, /after disposal: http:\/\/127\.0\.0\.1:8310\/fixture\.ttf/);
+  const trace = lifecycle.diagnostics();
+  assert.ok(trace.events.some(event => event.event === 'request-cancelled-by-disposal' && event.networkId === 'blob-late'));
+  assert.ok(trace.pendingRequests.some(request => request.networkId === 'http-late'));
+  assert.ok(!trace.pendingRequests.some(request => request.networkId === 'blob-late'));
+});
+
+test('a blob loading failure while the context is live remains a sample failure', async () => {
+  const { lifecycle } = typedLifecycle();
+  lifecycle.requestStarted('blob-failed', 'blob:http://127.0.0.1:8310/broken-worker', { owner:'context-A',resourceType:'script' });
+  lifecycle.requestEnded('blob-failed', 'worker source unavailable');
+  await assert.rejects(lifecycle.close(), /worker source unavailable/);
+  const trace = lifecycle.diagnostics();
+  assert.ok(trace.events.some(event => event.event === 'request-failed' && event.networkId === 'blob-failed'));
+  assert.ok(!trace.events.some(event => event.event === 'request-cancelled-by-disposal'));
+});
+
+for (const [name, url, owner] of [
+  ['another origin', 'blob:http://127.0.0.1:9999/worker', 'context-A'],
+  ['another context', 'blob:http://127.0.0.1:8310/worker', 'context-B'],
+  ['an ordinary HTTP response', 'http://127.0.0.1:8310/fixture.ttf', 'context-A']
+]) {
+  test('confirmed disposal does not cancel ' + name, async () => {
+    const { lifecycle, state } = typedLifecycle();
+    lifecycle.requestStarted('unresolved', url, { owner,resourceType:'script' });
+    await assert.rejects(lifecycle.close(), error => {
+      assert.match(error.message, /before disposal/);
+      assert.match(error.message, /after disposal/);
+      assert.ok(error.diagnostics.pendingRequests.some(request => request.networkId === 'unresolved'));
+      return true;
+    });
+    assert.equal(state.disposals, 1);
+    assert.ok(state.poisoned.length > 0);
+  });
+}
+
+test('a missing context-close acknowledgement cannot cancel its pending local blob', async () => {
+  const { lifecycle, state } = typedLifecycle({ dispose: () => new Promise(() => {}) });
+  lifecycle.requestStarted('local', 'blob:http://127.0.0.1:8310/worker', { owner:'context-A',resourceType:'script' });
+  await assert.rejects(lifecycle.close(), error => {
+    assert.match(error.message, /disposing context/);
+    assert.match(error.message, /after disposal/);
+    assert.ok(!error.diagnostics.events.some(event => event.event === 'request-cancelled-by-disposal'));
+    return true;
+  });
+  assert.ok(state.poisoned.length > 0);
+});
+
+for (const [name, makeFixture] of [['Chromium', chromiumFixture], ['Playwright', playwrightFixture]]) {
+  test(name + ' binds blob cancellation and route diagnostics to its admitted navigation and context', async () => {
+    const fixture = await makeFixture({ timeoutMs: 25 });
+    try {
+      const page = await fixture.browser.page(() => true);
+      const navigation = page.goto(proxy + '/index.html');
+      if (fixture.commit) { await turn(); fixture.commit(); }
+      await navigation;
+      fixture.start('blob:' + proxy + '/worker');
+      await turn();
+      await page.close();
+      const trace = page.diagnostics();
+      assert.equal(trace.origin, proxy);
+      assert.ok(trace.owner);
+      assert.equal(trace.pendingRequests.length, 0);
+      const cancellation = trace.events.find(event => event.event === 'request-cancelled-by-disposal');
+      assert.equal(cancellation.owner, trace.owner);
+      assert.equal(cancellation.url, 'blob:' + proxy + '/worker');
+      assert.equal(cancellation.routeOutcome, 'continued');
+      assert.ok(trace.events.some(event => event.event === 'route-continued'));
+    } finally { await fixture.browser.close(); }
+  });
+}
+
+test('Chromium identity retains its selected executable, process, profile and drained stderr tail', async () => {
+  const fixture = await chromiumFixture({});
+  try {
+    fixture.stderr('native service diagnostic\n');
+    assert.equal(fixture.browser.identity.executable, 'test-double');
+    assert.equal(fixture.browser.identity.selectedBy, 'R003C_CHROMIUM');
+    assert.equal(fixture.browser.identity.pid, 43210);
+    assert.equal(fixture.browser.identity.profile, 'profile');
+    assert.match(fixture.browser.identity.stderrTail, /native service diagnostic/);
+  } finally { await fixture.browser.close(); }
+});
+
+test('Firefox startup applies its scratch policy before launch and disposes the effective-readback context', async () => {
+  const events = [];
+  const prepared = { launchOptions:{env:{POLICY:'scratch-only'},firefoxUserPrefs:{update:false}},
+    identity:{policyFile:'/fixture/scratch/policy.json'} };
+  const fixture = await playwrightFixture({ scratch:'/fixture/scratch',
+    startup:{
+      prepareFirefoxStartup(scratch) { assert.equal(scratch,'/fixture/scratch');events.push('prepared');return prepared; },
+      async captureFirefoxReadback(page, selected) {
+        assert.equal(selected, prepared);events.push('readback');
+        await page.goto('about:policies');
+        return {policy:{disableAppUpdate:true},profile:{processId:123,directory:'profile'}};
+      }
+    },
+    launched(options) {
+      assert.equal(options.env.POLICY,'scratch-only');assert.equal(options.firefoxUserPrefs.update,false);
+      events.push('launched');
+    }
+  });
+  try {
+    const result = await fixture.browser.startupReadback();
+    assert.deepEqual(events,['prepared','launched','readback']);
+    assert.equal(result.lifecycle.phase,'settled');
+    assert.equal(fixture.disposals(),1);
+    assert.equal(fixture.browser.identity.executable,'/fixture/firefox');
+    assert.equal(fixture.browser.identity.startupConfiguration.policyFile,prepared.identity.policyFile);
+  } finally { await fixture.browser.close(); }
+});
+
+test('Firefox startup retains both unavailable effective readback and context cleanup failure', async () => {
+  const diagnostics = [];
+  const fixture = await playwrightFixture({ scratch:'/fixture/scratch',
+    startup:{ prepareFirefoxStartup:() => ({launchOptions:{},identity:{}}),
+      async captureFirefoxReadback() {
+        const error=new Error('policy observation unavailable');
+        error.failedTerms=['policy unavailable'];error.firefoxReadback={unmeasured:'Services unavailable'};
+        throw error;
+      }
+    },
+    dispose() { throw new Error('startup context close denied'); },
+    onDiagnostic:diagnostic => diagnostics.push(diagnostic)
+  });
+  try {
+    await assert.rejects(fixture.browser.startupReadback(),hasCauses('policy observation unavailable','startup context close denied'));
+    assert.equal(fixture.disposals(),1);
+    const failed=diagnostics.find(diagnostic=>diagnostic.event==='effective-readback');
+    assert.equal(failed.errors[0].firefoxReadback.unmeasured,'Services unavailable');
+    assert.deepEqual(failed.errors[0].failedTerms,['policy unavailable']);
+    await assert.rejects(fixture.browser.page(() => true),/startup context close denied/);
+  } finally { await fixture.browser.close(); }
+});
+
+test('an idle Playwright browser disconnection remains a command failure after its last context settled', async () => {
+  const fixture = await playwrightFixture({});
+  const page = await fixture.browser.page(() => true);
+  await page.close();
+  fixture.disconnect();
+  await assert.rejects(fixture.browser.page(() => true), /unexpectedly disconnected/);
+  await assert.rejects(fixture.browser.close(), /unexpectedly disconnected/);
+  assert.equal(fixture.contexts(),1);
 });

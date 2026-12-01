@@ -69,6 +69,7 @@
   "tests/r003c-fan-prefilter.test.cjs",
   "tests/r003c-fan-syntax.test.cjs",
   "tests/r003c-fan-transport.test.cjs",
+  "tests/r003c-firefox-startup.test.cjs",
   "tests/r0041-presenter-census.test.cjs",
   "tests/r0041-preview-clear.test.cjs",
   "tests/radar-acquisition-scope.test.cjs",
@@ -1628,6 +1629,11 @@
   }
  ],
  "modules": [
+  {
+   "path": "tests/r003c-firefox-startup.cjs",
+   "reason": "R003C isolated Firefox prelaunch policy and effective browser service/preference readback; used by the native adapter",
+   "owner": "R003C"
+  },
   {
    "path": "tests/r003c-fan-cascade.cjs",
    "reason": "R003C pre-filter establishes bounded entry and stylesheet byte facts and defers presentation to native engines",

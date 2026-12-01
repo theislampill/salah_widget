@@ -89,7 +89,7 @@ function assertBoundMaskRules(live, source) {
 // properties are shorthands for the names it enumerates (e.g. position-x/y).
 function measuredStyle(resolved) {
   const properties = new Set([...resolved, 'display', 'visibility', 'opacity', 'position', 'right', 'bottom',
-    'box-sizing', 'filter', 'mix-blend-mode', 'overflow-x', 'overflow-y', 'writing-mode']);
+    'box-sizing', 'box-shadow', '-webkit-locale', 'filter', 'mix-blend-mode', 'overflow-x', 'overflow-y', 'writing-mode']);
   const groups = {
     background: ['image', 'position', 'size', 'repeat', 'origin', 'clip', 'color', 'attachment'],
     transition: ['property', 'duration', 'delay', 'timing-function', 'behavior'],
@@ -121,7 +121,64 @@ function observationChecks(mismatches, stage) {
   };
 }
 
-function observe({ phase, forced, maskImage, seed, generatedCss }, isolateMaskLane, ancestorElements, requireSheetProvenance, assertBoundMaskRules, measuredStyle, observationChecks) {
+function rootLanguage(authored) {
+  try { return Intl.getCanonicalLocales(authored)[0] ?? null; }
+  catch { return null; }
+}
+
+// A browsing context with no author sheets supplies independent shadow and
+// language references. Neither value is reconstructed through all:revert.
+function independentReference(document, assertUnchanged, language = 'en') {
+  const frame = document.createElement('iframe');
+  const writes = [];
+  frame.setAttribute('aria-hidden','true');
+  frame.style.cssText = 'position:fixed!important;left:-100000px!important;top:0!important;' +
+    'width:325px!important;height:530px!important;border:0!important;visibility:hidden!important;pointer-events:none!important';
+  const record = (stage,element,property,view) => {
+    const row = {stage,property,cssText:element.style.cssText,value:element.style.getPropertyValue(property),
+      priority:element.style.getPropertyPriority(property)};
+    writes.push(row);
+    const computed = view.getComputedStyle(element);
+    row.shadow = computed.getPropertyValue('box-shadow').trim();
+    row.locale = computed.getPropertyValue('-webkit-locale').trim();
+    return row;
+  };
+  try {
+    document.body.append(frame);
+    assertUnchanged();
+    const neutral = frame.contentDocument;
+    const view = frame.contentWindow;
+    if (!neutral?.documentElement || !view) throw new Error('neutral browsing context unavailable');
+    neutral.documentElement.lang = language;
+    const localeRow = record('neutral root language',neutral.documentElement,'-webkit-locale',view);
+    const probe = neutral.createElement('div');
+    neutral.body.append(probe);
+    const specified = '0 18px 50px #0008';
+    probe.style.setProperty('box-shadow',specified,'important');
+    const shadowRow = record('independent box-shadow',probe,'box-shadow',view);
+    if (!shadowRow.value || shadowRow.priority !== 'important' || !shadowRow.shadow || shadowRow.shadow === 'none') {
+      throw new Error('independent box-shadow declaration was not preserved');
+    }
+    assertUnchanged();
+    return {shadow:{specified,declared:shadowRow.value,priority:shadowRow.priority,computed:shadowRow.shadow,
+      webkitComputed:view.getComputedStyle(probe).getPropertyValue('-webkit-box-shadow').trim()},
+      locale:{language,computed:localeRow.locale},writes};
+  } catch (error) {
+    throw new Error('unmeasured reference calibration: ' + error.message + '; writes=' + JSON.stringify(writes),{cause:error});
+  } finally { frame.remove(); }
+}
+
+function applyReferenceCalibration(target, desired, calibration) {
+  if (target === 'card') {
+    desired['box-shadow'] = calibration.shadow.computed;
+    if (Object.hasOwn(desired,'-webkit-box-shadow')) desired['-webkit-box-shadow'] = calibration.shadow.webkitComputed;
+  }
+  if (target === 'root' && Object.hasOwn(desired,'-webkit-locale')) desired['-webkit-locale'] = calibration.locale.computed;
+  return desired;
+}
+
+function observe({ phase, forced, maskImage, seed, generatedCss }, isolateMaskLane, ancestorElements, requireSheetProvenance, assertBoundMaskRules, measuredStyle, observationChecks,
+  independentReference, applyReferenceCalibration, rootLanguage) {
   const html = document.documentElement;
   const atmo = document.querySelector('.c > .atmo');
   const fan = atmo.querySelector('div.anticrep');
@@ -248,19 +305,31 @@ function observe({ phase, forced, maskImage, seed, generatedCss }, isolateMaskLa
     const matches = [element.style, ...sheets().filter(sheet => !font(sheet)).flatMap(sheet =>
       rules(sheet.cssRules).map(rule => rule.style).filter(Boolean))]
       .filter(declaration => declaration.getPropertyValue('--r003c-seed').trim() === id);
-    return exactStyle(element, () => {
+    const consumer = property === '--anticrep' ? {name:'opacity',target:'fan',unit:'number'} :
+      property === '--antix' ? {name:'center-x',target:'fan',unit:'css-px'} : null;
+    const read = () => {
+      const raw = value(element,property);
+      if (!consumer) return {raw};
+      const rectangle = consumer.name === 'center-x' ? box(fan) : null;
+      const used = consumer.name === 'opacity' ? Number(value(fan,'opacity')) :
+        rectangle.x + rectangle.width / 2 - box(atmo).x;
+      return {raw,used};
+    };
+    return exactStyle(fan, () => exactStyle(element, () => {
       if (!property.startsWith('transition')) important(element, 'transition', 'none');
-      const actual = value(element, property);
+      if (consumer) important(fan,'transition','none');
+      const actual = read();
       const supported = CSS.supports(property, specified);
       const requested = exactStyle(element, () => {
         important(element, property, specified);
-        return value(element, property);
+        return read();
       });
       const withoutSeed = matches.length === 1 ? patched(matches[0], declaration => declaration.removeProperty(property),
-        () => value(element, property)) : null;
-      return { id, property, target, stage, specified, actual, requested, supported,
-        markerFound: matches.length === 1, withoutSeed };
-    });
+        read) : null;
+      return { id, property, target, stage, specified, actual:actual.raw,requested:requested.raw,
+        withoutSeed:withoutSeed?.raw ?? null,supported,markerFound:matches.length === 1,markerCount:matches.length,
+        ...(consumer ? {consumer:{...consumer,actual:actual.used,requested:requested.used,withoutSeed:withoutSeed?.used ?? null}} : {}) };
+    }));
   }
   // Mark a generated display declaration and let the browser resolve rule
   // applicability (including @media, @supports, layers and selector lists).
@@ -314,13 +383,43 @@ function observe({ phase, forced, maskImage, seed, generatedCss }, isolateMaskLa
   // These inputs have multiple equivalent computed representations. The A1
   // border box and oriented corner points below measure their composed effect.
   const geometryInput = /^(?:(?:-webkit-)?(?:transform(?:-origin|-box)?|perspective-origin)|translate|rotate|scale|(?:min-|max-)?(?:width|height|inline-size|block-size)|left|top|inset-(?:inline|block)-start)$/;
-  function referenceStyle(element, declarations) {
+  const unchanged = Object.fromEntries(Object.entries(elements).map(([target,element]) =>
+    [target,{style:snapshot(element),box:box(element)}]));
+  const assertUnchanged = () => {
+    for (const [target,element] of Object.entries(elements)) {
+      const actual = {style:snapshot(element),box:box(element)};
+      if (JSON.stringify(actual) !== JSON.stringify(unchanged[target])) {
+        throw new Error('independent reference frame perturbed ' + target);
+      }
+    }
+  };
+  const canonicalLanguage = rootLanguage(html.lang);
+  const calibration = independentReference(document,assertUnchanged,canonicalLanguage === 'en' ? html.lang : 'en');
+  calibration.language = {authored:html.lang,canonical:canonicalLanguage,expected:'en'};
+  calibration.referenceWrites = [];
+  function writeReference(element,name,specified,target,step = name) {
+    important(element,name,specified);
+    if (!['card','root'].includes(target)) return;
+    const row = {target,step,cssText:element.style.cssText,value:element.style.getPropertyValue(name),
+      priority:element.style.getPropertyPriority(name)};
+    calibration.referenceWrites.push(row);
+    row.shadow = value(element,'box-shadow');
+    row.locale = value(element,'-webkit-locale');
+  }
+  calibration.shadow.singleProperty = exactStyle(card, () => {
+    writeReference(card,'box-shadow',calibration.shadow.specified,'card','single-property box-shadow');
+    return value(card,'box-shadow');
+  });
+  if (calibration.shadow.singleProperty !== calibration.shadow.computed) {
+    throw new Error('unmeasured reference calibration: independent and single-property shadow disagree; ' + JSON.stringify(calibration));
+  }
+  function referenceStyle(element, declarations, target = 'fan') {
     return exactStyle(element, () => {
-      important(element, 'all', 'revert');
-      important(element, 'direction', 'revert');
-      important(element, 'unicode-bidi', 'revert');
-      for (const [name, specified] of Object.entries(declarations)) important(element, name, specified);
-      return snapshot(element);
+      writeReference(element, 'all', 'revert', target);
+      writeReference(element, 'direction', 'revert', target);
+      writeReference(element, 'unicode-bidi', 'revert', target);
+      for (const [name, specified] of Object.entries(declarations)) writeReference(element, name, specified, target);
+      return applyReferenceCalibration(target,snapshot(element),calibration);
     });
   }
   function fanStyle(display) {
@@ -437,11 +536,13 @@ function observe({ phase, forced, maskImage, seed, generatedCss }, isolateMaskLa
           declarations.height = actual.height;
         }
       }
-      const desired = referenceStyle(element, declarations);
+      const desired = referenceStyle(element, declarations, target);
+      if (target === 'card') checks.equals(actual['box-shadow'],desired['box-shadow'],'card box-shadow','card');
       for (const name of Object.keys(actual)) {
         // Geometry, composed orientation and viewport intersection are
         // measured with boxes and corner points, independent of syntax.
-        if ((!extra && geometryInput.test(name)) || actual[name] === desired[name]) continue;
+        if ((!extra && geometryInput.test(name)) || actual[name] === desired[name] ||
+            target === 'card' && ['box-shadow','-webkit-box-shadow'].includes(name)) continue;
         unmeasuredInputs.push({ target, name, actual: actual[name], reference: desired[name] });
       }
     }
@@ -470,6 +571,7 @@ function observe({ phase, forced, maskImage, seed, generatedCss }, isolateMaskLa
   if (explicit) html.classList.add('webfonts');
   const restores = [];
   try {
+    checks.equals(calibration.language.canonical,'en','root language','root');
     checks.equals(binding.inventory, offline ? 1 : 2, 'stylesheet inventory', 'document');
     checks.equals(binding.bound, true, 'generated sheet binding', 'document');
     checks.equals(binding.active, true, 'generated sheet active on screen', 'document');
@@ -486,7 +588,7 @@ function observe({ phase, forced, maskImage, seed, generatedCss }, isolateMaskLa
       checks.equals(lanes[lane].present, true, 'authored compatibility lane ' + lane);
       if (lanes[lane].present) checks.equals(lanes[lane].value, desired['mask-image'], 'authored mask lane ' + lane);
     }
-    const result = { phase, hidden, binding, lanes, realisation: realise('hidden'), mismatches, unmeasuredInputs };
+    const result = { phase, hidden, binding, lanes, realisation: realise('hidden'), mismatches, unmeasuredInputs, calibration };
     const hide = hideRules();
     binding.hideMatched = hide.length > 0;
     checks.equals(binding.hideMatched, true, 'active generated hide group', 'document');
@@ -568,6 +670,8 @@ function observe({ phase, forced, maskImage, seed, generatedCss }, isolateMaskLa
       throw new Error('unmeasured presentation inputs: ' + JSON.stringify(unmeasuredInputs.slice(0, 8)));
     }
     return Object.assign(result, { exposed, centerX, centerY, cutoff, realisation });
+  } catch (error) {
+    throw new Error(error.message + '; reference calibration=' + JSON.stringify(calibration),{cause:error});
   } finally {
     for (const restore of restores.reverse()) restore();
     if (explicit) html.classList.remove('webfonts');
@@ -576,8 +680,10 @@ function observe({ phase, forced, maskImage, seed, generatedCss }, isolateMaskLa
 
 // Both protocol adapters serialize a single standalone function. Embed only
 // these checked-in function bodies; sample data is passed as an argument.
-const helpers = [isolateMaskLane, ancestorElements, requireSheetProvenance, assertBoundMaskRules, measuredStyle, observationChecks];
+const helpers = [isolateMaskLane, ancestorElements, requireSheetProvenance, assertBoundMaskRules, measuredStyle, observationChecks,
+  independentReference, applyReferenceCalibration, rootLanguage];
 const browserChecks = Function('return function browserChecks(args) { return (' + observe.toString() +
   ')(args, ' + helpers.map(fn => '(' + fn.toString() + ')').join(', ') + '); }')();
 
-module.exports = { ancestorElements, assertBoundMaskRules, browserChecks, isolateMaskLane, maskImage, measuredStyle, observationChecks, requireSheetProvenance };
+module.exports = { ancestorElements, assertBoundMaskRules, browserChecks, isolateMaskLane, maskImage, measuredStyle, observationChecks, requireSheetProvenance,
+  independentReference, applyReferenceCalibration, rootLanguage };
