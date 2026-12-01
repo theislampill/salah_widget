@@ -41,7 +41,7 @@ window.SalahNativeSkyHost=Object.freeze({
    // first-paint snapshot's; adopting the provider zone is no refined-sky input. Isolated hook fixtures
    // that bind no configuration fall back to their live zone.
    tz:typeof _cacheTz==='string'?_cacheTz:tz,timeScale:TIMESCALE,units,lp:LPOLL,reducedMotion:isMotionReduced(),paused:document.hidden||!!$('.c')?.classList.contains('paused'),
-   camera:{azDeg:cameraNumber('skyAz',180),altDeg:cameraNumber('skyAlt',45),fovYDeg:cameraNumber('skyFov',90),rollDeg:cameraNumber('skyRoll',0)},allowEstimates:q.get('skyEstimates')!=='off',
+   camera:{azDeg:cameraNumber('skyAz',180),altDeg:cameraNumber('skyAlt',45),fovYDeg:cameraNumber('skyFov',90),rollDeg:cameraNumber('skyRoll',0)},allowEstimates:q.get('skyEstimates')!=='off',debugTwilightChroma:q.get('debugTwilightChroma'),
    weather:cw?{src:cw.src??'accepted-native',temp:cw.temp??null,rh:cw.rh??null,vis:cw.vis??null,cloud:cw.cloud??null,code:cw.code??null,wind:cw.wind??null}:null,
    solarAnchor,
    // Numerical/currentness reads must not query layout or publish a lunar
@@ -67,6 +67,14 @@ if(typeof window.qaState==='function'){
   // R0036 I-D2: the non-adopting observation; the adopting production `state` getter is never read here.
   const m=window.SalahMoonRuntime?.observe?.()?.state??null;
   const moonRenderer=m?{backend:m.backend,status:m.status,quality:m.quality,legacyFallback:m.legacyFallback,currentNativeFraction:m.currentNativeFraction,renderedFraction:m.accepted?.scene?.fraction??null,calendarProxyWeight:m.calendarProxyWeight,profile:m.accepted?.profile??null,errors:m.errors}:null;
-  return {...original,realSky,moonRenderer,legacySyntheticStarTelemetry:{active:false,replacement:'realSky; raster diagnostics, not old synthetic DOM arrays'}};
+  // Use the same pure parser as first/preview/refined presentation. Never read
+  // an adopting surface or wait for a frame to disclose an effective override.
+  const flag=typeof q!=='undefined'?q.get('debugTwilightChroma'):null;let cache=original.cache;
+  if(flag!==null){
+   const diagnostic=window.SalahParseTwilightChroma?.(flag)??null,overrides=[...(cache?.overrides??[])],inertOverrides=[...(cache?.inertOverrides??[])];
+   (diagnostic?overrides:inertOverrides).push('debugTwilightChroma');
+   cache={...cache,simulated:overrides.length>0,overrides,inertOverrides,twilightChroma:diagnostic};
+  }
+  return {...original,...(cache!==original.cache?{cache}:{}),realSky,moonRenderer,legacySyntheticStarTelemetry:{active:false,replacement:'realSky; raster diagnostics, not old synthetic DOM arrays'}};
  };
 }

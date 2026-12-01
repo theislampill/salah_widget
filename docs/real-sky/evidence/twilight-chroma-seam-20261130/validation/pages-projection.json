@@ -1,0 +1,79 @@
+{
+  "schema": "twilight-chroma-seam-pages-advisory-v1",
+  "advisory": true,
+  "status": "INCOMPLETE",
+  "sourceCommit": "004339e4741a4478c49dc963489f4ad50f3cf20d",
+  "localBaselineTreeSha": "8f86fb543152de9912ad1c0c92b39ca154dd4b4b",
+  "apiTreeSha": null,
+  "treeSizeAcquisition": {
+    "url": "https://api.github.com/repos/theislampill/salah_widget/git/trees/004339e4741a4478c49dc963489f4ad50f3cf20d?recursive=1",
+    "tool": "github.fetch",
+    "attempts": 1,
+    "result": "TOOL_ERROR",
+    "error": "tool call error: tool call failed for `codex_apps/github.fetch`\n\nCaused by:\n    Transport closed",
+    "complete": false,
+    "truncated": null,
+    "entriesReceived": 0
+  },
+  "reason": "No complete baseline path/blob-size listing was received; no complete Pages payload total or within-bound verdict can be computed. Sparse-checkout disk size is not substituted.",
+  "instrument": {
+    "path": "tools/pages_payload.py",
+    "sha256": "c1946826919dbd0e92dac4db5c7b79166a4889558b44863634e2fedae73a393c",
+    "helpersUsed": [
+      "config_excludes",
+      "jekyll_excluded",
+      "project_listing"
+    ],
+    "scope": "Only local changed-path exclusion/delta accounting; no complete-tree projection."
+  },
+  "configExcludes": [
+    "docs/rlgwo-execution/20261014/R000C/native",
+    "docs/real-sky/evidence",
+    "docs/rlgwo-execution",
+    "docs/state-contracts/evidence",
+    "docs/moon/evidence"
+  ],
+  "configSha256": "e11bdd3d0dbe981f1ae6de2537e4353421dbc2e4b79f051e59242f1d01506a24",
+  "publishedChangedPaths": [
+    {
+      "path": "tests/regression-population.json",
+      "bytes": 66984,
+      "sha256": "850ced5d9d49c44ac8f709e7cd8885de8eae37bd4eec647a8e38e519dc62356b",
+      "excluded": false,
+      "baselinePresent": true,
+      "baselineBytes": 66438,
+      "deltaBytes": 546
+    },
+    {
+      "path": "tools/cp9/measure_twilight_chroma_seam.mjs",
+      "bytes": 15152,
+      "sha256": "00f47c4de15b142c553f8eaedbd3b25620e513dcc30a1836dc03cc8ae7760ca8",
+      "excluded": false,
+      "baselinePresent": false,
+      "baselineBytes": 0,
+      "deltaBytes": 15152
+    }
+  ],
+  "changedPathsProjectionOnly": {
+    "projectedFiles": 2,
+    "projectedBytes": 82136,
+    "removedFiles": 53,
+    "removedBytes": 1407762,
+    "removedPathsNotUnderADirectoryPrefix": [],
+    "protectedPathsRemoved": [],
+    "removedManifestSha256": "8c467997579b73fd5b330a157065b382315fc5c01a46d7a97f5c7ed702c15026"
+  },
+  "knownPublishedSourceByteDelta": 15698,
+  "excludedChangedPaths": 53,
+  "excludedChangedBytes": 1407762,
+  "baselineProjectedBytes": null,
+  "candidateProjectedBytes": null,
+  "boundBytes": 1000000000,
+  "payloadVerdict": "INCOMPLETE",
+  "limitations": [
+    "Git-tree projection would remain advisory even with a complete listing: Markdown rendering/generated Pages files are not modeled.",
+    "No Pages artifact downloaded; no pinned Pages build run; no deployed payload claim.",
+    "This receipt itself lies under docs/real-sky/evidence and is excluded; it is not included in the observed changed-path byte sum."
+  ],
+  "nextAction": "Obtain a complete non-truncated baseline tree-size listing and apply the bound overlay, or run the existing authorized pinned-builder payload measurement when that environment is available."
+}

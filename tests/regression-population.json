@@ -84,6 +84,22 @@
  ],
  "commands": [
   {
+   "name": "twilight-chroma-diagnostic",
+   "argv": ["node", "--test", "--test-reporter=tap", "tests/real-sky/native-twilight-chroma.test.mjs"],
+   "protocol": "auto",
+   "covers": ["tests/real-sky/native-twilight-chroma.test.mjs"],
+   "inputs": [
+    "tests/real-sky/native-twilight-chroma.test.mjs",
+    "tests/fixtures/twilight-chroma-main.json",
+    "real-sky/native-contract.mjs",
+    "real-sky/native-preview.mjs",
+    "real-sky/native-first-paint.mjs",
+    "real-sky/native-host.mjs",
+    "real-sky/native-host-hooks.js",
+    "tools/build_native.py"
+   ]
+  },
+  {
    "name": "r0040-phase1-rain",
    "argv": ["node", "--test-reporter=tap", "tests/r0040-rain-red.cjs", "--phase1"],
    "protocol": "auto",
@@ -1670,6 +1686,19 @@
  ],
  "exclusions": [
   {
+   "path": "tools/cp9/measure_twilight_chroma_seam.mjs",
+   "reason": "Opt-in diagnosis of the pinned twilight chroma discontinuity; emits measurements and causal controls, not a passing product-qualification verdict.",
+   "owner": "twilight-chroma-seam-20261130 draft (proposed R0034 amendment, unfiled)",
+   "recipe": {
+    "argv": [
+     "node",
+     "tools/cp9/measure_twilight_chroma_seam.mjs",
+     "<fresh-output-dir>"
+    ],
+    "protocol": "twilight-chroma-seam-measurement/1 results.json and lossless PNGs; no PASS claim"
+   }
+  },
+  {
    "path": "tests/install-builder.cjs",
    "reason": "spawns Bash against the installer; not headless/effect-free here",
    "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
@@ -2241,6 +2270,54 @@
      "<playwright package>"
     ],
     "protocol": "one JSON line on stdout and <out>/result.json with the isolation verdict, card and Moon-slot PNGs, <out>/<cell>-<engine>-requests.json; exit 0 complete, 1 error, 2 INCOMPLETE, 3 isolation escape, 4 FAIL (docs/state-contracts/R0033.md section 15.5)"
+   }
+  },
+  {
+   "path": "tools/cp9/compare_twilight_chroma_arms.mjs",
+   "reason": "Opt-in compact A/B/C comparison of pinned twilight scenes; retains failed numerical criteria and emits measurements, not a passing product-qualification verdict.",
+   "owner": "twilight-chroma-seam-20261130 draft (proposed R0034 amendment, unfiled)",
+   "recipe": {
+    "argv": [
+     "node",
+     "tools/cp9/compare_twilight_chroma_arms.mjs",
+     "<fresh-output-dir>"
+    ],
+    "protocol": "twilight-chroma-comparison/1; four compact JSON rows and at most ten PNG comparisons; exit 0 means acquisition complete, not product PASS"
+   }
+  },
+  {
+   "path": "tools/cp9/measure_twilight_spectral_fallback.mjs",
+   "reason": "Opt-in bounded spectral-fallback diagnosis with an in-memory endpoint-hold causal control; no copied-core mutation or product qualification verdict.",
+   "owner": "twilight-chroma-seam-20261130 draft (separate scientific-core authority required)",
+   "recipe": {
+    "argv": [
+     "node",
+     "tools/cp9/measure_twilight_spectral_fallback.mjs",
+     "<fresh-output-dir>"
+    ],
+    "protocol": "twilight-spectral-fallback/1 compact signed summaries; exit 0 means measurement completed, not browser or product PASS"
+   }
+  },
+  {
+   "path": "tools/qa/capture_twilight_chroma.cjs",
+   "reason": "Owner-machine Playwright acquisition with real workers/timers and explicit synthetic clock/weather/timetable; not executed here and not a product qualification verdict.",
+   "owner": "twilight-chroma-seam-20261130 draft (proposed R0034 amendment, unfiled)",
+   "recipe": {
+    "argv": [
+     "node",
+     "tools/qa/capture_twilight_chroma.cjs",
+     "--root",
+     "<candidate tree>",
+     "--baseline",
+     "<004339e4 tree>",
+     "--out",
+     "<fresh dir>",
+     "--engines",
+     "chromium,firefox,webkit",
+     "--lanes",
+     "still"
+    ],
+    "protocol": "record.json, raw/card/crop PNGs, video and request ledger; ACQUIRED means acquisition invariants only, not TC or visual PASS; exit 0 all acquired, 2 incomplete, 1 setup error"
    }
   }
  ]

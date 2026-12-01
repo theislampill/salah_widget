@@ -2640,6 +2640,16 @@ Original audit: **new (R0034 sky-physics registry pass)** · Status D / I / V: *
 
 Original audit: **new (R0034 sky-physics registry pass)** · Status D / I / V: **PEX / PEX / PEX** · Historical disposition: *new*
 
+- **Diagnostic-only chroma experiment (2026-12-01; no arm selected).** The fragment
+  `debugTwilightChroma` admits A/C with a finite positive decimal width or B without
+  a width. First paint, preview and refined display share the opt-in solar operator;
+  absent/invalid flags retain the ordinary operator. A valid canonical selection
+  enters native frame identity (ISM-SKY-006) and the pure QA override list
+  (ISM-CFG-011). Zero-solar and `q<=0` samples receive no diagnostic correction.
+  See the [diagnostic contract](docs/real-sky/evidence/twilight-chroma-seam-20261130/DIAGNOSTIC-OVERRIDE.md)
+  and `tests/real-sky/native-twilight-chroma.test.mjs`. This records an experimental
+  surface, not a chosen repair, visual acceptance or a D/I/V status change.
+
 - **Scope and decision.** Which scattering physics, constants and per-scene parameters produce the refined and
   preview sky radiance, and on which sampling lattice. The copied core is generated from `vendor/real-sky`
   (immutable); this entry reads the copy `real-sky/core/src/*` and the native owners.
