@@ -568,7 +568,10 @@ class RunnerMutationTests(unittest.TestCase):
 class RuntimeLaunchPortabilityTests(unittest.TestCase):
     def test_nested_temporary_workspaces_stay_in_initial_receipt_without_path_growth(self):
         with tempfile.TemporaryDirectory(prefix='r28-temp-') as directory:
-            original = runner.command_env(Path(directory) / 'receipt', 'outer', {}, 'unittest')
+            # Start an independent owner even when this control is itself
+            # running under the registered runner's valid temporary root.
+            with patch.dict(os.environ, SALAH_REGRESSION_TEMP_ROOT='', SALAH_REGRESSION_TEMP_TOKEN=''):
+                original = runner.command_env(Path(directory) / 'receipt', 'outer', {}, 'unittest')
             anchor = Path(original['SALAH_REGRESSION_TEMP_ROOT'])
             out = anchor / ('nested-' * 12) / 'receipt'
             with patch.dict(os.environ, original):
