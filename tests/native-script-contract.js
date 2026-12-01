@@ -60,8 +60,10 @@
   // moon-refinement unchanged. Corrections rebind (review of 4a073fb3, host driver): a5f77a22 -> f8950c96 -> e529285a (failure bound) -> f78bcd7a (amplitude 2026-11-30). Awaits review.
   // R0035 2026-12-01: optional source-owned measurement spans, disabled by default.
   // Reviewed integration changes are in native-composition, native-preview-host and native-measurement.
+  // R0035 corrected candidate: recovery joins, proposed DC rejection and complete optional source timing.
+  // Native UI and both Moon bodies remain unchanged.
   const SPLIT_PINS=Object.freeze({
-    'first-paint':'b038be103b500b0114a40f0cc8339f99d7c4cf1780cbabd5c456659eb8215acc',
+    'first-paint':'601897a7246f978de08a2c53930041f0cdcecb99ab928021d7c3efda67a39de2',
     'moon-initial':'dcede55ceca5cf562727a6ad024d58192b8ee686cc2a250d4bd855762e2e77ab',
     'moon-refinement':'93afaebdcb06b2d15d7d5381a90f0c976b3e465f70937cc7121045b186691117'
   });
@@ -69,6 +71,18 @@
   // merely fewer surviving script tags. Current generated semantic mutants remain admissible:
   // no current native-body digest is pinned here.
   const RETAINED_INPUTS=Object.freeze({
+    // R0035 corrected candidate; all earlier structural admissions remain intact.
+    'e2a2632384429561eedd875b137aa01f9de7f9383483dc0e7c0f73a127795ffc':Object.freeze({
+      profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'candidate',path:'index.html',
+      parentSha256:'11c1e1ecd95fcad95185968a079ec374e7f0c970c5adef8a3522422e8ad2141f',
+      transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.',
+      layout:'config,first-paint,native,sky,moon-file,moon-host'}),
+    // R0035 repaired candidate; measurement control and earlier structural inputs remain admitted.
+    '8f8e6a9a0b0bb6b403c4a950e0200fe71f07aac66f4568ac95d566ca5bbc77b9':Object.freeze({
+      profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'candidate',path:'index.html',
+      parentSha256:'afd041e9332eef0fd40ea38a3dc21f77aa487c4b2bb3f396042c77d4ec314278',
+      transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.',
+      layout:'config,first-paint,native,sky,moon-file,moon-host'}),
     // R0035 complete measurement control: full scintillation opportunity joins the source census.
     'f45bc22c4160379798f2e818b524a3eff2da6e2f8206a0d18b80fe7000f520f7':Object.freeze({
       profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'candidate',path:'index.html',

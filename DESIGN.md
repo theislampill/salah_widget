@@ -646,16 +646,16 @@ uses milliseconds, so the rounded age alone cannot decide a boundary.
   `.milkyway` are hidden); the paragraphs on families/glints/`@keyframes tw` in older revisions describe that
   retired source block, not the shipped app. In real time positions are held between refined frames; under
   `timeScale` the sky re-projects.
-- **Scintillation (R0035, `real-sky/native-scintillation.mjs`).** A presentation-rate, zero-mean brightness
-  modulation of drawn bright-catalogue stars: every pixel of an 11x11 patch around the star (its rendered
+- **Scintillation (R0035, `real-sky/native-scintillation.mjs`).** A presentation-rate brightness
+  modulation with a proposed bounded DC-rejection filter of drawn bright-catalogue stars: every pixel of an 11x11 patch around the star (its rendered
   point-spread core and halo) is scaled together. No diffraction spikes or glint rays are rendered, so this is
   not the authored CSS glint scintillation of gate I. Both real-sky layers use the same function and star ids; each recomposes only the
   patch pixels through its own exact pipeline, so gain 1 is byte-identical and nothing is ever drawn inside the
   calendar mask. The worker keeps `scintillation:{strength:0}` (CP9-F007) and the copied core is unchanged.
-  Amplitude is a declared surrogate (not measured turbulence): rms = 0.20*tanh(0.08*X^(7/6)/0.20), about 7.6 % at
-  the zenith and saturating just below 20 % near the horizon (hard bound +-30 %), four seeded 0.6-4 Hz modes,
-  achromatic. The constants 8 % / 20 % are an owner visibility licence (2026-11-30): at the earlier 2 % / 10 % the
-  owner could not perceive the effect at native or double size; at 8 % / 20 % they could and judged it natural. Gates: drawn and
+  Amplitude is a declared surrogate (not measured turbulence): the underlying RMS scale is 0.20*tanh(0.08*X^(7/6)/0.20), about 7.6 % at
+  the zenith and saturating just below 20 % near the horizon. Four seeded, phase-wandering 0.6-4 Hz modes are clipped to +-30 %.
+  The proposed final gain uses half the difference of that bounded signal at native UTC and 0.5 seconds earlier. It remains achromatic and bounded; its realized RMS and rhythm change, with spectral zeros at 2, 4, ... Hz. For fixed altitude and uniform 10/20/60 Hz windows, its absolute 60-second factor mean deviation is bounded by 0.0025; the earlier absolute 0.005 assay is retained. Irregular/held presentation is a separate native observation. Owner adoption of this mean definition and fresh visual approval remain pending. The constants 8 % / 20 % are an owner visibility licence (2026-11-30): at the earlier 2 % / 10 % the
+  owner could not perceive the effect at native or double size; at 8 % / 20 % they could and judged it natural. That viewing preceded the proposed filter and does not qualify its changed waveform. Gates: drawn and
   detectable in the displayed frame (>= 2 display codes after cloud, Moon wash, haze and twilight), above the horizon,
   patch clear of the presented Moon disc and of frosted-glass surfaces (prayer rows, header pills, buckle), real-time
   clock (`timeScale` 1), not paused/hidden, settings closed, presentation cadence <= 100 ms, and not OS reduced motion

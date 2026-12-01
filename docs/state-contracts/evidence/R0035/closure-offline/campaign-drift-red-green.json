@@ -1,0 +1,167 @@
+{
+  "reviewFixtureSha256": "943e372433d68d6b63cb854e13b01051ea381bb9f2f930f31087375515ed7021",
+  "old": "ffb87cadc2237174069153e0cb5a0e2870750de844ab458dba88634de5ebbabe",
+  "repaired": "3d12328c8d4ee597d51739a4b594e535248353d28211713dd0d87382feacc82c",
+  "nativeBrowser": false,
+  "fixture": "unchanged HYG1065 sequence, original astrometry/PSF/foreground/producer/RGBA sink, plus captured optical inputs and native-recomposed control bytes",
+  "positions": [
+    {
+      "t": 0,
+      "id": "hyg:1065",
+      "x": 233.17499495104292,
+      "y": 98.16123363900698,
+      "altDeg": 72.02661536685277
+    },
+    {
+      "t": 76000,
+      "id": "hyg:1065",
+      "x": 234.9482530643678,
+      "y": 98.03407365059616,
+      "altDeg": 71.82632144740114
+    }
+  ],
+  "samples": 76,
+  "actualPatchCount": 76,
+  "producerSamples": 69,
+  "frozenJudge": {
+    "verdict": "FAIL",
+    "reason": "no simultaneous 10s/60s same-star rendered patch, stellar residual and overlay deltas"
+  },
+  "repairedJudge": {
+    "verdict": "PASS",
+    "time": 61000,
+    "witnesses": [
+      {
+        "seconds": 10,
+        "startMs": 51000,
+        "endMs": 61000,
+        "id": "hyg:1065",
+        "actualRgbL1": 665,
+        "start": {
+          "frameUtc": 1794625248000,
+          "projected": [
+            234.294330968173,
+            98.08131003212253
+          ],
+          "gainLower": 1.0912533567136389,
+          "gainUpper": 1.092109195067845,
+          "channels": 363
+        },
+        "end": {
+          "frameUtc": 1794625260000,
+          "projected": [
+            234.5744948960779,
+            98.06112137169336
+          ],
+          "gainLower": 1.0086031689079313,
+          "gainUpper": 1.010182993360308,
+          "channels": 363
+        }
+      },
+      {
+        "seconds": 60,
+        "startMs": 1000,
+        "endMs": 61000,
+        "id": "hyg:1065",
+        "actualRgbL1": 988,
+        "start": {
+          "frameUtc": 1794625200000,
+          "projected": [
+            233.17499495104292,
+            98.16123363900698
+          ],
+          "gainLower": 0.9557147126523172,
+          "gainUpper": 0.9570769745628824,
+          "channels": 363
+        },
+        "end": {
+          "frameUtc": 1794625260000,
+          "projected": [
+            234.5744948960779,
+            98.06112137169336
+          ],
+          "gainLower": 1.0086031689079313,
+          "gainUpper": 1.010182993360308,
+          "channels": 363
+        }
+      }
+    ]
+  },
+  "staticActualBytes": {
+    "verdict": "FAIL",
+    "reason": "no simultaneous 10s/60s same-star rendered patch, disjoint measured gain intervals and overlay deltas"
+  },
+  "controls": {
+    "low": {
+      "knownEmitterGain": 0.82,
+      "independentIntervalsContainKnownGain": true,
+      "distinctCapturedApertures": 20,
+      "coordinateOnlyRepair": {
+        "verdict": "PASS",
+        "time": 61000,
+        "witnesses": [
+          {
+            "seconds": 10,
+            "startMs": 51000,
+            "endMs": 61000,
+            "actualRgbL1": 600,
+            "aboveBaseRgbL1": 127
+          },
+          {
+            "seconds": 60,
+            "startMs": 1000,
+            "endMs": 61000,
+            "actualRgbL1": 908,
+            "aboveBaseRgbL1": 161
+          }
+        ]
+      },
+      "repaired": {
+        "verdict": "FAIL",
+        "reason": "no simultaneous 10s/60s same-star rendered patch, disjoint measured gain intervals and overlay deltas"
+      }
+    },
+    "unit": {
+      "knownEmitterGain": 1,
+      "independentIntervalsContainKnownGain": true,
+      "distinctCapturedApertures": 20,
+      "coordinateOnlyRepair": {
+        "verdict": "FAIL",
+        "reason": "no simultaneous 10s/60s same-star rendered patch, stellar residual and overlay deltas"
+      },
+      "repaired": {
+        "verdict": "FAIL",
+        "reason": "no simultaneous 10s/60s same-star rendered patch, disjoint measured gain intervals and overlay deltas"
+      }
+    },
+    "high": {
+      "knownEmitterGain": 1.19,
+      "independentIntervalsContainKnownGain": true,
+      "distinctCapturedApertures": 20,
+      "coordinateOnlyRepair": {
+        "verdict": "PASS",
+        "time": 61000,
+        "witnesses": [
+          {
+            "seconds": 10,
+            "startMs": 51000,
+            "endMs": 61000,
+            "actualRgbL1": 695,
+            "aboveBaseRgbL1": 120
+          },
+          {
+            "seconds": 60,
+            "startMs": 1000,
+            "endMs": 61000,
+            "actualRgbL1": 1061,
+            "aboveBaseRgbL1": 154
+          }
+        ]
+      },
+      "repaired": {
+        "verdict": "FAIL",
+        "reason": "no simultaneous 10s/60s same-star rendered patch, disjoint measured gain intervals and overlay deltas"
+      }
+    }
+  }
+}

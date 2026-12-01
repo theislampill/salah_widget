@@ -1585,6 +1585,70 @@
    "covers": [
     "tests/real-sky/r0035-measurement.test.mjs"
    ]
+  },
+  {
+   "name": "real-sky-r0035-joined-host",
+   "argv": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "tests/real-sky/r0035-joined-host.test.mjs"
+   ],
+   "protocol": "auto",
+   "inputs": [
+    "tests/real-sky/r0035-joined-host.test.mjs"
+   ],
+   "covers": [
+    "tests/real-sky/r0035-joined-host.test.mjs"
+   ]
+  },
+  {
+   "name": "real-sky-r0035-mean",
+   "argv": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "tests/real-sky/r0035-mean.test.mjs"
+   ],
+   "protocol": "auto",
+   "inputs": [
+    "tests/real-sky/r0035-mean.test.mjs"
+   ],
+   "covers": [
+    "tests/real-sky/r0035-mean.test.mjs"
+   ]
+  },
+  {
+   "name": "r0035-baseline-red",
+   "argv": [
+    "node",
+    "tools/qa/r0035_baseline_red.cjs",
+    "--self-test"
+   ],
+   "protocol": "case-lines",
+   "inputs": [
+    "tools/qa/r0035_baseline_red.cjs"
+   ],
+   "covers": [
+    "tools/qa/r0035_baseline_red.cjs"
+   ],
+   "expectedCases": 1
+  },
+  {
+   "name": "r0035-closure-campaign-controller",
+   "argv": [
+    "node",
+    "tools/qa/r0035_closure_campaign.cjs",
+    "--self-test"
+   ],
+   "protocol": "case-lines",
+   "inputs": [
+    "tools/qa/r0035_closure_campaign.cjs"
+   ],
+   "covers": [
+    "tools/qa/r0035_closure_campaign.cjs"
+   ],
+   "expectedCases": 1
   }
  ],
  "modules": [

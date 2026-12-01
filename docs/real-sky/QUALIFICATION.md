@@ -139,6 +139,8 @@ presentation-layer scintillation producer now exists
 worker setting above is unchanged (`strength:0`, CP9-F007) and the copied core is
 unmodified. See `docs/state-contracts/R0035.md`.
 
+Note (2026-12-01, R0035 offline closure candidate): active joined-host controls now cover recovery, handoffs, geometry and visibility. A proposed bounded half-second DC-rejection filter changes the evaluated waveform while retaining worker strength zero and the underlying amplitude settings. Only offline controls have run for this source. The earlier amplitude viewing and native receipts do not qualify these changed pixels, timing or transitions. The owner decision sheet and three-engine campaign remain prerequisites.
+
 The next admissible steps are independent review, exact N002 throughput work and
 remaining N003 acceptance. A supplied Moon-PBR package can be reconciled on this
 branch at the owners listed in INTEGRATION.md; it will invalidate affected lunar,

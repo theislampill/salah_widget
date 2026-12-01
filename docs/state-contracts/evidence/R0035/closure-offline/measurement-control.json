@@ -1,0 +1,88 @@
+{
+  "schema": "r0035-measurement-control/1",
+  "commit": "bd2e59d14679c56f5c90bdb40d17eda6594ec5e5",
+  "tree": "ed997ce89520ed41a80fbaca274fa14c1b26bc70",
+  "parent": "7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3",
+  "parentTree": "0711612e688be52c9670e7d0de9c9edfc967df96",
+  "meaning": "Main plus optional source-owned measurement only; not an untouched visual baseline.",
+  "instrumentationEnabledByDefault": false,
+  "files": {
+    "GENERATED.json": {
+      "sha256": "d0e0e8ed9c124df15594504610be3ed80dca9bd2e2467df51908c5f69b31964e",
+      "bytes": 16650
+    },
+    "index.html": {
+      "sha256": "c3b52db37b7f4284cd5b87b8c7c1f118caed7b9f1fff532a76eecdd0464362e4",
+      "bytes": 1742357
+    },
+    "offline.html": {
+      "sha256": "bf1cd23390b97bb6ef1966c4423c16f2034468e188b7193e04ee1c1e351d1125",
+      "bytes": 81913219
+    },
+    "real-sky/native-composition.mjs": {
+      "sha256": "e5b2e552570cfa8d19ea08d2a293511782118489faa73ebadaf8147d0ff14d20",
+      "bytes": 14403
+    },
+    "real-sky/native-host.mjs": {
+      "sha256": "ef6f4c4ea240cbd9ce901159b0e1689324883600a7537cdc1c91ee32100246ad",
+      "bytes": 30420
+    },
+    "real-sky/native-measurement.mjs": {
+      "sha256": "5c5a89cd00ba72f8e6ccd0b54024dc0c80b2971b30110e43dabd21dce99e63fc",
+      "bytes": 5567
+    },
+    "real-sky/native-preview-host.mjs": {
+      "sha256": "7b51b1514a413adf88d04fbd8efb1c8dea0a49fa0a4a1e3c803dc6808f9d29e7",
+      "bytes": 21311
+    },
+    "real-sky/native-scintillation.mjs": {
+      "sha256": "de16f1db945d211292e9f485fd37337f255a50e271429b41176749d26aa67587",
+      "bytes": 29296
+    },
+    "real-sky/native-sky.js": {
+      "sha256": "69efaa327c58d3c02a0187bc63bfdec1d71f1dee0f20a0fc9dc876769b578bd9",
+      "bytes": 446301
+    },
+    "tests/native-script-contract.js": {
+      "sha256": "308187435de38bd203b35213bf91edf71fffefab372e1584b8ee3204ad1d87a6",
+      "bytes": 50248
+    },
+    "tests/r0017-transport.cjs": {
+      "sha256": "ada9eb98b24f598c09f433e481531085a099a30e4281a2462bd1edc650950c09",
+      "bytes": 23661
+    },
+    "tests/real-sky/r0035-measurement.test.mjs": {
+      "sha256": "80899d2e9cc475ff819092aa5811824bb4a834a73a0f6e207e55d464ccd908b2",
+      "bytes": 12012
+    },
+    "tests/real-sky/r0035-scintillation.test.mjs": {
+      "sha256": "92e6ff39ca14339a50b5865eac8859cd5263a17bf15c7de7d1e08705b9fc69a6",
+      "bytes": 49346
+    },
+    "tests/regression-population.json": {
+      "sha256": "e80b962d4e510207b818f81317d17221d9d209656ec7390137d5dd3bc74f81fc",
+      "bytes": 68016
+    },
+    "tests/rlgwo-docs-contract.cjs": {
+      "sha256": "df059fa906f68e1880469cda9ca39bbfc76d6325fd49cab99dc4a697e7aa91bd",
+      "bytes": 47585
+    },
+    "tools/build_native.py": {
+      "sha256": "0d65b52afa2f535e675e9a0d57709f5fa11ed8065f53ea1badf9cc81d438862d",
+      "bytes": 12672
+    }
+  },
+  "localQualification": {
+    "registeredFocused": "PASS (46 runner;32 transport;37 accepted Moon balance;71 documentation;72 scintillation;11 measurement)",
+    "builds": "PASS; second build 0 written,117 unchanged,0 removed",
+    "v1": "PASS",
+    "pins": "PASS",
+    "fullControlRun": "NOT RUN on this corrected control; full candidate population remains separate",
+    "nativeBrowser": "NOT RUN"
+  },
+  "supersededControl": {
+    "commit": "8323f615000c66a9be080c77e4ae7ade40afe7e6",
+    "fullRun": "FAIL: stale pins, missing sparse-checkout fixtures and resource SIGKILL; no full PASS claim",
+    "reason": "Missing producer timing coverage found by independent assessment; full driver-run span added symmetrically."
+  }
+}

@@ -3,6 +3,22 @@
 Context for a fresh agent picking up this repo. The durable design/process docs already exist — read those first
 and don't expect this file to repeat them.
 
+## R0035 offline closure candidate (issue 102)
+
+Read the [R0035 contract](docs/state-contracts/R0035.md),
+[offline implementation record](docs/state-contracts/R0035-offline-work.md) and
+[seven proposed owner decisions](docs/state-contracts/R0035-owner-decisions-proposed.md).
+The candidate contains secondary recovery and active preview/refined ownership repairs,
+a proposed bounded DC-rejection waveform with the earlier absolute 0.005 assay restored,
+and optional source-owned measurement. The prior ×4 viewing does not approve the changed waveform.
+Use the [single Windows campaign](docs/state-contracts/R0035-browser-campaign.md) and
+[sequential viewing pack](docs/state-contracts/R0035-viewing-pack.md). Untouched main is the
+visual comparison; a separate exact main-derived instrumentation commit is the timing control.
+The campaign retains unresolved failures across retries and requires captured star-patch changes.
+Missing task attribution remains open. Native observations, owner decisions and visual approval,
+hosted qualification, merge, delivery and final closure records are separate pending duties.
+The certificate and registry text are proposals only; `wholeContractComplete` remains false.
+
 ## R0041 Moon lead direction and presence (issue 143)
 
 Read [the R0041 state contract](docs/state-contracts/R0041.md) before changing the Moon host, its presenter or the
