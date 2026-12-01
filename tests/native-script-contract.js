@@ -71,6 +71,15 @@
   // merely fewer surviving script tags. Current generated semantic mutants remain admissible:
   // no current native-body digest is pinned here.
   const RETAINED_INPUTS=Object.freeze({
+    // R0022 candidate (issue 34): the target record moves outside the accepted Moon material section
+    // (no behaviour change); rebuilt authored source and legacy Moon structural control. Previous pins retained.
+    '49e3050b3ddc1c443d577c1422e259918b4c59e33b013399208e0517bd6a8195':Object.freeze({
+      profile:'current-authored-native',kind:'current-authored-source',commit:'candidate',path:'src/native/index.html',layout:'config,native'}),
+    '8ce7a86e682330c68dff93d3c9d3ce8a04cb647f03c06652260ec3296a1b8348':Object.freeze({
+      profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'candidate',path:'index.html',
+      parentSha256:'6137e14c3e4d75c0c1f858ae148508ffcdc708fa44e9bf700ff362e74cc18a5a',
+      transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.',
+      layout:'config,first-paint,native,sky,moon-file,moon-host'}),
     // R0022 target epoch repair (2026-12-01): reviewed authored inputs; previous pins retained.
     '1e95e858e0ea2917601933d3d6f8ca3d1c0f630f6e5c4fbf1ca00aea5a86465c':Object.freeze({
       profile:'current-authored-native',kind:'current-authored-source',commit:'candidate',path:'src/native/index.html',layout:'config,native'}),

@@ -2163,6 +2163,89 @@ let _pbrFailed=false,_moonFallbackReady=false,_lastCalendarFrac=-1,_lastCalendar
   };
   try{ grab(MOON_ALBEDO,d=>{_mAlb=d;done();}); grab(MOON_NORMAL,d=>{_mNrm=d;done();}); }catch(e){ fail(); }
 })();
+// R0022 target record (kept outside the accepted Moon material section; renderMoon
+// calls only publishPaintedMoonSlot and invalidatePaintedMoonTarget from here).
+// R0022: one presentation authority, transferred from the synchronously committed
+// head. Absence has an epoch too. No consumer or diagnostic changes this record.
+let _paintedMoonTarget=window.SalahFirstPaint?.moonTarget??Object.freeze({epoch:0,identity:null,generation:0,establishedAtUtcMs:null,observedAtUtcMs:null,slot:null,needsWrite:false,reason:"unestablished"});
+// Registration follows the actual rounded SVG centre. Elapsed duration alone
+// cannot identify a reset (1800x playback can advance >2 minutes in one frame).
+// Forward writes continue the same segment; explicit reset/loss/restoration or
+// backwards accepted time starts a new epoch. There is no factor-history state.
+function moonRegistrationPoint(slot,utcMs){
+  const from=slot.from??slot,dx=slot.x-from.x,dy=slot.y-from.y,d=Math.hypot(dx,dy);
+  if(d===0) return {x:slot.x,y:slot.y};
+  const u=Math.min(1,Math.max(0,utcMs-slot.utcMs)/(40000*d)); // .025 logical px per accepted second
+  return {x:from.x+u*dx,y:from.y+u*dy};
+}
+function invalidatePaintedMoonTarget(reason,force=false,needsWrite=false){
+  const prior=_paintedMoonTarget,identity=skySceneIdentity();
+  const changed=force||!!prior.slot||prior.identity!==identity||prior.generation!==_runtimeGeneration;
+  _paintedMoonTarget=Object.freeze({epoch:prior.epoch+(changed?1:0),identity,generation:_runtimeGeneration,
+    establishedAtUtcMs:null,observedAtUtcMs:null,slot:null,needsWrite:needsWrite||prior.needsWrite,reason});
+}
+function publishPaintedMoonSlot(slot,identity,renewal=false){
+  if(!slot||!identity){invalidatePaintedMoonTarget("painted slot absent",false,true);return;}
+  const prior=_paintedMoonTarget,old=prior.identity===identity&&prior.generation===_runtimeGeneration?prior.slot:null;
+  const continuous=!renewal&&!!old&&slot.utcMs>=(prior.observedAtUtcMs??old.utcMs);
+  _paintedMoonTarget=Object.freeze({epoch:prior.epoch+(continuous?0:1),identity,generation:_runtimeGeneration,
+    establishedAtUtcMs:continuous?prior.establishedAtUtcMs:slot.utcMs,observedAtUtcMs:slot.utcMs,needsWrite:false,reason:null,
+    slot:Object.freeze({...slot,from:continuous?moonRegistrationPoint(old,slot.utcMs):null})});
+}
+function paintedMoonTransform(){
+  // Complete grammar of the sole native writer. Decimal/exponent numbers and
+  // SVG comma/space separators are accepted; extra transforms are not ignored.
+  const n="[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?";
+  const match=new RegExp("^\\s*translate\\(\\s*("+n+")(?:\\s*,\\s*|\\s+)("+n+")\\s*\\)\\s*scale\\(\\s*("+n+")\\s*\\)\\s*$").exec($(".moon")?.getAttribute("transform")||"");
+  if(!match)return null;
+  const x=Number(match[1]),y=Number(match[2]),scale=Number(match[3]);
+  return Number.isFinite(x)&&Number.isFinite(y)&&Number.isFinite(scale)&&scale>0?{x,y}:null;
+}
+// R0022 receipt renewal: the painted-slot receipt is valid only for the current scene
+// identity, which includes clock anchors. A same-minute seek keeps the Moon geometry
+// minute-fresh, so nothing repaints it; re-publish the receipt from the SVG transform
+// actually present. A new scene has no valid previous target: the target snaps.
+function renewPaintedMoonSlot(){
+  const identity=skySceneIdentity();
+  const prior=_paintedMoonTarget,actual=paintedMoonTransform();
+  if(!identity||!actual){invalidatePaintedMoonTarget("painted transform unavailable",false,true);return;}
+  if(prior.needsWrite)return; // a failed write must succeed; a leftover transform is not its receipt
+  const n=nowParts();
+  if(moonGeometryObservation({nowMin:n.h*60+n.mi+n.s/60}).fresh!==true)return;
+  const utcMs=simNow();
+  if(prior.identity===identity&&prior.generation===_runtimeGeneration&&prior.slot?.x===actual.x&&prior.slot?.y===actual.y&&utcMs>=(prior.observedAtUtcMs??prior.slot.utcMs)){
+    // Same-machine producer watermark catches a backwards wall correction even
+    // after the last geometry write. Capture/QA never advance this observation.
+    if(utcMs!==prior.observedAtUtcMs)_paintedMoonTarget=Object.freeze({...prior,observedAtUtcMs:utcMs});
+    return;
+  }
+  publishPaintedMoonSlot({...actual,utcMs},identity,true);
+}
+function readPaintedMoonSlot(utcMs,identity){
+  if(!identity) return null;
+  const target=_paintedMoonTarget,slot=target.identity===identity&&target.generation===_runtimeGeneration?target.slot:null;
+  return slot?{x:slot.x,y:slot.y,utcMs:slot.utcMs,registration:moonRegistrationPoint(slot,utcMs)}:null;
+}
+function readPaintedMoonTargetEpoch(){return _paintedMoonTarget.epoch;}
+// Explicit producer entry, never a side effect of capture/QA. Restoration calls
+// it before releasing pause; numerical owners call it before taking a job.
+function preparePaintedMoonTarget(resuming=false){
+  if(!simulationReady()){invalidatePaintedMoonTarget("native scene unavailable");return;}
+  if(document.hidden||document.visibilityState==="hidden"||!resuming&&$(".c")?.classList.contains("paused")){
+    invalidatePaintedMoonTarget("native hidden/paused");return;
+  }
+  let write=false;
+  try{
+    const n=nowParts(),actual=paintedMoonTransform();
+    write=_paintedMoonTarget.needsWrite||!actual||moonGeometryObservation({nowMin:n.h*60+n.mi+n.s/60}).fresh!==true;
+    if(!write)renewPaintedMoonSlot();
+  }catch(error){invalidatePaintedMoonTarget("native geometry preparation failed",false,true);recordRenderFault("moon-geometry",error);return;}
+  // Preparation owns geometry only. The existing resumed/ordinary presenter
+  // requests the Moon once, after prayer publication and the loop restart.
+  if(write)try{renderMoon(true);lastMoonMin=moonSky._min;}
+  // renderMoon owns the geometry commit/failure boundary.
+  catch(error){recordRenderFault("moon-geometry",error);}
+}
 // Only a terminal map error admits this calendar surface. Pending remains unavailable.
 // Reuse the PBR backing buffer, phase direction and limb coverage; keep any decoded albedo.
 // Without albedo this is a plain procedural phase disc, not claimed lunar terrain or moonlight.
@@ -2282,87 +2365,6 @@ function moonNow(){
 }
 function phaseEmoji(p){ return ["🌑","🌒","🌓","🌔","🌕","🌖","🌗","🌘"][Math.round(((p||0)%1)*8)%8]; }  // synodic phase (0..1) → 8-step moon emoji
 let moonSky={alt:25,H:0,frac:0.5,up:1};                           // shared cinematic-moon state (read by applyTheme)
-// R0022: one presentation authority, transferred from the synchronously committed
-// head. Absence has an epoch too. No consumer or diagnostic changes this record.
-let _paintedMoonTarget=window.SalahFirstPaint?.moonTarget??Object.freeze({epoch:0,identity:null,generation:0,establishedAtUtcMs:null,observedAtUtcMs:null,slot:null,needsWrite:false,reason:"unestablished"});
-// Registration follows the actual rounded SVG centre. Elapsed duration alone
-// cannot identify a reset (1800x playback can advance >2 minutes in one frame).
-// Forward writes continue the same segment; explicit reset/loss/restoration or
-// backwards accepted time starts a new epoch. There is no factor-history state.
-function moonRegistrationPoint(slot,utcMs){
-  const from=slot.from??slot,dx=slot.x-from.x,dy=slot.y-from.y,d=Math.hypot(dx,dy);
-  if(d===0) return {x:slot.x,y:slot.y};
-  const u=Math.min(1,Math.max(0,utcMs-slot.utcMs)/(40000*d)); // .025 logical px per accepted second
-  return {x:from.x+u*dx,y:from.y+u*dy};
-}
-function invalidatePaintedMoonTarget(reason,force=false,needsWrite=false){
-  const prior=_paintedMoonTarget,identity=skySceneIdentity();
-  const changed=force||!!prior.slot||prior.identity!==identity||prior.generation!==_runtimeGeneration;
-  _paintedMoonTarget=Object.freeze({epoch:prior.epoch+(changed?1:0),identity,generation:_runtimeGeneration,
-    establishedAtUtcMs:null,observedAtUtcMs:null,slot:null,needsWrite:needsWrite||prior.needsWrite,reason});
-}
-function publishPaintedMoonSlot(slot,identity,renewal=false){
-  if(!slot||!identity){invalidatePaintedMoonTarget("painted slot absent",false,true);return;}
-  const prior=_paintedMoonTarget,old=prior.identity===identity&&prior.generation===_runtimeGeneration?prior.slot:null;
-  const continuous=!renewal&&!!old&&slot.utcMs>=(prior.observedAtUtcMs??old.utcMs);
-  _paintedMoonTarget=Object.freeze({epoch:prior.epoch+(continuous?0:1),identity,generation:_runtimeGeneration,
-    establishedAtUtcMs:continuous?prior.establishedAtUtcMs:slot.utcMs,observedAtUtcMs:slot.utcMs,needsWrite:false,reason:null,
-    slot:Object.freeze({...slot,from:continuous?moonRegistrationPoint(old,slot.utcMs):null})});
-}
-function paintedMoonTransform(){
-  // Complete grammar of the sole native writer. Decimal/exponent numbers and
-  // SVG comma/space separators are accepted; extra transforms are not ignored.
-  const n="[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?";
-  const match=new RegExp("^\\s*translate\\(\\s*("+n+")(?:\\s*,\\s*|\\s+)("+n+")\\s*\\)\\s*scale\\(\\s*("+n+")\\s*\\)\\s*$").exec($(".moon")?.getAttribute("transform")||"");
-  if(!match)return null;
-  const x=Number(match[1]),y=Number(match[2]),scale=Number(match[3]);
-  return Number.isFinite(x)&&Number.isFinite(y)&&Number.isFinite(scale)&&scale>0?{x,y}:null;
-}
-// R0022 receipt renewal: the painted-slot receipt is valid only for the current scene
-// identity, which includes clock anchors. A same-minute seek keeps the Moon geometry
-// minute-fresh, so nothing repaints it; re-publish the receipt from the SVG transform
-// actually present. A new scene has no valid previous target: the target snaps.
-function renewPaintedMoonSlot(){
-  const identity=skySceneIdentity();
-  const prior=_paintedMoonTarget,actual=paintedMoonTransform();
-  if(!identity||!actual){invalidatePaintedMoonTarget("painted transform unavailable",false,true);return;}
-  if(prior.needsWrite)return; // a failed write must succeed; a leftover transform is not its receipt
-  const n=nowParts();
-  if(moonGeometryObservation({nowMin:n.h*60+n.mi+n.s/60}).fresh!==true)return;
-  const utcMs=simNow();
-  if(prior.identity===identity&&prior.generation===_runtimeGeneration&&prior.slot?.x===actual.x&&prior.slot?.y===actual.y&&utcMs>=(prior.observedAtUtcMs??prior.slot.utcMs)){
-    // Same-machine producer watermark catches a backwards wall correction even
-    // after the last geometry write. Capture/QA never advance this observation.
-    if(utcMs!==prior.observedAtUtcMs)_paintedMoonTarget=Object.freeze({...prior,observedAtUtcMs:utcMs});
-    return;
-  }
-  publishPaintedMoonSlot({...actual,utcMs},identity,true);
-}
-function readPaintedMoonSlot(utcMs,identity){
-  if(!identity) return null;
-  const target=_paintedMoonTarget,slot=target.identity===identity&&target.generation===_runtimeGeneration?target.slot:null;
-  return slot?{x:slot.x,y:slot.y,utcMs:slot.utcMs,registration:moonRegistrationPoint(slot,utcMs)}:null;
-}
-function readPaintedMoonTargetEpoch(){return _paintedMoonTarget.epoch;}
-// Explicit producer entry, never a side effect of capture/QA. Restoration calls
-// it before releasing pause; numerical owners call it before taking a job.
-function preparePaintedMoonTarget(resuming=false){
-  if(!simulationReady()){invalidatePaintedMoonTarget("native scene unavailable");return;}
-  if(document.hidden||document.visibilityState==="hidden"||!resuming&&$(".c")?.classList.contains("paused")){
-    invalidatePaintedMoonTarget("native hidden/paused");return;
-  }
-  let write=false;
-  try{
-    const n=nowParts(),actual=paintedMoonTransform();
-    write=_paintedMoonTarget.needsWrite||!actual||moonGeometryObservation({nowMin:n.h*60+n.mi+n.s/60}).fresh!==true;
-    if(!write)renewPaintedMoonSlot();
-  }catch(error){invalidatePaintedMoonTarget("native geometry preparation failed",false,true);recordRenderFault("moon-geometry",error);return;}
-  // Preparation owns geometry only. The existing resumed/ordinary presenter
-  // requests the Moon once, after prayer publication and the loop restart.
-  if(write)try{renderMoon(true);lastMoonMin=moonSky._min;}
-  // renderMoon owns the geometry commit/failure boundary.
-  catch(error){recordRenderFault("moon-geometry",error);}
-}
 // Geometry identity belongs to its producer, including direct boot/config/day-adoption callers.
 // Equal local minutes on another date or at another location are not the same production context.
 function moonGeometryIdentity(date){
@@ -2423,17 +2425,15 @@ function renderMoon(geometryOnly=false){
   const date=simDate();
   // The head and ordinary painter share this same native phase, upright sense,
   // approved body size and altitude/hour-angle path. No second ephemeris/clock.
-  geometry=nativeLunarSnapshot(date,lat,lon,SIM);
-  const {frac,waxing,alt,H:Hm,up,x,y,transform,valid}=geometry;
-  gl=$(".mglow");
+  const {frac,waxing,alt,H:Hm,up,x,y,transform}=geometry=nativeLunarSnapshot(date,lat,lon,SIM);
   const g=$(".moon"); if(g) g.setAttribute("transform",transform);
   const slot=g&&nativeLunarSlot(geometry),identity=slot&&skySceneIdentity();
   const mask=$(".moon-mask-geometry"); if(mask) mask.setAttribute("transform",transform);
   const maskDisc=$(".moon-mask-disc"),photo=$(".mphoto");
   if(maskDisc) maskDisc.setAttribute("r",(_MR*(+(photo&&photo.getAttribute("width"))||96)/_MN).toFixed(3));
   const feat=$(".mfeatures"); if(feat) feat.removeAttribute("transform");   // moon is upright (no parallactic rotation); the lit side is baked by renderMoonPBR per waxing/waning
-  if(gl) gl.setAttribute("r",(56+34*frac).toFixed(1));   // geometry only; atmospheric glow permission is consumed from AtmosphereState in paint()
-  const stamp=moonGeometryIdentity(date);
+  gl=$(".mglow"); if(gl) gl.setAttribute("r",(56+34*frac).toFixed(1));   // geometry only; atmospheric glow permission is consumed from AtmosphereState in paint()
+  const stamp=moonGeometryIdentity(date),valid=[alt,Hm,frac,up,x,y].every(Number.isFinite);
   moonSky={alt,H:Hm,frac,waxing,up,sx:x/325,sy:y/530,_min:valid?stamp.minute:null,_epochMin:valid?stamp.epochMinute:null,_context:valid?stamp.context:null};   // sx/sy = card-fraction centre; stamp ONLY this successfully produced finite geometry
   publishPaintedMoonSlot(slot,identity);
   }catch(error){invalidatePaintedMoonTarget("native geometry write failed",false,true);throw error;}
