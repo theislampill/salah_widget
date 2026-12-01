@@ -67,6 +67,16 @@
   // merely fewer surviving script tags. Current generated semantic mutants remain admissible:
   // no current native-body digest is pinned here.
   const RETAINED_INPUTS=Object.freeze({
+    // R003B S2 option B: pixel anchors follow the unchanged rounded body target,
+    // including its existing 2.4 s ease in reduced motion. Exact rebind follows
+    // observed r0017-adapters and r0017-transport failures; older inputs stay.
+    '615587cb72d30d5513e4641a9377faeed349335751102009f6bfff84a582779d':Object.freeze({
+      profile:'current-authored-native',kind:'current-authored-source',commit:'candidate',path:'src/native/index.html',layout:'config,native'}),
+    '1ed86a9f2fd48c8d3ce0dbcf34552785a16c52302ed09d95e602193cf6cdda2e':Object.freeze({
+      profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'candidate',path:'index.html',
+      parentSha256:'ca495c330c6573dc1776e6cbe4bc2bce4eac2d2613a0fbc3aac082ea75d54cec',
+      transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.',
+      layout:'config,first-paint,native,sky,moon-file,moon-host'}),
     // R002F-A2 S1 rebind (issue 96): rebuilt native source and legacy Moon structural control.
     'a9545ee8b9a1d1c71422642c0cef9893047f8c9c7ba6c55fbae71d857278afce':Object.freeze({
       profile:'current-authored-native',kind:'current-authored-source',commit:'candidate',path:'src/native/index.html',layout:'config,native'}),

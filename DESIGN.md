@@ -269,6 +269,13 @@ lighting; its former broad CSS background/veil layers are not painted twice.
   stay on `--sunx`/`--antix`: the **horizon scatter** band (`.scatter`, pools under the sun's azimuth — left at
   dawn, right at dusk) and the anti-solar **Belt of Venus** (`.belt`) / **anticrepuscular** rays. The anticrepuscular
   element is computed and published but hidden by the generated stylesheet (see "Known approximations").
+- **R003B S2 visible-position authority (candidate B):** `--sunvx` and `--sunvy` receive the exact same
+  one-decimal pixel strings as the body's `--sunx2` and `--sunlift`. The anchors use the body's existing
+  `2.4s ease` in the same style publication, including the prepared reduced-motion option (i); their typed
+  initial values also match the unchanged body fallback, `24px,14px`. The existing `fast` and
+  `sky-initializing` scopes snap both. Body motion, light groups, cloud mask, stacking and all optical gates
+  stay as authored. Native interpolation/retargeting qualification and the owner's final reduced-motion
+  choice are pending in [R003B-S2](docs/state-contracts/R003B-S2.md); numerical source models are not browser evidence.
 - **Optical phenomena are condition-gated, never random** (ice-crystal vs water-droplet, low-sun + broken-cloud,
   etc.). See "Known approximations". *Known stylization:* the corner-sun body stays top-left in all states (the
   moon owns top-right and the header owns the centre); at dusk the warm directional glow correctly pools on the

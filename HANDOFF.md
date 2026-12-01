@@ -284,3 +284,8 @@ What changed in the (committed `91d0fc1`) live-motion pass (all verified live in
   try/catch eval) rather than trusting the console tool.
 - Reach for the **Workflow / multi-judge** pattern (sequential preview-driving judges) when verifying visual/
   physics changes, per AGENTS.md — and only commit when explicitly asked.
+
+
+## R003B offline preparation — PROPOSED (2026-12-01)
+
+Refs #125. S1 and S2 are independent unmerged candidates; see `docs/state-contracts/R003B-offline-execution-plan.md`, `R003B-owner-decisions-proposed.md`, `R003B-viewing-pack-proposed.md` and `R003B-closure-records-proposed.md`. Browser observations, Windows qualification, visual decisions, hosted gates and delivery remain separate gates. No artifact-resolution claim or new merge authority is supplied by preparation.
