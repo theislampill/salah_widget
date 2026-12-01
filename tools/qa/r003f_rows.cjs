@@ -1,6 +1,7 @@
 'use strict';
 
 const M = require('./r003f_metrics.cjs');
+const {TR_ALTS} = require('./r003f_scenes.cjs');
 const C = require('./r003f_criteria.cjs');
 const {currentPaint} = require('./r003f_browser.cjs');
 const {hasBlendControl} = require('./r003f_variants.cjs');
@@ -214,7 +215,62 @@ function opacityStop(score) {
   return score?.verdict === 'FAIL' && score.coincidentPeaks > 0 && !score.seeded;
 }
 
+const blendSceneKey = scene => JSON.stringify([scene.f, scene.wax, scene.instant, scene.H, scene.wx]);
+
+function transition(cells, arms, repeats = 1) {
+  const groups = new Map();
+  for (const cell of cells.filter(c => Number.isFinite(c?.scene?.alt))) {
+    const key = blendSceneKey(cell.scene);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(cell);
+  }
+  const result = [];
+  for (const group of groups.values()) {
+    const ordered = group.sort((a, b) => a.scene.alt - b.scene.alt);
+    const {f, wax} = ordered[0].scene;
+    for (const arm of arms) {
+      const byRepeat = Array.from({length: repeats}, (_, repeat) => {
+        const samples = ordered.map(c => {
+          const frame = c.captures?.find(x => x.arm === arm && x.repeat === repeat &&
+            x.settled && x.maskRegistered && x.captureAdmitted !== false);
+          return {alt: c.scene.alt, litL: frame?.db1?.litL ?? frame?.metrics?.litL ?? null,
+            referenceLitL: frame?.db1?.referenceLitL ?? frame?.referenceLitL ?? null,
+            lowerLitL: frame?.db1?.lowerLitL ?? null, db1: frame?.db1?.verdict ?? null, db2: frame?.db2 ?? null,
+            cell: c.id, file: frame?.file ?? null, pixelSha256: frame?.pixelSha256 ?? null};
+        });
+        const admitted = samples.filter(sample => Number.isFinite(sample.litL));
+        const full = TR_ALTS.every(alt => admitted.filter(s => s.alt === alt).length === 1);
+        const steps = admitted.slice(1).map((to, i) => ({from: admitted[i], to, rise: to.litL - admitted[i].litL}));
+        const reversals = steps.filter(step => step.from.alt < step.to.alt && step.rise < 0);
+        const diffs = samples.slice(1).map((s, i) =>
+          Number.isFinite(s.litL) && Number.isFinite(samples[i].litL) ? s.litL - samples[i].litL : null);
+        const minusOne = admitted.find(s => s.alt === -1)?.litL, floorLit = admitted.find(s => s.alt === -2)?.litL;
+        return {repeat, samples, diffs, reversals, stepMinusTwoToMinusOne: minusOne == null || floorLit == null ? null : minusOne - floorLit,
+          monotonic: reversals.length ? 'FAIL' : verdict(full || null)};
+      });
+      const {samples, diffs, stepMinusTwoToMinusOne} = byRepeat[0];
+      const monotonic = byRepeat.some(row => row.monotonic === 'FAIL') ? 'FAIL' :
+        byRepeat.every(row => row.monotonic === 'PASS') ? 'PASS' : 'INCONCLUSIVE';
+      result.push({arm, f, wax, samples, diffs, stepMinusTwoToMinusOne, monotonic, byRepeat});
+    }
+  }
+  return result;
+}
+
+function blackMoon(frame, witness, disc, dark) {
+  const nonzero = (image, region) => region.some(p => {
+    const i = p * 4, rgb = image.data;
+    return rgb[i] || rgb[i + 1] || rgb[i + 2];
+  });
+  const regions = [['disc', disc], ['dark region', dark]].filter(([, pixels]) => pixels.length);
+  const blackRegions = regions.filter(([, pixels]) => !nonzero(frame.img, pixels));
+  const failure = blackRegions.find(([, pixels]) => nonzero(witness.img, pixels));
+  return {verdict: failure ? 'FAIL' : regions.length && !blackRegions.length ? 'PASS' : 'INCONCLUSIVE',
+    region: failure?.[0] ?? null, blackRegions: blackRegions.map(([name]) => name),
+    witnessSha256: witness.sha256, visualReview: 'NOT RUN'};
+}
+
 const cloudStop = score => score?.verdict === 'FAIL' && score.attribution === 'candidate';
 
 module.exports = {verdict, literal, literalControls, skyControlPoints, skyControl, qualify, amended, opacity, light, db2,
-  inv1, invariant, stopFor, lightObservation, opacityStop, cloudStop};
+  inv1, invariant, stopFor, lightObservation, opacityStop, cloudStop, blackMoon, blendSceneKey, transition};

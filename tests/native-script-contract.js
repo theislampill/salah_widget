@@ -94,11 +94,8 @@
       parentSha256:'4c10d3c074c6151c49488065f03f63b3e18e09c71d8e42dfe6e756ef6d211c7e',
       transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.',
       layout:'config,first-paint,native,sky,moon-file,moon-host'}),
-    // R0041 (issue 143) CANDIDATE, same branch: the authored source (SalahMoonHost.capture phase-direction authority
-    // nativeLunarPhaseDirection, outside nativeLunarSnapshot; publish decode handling; moonTruth labels for the phase disc,
-    // slot state and limitation) and the legacy-Moon structural control of its generated index. Their current digests
-    // are the two keys and the parentSha256 below (rebound by tools/qa/r0041/rebind-pins.cjs; no digest is repeated in
-    // this comment). Awaits independent source review. Every entry below remains admitted.
+    // R0041 (issue 143) retained historical identities: the authored phase-disc source and the legacy-Moon
+    // structural control of its generated index. For the current pair, see the R002F-A2 S1 records above.
     '7f9eb1514f8d96097273d1ce9be6607b82ccb0c6df41a5094508dab787401249':Object.freeze({
       profile:'retained-historical-native',kind:'historical-source',commit:'6921eb759be93ff8ae28dd519c0257ded6744ba6',path:'src/native/index.html',layout:'config,native'}),
     'fdaafbab85c94218ef719fb14f17064ffee3e2dea3542d6fcbf59f533adf3782':Object.freeze({

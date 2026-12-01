@@ -12,6 +12,7 @@ const R = require('./r003f_rows.cjs');
 const {decodePng} = require('./r0041/png.cjs');
 const V = require('./r003f_variants.cjs');
 const {motion} = require('./r003f_motion.cjs');
+const {blendSceneKey, transition} = R;
 const measurementSha256 = B.sourceDigest(module);
 const repeatMinimum = {out2: 10, out3: 20};
 
@@ -263,6 +264,10 @@ async function stills(C, site, a, cell, dir) {
         return;
       }
       const scored = {...record, pairedB0: {file: baseline.record.file, pixelSha256: baseline.sha256}};
+      if (c !== baseline && scored.blackMoon?.verdict === 'INCONCLUSIVE' && scored.blackMoon.blackRegions.length) {
+        const comparison = R.blackMoon(c, baseline, disc, mask.dark);
+        if (R.stopFor(comparison)) scored.blackMoon = {...comparison, maskSha256};
+      }
       if (a.plan === 'leg-weather') scored.cloudComparison = {verdict: 'INCONCLUSIVE', pairedB0: baseline.cloud};
       const diff = await outside(c.page, baseline, c, M.dev(baseline.g, a.dpr));
       if (a.style === 'widetext') {
@@ -360,6 +365,10 @@ async function stills(C, site, a, cell, dir) {
         captures.push(record);
         if (R.stopFor(record.inv1)) return stop = result('andon');
         if (registeredFrame) {
+          if (V.candidates.includes(arm) && !control) {
+            record.blackMoon = {...R.blackMoon(c, ref, disc, mask.dark), maskSha256};
+            if (R.stopFor(record.blackMoon)) return stop = result('andon');
+          }
           record.db2 = R.db2(c.state, alt, f, control);
           if (R.stopFor(record.db2)) return stop = result('andon');
           if (a.scoreDb1 && alt > -2 && alt < 4) {
@@ -383,10 +392,12 @@ async function stills(C, site, a, cell, dir) {
           await score(baseline);
           for (const pending of samples.slice(0, -1)) {
             await score(pending);
+            if (R.stopFor(pending.record.blackMoon)) return stop = result('andon');
             if (pendingChange()) break;
           }
         } else if (baseline) {
           await score(frame);
+          if (R.stopFor(record.blackMoon)) return stop = result('andon');
           if (pendingChange()) break;
         }
       }
@@ -487,7 +498,6 @@ function twoProportionP(a, b) {
     t * (0.319381530 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429)))));
 }
 
-const blendSceneKey = scene => JSON.stringify([scene.f, scene.wax, scene.instant, scene.H, scene.wx]);
 const captureFor = (cell, arm, repeat) => cell?.captures?.find(x => x.arm === arm && x.repeat === repeat && x.settled);
 
 function db1Scorer(dir, cells) {
@@ -522,35 +532,6 @@ function db1Scorer(dir, cells) {
   };
 }
 
-function transition(cells, arms, repeats = 1) {
-  const result = [];
-  const sceneKeys = cells.map(cell => blendSceneKey(cell.scene));
-  for (const key of new Set(sceneKeys)) {
-    const ordered = cells.filter((_, i) => sceneKeys[i] === key).sort((a, b) => a.scene.alt - b.scene.alt);
-    const {f, wax} = ordered[0].scene;
-    for (const arm of arms) {
-      const byRepeat = Array.from({length: repeats}, (_, repeat) => {
-        const samples = ordered.map(c => {
-          const frame = captureFor(c, arm, repeat);
-          return {alt: c.scene.alt, litL: frame?.db1?.litL ?? frame?.metrics?.litL ?? null,
-            referenceLitL: frame?.db1?.referenceLitL ?? frame?.referenceLitL ?? null,
-            lowerLitL: frame?.db1?.lowerLitL ?? null, db1: frame?.db1?.verdict ?? null, db2: frame?.db2 ?? null};
-        });
-        const full = S.TR_ALTS.every(alt => samples.some(s => s.alt === alt && s.litL != null));
-        const diffs = samples.slice(1).map((s, i) => s.litL == null || samples[i].litL == null ? null : s.litL - samples[i].litL);
-        const minusOne = samples.find(s => s.alt === -1)?.litL, floorLit = samples.find(s => s.alt === -2)?.litL;
-        return {repeat, samples, diffs, stepMinusTwoToMinusOne: minusOne == null || floorLit == null ? null : minusOne - floorLit,
-          monotonic: full ? R.verdict(diffs.every(v => v >= 0)) : 'INCONCLUSIVE'};
-      });
-      const {samples, diffs, stepMinusTwoToMinusOne} = byRepeat[0];
-      const monotonic = byRepeat.some(row => row.monotonic === 'FAIL') ? 'FAIL' :
-        byRepeat.every(row => row.monotonic === 'PASS') ? 'PASS' : 'INCONCLUSIVE';
-      result.push({arm, f, wax, samples, diffs, stepMinusTwoToMinusOne, monotonic, byRepeat});
-    }
-  }
-  return result;
-}
-
 async function main(argv = process.argv.slice(2)) {
   const a = args(argv);
   if (a.help) {
@@ -583,17 +564,19 @@ async function main(argv = process.argv.slice(2)) {
     if (a.scoreDb1) outData.transition = transition(outData.cells, a.arms, a.repeat);
     const forbidden = row.captures?.find(cap =>
       R.stopFor(cap.inv1) || R.stopFor(cap.inv2) || R.stopFor(cap.db1) || R.stopFor(cap.db2) || R.stopFor(cap.db3) ||
-      R.opacityStop(cap.opacity) || R.cloudStop(cap.cloudComparison));
+      R.stopFor(cap.blackMoon) || R.opacityStop(cap.opacity) || R.cloudStop(cap.cloudComparison));
     if (forbidden) {
       const light = R.stopFor(forbidden.inv1);
       const outside = R.stopFor(forbidden.inv2);
       const blend = (['db1', 'db2', 'db3']).find(name => R.stopFor(forbidden[name]));
       const cloud = R.cloudStop(forbidden.cloudComparison);
+      const black = R.stopFor(forbidden.blackMoon);
       const blendCauses = {db1: 'DB1 lit lightness is outside the registered floor and reference bounds',
         db2: 'DB2 blend weight or consumed light eligibility predicate failed', db3: 'DB3 rise exceeds the matched B0 maximum'};
       const cause = light ? forbidden.inv1.cause : outside ? 'clean-sky pixels differ against stable B0 repeats' : blend ? blendCauses[blend] :
-        cloud ? 'cloud RGBA differs against stable B0 repeats' : 'peak coincides with a hidden-sky peak; stellar attribution unverified';
-      outData.andon = {row: light ? 'F-INV-1' : outside ? 'F-INV-2' : blend ? 'F-DB' : cloud ? 'F-LEG-4' : 'F-INV-3',
+        cloud ? 'cloud RGBA differs against stable B0 repeats' : black ? 'exact black Moon ' + forbidden.blackMoon.region +
+          ' against a registered nonblack witness' : 'peak coincides with a hidden-sky peak; stellar attribution unverified';
+      outData.andon = {row: light ? 'F-INV-1' : outside ? 'F-INV-2' : blend ? 'F-DB' : cloud ? 'F-LEG-4' : black ? 'F-INV-4' : 'F-INV-3',
         cell: id, arm: forbidden.arm, file: forbidden.file,
         pixelSha256: forbidden.pixelSha256, repeat: forbidden.repeat ?? null,
         cause};

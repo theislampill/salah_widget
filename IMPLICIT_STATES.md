@@ -3746,7 +3746,7 @@ Original audit: **new (R0041, issue 143)** · Status D / I / V: **not counted; p
   setup remains in ISM-BLD-007.
 - **Sources.** `tools/qa/r003f_browser.cjs` (`readState`, `settle`, `capture`),
   `tools/qa/r003f_run.cjs` (`sample`, `stills`, `main`),
-  `tools/qa/r003f_rows.cjs` (`db2`, `inv1`, `amended`),
+  `tools/qa/r003f_rows.cjs` (`db2`, `inv1`, `amended`, `blackMoon`, `transition`),
   `tools/qa/r003f_gain.cjs` (`verifySense`),
   `tools/qa/r003f_motion.cjs` (`scoreRun`), `tools/qa/r003f_report.cjs` (`summarize`), and
   [R003F](docs/state-contracts/R003F.md) §2.
@@ -3789,6 +3789,10 @@ Original audit: **new (R0041, issue 143)** · Status D / I / V: **not counted; p
   lies in clean sky in both copies. Only the needed B0 repeat is acquired.
   A stable outside-disc B0 witness makes the failure explicit. Foreground
   differences stay in the F-OUT census pending attribution and any owner E-S decision.
+  The clean-sky callback excludes the time and countdown text hits and the
+  shadow-padded text bounds. A matched REF or B0 with nonzero RGB on an
+  all-zero nominal disc or dark mask supplies a separate Andon predicate.
+  Both-black or otherwise ambiguous cases retain a rendered review requirement.
   F-INV-3 admits the hidden sky only with
   scene and geometry registration, a published unmasked separate detail path
   and observed CSS concealment. The backing path needs a distinct witness.
@@ -3815,7 +3819,10 @@ Original audit: **new (R0041, issue 143)** · Status D / I / V: **not counted; p
   DB3 requires an unbroken onset-to-physical minute sequence and the same
   minutes across arms and motion settings for a pass. A registered consecutive
   candidate pair exceeding the complete, matched B0 maximum proves a failure
-  even with a gap elsewhere in the window. Keep both frame identities.
+  even with a gap elsewhere in the window or a missing candidate endpoint.
+  Keep both frame identities and the matching window. For F-TR-1, an admitted
+  pair establishes a reversal even in a partial strip. Every registered
+  altitude is required for a positive monotonicity verdict within each repeat.
   F-TR-2 also requires DB2,
   a measured rise at light onset and a larger rise when skipping a minute.
   An admitted, applicable DB2 failure survives missing sequence endpoints.
@@ -3826,11 +3833,16 @@ Original audit: **new (R0041, issue 143)** · Status D / I / V: **not counted; p
   measured for a pass. The motion writer compares completed arms with the matched B0
   before opening another arm. A nominal violation becomes a provisional stop
   with its source frame. The reporter admits the named result after isolation
-  finalization and propagates finalized nominal motion and opacity qualification
+  finalization and propagates finalized nominal transition, motion and opacity qualification
   failures to the comparison. A seeded motion result retains its control identity.
   The reporter requires a matched step-blend DB3 failure in each preference
-  before qualifying sensitivity. A surviving seed fails qualification, a
+  from the pinned-main B0-derived CONTROL, with both served entry digests.
+  Other arms retain their measured results. A surviving prescribed seed fails qualification, a
   missing or unusable seed leaves it open.
+  The v3 stills reader checks the expected and obtained ID inventories against
+  the actual cell records before admitting the terminal. Contradictory lists
+  retain their reconciliation findings. Motion and network-only receipts have
+  separate representations.
   A measured F-INV-5 maximum above one device pixel or a full-population mean
   lower bound above 0.25 device px vetoes the row even when other crossings are
   missing. A positive verdict needs all reference rows.

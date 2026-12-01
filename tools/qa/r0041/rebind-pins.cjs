@@ -2,7 +2,7 @@
 // R0041 candidate helper: recompute the source identities that tests/native-script-contract.js and
 // tests/r0017-transport.cjs pin (moon-initial split body, authored native source, legacy-Moon structural control and
 // its parent) from the CURRENT generated index, and rewrite the R0041 candidate entries in place. Only the R0041
-// block (marked "R0041 (issue 143) CANDIDATE, same branch:") and the moon-initial split pin are touched; the script
+// block (marked "R0041 (issue 143)") and the moon-initial split pin are touched when the pair has candidate provenance; the script
 // refuses to write if any other byte would change. (An earlier version matched the first hexadecimal commit anywhere
 // and overwrote accepted R0036/R0033 records; they were restored from main 06b6e93b.)
 // Usage: node tools/qa/r0041/rebind-pins.cjs   (from the repository root)
@@ -16,7 +16,7 @@ const legacy=h(b.replace('</body>','<script>if(location.protocol==="file:")windo
 const parent=h(src),authored=h(fs.readFileSync('src/native/index.html'));
 const NL='\n';
 let c=fs.readFileSync('tests/native-script-contract.js','utf8');
-const MARK='    // R0041 (issue 143) CANDIDATE, same branch:';
+const MARK='    // R0041 (issue 143) ';
 if(c.split(MARK).length!==2)throw Error('expected exactly one R0041 block marker');
 const END="      layout:'config,first-paint,native,sky,moon-file,moon-host'}),"+NL;
 const span=x=>{const s=x.indexOf(MARK),e=x.indexOf(END,s);if(s<0||e<0)throw Error('R0041 block bounds');return [s,e+END.length];};

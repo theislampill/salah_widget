@@ -5,11 +5,11 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const {parseArgs} = require('node:util');
-const {sourceDigest} = require('./r003f_browser.cjs');
+const {sourceDigest, mainComparator, mainStepBlendIdentity} = require('./r003f_browser.cjs');
 const {sha, candidates} = require('./r003f_variants.cjs');
 const {PLANS, physicalCell} = require('./r003f_scenes.cjs');
-const {compareDb3, compareRuns} = require('./r003f_motion.cjs');
-const {stopFor, opacityStop, cloudStop} = require('./r003f_rows.cjs');
+const {compareDb3, compareRuns, db3Violation} = require('./r003f_motion.cjs');
+const {stopFor, opacityStop, cloudStop, transition} = require('./r003f_rows.cjs');
 const measurementSha256 = sourceDigest(module);
 
 const escape = text => String(text).replace(/[&<>"']/g, c => ({
@@ -142,6 +142,23 @@ function qualifyAmended(row, samples, expected) {
   return result;
 }
 
+const cellRecords = data => Array.isArray(data.cells) ? data.cells : [];
+
+function reconcileCells(data, expected, obtained, recorded) {
+  const duplicates = ids => [...new Set(ids.filter((id, i) => ids.indexOf(id) !== i))];
+  const difference = (a, b) => [...new Set(a.filter(id => !b.includes(id)))];
+  const checks = {
+    duplicateExpected: duplicates(expected), duplicateObtained: duplicates(obtained), duplicateRecords: duplicates(recorded),
+    unbackedObtained: difference(obtained, recorded), unlistedRecords: difference(recorded, obtained),
+    unexpectedCells: difference([...obtained, ...recorded], expected),
+    missingAtCompletion: data.disposition === 'completed' ? difference(expected, recorded) : [],
+    invalidIds: [...expected, ...obtained, ...recorded].filter(id => typeof id !== 'string' || !id.trim())
+  };
+  return {valid: Array.isArray(data.cells) && Array.isArray(data.expectedCells) &&
+    Array.isArray(data.obtainedCells) && expected.length > 0 &&
+    Object.values(checks).every(ids => ids.length === 0), ...checks};
+}
+
 function summarize(runs) {
   const rows = new Map();
   const opacityControls = [], controlsByKey = new Map(), invariantFindings = [];
@@ -152,24 +169,33 @@ function summarize(runs) {
   const terminals = runs.map(({data, dir}, run) => {
     assert.ok(['r003f-p1/1', 'r003f-p1/2', 'r003f-p1/3'].includes(data.schema), 'unknown P1 receipt schema');
     assert.equal(data.commit, runs[0].data.commit, 'run subjects differ');
-    const expectedCells = data.expectedCells ?? [];
-    const obtainedCells = data.obtainedCells ?? data.cells.map(c => c.id);
-    const missingCells = expectedCells.filter(id => !obtainedCells.includes(id));
-    const incompleteCells = data.cells.filter(cell => cell.status === 'incomplete').map(cell => cell.id);
+    const cells = cellRecords(data);
+    const recordedCells = cells.map(c => c?.id);
+    const expectedCells = Array.isArray(data.expectedCells) ? data.expectedCells : [];
+    const obtainedCells = Array.isArray(data.obtainedCells) ? data.obtainedCells : recordedCells;
+    const networkOnly = expectedCells.length === 1 && expectedCells[0] === 'network-red';
+    const cellReconciliation = data.schema === 'r003f-p1/3' && !networkOnly && data.plan !== 'tr2' ?
+      reconcileCells(data, expectedCells, obtainedCells, recordedCells) : null;
+    const missingCells = expectedCells.filter(id => !obtainedCells.includes(id) ||
+      cellReconciliation && !recordedCells.includes(id));
+    const incompleteCells = cells.filter(cell => cell?.status === 'incomplete').map(cell => cell.id);
     const usable = data.schema === 'r003f-p1/3' && Boolean(data.indexSha256) &&
       /^[a-f0-9]{64}$/.test(data.measurementSha256) && data.isolationFinalized === true &&
       data.network?.ok === true && data.network.allowedOffLoopback === 0 &&
-      ['completed', 'incomplete', 'andon'].includes(data.disposition);
+      ['completed', 'incomplete', 'andon'].includes(data.disposition) &&
+      !networkOnly && cellReconciliation?.valid !== false;
     const isolationFailed = data.disposition === 'isolation-failed' || data.network?.ok === false || data.network?.allowedOffLoopback > 0;
     return {run, source: dir, plan: data.plan, commit: data.commit, measurementSha256: data.measurementSha256 ?? null,
       disposition: data.disposition ?? 'unrecorded', usable, isolationFailed,
-      expectedCells, obtainedCells, missingCells, incompleteCells, andon: data.andon ?? null, error: data.error ?? null,
-      cleanupErrors: data.cells.flatMap(cell => (cell.cleanupErrors ?? []).map(error => ({cell: cell.id, ...error}))),
+      expectedCells, obtainedCells, missingCells, incompleteCells, cellReconciliation,
+      andon: data.andon ?? null, error: data.error ?? null,
+      cleanupErrors: cells.flatMap(cell => (cell?.cleanupErrors ?? []).map(error => ({cell: cell.id, ...error}))),
       isolationFinalized: data.isolationFinalized === true, finalizationErrors: data.finalizationErrors ?? null};
   });
   for (const [run, {data}] of runs.entries()) {
     const workerOnly = data.control === 'worker-only';
-    for (const cell of data.cells) {
+    for (const cell of cellRecords(data)) {
+      if (!cell || typeof cell !== 'object') continue;
       const rowProtocol = protocol(data, cell.scene);
       const stop = terminals[run].andon;
       const sample = cap => ({...cap, run, id: cell.id, scene: cell.scene, protocol: rowProtocol, reference: cell.reference,
@@ -192,6 +218,7 @@ function summarize(runs) {
           if (score) invariantFindings.push({...provenance, ...score, row: 'F-DB', predicate, stopSignal: Boolean(stopFor(score))});
         }
         if (cap.opacity) invariantFindings.push({...provenance, ...cap.opacity, row: 'F-INV-3', stopSignal: Boolean(opacityStop(cap.opacity))});
+        if (cap.blackMoon) invariantFindings.push({...provenance, ...cap.blackMoon, row: 'F-INV-4', stopSignal: Boolean(stopFor(cap.blackMoon))});
         if (cap.cloudComparison) invariantFindings.push({...provenance, ...cap.cloudComparison, cloud: cap.cloud,
           row: 'F-LEG-4', stopSignal: Boolean(cloudStop(cap.cloudComparison))});
         if (Number.isInteger(cap.repeat)) captures.push(cap);
@@ -206,7 +233,7 @@ function summarize(runs) {
           }
         }
       }
-      if ((data.style !== 'shipped' && data.plan !== 'out2') || (!workerOnly && data.control !== null) ||
+      if (!cell.scene || (data.style !== 'shipped' && data.plan !== 'out2') || (!workerOnly && data.control !== null) ||
           data.gpuRasterDisabled || data.motion) continue;
       if (!captures.length && !['d-all', 'leg-half-full', 'leg-crescent', 'leg-weather', 'owner',
         'physical', 'owner-physical-control', 'tr1', 'db2', 'out2'].includes(data.plan)) continue;
@@ -253,6 +280,13 @@ function summarize(runs) {
       opacityQualification: qualifyOpacity(samples, controlsByKey, opacityAcquisitions, expected), samples};
   });
   const motion = motionComparisons(runs, terminals);
+  const transitions = runs.flatMap(({data}, run) => {
+    if (data.plan !== 'tr1') return [];
+    const {control, engine, dpr, tier, version} = data;
+    return transition(cellRecords(data), data.arms ?? [], data.repeats ?? 2).map(row =>
+      ({...row, run, control, engine, dpr, tier, version, usable: terminals[run].usable}));
+  });
+  const nominalTransitions = transitions.filter(row => row.control === null && row.usable);
   const nominal = compared.filter(row => !row.workerOnly), surfaceControls = compared.filter(row => row.workerOnly);
   const workerByRow = new Map(surfaceControls.map(row => [comparisonKey(row, true), row]));
   for (const row of nominal) {
@@ -263,6 +297,7 @@ function summarize(runs) {
   return {status: invariantFindings.some(f => f.stopSignal && f.evidence === 'ADMISSIBLE') ||
     nominal.some(row => row.surfaceQualification.verdict === 'FAIL' || row.opacityQualification.verdict === 'FAIL') ||
     amended.some(row => row.verdict === 'FAIL') || sensitivity.includes('FAIL') ||
+    nominalTransitions.some(row => row.monotonic === 'FAIL') ||
     motion.some(row => row.control === null && row.verdict === 'FAIL') ? 'FAIL' :
     terminals.some(r => r.isolationFailed) ? 'ISOLATION_FAILED' :
     terminals.some(r => r.disposition !== 'completed' || !r.usable || r.missingCells.length || r.incompleteCells.length) ||
@@ -271,10 +306,11 @@ function summarize(runs) {
       row.opacityQualification.verdict === 'INCONCLUSIVE' || row.opacityQualification.missingScopes.length) ||
     surfaceControls.some(row => row.status === 'INCOMPLETE' || row.surface.verdict === 'INCONCLUSIVE') ||
     amended.some(row => row.verdict === 'INCONCLUSIVE') || sensitivity.includes('INCONCLUSIVE') ||
+    nominalTransitions.some(row => row.monotonic === 'INCONCLUSIVE') ||
     invariantFindings.some(f => f.row === 'F-INV-2' && !f.seeded && f.verdict === 'INCONCLUSIVE') ||
     motion.some(row => row.verdict === 'INCONCLUSIVE') ? 'INCOMPLETE' : 'RECORDED',
     measurementSha256: [...toolDigests][0] ?? null, reporterSha256: measurementSha256,
-    runs: terminals, rows: nominal, invariantFindings, opacityControls, surfaceControls, motion};
+    runs: terminals, rows: nominal, invariantFindings, opacityControls, surfaceControls, transition: transitions, motion};
 }
 
 function comparisonKey(row, workerOnly) {
@@ -368,7 +404,7 @@ function qualifyStepBlend(group, seeds) {
       s.base?.numericComplete);
     const matches = seeds.filter(s => s.usable && s.reducedMotion === reducedMotion &&
       nominal.some(n => JSON.stringify(n.base.minutes) === JSON.stringify(s.base?.minutes)));
-    const controls = matches.map(s => ({run: s.run, arm: s.arm.arm, db3: compareDb3(s.base, s.arm)}));
+    const controls = matches.map(s => ({run: s.run, arm: s.arm.arm, servedSha256: s.arm.sha256, db3: compareDb3(s.base, s.arm)}));
     const verdict = controls.some(s => s.db3 === 'PASS') ? 'FAIL' :
       controls.length && controls.every(s => s.db3 === 'FAIL') ? 'PASS' : 'INCONCLUSIVE';
     return {reducedMotion, verdict, controls};
@@ -388,21 +424,25 @@ function motionComparisons(runs, terminals) {
       const key = JSON.stringify([motionScope(scope), control, arm.arm]);
       if (!groups.has(key)) groups.set(key, {...scope, arm: arm.arm, control, samples: []});
       groups.get(key).samples.push({run, reducedMotion, arm, base: series.find(r => r.arm === 'B0'),
-        usable: terminals[run].usable, seededSession: Boolean(data.control)});
+        usable: terminals[run].usable, seededSession: Boolean(data.control), indexSha256: data.indexSha256,
+        mainRuntime: data.mainRuntime === true && data.mainComparator === mainComparator});
     }
   }
   const seedsByScope = new Map();
   for (const group of groups.values()) {
-    if (group.control !== 'step-blend') continue;
+    if (group.arm !== 'CONTROL' || group.control !== 'step-blend') continue;
+    const identity = mainStepBlendIdentity();
     const key = motionScope(group);
     if (!seedsByScope.has(key)) seedsByScope.set(key, []);
-    seedsByScope.get(key).push(...group.samples);
+    seedsByScope.get(key).push(...group.samples.filter(s => s.mainRuntime && s.indexSha256 === identity.baseline &&
+      s.base?.sha256 === identity.baseline && s.arm.sha256 === identity.seed));
   }
   return [...groups.values()].map(group => {
     const reduced = group.samples.filter(s => s.usable && s.reducedMotion === 'reduce');
     const full = group.samples.filter(s => s.usable && s.reducedMotion === 'no-preference');
     const individual = group.samples.map(s => ({run: s.run, reducedMotion: s.reducedMotion, usable: s.usable,
-      minutes: s.arm.minutes, db2: s.arm.coOnset, db3: compareDb3(s.base, s.arm), pixelOnset: s.arm.pixelOnset,
+      minutes: s.arm.minutes, db2: s.arm.coOnset, db3: compareDb3(s.base, s.arm), db3Violation: db3Violation(s.base, s.arm),
+      servedSha256: s.arm.sha256 ?? null, pixelOnset: s.arm.pixelOnset,
       frameDrop: s.arm.frameDrop, verdict: s.usable ? compareRuns(s.base, s.arm) : 'INCONCLUSIVE'}));
     const pairs = reduced.flatMap(r => full.map(f => {
       const comparable = JSON.stringify(r.arm.minutes) === JSON.stringify(f.arm.minutes);

@@ -14,23 +14,28 @@ const frameIdentity = f => ({minute: f.minute, s: f.s ?? null, sha256: f.sha256 
 
 function scoreRun(frames) {
   const physical = frames.findIndex(f => f.altitude >= 4);
-  let preOnset = physical - 1;
+  const end = physical < 0 ? frames.length : physical + 1;
+  let preOnset = (physical < 0 ? end : physical) - 1;
   while (preOnset >= 0 && !(frames[preOnset].altitude <= -2)) preOnset--;
-  const blend = preOnset >= 0 ? frames.slice(preOnset, physical + 1) : [];
+  const blend = frames.slice(Math.max(0, preOnset), end);
+  const endpoints = {preOnsetMinute: preOnset < 0 ? null : frames[preOnset].minute,
+    physicalMinute: physical < 0 ? null : frames[physical].minute};
   const minutes = blend.map(f => f.minute);
   const steps = blend.slice(1).map((f, i) => ({minute: f.minute, increment: f.minute - blend[i].minute,
     rise: Number.isFinite(f.litL) && Number.isFinite(blend[i].litL) ? f.litL - blend[i].litL : null}));
-  const observedMaximumStep = steps.reduce((maximum, step, i) => {
+  const observedSteps = steps.flatMap((step, i) => {
     const from = blend[i], to = blend[i + 1];
-    if (step.increment !== 1 || !registered(from) || !registered(to) || maximum && step.rise <= maximum.rise) return maximum;
-    return {...step, from: frameIdentity(from), to: frameIdentity(to)};
-  }, null);
-  const numericComplete = blend.length >= 3 && blend.slice(1, -1).some(f => f.altitude > -2 && f.altitude < 4) &&
+    return step.increment === 1 && registered(from) && registered(to) ?
+      [{...step, from: frameIdentity(from), to: frameIdentity(to)}] : [];
+  });
+  const observedMaximumStep = largestStep(observedSteps);
+  const endpointsPresent = preOnset >= 0 && physical >= 0;
+  const numericComplete = endpointsPresent && blend.length >= 3 && blend.slice(1, -1).some(f => f.altitude > -2 && f.altitude < 4) &&
     steps.every(s => s.increment === 1) && blend.every(registered);
   // DB2 is scored per admitted frame. Missing clip endpoints block a positive
   // sequence result but cannot erase an observed violation.
   const coOnset = frames.some(f => f.stable && f.db2?.verdict === 'FAIL') ? 'FAIL' :
-    R.verdict((blend.length > 0 && blend.every(f => f.stable &&
+    R.verdict((endpointsPresent && blend.every(f => f.stable &&
       typeof f.light?.eligible === 'boolean' && f.db2?.verdict === 'PASS')) || null);
   const lightMinute = blend.find((f, i) => i > 0 && f.light?.eligible === true && blend[i - 1].light?.eligible === false)?.minute ?? null;
   const riseMinute = numericComplete ? steps.find(s => s.rise > 0)?.minute ?? null : null;
@@ -39,19 +44,29 @@ function scoreRun(frames) {
   const maximumPerMinute = numericComplete ? observedMaximumStep.rise : null;
   const skippedMinuteControl = numericComplete ? Math.max(...blend.slice(2).map((f, i) => f.litL - blend[i].litL)) : null;
   const frameDrop = {verdict: numericComplete && skippedMinuteControl > maximumPerMinute ? 'PASS' : 'INCONCLUSIVE'};
-  return {minutes, steps, numericComplete, coOnset, pixelOnset, frameDrop,
+  return {minutes, steps, endpoints, numericComplete, coOnset, pixelOnset, frameDrop, observedSteps,
     complete: coOnset !== 'INCONCLUSIVE' && pixelOnset.verdict !== 'INCONCLUSIVE' && frameDrop.verdict === 'PASS',
     maximumPerMinute, observedMaximumStep, skippedMinuteControl};
+}
+
+const largestStep = steps => steps.reduce((max, step) => !max || step.rise > max.rise ? step : max, null);
+
+function db3Violation(base, arm) {
+  if (!base?.numericComplete || !Number.isFinite(base.maximumPerMinute) || !arm?.minutes?.length) return null;
+  const first = base.minutes[0], last = base.minutes.at(-1);
+  const endpoints = arm.endpoints ?? {preOnsetMinute: arm.minutes[0], physicalMinute: arm.minutes.at(-1)};
+  if (endpoints.preOnsetMinute != null && endpoints.preOnsetMinute !== first ||
+      endpoints.physicalMinute != null && endpoints.physicalMinute !== last) return null;
+  const observed = arm.observedSteps ?? (arm.observedMaximumStep ? [arm.observedMaximumStep] : []);
+  return largestStep(observed.filter(step => step.rise > base.maximumPerMinute &&
+    base.minutes.includes(step.from.minute) && base.minutes.includes(step.to.minute)));
 }
 
 function compareDb3(base, arm) {
   if (!base?.numericComplete || !Number.isFinite(base.maximumPerMinute) || !arm?.minutes?.length) return 'INCONCLUSIVE';
   if (JSON.stringify(base.minutes) === JSON.stringify(arm.minutes) && arm.numericComplete &&
       Number.isFinite(arm.maximumPerMinute)) return R.verdict(arm.maximumPerMinute <= base.maximumPerMinute);
-  const step = arm.observedMaximumStep;
-  const comparableWindow = base.minutes[0] === arm.minutes[0] && base.minutes.at(-1) === arm.minutes.at(-1);
-  return comparableWindow && step?.rise > base.maximumPerMinute &&
-    base.minutes.includes(step.from.minute) && base.minutes.includes(step.to.minute) ? 'FAIL' : 'INCONCLUSIVE';
+  return db3Violation(base, arm) ? 'FAIL' : 'INCONCLUSIVE';
 }
 
 function compareRuns(base, arm) {
@@ -65,7 +80,7 @@ function motionResult(result) {
   const {runs} = result, base = runs.find(run => run.arm === 'B0');
   return {...result,
     db3: runs.map(run => ({arm: run.arm, control: run.control, maximumPerMinute: run.maximumPerMinute,
-      observedMaximumStep: run.observedMaximumStep, withinSetting: compareDb3(base, run)})),
+      observedMaximumStep: run.observedMaximumStep, violatingStep: db3Violation(base, run), withinSetting: compareDb3(base, run)})),
     fTr2: runs.map(run => ({arm: run.arm, control: run.control, db2: run.coOnset, pixelOnset: run.pixelOnset, frameDrop: run.frameDrop,
       withinSetting: compareRuns(base, run),
       verdict: compareRuns(base, run) === 'FAIL' ? 'FAIL' : 'INCONCLUSIVE', reason: 'positive qualification requires paired motion preferences'}))};
@@ -165,7 +180,7 @@ async function motion(C, site, a, dir) {
       runs.push(run);
       const base = runs[0];
       if (!control && compareDb3(base, run) === 'FAIL') {
-        const step = run.observedMaximumStep;
+        const step = db3Violation(base, run);
         const file = `${arm}-frame-${String(step.to.s).padStart(3, '0')}.png`;
         return stop = {...motionResult(result), stopped: [{arm, file, pixelSha256: step.to.sha256, captureAdmitted: true,
           db3: {verdict: 'FAIL', baseMaximumPerMinute: base.maximumPerMinute, maximumPerMinute: run.maximumPerMinute,
@@ -178,4 +193,4 @@ async function motion(C, site, a, dir) {
   return motionResult(result);
 }
 
-module.exports = {motion, scoreRun, compareDb3, compareRuns};
+module.exports = {motion, scoreRun, compareDb3, compareRuns, db3Violation};

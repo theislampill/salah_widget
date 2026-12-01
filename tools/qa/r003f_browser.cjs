@@ -65,6 +65,16 @@ function mainRuntime(commit) {
   return identity(commit) === identity(mainComparator);
 }
 
+let stepBlendIdentity;
+function mainStepBlendIdentity() {
+  if (!stepBlendIdentity) {
+    const index = execFileSync('git', ['show', mainComparator + ':index.html'],
+      {cwd: repo, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024});
+    stepBlendIdentity = Object.freeze({baseline: V.sha(index), seed: V.sha(V.overlay(index, 'B0', {control: 'step-blend'}).html)});
+  }
+  return stepBlendIdentity;
+}
+
 async function serve(root) {
   const index = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const variants = new Map();
@@ -486,9 +496,19 @@ async function cleanSkyAllow(page, points) {
       const matrix = el.getScreenCTM();
       return [el, matrix?.inverse(), getComputedStyle(el)];
     });
+    // Text shadow can paint where hit testing only returns the sky. Use
+    // conservative CSS-pixel bounds around the text fragments for both tiers.
+    const range = document.createRange();
+    const prayerPaint = [['.nt', 36], ['.left', 18]].flatMap(([selector, pad]) =>
+      [...card.querySelectorAll(selector)].flatMap(el => {
+        range.selectNodeContents(el);
+        return [...range.getClientRects()].map(rect => ({rect, pad}));
+      }));
     return points.filter(([, dx, dy]) => {
       const x = r.x + dx, y = r.y + dy;
-      if (document.elementsFromPoint(x, y).some(el => el.closest('.h,.times,.bar,.cn,.d,.arc text'))) return false;
+      if (document.elementsFromPoint(x, y).some(el => el.closest('.h,.times,.bar,.cn,.nt,.left,.d,.arc text'))) return false;
+      if (prayerPaint.some(({rect, pad}) => x >= rect.left - pad && x <= rect.right + pad &&
+          y >= rect.top - pad && y <= rect.bottom + pad)) return false;
       return !shape.some(([el, inverse, style]) => {
         if (!inverse || style.visibility !== 'visible' || style.display === 'none') return false;
         const p = new DOMPoint(x, y).matrixTransform(inverse);
@@ -545,6 +565,6 @@ async function closePages(pages, stop) {
   }
 }
 
-module.exports = {archive, mainRuntime, mainComparator, serve, isolation, context, open, settle, ready, readState, currentPaint,
+module.exports = {archive, mainRuntime, mainComparator, mainStepBlendIdentity, serve, isolation, context, open, settle, ready, readState, currentPaint,
   sceneReady, sameScene, profileMode, captureAdmission, geometry, hitTest, skyAllow, cleanSkyAllow, capture,
   checkpoint, save, sourceDigest, zone, closePages};
