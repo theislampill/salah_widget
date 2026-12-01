@@ -69,3 +69,7 @@ The actual Chromium launch failed before page creation because its wrapper targe
 The shared owner SHA-256 is `e4f70bd5935b31ffd56deff017e854b0afcd192f8937090b8140773af61fce0f`. `numerical/results.json` binds the product source and Node version. The declared diagnostic exclusion in `tests/regression-population.json` prevents measurement output from masquerading as a passing regression suite. The retained original focused runner-contract receipt records **PASS**, 46 tests, with the script and manifest unchanged. It is not a final full-tree regression result or the full product regression population.
 
 The draft's registry rows are PROPOSED and have not modified `IMPLICIT_STATES.md`. The original diagnosis commit changed no generated entry or product behaviour. The later opt-in comparison build changes authored display/consumer code and rebuilt entries; copied core, vendor and V1 stay unchanged, and default raster identity is tested. Historical R0034-A1 acceptance concerns a different daylight lattice mismatch and is preserved.
+
+## Completed diagnostic comparisons
+
+[COMPARISON-RESULTS.md](COMPARISON-RESULTS.md) records TC1–TC4 for main and all seven isolated candidate settings, width sensitivity, unaffected byte controls, full-frame change statistics and ten four-panel PNG comparisons. Every tested setting fails the proposed finite spatial bound; no product repair is selected. Browser and owner acceptance remain pending. This section adds results without changing the historical diagnosis above.

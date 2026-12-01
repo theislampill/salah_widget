@@ -2271,6 +2271,19 @@
     ],
     "protocol": "one JSON line on stdout and <out>/result.json with the isolation verdict, card and Moon-slot PNGs, <out>/<cell>-<engine>-requests.json; exit 0 complete, 1 error, 2 INCOMPLETE, 3 isolation escape, 4 FAIL (docs/state-contracts/R0033.md section 15.5)"
    }
+  },
+  {
+   "path": "tools/cp9/compare_twilight_chroma_arms.mjs",
+   "reason": "Opt-in compact A/B/C comparison of pinned twilight scenes; retains failed numerical criteria and emits measurements, not a passing product-qualification verdict.",
+   "owner": "twilight-chroma-seam-20261130 draft (proposed R0034 amendment, unfiled)",
+   "recipe": {
+    "argv": [
+     "node",
+     "tools/cp9/compare_twilight_chroma_arms.mjs",
+     "<fresh-output-dir>"
+    ],
+    "protocol": "twilight-chroma-comparison/1; four compact JSON rows and at most ten PNG comparisons; exit 0 means acquisition complete, not product PASS"
+   }
   }
  ]
 }
