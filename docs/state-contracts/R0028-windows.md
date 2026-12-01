@@ -1,6 +1,6 @@
 # R0028 — Windows execution repair and qualification record
 
-Refs [#89](https://github.com/theislampill/salah_widget/issues/89). **Draft implementation; final qualification evidence pending.**
+Refs [#89](https://github.com/theislampill/salah_widget/issues/89). **Draft PR; full hosted Windows and Linux qualification recorded at c4a18fa5. Owner Windows 11 comparison remains pending.**
 
 This repair is stacked on [PR 187](https://github.com/theislampill/salah_widget/pull/187), head
 `0014622399610dfcce78b617f3e46f41b5d5f4c5`, which builds on the structured evidence of
@@ -364,25 +364,42 @@ The retained publication directory is
 `docs/state-contracts/evidence/R0028/windows-20261202/`. It contains the earlier
 six-controller evidence and the [round-two archive index](evidence/R0028/windows-20261202/round-two/README.md).
 The latter preserves original RED controls, local failed attempts, the Linux full
-receipt and both failed Windows full receipts at `a329a04c`. Each archive has a
-member hash index and provenance. Current changed CI/fixture bytes still need
-their own hosted comparison; the earlier Linux receipt qualifies its named head.
+receipt and both failed Windows full receipts at `a329a04c`, followed by the
+[complete c4a18fa5 qualification record](evidence/R0028/windows-20261202/round-two/hosted-c4/README.md).
+Each archive has a member hash index and provenance. The c4 record contains both
+the failing historical subject and the successful candidate under the same
+canonical-byte Windows profile, plus all four Linux artifacts. This evidence
+publication changes documentation only; its tool, test and workflow blobs remain
+the exact tested c4 implementation, recorded in the immutable source manifest.
 
 | Qualification field | Current record |
 | --- | --- |
-| Current full-population launch-redesign commit and source manifest/digests | Published `a329a04c91db155ad3844cd88e6d4fe2f80b254a`, tree `ed1cf50ebbcd4da95fab780ffc2428f629bf7925`; [qualification source manifest](evidence/R0028/windows-20261202/round-two/hosted-a329/implementation-blobs.json). |
+| Qualified implementation and source manifest/digests | `c4a18fa5ff7d431742c7a6c2c37119bc0c3070ed`, tree `dc844961f68e668658b3782e824ec059a4b2f92d`; [626 tool/test/workflow blob identities](evidence/R0028/windows-20261202/round-two/hosted-c4/implementation-blobs.json). |
+| Historical launch-redesign head | `a329a04c91db155ad3844cd88e6d4fe2f80b254a`, tree `ed1cf50ebbcd4da95fab780ffc2428f629bf7925`; [earlier source manifest](evidence/R0028/windows-20261202/round-two/hosted-a329/implementation-blobs.json). |
 | Historical six-controller implementation | `cf69ab4994e603fb7ccb8cd37d0fd508d5bd62c8`, tree `53f5b80044e72dfe31528259b5b47ebbe4d54822`; predates the launch-contract redesign. |
-| First full Windows worktree baseline at f40a6f1c, symlinks unavailable | [Run 46708916438](https://github.com/theislampill/salah_widget/actions/runs/46708916438): **FAIL/1**, all 91 normal exits, 14 failed commands: the original five plus nine checkout-byte failures. The exact-five comparison did not match; this is retained failed evidence, not canonical-byte qualification. |
-| First full Windows worktree candidate at a329a04c, symlinks unavailable | Same run: **FAIL/1**, all 91 normal exits, nine checkout-byte failures. The original five have their required outcomes, all 330 controller tests pass, and all 13 declarations occur. The aggregate remains FAIL. |
-| Full Windows comparison after the checkout-policy and byte-gate repair | **PENDING**; baseline must retain FAIL/1 with exactly the original five failed rows; candidate must retain PASS_WITH_DECLARED_FAILURES (13)/3 over all 91 commands with matching pre/post Git-blob scans. |
-| Equality of tested code/tool/test/workflow blobs at documentation publication | **PENDING** |
+| First full Windows worktree baseline at f40a6f1c, symlinks unavailable | [Run 46708916438](https://github.com/theislampill/salah_widget/actions/runs/46708916438): **FAIL/1**, all 91 normal exits, 14 failed commands: the original five plus eight checkout-conversion failures and one synthetic-writer/Git-normalization mismatch. The exact-five comparison did not match; this is retained failed evidence, not canonical-byte qualification. |
+| First full Windows worktree candidate at a329a04c, symlinks unavailable | Same run: **FAIL/1**, all 91 normal exits, the same nine additional byte-policy/fixture-writer failures. The original five have their required outcomes, all 330 controller tests pass, and all 13 declarations occur. The aggregate remains FAIL. |
+| Full Windows comparison after the checkout-policy and byte-gate repair | [Run 46721622211](https://github.com/theislampill/salah_widget/actions/runs/46721622211): baseline **FAIL/1**, exactly the original five failed commands; candidate **PASS_WITH_DECLARED_FAILURES (13)/3**, 85 PASS and six declared rows. Both execute all 91 normally and match their independently reconstructed pre/post Git-blob inventories. Both comparisons have `issues: []`; the baseline remains unqualified and its job remains failed. |
+| Equality of tested code/tool/test/workflow blobs at documentation publication | All 626 recorded blobs remain identical to c4; documentation/evidence-only publication. [Publication equality record](evidence/R0028/windows-20261202/round-two/hosted-c4/publication-equality.json). |
 | Retained original RED proofs and exact baseline source identities | [Round-two archive index](evidence/R0028/windows-20261202/round-two/README.md), including complete failed attempts and byte-indexed RED/GREEN controls. |
-| Frozen Linux six-controller receipt, counts and verdict | At `a329a04c`: **61 + 52 + 128 + 42 + 44 + 3 = 330 PASS**, all six rows exit 0. [Independent readback](evidence/R0028/windows-20261202/round-two/hosted-a329/linux-independent-readback.md). |
-| Frozen Linux full 91-command receipt and ledger comparison | [Run 46708916363](https://github.com/theislampill/salah_widget/actions/runs/46708916363): **PASS_WITH_DECLARED_FAILURES (10)/3**, all 91 normal exits, no setup errors, unchanged source/ledger, 94 verified launches and 946 path observations. All four hosted Linux jobs passed. This does not qualify later changed CI/fixture bytes. |
-| Hosted Windows Server job URL, image/runtime identity, artifact digest and six-controller receipt | First run **FAIL**, documented above; [corrected-head run](https://github.com/theislampill/salah_widget/actions/runs/46682810466) **PASS / exit 0**, six controllers / 307 passing tests; exact artifact and source identity retained. |
+| Frozen Linux six-controller receipt, counts and verdict | At c4: **61 + 52 + 128 + 42 + 44 + 3 = 330 PASS**, all six rows exit 0. R002A adds 75 passing tests; native-request adds 25. [Independent readback](evidence/R0028/windows-20261202/round-two/hosted-c4/linux/linux-independent-readback.md). |
+| Frozen Linux full 91-command receipt and ledger comparison | [Run 46721622198](https://github.com/theislampill/salah_widget/actions/runs/46721622198): **PASS_WITH_DECLARED_FAILURES (10)/3**, all 91 normal exits, no setup errors, unchanged source/ledger, 94 verified launches and 946 path observations. All four hosted Linux jobs passed. |
+| Hosted Windows Server profile, artifacts and controller evidence | c4 candidate [job 142908277470](https://github.com/theislampill/salah_widget/actions/runs/46721622211/job/142908277470), image `win25-vs2026` / `20261123.321.1`, Python 3.11.9, Node 24.14.0; six controllers 330/330, R002A 75/75. Artifact 15529744711, ZIP SHA256 `b45980aa2a9cb8eb9acb0654dad74efe4b24d7ff22505ef34fae1cee8bc80c4e`. [Independent 91-row readback](evidence/R0028/windows-20261202/round-two/hosted-c4/windows/windows-full-candidate-c4-independent-readback.md). |
 | Owner Windows 11 six-controller and full-population receipts | **PENDING** |
 | Original Windows launch errors sufficient to close the causality-unproved rows | **PENDING** |
 | Native browser/rendering qualification and acceptance/closure decisions | **Outside this repair; unchanged** |
 
 No pending cell is satisfied by a source review, a Linux-only control, a historical receipt,
 a workflow definition, a check colour, or an expected verdict written in this document.
+
+The candidate Windows source scans cover **18,373 regular files / 2,305,942,217
+bytes**. Before and after digests both equal the independently reconstructed
+`77082e3ec768ab6b2ced9ffc1e4ab39f51ccc6ebb1f54e8d087b60d51eeb8cc0`.
+The scans took 11.375 and 11.531 seconds; the runner completed normally in
+1,475.407 seconds. Its 94 launches contain **1,040 verified path observations**,
+including debug directories. Scientific child exits are `[0, 1, 0]`, with the
+unchanged L13 assertion failure and L14 unavailable-symlink skip; the raw
+scientific producer remains FAIL. Native-request has 24 passing tests and its one
+existing L12 symlink failure. All three declarations retain their original case
+identity and policy. Full raw artifacts and independent comparisons are preserved
+in the linked c4 record; no failure is removed from the earlier attempted runs.

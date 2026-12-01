@@ -141,8 +141,10 @@ occur, but additional failures correctly keep the aggregate FAIL. Candidate laun
 evidence contains 94 verified launches and 1,040 path observations, including debug
 directories. None of these facts is a Windows qualification claim.
 
-The nine additional failures share a separate **qualification-host defect**:
-Git converted unprotected source files from LF to CRLF. A clean Git status and an
+Eight additional failures trace to a separate **qualification-host defect**:
+Git converted unprotected source files from LF to CRLF. The ninth, native-request,
+combines its fixture's text-mode writes with Git add-time normalization under the
+same host byte policy. Its actual checkout `config.js` remains correct. A clean Git status and an
 unchanged-source receipt were insufficient to prove the checkout's raw bytes equal
 the committed blobs. Retained files and source hashes establish exact LF-to-CRLF
 transformations for the pinned configuration, frozen lunar fixture, Moon builder
@@ -177,5 +179,42 @@ with at most 45 for the runner and three reserved for cleanup/source verificatio
 Registered command timeouts and Linux limits are unchanged. Complete failed
 Windows artifacts and successful Linux artifacts are retained under
 `evidence/R0028/windows-20261202/round-two/hosted-a329/` with member hashes and provenance.
-The canonical-byte full baseline/candidate rerun is pending; its actual result
-must be recorded before claiming the requested Windows qualification.
+## Canonical-byte full comparison at c4a18fa5
+
+The next implementation, `c4a18fa5ff7d431742c7a6c2c37119bc0c3070ed` (tree
+`dc844961f68e668658b3782e824ec059a4b2f92d`), completes the required comparison in
+[run 46721622211](https://github.com/theislampill/salah_widget/actions/runs/46721622211).
+Both subjects run the full 91-command population in a detached linked Git worktree
+with real unavailable symlinks and canonical committed source bytes.
+
+| Subject | Actual result | Independent readback |
+| --- | --- | --- |
+| Exact `f40a6f1c` baseline | **FAIL / exit 1**, all 91 ordinary exits, exactly the original five failed commands. Controller counts reproduce 45 pass/9 failures over 52 ledger tests, 119/7 over 126 outcome tests and 5/28 over 33 scientific-binding tests. | Expected-negative comparison matches with no issues. Its 18,297 regular files / 2,279,170,702 bytes match the f40 Git tree before and after. The baseline stays unqualified; failed commands receive no partial declaration credit. |
+| Candidate `c4a18fa5` | **PASS_WITH_DECLARED_FAILURES (13) / exit 3**, all 91 ordinary exits: 85 PASS and six declared rows, no setup errors, unchanged source. | All 91 exact expected outcomes match; all 330 controller tests pass. The 18,373 regular files / 2,305,942,217 bytes match the c4 Git tree before and after; both inventory digests match the independent reconstruction. |
+
+The baseline's complete fresh logs now retain the previously omitted scientific
+inventory/writer failures as well as the reporter exit-7 path. The original owner
+excerpt is still not expanded or retrospectively rewritten. The full historical
+reproduction and the repaired 44-test scientific-binding suite are separate,
+source-bound observations.
+
+The candidate's 94 launch records contain 1,040 verified path observations;
+all 91 human-log hashes and the scientific journal/path/invocation/child-log
+bindings match. Scientific children are `[0, 1, 0]`; their raw producer FAIL is
+retained and receives only L13/L14 credit. R002A passes 75 tests. Native-request
+has 24 passes plus its existing L12 failure, with no extra newline failure.
+The new byte scans take about 23 seconds in total, while the complete runner
+takes 1,475.407 seconds under the unchanged per-command bounds.
+
+[Linux run 46721622198](https://github.com/theislampill/salah_widget/actions/runs/46721622198)
+also completes all 91 at c4 with **PASS_WITH_DECLARED_FAILURES (10) / exit 3**.
+All four jobs pass; six controllers total 330/330, R002A 75/75 and native-request
+25/25. Its 94 launches contain 946 verified path observations without Windows
+debug-directory additions. Product/ledger/oracle/threshold bytes are unchanged.
+
+Complete artifacts, member indexes, independent readbacks and publication source
+equality are retained in the [c4 evidence record](evidence/R0028/windows-20261202/round-two/hosted-c4/README.md).
+This qualifies the recorded hosted Windows Server 2025 profile. The owner's
+Windows 11 rerun still has the exact `(13)` / 91-command contract in
+[R0028-windows-expected.md](R0028-windows-expected.md). No acceptance, merge,
+rendering or closure status is promoted.

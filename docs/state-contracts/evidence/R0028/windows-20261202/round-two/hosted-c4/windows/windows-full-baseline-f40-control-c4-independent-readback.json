@@ -1,0 +1,2738 @@
+{
+  "schema": "salah-independent-hosted-baseline-readback/2",
+  "runId": 46721622211,
+  "jobId": 142908277116,
+  "qualificationClaim": false,
+  "baselineExpectationProved": true,
+  "issues": [],
+  "method": "Read retained artifact members and independently derive canonical byte inventory from immutable Git object IDs/sizes; no test children or source mutation.",
+  "controlHead": "c4a18fa5ff7d431742c7a6c2c37119bc0c3070ed",
+  "controlTree": "dc844961f68e668658b3782e824ec059a4b2f92d",
+  "subjectHead": "f40a6f1cc7d9c837aed1b55abfd15e1398bbaca5",
+  "subjectTree": "f4b0f570d56495c6be96347b5b9a68f5df230aad",
+  "subjectVerdict": "FAIL",
+  "nativeRunnerExitCode": 1,
+  "expectationMatched": true,
+  "subjectQualified": false,
+  "comparisonIssues": [],
+  "commandCount": 91,
+  "normalExits": 91,
+  "humanLogHashesVerified": 91,
+  "failedNames": [
+    "py-test_r0028_outcome_model",
+    "py-test_r0028_scientific_binding",
+    "py-test_regression_ledger",
+    "r0009-date-mutations",
+    "vendor-scientific"
+  ],
+  "activeLedgerEntries": 13,
+  "declaredIds": [
+    "R28-L01",
+    "R28-L02",
+    "R28-L03",
+    "R28-L04",
+    "R28-L08",
+    "R28-L09",
+    "R28-L10",
+    "R28-L12",
+    "R28-L15",
+    "R28-L16",
+    "R28-L17"
+  ],
+  "sourceGitIdentity": {
+    "head": "f40a6f1cc7d9c837aed1b55abfd15e1398bbaca5",
+    "tree": "f4b0f570d56495c6be96347b5b9a68f5df230aad",
+    "available": true,
+    "kind": "git-tree-with-working-overlay",
+    "workingChanges": []
+  },
+  "sourceUnchanged": true,
+  "gitPolicy": {
+    "control": {
+      "root": "D:\\a\\salah_widget\\salah_widget\\control",
+      "global": {
+        "core.autocrlf": "false",
+        "core.eol": "lf"
+      },
+      "effective": {
+        "core.autocrlf": "false",
+        "core.eol": "lf"
+      },
+      "issues": [],
+      "status": "verified"
+    },
+    "subject": {
+      "root": "D:\\a\\_temp\\r28w\\baseline\\subject",
+      "global": {
+        "core.autocrlf": "false",
+        "core.eol": "lf"
+      },
+      "effective": {
+        "core.autocrlf": "false",
+        "core.eol": "lf"
+      },
+      "issues": [],
+      "status": "verified"
+    }
+  },
+  "sourceByteIdentity": {
+    "before": {
+      "schema": "salah-git-worktree-bytes/1",
+      "root": "D:\\a\\_temp\\r28w\\baseline\\subject",
+      "revision": "f40a6f1cc7d9c837aed1b55abfd15e1398bbaca5",
+      "selection": null,
+      "phase": "before-launch",
+      "status": "verified",
+      "complete": true,
+      "regularFiles": 18297,
+      "checkedFiles": 18297,
+      "bytes": 2279170702,
+      "seconds": 13.156,
+      "inventorySha256": "9e3d1da9c1873d2ab9955748352c97b6a74c8dc4f7bc72011ddda98afabf5475",
+      "inventoryAlgorithm": "sha256 of ordered ASCII JSON rows plus LF; raw Git blob IDs use SHA1",
+      "mismatches": [],
+      "errors": []
+    },
+    "after": {
+      "schema": "salah-git-worktree-bytes/1",
+      "root": "D:\\a\\_temp\\r28w\\baseline\\subject",
+      "revision": "f40a6f1cc7d9c837aed1b55abfd15e1398bbaca5",
+      "selection": null,
+      "phase": "after-population",
+      "status": "verified",
+      "complete": true,
+      "regularFiles": 18297,
+      "checkedFiles": 18297,
+      "bytes": 2279170702,
+      "seconds": 12.719,
+      "inventorySha256": "9e3d1da9c1873d2ab9955748352c97b6a74c8dc4f7bc72011ddda98afabf5475",
+      "inventoryAlgorithm": "sha256 of ordered ASCII JSON rows plus LF; raw Git blob IDs use SHA1",
+      "mismatches": [],
+      "errors": []
+    },
+    "independentExpectedInventorySha256": "9e3d1da9c1873d2ab9955748352c97b6a74c8dc4f7bc72011ddda98afabf5475"
+  },
+  "controlHelperByteIdentity": {
+    "observed": {
+      "schema": "salah-git-worktree-bytes/1",
+      "root": "D:\\a\\salah_widget\\salah_widget\\control",
+      "revision": "c4a18fa5ff7d431742c7a6c2c37119bc0c3070ed",
+      "selection": [
+        "tools/cp9/windows_qualification.py",
+        "tools/cp9/windows_qualification.ps1"
+      ],
+      "phase": "control-helper-bytes",
+      "status": "verified",
+      "complete": true,
+      "regularFiles": 2,
+      "checkedFiles": 2,
+      "bytes": 46168,
+      "seconds": 0.031,
+      "inventorySha256": "5a08d4ae3154b42b210eea90c6a29d72ebdebe5c886ad386002ed30495029f25",
+      "inventoryAlgorithm": "sha256 of ordered ASCII JSON rows plus LF; raw Git blob IDs use SHA1",
+      "mismatches": [],
+      "errors": []
+    },
+    "independentExpected": {
+      "schema": "salah-independent-expected-control-byte-inventory/1",
+      "controlHead": "c4a18fa5ff7d431742c7a6c2c37119bc0c3070ed",
+      "controlTree": "dc844961f68e668658b3782e824ec059a4b2f92d",
+      "selection": [
+        "tools/cp9/windows_qualification.py",
+        "tools/cp9/windows_qualification.ps1"
+      ],
+      "regularFiles": 2,
+      "bytes": 46168,
+      "inventorySha256": "5a08d4ae3154b42b210eea90c6a29d72ebdebe5c886ad386002ed30495029f25",
+      "rows": [
+        {
+          "path": "tools/cp9/windows_qualification.ps1",
+          "mode": "100644",
+          "expectedBlob": "c936e1e4c2f52410a0e0f7ac9bf15f47b6b4cee8",
+          "observedBlob": "c936e1e4c2f52410a0e0f7ac9bf15f47b6b4cee8",
+          "bytes": 769,
+          "matched": true
+        },
+        {
+          "path": "tools/cp9/windows_qualification.py",
+          "mode": "100644",
+          "expectedBlob": "6d89e64b894be3c67783af1fbdf4ca001d237a46",
+          "observedBlob": "6d89e64b894be3c67783af1fbdf4ca001d237a46",
+          "bytes": 45399,
+          "matched": true
+        }
+      ],
+      "files": [
+        {
+          "path": "tools/cp9/windows_qualification.ps1",
+          "blob": "c936e1e4c2f52410a0e0f7ac9bf15f47b6b4cee8",
+          "bytes": 769,
+          "sha256": "9ec777753e10deca1a6f40100b5e853906feb5dca249540755372b79b9e33f13"
+        },
+        {
+          "path": "tools/cp9/windows_qualification.py",
+          "blob": "6d89e64b894be3c67783af1fbdf4ca001d237a46",
+          "bytes": 45399,
+          "sha256": "dd7820afa8c4b7c1ca3aa789122792d69bb6f01b3540f35cf38097dd9561505c"
+        }
+      ]
+    }
+  },
+  "worktree": {
+    "gitFile": "D:\\a\\_temp\\r28w\\baseline\\subject\\.git",
+    "gitDirectory": "D:/a/salah_widget/salah_widget/control/.git/worktrees/subject",
+    "gitCommonDirectory": "D:/a/salah_widget/salah_widget/control/.git",
+    "detached": true
+  },
+  "symlinks": {
+    "probeDirectory": "D:\\a\\_temp\\r28w\\baseline\\evidence\\capability-probe",
+    "receiptParent": "D:\\a\\_temp\\r28w\\baseline\\evidence",
+    "sameVolume": true,
+    "ordinaryWrites": {
+      "file": "D:\\a\\_temp\\r28w\\baseline\\evidence\\capability-probe\\target.txt",
+      "targetContentSha256": "ed3b8bbf270d04dd356cc3cb8f790b7af2b6021e16ede0c5b899060a9b807bad",
+      "targetReadbackMatches": true,
+      "directory": "D:\\a\\_temp\\r28w\\baseline\\evidence\\capability-probe\\target-directory",
+      "ordinaryDirectoryExists": true
+    },
+    "observations": [
+      {
+        "runtime": "python",
+        "kind": "file",
+        "created": false,
+        "errno": 22,
+        "winerror": 1314,
+        "message": "[WinError 1314] A required privilege is not held by the client: 'D:\\\\a\\\\_temp\\\\r28w\\\\baseline\\\\evidence\\\\capability-probe\\\\target.txt' -> 'D:\\\\a\\\\_temp\\\\r28w\\\\baseline\\\\evidence\\\\capability-probe\\\\python-file'"
+      },
+      {
+        "runtime": "python",
+        "kind": "directory",
+        "created": false,
+        "errno": 22,
+        "winerror": 1314,
+        "message": "[WinError 1314] A required privilege is not held by the client: 'D:\\\\a\\\\_temp\\\\r28w\\\\baseline\\\\evidence\\\\capability-probe\\\\target-directory' -> 'D:\\\\a\\\\_temp\\\\r28w\\\\baseline\\\\evidence\\\\capability-probe\\\\python-directory'"
+      },
+      {
+        "runtime": "node",
+        "kind": "file",
+        "created": false,
+        "code": "EPERM",
+        "errno": -4048,
+        "message": "EPERM: operation not permitted, symlink 'D:\\a\\_temp\\r28w\\baseline\\evidence\\capability-probe\\target.txt' -> 'D:\\a\\_temp\\r28w\\baseline\\evidence\\capability-probe\\node-file'"
+      },
+      {
+        "runtime": "node",
+        "kind": "directory",
+        "created": false,
+        "code": "EPERM",
+        "errno": -4048,
+        "message": "EPERM: operation not permitted, symlink 'D:\\a\\_temp\\r28w\\baseline\\evidence\\capability-probe\\target-directory' -> 'D:\\a\\_temp\\r28w\\baseline\\evidence\\capability-probe\\node-directory'"
+      }
+    ],
+    "unavailableProved": true
+  },
+  "developerMode": {
+    "registryKey": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\AppModelUnlock",
+    "value": "AllowDevelopmentWithoutDevLicense",
+    "before": 1,
+    "after": 0,
+    "scope": "disposable GitHub-hosted Windows VM"
+  },
+  "tokenPrivilege": {
+    "name": "SeCreateSymbolicLinkPrivilege",
+    "action": "SE_PRIVILEGE_REMOVED",
+    "presentBefore": true,
+    "presentAfter": false,
+    "adjustLastError": 0,
+    "processId": 7144
+  },
+  "host": {
+    "platform": "Windows-10-10.0.26100-SP0",
+    "python": "3.11.9",
+    "node": "v24.14.0",
+    "imageOS": "win25-vs2026",
+    "imageVersion": "20261123.321.1",
+    "scope": "Disposable hosted Windows Server; worktree and symlink-capability reproduction, not Windows 11."
+  },
+  "commands": [
+    {
+      "name": "native-runner-contract",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "tests": 50,
+        "startedTests": 50,
+        "passCases": 50,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "outputComplete": true,
+      "log": "native-runner-contract.log",
+      "logSha256": "49a8c74ecdd01ac109f3817056c9eee3be10e80866428f5727b84489fcca7c2e",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete typed unittest lifecycle"
+    },
+    {
+      "name": "native-test-glob",
+      "status": "PASS_WITH_DECLARED_FAILURES",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "tests": 1485,
+        "pass": 1480,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 1,
+        "todo": 4
+      },
+      "outputComplete": true,
+      "log": "native-test-glob.log",
+      "logSha256": "1177ddbbbf767c0e3766180eb7626746c89799e47feb5a95d8bbd353ca56307f",
+      "declaredIds": [
+        "R28-L01",
+        "R28-L02",
+        "R28-L03",
+        "R28-L04",
+        "R28-L17"
+      ],
+      "unexpectedFail": [],
+      "reason": "every failure/unexecuted case is an exact ledger entry"
+    },
+    {
+      "name": "r0001-date-sinks",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "passCases": 13,
+        "failCases": 0
+      },
+      "outputComplete": true,
+      "log": "r0001-date-sinks.log",
+      "logSha256": "ba840a605559540b63575dfa2433d93c7e42dbaf140593d96330025be96d26de",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete named result array"
+    },
+    {
+      "name": "r0007-countdown",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "tests": 23,
+        "pass": 23,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputComplete": true,
+      "log": "r0007-countdown.log",
+      "logSha256": "100fcbbb454b4e093143e89279ef1748d9129e50c99e69ddf48506d2a048b8fe",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete TAP terminal"
+    },
+    {
+      "name": "r0008-timezone",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "tests": 37,
+        "pass": 37,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputComplete": true,
+      "log": "r0008-timezone.log",
+      "logSha256": "5bdd541338abb5c3aa7660de93c1eba6f6ee563c06f6c511757128da7251e65f",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete TAP terminal"
+    },
+    {
+      "name": "r0009-date-selection",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "passCases": 22,
+        "failCases": 0
+      },
+      "outputComplete": true,
+      "log": "r0009-date-selection.log",
+      "logSha256": "45ba73db039c40c95da6b20242f754245a5fc2bd95fdf7e367c842e7dde9fb44",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete named result array"
+    },
+    {
+      "name": "r000f-intent",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "passLines": 21,
+        "failLines": 0
+      },
+      "outputComplete": true,
+      "log": "r000f-intent.log",
+      "logSha256": "232c7be318d2a16bd15af7b7970c8c62db6c1b066b8556f54db3b75f3407a694",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete case lines and matching JSON terminal"
+    },
+    {
+      "name": "r000f-reset",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "passLines": 9,
+        "failLines": 0
+      },
+      "outputComplete": true,
+      "log": "r000f-reset.log",
+      "logSha256": "50dcc2072016aa0b2956816c94d8a150d0d5f50e7b0ea21408bcba119980782e",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete case lines and matching JSON terminal"
+    },
+    {
+      "name": "r0010-preferences",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "passLines": 9,
+        "failLines": 0
+      },
+      "outputComplete": true,
+      "log": "r0010-preferences.log",
+      "logSha256": "7389692ffe29d5728c210e697d937578b976a2287e6ed89b682f7dd07afe125f",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete case lines and matching JSON terminal"
+    },
+    {
+      "name": "r0011-storage",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "passLines": 18,
+        "failLines": 0
+      },
+      "outputComplete": true,
+      "log": "r0011-storage.log",
+      "logSha256": "f22524a6607f3f87f0a9946e03f59202ce9981f53521097055eae000aa59850c",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete case lines and matching JSON terminal"
+    },
+    {
+      "name": "r0012-clipboard",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "passLines": 11,
+        "failLines": 0
+      },
+      "outputComplete": true,
+      "log": "r0012-clipboard.log",
+      "logSha256": "9227725ae92832e5f69fb516b8bfe228fd7153e05cf0fa2b6e9980fdaeda9499",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete case lines and matching JSON terminal"
+    },
+    {
+      "name": "r0012-effects",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "passLines": 3,
+        "failLines": 0
+      },
+      "outputComplete": true,
+      "log": "r0012-effects.log",
+      "logSha256": "f9fdcd320d50c216146817ad5a95154cdb3e6c774ff8ecb1fb1684772a1e7e40",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete case lines and matching JSON terminal"
+    },
+    {
+      "name": "r0017-cloud-visibility",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "passCases": 39,
+        "failCases": 0
+      },
+      "outputComplete": true,
+      "log": "r0017-cloud-visibility.log",
+      "logSha256": "58f1455578cc6cd4496cbcd1ec8dec01180fe9cd2938e86534938d5e008f7201",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete named result array"
+    },
+    {
+      "name": "r0017-contract",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "passCases": 35,
+        "failCases": 0
+      },
+      "outputComplete": true,
+      "log": "r0017-contract.log",
+      "logSha256": "7deab5dcd61a3230e343d804f5d95f00297151822fc6669373b4f8b24d475c56",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete named result array"
+    },
+    {
+      "name": "r0017-transport",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "passCases": 32,
+        "failCases": 0
+      },
+      "outputComplete": true,
+      "log": "r0017-transport.log",
+      "logSha256": "03a2088352f7e30f1b62deb0cad12cac7411cf65f1b2e10521e120a790d75712",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete named result array"
+    },
+    {
+      "name": "r0017-weather",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "passCases": 6,
+        "failCases": 0
+      },
+      "outputComplete": true,
+      "log": "r0017-weather.log",
+      "logSha256": "f20f12745f45c09c8448c330af1c3650f84e853ca20e23fe6fee5364fbf63e24",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete named result array"
+    },
+    {
+      "name": "r0018-appearance",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "passCases": 17,
+        "failCases": 0
+      },
+      "outputComplete": true,
+      "log": "r0018-appearance.log",
+      "logSha256": "f43e7ed63513a37b82bf28b66338ad2fae89ed690a08ad120fefcb1cee441372",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete named result array"
+    },
+    {
+      "name": "r0018-timetable-contrast",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "passCases": 11,
+        "failCases": 0
+      },
+      "outputComplete": true,
+      "log": "r0018-timetable-contrast.log",
+      "logSha256": "db52a86b263172f3c247591b6be92be3b8d98bd5ab7a3289490ee9ad2162d315",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete named result array"
+    },
+    {
+      "name": "r0019-date-disclosure",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "passCases": 16,
+        "failCases": 0
+      },
+      "outputComplete": true,
+      "log": "r0019-date-disclosure.log",
+      "logSha256": "71963ffdf3df8375b52fe2e8d7545f329f6709e59524fd8b6dca60d22f589b52",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete named result array"
+    },
+    {
+      "name": "r001a-radio",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "passLines": 8,
+        "failLines": 0
+      },
+      "outputComplete": true,
+      "log": "r001a-radio.log",
+      "logSha256": "62ce2fc8bdd15fb1bb9aba87b6e391b559e99573bb54ea44f77b84563c48cddd",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete case lines and matching JSON terminal"
+    },
+    {
+      "name": "r001d-lifecycle",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "passLines": 11,
+        "failLines": 0
+      },
+      "outputComplete": true,
+      "log": "r001d-lifecycle.log",
+      "logSha256": "a3fc5fc92119176068df5bb18ca57cdd205e24d3794a8998e045a54bdf61435b",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete case lines and matching JSON terminal"
+    },
+    {
+      "name": "r001f-deadline",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "passLines": 13,
+        "failLines": 0
+      },
+      "outputComplete": true,
+      "log": "r001f-deadline.log",
+      "logSha256": "79749385a3cdf4d425bea08c13e7efca16f8e5499cdbd07b3a80192b1ff81e3f",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete case lines and matching JSON terminal"
+    },
+    {
+      "name": "r0020-clock",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "tests": 44,
+        "pass": 44,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputComplete": true,
+      "log": "r0020-clock.log",
+      "logSha256": "be77e3c55cb55acbb465786ceb7d47bb5892aa93405102495926007f0ab57a9c",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete TAP terminal"
+    },
+    {
+      "name": "r0021-reveal",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "passLines": 19,
+        "failLines": 0
+      },
+      "outputComplete": true,
+      "log": "r0021-reveal.log",
+      "logSha256": "648c1d16f19092f684e98ea3eaa2a35e6cb09ed44b2850d3f1146790742a6751",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete case lines and matching JSON terminal"
+    },
+    {
+      "name": "r0022-baseline-balance",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "passCases": 37,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "outputComplete": true,
+      "log": "r0022-baseline-balance.log",
+      "logSha256": "9740ee8c25d82b71c6d036936ba94a5b2877b60d54ba5fed779282e6b3e61a46",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete declared case lines"
+    },
+    {
+      "name": "r0022-lunar-consumers",
+      "status": "PASS_WITH_DECLARED_FAILURES",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "passLines": 24,
+        "failLines": 0
+      },
+      "outputComplete": true,
+      "log": "r0022-lunar-consumers.log",
+      "logSha256": "94d36b338dffd673e222e3506fb9ea2dd47c081b51c9e7d426ec91ef43f40f3a",
+      "declaredIds": [
+        "R28-L08",
+        "R28-L09"
+      ],
+      "unexpectedFail": [],
+      "reason": "every failure/unexecuted case is an exact ledger entry"
+    },
+    {
+      "name": "r0023-metadata",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "passLines": 31,
+        "failLines": 0
+      },
+      "outputComplete": true,
+      "log": "r0023-metadata.log",
+      "logSha256": "51251f5258ba60ffba7f8c6914e9c3741d87ed1649289dcca2c9e41091159c1f",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete case lines and matching JSON terminal"
+    },
+    {
+      "name": "r0025-continuity",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "passLines": 9,
+        "failLines": 0
+      },
+      "outputComplete": true,
+      "log": "r0025-continuity.log",
+      "logSha256": "9ab4fd1d729a9d9dff53825e0dcac7d9e323ae2932eb35c6fa92482be5b3c9d1",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete case lines and matching JSON terminal"
+    },
+    {
+      "name": "r0025-lifecycle",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "passLines": 16,
+        "failLines": 0
+      },
+      "outputComplete": true,
+      "log": "r0025-lifecycle.log",
+      "logSha256": "0d74f9970e51071babb0d0f0f89608f727353d0e30c616e26a65ad5e88138e69",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete case lines and matching JSON terminal"
+    },
+    {
+      "name": "r0040-phase1-rain",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "tests": 9,
+        "pass": 9,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputComplete": true,
+      "log": "r0040-phase1-rain.log",
+      "logSha256": "170bb629da7b6d9b98584ee6af09c022dd71c8f55384be6dd8689ef698737ea0",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete TAP terminal"
+    },
+    {
+      "name": "native-test-glob-mjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "tests": 19,
+        "pass": 19,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputComplete": true,
+      "log": "native-test-glob-mjs.log",
+      "logSha256": "6fe4986f42d835df7a8244059420e03bae2dec3c72b453250c011d6b3849ad91",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete TAP terminal"
+    },
+    {
+      "name": "r0009-date-mutations",
+      "status": "FAIL",
+      "exitCode": 1,
+      "execution": {
+        "state": "exited",
+        "returnCode": 1
+      },
+      "counts": {
+        "passLines": 0,
+        "failLines": 0,
+        "unparsedOutput": true
+      },
+      "outputComplete": false,
+      "log": "r0009-date-mutations.log",
+      "logSha256": "71e10621471b6e3b8ab26064de1a83211965cc840c91e20d4be03cd0c668c57d",
+      "declaredIds": [],
+      "unexpectedFail": [
+        {
+          "case": "<runtime>",
+          "message": "uncaughtException: ENOENT: no such file or directory, mkdtemp 'D:\\a\\_temp\\r28w\\baseline\\evidence\\receipt with spaces\\tmp\\r0009-date-mutations\\date-mutations-XXXXXX'",
+          "entryMismatch": []
+        }
+      ],
+      "reason": "nonzero child exit"
+    },
+    {
+      "name": "r000f-mutations",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "passCases": 7,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "outputComplete": true,
+      "log": "r000f-mutations.log",
+      "logSha256": "235fafac6f6d36b919e64fd009eeae57908b94a30e5591dd1c8087aac1b7d167",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete declared case lines"
+    },
+    {
+      "name": "r000f-reset-mutations",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "passCases": 3,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "outputComplete": true,
+      "log": "r000f-reset-mutations.log",
+      "logSha256": "11b47031fcc5d71ad9b5e84c7d4d679f8a6a5b43456be699a54b5ac4cd95bdcc",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete declared case lines"
+    },
+    {
+      "name": "r0010-mutations",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "passCases": 2,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "outputComplete": true,
+      "log": "r0010-mutations.log",
+      "logSha256": "f83fedb1a0394aa570d5f20bd823c5e46c1eafa3128655146b8b8ebcbb2e9cb1",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete declared case lines"
+    },
+    {
+      "name": "r0036-mutations",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "passCases": 28,
+        "failCases": 0
+      },
+      "outputComplete": true,
+      "log": "r0036-mutations.log",
+      "logSha256": "a3559d1d0a9942c60eb44af904255f3bff05c533d881c9ad6c636648bae5cc2d",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete named result array"
+    },
+    {
+      "name": "r0011-mutations",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "passCases": 7,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "outputComplete": true,
+      "log": "r0011-mutations.log",
+      "logSha256": "1f4eaf97799c43738dceeeb28b7d3df09bf87800588beb2a29cc53cec209b79c",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete declared case lines"
+    },
+    {
+      "name": "r0012-effects-mutations",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "passCases": 1,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "outputComplete": true,
+      "log": "r0012-effects-mutations.log",
+      "logSha256": "d05dfd9bc77cdd42b02167e82c4fed789ff9ef04481c4cb5e1f352cab29f045e",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete declared case lines"
+    },
+    {
+      "name": "r0012-mutations",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "passCases": 3,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "outputComplete": true,
+      "log": "r0012-mutations.log",
+      "logSha256": "f748f04fb750479677e52669486a89cc6a1f0354852924929493b2fa883d7558",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete declared case lines"
+    },
+    {
+      "name": "r0018-appearance-mutations",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "passCases": 6,
+        "failCases": 0
+      },
+      "outputComplete": true,
+      "log": "r0018-appearance-mutations.log",
+      "logSha256": "503ceab9cb62f38e95ee6848ef0b015c8f6e2e2d990cc94d68fa5afe2e236329",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete named result array"
+    },
+    {
+      "name": "r001a-mutations",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "passCases": 2,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "outputComplete": true,
+      "log": "r001a-mutations.log",
+      "logSha256": "4ca7b47d0406d4efd44a1a1b6d60e7065cc59a3ced1dccc12c224c71ad14d728",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete declared case lines"
+    },
+    {
+      "name": "r001d-diagnostics",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "passLines": 21,
+        "failLines": 0
+      },
+      "outputComplete": true,
+      "log": "r001d-diagnostics.log",
+      "logSha256": "8c7f65f73dcc397c78e8bd182335ad4c4b0f2653d1b1b649b8404baf5b61a4ab",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete case lines and matching JSON terminal"
+    },
+    {
+      "name": "r001d-mutations",
+      "status": "PASS_WITH_DECLARED_FAILURES",
+      "exitCode": 1,
+      "execution": {
+        "state": "exited",
+        "returnCode": 1
+      },
+      "counts": {
+        "passCases": 6,
+        "failCases": 1,
+        "notExecutedCases": 0
+      },
+      "outputComplete": true,
+      "log": "r001d-mutations.log",
+      "logSha256": "f41ee761a0b06e6a01c2fa831f0470c47333d2dd19ae523fc8e0a5deaf4333bd",
+      "declaredIds": [
+        "R28-L10"
+      ],
+      "unexpectedFail": [],
+      "reason": "every failure/unexecuted case is an exact ledger entry"
+    },
+    {
+      "name": "r001f-mutations",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "passCases": 2,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "outputComplete": true,
+      "log": "r001f-mutations.log",
+      "logSha256": "ee7b48bd86505ef8a44ae3dc7a6c28dcc745744ed91a2bdf1a9a38c5d58e82aa",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete declared case lines"
+    },
+    {
+      "name": "r0022-native-navigation",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "passLines": 2,
+        "failLines": 0
+      },
+      "outputComplete": true,
+      "log": "r0022-native-navigation.log",
+      "logSha256": "66b51294d0facf4eb6f06b46f016d366787061c390c1c7d50fadbd7d3685bb2e",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete case lines and matching JSON terminal"
+    },
+    {
+      "name": "r0023-mutations",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "passCases": 5,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "outputComplete": true,
+      "log": "r0023-mutations.log",
+      "logSha256": "b65a12b57263bb7e4fe8e29d7cb596ea5040d902a6eff286352efc5cd1c88020",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete declared case lines"
+    },
+    {
+      "name": "r0025-mutations",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "passCases": 20,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "outputComplete": true,
+      "log": "r0025-mutations.log",
+      "logSha256": "27218f70dc27d0fa669f5a3bb6b3208c40e1807d3df7e8d26f92353adff77e44",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete declared case lines"
+    },
+    {
+      "name": "rlgwo-docs-contract",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "passCases": 71,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "outputComplete": true,
+      "log": "rlgwo-docs-contract.log",
+      "logSha256": "8702136da0ec9f0683ad3de9120fc3f3b6f99b679dddb766db945146238053f7",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete JSON case lines and summary"
+    },
+    {
+      "name": "v1_storage",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "passCases": 10,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "outputComplete": true,
+      "log": "v1_storage.log",
+      "logSha256": "31b0e3be9a6fdb5c28a57b0d9e987a4ea419f095c3845815928ebfc10f654348",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete declared case lines"
+    },
+    {
+      "name": "r0022-lunar-consumers-direct",
+      "status": "PASS_WITH_DECLARED_FAILURES",
+      "exitCode": 1,
+      "execution": {
+        "state": "exited",
+        "returnCode": 1
+      },
+      "counts": {
+        "passLines": 24,
+        "failLines": 2
+      },
+      "outputComplete": true,
+      "log": "r0022-lunar-consumers-direct.log",
+      "logSha256": "7963a92a2b7fa6dc3b9a944dd470ee01ce9a7deac4b4dd4affe8d1668e904bc3",
+      "declaredIds": [
+        "R28-L15",
+        "R28-L16"
+      ],
+      "unexpectedFail": [],
+      "reason": "every failure/unexecuted case is an exact ledger entry"
+    },
+    {
+      "name": "tools-qa-r0021-native-sanitize",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "passCases": 1,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "outputComplete": true,
+      "log": "tools-qa-r0021-native-sanitize.log",
+      "logSha256": "214531e0b19a44ba894d64ce256f78f985fe4ee022228907d46a5595070a40b9",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete declared case lines"
+    },
+    {
+      "name": "real-sky-moon-projection-cache",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputComplete": true,
+      "log": "real-sky-moon-projection-cache.log",
+      "logSha256": "2ca1ae66d0cb8cb94977299d7195f99d4005b9bca15327c9bf610fe2e9efedcd",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete TAP terminal"
+    },
+    {
+      "name": "real-sky-native-lunar-boundaries",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputComplete": true,
+      "log": "real-sky-native-lunar-boundaries.log",
+      "logSha256": "a6089b81eb0399aa593555a9c8b8efa6396b1578e5c287d82525855008838ea2",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete TAP terminal"
+    },
+    {
+      "name": "real-sky-mjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "tests": 380,
+        "pass": 380,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputComplete": true,
+      "log": "real-sky-mjs.log",
+      "logSha256": "8ac9d03eacb3513123e1d31cd7418aabe9541cd293e065244d80a3b623324eab",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete TAP terminal"
+    },
+    {
+      "name": "real-sky-cjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "tests": 18,
+        "pass": 18,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputComplete": true,
+      "log": "real-sky-cjs.log",
+      "logSha256": "95da6025ef9096add42f9fa106fb60e4e65ea055bc419e962b9ce238ecddbd0a",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete TAP terminal"
+    },
+    {
+      "name": "real-sky-native-head-handoff",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "passCases": 6,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "outputComplete": true,
+      "log": "real-sky-native-head-handoff.log",
+      "logSha256": "131bd5f0d00024e96a4423839f34b24fec41225a34b09bedf94f06a51384afa8",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete JSON case object"
+    },
+    {
+      "name": "moon-tests-cjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "tests": 248,
+        "pass": 248,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputComplete": true,
+      "log": "moon-tests-cjs.log",
+      "logSha256": "abefd66659a37ecc5a0a4be1ec251dc5c03a6a4728a0345173c57bb4a71c65e6",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete TAP terminal"
+    },
+    {
+      "name": "py-real-sky-chromium_startup_defaults_test",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "tests": 2,
+        "startedTests": 2,
+        "passCases": 2,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "outputComplete": true,
+      "log": "py-real-sky-chromium_startup_defaults_test.log",
+      "logSha256": "8e12cea5139d5d0853ca8c6ceb37f149a7ed811bb3cc9b8a711797c8b711bf16",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete typed unittest lifecycle"
+    },
+    {
+      "name": "py-real-sky-cp9_browser_runtime_test",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "tests": 5,
+        "startedTests": 5,
+        "passCases": 5,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "outputComplete": true,
+      "log": "py-real-sky-cp9_browser_runtime_test.log",
+      "logSha256": "a755ca552b5726ab90797534ae3c476dcc83aac500abadd5697aff471033ff9c",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete typed unittest lifecycle"
+    },
+    {
+      "name": "py-real-sky-first_complete_scene_test",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "tests": 13,
+        "startedTests": 13,
+        "passCases": 13,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "outputComplete": true,
+      "log": "py-real-sky-first_complete_scene_test.log",
+      "logSha256": "993b97da0337141702b4d3ff80d427b4d5e61d3c61caaa314395a81e8790060f",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete typed unittest lifecycle"
+    },
+    {
+      "name": "py-real-sky-generator_atomicity_test",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "tests": 12,
+        "startedTests": 12,
+        "passCases": 12,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "outputComplete": true,
+      "log": "py-real-sky-generator_atomicity_test.log",
+      "logSha256": "f7f0df10884da7b06b1808b067c73df28ddaea52d4c91f020d99e3d64d868782",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete typed unittest lifecycle"
+    },
+    {
+      "name": "py-real-sky-geography_harness_test",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "tests": 2,
+        "startedTests": 2,
+        "passCases": 2,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "outputComplete": true,
+      "log": "py-real-sky-geography_harness_test.log",
+      "logSha256": "83bff5d51e634901c8c24aad81b53e0ec8766e2793d5e6858e87131c738ad8e1",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete typed unittest lifecycle"
+    },
+    {
+      "name": "py-real-sky-initial_source_association_test",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "tests": 7,
+        "startedTests": 7,
+        "passCases": 7,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "outputComplete": true,
+      "log": "py-real-sky-initial_source_association_test.log",
+      "logSha256": "d34266d5df23846d2bb928a376beee08de8a9b1bd979e5a997b71a15c305afd7",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete typed unittest lifecycle"
+    },
+    {
+      "name": "py-real-sky-moon_build_guard_test",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "tests": 8,
+        "startedTests": 8,
+        "passCases": 8,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "outputComplete": true,
+      "log": "py-real-sky-moon_build_guard_test.log",
+      "logSha256": "9e451b0f2c7c63c5bde6a79319df2fcd8604068c474a280fea720ee20e62a49c",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete typed unittest lifecycle"
+    },
+    {
+      "name": "py-real-sky-moon_runtime_identity_test",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "tests": 1,
+        "startedTests": 1,
+        "passCases": 1,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "outputComplete": true,
+      "log": "py-real-sky-moon_runtime_identity_test.log",
+      "logSha256": "ebce655c49237746b8130ee5e0fd0ec3b03a6471f46830f53021138310210e9d",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete typed unittest lifecycle"
+    },
+    {
+      "name": "py-real-sky-native_entry_order_test",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "tests": 1,
+        "startedTests": 1,
+        "passCases": 1,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "outputComplete": true,
+      "log": "py-real-sky-native_entry_order_test.log",
+      "logSha256": "d954d789e7dda9a92f43f0afe7d113c20325b252ab40286645419540a18b3df8",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete typed unittest lifecycle"
+    },
+    {
+      "name": "py-real-sky-native_horizon_build_test",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "tests": 1,
+        "startedTests": 1,
+        "passCases": 1,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "outputComplete": true,
+      "log": "py-real-sky-native_horizon_build_test.log",
+      "logSha256": "5ff593b3b6a421709b0b44e6ff33f391f1450295b74a92c935a79f5866774688",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete typed unittest lifecycle"
+    },
+    {
+      "name": "py-real-sky-native_spectral_cache_build_test",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "tests": 8,
+        "startedTests": 8,
+        "passCases": 8,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "outputComplete": true,
+      "log": "py-real-sky-native_spectral_cache_build_test.log",
+      "logSha256": "128c8aa1f699f52e0dbdf4120d9ad86cef42c383ab0f9fe3773c69f813132c6a",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete typed unittest lifecycle"
+    },
+    {
+      "name": "py-real-sky-platform_acceptance_test",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "tests": 11,
+        "startedTests": 11,
+        "passCases": 11,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "outputComplete": true,
+      "log": "py-real-sky-platform_acceptance_test.log",
+      "logSha256": "6d1d93ec5c00cc915343d2b6af3a6396c99635bcecd827052c217957718c3d82",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete typed unittest lifecycle"
+    },
+    {
+      "name": "py-moon-build",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "tests": 2,
+        "startedTests": 2,
+        "passCases": 2,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "outputComplete": true,
+      "log": "py-moon-build.log",
+      "logSha256": "b491da40c93514e98453a9fbfcc4f4f14877e23cf075223a90e761979d77f923",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete typed unittest lifecycle"
+    },
+    {
+      "name": "py-test_installer_preview_normal_profile",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "tests": 11,
+        "startedTests": 11,
+        "passCases": 11,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "outputComplete": true,
+      "log": "py-test_installer_preview_normal_profile.log",
+      "logSha256": "49f75293bd8d77b75e239b03d61d6b91f310b4687cb986b7def8b88cedf9945f",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete typed unittest lifecycle"
+    },
+    {
+      "name": "py-test_install_select_asset",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "tests": 6,
+        "startedTests": 6,
+        "passCases": 6,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "outputComplete": true,
+      "log": "py-test_install_select_asset.log",
+      "logSha256": "585c5145427e4dc9245ce5f8300111fd59e2440872ba75b35cf8268f13a1c3ed",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete typed unittest lifecycle"
+    },
+    {
+      "name": "py-test_r0007_native_qualification",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "tests": 24,
+        "startedTests": 24,
+        "passCases": 24,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "outputComplete": true,
+      "log": "py-test_r0007_native_qualification.log",
+      "logSha256": "56e6fd4d2ca44a7964449350a8bc9e14029a553661839d56b14c8507e8cfe7cd",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete typed unittest lifecycle"
+    },
+    {
+      "name": "py-test_r0007_native_request",
+      "status": "PASS_WITH_DECLARED_FAILURES",
+      "exitCode": 1,
+      "execution": {
+        "state": "exited",
+        "returnCode": 1
+      },
+      "counts": {
+        "tests": 24,
+        "startedTests": 24,
+        "passCases": 23,
+        "failCases": 1,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "outputComplete": true,
+      "log": "py-test_r0007_native_request.log",
+      "logSha256": "761d2c8409ecb7fdce881ca31029aa0123c5f6863bd409dc9738e9606d37e9e9",
+      "declaredIds": [
+        "R28-L12"
+      ],
+      "unexpectedFail": [],
+      "reason": "every failure/unexecuted case is an exact ledger entry"
+    },
+    {
+      "name": "py-test_r0007_operation_timing",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "tests": 6,
+        "startedTests": 6,
+        "passCases": 6,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "outputComplete": true,
+      "log": "py-test_r0007_operation_timing.log",
+      "logSha256": "f2756b8b7730fa5e3e8268f5b65f1e16d9099b4e860b4494b3d662adc41812d5",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete typed unittest lifecycle"
+    },
+    {
+      "name": "py-test_r0007_public_delivery",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "tests": 23,
+        "startedTests": 23,
+        "passCases": 23,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "outputComplete": true,
+      "log": "py-test_r0007_public_delivery.log",
+      "logSha256": "b3c9bab2b418f2596513f7804a4a46650c6834c31cd91e8e665835b89b670860",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete typed unittest lifecycle"
+    },
+    {
+      "name": "py-test_r000f_native_helpers",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "tests": 7,
+        "startedTests": 7,
+        "passCases": 7,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "outputComplete": true,
+      "log": "py-test_r000f_native_helpers.log",
+      "logSha256": "9ab02e41e3a9084f08ccc3dc39abc8e6391345b531ca68b9be792b383de2fb1b",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete typed unittest lifecycle"
+    },
+    {
+      "name": "py-test_r002a_qualification",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "tests": 54,
+        "startedTests": 54,
+        "passCases": 54,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "outputComplete": true,
+      "log": "py-test_r002a_qualification.log",
+      "logSha256": "ae48f11685b9062da76aa20575145a5925dba83f3ac4973ed3aa5663656f7b0c",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete typed unittest lifecycle"
+    },
+    {
+      "name": "py-test_regression_ledger",
+      "status": "FAIL",
+      "exitCode": 1,
+      "execution": {
+        "state": "exited",
+        "returnCode": 1
+      },
+      "counts": {
+        "tests": 52,
+        "startedTests": 52,
+        "passCases": 45,
+        "failCases": 9,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "outputComplete": true,
+      "log": "py-test_regression_ledger.log",
+      "logSha256": "c9616b796961a6d2c92957dec67c01b6dd8df17c8a8a41ff46fdabb6e49ad293",
+      "declaredIds": [],
+      "unexpectedFail": [
+        {
+          "case": "test_runner_ledger_mutants_fail_their_named_controls (test_regression_ledger.LedgerMutationTests.test_runner_ledger_mutants_fail_their_named_controls)",
+          "message": "AssertionError: 1 != 0 : test_g09_same_case_with_different_message_prefix_fails (__main__.LedgerTests.test_g09_same_case_with_different_message_prefix_fails) ... [r0028-runtime] {\"channelPath\": \"D:\\\\a\\\\_temp\\\\r28w\\\\baseline\\\\evidence\\\\receipt with spaces\\\\tmp\\\\c-7ab8f363c4f4\\\\tmplrywcg5w\\\\run-1\\\\run",
+          "entryMismatch": []
+        },
+        {
+          "case": "test_malformed_scientific_process_facts_preserve_terminal_receipt_without_credit (test_regression_ledger.PopulationTests.test_malformed_scientific_process_facts_preserve_terminal_receipt_without_credit) (mode='integer')",
+          "message": "AssertionError: 'FAIL' != 'PASS_WITH_DECLARED_FAILURES (1)'",
+          "entryMismatch": []
+        },
+        {
+          "case": "test_scientific_cancelled_child_cannot_satisfy_an_exact_failure_declaration (test_regression_ledger.PopulationTests.test_scientific_cancelled_child_cannot_satisfy_an_exact_failure_declaration)",
+          "message": "AssertionError: {'exi[26 chars]ts': 0, 'pass': 0, 'fail': 0, 'cancelled': 0, [20 chars]: 0}} != {'exi[26 chars]ts': 1, 'pass': 0, 'fail': 0, 'cancelled': 1, [20 chars]: 0}}",
+          "entryMismatch": []
+        },
+        {
+          "case": "test_scientific_denominator_is_relative_to_the_child_terminal (test_regression_ledger.PopulationTests.test_scientific_denominator_is_relative_to_the_child_terminal) (label='full')",
+          "message": "AssertionError: Tuples differ: ('FAIL', 2) != ('PASS', 4)",
+          "entryMismatch": []
+        },
+        {
+          "case": "test_scientific_process_reports_must_agree_before_ledger_matching (test_regression_ledger.PopulationTests.test_scientific_process_reports_must_agree_before_ledger_matching) (mode='matching')",
+          "message": "AssertionError: 'FAIL' != 'PASS_WITH_DECLARED_FAILURES'",
+          "entryMismatch": []
+        },
+        {
+          "case": "test_scientific_setup_and_abnormal_exit_cannot_earn_case_credit (test_regression_ledger.PopulationTests.test_scientific_setup_and_abnormal_exit_cannot_earn_case_credit) (child='ordinary')",
+          "message": "AssertionError: 'FAIL' != 'PASS_WITH_DECLARED_FAILURES'",
+          "entryMismatch": []
+        },
+        {
+          "case": "test_scientific_setup_and_abnormal_exit_cannot_earn_case_credit (test_regression_ledger.PopulationTests.test_scientific_setup_and_abnormal_exit_cannot_earn_case_credit) (child='setup')",
+          "message": "AssertionError: 'setup' not found in 'scientific child exit code 1 disagrees with execution or runtime terminal: scientific-js; node: typed runtime channel is incomplete; javascript: reporter lifecycle is unfinished; javascript: reporter root plan does not reconcile with the observed population; jav",
+          "entryMismatch": []
+        },
+        {
+          "case": "test_scientific_setup_and_abnormal_exit_cannot_earn_case_credit (test_regression_ledger.PopulationTests.test_scientific_setup_and_abnormal_exit_cannot_earn_case_credit) (child='abnormal')",
+          "message": "AssertionError: {'tests': 0, 'pass': 0, 'fail': 0, 'cancelled': 0, 'skipped': 0, 'todo': 0} != {'tests': 1, 'pass': 0, 'fail': 1, 'cancelled': 0, 'skipped': 0, 'todo': 0}",
+          "entryMismatch": []
+        },
+        {
+          "case": "test_unreadable_logs_keep_exited_rows_in_the_persisted_receipt (test_regression_ledger.PopulationTests.test_unreadable_logs_keep_exited_rows_in_the_persisted_receipt) (index=2)",
+          "message": "AssertionError: {'exi[26 chars]ts': 0, 'pass': 0, 'fail': 0, 'cancelled': 0, [20 chars]: 0}} != {'exi[26 chars]ts': 1, 'pass': 0, 'fail': 1, 'cancelled': 0, [20 chars]: 0}}",
+          "entryMismatch": []
+        }
+      ],
+      "reason": "ledger: unexpected failure, unexpected pass or absent ledgered case"
+    },
+    {
+      "name": "py-test_solar_continuity",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "tests": 6,
+        "startedTests": 6,
+        "passCases": 6,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "outputComplete": true,
+      "log": "py-test_solar_continuity.log",
+      "logSha256": "402af43fa834ae224b9090ec626980ad8d6dfa37b988aecd230afd8d1f0f0675",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete typed unittest lifecycle"
+    },
+    {
+      "name": "py-test_verify_v1_pages",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "tests": 21,
+        "startedTests": 21,
+        "passCases": 21,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "outputComplete": true,
+      "log": "py-test_verify_v1_pages.log",
+      "logSha256": "939729c9a876614bbc108139dc9b6fc699742a8fc13beae2b34684d37269e191",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete typed unittest lifecycle"
+    },
+    {
+      "name": "py-r0022-paint-cost",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "tests": 32,
+        "startedTests": 32,
+        "passCases": 32,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "outputComplete": true,
+      "log": "py-r0022-paint-cost.log",
+      "logSha256": "02d327b149fa79b10affb80aa5cffd03491a567c04d4cf22b1f09e472d104981",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete typed unittest lifecycle"
+    },
+    {
+      "name": "py-weather-no-timetable-assembly",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "tests": 9,
+        "startedTests": 9,
+        "passCases": 9,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "outputComplete": true,
+      "log": "py-weather-no-timetable-assembly.log",
+      "logSha256": "2b7bcdab23a5e8a20185881ed32df076eb3e534fbe50723c614b500be600daa3",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete typed unittest lifecycle"
+    },
+    {
+      "name": "py-weather-no-timetable-native-oracles",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "tests": 78,
+        "startedTests": 78,
+        "passCases": 78,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "outputComplete": true,
+      "log": "py-weather-no-timetable-native-oracles.log",
+      "logSha256": "07bd04de49c677d61b03d617b1c73f32e225b13dec61684e6b2e42a5579c8144",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete typed unittest lifecycle"
+    },
+    {
+      "name": "vendor-scientific",
+      "status": "FAIL",
+      "exitCode": 1,
+      "execution": {
+        "state": "exited",
+        "returnCode": 1
+      },
+      "counts": {
+        "passCases": 117,
+        "failCases": 0,
+        "notExecutedCases": 1
+      },
+      "outputComplete": false,
+      "log": "vendor-scientific.log",
+      "logSha256": "9e91a49e53b95a2b1444b5ebfd18c9c0e568547f9464904bf6ee813c74d8cb2c",
+      "declaredIds": [],
+      "unexpectedFail": [
+        {
+          "case": "<runtime>",
+          "message": "unhandledRejection: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'd:'",
+          "entryMismatch": []
+        },
+        {
+          "case": "<runtime>",
+          "message": "uncaughtException: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'd:'",
+          "entryMismatch": []
+        }
+      ],
+      "reason": "nonzero child exit"
+    },
+    {
+      "name": "real-sky-r0034-a1-aureole-lattice",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "tests": 7,
+        "pass": 7,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputComplete": true,
+      "log": "real-sky-r0034-a1-aureole-lattice.log",
+      "logSha256": "a7efcfbe6c80902c2b27c5c698a4dd2eee03552cd805814abb79d0ce48fd90c9",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete TAP terminal"
+    },
+    {
+      "name": "real-sky-r0035-scintillation",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "tests": 72,
+        "pass": 72,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputComplete": true,
+      "log": "real-sky-r0035-scintillation.log",
+      "logSha256": "8b8ed0a3194e161455b563100f3b5405240a0f3dd7ca1cc9a75f3c2d916fcaf8",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete TAP terminal"
+    },
+    {
+      "name": "py-test_r0028_outcome_model",
+      "status": "FAIL",
+      "exitCode": 1,
+      "execution": {
+        "state": "exited",
+        "returnCode": 1
+      },
+      "counts": {
+        "tests": 126,
+        "startedTests": 126,
+        "passCases": 119,
+        "failCases": 7,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "outputComplete": true,
+      "log": "py-test_r0028_outcome_model.log",
+      "logSha256": "9343b852cf86b24101f081c6791ade792aa3c278c17d377e55fb52c9f2488861",
+      "declaredIds": [],
+      "unexpectedFail": [
+        {
+          "case": "test_scientific_timeout_retains_a_completed_viewer_failure (test_r0028_interruption_evidence.InterruptionEvidenceTests.test_scientific_timeout_retains_a_completed_viewer_failure)",
+          "message": "AssertionError: False is not true : the timeout must be armed only after the intended JS child is ready",
+          "entryMismatch": []
+        },
+        {
+          "case": "test_scientific_viewer_exit_contradiction_cannot_invent_a_passing_builder (test_r0028_interruption_evidence.InterruptionEvidenceTests.test_scientific_viewer_exit_contradiction_cannot_invent_a_passing_builder)",
+          "message": "AssertionError: Lists differ: [1, 7, 0] != [1, 0, 0]",
+          "entryMismatch": []
+        },
+        {
+          "case": "test_extra_runtime_event_does_not_pass_a_negative_harness_control (test_r0028_mutation_sites.MutationAssertionSiteTests.test_extra_runtime_event_does_not_pass_a_negative_harness_control)",
+          "message": "AssertionError: False is not true : {'result': {'detected': False, 'category': 'harness', 'reason': 'fixture or case error: ordinary held star positions remain stable across a healthy render (SetupError) | first accepted target cannot retain the unresolved-coordinate projection (SetupError) | same-d",
+          "entryMismatch": []
+        },
+        {
+          "case": "test_real_mask_fault_cannot_credit_the_moon_ready_comparison (test_r0028_mutation_sites.MutationAssertionSiteTests.test_real_mask_fault_cannot_credit_the_moon_ready_comparison)",
+          "message": "AssertionError: 'harness' != 'wrong-assertion'",
+          "entryMismatch": []
+        },
+        {
+          "case": "test_real_projection_failure_retains_a_later_uncaught_exception (test_r0028_mutation_sites.MutationAssertionSiteTests.test_real_projection_failure_retains_a_later_uncaught_exception)",
+          "message": "AssertionError: False is not true : {'result': {'detected': False, 'category': 'harness', 'reason': 'fixture or case error: ordinary held star positions remain stable across a healthy render (SetupError) | first accepted target cannot retain the unresolved-coordinate projection (SetupError) | same-d",
+          "entryMismatch": []
+        },
+        {
+          "case": "test_real_stale_pending_fault_cannot_credit_the_commit_comparison (test_r0028_mutation_sites.MutationAssertionSiteTests.test_real_stale_pending_fault_cannot_credit_the_commit_comparison)",
+          "message": "AssertionError: 'harness' != 'wrong-assertion'",
+          "entryMismatch": []
+        },
+        {
+          "case": "test_node_reporter_typed_events_complete_with_tap_diagnostics (test_r0028_channel_scopes.ChannelScopeTests.test_node_reporter_typed_events_complete_with_tap_diagnostics)",
+          "message": "AssertionError: 7 != 0 : node:internal/test_runner/harness:121",
+          "entryMismatch": []
+        }
+      ],
+      "reason": "ledger: unexpected failure, unexpected pass or absent ledgered case"
+    },
+    {
+      "name": "py-test_r0028_unittest_outcomes",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "tests": 42,
+        "startedTests": 42,
+        "passCases": 42,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "outputComplete": true,
+      "log": "py-test_r0028_unittest_outcomes.log",
+      "logSha256": "dd432fc3e91b6341ca1d2936de6449d5eb61d3ecec590244c83b3b56ed5a3850",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete typed unittest lifecycle"
+    },
+    {
+      "name": "py-test_r0028_scientific_binding",
+      "status": "FAIL",
+      "exitCode": 1,
+      "execution": {
+        "state": "exited",
+        "returnCode": 1
+      },
+      "counts": {
+        "tests": 33,
+        "startedTests": 33,
+        "passCases": 5,
+        "failCases": 28,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "outputComplete": true,
+      "log": "py-test_r0028_scientific_binding.log",
+      "logSha256": "38a06382b0b83fde19d208bc47ca41917139c5e5a3bf2b2435e0028fc0ab0d8b",
+      "declaredIds": [],
+      "unexpectedFail": [
+        {
+          "case": "test_nested_scientific_receipt_uses_the_original_temporary_root (test_r0028_scientific_binding.ScientificBindingTests.test_nested_scientific_receipt_uses_the_original_temporary_root)",
+          "message": "AssertionError: 1 != 3 : ('vendor-scientific 1 FAIL {\\'passCases\\': 2, \\'failCases\\': 0, \\'notExecutedCases\\': 0}\\nVERDICT FAIL\\n[r0028-runtime] {\"channelPath\": \"D:\\\\\\\\a\\\\\\\\_temp\\\\\\\\r28w\\\\\\\\baseline\\\\\\\\evidence\\\\\\\\receipt with spaces\\\\\\\\tmp\\\\\\\\nested-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "entryMismatch": []
+        },
+        {
+          "case": "test_receipt_binds_invocation_and_canonical_output_directory (test_r0028_scientific_binding.ScientificBindingTests.test_receipt_binds_invocation_and_canonical_output_directory)",
+          "message": "AssertionError: 1 != 0 : ('viewer-build 0\\nscientific-js 7\\nscientific-python 0\\n', [{'name': 'viewer-build', 'execution': {'state': 'exited', 'returnCode': 0}, 'workingDirectory': 'D:\\\\a\\\\_temp\\\\r28w\\\\baseline\\\\evidence\\\\receipt with spaces\\\\tmp\\\\c-c9b3281b459c\\\\r0028-science-binding-ivuug656\\\\chil",
+          "entryMismatch": []
+        },
+        {
+          "case": "test_receipt_hashes_every_closed_child_log (test_r0028_scientific_binding.ScientificBindingTests.test_receipt_hashes_every_closed_child_log)",
+          "message": "AssertionError: 1 != 0 : ('viewer-build 0\\nscientific-js 7\\nscientific-python 0\\n', [{'name': 'viewer-build', 'execution': {'state': 'exited', 'returnCode': 0}, 'workingDirectory': 'D:\\\\a\\\\_temp\\\\r28w\\\\baseline\\\\evidence\\\\receipt with spaces\\\\tmp\\\\c-c9b3281b459c\\\\r0028-science-binding-shgfrjh7\\\\chil",
+          "entryMismatch": []
+        },
+        {
+          "case": "test_registered_fresh_science_earns_only_its_exact_declaration (test_r0028_scientific_binding.ScientificBindingTests.test_registered_fresh_science_earns_only_its_exact_declaration)",
+          "message": "AssertionError: 1 != 3 : vendor-scientific 1 FAIL {'passCases': 2, 'failCases': 0, 'notExecutedCases': 0}",
+          "entryMismatch": []
+        },
+        {
+          "case": "test_registered_prior_science_cannot_credit_a_new_failure (test_r0028_scientific_binding.ScientificBindingTests.test_registered_prior_science_cannot_credit_a_new_failure)",
+          "message": "AssertionError: Lists differ: [0, 7, 0] != [0, 1, 0]",
+          "entryMismatch": []
+        },
+        {
+          "case": "test_standalone_run_api_does_not_invent_parent_provenance (test_r0028_scientific_binding.ScientificBindingTests.test_standalone_run_api_does_not_invent_parent_provenance)",
+          "message": "AssertionError: 1 != 0 : ('viewer-build 0\\nscientific-js 7\\nscientific-python 0\\n', [{'name': 'viewer-build', 'execution': {'state': 'exited', 'returnCode': 0}, 'workingDirectory': 'D:\\\\a\\\\_temp\\\\r28w\\\\baseline\\\\evidence\\\\receipt with spaces\\\\tmp\\\\c-c9b3281b459c\\\\r0028-science-binding-dgweq4dg\\\\chil",
+          "entryMismatch": []
+        },
+        {
+          "case": "test_changed_failed_identity_conserves_an_unbound_non_dischargeable_failure (r0028_scientific_inventory_controls.RegisteredScientificInventoryControls.test_changed_failed_identity_conserves_an_unbound_non_dischargeable_failure)",
+          "message": "AssertionError: False is not true",
+          "entryMismatch": []
+        },
+        {
+          "case": "test_changed_inventory_bytes_withhold_credit_and_conserve_beta (r0028_scientific_inventory_controls.RegisteredScientificInventoryControls.test_changed_inventory_bytes_withhold_credit_and_conserve_beta)",
+          "message": "AssertionError: False is not true",
+          "entryMismatch": []
+        },
+        {
+          "case": "test_current_complete_inventory_keeps_the_exact_declared_failure_name (r0028_scientific_inventory_controls.RegisteredScientificInventoryControls.test_current_complete_inventory_keeps_the_exact_declared_failure_name)",
+          "message": "AssertionError: 1 != 3 : vendor-scientific 1 FAIL {'passCases': 3, 'failCases': 0, 'notExecutedCases': 0}",
+          "entryMismatch": []
+        },
+        {
+          "case": "test_displaced_failed_outcome_conserves_an_unbound_non_dischargeable_failure (r0028_scientific_inventory_controls.RegisteredScientificInventoryControls.test_displaced_failed_outcome_conserves_an_unbound_non_dischargeable_failure)",
+          "message": "AssertionError: False is not true",
+          "entryMismatch": []
+        },
+        {
+          "case": "test_malformed_required_channel_withholds_credit_and_conserves_beta (r0028_scientific_inventory_controls.RegisteredScientificInventoryControls.test_malformed_required_channel_withholds_credit_and_conserves_beta)",
+          "message": "AssertionError: False is not true",
+          "entryMismatch": []
+        },
+        {
+          "case": "test_missing_failed_start_conserves_an_unbound_non_dischargeable_failure (r0028_scientific_inventory_controls.RegisteredScientificInventoryControls.test_missing_failed_start_conserves_an_unbound_non_dischargeable_failure)",
+          "message": "AssertionError: False is not true",
+          "entryMismatch": []
+        },
+        {
+          "case": "test_removed_method_with_current_tree_pin_withholds_all_case_credit (r0028_scientific_inventory_controls.RegisteredScientificInventoryControls.test_removed_method_with_current_tree_pin_withholds_all_case_credit)",
+          "message": "AssertionError: False is not true",
+          "entryMismatch": []
+        },
+        {
+          "case": "test_typed_identity_and_membership_mutations_are_behaviorally_killed (r0028_scientific_inventory_controls.ScientificInventoryMutationControls.test_typed_identity_and_membership_mutations_are_behaviorally_killed)",
+          "message": "AssertionError: 1 != 0 : test_lone_surrogate_title_keeps_exact_runtime_identity (__main__.ScientificInventoryRegressionWitnesses.test_lone_surrogate_title_keeps_exact_runtime_identity) ... FAIL",
+          "entryMismatch": []
+        },
+        {
+          "case": "test_lone_surrogate_title_keeps_exact_runtime_identity (r0028_scientific_inventory_controls.ScientificInventoryRegressionWitnesses.test_lone_surrogate_title_keeps_exact_runtime_identity)",
+          "message": "AssertionError: 2 != 0 : viewer-build 0",
+          "entryMismatch": []
+        },
+        {
+          "case": "test_skipped_python_subtest_is_distinct_from_its_executed_method (r0028_scientific_inventory_controls.ScientificInventoryRegressionWitnesses.test_skipped_python_subtest_is_distinct_from_its_executed_method)",
+          "message": "AssertionError: 2 != 0 : viewer-build 0",
+          "entryMismatch": []
+        },
+        {
+          "case": "test_title_path_follows_parent_across_defining_files (r0028_scientific_inventory_controls.ScientificInventoryRegressionWitnesses.test_title_path_follows_parent_across_defining_files)",
+          "message": "AssertionError: 2 != 0 : viewer-build 0",
+          "entryMismatch": []
+        },
+        {
+          "case": "test_changed_stream_or_producer_bytes_refuse_retained_results (r0028_scientific_inventory_controls.ScientificInventoryRuntimeControls.test_changed_stream_or_producer_bytes_refuse_retained_results)",
+          "message": "AssertionError: 2 != 0 : viewer-build 0",
+          "entryMismatch": []
+        },
+        {
+          "case": "test_incomplete_and_malformed_reporter_channels_conserve_failed_members (r0028_scientific_inventory_controls.ScientificInventoryRuntimeControls.test_incomplete_and_malformed_reporter_channels_conserve_failed_members)",
+          "message": "AssertionError: 2 != 0 : viewer-build 0",
+          "entryMismatch": []
+        },
+        {
+          "case": "test_inventory_schema_rejects_malformed_and_missing_parent_occurrences (r0028_scientific_inventory_controls.ScientificInventoryRuntimeControls.test_inventory_schema_rejects_malformed_and_missing_parent_occurrences)",
+          "message": "AssertionError: 2 != 0 : viewer-build 0",
+          "entryMismatch": []
+        },
+        {
+          "case": "test_method_display_does_not_supply_runtime_identity (r0028_scientific_inventory_controls.ScientificInventoryRuntimeControls.test_method_display_does_not_supply_runtime_identity)",
+          "message": "AssertionError: 2 != 0 : viewer-build 0",
+          "entryMismatch": []
+        },
+        {
+          "case": "test_missing_extra_repeated_and_skip_members_fail_independently_of_tree_pin (r0028_scientific_inventory_controls.ScientificInventoryRuntimeControls.test_missing_extra_repeated_and_skip_members_fail_independently_of_tree_pin)",
+          "message": "AssertionError: 2 != 0 : viewer-build 0",
+          "entryMismatch": []
+        },
+        {
+          "case": "test_official_plan_and_summary_are_independent_completion_obligations (r0028_scientific_inventory_controls.ScientificInventoryRuntimeControls.test_official_plan_and_summary_are_independent_completion_obligations)",
+          "message": "AssertionError: 2 != 0 : viewer-build 0",
+          "entryMismatch": []
+        },
+        {
+          "case": "test_repeated_python_ids_and_subtest_parameters_keep_occurrences (r0028_scientific_inventory_controls.ScientificInventoryRuntimeControls.test_repeated_python_ids_and_subtest_parameters_keep_occurrences)",
+          "message": "AssertionError: 2 != 0 : viewer-build 0",
+          "entryMismatch": []
+        },
+        {
+          "case": "test_subtest_skip_change_fails_without_relabelling_the_parent (r0028_scientific_inventory_controls.ScientificInventoryRuntimeControls.test_subtest_skip_change_fails_without_relabelling_the_parent)",
+          "message": "AssertionError: 2 != 0 : viewer-build 0",
+          "entryMismatch": []
+        },
+        {
+          "case": "test_title_forms_and_concurrent_nested_labels_keep_distinct_paths (r0028_scientific_inventory_controls.ScientificInventoryRuntimeControls.test_title_forms_and_concurrent_nested_labels_keep_distinct_paths)",
+          "message": "AssertionError: 2 != 0 : viewer-build 0",
+          "entryMismatch": []
+        },
+        {
+          "case": "test_unbound_failed_outcomes_survive_identity_and_lifecycle_damage (r0028_scientific_inventory_controls.ScientificInventoryRuntimeControls.test_unbound_failed_outcomes_survive_identity_and_lifecycle_damage)",
+          "message": "AssertionError: 2 != 0 : viewer-build 0",
+          "entryMismatch": []
+        },
+        {
+          "case": "test_writer_requires_deliberate_update_and_preserves_existing_policy (r0028_scientific_inventory_controls.ScientificInventoryRuntimeControls.test_writer_requires_deliberate_update_and_preserves_existing_policy)",
+          "message": "AssertionError: 2 != 0 : viewer-build 0",
+          "entryMismatch": []
+        }
+      ],
+      "reason": "ledger: unexpected failure, unexpected pass or absent ledgered case"
+    },
+    {
+      "name": "py-test_r0028_source_binding",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "tests": 3,
+        "startedTests": 3,
+        "passCases": 3,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "outputComplete": true,
+      "log": "py-test_r0028_source_binding.log",
+      "logSha256": "2bec2d86328ced4b91a72d77dbde66e80cfeaf96512046b82d1d064e25668e51",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete typed unittest lifecycle"
+    }
+  ],
+  "artifact": {
+    "id": 15531087148,
+    "name": "r0028-windows-full-baseline-f40a6f1cc7d9c837aed1b55abfd15e1398bbaca5-1",
+    "size_in_bytes": 26288437,
+    "url": "https://api.github.com/repos/theislampill/salah_widget/actions/artifacts/15531087148",
+    "archive_download_url": "https://api.github.com/repos/theislampill/salah_widget/actions/artifacts/15531087148/zip",
+    "expired": false,
+    "created_at": "2026-12-01T19:34:05Z",
+    "expires_at": "2026-12-08T19:34:00Z",
+    "updated_at": "2026-12-01T19:34:05Z",
+    "digest": "sha256:e74d83c064a239d08b3ff55817fdd94769ae6c22e7bdabc879e813338a85be5a",
+    "workflow_run": {
+      "id": 46721622211,
+      "repository_id": 1268986768,
+      "head_repository_id": 1268986768,
+      "head_branch": "pro/r0028-windows-20261202",
+      "head_sha": "c4a18fa5ff7d431742c7a6c2c37119bc0c3070ed"
+    }
+  },
+  "artifactMembers": {
+    "schema": "salah-artifact-members/1",
+    "artifactId": 15531087148,
+    "zipSha256": "e74d83c064a239d08b3ff55817fdd94769ae6c22e7bdabc879e813338a85be5a",
+    "memberCount": 3355,
+    "uncompressedBytes": 121377902,
+    "excludedMembers": []
+  },
+  "rawJobLog": {
+    "jobId": 142908277116,
+    "runId": 46721622211,
+    "representation": "Complete decoded GitHub job-log API content encoded as UTF-8, preserving supplied CRLF and BOM; not a claim of original transport bytes.",
+    "bytes": 795631,
+    "sha256": "a637f059158f578e7107021ee22a809cac3bcee6b74841f3e5e6d34162965b94",
+    "unicodeCharacters": 795629,
+    "hasUtf8Bom": true,
+    "crlfCount": 945
+  },
+  "priorAttemptAdditionalFailuresNow": [
+    {
+      "name": "native-test-glob",
+      "status": "PASS_WITH_DECLARED_FAILURES",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "tests": 1485,
+        "pass": 1480,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 1,
+        "todo": 4
+      },
+      "outputComplete": true,
+      "log": "native-test-glob.log",
+      "logSha256": "1177ddbbbf767c0e3766180eb7626746c89799e47feb5a95d8bbd353ca56307f",
+      "declaredIds": [
+        "R28-L01",
+        "R28-L02",
+        "R28-L03",
+        "R28-L04",
+        "R28-L17"
+      ],
+      "unexpectedFail": [],
+      "reason": "every failure/unexecuted case is an exact ledger entry"
+    },
+    {
+      "name": "r0017-cloud-visibility",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "passCases": 39,
+        "failCases": 0
+      },
+      "outputComplete": true,
+      "log": "r0017-cloud-visibility.log",
+      "logSha256": "58f1455578cc6cd4496cbcd1ec8dec01180fe9cd2938e86534938d5e008f7201",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete named result array"
+    },
+    {
+      "name": "r0022-baseline-balance",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "passCases": 37,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "outputComplete": true,
+      "log": "r0022-baseline-balance.log",
+      "logSha256": "9740ee8c25d82b71c6d036936ba94a5b2877b60d54ba5fed779282e6b3e61a46",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete declared case lines"
+    },
+    {
+      "name": "real-sky-moon-projection-cache",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outputComplete": true,
+      "log": "real-sky-moon-projection-cache.log",
+      "logSha256": "2ca1ae66d0cb8cb94977299d7195f99d4005b9bca15327c9bf610fe2e9efedcd",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete TAP terminal"
+    },
+    {
+      "name": "py-real-sky-generator_atomicity_test",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "tests": 12,
+        "startedTests": 12,
+        "passCases": 12,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "outputComplete": true,
+      "log": "py-real-sky-generator_atomicity_test.log",
+      "logSha256": "f7f0df10884da7b06b1808b067c73df28ddaea52d4c91f020d99e3d64d868782",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete typed unittest lifecycle"
+    },
+    {
+      "name": "py-test_installer_preview_normal_profile",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "tests": 11,
+        "startedTests": 11,
+        "passCases": 11,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "outputComplete": true,
+      "log": "py-test_installer_preview_normal_profile.log",
+      "logSha256": "49f75293bd8d77b75e239b03d61d6b91f310b4687cb986b7def8b88cedf9945f",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete typed unittest lifecycle"
+    },
+    {
+      "name": "py-test_r0007_native_request",
+      "status": "PASS_WITH_DECLARED_FAILURES",
+      "exitCode": 1,
+      "execution": {
+        "state": "exited",
+        "returnCode": 1
+      },
+      "counts": {
+        "tests": 24,
+        "startedTests": 24,
+        "passCases": 23,
+        "failCases": 1,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "outputComplete": true,
+      "log": "py-test_r0007_native_request.log",
+      "logSha256": "761d2c8409ecb7fdce881ca31029aa0123c5f6863bd409dc9738e9606d37e9e9",
+      "declaredIds": [
+        "R28-L12"
+      ],
+      "unexpectedFail": [],
+      "reason": "every failure/unexecuted case is an exact ledger entry"
+    },
+    {
+      "name": "py-test_r0007_public_delivery",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "tests": 23,
+        "startedTests": 23,
+        "passCases": 23,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "outputComplete": true,
+      "log": "py-test_r0007_public_delivery.log",
+      "logSha256": "b3c9bab2b418f2596513f7804a4a46650c6834c31cd91e8e665835b89b670860",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete typed unittest lifecycle"
+    },
+    {
+      "name": "py-test_verify_v1_pages",
+      "status": "PASS",
+      "exitCode": 0,
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "counts": {
+        "tests": 21,
+        "startedTests": 21,
+        "passCases": 21,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      },
+      "outputComplete": true,
+      "log": "py-test_verify_v1_pages.log",
+      "logSha256": "939729c9a876614bbc108139dc9b6fc699742a8fc13beae2b34684d37269e191",
+      "declaredIds": [],
+      "unexpectedFail": [],
+      "reason": "complete typed unittest lifecycle"
+    }
+  ],
+  "scientificJournal": {
+    "sha256": "803bff4a05daefd5086d9f70d2623ff6dd2eca30557b6fea02fb327ee2dfe473",
+    "status": "FAIL",
+    "producerComplete": true,
+    "exitVector": [
+      0,
+      7,
+      0
+    ],
+    "outerOutputComplete": false,
+    "qualificationClaim": false
+  },
+  "boundFiles": [
+    {
+      "path": "extracted/environment.json",
+      "bytes": 23702,
+      "sha256": "efb73469d22195324d8c50d133dcd5bb23df6e28bf6d6bc4f8cdfc39aad4441f"
+    },
+    {
+      "path": "extracted/expected-comparison.json",
+      "bytes": 1759,
+      "sha256": "a45a65c29e973062a727df693151375a5ab60ff970ee2d019141075375c7b2e2"
+    },
+    {
+      "path": "extracted/runner-process.json",
+      "bytes": 1394,
+      "sha256": "f4e89c85b80d6ab93601fd6eec35ef48b38c2bff954b8d07b347fb9372b4b9fc"
+    },
+    {
+      "path": "extracted/receipt with spaces/results.json",
+      "bytes": 31891970,
+      "sha256": "5bcdf9f18b8492bee8171f0d2606fec001c23be9d5cb7fda2c9e12c338ad81ba"
+    },
+    {
+      "path": "extracted/subject-byte-identity-before.json",
+      "bytes": 562,
+      "sha256": "dd1955d596fe926c07fe92ad2097654826b9cbf41cb920677fb388896acbf911"
+    },
+    {
+      "path": "extracted/subject-byte-identity-after.json",
+      "bytes": 565,
+      "sha256": "3c187b593c39e66787124177651c2629cf9aac50e0620890e2676aae7470bbc8"
+    },
+    {
+      "path": "extracted/control-helper-byte-identity.json",
+      "bytes": 645,
+      "sha256": "7610f0d815a7c032600688d0c120fd3e30ec113bb18b0a6147bfafae940e35eb"
+    }
+  ]
+}

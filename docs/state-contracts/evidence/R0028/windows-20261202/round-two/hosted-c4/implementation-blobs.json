@@ -1,0 +1,4498 @@
+{
+  "schema": "salah-r0028-implementation-blobs/1",
+  "head": "c4a18fa5ff7d431742c7a6c2c37119bc0c3070ed",
+  "tree": "dc844961f68e668658b3782e824ec059a4b2f92d",
+  "base": "0014622399610dfcce78b617f3e46f41b5d5f4c5",
+  "scope": "Committed tool, test and workflow blobs; source identity only, not a qualification verdict",
+  "documentationRootPaths": [
+    "IMPLICIT_STATES.md"
+  ],
+  "ledgerBlob": "914d03fd9f32edec4184e8e2a1fdd2ea3721279f",
+  "changedPathsAgainstPR187": [
+    ".github/workflows/qualification.yml",
+    ".github/workflows/r0028-windows-controllers.yml",
+    "IMPLICIT_STATES.md",
+    "docs/state-contracts/R0028-outcome-model.md",
+    "docs/state-contracts/R0028-windows-expected.json",
+    "docs/state-contracts/R0028-windows-expected.md",
+    "docs/state-contracts/R0028-windows-plan.md",
+    "docs/state-contracts/R0028-windows-round-two.md",
+    "docs/state-contracts/R0028-windows.md",
+    "docs/state-contracts/R0028.md",
+    "docs/state-contracts/evidence/R0028/windows-20261202/earlier-attempts.json",
+    "docs/state-contracts/evidence/R0028/windows-20261202/earlier-attempts.zip",
+    "docs/state-contracts/evidence/R0028/windows-20261202/independent-review.md",
+    "docs/state-contracts/evidence/R0028/windows-20261202/mutation-review.md",
+    "docs/state-contracts/evidence/R0028/windows-20261202/owner-second-round.md",
+    "docs/state-contracts/evidence/R0028/windows-20261202/red-green/launcher/index.json",
+    "docs/state-contracts/evidence/R0028/windows-20261202/red-green/launcher/runner-portability-red.log",
+    "docs/state-contracts/evidence/R0028/windows-20261202/red-green/launcher/temp-binding-red.log",
+    "docs/state-contracts/evidence/R0028/windows-20261202/red-green/newline/commands.md",
+    "docs/state-contracts/evidence/R0028/windows-20261202/red-green/newline/member-index.json",
+    "docs/state-contracts/evidence/R0028/windows-20261202/red-green/newline/raw-evidence.tar.xz",
+    "docs/state-contracts/evidence/R0028/windows-20261202/red-green/newline/summary.json",
+    "docs/state-contracts/evidence/R0028/windows-20261202/red-green/node/index.json",
+    "docs/state-contracts/evidence/R0028/windows-20261202/red-green/node/node-red-green.zip",
+    "docs/state-contracts/evidence/R0028/windows-20261202/red-green/reporter-url/index.json",
+    "docs/state-contracts/evidence/R0028/windows-20261202/red-green/reporter-url/reporter-channel-green.log",
+    "docs/state-contracts/evidence/R0028/windows-20261202/red-green/reporter-url/reporter-url-green.log",
+    "docs/state-contracts/evidence/R0028/windows-20261202/red-green/reporter-url/reporter-url-red.log",
+    "docs/state-contracts/evidence/R0028/windows-20261202/red-green/scientific/index.json",
+    "docs/state-contracts/evidence/R0028/windows-20261202/red-green/scientific/scientific-controller-green.log",
+    "docs/state-contracts/evidence/R0028/windows-20261202/red-green/scientific/scientific-diagnostics-red.log",
+    "docs/state-contracts/evidence/R0028/windows-20261202/red-green/scientific/scientific-temp-layout-red.log",
+    "docs/state-contracts/evidence/R0028/windows-20261202/round-two/README.md",
+    "docs/state-contracts/evidence/R0028/windows-20261202/round-two/checkout-byte-controls/controls.json",
+    "docs/state-contracts/evidence/R0028/windows-20261202/round-two/checkout-byte-controls/native-request-newline-members.json",
+    "docs/state-contracts/evidence/R0028/windows-20261202/round-two/checkout-byte-controls/native-request-newline-red-green.tar.xz",
+    "docs/state-contracts/evidence/R0028/windows-20261202/round-two/checkout-byte-controls/r28-windows-byte-guard-green-final.log",
+    "docs/state-contracts/evidence/R0028/windows-20261202/round-two/checkout-byte-controls/r28-windows-byte-guard-red.log",
+    "docs/state-contracts/evidence/R0028/windows-20261202/round-two/hosted-a329/gate-parity-a329.zip",
+    "docs/state-contracts/evidence/R0028/windows-20261202/round-two/hosted-a329/gate-parity-a329.zip.metadata.json",
+    "docs/state-contracts/evidence/R0028/windows-20261202/round-two/hosted-a329/gate-pins-a329.zip",
+    "docs/state-contracts/evidence/R0028/windows-20261202/round-two/hosted-a329/gate-pins-a329.zip.metadata.json",
+    "docs/state-contracts/evidence/R0028/windows-20261202/round-two/hosted-a329/gate-suites-a329.zip",
+    "docs/state-contracts/evidence/R0028/windows-20261202/round-two/hosted-a329/gate-suites-a329.zip.metadata.json",
+    "docs/state-contracts/evidence/R0028/windows-20261202/round-two/hosted-a329/gate-v1-a329.zip",
+    "docs/state-contracts/evidence/R0028/windows-20261202/round-two/hosted-a329/gate-v1-a329.zip.metadata.json",
+    "docs/state-contracts/evidence/R0028/windows-20261202/round-two/hosted-a329/implementation-blobs.json",
+    "docs/state-contracts/evidence/R0028/windows-20261202/round-two/hosted-a329/linux-independent-readback.json",
+    "docs/state-contracts/evidence/R0028/windows-20261202/round-two/hosted-a329/linux-independent-readback.md",
+    "docs/state-contracts/evidence/R0028/windows-20261202/round-two/hosted-a329/windows-full-baseline-f40-failed-members.json",
+    "docs/state-contracts/evidence/R0028/windows-20261202/round-two/hosted-a329/windows-full-baseline-f40-failed-provenance.json",
+    "docs/state-contracts/evidence/R0028/windows-20261202/round-two/hosted-a329/windows-full-baseline-f40-failed.tar.xz",
+    "docs/state-contracts/evidence/R0028/windows-20261202/round-two/hosted-a329/windows-full-candidate-a329-checkout-byte-evidence.json",
+    "docs/state-contracts/evidence/R0028/windows-20261202/round-two/hosted-a329/windows-full-candidate-a329-failed-members.json",
+    "docs/state-contracts/evidence/R0028/windows-20261202/round-two/hosted-a329/windows-full-candidate-a329-failed-provenance.json",
+    "docs/state-contracts/evidence/R0028/windows-20261202/round-two/hosted-a329/windows-full-candidate-a329-failed.tar.xz",
+    "docs/state-contracts/evidence/R0028/windows-20261202/round-two/hosted-a329/windows-full-candidate-a329-independent-readback.json",
+    "docs/state-contracts/evidence/R0028/windows-20261202/round-two/hosted-a329/windows-full-candidate-a329-public-git-readback.json",
+    "docs/state-contracts/evidence/R0028/windows-20261202/round-two/hosted-a329/windows-full-failed-attempts-readback.md",
+    "docs/state-contracts/evidence/R0028/windows-20261202/round-two/launch-red-green-members.json",
+    "docs/state-contracts/evidence/R0028/windows-20261202/round-two/launch-red-green.tar.xz",
+    "docs/state-contracts/evidence/R0028/windows-20261202/round-two/local-full-cf69-failed-members.json",
+    "docs/state-contracts/evidence/R0028/windows-20261202/round-two/local-full-cf69-failed.tar.xz",
+    "docs/state-contracts/evidence/R0028/windows-20261202/round-two/local-redesign-attempts-members.json",
+    "docs/state-contracts/evidence/R0028/windows-20261202/round-two/local-redesign-attempts-provenance.json",
+    "docs/state-contracts/evidence/R0028/windows-20261202/round-two/local-redesign-attempts.tar.xz",
+    "docs/state-contracts/evidence/R0028/windows-20261202/round-two/local-redesign-outcome-final-members.json",
+    "docs/state-contracts/evidence/R0028/windows-20261202/round-two/local-redesign-outcome-final-provenance.json",
+    "docs/state-contracts/evidence/R0028/windows-20261202/round-two/local-redesign-outcome-final.tar.xz",
+    "docs/state-contracts/evidence/R0028/windows-20261202/round-two/review-red-green-members.json",
+    "docs/state-contracts/evidence/R0028/windows-20261202/round-two/review-red-green.tar.xz",
+    "docs/state-contracts/evidence/R0028/windows-20261202/round-two/scientific-launch-red-green-members.json",
+    "docs/state-contracts/evidence/R0028/windows-20261202/round-two/scientific-launch-red-green.tar.xz",
+    "docs/state-contracts/evidence/R0028/windows-20261202/windows-final-members.json",
+    "docs/state-contracts/evidence/R0028/windows-20261202/windows-final-node-review.md",
+    "docs/state-contracts/evidence/R0028/windows-20261202/windows-final-receipt.tar.xz",
+    "docs/state-contracts/evidence/R0028/windows-20261202/windows-final-scientific-review.md",
+    "docs/state-contracts/evidence/R0028/windows-20261202/windows-final-summary.json",
+    "docs/state-contracts/evidence/R0028/windows-20261202/windows-first-receipt.zip",
+    "docs/state-contracts/evidence/R0028/windows-20261202/windows-first-summary.json",
+    "tests/regression-population.json",
+    "tests/test_native_regression_runner.py",
+    "tests/test_r0007_native_request.py",
+    "tests/test_r0028_channel_scopes.py",
+    "tests/test_r0028_fixture_evaluations.py",
+    "tests/test_r0028_interruption_evidence.py",
+    "tests/test_r0028_mutation_sites.py",
+    "tests/test_r0028_node_runtime.py",
+    "tests/test_r0028_python_runtime.py",
+    "tests/test_r0028_scientific_binding.py",
+    "tests/test_r002a_qualification.py",
+    "tests/test_regression_ledger.py",
+    "tools/cp9/mutation_child_evidence.py",
+    "tools/cp9/mutation_harness.py",
+    "tools/cp9/node_runtime_evidence.cjs",
+    "tools/cp9/run_native_regressions.py",
+    "tools/cp9/run_scientific_regressions.py",
+    "tools/cp9/runtime_evidence.py",
+    "tools/cp9/windows-requirements.txt",
+    "tools/cp9/windows_qualification.ps1",
+    "tools/cp9/windows_qualification.py"
+  ],
+  "files": [
+    {
+      "path": ".github/workflows/b2-staging-parent.yml",
+      "mode": "100644",
+      "blob": "a11bdbbc8bcd9471adc5e86b742e8cedb9ef9846",
+      "bytes": 3719,
+      "sha256": "568ffc11eac31bba8760382b16eb4dacd7647cdb9e08eaefef10c5833e435e24"
+    },
+    {
+      "path": ".github/workflows/delivery-identity.yml",
+      "mode": "100644",
+      "blob": "17b96cee034c186d5a1dd14c4ff9afd9e363c5b8",
+      "bytes": 6960,
+      "sha256": "f816669ed03e57164a6905700e467ba6421dbd0b0dc688318557270b07ad5688"
+    },
+    {
+      "path": ".github/workflows/installer-diagnostic.yml",
+      "mode": "100644",
+      "blob": "789197cade5d2467ef039bdb1860bf65a8504665",
+      "bytes": 2911,
+      "sha256": "e804e4874900442eb87da5e15689150bf19748c6026f046d129bf20cead42651"
+    },
+    {
+      "path": ".github/workflows/installer-environment-observation.yml",
+      "mode": "100644",
+      "blob": "5e28fbe1761766bece1ebabfa6a2dd19125aae7a",
+      "bytes": 7393,
+      "sha256": "0cc006f4311181938ba469cf307519c8ecd2a54d158104732fd2ecb3428c6c90"
+    },
+    {
+      "path": ".github/workflows/installer-native.yml",
+      "mode": "100644",
+      "blob": "4cbf205c3deae0a10c689f5f3319b3fb8a9b6d0d",
+      "bytes": 5655,
+      "sha256": "0b452ab41760f61513aba86629188604959f9a54f767d1e1b6a440e333820104"
+    },
+    {
+      "path": ".github/workflows/installer-preview-docs.yml",
+      "mode": "100644",
+      "blob": "29d8ca1f722b9e41d77a1fd253f868f0128594aa",
+      "bytes": 3178,
+      "sha256": "910f7bde299300ce8350079d4a1ee952a41d602305b4bd181005022c36d9b00f"
+    },
+    {
+      "path": ".github/workflows/installer-preview-linux-namespace.yml",
+      "mode": "100644",
+      "blob": "d45f8583490583492d63927a35bcc9718eab251b",
+      "bytes": 3538,
+      "sha256": "a9dbcb4152388ded002aa1635205d233e43320341d774ea9ee4c8e8e643c1813"
+    },
+    {
+      "path": ".github/workflows/installer-preview-linux-normal-ownership.yml",
+      "mode": "100644",
+      "blob": "3b5fe605ad298f57d470fa7213a504a960b9a066",
+      "bytes": 3929,
+      "sha256": "58f8bbfef2f908b029e025d3535b7be2af96995d99a0dc86e878f6304ec29442"
+    },
+    {
+      "path": ".github/workflows/installer-preview-linux-startup.yml",
+      "mode": "100644",
+      "blob": "c676f88f6c154d2242089be0491e040d79b06c31",
+      "bytes": 3592,
+      "sha256": "4e4d56dc8ba771b4a260a3bb58a4ff7d55b1398669ad292987ff8ffe1e2155e7"
+    },
+    {
+      "path": ".github/workflows/installer-preview-linux-successor.yml",
+      "mode": "100644",
+      "blob": "1120c8b51de143d838d7f2065a5369fe52934fca",
+      "bytes": 3565,
+      "sha256": "16df198aa655a2df5c5bb60b2eb1d87321c050d5eac957856a50a7f38460a2bd"
+    },
+    {
+      "path": ".github/workflows/installer-preview-linux22-native.yml",
+      "mode": "100644",
+      "blob": "0d97715ea3fe357695f139711b97ab56d0618c37",
+      "bytes": 4138,
+      "sha256": "3832d2adc7fd37bc2b789b543c70d1d2d19712eafcde679ae24436dade9cbf42"
+    },
+    {
+      "path": ".github/workflows/installer-preview-macos-native.yml",
+      "mode": "100644",
+      "blob": "9097a675c6e58cd1fda04d5699f47cdce7955a38",
+      "bytes": 2541,
+      "sha256": "9b2ab2aabd7c6f9b9c4ef32398f57803aaaf448e90f85432b9aeea9466d98ab9"
+    },
+    {
+      "path": ".github/workflows/installer-preview-macos-python.yml",
+      "mode": "100644",
+      "blob": "c3411164fe0c51a39a859ae71933674b0aaccd85",
+      "bytes": 3755,
+      "sha256": "7a2aeb313c8867a27db8ae46926fefd288e173ff072eea5a287ba77f59a9290b"
+    },
+    {
+      "path": ".github/workflows/installer-preview-posix.yml",
+      "mode": "100644",
+      "blob": "bbc609b9bcf78a35b504d9ab8e597459e3f4292d",
+      "bytes": 5588,
+      "sha256": "6289af8be948c1083965143dd09f635bc4e478c08cc025d667a411b423d217a4"
+    },
+    {
+      "path": ".github/workflows/installer-preview-recovery.yml",
+      "mode": "100644",
+      "blob": "4d9800bb6b6601a5c775433efba5fc5cf81645b4",
+      "bytes": 5160,
+      "sha256": "a7b2ffb55033afeb403471216e3d5966e1631a2eeffcb35ba84c3331081282fc"
+    },
+    {
+      "path": ".github/workflows/installer-preview-windows-carrier.yml",
+      "mode": "100644",
+      "blob": "cfafb9af40923a3c0b3602560c2f79208b73c3cb",
+      "bytes": 3697,
+      "sha256": "889a51a968a2a2291d3117ada06e0e7b084164fca8d6a7f8b0977f910b7ea4b2"
+    },
+    {
+      "path": ".github/workflows/installer-preview-windows-core.yml",
+      "mode": "100644",
+      "blob": "0289c8358592ec79278dc82983a45bae2b6dbe0d",
+      "bytes": 4760,
+      "sha256": "c0ebf7a877a91fd8c29357dd7a812b0604b483f62f596a14a21d0f6fd0cbd349"
+    },
+    {
+      "path": ".github/workflows/installer-preview-windows-entry-driver.yml",
+      "mode": "100644",
+      "blob": "d2ac2859ff9f39060e5b2d35a8fd359b2c4de55f",
+      "bytes": 4973,
+      "sha256": "930cc324cc0efb7f908222267a236388f6a8c5d40875d07879066f1d5d6f2f92"
+    },
+    {
+      "path": ".github/workflows/installer-preview-windows-full-entry.yml",
+      "mode": "100644",
+      "blob": "f472197f9293687f66923b28a3d7bdeb27b54d06",
+      "bytes": 5523,
+      "sha256": "85ee6d81a9ab041cc745ebe776ada0159817587e0692724943997e1255c120a4"
+    },
+    {
+      "path": ".github/workflows/installer-preview-windows-host.yml",
+      "mode": "100644",
+      "blob": "e4b053d9a2dc18eaf2390e0a0ace1cec5b2a8994",
+      "bytes": 3395,
+      "sha256": "dd30bc47f33b623a6d7f82db23e0e73bd0f69cc38e3e3a7be8dcd5dbeb542c52"
+    },
+    {
+      "path": ".github/workflows/installer-preview-windows-normal-path.yml",
+      "mode": "100644",
+      "blob": "45e3fc71b08ad02e53e9f3b587aa9b3e38e12cf3",
+      "bytes": 4174,
+      "sha256": "b7eedfa1dd483062bf1795de1c44ba407919ee566d4889e7142072d4853c0aca"
+    },
+    {
+      "path": ".github/workflows/installer-preview-windows-normal-profile.yml",
+      "mode": "100644",
+      "blob": "af2b64c157e29c4ae1bbafdcdbd0d323851f9528",
+      "bytes": 4865,
+      "sha256": "dd44610d71dc39b4e33c9472cd8bce0d725b93d0b493251b7ca25a5cda66882a"
+    },
+    {
+      "path": ".github/workflows/installer-preview-windows-routes.yml",
+      "mode": "100644",
+      "blob": "45e3eec0232d41109161d461d864ccdd8f5cc29c",
+      "bytes": 4453,
+      "sha256": "552dd20f618bf33272e81eb39777e901ba9425273f612df30a66006b4ddafc3c"
+    },
+    {
+      "path": ".github/workflows/qualification.yml",
+      "mode": "100644",
+      "blob": "be4c6c92fb74044be70790c60a46a35395ffeecf",
+      "bytes": 7927,
+      "sha256": "ed0834aad31c8d82114e6936ea7022afac09ddab2451fe7258d56cda7e877459"
+    },
+    {
+      "path": ".github/workflows/r0007-native.yml",
+      "mode": "100644",
+      "blob": "b2d2d19670e2f4464063c047466a8837d842b842",
+      "bytes": 4897,
+      "sha256": "d6f3fb404a8622bb283bade798efb74d62cb77d23b005d57eff2ddab75aa10c2"
+    },
+    {
+      "path": ".github/workflows/r0007-public-delivery.yml",
+      "mode": "100644",
+      "blob": "7b0b3e3f3a3aaed31b9ae91e2b37327209a9e3b5",
+      "bytes": 6424,
+      "sha256": "2d8684ba0b12ceed054c45e45edf4352d59afb8a5909decd212af333b6b5eb51"
+    },
+    {
+      "path": ".github/workflows/r000b-weather-withdrawal.yml",
+      "mode": "100644",
+      "blob": "3e1725182ec4293ca77b31040c8efd79f035a4d0",
+      "bytes": 4520,
+      "sha256": "077335c483ee08a54937d4e1b751213753fba4532a679b83c68aac3cb2434de8"
+    },
+    {
+      "path": ".github/workflows/r0013-integration-qualification.yml",
+      "mode": "100644",
+      "blob": "e3ab0ebf496f456038fe2b59b6e3cca989f99608",
+      "bytes": 14479,
+      "sha256": "4111e6e285856b8476e019856dd9fc375dfb0d3e5d8c2c1742f3e16fdd9421f2"
+    },
+    {
+      "path": ".github/workflows/r0015-integration-qualification.yml",
+      "mode": "100644",
+      "blob": "eff3241cfd417fe7cb133438412c86b017af0b8f",
+      "bytes": 27198,
+      "sha256": "c3effb85311f4abce4779a00430508daf4cc1f320535dfa3a7ce41b52784a70b"
+    },
+    {
+      "path": ".github/workflows/r0017-pages-payload.yml",
+      "mode": "100644",
+      "blob": "b670871f0776d9a9ff26a73addfcb6277405be79",
+      "bytes": 1368,
+      "sha256": "2da004b4c0c93ab335ae3d4c74a9b4be96dab932ab9797ca7a3e7f93b4a0cbf3"
+    },
+    {
+      "path": ".github/workflows/r0017-windows-icon-consumers.yml",
+      "mode": "100644",
+      "blob": "1a3a129c0513726af2c9eade1bfbad37e14b1840",
+      "bytes": 18738,
+      "sha256": "893adc5b71086341b7961771f467260e16acd72fbbbecf2c5d66c22148ab3cf9"
+    },
+    {
+      "path": ".github/workflows/r0017-windows-inventory.yml",
+      "mode": "100644",
+      "blob": "320eb6bf5b959d7842333f7a1d21859a3648a21f",
+      "bytes": 3130,
+      "sha256": "d9ba19e3101b559cc7a2b63618810f78bbc1b29d9c7a2203f5fdcb450f252a1f"
+    },
+    {
+      "path": ".github/workflows/r0017-windows-phase2.yml",
+      "mode": "100644",
+      "blob": "b99a116009f5773978629709b7b048f3853eda91",
+      "bytes": 7471,
+      "sha256": "c34a68031bee67c212c2c08cc3ac90bf88e26fbc0db371d5c81853aa83d39514"
+    },
+    {
+      "path": ".github/workflows/r0017-windows-qualification.yml",
+      "mode": "100644",
+      "blob": "a493a237fa9f27bb0187d0cbe96abe6f2b69db52",
+      "bytes": 5662,
+      "sha256": "b59e4b3067934491238c9f67cdb4d20b12de0021ffb935b7d1b0159536dccc99"
+    },
+    {
+      "path": ".github/workflows/r0028-windows-controllers.yml",
+      "mode": "100644",
+      "blob": "80caea323303411b56fbf63de80cea91c74c68c3",
+      "bytes": 4472,
+      "sha256": "6bd97da9a45e10813151d9a9c9b2eb0ad073bfbdc2de4804f20cd7e92c5b437d"
+    },
+    {
+      "path": ".github/workflows/r002b-pages-payload.yml",
+      "mode": "100644",
+      "blob": "7916289068ebf58918d56996bcb478c1170f03f6",
+      "bytes": 4711,
+      "sha256": "089ab1417fbbf7e81c9df984d263b8941ff43e84ab400eb5e0d5fcfadf657b03"
+    },
+    {
+      "path": ".github/workflows/r0039-installer-probes.yml",
+      "mode": "100644",
+      "blob": "2c6c59c232efed6ebfa87b99c6ca2c6a9bb93933",
+      "bytes": 4858,
+      "sha256": "5cfa58c042fbc2a608fb4ef0dc80f7c7db7e27c7c6fc96509c30d4171e255e6c"
+    },
+    {
+      "path": "tests/builder-preview-publication-fixture.cjs",
+      "mode": "100644",
+      "blob": "fde1e3bd75680281ad2c8e94c4068a9dad000906",
+      "bytes": 29691,
+      "sha256": "f2f7800cc62c75d7027865a7dfc516710b93d2469ec6c87b9965b208d1542cb1"
+    },
+    {
+      "path": "tests/builder-preview-publication-mutations.test.cjs",
+      "mode": "100644",
+      "blob": "e0cc34895f847375baeedf372dc22c51c126219e",
+      "bytes": 5808,
+      "sha256": "91d6c95a283957c0ac7eb1cf7d3cdd24029504ecb84a5c473ed31a4039470259"
+    },
+    {
+      "path": "tests/builder-preview-publication.test.cjs",
+      "mode": "100644",
+      "blob": "0dd35993740dc36313d7be515a10cfd08b8d60d1",
+      "bytes": 2962,
+      "sha256": "bbeac573c7c265691fdf91ecd2ecde4555aed1d8f6f1a51bf1da4ac4349bbd9e"
+    },
+    {
+      "path": "tests/builder-reverse-admission-mutations.test.cjs",
+      "mode": "100644",
+      "blob": "cd2034fa85bfffcc8e226ddc15e89c2fa2ec4d78",
+      "bytes": 4020,
+      "sha256": "710085fd7f941f14d1de5cff344ce8b2a3f2099106faba3aece7b0535ad825b8"
+    },
+    {
+      "path": "tests/builder-reverse-admission.test.cjs",
+      "mode": "100644",
+      "blob": "bcbb784cbc6d1ee323a47c93a073725c285db339",
+      "bytes": 23094,
+      "sha256": "4423fe14d4c483412c77ed64a70f944d8ab500d5bcbb9b0ee272fa576a90f4c0"
+    },
+    {
+      "path": "tests/cache-retention.test.cjs",
+      "mode": "100644",
+      "blob": "535063f6e0a60228f948e69bc12673c73bfec515",
+      "bytes": 12038,
+      "sha256": "c1e9fa4e4df1b580a1c55a157d33ad414e936b362aa16152b331458702846586"
+    },
+    {
+      "path": "tests/config-effects-fixture.cjs",
+      "mode": "100644",
+      "blob": "b4bb64babc45e657d80ead5b28607671120cd586",
+      "bytes": 24624,
+      "sha256": "ca130cb81251c5999f57f318bd15757ad68f4dba098bc0b05e2e8be41a988418"
+    },
+    {
+      "path": "tests/config-effects-mutations.test.cjs",
+      "mode": "100644",
+      "blob": "236f1e5e7b3c74819b725573b86b0393dddbb4a7",
+      "bytes": 7105,
+      "sha256": "0c168b1c3103007bf5a22b2ba8e8f0d0d816b144d1235abb12e15e029dc69f05"
+    },
+    {
+      "path": "tests/config-effects-state.test.cjs",
+      "mode": "100644",
+      "blob": "e130a842001ae75bd0cd7412175ebba1c29a8ffb",
+      "bytes": 4725,
+      "sha256": "4f504f3f3600b6b988d29cacedf20848cef4ef08c9e8016445402d8ba58f837e"
+    },
+    {
+      "path": "tests/expected-failures.json",
+      "mode": "100644",
+      "blob": "914d03fd9f32edec4184e8e2a1fdd2ea3721279f",
+      "bytes": 14522,
+      "sha256": "6e952b6b73be6589a8e8433b82420a67666ec11abd4dd159292894a68b34d968"
+    },
+    {
+      "path": "tests/fixtures/moon-detail-pre-cache.mjs",
+      "mode": "100644",
+      "blob": "722192d81eb78e79b5d03c035c737c5440361e50",
+      "bytes": 11235,
+      "sha256": "3cfa1498918706adf21a5f8462f27f9919bed9402f179b03ae3e932500c5cba0"
+    },
+    {
+      "path": "tests/hotfix-prayer-weather.test.cjs",
+      "mode": "100644",
+      "blob": "99b8c2ec19b19e5903950d056f59f586615e01a7",
+      "bytes": 15277,
+      "sha256": "a3108643ec820593d8b0fbbe116beb8cf9e6100c2ebe251bf2d2c234be4942b7"
+    },
+    {
+      "path": "tests/install-archive-controls.ps1",
+      "mode": "100644",
+      "blob": "5afc48e3682f86f83627c6eff69515a9c9fb85fc",
+      "bytes": 16740,
+      "sha256": "76508f9d167860ff883d4fb71fa6bf260b77e1af2215a40ab6460333d6df86dd"
+    },
+    {
+      "path": "tests/install-bash.py",
+      "mode": "100644",
+      "blob": "8f77bb5b8b286fdcd5ea7b2fd2eda63d700ddbf3",
+      "bytes": 14676,
+      "sha256": "01115e6145b4001b7fd3fae56f2612894676f79116973017e72943e98bd6a145"
+    },
+    {
+      "path": "tests/install-builder.cjs",
+      "mode": "100644",
+      "blob": "49c138ca9bc3497fed57cb651c2fc4fffdffb19b",
+      "bytes": 4031,
+      "sha256": "4889acc96ac6036368c34cad1a539e5d445f6b3dd1356c6a0ace157cd3f383c1"
+    },
+    {
+      "path": "tests/install-compiler-custody.ps1",
+      "mode": "100644",
+      "blob": "b5a65c0cc1dc9733b2eac6213ad3517e14319973",
+      "bytes": 34773,
+      "sha256": "b67f38bd46839464d5f6131f18b6457bcc67de197955f1df6140bdc3d94b4b34"
+    },
+    {
+      "path": "tests/install-detectors.py",
+      "mode": "100644",
+      "blob": "1fa6473003fdcc8ae48a51d2a050dc1c28dc7185",
+      "bytes": 10756,
+      "sha256": "aafd6b6ea1840a2c8cbebd86f3683d6bf4a89a49264043c60574a5059f9762ab"
+    },
+    {
+      "path": "tests/install-discovery-mutations.py",
+      "mode": "100644",
+      "blob": "920afb0e0f5958eabac69db6a3b6597fff448714",
+      "bytes": 13053,
+      "sha256": "3e1475b1fd157ff2e6d78da16220819e07c15a1d701b05a3fc3669f9e9ff0eb2"
+    },
+    {
+      "path": "tests/install-discovery.ps1",
+      "mode": "100644",
+      "blob": "3fe7f2a8445b5f75f8d537c076e010b5fc2c032b",
+      "bytes": 18121,
+      "sha256": "9e320eb41165baad096873a99c4356b8c817550d1f7232788773408b1c7de608"
+    },
+    {
+      "path": "tests/install-discovery.py",
+      "mode": "100644",
+      "blob": "a284952d6227187240b2fe2bd8e1b5c80ff1dc5b",
+      "bytes": 19309,
+      "sha256": "1f648540634cec866fb7e93e1cfd4a9b9279002c0958898b4f76e61fe19d5bb7"
+    },
+    {
+      "path": "tests/install-entry-bash.py",
+      "mode": "100644",
+      "blob": "683eda0f2bdef582535cf323bd5357096e973233",
+      "bytes": 19567,
+      "sha256": "d46dfc53b61406d18883a08cd77a0788ed2b46131904329c7dded865e214b093"
+    },
+    {
+      "path": "tests/install-entry-composition-support.py",
+      "mode": "100644",
+      "blob": "2396160674e995b1d18912a1f4175ac76b391477",
+      "bytes": 37442,
+      "sha256": "4600bac181dcac5fe7f72467c6018800666284d7087cf98f8b9bf5a449910821"
+    },
+    {
+      "path": "tests/install-entry-coverage-support.py",
+      "mode": "100644",
+      "blob": "193329144496874e3008a534a884666e613fb49d",
+      "bytes": 14701,
+      "sha256": "52a268b0de8c6055f8265faa7bdef115a78ba29fba2b4f008aba43be6b793c4a"
+    },
+    {
+      "path": "tests/install-entry-diagnostic-shadow.psm1",
+      "mode": "100644",
+      "blob": "bbe7ff05a56c0a3906faed2f0cf63994daa47e1d",
+      "bytes": 5710,
+      "sha256": "5bc1cb8b88c6c873a295f664304968d7a859c0f322223b8b6bb8b15798f67663"
+    },
+    {
+      "path": "tests/install-entry-driver-diagnostic.py",
+      "mode": "100644",
+      "blob": "6a6327d572c62cca178a8dfafcf703c3c0cfac90",
+      "bytes": 57115,
+      "sha256": "08ddd40bbdafe82cdc25bb074ee2da6b9e9ef78004d744c3daf00ea8ca06cbd5"
+    },
+    {
+      "path": "tests/install-entry-fixture-parent-order.py",
+      "mode": "100644",
+      "blob": "c9d35327bb03ee23254bc311f9075a653cf38ebe",
+      "bytes": 4165,
+      "sha256": "1766aff284ed7332e86cab6c5fcc475163e584a25f0f8c7ef10955601c35c5be"
+    },
+    {
+      "path": "tests/install-entry-held.ps1",
+      "mode": "100644",
+      "blob": "0475e6c2bbc40b2ac2a9892e7aac676ea97cefce",
+      "bytes": 8262,
+      "sha256": "742b42edd3828ec98dc25f717fdbacbd3e68ed877139c90e358d43f7c5142ca2"
+    },
+    {
+      "path": "tests/install-entry-input-probe.ps1",
+      "mode": "100644",
+      "blob": "2a285827b86cb13234a415d7689c229502c431b4",
+      "bytes": 12493,
+      "sha256": "f4c871734c72a71c04423a3fcfc1c4c9a2286da7683d09a1eb6ffeefb73c2bf0"
+    },
+    {
+      "path": "tests/install-entry-input-publication.py",
+      "mode": "100644",
+      "blob": "bbe9367b01c87d7219bc9344854c786379bba5fa",
+      "bytes": 6243,
+      "sha256": "35d170b71e037854b73d431d06b32bafd29dfd7a353dfcd93eb6539b950bc4eb"
+    },
+    {
+      "path": "tests/install-entry-native-composition.py",
+      "mode": "100644",
+      "blob": "e3cf6da6e6fa7116369753bbe3c5115fbb3f5784",
+      "bytes": 72501,
+      "sha256": "0b787803e3536393c4963eb9884c81eddc1a1198508877a600d7b51e4c64f85f"
+    },
+    {
+      "path": "tests/install-entry-native-coverage.py",
+      "mode": "100644",
+      "blob": "a6278ffe8f5852d4b4a3e4171f4f89e8cef45b5b",
+      "bytes": 33778,
+      "sha256": "c061ec0b148c9052b46440fcf980542936d316a0b7286629c1b011738a56d121"
+    },
+    {
+      "path": "tests/install-entry-native.py",
+      "mode": "100644",
+      "blob": "3ede3319f2dff01d29374338b9aa9625be88593e",
+      "bytes": 22079,
+      "sha256": "223b8ed54b342c23e7d0380bc669072a5fd87f2e42eeadb276b024aa8aa29819"
+    },
+    {
+      "path": "tests/install-entry-product-support.py",
+      "mode": "100644",
+      "blob": "08d097bbd51ec247f97dc6bde8346d67f0c4737d",
+      "bytes": 44780,
+      "sha256": "70a6ce6193206d757783a3fb4ba2bc32462677d1980818c75a1e60e6bbb56a99"
+    },
+    {
+      "path": "tests/install-entry.ps1",
+      "mode": "100644",
+      "blob": "f8cf5506a8b54adcaba5c9ce83a84412edbf421d",
+      "bytes": 7356,
+      "sha256": "bf488439bba1cf0db034477d91c325a2077af38598de717b6f2b48641686e6b3"
+    },
+    {
+      "path": "tests/install-host-bootstrap.ps1",
+      "mode": "100644",
+      "blob": "dcde45db3967f6e658735d10c06a71e8f20f4d5f",
+      "bytes": 21168,
+      "sha256": "a553c9790f04c34ddbe672b469e157ddf6c5d4903484b1f3b17eb82bd2f86510"
+    },
+    {
+      "path": "tests/install-json-lexer-mutations.py",
+      "mode": "100644",
+      "blob": "0ddda94ab5959213646e8542f3a87e90ab87569e",
+      "bytes": 6158,
+      "sha256": "0c0391bcee01840662a645895e28ea45054b9496fffb95eb2aae428d7f3c0b40"
+    },
+    {
+      "path": "tests/install-json-lexer-repro.ps1",
+      "mode": "100644",
+      "blob": "350bd12b45f9625afd9c33db814ed3ae4a736334",
+      "bytes": 2466,
+      "sha256": "37e3081d92337fb1f799a7cabd423b36876c778d217eaadcdb844ed4676e2c7e"
+    },
+    {
+      "path": "tests/install-json-lexer.ps1",
+      "mode": "100644",
+      "blob": "59367340f77f9c697ce95f88aa02ac71f97077f7",
+      "bytes": 9273,
+      "sha256": "ff084a789518c4c46a8a0fd14cc6795148ed6c1572294565108230636f09ebf3"
+    },
+    {
+      "path": "tests/install-linux-owner.py",
+      "mode": "100644",
+      "blob": "f9991245d687cf8cfa0177e99e4915393494293e",
+      "bytes": 42922,
+      "sha256": "bd43e5675400966b08bb5b29e80ddf9ebb66cf53181991ccc4d2a4f455da9ae5"
+    },
+    {
+      "path": "tests/install-mutations.py",
+      "mode": "100644",
+      "blob": "67edffd5e8bea97bc083a1dfe8bb6cc61cfddbed",
+      "bytes": 9002,
+      "sha256": "51e5af2abd34f6e62ad2ce48ecb5ab07e737bc89bd9449964106505594c04243"
+    },
+    {
+      "path": "tests/install-native-receipts.py",
+      "mode": "100644",
+      "blob": "d1711281b2154a66d0e69dcc79e46a3872e71539",
+      "bytes": 2376,
+      "sha256": "c9c5cc6e6ad8e037b232e53167af766948c48bad0fd4e263369989c6475b57c5"
+    },
+    {
+      "path": "tests/install-powershell-guards.ps1",
+      "mode": "100644",
+      "blob": "dfc0c92d72444e4d4ce36601c6e96e4d66d6e05f",
+      "bytes": 3786,
+      "sha256": "4d860ad39c048d2a3d8ae193a665e02826dc28f4892fa4f51020347d2cb628f4"
+    },
+    {
+      "path": "tests/install-powershell-mutations.py",
+      "mode": "100644",
+      "blob": "628fc9b8456ae4493e387fbfa67e5e05d0afde1c",
+      "bytes": 32340,
+      "sha256": "732acd9fb371926c28e2d410de2741703b1397f0eb38129384b1cd6e08ac23bc"
+    },
+    {
+      "path": "tests/install-powershell-routes.ps1",
+      "mode": "100644",
+      "blob": "522f67ecc0dfe96b417af17d9e02234dfa3f19fc",
+      "bytes": 16621,
+      "sha256": "2f5aea77b909b0a1b735616a25e305f1df65e4f0565e0fea99e09e5a81e9f4fc"
+    },
+    {
+      "path": "tests/install-powershell-transactions.ps1",
+      "mode": "100644",
+      "blob": "50f4221dbe6a8277815b5e2788d8e91a029e332c",
+      "bytes": 60721,
+      "sha256": "c6f5734352edfc8240eabc4d0009ec957c289213f7842c1acaef99dc2e4789c0"
+    },
+    {
+      "path": "tests/install-powershell.ps1",
+      "mode": "100644",
+      "blob": "5de52dece5de3af468cbafc0a345af82cde658ba",
+      "bytes": 9291,
+      "sha256": "6f7bd2c6e9e260d199ec99e615bd629076b5d96e1f2ec4f80bfaaed700c68e10"
+    },
+    {
+      "path": "tests/install-preview-acquire-timed.ps1",
+      "mode": "100644",
+      "blob": "3434c11864dcae0d2d1ea948e2510a4e54a83654",
+      "bytes": 22009,
+      "sha256": "b7938e602fcf3864462f08b4748a139e894b8c4802d8643840d4439894a0ffd1"
+    },
+    {
+      "path": "tests/install-preview-carrier-controls.ps1",
+      "mode": "100644",
+      "blob": "4888f5b88e9d5650d5a9ef033496f555897485d8",
+      "bytes": 13102,
+      "sha256": "733ff1ebc15b6e83e319313c33cbf67a888763a27388155d52ebe0e7c0497e04"
+    },
+    {
+      "path": "tests/install-preview-native-controls.py",
+      "mode": "100644",
+      "blob": "64ab6dbb4c9bb432778652afc3f7b712cf3d4592",
+      "bytes": 57571,
+      "sha256": "c0f1dccae4a0e7f73867a6aa8c8d2ef8a76cd59e27e4edfcb6f4499d317e7978"
+    },
+    {
+      "path": "tests/install-preview-window.ps1",
+      "mode": "100644",
+      "blob": "61d9139a932597cd1de8e9892b5a7e18e18c2481",
+      "bytes": 13117,
+      "sha256": "05318962698c269fb1d8b873e31b80b3ffe526739e21a49b5cf0459d523dcb83"
+    },
+    {
+      "path": "tests/install-preview.ps1",
+      "mode": "100644",
+      "blob": "cd4d4e1c0b5da452619e8213420805804746a1c0",
+      "bytes": 57909,
+      "sha256": "e5db234866df5fa41862dbb1d67fed4594b77b882823bfd631a9c5bf98525916"
+    },
+    {
+      "path": "tests/install-preview.py",
+      "mode": "100644",
+      "blob": "f64516ea5bdd6a66b4bffa9f0d0ac6ec4c5dbe53",
+      "bytes": 60074,
+      "sha256": "6be6f8109ce0e219b1bbc124aecde8c59190fffbb5c9e490d8beffa1ecce415e"
+    },
+    {
+      "path": "tests/install-staging-first-call.ps1",
+      "mode": "100644",
+      "blob": "d98c0c19f4721aa31618e51ef339b251ecbd6495",
+      "bytes": 36908,
+      "sha256": "9ad302faa53b089d5a1a579a457ed9f8b34659a40e10c8a6e8fae701cf7b951f"
+    },
+    {
+      "path": "tests/install-staging-native.py",
+      "mode": "100644",
+      "blob": "c319e0a160ebf95ede970102d0684d6551f54226",
+      "bytes": 11955,
+      "sha256": "53f137b41c3726dbc3bbce2f715e1eaa85137376d0126daf0cf3425887839c65"
+    },
+    {
+      "path": "tests/install-staging-owner.ps1",
+      "mode": "100644",
+      "blob": "927076b5d4e870dd24c92e6553e9e5842996c26e",
+      "bytes": 25060,
+      "sha256": "fc07ed91b101d2ed5e9f470ac302a7f10a8e23569cfe847ff4789e2eb5b114bf"
+    },
+    {
+      "path": "tests/install-staging-parent.py",
+      "mode": "100644",
+      "blob": "a547b07572765c8530a3189ef246403484aec3b2",
+      "bytes": 10850,
+      "sha256": "b73b21a0224cbb7ef4e3208abdad283c545cbdb5bbde0f50c7071b47a21b763f"
+    },
+    {
+      "path": "tests/install-staging-readonly.py",
+      "mode": "100644",
+      "blob": "304c5802f7ae48e915afc67a6e5817e636566ba1",
+      "bytes": 7633,
+      "sha256": "eea155f5a6c6dd0a72b05c2614932e8a8c7d7b16ab9946ed4631cca6cc7dbc17"
+    },
+    {
+      "path": "tests/install-staging-windows.ps1",
+      "mode": "100644",
+      "blob": "7df7fcaee74e8b392125a8245b1c087af0fcb4c4",
+      "bytes": 22896,
+      "sha256": "ccd63764db46c58225d3ddd95302b153337bd947e15c7eed585486088ed94eba"
+    },
+    {
+      "path": "tests/install-volume-mutations.py",
+      "mode": "100644",
+      "blob": "0257514bf386cb981147d61c21e0acc78372b70e",
+      "bytes": 12831,
+      "sha256": "aee7d4b1cadcc25acd816f825a4a419945760b6f47b7023e4403f3b6ff94685b"
+    },
+    {
+      "path": "tests/install-volume-policy.ps1",
+      "mode": "100644",
+      "blob": "cd77386d4f8956e27f88d34d31d7f7384e2a4726",
+      "bytes": 14978,
+      "sha256": "9537d24479a2f621991c74b3cc3ff87f881c8f6724db4b3db6fc2d9e4eb64798"
+    },
+    {
+      "path": "tests/location-admission-fixture.cjs",
+      "mode": "100644",
+      "blob": "4776e1962ba1ed9329b2dcd05740300c1b9804ba",
+      "bytes": 28410,
+      "sha256": "d90492b5a0f0dba88a1ba91376847c4a83dd05cebcb1242e901f802f3fcb53ab"
+    },
+    {
+      "path": "tests/location-admission-mutations.test.cjs",
+      "mode": "100644",
+      "blob": "c99ec3c9b6c8bad12668c709b69731c86feab105",
+      "bytes": 7154,
+      "sha256": "df4c08a87748da6eb2b610b407e0179c09b0d5506c37c337fb381409d49e1619"
+    },
+    {
+      "path": "tests/location-admission-outcomes.test.cjs",
+      "mode": "100644",
+      "blob": "a62e63574c073aa8896ba210760c38de3261a9f1",
+      "bytes": 6566,
+      "sha256": "772d488d66ff986ee39db46156f8c4d0f0b4117e1ad8cb16952f989c8831c45d"
+    },
+    {
+      "path": "tests/moon-fixture-anchors.test.cjs",
+      "mode": "100644",
+      "blob": "fc3f47b4b39dbf9c682d5700447fc75cc512a6ad",
+      "bytes": 1739,
+      "sha256": "79456cf5582d2c0d1133c0bf412a8b95991c1d2564fac5a441222a9d30eaa964"
+    },
+    {
+      "path": "tests/native-appearance-currentness.test.cjs",
+      "mode": "100644",
+      "blob": "84b73357bcbbf35445ea891a7f223f01c6ecc8d6",
+      "bytes": 4405,
+      "sha256": "fd10db2bd4e04ce26bc7055dd3ee282b7aa99cfa8da9c73c9ff64ed0a5d184a4"
+    },
+    {
+      "path": "tests/native-inline-runtime.cjs",
+      "mode": "100644",
+      "blob": "0f67353193ad492f9b691a220f751800eba42c3e",
+      "bytes": 748,
+      "sha256": "f73ee21f6e745f0e4a60ea8732caaefa5e2e367be1048affba5abed81258c5db"
+    },
+    {
+      "path": "tests/native-script-contract.js",
+      "mode": "100644",
+      "blob": "ec2b16bc2c84d89ccf7e903a6f814407f098e8ea",
+      "bytes": 48282,
+      "sha256": "76d8dd59ad050e8daf94fc91a6c4cbcda68598844e0438d274623a4b92468370"
+    },
+    {
+      "path": "tests/prayer-next-event-state.test.cjs",
+      "mode": "100644",
+      "blob": "08406d4699c466c98b657fe28862bd3f3d435dd1",
+      "bytes": 20392,
+      "sha256": "3671ddda05287150269e58a1ebca5b94cfcbd908965e5db1425364c8c19ff696"
+    },
+    {
+      "path": "tests/prayer-presentation-residuals.test.cjs",
+      "mode": "100644",
+      "blob": "84bdded33490460591cc8a8649a787838d0915ee",
+      "bytes": 20446,
+      "sha256": "3aac9adbce9e74e0769d4313592ffc1d69c6771ca1dcf984aac47aa66fa21e0c"
+    },
+    {
+      "path": "tests/r0001-browser-fixture.cjs",
+      "mode": "100644",
+      "blob": "0e7794663df98ace2ac732d4a781159e04905333",
+      "bytes": 8634,
+      "sha256": "6533cd947ceaa9209af4b185a50a1a0721098e86ee10f957d9c0546ec59f4f46"
+    },
+    {
+      "path": "tests/r0001-date-sinks.cjs",
+      "mode": "100644",
+      "blob": "a40d89ee4cea460d94e679d8004bb85b79b58ea2",
+      "bytes": 7563,
+      "sha256": "3bda3752f2dd7be658561ea327f570a00f9d6c048b4114d88432c6e4651e4b8e"
+    },
+    {
+      "path": "tests/r0002-admission.test.cjs",
+      "mode": "100644",
+      "blob": "f402515d879717b9e2f7ec33930bf2966d1f6157",
+      "bytes": 11150,
+      "sha256": "47f0d9ff7f9382e80308a53741a463ce8a465f13f71dc84995f534b98da6abe3"
+    },
+    {
+      "path": "tests/r0002-harness.cjs",
+      "mode": "100644",
+      "blob": "efef03e292c274b6271316f067c4ecbba2f1025f",
+      "bytes": 8773,
+      "sha256": "3c6bd5c056fd167f9b35d26c6296b952fdac2848f4f60b32ee09b9dac288a58a"
+    },
+    {
+      "path": "tests/r0002-ordinary.json",
+      "mode": "100644",
+      "blob": "2dfcf99244ca183f75327d8f9d568994bf174290",
+      "bytes": 347,
+      "sha256": "40c6412a36a4644ec9db9a5c92ae2e682aa22dfd6bac45be249886cfe7e76282"
+    },
+    {
+      "path": "tests/r0002-tromso-summer.json",
+      "mode": "100644",
+      "blob": "25c3e25cc6d327f1cbf002defc541ba1156c632a",
+      "bytes": 1227,
+      "sha256": "1a0ef89fa1a68cb0ccdd29f3ceb1a8bafed32dc45c5a2bb8430feaad7d6fe1c4"
+    },
+    {
+      "path": "tests/r0002-tromso-winter.json",
+      "mode": "100644",
+      "blob": "209190e708c1ebac12225bf1b6a199638722dc67",
+      "bytes": 1229,
+      "sha256": "b7a56f538c5b306b4c7ba8e8e447870e607311c58815365563c5cc14198b2a5c"
+    },
+    {
+      "path": "tests/r0003-harness.cjs",
+      "mode": "100644",
+      "blob": "372100012eff742e0bd4b5d9512a6b2256d7c120",
+      "bytes": 11079,
+      "sha256": "250145d9e97c85303733dd6793195c7c19d4ca24a16f36cb67d265d545e3977b"
+    },
+    {
+      "path": "tests/r0003-ownership.test.cjs",
+      "mode": "100644",
+      "blob": "11d5d98fdf18d9e591aff87a5d5a06a76f10cfb3",
+      "bytes": 17162,
+      "sha256": "ebd7984160246c08ac748b7b6467b28150a1492bf531c48968b8f6933894bfd4"
+    },
+    {
+      "path": "tests/r0004-boot-day.test.cjs",
+      "mode": "100644",
+      "blob": "0ac776e7b5ec6da7bf4f6d3054f3d3a35ced7c61",
+      "bytes": 5130,
+      "sha256": "92f4342c939c25f37f9af260f6cbfd356b660af23489adf5b08481a7e60a2c8b"
+    },
+    {
+      "path": "tests/r0004-currentness-controls.test.cjs",
+      "mode": "100644",
+      "blob": "2fb56ac1db5b30812e62d95f6270be44f9d8671b",
+      "bytes": 3021,
+      "sha256": "20c4ebe2e13e78a45d3ee015af07e767095ebd50afc6f20cb5f8120ef3e47a56"
+    },
+    {
+      "path": "tests/r0005-adoption.test.cjs",
+      "mode": "100644",
+      "blob": "889e5545a39b97d8aec5db8236cf10e968527cf1",
+      "bytes": 9499,
+      "sha256": "b773a31b6b98e6a6ff1e023ac1068f5395a5d3367e0a5fb972706a47159bdd12"
+    },
+    {
+      "path": "tests/r0005-day-return.test.cjs",
+      "mode": "100644",
+      "blob": "eac367318ab430db40a4e7bb47d5f01084107a51",
+      "bytes": 7311,
+      "sha256": "ca9a47a1f249e7638e573f5e3681c353eb623a50cf3763dfc7279b59245055f2"
+    },
+    {
+      "path": "tests/r0006-recovery.test.cjs",
+      "mode": "100644",
+      "blob": "e0acc01dfa3a94b3945856c18001d4cc1c8aeb8b",
+      "bytes": 7735,
+      "sha256": "46e863b386bbfe2d0c983cc9a9425271a89211e457080cbc0613ae855512fc4e"
+    },
+    {
+      "path": "tests/r0007-async-observation.test.cjs",
+      "mode": "100644",
+      "blob": "0df44839c128662860c496d64216b4bc175bd92d",
+      "bytes": 3485,
+      "sha256": "758ed6fdc5f0315b5acd895dac1c6bca52a74c4e613c26f494473da613985cdf"
+    },
+    {
+      "path": "tests/r0007-countdown.cjs",
+      "mode": "100644",
+      "blob": "d49831198b525ad16c330fd4c09958d8f6a5382f",
+      "bytes": 12976,
+      "sha256": "ba08ccb04d8cca6c974dff58d63e989dcf5c34d2b80a1a81898e92c352c02ea5"
+    },
+    {
+      "path": "tests/r0007-font-gate.test.cjs",
+      "mode": "100644",
+      "blob": "12d91e618c42edaf754c2e05dc94c8497b33ddeb",
+      "bytes": 5877,
+      "sha256": "1513ffe1b378600e372a43b5b23b99f9d7dd4fed8ce5ce38070315352d054a39"
+    },
+    {
+      "path": "tests/r0007-font-use.test.cjs",
+      "mode": "100644",
+      "blob": "fe0c5b9f33deb207fd310691bcdb4d0d9fa8526a",
+      "bytes": 2484,
+      "sha256": "61bed437e90b02120d17f419bfaec0624fd3d1d7c92f29b1159414740566c341"
+    },
+    {
+      "path": "tests/r0007-recovery-precondition.test.cjs",
+      "mode": "100644",
+      "blob": "18a7bff7447d7ebbb2797bc0e98b0ef9185f5006",
+      "bytes": 13823,
+      "sha256": "b80085e90afe68b94cea4d108206e0446e97796734abb828506084ccfa44a6f4"
+    },
+    {
+      "path": "tests/r0008-clock-harness.cjs",
+      "mode": "100644",
+      "blob": "fed34170269c53b7cf952e3a2d2e5c5031299b74",
+      "bytes": 14159,
+      "sha256": "d0973087ebb5f4719a51355b50ec1506ca960991412ed32d383a1ffa6f34438b"
+    },
+    {
+      "path": "tests/r0008-timezone.cjs",
+      "mode": "100644",
+      "blob": "ae8b0ed02d224bc9b15019f47ca3c646c1ac6d72",
+      "bytes": 18162,
+      "sha256": "ecdf348d8d20c6ebfdfcfb016c75debfd9a2c8835557a82e5344a04b9c7fb130"
+    },
+    {
+      "path": "tests/r0009-browser-fixture.cjs",
+      "mode": "100644",
+      "blob": "ebe4611a3871d67351edc1c55474434a8f46844e",
+      "bytes": 8771,
+      "sha256": "7faf06af3f9a32256811410874cefde484a61d045ccbe9b5c56cf0b220f4d005"
+    },
+    {
+      "path": "tests/r0009-calendar-harness.cjs",
+      "mode": "100644",
+      "blob": "537fc02b83550ee6cc01d639bda3ee3f719e83a0",
+      "bytes": 8219,
+      "sha256": "9d74d36cb70e72d1dd77997545c29cdeee6b5b507d58e21792c0f6abb25dd1ea"
+    },
+    {
+      "path": "tests/r0009-date-mutations.cjs",
+      "mode": "100644",
+      "blob": "37f93366e2f96ac8dd68c7219c16eea32cbaa073",
+      "bytes": 6392,
+      "sha256": "bc7df2fd0698194039bba85b9904e241004287bcf283590951e5a111b3a81e39"
+    },
+    {
+      "path": "tests/r0009-date-selection.cjs",
+      "mode": "100644",
+      "blob": "2cc17a6a2f0ef8afaea203c45753c321747f43b2",
+      "bytes": 10449,
+      "sha256": "37d3d1d3ddee84314586035643302ad5b104e563359608af1266cc7b0668e16e"
+    },
+    {
+      "path": "tests/r000a-markers.test.cjs",
+      "mode": "100644",
+      "blob": "46caeb958ba6e0e5e45264069b982252ff2c783f",
+      "bytes": 8034,
+      "sha256": "dcfa146688ff1d17b8803dc784928ed9546a4bf93bd09b77540b1479a5a741f2"
+    },
+    {
+      "path": "tests/r000b-remaining.test.cjs",
+      "mode": "100644",
+      "blob": "d3d8cbfcaee61b14fe32cafdbe97203ee26d4a0f",
+      "bytes": 12473,
+      "sha256": "b0c598737a5f249d04b457a99bb5f42cf7747b8cc3d8873c4316d47014fe093c"
+    },
+    {
+      "path": "tests/r000b-sky-withdrawal.test.mjs",
+      "mode": "100644",
+      "blob": "a148a8b6097223f30355276daa55d43537dc3b04",
+      "bytes": 6292,
+      "sha256": "7f37bb3158d7c886bd74feb61f219cb88881f6b75d2fed72f581d326a79f4037"
+    },
+    {
+      "path": "tests/r000c-weather.test.cjs",
+      "mode": "100644",
+      "blob": "4716d5da337577f32279ad1e8483955d4a57fce3",
+      "bytes": 39719,
+      "sha256": "5e63051d3a172c45a4ac6c4bcd831db9680d3d71e11e929f5d594d37ea279c8c"
+    },
+    {
+      "path": "tests/r000d-weather.test.cjs",
+      "mode": "100644",
+      "blob": "114bab21128a7bb69189224580915c53f7189a27",
+      "bytes": 12403,
+      "sha256": "48896005e85b914ad32062c413f97724af5ba556045e59f3aa1a179bff0b0152"
+    },
+    {
+      "path": "tests/r000f-fixture.cjs",
+      "mode": "100644",
+      "blob": "60c6bce20429933bfd5729e76a60052fc70ed624",
+      "bytes": 12988,
+      "sha256": "aafa2e63565a6f0aadc8670b9ec8b9ab851036cc8253d606a49bc802c69c9810"
+    },
+    {
+      "path": "tests/r000f-intent.cjs",
+      "mode": "100644",
+      "blob": "8acaf4de0da9ffb8a41a902e29fb7b7cde50f968",
+      "bytes": 10970,
+      "sha256": "273bdec89aea2f58921114ec14272f30703a40363afa3ec2ad3552058defe7e8"
+    },
+    {
+      "path": "tests/r000f-mutations.cjs",
+      "mode": "100644",
+      "blob": "ca4fae8b81a60823f82a7b61f4303f43372f63ab",
+      "bytes": 996,
+      "sha256": "869ff66fabe01bca747afc6a9efa5ac4b3b19217f72655a1f1793cbeb5264dd7"
+    },
+    {
+      "path": "tests/r000f-reset-mutations.cjs",
+      "mode": "100644",
+      "blob": "ea3c36d00f90a4330c259c60dcb539bb8ab23852",
+      "bytes": 772,
+      "sha256": "5881b3a26a251aaf5a10d85da6596d253056e684abfff1784980e0eb03d8506e"
+    },
+    {
+      "path": "tests/r000f-reset.cjs",
+      "mode": "100644",
+      "blob": "8d1bc21115d6ab54863e7b990513d732252940a8",
+      "bytes": 6073,
+      "sha256": "cc758ef59a7391e0276eac13e52a00b1d2ab0e8d87dd6a8b314981fb107b593c"
+    },
+    {
+      "path": "tests/r0010-mutations.cjs",
+      "mode": "100644",
+      "blob": "106c1e5749912637f80135001e84d9b8291d94a0",
+      "bytes": 576,
+      "sha256": "b06dac078d1cfbc68369dadd0a6f70f73272f6a0638e5dada8dd3331d00a4af5"
+    },
+    {
+      "path": "tests/r0010-preferences.cjs",
+      "mode": "100644",
+      "blob": "69c81ead02eae193704bdec7019306bf4cdbd658",
+      "bytes": 5845,
+      "sha256": "5345a1037c3442188f4f1ad977c0f7daab1f6dd33fda9147aa6d6f7601df091c"
+    },
+    {
+      "path": "tests/r0011-fixture.cjs",
+      "mode": "100644",
+      "blob": "fcf457066c17043d8738b153ea881b5a9bff27ab",
+      "bytes": 8869,
+      "sha256": "5cc1e7a3dc081e3ad50ee7ae6c58b8f425bc058186c4f7b6879bda70bfd71a3f"
+    },
+    {
+      "path": "tests/r0011-mutations.cjs",
+      "mode": "100644",
+      "blob": "fde43a98fbf87b9ca1776586459fd26795109d87",
+      "bytes": 946,
+      "sha256": "fcd66a43dec786e7e66063c70ffd8dbeb166687f13aa85a4e3e409d475c49be8"
+    },
+    {
+      "path": "tests/r0011-storage.cjs",
+      "mode": "100644",
+      "blob": "8f67273ac035435c4fc79b3251a7cdfa4760e2f6",
+      "bytes": 16949,
+      "sha256": "e5372c2ab6dc738a5fdf6df1701cd96b6b45ec47453cefd44d14cf831242b63d"
+    },
+    {
+      "path": "tests/r0012-clipboard.cjs",
+      "mode": "100644",
+      "blob": "0c4ac504df53b90b879dc1b91aff0a23cac0b29d",
+      "bytes": 7305,
+      "sha256": "e141b31ea2c14d8c8eeccbc87821d4b34f5df51060b795c557254cc359776d15"
+    },
+    {
+      "path": "tests/r0012-effects-mutations.cjs",
+      "mode": "100644",
+      "blob": "936efa3a62242055c9c864193fb864eccc7f7a8a",
+      "bytes": 754,
+      "sha256": "396a4ebd22546d0339683c08df80d9c8c55786ee924faeacf7b7bbe6b8fb49f6"
+    },
+    {
+      "path": "tests/r0012-effects.cjs",
+      "mode": "100644",
+      "blob": "3ae34b4f298ded6dd20d8cbca1f37bc0917912bc",
+      "bytes": 3349,
+      "sha256": "b8de4b709b5568b4d38bdc800754b7014f8010ceb8f1432b25dbfb3f717040e4"
+    },
+    {
+      "path": "tests/r0012-mutations.cjs",
+      "mode": "100644",
+      "blob": "7a9671897a04cbfc1f4cb9682e564076e83ae8c8",
+      "bytes": 774,
+      "sha256": "1decd8f6f72ed13a3be890e110da828224abe4eb4cf2d143e4e5d92bc6bdf92b"
+    },
+    {
+      "path": "tests/r0017-adapters.test.cjs",
+      "mode": "100644",
+      "blob": "3c81695bebe6697833fa146f7c1b13c198ccd15f",
+      "bytes": 6489,
+      "sha256": "ca4be8789b0beb127a2e3d226dd952face79ae8412f13d8b927f9236c9faaef8"
+    },
+    {
+      "path": "tests/r0017-cloud-visibility.cjs",
+      "mode": "100644",
+      "blob": "5606895fc7629111ca71aeea2bc376fbc3afaa6c",
+      "bytes": 20791,
+      "sha256": "b37fa7ef2e8ab11389b910b8f17b62b4adaa258ac7ec6121df6d55c3fc873df4"
+    },
+    {
+      "path": "tests/r0017-contract.cjs",
+      "mode": "100644",
+      "blob": "d58492e755983355d84d3fdc5a6f5df32d396cae",
+      "bytes": 13320,
+      "sha256": "99bb97328b77c8aa7019989bc50e102ec1e13da6a0fd9f12396c7003d8f71dd3"
+    },
+    {
+      "path": "tests/r0017-smoke-icon.svg",
+      "mode": "100644",
+      "blob": "e360350b8b958263cfb70ee55d5c0f1eb4b66c19",
+      "bytes": 270,
+      "sha256": "2461c918707f0487683d1d8922cc4988b6fd43678d2519db5a318806a7300478"
+    },
+    {
+      "path": "tests/r0017-transport.cjs",
+      "mode": "100644",
+      "blob": "bbd9685ab03706ad24cf0d2b8af94c6f1cd2b170",
+      "bytes": 23661,
+      "sha256": "8da94647d31930e18fd05d5018a9d8e42b09b224fc71425a153e218c1de220fe"
+    },
+    {
+      "path": "tests/r0017-weather.cjs",
+      "mode": "100644",
+      "blob": "4db0984b67b36e13d758b2cbe6024ceef5ebe6dc",
+      "bytes": 8184,
+      "sha256": "cc69d9c23c4de3d7fc8dcf8e5734f7cccd02097c3a9267980ea7258cae8e26a3"
+    },
+    {
+      "path": "tests/r0018-appearance-browser-fixture.cjs",
+      "mode": "100644",
+      "blob": "8ef0a2fe434085e83cfcce2e6fe9f6ba29186458",
+      "bytes": 10449,
+      "sha256": "037ff26912c5cecda77586a1624e3a2aec784a02f17843de4e46ce5700ebb9e2"
+    },
+    {
+      "path": "tests/r0018-appearance-fixture.cjs",
+      "mode": "100644",
+      "blob": "8080f866abdb5e3d22bf7b997d28a2cf5fa867c5",
+      "bytes": 6755,
+      "sha256": "7afc42d6eff157873adbf9ea9a44c2c5ee8a16344ff34b175fe1b428ab8ceb9d"
+    },
+    {
+      "path": "tests/r0018-appearance-mutations.cjs",
+      "mode": "100644",
+      "blob": "f72b8c93d63ca0bed266eb2ce66c5baed1254222",
+      "bytes": 4990,
+      "sha256": "f22cb5ce89d9bf49d436b2e7ba883c9e1c4742fe222d3c85ed1a46db56484300"
+    },
+    {
+      "path": "tests/r0018-appearance.cjs",
+      "mode": "100644",
+      "blob": "feac0fb47ee52a098378395554e08401e1f69af3",
+      "bytes": 10566,
+      "sha256": "6c565d3c93ec793e2ef86ee63422bbac5a18de6f4443252d4fd0de4cb4563f94"
+    },
+    {
+      "path": "tests/r0018-default-readability.py",
+      "mode": "100644",
+      "blob": "c927b4f4df33b6cea809e05831885c9b0f399991",
+      "bytes": 22345,
+      "sha256": "503bc293263c304def159b4b6521dc3d8f039dea677d177a8ff39c66d4e99668"
+    },
+    {
+      "path": "tests/r0018-prayer-row-status.test.cjs",
+      "mode": "100644",
+      "blob": "b5a5f63b059f081cb15247d1dadeaffcbf175f3c",
+      "bytes": 7022,
+      "sha256": "e41c4c8e271785d5e97ddc4f4e2099b4142b13623d8c8b4aa70dfbfe1ef9c58a"
+    },
+    {
+      "path": "tests/r0018-timetable-contrast.cjs",
+      "mode": "100644",
+      "blob": "b687a451231e7a3126ceb17e925e50c11d570e6b",
+      "bytes": 9274,
+      "sha256": "6d25bbafd0d7755e91a19113ab062a5ed8a56bd182a40346e7fbb8860855fdb0"
+    },
+    {
+      "path": "tests/r0019-date-disclosure.cjs",
+      "mode": "100644",
+      "blob": "361dc2701f228c13af0c90dc0112e78907be1b18",
+      "bytes": 10908,
+      "sha256": "c859dc81a8bb6101e45e88bdec29eeef6fe46d3bc050ffa4239e762ef0a8d701"
+    },
+    {
+      "path": "tests/r001a-mutations.cjs",
+      "mode": "100644",
+      "blob": "7da0174898168d849719040df7a35376d2161f80",
+      "bytes": 730,
+      "sha256": "933346cbca0bca4f0cd853b2f282e40a318f741b296ddaa4ce81f0bc5cb56822"
+    },
+    {
+      "path": "tests/r001a-radio.cjs",
+      "mode": "100644",
+      "blob": "64d6cd30b58ed84933d046f82c15fc0ce9af2865",
+      "bytes": 4763,
+      "sha256": "54c1d5fc51d51dbd35e3d61799a9de1df578ab18cb21ac234d4d35c5f31493c1"
+    },
+    {
+      "path": "tests/r001d-diagnostics.cjs",
+      "mode": "100644",
+      "blob": "b6432238b4c29e3a1789386dad57ca1d86be8d8b",
+      "bytes": 9332,
+      "sha256": "3827504fab53264c61e96e003a976cc900fb1b4d64f3f4e193c999afb2dcbe0f"
+    },
+    {
+      "path": "tests/r001d-harness.cjs",
+      "mode": "100644",
+      "blob": "3bc93cb4d17b8e46f18051779d28fcb888e4af40",
+      "bytes": 10608,
+      "sha256": "7c83c45ed757bdf7e5ae72cf0992a2aeeedbef65bf407e1a88b929deef44cf32"
+    },
+    {
+      "path": "tests/r001d-lifecycle.cjs",
+      "mode": "100644",
+      "blob": "c80dbf8181d57b80f2a448a17531216da20053e2",
+      "bytes": 5048,
+      "sha256": "5a751be6e5be97429f47345ada66f1442a7c3db8d71f2cd298a04fd922dd8f38"
+    },
+    {
+      "path": "tests/r001d-mutations.cjs",
+      "mode": "100644",
+      "blob": "a0346fddbce928fa61ca53076266911e75f22674",
+      "bytes": 4583,
+      "sha256": "5a5478e6352758dba1404b62f2db5906a975a1ebc5c9f15928a3745797e7d190"
+    },
+    {
+      "path": "tests/r001f-deadline.cjs",
+      "mode": "100644",
+      "blob": "4bf61c4b52f26776eada61a2d4fb0c1e04463481",
+      "bytes": 8793,
+      "sha256": "608e0b69404038c200414f2074307ceb2886345f119782b5d8be289d4a214ac7"
+    },
+    {
+      "path": "tests/r001f-mutations.cjs",
+      "mode": "100644",
+      "blob": "e2cb016de1ce69def68888bf98ad5c0e36056cda",
+      "bytes": 577,
+      "sha256": "f1cac3d15ed01aa52e636726647ab91e37e09960ca3c6390ad97980f763d1c28"
+    },
+    {
+      "path": "tests/r001f-stream-server.cjs",
+      "mode": "100644",
+      "blob": "6bbf0645219f54edf8419eb4f53d46856be105a6",
+      "bytes": 1736,
+      "sha256": "7a11b17a8782dfd0e961af7ad88eba74e0ee45befc5b9dc6465ac586756eddb6"
+    },
+    {
+      "path": "tests/r0020-clock.cjs",
+      "mode": "100644",
+      "blob": "e9d147f639f50f4d45cf898cdb96c697d6736647",
+      "bytes": 4755,
+      "sha256": "058b81d644114c884da6b5f3f914cf3f7370776fc50e6806a984c4168556ff90"
+    },
+    {
+      "path": "tests/r0021-reveal.cjs",
+      "mode": "100644",
+      "blob": "a2260f5a745258971f36a4eb77d012b0e3e2afd2",
+      "bytes": 22628,
+      "sha256": "21882dd38ca6f58494967248f40d621660a33b9181a34e7af2eca3950b2159e4"
+    },
+    {
+      "path": "tests/r0022-baseline-balance.cjs",
+      "mode": "100644",
+      "blob": "f46d0c12f556011986a35cdcf198cea680a9c10a",
+      "bytes": 24066,
+      "sha256": "747bede05d4bc87c9d61a5403a1f01ce6bff4b0915f72dbf6b86903b7da1840e"
+    },
+    {
+      "path": "tests/r0022-lunar-consumers.cjs",
+      "mode": "100644",
+      "blob": "3ac7927c02acbb3701dfe984ae42d65411e5685f",
+      "bytes": 8467,
+      "sha256": "095d0c1b6aa60172f085ac7c08654fed6c03fe913f5abaef09fabd7b8fa574f4"
+    },
+    {
+      "path": "tests/r0022-native-navigation.cjs",
+      "mode": "100644",
+      "blob": "698d40eb9bfae282668713bbc1fdb4be4715b645",
+      "bytes": 5830,
+      "sha256": "243197fc3febbfdc4526f5c04409be796b56633b51a575b89c6e75163e33a61e"
+    },
+    {
+      "path": "tests/r0022-native.html",
+      "mode": "100644",
+      "blob": "b47e14cf0c0f5a969893845750ec6898d1ee8009",
+      "bytes": 8693,
+      "sha256": "e3ef8ec0630c0d5073f181c3751b226b5ee4552d3ee59c9b018cda3b42aa6b31"
+    },
+    {
+      "path": "tests/r0022-paint-cost.mjs",
+      "mode": "100644",
+      "blob": "4ae7a14af56480957c7aec8b52174b9051aff518",
+      "bytes": 7789,
+      "sha256": "f04ae496ce6df9294047c40676a9794116ecd14310231e71e19a45ff297b6796"
+    },
+    {
+      "path": "tests/r0022-paint-cost.py",
+      "mode": "100644",
+      "blob": "0a1744d3a1337157b857b752ad561d888ec674e5",
+      "bytes": 17907,
+      "sha256": "5fae327f69480e3addfc2d99996cf619ada8e64fac62f82545fe3c62b67f5b88"
+    },
+    {
+      "path": "tests/r0022-paint-cost.test.mjs",
+      "mode": "100644",
+      "blob": "60cab6b57048b6c32566e79e0f5743347b237b15",
+      "bytes": 6345,
+      "sha256": "17cbc10bb660de89368d384e62e0ca9b92b05db2e028e45a0313e52084db418d"
+    },
+    {
+      "path": "tests/r0022-paint-cost.test.py",
+      "mode": "100644",
+      "blob": "cf1ee8d7edff304d521853664f487d342843ed14",
+      "bytes": 15041,
+      "sha256": "b32a6350f97942c37b9f92e01cca4ebcd8c5d00f4d3e286f80a597ff868931a1"
+    },
+    {
+      "path": "tests/r0023-metadata.cjs",
+      "mode": "100644",
+      "blob": "36a49e433e0e6298cf5a47aba1d99f893166826b",
+      "bytes": 21208,
+      "sha256": "34bc3a071dbebf807ef8503396fa6279b39f7d3a2121b3fa8fc35653f41a0ce8"
+    },
+    {
+      "path": "tests/r0023-mutations.cjs",
+      "mode": "100644",
+      "blob": "50e0b119a4194bfdbb14a236cf9e730072751a0c",
+      "bytes": 817,
+      "sha256": "932b961bb7b464fc115369ded54e1945a0a89894f68aea50cb86360f3aecb4e8"
+    },
+    {
+      "path": "tests/r0023-native.html",
+      "mode": "100644",
+      "blob": "ad8b450932cbcedec7fd28405214e8e71c632a66",
+      "bytes": 10011,
+      "sha256": "6bae522731249a2537d99c8f6c6f5e5178796dfc2175be936f215aef249836de"
+    },
+    {
+      "path": "tests/r0024-cloud-expiry.test.cjs",
+      "mode": "100644",
+      "blob": "0f3a10f7d29bb7fd8805d24cb708e360581b5cee",
+      "bytes": 7948,
+      "sha256": "7df86f4b39bf5222a3368590e65484bbb5bd0f38d6d72bf4b67fa011cc59e8c6"
+    },
+    {
+      "path": "tests/r0024-information.test.cjs",
+      "mode": "100644",
+      "blob": "17f1904948bbb04cac1d26e36a86135e8deedbb7",
+      "bytes": 13086,
+      "sha256": "6a2d64351e47b7ff59e4d039988a6782b879111332233eda4a54c5b0c7ed3ed1"
+    },
+    {
+      "path": "tests/r0024-particle-origin.test.cjs",
+      "mode": "100644",
+      "blob": "9c0737188dc329baf1f9bd23dfeaef1c2fcb797c",
+      "bytes": 1525,
+      "sha256": "33de2c9abfdfde90608620e62cf03fb32bb48eee59e5d78299109bbcdf356e24"
+    },
+    {
+      "path": "tests/r0024-response-zone.test.cjs",
+      "mode": "100644",
+      "blob": "d3f98b94d13175ad0265453500514f58b69143ac",
+      "bytes": 2738,
+      "sha256": "a73d936c49de0ceaacf7434d199f2d92c5fcdc4c1e0dd2035f9b6345e2904555"
+    },
+    {
+      "path": "tests/r0024-weather.test.cjs",
+      "mode": "100644",
+      "blob": "75d841c216048819c06dc6c87fff010084c133f0",
+      "bytes": 28432,
+      "sha256": "c3a963d95caadf2ef5bcb074629354ab70febccb448a97255905a0d0662735d5"
+    },
+    {
+      "path": "tests/r0025-context.cjs",
+      "mode": "100644",
+      "blob": "034fd7059c2560bda4395f21753f3c03043276a2",
+      "bytes": 2642,
+      "sha256": "b98f647d6f5ed9ad575846283696ad367e3eb5ba522f24ea628e0d85018e60cc"
+    },
+    {
+      "path": "tests/r0025-continuity.cjs",
+      "mode": "100644",
+      "blob": "fb1028296ce415b6500e16a3f6eec40550875cbe",
+      "bytes": 4550,
+      "sha256": "48693fe9cbff4998cca3f4ed25a268445f47f75163aee14a9dcbec4d5f5724a8"
+    },
+    {
+      "path": "tests/r0025-lifecycle.cjs",
+      "mode": "100644",
+      "blob": "2f2bb55caa5655def2de27ec9d9b537db53d2a60",
+      "bytes": 10237,
+      "sha256": "bab8d1007d6241820de16f36a1559c7ef3b3e9c3f216061d583ed0bc832d2bcb"
+    },
+    {
+      "path": "tests/r0025-mutations.cjs",
+      "mode": "100644",
+      "blob": "990d4132a62e8cdf9248538d8cecb2a2043ffd70",
+      "bytes": 18367,
+      "sha256": "2553e16a661830de7383095823e5cd4e3190a12859af7818b5cbf3b414099ea3"
+    },
+    {
+      "path": "tests/r0028-closure-index.test.cjs",
+      "mode": "100644",
+      "blob": "2637a3f836b5127cf2aecbe7503aecf7d56ffba6",
+      "bytes": 4776,
+      "sha256": "f0d51188d8f42f393efc34613d8434dd47d84ddde4a260ded3771c351fbbb188"
+    },
+    {
+      "path": "tests/r002b-pages-payload.test.cjs",
+      "mode": "100644",
+      "blob": "b4cc97c87f663bed2cae82eb16cad9ac1914e6a2",
+      "bytes": 23923,
+      "sha256": "4bff2e0397b8d8771ca1fbe61d1110eaac49fbb079dc50339ea2f6a4f214a897"
+    },
+    {
+      "path": "tests/r002f-renewal-matrix.cjs",
+      "mode": "100644",
+      "blob": "891a6ab7ce95e73d7f45e782f2213c23aa4d6641",
+      "bytes": 3602,
+      "sha256": "3803226523fb151ed7b94b4222f2c4a5a2d6c8b558a6963337064f8fd569a688"
+    },
+    {
+      "path": "tests/r002f-resume-prayer.test.cjs",
+      "mode": "100644",
+      "blob": "741d632749185a34c9f68f8e9d0023684dd28556",
+      "bytes": 12148,
+      "sha256": "fe1bcb62b02f5e46bcba56c4fa4e59f0d891f1ed4deff0226f4193b851358941"
+    },
+    {
+      "path": "tests/r0030-mutants.cjs",
+      "mode": "100644",
+      "blob": "799727d2bb82d6cff82f6965df18d128996b5ce1",
+      "bytes": 5929,
+      "sha256": "86e785321071fae8179dc077509789b76a6a6a485ce3d96b0c1ebaf31db482f6"
+    },
+    {
+      "path": "tests/r0030-reset-authority-mutations.test.cjs",
+      "mode": "100644",
+      "blob": "053c8d67a3ed6bf9dbe6cea2c6a368efaeb34b37",
+      "bytes": 7887,
+      "sha256": "4f654dc9bb55b4ba917e28db9a6fdddd90236d8177bce66e91ebb9d03056ab1f"
+    },
+    {
+      "path": "tests/r0030-reset-authority.test.cjs",
+      "mode": "100644",
+      "blob": "d84b7ce736a89bb48936bc510a998e922f22dc51",
+      "bytes": 33421,
+      "sha256": "db02e8b22f1e44a65c13ac28c5d25f308276d52246e415f2dc26e5e51a8d81e7"
+    },
+    {
+      "path": "tests/r0032-fixture.cjs",
+      "mode": "100644",
+      "blob": "747bb6186b0bd0c53d1f5dc522c116aef38b73f8",
+      "bytes": 5791,
+      "sha256": "b960bb9f23d6e24acd6b9e9e51cf78668da7a4ca473604ab59cd842a44f0ec50"
+    },
+    {
+      "path": "tests/r0033-fake-playwright.cjs",
+      "mode": "100644",
+      "blob": "2139a9819d48137e26b4be8cea9edd22ec16d478",
+      "bytes": 4968,
+      "sha256": "c88ee2395c0a620e636b9303ecfad2d03eafa46b4c35fbd0ad8e6528bad7bbc5"
+    },
+    {
+      "path": "tests/r0033-isolation-wiring.test.cjs",
+      "mode": "100644",
+      "blob": "edac0b92b726b078a2664ee562e01082e99fbec2",
+      "bytes": 14521,
+      "sha256": "b88ebfbeb7fb76b4b3dd2b9b98d7e1ccf186855a2dd667efd108628b9fad55db"
+    },
+    {
+      "path": "tests/r0033-isolation.test.cjs",
+      "mode": "100644",
+      "blob": "390ed89cd443965a965b11cdb4198e23a824fdad",
+      "bytes": 6383,
+      "sha256": "775c1f621044b664e139114f95f4cc94b5d5630e54f3f9966b305fb55d2b9f95"
+    },
+    {
+      "path": "tests/r0033-lunar-surface-gate.test.cjs",
+      "mode": "100644",
+      "blob": "337cea84d42857d8742337c3c0dcf995514a56be",
+      "bytes": 7545,
+      "sha256": "8d179757ee5f8ad3d80bd5dd19084c6f7b7945791095e81c27b613feeefe2fc4"
+    },
+    {
+      "path": "tests/r0033-moonlight-gate-controls.test.cjs",
+      "mode": "100644",
+      "blob": "0c64032efb760b771c5f910b30016eee0ab543f6",
+      "bytes": 5141,
+      "sha256": "7f3399b39c146e629f38ad48d9fc75f45432c55025df3ff1e23bcea49784f28d"
+    },
+    {
+      "path": "tests/r0033-presented-surface.cjs",
+      "mode": "100644",
+      "blob": "e9848d9f27170d1e6f6c1e34ce35063649988437",
+      "bytes": 1431,
+      "sha256": "57af92761db81e280d545a2f69140d3a2577387c9058c51b7ffcbf4a13bbb170"
+    },
+    {
+      "path": "tests/r0036-acquisition-flags.test.cjs",
+      "mode": "100644",
+      "blob": "1f2286e173b096cef6594adc137c8440d1e39d74",
+      "bytes": 4025,
+      "sha256": "fe0fd43b634e6ca5105f2b37e44c86358486f096cea497d6c6788e45f497b42a"
+    },
+    {
+      "path": "tests/r0036-diagnostic-purity.test.cjs",
+      "mode": "100644",
+      "blob": "47773edf7eae2cca3b5f5886c9ad462493fd2625",
+      "bytes": 15781,
+      "sha256": "d774638482b47abcf7454f1b0a19526199829a110de823884576988c725e5148"
+    },
+    {
+      "path": "tests/r0036-mutations.cjs",
+      "mode": "100644",
+      "blob": "43e69c7e35aa7d316cbb0fb0cc3f2eb3fe003635",
+      "bytes": 7959,
+      "sha256": "ad2aec8cb50c35cd587427a97503de4d8b533a4ae539df99d669b3184f9367db"
+    },
+    {
+      "path": "tests/r0036-outcome-records.test.cjs",
+      "mode": "100644",
+      "blob": "dfd1f01a0227f314613bd50d55760510a14dac8d",
+      "bytes": 8600,
+      "sha256": "49753cfef305d1ca9e0add83c304fa74dcbd3411e107e8e06ebeffde9e43f2e2"
+    },
+    {
+      "path": "tests/r0036-v1-isolation.test.cjs",
+      "mode": "100644",
+      "blob": "b549dd3393c14440eef6efdd0dbbc47926c07eb4",
+      "bytes": 3561,
+      "sha256": "010c5708c06c20b33776fc78c4ba8484826206465269790a6e0d720849963376"
+    },
+    {
+      "path": "tests/r0037-v1-wrapper-native.cjs",
+      "mode": "100644",
+      "blob": "e4c8f97db4cbc73e06adc86dcb74da4d25a158d5",
+      "bytes": 9690,
+      "sha256": "95633bdac848e2799ee164f643a42177446619b87d76c00fc2478c3b209e58bf"
+    },
+    {
+      "path": "tests/r0038-f1-worker-dispose-inflight.test.cjs",
+      "mode": "100644",
+      "blob": "427ad55274ebd2e6e8160711c1cc0fa5b445f365",
+      "bytes": 8311,
+      "sha256": "eb4fc1f81c0e8f855852b5c94322ba1e05bf26ed318bf3c28d054d852975b203"
+    },
+    {
+      "path": "tests/r0038-f12-moon-lightkey-reset.test.cjs",
+      "mode": "100644",
+      "blob": "e58fb62f6ba73080867a16491a51abaf1914c39d",
+      "bytes": 7951,
+      "sha256": "c001125c7d837f6e92852a720e4cc9a3663640cc8ec34921b39ac5df041e27a8"
+    },
+    {
+      "path": "tests/r0039-b1-helper-type-reuse.ps1",
+      "mode": "100644",
+      "blob": "eb90e2bb570add07f73acec992585f0227c427a5",
+      "bytes": 5933,
+      "sha256": "15d8e4b0a42123755f62a4230a8a0d779dbfb1c6e90e7f8142a54336951cd101"
+    },
+    {
+      "path": "tests/r0039-b2-entry.ps1",
+      "mode": "100644",
+      "blob": "159c13c2c8c0842a98e6bbf50f583d6b31d31c88",
+      "bytes": 5664,
+      "sha256": "4ff7e6c26deebcf965828ea5fbf5bb710e291ec85c2cbb4f22e8d92756a4cf06"
+    },
+    {
+      "path": "tests/r0039-installer-probes.py",
+      "mode": "100644",
+      "blob": "a6c71f51fa68b871475f5cea6ba271c30b17d43e",
+      "bytes": 6399,
+      "sha256": "c42963fd73d44d16c7133fd6527e6ec97838ea1b22aa609498b507406a591da6"
+    },
+    {
+      "path": "tests/r003a-cloud-wind-truth.test.cjs",
+      "mode": "100644",
+      "blob": "cbf7535a7c726de4230a1c053cb659444608a8ac",
+      "bytes": 5152,
+      "sha256": "ba34df579f07794642dbda653e292cc98f091535de34f1c3cbfd3938c5a0c77e"
+    },
+    {
+      "path": "tests/r003a-docs-truth.test.cjs",
+      "mode": "100644",
+      "blob": "75c4d71a3223ca56f82d44bbe70d7b035daab7b0",
+      "bytes": 1641,
+      "sha256": "3bfd6d6e1c15c7503022265445e7e8fe4945615ee885c6464521f9549953f75a"
+    },
+    {
+      "path": "tests/r0040-rain-red.cjs",
+      "mode": "100644",
+      "blob": "c714f7bd10145f7e2a303465ff4fbf2ec32257dd",
+      "bytes": 12692,
+      "sha256": "4a3d08dec492257539bd4a7af298bf5a6b92f9d83ac79a97af490cbbb07d91f5"
+    },
+    {
+      "path": "tests/r0041-presenter-census.test.cjs",
+      "mode": "100644",
+      "blob": "e756c84aa5fc7611070061e20b2b434e5c45e732",
+      "bytes": 3502,
+      "sha256": "3a9e8e099eb3ee7f209b87423e5ef85d836e764bf51d66667b811a67a0fa5637"
+    },
+    {
+      "path": "tests/r0041-preview-clear.test.cjs",
+      "mode": "100644",
+      "blob": "591712d897198df30e053d77e478f65211605616",
+      "bytes": 7313,
+      "sha256": "5fc0653548afb16f92b01388b64265bd7a1c3c189de8ad00981bfcd2eef14036"
+    },
+    {
+      "path": "tests/radar-acquisition-scope.test.cjs",
+      "mode": "100644",
+      "blob": "d96f6d82e5177d1708f24ae70fa2930e5519a856",
+      "bytes": 10920,
+      "sha256": "65392f4b0c942a351f0d53ce177d795805685321fe08d6362294479ebaaa512e"
+    },
+    {
+      "path": "tests/real-sky/chromium_startup_defaults_test.py",
+      "mode": "100644",
+      "blob": "46e6d117aecade22083830deee0a5bcc207134a5",
+      "bytes": 1461,
+      "sha256": "ed1426827996230056e970e2fc8ed1012e82e39ed8a4f5305d5439eea6377b28"
+    },
+    {
+      "path": "tests/real-sky/cloud-transfer.test.mjs",
+      "mode": "100644",
+      "blob": "f8252d788a38f87f198c10a40e26644b2bfdc3d1",
+      "bytes": 4557,
+      "sha256": "60a2dfde751377e0e580d250f2a467d8a99bc463d7980a4165d1e8f2a618878e"
+    },
+    {
+      "path": "tests/real-sky/cp9-elevation.test.mjs",
+      "mode": "100644",
+      "blob": "4564d743416b49aa73b2d702fc9f02a55896d32d",
+      "bytes": 5448,
+      "sha256": "ba0a430080db01c3a53e900c14627eb4baee859cd7fd81488ec049fb84a10379"
+    },
+    {
+      "path": "tests/real-sky/cp9-mask-performance.test.mjs",
+      "mode": "100644",
+      "blob": "88a5080ada135b11bad822b2068312b695e2700b",
+      "bytes": 1412,
+      "sha256": "e2c8dc13cb5d9374b4ec767c997b31181c32749e59a43752944b01ecf43d0327"
+    },
+    {
+      "path": "tests/real-sky/cp9-native-qa.test.mjs",
+      "mode": "100644",
+      "blob": "f2060cc67c73d4c6f51918f2085aefd8703c6ccc",
+      "bytes": 1245,
+      "sha256": "d728b03dc64a63968bd6439f256c745437613707b5c5ecbdf993bcf02516608b"
+    },
+    {
+      "path": "tests/real-sky/cp9-ownership-age.test.mjs",
+      "mode": "100644",
+      "blob": "37697be51da5a61d36c06940d4aa5da90e5b07ac",
+      "bytes": 1611,
+      "sha256": "511220791daf77154accd81a383d6d8719417a31623aa445481faded38adfd6e"
+    },
+    {
+      "path": "tests/real-sky/cp9-page-lifecycle.test.mjs",
+      "mode": "100644",
+      "blob": "19d69e4148eb8a5a7afd423f973acef6c5e51900",
+      "bytes": 2027,
+      "sha256": "7c55b503a28654653385c5eb1f187945381c5140e8b971644fa2a7c85412ffe9"
+    },
+    {
+      "path": "tests/real-sky/cp9-presentation-cache.test.mjs",
+      "mode": "100644",
+      "blob": "5c9c880d8719b75752c58883050c3d1407046307",
+      "bytes": 1583,
+      "sha256": "087e845b9617b693c67d0496daefa2a421e34c7325622d0073975b3e8fb37b9a"
+    },
+    {
+      "path": "tests/real-sky/cp9-scintillation.test.mjs",
+      "mode": "100644",
+      "blob": "3fa30b5ef1491d59290b87ce3017af9dc8a8dd65",
+      "bytes": 744,
+      "sha256": "ee0673896e28bc92228e18e69c574078e165ddd8a4d9aa8ae3b3bfbd192e1b00"
+    },
+    {
+      "path": "tests/real-sky/cp9-worker-policy.test.mjs",
+      "mode": "100644",
+      "blob": "f1264329c864e1dc8a8dfdb5fdcd2e14ed7019b5",
+      "bytes": 1043,
+      "sha256": "649ab0f25ea58b4aa31945ff630ca7d046311895c2d92efce9c3e524ebbddfce"
+    },
+    {
+      "path": "tests/real-sky/cp9_browser_runtime_test.py",
+      "mode": "100644",
+      "blob": "f6714c89a29c4c7f71ecd4cbf5fcdcfda4e3b2ad",
+      "bytes": 1518,
+      "sha256": "c13f998a3996844028b5fc1ba84712bde2a40dd4e7893cc9001f584c37fcbb89"
+    },
+    {
+      "path": "tests/real-sky/first_complete_scene_test.py",
+      "mode": "100644",
+      "blob": "dfc0fee787325977991ac5aac6341c8aa4f03071",
+      "bytes": 4863,
+      "sha256": "4dfe62de5a39d632a7ffb6be7f01404de0f51988871f9da910bdd75fc66abc5f"
+    },
+    {
+      "path": "tests/real-sky/generator_atomicity_test.py",
+      "mode": "100644",
+      "blob": "0569afb2496732adb8eb3787f0b2d5c142e86095",
+      "bytes": 22197,
+      "sha256": "c81b1cc35236e580fd9d7dcf4d4aabc8745ebd2040bd6bda9d88f8a1affba60e"
+    },
+    {
+      "path": "tests/real-sky/geography_harness_test.py",
+      "mode": "100644",
+      "blob": "cdf5b7aa16a91ecfc18db52f8e07c3145ce32e12",
+      "bytes": 2348,
+      "sha256": "6d201b68856c4252a3822c67cb9e36dc080ebc2a7cc59baf7ad28559c00f706b"
+    },
+    {
+      "path": "tests/real-sky/initial_source_association_test.py",
+      "mode": "100644",
+      "blob": "904fd5f103467b04cf5e7edf6b8529084f7b0a38",
+      "bytes": 4723,
+      "sha256": "5f3e6251a2707b7fe7561aac5b2260ec51d5d16f63b1cb88e1a8c79e1a5b2507"
+    },
+    {
+      "path": "tests/real-sky/moon-projection-cache.test.mjs",
+      "mode": "100644",
+      "blob": "8687663517faddc2c78658672a3df3d7c4559d0b",
+      "bytes": 8990,
+      "sha256": "f5229193ff8e2bbe09ae2e345a70b6d9e385eb9fa5e77f9718d62bbef51ec9d4"
+    },
+    {
+      "path": "tests/real-sky/moon-worker-fixture.test.mjs",
+      "mode": "100644",
+      "blob": "eb2c03c2a8513320850ef882136bded72b4da51f",
+      "bytes": 1845,
+      "sha256": "000385272d354c1ee921cb5d6e217221834d723fa36dedf90421504e1a2bbbef"
+    },
+    {
+      "path": "tests/real-sky/moon_build_guard_test.py",
+      "mode": "100644",
+      "blob": "c1101f782fd42eb059405fdb4b53bc205011f390",
+      "bytes": 6628,
+      "sha256": "c1a55820b225509606215e7357bd6cb0f733371dfae368a9bed09fc63c878e48"
+    },
+    {
+      "path": "tests/real-sky/moon_continuity_observer_test.py",
+      "mode": "100644",
+      "blob": "6810fc39f59c3ae7533785202b0e94f500ad7d2c",
+      "bytes": 1763,
+      "sha256": "e5625b43843e583385c5eac8a1db30d7f7d5cd69f79f3a66fb31286dd30fb30d"
+    },
+    {
+      "path": "tests/real-sky/moon_runtime_identity_test.py",
+      "mode": "100644",
+      "blob": "75f78869bb22d52dee0c9df62743687652fbc0a4",
+      "bytes": 1147,
+      "sha256": "e4f125f4eb950954a5be8759fd362dd8e9f49b694d15c434c09648ecc90691b0"
+    },
+    {
+      "path": "tests/real-sky/native-assets.test.mjs",
+      "mode": "100644",
+      "blob": "a91f27bf3b0521e4231c1b71d3f7c7541c7020f9",
+      "bytes": 4627,
+      "sha256": "3f64d6223d9289e4b676c675139402e3a0f1cac3816a55308614c32f83f62893"
+    },
+    {
+      "path": "tests/real-sky/native-bootstrap.test.mjs",
+      "mode": "100644",
+      "blob": "8a24acdc01f5c5448157e7fc564fcb2e56e7b355",
+      "bytes": 3662,
+      "sha256": "8d751384617ada639c488eb5a4b2c0faad8ef9d80979236b6a8b1090f883782c"
+    },
+    {
+      "path": "tests/real-sky/native-celestial-startup.test.mjs",
+      "mode": "100644",
+      "blob": "627d3f7d5b777aa7630f48862140ad4f2ec384c3",
+      "bytes": 3345,
+      "sha256": "36e9c44343d76047be0e6a50199057f290b0712f478c609b8bd422c07f91f46d"
+    },
+    {
+      "path": "tests/real-sky/native-cloud-unresolved.test.mjs",
+      "mode": "100644",
+      "blob": "2520d8047e5ff634afc1afd15c774f7097f77cc0",
+      "bytes": 4096,
+      "sha256": "b89b7a8d0226ebfb5668d6c3e7b6e412ba98796fc8b1b19b9585d75deb53fe2c"
+    },
+    {
+      "path": "tests/real-sky/native-composition.test.mjs",
+      "mode": "100644",
+      "blob": "80ca575768d7d2bedbd40737a7c642c6754b47e3",
+      "bytes": 5492,
+      "sha256": "5831fcb27611ceeeb240dc42d4b2a8b98af81bd35c8c282be39b195465723a90"
+    },
+    {
+      "path": "tests/real-sky/native-construction-ownership.test.mjs",
+      "mode": "100644",
+      "blob": "3ce847840271e97385f1cd9929e980deb9416f1b",
+      "bytes": 29381,
+      "sha256": "9fa77f24b9911b42c59278d95b0b0c1a0b387880b17fbdb7f67c36fb0a7286b3"
+    },
+    {
+      "path": "tests/real-sky/native-contract.test.mjs",
+      "mode": "100644",
+      "blob": "ad01cc92a98ff6e553253c68d308d92bcd9ba102",
+      "bytes": 3539,
+      "sha256": "c77c58ff04752e60d525c6e289681a3f4132c83fcb3efcdb66dbe06d1168e449"
+    },
+    {
+      "path": "tests/real-sky/native-display-geometry-cache.test.mjs",
+      "mode": "100644",
+      "blob": "234c1488a79e3859cba3ac85053516b9dd9bdd94",
+      "bytes": 4574,
+      "sha256": "22cdeeea16df123b2adcf55c1bb2025edb3726d57d42f5cc19e29af8724b20e2"
+    },
+    {
+      "path": "tests/real-sky/native-encoding.test.mjs",
+      "mode": "100644",
+      "blob": "7459e792d4fa77edbba72ff3ae21a5cd43390f30",
+      "bytes": 2260,
+      "sha256": "e9cea0b936fb63e5ff895b13dc32de168b2b2d568f064d62dba7088d3d777e4c"
+    },
+    {
+      "path": "tests/real-sky/native-engine.test.mjs",
+      "mode": "100644",
+      "blob": "8298d0868dba6ac22ccd993f326a62d51c7f2a12",
+      "bytes": 4193,
+      "sha256": "e295994a6e3dc13d2760c358849973b8fb4fcc02f4b84106e19802539a65c0a9"
+    },
+    {
+      "path": "tests/real-sky/native-first-paint.test.mjs",
+      "mode": "100644",
+      "blob": "946030316548dff6b2966a75b269d2254a7261c8",
+      "bytes": 11938,
+      "sha256": "446ef428ff12c73b6e439965c6193dfba5e652aebf222134e02523abf3284833"
+    },
+    {
+      "path": "tests/real-sky/native-geometry-census.test.mjs",
+      "mode": "100644",
+      "blob": "f513db485670f9286144f2ad5bfc17cb191847ca",
+      "bytes": 2294,
+      "sha256": "224491392e067bad08451558f42f62f58ef7723b372fee748757480ce079bf8c"
+    },
+    {
+      "path": "tests/real-sky/native-head-handoff.cjs",
+      "mode": "100644",
+      "blob": "484e64f980ff7c932c1b37c0cf41c52f3f0afc04",
+      "bytes": 5860,
+      "sha256": "f176f20b82dc8a82c1f2f806e26b4f852c25860024b7f012e006dae0fc9a0f51"
+    },
+    {
+      "path": "tests/real-sky/native-horizon.test.mjs",
+      "mode": "100644",
+      "blob": "c1fff529fd673d83edc01adbb8eb80afc4c32ee8",
+      "bytes": 1862,
+      "sha256": "019fda15730021d6606e7711e158c4839a8e87bc74aa99122071dc7f23e0f256"
+    },
+    {
+      "path": "tests/real-sky/native-host-composition.test.mjs",
+      "mode": "100644",
+      "blob": "ee6dbeef4e7cce683230cbacb2f11c9e5e8a9522",
+      "bytes": 17934,
+      "sha256": "4014174619c1015eeb4e28ed82f4427f3817a53d0b97e4a106a9e9dcaa0da386"
+    },
+    {
+      "path": "tests/real-sky/native-host-encoding.test.mjs",
+      "mode": "100644",
+      "blob": "a28660c05e052cb0421dfd13aeaf5cf99f27a214",
+      "bytes": 2095,
+      "sha256": "0fae41194c967cc19c2b5deb22599a6caa535ea8415e575bdea9ad528d6e4fc6"
+    },
+    {
+      "path": "tests/real-sky/native-host-streams.test.mjs",
+      "mode": "100644",
+      "blob": "fb1d27ec392b2c76dac9d92d65d0ed41fad8ae67",
+      "bytes": 3886,
+      "sha256": "5095e9b3da478ec286616bb8c655b4da22afd51b0e90c98a0d831280da0b09ca"
+    },
+    {
+      "path": "tests/real-sky/native-identity-minimality.test.mjs",
+      "mode": "100644",
+      "blob": "0c8305c5b95deb5ed9da7bad767da3a77a6ff3e2",
+      "bytes": 13397,
+      "sha256": "bca3e4d23edac32f76ee7b1e469a999b0c1e70fd7d2c94e62bdf618b75b7f1df"
+    },
+    {
+      "path": "tests/real-sky/native-lifecycle.test.mjs",
+      "mode": "100644",
+      "blob": "40b9fddeda7fba11ff79d4fd8268995d0da0ac73",
+      "bytes": 6496,
+      "sha256": "cab8ade0346eb097cb3c64e65cf8b3828e2447d2a9f368da3cce4bfd0c947026"
+    },
+    {
+      "path": "tests/real-sky/native-lunar-boundaries.test.mjs",
+      "mode": "100644",
+      "blob": "34ade132d44458cd3c38a9c24bfbfe993e1945b4",
+      "bytes": 6212,
+      "sha256": "f50e240d8b377e96884c149c0fa0eefbda27ad3b7317321be7191b38a209ef1e"
+    },
+    {
+      "path": "tests/real-sky/native-lunar-cache.test.mjs",
+      "mode": "100644",
+      "blob": "06f0a5652a50c788c2441f6f6fdc1a9fbd46a8cf",
+      "bytes": 2602,
+      "sha256": "9ce088ee265c8bdfb8d4d7453052c63b10d1bf47258301ac31849e35c01e2cc9"
+    },
+    {
+      "path": "tests/real-sky/native-lunar-component.test.mjs",
+      "mode": "100644",
+      "blob": "8a8d61dd964654539abb3bf6b62ca71fa6a680cc",
+      "bytes": 6140,
+      "sha256": "2dcc6ed9af33b337d4f2a035085231220a3fdef063737f9637692fbbe8b19873"
+    },
+    {
+      "path": "tests/real-sky/native-lunar-display.test.mjs",
+      "mode": "100644",
+      "blob": "8ac2495925e81f54ab5e58f0d305b0458c35ba8a",
+      "bytes": 6940,
+      "sha256": "206137a0b3d195a9568984b2277df5582d800cc3559f566921a53ad841ac2436"
+    },
+    {
+      "path": "tests/real-sky/native-lunar-fused.test.mjs",
+      "mode": "100644",
+      "blob": "f11f528ac671c5367a12826ea9db27dfdba07366",
+      "bytes": 3829,
+      "sha256": "726c60f5f63ec30fe1d573d611e8ebfa9fecc1084b0c5b711b28c048d58f1b74"
+    },
+    {
+      "path": "tests/real-sky/native-moon-admission.test.mjs",
+      "mode": "100644",
+      "blob": "e15a3dcd6a9d00ca0be34a2c1afb2cdf052cab18",
+      "bytes": 1785,
+      "sha256": "8005377faebf0b1f4731d9b9b7d0a58e1810023f51d3fb7e463a5a2c02e83ee2"
+    },
+    {
+      "path": "tests/real-sky/native-pinned-contrast.test.mjs",
+      "mode": "100644",
+      "blob": "fbbf7d83dcedd3970b3ded4acb5a12d5d8daa505",
+      "bytes": 1608,
+      "sha256": "3d15a321a48c3d081a629e1b7374327f7d7738f1230dc8c5628d66f7fd92b850"
+    },
+    {
+      "path": "tests/real-sky/native-prayer-arc-samples.test.cjs",
+      "mode": "100644",
+      "blob": "e40d0ac78fa0001cf015d06536cc153ac7a164e6",
+      "bytes": 4048,
+      "sha256": "797620dbd62c49e81b3c724def2e215219b74bd45621213ac669cd7bd197b51d"
+    },
+    {
+      "path": "tests/real-sky/native-preservation.test.mjs",
+      "mode": "100644",
+      "blob": "73e91e61d4efa7bc1c44738ae4c9264949d6c8ce",
+      "bytes": 2069,
+      "sha256": "b188530d3ef1d7d38cdc83cd8bc979285dfcdde4cee6afe2e57c5626f0d4b492"
+    },
+    {
+      "path": "tests/real-sky/native-preview-host.test.mjs",
+      "mode": "100644",
+      "blob": "3a554357e78f656cec1142c6956b33420e93863d",
+      "bytes": 22136,
+      "sha256": "7ab93000a30edb219de1a2a56e70b84da6a17879396fcdb983ad0ae565de20b8"
+    },
+    {
+      "path": "tests/real-sky/native-preview-lifecycle.test.mjs",
+      "mode": "100644",
+      "blob": "f07e2fb66ae66410fe63b7ba775a3019cd207407",
+      "bytes": 8100,
+      "sha256": "8431fc6d5e0b12cd0d3f94cbc4692d4af2c9808c300c991bb66041f769d9fcdb"
+    },
+    {
+      "path": "tests/real-sky/native-preview.test.mjs",
+      "mode": "100644",
+      "blob": "3acc487c05d6c339574ae96c89ac92e2b86e9c17",
+      "bytes": 20820,
+      "sha256": "a7c2a64269ee59b424481e75081b582c63f36506686786836591674ec35278eb"
+    },
+    {
+      "path": "tests/real-sky/native-rate-availability.test.mjs",
+      "mode": "100644",
+      "blob": "2a23e6001b17e08525f1d4f95159600bdaa59d9c",
+      "bytes": 4163,
+      "sha256": "b68e1ac889e63c633ce39480b185381d25bccdc927bf907b4a4e20154304a808"
+    },
+    {
+      "path": "tests/real-sky/native-scenes-81.json",
+      "mode": "100644",
+      "blob": "29647229036722bb0f7ed6288070c1ec0b922f09",
+      "bytes": 661,
+      "sha256": "c32fb0feade9db6945e065744b5c9e5c4b6d263e035609e89b9937965c692fee"
+    },
+    {
+      "path": "tests/real-sky/native-scenes-82.json",
+      "mode": "100644",
+      "blob": "f4baf1ba662655da509f04c19477d29f57b66dbc",
+      "bytes": 2579,
+      "sha256": "dcfaf801c2fc3128982c9f1bb35ec67e2446851399dc7d36f39787a9670f97b0"
+    },
+    {
+      "path": "tests/real-sky/native-solar-publication.test.mjs",
+      "mode": "100644",
+      "blob": "3fd077db53895b4f144b62e46cdfb96fdd6799cd",
+      "bytes": 7798,
+      "sha256": "c36416bae3e60dda39406f2f99804353a14660435388a0e64eb19b234d982e24"
+    },
+    {
+      "path": "tests/real-sky/native-solar-startup.test.cjs",
+      "mode": "100644",
+      "blob": "3592961d0e79b622eabe1866f0f37cf2dcd111be",
+      "bytes": 6881,
+      "sha256": "47850abbc813930bacc53a62e268558744b22ea29533804de349c8fced3a7edc"
+    },
+    {
+      "path": "tests/real-sky/native-star-preview.test.mjs",
+      "mode": "100644",
+      "blob": "0cec0dd18d3a67f0323f627756014cebd16909c3",
+      "bytes": 10210,
+      "sha256": "c8ce5ed6d5ee0e99947267c2399fca0e1a64e5703fc9666218f32d05bad8adc4"
+    },
+    {
+      "path": "tests/real-sky/native-startup-critical-path.test.mjs",
+      "mode": "100644",
+      "blob": "3990a7278fc75d8412c574a3fef7e5c63d6d8fb0",
+      "bytes": 11870,
+      "sha256": "9d25cf91cd63f53c4828112f5dfb74e3931a7f46135e2a0cf5eecc186571f450"
+    },
+    {
+      "path": "tests/real-sky/native-startup-handoff.test.cjs",
+      "mode": "100644",
+      "blob": "ae58e01ee4aa36dbf6b10c7e11ce315df8c3c0be",
+      "bytes": 3628,
+      "sha256": "ac10381ac93120a7ac951f62b5162fce7575f8b5775134c80a639cf49e0ff587"
+    },
+    {
+      "path": "tests/real-sky/native-weather-withdrawal.test.mjs",
+      "mode": "100644",
+      "blob": "fd0bcd7f3f116f48d27ca934b503215258f0f8aa",
+      "bytes": 14440,
+      "sha256": "3297ba2119eff22ecc0229cc09f8454a708db921fa701f7aebaa670c25efea3b"
+    },
+    {
+      "path": "tests/real-sky/native-worker-lunar-display.test.mjs",
+      "mode": "100644",
+      "blob": "562b5bd4d52b245bdfdf956ba282fb9be8779b0b",
+      "bytes": 3772,
+      "sha256": "c56a18334e327e215c9ef0a75c4815bdeb34724f705d01e107acc9a0461297f7"
+    },
+    {
+      "path": "tests/real-sky/native_entry_order_test.py",
+      "mode": "100644",
+      "blob": "717ff82719875e3dcac1797b9c013696e1235d04",
+      "bytes": 2676,
+      "sha256": "14cc6b81af142ddfdc1cee45138184fff825017aaf7f62fee55f465106246066"
+    },
+    {
+      "path": "tests/real-sky/native_horizon_build_test.py",
+      "mode": "100644",
+      "blob": "241d9919209968f311b012fbd8c600530592c294",
+      "bytes": 697,
+      "sha256": "05798801d3e76cc2c4d3d9946bdb90278a76caa75d0c3de5882d2fffbb7bcb0b"
+    },
+    {
+      "path": "tests/real-sky/native_spectral_cache_build_test.py",
+      "mode": "100644",
+      "blob": "0af32685c5e81562a339e32497f187a177a7aafb",
+      "bytes": 12606,
+      "sha256": "36f2c27d75cfb0c3453c1304357c998ff5b0e30725896d68173f67a689bce76d"
+    },
+    {
+      "path": "tests/real-sky/platform_acceptance_test.py",
+      "mode": "100644",
+      "blob": "d31a8297fdb1c6de27d40418f8a5cbe723389882",
+      "bytes": 3632,
+      "sha256": "da26f0243c1f6f12f4e733b4ecf5772fe601c91d3a493f233c610ea6919a24e3"
+    },
+    {
+      "path": "tests/real-sky/playback_publication_gate_test.py",
+      "mode": "100644",
+      "blob": "5b8e1b15690d53514c834ed9b6c071d389180b89",
+      "bytes": 1325,
+      "sha256": "a8eeaad383f797e046157baec202eec0c8d9aa90626a355452653f9d42a26e72"
+    },
+    {
+      "path": "tests/real-sky/presented_sky_owner_test.py",
+      "mode": "100644",
+      "blob": "cbbda727a29fb2e591332bfa34124b0e2ed3cd61",
+      "bytes": 1422,
+      "sha256": "61ce8579a30854e9c6e65f41612462817137bdb55121dd0c3b079c5728f7e8e5"
+    },
+    {
+      "path": "tests/real-sky/r0034-a1-aureole-lattice.test.mjs",
+      "mode": "100644",
+      "blob": "628c98ff1efd4dab034332debf8a81d3699612c8",
+      "bytes": 7666,
+      "sha256": "01e62fd3ff591d872a97fc64eb9a0784a3ae98af82ead9d668d79da6f46ef978"
+    },
+    {
+      "path": "tests/real-sky/r0035-scintillation.test.mjs",
+      "mode": "100644",
+      "blob": "48c64cd663d0558279433ca7035b627f91840335",
+      "bytes": 49209,
+      "sha256": "116f37450334f2966754e72bf2713f969eb484d38bbd95aece3896f0d2092d5e"
+    },
+    {
+      "path": "tests/real-sky/spectral-fit-cache-fixture.mjs",
+      "mode": "100644",
+      "blob": "1b15dd86db22ced62a3cc5e216227ffd2e368bf7",
+      "bytes": 16011,
+      "sha256": "6a970712f3b7ae8efeca86487dc9fca990317d804709ba1829dbd0c02f32d9d4"
+    },
+    {
+      "path": "tests/real-sky/spectral-fit-cache-generated.test.mjs",
+      "mode": "100644",
+      "blob": "c3513f9a899a47bae8ecf7c4f8a3aebf50ab8121",
+      "bytes": 6931,
+      "sha256": "7674b1cf5d07c72143a1a779b82441821122c9892d213d602e81e52c9d90d3c8"
+    },
+    {
+      "path": "tests/real-sky/spectral-fit-cache-mutations.test.mjs",
+      "mode": "100644",
+      "blob": "0199eb00055e9ce334f118ecbc76ac7510c07c1e",
+      "bytes": 4317,
+      "sha256": "889792c5d72acba4925f9522d60d0d658d81b00c7b563b2ae03ae4be2041f2a3"
+    },
+    {
+      "path": "tests/real-sky/spectral-fit-cache-oracle.test.mjs",
+      "mode": "100644",
+      "blob": "44c3fa0403d4430158253ba0cb35179e98b91915",
+      "bytes": 8337,
+      "sha256": "1177536f004bac1f70299e68a9393a06ba659ce52e1b767ab5b04e7e8510c368"
+    },
+    {
+      "path": "tests/real-sky/spectral-fit-cache-state.test.mjs",
+      "mode": "100644",
+      "blob": "d4fe61092199727b8327c1d16501e6f81888fddf",
+      "bytes": 7803,
+      "sha256": "d4e584550ec8c7dd7702687b50c418af181438bc094c8bcb2ab9435dcdc0afa9"
+    },
+    {
+      "path": "tests/regression-population.json",
+      "mode": "100644",
+      "blob": "065e6fa7867882ca56c8529f68cf5f3fc810b4c1",
+      "bytes": 72026,
+      "sha256": "daf89e99137642d5b7035b3ca650aa6035b95d1ec5e2f682832bdd6090ddb86c"
+    },
+    {
+      "path": "tests/render-liveness-containment.test.cjs",
+      "mode": "100644",
+      "blob": "f18306b138ea72c674e0189d1793412d937e3fdf",
+      "bytes": 29749,
+      "sha256": "034331b14c12d90a0a9616d11abc7c867f120290cb8d80dff3175771f0f5c120"
+    },
+    {
+      "path": "tests/rlgwo-docs-contract.cjs",
+      "mode": "100644",
+      "blob": "d5de5b9133891437f5282aa456a14f8bfc0cda7b",
+      "bytes": 47480,
+      "sha256": "4bf292951aad293b25b6dd934a3c8833a92716f5fca100d6484be47ca61eacb2"
+    },
+    {
+      "path": "tests/rlgwo/.gitattributes",
+      "mode": "100644",
+      "blob": "82bbf3e6959454998fe3a8f54e653a84d196d486",
+      "bytes": 439,
+      "sha256": "c076c7809d842a4acb6a6c1d7e785a95f68db9789e5e6889dfe1bdfcc6fe6523"
+    },
+    {
+      "path": "tests/rlgwo/R0002-cases.json",
+      "mode": "100644",
+      "blob": "594348f6c7c1ceba6ffbb48332a34898b3587ff9",
+      "bytes": 184162,
+      "sha256": "59b1679994e78c7b1856cc9af388bff88a0581d082fe9b215e45c85985e7e9f2"
+    },
+    {
+      "path": "tests/rlgwo/R0004-cases.json",
+      "mode": "100644",
+      "blob": "1296542439240cf9801ec80aac19ef00354a4a10",
+      "bytes": 136097,
+      "sha256": "2224d1cddc962ee17c5e549d2893e368fcefdaab9d8821a3b5c39ceef5915b23"
+    },
+    {
+      "path": "tests/rlgwo/R0006-cases.json",
+      "mode": "100644",
+      "blob": "c585ec511662ce982e01c175cf790ac193798a1f",
+      "bytes": 58850,
+      "sha256": "6f0b6b34441441ee621d461bb1928484f1136690c9ed4d30c0ce43503170c803"
+    },
+    {
+      "path": "tests/rlgwo/R0006-promotion-polling.json",
+      "mode": "100644",
+      "blob": "f5fe4c6072694d9b0a474f2a2096b070f9923c65",
+      "bytes": 6447,
+      "sha256": "66b59afd2af1b9d8b2fd7ca9b8dc81b9af7deb796e55c06daff5658ffa0f4baa"
+    },
+    {
+      "path": "tests/rlgwo/R0007-cases.json",
+      "mode": "100644",
+      "blob": "4def04c87e213cbc7c2b0de7da2ecb1504472255",
+      "bytes": 132993,
+      "sha256": "714f68e47f0ac82626fd7a018686022d0613f33d0fd65ec5458bcfa50020d5e5"
+    },
+    {
+      "path": "tests/rlgwo/R0007-font-ingress-recipes.json",
+      "mode": "100644",
+      "blob": "013c7b924a0dc6596612ad9e18ae589e47577154",
+      "bytes": 23633,
+      "sha256": "e67108cd22a73489dd3a8fc9e96796fb0b40795836edf247dc15c474a92f1fe4"
+    },
+    {
+      "path": "tests/rlgwo/R0007-font-use-recipes.json",
+      "mode": "100644",
+      "blob": "9461f8fb342c254022d8c1f888b598105e59436b",
+      "bytes": 18155,
+      "sha256": "c49212867eec372aed08a95373b17d14d97cca6a7cf67eb6e99e9865fdab22d1"
+    },
+    {
+      "path": "tests/rlgwo/R0007-native-request.font-ingress.json",
+      "mode": "100644",
+      "blob": "4c4e9cea28e81350b88cdb3a06980fcce724f659",
+      "bytes": 610,
+      "sha256": "47fc789210cabf470e641b876a25e3ecfbe4927477c60b6799acfd2fd1cd7f2f"
+    },
+    {
+      "path": "tests/rlgwo/R0007-native-request.json",
+      "mode": "100644",
+      "blob": "0052648e182aa859de1bdfc555251169e86b3d06",
+      "bytes": 730,
+      "sha256": "bba3c99879c544440b307902e7080c65d253526bbc9d05dce4959516bc29a00b"
+    },
+    {
+      "path": "tests/rlgwo/R0007-next-event-recipes.json",
+      "mode": "100644",
+      "blob": "598ad52ba5f2525e48c736e4239ecc60ade0fd66",
+      "bytes": 253867,
+      "sha256": "23dc2b48e41675333951909692d6b9f4f1e07f11bf97fd47d769f44a1995baae"
+    },
+    {
+      "path": "tests/rlgwo/R0007-preservation-cases.json",
+      "mode": "100644",
+      "blob": "7d0cb53f576a437bd817e5d0970eee1693ba9dba",
+      "bytes": 15305,
+      "sha256": "493c0099770d36f6cfe3c481f48877e800017dabea4b1a4c20a255801405f9ca"
+    },
+    {
+      "path": "tests/rlgwo/R000C-cases.json",
+      "mode": "100644",
+      "blob": "6bc85e843916b9fb33a039c3484461438d00a122",
+      "bytes": 25363,
+      "sha256": "268d820ff632135eb86ed92f3650b619cac71440eef2e282605d00dcd4749f67"
+    },
+    {
+      "path": "tests/rlgwo/prayer-browser-fixture.cjs",
+      "mode": "100644",
+      "blob": "7d928561405bb727fed111017c8516d552611dcf",
+      "bytes": 15339,
+      "sha256": "50642398dbb3ebacb36912cb2977b69e1520d60aaaf5f2dc4d2de63db6c107d2"
+    },
+    {
+      "path": "tests/rlgwo/r0007-public-observer-control.cjs",
+      "mode": "100644",
+      "blob": "f2ba8c0efbd3303d64807279511a3947d71c5b4b",
+      "bytes": 4518,
+      "sha256": "9325844b8f1048e91f7b53ad033854950b00c791f8d045af5ab0ea1fd5a56e43"
+    },
+    {
+      "path": "tests/rlgwo/r000b-no-timetable-fixture.html",
+      "mode": "100644",
+      "blob": "e9e77f485f0b940cc53ae6e753002913e8254419",
+      "bytes": 34208,
+      "sha256": "fa2dabc86f98725a35dfbbaf00868e7791e223025a0ebab235eeb40048ae2120"
+    },
+    {
+      "path": "tests/rlgwo/r000b-weather-fixture.html",
+      "mode": "100644",
+      "blob": "fb3a74bd0ccff112f27bd952e64da5ba387b3885",
+      "bytes": 18342,
+      "sha256": "74f4b743a831760fae84dba5bb2e1dae8d6af901786876a46c9ce532854ccda5"
+    },
+    {
+      "path": "tests/rlgwo/weather-browser-fixture.html",
+      "mode": "100644",
+      "blob": "ebc0636d445a72d7543b36ab123d784a8c25c2ff",
+      "bytes": 17318,
+      "sha256": "917c651c95184eab56e72701a73a2338d3cf1e3131f38af40c4bcd77203de26f"
+    },
+    {
+      "path": "tests/scientific-inventory.json",
+      "mode": "100644",
+      "blob": "0e9a6af45d77e3e3cec21bd18f370ca82bef238a",
+      "bytes": 62216,
+      "sha256": "fdb89d66b48ec623d775fca9d3021e424a7e7d7983dcb115c02377fc2ef2cbc4"
+    },
+    {
+      "path": "tests/site-elevation-binding.test.cjs",
+      "mode": "100644",
+      "blob": "aafba05161cb259e934d75154a2de69b970d939f",
+      "bytes": 6449,
+      "sha256": "a1dfca88a643ea30d13d01e60b456e863d6d93d4d8a785d66d1694af33f15918"
+    },
+    {
+      "path": "tests/smoke.html",
+      "mode": "100644",
+      "blob": "2f6b4f30d137e0f7abc8ea67cb817bcae52cf3f4",
+      "bytes": 50156,
+      "sha256": "4c11b9ee3bc1497150effb597723dce261b430c344c8682750eb8683056dc050"
+    },
+    {
+      "path": "tests/test_install_select_asset.py",
+      "mode": "100644",
+      "blob": "aba3ac8f01cafb3affe47b8268d2fed91a2b28ba",
+      "bytes": 7482,
+      "sha256": "90d51d17828b4ac89ea781b64d004bc9620655b9feb5ea4f4962d1d7914abcfa"
+    },
+    {
+      "path": "tests/test_installer_preview_normal_profile.py",
+      "mode": "100644",
+      "blob": "78343e30978229bd00a66a6f9ac107b5a2d77d37",
+      "bytes": 8838,
+      "sha256": "aed9273a0f9563bac94815c7f6ba7bbd685d6bdebf066c32f4721e8c991ec5e0"
+    },
+    {
+      "path": "tests/test_native_regression_runner.py",
+      "mode": "100644",
+      "blob": "7e90382532cb2c1a6d0ff8fc9ceda0894b358663",
+      "bytes": 72265,
+      "sha256": "b4812e212a9b19bca434521ef6a5648d7cfa1127976e2f7b87faadb3dbc43241"
+    },
+    {
+      "path": "tests/test_r0007_font_ingress.py",
+      "mode": "100644",
+      "blob": "541944bd16d4dd39bf8b5e32649aa3117958c2f5",
+      "bytes": 83143,
+      "sha256": "6fac473d38bd621167f11e6f174d089aa6859941f0cb7eff060a1f21c45b871f"
+    },
+    {
+      "path": "tests/test_r0007_native_qualification.py",
+      "mode": "100644",
+      "blob": "da6f9100e16c62ded7973b2b2b7444fb51dcd8f1",
+      "bytes": 31784,
+      "sha256": "358cae9819d8ed140327439df28080c1bbeddd406db207b5527697b318543899"
+    },
+    {
+      "path": "tests/test_r0007_native_request.py",
+      "mode": "100644",
+      "blob": "b6ce7354e952816f887b75a6653cb184f9677316",
+      "bytes": 36727,
+      "sha256": "63802189346e9de2c963c4f03542d8143e056f0aa867d67c4b0e66f687c6d2ec"
+    },
+    {
+      "path": "tests/test_r0007_operation_timing.py",
+      "mode": "100644",
+      "blob": "de8447bcc08cf7cda183cbd297e6c753689b6a04",
+      "bytes": 6064,
+      "sha256": "d2e46533d1723b61c5314a2a325f659203874a588e90caa8f221221fd892afd2"
+    },
+    {
+      "path": "tests/test_r0007_public_delivery.py",
+      "mode": "100644",
+      "blob": "abcdc7c8aaefc0c8a3fc4f24ac7eddaf8e9d31c2",
+      "bytes": 23085,
+      "sha256": "8b664f1c38d31eb8687421b9ef1ce887c08f70457500e7ff4f1ac36786196474"
+    },
+    {
+      "path": "tests/test_r000f_native_helpers.py",
+      "mode": "100644",
+      "blob": "399a3fa8caad92d5f126f314113e6b198f26bb47",
+      "bytes": 3159,
+      "sha256": "d2d8f253c6155fc70aaec88d033ad44de09cb42a3bd74d30d29acd5c4ac3ee3e"
+    },
+    {
+      "path": "tests/test_r0028_channel_scopes.py",
+      "mode": "100644",
+      "blob": "83878d9b94a3e7306268b0b904323a05ffce50d2",
+      "bytes": 27609,
+      "sha256": "070dec98be4b508875b3b4ae6ef792195ea8bc9f32f35fe4ef7938a1866b0ccd"
+    },
+    {
+      "path": "tests/test_r0028_fixture_evaluations.py",
+      "mode": "100644",
+      "blob": "0ae91fbb3e87e89c42b3118f9b4c73c83bf780e6",
+      "bytes": 20902,
+      "sha256": "00c5011af60ffccd888f95577fa6b7f03e0f4a4c6f6fd66002487f543f77b926"
+    },
+    {
+      "path": "tests/test_r0028_interruption_evidence.py",
+      "mode": "100644",
+      "blob": "2abe38c2166068a556ef398588a503c442704132",
+      "bytes": 19617,
+      "sha256": "526e43a9e41bce4bf5499165b65f7c6cc9a3a7f76de9c68679e443c16c7bd0f3"
+    },
+    {
+      "path": "tests/test_r0028_mutation_sites.py",
+      "mode": "100644",
+      "blob": "0381d807689be3c3342f8cc6a9a4f3d33afeeb4a",
+      "bytes": 27442,
+      "sha256": "3c1fcfe4ff7244f418f2907a5a02a83299e04beb95500e271f766551dd544b22"
+    },
+    {
+      "path": "tests/test_r0028_node_runtime.py",
+      "mode": "100644",
+      "blob": "39efe038d4a9cd46c56b8108e865441dd49d4e1e",
+      "bytes": 52485,
+      "sha256": "5e92339e37049a0d03d8c2dcd340aa7cf3c7c01730dd84d12e895cbc70499df6"
+    },
+    {
+      "path": "tests/test_r0028_outcome_model.py",
+      "mode": "100644",
+      "blob": "115f3deb5b19f4f4027c269373e1840d318e16cc",
+      "bytes": 22564,
+      "sha256": "a143ac90e8414f6554beb272d8ffe94aa5eade0ca4e324caa6bd5203f8981597"
+    },
+    {
+      "path": "tests/test_r0028_python_runtime.py",
+      "mode": "100644",
+      "blob": "1ec8aac0438bf6913c7b2cd35a9085a88606f287",
+      "bytes": 36958,
+      "sha256": "44f6b18773179cfcc17e13389a1a7b4231de57d2ffffa848f84024fcab72aae7"
+    },
+    {
+      "path": "tests/test_r0028_scientific_binding.py",
+      "mode": "100644",
+      "blob": "e58b54497b329b690f299006d24ef771087277b6",
+      "bytes": 40678,
+      "sha256": "e8853cee08a4a9e2068fc25f6aab66afec0b5ed0c013fde37b416218092111ac"
+    },
+    {
+      "path": "tests/test_r0028_scientific_inventory.py",
+      "mode": "100644",
+      "blob": "aca70c1975607c0a649b57a7fc9b996a5b3170b2",
+      "bytes": 44844,
+      "sha256": "388f218c7c56b0ffacae7b7a259e3e19fc7c4c65601596ed603827550be5ca0e"
+    },
+    {
+      "path": "tests/test_r0028_source_binding.py",
+      "mode": "100644",
+      "blob": "538a27460ec5f83e06ea21cc6b1426c55adb4bce",
+      "bytes": 7709,
+      "sha256": "910d2458d543c74401d0d545f991cb58315f444de43a5a84323094dd67c2c526"
+    },
+    {
+      "path": "tests/test_r0028_structured_evidence.py",
+      "mode": "100644",
+      "blob": "0ebe7f76b7b7115211688cc646309033a19d92b9",
+      "bytes": 11009,
+      "sha256": "13c85ccdfe7f5dad947add3c6209b530bd1a737aa43f63604e73f3de3a379a16"
+    },
+    {
+      "path": "tests/test_r0028_unittest_outcomes.py",
+      "mode": "100644",
+      "blob": "979b1449f744cbac029f7236a2e152ec3e1959dd",
+      "bytes": 13531,
+      "sha256": "d60ecbdbc7014791981b68e51ae48731da1d627119366122a7196c0b54493bd8"
+    },
+    {
+      "path": "tests/test_r002a_qualification.py",
+      "mode": "100644",
+      "blob": "7cc08b0e27feeb117db582a06769c86af77383bb",
+      "bytes": 57963,
+      "sha256": "d0525be330e060139dc59e5f48c89d6897683a9e90bb16a91157b8ca0de57580"
+    },
+    {
+      "path": "tests/test_regression_ledger.py",
+      "mode": "100644",
+      "blob": "5b4cd154cc7b3915c9081f2d72ae4a4d5662e9b7",
+      "bytes": 101369,
+      "sha256": "ed5807b6eede14001c8d87e4acacf57d69fa7a6aa83b57a2aa11da5410e674fe"
+    },
+    {
+      "path": "tests/test_solar_continuity.py",
+      "mode": "100644",
+      "blob": "2079290da0158f403386d992f3f53b66c9adc83f",
+      "bytes": 2986,
+      "sha256": "f3ec4afc6073a8f76e1538645cf2e010a63475d6c5f2e2474bdb286079179288"
+    },
+    {
+      "path": "tests/test_verify_v1_pages.py",
+      "mode": "100644",
+      "blob": "08992af105e845db48bd3cce7976713dd010bd25",
+      "bytes": 11722,
+      "sha256": "f3ce9e2a7f240fccc70d2727cd704f07beebdba99be68994293e9d54cfcc8418"
+    },
+    {
+      "path": "tests/timezone-authority-state.test.cjs",
+      "mode": "100644",
+      "blob": "bd042cb26e64ab671655597f87350a4280432502",
+      "bytes": 14913,
+      "sha256": "351bf74f026962604915c8e15edb90c7e8a75d7a48ff1eceb8933375ba6e0110"
+    },
+    {
+      "path": "tests/v1_browser.py",
+      "mode": "100644",
+      "blob": "ba969fb32e2dfbba066f9f7d35070431a7393181",
+      "bytes": 17473,
+      "sha256": "968627665f4290d6f6b567b9fb9f507eec4da95aad60191b4dcf51f111461692"
+    },
+    {
+      "path": "tests/v1_limitations.test.cjs",
+      "mode": "100644",
+      "blob": "bd22c96ed13406e2d2981e2b1f19d2b08ae35b42",
+      "bytes": 4000,
+      "sha256": "d7d2e219c8db2f5def522335cecc425acacab499e74b1bfcdfb73c1a0bcf9e87"
+    },
+    {
+      "path": "tests/v1_storage.cjs",
+      "mode": "100644",
+      "blob": "1f8c857c6bc1b0bfa51ea86b87577beb3442b687",
+      "bytes": 3608,
+      "sha256": "b79dfdd54164f1d0ff5df86b78b35ebfdc73d5c2ee89a6ceb8a89a64cc4bbed5"
+    },
+    {
+      "path": "tests/vm-watchdog.cjs",
+      "mode": "100644",
+      "blob": "ee33a1598bcad76f352613af27568d6bca328ed7",
+      "bytes": 723,
+      "sha256": "c6cb5ab73240f78df2c4a4e10f65b759ab6de91215a5776c933799675087df93"
+    },
+    {
+      "path": "tests/vm-watchdog.test.cjs",
+      "mode": "100644",
+      "blob": "35c619bc3ad186130a2fa9080f881161ddc91e94",
+      "bytes": 3602,
+      "sha256": "20a252bfeb1c10737da2a475b91afee481c65f4fec046abac0d63cbe413861ba"
+    },
+    {
+      "path": "tests/weather-effects-contract.test.cjs",
+      "mode": "100644",
+      "blob": "e6abf514835a459741c2167a3b624c517f16248d",
+      "bytes": 7678,
+      "sha256": "f8492f5bd8795c4d048ffee99cc663409f043944866caa1b5ab8254f03dc7816"
+    },
+    {
+      "path": "tests/weather-forecast-fixture.js",
+      "mode": "100644",
+      "blob": "01bb76dae2ef3ad21a9f8256b25fec0de4769d25",
+      "bytes": 2899,
+      "sha256": "b93a5b7fc60e6e489c6eb038b3aaab746fa969a0b77d9b30c25d253106600ea8"
+    },
+    {
+      "path": "tests/weather-native/actions.js",
+      "mode": "100644",
+      "blob": "dc9b8d2844ccc330423a3d0f2fbb1fc0479fe51e",
+      "bytes": 16538,
+      "sha256": "4b5e6b0051a6e257993ef5afd346e59054679d65b8d9feb855e698eb277bafff"
+    },
+    {
+      "path": "tests/weather-native/cases.json",
+      "mode": "100644",
+      "blob": "5cf64e1ce19e0195ec4b63763fe009bb09f1acc3",
+      "bytes": 50796,
+      "sha256": "3558bcfdcae8ebec8960096284140e41ddddda2193084b5034be8f4505c026bc"
+    },
+    {
+      "path": "tests/weather-native/description-seed.js",
+      "mode": "100644",
+      "blob": "adccc7e6179b26f1ac59052edf7dcf4e5dbec7ac",
+      "bytes": 1284,
+      "sha256": "9fadf1a8379f8eadbaed87cb5b56ff00d31156097ae229782b3918cabd8c7533"
+    },
+    {
+      "path": "tests/weather-native/native-controls.js",
+      "mode": "100644",
+      "blob": "5a858d127d34e68bc6b3337ee8efa0e521798e7d",
+      "bytes": 11289,
+      "sha256": "41196a60232e0699c6303a343d67823e7a837eabdaab5780abf738327622f140"
+    },
+    {
+      "path": "tests/weather-native/widget-fixture.html",
+      "mode": "100644",
+      "blob": "cb632bae849050a8a6f2aa88409d649bcc4ca9f5",
+      "bytes": 25958,
+      "sha256": "93460d7dc3961e164b569bb05489de93ca1edcb2d05cf9e70c505e412eb8e0d7"
+    },
+    {
+      "path": "tests/weather-no-timetable-assembly.test.py",
+      "mode": "100644",
+      "blob": "a5322c3ae957ed1d2ec61122fc445a902c7e5a6c",
+      "bytes": 6445,
+      "sha256": "b025a1346cdbd8e934528e3ff0e54c3db8c9d3af3a78350702fc76d0998df2ad"
+    },
+    {
+      "path": "tests/weather-no-timetable-fixture.cjs",
+      "mode": "100644",
+      "blob": "fba8033dac439187c6b8f99f12ec0a9a6e408177",
+      "bytes": 7193,
+      "sha256": "a26b75bd596fc1cd9aff55ef3ee7c44defd4d3b848905bf04eeb309df6d0477f"
+    },
+    {
+      "path": "tests/weather-no-timetable-handoff.test.cjs",
+      "mode": "100644",
+      "blob": "cad5620e26798889e962a4311ec7cda1f3cb39e0",
+      "bytes": 23121,
+      "sha256": "f1669a82fa40691e0179372b282a41a9e369147887cec8f89c6f88ad58b23110"
+    },
+    {
+      "path": "tests/weather-no-timetable-native-oracles.test.py",
+      "mode": "100644",
+      "blob": "a4ae92b74458282a1dbd08b492269bbb0ace106e",
+      "bytes": 75948,
+      "sha256": "7baa1e12427b8085e23d11cf380e5446fc18537b9777f4506a712762f2996828"
+    },
+    {
+      "path": "tests/weather-no-timetable-withdrawal.test.cjs",
+      "mode": "100644",
+      "blob": "71fa9a9027123e4a84a334275d8cd9ee0f22bee5",
+      "bytes": 16530,
+      "sha256": "9b6f05b636ac4761c4ee8a953ca9a9910d8d9738743a335f94234c84a64eccee"
+    },
+    {
+      "path": "tests/weather-preview-range.test.cjs",
+      "mode": "100644",
+      "blob": "ecf671f58e93a1b14d93ceeed2098432f842ab0e",
+      "bytes": 7812,
+      "sha256": "46e731d81315efb869bf479595f11a55b9555d51ba45b2f686e27d4809347dbb"
+    },
+    {
+      "path": "tests/weather-remaining-fixture.cjs",
+      "mode": "100644",
+      "blob": "354b9700168b8560a20190683010471ae5dec1c5",
+      "bytes": 3028,
+      "sha256": "be2fbb05828b706b29de9abfa5f0d920d1319e91dcf2de08f99a6bd2d93ee044"
+    },
+    {
+      "path": "tests/weather-renewal-fixture.cjs",
+      "mode": "100644",
+      "blob": "d416f22f008c06db4ef61448a83302d5f31d7950",
+      "bytes": 5817,
+      "sha256": "f5d47c68c35627e6ba0df8a0f0d7713844257f6aa8d6f14c17f327f524b20ef3"
+    },
+    {
+      "path": "tests/weather-renewal-miss.test.cjs",
+      "mode": "100644",
+      "blob": "29b16f63a1eac7817507aaae6656a0a8e260cc1d",
+      "bytes": 8011,
+      "sha256": "8228204f70cc5aef1152389b6561810c41fdc6a1b85b7d5c5ad1c3884f225afb"
+    },
+    {
+      "path": "tests/weather-renewal-mutations.test.cjs",
+      "mode": "100644",
+      "blob": "e095aab33ea6cc5c0f3db6435a19001d18620858",
+      "bytes": 8083,
+      "sha256": "6d2b29dbb1379fc4bfff0d1da285a8501bf6e7733397efcb584ad5860af0f201"
+    },
+    {
+      "path": "tests/weather-renewal-state.test.cjs",
+      "mode": "100644",
+      "blob": "bde430d4200f3ef8be86eb304b23aacb8e656e78",
+      "bytes": 11352,
+      "sha256": "08394bb137c0c03acf6e517f21333a98af8c34e3c5f079c8235f33c6533983d0"
+    },
+    {
+      "path": "tests/weather-retry-clock-fixture.cjs",
+      "mode": "100644",
+      "blob": "df391c6206ee73df50c0af6f81cf621b5fbde191",
+      "bytes": 15862,
+      "sha256": "295c81f1207244a52c97e0231b647ae33aa683ec597615821177d17ab85d7229"
+    },
+    {
+      "path": "tests/weather-retry-clock-mutations.test.cjs",
+      "mode": "100644",
+      "blob": "4bcb3c3e8b0582ec116b465ca26947ce81e3dc47",
+      "bytes": 3125,
+      "sha256": "3aacb005001d44f304751405cebf4cba1cbd9cf6a7192a3c36586aa77b021c57"
+    },
+    {
+      "path": "tests/weather-retry-clock-state.test.cjs",
+      "mode": "100644",
+      "blob": "95ee1ace27b763f59cb30c61cafe67936f159bbb",
+      "bytes": 7367,
+      "sha256": "cf27b9c8e5160894fd4b8a6dafe257697df944541ba7391b2c35e77a49e447a8"
+    },
+    {
+      "path": "tests/weather-withdrawal-authority.test.cjs",
+      "mode": "100644",
+      "blob": "dc5c187125f5af5a265b2008cd9da843d13d9f24",
+      "bytes": 3631,
+      "sha256": "9e953d1d80675f99e39cbdf4c8b076ea4d3b4072682c8a2513d2d334c8dd0c59"
+    },
+    {
+      "path": "tests/weather-withdrawal-mutations.test.cjs",
+      "mode": "100644",
+      "blob": "433270f3aa65dec8331bf45da4730e1702e18249",
+      "bytes": 2647,
+      "sha256": "b64a232d1f7c2944463ef497b2c4df440026ef213256ca2e752201f5d7e4e9b5"
+    },
+    {
+      "path": "tests/widget-fixture.html",
+      "mode": "100644",
+      "blob": "a740f6f644e39f375502e791a33535f03bdee785",
+      "bytes": 16082,
+      "sha256": "0afa75b956347beb48e66714c01fcb9d8fc5d133622640d2f2e9050aa2d58af7"
+    },
+    {
+      "path": "tools/build_moon.py",
+      "mode": "100644",
+      "blob": "05577304382e8fc514ccf627f23d799306237cf8",
+      "bytes": 14162,
+      "sha256": "1561c5d2fbfd6cad5d0196106631404bdfa997c5458d411a8ddfcacb9e13b9f0"
+    },
+    {
+      "path": "tools/build_native.py",
+      "mode": "100644",
+      "blob": "b12fd3afbbd69304895003c0691d9ab70e2898d4",
+      "bytes": 12622,
+      "sha256": "dc1d1064add9725a4a19bc34e51c72c8f9472d62e5a5d536a7b84a1bc8d70701"
+    },
+    {
+      "path": "tools/compact_receivers.py",
+      "mode": "100644",
+      "blob": "8a23aec4a5c08386862453d6de44a88fc1b5ec3e",
+      "bytes": 5891,
+      "sha256": "0d4d571f228e1fd3ccc23484e56eda21954e911cd599490bd7434a5e4ebf9255"
+    },
+    {
+      "path": "tools/cp9/assertion_evidence.py",
+      "mode": "100644",
+      "blob": "6eee240231b8d7e0071a330ecf5bf1b5ccccaa02",
+      "bytes": 8393,
+      "sha256": "a45f330271856f7b6d136874a280a63b6135a60ffafe29126a4579e711ad17b4"
+    },
+    {
+      "path": "tools/cp9/assertion_site_inventory.cjs",
+      "mode": "100644",
+      "blob": "1478b009ec1ad086f47654d0cf2adadb680454c5",
+      "bytes": 4366,
+      "sha256": "6c1d99235993eb73f9ef7bb2f11bd8d8ddd2c69fc3e1df8f6515180620bc1f28"
+    },
+    {
+      "path": "tools/cp9/assertion_sites.cjs",
+      "mode": "100644",
+      "blob": "9dac9a6c5de4ce4be498942e4bef842fa687a002",
+      "bytes": 8294,
+      "sha256": "5297f3bc0de0070cfefa129539d95c8a4f1a78a51c69e047f695cfbecec663a0"
+    },
+    {
+      "path": "tools/cp9/browser_runtime.py",
+      "mode": "100644",
+      "blob": "8fd901cec31e3c22bd3d5923977c2717f676aad6",
+      "bytes": 1471,
+      "sha256": "af7e6376ac8fe3c731ea1e215dac37faadc48f1f766a6bdf32637426e1daa4e0"
+    },
+    {
+      "path": "tools/cp9/celestial_layer_controls.js",
+      "mode": "100644",
+      "blob": "d0fda7212ffe040ba445a9ee02512074d89edcbc",
+      "bytes": 5534,
+      "sha256": "a590e5a0573932bebb5cf77bc7a9bcca7d4059eb2b189671e3a34d8c8503281e"
+    },
+    {
+      "path": "tools/cp9/celestial_lifecycle_check.py",
+      "mode": "100644",
+      "blob": "6bc6bee6425cf237e8e7c1c5e7b3e48e0a85b659",
+      "bytes": 5935,
+      "sha256": "cbf779ad0a23dd496b8ede14629fbdedbc55e79a81875c2a807e6563d17ec399"
+    },
+    {
+      "path": "tools/cp9/celestial_startup_check.py",
+      "mode": "100644",
+      "blob": "2ce785fb74cd8ba32ed5ad663e388d26798b7dec",
+      "bytes": 33504,
+      "sha256": "0f2bdaac354c58ee0c7808988e0f074431c35d55bbcce35a3c539346d678d100"
+    },
+    {
+      "path": "tools/cp9/chromium_startup_defaults.py",
+      "mode": "100644",
+      "blob": "ba276627a29e0837e2b01d520bd637523c08a386",
+      "bytes": 1789,
+      "sha256": "db02da45beaaebb6876df8813ac27ea32b6ea9b68b86b2a5e9d989f6e490c46f"
+    },
+    {
+      "path": "tools/cp9/cloud_hotfix_check.py",
+      "mode": "100644",
+      "blob": "9c091ddd40139c5b7abde7a5b3f57a808ada0fe1",
+      "bytes": 15458,
+      "sha256": "44a9c1364d43910da98c2ff012bb698735979f57c968155dcae4eb7013875658"
+    },
+    {
+      "path": "tools/cp9/combined_entry_check.py",
+      "mode": "100644",
+      "blob": "6bb48e8f5c65b2b6466a02a8952b345210b26571",
+      "bytes": 13611,
+      "sha256": "41ecd469d39248a2624f9d28db89900b88de54bfd421de40608f1c3aa3eaeb5b"
+    },
+    {
+      "path": "tools/cp9/cp9_mask_benchmark.py",
+      "mode": "100644",
+      "blob": "c630c0204552c07d21064e4bdf1fafafde496a10",
+      "bytes": 2591,
+      "sha256": "0ed2a471f46c414a398b78d4b4b5c3e23b408e968a94c49af558ff2339f87e2d"
+    },
+    {
+      "path": "tools/cp9/cp9_memory_check.py",
+      "mode": "100644",
+      "blob": "2960b18180d641e964a833bea6f6c94d36513329",
+      "bytes": 4097,
+      "sha256": "405077b253729a6bf018ebdb45a6feeb77a9ade82551bebbf5b25619e93b4629"
+    },
+    {
+      "path": "tools/cp9/cp9_native_controls.py",
+      "mode": "100644",
+      "blob": "01e95ba4ff7db3889faf3386fede6ff559f954b9",
+      "bytes": 6648,
+      "sha256": "5e648a1250f94298dd6404ff1b41c22d7b8f2140a7f8e039c137f41e7c2f5e0f"
+    },
+    {
+      "path": "tools/cp9/cp9_performance.py",
+      "mode": "100644",
+      "blob": "fa9b471e08eabf9c1a70a0d24ea06eb35cfa565d",
+      "bytes": 6284,
+      "sha256": "522579dd280543ce0139ef57e5e701aef6266c015dc4cd43d9678f5525f12d1c"
+    },
+    {
+      "path": "tools/cp9/cp9_platform_probe.py",
+      "mode": "100644",
+      "blob": "55cbcf450b39571704ff75dfb9e84e9dd5bedb4c",
+      "bytes": 1572,
+      "sha256": "5d11f6defea70bb7cfeb3f248f310230e3b2ea81f966293bc730b8e434624b9a"
+    },
+    {
+      "path": "tools/cp9/cp9_presentation_check.py",
+      "mode": "100644",
+      "blob": "c4b44772cd98bdf29f7f1f6e73722386dcb619f6",
+      "bytes": 4406,
+      "sha256": "9cb500657f905c0e84b1fb96fd2a71e087620f56e29c6df05e1893751a9029e4"
+    },
+    {
+      "path": "tools/cp9/cp9_profile.py",
+      "mode": "100644",
+      "blob": "0ec7d4b9291c74950d8da011c46a64b7097ae960",
+      "bytes": 4075,
+      "sha256": "7acbb9df37db9c473791aebde9bc27a04db344df8ffb26cd135d3a782f5d0b99"
+    },
+    {
+      "path": "tools/cp9/cp9_responsiveness.py",
+      "mode": "100644",
+      "blob": "f2626a542e9e86b5e1eb25407611000962dad86b",
+      "bytes": 3003,
+      "sha256": "b1be6ae275c6a499e07f5186f8d3fc8d4c5985563c531b6031d927fd30e8896e"
+    },
+    {
+      "path": "tools/cp9/cp9_science_check.py",
+      "mode": "100644",
+      "blob": "02c61c6062c45a3eade23c39439e723752478937",
+      "bytes": 1759,
+      "sha256": "b0ea91c199484811e80d33a30a63a5420e872ef8f3c576b0f67e4fcfd5d4fe9d"
+    },
+    {
+      "path": "tools/cp9/cp9_seasonal_check.py",
+      "mode": "100644",
+      "blob": "19e41ef1c750814c0dfd1176d8567eb9d748528e",
+      "bytes": 4977,
+      "sha256": "c25788296b1a8b79ce3d7a8a63a2e3f7b60c171817b118896e7380119536d057"
+    },
+    {
+      "path": "tools/cp9/cp9_temporal_rates.py",
+      "mode": "100644",
+      "blob": "e18f313bbb2121ee97077d7e071938802f43090d",
+      "bytes": 4026,
+      "sha256": "b016dbf62a82ec7297ae30e6d26c8f783ab648f5a053c79cd145d1a59964d7bc"
+    },
+    {
+      "path": "tools/cp9/daylight_startup_check.py",
+      "mode": "100644",
+      "blob": "71329e329c3bbc91340f1baad4b2c275a937b2d7",
+      "bytes": 11854,
+      "sha256": "bb5b7e462cfd4c72ca1d7fbd3cf89f13b1bbc9fc7f3bdee5c556823f640f70ff"
+    },
+    {
+      "path": "tools/cp9/daytime_composition_check.py",
+      "mode": "100644",
+      "blob": "bac48dfce08502d32bc53cdf1f53c00a880df4ac",
+      "bytes": 8004,
+      "sha256": "5c05a5e25ec8eb274db39c0064d23894055d4bf2245927fd640597cdf4b44f79"
+    },
+    {
+      "path": "tools/cp9/first_complete_scene.py",
+      "mode": "100644",
+      "blob": "38bffbf54ea87a80cbb6266426ded7d57247e9e3",
+      "bytes": 3542,
+      "sha256": "1d4406f471d82f6f045a452f3ad2fbc57283302c2ddb4616da527a5b6025dccb"
+    },
+    {
+      "path": "tools/cp9/fixture_evaluation.cjs",
+      "mode": "100644",
+      "blob": "ee3d75dc47e0e7c49206798681e2135e3c829c7f",
+      "bytes": 719,
+      "sha256": "4d2fadacd894087ec27f29ee778dae56fc0e2f731c2ef449a8bdf13db5641f9e"
+    },
+    {
+      "path": "tools/cp9/fixtures/native-disc-mask-cp83.mjs",
+      "mode": "100644",
+      "blob": "f8a3e571b23c7ac489e31ccc3a480f67d3fb0a27",
+      "bytes": 803,
+      "sha256": "fed239ddb86cffd72702c4ffd3b0dc5186e08990d2c2920c35e8fbd611979db8"
+    },
+    {
+      "path": "tools/cp9/geography_entry_check.py",
+      "mode": "100644",
+      "blob": "5d4d58aeb70da1205b6c3562e20400963face7e7",
+      "bytes": 13690,
+      "sha256": "9d7baf239beba9fd65ece8ee0303130aef6d644cf9dd65979cb6f4c162cd60ff"
+    },
+    {
+      "path": "tools/cp9/horizon_browser_check.py",
+      "mode": "100644",
+      "blob": "5a8d8699f0e869fbced6212ddde821465ee1181a",
+      "bytes": 3417,
+      "sha256": "be7922523e2e420a452d71b766384ec54713a5943e23902f70d6d0cc4763338b"
+    },
+    {
+      "path": "tools/cp9/hotfix_solar_check.mjs",
+      "mode": "100644",
+      "blob": "14f70d056775343ae906782e1b0aa585acf4b9f5",
+      "bytes": 3789,
+      "sha256": "e1db230bdf02acfbf9646d297227406f71eda8edf0d5c24983a546be18de71ec"
+    },
+    {
+      "path": "tools/cp9/hotfix_stress_check.py",
+      "mode": "100644",
+      "blob": "025412b98c931073fb545c716b237df1e8cd5743",
+      "bytes": 109521,
+      "sha256": "f371ea12c61d3acf70621a91b0287cafc3fdf1a01ee121987357a08e3b9557fe"
+    },
+    {
+      "path": "tools/cp9/moon_clock_trace.py",
+      "mode": "100644",
+      "blob": "df36c1185479fa43a6da966f98b777d5d1f85ff7",
+      "bytes": 8220,
+      "sha256": "62e399b46b0d59a3ad8d2e8056ea8aff1f438a05b748b30119a0a5c5acbf5555"
+    },
+    {
+      "path": "tools/cp9/moon_continuity_check.py",
+      "mode": "100644",
+      "blob": "0cee2aab2ec68b279d8505d5a553ac6f6a3631c6",
+      "bytes": 15062,
+      "sha256": "e993631a953f669f9c00a64482344c81c3dbb7b8bd352b060abc097dbdbb9357"
+    },
+    {
+      "path": "tools/cp9/moon_pool_parity.cjs",
+      "mode": "100644",
+      "blob": "d8648a6497a8dc5e3edaaffcb557d74bab2c1c2a",
+      "bytes": 4878,
+      "sha256": "9543a62b9f469fc10f9898ed63014e0d39ad8ce65491bf473a4d575598869faa"
+    },
+    {
+      "path": "tools/cp9/moon_receiving_check.py",
+      "mode": "100644",
+      "blob": "f503bc8a1c3c04e1dfbee983c57e58aa3502dac5",
+      "bytes": 18097,
+      "sha256": "d053337f46ec7381faf418c691aa918bff0040e7c3983e7896f1c08bd2b6181b"
+    },
+    {
+      "path": "tools/cp9/moon_rim_check.py",
+      "mode": "100644",
+      "blob": "21d1d01c2adc021bf25a284f64c4d94705613103",
+      "bytes": 9429,
+      "sha256": "20b86861601941206e0ef7ed86b1fbda4a924833ee19bced95b718f99a655a14"
+    },
+    {
+      "path": "tools/cp9/moon_rim_spatial.py",
+      "mode": "100644",
+      "blob": "677bc61ea2e23865729d43eb73257948c624792e",
+      "bytes": 7174,
+      "sha256": "406dcae11fbcab096416365b0928b64a468c8ec2fb4ea5ecd0ecfa9c812cae65"
+    },
+    {
+      "path": "tools/cp9/moon_visual_acceptance.py",
+      "mode": "100644",
+      "blob": "5828438f0d4949385cf5e648dbe875b66a719303",
+      "bytes": 15320,
+      "sha256": "9655392cb0c2622841fce66cd68949f06ac11f9084a0278b2c476a89ed7b09f6"
+    },
+    {
+      "path": "tools/cp9/mutation_child_evidence.py",
+      "mode": "100644",
+      "blob": "e6cc10612099c55563e755b45a5ff830de2c391b",
+      "bytes": 8232,
+      "sha256": "6bc343dbba2c428388b7f9d655799342cfc72901f32b496f392e77a95a2165d6"
+    },
+    {
+      "path": "tools/cp9/mutation_credit.cjs",
+      "mode": "100644",
+      "blob": "5a5eddfd23b06201b902f1d8665674dfa6968431",
+      "bytes": 5834,
+      "sha256": "606d59707a0da10997daba5f26f4bbf0b73916319a97b79e2e05dc38e8493a74"
+    },
+    {
+      "path": "tools/cp9/mutation_harness.py",
+      "mode": "100644",
+      "blob": "e1554237ac5d285268b7b13c3cd70561979da8e0",
+      "bytes": 13013,
+      "sha256": "f45dd83414de985631bad2d91c666ebca511a852de38ff1cebb89dbd4424c128"
+    },
+    {
+      "path": "tools/cp9/native_browser_check.py",
+      "mode": "100644",
+      "blob": "7af34edb25c4a0b05b2f7be3bc43e1e75cdc2026",
+      "bytes": 6199,
+      "sha256": "97a17f58541d0d58b147bef23a97ac71a692eed4721787e2ad1136ceb6205150"
+    },
+    {
+      "path": "tools/cp9/native_composition_check.py",
+      "mode": "100644",
+      "blob": "504b0ad766513b5f9abb8677af4ede2ec640e13f",
+      "bytes": 2621,
+      "sha256": "adde4c91addd07becadf427d737a28662a8ba00ed49d95a6105197324acfffd2"
+    },
+    {
+      "path": "tools/cp9/native_controls_check.py",
+      "mode": "100644",
+      "blob": "ef9228cabd4690fb87ccb1a56e101b75eaa943e2",
+      "bytes": 3831,
+      "sha256": "ea3eec2abdfdff52aeabe083ccc556df710bb8f513381aa772993430eb3aadff"
+    },
+    {
+      "path": "tools/cp9/native_lifecycle_check.py",
+      "mode": "100644",
+      "blob": "06830f89eb3551935e52b9b5adc49e82f0522359",
+      "bytes": 26551,
+      "sha256": "24941bde334b91f5d022ceafbb48cbc54f5119c79d5cb004478ca6cca314b45f"
+    },
+    {
+      "path": "tools/cp9/native_lifecycle_mutations.py",
+      "mode": "100644",
+      "blob": "ce9d3fb2da77d76a0fcf614c66f57135ffb0a828",
+      "bytes": 3640,
+      "sha256": "88cc1e03e205928a03f100ea8e4906dd88e5d41e6591b9f2ac40aea096fe2136"
+    },
+    {
+      "path": "tools/cp9/native_live_watch.py",
+      "mode": "100644",
+      "blob": "7d38d32c0e884e0f2b7b3d474742bdd495b4cc46",
+      "bytes": 3980,
+      "sha256": "a7da3ed555ca3929a63b8ce82f1f485755481662096715555146a4a666239d86"
+    },
+    {
+      "path": "tools/cp9/native_material_check.py",
+      "mode": "100644",
+      "blob": "7d24849027ab2eb1fde064e597ed1c8d145a3a33",
+      "bytes": 1273,
+      "sha256": "7bdd0e48150076c6fe4d92507bcbb9b52b0d341ea1ee31669e2d697fa4b41399"
+    },
+    {
+      "path": "tools/cp9/native_motion_check.py",
+      "mode": "100644",
+      "blob": "53fdea7b4cfec5929b206c2c0fcd5f532ce963a2",
+      "bytes": 3078,
+      "sha256": "5ec938693b32a013fd7fbc11466eb7fb7cc1a81b477ff1d3612b27646804a31e"
+    },
+    {
+      "path": "tools/cp9/native_navigation_probe.py",
+      "mode": "100644",
+      "blob": "c000db92bf983dd9706a2036cc217264bfb9e2ab",
+      "bytes": 2604,
+      "sha256": "f8d12b3f8ea2688b0f4f46a89714a3b7b7ff756ec3303242c063cf9fee34f387"
+    },
+    {
+      "path": "tools/cp9/native_pixel_probes.py",
+      "mode": "100644",
+      "blob": "69d195ae475ace8e0ec7a0a136af9a8bfcc81849",
+      "bytes": 4064,
+      "sha256": "e9e7cc91a8f5279fb1185b67854332b4c26a46101c568c2ea3e55ade2180d300"
+    },
+    {
+      "path": "tools/cp9/native_smoke_check.py",
+      "mode": "100644",
+      "blob": "9a16db89152b464ef2579bab8555d8fe5b1d0aa2",
+      "bytes": 1600,
+      "sha256": "dcf8bcd0fc4c603978383574f26ca80c659f04c1b3beba0e52545103f5e2fb5a"
+    },
+    {
+      "path": "tools/cp9/night_richness_check.py",
+      "mode": "100644",
+      "blob": "c1bbee224f842b8dcb6c381086c59488976cce27",
+      "bytes": 10833,
+      "sha256": "3a7ab45ce839f645baa609d12677d4cade7907c44d8f1c1f0bfc487fb4d6b529"
+    },
+    {
+      "path": "tools/cp9/node_runtime_evidence.cjs",
+      "mode": "100644",
+      "blob": "fb6aa546f9dc1da378c6183e489b5aab193af431",
+      "bytes": 34869,
+      "sha256": "f57ce6948d695c2ede5d4f5e9dfeeb03764605f28ded796d1083a128cba34322"
+    },
+    {
+      "path": "tools/cp9/node_test_reporter.cjs",
+      "mode": "100644",
+      "blob": "a4e82c3d143c2d8092363b206a5b00c4df779a23",
+      "bytes": 3229,
+      "sha256": "a799b6ff1c41259ee9e8d6c545573ab450641c30d40563548768cbe297e96987"
+    },
+    {
+      "path": "tools/cp9/platform_acceptance.py",
+      "mode": "100644",
+      "blob": "2c47741e7eb33e64fd05301eb9c512fd102a38f5",
+      "bytes": 4675,
+      "sha256": "5faadc1d49e4fb279306306b44ed28967d1ddeeef6f4c52e3d09284acd5c23fc"
+    },
+    {
+      "path": "tools/cp9/platform_widget_check.py",
+      "mode": "100644",
+      "blob": "51b7da5e6744ac9e32f54bdd44e41d47c35968bc",
+      "bytes": 15567,
+      "sha256": "84932fc37c05585a398bd37d6e00eff29afe79d984170063e418cb818fa87691"
+    },
+    {
+      "path": "tools/cp9/pr43_entry_stream.py",
+      "mode": "100644",
+      "blob": "256b5fb25ececfe238f158a29bfbe9681317c272",
+      "bytes": 15088,
+      "sha256": "79b70c90a5afb2a43426ae7748bb8c0dec7c22e627cbc47f5d8610ddb053511f"
+    },
+    {
+      "path": "tools/cp9/prepare_capture_driver.py",
+      "mode": "100644",
+      "blob": "6ef3a5298902611901b9eb531d02faf6f047c17e",
+      "bytes": 2147,
+      "sha256": "f8996eb3603dcab9c44f9e755f1fc1f27ca2200151ac42e6a912d0c8977f427f"
+    },
+    {
+      "path": "tools/cp9/python_runtime_evidence.py",
+      "mode": "100644",
+      "blob": "4450f3c4d52ce0594813619f0a0fba311f00e299",
+      "bytes": 27217,
+      "sha256": "7e577a9a96bcd114f59a33b67d6377dae8730b8eca27bd38ef56ca80dbefd3e8"
+    },
+    {
+      "path": "tools/cp9/qualify_candidate.py",
+      "mode": "100644",
+      "blob": "641332776557a0104f211a4f9d5012ca62d29303",
+      "bytes": 3499,
+      "sha256": "09ecf6b4fd415ab3aa6563444289e26ab14d7d7c96b5b109bd3bb11e8f3b0242"
+    },
+    {
+      "path": "tools/cp9/r0002_verify.py",
+      "mode": "100644",
+      "blob": "3b1258dc0acc36fa17413bb62e6781e190c6e099",
+      "bytes": 12848,
+      "sha256": "81ea2762443899bd6f247e6ef8a52fed6ec9ca842484a3365257cbde99b58ec2"
+    },
+    {
+      "path": "tools/cp9/r0004_verify.py",
+      "mode": "100644",
+      "blob": "c93bf62c3d0157e8a2d4791597ac56b66891b8e1",
+      "bytes": 12841,
+      "sha256": "eba010210766ed034e76ad04681959fbe2551303d75a3ffde086e002706e9d70"
+    },
+    {
+      "path": "tools/cp9/r0006_verify.py",
+      "mode": "100644",
+      "blob": "4307dcc3cf657184b0a23be3c79bf3eeaa06bdf6",
+      "bytes": 16894,
+      "sha256": "ff65592be458c0283eb656da87599141cb1a2cc2ca103ad0b202c5c162b78649"
+    },
+    {
+      "path": "tools/cp9/r0007_browser.py",
+      "mode": "100644",
+      "blob": "1ddc6bb56f9ed98fc46ce0999ff6a1d5c7405cac",
+      "bytes": 43471,
+      "sha256": "8d23a6d459e1a8010bf1c5bb66a773d165aa0b8ccc0fdc1ad7710ef38abcf09e"
+    },
+    {
+      "path": "tools/cp9/r0007_font_ingress.py",
+      "mode": "100644",
+      "blob": "b3ca8e84abb2f1f4aded33c1c9109c38581e6cc1",
+      "bytes": 33889,
+      "sha256": "00d22e7cf20fda4b0da4fb7c8c578bdfe267fdc09da8900e8bc822445dda124a"
+    },
+    {
+      "path": "tools/cp9/r0007_font_observer.js",
+      "mode": "100644",
+      "blob": "096792396106bf8fc3d27d4269e606edf0206444",
+      "bytes": 4304,
+      "sha256": "9b5adb0d9398a8c98dd41fbdd333dd6b7e2b250e1cd4459cbd99929f24f867c0"
+    },
+    {
+      "path": "tools/cp9/requirements.txt",
+      "mode": "100644",
+      "blob": "c4b5209ba8e2fea635e82872a9f439ee74cab208",
+      "bytes": 267,
+      "sha256": "80d4a297a8c6eafc1fd9058b83dc62c724b0c4987ff15ce9f7067be99570ce6e"
+    },
+    {
+      "path": "tools/cp9/review_compositor_frames.py",
+      "mode": "100644",
+      "blob": "1ab40cf6f37a771aa1554202f4ac7c1551207231",
+      "bytes": 3503,
+      "sha256": "8076b084b1728869f17914adb4ce6fc3001d04c5aedcf7dd7bd54096092293c1"
+    },
+    {
+      "path": "tools/cp9/review_startup_frames.py",
+      "mode": "100644",
+      "blob": "e23712d9e9ee523a69d9f5aff64e58c90becf959",
+      "bytes": 3954,
+      "sha256": "a073265b61c6d1b5ce73f918b494e2def27fea7f4b745be8bf8caa9dcde81ac5"
+    },
+    {
+      "path": "tools/cp9/row_inventory.cjs",
+      "mode": "100644",
+      "blob": "301f08b42dd8e7f2b59da4350d64a2cbf93a4204",
+      "bytes": 2926,
+      "sha256": "2aabc16222aacd2c52e317551f2a6d53ebf230a67f881e547353e08d19dbdb23"
+    },
+    {
+      "path": "tools/cp9/run_native_regressions.py",
+      "mode": "100644",
+      "blob": "9f1baac210589d1e02f2a0abf1fb754d8ff42c64",
+      "bytes": 112164,
+      "sha256": "01d091a94bf51c28371c4e4fec8e1d8006ea13e3cf850271224bfdfdae3ff900"
+    },
+    {
+      "path": "tools/cp9/run_scientific_regressions.py",
+      "mode": "100644",
+      "blob": "90b5cc7d1da391c7eaf95a7da059225897652930",
+      "bytes": 7717,
+      "sha256": "a58eac85affb9a6aadd6200da9ac64abcd9ecfffddc1c10b8ca374eaeb0cedb1"
+    },
+    {
+      "path": "tools/cp9/runtime_evidence.py",
+      "mode": "100644",
+      "blob": "3ea51be5eeab699ba53b298336bcd3cc545e0fa0",
+      "bytes": 69862,
+      "sha256": "0b337b618e3af5e33f3af0f6bd67af97cda8c03877e05e7a387e2c3b3777ed97"
+    },
+    {
+      "path": "tools/cp9/runtime_identity.py",
+      "mode": "100644",
+      "blob": "cfa4bc8003ad7cb5eb5ff59f056091878de72596",
+      "bytes": 1189,
+      "sha256": "12e6ae1779e37d9fd5f1bd4700ba64b10543fe9afe4106b2bd18432e973758af"
+    },
+    {
+      "path": "tools/cp9/scientific_inventory.py",
+      "mode": "100644",
+      "blob": "99ee1ec9f5376f14298ab652d80a00b6e21d270e",
+      "bytes": 42031,
+      "sha256": "61462eb798bb8391581f5af739332705035024978390c61d519cf1cdf8418b45"
+    },
+    {
+      "path": "tools/cp9/solar_continuity.py",
+      "mode": "100644",
+      "blob": "19cdbf067e9177324ec8116f64459ecc61dfd5ff",
+      "bytes": 5821,
+      "sha256": "355affcd4f45bb0ab274fca1745b70d9d5dfebeca82b8193adbf20fb73b60557"
+    },
+    {
+      "path": "tools/cp9/solar_presentation_compare.py",
+      "mode": "100644",
+      "blob": "becbf5f68dbc421baffe8e5f146382e8634dac6b",
+      "bytes": 5154,
+      "sha256": "42ac8889a773b2c14d32aa4fe95f79cacb626c7e39f7416c87d9a0d5b759f4a9"
+    },
+    {
+      "path": "tools/cp9/startup_video_check.py",
+      "mode": "100644",
+      "blob": "6206e94c72abf7d1fcb7b7cdf9b5e2cf285ec9dc",
+      "bytes": 24814,
+      "sha256": "d787c2a8652212ee8897d534b5a04b17f7cf6c605102c7a461383aab6b8e6516"
+    },
+    {
+      "path": "tools/cp9/summarize_celestial_startup.py",
+      "mode": "100644",
+      "blob": "53ef265e46084265c5015c8570c78f8c98747dbf",
+      "bytes": 4772,
+      "sha256": "0318c0b2aca788d7a6ddf68edd641384239d9caa520e192b635e0889e00e13d0"
+    },
+    {
+      "path": "tools/cp9/verify_native_scenes.py",
+      "mode": "100644",
+      "blob": "e4683fd8000b6a44b6c3ed1a7ae9157990bed0d0",
+      "bytes": 3626,
+      "sha256": "ca224792315815c5b2421a78bc3855143a05def5c3b79068cf0ee46333f4dac3"
+    },
+    {
+      "path": "tools/cp9/windows-requirements.txt",
+      "mode": "100644",
+      "blob": "cec31bbd5973dcf76a6960c12da075749d00c29d",
+      "bytes": 595,
+      "sha256": "b513b18374ed074a3fef3b1e2a280245c70352128f932ef9883c6c9c211caf05"
+    },
+    {
+      "path": "tools/cp9/windows_qualification.ps1",
+      "mode": "100644",
+      "blob": "c936e1e4c2f52410a0e0f7ac9bf15f47b6b4cee8",
+      "bytes": 769,
+      "sha256": "9ec777753e10deca1a6f40100b5e853906feb5dca249540755372b79b9e33f13"
+    },
+    {
+      "path": "tools/cp9/windows_qualification.py",
+      "mode": "100644",
+      "blob": "6d89e64b894be3c67783af1fbdf4ca001d237a46",
+      "bytes": 45399,
+      "sha256": "dd7820afa8c4b7c1ca3aa789122792d69bb6f01b3540f35cf38097dd9561505c"
+    },
+    {
+      "path": "tools/generated_outputs.py",
+      "mode": "100644",
+      "blob": "e5af696591ea2651a2bed976f8208620f2e494a6",
+      "bytes": 8602,
+      "sha256": "2c3a1f1ece39ab6eca74e247681ce9accc3bdcf949dc6ff2dd07fdf8ddcc850d"
+    },
+    {
+      "path": "tools/native_core_horizon.py",
+      "mode": "100644",
+      "blob": "9111eb7a7150c78c375739564a38eaa406ee10a2",
+      "bytes": 1325,
+      "sha256": "535b2068aa6e7aed0f854782364729e25f1ebc3d8c42ea4dea23863d1821d8de"
+    },
+    {
+      "path": "tools/native_core_spectral_cache.py",
+      "mode": "100644",
+      "blob": "88a18a86e2ed829c945298f3d1685e15312bcb55",
+      "bytes": 2976,
+      "sha256": "bc3b1aeb9bebd6f85e91b6e609fbd734187a0f7ee521d2b67cc5f771694b0b9b"
+    },
+    {
+      "path": "tools/native_star_bootstrap.py",
+      "mode": "100644",
+      "blob": "a79187bf815777a404a7a6b4bad40e99c40d8639",
+      "bytes": 2115,
+      "sha256": "4cba7e35e626372fd88c3f1ee2ee3d4fef9b5474385e028965956645f2c4ed67"
+    },
+    {
+      "path": "tools/pages_payload.py",
+      "mode": "100644",
+      "blob": "b11c47a4b0bbbff0cc86884672dd9e7fae5df09a",
+      "bytes": 49500,
+      "sha256": "c1946826919dbd0e92dac4db5c7b79166a4889558b44863634e2fedae73a393c"
+    },
+    {
+      "path": "tools/qa/.gitattributes",
+      "mode": "100644",
+      "blob": "86cb409b19a0d8e3667c5ce4fd7b9bc78d240455",
+      "bytes": 86,
+      "sha256": "85b98048b8c6f557fbb281a7ff749113a125da5f1381121a061ae6e5a5c2935d"
+    },
+    {
+      "path": "tools/qa/index_r000c_video.py",
+      "mode": "100644",
+      "blob": "6b3d6250400a6a4fda95c8db20a2970a517a0c50",
+      "bytes": 4937,
+      "sha256": "fa715944894b07c9102840b2e3b4727a3f88ad6c1d317629e9446dcddae2389a"
+    },
+    {
+      "path": "tools/qa/info_contract.py",
+      "mode": "100644",
+      "blob": "fee4cb6ac3494191ce64f195eac605554222189f",
+      "bytes": 10789,
+      "sha256": "92ff332b1f6bbb08ced88c132422fdb00780e74246f30adb2492da43f12de4be"
+    },
+    {
+      "path": "tools/qa/legacy_weather_helpers.py",
+      "mode": "100644",
+      "blob": "4f7c804b224b086c8d2fb77ef20ea1ba79e0dfc1",
+      "bytes": 7930,
+      "sha256": "532a6c110d38b50c6f6c3166cd8fe1719cd6054022a99316679bde4818605691"
+    },
+    {
+      "path": "tools/qa/native_contract.py",
+      "mode": "100644",
+      "blob": "29982575b794f3ace2e9a451054b6e625fea2ed8",
+      "bytes": 9460,
+      "sha256": "c744ba474828de5c6d49c14117eb9e6446e2d9a95d95b35e948054b7813141b2"
+    },
+    {
+      "path": "tools/qa/r000b_assemble_candidate.py",
+      "mode": "100644",
+      "blob": "c2873bfc57ee9cfa1e2458ea203857f74f43c60d",
+      "bytes": 12435,
+      "sha256": "ffda36cd1683c9cceb448de7716e58365fadeec42c215899d40b1600a0c9f817"
+    },
+    {
+      "path": "tools/qa/r000c_single_document.py",
+      "mode": "100644",
+      "blob": "612adb967b31fb94c645e5129e310a032ec45aa3",
+      "bytes": 3978,
+      "sha256": "1ed4db83f1faaefc35029d9b555d7d7e0b429ccdc7cd8fae1436b090e641c592"
+    },
+    {
+      "path": "tools/qa/r0026_tip_layout.py",
+      "mode": "100644",
+      "blob": "5f64d2959c27cdd5050ca7069345b3532e868e9f",
+      "bytes": 7831,
+      "sha256": "e58bf883da48473e976c7a6a8f6ca4ea037d8df3c2d62a93df0f70f9b223d148"
+    },
+    {
+      "path": "tools/qa/r0027_retention_measure.mjs",
+      "mode": "100644",
+      "blob": "63d894a561451b837330c33c56580ad1b1066fac",
+      "bytes": 2864,
+      "sha256": "0458c48dfe1fdb4d5a756778cb6e4e358da468e313f468a763304bf8d17f13b6"
+    },
+    {
+      "path": "tools/qa/r0028_closure_readback.py",
+      "mode": "100644",
+      "blob": "280a84b0c896b9302956e596730d9fd79c3f7219",
+      "bytes": 2131,
+      "sha256": "b5b8e889a589a0a524dc7b6368ea177260e579f2374f3138a3b02fe98f979154"
+    },
+    {
+      "path": "tools/qa/r0028_g12b_native.cjs",
+      "mode": "100644",
+      "blob": "9cef747ea1fd8f1b7a81d4f016a55accc4449ae1",
+      "bytes": 3483,
+      "sha256": "aadaef3d67ba08a1a62d86bc8161b49fd06026e68e682e5f861cdc271bb477e7"
+    },
+    {
+      "path": "tools/qa/r002c_clock_skew.cjs",
+      "mode": "100644",
+      "blob": "c1aa6c2547f0a6dd5c0e4b27ef5950637d937e0d",
+      "bytes": 3092,
+      "sha256": "228ecabb56547ed4e3da14edeed32dcb18925826457c42348170075d269ba16b"
+    },
+    {
+      "path": "tools/qa/r002c_healthy_differential.cjs",
+      "mode": "100644",
+      "blob": "54df86f7ab07708d2156b12e9d7222df68e1d2d6",
+      "bytes": 6253,
+      "sha256": "de5a6ac83fa35c1fc352204311452b30c9da2027bdda44591fceb86d5a9c0840"
+    },
+    {
+      "path": "tools/qa/r002c_natural_watch.cjs",
+      "mode": "100644",
+      "blob": "5236aaf11472f88624fee266bdc84236a9051b1e",
+      "bytes": 5957,
+      "sha256": "d4a932ab845c5f1e4a72bdd7fd626448490771701cdc6c15fa98c547df6ad471"
+    },
+    {
+      "path": "tools/qa/r002e_fit_discriminator.cjs",
+      "mode": "100644",
+      "blob": "7a9a941ac041d841a30974a1f528e1bdea13bab7",
+      "bytes": 22807,
+      "sha256": "1e35074e9cbde42144dd4ae0384de414eb58322c18146a58fa7cadc566af0792"
+    },
+    {
+      "path": "tools/qa/r002e_smoke_stubbed.cjs",
+      "mode": "100644",
+      "blob": "b4dbf11d133b50402ba1a2b404520a6e2d8b6abb",
+      "bytes": 2239,
+      "sha256": "684f5727f58d683c184467579b2aa67b931e6a3bd8b01bf4ba46c1ecedd1335b"
+    },
+    {
+      "path": "tools/qa/r0033_closure_cells.cjs",
+      "mode": "100644",
+      "blob": "46b141b8af1be0230f758f663c1299c3296c50de",
+      "bytes": 24075,
+      "sha256": "7466c7f2484d5a16d95de65e2c826b4580b90aba4c75331e127fdd47948d2c3f"
+    },
+    {
+      "path": "tools/qa/r0033_isolation.cjs",
+      "mode": "100644",
+      "blob": "fcf5c346cd48085c78060b464d5b7c5e61b70bd5",
+      "bytes": 12205,
+      "sha256": "2aef5788ea21cf33a201348e2e4ab901c6d0a8d7c16251859411768cb4b8132a"
+    },
+    {
+      "path": "tools/qa/r0033_jobcap.ps1",
+      "mode": "100644",
+      "blob": "2f820afc2e4c8f0de13c8b50a388c685a90de067",
+      "bytes": 4923,
+      "sha256": "8eb1d5b7d4f2a3d5c0e91ade9bba5fcc194a859394369956a921fc0acf7f2a32"
+    },
+    {
+      "path": "tools/qa/r0033_m6_lunar_divergence.mjs",
+      "mode": "100644",
+      "blob": "8951aef4ae3775de14c3fd5d31488c275c1f6dd4",
+      "bytes": 12062,
+      "sha256": "acf9f45a8d672b23bda4e1da4d13d1434df50105ed1fa544e2d739d45a0b7a66"
+    },
+    {
+      "path": "tools/qa/r0033_native_cells.cjs",
+      "mode": "100644",
+      "blob": "80e652b064c07db0f065f6da86e18e891f3f251f",
+      "bytes": 13186,
+      "sha256": "44cdfee444965fc2e797995931d2b0deec59fbe8d692cdf0a5abe71d52a022bb"
+    },
+    {
+      "path": "tools/qa/r0033_pixel_diff.cjs",
+      "mode": "100644",
+      "blob": "f4f88761ed37a7bafde63bcc9f194aa30f844aa2",
+      "bytes": 1435,
+      "sha256": "a0ca62489c774e372932e49dadacf1ab03d311a048dbc04ec19a2882eaa9d32b"
+    },
+    {
+      "path": "tools/qa/r0033_r0007_ashen.cjs",
+      "mode": "100644",
+      "blob": "5322e93b9967f694823fbe0f8aff011fcbfd1bb8",
+      "bytes": 12836,
+      "sha256": "c9962ebf1db765bc317535beef78c7b9211a9ad082c2895d1ca4a5cdd6a3a46d"
+    },
+    {
+      "path": "tools/qa/r0033_remaining_cells.cjs",
+      "mode": "100644",
+      "blob": "2b05a6b36006fbed8cf562b9d8c84bd5470ebd60",
+      "bytes": 26510,
+      "sha256": "cf8271c6504a7e76eb1aab5950c8a9a52c2ea4f129b250634837ddce9b2f54c9"
+    },
+    {
+      "path": "tools/qa/r0033_worker_throttle.cjs",
+      "mode": "100644",
+      "blob": "6fe6c75d8cc2f156aa4dce0d3366570837e172d5",
+      "bytes": 26050,
+      "sha256": "13314d7b33342d56916af580b43bf72b7be4c90394532aedf31eee54992c4d2e"
+    },
+    {
+      "path": "tools/qa/r0034_a1_bench.mjs",
+      "mode": "100644",
+      "blob": "80198d232d9863dbdf07b9dd2e356141302dd6a0",
+      "bytes": 1806,
+      "sha256": "fe881f90d335817c953e33040cf143ac0b1c71a156a7b01caef24cf66ecec45f"
+    },
+    {
+      "path": "tools/qa/r0034_a1_evidence.py",
+      "mode": "100644",
+      "blob": "b29690fff5f1bd8c508e796987b336656c41e061",
+      "bytes": 3361,
+      "sha256": "88fdf48d30eaf4fd56e1d13122210164fe0d0b8edd368992ac5e182a49141888"
+    },
+    {
+      "path": "tools/qa/r0034_a1_scene_diff.mjs",
+      "mode": "100644",
+      "blob": "2c82684c8cb4f37b3a5b20fc37cbb3025da08e98",
+      "bytes": 5734,
+      "sha256": "ca0d61c5558a7983fa4f37468b4bb72702727f486cc1a8b6d34562fc801a3502"
+    },
+    {
+      "path": "tools/qa/r0034_artifact_isolate.py",
+      "mode": "100644",
+      "blob": "59b93a2dea41dc6823507f3c9578874354363c5e",
+      "bytes": 3500,
+      "sha256": "811333fc58ab6e547c9e3dc381c4f9ba3a99c9e95c317d2416a70c175960d723"
+    },
+    {
+      "path": "tools/qa/r0034_artifact_patch_lattice.js",
+      "mode": "100644",
+      "blob": "4def982c55555fb16f8b66a52763af6feb5de761",
+      "bytes": 2731,
+      "sha256": "e86cfc0f06c920db0489f217cedc5913a79fd91facab52ff2402dea75b74f1ca"
+    },
+    {
+      "path": "tools/qa/r0034_artifact_probe.cjs",
+      "mode": "100644",
+      "blob": "413356b5c54beeb1f683f3ac64abfa83cfcc6e26",
+      "bytes": 16096,
+      "sha256": "13358de26786f44ab5e5ed37cc5efaafd9153ebceb9c1b80d9c46835fefaaeab"
+    },
+    {
+      "path": "tools/qa/r0034_artifact_residual.py",
+      "mode": "100644",
+      "blob": "a44adada557a0be714cb466613c9727aef960b43",
+      "bytes": 4404,
+      "sha256": "08a3f4539a57f34943177700d422c857cba46778f73626adafc43daf7d0bfcc3"
+    },
+    {
+      "path": "tools/qa/r0034_canvas_geometry.cjs",
+      "mode": "100644",
+      "blob": "5f7330a38dadbf0486075634d94ca85b9b778c8a",
+      "bytes": 2852,
+      "sha256": "4e50db3968a9a295cf712e18eda85bba7bcc15c0df9dd02379be934df49d0c42"
+    },
+    {
+      "path": "tools/qa/r0034_headed_probe.cjs",
+      "mode": "100644",
+      "blob": "fb5d74fe26969ba3ebf521b4257584ffbaec4b82",
+      "bytes": 10102,
+      "sha256": "a300d52ab0ab757b18afd4aa20ab57802b5f88ded4f573c992e063569a1f7a10"
+    },
+    {
+      "path": "tools/qa/r0034_native_cells.cjs",
+      "mode": "100644",
+      "blob": "a696952be0b4004bd83135e7ec143e815f980275",
+      "bytes": 12115,
+      "sha256": "d8968f66c128349ee2bfaca9cb957956382caa21751f9e5c2e0b7c28360f93b5"
+    },
+    {
+      "path": "tools/qa/r0034_periodicity.py",
+      "mode": "100644",
+      "blob": "1098e2ddbbdba9dfcddd881ffea2aa15fc92d09f",
+      "bytes": 4145,
+      "sha256": "777db08cd8674a16d9ae603552d3360bc5706f005d4b923103debd369853dbfa"
+    },
+    {
+      "path": "tools/qa/r0034_stipple_probe.cjs",
+      "mode": "100644",
+      "blob": "9d100641c5d08bf399c3abd219fc4fa2ae1396b5",
+      "bytes": 10006,
+      "sha256": "9ff15156bbe7f5fc805a873db94e28fb015c8eea64e402f31728b5123138c976"
+    },
+    {
+      "path": "tools/qa/r0036_pixel_control.cjs",
+      "mode": "100644",
+      "blob": "8c71c67c7b0b20bf6debe91731fe4865b5a969b9",
+      "bytes": 10528,
+      "sha256": "5bf3900a353a4cb37bb97e9864745790785ee677a1ab36eb709124e7f98de3a3"
+    },
+    {
+      "path": "tools/qa/r0036_v1_browser.cjs",
+      "mode": "100644",
+      "blob": "c83cbf02908456139a1a15a20b8fd5474ad255bc",
+      "bytes": 41543,
+      "sha256": "e8e4420991a62984fbe123027f18f851e413ee99e45ce3a9124daa62a6c817b1"
+    },
+    {
+      "path": "tools/qa/r0036_v1_isolation_mutants.cjs",
+      "mode": "100644",
+      "blob": "93e8b60cca20d7bbd90a34d2335311a0d5eaa6bd",
+      "bytes": 3368,
+      "sha256": "e19396d11c4ed62044ad4d8cadf3e565b9860826ee74f0f76089cf40ab76c26c"
+    },
+    {
+      "path": "tools/qa/r0036_v1_root_mutants.cjs",
+      "mode": "100644",
+      "blob": "0150bf95cc3033a4811f1a831591b233bdc8fcca",
+      "bytes": 2742,
+      "sha256": "3da100a57ff2eee379d28a827b5a5ebe0b5fa48d4b68b139dc1c0ea5fd85fada"
+    },
+    {
+      "path": "tools/qa/r003a_drift_matrix.cjs",
+      "mode": "100644",
+      "blob": "fc762fbba72102061ef468d7276a63b64632871b",
+      "bytes": 1987,
+      "sha256": "e861ba558e54d1cf9206fbb90d33c6e371a52aa8525ce7202e061480ad37f04e"
+    },
+    {
+      "path": "tools/qa/r003a_pixel_control.cjs",
+      "mode": "100644",
+      "blob": "b33dc077be16c01301a60fa12c7ed8b98b2867e7",
+      "bytes": 16056,
+      "sha256": "4ea2f47ec1269295fc15cf9fd85ac07b601caa8dcbee93aedb2d5f2953d1b32c"
+    },
+    {
+      "path": "tools/qa/r0041/aggregate.py",
+      "mode": "100644",
+      "blob": "f9574c3e8372f97137c728eb2906d9eb81c89e04",
+      "bytes": 4488,
+      "sha256": "a0c390071a49715b4693f6e5c231ba1c098070b600486066794e84a02f345e5f"
+    },
+    {
+      "path": "tools/qa/r0041/bytes-fixed.cjs",
+      "mode": "100644",
+      "blob": "ae0810496f4562d9c6f9c5ad46740e0d54fe649b",
+      "bytes": 4178,
+      "sha256": "f94f236cdf6d11774e79d5ac6e5cefdd402a5b4f8206218e553eb0f81ac06b22"
+    },
+    {
+      "path": "tools/qa/r0041/bytes.cjs",
+      "mode": "100644",
+      "blob": "092128422250a7f4f019079e2f23edb7bab8b9a3",
+      "bytes": 4833,
+      "sha256": "0d14b3ba5c3b42e3f56da97ea5354243dc9374878af481e7aea49c2355b562c3"
+    },
+    {
+      "path": "tools/qa/r0041/g2-handover.cjs",
+      "mode": "100644",
+      "blob": "1aa1e2f54551c4a2a8b238f23d6cec0426498e2d",
+      "bytes": 26996,
+      "sha256": "8d124400d5ff23aae4d6f7b9af9a6de60abde986cbb752de6ffb839c6f927c55"
+    },
+    {
+      "path": "tools/qa/r0041/g7-profile.cjs",
+      "mode": "100644",
+      "blob": "b6c23778b4584d5503c68be27e0420135ff31998",
+      "bytes": 16686,
+      "sha256": "dd01899a60a977d8c45f4aac3bd82ef60fa6ee4565cee05acc8526bbd83c922c"
+    },
+    {
+      "path": "tools/qa/r0041/g7-slim.cjs",
+      "mode": "100644",
+      "blob": "d9c7af1fada90b47921decb71b19bed5638dab6c",
+      "bytes": 1562,
+      "sha256": "84c8d7886b3ea5d09208115e374cec24a00803ef3aef7e2b1e8d4916bdb1f5b2"
+    },
+    {
+      "path": "tools/qa/r0041/g8-task-cost.cjs",
+      "mode": "100644",
+      "blob": "875fb4c60542d8777bab2262a2e252dd9822f731",
+      "bytes": 5379,
+      "sha256": "b24d4c89de06dc121d5067aad27e087cbc189a5eb5ab4471f03ab08258a64d9c"
+    },
+    {
+      "path": "tools/qa/r0041/gd-aggregate.cjs",
+      "mode": "100644",
+      "blob": "866a8be0c354ab2154614ee032daf5ed5d0c134b",
+      "bytes": 6738,
+      "sha256": "4f5b16c7db2bbff7b8b3eb9f435d5fd58db93c7553ccc87ee1fac08601ec3a2b"
+    },
+    {
+      "path": "tools/qa/r0041/gd-vis.cjs",
+      "mode": "100644",
+      "blob": "10abcbcce251ab82f36ef29a1702d3f56cbabb44",
+      "bytes": 31118,
+      "sha256": "b2dc3b1b8dcd8372c34c04af4b7989f14ddd2a6ad8de5082f9b1f80593f51dc5"
+    },
+    {
+      "path": "tools/qa/r0041/iso.cjs",
+      "mode": "100644",
+      "blob": "4b5c1306e8f8f076019470d4ee9d6f9c0b084732",
+      "bytes": 20792,
+      "sha256": "c39d5e764f2231de5b5784a44da0ab9036925383d34a9542a0a30d8727b01202"
+    },
+    {
+      "path": "tools/qa/r0041/lim.cjs",
+      "mode": "100644",
+      "blob": "bc9285de56b3b30f2a08068f678bdf4a2593e66f",
+      "bytes": 6535,
+      "sha256": "cebafe460e5891ab1316d9fc497af71ad5ffbc6e0faf6cd5d10fcce8d52fdb5a"
+    },
+    {
+      "path": "tools/qa/r0041/nat.cjs",
+      "mode": "100644",
+      "blob": "905987eb3819b1f4e99953ce2b44bb76f425da8a",
+      "bytes": 2747,
+      "sha256": "528368ee0bb97f7bd624f628afca5c62cbc09f808b4b4667139fae190350d787"
+    },
+    {
+      "path": "tools/qa/r0041/net-negative.cjs",
+      "mode": "100644",
+      "blob": "2b1cc1f63243e8d3299c390e3be2b7cb4cb29577",
+      "bytes": 4927,
+      "sha256": "de0839bcb3ca1fe4b9cf9a89b31e5d69a25df904945caaded15e3b300ef72def"
+    },
+    {
+      "path": "tools/qa/r0041/p0-anchors.cjs",
+      "mode": "100644",
+      "blob": "4d5664a2ac5505a968b31f19b03ae91493701ea0",
+      "bytes": 3213,
+      "sha256": "6cf222ab56c907b65fcf64fae1a927f30a5bc9a42b96ba24e97988a7c47af4a5"
+    },
+    {
+      "path": "tools/qa/r0041/panel-pack.cjs",
+      "mode": "100644",
+      "blob": "9e3d3cc22a9a32fd795339e6db1b2e244c1be60c",
+      "bytes": 3695,
+      "sha256": "f29ca0ce1c3be6def240106088dbae959820b657c6728fc8d625dcb5cab6fff0"
+    },
+    {
+      "path": "tools/qa/r0041/pc-probe.cjs",
+      "mode": "100644",
+      "blob": "0c884b4f64907080142c8c46a6b3a12c211e1598",
+      "bytes": 3161,
+      "sha256": "0dfe7d7fda69626d5573627aaed72ea27977ecb822cf5a098173e60d825bd506"
+    },
+    {
+      "path": "tools/qa/r0041/phase-disc-summarise.cjs",
+      "mode": "100644",
+      "blob": "7a805450ebb9e74c809fc73350561dcd86ac5a91",
+      "bytes": 2023,
+      "sha256": "90f8f7570d0535aa071f153a67b0164b4fc84850e14ef9ddbe83edca53fce5b3"
+    },
+    {
+      "path": "tools/qa/r0041/phase-disc-witness.cjs",
+      "mode": "100644",
+      "blob": "7ff630259e1a44d6f02ee5cad9d1d21539cf98c0",
+      "bytes": 30377,
+      "sha256": "091df7b12ff39c3d8c70b5b74e7e9f37dc73ca261cfdc0028aea9c6ed66306b6"
+    },
+    {
+      "path": "tools/qa/r0041/pix.cjs",
+      "mode": "100644",
+      "blob": "773c7a894c31ce5b2f814241afd2a24ed23ae967",
+      "bytes": 8181,
+      "sha256": "9932877a1b054c5b1a155214eddbf50eb1bcd2aaa25a43a32ac122c152aa277a"
+    },
+    {
+      "path": "tools/qa/r0041/pixel-identity.cjs",
+      "mode": "100644",
+      "blob": "e7b4c983f91f1fa4ba046effff95960a32b182b4",
+      "bytes": 5306,
+      "sha256": "5c564ea94eafe777a71292a9b52d4bebfecdb2b8abe0200e365a543ca4f970ed"
+    },
+    {
+      "path": "tools/qa/r0041/png.cjs",
+      "mode": "100644",
+      "blob": "1c54fa7665d34a01a25ab6321d302593e34de3f8",
+      "bytes": 1540,
+      "sha256": "101311def95442acb87c32a52762aee6ad0955cfa239007bd6ec0566df5baa7b"
+    },
+    {
+      "path": "tools/qa/r0041/pv-clear.cjs",
+      "mode": "100644",
+      "blob": "705cd7057f402b3bcfa9e3c03a7f087544072855",
+      "bytes": 2726,
+      "sha256": "6ea0a34fbb2f1859f5fc9dce836150cccd6036b0e71a23893667d18bd016b98f"
+    },
+    {
+      "path": "tools/qa/r0041/real-witness.cjs",
+      "mode": "100644",
+      "blob": "a205de5289696366d275a8d52c47799edffad035",
+      "bytes": 25391,
+      "sha256": "dc692105f2c5bb583e4d14da6b9b748fecd4d699aedf7e2d5833d86f7e000d0c"
+    },
+    {
+      "path": "tools/qa/r0041/rebind-pins.cjs",
+      "mode": "100644",
+      "blob": "62a116581b66f16e3b67d2ceda641961b9f8c04d",
+      "bytes": 3285,
+      "sha256": "698601789a15ed7281ae6db904093f0c85227c722b5325c1187625116c37632b"
+    },
+    {
+      "path": "tools/qa/r0041/reg.cjs",
+      "mode": "100644",
+      "blob": "39e03ff233f53d0032cb0ad6a41a67bac6ab36e9",
+      "bytes": 11522,
+      "sha256": "f0d128c1500993ec7e3becf83795d2540a64fbe1b4b54fe0ded4c9edd13a3047"
+    },
+    {
+      "path": "tools/qa/r0041/run-cells.sh",
+      "mode": "100644",
+      "blob": "aad8d3d969f71c2f84aa897f4fbb753a4a3e9829",
+      "bytes": 982,
+      "sha256": "6448e4690af23e071f4be848cd1761f4b067d3b4d8fbacc963dbda45ada1cbc3"
+    },
+    {
+      "path": "tools/qa/r0041/scene-identity.cjs",
+      "mode": "100644",
+      "blob": "1f8e251c480723287ed20efafd505038f71daf8d",
+      "bytes": 3791,
+      "sha256": "41c29773b26026d34dd8bdffc37077cd49d41ec821440616a8a16c45279a5131"
+    },
+    {
+      "path": "tools/qa/r0041/summarise.py",
+      "mode": "100644",
+      "blob": "31743c4a2b0bdf190483c2dbf401c07d470a6281",
+      "bytes": 5634,
+      "sha256": "3394fbc3d0edc2beebefa1976d8300dd6b3586ebb7b9f81f7224d7823e9cbfe0"
+    },
+    {
+      "path": "tools/qa/r0041/swp.cjs",
+      "mode": "100644",
+      "blob": "6ed3f89575be714a42daf1b32be1165ee5f108c9",
+      "bytes": 33419,
+      "sha256": "15db18eeb9bf70bc247dedde5cad3a3466e93b565a0b9dd55ddde276ccf1fb12"
+    },
+    {
+      "path": "tools/qa/r0041/witness.cjs",
+      "mode": "100644",
+      "blob": "7730e726739cae4ffdd4946692ac59ce366ffe70",
+      "bytes": 22688,
+      "sha256": "d17b55d2d6ae142443c3b9d45d6c22a9faade32a8230ece52158a26742be21ed"
+    },
+    {
+      "path": "tools/qa/run_r0003_native.py",
+      "mode": "100644",
+      "blob": "628251d4ce7273a28b8fa41d42e58a6520f47bfe",
+      "bytes": 24303,
+      "sha256": "a241743d0607eadffac411322d17dd36bad5fa77430fd09525fb29f8fd6deb37"
+    },
+    {
+      "path": "tools/qa/run_r000b_mutants.py",
+      "mode": "100644",
+      "blob": "de39d3c6240ecdd61377feb02334caa41095ec97",
+      "bytes": 4236,
+      "sha256": "93f18a543e7231a8b78cea8cb155345e64ebe12f90de9a734673715bc80e4e10"
+    },
+    {
+      "path": "tools/qa/run_r000b_native.py",
+      "mode": "100644",
+      "blob": "18aa6d4a17f67ba09c42105a388a14acc3e57d86",
+      "bytes": 11518,
+      "sha256": "4944879b9f55a0a94bdfe7b9a84c6302d7b5180730dae97795b867eb6b38e9df"
+    },
+    {
+      "path": "tools/qa/run_r000b_withdrawal.py",
+      "mode": "100644",
+      "blob": "89804949f03212eb549eb15bb232f06caa0120e3",
+      "bytes": 111314,
+      "sha256": "b94e342a1ae009ab4382a7e8b783f82a3e2178baf82f48fdcb8d609a1b54c614"
+    },
+    {
+      "path": "tools/qa/run_r000c_mutants.py",
+      "mode": "100644",
+      "blob": "61f5d19560225004f17f6a75020c808bb830fd09",
+      "bytes": 4934,
+      "sha256": "1b687f0ca128bf3332daac88df431f606a0d13875dba39d16df4c9640640f807"
+    },
+    {
+      "path": "tools/qa/run_r000c_native.py",
+      "mode": "100644",
+      "blob": "5740174caa17d40db13a96d8279a9ab9b2eef2da",
+      "bytes": 18489,
+      "sha256": "76cdd0cc607a4c1df85d69a492c7d4994dfeda26d9cf55b2ce0b278914f9ffce"
+    },
+    {
+      "path": "tools/qa/run_r000d_native.py",
+      "mode": "100644",
+      "blob": "fc91e5f6c268bf2bf198d434ab8c54acf2799a64",
+      "bytes": 10733,
+      "sha256": "4e9282fd033803cb3368d6b45c640530ea5e79bf728a6d781d8a4219de61373e"
+    },
+    {
+      "path": "tools/qa/run_r000f_native.py",
+      "mode": "100644",
+      "blob": "805c2d5db5b92b2793f291c04de26d7798370588",
+      "bytes": 23901,
+      "sha256": "1cf65ea16c351cc31b91372c74983149ad7a09618bbe819bf713e4d893e6eeee"
+    },
+    {
+      "path": "tools/qa/run_r0021_mutants.py",
+      "mode": "100644",
+      "blob": "c9c0b3c122c59f86532d080e9831e1b790e15c06",
+      "bytes": 10516,
+      "sha256": "32cdba1892e2a0c4e0dfb21cabacbacf030f2e5c56cd7b96fbf0962257a7b6df"
+    },
+    {
+      "path": "tools/qa/run_r0021_native.py",
+      "mode": "100644",
+      "blob": "e76c19f058adc69bd7461856e1898541c83fd657",
+      "bytes": 78386,
+      "sha256": "65c4419505cc36bc6706727efae8c541673994bc34d8de967cb154af30205046"
+    },
+    {
+      "path": "tools/qa/run_r0024_firefox_resume.py",
+      "mode": "100644",
+      "blob": "9a72b1ebac7a14b0642138eb8c6073f92d6b2b63",
+      "bytes": 7241,
+      "sha256": "3e60bc25eb2629504720801e55463665257bfc5875d34c2632af8ffa839fba03"
+    },
+    {
+      "path": "tools/qa/run_r0024_native.py",
+      "mode": "100644",
+      "blob": "aac0efe5afe71379fc4a6c734895ba2102a60542",
+      "bytes": 37479,
+      "sha256": "9b340a51a83402ff6bf74d019c48584aa21ca14a6d0a20e73471252c269fab3b"
+    },
+    {
+      "path": "tools/qa/run_r0024_resume.py",
+      "mode": "100644",
+      "blob": "179fb1810fb05a44b81568b5fd79e031bb66bc5c",
+      "bytes": 8943,
+      "sha256": "21bac994a711604e0cd0722fe785781a25cd60ae8d72a8a5761da94de74ce552"
+    },
+    {
+      "path": "tools/qa/run_r0026_native.py",
+      "mode": "100644",
+      "blob": "6c97733ffb2fdb29cd0dd4773aef9b5f65848c3d",
+      "bytes": 15814,
+      "sha256": "59f5e08a7a84f3130095115e55f1f7945b8d07cd02183bf08a05635cf6b26462"
+    },
+    {
+      "path": "tools/qa/run_r0027_native.py",
+      "mode": "100644",
+      "blob": "ac16efd1e4f71c8ce95f4a79204e5de5ea72863b",
+      "bytes": 15583,
+      "sha256": "d87f517ade6430b04d1703b9fbbd8140e5ad8a111a017783f0e0b7da2012f80c"
+    },
+    {
+      "path": "tools/qa/run_r002c_native.cjs",
+      "mode": "100644",
+      "blob": "3f3acf0b5466ab043e96abc1405ff7990241f4f2",
+      "bytes": 15482,
+      "sha256": "784bd2a3a543ab3d4642840fc6d723546bf334d0249fa1dfdab9d73d684f2bc4"
+    },
+    {
+      "path": "tools/qa/run_r002d_native.cjs",
+      "mode": "100644",
+      "blob": "d2fef2951b26fa1d838c45c03688f5c3c675cd5d",
+      "bytes": 12569,
+      "sha256": "6318fc224cccb797f29f0384f6271655b57feaf956a1055c87f14a26b00e3bc6"
+    },
+    {
+      "path": "tools/qa/run_r002f_native.cjs",
+      "mode": "100644",
+      "blob": "121db2836569566f34fbaaf643eb2483c43e18f3",
+      "bytes": 8384,
+      "sha256": "6dd9de9661469e12f13c7ea595a6310dd5bf338f0fd6ec96efe716c01433b921"
+    },
+    {
+      "path": "tools/qa/run_r002f_native_extra.cjs",
+      "mode": "100644",
+      "blob": "4b7092886042e28c74d087c48a14606c3af2130f",
+      "bytes": 15367,
+      "sha256": "49bfadc735bd00657c28f206c05ce3457e762d3473b82a2636a63f70cf721916"
+    },
+    {
+      "path": "tools/qa/run_r0030_native.cjs",
+      "mode": "100644",
+      "blob": "3b1c12062f6898cc8b7185a0d2e4690f5392ca98",
+      "bytes": 19068,
+      "sha256": "8fc373a70035c7f5a7dabb88113b45573ac8117b0e2e37df87fc5933c1b00ad5"
+    },
+    {
+      "path": "tools/qa/run_r0031_native.cjs",
+      "mode": "100644",
+      "blob": "7d6b7d895ce7f626589ab322ec6859017b05ca0f",
+      "bytes": 19183,
+      "sha256": "086d59a8413ce4bc7a71617887598cf0dd2f9c34c17fd6906697be6407831bbf"
+    },
+    {
+      "path": "tools/qa/run_r0032_native.cjs",
+      "mode": "100644",
+      "blob": "023c43947d7f5376d4946232c8881856545fa065",
+      "bytes": 18004,
+      "sha256": "b2eab108171993efbcf7aadd8c9b1da0b61024009c2b441f234c5b82102fcb32"
+    },
+    {
+      "path": "tools/qa/test_run_r0021_native_sanitize.py",
+      "mode": "100644",
+      "blob": "f40becba6becb43c11185629a475eb265141738b",
+      "bytes": 2147,
+      "sha256": "ad63685284dd4a4fd2b4f50185d348389be81d1a829c378a3abd48f19d17353d"
+    },
+    {
+      "path": "tools/qa/v1_browser_helpers.py",
+      "mode": "100644",
+      "blob": "364d5539596893255970056052d54bba6b1851a3",
+      "bytes": 5655,
+      "sha256": "c66e42971ce2e1eb9acae4ec4e260720c03a0e3039177bb7f83716958c8ad65a"
+    },
+    {
+      "path": "tools/qa/v1_net_guard.cjs",
+      "mode": "100644",
+      "blob": "63493018ea45757f78d42cec62a0ea802c0deeb9",
+      "bytes": 4169,
+      "sha256": "2b00cb52a72384862156f7ba771bc5daedcb420780b05b84cf8366962b4affab"
+    },
+    {
+      "path": "tools/qa/v1_net_guard.py",
+      "mode": "100644",
+      "blob": "7ebe176d440854325050543ffae2de7023cf6742",
+      "bytes": 2561,
+      "sha256": "48dcea4f82d91b254512818fe30c6245a3c4a8075d99ed02ba5fa615d525d9f3"
+    },
+    {
+      "path": "tools/qa/verify_r000b_receipts.py",
+      "mode": "100644",
+      "blob": "17bd1e12887d81328b08460dfea9ad009dce421e",
+      "bytes": 7149,
+      "sha256": "27ba10532f2558abb8c94857eab925c04fbf1add4769faf5ffb570001338fe66"
+    },
+    {
+      "path": "tools/qa/verify_r000c_receipts.py",
+      "mode": "100644",
+      "blob": "f3f6f336196880b46b3624b87fce2177c4dedebd",
+      "bytes": 5228,
+      "sha256": "a6b0e7f594834a363864518322b46974b9deb63f3e4e965e28292c7abf1ee226"
+    },
+    {
+      "path": "tools/qualification/README.md",
+      "mode": "100644",
+      "blob": "49f5c28abc791a9fe054c944fe303f5a87fde105",
+      "bytes": 69633,
+      "sha256": "5668a0721c29fb706b65aaf1ee268017433fbef3ccb1b183900ba0e4a8811b57"
+    },
+    {
+      "path": "tools/qualification/delivery_identity.py",
+      "mode": "100644",
+      "blob": "746d99c8662475413b520c138d95d3f943c93cd6",
+      "bytes": 23584,
+      "sha256": "70e92bf394c691d0e7803a6b42243b9a52c8bf918f9a08dc5136fecb24622e6a"
+    },
+    {
+      "path": "tools/qualification/environment-observation/assert_defaults.py",
+      "mode": "100644",
+      "blob": "9c7fc02b0f681fb587b970d34be30cf44805bed2",
+      "bytes": 5314,
+      "sha256": "b415640c2027de23276c9b7f57c3b14e5313480d48231109d6f39f9d529d75b4"
+    },
+    {
+      "path": "tools/qualification/environment-observation/posix_observation.py",
+      "mode": "100644",
+      "blob": "bda91ca6f12a3e1180881e77da80eb022f3d2b44",
+      "bytes": 9199,
+      "sha256": "7a55c66759b99ffd637331151dd36526095db21a87a29b776d76aa2a4767e07e"
+    },
+    {
+      "path": "tools/qualification/environment-observation/windows_end_to_end.py",
+      "mode": "100644",
+      "blob": "955f020e85b27fcae9aabc051d132b6858fd36b6",
+      "bytes": 10265,
+      "sha256": "7079b1723067cc3e3ebc014d6b2ddcc1c371c5438222ebaf06a294bb1e00ddf2"
+    },
+    {
+      "path": "tools/qualification/environment-observation/windows_observation.ps1",
+      "mode": "100644",
+      "blob": "cabf2ccc1283a980e5f9830860c28a3cdc1f40ab",
+      "bytes": 17153,
+      "sha256": "0ae1d809bfbe397c00fdaea20342a7241bfa33105fcd26f4dd49898d4a05005e"
+    },
+    {
+      "path": "tools/qualification/gate-requirements.txt",
+      "mode": "100644",
+      "blob": "8332c2935e763c380e935df18e733aa393b1816a",
+      "bytes": 728,
+      "sha256": "5ace0520aaa1d8c373f3e0f6f06c16a17b35e79351cdbd065e9c4d66c3f23580"
+    },
+    {
+      "path": "tools/qualification/installer-pin-divergence.json",
+      "mode": "100644",
+      "blob": "e7b6ffeb21f0ed4dab501483ff8a58b2e35576ba",
+      "bytes": 674,
+      "sha256": "008585591461677843255e48bc48071d214b514976595f7e4236be4c19110e94"
+    },
+    {
+      "path": "tools/qualification/installer_native.py",
+      "mode": "100644",
+      "blob": "4bb9a37e4e193027184375b54bf3ad7a9b175720",
+      "bytes": 21239,
+      "sha256": "3c7dd018fb3bd06df24da17e96fcedc620be3440caa0996c242efa73d68fc926"
+    },
+    {
+      "path": "tools/qualification/installer_preview_docs.cjs",
+      "mode": "100644",
+      "blob": "f6411151b026dc5de8647341eafab698d7955d01",
+      "bytes": 7314,
+      "sha256": "60dd978c196fcaf523d0b60c337e6d7612d8b68843b5a54c2827e98a3c1a44c1"
+    },
+    {
+      "path": "tools/qualification/installer_preview_host_probe.ps1",
+      "mode": "100644",
+      "blob": "4bfa9e28c2ffe225b5ad20a279696137654387c3",
+      "bytes": 27175,
+      "sha256": "1f62bb1994f3390fd63461daff4aaed4a264b2f194f85fedd55c920c8c8f93d4"
+    },
+    {
+      "path": "tools/qualification/installer_preview_host_probe.py",
+      "mode": "100644",
+      "blob": "da0184310cf94430db1fa09ff69decd536e4b334",
+      "bytes": 16807,
+      "sha256": "6776bc7b3d4e88d04f1dd811f5b7df0ea1553a7b8824f1f3e921c649c1aae9df"
+    },
+    {
+      "path": "tools/qualification/installer_preview_linux22_prerequisites.py",
+      "mode": "100644",
+      "blob": "2abe23b2d041cf43062fd0cc18ad3fc927da0d25",
+      "bytes": 6986,
+      "sha256": "adb7c47a6416b51bf96b6647e500bfba4e2d206a50a408a0e331f16d61ea9161"
+    },
+    {
+      "path": "tools/qualification/installer_preview_linux_namespace_probe.py",
+      "mode": "100644",
+      "blob": "3021cdd15c038009ee5e686c7ce336e2b582189e",
+      "bytes": 31289,
+      "sha256": "eb4fda18db9423f461f74cc8212ff417af02ca0d85c9642390988a0d0419243b"
+    },
+    {
+      "path": "tools/qualification/installer_preview_linux_namespace_successor.py",
+      "mode": "100644",
+      "blob": "325d5c8ed470e717f29c5ea1bbd6eb9d65a8eb39",
+      "bytes": 31289,
+      "sha256": "8051d53a6dfdd64a86171c8e1c0cedb0b8da1b843cf30066af99c39e194c7328"
+    },
+    {
+      "path": "tools/qualification/installer_preview_linux_normal_ownership.py",
+      "mode": "100644",
+      "blob": "d87f3eb16c9a746dc0442fd6b87d137fceb44e34",
+      "bytes": 68793,
+      "sha256": "6ec0e06f3cc76f578cc9dca5e2e62661deb180819d24e974cb68f69e56ba95b3"
+    },
+    {
+      "path": "tools/qualification/installer_preview_linux_prerequisites.py",
+      "mode": "100644",
+      "blob": "2e6ae6cc248427d85caabf657f99c8be1a571f78",
+      "bytes": 6986,
+      "sha256": "4ddf713e6ae1a8112f0c96fd756e9dc143109dbecd3faa32afa3d1e43d4d54c4"
+    },
+    {
+      "path": "tools/qualification/installer_preview_linux_startup.py",
+      "mode": "100644",
+      "blob": "0089dbc02b9545ab3fc3b6c79514cae5c641e468",
+      "bytes": 17964,
+      "sha256": "b5b0e03df6293661ad7242e0ae1f00036d53dbe0daf8c2543461cafc9b59967c"
+    },
+    {
+      "path": "tools/qualification/installer_preview_macos_python_probe.py",
+      "mode": "100644",
+      "blob": "aad852b120ac399fe69f45149f4686ba9bb6a2cf",
+      "bytes": 32067,
+      "sha256": "f24a7020e9d59bcd6e8f632d6ccf9ec41057ee79ebc30a454ca4fa9f1fa6032b"
+    },
+    {
+      "path": "tools/qualification/installer_preview_posix_probe.py",
+      "mode": "100644",
+      "blob": "1e91741bd2985eb8aec75917a47980d07a043aa4",
+      "bytes": 33452,
+      "sha256": "7e36b03ec69e82d780303da8c59853f811837c532c389a1bf759ad9d6d7cc207"
+    },
+    {
+      "path": "tools/qualification/installer_preview_pty_drain_probe.py",
+      "mode": "100644",
+      "blob": "4051471a0e15d386a53a82083a2dac9ad629ac04",
+      "bytes": 36254,
+      "sha256": "ef66ff4be4142038f518cae85a978b0287520bc112ab1d0e1a35e329a6f54325"
+    },
+    {
+      "path": "tools/qualification/installer_preview_windows_carrier.py",
+      "mode": "100644",
+      "blob": "4d88b25b7ece93d2e988be30302877fd32d32559",
+      "bytes": 20719,
+      "sha256": "9becda7102411dbef9a29efe5e5be95b9e02711563f3b845d496597011ff871b"
+    },
+    {
+      "path": "tools/qualification/installer_preview_windows_core.py",
+      "mode": "100644",
+      "blob": "3f80a7ccbaa21d822cd32303d1f49384b8a51aec",
+      "bytes": 38792,
+      "sha256": "ac6b8c9e5cf2c3d2a542d325584c872597eed84171b782e7b1ddf107e07f3ff2"
+    },
+    {
+      "path": "tools/qualification/installer_preview_windows_entry_driver.py",
+      "mode": "100644",
+      "blob": "75510030091c9ec114641d48b3c9b54a740183ae",
+      "bytes": 29241,
+      "sha256": "e7abb7b6c4631f7b25a035e68c3755a68fcb0e32d34a9afc65507ceee3b87454"
+    },
+    {
+      "path": "tools/qualification/installer_preview_windows_full_entry.py",
+      "mode": "100644",
+      "blob": "747ada494bcf8f96fd35e916b795e136aba89682",
+      "bytes": 53787,
+      "sha256": "1d7d15074fa541e9bb67b02e3442677503e3ba2297e892738458fca8be87fd12"
+    },
+    {
+      "path": "tools/qualification/installer_preview_windows_normal_probe.py",
+      "mode": "100644",
+      "blob": "d7651bb2234e88b9ef29aed8ec609536169dd26b",
+      "bytes": 26193,
+      "sha256": "ea39823d0490634023d9d699d8cef43261b700e40d3475dd8203ae0e256aca0d"
+    },
+    {
+      "path": "tools/qualification/installer_preview_windows_normal_profile_diagnostic.py",
+      "mode": "100644",
+      "blob": "686ee6fd83577062ebbe318240fe08161a2467ae",
+      "bytes": 35561,
+      "sha256": "0330a5b00d0fa6dd05948bdc82761a8e473a571bb2f698337c44cfc2760e3817"
+    },
+    {
+      "path": "tools/qualification/installer_preview_windows_routes.py",
+      "mode": "100644",
+      "blob": "9f29fc6b6f3d82cde79fe8949ebdd23d3629bea1",
+      "bytes": 16576,
+      "sha256": "381b9103f45a8f64c5c39d7c61b5c43a6acc31c35a149b08bc030b96ad282924"
+    },
+    {
+      "path": "tools/qualification/qualification_gate.py",
+      "mode": "100644",
+      "blob": "b9d64dcb02ff0822e36d4b44ffaf09c1ebd32d3c",
+      "bytes": 27005,
+      "sha256": "7da798c22bd157352268993db1124b79bfdd45af693b15e6f292405c6043ba5a"
+    },
+    {
+      "path": "tools/qualification/r0007_native.py",
+      "mode": "100644",
+      "blob": "b1d2c5d586f6349a53adc2483b9e44dcdd7e73fe",
+      "bytes": 28395,
+      "sha256": "5df9d426b3b03cb49a7516db37213896f151af9261f4d62df4399809811d4856"
+    },
+    {
+      "path": "tools/qualification/r0007_native_request.py",
+      "mode": "100644",
+      "blob": "0ef4f45d936d1b677c764e6616e9decaa237b225",
+      "bytes": 7140,
+      "sha256": "56e52f6525d18111658fe79e880f7f25fe5830d3f328eeb5e53b72df09b3bac1"
+    },
+    {
+      "path": "tools/qualification/r0007_public_cases.json",
+      "mode": "100644",
+      "blob": "a60560231b6245b1c8c5595d5811701b2ccfe024",
+      "bytes": 23008,
+      "sha256": "b834e2435b7cdd735dadd2902c74e2994df7e454ed7397d1b2f8b81938646bf3"
+    },
+    {
+      "path": "tools/qualification/r0007_public_consumer.py",
+      "mode": "100644",
+      "blob": "f2b8acc441db5c5f893477156b5d77f8b9accf04",
+      "bytes": 46937,
+      "sha256": "e76debff6c6b2ebba1c191aa7eddd07699d886cf020b272462f8f091fc4ff209"
+    },
+    {
+      "path": "tools/qualification/r0017-driver-cleanup-probe.cjs",
+      "mode": "100644",
+      "blob": "eea3475cfd94ec574b80bf621da09c0164b183e3",
+      "bytes": 4847,
+      "sha256": "b414235fd5264b78fb8d9b4909cdcebc525041967bb5e4ac6d6c6d43b268cce3"
+    },
+    {
+      "path": "tools/qualification/r0017-icon-consumers/integrated/SOURCE_IDENTITY.json",
+      "mode": "100644",
+      "blob": "ddacb3ca9e04d14e15619f717fb9fa4c01d0e072",
+      "bytes": 819,
+      "sha256": "8d928fd61aab803717734850be2f2a0eddc2ab1e1b8ecc304d077c14da2df634"
+    },
+    {
+      "path": "tools/qualification/r0017-icon-consumers/observe_icon_consumers.py",
+      "mode": "100644",
+      "blob": "173c20174bfd2cd43b35281a145e861d26877ea5",
+      "bytes": 17953,
+      "sha256": "9efebdbff572b8538767b0fb2b9d68b5ff98aa47bb9bbbb5d0bfc5fc7ca92d60"
+    },
+    {
+      "path": "tools/qualification/r0017-inventory-probe.cjs",
+      "mode": "100644",
+      "blob": "586d43a62b1d09a1375fc5bb71dbfc7528965b8d",
+      "bytes": 10237,
+      "sha256": "7c08ccff297f8c20d3c163c178cdc34ba174135382a8ba7899dd0dc511d94d80"
+    },
+    {
+      "path": "tools/qualification/r0017-passive-network.cjs",
+      "mode": "100644",
+      "blob": "52879a662dab28fbcd08b1cce2feb8d5034c2190",
+      "bytes": 22797,
+      "sha256": "a18bef257458da3f9cdfe3479a4415909915a961c0541e412935d3ecdc8f11b4"
+    },
+    {
+      "path": "tools/qualification/r0017-phase2-controls.cjs",
+      "mode": "100644",
+      "blob": "9e2fb63421f588d5d9a9cc7e5982f9b0f38e0a88",
+      "bytes": 93875,
+      "sha256": "b2e0d50a172c0c76f2ec8c24223286a017db4ae20f606b65480622907bf31ac6"
+    },
+    {
+      "path": "tools/qualification/r0017-request-accounting.cjs",
+      "mode": "100644",
+      "blob": "595fe86b455679db73e2093870992e86b37b5a0c",
+      "bytes": 38553,
+      "sha256": "80b8d62a4f0570b978641316d1dfdd72502d1575d392947ea1d5d7eed3e8f965"
+    },
+    {
+      "path": "tools/qualification/r0017-windows-passive.cjs",
+      "mode": "100644",
+      "blob": "499461ed5e5d9127d1439c341fa226e9b9b380c5",
+      "bytes": 11209,
+      "sha256": "7a0ed41cb600110c5555fc8de180d35966bd388aa4e95b100f9efe9e345a78ad"
+    },
+    {
+      "path": "tools/qualification/r0017-windows-phase2.cjs",
+      "mode": "100644",
+      "blob": "5117c459c9571637699eebd59f6dd21867c0d484",
+      "bytes": 3197,
+      "sha256": "e0d74a5c42177a0cc09dbbf43c32a554c20dd8d0fd48fd8c18b420cf8077e1e4"
+    },
+    {
+      "path": "tools/qualification/r0017-windows-proof.cjs",
+      "mode": "100644",
+      "blob": "81fe0a70837864f3fdf1ffc9917a751bcc454311",
+      "bytes": 65176,
+      "sha256": "da890861d874a8fe5b05351071bca9bb290a061dbe51f59bb8cfa78ff19a2279"
+    },
+    {
+      "path": "tools/qualification/test-inventory-probe.cjs",
+      "mode": "100644",
+      "blob": "f3919f35340eba0f38c272bbac19644697bc9e2f",
+      "bytes": 4859,
+      "sha256": "0db44872f3cf9c592860b39b5ccab31be05b866f616e20d737177930578086e9"
+    },
+    {
+      "path": "tools/qualification/test-motion-consumer.cjs",
+      "mode": "100644",
+      "blob": "483db03a596c5d8558ea5297dc634689242eb316",
+      "bytes": 7057,
+      "sha256": "f9d216005df7d61923514f9851597faf89525d02ec5f588b95a4a611a900a55f"
+    },
+    {
+      "path": "tools/qualification/test-passive-observation.cjs",
+      "mode": "100644",
+      "blob": "6e9b3a7df9c9feb71e3b78ea7d0dc3a1388cfd86",
+      "bytes": 87988,
+      "sha256": "cd133d3487d44cc4a26ade03154a2f4287d699d7059f1dbf0a804286c1585db5"
+    },
+    {
+      "path": "tools/qualification/test-phase2-selection.cjs",
+      "mode": "100644",
+      "blob": "0d5579c568d6de3f8ae853b923b81b3055070c5b",
+      "bytes": 22320,
+      "sha256": "45c30508a4a7c01e9ff4232e19f5307aac9fe7c712985d3609bdd80df2d44d98"
+    },
+    {
+      "path": "tools/qualification/test-protocol-finalization.cjs",
+      "mode": "100644",
+      "blob": "3a48c0c74fbddcbe3f541e315a71c5626e9ba3a8",
+      "bytes": 23504,
+      "sha256": "27146f444c2a0ca797c9133fed4947666e47873e322d2ba960c3ff4ae43fdfdf"
+    },
+    {
+      "path": "tools/qualification/test-request-accounting.cjs",
+      "mode": "100644",
+      "blob": "217fe464c3227d1690df7213f89c8f7025143905",
+      "bytes": 31236,
+      "sha256": "d021b0a07de3fd6bcbaae8e2d8006954a01a5f6af0d71f98e299870eb9573514"
+    },
+    {
+      "path": "tools/qualification/test_installer_preview_linux_namespace_probe.py",
+      "mode": "100644",
+      "blob": "764cdc9af4b5479912d02e038bad61667664ee6d",
+      "bytes": 6693,
+      "sha256": "2ef1af1e5aeda033e940dec1254faf0808250bf1bfe79134cc2652ee03839762"
+    },
+    {
+      "path": "tools/qualification/windows_installer_probe.ps1",
+      "mode": "100644",
+      "blob": "3e470fe89704df6791f9b6e7898e19aee7aa59d1",
+      "bytes": 37286,
+      "sha256": "f524430eb2be563c23ee5cfabf06ef26d84665a429eafc76ab09c298d277a0d5"
+    },
+    {
+      "path": "tools/qualification/windows_installer_probe.py",
+      "mode": "100644",
+      "blob": "0eb567270abef42f6c2157bfcb8d479f04956391",
+      "bytes": 6481,
+      "sha256": "a1a7cf7f606c7a7e3e6365d93d6f5da38456cf75d5a90a233fb3167bcfd48635"
+    },
+    {
+      "path": "tools/test_moon.py",
+      "mode": "100644",
+      "blob": "173b079da8fb7cd4735005bc500b33bbee8f1080",
+      "bytes": 890,
+      "sha256": "5e8f34e2571dea351286db9ecf6209bd20555a9c1c5f3bc7c816856759dd15b6"
+    },
+    {
+      "path": "tools/verify_r0017_pages_payload.py",
+      "mode": "100644",
+      "blob": "d5367956166924fe9a59b5aaab8703fd7fabc123",
+      "bytes": 7408,
+      "sha256": "4fe8d0fb3aa9ba7a3ddd71d8965ad8ad576643ebcb1b3edfc148e6e604d51455"
+    },
+    {
+      "path": "tools/verify_v1.py",
+      "mode": "100644",
+      "blob": "e62e6618da26cb825d94636b653604905ef51c2b",
+      "bytes": 8724,
+      "sha256": "48eff560af5cfcbef37e275f7f9cc7d13b101e87c56d68b84ec9d84da8594950"
+    }
+  ]
+}

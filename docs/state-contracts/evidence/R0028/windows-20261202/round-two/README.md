@@ -52,3 +52,15 @@ and four-test GREEN. The latter uses real Git and forced Windows text newlines
 on Linux. It leaves the existing symlink declaration control and dirty-source
 mutations intact. None of these focused controls substitutes for the next actual
 full Windows baseline/candidate comparison.
+
+## Full qualification at c4a18fa5
+
+[The c4 record](hosted-c4/README.md) retains the next complete Windows and Linux
+artifacts and independent readbacks. Under canonical source bytes, full Windows
+reproduces **exactly the original five failures** at f40 and observes candidate
+**PASS_WITH_DECLARED_FAILURES (13)** over all 91. Full Linux observes `(10)` over
+the same 91. Both source scans agree with independently reconstructed immutable
+Git inventories; no earlier failed attempt is replaced by these later results.
+The documentation/evidence publication preserves all 626 tested tool, test and
+workflow blobs. This remains a hosted source-contract result, with the owner
+Windows 11 and acceptance boundaries stated in the parent record.
