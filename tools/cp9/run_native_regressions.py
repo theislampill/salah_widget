@@ -80,6 +80,8 @@ POPULATION_FILE = 'tests/regression-population.json'
 LEDGER_FILE = 'tests/expected-failures.json'
 POPULATION_SCHEMA = 'salah-regression-population/1'
 LEDGER_SCHEMA = 'salah-expected-failures/1'
+SCIENTIFIC_INVENTORY_SCHEMA = 'salah-scientific-inventory/1'
+SCIENTIFIC_EXPECT = ('run', 'skip', 'todo')
 DECLARED = 'PASS_WITH_DECLARED_FAILURES'
 CAUSE_CLASSES = ('harness-gap', 'stale-pin', 'stale-expectation-vs-accepted-contract',
                  'unadopted-contract', 'undetermined')
@@ -503,6 +505,10 @@ def load_population(root):
             errors.append(str(name) + ': case-lines requires a positive declared expectedCases')
         if not isinstance(entry.get('covers', []), list) or not isinstance(entry.get('inputs', []), list):
             errors.append(str(name) + ': covers/inputs must be lists')
+        if 'scientificInventory' in entry and (
+                protocol != 'scientific' or not isinstance(entry['scientificInventory'], str)
+                or entry['scientificInventory'] not in entry.get('inputs', [])):
+            errors.append(str(name) + ': scientificInventory must be a scientific-protocol input path')
     for key in ('modules', 'exclusions'):
         for entry in manifest.get(key, []):
             if not isinstance(entry.get('path'), str) or not entry.get('reason') or (key == 'exclusions' and not entry.get('owner')):
@@ -526,7 +532,7 @@ def population_specs(manifest, out):
     specs = []
     for entry in manifest.get('commands', []):
         options = {key: entry[key] for key in ('env', 'timeout', 'expectedCases', 'resultsDir',
-                                             'rowInventory', 'outOfPopulationCases') if key in entry}
+                                             'rowInventory', 'outOfPopulationCases', 'scientificInventory') if key in entry}
         if 'resultsDir' in options:
             options['resultsDir'] = resolve(options['resultsDir'], out)
         argv = tuple(resolve(arg, out) for arg in entry['argv'])
@@ -1097,6 +1103,7 @@ def parse_extended_output(text, protocol, options):
             issues.append('scientific wrapper stdout disagrees with receipt child exits')
         js_terminal = {'exitCode': rows[1]['exitCode'], 'counts': {}}
         python_terminal = {'exitCode': rows[2]['exitCode'], 'counts': {}}
+        logs, python_cases = {}, None
         for row in rows:
             log_name = row['name'] + '.log'
             try:
@@ -1106,6 +1113,7 @@ def parse_extended_output(text, protocol, options):
                 issues.append('scientific child log unavailable or not valid UTF-8: ' + log_name)
                 continue
             log_sha256 = hashlib.sha256(log_data).hexdigest()
+            logs[row['name']] = log
             sources.append({'name': 'scientific/' + log_name, 'sha256': log_sha256})
             if options.get('invocation') is not None and row.get('logSha256') != log_sha256:
                 issues.append('scientific child log differs from the current receipt: ' + log_name)
@@ -1134,17 +1142,202 @@ def parse_extended_output(text, protocol, options):
             else:
                 python_output = classify_extended(log, 'unittest-cases', {})
                 child_issues += [dict(issue, source='scientific-python') for issue in python_output['evidence']['issues']]
-                sub = python_output['cases']
+                sub = python_cases = python_output['cases']
                 python_terminal['counts'] = python_output['counts']
                 if not python_output['complete']:
                     issues.append('scientific Python log incomplete')
                 if row['exitCode'] != (1 if python_terminal['counts']['failCases'] else 0):
                     issues.append('scientific Python log disagrees with child exit code ' + str(row['exitCode']))
             cases += [dict(case, name=row['name'] + ': ' + case['name']) for case in sub]
+        membership = None
+        if options.get('scientificInventory') is not None:
+            # R0028 (owner decision 2026-12-01): the run is compared with an independent, versioned
+            # inventory of expected tests. A mismatch is an integrity issue with no discharge, so
+            # reconcile_outcomes() withholds completion and no declaration can credit the command.
+            membership = reconcile_scientific_inventory(directory, receipt, rows, logs, python_cases, options)
+            sources += membership.pop('sources')
+            for problem in membership['problems']:
+                issues.append('scientific inventory: ' + problem)
+                child_issues.append(evidence_issue('scientific-inventory-mismatch', problem, kind='integrity',
+                                                   source='scientific-inventory'))
         reason = '; '.join(issues) if issues else 'complete scientific receipt and logs'
         return dict(extended_result('scientific', cases, not issues, reason),
-                    scientificJs=js_terminal, scientificPython=python_terminal, sources=sources, issues=child_issues)
+                    scientificJs=js_terminal, scientificPython=python_terminal, sources=sources, issues=child_issues,
+                    scientificInventory=membership)
     raise ValueError('unknown extended protocol ' + str(protocol))
+
+
+def tap_title(name):
+    """The Node TAP reporter's rendering of a test name (controls, backslashes, hashes)."""
+    controls = str.maketrans(dict(zip('\b\f\t\v', (r'\b', r'\f', r'\t', r'\v'))))
+    return name.translate(controls).replace('\\', '\\\\').replace('#', r'\#')
+
+
+def scientific_js_membership(identities_text, tap_text):
+    """Observed JavaScript membership: the identity reporter's records of the same TAP run."""
+    problems, observed, mirror = [], [], []
+    lines = identities_text.split('\n')
+    if lines and lines[-1] == '':
+        lines.pop()
+    for number, line in enumerate(lines, 1):
+        try:
+            item = strict_json_text(line)
+        except ValueError:
+            problems.append(f'identity record {number} is not a JSON object')
+            continue
+        path = item.get('path') if isinstance(item, dict) else None
+        if (not isinstance(item, dict) or not isinstance(item.get('file'), str) or not item['file']
+                or not isinstance(path, list) or not path or not all(isinstance(part, str) for part in path)
+                or type(item.get('nesting')) is not int or item['nesting'] != len(path) - 1
+                or item.get('status') not in ('pass', 'fail')
+                or any(type(item.get(key)) not in (bool, str) for key in ('skip', 'todo'))):
+            problems.append(f'identity record {number} is malformed')
+            continue
+        status = 'skip' if item['skip'] is not False else 'todo' if item['todo'] is not False else 'run'
+        observed.append({'id': item['file'] + ' :: ' + ' > '.join(path), 'container': item['file'], 'status': status})
+        mirror.append((item['nesting'], tap_title(path[-1]), item['status'] == 'pass'))
+    record = re.compile(r'^( *)(ok|not ok) (\d+)(?: - )?([^\n]*)$')
+    tap = [(len(match[1]) // 4, match[4].partition(' # ')[0], match[2] == 'ok')
+           for match in map(record.fullmatch, tap_text.split('\n')) if match]
+    if mirror != tap:
+        problems.append(f'identity records ({len(mirror)}) disagree with the TAP records of the same run ({len(tap)})')
+    return observed, problems
+
+
+def scientific_python_membership(cases):
+    """Observed Python membership from verbose unittest identities (module.Class.method).
+
+    The verbose reporter prints a subTest only when it fails; a failing subTest
+    line is attributed to its method, never counted as a separate member.
+    """
+    problems, observed, seen = [], [], {}
+    for case in cases or []:
+        match = re.fullmatch(r'([^\s()]+) \(([^\s()]+)\)( [(\[].*)?', case['name'])
+        context = match[2] if match else ''
+        if not match or not context.endswith('.' + match[1]) or context.count('.') < 2:
+            observed.append({'id': '<unrecognised> ' + case['name'], 'container': '', 'status': 'run'})
+            continue
+        status = 'skip' if case['state'] == 'not-executed' else 'run'
+        member = seen.get(context)
+        if member is None:
+            member = seen[context] = {'id': context, 'container': context.rpartition('.')[0], 'status': status}
+            observed.append(member)
+        if match[3]:
+            continue  # A reported subTest belongs to its method.
+        if member.get('reported'):
+            observed.append({'id': context, 'container': member['container'], 'status': status})
+            continue  # The same method reported twice is a duplicated identity.
+        member.update(status=status, reported=True)
+    return [{key: value for key, value in item.items() if key != 'reported'} for item in observed], problems
+
+
+def scientific_inventory_key(side, entry):
+    if side == 'javascript':
+        if (isinstance(entry.get('file'), str) and entry['file'] and isinstance(entry.get('path'), list) and entry['path']
+                and all(isinstance(part, str) for part in entry['path'])):
+            return entry['file'] + ' :: ' + ' > '.join(entry['path'])
+    elif all(isinstance(entry.get(key), str) and entry[key] for key in ('module', 'class', 'method')):
+        return '.'.join((entry['module'], entry['class'], entry['method']))
+    return None
+
+
+def compare_scientific_inventory(inventory, observed, vendor_sha256, capabilities):
+    """Every difference between the inventory and the observed run, each naming the identity."""
+    if not isinstance(inventory, dict) or inventory.get('schema') != SCIENTIFIC_INVENTORY_SCHEMA:
+        return ['inventory schema must be ' + SCIENTIFIC_INVENTORY_SCHEMA]
+    problems = []
+    if inventory.get('vendorTreeSha256') != vendor_sha256:
+        problems.append(f"inventory vendor tree {inventory.get('vendorTreeSha256')} differs from the run's {vendor_sha256}; "
+                        'review and regenerate with tools/cp9/scientific_inventory.py --write')
+    for side in ('javascript', 'python'):
+        entries = inventory.get(side)
+        if not isinstance(entries, list) or not entries:
+            problems.append(side + ': inventory list missing or empty')
+            continue
+        expected = {}
+        for entry in entries:
+            key = scientific_inventory_key(side, entry) if isinstance(entry, dict) else None
+            policy_ok = (key is not None and entry.get('expect') in SCIENTIFIC_EXPECT
+                         and set(entry) <= {'file', 'path', 'module', 'class', 'method', 'expect', 'skipWhen', 'skipReason'}
+                         and (entry.get('skipWhen') is None or (entry['skipWhen'] in CONDITIONS and entry['expect'] == 'run')))
+            if not policy_ok:
+                problems.append(side + ': malformed inventory entry ' + json.dumps(entry, sort_keys=True)[:200])
+            elif key in expected:
+                problems.append(side + ': inventory lists identity twice: ' + key)
+            else:
+                expected[key] = entry
+        counts = {}
+        for item in observed[side]:
+            counts[item['id']] = counts.get(item['id'], 0) + 1
+        problems += [f'{side}: duplicated identity observed {count} times: {key}' for key, count in counts.items() if count > 1]
+        missing = [key for key in expected if key not in counts]
+        extra = [item for item in observed[side] if item['id'] not in expected]
+        problems += [side + ': missing expected test: ' + key for key in missing]
+        problems += [side + ': unexpected extra test: ' + item['id'] for item in extra]
+        for key in missing:
+            container = key.split(' :: ')[0] if side == 'javascript' else key.rpartition('.')[0]
+            problems += [f"{side}: renamed test? {key} -> {item['id']}" for item in extra if item['container'] == container]
+        for item in observed[side]:
+            entry = expected.get(item['id'])
+            if entry is None:
+                continue
+            want = entry['expect']
+            if entry.get('skipWhen') is not None:
+                if not isinstance(capabilities, dict) or type(capabilities.get(entry['skipWhen'])) is not bool:
+                    problems.append(f"{side}: host condition {entry['skipWhen']} unknown for {item['id']}")
+                    continue
+                want = 'skip' if capabilities[entry['skipWhen']] else 'run'
+            if item['status'] != want:
+                problems.append(f"{side}: skip status changed for {item['id']}: expected {want}, observed {item['status']}")
+    return problems
+
+
+def reconcile_scientific_inventory(directory, receipt, rows, logs, python_cases, options):
+    """Observe membership from the actual run and compare it with the maintained inventory."""
+    problems, sources = [], []
+    path = Path(options.get('scientificInventoryPath') or options['scientificInventory'])
+    try:
+        data = path.read_bytes()
+        inventory = strict_json_text(data.decode('utf-8'))
+        sources.append({'name': options['scientificInventory'], 'sha256': hashlib.sha256(data).hexdigest()})
+    except (OSError, UnicodeError, ValueError):
+        inventory = None
+    observed = {'javascript': [], 'python': []}
+    identities_sha256 = rows[1].get('identitiesSha256')
+    try:
+        identities = (directory / 'scientific-js.identities.jsonl').read_bytes()
+    except OSError:
+        identities = None
+    if identities is None or not isinstance(identities_sha256, str):
+        problems.append('scientific-js identity records unavailable')
+    elif hashlib.sha256(identities).hexdigest() != identities_sha256:
+        problems.append('scientific-js identity records differ from the current receipt')
+    elif 'scientific-js' not in logs:
+        problems.append('scientific-js TAP log unavailable for identity reconciliation')
+    else:
+        sources.append({'name': 'scientific/scientific-js.identities.jsonl', 'sha256': identities_sha256})
+        try:
+            observed['javascript'], found = scientific_js_membership(identities.decode('utf-8'), logs['scientific-js'])
+            problems += found
+        except UnicodeError:
+            problems.append('scientific-js identity records are not valid UTF-8')
+    if python_cases is None:
+        problems.append('scientific-python identities unavailable')
+    else:
+        observed['python'], found = scientific_python_membership(python_cases)
+        problems += found
+    vendor = receipt.get('vendorTreeSha256')
+    if not isinstance(vendor, str) or not re.fullmatch(r'[0-9a-f]{64}', vendor):
+        problems.append('scientific receipt lacks the vendor tree digest')
+    if inventory is None:
+        problems.append('scientific inventory unreadable: ' + options['scientificInventory'])
+    else:
+        problems += compare_scientific_inventory(inventory, observed, vendor, options.get('capabilities'))
+    return {'inventory': options['scientificInventory'], 'vendorTreeSha256': vendor,
+            'expected': {side: len(inventory.get(side) or []) if isinstance(inventory, dict) else None
+                         for side in ('javascript', 'python')},
+            'observed': {side: len(observed[side]) for side in observed},
+            'problems': problems, 'sources': sources}
 
 
 def extract_cases(text, output, *, exact_tap_names=True):
@@ -1651,11 +1844,15 @@ def command_env(out, name, options, protocol):
     return environment
 
 
-def execute_command(root, out, spec, timeout, stop_reason=None):
+def execute_command(root, out, spec, timeout, stop_reason=None, capabilities=None):
     name, argv, _, protocol, disposition = spec[:5]
     options = dict(spec[5]) if len(spec) > 5 else {}
     if protocol == 'scientific':
         options['invocation'] = str(uuid.uuid4())
+        if options.get('scientificInventory') is not None:
+            options['scientificInventoryPath'] = str(Path(root) / options['scientificInventory'])
+            options['capabilities'] = (capabilities if capabilities is not None
+                                       else probe_capabilities(out / 'tmp' / ('capabilities-' + name)))
     scoped = scope_requested(options)
     omitted, scope_reason = None, None
     timeout = options.get('timeout', timeout)
@@ -1832,7 +2029,7 @@ def run(root, out, *, selected=None, timeout=180):
     save()
     stop_reason = None
     for spec in plan:
-        row = execute_command(root, out, spec, timeout, stop_reason)
+        row = execute_command(root, out, spec, timeout, stop_reason, capabilities)
         records.append(row)
         try:
             adjudicate(row, out, entries, capabilities)

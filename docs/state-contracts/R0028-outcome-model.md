@@ -168,5 +168,7 @@ The draft adds four commands to the existing population without changing the nat
 scientific product code, fixture thresholds or product bytes. Local focused tests and a replay of retained
 base receipts are distinct from a fresh 91-command run. Hosted/full-product qualification with required
 historical objects, applicable native evidence, and outstanding work-order acceptance remain open.
-Vendor case discovery remains its own denominator. This repair does not claim an independent vendor
-case inventory or resolve the R0025 intended-mutant discriminator documented in R0028 §13.2.
+Vendor case discovery is no longer its own denominator. Following the owner decision of 2026-12-01
+("Yes, build both"), the scientific adapter compares the membership observed in the run with
+`tests/scientific-inventory.json`. A mismatch is a non-dischargeable integrity issue (R0028 §13.2.1).
+This repair does not resolve the R0025 intended-mutant discriminator documented in R0028 §13.2.

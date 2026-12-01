@@ -1500,9 +1500,11 @@
    "covers": [],
    "inputs": [
     "tools/cp9/run_scientific_regressions.py",
-    "vendor/real-sky/tools/build_cp75_viewer.py"
+    "vendor/real-sky/tools/build_cp75_viewer.py",
+    "tests/scientific-inventory.json"
    ],
    "resultsDir": "{receipt}/scientific",
+   "scientificInventory": "tests/scientific-inventory.json",
    "timeout": 900,
    "env": {
     "PYTHONUTF8": "1"
@@ -1621,6 +1623,37 @@
     "tools/cp9/run_native_regressions.py",
     "tools/cp9/run_scientific_regressions.py"
    ],
+   "env": {
+    "PYTHONUTF8": "1",
+    "PYTHONDONTWRITEBYTECODE": "1"
+   }
+  },
+  {
+   "name": "py-test_r0028_scientific_inventory",
+   "argv": [
+    "{python}",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests",
+    "-p",
+    "test_r0028_scientific_inventory.py",
+    "-v"
+   ],
+   "protocol": "unittest-cases",
+   "covers": [
+    "tests/test_r0028_scientific_inventory.py"
+   ],
+   "inputs": [
+    "tests/test_r0028_scientific_inventory.py",
+    "tests/scientific-inventory.json",
+    "tests/regression-population.json",
+    "tools/cp9/run_native_regressions.py",
+    "tools/cp9/run_scientific_regressions.py",
+    "tools/cp9/scientific_inventory.py"
+   ],
+   "timeout": 600,
    "env": {
     "PYTHONUTF8": "1",
     "PYTHONDONTWRITEBYTECODE": "1"
