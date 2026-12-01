@@ -73,3 +73,5 @@ The draft's registry rows are PROPOSED and have not modified `IMPLICIT_STATES.md
 ## Completed diagnostic comparisons
 
 [COMPARISON-RESULTS.md](COMPARISON-RESULTS.md) records TC1–TC4 for main and all seven isolated candidate settings, width sensitivity, unaffected byte controls, full-frame change statistics and ten four-panel PNG comparisons. Every tested setting fails the proposed finite spatial bound; no product repair is selected. Browser and owner acceptance remain pending. This section adds results without changing the historical diagnosis above.
+
+[COLOUR-CONSEQUENCES.md](COLOUR-CONSEQUENCES.md) explains the direction, location and size of each arm’s colour changes. C at the nominal comparison width is the first suggested owner review because it changes fewer pixels; its spatial failure remains explicit, and no treatment is adopted.
