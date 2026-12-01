@@ -281,8 +281,9 @@ observations on an outer timeout as well. A missing human child log must not hid
 
 Partial publication never establishes a completed scientific population or authorizes ledger credit.
 The final oracle check, complete ordered child population, actual child exits and runtime lifecycles
-still have to reconcile. The journal integration is implemented; final integrated replay remains
-pending and is not supplied by this contract.
+still have to reconcile. The journal integration is implemented. The completed source-bound
+replays are recorded in the implementation reports linked below; this contract itself supplies no
+runtime verdict.
 
 Historical receipts may be inspected for compatibility analysis. Tokenless or text-only historical
 data cannot qualify a newly launched scientific command, and a historical unittest transcript cannot
