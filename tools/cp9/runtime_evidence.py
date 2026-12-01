@@ -287,8 +287,12 @@ def prepare_runtime(argv, directory, environment, *, token=None, bound_inputs=No
             descriptor['helpers'].append({'path': str(reporter), 'sha256': reporter_hash})
             env['SALAH_EVIDENCE_NODE_REPORTER'] = str(reporter)
             env['SALAH_EVIDENCE_NODE_REPORTER_SHA256'] = reporter_hash
+            # Node loads custom reporters through import(), including .cjs.
+            # Native drive paths are URL schemes on Windows; # and % are URL
+            # syntax on every host. Keep filesystem identities native in the
+            # descriptor/environment and pass a properly encoded file URL here.
             actual[1:1] = ['--test-reporter=tap', '--test-reporter-destination=stdout',
-                           '--test-reporter=' + str(reporter), '--test-reporter-destination=stdout']
+                           '--test-reporter=' + reporter.as_uri(), '--test-reporter-destination=stdout']
     else:
         adapter = load_python_adapter(helper, sha256(data))
         actual = adapter.instrumented_python_argv(list(argv), helper_path=helper)

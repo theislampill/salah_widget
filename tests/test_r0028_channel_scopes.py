@@ -113,7 +113,7 @@ sibling.once('message',()=>{
         self.assertIn('--test-reporter=tap', actual)
         self.assertEqual(actual.count('--test-reporter-destination=stdout'), 2)
         reporter = descriptor['helpers'][1]
-        self.assertIn('--test-reporter=' + reporter['path'], actual)
+        self.assertIn('--test-reporter=' + Path(reporter['path']).as_uri(), actual)
         self.assertEqual(env['SALAH_EVIDENCE_NODE_REPORTER'], reporter['path'])
         self.assertEqual(env['SALAH_EVIDENCE_NODE_REPORTER_SHA256'], reporter['sha256'])
         self.assertEqual(Path(reporter['path']).read_bytes(),
@@ -133,7 +133,7 @@ sibling.once('message',()=>{
         script = self.root / 'literal.test.cjs'
         script.write_text("require('node:test')('literal test',()=>{});\n", encoding='utf-8')
         actual, env, descriptor = runtime.prepare_runtime(
-            ['node', '--test', str(script)], self.root / 'channel', os.environ,
+            ['node', '--test', str(script)], self.root / 'channel with spaces # ü', os.environ,
             node_test_reporter=True)
         result = subprocess.run(actual, env=env, capture_output=True, timeout=10)
         self.assertEqual(result.returncode, 0, result.stderr.decode())

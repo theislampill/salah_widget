@@ -6,6 +6,7 @@ import os
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 TOOLS = ROOT / 'tools/cp9'
@@ -67,7 +68,9 @@ class MutationAssertionSiteTests(unittest.TestCase):
         if product is not None:
             product_path, content = product
             product_path = directory / product_path
-            product_path.write_text(content, encoding='utf-8')
+            # Native prerequisite pins bind exact bytes; text-mode newline
+            # translation must not alter unrelated scripts in the specimen.
+            product_path.write_bytes(content.encode('utf-8'))
             inputs.append(product_path)
             argv.append(str(product_path))
         environment = dict(os.environ)
@@ -112,7 +115,7 @@ if(input.expected!==null&&result.detected!==input.expected)process.exitCode=1;
         directory = self.root / str(self.serial)
         directory.mkdir()
         product = directory / 'fixture-throws-in-capture.html'
-        product.write_text(source, encoding='utf-8')
+        product.write_bytes(source.encode('utf-8'))
         fixture = ROOT / 'tests/r0021-reveal.cjs'
         inputs = [fixture, HELPER, TOOLS / 'assertion_site_inventory.cjs', product]
         bound = {str(item.resolve()): runtime_evidence.sha256(item.read_bytes()) for item in inputs}
@@ -129,8 +132,44 @@ if(input.expected!==null&&result.detected!==input.expected)process.exitCode=1;
         (directory / 'observation.json').write_text(json.dumps(observation, indent=2) + '\n')
         return observation, directory
 
+    def test_product_copies_preserve_bytes_under_windows_text_newlines(self):
+        source_bytes = (ROOT / 'index.html').read_bytes()
+        source = source_bytes.decode('utf-8')
+        original_write_text = Path.write_text
+
+        def windows_text_write(path, data, encoding=None, errors=None, newline=None):
+            # Exercise Windows' text-write boundary on every host; native source
+            # admission and both real child observers remain unmodified.
+            if path.suffix == '.html' and newline is None:
+                newline = '\r\n'
+            return original_write_text(path, data, encoding=encoding, errors=errors, newline=newline)
+
+        with patch.object(Path, 'write_text', windows_text_write):
+            probe = self.root / 'newline-probe.html'
+            probe.write_text('probe\n', encoding='utf-8')
+            self.assertEqual(probe.read_bytes(), b'probe\r\n')
+            with self.subTest(route='assertion-suite'):
+                observed, directory = self.observe(ROOT / 'tests/r0021-reveal.cjs',
+                                                   product=('unchanged.html', source))
+                self.assertEqual(runtime_evidence.sha256((directory / 'unchanged.html').read_bytes()),
+                                 runtime_evidence.sha256(source_bytes))
+                self.assertTrue(observed['runtimeComplete'], observed)
+                self.assertTrue(observed['assertions']['complete'], observed)
+                self.assertEqual(observed['assertions']['summary']['pass'], 19)
+                self.assertEqual(observed['assertions']['summary']['fail'], 0)
+            with self.subTest(route='isolated-control'):
+                before = 'return {utcMs:simNow(),lat,lon,heightM:'
+                self.assertEqual(source.count(before), 1)
+                controlled = source.replace(before, 'if((window.__r0028Captures=(window.__r0028Captures||0)+1)>=2) throw new RangeError("controlled fixture abort");' + before)
+                observed, directory = self.observe_control(controlled)
+                self.assertEqual(runtime_evidence.sha256((directory / 'fixture-throws-in-capture.html').read_bytes()),
+                                 runtime_evidence.sha256(controlled.encode('utf-8')))
+                verdict, _ = self.decide(observed, {'intended': STAR_CASE, 'assertion': 'star.capture-anchor-new',
+                                                  'members': ['once']}, control='fixture-throws-in-capture')
+                self.assertTrue(verdict['control']['passed'], verdict)
+
     def test_real_mask_fault_cannot_credit_the_moon_ready_comparison(self):
-        source = (ROOT / 'index.html').read_text()
+        source = (ROOT / 'index.html').read_bytes().decode('utf-8')
         before = 'if(mask) mask.classList.toggle("mask-on",ready && _skyMoonPresence>0);'
         self.assertEqual(source.count(before), 1)
         source = source.replace(before, 'if(mask) mask.classList.toggle("mask-on",_skyMoonPresence>0);')
@@ -170,7 +209,7 @@ if(input.expected!==null&&result.detected!==input.expected)process.exitCode=1;
         self.assertEqual(child.returncode, 0, child.stdout + child.stderr)
 
     def test_real_stale_pending_fault_cannot_credit_the_commit_comparison(self):
-        source = (ROOT / 'index.html').read_text()
+        source = (ROOT / 'index.html').read_bytes().decode('utf-8')
         before = 'function commitSkyScene(A){'
         self.assertEqual(source.count(before), 1)
         source = source.replace(before, before + '\n  if ( A.moonObservation && A.moonObservation.fresh !== true && _skySceneKey !== null && _starProjectionKey === _skySceneKey ) $(".c").classList.remove("sky-pending");')
@@ -182,7 +221,7 @@ if(input.expected!==null&&result.detected!==input.expected)process.exitCode=1;
         self.assertEqual(sites['reveal.stale-geometry-keeps-pending']['outcomes'][0]['state'], 'fail')
 
     def test_real_projection_failure_retains_a_later_uncaught_exception(self):
-        source = (ROOT / 'index.html').read_text()
+        source = (ROOT / 'index.html').read_bytes().decode('utf-8')
         before = 'if(ADVANCING || !_starsProjected || _starProjectionKey!==skySceneIdentity()) projectStars(simDate());'
         self.assertEqual(source.count(before), 1)
         source = source.replace(before, 'if(ADVANCING || !_starsProjected) projectStars(simDate());')
@@ -238,7 +277,7 @@ if(input.expected!==null&&result.detected!==input.expected)process.exitCode=1;
             self.assertFalse(observed['assertions']['complete'])
 
     def test_extra_runtime_event_does_not_pass_a_negative_harness_control(self):
-        source = (ROOT / 'index.html').read_text()
+        source = (ROOT / 'index.html').read_bytes().decode('utf-8')
         before = 'return {utcMs:simNow(),lat,lon,heightM:'
         self.assertEqual(source.count(before), 1)
         source = source.replace(before, 'if((window.__r0028Captures=(window.__r0028Captures||0)+1)>=2) throw new RangeError("controlled fixture abort");' + before)
