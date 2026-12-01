@@ -46,6 +46,9 @@ function setup(){
   // startup controls exercise their real shared owners separately.
   weatherDecision:()=>({record:null,renderCode:0}),wxDrivers:()=>({heat:0}),wxClass:()=>"clear",isMotionReduced:()=>false,
   nativeSolarPresentation:()=>({}),paintSolarPresentation(){},paintLunarOptic(){},
+  // Immediate weather sinks are outside this Moon handoff fixture. Keep their
+  // stage callback executable without replacing the real cloud receipt owner.
+  publishWeatherFacts(){},runRenderStage(_name,fn){fn();return true;},
   buildSceneOnce(){},startWeather(){},enableSettingsAffordance(){},
   openSettings(){},startRenderLoop(){}
  });
