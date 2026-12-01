@@ -1,0 +1,31 @@
+{
+  "schema": "r002f-retrospective-development-log-binding/1",
+  "recordedAt": "2026-12-01T10:34:17.586979+00:00",
+  "executionTimeSourceBinding": false,
+  "exactExecutionSourceHashes": null,
+  "executionCommandRecorded": false,
+  "sourceRecovery": {
+    "kind": "post-hoc exact source reconstruction, not execution-time binding",
+    "savedNativeSnapshot": "cloud-before-displayed-velocity.html",
+    "savedNativeSha256": "e42fe63efc903bdd1dae24452a22f5791c0baa0d488aae45bc435a777adb728a",
+    "identityPatch": "cloud-presentation-identity.proposed.patch",
+    "identityPatchSha256": "486435d1d8f05d90fdefb87df1ccb5babbc7698f79809ebb843f3b9f5ec9bcd7",
+    "proposalMetadata": "cloud-presentation-identity.proposed.json",
+    "proposalMetadataSha256": "c4d620f5b13f25f79063918b31f6b5d6e9644c8ed1293187f7d1bcc58fb9ab4c",
+    "nativeBeforeIdentitySha256": "a4f59c516b62fa8e3e106c6f500afddc2e2fdbf25c4d03cef0816cdcb2a071f1",
+    "nativeAfterIdentitySha256": "e42fe63efc903bdd1dae24452a22f5791c0baa0d488aae45bc435a777adb728a",
+    "method": "Reverse only the native-source section of the saved unified patch against the saved post-identity/pre-velocity native snapshot; every hunk context and both proposal native hashes match exactly. No source was executed or changed."
+  },
+  "testBindingLimit": "No exact source snapshot or execution-time hash of the identity-stage test was retained. The proposal test hash is only proposed content; it must not be presented as the executed test. Before the RED run, the property admission assertions were moved before the new identity-helper assertion so old source failed behaviorally; later null-scene and displayed-velocity cases changed this file further.",
+  "evidenceUse": "Historical development log with explicitly incomplete execution binding. Current correctness uses cloud-owned-49-final.sources.json and the final registered gate, not a promoted proposal.",
+  "currentSourceBoundQualification": "cloud-owned-49-final.sources.json",
+  "log": "cloud-presentation-identity-red.tap",
+  "logSha256": "8739ce607433f7c7c521f121ac035d53441e93a1be9dec2a7d6f701394265a43",
+  "observedResult": {
+    "tests": 1,
+    "passed": 0,
+    "failed": 1,
+    "kind": "behavioral RED"
+  },
+  "observedFailure": "presentation compatibility: generation rejects a held old sample; actual true, expected false. This log contains one healthy property failure and no executed mutation-control failure."
+}

@@ -1,0 +1,78 @@
+{
+  "schema": "r002f-applied-fixture-adapters/1",
+  "status": "APPLIED_FOCUSED_PASS_FULL_REGISTERED_REPEAT_PENDING",
+  "baseCommit": "1ca9cc10358a4545bb4f4be401ff5ec913d98544",
+  "files": [
+    {
+      "path": "tests/weather-no-timetable-handoff.test.cjs",
+      "baseSha256": "a4cdb43028df21fc6df36bb1bbe887bfb2bb8c0519635a688310c6790ebe835d",
+      "currentSha256": "3ace309151acc8b93811c9f6f933d90bcc8280e34afa98f84f7ed71023e120b1",
+      "removedOriginalAssertionBearingLines": [
+        " actual.cov.forEach((v,i)=>assert(Math.abs(v-expected[i])<1e-12,'one ordinary healthy easing step at layer '+i));",
+        " after.cov.forEach((v,i)=>assert(Math.abs(v-(state==='wet'?before.cov[i]:before.cov[i]*.92))<1e-12,'ordinary same-record replacement keeps one easing step'));"
+      ],
+      "verification": {
+        "command": [
+          "node",
+          "--test",
+          "--test-reporter=tap",
+          "tests/weather-no-timetable-handoff.test.cjs"
+        ],
+        "exitCode": 0,
+        "counts": {
+          "tests": 49,
+          "pass": 49,
+          "fail": 0
+        },
+        "sourceUnchanged": true,
+        "seconds": 6.944515338000201,
+        "log": "handoff-adapter-current.tap",
+        "logSha256": "970aab2940a787dc821b49f2021c2f701b453207571c98eb312b3f1fbb9b9cea",
+        "sourceReceipt": "handoff-adapter-current.sources.json",
+        "sourceReceiptSha256": "6822e6423a6115ce3a18a3bbf52a2a7c77b3789a643377f012f9e3d55e17d1de"
+      },
+      "byteExactPreservedBlocks": [
+        "generation/coordinates/scene/mode block",
+        "all consumer mutants and pending solar decode cases from mutation-oracle marker to end"
+      ],
+      "factualAssertionChanges": "None; two superseded .08 visual recurrence statements replaced by real elapsed-time samples; original weather-only immediate-zero rows explicitly M0 and full-motion companions added."
+    },
+    {
+      "path": "moon/tests/r0041-phase-disc.test.cjs",
+      "baseSha256": "21a8c561e30c006646e4b154a00cb96e08f241ed1235fc9c9a811fd1330e8230",
+      "currentSha256": "759a577534101919b86a12bcf84203d6eaee8971313cd986f25557a63c9dbd23",
+      "removedOriginalAssertionBearingLines": [
+        "  const b=boot(options),n=nativePause(b);n.setVis();assert.deepEqual(n.log,['start'],'boot: nothing resumed, the Moon is not touched');",
+        " const b=boot(),n=nativePause(b,{requestThrows:true});n.setVis();assert.deepEqual(n.log,['start']);",
+        " assert.match(setVisText,/if\\(on\\) start\\(\\); else stop\\(\\);\\n    if\\(resumed\\)\\{ try\\{ window\\.SalahMoonRuntime\\?\\.request\\(\\); updateSkySurface\\(\\); \\}catch\\(e\\)\\{ recordRenderFault\\(\"moon-resume\",e\\); \\}finally\\{runRenderStage\\(\"weather-facts\",\\(\\)=>publishWeatherFacts\\(\"resume-final\"\\)\\);\\} \\} \\}/);",
+        " assert.match(setVisText,/resumed=on&&!!cEl&&cEl\\.classList\\.contains\\(\"paused\"\\)/);"
+      ],
+      "verification": {
+        "command": [
+          "node",
+          "--test",
+          "--test-reporter=tap",
+          "--test-name-pattern=R41-G8",
+          "moon/tests/r0041-phase-disc.test.cjs"
+        ],
+        "exitCode": 0,
+        "counts": {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0
+        },
+        "sourceUnchanged": true,
+        "seconds": 17.28936064300069,
+        "log": "g8-adapter-current.tap",
+        "logSha256": "69895499616790f0090426b2ccb8d28008aae7a4d99e46705666aedf6615ad0f",
+        "sourceReceipt": "g8-adapter-current.sources.json",
+        "sourceReceiptSha256": "7bf558fca73771bc0579d9b57b59d1e403d12960fe011afcb4f16274b3ac83ca"
+      },
+      "removedLineClassification": [
+        "First two lines differ only because the fixture call is awaited; their existing assert statements are unchanged.",
+        "Last two lines are obsolete source-shape regexes; new exact guarded-request and ordered-restoration checks replace them."
+      ],
+      "factualAssertionChanges": "None; every original dynamic Moon/order/fault/frame assertion retained, plus actual geometry UTC and final gate-release checks."
+    }
+  ]
+}

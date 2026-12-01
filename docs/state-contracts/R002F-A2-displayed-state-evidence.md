@@ -1,6 +1,6 @@
 # R002F-A2: displayed-state evidence and assertion inventory
 
-Status: implementation candidate, 2026-12-01. The first complete frozen-input regression run executed all 87 registered commands and returned **FAIL**. Its findings and subsequent repairs are recorded below; the repeated full-source qualification, generated-output and final cost receipts are pending. This report does not grant browser, physical-fidelity, experiential-fidelity, merge or deployment qualification. Refs #96.
+Status: implementation `0e82ae15782f3782af7ac340b1e49855e1075473`, 2026-12-01. The corrected-source build, V1 checks, registration census, generated two-scope regression and isolated Node cost observations are recorded below. The complete registered run is bound to that clean implementation commit; its terminal verdict is **PASS_WITH_DECLARED_FAILURES (10)**, with **87/87 commands** and source stability **true**. The first complete FAIL and the later pre-correction `PASS_WITH_DECLARED_FAILURES (10)` remain separate development evidence. This report does not grant browser, physical-fidelity, experiential-fidelity, merge or deployment qualification. Refs #96.
 
 The implementation contract is [one committed display state](R002F-A2-displayed-state-design.md). This report records the tests, their observation boundaries, the rejected candidate's behavioral failures, and every intentional change to an existing assertion in this delta. Historical and intermediate results below are observations of the identified inputs; they are not a final verdict on later source changes.
 
@@ -10,14 +10,19 @@ The implementation contract is [one committed display state](R002F-A2-displayed-
 | --- | --- |
 | Rejected easing candidate | `0b0f8f737dc38986c41a6eb2ae9af095737f5934` |
 | Initial fallback base, including prerequisite weather facts | `2c2c611eeabada611fff8c6224bbec6633d97238` |
-| Incorporated preferred dependency | `1ca9cc10358a4545bb4f4be401ff5ec913d98544`, direct child of the fallback base; easing remains the candidate overlay |
+| Incorporated preferred dependency | `1ca9cc10358a4545bb4f4be401ff5ec913d98544`, direct child of the fallback base and direct parent of the implementation commit |
 | Implementation branch | `pro/r002f-a2-easing-20261201` |
 | Historical main used for unchanged scientific/painter output | `004339e4741a4478c49dc963489f4ad50f3cf20d` |
-| Final candidate commit/tree and generated entry hash | **PENDING final build and retained qualification receipts** |
+| Tested implementation commit | `0e82ae15782f3782af7ac340b1e49855e1075473`; clean working tree at runner launch |
+| Tested implementation tree | `41174ef57974cf46a93a6df3a084a52fc1c027d2` |
+| Generated entry / inventory | `08b17994893fd586125fbc83eed650c6236cdedaece108841efc3bbf79c17b07` / `1d57ba5e69c6b01a64e862d350e683e1a8cba9b2fee53afd28284b1ce6cc0ac9` |
+| Evidence-only delivery | Subsequent report/receipt changes are separate from the tested implementation; see section 10 |
 
-The preferred weather-facts branch was absent at intake, so implementation started from the commissioned fallback `2c2c611e`. A later remote check found `claude/r002f-a2-weather-facts-20261201` at `1ca9cc10358a4545bb4f4be401ff5ec913d98544`, containing the small no-profile fallback follow-up described by the owner. That dependency is now incorporated exactly. Its inherited no-profile weather-publication tests and source admissions are dependency changes, not easing assertion changes. The full native DOM comparison now identifies `1ca9cc10` explicitly; its twelve rows were verified identical to the earlier `2c2c611e` rows, and the checked-in factual-state fixture is rebased to the preferred dependency. The final frozen-input rerun remains separate.
+The preferred weather-facts branch was absent at intake, so implementation started from the commissioned fallback `2c2c611e`. A later remote check found `claude/r002f-a2-weather-facts-20261201` at `1ca9cc10358a4545bb4f4be401ff5ec913d98544`, containing the small no-profile fallback follow-up described by the owner. That dependency is now incorporated exactly. Its inherited no-profile weather-publication tests and source admissions are dependency changes, not easing assertion changes. The full native DOM comparison now identifies `1ca9cc10` explicitly; its twelve rows were verified identical to the earlier `2c2c611e` rows, and the checked-in factual-state fixture is rebased to the preferred dependency. The complete corrected-source run is attributed to the implementation commit above, rather than to the prerequisite plus a mutable overlay.
 
 The unavailable whole-scene refactor is not a prerequisite. The preview and refined numerical producers remain separate. Their presentation state is shared through [`NativeDisplayedSky`](../../real-sky/native-displayed-state.mjs): actual committed gas/exposure, conservative gas origin time, flat transition endpoints, the stellar publication watermark, and the cloud/Sun-mask pair actually published. A new numerical result or a change of presenter cannot invent a new outgoing image.
+
+Unresolved registered starlight follows the latest accepted refined producer and its ordinary numerical age policy. It is not resampled at the independently fresh direct-star UTC. A fresh bright-preview return can temporarily omit diffuse, followed by the same latest or a newer refined diffuse sample. Latest-request, lifecycle and display-revision fences prevent an older refined diffuse producer from replacing one already superseded. Outgoing diffuse is never blended or selected as a transition source.
 
 The native cloud owner in [`src/native/index.html`](../../src/native/index.html) has a separate, fixed-size fourteen-scalar record. Its painter emits an immutable sample with scene, intention revision and paint serial. The sample travels with captured cloud bytes and their decoded mask. Once composed presentation is active, successful final publication acknowledges the sample as displayed. A hidden native paint is a producer candidate; a held old pair acknowledges its own values and cannot consume a newer candidate's progress. There is one pending progress slot. Eligible replacement advances through three seconds of acknowledged presentation progress; preparation delay pauses that progress. Withdrawal retains its independent absolute five-second grace plus three-second bound, and the pair's shorter deadline can replace it with clear presentation.
 
@@ -36,6 +41,7 @@ The [native host hooks](../../real-sky/native-host-hooks.js) carry these present
 | [Native cloud presentation](../../tests/r002f-cloud-presentation.test.cjs) | Actual fetch/admission, native loop, scalar owner, painter commands and motion integrator | Contained provider and clock; canvas command recorder. A completed native paint alone does not prove composed publication. |
 | [Native cloud publication](../../tests/r002f-cloud-publication.test.cjs) | Actual native scalar owner joined to both actual sky publishers and their publication acknowledgment | Controlled cloud alpha encodes scalar identity; DOM/decode/worker transport. This proves the owner-to-publisher relationship, not cloud aesthetics. |
 | [Display worker](../../tests/real-sky/native-display-worker.test.mjs) | Actual `worker_threads`, client/protocol, full pinned catalogue and numerical operators | Browser worker scheduling and rendering are excluded. |
+| [Generated scope regression](../../tests/r002f-generated-clear-scope.test.cjs) | Actual shipped composition/owner modules in two independent generated scopes, a shared owner, and actual generated failure handlers in both creator directions | Native authority ports and final visibility sinks are controlled; no browser pixels, requalification of native authority internals or timing claim. |
 | [Scientific parity](../../tests/r002f-steady-parity.test.cjs) | Actual numerical preview, `NativeSkyEngine`, pinned catalogue/diffuse assets and authored publishers | Controlled DOM/canvas/decode. Rasters are numerical byte arrays, not browser screenshots. |
 | [Native parity](../../tests/r002f-native-steady.test.cjs) | Actual admitted native script, painter commands, motion, DOM and factual state | Contained weather and canvas command recorder; no rasterization/GPU claim. |
 | [Native restoration](../../tests/r002f-resume-celestial.test.cjs) and [preview restoration](../../tests/r002f-preview-resume.test.cjs) | Actual restoration handlers, native geometry operators, or actual numerical preview and bright catalogue, as specified below | Controlled event dispatch and transport; observations are before the restoring task returns, not before that task runs. |
@@ -115,7 +121,7 @@ Read-only review found that successful Moon detail could consume the remaining p
 
 The correction checks the exact candidate pair after fallible foreground/Moon preparation, before writing either visible surface, and again at shared commit. If permission has expired or been revoked, the same opportunity must publish zero clouds with the clear Sun mask. The tests preserve current numerical-job and current factual-weather controls and inspect every framebuffer upload; a diagnostic-only rejection is insufficient. Coordinator tests independently reject a pair selected at 4999 ms when commit occurs at 5000 ms, and the equivalent M0 receipt change, then admit the matched clear successor.
 
-Other actual-host defects exposed during integration were failure retention bypassing pair permission, synchronous refined detail rejection bypassing that failure path, and refined retirement deleting a current preview's CSS Sun mask. Preserved or added assertions exercise worker/detail failures before and after the original five-second pair cap, exact current-preview ownership through retry/disposal/replacement, and pending successor decode in both motion modes. The post-boundary construction/composition/withdrawal run passed **93/93**: 41 construction, 20 composition and 32 withdrawal cases, with ten recorded source/input hashes unchanged during its 10.37-second run. This includes the four final-write cases and both M0 ready-resource rejoins. It predates the final Moon wiring and coordinator failure repair; the registered frozen-source gate remains pending.
+Other actual-host defects exposed during integration were failure retention bypassing pair permission, synchronous refined detail rejection bypassing that failure path, and refined retirement deleting a current preview's CSS Sun mask. Preserved or added assertions exercise worker/detail failures before and after the original five-second pair cap, exact current-preview ownership through retry/disposal/replacement, and pending successor decode in both motion modes. The post-boundary construction/composition/withdrawal run passed **93/93**: 41 construction, 20 composition and 32 withdrawal cases, with ten recorded source/input hashes unchanged during its 10.37-second run. This includes the four final-write cases and both M0 ready-resource rejoins. It predates the final Moon wiring and coordinator failure repair; the complete implementation-run result is separately recorded in section 9.
 
 ### Delayed work and restoration
 
@@ -137,9 +143,9 @@ The [independent source-association review](evidence/r002f-a2-displayed-state/re
 
 A later independent actual-coordinator/client probe found a supported transition failure: at fixed UTC, either worker startup unavailability or a preparation error left old gas displayed for 24 hours while a complete current changed-weather target existed. Only one request was made; the unchanged weight/optical-UTC/floor key prevented retry. The accepted-time gas cap correctly stayed infinite at a fixed clock, so it could not repair transition liveness. Unchanged-weather fixed-clock controls remained valid; normal-clock unavailability selected the current target at the original 30-second cap. The [frozen counterexample](evidence/r002f-a2-displayed-state/development/display-worker-failure-red-metadata.json) retains the pre-correction source identities and distinguishes this development RED from the rejected historical head.
 
-The corrected coordinator, SHA-256 `d8918702b8036004f592acc4346bac66b8c9e6b9f4f3509a532578506f53a84c`, records a revision/epoch-fenced preparation failure, clears settled pending state and sends one publication notification. A failed revision makes no further preparation attempts. Its already-complete current producer may be offered directly only when the producer's actual stellar UTC is at least the shared floor. It uses real target gas/stars/origin and weight 1; only a successful final commit ends the outstanding ease. Gas-age, actual stellar and cloud-pair admission remain unchanged. A new producer gets a new bounded attempt; late old-revision failure cannot degrade it. No retry loop, synchronous full-catalogue fallback or old-star relabeling is introduced.
+The preparation-failure repair was first reviewed at coordinator SHA-256 `d8918702b8036004f592acc4346bac66b8c9e6b9f4f3509a532578506f53a84c`. That policy remains in the implementation coordinator, SHA-256 `af3dbb4f15284c9c023e1d36d656a71c6a373b3831fa5606960e53b953aa8648`, which records a revision/epoch-fenced preparation failure, clears settled pending state and sends one publication notification. A failed revision makes no further preparation attempts. Its already-complete current producer may be offered directly only when the producer's actual stellar UTC is at least the shared floor. It uses real target gas/stars/origin and weight 1; only a successful final commit ends the outstanding ease. Gas-age, actual stellar and cloud-pair admission remain unchanged. A new producer gets a new bounded attempt; late old-revision failure cannot degrade it. No retry loop, synchronous full-catalogue fallback or old-star relabeling is introduced.
 
-Five additive owner cases cover fixed-clock unavailable/error, rejection below the stellar floor and later fresh recovery, old-revision isolation, and a killed `failPreparation` no-op mutant. The two fixed-clock cases were behavioral RED before repair. The maintainer reported these five passing within the 26-case owner population; independent review checked the source policy without rerunning that suite. The [source-bound resolution note](evidence/r002f-a2-displayed-state/review/display-worker-failure-resolution-review.md) records this distinction. Final gate receipt binding remains pending.
+Five additive owner cases cover fixed-clock unavailable/error, rejection below the stellar floor and later fresh recovery, old-revision isolation, and a killed `failPreparation` no-op mutant. The two fixed-clock cases were behavioral RED before repair. The maintainer reported these five passing within the 26-case owner population; independent review checked the source policy without rerunning that suite. The [source-bound resolution note](evidence/r002f-a2-displayed-state/review/display-worker-failure-resolution-review.md) records this distinction. The complete implementation-run attribution appears in section 9; the earlier review retains its own source and execution boundary.
 
 ### Clear resources across independent generated bundles
 
@@ -147,7 +153,7 @@ The generated product has independent preview and refined module scopes. Their b
 
 The correction gives this no-decode resource a value contract: the exact built-in clear gradient and `image === null`. Pair admission still checks native visual-sample permission first; a fresh pair still needs a current factual receipt. Nonclear masks retain their original receipt and age fences. Shared commit, preview statistics and decoded-cache acknowledgment use the same predicate. No weather authority, deadline, scalar interpolation or celestial calculation changes.
 
-The committed `tests/r002f-generated-clear-scope.test.cjs` evaluates actual shipped module bytes in two independent scopes, proves that the installers share one owner, and exercises the actual generated failure handlers in both creator directions. The identical final instrument produced **eight intended behavioral failures and two passing nonclear controls** before correction. Rebuilt-source execution and its two regression-mutant tests are recorded in the final receipt. Each mutant first requires healthy M0/deadline controls, then restores strict local identity and must fail the retention assertion, rather than setup. These tests control native authority ports and terminal visibility sinks; they prove publication decisions, not browser pixels.
+The committed `tests/r002f-generated-clear-scope.test.cjs` evaluates actual shipped module bytes in two independent scopes, proves that the installers share one owner, and exercises the actual generated failure handlers in both creator directions. The identical final instrument produced **eight intended behavioral failures and two passing nonclear controls** before correction. The rebuilt-source run recorded **12/12 PASS**, including both regression-mutant tests, with seven recorded inputs unchanged. Its [receipt](evidence/r002f-a2-displayed-state/qualification/generated-clear-scope/receipt.json) has raw SHA-256 `c829ab7ea061e9fd10f8f66cf323de997e1bdf46a81b6c59795d83374f501eb8`; the [TAP](evidence/r002f-a2-displayed-state/qualification/generated-clear-scope/current.tap) is `9882baaffd60f1ad3a151e2ae29115fa59cf327a30eb7778eeea306e4b12dae8`. The final instrument SHA-256 is identical before and after correction: `ba6e2e0efdf10f5d2ea8124e19188b1439d6380193eab3721a701abef8af4b61`. The [stronger RED receipt](evidence/r002f-a2-displayed-state/development/generated-clear-scope/final-instrument-red-receipt.json) ran ten selected cases, with eight behavioral failures, two controls passing and no setup failure; only the two identity-mutant tests were filtered while the semantic helper was absent. Each mutant first requires healthy M0/deadline controls, then restores strict local identity and must fail the retention assertion, rather than setup. These tests control native authority ports and terminal visibility sinks; they prove publication decisions, not browser pixels.
 
 Four existing source-sliced fixtures add only the actual helper import/binding: `r0041-preview-clear.test.cjs`, `native-preview-host.test.mjs`, `native-preview-lifecycle.test.mjs` and `native-weather-withdrawal.test.mjs`. Their assertions are unchanged. The new file is explicitly registered. This counterexample concerns the replacement implementation’s pre-correction build, not the historical rejected commit.
 
@@ -155,11 +161,11 @@ Four existing source-sliced fixtures add only the actual helper import/binding: 
 
 | Comparison | Population and oracle | Observed intermediate result and limit |
 | --- | --- | --- |
-| Scientific published sky | Four times of day × clear/overcast/wet × preview/refined = 24 cells. Actual catalogue, diffuse asset, atmosphere and authored publisher. [Main fixture](../../tests/fixtures/r002f-steady-main.json) pins `004339e4741a4478c49dc963489f4ad50f3cf20d`. | All published-raster history hashes, final rasters, fixture DOM hashes and publication counts equal the oracle; six publications per cell. The later final source still requires the registered rerun. |
+| Scientific published sky | Four times of day × clear/overcast/wet × preview/refined = 24 cells. Actual catalogue, diffuse asset, atmosphere and authored publisher. [Main fixture](../../tests/fixtures/r002f-steady-main.json) pins `004339e4741a4478c49dc963489f4ad50f3cf20d`. | All published-raster history hashes, final rasters, fixture DOM hashes and publication counts equal the oracle; six publications per cell. Complete corrected-source qualification is separately attributed in section 9. |
 | Native painter and motion | Twelve time/weather cells, 151 actual frames each, 1812 total. [Main native fixture](../../tests/fixtures/r002f-native-steady-main.json) pins the same main commit. | Painter command histories and final scalar/motion state are exact. Commands are not browser pixels. |
-| Full native DOM and factual state | The same twelve × 151 frame matrix. The [weather-facts fixture](../../tests/fixtures/r002f-native-steady-weather-facts.json) pins preferred dependency `1ca9cc10358a4545bb4f4be401ff5ec913d98544`. | All twelve full native DOM/state/painter rows were verified equal to the preferred dependency, and that dependency's rows equal the earlier `2c2c611e` reference. Fixture rebasing changes attribution, not expected row data. Global native DOM is **not** claimed identical to historical main: prerequisite weather-facts diagnostics and ports intentionally differ. Final frozen-input gate remains pending. |
+| Full native DOM and factual state | The same twelve × 151 frame matrix. The [weather-facts fixture](../../tests/fixtures/r002f-native-steady-weather-facts.json) pins preferred dependency `1ca9cc10358a4545bb4f4be401ff5ec913d98544`. | All twelve full native DOM/state/painter rows were verified equal to the preferred dependency, and that dependency's rows equal the earlier `2c2c611e` reference. Fixture rebasing changes attribution, not expected row data. Global native DOM is **not** claimed identical to historical main: prerequisite weather-facts diagnostics and ports intentionally differ. Complete corrected-source qualification is separately attributed in section 9. |
 | Cloud drift | 100 cases × 60 steps through the actual painter and integrator | All 96 admitted-weather trajectories are exact; two full-motion withdrawal trajectories intentionally retain displayed velocity; two reduced-motion trajectories retain inert velocity metadata with zero phase. All 100 life/wander trajectories are exact. See the explicit assertion changes below. |
-| Unchanged renewal and factual withdrawal | Host renewals, actual-provider cloud renewal, weather renewal/withdrawal suites | Exact gas/scalars, no restarted ease, unchanged population/integration, immediate factual/particle/header withdrawal, bounded visual withdrawal. Final registered rerun pending. |
+| Unchanged renewal and factual withdrawal | Host renewals, actual-provider cloud renewal, weather renewal/withdrawal suites | Exact gas/scalars, no restarted ease, unchanged population/integration, immediate factual/particle/header withdrawal, bounded visual withdrawal. The complete implementation-run result is recorded in section 9. |
 
 The intermediate scientific receipt SHA-256 is `5f82d269c1adb0f0c22c0e3d8777c0613acb1ff59e94198ec95d8e7a5d6ac353`; the native receipt SHA-256 is `82510699f9af82c7d307b15f92ff4ea39ece77c63c2e78b3db53d9db5ae7b7ca`. Both were independently compared to their checked-in fixture rows. The later 24-cell scientific and 12-cell native comparisons also passed after the structural publication fixes; a native test failure caused solely by VM object prototypes was corrected by comparing complete normalized JSON data, with all hashes and 151-frame histories unchanged. These observations remain tied to their recorded snapshots and do not replace final frozen-input testing.
 
@@ -264,68 +270,185 @@ The thirteen weather-only immediate-zero cases explicitly use reduced motion, re
 
 For G8, the old static regex required the Moon call to immediately follow `if(on) start(); else stop();` and placed final factual publication inside the Moon-only `finally`. The current checks require exactly one guarded Moon request and the ordered real stages: prayer then weather facts, cloud rebase, deferred geometry gate, pause release, loop start/stop, native current-body preparation, Moon request/sky update, layout, preview resume, and outer final weather publication/gate release. The exact dynamic sequence remains `['prayer-resume','resume-before-exposure','resume-final']`, including the injected Moon exception. The native geometry UTC must additionally equal restoring UTC, and both the deferred flag and `sky-resuming` class must be released before the task returns. Boot, hide and already-visible observations still prohibit extra Moon calls or factual resume publication.
 
-The applied handoff file passed **49/49** in 6.94 seconds with all eight recorded inputs unchanged, including authored native SHA-256 `7a2036bd6012dbde0d0fa64626f4f02c8bdf359bfe2ce860f46796f5607f8af7`. Its TAP digest is `970aab2940a787dc821b49f2021c2f701b453207571c98eb312b3f1fbb9b9cea`. The two focused G8 cases passed **2/2** in 17.29 seconds against the rebuilt shipped Moon bundle, with eleven bound inputs unchanged; TAP digest `69895499616790f0090426b2ccb8d28008aae7a4d99e46705666aedf6615ad0f`. These focused results qualify their named cases on those inputs, not the pending complete registered repeat.
+The applied handoff file passed **49/49** in 6.94 seconds with all eight recorded inputs unchanged, including authored native SHA-256 `7a2036bd6012dbde0d0fa64626f4f02c8bdf359bfe2ce860f46796f5607f8af7`. Its TAP digest is `970aab2940a787dc821b49f2021c2f701b453207571c98eb312b3f1fbb9b9cea`. The two focused G8 cases passed **2/2** in 17.29 seconds against the rebuilt shipped Moon bundle, with eleven bound inputs unchanged; TAP digest `69895499616790f0090426b2ccb8d28008aae7a4d99e46705666aedf6615ad0f`. These focused results qualify their named cases on those inputs; they do not substitute for the complete registered result in section 9.
 
 ### Pins, population and additive files
 
-[`r002f_rebind_pins.cjs`](../../tools/qa/r002f_rebind_pins.cjs) performs an explicit candidate-only rebind after the deterministic build. In [`native-script-contract.js`](../../tests/native-script-contract.js), it updates the first-paint content pin and exactly two isolated candidate admission records: authored native source and retained legacy-Moon structural control. The latter records the exact generated parent hash. Historical admission records stay unchanged. All three **current** split-body pins—first paint, Moon initial and Moon refinement—are explicitly rebound because selected-cloud forwarding changes the current generated Moon bundles. This does not alter the original initial-receiver manifest or historical admissions. The legacy transform removes the two complete Moon inline tags exactly once and appends the existing legacy host/flag. [`r0017-transport.cjs`](../../tests/r0017-transport.cjs) updates only that exact legacy-control digest assertion. Single-block/single-tag/single-pin guards remain; there is no broad source-hash allowance. The exact Moon successor association is separately reviewed above; generated body digests and final admission receipts remain pending the last build.
+[`r002f_rebind_pins.cjs`](../../tools/qa/r002f_rebind_pins.cjs) performs an explicit candidate-only rebind after the deterministic build. In [`native-script-contract.js`](../../tests/native-script-contract.js), it updates the first-paint content pin and exactly two isolated candidate admission records: authored native source and retained legacy-Moon structural control. The latter records the exact generated parent hash. Historical admission records stay unchanged. All three **current** split-body pins—first paint, Moon initial and Moon refinement—are explicitly rebound because selected-cloud forwarding changes the current generated Moon bundles. This does not alter the original initial-receiver manifest or historical admissions. The legacy transform removes the two complete Moon inline tags exactly once and appends the existing legacy host/flag. [`r0017-transport.cjs`](../../tests/r0017-transport.cjs) updates only that exact legacy-control digest assertion. Single-block/single-tag/single-pin guards remain; there is no broad source-hash allowance. The exact Moon successor association is separately reviewed above; the completed build and exact current admissions are recorded in section 9.
 
 [`rlgwo-docs-contract.cjs`](../../tests/rlgwo-docs-contract.cjs) rebinds exactly two delegated-source digest assertions: native-body `a2516ba5` to `c95fdfef`, and generated-entry `66788eae` to the current rebuilt entry. Its pinned optic helper, clamp, invocation and executed force-branch assertions remain unchanged. The explicit rebind tool updates these exact pins; it does not broaden accepted source shapes.
 
-[`regression-population.json`](../../tests/regression-population.json) registers every new top-level test, the shared fixture module, and the display-worker/coordinator tests in the explicit real-sky command and input lists. Existing weather-facts tests remain. The new parity fixtures are pinned historical data; the new QA tools measure/replay behavior. Registration is coverage accounting, not a test verdict. The first selected runner-contract/census invocation passed 46 tests with `setupErrors=[]` and `sourceUnchanged=true`; the final census must include the latest added instruments.
+[`regression-population.json`](../../tests/regression-population.json) registers every new top-level test, the shared fixture module, and the display-worker/coordinator tests in the explicit real-sky command and input lists. Existing weather-facts tests remain. The new parity fixtures are pinned historical data; the new QA tools measure/replay behavior. Registration is coverage accounting, not a test verdict. The corrected-source runner-contract/census passed **46 checks**, with `setupErrors=[]` and `sourceUnchanged=true`; its [receipt](evidence/r002f-a2-displayed-state/qualification/census/results.json), raw SHA-256 `62c2dd9ad238b1b40f72898a92c95004c34f46b4e890ce8d73f959f40d7178ef`, includes the generated two-scope instrument. The population declares 37 modules and 58 explicit exclusions. This census was issued before the implementation commit and retains its original working-overlay identity; it is not relabelled as a clean-commit execution.
 
-## 7. Cost evidence: final measurements pending
+## 7. Isolated Node host and worker cost observations
 
-L-CPU in the rejected assessment identified synchronous full-catalogue work in the presentation path. The implementation moves full-catalogue sampling and gas preparation into the authored display worker and retains the bounded bright preview for same-task restoration. That structural change is covered by actual worker execution, slot bounds, no synchronous error fallback and the lazy-plane control. It does not establish a frame-rate target.
+The measured sources are the corrected generated-clear implementation. The [full cost interpretation](evidence/r002f-a2-displayed-state/cost/native-display-host-cost-clear-final.md), [host raw receipt](evidence/r002f-a2-displayed-state/cost/native-display-host-cost-clear-final.json), [host execution window](evidence/r002f-a2-displayed-state/cost/native-display-host-cost-clear-final.run.json), [host source binding](evidence/r002f-a2-displayed-state/cost/native-display-host-cost-clear-final.interpretation.sources.json), [worker raw receipt](evidence/r002f-a2-displayed-state/cost/worker-cost-clear-final.json) and [worker binding](evidence/r002f-a2-displayed-state/cost/worker-cost-clear-final-binding.json) retain the full reported timing statistics, sample counts and scope. Earlier shared-load and pre-correction timings are not used for the current numbers.
 
-The reproducible tools are:
+Reproduce the two independently timed workloads from the repository:
 
 ```sh
-node tools/qa/bench_native_display_host.cjs 12 day
-node tools/qa/bench_native_display_host.cjs 12 twilight
-node tools/qa/bench_native_display_host.cjs 12 night
+node tools/qa/bench_native_display_host.cjs 12
 node tools/qa/bench_native_display_worker.mjs 24
 ```
 
-The host tool executes actual authored host bodies in a Node realm with lexical fixture bindings and real numerical operators. It measures steady, transition and handover paths, inclusive/exclusive call cost, publication calls, inline allocation/copy counts and endpoint submission by revision. Actual worker computation is drained outside timed main-host spans; structured-clone submission is inside the measured span. It records full 8921-record worker and 921-record bright-preview sampling separately. “Cold” is the first path call in that process, not an OS-cold machine. Warm per-operation summaries discard the first three calls.
+The fresh isolated host run measured warm refined composition medians of **13.463–14.412 ms** with steady weather and **15.160–16.053 ms** during a ready gas transition. Complete cold preview handover cost **96.527–266.461 ms**. These are material main-path costs. The independent worker run keeps full-catalogue preparation off the main presentation path, but preparation latency and endpoint-copy spikes remain material and are reported separately.
 
-The worker tool uses actual worker threads and the pinned catalogue. It reports request/receive cost, sampled versus cached preparation, round trips, endpoint packets and reachable output-array bytes under controlled 50 ms accepted-clock steps. Earlier shared-load worker and host smoke receipts are not final isolated cost evidence. Final measurements must run after structural source freeze without concurrent test/benchmark load and identify source hashes, Node, CPU, sample count and the measured boundary.
+These receipts qualify measured Node source/RPC costs for the corrected cross-bundle clear-resource implementation. They do not establish browser frame rate, visual smoothness, whole-device-frame latency, or a universal deadline. Earlier source runs and overlapping attempts are not used below.
 
-| Final cost item | Receipt/value |
-| --- | --- |
-| Main-host cold/warm steady, transition and handover; day/twilight/night | **PENDING** |
-| Main-thread sampling counts, per-revision clones and inline allocation/copy maxima | **PENDING** |
-| Actual worker sampled/cached preparation and RPC distributions | **PENDING** |
-| Source hashes, runtime/CPU identity and interference statement | **PENDING** |
-| Browser main-thread input/paint cadence and memory high-water | **PENDING browser evidence** |
+### Recorded runs and source binding
 
-Node CPU time is not browser FPS. These tools omit real image decoding, CSS mask installation, GPU/compositor scheduling, browser garbage collection and device-resolution Moon costs. A controlled simulation clock does not advance during synchronous measured work.
+Host command: `node tools/qa/bench_native_display_host.cjs 12`; `2026-12-01T11:01:56.609484+00:00` to `2026-12-01T11:02:26.646523+00:00`; 30.037 s; exit 0.
+Worker command: `node tools/qa/bench_native_display_worker.mjs 24`; `2026-12-01T11:02:56.882215+00:00` to `2026-12-01T11:03:20.046095+00:00`; 23.164 s; exit 0.
+
+Each window had one team numerical workload, with other team tests/builds/benchmarks stopped. Other host infrastructure was not controlled. The two benchmarks ran separately and must not be treated as one simultaneous browser pipeline.
+Environment: v24.22.3; AMD EPYC 9V74 80-Core Processor.
+
+All 71 host-bound inputs and 64 worker-bound inputs were unchanged during their recorded runs and matched again during interpretation. All 60 shared inputs match exactly between receipts. Native source: `7a2036bd6012dbde0d0fa64626f4f02c8bdf359bfe2ce860f46796f5607f8af7`. Host tool: `77bcc2671bd445615c480f78a132bbe70567be817ed5111baace645dafaacdf0`. Worker tool: `768e744c8beeb89b28fc3aa0860e20baccdf04ef320fc415a86d35e3fcd432a7`.
+
+| Artifact | SHA-256 |
+|---|---|
+| Host raw receipt | `b5cc84a54d9f0e0a4e7d2fda4eed3d67e6fa47b7ef82adf42cca170d91cbf074` |
+| Host run metadata | `f56d046806423d1fca608bd5cfb72cb6f953d9630974aecb16e89ef35dfd2609` |
+| Worker raw receipt | `b6bf6016909cebe4d9b24b997bdcb38915f7d5c2035bb799d194af5f41c286c5` |
+| Worker binding | `e5886df51b6ac7672d0ac01a1761ff28e535e43a56b15efb7e8175a2a6d93366` |
+
+### Refined main-path composition
+
+Times are median / p95 / maximum in milliseconds. Cold is the first call of that path in this process, not an OS-cold process.
+
+| Scene | Cold first compose | Steady median / p95 / max | Transition median / p95 / max | First transition compose |
+|---|---:|---:|---:|---:|
+| day | 33.342 | 13.463 / 23.158 / 23.158 | 16.053 / 21.602 / 29.420 | 21.998 |
+| twilight | 31.980 | 14.412 / 36.264 / 36.264 | 15.395 / 23.544 / 25.363 | 33.822 |
+| night | 41.183 | 13.595 / 19.582 / 19.582 | 15.160 / 21.229 / 25.101 | 19.628 |
+
+Each scene made 15 steady compositions and 30 transition compositions. After discarding the first three calls of each operation, the reported populations are n=12 and n=27. All 30 transition compositions built exactly once. Worker completion adds an additional publication opportunity, so the transition has twice the compose count in this scenario; similar per-call cost does not imply equal aggregate work.
+
+Each scene wrote 15 leading-row steady results (3,607,500 bytes total). The transition wrote 30 results, including 16 full frames (14,391,000 bytes total). The prepared-result callback is inclusive of the publication it invokes; its median/p95/max was 16.196 / 21.678 / 21.678 ms (day), 15.462 / 21.343 / 21.343 ms (twilight), 15.632 / 25.189 / 25.189 ms (night). Nested operation timings overlap and must not be added.
+
+There were **zero full 8,921-source numerical samples inside the measured main host spans**. An assertion keeps actual display-worker preparation outside those spans; the controlled host run recorded seven full-catalogue worker-handler samples per scene. The main preview catalogue contains 921 sources. This does not mean zero main-thread work: existing preview atmosphere production, bright-source work, foreground joins, encoding, publication, and transport remain explicit costs. Accepted baseline producer setup is outside the timed host span.
+
+The sample sizes are small. Under nearest-rank reporting, p95 at n=12 or n=5 is the sample maximum. These observations are not percentile or responsiveness guarantees.
+
+### Host submission and clone costs
+
+| Scene | First 12.402 MB endpoint clone | 4.823 MB handover endpoint clone | Endpoint clone amortized over 16 requests | Small request median / p95 / max | Boot clone min / max |
+|---|---:|---:|---:|---:|---:|
+| day | 34.285 | 2.191 | 2.280 | 0.037 / 0.071 / 0.071 | 4.218 / 16.119 |
+| twilight | 5.836 | 1.072 | 0.432 | 0.038 / 0.073 / 0.073 | 15.438 / 16.051 |
+| night | 3.036 | 3.114 | 0.384 | 0.036 / 0.043 / 0.043 | 2.659 / 3.047 |
+
+Each scene sent two endpoint packets, once per worker/epoch/revision, plus 14 small prepare-request packets. The tool asserts endpoint uniqueness. The maximum observed initial endpoint clone was **34.285 ms**. Its cause was not profiled. Clone cost remains main-thread transport work; a worker-ready callback may dispatch it outside the first compose span. It must not be assumed included in every cold compose number or hidden by amortization.
+
+### Complete preview handover and hydration
+
+| Scene | Cold complete update | Numerical preview inside it | Bright 921-source render | First borrowed-raster view | First hydration | Warm complete update median / p95 / max |
+|---|---:|---:|---:|---:|---:|---:|
+| day | 266.461 | 201.094 | 10.392 | 13.422 | 0.434 | 8.614 / 12.082 / 12.082 |
+| twilight | 202.659 | 135.155 | 13.781 | 12.261 | 0.353 | 8.193 / 10.674 / 10.674 |
+| night | 96.527 | 30.117 | 19.888 | 13.323 | 0.253 | 8.770 / 8.898 / 8.898 |
+
+| Scene | Warm borrowed view median / p95 / max | Warm hydration median / p95 / max |
+|---|---:|---:|
+| day | 0.011 / 0.019 / 0.019 | 0.006 / 0.010 / 0.010 |
+| twilight | 0.009 / 0.014 / 0.014 | 0.003 / 0.004 / 0.004 |
+| night | 0.012 / 0.019 / 0.019 | 0.005 / 0.005 / 0.005 |
+
+Preserved preview cadence produced eight warm updates per scene, with five retained observations after the first three were discarded. Cold handover performed one measured bright-catalogue render per scene; the warm phase performed none. Hydration registers existing arrays and source associations and is only a small part of the complete update.
+
+Borrowed raw full/gas raster conversion occurs once per immutable raster; the tool asserts that warm handover does not repeat a full-frame encode. Current foreground regional encoding still occurs. Warm handover made 16 canvas writes, including eight full frames, so no repeated full-frame encoding does not mean no full-frame writes.
+
+### Actual displayed-wind acknowledgment
+
+The main steady/gas comparison keeps cloud wind constant. A separate section measures the actual native scalar admission/acknowledgment owner, compatible-scene identity, and original motion integrator with alternating wind/speed targets. Each of 15 acknowledgments per scene changes displayed velocity and closes a positive 37 ms interval using the previous displayed velocity before installing the new record. Independent phase assertions check that ordering. Three initial calls are discarded, leaving n=12.
+
+| Scene | First changed-wind acknowledgment | Warm median / p95 / max | Actual changed acknowledgments |
+|---|---:|---:|---:|
+| day | 0.020742 | 0.006050 / 0.011978 / 0.011978 | 15 |
+| twilight | 0.093111 | 0.005728 / 0.018248 / 0.018248 | 15 |
+| night | 0.010206 | 0.005568 / 0.007021 / 0.007021 | 15 |
+
+The scalar acknowledgment copies 14 numbers, not a raster. Native puff rasterization is excluded. This separately warmed microtiming is not added to or subtracted from inclusive host totals, and its different JIT/allocation context does not establish that changing wind is cheaper than unchanged wind. Ordinary transition acknowledgment median/p95/max was 0.021322 / 0.084517 / 0.107843 ms (day), 0.024246 / 0.032700 / 0.044487 ms (twilight), 0.026420 / 0.037256 / 0.076626 ms (night).
+
+### Actual worker-thread latency
+
+The worker benchmark uses real Node worker threads and the pinned full catalogue. Each scene runs 24 hold requests and 24 ease requests, awaiting each response. Accepted UTC advances by a controlled 50 ms step; this is not a 20 FPS wall-clock load test. No initial samples are discarded in this benchmark. The hold phase includes the first request and worker startup. The client uses one active request and one newest pending request; this serial benchmark does not measure sustained overload or coalescing throughput.
+
+| Scene / phase | Main request median / p95 / max | Round trip median / p95 / max | Requests |
+|---|---:|---:|---:|
+| day / hold | 0.071 / 0.136 / 0.268 | 35.524 / 149.683 / 1001.520 | 24 |
+| day / ease | 0.071 / 0.096 / 0.113 | 33.968 / 150.279 / 367.565 | 24 |
+| twilight / hold | 0.059 / 0.102 / 0.131 | 25.790 / 132.142 / 865.558 | 24 |
+| twilight / ease | 0.058 / 0.117 / 0.177 | 34.892 / 165.543 / 166.342 | 24 |
+| night / hold | 0.059 / 0.092 / 0.124 | 19.978 / 126.800 / 749.001 | 24 |
+| night / ease | 0.076 / 0.112 / 0.139 | 32.838 / 141.642 / 149.953 | 24 |
+
+The cold-containing hold maxima were 1,001.520 ms (day), 865.558 ms (twilight), and 749.001 ms (night). These are complete response latencies, not main-thread blocking durations. The benchmark does not separately attribute their startup, compute, and scheduling components. Ease round-trip p95 values remain 150.279 / 165.543 / 141.642 ms; moving computation off the main thread does not remove the latency.
+
+| Scene / phase | Fresh full sample + compose: n; median / p95 / max | Cached-stars compose: n; median / p95 / max |
+|---|---:|---:|
+| day / hold | 2; 145.864 / 618.074 / 618.074 | 22; 33.415 / 72.795 / 78.926 |
+| day / ease | 10; 107.673 / 365.071 / 365.071 | 14; 28.655 / 37.801 / 37.801 |
+| twilight / hold | 2; 129.947 / 561.228 / 561.228 | 22; 23.338 / 57.549 / 61.155 |
+| twilight / ease | 10; 127.768 / 163.410 / 163.410 | 14; 31.529 / 35.063 / 35.063 |
+| night / hold | 2; 124.881 / 495.415 / 495.415 | 22; 18.345 / 54.754 / 54.882 |
+| night / ease | 10; 102.789 / 147.936 / 147.936 | 14; 29.003 / 39.307 / 39.307 |
+
+Every scene performed two fresh full-catalogue samples during hold and ten during ease: 12 actual samples across 48 requests, with cached stellar planes used for the other 36 responses. Those engine timings include the associated numerical gas/plane composition. They exclude client-side final foreground/publication and do not themselves include the complete RPC round trip.
+
+| Scene | Worker postMessage median / p95 / max | Result handler median / p95 / max | Endpoint packets / requests | Largest 2 ms heartbeat gap |
+|---|---:|---:|---:|---:|
+| day | 0.043 / 0.072 / 19.307 | 0.053 / 0.163 / 0.227 | 1 / 48 | 20.102 |
+| twilight | 0.038 / 0.090 / 20.346 | 0.031 / 0.050 / 0.222 | 1 / 48 | 22.373 |
+| night | 0.046 / 0.089 / 1.874 | 0.033 / 0.057 / 0.124 | 1 / 48 | 4.860 |
+
+The actual-thread transport submits its endpoint pair once per scene and carries request metadata on later messages. postMessage maxima were 19.307 / 20.346 / 1.874 ms; small main-request medians do not erase these dispatch spikes, including dispatch initiated by worker readiness. The heartbeat runs without concurrent host composition, DOM or device-Moon work; its gap is not a browser responsiveness or FPS result.
+
+### Memory and copy boundaries
+
+At 325×530, one Float64 RGB plane is 4,134,000 bytes and one RGBA plane is 689,000 bytes. A 185-row foreground uses 1,443,000-byte RGB planes and 240,500-byte RGBA planes.
+
+- Each refined composition allocates a 1,443,000-byte calendar-region RGB result and a 1,443,000-byte foreground RGB result, plus a 481,000-byte calendar mask. Controlled cloud and Moon captures each provide 240,500 RGBA bytes.
+- A steady unchanged full sky allocates/writes the 240,500-byte leading RGBA result. A changed prepared full sky allocates 689,000 output bytes, encodes the leading region, and copies the 448,500-byte already encoded tail. A borrowed pair can require another leading cloud-RGBA copy. There is no repeated full-catalogue sampling in this presentation path.
+- Main endpoint submission clones flat numerical arrays once per worker/epoch/revision. The worker validates/copies two gas endpoints, precomputes their light planes once, and retains current target diffuse data and one cached direct-star plane. No recursive old frame/transition ancestry is retained by these endpoint slots.
+- Worker preparation allocates current gas, full linear output, and (when diffuse light is present) combined background planes, then two encoded RGBA planes. In the measured diffuse case, these per-result planes account for 13,780,000 bytes. The worker transfers their buffers. It copies/transfers one additional 4,134,000-byte stellar plane only when the stellar sample changes; cached replies reuse the client’s previous stellar plane. Target diffuse remains available through the client’s endpoint reference.
+- The measured maximum unique typed-array bytes reachable from one returned raster was **22,048,000 bytes** in every worker phase. That includes reused target diffuse and cached stellar planes. It is neither 22 MB freshly allocated per reply nor a bound on process peak memory. Catalogue objects, source lists, validated endpoints, worker caches, host records, in-flight transfer overlap, and garbage-collection retention are outside that metric.
+- Source structure retains two endpoint gas/light pairs, one target diffuse plane, and one direct-star plane in this diffuse worker scene: six RGB planes, or 24,804,000 bytes, before transient result arrays and non-raster data. Validation temporarily constructs replacements before discarding old endpoints. No heap/RSS high-water mark was measured.
+- Preview hydration registers existing planes and source associations. Inline host counters observe authored typed-array allocations/copies; imported numerical operators report result sizes separately. They are not a complete heap profile, and a zero inline counter does not mean an entire operation allocates nothing.
+
+### Scope and exclusions
+
+Actual authored host bodies run in the Node realm with lexical fixture bindings to avoid contextified-VM global-proxy lookup distortion. Numerical algorithms are the authored implementations. Scene/time, accepted-frame production, foreground capture, canvas writes, mask readiness, and worker transport are controlled host boundaries. The host uses the actual display-worker handler on a queue and asserts preparation is outside measured host spans. The separate worker run uses real Node worker threads.
+
+Excluded from host timings: browser paint/compositing, GPU upload/readback, CSS-mask PNG encode/decode, native cloud puff rasterization, browser worker startup/scheduling, and device-resolution Moon composition including selected-cloud upload/projection. The worker timing includes Node thread startup in the cold-containing phase, but not browser worker behavior. Neither receipt includes simultaneous actual browser host/worker/device-Moon contention.
+
+The bounded ownership and correctness claims rely on their separate functional and mutation evidence. These measurements add cost observations; they do not qualify pixels or prove a universal browser deadline.
 
 ### Generated and authored byte sizes
 
-The rebuilt entry `c486c702b2fa36175fc6930bbec911249fb66abafa002113baea265aa48a0cdb` has the following uncompressed file sizes against preferred dependency `1ca9cc10358a4545bb4f4be401ff5ec913d98544`. The size receipt SHA-256 is `5fc4a608156e76aa331f0d07c55f42e712792694fd5325dbc5397f28924b7094`.
+The coherent rebuilt entry is `08b17994893fd586125fbc83eed650c6236cdedaece108841efc3bbf79c17b07`. The [size receipt](evidence/r002f-a2-displayed-state/qualification/generated-size.json), raw SHA-256 `150d60ecfc991e4b99f7a022dc3702d222df5c8372cfc8cf7bc2cf3cdca7da4f`, measures uncompressed files against preferred dependency `1ca9cc10358a4545bb4f4be401ff5ec913d98544`.
 
 | File or source group | Preferred-base bytes | Candidate bytes | Increase |
 | --- | ---: | ---: | ---: |
-| `index.html` | 1,765,712 | 2,042,939 | 277,227 (15.701%) |
-| `offline.html` | 81,929,677 | 82,239,264 | 309,587 (0.378%) |
+| `index.html` | 1,765,712 | 2,043,487 | 277,775 (15.732%) |
+| `offline.html` | 81,929,677 | 82,240,085 | 310,408 (0.379%) |
 | `src/native/index.html` | 486,125 | 498,472 | 12,347 (2.540%) |
-| Existing `real-sky/native-worker.js` | 169,865 | 171,504 | 1,639 (0.965%) |
-| New `real-sky/native-display-worker.js` | Absent | 215,756 | 215,756 |
+| `real-sky/native-worker.js` | 169,865 | 171,504 | 1,639 (0.965%) |
+| `real-sky/native-display-worker.js` | Absent | 216,027 | 216,027 |
 | New authored display worker/client/engine modules | Absent | 19,829 | 19,829 |
 
-The new authored group consists of 1,820-byte `native-display-worker.mjs`, 8,628-byte `native-display-client.mjs` and 9,381-byte `native-display-engine.mjs`. The generated display worker is also embedded in delivery assemblies, so these rows must not be summed as independent runtime allocations. The larger entry is a concrete delivery/parse-cost consideration. These measurements establish file bytes; compression, caching, browser parse/worker startup and input latency still require their own observations.
+The new authored group consists of 1,820-byte `native-display-worker.mjs`, 8,628-byte `native-display-client.mjs` and 9,381-byte `native-display-engine.mjs`. The generated display worker is also embedded in delivery assemblies, so these rows must not be summed as independent runtime allocations. The larger entry is a concrete delivery/parse-cost consideration. File sizes do not measure compression, caching, browser parse/worker startup, transfer cost or input latency.
 
 ## 8. Disposition of named limitations and browser-only work
 
 | Named limitation | Implemented countermeasure and executable check | Remaining qualification |
 | --- | --- | --- |
-| L-GAS-AGE | Conservative flat origin UTC, absolute 30 accepted seconds, independently measured provenance; explicit current-target degradation resolves failed changed-weather preparation even when accepted UTC is fixed | Final frozen-source gate; browser continuity at the bounded swap |
+| L-GAS-AGE | Conservative flat origin UTC, absolute 30 accepted seconds, independently measured provenance; explicit current-target degradation resolves failed changed-weather preparation even when accepted UTC is fixed | Complete registered result in section 9; browser continuity at the bounded swap |
 | L-DECODE | Original-capture/first-retention five-second pair cap; final candidate-pair guard; same-opportunity clear fallback; exact cloud/Sun/current-Moon selection; compatible ready-resource and finite moving-alpha recovery; fault/M0 tests | Actual CSS mask/compositor application, including a platform decode that never resolves |
 | L-MEMORY | Fixed endpoint/result/candidate slots, no raster ancestors, active/latest worker bounds and interrupted-target tests | Browser heap/GPU high-water and reclamation; no claim that the whole product has only two image resources |
-| L-DIAGNOSTIC | Shared derived phase/transition state replaces independent stale transition diagnostics; displayed pair statistics/receipt travel with actual bytes; unchanged-renewal and held-preview-statistics controls | Final diagnostic tests/receipt. A readout is not visual-motion proof. |
-| L-CPU | Full catalogue and gas work off the presentation thread; prepared encoded tail; no sync fallback; lazy-raster getter control | Final isolated Node numbers and browser input/paint/cadence clips |
-| L-LOCAL-REFERENCE | Reusable repository fixture, explicit source-root selectors and repository-relative commands replace the old unpublished probe reference | Final repository hygiene scan and retained receipt locations |
+| L-DIAGNOSTIC | Shared derived phase/transition state replaces independent stale transition diagnostics; displayed pair statistics/receipt travel with actual bytes; unchanged-renewal and held-preview-statistics controls | Complete diagnostic/source result in section 9; a readout is not visual-motion proof. |
+| L-CPU | Full catalogue and gas work off the presentation thread; prepared encoded tail; no sync fallback; lazy-raster getter control | Measured Node costs and transport/latency limits in section 7; browser input/paint/cadence clips remain separate |
+| L-LOCAL-REFERENCE | Reusable repository fixture, explicit source-root selectors and repository-relative commands replace the old unpublished probe reference | Concrete local-reference detector with a positive control, exact-old-head RED, retained repository-relative evidence paths and final registered attribution |
 
 The implementation and tests address these source-contract failures; “resolved” at this boundary must not be read as completed product qualification. Browser-only obligations remain: actual Sun obstruction and cloud-mask continuity at handover; any pre-script restoration frame; real visibility, off-screen and BFCache behavior; device-resolution Moon presence/opacity/texture and scintillation; live 15–60 second motion; M0/full override without flash; input/paint responsiveness; memory high-water; and separate physical/experiential judgments over representative day, twilight and night weather transitions. The [repository gates](../../AGENTS.md) and [Moon qualification](../moon/QUALIFICATION.md) still apply. No new browser run is claimed here.
 
@@ -351,30 +474,65 @@ The first complete registered run executed **87 of 87 planned commands** on unch
 
 Exact sparse tracked evidence is restored from the identified repository objects; it is not regenerated to new expectations. The builder repair moves the existing `inline_js` definition before display-worker boot assembly and calls it from that assembly, replacing the duplicated `json.dumps(...).replace(...)`. It preserves generated bytes and the existing explicit substitution-census exemption. No generator-atomicity assertion changes.
 
-The native-glob process took 1082.370 seconds for 1652 cases under the former 1200-second process budget. The declared command budget is increased to 1800 seconds to accommodate the additional identity/motion/companion cases and previously setup-blocked fixtures. No test's component age, pair deadline, factual assertion, mutation obligation or expected-failure entry is relaxed. The repeated runner writes to a capacious external temporary output parent and uses `NODE_USE_ENV_PROXY=0` for its contained loopback servers; these address the observed capacity and proxy failures. Its verdict remains pending until the complete repeat finishes.
+The native-glob process took 1082.370 seconds for 1652 cases under the former 1200-second process budget. The declared command budget is increased to 1800 seconds to accommodate the additional identity/motion/companion cases and previously setup-blocked fixtures. No test's component age, pair deadline, factual assertion, mutation obligation or expected-failure entry is relaxed. The repeated runner writes to a capacious external temporary output parent and uses `NODE_USE_ENV_PROXY=0` for its contained loopback servers; these address the observed capacity and proxy failures. The pre-correction repeat completed with the verdict recorded next; the later corrected-source run has its own identity and result.
 
 ### Pre-correction repeat: retained declared-pass verdict
 
 The second full run completed all **87/87** registered commands and returned exactly **`PASS_WITH_DECLARED_FAILURES (10)`**, with `sourceUnchanged=true` and `setupErrors=[]`. Its raw receipt SHA-256 is `223be4eaaf41eae5c7f428748b21372d4b9696678b60c96648fa235f7fc814b7`. Native-glob counts were 1,672 pass, zero fail and four existing TODOs out of 1,676; the real-sky module population passed 443/443. The expected-failure ledger was unchanged. That run preceded the generated-clear-scope correction and is development evidence, not the final corrected-source verdict.
 
-The same final generated-scope instrument then passed **12/12** against the rebuilt corrected product, including the two healthy-control-first mutant tests. Four affected preview fixture groups plus the coordinator passed **98/98**. Successful builder recovery after a filesystem-capacity interruption wrote two remaining outputs; the next build wrote zero of 118. The three outputs completed before the interruption and the recovery are separately recorded. No generated file was hand-edited. The final full run will bind a clean implementation commit; the completed report and receipts will be added in an evidence-only follow-up.
+The same final generated-scope instrument then passed **12/12** against the rebuilt corrected product, including the two healthy-control-first mutant tests. Four affected preview fixture groups plus the coordinator passed **98/98**. Successful builder recovery after a filesystem-capacity interruption wrote two remaining outputs; the next build wrote zero of 118. The three outputs completed before the interruption and the recovery are separately recorded. No generated file was hand-edited. The complete corrected-source run binds clean implementation `0e82ae15782f3782af7ac340b1e49855e1075473`. This report and the retained receipts belong to a subsequent evidence-only update; section 10 keeps those identities distinct. The [98-case focused output](evidence/r002f-a2-displayed-state/qualification/focused/clear-fixture-owner-green.tap) is retained without inventing a separate execution-time source-hash receipt. The [interrupted-build record](evidence/r002f-a2-displayed-state/development/generated-clear-build-interruption.json) preserves the capacity error and builder recovery chronology.
 
-### Repeated full qualification
+### Corrected-source build, admission and census
 
-All commands below run from the candidate repository. `RECEIPTS` names a chosen evidence output parent, and each runner output directory must be new. This is the final verification recipe, not a statement that the commands have completed.
+The successful complete builder wrote **2 outputs, left 116 unchanged and removed 0**. This followed an `ENOSPC` interruption after `real-sky/native-display-worker.js`, `real-sky/native-sky.js` and `index.html` had been published; the interrupted attempt did not publish the inventory and its partial sibling was removed. The successful recovery is therefore not described as a pristine first attempt. The immediate next builder run wrote **0 outputs, left 118 unchanged and removed 0**. Both complete receipts agree on entry `08b17994893fd586125fbc83eed650c6236cdedaece108841efc3bbf79c17b07` and inventory `1d57ba5e69c6b01a64e862d350e683e1a8cba9b2fee53afd28284b1ce6cc0ac9`. The generated files were rebuilt through their owner; none was hand-edited.
+
+| Completed obligation | Recorded result and retained source |
+| --- | --- |
+| Coherent build and repeat | [First complete receipt](evidence/r002f-a2-displayed-state/qualification/build/build-first.json), raw SHA `380a60bea87851866e1c93afa3324c97722d9ae885491f13676340482f9d8ad3`; [zero-write second receipt](evidence/r002f-a2-displayed-state/qualification/build/build-second.json), raw SHA `af66ce99af8e38db8c9800c03224500e00baa51da1224d090a74eabba6066c00` |
+| Exact candidate admission and pins | [Pin receipt](evidence/r002f-a2-displayed-state/qualification/build/pins.json), raw SHA `cd637bab25d02111f58333d8a3e22b7ae4ada989c740535b097379eee0ddcb01`; authored native `7a2036bd6012dbde0d0fa64626f4f02c8bdf359bfe2ce860f46796f5607f8af7`; legacy control `b5552c2a14c9d9231b10b0a8ace48af491a7ae4ac695f0a69a612d83e71adef3`; generated parent `08b17994893fd586125fbc83eed650c6236cdedaece108841efc3bbf79c17b07` |
+| Three current split pins | First paint `40cbb7430a42f61d55945812b9f42c783a4752ec39c9f0e4917fcef34fb585de`; Moon initial `471dbff21797a6f06a08debb33e7f3bc6e15edda5c51c1904ebfdaaefb04ea6e`; Moon refinement `3add7a35314739791cc72fb81803112e6fe5a75447e001b1e92f9a7479838441`. Historical admissions and the original Moon manifest remain separately protected. |
+| Frozen V1 / Pages prerequisite / negative control | Three PASS lines in the [V1 receipt](evidence/r002f-a2-displayed-state/qualification/build/verify-v1.txt), raw SHA `c5967cdda99e71a4e605de899a61216d93dda81e525e8548c3a8a725dcf47dd3`. The Pages check is an inclusion/configuration preflight, not a deployed-site check. The disposable altered V1 file is rejected. |
+| Complete registration census | PASS, **46 checks**, `sourceUnchanged=true`, `setupErrors=[]`; [receipt](evidence/r002f-a2-displayed-state/qualification/census/results.json), raw SHA `62c2dd9ad238b1b40f72898a92c95004c34f46b4e890ce8d73f959f40d7178ef`. Its original pre-commit overlay identity is retained. |
+| Corrected generated bundle scopes | **12/12 PASS**, including both identity mutants, identical instrument before/after and seven source/input hashes unchanged; [receipt](evidence/r002f-a2-displayed-state/qualification/generated-clear-scope/receipt.json) |
+| Affected fixtures and coordinator | **98/98 PASS** in the [focused output](evidence/r002f-a2-displayed-state/qualification/focused/clear-fixture-owner-green.tap); final-source execution attribution comes from the complete registered run below |
+| Isolated costs | Fresh host **71-input** binding and worker **64-input** binding, all unchanged and 60 shared inputs equal; numerical costs and exclusions are in section 7 |
+
+The original Moon source manifest is `f1184150163bb992279fe7a4f031917cd71d8558b2951b1997bf8dd67a3705f5`; its reviewed successor association is `9190736a290aaf0eb72605e28a68cda875f99219c7514f74ad34a4cd3575e9f0`. The full-source evidence does not broaden those exact allowlists or grant browser rendering qualification.
+
+### Complete registered qualification on the implementation commit
+
+The full run uses clean implementation `0e82ae15782f3782af7ac340b1e49855e1075473`, tree `41174ef57974cf46a93a6df3a084a52fc1c027d2`, directly on `1ca9cc10358a4545bb4f4be401ff5ec913d98544`. Its launch receipt records `workingChanges=[]`. The terminal [registered receipt](evidence/r002f-a2-displayed-state/qualification/registered/results.json) must be read with its exact verdict, per-command counts, declared exclusions and source identity:
+
+| Final complete-run field | Recorded value |
+| --- | --- |
+| Verdict | **PASS_WITH_DECLARED_FAILURES (10)** — exact terminal runner verdict |
+| Executed / planned commands | **87/87** |
+| Command dispositions and counts | 82 PASS commands and five commands carrying existing declared entries; native glob 1,684 pass, zero fail and four TODOs out of 1,688; real-sky module population 443/443; Moon population 248/248; no unexpected failure, nonexecution or pass |
+| Source unchanged throughout execution | `true` |
+| Runner setup errors | `[]` |
+| Raw terminal receipt SHA-256 | `48e0f54cc8142bc01691b0416c036ff61c419ac67394e7f9f3b886a9322ac4ad` |
+| Expected-failure ledger | `tests/expected-failures.json`, SHA-256 `6e952b6b73be6589a8e8433b82420a67666ec11abd4dd159292894a68b34d968`; terminal declarations/exclusions: six declared nonexecutions (`R28-L01`–`R28-L04`, `R28-L08`, `R28-L09`) and four expected failures (`R28-L10`, `R28-L13`, `R28-L15`, `R28-L16`); zero unexpected dispositions. The five affected commands are `native-test-glob`, `r0022-lunar-consumers`, `r001d-mutations`, `r0022-lunar-consumers-direct` and `vendor-scientific` |
+| Builder atomicity in this run | 12/12 PASS, zero failures or nonexecutions in the [actual registered command log](evidence/r002f-a2-displayed-state/qualification/registered/py-real-sky-generator_atomicity_test.log); no extra optional re-execution |
+| Scientific/native parity and unchanged renewal | The 24 scientific cells, 12 native cells and unchanged-renewal controls passed within `native-test-glob` (1,684 pass, zero fail, four existing TODOs); real-sky owner/worker companions passed within `real-sky-mjs` (443/443). The parity scopes and hash oracles remain those in section 5; this row identifies their containing registered commands |
+
+Counts from overlapping focused and registered populations are never added into a unique-test total. The 16-case host, 26-case coordinator, 49-case cloud, 93-case legacy-host, 12-case selected-Moon and 12-case generated-scope populations retain their individual instruments and earlier snapshot scopes. The complete runner adjudicates the current registered set; earlier GREEN observations do not substitute for it. Both earlier complete runs remain retained: the original FAIL and the pre-correction declared-pass verdict.
+
+### Replay commands
+
+All commands run from a complete candidate checkout. `RECEIPTS` names a chosen output parent; each runner directory must be new. These commands describe the recorded build/gate operations and do not launch new work merely because the report is opened.
 
 ```sh
 python tools/build_native.py
 node tools/qa/r002f_rebind_pins.cjs
 python tools/build_native.py
-python tools/verify_v1.py
+python tools/verify_v1.py --check-pages --negative-control
 NODE_USE_ENV_PROXY=0 python tools/cp9/run_native_regressions.py \
   --output "$RECEIPTS/final-census" --select native-runner-contract
 NODE_USE_ENV_PROXY=0 python tools/cp9/run_native_regressions.py \
   --output "$RECEIPTS/final-registered"
 ```
 
-Focused replay, useful for locating a failure but not a substitute for the registered verdict:
+Focused replay locates a failure but does not replace the complete registered verdict:
 
 ```sh
 node --test --test-reporter=tap --test-concurrency=1 \
@@ -384,6 +542,8 @@ node --test --test-reporter=tap --test-concurrency=1 \
   tests/r002f-preview-resume.test.cjs \
   tests/r002f-resume-celestial.test.cjs \
   tests/r002f-moon-cloud-display.test.cjs \
+  tests/r002f-generated-clear-scope.test.cjs \
+  tests/r002f-transition-boundaries.test.cjs \
   tests/real-sky/native-displayed-state.test.mjs \
   tests/real-sky/native-display-worker.test.mjs \
   tests/real-sky/native-construction-ownership.test.mjs \
@@ -391,18 +551,12 @@ node --test --test-reporter=tap --test-concurrency=1 \
   tests/real-sky/native-weather-withdrawal.test.mjs
 ```
 
-| Final obligation | Result to fill from the frozen-source receipt |
-| --- | --- |
-| Candidate commit/tree; authored and generated input hashes; source unchanged during run | **PENDING** |
-| Final generated build pair, inventory coherence, exact write/stale counts | **PENDING**; earlier zero-write builds predate cloud acknowledgment |
-| Three current split-body pins and two candidate source admissions; unchanged historical admissions and original Moon manifest | **PENDING final build/admission receipt** |
-| Frozen V1 verification | **PENDING** |
-| Complete registration census, including final cloud publication properties | **PENDING** |
-| Registered regression verdict, exact counts/exclusions and ledger declarations | **PENDING**; quote the runner's verdict verbatim, including `PASS_WITH_DECLARED_FAILURES (n)` if applicable |
-| Current 16 host, 26 coordinator, 49 cloud, 93 legacy-host and 12 Moon populations, plus worker/resume and repaired older fixture suites | **PENDING final frozen-source receipts**; earlier focused totals are not combined into a later gate verdict |
-| Scientific/native steady parity and unchanged renewal on final inputs, including preferred dependency `1ca9cc10` | **PENDING** |
-| Final isolated host/worker costs | **PENDING** |
-| Browser/owner clips and independent physical/experiential assessment | **PENDING** |
-| Durable receipt paths/digests associated with this final candidate | **PENDING** |
+## 10. Tested implementation and evidence-only delivery
 
-The historical RED evidence establishes that the regressions discriminate the rejected implementation. The intermediate GREEN results establish specific corrections on their recorded snapshots. Final qualification requires the last source/build identity and the complete retained evidence above; neither kind of earlier result substitutes for it.
+The implementation tested by the complete runner is **`0e82ae15782f3782af7ac340b1e49855e1075473`**, tree **`41174ef57974cf46a93a6df3a084a52fc1c027d2`**. The later commit containing completed report text and retained evidence is a delivery record, not the runtime/test tree the runner executed. Neither this report nor the packet rewrites the runner's recorded HEAD to that later commit.
+
+Delivery carries a separate protected-tree comparison against the tested implementation; the draft PR identifies the later exact head and its final comparison. Its permitted changes are the agreed report/documentation and retained-evidence paths only; runtime sources, numerical assets, tests, fixtures, build tools, generated delivery files, pins and registration must remain identical. Any change outside that set requires new relevant qualification. The [protected-tree comparison](evidence/r002f-a2-displayed-state/qualification/evidence-only-delivery-currentness.json) records the exact unchanged entries. The draft PR identifies the subsequent documentation/evidence-only commit and its advisory Pages git-tree projection. No built or deployed site is claimed. The tested commit can be stated in a committed report without inventing a self-referential hash for the report's own delivery commit.
+
+The packet index gives raw and path-normalized SHA-256 values separately. Embedded original execution digests retain their original meaning; repository-relative retained locations replace machine-specific origins. Its README opening, index status and final qualification fields must agree with the terminal runner verdict. Historical/development source limitations remain explicit after final receipts are added.
+
+Browser and owner acceptance, integration with the weather-facts prerequisite and main, merge, and deployment remain separate gates. The completed source/Node record does not replace representative transition clips, device/compositor behavior, or independent physical and experiential assessment.

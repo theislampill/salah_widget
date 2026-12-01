@@ -1,18 +1,38 @@
 {
   "schema": "salah-r002f-a2-displayed-state-evidence/1",
   "assembledAt": "2026-12-01T09:04:45.536367+00:00",
-  "status": "HISTORICAL_AND_DEVELOPMENT_EVIDENCE_ONLY_FINAL_QUALIFICATION_PENDING",
+  "status": "SOURCE_CONTRACT_PASS_WITH_DECLARED_FAILURES (10)_BROWSER_OWNER_INTEGRATION_PENDING",
   "sourceHeads": {
     "rejected": "0b0f8f737dc38986c41a6eb2ae9af095737f5934",
     "implementationStart": "2c2c611eeabada611fff8c6224bbec6633d97238",
     "preferredDependency": "1ca9cc10358a4545bb4f4be401ff5ec913d98544"
   },
-  "scope": "Exact rejected-head behavioral RED is distinct from this implementation's development RED and its bounded independent review. No final build, registered regression, cost, browser, owner, merge or delivery verdict is supplied here.",
+  "scope": "Exact rejected-head RED, implementation development RED, terminal registered source-contract/build receipts, bounded independent source reviews and Node-only cost observations. Runner verdict and declared exclusions remain verbatim; browser, owner, merge and delivery acceptance remain separate.",
   "normalizationPolicy": {
     "allowedPlaceholders": [
       "<candidate-checkout>",
       "<rejected-checkout>",
-      "<workspace>"
+      "{receipt}/native-display-host-cost-clear-final.interpretation.sources.json",
+      "{receipt}/native-display-host-cost-clear-final.run.json",
+      "{receipt}/native-display-host-cost-clear-final.json",
+      "{receipt}/native-display-host-cost-clear-final.md",
+      "{receipt}/worker-cost-clear-final-binding.json",
+      "{receipt}/py-real-sky-generator_atomicity_test.log",
+      "{receipt}/worker-cost-clear-final.json",
+      "{receipt}/generated-size-clear.json",
+      "<python-executable>",
+      "{receipt}/build-clear-second.json",
+      "{receipt}/build-clear-first.json",
+      "{receipt}/verify-v1-clear.txt",
+      "{receipt}/pins-clear.json",
+      "{receipt}/results.json",
+      "{receipt}",
+      "{receipt}/registered",
+      "{receipt}/development/pre-clear-mask-scope",
+      "<primary-runtime>",
+      "{receipt}/census",
+      "{receipt}/development/pre-clear-mask-scope-census",
+      "<temporary-directory>"
     ],
     "rawDigestsRetained": true,
     "embeddedDigestMeaning": "Embedded imported logSha256/testInputs fields continue to identify the original raw execution inputs; index.normalizedSha256 identifies the distributed path-normalized artifact.",
@@ -39,7 +59,8 @@
     "Temporary probe CJS with absolute execution-root literals",
     "Pre-fix runtime source copies; their three-module hashes are retained",
     "Earlier duplicate historical B4 runs",
-    "Unfrozen final build/cost/registered-gate receipts"
+    "Superseded and overlapping host timing attempts; explicitly identified isolated measurements are retained, with pre-correction results scoped as development",
+    "Temporary packaging helper and source-copy work directories"
   ],
   "artifacts": [
     {
@@ -57,7 +78,9 @@
         "reason": "Input contains no local checkout paths requiring normalization; bytes are retained unchanged.",
         "replacements": []
       },
-      "originalSourceName": "historical-final-red.json"
+      "originalSourceName": "historical-final-red.json",
+      "originalFileName": "historical-final-red.json",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256."
     },
     {
       "path": "historical/historical-final-red.tap",
@@ -89,7 +112,9 @@
         "skipped": 0,
         "todo": 0
       },
-      "originalSourceName": "historical-final-red.tap"
+      "originalSourceName": "historical-final-red.tap",
+      "originalFileName": "historical-final-red.tap",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256."
     },
     {
       "path": "historical/cloud-old0b-b4-final-red.json",
@@ -112,7 +137,9 @@
           }
         ]
       },
-      "originalSourceName": "cloud-old0b-b4-final-red.json"
+      "originalSourceName": "cloud-old0b-b4-final-red.json",
+      "originalFileName": "cloud-old0b-b4-final-red.json",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256."
     },
     {
       "path": "historical/cloud-old0b-b4-final-red.tap",
@@ -144,7 +171,9 @@
         "skipped": 0,
         "todo": 0
       },
-      "originalSourceName": "cloud-old0b-b4-final-red.tap"
+      "originalSourceName": "cloud-old0b-b4-final-red.tap",
+      "originalFileName": "cloud-old0b-b4-final-red.tap",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256."
     },
     {
       "path": "development/final-pair-red.tap",
@@ -176,7 +205,9 @@
         "skipped": 0,
         "todo": 0
       },
-      "originalSourceName": "r002f-final-pair-red.tap"
+      "originalSourceName": "r002f-final-pair-red.tap",
+      "originalFileName": "r002f-final-pair-red.tap",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256."
     },
     {
       "path": "development/final-pair-pre-fix-sources.json",
@@ -193,7 +224,9 @@
         "reason": "Input contains no local checkout paths requiring normalization; bytes are retained unchanged.",
         "replacements": []
       },
-      "originalSourceName": "sources.json"
+      "originalSourceName": "sources.json",
+      "originalFileName": "sources.json",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256."
     },
     {
       "path": "development/cloud-publication-pre-ack-red.log",
@@ -225,7 +258,9 @@
         "skipped": 0,
         "todo": 0
       },
-      "originalSourceName": "cloud-publication-red.tap"
+      "originalSourceName": "cloud-publication-red.tap",
+      "originalFileName": "cloud-publication-red.tap",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256."
     },
     {
       "path": "development/cloud-publication-clear-origin-red.log",
@@ -257,7 +292,9 @@
         "skipped": 0,
         "todo": 0
       },
-      "originalSourceName": "cloud-publication-clear-origin-red.tap"
+      "originalSourceName": "cloud-publication-clear-origin-red.tap",
+      "originalFileName": "cloud-publication-clear-origin-red.tap",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256."
     },
     {
       "path": "development/cloud-publication-clear-sample-red.tap",
@@ -289,7 +326,9 @@
         "skipped": 0,
         "todo": 0
       },
-      "originalSourceName": "cloud-publication-clear-sample-red.tap"
+      "originalSourceName": "cloud-publication-clear-sample-red.tap",
+      "originalFileName": "cloud-publication-clear-sample-red.tap",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256."
     },
     {
       "path": "review/independent-final-source-review.md",
@@ -306,7 +345,9 @@
         "reason": "Input contains no local checkout paths requiring normalization; bytes are retained unchanged.",
         "replacements": []
       },
-      "originalSourceName": "independent-final-source-review.md"
+      "originalSourceName": "independent-final-source-review.md",
+      "originalFileName": "independent-final-source-review.md",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256."
     },
     {
       "path": "review/finite-moving-mask-probe.json",
@@ -323,7 +364,9 @@
         "reason": "Input contains no local checkout paths requiring normalization; bytes are retained unchanged.",
         "replacements": []
       },
-      "originalSourceName": "finite-moving-mask-probe.json"
+      "originalSourceName": "finite-moving-mask-probe.json",
+      "originalFileName": "finite-moving-mask-probe.json",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256."
     },
     {
       "path": "review/moon-selected-cloud-source-review.json",
@@ -340,7 +383,9 @@
         "reason": "Input or authored metadata contains no local checkout paths; bytes are retained unchanged.",
         "replacements": []
       },
-      "originalSourceName": "moon-selected-cloud-source-review.json"
+      "originalSourceName": "moon-selected-cloud-source-review.json",
+      "originalFileName": "moon-selected-cloud-source-review.json",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256."
     },
     {
       "path": "review/moon-selected-cloud-source-review.md",
@@ -357,7 +402,9 @@
         "reason": "Input or authored metadata contains no local checkout paths; bytes are retained unchanged.",
         "replacements": []
       },
-      "originalSourceName": "moon-selected-cloud-source-review.md"
+      "originalSourceName": "moon-selected-cloud-source-review.md",
+      "originalFileName": "moon-selected-cloud-source-review.md",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256."
     },
     {
       "path": "development/display-worker-failure-red.json",
@@ -374,7 +421,9 @@
         "reason": "Input or authored metadata contains no local checkout paths; bytes are retained unchanged.",
         "replacements": []
       },
-      "originalSourceName": "display-worker-failure-probe.json"
+      "originalSourceName": "display-worker-failure-probe.json",
+      "originalFileName": "display-worker-failure-probe.json",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256."
     },
     {
       "path": "development/display-worker-failure-red-metadata.json",
@@ -391,7 +440,3134 @@
         "reason": "Input or authored metadata contains no local checkout paths; bytes are retained unchanged.",
         "replacements": []
       },
-      "originalSourceName": "display-worker-failure-red-metadata.json"
+      "originalSourceName": "display-worker-failure-red-metadata.json",
+      "originalFileName": "display-worker-failure-red-metadata.json",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256."
+    },
+    {
+      "path": "qualification/registered/results.json",
+      "scope": "final-registered-source-contract",
+      "format": "json",
+      "description": "Complete terminal registered runner receipt; verdict and ledger remain verbatim.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/results.json",
+      "originalFileName": "results.json",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "48e0f54cc8142bc01691b0416c036ff61c419ac67394e7f9f3b886a9322ac4ad",
+      "normalizedSha256": "b432d04295651dcdfd0912cfaa18ddcc7071c9a084ec47a0ef35b2c37e83ccbb",
+      "rawBytes": 504615,
+      "normalizedBytes": 501300,
+      "normalization": {
+        "applied": true,
+        "reason": "Only checkout/output/runtime path strings are normalized; numerical observations, assertions, counts, timestamps and embedded original digests remain unchanged.",
+        "replacements": [
+          {
+            "placeholder": "<python-executable>",
+            "occurrences": 61,
+            "reason": "recorded interpreter installation path"
+          },
+          {
+            "placeholder": "{receipt}/registered",
+            "occurrences": 8,
+            "reason": "registered output directory"
+          },
+          {
+            "placeholder": "<temporary-directory>",
+            "occurrences": 6,
+            "reason": "temporary fixture directory prefix"
+          }
+        ]
+      }
+    },
+    {
+      "path": "qualification/census/results.json",
+      "scope": "final-registration-census",
+      "format": "json",
+      "description": "Final runner-contract/census receipt.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/census/results.json",
+      "originalFileName": "results.json",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "62c2dd9ad238b1b40f72898a92c95004c34f46b4e890ce8d73f959f40d7178ef",
+      "normalizedSha256": "8b454af314a3b322ff8b26764a96311c4552fddf4f038a9eda0285798cb2c6dd",
+      "rawBytes": 55519,
+      "normalizedBytes": 55360,
+      "normalization": {
+        "applied": true,
+        "reason": "Only checkout/output/runtime path strings are normalized; numerical observations, assertions, counts, timestamps and embedded original digests remain unchanged.",
+        "replacements": [
+          {
+            "placeholder": "<python-executable>",
+            "occurrences": 3,
+            "reason": "recorded interpreter installation path"
+          }
+        ]
+      }
+    },
+    {
+      "path": "qualification/registered/native-runner-contract.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for native-runner-contract; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/native-runner-contract.log",
+      "originalFileName": "native-runner-contract.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "cacc2aaa213cdcb90337335a4523b16b174c8782888e860480349cc1e53f8c15",
+      "normalizedSha256": "cacc2aaa213cdcb90337335a4523b16b174c8782888e860480349cc1e53f8c15",
+      "rawBytes": 8244,
+      "normalizedBytes": 8244,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/native-test-glob.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for native-test-glob; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/native-test-glob.log",
+      "originalFileName": "native-test-glob.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "3b043a33a5fecc15455ce280f668ef76f361b8867d6c261e13679f0d3c4d62b8",
+      "normalizedSha256": "32e650e08a215d187e581d5f219764821d03e476f132476ebbae60838137d94a",
+      "rawBytes": 404020,
+      "normalizedBytes": 403362,
+      "normalization": {
+        "applied": true,
+        "reason": "Only checkout/output/runtime path strings are normalized; numerical observations, assertions, counts, timestamps and embedded original digests remain unchanged.",
+        "replacements": [
+          {
+            "placeholder": "<candidate-checkout>",
+            "occurrences": 47,
+            "reason": "candidate checkout path"
+          }
+        ]
+      }
+    },
+    {
+      "path": "qualification/registered/r0001-date-sinks.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for r0001-date-sinks; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/r0001-date-sinks.log",
+      "originalFileName": "r0001-date-sinks.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "344f7a2a26f2a600356c3d5da544ec40489fd577c086c64c7b42fc0682612195",
+      "normalizedSha256": "344f7a2a26f2a600356c3d5da544ec40489fd577c086c64c7b42fc0682612195",
+      "rawBytes": 1615,
+      "normalizedBytes": 1615,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/r0007-countdown.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for r0007-countdown; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/r0007-countdown.log",
+      "originalFileName": "r0007-countdown.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "1511f98d79bf62552722ea81b9ddbee8c0b9d1ee1d58d184403c754d3efc6b9b",
+      "normalizedSha256": "1511f98d79bf62552722ea81b9ddbee8c0b9d1ee1d58d184403c754d3efc6b9b",
+      "rawBytes": 5425,
+      "normalizedBytes": 5425,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/r0008-timezone.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for r0008-timezone; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/r0008-timezone.log",
+      "originalFileName": "r0008-timezone.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "02f92a2fb2f09470250de32d143dca296c8a1ac4764e947f20e29e596eb1c9f5",
+      "normalizedSha256": "02f92a2fb2f09470250de32d143dca296c8a1ac4764e947f20e29e596eb1c9f5",
+      "rawBytes": 7502,
+      "normalizedBytes": 7502,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/r0009-date-selection.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for r0009-date-selection; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/r0009-date-selection.log",
+      "originalFileName": "r0009-date-selection.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "2e0d2912afecfe9bfcd2a3c741b0981b540e0b3d53fff8279087e0c01f247005",
+      "normalizedSha256": "2e0d2912afecfe9bfcd2a3c741b0981b540e0b3d53fff8279087e0c01f247005",
+      "rawBytes": 4386,
+      "normalizedBytes": 4386,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/r000f-intent.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for r000f-intent; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/r000f-intent.log",
+      "originalFileName": "r000f-intent.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "232c7be318d2a16bd15af7b7970c8c62db6c1b066b8556f54db3b75f3407a694",
+      "normalizedSha256": "232c7be318d2a16bd15af7b7970c8c62db6c1b066b8556f54db3b75f3407a694",
+      "rawBytes": 1522,
+      "normalizedBytes": 1522,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/r000f-reset.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for r000f-reset; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/r000f-reset.log",
+      "originalFileName": "r000f-reset.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "50dcc2072016aa0b2956816c94d8a150d0d5f50e7b0ea21408bcba119980782e",
+      "normalizedSha256": "50dcc2072016aa0b2956816c94d8a150d0d5f50e7b0ea21408bcba119980782e",
+      "rawBytes": 756,
+      "normalizedBytes": 756,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/r0010-preferences.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for r0010-preferences; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/r0010-preferences.log",
+      "originalFileName": "r0010-preferences.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "7389692ffe29d5728c210e697d937578b976a2287e6ed89b682f7dd07afe125f",
+      "normalizedSha256": "7389692ffe29d5728c210e697d937578b976a2287e6ed89b682f7dd07afe125f",
+      "rawBytes": 702,
+      "normalizedBytes": 702,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/r0011-storage.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for r0011-storage; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/r0011-storage.log",
+      "originalFileName": "r0011-storage.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "f22524a6607f3f87f0a9946e03f59202ce9981f53521097055eae000aa59850c",
+      "normalizedSha256": "f22524a6607f3f87f0a9946e03f59202ce9981f53521097055eae000aa59850c",
+      "rawBytes": 1535,
+      "normalizedBytes": 1535,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/r0012-clipboard.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for r0012-clipboard; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/r0012-clipboard.log",
+      "originalFileName": "r0012-clipboard.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "9227725ae92832e5f69fb516b8bfe228fd7153e05cf0fa2b6e9980fdaeda9499",
+      "normalizedSha256": "9227725ae92832e5f69fb516b8bfe228fd7153e05cf0fa2b6e9980fdaeda9499",
+      "rawBytes": 849,
+      "normalizedBytes": 849,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/r0012-effects.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for r0012-effects; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/r0012-effects.log",
+      "originalFileName": "r0012-effects.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "f9fdcd320d50c216146817ad5a95154cdb3e6c774ff8ecb1fb1684772a1e7e40",
+      "normalizedSha256": "f9fdcd320d50c216146817ad5a95154cdb3e6c774ff8ecb1fb1684772a1e7e40",
+      "rawBytes": 356,
+      "normalizedBytes": 356,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/r0017-cloud-visibility.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for r0017-cloud-visibility; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/r0017-cloud-visibility.log",
+      "originalFileName": "r0017-cloud-visibility.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "fb3fb737df8afc2ce9d472cc85349e3f51ac2049a5fa12f3d57a335ed72d5617",
+      "normalizedSha256": "2a52494d46655ad22f80455c3cb27a99497622e501983f31db8da096df0e56a1",
+      "rawBytes": 42071,
+      "normalizedBytes": 42057,
+      "normalization": {
+        "applied": true,
+        "reason": "Only checkout/output/runtime path strings are normalized; numerical observations, assertions, counts, timestamps and embedded original digests remain unchanged.",
+        "replacements": [
+          {
+            "placeholder": "<candidate-checkout>",
+            "occurrences": 1,
+            "reason": "candidate checkout path"
+          }
+        ]
+      }
+    },
+    {
+      "path": "qualification/registered/r0017-contract.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for r0017-contract; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/r0017-contract.log",
+      "originalFileName": "r0017-contract.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "ecc6b0a02b2801f145aa87999941553703534a41b9f008fa082d5421aa6b3034",
+      "normalizedSha256": "9896bf0704209a992c83c7b4ab94d67aeeed5bb0864a127793cfcde813eec31c",
+      "rawBytes": 22757,
+      "normalizedBytes": 22743,
+      "normalization": {
+        "applied": true,
+        "reason": "Only checkout/output/runtime path strings are normalized; numerical observations, assertions, counts, timestamps and embedded original digests remain unchanged.",
+        "replacements": [
+          {
+            "placeholder": "<candidate-checkout>",
+            "occurrences": 1,
+            "reason": "candidate checkout path"
+          }
+        ]
+      }
+    },
+    {
+      "path": "qualification/registered/r0017-transport.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for r0017-transport; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/r0017-transport.log",
+      "originalFileName": "r0017-transport.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "7cad4f5e68192be31d6836fbe78b038bf5d4eff114edbdbba26929e29d7e20fc",
+      "normalizedSha256": "8b2b4b656f19380add52cd83ff0e4a3487dc1f5be3046494acccfe2291b6a833",
+      "rawBytes": 5321,
+      "normalizedBytes": 5307,
+      "normalization": {
+        "applied": true,
+        "reason": "Only checkout/output/runtime path strings are normalized; numerical observations, assertions, counts, timestamps and embedded original digests remain unchanged.",
+        "replacements": [
+          {
+            "placeholder": "<candidate-checkout>",
+            "occurrences": 1,
+            "reason": "candidate checkout path"
+          }
+        ]
+      }
+    },
+    {
+      "path": "qualification/registered/r0017-weather.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for r0017-weather; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/r0017-weather.log",
+      "originalFileName": "r0017-weather.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "7d8bbe9011e91cac9817048f9fdd3295e556cbc5eaccb77a282c3f6182b83d42",
+      "normalizedSha256": "3144f085d9f4303445600f4a8a4fc4b9e5704fc87e263d706b3b2cb3602b5b06",
+      "rawBytes": 10311,
+      "normalizedBytes": 10297,
+      "normalization": {
+        "applied": true,
+        "reason": "Only checkout/output/runtime path strings are normalized; numerical observations, assertions, counts, timestamps and embedded original digests remain unchanged.",
+        "replacements": [
+          {
+            "placeholder": "<candidate-checkout>",
+            "occurrences": 1,
+            "reason": "candidate checkout path"
+          }
+        ]
+      }
+    },
+    {
+      "path": "qualification/registered/r0018-appearance.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for r0018-appearance; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/r0018-appearance.log",
+      "originalFileName": "r0018-appearance.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "874cb719656e2e41025780b51458c922cf4014d5c2d589cb6defdcac310c357b",
+      "normalizedSha256": "874cb719656e2e41025780b51458c922cf4014d5c2d589cb6defdcac310c357b",
+      "rawBytes": 2763,
+      "normalizedBytes": 2763,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/r0018-timetable-contrast.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for r0018-timetable-contrast; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/r0018-timetable-contrast.log",
+      "originalFileName": "r0018-timetable-contrast.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "c72eebfe285429db6c7df21cfdcbe1ad38c49a915cb688219d9d74e1d0082996",
+      "normalizedSha256": "c72eebfe285429db6c7df21cfdcbe1ad38c49a915cb688219d9d74e1d0082996",
+      "rawBytes": 6817,
+      "normalizedBytes": 6817,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/r0019-date-disclosure.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for r0019-date-disclosure; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/r0019-date-disclosure.log",
+      "originalFileName": "r0019-date-disclosure.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "a759867b1562f036a30a52a7cc34beed51fe73369f6d185e065d1f3b3682cec8",
+      "normalizedSha256": "a759867b1562f036a30a52a7cc34beed51fe73369f6d185e065d1f3b3682cec8",
+      "rawBytes": 3022,
+      "normalizedBytes": 3022,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/r001a-radio.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for r001a-radio; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/r001a-radio.log",
+      "originalFileName": "r001a-radio.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "62ce2fc8bdd15fb1bb9aba87b6e391b559e99573bb54ea44f77b84563c48cddd",
+      "normalizedSha256": "62ce2fc8bdd15fb1bb9aba87b6e391b559e99573bb54ea44f77b84563c48cddd",
+      "rawBytes": 591,
+      "normalizedBytes": 591,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/r001d-lifecycle.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for r001d-lifecycle; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/r001d-lifecycle.log",
+      "originalFileName": "r001d-lifecycle.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "1b84bd57b2841ded6371c8780ab516c1777560e9ecc0b8f8ba16ab85d424dc57",
+      "normalizedSha256": "e2392c9d8e65eb8b463d3a90a8cb3dbf34dcfd41cb1999a86289cd63227137dc",
+      "rawBytes": 1140,
+      "normalizedBytes": 1126,
+      "normalization": {
+        "applied": true,
+        "reason": "Only checkout/output/runtime path strings are normalized; numerical observations, assertions, counts, timestamps and embedded original digests remain unchanged.",
+        "replacements": [
+          {
+            "placeholder": "<candidate-checkout>",
+            "occurrences": 1,
+            "reason": "candidate checkout path"
+          }
+        ]
+      }
+    },
+    {
+      "path": "qualification/registered/r001f-deadline.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for r001f-deadline; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/r001f-deadline.log",
+      "originalFileName": "r001f-deadline.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "534fc429e90b7fef981dabaf90d706fa2dad7e9c0df520f0c734c2e8e0d06af4",
+      "normalizedSha256": "534fc429e90b7fef981dabaf90d706fa2dad7e9c0df520f0c734c2e8e0d06af4",
+      "rawBytes": 1088,
+      "normalizedBytes": 1088,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/r0020-clock.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for r0020-clock; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/r0020-clock.log",
+      "originalFileName": "r0020-clock.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "8e295e11cfbc743d35a58bf2c83f75f7f3432e0ef681b4a36f89aa723251abb0",
+      "normalizedSha256": "bb0f7d3790987621b65a541cb2d1a6d8e7632158602bce7bb831d84e2cbf58eb",
+      "rawBytes": 10432,
+      "normalizedBytes": 10404,
+      "normalization": {
+        "applied": true,
+        "reason": "Only checkout/output/runtime path strings are normalized; numerical observations, assertions, counts, timestamps and embedded original digests remain unchanged.",
+        "replacements": [
+          {
+            "placeholder": "<candidate-checkout>",
+            "occurrences": 2,
+            "reason": "candidate checkout path"
+          }
+        ]
+      }
+    },
+    {
+      "path": "qualification/registered/r0021-reveal.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for r0021-reveal; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/r0021-reveal.log",
+      "originalFileName": "r0021-reveal.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "4900a4f943ca4fd0e366d60ab70b8949c1e51502448ae847e321676450bd544e",
+      "normalizedSha256": "8a011b7afba99e68a7e531f0e846062c234c91275a2734745b5c97160709cdce",
+      "rawBytes": 1785,
+      "normalizedBytes": 1771,
+      "normalization": {
+        "applied": true,
+        "reason": "Only checkout/output/runtime path strings are normalized; numerical observations, assertions, counts, timestamps and embedded original digests remain unchanged.",
+        "replacements": [
+          {
+            "placeholder": "<candidate-checkout>",
+            "occurrences": 1,
+            "reason": "candidate checkout path"
+          }
+        ]
+      }
+    },
+    {
+      "path": "qualification/registered/r0022-baseline-balance.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for r0022-baseline-balance; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/r0022-baseline-balance.log",
+      "originalFileName": "r0022-baseline-balance.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "d462c0ca2e2e78d79bf5c47a11789984357007769b0b5c1aa1cd99129352eb90",
+      "normalizedSha256": "e70edff86b9530494a36d9af87aa23844f7b2a641a0752bc8f22769c513a8088",
+      "rawBytes": 11833,
+      "normalizedBytes": 11819,
+      "normalization": {
+        "applied": true,
+        "reason": "Only checkout/output/runtime path strings are normalized; numerical observations, assertions, counts, timestamps and embedded original digests remain unchanged.",
+        "replacements": [
+          {
+            "placeholder": "<candidate-checkout>",
+            "occurrences": 1,
+            "reason": "candidate checkout path"
+          }
+        ]
+      }
+    },
+    {
+      "path": "qualification/registered/r0022-lunar-consumers.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for r0022-lunar-consumers; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/r0022-lunar-consumers.log",
+      "originalFileName": "r0022-lunar-consumers.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "602cda16319052f76b8dbc0fde52a74bee567117066a48a05612dfc51b923b4a",
+      "normalizedSha256": "57e65c853830d9fe4e7e0d4437afe90c905c06beaf54809e837e4b03e6502c11",
+      "rawBytes": 2208,
+      "normalizedBytes": 2194,
+      "normalization": {
+        "applied": true,
+        "reason": "Only checkout/output/runtime path strings are normalized; numerical observations, assertions, counts, timestamps and embedded original digests remain unchanged.",
+        "replacements": [
+          {
+            "placeholder": "<candidate-checkout>",
+            "occurrences": 1,
+            "reason": "candidate checkout path"
+          }
+        ]
+      }
+    },
+    {
+      "path": "qualification/registered/r0023-metadata.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for r0023-metadata; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/r0023-metadata.log",
+      "originalFileName": "r0023-metadata.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "51251f5258ba60ffba7f8c6914e9c3741d87ed1649289dcca2c9e41091159c1f",
+      "normalizedSha256": "51251f5258ba60ffba7f8c6914e9c3741d87ed1649289dcca2c9e41091159c1f",
+      "rawBytes": 2801,
+      "normalizedBytes": 2801,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/r0025-continuity.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for r0025-continuity; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/r0025-continuity.log",
+      "originalFileName": "r0025-continuity.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "b674398e8e9fe32ff89d90a3974e688f3d5a9c18c9f9916203516fc72f96700c",
+      "normalizedSha256": "ee3f8f6a0ea2543f2c3c173909648b89367f3cd18978f3aab1d3399cee509b85",
+      "rawBytes": 1012,
+      "normalizedBytes": 998,
+      "normalization": {
+        "applied": true,
+        "reason": "Only checkout/output/runtime path strings are normalized; numerical observations, assertions, counts, timestamps and embedded original digests remain unchanged.",
+        "replacements": [
+          {
+            "placeholder": "<candidate-checkout>",
+            "occurrences": 1,
+            "reason": "candidate checkout path"
+          }
+        ]
+      }
+    },
+    {
+      "path": "qualification/registered/r0025-lifecycle.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for r0025-lifecycle; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/r0025-lifecycle.log",
+      "originalFileName": "r0025-lifecycle.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "0f0c1a6ee15cb59467c63a85bf2d1969e1f6e56c049521ea6785dd3a1d95d24a",
+      "normalizedSha256": "3c1fc876e8aac62e07e0c9d88390dd248681eb7c47c0d1ffc55458b4cb86a7e6",
+      "rawBytes": 1661,
+      "normalizedBytes": 1647,
+      "normalization": {
+        "applied": true,
+        "reason": "Only checkout/output/runtime path strings are normalized; numerical observations, assertions, counts, timestamps and embedded original digests remain unchanged.",
+        "replacements": [
+          {
+            "placeholder": "<candidate-checkout>",
+            "occurrences": 1,
+            "reason": "candidate checkout path"
+          }
+        ]
+      }
+    },
+    {
+      "path": "qualification/registered/r0040-phase1-rain.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for r0040-phase1-rain; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/r0040-phase1-rain.log",
+      "originalFileName": "r0040-phase1-rain.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "0b3a7aa50dbbd298ee3b4354a37d57b17fa1087ad89a5807945d397699efb062",
+      "normalizedSha256": "0b3a7aa50dbbd298ee3b4354a37d57b17fa1087ad89a5807945d397699efb062",
+      "rawBytes": 14069,
+      "normalizedBytes": 14069,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/native-test-glob-mjs.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for native-test-glob-mjs; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/native-test-glob-mjs.log",
+      "originalFileName": "native-test-glob-mjs.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "596d8e44a209eef7b3a96dd092c06f7a21f846f77d36ddd5c3579338a500d358",
+      "normalizedSha256": "596d8e44a209eef7b3a96dd092c06f7a21f846f77d36ddd5c3579338a500d358",
+      "rawBytes": 4212,
+      "normalizedBytes": 4212,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/r0009-date-mutations.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for r0009-date-mutations; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/r0009-date-mutations.log",
+      "originalFileName": "r0009-date-mutations.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "a1bda8c06dad17ea5710e2cac6b2f7c2a09b3ac5cb9ec8fd47cd5004b0d3f2a7",
+      "normalizedSha256": "9b504d5f7a3133f8398b4e2df706f30b0b0feaff223c8efe80669e93f89e23fa",
+      "rawBytes": 19109,
+      "normalizedBytes": 19055,
+      "normalization": {
+        "applied": true,
+        "reason": "Only checkout/output/runtime path strings are normalized; numerical observations, assertions, counts, timestamps and embedded original digests remain unchanged.",
+        "replacements": [
+          {
+            "placeholder": "{receipt}/registered",
+            "occurrences": 9,
+            "reason": "registered output directory"
+          },
+          {
+            "placeholder": "<temporary-directory>",
+            "occurrences": 9,
+            "reason": "temporary fixture directory prefix"
+          }
+        ]
+      }
+    },
+    {
+      "path": "qualification/registered/r000f-mutations.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for r000f-mutations; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/r000f-mutations.log",
+      "originalFileName": "r000f-mutations.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "235fafac6f6d36b919e64fd009eeae57908b94a30e5591dd1c8087aac1b7d167",
+      "normalizedSha256": "235fafac6f6d36b919e64fd009eeae57908b94a30e5591dd1c8087aac1b7d167",
+      "rawBytes": 396,
+      "normalizedBytes": 396,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/r000f-reset-mutations.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for r000f-reset-mutations; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/r000f-reset-mutations.log",
+      "originalFileName": "r000f-reset-mutations.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "11b47031fcc5d71ad9b5e84c7d4d679f8a6a5b43456be699a54b5ac4cd95bdcc",
+      "normalizedSha256": "11b47031fcc5d71ad9b5e84c7d4d679f8a6a5b43456be699a54b5ac4cd95bdcc",
+      "rawBytes": 215,
+      "normalizedBytes": 215,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/r0010-mutations.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for r0010-mutations; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/r0010-mutations.log",
+      "originalFileName": "r0010-mutations.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "f83fedb1a0394aa570d5f20bd823c5e46c1eafa3128655146b8b8ebcbb2e9cb1",
+      "normalizedSha256": "f83fedb1a0394aa570d5f20bd823c5e46c1eafa3128655146b8b8ebcbb2e9cb1",
+      "rawBytes": 53,
+      "normalizedBytes": 53,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/r0036-mutations.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for r0036-mutations; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/r0036-mutations.log",
+      "originalFileName": "r0036-mutations.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "a3559d1d0a9942c60eb44af904255f3bff05c533d881c9ad6c636648bae5cc2d",
+      "normalizedSha256": "a3559d1d0a9942c60eb44af904255f3bff05c533d881c9ad6c636648bae5cc2d",
+      "rawBytes": 10093,
+      "normalizedBytes": 10093,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/r0011-mutations.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for r0011-mutations; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/r0011-mutations.log",
+      "originalFileName": "r0011-mutations.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "1f4eaf97799c43738dceeeb28b7d3df09bf87800588beb2a29cc53cec209b79c",
+      "normalizedSha256": "1f4eaf97799c43738dceeeb28b7d3df09bf87800588beb2a29cc53cec209b79c",
+      "rawBytes": 237,
+      "normalizedBytes": 237,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/r0012-effects-mutations.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for r0012-effects-mutations; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/r0012-effects-mutations.log",
+      "originalFileName": "r0012-effects-mutations.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "d05dfd9bc77cdd42b02167e82c4fed789ff9ef04481c4cb5e1f352cab29f045e",
+      "normalizedSha256": "d05dfd9bc77cdd42b02167e82c4fed789ff9ef04481c4cb5e1f352cab29f045e",
+      "rawBytes": 104,
+      "normalizedBytes": 104,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/r0012-mutations.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for r0012-mutations; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/r0012-mutations.log",
+      "originalFileName": "r0012-mutations.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "f748f04fb750479677e52669486a89cc6a1f0354852924929493b2fa883d7558",
+      "normalizedSha256": "f748f04fb750479677e52669486a89cc6a1f0354852924929493b2fa883d7558",
+      "rawBytes": 197,
+      "normalizedBytes": 197,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/r0018-appearance-mutations.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for r0018-appearance-mutations; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/r0018-appearance-mutations.log",
+      "originalFileName": "r0018-appearance-mutations.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "d7ade87bc520858114b4a0fa4ccbfc7d373b32aa0dab07db13cd1f2fa9a955b2",
+      "normalizedSha256": "d7ade87bc520858114b4a0fa4ccbfc7d373b32aa0dab07db13cd1f2fa9a955b2",
+      "rawBytes": 2711,
+      "normalizedBytes": 2711,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/r001a-mutations.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for r001a-mutations; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/r001a-mutations.log",
+      "originalFileName": "r001a-mutations.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "4ca7b47d0406d4efd44a1a1b6d60e7065cc59a3ced1dccc12c224c71ad14d728",
+      "normalizedSha256": "4ca7b47d0406d4efd44a1a1b6d60e7065cc59a3ced1dccc12c224c71ad14d728",
+      "rawBytes": 110,
+      "normalizedBytes": 110,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/r001d-diagnostics.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for r001d-diagnostics; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/r001d-diagnostics.log",
+      "originalFileName": "r001d-diagnostics.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "27c94fcb51ac2cdc45bf18bfe8e7ed385f8e92f19e0c8de2209085b8792a9834",
+      "normalizedSha256": "27c94fcb51ac2cdc45bf18bfe8e7ed385f8e92f19e0c8de2209085b8792a9834",
+      "rawBytes": 1709,
+      "normalizedBytes": 1709,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/r001d-mutations.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for r001d-mutations; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/r001d-mutations.log",
+      "originalFileName": "r001d-mutations.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "646e49eeb32a8701ff5a458ba118b18865c2241c5b8502761d748739781d11e4",
+      "normalizedSha256": "ad20702674313343a415da4ef4e84e869c3ffd7a9e6c9c00b1d723793525a555",
+      "rawBytes": 1123,
+      "normalizedBytes": 1109,
+      "normalization": {
+        "applied": true,
+        "reason": "Only checkout/output/runtime path strings are normalized; numerical observations, assertions, counts, timestamps and embedded original digests remain unchanged.",
+        "replacements": [
+          {
+            "placeholder": "<candidate-checkout>",
+            "occurrences": 1,
+            "reason": "candidate checkout path"
+          }
+        ]
+      }
+    },
+    {
+      "path": "qualification/registered/r001f-mutations.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for r001f-mutations; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/r001f-mutations.log",
+      "originalFileName": "r001f-mutations.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "ee7b48bd86505ef8a44ae3dc7a6c28dcc745744ed91a2bdf1a9a38c5d58e82aa",
+      "normalizedSha256": "ee7b48bd86505ef8a44ae3dc7a6c28dcc745744ed91a2bdf1a9a38c5d58e82aa",
+      "rawBytes": 59,
+      "normalizedBytes": 59,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/r0022-native-navigation.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for r0022-native-navigation; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/r0022-native-navigation.log",
+      "originalFileName": "r0022-native-navigation.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "cc5b15690dcb994d91f7d81246791d5909f7ae0a8c1e8adbcc0359eb2ef2524e",
+      "normalizedSha256": "cc5b15690dcb994d91f7d81246791d5909f7ae0a8c1e8adbcc0359eb2ef2524e",
+      "rawBytes": 1179,
+      "normalizedBytes": 1179,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/r0023-mutations.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for r0023-mutations; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/r0023-mutations.log",
+      "originalFileName": "r0023-mutations.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "b65a12b57263bb7e4fe8e29d7cb596ea5040d902a6eff286352efc5cd1c88020",
+      "normalizedSha256": "b65a12b57263bb7e4fe8e29d7cb596ea5040d902a6eff286352efc5cd1c88020",
+      "rawBytes": 158,
+      "normalizedBytes": 158,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/r0025-mutations.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for r0025-mutations; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/r0025-mutations.log",
+      "originalFileName": "r0025-mutations.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "04091753c00c85bef0fa425f17ad2b60966759b08ea9cba5ba411832673c6475",
+      "normalizedSha256": "fafe289a28e9f9895b7580027e080beb6b61eb06f625c9c8f0558af8b9ef52d5",
+      "rawBytes": 2753,
+      "normalizedBytes": 2733,
+      "normalization": {
+        "applied": true,
+        "reason": "Only checkout/output/runtime path strings are normalized; numerical observations, assertions, counts, timestamps and embedded original digests remain unchanged.",
+        "replacements": [
+          {
+            "placeholder": "{receipt}/registered",
+            "occurrences": 1,
+            "reason": "registered output directory"
+          },
+          {
+            "placeholder": "<candidate-checkout>",
+            "occurrences": 1,
+            "reason": "candidate checkout path"
+          },
+          {
+            "placeholder": "<temporary-directory>",
+            "occurrences": 1,
+            "reason": "temporary fixture directory prefix"
+          }
+        ]
+      }
+    },
+    {
+      "path": "qualification/registered/rlgwo-docs-contract.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for rlgwo-docs-contract; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/rlgwo-docs-contract.log",
+      "originalFileName": "rlgwo-docs-contract.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "afdd039c2491dd66ccdd6b7e16861357cbfdb07936a9d76b58c06efd03352b56",
+      "normalizedSha256": "bbb7bccb1aca2d43141abb9f149647e3ac795b55b81ecc46fd67e10655b8a6ff",
+      "rawBytes": 28865,
+      "normalizedBytes": 28851,
+      "normalization": {
+        "applied": true,
+        "reason": "Only checkout/output/runtime path strings are normalized; numerical observations, assertions, counts, timestamps and embedded original digests remain unchanged.",
+        "replacements": [
+          {
+            "placeholder": "<candidate-checkout>",
+            "occurrences": 1,
+            "reason": "candidate checkout path"
+          }
+        ]
+      }
+    },
+    {
+      "path": "qualification/registered/v1_storage.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for v1_storage; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/v1_storage.log",
+      "originalFileName": "v1_storage.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "31b0e3be9a6fdb5c28a57b0d9e987a4ea419f095c3845815928ebfc10f654348",
+      "normalizedSha256": "31b0e3be9a6fdb5c28a57b0d9e987a4ea419f095c3845815928ebfc10f654348",
+      "rawBytes": 594,
+      "normalizedBytes": 594,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/r0022-lunar-consumers-direct.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for r0022-lunar-consumers-direct; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/r0022-lunar-consumers-direct.log",
+      "originalFileName": "r0022-lunar-consumers-direct.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "54305fb0a58e5f52d3161e35764555a856fd8f541c14ce14517c93c8e1b60e06",
+      "normalizedSha256": "cf9a4d44e8811a631247d862a235cd13bc24d71361abfb3bac3acc6678c524e5",
+      "rawBytes": 2100,
+      "normalizedBytes": 2086,
+      "normalization": {
+        "applied": true,
+        "reason": "Only checkout/output/runtime path strings are normalized; numerical observations, assertions, counts, timestamps and embedded original digests remain unchanged.",
+        "replacements": [
+          {
+            "placeholder": "<candidate-checkout>",
+            "occurrences": 1,
+            "reason": "candidate checkout path"
+          }
+        ]
+      }
+    },
+    {
+      "path": "qualification/registered/tools-qa-r0021-native-sanitize.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for tools-qa-r0021-native-sanitize; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/tools-qa-r0021-native-sanitize.log",
+      "originalFileName": "tools-qa-r0021-native-sanitize.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "015ee4f62deb88ffb43b6befbe30059c397212374365da7d0624e8923acb6f43",
+      "normalizedSha256": "015ee4f62deb88ffb43b6befbe30059c397212374365da7d0624e8923acb6f43",
+      "rawBytes": 137,
+      "normalizedBytes": 137,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/real-sky-moon-projection-cache.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for real-sky-moon-projection-cache; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/real-sky-moon-projection-cache.log",
+      "originalFileName": "real-sky-moon-projection-cache.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "b4df387294b2c2187f00e92f20e27a62996f9609b1e49e986e38d8743a52d694",
+      "normalizedSha256": "b4df387294b2c2187f00e92f20e27a62996f9609b1e49e986e38d8743a52d694",
+      "rawBytes": 12571,
+      "normalizedBytes": 12571,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/real-sky-native-lunar-boundaries.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for real-sky-native-lunar-boundaries; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/real-sky-native-lunar-boundaries.log",
+      "originalFileName": "real-sky-native-lunar-boundaries.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "3ed1e1ba2b0ebda2b9174d57ba4e4e14c9c9aa162a0c98a433697a7b50a73446",
+      "normalizedSha256": "3ed1e1ba2b0ebda2b9174d57ba4e4e14c9c9aa162a0c98a433697a7b50a73446",
+      "rawBytes": 903,
+      "normalizedBytes": 903,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/real-sky-mjs.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for real-sky-mjs; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/real-sky-mjs.log",
+      "originalFileName": "real-sky-mjs.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "becc50bb9c67d8016bf20a8e5a739235929d1ae0017ea156dbc0d09c44451f75",
+      "normalizedSha256": "becc50bb9c67d8016bf20a8e5a739235929d1ae0017ea156dbc0d09c44451f75",
+      "rawBytes": 105618,
+      "normalizedBytes": 105618,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/real-sky-cjs.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for real-sky-cjs; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/real-sky-cjs.log",
+      "originalFileName": "real-sky-cjs.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "9d86b6ec62bbd8a5b57a8a459c9f97be5a8d4052a4a9e1a4c79403904b1d902e",
+      "normalizedSha256": "9d86b6ec62bbd8a5b57a8a459c9f97be5a8d4052a4a9e1a4c79403904b1d902e",
+      "rawBytes": 4087,
+      "normalizedBytes": 4087,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/real-sky-native-head-handoff.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for real-sky-native-head-handoff; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/real-sky-native-head-handoff.log",
+      "originalFileName": "real-sky-native-head-handoff.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "131bd5f0d00024e96a4423839f34b24fec41225a34b09bedf94f06a51384afa8",
+      "normalizedSha256": "131bd5f0d00024e96a4423839f34b24fec41225a34b09bedf94f06a51384afa8",
+      "rawBytes": 1228,
+      "normalizedBytes": 1228,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/moon-tests-cjs.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for moon-tests-cjs; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/moon-tests-cjs.log",
+      "originalFileName": "moon-tests-cjs.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "b7dc253b520dea07a604f4a8868e47b3af981f15c2bd99787b3962e889c2e3be",
+      "normalizedSha256": "b7dc253b520dea07a604f4a8868e47b3af981f15c2bd99787b3962e889c2e3be",
+      "rawBytes": 61704,
+      "normalizedBytes": 61704,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/py-real-sky-chromium_startup_defaults_test.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for py-real-sky-chromium_startup_defaults_test; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/py-real-sky-chromium_startup_defaults_test.log",
+      "originalFileName": "py-real-sky-chromium_startup_defaults_test.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "4b40a4d295f351d980391eabc67357c89cce7a99f256806b29af2d4f76c97911",
+      "normalizedSha256": "4b40a4d295f351d980391eabc67357c89cce7a99f256806b29af2d4f76c97911",
+      "rawBytes": 472,
+      "normalizedBytes": 472,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/py-real-sky-cp9_browser_runtime_test.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for py-real-sky-cp9_browser_runtime_test; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/py-real-sky-cp9_browser_runtime_test.log",
+      "originalFileName": "py-real-sky-cp9_browser_runtime_test.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "b4e36e290b36967fe5f47d64c4a86a7986056b8139650467d80ca5c1a9670c9a",
+      "normalizedSha256": "b4e36e290b36967fe5f47d64c4a86a7986056b8139650467d80ca5c1a9670c9a",
+      "rawBytes": 746,
+      "normalizedBytes": 746,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/py-real-sky-first_complete_scene_test.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for py-real-sky-first_complete_scene_test; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/py-real-sky-first_complete_scene_test.log",
+      "originalFileName": "py-real-sky-first_complete_scene_test.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "6d1ff9e623720e38f3b60a6e0bee8f30c53e5491c81748f47f3dce4f9b4e0398",
+      "normalizedSha256": "6d1ff9e623720e38f3b60a6e0bee8f30c53e5491c81748f47f3dce4f9b4e0398",
+      "rawBytes": 2066,
+      "normalizedBytes": 2066,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/py-real-sky-generator_atomicity_test.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for py-real-sky-generator_atomicity_test; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/py-real-sky-generator_atomicity_test.log",
+      "originalFileName": "py-real-sky-generator_atomicity_test.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "81440353f80da76ba509719c0418d883ef2e52101259317b0d951617e175dcbf",
+      "normalizedSha256": "81440353f80da76ba509719c0418d883ef2e52101259317b0d951617e175dcbf",
+      "rawBytes": 1859,
+      "normalizedBytes": 1859,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/py-real-sky-geography_harness_test.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for py-real-sky-geography_harness_test; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/py-real-sky-geography_harness_test.log",
+      "originalFileName": "py-real-sky-geography_harness_test.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "e2a6611deb334eb112911980769c5f698fe180e8aefab622f9fa0fbb3cd58513",
+      "normalizedSha256": "e2a6611deb334eb112911980769c5f698fe180e8aefab622f9fa0fbb3cd58513",
+      "rawBytes": 470,
+      "normalizedBytes": 470,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/py-real-sky-initial_source_association_test.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for py-real-sky-initial_source_association_test; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/py-real-sky-initial_source_association_test.log",
+      "originalFileName": "py-real-sky-initial_source_association_test.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "bb7ef2e4bc7a1c8a3f82bc0197e563da3791c1865c892546556d79eec79cacf0",
+      "normalizedSha256": "bb7ef2e4bc7a1c8a3f82bc0197e563da3791c1865c892546556d79eec79cacf0",
+      "rawBytes": 1246,
+      "normalizedBytes": 1246,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/py-real-sky-moon_build_guard_test.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for py-real-sky-moon_build_guard_test; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/py-real-sky-moon_build_guard_test.log",
+      "originalFileName": "py-real-sky-moon_build_guard_test.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "8f83655bb6657d95c731d18db9d4b413d5caadaca1972f0370a681748e91e9b9",
+      "normalizedSha256": "77f466413a83e63a1f0c836176a7051cf7e544211c911f3db48529877aa5849a",
+      "rawBytes": 2992,
+      "normalizedBytes": 2920,
+      "normalization": {
+        "applied": true,
+        "reason": "Only checkout/output/runtime path strings are normalized; numerical observations, assertions, counts, timestamps and embedded original digests remain unchanged.",
+        "replacements": [
+          {
+            "placeholder": "{receipt}/registered",
+            "occurrences": 12,
+            "reason": "registered output directory"
+          },
+          {
+            "placeholder": "<temporary-directory>",
+            "occurrences": 12,
+            "reason": "temporary fixture directory prefix"
+          }
+        ]
+      }
+    },
+    {
+      "path": "qualification/registered/py-real-sky-moon_runtime_identity_test.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for py-real-sky-moon_runtime_identity_test; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/py-real-sky-moon_runtime_identity_test.log",
+      "originalFileName": "py-real-sky-moon_runtime_identity_test.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "dafd50ffaee72bc3222856900fce776c536fef349ede3592f40e92a738269fb5",
+      "normalizedSha256": "dafd50ffaee72bc3222856900fce776c536fef349ede3592f40e92a738269fb5",
+      "rawBytes": 231,
+      "normalizedBytes": 231,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/py-real-sky-native_entry_order_test.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for py-real-sky-native_entry_order_test; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/py-real-sky-native_entry_order_test.log",
+      "originalFileName": "py-real-sky-native_entry_order_test.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "9fc1cf20655f9d785408dede54e842ec6d4753a51bfed5251a501628046802ce",
+      "normalizedSha256": "9fc1cf20655f9d785408dede54e842ec6d4753a51bfed5251a501628046802ce",
+      "rawBytes": 283,
+      "normalizedBytes": 283,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/py-real-sky-native_horizon_build_test.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for py-real-sky-native_horizon_build_test; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/py-real-sky-native_horizon_build_test.log",
+      "originalFileName": "py-real-sky-native_horizon_build_test.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "e4f27cce59100b7acf7ee5a91a0fcbff099cfb4d57a9f4c2829b14743de22e42",
+      "normalizedSha256": "e4f27cce59100b7acf7ee5a91a0fcbff099cfb4d57a9f4c2829b14743de22e42",
+      "rawBytes": 233,
+      "normalizedBytes": 233,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/py-real-sky-native_spectral_cache_build_test.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for py-real-sky-native_spectral_cache_build_test; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/py-real-sky-native_spectral_cache_build_test.log",
+      "originalFileName": "py-real-sky-native_spectral_cache_build_test.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "b7f32342c0d0c1ea9c03703fc5d70b2f32b78e8582f5dbf43b9fbd711b02d311",
+      "normalizedSha256": "b7f32342c0d0c1ea9c03703fc5d70b2f32b78e8582f5dbf43b9fbd711b02d311",
+      "rawBytes": 2415,
+      "normalizedBytes": 2415,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/py-real-sky-platform_acceptance_test.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for py-real-sky-platform_acceptance_test; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/py-real-sky-platform_acceptance_test.log",
+      "originalFileName": "py-real-sky-platform_acceptance_test.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "e107b0183b154e0473713ed6debc4e183c586b1274fd26d29439583970fff3d8",
+      "normalizedSha256": "e107b0183b154e0473713ed6debc4e183c586b1274fd26d29439583970fff3d8",
+      "rawBytes": 1760,
+      "normalizedBytes": 1760,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/py-moon-build.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for py-moon-build; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/py-moon-build.log",
+      "originalFileName": "py-moon-build.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "187f163168e1af62c0427cadf6d9db09c821edd57b170a0ddcf92ef74d502567",
+      "normalizedSha256": "187f163168e1af62c0427cadf6d9db09c821edd57b170a0ddcf92ef74d502567",
+      "rawBytes": 258,
+      "normalizedBytes": 258,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/py-test_installer_preview_normal_profile.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for py-test_installer_preview_normal_profile; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/py-test_installer_preview_normal_profile.log",
+      "originalFileName": "py-test_installer_preview_normal_profile.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "4aa9133b9a45116a82a63ce06ddfc3333230832d19725f7e281d7d636d82f59b",
+      "normalizedSha256": "4aa9133b9a45116a82a63ce06ddfc3333230832d19725f7e281d7d636d82f59b",
+      "rawBytes": 1947,
+      "normalizedBytes": 1947,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/py-test_install_select_asset.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for py-test_install_select_asset; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/py-test_install_select_asset.log",
+      "originalFileName": "py-test_install_select_asset.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "56bfcb96866577a41dcdc7decee01aff108bb2f7e1e64ebca865267ab7027592",
+      "normalizedSha256": "56bfcb96866577a41dcdc7decee01aff108bb2f7e1e64ebca865267ab7027592",
+      "rawBytes": 892,
+      "normalizedBytes": 892,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/py-test_r0007_native_qualification.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for py-test_r0007_native_qualification; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/py-test_r0007_native_qualification.log",
+      "originalFileName": "py-test_r0007_native_qualification.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "dbebfeaadc132a4c711fb6b1ec669e7874c59ec7091296f71d94eddd63408f7c",
+      "normalizedSha256": "dbebfeaadc132a4c711fb6b1ec669e7874c59ec7091296f71d94eddd63408f7c",
+      "rawBytes": 4531,
+      "normalizedBytes": 4531,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/py-test_r0007_native_request.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for py-test_r0007_native_request; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/py-test_r0007_native_request.log",
+      "originalFileName": "py-test_r0007_native_request.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "8ca67b777fe819b4a56508235a4b11925353bb751f5ea3e28c98665031433de5",
+      "normalizedSha256": "8ca67b777fe819b4a56508235a4b11925353bb751f5ea3e28c98665031433de5",
+      "rawBytes": 4414,
+      "normalizedBytes": 4414,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/py-test_r0007_operation_timing.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for py-test_r0007_operation_timing; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/py-test_r0007_operation_timing.log",
+      "originalFileName": "py-test_r0007_operation_timing.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "2c9b2d7af9b280104cb05d7f098d11a48cbc5ac6b99feae5a3b5b8ec5b0f6e27",
+      "normalizedSha256": "2c9b2d7af9b280104cb05d7f098d11a48cbc5ac6b99feae5a3b5b8ec5b0f6e27",
+      "rawBytes": 1171,
+      "normalizedBytes": 1171,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/py-test_r0007_public_delivery.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for py-test_r0007_public_delivery; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/py-test_r0007_public_delivery.log",
+      "originalFileName": "py-test_r0007_public_delivery.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "98233d44fec65d603a938e32f04cffa34f1c85fb426ae0aa1f3782a0ec968c1e",
+      "normalizedSha256": "98233d44fec65d603a938e32f04cffa34f1c85fb426ae0aa1f3782a0ec968c1e",
+      "rawBytes": 4641,
+      "normalizedBytes": 4641,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/py-test_r000f_native_helpers.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for py-test_r000f_native_helpers; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/py-test_r000f_native_helpers.log",
+      "originalFileName": "py-test_r000f_native_helpers.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "21dde886c891282b6de5c0ee420f492a309221ccd5756ed29822eb3abd61aa13",
+      "normalizedSha256": "21dde886c891282b6de5c0ee420f492a309221ccd5756ed29822eb3abd61aa13",
+      "rawBytes": 933,
+      "normalizedBytes": 933,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/py-test_r002a_qualification.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for py-test_r002a_qualification; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/py-test_r002a_qualification.log",
+      "originalFileName": "py-test_r002a_qualification.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "d69410e3a131fd37a11e84a18e70882cbabf441228dccd8cc0c1c79508782159",
+      "normalizedSha256": "d69410e3a131fd37a11e84a18e70882cbabf441228dccd8cc0c1c79508782159",
+      "rawBytes": 6656,
+      "normalizedBytes": 6656,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/py-test_regression_ledger.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for py-test_regression_ledger; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/py-test_regression_ledger.log",
+      "originalFileName": "py-test_regression_ledger.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "8863e31625a0fdede65996dd758d8b747fd3da978d8ac5bc3ba1288922154611",
+      "normalizedSha256": "8863e31625a0fdede65996dd758d8b747fd3da978d8ac5bc3ba1288922154611",
+      "rawBytes": 3275,
+      "normalizedBytes": 3275,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/py-test_solar_continuity.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for py-test_solar_continuity; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/py-test_solar_continuity.log",
+      "originalFileName": "py-test_solar_continuity.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "ea3e748f0f97b97ce3d6a911bdc11138a6838f32d70e5d9586ddd59ab7bb45bb",
+      "normalizedSha256": "ea3e748f0f97b97ce3d6a911bdc11138a6838f32d70e5d9586ddd59ab7bb45bb",
+      "rawBytes": 1078,
+      "normalizedBytes": 1078,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/py-test_verify_v1_pages.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for py-test_verify_v1_pages; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/py-test_verify_v1_pages.log",
+      "originalFileName": "py-test_verify_v1_pages.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "62e39dfb1c013db4d5a4ef09f300d4029bdb6c7956d5b8b10fb019e0e3e83126",
+      "normalizedSha256": "62e39dfb1c013db4d5a4ef09f300d4029bdb6c7956d5b8b10fb019e0e3e83126",
+      "rawBytes": 2638,
+      "normalizedBytes": 2638,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/py-r0022-paint-cost.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for py-r0022-paint-cost; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/py-r0022-paint-cost.log",
+      "originalFileName": "py-r0022-paint-cost.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "da44a183da0cfd5df8e5dabb8908549e67c49bcf61556ed9cf0de71ec891c4f7",
+      "normalizedSha256": "da44a183da0cfd5df8e5dabb8908549e67c49bcf61556ed9cf0de71ec891c4f7",
+      "rawBytes": 4334,
+      "normalizedBytes": 4334,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/py-weather-no-timetable-assembly.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for py-weather-no-timetable-assembly; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/py-weather-no-timetable-assembly.log",
+      "originalFileName": "py-weather-no-timetable-assembly.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "aff2540d2b42bb02c5e7e0c673d6a170188e15c7b30d2a15358e2a5baf60db1d",
+      "normalizedSha256": "aff2540d2b42bb02c5e7e0c673d6a170188e15c7b30d2a15358e2a5baf60db1d",
+      "rawBytes": 1444,
+      "normalizedBytes": 1444,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/py-weather-no-timetable-native-oracles.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for py-weather-no-timetable-native-oracles; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/py-weather-no-timetable-native-oracles.log",
+      "originalFileName": "py-weather-no-timetable-native-oracles.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "83400ed742bdd2f211ce6d22b4bd8bac41e890efcdb6cfa4acea9f02433f1a86",
+      "normalizedSha256": "83400ed742bdd2f211ce6d22b4bd8bac41e890efcdb6cfa4acea9f02433f1a86",
+      "rawBytes": 12811,
+      "normalizedBytes": 12811,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/vendor-scientific.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for vendor-scientific; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/vendor-scientific.log",
+      "originalFileName": "vendor-scientific.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "167ae8d8263b65268d6ad344eeb00d2dfc2c1d0ea9dddbfaddb0dacd4df2cb4c",
+      "normalizedSha256": "167ae8d8263b65268d6ad344eeb00d2dfc2c1d0ea9dddbfaddb0dacd4df2cb4c",
+      "rawBytes": 51,
+      "normalizedBytes": 51,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/real-sky-r0034-a1-aureole-lattice.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for real-sky-r0034-a1-aureole-lattice; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/real-sky-r0034-a1-aureole-lattice.log",
+      "originalFileName": "real-sky-r0034-a1-aureole-lattice.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "8f62448b0a71049b27f05d23bcc2c5c94749ec53d0c33af9c8b6a80dc2f30990",
+      "normalizedSha256": "8f62448b0a71049b27f05d23bcc2c5c94749ec53d0c33af9c8b6a80dc2f30990",
+      "rawBytes": 1826,
+      "normalizedBytes": 1826,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/real-sky-r0035-scintillation.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for real-sky-r0035-scintillation; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/real-sky-r0035-scintillation.log",
+      "originalFileName": "real-sky-r0035-scintillation.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "47da99599d9f44e06b0922ed08aca747a841db1470a2c8d49bcb11fe44c1ff93",
+      "normalizedSha256": "47da99599d9f44e06b0922ed08aca747a841db1470a2c8d49bcb11fe44c1ff93",
+      "rawBytes": 16013,
+      "normalizedBytes": 16013,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/census/native-runner-contract.log",
+      "scope": "final-command-output",
+      "format": "text",
+      "description": "Raw command output for native-runner-contract; counts/exclusions remain in its parent results.json.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/census/native-runner-contract.log",
+      "originalFileName": "native-runner-contract.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "4139f2779b1854f49fcc35f212f27c9da2e65db25469d2c9361ff4955be5af3a",
+      "normalizedSha256": "4139f2779b1854f49fcc35f212f27c9da2e65db25469d2c9361ff4955be5af3a",
+      "rawBytes": 8244,
+      "normalizedBytes": 8244,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/registered/scientific/results.json",
+      "scope": "final-scientific-child-receipt",
+      "format": "json",
+      "description": "Nested scientific runner verdict and original scope.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/registered/scientific/results.json",
+      "originalFileName": "results.json",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "c8edc896cbc90fa374b01491ee7c5f30892bf1ed08c3b04d62ca8726b3fc9765",
+      "normalizedSha256": "5f315278a267df9dec0fe3268a7fd1a38d995b27e7aa296ddb6e11c73e44ad5a",
+      "rawBytes": 5051,
+      "normalizedBytes": 4771,
+      "normalization": {
+        "applied": true,
+        "reason": "Only checkout/output/runtime path strings are normalized; numerical observations, assertions, counts, timestamps and embedded original digests remain unchanged.",
+        "replacements": [
+          {
+            "placeholder": "<python-executable>",
+            "occurrences": 2,
+            "reason": "recorded interpreter installation path"
+          },
+          {
+            "placeholder": "{receipt}/registered",
+            "occurrences": 29,
+            "reason": "registered output directory"
+          },
+          {
+            "placeholder": "<temporary-directory>",
+            "occurrences": 29,
+            "reason": "temporary fixture directory prefix"
+          }
+        ]
+      }
+    },
+    {
+      "path": "qualification/build/build-first.json",
+      "scope": "final-generated-source-contract",
+      "format": "json",
+      "description": "Final build-final-first.json receipt; no browser or delivery acceptance inferred.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/build/build-first.json",
+      "originalFileName": "build-clear-first.json",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "380a60bea87851866e1c93afa3324c97722d9ae885491f13676340482f9d8ad3",
+      "normalizedSha256": "380a60bea87851866e1c93afa3324c97722d9ae885491f13676340482f9d8ad3",
+      "rawBytes": 399,
+      "normalizedBytes": 399,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/build/build-second.json",
+      "scope": "final-generated-source-contract",
+      "format": "json",
+      "description": "Final build-final-second.json receipt; no browser or delivery acceptance inferred.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/build/build-second.json",
+      "originalFileName": "build-clear-second.json",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "af66ce99af8e38db8c9800c03224500e00baa51da1224d090a74eabba6066c00",
+      "normalizedSha256": "af66ce99af8e38db8c9800c03224500e00baa51da1224d090a74eabba6066c00",
+      "rawBytes": 399,
+      "normalizedBytes": 399,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/build/pins.json",
+      "scope": "final-generated-source-contract",
+      "format": "json",
+      "description": "Final pins-final.json receipt; no browser or delivery acceptance inferred.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/build/pins.json",
+      "originalFileName": "pins-clear.json",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "cd637bab25d02111f58333d8a3e22b7ae4ada989c740535b097379eee0ddcb01",
+      "normalizedSha256": "cd637bab25d02111f58333d8a3e22b7ae4ada989c740535b097379eee0ddcb01",
+      "rawBytes": 612,
+      "normalizedBytes": 612,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/build/verify-v1.txt",
+      "scope": "final-generated-source-contract",
+      "format": "text",
+      "description": "Final verify-v1-final.txt receipt; no browser or delivery acceptance inferred.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/build/verify-v1.txt",
+      "originalFileName": "verify-v1-clear.txt",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "c5967cdda99e71a4e605de899a61216d93dda81e525e8548c3a8a725dcf47dd3",
+      "normalizedSha256": "c5967cdda99e71a4e605de899a61216d93dda81e525e8548c3a8a725dcf47dd3",
+      "rawBytes": 315,
+      "normalizedBytes": 315,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/build/generator-atomicity.log",
+      "scope": "final-generated-source-contract",
+      "format": "text",
+      "description": "Final generator-atomicity-final.log receipt; no browser or delivery acceptance inferred.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/build/generator-atomicity.log",
+      "originalFileName": "py-real-sky-generator_atomicity_test.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "81440353f80da76ba509719c0418d883ef2e52101259317b0d951617e175dcbf",
+      "normalizedSha256": "81440353f80da76ba509719c0418d883ef2e52101259317b0d951617e175dcbf",
+      "rawBytes": 1859,
+      "normalizedBytes": 1859,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "development/first-full-registered-results.json",
+      "scope": "implementation-development-full-fail",
+      "format": "json",
+      "description": "First complete 87-command FAIL; subsequent repairs do not alter this verdict.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/development/first-full-registered-results.json",
+      "originalFileName": "results.json",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "62709a4ceed124c6fad6f5bcb9f33a0c3888334749901e8514d84888a201a379",
+      "normalizedSha256": "66e938f66f1119ec012893d991f0b92af3fe2aaf8e3636b73e141d63263bbe40",
+      "rawBytes": 546682,
+      "normalizedBytes": 542057,
+      "normalization": {
+        "applied": true,
+        "reason": "Only checkout/output/runtime path strings are normalized; numerical observations, assertions, counts, timestamps and embedded original digests remain unchanged.",
+        "replacements": [
+          {
+            "placeholder": "<python-executable>",
+            "occurrences": 61,
+            "reason": "recorded interpreter installation path"
+          },
+          {
+            "placeholder": "{receipt}",
+            "occurrences": 28,
+            "reason": "external receipt origin directory"
+          },
+          {
+            "placeholder": "<candidate-checkout>",
+            "occurrences": 49,
+            "reason": "candidate checkout's original or symlink locator"
+          },
+          {
+            "placeholder": "<temporary-directory>",
+            "occurrences": 26,
+            "reason": "temporary fixture directory prefix"
+          }
+        ]
+      }
+    },
+    {
+      "path": "development/first-full-qualification-failure-summary.json",
+      "scope": "implementation-development-full-fail",
+      "format": "json",
+      "description": "Compact exact first full-run matrix and raw receipt binding.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/development/first-full-qualification-failure-summary.json",
+      "originalFileName": "first-full-qualification-failure-summary.json",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "6342d2cfe7bf1dbab18159677ac7f3a3b28ef2f31833b07876b3df72eca596ea",
+      "normalizedSha256": "6342d2cfe7bf1dbab18159677ac7f3a3b28ef2f31833b07876b3df72eca596ea",
+      "rawBytes": 4130,
+      "normalizedBytes": 4130,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/generated-size.json",
+      "scope": "uncompressed-file-size",
+      "format": "json",
+      "description": "Built entry/offline/source/worker bytes versus the preferred dependency; not network or heap cost.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/generated-size.json",
+      "originalFileName": "generated-size-clear.json",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "150d60ecfc991e4b99f7a022dc3702d222df5c8372cfc8cf7bc2cf3cdca7da4f",
+      "normalizedSha256": "150d60ecfc991e4b99f7a022dc3702d222df5c8372cfc8cf7bc2cf3cdca7da4f",
+      "rawBytes": 2595,
+      "normalizedBytes": 2595,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "development/pre-clear-mask-scope/results.json",
+      "scope": "pre-correction-registered-source",
+      "format": "json",
+      "description": "Second full registered run, begun before the generated clear-mask object-identity counterexample. Preserve its actual terminal verdict and execution identity; it cannot qualify the corrected source.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/development/pre-clear-mask-scope/results.json",
+      "originalFileName": "results.json",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "223be4eaaf41eae5c7f428748b21372d4b9696678b60c96648fa235f7fc814b7",
+      "normalizedSha256": "d04fae373ba8e86e89af54ba2779cd36c23d5d721ef699f91fbd86f1362201be",
+      "rawBytes": 525764,
+      "normalizedBytes": 522625,
+      "normalization": {
+        "applied": true,
+        "reason": "Only checkout/output/runtime path strings are normalized; numerical observations, assertions, counts, timestamps and embedded original digests remain unchanged.",
+        "replacements": [
+          {
+            "placeholder": "<python-executable>",
+            "occurrences": 61,
+            "reason": "recorded interpreter installation path"
+          },
+          {
+            "placeholder": "{receipt}/development/pre-clear-mask-scope",
+            "occurrences": 8,
+            "reason": "pre-correction runner output directory"
+          },
+          {
+            "placeholder": "<temporary-directory>",
+            "occurrences": 6,
+            "reason": "temporary fixture directory prefix"
+          }
+        ]
+      }
+    },
+    {
+      "path": "development/pre-clear-mask-scope/build-first.json",
+      "scope": "pre-correction-source-or-cost",
+      "format": "json",
+      "description": "Pre-clear-mask-scope build or cost observation, retained at its original identity and timestamp; not the later corrected-source measurement.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/development/pre-clear-mask-scope/build-first.json",
+      "originalFileName": "build-final-first.json",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "89321722ffcdb6ae9b5131d499b67ba2dabcd6129dc6a9d3699ea8373b560ce6",
+      "normalizedSha256": "89321722ffcdb6ae9b5131d499b67ba2dabcd6129dc6a9d3699ea8373b560ce6",
+      "rawBytes": 399,
+      "normalizedBytes": 399,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "development/pre-clear-mask-scope/build-second.json",
+      "scope": "pre-correction-source-or-cost",
+      "format": "json",
+      "description": "Pre-clear-mask-scope build or cost observation, retained at its original identity and timestamp; not the later corrected-source measurement.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/development/pre-clear-mask-scope/build-second.json",
+      "originalFileName": "build-final-second.json",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "dc2a40168074210896da44a22598fa904c7b1d7ebe71849491a2c50b067a4d8d",
+      "normalizedSha256": "dc2a40168074210896da44a22598fa904c7b1d7ebe71849491a2c50b067a4d8d",
+      "rawBytes": 399,
+      "normalizedBytes": 399,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "development/pre-clear-mask-scope/pins.json",
+      "scope": "pre-correction-source-or-cost",
+      "format": "json",
+      "description": "Pre-clear-mask-scope build or cost observation, retained at its original identity and timestamp; not the later corrected-source measurement.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/development/pre-clear-mask-scope/pins.json",
+      "originalFileName": "pins-final.json",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "e023660c60ac77cc4d952c841a849361badb62611903fd157aa503f2f1b5c193",
+      "normalizedSha256": "e023660c60ac77cc4d952c841a849361badb62611903fd157aa503f2f1b5c193",
+      "rawBytes": 612,
+      "normalizedBytes": 612,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "development/pre-clear-mask-scope/verify-v1.txt",
+      "scope": "pre-correction-source-or-cost",
+      "format": "text",
+      "description": "Pre-clear-mask-scope build or cost observation, retained at its original identity and timestamp; not the later corrected-source measurement.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/development/pre-clear-mask-scope/verify-v1.txt",
+      "originalFileName": "verify-v1-final.txt",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "c5967cdda99e71a4e605de899a61216d93dda81e525e8548c3a8a725dcf47dd3",
+      "normalizedSha256": "c5967cdda99e71a4e605de899a61216d93dda81e525e8548c3a8a725dcf47dd3",
+      "rawBytes": 315,
+      "normalizedBytes": 315,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "development/pre-clear-mask-scope/generator-atomicity.log",
+      "scope": "pre-correction-source-or-cost",
+      "format": "text",
+      "description": "Pre-clear-mask-scope build or cost observation, retained at its original identity and timestamp; not the later corrected-source measurement.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/development/pre-clear-mask-scope/generator-atomicity.log",
+      "originalFileName": "generator-atomicity-final.log",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "030a50a7169736a7aec06d2f976ff03de38d31205d83d08489d5f7435c2353cb",
+      "normalizedSha256": "030a50a7169736a7aec06d2f976ff03de38d31205d83d08489d5f7435c2353cb",
+      "rawBytes": 1859,
+      "normalizedBytes": 1859,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "development/pre-clear-mask-scope/generated-size.json",
+      "scope": "pre-correction-source-or-cost",
+      "format": "json",
+      "description": "Pre-clear-mask-scope build or cost observation, retained at its original identity and timestamp; not the later corrected-source measurement.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/development/pre-clear-mask-scope/generated-size.json",
+      "originalFileName": "generated-size-final.json",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "5fc4a608156e76aa331f0d07c55f42e712792694fd5325dbc5397f28924b7094",
+      "normalizedSha256": "5fc4a608156e76aa331f0d07c55f42e712792694fd5325dbc5397f28924b7094",
+      "rawBytes": 2523,
+      "normalizedBytes": 2523,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "development/pre-clear-mask-scope/cost/host-raw.json",
+      "scope": "pre-correction-source-or-cost",
+      "format": "json",
+      "description": "Pre-clear-mask-scope build or cost observation, retained at its original identity and timestamp; not the later corrected-source measurement.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/development/pre-clear-mask-scope/cost/host-raw.json",
+      "originalFileName": "native-display-host-cost-exclusive-final.json",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "b43bb91dadaec537e515b5a684f7f8b8923ea2c85fa740f1d3b14ac6a4952ebb",
+      "normalizedSha256": "b43bb91dadaec537e515b5a684f7f8b8923ea2c85fa740f1d3b14ac6a4952ebb",
+      "rawBytes": 161710,
+      "normalizedBytes": 161710,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "development/pre-clear-mask-scope/cost/host-run.json",
+      "scope": "pre-correction-source-or-cost",
+      "format": "json",
+      "description": "Pre-clear-mask-scope build or cost observation, retained at its original identity and timestamp; not the later corrected-source measurement.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/development/pre-clear-mask-scope/cost/host-run.json",
+      "originalFileName": "native-display-host-cost-exclusive-final.run.json",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "642c6e814a31ae2926c4d62fe4695fa15c9372115eb8f66c4d1a359c1d55e733",
+      "normalizedSha256": "642c6e814a31ae2926c4d62fe4695fa15c9372115eb8f66c4d1a359c1d55e733",
+      "rawBytes": 510,
+      "normalizedBytes": 510,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "development/pre-clear-mask-scope/cost/host-report.md",
+      "scope": "pre-correction-source-or-cost",
+      "format": "markdown",
+      "description": "Pre-clear-mask-scope build or cost observation, retained at its original identity and timestamp; not the later corrected-source measurement.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/development/pre-clear-mask-scope/cost/host-report.md",
+      "originalFileName": "native-display-host-cost-exclusive-final.md",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "bb82656a386bf74957831c1c4b41868eea6ba53cdece50134952512c3add930e",
+      "normalizedSha256": "bb82656a386bf74957831c1c4b41868eea6ba53cdece50134952512c3add930e",
+      "rawBytes": 10531,
+      "normalizedBytes": 10531,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "development/pre-clear-mask-scope/cost/host-binding.json",
+      "scope": "pre-correction-source-or-cost",
+      "format": "json",
+      "description": "Pre-clear-mask-scope build or cost observation, retained at its original identity and timestamp; not the later corrected-source measurement.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/development/pre-clear-mask-scope/cost/host-binding.json",
+      "originalFileName": "native-display-host-cost-exclusive-final.interpretation.sources.json",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "5f2676f19e8cb8b16112fee96f58bb7ba74f5768ff4bf60d3eb12307deb5fddb",
+      "normalizedSha256": "5f2676f19e8cb8b16112fee96f58bb7ba74f5768ff4bf60d3eb12307deb5fddb",
+      "rawBytes": 8523,
+      "normalizedBytes": 8523,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "development/pre-clear-mask-scope/cost/worker-raw.json",
+      "scope": "pre-correction-source-or-cost",
+      "format": "json",
+      "description": "Pre-clear-mask-scope build or cost observation, retained at its original identity and timestamp; not the later corrected-source measurement.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/development/pre-clear-mask-scope/cost/worker-raw.json",
+      "originalFileName": "native-display-worker-cost-final.json",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "f9173fb6c5c22e2b2b098db94a22bee06ee4ecbd17d3c46c58ee60795b3b106a",
+      "normalizedSha256": "f9173fb6c5c22e2b2b098db94a22bee06ee4ecbd17d3c46c58ee60795b3b106a",
+      "rawBytes": 8359,
+      "normalizedBytes": 8359,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "development/pre-clear-mask-scope/cost/worker-binding.json",
+      "scope": "pre-correction-source-or-cost",
+      "format": "json",
+      "description": "Pre-clear-mask-scope build or cost observation, retained at its original identity and timestamp; not the later corrected-source measurement.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/development/pre-clear-mask-scope/cost/worker-binding.json",
+      "originalFileName": "native-display-worker-cost-binding.json",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "cea64dda11ad31d1410490674426742878f77f8e509608632f8750fa6ca44ec2",
+      "normalizedSha256": "cea64dda11ad31d1410490674426742878f77f8e509608632f8750fa6ca44ec2",
+      "rawBytes": 7486,
+      "normalizedBytes": 7486,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "development/pre-clear-mask-scope-census/results.json",
+      "scope": "pre-correction-registered-source",
+      "format": "json",
+      "description": "Earlier registration census before the additional generated-scope regression was registered; retain its actual 46-case result.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/development/pre-clear-mask-scope-census/results.json",
+      "originalFileName": "results.json",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "5cae68152d880ffe2dbec3fd373dd1531dd1983f88226d96ad5fb0dc1685f9ac",
+      "normalizedSha256": "1315b9ffbdb9c52b75ffaf9a82cbbe1a059c52499976947b660ce6b35328dd97",
+      "rawBytes": 55319,
+      "normalizedBytes": 55160,
+      "normalization": {
+        "applied": true,
+        "reason": "Only checkout/output/runtime path strings are normalized; numerical observations, assertions, counts, timestamps and embedded original digests remain unchanged.",
+        "replacements": [
+          {
+            "placeholder": "<python-executable>",
+            "occurrences": 3,
+            "reason": "recorded interpreter installation path"
+          }
+        ]
+      }
+    },
+    {
+      "path": "development/generated-clear-scope/final-instrument-red-receipt.json",
+      "scope": "implementation-development-identical-instrument-red",
+      "format": "json",
+      "description": "Exact final proposed instrument against the pre-correction generated build. Ten executed cases: eight intended behavioral failures, two nonclear controls pass, zero setup failures. Only the two strict-local-identity mutants were excluded.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/development/generated-clear-scope/final-instrument-red-receipt.json",
+      "originalFileName": "final-instrument-current-generated-red-receipt.json",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "8d5c327ff5a1400209f8f780f8575e3c32d961ed26161e43fb0bf49e0a648718",
+      "normalizedSha256": "30eeb96ab75ed88c9f56bbddd4684f432d35da3f7919ae2eb87392e70435a57b",
+      "rawBytes": 5689,
+      "normalizedBytes": 5551,
+      "normalization": {
+        "applied": true,
+        "reason": "Only checkout/output/runtime path strings are normalized; numerical observations, assertions, counts, timestamps and embedded original digests remain unchanged.",
+        "replacements": [
+          {
+            "placeholder": "{receipt}",
+            "occurrences": 3,
+            "reason": "external receipt origin directory"
+          },
+          {
+            "placeholder": "<candidate-checkout>",
+            "occurrences": 2,
+            "reason": "candidate checkout's original or symlink locator"
+          }
+        ]
+      }
+    },
+    {
+      "path": "development/generated-clear-scope/final-instrument-red.tap",
+      "scope": "implementation-development-identical-instrument-red",
+      "format": "text",
+      "description": "Raw output paired to the final proposed instrument; this concerns the replacement implementation, not exact rejected commit 0b.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/development/generated-clear-scope/final-instrument-red.tap",
+      "originalFileName": "final-instrument-current-generated-red.tap",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "d411d831bb2a524db04709f88fb0590a9e8351b348e24b7d6140c105b601de06",
+      "normalizedSha256": "5b7b67180666e766d5e75ef3ebf967761004572dc49d9fcea49e4a90880bf607",
+      "rawBytes": 8885,
+      "normalizedBytes": 8409,
+      "normalization": {
+        "applied": true,
+        "reason": "Only checkout/output/runtime path strings are normalized; numerical observations, assertions, counts, timestamps and embedded original digests remain unchanged.",
+        "replacements": [
+          {
+            "placeholder": "{receipt}",
+            "occurrences": 14,
+            "reason": "external receipt origin directory"
+          }
+        ]
+      }
+    },
+    {
+      "path": "development/generated-clear-scope/proposed-sha-map.json",
+      "scope": "implementation-development-proposed-change-map",
+      "format": "json",
+      "description": "Historical proposed before/after source and binding-only fixture hashes. A proposal is not a corrected-source execution receipt.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/development/generated-clear-scope/proposed-sha-map.json",
+      "originalFileName": "proposed-sha-map.json",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "d697337c21b5fe36ef2957e0882418c89b1fc7aa1916c6f41f18fb0d61fb2b97",
+      "normalizedSha256": "d697337c21b5fe36ef2957e0882418c89b1fc7aa1916c6f41f18fb0d61fb2b97",
+      "rawBytes": 2775,
+      "normalizedBytes": 2775,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "review/generated-clear-scope-independent-review.json",
+      "scope": "independent-bounded-source-review",
+      "format": "json",
+      "description": "Independent review of the three-module semantic-clear correction and final instrument; execution remains separately qualified.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/review/generated-clear-scope-independent-review.json",
+      "originalFileName": "independent-review.json",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "bdb426b7e753d4f5fbbaf941bfc9f39ae5fac2fb2e21cc843601051b99ffd06a",
+      "normalizedSha256": "bdb426b7e753d4f5fbbaf941bfc9f39ae5fac2fb2e21cc843601051b99ffd06a",
+      "rawBytes": 2890,
+      "normalizedBytes": 2890,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "review/generated-clear-scope-independent-review.md",
+      "scope": "independent-bounded-source-review",
+      "format": "markdown",
+      "description": "Explanation of the generated-scope counterexample, value contract and unchanged numerical/factual fences.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/review/generated-clear-scope-independent-review.md",
+      "originalFileName": "independent-review.md",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "8c7c424c0dae4d55a22f21f26c979c01f9887c1387795516e061d457d0475f57",
+      "normalizedSha256": "8c7c424c0dae4d55a22f21f26c979c01f9887c1387795516e061d457d0475f57",
+      "rawBytes": 2488,
+      "normalizedBytes": 2488,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/generated-clear-scope/receipt.json",
+      "scope": "corrected-generated-two-scope-regression",
+      "format": "json",
+      "description": "Later corrected-source twelve-case receipt, including two healthy-control-first identity mutants. Must bind the exact final instrument and rebuilt generated modules.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/generated-clear-scope/receipt.json",
+      "originalFileName": "generated-clear-green.json",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "c829ab7ea061e9fd10f8f66cf323de997e1bdf46a81b6c59795d83374f501eb8",
+      "normalizedSha256": "c829ab7ea061e9fd10f8f66cf323de997e1bdf46a81b6c59795d83374f501eb8",
+      "rawBytes": 2341,
+      "normalizedBytes": 2341,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/generated-clear-scope/current.tap",
+      "scope": "corrected-generated-two-scope-regression",
+      "format": "text",
+      "description": "Later unfiltered corrected-source output; do not fill from the pre-correction run.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/generated-clear-scope/current.tap",
+      "originalFileName": "generated-clear-green.tap",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "9882baaffd60f1ad3a151e2ae29115fa59cf327a30eb7778eeea306e4b12dae8",
+      "normalizedSha256": "9882baaffd60f1ad3a151e2ae29115fa59cf327a30eb7778eeea306e4b12dae8",
+      "rawBytes": 4044,
+      "normalizedBytes": 4044,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "development/generated-clear-build-interruption.json",
+      "scope": "implementation-development-build-interruption",
+      "format": "json",
+      "description": "ENOSPC interrupted one cross-volume generated publish after three outputs; inventory was not published. A later complete builder run and zero-write second run establish generated consistency. No generated hand edits.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/development/generated-clear-build-interruption.json",
+      "originalFileName": "build-clear-interrupted.json",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "83ec75a5f52489ab0aa97f44eca405f22cad7b9c0cf0a324f67e97adfdf1ca98",
+      "normalizedSha256": "83ec75a5f52489ab0aa97f44eca405f22cad7b9c0cf0a324f67e97adfdf1ca98",
+      "rawBytes": 683,
+      "normalizedBytes": 683,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/focused/clear-fixture-owner-green.tap",
+      "scope": "focused-post-correction-output-only",
+      "format": "text",
+      "description": "Raw focused fixture/coordinator output after semantic clear repair. No separate execution-time input receipt accompanies this log; the later complete registered run provides final source qualification.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/focused/clear-fixture-owner-green.tap",
+      "originalFileName": "fixture-owner-green.tap",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "1eb8b00d5f47501adfa4dedd8627e28732fd2793e78a928f170b7c0cac05db62",
+      "normalizedSha256": "1eb8b00d5f47501adfa4dedd8627e28732fd2793e78a928f170b7c0cac05db62",
+      "rawBytes": 24072,
+      "normalizedBytes": 24072,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "development/pre-clear-mask-scope/focused/transition-boundaries-current.tap",
+      "scope": "pre-correction-focused-source-snapshot",
+      "format": "tap",
+      "description": "Earlier source snapshot, not corrected-source qualification: Three new current CPU/local-reference cases.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/development/pre-clear-mask-scope/focused/transition-boundaries-current.tap",
+      "originalFileName": "transition-boundaries-current.tap",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "15eae3b887c9e9e5e3c1d3fa55786d876aef901054c548f5ed37fed70f1d9502",
+      "normalizedSha256": "15eae3b887c9e9e5e3c1d3fa55786d876aef901054c548f5ed37fed70f1d9502",
+      "rawBytes": 1630,
+      "normalizedBytes": 1630,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      },
+      "observedCounts": {
+        "tests": 3,
+        "suites": 0,
+        "pass": 3,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "path": "historical/transition-boundaries-old-head.tap",
+      "scope": "exact-rejected-head",
+      "format": "tap",
+      "description": "Three intended behavioral RED cases on exact rejected0b: two actual full-catalogue UI call seams and local-reference custody.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/historical/transition-boundaries-old-head.tap",
+      "originalFileName": "transition-boundaries-old-head.tap",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "797bc125bb47dd585a02eff794df0d78770ec6f2a37d5c93b0bf0bf3249d75d4",
+      "normalizedSha256": "e078c8e3648de4d70d2c4e7a8b9e78370d9b84c614edbf493149acdde3a6e0b5",
+      "rawBytes": 3801,
+      "normalizedBytes": 3693,
+      "normalization": {
+        "applied": true,
+        "reason": "Only checkout/output/runtime path strings are normalized; numerical observations, assertions, counts, timestamps and embedded original digests remain unchanged.",
+        "replacements": [
+          {
+            "placeholder": "<candidate-checkout>",
+            "occurrences": 6,
+            "reason": "candidate checkout's original or symlink locator"
+          }
+        ]
+      },
+      "observedCounts": {
+        "tests": 3,
+        "suites": 0,
+        "pass": 0,
+        "fail": 3,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "path": "development/cloud-presentation-identity-red.log",
+      "scope": "implementation-development-red",
+      "format": "node-test-spec",
+      "description": "One behavioral compatibility-property failure before presentation identity fencing; no execution-time source binding was retained.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/development/cloud-presentation-identity-red.log",
+      "originalFileName": "cloud-presentation-identity-red.tap",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "8739ce607433f7c7c521f121ac035d53441e93a1be9dec2a7d6f701394265a43",
+      "normalizedSha256": "2300b4bf5d619e35d1aa0ed2247d922d7c86e3c2e6d3afeb359963803ab4bd0f",
+      "rawBytes": 990,
+      "normalizedBytes": 972,
+      "normalization": {
+        "applied": true,
+        "reason": "Only checkout/output/runtime path strings are normalized; numerical observations, assertions, counts, timestamps and embedded original digests remain unchanged.",
+        "replacements": [
+          {
+            "placeholder": "<candidate-checkout>",
+            "occurrences": 1,
+            "reason": "candidate checkout's original or symlink locator"
+          }
+        ]
+      },
+      "observedCounts": {
+        "tests": 1,
+        "suites": 0,
+        "pass": 0,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "path": "development/pre-clear-mask-scope/focused/cloud-presentation-identity-green.log",
+      "scope": "pre-correction-focused-source-snapshot",
+      "format": "node-test-spec",
+      "description": "Earlier source snapshot, not corrected-source qualification: Two identity cases after the repair; execution-time source binding was not retained. The later source-bound49-case run qualifies current source separately.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/development/pre-clear-mask-scope/focused/cloud-presentation-identity-green.log",
+      "originalFileName": "cloud-presentation-identity-green.tap",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "4f690d8381003e2861d5cd94edb55da539d4349ec9c10b7ff9e98a96385a8b84",
+      "normalizedSha256": "4f690d8381003e2861d5cd94edb55da539d4349ec9c10b7ff9e98a96385a8b84",
+      "rawBytes": 348,
+      "normalizedBytes": 348,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      },
+      "observedCounts": {
+        "tests": 2,
+        "suites": 0,
+        "pass": 2,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "path": "development/cloud-displayed-velocity-red.log",
+      "scope": "implementation-development-red",
+      "format": "node-test-spec",
+      "description": "Both actual publishers integrate hidden producer velocity before the committed-wind repair.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/development/cloud-displayed-velocity-red.log",
+      "originalFileName": "cloud-displayed-velocity-red.tap",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "4f1c3a87d86532ef5c6f88f8f34210c6185c982913e1352e598b0c2b8fdbd449",
+      "normalizedSha256": "7db93088f7fbc35c9b135d547ff66122f7dfe629e7da1770b64481ee30d74af6",
+      "rawBytes": 2091,
+      "normalizedBytes": 1983,
+      "normalization": {
+        "applied": true,
+        "reason": "Only checkout/output/runtime path strings are normalized; numerical observations, assertions, counts, timestamps and embedded original digests remain unchanged.",
+        "replacements": [
+          {
+            "placeholder": "<candidate-checkout>",
+            "occurrences": 6,
+            "reason": "candidate checkout's original or symlink locator"
+          }
+        ]
+      },
+      "observedCounts": {
+        "tests": 2,
+        "suites": 0,
+        "pass": 0,
+        "fail": 2,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "path": "development/pre-clear-mask-scope/focused/cloud-displayed-velocity-green.log",
+      "scope": "pre-correction-focused-source-snapshot",
+      "format": "node-test-spec",
+      "description": "Earlier source snapshot, not corrected-source qualification: Seven identity/wind cases after the final repair.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/development/pre-clear-mask-scope/focused/cloud-displayed-velocity-green.log",
+      "originalFileName": "cloud-displayed-velocity-green.tap",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "708d5b71d294026108a9b932cb131c94a1365bd55557ca352e9ea328259da1ee",
+      "normalizedSha256": "708d5b71d294026108a9b932cb131c94a1365bd55557ca352e9ea328259da1ee",
+      "rawBytes": 881,
+      "normalizedBytes": 881,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      },
+      "observedCounts": {
+        "tests": 7,
+        "suites": 0,
+        "pass": 7,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "path": "development/pre-clear-mask-scope/focused/cloud-owned-49-final.log",
+      "scope": "pre-correction-focused-source-snapshot",
+      "format": "node-test-spec",
+      "description": "Earlier source snapshot, not corrected-source qualification: 32 integrated publication cases plus17 standalone native cases.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/development/pre-clear-mask-scope/focused/cloud-owned-49-final.log",
+      "originalFileName": "cloud-owned-49-final.tap",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "426cdae17b5de6510fe68ede705c243408f19ef2e2bb423187c54763d7b19a8a",
+      "normalizedSha256": "426cdae17b5de6510fe68ede705c243408f19ef2e2bb423187c54763d7b19a8a",
+      "rawBytes": 5725,
+      "normalizedBytes": 5725,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      },
+      "observedCounts": {
+        "tests": 49,
+        "suites": 0,
+        "pass": 49,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "path": "development/pre-clear-mask-scope/focused/cloud-existing-adapters-final.log",
+      "scope": "pre-correction-focused-source-snapshot",
+      "format": "node-test-spec",
+      "description": "Earlier source snapshot, not corrected-source qualification: 108 existing ownership/weather/mutation/census cases.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/development/pre-clear-mask-scope/focused/cloud-existing-adapters-final.log",
+      "originalFileName": "cloud-existing-adapters-final.tap",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "680eba750465da532a381b2ac47a06f09d103f7241974a87b5f0bdfda8645342",
+      "normalizedSha256": "680eba750465da532a381b2ac47a06f09d103f7241974a87b5f0bdfda8645342",
+      "rawBytes": 10985,
+      "normalizedBytes": 10985,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      },
+      "observedCounts": {
+        "tests": 108,
+        "suites": 0,
+        "pass": 108,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "path": "development/pre-clear-mask-scope/focused/handoff-adapter-current.tap",
+      "scope": "pre-correction-focused-source-snapshot",
+      "format": "tap",
+      "description": "Earlier source snapshot, not corrected-source qualification: 49 actual handoff cases, preserving original fact/receipt/incompatibility obligations.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/development/pre-clear-mask-scope/focused/handoff-adapter-current.tap",
+      "originalFileName": "handoff-adapter-current.tap",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "970aab2940a787dc821b49f2021c2f701b453207571c98eb312b3f1fbb9b9cea",
+      "normalizedSha256": "970aab2940a787dc821b49f2021c2f701b453207571c98eb312b3f1fbb9b9cea",
+      "rawBytes": 10494,
+      "normalizedBytes": 10494,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      },
+      "observedCounts": {
+        "tests": 49,
+        "suites": 0,
+        "pass": 49,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "path": "development/pre-clear-mask-scope/focused/g8-adapter-current.tap",
+      "scope": "pre-correction-focused-source-snapshot",
+      "format": "tap",
+      "description": "Earlier source snapshot, not corrected-source qualification: Two actual shipped-Moon G8 restoration cases with complete native dependencies.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/development/pre-clear-mask-scope/focused/g8-adapter-current.tap",
+      "originalFileName": "g8-adapter-current.tap",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "69895499616790f0090426b2ccb8d28008aae7a4d99e46705666aedf6615ad0f",
+      "normalizedSha256": "69895499616790f0090426b2ccb8d28008aae7a4d99e46705666aedf6615ad0f",
+      "rawBytes": 929,
+      "normalizedBytes": 929,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      },
+      "observedCounts": {
+        "tests": 2,
+        "suites": 0,
+        "pass": 2,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "path": "development/pre-clear-mask-scope/focused/transition-boundaries-receipt.json",
+      "scope": "pre-correction-focused-source-snapshot",
+      "format": "json",
+      "description": "Earlier source snapshot, not corrected-source qualification: transition-boundaries-receipt.json; original snapshot and limits retained.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/development/pre-clear-mask-scope/focused/transition-boundaries-receipt.json",
+      "originalFileName": "transition-boundaries-receipt.json",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "2a402dc852d793cae2646cb154edd331a3ec99d7a6c0607adf932872c72097f1",
+      "normalizedSha256": "94997bce3dab0f754c68d1eea3233757d375a01f8fa6c0801ca9ab78aaf482b7",
+      "rawBytes": 8507,
+      "normalizedBytes": 8421,
+      "normalization": {
+        "applied": true,
+        "reason": "Only checkout/output/runtime path strings are normalized; numerical observations, assertions, counts, timestamps and embedded original digests remain unchanged.",
+        "replacements": [
+          {
+            "placeholder": "{receipt}",
+            "occurrences": 2,
+            "reason": "external receipt origin directory"
+          }
+        ]
+      }
+    },
+    {
+      "path": "development/cloud-displayed-velocity-red.sources.json",
+      "scope": "implementation-development-red",
+      "format": "json",
+      "description": "cloud-displayed-velocity-red.sources.json; original snapshot and limits retained.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/development/cloud-displayed-velocity-red.sources.json",
+      "originalFileName": "cloud-displayed-velocity-red.sources.json",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "b31090f47cd57269af3cd94479857e9457f17a0e374bfa0e01e38b18908606e8",
+      "normalizedSha256": "b31090f47cd57269af3cd94479857e9457f17a0e374bfa0e01e38b18908606e8",
+      "rawBytes": 566,
+      "normalizedBytes": 566,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "development/cloud-presentation-identity-red.sources.json",
+      "scope": "implementation-development-red-with-explicit-binding-limit",
+      "format": "json",
+      "description": "cloud-presentation-identity-red.sources.json; original snapshot and limits retained.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/development/cloud-presentation-identity-red.sources.json",
+      "originalFileName": "cloud-presentation-identity-red.sources.json",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "71157eb38a62b907646756f217858310a2ebf422d267335c57fa5804accccde1",
+      "normalizedSha256": "71157eb38a62b907646756f217858310a2ebf422d267335c57fa5804accccde1",
+      "rawBytes": 2425,
+      "normalizedBytes": 2425,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "development/pre-clear-mask-scope/focused/cloud-presentation-identity-green.sources.json",
+      "scope": "pre-correction-focused-source-snapshot",
+      "format": "json",
+      "description": "Earlier source snapshot, not corrected-source qualification: cloud-presentation-identity-green.sources.json; original snapshot and limits retained.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/development/pre-clear-mask-scope/focused/cloud-presentation-identity-green.sources.json",
+      "originalFileName": "cloud-presentation-identity-green.sources.json",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "a8afe3c9ba1c3b169a38f8e525696fc358977555daf323e3da96d067ce257680",
+      "normalizedSha256": "a8afe3c9ba1c3b169a38f8e525696fc358977555daf323e3da96d067ce257680",
+      "rawBytes": 2616,
+      "normalizedBytes": 2616,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "development/pre-clear-mask-scope/focused/cloud-owned-49-final.sources.json",
+      "scope": "pre-correction-focused-source-snapshot",
+      "format": "json",
+      "description": "Earlier source snapshot, not corrected-source qualification: cloud-owned-49-final.sources.json; original snapshot and limits retained.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/development/pre-clear-mask-scope/focused/cloud-owned-49-final.sources.json",
+      "originalFileName": "cloud-owned-49-final.sources.json",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "c3dcf4fd92ea45b99f0ca3e7b5eb7cf531d34862f8277cf3f00000ceab06682c",
+      "normalizedSha256": "c3dcf4fd92ea45b99f0ca3e7b5eb7cf531d34862f8277cf3f00000ceab06682c",
+      "rawBytes": 8480,
+      "normalizedBytes": 8480,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "development/pre-clear-mask-scope/focused/cloud-existing-adapters-final.sources.json",
+      "scope": "pre-correction-focused-source-snapshot",
+      "format": "json",
+      "description": "Earlier source snapshot, not corrected-source qualification: cloud-existing-adapters-final.sources.json; original snapshot and limits retained.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/development/pre-clear-mask-scope/focused/cloud-existing-adapters-final.sources.json",
+      "originalFileName": "cloud-existing-adapters-final.sources.json",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "278f77a473182054130e8a3f3a24e0faf011f7bf7898c744d990a96c4a42d4d7",
+      "normalizedSha256": "278f77a473182054130e8a3f3a24e0faf011f7bf7898c744d990a96c4a42d4d7",
+      "rawBytes": 9087,
+      "normalizedBytes": 9087,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "development/pre-clear-mask-scope/focused/handoff-adapter-current.sources.json",
+      "scope": "pre-correction-focused-source-snapshot",
+      "format": "json",
+      "description": "Earlier source snapshot, not corrected-source qualification: handoff-adapter-current.sources.json; original snapshot and limits retained.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/development/pre-clear-mask-scope/focused/handoff-adapter-current.sources.json",
+      "originalFileName": "handoff-adapter-current.sources.json",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "6822e6423a6115ce3a18a3bbf52a2a7c77b3789a643377f012f9e3d55e17d1de",
+      "normalizedSha256": "6822e6423a6115ce3a18a3bbf52a2a7c77b3789a643377f012f9e3d55e17d1de",
+      "rawBytes": 2054,
+      "normalizedBytes": 2054,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "development/pre-clear-mask-scope/focused/g8-adapter-current.sources.json",
+      "scope": "pre-correction-focused-source-snapshot",
+      "format": "json",
+      "description": "Earlier source snapshot, not corrected-source qualification: g8-adapter-current.sources.json; original snapshot and limits retained.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/development/pre-clear-mask-scope/focused/g8-adapter-current.sources.json",
+      "originalFileName": "g8-adapter-current.sources.json",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "7bf558fca73771bc0579d9b57b59d1e403d12960fe011afcb4f16274b3ac83ca",
+      "normalizedSha256": "7bf558fca73771bc0579d9b57b59d1e403d12960fe011afcb4f16274b3ac83ca",
+      "rawBytes": 2654,
+      "normalizedBytes": 2654,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/assertions/applied-evidence-fixture-adapters.json",
+      "scope": "changed-assertion-inventory",
+      "format": "json",
+      "description": "applied-evidence-fixture-adapters.json; original snapshot and limits retained.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/assertions/applied-evidence-fixture-adapters.json",
+      "originalFileName": "applied-evidence-fixture-adapters.json",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "a99bda348a7def185c42461b134a9b0f5dbb299ac03561e2a6686de5d51ea47f",
+      "normalizedSha256": "a99bda348a7def185c42461b134a9b0f5dbb299ac03561e2a6686de5d51ea47f",
+      "rawBytes": 4074,
+      "normalizedBytes": 4074,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/assertions/applied-final-fixture-adapters.md",
+      "scope": "changed-assertion-inventory",
+      "format": "markdown",
+      "description": "applied-final-fixture-adapters.md; original snapshot and limits retained.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/assertions/applied-final-fixture-adapters.md",
+      "originalFileName": "applied-final-fixture-adapters.md",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "327adf9db14a2bf5a260134d829fceeae9d429b849ce3f6aec021927b9b61c32",
+      "normalizedSha256": "1c17f2d7509bbf48d7512bc379af4d9136da9ba57efef21df9f0ee17d86e832b",
+      "rawBytes": 7274,
+      "normalizedBytes": 7095,
+      "normalization": {
+        "applied": true,
+        "reason": "Only checkout/output/runtime path strings are normalized; numerical observations, assertions, counts, timestamps and embedded original digests remain unchanged.",
+        "replacements": [
+          {
+            "placeholder": "{receipt}",
+            "occurrences": 1,
+            "reason": "external receipt origin directory"
+          },
+          {
+            "placeholder": "{receipt}",
+            "occurrences": 4,
+            "reason": "external receipt origin directory"
+          }
+        ]
+      }
+    },
+    {
+      "path": "review/stellar-source-review-receipt.json",
+      "scope": "independent-source-review",
+      "format": "json",
+      "description": "stellar-source-review-receipt.json; original snapshot and limits retained.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/review/stellar-source-review-receipt.json",
+      "originalFileName": "stellar-source-review-receipt.json",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "032894c2ed48fd234f4e1d5acb69dff1a2c7a1955ac5ad5e8cb403a46a968ea8",
+      "normalizedSha256": "61b02b0355eb7bb1f582be94012d95326eff20de88a7a0e45485c3cbbeb32b69",
+      "rawBytes": 18091,
+      "normalizedBytes": 17951,
+      "normalization": {
+        "applied": true,
+        "reason": "Only checkout/output/runtime path strings are normalized; numerical observations, assertions, counts, timestamps and embedded original digests remain unchanged.",
+        "replacements": [
+          {
+            "placeholder": "{receipt}",
+            "occurrences": 1,
+            "reason": "external receipt origin directory"
+          },
+          {
+            "placeholder": "<candidate-checkout>",
+            "occurrences": 1,
+            "reason": "candidate checkout's original or symlink locator"
+          },
+          {
+            "placeholder": "{receipt}",
+            "occurrences": 4,
+            "reason": "external temporary source or receipt origin"
+          }
+        ]
+      }
+    },
+    {
+      "path": "review/stellar-source-review-amendment.json",
+      "scope": "independent-source-review",
+      "format": "json",
+      "description": "stellar-source-review-amendment.json; original snapshot and limits retained.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/review/stellar-source-review-amendment.json",
+      "originalFileName": "stellar-source-review-amendment.json",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "ab3ab8a1f6b67d0ff41f89605b5ce0a6af0f0e8c79a9b78546605b3279dd20cf",
+      "normalizedSha256": "776d006464f108949f71b07e75d42937a224ec4382326495c5d0e96ffa1d6ab8",
+      "rawBytes": 8917,
+      "normalizedBytes": 8874,
+      "normalization": {
+        "applied": true,
+        "reason": "Only checkout/output/runtime path strings are normalized; numerical observations, assertions, counts, timestamps and embedded original digests remain unchanged.",
+        "replacements": [
+          {
+            "placeholder": "{receipt}",
+            "occurrences": 1,
+            "reason": "external receipt origin directory"
+          }
+        ]
+      }
+    },
+    {
+      "path": "review/display-worker-failure-resolution-review.md",
+      "scope": "independent-source-review",
+      "format": "markdown",
+      "description": "Previously retained settled-failure policy review; no new execution claim.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/review/display-worker-failure-resolution-review.md",
+      "originalFileName": "display-worker-failure-resolution-review.md",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "f3a23b78641c5d5b50c3131015fdf8331db8ca2a9bef1027f173e2e5ee33040d",
+      "normalizedSha256": "f3a23b78641c5d5b50c3131015fdf8331db8ca2a9bef1027f173e2e5ee33040d",
+      "rawBytes": 3538,
+      "normalizedBytes": 3538,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "cost/native-display-host-cost-clear-final.json",
+      "scope": "node-cost-only",
+      "format": "json",
+      "description": "Explicitly selected exclusive host measurement or source-bound actual-worker observation; original scope, time and exclusions retained.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/cost/native-display-host-cost-clear-final.json",
+      "originalFileName": "native-display-host-cost-clear-final.json",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "b5cc84a54d9f0e0a4e7d2fda4eed3d67e6fa47b7ef82adf42cca170d91cbf074",
+      "normalizedSha256": "b5cc84a54d9f0e0a4e7d2fda4eed3d67e6fa47b7ef82adf42cca170d91cbf074",
+      "rawBytes": 161676,
+      "normalizedBytes": 161676,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "cost/native-display-host-cost-clear-final.run.json",
+      "scope": "node-cost-only",
+      "format": "json",
+      "description": "Explicitly selected exclusive host measurement or source-bound actual-worker observation; original scope, time and exclusions retained.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/cost/native-display-host-cost-clear-final.run.json",
+      "originalFileName": "native-display-host-cost-clear-final.run.json",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "f56d046806423d1fca608bd5cfb72cb6f953d9630974aecb16e89ef35dfd2609",
+      "normalizedSha256": "f56d046806423d1fca608bd5cfb72cb6f953d9630974aecb16e89ef35dfd2609",
+      "rawBytes": 510,
+      "normalizedBytes": 510,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "cost/native-display-host-cost-clear-final.md",
+      "scope": "node-cost-only",
+      "format": "markdown",
+      "description": "Explicitly selected exclusive host measurement or source-bound actual-worker observation; original scope, time and exclusions retained.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/cost/native-display-host-cost-clear-final.md",
+      "originalFileName": "native-display-host-cost-clear-final.md",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "b889722fe855efc30aefd09c2dcccc3745827f53e21043f0d87efdbda76fb75d",
+      "normalizedSha256": "b889722fe855efc30aefd09c2dcccc3745827f53e21043f0d87efdbda76fb75d",
+      "rawBytes": 15441,
+      "normalizedBytes": 15441,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "cost/native-display-host-cost-clear-final.interpretation.sources.json",
+      "scope": "node-cost-only",
+      "format": "json",
+      "description": "Explicitly selected exclusive host measurement or source-bound actual-worker observation; original scope, time and exclusions retained.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/cost/native-display-host-cost-clear-final.interpretation.sources.json",
+      "originalFileName": "native-display-host-cost-clear-final.interpretation.sources.json",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "3dbe370e8ea54c05e05a3ac966c7ad8877a807ce9c395ceeff8d749ab69dfc8f",
+      "normalizedSha256": "3dbe370e8ea54c05e05a3ac966c7ad8877a807ce9c395ceeff8d749ab69dfc8f",
+      "rawBytes": 16168,
+      "normalizedBytes": 16168,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "cost/worker-cost-clear-final.json",
+      "scope": "node-cost-only",
+      "format": "json",
+      "description": "Explicitly selected exclusive host measurement or source-bound actual-worker observation; original scope, time and exclusions retained.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/cost/worker-cost-clear-final.json",
+      "originalFileName": "worker-cost-clear-final.json",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "b6bf6016909cebe4d9b24b997bdcb38915f7d5c2035bb799d194af5f41c286c5",
+      "normalizedSha256": "b6bf6016909cebe4d9b24b997bdcb38915f7d5c2035bb799d194af5f41c286c5",
+      "rawBytes": 8362,
+      "normalizedBytes": 8362,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "cost/worker-cost-clear-final-binding.json",
+      "scope": "node-cost-only",
+      "format": "json",
+      "description": "Explicitly selected exclusive host measurement or source-bound actual-worker observation; original scope, time and exclusions retained.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/cost/worker-cost-clear-final-binding.json",
+      "originalFileName": "worker-cost-clear-final-binding.json",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "e5886df51b6ac7672d0ac01a1761ff28e535e43a56b15efb7e8175a2a6d93366",
+      "normalizedSha256": "e5886df51b6ac7672d0ac01a1761ff28e535e43a56b15efb7e8175a2a6d93366",
+      "rawBytes": 14782,
+      "normalizedBytes": 14782,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/source-currentness-at-packaging.json",
+      "scope": "read-only-source-currentness",
+      "format": "json",
+      "description": "Explicit selected host/worker input currentness and all log/build bindings, with actual counts in the receipt; no retroactive execution rebinding.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/source-currentness-at-packaging.json",
+      "originalFileName": "source-currentness-at-packaging.json",
+      "sourceLocatorMeaning": "Retained path-normalized artifact; original bytes are identified by rawSha256.",
+      "rawSha256": "07da456812365ef611ceb5ee1366e42eaa513eb9a5de69f0ae75715fa4bab0a3",
+      "normalizedSha256": "07da456812365ef611ceb5ee1366e42eaa513eb9a5de69f0ae75715fa4bab0a3",
+      "rawBytes": 8004,
+      "normalizedBytes": 8004,
+      "normalization": {
+        "applied": false,
+        "reason": "No local path normalization required; bytes retained unchanged.",
+        "replacements": []
+      }
+    },
+    {
+      "path": "qualification/evidence-only-delivery-currentness.json",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/qualification/evidence-only-delivery-currentness.json",
+      "originalFileName": "evidence-only-delivery-currentness.json",
+      "sourceLocatorMeaning": "Repository-native protected-tree comparison recorded after the terminal run.",
+      "rawSha256": "8085655abde9988555e6d69aad2ae275effa72ce1ae066cdb51d78f0341413d3",
+      "normalizedSha256": "8085655abde9988555e6d69aad2ae275effa72ce1ae066cdb51d78f0341413d3",
+      "rawBytes": 1717,
+      "normalizedBytes": 1717,
+      "scope": "evidence-only-delivery-currentness",
+      "description": "Exact tracked Git entries outside the declared documentation/evidence set remain identical to the tested implementation; final delivery commit identity is recorded in the PR.",
+      "normalization": {
+        "applied": false,
+        "reason": "No machine-local paths are present."
+      }
     }
   ],
   "generatedMetadata": [
@@ -402,11 +3578,39 @@
     }
   ],
   "finalQualification": {
-    "build": "PENDING",
-    "pins": "PENDING",
-    "registeredGate": "PENDING",
-    "cost": "PENDING",
-    "browserAndOwnerReview": "PENDING"
+    "verdict": "PASS_WITH_DECLARED_FAILURES (10)",
+    "sourceUnchanged": true,
+    "selectionLabel": "semantic-clear-after-independent-generated-bundles",
+    "testedImplementationCommit": "0e82ae15782f3782af7ac340b1e49855e1075473",
+    "testedImplementationTree": "41174ef57974cf46a93a6df3a084a52fc1c027d2",
+    "executedCommands": 87,
+    "plannedCommands": 87,
+    "registeredRawSha256": "48e0f54cc8142bc01691b0416c036ff61c419ac67394e7f9f3b886a9322ac4ad",
+    "censusRawSha256": "62c2dd9ad238b1b40f72898a92c95004c34f46b4e890ce8d73f959f40d7178ef",
+    "entrySha256": "08b17994893fd586125fbc83eed650c6236cdedaece108841efc3bbf79c17b07",
+    "inventorySha256": "1d57ba5e69c6b01a64e862d350e683e1a8cba9b2fee53afd28284b1ce6cc0ac9",
+    "hostCostRawSha256": "b5cc84a54d9f0e0a4e7d2fda4eed3d67e6fa47b7ef82adf42cca170d91cbf074",
+    "workerCostRawSha256": "b6bf6016909cebe4d9b24b997bdcb38915f7d5c2035bb799d194af5f41c286c5",
+    "hostSourceCurrentness": {
+      "checkedFiles": 71,
+      "matches": true,
+      "differences": []
+    },
+    "workerSourceCurrentness": {
+      "checkedFiles": 64,
+      "matches": true,
+      "differences": []
+    },
+    "testTimeIdentityUnmodified": true,
+    "browserOwnerAcceptance": "PENDING",
+    "remainingGates": [
+      "browser and device observations",
+      "owner review",
+      "merge and deployment"
+    ],
+    "protectedDeliveryEntriesSha256": "40b91cdd7d941841a55879e2962d15cc9e9dd5a15cb7c6602a4a995b74c006fc",
+    "protectedDeliveryFiles": 18256,
+    "deliveryCurrentnessArtifact": "qualification/evidence-only-delivery-currentness.json"
   },
   "supplements": [
     {
@@ -415,5 +3619,6 @@
       "authoritativeMoonReviewSha256": "e46564c49e5dd527c8a57edcaa8bbba28b7b08d1160fcc2388dcc4c7957d9816",
       "scope": "No final qualification; coordinator correction remains separately qualified."
     }
-  ]
+  ],
+  "finalAssemblyAt": "2026-12-01T11:42:43.318842+00:00"
 }

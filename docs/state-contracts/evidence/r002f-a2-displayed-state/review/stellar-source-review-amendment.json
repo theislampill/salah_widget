@@ -1,0 +1,132 @@
+{
+  "schema": "salah-widget-source-review-amendment-v1",
+  "created_utc": "2026-12-01T10:17:41.625094+00:00",
+  "reviewer": "/root/stellar_design",
+  "scope": "Independent read-only review of final cloud presentation identity and displayed velocity; repetition of the six factual-owner byte comparisons against exact 1ca9; source-hash continuity for the earlier coordinator/worker/Moon receipt.",
+  "prior_receipt": {
+    "path": "{receipt}/stellar-source-review-receipt.json",
+    "sha256": "032894c2ed48fd234f4e1d5acb69dff1a2c7a1955ac5ad5e8cb403a46a968ea8"
+  },
+  "source_snapshot": {
+    "base_commit": "1ca9cc10358a4545bb4f4be401ff5ec913d98544",
+    "native_sha256": "7a2036bd6012dbde0d0fa64626f4f02c8bdf359bfe2ce860f46796f5607f8af7",
+    "generated_entry_sha256": "c486c702b2fa36175fc6930bbec911249fb66abafa002113baea265aa48a0cdb",
+    "prior_manifest_files_compared": 51,
+    "only_changed_prior_manifest_file": [
+      "src/native/index.html"
+    ],
+    "other_50_files_unchanged": true,
+    "unchanged_key_sources_sha256": {
+      "real-sky/native-host.mjs": "96f76f8b04f56229048e08713da07783c1eff4239230c58c5c417db3abefb32e",
+      "real-sky/native-preview-host.mjs": "7afebaed56a727de5e9e9237360b20b14496f5e34a01d890247e35ac7bc46f29",
+      "real-sky/native-displayed-state.mjs": "d8918702b8036004f592acc4346bac66b8c9e6b9f4f3509a532578506f53a84c",
+      "real-sky/native-display-client.mjs": "61ad4451ff4dfc18085b594202d7b2f901bdb461436a5999553b9f2d96a7018b",
+      "real-sky/native-display-engine.mjs": "d5f7f2a1b6cfacf16ce561fd6d959b639d419814973eb20e71750d4c3a0ab9d5",
+      "real-sky/native-display-worker.mjs": "ee49000183c1ffc1200d40b71314acdf1401300a5f46ad8f1052f5742795f65d",
+      "real-sky/native-host-hooks.js": "2031fc9d6196536f798a0d153056d9f3003041f2c849adc9334495f56f9eac39",
+      "real-sky/native-contract.mjs": "3e9f73f4d206c82746db4f76a6eb28d94f683e49af01aec006b8c1d37b1e4533",
+      "real-sky/native-lifecycle.mjs": "8a709ddbb87a3fba2f925987de2a630928ac10fd2168376a68b6a02ce53d2ca1",
+      "moon/src/moon-detail.mjs": "bb7cc615c484cc1a503badc9ac9e47db35819759d9177c9c12f269d81dc28b4b",
+      "moon/src/moon-native.mjs": "be185fdb83a8daf9205d8217b6893d985cdb63e4549d970d884693d97c822632"
+    }
+  },
+  "factual_authority": {
+    "verdict": "No factual-authority blocker found. All six factual owner sections remain exact.",
+    "byte_identical_blocks": [
+      {
+        "name": "weather admission",
+        "start_anchor": "function admitWeatherRecord(",
+        "exclusive_end_anchor": "function weatherDecision(",
+        "current_first_line": 1480,
+        "current_last_line": 1990,
+        "base_and_current_sha256": "d2aa2afa92a1a0d82a65d1383f712c2e73be112034c3fb41d6019954c6c2a1c5",
+        "byte_identical": true
+      },
+      {
+        "name": "weather facts, accessibility and publication",
+        "start_anchor": "function weatherDecision(",
+        "exclusive_end_anchor": "function renderMoonCalendarFallback(",
+        "current_first_line": 1991,
+        "current_last_line": 2529,
+        "base_and_current_sha256": "a29d6eec1049b04e7648448186999b6dcd4170adfd9df59b3c8285d73ae6f68f",
+        "byte_identical": true
+      },
+      {
+        "name": "rain profile gating",
+        "start_anchor": "function tieRainToClouds(",
+        "exclusive_end_anchor": "function paintSolarPresentation(",
+        "current_first_line": 3702,
+        "current_last_line": 3762,
+        "base_and_current_sha256": "fb36819269b92cf01f788ce00ee1815a1ea8c554ff2e89ad49c61ac078852a4a",
+        "byte_identical": true
+      },
+      {
+        "name": "ordinary atmosphere paint",
+        "start_anchor": "function paint(A){",
+        "exclusive_end_anchor": "function cnFontChanged(",
+        "current_first_line": 4109,
+        "current_last_line": 4242,
+        "base_and_current_sha256": "bedee1983d9b85de483d6e51809e8fcbdda007b1265b752121b71b09e9a1e821",
+        "byte_identical": true
+      },
+      {
+        "name": "render and resume prayer",
+        "start_anchor": "function render(){",
+        "exclusive_end_anchor": "function _qaStateRead(",
+        "current_first_line": 4379,
+        "current_last_line": 4505,
+        "base_and_current_sha256": "ac7ce7bdd353311fa5405be6b250b734b127c558e202d7ed29741adb848698a0",
+        "byte_identical": true
+      },
+      {
+        "name": "QA factual read",
+        "start_anchor": "function _qaStateRead(",
+        "exclusive_end_anchor": "function startWeather(",
+        "current_first_line": 4506,
+        "current_last_line": 4679,
+        "base_and_current_sha256": "725c6f85cfe362d0ce96492d87d0152ad6096c530e25c9f6d20cb898afa630e5",
+        "byte_identical": true
+      }
+    ],
+    "findings": [
+      "The new identity fence can revoke an incompatible presentation through the existing withdrawal path; it grants no new positive factual authority.",
+      "Displayed velocity reads and acknowledgment update appearance/motion state only. Header, accessibility, precipitation, lightning, weather admission and QA factual owners remain in the exact compared sections.",
+      "withdrawCloudState still publishes cloud-withdrawal facts in finally; resume publishes prayer and resume-before-exposure facts before presentation, with resume-final in finally; ordinary frame-final remains terminal.",
+      "The earlier one matched-clear upload supersession remains: exactly one same-opportunity clear publication is allowed, while revoked nonclear pixels and Sun obstruction remain forbidden. No factual assertion was weakened."
+    ]
+  },
+  "cloud_motion_review": {
+    "verdict": "No blocker found in the reviewed scoped identity/velocity repair.",
+    "source_locations": {
+      "identity": "src/native/index.html:3383",
+      "velocity_input": "src/native/index.html:3387",
+      "acknowledgment": "src/native/index.html:3451",
+      "pause_rebase": "src/native/index.html:3566",
+      "integrator": "src/native/index.html:3583"
+    },
+    "findings": [
+      "Presentation identity includes runtime generation, accepted sky identity, authority mode and existing motion identity. It does not change the population/motion key or seed rules.",
+      "Standalone mode reads the existing cloudState signed velocity. Composed mode reads displayed[12]*displayed[13] only for a non-null matching presentation identity and a displayed record; incompatible or absent records supply zero.",
+      "A changed effective signed velocity closes the preceding interval through the existing integrator before replacing displayed values. Actual acknowledgment samples live _RAFNOW; the supplied earlier publication time remains metadata.",
+      "Identical-velocity acknowledgments do not invoke the integrator, preserving the ordinary floating-point operation order. Forced transparent fallback preserves wind values.",
+      "The integrator is byte-identical to exact 1ca9 after reversing only const wind=cloudMotionVelocity() to its prior cloudState product. Pause, reduced motion, greater-than-two-second gap handling, rates, modulo wrapping and life/wander arithmetic are unchanged.",
+      "Reviewed new test source covers delayed decode, retarget, between-paint acknowledgment, old/new interval splitting, unchanged cadence, first activation, generation mismatch and long-hide display loss; source-bound mutants restore the hidden-producer and retroactive-velocity defects."
+    ],
+    "mechanical_integrator_custody": {
+      "declared_substitution_only": true,
+      "current_sha256": "f66bb691a6abb2df83617b4aabbae9fbd7fbbec11d2c31609857627d8079167f",
+      "base_sha256": "683276415acdeb60ec02ca135cbff178d59b0fca7e79abe4be0ea20b0b434913"
+    },
+    "test_provenance": "Cloud owner reported seven focused controls passing on this frozen native source. This reviewer inspected source and did not rerun that cloud suite."
+  },
+  "unchanged_prior_evidence": {
+    "coordinator_failure_policy": "The coordinator/client/hosts retain their previous receipt hashes; the prior source review stands. Earlier root-reported 26-test outcome remains bound to its recorded snapshot.",
+    "selected_cloud_moon": "Both Moon modules and prior test source retain their hashes. Earlier portable 12-case, saved-before 5-case RED, Node Canvas 7-case and exact projection-cache 24-case results remain bound to the earlier recorded source snapshots.",
+    "additional_current_worker_probe": "The separate transition-boundaries receipt records a new actual Node worker/presenter boundary test; it does not rerun or rebind the earlier expensive scientific worker/cost suites."
+  },
+  "exclusions": [
+    "No browser rendering, crop/clip, live-motion, compositor, FPS or device-performance claim.",
+    "No runtime edits, build or test execution was performed while producing this review amendment. Functional test executions are recorded separately.",
+    "No release, merge or whole-product acceptance claim."
+  ]
+}

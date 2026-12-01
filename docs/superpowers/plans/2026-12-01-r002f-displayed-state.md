@@ -57,8 +57,13 @@
 
 - [x] Compare unchanged renewal and constant-weather published buffers/DOM with pinned controls.
 - [x] Recheck authority and reduced motion; inventory every changed existing assertion.
-- [ ] Build twice; second writes nothing; rebind source/generated pins.
-- [ ] Run required census and relevant registered regressions; report exact verdicts.
-- [ ] Measure Node presentation cost and retained slots; record browser-only gates.
-- [ ] Independent whole-change review; resolve material findings with discriminating tests.
-- [ ] Commit, push requested branch, create draft PR and verify remote head/diff.
+- [x] Build twice; second writes nothing; rebind source/generated pins.
+- [x] Run required census and relevant registered regressions; report exact verdicts.
+- [x] Measure Node presentation cost and retained slots; record browser-only gates.
+- [x] Independent source reviews of cloud, shared-owner, celestial and evidence boundaries; resolve material findings with discriminating tests. Browser and independent product assessment remain open.
+- [x] Commit the implementation and assemble the separately bound evidence-only delivery.
+- [ ] External delivery: push the requested branch, create the draft PR and verify remote head/diff. This occurs after this record is committed; the PR records completion and the exact delivered head.
+
+## Final source-contract result
+
+Clean implementation `0e82ae15782f3782af7ac340b1e49855e1075473` completed all 87 registered commands with `PASS_WITH_DECLARED_FAILURES (10)`, no setup errors and source unchanged. The full report and retained packet distinguish the tested implementation from the later evidence-only delivery. Owner clips, independent product assessment, prerequisite/main integration, merge and deployment remain open.

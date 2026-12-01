@@ -1,6 +1,6 @@
 # R002F-A2 displayed-state evidence packet
 
-This is a compact retained packet of behavioral counterexamples and an independent source review. It is not a final candidate qualification receipt. Final build, pin, full registered-suite, cost and browser/owner receipts are pending and may be added separately.
+This packet retains behavioral counterexamples, independent source reviews, terminal source-contract/build receipts and bounded Node cost observations. The registered verdict is `PASS_WITH_DECLARED_FAILURES (10)`; its complete ledger and exclusions remain in the retained receipt. Browser, owner, merge and deployment acceptance remain separate.
 
 ## Evidence groups
 
@@ -14,7 +14,7 @@ The `.log` development files contain Node's spec reporter, despite their origina
 
 ## Path normalization and integrity
 
-[index.json](index.json) lists each artifact's original/raw SHA-256, normalized SHA-256, sizes, source locator and replacement counts. Absolute paths have been replaced only with `<candidate-checkout>`, `<rejected-checkout>` or `<workspace>`; the existing `<historical-checkout>` label is standardized to `<rejected-checkout>`. All numerical observations, assertions, counts and timestamps are retained.
+[index.json](index.json) lists each artifact's original/raw SHA-256, normalized SHA-256, sizes, source locator and replacement counts. Absolute checkout, output-directory and runtime paths are replaced by the explicit portable placeholders listed in the index normalization policy. Every sourceLocator names the retained repository-relative artifact; rawSha256 and originalFileName identify its original bytes without naming a local preparation directory. The existing `<historical-checkout>` label is standardized to `<rejected-checkout>`. All numerical observations, assertions, counts and timestamps are retained.
 
 Embedded `logSha256` fields in copied metadata still identify the **original raw log**. The index maps that digest to the normalized distributable file; it must not be mistaken for the normalized file's digest. Unchanged inputs have equal raw and normalized hashes. The raw logs are not duplicated in this packet because that would retain local paths.
 
@@ -38,4 +38,12 @@ The old host receipt's two test hashes were checked again when packaging and mat
 
 The [Moon selected-cloud review](review/moon-selected-cloud-source-review.md) provides an authoritative JSON digest suitable for an exact successor initial-source association. It verifies original helper custody and unchanged ordinary sampling against the preferred base, while recording the current validator's expected rejection of the new whole-file detail hash. It does not modify the original manifest or qualify rendering/timing.
 
-The [fixed-clock worker-failure metadata](development/display-worker-failure-red-metadata.json) binds the [frozen observation receipt](development/display-worker-failure-red.json). Two changed-weather cases keep obsolete gas displayed through 24 hours despite a complete current target; four unchanged-weather/normal-clock controls distinguish this transition failure from valid fixed-time projection. These observations concern this replacement's pre-correction coordinator, not the rejected historical commit. They are a behavioral counterexample trace rather than a failing TAP run. Corrected-source and final gate receipts must be added separately.
+The [fixed-clock worker-failure metadata](development/display-worker-failure-red-metadata.json) binds the [frozen observation receipt](development/display-worker-failure-red.json). Two changed-weather cases keep obsolete gas displayed through 24 hours despite a complete current target; four unchanged-weather/normal-clock controls distinguish this transition failure from valid fixed-time projection. These observations concern this replacement's pre-correction coordinator, not the rejected historical commit. They are a behavioral counterexample trace rather than a failing TAP run. Corrected-source execution is recorded in the later full registered receipt below; this frozen counterexample retains its earlier source scope.
+
+## Final retained source-contract receipts
+
+The terminal registered receipt is [qualification/registered/results.json](qualification/registered/results.json), with verdict `PASS_WITH_DECLARED_FAILURES (10)`. Its original raw digest and the distributed normalized digest are distinct entries in [index.json](index.json). Per-command logs are retained beside the receipt. Historical/development results above keep their original scopes; the first complete FAIL is retained under `development/`. Final Node costs are in `cost/`; browser and owner acceptance remain pending.
+
+The additional exact-rejected-head CPU/local-reference replay is retained separately as `historical/transition-boundaries-old-head.tap`, with its paired earlier current execution and source receipt under `development/pre-clear-mask-scope/focused/`. Replay from the candidate checkout with `R2FA2_ROOT="$OLD_ROOT" node --test --test-reporter=tap tests/r002f-transition-boundaries.test.cjs`. It adds three selected behavioral RED cases without changing the original 12+2 historical groups. The later full registered receipt supplies corrected-source execution.
+
+The [evidence-only delivery comparison](qualification/evidence-only-delivery-currentness.json) binds every protected Git entry to the tested implementation. The draft PR records the later exact delivery commit and verifies the same digest; a documentation commit is not substituted for the tested runtime identity.
