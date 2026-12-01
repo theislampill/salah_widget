@@ -99,12 +99,20 @@ function captureCadence(frames,{minFps=30,maxGapMs=1000/30+1}={}){
  const fps=1000*(times.length-1)/(times.at(-1)-times[0]),maxGap=Math.max(...gaps);
  return {verdict:fps>=minFps&&maxGap<=maxGapMs?'PASS':'INCONCLUSIVE',fps,maxGapMs:maxGap,p95GapMs:quantile(gaps,.95),frames:times.length,reason:'actual frame timestamps; encoder nominal FPS is not acquisition evidence'};
 }
-function compareBodyTraces(baseline,candidate,{limit=.25}={}){
+function compareBodyTraces(baseline,candidate,{limit=.25,alignment='sampler'}={}){
  const errors=[...traceProblems(baseline),...traceProblems(candidate)];if(errors.length)return {verdict:'NOT RUN',reason:errors.join('; ')};
+ let baseOrigin=0,candidateOrigin=0;
+ if(alignment==='target-adoption'){
+  const events=[baseline,candidate].map(trace=>trace.stimulus?.targetAdoption);
+  if(events.some(e=>e?.type!=='body-target-write'||e.clock!=='native-performance'||!Number.isFinite(e.t)||!['--sunlift','--sunx2'].includes(e.property)||!e.beforeTargets||!e.targets))return {verdict:'NOT RUN',reason:'actual native body target-write events are required; motion onset is not an alignment surrogate'};
+  for(const key of ['--sunlift','--sunx2'])if(events.some(e=>!Number.isFinite(parseFloat(e.targets[key]))||!Number.isFinite(parseFloat(e.beforeTargets[key])))||events[0].targets[key]!==events[1].targets[key]||events[0].beforeTargets[key]!==events[1].beforeTargets[key])return {verdict:'NOT RUN',reason:'body comparison requires the same observed old/new target values'};
+  [baseOrigin,candidateOrigin]=events.map(e=>e.t);
+ }else if(alignment!=='sampler')throw new Error('unknown body alignment');
+ const time=(f,origin)=>alignment==='target-adoption'?f.t-origin:f.elapsedMs;
  let maximum=0,count=0,gap=false;const b=baseline.frames;
- for(const c of candidate.frames){const t=c.elapsedMs;const i=b.findIndex(f=>f.elapsedMs>=t);if(i<1)continue;const l=b[i-1],r=b[i],u=(t-l.elapsedMs)/(r.elapsedMs-l.elapsedMs);if(r.elapsedMs-l.elapsedMs>100)gap=true;maximum=Math.max(maximum,Math.hypot(c.body.x-(l.body.x+(r.body.x-l.body.x)*u),c.body.y-(l.body.y+(r.body.y-l.body.y)*u)));count++;}
+ for(const c of candidate.frames){const t=time(c,candidateOrigin);const i=b.findIndex(f=>time(f,baseOrigin)>=t);if(i<1)continue;const l=b[i-1],r=b[i],lt=time(l,baseOrigin),rt=time(r,baseOrigin),u=(t-lt)/(rt-lt);if(rt-lt>100)gap=true;maximum=Math.max(maximum,Math.hypot(c.body.x-(l.body.x+(r.body.x-l.body.x)*u),c.body.y-(l.body.y+(r.body.y-l.body.y)*u)));count++;}
  if(count<3)return {verdict:'NOT RUN',reason:'no common elapsed-time range'};
- return {verdict:maximum>limit?'FAIL':gap?'INCONCLUSIVE':'PASS',maxDifference:maximum,limit,comparedFrames:count,reason:gap?'body interpolation gap >100ms; any already observed violation remains FAIL':'aligned native event elapsed times; linear interpolation between real baseline samples'};
+ return {verdict:maximum>limit?'FAIL':gap?'INCONCLUSIVE':'PASS',maxDifference:maximum,limit,comparedFrames:count,alignment,origins:{baseline:baseOrigin,candidate:candidateOrigin},reason:gap?'body interpolation gap >100ms; any already observed violation remains FAIL':alignment==='target-adoption'?'aligned only to independently observed body target writes; no response-onset fit or position subtraction':'sampler-aligned synthetic stimulus; linear interpolation between real baseline samples'};
 }
 // This function is deliberately serialisable for frame.evaluate. It is test-only.
 function readCentresInPage(){
@@ -172,10 +180,19 @@ function assessSnap(trace,{candidate=false}={}){
  }
  return {verdict:maximumBody<=.25&&maximumAnchor<=.25&&(!candidate||maximumRaw<=.25)?'PASS':'FAIL',reason:'snap timing relative to each exact target; baseline static percentage displacement retained, candidate absolute bound unchanged',maximumBody,maximumAnchor,maximumRaw};
 }
+function assessFrozenControl(trace,{candidate=false}={}){
+ const problems=traceProblems(trace);if(problems.length)return {verdict:'NOT RUN',reason:problems.join('; ')};
+ const before=trace.stimulus?.before?.targets;
+ if(!before||!Number.isFinite(parseFloat(before['--sunlift']))||!Number.isFinite(parseFloat(before['--sunx2'])))return {verdict:'NOT RUN',reason:'frozen control has no observed initial body target'};
+ let targetExcursion=0;
+ for(const f of trace.frames)for(const key of ['--sunlift','--sunx2']){const value=parseFloat(f.targets?.[key]);if(!Number.isFinite(value))return {verdict:'NOT RUN',reason:'frozen control is missing a per-frame target'};targetExcursion=Math.max(targetExcursion,Math.abs(value-parseFloat(before[key])));}
+ const snap=assessSnap(trace,{candidate});
+ return {...snap,verdict:targetExcursion>1e-6||snap.verdict==='FAIL'?'FAIL':snap.verdict,targetExcursion,reason:targetExcursion>1e-6?'frozen simTime target changed during the return':snap.reason+'; every frozen target remained fixed',baselineRawStatic:candidate?null:snap.maximumRaw};
+}
 function attributeStaticOptics({baseline,control,candidate,reverted,regions={}}){
  const images=[baseline,control,candidate,reverted];if(images.some(x=>!x||!x.data||x.width!==baseline?.width||x.height!==baseline?.height||x.data.length!==baseline?.data.length))return {verdict:'NOT RUN',reason:'four equal-shape decoded captures required'};
  const names=Object.keys(regions),counts=Object.fromEntries(names.map(n=>[n,{changed:0,attributed:0,unattributed:0}]));let changed=0,attributed=0,unattributed=0;const excess=[];
  for(let p=0;p<baseline.width*baseline.height;p++){let delta=0,envelope=0,residual=0;for(let c=0;c<4;c++){const i=p*4+c;delta=Math.max(delta,Math.abs(candidate.data[i]-baseline.data[i]));envelope=Math.max(envelope,Math.abs(control.data[i]-baseline.data[i]));residual=Math.max(residual,Math.abs(reverted.data[i]-baseline.data[i]));}if(delta<=envelope)continue;changed++;const explained=residual<=envelope;if(explained)attributed++;else unattributed++;const owned=names.filter(n=>regions[n][p]);for(const n of owned){counts[n].changed++;counts[n][explained?'attributed':'unattributed']++;}excess.push({x:p%baseline.width,y:Math.floor(p/baseline.width),delta,controlEnvelope:envelope,revertedResidual:residual,attribution:explained?'only anchor representation restored in candidate':'UNATTRIBUTED',regions:owned});}
  return {verdict:unattributed?'FAIL':'PASS',reason:'per-pixel same-tree envelope and actual anchor-reverted composite, no universal0.7px allowance',changed,attributed,unattributed,regions:counts,excess};
 }
-module.exports={BASELINE,OPTICS,round1,cubicProgress,timingOnly,exactTargets,exactModel,cssRules,transitionDefinition,anchorRepresentation,sourceModel,traceProblems,assessRegistration,assessSnap,attributeStaticOptics,captureCadence,compareBodyTraces,quantile,readCentresInPage,collectGateC,requiredOpticsForScene,assessGateC};
+module.exports={BASELINE,OPTICS,round1,cubicProgress,timingOnly,exactTargets,exactModel,cssRules,transitionDefinition,anchorRepresentation,sourceModel,traceProblems,assessRegistration,assessSnap,assessFrozenControl,attributeStaticOptics,captureCadence,compareBodyTraces,quantile,readCentresInPage,collectGateC,requiredOpticsForScene,assessGateC};

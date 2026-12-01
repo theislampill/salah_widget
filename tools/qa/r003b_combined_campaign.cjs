@@ -52,6 +52,7 @@ async function runCell({cell,openSubject,outputDir,writeJSON,recordRows,signal})
   // Deferred requires preserve --list on a machine where Playwright has not yet been installed.
   const S1=require('./r003b_s1_capture.cjs'),compare=require('./r003b_s1_compare.cjs'),S2=require('./r003b_s2_registration.cjs');
   const registration={},gate={},captures=[],scene=cell.scene;let registrationMutant=null;
+  const checkpointGate=()=>{const observed=S2.assessGateC({...gate,requiredOptics:S2.requiredOpticsForScene(scene)});if(observed.verdict==='FAIL')recordRows([{id:'S2-08',verdict:'FAIL',reason:observed.reason,metrics:observed.metrics,evidence:[]}]);};
   for(const role of ['baseline','control','candidate']){
     const subject=await openSubject(role,{hash:scene.hash,instant:cell.instant,timezone:'Asia/Riyadh',weather:scene.weather,clockMode:'fixed',initScripts:[{script:S1.initObservation,arg:{holdMs:0}}]});
     try{
@@ -60,20 +61,21 @@ async function runCell({cell,openSubject,outputDir,writeJSON,recordRows,signal})
       await subject.frame.evaluate(()=>new Promise(resolve=>setTimeout(resolve,2700)));
       const meta={role,cell:cell.id,engine:cell.engine,scene:scene.id,weather:scene.weatherId,moonPhase:scene.moonPhase??null,variant:'base'};
       if(cell.rowIds.includes('S1-07')){
-        registration[role]=await S1.collectS1Registration({subject,outputDir,stem:role+'-registration',meta,signal,recordRows,moonFrameCount:scene.moonPhase?60:0,requiredFeatures:scene.requiredFeatures,stage:'refined'});
+        registration[role]=await S1.collectS1Registration({subject,outputDir,stem:role+'-registration',meta,signal,recordRows,onRegistration:partial=>{if(role==='candidate')compare.observeRegistrationFailures({root:outputDir,baseline:registration.baseline,control:registration.control,candidate:partial,recordRows});},moonFrameCount:scene.moonPhase?60:0,requiredFeatures:scene.requiredFeatures,stage:'refined'});
+        if(role==='candidate')compare.observeRegistrationFailures({root:outputDir,baseline:registration.baseline,control:registration.control,candidate:registration.candidate,recordRows});
         if(role==='candidate')registrationMutant=await S1.collectRegistrationMutant({subject,outputDir,stem:'candidate-offset3',meta,signal,reference:registration.candidate});
       }
       if(cell.rowIds.includes('S2-08')){
-        gate[role]=await S2.collectGateC(subject);const capture=role+'-gate-c.png';await subject.page.screenshot({path:path.join(outputDir,capture),animations:'allow'});captures.push(capture);
+        gate[role]=await S2.collectGateC(subject);checkpointGate();const capture=role+'-gate-c.png';await subject.page.screenshot({path:path.join(outputDir,capture),animations:'allow'});captures.push(capture);
         if(role==='candidate'){
-          gate.mutant=await S2.collectGateC(subject,{mutant:'centre-screen'});const mutantCapture='candidate-centre-screen.png';await subject.page.screenshot({path:path.join(outputDir,mutantCapture),animations:'allow'});captures.push(mutantCapture);
+          gate.mutant=await S2.collectGateC(subject,{mutant:'centre-screen'});checkpointGate();const mutantCapture='candidate-centre-screen.png';await subject.page.screenshot({path:path.join(outputDir,mutantCapture),animations:'allow'});captures.push(mutantCapture);
         }
       }
     }finally{await subject.close();}
   }
   const rows=[],measurements={scene};
   if(cell.rowIds.includes('S1-07')){
-    const result=compare.compareRegistration({root:outputDir,...registration,mutant:registrationMutant,artifact:'s1-registration-verdict.json'});recordRows(result.rows);await writeJSON('s1-registration-verdict.json',{...result,mutant:registrationMutant,roles:registration});rows.push(...result.rows);measurements.registration=result.measurements;
+    const result=compare.compareRegistration({root:outputDir,...registration,mutant:registrationMutant,artifact:'s1-registration-verdict.json',recordRows});recordRows(result.rows);await writeJSON('s1-registration-verdict.json',{...result,mutant:registrationMutant,roles:registration});rows.push(...result.rows);measurements.registration=result.measurements;
   }
   if(cell.rowIds.includes('S2-08')){
     const requiredOptics=S2.requiredOpticsForScene(scene),result=S2.assessGateC({...gate,requiredOptics});

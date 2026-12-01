@@ -49,6 +49,45 @@ machine-readable cell inventory, including each row ID, fixture, DPR, engine,
 priority and deadline. The combined driver refuses a single-slice candidate
 before browser loading. Do not substitute an S1 or S2 head for the joined head.
 
+### Complete local qualification before browser acceptance
+
+Use a complete checkout and a stable memory/disk allocation. The prepared Linux
+run stopped before completing the registered population; it is not a gate PASS.
+Run the complete registered command on each exact candidate and retain the whole
+results directory. Do not select only the R003B suites. In this executor, Node's
+startup environment proxy interfered with an unchanged loopback guard, and a
+Python same-timestamp/same-size bytecode collision reused the wrong mutation.
+These child-process environment settings address those observed harness routes;
+they do not change product bytes, ledger entries, assertions or network policy.
+Restore the operator's previous environment afterward:
+
+```powershell
+$HadNodeProxy = Test-Path Env:NODE_USE_ENV_PROXY
+$OldNodeProxy = $env:NODE_USE_ENV_PROXY
+$HadNoBytecode = Test-Path Env:PYTHONDONTWRITEBYTECODE
+$OldNoBytecode = $env:PYTHONDONTWRITEBYTECODE
+try {
+  $env:NODE_USE_ENV_PROXY = '0'
+  $env:PYTHONDONTWRITEBYTECODE = '1'
+  python tools/cp9/run_native_regressions.py --output (Join-Path $EvidenceRoot 'full-population')
+  $PopulationExit = $LASTEXITCODE
+} finally {
+  if ($HadNodeProxy) { $env:NODE_USE_ENV_PROXY = $OldNodeProxy }
+  else { Remove-Item Env:NODE_USE_ENV_PROXY -ErrorAction SilentlyContinue }
+  if ($HadNoBytecode) { $env:PYTHONDONTWRITEBYTECODE = $OldNoBytecode }
+  else { Remove-Item Env:PYTHONDONTWRITEBYTECODE -ErrorAction SilentlyContinue }
+}
+```
+
+Require the exact ledger verdict and identities, not just a count or shell exit.
+Expected Linux declarations on the recorded Node runtime are R28-L01, L02, L03,
+L04, L08, L09, L10, L13, L15 and L16: `PASS_WITH_DECLARED_FAILURES (10)`.
+Windows without symlink privilege additionally declares R28-L12, L14 and L17:
+`PASS_WITH_DECLARED_FAILURES (13)`. A host with the privilege must execute those
+three instead; the capability probe controls. Extra, missing, changed-message or
+unexpectedly passing declarations are not waived. Record the Windows full-run
+receipt and hosted job verdicts separately.
+
 ## 2. Smallest decisive route
 
 Choose the slice ready for owner disposition first; S2 does not wait for S1.
@@ -110,6 +149,16 @@ capture determine actual duration. Reserve one operator block for diagnosis;
 then budget the remaining campaign from the observed per-kind times. The exact
 hard budget and live elapsed times are in the reports. No claim of a cheap
 minute-long full campaign is made.
+
+The Moon-opacity assay deliberately retains seven presenter arms, each with the
+lossless local Moon PNG and binary64 encoder-input RGB, for 60 observations and
+three subject roles. At the current source's 63-by-63 local Moon raster this is
+140,026,320 bytes per Moon cell before PNG compression and metadata. Fifteen Moon
+cells imply about 2.1 GB of uncompressed arm payload in either the S1 or combined
+campaign, plus normal screenshots, other cells, clips and extracted subject
+archives. This is a source-derived capacity estimate, not a measured Windows
+output size. Provision and monitor free space; do not delete arms or reduce the
+filed frame population to make a run fit.
 
 ## 4. Isolation, clocks, controls and capture custody
 
@@ -178,6 +227,21 @@ Timeout, worker crash and interruption leave unfinished observations NOT RUN.
 Already observed required failures remain FAIL through a separate bound,
 durable failure record; a missing sibling capture, cleanup error or later
 successful retry cannot erase them. Each attempt is retained.
+Resume first proves that every old observation writer has stopped. Each worker
+holds a kernel lease until its process exits; Linux uses an exclusive loopback
+endpoint and Windows a named pipe. Recovery never signals a PID from an old
+record. It waits at most to the previous worker deadline plus five seconds of
+cleanup, bounded also by the current campaign lifetime. Once exclusive ownership
+is obtained, recovery reads the final failure checkpoint and writes a permanent,
+bound `worker-terminal.json` seal. A delayed pre-start worker must refuse that
+seal before collecting. Keep the seal with the evidence; deleting it invalidates
+resume. A busy or unverified lease leaves the attempt RUNNING/UNVERIFIED, known
+failures FAIL and other observations NOT RUN; no retry may outrun it. Use the
+same output again after the legitimate worker has exited. Do not delete locks,
+seals or attempts to manufacture a successful resume. Windows named-pipe and
+process-cleanup behavior remains a required native qualification, not an offline
+claim.
+
 A timed-out exact cell can be rerun alone without erasing other cells:
 
 ```powershell
