@@ -47,3 +47,7 @@ The terminal registered receipt is [qualification/registered/results.json](quali
 The additional exact-rejected-head CPU/local-reference replay is retained separately as `historical/transition-boundaries-old-head.tap`, with its paired earlier current execution and source receipt under `development/pre-clear-mask-scope/focused/`. Replay from the candidate checkout with `R2FA2_ROOT="$OLD_ROOT" node --test --test-reporter=tap tests/r002f-transition-boundaries.test.cjs`. It adds three selected behavioral RED cases without changing the original 12+2 historical groups. The later full registered receipt supplies corrected-source execution.
 
 The [evidence-only delivery comparison](qualification/evidence-only-delivery-currentness.json) binds every protected Git entry to the tested implementation. The draft PR records the later exact delivery commit and verifies the same digest; a documentation commit is not substituted for the tested runtime identity.
+
+## Advisory Pages source projection
+
+The [projection and method](qualification/pages-projection/pages-payload-advisory.md) bind the 1,153 included files and 341,675,770 source bytes at `c2f1a8e8dfab38e20034a3855b9147bc083174d0`. This later receipt-only addition is entirely under the existing excluded evidence prefix. The delivery check compares the final published-source digest to the recorded value; no Jekyll build or deployed Pages verdict is claimed.
