@@ -454,3 +454,29 @@ independent source, inventory, protocol, runtime and completion obligations reco
 expected failure remains incomplete under the existing policy, and a case declaration cannot
 discharge a crash, hook error, missing site/member or malformed evidence. Registry codes and
 acceptance cells are unchanged.
+
+## Windows launch and diagnostic boundary
+
+The [Windows repair record](R0028-windows.md) documents the current execution repair
+over PR 187 and preserves this outcome model. Nested temporary work can reuse the
+original receipt's `tmp` directory only with its valid `salah-regression-temporary-root/1`
+marker, matching inherited root/token and containing output path. Each command or
+mutation workspace remains fresh. Compact allocation removes repeated receipt ancestry;
+it does not promise arbitrary Windows path lengths. Scientific launch journals retain
+the resolved requested cwd and structured OS error; the real-child control corroborates
+that path against the viewer's observed cwd. Timeout/cancellation preserves bounded owned-tree cleanup
+facts without manufacturing a missing terminal or awarding completion.
+
+Optional top-level native-runner launch diagnostics use operator stderr; scientific child and
+mutation-phase diagnostics stay in their respective human logs. Node descendant diagnostics use a separate per-stream
+`diagnostics` directory, never stdout/stderr or the authoritative `events` directory.
+Their contents and availability have no verdict authority. Environment key names and
+paths may be reported, but environment/token values are not diagnostic output.
+
+The repaired mutation controller requires a complete typed healthy baseline before
+mutation, then the selected witness's owned failure callbacks and ordinary exit 1,
+with no error callbacks, unrelated runtime failures or witness-source drift. Raw logs
+remain diagnostics. An unavailable baseline, forged failure-looking text or interrupted
+run cannot establish a kill. This test-tool boundary supplies no ledger discharge.
+Frozen Linux, hosted Windows Server and owner Windows 11 evidence retain separate
+pending fields; the repair changes no acceptance or closure decision.
