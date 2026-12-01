@@ -1,0 +1,201 @@
+# R002F closure reconciliation — round 8
+
+**PROPOSED current record. Not an acceptance certificate. Refs #96.**
+
+This record applies the owner's 2026-12-01 shared execution block and addendum 2 to the adopted 396-atom audit. It preserves the original quotation, stable ID, status, shared evidence and stated need for every atom in [the machine-readable matrix](R002F-closure-matrix.json). The original audit is historical evidence; its unresolved questions are not silently carried forward after an owner decision. No issue comment other than the expressly named November 15 amendment was read for this reconciliation.
+
+## 1. Source and authority
+
+| Role | Exact input |
+|---|---|
+| Re-anchored main | `7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3` |
+| Required branch parent / PR 186 head | `2794a648b9543fbc316b6d6776f287d80f4b8f01` |
+| Inherited PR 182 head | `1ca9cc10358a4545bb4f4be401ff5ec913d98544` |
+| Original audit | Owner-supplied `R002F-adopted-audit.html`, SHA-256 `2d6bdcc484e16d563ffbe16c5651820ccb0d97dda2c14017c49987d6cb64cc9b`; 396 unique body atoms plus separate supplemental obligations |
+| GitHub body-only snapshot | Fetched by the integrator, without issue comment history; SHA-256 `75b1233965ee095b791a5061da679d4f1fc75371c541248784b24451f918a17e` |
+| Sole named comment | [Owner affirmation, November 15](https://github.com/theislampill/salah_widget/issues/96#issuecomment-6901664735), supplied snapshot SHA-256 `7e11f3b0d06429548e9a21c283a7d784bc8f034b8e291cfd0d6dd7fbc5ff6b1a` |
+| Later direct authority | Owner's round 8 SHARED BLOCK and ADDENDUM 2, 2026-12-01; no-track unavailable, informational retrieval age, elapsed-phase continuity, reconciliation with November 15, already accepted no-profile policy/density and D-2F-2 option D |
+| Parent contract | [R002F.md](R002F.md) at the exact parent; SHA-256 `c49d24e7b373b69cd1d6a862a6e9731b4194dc01c087bb4590c821f42fe047a0` |
+| Parent A2 commission and model | [Displayed-state design](R002F-A2-displayed-state-design.md), SHA-256 `46047f76b5d09817641eaab81a170b575577fd3e6ec4c70ae92ba175261d80a7` |
+| Parent assertion inventory | [Displayed-state evidence §6](R002F-A2-displayed-state-evidence.md#6-exact-changed-existing-assertion-inventory), SHA-256 `39d079b0fb9ccded2d90cb264a9a87e2b8d8889b3dd9459224ee8ebeba68dde0` |
+
+The owner reports two independent assessments of PR 182 at the exact head above, its Windows full-run `PASS_WITH_DECLARED_FAILURES (13)` and passing hosted jobs; the owner also reports that PR 186 at its exact head is independently qualified for viewing, with a Windows full-run result of `(13)`. These are accepted scoped inputs about those older subjects. Raw Windows or hosted receipts were not newly read here. They establish neither a fresh Windows run nor independent qualification of a changed round 8 candidate. Retained PR 186 Linux evidence binds implementation `0e82ae15782f3782af7ac340b1e49855e1075473`; its source-currentness argument is historical and must not be silently rebound to a new commit.
+
+## 2. Corrected count before product work
+
+| Population | Total | Met | Met on an unmerged branch | Partly met | Not met | Not applicable |
+|---|---:|---:|---:|---:|---:|---:|
+| Adopted body audit as received | 396 | 106 | 40 | 205 | 26 | 19 |
+| Reconciled before new code | 396 | 107 | 40 | 207 | 23 | 19 |
+| Provisional after preparation, before new receipts | 396 | 107 | 40 | 207 | 23 | 19 |
+
+There are **377 applicable original atoms; 230 remain partly or not met** at the pre-code reconciliation point. The 40 branch credits retain their historical scope. They are not 40 passing checks of the current candidate. The last row deliberately gives no credit for a test, tool, build or browser campaign that has only been planned or written. The integrator must replace it with evidence-bound counts after observing the actual results.
+
+Only four original statuses change at reconciliation:
+
+| Original atom | Change | Reason |
+|---|---|---|
+| `A-AUTHORITY.implementation` | PARTLY MET → MET | Round 8 explicitly commissions this offline execution. It supplies no merge, issue-action or final acceptance receipt. |
+| `A-NONGOALS-OWNERS.3` | NOT MET → PARTLY MET | The commissioned A2 publication and failure mechanisms are a narrow recorded expansion of the old blanket timer prohibition. Their exact-candidate proof remains open; there is no new provider-renewal timer exemption. |
+| `D1-09-I3-I5.1` | NOT MET → PARTLY MET | Same scope correction for the duplicated atomic timer clause. |
+| `R2F-03.clouds` | NOT MET → PARTLY MET | The November 15 amendment supersedes literal full-motion erasure at expiry. Bounded atmospheric presentation, immediate factual expiry and the unaccepted timing/visual gates remain required. |
+
+Changing an operative criterion under named owner authority is not a test PASS. The matrix retains both the original quotation and the replacement rule, with authority and remaining evidence. Literal no-hold and cross-time phase-equality requirements are no longer outstanding obligations. The unaccepted duration and visual criteria are outstanding. The 16 inherited supplemental audit entries, eight round 8 offline work cells and the current 90 proposed browser cells are kept separately and do not inflate or reduce the 396 denominator. Browser cells all start `NOT RUN`.
+
+## 3. Operative requirements and precise supersessions
+
+### Atmospheric appearance and factual validity
+
+The named November 15 affirmation selects B1 alternative 2, a bounded atmospheric-presentation hold, **subject to the outstanding duration, failure-path, physical-fidelity and visual-acceptance gates**. It expressly identifies this as an amendment to the original presentation prohibition. It also expressly says that five seconds is an evaluated candidate, not an accepted threshold.
+
+Expired factual weather and its accessibility representations must be withdrawn immediately. A retained appearance is not newly admitted or currently valid weather evidence. The atmosphere must remain naturally animated where appropriate; unchanged renewal must not manufacture a fifteen-minute visual breath; a genuine weather change must produce a coherent transition. The hold must not extend silently into the roughly sixty-second delayed-renewal case. Existing admission, source/receipt age, request timing and retry guarantees remain in force. The later accepted independent precipitation policy still requires current factual and effect permissions; an atmospheric hold never extends precipitation authority.
+
+This replaces the literal presentation-only restrictions in `A-HARD.freshness`, `A-HARD.no-hold`, `B-HARD-LIMIT.3/.4`, `D1-08.3`, `D1-09-I1`, `D1-10.2`, `D1-14.2`, `E-REJECTED.190`, the visual part of `F2.4`, `F5-DOCS.design-freshness`, `R2F-03.clouds`, `R2F-10.condition-2` and `H-PRESERVATION.247`. The matrix also identifies related wording in `A-NONGOALS-OWNERS.2/.4`, `D5-WITHDRAWAL.1`, `R2F-02.condition-1`, `R2F-03.optics`, `I-FRESHNESS` and `I-VISUAL.owner-C`. The amendment does not authorize expired temperature, condition, rain/snow permission, lightning permission, or a future/source-old/receipt-old record. It does not authorize holding every weather-driven optic indiscriminately.
+
+The old RED requirement is unchanged: the pre-renewal product must exhibit its original withdrawal. It is historical evidence of the defect being remedied, not the desired full-motion presentation after the amendment. Likewise, reduced motion retains its truthful immediate treatment and must not flash. The full-motion continuity objective does not waive M0.
+
+The candidate has several independent bounds: a five-wall-second intentional visual grace, a three-second transition, a decoded-pair deadline measured from original capture/first retention, and a thirty-accepted-second gas-origin cap. Preparation and acknowledged cloud progress have different clocks. Calling this one universal eight-second timeout would be false. All concrete behavior is for qualification; none of these numbers becomes an owner-accepted limit through this record.
+
+### Explicit forecast preview and retrieval age
+
+The owner decides the original D.3 rule as written: `before-first`, `after-last` and `no-track` explicit forecast previews are unavailable. A retained current record is not a substitute. Authorized live weather and explicit synthetic-weather modes remain available. Return to live must reload and issue the permitted request in the same call, and a frozen unavailable preview must not flicker when live acquisition completes.
+
+The track's retrieval age must be disclosed for inside-range, outside-range and old-track observations. It is informational. A valid explicit simulated-time preview is governed by target/range and the other existing permissions, not by a newly invented track-age cutoff. The relevant atoms include `D3-RANGE.*`, `D3-REPLACE`, `D3-LIVE-RETURN.*`, `D3-FROZEN.*`, `D3-TRACK-AGE.*` and `R2F-12/12a/12b`. These policies no longer need an owner choice. Missing code or tests remain implementation/qualification work.
+
+### Motion continuity
+
+The December 1 clarification replaces literal equality of phase values observed at different live times. Renewal preserves population, identity and the same continuous motion integrator. The expected phase delta is the natural elapsed progression under the existing motion/lifecycle rules. Reseed, reset, unexplained jump and duplicate advancement mutants must each fail the behavioral assertion. `R2F-09.identity` still requires the same cloud population; `R2F-09.phases` and its Node evidence require elapsed-motion continuity. Native same-cell crops and real motion viewing remain separate from the Node proof.
+
+### No-profile precipitation
+
+The policy and its visible denser rain/snow were already accepted on December 1. A **qualifying strong profile** is a completed immutable column snapshot with the required scene, receipt and currentness, and maximum density at least 2. It masks columns at density ≤ 0.16 × maximum. Weak profiles (maximum below 2), absent profiles and disqualified profiles use the accepted ungated fallback, while all independent weather/effect/scene/receipt gates remain binding. This defines “profile present” in `D5-STATES.3/.4` and `R2F-19.2`; it is not a new decision request.
+
+This acceptance covers the fallback's density, not unexamined alignment between current particle columns and an older held cloud pair during decode. Actual particle identity, animation phase, accessibility, recovery and that display interaction remain browser observations. Factual expiry is still immediate. No held atmosphere can extend rain or lightning permission.
+
+### Option D and unchanged provider acquisition
+
+The recorded D-2F-2 option D permits one admitted-valid, not-advanced early-renewal miss per provider step to restore its prior spacing. This can permit two requests in the surrounding sixty seconds. Other attempts, including every genuine failure, retain R000D spacing and gate order. The exception is already authorized; it is not a PR 182/186 defect.
+
+The matrix corrects the unconditional rate wording in `D1-09-I2.spacing`, related renewal effects, `R2F-04.condition-2`, `H-PRESERVATION.248` and `I-REQUESTS.stop`. It does not turn persistent disagreement into a new backoff policy: D-2F-3 remains diagnostic-only. The margin remains 3000 ms, assumed rather than qualified against a live provider. No provider contact is authorized.
+
+### Source ownership, startup rAF/listeners and worker timeouts
+
+The original native-only and source-wide “no timer” wording describes the original renewal implementation. The later commissioned A2 design explicitly includes the shared display owner, both sky publishers and the worker preparation path; current Moon and weather facts retain their own authority. The source-scope record is amended to name those owners. Scientific core changes and unrelated mechanism expansion are not authorized by that correction.
+
+PR 182's startup `_weatherBootstrap` is a temporary factual-only rAF/visibility owner before normal loop startup. It does not acquire weather. Normal `setVis()` takes ownership, cancels the pending bootstrap callback and detaches its listener. PR 186's worker startup/preparation timeouts bound resource failure. They do not schedule provider polling or renewal. The original rejection of a boundary `setTimeout` renewal scheduler and its behavioral mutant remain valid.
+
+Accordingly, do not report the original global assertion unchanged. Review single-owner handoff, hidden/disposed behavior, bounded worker failure, no callback retry loop and unchanged provider request counts. The owner's observed second tab-return listener in `real-sky/native-host.mjs` is a separate performance limitation (119–221 ms, owner-reported across prior revisions). The optional move of that work must remain a separately reviewable change; it is not required to make the narrow no-provider-timer statement true.
+
+## 4. What is genuinely outstanding
+
+| Kind | Required completion |
+|---|---|
+| Offline product/tests | No-track unavailable and same-call live return; track-age disclosure without a validity cutoff; units in-flight race; both-direction offset set; elapsed-phase assertion and four mutants; final-ease-frame stellar mutant. Each needs a behaviorally failing control and observed current success. |
+| Offline integration | Canonical generated rebuild twice, second run writing nothing; every invalidated pin, including both documentation-contract digests; whole registered population; exact failure ledger and source stability. The Moon material change below needs explicit owner disposition. |
+| Browser | Original pre-renewal RED continuous clips; final policy phases 1/10/25; a paired main/182/candidate return scene that cannot self-correct on main; repeat Sun masks in full/reduced motion; three residual behaviors; particle/profile/held-pair interaction; layout/accessibility and preview disclosure; actual visibility/pagehide/BFCache routes. Unobtained routes remain NOT RUN. |
+| Viewing and owner | ≥5 sequential judges on the same live preview, identified as human/model; separate physical, experiential and composed-scene verdicts; actual owner viewing of the candidate's duration/failure/recovery and residuals. Decisions are in [the one-page sheet](R002F-owner-decisions-proposed.md). |
+| Historical custody | Identify and inspect the 22 original continuity evidence files, or obtain an explicit accepted replacement/disposition identifying the historical claims no longer relied on. No such inspection is invented here. |
+| Independent qualification | One clean independent assessment of the exact final candidate, required local and hosted gates, actual clip inspection. Old-head Windows/review facts do not silently transfer to changed bytes. |
+| Delivery/record | Authorized publication/merge, reviewed-source equivalence after integration, Pages build for the actual merge, public bytes/full served-file identity, actual owner acceptance, then FINAL → actual comment ID → index/registry/portfolio → independent readback. All remain future observations. |
+
+### Three distinct visual subjects
+
+1. **Original pre-renewal RED:** `5b84647686c28a3ce557fba2c2e6a801d0c0cb73`, the campaign's explicit historical baseline, with floor-to-900 s provider fixtures, 95% cloud and 61/63 rain ≥0.05 mm, phases 1 and 25, and continuous ≥4 fps from boundary −5 s to +60 s. A numeric four-fps sample log or still crop is not this clip.
+2. **Current central-claim control:** main `7aaf33e0` versus PR 182 and the new candidate, using matched bytes/scene/clock and frame markers that distinguish a browser-held pre-hide surface from a stale DOM paint. This cannot replace the historical RED.
+3. **New final-policy candidate:** the exact committed round 8 subject after fixes and regeneration. Old PR 186 clips and old passing results cannot substitute for observations of changed behavior.
+
+The current proposed campaign contains 90 separately resumable cells. The final manifest is the count authority; the three `NOTIMETABLE-*` cells observe the R2F-13 failing-Aladhan/healthy-wet header-versus-deck behavior for two minutes. `SUN-*` cells require three repeat trials each. Engine diagnostics continue to a consolidated report when an earlier engine fails. The matrix records all IDs and every result starts `NOT RUN`. A machine result establishes only its actually observed scope; neither screenshots nor diagnostics independently constitute owner acceptance.
+
+## 5. Changed-assertion dispositions
+
+This is an explicit disposition of every file row in PR 186's §6 inventory, whose base for the easing delta is `2c2c611e`. The inherited PR 182 no-profile changes are separately attributed. “Preserve” below is a required disposition; it is not a fresh verdict on this candidate. The original source table remains the detailed change record.
+
+| Existing file(s) | Disposition and evidence obligation |
+|---|---|
+| `tests/real-sky/native-preview-host.test.mjs` | Separate compatible resource age from expired numerical-job age. Preserve prohibition on an old sky publishing; require current replacement, actual stellar UTC and bounded gas provenance. Keep both the valid 1000 ms retention case and original 21000 ms expired-pair companion. Native decode/publication remains unproven. |
+| `tests/real-sky/native-preview-lifecycle.test.mjs` | Fixture completion only: real identity/currentness, shared owner, catalogue and accepted job fields. Six cases/36 assertion sites retained in the parent inventory. No criterion exemption. |
+| `tests/r0041-preview-clear.test.cjs` | Async fixture/import adaptation to actual contract/coordinator. Preserve genuine withdrawal, exact record/source/epoch/generation and same-task Moon ownership. |
+| `tests/real-sky/native-weather-withdrawal.test.mjs` | Intentional amended full-motion appearance and independent pair deadline; retain immediate reduced-motion zero and all factual/receipt assertions. Matched-clear upload replaces obsolete zero-upload expectation. Qualify actual CSS/compositor pairing and all late-decode companions. |
+| `tests/real-sky/native-host-composition.test.mjs` | Replace coupling of job expiry to resource destruction with a current complete successor over an independently bounded compatible pair. Preserve original capture/deadline, scene/generation, no-invalid-upload, immutable bytes, root-retirement and cancellation protections. |
+| `tests/real-sky/native-construction-ownership.test.mjs` | Real-owner fixture plus expired/current-preview companions. Preserve exact leaks, reverse release, exceptions, timers/listeners/workers/URLs, late callbacks and six original handoff requests. No lifecycle waiver. |
+| `tests/real-sky/native-lunar-component.test.mjs` | Real display admission/pack installation fixture. Exact physical/lunar arrays, raw inputs, bounds and expensive UI-call counts retained. |
+| `tests/real-sky/native-worker-lunar-display.test.mjs` | Real display fixture, successful pack installation and reject unprepared deep-night data. Preserve exact H1 arrays, transfer detachment and no UI lunar recomputation. |
+| `tests/real-sky/native-geometry-census.test.mjs` | Exact source census addition and explicit host/preview counts; preserve 325×530 and reject any unmatched count. No wildcard or tolerance. |
+| `tests/r0024-cloud-expiry.test.cjs` | Immediate-raster fixture uses reduced motion; clear coverage/fill/density expectation follows actual admitted clear. The per-paint 0.08 recurrence is intentionally replaced by the commissioned elapsed operator. Keep population/phase/facts/readiness controls and full-mode companions. |
+| `tests/r000b-remaining.test.cjs` | Both modes use the bounded withdrawal helper where permitted. Header em dash, null temperature, zero rain and no thunder remain immediate. |
+| `tests/weather-no-timetable-fixture.cjs` | Positive outgoing coverage is allowed only under actual full-motion `toNone` ownership, unavailable facts, zero targets, withdrawn receipt, original finite deadline and bounded non-growing coverage. A flag alone must fail. Concrete bound still requires owner acceptance. |
+| `tests/weather-renewal-fixture.cjs`; `tests/weather-renewal-state.test.cjs` | Replace only immediate full-motion coverage/density zero with bounded withdrawal/no-rebound/deadline. Every-frame factual unavailability and precipitation/lightning denial remain unchanged. New units/offset/phase evidence is separate round 8 work. |
+| `tests/weather-withdrawal-mutations.test.cjs` | Three raster mutation cases explicitly reduced; factual/source/header faults remain full. Negative controls reject expired/growing/available/eligible-receipt appearances. No factual relaxation. |
+| `tests/r0025-continuity.cjs` | Strengthen old-velocity integration order; use real target admission for clear setup. Preserve exact trace/lifecycle; apply elapsed-phase clarification, never freeze motion to obtain equality. |
+| `tests/r0025-lifecycle.cjs` | Real clear-target setup. Existing no-puff/no-density and continuing hidden-motion assertions retained. |
+| `tests/r0025-mutations.cjs` | Update mutant injection to actual old/new velocity and early-return boundaries. Require original behavioral failure; a source-anchor/setup failure is not a killed mutant. |
+| `tests/r003a-cloud-wind-truth.test.cjs`; `tools/qa/r003a_drift_matrix.cjs` | Explicit census and painter adapter. Preserve exact producer/reader/copy sites and life/wander for all 100 rows. Distinguish 96 unchanged rows, two intended full-withdrawal rows and two reduced rows; do not claim the old whole-output digest still holds. |
+| `tests/r0003-ownership.test.cjs` | Injection anchor tracks `_cloudMotion.lastRt=now`; still corrupt it to zero and preserve every behavioral assertion. |
+| `tests/r0011-fixture.cjs` | Add real `cloudSceneIdentity` to sliced dependency closure. No assertion or authority-stub change. |
+| `tests/r002f-weather-publication.test.cjs` | Original throwing-clear case explicitly reduced; add full-mode hold/half/deadline/failure/recovery companion. Preserve null selected weather, withdrawn receipt, no lightning and complete current facts. |
+| `tests/weather-no-timetable-handoff.test.cjs` | 36 original cases plus 13 full-mode companions. Replace exactly two 0.08 recurrence assertions with smoothstep at 750/1500/2250/3000 ms (5/32, 1/2, 27/32, 1). Preserve other original assertion lines, generation/coordinates/mode failure controls and factual ages. New duration remains unaccepted. |
+| `moon/tests/r0041-phase-disc.test.cjs` G8 | Async real dependency closure and current restoration-stage shape. Preserve dynamic prayer → weather → final-weather sequence, Moon source/adoption/presentability/precision/counts and injected fault. Current geometry UTC and released gates strengthen task-end proof, which is not first-presented-frame proof. |
+| `tests/r000b-sky-withdrawal.test.mjs` | Keep nine original tests and 26 assertion statements; real currentness/owner/receipt fixtures and genuine unavailable inputs. No skipped withdrawal obligation. |
+| `tests/r0022-baseline-balance.cjs` | Protected-source rebind is an owner decision, detailed in §6. Whole current section remains pinned and only two exact scheduling seams are reversed for adopted-source comparison. No equation exclusion. Moon detail source rebind is separately identified. |
+| `tests/r0036-mutations.cjs` | Resume-aware source anchor only; the mutant still nulls cloud authority and R36-07 must fail behaviorally. Retain the old missing-anchor setup case as such. |
+| `tests/real-sky/native-head-handoff.cjs` | Six original predicates retained with real clock/scene identity and an accepted initial-scene setup check. Preserve counts, acquisition, epoch and one-use head handoff. |
+| `tests/real-sky/r0034-a1-aureole-lattice.test.mjs` | Actual shared owner/pack admission; preserve dimensions, registration independence, four-field ownership, 1e−12 background agreement, deep-night exclusion and 1.5-code ridge bound. |
+
+Additional exact inventory entries are not omitted: `tests/native-script-contract.js` rebinding of current first-paint/native/legacy and split-body pins; `tests/r0017-transport.cjs` exact legacy-control digest; the **two** `tests/rlgwo-docs-contract.cjs` source digests; `tools/qa/r002f_rebind_pins.cjs` guarded rebind utility; and `tests/regression-population.json` registration. Historical admissions remain unchanged. Any new rebuild must discover invalidated pins by running the registered commands. A digest change is not permission to ignore protected-source acceptance.
+
+PR 182's source-wide no-rAF check excludes the specifically named factual startup owner and separately forbids acquisition/timers there. Its restore-order checks move from no weather publication to prayer → weather → Moon → final weather. Its receipt/particle checks distinguish fresh factual B, a still-valid compatible receipt A and the completed qualifying column profile. These are explicit architectural/policy changes; actual browser first-frame, profile alignment and accessibility evidence is still required.
+
+The native test process budget rose 600→1200 seconds in PR 182 and 1200→1800 in PR 186. This is a process timeout change, not a relaxed product deadline or an expected-failure exemption. Fresh runner output must bind the actual census, `setupErrors`, exact failure ledger, host and source stability.
+
+Round 8's five changed nonproduct decision-model cases are separately enumerated in [R002F §12](R002F.md#five-changed-decision-model-cases-and-fixture-dispositions). They implement the owner's no-track-unavailable decision: an expired direct synthetic fixture cannot expose retained current-model fallback in that preview lane, and tests of otherwise eligible mode/origin handoff use `held-inside`. A still-valid qualified direct fixture and explicit `SIM.wx` keep their independent authority. These changes are not attributed to PR 186's historical inventory. The active documentation corrections and their pending exact-source rendered successor are recorded in [the documentation receipt](evidence/R002F/round8-documentation-successor/README.md); offline text comparison is not a browser result.
+
+## 6. Exact protected Moon material-section delta
+
+**Owner disposition required; listing the bytes is not acceptance.** The protected extraction in `tests/r0022-baseline-balance.cjs` starts at `function renderMoonCalendarFallback(` and ends immediately before `// REAL CATALOGUE:` in the generated entry. The corresponding authored end marker is `// PROJECTED STARFIELD:`. Extracting the authored section between those markers reproduces the exact protected hashes. Both snapshots are UTF-8 with LF; no CRLF normalization was used.
+
+| Input | Authored section lines at that snapshot | Bytes | SHA-256 |
+|---|---:|---:|---|
+| PR 182 `1ca9cc10358a4545bb4f4be401ff5ec913d98544` | 2529 through 2719 | 15,044 | `ff065aad9ebce2d31c34c9983c860d4e8137951bcf700e8cda253cc58bfc90ea` |
+| PR 186 `2794a648b9543fbc316b6d6776f287d80f4b8f01` | 2530 through 2723 | 15,139 | `6eaa9be0e5f385f09590f4064849e18a3ad8182eccfea3b0c9aed1463e3ab51d` |
+
+These are the **complete changed in-section lines**, including indentation and comment spacing. No other line in the protected section differs.
+
+```diff
+-function renderMoon(){
++function renderMoon(){ paintNativeMoon(true); }
++function paintNativeMoon(prepareSurface){
+```
+
+```diff
+-  renderMoonPBR(frac, waxing);                                     // light the real LRO albedo + LOLA normals → .mphoto canvas
+-  if(_pbrFailed&&!window.SalahMoonRuntime?.surface()) renderMoonCalendarFallback(frac,waxing);
++  if(prepareSurface){
++    renderMoonPBR(frac, waxing);                                   // light the real LRO albedo + LOLA normals → .mphoto canvas
++    if(_pbrFailed&&!window.SalahMoonRuntime?.surface()) renderMoonCalendarFallback(frac,waxing);
++  }
+```
+
+The first hunk gives restoration a geometry-only call while ordinary `renderMoon()` still prepares the surface. The second gates the existing PBR/fallback invocation. It changes scheduling, not the listed mathematical equations; the owner-accepted section nevertheless changes bytes and cannot be described as unchanged. The new exact pin and reversal comparison preserve scrutiny of all other material, phase, geometry and Earthshine bytes, including the `esFloor=0.09` counterfactual. Approval must name these two changes and the resulting behavior, or require a conforming implementation before closure.
+
+Separately, the inventory changes `moon/src/moon-detail.mjs` from its accepted `c5f336a5…` source hash to `bb7cc615c484cc1a503badc9ac9e47db35819759d9177c9c12f269d81dc28b4b` for selected-cloud presentation. The surface, calendar, precision, kernel/WASM, assets and pre-cache fixture pins are recorded as retained. This separate presentation change does not approve the in-section rebind by implication.
+
+## 7. Older PRs and prepared PR 182 wording
+
+| Historical PR / head | Current disposition |
+|---|---|
+| PR 159 `056884239463aa6573e9f802659fe6192ad0d4cc` | Research/prototypes, not an additional merge. Main S1 supersedes its ordinary prayer-first resume direction. Retain observed restore limitations; do not import the transactional/inert-retention proposal automatically. |
+| PR 165 `0c111f478272d613c202d91772d56a8c16525b01` | Superseded QA-gated trial. Its 71-row proposal and no-track/custody options are not accepted scope. Retain the actual C5 reduced-motion 3.400050401687622 versus 3.0 failure; unretained later samples are not replacement evidence. |
+| PR 168 `959084a9728a5eb37eef93bc1b51265fb2660e75` | Superseded failed source-gate trial; do not import it. Its final `4bb53f18` failure and 56 PASS / 14 FAIL / 14 INCOMPLETE / 1 declared group result remain historical. Earlier green runs cannot qualify that failed final source. |
+| PR 175 `2c2c611eeabada611fff8c6224bbec6633d97238` | Exact ancestor of PR 182; no unique product slice needs another merge. Its design-only/no-production metadata is stale. The inherited source and facts design are attributed through PR 182. |
+
+**Prepared replacement paragraph for the new PR body (no PR 182 metadata was edited):**
+
+> PR 182 publishes factual weather text, accessible descriptions, independent weather claims, rain/snow controls and particle masks from one sampled weather-facts decision. Cloud targets remain owned by the optional `applyCloudState` path; they are not outputs of that decision. The factual publisher reconciles after optional work and at replacement, expiry, invalid-scene, startup and restore boundaries. Its accepted weak/no-profile fallback keeps otherwise permitted rain/snow active without claiming a qualified column mask. PR 186 separately owns bounded atmospheric presentation. Neither a held appearance nor a completed paint grants fresh weather authority. Current-candidate browser and owner acceptance remain separate qualification steps. Refs #96.
+
+## 8. Record and acceptance boundaries
+
+The original contract's historical `wholeContractComplete: false` lines stay intact. The proposed FINAL and append-only index templates are in [the records draft](R002F-closure-records-proposed.md). A real FINAL comment ID exists only after the certificate is actually posted. Index/source/delivery/supersession/reuse rows and their independent readback must follow that event, before any owner closure action.
+
+All registry changes remain **PROPOSED**. The current registry's implementation vocabulary does not allow EIV for these non-installer entries. The original body phrase “EIV on all three cells” must therefore be expressed by valid facet-specific codes (normally D EIV / I EEV / V EIV once supported), with existing accepted sibling facets preserved. Neither a proposed code nor a complete-looking certificate template is a passing result.
+
+No current browser, Windows, owner-viewing, hosted, merge, Pages or final independent-review result was produced by this document work. Named placeholders in the records draft and empty candidate-evidence arrays in the matrix preserve those boundaries. The scoped Andon response is to identify the first unmet gate and its actionable cause, provide the corresponding control/campaign, and keep the gate open. No residual is accepted or criterion weakened to obtain a smaller remaining count.

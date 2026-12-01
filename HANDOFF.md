@@ -1,5 +1,17 @@
 # HANDOFF — salah_widget
 
+## Current R002F round 8 handoff — 2026-12-01
+
+Refs #96. Start with [R002F §12](docs/state-contracts/R002F.md#12-round-8-current-scope-and-documentation-reconciliation-2026-12-01), [the 396-atom reconciliation](docs/state-contracts/R002F-closure-reconciliation.md), [owner decisions still proposed](docs/state-contracts/R002F-owner-decisions-proposed.md) and [unposted closure records](docs/state-contracts/R002F-closure-records-proposed.md). The exact branch parent is `2794a648b9543fbc316b6d6776f287d80f4b8f01`; re-anchored main is `7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3`. A later candidate must bind its own source and receipts.
+
+The owner has decided no-track forecast preview unavailable, informational retrieval-age disclosure, natural elapsed cloud phase continuity, the weak/no-profile fallback and option D. Do not reintroduce retained current weather merely because a synthetic fixture object exists. A qualified unexpired fixture and explicit simulated weather retain their own authority; when the fixture ends, active-lane selection still applies. The disclosure interface is `previewTrack {state,range,retrievedAt,retrievalAgeMs}` on the candidate and `wxTruth`/header diagnostics.
+
+The November 15 amendment permits bounded atmospheric continuation while facts, accessibility and precipitation permissions expire normally. Five seconds, the concrete scene and the three residual behaviors are not accepted: long-decode cloud removal, diffuse return pop and held stars need actual clips/repair/disposition. The exact protected Moon section changes remain an owner decision; see reconciliation §6. Historical descriptions below that require literal full-motion cloud erasure are superseded only in this presentation dimension, never in data authority or no-timetable establishment.
+
+Execution here is Linux/offline. Old-head Windows/independent/hosted reports remain scoped inputs; new candidate proof is separate. The single registered browser campaign and Windows runbook must leave unavailable real lifecycle/first-surface routes NOT RUN. Original pre-renewal RED clips are a different requirement from current main-versus-candidate comparisons. The README change has a [pending successor documentation receipt](docs/state-contracts/evidence/R002F/round8-documentation-successor/README.md); exact pins and sentence checks do not replace its unrun rendered/browser receipt. No merge, issue action, deployment or complete acceptance is asserted.
+
+The following candidate and older work-order handoffs retain their original historical scope. Current decisions above control conflicts; their prior tests and qualification claims are not relabeled as round 8 results.
+
 ## R002F-A2 displayed-state draft (issue 96)
 
 Read [R002F §11](docs/state-contracts/R002F.md#11-r002f-a2-committed-displayed-state), the linked design and the exact evidence/assertion inventory before changing this candidate. The implementation retains two numerical sky producers and gives gas/exposure and cloud scalars explicit owners of actual displayed values. Every composed cloud/mask publication acknowledges its immutable native scalar receipt. Pending jobs cannot replace that origin or consume unseen progress. Full-catalogue transition sampling runs in the new display worker; component age and fixed-memory bounds remain explicit.

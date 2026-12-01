@@ -1,5 +1,11 @@
 # salah_widget — DESIGN
 
+## Current R002F reconciliation — 2026-12-01
+
+The round 8 candidate applies the owner's no-track-unavailable, informational track-age and elapsed-motion decisions. [R002F §12](docs/state-contracts/R002F.md#12-round-8-current-scope-and-documentation-reconciliation-2026-12-01) and the [396-atom reconciliation](docs/state-contracts/R002F-closure-reconciliation.md) control the current scope. The active weather descriptions below are updated accordingly; older contract sections and their results remain historical.
+
+The named November 15 amendment permits bounded atmospheric presentation without extending factual weather or precipitation authority. It does **not** accept the five-second candidate value. Concrete duration, failure/recovery, physical fidelity and experiential fidelity remain owner-viewing gates. The earlier candidate summary below is the PR 186 design account, not proof of continuous visible star motion or an accepted final scene: long-decode cloud removal, night diffuse return and held stars remain explicit viewing/repair questions. Existing old-head assessments and Windows results do not qualify changed round 8 bytes.
+
 ## Candidate: one committed weather display state
 
 The R002F-A2 draft retains the preview/refined numerical producers and their scientific admission while sharing the actual displayed gas/exposure endpoint, stellar watermark and bounded decoded cloud/mask pair. The native deck has one displayed scalar record acknowledged by the final composed publisher, not its hidden producer canvas. Ready weather changes ease from those committed values, including during interruption and hand-over. The full catalogue is sampled in a dedicated display worker. Sun/Moon geometry and sampled stars remain current independently of held gas/cloud imagery; prayer, weather text and precipitation keep their factual publisher.
@@ -226,7 +232,7 @@ Four things are kept distinct and coherently related (owner decision on issue 96
 
 **What the ambition covers (design guidance).** Rich, coherent colour progression through day and night; distinctive, physically credible atmospheric conditions; natural relationships between sun elevation, light, haze, clouds, precipitation, wind and environmental colour; convincing golden hour, blue hour, twilight, night and storm; subtle, credible motion and transitions; consistent Moon, star and solar-optics presentation; an environment that feels alive rather than assembled; weather and time communicated without competing with the prayer information. The target is a living, realism-adjacent sky with deliberate, restrained art direction at the widget's actual scale — neither a sterile scientific visualisation nor indiscriminate photorealism. Sky colours, coefficients, approximations and transitions are open to justified, independently qualified improvement; the interface identity (card geometry, glass, header and footer, drop shadow, typography, prayer hierarchy, interactions, accessibility) is not.
 
-**Known gap (not achieved on main):** at a quarter-hour weather boundary the cloud deck, precipitation, temperature and weather tint are withdrawn in a single frame and, about three seconds later in the normal case, returned in a single frame; this is to be corrected under amendment R002F-A1 on issue 96 (in preparation). Evaluation rule (physical versus experiential fidelity, transition clips): see AGENTS.md, "Atmospheric coherence and perceptual fidelity (owner design standard)".
+**Historical main observation:** at a quarter-hour weather boundary the cloud deck, precipitation, temperature and weather tint were withdrawn in one frame and, about three seconds later in the ordinary stubbed case, returned in one frame. R002F-A2 separates immediate factual withdrawal from bounded atmospheric presentation. The current candidate and its remaining duration, failure-path and viewing gates are recorded in [R002F §12](docs/state-contracts/R002F.md#12-round-8-current-scope-and-documentation-reconciliation-2026-12-01); this paragraph does not certify their resolution. Evaluation rule: AGENTS.md, "Atmospheric coherence and perceptual fidelity (owner design standard)".
 
 ## Atmosphere state model
 
@@ -389,18 +395,21 @@ dew point alone is not a water-droplet column and cannot enable a corona.
   deck) keep integrating motion with an unchanged population, so a returning deck continues from its phase. An
   **explicit seek** or rate change of the native clock starts a new scene identity (phases restart); the live
   wall clock never does.
-- **Coverage across a provider step** (R002F): healthy coverage **eases** toward each new target (0.08 per paint;
-  fast-forward snaps) — no "slideshow". A live current record, however, lapses exactly when its 15-minute provider
-  step ends: the deck, particles and header are withdrawn on that frame (freshness is not traded for continuity).
-  The widget then requests the next record about 3 s after the step ends (an assumed margin, see "Weather
-  truthfulness"), and the admitted record re-establishes the deck at once — a snap, not an ease — with the same
-  field seed, population and motion. The blink lasts about the margin plus the request time. If provider lag or a
-  device clock ahead by more than the margin makes that answer repeat the old step, it is an early-renewal miss: it
-  opens no retry spacing, and the ordinary ~30 s poll then behaves exactly as it would have without renewal (the gap
-  ends at that poll if the provider has caught up, otherwise 60–90 s later, as on main). A genuine failure keeps
-  R000D's 60 s spacing. While a valid record and the hourly track are both held no refetch happens, so a live deck
-  is not eased across a provider step (without a track a request can happen while the record is still selected,
-  the R000B healthy handoff, and that replacement eases).
+- **Coverage across a provider step** (R002F-A2): weather facts, accessible descriptions and precipitation/lightning
+  permissions change when their authority changes. A compatible atmospheric appearance can continue only through
+  its separately bounded display owner; it supplies no weather-data authority. Cloud targets and completed painter
+  samples are distinct from the fourteen scalars actually acknowledged by the composed publisher. Ready replacement
+  eases from the last displayed values using elapsed acknowledged progress, not the historical 0.08-per-paint
+  recurrence. An unchanged renewal cancels an unnecessary transition. Population and the continuous motion
+  integrator persist; phase assertions compare the expected elapsed motion, never equality at different live times.
+  Gas origin, decoded cloud/Sun-mask pair and cloud-scalar withdrawal have separate ages and deadlines. The evaluated
+  five-second grace, three-second transition and thirty-accepted-second gas cap are specified in
+  [R002F §11](docs/state-contracts/R002F.md#11-r002f-a2-committed-displayed-state); the November 15 amendment did not
+  accept five seconds or the concrete appearance. Failure, recovery and physical/experiential viewing remain open.
+  Reduced motion uses truthful swaps with the existing full-motion override and must not flash.
+  Renewal still requests through the existing gate after the assumed 3 s margin. Option D restores prior spacing
+  after at most one admitted-valid early-renewal miss per provider step; genuine failure keeps R000D's 60 s spacing.
+  These are factual availability/request bounds, not a requirement to erase the full-motion sky for that interval.
 - **Rain** originates from the cloud columns (`_colDens`) and fades before the prayer list. Admitted interval
   rate sets opacity. The projected from-wind and characteristic fall speed set the existing streak's lean and
   axis. The fixed population remains pending depiction qualification. Reduced motion or a Sun below the
@@ -462,8 +471,10 @@ step (once per document while the provider never advances), so at most 2 weather
 fall within 60 s around one miss; otherwise the 60 s spacing holds. Every genuine failure (HTTP, timeout, cancel, malformed or rejected response,
 obsolete generation) still opens R000D's 60 s spacing.
 Renewal never extends freshness (it is due only after the record has lapsed), adds no
-timer, does nothing in SIM or clock preview, and requests nothing while the card is
-hidden. A record whose `interval` is not 900 s or whose `current.time` is off the
+provider-renewal timer, does nothing in SIM or clock preview, and requests nothing while the card is
+hidden. The later A2 factual-only startup rAF/visibility listener and bounded display-worker
+startup/preparation failure timeouts are separate publication/resource owners; they never acquire
+weather or schedule provider renewal. Their handoff and disposal remain qualification obligations. A record whose `interval` is not 900 s or whose `current.time` is off the
 15-minute UTC grid, or one that was future or already expired when received (clock
 disagreement or publication lag), is left to the ordinary ~30 s poll and 60 s spacing;
 `qaState().wxTruth.retry.renewal` reports the stage, the margin and its basis, and the
@@ -511,10 +522,11 @@ touched, and Reset does not clear these caches (D-32-2 B, D-32-3 A).
 Six-hour weather-cache retention is distinct from live authority. Compatible
 legacy cache bytes may remain without usable source metadata; acquisition can
 replace them, while failed refreshes cannot renew them. Expired or invalid current
-authority yields an em dash, blank temperature, and no unsupported cloud,
-precipitation or lightning effects. The neutral sky remains decorative; hourly
-data cannot substitute for live current. Prayer-cache stale state remains separate,
-and cache retention is not an offline-app guarantee.
+authority yields an em dash, blank temperature, withdrawn factual/accessibility claims and no
+unsupported precipitation or lightning permissions. Separately bounded atmospheric presentation
+may continue in full motion without carrying current weather authority; reduced motion keeps its
+truthful withdrawal policy. Hourly data cannot substitute for live current. Prayer-cache stale
+state remains separate, and cache retention is not an offline-app guarantee.
 
 The simulation-fixture lane (`synthetic-present-v1`, R0024) is QA-only. It is read only
 in an explicit preview and only from `weatherSynthetic`, which no product path writes: no
@@ -522,26 +534,29 @@ provider response, fragment flag or `trusted:true` field is mapped into it. The 
 lane and this lane are exclusive — live real time never consults it. A fixture belongs
 to one target generation and expires on its own clock; at expiry, or in an outage
 (rejected or missing fixture), its present permissions are withdrawn at once (the
-decision cache ends at the fixture's expiry) and only the underlying current model
-estimate remains, with the rejection disclosed. Visible provenance of diagnostic
-overrides belongs to R0036.
+decision cache ends at the fixture's expiry). The ordinary selector is then re-evaluated for
+the active lane, with the rejection disclosed. An explicit forecast preview with no usable
+hourly track remains unavailable: the presence or expiry of a synthetic fixture cannot authorize
+a retained current-model substitute. A still-valid qualified synthetic fixture and explicit
+simulated weather keep their own permissions. Visible provenance of diagnostic overrides belongs to R0036.
 
-Weather withdrawal does not depend on prayer availability. The cloud consumer
-records the exact admitted record, target generation and lane used for its
-last complete publication. A warm deck may survive a missing timetable only
-while that same authority remains current. A cold or withdrawn consumer stays
-empty; a fresh replacement cannot lend its timestamps to the older deck.
-Ordinary recovery through a real complete atmosphere establishes current
-coverage. No prayer model, source timestamp or request is manufactured.
+Factual weather withdrawal does not depend on prayer availability. The cloud consumer
+records the exact admitted record, target generation and lane used for its last complete
+authoritative publication. Expiry withdraws that receipt, readiness and targets immediately;
+a fresh replacement cannot lend timestamps or precipitation permissions to the older deck.
+Without a timetable, an eligible model header may remain available under the retained R000B
+policy, but a cold or withdrawn atmosphere is not established until its complete inputs exist.
+No prayer model, source timestamp or request is manufactured.
 
-The existing render, cloud painter and foreground capture boundaries reconcile
-this consumed authority. Withdrawal clears coverage targets, live coverage,
-readiness, column density and the backing canvas together; pending foreground
-decodes are fenced against the receipt they captured. Population and integrated
-motion remain independent of coverage permission. The no-timetable path
-withholds particles and optional weather optics while retaining independently
-current celestial output. See [R000B](docs/state-contracts/R000B.md) for the
-state, writer and qualification map.
+The render, cloud painter and foreground capture boundaries reconcile consumed authority.
+Full-motion display-only appearance has its own compatible origin, acknowledged scalars and
+bounded cloud/mask pair; expiry of factual authority does not itself renew those presentation
+bounds. Pair expiry installs matching clear cloud and Sun-mask surfaces; incompatible scene or
+generation cannot use weather-only grace. Reduced motion preserves immediate truthful clearing.
+No retained appearance grants particle or optical evidence. Population and integrated motion
+remain independent of coverage permission, and independently current celestial output remains
+usable. [R000B](docs/state-contracts/R000B.md) supplies the authority genealogy; the explicit
+presentation amendment and remaining qualification are in [R002F §12](docs/state-contracts/R002F.md#12-round-8-current-scope-and-documentation-reconciliation-2026-12-01).
 
 - Fresh, correct-target `current` WMO categories supply condition emojis and
   `data-fx`. Titles/accessible labels/QA disclose provider, model status and the
@@ -556,11 +571,19 @@ state, writer and qualification map.
   unqualified. `observedPresent` is false for the current model lane.
 - Hourly forecasts remain forecast/preview data, never a live-current replacement.
   Existing source-age, receipt-age, unit, target and generation fences remain.
-- An explicit preview (fast-forward or clock control) substitutes the hourly
-  interpolation only inside the admitted track, first to last hourly point inclusive
-  (R002F, D-2F-4 A). Before the first or after the last point the preview current
-  record is unavailable — em dash, preview clouds withdrawn, no particles — never the
-  endpoint held. Each render (once per simulated second, or when dirty) re-evaluates it.
+- An explicit forecast preview (fast-forward or clock control) substitutes hourly interpolation only
+  inside the admitted track, first to last point inclusive (R002F, D-2F-4 A). Before its first point,
+  after its last point or with no usable track, forecast weather is unavailable: no retained current
+  record or endpoint substitutes for it. Forecast authority, targets and effect permissions withdraw;
+  any compatible display-only atmospheric continuation remains subject to the separate presentation
+  bounds above. Live weather, explicit simulated weather and valid synthetic fixtures retain their
+  own authority. Return to live reloads and requests in the same call when the existing gate permits.
+  Each render (once per simulated second, or when dirty) re-evaluates the preview.
+- Preview-track disclosure uses `previewTrack {state,range,retrievedAt,retrievalAgeMs}` on the factual
+  candidate and its `wxTruth`/header diagnostics. The header/accessibility information discloses retrieval
+  age inside and outside range, including an old retrieved track. Missing track/receipt information is
+  explicit. Retrieval age is informational, never a new validity bound on an explicit simulated-time
+  preview; the existing target/range rules remain decisive.
 - RainViewer palette alpha is unitless imagery, never millimetres or local
   observation authority. A newly fetched mosaic cannot renew old source evidence.
 
@@ -573,9 +596,10 @@ existing description tokens, action name, persistence warning, role or focus beh
 No live region, new control, provider request or weather permission is introduced.
 
 Current model estimates, qualified SIM present wet/dry/conflict, and unknown
-conditions remain distinct. Rejected synthetic quality retains any eligible model
-classification and quantity, with the rejection disclosed and present effects
-withheld. Qualified SIM nearby precipitation is a range, not an arrival time.
+conditions remain distinct. Rejected synthetic quality retains only the classification
+and quantity of a model eligible under the active lane, with the rejection disclosed
+and present effects withheld. A no-track forecast preview remains unavailable.
+Qualified SIM nearby precipitation is a range, not an arrival time.
 Only a qualified synthetic trajectory supplies an approach interval. Current wet
 and future approach may coexist; distance, wind, WMO code, hourly forecast and
 radar alpha never imply an ETA. Live local observation, nearby and arrival adapters
