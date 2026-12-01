@@ -17,7 +17,7 @@ artifact `15326596441`. Its ZIP SHA-256 is
 | Actual hosted tree | `12b6e2f5ea240e610b163055d6c3614bc378a323` |
 | Actual hosted ref/event | `refs/heads/pro/successor-r003f-20261129`, `push` |
 | PR 169 head / closure branch parent | `2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a` |
-| Parent tree | `2bdf9012407f57369453f70d36dbd3adde4f05e8d69` |
+| Parent tree | `f9012407f57369453f70d36dbd3adde4f05e8d69` |
 | Re-anchored main comparator | `7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3` |
 
 The hosted result is not an execution receipt for the later parent. However,
