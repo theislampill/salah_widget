@@ -1278,6 +1278,7 @@ function nativeIdentity(s){
  const c=s.camera??{};nativeFinite(c.azDeg,'camera azimuth',-360,360);nativeFinite(c.altDeg,'camera altitude',-90,90);nativeFinite(c.fovYDeg,'camera field of view',10,150);nativeFinite(c.rollDeg,'camera roll',-180,180);
  return JSON.stringify([s.sceneIdentity,s.generation,s.lat,s.lon,s.heightM,s.camera,nativeWeatherIdentity(s),s.lp,s.reducedMotion,s.allowEstimates!==false,s.units,s.tz??null,s.timeScale??1,s.elevationSource??null,s.elevationOwner??null]);
 }
+function nativeMoonSlot(slot){return !!slot&&typeof slot.x==='number'&&Number.isFinite(slot.x)&&typeof slot.y==='number'&&Number.isFinite(slot.y);}
 function nativeJob(s,physical=false){
  const identity=nativeIdentity(s),weather=nativeWeatherInputs(s);
  // Visibility is not an aerosol optical-depth measurement: this bounded mapping is an explicit scenario assumption.
@@ -1286,6 +1287,10 @@ function nativeJob(s,physical=false){
  return {observer:{utcMs:s.utcMs,latDeg:s.lat,lonDeg:s.lon,heightM:s.heightM,temperatureC:weather.temperatureC,pressureHpa:0},
  native:{identity,generation:s.generation,sceneIdentity:s.sceneIdentity,weatherSource:weather.source,weatherAccepted:weather.accepted,cloudOwner:physical?'native-linear-foreground':'native-interim-overlay',assumptions:{elevation:s.elevationSource??'explicit caller elevation; provenance not supplied',aerosol:'0.06 + 0.30*(1-visibility/20000), clamped; not measured AOD',pressure:'standard atmosphere from accepted elevation; astrometry remains geometric',localLight:'LPOLL × 0.003 cd/m² assumed non-stellar local light',cloud:'native painted total opacity, not measured optical depth'}},
  tier:128,
+ // R0022 compact aureole: the displayed corner disc's centre (native slot law, as painted).
+ // Like utcMs it is a function of accepted UTC, site and document-constant sim inputs, so
+ // it is carried, not identity. Absent (no site, or debugMoonAureole=1): no adjustment.
+ ...(nativeMoonSlot(s.moonSlot)?{moonSlot:{x:s.moonSlot.x,y:s.moonSlot.y}}:{}),
  options:{sceneIdentity:identity,view:{type:'camera',width:325,height:530,...s.camera},dpr:1,nominalExposure:24,autoExposure:true,backgroundStepCss:8,reducedMotion:!!s.reducedMotion,scintillation:{strength:0},
  atmosphere:{elevationM:s.heightM,aerosolTau550:aerosol,cloudTransmission:1,cloudGlowCdM2:0,lightPollutionCdM2:physical?lp*.003:0},
  diffuse:physical?{enabled:true,allowEstimates:s.allowEstimates!==false,samplesPerAxis:2,residualNight:{kind:'assumed-nonstellar-residual',zenithCdM2:.00014,source:'CP8 explicit non-stellar residual assumption; not measured airglow',includesRegisteredStarlight:false}}:{enabled:false}}};
@@ -1322,6 +1327,71 @@ function nativeDiscMask(width,height,rect,m,radius){
 
 
 
+
+// R0022 compact-aureole display adjustment (owner decision 2026-11-30, issue 34).
+// The card shows the large calendar Moon in its fixed corner slot while the sky
+// is lit from the Moon's physical direction. When the two are apart, the compact
+// forward-scattering aureole would read as a second, detached bright source.
+// ONE law, a function of the logical-pixel distance d between the physical
+// Moon's projected centre and the displayed corner disc's centre (the native
+// slot law, rounded as painted):
+//   u = clamp((d - 8) / (40 - 8), 0, 1),  factor = 1 - u*u*(3 - 2*u)
+// Full aureole while the physical direction lies within 8 px of the disc centre
+// (well inside its ~52 px radius), none beyond 40 px, C1-continuous between.
+// d moves continuously with time, so the factor has no switching boundary. A
+// centre the camera cannot project (behind it) is far outside the frame and is
+// treated as detached (factor 0); its compact term cannot reach the card.
+// Only the compact share is weighted. Broad moonlight, exposure meter, cloud
+// light, discrete optics and every other sky term are unchanged.
+const MOON_AUREOLE_ALIGNMENT_PX=Object.freeze({full:8,zero:40});
+function nativeMoonAureoleFactor(distance){
+ if(!Number.isFinite(distance))return 0;
+ const u=Math.max(0,Math.min(1,(distance-MOON_AUREOLE_ALIGNMENT_PX.full)/(MOON_AUREOLE_ALIGNMENT_PX.zero-MOON_AUREOLE_ALIGNMENT_PX.full)));
+ return 1-u*u*(3-2*u);
+}
+
+/** Display adjustment for one physical state and the displayed slot. A job
+ * without a slot (no site, or the diagnostic debugMoonAureole=1) gets null:
+ * the unattenuated sky, byte-identical to the H1 presentation. */
+function nativeMoonAureole(slot,state,view){
+ if(!slot||!Number.isFinite(slot.x)||!Number.isFinite(slot.y)||!state?.moon||view?.type!=='camera')return null;
+ const source=projectPerspective(state.moon,view);
+ const distance=source&&Number.isFinite(source.x)&&Number.isFinite(source.y)?Math.hypot(source.x-slot.x,source.y-slot.y):null;
+ return Object.freeze({kind:'display adjustment',law:'R0022-compact-aureole-v1',factor:nativeMoonAureoleFactor(distance),distance,
+  source:source?{x:source.x,y:source.y}:null,slot:{x:slot.x,y:slot.y},utcMs:state.utcMs??null});
+}
+
+// Additive KS1991 partition. The broad field is the Rayleigh-like term plus
+// the far Mie branch 10^(6.15-rho/40) CONTINUED inward, so it is the same
+// smooth function inside and outside the 8-12 degree blend. The compact share
+// is only the near-branch excess over that continuation. Removing the whole
+// near branch inside 8 degrees also removed the far branch there and left a
+// dark disc about 3x below the surrounding broad sky.
+function lunarCompactShare(rho,radius){
+ const r=Math.max(radius,rho),u=Math.max(0,Math.min(1,(r-8)/4)),blend=u*u*(3-2*u);
+ const near=6.2e7/(r*r),far=10**(6.15-r/40),c=Math.cos(r*Math.PI/180);
+ return Math.max(0,(near-far)*(1-blend))/(10**5.36*(1.06+c*c)+near*(1-blend)+far*blend);
+}
+
+const aureoleAttenuated=aureole=>!!aureole&&aureole.factor<1;
+
+// The H1 lunar shoulder is non-linear: it must see the lunar field WITHOUT the
+// removed compact share. Scaling the share by the full field's shoulder ratio
+// over-subtracts where the shoulder saturates and leaves a dark hole in place
+// of the glow. Re-evaluate the same shoulder on (lunar - cut) instead.
+function attenuateAureoleNight(raster,compact,aureole){
+ if(!compact?.some(value=>value>0))return {...raster,moonAureole:aureole};
+ const full=raster.lunarBackgroundLinear,sky=raster.skyBackgroundLinear??raster.backgroundLinear,shoulder=raster.lunarNightDisplayLinear,E=raster.effectiveExposure;
+ const removed=new Float64Array(compact.length),keep=1-aureole.factor;
+ for(let i=0;i<compact.length;i+=3){
+  if(!(compact[i]>0))continue;
+  if(!shoulder){for(let k=0;k<3;k++)removed[i+k]=compact[i+k]*keep;continue;}
+  const m=[0,1,2].map(k=>Math.max(0,full[i+k]-compact[i+k]*keep)),z=E*(.2126*m[0]+.7152*m[1]+.0722*m[2]),scale=z<=.003?1:lunarDisplayTarget(z)/z;
+  for(let k=0;k<3;k++)removed[i+k]=shoulder[i+k]-m[k]*scale;
+ }
+ const without=a=>Float64Array.from(a,(v,i)=>v-removed[i]);
+ return {...raster,linear:without(raster.linear),skyBackgroundLinear:without(sky),backgroundLinear:without(raster.backgroundLinear),physicalSkyBackgroundLinear:raster.physicalSkyBackgroundLinear??sky,moonAureole:aureole};
+}
 
 // Only rigid pixel geometry is reusable. No UTC, celestial direction, radiance,
 // exposure, weather or admitted frame is cached here. At600x the old display
@@ -1445,14 +1515,14 @@ function positiveChannel(array){if(array)for(let i=0;i<array.length;i++)if(array
  * instead of compressing blue independently toward grey. Twilight additionally
  * uses the explicit reference colour adaptation documented below.
  */
-function nativeSkyPresentation(raster,view,anchor){
+function nativeSkyPresentation(raster,view,anchor,lunarAureole=null,compact=null){
  const altitude=raster.physicalState?.sun?.altDeg;
  if(!Number.isFinite(altitude))return raster;
  const source=raster.skyBackgroundLinear??raster.backgroundLinear,E=raster.effectiveExposure;
  const t=Math.min(1,Math.max(0,(altitude+18)/6)),strength=t*t*(3-2*t),deepNight=altitude<=-18&&!positiveChannel(raster.solarBackgroundLinear),lunar=nativeLunarNightDisplay(raster,1-strength,deepNight);
  if(deepNight){
-  if(!lunar)return raster;
-  return {...raster,linear:lunar.linear,skyBackgroundLinear:lunar.sky,backgroundLinear:lunar.background,physicalSkyBackgroundLinear:source,lunarNightDisplayLinear:lunar.shown,lunarDisplayPresentation:lunar.presentation};
+  const shown=lunar?{...raster,linear:lunar.linear,skyBackgroundLinear:lunar.sky,backgroundLinear:lunar.background,physicalSkyBackgroundLinear:source,lunarNightDisplayLinear:lunar.shown,lunarDisplayPresentation:lunar.presentation}:raster;
+  return compact?attenuateAureoleNight(shown,compact,lunarAureole):lunarAureole?{...shown,moonAureole:lunarAureole}:shown;
  }
  if(!source||source.length!==raster.linear.length||!Number.isFinite(E)||E<=0)throw new RangeError('Daylight display requires valid atmospheric field');
  const registration=nativeSolarRegistration(raster,view,anchor),w=raster.width,h=raster.height;
@@ -1473,6 +1543,21 @@ function nativeSkyPresentation(raster,view,anchor){
  const metered=Float64Array.from(source),camera=view??{type:'camera',width:w,height:h,azDeg:180,altDeg:45,fovYDeg:90},geometry=w>=8&&h>=8&&camera.type==='camera'?displayGeometry({...camera,width:w,height:h}):null,projection=geometry?.mapping;
  if(projection){
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const gain=geometry.scale(x+.5,y+.5),i=(y*w+x)*3;for(let c=0;c<3;c++){shown[i+c]*=gain;metered[i+c]*=gain;if(solarShown)solarShown[i+c]*=gain;}}
+ }
+ // R0022 compact-aureole attenuation: remove (1-factor) of the compact lunar
+ // share from the LINEAR display field (after the same solid-angle
+ // normalisation, before colour adaptation, shoulder and the saturating tone
+ // map), so the patch maps exactly as the sky without that term would.
+ // Subtracting it after the tone map at the full glow's slope over-darkened
+ // the patch into a hole. The meter keeps the original field (metered/median).
+ const cutField=compact?new Float64Array(source.length):null;
+ if(cutField){
+  const keep=1-lunarAureole.factor;
+  for(let i=0;i<source.length;i+=3){
+   const cut=compact[i]*keep;if(!(cut>0))continue;
+   const g=geometry?geometry.scale(i/3%w+.5,Math.floor(i/3/w)+.5):1;
+   for(let k=0;k<3;k++){cutField[i+k]=cut;shown[i+k]=Math.max(0,shown[i+k]-cut*g);}
+  }
  }
  // CP6's empirical twilight fills a luminance deficit only. When spherical
  // single scattering already meets that V luminance, its much redder colour
@@ -1558,9 +1643,14 @@ function nativeSkyPresentation(raster,view,anchor){
  for(let i=0;i<source.length;i+=3){
   const Y=.2126*shown[i]+.7152*shown[i+1]+.0722*shown[i+2],scale=Y>0?-Math.expm1(-displayExposure*Y)/Y:0;
   const gamut=Math.max(1,shown[i]*scale,shown[i+1]*scale,shown[i+2]*scale);
+  // Night branch: the same removal, through the H1 shoulder re-evaluated on
+  // the lunar field without the cut (never the full field's shoulder ratio).
+  const cut=cutField?cutField[i]:0;
+  let nightCut=cut;
+  if(cut&&lunar){const m=Math.max(0,raster.lunarBackgroundLinear[i]-cut),z=E*m,s=z<=.003?1:lunarDisplayTarget(z)/z;nightCut=lunar.shown[i]-m*s;}
   for(let c=0;c<3;c++){
    const nightSource=lunar?source[i+c]-raster.lunarBackgroundLinear[i+c]+lunar.shown[i+c]:source[i+c];
-   const old=-Math.expm1(-E*nightSource),mapped=shown[i+c]*scale/gamut;
+   const old=-Math.expm1(-E*(nightSource-nightCut)),mapped=shown[i+c]*scale/gamut;
    let display=old+(mapped-old)*strength;
    if(solarShown&&strength<1){
     // Recover the established natural/local/lunar night background, not the
@@ -1576,14 +1666,14 @@ function nativeSkyPresentation(raster,view,anchor){
     // Their full mapped term stays exact; the intervention fades with the same
     // (1-strength) smooth weight, full at <=-18 and absent at >=-12, C1 at both.
     const nightNeutral=lunar?neutral-raster.lunarBackgroundLinear[i+c]+lunar.shown[i+c]:neutral;
-    const oldNeutral=-Math.expm1(-E*nightNeutral),mappedNeutral=Math.max(0,shown[i+c]-solarShown[i+c])*scale/gamut;
+    const oldNeutral=-Math.expm1(-E*(nightNeutral-nightCut)),mappedNeutral=Math.max(0,shown[i+c]-solarShown[i+c])*scale/gamut;
     display=mapped+(oldNeutral-mappedNeutral)*(1-strength);
    }
    sky[i+c]=-Math.log1p(-Math.min(1-1/131072,display))/E;
    linear[i+c]=raster.linear[i+c]-source[i+c]+sky[i+c];
   }
  }
- return {...raster,linear,skyBackgroundLinear:sky,backgroundLinear:Float64Array.from(sky,(v,i)=>v+(raster.diffuseLinear?.[i]??0)),physicalSkyBackgroundLinear:source,...(lunar?{lunarNightDisplayLinear:lunar.shown,lunarDisplayPresentation:lunar.presentation}:{}),
+ return {...raster,linear,skyBackgroundLinear:sky,backgroundLinear:Float64Array.from(sky,(v,i)=>v+(raster.diffuseLinear?.[i]??0)),physicalSkyBackgroundLinear:source,...(lunar?{lunarNightDisplayLinear:lunar.shown,lunarDisplayPresentation:lunar.presentation}:{}),...(lunarAureole?{moonAureole:lunarAureole}:{}),
   displayPresentation:{owner:'native atmospheric display',policy:'perspective surface brightness; civil-twilight9% exposure reference; one-stop solar twilight highlight shoulder and directional chroma; luminance tone map and declared twilight colour adaptation; non-solar deep-night blend -18..-12 degrees',twilightColour:colour??null,twilightChroma:{pixels:chromaPixels,scope:'Solar warm chroma outside physical HG forward excess limited to retained twilight reference at fixed luminance; not calibrated directional spectroscopy'},twilightShoulder:{weight:shoulderWeight,kneeMedianMultiple:Math.SQRT2,asymptoticMedianMultiple:2,pixels:shoulderPixels,scope:'display-only solar highlight range; raw radiance and non-solar contributors preserved'},solarAltitudeDeg:altitude,strength,solidAnglePolicy:projection?'reference flux normalized to central-pixel solid angle for display only':'not a perspective raster',medianLuminance:median,adaptationReferenceCdM2,displayExposure,physicalExposure:E,solarRegistration:{active:!!aureole&&registration.active,presence:registration.presence,physical:registration.source,display:registration.target,scope:'twilight through+10deg remains physical; daytime forward excess blends to decorative light over+10..20deg; raw radiance, horizon, Rayleigh, lunar and catalogue projection unchanged'}}};
 }
 
@@ -1616,20 +1706,23 @@ function nativeLunarAtmosphereField(state,atmosphere,view,residualNight,gx=24,gy
  * the refined frame. Only spatial sampling is reduced; no private UTC, named
  * phase palette, point sources or claimed refined lunar/diffuse result.
  */
-function nativeAtmosphereFields(state,atmosphere,view,residualNight,gx=24,gy=40){
+function nativeAtmosphereFields(state,atmosphere,view,residualNight,gx=24,gy=40,lunarAureole=null){
  const mapping=skyProjection(view),width=view.width,height=view.height,sky=createSkyModel(state,atmosphere,{residualNight}),withoutAerosol=state.sun.altDeg>10?createSkyModel(state,{...atmosphere,aerosolAlbedo:0},{residualNight}):null;
  const grid=new Float64Array((gx+1)*(gy+1)*3),ag=new Float64Array(grid.length),sg=new Float64Array(grid.length),mg=new Float64Array(grid.length);
+ const cg=aureoleAttenuated(lunarAureole)?new Float64Array(grid.length):null;
  let neutralGrid=true,solarPresent=false,aerosolPresent=false;
  for(let y=0;y<=gy;y++)for(let x=0;x<=gx;x++){
   const px=x*width/gx,py=y*height/gy;if(!mapping.above(px,py))continue;
   const dir=mapping.unproject(px,py),sample=sky.sample(dir),ray=withoutAerosol?.sample(dir),omega=mapping.solidAngle(px,py)/V_ZERO_ILLUMINANCE_LUX,at=(y*(gx+1)+x)*3;
   const neutral=sample.moonLuminance+sample.naturalLuminance+sample.localLuminance;
   for(let k=0;k<3;k++){grid[at+k]=sample.rgb[k]*omega;sg[at+k]=Math.max(0,sample.rgb[k]-neutral)*omega;ag[at+k]=ray?Math.max(0,sample.rgb[k]-ray.rgb[k]-(sample.moonLuminance-ray.moonLuminance))*omega:0;mg[at+k]=sample.moonLuminance*omega;}
+  if(cg)cg[at]=mg[at]*lunarCompactShare(sample.moonSeparationDeg,state.moon.angularRadiusDeg);
   neutralGrid&&=grid[at]===grid[at+1]&&grid[at]===grid[at+2];
   solarPresent||=sg[at]!==0||sg[at+1]!==0||sg[at+2]!==0;
   aerosolPresent||=ag[at]!==0||ag[at+1]!==0||ag[at+2]!==0;
  }
  const background=new Float64Array(width*height*3),solarAerosolLinear=new Float64Array(background.length),solarBackgroundLinear=new Float64Array(background.length),lunarBackgroundLinear=new Float64Array(background.length);let mean=0,pixels=0;
+ const compact=cg?new Float64Array(background.length):null;
  for(let y=0;y<height;y++)for(let x=0;x<width;x++){
   if(!mapping.above(x+.5,y+.5))continue;
   const u=(x+.5)/width*gx,v=(y+.5)/height*gy,ix=Math.min(gx-1,Math.floor(u)),iy=Math.min(gy-1,Math.floor(v)),tx=u-ix,ty=v-iy,at=(y*width+x)*3,tl=(iy*(gx+1)+ix)*3,bl=tl+(gx+1)*3;
@@ -1644,6 +1737,7 @@ function nativeAtmosphereFields(state,atmosphere,view,residualNight,gx=24,gy=40)
   // channels identically above. Preserve the exact interpolation arithmetic.
   const lunar=(mg[tl]*(1-tx)+mg[tl+3]*tx)*(1-ty)+(mg[bl]*(1-tx)+mg[bl+3]*tx)*ty;
   lunarBackgroundLinear[at]=lunar;lunarBackgroundLinear[at+1]=lunar;lunarBackgroundLinear[at+2]=lunar;
+  if(cg){const v=(cg[tl]*(1-tx)+cg[tl+3]*tx)*(1-ty)+(cg[bl]*(1-tx)+cg[bl+3]*tx)*ty;compact[at]=v;compact[at+1]=v;compact[at+2]=v;}
   mean+=.2126*background[at]+.7152*background[at+1]+.0722*background[at+2];pixels++;
  }
  let twilightDisplay=null;
@@ -1654,7 +1748,7 @@ function nativeAtmosphereFields(state,atmosphere,view,residualNight,gx=24,gy=40)
   const gains=referenceRGB.map((v,k)=>1+weight*(v*zenith.luminance/Math.max(1e-20,zenith.rgb[k])-1));
   twilightDisplay={gains,weight,bv,referenceAltitude,referenceRGB,rawZenithRGB:zenith.rgb,scope:'Display-only Patat2006 total zenith B-V; geographic/angular use approximate. Held -5-degree colour smoothly releases to raw daylight at +10; -15 held to deep-night blend. Not measured local spectrum.'};
  }
- return {background,solarAerosolLinear,solarBackgroundLinear,lunarBackgroundLinear,twilightDisplay,mean:mean/Math.max(1,pixels),solarNodes:sky.solarNodeCount(),grid:[gx,gy]};
+ return {background,solarAerosolLinear,solarBackgroundLinear,lunarBackgroundLinear,twilightDisplay,mean:mean/Math.max(1,pixels),solarNodes:sky.solarNodeCount(),grid:[gx,gy],...(compact?{compact}:{})};
 }
 function renderNativeBackgroundPreview(snapshot){
  const started=performance.now(),job=nativeJob(snapshot,true),state=physicalSkyState(job.observer);
@@ -1662,14 +1756,16 @@ function renderNativeBackgroundPreview(snapshot){
  // explicitly non-refined atmosphere's spatial sampling; the numerical model,
  // worker tier, catalogue and terrain quality are unchanged in both engines.
  const fast=Math.abs(snapshot.timeScale??1)>10,divisor=fast?5:1,width=325/divisor,height=530/divisor;
- const view={...job.options.view,width,height},grid=fast?[12,20]:[24,40],fields=nativeAtmosphereFields(state,job.options.atmosphere,view,job.options.diffuse.residualNight,...grid);
+ const lunarAureole=nativeMoonAureole(job.moonSlot,state,job.options.view);
+ const view={...job.options.view,width,height},grid=fast?[12,20]:[24,40],fields=nativeAtmosphereFields(state,job.options.atmosphere,view,job.options.diffuse.residualNight,...grid,lunarAureole);
  // The reference field represents flux per 325x530 physics pixel, not per
  // larger preview texel. Keep those units when reducing the display raster.
  if(fast)for(const array of [fields.background,fields.solarAerosolLinear,fields.solarBackgroundLinear,fields.lunarBackgroundLinear])for(let i=0;i<array.length;i++)array[i]/=divisor*divisor;
+ if(fast&&fields.compact)for(let i=0;i<fields.compact.length;i++)fields.compact[i]/=divisor*divisor;
  if(fast)fields.mean/=divisor*divisor;
  const {background,solarAerosolLinear,mean}=fields,nominalExposure=job.options.nominalExposure,effectiveExposure=nominalExposure/(1+nominalExposure*mean/.5);
  const anchor=snapshot.solarAnchor??{x:20,y:40+176*(1-Math.min(1,Math.max(0,state.sun.altDeg/40)))};
- const raster=nativeSkyPresentation({width,height,linear:background,backgroundLinear:background,skyBackgroundLinear:background,solarAerosolLinear,solarBackgroundLinear:fields.solarBackgroundLinear,lunarBackgroundLinear:fields.lunarBackgroundLinear,twilightDisplay:fields.twilightDisplay,stellarLinear:new Float64Array(background.length),effectiveExposure,nominalExposure,physicalState:state,atmosphere:job.options.atmosphere,meanBackgroundY:mean},view,{...anchor,x:anchor.x/divisor,y:anchor.y/divisor});
+ const raster=nativeSkyPresentation({width,height,linear:background,backgroundLinear:background,skyBackgroundLinear:background,solarAerosolLinear,solarBackgroundLinear:fields.solarBackgroundLinear,lunarBackgroundLinear:fields.lunarBackgroundLinear,twilightDisplay:fields.twilightDisplay,stellarLinear:new Float64Array(background.length),effectiveExposure,nominalExposure,physicalState:state,atmosphere:job.options.atmosphere,meanBackgroundY:mean},view,{...anchor,x:anchor.x/divisor,y:anchor.y/divisor},lunarAureole,fields.compact);
  return {utcMs:snapshot.utcMs,native:job.native,job,quality:'physical-background-preview',raster,diagnostics:{grid:fields.grid,raster:[width,height],referencePixels:[325,530],solarNodes:fields.solarNodes,buildMs:performance.now()-started,scope:'atmosphere only; catalogue/diffuse/Moon refinement pending'}};
 }
 
@@ -1703,12 +1799,13 @@ function lunarGeometry(view,gx,gy){
  * node; interpolate it once and explicitly retain all three raw RGB channels.
  * Camera geometry is reusable. Every physical sample remains current-call work.
  */
-function nativeLunarNightPresentation(raster,view,residualNight,gx,gy){
+function nativeLunarNightPresentation(raster,view,residualNight,gx,gy,lunarAureole=null){
  if(!(raster.physicalState?.sun?.altDeg<-20)||positiveChannel(raster.solarBackgroundLinear))throw new RangeError('Lunar fused admission requires the physical solar-zero domain');
  const source=raster.skyBackgroundLinear??raster.backgroundLinear,E=raster.effectiveExposure;
  if(!source||source.length!==325*530*3||source.length!==raster.linear?.length||!Number.isFinite(E)||E<=0)throw new RangeError('Lunar display requires matched raw fields and original exposure');
  const geometry=lunarGeometry(view,gx,gy),{width,height,directions,vectors,omega,above,ix,tx,iy,ty}=geometry;
  const model=createSkyModel(raster.physicalState,raster.atmosphere,{residualNight}),grid=new Float64Array(directions.length);
+ const compactGrid=aureoleAttenuated(lunarAureole)?new Float64Array(grid.length):null;
  // The immutable sky model still validates this current physical state and
  // normalises its atmosphere. Extract only its lunar term using the SAME
  // exported core functions and operation order; unused natural/solar RGB and
@@ -1720,8 +1817,10 @@ function nativeLunarNightPresentation(raster,view,residualNight,gx,gy){
   const h=directions[i],rho=angularSeparation(vectors[i],moonVector);
   const moon=moonSkyLuminance({moonAltDeg:state.moon.altDeg,targetAltDeg:h.altDeg,separationDeg:rho,phaseAngleDeg:state.moon.phaseAngleDeg,extinctionMag:k,distanceKm:state.moon.distanceKm??384400,angularRadiusDeg:state.moon.angularRadiusDeg??.25})*lunarScatteringAlbedo;
   grid[i]=moon*cloudTransmissionFor(h,a,null,state.utcMs)*omega[i];
+  if(compactGrid)compactGrid[i]=grid[i]*lunarCompactShare(rho,state.moon.angularRadiusDeg);
  }
  const moon=new Float64Array(source.length),shown=new Float64Array(source.length),sky=new Float64Array(source.length);
+ const compact=compactGrid?new Float64Array(source.length):null;
  const linear=raster.linear===source?sky:new Float64Array(source.length),diffuse=raster.diffuseLinear,background=diffuse?new Float64Array(source.length):sky;
  let pixels=0;
  const rawLinear=raster.linear,assembleLinear=linear!==sky,assembleBackground=background!==sky;
@@ -1733,6 +1832,7 @@ function nativeLunarNightPresentation(raster,view,residualNight,gx,gy){
    if(above[p]){
     const tl=top+ix[x],bl=lower+ix[x],t=tx[x],oneMinusT=1-t;
     r=(grid[tl]*oneMinusT+grid[tl+1]*t)*oneMinusU+(grid[bl]*oneMinusT+grid[bl+1]*t)*u;
+    if(compactGrid){const v=(compactGrid[tl]*oneMinusT+compactGrid[tl+1]*t)*oneMinusU+(compactGrid[bl]*oneMinusT+compactGrid[bl+1]*t)*u;compact[i]=v;compact[i+1]=v;compact[i+2]=v;}
    }
    moon[i]=r;moon[i+1]=r;moon[i+2]=r;
    const sr=source[i],sg=source[i+1],sb=source[i+2];
@@ -1748,8 +1848,8 @@ function nativeLunarNightPresentation(raster,view,residualNight,gx,gy){
    if(z>.003)pixels++;
   }
  }
- if(!pixels)return {...raster,lunarBackgroundLinear:moon};
- return {...raster,linear,skyBackgroundLinear:sky,backgroundLinear:background,physicalSkyBackgroundLinear:source,lunarBackgroundLinear:moon,lunarNightDisplayLinear:shown,lunarDisplayPresentation:lunarDisplayMetadata(E,pixels,1)};
+ const display=pixels?{...raster,linear,skyBackgroundLinear:sky,backgroundLinear:background,physicalSkyBackgroundLinear:source,lunarBackgroundLinear:moon,lunarNightDisplayLinear:shown,lunarDisplayPresentation:lunarDisplayMetadata(E,pixels,1)}:{...raster,lunarBackgroundLinear:moon};
+ return compact?attenuateAureoleNight(display,compact,lunarAureole):lunarAureole?{...display,moonAureole:lunarAureole}:display;
 }
 
 // real-sky/native-engine.mjs
@@ -1772,7 +1872,8 @@ class NativeSkyEngine{
    // arithmetic and grid, but perform it in the existing sky worker rather
    // than spending the UI result callback on the same full-raster pass.
    const step=job.options.backgroundStepCss;
-   const raster=nativeLunarNightPresentation(result.raster,job.options.view,job.options.diffuse.residualNight,Math.ceil(325/step),Math.ceil(530/step));
+   const lunarAureole=nativeMoonAureole(job.moonSlot,result.raster.physicalState,job.options.view);
+   const raster=nativeLunarNightPresentation(result.raster,job.options.view,job.options.diffuse.residualNight,Math.ceil(325/step),Math.ceil(530/step),lunarAureole);
    result={...result,raster:{...raster,nativeLunarDisplayPrepared:true}};
   }
   let sources=[];

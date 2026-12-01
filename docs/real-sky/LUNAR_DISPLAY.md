@@ -79,6 +79,87 @@ URL only when captured cloud alpha and row support match exactly, and clears it
 with the previous presentation. This avoids identical PNG encoding; changed
 alpha still reaches the original mask producer before publication.
 
+## Compact-aureole display adjustment (candidate, issue 34)
+
+**Status: candidate. It awaits the owner's final visual acceptance and is not
+approved for merge.** It also remains subject to the existing review and
+qualification requirements.
+
+Owner decision, 2026-11-30 (verbatim excerpt): "For the Moon comparison, take C
+forward. I do not want B or a B+C combination. I want the large, textured Moon
+to remain visually part of the scene, in its existing corner position and at its
+existing apparent size. No box, inset panel, border or 'Moon phase' label. ...
+The direction I want is A's presentation with C's treatment of the compact glow.
+... Preserve the broad moonlight and the rest of the sky; keep the explanation of
+the display adjustment in the technical documentation or diagnostics."
+
+**What it amends.** This amends the October H1 arrangement in one respect only:
+the compact lunar aureole is attenuated when it is detached from the displayed
+Moon. The enlarged V5 calendar Moon keeps its slot, size, upright face, texture,
+Earthshine and opacity, and the card layout is unchanged. H1's broad moonlight,
+its soft shoulder, the original exposure meter, cloud light, the slot-registered
+halo, corona and paraselenae, stars and every non-lunar term are unchanged. H2
+(adding compact light at the calendar Moon) remains rejected; nothing is moved.
+
+**Why.** The sky is lit from the Moon's physical direction, which is usually
+elsewhere on the card than the corner disc. Its compact forward-scattering
+aureole then reads as a separate bright patch in open sky (for example above the
+Fajr label on a clear morning) with no Moon in it.
+
+**The law** (`R0022-compact-aureole-v1`, `nativeMoonAureoleFactor` in
+`real-sky/native-preview.mjs`). Let `d` be the distance in logical card pixels
+between the physical Moon's projected centre and the displayed disc's centre
+(the native slot law, rounded to 0.1 px as painted):
+
+```
+u      = clamp((d - 8) / (40 - 8), 0, 1)
+factor = 1 - u*u*(3 - 2u)
+displayed compact share = factor * compact share
+```
+
+The full aureole is kept while the physical direction lies within 8 px of the
+disc centre (well inside its roughly 52 px radius); none remains beyond 40 px;
+between them the weight is C1-continuous (maximum slope 1.5/32 per px). `d` moves
+continuously with time, so there is no switching boundary in time; on the
+fixture night the largest change per simulated minute is 0.070. A centre the
+camera cannot project lies far outside the card, where the compact term cannot
+reach it, and counts as detached. The factor depends only on geometry, never on
+the Moon surface's decode state, so start-up adoption cannot switch it. The same
+slot reaches the first paint (through `SalahMoonHead.slot`), the preview and the
+refined worker and host, so all tiers apply one factor.
+
+**The compact share** is the Krisciunas–Schaefer near-Mie branch `6.2e7/rho^2`
+in excess of the far branch `10^(6.15 - rho/40)` continued inward, inside the
+model's existing 8–12° blend. The broad field (the Rayleigh-like term plus the
+far branch) is therefore the same smooth function inside and outside the blend.
+
+**Where it is applied.** The removal happens in linear radiance, after the
+solid-angle normalisation and before colour adaptation, the H1 shoulder and the
+tone map. In the night branch the H1 shoulder is re-evaluated on the lunar field
+without the removed share. A subtraction after the tone map, or at the full
+glow's shoulder slope, leaves a dark hole; offline tests reject both.
+
+**Physically true versus display adjustment.** The physical model, its raw
+fields (`lunarBackgroundLinear`, `physicalSkyBackgroundLinear`) and the exposure
+meter are unchanged; only the displayed compact share is weighted. The displayed
+sky is therefore a calendar display adjustment, not photometry: at the physical
+direction the real sky has a brighter aureole than is shown. `qaState().moonTruth.compactAureole`
+discloses this, with the current factor, the separation and the sky owner it was
+read from (refined, preview or first paint).
+
+**Diagnostic.** `&debugMoonAureole=1` in the fragment withholds the slot
+everywhere and shows the unattenuated H1 sky, byte-identical to the prior
+presentation, so the two can be captured from one build. It is listed in
+`qaState().cache.overrides` and must never appear in an embed, preset or README
+snippet.
+
+**Coherence of the whole scene.** Daylight, new Moon, Moon below the horizon and
+a Moon out of frame with no compact term on the card are byte-identical to the
+prior presentation (fixed-scene preview and refined hashes in
+`tests/r0022-compact-aureole.test.cjs`). Clear and thin-cloud nights with the
+physical Moon near the corner disc keep the full aureole. Separated nights and
+twilight lose only the detached compact patch, and stars inside it are drawn.
+
 ## Preserved eligibility and material contracts
 
 The native calendar-derived illumination, beam, glow, cloud-light and registered

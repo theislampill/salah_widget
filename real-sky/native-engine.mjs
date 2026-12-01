@@ -3,7 +3,7 @@ import {DIFFUSE_MANIFEST_SHA256} from './core/src/diffuse-manifest-pin.mjs';
 import {ResilientPhysicalSkyBridge} from './core/integration/resilient-sky-bridge.mjs';
 import {projectCatalogue} from './core/src/scene.mjs';
 import {projectPerspective} from './core/src/projection.mjs';
-import {nativeLunarNightPresentation} from './native-preview.mjs';
+import {nativeLunarNightPresentation,nativeMoonAureole} from './native-preview.mjs';
 /** Real CP7 renderer with native inputs; none of the reference viewer's diagnostic masks. */
 export class NativeSkyEngine{
  constructor(pack){this.pack=pack;this.store=new DiffuseAssetStore(pack.manifestText,DIFFUSE_MANIFEST_SHA256,pack.catalogueText);this.bridge=new ResilientPhysicalSkyBridge(this.store);this.loaded=false;}
@@ -17,7 +17,8 @@ export class NativeSkyEngine{
    // arithmetic and grid, but perform it in the existing sky worker rather
    // than spending the UI result callback on the same full-raster pass.
    const step=job.options.backgroundStepCss;
-   const raster=nativeLunarNightPresentation(result.raster,job.options.view,job.options.diffuse.residualNight,Math.ceil(325/step),Math.ceil(530/step));
+   const lunarAureole=nativeMoonAureole(job.moonSlot,result.raster.physicalState,job.options.view);
+   const raster=nativeLunarNightPresentation(result.raster,job.options.view,job.options.diffuse.residualNight,Math.ceil(325/step),Math.ceil(530/step),lunarAureole);
    result={...result,raster:{...raster,nativeLunarDisplayPrepared:true}};
   }
   let sources=[];

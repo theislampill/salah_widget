@@ -24,6 +24,10 @@ export function prepareNativeFirstPaint(){
   reducedMotion:(params.get('motion')||'')!=='full'&&!!(globalThis.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches),paused:false,
   camera:{azDeg:number('skyAz',180),altDeg:number('skyAlt',45),fovYDeg:number('skyFov',90),rollDeg:number('skyRoll',0)},allowEstimates:params.get('skyEstimates')!=='off',weather:null};
  if(![snapshot.camera.azDeg,snapshot.camera.altDeg,snapshot.camera.fovYDeg,snapshot.camera.rollDeg].every(Number.isFinite))return;
+ // R0022 compact aureole: the same displayed-slot centre the native capture supplies
+ // (one slot law, owned by the Moon head), so the head, preview and refined skies apply
+ // one factor. debugMoonAureole=1 withholds it everywhere (unattenuated diagnostic view).
+ if(params.get('debugMoonAureole')!=='1'){const slot=window.SalahMoonHead?.slot?.(snapshot.utcMs,snapshot.lat,snapshot.lon,{moon:params.get('simMoon'),wax:params.get('simWax'),moonAlt:params.get('simMoonAlt'),moonH:params.get('simMoonH')});if(slot)snapshot.moonSlot=slot;}
  try{
   let p=renderNativeBackgroundPreview(snapshot);
   const cv=document.createElement('canvas');cv.width=325;cv.height=530;

@@ -20,6 +20,7 @@ export function nativeIdentity(s){
  const c=s.camera??{};nativeFinite(c.azDeg,'camera azimuth',-360,360);nativeFinite(c.altDeg,'camera altitude',-90,90);nativeFinite(c.fovYDeg,'camera field of view',10,150);nativeFinite(c.rollDeg,'camera roll',-180,180);
  return JSON.stringify([s.sceneIdentity,s.generation,s.lat,s.lon,s.heightM,s.camera,nativeWeatherIdentity(s),s.lp,s.reducedMotion,s.allowEstimates!==false,s.units,s.tz??null,s.timeScale??1,s.elevationSource??null,s.elevationOwner??null]);
 }
+function nativeMoonSlot(slot){return !!slot&&typeof slot.x==='number'&&Number.isFinite(slot.x)&&typeof slot.y==='number'&&Number.isFinite(slot.y);}
 export function nativeJob(s,physical=false){
  const identity=nativeIdentity(s),weather=nativeWeatherInputs(s);
  // Visibility is not an aerosol optical-depth measurement: this bounded mapping is an explicit scenario assumption.
@@ -28,6 +29,10 @@ export function nativeJob(s,physical=false){
  return {observer:{utcMs:s.utcMs,latDeg:s.lat,lonDeg:s.lon,heightM:s.heightM,temperatureC:weather.temperatureC,pressureHpa:0},
  native:{identity,generation:s.generation,sceneIdentity:s.sceneIdentity,weatherSource:weather.source,weatherAccepted:weather.accepted,cloudOwner:physical?'native-linear-foreground':'native-interim-overlay',assumptions:{elevation:s.elevationSource??'explicit caller elevation; provenance not supplied',aerosol:'0.06 + 0.30*(1-visibility/20000), clamped; not measured AOD',pressure:'standard atmosphere from accepted elevation; astrometry remains geometric',localLight:'LPOLL × 0.003 cd/m² assumed non-stellar local light',cloud:'native painted total opacity, not measured optical depth'}},
  tier:128,
+ // R0022 compact aureole: the displayed corner disc's centre (native slot law, as painted).
+ // Like utcMs it is a function of accepted UTC, site and document-constant sim inputs, so
+ // it is carried, not identity. Absent (no site, or debugMoonAureole=1): no adjustment.
+ ...(nativeMoonSlot(s.moonSlot)?{moonSlot:{x:s.moonSlot.x,y:s.moonSlot.y}}:{}),
  options:{sceneIdentity:identity,view:{type:'camera',width:325,height:530,...s.camera},dpr:1,nominalExposure:24,autoExposure:true,backgroundStepCss:8,reducedMotion:!!s.reducedMotion,scintillation:{strength:0},
  atmosphere:{elevationM:s.heightM,aerosolTau550:aerosol,cloudTransmission:1,cloudGlowCdM2:0,lightPollutionCdM2:physical?lp*.003:0},
  diffuse:physical?{enabled:true,allowEstimates:s.allowEstimates!==false,samplesPerAxis:2,residualNight:{kind:'assumed-nonstellar-residual',zenithCdM2:.00014,source:'CP8 explicit non-stellar residual assumption; not measured airglow',includesRegisteredStarlight:false}}:{enabled:false}}};

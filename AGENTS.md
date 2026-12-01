@@ -313,6 +313,10 @@ Serve the folder statically and open `index.html#lat=24.47&lon=39.61&label=Madin
   faint **opaque** ashen calendar disc with `qaState().moonTruth.moonlightOpacity == 0`.
 - Readouts: `&debugLayers=1`, `&debugMoon=1`, `&debugMotion=1`, `&qa=1` then `window.qaState()` (incl. `wxTruth`,
   `moonTruth`). `&debugDawn=…` is a deprecated no-op (dawn is not painted).
+- **Compact lunar aureole (R0022 candidate, issue 34).** The displayed sky attenuates the compact lunar aureole
+  when the physical Moon direction is detached from the corner disc (factor `1 - smoothstep((d-8)/32)`, d in logical
+  px; `qaState().moonTruth.compactAureole`). `&debugMoonAureole=1` is diagnostic only: it shows the unattenuated
+  sky for A/C evidence, is listed in `cache.overrides`, and never goes into an embed, preset or README snippet.
 - **Diagnostic reads observe without acting (R0036).** `qaState()`, its CP9 wrapper, the `debugMotion` overlay and
   the smoke instrument write no storage, adopt or publish no Moon texture (`SalahMoonRuntime.observe()` only), withdraw
   no clouds, paint no header and issue no request, so polling them does not change what they measure. Never read the

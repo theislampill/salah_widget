@@ -818,6 +818,7 @@ const DEBUGLAYERS = q.get("debugLayers")==="1";   // &debugLayers=1 → live rea
 const DEBUGMOON = q.get("debugMoon")==="1";       // &debugMoon=1 → moon layer radii/opacities + a pixel-ring across the limb
 const DEBUGDAWN = q.get("debugDawn");             // DEPRECATED no-op: dawn is not a painted overlay anymore (true dawn = the physical twilight sky + Fajr marker; false dawn is not rendered). Kept only so old URLs don't error.
 const DEBUGOPTIC = q.get("debugOptic");           // &debugOptic=halo|sundogs|pillar|anticrep|paraselene|lunarhalo → force the corresponding QA branch; lunar forces retain moonlight eligibility
+const DEBUGMOONAUREOLE = q.get("debugMoonAureole")==="1"; // &debugMoonAureole=1 → DIAGNOSTIC ONLY: show the sky without the R0022 compact-aureole display adjustment (the unattenuated H1 view) for A/C evidence; never in an embed/preset/README
 const QA = q.get("qa")==="1";                     // &qa=1 → reset lastWxAt/lastWxTry on boot; window.qaState() is always assigned
 const DEBUGMOTION = q.get("debugMotion")==="1";   // &debugMotion=1 → live motion telemetry overlay (rAF & cloud-paint rates, reduced-motion, paused, cloud/star Δ over 10s/60s, wx source, timeScale, reason)
 const MOTIONFULL = (q.get("motion")||"")==="full";// &motion=full → force full animation even under OS prefers-reduced-motion. DEFAULT respects accessibility (motion reduced when the OS asks), but this gives an honest override for testing and for users who want it
@@ -4034,6 +4035,7 @@ function _qaStateRead(){
           if(has(SIM.moonAlt)) on.push("simMoonAlt"); if(has(SIM.moonH)) (has(SIM.moonAlt)?on:inert).push("simMoonH");
           const optic=typeof DEBUGOPTIC!=="undefined"?DEBUGOPTIC:null;
           if(has(optic)) (["halo","sundogs","pillar","anticrep","paraselene","lunarhalo"].includes(optic)?on:inert).push("debugOptic");
+          const aureole=typeof q!=="undefined"?q.get("debugMoonAureole"):null; if(has(aureole)) (aureole==="1"?on:inert).push("debugMoonAureole");
           if(typeof _tsParam!=="undefined"&&has(_tsParam)) on.push("timeScale");
           if(typeof _clockPreview!=="undefined"&&_clockPreview) on.push("clockControl");
           return {simulated:on.length>0,overrides:on,inertOverrides:inert}; })() }; })(),
@@ -4103,6 +4105,18 @@ function _qaStateRead(){
       const degraded=refined&&phaseDisc?"phase-disc fault fallback, untextured":null;
       return { phaseFraction:+(mp.frac||0).toFixed(3), waxing:!!mp.waxing, moonAltitudeDeg:+(+alt).toFixed(1), moonSkyFresh:_lastMoonPaint?_lastMoonPaint.fresh:null,
         constructionError, limitation, slotState, degraded,
+        // R0022 (owner decision 2026-11-30): observe-only disclosure of the compact-aureole DISPLAY adjustment, read
+        // from the sky owner currently shown (refined, else preview, else first paint). Physical sky inputs are unchanged.
+        compactAureole:(()=>{ let owner=null,a=null; const unattenuated=typeof DEBUGMOONAUREOLE!=="undefined"&&DEBUGMOONAUREOLE;
+          try{ const card=$(".c");
+            if(card?.classList.contains("real-sky-composed")){owner="refined";a=window.realSkyState?.()?.last?.moonAureole??null;}
+            else if(window.SalahSkyPreview?.state?.status==="ready"){owner="preview";a=window.SalahSkyPreview.state.moonAureole??null;}
+            else if(window.SalahFirstPaint?.value){owner="first-paint";a=window.SalahFirstPaint.value.raster?.moonAureole??null;}
+          }catch(e){ a=null; }
+          return {adjustment:"display",statement:"The compact lunar aureole is attenuated where the Moon's physical direction is detached from the displayed corner Moon; broad moonlight, exposure, clouds and optics are unchanged.",
+            law:"factor = 1 - smoothstep((d - 8) / 32), d = logical-px distance between the projected physical Moon and the displayed disc centre",
+            diagnosticUnattenuated:unattenuated, skyOwner:owner, factor:a?+a.factor.toFixed(4):(unattenuated?1:null),
+            distancePx:a&&a.distance!=null?+a.distance.toFixed(1):null, frameUtcMs:a?.utcMs??null}; })(),
         observation:observation?{accepted:observation.accepted,waitingPreview:observation.waitingPreview,current:observation.current,wouldPresent:observation.wouldPresent,detailAvailable:observation.detailAvailable}:null,
         lastConsumed:_lastMoonPaint, currentGeometry:A.moonObservation||null,   // current recomputation is explicitly separate from the consumed frame
         lunarLight:_lastMoonPaint&&_lastMoonPaint.status==="completed"?_lastMoonPaint.observation.light:null,

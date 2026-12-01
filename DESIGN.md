@@ -66,6 +66,11 @@ separate from mapped output. Non-lunar contributions, V5 material/body geometry,
 catalogue, weather transmission and currentness remain independently owned.
 The owner accepted the canonical clear full card; remaining qualification and
 delivery are recorded in [LUNAR_DISPLAY.md](docs/real-sky/LUNAR_DISPLAY.md).
+Candidate amendment (issue 34, owner decision 2026-11-30, awaiting final visual acceptance): the compact
+lunar aureole is attenuated by one continuous law of the separation between the physical Moon's projected
+centre and the displayed corner disc (full within 8 px, none beyond 40 px), so it never floats as a
+separate bright patch; broad moonlight and the rest of the sky are unchanged. Disclosed in
+`qaState().moonTruth.compactAureole`; `&debugMoonAureole=1` shows the unattenuated sky (LUNAR_DISPLAY.md).
 
 **Companion docs:** [`ARCHITECTURE.md`](ARCHITECTURE.md) — the maintainer's responsibility/data-flow/contract map
 and risk list. [`OPTICS.md`](OPTICS.md) — the per-phenomenon physical-family taxonomy + gating. [`AGENTS.md`](AGENTS.md)
@@ -763,6 +768,8 @@ Common hash options:
   `debugDawn=…` — **deprecated no-op** (dawn is not a painted overlay; nothing to force).
   `motion=full` — force full animation even under OS `prefers-reduced-motion` (accessibility override; default respects it).
 - `debugOptic=halo|sundogs|pillar|anticrep|paraselene|lunarhalo` — force a (normally condition-gated) optical phenomenon.
+- `debugMoonAureole=1` — diagnostic only: show the sky without the R0022 compact-aureole display adjustment
+  (the unattenuated view) for comparison evidence. Listed in `qaState().cache.overrides`; never in an embed.
 - `local=1` — self-configuring mode (coarse auto-detect + in-widget settings, saved locally).
   `preferLocal=1` — hardcoded defaults that a saved local config may override (opt-in). `lp=0..1` — light-pollution dial.
 

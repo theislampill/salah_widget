@@ -1290,7 +1290,9 @@ window.SalahMoonHead={
  compose(preview,snapshot,sim,encode){return composeNativeHeadMoon(preview,snapshot,sim,
   {snapshot:nativeLunarSnapshot,presentation:nativeLunarPresentation,scene:nativeCalendarMoonScene},
   {initial:moonHeadInitial,profile:MOON_DEFAULT_PROFILE,phaseQuantum,canonicalFraction,prefixSurface,boxSurface,sampleField,joinLunarPixel,encode});},
- backgroundRule:nativeHeadMoonBackgroundRule
+ backgroundRule:nativeHeadMoonBackgroundRule,
+ // R0022: the displayed slot centre as painted (.1 px), for the head sky's compact-aureole factor.
+ slot(utcMs,lat,lon,sim){const m=nativeLunarSnapshot(new Date(utcMs),lat,lon,sim);return m.valid?{x:Number(m.x.toFixed(1)),y:Number(m.y.toFixed(1))}:null;}
 };
 window.SalahPrepareFirstPaint?.();
 if(moonConstructionError)throw moonConstructionError;
