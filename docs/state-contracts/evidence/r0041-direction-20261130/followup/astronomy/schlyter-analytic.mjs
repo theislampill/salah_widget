@@ -14,6 +14,7 @@
  * A research consumer may evaluate 2027-01-01 exactly as an interval endpoint.
  */
 import {timeScales} from '../../../../../../vendor/real-sky/src/time-scales.mjs';
+import {physicalSkyState} from '../../../../../../vendor/real-sky/src/sky-state.mjs';
 const DAY=86400000, DEG=Math.PI/180;
 export const MODEL='research: analytic shipped Schlyter, eight Newton iterations';
 export const RESEARCH_ONLY=true;
@@ -90,3 +91,14 @@ export function compactLeadGain(ratePerDay,threshold=.01){
 }
 
 export const censusBounds=Object.freeze({startUtcMs:START,endUtcMs:END,stepMs:60000,rows:(END-START)/60000,interval:'half-open [2026-01-01,2027-01-01) UTC'});
+
+/** RESEARCH adapter: current public core remains the fraction value owner.
+ * The derivative still requires the duplicated frozen model above; a value-only
+ * public API does not expose an analytic derivative by itself. No core edit.
+ */
+export function phaseViaCoreAtUtcMs(utcMs){
+  const derived=phaseAtUtcMs(utcMs);
+  const core=physicalSkyState({utcMs,latDeg:0,lonDeg:0,heightM:0});
+  return {...derived,fraction:core.moon.illuminatedFraction,modelFraction:derived.fraction,
+    fractionValueOwner:'unmodified physicalSkyState',rateValueOwner:MODEL};
+}
