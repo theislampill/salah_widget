@@ -2878,6 +2878,10 @@ Original audit: **new (R0034 sky-physics registry pass)** · Status D / I / V: *
   classes, and effective presentation via computed display, visibility and opacity. The authored
   `top:122%` places the fan's apex below the card. Gate C applicability, registration, perceptibility and
   text contrast remain open. See [the S3 contract](docs/state-contracts/R003C-S3.md) for source and controls.
+  The [S3 sampler](tests/r003c-fan-browser.cjs) separately admits evidence from the widget's timetable
+  ([ISM-PRAY-003](#ism-pray-003)). The route records the fixture's `DD-MM-YYYY` request day, and the sampler
+  compares it with `qaState().cache.prayerDate` after checking the current scene day and live zone. A mismatch
+  withholds fan sampling and the command terminal even when the widget has a valid timetable.
   Canonical neighbours remain ISM-SKY-005 (publication), ISM-WX-002/005 (weather decision and receipts),
   ISM-SKY-036 (visible Sun) and ISM-SKY-037 (composition). The proposed comparison has hidden B, exposed
   A1 and seeded-control build identities. The capture operator records the admitted timetable for the
@@ -3969,13 +3973,22 @@ Original audit: **new (NEW-F-05; carries EF01)** · Lane papers: [A](docs/audit/
   parser. The runner owns receipt admission, which requires a complete terminal with named browser cases.
   Launch, route, fixture or missing observation errors withhold credit. The driver rejects conflicting campaign
   selectors before launch and reconciles each selected target as detected, survived or unmeasured before exit.
-  Only a matching failure on an admitted subject earns mutant credit. A surviving control fails the campaign.
+  The [observation code](tests/r003c-fan-observation.cjs) publishes exact check labels with diagnostic details.
+  The [campaign](tests/r003c-fan-mutants.cjs) credits detection only on an admitted subject with a label
+  assigned to the seeded change, including phase where required. A different property mismatch leaves the
+  control undetected. A surviving control fails the campaign.
   An unmeasured control leaves it incomplete unless a measured failure already defeats it.
   The [offline driver controls](tests/r003c-fan-driver.test.cjs) exercise these guards with test doubles.
   The [S3 manifest check](tests/r003c-anticrep-docs.test.cjs) checks that command inputs do not overlap module
   and exclusion registrations. Separately, the row-scope reader still scans
   original lines after skipping comments in its wrapper check. A commented-out row can enter the omitted inventory
   while Node executes zero instances of it. That reconciliation gap remains with R0028.
+- **PROPOSED (retained native-script provenance).** The [script contract](tests/native-script-contract.js) admits
+  full authored inputs and legacy Moon structural controls by digest. On replacement, the pin writer preserves
+  the old key and binds it to its verified revision. Readers of `admitScripts()` distinguish a current authored
+  input from a historical one and can identify the historical structural control's generated parent.
+  The superseded R0035 pair retains admission under the merged baseline revision. The active R002F pair still
+  represents the current input. This proposal does not change the digest admission guard.
 - **PROPOSED (R0028 watchdogs).** Test verdict depends on machine load through wall-clock watchdogs. The source-bound VM fixtures bind one validated host timeout per realm. The VM throws `ERR_SCRIPT_EXECUTION_TIMEOUT` to its caller. An uncaught timeout fails the case. The [watchdog contract](docs/state-contracts/R0028.md#vm-watchdogs-in-source-bound-tests) records the default, override, controls and residual load dependence. The controls observe setup and later dispatch separately. They require an observed bounded finite call before submitting the infinite script and check that realm-local state survives interruption. Command completion and exact ledger adjudication remain separate. The existing status cells are unchanged.
 
 <a id="ism-bld-008"></a>

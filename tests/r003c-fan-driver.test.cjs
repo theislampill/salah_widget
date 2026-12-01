@@ -7,6 +7,7 @@ const { createRequire } = require('node:module');
 const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
+const { load } = require('./r001d-harness.cjs');
 
 const origin = 'http://127.0.0.1:8310';
 const sheet = '.atmo .anticrep{display:none!important}';
@@ -14,8 +15,22 @@ const activeStyle = '<style>' + sheet + '</style>';
 const entryBytes = '<head><style>.c{overflow:hidden}</style>' + activeStyle +
   '</head><body><div class="anticrep"></div></body>';
 const structureFailure = 'one active native fan in its card atmosphere';
+const currentDay = '08-09-2026';
 
-function browserDouble({ fan = true, prayer = true, prayerDay = '08-09-2026', documentRequest = true,
+function widgetPrayerState(data) {
+  const runtime = load();
+  runtime.ctx.__routedPrayer = data;
+  assert.equal(runtime.run('adoptPrayerBundle(__routedPrayer, prayerCivilDay(), null, true, false)'), true);
+  return runtime.run('qaState()');
+}
+
+let currentPrayerState;
+async function makeCurrentPrayerState(route) {
+  const response = await route('https://api.aladhan.com/v1/timings/' + currentDay);
+  return widgetPrayerState(JSON.parse(response.body).data);
+}
+
+function browserDouble({ fan = true, prayer = true, prayerDay = currentDay, documentRequest = true,
   rightPage = true, inert = false, liveStyle = !inert } = {}) {
   const observations = [];
   return {
@@ -49,12 +64,9 @@ function browserDouble({ fan = true, prayer = true, prayerDay = '08-09-2026', do
         async evaluate(fn, argument) {
           if (fn.name === 'browserChecks') {
             observations.push(argument.phase);
-            return { phase: argument.phase, failures: [] };
+            return { phase: argument.phase, mismatches: [] };
           }
-          const qaState = () => ({
-            cache: { prayerLoaded: true, prayerStale: false, prayerDate: '2026-09-08' },
-            sim: '2026-09-08 18:55', zone: { live: 'Asia/Riyadh' }
-          });
+          const qaState = () => currentPrayerState;
           return vm.runInNewContext('(' + fn + ')(argument)', {
             argument, document: doc, location: new URL(url), window: { qaState }
           });
@@ -64,7 +76,7 @@ function browserDouble({ fan = true, prayer = true, prayerDay = '08-09-2026', do
   };
 }
 
-function fixture(file, { args = [], browser = browserDouble(), cli = false } = {}) {
+function fixture(file, { args = [], browser = browserDouble(), cli = false, property } = {}) {
   const filename = require.resolve('./' + file);
   const load = createRequire(filename);
   const output = [];
@@ -100,6 +112,10 @@ function fixture(file, { args = [], browser = browserDouble(), cli = false } = {
     if (id === 'node:http') return { createServer };
     if (id === 'node:timers/promises') return { setTimeout: async () => {} };
     if (id === './r003c-chromium.cjs') return { async launch() { effects.launch++; return browser; } };
+    if (property && id === './r003c-fan-mutation-inputs.cjs') {
+      const inputs = load(id);
+      return { ...inputs, changedValues: { [property]: inputs.changedValues[property] } };
+    }
     if (id.endsWith('/v1_net_guard.cjs')) return {
       install() {
         if (!cli) throw new Error('CLI disabled for this test');
@@ -117,6 +133,27 @@ function fixture(file, { args = [], browser = browserDouble(), cli = false } = {
   const completion = vm.runInContext(fs.readFileSync(filename, 'utf8'), context, { filename });
   return { context, completion, output, errors, effects, processDouble };
 }
+
+test.before(async () => {
+  // Hold QA ready for the wrong/missing request negatives, so they test request identity alone.
+  const driver = fixture('r003c-fan-browser.cjs');
+  const route = vm.runInContext('routeFor', driver.context)(origin, 'index.html', Promise.resolve(),
+    { prayer: 0, prayerDates: [] });
+  currentPrayerState = await makeCurrentPrayerState(route);
+  assert.equal(currentPrayerState.cache.prayerDate, currentDay);
+});
+
+test('routed prayer identity agrees with the day published by the native widget', async () => {
+  const driver = fixture('r003c-fan-browser.cjs');
+  const counts = { prayer: 0, prayerDates: [] };
+  const route = vm.runInContext('routeFor', driver.context)(origin, 'index.html', Promise.resolve(), counts);
+  const state = await makeCurrentPrayerState(route);
+  assert.equal(state.cache.prayerLoaded, true);
+  assert.equal(state.cache.prayerStale, false);
+  assert.equal(state.zone.live, 'Asia/Riyadh');
+  assert.equal(state.cache.prayerDate, state.sim.split(' ')[0]);
+  assert.deepEqual(counts.prayerDates, [state.cache.prayerDate]);
+});
 
 test('browser command emits four named cases and exactly one bare terminal JSON object', async () => {
   const cli = fixture('r003c-fan-browser.cjs', { cli: true });
@@ -203,4 +240,51 @@ test('mutation campaign reconciles admitted and unmeasured structural targets se
   const verdicts = driver.output.map(line => JSON.parse(line.slice('R003C mutation '.length)));
   assert.deepEqual(verdicts.map(({ entry, result }) => [entry, result]),
     [['index.html', 'DETECTED'], ['offline.html', 'UNMEASURED']]);
+});
+
+const campaignOptions = (selector, measure) => ({
+  args: new Set([selector]), root: 'root', scratch: 'scratch',
+  site: { use() {} }, entries: ['index.html', 'offline.html'], generated: 'real-sky/native-sky.css',
+  measure
+});
+
+function measured(label, phase = 'explicit class') {
+  const detail = 'expected the baseline value, got the changed value';
+  return { failures: [`${phase}: ${label} ${detail}`], mismatches: [{ phase, label, detail }] };
+}
+
+function assertAttributedTargets(driver, result, variants) {
+  const verdicts = driver.output.map(line => JSON.parse(line.slice('R003C mutation '.length)));
+  assert.deepEqual({ ...result }, { controls: variants, targets: 2 * variants,
+    detected: variants, survived: variants, unmeasured: 0 });
+  assert.ok(verdicts.filter(row => row.entry === 'index.html').every(row => row.result === 'DETECTED'));
+  assert.ok(verdicts.filter(row => row.entry === 'offline.html').every(row => row.result === 'SURVIVED'));
+}
+
+for (const [property, expected, unrelated] of [
+  ['position', 'computed position', 'computed background-position'],
+  ['background-position', 'computed background-position', 'computed background-size'],
+  ['transition-duration', 'computed transition-duration', 'computed transition-delay'],
+  ['-webkit-mask-position', 'computed mask-position', 'computed mask-size'],
+  ['mask', 'computed mask-image', 'computed mask-position']
+]) {
+  test(`${property} mutants require an attributable witness on each entry`, async () => {
+    const driver = fixture('r003c-fan-mutants.cjs', { property });
+    const campaign = vm.runInContext('campaign', driver.context);
+    const result = await campaign(campaignOptions('--generated-mutants', entry =>
+      measured(entry === 'index.html' ? expected : unrelated)));
+    const { generatedVariants, changedValues } = require('./r003c-fan-mutation-inputs.cjs');
+    assertAttributedTargets(driver, result, generatedVariants(property, changedValues[property]).length);
+  });
+}
+
+test('the font-class control requires a display mismatch in the explicit class phase', async () => {
+  const driver = fixture('r003c-fan-mutants.cjs');
+  const campaign = vm.runInContext(`
+    controls.splice(0, controls.length, controls.find(([name]) => name === 'font-class-show'));
+    campaign;
+  `, driver.context);
+  const result = await campaign(campaignOptions('--named-mutants', entry =>
+    measured('B computed display', entry === 'index.html' ? 'explicit class' : 'before loader')));
+  assertAttributedTargets(driver, result, 1);
 });

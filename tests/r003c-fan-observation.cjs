@@ -7,11 +7,12 @@ function browserChecks({ phase, forced }) {
   const atmo = document.querySelector('.c > .atmo');
   const fan = atmo.querySelector('div.anticrep');
   const card = atmo.parentElement;
-  const failures = [];
-  const check = (ok, label) => { if (!ok) failures.push(label); };
-  const equals = (actual, expected, label) => check(actual === expected, label + ' expected ' + expected + ', got ' + actual);
+  const mismatches = [];
+  const check = (ok, label, detail) => { if (!ok) mismatches.push({ label, detail }); };
+  const difference = (actual, expected) => 'expected ' + expected + ', got ' + actual;
+  const equals = (actual, expected, label) => check(actual === expected, label, difference(actual, expected));
   const near = (actual, expected, label, tolerance = 0.05) =>
-    check(Number.isFinite(actual) && Math.abs(actual - expected) <= tolerance, label + ' expected ' + expected + ', got ' + actual);
+    check(Number.isFinite(actual) && Math.abs(actual - expected) <= tolerance, label, difference(actual, expected));
   const box = element => element.getBoundingClientRect().toJSON();
   const explicit = phase === 'explicit class';
   equals(html.classList.contains('webfonts'), phase === 'loader applied', 'root font class at entry');
@@ -84,7 +85,7 @@ function browserChecks({ phase, forced }) {
     group = [...(bound ? final.sheet?.cssRules ?? [] : [])].find(rule =>
       rule.selectorText?.split(',').map(value => value.trim()).includes('.atmo .anticrep') &&
       rule.style.getPropertyValue('display') === 'none' && rule.style.getPropertyPriority('display') === 'important');
-    if (!group) failures.push('active generated hide group');
+    check(!!group, 'active generated hide group');
     // CSSOM aliases are coalesced by some engines. Check the two authored
     // compatibility lanes independently from the measured computed mask.
     const fanRule = [...document.head.querySelectorAll('style')].flatMap(node =>
@@ -101,7 +102,7 @@ function browserChecks({ phase, forced }) {
         equals(isolated.getPropertyValue(lane), canonical.getPropertyValue(lane), 'authored mask lane ' + lane);
       }
     }
-    if (!group) return { phase, hidden, failures };
+    if (!group) return { phase, hidden, mismatches };
 
     // Isolated A1 geometry control. Remove the fan selector only, from the
     // real screen rule, then restore it even if an observation fails.
@@ -138,7 +139,7 @@ function browserChecks({ phase, forced }) {
     const atmoStyle = getComputedStyle(atmo);
     equals(atmoStyle.overflowX, 'hidden', 'horizontal atmosphere crop');
     equals(atmoStyle.overflowY, 'hidden', 'vertical atmosphere crop');
-    return { phase, hidden, exposed, centerX, centerY, cutoff, failures };
+    return { phase, hidden, exposed, centerX, centerY, cutoff, mismatches };
   } finally {
     if (originalSelector) group.selectorText = originalSelector;
     referenceHost.remove();

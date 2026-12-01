@@ -75,12 +75,12 @@
       parentSha256:'9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61',
       transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.',
       layout:'config,first-paint,native,sky,moon-file,moon-host'}),
-    // R0035 candidate rebind (issue 102): authored native qaState/debugMotion star rows; existing split-tier pins and previous retained inputs stay.
+    // R0035 inputs retained from the merged baseline, including the exact
+    // generated parent of the historical Moon structural control.
     '66d0f2d642ecdace4be274be61c1d71b32d37fb7d54c3dcdfe626a52e7d0c08a':Object.freeze({
-      profile:'current-authored-native',kind:'current-authored-source',commit:'candidate',path:'src/native/index.html',layout:'config,native'}),
-    // R0035 corrections rebind: structural control e73e66bd -> 3f19df1d -> a1a7d9e4 -> 4f06c442, parent 2d867bc8 -> fa83162b -> e4a43a8e -> 2d7f3d62.
+      profile:'retained-historical-native',kind:'historical-source',commit:'349b0e16be16f9aeb1796b0d06bdd31852f44fb9',path:'src/native/index.html',layout:'config,native'}),
     '4f06c4423a9f6a7bdb765b6b55b49c7267a5ad94ef28dc2a09f261f8a94f39c1':Object.freeze({
-      profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'candidate',path:'index.html',
+      profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'349b0e16be16f9aeb1796b0d06bdd31852f44fb9',path:'index.html',
       parentSha256:'2d7f3d621b7e0090ed444d52459bd91b6c84f582e7a371fcadb5dd9701352069',
       transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.',
       layout:'config,first-paint,native,sky,moon-file,moon-host'}),

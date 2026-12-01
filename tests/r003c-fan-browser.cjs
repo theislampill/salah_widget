@@ -96,13 +96,13 @@ function routeFor(origin, entry, fontGate, counts) {
       await fontGate;
       return fixture(fonts, 'text/css');
     }
-    const date = url.pathname.match(/^\/v1\/timings\/(\d{2})-(\d{2})-(\d{4})$/);
+    const date = url.pathname.match(/^\/v1\/timings\/((\d{2})-(\d{2})-(\d{4}))$/);
     if (date && url.origin === 'https://api.aladhan.com') {
       counts.prayer++;
-      const [, day, month, year] = date;
-      counts.prayerDates.push(year + '-' + month + '-' + day);
+      const [, requestDay, day, month, year] = date;
+      counts.prayerDates.push(requestDay);
       const result = structuredClone(prayer);
-      Object.assign(result.date.gregorian, { date: date[0].split('/').at(-1), day, year,
+      Object.assign(result.date.gregorian, { date: requestDay, day, year,
         month: { number: +month, en: new Intl.DateTimeFormat('en', { month: 'long', timeZone: 'UTC' })
           .format(new Date(Date.UTC(+year, +month - 1, +day))) } });
       result.meta.timezone = 'Asia/Riyadh';
@@ -164,7 +164,8 @@ async function sample(browser, origin, entry, forced, full = true, inertSheet) {
       assert.ok(binding.inert === 1 && binding.live === 0, 'expected one inert generated stylesheet and no live copy');
     }
     if (structure.fan !== 1 || structure.nested !== 1) {
-      return { failures: ['one active native fan in its card atmosphere'], structure, counts };
+      const label = 'one active native fan in its card atmosphere';
+      return { failures: [label], mismatches: [{ label }], structure, counts };
     }
     const results = [];
     for (const phase of ['before loader', 'explicit class']) {
@@ -176,7 +177,9 @@ async function sample(browser, origin, entry, forced, full = true, inertSheet) {
       assert.equal(counts.font, 1, 'synthetic font stylesheet consumed once');
       results.push(await page.evaluate(browserChecks, { phase: 'loader applied', forced }));
     }
-    return { results, counts, failures: results.flatMap(row => row.failures.map(failure => row.phase + ': ' + failure)) };
+    const mismatches = results.flatMap(({ phase, mismatches }) => mismatches.map(mismatch => ({ phase, ...mismatch })));
+    const failures = mismatches.map(({ phase, label, detail }) => phase + ': ' + label + (detail ? ' ' + detail : ''));
+    return { results, counts, failures, mismatches };
   } finally {
     gate.resolve();
     await page.close();

@@ -13,57 +13,72 @@ const hide = '.atmo .airglow,.atmo .aurora,.atmo .scatter,.atmo .belt,.atmo .ant
 const mask = 'radial-gradient(circle,#000 6%,rgba(0,0,0,.4) 30%,transparent 60%)';
 const noFan = hide.replace('.atmo .anticrep,', '');
 const stylesheet = '<link rel="stylesheet" href="review-fan-override.css">';
+const display = ['B computed display'];
+const sheetBinding = ['generated sheet binding', 'generated sheet active on screen', 'active generated hide group'];
+const structure = ['one active native fan in its card atmosphere'];
+const opacity = ['computed opacity', 'A1 computed opacity'];
+const scalar = ['resolved scalar comes from card publication', 'published --anticrep'];
+const horizontal = ['fan center x'];
+const publishedX = ['resolved x comes from card publication', 'published --antix', ...horizontal];
+const translation = ['centering transform must be translation only', 'horizontal centering translation',
+  'vertical centering translation'];
+const fontDisplay = ['explicit class: B computed display'];
+const maskWitnesses = property => ['computed ' + property, 'computed -webkit-' + property];
 const controls = [
-  ['online-inert-sheet', 'index.html', replace(link, '<template>' + link + '</template>'), /sheet|display/],
+  ['online-inert-sheet', 'index.html', replace(link, '<template>' + link + '</template>'), sheetBinding],
   ['offline-inert-sheet', 'offline.html', (html, sheet) =>
-    replaceOnce(html, inlineSheet(sheet), '<template>' + inlineSheet(sheet) + '</template>'),
-    /generated sheet (?:binding|active on screen)|active generated hide group/, true],
-  ['online-print-sheet', 'index.html', replace(link, link.replace('>', ' media="print">')), /sheet|display/],
-  ['online-repointed-sheet', 'index.html', replace(link, link.replace('native-sky.css', 'other.css')), /sheet|display/],
-  ['linked-or-inlined-print-hide', 'both', { sheet: replace(hide, '@media print{' + hide + '}') }, /hide|display/],
-  ['later-important-show', 'both', { sheet: replace(hide, hide + '.atmo .anticrep{display:block!important}') }, /display/],
-  ['removed-hide', 'both', { sheet: replace(hide, noFan) }, /hide|display/],
-  ['invalid-sibling-selector', 'both', { sheet: replace(hide, hide.replace('.atmo .airglow', '.atmo .22halo')) }, /hide|display/],
-  ['inert-fan', 'both', replace(fanNode, '<template>' + fanNode + '</template>'), /active native fan/],
-  ['fan-outside-atmosphere', 'both', html => replaceOnce(replaceOnce(html, fanNode, ''), atmoTag, fanNode + atmoTag), /active native fan/],
+    replaceOnce(html, inlineSheet(sheet), '<template>' + inlineSheet(sheet) + '</template>'), sheetBinding, true],
+  ['online-print-sheet', 'index.html', replace(link, link.replace('>', ' media="print">')), ['generated sheet active on screen']],
+  ['online-repointed-sheet', 'index.html', replace(link, link.replace('native-sky.css', 'other.css')), ['generated sheet binding']],
+  ['linked-or-inlined-print-hide', 'both', { sheet: replace(hide, '@media print{' + hide + '}') }, ['active generated hide group']],
+  ['later-important-show', 'both', { sheet: replace(hide, hide + '.atmo .anticrep{display:block!important}') }, display],
+  ['removed-hide', 'both', { sheet: replace(hide, noFan) }, ['active generated hide group']],
+  ['invalid-sibling-selector', 'both', { sheet: replace(hide, hide.replace('.atmo .airglow', '.atmo .22halo')) }, ['active generated hide group']],
+  ['inert-fan', 'both', replace(fanNode, '<template>' + fanNode + '</template>'), structure],
+  ['fan-outside-atmosphere', 'both', html => replaceOnce(replaceOnce(html, fanNode, ''), atmoTag, fanNode + atmoTag), structure],
   ...['<head>', '<body>'].map(tag => ['additional-sheet-' + tag.slice(1, -1), 'both', replace(tag, tag + stylesheet),
-    /inventory|display/]),
-  ['more-specific-display', 'both', authored('.c .atmo .anticrep{display:block!important}'), /display/],
-  ['escaped-display', 'both', authored('.c .atmo .anticrep{d\\69splay:block!important}'), /display/],
-  ['typed-display', 'both', authored('.atmo div.anticrep{display:grid!important}'), /display/],
+    ['stylesheet inventory']]),
+  ['more-specific-display', 'both', authored('.c .atmo .anticrep{display:block!important}'), display],
+  ['escaped-display', 'both', authored('.c .atmo .anticrep{d\\69splay:block!important}'), display],
+  ['typed-display', 'both', authored('.atmo div.anticrep{display:grid!important}'), display],
   ...['display:block!important', 'display&#58;block!important', '&#x64;isplay:block!important',
     '&#x64;isplay&colon;block&excl;important', 'd\\69splay:block!important'].map((value, i) =>
-    ['inline-show-' + (i + 1), 'both', fanInline(value), /display/]),
-  ['apex-118', 'both', authored('.atmo .anticrep{top:118%}'), /center y|cutoff/],
-  ['width-600', 'both', authored('.atmo .anticrep{width:600px}'), /width|centering/],
-  ['shadowed-x', 'both', authored('.c .atmo{--antix:93%!important}'), /resolved x|center x/],
-  ['shadowed-scalar', 'both', authored('.atmo .anticrep{--anticrep:1}'), /scalar|opacity/],
-  ['mask-shorthand-reset', 'both', authored('.atmo .anticrep{mask:none}'), /mask/],
+    ['inline-show-' + (i + 1), 'both', fanInline(value), display]),
+  ['apex-118', 'both', authored('.atmo .anticrep{top:118%}'), ['fan center y']],
+  ['width-600', 'both', authored('.atmo .anticrep{width:600px}'), ['used fan width']],
+  ['shadowed-x', 'both', authored('.c .atmo{--antix:93%!important}'), publishedX],
+  ['shadowed-scalar', 'both', authored('.atmo .anticrep{--anticrep:1}'), scalar],
+  ['mask-shorthand-reset', 'both', authored('.atmo .anticrep{mask:none}'), maskWitnesses('mask-image')],
   ...['1', '0.37', 'var(--anticrep,0);opacity:.25'].map((value, i) =>
-    ['constant-opacity-' + (i + 1), 'both', replace('opacity:var(--anticrep,0);', 'opacity:' + value + ';'), /opacity/]),
+    ['constant-opacity-' + (i + 1), 'both', replace('opacity:var(--anticrep,0);', 'opacity:' + value + ';'), opacity]),
   ...['-webkit-mask-image', 'mask-image'].flatMap(lane => {
     const prefix = lane.startsWith('-') ? '\n  ' : '\n          ';
     return ['', lane + ':none'].map((change, i) =>
-      [lane + '-lane-' + i, 'both', replace(prefix + lane + ':' + mask, prefix + change), /mask/]);
+      [lane + '-lane-' + i, 'both', replace(prefix + lane + ':' + mask, prefix + change),
+        [i === 0 ? 'authored compatibility lane ' + lane : 'authored mask lane ' + lane]]);
   }),
-  ['font-class-show', 'both', authored('html.webfonts .atmo .anticrep{display:block!important}'), /explicit class: B computed display/],
-  ['font-attribute-show', 'both', authored('html[class~="webfonts"] .atmo .anticrep{display:block!important}'), /explicit class: B computed display/],
-  ['logical-width-collapse', 'both', authored('.atmo .anticrep{max-inline-size:0}'), /max-inline-size|width/],
+  ['font-class-show', 'both', authored('html.webfonts .atmo .anticrep{display:block!important}'), fontDisplay],
+  ['font-attribute-show', 'both', authored('html[class~="webfonts"] .atmo .anticrep{display:block!important}'), fontDisplay],
+  ['logical-width-collapse', 'both', authored('.atmo .anticrep{max-inline-size:0}'), ['computed max-inline-size', 'used fan width']],
   ['invalid-percent-translation', 'both', replace('top:122%;width:560px;height:560px;transform:translate(-50%,-50%)',
-    'top:122%;width:560px;height:560px;transform:translate(-50\\%,-50%)'), /centering translation|center [xy]/]
+    'top:122%;width:560px;height:560px;transform:translate(-50\\%,-50%)'), translation]
 ];
 
 const digest = text => createHash('sha256').update(text).digest('hex');
-const expectedProperty = property => {
-  if (property === '--anticrep') return /scalar|opacity/;
-  if (property === '--antix' || property === 'left') return /resolved x|center x/;
-  if (property === 'top') return /center y|cutoff/;
-  if (property === 'transform') return /centering translation|center [xy]/;
-  if (property.startsWith('mask') || property.startsWith('-webkit-mask')) return /mask/;
-  if (property.startsWith('background')) return /background/;
-  if (property.startsWith('transition')) return /transition/;
-  return new RegExp(property);
+// Longhands use the exact computed-property label. Shorthands, aliases and
+// layout inputs can use only the checks that directly observe their effects.
+const derivedChecks = {
+  display, opacity, '--anticrep': scalar, '--antix': publishedX,
+  left: horizontal, top: ['fan center y'], width: ['used fan width'], height: ['used fan height'],
+  transform: translation,
+  background: ['computed background-image'], transition: ['computed transition-property'],
+  mask: maskWitnesses('mask-image')
 };
+function expectedProperty(property) {
+  const standard = property.replace(/^-webkit-(?=mask)/, '');
+  return derivedChecks[standard] ?? (standard.startsWith('mask-') && standard !== 'mask-mode'
+    ? maskWitnesses(standard) : ['computed ' + standard]);
+}
 
 function assertCompatibleSelectors(args) {
   assert.ok(!args.has('--named-mutants') || !args.has('--generated-mutants'),
@@ -104,7 +119,8 @@ async function campaign({ args, root, scratch, site, entries, generated, measure
         const identity = { entrySha256: digest(mutated), sheetSha256: digest(mutatedSheet) };
         try {
           const reading = await measure(entry, needsInertSheet ? sheet : undefined);
-          const witness = reading.failures.find(failure => expected.test(failure));
+          const witness = reading.mismatches.find(({ phase, label }) =>
+            expected.includes(label) || expected.includes(phase + ': ' + label));
           if (witness) detected++;
           else survived++;
           console.log('R003C mutation ' + JSON.stringify({ name, entry, ...identity, result: witness ? 'DETECTED' : 'SURVIVED',
