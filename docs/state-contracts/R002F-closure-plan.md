@@ -80,3 +80,22 @@ identity after each merge. Public Pages/build/served-byte readback, final indepe
 clip review, entitled owner acceptance, then FINAL certificate and dependent
 closure-index/registry/portfolio records remain distinct steps. Unknown values stay
 named placeholders; no historical result qualifies changed candidate bytes.
+
+## Added bounded presentation countermeasures
+
+The shared instruction to build the recommended repair option also applies to
+OD-2A and OD-2C where a source-only mechanism is justified. The original
+capture-first proposal was not an owner exemption. The separately reviewed
+[R002F presentation design](R002F-round8-presentation-repair-design.md) records
+the source causes, chosen candidate mechanisms, alternatives and actual limits.
+
+- [ ] Paired cloud withdrawal and recovery inside the existing deadline, with
+  coherent Sun/foreground/Moon/scintillation contribution and behavioral mutants.
+- [ ] Current stellar requests and admitted-producer joins during preparation,
+  preserving real provenance and convergence under delayed display work.
+- [ ] Current-only diffuse presentation gain across actual handovers and joins.
+- [ ] Rebuild and pin discovery, independent assessment, complete registered
+  population, final record reconciliation and updated unrun viewing campaign.
+
+These are candidate engineering tasks, not accepted visual results or authority
+to change the factual, age, protected-source or owner-acceptance requirements.
