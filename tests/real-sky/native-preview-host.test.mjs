@@ -10,7 +10,7 @@ import {nativeMoonPublicationCurrent} from '../../real-sky/native-contract.mjs';
 const source=fs.readFileSync(new URL('../../real-sky/native-preview-host.mjs',import.meta.url),'utf8').replace(/^import .*;\r?\n/gm,'').replace('export function startNativeSkyPreview','function startNativeSkyPreview');
 const refinedSource=fs.readFileSync(new URL('../../real-sky/native-host.mjs',import.meta.url),'utf8');
 const refinedClear=refinedSource.slice(refinedSource.indexOf(' function clear('),refinedSource.indexOf(' // Identity/age fences'));
-function host({foregroundMs=25,skyMs=30,timeScale=600,parseMs=0,starMs=0,detailMs=0,throwDetail=false,throwForeground=false,bootstrap=false,forbidRasterReadback=false,rasterSize=[325,530],deferMask=false,clearClouds=false,initialHead=null,moonFactor=null}={}){
+function host({foregroundMs=25,skyMs=30,timeScale=600,parseMs=0,starMs=0,detailMs=0,throwDetail=false,throwForeground=false,bootstrap=false,forbidRasterReadback=false,rasterSize=[325,530],deferMask=false,clearClouds=false,initialHead=null,moonSlot=null}={}){
  let now=0,raf=null,cancelled=0,starRenders=0,headRemovals=0,maskRevision=0;const classes=new Set(),draws=[],pendingMasks=[],canvases=[],visiblePixels=new Uint8ClampedArray(325*530*4),rgba=new Uint8ClampedArray(325*530*4);for(let i=3;i<rgba.length;i+=4)rgba[i]=255;
  // Real publication owner; only the browser Image decode transport is controlled.
  class MaskPublication extends NativeSolarMaskPublication{constructor(){super(()=>({decode(){return deferMask?new Promise((resolve,reject)=>pendingMasks.push(Object.assign(resolve,{reject}))):{then(resolve){resolve();}};} }));}}
@@ -25,7 +25,7 @@ function host({foregroundMs=25,skyMs=30,timeScale=600,parseMs=0,starMs=0,detailM
   NativeStarPreview:class{static async create(pack){if(pack.wait)await pack.wait;return new this(pack);}constructor(pack){now+=parseMs;if(pack.invalid)throw new Error('Invalid catalogue');this.identity={sha256:pack.sha256};}render(){now+=starMs;starRenders++;return {diagnostics:this.identity};}},
   joinNativeStarPreview:(next,bytes,stars)=>({...next,rgba:bytes,raster:{...next.raster,starPreview:stars.diagnostics}}),nativeStarPreviewRegion:()=>rgba,
   renderNativeBackgroundPreview(c){now+=Array.isArray(skyMs)?skyMs.shift()??30:skyMs;return {job:{utcMs:c.utcMs,generation:c.generation,moonSlot:c.moonSlot},utcMs:c.utcMs,quality:'test',raster:{linear:new Float64Array(3),width:rasterSize[0],height:rasterSize[1],physicalState:{sun:{altDeg:30}},moonAureole:c.utcMs===0?{factor:.57,distance:22.5}:{factor:.43,distance:25.5}}};}};
- s.window.SalahNativeSkyHost={reconcileClouds(){},cloudsCurrent:()=>true,capture:()=>({utcMs:now*timeScale,generation:1,timeScale,sceneIdentity:'A',lat:1,lon:2,moonSlot:moonFactor?{previousFactor:moonFactor()}:undefined})};
+ s.window.SalahNativeSkyHost={reconcileClouds(){},cloudsCurrent:()=>true,capture:()=>({utcMs:now*timeScale,generation:1,timeScale,sceneIdentity:'A',lat:1,lon:2,moonSlot:moonSlot?moonSlot():undefined})};
  s.window.SalahMoonDetail={clear(){},compose(){now+=Array.isArray(detailMs)?detailMs.shift()??0:detailMs;if(Array.isArray(throwDetail)?throwDetail.shift():throwDetail)throw Error('controlled detail readback failure');}};
  if(bootstrap)s.window.SalahStarBootstrap=new s.NativeStarPreview({sha256:'same-parent',bootstrapSha256:'seed'});
  if(initialHead)s.window.SalahFirstPaint=initialHead;
@@ -47,15 +47,15 @@ test('failed changed-mask decode cannot retain a preview after the owner pauses'
  assert.equal(h.visible,false);assert.equal(h.state.retained,false);assert.equal(h.state.status,'pending');
 });
 
-test('preview retries against the newer factor when the predecessor changes during mask decode',async()=>{
- let prior=.57;
- const h=host({foregroundMs:0,skyMs:1,timeScale:1,deferMask:true,moonFactor:()=>prior});
+test('a preview prepared before the painted slot existed retries once the slot appears during mask decode',async()=>{
+ let slot;
+ const h=host({foregroundMs:0,skyMs:1,timeScale:1,deferMask:true,moonSlot:()=>slot});
  assert.equal(h.pendingCount,1);
- prior=.54;
+ slot={x:268.1,y:55.1};
  await h.finishMask(50);
- assert(h.draws.every(t=>t>50),'the stale prepared frame never reached the canvas');
+ assert(h.draws.every(t=>t>50),'the slotless prepared frame never reached the canvas');
  assert.equal(h.state.deadlineRetries,1);
- assert.equal(h.state.utcMs,50,'decoded resource is reused for the freshly bounded factor');
+ assert.equal(h.state.utcMs,50,'the fresh job carries the painted slot');
 });
 
 test('failed preview mask decode retains a current initial head and later publishes a complete retry',async()=>{

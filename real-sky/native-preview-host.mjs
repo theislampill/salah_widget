@@ -119,8 +119,8 @@ export function startNativeSkyPreview(){
     if(accepted.paused||!publishable(next,accepted)){
      missed(next,'preview superseded during mask decode',accepted);return retryPreview(retried);
     }
-    const headJob=window.SalahFirstPaint?.value?.job;
-    if(next!==value&&next.job!==headJob&&next.job.moonSlot&&!nativeMoonPublicationCurrent(next.job,accepted))return retryPreview(retried);
+    // R0022 R4: a slotless job never replaces pixels once a painted slot exists.
+    if(next!==value&&!nativeMoonPublicationCurrent(next.job,accepted)){missed(next,'preview captured before the painted Moon slot',accepted);return retryPreview(retried);}
      // Finish the fallible lunar join before replacing the displayed background
      // or its identity. A failed candidate must not be called a retained frame.
      const nextFrame=pixels||!previewFrame?{preview:true,raster:next.raster,current:()=>nativeResultCurrent(next.job,host.capture(false))}:previewFrame;
@@ -193,7 +193,7 @@ export function startNativeSkyPreview(){
     // Keep the job's real accepted UTC; never post-date an old calculation.
     const prepared=prepareForeground(),anchor=host.capture().solarAnchor,fresh=host.capture(false);
     const first=window.SalahFirstPaint?.value;
-    let next=first&&nativeResultCurrent(first.job,fresh)?first:renderNativeBackgroundPreview({...fresh,solarAnchor:anchor});
+    let next=first&&nativeResultCurrent(first.job,fresh)&&nativeMoonPublicationCurrent(first.job,fresh)?first:renderNativeBackgroundPreview({...fresh,solarAnchor:anchor});
     if(!nativeResultCurrent(next.job,host.capture(false))){missed(next,'preview superseded before publication');retryPreview(retried);return;}
     const image=new ImageData(next.rgba??encodeNativeFrame(next.raster.linear,next.raster.effectiveExposure),next.raster.width,next.raster.height);
     // The ordinary raster is already at the card footprint. Preserve its

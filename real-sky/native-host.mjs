@@ -142,6 +142,9 @@ export function startNativeSky(pack,workerSource,physical){
  }
  function compositionFailed(e,acceptedFrame,acceptedJob){
    if(disposed||frame!==acceptedFrame||job!==acceptedJob)return;
+   // R0022 R5: a rejected publication is not displayed; the next poll after
+   // the ordinary submit throttle requests again, also at frozen UTC.
+   lifecycle.retract(acceptedJob);
    // Retention remains bounded by the ORIGINAL displayed job, not this failed
    // preparation. A target/clock/visibility change must still withdraw it.
    if(paintedJob&&lifecycle.current(paintedJob)&&(!foreground||window.SalahNativeSkyHost.cloudsCurrent(previousPresentation?.cloudAuthority))){
@@ -150,11 +153,11 @@ export function startNativeSky(pack,workerSource,physical){
    failure(e);
  }
  function rejectComposition(error,capture){compositionFailed(error,capture.acceptedFrame,capture.acceptedJob);}
- function discardStaleMoonPredecessor(acceptedFrame,acceptedJob,current){
-  if(acceptedFrame===paintedFrame||!acceptedJob.moonSlot||nativeMoonPublicationCurrent(acceptedJob,current))return false;
-  // The gas step was checked against a predecessor that no longer owns the
-  // pixels. Leave the displayed frame alone and let the normal queue refresh.
-  frame=paintedFrame;job=paintedJob;return true;
+ function discardSlotlessJob(acceptedFrame,acceptedJob,current){
+  if(acceptedFrame===paintedFrame||nativeMoonPublicationCurrent(acceptedJob,current))return false;
+  // R0022 R4: captured before the painted slot existed; a slot exists now.
+  // Keep the displayed frame and request a fresh job (R5), also at frozen UTC.
+  frame=paintedFrame;job=paintedJob;lifecycle.retract(acceptedJob,true);return true;
  }
  function publishComposition(solarMask,capture){
   const {acceptedFrame,acceptedJob,image,bottom,rows,presentation,joined,started}=capture;
@@ -164,7 +167,7 @@ export function startNativeSky(pack,workerSource,physical){
      if(disposed||frame!==acceptedFrame||job!==acceptedJob)return false;
      const current=snapshot();
      if(!lifecycle.current(acceptedJob,current)){clear('superseded during mask decode');return false;}
-     if(discardStaleMoonPredecessor(acceptedFrame,acceptedJob,current))return false;
+     if(discardSlotlessJob(acceptedFrame,acceptedJob,current))return false;
      if(!window.SalahNativeSkyHost.cloudsCurrent(capture.cloudAuthority)){compose();return false;}
       // The detail owner needs the refined class for geometry, but its fallible
       // readback must finish before replacing the displayed background/identity.
@@ -248,7 +251,7 @@ export function startNativeSky(pack,workerSource,physical){
  }
 
  function accept(result,_id,request){
-  const current=snapshot();if(!lifecycle.current(request,current)){status.rejections++;return;}
+  const current=snapshot();if(!lifecycle.current(request,current)){status.rejections++;lifecycle.retract(request);return;}
   if(result.status!=='ready'||!result.raster)throw new Error(result.error??'Native real sky unavailable');
   if(Number.isFinite(result.raster.physicalState?.sun?.altDeg)){
    // Twilight's solar-only shoulder needs the SAME spatial nodes as the raw

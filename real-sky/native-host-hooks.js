@@ -38,10 +38,9 @@ window.SalahNativeSkyHost=Object.freeze({
   }
   // R0022: consume the painted geometry, never forecast the next SVG target.
   // Currentness reads still avoid layout and do not mutate the registration.
-  const utcMs=simNow(),refined=card?.classList.contains('real-sky-composed'),preview=card?.classList.contains('real-sky-preview-ready'),headVisible=!refined&&!preview;
+  // No publication history enters the factor: the slot is geometry only.
+  const utcMs=simNow(),headVisible=!card?.classList.contains('real-sky-composed')&&!card?.classList.contains('real-sky-preview-ready');
   const slot=(typeof DEBUGMOONAUREOLE!=="undefined"&&DEBUGMOONAUREOLE)||typeof readPaintedMoonSlot!=="function"?null:readPaintedMoonSlot(utcMs,identity,headVisible);
-  const shown=slot&&(refined?window.SalahRealSky?.displayed:preview?window.SalahSkyPreview?.displayed:window.SalahFirstPaint?.displayed);
-  if(shown?.sceneIdentity===identity&&shown?.generation===_runtimeGeneration)slot.previousFactor=shown.moonAureole?.factor??1;
   return {utcMs,lat,lon,heightM:elevation?.heightM??0,elevationSource:elevation?'native response elevation bound to this target generation':'default zero; no bound eligible weather height',elevationOwner:elevation?{...elevation}:null,generation:_runtimeGeneration,sceneIdentity:identity,
    // R002D D.3: the refined identity's zone is the configured effective hint (_cacheTz), equal to the
    // first-paint snapshot's; adopting the provider zone is no refined-sky input. Isolated hook fixtures

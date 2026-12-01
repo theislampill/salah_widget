@@ -304,14 +304,14 @@ function mentions(name, tokens) {
       // R0040 candidate rebind (issue 145): native rain-only change; the executed force branches retain their assertions.
       // R0035 candidate rebind (issue 102): 006f87fa... -> f2c38ac2... (qaState/debugMotion star rows read the real-sky producer).
       // R002F-A2 S1 rebind (issue 96): rebuilt delegated body.
-      // R0022 compact-aureole candidate rebind (issue 34): moonTruth disclosure, painted lunar geometry and committed-frame observation.
-      assert.equal(digest(body),"58f18337e436a1a8444e66187ed11f6ddf3a78a531c487205c6163e261697a37",'delegated native script changed');
+      // R0022 compact-aureole candidate rebind (issue 34): moonTruth disclosure, painted lunar geometry, committed-frame observation and slot-receipt renewal.
+      assert.equal(digest(body),"bd30e2c13ebe0850322096e2ec950990312dec51aff24b2d6eca5ad177564d68",'delegated native script changed');
       // R0034 re-bind (issue 101): entry 3a93bfc9... -> dbc77c67...; R0034 changes only bundled real-sky modules
       // (first-paint script and native-sky bundle), not the native body (ae528330 unchanged) or the pinned block.
       // R0041 candidate re-bind (issue 143): entry c2c827c7... -> 73964824... -> 1cf18db5... -> 0b5e7038... -> 429c2f83... -> 4965456b... -> 8bcf3ecb... -> 675b182c... -> 88411488... (candidate; preview-clear route) (generated from the R0041 authored sources above).
       // R0035 candidate rebind (issue 102): generated entry 4c10d3c0... -> 2d867bc8... (bundles native-scintillation.mjs) -> fa83162b... (corrections: host driver) -> e4a43a8e... (failure bound) -> 2d7f3d62... (amplitude 2026-11-30).
       // R002F-A2 S1 rebind (issue 96): rebuilt delegated source.
-      assert.equal(digest(source),"94a9298accf17169374f21e90e0456e8abd86e535213a0c35b79340b951e0b68",'delegated current generated entry changed');
+      assert.equal(digest(source),"1c574c1c6c12446825042b6d6a10c48da52e493711cfb4eb5b474eec30e65950",'delegated current generated entry changed');
       clampLine = clamps[0];
       eligibility = helper + '\n' + wrapper + '\n' + calls[0];
     } else if (source.includes('function lunarPresentation(')) {

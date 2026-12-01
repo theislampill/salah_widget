@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import {NativeSolarMaskPublication} from '../../real-sky/native-composition.mjs';
+import {nativeMoonPublicationCurrent} from '../../real-sky/native-contract.mjs';
 
 // R0034 (issue 101) ISM-SKY-017 / ISM-SKY-030: the REAL preview host with
 // controlled DOM, foreground and astronomy. Counts every withdrawal side effect.
@@ -19,7 +20,7 @@ function fixture({snapshot={utcMs:0,generation:1,timeScale:1,sceneIdentity:null,
  const s={window:{SalahMoonDetail:detail},document:{querySelector:q=>q==='.c'?card:q==='#native-first-paint'?(n.headLookups++,null):null,createElement:canvas},
   Uint8ClampedArray,Float64Array,structuredClone,performance:{now:()=>now},requestAnimationFrame:fn=>(raf=fn,1),cancelAnimationFrame(){},
   ImageData:class{constructor(data,w,h){this.data=data;this.width=w;this.height=h;}},
-  nativeResultCurrent:(j,c)=>j.generation===c.generation&&Math.abs(c.utcMs-j.utcMs)<=30000,
+  nativeResultCurrent:(j,c)=>j.generation===c.generation&&Math.abs(c.utcMs-j.utcMs)<=30000,nativeMoonPublicationCurrent,
   NativeForegroundCapture:class{bottom(){return 0;}capture(){return {cloudRGBA:new Uint8ClampedArray(325*530*4),moonRGBA:new Uint8ClampedArray(325*530*4),native:{}};}prepareSolarMask(){return 'url("data:image/png;base64,fixture")';}},
   NativeSolarMaskPublication:Publication,nativeForegroundRows:()=>530,nativeCloudDisplayFrame:x=>x,encodeNativeFrame:()=>new Uint8ClampedArray(325*530*4),
   NativeStarPreview:class{},joinNativeStarPreview:x=>x,nativeStarPreviewRegion:()=>new Uint8ClampedArray(325*530*4),

@@ -37,7 +37,7 @@ function setup(){
   $:()=>card,
   updateSkySurface(){},skySceneIdentity:()=>r.state.sceneIdentity,
   nowParts:()=>({h:2,mi:0,s:0}),moonGeometryObservation:()=>({fresh:true}),
-  renderMoon(){},projectStars(){},simDate:()=>new Date(),
+  renderMoon(){},renewPaintedMoonSlot(){},projectStars(){},simDate:()=>new Date(),
   lunarPresentation:()=>({moonShow:1,moonlight:1}),simulationReady:()=>true,
   // R0033 (issue 100): the celestial painter re-checks the presence decision after its
   // own request; this fixture's double already computed light with the surface.

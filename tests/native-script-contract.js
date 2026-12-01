@@ -63,7 +63,7 @@
   // moon-refinement unchanged. Awaits review and the owner's final visual acceptance.
   // R0022 continuity repair: first paint and Moon initial share staged painted geometry (issue 34).
   const SPLIT_PINS=Object.freeze({
-    'first-paint':'505cc0cfb0e5a5309bd4b3c16295983792398fa5c8fe86d63873317e0afbc7d5',
+    'first-paint':'280d25eeec5388901f3834a91dee88610514c058f30d4f823860e79dc56c4f06',
     'moon-initial':'a740a57b4bdba73f489444aa15d58ead07db895cc16ef0d8923a9ff072528d1c',
     'moon-refinement':'93afaebdcb06b2d15d7d5381a90f0c976b3e465f70937cc7121045b186691117'
   });
@@ -71,12 +71,12 @@
   // merely fewer surviving script tags. Current generated semantic mutants remain admissible:
   // no current native-body digest is pinned here.
   const RETAINED_INPUTS=Object.freeze({
-    // R0022 continuity and displayed-frame rebind (issue 34). Previous admitted inputs are retained.
-    '91bf275dbe30f708b5d30d0debe1785b59bff2b50db87244f26a03fe759c5304':Object.freeze({
+    // R0022 continuity, displayed-frame and memoryless-factor rebind (issue 34). Previous admitted inputs are retained.
+    '8d426f23c115081135974cfd03593be7638e4bc1390702e5a9a7855e9b519082':Object.freeze({
       profile:'current-authored-native',kind:'current-authored-source',commit:'candidate',path:'src/native/index.html',layout:'config,native'}),
-    '59a156c0bcd35a822ec952631b3dcf90a61437971100c2b275dfa3cab7b55693':Object.freeze({
+    'b30649a5cf550c5d6aa53a385fe3eee4e45db673ac692a61ad8904433b487470':Object.freeze({
       profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'candidate',path:'index.html',
-      parentSha256:'94a9298accf17169374f21e90e0456e8abd86e535213a0c35b79340b951e0b68',
+      parentSha256:'1c574c1c6c12446825042b6d6a10c48da52e493711cfb4eb5b474eec30e65950',
       transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.',
       layout:'config,first-paint,native,sky,moon-file,moon-host'}),
     // R0022 compact-aureole candidate rebind (issue 34): rebuilt native source and legacy Moon structural control. Earlier records stay admitted.

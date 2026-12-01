@@ -21,12 +21,11 @@ export function nativeIdentity(s){
  return JSON.stringify([s.sceneIdentity,s.generation,s.lat,s.lon,s.heightM,s.camera,nativeWeatherIdentity(s),s.lp,s.reducedMotion,s.allowEstimates!==false,s.units,s.tz??null,s.timeScale??1,s.elevationSource??null,s.elevationOwner??null]);
 }
 function nativeMoonSlot(slot){return !!slot&&typeof slot.x==='number'&&Number.isFinite(slot.x)&&typeof slot.y==='number'&&Number.isFinite(slot.y);}
-function nativeMoonPreviousFactor(slot){
- const f=slot?.previousFactor;
- return typeof f==='number'&&f>=0&&f<=1?f:undefined;
-}
+// R0022 slotless jobs: a job captured without a painted slot computed the
+// unattenuated aureole. It may publish only while no slot exists; once the
+// painted slot is present it is stale and must be replaced by a fresh job.
 export function nativeMoonPublicationCurrent(job,snapshot){
- return !job.moonSlot||nativeMoonPreviousFactor(job.moonSlot)===nativeMoonPreviousFactor(snapshot.moonSlot);
+ return !!job.moonSlot||!nativeMoonSlot(snapshot?.moonSlot);
 }
 export function nativeJob(s,physical=false){
  const identity=nativeIdentity(s),weather=nativeWeatherInputs(s);
@@ -36,13 +35,12 @@ export function nativeJob(s,physical=false){
  return {observer:{utcMs:s.utcMs,latDeg:s.lat,lonDeg:s.lon,heightM:s.heightM,temperatureC:weather.temperatureC,pressureHpa:0},
  native:{identity,generation:s.generation,sceneIdentity:s.sceneIdentity,weatherSource:weather.source,weatherAccepted:weather.accepted,cloudOwner:physical?'native-linear-foreground':'native-interim-overlay',assumptions:{elevation:s.elevationSource??'explicit caller elevation; provenance not supplied',aerosol:'0.06 + 0.30*(1-visibility/20000), clamped; not measured AOD',pressure:'standard atmosphere from accepted elevation; astrometry remains geometric',localLight:'LPOLL × 0.003 cd/m² assumed non-stellar local light',cloud:'native painted total opacity, not measured optical depth'}},
  tier:128,
- // R0022: displayed slot and its registration sample are presentation inputs.
+ // R0022: displayed slot and its presented (slew-limited) target are presentation inputs.
  // They travel with the job's UTC under the existing frame age and scene fence.
  ...(nativeMoonSlot(s.moonSlot)?{moonSlot:{
   x:s.moonSlot.x,y:s.moonSlot.y,
   ...(Number.isFinite(s.moonSlot.utcMs)?{utcMs:s.moonSlot.utcMs}:{}),
-  ...(nativeMoonSlot(s.moonSlot.registration)?{registration:{x:s.moonSlot.registration.x,y:s.moonSlot.registration.y}}:{}),
-  ...(nativeMoonPreviousFactor(s.moonSlot)!==undefined?{previousFactor:nativeMoonPreviousFactor(s.moonSlot)}:{})
+  ...(nativeMoonSlot(s.moonSlot.registration)?{registration:{x:s.moonSlot.registration.x,y:s.moonSlot.registration.y}}:{})
  }}:{}),
  options:{sceneIdentity:identity,view:{type:'camera',width:325,height:530,...s.camera},dpr:1,nominalExposure:24,autoExposure:true,backgroundStepCss:8,reducedMotion:!!s.reducedMotion,scintillation:{strength:0},
  atmosphere:{elevationM:s.heightM,aerosolTau550:aerosol,cloudTransmission:1,cloudGlowCdM2:0,lightPollutionCdM2:physical?lp*.003:0},

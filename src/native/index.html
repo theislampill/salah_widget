@@ -2285,6 +2285,14 @@ let _paintedMoonSlot=null;
 // Registration alone slews toward the last published SVG centre. At a geometry
 // write it starts from the preceding interpolation's current point, including
 // after a second write interrupts it. The Moon's own CSS/paint cadence is intact.
+// It SNAPS when no valid previous target exists: a new scene (cold start, reset,
+// anchored seek, site/zone) or a write that does not follow its predecessor within
+// two accepted minutes (a wall-clock jump or resume: a seek the scene key cannot see).
+const MOON_TARGET_CONTINUITY_MS=120000;
+function moonTargetContinues(prior,utcMs){
+  const gap=utcMs-prior.utcMs;
+  return gap>=0&&gap<=MOON_TARGET_CONTINUITY_MS;
+}
 function moonRegistrationPoint(slot,utcMs){
   const from=slot.from??slot,dx=slot.x-from.x,dy=slot.y-from.y,d=Math.hypot(dx,dy);
   if(d===0) return {x:slot.x,y:slot.y};
@@ -2294,6 +2302,16 @@ function moonRegistrationPoint(slot,utcMs){
 function headMoonSlot(identity){
   const head=window.SalahFirstPaint;
   return head?.snapshot?.sceneIdentity===identity?head.moonSlot??null:null;
+}
+// R0022 receipt renewal: the painted-slot receipt is valid only for the current scene
+// identity, which includes clock anchors. A same-minute seek keeps the Moon geometry
+// minute-fresh, so nothing repaints it; re-publish the receipt from the SVG transform
+// actually present. A new scene has no valid previous target: the target snaps.
+function renewPaintedMoonSlot(){
+  const identity=skySceneIdentity();
+  if(!identity||_paintedMoonSlot?.identity===identity) return;
+  const m=/^translate\((\S+) (\S+)\)/.exec($(".moon")?.getAttribute("transform")||""),x=m?Number(m[1]):NaN,y=m?Number(m[2]):NaN;
+  _paintedMoonSlot=Number.isFinite(x)&&Number.isFinite(y)?Object.freeze({x,y,utcMs:simNow(),identity,from:null}):null;
 }
 function readPaintedMoonSlot(utcMs,identity,headVisible){
   if(!identity) return null;
@@ -2364,7 +2382,7 @@ function renderMoon(){
   const slot=g&&nativeLunarSlot(geometry),identity=slot&&skySceneIdentity();
   if(identity){
     const prior=_paintedMoonSlot?.identity===identity?_paintedMoonSlot:headMoonSlot(identity);
-    _paintedMoonSlot=Object.freeze({...slot,identity,from:prior?moonRegistrationPoint(prior,slot.utcMs):null});
+    _paintedMoonSlot=Object.freeze({...slot,identity,from:prior&&moonTargetContinues(prior,slot.utcMs)?moonRegistrationPoint(prior,slot.utcMs):null});
   }else _paintedMoonSlot=null;
   const mask=$(".moon-mask-geometry"); if(mask) mask.setAttribute("transform",transform);
   const maskDisc=$(".moon-mask-disc"),photo=$(".mphoto");
@@ -3346,7 +3364,7 @@ function paintCelestialWithoutTimetable(decision=weatherDecision()){
   const identity=skySceneIdentity(),sun=window.SalahNativeSkyHost?.cloudLighting?.()?.sun;
   if(identity===null||!Number.isFinite(sun?.altDeg))return;
   if(identity!==_skySceneKey){beginSkyScene(_skyInitialDocument);_skySceneKey=identity;}
-  const n=nowParts();if(moonGeometryObservation({nowMin:n.h*60+n.mi+n.s/60}).fresh!==true)renderMoon();
+  const n=nowParts();if(moonGeometryObservation({nowMin:n.h*60+n.mi+n.s/60}).fresh!==true)renderMoon();else renewPaintedMoonSlot();
   projectStars(simDate());
   const a=lunarPresentation(sun.altDeg),c=$(".c");
   const drivers=wxDrivers(decision.record);
@@ -3901,7 +3919,7 @@ function render(){
     runRenderStage("weather-withdrawal",()=>{ let effects=false; try{ reconcileCloudPublication(d);withdrawWeatherEffects(d,"prayer timetable unavailable");effects=true; }finally{ if(!effects) runRenderStage("weather-effects",()=>withdrawWeatherEffects(d,"prayer timetable unavailable")); } });
     runRenderStage("celestial",()=>paintCelestialWithoutTimetable(d));return;
   }
-  runRenderStage("moon-geometry",()=>{ const mm=Math.floor(M.nowMin); if(mm!==lastMoonMin || moonGeometryObservation(M).fresh!==true){ renderMoon(); lastMoonMin=moonSky._min; } });   // minute cadence + date/location invalidation; failed production never advances the success marker
+  runRenderStage("moon-geometry",()=>{ const mm=Math.floor(M.nowMin); if(mm!==lastMoonMin || moonGeometryObservation(M).fresh!==true){ renderMoon(); lastMoonMin=moonSky._min; } else renewPaintedMoonSlot(); });   // minute cadence + date/location invalidation; failed production never advances the success marker
   // REAL-TIME: star POSITIONS stay fixed (no record-player spin). In the generated app stars are real-sky catalogue
   // pixels; only their brightness scintillates, in real-sky/native-scintillation.mjs (R0035), never here. The sky
   // is re-projected ONLY under timeScale (ADVANCING), or once per new day, so fast-forward shows celestial motion.
@@ -4145,9 +4163,10 @@ function _qaStateRead(){
           }catch(e){ shown=null; }
           const a=shown?.moonAureole;
           return {adjustment:"display",statement:"The compact lunar aureole is attenuated where the Moon's physical direction is detached from the displayed corner Moon; broad moonlight, exposure, clouds and optics are unchanged.",
-            law:"target = 1 - smoothstep((d - 8) / 32), d = logical-px distance to the slew-limited registration centre of the presented disc",
+            law:"factor = 1 - smoothstep((d - 8) / 32), d = logical-px distance to the presented target: the painted disc centre, slewed at <= 0.025 px per accepted second; memoryless",
             diagnosticUnattenuated:unattenuated, skyOwner:shown?owner:null, factor:shown?+(a?.factor??1).toFixed(4):null,
-            targetFactor:a?+(a.targetFactor??a.factor).toFixed(4):null,
+            targetLagPx:a?.slot&&a?.registration?+Math.hypot(a.slot.x-a.registration.x,a.slot.y-a.registration.y).toFixed(3):null,
+            targetAgeMs:a?.slot&&Number.isFinite(a.slot.utcMs)&&Number.isFinite(a.utcMs)?a.utcMs-a.slot.utcMs:null,
             distancePx:a?.distance!=null?+a.distance.toFixed(1):null, frameUtcMs:shown?.utcMs??null}; })(),
         observation:observation?{accepted:observation.accepted,waitingPreview:observation.waitingPreview,current:observation.current,wouldPresent:observation.wouldPresent,detailAvailable:observation.detailAvailable}:null,
         lastConsumed:_lastMoonPaint, currentGeometry:A.moonObservation||null,   // current recomputation is explicitly separate from the consumed frame

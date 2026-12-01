@@ -111,44 +111,64 @@ Fajr label on a clear morning) with no Moon in it.
 
 **The law** (`R0022-compact-aureole-v1`, `nativeMoonAureoleFactor` in
 `real-sky/native-preview.mjs`). Let `d` be the distance in logical card pixels
-between the physical Moon's projected centre and the registration point that
-follows the last painted centre:
+between the physical Moon's projected centre and the presented target, the
+slew-limited point that follows the painted disc centre:
 
 ```
 u      = clamp((d - 8) / (40 - 8), 0, 1)
-target = 1 - u*u*(3 - 2u)
+factor = 1 - u*u*(3 - 2u)
 displayed compact share = factor * compact share
 ```
 
-The target keeps the full aureole within 8 px of the disc centre (well inside
-its roughly 52 px radius) and suppresses it at 40 px and beyond. Between them
-the target is C1-continuous in distance, with slope at most
-1.5/32 per px. A centre behind the camera counts as detached.
+The factor keeps the full aureole within 8 px of the target (the full-weight
+band, well inside the disc's roughly 52 px radius) and suppresses it at 40 px
+and beyond. Between them it is C1-continuous in distance, with slope at most
+1.5/32 per px. A centre behind the camera counts as detached. The factor is
+memoryless: each frame evaluates this law at its own target and UTC. No earlier
+publication, committed factor or predecessor enters it, so a frame never
+depends on the order in which earlier frames were shown.
 
-The head stages one rounded centre and uses it for both the lunar patch and the
-sky. During native operation, `renderMoon()` publishes the centre written to the
-SVG and its accepted UTC. Currentness and render captures read that record.
-Within a scene, the registration point advances towards a new target at up to
-0.025 logical px per accepted second. Each new write starts from the point
-reached at that instant, including when an earlier move is still settling.
-At a geometry write with physical inputs held, the factor and every resulting
-code are identical across the write. Between writes the registration motion
-contributes at most 0.001171875 factor per accepted second. A 0.1 px step
-settles in 4 accepted seconds and the 3 px hour-angle wrap in 120. Physical
-projection still advances with sky-frame UTC. The native Moon keeps its own
-geometry, CSS transition, cadence and surface readiness rules.
+**The presented target.** The head stages one rounded centre and uses it for
+both the lunar patch and the sky. During native operation, `renderMoon()`
+publishes the centre written to the SVG and its accepted UTC; captures read
+that record and never recompute an hour angle or a rounded slot. Within a
+scene the target advances towards a newly written centre at up to 0.025
+logical px per accepted second, starting from the point reached at that
+instant, including when an earlier move is still settling. It snaps to the
+painted centre, with no slew, on cold start, scene reset, anchored seek,
+site or zone change, and whenever no valid previous target exists, including
+a write more than two accepted minutes after its predecessor (a wall-clock
+jump or resume). The painted-slot receipt belongs to the current scene
+identity, which includes the clock anchors. Ordinary rendering renews it from
+the SVG transform actually present whenever it is absent or belongs to another
+scene, in the timetable and no-timetable branches, so a same-minute seek has a
+valid slot after one ordinary render. The Moon's slot law, size, material and
+paint cadence are unchanged.
 
-For a replacement in the same scene, the renderer compares the incoming gas
-at the last committed factor and at the target, with exposure and physical
-inputs held. The per-cell bound covers bilinear gas sampling, additive terrain,
-cloud coverage and sRGB encoding. A step must stay at or below 0.99 unrounded
-codes so quantization can change each channel by at most one code attributable
-to the factor. When the target exceeds the bound, the renderer tries a smaller
-step toward it or retains the preceding factor. A pending replacement is
-rejected if the displayed factor it used as predecessor changed before commit.
-Cold frames and frames with no compact contribution can apply the target
-directly. The bound isolates factor changes in successive publications. It
-leaves physical scene changes and withdrawal to the existing lifecycle.
+**Measured bounds.** Target motion changes the factor by at most
+1.5/32 × 0.025 = 0.00117 per accepted second. The painted centre moves in
+0.1 px rounded steps, which the target absorbs in 4 accepted seconds; the 3 px
+hour-angle wrap takes 120. A cold render and a playback arriving at the same
+instant differ only by this lag: |factor − cold factor| ≤ 1.5/32 × lag. At a
+geometry write with physical inputs held, the factor and every resulting code
+are identical across the write. Between successive preview publications 21
+accepted seconds apart the factor also follows the physical Moon. On the
+Orlando default-camera tracks (2026-09-02 from 10:00 UTC, 130 publications;
+2026-04-24 from 00:28 UTC, 240 publications) the largest lag was 0.1 px, the
+largest difference from the cold factor 0.0007 (inside 1.5/32 × lag), the
+largest factor change per publication 0.024, and the encoded preview sky
+differed from the `f090bf95` cold render by at most one code. There is no claim that a replacement changes
+at most one output code: a fast physical approach can move several codes
+between publications, as it did before this adjustment. The bound above is
+on the target's contribution, not on scene change.
+
+**Publication.** A job captured without a painted slot computed the
+unattenuated aureole. It publishes only if no slot exists at publication;
+otherwise it is discarded and a fresh job is requested at once. Every
+publication the refined host rejects is retracted from the lifecycle's
+displayed record, so the next poll requests again, also at frozen UTC
+(immediately for a slotless job, after the ordinary submit throttle for a
+failed composition).
 
 **The compact share** is `max(0, (N - F) * (1 - b))`, where `N = 6.2e7/rho^2`,
 `F = 10^(6.15 - rho/40)` and `b` is the existing 8–12° smoothstep. The angle
@@ -169,7 +189,7 @@ meter are unchanged; only the displayed compact share is weighted. The displayed
 sky is therefore a calendar display adjustment, not photometry: at the physical
 direction the real sky has a brighter aureole than is shown. `qaState().moonTruth.compactAureole`
 discloses this using the displayed sky owner (refined, preview or first paint),
-with that frame’s applied factor, target, separation and UTC. Pending mask decode and
+with that frame’s factor, separation, target lag (px) and age, and UTC. Pending mask decode and
 failed composition can retain the prior pixels and their prior observation.
 An unattenuated displayed frame reports factor 1. When no frame is displayed
 the factor and frame UTC are null, including when the diagnostic flag is set.

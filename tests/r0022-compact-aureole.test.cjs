@@ -48,8 +48,8 @@ before(async()=>{
  contract=await import('../real-sky/native-contract.mjs');
 });
 
-function native(instant,extra=''){
- const h=load({hash:'#lat=28.54&lon=-81.38&tz=America%2FNew_York&simTime=00:00&simWx=2&simCloud=30&seed=1'+extra});
+function native(instant,extra='',source){
+ const h=load({source,hash:'#lat=28.54&lon=-81.38&tz=America%2FNew_York&simTime=00:00&simWx=2&simCloud=30&seed=1'+extra});
  h.ctx.SalahNativeCloudLighting=preview.nativeCloudSolarLighting;
  const date=new Intl.DateTimeFormat('en-GB',{timeZone:'America/New_York'}).format(new Date(instant)).replaceAll('/','-');
  const [day,month,year]=date.split('-').map(Number);
@@ -326,32 +326,166 @@ test('wrap: real V5 composition with fixed foreground samples stays within one o
  console.log('wrap V5',JSON.stringify({repaired,unrepaired}));
 });
 
-test('a 20-second preview publication gap still bounds the full factor change in V5 pixels',async()=>{
+// R0022 R1: memoryless factor. The applied factor is the law at the presented target.
+test('memoryless: the applied factor is the law at the presented target; no publication history enters it',()=>{
  const h=liveSlot(wrapSite);h.run('lat=80;lon=0;tz="UTC";');
  const minute=Date.parse('2026-11-28T15:44:00Z');
- captureAt(h,minute-60000,true);
- const earlier=captureAt(h,minute-10000),prior=capturedFactor(earlier);
- h.select('.c').classList.add('real-sky-preview-ready');
- h.ctx.SalahSkyPreview={displayed:{sceneIdentity:earlier.sceneIdentity,generation:earlier.generation,moonAureole:{factor:prior}}};
- captureAt(h,minute,true);
+ captureAt(h,minute-60000,true);captureAt(h,minute,true);
  const later=captureAt(h,minute+10000);
- assert.equal(later.moonSlot.previousFactor,prior,'capture consumes the previous committed factor');
- const input={...later,timeScale:1,dpr:1},{previousFactor,...rawSlot}=input.moonSlot;
- const fixed=await mutant('native-preview.mjs',
-  'const lunarAureole=nativeMoonAureole(job.moonSlot,state,job.options.view);',
-  'const lunarAureole={...nativeMoonAureole(job.moonSlot,state,job.options.view),factor:snapshot.fixedFactor};');
- const baseline=fixed.renderNativeBackgroundPreview({...input,moonSlot:rawSlot,fixedFactor:prior});
- const wanted=preview.renderNativeBackgroundPreview({...input,moonSlot:rawSlot});
- const actual=preview.renderNativeBackgroundPreview(input);
- assert.equal(actual.raster.moonAureole.targetFactor,wanted.raster.moonAureole.factor);
- assert.ok(actual.raster.moonAureole.factor<prior&&actual.raster.moonAureole.factor>wanted.raster.moonAureole.factor,'bounded correction advances toward target');
- installHeadMoon(h);
- const head=h.ctx.SalahMoonHead,geometry=head.prepare(later.moonSlot.utcMs,later.lat,later.lon,{});
- const compose=p=>head.compose({...p,raster:{...p.raster,starPreview:true}},input,{},encode,geometry);
- const a=compose(baseline),unbounded=compareOpaqueMoon(a,compose(wanted)),bounded=compareOpaqueMoon(a,compose(actual));
- assert.ok(unbounded.maxCode>1,JSON.stringify(unbounded));
- assert.ok(bounded.maxCode<=1,JSON.stringify(bounded));
- console.log('20-second V5 publication',JSON.stringify({prior,target:actual.raster.moonAureole.targetFactor,applied:actual.raster.moonAureole.factor,unbounded,bounded}));
+ assert.equal('previousFactor' in later.moonSlot,false,'capture carries painted geometry only');
+ const input={...later,timeScale:1,dpr:1},job=contract.nativeJob(input,true),state=stateFor(job.observer);
+ const actual=preview.renderNativeBackgroundPreview(input).raster.moonAureole;
+ assert.equal(actual.factor,preview.nativeMoonAureole(job.moonSlot,state,job.options.view).factor);
+ assert.equal('targetFactor' in actual,false,'one factor, no separate applied value');
+ const injected=preview.renderNativeBackgroundPreview({...input,moonSlot:{...input.moonSlot,previousFactor:1}}).raster.moonAureole;
+ assert.equal(injected.factor,actual.factor,'a predecessor field cannot enter the factor');
+ const lag=Math.hypot(later.moonSlot.x-later.moonSlot.registration.x,later.moonSlot.y-later.moonSlot.registration.y);
+ const cold=preview.nativeMoonAureole({x:later.moonSlot.x,y:later.moonSlot.y},state,job.options.view).factor;
+ assert.ok(lag>0,'the wrap fixture is still slewing');
+ assert.ok(Math.abs(actual.factor-cold)<=1.5/32*lag+1e-12,JSON.stringify({applied:actual.factor,cold,lag}));
+});
+
+// Blocker-1 sequences: Orlando, default camera, preview publications 21 accepted seconds
+// apart, the Moon written at each minute boundary by the actual native writer. A cold
+// render at the same instant snaps to the painted centre; playback may trail it by the
+// slew lag only: |applied - cold| <= 1.5/32 * lag, and lag <= 0.1 px (one rounded step).
+const SEQUENCE_LAG_PX=.1;
+async function publicationSequence(start,count,{renderer=preview,carryPrior=false}={}){
+ const h=liveSlot(),t0=Date.parse(start),rows=[];let painted=null,prior;
+ for(let k=0;k<count;k++){
+  const t=t0+21000*k,m=Math.floor(t/60000)*60000;
+  if(painted!==m){captureAt(h,k===0?t:m,true);painted=m;}
+  const c=captureAt(h,t),input={...c,dpr:1};
+  if(carryPrior&&prior!==undefined)input.moonSlot={...c.moonSlot,previousFactor:prior};
+  const applied=renderer.renderNativeBackgroundPreview(input).raster.moonAureole.factor;prior=applied;
+  const job=contract.nativeJob(c,true),cold=preview.nativeMoonAureole({x:c.moonSlot.x,y:c.moonSlot.y},stateFor(job.observer),job.options.view).factor;
+  const lag=Math.hypot(c.moonSlot.x-c.moonSlot.registration.x,c.moonSlot.y-c.moonSlot.registration.y);
+  assert.ok(lag<=SEQUENCE_LAG_PX+1e-9,JSON.stringify({k,lag}));
+  assert.ok(Math.abs(applied-cold)<=1.5/32*lag+1e-12,JSON.stringify({k,t:new Date(t).toISOString(),applied,cold,lag}));
+  rows.push({k,applied,cold,lag});
+ }
+ return rows;
+}
+function sequenceSummary(rows){
+ let maxStep=0,maxLag=0,maxGap=0;
+ for(let i=0;i<rows.length;i++){maxLag=Math.max(maxLag,rows[i].lag);maxGap=Math.max(maxGap,Math.abs(rows[i].applied-rows[i].cold));if(i)maxStep=Math.max(maxStep,Math.abs(rows[i].applied-rows[i-1].applied));}
+ return {publications:rows.length,maxLag,maxGap,maxStep};
+}
+test('blocker-1 entry (2026-09-02 from 10:00 UTC): factor is 1 within the lag bound once the target is full weight',async()=>{
+ const rows=await publicationSequence('2026-09-02T10:00:00Z',130),full=rows.filter(r=>r.cold===1);
+ assert.ok(full.length>=29,'the target reaches the full-weight band');
+ for(const r of full)assert.ok(r.applied>=1-1.5/32*r.lag-1e-12,JSON.stringify(r));
+ assert.ok(rows[0].applied<.5,'the sequence starts detached');
+ console.log('entry',JSON.stringify(sequenceSummary(rows)));
+});
+test('blocker-1 exit (2026-04-24 from 00:55 UTC): factor reaches 0 within the lag bound once the target is 0',async()=>{
+ const rows=await publicationSequence('2026-04-24T00:55:00Z',90),zero=rows.filter(r=>r.cold===0);
+ assert.ok(zero.length>=10&&rows[0].cold>.9,'the target leaves the full-weight band and reaches 0');
+ for(const r of zero)assert.ok(r.applied<=1.5/32*r.lag+1e-12,JSON.stringify(r));
+ console.log('exit',JSON.stringify(sequenceSummary(rows)));
+});
+test('seed: reintroducing the history-dependent applied-factor limiter fails the entry sequence',async()=>{
+ const {execFileSync}=require('node:child_process'),folder=path.join(root,'real-sky');
+ const fromGit=file=>execFileSync('git',['show','953f3088:real-sky/'+file],{cwd:root,encoding:'utf8',maxBuffer:4e7});
+ const url=(code,rep={})=>'data:text/javascript;base64,'+Buffer.from(code.replace(/from '(\.\/[^']+)'/g,(_,p)=>`from '${rep[p]??pathToFileURL(path.join(folder,p)).href}'`)).toString('base64');
+ const limitedContract=url(fromGit('native-contract.mjs'));
+ const limited=await import(url(fromGit('native-preview.mjs'),{'./native-contract.mjs':limitedContract}));
+ await assert.rejects(publicationSequence('2026-09-02T10:00:00Z',130,{renderer:limited,carryPrior:true}),{code:'ERR_ASSERTION'});
+});
+
+// R3: a same-minute seek renews the painted-slot receipt in one ordinary render.
+function seekRenewal(source,timetable){
+ const h=timetable?native(cases.proxy,'',source):load({source,hash:'#lat=28.54&lon=-81.38&tz=America%2FNew_York'});
+ h.ctx.SalahNativeCloudLighting=preview.nativeCloudSolarLighting;
+ if(!timetable){h.run('FOLLOW_WALL_CLOCK=true; renderMoonPBR=()=>{}; today=null;');h.run('render();');}
+ const before=h.run('window.SalahNativeSkyHost.capture(false)'),t=before.utcMs;
+ assert.ok(before.moonSlot,'control: slot valid before the seek');
+ h.run(`FOLLOW_WALL_CLOCK=false;_simBase=${t+1000};_simTz=tz;TIMESCALE=0;`);
+ assert.equal(h.run('window.SalahNativeSkyHost.capture(false)').moonSlot,null,'the seek invalidates the receipt');
+ h.run('render();');
+ const after=h.run('window.SalahNativeSkyHost.capture(false)');
+ assert.notEqual(after.sceneIdentity,before.sceneIdentity);
+ assert.ok(after.moonSlot,'one ordinary render renews the receipt');
+ assert.equal(after.moonSlot.utcMs,t+1000);
+ assert.deepEqual([after.moonSlot.x,after.moonSlot.y],[before.moonSlot.x,before.moonSlot.y],'renewed from the SVG actually present');
+ assert.deepEqual([after.moonSlot.registration.x,after.moonSlot.registration.y],[after.moonSlot.x,after.moonSlot.y],'a new scene snaps the target');
+ const job=contract.nativeJob(after,true),cold=preview.nativeMoonAureole({x:after.moonSlot.x,y:after.moonSlot.y},stateFor(job.observer),job.options.view).factor;
+ assert.equal(preview.renderNativeBackgroundPreview({...after,dpr:1}).raster.moonAureole.factor,cold,'factor correct after renewal');
+ return cold;
+}
+test('same-minute seek: the slot receipt is renewed in both rendering branches and the factor is correct',()=>{
+ const source=fs.readFileSync(path.join(root,'index.html'),'utf8');
+ console.log('seek',JSON.stringify({timetable:seekRenewal(source,true),noTimetable:seekRenewal(source,false)}));
+});
+test('seed: a missing receipt renewal fails the seek check (each branch)',()=>{
+ const source=fs.readFileSync(path.join(root,'index.html'),'utf8');
+ for(const [timetable,anchor,replacement] of [[false,'renderMoon();else renewPaintedMoonSlot();','renderMoon();'],[true,'} else renewPaintedMoonSlot(); });','} });']]){
+  assert.equal(source.split(anchor).length,2,'one seeded site');
+  assert.throws(()=>seekRenewal(source.replace(anchor,replacement),timetable),{code:'ERR_ASSERTION'});
+ }
+});
+
+// R4/R5: the authored refined publication path (compositionFailed..publishComposition).
+const hostSource=fs.readFileSync(path.join(root,'real-sky/native-host.mjs'),'utf8');
+function refinedPublication({source=hostSource,current=contract.nativeMoonPublicationCurrent,jobSlot,slotNow}){
+ const body=source.slice(source.indexOf(' function compositionFailed('),source.indexOf('\n function compose(){'));
+ const retracts=[],draws=[],classes=new Set();
+ const oldFrame={raster:{moonAureole:{factor:0}}},oldJob={observer:{utcMs:1000},native:{identity:'i',sceneIdentity:'A',generation:0},moonSlot:{x:268.1,y:55.1}};
+ const acceptedFrame={raster:{moonAureole:jobSlot?{factor:0}:null,effectiveExposure:1}};
+ const acceptedJob={observer:{utcMs:2000},native:{identity:'i',sceneIdentity:'A',generation:0},...(jobSlot?{moonSlot:jobSlot}:{})};
+ const s={disposed:false,frame:acceptedFrame,job:acceptedJob,pendingJob:acceptedJob,paintedFrame:oldFrame,paintedJob:oldJob,
+  status:{last:{},presentationDraws:0,displayed:{utcMs:1000}},snapshot:()=>({moonSlot:slotNow}),nativeMoonPublicationCurrent:current,
+  lifecycle:{current:()=>true,retract:(job,immediate)=>retracts.push({job:job===acceptedJob?'accepted':job,immediate})},
+  window:{SalahNativeSkyHost:{cloudsCurrent:()=>true}},card:{style:{setProperty(){}},classList:{add:x=>classes.add(x),remove:x=>classes.delete(x),contains:x=>classes.has(x)}},
+  ctx:{putImageData:()=>draws.push(1)},canvas:{style:{},height:530},performance:{now:()=>1},scintillationDriver:null,
+  clear(){},compose(){},failure(e){throw e;},previousPresentation:null,previousSolarMask:null,previousMoonBottom:0,lastCompose:0,repaintFull:false,
+  capture:{acceptedFrame,acceptedJob,image:{height:530},bottom:0,rows:183,presentation:{},joined:{diagnostics:{meanCloudAlpha:0}},started:0,native:{},cloudAuthority:null}};
+ runInNewContext(body+'\nresult=publishComposition("mask",capture);',s);
+ return {result:s.result,draws:draws.length,retracts,frame:s.frame===acceptedFrame?'accepted':s.frame===oldFrame?'painted':s.frame,displayedUtcMs:s.status.displayed?.utcMs};
+}
+function assertSlotlessOrdering(options={}){
+ const slot={x:268.1,y:55.1};
+ const stale=refinedPublication({...options,jobSlot:null,slotNow:slot});
+ assert.deepEqual([stale.result,stale.draws,stale.frame,stale.displayedUtcMs],[false,0,'painted',1000],'a slotless refined job cannot overwrite the corrected sky');
+ assert.deepEqual(stale.retracts,[{job:'accepted',immediate:true}],'and a fresh job is requested at once');
+ const none=refinedPublication({...options,jobSlot:null,slotNow:null});
+ assert.deepEqual([none.result,none.draws,none.displayedUtcMs],[true,1,2000],'slotless publishes only while no slot exists');
+ const first=refinedPublication({...options,jobSlot:{...slot,registration:slot},slotNow:slot});
+ assert.deepEqual([first.result,first.draws,first.retracts.length,first.displayedUtcMs],[true,1,0,2000],'a refinement with a slot commits; no predecessor factor can reject it');
+}
+test('slotless refined jobs are discarded and re-requested once a slot exists; a slotted first refinement commits',()=>assertSlotlessOrdering());
+test('seeds: slotless publication allowed, or rejection without retry, each fail the ordering check',()=>{
+ assert.throws(()=>assertSlotlessOrdering({current:()=>true}),{code:'ERR_ASSERTION'});
+ const anchor='lifecycle.retract(acceptedJob,true);';
+ assert.equal(hostSource.split(anchor).length,2);
+ assert.throws(()=>assertSlotlessOrdering({source:hostSource.replace(anchor,'')}),{code:'ERR_ASSERTION'});
+});
+
+// R5 in the lifecycle: a retracted (host-rejected) job is not displayed. At frozen UTC
+// the next poll requests again: at once after a stale-input rejection, otherwise
+// after the ordinary submit throttle.
+async function frozenRetry(m){
+ const base={utcMs:Date.parse('2026-09-02T10:30:00Z'),lat:28.54,lon:-81.38,heightM:0,generation:1,sceneIdentity:'A',tz:'America/New_York',timeScale:0,weather:null,lp:0,reducedMotion:true,paused:false,camera:{azDeg:180,altDeg:45,fovYDeg:90,rollDeg:0}};
+ let now=0;const jobs=[],painted=[],tick=async()=>{for(let i=0;i<8;i++)await Promise.resolve();};
+ const c=new m.NativeSkyLifecycle({capture:()=>base,now:()=>now,execute:()=>new Promise(resolve=>jobs.push(resolve)),onResult:(r,id,j)=>painted.push(j),physical:true});
+ try{
+  c.request();await tick();jobs[0]({status:'ready',raster:{}});await tick();
+  assert.equal((await c.request()).status,'unchanged','control: a displayed job at frozen UTC');
+  c.retract(painted[0],true);c.request();await tick();
+  assert.equal(jobs.length,2,'the next poll after a rejected publication requests again');
+  jobs[1]({status:'ready',raster:{}});await tick();
+  c.retract(painted[1]);
+  assert.equal((await c.request()).status,'throttled');
+  now+=4000;c.request();await tick();
+  assert.equal(jobs.length,3,'a failed composition is retried after the ordinary throttle');
+ }finally{c.dispose();}
+}
+test('rejection => retry: the lifecycle forgets a rejected publication, also at frozen UTC',async()=>{
+ await frozenRetry(await import('../real-sky/native-lifecycle.mjs'));
+});
+test('seed: rejection without retry (retract keeps the displayed record) is caught',async()=>{
+ const seeded=await mutant('native-lifecycle.mjs','if(this.displayed===job)this.displayed=null;','');
+ await assert.rejects(frozenRetry(seeded),{code:'ERR_ASSERTION'});
 });
 
 test('two-hour one-second track uses the actual minute writer and bounds every deep-night Moon sample',async()=>{

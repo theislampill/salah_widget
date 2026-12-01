@@ -58,6 +58,16 @@ export class NativeSkyLifecycle {
   if(this.churn.drops>=NATIVE_CHURN_DROPS&&this.availability.reason!=='rate-throughput')
    this.setAvailability({status:'unavailable',reason:'target-churn',drops:this.churn.drops,last:kind,inputs:[...this.churn.inputs]});
  }
+ // R0022 R5: the host rejected this accepted job at publication. It is not
+ // displayed, so a poll at the same (even frozen) UTC must request again.
+ // immediate=true also lifts the submit throttle (a stale-input rejection
+ // whose replacement will differ); a failed composition keeps the throttle.
+ retract(job,immediate=false){
+  if(this.disposed||!job)return;
+  if(this.displayed===job)this.displayed=null;
+  // The queue hands results a copy of the submitted job: match epoch, identity, UTC.
+  if(immediate&&this.latest&&job.native?.lifecycleEpoch===this.latest.native.lifecycleEpoch&&job.native?.identity===this.latest.native.identity&&job.observer?.utcMs===this.latest.observer.utcMs)this.lastSubmit=-Infinity;
+ }
  invalidate(reason='native invalidation',{sameScene=false}={}) {
   if(this.disposed)return;
   this.epoch++;this.displayed=null;this.counts.invalidations++;
