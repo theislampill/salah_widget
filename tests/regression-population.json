@@ -2198,18 +2198,6 @@
    }
   },
   {
-   "path": "tools/qa/r0022_lunar_aureole.mjs",
-   "reason": "Offline research diagnostic for the R0022 registration finding. The CLI measures the baseline and has no product verdict. The diagnostic's own unit test is registered separately.",
-   "owner": "R0022",
-   "recipe": {
-    "argv": [
-     "node",
-     "tools/qa/r0022_lunar_aureole.mjs"
-    ],
-    "protocol": "JSON sample on stdout, or JSON census and morning alignment with --census. Exit 0 for a completed report, including unavailable sample geometry; nonzero for an input or execution error."
-   }
-  },
-  {
    "path": "tools/qa/r0033_m6_lunar_divergence.mjs",
    "reason": "Node-only research computation for R33-20 (authored refined-sky boundary and copied core, fixed instants, no browser, no network); it prints a record and asserts only its own self-check, so it is not a pass/fail regression instrument",
    "owner": "R0033",
