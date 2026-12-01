@@ -2,7 +2,12 @@
 
 Refs #89. Run the **whole** registered population on the reviewed candidate.
 The selected six-controller Windows workflow is additional platform evidence;
-it cannot replace either full local run. This runbook makes no execution claim.
+it cannot replace full-population evidence. The commission requires both Linux
+and Windows evidence, plus full local and hosted gates; it does not require every
+OS/location combination. A complete owner-Windows local run with G-17 and the
+complete hosted-Linux run on the same final candidate can supply that route.
+An unsuccessful Linux-local attempt remains retained as such. This runbook makes
+no execution claim.
 Keep raw receipts outside the checkout. Local file names and paths can occur in
 logs and OS-temp listings; keep those private and publish only portable findings,
 hashes and deliberately reviewed evidence.
@@ -83,6 +88,25 @@ repacked its required Git objects onto disk and moved prior-run transient copies
 to a byte-verified archive, retaining all logs and receipts. Do not delete unknown
 processes or another work order's files to obtain a green run.
 
+### Canonical checkout bytes on Windows
+
+A Git-clean CRLF checkout can still differ from the committed raw bytes. For the
+full Windows worktree route, provision a fresh complete checkout using
+`git -c core.autocrlf=false -c core.eol=lf worktree add --detach NEW_DIRECTORY REVIEWED_SHA`.
+Use the actual reviewed SHA and a new directory, then run the recipe there. Do not
+normalize an old receipt or change a source pin to accept checkout conversion.
+
+Run the recipe in a fresh dedicated PowerShell session and close that session
+when finished. It supplies a private per-run Git global configuration to child
+processes and restores the original environment when the population finishes.
+It does not edit the owner's global Git config. Fixture-local overrides remain
+possible so the required CRLF negative controls can still exercise their defect.
+Before importing the byte-check helper it compares that helper's raw Git blob;
+then the existing read-only helper scans all tracked regular files before and
+after execution. This full-worktree check requires those files to be materialized;
+a sparse input-only checkout does not establish that particular raw-tree claim.
+The helper's hosted-only privilege-changing entry point is never invoked here.
+
 ## Windows PowerShell: full run with before/after OS-temp listings
 
 The OS-temp snapshot is taken **before** rebinding temporary variables. The
@@ -100,6 +124,36 @@ if (git status --porcelain) { throw 'Use a clean candidate checkout' }
 $parent = Read-Host 'Qualification evidence parent outside the checkout'
 $run = Join-Path $parent ('r0028-full-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory $run | Out-Null
+$gitNames = @('GIT_CONFIG_GLOBAL', 'GIT_CONFIG_NOSYSTEM', 'GIT_CONFIG_COUNT', 'GIT_CONFIG_PARAMETERS')
+$savedGit = @{}
+foreach ($name in $gitNames) { $savedGit[$name] = [Environment]::GetEnvironmentVariable($name, 'Process') }
+$gitPolicy = Join-Path $run 'qualification.gitconfig'
+@('[core]', 'autocrlf = false', 'eol = lf') | Set-Content -Encoding ascii $gitPolicy
+$env:GIT_CONFIG_GLOBAL = $gitPolicy
+$env:GIT_CONFIG_NOSYSTEM = '1'
+$env:GIT_CONFIG_COUNT = '0'
+[Environment]::SetEnvironmentVariable('GIT_CONFIG_PARAMETERS', $null, 'Process')
+if ((git config --get core.autocrlf).Trim() -ne 'false' -or
+    (git config --get core.eol).Trim() -ne 'lf') {
+  throw 'The dedicated checkout has a conflicting local Git policy; re-provision it'
+}
+$helper = 'tools/cp9/windows_qualification.py'
+$expectedHelper = (git rev-parse ("{0}:{1}" -f $reviewed, $helper)).Trim()
+if ($LASTEXITCODE -ne 0) { throw 'Missing committed byte-check helper' }
+$actualHelper = (git hash-object --no-filters -- $helper).Trim()
+if ($LASTEXITCODE -ne 0 -or $actualHelper -ne $expectedHelper) {
+  throw 'Byte-check helper does not match the reviewed commit'
+}
+$byteScan = @'
+import json, sys
+from pathlib import Path
+from tools.cp9.windows_qualification import verify_worktree_bytes
+r = verify_worktree_bytes(Path.cwd(), revision=sys.argv[1], phase=sys.argv[2])
+Path(sys.argv[3]).write_bytes((json.dumps(r, indent=2) + '\n').encode('utf-8'))
+raise SystemExit(0 if r['status'] == 'verified' else 1)
+'@
+python -B -c $byteScan $reviewed 'before-run' (Join-Path $run 'source-bytes-before.json')
+if ($LASTEXITCODE -ne 0) { throw 'Canonical source bytes not established; no population credit' }
 $systemTemp = [IO.Path]::GetTempPath()
 function Save-TempSnapshot($destination) {
   @(Get-ChildItem -Force -LiteralPath $systemTemp |
@@ -117,17 +171,21 @@ git rev-parse HEAD 'HEAD^{tree}' | Set-Content (Join-Path $run 'source.txt')
 python --version
 node --version
 $runnerExit = $null
+$byteScanExit = $null
 try {
   python tools/cp9/run_native_regressions.py --output (Join-Path $run 'full') 2>&1 |
     Tee-Object -FilePath (Join-Path $run 'console.log')
   $runnerExit = $LASTEXITCODE
 } finally {
+  python -B -c $byteScan $reviewed 'after-run' (Join-Path $run 'source-bytes-after.json')
+  $byteScanExit = $LASTEXITCODE
   Save-TempSnapshot (Join-Path $run 'os-temp-after.json')
   $after = @(Get-ChildItem -Force -LiteralPath $systemTemp | ForEach-Object Name)
   Compare-Object $before $after | ConvertTo-Json -Depth 3 |
     Set-Content -Encoding utf8 (Join-Path $run 'os-temp-delta.json')
   $env:TMP=$saved.TMP; $env:TEMP=$saved.TEMP; $env:TMPDIR=$saved.TMPDIR
   git status --porcelain | Set-Content (Join-Path $run 'status-after.txt')
+  foreach ($name in $gitNames) { [Environment]::SetEnvironmentVariable($name, $savedGit[$name], 'Process') }
 }
 "Runner exit: $runnerExit"
 $receipt = Join-Path $run 'full/results.json'
@@ -138,7 +196,7 @@ Get-FileHash -Algorithm SHA256 $receipt,
   (Join-Path $run 'console.log'), (Join-Path $run 'os-temp-before.json'),
   (Join-Path $run 'os-temp-after.json'), (Join-Path $run 'os-temp-delta.json')
 if ($runnerExit -notin @(0,3) -or $r.commands.Count -ne 92 -or
-    $r.setupErrors.Count -ne 0 -or !$r.sourceUnchanged) {
+    $r.setupErrors.Count -ne 0 -or !$r.sourceUnchanged -or $byteScanExit -ne 0) {
   throw 'Full qualification not established; inspect the retained evidence'
 }
 ```

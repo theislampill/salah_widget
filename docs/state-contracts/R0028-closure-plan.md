@@ -81,9 +81,30 @@ recommended options, but their policy interpretation remains pending.
 
 The owner-side continuation must run the full Windows population and the prepared
 Chromium/Firefox/WebKit campaign, decide the three policies, accept the exact
-package with the explicit I01 historical-scope disposition, and complete merge,
-Pages/served-byte readback and closure records. Recover contemporaneous ordering
-evidence if available; otherwise only the owner can except/narrow that historical
-requirement. Current runs do not prove past compliance.
+package with the separate B09 historical-recording and I01 historical-sequence
+dispositions, and complete merge, Pages/served-byte readback and closure records.
+Recover contemporaneous evidence if available; otherwise only the owner can
+explicitly accept/narrow each historical obligation. Current runs do not prove
+past compliance. The corrected B09 row remains PARTLY despite the useful late
+retired-entry reconstruction.
 WebKit is not Safari. No visual-panel criterion belongs to this test-instrument
 order. A diagnostic viewing specification is supplied with the campaign.
+
+PR188's separately active launch-contract successor must also be reconciled before
+acceptance: this branch inherits cf69ab49, while a329a04c and its still-failing full
+Windows worktree lane were observed during final review. Preserve the 92-command
+union, current controls and exact ledger predicates in the later consolidation;
+reconcile the predecessor's 91-command expectations and source bindings, then
+qualify that exact consolidated subject. Earlier branch receipts do not transfer.
+
+
+### Current consolidation
+
+The later [platform integration](R0028-platform-integration.md) receives PR188
+through c4a18fa5 while preserving the 92-command union and prior evidence subjects.
+The helper uses separate strict historical/candidate profiles. PR189 runs only
+the authorized hosted six-controller job; the full Windows job is NOT RUN here.
+Use the integrated expectation table and canonical-byte runbook, then qualify
+and independently assess the actual merged source. The prior dependency paragraph
+records the 17d boundary; it is not a claim that this new consolidation was already
+qualified by those older receipts. B09 and I01 remain distinct owner/evidence duties.

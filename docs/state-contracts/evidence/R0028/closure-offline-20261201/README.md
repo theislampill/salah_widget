@@ -114,3 +114,54 @@ filtered aureole diagnostic passes all 22 negative cases while preserving all 22
 raw errors; no active ledger entry is added. Its complete local 89-case attempt
 timed out and remains failed. These are scoped repair observations; the successor
 still needs full qualification and independent assessment on its actual source.
+
+## Completed 17d implementation observations and remaining integration
+
+Exact implementation head `17daddcb2e90bbfaeca6c033e0c32940d42d52bd` completed
+hosted run `46715852255` with `PASS_WITH_DECLARED_FAILURES (10)`, exit 3: all
+92 commands exited, 87 PASS and five declared rows. Four executed failures and
+six declared nonexecutions remain distinct. The date and aureole commands pass
+10 and 89 cases respectively. The full artifact `15525098329` is bound by ZIP
+SHA-256 `c9735b2c12e34c210e8fee51c8a396e8e0e2701dd3316d567d53393c270d8cc9`
+and outer runner receipt
+`dbe31d2f4f353816d19611f45f5995cc2afeb4c5ea632666ad365aae7de6d360`.
+J1/J4/J5 pass; exact Windows six-controller run `46715852405` passes all 307
+cases, with 38 independently checked source-binding groups. Those Windows
+observations are a subset, not the full owner profile.
+
+The same implementation's local full invocation remains FAIL/1, with one PASS,
+one timeout/FAIL and 90 commands unlaunched. Receipt SHA-256 is
+`3f4b0f796e25e80cee9f88c1803b9549754c665310da168f186ca524b3025183`.
+Its zero OS-temp additions and one unattributed removal cover only that prefix;
+G-17 remains PARTLY. No subsequent receipt overwrites this failed observation.
+
+Final independent reconciliation corrects B09 to PARTLY: R28-R11–R28-R14 were
+added late, so present traceability does not prove the original required ledger
+recording. The owner sheet and FINAL template separately name B09 and I01
+historical dispositions; no waiver is adopted.
+
+PR188 meanwhile advanced beyond inherited cf69ab49 to a329a04c. Its 91-command
+full Windows worktree receipt is FAIL/1 with nine failed rows, and its active
+launch/checkout work is not in this branch. Consolidation must preserve the
+92-command union and receive its own exact-source review and complete host
+receipts. The 17d observations above stay implementation evidence, not automatic
+qualification of later documentation or integration subjects.
+
+
+## Integration with the current Windows source
+
+The later source integration receives PR188 c4a18fa5, preserving the complete
+prepared-launch mechanism and 92-command union. Its separate exact Windows
+profiles and PR189-only six-controller route passed the 79-case R002A instrument
+on Linux. The before control retained valid-92 refusal and coordinated-91 false
+admission; four comparator and four workflow mutations were killed. Portable
+control summary SHA-256:
+`77c6eaff5badfbc183f59a505140d52390b13336a0992ca787c7148ab9da6fae`.
+Those are focused controls, not the final successor population or a Windows run.
+
+The [platform integration record](../../../R0028-platform-integration.md) retains
+exact Git references for upstream evidence that is not newly copied under this
+thread's publication rule. Prior 16f/17d local and hosted outcomes remain under
+their original identities. New candidate receipts and the independent assessment
+must be retained separately. No policy, historical disposition or closure record
+is adopted by this evidence preparation.

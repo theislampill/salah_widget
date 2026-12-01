@@ -87,6 +87,39 @@ class NodeFixture(unittest.TestCase):
 
 
 class NodeRuntimeRunnerTests(NodeFixture):
+    def test_replaced_runtime_code_refuses_descendant_before_it_starts(self):
+        # Rename preserves the old directory identity on both hosts; replacing
+        # it with byte-identical helpers must not authorize a new handoff.
+        for mode in ('spawn', 'spawnSync', 'worker'):
+            with self.subTest(mode=mode):
+                source = """const fs=require('node:fs'),path=require('node:path');
+const cp=require('node:child_process'),{Worker}=require('node:worker_threads');
+const code=path.dirname(process.env.SALAH_EVIDENCE_NODE_PRELOAD);
+fs.renameSync(code,code+'-prepared');fs.cpSync(code+'-prepared',code,{recursive:true});
+const marker=path.join(__dirname,'descendant-started');
+const program='require("node:fs").writeFileSync('+JSON.stringify(marker)+',"started")';
+let refused=false;
+try {
+ MODE
+} catch(error) {refused=error.code==='R0028_LAUNCH_PREPARATION';}
+console.log('PASS alpha');
+fs.writeFileSync(path.join(__dirname,'launch-observation.json'),JSON.stringify({refused}));
+""".replace('MODE', {
+                    'spawn': "cp.spawn(process.execPath,['-e',program]);",
+                    'spawnSync': "cp.spawnSync(process.execPath,['-e',program]);",
+                    'worker': "new Worker(program,{eval:true});",
+                }[mode])
+                result, row = self.command(source, debug_runtime=True)
+                fixture = self.root / str(self.serial)
+                self.assertFalse((fixture / 'descendant-started').exists(), row)
+                self.assertEqual(json.loads((fixture / 'launch-observation.json').read_text()),
+                                 {'refused': True})
+                self.assertEqual(row['exitCode'], 0, row)
+                self.assertEqual(result['verdict'], 'INCOMPLETE', row)
+                self.assertEqual(row['ledger']['expectedFail'], [], row)
+                self.assertTrue(any(item['code'] == 'runtime-launch-preparation'
+                                    for item in row['output']['evidence']['issues']), row)
+
     def test_nested_debug_preserves_json_protocol_verdicts(self):
         reports = (
             ('json-cases', "console.log(JSON.stringify({allPassed:true,cases:[{case:'alpha',passed:true}]}));"),

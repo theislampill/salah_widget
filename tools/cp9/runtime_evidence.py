@@ -12,6 +12,7 @@ import os
 import re
 import shutil
 import signal
+import stat
 import subprocess
 import sys
 import uuid
@@ -31,6 +32,9 @@ RUNTIME_EVENTS = frozenset({
     'evaluation-open', 'evaluation-consumed', 'child-launch', 'child-end', 'child-terminate',
 })
 TEMPORARY_ROOT_SCHEMA = 'salah-regression-temporary-root/1'
+LAUNCH_PREPARATION_SCHEMA = 'salah-launch-preparation/1'
+SCIENTIFIC_RESERVATION_SCHEMA = 'salah-scientific-reservation/1'
+SCIENTIFIC_RESERVATION_FILE = '.r0028-scientific-reservation.json'
 
 
 def sha256(data):
@@ -96,6 +100,276 @@ def temporary_root(out, environment):
     return anchor, binding['token']
 
 
+def reserve_scientific_output(out, environment):
+    try:
+        return _reserve_scientific_output(out, environment)
+    except (OSError, ValueError) as error:
+        _record_preparation_error(error, environment, extra_paths=[('scientificResultsDirectory', out)])
+        raise
+
+
+def _reserve_scientific_output(out, environment):
+    """Prepare a fresh result directory without granting ownership of old data.
+
+    An existing selected directory is retained for the scientific adjudicator's
+    stale-evidence controls. It receives no reservation token and cannot be
+    claimed by the producer. No inherited reservation is transferable.
+    """
+    directory = Path(out).resolve()
+    environment['SALAH_SCIENTIFIC_RESULTS_DIR'] = str(directory)
+    environment.pop('SALAH_SCIENTIFIC_RESULTS_TOKEN', None)
+    if directory.exists():
+        return
+    anchor = environment.get('SALAH_REGRESSION_TEMP_ROOT')
+    if anchor:
+        root = Path(anchor).resolve()
+        binding = _temporary_binding(root)
+        if not binding or binding['token'] != environment.get('SALAH_REGRESSION_TEMP_TOKEN'):
+            raise ValueError('fresh scientific output requires the current temporary owner binding')
+        if not directory.is_relative_to(root.parent):
+            raise ValueError('fresh scientific output is outside the original receipt: ' + str(directory))
+    try:
+        directory.mkdir(parents=True, exist_ok=False)
+    except FileExistsError:
+        return
+    token = uuid.uuid4().hex
+    reservation = {'schema': SCIENTIFIC_RESERVATION_SCHEMA, 'directory': str(directory),
+                   'invocation': environment.get('NATIVE_REGRESSION_INVOCATION'), 'token': token}
+    with (directory / SCIENTIFIC_RESERVATION_FILE).open('x', encoding='utf-8') as stream:
+        json.dump(reservation, stream, sort_keys=True)
+        stream.write('\n')
+    environment['SALAH_SCIENTIFIC_RESULTS_TOKEN'] = token
+
+
+def claim_scientific_output(out, environment):
+    """Consume one current parent reservation, or create a standalone output."""
+    directory = Path(out).resolve()
+    selected = environment.get('SALAH_SCIENTIFIC_RESULTS_DIR')
+    token = environment.get('SALAH_SCIENTIFIC_RESULTS_TOKEN')
+    if selected == str(directory) and token:
+        marker = directory / SCIENTIFIC_RESERVATION_FILE
+        expected = {'schema': SCIENTIFIC_RESERVATION_SCHEMA, 'directory': str(directory),
+                    'invocation': environment.get('NATIVE_REGRESSION_INVOCATION'), 'token': token}
+        if (strict_json(marker.read_text(encoding='utf-8')) != expected
+                or {path.name for path in directory.iterdir()} != {marker.name}):
+            raise ValueError('scientific output reservation is stale, mismatched, or contaminated')
+        # The exclusive claim file prevents two producers from consuming the
+        # same reservation. Recheck after acquiring it, and close handles before
+        # unlinking so the protocol also works with Windows delete semantics.
+        claim = directory / '.r0028-scientific-claim'
+        with claim.open('x', encoding='utf-8') as stream:
+            stream.write(token)
+        try:
+            if (strict_json(marker.read_text(encoding='utf-8')) != expected
+                    or {path.name for path in directory.iterdir()} != {marker.name, claim.name}):
+                raise ValueError('scientific output reservation changed or was contaminated during claim')
+            marker.unlink()
+        finally:
+            claim.unlink()
+    else:
+        # A prior directory, including an empty one, is never made current by
+        # an environment path alone. A different genuinely fresh target remains
+        # usable by the current-evidence/stale-selection adversarial control.
+        directory.mkdir(parents=True, exist_ok=False)
+    environment['SALAH_SCIENTIFIC_RESULTS_DIR'] = str(directory)
+    environment.pop('SALAH_SCIENTIFIC_RESULTS_TOKEN', None)
+
+
+class LaunchPreparationError(OSError):
+    """A failed precondition, before any child process creation was attempted."""
+
+    def __init__(self, preparation):
+        self.launchPreparation = preparation
+        detail = '; '.join(item['message'] for item in preparation['errors'])
+        super().__init__('launch preparation refused: ' + detail)
+
+
+def _record_preparation_error(error, environment, *, cwd=None, extra_paths=()):
+    if not hasattr(error, 'launchPreparation'):
+        selected = [('workingDirectory', cwd),
+                    ('temporaryRoot', environment.get('SALAH_REGRESSION_TEMP_ROOT')),
+                    ('temporaryDirectory', environment.get('TMP')), *extra_paths]
+        error.launchPreparation = {
+            'schema': LAUNCH_PREPARATION_SCHEMA, 'status': 'refused', 'childAttempted': False,
+            'paths': [{'role': role, 'path': str(Path(path).absolute()), 'expectedState': 'directory',
+                       **_path_state(path)} for role, path in selected if path is not None],
+            'errors': [{'code': 'preparation-failed', 'message': str(error),
+                        'type': type(error).__name__, 'errno': getattr(error, 'errno', None),
+                        'winerror': getattr(error, 'winerror', None)}]}
+    debug_environment = dict(environment)
+    if debug_environment.get('SALAH_REGRESSION_DEBUG_RUNTIME') == '1':
+        debug_environment['SALAH_EVIDENCE_DEBUG'] = '1'
+    runtime_debug('preparation-error', debug_environment, cwd=cwd,
+                  launchPreparation=error.launchPreparation)
+
+
+def _path_state(path):
+    try:
+        observed = Path(path).lstat()
+    except FileNotFoundError:
+        return {'existsAtLaunch': False, 'observedType': 'missing', 'observedIdentity': None}
+    except OSError as error:
+        return {'existsAtLaunch': False, 'observedType': 'unavailable', 'observedIdentity': None,
+                'observationError': {'type': type(error).__name__, 'errno': error.errno,
+                                     'winerror': getattr(error, 'winerror', None), 'message': str(error)}}
+    kind = ('directory' if stat.S_ISDIR(observed.st_mode) else 'file' if stat.S_ISREG(observed.st_mode)
+            else 'link' if stat.S_ISLNK(observed.st_mode) else 'other')
+    # Directory timestamps change when legitimate children are added. Device
+    # and inode/file-index identify the prepared object without that false alarm.
+    return {'existsAtLaunch': True, 'observedType': kind,
+            'observedIdentity': {'device': observed.st_dev, 'inode': observed.st_ino}}
+
+
+def prepare_launch_paths(environment, *, cwd=None, descriptor=None):
+    """Snapshot explicit launch roles; final verification never recreates them."""
+    roles = []
+    bindings = {}
+
+    def add(role, path, expected='directory', digest=None):
+        if path is None:
+            return
+        path = str(Path(path).absolute())
+        observed = _path_state(path)
+        roles.append({'role': role, 'path': path, 'expectedState': expected,
+                      'preparedIdentity': observed['observedIdentity'],
+                      **({'sha256': digest} if digest is not None else {})})
+
+    add('workingDirectory', cwd)
+    for key, role in (('SALAH_REGRESSION_TEMP_ROOT', 'temporaryRoot'),
+                      ('TMP', 'temporaryDirectory'), ('TEMP', 'temporaryDirectory:TEMP'),
+                      ('TMPDIR', 'temporaryDirectory:TMPDIR'),
+                      ('SALAH_SCIENTIFIC_RESULTS_DIR', 'scientificResultsDirectory')):
+        value = environment.get(key)
+        if value:
+            bindings[key] = value
+            add(role, value)
+    anchor = environment.get('SALAH_REGRESSION_TEMP_ROOT')
+    if anchor:
+        marker = Path(anchor) / '.owner.json'
+        try:
+            marker_digest = sha256(marker.read_bytes())
+        except OSError:
+            marker_digest = None
+        add('temporaryOwner', marker, 'file', marker_digest)
+    if environment.get('SALAH_SCIENTIFIC_RESULTS_TOKEN'):
+        marker = Path(environment['SALAH_SCIENTIFIC_RESULTS_DIR']) / SCIENTIFIC_RESERVATION_FILE
+        try:
+            marker_digest = sha256(marker.read_bytes())
+        except OSError:
+            marker_digest = None
+        add('scientificReservation', marker, 'file', marker_digest)
+    if descriptor is not None:
+        add('runtimeChannel', descriptor['directory'])
+        add('runtimeEvents', descriptor['eventsDirectory'])
+        add('runtimeCode', Path(descriptor['directory']) / 'code')
+        add('runtimeDiagnostics', descriptor.get('debugDirectory'))
+        for number, helper in enumerate(descriptor['helpers']):
+            add('runtimeHelper:' + str(number), helper['path'], 'file', helper['sha256'])
+        for key in ('SALAH_EVIDENCE_DIR', 'SALAH_EVIDENCE_NODE_PRELOAD',
+                    'SALAH_EVIDENCE_NODE_REPORTER', 'SALAH_EVIDENCE_DEBUG_DIR'):
+            if environment.get(key):
+                bindings[key] = environment[key]
+    preparation = {'schema': LAUNCH_PREPARATION_SCHEMA, 'paths': roles,
+                   'environmentBindings': bindings}
+    environment['SALAH_EVIDENCE_LAUNCH_PREPARATION'] = json.dumps(preparation, ensure_ascii=True)
+    # Preparation errors get the same typed record as later deletion/substitution.
+    return validate_launch_paths(environment, cwd=cwd)
+
+
+def validate_launch_paths(environment, *, cwd=None):
+    """Check the prepared filesystem objects immediately before Popen."""
+    encoded = environment.get('SALAH_EVIDENCE_LAUNCH_PREPARATION')
+    if not encoded:
+        return prepare_launch_paths(environment, cwd=cwd)
+    try:
+        prepared = strict_json(encoded)
+        if prepared.get('schema') != LAUNCH_PREPARATION_SCHEMA:
+            raise ValueError('unsupported launch preparation schema')
+        paths = prepared['paths']
+        bindings = prepared['environmentBindings']
+        if (not isinstance(paths, list) or not isinstance(bindings, dict)
+                or not all(isinstance(key, str) and isinstance(value, str) for key, value in bindings.items())
+                or not all(isinstance(item, dict) and isinstance(item.get('role'), str)
+                           and isinstance(item.get('path'), str)
+                           and item.get('expectedState') in ('directory', 'file')
+                           and (item.get('preparedIdentity') is None
+                                or isinstance(item.get('preparedIdentity'), dict)) for item in paths)):
+            raise ValueError('malformed launch preparation')
+    except (ValueError, TypeError, KeyError, AttributeError) as error:
+        raise LaunchPreparationError({'schema': LAUNCH_PREPARATION_SCHEMA, 'status': 'refused',
+                                      'childAttempted': False, 'paths': [], 'errors': [
+                                          {'code': 'invalid-preparation', 'message': str(error)}]}) from error
+    errors, observed_paths = [], []
+
+    def refuse(code, message, role=None, path=None):
+        errors.append({'code': code, 'message': message,
+                       **({'role': role, 'path': path} if role is not None else {})})
+
+    if cwd is not None:
+        current_cwd = str(Path(cwd).absolute())
+        selected = next((item for item in paths if item['role'] == 'workingDirectory'), None)
+        if selected is None:
+            # Compatibility for direct callers of prepare_runtime without cwd;
+            # orchestration owners bind cwd at preparation, before their seam.
+            state = _path_state(current_cwd)
+            paths = [*paths, {'role': 'workingDirectory', 'path': current_cwd,
+                             'expectedState': 'directory', 'preparedIdentity': state['observedIdentity']}]
+        elif selected['path'] != current_cwd:
+            refuse('working-directory-changed', 'working directory differs from its prepared path',
+                   'workingDirectory', current_cwd)
+    for item in paths:
+        current = dict(item, **_path_state(item['path']))
+        current['identityMatches'] = (current['observedIdentity'] is not None
+                                      and current['observedIdentity'] == item['preparedIdentity'])
+        observed_paths.append(current)
+        if not current['existsAtLaunch']:
+            refuse('missing-path', item['role'] + ' is unavailable: ' + item['path'], item['role'], item['path'])
+        elif current['observedType'] != item['expectedState']:
+            refuse('wrong-path-type', item['role'] + ' is not a ' + item['expectedState'] + ': ' + item['path'],
+                   item['role'], item['path'])
+        elif not current['identityMatches']:
+            refuse('path-identity-changed', item['role'] + ' was replaced after preparation: ' + item['path'],
+                   item['role'], item['path'])
+        elif 'sha256' in item:
+            try:
+                current['observedSha256'] = sha256(Path(item['path']).read_bytes())
+            except OSError:
+                current['observedSha256'] = None
+            if current['observedSha256'] != item['sha256']:
+                refuse('bound-file-changed', item['role'] + ' differs from prepared bytes: ' + item['path'],
+                       item['role'], item['path'])
+    for key, value in bindings.items():
+        if environment.get(key) != value:
+            refuse('environment-path-changed', key + ' differs from its prepared path')
+    anchor = environment.get('SALAH_REGRESSION_TEMP_ROOT')
+    if anchor:
+        root = Path(anchor).resolve()
+        binding = _temporary_binding(root)
+        if not binding or binding['token'] != environment.get('SALAH_REGRESSION_TEMP_TOKEN'):
+            refuse('temporary-owner-mismatch', 'temporary root owner binding is missing or changed',
+                   'temporaryRoot', str(root))
+        for key in ('TMP', 'TEMP', 'TMPDIR'):
+            if environment.get(key) and not Path(environment[key]).resolve().is_relative_to(root):
+                refuse('temporary-containment', key + ' is outside the owned temporary root', key, environment[key])
+    if any(item['role'] == 'scientificReservation' for item in paths):
+        selected = environment.get('SALAH_SCIENTIFIC_RESULTS_DIR')
+        token = environment.get('SALAH_SCIENTIFIC_RESULTS_TOKEN')
+        try:
+            reservation = strict_json((Path(selected) / SCIENTIFIC_RESERVATION_FILE).read_text(encoding='utf-8'))
+        except (OSError, ValueError, TypeError):
+            reservation = None
+        expected = {'schema': SCIENTIFIC_RESERVATION_SCHEMA, 'directory': selected,
+                    'invocation': environment.get('NATIVE_REGRESSION_INVOCATION'), 'token': token}
+        if not token or reservation != expected:
+            refuse('scientific-reservation-mismatch', 'scientific output reservation no longer matches this launch',
+                   'scientificReservation', selected)
+    result = {'schema': LAUNCH_PREPARATION_SCHEMA, 'status': 'refused' if errors else 'verified',
+              'childAttempted': False, 'paths': observed_paths, 'errors': errors}
+    if errors:
+        raise LaunchPreparationError(result)
+    return result
+
+
 def runtime_kind(argv):
     if not argv:
         return None
@@ -137,7 +411,13 @@ def runtime_debug(phase, environment, *, cwd=None, output=None, **facts):
               'diagnosticsDirectory': environment.get('SALAH_EVIDENCE_DEBUG_DIR'),
               'environmentKeys': sorted(environment),
               'workingDirectory': str(cwd) if cwd is not None else None,
-              'workingDirectoryLength': len(str(cwd)) if cwd is not None else None, **facts}
+              'workingDirectoryLength': len(str(cwd)) if cwd is not None else None,
+              'temporaryRoot': environment.get('SALAH_REGRESSION_TEMP_ROOT'),
+              'temporaryDirectory': environment.get('TMP'),
+              'temporaryRootExistsAtLaunch': (Path(environment['SALAH_REGRESSION_TEMP_ROOT']).is_dir()
+                                               if environment.get('SALAH_REGRESSION_TEMP_ROOT') else None),
+              'temporaryDirectoryExistsAtLaunch': (Path(environment['TMP']).is_dir()
+                                                    if environment.get('TMP') else None), **facts}
     text = '[r0028-runtime] ' + json.dumps(record, ensure_ascii=True, sort_keys=True) + '\n'
     stream = output if output is not None else sys.stderr
     try:
@@ -211,27 +491,49 @@ def _terminate_process_tree(child):
 
 def run_process(argv, *, cwd, env, stdout, stderr=subprocess.STDOUT, timeout, debug_stream=None):
     """Run one owned process and terminate its descendants on timeout/cancel."""
-    runtime_debug('launch', env, cwd=cwd, output=debug_stream, executable=str(argv[0]))
+    try:
+        preparation = validate_launch_paths(env, cwd=cwd)
+    except LaunchPreparationError as error:
+        runtime_debug('launch-preparation-refused', env, cwd=cwd, output=debug_stream,
+                      launchPreparation=error.launchPreparation)
+        raise
+    runtime_debug('launch', env, cwd=cwd, output=debug_stream, executable=str(argv[0]),
+                  launchPreparation=preparation)
+    preparation['childAttempted'] = True
     try:
         child = subprocess.Popen(argv, cwd=cwd, env=env, stdout=stdout, stderr=stderr,
                                  start_new_session=os.name == 'posix')
-    except OSError as error:
+    except (OSError, ValueError) as error:
+        error.launchPreparation = preparation
         runtime_debug('launch-error', env, cwd=cwd, output=debug_stream,
-                      errorType=type(error).__name__, errno=error.errno,
+                      errorType=type(error).__name__, errno=getattr(error, 'errno', None),
                       winerror=getattr(error, 'winerror', None), message=str(error))
         raise
     try:
         code = child.wait(timeout=timeout)
     except (subprocess.TimeoutExpired, KeyboardInterrupt) as error:
+        error.launchPreparation = preparation
         error.termination = _terminate_process_tree(child)
         runtime_debug('terminated', env, cwd=cwd, output=debug_stream, termination=error.termination)
         raise
     runtime_debug('exit', env, cwd=cwd, output=debug_stream, returnCode=code, pid=child.pid)
-    return subprocess.CompletedProcess(argv, code)
+    result = subprocess.CompletedProcess(argv, code)
+    result.launchPreparation = preparation
+    return result
 
 
 def prepare_runtime(argv, directory, environment, *, token=None, bound_inputs=None,
-                    node_test_reporter=False):
+                    node_test_reporter=False, cwd=None):
+    try:
+        return _prepare_runtime(argv, directory, environment, token=token, bound_inputs=bound_inputs,
+                                node_test_reporter=node_test_reporter, cwd=cwd)
+    except (OSError, ValueError) as error:
+        _record_preparation_error(error, environment, cwd=cwd, extra_paths=[('runtimeChannel', directory)])
+        raise
+
+
+def _prepare_runtime(argv, directory, environment, *, token=None, bound_inputs=None,
+                     node_test_reporter=False, cwd=None):
     """Return (actual argv, environment, private channel descriptor)."""
     runtime = runtime_kind(argv)
     if node_test_reporter and runtime != 'node':
@@ -249,6 +551,7 @@ def prepare_runtime(argv, directory, environment, *, token=None, bound_inputs=No
         if key.startswith('SALAH_EVIDENCE_'):
             del env[key]
     if runtime is None:
+        prepare_launch_paths(env, cwd=cwd)
         return list(argv), env, None
     directory = Path(directory).resolve()
     directory.mkdir(parents=True, exist_ok=False, mode=0o700)
@@ -301,6 +604,7 @@ def prepare_runtime(argv, directory, environment, *, token=None, bound_inputs=No
         env['SALAH_EVIDENCE_CHANNEL'] = json.dumps(
             {key: value for key, value in descriptor.items() if key != 'boundInputs'},
             ensure_ascii=True)
+    prepare_launch_paths(env, cwd=cwd, descriptor=descriptor)
     return actual, env, descriptor
 
 
@@ -480,6 +784,9 @@ def _validate_runtime(descriptor, execution, streams, errors, *, boundary=None):
             continue
         if end['seq'] <= launch['seq']:
             errors.append(issue('runtime-child-order', 'child completion precedes launch'))
+        if end['data'].get('errorCode') == 'R0028_LAUNCH_PREPARATION':
+            errors.append(issue('runtime-launch-preparation',
+                                end['data'].get('error') or 'prepared runtime path refused a descendant launch'))
         terminate = terminations.get(key)
         if terminate is not None and not launch['seq'] < terminate['seq'] < end['seq']:
             errors.append(issue('runtime-termination-order', 'worker termination is outside its active lifetime'))

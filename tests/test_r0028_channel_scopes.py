@@ -281,6 +281,12 @@ sibling.once('message',()=>{
                 process, request = self.active_parent()
                 captured = self.capture_scope(request)
                 self.assertTrue(captured['complete'], captured['issues'])
+                # Preserve the scope captured beside a live sibling, then let
+                # the parent's final child launch finish before corrupting
+                # retained bytes. Helper tampering must reach re-verification.
+                outer = self.finish_parent(process, request['descriptor'])
+                self.assertTrue(outer['complete'], outer['issues'])
+                self.assertIsNone(runtime.verify_runtime_bytes(captured))
                 parent = Path(captured['parentPrefix']['path'])
                 child = Path(captured['eventsDirectory']) / (captured['rootStream'] + '.jsonl')
                 if variant == 'prefix-truncated':
@@ -298,7 +304,6 @@ sibling.once('message',()=>{
                     helper = Path(captured['helpers'][0]['path'])
                     helper.write_bytes(helper.read_bytes() + b'\n// altered after capture\n')
                 self.assertIsNotNone(runtime.verify_runtime_bytes(captured), variant)
-                self.finish_parent(process, request['descriptor'])
 
     def test_new_descendant_or_duplicate_child_refuses_retained_scope(self):
         for duplicate_root in (False, True):

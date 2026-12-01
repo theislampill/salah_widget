@@ -13,6 +13,14 @@ already decided and are not reopened.
 
 ## Later decisions and receipts, not new implementation questions
 
+**B09 historical ledger recording.** R28-R11–R28-R14 recover present traceability
+but were added after the original predicate changes. **Options:** recover a
+contemporaneous qualifying ledger record; or expressly accept/narrow the historical
+recording duty while retaining that lateness. **Recommendation:** recover the
+record if available; otherwise accept only the explicitly bounded present scope.
+B09 stays PARTLY without either outcome. The FINAL draft requires
+`{{B09_HISTORICAL_RECORDING_DISPOSITION}}`; no present test proves past recording.
+
 **I01 historical scope at final acceptance.** Retained R002D product commit
 `ee2f9d129d3d5debd12abeefaaca071fd01b6100` predates the available R0028 repair
 commits and its base lacks the R0028 population manifest and ledger. Actual private start order is

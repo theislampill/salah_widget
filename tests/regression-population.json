@@ -174,8 +174,7 @@
     "node",
     "--test-reporter=tap",
     "tests/r0009-date-mutations.cjs",
-    "index.html",
-    "{receipt}/tmp/r0009-date-mutations"
+    "index.html"
    ],
    "protocol": "auto",
    "covers": [
@@ -183,6 +182,12 @@
    ],
    "inputs": [
     "tests/r0009-date-mutations.cjs",
+    "tests/r0009-date-selection.cjs",
+    "tests/r0019-date-disclosure.cjs",
+    "tests/r0009-calendar-harness.cjs",
+    "tests/r0001-browser-fixture.cjs",
+    "tests/native-inline-runtime.cjs",
+    "tests/native-script-contract.js",
     "index.html",
     "config.js"
    ]
@@ -244,7 +249,7 @@
     "node",
     "tests/r0036-mutations.cjs",
     "--work",
-    "{receipt}/tmp/r0036-mutations"
+    "{temporary}"
    ],
    "protocol": "auto",
    "covers": [
@@ -437,7 +442,7 @@
    "argv": [
     "node",
     "tests/r0025-mutations.cjs",
-    "--output-dir={receipt}/tmp/r0025-mutations/out"
+    "--output-dir={temporary}"
    ],
    "protocol": "case-lines",
    "covers": [
@@ -1378,7 +1383,14 @@
     "tools/qualification/delivery_identity.py",
     "tools/pages_payload.py",
     ".github/workflows/qualification.yml",
-    ".github/workflows/delivery-identity.yml"
+    ".github/workflows/delivery-identity.yml",
+    ".github/workflows/r0028-windows-controllers.yml",
+    "tools/cp9/windows_qualification.py",
+    "tools/cp9/run_native_regressions.py",
+    "tools/cp9/runtime_evidence.py",
+    "tests/regression-population.json",
+    "tests/expected-failures.json",
+    "docs/state-contracts/R0028-windows-integrated-expected.json"
    ],
    "env": {
     "PYTHONUTF8": "1"
@@ -1810,18 +1822,6 @@
    "reason": "imported harness/fixture module, not an instrument"
   },
   {
-   "path": "tests/native-inline-runtime.cjs",
-   "reason": "imported native-script admission module"
-  },
-  {
-   "path": "tests/native-script-contract.js",
-   "reason": "imported native-script source contract module"
-  },
-  {
-   "path": "tests/r0001-browser-fixture.cjs",
-   "reason": "imported harness/fixture module, not an instrument"
-  },
-  {
    "path": "tests/r0002-harness.cjs",
    "reason": "imported harness/fixture module, not an instrument"
   },
@@ -1839,10 +1839,6 @@
   },
   {
    "path": "tests/r0009-browser-fixture.cjs",
-   "reason": "imported harness/fixture module, not an instrument"
-  },
-  {
-   "path": "tests/r0009-calendar-harness.cjs",
    "reason": "imported harness/fixture module, not an instrument"
   },
   {
