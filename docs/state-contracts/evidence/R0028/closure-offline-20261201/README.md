@@ -95,3 +95,22 @@ inputs rejected during setup and the exact restored references admitted, includi
 their packed and unpacked hashes. Their explicit registration adds no command,
 case, expectation or product change. The SIGKILL cause remains unproved, and the
 additional OS-temp entries grant no G-17 credit.
+
+## Completed 16f integration gate and bounded repairs
+
+Exact-main run `46593544936`, artifact `15460988806`, was recovered as a retained
+pre-change baseline: all 88 commands exited, with the actual verdict
+`PASS_WITH_DECLARED_FAILURES (10)` (four executed failures and six declared
+nonexecutions). Reusing that observation does not rename the unsuccessful local
+attempts or prove G-17.
+
+The later exact `16f02d5f` hosted run `46706544383` completed all 92 commands and
+returned **FAIL**: 85 PASS, five PASS_WITH_DECLARED_FAILURES and two unexpected
+FAIL. [hosted-integration-repair.json](hosted-integration-repair.json) retains the
+artifact/receipt bindings, the date CLI parent-ownership repair, the aureole's 22
+exact negative-fixture contracts, before/after observations and three seeded
+ownership defects. The date command passes 10/10 after the repair. The explicitly
+filtered aureole diagnostic passes all 22 negative cases while preserving all 22
+raw errors; no active ledger entry is added. Its complete local 89-case attempt
+timed out and remains failed. These are scoped repair observations; the successor
+still needs full qualification and independent assessment on its actual source.
