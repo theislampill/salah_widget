@@ -662,17 +662,23 @@ def extended_result(format_name, cases, complete, reason, exclusions=()):
     return result
 
 
-def _unittest_identity(line):
+def _unittest_identity(line, continuation='', *, detail=False):
     """Decode the shared verbose identity form, independently of method prefix.
 
     TestCase, FunctionTestCase, DocTestCase and fixture holders all print a label
     followed by a parenthesized context. The optional suffix belongs to a
     subtest; descriptions and test diagnostics are separate stream material.
     """
-    match = re.match(r'^([ \t]*)([^\s()]+ \([^\r\n()]+\))(.*)$', line)
+    match = re.match(r'^[ \t]*([^\s()]+) \(([^\s()]*)\)(.*)$', line)
     if not match:
         return None
-    base, rest = match[2], match[3]
+    label, context, rest = match.groups()
+    # CPython emits identifiers, including dotted class/module paths and local
+    # classes. FunctionTestCase can also display a lambda's __name__.
+    if not all(part.isidentifier() or part in ('<locals>', '<lambda>')
+               for name in (label, context) if name for part in name.split('.')):
+        return None
+    base = f'{label} ({context})'
     tail, suffix = None, ''
     if rest.startswith(' ... '):
         tail = rest[5:]
@@ -684,8 +690,13 @@ def _unittest_identity(line):
             suffix, tail = rest, None
     elif rest.strip():
         return None
-    label = base.split(' (', 1)[0]
     kind = 'fixture' if label in ('setUpClass', 'tearDownClass', 'setUpModule', 'tearDownModule') else 'case'
+    if not (kind == 'fixture' or '.' in label or context.endswith('.' + label)):
+        # Doctest prints the last component separately from the module path.
+        # A bare "label (context)" needs a reporter continuation to identify it.
+        description = 'Doctest: ' + '.'.join(filter(None, (context, label)))
+        if tail is None and not detail and continuation.partition(' ... ')[0] != description:
+            return None
     return {'name': base + suffix, 'base': base, 'parent': base if suffix else None,
             'kind': kind, 'tail': tail}
 
@@ -694,7 +705,7 @@ def _unittest_outcome(value):
     """An outcome is a reporter token, either inline or on its pending line."""
     if value is None:
         return None
-    match = re.fullmatch(r'(ok|FAIL|ERROR|expected failure|unexpected success|skipped (.*))[ \t]*', value)
+    match = re.fullmatch(r'''(ok|FAIL|ERROR|expected failure|unexpected success|skipped ('.*'|".*"))[ \t]*''', value)
     if not match:
         return None
     token = match[1].rstrip(' \t')
@@ -721,7 +732,7 @@ def _unittest_exception_message(lines):
                  and not re.fullmatch(r'[-=]{60,}', line)), '')
 
 
-def unittest_evidence(text):
+def classify_unittest_output(text, protocol):
     """Observe verbose unittest events before reconciling one terminal run.
 
     A diagnostic may interrupt a pending reporter line. Only an observed result
@@ -729,7 +740,7 @@ def unittest_evidence(text):
     after the footer; neither a method-name whitelist nor a prior OK can settle
     a later observation. Failure facts survive an incomplete transcript.
     """
-    lines = text.splitlines()
+    lines = text.split('\n')
     records, issues, events = [], [], []
     issue_keys = set()
 
@@ -785,7 +796,7 @@ def unittest_evidence(text):
             end += 1
         delimiter = next((position for position in range(index + 2, end)
                           if re.fullmatch(r'-{60,}', lines[position])), None)
-        identity = _unittest_identity(header[2])
+        identity = _unittest_identity(header[2], detail=True)
         if identity is None or identity['tail'] is not None:
             identity = {'name': header[2], 'base': header[2], 'parent': None, 'kind': 'case', 'tail': None}
             problem('unittest.unrecognised_failure_identity', 'integrity',
@@ -810,7 +821,7 @@ def unittest_evidence(text):
         owned.add(index)
         record = {key: identity[key] for key in ('name', 'base', 'parent', 'kind')}
         record.update(start=index, outcome=None, state=None, message='', detailed=False, children=[],
-                      descriptionPending=identity['tail'] is None)
+                      descriptionPending=identity['tail'] is None, diagnostics={})
         if identity['parent']:
             parent = active if active is not None and active['name'] == identity['parent'] else None
             if parent is None:
@@ -873,28 +884,25 @@ def unittest_evidence(text):
         if description:
             owned.add(index)
             events.append({'kind': 'description', 'line': index + 1, 'name': pending['name']})
-        identity = None if description else _unittest_identity(line)
+        next_line = lines[index + 1] if index + 1 < len(lines) else ''
+        identity = None if description else _unittest_identity(line, next_line)
         if identity is not None:
             record = observe(identity, index)
             outcome = _unittest_outcome(identity['tail'])
             if outcome:
                 settle(record, outcome, index)
+            elif identity['tail']:
+                record['diagnostics'][index] = identity['tail']
+                events.append({'kind': 'diagnostic', 'line': index + 1, 'name': record['name']})
             continue
-        # Optional descriptions and diagnostics can split the start/result line.
-        if pending is not None and (first_total is None or index < first_total):
-            owned.add(index)
         outcome = _unittest_outcome(line)
-        if outcome is None and ' ... ' in line:
+        if outcome is None and description and ' ... ' in line:
             outcome = _unittest_outcome(line.rsplit(' ... ', 1)[1])
         if outcome:
             settle(pending, outcome, index)
-        if line.startswith('Traceback (most recent call last):') and index not in owned:
-            end = index + 1
-            while end < len(lines) and end not in footer_lines and end not in covered and _unittest_identity(lines[end]) is None:
-                end += 1
-            message = _unittest_exception_message(lines[index:end]) or 'unattributed unittest process traceback'
-            problem('unittest.unattributed_traceback', 'failure', message)
-            events.append({'kind': 'failure', 'line': index + 1, 'message': message})
+        elif pending is not None and not description and (first_total is None or index < first_total) and line.strip():
+            pending['diagnostics'][index] = None  # Entire line, rather than the suffix of a start.
+            events.append({'kind': 'diagnostic', 'line': index + 1, 'name': pending['name']})
 
     # Attach a detail to one actual observation. Do not replace an earlier pass
     # or invent a start when the verbose observation was absent.
@@ -907,7 +915,7 @@ def unittest_evidence(text):
         else:
             record = {key: identity[key] for key in ('name', 'base', 'parent', 'kind')}
             record.update(start=None, outcome=expected, state='pass' if token == 'UNEXPECTED SUCCESS' else 'fail',
-                          message='', detailed=False, children=[])
+                          message='', detailed=False, children=[], diagnostics={})
             records.append(record)
             problem('unittest.failure_without_observation', 'integrity',
                     'unittest failure detail has no matching terminal observation: ' + identity['name'])
@@ -915,12 +923,20 @@ def unittest_evidence(text):
         if token == 'UNEXPECTED SUCCESS':
             problem('unittest.unexpected_success', 'failure', 'unittest reports unexpected success for ' + record['name'])
 
-    cases = []
+    cases, residual_fragments = [], {}
     roots = [record for record in records if record['start'] is not None and record['parent'] is None
              and record['kind'] == 'case']
     for record in records:
+        settled_by_children = record['children'] and all(child['state'] in ('fail', 'not-executed') for child in record['children'])
+        if record['outcome'] is not None or settled_by_children:
+            owned.update(record['diagnostics'])
+        else:
+            # An unfinished start cannot claim a traceback. A start and an
+            # unowned traceback header can share one physical line.
+            residual_fragments.update({index + 1: fragment for index, fragment in record['diagnostics'].items()
+                                       if fragment is not None})
         if record['state'] is None:
-            if record['children'] and all(child['state'] in ('fail', 'not-executed') for child in record['children']):
+            if settled_by_children:
                 continue  # Child observations resolve the parent; they own the leaf outcomes.
             record.update(state='incomplete', message='unittest observation started without a terminal outcome')
             problem('unittest.unfinished_observation', 'incomplete', record['name'] + ': ' + record['message'])
@@ -954,8 +970,20 @@ def unittest_evidence(text):
               'notExecutedCases': sum(case['state'] == 'not-executed' for case in cases),
               'incompleteCases': sum(case['state'] == 'incomplete' for case in cases),
               'cancelledCases': sum(case['state'] == 'cancelled' for case in cases), **observed}
-    return {'cases': cases, 'complete': not issues, 'issues': issues, 'counts': counts,
-            'events': sorted(events, key=lambda event: event['line']), 'ownedLines': sorted(index + 1 for index in owned)}
+    output = extended_result(protocol, cases, not issues,
+                             'complete unittest terminal' if not issues else 'unittest completion not proved')
+    if protocol == 'unittest' and not issues:
+        output['counts'] = {'tests': counts['tests']}
+    output['ownedLines'] = [index + 1 for index in owned]
+    output['residualFragments'] = residual_fragments
+    output = conserve_output(text, output, issues)
+    output['evidence'].update(events=sorted(events, key=lambda event: event['line']), summary=counts)
+    return output
+
+
+def unittest_evidence(text):
+    evidence = classify_unittest_output(text, 'unittest-cases')['evidence']
+    return dict(evidence, counts=evidence['summary'])
 
 
 def unittest_cases(text):
@@ -1125,27 +1153,43 @@ def extract_cases(text, output, *, exact_tap_names=True):
         return output['cases']
     cases = []
     if output['format'] == 'tap':
-        suites = []
-        lines = list(re.finditer(r'^( *)(ok|not ok) (\d+)(?: - )?([^\n]*)$', text, re.M))
-        for index, match in enumerate(lines):
-            end = lines[index + 1].start() if index + 1 < len(lines) else len(text)
-            block = text[match.end():end]
+        suites, owned = [], []
+        lines = text.split('\n')
+        record = re.compile(r'^( *)(ok|not ok) (\d+)(?: - )?([^\n]*)$')
+        records = [(index, match) for index, line in enumerate(lines) if (match := record.fullmatch(line))]
+        for index, (start, match) in enumerate(records):
+            end = records[index + 1][0] if index + 1 < len(records) else len(lines)
+            block = ''
+            if start + 1 < end and lines[start + 1] == match[1] + '  ---':
+                marker = match[1] + '  ...'
+                stop = next((line for line in range(start + 2, end) if lines[line] == marker), None)
+                if stop is not None:
+                    block = '\n'.join(lines[start + 2:stop])
+                    owned.extend(range(start + 2, stop + 2))  # Receipt line numbers are one-based.
+            field = re.search(r'^' + match[1] + r"  failureType: ['\"]([^'\"]+)['\"]$", block, re.M)
+            failure_type = field[1] if field else None
             suite = re.search(r'^' + match[1] + r"  type: ['\"]suite['\"]$", block, re.M)
             if suite:
-                failure_type = re.search(r'^' + match[1] + r"  failureType: ['\"]([^'\"]+)['\"]$", block, re.M)
                 previous = index - 1
                 children = []
-                while previous >= 0 and len(lines[previous][1]) > len(match[1]):
-                    children.append(lines[previous])
+                while previous >= 0 and len(records[previous][1][1]) > len(match[1]):
+                    children.append(records[previous][1])
                     previous -= 1
-                derived = bool(failure_type and failure_type[1] == 'subtestsFailed'
-                               and any(child[2] == 'not ok' for child in children))
+                derived = failure_type == 'subtestsFailed' and any(child[2] == 'not ok' for child in children)
                 suites.append({'name': match[4], 'state': 'pass' if match[2] == 'ok' else 'fail',
-                               'failureType': failure_type[1] if failure_type else None, 'derivedFromChildren': derived})
+                               'failureType': failure_type, 'derivedFromChildren': derived})
                 if match[2] == 'ok' or derived:
                     continue  # Only a proven child-failure rollup is not an independent obligation.
+            state = 'pass' if match[2] == 'ok' else 'fail'
+            kind = 'case'
+            if failure_type in ('uncaughtException', 'unhandledRejection'):
+                kind = 'process'
+            elif suite or failure_type == 'hookFailed':
+                kind = 'hook'
+            elif state == 'fail' and failure_type != 'testCodeFailure':
+                kind = 'tap-failure'
             name, _, directive = match[4].partition(' # ')
-            if directive and re.match(r'(TODO|SKIP)\b', directive, re.I):
+            if kind == 'case' and directive and re.match(r'(TODO|SKIP)\b', directive, re.I):
                 cases.append({'name': name, 'state': 'not-executed', 'message': '# ' + directive.strip()})
                 continue
             message = ''
@@ -1156,15 +1200,14 @@ def extract_cases(text, output, *, exact_tap_names=True):
                     rest = block[error.end():].splitlines()
                     value = next((line.strip() for line in rest if line.strip()), '')
                 message = value.strip('\'"')
-            state = 'pass' if match[2] == 'ok' else 'fail'
-            if re.search(r'^' + match[1] + r"  failureType: ['\"](?:cancelledByParent|testTimeoutFailure|testAborted)['\"]$", block, re.M):
+            if failure_type in ('cancelledByParent', 'testTimeoutFailure', 'testAborted'):
                 state = 'cancelled'
-            if SETUP_MARKER in message:
+            if kind not in ('hook', 'process') and (SETUP_MARKER in message or re.search(
+                    r'^' + match[1] + r"  code: ['\"]SETUP_INCOMPLETE['\"]$", block, re.M)):
                 state = 'incomplete'
-            if re.search(r'^' + match[1] + r"  code: ['\"]SETUP_INCOMPLETE['\"]$", block, re.M):
-                state = 'incomplete'
-            cases.append({'name': name, 'state': state, 'message': message, 'kind': 'hook' if suite else 'case'})
+            cases.append({'name': name, 'state': state, 'message': message, 'kind': kind, 'failureType': failure_type})
         output['suiteOutcomes'] = suites
+        output['ownedLines'] = owned
     elif output['format'] in ('json-results', 'json'):
         payload = terminal_json(text) or {}
         for item in payload.get('results', []):
@@ -1299,6 +1342,62 @@ def evidence_issue(code, message, *, kind='incomplete', source='protocol', disch
     return {'code': code, 'kind': kind, 'message': message, 'source': source, 'discharge': discharge}
 
 
+def process_failure_issues(lines, barriers):
+    """Observe crash reports outside adapter-owned text, independently of exit codes."""
+    node_event = re.compile(r'^ *# (?:Error|Warning): .* triggered (?:an? )?(?:uncaughtException|unhandledRejection) event\b')
+    fatal = re.compile(r'^(?:UnhandledPromiseRejection:|\(node:\d+\) UnhandledPromiseRejectionWarning:|'
+                       r'uncaughtException:|unhandledRejection:|Uncaught\b|'
+                       r'(?:ERROR|FATAL(?: ERROR)?):|\(Use `node --trace-uncaught \.\.\.`)')
+    js_frame = re.compile(r'^ {4}at .+(?::\d+:\d+\)?|<anonymous>)$')
+    error_header = re.compile(r'^[\w.$]+(?: \[[A-Z0-9_]+\])?:')
+    node_version = re.compile(r'^Node\.js v\d+\.\d+\.\d+\S*$')
+    traceback = 'Traceback (most recent call last):'
+    traceback_message, last_content = None, None
+    for index, line in enumerate(lines):
+        previous = last_content
+        if line.strip():
+            last_content = index
+        if line in barriers or index == traceback_message:
+            continue  # The line belongs to a setup barrier or a reported traceback.
+        message, report_line, code = None, index, 'unowned-fatal-report'
+        if line == traceback:
+            end = index + 1
+            while end < len(lines) and lines[end].startswith((' ', '\t')):
+                end += 1
+            detail = lines[end] if end < len(lines) else ''
+            if detail in barriers:
+                continue
+            if error_header.match(detail):
+                traceback_message = end  # The exception line belongs to this report.
+            message, code = detail or line, 'unowned-traceback'
+        elif line == '  + Exception Group ' + traceback:
+            end = index + 1
+            while end < len(lines) and lines[end].startswith('  |   '):
+                end += 1
+            detail = lines[end].removeprefix('  | ') if end < len(lines) else ''
+            message, code = detail or line.strip(), 'unowned-traceback'
+        elif node_event.match(line) or fatal.match(line):
+            message = line.strip()
+        elif js_frame.match(line) and index and not js_frame.match(lines[index - 1]):
+            # An Error: line alone can be an ordinary diagnostic. Corroborate
+            # it with the first JS frame, outside any owned diagnostic block.
+            head = index - 1
+            while head >= 0 and lines[head].strip() and not js_frame.match(lines[head]):
+                if error_header.match(lines[head]):
+                    if lines[head] not in barriers and not fatal.match(lines[head]):
+                        message, report_line = lines[head], head
+                    break
+                head -= 1
+        elif node_version.match(line) and previous is not None:
+            # With stackTraceLimit=0 Node can print a bracketed error and the
+            # runtime footer, with no frames after the error heading.
+            detail = lines[previous].removeprefix('[')
+            if detail.endswith(']') and error_header.match(detail):
+                message, report_line = detail, previous
+        if message:
+            yield dict(evidence_issue(code, message, kind='failure', source='process'), line=report_line + 1)
+
+
 def conserve_output(text, output, extra_issues=()):
     """Freeze protocol observations before process/ledger reconciliation.
 
@@ -1314,14 +1413,20 @@ def conserve_output(text, output, extra_issues=()):
         output.update(complete=False, reason='invalid named observations')
     issues = list(extra_issues) + output.get('issues', [])
     owned = set(output.get('ownedLines', []))
-    residual = '\n'.join('' if number in owned else line for number, line in enumerate(text.splitlines(), 1))
+    fragments = output.pop('residualFragments', {})
+    residual_lines = [fragments.get(number, '') if number in owned else line
+                      for number, line in enumerate(text.split('\n'), 1)]
+    residual = '\n'.join(residual_lines)
     barriers = re.findall(r'^(?:SetupError: )?SETUP_INCOMPLETE: .+$', residual, re.M)
     if output.get('setupFailure') and not barriers:
         barriers = [output['setupFailure']]
     for case in cases:
-        if case['state'] == 'fail' and SETUP_MARKER in case['message']:
+        if case['state'] == 'fail' and case['kind'] == 'process' and case.get('failureType'):
+            issues.append(evidence_issue('reported-process-failure', f"{case['name']}: {case['message'] or case['failureType']}",
+                                         kind='failure', source=case['source']))
+        if case['state'] == 'fail' and case['kind'] not in ('hook', 'fixture', 'process') and SETUP_MARKER in case['message']:
             case['state'] = 'incomplete'
-        if output['format'] == 'tap' and output['counts'].get('cancelled') and not output['counts'].get('fail') and case['state'] == 'fail':
+        if output['format'] == 'tap' and output['counts'].get('cancelled') and not output['counts'].get('fail') and case['state'] == 'fail' and case.get('failureType') is None:
             case['state'] = 'cancelled'
     if not output['complete']:
         issues.append(evidence_issue('population-incomplete', output['reason'],
@@ -1365,14 +1470,9 @@ def conserve_output(text, output, extra_issues=()):
     # requires exactly one occurrence. Named JSON adapters enforce unique keys.
     for occurrence, case in enumerate(cases, 1):
         case['occurrence'] = occurrence
-    if re.search(r'^Bail out!', text, re.M):
+    if re.search(r'^Bail out!', residual, re.M):
         issues.append(evidence_issue('tap-bailout', 'TAP reports a bailout', source='tap'))
-    residual_lines = residual.splitlines()
-    for number, line in enumerate(residual_lines):
-        if line.startswith('Traceback (most recent call last):'):
-            message = _unittest_exception_message(residual_lines[number:]) or 'unattributed process traceback'
-            if message not in barriers and not any(issue['kind'] == 'failure' and issue['message'] == message for issue in issues):
-                issues.append(evidence_issue('unowned-traceback', message, kind='failure', source='wrapper'))
+    issues.extend(process_failure_issues(residual_lines, set(barriers)))
     claims = list(output.get('claims', []))
     if output['format'] in ('json-results', 'json-summary', 'json-cases'):
         payload = terminal_json(text)
@@ -1418,19 +1518,6 @@ def classify_extended(text, protocol, options):
     return conserve_output(text, parse_extended_output(text, protocol, options))
 
 
-def classify_unittest_output(text, protocol):
-    facts = unittest_evidence(text)
-    output = extended_result(protocol, facts['cases'], facts['complete'],
-                             'complete unittest terminal' if facts['complete'] else 'unittest completion not proved')
-    if protocol == 'unittest' and facts['complete']:
-        output['counts'] = {'tests': facts['counts']['tests']}
-    output['ownedLines'] = facts['ownedLines']
-    output = conserve_output(text, output, facts['issues'])
-    output['evidence']['events'] = facts.get('events', [])
-    output['evidence']['summary'] = facts['counts']
-    return output
-
-
 def reconcile_outcomes(row, applicable):
     """The only ledger-credit transition: a pure decision over captured facts.
 
@@ -1454,7 +1541,8 @@ def reconcile_outcomes(row, applicable):
     if hard_stop or not complete or row['setup']['status'] != 'READY':
         report['notAdjudicated'] = [entry['id'] for entry in applicable]
         report['unexpectedFail'] = [{'case': case['name'], 'message': case['message'][:300], 'entryMismatch': []}
-                                    for case in cases if case['state'] == 'fail' and case['source'] == 'wrapper']
+                                    for case in cases if case['state'] == 'fail'
+                                    and (case['source'] == 'wrapper' or case['kind'] != 'case')]
         report['unexpectedFail'] += [{'case': '<' + issue['source'] + '>', 'message': issue['message'][:300], 'entryMismatch': []}
                                      for issue in issues if issue['kind'] == 'failure']
         # An ordinary, explicit setup barrier is the only whole-command debt.
@@ -1469,6 +1557,13 @@ def reconcile_outcomes(row, applicable):
             report['notAdjudicated'] = []
             return DECLARED, 'declared explicit whole-command setup barrier', report
         return status, row.get('reason', output['reason']), report
+
+    # Exit 1 corroborates a complete failure population only after independent
+    # obligations have been conserved. It cannot determine which failure ran.
+    expected_exit = 1 if any(case['state'] == 'fail' for case in cases) else 0
+    if row['execution']['returnCode'] != expected_exit:
+        report['notAdjudicated'] = [entry['id'] for entry in applicable]
+        return 'FAIL', 'child exit disagrees with completed outcomes', report
 
     by_name = {}
     for case in cases:
@@ -1495,12 +1590,6 @@ def reconcile_outcomes(row, applicable):
             report['unexpectedPass'].append(entry['id'])
         elif not group:
             report['notExecuted'].append(entry['id'])
-    expected_exit = 1 if any(case['state'] == 'fail' for case in cases) else 0
-    if row['execution']['returnCode'] != expected_exit:
-        # Process failure is an independent fact, not an assertion declaration.
-        report = ledger_report()
-        report['notAdjudicated'] = [entry['id'] for entry in applicable]
-        return 'FAIL', 'child exit disagrees with completed outcomes', report
     if report['unexpectedFail'] or report['unexpectedPass'] or report['notExecuted']:
         return 'FAIL', 'ledger: unexpected failure, unexpected pass or absent ledgered case', report
     if report['unexpectedNotExecuted']:
@@ -1548,11 +1637,15 @@ def adjudicate(row, out, entries, capabilities):
     return row
 
 
-def command_env(out, name, options):
+def command_env(out, name, options, protocol):
     """Children inherit the environment, with temporary files bound inside the receipt (R0028 G-17)."""
     temp = out / 'tmp' / name
     temp.mkdir(parents=True, exist_ok=True)
     environment = dict(os.environ, **options.get('env', {}), TMP=str(temp), TEMP=str(temp), TMPDIR=str(temp))
+    if protocol in ('unittest', 'unittest-cases', 'scientific'):
+        # Reporter and diagnostics share a log. Prevent buffered test stdout
+        # from appearing after the reporter's outcome or footer.
+        environment['PYTHONUNBUFFERED'] = '1'
     if options.get('invocation') is not None:
         environment['NATIVE_REGRESSION_INVOCATION'] = options['invocation']
     return environment
@@ -1588,8 +1681,8 @@ def execute_command(root, out, spec, timeout, stop_reason=None):
         started_elapsed = time.monotonic()
         with log.open('w', encoding='utf-8') as stream:
             try:
-                child = subprocess.run(list(argv), cwd=root, stdout=stream,
-                                       stderr=subprocess.STDOUT, timeout=timeout, env=command_env(out, name, options))
+                child = subprocess.run(list(argv), cwd=root, stdout=stream, stderr=subprocess.STDOUT,
+                                       timeout=timeout, env=command_env(out, name, options, protocol))
                 row['exitCode'] = child.returncode
                 row['execution'] = {'state': 'exited', 'returnCode': child.returncode}
             except subprocess.TimeoutExpired:
@@ -1630,8 +1723,8 @@ def execute_command(root, out, spec, timeout, stop_reason=None):
                     if options.get('invocation') is not None:
                         output['evidence']['invocation'] = options['invocation']
             if row['execution']['state'] == 'exited':
-                setup_exception = re.search(r'^(?:SetupError: )?SETUP_INCOMPLETE: .+$', text, re.M)
-                setup_failure = output.get('setupFailure') or (setup_exception[0] if setup_exception else None)
+                barriers = output.get('evidence', {}).get('barriers', [])
+                setup_failure = output.get('setupFailure') or next(iter(barriers), None)
                 if scoped and not setup_failure and not output.get('logReadError'):
                     try:
                         omitted, scope_reason = reconcile_row_population(root, spec, text, output, row['setup'])

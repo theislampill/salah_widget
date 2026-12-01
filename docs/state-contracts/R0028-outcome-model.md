@@ -11,7 +11,7 @@ Every adapter supplies `output.evidence`, schema `salah-command-outcomes/1`:
 | Field | Meaning |
 |---|---|
 | `protocol` | The actual decoded terminal protocol. |
-| `cases` | Exact `name`, `state`, first failure `message`, observation `kind`, and `source`; subtests retain `parent`. |
+| `cases` | Exact `name`, `state`, first failure `message`, observation `kind`, and `source`. TAP records retain `failureType`, and unittest subtests retain `parent`. |
 | `ambiguousTitles` | Repeated TAP/unittest display titles. Distinct case occurrences are retained; a flat ledger title cannot cover more than one occurrence. |
 | `complete` | Whether the population and corroborating sources reconcile, independently of whether failures were observed. |
 | `issues` | Independent obligations: stable `code`, `kind` (`failure`, `integrity`, `incomplete`), `message`, `source`, and `discharge` (normally null). |
@@ -19,8 +19,8 @@ Every adapter supplies `output.evidence`, schema `salah-command-outcomes/1`:
 | `sources` | Digests of captured command output and any scientific receipt/log snapshots. |
 | `suiteOutcomes` | TAP suite facts and whether a failure is demonstrably derived from failed children. |
 | `claims` | Explicit outer JSON state claims; they corroborate rather than replace outcomes. |
-| `events`, `summary` | Unittest starts, outcomes, descriptions, failure details and footers; observed and reported denominators. |
-| `ownedLines` | Lines already attributed to unittest reporter records, descriptions, pending-test diagnostics and failure details. |
+| `events`, `summary` | Unittest starts, outcomes, descriptions, diagnostics, failure details and footers, with the observed and reported denominators. |
+| `ownedLines` | TAP diagnostic blocks and unittest reporter records, descriptions, settled test diagnostics and failure details. A line with a reporter start can also contain an unowned suffix. |
 | `invocation` | Parent-generated correlation token for a newly launched scientific command. |
 
 Case states are `pass`, `fail`, `not-executed`, `incomplete`, or `cancelled`. Kinds distinguish ordinary
@@ -28,9 +28,13 @@ cases from fixtures, hooks and process observations. The enclosing command row i
 setup, execution state, observed return code, raw log digest, scope reconciliation and interruption.
 
 `conserve_output()` composes protocol observations before credit. Top-level assertion lines before and
-after the principal report remain evidence. Residual wrapper scanning respects the adapter's line
-ownership, so descriptions and failure details cannot become wrapper assertions. Unowned process
-tracebacks remain independent failures for every protocol, including incomplete setup reports.
+after the principal report remain evidence. The shared scan uses adapter ownership to distinguish
+test diagnostics from independent Python tracebacks, Node uncaught-exception and rejection reports,
+and unowned fatal lines. These reports block ledger credit for every adapter, including commands
+with a setup barrier. The stack of an explicit `SetupError: SETUP_INCOMPLETE` belongs to that barrier.
+TAP process failure types are independent evidence even when the reporter assigns a test name.
+A bare `Error:` diagnostic can occur in valid Node output. Raw JavaScript stacks are identified by
+their frames or Node's frameless crash footer, alongside the reporter's explicit failure events.
 JSON object decoding rejects duplicate keys. JSON-lines
 requires one summary, a positive population, unique identities, matching counts, and no case after its
 terminal; incomplete, unknown or non-object JSON records cannot disappear. A malformed JSON-case
@@ -49,8 +53,8 @@ calculation over captured facts. Its sequence is:
 
 1. Preserve all observed failures, including independent protocol and process failures.
 2. Require consistent completion, valid setup/scope/identity, no interruption, and an ordinary process exit.
-3. Build exact, unique case matches and detect active entries whose case passed or disappeared.
-4. Check that the process exit agrees with the completed outcomes.
+3. Check that the process exit agrees with the completed outcomes. Exit 1 is corroboration only.
+4. Build exact, unique case matches and detect active entries whose case passed or disappeared.
 5. Return the entire status/reason/report decision; the caller commits it once.
 
 `adjudicate()` checks that retained raw log bytes still match the classified snapshot, then commits
@@ -73,20 +77,24 @@ an active entry for a passing or absent case still fails. Scope omissions remain
 TAP and unittest may legitimately repeat a title, as the real native glob does. Each observation has
 an `occurrence` ordinal; repeated passing observations remain valid, while repeated failing titles
 cannot consume one declaration. Named JSON and declared case-line protocols retain their unique-name guards.
+In Node TAP, `testCodeFailure` is the ordinary failure type eligible for case credit. `hookFailed`
+keeps hook ownership on both leaf and suite records. Failure types without ordinary case authority
+remain independent obligations. Unittest fixture holders likewise keep fixture ownership.
 
 ## Unittest protocol
 
-Both routes and nested scientific Python use `unittest_evidence()`. One event grammar recognises standard
+Both routes and nested scientific Python use `classify_unittest_output()`. One event grammar recognises standard
 methods, custom prefixes, `FunctionTestCase`, doctest and fixture holders before and after a footer.
-Pending observations survive descriptions and ordinary diagnostics; only a reporter outcome settles
-them. Failing/skipped subtests resolve one parent denominator while retaining distinct leaf identities.
-Incomplete starts and known failure details survive missing footers. An unattributed traceback is an
-independent failure, including a wrapper failure after an otherwise completed test population.
+The runner launches these Python commands with unbuffered standard streams. A pending test collects
+diagnostics until a reporter outcome settles it. Failing or skipped subtests can resolve one parent
+while retaining distinct leaf identities. An unfinished start leaves its diagnostic fragments available
+to the shared failure scan. A process traceback after the footer remains unowned.
 
-The input assumption is standard verbose unittest reporting. Arbitrarily overridden display formats or
-diagnostics that impersonate reporter events are not distinguishable standard outcome evidence. Ordinary
-diagnostics, standard descriptions and standard alternate test types are supported. A positive real-child
-control reproduces the registered spectral-cache test's eight-test, interleaved-diagnostic transcript.
+The input assumption is standard verbose unittest reporting. Ordinary parenthesized diagnostics and
+handled tracebacks printed by a settled test are supported on unbuffered runs. Standard descriptions
+and alternate test types also have real-child controls, including the eight-test spectral-cache transcript.
+Diagnostics that impersonate reporter events, custom display formats and already-buffered historical
+logs can leave attribution ambiguous.
 
 ## Scientific and executable-code identity
 
@@ -123,9 +131,9 @@ Meaningful seeded mutations target current authority gates. Obsolete early-statu
 mutations are replaced by central-decision and event-reconciliation mutations; their behavioral
 requirements remain tested. A small handmade fixture is not grounds to exclude a required control.
 
-## Local draft verification
+## Prior draft verification (`2ccc8d5f`)
 
-The final local runner source SHA-256 is
+The prior draft runner source SHA-256 was
 `bacdf39c49cc2a132755d3d630faad37350137ca646adfe969e076c5248935f9`.
 On Linux, Python 3.12.14 and Node 24.22.3, the available runner-control checkout ran:
 

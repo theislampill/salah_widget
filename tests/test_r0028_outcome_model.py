@@ -3,11 +3,13 @@ import contextlib
 import importlib.util
 import io
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 RUNNER_PATH = Path(__file__).resolve().parents[1] / 'tools/cp9/run_native_regressions.py'
 spec = importlib.util.spec_from_file_location('outcome_runner_controls', RUNNER_PATH)
@@ -30,13 +32,22 @@ class OutcomeModelTests(unittest.TestCase):
                 'causeClass': 'harness-gap', 'evidence': __file__, 'owner': 'R0028',
                 'disposition': 'test only', 'trigger': 'test only'}
 
-    def command(self, text, *, protocol='auto', code=0, entries=(), python=None, timeout=5):
+    def command(self, text='', *, protocol='auto', code=0, entries=(), python=None,
+                node=None, node_flags=(), expected_cases=None, timeout=5):
         self.serial += 1
-        source = python if python is not None else 'import sys\nsys.stdout.write(' + repr(text) + ')\nsys.exit(' + str(code) + ')\n'
-        (self.root / 'child.py').write_text(source, encoding='utf-8')
+        if node is not None:
+            filename, source = 'child.cjs', node
+            argv = ['node', *node_flags, filename]
+        else:
+            filename = 'child.py'
+            source = python if python is not None else f'import sys\nsys.stdout.write({text!r})\nsys.exit({code})\n'
+            argv = [sys.executable, filename]
+        (self.root / filename).write_text(source, encoding='utf-8')
+        command = {'name': 'probe', 'argv': argv, 'protocol': protocol, 'inputs': [filename], 'covers': []}
+        if expected_cases is not None:
+            command['expectedCases'] = expected_cases
         manifest = {'schema': runner.POPULATION_SCHEMA, 'nativeTestGlob': [], 'modules': [],
-                    'exclusions': [], 'commands': [{'name': 'probe', 'argv': [sys.executable, 'child.py'],
-                    'protocol': protocol, 'inputs': ['child.py'], 'covers': []}]}
+                    'exclusions': [], 'commands': [command]}
         (self.root / runner.POPULATION_FILE).write_text(json.dumps(manifest), encoding='utf-8')
         (self.root / runner.LEDGER_FILE).write_text(json.dumps({'schema': runner.LEDGER_SCHEMA, 'entries': list(entries)}), encoding='utf-8')
         out = self.root / ('receipt-' + str(self.serial))
@@ -56,6 +67,99 @@ class OutcomeModelTests(unittest.TestCase):
         result, row = self.command(log, code=1, entries=[self.declaration()])
         self.assertEqual(result['status'], 'FAIL')
         self.assertTrue(any('cleanup broke' in item['message'] for item in row['ledger']['unexpectedFail']))
+
+    def assert_process_failure(self, result, row, message):
+        self.assertEqual(result['status'], 'FAIL')
+        self.assertEqual(row['execution'], {'state': 'exited', 'returnCode': 1})
+        self.assertEqual(result['ledger']['declared'], [])
+        self.assertEqual(row['ledger']['notAdjudicated'], ['known'])
+        self.assertTrue(any(issue['kind'] == 'failure' and issue['discharge'] is None
+                            and message in issue['message'] for issue in row['output']['evidence']['issues']), row)
+        self.assertTrue(any(message in failure['message'] for failure in row['ledger']['unexpectedFail']), row)
+
+    def test_tap_async_errors_survive_the_exit_already_explained_by_a_leaf(self):
+        base = ("require('node:test')('beta',()=>{console.log('Error: ordinary diagnostic');"
+                "throw Error('known failure')});\n")
+        options = dict(entries=[self.declaration()], node_flags=['--test-reporter=tap'])
+        result, row = self.command(node=base, **options)
+        self.assertEqual(result['status'], runner.DECLARED)
+        self.assertEqual(row['ledger']['expectedFail'], [{'case': 'beta', 'id': 'known'}])
+        for event, effect in (('uncaughtException', "throw Error('late async crash')"),
+                              ('unhandledRejection', "Promise.reject(Error('late async crash'))")):
+            with self.subTest(event=event):
+                result, row = self.command(node=base + 'setTimeout(()=>{' + effect + '}, 20);', **options)
+                self.assert_process_failure(result, row, 'late async crash')
+                self.assertTrue(any(event in issue['message'] for issue in row['output']['evidence']['issues']))
+
+    def test_tap_typed_exception_is_process_evidence_even_with_a_matching_title(self):
+        source = ("require('node:test')('beta',async()=>{"
+                  "setImmediate(()=>{throw Error('uncaught inside case')});"
+                  "await new Promise(resolve=>setTimeout(resolve,25));});")
+        result, row = self.command(node=source, node_flags=['--test-reporter=tap'],
+                                   entries=[self.declaration(message='uncaught inside case')])
+        self.assert_process_failure(result, row, 'uncaught inside case')
+        case, = row['output']['cases']
+        self.assertEqual((case['kind'], case['failureType']), ('process', 'uncaughtException'))
+
+    def test_node_stack_cannot_share_a_declared_case_lines_exit(self):
+        base = "console.log('PASS alpha\\nFAIL beta :: known failure');\n"
+        options = dict(protocol='case-lines', expected_cases=2, entries=[self.declaration()])
+        result, _ = self.command(node=base + 'process.exitCode = 1;', **options)
+        self.assertEqual(result['status'], runner.DECLARED)
+        result, row = self.command(node=base + "throw Error('wrapper crashed');", **options)
+        self.assert_process_failure(result, row, 'wrapper crashed')
+
+    def test_node_stack_cannot_share_a_declared_setup_exit(self):
+        message = 'SETUP_INCOMPLETE: controlled missing capability'
+        entry = self.declaration(None, 'command-incomplete', message)
+        base = f'console.log({message!r});\n'
+        result, row = self.command(node=base + 'process.exitCode = 1;', entries=[entry])
+        self.assertEqual(result['status'], runner.DECLARED)
+        self.assertEqual(row['ledger']['declaredIncomplete'], ['known'])
+        result, row = self.command(node=base + "throw TypeError('setup wrapper crashed');", entries=[entry])
+        self.assert_process_failure(result, row, 'setup wrapper crashed')
+
+    def test_node_raw_reports_do_not_depend_on_the_error_class_name(self):
+        base = "console.log('PASS alpha\\nFAIL beta :: known failure');\n"
+        options = dict(protocol='case-lines', expected_cases=2, entries=[self.declaration()])
+        for body, flags in (("const error = Error('wrapper crashed'); error.name = 'Crash'; throw error;", []),
+                            ("Error.stackTraceLimit = 0; throw Error('wrapper crashed');", []),
+                            ("process.exitCode = 1; Promise.reject('wrapper crashed');", ['--unhandled-rejections=warn'])):
+            with self.subTest(body=body):
+                result, row = self.command(node=base + body, node_flags=flags, **options)
+                self.assert_process_failure(result, row, 'wrapper crashed')
+
+    def test_python_exception_group_cannot_share_a_declared_setup_exit(self):
+        message = 'SETUP_INCOMPLETE: controlled missing capability'
+        entry = self.declaration(None, 'command-incomplete', message)
+        program = f"print({message!r}, flush=True)\nraise ExceptionGroup('group crash', [ValueError('child')])\n"
+        result, row = self.command(python=program, entries=[entry])
+        self.assert_process_failure(result, row, 'ExceptionGroup: group crash')
+
+    def test_unowned_fatal_line_is_conserved_with_json_lines(self):
+        base = ("console.log(JSON.stringify({name:'beta', status:'FAIL', error:'known failure'}));\n"
+                "console.log(JSON.stringify({summary:{cases:1, failed:1}}));\n"
+                "process.exitCode = 1;\n")
+        options = dict(protocol='json-lines', entries=[self.declaration()])
+        result, _ = self.command(node=base, **options)
+        self.assertEqual(result['status'], runner.DECLARED)
+        result, row = self.command(node=base + "console.error('FATAL: failed to publish receipt');", **options)
+        self.assert_process_failure(result, row, 'failed to publish receipt')
+
+    def test_tap_leaf_hook_is_not_the_declared_test_code_failure(self):
+        base = ("const {describe,it,beforeEach}=require('node:test');\n"
+                "const assert=require('node:assert/strict');\n")
+        entry = self.declaration(message='Expected values to be strictly equal:')
+        options = dict(entries=[entry], node_flags=['--test-reporter=tap'])
+        result, _ = self.command(node=base + "describe('g',()=>{it('beta',()=>assert.strictEqual(3,4));});", **options)
+        self.assertEqual(result['status'], runner.DECLARED)
+        result, row = self.command(node=base + "describe('g',()=>{beforeEach(()=>assert.strictEqual(1,2));"
+                                   "it('beta',()=>assert.strictEqual(3,4));});", **options)
+        self.assertEqual(result['status'], 'FAIL')
+        self.assertEqual(result['ledger']['declared'], [])
+        self.assertEqual(row['ledger']['unexpectedFail'][0]['case'], 'beta')
+        case, = row['output']['cases']
+        self.assertEqual((case['name'], case['kind'], case['failureType']), ('beta', 'hook', 'hookFailed'))
 
     def test_every_wrapper_assertion_source_precedes_credit(self):
         log = self.tap("require('node:test')('beta',()=>{throw Error('known failure')});")
@@ -172,6 +276,64 @@ unittest.main(verbosity=2)
         entry = self.declaration('test_beta (__main__.C.test_beta)', message='AssertionError: known failure')
         result, _ = self.command('', python=program, protocol='unittest-cases', entries=[entry])
         self.assertEqual(result['status'], runner.DECLARED)
+
+    def test_unittest_parenthesized_diagnostics_do_not_create_observations(self):
+        program = """import sys, unittest
+class C(unittest.TestCase):
+ def test_ok(self):
+  print('step one', flush=True)
+  print('Loaded (12 rows)', flush=True)
+  print('Loaded (ready)', flush=True)
+  print('step ... ok', flush=True)
+  print('skipped unused cache entry', flush=True)
+  print('retry (attempt 2)', file=sys.stderr, flush=True)
+runner = unittest.TextTestRunner(verbosity=2)
+assert runner.run(unittest.TestSuite([C('test_ok')])).wasSuccessful()
+print('done (0.5s)')
+"""
+        for protocol in ('unittest', 'unittest-cases'):
+            with self.subTest(protocol=protocol):
+                result, row = self.command(python=program, protocol=protocol)
+                self.assertEqual(result['status'], 'PASS')
+                model = row['output']['evidence']
+                self.assertEqual(model['summary']['startedTests'], 1)
+                self.assertEqual([(case['name'], case['state']) for case in model['cases']],
+                                 [('test_ok (__main__.C.test_ok)', 'pass')])
+
+    def test_unittest_buffered_stdout_traceback_belongs_to_the_passing_test(self):
+        program = """import traceback, unittest
+class C(unittest.TestCase):
+ def test_ok(self):
+  try: raise ValueError('handled in passing test')
+  except ValueError: print(traceback.format_exc())
+runner = unittest.TextTestRunner(verbosity=2)
+assert runner.run(unittest.TestSuite([C('test_ok')])).wasSuccessful()
+"""
+        for protocol in ('unittest', 'unittest-cases'):
+            with self.subTest(protocol=protocol), patch.dict(os.environ, {'PYTHONUNBUFFERED': ''}):
+                result, row = self.command(python=program, protocol=protocol)
+                self.assertEqual(result['status'], 'PASS')
+                self.assertEqual(row['output']['evidence']['issues'], [])
+                result, row = self.command(python=program + "raise RuntimeError('after the footer')\n", protocol=protocol)
+                self.assertEqual(result['status'], 'FAIL')
+                issues = [item for item in row['output']['evidence']['issues'] if item['kind'] == 'failure']
+                self.assertEqual([item['message'] for item in issues], ['RuntimeError: after the footer'])
+
+    def test_unittest_pending_start_does_not_own_a_process_traceback_without_an_outcome(self):
+        program = """import unittest
+class BrokenReporter(unittest.TextTestResult):
+ def startTest(self, test):
+  super().startTest(test)
+  raise RuntimeError('reporter crashed before outcome')
+class C(unittest.TestCase):
+ def test_ok(self): pass
+unittest.TextTestRunner(verbosity=2, resultclass=BrokenReporter).run(unittest.TestSuite([C('test_ok')]))
+"""
+        result, row = self.command(python=program, protocol='unittest-cases')
+        self.assertEqual(result['status'], 'FAIL')
+        evidence = row['output']['evidence']
+        self.assertTrue(any(issue['kind'] == 'failure' and issue['message'] == 'RuntimeError: reporter crashed before outcome'
+                            for issue in evidence['issues']), evidence)
 
     def test_whole_command_declaration_does_not_discharge_timeout(self):
         entry = self.declaration(None, 'command-incomplete', 'SETUP_INCOMPLETE: known capability')
