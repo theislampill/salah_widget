@@ -60,7 +60,8 @@ function registrations(source) {
         source.slice(callee.start, callee.end) !== callee.name || /[\r\n\u2028\u2029]/u.test(title)) {
       throw new Error(`expected a literal row registration at line ${node.loc.start.line}`);
     }
-    rows.push([title, row]);
+    // The reporter writes UTF-8, which replaces lone UTF-16 surrogates.
+    rows.push([title.toWellFormed(), row]);
   }
   return rows;
 }

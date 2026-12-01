@@ -174,6 +174,26 @@ class LedgerTests(unittest.TestCase):
                 self.assertEqual(row["ledger"]["notAdjudicated"], ["L-beta"])
                 self.assertEqual(row["output"]["status"], "FAIL" if len(cases) > 1 else "INCOMPLETE")
 
+    def test_outer_json_incomplete_keeps_observed_failure_without_case_credit(self):
+        self.write_ledger(entry())
+        for terminal in (
+            {"results": [{"name": "beta", "status": "FAIL", "error": "Expected values"}]},
+            {"pass": 0, "fail": 1},
+        ):
+            prefix = "" if "results" in terminal else "FAIL beta :: Expected values\n"
+            for outer in ({"status": "FAIL"}, {"status": "INCOMPLETE"},
+                          {"status": "INCOMPLETE", "terminal": False, "declared": 2, "executed": 1, "missing": 1}):
+                with self.subTest(terminal=terminal, outer=outer):
+                    result, row = self.run_fixture(prefix + json.dumps(terminal | outer))
+                    self.assertEqual(row["output"]["status"], "FAIL")
+                    self.assertEqual(sum(row["counts"].values()), 1)
+                    if outer["status"] == "FAIL":
+                        self.assertEqual(result["verdict"], "PASS_WITH_DECLARED_FAILURES (1)")
+                    else:
+                        self.assertEqual((result["verdict"], row["ledger"]["expectedFail"],
+                                          row["ledger"]["notAdjudicated"]), ("FAIL", [], ["L-beta"]))
+                        self.assertFalse(row["output"]["complete"])
+
     def test_g07_only_an_exact_whole_command_signature_covers_an_incomplete_command(self):
         signature = "SETUP_INCOMPLETE: controlled missing capability"
         self.write_ledger(entry(case=None, kind="command-incomplete", messagePrefix=signature, id="L-cmd"))
@@ -517,6 +537,62 @@ test('R40-D3 live // and /* with quote \' and \\ and # inside', () => {});
         self.assertEqual(later["execution"]["state"], "not-started")
         self.assertIn("not launched after alpha", later["reason"])
 
+    def test_ledger_interrupt_preserves_exit_and_discards_scope_and_partial_credit(self):
+        extract = runner.extract_cases
+        declarations = [entry(case="R40-D3 first", message="controlled first"),
+                        entry(case="R40-D4 second", message="controlled second")]
+
+        class InterruptOnMatch(str):
+            def startswith(self, *args):
+                raise KeyboardInterrupt
+
+        def interrupt_at_ledger(text, output, *, exact_tap_names=False):
+            cases = extract(text, output, exact_tap_names=exact_tap_names)
+            if exact_tap_names:
+                return cases  # The scope extraction completes first.
+            if failure:
+                cases[1]["message"] = InterruptOnMatch(cases[1]["message"])
+                return cases  # Interrupt only after the first case matched.
+            raise KeyboardInterrupt
+
+        for failure in (False, True):
+            with self.subTest(failure=failure):
+                calls = []
+                for number, title in ((3, "first"), (4, "second")):
+                    body = f"throw new Error('controlled {title}');" if failure else ""
+                    calls.append(f"test('R40-D{number} {title}', () => {{ {body} }});\n")
+                alpha = self.scoped_node(("const test = require('node:test');\n" + "".join(calls)).encode())
+                beta = ("beta", alpha[1], alpha[2], "auto", None)
+                out = self.root / f"ledger-interrupted-{failure}"
+                with patch.object(runner, "build_plan", return_value=[alpha, beta]), \
+                        patch.object(runner, "census", return_value=[]), \
+                        patch.object(runner, "load_ledger", return_value=(declarations, [], [])), \
+                        patch.object(runner, "extract_cases", side_effect=interrupt_at_ledger), \
+                        contextlib.redirect_stdout(io.StringIO()):
+                    try:
+                        result = runner.run(self.root, out)
+                    except KeyboardInterrupt:
+                        persisted = json.loads((out / "results.json").read_text(encoding="utf-8"))
+                        self.fail(f"ledger interruption escaped with {persisted['status']}, "
+                                  f"{len(persisted['commands'])} terminal rows")
+                self.assertEqual(json.loads((out / "results.json").read_text(encoding="utf-8")), result)
+                row, later = result["commands"]
+                self.assertEqual((result["verdict"], row["status"]), ("INCOMPLETE", "INCOMPLETE"))
+                self.assertEqual(row["exitCode"], int(failure))
+                self.assertEqual(row["execution"], {"state": "exited", "returnCode": int(failure)})
+                self.assertEqual((row["counts"]["pass"], row["counts"]["fail"]), (0, 2) if failure else (2, 0))
+                self.assertEqual(row["counts"], row["output"]["counts"])
+                self.assertIn("R40-D4 second", (out / row["log"]).read_text(encoding="utf-8"))
+                self.assertTrue(row["interrupted"])
+                self.assertIsNone(row["outOfPopulationCases"])
+                self.assertIsNone(row["outOfPopulationCount"])
+                self.assertIn("classification cancelled", row["outOfPopulationReason"])
+                self.assertEqual(row["ledger"]["expectedFail"], [])
+                self.assertEqual(row["ledger"]["notAdjudicated"], [item["id"] for item in declarations])
+                self.assertEqual(result["ledger"]["declared"], [])
+                self.assertEqual(later["execution"]["state"], "not-started")
+                self.assertIn("not launched after alpha", later["reason"])
+
     def test_scoped_parser_preserves_real_crlf_source_and_exact_tap_titles(self):
         controls = [
             (b"test('R40-D3 \\\r\ncontinued', () => {});\r\n", "R40-D3 continued"),
@@ -531,6 +607,16 @@ test('R40-D3 live // and /* with quote \' and \\ and # inside', () => {});
                 self.assertEqual(row["execution"]["returnCode"], 0)
                 self.assertEqual((row["status"], row.get("outOfPopulationCases")), ("PASS", []), row["reason"])
                 self.assertEqual(runner.extract_cases(raw, row["output"])[0]["name"], title.strip())
+
+    def test_scoped_title_matches_utf8_tap_for_lone_and_paired_surrogates(self):
+        source = (b"const test = require('node:test');\n"
+                  b"test('R40-D3 high \\uD800 low \\uDFFF pair \\uD83D\\uDE00', () => {});\n")
+        spec = self.scoped_node(source)
+        row = runner.execute_command(self.root, self.root, spec, 10)
+        raw = (self.root / row["log"]).read_text(encoding="utf-8")
+        self.assertEqual(row["execution"], {"state": "exited", "returnCode": 0})
+        self.assertIn("ok 1 - R40-D3 high \ufffd low \ufffd pair \U0001f600\n", raw)
+        self.assertEqual((row["status"], row["outOfPopulationCases"]), ("PASS", []), row["reason"])
 
     def test_g10_new_unregistered_instrument_is_a_setup_error(self):
         self.manifest()
@@ -651,6 +737,42 @@ test('R40-D3 live // and /* with quote \' and \\ and # inside', () => {});
                 self.assertEqual((output["status"], output["complete"], output["counts"]["passCases"]),
                                  ("INCOMPLETE", False, 1))
 
+    def test_unittest_footer_cannot_certify_later_observations(self):
+        child = RUN_CHILD([sys.executable, "-B", "-c", """
+import sys
+import unittest
+
+class Fixture(unittest.TestCase):
+    def test_done(self):
+        pass
+
+    def test_pending(self):
+        sys.exit(0)
+
+run = unittest.TextTestRunner(verbosity=2)
+run.run(unittest.TestSuite([Fixture('test_done')]))
+print('trailing diagnostic', file=sys.stderr)
+run.run(unittest.TestSuite([Fixture('test_pending')]))
+"""], capture_output=True, encoding="utf-8", timeout=10)
+        self.assertEqual(child.returncode, 0)
+        complete, start, _ = child.stderr.partition("test_pending (__main__.Fixture.test_pending) ... ")
+        self.assertTrue(start, child.stderr)
+        self.assertEqual(runner.classify_extended(complete, "unittest-cases", {})["status"], "PASS")
+        footer = complete.index("\nOK\n")
+        controls = {
+            "unfinished second suite": child.stderr,
+            "later outcome": complete + start + "ok\n",
+            "later subtest outcome": complete + "  " + start.replace(" ... ", " (part=1) ... ") + "FAIL\n",
+            "later failure block": complete + "=" * 70 + "\nFAIL: " + start.rstrip(" .") + "\n" + "-" * 70 + "\n",
+            "later fixture error block": complete + "=" * 70 + "\nERROR: setUpClass (__main__.Fixture)\n",
+            "observation inside footer": complete[:footer] + "\n" + start + "\n" + complete[footer:],
+            "reversed footer": complete.replace("Ran 1 test", "OK\n\nRan 1 test").replace("\nOK\ntrailing", "\ntrailing"),
+        }
+        for label, transcript in controls.items():
+            with self.subTest(label=label):
+                output = runner.classify_extended(transcript, "unittest-cases", {})
+                self.assertEqual((output["status"], output["complete"]), ("INCOMPLETE", False))
+
     def test_unittest_multiple_failed_subtests_resolve_one_described_parent(self):
         with tempfile.TemporaryDirectory(dir=self.root) as directory:
             fixture = Path(directory) / "subtests.py"
@@ -694,6 +816,52 @@ test('R40-D3 live // and /* with quote \' and \\ and # inside', () => {});
         # A coherent smaller child terminal still passes. The runner has no independent case inventory.
         self.assertEqual((shrunk["status"], shrunk["counts"]["passCases"]), ("PASS", 3))
 
+    def test_scientific_cancelled_child_cannot_satisfy_an_exact_failure_declaration(self):
+        # Reproduce the R28-L13 identity and signature with a controlled cancellation.
+        name = "diffuse-off is bit-identical to all 12 captured CP6 cases"
+        message = "Expected values to be strictly equal:"
+        declaration = entry("scientific-js: " + name, message, command="vendor-scientific", id="R28-L13")
+        fixture = self.root / "tests/extra.cjs"
+        fixture.write_text(f"const test = require('node:test');\n"
+                           f"test({json.dumps(name)}, {{signal: AbortSignal.abort(new Error({json.dumps(message)}))}}, "
+                           "() => {});\n", encoding="utf-8")
+        child = RUN_CHILD(["node", "--test-reporter=tap", str(fixture)], cwd=self.root,
+                          capture_output=True, encoding="utf-8", timeout=10)
+        self.assertEqual(child.returncode, 1)
+        self.assertIn("failureType: 'testAborted'", child.stdout)
+        tap = runner.classify_output(child.stdout)
+        self.assertEqual((tap["counts"]["cancelled"], tap["counts"]["fail"]), (1, 0))
+        self.assertTrue(runner.extract_cases(child.stdout, tap)[0]["message"].startswith(message))
+        codes = {"viewer-build": 0, "scientific-js": child.returncode, "scientific-python": 0}
+        reports = {"viewer-build": "built\n", "scientific-js": child.stdout,
+                   "scientific-python": "test_ok (pkg.C.test_ok) ... ok\n\nRan 1 test in 0.001s\n\nOK\n"}
+        for command, log in reports.items():
+            (self.root / f"{command}.log").write_text(log, encoding="utf-8")
+        (self.root / "results.json").write_text(json.dumps({"oracleUnchanged": True,
+            "commands": [{"name": command, "exitCode": code} for command, code in codes.items()]}), encoding="utf-8")
+        spec = ("vendor-scientific", (sys.executable, "-B", "-c", "raise SystemExit(1)"), ("tests/extra.cjs",),
+                "scientific", None, {"resultsDir": str(self.root)})
+        row = runner.execute_command(self.root, self.root, spec, 10)
+        row = runner.adjudicate(row, self.root, [declaration], {})
+        self.assertEqual((row["status"], row["ledger"]["expectedFail"], row["ledger"]["notAdjudicated"]),
+                         ("FAIL", [], ["R28-L13"]))
+        output = row["output"]
+        self.assertFalse(output["complete"])
+        self.assertEqual(output["counts"], {"passCases": 2, "failCases": 0, "notExecutedCases": 0})
+        self.assertEqual(output["scientificJs"], {"exitCode": child.returncode, "counts": tap["counts"]})
+        self.assertIn("cancelled cases", output["reason"])
+
+        fixture.write_text(f"const test = require('node:test');\n"
+                           f"test({json.dumps(name)}, () => {{ throw new Error({json.dumps(message)}); }});\n",
+                           encoding="utf-8")
+        failed = RUN_CHILD(["node", "--test-reporter=tap", str(fixture)], cwd=self.root,
+                           capture_output=True, encoding="utf-8", timeout=10)
+        self.assertEqual(failed.returncode, child.returncode)
+        (self.root / "scientific-js.log").write_text(failed.stdout, encoding="utf-8")
+        row = runner.adjudicate(runner.execute_command(self.root, self.root, spec, 10), self.root, [declaration], {})
+        self.assertEqual(row["status"], runner.DECLARED)
+        self.assertEqual(row["ledger"]["expectedFail"], [{"case": declaration["case"], "id": "R28-L13"}])
+
 
 class LedgerMutationTests(unittest.TestCase):
     def test_runner_ledger_mutants_fail_their_named_controls(self):
@@ -719,12 +887,21 @@ class LedgerMutationTests(unittest.TestCase):
              "        reason = 'complete named result array'\n", ("LedgerTests.test_named_incomplete_cannot_satisfy_a_case_failure_entry",)),
             ("python-unsupported-terminal-ignored", "key not in ('failures', 'errors', 'skipped') or key in detail or not value.isdecimal()",
              "not value.isdecimal()", ("PopulationTests.test_unittest_expected_failure_cannot_pass",)),
-             ("python-named-denominator-ignored", "len(starts) == len(resolved) == int(ran[0]) and set(starts) == resolved",
+            ("python-named-denominator-ignored", "len(starts) == len(resolved) == int(total[1]) and set(starts) == resolved",
               "len(starts) == len(resolved) and set(starts) == resolved",
               ("PopulationTests.test_unittest_missing_named_observation_cannot_pass",)),
-             ("python-observed-starts-ignored", "len(starts) == len(resolved) == int(ran[0]) and set(starts) == resolved",
-              "len(resolved) == int(ran[0])",
+            ("python-observed-starts-ignored", "len(starts) == len(resolved) == int(total[1]) and set(starts) == resolved",
+              "len(resolved) == int(total[1])",
               ("PopulationTests.test_unittest_observed_unfinished_start_cannot_pass_with_a_smaller_footer",)),
+            ("scientific-cancellation-flattened", "and not tap['counts'].get('cancelled') else None)", "else None)",
+             ("PopulationTests.test_scientific_cancelled_child_cannot_satisfy_an_exact_failure_declaration",)),
+            ("python-footer-position-ignored", "complete = (footer_complete and len(passed)", "complete = (len(passed)",
+             ("PopulationTests.test_unittest_footer_cannot_certify_later_observations",)),
+            ("ledger-interrupt-escapes", "        except KeyboardInterrupt:\n            reason = 'ledger classification cancelled",
+             "        except KeyboardInterrupt:\n            raise\n            reason = 'ledger classification cancelled",
+             ("PopulationTests.test_ledger_interrupt_preserves_exit_and_discards_scope_and_partial_credit",)),
+            ("outer-json-incompletion-ignored", "if payload.get('status') == 'INCOMPLETE':", "if False:",
+             ("LedgerTests.test_outer_json_incomplete_keeps_observed_failure_without_case_credit",)),
         ]
         scope_control = ("PopulationTests.test_g10_registered_population_has_no_census_error",)
         parser_mutations = [
@@ -735,6 +912,8 @@ class LedgerMutationTests(unittest.TestCase):
              "    if (!rows.some(pair => pair[1] === row)) rows.push([title, row]);\n"
              "  }\n"
              "  return rows;", scope_control),
+            ("tap-title-surrogate-retained", "rows.push([title.toWellFormed(), row]);", "rows.push([title, row]);",
+             ("PopulationTests.test_scoped_title_matches_utf8_tap_for_lone_and_paired_surrogates",)),
         ]
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -766,6 +945,10 @@ class LedgerMutationTests(unittest.TestCase):
                         self.assertNotEqual(mutated.returncode, 0, label + " survived")
                         self.assertIn("Ran ", output)
                         self.assertNotIn("SyntaxError", output)
+                        if label in {"scientific-cancellation-flattened", "python-footer-position-ignored",
+                                     "ledger-interrupt-escapes", "outer-json-incompletion-ignored", "tap-title-surrogate-retained"}:
+                            self.assertIn("FAIL:", output)
+                            self.assertNotIn("ERROR:", output)
                         if label == "undeclared-row-ignored":
                             self.assertIn("scope='undeclared'", output)
                         if label == "unknown-wrapper-ignored":

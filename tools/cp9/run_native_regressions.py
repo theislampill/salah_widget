@@ -349,15 +349,19 @@ def classify_output(text, protocol='auto'):
         result = output_result('json-summary', status, counts, 'complete case lines and matching JSON terminal', exclusions)
         if setup_lines:
             result['setupFailure'] = '; '.join(setup_lines)
+    if payload.get('status') == 'INCOMPLETE':
+        if result['status'] != 'FAIL':
+            result.update(status='INCOMPLETE', executionProven=False)
+        result.update(complete=False, reason='outer JSON result reports incomplete execution')
+        return result
     if any(field in payload for field in ('terminal', 'declared', 'executed', 'missing')):
         total = sum(result['counts'].values())
         if (payload.get('terminal') is not True or type(payload.get('declared')) is not int
                 or payload['declared'] != total or payload.get('executed') != total or payload.get('missing') != 0):
             return output_result(result['format'], counts=result['counts'],
                                  reason='declared execution is incomplete/inconsistent', exclusions=exclusions)
-    if payload.get('status') == 'FAIL' or (payload.get('status') == 'INCOMPLETE' and result['status'] != 'FAIL'):
-        result['status'] = payload['status']
-        result['executionProven'] = result['status'] == 'FAIL'
+    if payload.get('status') == 'FAIL':
+        result.update(status='FAIL', executionProven=True)
     return result
 
 
@@ -600,20 +604,26 @@ def extended_result(format_name, cases, complete, reason, exclusions=()):
 
 def unittest_cases(text):
     """(cases, complete) from a verbose unittest log; failure identities come from its blocks."""
-    ran = re.findall(r'^Ran (\d+) tests? in [\d.]+s$', text, re.M)
-    terms = re.findall(r'^(OK|FAILED)(?: \(([^)]*)\))?[ \t]*$', text, re.M)
-    if len(ran) != 1 or len(terms) != 1 or int(ran[0]) < 1:
+    ran = list(re.finditer(r'^Ran (\d+) tests? in [\d.]+s$', text, re.M))
+    terms = list(re.finditer(r'^(OK|FAILED)(?: \(([^)]*)\))?[ \t]*$', text, re.M))
+    if len(ran) != 1 or len(terms) != 1 or int(ran[0][1]) < 1:
         return [], False
+    total, terminal = ran[0], terms[0]
     detail = {}
-    for part in filter(None, terms[0][1].split(', ')):
+    for part in filter(None, (terminal[2] or '').split(', ')):
         key, _, value = part.partition('=')
         if key not in ('failures', 'errors', 'skipped') or key in detail or not value.isdecimal():
             return [], False
         detail[key] = int(value)
     failures = detail.get('failures', 0) + detail.get('errors', 0)
     skipped = detail.get('skipped', 0)
-    body = text[:text.rfind('\nRan ' + ran[0] + ' test')]
+    body = text[:total.start()]
     test_id = r'test\w* \([\w.]+\)'
+    # A footer belongs to one suite. Keep trailing diagnostics, but refuse new
+    # verbose test records or failure blocks after the terminal summary.
+    later_record = rf'^[ \t]*(?:(?:FAIL|ERROR): )?{test_id}(?=[ \t]|$)|^={{60,}}\n(?:FAIL|ERROR): '
+    footer_complete = (total.end() < terminal.start() and not text[total.end():terminal.start()].strip()
+                       and not re.search(later_record, text[terminal.end():], re.M))
     # unittest prints a test's optional short description on the next line.
     description = rf'(?:\n(?!{test_id})[^\n]+)?'
     observations, *blocks = re.split(r'^={60,}\n', body, flags=re.M)
@@ -638,11 +648,11 @@ def unittest_cases(text):
             failing.add(base)
     cases += [{'name': base, 'state': 'pass', 'message': ''} for base in sorted(set(passed) - failing)]
     resolved = failing.union(passed)
-    complete = (len(passed) == len(set(passed)) and not failing.intersection(passed)
-                and len(starts) == len(resolved) == int(ran[0]) and set(starts) == resolved
+    complete = (footer_complete and len(passed) == len(set(passed)) and not failing.intersection(passed)
+                and len(starts) == len(resolved) == int(total[1]) and set(starts) == resolved
                 and sum(case['state'] == 'fail' for case in cases) == failures
                 and sum(case['state'] == 'not-executed' for case in cases) == skipped
-                and (terms[0][0] == 'OK') == (failures == 0))
+                and (terminal[1] == 'OK') == (failures == 0))
     return cases, complete
 
 
@@ -714,7 +724,9 @@ def classify_extended(text, protocol, options):
                 continue
             if row['name'] == 'scientific-js':
                 tap = classify_output(log, 'auto')
-                sub = extract_cases(log, tap) if tap['reason'] in COMPLETE_REASONS else None
+                js_terminal = {'exitCode': row['exitCode'], 'counts': tap['counts']}
+                sub = (extract_cases(log, tap) if tap['reason'] == 'complete TAP terminal'
+                       and not tap['counts'].get('cancelled') else None)
             else:
                 sub, done = unittest_cases(log)
                 sub = sub if done else None
@@ -724,8 +736,10 @@ def classify_extended(text, protocol, options):
             cases += [dict(case, name=row['name'] + ': ' + case['name']) for case in sub]
             if row['exitCode'] != 0 and not any(case['state'] == 'fail' for case in sub):
                 complete = False
-        return extended_result('scientific', cases, complete,
-                               'complete scientific receipt and logs' if complete else 'scientific logs incomplete')
+        reason = 'complete scientific receipt and logs' if complete else 'scientific logs incomplete'
+        if js_terminal['counts'].get('cancelled'):
+            reason = 'scientific JavaScript TAP contains cancelled cases'
+        return dict(extended_result('scientific', cases, complete, reason), scientificJs=js_terminal)
     raise ValueError('unknown extended protocol ' + str(protocol))
 
 
@@ -858,16 +872,24 @@ def reconcile_row_population(root, spec, text, output):
     return declared, None
 
 
+def applicable_entries(row, entries, capabilities):
+    return [entry for entry in entries if entry['command'] == row['name']
+            and (entry.get('condition') is None or capabilities.get(entry['condition']))]
+
+
+def ledger_report():
+    return {'expectedFail': [], 'declaredNotExecuted': [], 'declaredIncomplete': [], 'unexpectedFail': [],
+            'unexpectedNotExecuted': [], 'unexpectedPass': [], 'notExecuted': [], 'notAdjudicated': []}
+
+
 def adjudicate(row, out, entries, capabilities):
     """Apply exact ledger entries to one terminal command row (R0028 section 4.1)."""
-    applicable = [entry for entry in entries if entry['command'] == row['name']
-                  and (entry.get('condition') is None or capabilities.get(entry['condition']))]
-    report = {'expectedFail': [], 'declaredNotExecuted': [], 'declaredIncomplete': [], 'unexpectedFail': [],
-              'unexpectedNotExecuted': [], 'unexpectedPass': [], 'notExecuted': [], 'notAdjudicated': []}
+    applicable = applicable_entries(row, entries, capabilities)
+    report = ledger_report()
     row['ledger'] = report
     output = row.get('output', {})
     exited = row['execution']['state'] == 'exited'
-    complete = exited and (output.get('complete') is True or output.get('reason') in COMPLETE_REASONS)
+    complete = exited and output.get('complete', output.get('reason') in COMPLETE_REASONS)
     if row['status'] in ('HISTORICAL_EXCLUDED', 'NOT_APPLICABLE'):
         return row
     if row.get('interrupted') or (output.get('format') == 'tap' and output['counts'].get('cancelled')):
@@ -1102,8 +1124,18 @@ def run(root, out, *, selected=None, timeout=180):
     save()
     stop_reason = None
     for spec in plan:
-        row = adjudicate(execute_command(root, out, spec, timeout, stop_reason), out, entries, capabilities)
+        row = execute_command(root, out, spec, timeout, stop_reason)
         records.append(row)
+        try:
+            adjudicate(row, out, entries, capabilities)
+        except KeyboardInterrupt:
+            reason = 'ledger classification cancelled; observed process exit and raw log retained'
+            row.update(status='INCOMPLETE', reason=reason, interrupted=True)
+            row['output'].update(status='INCOMPLETE', reason=reason, complete=False, executionProven=False)
+            if 'outOfPopulationCases' in row:
+                row.update(outOfPopulationCases=None, outOfPopulationCount=None, outOfPopulationReason=reason)
+            row['ledger'] = ledger_report()
+            row['ledger']['notAdjudicated'] = [entry['id'] for entry in applicable_entries(row, entries, capabilities)]
         if row['execution']['state'] in ('timed-out', 'launch-failed', 'cancelled') or row.get('interrupted'):
             stop_reason = 'not launched after ' + row['name'] + ': ' + row.get('reason', row['execution']['state'])
         save()
