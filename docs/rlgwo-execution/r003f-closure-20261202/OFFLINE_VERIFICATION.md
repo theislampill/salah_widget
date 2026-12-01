@@ -88,6 +88,22 @@ not a new acceptance threshold. All repaired instrument claims remain subject
 to final qualification. The [reconciliation](RECONCILIATION.md) records the
 changed-assertion inventory and unchanged 91-row status count.
 
+The subsequent exact assessment of `a696766492876914abe44b8179d3d8370f29cadf`
+(and its documentation-only successor `4acf0e1a5d2d9a5d5749112a00773cfaabcac6ca`)
+retained R3 and demonstrated R10: the G.0 spread reducer rejected equivalent
+numeric altitudes `-20` and `-20.0`. The independent reproduction passed encoded
+synthetic PNGs through the actual measurement, inventory, journal and admission
+boundaries for all twelve planned engine/DPR/tier cells; it made no native claim.
+The first actionable cause was local JSON-text equality used for numeric scene
+identity. The repair uses exact value equality after existing finite-number and
+strict-Boolean checks, without changing evidence serialisation or digests.
+The new regression test failed in all three equivalent-number subcases before
+the repair; all eight spread tests then passed. Adjacent representable numeric
+changes and Boolean substitutions remain INCONCLUSIVE. The corrected parent-tree
+transcription and R5's sheet-generation-before-reduction description are recorded
+separately. These repairs still require the final exact-candidate assessment and
+whole local/hosted gates; R3 remains an unmet filed requirement.
+
 ## Canonical-scene gain evaluation
 
 The retained [canonical gain report](canonical-gain-report.json) contains all

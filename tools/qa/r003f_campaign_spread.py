@@ -72,7 +72,10 @@ def reduce_spreads(records,plan):
             value,reason=_metric(found[0],job,identity['arm'])
             if reason:invalid.append(dict(cell=job['id'],reason=reason))
             else:cells.append(value)
-        if len({canonical(v['scene']) for v in cells})>1:
+        # _metric has admitted finite numeric phase/altitude and a strict Boolean sense.
+        # Compare those values exactly, not JSON spellings such as -20 versus -20.0.
+        # Retain original values in cells and inputSha256; no evidence bytes are normalised.
+        if cells and any(v['scene']!=cells[0]['scene'] for v in cells[1:]):
             invalid.append(dict(reason='consumed scenes differ across the matched engine/DPR/tier population'))
         tiers=sorted({j['tier'] for j in jobs});extrema={};gradients={};differences=[]
         for tier in tiers:

@@ -1,5 +1,6 @@
 """Behavioural controls for the filed G.0 cross-environment report; no native claim."""
 import copy
+import math
 import unittest
 
 import r003f_campaign_spread as S
@@ -53,6 +54,42 @@ class SpreadTests(unittest.TestCase):
         result=S.reduce_spreads(records,plan)
         self.assertTrue(result['complete']);self.assertEqual(result['groups'][0]['population']['dprs'],[1])
         self.assertEqual(len(result['groups'][0]['refinedMinusInitial']),3)
+
+    def test_equivalent_numeric_scene_representations_keep_the_same_complete_population(self):
+        for observed,planned,original,equivalent in (
+                ('altitudeDeg','alt',-20,-20.0),
+                ('altitudeDeg','alt',0,-0.0),
+                ('phaseFraction','f',1,1.0)):
+            with self.subTest(observed=observed,original=original):
+                plan,records=fixture()
+                for job in plan['jobs']:job['scene'][planned]=original
+                for record in records:
+                    record['measurement']['evidence']['metrics']['B0'][observed]=original
+                before=S.reduce_spreads(records,plan)['groups'][0]
+                records[0]['measurement']['evidence']['metrics']['B0'][observed]=equivalent
+                result=S.reduce_spreads(records,plan)
+                self.assertEqual(result['verdict'],'PASS');self.assertTrue(result['complete'])
+                self.assertEqual(len(result['groups']),1)
+                after=result['groups'][0]
+                self.assertEqual(after['population']['observedCells'],12)
+                for key in ('minMaxByTier','refinedMinusInitial','gradientSpreadByTier'):
+                    self.assertEqual(after[key],before[key])
+                # Scene equality does not normalise the evidence digest or its retained values.
+                self.assertNotEqual(after['inputSha256'],before['inputSha256'])
+                self.assertIs(type(after['cells'][0]['scene'][observed]),float)
+
+    def test_semantic_comparison_has_no_tolerance_and_does_not_accept_booleans_as_numbers(self):
+        for key,value in (
+                ('altitudeDeg',math.nextafter(-20,math.inf)),
+                ('phaseFraction',math.nextafter(.5,math.inf)),
+                ('altitudeDeg',True),('phaseFraction',True),('waxing',1)):
+            with self.subTest(key=key,value=value):
+                plan,records=fixture('owner')
+                # Real owner scenes have no planned Moon overrides; cross-cell equality still holds.
+                for job in plan['jobs']:job['scene']={}
+                records[0]['measurement']['evidence']['metrics']['B0'][key]=value
+                result=S.reduce_spreads(records,plan)
+                self.assertEqual(result['verdict'],'INCONCLUSIVE');self.assertFalse(result['complete'])
 
     def test_wrong_scene_wrong_tier_bad_hash_and_missing_gradient_are_not_admitted(self):
         for key,value in [('phaseFraction',.85),('candidateTier','refined-terrain'),
