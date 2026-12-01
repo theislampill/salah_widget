@@ -192,4 +192,61 @@ test('R2F-11 seeded shorter retry interval is rejected at the ordinary poll boun
       error=>error instanceof assert.AssertionError&&/unchanged 60-second guard/.test(error.message));
   });
 
+// D1-11.3: jump the wall clock over several provider boundaries without moving
+// the monotonic poll clock. The actual loop must take its renewal branch once.
+async function multiBoundaryJump(source=SOURCE){
+  let armed=false;
+  const releases=[];
+  const s=await F.scene({source,phaseMs:25000,hold(response){
+    if(!armed)return response;
+    return new Promise(resolve=>releases.push(()=>resolve(response)));
+  }});
+  try{
+    s.L.frame();await F.flush();
+    s.elapse(60000);s.L.frame();await F.flush();
+    assert.equal(s.h.run('retryDiagnostics().renewal.stage'),'not-due','healthy pre-jump current record');
+    assert.equal(s.h.run('_wxRenewal'),null,'no earlier renewal supplies the witness');
+    const before=s.requests(),oldStep=s.h.run('weather.currentValidAt'),elapsed=s.h.clock.now;
+    const jump=4*F.STEP+12000;
+    armed=true;s.step(jump);
+    assert.equal(s.h.clock.now,elapsed,'a wall step does not advance the ordinary poll clock');
+    assert(s.h.clock.wall-oldStep>4*F.STEP,'the actual wall clock crossed several provider boundaries');
+    s.L.frame();await F.flush();
+    assert.equal(s.requests()-before,1,'one renewal after the multi-boundary wall jump, never a catch-up backlog');
+    assert.equal(releases.length,1,'one actual held weather response');
+    const operation=s.h.run('_requestSlots.weather'),attempt=s.h.run('_wxRenewal');
+    assert(operation,'the ordinary request pipeline owns the renewal');
+    assert.equal(attempt.step,oldStep,'renewal is attributed to the one consumed old step');
+    assert.equal(s.h.run('retryDiagnostics().renewal.stage'),'requested');
+    assert.equal(s.h.run('selectedWeather()'),null,'stale authority is unavailable while the response is pending');
+    for(let i=0;i<20;i++){
+      s.elapse(100);s.L.frame();await F.flush();
+      assert.equal(s.requests()-before,1,'later frames do not replay missed boundaries');
+      assert.equal(s.h.run('_requestSlots.weather'),operation,'one operation retains ownership');
+    }
+    releases.splice(0).forEach(release=>release());await F.flush();await F.flush();
+    assert.equal(s.h.run('weather.currentValidAt'),Math.floor(s.h.clock.wall/F.STEP)*F.STEP,'settlement adopts the current provider step');
+    assert(s.h.run('selectedWeather()'),'current provider data is admitted');
+    assert.equal(s.h.run('retryDiagnostics().renewal.stage'),'not-due');
+    s.elapse(100);s.L.frame();await F.flush();
+    assert.equal(s.requests()-before,1,'settlement schedules no queued intermediate renewals');
+  }finally{
+    releases.splice(0).forEach(release=>release());await F.flush();
+  }
+}
+test('D1-11.3 actual loop: a wall-only jump over four boundaries issues one renewal and no backlog',()=>multiBoundaryJump());
+test('D1-11.3 control rejects suppression of the actual renewal loop entrance',async()=>{
+  const before='else runRenderStage("weather-renewal",()=>renewWeather());';
+  assert.equal(SOURCE.split(before).length,2,'one actual loop renewal entrance');
+  await assert.rejects(()=>multiBoundaryJump(SOURCE.replace(before,'else runRenderStage("weather-renewal",()=>false);')),
+    error=>error instanceof assert.AssertionError&&/one renewal after the multi-boundary wall jump/.test(error.message));
+});
+test('D1-11.3 control rejects a seeded catch-up reset that dispatches a second request',async()=>{
+  const before='fetchWeather(renewal); if(!wxBusy) return false;';
+  assert.equal(SOURCE.split(before).length,2,'one ordinary renewal dispatch');
+  const after='fetchWeather(renewal); if(now-r.step>=2*_WX_STEP_MS){wxBusy=false;_requestSlots.weather=null;_wxRetry.weather=null;fetchWeather(renewal);} if(!wxBusy) return false;';
+  await assert.rejects(()=>multiBoundaryJump(SOURCE.replace(before,after)),
+    error=>error instanceof assert.AssertionError&&/one renewal after the multi-boundary wall jump/.test(error.message));
+});
+
 module.exports={unitsRace,signedOffset,offsetRate,OFFSETS};
