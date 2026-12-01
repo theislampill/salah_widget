@@ -30,7 +30,10 @@ projection, physical renderer and lunar display mapping. It derives the preview
 from the same job using the product's preview sampler and display mapping. The
 measurement interface rejects supplied sky, lunar or atmosphere fields and
 additional arguments. An optional API `zone` must be a primitive string the
-runtime supports. The sample captures it before rendering. Each
+runtime supports. An optional `context` must contain plain JSON data. The
+diagnostic copies it before rendering and freezes the completed receipt,
+including nested data. Shared storage, cycles and values that lose information
+in JSON are rejected. Each
 `r0022-lunar-aureole/2` measurement carries SHA-256
 digests of the normalized atmosphere parameters (UTF-8 JSON in product field
 order) and each tier's full and lunar-removed encoded RGBA bytes.
@@ -77,6 +80,11 @@ The census reports 90 local noon-to-noon intervals for the public site
 minutes. It computes whole-term contrast on the refined lattice with an
 atmosphere-only meter when the Sun is below −6°, the Moon is above 0°, the
 physical centre is in the rounded card, and separation exceeds 40 px. The
+API accepts partial intervals within local noon-to-noon bounds. It validates
+all intervals before sampling and allows one interval per opening date within
+the declared period. Counts come from those sampled intervals. A night with
+multiple qualifying cells counts once per threshold and band. The H1-zero
+band begins at −12° solar altitude. The
 morning table uses an illustrative mid-latitude grid point (40° N, 75° W,
 America/New_York) with the same model and camera. It shows 06:00, 06:08, 06:10,
 and five-minute samples across the last hour before modeled sunrise (geometric

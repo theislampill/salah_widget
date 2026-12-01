@@ -145,6 +145,21 @@ test('the rounded card excludes a brighter corner pixel from both maxima', () =>
  });
 });
 
+test('RGBA boundary rejects wrong-width, signed, and shared views', () => {
+ const geometry = { frame: { width: 2, height: 2, cornerRadiusPx: 0 },
+  physical: { x: 0.5, y: 0.5 }, slot: { x: 10, y: 10, radiusPx: 0 } };
+ const bytes = new Uint8Array(16);
+ for (const invalid of [Float32Array.of(600, ...Array(15).fill(0)), new Float64Array(16),
+  new Int8Array(16), new Uint8Array(new SharedArrayBuffer(16))]) {
+  assert.throws(() => measureContrast(invalid, bytes, geometry), /RGBA byte views/);
+  assert.throws(() => measureContrast(bytes, invalid, geometry), /RGBA byte views/);
+ }
+ assert.throws(() => measureContrast(bytes, new Uint8Array(12), geometry), /RGBA buffer dimensions/);
+ const result = measureContrast(Uint8ClampedArray.of(255, ...Array(15).fill(0)), bytes, geometry);
+ assert.equal(result.peak.codes, 255);
+ assert.throws(() => { result.peak.on[0] = 0; }, TypeError);
+});
+
 // R0022 exact-tree review at 86ba7136. These digests were calculated from
 // the product engine and encoders independently of the diagnostic receipt.
 const publicDigests = {
@@ -168,6 +183,7 @@ function assertPublicDigests(report) {
 
 test('public scene agrees with the recorded logical coordinates and both tier contrasts', async () => {
  const report = await sampleScene(publicScene());
+ assert.equal(report.schema, 'r0022-lunar-aureole/2');
  assert.deepEqual([report.slot.x, report.slot.y], [268.1, 55]);
  assert.ok(Math.abs(report.slot.radiusPx - 52.0704) < 1e-6);
  assert.ok(Math.abs(report.physical.x - 178.483) < 0.005);
@@ -200,9 +216,17 @@ for (const tier of ['refined', 'preview']) {
 
 test('a projection behind the camera reports unavailable geometry without an RGB claim', async () => {
  const report = await sampleScene({ ...publicScene(), utc: '2026-11-30T14:40:00Z' });
+ assert.equal(report.schema, 'r0022-lunar-aureole/2');
  assert.equal(report.status, 'behind-camera');
  assert.equal(report.physical, null);
  assert.equal(report.separationPx, null);
+ assert.equal(report.tiers, null);
+});
+
+test('an off-card projection reports geometry without emitting either tier', async () => {
+ const report = await sampleScene({ ...publicScene(), utc: '2026-11-30T04:20:00Z' });
+ assert.ok(report.physical.x > report.frame.width);
+ assert.equal(report.status, 'outside-card');
  assert.equal(report.tiers, null);
 });
 
@@ -566,17 +590,49 @@ for (const overlap of [false, true]) {
 }
 
 test('completed reports own independent snapshots of the scene and method', async () => {
- const scene = { ...publicScene(), utc: '2026-11-30T14:40:00Z', context: { label: 'fixture' } };
- const first = await sampleScene(scene);
- scene.utc = publicScene().utc;
- scene.context.label = 'changed';
- const observerAfterInputEdit = structuredClone(first.observer);
- first.method.searchRadiusPx = 3;
- first.method.weather.sky = 'changed';
+ const context = { source: { label: 'fixture' }, flags: [true, null, 3] };
+ const scene = { ...publicScene(), context };
+ const pending = sampleScene(scene);
+ scene.utc = '2026-11-30T14:40:00Z';
+ context.source.label = 'changed while pending';
+ const first = await pending;
+ assert.equal(first.status, 'measured');
+ context.flags.push(false);
+ context.source.label = 'changed after return';
+ assert.equal(first.observer.utc, publicScene().utc);
+ const label = { source: { label: 'fixture' }, flags: [true, null, 3] };
+ assert.deepEqual(first.observer.context, label);
+ assert.deepEqual(JSON.parse(JSON.stringify(first)).observer.context, label);
+ assert.throws(() => { first.observer.context.source.label = 'new'; }, TypeError);
+ assert.throws(() => { first.tiers.refined.outsideSlot.on[0] = 0; }, TypeError);
+ assert.throws(() => { first.method.searchRadiusPx = 3; }, TypeError);
+ assert.throws(() => { first.method.weather.sky = 'changed'; }, TypeError);
  const second = await sampleScene({ ...publicScene(), utc: '2026-11-30T14:40:00Z' });
- assert.deepEqual([observerAfterInputEdit.utc, observerAfterInputEdit.context.label,
-  second.method.searchRadiusPx, second.method.weather.sky],
- ['2026-11-30T14:40:00Z', 'fixture', 12, 'clear']);
+ assert.deepEqual([second.method.searchRadiusPx, second.method.weather.sky], [12, 'clear']);
+ assert.throws(() => { second.observer.utc = 'changed'; }, TypeError);
+});
+
+const cycle = {};
+cycle.self = cycle;
+for (const [name, value] of [
+ ['shared bytes', new Uint8Array(new SharedArrayBuffer(1))],
+ ['shared bytes with a plain prototype', Object.setPrototypeOf(new Uint8Array(new SharedArrayBuffer(1)), Object.prototype)],
+ ['a Set with a plain prototype', Object.setPrototypeOf(new Set(['discarded']), Object.prototype)],
+ ['a cycle', cycle], ['a Set', new Set(['discarded'])], ['a Map', new Map([['lost', 1]])],
+ ['a BigInt', 1n], ['NaN', NaN], ['negative zero', -0], ['undefined', undefined], ['a sparse array', Array(1)],
+ ['a hidden property', Object.defineProperty({}, 'lost', { value: 1 })],
+ ['an accessor', { get label() { throw new Error('accessor ran'); } }],
+ ['a proxy', new Proxy({}, { ownKeys() { throw new Error('proxy ran'); } })],
+]) {
+ test(`observer context refuses ${name} before reporting a measurement`, async () => {
+  await assert.rejects(sampleScene({ ...publicScene(), context: { source: value } }),
+   { name: 'TypeError', message: /context.*plain JSON data/ });
+ });
+}
+
+test('sample admission refuses an accessor on the scene without reading it', async () => {
+ const scene = { ...publicScene(), get context() { throw new Error('accessor ran'); } };
+ await assert.rejects(sampleScene(scene), { name: 'TypeError', message: /scene.*plain JSON data/i });
 });
 
 test('an authored photo-width change cannot leave a stale modeled limb in a sample', () => {
@@ -645,4 +701,80 @@ test('the census period counts two qualifying samples in one opening-noon interv
  assert.deepEqual(period.nights[0].measured.map(row => row.outsideSlotCodes), [40, 85]);
  assert.equal(period.totals.outside20, 2);
  assert.deepEqual(period.thresholds.find(row => row.codes === 20).all, { samples: 2, nights: 1 });
+});
+
+const openingDate = '2026-11-29';
+const start = Date.parse('2026-11-30T02:30:00Z');
+const step = 600_000;
+const interval = { openingNoonDate: openingDate, start, end: start + 2 * step };
+for (const [name, nights, first, last, message] of [
+ ['split rows for the same night', [{ ...interval, end: start + step }, { ...interval, start: start + step }],
+  openingDate, openingDate, /Duplicate opening-noon date/],
+ ['a November sample labeled February 1971', [{ ...interval, openingNoonDate: '1971-02-04' }],
+  '1971-02-04', '1971-02-04', /outside local noon-to-noon/],
+ ['reversed bounds', [{ ...interval, end: start - step }], openingDate, openingDate, /increasing integer bounds/],
+ ['nonfinite bounds', [{ ...interval, start: Infinity }], openingDate, openingDate, /plain JSON data/],
+ ['a date outside the period', [interval], '2026-11-30', '2026-11-30', /outside declared period/],
+ ['a normalized but invalid civil date', [{ ...interval, openingNoonDate: '2026-11-31' }],
+  openingDate, '2026-12-01', /valid civil date/],
+]) {
+ test(`census admission rejects ${name}`, async () => {
+  const { censusPeriod } = await import(diagnostic);
+  assert.throws(() => censusPeriod(publicScene(), { first, last, nights }), message);
+ });
+}
+
+test('census validates every interval before reading any sample or extraneous row data', async () => {
+ const { censusPeriod } = await import(diagnostic);
+ const first = openingDate, last = openingDate;
+ const nights = [interval, { ...interval, get start() { throw new Error('accessor ran'); } }];
+ assert.throws(() => censusPeriod(publicScene(), { first, last, nights }), /plain JSON data/);
+ assert.throws(() => censusPeriod(publicScene(), { first, last, nights: [interval], totals: { clockSamples: 9 } }),
+  /Unknown census period field: totals/);
+ const receipt = censusPeriod(publicScene(), { first, last, nights: [{ ...interval }] });
+ assert.throws(() => { receipt.nights[0].measured[0].outsideSlotCodes = 999; }, TypeError);
+ assert.throws(() => { receipt.thresholds[0].all.nights++; }, TypeError);
+ assert.deepEqual(receipt.thresholds[0].all, { samples: 2, nights: 1 });
+});
+
+test('census bounds follow the local noon across the fall DST change', async () => {
+ const { censusPeriod } = await import(diagnostic);
+ const site = { lat: 40, lon: -75, zone: 'America/New_York' };
+ const day = '2026-10-31';
+ const end = Date.parse('2026-11-01T17:00:00Z');
+ const night = { openingNoonDate: day, start: end - step, end };
+ const period = nights => ({ first: day, last: day, nights });
+ assert.equal(censusPeriod(site, period([night])).totals.clockSamples, 1);
+ assert.throws(() => censusPeriod(site, period([{ ...night, end: end + 1 }])), /outside local noon-to-noon/);
+});
+
+for (const [time, codes, hits] of [['02:40', 85, 0], ['03:00', 198, 1]]) {
+ test(`the single ${time}Z census cell has ${hits} H1-zero hits at 20 codes`, async () => {
+  const { censusPeriod } = await import(diagnostic);
+  const start = Date.parse(`2026-11-30T${time}:00Z`);
+  const result = censusPeriod(publicScene(), { first: openingDate, last: openingDate,
+   nights: [{ openingNoonDate: openingDate, start, end: start + step }] });
+  assert.equal(result.nights[0].measured[0].outsideSlotCodes, codes);
+  assert.deepEqual(result.thresholds.find(row => row.codes === 20).h1Zero, { samples: hits, nights: hits });
+ });
+}
+
+test('the illustrative November 30 morning keeps the filed local times, UTCs and outside-limb codes', async () => {
+ const { morningAlignment } = await import(diagnostic);
+ const day = '2026-11-30';
+ const { mornings } = morningAlignment(day, day);
+ assert.deepEqual(mornings.map(row => row.day), [day]);
+ assert.deepEqual(mornings[0].fixed.map(row => [row.local, row.utc, row.outsideSlotCodes]), [
+  ['2026-11-30T06:00:00', '2026-11-30T11:00:00.000Z', 133],
+  ['2026-11-30T06:08:00', '2026-11-30T11:08:00.000Z', 88],
+  ['2026-11-30T06:10:00', '2026-11-30T11:10:00.000Z', 62],
+ ]);
+});
+
+test('the provisional registry entry distinguishes the open G1 decision from diagnostic binding', () => {
+ const registry = readFileSync(new URL('../../IMPLICIT_STATES.md', import.meta.url), 'utf8');
+ const entry = registry.split('### ISM-MOON-022')[1]?.split('\n### ')[0];
+ assert.match(entry, /Status D \/ I \/ V \*\*not counted\*\* · Disposition \*\*PROPOSED\*\*/);
+ assert.match(entry, /G1[^\n]+retain or revisit[^\n]+H1\/A02[^\n]+calendar slot[^\n]+physical direction/);
+ assert.match(entry, /ELIMINATED in this diagnostic[^\n]+deriving both tiers from the requested job alone/);
 });

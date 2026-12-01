@@ -3,7 +3,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { parseArgs } from 'node:util';
+import { parseArgs, types } from 'node:util';
 import { runInNewContext } from 'node:vm';
 import { nativeJob } from '../../real-sky/native-contract.mjs';
 import { encodeNativeFrame } from '../../real-sky/native-encoding.mjs';
@@ -68,7 +68,66 @@ if (maskRadius !== painterRadius) {
 }
 
 export function publicScene() {
- return { utc: '2026-11-30T02:40:00Z', lat: 24.47, lon: 39.61, zone: 'Asia/Riyadh' };
+ return Object.freeze({ utc: '2026-11-30T02:40:00Z', lat: 24.47, lon: 39.61, zone: 'Asia/Riyadh' });
+}
+
+function freezeData(value) {
+ if (value && typeof value === 'object') {
+  for (const child of Object.values(value)) freezeData(child);
+  Object.freeze(value);
+ }
+ return value;
+}
+
+function plainError(label) {
+ return new TypeError(`${label} must be plain JSON data`);
+}
+
+function dataProperty(object, key, label) {
+ const descriptor = Object.getOwnPropertyDescriptor(object, key);
+ if (typeof key !== 'string' || !descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) throw plainError(label);
+ return descriptor.value;
+}
+
+function recordFields(value, label, allowed) {
+ if (!value || typeof value !== 'object' || types.isProxy(value)) throw plainError(label);
+ const prototype = Object.getPrototypeOf(value);
+ if (prototype !== Object.prototype && prototype !== null) throw plainError(label);
+ // Built-in containers can retain internal data after a prototype replacement.
+ if (types.isArrayBufferView(value) || types.isAnyArrayBuffer(value) || types.isMap(value) ||
+     types.isSet(value) || types.isWeakMap(value) || types.isWeakSet(value) || types.isDate(value) ||
+     types.isRegExp(value) || types.isNativeError(value) || types.isBoxedPrimitive(value) ||
+     types.isPromise(value)) throw plainError(label);
+ return Object.fromEntries(Reflect.ownKeys(value).map(key => {
+  if (allowed && !allowed.includes(key)) throw new TypeError(`Unknown ${label} field: ${String(key)}`);
+  return [key, dataProperty(value, key, label)];
+ }));
+}
+
+function copyJsonData(value, label, ancestors = new Set()) {
+ if (value === null || typeof value === 'string' || typeof value === 'boolean' ||
+     (Number.isFinite(value) && !Object.is(value, -0))) return value;
+ if (!value || typeof value !== 'object' || types.isProxy(value) || ancestors.has(value)) throw plainError(label);
+ ancestors.add(value);
+ let copy;
+ if (Array.isArray(value)) {
+  if (Object.getPrototypeOf(value) !== Array.prototype || Reflect.ownKeys(value).length !== value.length + 1) throw plainError(label);
+  copy = Array.from({ length: value.length }, (_, i) =>
+   copyJsonData(dataProperty(value, String(i), label), label, ancestors));
+ } else {
+  copy = Object.fromEntries(Object.entries(recordFields(value, label))
+   .map(([key, child]) => [key, copyJsonData(child, label, ancestors)]));
+ }
+ ancestors.delete(value);
+ return copy;
+}
+
+function validateSite({ lat, lon, zone }, requireZone = false) {
+ if (!Number.isFinite(lat) || Math.abs(lat) > 90) throw new RangeError('Invalid native latitude');
+ if (!Number.isFinite(lon) || Math.abs(lon) > 180) throw new RangeError('Invalid native longitude');
+ if (!requireZone && zone === undefined) return;
+ if (typeof zone !== 'string') throw new TypeError('Time zone must be a primitive string');
+ new Intl.DateTimeFormat('en', { timeZone: zone });
 }
 
 function distance(x, y, point) {
@@ -80,8 +139,8 @@ function insideCard(x, y, { width, height, cornerRadiusPx: r }) {
   Math.hypot(Math.max(0, r - x, x - width + r), Math.max(0, r - y, y - height + r)) <= r;
 }
 
-function snapshotFor({ lat, lon, zone, context }, utcMs) {
- return Object.freeze({ ...SCENARIO, utcMs, lat, lon, tz: zone, context: structuredClone(context) });
+function snapshotFor({ lat, lon, zone }, utcMs) {
+ return Object.freeze({ ...SCENARIO, utcMs, lat, lon, tz: zone });
 }
 
 function geometry(snapshot) {
@@ -98,7 +157,31 @@ function geometry(snapshot) {
   separationPx: physical ? distance(x, y, physical) : null };
 }
 
-export function measureContrast(full, removed, { frame, physical, slot }) {
+const typedArrayBuffer = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(Uint8Array.prototype), 'buffer').get;
+
+function copyRgba(view) {
+ if (!(types.isUint8Array(view) || types.isUint8ClampedArray(view)) ||
+     types.isSharedArrayBuffer(typedArrayBuffer.call(view))) {
+  throw new TypeError('Expected non-shared RGBA byte views');
+ }
+ return new Uint8Array(view);
+}
+
+export function measureContrast(full, removed, geometry) {
+ const spec = copyJsonData(geometry, 'Contrast geometry');
+ const { frame, physical, slot } = spec ?? {};
+ const { width, height, cornerRadiusPx } = frame ?? {};
+ if (!Number.isSafeInteger(width) || width <= 0 || !Number.isSafeInteger(height) || height <= 0 ||
+     !Number.isSafeInteger(width * height * 4) || !Number.isFinite(cornerRadiusPx) ||
+     cornerRadiusPx < 0 || cornerRadiusPx > Math.min(width, height) / 2 ||
+     (physical !== null && (!Number.isFinite(physical?.x) || !Number.isFinite(physical?.y))) ||
+     !Number.isFinite(slot?.x) || !Number.isFinite(slot?.y) || !Number.isFinite(slot?.radiusPx) || slot.radiusPx < 0) {
+  throw new RangeError('Invalid contrast geometry');
+ }
+ return freezeData(scoreContrast(copyRgba(full), copyRgba(removed), spec));
+}
+
+function scoreContrast(full, removed, { frame, physical, slot }) {
  const { width, height } = frame;
  if (full.length !== width * height * 4 || full.length !== removed.length) throw new RangeError('Unmatched RGBA buffer dimensions');
  let peak = null, outsideSlot = null;
@@ -251,33 +334,24 @@ function projectionStatus(g) {
 
 export async function sampleScene(scene, ...extra) {
  if (extra.length || !scene || typeof scene !== 'object') throw new TypeError('Expected one scene request');
- for (const key of Reflect.ownKeys(scene)) {
-  if (!['utc', 'lat', 'lon', 'zone', 'context'].includes(key)) throw new TypeError(`Unknown scene field: ${String(key)}`);
- }
- const { utc, lat, lon, zone, context } = scene;
- const utcMs = Date.parse(utc);
- if (typeof utc !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(utc) ||
-     !Number.isFinite(utcMs) || new Date(utcMs).toISOString().replace('.000Z', 'Z') !== utc.replace('.000Z', 'Z')) {
-  throw new RangeError('Use a valid UTC instant such as 2026-11-30T02:40:00Z');
- }
- if (zone !== undefined) {
-  if (typeof zone !== 'string') throw new TypeError('Time zone must be a primitive string');
-  new Intl.DateTimeFormat('en', { timeZone: zone });
- }
- const g = geometry(snapshotFor({ lat, lon, zone, context }, utcMs));
+ const { utc, lat, lon, zone, context } = recordFields(scene, 'scene', ['utc', 'lat', 'lon', 'zone', 'context']);
+ const utcMs = utcInstant(utc);
+ const site = { lat, lon, zone };
+ validateSite(site);
+ const label = context === undefined ? undefined : copyJsonData(context, 'Observer context');
+ const g = geometry(snapshotFor(site, utcMs));
  const { sun, moon } = g.state;
  const status = projectionStatus(g);
  const { observer: jobObserver, options } = g.job;
  const observer = { utc: date(jobObserver.utcMs).replace('.000Z', 'Z'), lat: jobObserver.latDeg, lon: jobObserver.lonDeg,
-  zone: g.snapshot.tz, ...(g.snapshot.context === undefined ? {} : { context: g.snapshot.context }) };
+  ...(zone === undefined ? {} : { zone }), ...(label === undefined ? {} : { context: label }) };
  const report = { schema: 'r0022-lunar-aureole/2', observer, method: methodFor(g.snapshot),
   frame: g.frame, status,
   sunAltDeg: sun.altDeg, moonAltDeg: moon.altDeg, moonFraction: moon.illuminatedFraction,
   slot: g.slot, physical: g.physical, separationPx: g.separationPx, tiers: null };
- if (status !== 'measured') return report;
+ if (status !== 'measured') return freezeData(report);
  const atmosphere = resolveSkyInputs(jobObserver, options.atmosphere).atmosphere;
- const job = Object.freeze({ ...g.job, observer: Object.freeze(jobObserver),
-  options: Object.freeze({ ...options, atmosphere }) });
+ const job = freezeData({ ...g.job, options: { ...options, atmosphere } });
  const raster = await deriveRefinedRaster(job);
  const refinedSky = refinedFields(raster, job, sun.altDeg);
  const previewRaster = renderNativeBackgroundPreview(g.snapshot).raster;
@@ -287,11 +361,11 @@ export async function sampleScene(scene, ...extra) {
  for (const tier of ['refined', 'preview']) {
   const { full, removed, workerPrepared, ...metadata } = atmospherePair({ ...g, job }, tier, tier === 'refined' ? refinedSky : null);
   report.tiers[tier] = { ...metadata, skySha256: sha256(full), counterfactualSha256: sha256(removed),
-   ...measureContrast(full, removed, g) };
+   ...scoreContrast(full, removed, g) };
   if (tier === 'preview') report.tiers[tier].matchesProductSkyBytes = Buffer.from(full).equals(Buffer.from(previewBytes));
   else report.tiers[tier].workerPrepared = workerPrepared;
  }
- return report;
+ return freezeData(report);
 }
 
 const MINUTE = 60_000;
@@ -300,11 +374,32 @@ const STEP = 10 * MINUTE;
 const PERIODS = [['2026-10-01', '2026-11-29'], ['2026-12-01', '2026-12-30']];
 const MORNING_SITE = { lat: 40, lon: -75, zone: 'America/New_York', label: 'Illustrative mid-latitude grid point' };
 const date = ms => new Date(ms).toISOString();
+function utcInstant(utc) {
+ if (typeof utc === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(utc)) {
+  const ms = Date.parse(utc);
+  if (Number.isFinite(ms) && date(ms).replace('.000Z', 'Z') === utc.replace('.000Z', 'Z')) return ms;
+ }
+ throw new RangeError('Use a valid UTC instant such as 2026-11-30T02:40:00Z');
+}
+
+function civilDate(value) {
+ if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && !value.startsWith('0000')) {
+  const ms = Date.parse(value);
+  if (Number.isFinite(ms) && date(ms).slice(0, 10) === value) return value;
+ }
+ throw new RangeError('Use a valid civil date (YYYY-MM-DD)');
+}
+
+function dateRange(first, last) {
+ if (civilDate(first) > civilDate(last)) throw new RangeError('Reversed civil date range');
+}
+
 const days = function* (first, last) {
  for (let ms = Date.parse(first); ms <= Date.parse(last); ms += DAY) yield date(ms).slice(0, 10);
 };
 
 function civilClock(zone) {
+ if (typeof zone !== 'string') throw new TypeError('Time zone must be a primitive string');
  const formatter = new Intl.DateTimeFormat('en-CA', {
   timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit',
   hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
@@ -328,16 +423,19 @@ function civilClock(zone) {
  return { local, clock };
 }
 
+function noonBounds(clock, day) {
+ return [clock(day, '12:00'), clock(date(Date.parse(day) + DAY).slice(0, 10), '12:00')];
+}
+
 export function censusSchedule(zone) {
  const { clock } = civilClock(zone);
- return PERIODS.map(([first, last]) => ({
+ return freezeData(PERIODS.map(([first, last]) => ({
   first, last,
-  nights: Array.from(days(first, last), openingNoonDate => ({
-   openingNoonDate,
-   start: clock(openingNoonDate, '12:00'),
-   end: clock(date(Date.parse(openingNoonDate) + DAY).slice(0, 10), '12:00'),
-  })),
- }));
+  nights: Array.from(days(first, last), openingNoonDate => {
+   const [start, end] = noonBounds(clock, openingNoonDate);
+   return { openingNoonDate, start, end };
+  }),
+ })));
 }
 
 function screenedContrast(g) {
@@ -348,11 +446,11 @@ function screenedContrast(g) {
  if (status !== 'measured') return { status, contrast: null };
  if (g.separationPx <= 40) return { status: 'separation-at-or-below-40', contrast: null };
  const pair = atmospherePair(g, 'census');
- return { status, contrast: measureContrast(pair.full, pair.removed, g) };
+ return { status, contrast: scoreContrast(pair.full, pair.removed, g) };
 }
 
 function censusNight(site, { openingNoonDate, start, end }) {
- const counts = { clockSamples: 0, eligible: 0, inCard: 0, separated: 0, near20: 0, outside20: 0 };
+ const counts = { clockSamples: 0, eligible: 0, inCard: 0 };
  const measured = [];
  for (let ms = start; ms < end; ms += STEP) {
   counts.clockSamples++;
@@ -363,18 +461,41 @@ function censusNight(site, { openingNoonDate, start, end }) {
   if (status === 'behind-camera' || status === 'outside-card') continue;
   counts.inCard++;
   if (!contrast) continue;
-  counts.separated++;
   const peakCodes = contrast.peak?.codes ?? null, outsideSlotCodes = contrast.outsideSlot?.codes ?? null;
-  if (peakCodes >= 20) counts.near20++;
-  if (outsideSlotCodes >= 20) counts.outside20++;
   measured.push({ utc: date(ms), sunAltDeg: g.state.sun.altDeg, moonFraction: g.state.moon.illuminatedFraction,
    physical: g.physical, separationPx: g.separationPx, peakCodes, outsideSlotCodes });
  }
+ counts.separated = measured.length;
+ counts.near20 = measured.filter(row => row.peakCodes >= 20).length;
+ counts.outside20 = measured.filter(row => row.outsideSlotCodes >= 20).length;
  return { openingNoonDate, counts, measured };
 }
 
-export function censusPeriod(site, { first, last, nights: intervals }) {
- const nights = intervals.map(interval => censusNight(site, interval));
+export function censusPeriod(site, period) {
+ const { lat, lon, zone, utc, label } = recordFields(site, 'census site', ['lat', 'lon', 'zone', 'utc', 'label']);
+ const observer = { lat, lon, zone };
+ validateSite(observer, true);
+ if (utc !== undefined) utcInstant(utc);
+ if (label !== undefined && typeof label !== 'string') throw plainError('Census site label');
+ const { first, last, nights: proposed } = recordFields(period, 'census period', ['first', 'last', 'nights']);
+ dateRange(first, last);
+ const intervals = copyJsonData(proposed, 'Census intervals');
+ if (!Array.isArray(intervals) || intervals.length === 0) throw new RangeError('Census period requires observing nights');
+ const { clock } = civilClock(zone);
+ const seen = new Set();
+ for (const interval of intervals) {
+  const { openingNoonDate, start, end } = recordFields(interval, 'census interval', ['openingNoonDate', 'start', 'end']);
+  civilDate(openingNoonDate);
+  if (openingNoonDate < first || openingNoonDate > last) throw new RangeError('Opening-noon date outside declared period');
+  if (seen.has(openingNoonDate)) throw new RangeError('Duplicate opening-noon date: ' + openingNoonDate);
+  if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start >= end) {
+   throw new RangeError('Census interval requires increasing integer bounds');
+  }
+  const [noon, nextNoon] = noonBounds(clock, openingNoonDate);
+  if (start < noon || end > nextNoon) throw new RangeError('Census interval outside local noon-to-noon bounds');
+  seen.add(openingNoonDate);
+ }
+ const nights = intervals.map(interval => censusNight(observer, interval));
  const totals = Object.fromEntries(Object.keys(nights[0].counts)
   .map(key => [key, nights.reduce((sum, night) => sum + night.counts[key], 0)]));
  const summarize = (threshold, band) => {
@@ -385,10 +506,12 @@ export function censusPeriod(site, { first, last, nights: intervals }) {
   codes, all: summarize(codes, () => true), deepNight: summarize(codes, sun => sun <= -18),
   twilight: summarize(codes, sun => sun > -18), h1Zero: summarize(codes, sun => sun >= -12),
  }));
- return { first, last, totals, thresholds, nights };
+ return freezeData({ first, last, totals, thresholds, nights });
 }
 
-function morningAlignment(site) {
+export function morningAlignment(first = '2026-10-01', last = '2026-12-30') {
+ dateRange(first, last);
+ const site = MORNING_SITE;
  const { local, clock } = civilClock(site.zone);
  const fixedTimes = ['06:00', '06:08', '06:10'];
  const sunriseOffsetsMinutes = Array.from({ length: 13 }, (_, i) => 60 - 5 * i);
@@ -409,7 +532,7 @@ function morningAlignment(site) {
    sunAltDeg: g.state.sun.altDeg, moonAltDeg: g.state.moon.altDeg, separationPx: g.separationPx,
    outsideSlotCodes: contrast?.outsideSlot?.codes ?? null };
  }
- const mornings = Array.from(days('2026-10-01', '2026-12-30'), day => {
+ const mornings = Array.from(days(first, last), day => {
   const rise = sunrise(day);
   const fixed = fixedTimes.map(time => ({ time, ...measure(clock(day, time)) }));
   const beforeSunrise = sunriseOffsetsMinutes.map(minutes => ({ minutes, ...measure(rise - minutes * MINUTE) }));
@@ -417,16 +540,16 @@ function morningAlignment(site) {
    row.outsideSlotCodes !== null && (!peak || row.outsideSlotCodes > peak.outsideSlotCodes) ? row : peak, null);
   return { day, sunrise: { utc: date(rise), local: local(rise) }, fixed, beforeSunrise, hourPeak };
  });
- return { site, sunriseAltitudeDeg: -0.833, fixedTimes, sunriseOffsetsMinutes, mornings };
+ return freezeData({ site: { ...site }, sunriseAltitudeDeg: -0.833, fixedTimes, sunriseOffsetsMinutes, mornings });
 }
 
 function census() {
  const { lat, lon, zone } = publicScene();
  const site = { lat, lon, zone, label: 'Public synthetic fixture site' };
- return { schema: 'r0022-lunar-aureole-census/1', method: methodFor(SCENARIO), site, cadenceMinutes: 10,
+ return freezeData({ schema: 'r0022-lunar-aureole-census/1', method: methodFor(SCENARIO), site, cadenceMinutes: 10,
   screening: 'Local opening noon to next noon, exclusive. Sun < -6°, Moon > 0°, centre in rounded card, separation > 40 px. Refined lattice with atmosphere-only physical meter.',
   periods: censusSchedule(zone).map(period => censusPeriod(site, period)),
-  morningAlignment: morningAlignment(MORNING_SITE) };
+  morningAlignment: morningAlignment() });
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
@@ -438,7 +561,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
  if ((lat === undefined) !== (lon === undefined) || lat?.trim() === '' || lon?.trim() === '') {
   throw new Error('Supply both --lat and --lon in decimal degrees');
  }
- const scene = publicScene();
+ const scene = { ...publicScene() };
  if (lat !== undefined) Object.assign(scene, { lat: Number(lat), lon: Number(lon), zone: 'UTC' });
  if (utc !== undefined) scene.utc = utc;
  console.log(JSON.stringify(runCensus ? census() : await sampleScene(scene), null, 2));
