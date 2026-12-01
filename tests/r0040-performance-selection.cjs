@@ -25,7 +25,9 @@ function fixture(t,presentation='retained',costsById={}){
     for(const [i,cost] of costs.entries())if(cost>0){const id=callbacks.length;frames[i].callbackIds.push(id);callbacks.push({id,frameId:i,t:frames[i].t,
       entered:frames[i].t+0.125,exited:frames[i].t+0.125+cost,elapsed:cost,error:false});}
     const raw={schema:'r0040-performance-raw-v1',binding,clock:'original-page-performance',interval:{start,end},evidenceScope:'source-control',nativeQualified:false,humanQualified:false,ownerAccepted:false,
-      cpuThrottle:{schema:'r0040-cpu-throttle-v1',engine,requestedRate:1,appliedRate:1,method:'fresh-owned-browser-default-1x',status:'APPLIED',targetScope:'owned page main-thread; workers/GPU/physical device not established'},
+      cpuThrottle:{schema:'r0040-cpu-throttle-v1',engine,requestedRate:1,appliedRate:1,method:'fresh-owned-browser-default-1x',status:'APPLIED',binding:structuredClone(binding),
+        calibration:{status:'NOT PERFORMED',reason:'baseline research census uses fresh owned default 1x; paired calibration is a performance-stage observation'},
+        targetScope:'owned page main-thread; workers/GPU/physical device not established'},
       pageTimeOriginMs:1000000,frames,callbacks,frameCount:frames.length,callbackCount:callbacks.length,completedThrough:end,overflow:{frames:0,callbacks:0},activeWrapper:true};
     const rel='raw/'+index+'.json',bytes=JSON.stringify(raw,null,2)+'\n';fs.writeFileSync(path.join(rawRoot,rel),bytes);
     census.entries.push({cellId:cell.id,status:'COMPLETE',raw:{path:rel,sha256:hash(bytes)}});

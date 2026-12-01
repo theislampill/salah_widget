@@ -18,7 +18,7 @@ The existing qualification workflow allows pinned action/tool downloads before o
 
 The provisioner admits only the four hard-coded Linux/x64 release assets from `eugeneware/ffmpeg-static` release `b6.1.1` (release ID262550235), including license and README. Each has an exact length and SHA-256 in source. Release label `b6.1.1` and the required reported executable version `7.0.2` are recorded separately. It streams into a fresh owned temporary directory, verifies the entire set and rereads hashes before executable permission, bounded version execution or PATH publication. It sends no token/cookie, limits redirects to the named HTTPS asset hosts, and removes owned partial acquisition on failure. Only the setup stage uses this acquisition path; registered controls use tiny injected byte streams.
 
-The source controls fail before implementation and pass17/17 afterward, including partial/oversize/hash/HTTP/timeout/wrong-version and cleanup/publication controls. [Their receipt](evidence/R0040/round8/ci-media-source-controls-receipt.json) pins source and logs. An actual local acquisition failed before the first asset: [FAIL receipt](evidence/R0040/round8/ci-media-local-provision.json), no execution or PATH publication. Bounded direct HEAD reported `EAI_AGAIN`; sanctioned-proxy HEAD timed out. No repaired transport or successful install is inferred. The exact-candidate hosted step must verify actual acquisition and reported versions. The local existing FFmpeg/ffprobe7.1.5 can run local media controls but cannot establish hosted7.0.2 installation.
+The source controls fail before implementation and pass17/17 afterward, including partial/oversize/hash/HTTP/timeout/wrong-version and cleanup/publication controls. [Their receipt](evidence/R0040/round8/ci-media-source-controls-receipt.json) pins source and logs. An actual local acquisition failed before the first asset: [FAIL receipt](evidence/R0040/round8/ci-media-local-provision.json), no execution or PATH publication. Bounded direct HEAD reported `EAI_AGAIN`; sanctioned-proxy HEAD timed out. No repaired transport or successful install is inferred. The later 80ade995 hosted run verified all four assets and both 7.0.2-static version-log hashes; its [readback receipt](evidence/R0040/round8/ci-media-hosted-80ade995.json) is exact to that head. Every replacement candidate still needs its own hosted result. The local existing FFmpeg/ffprobe7.1.5 can run local media controls but cannot establish hosted7.0.2 installation.
 
 ## Final execution preconditions
 
@@ -44,3 +44,24 @@ source/helper/diagnostic bytes are identical. The other71 cases were freshly
 run in the final isolated sequence. [Control receipts](evidence/R0040/round8/aureole-partition-controls.json)
 are not the final integrated whole-population verdict. Timing variation remains
 a host property, so the partition supplies headroom without promising duration.
+
+## Independent source block despite a passing hosted population
+
+Hosted run [46742359022](https://github.com/theislampill/salah_widget/actions/runs/46742359022)
+at 80ade995 completed all 98 registered groups in 1,224.823 seconds with
+`PASS_WITH_DECLARED_FAILURES (10)`, sourceUnchanged=true and no setup errors.
+J2 was `PASS_WITH_DECLARED_FAILURES (9)` and J3 was `PASS_WITH_DECLARED_FAILURES (1)`;
+J1/J4/J5 printed `PASS`. The four-asset media setup receipt and both executable
+version-log digests were read back. This establishes that hosted prerequisite,
+not source correctness or a result for a later head.
+
+The independent assessment of the same candidate was BLOCKED by five reproduced
+source defects: stale inner throttle evidence, valid timing lost before media
+refusal, isolation failure lost behind cleanup, adverse acceptance rows hidden
+by PASS aggregates, and a fresh nested signed envelope entering its own census.
+The [five-finding record](evidence/R0040/round8/source-review-remediation-80ade995.json)
+binds their counterexamples and subsequent source repairs.
+The local parity/V1/pins receipts passed at 80ade995. Its local whole run was
+interrupted with exit 130 after the independent block; it has no terminal
+whole-population verdict and receives no full-run credit. Both this interruption
+and the passing hosted result remain attributed to80ade995.

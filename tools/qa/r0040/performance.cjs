@@ -14,20 +14,57 @@ function need(ok,code,message){if(!ok){const error=Error(code+': '+message);erro
 function stats(values){need(values.length>0&&values.every(Number.isFinite),'PERFORMANCE_SAMPLES','finite samples required');
   const sorted=[...values].sort((a,b)=>a-b),sum=values.reduce((a,b)=>a+b,0);
   return {count:values.length,sum,mean:sum/values.length,p95:sorted[Math.ceil(.95*sorted.length)-1],min:sorted[0],max:sorted.at(-1)};}
+function validateCalibrationSpec(spec,code){
+  need(spec&&Number.isSafeInteger(spec.iterations)&&spec.iterations>0&&spec.iterations<=10000000
+    &&Number.isSafeInteger(spec.seed)&&spec.seed>=0&&spec.seed<=0xffffffff
+    &&Number.isSafeInteger(spec.samples)&&spec.samples>0&&spec.samples<=100,
+    code,'bounded fixed-work calibration specification required');
+}
+function validateCalibrationBatch(value,spec,code){
+  validateCalibrationSpec(spec,code);
+  need(value&&value.iterations===spec.iterations&&value.seed===spec.seed
+    &&value.clock==='original-page-performance'&&value.scope==='fixed-work-page-main-thread-calibration'
+    &&Number.isSafeInteger(value.checksum)&&value.checksum>=0&&value.checksum<=0xffffffff
+    &&Array.isArray(value.results)&&value.results.length===spec.samples
+    &&value.results.every(r=>r&&Number.isFinite(r.elapsed)&&r.elapsed>0&&r.checksum===value.checksum),
+    code,'actual bound finite positive calibration samples required');
+  return value;
+}
+function validateCalibrationPair(calibration,code){
+  const {baseline,applied}=calibration||{},spec={iterations:baseline?.iterations,seed:baseline?.seed,samples:baseline?.results?.length};
+  validateCalibrationBatch(baseline,spec,code);validateCalibrationBatch(applied,spec,code);
+  need(baseline.checksum===applied.checksum&&!Object.hasOwn(calibration,'status'),code,'paired fixed workload must match without a contradictory status');
+  const ratio=stats(applied.results.map(r=>r.elapsed)).mean/stats(baseline.results.map(r=>r.elapsed)).mean;
+  need(Number.isFinite(ratio)&&ratio>0&&Number.isFinite(calibration.meanElapsedRatio)
+    &&Math.abs(calibration.meanElapsedRatio-ratio)<=8*Number.EPSILON*Math.max(1,ratio)
+    &&calibration.ratioIsDiagnostic===true&&calibration.effectiveHardwareFactorQualified===false,
+    code,'paired calibration ratio must match its samples and remain diagnostic');
+}
 function validateThrottleRecord(receipt,binding){
-  need(receipt?.schema==='r0040-cpu-throttle-v1'&&receipt.engine===binding.engine&&[1,4].includes(binding.requestedRate)
+  need(binding&&receipt?.binding&&canonical(receipt.binding)===canonical(binding),
+    'PERFORMANCE_THROTTLE','applied throttle receipt differs from the current attempt/source/config/plan binding');
+  need(receipt.schema==='r0040-cpu-throttle-v1'&&receipt.engine===binding.engine&&[1,4].includes(binding.requestedRate)
     &&receipt.requestedRate===binding.requestedRate&&receipt.appliedRate===binding.requestedRate&&receipt.status==='APPLIED',
     'PERFORMANCE_THROTTLE','actual applied engine/rate record differs from the requested arm');
+  const research=binding.cellId===binding.sourceCellId&&binding.planSha256===binding.researchPlanSha256;
+  const followOn=binding.cellId!==binding.sourceCellId&&binding.planSha256!==binding.researchPlanSha256;
+  need(research||followOn,'PERFORMANCE_THROTTLE','explicit research or performance follow-on binding required');
   if(binding.requestedRate===1)need(receipt.method==='fresh-owned-browser-default-1x','PERFORMANCE_THROTTLE','fresh owned default 1x scope required');
   else{
     need(binding.engine==='chromium'&&receipt.method==='cdp-Emulation.setCPUThrottlingRate'&&Array.isArray(receipt.events)
       &&receipt.events.length===2&&receipt.events.every((e,i)=>e.command==='Emulation.setCPUThrottlingRate'&&e.rate===[1,4][i]&&e.acknowledged===true),
       'PERFORMANCE_THROTTLE','actual CDP baseline and 4x command acknowledgements are required');
-    const {baseline,applied}=receipt.calibration||{};
-    need(baseline&&applied&&Number.isSafeInteger(baseline.iterations)&&baseline.iterations>0&&baseline.iterations===applied.iterations
-      &&Number.isSafeInteger(baseline.seed)&&baseline.seed===applied.seed&&baseline.checksum===applied.checksum
-      &&[baseline,applied].every(batch=>Array.isArray(batch.results)&&batch.results.length>0&&batch.results.every(s=>Number.isFinite(s.elapsed)&&s.elapsed>0&&s.checksum===batch.checksum))
-      &&baseline.results.length===applied.results.length,'PERFORMANCE_THROTTLE','actual paired fixed-work calibration samples required');
+  }
+  if(research){const calibration=receipt.calibration;
+    need(binding.requestedRate===1&&calibration?.status==='NOT PERFORMED'&&typeof calibration.reason==='string'&&calibration.reason.trim().length>0
+      &&Object.keys(calibration).every(key=>['status','reason'].includes(key))
+      &&(!Object.hasOwn(receipt,'events')||Array.isArray(receipt.events)&&receipt.events.length===0),
+      'PERFORMANCE_THROTTLE','research 1x must retain its explicit uncalibrated fresh-browser route');
+  }else{
+    if(binding.requestedRate===1)need(Array.isArray(receipt.events)&&receipt.events.length===0,'PERFORMANCE_THROTTLE','performance 1x has no CPU override commands');
+    // Calibration precedes navigation. Its original clock/scope labels are
+    // checked, but it has no epoch to join to the later measurement page.
+    validateCalibrationPair(receipt.calibration,'PERFORMANCE_THROTTLE');
   }
 }
 function summarizePerformance(raw,{expectedBinding,interval}){
@@ -147,19 +184,12 @@ function cpuCapability(engine,rate){
     reason:rate===4&&engine!=='chromium'?'Playwright CDP CPU throttling is Chromium-only; no qualified external 4x adapter is installed':null};
 }
 function createCpuThrottle({engine,rate,context,page,calibration={iterations:1000000,seed:17041,samples:5},onFailure=()=>{}}){
-  need(Number.isSafeInteger(calibration.iterations)&&calibration.iterations>0&&calibration.iterations<=10000000
-    &&Number.isSafeInteger(calibration.seed)&&calibration.seed>=0&&calibration.seed<=0xffffffff
-    &&Number.isSafeInteger(calibration.samples)&&calibration.samples>0&&calibration.samples<=100,
-    'CPU_CALIBRATION','bounded fixed-work calibration specification required');
+  validateCalibrationSpec(calibration,'CPU_CALIBRATION');
   const capability=cpuCapability(engine,rate),receipt={schema:'r0040-cpu-throttle-v1',...capability,appliedRate:null,
     targetScope:'owned page main-thread emulation; workers/GPU/physical device not established',workerThrottlingVerified:false,gpuThrottlingVerified:false,
     calibration:null,restoration:{status:'NOT ATTEMPTED'},release:{status:'NOT ATTEMPTED'},events:[]};
   let session=null,pending=null,restorePromise=null,touched=false;
-  const check=value=>{need(value&&value.iterations===calibration.iterations&&value.seed===calibration.seed
-    &&value.clock==='original-page-performance'&&value.scope==='fixed-work-page-main-thread-calibration'
-    &&Number.isSafeInteger(value.checksum)&&value.checksum>=0&&value.checksum<=0xffffffff
-    &&Array.isArray(value.results)&&value.results.length===calibration.samples
-    &&value.results.every(r=>Number.isFinite(r.elapsed)&&r.elapsed>0&&r.checksum===value.checksum),'CPU_CALIBRATION','actual bound finite positive calibration samples required');return value;};
+  const check=value=>validateCalibrationBatch(value,calibration,'CPU_CALIBRATION');
   async function apply(){
     if(pending)throw Error('CPU_THROTTLE_INPUT: duplicate apply');
     pending=(async()=>{

@@ -3,11 +3,12 @@
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path'),Module=require('node:module');
 function api(){return require('../tools/qa/r0040/performance.cjs');}
 function binding(durationMs=64,requestedRate=1){return {schema:'r0040-performance-binding-v1',candidate:{commit:'a'.repeat(40),tree:'b'.repeat(40),productSha256:'c'.repeat(64),authoredSha256:'d'.repeat(64),instrumentSha256:'e'.repeat(64)},
-  configSha256:'1'.repeat(64),measurementConfigSha256:'2'.repeat(64),planSha256:'3'.repeat(64),researchPlanSha256:'4'.repeat(64),
-  cellId:'source-control',sourceCellId:'source-control',engine:'chromium',presentation:'retained',attemptId:'10000000-0000-4000-8000-000000000001',
+  configSha256:'1'.repeat(64),measurementConfigSha256:'2'.repeat(64),planSha256:(requestedRate===1?'4':'3').repeat(64),researchPlanSha256:'4'.repeat(64),
+  cellId:requestedRate===1?'source-control':'source-control-performance-4x',sourceCellId:'source-control',engine:'chromium',presentation:'retained',attemptId:'10000000-0000-4000-8000-000000000001',
   sourceSha256:'5'.repeat(64),parameterSha256:'6'.repeat(64),fixtureSha256:'7'.repeat(64),requestedRate,metricSha256:api().METRIC_SHA256,durationMs};}
 function rawFixture(){const b=binding();return {schema:'r0040-performance-raw-v1',binding:b,interval:{start:0,end:64},clock:'original-page-performance',pageTimeOriginMs:1000,
-  cpuThrottle:{schema:'r0040-cpu-throttle-v1',engine:'chromium',requestedRate:1,appliedRate:1,method:'fresh-owned-browser-default-1x',status:'APPLIED'},
+  cpuThrottle:{schema:'r0040-cpu-throttle-v1',engine:'chromium',requestedRate:1,appliedRate:1,method:'fresh-owned-browser-default-1x',status:'APPLIED',binding:structuredClone(b),
+    calibration:{status:'NOT PERFORMED',reason:'baseline research census uses fresh owned default 1x; paired calibration is a performance-stage observation'}},
   evidenceScope:'source-control',nativeQualified:false,humanQualified:false,ownerAccepted:false,activeWrapper:true,completedThrough:64,frameCount:4,callbackCount:4,overflow:{frames:0,callbacks:0},
   frames:[{id:0,t:0,callbackIds:[0,1],closed:true},{id:1,t:16,callbackIds:[],closed:true},{id:2,t:32,callbackIds:[2],closed:true},{id:3,t:48,callbackIds:[3],closed:true}],
   callbacks:[{id:0,frameId:0,t:0,entered:1,exited:2,elapsed:1,error:false},{id:1,frameId:0,t:0,entered:3,exited:6,elapsed:3,error:false},
@@ -21,7 +22,7 @@ test('literal mean/p95 uses per-original-frame sums, including idle frames, and 
   assert.equal(s.device.status,'OUTSTANDING');assert.equal(s.nativeQualified,false);
 });
 test('nearest-rank p95 is neither the mean nor an interpolated percentile',()=>{
-  const r=rawFixture();r.binding=binding(1600);r.interval.end=r.completedThrough=1600;r.frameCount=r.callbackCount=100;
+  const r=rawFixture();r.binding=binding(1600);r.cpuThrottle.binding=structuredClone(r.binding);r.interval.end=r.completedThrough=1600;r.frameCount=r.callbackCount=100;
   r.frames=Array.from({length:100},(_,id)=>({id,t:id*16,callbackIds:[id],closed:true}));
   r.callbacks=r.frames.map((f,id)=>({id,frameId:id,t:f.t,entered:f.t+1,exited:f.t+1+(id+1)/100,elapsed:(id+1)/100,error:false}));
   const s=api().summarizePerformance(r,{expectedBinding:r.binding,interval:r.interval});
@@ -42,8 +43,10 @@ test('candidate, config, plan, metric, interval and throttle identities cannot b
 });
 test('real slow cadence remains measured performance data instead of an L1 capture refusal',()=>{
   const r=rawFixture();r.binding=binding(128,4);r.interval.end=r.completedThrough=128;
-  r.cpuThrottle={...r.cpuThrottle,requestedRate:4,appliedRate:4,method:'cdp-Emulation.setCPUThrottlingRate',events:[{command:'Emulation.setCPUThrottlingRate',rate:1,acknowledged:true},{command:'Emulation.setCPUThrottlingRate',rate:4,acknowledged:true}],
-    calibration:{baseline:{iterations:1,seed:1,checksum:3,results:[{elapsed:1,checksum:3}]},applied:{iterations:1,seed:1,checksum:3,results:[{elapsed:4,checksum:3}]}}};
+  r.cpuThrottle={...r.cpuThrottle,binding:structuredClone(r.binding),requestedRate:4,appliedRate:4,method:'cdp-Emulation.setCPUThrottlingRate',events:[{command:'Emulation.setCPUThrottlingRate',rate:1,acknowledged:true},{command:'Emulation.setCPUThrottlingRate',rate:4,acknowledged:true}],
+    calibration:{baseline:{iterations:1,seed:1,checksum:3,clock:'original-page-performance',scope:'fixed-work-page-main-thread-calibration',results:[{elapsed:1,checksum:3}]},
+      applied:{iterations:1,seed:1,checksum:3,clock:'original-page-performance',scope:'fixed-work-page-main-thread-calibration',results:[{elapsed:4,checksum:3}]},
+      meanElapsedRatio:4,ratioIsDiagnostic:true,effectiveHardwareFactorQualified:false}};
   r.frames.forEach(f=>{f.t*=2;});r.callbacks.forEach(c=>{const shift=c.t;c.t*=2;c.entered+=shift;c.exited+=shift;});
   const s=api().summarizePerformance(r,{expectedBinding:r.binding,interval:r.interval});
   assert.equal(s.rafIntervalMs.mean,32);assert.equal(s.perRafCallbackElapsedMs.mean,4);assert.equal(s.p2Qualified,false);
@@ -110,7 +113,7 @@ test('sampler sealing exposes bounded immutable chunks and retains the closing c
   assert.throws(()=>sandbox.__r40Performance.chunk({kind:'callbacks',offset:0,count:129}),/bound|chunk/);
   const r={...header,frames:Array.from(sandbox.__r40Performance.chunk({kind:'frames',offset:0,count:128})),
     callbacks:Array.from(sandbox.__r40Performance.chunk({kind:'callbacks',offset:0,count:128})),
-    cpuThrottle:rawFixture().cpuThrottle,
+    cpuThrottle:{...rawFixture().cpuThrottle,binding:binding(32)},
     evidenceScope:'source-control',nativeQualified:false,humanQualified:false,ownerAccepted:false};
   const s=api().summarizePerformance(r,{expectedBinding:binding(32),interval:header.interval});
   assert.equal(s.rafIntervalMs.p95,32,'the last frame-to-closing-boundary delay is not discarded');
@@ -157,7 +160,7 @@ test('executed synthetic multiplier and no-op 4x command defects are killed by i
   await throttle.apply();await throttle.restore();assert.throws(()=>assert.deepEqual(events,[1,4,1,'detach']),assert.AssertionError);
 });
 test('one very slow but complete positive callback remains measured data with its literal sample count',()=>{
-  const r=rawFixture();r.binding=binding(60000);r.interval.end=r.completedThrough=60000;r.frameCount=r.callbackCount=1;
+  const r=rawFixture();r.binding=binding(60000);r.cpuThrottle.binding=structuredClone(r.binding);r.interval.end=r.completedThrough=60000;r.frameCount=r.callbackCount=1;
   r.frames=[{id:0,t:0,callbackIds:[0],closed:true}];r.callbacks=[{id:0,frameId:0,t:0,entered:1,exited:50001,elapsed:50000,error:false}];
   const s=api().summarizePerformance(r,{expectedBinding:r.binding,interval:r.interval});
   assert.equal(s.callbackElapsedMs.count,1);assert.equal(s.callbackElapsedMs.mean,50000);assert.equal(s.callbackElapsedMs.p95,50000);

@@ -366,7 +366,8 @@ function nativeLaunchOptions(engine,proxy){
     'media.peerconnection.enabled':false,'media.peerconnection.ice.proxy_only':true};
   return options;
 }
-async function prepareContext(context,env,fixture,performanceBinding=null){
+async function prepareContext(context,env,fixture,performanceBinding=null,observeIsolation){
+  need(typeof observeIsolation==='function','synchronous isolation observation hook required');
   await context.route('**/*',async route=>{
     const request=route.request(),url=request.url();let host='';try{host=new URL(url).hostname;}catch{}
     const local=/^(data|blob):/.test(url)||iso.isLoopHost(host);
@@ -382,7 +383,10 @@ async function prepareContext(context,env,fixture,performanceBinding=null){
     performanceBinding?{fixture,performance:{binding:performanceBinding}}:fixture);
   context.on('request',r=>{let host='';try{host=new URL(r.url()).hostname;}catch{}env.observed.push({layer:'browser',host,url:r.url().slice(0,200),type:r.resourceType(),outcome:'issued',t0:Date.now()});});
   context.on('requestfinished',r=>{let host='';try{host=new URL(r.url()).hostname;}catch{}
-    if(!iso.isLoopHost(host)&&!/^(data|blob):/.test(r.url()))env.observed.push({layer:'browser',host,url:r.url().slice(0,200),outcome:'finished-UNEXPECTED',t0:Date.now()});});
+    if(!iso.isLoopHost(host)&&!/^(data|blob):/.test(r.url())){
+      const observed={layer:'browser',host,url:r.url().slice(0,200),outcome:'finished-UNEXPECTED',t0:Date.now()};env.observed.push(observed);
+      observeIsolation({stage:'requestfinished',error:Error('ISOLATION FAILURE: non-loopback request finished at the browser layer'),observed});
+    }});
   context.on('requestfailed',r=>{let host='';try{host=new URL(r.url()).hostname;}catch{}env.observed.push({layer:'browser',host,url:r.url().slice(0,200),outcome:'failed:'+(r.failure()?.errorText||''),t0:Date.now()});});
 }
 function entryUrl(env,cell,fixture){
@@ -400,7 +404,27 @@ function readyPredicate(options){
 }
 function readLabels(){const e=document.querySelector('#wi');return {title:e?.title||'',aria:e?.getAttribute('aria-label')||''};}
 function captureEnded(){return window.captureMarker?.clock?.end!==null&&Number.isFinite(window.captureMarker?.clock?.end);}
-async function closeEnvironment(env){
+function readCompletedMarkerInterval(durationMs){
+  const marker=window.captureMarker,clock=marker?.clock,history=marker?.history||[];
+  const start=history.find(row=>row[1]===clock?.start),end=history.find(row=>row[1]===clock?.end);
+  return {schema:'r0040-completed-marker-interval-v1',clock:'original-page-performance',pageTimeOriginMs:performance.timeOrigin,
+    start:clock?.start,end:clock?.end,deadline:clock?.deadline,durationMs,startFrameId:start?.[0],endFrameId:end?.[0]};
+}
+function completedMarkerInterval(value,durationMs){
+  need(value?.schema==='r0040-completed-marker-interval-v1'&&value.clock==='original-page-performance'
+    &&Number.isFinite(value.pageTimeOriginMs)&&value.pageTimeOriginMs>0
+    &&[value.start,value.end,value.deadline].every(Number.isFinite)&&value.start>=0
+    &&value.durationMs===durationMs&&value.deadline===value.start+durationMs&&value.end>=value.deadline
+    &&Number.isSafeInteger(value.startFrameId)&&value.startFrameId>=0&&Number.isSafeInteger(value.endFrameId)&&value.endFrameId>value.startFrameId,
+    'complete original marker interval and its actual start/closing frames are required for timing');
+  return {start:value.start,end:value.end};
+}
+// Observation and disposal are distinct operations. This function synchronously
+// calls finish/records its isolation observation BEFORE it returns a completion
+// promise. Every environment owner, including late acquisitions, uses this same
+// boundary. Awaiting server closure cannot postpone the first-failure journal.
+function beginEnvironmentClose(env,observeIsolation){
+  need(typeof observeIsolation==='function','synchronous isolation observation hook required');
   const servers=[...(env.origins?.servers||[]),env.proxy?.server].filter(Boolean);
   const closed=servers.map(server=>new Promise((resolve,reject)=>{
     if(server.listening)server.once('close',resolve);
@@ -408,10 +432,15 @@ async function closeEnvironment(env){
   }));
   let summary,failure;
   try{summary=env.finish();}catch(error){failure=error;}
-  for(const server of servers)server.closeAllConnections?.();
-  await Promise.all(closed);
-  if(failure)throw failure;
-  return summary;
+  if(summary&&Number.isFinite(summary.allowedExternal)&&summary.allowedExternal>0)
+    failure||=Error('ISOLATION FAILURE: '+summary.allowedExternal+' non-loopback request(s) observed in the final summary');
+  try{observeIsolation({stage:'environment-finish',summary,error:failure});}
+  catch(error){failure||=error;} // A journal-write refusal must not skip owned disposal.
+  for(const server of servers)try{if(server.listening)server.close();server.closeAllConnections?.();}catch(error){failure||=error;}
+  const completion=Promise.all(closed).then(()=>{if(failure)throw failure;return summary;});
+  // The owner may first await browser/context disposal. Handle rejection now,
+  // while preserving the same rejecting promise for its later cleanup receipt.
+  completion.catch(()=>{});return completion;
 }
 
 async function runNativeWorker(request,options={}){
@@ -427,6 +456,16 @@ async function runNativeWorker(request,options={}){
   const outcome=createMonotoneOutcome(report,{request,attemptDir});
   const notRun=reason=>outcome.transition({status:'NOT RUN',reason,
     rowResults:(request?.cell?.acceptanceRows||[]).map(row=>({row,status:'NOT RUN',reason}))});
+  const observeIsolation=({stage,summary,error,observed,rowResults})=>{
+    if(summary)report.isolation=summary;
+    const known=error&&/^ISOLATION FAILURE\b/.test(String(error.message||error))?String(error.message||error):
+      summary&&Number.isFinite(summary.allowedExternal)&&summary.allowedExternal>0?'ISOLATION FAILURE: non-loopback request escaped isolation':null;
+    if(!known)return false;
+    report.isolationObservation={stage,reason:known,...(observed?{observed}:{})};
+    outcome.transition({status:'FAIL',reason:known,rowResults:rowResults||report.rowResults},'isolation');
+    return true;
+  };
+  const disposeEnvironment=value=>beginEnvironmentClose(value,observeIsolation);
   let env,browser,context,page,capture,captureSealed=false,clock,validated,closing=false,measurement,cpuThrottle,performanceInstalled=false;
   const pendingAcquisitions=new Set();
   const errors=[],cleanup={};
@@ -483,10 +522,11 @@ async function runNativeWorker(request,options={}){
       executionFixture:executionCell.fixture,sourceCellId:executionCell.id,metricScope:'application rAF callback elapsed time only',
       observationLoad:cell.type==='research'?'co-observed with marker/style/display acquisition':'timing-only follow-on; no display recorder',
       fullFrameCostMeasured:false,p2Qualified:false};
-    const collectPerformance=async interval=>{
+    const collectPerformance=async(interval,expectedPageTimeOriginMs=null)=>{
       const header=await bounded(()=>page.evaluate(readPerformanceHeader,interval),'seal original performance samples');
       need(header&&Number.isSafeInteger(header.frameCount)&&header.frameCount>=0&&header.frameCount<=65536
         &&Number.isSafeInteger(header.callbackCount)&&header.callbackCount>=0&&header.callbackCount<=262144,'bounded performance census header required');
+      if(expectedPageTimeOriginMs!==null)need(header.pageTimeOriginMs===expectedPageTimeOriginMs,'timing and original marker page origins differ');
       const raw={...header,frames:[],callbacks:[],evidenceScope:sourceOnly?'source-control':'native-page-observation',
         nativeQualified:false,humanQualified:false,ownerAccepted:false,cpuThrottle:JSON.parse(JSON.stringify(report.cpuThrottle)),
         observationLoad:report.performance.observationLoad};
@@ -497,19 +537,19 @@ async function runNativeWorker(request,options={}){
       }
       writeOnce(attemptDir,'performance-raw.json',raw);
       report.performance.raw={path:relative(path.join(attemptDir,'performance-raw.json')),sha256:hash(json(raw)),bytes:Buffer.byteLength(json(raw))};
-      const summary=performanceInstrument.summarizePerformance(raw,{expectedBinding:measurement.binding,interval:header.interval});
+      const summary=performanceInstrument.summarizePerformance(raw,{expectedBinding:measurement.binding,interval:interval??header.interval});
       writeOnce(attemptDir,'performance-summary.json',summary);
       report.performance.summary={path:relative(path.join(attemptDir,'performance-summary.json')),sha256:hash(json(summary)),bytes:Buffer.byteLength(json(summary))};
       return summary;
     };
     report.clockDomains={budget:'original-node-attempt',measurement:'original-page-performance',numericalEpochsJoined:false};
-    env=await acquire('loopback setup',()=>deps.createEnv({root,extra:{'/__r0040_entry.html':()=>({type:'text/html; charset=utf-8',body:binding.source.bytes})}}),closeEnvironment);
+    env=await acquire('loopback setup',()=>deps.createEnv({root,extra:{'/__r0040_entry.html':()=>({type:'text/html; charset=utf-8',body:binding.source.bytes})}}),disposeEnvironment);
     const proxy={server:'http://127.0.0.1:'+env.proxy.port,bypass:'<-loopback>'};
     const pw=deps.loadPlaywright();need(pw[cell.engine]?.launch,'bundled requested browser unavailable');
     browser=await acquire('headed bundled browser launch',()=>pw[cell.engine].launch({...nativeLaunchOptions(cell.engine,proxy),timeout:Math.min(30000,remaining())}),value=>value.close());
     context=await acquire('owned context',()=>browser.newContext({viewport:{width:392,height:610},deviceScaleFactor:1,timezoneId:'Asia/Riyadh',
       locale:'en-US',reducedMotion:executionCell.fixture.reduced?'reduce':'no-preference',serviceWorkers:'block',proxy}),value=>value.close());
-    await bounded(()=>prepareContext(context,env,fixture,measurement?.binding),'routes and single fixture installation');
+    await bounded(()=>prepareContext(context,env,fixture,measurement?.binding,observeIsolation),'routes and single fixture installation');
     page=await bounded(()=>context.newPage(),'first page');page.on('pageerror',error=>errors.push(String(error.message||error)));
     performanceInstalled=!!measurement;
     report.browser={engine:cell.engine,version:browser.version(),headed:true,viewport:{width:392,height:610},dpr:1};
@@ -563,11 +603,24 @@ async function runNativeWorker(request,options={}){
     if(cell.type==='horizon')report.horizonIntervention=await bounded(()=>page.evaluate(horizonIntervention,cell.fixture),'declared horizon anchor');
     await bounded(()=>page.evaluate(armMarker),'marker arm');
     await bounded(()=>page.waitForFunction(captureEnded,null,{timeout:remaining(),polling:100}),'complete original capture interval');
+    // Timing has its own completed original-clock boundary. Retain it before
+    // recorder stop, raw sealing, crop or any L1 gate can refuse the media. The
+    // full display log is still read only after the recorder actually closes.
+    let timingInterval=null;
+    if(measurement){
+      const completed=await bounded(()=>page.evaluate(readCompletedMarkerInterval,durationMs),'completed original marker interval');
+      timingInterval=completedMarkerInterval(completed,durationMs);
+      writeOnce(attemptDir,'performance-interval.json',completed);
+      await collectPerformance(timingInterval,completed.pageTimeOriginMs);
+    }
     const metadata={...binding.metadata,engine:cell.engine,productSha256:request.identity.productSha256,sourceSha256:binding.sourceSha256,
       presentation:binding.presentation,fixture:cell.fixture,sourceIdentity:request.identity,originalAttemptClock:clock.original};
     let originalDisplayCapture;
     const sealed=await bounded(()=>capture.stop({durationMs,metadata,readDisplayCapture:async()=>{
-      originalDisplayCapture=await page.evaluate(readFrameLog);return originalDisplayCapture;
+      originalDisplayCapture=await page.evaluate(readFrameLog);
+      if(timingInterval)need(canonical({start:originalDisplayCapture?.pageClock?.start,end:originalDisplayCapture?.pageClock?.end})===canonical(timingInterval),
+        'complete media interval differs from the independently retained timing interval');
+      return originalDisplayCapture;
     }}),'recorder stop and first-generation seal');
     captureSealed=true;
     writeOnce(attemptDir,'media-pin.json',{schema:'r0040-worker-media-pin-v1',artifactPathBase:'campaign-root',manifest:{path:relative(path.join(captureDir,'manifest.json')),sha256:sealed.manifestSha256,
@@ -577,9 +630,6 @@ async function runNativeWorker(request,options={}){
     const labels=await bounded(()=>page.evaluate(readLabels),'actual accessible labels');
     const styleRules=cell.type==='styles'?await bounded(()=>page.evaluate(readStyleRules),'applicable style rules'):null;
     await bounded(()=>page.evaluate(finishObservation),'remove observation intervention');
-    // Timing data has an independent gate. Preserve it before L1 may refuse a
-    // real slow/janky clip; never multiply a 1x result to fabricate a 4x arm.
-    if(measurement)await collectPerformance(originalDisplayCapture?.pageClock&&{start:originalDisplayCapture.pageClock.start,end:originalDisplayCapture.pageClock.end});
     const verification=await bounded(()=>deps.verifyLosslessCapture({folder:captureDir,expectedManifestSha256:sealed.manifestSha256,...config.capture}),'independent media verification');
     need(verification.cadence?.eligible===true&&(verification.verdict==='PASS_MEDIA_INTEGRITY'||sourceOnly&&verification.verdict==='PASS_SYNTHETIC_CONTROL'),'external lossless media is not eligible');
     writeOnce(attemptDir,'verification.json',verification);
@@ -599,8 +649,8 @@ async function runNativeWorker(request,options={}){
     report.browser={engine:cell.engine,version:browser.version(),headed:true,viewport:{width:392,height:610},dpr:1};
     report.acquisitionStatus='complete';report.scope=sourceOnly?'source-control':cell.type==='research'?'native-research-acquisition':'native-'+validated.campaign+'-observation';
     if(validated.campaign==='instrument'){
-      if(env.summary().allowedExternal!==0)outcome.transition({status:'FAIL',reason:'ISOLATION FAILURE: non-loopback request escaped isolation',
-        rowResults:cell.acceptanceRows.map(row=>({row,status:'FAIL',reason:'owned isolation allowed an external request'}))},'isolation');
+      observeIsolation({stage:'instrument-assessment',summary:env.summary(),
+        rowResults:cell.acceptanceRows.map(row=>({row,status:'FAIL',reason:'owned isolation allowed an external request'}))});
       if(cell.type==='isolation')need(env.summary().externalAttempts>0,'isolation control did not observe its blocked destination');
       outcome.transition({status:'PASS',reason:'bounded native instrument cell acquired and independently verified',
         rowResults:cell.acceptanceRows.map(row=>({row,status:row==='R40-X1'?'PASS':'REVIEW REQUIRED',reason:row==='R40-X1'?'this native capture is lossless and frame-exact':'single instrument cell does not complete the full acceptance row'}))});
@@ -612,6 +662,9 @@ async function runNativeWorker(request,options={}){
     if(error.verification)try{writeOnce(attemptDir,'verification-refusal.json',error.verification);}catch{}
   }finally{
     closing=true;
+    // Observe finish-time failures before ANY capture, protocol, context or
+    // browser cleanup await. Server completion is a separate owned obligation.
+    const serverClosing=env?disposeEnvironment(env):null;
     const close=async(name,operation,onFailure=null)=>{let timer;try{await Promise.race([Promise.resolve().then(operation),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('cleanup timeout')),5000);})]);cleanup[name]='closed';}
       catch(error){cleanup[name]=String(error.message||error);(report.cleanupFailures||=[]).push({resource:name,reason:cleanup[name]});
         if(onFailure)try{onFailure(error);}catch(journalError){report.failureRetentionError=String(journalError.message||journalError);}
@@ -625,11 +678,7 @@ async function runNativeWorker(request,options={}){
       need(report.performanceRestoration?.status==='RESTORED','owned performance wrapper was not restored');});
     if(context)await close('context',()=>context.close());
     if(browser)await close('browser',async()=>{await browser.close();need(!browser.isConnected||!browser.isConnected(),'owned browser remains connected');});
-    if(env)await close('server',async()=>{
-      try{report.isolation=await closeEnvironment(env);if(report.isolation.allowedExternal!==0)throw Error('non-loopback request allowed');}
-      catch(error){if(/ISOLATION FAILURE|non-loopback request allowed/.test(error.message))outcome.transition({status:'FAIL',reason:'ISOLATION FAILURE: '+error.message,
-        rowResults:report.rowResults},'isolation');throw error;}
-    });
+    if(serverClosing)await close('server',()=>serverClosing);
     if(pendingAcquisitions.size)cleanup.pendingAcquisitions=[...pendingAcquisitions];
     if(clock){report.finalOriginalClockSample=clock.read();
       if(!report.finalOriginalClockSample.withinWindow||options.signal?.aborted)

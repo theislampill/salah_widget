@@ -272,9 +272,80 @@
       "receipt": "ci-media-local-provision.json",
       "diagnosis": "A separate five-second direct HEAD returned EAI_AGAIN; sanctioned-proxy HEAD timed out. No successful acquisition or deeper transport cause is asserted."
     },
-    "localExistingTools": "ffmpeg and ffprobe7.1.5-0+deb13u1; hosted pinned release assets are configured to report7.0.2. Local source qualification is not proof of hosted installation."
+    "localExistingTools": "ffmpeg and ffprobe7.1.5-0+deb13u1; hosted pinned release assets are configured to report7.0.2. Local source qualification is not proof of hosted installation.",
+    "hostedActualSetup": {
+      "head": "80ade99550fa7b67474532b251b21d821df0024e",
+      "status": "READY",
+      "receipt": "ci-media-hosted-80ade995.json",
+      "receiptSha256": "9da49cbc8a9b08e6fbb41024309c0dd2c902a1c0c51fa8d8872b6d804afe5f2e",
+      "executableVersions": "ffmpeg 7.0.2-static; ffprobe 7.0.2-static",
+      "verifiedAssets": 4,
+      "versionLogDigestsChecked": true,
+      "currentSourceQualified": false
+    }
   },
   "failureLedgerChanged": false,
   "nativeCampaignRun": false,
-  "ownerDecisionOrWaiver": false
+  "ownerDecisionOrWaiver": false,
+  "laterCheckpoint80ade995": {
+    "head": "80ade99550fa7b67474532b251b21d821df0024e",
+    "tree": "76d40297d03659551a1bfc28451f75d41f8b64c0",
+    "independentAssessment": "BLOCKED; five reproduced source defects",
+    "sourceReview": "source-review-remediation-80ade995.json",
+    "local": {
+      "completedGates": [
+        {
+          "job": "parity",
+          "verdict": "PASS",
+          "receiptSha256": "a88f0db4a4b1756350df547b07ae638b3fab36a0894245fc42ce0936a61a925c"
+        },
+        {
+          "job": "v1",
+          "verdict": "PASS",
+          "receiptSha256": "b37b192f87d19f7589f200a78e2a19a966d5399b1fde440b85f68570bd5cc451"
+        },
+        {
+          "job": "pins",
+          "verdict": "PASS",
+          "receiptSha256": "cef3c7cb594b6686ba7c2ad914fb8ff31ad26f462724bfaeea5f5cd0d7310993"
+        }
+      ],
+      "wholePopulation": "INCOMPLETE",
+      "exitCode": 130,
+      "reason": "Interrupted after independent source blockers; no terminal whole-population verdict",
+      "wholePopulationCredit": false
+    },
+    "hosted": {
+      "runId": 46742359022,
+      "url": "https://github.com/theislampill/salah_widget/actions/runs/46742359022",
+      "completedJobVerdicts": {
+        "J1": "PASS",
+        "J4": "PASS",
+        "J5": "PASS"
+      },
+      "suites": "PASS_WITH_DECLARED_FAILURES (10)",
+      "mediaSetupStep": "READY; all four exact asset digests and version-log digests read back",
+      "suiteSeconds": 1224.823,
+      "sourceUnchanged": true,
+      "setupErrors": [],
+      "plannedGroups": 98,
+      "jobVerdicts": {
+        "J2": "PASS_WITH_DECLARED_FAILURES (9)",
+        "J3": "PASS_WITH_DECLARED_FAILURES (1)"
+      },
+      "artifactId": 15542120163,
+      "artifactSha256": "832f3b83e02b969bc81515b7c3a6ccccef4c3682ce28e20308841b2825c178ee",
+      "suitesReceiptSha256": "d0b0f8a7d892db8f84a7944f783fae600939c9a98ea55939404c0cfa414d5c8d",
+      "runnerReceiptSha256": "3379eac6af11eaefbf3245b399ba376b728507b5e2d84f759955ff899fbe0505",
+      "mediaSetupReceipt": "ci-media-hosted-80ade995.json",
+      "qualificationLimit": "These actual hosted results do not override the five independent source blockers or qualify any replacement candidate."
+    },
+    "pagesProjection": {
+      "advisory": true,
+      "projectedBytes": 340964508,
+      "receiptSha256": "73abe5368c951ec8186e329d5b8ea65914517e2161b196eac46f72e497ebed5f",
+      "actualBuild": false,
+      "deliveryCredit": false
+    }
+  }
 }

@@ -81,3 +81,51 @@ qualification,158 R0040 source and17 media-setup cases. The [preflight receipt](
 records those exact groups and the source manifest pin. They are275 focused
 cases, not the full registered verdict or final exact-head evidence. Final
 published-candidate assessment and local/hosted runs are still required.
+
+## Second independent source block and structural countermeasures
+
+Independent assessment of 80ade995 was BLOCKED with five concrete source
+counterexamples. The hosted population later passed with the unchanged ten
+Linux declarations; it did not override those findings. The local whole run was
+interrupted after the block and remains INCOMPLETE. Exact receipts, hashes and
+repair controls are retained in
+[source-review-remediation-80ade995.json](source-review-remediation-80ade995.json)
+and the qualification history.
+
+Timing admission now joins the real inner throttle receipt to the current raw
+binding and validates the producer's calibration schema. Complete timing is
+retained at the actual original marker boundary before media stop/crop/L1 can
+refuse it. The recurring failure-retention family prompted a structural change:
+one synchronous observation hook and one environment disposal boundary record
+known isolation failure before any cleanup await, including late resources.
+The shared L1 validator, marker, failure journal and controller bytes remain
+unchanged. Existing positive test fixtures gained the actual emitted metadata;
+no old assertion, threshold or expected-failure entry was weakened.
+
+The exact replacement candidate still needs its own independent source
+assessment and local/hosted qualification. Final receipt publication remains
+in draft PR191 to avoid changing a source commit in order to describe its own
+later test result. No browser, Windows, physical-display, human or device
+campaign has been supplied by these source repairs.
+
+
+The custody repair now rejects contradictory row/aggregate verdicts and binds
+new envelopes to exactly one excluded envelope path. It retains genuine
+negative history and both documented row-identity spellings. The first repair
+would have refused otherwise valid older envelopes merely for missing new
+metadata; five compatibility RED controls exposed that before publication.
+Fresh semantic validation plus a no-exclusion legacy projection preserves valid
+old root/outside-attempt packs without forgiving stale PASS or the old broken
+nested route. Final custody controls are 36/36 PASS with five killed defects;
+the existing 20 real-media controls remain byte-identical. See
+[b4-b5-source-repair.json](b4-b5-source-repair.json). These controls and the
+published-sealer compatibility check supply source evidence only.
+
+
+The integrated repair preflight is PASS with no setup errors and unchanged
+source: 46 runner-contract + 54 qualification + 20 real-media + 174 R0040 source
++ 36 custody controls = 330 cases in 101.109 seconds. The unchanged real-media
+suite freshly passed against the repaired custody implementation. The
+[integrated repair receipt](integrated-repair-preflight-receipt.json) binds
+these selected results. It does not replace the forthcoming exact published
+candidate's independent assessment or complete registered population.

@@ -1809,7 +1809,9 @@
     "tests/r0040-png.cjs",
     "tests/r0040-retained-readout.cjs",
     "tests/r0040-performance.cjs",
-    "tests/r0040-performance-selection.cjs"
+    "tests/r0040-performance-selection.cjs",
+    "tests/r0040-throttle-binding.cjs",
+    "tests/r0040-worker-boundaries.cjs"
    ],
    "protocol": "auto",
    "inputs": [
@@ -1825,7 +1827,9 @@
     "tests/r0040-png.cjs",
     "tests/r0040-retained-readout.cjs",
     "tests/r0040-performance.cjs",
-    "tests/r0040-performance-selection.cjs"
+    "tests/r0040-performance-selection.cjs",
+    "tests/r0040-throttle-binding.cjs",
+    "tests/r0040-worker-boundaries.cjs"
    ],
    "covers": [
     "tests/r0040-campaign.cjs",
@@ -1840,7 +1844,9 @@
     "tests/r0040-png.cjs",
     "tests/r0040-retained-readout.cjs",
     "tests/r0040-performance.cjs",
-    "tests/r0040-performance-selection.cjs"
+    "tests/r0040-performance-selection.cjs",
+    "tests/r0040-throttle-binding.cjs",
+    "tests/r0040-worker-boundaries.cjs"
    ],
    "timeout": 120
   },
@@ -1878,6 +1884,23 @@
    "inputs": [
     "tests/r0040-ci-media.cjs",
     ".github/workflows/qualification.yml"
+   ]
+  },
+  {
+   "name": "r0040-research-pack-custody",
+   "argv": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "tests/r0040-research-pack-custody.cjs"
+   ],
+   "protocol": "auto",
+   "timeout": 60,
+   "covers": [
+    "tests/r0040-research-pack-custody.cjs"
+   ],
+   "inputs": [
+    "tests/r0040-research-pack-custody.cjs"
    ]
   }
  ],

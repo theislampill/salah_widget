@@ -484,6 +484,8 @@ async function performanceHarness(t,{engine='chromium',rate=4,campaign='performa
     }
     if(fn.name==='readPerformanceChunk'){assert(arg.count<=128);return raw[arg.kind].slice(arg.offset,arg.offset+arg.count);}
     if(fn.name==='restorePerformanceProbe')return {status:'RESTORED',clockReplaced:false};
+    if(fn.name==='readCompletedMarkerInterval')return {schema:'r0040-completed-marker-interval-v1',clock:'original-page-performance',pageTimeOriginMs:1000,
+      start:0,end:selected.durationSeconds*1000,deadline:selected.durationSeconds*1000,durationMs:selected.durationSeconds*1000,startFrameId:0,endFrameId:3};
     if(fn.name==='readFrameLog')return {geometry:{card:[0,0,325,530],marker:[5,538,80,8],viewport:[392,610],dpr:1},markerHistory:[[0,0,1000],[1,16,1016]],pageClock:{start:0,end:selected.durationSeconds*1000}};
     return baseEvaluate(fn,arg);
   };

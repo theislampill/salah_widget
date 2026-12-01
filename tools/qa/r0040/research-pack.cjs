@@ -146,7 +146,47 @@ function validateDesign(design) {
 }
 function timestamp(value) { need(typeof value === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{3})?Z$/.test(value) && Number.isFinite(Date.parse(value)), 'TIMESTAMP'); return Date.parse(value); }
 
-async function collect(options) {
+const STATUS_RANK = new Map([['PASS', 0], ['REVIEW REQUIRED', 1], ['NOT RUN', 2], ['FAIL', 3]]);
+const rowIdentity = value => typeof value === 'string' && /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,199}$/.test(value);
+function declaredRows(cell) {
+  if (cell.acceptanceRows === undefined) return null; // Compatible with the documented earlier input shape.
+  need(Array.isArray(cell.acceptanceRows) && cell.acceptanceRows.length > 0 &&
+    cell.acceptanceRows.every(rowIdentity) && new Set(cell.acceptanceRows).size === cell.acceptanceRows.length, 'ROW_RESULTS_SET');
+  return new Set(cell.acceptanceRows);
+}
+function conservativeAggregate(status, children) {
+  need(STATUS_RANK.has(status) && children.every(value => STATUS_RANK.has(value)), 'ROW_RESULTS_SCHEMA');
+  // Cleanup/instrument failure may legitimately make the aggregate worse than
+  // every leaf. It may never make an observed adverse leaf disappear.
+  need(children.every(value => STATUS_RANK.get(status) >= STATUS_RANK.get(value)), 'ROW_RESULTS_AGGREGATE');
+}
+function validateRows(record, expectedRows, current) {
+  need(record && STATUS_RANK.has(record.status), 'ROW_RESULTS_SCHEMA');
+  let rows = record.rowResults;
+  if (rows === undefined && !current && ['FAIL', 'NOT RUN'].includes(record.status)) rows = [];
+  need(Array.isArray(rows), 'ROW_RESULTS_SCHEMA');
+  const completeRows = ['PASS', 'REVIEW REQUIRED'].includes(record.status), seen = new Set();
+  if (completeRows) need(rows.length > 0, 'ROW_RESULTS_SCHEMA');
+  const normalized = rows.map(row => {
+    need(row && typeof row === 'object' && !Array.isArray(row) && STATUS_RANK.has(row.status), 'ROW_RESULTS_SCHEMA');
+    const hasRow = Object.hasOwn(row, 'row'), hasId = Object.hasOwn(row, 'id');
+    need((hasRow || hasId) && (!hasRow || rowIdentity(row.row)) && (!hasId || rowIdentity(row.id)) &&
+      (!hasRow || !hasId || row.row === row.id), 'ROW_RESULTS_SCHEMA');
+    const name = hasRow ? row.row : row.id;
+    need(!seen.has(name), 'ROW_RESULTS_DUPLICATE'); seen.add(name);
+    if (expectedRows) need(expectedRows.has(name), 'ROW_RESULTS_SET');
+    const value = {...row, row: name}; delete value.id; return value;
+  });
+  // Failed/unrun historical attempts can be sparse; inventing unobserved rows
+  // would corrupt that history. A claimed completed result must cover its declared set.
+  if (expectedRows && completeRows) need(seen.size === expectedRows.size, 'ROW_RESULTS_SET');
+  conservativeAggregate(record.status, normalized.map(row => row.status));
+  if (current && record.status === 'REVIEW REQUIRED') need(record.acquisitionStatus === 'complete', 'INCOMPLETE_MATRIX');
+  return normalized;
+}
+
+async function collect(options, envelopePath) {
+  if (envelopePath !== null) relative(envelopePath); // Legacy verification has no file exclusion.
   const b = boundedRoot(options.root), refs = {};
   for (const [role, name] of [['report', 'Report'], ['design', 'Design'], ['protocol', 'Protocol'], ['mediaPins', 'MediaPins']])
     refs[role] = b.add({path: options[role + 'Path'], sha256: options['expected' + name + 'Sha256']}, 'INPUT_DIGEST');
@@ -169,36 +209,45 @@ async function collect(options) {
   for (const cell of report.cells) {
     const designCell = expected.get(cell.id), entry = byPin.get(cell.id);
     need(cell.engine === designCell.engine && ['PASS', 'REVIEW REQUIRED'].includes(cell.status) && Array.isArray(cell.attempts) && cell.attempts.length > 0, 'INCOMPLETE_MATRIX');
-    const last = cell.attempts.at(-1);
+    const last = cell.attempts.at(-1), expectedRows = declaredRows(cell); let lastRows;
     need(last.status === cell.status && (last.status !== 'REVIEW REQUIRED' || last.acquisitionStatus === 'complete') && entry.attempt === last.number, 'INCOMPLETE_MATRIX');
     for (let index = 0; index < cell.attempts.length; index++) {
       const attempt = cell.attempts[index], folder = cell.id + '/attempt-' + String(index + 1).padStart(3, '0');
       need(attempt.number === index + 1 && attempt.folder === folder && !folders.has(folder) && ['PASS', 'FAIL', 'NOT RUN', 'REVIEW REQUIRED'].includes(attempt.status), 'ATTEMPT_HISTORY'); folders.add(folder);
       timestamp(attempt.startedUtc); if (attempt.endedUtc) need(timestamp(attempt.endedUtc) >= timestamp(attempt.startedUtc), 'ATTEMPT_HISTORY');
       if (attempt === last) need(attempt.endedUtc && Array.isArray(attempt.rowResults), 'INCOMPLETE_MATRIX');
+      const rows = validateRows(attempt, expectedRows, attempt === last);
+      if (attempt === last) lastRows = rows;
       const record = folder + '/attempt.json';
       if (fs.existsSync(path.join(b.root, record))) { const actual = b.inspect(record); b.add(actual); need(equal(b.json(record), attempt), 'ATTEMPT_HISTORY'); }
       else need(attempt !== last && attempt.status === 'NOT RUN', 'CURRENT_TERMINAL_MISSING');
+      const terminalName = folder + '/terminal.json';
+      if (fs.existsSync(path.join(b.root, terminalName))) {
+        b.add(b.inspect(terminalName)); const terminal = b.json(terminalName);
+        const terminalRows = validateRows(terminal, expectedRows, attempt === last);
+        need(terminal.status === attempt.status && terminal.scope === attempt.scope && equal(terminalRows, rows),
+          attempt === last ? 'CURRENT_TERMINAL_MISMATCH' : 'ATTEMPT_TERMINAL_MISMATCH');
+      } else need(attempt !== last, 'CURRENT_TERMINAL_MISSING');
       histories.push({cellId: cell.id, number: attempt.number, folder, status: attempt.status, scope: attempt.scope || 'not-obtained',
+        rowResults: rows, rowResultsRecorded: Object.hasOwn(attempt, 'rowResults'),
         completed: Boolean(attempt.endedUtc), recordSha256: b.files.get(record)?.sha256 || null, reportRecordSha256: digest(canonicalJson(attempt))});
     }
-    const terminalName = last.folder + '/terminal.json'; b.add(b.inspect(terminalName)); const terminal = b.json(terminalName);
-    need(terminal.status === last.status && terminal.scope === last.scope && equal(terminal.rowResults, last.rowResults), 'CURRENT_TERMINAL_MISMATCH');
     for (const role of ['manifest', 'verification', 'parameters', 'source']) b.add(entry[role]);
     need(entry.manifest.path.startsWith(last.folder + '/') && entry.verification.path.startsWith(last.folder + '/'), 'MEDIA_ATTEMPT_BINDING');
     need(entry.source.sha256 === designCell.sourceSha256 && entry.parameters.sha256 === designCell.parameterSha256, 'PARAMETER_SOURCE_BINDING');
     const parameters = b.json(entry.parameters.path); need(parameters.schema === 'r0040-cell-parameters-v1' && parameters.cellId === cell.id && parameters.sourceSha256 === designCell.sourceSha256 && parameters.values && typeof parameters.values === 'object', 'PARAMETER_SOURCE_BINDING');
-    selected.push({cell, designCell, entry, last});
+    selected.push({cell, designCell, entry, last, lastRows});
   }
+  conservativeAggregate(report.status, selected.map(row => row.cell.status));
   // Census actual directories before media decoding. An omitted failed attempt
   // cannot disappear merely because the latest row says PASS.
   b.walk('', (name, directory) => {
     if (directory && /^attempt-\d+$/.test(name.split('/').at(-1))) need(folders.has(name), 'UNREPORTED_ATTEMPT');
-    if (!directory && [...folders].some(folder => name.startsWith(folder + '/'))) b.add(b.inspect(name));
+    if (!directory && name !== envelopePath && [...folders].some(folder => name.startsWith(folder + '/'))) b.add(b.inspect(name));
   });
   need(new Set(selected.map(row => row.entry.manifest.path)).size === selected.length && new Set(selected.map(row => row.entry.verification.path)).size === selected.length, 'REUSED_MEDIA_IDENTITY');
   const cells = [];
-  for (const {cell, designCell, entry, last} of selected) {
+  for (const {cell, designCell, entry, last, lastRows} of selected) {
     const manifest = b.json(entry.manifest.path), folder = path.posix.dirname(entry.manifest.path);
     need(manifest.schema === 'salah-r0040-lossless-manifest/1' && ['synthetic-control', 'external-desktop-capture'].includes(manifest.evidenceScope), 'EVIDENCE_SCOPE');
     for (const [name, file] of Object.entries(manifest.files || {})) b.add({path: folder + '/' + relative(name), ...file});
@@ -215,7 +264,7 @@ async function collect(options) {
     need(equal(verified, verification) && verified.nativeQualified === false && verified.humanQualified === false && verified.cadence?.eligible === true,
       'VERIFICATION_RECEIPT_MISMATCH');
     cells.push({id: cell.id, engine: designCell.engine, block: designCell.block, condition: designCell.condition,
-      presentation: designCell.presentation, status: cell.status, selectedAttempt: last.number, evidenceScope: manifest.evidenceScope,
+      presentation: designCell.presentation, status: cell.status, rowResults: lastRows, selectedAttempt: last.number, evidenceScope: manifest.evidenceScope,
       source: entry.source, parameters: entry.parameters, sceneSignature: designCell.sceneSignature, noRainCellId: designCell.noRainCellId,
       mediaManifest: entry.manifest, verification: entry.verification, frameCount: verified.frameCount,
       verifiedReceiptCanonicalSha256: digest(canonicalJson(verified))});
@@ -233,7 +282,8 @@ async function collect(options) {
   const reasons = [];
   if (!adoption) reasons.push('OWNER_ADOPTION_REQUIRED');
   if (cells.some(cell => cell.evidenceScope === 'synthetic-control')) reasons.push('SYNTHETIC_MEDIA');
-  if (report.status === 'REVIEW REQUIRED' || cells.some(cell => cell.status === 'REVIEW REQUIRED')) reasons.push('ACCEPTANCE_REVIEW_REQUIRED');
+  if (report.status === 'REVIEW REQUIRED' || histories.some(attempt => attempt.status === 'REVIEW REQUIRED' ||
+    attempt.rowResults.some(row => row.status === 'REVIEW REQUIRED'))) reasons.push('ACCEPTANCE_REVIEW_REQUIRED');
   if (histories.some(attempt => ['FAIL', 'NOT RUN'].includes(attempt.status))) reasons.push('RETAINED_FAILURE_HISTORY_REVIEW_REQUIRED');
   if (!protocol.commitments || ['population', 'devices', 'randomisation', 'thresholds', 'exclusions'].some(key => !HASH.test(protocol.commitments[key] || '')))
     reasons.push('PROSPECTIVE_COMMITMENTS_INCOMPLETE');
@@ -242,7 +292,8 @@ async function collect(options) {
     limitation: 'Integrity and signed declarations do not observe physical viewing, prior exposure, human responses or owner acceptance.'};
   if (options.requireStudyAdmission) need(studyAdmission.eligibleForCoordinatorReview, 'STUDY_ADMISSION_BLOCKED');
   for (const file of b.files.values()) need(equal(b.inspect(file.path), file), 'INPUT_CHANGED');
-  return {manifest: {schema: 'r0040-research-pack-manifest-v1', studyId: design.studyId, scope: 'research-custody-only',
+  if (envelopePath !== null) need(!b.files.has(envelopePath), 'OUTPUT_OVERLAPS_INPUT');
+  return {manifest: {schema: 'r0040-research-pack-manifest-v1', studyId: design.studyId, scope: 'research-custody-only', envelopePath,
     inputs: refs, candidate: design.candidate, planSha256: design.planSha256, campaignStatus: report.status, cells, attempts: histories,
     retainedFailureCount: histories.filter(row => row.status === 'FAIL').length,
     retainedUnrunCount: histories.filter(row => row.status === 'NOT RUN').length,
@@ -257,11 +308,15 @@ async function sealResearchPack(options) {
   need(privateFile !== root && !privateFile.startsWith(root + path.sep), 'PRIVATE_KEY_INSIDE_EVIDENCE');
   need(fs.lstatSync(options.privateKeyPath).isFile() && !fs.lstatSync(options.privateKeyPath).isSymbolicLink() && fs.statSync(privateFile).size <= 65536, 'PRIVATE_KEY_INPUT');
   let privateKey; try { privateKey = crypto.createPrivateKey(fs.readFileSync(privateFile)); } catch { throw new PackError('PRIVATE_KEY_INPUT'); }
-  const signer = publicIdentity(privateKey), {manifest, b} = await collect(options);
+  const out = relative(options.out || 'research-pack.json');
+  // Only a freshly created current envelope is excluded. Existing evidence at
+  // that path must be refused before collection, never hidden by an exclusion.
+  need(!fs.existsSync(path.join(root, out)), 'OUTPUT_EXISTS');
+  const signer = publicIdentity(privateKey), {manifest, b} = await collect(options, out);
   const envelope = {schema: 'r0040-signed-research-pack-v1', canonicalization: 'r0040-canonical-json-v1', algorithm: 'Ed25519',
     publicKeySpki: signer.publicKeySpki, publicKeyFingerprint: signer.publicKeyFingerprint, manifest,
     signature: crypto.sign(null, Buffer.from(DOMAIN + canonicalJson(manifest)), privateKey).toString('base64')};
-  const out = relative(options.out || 'research-pack.json'); need(!b.files.has(out), 'OUTPUT_OVERLAPS_INPUT');
+  need(!b.files.has(out), 'OUTPUT_OVERLAPS_INPUT');
   const target = path.join(b.root, out); need(!fs.existsSync(target), 'OUTPUT_EXISTS');
   const parent = path.posix.dirname(out); if (parent !== '.') need(fs.statSync(b.locate(parent)).isDirectory(), 'OUTPUT_DIRECTORY');
   const bytes = Buffer.from(canonicalJson(envelope) + '\n'), fd = fs.openSync(target, 'wx', 0o600);
@@ -270,12 +325,23 @@ async function sealResearchPack(options) {
     publicKeyFingerprint: signer.publicKeyFingerprint, nativeQualified: false, humanQualified: false, ownerAccepted: false,
     studyAdmission: manifest.studyAdmission};
 }
+function legacyManifestProjection(manifest) {
+  // The old signed layout has no path binding or normalized row summaries.
+  // Keep every freshly derived semantic result, admission reason and file pin;
+  // only the newly introduced metadata is projected away for exact comparison.
+  const {envelopePath, ...legacy} = manifest;
+  return {...legacy, cells: manifest.cells.map(({rowResults, ...cell}) => cell),
+    attempts: manifest.attempts.map(({rowResults, rowResultsRecorded, ...attempt}) => attempt)};
+}
 async function verifyResearchPack(options) {
   hashText(options.expectedPublicKeyFingerprint);
   const b = boundedRoot(options.root), envelope = b.json(options.manifestPath);
   need(envelope.schema === 'r0040-signed-research-pack-v1' && envelope.canonicalization === 'r0040-canonical-json-v1' &&
     envelope.manifest?.schema === 'r0040-research-pack-manifest-v1', 'SIGNATURE_SCHEMA');
   verifyEnvelope(envelope, DOMAIN, envelope.manifest, options.expectedPublicKeyFingerprint);
+  const legacy = !Object.hasOwn(envelope.manifest, 'envelopePath');
+  if (!legacy) need(typeof envelope.manifest.envelopePath === 'string' &&
+    relative(envelope.manifest.envelopePath) === relative(options.manifestPath), 'ENVELOPE_PATH');
   const fixed = envelope.manifest.inputs;
   for (const [role, name] of [['report', 'Report'], ['design', 'Design'], ['protocol', 'Protocol'], ['mediaPins', 'MediaPins']])
     need(fixed[role]?.sha256 === hashText(options['expected' + name + 'Sha256']), 'EXTERNAL_TRUST_MISMATCH');
@@ -286,8 +352,10 @@ async function verifyResearchPack(options) {
     need(envelope.manifest.adoption.sha256 === hashText(options.expectedAdoptionSha256) && envelope.manifest.ownerKeyFingerprint === hashText(options.expectedOwnerKeyFingerprint), 'ADOPTION_BINDING');
     active.adoptionPath = envelope.manifest.adoption.path;
   } else need(!options.adoptionPath && !options.expectedAdoptionSha256, 'ADOPTION_BINDING');
-  const current = await collect(active); need(equal(current.manifest, envelope.manifest), 'MANIFEST_CONTENT_CHANGED');
+  const current = await collect(active, legacy ? null : envelope.manifest.envelopePath);
+  need(equal(legacy ? legacyManifestProjection(current.manifest) : current.manifest, envelope.manifest), 'MANIFEST_CONTENT_CHANGED');
   return {status: 'VERIFIED_CUSTODY', signatureValid: true, publicKeyFingerprint: envelope.publicKeyFingerprint,
+    envelopePathSigned: !legacy,
     nativeQualified: false, humanQualified: false, ownerAccepted: false, studyAdmission: current.manifest.studyAdmission,
     cells: current.manifest.cells.length, retainedFailureCount: current.manifest.retainedFailureCount};
 }

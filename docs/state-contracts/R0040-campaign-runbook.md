@@ -183,8 +183,12 @@ and durably recorded; that failure remains FAIL. The worker publishes
 It binds the exact request, source/config identity, plan, cell and unique attempt.
 The parent and resume reader recover only that bound failure, even without a
 terminal file; malformed or mismatched journals are refused, never used as
-success evidence. The first failure and earlier attempts remain visible. SIGINT/SIGTERM stop further cells and preserve the
-attempt. A hard host crash may leave the reservation file: inspect its recorded
+success evidence. The first failure and earlier attempts remain visible. A shared synchronous
+isolation observation records unexpected browser request completion and final
+environment failures before any capture, context, browser or server cleanup
+await. Late acquired environments use that same boundary. Unfinished disposal
+remains a separate cleanup obligation and cannot downgrade a known FAIL.
+SIGINT/SIGTERM stop further cells and preserve the attempt. A hard host crash may leave the reservation file: inspect its recorded
 owner/PID and contain that exact owned process tree before manually releasing
 it. Do not remove another order's reservation.
 

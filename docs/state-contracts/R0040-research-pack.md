@@ -6,7 +6,7 @@
 
 ## Binding and scope
 
-The pack binds the exact `r0040-campaign-v1` report, `r0040-research-design-v1` design, `r0040-prospective-protocol-v1` prospective manifest, and `r0040-research-media-pins-v1` index by their externally supplied SHA-256 digests. These four hashes must be retained independently before invoking the sealer or verifier. The signed inventory includes every file under each recorded attempt, including failed attempts and their raw logs; source and parameter material are actual archived files, not metadata-only declarations.
+The pack binds the exact `r0040-campaign-v1` report, `r0040-research-design-v1` design, `r0040-prospective-protocol-v1` prospective manifest, and `r0040-research-media-pins-v1` index by their externally supplied SHA-256 digests. These four hashes must be retained independently before invoking the sealer or verifier. The signed inventory includes every file under each recorded attempt, including failed attempts and their raw logs, except the one current envelope at its signed exact relative path. Earlier envelopes and unrelated attempt files remain inventoried. Source and parameter material are actual archived files, not metadata-only declarations.
 
 The expected cell IDs come from the supplied design, not a hardcoded campaign population. This permits declared prototype presentations and the retained comparator without pretending that an unavailable candidate was captured. The design must name all three engines, include a moonless block, provide unique expected IDs, and bind a matching dry control for every wet cell. If the design declares a `presentations` axis, each declared presentation must cover every declared engine/block stratum. Exact cell-set equality is required: omitted cells, extra substitutions, duplicate IDs, missing dry controls, current FAIL/NOT RUN cells and incomplete current acquisitions refuse sealing.
 
@@ -102,7 +102,7 @@ await verifyResearchPack({
 });
 ```
 
-Optional tool settings are `python`, `ffmpeg`, `ffprobe`, and `mediaTimeoutMs`. Owner receipt settings are described below. The output path is a fresh relative member; existing output is never overwritten. Runtime failures retain the candidate files rather than modifying originals.
+Optional tool settings are `python`, `ffmpeg`, `ffprobe`, and `mediaTimeoutMs`. Owner receipt settings are described below. The output path is a fresh relative member, at the root or beneath an existing safe directory, including a recorded attempt. New manifests sign that exact `envelopePath`; verification requires the same path and excludes only that current envelope from the attempt census. Existing output is never overwritten. Runtime failures retain the candidate files rather than modifying originals.
 
 ```sh
 node tools/qa/r0040/research-pack.cjs --seal \
@@ -136,3 +136,63 @@ A PROPOSED paper protocol can receive a custody seal. Study eligibility remains 
 Run `node --test tests/r0040-research-pack.cjs`. The test keys are generated in temporary storage and never committed. The fixture generator creates real FFV1 media and the existing media reader decodes it independently; every fixture remains synthetic. Controls exercise real Ed25519 verification, complete matrix binding, actual archived source/parameter files, altered original bytes, genuine re-encoding, changed design/protocol, a substituted signing key, missing dry/engine cells, lost failed attempts, duplicate JSON, owner freeze timing, review-only custody, unsafe descriptor fields and unsigned outer qualification claims. No successful synthetic control provides native, human, device or owner evidence.
 
 The twenty FFmpeg-backed source controls have their own registered `r0040-research-pack` command with a 300-second bound. Their test bytes are unchanged by extraction from the general native glob. The first combined working-tree run reached the existing 600-second glob limit and remains INCOMPLETE; the extraction preserves that limit and every case rather than dropping media checks. The whole registered population includes both commands.
+
+## Row consistency, exact envelope census and compatible older packs
+
+The independent 80ade995 assessment was BLOCKED: aggregate PASS could conceal
+failed or review-required leaves, and a fresh nested envelope entered its own
+inventory only on verification. The [source repair record](evidence/R0040/round8/b4-b5-source-repair.json)
+retains the counterexamples, the same-input RED/GREEN results and targeted
+mutations. Those findings were source defects even though other qualification
+flags stayed false.
+
+Both seal and verify now validate current and historical row results. Valid
+statuses are PASS, REVIEW REQUIRED, NOT RUN and FAIL. An aggregate must be at
+least as adverse as every row in that order. A cleanup FAIL over passed rows is
+valid negative history; a PASS above a failed/review/unrun row is refused, not
+rewritten. Current FAIL/NOT RUN acquisitions remain ineligible for custody.
+Every existing terminal is checked against its attempt. Current review-only
+acquisitions must explicitly be complete.
+
+Rows may use the documented `id` or producer `row` identity. Equal dual aliases
+are accepted; conflicting aliases, duplicates and unknown statuses refuse.
+When a cell declares `acceptanceRows`, completed results must cover that exact
+set and all historical rows must belong to it. Older documented inputs without
+that declaration remain supported, but cannot establish a criterion their
+trusted inputs never named. Completed PASS/REVIEW results need nonempty rows;
+genuine historical FAIL/NOT RUN records may be sparse or omit the array. The
+new signed history records normalized rows and `rowResultsRecorded`, keeping
+absence distinct from observation. Prior review rows keep their admission
+blocker after a later PASS, and prior failures keep their counts and blocker.
+
+A new envelope binds its exact relative path and can immediately verify at a
+fresh root or nested destination. No basename, extension or directory receives
+an inventory exemption. Pre-existing evidence and earlier packs stay in the
+census; a later unrelated attempt file changes the manifest and refuses verify.
+Explicit evidence descriptors cannot overlap the current envelope path.
+
+Valid older envelopes without `envelopePath` retain signature and external-pin
+verification, then run the same fresh semantic and media checks with **no file
+exclusion**. An exact legacy comparison removes only newly introduced path and
+normalized-row metadata; it keeps newly computed admission reasons, statuses,
+counts and file pins. Verification reports `envelopePathSigned:false`. New
+signed-path envelopes report true. Missing path metadata cannot bypass a wrong
+row verdict or erase a signed extra field. The old already-broken nested output
+still refuses; this compatibility route does not rewrite old signed bytes.
+
+The initial 24 source controls produced 2 PASS/22 FAIL before repair and 24/24
+PASS afterward. The expanded 31 controls killed five defects. A subsequent
+compatibility control exposed five valid old-envelope refusals in the first
+repair; that proposal is preserved and superseded. The final 36 controls pass
+with zero skips. An additional source-only check ran the unchanged published
+80ade995 sealer: its valid root and outside-attempt outputs verify with the new
+reader, while its old broken nested and stale-PASS outputs refuse. This uses
+real Ed25519/hashing/census with an explicitly synthetic media-reader adapter;
+no media, native, physical, human or owner observation is claimed.
+
+Run the new source-only group with
+`node --test tests/r0040-research-pack-custody.cjs`. It has a separate registered
+60-second command. All 20 original real-FFmpeg controls remain byte-identical in
+their existing 300-second group and still belong to the complete population.
+Fresh independent exact-candidate and local/hosted results belong to draft PR191
+following integration, not to these isolated repair controls.

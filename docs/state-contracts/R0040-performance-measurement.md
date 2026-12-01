@@ -34,7 +34,7 @@ The [Windows runbook](R0040-campaign-runbook.md) describes four staged runs: thr
 
 The performance plan has three engines × three presentations × two rates. Each declared timing window is 60 original seconds with the existing 390s attempt budget. Twelve timing windows currently have an implemented route. The six Firefox/WebKit 4× arms remain explicit **NOT RUN** capability records and do not launch a browser or fabricate a delay. Setup, calibration, navigation, retrieval, teardown, and possible real scheduling overshoot add wall time; the table is not a total execution-duration promise.
 
-Existing visual recording windows remain 12,864s (214m24s). Adding all planned timing windows gives 13,944s (232m24s); adding currently supported timing windows gives 13,584s (226m24s). The follow-on stage writes timing JSON and does not add required FFV1 video. Existing research acquisitions also collect 1× callback data during their already planned intervals. That raw timing and summary are written before L1 verification, so a genuine slow clip's L1 refusal cannot erase its independently usable scoped timing. The original attempt's FAIL/NOT RUN history remains in its campaign report.
+Existing visual recording windows remain 12,864s (214m24s). Adding all planned timing windows gives 13,944s (232m24s); adding currently supported timing windows gives 13,584s (226m24s). The follow-on stage writes timing JSON and does not add required FFV1 video. Existing research acquisitions also collect 1× callback data during their already planned intervals. After the actual original marker end, the worker retains `performance-interval.json`, raw timing and its summary before recorder stop, raw sealing, cropping or any L1 gate. The completed marker and timing share the same post-navigation page origin and endpoints. The full media log is still read after the recorder closes and must match those independently retained endpoints. A genuine slow clip's L1 refusal or an earlier recorder-stop failure therefore leaves its independently valid scoped timing available; neither creates a visual PASS. The original attempt's FAIL/NOT RUN history remains in its campaign report.
 
 ## CPU route, clocks, and restoration
 
@@ -169,3 +169,38 @@ New runtime modules: `tools/qa/r0040/performance.cjs` and `tools/qa/r0040/perfor
 The isolated combined source run is 84/84 PASS, zero skips, on official Node24.14.0. It includes the existing 43 worker/controller controls and 41 new controls. The final TAP duration is 2,484.657172ms; command wall time was 2.550101758s. Retained initial feature RED is 10/10 failed; integration RED is seven failures among eleven selected controls. Additional specific REDs cover missing actual throttle binding, a separate callback clock, and refusal of a single very slow complete positive sample. Executed defects for synthetic ×4 multiplication, a no-op 4× protocol command, mean-first heaviest ranking, and bypassed raw file hashes are killed by independent numerical/protocol/file assertions. These are source controls only and do not establish native capability, device performance, or acceptance.
 
 The complete-census ranking includes the declared A1/A2 controls. A causal mutant that ranks highest remains a causal mutant; it is not an adopted candidate or proof of the eventual production heaviest cell. Qualifying the heaviest admissible cell under an owner-adopted full-cost metric remains separate work.
+
+## Independent review and source corrections
+
+The exact `80ade99550fa7b67474532b251b21d821df0024e` checkpoint received a
+BLOCKED independent assessment. Its existing focused and hosted tests did not
+catch stale inner throttle evidence, timing loss at the earlier crop/stop gate,
+or an isolation failure stranded behind cleanup. The
+[retained findings](evidence/R0040/round8/source-review-remediation-80ade995.json)
+and [repair receipt](evidence/R0040/round8/b1-b2-b3-source-repair.json) preserve
+that history; a later passing suite does not erase the earlier defects.
+
+The reader now requires exact equality of the inner throttle binding and raw
+measurement binding. The producer and reader share calibration validation,
+including the actual clock/scope labels, fixed-work sample population, checksum
+and recomputed diagnostic ratio. Research 1x keeps its explicit NOT PERFORMED
+calibration; performance 1x and Chromium 4x require their actual paired batches.
+Calibration precedes navigation and emits no origin, so it is not equated to the
+later measurement page's time origin.
+
+The worker retains valid timing before every media-stop eligibility gate. It
+also uses one synchronous isolation-observation hook and a shared environment
+disposal boundary: known failures reach the bound journal before any cleanup
+await, including late acquired environments and browser-layer unexpected
+request completion. Server-close completion remains a separate obligation.
+An unobserved cleanup timeout remains NOT RUN; the repair invents no failure.
+
+The bounded repair controls are 100/100 PASS, including the previous 84 controls
+and 16 added cases. The initial B1 regression run was 1 PASS/5 FAIL; the initial
+worker-boundary run was 1 PASS/9 FAIL. All old assertions and L1 thresholds remain;
+positive fixtures gained the actual producer's binding/calibration/marker
+metadata. The ten worker controls include the unchanged real Python crop
+validator, a real held loopback CONNECT resource and a real parent kill. They
+launch no browser or FFmpeg and grant no native/full-frame/device qualification.
+The new files are registered with the source controls; exact replacement-head
+review and whole local/hosted verdicts are recorded in draft PR191 after execution.
