@@ -62,6 +62,25 @@ function forecastFixture(options={}){
     probability:null,probabilityEvent:null,resolution:'synthetic fixture; calibration unavailable'});
   return {f,owner,raw,api:f.context.__smokeWeather};
 }
+test('R0024 qualified present authority stays separate from clock-preview track provenance and its expiry',async()=>{
+  for(const noTrack of [false,true]){
+    const f=remainingFixture({hash:'timeScale=1',payload:healthy({weather_code:0,precipitation:0})});await f.fetchWeather();
+    if(noTrack)f.set({weatherTrack:null});
+    const fixture=present(f,{present:{state:'wet',type:'rain',lightning:'observed',quantity:{kind:'rate',value:8,units:'mm/h',from:NOW,to:NOW}}});
+    assert.equal(f.consume(fixture).ok,true);
+    const {snap,info}=text(f);
+    assert.equal(snap.decision.present.available,true);assert.equal(snap.decision.permissions.rain,true);
+    assert.equal(snap.decision.permissions.lightning,true);assert.match(info.currentText,/Current: SIM supported wet rain/);
+    assert.equal(snap.header.previewTrack.state,noTrack?'unavailable':'available');
+    assert.match(info.currentText,noTrack?/hourly forecast track unavailable/:/hourly forecast track inside/);
+    assert.equal(f.nodes.get('#weather-information').textContent,info.summary);
+    assert.equal(f.nodes.get('#wi').getAttribute('aria-label'),snap.header.label);
+    f.clock.now=NOW+60000;const expired=text(f);
+    assert.equal(expired.snap.decision.present.available,false);assert.equal(expired.snap.decision.permissions.rain,false);
+    assert.equal(expired.snap.decision.permissions.lightning,false);
+    if(noTrack)assert.equal(expired.snap.header.conditionState,'unavailable');
+  }
+});
 for(const probability of [null,0])test('R0024 owned forecast dependency '+String(probability)+' reaches real decision header sink',()=>{
   const {f,owner,raw,api}=forecastFixture({hash:'timeScale=1'});const input=raw();input.probability=probability;
   if(probability===0)input.probabilityEvent={event:'precipitation',from:NOW+600000,to:NOW+1800000};
@@ -98,13 +117,16 @@ test('R0024 information cache uses exact decision day zone and updates at eligib
 });
 
 for(const [amount,state] of [[0,'dry'],[2,'wet']])test('R0024 rejected synthetic evidence preserves model-estimated '+state+' information',async()=>{
-  const f=remainingFixture({hash:'timeScale=1',payload:healthy({precipitation:amount})});await f.fetchWeather();
+  const payload=healthy({precipitation:amount});payload.hourly.precipitation=[amount,amount];
+  const f=remainingFixture({hash:'timeScale=1',payload});await f.fetchWeather();
   const raw=present(f);raw.quality.status='ambiguous';assert.equal(f.consume(raw).ok,false);
   const {snap,info}=text(f);assert.equal(snap.decision.current,'model-estimated-'+state);
   assert.match(info.currentText,new RegExp('Current: SIM model-estimated '+state));
   assert.match(info.currentText,/Open-Meteo.*model estimate/);assert(info.currentText.includes(amount+' mm'));
   assert.match(info.currentText,/present evidence unavailable/);assert.equal(snap.decision.permissions.rain,false);
   assert.equal(snap.decision.visualPermissions.rain,false);assert.equal(isStrong(f.view()),false);
+  assert.equal(f.nodes.get('#weather-information').textContent,info.summary);
+  assert.equal(f.nodes.get('#wi').getAttribute('aria-label'),snap.header.label);
 });
 
 test('R0024 stale forecast installation refuses before changing the dependency',()=>{
