@@ -144,6 +144,10 @@ These rows propose text only; they do not mutate the canonical registry or alloc
 
 **Next engineering action:** review nominal C first as a bounded colour comparison, alongside A/B and width sensitivity, without adopting it. Every tested setting fails TC2. Use the owner-machine recipe for native/glass/refresh evidence; any subsequent ramp, sampling or criterion change needs an explicit justified scope decision. No scientific-core repair is included.
 
+## 12. Separate later-twilight finding
+
+[SPECTRAL-FALLBACK.md](SPECTRAL-FALLBACK.md) is a short separate, unfiled draft section for the excess-spectrum fallback near Sun −14.8836°. It records the signed Node output effect, spatial extent, cadence, model-support duration and consumer limits. Scientific-core changes require separate owner authority; this diagnostic branch makes none. Its measurements do not enlarge the scope or acceptance of the chroma-limiter candidates.
+
 ---
 
 Form attribution: theislampill / RLGWO, public package at 9aae07cb790ad61d95d543453417070c5363682d, Waqf-DPL Level 1 — Isnad, Arabic draft 2026-08-31; authoritative terms: https://waqftech.org/license/drafts/draft-2026-08-31. This attribution supplies no endorsement or project authority.

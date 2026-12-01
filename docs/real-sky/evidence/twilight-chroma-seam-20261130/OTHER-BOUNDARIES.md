@@ -43,3 +43,7 @@ The `Sun<-20°` short-circuit is not classified as another demonstrated finite c
 ## Audit attribution and limits
 
 A delegated source auditor inspected the requested paths independently and returned this inventory; the primary analyst inspected the relevant source and independently reran the spectral, target-boundary, cloud-saturation and sRGB probes retained in JSON. The review is model analysis, not a human visual panel or a full-browser run. These findings do not authorize changes to neighbouring owners, copied core or accepted policy.
+
+## Later spectral measurement
+
+The separate [spectral-fallback draft](SPECTRAL-FALLBACK.md) quantifies the second boundary using the full native display map and a continuous causal control. The approximately one-code whole-field output change is distinct from the earlier curved chroma seam. No copied-core repair is selected or included.
