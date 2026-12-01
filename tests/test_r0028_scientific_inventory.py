@@ -111,7 +111,7 @@ class ScientificInventoryControls(unittest.TestCase):
             files['a.test.mjs'] = A_TESTS.replace("test('beta', () => {});\n", '')
             files['m_test.py'] = M_TESTS.replace('    def test_two(self):\n        pass\n', '')
         self.assertEqual(self.control('deleted', edit),
-                         ['javascript: missing expected test: tests/a.test.mjs :: beta',
+                         ['javascript: missing expected test: tests/a.test.mjs :: ["beta"]',
                           'python: missing expected test: m_test.C.test_two'])
 
     def test_renamed_test_is_named_both_ways(self):
@@ -119,9 +119,9 @@ class ScientificInventoryControls(unittest.TestCase):
             files['a.test.mjs'] = A_TESTS.replace("'alpha'", "'alpha renamed'")
             files['m_test.py'] = M_TESTS.replace('test_one', 'test_first')
         self.assertEqual(self.control('renamed', edit), [
-            'javascript: missing expected test: tests/a.test.mjs :: alpha',
-            'javascript: unexpected extra test: tests/a.test.mjs :: alpha renamed',
-            'javascript: renamed test? tests/a.test.mjs :: alpha -> tests/a.test.mjs :: alpha renamed',
+            'javascript: missing expected test: tests/a.test.mjs :: ["alpha"]',
+            'javascript: unexpected extra test: tests/a.test.mjs :: ["alpha renamed"]',
+            'javascript: renamed test? tests/a.test.mjs :: ["alpha"] -> tests/a.test.mjs :: ["alpha renamed"]',
             'python: missing expected test: m_test.C.test_one',
             'python: unexpected extra test: m_test.C.test_first',
             'python: renamed test? m_test.C.test_one -> m_test.C.test_first'])
@@ -131,21 +131,21 @@ class ScientificInventoryControls(unittest.TestCase):
             files['b.test.mjs'] = B_TESTS + "test('delta', () => {});\n"
             files['n_test.py'] = N_TESTS + '    def test_four(self):\n        pass\n'
         self.assertEqual(self.control('added', edit),
-                         ['javascript: unexpected extra test: tests/b.test.mjs :: delta',
+                         ['javascript: unexpected extra test: tests/b.test.mjs :: ["delta"]',
                           'python: unexpected extra test: n_test.D.test_four'])
 
     def test_duplicated_title_is_a_duplicate_identity(self):
         def edit(files):
             files['a.test.mjs'] = A_TESTS + "test('alpha', () => {});\n"
         self.assertEqual(self.control('duplicated', edit),
-                         ['javascript: duplicated identity observed 2 times: tests/a.test.mjs :: alpha'])
+                         ['javascript: duplicated identity observed 2 times: tests/a.test.mjs :: ["alpha"]'])
 
     def test_skip_status_change_is_named(self):
         def edit(files):
             files['b.test.mjs'] = B_TESTS.replace("test('gamma', ", "test('gamma', {skip: 'controlled'}, ")
             files['n_test.py'] = N_TESTS.replace('        pass\n', "        self.skipTest('controlled')\n")
         self.assertEqual(self.control('skipped', edit),
-                         ['javascript: skip status changed for tests/b.test.mjs :: gamma: expected run, observed skip',
+                         ['javascript: skip status changed for tests/b.test.mjs :: ["gamma"]: expected run, observed skip',
                           'python: skip status changed for n_test.D.test_three: expected run, observed skip'])
 
     def test_truncated_discovery_with_consistent_footer_is_missing(self):
@@ -159,8 +159,34 @@ class ScientificInventoryControls(unittest.TestCase):
         self.assertEqual(receipt['status'], 'PASS', 'the truncated run is self-consistent')
         failures = [line[5:] for line in child.stdout.splitlines() if line.startswith('FAIL ') and 'vendor tree' not in line]
         self.assertEqual(child.returncode, 1)
-        self.assertEqual(failures, ['javascript: missing expected test: tests/b.test.mjs :: gamma',
+        self.assertEqual(failures, ['javascript: missing expected test: tests/b.test.mjs :: ["gamma"]',
                                     'python: missing expected test: n_test.D.test_three'])
+
+    def test_every_node_title_form_reconciles_structurally(self):
+        # Titles the Node TAP reporter escapes (LF, CR, tab, backslash, '#'), padding, and a title
+        # containing ' > ' beside a genuinely nested path: each is one distinct structural identity.
+        titles = (r"import test from 'node:test';" "\n"
+                  r"test('newline\nname', () => {});" "\n"
+                  r"test('carriage\rreturn', () => {});" "\n"
+                  r"test('tab\tname # slash\\', () => {});" "\n"
+                  r"test('scope > leaf', () => {});" "\n"
+                  r"test('scope', async t => { await t.test('leaf', () => {}); });" "\n"
+                  r"test(' # ', () => {});" "\n"
+                  r"test('trailing spaces  ', () => {});" "\n")
+        root = self.fixture('title-forms', lambda files: files.update({'b.test.mjs': titles}))
+        inventory = self.base / 'title-forms-inventory.json'
+        argv = [sys.executable, '-B', str(VERIFIER), '--root', str(root), '--inventory', str(inventory), '--run']
+        writer = subprocess.run(argv + ['--output', str(self.base / 'receipt-title-forms-write'), '--write', '--reason', 'title forms'],
+                                cwd=self.base, env=environment(self.child_temp), capture_output=True, text=True, encoding='utf-8', timeout=120)
+        self.assertEqual(writer.returncode, 0, writer.stdout + writer.stderr)
+        paths = [entry['path'] for entry in json.loads(inventory.read_text(encoding='utf-8'))['javascript']
+                 if entry['file'] == 'tests/b.test.mjs']
+        self.assertEqual(paths, [['newline\nname'], ['carriage\rreturn'], ['tab\tname # slash\\'], ['scope > leaf'],
+                                 ['scope', 'leaf'], ['scope'], [' # '], ['trailing spaces  ']])
+        verifier = subprocess.run(argv + ['--output', str(self.base / 'receipt-title-forms')], cwd=self.base,
+                                  env=environment(self.child_temp), capture_output=True, text=True, encoding='utf-8', timeout=120)
+        self.assertEqual(verifier.returncode, 0, verifier.stdout + verifier.stderr)
+        self.assertIn('PASS inventory reconciles with the observed run: javascript 10 python 3', verifier.stdout)
 
     def test_write_refuses_an_unexplained_rewrite_and_prints_the_diff(self):
         before = self.inventory.read_bytes()
@@ -189,7 +215,7 @@ class InventoryComparisonUnits(unittest.TestCase):
                              'skipWhen': 'symlink-unavailable'}]}
 
     def observed(self, python_status):
-        return {'javascript': [{'id': 'tests/a.test.mjs :: alpha', 'container': 'tests/a.test.mjs', 'status': 'run'}],
+        return {'javascript': [{'id': 'tests/a.test.mjs :: ["alpha"]', 'container': 'tests/a.test.mjs', 'status': 'run'}],
                 'python': [{'id': 'm.C.test_link', 'container': 'm.C', 'status': python_status}]}
 
     def test_host_conditional_skip_follows_the_probed_condition(self):
@@ -222,14 +248,33 @@ class InventoryComparisonUnits(unittest.TestCase):
             (root / 'tests').mkdir()
             command = {'name': 'vendor-scientific', 'argv': ['{python}', 'x.py'], 'inputs': ['x.py'],
                        'protocol': 'scientific', 'resultsDir': '{receipt}/scientific'}
-            for variant, expected in (({}, True), ({'scientificInventory': 'inv.json'}, True),
-                                      ({'scientificInventory': 'inv.json', 'inputs': ['x.py', 'inv.json']}, False)):
+            valid = {'schema': runner.SCIENTIFIC_INVENTORY_SCHEMA, 'vendorTreeSha256': 'a' * 64,
+                     'javascript': [{'file': 'tests/a.test.mjs', 'path': ['alpha'], 'expect': 'run'}],
+                     'python': [{'module': 'm', 'class': 'C', 'method': 'test_one', 'expect': 'run'}]}
+            contents = {'inv.json': valid, 'empty.json': {**valid, 'javascript': [], 'python': []},
+                        'scalar.json': {**valid, 'javascript': True},
+                        'malformed.json': {**valid, 'python': [{'module': 'm', 'class': 'C'}]}}
+            for name, value in contents.items():
+                (root / name).write_text(json.dumps(value), encoding='utf-8')
+            bound = lambda path: {'scientificInventory': path, 'inputs': ['x.py', path]}
+            for variant, expected in (({}, 'requires scientificInventory'),
+                                      ({'scientificInventory': 'inv.json'}, 'requires scientificInventory'),
+                                      (bound('inv.json'), None), (bound(' '), 'nonblank'),
+                                      (bound('missing.json'), 'unreadable'), (bound('empty.json'), 'missing or empty'),
+                                      (bound('scalar.json'), 'missing or empty'), (bound('malformed.json'), 'malformed identity')):
                 manifest = {'schema': 'salah-regression-population/1', 'nativeTestGlob': [],
                             'commands': [{**command, **variant}], 'modules': [], 'exclusions': []}
                 (root / 'tests/regression-population.json').write_text(json.dumps(manifest), encoding='utf-8')
                 _, errors = runner.load_population(root)
                 with self.subTest(variant=variant):
-                    self.assertEqual(any('requires scientificInventory' in error for error in errors), expected, errors)
+                    if expected is None:
+                        self.assertEqual(errors, [])
+                    else:
+                        self.assertTrue(any(expected in error for error in errors), errors)
+            manifest = {'schema': 'salah-regression-population/1', 'nativeTestGlob': [], 'commands': [],
+                        'modules': [], 'exclusions': [], 'protocols': {'r0021-reveal': {'protocol': 'scientific'}}}
+            (root / 'tests/regression-population.json').write_text(json.dumps(manifest), encoding='utf-8')
+            self.assertTrue(any('protocol override' in error for error in runner.load_population(root)[1]))
 
     def test_population_binds_the_inventory_as_a_command_input(self):
         manifest = json.loads((ROOT / 'tests/regression-population.json').read_text(encoding='utf-8'))
@@ -281,6 +326,24 @@ class RegisteredInventoryWithholdsCredit(unittest.TestCase):
         result = json.loads((out / 'results.json').read_text(encoding='utf-8'))
         self.assertEqual(result['setupErrors'], [], child.stdout + child.stderr)
         return child, result, result['commands'][0]
+
+    def test_registered_scientific_command_without_inventory_is_never_launched(self):
+        root = self.root('uninventoried', None)
+        self.register(root, b'{}')
+        manifest = json.loads((root / 'tests/regression-population.json').read_text(encoding='utf-8'))
+        command = manifest['commands'][0]
+        del command['scientificInventory']
+        command['inputs'].remove('tests/scientific-inventory.json')
+        (root / 'tests/regression-population.json').write_text(json.dumps(manifest), encoding='utf-8')
+        out = self.base / 'run-uninventoried'
+        subprocess.run([sys.executable, '-B', str(RUNNER), '--root', str(root), '--output', str(out),
+                        '--select', 'vendor-scientific', '--timeout', '60'], cwd=self.base,
+                       env=environment(self.child_temp), capture_output=True, text=True, encoding='utf-8', timeout=120)
+        result = json.loads((out / 'results.json').read_text(encoding='utf-8'))
+        self.assertTrue(any('requires scientificInventory' in error for error in result['setupErrors']))
+        self.assertEqual(result['commands'][0]['execution']['state'], 'not-started')
+        self.assertIn('not launched', result['commands'][0]['reason'])
+        self.assertNotEqual(result['verdict'], 'PASS')
 
     def test_declared_failure_is_credited_only_when_membership_reconciles(self):
         healthy = self.root('declared', failing_beta)

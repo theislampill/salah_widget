@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const {load,root,sha}=require('./r001d-harness.cjs');const sourcePath=process.argv.slice(2).find(a=>!a.startsWith('--'))||path.join(root,'index.html'),source=fs.readFileSync(sourcePath,'utf8');let pass=0,fail=0,done=false;const cases=[];
+const {load,root,sha}=require('./r001d-harness.cjs');const sourcePath=process.argv.slice(2).find(a=>!a.startsWith('--'))||path.join(root,'index.html'),source=fs.readFileSync(sourcePath,'utf8');let pass=0,fail=0,done=false;const failureKinds={};const cases=[];
 const cp8SnapshotOnly=process.argv.includes("--cp8-snapshot-only"),cp8Exclusions={"ordinary held star positions remain stable across a healthy render": "removed synthetic-array producer; actual catalogue sink lifecycle tested separately", "first accepted target cannot retain the unresolved-coordinate projection": "removed synthetic-array producer; actual first accepted catalogue tested separately", "same-day explicit preview anchor correction reprojects accepted stars": "removed synthetic-array producer; actual catalogue seeks tested separately", "moon PBR shader and embedded payloads retain exact accepted bytes": "unsupplied historical commit 47c0fa0c6e32618f22b43b6a18717908b0de5f5e; supplied 2057503 PBR comparison runs in native-preservation tests"};
 function test(name,fn){if(cp8SnapshotOnly&&cp8Exclusions[name]&&!name.startsWith("moon PBR shader")){console.log("SKIP_EXPLICIT",name,"—",cp8Exclusions[name]);return;}cases.push([name,fn]);}
 process.on('beforeExit',()=>{if(!done){console.error('INCOMPLETE reveal suite terminal absent');process.exitCode=1;}});
@@ -111,11 +111,20 @@ test('mask follows the actual transform transition and existing withdrawal durat
 // R0028 (owner decision 2026-12-01): star positions at the boundary that determines them today.
 // The real Real-Sky mapping (native-contract nativeJob) and projection (copied core
 // projectCatalogue) run on the observer captured after an anchor change, for five named stars
-// of the shipped catalogue. The expectation is computed independently here: proper motion,
-// IAU 1976 precession (Meeus 21.2), GMST (Meeus 12.4, UT1=UTC as the core assumes) and the
-// horizontal transform. Omitted terms (nutation <=17.2", annual aberration <=20.5", parallax,
-// refraction, which the native job disables) stay under the 0.02 degree (72") tolerance.
+// of the shipped catalogue. The reference is ABSOLUTE: the fixture's anchor instant
+// (2026-09-08T19:00Z, r001d-harness clock) and both sites are literals here, never read back
+// from the capture under test, so a clock or site error shared by both captures fails.
+// The expectation is computed independently: proper motion, IAU 1976 precession (Meeus 21.2),
+// GMST (Meeus 12.4, UT1=UTC as the core assumes) and the horizontal transform.
+// Error budget for the 0.02 degree (72") tolerance: the omitted terms (nutation <=17.2",
+// annual aberration <=20.5", finite-distance parallax; refraction is disabled by the native
+// job) were measured at <=22.2" (0.0062 deg) on this fixture. A one-minute clock error moves the
+// four non-polar stars by 0.19-0.25 deg and a 0.1 deg longitude error by 0.078-0.099 deg (Polaris
+// by 0.0024 and 0.0009 deg, so it gates presence and horizon side only). Both errors are checked
+// below against the angular assertion itself. A one-year precession epoch error (0.015 deg) is
+// inside the budget and is NOT detectable by this check.
 const STAR_TOLERANCE_DEG=.02,NAMED_STARS={32349:'Sirius',27989:'Betelgeuse',91262:'Vega',11767:'Polaris',69673:'Arcturus'};
+const STAR_ANCHOR={old:{utcMs:Date.parse('2026-09-08T19:00:00Z'),lat:24.47,lon:39.61},next:{utcMs:Date.parse('2026-09-08T20:00:00Z'),lat:21.4225,lon:39.8262}};
 function independentHorizontal(star,utcMs,latDeg,lonDeg){
   const R=Math.PI/180,jd=utcMs/86400000+2440587.5,T=(jd-2451545)/36525,years=(jd-2451545)/365.25,arc=s=>s/3600*R;
   let a0=star.raDeg*R,d0=star.decDeg*R;a0+=star.pmRaCosDecMasYr/3.6e6*years*R/Math.cos(d0);d0+=star.pmDecMasYr/3.6e6*years*R;
@@ -126,26 +135,41 @@ function independentHorizontal(star,utcMs,latDeg,lonDeg){
   return {altDeg:alt/R,azDeg:((az/R)%360+360)%360};
 }
 function separationDeg(a,b){const R=Math.PI/180,v=h=>[Math.cos(h.altDeg*R)*Math.sin(h.azDeg*R),Math.cos(h.altDeg*R)*Math.cos(h.azDeg*R),Math.sin(h.altDeg*R)],u=v(a),w=v(b);return Math.acos(Math.min(1,u[0]*w[0]+u[1]*w[1]+u[2]*w[2]))/R;}
-test('Real-Sky capture after an anchor change projects named catalogue stars for the new anchor',async()=>{
+// Every named star exactly once, on the expected side of the horizon, within tolerance of the
+// absolute new-anchor reference and (when given) beyond it from the prior-anchor reference.
+function assertNamedStars(observed,anchor,prior){
+  assert.deepEqual(observed.map(s=>s.hip).sort((a,b)=>a-b),Object.keys(NAMED_STARS).map(Number).sort((a,b)=>a-b),'exactly the five named stars are projected, once each');
+  for(const star of observed){
+    const label=NAMED_STARS[star.hip],expected=independentHorizontal(star,anchor.utcMs,anchor.lat,anchor.lon),toNew=separationDeg(star,expected);
+    assert.equal(star.aboveHorizon,expected.altDeg>0,label+' on the expected side of the horizon');
+    assert.ok(toNew<=STAR_TOLERANCE_DEG,label+' within '+STAR_TOLERANCE_DEG+' deg of the new-anchor projection ('+toNew.toFixed(4)+')');
+    if(prior){const toOld=separationDeg(star,independentHorizontal(star,prior.utcMs,prior.lat,prior.lon));assert.ok(toOld>STAR_TOLERANCE_DEG,label+' differs from the prior-anchor projection ('+toOld.toFixed(4)+')');}
+  }
+}
+async function realSky(){
   const {pathToFileURL}=require('node:url'),vm=require('node:vm');
   const {projectCatalogue}=await import(pathToFileURL(path.join(root,'real-sky/core/src/scene.mjs')).href);
   const {nativeJob}=await import(pathToFileURL(path.join(root,'real-sky/native-contract.mjs')).href);
   const pack={window:{}};vm.runInNewContext(fs.readFileSync(path.join(root,'real-sky/native-data.js'),'utf8'),pack);
   const stars=JSON.parse(pack.window.__SALAH_REAL_SKY_PACK__.catalogueText).stars.filter(s=>NAMED_STARS[s.hip]);
   assert.equal(stars.length,5,'five named stars in the shipped catalogue');
+  return {project:observer=>projectCatalogue({stars},observer,()=>({x:0,y:0})),nativeJob};
+}
+test('Real-Sky capture after an anchor change projects named catalogue stars for the new anchor',async()=>{
+  const sky=await realSky(),{old,next}=STAR_ANCHOR;
   const h=fixture();h.run('render();');const before=h.run('SalahNativeSkyHost.capture(false)');
-  const old={utcMs:before.utcMs,lat:24.47,lon:39.61},next={utcMs:before.utcMs+3600000,lat:21.4225,lon:39.8262};
-  assert.deepEqual([before.utcMs,before.lat,before.lon],[old.utcMs,old.lat,old.lon]);
+  assert.deepEqual([before.utcMs,before.lat,before.lon],[old.utcMs,old.lat,old.lon],'capture hands Real-Sky the fixture anchor instant and site');
   h.run('_simBase+=3600000;lat=21.4225;lon=39.8262;render();');const captured=h.run('SalahNativeSkyHost.capture(false)');
   assert.deepEqual([captured.utcMs,captured.lat,captured.lon],[next.utcMs,next.lat,next.lon],'capture hands Real-Sky the new anchor instant and site');
   assert.equal(captured.sceneIdentity,h.run('skySceneIdentity()'));
-  const observed=projectCatalogue({stars},nativeJob(captured).observer,()=>({x:0,y:0}));
-  for(const star of observed){
-    const label=NAMED_STARS[star.hip],toNew=separationDeg(star,independentHorizontal(star,next.utcMs,next.lat,next.lon));
-    const toOld=separationDeg(star,independentHorizontal(star,old.utcMs,old.lat,old.lon));
-    assert.ok(toNew<=STAR_TOLERANCE_DEG,label+' within '+STAR_TOLERANCE_DEG+' deg of the new-anchor projection ('+toNew.toFixed(4)+')');
-    assert.ok(toOld>STAR_TOLERANCE_DEG,label+' differs from the prior-anchor projection ('+toOld.toFixed(4)+')');
-  }
+  const observer=sky.nativeJob(captured).observer;
+  assertNamedStars(sky.project(observer),next,old);
+  // Budget and cardinality controls at the angular assertion itself: the same real projector fed
+  // an observer one minute late or 0.1 deg east, an empty and a partial projection, are rejected.
+  for(const [label,wrong] of [['one minute late',{...observer,utcMs:observer.utcMs+60000}],['0.1 deg east',{...observer,lonDeg:observer.lonDeg+.1}]])
+    assert.throws(()=>assertNamedStars(sky.project(wrong),next,null),e=>e instanceof assert.AssertionError&&/within 0\.02 deg/.test(e.message),label+' observer must exceed the tolerance');
+  assert.throws(()=>assertNamedStars([],next,null),/exactly the five named stars/,'an empty projection must be rejected');
+  assert.throws(()=>assertNamedStars(sky.project(observer).slice(1),next,null),/exactly the five named stars/,'a partial projection must be rejected');
 });
 // R0028 re-bind: 47c0fa0c -> 18ff1486, the accepted CP9/V5 native owner already pinned by
 // r0022-baseline-balance (acceptedNativeCommit). The shader slice diverged at 5f1f0003
@@ -159,6 +183,6 @@ test('moon PBR shader and embedded payloads retain exact accepted bytes',()=>{
 // The original six controls run on the accepted pre-repair source without relying
 // on newly added helpers. Preserve meaningful REDs separately from expanded coverage.
 const selected=process.argv.includes('--initial-controls')?[...cases.slice(0,5),cases.at(-1)]:cases;
-(async()=>{for(const [name,fn] of selected){try{await fn();pass++;console.log('PASS '+name);}catch(e){fail++;console.log('FAIL '+name+' :: '+e.message.split('\n')[0]);}}
-  done=true;console.log(JSON.stringify({terminal:true,declared:selected.length,executed:pass+fail,missing:selected.length-pass-fail,sourcePath,sourceSha256:sha(Buffer.from(source)),fixtureSha256:sha(fs.readFileSync(__filename)),pass,fail,limits:'actual state/source/CSS geometry controls; first compositor frame and occlusion pixels unrun'}));process.exitCode=fail?1:0;
+(async()=>{for(const [name,fn] of selected){try{await fn();pass++;console.log('PASS '+name);}catch(e){fail++;failureKinds[name]=e instanceof assert.AssertionError?'assertion':'error:'+(e&&e.name||typeof e);console.log('FAIL '+name+' :: '+e.message.split('\n')[0]);}}
+  done=true;console.log(JSON.stringify({terminal:true,declared:selected.length,executed:pass+fail,missing:selected.length-pass-fail,sourcePath,sourceSha256:sha(Buffer.from(source)),fixtureSha256:sha(fs.readFileSync(__filename)),pass,fail,failureKinds,limits:'actual state/source/CSS geometry controls; first compositor frame and occlusion pixels unrun'}));process.exitCode=fail?1:0;
 })().catch(e=>{console.error(e);process.exitCode=1;});

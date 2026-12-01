@@ -1,7 +1,8 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {root,sha}=require('./r001d-harness.cjs'),{cloudFixture}=require('./r0025-context.cjs');
 const sourcePath=process.argv[2]||path.join(root,'index.html');let pass=0,fail=0;
-function test(name,fn){try{fn();pass++;console.log('PASS '+name);}catch(e){fail++;console.log('FAIL '+name+' :: '+e.message.split('\n')[0]);}}
+const failureKinds={};
+function test(name,fn){try{fn();pass++;console.log('PASS '+name);}catch(e){fail++;failureKinds[name]=e instanceof assert.AssertionError?'assertion':'error:'+(e&&e.name||typeof e);console.log('FAIL '+name+' :: '+e.message.split('\n')[0]);}}
 const fixture=extraHash=>cloudFixture({sourcePath,extraHash});
 function established(h){const before=h.paint();assert.ok(before.trace.length>20,'actual puff gradient production');assert.equal(before.columns.length,144);return before;}
 test('actual painter no-op and repeated same instant retain commands/columns',()=>{const h=fixture(),a=established(h),b=h.paint();assert.deepEqual(b.trace,a.trace);assert.deepEqual(b.columns,a.columns);});
@@ -39,4 +40,4 @@ test('accepted signed target change refreshes the cloud population seed',()=>{
   const h=fixture(),a=established(h);h.run('bindConfig({...CONFIG,lat:-24.47});weather=admitWeatherRecord(__fixtureWeatherCurrent,{lat,lon,units:"c",zone:tz,retrievedAt:Date.now()});render();');const b=h.paint();
   assert.notDeepEqual(b.noise.filter(n=>n[1]===2),a.noise.filter(n=>n[1]===2));
 });
-console.log(JSON.stringify({sourcePath,sourceSha256:sha(fs.readFileSync(sourcePath)),fixtureSha256:sha(fs.readFileSync(__filename)),pass,fail,limits:'actual source painter commands/noise; no pixels/native elapsed/cost'}));process.exitCode=fail?1:0;
+console.log(JSON.stringify({sourcePath,sourceSha256:sha(fs.readFileSync(sourcePath)),fixtureSha256:sha(fs.readFileSync(__filename)),pass,fail,failureKinds,limits:'actual source painter commands/noise; no pixels/native elapsed/cost'}));process.exitCode=fail?1:0;

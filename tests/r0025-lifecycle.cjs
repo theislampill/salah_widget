@@ -5,7 +5,8 @@ const {root,sha}=require('./r001d-harness.cjs'),{cloudFixture}=require('./r0025-
 const sourcePath=process.argv[2]||path.join(root,'index.html');let pass=0,fail=0;
 const fixture=extraHash=>cloudFixture({sourcePath,extraHash});
 const axes=h=>JSON.parse(h.run('JSON.stringify({population:_cloudMotion.population,phase:_cloudMotion.phase,life:_cloudMotion.life,wander:_cloudMotion.wander})'));
-function test(name,fn){try{fn();pass++;console.log('PASS '+name);}catch(e){fail++;console.log('FAIL '+name+' :: '+e.message.split('\n')[0]);}}
+const failureKinds={};
+function test(name,fn){try{fn();pass++;console.log('PASS '+name);}catch(e){fail++;failureKinds[name]=e instanceof assert.AssertionError?'assertion':'error:'+(e&&e.name||typeof e);console.log('FAIL '+name+' :: '+e.message.split('\n')[0]);}}
 function loop(h){
   const callbacks=new Map(),listeners=new Map();let id=0,reduced=false;
   h.ctx.requestAnimationFrame=fn=>{callbacks.set(++id,fn);return id;};h.ctx.cancelAnimationFrame=i=>callbacks.delete(i);
@@ -88,4 +89,4 @@ test('rain columns follow actual visible copies without granting particle permis
   h.select('.c').dataset.fx='clear';h.run('tieRainToClouds()');assert.ok(drops.every(d=>d.style.display===undefined));
   h.run('weather.currentValidAt-=900001;render()');assert.equal(h.run('selectedWeather()'),null);assert.ok(!['rain','thunder','snow','drizzle'].includes(h.select('.c').dataset.fx));
 });
-console.log(JSON.stringify({sourcePath,sourceSha256:sha(fs.readFileSync(sourcePath)),fixtureSha256:sha(fs.readFileSync(__filename)),pass,fail,limits:'source clocks/loop/axes/painter commands; no native pixels/elapsed-motion/cost'}));process.exitCode=fail?1:0;
+console.log(JSON.stringify({sourcePath,sourceSha256:sha(fs.readFileSync(sourcePath)),fixtureSha256:sha(fs.readFileSync(__filename)),pass,fail,failureKinds,limits:'source clocks/loop/axes/painter commands; no native pixels/elapsed-motion/cost'}));process.exitCode=fail?1:0;

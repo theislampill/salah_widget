@@ -10,8 +10,10 @@ the verbose unittest identities), never from discovery alone.
   python tools/cp9/scientific_inventory.py --results <dir>        # verify an existing producer receipt
   python tools/cp9/scientific_inventory.py --run --write --reason "<why>"
 
-A missing, extra, renamed or duplicated identity and a changed skip status each print one
-FAIL line naming the identity. --write refuses unless the vendor tree digest changed or a
+A missing, extra or duplicated identity and a changed skip status each print a FAIL line naming
+the identity; a rename prints missing, extra and a "renamed test?" pairing. --results checks the
+identity-record digest and membership only: unlike the registered runner adapter it does not
+verify the child log digests, the viewer-build outcome or the producer invocation token. --write refuses unless the vendor tree digest changed or a
 reason is given, prints the diff and preserves every retained entry's policy.
 """
 from pathlib import Path
@@ -53,8 +55,7 @@ def observe(results):
 
 def entry_for(side, item, previous):
     if side == 'javascript':
-        file, _, title = item['id'].partition(' :: ')
-        entry = {'file': file, 'path': title.split(' > ')}
+        entry = {'file': item['file'], 'path': item['path']}
     else:
         module, cls, method = item['id'].rsplit('.', 2)
         entry = {'module': module, 'class': cls, 'method': method}

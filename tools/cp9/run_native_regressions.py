@@ -511,16 +511,42 @@ def load_population(root):
                 protocol != 'scientific' or not isinstance(entry.get('scientificInventory'), str)
                 or entry['scientificInventory'] not in entry.get('inputs', [])):
             errors.append(str(name) + ': a scientific command requires scientificInventory, listed in its inputs')
+        elif protocol == 'scientific':
+            errors += [str(name) + ': ' + problem for problem in scientific_inventory_setup(root, entry['scientificInventory'])]
     for key in ('modules', 'exclusions'):
         for entry in manifest.get(key, []):
             if not isinstance(entry.get('path'), str) or not entry.get('reason') or (key == 'exclusions' and not entry.get('owner')):
                 errors.append(key + ' entry needs path, reason' + (' and owner' if key == 'exclusions' else '') + ': ' + repr(entry))
     for name, override in manifest.get('protocols', {}).items():
-        if name.replace('.cjs', '') + '.cjs' not in NAMED or override.get('protocol') not in ('auto',) + EXTENDED_PROTOCOLS:
+        if (name.replace('.cjs', '') + '.cjs' not in NAMED or override.get('protocol') not in ('auto',) + EXTENDED_PROTOCOLS
+                or override.get('protocol') == 'scientific'):
             errors.append('protocol override must name a NAMED command and a known protocol: ' + name)
         if override.get('protocol') == 'case-lines' and (type(override.get('expectedCases')) is not int or override['expectedCases'] < 1):
             errors.append(name + ': case-lines requires a positive declared expectedCases')
     return manifest, errors
+
+
+def scientific_inventory_setup(root, relative):
+    """Setup-time admission of an inventory: an existing, parseable file with nonempty member lists
+    of well-formed identities. Membership itself is compared only with an actual run."""
+    if not relative.strip() or Path(relative).is_absolute() or '..' in Path(relative).parts:
+        return ['scientificInventory must be a nonblank repository-relative path']
+    try:
+        inventory = strict_json_text((root / relative).read_bytes().decode('utf-8'))
+    except (OSError, UnicodeError, ValueError):
+        return ['scientificInventory unreadable or not JSON: ' + relative]
+    if not isinstance(inventory, dict) or inventory.get('schema') != SCIENTIFIC_INVENTORY_SCHEMA:
+        return ['scientificInventory schema must be ' + SCIENTIFIC_INVENTORY_SCHEMA]
+    problems = []
+    if not isinstance(inventory.get('vendorTreeSha256'), str) or not re.fullmatch(r'[0-9a-f]{64}', inventory['vendorTreeSha256']):
+        problems.append('scientificInventory lacks a vendor tree digest')
+    for side in ('javascript', 'python'):
+        entries = inventory.get(side)
+        if not isinstance(entries, list) or not entries:
+            problems.append('scientificInventory ' + side + ' list missing or empty')
+        elif any(not isinstance(entry, dict) or scientific_inventory_key(side, entry) is None for entry in entries):
+            problems.append('scientificInventory ' + side + ' has a malformed identity')
+    return problems
 
 
 def resolve(arg, out):
@@ -537,6 +563,9 @@ def population_specs(manifest, out):
                                              'rowInventory', 'outOfPopulationCases', 'scientificInventory') if key in entry}
         if 'resultsDir' in options:
             options['resultsDir'] = resolve(options['resultsDir'], out)
+        if entry.get('protocol') == 'scientific' and not entry.get('scientificInventory'):
+            # A registered scientific command without its inventory is a setup error and is never launched.
+            options['refusal'] = 'scientific command lacks the required independent inventory (setup error); not launched'
         argv = tuple(resolve(arg, out) for arg in entry['argv'])
         specs.append((entry['name'], argv, tuple(entry.get('inputs', [])), entry['protocol'], None, options))
     return specs
@@ -1170,9 +1199,19 @@ def parse_extended_output(text, protocol, options):
 
 
 def tap_title(name):
-    """The Node TAP reporter's rendering of a test name (controls, backslashes, hashes)."""
-    controls = str.maketrans(dict(zip('\b\f\t\v', (r'\b', r'\f', r'\t', r'\v'))))
+    """The Node TAP reporter's rendering of a test name.
+
+    Node (lib/internal/test_runner/reporter/tap.js tapEscape) escapes \\b \\f \\t \\n \\r \\v,
+    then doubles every backslash (including those it just wrote), then escapes '#'.
+    """
+    controls = str.maketrans(dict(zip('\b\f\t\n\r\v', (r'\b', r'\f', r'\t', r'\n', r'\r', r'\v'))))
     return name.translate(controls).replace('\\', '\\\\').replace('#', r'\#')
+
+
+def scientific_js_key(file, path):
+    """Structural JavaScript identity: the file and the exact title path, JSON-encoded so that a
+    title containing ' > ' can never alias a nested path (review finding, R0028)."""
+    return file + ' :: ' + json.dumps(list(path), ensure_ascii=False)
 
 
 def scientific_js_membership(identities_text, tap_text):
@@ -1196,7 +1235,8 @@ def scientific_js_membership(identities_text, tap_text):
             problems.append(f'identity record {number} is malformed')
             continue
         status = 'skip' if item['skip'] is not False else 'todo' if item['todo'] is not False else 'run'
-        observed.append({'id': item['file'] + ' :: ' + ' > '.join(path), 'container': item['file'], 'status': status})
+        observed.append({'id': scientific_js_key(item['file'], path), 'container': item['file'], 'status': status,
+                         'file': item['file'], 'path': list(path)})
         mirror.append((item['nesting'], tap_title(path[-1]), item['status'] == 'pass'))
     record = re.compile(r'^( *)(ok|not ok) (\d+)(?: - )?([^\n]*)$')
     tap = [(len(match[1]) // 4, match[4].partition(' # ')[0], match[2] == 'ok')
@@ -1237,7 +1277,7 @@ def scientific_inventory_key(side, entry):
     if side == 'javascript':
         if (isinstance(entry.get('file'), str) and entry['file'] and isinstance(entry.get('path'), list) and entry['path']
                 and all(isinstance(part, str) for part in entry['path'])):
-            return entry['file'] + ' :: ' + ' > '.join(entry['path'])
+            return scientific_js_key(entry['file'], entry['path'])
     elif all(isinstance(entry.get(key), str) and entry[key] for key in ('module', 'class', 'method')):
         return '.'.join((entry['module'], entry['class'], entry['method']))
     return None
@@ -1336,8 +1376,8 @@ def reconcile_scientific_inventory(directory, receipt, rows, logs, python_cases,
     else:
         problems += compare_scientific_inventory(inventory, observed, vendor, options.get('capabilities'))
     return {'inventory': options['scientificInventory'], 'vendorTreeSha256': vendor,
-            'expected': {side: len(inventory.get(side) or []) if isinstance(inventory, dict) else None
-                         for side in ('javascript', 'python')},
+            'expected': {side: len(inventory[side]) if isinstance(inventory, dict) and isinstance(inventory.get(side), list)
+                         else None for side in ('javascript', 'python')},
             'observed': {side: len(observed[side]) for side in observed},
             'problems': problems, 'sources': sources}
 
@@ -1873,8 +1913,8 @@ def execute_command(root, out, spec, timeout, stop_reason=None, capabilities=Non
             row['reason'] = disposition['reason']
             row['applicability'] = disposition
             row['explicitExclusions'] = [disposition['reason']]
-    elif stop_reason or row['setup']['status'] != 'READY':
-        row['reason'] = stop_reason or row['setup']['reason']
+    elif stop_reason or options.get('refusal') or row['setup']['status'] != 'READY':
+        row['reason'] = stop_reason or options.get('refusal') or row['setup']['reason']
     else:
         row['lifecycle'].append('running')
         started_elapsed = time.monotonic()

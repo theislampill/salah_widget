@@ -26,9 +26,12 @@ for(const suite of Object.keys(counts)){
 // R0028: the undecoded-surface seam follows readiness to the Moon runtime surface owner
 // (dbc0387b replaced _pbrReady with window.SalahMoonRuntime?.surface()); same mutant intent.
 // R0028 (owner decision 2026-12-01, "Yes, build both"): a mutant is credited only when its
-// declared INTENDED assertion (exact case name) fails. Any other failing case must be one of its
-// declared incidental cases, each with the reason it is an expected consequence of the same
-// defect; an undeclared failure or a missing intended failure is NOT DETECTED.
+// declared INTENDED case (exact name) fails BY ASSERTION: the suite records each failing case's
+// kind (an assert.AssertionError is 'assertion'; anything thrown by the fixture or harness is
+// 'error:<Name>'). Any other failing case must be one of its declared incidental cases, also failed
+// by assertion, each with the reason it is an expected consequence of the same defect. A missing
+// intended failure, an error-kind failure or an undeclared failure is NOT DETECTED.
+const STAR_CASE='Real-Sky capture after an anchor change projects named catalogue stars for the new anchor';
 const MASK_PHASES=['new','crescent','half','gibbous','full','below'].map(n=>n+' twilight uses a surface-bound mask independent of physical light');
 const intents={
   'new-wind-before-elapsed':{intended:'old velocity integrates before a newly received speed is installed'},
@@ -49,8 +52,26 @@ const intents={
   'stale-first-paint-reveals':{intended:'stale consumed moon geometry cannot commit an initial scene'},
   'undecoded-surface-ready':{intended:'accepted sky/UI does not wait for unknown weather, pending fonts or map decode',
     incidental:Object.fromEntries(MASK_PHASES.map(n=>[n,'its "decode alone cannot publish" check reads the same readiness seam (same defect)']))},
-  'capture-retains-prior-anchor':{intended:'Real-Sky capture after an anchor change projects named catalogue stars for the new anchor'},
+  'capture-retains-prior-anchor':{intended:STAR_CASE},
+  // Seeded error-budget defects (review blocker 1): a clock or site error shared by BOTH captures.
+  'capture-clock-one-minute-late':{intended:STAR_CASE},
+  'capture-longitude-tenth-degree-east':{intended:STAR_CASE},
 };
+// Harness controls: each must be reported NOT DETECTED with the stated reason (review blocker 3).
+const harnessControls=[
+  ['fixture-throws-in-capture','r0021-reveal',/^error:RangeError$/,html=>change(html,'return {utcMs:simNow(),lat,lon,heightM:','if(window.__r0028CaptureSeen) throw new RangeError("controlled fixture abort");window.__r0028CaptureSeen=true;return {utcMs:simNow(),lat,lon,heightM:')],
+];
+function credit(observation,{intended,incidental={}}){
+  const kinds=observation.terminal.failureKinds||{};
+  assert.deepEqual(Object.keys(kinds).sort(),[...observation.failedCases].sort(),'every failing case reports its failure kind');
+  if(!observation.failedCases.includes(intended))return {detected:false,reason:'intended assertion passed: '+intended};
+  if(kinds[intended]!=='assertion')return {detected:false,reason:'harness error, not the intended assertion: '+kinds[intended],kind:kinds[intended]};
+  const undeclared=observation.failedCases.filter(c=>c!==intended&&!(c in incidental));
+  if(undeclared.length)return {detected:false,reason:'undeclared failing case(s): '+undeclared.join(' | ')};
+  const errored=observation.failedCases.filter(c=>kinds[c]!=='assertion');
+  if(errored.length)return {detected:false,reason:'incidental case(s) failed by error: '+errored.join(' | ')};
+  return {detected:true};
+}
 const definitions=[
   ['new-wind-before-elapsed','r0025-continuity',html=>change(change(html,'\n  advanceCloudMotion(simNow()/1000);\n','\n'),'  CS.wx=A.windUX; CS.wy=A.windUY; CS.wspd=0.06+0.6*A.windSpeedNorm;','  CS.wx=A.windUX; CS.wy=A.windUY; CS.wspd=0.06+0.6*A.windSpeedNorm;\n  advanceCloudMotion(simNow()/1000);')],
   ['ordinary-daily-reseed','r0025-continuity',html=>change(html,'const _cs=_cloudMotion.population;','const _cs=(_cloudFieldSeed+Math.floor(t/86400)*3.13)%617;')],
@@ -66,6 +87,8 @@ const definitions=[
   ['undecoded-surface-ready','r0021-reveal',html=>change(html,'!!(window.SalahMoonRuntime?.surface() && photo && photo.getAttribute("href") && _skySceneKey!==null)','!!(_skySceneKey!==null)')],
   // R0028: Real-Sky is handed the FIRST captured anchor's instant and site forever.
   ['capture-retains-prior-anchor','r0021-reveal',html=>change(html,'return {utcMs:simNow(),lat,lon,heightM:','const held=(window.__r0028HeldCapture??={utcMs:simNow(),lat,lon});return {utcMs:held.utcMs,lat:held.lat,lon:held.lon,heightM:')],
+  ['capture-clock-one-minute-late','r0021-reveal',html=>change(html,'return {utcMs:simNow(),lat,lon,heightM:','return {utcMs:simNow()+60000,lat,lon,heightM:')],
+  ['capture-longitude-tenth-degree-east','r0021-reveal',html=>change(html,'return {utcMs:simNow(),lat,lon,heightM:','return {utcMs:simNow(),lat,lon:lon+0.1,heightM:')],
 ];
 assert.deepEqual(definitions.map(d=>d[0]).sort(),Object.keys(intents).sort(),'every mutant declares its intended assertion');
 let detected=0,failed=0;
@@ -74,13 +97,19 @@ for(const [name,suite,mutate] of definitions){
     const file=path.join(outputDir,name+'.html');fs.writeFileSync(file,mutate(source));const observation=run(name,suite,file);mutations.push(observation);
     assert.equal(observation.exit,1,'behavior mutant exits nonzero');assert.ok(observation.terminal.fail>0,'a reached behavior assertion rejects the mutant');
     assert.ok(observation.failures.length>0);assert.ok(!observation.failures.some(l=>/not defined|is not a function|Unexpected token|INCOMPLETE/.test(l)),'setup failure cannot masquerade as detection');
-    const {intended,incidental={}}=intents[name];observation.intended=intended;
-    assert.ok(observation.failedCases.includes(intended),'NOT DETECTED: intended assertion passed: '+intended);
-    const undeclared=observation.failedCases.filter(c=>c!==intended&&!(c in incidental));
-    assert.deepEqual(undeclared,[],'NOT DETECTED: undeclared failing assertion(s): '+undeclared.join(' | '));
+    const {intended}=intents[name],verdict=credit(observation,intents[name]);observation.intended=intended;observation.credit=verdict;
+    assert.ok(verdict.detected,'NOT DETECTED: '+verdict.reason);
     detected++;console.log('DETECTED '+name+' intended: '+intended+(observation.failedCases.length>1?' (+'+(observation.failedCases.length-1)+' declared incidental)':''));
   }catch(e){failed++;console.log('FAIL '+name+' :: '+e.message.split('\n')[0]);}
 }
-const receipt={sourcePath,sourceSha256:sha(Buffer.from(source)),fixtureSha256:sha(fs.readFileSync(__filename)),outputDir,controls,mutations,detected,failed,limits:'actual whole source; credit only for the declared intended assertion (exact name) plus declared incidental cases; no native pixels/elapsed-motion/cost'};
+for(const [name,suite,reason,mutate] of harnessControls){
+  try{
+    const file=path.join(outputDir,name+'.html');fs.writeFileSync(file,mutate(source));const observation=run(name,suite,file);mutations.push(observation);
+    const verdict=credit(observation,{intended:STAR_CASE});observation.credit=verdict;
+    assert.equal(verdict.detected,false,'harness control was credited as a detection');assert.match(String(verdict.kind),reason);
+    detected++;console.log('PASS harness control '+name+' reported NOT DETECTED ('+verdict.reason+')');
+  }catch(e){failed++;console.log('FAIL harness control '+name+' :: '+e.message.split('\n')[0]);}
+}
+const receipt={sourcePath,sourceSha256:sha(Buffer.from(source)),fixtureSha256:sha(fs.readFileSync(__filename)),outputDir,controls,mutations,detected,failed,limits:'actual whole source; credit only for the declared intended case (exact name) failed by assertion, plus declared incidental cases failed by assertion; harness controls must not be credited; no native pixels/elapsed-motion/cost'};
 fs.writeFileSync(path.join(outputDir,'receipt.json'),JSON.stringify(receipt,null,2)+'\n');
-console.log(JSON.stringify({sourcePath:receipt.sourcePath,sourceSha256:receipt.sourceSha256,fixtureSha256:receipt.fixtureSha256,declared:definitions.length,executed:detected+failed,detected,failed,receipt:path.join(outputDir,'receipt.json'),limits:receipt.limits}));process.exitCode=failed?1:0;
+console.log(JSON.stringify({sourcePath:receipt.sourcePath,sourceSha256:receipt.sourceSha256,fixtureSha256:receipt.fixtureSha256,declared:definitions.length+harnessControls.length,executed:detected+failed,detected,failed,receipt:path.join(outputDir,'receipt.json'),limits:receipt.limits}));process.exitCode=failed?1:0;
