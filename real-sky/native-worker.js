@@ -1258,6 +1258,14 @@ function rasterTransferables(result){
 // real-sky/native-contract.mjs
 /** CP8 native boundary. All astronomical time comes from the accepted host snapshot. */
 function nativeFinite(v,name,min=-Infinity,max=Infinity){if(typeof v!=='number'||!Number.isFinite(v)||v<min||v>max)throw new RangeError('Invalid native '+name);return v;}
+// Opt-in diagnostic only. Canonical spelling makes equivalent decimal widths
+// one frame identity; malformed values retain the ordinary presentation exactly.
+function nativeTwilightChroma(value){
+ if(value==='B')return {arm:'B',width:null,key:'B'};
+ if(typeof value!=='string')return null;
+ const match=/^([AC]):((?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)$/.exec(value),width=match?Number(match[2]):NaN;
+ return Number.isFinite(width)&&width>0?{arm:match[1],width,key:match[1]+':'+width}:null;
+}
 // R0034 (ISM-SKY-006) identity rule. Completeness: every snapshot value the job
 // reads is part of the identity. Minimality: weather enters only as the values the
 // job consumes (presence, source label, aerosol visibility factor, clamped degrees
@@ -1276,17 +1284,19 @@ function nativeIdentity(s){
  nativeFinite(s.utcMs,'UTC',-8640000000000000,8640000000000000);nativeFinite(s.lat,'latitude',-90,90);nativeFinite(s.lon,'longitude',-180,180);nativeFinite(s.heightM,'height',-500,10000);
  if(typeof s.sceneIdentity!=='string'||!s.sceneIdentity||!Number.isSafeInteger(s.generation)||s.generation<0)throw new TypeError('Accepted native scene/generation required');
  const c=s.camera??{};nativeFinite(c.azDeg,'camera azimuth',-360,360);nativeFinite(c.altDeg,'camera altitude',-90,90);nativeFinite(c.fovYDeg,'camera field of view',10,150);nativeFinite(c.rollDeg,'camera roll',-180,180);
- return JSON.stringify([s.sceneIdentity,s.generation,s.lat,s.lon,s.heightM,s.camera,nativeWeatherIdentity(s),s.lp,s.reducedMotion,s.allowEstimates!==false,s.units,s.tz??null,s.timeScale??1,s.elevationSource??null,s.elevationOwner??null]);
+ const identity=[s.sceneIdentity,s.generation,s.lat,s.lon,s.heightM,s.camera,nativeWeatherIdentity(s),s.lp,s.reducedMotion,s.allowEstimates!==false,s.units,s.tz??null,s.timeScale??1,s.elevationSource??null,s.elevationOwner??null],chroma=nativeTwilightChroma(s.debugTwilightChroma);
+ if(chroma)identity.push(['debugTwilightChroma',chroma.key]);
+ return JSON.stringify(identity);
 }
 function nativeJob(s,physical=false){
- const identity=nativeIdentity(s),weather=nativeWeatherInputs(s);
+ const identity=nativeIdentity(s),weather=nativeWeatherInputs(s),chroma=nativeTwilightChroma(s.debugTwilightChroma);
  // Visibility is not an aerosol optical-depth measurement: this bounded mapping is an explicit scenario assumption.
  const aerosol=physical?.06+.3*weather.visibilityFactor:.06;
  const lp=typeof s.lp==='number'&&Number.isFinite(s.lp)?Math.max(0,Math.min(1,s.lp)):0;
  return {observer:{utcMs:s.utcMs,latDeg:s.lat,lonDeg:s.lon,heightM:s.heightM,temperatureC:weather.temperatureC,pressureHpa:0},
  native:{identity,generation:s.generation,sceneIdentity:s.sceneIdentity,weatherSource:weather.source,weatherAccepted:weather.accepted,cloudOwner:physical?'native-linear-foreground':'native-interim-overlay',assumptions:{elevation:s.elevationSource??'explicit caller elevation; provenance not supplied',aerosol:'0.06 + 0.30*(1-visibility/20000), clamped; not measured AOD',pressure:'standard atmosphere from accepted elevation; astrometry remains geometric',localLight:'LPOLL × 0.003 cd/m² assumed non-stellar local light',cloud:'native painted total opacity, not measured optical depth'}},
  tier:128,
- options:{sceneIdentity:identity,view:{type:'camera',width:325,height:530,...s.camera},dpr:1,nominalExposure:24,autoExposure:true,backgroundStepCss:8,reducedMotion:!!s.reducedMotion,scintillation:{strength:0},
+ options:{sceneIdentity:identity,...(chroma?{debugTwilightChroma:chroma.key}:{}),view:{type:'camera',width:325,height:530,...s.camera},dpr:1,nominalExposure:24,autoExposure:true,backgroundStepCss:8,reducedMotion:!!s.reducedMotion,scintillation:{strength:0},
  atmosphere:{elevationM:s.heightM,aerosolTau550:aerosol,cloudTransmission:1,cloudGlowCdM2:0,lightPollutionCdM2:physical?lp*.003:0},
  diffuse:physical?{enabled:true,allowEstimates:s.allowEstimates!==false,samplesPerAxis:2,residualNight:{kind:'assumed-nonstellar-residual',zenithCdM2:.00014,source:'CP8 explicit non-stellar residual assumption; not measured airglow',includesRegisteredStarlight:false}}:{enabled:false}}};
 }
@@ -1438,6 +1448,18 @@ function nativeLunarNightDisplay(raster,nightWeight,composeNight=false){
 
 function positiveChannel(array){if(array)for(let i=0;i<array.length;i++)if(array[i]>0)return true;return false;}
 
+/** Diagnostic solar RGB correction at the existing chroma boundary. The caller
+ * retains the solar/non-solar split and existing beta. Null means no correction.
+ * A/C widths are dimensionless (R-KB)/Y; this selects no production repair. */
+function nativeTwilightChromaDelta(s,white,beta,diagnostic){
+ const Y=.2126*s[0]+.7152*s[1]+.0722*s[2];if(Y<=0)return null;
+ const K=white[0]/white[2],d=Math.max(0,s[0]-K*s[2]),q=d/Y;if(q<=0)return null;
+ const {arm,width}=diagnostic,u=arm==='B'?0:Math.min(1,Math.max(0,q/width)),h=u*u*(3-2*u);
+ if(arm==='A')return s.map((v,k)=>beta*h*(Y*white[k]-v));
+ const D=.2126*K+.0722,P=[s[0]-.0722*d/D,s[1],s[2]+.2126*d/D];
+ return s.map((v,k)=>beta*((arm==='B'?P[k]:(1-h)*P[k]+h*Y*white[k])-v));
+}
+
 /** Atmospheric display only. The numerical radiance, catalogue, worker exposure
  * and lunar material stay intact. Mean full-field metering lets a bright horizon
  * or forward-scattering lobe darken open daytime sky. Meter its median instead;
@@ -1445,7 +1467,7 @@ function positiveChannel(array){if(array)for(let i=0;i<array.length;i++)if(array
  * instead of compressing blue independently toward grey. Twilight additionally
  * uses the explicit reference colour adaptation documented below.
  */
-function nativeSkyPresentation(raster,view,anchor){
+function nativeSkyPresentation(raster,view,anchor,debugTwilightChroma=null){
  const altitude=raster.physicalState?.sun?.altDeg;
  if(!Number.isFinite(altitude))return raster;
  const source=raster.skyBackgroundLinear??raster.backgroundLinear,E=raster.effectiveExposure;
@@ -1539,15 +1561,19 @@ function nativeSkyPresentation(raster,view,anchor){
  // This is a declared display gamut policy, not a new radiance model. Its
  // support is the physical camera ray / Sun angle, never a screen corner.
  // Non-solar sources, lunar material and daylight are unchanged.
+ const diagnostic=nativeTwilightChroma(debugTwilightChroma);
  let chromaPixels=0;
  if(solarShown&&colour?.referenceRGB&&projection&&shoulderWeight>0){
   const sun=horizontalDirection(raster.physicalState.sun),g=raster.atmosphere?.aerosolG??.76,white=colour.referenceRGB;
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
    const i=3*(y*w+x),S=.2126*solarShown[i]+.7152*solarShown[i+1]+.0722*solarShown[i+2];
-   if(S<=0||solarShown[i]*white[2]<=solarShown[i+2]*white[0])continue;
+   if(S<=0||(!diagnostic&&solarShown[i]*white[2]<=solarShown[i+2]*white[0]))continue;
    const cos=geometry.cosine(x+.5,y+.5,sun);
    const forward=phaseHG(cos,g),weight=shoulderWeight*Math.min(1,1/(4*Math.PI*forward));
-   for(let k=0;k<3;k++){
+   if(diagnostic){
+    const delta=nativeTwilightChromaDelta(solarShown.subarray(i,i+3),white,weight,diagnostic);if(!delta)continue;
+    for(let k=0;k<3;k++){shown[i+k]=Math.max(0,shown[i+k]+delta[k]);solarShown[i+k]=Math.max(0,solarShown[i+k]+delta[k]);}
+   }else for(let k=0;k<3;k++){
     const delta=weight*(S*white[k]-solarShown[i+k]);
     shown[i+k]=Math.max(0,shown[i+k]+delta);solarShown[i+k]=Math.max(0,solarShown[i+k]+delta);
    }
@@ -1584,7 +1610,7 @@ function nativeSkyPresentation(raster,view,anchor){
   }
  }
  return {...raster,linear,skyBackgroundLinear:sky,backgroundLinear:Float64Array.from(sky,(v,i)=>v+(raster.diffuseLinear?.[i]??0)),physicalSkyBackgroundLinear:source,...(lunar?{lunarNightDisplayLinear:lunar.shown,lunarDisplayPresentation:lunar.presentation}:{}),
-  displayPresentation:{owner:'native atmospheric display',policy:'perspective surface brightness; civil-twilight9% exposure reference; one-stop solar twilight highlight shoulder and directional chroma; luminance tone map and declared twilight colour adaptation; non-solar deep-night blend -18..-12 degrees',twilightColour:colour??null,twilightChroma:{pixels:chromaPixels,scope:'Solar warm chroma outside physical HG forward excess limited to retained twilight reference at fixed luminance; not calibrated directional spectroscopy'},twilightShoulder:{weight:shoulderWeight,kneeMedianMultiple:Math.SQRT2,asymptoticMedianMultiple:2,pixels:shoulderPixels,scope:'display-only solar highlight range; raw radiance and non-solar contributors preserved'},solarAltitudeDeg:altitude,strength,solidAnglePolicy:projection?'reference flux normalized to central-pixel solid angle for display only':'not a perspective raster',medianLuminance:median,adaptationReferenceCdM2,displayExposure,physicalExposure:E,solarRegistration:{active:!!aureole&&registration.active,presence:registration.presence,physical:registration.source,display:registration.target,scope:'twilight through+10deg remains physical; daytime forward excess blends to decorative light over+10..20deg; raw radiance, horizon, Rayleigh, lunar and catalogue projection unchanged'}}};
+  displayPresentation:{owner:'native atmospheric display',policy:'perspective surface brightness; civil-twilight9% exposure reference; one-stop solar twilight highlight shoulder and directional chroma; luminance tone map and declared twilight colour adaptation; non-solar deep-night blend -18..-12 degrees',twilightColour:colour??null,twilightChroma:{pixels:chromaPixels,...(diagnostic?{diagnostic}:{}),scope:'Solar warm chroma outside physical HG forward excess limited to retained twilight reference at fixed luminance; not calibrated directional spectroscopy'},twilightShoulder:{weight:shoulderWeight,kneeMedianMultiple:Math.SQRT2,asymptoticMedianMultiple:2,pixels:shoulderPixels,scope:'display-only solar highlight range; raw radiance and non-solar contributors preserved'},solarAltitudeDeg:altitude,strength,solidAnglePolicy:projection?'reference flux normalized to central-pixel solid angle for display only':'not a perspective raster',medianLuminance:median,adaptationReferenceCdM2,displayExposure,physicalExposure:E,solarRegistration:{active:!!aureole&&registration.active,presence:registration.presence,physical:registration.source,display:registration.target,scope:'twilight through+10deg remains physical; daytime forward excess blends to decorative light over+10..20deg; raw radiance, horizon, Rayleigh, lunar and catalogue projection unchanged'}}};
 }
 
 /** Lunar component of the already accepted worker atmosphere. Evaluate the
@@ -1669,7 +1695,7 @@ function renderNativeBackgroundPreview(snapshot){
  if(fast)fields.mean/=divisor*divisor;
  const {background,solarAerosolLinear,mean}=fields,nominalExposure=job.options.nominalExposure,effectiveExposure=nominalExposure/(1+nominalExposure*mean/.5);
  const anchor=snapshot.solarAnchor??{x:20,y:40+176*(1-Math.min(1,Math.max(0,state.sun.altDeg/40)))};
- const raster=nativeSkyPresentation({width,height,linear:background,backgroundLinear:background,skyBackgroundLinear:background,solarAerosolLinear,solarBackgroundLinear:fields.solarBackgroundLinear,lunarBackgroundLinear:fields.lunarBackgroundLinear,twilightDisplay:fields.twilightDisplay,stellarLinear:new Float64Array(background.length),effectiveExposure,nominalExposure,physicalState:state,atmosphere:job.options.atmosphere,meanBackgroundY:mean},view,{...anchor,x:anchor.x/divisor,y:anchor.y/divisor});
+ const raster=nativeSkyPresentation({width,height,linear:background,backgroundLinear:background,skyBackgroundLinear:background,solarAerosolLinear,solarBackgroundLinear:fields.solarBackgroundLinear,lunarBackgroundLinear:fields.lunarBackgroundLinear,twilightDisplay:fields.twilightDisplay,stellarLinear:new Float64Array(background.length),effectiveExposure,nominalExposure,physicalState:state,atmosphere:job.options.atmosphere,meanBackgroundY:mean},view,{...anchor,x:anchor.x/divisor,y:anchor.y/divisor},job.options.debugTwilightChroma);
  return {utcMs:snapshot.utcMs,native:job.native,job,quality:'physical-background-preview',raster,diagnostics:{grid:fields.grid,raster:[width,height],referencePixels:[325,530],solarNodes:fields.solarNodes,buildMs:performance.now()-started,scope:'atmosphere only; catalogue/diffuse/Moon refinement pending'}};
 }
 

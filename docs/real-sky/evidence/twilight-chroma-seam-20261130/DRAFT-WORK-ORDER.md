@@ -5,7 +5,7 @@
 ## 1. Current record and next action
 
 - **Subject:** `theislampill/salah_widget`, baseline `004339e4741a4478c49dc963489f4ad50f3cf20d`. The current finding concerns `real-sky/native-preview.mjs:227–238`, shared by preview and refined presentation.
-- **State:** complete draft with reproduced numerical diagnosis; repair selection, implementation, browser qualification and owner acceptance remain pending. The diagnostic Draft PR is not a product fix.
+- **State:** complete unfiled draft with reproduced diagnosis and isolated diagnostic A/B/C implementation. Production repair/width selection, browser qualification and owner acceptance remain pending. The diagnostic Draft PR is not a selected product fix.
 - **Existing owner:** R0034 and registry ISM-SKY-033/037 already carry atmospheric display and final presentation responsibility. R0034-A1's accepted daytime lattice repair remains valid at its original scope. This new twilight observation neither overturns that acceptance nor silently amends its criteria. A separate order requires an owner routing decision explaining what the amendment route would lose.
 - **Current authority:** the owner's Thread 2 commission permits source analysis, numerical reproduction, this draft and code only on `pro/twilight-chroma-seam-20261130` as a Draft PR. It forbids main pushes, issue filing and issue comments. No selected visual repair, core modification, merge or deployment is authorized by this draft.
 - **Next action:** use the retained baseline witness to compare the three continuous operators described below; present a concrete candidate and changed-colour evidence for the owner's selection. Browser acquisition requires functioning Chromium, Firefox and WebKit; the current environment's attempted Chromium launch failed before page creation.
@@ -136,7 +136,7 @@ These rows propose text only; they do not mutate the canonical registry or alloc
 
 ## 11. Delivery, residuals and closure
 
-**Current delivery:** this complete draft, diagnostic code, retained baseline data, secondary findings and setup failure, on the named Draft PR and in chat. No product repair or issue filing is claimed.
+**Current delivery:** this complete draft, opt-in diagnostic comparison code and isolation tests, retained baseline data, secondary findings and setup failure, on the named Draft PR. No production repair is selected and no issue is filed.
 
 **Remaining duties:** owner selection of visible colour behaviour; an appointed implementer's exact candidate; TC1–TC5 candidate evidence; functioning three-engine host; independent technical/visual reviews; owner acceptance. No successor appointment or duty transfer is invented by listing these roles.
 

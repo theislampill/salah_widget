@@ -1,6 +1,6 @@
 # Twilight chroma seam — numerical diagnosis
 
-**Subject:** `004339e4741a4478c49dc963489f4ad50f3cf20d` (`main` verified at intake). **No product source change.** This diagnostic branch does not choose or implement a repair. The work order remains an unfiled proposal.
+**Baseline:** `004339e4741a4478c49dc963489f4ad50f3cf20d` (`main` verified at intake). The original diagnosis below is retained on that subject. The current branch adds isolated, opt-in A/B/C comparison arms; absent and invalid diagnostic values retain the original output. **No production repair or width is selected.** The work order remains unfiled. See [diagnostic contract](DIAGNOSTIC-OVERRIDE.md) and [code verification](validation/diagnostic-step1.json).
 
 - [Complete draft work order](DRAFT-WORK-ORDER.md)
 - [Other boundary inventory](OTHER-BOUNDARIES.md)
@@ -68,4 +68,4 @@ The actual Chromium launch failed before page creation because its wrapper targe
 
 The shared owner SHA-256 is `e4f70bd5935b31ffd56deff017e854b0afcd192f8937090b8140773af61fce0f`. `numerical/results.json` binds the product source and Node version. The declared diagnostic exclusion in `tests/regression-population.json` prevents measurement output from masquerading as a passing regression suite. The retained original focused runner-contract receipt records **PASS**, 46 tests, with the script and manifest unchanged. It is not a final full-tree regression result or the full product regression population.
 
-The draft's registry rows are PROPOSED and have not modified `IMPLICIT_STATES.md`. No generated product entry, copied core, vendor file, V1 file or visible product behaviour is changed. Historical R0034-A1 acceptance concerns a different daylight lattice mismatch and is preserved.
+The draft's registry rows are PROPOSED and have not modified `IMPLICIT_STATES.md`. The original diagnosis commit changed no generated entry or product behaviour. The later opt-in comparison build changes authored display/consumer code and rebuilt entries; copied core, vendor and V1 stay unchanged, and default raster identity is tested. Historical R0034-A1 acceptance concerns a different daylight lattice mismatch and is preserved.

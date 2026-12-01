@@ -1,5 +1,13 @@
 /** CP8 native boundary. All astronomical time comes from the accepted host snapshot. */
 function nativeFinite(v,name,min=-Infinity,max=Infinity){if(typeof v!=='number'||!Number.isFinite(v)||v<min||v>max)throw new RangeError('Invalid native '+name);return v;}
+// Opt-in diagnostic only. Canonical spelling makes equivalent decimal widths
+// one frame identity; malformed values retain the ordinary presentation exactly.
+export function nativeTwilightChroma(value){
+ if(value==='B')return {arm:'B',width:null,key:'B'};
+ if(typeof value!=='string')return null;
+ const match=/^([AC]):((?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)$/.exec(value),width=match?Number(match[2]):NaN;
+ return Number.isFinite(width)&&width>0?{arm:match[1],width,key:match[1]+':'+width}:null;
+}
 // R0034 (ISM-SKY-006) identity rule. Completeness: every snapshot value the job
 // reads is part of the identity. Minimality: weather enters only as the values the
 // job consumes (presence, source label, aerosol visibility factor, clamped degrees
@@ -18,17 +26,19 @@ export function nativeIdentity(s){
  nativeFinite(s.utcMs,'UTC',-8640000000000000,8640000000000000);nativeFinite(s.lat,'latitude',-90,90);nativeFinite(s.lon,'longitude',-180,180);nativeFinite(s.heightM,'height',-500,10000);
  if(typeof s.sceneIdentity!=='string'||!s.sceneIdentity||!Number.isSafeInteger(s.generation)||s.generation<0)throw new TypeError('Accepted native scene/generation required');
  const c=s.camera??{};nativeFinite(c.azDeg,'camera azimuth',-360,360);nativeFinite(c.altDeg,'camera altitude',-90,90);nativeFinite(c.fovYDeg,'camera field of view',10,150);nativeFinite(c.rollDeg,'camera roll',-180,180);
- return JSON.stringify([s.sceneIdentity,s.generation,s.lat,s.lon,s.heightM,s.camera,nativeWeatherIdentity(s),s.lp,s.reducedMotion,s.allowEstimates!==false,s.units,s.tz??null,s.timeScale??1,s.elevationSource??null,s.elevationOwner??null]);
+ const identity=[s.sceneIdentity,s.generation,s.lat,s.lon,s.heightM,s.camera,nativeWeatherIdentity(s),s.lp,s.reducedMotion,s.allowEstimates!==false,s.units,s.tz??null,s.timeScale??1,s.elevationSource??null,s.elevationOwner??null],chroma=nativeTwilightChroma(s.debugTwilightChroma);
+ if(chroma)identity.push(['debugTwilightChroma',chroma.key]);
+ return JSON.stringify(identity);
 }
 export function nativeJob(s,physical=false){
- const identity=nativeIdentity(s),weather=nativeWeatherInputs(s);
+ const identity=nativeIdentity(s),weather=nativeWeatherInputs(s),chroma=nativeTwilightChroma(s.debugTwilightChroma);
  // Visibility is not an aerosol optical-depth measurement: this bounded mapping is an explicit scenario assumption.
  const aerosol=physical?.06+.3*weather.visibilityFactor:.06;
  const lp=typeof s.lp==='number'&&Number.isFinite(s.lp)?Math.max(0,Math.min(1,s.lp)):0;
  return {observer:{utcMs:s.utcMs,latDeg:s.lat,lonDeg:s.lon,heightM:s.heightM,temperatureC:weather.temperatureC,pressureHpa:0},
  native:{identity,generation:s.generation,sceneIdentity:s.sceneIdentity,weatherSource:weather.source,weatherAccepted:weather.accepted,cloudOwner:physical?'native-linear-foreground':'native-interim-overlay',assumptions:{elevation:s.elevationSource??'explicit caller elevation; provenance not supplied',aerosol:'0.06 + 0.30*(1-visibility/20000), clamped; not measured AOD',pressure:'standard atmosphere from accepted elevation; astrometry remains geometric',localLight:'LPOLL × 0.003 cd/m² assumed non-stellar local light',cloud:'native painted total opacity, not measured optical depth'}},
  tier:128,
- options:{sceneIdentity:identity,view:{type:'camera',width:325,height:530,...s.camera},dpr:1,nominalExposure:24,autoExposure:true,backgroundStepCss:8,reducedMotion:!!s.reducedMotion,scintillation:{strength:0},
+ options:{sceneIdentity:identity,...(chroma?{debugTwilightChroma:chroma.key}:{}),view:{type:'camera',width:325,height:530,...s.camera},dpr:1,nominalExposure:24,autoExposure:true,backgroundStepCss:8,reducedMotion:!!s.reducedMotion,scintillation:{strength:0},
  atmosphere:{elevationM:s.heightM,aerosolTau550:aerosol,cloudTransmission:1,cloudGlowCdM2:0,lightPollutionCdM2:physical?lp*.003:0},
  diffuse:physical?{enabled:true,allowEstimates:s.allowEstimates!==false,samplesPerAxis:2,residualNight:{kind:'assumed-nonstellar-residual',zenithCdM2:.00014,source:'CP8 explicit non-stellar residual assumption; not measured airglow',includesRegisteredStarlight:false}}:{enabled:false}}};
 }

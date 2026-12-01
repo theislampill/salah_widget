@@ -22,7 +22,7 @@ export function prepareNativeFirstPaint(){
  const snapshot={utcMs:Date.now(),lat:c.lat,lon:c.lon,heightM:0,elevationSource:'default zero; no bound eligible weather height',elevationOwner:null,
   generation:0,sceneIdentity:[c.lat,c.lon,c.tz||'America/New_York','wall'].join('|'),tz:c.tz||'America/New_York',timeScale:1,units:c.units,lp:c.lp||0,dpr:Math.max(.5,Math.min(4,devicePixelRatio||1)),
   reducedMotion:(params.get('motion')||'')!=='full'&&!!(globalThis.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches),paused:false,
-  camera:{azDeg:number('skyAz',180),altDeg:number('skyAlt',45),fovYDeg:number('skyFov',90),rollDeg:number('skyRoll',0)},allowEstimates:params.get('skyEstimates')!=='off',weather:null};
+  camera:{azDeg:number('skyAz',180),altDeg:number('skyAlt',45),fovYDeg:number('skyFov',90),rollDeg:number('skyRoll',0)},allowEstimates:params.get('skyEstimates')!=='off',debugTwilightChroma:params.get('debugTwilightChroma'),weather:null};
  if(![snapshot.camera.azDeg,snapshot.camera.altDeg,snapshot.camera.fovYDeg,snapshot.camera.rollDeg].every(Number.isFinite))return;
  try{
   let p=renderNativeBackgroundPreview(snapshot);

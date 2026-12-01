@@ -84,6 +84,22 @@
  ],
  "commands": [
   {
+   "name": "twilight-chroma-diagnostic",
+   "argv": ["node", "--test", "--test-reporter=tap", "tests/real-sky/native-twilight-chroma.test.mjs"],
+   "protocol": "auto",
+   "covers": ["tests/real-sky/native-twilight-chroma.test.mjs"],
+   "inputs": [
+    "tests/real-sky/native-twilight-chroma.test.mjs",
+    "tests/fixtures/twilight-chroma-main.json",
+    "real-sky/native-contract.mjs",
+    "real-sky/native-preview.mjs",
+    "real-sky/native-first-paint.mjs",
+    "real-sky/native-host.mjs",
+    "real-sky/native-host-hooks.js",
+    "tools/build_native.py"
+   ]
+  },
+  {
    "name": "r0040-phase1-rain",
    "argv": ["node", "--test-reporter=tap", "tests/r0040-rain-red.cjs", "--phase1"],
    "protocol": "auto",
