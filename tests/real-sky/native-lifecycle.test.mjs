@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {nativeJob,nativeResultCurrent} from '../../real-sky/native-contract.mjs';
+import {nativeJob,nativeResultCurrent,nativeMoonPublicationCurrent} from '../../real-sky/native-contract.mjs';
 const base={utcMs:Date.parse('2026-09-07T20:30Z'),lat:24.47,lon:39.61,heightM:610,generation:1,sceneIdentity:'A',tz:'Asia/Riyadh',timeScale:1,weather:null,lp:0,reducedMotion:true,paused:false,camera:{azDeg:180,altDeg:45,fovYDeg:90,rollDeg:0}};
 const module=await import('../../real-sky/native-lifecycle.mjs').catch(()=>({}));
 const tick=async()=>{for(let i=0;i<8;i++)await Promise.resolve();};
@@ -28,3 +28,86 @@ test('reduced motion invalidates but does not freeze accepted astronomical time'
 test('timezone-only update invalidates even with unchanged coordinates',async()=>{const h=harness();h.c.request();h.set({tz:'UTC'});h.c.request();await h.finish(0);assert.equal(h.painted.length,0);await h.finish(1);assert.equal(h.painted.length,1);h.c.dispose();});
 test('expired accepted frame clears before a refresh',async()=>{const h=harness();h.c.request();await h.finish();const job=h.painted[0];h.advance(60001);assert.equal(h.c.current(job),false);h.c.request();await h.finish();assert.equal(h.painted.length,2);h.c.dispose();});
 test('dispose fences all callbacks and never restarts',async()=>{const h=harness();h.c.request();h.c.dispose();await h.finish();assert.equal(h.painted.length,0);h.c.request(true);assert.equal(h.jobs.length,1);assert.equal(h.c.state.disposed,true);});
+
+test('target epoch is captured even without a slot and is the sole target publication fence',()=>{
+ const s={...base,moonTargetEpoch:4},job=nativeJob(s,true);
+ assert.equal(job.native.moonTargetEpoch,4);
+ assert.equal(nativeMoonPublicationCurrent(job,s),true);
+ assert.equal(nativeMoonPublicationCurrent(job,{...s,moonTargetEpoch:5}),false);
+ const slotted=nativeJob({...s,moonSlot:{x:268,y:55}},true);
+ assert.equal(nativeMoonPublicationCurrent(slotted,{...s,moonTargetEpoch:5,moonSlot:{x:268,y:55}}),false,'a non-null old slot has no exemption');
+ assert.equal(nativeMoonPublicationCurrent(slotted,s),true,'epoch, not slot presence, defines authority');
+ for(const moonTargetEpoch of [-1,NaN,1.2,Number.MAX_SAFE_INTEGER+1])assert.throws(()=>nativeJob({...s,moonTargetEpoch},true),/epoch/i);
+});
+
+test('same UTC target replacement requests while the original pixels remain retainable',async()=>{
+ const h=harness();h.set({timeScale:0,moonTargetEpoch:1});h.c.request();await h.finish();
+ const original=h.painted[0],withdrawals=h.cleared.length;
+ h.set({moonTargetEpoch:2,moonSlot:{x:268,y:55}});
+ assert.equal(h.c.current(original),true,'physical age and scene still permit retention');
+ h.c.request();assert.equal(h.jobs.length,2,'epoch change bypasses unchanged UTC and throttle');
+ assert.equal(h.cleared.length,withdrawals,'target replacement does not blank retained pixels');
+ await h.finish();assert.equal(h.painted.at(-1).native.moonTargetEpoch,2);h.c.dispose();
+});
+
+test('epoch replacement queues at the same UTC while an older request is pending',async()=>{
+ const h=harness();h.set({timeScale:0,moonTargetEpoch:1});h.c.request();
+ h.set({moonTargetEpoch:2});h.c.request();
+ await h.finish(0);assert.equal(h.painted.length,0,'obsolete completion never reaches host');
+ assert.equal(h.jobs.length,2,'latest epoch is queued despite identical UTC');
+ await h.finish(1);assert.equal(h.painted[0].native.moonTargetEpoch,2);h.c.dispose();
+});
+
+test('a target change after request is fenced even without an intervening poll',async()=>{
+ const h=harness();h.set({timeScale:0,moonTargetEpoch:1,moonSlot:{x:268,y:55}});h.c.request();
+ h.set({moonTargetEpoch:2});await h.finish();assert.equal(h.painted.length,0);
+ h.c.request();await h.finish();assert.equal(h.painted[0].native.moonTargetEpoch,2);h.c.dispose();
+});
+
+test('a throwing numerical acceptance retracts its tentative same-UTC scheduling memo',async()=>{
+ const h=harness();h.set({timeScale:0});const accept=h.c.hooks.onResult;
+ h.c.hooks.onResult=()=>{throw Error('acceptance boundary failed');};
+ h.c.request();await h.finish();assert.equal(h.c.displayed,null);
+ assert.match(h.errors[0],/acceptance boundary failed/);
+ h.c.hooks.onResult=accept;h.advance(0,4000);h.c.request();await h.finish();
+ assert.equal(h.painted.length,1);h.c.dispose();
+});
+
+test('successful recomposition restores the scheduling memo only for the current target epoch',async()=>{
+ const h=harness();h.set({timeScale:0,moonTargetEpoch:1});h.c.request();await h.finish();
+ const job=h.painted[0];h.c.retract(job);assert.equal(h.c.displayed,null);
+ assert.equal(h.c.commit(job,h.state),true);assert.equal(h.c.displayed,job);
+ h.advance(0,4000);assert.equal((await h.c.request()).status,'unchanged');
+ h.set({moonTargetEpoch:2});h.c.retract(job);
+ assert.equal(h.c.commit(job,h.state),false);assert.equal(h.c.displayed,null);h.c.dispose();
+});
+
+test('late old-epoch rejection cannot release the replacement fault throttle at frozen UTC',async()=>{
+ const h=harness();try{
+  h.set({timeScale:0,moonTargetEpoch:1});h.c.request();await h.finish();
+  const old=h.painted[0];h.set({moonTargetEpoch:2});h.c.request();await h.finish();
+  h.c.retract(h.painted.at(-1));h.c.retract(old,true);
+  const retry=h.c.request();
+  assert.equal(h.jobs.length,2,'an old target cannot lift the current failed publication throttle');
+  assert.equal((await retry).status,'throttled');
+ }finally{h.c.dispose();}
+});
+
+test('an obsolete target worker error cannot publish a current failure before the next poll',async()=>{
+ const h=harness();try{
+  h.set({timeScale:0,moonTargetEpoch:1});const pending=h.c.request();
+  h.set({moonTargetEpoch:2});h.jobs[0].reject(Error('obsolete epoch one failure'));await pending;await tick();
+  assert.deepEqual(h.errors,[],'an old target error has no current diagnostic authority');
+  assert.equal(h.c.state.rejected,1);
+  h.c.request();await h.finish();assert.equal(h.painted[0].native.moonTargetEpoch,2);
+ }finally{h.c.dispose();}
+});
+
+test('an obsolete target cannot attribute its expired success to current rate throughput',async()=>{
+ const h=harness();try{
+  h.set({timeScale:20,moonTargetEpoch:1});h.c.request();
+  h.advance(31000,1550);h.set({moonTargetEpoch:2});await h.finish();
+  assert.equal(h.painted.length,0);
+  assert.notEqual(h.c.state.availability.reason,'rate-throughput','obsolete target latency is not a current throughput failure');
+ }finally{h.c.dispose();}
+});

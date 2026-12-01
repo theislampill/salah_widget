@@ -1,0 +1,670 @@
+✔ mutant m1_label_broad is killed (228.613019ms)
+✔ mutant m2_time_broad is killed (142.849014ms)
+✔ mutant m3_datefmt_broad is killed (119.757886ms)
+✔ mutant m4_identical_is_change is killed (154.785147ms)
+✔ mutant m5_coordinates_cosmetic is killed (68.155552ms)
+✔ mutant m6_method_school_cosmetic is killed (132.807972ms)
+✔ mutant m7_evidence_ignored_compare_coordinates_only is killed (120.654276ms)
+✔ mutant m8a_reset_swallowed_by_equality is killed (108.58143ms)
+✔ mutant m8b_reset_control_drops_intent is killed (80.00136ms)
+✔ mutant m9_save_retry_restarts is killed (64.108728ms)
+✔ mutant m10_cosmetic_bumps_generation is killed (152.825332ms)
+✔ mutant m11_cosmetic_clears_throttles_and_retry is killed (112.277249ms)
+✔ mutant m12_unknown_field_cosmetic is killed (116.958902ms)
+✔ mutant m13_cosmetic_skips_render_dirty is killed (107.730746ms)
+✔ mutant m14_table_row_missing is killed (41.986615ms)
+✔ mutant m15_stale_timezone_via_bindConfig is killed (91.26083ms)
+✔ mutant m16_renew_acquiredAt_on_save is killed (56.683355ms)
+✔ mutant m17_revive_oldA_by_equality is killed (154.70174ms)
+✔ mutant m18_suppress_storage_warning is killed (50.306006ms)
+✔ mutant m19_evidence_field_unclassified is killed (29.256802ms)
+✔ mutant m20_resume_clears_render_dirty is killed (138.063003ms)
+✔ healthy control: every mutated scenario passes on the actual product source (1090.922598ms)
+✔ ES03-0x cosmetic label: no generation/request/zone/scene/throttle/retry effect; presentation updates (165.115344ms)
+✔ ES03-0x cosmetic time12: no generation/request/zone/scene/throttle/retry effect; presentation updates (120.930978ms)
+✔ ES03-0x cosmetic dateLong: no generation/request/zone/scene/throttle/retry effect; presentation updates (110.122989ms)
+✔ ES03-0x cosmetic appearance: no generation/request/zone/scene/throttle/retry effect; presentation updates (101.942059ms)
+✔ ES03-0x cosmetic identical: no generation/request/zone/scene/throttle/retry effect; presentation updates (150.829711ms)
+✔ ES03-0x cosmetic mixedCosmetic: no generation/request/zone/scene/throttle/retry effect; presentation updates (124.450956ms)
+✔ ES03-08/09/13 genuine lat: broad path invalidates obsolete owners and reacquires (76.449864ms)
+✔ ES03-08/09/13 genuine lon: broad path invalidates obsolete owners and reacquires (66.952705ms)
+✔ ES03-08/09/13 genuine method: broad path invalidates obsolete owners and reacquires (83.038428ms)
+✔ ES03-08/09/13 genuine school: broad path invalidates obsolete owners and reacquires (119.900481ms)
+✔ ES03-08/09/13 genuine tzHint: broad path invalidates obsolete owners and reacquires (111.667252ms)
+✔ ES03-08/09/13 genuine units: broad path invalidates obsolete owners and reacquires (166.278662ms)
+✔ ES03-08/09/13 genuine lp: broad path invalidates obsolete owners and reacquires (104.075132ms)
+✔ ES03-08/09/13 genuine seed: broad path invalidates obsolete owners and reacquires (81.668053ms)
+✔ ES03-08/09/13 genuine evidencePlace: broad path invalidates obsolete owners and reacquires (88.21811ms)
+✔ ES03-08/09/13 genuine evidenceDevice: broad path invalidates obsolete owners and reacquires (86.733281ms)
+✔ ES03-08/09/13 genuine provenance: broad path invalidates obsolete owners and reacquires (102.832694ms)
+✔ ES03-08/09/13 genuine mixed: broad path invalidates obsolete owners and reacquires (91.362274ms)
+✔ ES03-08/09/13 genuine unknownField: broad path invalidates obsolete owners and reacquires (79.916311ms)
+✔ D1 explicit Reset with values equal to the current configuration is a real broad reset (applyConfig intent) (113.655516ms)
+✔ D1 actual settings Reset control passes the explicit reset intent (equal detected values still reset) (52.029338ms)
+✔ ES03-10/11 cosmetic edit during A->B: B commits, late A ok rejected, edit shows (118.85727ms)
+✔ ES03-10/11 cosmetic edit during A->B: B commits, late A fail rejected, edit shows (86.913843ms)
+✔ ES03-10 A->B->A with a cosmetic edit during the second A: first A and B stay obsolete (63.621112ms)
+✔ D8 hidden/paused widget: no background render; the first resumed frame shows pending formats and refreshes the location label (79.49856ms)
+✔ ES03-07 acquisition source/time/accuracy survive an unrelated saved edit; savedAt separate (39.944771ms)
+✔ ES03-05/12 D1 failed-save retry: persistence executed and reported, warning kept, nothing restarted (40.418276ms)
+✔ ES03-01/02/05 actual settings close-save (label) takes the no-restart path (42.350394ms)
+✔ ES03-01/02/05 actual settings close-save (time) takes the no-restart path (33.577461ms)
+✔ ES03-01/02/05 actual settings close-save (none) takes the no-restart path (44.024219ms)
+✔ D7 classifier is pure: runs in an empty realm, deterministic, does not mutate its inputs (32.277697ms)
+✔ ES03-01..05/09/13 classifier decisions per field class (21.981321ms)
+✔ ES03-14 table covers every field of every real configuration producer, and nothing else (67.559133ms)
+✔ ES03-07/09 D2 evidence seam consumes R0026's delivered admission and evidence contract (15.597545ms)
+✔ ES03-14 D7 production consumes the table: applyConfig is the sole dispatcher, Reset passes explicit intent (23.933025ms)
+WEATHER source /workspace/scratch/f664c12c05f2/r0022-epoch/index.html SHA256 f741a6bb0e98a9855a370c03a4234273c8c9e8dc8e5720ca20d4b6d9fc44480a
+WEATHER config source /workspace/scratch/f664c12c05f2/r0022-epoch/config.js SHA256 685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f
+WEATHER request-owner SHA256 f741a6bb0e98a9855a370c03a4234273c8c9e8dc8e5720ca20d4b6d9fc44480a
+✔ B04 frame missing rejected before Image and admission (47.760649ms)
+✔ B04 frame null rejected before Image and admission (10.835691ms)
+✔ B04 frame numeric-string rejected before Image and admission (9.680707ms)
+✔ B04 frame negative rejected before Image and admission (10.004805ms)
+✔ B04 frame json-overflow rejected before Image and admission (8.668156ms)
+✔ B04 frame max-value rejected before Image and admission (12.956816ms)
+✔ B04 frame date-overflow rejected before Image and admission (9.159078ms)
+✔ B04 frame vm-NaN rejected before Image and admission (9.162944ms)
+✔ B04 frame vm-Infinity rejected before Image and admission (9.765524ms)
+✔ B04 index missing rejected before Image and admission (9.519053ms)
+✔ B04 index null rejected before Image and admission (8.092797ms)
+✔ B04 index numeric-string rejected before Image and admission (10.516609ms)
+✔ B04 index negative rejected before Image and admission (10.230316ms)
+✔ B04 index json-overflow rejected before Image and admission (11.195315ms)
+✔ B04 index max-value rejected before Image and admission (5.700893ms)
+✔ B04 index date-overflow rejected before Image and admission (5.836668ms)
+✔ B04 index vm-NaN rejected before Image and admission (7.41247ms)
+✔ B04 index vm-Infinity rejected before Image and admission (5.038772ms)
+✔ positive radar finite clocks remain separate and actual Image is sampled (5.931541ms)
+✔ B13 M1 four-hour current cannot gain authority from new retrieval (47.175726ms)
+✔ B13 M2 repeated four-hour radar frame cannot gain authority from new retrieval (10.338119ms)
+✔ B13 acquired source time missing (38.097169ms)
+✔ B13 acquired source time null (64.59959ms)
+✔ B13 acquired source time invalid (68.055261ms)
+✔ B13 acquired source time NaN-string (57.656174ms)
+✔ B13 acquired source time calendar-invalid (51.656424ms)
+✔ B13 acquired source time vm-NaN (62.967895ms)
+✔ B13 literal NaN wire is body rejection, not a JSON timestamp (13.269197ms)
+✔ B13 invalid interval undefined (66.84322ms)
+✔ B13 invalid interval null (65.499901ms)
+✔ B13 invalid interval 0 (64.430876ms)
+✔ B13 invalid interval -1 (62.33575ms)
+✔ B13 invalid interval 900 (52.299511ms)
+✔ B13 invalid interval NaN (58.636612ms)
+✔ B13 invalid interval Infinity (39.181988ms)
+✔ B13 future source +1ms is ineligible (50.724727ms)
+✔ B13 future cache receipt +1ms is ineligible (43.244706ms)
+✔ B13 future radar frame +1ms is ineligible (6.707694ms)
+✔ B13 future source +86400000ms is ineligible (38.128456ms)
+✔ B13 future cache receipt +86400000ms is ineligible (44.744632ms)
+✔ B13 future radar frame +86400000ms is ineligible (6.793133ms)
+✔ B13 weather source boundary 899999 (43.089552ms)
+✔ B13 weather receipt boundary 899999 (50.324032ms)
+✔ B13 weather source boundary 900000 (44.373612ms)
+✔ B13 weather receipt boundary 900000 (40.08971ms)
+✔ B13 weather source boundary 900001 (44.925256ms)
+✔ B13 weather receipt boundary 900001 (45.706395ms)
+✔ B13 radar frame boundary 1199999 (11.686576ms)
+✔ B13 radar receipt boundary 1199999 (9.732554ms)
+✔ B13 radar frame boundary 1200000 (5.841866ms)
+✔ B13 radar receipt boundary 1200000 (5.917281ms)
+✔ B13 radar frame boundary 1200001 (5.69264ms)
+✔ B13 radar receipt boundary 1200001 (5.657478ms)
+✔ B13 M3 per-use expiry withdraws header temperature clouds and effects before outage recovery (52.517556ms)
+✔ B14 M4 captured New York request zone survives mutable global Riyadh (54.401483ms)
+✔ positive unchanged New York request-zone control (42.237574ms)
+✔ positive healthy CURRENT model and optional-missing precipitation preserve condition policy (79.937894ms)
+WEATHER source /workspace/scratch/f664c12c05f2/r0022-epoch/index.html SHA256 f741a6bb0e98a9855a370c03a4234273c8c9e8dc8e5720ca20d4b6d9fc44480a
+WEATHER config source /workspace/scratch/f664c12c05f2/r0022-epoch/config.js SHA256 685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f
+WEATHER request-owner SHA256 f741a6bb0e98a9855a370c03a4234273c8c9e8dc8e5720ca20d4b6d9fc44480a
+✔ control: actual fresh acquisition, model gate, atmosphere and chip are reached (78.34732ms)
+✔ accepted weather publication invalidates an already painted frozen or startup scene (41.827906ms)
+✔ rejected weather publication does not invalidate the painted scene (6.716357ms)
+✔ R000C temperature null survives acquisition/cache/paint without coercion (54.569728ms)
+✔ R000C temperature missing survives acquisition/cache/paint without coercion (45.803241ms)
+✔ R000C temperature zero survives acquisition/cache/paint without coercion (49.171245ms)
+✔ R000C temperature negative survives acquisition/cache/paint without coercion (61.511464ms)
+✔ R000C negative Fahrenheit remains request-bound (57.925087ms)
+✔ R000C HTTP 500 healthy-shaped body cannot mutate any admitted state (8.726775ms)
+✔ R000C historical malformed 500 lookalike is rejected before mutation (11.976815ms)
+✔ control: ordinary HTTP 400 provider error is unavailable (5.782866ms)
+✔ R000C successful transport with null root does not renew prior valid state (63.725059ms)
+✔ R000C successful transport with array root does not renew prior valid state (63.537416ms)
+✔ R000C successful transport with provider error does not renew prior valid state (62.159484ms)
+✔ R000C successful transport with bad JSON does not renew prior valid state (61.626638ms)
+✔ R000C invalid current WMO code 999 never becomes current (62.149679ms)
+✔ R000C invalid current WMO code 95 never becomes current (65.027747ms)
+✔ R000C invalid current WMO code -1 never becomes current (66.958244ms)
+✔ R000C invalid current WMO code 95.5 never becomes current (58.484816ms)
+✔ R000C precipitation string preserves unknown versus quantitative zero (44.801469ms)
+✔ R000C precipitation nan preserves unknown versus quantitative zero (42.798012ms)
+✔ R000C precipitation infinite preserves unknown versus quantitative zero (41.602715ms)
+✔ R000C precipitation negative preserves unknown versus quantitative zero (46.245114ms)
+✔ R000C precipitation missing preserves unknown versus quantitative zero (37.925389ms)
+✔ R000C precipitation zero preserves unknown versus quantitative zero (39.489202ms)
+✔ R000C invalid optional fields and elevation cannot poison drivers (39.830829ms)
+✔ control: field domain boundaries and negative elevation remain valid (35.573787ms)
+✔ R000C contradictory current units reject only that block (35.613006ms)
+✔ R000C contradictory hourly units reject only that block (36.48298ms)
+✔ R000C advertised radians cannot be consumed as degrees in current (44.66645ms)
+✔ control: advertised degrees keep current wind direction usable (58.578783ms)
+✔ control: missing direction units keep current wind direction usable (73.573239ms)
+✔ R000C advertised radians cannot be consumed as degrees in hourly (161.559582ms)
+✔ control: advertised degrees keep hourly wind direction usable (81.833558ms)
+✔ control: missing direction units keep hourly wind direction usable (38.820842ms)
+✔ R000C bad hourly mismatched required array cannot discard good current (39.101917ms)
+✔ R000C bad hourly mismatched optional array cannot discard good current (36.32335ms)
+✔ R000C bad hourly non-array optional cannot discard good current (32.850462ms)
+✔ R000C bad hourly null optional array cannot discard good current (36.205251ms)
+✔ R000C bad hourly invalid calendar cannot discard good current (40.572849ms)
+✔ R000C bad hourly duplicate epoch cannot discard good current (37.171991ms)
+✔ R000C bad hourly decreasing epoch cannot discard good current (35.373864ms)
+✔ R000C bad hourly malformed time cannot discard good current (37.71373ms)
+✔ R000C missing optional arrays and two null endpoints stay null at actual wxAt (34.559254ms)
+✔ R000C invalid optional hourly elements cannot fabricate measurements at wxAt (42.462003ms)
+✔ control: one interpolation neighbour and wrapping wind remain usable (55.679423ms)
+✔ R000C cache normalization contains malformed code but healthy fetch recovers (54.731521ms)
+✔ R000B legacy zero-valued cache is retained without current authority and does not suppress fetch (58.186ms)
+✔ R000B future cache receipt cannot become current weather (5.640642ms)
+✔ R000B five-hour retained legacy cache stays unavailable after 24h outage (12.615519ms)
+✔ R000B fresh metadata cache remains eligible and still fetches its missing hourly track (41.772773ms)
+✔ R000B old source with fresh download never reaches current consumers (52.066059ms)
+✔ R000B missing time cannot supply current chip or effects (57.857775ms)
+✔ R000B bad interval cannot supply current chip or effects (63.154167ms)
+✔ R000B future source cannot supply current chip or effects (57.819847ms)
+✔ R000B source-age inclusive boundary 899999 (58.611713ms)
+✔ R000B receipt-age inclusive boundary 899999 (60.557133ms)
+✔ R000B source-age inclusive boundary 900000 (58.72805ms)
+✔ R000B receipt-age inclusive boundary 900000 (59.515939ms)
+✔ R000B source-age inclusive boundary 900001 (58.104888ms)
+✔ R000B receipt-age inclusive boundary 900001 (68.866988ms)
+✔ R000B source-age inclusive boundary -1 (58.900399ms)
+✔ R000B receipt-age inclusive boundary -1 (62.223881ms)
+✔ R000B current expires before offline refresh; fresh replacement restores eligibility (71.774169ms)
+✔ control: real-time clear current never becomes hourly thunder; explicit preview does (79.22693ms)
+✔ R000C captured request fields survive asynchronous global unit/zone changes (35.583405ms)
+✔ R0008 accepted converter uses captured New York zone after global zone changes (44.655758ms)
+✔ R0008 unresolved New York spring gap cannot authorize current or hourly consumers (39.205885ms)
+✔ R0008 unresolved New York autumn fold cannot authorize current or hourly consumers (42.03208ms)
+✔ R0008 invalid hourly gap preserves independently valid current (42.360139ms)
+✔ R0008 unsupported captured timezone stays unavailable (7.44652ms)
+✔ control: captured Riyadh midnight maps to preceding UTC date (39.788965ms)
+✔ fixture reaches accepted SKY geometry observation without claiming produced geometry (42.412194ms)
+✔ R000E 0dBZ actual tile sampler never contributes quantitative authority (6.717369ms)
+✔ R000E 15dBZ actual tile sampler never contributes quantitative authority (6.778081ms)
+✔ R000E 20dBZ actual tile sampler never contributes quantitative authority (6.025033ms)
+✔ R000E 45dBZ actual tile sampler never contributes quantitative authority (5.833714ms)
+✔ R000E transparent actual tile sampler never contributes quantitative authority (5.711829ms)
+✔ R000E lower-level model control 63/0/2 -> 3 (5.825843ms)
+✔ R000E lower-level model control 95/0/5 -> 3 (5.717508ms)
+✔ R000E lower-level model control 95/0.3/5 -> 63 (5.826633ms)
+✔ R000E lower-level model control 95/2/0 -> 95 (5.732641ms)
+✔ R000E lower-level model control 0/0/5 -> 0 (5.962049ms)
+✔ R000E nearby sparse echoes with dry centre stay diagnostic (8.151325ms)
+✔ R000E radar HTTP failure cannot become a readable current mosaic (5.787775ms)
+✔ R000E radar missing frame cannot become a readable current mosaic (5.820103ms)
+✔ R000E radar missing frame time cannot become a readable current mosaic (5.682275ms)
+✔ R000E image error remains unavailable and releases settled attempt (6.036931ms)
+✔ R000E canvas error remains unavailable and releases settled attempt (5.9831ms)
+✔ R000B repeat-download old radar cannot renew frame validity (13.673108ms)
+✔ R000B radar frame-age inclusive boundary 1199999 (6.777551ms)
+✔ R000B radar receipt-age inclusive boundary 1199999 (6.69841ms)
+✔ R000B radar frame-age inclusive boundary 1200000 (7.106782ms)
+✔ R000B radar receipt-age inclusive boundary 1200000 (7.747295ms)
+✔ R000B radar frame-age inclusive boundary 1200001 (6.065454ms)
+✔ R000B radar receipt-age inclusive boundary 1200001 (9.362195ms)
+✔ R000B radar frame-age inclusive boundary -1 (5.898622ms)
+✔ R000B radar receipt-age inclusive boundary -1 (6.69815ms)
+✔ R001E both real acquisitions preserve coordinate 0,30 (124.694931ms)
+✔ R001E both real acquisitions preserve coordinate 30,0 (139.885947ms)
+✔ R001E both real acquisitions preserve coordinate 0,0 (36.931148ms)
+✔ R001E both real acquisitions preserve coordinate 0,0 (42.631796ms)
+✔ R001E both real acquisitions preserve coordinate 0.000001,30 (48.106793ms)
+✔ R001E both real acquisitions preserve coordinate 24.47,39.61 (39.876685ms)
+✔ R001E direct invalid runtime pair null,30 never dispatches (5.951036ms)
+✔ R001E direct invalid runtime pair undefined,30 never dispatches (4.573567ms)
+✔ R001E direct invalid runtime pair NaN,30 never dispatches (4.155676ms)
+✔ R001E direct invalid runtime pair Infinity,30 never dispatches (5.156477ms)
+✔ R001E direct invalid runtime pair -Infinity,30 never dispatches (10.909184ms)
+✔ R001E direct invalid runtime pair 91,30 never dispatches (5.001252ms)
+✔ R001E direct invalid runtime pair -91,30 never dispatches (4.837165ms)
+✔ R001E direct invalid runtime pair 30,181 never dispatches (4.791094ms)
+✔ R001E direct invalid runtime pair 30,-181 never dispatches (5.090737ms)
+✔ R001E direct invalid runtime pair 30,null never dispatches (5.217879ms)
+✔ R001E direct invalid runtime pair 30,NaN never dispatches (4.963616ms)
+✔ R001E direct invalid runtime pair 0,30 never dispatches (4.944787ms)
+✔ R001E real config normalizer still admits raw string zero and preserves clamping (37.410792ms)
+✔ control: existing busy eligibility still suppresses both requests (3.439965ms)
+✔ control: existing SIM eligibility still suppresses both requests (4.071428ms)
+✔ control: existing throttle eligibility still suppresses both requests (3.946159ms)
+✔ R001E radar tile uses captured pair after async configuration change (4.418272ms)
+✔ R0003 join: obsolete acquisition cannot install/persist or clear successor attempt (0.078709ms) # TODO
+✔ R000D join: unresolving JSON and image bodies settle within accepted deadline (0.046841ms) # TODO
+✔ R0024 join: fresh current model eligibility remains positive while final live strong-particle permission is withheld (0.034743ms) # TODO
+✔ native/browser qualification: fixture chip/data-fx, zero-axis consumer, layout/moon/motion pixel evidence (0.030426ms) # TODO
+WEATHER source /workspace/scratch/f664c12c05f2/r0022-epoch/index.html SHA256 f741a6bb0e98a9855a370c03a4234273c8c9e8dc8e5720ca20d4b6d9fc44480a
+WEATHER config source /workspace/scratch/f664c12c05f2/r0022-epoch/config.js SHA256 685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f
+WEATHER request-owner SHA256 f741a6bb0e98a9855a370c03a4234273c8c9e8dc8e5720ca20d4b6d9fc44480a
+✔ control: healthy weather and readable tile reach actual current consumers (205.595649ms)
+✔ R000D weather headers is busy at 9999ms and released at 10000ms (54.667925ms)
+✔ R000D weather headers timeout permits healthy retry only after existing throttle (66.506566ms)
+✔ R000D weather body is busy at 9999ms and released at 10000ms (5.207828ms)
+✔ R000D weather body timeout permits healthy retry only after existing throttle (63.949047ms)
+✔ R000D radar headers is busy at 9999ms and released at 10000ms (13.875074ms)
+✔ R000D radar headers timeout permits healthy retry only after existing throttle (8.249944ms)
+✔ R000D radar body is busy at 9999ms and released at 10000ms (4.839221ms)
+✔ R000D radar body timeout permits healthy retry only after existing throttle (8.914108ms)
+✔ R000D delayed timer delivery cannot admit weather body after absolute elapsed deadline (3.993775ms)
+✔ R000D timeout reason cannot renew stale current, accepted timestamp or cache (45.608527ms)
+✔ R000D explicit advancing scene still uses ten seconds of real elapsed attempt time (6.233498ms)
+✔ R000D radar image deadline detaches handlers and retained callbacks cannot install (10.772105ms)
+✔ control: manifest 9999ms then image 9999ms succeeds within combined bound (5.093716ms)
+✔ R000D image absolute deadline rejects late load even before its timer callback (4.166995ms)
+✔ R000D saved old timeout after success cannot clear a new active weather owner (56.584591ms)
+✔ R0003 weather obsolete error/finally cannot release successor (50.674566ms)
+✔ R0003 radar obsolete error/finally cannot release successor (4.393008ms)
+✔ R0003 old weather success cannot install or persist after target/unit replacement (40.916949ms)
+✔ R0003 old image onload cannot install or clear current target image attempt (5.649245ms)
+✔ control: ordinary weather rejection releases its timers and slots (6.374351ms)
+✔ control: ordinary malformed JSON releases its timers and slots (6.89624ms)
+✔ control: ordinary image error releases its timers and slots (43.225152ms)
+✔ control: ordinary canvas failure releases its timers and slots (39.567771ms)
+PASS fresh runtime follows selected 2/f through every export
+PASS fresh runtime follows selected 2/c through every export
+PASS fresh runtime follows selected 4/f through every export
+PASS fresh runtime follows selected 4/c through every export
+PASS generic local API stays automatic and ignores unsupported explicit names
+PASS saved viewer preferences win local and preferLocal on both reloads
+PASS portable literal encoding and zero coordinates remain compatible
+PASS local explanatory prose identifies explicit preferences and saved priority
+PASS absent config module retains actual legacy fixed-coordinate boot
+{"cases":9,"passed":9,"failed":0,"ref":"working-tree","mutant":null,"native":"NOT_RUN"}
+✔ tests/r0010-preferences.cjs (1256.24073ms)
+PASS denied save applies session choice and publishes closed feedback before prayer settles
+PASS denied reset preserves saved bytes and active config without detection
+PASS subsequent successful save clears warning and retains normalized stored data
+PASS successful removal publishes cleared and detecting while lookup is pending
+PASS successful removal plus detection failure leaves manual setup usable
+PASS successful removal plus detection success applies without accidental resave
+PASS search and reopen retain failure instead of replacing it with an ordinary hint
+PASS location edit abandons pending reset feedback and preserves newer form
+PASS close during pending reset defers the failed save to the reset target
+PASS save and reset leave unrelated cache and test keys unchanged
+PASS blocked reads, malformed JSON and future-version records stay null without deletion
+PASS failure error names are bounded literal text in feedback
+PASS outside polite status markup and warning overlay avoid a new stack row
+PASS failed reset cancels pending search hint while keeping bytes and current config
+PASS failed reset cancels pending GPS hint and abandoned fix cannot revive it
+PASS realm-local storage getter denial reaches caller then successful reset clears the warning
+PASS actual boot and apply execute scene reset and surface gates with faithful DOM classes
+PASS actual apply invalidates owned request attempts before deferred provider work
+{"cases":18,"passed":18,"failed":0,"ref":"working-tree","mutant":null,"native":"NOT_RUN"}
+✔ tests/r0011-storage.cjs (743.506029ms)
+✔ current delivered script layout reaches actual config and model declarations (110.97058ms)
+✔ the exact current authored source retains its separate input identity (6.821942ms)
+✔ stripping the delivered page to config and native cannot impersonate authored source (7.980431ms)
+✔ missing, duplicate and wrong native owner are setup failures (21.73451ms)
+✔ current Moon prerequisites reject missing, duplicated, moved and altered source (66.142107ms)
+✔ an unknown script cannot hide behind valid named prerequisites (8.468998ms)
+✔ simultaneously missing current prerequisites cannot downgrade the document profile (11.024317ms)
+✔ boot subset binds the first-document declaration and retirement from actual source (53.487098ms)
+✔ missing or ambiguous first-document declaration is explicitly incomplete setup (29.660659ms)
+✔ whole-runtime boot settles after its owned frames and message task (76.205684ms)
+✔ subset boot preserves the paint opportunity before actual prayer launch (23.404632ms)
+PASS body stall retains deadline and advances exactly once before late resolution
+PASS healthy GeoJS body retains original shape, timezone precedence and cleans timer
+PASS both hung attempts exhaust with no third request or active timer
+PASS HTTP failure reaches healthy fallback and removes old timer
+PASS JSON rejection reaches healthy fallback and removes old timer
+PASS unusable coords reaches healthy fallback and removes old timer
+PASS body wins before deadline while deadline wins reversed schedule
+PASS old body rejection stays handled after fallback succeeds
+PASS timeoutMs zero retains default six-second option
+{"realElapsedMs":40.20672400000001,"instrument":"Node event-loop/deferred-body; browser stream NOT_RUN"}
+PASS real elapsed body wait returns bounded fallback without transport cooperation
+PASS actual local boot exhaustion opens manual settings and render loop
+PASS actual builder exhaustion offers manual recovery
+PASS new builder edit rejects fallback location and feedback
+{"cases":13,"passed":13,"failed":0,"ref":"working-tree","mutant":null,"native":"NOT_RUN"}
+✔ tests/r001f-deadline.cjs (170.347422ms)
+PASS shared geolocation captures original measured accuracy and fix timestamp
+PASS actual GPS form apply save load retains exactly 25 metres and original epoch
+PASS label and units saves a day later preserve fix age while savedAt advances
+PASS a cached five-minute fix retains its acquisition time
+PASS saved old browser target remains usable without becoming a current device claim
+PASS coordinate edits deliberately replace acquisition with a manual fixed site
+PASS display name edit alone preserves browser evidence and coordinates
+PASS malformed accuracies stay unknown and zero metres is a valid reported value
+PASS missing malformed and future timestamps stay unknown with no age-zero substitution
+PASS denied and timed-out positions do not replace evidence or retry
+PASS unsupported geolocation leaves manual target usable
+PASS legacy browser origin keeps target but no precision or savedAt-as-fix
+PASS legacy unresolved origin stays unknown and saved bytes remain usable
+PASS normalization owns fresh metadata primitives and bounds instead of the input object
+PASS real coarse parser keeps area provider and explicitly unknown metric accuracy
+PASS actual geocoder selection carries real bounds without invented point precision
+PASS geocoder absent malformed bounds remain unknown
+PASS manual five-decimal coordinates do not become measured precision
+PASS builder captures evidence while portable recipient receives only fixed target
+PASS builder reverse naming and label preference edits cannot improve or refresh fix
+PASS builder coordinate edit clears browser metadata and late reverse cannot restore it
+PASS abandoned GPS cannot overwrite newer manual metadata or saved outcome
+PASS denied persistence retains accurate in-memory evidence with session-only feedback
+PASS hardcoded local and preferLocal keep target semantics and preference precedence
+PASS portable and local serialization never emits private acquisition history
+{"consumer":"fd2972ba64225fe9d6848e92497e6d0ed20ea624","storedSource":"manual","storedOrigin":"browser-geolocation","title":"Manual location — click for precise location (GPS)","bytesUnchanged":true,"native":"NOT_RUN"}
+PASS actual older consumer degrades a saved browser position to a configured site
+PASS later preference saves preserve private origin and fix while the older state stays manual
+PASS legacy browser record remains unchanged on read and conservatively migrates on explicit save
+PASS older preference rewrite remains usable with explicitly unknown acquisition evidence
+PASS manual place and coarse saved representations preserve their established source states
+PASS default and explicit storage arguments encode conservatively without mutating live input
+{"cases":31,"passed":31,"failed":0,"ref":"working-tree","mutant":null,"native":"NOT_RUN"}
+✔ tests/r0023-metadata.cjs (17141.355935ms)
+WEATHER source /workspace/scratch/f664c12c05f2/r0022-epoch/index.html SHA256 f741a6bb0e98a9855a370c03a4234273c8c9e8dc8e5720ca20d4b6d9fc44480a
+WEATHER config source /workspace/scratch/f664c12c05f2/r0022-epoch/config.js SHA256 685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f
+WEATHER request-owner SHA256 f741a6bb0e98a9855a370c03a4234273c8c9e8dc8e5720ca20d4b6d9fc44480a
+✔ R0024 actual cloud consumer withdraws at first source-expired paint after inclusive TTL (121.664262ms)
+✔ R0024 actual expired-source outage clears painter and cannot renew accepted cache or timestamp (50.57087ms)
+✔ R0024 returning healthy source establishes its first cloud deck promptly without population reset (48.997569ms)
+✔ control: healthy admitted-clear cloud refresh retains ordinary .08 easing and useful model data (50.045361ms)
+✔ control: unavailable temperature does not erase clouds from an eligible current model (54.274282ms)
+✔ R0024 actual cloud painter excludes obsolete generation with same coordinates (54.180099ms)
+✔ R0024 actual cloud painter excludes obsolete generation with changed coordinates (58.033989ms)
+✔ control: explicit advancing forecast preview keeps its admitted cloud painter positive (51.279494ms)
+✔ control: raw qualified SIM wet and its exact rain expiry preserve explicit model clouds (51.489011ms)
+WEATHER source /workspace/scratch/f664c12c05f2/r0022-epoch/index.html SHA256 f741a6bb0e98a9855a370c03a4234273c8c9e8dc8e5720ca20d4b6d9fc44480a
+WEATHER config source /workspace/scratch/f664c12c05f2/r0022-epoch/config.js SHA256 685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f
+WEATHER request-owner SHA256 f741a6bb0e98a9855a370c03a4234273c8c9e8dc8e5720ca20d4b6d9fc44480a
+✔ R0024 qualified conflicting reaches ordinary information without borrowing model wet effects (67.699949ms)
+✔ R0024 qualified unknown reaches ordinary information without borrowing model wet effects (38.817586ms)
+✔ R0024 qualified area no-echo and none-supported horizon reach ordinary information (40.575371ms)
+✔ R0024 C dry nearby approach reaches actual title name and accessible description (45.990983ms)
+✔ R0024 nearby null cannot invent an arrival interval (44.054033ms)
+✔ R0024 nearby current-wind cannot invent an arrival interval (46.783094ms)
+✔ R0024 current wet plus later approach information coexist without changing permissions (44.1713ms)
+✔ R0024 live model amount null retains null zero and preceding interval (47.73323ms)
+✔ R0024 live model amount 0 retains null zero and preceding interval (36.556272ms)
+✔ R0024 live model amount 0.4 retains null zero and preceding interval (46.626493ms)
+✔ R0024 actual production hourly forecast stays forecast only with unavailable probability (71.157161ms)
+✔ R0024 owned forecast dependency null reaches real decision header sink (21.305964ms)
+✔ R0024 owned forecast dependency 0 reaches real decision header sink (95.484676ms)
+✔ R0024 ordinary live or invalid owner/window forecast leaves dependency unchanged (118.084263ms)
+✔ R0024 local buckle retains settings name warning role and existing description tokens (54.022481ms)
+✔ R0024 information cache uses exact decision day zone and updates at eligibility boundaries (46.456842ms)
+✔ R0024 rejected synthetic evidence preserves model-estimated dry information (43.156859ms)
+✔ R0024 rejected synthetic evidence preserves model-estimated wet information (46.154395ms)
+✔ R0024 stale forecast installation refuses before changing the dependency (4.126822ms)
+✔ R0024 existing icon name and title preserve condition provenance and append information (37.279574ms)
+WEATHER source /workspace/scratch/f664c12c05f2/r0022-epoch/index.html SHA256 f741a6bb0e98a9855a370c03a4234273c8c9e8dc8e5720ca20d4b6d9fc44480a
+WEATHER config source /workspace/scratch/f664c12c05f2/r0022-epoch/config.js SHA256 685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f
+WEATHER request-owner SHA256 f741a6bb0e98a9855a370c03a4234273c8c9e8dc8e5720ca20d4b6d9fc44480a
+✔ R0003 response zone contradictory Riyadh cannot mutate current, track, elevation, accepted time or cache (24.849495ms)
+✔ R0003 response zone invalid IANA cannot mutate current, track, elevation, accepted time or cache (6.29146ms)
+✔ R0003 response zone empty cannot mutate current, track, elevation, accepted time or cache (5.906258ms)
+✔ R0003 response zone null cannot mutate current, track, elevation, accepted time or cache (5.222386ms)
+✔ R0003 response zone non-string cannot mutate current, track, elevation, accepted time or cache (4.873799ms)
+✔ control: R0003 absent New York response metadata preserves captured DST conversion (51.155637ms)
+✔ control: R0003 matching New York response metadata preserves captured DST conversion (40.940622ms)
+✔ control: R0003 canonical alias New York response metadata preserves captured DST conversion (49.119233ms)
+✔ control: R0003 Etc/UTC canonical alias preserves a UTC request (45.349249ms)
+WEATHER source /workspace/scratch/f664c12c05f2/r0022-epoch/index.html SHA256 f741a6bb0e98a9855a370c03a4234273c8c9e8dc8e5720ca20d4b6d9fc44480a
+WEATHER config source /workspace/scratch/f664c12c05f2/r0022-epoch/config.js SHA256 685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f
+WEATHER request-owner SHA256 f741a6bb0e98a9855a370c03a4234273c8c9e8dc8e5720ca20d4b6d9fc44480a
+✔ R0024/H5 live model rain presents supported particles without direct-observation authority (69.593915ms)
+✔ R0024/H5 live model snow presents supported particles without direct-observation authority (42.78376ms)
+✔ R0024/H5 live model thunder presents supported particles without direct-observation authority (48.509176ms)
+✔ R0024 eligible model-clear chip visibly distinguishes estimate from local observation (41.24397ms)
+✔ R0024 no current data is visible unknown, with no retained weather consumers (7.275066ms)
+✔ control: explicit advancing forecast retains its marked preview positive (43.381618ms)
+✔ R0024 A qualified synthetic present wet reaches actual rain with model dry disagreement (42.253525ms)
+✔ R0024 qualified synthetic present snow and observed lightning have separate actual positives (141.548835ms)
+✔ R0024 synthetic input cannot upgrade the ordinary live lane (40.599827ms)
+✔ R0024 source-bound positive expires at its exact lease end without cloud smoothing (42.446406ms)
+✔ R0024 rain end, source outage and target supersession each withdraw the actual wet consumer (58.278137ms)
+✔ R0024 B operational qualified negative retains model rain as disagreement with no particles (69.412756ms)
+✔ R0024 C dry point plus qualified nearby arrival stays independent and cannot rain locally (67.793487ms)
+✔ R0024 current synthetic rain and later approach coexist without WMO veto (55.111551ms)
+✔ R0024 missing or invalid surrounding quality cannot veto separately qualified present wet (62.294568ms)
+✔ R0024 D no decoded radar observation plus model rain is estimated wet, never confirmed dry (67.429061ms)
+✔ R0024 E 18-minute mosaic remains diagnostic while fresh receipt grants no local observation or ETA (48.423206ms)
+✔ R0024 G no coverage cannot acquire present wet or strong negative from a fresh composite (117.305036ms)
+✔ R0024 G unknown health cannot acquire present wet or strong negative from a fresh composite (143.459229ms)
+✔ R0024 G stale underlying observation cannot acquire present wet or strong negative from a fresh composite (167.745323ms)
+✔ R0024 G unknown underlying age cannot acquire present wet or strong negative from a fresh composite (214.908556ms)
+✔ R0024 G weak returns cannot acquire present wet or strong negative from a fresh composite (94.520225ms)
+✔ R0024 G interpolated returns cannot acquire present wet or strong negative from a fresh composite (143.91021ms)
+✔ R0024 F fixed site unknown precision has honest point admission (6.017657ms)
+✔ R0024 F recent precise device has honest point admission (5.5558ms)
+✔ R0024 F device accuracy boundary has honest point admission (6.4167ms)
+✔ R0024 F broad device fix has honest point admission (8.50274ms)
+✔ R0024 F coarse IP unknown accuracy has honest point admission (6.08593ms)
+✔ R0024 F saved device unknown original fix has honest point admission (5.883254ms)
+✔ R0024 F expired original device fix has honest point admission (7.84134ms)
+✔ R0024 F unknown intent has honest point admission (6.288676ms)
+✔ R0024 original device fix lease expires independently of a fresh weather download (63.475802ms)
+✔ R0024 future valid interval rejects an apparent current fixture before the actual renderer (43.011389ms)
+✔ R0024 future measurement rejects an apparent current fixture before the actual renderer (42.769805ms)
+✔ R0024 future receipt rejects an apparent current fixture before the actual renderer (50.945105ms)
+✔ R0024 future frame rejects an apparent current fixture before the actual renderer (47.739419ms)
+✔ R0024 future issue rejects an apparent current fixture before the actual renderer (43.665306ms)
+✔ R0024 expired valid interval rejects an apparent current fixture before the actual renderer (41.254967ms)
+✔ R0024 unbounded lease rejects an apparent current fixture before the actual renderer (40.016877ms)
+✔ R0024 null source time rejects an apparent current fixture before the actual renderer (42.880762ms)
+✔ R0024 wrong source/product rejects an apparent current fixture before the actual renderer (44.443982ms)
+✔ R0024 unitless amount rejects an apparent current fixture before the actual renderer (38.860922ms)
+✔ R0024 wrong target generation rejects an apparent current fixture before the actual renderer (40.91634ms)
+✔ R0024 model amount keeps its preceding interval and average rate, never instantaneous onset (46.840308ms)
+✔ R0024 qualified measured rate and interval amount retain different physical quantities (82.668053ms)
+✔ R0024 future forecast amount is stepped with its own window, no interpolated onset or fabricated probability (42.260437ms)
+✔ R0024 null precipitation is unknown while actual zero remains an estimated dry model value (78.668474ms)
+✔ R0024 new target generation excludes retained current, track and radar diagnostics (41.165802ms)
+✔ R0024 synchronous acquisition captures original evidence primitives before the body can mutate config (34.5003ms)
+✔ R0024 provider trusted flags and dense/empty/sparse palette input have no production permission path (115.283406ms)
+✔ R0024 stable inputs reuse pure reconciliation until the next eligibility boundary (42.864479ms)
+✔ R0024 browser source with missing original fix time cannot borrow a recent settings savedAt (6.798192ms)
+✔ R0024 conflict or unknown present states cannot borrow wet model permission (79.075425ms)
+✔ R0024 qualified area negative and invalid approach remain independent from current phase (37.998737ms)
+✔ R0024 earlier surrounding expiry cannot withdraw a still-qualified current wet point (40.027182ms)
+✔ R0024 reversed time cannot resurrect a future local observation and future forecast is never current (39.207814ms)
+✔ R0024 model data expiring after resume removes every current atmosphere input and keeps forecast separate (38.525802ms)
+✔ R0024 unrepresentable derived average or interval stays null rather than infinity (88.517838ms)
+✔ R0024 caller-provided synthetic probability zero stays distinct from unavailable and grants no current condition (4.115989ms)
+✔ R0024 dry centre with three wet palette neighbours remains estimated dry with unknown local evidence (41.285934ms)
+✔ R0024 explicit SIM wet positives and dry negatives retain their own source label (23.761204ms)
+✔ R0024 actual accepted CONFIG hash parser supplies a configured site without manufactured fix precision (42.733291ms)
+✔ R0024 actual accepted CONFIG save/load preserves original browser epoch while WEATHER declines an expired device claim (39.346633ms)
+✔ ES30-02 R1: pre-dispatch edit + Reset + close during detection never re-persists the pre-Reset site (81.388389ms)
+✔ ES30-02 R1 apply phase: close during the Reset apply commits only post-dispatch edits merged into the target (114.030442ms)
+✔ ES30-03 R2: display-name edit during detection then close lands the Reset target with the typed name (67.318349ms)
+✔ ES30-03 display-name edit during the Reset apply keeps Reset ownership and the typed name (133.10231ms)
+✔ ES30-03 A to B to A display name during detection still counts as a post-dispatch edit (30.653218ms)
+✔ ES30-06 R3: after a successful clear no surface claims a saved position; classifier neutral (25.498058ms)
+✔ ES30-08 denied clear keeps pre-dispatch dirtiness: close saves the edit with the current site (27.872797ms)
+✔ ES30-08a G1b(a): detection fails with the dispatching panel open; the visible form keeps manual close-save (27.547365ms)
+✔ ES30-08a G1-A/G1a(A1): detection fails after close; deferred edits apply session-only, no reopen, next open shows it (23.219075ms)
+✔ ES30-08a detection fails while a later session is open: that session is not rewritten; its close is session-only (22.588201ms)
+✔ ES30-09 storage-denied close during Reset: session-only warning on the merged target, nothing written (23.058301ms)
+✔ ES30-10 N1: preferLocal hash site Reset makes no coarse request and applies the hash site (22.463293ms)
+✔ ES30-10 control: local mode without a saved record still detects on Reset (28.082444ms)
+✔ ES30-05 coordinate edit during detection supersedes Reset; close saves the typed site (25.880365ms)
+✔ ES30-05 D1 a shown place-search candidate supersedes Reset; close saves the chosen place (24.876408ms)
+✔ ES30-05 D1 a place search with no match does not end Reset; the target lands (22.404274ms)
+✔ ES30-05 D1 a GPS fix supersedes Reset; close saves the fix (22.830818ms)
+✔ ES30-05 D1 a denied GPS request does not end Reset; the target lands (22.429381ms)
+✔ ES30-05 another Reset owns: the first detection result is discarded (22.05793ms)
+✔ F1 Reset, edit, close, reopen, denied GPS click, close: the edit is saved on the Reset target (22.74701ms)
+✔ F1 Reset, edit, close, reopen, GPS fix, close: the fix is saved with the edit (23.880904ms)
+✔ F1 Reset, edit, close, reopen, place candidate, close: the place is saved with the edit (28.99411ms)
+✔ F1 Reset, edit, close, reopen, second Reset: the edit predates the second Reset and is discarded (accepted rule) (22.346897ms)
+✔ F1 a second Reset whose clear fails leaves the first Reset and its recorded edit in force (22.218432ms)
+✔ F2 a held target released by a newer coordinate intent is not applied (23.67947ms)
+✔ F2 close during a pending Reset leaves no uncommitted dirtiness behind (24.499194ms)
+✔ F2 after a closed-panel detection failure the form owns location again: a later close saves (25.486259ms)
+✔ F2 the closed-panel failure notice is shown on the next open only (22.27617ms)
+✔ F2 limit: a Reset apply fault with the panel closed drops the owner and saves nothing (no pre-Reset re-persist) (23.816397ms)
+✔ F3 a stale successful apply does not withdraw a newer apply's failure line (24.42055ms)
+✔ Q1 Reset, no-match search, close: the Reset-selected site keeps its name; nothing saved (42.097566ms)
+✔ Q2 no Reset, no-match search, close: name and location unchanged (an unchanged record may be re-saved, as any close-save) (22.266199ms)
+✔ Q3 Reset, search unavailable, close: the Reset target keeps its name (22.460489ms)
+✔ Q4 Reset, candidate shown, then a no-match search, close: the shown place and its name are kept (22.407308ms)
+✔ Q5 Reset, candidate shown and kept, close: the name follows the accepted candidate (22.609954ms)
+✔ Q6 a genuine rename typed without searching is still saved (G2-i), with and without Reset (44.362904ms)
+✔ Q7 editing the field again after a failed search makes it an intentional name (22.632733ms)
+✔ Q8 Shift+Enter explicitly keeps a failed search text as the name (21.698397ms)
+✔ Q9 a search still pending at close is an unresolved query, with and without Reset (41.821614ms)
+✔ Q10 no-match search, then a second Reset: the second target keeps its name; nothing saved (22.09802ms)
+✔ Q11 Reset lands in the open panel after a no-match search: close saves nothing and keeps the target name (22.344413ms)
+✔ Q12 a no-match search plus a real edit after Reset: the edit is saved, the query is not the name (21.81964ms)
+✔ ES30-02 pre-dispatch edit + Reset + detection failure in the open panel + clean close saves nothing (21.525745ms)
+✔ Q13 retyping the same text after a failed search is an intentional name edit (22.379626ms)
+✔ F3 symmetric: a stale failed apply does not overwrite a newer apply's success (22.687241ms)
+✔ F3 the Reset apply is ordered too: an older close-save success does not withdraw a newer Reset apply failure (24.720292ms)
+✔ N1 an earlier adopted GPS fix does not make a later denied GPS click end a Reset (24.3872ms)
+✔ N3 preferLocal Reset to a hash site without a label ends its line with a full stop (22.13096ms)
+✔ ES30-13 close, reopen, close during detection: commit takes location from the Reset owner; edits of both sessions kept (34.762383ms)
+✔ ES30-13 detection lands while a later session is open: held, not rewritten, landed on that session's close (22.679034ms)
+✔ ES30-13 Reset apply settling in a later session does not rewrite that session's form or status (22.459653ms)
+✔ ES30-04 positive: Reset completing with the panel open is unchanged (status, form, no resave) (22.582207ms)
+✔ ES30-12 close-save: injected beginRuntimeGeneration fault is observed and reported; persistence fact kept (24.180697ms)
+✔ ES30-12 close-save: injected bindConfig fault is observed and reported; persistence fact kept (23.47054ms)
+✔ ES30-12 close-save: injected resetForNewLocation fault is observed and reported; persistence fact kept (23.281404ms)
+✔ ES30-12 close-save: injected loadPrayerData fault is observed and reported; persistence fact kept (23.239521ms)
+✔ ES30-12 close-save: injected startRenderLoop fault is observed and reported; persistence fact kept (25.265281ms)
+✔ ES30-12 Reset apply fault is observed and reported in the dispatching session (23.362947ms)
+✔ ES30-12 a later successful apply withdraws the failure report (23.789156ms)
+✔ R36-20 boot detection abandoned by a newer generation ends "superseded", not "pending" (53.596214ms)
+✔ R36-21 Reset-driven detection keeps its own record: ok with source, failed, and owned by the newer of two Resets (71.137876ms)
+✔ R36-22 a GPS error is scoped to its attempt: superseded once a newer location intent replaces it (28.530549ms)
+WEATHER source /workspace/scratch/f664c12c05f2/r0022-epoch/index.html SHA256 f741a6bb0e98a9855a370c03a4234273c8c9e8dc8e5720ca20d4b6d9fc44480a
+WEATHER config source /workspace/scratch/f664c12c05f2/r0022-epoch/config.js SHA256 685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f
+WEATHER request-owner SHA256 f741a6bb0e98a9855a370c03a4234273c8c9e8dc8e5720ca20d4b6d9fc44480a
+✔ R36-10 ES36-07 weather: each attempt outcome has its own exact admission value; state keeps the transport meaning (263.761183ms)
+✔ R36-11 ES36-07 weather: an early-renewal miss and a superseded attempt are labelled, and only their own record (87.78382ms)
+✔ R36-12 ES36-07 radar (retained test path): manifest outcomes are distinct; R0032 rejections keep their state and reasons (272.329169ms)
+✔ R36-15 a late body past the attempt deadline is labelled expired; a newer generation is superseded (13.52276ms)
+✔ R36-16 a radar image attempt that cannot begin leaves a terminal manifest record, not pending (10.667957ms)
+✔ R36-17 wxAdmission never relabels a newer attempt's or another operation's record (11.417555ms)
+✔ R36-13 §5.4: the seven contracted outcomes map to pairwise distinct admission values (0.368086ms)
+WEATHER source /workspace/scratch/f664c12c05f2/r0022-epoch/index.html SHA256 f741a6bb0e98a9855a370c03a4234273c8c9e8dc8e5720ca20d4b6d9fc44480a
+WEATHER config source /workspace/scratch/f664c12c05f2/r0022-epoch/config.js SHA256 685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f
+WEATHER request-owner SHA256 f741a6bb0e98a9855a370c03a4234273c8c9e8dc8e5720ca20d4b6d9fc44480a
+✔ R32-02 live boot plus 60 modelled minutes of loop polls and renewals: zero RainViewer manifest or tile requests (412.399884ms)
+✔ R32-02 location change, renewal and long idle: zero radar requests, weather follows the new target (303.068865ms)
+✔ R32-03 A2: no URL fragment, query-shaped fragment flag or configuration field enables product radar (1089.761451ms)
+✔ R32-02 postcondition: qaState reports radar as not acquired with an explicit reason, not "unavailable / simulation" (120.535812ms)
+✔ R32-03 A2 source search: one predicate, a literal off, and the product entry is the gate (1.322317ms)
+✔ R32-04 control: the allowlisted https host reaches the image stage with the unchanged tile URL (7.983853ms)
+✔ R32-04 host admission rejects plain http: no image request, rejection reason recorded (11.806027ms)
+✔ R32-04 host admission rejects foreign host: no image request, rejection reason recorded (8.402764ms)
+✔ R32-04 host admission rejects suffix host: no image request, rejection reason recorded (7.239843ms)
+✔ R32-04 host admission rejects userinfo: no image request, rejection reason recorded (8.546171ms)
+✔ R32-04 host admission rejects port: no image request, rejection reason recorded (9.271888ms)
+✔ R32-04 host admission rejects host path: no image request, rejection reason recorded (8.931464ms)
+✔ R32-04 host admission rejects host query: no image request, rejection reason recorded (9.271888ms)
+✔ R32-04 host admission rejects host fragment: no image request, rejection reason recorded (9.354102ms)
+✔ R32-04 host admission rejects protocol-relative: no image request, rejection reason recorded (9.872636ms)
+✔ R32-04 host admission rejects non-string host: no image request, rejection reason recorded (11.299892ms)
+✔ R32-04 frame path admission rejects absolute URL path: no image request (12.095243ms)
+✔ R32-04 frame path admission rejects protocol-relative path: no image request (9.583589ms)
+✔ R32-04 frame path admission rejects dot-dot path: no image request (9.659354ms)
+✔ R32-04 frame path admission rejects trailing dot-dot: no image request (9.360001ms)
+✔ R32-04 frame path admission rejects query in path: no image request (9.099367ms)
+✔ R32-04 frame path admission rejects relative path: no image request (9.331959ms)
+✔ R32-04 frame path admission rejects dot segment: no image request (9.148202ms)
+✔ R32-04 frame path admission rejects dot-dot segment: no image request (9.109543ms)
+✔ R32-04 frame path admission rejects empty frame id: no image request (8.964914ms)
+✔ R32-04 frame path admission rejects other prefix: no image request (8.053101ms)
+✔ CI-05 latitude 86° (beyond Web Mercator ±85.0511°) is rejected before any tile request (14.451163ms)
+✔ CI-05 latitude -86° (beyond Web Mercator ±85.0511°) is rejected before any tile request (8.900527ms)
+✔ CI-05 longitude +180 addresses the in-range column 0 (the same meridian as -180), never column 2^z (3.742134ms)
+✔ CI-05 longitude -180 and +180 address the same tile (pair case) (6.7312ms)
+✔ CI-05 control: longitude -180 keeps column 0 and an in-range latitude keeps its row (3.403231ms)
+✔ CI-05 longitude outside [-180, 180] is rejected, not wrapped (5.855636ms)
+✔ CI-05 unit: longitude outside [-180, 180] is rejected, never wrapped to a valid column (0.736072ms)
+WEATHER source /workspace/scratch/f664c12c05f2/r0022-epoch/index.html SHA256 f741a6bb0e98a9855a370c03a4234273c8c9e8dc8e5720ca20d4b6d9fc44480a
+WEATHER config source /workspace/scratch/f664c12c05f2/r0022-epoch/config.js SHA256 685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f
+WEATHER request-owner SHA256 f741a6bb0e98a9855a370c03a4234273c8c9e8dc8e5720ca20d4b6d9fc44480a
+WEATHER source /workspace/scratch/f664c12c05f2/r0022-epoch/index.html SHA256 a059f04bb0dc321740d00e26b9028a9cbecc2f048f8ab98e7a2795f7772efad2
+WEATHER config source /workspace/scratch/f664c12c05f2/r0022-epoch/config.js SHA256 685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f
+WEATHER request-owner SHA256 a059f04bb0dc321740d00e26b9028a9cbecc2f048f8ab98e7a2795f7772efad2
+✔ R000D mutation discriminator: m1 restore wall cooldown (weather) (136.816535ms)
+WEATHER source /workspace/scratch/f664c12c05f2/r0022-epoch/index.html SHA256 ab974e2d6507660a0ce0652ea417713d7b67614fd2298dbfe045c3bb353e70c9
+WEATHER config source /workspace/scratch/f664c12c05f2/r0022-epoch/config.js SHA256 685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f
+WEATHER request-owner SHA256 ab974e2d6507660a0ce0652ea417713d7b67614fd2298dbfe045c3bb353e70c9
+✔ R000D mutation discriminator: m1 restore wall cooldown (radar) (41.129739ms)
+WEATHER source /workspace/scratch/f664c12c05f2/r0022-epoch/index.html SHA256 0847451a9f4b05436665b469f85ef8751317e2bc1b77340a041abd96e34698de
+WEATHER config source /workspace/scratch/f664c12c05f2/r0022-epoch/config.js SHA256 685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f
+WEATHER request-owner SHA256 0847451a9f4b05436665b469f85ef8751317e2bc1b77340a041abd96e34698de
+✔ R000D mutation discriminator: m2 elapsed zero treated as unset (43.832994ms)
+WEATHER source /workspace/scratch/f664c12c05f2/r0022-epoch/index.html SHA256 fd2a178aa76e87b31c5e6c44890de3ed6c16ef6421bf85bbd64e1a2c11af21fc
+WEATHER config source /workspace/scratch/f664c12c05f2/r0022-epoch/config.js SHA256 685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f
+WEATHER request-owner SHA256 fd2a178aa76e87b31c5e6c44890de3ed6c16ef6421bf85bbd64e1a2c11af21fc
+✔ R000D mutation discriminator: m2 unset sentinel stored as elapsed zero (44.198726ms)
+WEATHER source /workspace/scratch/f664c12c05f2/r0022-epoch/index.html SHA256 f490fe930302427dc75baa7906604adcbf7fa5608e826095152d95a5734c45b3
+WEATHER config source /workspace/scratch/f664c12c05f2/r0022-epoch/config.js SHA256 685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f
+WEATHER request-owner SHA256 f490fe930302427dc75baa7906604adcbf7fa5608e826095152d95a5734c45b3
+✔ R000D mutation discriminator: m3 weather and radar share one record (34.413332ms)
+WEATHER source /workspace/scratch/f664c12c05f2/r0022-epoch/index.html SHA256 c50678c3bbe57c9ed9520afbcd26adda28cfaa0e80f834748529181c55e17f47
+WEATHER config source /workspace/scratch/f664c12c05f2/r0022-epoch/config.js SHA256 685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f
+WEATHER request-owner SHA256 c50678c3bbe57c9ed9520afbcd26adda28cfaa0e80f834748529181c55e17f47
+✔ R000D mutation discriminator: m4 boundary off by one (27.116878ms)
+WEATHER source /workspace/scratch/f664c12c05f2/r0022-epoch/index.html SHA256 db0873967d61dc5e55e1e836d618f34c20e177dc92e9bebcb38745e94fb12dfe
+WEATHER config source /workspace/scratch/f664c12c05f2/r0022-epoch/config.js SHA256 685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f
+WEATHER request-owner SHA256 db0873967d61dc5e55e1e836d618f34c20e177dc92e9bebcb38745e94fb12dfe
+✔ R000D mutation discriminator: m5 fallback silently reported as monotonic (41.518081ms)
+WEATHER source /workspace/scratch/f664c12c05f2/r0022-epoch/index.html SHA256 76675ff4af98023e309463068b42b50d0d7f851a31d4bb23bdb1b4d414cf46b7
+WEATHER config source /workspace/scratch/f664c12c05f2/r0022-epoch/config.js SHA256 685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f
+WEATHER request-owner SHA256 76675ff4af98023e309463068b42b50d0d7f851a31d4bb23bdb1b4d414cf46b7
+✔ R000D mutation discriminator: substitute simulated time (123.44678ms)
+WEATHER source /workspace/scratch/f664c12c05f2/r0022-epoch/index.html SHA256 193c38098f8b768051c6a0653632ea5c17f40a78465939d3782f711518bbad85
+WEATHER config source /workspace/scratch/f664c12c05f2/r0022-epoch/config.js SHA256 685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f
+WEATHER request-owner SHA256 193c38098f8b768051c6a0653632ea5c17f40a78465939d3782f711518bbad85
+✔ R000D mutation discriminator: accept negative receipt shortcut (106.146147ms)
+WEATHER source /workspace/scratch/f664c12c05f2/r0022-epoch/index.html SHA256 16d9fdd3bb185db1cc7813a08f45e6f3af6422d33afe447684bc8a16fdb8cc25
+WEATHER config source /workspace/scratch/f664c12c05f2/r0022-epoch/config.js SHA256 685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f
+WEATHER request-owner SHA256 16d9fdd3bb185db1cc7813a08f45e6f3af6422d33afe447684bc8a16fdb8cc25
+✔ R000D mutation discriminator: old finally clears successor (60.796992ms)
+WEATHER source /workspace/scratch/f664c12c05f2/r0022-epoch/index.html SHA256 92ef326b23929caec7b1547272f8a75390e28e9cc499c2dbc118c2d4574b708d
+WEATHER config source /workspace/scratch/f664c12c05f2/r0022-epoch/config.js SHA256 685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f
+WEATHER request-owner SHA256 92ef326b23929caec7b1547272f8a75390e28e9cc499c2dbc118c2d4574b708d
+✔ R000D mutation discriminator: retry every frame (265.109932ms)
+WEATHER source /workspace/scratch/f664c12c05f2/r0022-epoch/index.html SHA256 4cd8faee4ec5d6c4cd52b9656f4db43241104885aea6feb73158de69635a1156
+WEATHER config source /workspace/scratch/f664c12c05f2/r0022-epoch/config.js SHA256 685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f
+WEATHER request-owner SHA256 4cd8faee4ec5d6c4cd52b9656f4db43241104885aea6feb73158de69635a1156
+✔ R000D mutation discriminator: negative control: relax freshness to mask the stranded retry (146.919248ms)
+WEATHER source /workspace/scratch/f664c12c05f2/r0022-epoch/index.html SHA256 f741a6bb0e98a9855a370c03a4234273c8c9e8dc8e5720ca20d4b6d9fc44480a
+WEATHER config source /workspace/scratch/f664c12c05f2/r0022-epoch/config.js SHA256 685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f
+WEATHER request-owner SHA256 f741a6bb0e98a9855a370c03a4234273c8c9e8dc8e5720ca20d4b6d9fc44480a
+✔ ES0D-01/05/14 weather: backward wall step 5 min still allows a replacement after 60 s elapsed (77.79237ms)
+✔ ES0D-02/05/14 radar: backward wall step 5 min still allows a replacement after 600 s elapsed (10.269355ms)
+✔ ES0D-01/05/14 weather: backward wall step 120 min still allows a replacement after 60 s elapsed (42.453339ms)
+✔ ES0D-02/05/14 radar: backward wall step 120 min still allows a replacement after 600 s elapsed (11.110175ms)
+✔ ES0D-03 weather boundary is inclusive on the elapsed clock (wall step 0 min) (8.587895ms)
+✔ ES0D-03 weather boundary is inclusive on the elapsed clock (wall step -60 min) (5.5533ms)
+✔ ES0D-03 weather boundary is inclusive on the elapsed clock (wall step 60 min) (5.286036ms)
+✔ ES0D-03 radar boundary is inclusive on the elapsed clock (wall step 0 min) (5.446168ms)
+✔ ES0D-03 radar boundary is inclusive on the elapsed clock (wall step -60 min) (4.655764ms)
+✔ ES0D-03 radar boundary is inclusive on the elapsed clock (wall step 60 min) (4.763997ms)
+✔ ES0D-07 forward wall jump: no early retry, no per-frame storm, one request per elapsed interval (113.410122ms)
+✔ ES0D-04 unset sentinel: first-ever acquisition is immediate and elapsed zero is a real attempt (9.278538ms)
+✔ ES0D-13 weather and radar retry records are independent (12.686857ms)
+✔ D2 fallback host: Date.now fallback is identified as degraded wall-clock spacing (10.064375ms)
+✔ ES0D-08 control: active owner, elapsed deadline and stale attempt without a wall step (38.38312ms)
+✔ ES0D-08 active owner, elapsed deadline and stale attempt across a backward wall step (41.885171ms)
+✔ ES0D-08 superseded attempt error/finally cannot release the successor (35.232799ms)
+✔ ES0D-06/09 ordinary cadence and healthy shortcut without clock steps (41.244323ms)
+✔ ES0D-15 diagnostics name the clock domain, elapsed stamps and reason, without inventing source time (33.049392ms)
+✔ ES0D-10 SIM and invalid-target suppression intact; acquisition adds no timer loop (57.67131ms)
+✔ ES0D-12 reload: a new document starts unset; the UTC cache keeps its meaning and stores no elapsed stamp (233.571713ms)
+✔ ES0D-11 hidden/resume creates one ordinary poll opportunity, not a backlog (147.124782ms)
+✔ ES0D-13 current config contract: a units-only or coordinate change retires both records; appearance-only keeps them (41.6531ms)
+ℹ tests 516
+ℹ suites 0
+ℹ pass 512
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 4
+ℹ duration_ms 25387.881604

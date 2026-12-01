@@ -10,7 +10,7 @@ import {nativeMoonPublicationCurrent} from '../../real-sky/native-contract.mjs';
 const source=fs.readFileSync(new URL('../../real-sky/native-preview-host.mjs',import.meta.url),'utf8').replace(/^import .*;\r?\n/gm,'').replace('export function startNativeSkyPreview','function startNativeSkyPreview');
 const refinedSource=fs.readFileSync(new URL('../../real-sky/native-host.mjs',import.meta.url),'utf8');
 const refinedClear=refinedSource.slice(refinedSource.indexOf(' function clear('),refinedSource.indexOf(' // Identity/age fences'));
-function host({foregroundMs=25,skyMs=30,timeScale=600,parseMs=0,starMs=0,detailMs=0,throwDetail=false,throwForeground=false,bootstrap=false,forbidRasterReadback=false,rasterSize=[325,530],deferMask=false,clearClouds=false,initialHead=null,moonSlot=null}={}){
+function host({foregroundMs=25,skyMs=30,timeScale=600,parseMs=0,starMs=0,detailMs=0,throwDetail=false,throwForeground=false,bootstrap=false,forbidRasterReadback=false,rasterSize=[325,530],deferMask=false,clearClouds=false,initialHead=null,moonSlot=null,moonTargetEpoch=()=>0}={}){
  let now=0,raf=null,cancelled=0,starRenders=0,headRemovals=0,maskRevision=0;const classes=new Set(),draws=[],pendingMasks=[],canvases=[],visiblePixels=new Uint8ClampedArray(325*530*4),rgba=new Uint8ClampedArray(325*530*4);for(let i=3;i<rgba.length;i+=4)rgba[i]=255;
  // Real publication owner; only the browser Image decode transport is controlled.
  class MaskPublication extends NativeSolarMaskPublication{constructor(){super(()=>({decode(){return deferMask?new Promise((resolve,reject)=>pendingMasks.push(Object.assign(resolve,{reject}))):{then(resolve){resolve();}};} }));}}
@@ -24,8 +24,8 @@ function host({foregroundMs=25,skyMs=30,timeScale=600,parseMs=0,starMs=0,detailM
   nativeForegroundRows:()=>530,nativeCloudDisplayFrame:x=>x,encodeNativeFrame:()=>{const bytes=rgba.slice();bytes[0]=Math.round(now)%256;return bytes;},
   NativeStarPreview:class{static async create(pack){if(pack.wait)await pack.wait;return new this(pack);}constructor(pack){now+=parseMs;if(pack.invalid)throw new Error('Invalid catalogue');this.identity={sha256:pack.sha256};}render(){now+=starMs;starRenders++;return {diagnostics:this.identity};}},
   joinNativeStarPreview:(next,bytes,stars)=>({...next,rgba:bytes,raster:{...next.raster,starPreview:stars.diagnostics}}),nativeStarPreviewRegion:()=>rgba,
-  renderNativeBackgroundPreview(c){now+=Array.isArray(skyMs)?skyMs.shift()??30:skyMs;return {job:{utcMs:c.utcMs,generation:c.generation,moonSlot:c.moonSlot},utcMs:c.utcMs,quality:'test',raster:{linear:new Float64Array(3),width:rasterSize[0],height:rasterSize[1],physicalState:{sun:{altDeg:30}},moonAureole:c.utcMs===0?{factor:.57,distance:22.5}:{factor:.43,distance:25.5}}};}};
- s.window.SalahNativeSkyHost={reconcileClouds(){},cloudsCurrent:()=>true,capture:()=>({utcMs:now*timeScale,generation:1,timeScale,sceneIdentity:'A',lat:1,lon:2,moonSlot:moonSlot?moonSlot():undefined})};
+  renderNativeBackgroundPreview(c){now+=Array.isArray(skyMs)?skyMs.shift()??30:skyMs;return {job:{utcMs:c.utcMs,generation:c.generation,moonSlot:c.moonSlot,native:{moonTargetEpoch:c.moonTargetEpoch}},utcMs:c.utcMs,quality:'test',raster:{linear:new Float64Array(3),width:rasterSize[0],height:rasterSize[1],physicalState:{sun:{altDeg:30}},moonAureole:c.utcMs===0?{factor:.57,distance:22.5}:{factor:.43,distance:25.5}}};}};
+ s.window.SalahNativeSkyHost={reconcileClouds(){},cloudsCurrent:()=>true,capture:()=>({utcMs:now*timeScale,generation:1,timeScale,sceneIdentity:'A',lat:1,lon:2,moonSlot:moonSlot?moonSlot():undefined,moonTargetEpoch:moonTargetEpoch()})};
  s.window.SalahMoonDetail={clear(){},compose(){now+=Array.isArray(detailMs)?detailMs.shift()??0:detailMs;if(Array.isArray(throwDetail)?throwDetail.shift():throwDetail)throw Error('controlled detail readback failure');}};
  if(bootstrap)s.window.SalahStarBootstrap=new s.NativeStarPreview({sha256:'same-parent',bootstrapSha256:'seed'});
  if(initialHead)s.window.SalahFirstPaint=initialHead;
@@ -48,10 +48,10 @@ test('failed changed-mask decode cannot retain a preview after the owner pauses'
 });
 
 test('a preview prepared before the painted slot existed retries once the slot appears during mask decode',async()=>{
- let slot;
- const h=host({foregroundMs:0,skyMs:1,timeScale:1,deferMask:true,moonSlot:()=>slot});
+ let slot,epoch=0;
+ const h=host({foregroundMs:0,skyMs:1,timeScale:1,deferMask:true,moonSlot:()=>slot,moonTargetEpoch:()=>epoch});
  assert.equal(h.pendingCount,1);
- slot={x:268.1,y:55.1};
+ slot={x:268.1,y:55.1};epoch++;
  await h.finishMask(50);
  assert(h.draws.every(t=>t>50),'the slotless prepared frame never reached the canvas');
  assert.equal(h.state.deadlineRetries,1);
@@ -289,4 +289,61 @@ test('resetting an unchanged bootstrap cancels admission without rebuilding its 
  h.present(100,100);
  assert.equal(h.starRenders,renders,'no new catalogue or native target was admitted');
  assert.equal(h.state.utcMs,utc);
+});
+
+for(const initiallySlotted of [false,true])test('a committed preview epoch is retained without reuse while its frozen-UTC successor decodes: '+initiallySlotted,async()=>{
+ let epoch=0,slot=initiallySlotted?{x:269.5,y:57.7}:null;
+ const h=host({foregroundMs:0,skyMs:1,timeScale:0,deferMask:true,moonSlot:()=>slot,moonTargetEpoch:()=>epoch});
+ await h.finishMask();const owner=h.s.window.SalahSkyPreview,frame=owner.frame,pixels=h.visiblePixels.slice(),draws=h.draws.length;
+ epoch=1;slot={x:266.5,y:57.7};h.changeMask();h.present(200,200);
+ assert.equal(h.pendingCount,1);assert.equal(h.visible,true);assert.equal(owner.frame,frame);assert.deepEqual(h.visiblePixels,pixels);
+ assert.equal(frame.current(),false,'retained old pixels are not permission to compose that frame again');
+ assert.equal(owner.displayed.moonTargetEpoch,0,'observation stays with the committed owner while decode is pending');
+ await h.finishMask(210);
+ assert.equal(owner.displayed.moonTargetEpoch,1);assert.equal(owner.displayed.utcMs,0);
+ assert.notEqual(owner.frame,frame);assert(h.draws.length>draws);assert.notDeepEqual(h.visiblePixels,pixels);
+ const current=owner.frame;h.present(400,400);assert.equal(owner.frame,current,'a stable epoch can reuse the ordinary current preview');
+});
+
+test('a valid but old preview epoch cannot publish after the native target snaps during mask decode',async()=>{
+ let epoch=0,slot={x:269.5,y:57.7};
+ const h=host({foregroundMs:0,skyMs:1,timeScale:0,deferMask:true,moonSlot:()=>slot,moonTargetEpoch:()=>epoch});
+ epoch=1;slot={x:266.5,y:57.7};await h.finishMask(20);
+ assert.equal(h.state.deadlineRetries,1);assert(h.draws.every(t=>t>20),'superseded slotted candidate must remain private');
+ assert.equal(h.s.window.SalahSkyPreview.displayed.moonTargetEpoch,1);
+});
+
+test('preview publication rechecks the target epoch after fallible lunar detail composition',async()=>{
+ let epoch=0;
+ const h=host({foregroundMs:0,skyMs:1,timeScale:0,deferMask:true,moonSlot:()=>({x:269.5,y:57.7}),moonTargetEpoch:()=>epoch});
+ await h.finishMask();const owner=h.s.window.SalahSkyPreview,original=owner.frame,draws=h.draws.length;
+ h.changeMask();h.present(200,200);
+ h.s.window.SalahMoonDetail.compose=()=>{epoch=1;};await h.finishMask(210);
+ assert.equal(h.state.deadlineRetries,1,'the epoch change inside detail forces one fresh job');
+ assert.equal(owner.displayed.moonTargetEpoch,1);assert.notEqual(owner.frame,original);
+ assert.equal(h.draws.length,draws+2,'only the fresh full background and foreground may reach the canvas');
+});
+
+test('a repeatedly superseded replacement retains only the original preview, without relabelling its epoch',async()=>{
+ let epoch=0;
+ const h=host({foregroundMs:0,skyMs:1,timeScale:0,deferMask:true,moonTargetEpoch:()=>epoch});
+ await h.finishMask();const owner=h.s.window.SalahSkyPreview,original=owner.frame,pixels=h.visiblePixels.slice(),draws=h.draws.length;
+ h.changeMask();h.present(200,200);
+ h.s.window.SalahMoonDetail.compose=()=>{epoch++;};await h.finishMask(210);
+ assert.equal(h.state.deadlineRetries,1,'one presentation opportunity cannot retry indefinitely');
+ assert.equal(h.draws.length,draws);assert.equal(owner.frame,original);assert.deepEqual(h.visiblePixels,pixels);
+ assert.equal(h.visible,true);assert.equal(owner.displayed.moonTargetEpoch,0);assert.equal(h.state.retained,true);
+ h.s.window.SalahMoonDetail.compose=()=>{};h.present(400,400);
+ assert.equal(owner.displayed.moonTargetEpoch,2);assert.equal(h.state.retained,false);
+});
+
+for(const invalidation of ['expiry','generation','paused'])test('old-epoch preview retention does not extend its original '+invalidation+' fence',async()=>{
+ let epoch=0;
+ const h=host({foregroundMs:0,skyMs:1,timeScale:1,deferMask:true,moonTargetEpoch:()=>epoch});
+ await h.finishMask();const original=h.s.window.SalahSkyPreview.frame;
+ epoch=1;h.changeMask();h.present(200,200);assert.equal(h.s.window.SalahSkyPreview.frame,original);
+ const capture=h.s.window.SalahNativeSkyHost.capture;
+ if(invalidation!=='expiry')h.s.window.SalahNativeSkyHost.capture=()=>({...capture(),...(invalidation==='paused'?{paused:true}:{generation:2})});
+ h.present(31001,invalidation==='expiry'?31001:300);
+ assert.equal(h.visible,false);assert.equal(h.s.window.SalahSkyPreview.displayed,null);
 });

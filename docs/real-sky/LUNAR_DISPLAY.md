@@ -128,47 +128,98 @@ memoryless: each frame evaluates this law at its own target and UTC. No earlier
 publication, committed factor or predecessor enters it, so a frame never
 depends on the order in which earlier frames were shown.
 
-**The presented target.** The head stages one rounded centre and uses it for
-both the lunar patch and the sky. During native operation, `renderMoon()`
-publishes the centre written to the SVG and its accepted UTC; captures read
-that record and never recompute an hour angle or a rounded slot. Within a
-scene the target advances towards a newly written centre at up to 0.025
-logical px per accepted second, starting from the point reached at that
-instant, including when an earlier move is still settling. It snaps to the
-painted centre, with no slew, on cold start, scene reset, anchored seek,
-site or zone change, and whenever no valid previous target exists, including
-a write more than two accepted minutes after its predecessor (a wall-clock
-jump or resume). The painted-slot receipt belongs to the current scene
-identity, which includes the clock anchors. Ordinary rendering renews it from
-the SVG transform actually present whenever it is absent or belongs to another
-scene, in the timetable and no-timetable branches, so a same-minute seek has a
-valid slot after one ordinary render. The Moon's slot law, size, material and
-paint cadence are unchanged.
+**The presented target and epoch.** The synchronous head stages one rounded
+centre for the lunar patch and sky, and exposes its record only after successful
+CSS publication. The ordinary native geometry writer takes ownership of that
+same record. `renderMoon()` records the centre actually written to the SVG,
+its accepted UTC, the segment origin and a monotonically increasing target
+epoch. Captures read that record; they do not recompute the hour angle or slot.
+At a forward geometry write within the same epoch, the target begins at the
+point already reached and follows the newly written centre at up to 0.025
+logical px per accepted second. A later write may redirect an unfinished move.
 
-**Measured bounds.** Target motion changes the factor by at most
-1.5/32 × 0.025 = 0.00117 per accepted second. The painted centre moves in
-0.1 px rounded steps, which the target absorbs in 4 accepted seconds; the 3 px
-hour-angle wrap takes 120. A cold render and a playback arriving at the same
-instant differ only by this lag: |factor − cold factor| ≤ 1.5/32 × lag. At a
-geometry write with physical inputs held, the factor and every resulting code
-are identical across the write. Between successive preview publications 21
-accepted seconds apart the factor also follows the physical Moon. On the
-Orlando default-camera tracks (2026-09-02 from 10:00 UTC, 130 publications;
-2026-04-24 from 00:28 UTC, 240 publications) the largest lag was 0.1 px, the
-largest difference from the cold factor 0.0007 (inside 1.5/32 × lag), the
-largest factor change per publication 0.024, and the encoded preview sky
-differed from the `f090bf95` cold render by at most one code. There is no claim that a replacement changes
-at most one output code: a fast physical approach can move several codes
-between publications, as it did before this adjustment. The bound above is
-on the target's contribution, not on scene change.
+The epoch increases on first establishment, renewal after invalid authority,
+loss, an explicit scene/clock-anchor or generation reset, and backwards accepted
+time observed by the producer, including a correction within a held minute.
+The same record stores that last observed UTC; capture and QA do not update it.
+Hidden/page lifecycle boundaries withdraw the target; restoration prepares
+it before new sky work captures. These discontinuous transitions establish the
+next target at the painted centre with no slew. Repeated observation of an
+already absent slot is idempotent. The earlier two-accepted-minute snap is
+removed: uninterrupted fast playback can cross that interval, so elapsed
+duration alone does not identify a reset. A same-scene forward clock jump
+continues the presentation segment unless an explicit lifecycle/clock reset
+occurs. Physical Moon movement remains a separate input to the factor.
 
-**Publication.** A job captured without a painted slot computed the
-unattenuated aureole. It publishes only if no slot exists at publication;
-otherwise it is discarded and a fresh job is requested at once. Every
-publication the refined host rejects is retracted from the lifecycle's
-displayed record, so the next poll requests again, also at frozen UTC
-(immediately for a slotless job, after the ordinary submit throttle for a
-failed composition).
+When a receipt needs renewal, the native writer reads the complete
+`translate(x y) scale(s)` transform actually present, accepting finite decimal
+or exponent numbers and SVG comma/space separators and rejecting extra
+transforms. It verifies the geometry's date/minute/site context before renewal.
+A failed geometry write marks the record as needing a successful write; a
+leftover transform cannot be renewed into authority. Both ordinary rendering
+branches retry that write. The Moon's slot law, size, material and minute paint
+cadence are unchanged; explicit recovery and restoration prepare overdue or
+failed geometry before a consumer captures it. That preparation uses the
+geometry-only writer path and makes no material request. Ordinary presentation
+continues to request current material. Restoration retains exactly one Moon
+request after prayer publication.
+
+**Measured bounds.** Within a continuous segment, target motion contributes at
+most `1.5/32 × 0.025 = 0.001171875` factor per accepted second. A 0.1 px movement
+settles in four accepted seconds if no later write redirects it; the 3 px
+hour-angle wrap takes 120. The physical Moon can move the factor independently
+between publications.
+
+For equal physical inputs/camera and UTC, let `q` be the sampled presented
+target, `p` the last painted centre, and `c` the centre a fresh current-time
+cold render would paint. Then
+
+```
+|factor(q) - factor(c)| <= (1.5/32) * (|q - p| + |p - c|)
+```
+
+The first term is target lag. The second is the held painted centre versus the
+fresh cold centre; it can be nonzero even after the target has settled. The
+September 10:44:48 and April 01:03:42 witnesses have zero target lag but factor
+gaps of about 0.00196 and 0.00274 respectively. The old lag-only cold-render
+claim was incorrect. Equal factors across consumers require equal physical
+inputs/camera, UTC **and sampled target**; equal wall time alone is insufficient.
+
+At a continuous geometry write, holding physical inputs and UTC fixed leaves
+`q` and therefore the factor-only output unchanged. Declared resets are excluded:
+they can change the target and output. This says nothing about the simultaneous
+native disc movement or a full-scene refresh. No per-replacement output-code
+limit, predecessor-factor rule or bilinear argument is asserted.
+
+The retained slew prevents the original latitude-80 wrap from adding a
+factor-only step: direct use of the new painted centre changes the factor by
+about 0.1402 and seven codes in the held-geometry V5/sky witness, while main's
+control changes zero. Retaining the slew makes the write's factor-only step
+zero, at the cost of a transient difference from a fresh cold render. There is
+no universal one-code playback bound. The fixed scene/tier identities, sampled
+playback bounds, reset witnesses, consecutive-publication tables and their
+pixel populations are recorded in the
+[target-epoch evidence](../state-contracts/evidence/r0022-target-epoch/README.md).
+These offline measurements are not browser or owner visual acceptance.
+
+**Publication.** Every job captures `moonTargetEpoch`, including a job with no
+slot or the diagnostic bypass. One rule governs admission: its epoch must equal
+the current native target epoch. Slot presence grants no exception. Refined
+completion, asynchronous mask decode and the final boundary after detail
+composition check that rule. Preview applies it to calculation, pending decode,
+reuse and final publication as well. A displayed frame from an older epoch is
+not reusable at frozen UTC; it schedules a replacement while its original
+pixels and observation may remain under their original scene, visibility,
+cloud-authority and age fences. Target invalidation alone does not blank them.
+
+Every rejected refined publication retracts its own scheduling memo. Stale-input
+rejection allows an immediate replacement; ordinary composition failure retains
+the existing submit throttle. Successful recomposition restores the memo so an
+unchanged frozen scene does not request unnecessary numerical work. Restoration
+and explicit numerical request/update entrypoints prepare native target geometry
+before capture. Diagnostic reads do not perform that preparation. This repairs
+the target ownership/publication boundary without using publication history as
+an input to the factor. See the [target-epoch contract](../state-contracts/R0022-target-epoch.md).
 
 **The compact share** is `max(0, (N - F) * (1 - b))`, where `N = 6.2e7/rho^2`,
 `F = 10^(6.15 - rho/40)` and `b` is the existing 8–12° smoothstep. The angle
@@ -189,10 +240,13 @@ meter are unchanged; only the displayed compact share is weighted. The displayed
 sky is therefore a calendar display adjustment, not photometry: at the physical
 direction the real sky has a brighter aureole than is shown. `qaState().moonTruth.compactAureole`
 discloses this using the displayed sky owner (refined, preview or first paint),
-with that frame’s factor, separation, target lag (px) and age, and UTC. Pending mask decode and
+with that frame’s factor, separation, target lag (px) and age, UTC, and
+`targetEpoch`. Target age is elapsed accepted time since that slot receipt was
+written or renewed; a renewal does not claim a new SVG paint. Pending mask decode and
 failed composition can retain the prior pixels and their prior observation.
 An unattenuated displayed frame reports factor 1. When no frame is displayed
-the factor and frame UTC are null, including when the diagnostic flag is set.
+the factor, frame UTC and target epoch are null, including when the diagnostic
+flag is set.
 
 **Diagnostic.** `&debugMoonAureole=1` in the fragment withholds the slot
 everywhere and shows the unattenuated H1 sky, byte-identical to the prior

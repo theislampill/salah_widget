@@ -1,0 +1,64 @@
+{
+  "schema": "r0022-v1i03-environment-control/1",
+  "node": "v24.22.3",
+  "undici": "7.30.2",
+  "baselineRevision": "8fb2ed0ed200161a5aedc33a7aa66d145c660c3f",
+  "baselineTrackedChanges": [],
+  "sourceEquality": {
+    "tests/r0036-v1-isolation.test.cjs": "010c5708c06c20b33776fc78c4ba8484826206465269790a6e0d720849963376",
+    "tools/qa/v1_net_guard.cjs": "2b00cb52a72384862156f7ba771bc5daedcb420780b05b84cf8366962b4affab"
+  },
+  "unchangedCommand": "node --test --test-reporter=tap --test-name-pattern='V1I-03' tests/r0036-v1-isolation.test.cjs",
+  "controlledCommand": "env -u NODE_USE_ENV_PROXY node --test --test-reporter=tap --test-name-pattern='V1I-03' tests/r0036-v1-isolation.test.cjs",
+  "controlledDifference": "Only remove NODE_USE_ENV_PROXY from the launched process environment before Node bootstrap. The test and guard are unchanged; no proxy endpoint, guard policy, permission, assertion, ledger, or security setting is modified.",
+  "receipts": [
+    {
+      "file": "v1i03-candidate-isolated.tap",
+      "sha256": "be53a5c6f03440768af7521b19c7216536b1c42dc754839d875fbf853a24114e",
+      "tests": 1,
+      "pass": 0,
+      "fail": 1,
+      "duration_ms": 3848.627424
+    },
+    {
+      "file": "v1i03-8fb2-isolated.tap",
+      "sha256": "b44e702c14a69c1713ec9dc5b089cecc432d32baea142881ee9afb70ffbd52c6",
+      "tests": 1,
+      "pass": 0,
+      "fail": 1,
+      "duration_ms": 3929.01488
+    },
+    {
+      "file": "v1i03-candidate-no-autoproxy.tap",
+      "sha256": "e85c091f7b64ff590c0e1007b4431f95d6d377311af1419f66e357e2ac73a4b6",
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "duration_ms": 163.326221
+    },
+    {
+      "file": "v1i03-8fb2-no-autoproxy.tap",
+      "sha256": "dfb0fd54c769a20abda51c267a336a9229e136acdf1a73ffc42822b611fb3d58",
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "duration_ms": 177.167234
+    },
+    {
+      "file": "v1i03-nested-cause.json",
+      "sha256": "6626271ddadc0698dd56aa5e33d435e5b3a15343d2828281c9567333edc15c49"
+    },
+    {
+      "file": "v1i03-fetch-route.json",
+      "sha256": "cb0c9b026449a039dfd594bb69ff141f1035920de2a889bb2cea2c8edf1df138"
+    },
+    {
+      "file": "node-proxy-bootstrap-excerpt.txt",
+      "sha256": "129ea9b06837ac8d486c50a37be2be45a7bc0dc42e3566383984c2c134438763"
+    },
+    {
+      "file": "node-proxy-routing-excerpt.txt",
+      "sha256": "8b54c266ed55f64f94a8cf21d3f7a4386ea412ca4dc8238bf06d2b682c9a15bf"
+    }
+  ]
+}

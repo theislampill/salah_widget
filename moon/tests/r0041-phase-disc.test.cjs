@@ -435,7 +435,10 @@ function nativePause(b,{requestThrows=false}={}){
  const w=requestThrows?{SalahMoonRuntime:{request(){log.push('request');throw new Error('injected Moon fault');}}}:{get SalahMoonRuntime(){return b.rt();}};
  const env={visible:()=>!b.r.c.document.hidden,rebaseCloudMotion(){},cEl,ADVANCING:false,start(){log.push('start');},stop(){log.push('stop');},window:w,updateSkySurface(){log.push('surface');},recordRenderFault(name,e){log.push('fault:'+name+':'+e.message);},
   // R002F-A2 S1 (issue 96): the prayer-first resume publication is outside this Moon fixture (tests/r002f-resume-prayer.test.cjs).
-  runRenderStage(){},publishResumePrayer(){}};
+  runRenderStage(){},publishResumePrayer(){},
+  // R0022: this fixture owns the material presenter and its task boundary. The
+  // complete native target producer/order is exercised by r0022-target-epoch.
+  preparePaintedMoonTarget(){},invalidatePaintedMoonTarget(){}};
  return {log,classes,setVis:new Function(...Object.keys(env),setVisText+';return setVis;')(...Object.values(env))};
 }
 // The event task of a visibility change: every Moon-runtime listener first, then the native host's.
@@ -473,8 +476,10 @@ test('R41-G8-2: the restoration composition is contained and narrow: a Moon faul
  // prayer-first publication (owner direction, issue 96), which is the first statement of the resumed branch.
  assert.match(setVisText,/if\(on\) start\(\); else stop\(\);\n    if\(resumed\)\{ try\{ window\.SalahMoonRuntime\?\.request\(\); updateSkySurface\(\); \}catch\(e\)\{ recordRenderFault\("moon-resume",e\); \} \} \}/);
  assert.match(setVisText,/resumed=on&&!!cEl&&cEl\.classList\.contains\("paused"\)/);
- const PRAYER_FIRST='if(resumed) runRenderStage("prayer-resume",publishResumePrayer); rebaseCloudMotion(!on);';
- assert.equal(setVisText.split(PRAYER_FIRST).length,2,'R002F-A2 S1: prayer publication precedes the cloud rebase, the loop start and the Moon');
+ const PRAYER_FIRST='if(resumed) runRenderStage("prayer-resume",publishResumePrayer);';
+ assert.equal(setVisText.split(PRAYER_FIRST).length,2,'R002F-A2 S1: exactly one prayer publication');
+ assert(setVisText.indexOf(PRAYER_FIRST)<setVisText.indexOf('preparePaintedMoonTarget(true)'), 'prayer publication precedes target preparation');
+ assert(setVisText.indexOf('preparePaintedMoonTarget(true)')<setVisText.indexOf('rebaseCloudMotion(!on)'), 'target preparation precedes cloud rebase and loop start');
  assert.doesNotMatch(setVisText.replace(/\/\/[^\n]*/g,'').replace(PRAYER_FIRST,''),/prayer|timings|countdown|fetch|aladhan/i);
 });
 

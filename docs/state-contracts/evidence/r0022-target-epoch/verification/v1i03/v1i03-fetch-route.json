@@ -1,0 +1,119 @@
+{
+  "listener": {
+    "address": "127.0.0.1",
+    "family": "IPv4",
+    "port": 45923
+  },
+  "requests": 0,
+  "connections": 0,
+  "result": {
+    "name": "TypeError",
+    "message": "fetch failed",
+    "cause": {
+      "name": "SocketError",
+      "message": "other side closed",
+      "code": "UND_ERR_SOCKET",
+      "socket": {
+        "localAddress": "127.0.0.1",
+        "localPort": 47544,
+        "remoteAddress": "127.0.0.1",
+        "remotePort": 39017,
+        "remoteFamily": "IPv4",
+        "bytesWritten": 278,
+        "bytesRead": 75
+      }
+    }
+  },
+  "events": [
+    {
+      "name": "undici:request:create",
+      "request": {
+        "method": "GET",
+        "origin": "http://127.0.0.1:45923",
+        "path": "/"
+      }
+    },
+    {
+      "name": "undici:client:beforeConnect",
+      "connectParams": {
+        "host": "127.0.0.1:45923",
+        "hostname": "127.0.0.1",
+        "port": "45923",
+        "protocol": "http:"
+      }
+    },
+    {
+      "name": "undici:request:create",
+      "request": {
+        "method": "CONNECT",
+        "origin": "http://127.0.0.1:39017",
+        "path": "127.0.0.1:45923"
+      }
+    },
+    {
+      "name": "undici:client:beforeConnect",
+      "connectParams": {
+        "host": "127.0.0.1:39017",
+        "hostname": "127.0.0.1",
+        "port": "39017",
+        "protocol": "http:"
+      }
+    },
+    {
+      "name": "undici:client:connected",
+      "connectParams": {
+        "host": "127.0.0.1:39017",
+        "hostname": "127.0.0.1",
+        "port": "39017",
+        "protocol": "http:"
+      },
+      "socket": {
+        "localAddress": "127.0.0.1",
+        "localPort": 47544,
+        "remoteAddress": "127.0.0.1",
+        "remotePort": 39017
+      }
+    },
+    {
+      "name": "undici:client:connected",
+      "connectParams": {
+        "host": "127.0.0.1:45923",
+        "hostname": "127.0.0.1",
+        "port": "45923",
+        "protocol": "http:"
+      },
+      "socket": {
+        "localAddress": "127.0.0.1",
+        "localPort": 47544,
+        "remoteAddress": "127.0.0.1",
+        "remotePort": 39017
+      }
+    },
+    {
+      "name": "undici:request:error",
+      "error": {
+        "name": "SocketError",
+        "message": "other side closed",
+        "code": "UND_ERR_SOCKET",
+        "socket": {
+          "localAddress": "127.0.0.1",
+          "localPort": 47544,
+          "remoteAddress": "127.0.0.1",
+          "remotePort": 39017,
+          "remoteFamily": "IPv4",
+          "bytesWritten": 278,
+          "bytesRead": 75
+        }
+      },
+      "request": {
+        "method": "GET",
+        "origin": "http://127.0.0.1:45923",
+        "path": "/"
+      }
+    }
+  ],
+  "guard": {
+    "allowed": 1,
+    "refused": []
+  }
+}

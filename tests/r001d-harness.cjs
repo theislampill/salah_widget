@@ -50,7 +50,7 @@ function prayerForDate(dateStr) {
       hijri:{day:+day+18,month:{number:3,en:'Rabi'},year:1448}}};
 }
 
-function load({sourcePath=path.join(root,'index.html'), source, debugMoon=false, extraHash='', hash, prayerMode='healthy', prayerFailures=0}={}) {
+function load({sourcePath=path.join(root,'index.html'), source, debugMoon=false, extraHash='', hash, prayerMode='healthy', prayerFailures=0,firstPaint=null}={}) {
   const html=source||fs.readFileSync(sourcePath,'utf8');
   const inline=nativeInlineRuntime(html);
   // Hold only the final entrypoint so pre-first-render and ordered fixtures are possible.
@@ -68,6 +68,9 @@ function load({sourcePath=path.join(root,'index.html'), source, debugMoon=false,
     console:{warn(s){warnings.push(s);},log(){}}, navigator:{language:'en-US'},
     location:{hash:hash||'#lat=24.47&lon=39.61&label=Madinah&method=4&tz=Asia%2FRiyadh&units=c&seed=1&simTime=22:00&simMoon=0.5&simWax=1&simMoonAlt=20&simMoonH=42'+(debugMoon?'&debugMoon=1':'')+extraHash},
     performance:{now:()=>clock.now}, Image:class {constructor(){images.push(this);}set src(v){this._src=v;}},
+    // Window lifecycle transport; focused owners replace these to drive actual
+    // pagehide/pageshow callbacks. Ordinary VM tests need the browser API shape.
+    addEventListener(){},removeEventListener(){},
     localStorage:{getItem(k){return storage.get(k)||null;},setItem(k,v){storage.set(k,String(v));},removeItem(k){storage.delete(k);}},
     document:{querySelector:select,getElementById:id=>select('#'+id),createElement:makeElement,
       querySelectorAll:s=>s==='.stars circle'?select('.stars').children:[],addEventListener(){},visibilityState:'visible',
@@ -98,6 +101,7 @@ function load({sourcePath=path.join(root,'index.html'), source, debugMoon=false,
       return {ok:true,status:200,json:async()=>({code:200,status:'OK',data:prayerForDate(dateStr)})};},
   };
   sandbox.window=sandbox; sandbox.matchMedia=()=>({matches:false});
+  if(firstPaint)sandbox.SalahFirstPaint=firstPaint; // actual head record before the native owner initializes
   const ctx=vm.createContext(sandbox);
   vm.runInContext(fs.readFileSync(path.join(root,'config.js'),'utf8'),ctx,{filename:'config.js'});
   vm.runInContext(runtime,ctx,{filename:'index.html:inline'});

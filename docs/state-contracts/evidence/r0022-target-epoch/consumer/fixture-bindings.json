@@ -1,0 +1,50 @@
+{
+  "base": "8fb2ed0ed200161a5aedc33a7aa66d145c660c3f",
+  "generated_index_sha256": "f741a6bb0e98a9855a370c03a4234273c8c9e8dc8e5720ca20d4b6d9fc44480a",
+  "changes": [
+    {
+      "path": "tests/r0011-fixture.cjs",
+      "input_sha256": "5cc1e7a3dc081e3ad50ee7ae6c58b8f425bc058186c4f7b6879bda70bfd71a3f",
+      "output_sha256": "4b3789ea78e7b69a69a77b1d3cd0b714b2c2a619cf1c2413e4f58a336e969ba6",
+      "overlay": "/workspace/scratch/f664c12c05f2/epoch-consumer/fixture-repair/r0011-fixture.cjs"
+    },
+    {
+      "path": "tests/r000c-weather.test.cjs",
+      "input_sha256": "5e63051d3a172c45a4ac6c4bcd831db9680d3d71e11e929f5d594d37ea279c8c",
+      "output_sha256": "8af9706e56d5974ac9b611668a3f19f28bd89cef203644b16932cf57235ecc0e",
+      "overlay": "/workspace/scratch/f664c12c05f2/epoch-consumer/fixture-repair/r000c-weather.test.cjs"
+    }
+  ],
+  "red": {
+    "files": 3,
+    "tests": 81,
+    "pass": 74,
+    "fail": 7,
+    "exitCode": 1,
+    "log": "fixture-bindings-red.log"
+  },
+  "overlay": {
+    "files": 3,
+    "tests": 81,
+    "pass": 81,
+    "fail": 0,
+    "exitCode": 0,
+    "log": "fixture-bindings-overlay-green.log"
+  },
+  "green": {
+    "files": 20,
+    "tests": 516,
+    "pass": 512,
+    "fail": 0,
+    "todo": 4,
+    "exitCode": 0,
+    "log": "fixture-bindings-green.log",
+    "standaloneCases": {
+      "r0010-preferences": 9,
+      "r0011-storage": 18,
+      "r001f-deadline": 13,
+      "r0023-metadata": 31
+    }
+  },
+  "scope": "Actual target record and invalidation helper bound into existing partial fixtures; assertions and product source unchanged."
+}

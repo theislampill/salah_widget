@@ -1,0 +1,49 @@
+R0022 generation-reset dependency in partial fixtures
+====================================================
+
+After the frozen native-glob run reported missing invalidatePaintedMoonTarget
+bindings, root stopped the registered runner before authorizing these edits.
+Only tests/r0011-fixture.cjs (+5 lines) and tests/r000c-weather.test.cjs (+6 lines)
+changed. Every existing scenario, assertion and mutation expectation remains.
+
+Both fixtures now load the actual _paintedMoonTarget declaration and actual
+invalidatePaintedMoonTarget. Both already execute the actual simNow and
+skySceneIdentity. The WEATHER fixture takes the new bindings from
+requestOwnerSource, matching the existing beginRuntimeGeneration owner and
+preserving historical external-owner support. There is no no-op invalidator
+or invented scene identity. Direct supplementary probes confirmed the real
+epoch increments and target identity equals the actual scene identity after
+generation reset (fixture-bindings-semantic.log).
+
+Red: three affected test files, 81 tests, 74 pass, 7 fail, exit 1.
+Frozen-tree process-local overlay: same assertions, 81/81 pass, exit 0.
+Applied-tree focused set: 20 files, 516 tests, 512 pass, 0 fail, 4 TODO,
+exit 0. The four executable settings suites additionally report 9/9, 18/18,
+13/13 and 31/31 internal cases passing. No ReferenceError, missing-binding
+message or failed case remains in this focused run.
+
+The four inherited TODO rows remain TODO; they are not qualification evidence:
+- R0003 join: obsolete acquisition cannot install/persist or clear successor.
+- R000D join: unresolving JSON and image bodies settle within the deadline.
+- R0024 join: current-model eligibility/strong-particle permission.
+- Native/browser chip, zero-axis, layout, Moon and motion qualification.
+
+Focused command (stdout/stderr: fixture-bindings-green.log):
+node --test --test-concurrency=2
+  tests/config-effects-mutations.test.cjs tests/config-effects-state.test.cjs
+  tests/r000c-weather.test.cjs tests/r000d-weather.test.cjs
+  tests/r0024-weather.test.cjs tests/r0024-cloud-expiry.test.cjs
+  tests/r0024-information.test.cjs tests/r0024-response-zone.test.cjs
+  tests/r0036-outcome-records.test.cjs tests/weather-retry-clock-state.test.cjs
+  tests/weather-retry-clock-mutations.test.cjs tests/radar-acquisition-scope.test.cjs
+  tests/r000b-remaining.test.cjs tests/r0036-acquisition-flags.test.cjs
+  tests/r0030-reset-authority.test.cjs tests/r0017-adapters.test.cjs
+  tests/r0010-preferences.cjs tests/r0011-storage.cjs
+  tests/r001f-deadline.cjs tests/r0023-metadata.cjs
+
+fixture-bindings.json records the source and exact pre/post fixture SHA-256s,
+counts, exit codes and raw receipts. fixture-bindings.patch is the exact
+11-line dependency repair. git diff --check passes after application.
+No product/consumer edit, build, commit, push or browser operation was made
+in this follow-up. Root owns the next frozen full registered-population run;
+these focused results do not supply its verdict.

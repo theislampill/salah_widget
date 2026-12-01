@@ -29,6 +29,12 @@ export function prepareNativeFirstPaint(){
   // Only successful CSS publication exposes it to native capture and QA.
   const sim={moon:params.get('simMoon'),wax:params.get('simWax'),moonAlt:params.get('simMoonAlt'),moonH:params.get('simMoonH')};
   const head=window.SalahMoonHead,prepared=head?.prepare?.(snapshot.utcMs,snapshot.lat,snapshot.lon,sim),slot=prepared?.slot??null;
+  // This synchronous head is the first native target producer. Its record is
+  // exposed only after successful CSS publication, then transferred to the
+  // ordinary native writer; every consumer captures that same epoch.
+  const moonTarget=Object.freeze({epoch:slot?1:0,identity:snapshot.sceneIdentity,generation:snapshot.generation,
+   establishedAtUtcMs:slot?snapshot.utcMs:null,observedAtUtcMs:slot?snapshot.utcMs:null,slot:slot?Object.freeze({...slot,from:null}):null,needsWrite:false,reason:slot?null:'unestablished'});
+  snapshot.moonTargetEpoch=moonTarget.epoch;
   if(slot&&params.get('debugMoonAureole')!=='1')snapshot.moonSlot=slot;
   let p=renderNativeBackgroundPreview(snapshot);
   const cv=document.createElement('canvas');cv.width=325;cv.height=530;
@@ -52,6 +58,6 @@ export function prepareNativeFirstPaint(){
   // flash. Scope the same withdrawal as preview/refined to this style's lease.
   style.textContent=head.backgroundRule(cv.toDataURL(),moonUrl,moon)+
    '.c .sky .mphoto,.c .sky .moccluder,.c .sky .mbeam,.c .sky .mglow{visibility:hidden!important}';document.head.append(style);
-  window.SalahFirstPaint={value:p,snapshot,moon,moonSlot:slot,displayed:Object.freeze({utcMs:p.utcMs,sceneIdentity:snapshot.sceneIdentity,generation:snapshot.generation,moonAureole:p.raster.moonAureole??null}),capturedAt,preparedAt:performance.now()};
+  window.SalahFirstPaint={value:p,snapshot,moon,moonSlot:slot,moonTarget,displayed:Object.freeze({utcMs:p.utcMs,sceneIdentity:snapshot.sceneIdentity,generation:snapshot.generation,moonTargetEpoch:moonTarget.epoch,moonAureole:p.raster.moonAureole??null}),capturedAt,preparedAt:performance.now()};
  }catch(e){window.SalahFirstPaint={error:String(e.message??e)};}
 }

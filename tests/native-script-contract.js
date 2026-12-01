@@ -63,7 +63,7 @@
   // moon-refinement unchanged. Awaits review and the owner's final visual acceptance.
   // R0022 continuity repair: first paint and Moon initial share staged painted geometry (issue 34).
   const SPLIT_PINS=Object.freeze({
-    'first-paint':'280d25eeec5388901f3834a91dee88610514c058f30d4f823860e79dc56c4f06',
+    'first-paint':'224cacc2392e3a4d29d832fea94edf3724a6ec14267c81d637d06c8dee0b0bd7',
     'moon-initial':'a740a57b4bdba73f489444aa15d58ead07db895cc16ef0d8923a9ff072528d1c',
     'moon-refinement':'93afaebdcb06b2d15d7d5381a90f0c976b3e465f70937cc7121045b186691117'
   });
@@ -71,6 +71,14 @@
   // merely fewer surviving script tags. Current generated semantic mutants remain admissible:
   // no current native-body digest is pinned here.
   const RETAINED_INPUTS=Object.freeze({
+    // R0022 target epoch repair (2026-12-01): reviewed authored inputs; previous pins retained.
+    '1e95e858e0ea2917601933d3d6f8ca3d1c0f630f6e5c4fbf1ca00aea5a86465c':Object.freeze({
+      profile:'current-authored-native',kind:'current-authored-source',commit:'candidate',path:'src/native/index.html',layout:'config,native'}),
+    'a4c02e44f6ca17f028191dbc44cbad069fa6c129ff9b283ee2191eba872f7971':Object.freeze({
+      profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'candidate',path:'index.html',
+      parentSha256:'f741a6bb0e98a9855a370c03a4234273c8c9e8dc8e5720ca20d4b6d9fc44480a',
+      transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.',
+      layout:'config,first-paint,native,sky,moon-file,moon-host'}),
     // R0022 continuity, displayed-frame and memoryless-factor rebind (issue 34). Previous admitted inputs are retained.
     '8d426f23c115081135974cfd03593be7638e4bc1390702e5a9a7855e9b519082':Object.freeze({
       profile:'current-authored-native',kind:'current-authored-source',commit:'candidate',path:'src/native/index.html',layout:'config,native'}),

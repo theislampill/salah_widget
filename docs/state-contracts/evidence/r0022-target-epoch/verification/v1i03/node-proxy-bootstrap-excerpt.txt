@@ -1,0 +1,20 @@
+Node v24.22.3 runtime builtin source; read without changing runtime options.
+197:function setupHttpProxy() {
+198:  // This normalized from both --use-env-proxy and NODE_USE_ENV_PROXY settings.
+199:  if (!getOptionValue('--use-env-proxy')) {
+200:    return;
+201:  }
+202:  if (!process.env.HTTP_PROXY && !process.env.HTTPS_PROXY &&
+203:      !process.env.http_proxy && !process.env.https_proxy) {
+204:    return;
+205:  }
+206:
+207:  const { setGlobalDispatcher, EnvHttpProxyAgent } = require('internal/deps/undici/undici');
+208:  const envHttpProxyAgent = new EnvHttpProxyAgent();
+209:  setGlobalDispatcher(envHttpProxyAgent);
+210:  // For fetch, we need to set the global dispatcher from here.
+211:  // For http/https agents, we'll configure the global agent when they are
+212:  // actually created, in lib/_http_agent.js and lib/https.js.
+213:  // TODO(joyeecheung): This is currently guarded with NODE_USE_ENV_PROXY and --use-env-proxy.
+214:  // Investigate whether it's possible to enable it by default without stepping on other
+215:  // existing libraries that sets the global dispatcher or monkey patches the global agent.

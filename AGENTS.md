@@ -316,7 +316,8 @@ Serve the folder statically and open `index.html#lat=24.47&lon=39.61&label=Madin
 - **Compact lunar aureole (R0022 candidate, issue 34).** The displayed sky attenuates the compact lunar aureole
   when the physical Moon direction is detached from the corner disc (factor `1 - smoothstep((d-8)/32)`, where d
   is the logical-pixel distance to the slewed painted slot). `qaState().moonTruth.compactAureole` observes the
-  displayed frame. `&debugMoonAureole=1` is diagnostic only: it shows the unattenuated
+  committed displayed frame, including its target epoch. Target epoch equality fences admission and reuse;
+  an older displayed epoch keeps its observation while replacement is pending. `&debugMoonAureole=1` is diagnostic only: it shows the unattenuated
   sky for A/C evidence, is listed in `cache.overrides`, and never goes into an embed, preset or README snippet.
 - **Diagnostic reads observe without acting (R0036).** `qaState()`, its CP9 wrapper, the `debugMotion` overlay and
   the smoke instrument write no storage, adopt or publish no Moon texture (`SalahMoonRuntime.observe()` only), withdraw

@@ -1,0 +1,3445 @@
+{
+  "schema": "salah-native-regressions/2",
+  "status": "PASS_WITH_DECLARED_FAILURES",
+  "commands": [
+    {
+      "name": "native-runner-contract",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_native_regression_runner.py",
+        "-v"
+      ],
+      "exitCode": 0,
+      "seconds": 3.0264348710006743,
+      "boundSeconds": 180,
+      "counts": {
+        "tests": 46
+      },
+      "log": "native-runner-contract.log",
+      "explicitExclusions": [],
+      "caseExclusions": [],
+      "status": "PASS",
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "lifecycle": [
+        "selected",
+        "setup-checked",
+        "running",
+        "exited",
+        "output-classified",
+        "terminal"
+      ],
+      "setup": {
+        "status": "READY",
+        "files": [
+          {
+            "path": "tests/test_native_regression_runner.py",
+            "available": true,
+            "sha256": "73c70d8ca13d44bb5497407a404dfe3894dd16cbc627677860c77dd5718caca1"
+          },
+          {
+            "path": "tools/cp9/run_native_regressions.py",
+            "available": true,
+            "sha256": "05a41de537a9ca2182776c00646636262a2a65c0d8d1390d833901df7f511800"
+          }
+        ],
+        "history": [],
+        "reason": null
+      },
+      "output": {
+        "format": "unittest",
+        "status": "PASS",
+        "executionProven": true,
+        "counts": {
+          "tests": 46
+        },
+        "reason": "complete unittest terminal",
+        "exclusions": []
+      },
+      "reason": "complete unittest terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "native-test-glob",
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "--test-concurrency=1",
+        "tests/builder-preview-publication-mutations.test.cjs",
+        "tests/builder-preview-publication.test.cjs",
+        "tests/builder-reverse-admission-mutations.test.cjs",
+        "tests/builder-reverse-admission.test.cjs",
+        "tests/cache-retention.test.cjs",
+        "tests/config-effects-mutations.test.cjs",
+        "tests/config-effects-state.test.cjs",
+        "tests/hotfix-prayer-weather.test.cjs",
+        "tests/location-admission-mutations.test.cjs",
+        "tests/location-admission-outcomes.test.cjs",
+        "tests/moon-fixture-anchors.test.cjs",
+        "tests/native-appearance-currentness.test.cjs",
+        "tests/prayer-next-event-state.test.cjs",
+        "tests/prayer-presentation-residuals.test.cjs",
+        "tests/r0002-admission.test.cjs",
+        "tests/r0003-ownership.test.cjs",
+        "tests/r0004-boot-day.test.cjs",
+        "tests/r0004-currentness-controls.test.cjs",
+        "tests/r0005-adoption.test.cjs",
+        "tests/r0005-day-return.test.cjs",
+        "tests/r0006-recovery.test.cjs",
+        "tests/r0007-async-observation.test.cjs",
+        "tests/r0007-font-gate.test.cjs",
+        "tests/r0007-font-use.test.cjs",
+        "tests/r0007-recovery-precondition.test.cjs",
+        "tests/r000a-markers.test.cjs",
+        "tests/r000b-remaining.test.cjs",
+        "tests/r000c-weather.test.cjs",
+        "tests/r000d-weather.test.cjs",
+        "tests/r0017-adapters.test.cjs",
+        "tests/r0018-prayer-row-status.test.cjs",
+        "tests/r0022-compact-aureole.test.cjs",
+        "tests/r0022-target-epoch.test.cjs",
+        "tests/r0024-cloud-expiry.test.cjs",
+        "tests/r0024-information.test.cjs",
+        "tests/r0024-particle-origin.test.cjs",
+        "tests/r0024-response-zone.test.cjs",
+        "tests/r0024-weather.test.cjs",
+        "tests/r0028-closure-index.test.cjs",
+        "tests/r002b-pages-payload.test.cjs",
+        "tests/r002f-resume-prayer.test.cjs",
+        "tests/r0030-reset-authority-mutations.test.cjs",
+        "tests/r0030-reset-authority.test.cjs",
+        "tests/r0033-isolation-wiring.test.cjs",
+        "tests/r0033-isolation.test.cjs",
+        "tests/r0033-lunar-surface-gate.test.cjs",
+        "tests/r0033-moonlight-gate-controls.test.cjs",
+        "tests/r0036-acquisition-flags.test.cjs",
+        "tests/r0036-diagnostic-purity.test.cjs",
+        "tests/r0036-outcome-records.test.cjs",
+        "tests/r0036-v1-isolation.test.cjs",
+        "tests/r0038-f1-worker-dispose-inflight.test.cjs",
+        "tests/r0038-f12-moon-lightkey-reset.test.cjs",
+        "tests/r003a-cloud-wind-truth.test.cjs",
+        "tests/r003a-docs-truth.test.cjs",
+        "tests/r0041-presenter-census.test.cjs",
+        "tests/r0041-preview-clear.test.cjs",
+        "tests/radar-acquisition-scope.test.cjs",
+        "tests/render-liveness-containment.test.cjs",
+        "tests/site-elevation-binding.test.cjs",
+        "tests/timezone-authority-state.test.cjs",
+        "tests/v1_limitations.test.cjs",
+        "tests/vm-watchdog.test.cjs",
+        "tests/weather-effects-contract.test.cjs",
+        "tests/weather-no-timetable-handoff.test.cjs",
+        "tests/weather-no-timetable-withdrawal.test.cjs",
+        "tests/weather-preview-range.test.cjs",
+        "tests/weather-renewal-miss.test.cjs",
+        "tests/weather-renewal-mutations.test.cjs",
+        "tests/weather-renewal-state.test.cjs",
+        "tests/weather-retry-clock-mutations.test.cjs",
+        "tests/weather-retry-clock-state.test.cjs",
+        "tests/weather-withdrawal-authority.test.cjs",
+        "tests/weather-withdrawal-mutations.test.cjs"
+      ],
+      "exitCode": 0,
+      "seconds": 478.8482641660012,
+      "boundSeconds": 600,
+      "counts": {
+        "tests": 1584,
+        "pass": 1580,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 4
+      },
+      "log": "native-test-glob.log",
+      "explicitExclusions": [
+        "ok 784 - R0003 join: obsolete acquisition cannot install/persist or clear successor attempt # TODO",
+        "ok 785 - R000D join: unresolving JSON and image bodies settle within accepted deadline # TODO",
+        "ok 786 - R0024 join: fresh current model eligibility remains positive while final live strong-particle permission is withheld # TODO",
+        "ok 787 - native/browser qualification: fixture chip/data-fx, zero-axis consumer, layout/moon/motion pixel evidence # TODO"
+      ],
+      "caseExclusions": [
+        {
+          "name": "R0003 join: obsolete acquisition cannot install/persist or clear successor attempt",
+          "scope": "native-test-glob",
+          "status": "INCOMPLETE",
+          "reason": "retained unexecuted observation",
+          "residual": "retained TODO: obsolete acquisition join is not implemented by this evaluator repair",
+          "reference": "docs/state-contracts/R0017.md#r0003",
+          "reported": "ok 784 - R0003 join: obsolete acquisition cannot install/persist or clear successor attempt # TODO"
+        },
+        {
+          "name": "R000D join: unresolving JSON and image bodies settle within accepted deadline",
+          "scope": "native-test-glob",
+          "status": "INCOMPLETE",
+          "reason": "retained unexecuted observation",
+          "residual": "retained TODO: body deadline join remains unexecuted",
+          "reference": "docs/state-contracts/R0017.md#r000d",
+          "reported": "ok 785 - R000D join: unresolving JSON and image bodies settle within accepted deadline # TODO"
+        },
+        {
+          "name": "R0024 join: fresh current model eligibility remains positive while final live strong-particle permission is withheld",
+          "scope": "native-test-glob",
+          "status": "INCOMPLETE",
+          "reason": "retained unexecuted observation",
+          "residual": "retained TODO: model eligibility and particle-permission join remains unexecuted",
+          "reference": "docs/state-contracts/R0017.md#r0024",
+          "reported": "ok 786 - R0024 join: fresh current model eligibility remains positive while final live strong-particle permission is withheld # TODO"
+        },
+        {
+          "name": "native/browser qualification: fixture chip/data-fx, zero-axis consumer, layout/moon/motion pixel evidence",
+          "scope": "native-test-glob",
+          "status": "INCOMPLETE",
+          "reason": "retained unexecuted observation",
+          "residual": "retained TODO: browser/pixel observations require their own qualified native run",
+          "reference": "docs/state-contracts/R0017.md#r0017-native",
+          "reported": "ok 787 - native/browser qualification: fixture chip/data-fx, zero-axis consumer, layout/moon/motion pixel evidence # TODO"
+        }
+      ],
+      "status": "PASS_WITH_DECLARED_FAILURES",
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "lifecycle": [
+        "selected",
+        "setup-checked",
+        "running",
+        "exited",
+        "output-classified",
+        "terminal"
+      ],
+      "setup": {
+        "status": "READY",
+        "files": [
+          {
+            "path": "tests/builder-preview-publication-mutations.test.cjs",
+            "available": true,
+            "sha256": "91d6c95a283957c0ac7eb1cf7d3cdd24029504ecb84a5c473ed31a4039470259"
+          },
+          {
+            "path": "tests/builder-preview-publication.test.cjs",
+            "available": true,
+            "sha256": "bbeac573c7c265691fdf91ecd2ecde4555aed1d8f6f1a51bf1da4ac4349bbd9e"
+          },
+          {
+            "path": "tests/builder-reverse-admission-mutations.test.cjs",
+            "available": true,
+            "sha256": "c6cd45f62b88e0c74bef4164782b08dad15f346602f3c87d7b7e72a7d49a3748"
+          },
+          {
+            "path": "tests/builder-reverse-admission.test.cjs",
+            "available": true,
+            "sha256": "4423fe14d4c483412c77ed64a70f944d8ab500d5bcbb9b0ee272fa576a90f4c0"
+          },
+          {
+            "path": "tests/cache-retention.test.cjs",
+            "available": true,
+            "sha256": "c1e9fa4e4df1b580a1c55a157d33ad414e936b362aa16152b331458702846586"
+          },
+          {
+            "path": "tests/config-effects-mutations.test.cjs",
+            "available": true,
+            "sha256": "0c168b1c3103007bf5a22b2ba8e8f0d0d816b144d1235abb12e15e029dc69f05"
+          },
+          {
+            "path": "tests/config-effects-state.test.cjs",
+            "available": true,
+            "sha256": "4f504f3f3600b6b988d29cacedf20848cef4ef08c9e8016445402d8ba58f837e"
+          },
+          {
+            "path": "tests/hotfix-prayer-weather.test.cjs",
+            "available": true,
+            "sha256": "a3108643ec820593d8b0fbbe116beb8cf9e6100c2ebe251bf2d2c234be4942b7"
+          },
+          {
+            "path": "tests/location-admission-mutations.test.cjs",
+            "available": true,
+            "sha256": "df4c08a87748da6eb2b610b407e0179c09b0d5506c37c337fb381409d49e1619"
+          },
+          {
+            "path": "tests/location-admission-outcomes.test.cjs",
+            "available": true,
+            "sha256": "772d488d66ff986ee39db46156f8c4d0f0b4117e1ad8cb16952f989c8831c45d"
+          },
+          {
+            "path": "tests/moon-fixture-anchors.test.cjs",
+            "available": true,
+            "sha256": "79456cf5582d2c0d1133c0bf412a8b95991c1d2564fac5a441222a9d30eaa964"
+          },
+          {
+            "path": "tests/native-appearance-currentness.test.cjs",
+            "available": true,
+            "sha256": "fd10db2bd4e04ce26bc7055dd3ee282b7aa99cfa8da9c73c9ff64ed0a5d184a4"
+          },
+          {
+            "path": "tests/prayer-next-event-state.test.cjs",
+            "available": true,
+            "sha256": "3671ddda05287150269e58a1ebca5b94cfcbd908965e5db1425364c8c19ff696"
+          },
+          {
+            "path": "tests/prayer-presentation-residuals.test.cjs",
+            "available": true,
+            "sha256": "3aac9adbce9e74e0769d4313592ffc1d69c6771ca1dcf984aac47aa66fa21e0c"
+          },
+          {
+            "path": "tests/r0002-admission.test.cjs",
+            "available": true,
+            "sha256": "47f0d9ff7f9382e80308a53741a463ce8a465f13f71dc84995f534b98da6abe3"
+          },
+          {
+            "path": "tests/r0003-ownership.test.cjs",
+            "available": true,
+            "sha256": "ebd7984160246c08ac748b7b6467b28150a1492bf531c48968b8f6933894bfd4"
+          },
+          {
+            "path": "tests/r0004-boot-day.test.cjs",
+            "available": true,
+            "sha256": "92f4342c939c25f37f9af260f6cbfd356b660af23489adf5b08481a7e60a2c8b"
+          },
+          {
+            "path": "tests/r0004-currentness-controls.test.cjs",
+            "available": true,
+            "sha256": "20c4ebe2e13e78a45d3ee015af07e767095ebd50afc6f20cb5f8120ef3e47a56"
+          },
+          {
+            "path": "tests/r0005-adoption.test.cjs",
+            "available": true,
+            "sha256": "b773a31b6b98e6a6ff1e023ac1068f5395a5d3367e0a5fb972706a47159bdd12"
+          },
+          {
+            "path": "tests/r0005-day-return.test.cjs",
+            "available": true,
+            "sha256": "ca9a47a1f249e7638e573f5e3681c353eb623a50cf3763dfc7279b59245055f2"
+          },
+          {
+            "path": "tests/r0006-recovery.test.cjs",
+            "available": true,
+            "sha256": "46e863b386bbfe2d0c983cc9a9425271a89211e457080cbc0613ae855512fc4e"
+          },
+          {
+            "path": "tests/r0007-async-observation.test.cjs",
+            "available": true,
+            "sha256": "758ed6fdc5f0315b5acd895dac1c6bca52a74c4e613c26f494473da613985cdf"
+          },
+          {
+            "path": "tests/r0007-font-gate.test.cjs",
+            "available": true,
+            "sha256": "1513ffe1b378600e372a43b5b23b99f9d7dd4fed8ce5ce38070315352d054a39"
+          },
+          {
+            "path": "tests/r0007-font-use.test.cjs",
+            "available": true,
+            "sha256": "61bed437e90b02120d17f419bfaec0624fd3d1d7c92f29b1159414740566c341"
+          },
+          {
+            "path": "tests/r0007-recovery-precondition.test.cjs",
+            "available": true,
+            "sha256": "b80085e90afe68b94cea4d108206e0446e97796734abb828506084ccfa44a6f4"
+          },
+          {
+            "path": "tests/r000a-markers.test.cjs",
+            "available": true,
+            "sha256": "dcfa146688ff1d17b8803dc784928ed9546a4bf93bd09b77540b1479a5a741f2"
+          },
+          {
+            "path": "tests/r000b-remaining.test.cjs",
+            "available": true,
+            "sha256": "b0c598737a5f249d04b457a99bb5f42cf7747b8cc3d8873c4316d47014fe093c"
+          },
+          {
+            "path": "tests/r000c-weather.test.cjs",
+            "available": true,
+            "sha256": "8af9706e56d5974ac9b611668a3f19f28bd89cef203644b16932cf57235ecc0e"
+          },
+          {
+            "path": "tests/r000d-weather.test.cjs",
+            "available": true,
+            "sha256": "48896005e85b914ad32062c413f97724af5ba556045e59f3aa1a179bff0b0152"
+          },
+          {
+            "path": "tests/r0017-adapters.test.cjs",
+            "available": true,
+            "sha256": "ca4be8789b0beb127a2e3d226dd952face79ae8412f13d8b927f9236c9faaef8"
+          },
+          {
+            "path": "tests/r0018-prayer-row-status.test.cjs",
+            "available": true,
+            "sha256": "e41c4c8e271785d5e97ddc4f4e2099b4142b13623d8c8b4aa70dfbfe1ef9c58a"
+          },
+          {
+            "path": "tests/r0022-compact-aureole.test.cjs",
+            "available": true,
+            "sha256": "c72e85132852a1af4680321850772244cbe6b5fd3e31d701606cef203372b7a3"
+          },
+          {
+            "path": "tests/r0022-target-epoch.test.cjs",
+            "available": true,
+            "sha256": "a838f257b774881d2b432d0977877a019c66bb8abf1ce654697220f1cb516f69"
+          },
+          {
+            "path": "tests/r0024-cloud-expiry.test.cjs",
+            "available": true,
+            "sha256": "7df86f4b39bf5222a3368590e65484bbb5bd0f38d6d72bf4b67fa011cc59e8c6"
+          },
+          {
+            "path": "tests/r0024-information.test.cjs",
+            "available": true,
+            "sha256": "6a2d64351e47b7ff59e4d039988a6782b879111332233eda4a54c5b0c7ed3ed1"
+          },
+          {
+            "path": "tests/r0024-particle-origin.test.cjs",
+            "available": true,
+            "sha256": "33de2c9abfdfde90608620e62cf03fb32bb48eee59e5d78299109bbcdf356e24"
+          },
+          {
+            "path": "tests/r0024-response-zone.test.cjs",
+            "available": true,
+            "sha256": "a73d936c49de0ceaacf7434d199f2d92c5fcdc4c1e0dd2035f9b6345e2904555"
+          },
+          {
+            "path": "tests/r0024-weather.test.cjs",
+            "available": true,
+            "sha256": "c3a963d95caadf2ef5bcb074629354ab70febccb448a97255905a0d0662735d5"
+          },
+          {
+            "path": "tests/r0028-closure-index.test.cjs",
+            "available": true,
+            "sha256": "f0d51188d8f42f393efc34613d8434dd47d84ddde4a260ded3771c351fbbb188"
+          },
+          {
+            "path": "tests/r002b-pages-payload.test.cjs",
+            "available": true,
+            "sha256": "4bff2e0397b8d8771ca1fbe61d1110eaac49fbb079dc50339ea2f6a4f214a897"
+          },
+          {
+            "path": "tests/r002f-resume-prayer.test.cjs",
+            "available": true,
+            "sha256": "56a528373e7b45cee1843bec8e5372576f100454f49febf725cf48b16175329c"
+          },
+          {
+            "path": "tests/r0030-reset-authority-mutations.test.cjs",
+            "available": true,
+            "sha256": "c617811dd06d7f75298b2fb3551c69284d76fe20efa7db9b9febc6bbfd40070d"
+          },
+          {
+            "path": "tests/r0030-reset-authority.test.cjs",
+            "available": true,
+            "sha256": "db02e8b22f1e44a65c13ac28c5d25f308276d52246e415f2dc26e5e51a8d81e7"
+          },
+          {
+            "path": "tests/r0033-isolation-wiring.test.cjs",
+            "available": true,
+            "sha256": "b88ebfbeb7fb76b4b3dd2b9b98d7e1ccf186855a2dd667efd108628b9fad55db"
+          },
+          {
+            "path": "tests/r0033-isolation.test.cjs",
+            "available": true,
+            "sha256": "775c1f621044b664e139114f95f4cc94b5d5630e54f3f9966b305fb55d2b9f95"
+          },
+          {
+            "path": "tests/r0033-lunar-surface-gate.test.cjs",
+            "available": true,
+            "sha256": "8d179757ee5f8ad3d80bd5dd19084c6f7b7945791095e81c27b613feeefe2fc4"
+          },
+          {
+            "path": "tests/r0033-moonlight-gate-controls.test.cjs",
+            "available": true,
+            "sha256": "7f3399b39c146e629f38ad48d9fc75f45432c55025df3ff1e23bcea49784f28d"
+          },
+          {
+            "path": "tests/r0036-acquisition-flags.test.cjs",
+            "available": true,
+            "sha256": "fe0fd43b634e6ca5105f2b37e44c86358486f096cea497d6c6788e45f497b42a"
+          },
+          {
+            "path": "tests/r0036-diagnostic-purity.test.cjs",
+            "available": true,
+            "sha256": "d774638482b47abcf7454f1b0a19526199829a110de823884576988c725e5148"
+          },
+          {
+            "path": "tests/r0036-outcome-records.test.cjs",
+            "available": true,
+            "sha256": "49753cfef305d1ca9e0add83c304fa74dcbd3411e107e8e06ebeffde9e43f2e2"
+          },
+          {
+            "path": "tests/r0036-v1-isolation.test.cjs",
+            "available": true,
+            "sha256": "010c5708c06c20b33776fc78c4ba8484826206465269790a6e0d720849963376"
+          },
+          {
+            "path": "tests/r0038-f1-worker-dispose-inflight.test.cjs",
+            "available": true,
+            "sha256": "eb4fc1f81c0e8f855852b5c94322ba1e05bf26ed318bf3c28d054d852975b203"
+          },
+          {
+            "path": "tests/r0038-f12-moon-lightkey-reset.test.cjs",
+            "available": true,
+            "sha256": "c001125c7d837f6e92852a720e4cc9a3663640cc8ec34921b39ac5df041e27a8"
+          },
+          {
+            "path": "tests/r003a-cloud-wind-truth.test.cjs",
+            "available": true,
+            "sha256": "ba34df579f07794642dbda653e292cc98f091535de34f1c3cbfd3938c5a0c77e"
+          },
+          {
+            "path": "tests/r003a-docs-truth.test.cjs",
+            "available": true,
+            "sha256": "3bfd6d6e1c15c7503022265445e7e8fe4945615ee885c6464521f9549953f75a"
+          },
+          {
+            "path": "tests/r0041-presenter-census.test.cjs",
+            "available": true,
+            "sha256": "3a9e8e099eb3ee7f209b87423e5ef85d836e764bf51d66667b811a67a0fa5637"
+          },
+          {
+            "path": "tests/r0041-preview-clear.test.cjs",
+            "available": true,
+            "sha256": "5fc0653548afb16f92b01388b64265bd7a1c3c189de8ad00981bfcd2eef14036"
+          },
+          {
+            "path": "tests/radar-acquisition-scope.test.cjs",
+            "available": true,
+            "sha256": "65392f4b0c942a351f0d53ce177d795805685321fe08d6362294479ebaaa512e"
+          },
+          {
+            "path": "tests/render-liveness-containment.test.cjs",
+            "available": true,
+            "sha256": "034331b14c12d90a0a9616d11abc7c867f120290cb8d80dff3175771f0f5c120"
+          },
+          {
+            "path": "tests/site-elevation-binding.test.cjs",
+            "available": true,
+            "sha256": "a1dfca88a643ea30d13d01e60b456e863d6d93d4d8a785d66d1694af33f15918"
+          },
+          {
+            "path": "tests/timezone-authority-state.test.cjs",
+            "available": true,
+            "sha256": "351bf74f026962604915c8e15edb90c7e8a75d7a48ff1eceb8933375ba6e0110"
+          },
+          {
+            "path": "tests/v1_limitations.test.cjs",
+            "available": true,
+            "sha256": "d7d2e219c8db2f5def522335cecc425acacab499e74b1bfcdfb73c1a0bcf9e87"
+          },
+          {
+            "path": "tests/vm-watchdog.test.cjs",
+            "available": true,
+            "sha256": "20a252bfeb1c10737da2a475b91afee481c65f4fec046abac0d63cbe413861ba"
+          },
+          {
+            "path": "tests/weather-effects-contract.test.cjs",
+            "available": true,
+            "sha256": "f8492f5bd8795c4d048ffee99cc663409f043944866caa1b5ab8254f03dc7816"
+          },
+          {
+            "path": "tests/weather-no-timetable-handoff.test.cjs",
+            "available": true,
+            "sha256": "f1669a82fa40691e0179372b282a41a9e369147887cec8f89c6f88ad58b23110"
+          },
+          {
+            "path": "tests/weather-no-timetable-withdrawal.test.cjs",
+            "available": true,
+            "sha256": "9b6f05b636ac4761c4ee8a953ca9a9910d8d9738743a335f94234c84a64eccee"
+          },
+          {
+            "path": "tests/weather-preview-range.test.cjs",
+            "available": true,
+            "sha256": "46e731d81315efb869bf479595f11a55b9555d51ba45b2f686e27d4809347dbb"
+          },
+          {
+            "path": "tests/weather-renewal-miss.test.cjs",
+            "available": true,
+            "sha256": "8228204f70cc5aef1152389b6561810c41fdc6a1b85b7d5c5ad1c3884f225afb"
+          },
+          {
+            "path": "tests/weather-renewal-mutations.test.cjs",
+            "available": true,
+            "sha256": "6d2b29dbb1379fc4bfff0d1da285a8501bf6e7733397efcb584ad5860af0f201"
+          },
+          {
+            "path": "tests/weather-renewal-state.test.cjs",
+            "available": true,
+            "sha256": "08394bb137c0c03acf6e517f21333a98af8c34e3c5f079c8235f33c6533983d0"
+          },
+          {
+            "path": "tests/weather-retry-clock-mutations.test.cjs",
+            "available": true,
+            "sha256": "3aacb005001d44f304751405cebf4cba1cbd9cf6a7192a3c36586aa77b021c57"
+          },
+          {
+            "path": "tests/weather-retry-clock-state.test.cjs",
+            "available": true,
+            "sha256": "cf27b9c8e5160894fd4b8a6dafe257697df944541ba7391b2c35e77a49e447a8"
+          },
+          {
+            "path": "tests/weather-withdrawal-authority.test.cjs",
+            "available": true,
+            "sha256": "9e953d1d80675f99e39cbdf4c8b076ea4d3b4072682c8a2513d2d334c8dd0c59"
+          },
+          {
+            "path": "tests/weather-withdrawal-mutations.test.cjs",
+            "available": true,
+            "sha256": "b64a232d1f7c2944463ef497b2c4df440026ef213256ca2e752201f5d7e4e9b5"
+          }
+        ],
+        "history": [],
+        "reason": null
+      },
+      "output": {
+        "format": "tap",
+        "status": "PASS",
+        "executionProven": true,
+        "counts": {
+          "tests": 1584,
+          "pass": 1580,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 4
+        },
+        "reason": "complete TAP terminal",
+        "exclusions": [
+          "ok 784 - R0003 join: obsolete acquisition cannot install/persist or clear successor attempt # TODO",
+          "ok 785 - R000D join: unresolving JSON and image bodies settle within accepted deadline # TODO",
+          "ok 786 - R0024 join: fresh current model eligibility remains positive while final live strong-particle permission is withheld # TODO",
+          "ok 787 - native/browser qualification: fixture chip/data-fx, zero-axis consumer, layout/moon/motion pixel evidence # TODO"
+        ]
+      },
+      "reason": "every failure/unexecuted case is an exact ledger entry",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [
+          {
+            "case": "R0003 join: obsolete acquisition cannot install/persist or clear successor attempt",
+            "id": "R28-L01"
+          },
+          {
+            "case": "R000D join: unresolving JSON and image bodies settle within accepted deadline",
+            "id": "R28-L02"
+          },
+          {
+            "case": "R0024 join: fresh current model eligibility remains positive while final live strong-particle permission is withheld",
+            "id": "R28-L03"
+          },
+          {
+            "case": "native/browser qualification: fixture chip/data-fx, zero-axis consumer, layout/moon/motion pixel evidence",
+            "id": "R28-L04"
+          }
+        ],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "r0008-timezone",
+      "command": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0008-timezone.cjs"
+      ],
+      "exitCode": 0,
+      "seconds": 1.726720001999638,
+      "boundSeconds": 180,
+      "counts": {
+        "tests": 37,
+        "pass": 37,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": "r0008-timezone.log",
+      "explicitExclusions": [],
+      "caseExclusions": [],
+      "status": "PASS",
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "lifecycle": [
+        "selected",
+        "setup-checked",
+        "running",
+        "exited",
+        "output-classified",
+        "terminal"
+      ],
+      "setup": {
+        "status": "READY",
+        "files": [
+          {
+            "path": "tests/r0008-timezone.cjs",
+            "available": true,
+            "sha256": "ecdf348d8d20c6ebfdfcfb016c75debfd9a2c8835557a82e5344a04b9c7fb130"
+          },
+          {
+            "path": "index.html",
+            "available": true,
+            "sha256": "f741a6bb0e98a9855a370c03a4234273c8c9e8dc8e5720ca20d4b6d9fc44480a"
+          },
+          {
+            "path": "config.js",
+            "available": true,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          }
+        ],
+        "history": [],
+        "reason": null
+      },
+      "output": {
+        "format": "tap",
+        "status": "PASS",
+        "executionProven": true,
+        "counts": {
+          "tests": 37,
+          "pass": 37,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "reason": "complete TAP terminal",
+        "exclusions": []
+      },
+      "reason": "complete TAP terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "r0017-transport",
+      "command": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0017-transport.cjs"
+      ],
+      "exitCode": 0,
+      "seconds": 0.6191653170026257,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 32,
+        "failCases": 0
+      },
+      "log": "r0017-transport.log",
+      "explicitExclusions": [],
+      "caseExclusions": [],
+      "status": "PASS",
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "lifecycle": [
+        "selected",
+        "setup-checked",
+        "running",
+        "exited",
+        "output-classified",
+        "terminal"
+      ],
+      "setup": {
+        "status": "READY",
+        "files": [
+          {
+            "path": "tests/r0017-transport.cjs",
+            "available": true,
+            "sha256": "3c317b4a5b190af7b76bfa337e67a710ea6e0483e6f28c926e3555c4dfdf5b00"
+          },
+          {
+            "path": "index.html",
+            "available": true,
+            "sha256": "f741a6bb0e98a9855a370c03a4234273c8c9e8dc8e5720ca20d4b6d9fc44480a"
+          },
+          {
+            "path": "config.js",
+            "available": true,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          }
+        ],
+        "history": [],
+        "reason": null
+      },
+      "output": {
+        "format": "json-results",
+        "status": "PASS",
+        "executionProven": true,
+        "counts": {
+          "passCases": 32,
+          "failCases": 0
+        },
+        "reason": "complete named result array",
+        "exclusions": []
+      },
+      "reason": "complete named result array",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "r001d-diagnostics",
+      "command": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r001d-diagnostics.cjs",
+        "index.html"
+      ],
+      "exitCode": 0,
+      "seconds": 3.1999233570022625,
+      "boundSeconds": 180,
+      "counts": {
+        "passLines": 21,
+        "failLines": 0
+      },
+      "log": "r001d-diagnostics.log",
+      "explicitExclusions": [],
+      "caseExclusions": [],
+      "status": "PASS",
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "lifecycle": [
+        "selected",
+        "setup-checked",
+        "running",
+        "exited",
+        "output-classified",
+        "terminal"
+      ],
+      "setup": {
+        "status": "READY",
+        "files": [
+          {
+            "path": "tests/r001d-diagnostics.cjs",
+            "available": true,
+            "sha256": "3827504fab53264c61e96e003a976cc900fb1b4d64f3f4e193c999afb2dcbe0f"
+          },
+          {
+            "path": "index.html",
+            "available": true,
+            "sha256": "f741a6bb0e98a9855a370c03a4234273c8c9e8dc8e5720ca20d4b6d9fc44480a"
+          },
+          {
+            "path": "config.js",
+            "available": true,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          }
+        ],
+        "history": [],
+        "reason": null
+      },
+      "output": {
+        "format": "json-summary",
+        "status": "PASS",
+        "executionProven": true,
+        "counts": {
+          "passLines": 21,
+          "failLines": 0
+        },
+        "reason": "complete case lines and matching JSON terminal",
+        "exclusions": []
+      },
+      "reason": "complete case lines and matching JSON terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "real-sky-mjs",
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "--test-concurrency=1",
+        "tests/real-sky/cloud-transfer.test.mjs",
+        "tests/real-sky/cp9-elevation.test.mjs",
+        "tests/real-sky/cp9-mask-performance.test.mjs",
+        "tests/real-sky/cp9-native-qa.test.mjs",
+        "tests/real-sky/cp9-ownership-age.test.mjs",
+        "tests/real-sky/cp9-page-lifecycle.test.mjs",
+        "tests/real-sky/cp9-presentation-cache.test.mjs",
+        "tests/real-sky/cp9-scintillation.test.mjs",
+        "tests/real-sky/cp9-worker-policy.test.mjs",
+        "tests/real-sky/moon-worker-fixture.test.mjs",
+        "tests/real-sky/native-assets.test.mjs",
+        "tests/real-sky/native-bootstrap.test.mjs",
+        "tests/real-sky/native-celestial-startup.test.mjs",
+        "tests/real-sky/native-cloud-unresolved.test.mjs",
+        "tests/real-sky/native-composition.test.mjs",
+        "tests/real-sky/native-construction-ownership.test.mjs",
+        "tests/real-sky/native-contract.test.mjs",
+        "tests/real-sky/native-display-geometry-cache.test.mjs",
+        "tests/real-sky/native-encoding.test.mjs",
+        "tests/real-sky/native-engine.test.mjs",
+        "tests/real-sky/native-first-paint.test.mjs",
+        "tests/real-sky/native-geometry-census.test.mjs",
+        "tests/real-sky/native-horizon.test.mjs",
+        "tests/real-sky/native-host-composition.test.mjs",
+        "tests/real-sky/native-host-encoding.test.mjs",
+        "tests/real-sky/native-host-streams.test.mjs",
+        "tests/real-sky/native-identity-minimality.test.mjs",
+        "tests/real-sky/native-lifecycle.test.mjs",
+        "tests/real-sky/native-lunar-cache.test.mjs",
+        "tests/real-sky/native-lunar-component.test.mjs",
+        "tests/real-sky/native-lunar-display.test.mjs",
+        "tests/real-sky/native-lunar-fused.test.mjs",
+        "tests/real-sky/native-moon-admission.test.mjs",
+        "tests/real-sky/native-pinned-contrast.test.mjs",
+        "tests/real-sky/native-preservation.test.mjs",
+        "tests/real-sky/native-preview-host.test.mjs",
+        "tests/real-sky/native-preview-lifecycle.test.mjs",
+        "tests/real-sky/native-preview.test.mjs",
+        "tests/real-sky/native-rate-availability.test.mjs",
+        "tests/real-sky/native-solar-publication.test.mjs",
+        "tests/real-sky/native-star-preview.test.mjs",
+        "tests/real-sky/native-startup-critical-path.test.mjs",
+        "tests/real-sky/native-weather-withdrawal.test.mjs",
+        "tests/real-sky/native-worker-lunar-display.test.mjs",
+        "tests/real-sky/spectral-fit-cache-generated.test.mjs",
+        "tests/real-sky/spectral-fit-cache-mutations.test.mjs",
+        "tests/real-sky/spectral-fit-cache-oracle.test.mjs",
+        "tests/real-sky/spectral-fit-cache-state.test.mjs"
+      ],
+      "exitCode": 0,
+      "seconds": 335.0231634039992,
+      "boundSeconds": 900,
+      "counts": {
+        "tests": 413,
+        "pass": 413,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": "real-sky-mjs.log",
+      "explicitExclusions": [],
+      "caseExclusions": [],
+      "status": "PASS",
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "lifecycle": [
+        "selected",
+        "setup-checked",
+        "running",
+        "exited",
+        "output-classified",
+        "terminal"
+      ],
+      "setup": {
+        "status": "READY",
+        "files": [
+          {
+            "path": "tests/real-sky/cloud-transfer.test.mjs",
+            "available": true,
+            "sha256": "60a2dfde751377e0e580d250f2a467d8a99bc463d7980a4165d1e8f2a618878e"
+          },
+          {
+            "path": "tests/real-sky/cp9-elevation.test.mjs",
+            "available": true,
+            "sha256": "ba0a430080db01c3a53e900c14627eb4baee859cd7fd81488ec049fb84a10379"
+          },
+          {
+            "path": "tests/real-sky/cp9-mask-performance.test.mjs",
+            "available": true,
+            "sha256": "e2c8dc13cb5d9374b4ec767c997b31181c32749e59a43752944b01ecf43d0327"
+          },
+          {
+            "path": "tests/real-sky/cp9-native-qa.test.mjs",
+            "available": true,
+            "sha256": "d728b03dc64a63968bd6439f256c745437613707b5c5ecbdf993bcf02516608b"
+          },
+          {
+            "path": "tests/real-sky/cp9-ownership-age.test.mjs",
+            "available": true,
+            "sha256": "511220791daf77154accd81a383d6d8719417a31623aa445481faded38adfd6e"
+          },
+          {
+            "path": "tests/real-sky/cp9-page-lifecycle.test.mjs",
+            "available": true,
+            "sha256": "7c55b503a28654653385c5eb1f187945381c5140e8b971644fa2a7c85412ffe9"
+          },
+          {
+            "path": "tests/real-sky/cp9-presentation-cache.test.mjs",
+            "available": true,
+            "sha256": "087e845b9617b693c67d0496daefa2a421e34c7325622d0073975b3e8fb37b9a"
+          },
+          {
+            "path": "tests/real-sky/cp9-scintillation.test.mjs",
+            "available": true,
+            "sha256": "ee0673896e28bc92228e18e69c574078e165ddd8a4d9aa8ae3b3bfbd192e1b00"
+          },
+          {
+            "path": "tests/real-sky/cp9-worker-policy.test.mjs",
+            "available": true,
+            "sha256": "649ab0f25ea58b4aa31945ff630ca7d046311895c2d92efce9c3e524ebbddfce"
+          },
+          {
+            "path": "tests/real-sky/moon-worker-fixture.test.mjs",
+            "available": true,
+            "sha256": "000385272d354c1ee921cb5d6e217221834d723fa36dedf90421504e1a2bbbef"
+          },
+          {
+            "path": "tests/real-sky/native-assets.test.mjs",
+            "available": true,
+            "sha256": "3f64d6223d9289e4b676c675139402e3a0f1cac3816a55308614c32f83f62893"
+          },
+          {
+            "path": "tests/real-sky/native-bootstrap.test.mjs",
+            "available": true,
+            "sha256": "8d751384617ada639c488eb5a4b2c0faad8ef9d80979236b6a8b1090f883782c"
+          },
+          {
+            "path": "tests/real-sky/native-celestial-startup.test.mjs",
+            "available": true,
+            "sha256": "f85d9cfd50e8a03f267a921b754c7b03c40de3abd410323f7783f71d3d08a8cc"
+          },
+          {
+            "path": "tests/real-sky/native-cloud-unresolved.test.mjs",
+            "available": true,
+            "sha256": "b89b7a8d0226ebfb5668d6c3e7b6e412ba98796fc8b1b19b9585d75deb53fe2c"
+          },
+          {
+            "path": "tests/real-sky/native-composition.test.mjs",
+            "available": true,
+            "sha256": "5831fcb27611ceeeb240dc42d4b2a8b98af81bd35c8c282be39b195465723a90"
+          },
+          {
+            "path": "tests/real-sky/native-construction-ownership.test.mjs",
+            "available": true,
+            "sha256": "9fa77f24b9911b42c59278d95b0b0c1a0b387880b17fbdb7f67c36fb0a7286b3"
+          },
+          {
+            "path": "tests/real-sky/native-contract.test.mjs",
+            "available": true,
+            "sha256": "c77c58ff04752e60d525c6e289681a3f4132c83fcb3efcdb66dbe06d1168e449"
+          },
+          {
+            "path": "tests/real-sky/native-display-geometry-cache.test.mjs",
+            "available": true,
+            "sha256": "22cdeeea16df123b2adcf55c1bb2025edb3726d57d42f5cc19e29af8724b20e2"
+          },
+          {
+            "path": "tests/real-sky/native-encoding.test.mjs",
+            "available": true,
+            "sha256": "e9cea0b936fb63e5ff895b13dc32de168b2b2d568f064d62dba7088d3d777e4c"
+          },
+          {
+            "path": "tests/real-sky/native-engine.test.mjs",
+            "available": true,
+            "sha256": "e295994a6e3dc13d2760c358849973b8fb4fcc02f4b84106e19802539a65c0a9"
+          },
+          {
+            "path": "tests/real-sky/native-first-paint.test.mjs",
+            "available": true,
+            "sha256": "446ef428ff12c73b6e439965c6193dfba5e652aebf222134e02523abf3284833"
+          },
+          {
+            "path": "tests/real-sky/native-geometry-census.test.mjs",
+            "available": true,
+            "sha256": "224491392e067bad08451558f42f62f58ef7723b372fee748757480ce079bf8c"
+          },
+          {
+            "path": "tests/real-sky/native-horizon.test.mjs",
+            "available": true,
+            "sha256": "019fda15730021d6606e7711e158c4839a8e87bc74aa99122071dc7f23e0f256"
+          },
+          {
+            "path": "tests/real-sky/native-host-composition.test.mjs",
+            "available": true,
+            "sha256": "b85cafa5c32506abe5fddb3308ac5ffdc3addb5909e0356565f2868ec2870ddf"
+          },
+          {
+            "path": "tests/real-sky/native-host-encoding.test.mjs",
+            "available": true,
+            "sha256": "0fae41194c967cc19c2b5deb22599a6caa535ea8415e575bdea9ad528d6e4fc6"
+          },
+          {
+            "path": "tests/real-sky/native-host-streams.test.mjs",
+            "available": true,
+            "sha256": "5095e9b3da478ec286616bb8c655b4da22afd51b0e90c98a0d831280da0b09ca"
+          },
+          {
+            "path": "tests/real-sky/native-identity-minimality.test.mjs",
+            "available": true,
+            "sha256": "bca3e4d23edac32f76ee7b1e469a999b0c1e70fd7d2c94e62bdf618b75b7f1df"
+          },
+          {
+            "path": "tests/real-sky/native-lifecycle.test.mjs",
+            "available": true,
+            "sha256": "5e0b985bf5480ec864d4740fa538d6efbad21ddbc3b822938da47f8953c5776c"
+          },
+          {
+            "path": "tests/real-sky/native-lunar-cache.test.mjs",
+            "available": true,
+            "sha256": "9ce088ee265c8bdfb8d4d7453052c63b10d1bf47258301ac31849e35c01e2cc9"
+          },
+          {
+            "path": "tests/real-sky/native-lunar-component.test.mjs",
+            "available": true,
+            "sha256": "5ca14e59cb67c5eabc98ba790e39cca2527761bac6d597d69d6963c4d416cba5"
+          },
+          {
+            "path": "tests/real-sky/native-lunar-display.test.mjs",
+            "available": true,
+            "sha256": "206137a0b3d195a9568984b2277df5582d800cc3559f566921a53ad841ac2436"
+          },
+          {
+            "path": "tests/real-sky/native-lunar-fused.test.mjs",
+            "available": true,
+            "sha256": "726c60f5f63ec30fe1d573d611e8ebfa9fecc1084b0c5b711b28c048d58f1b74"
+          },
+          {
+            "path": "tests/real-sky/native-moon-admission.test.mjs",
+            "available": true,
+            "sha256": "8005377faebf0b1f4731d9b9b7d0a58e1810023f51d3fb7e463a5a2c02e83ee2"
+          },
+          {
+            "path": "tests/real-sky/native-pinned-contrast.test.mjs",
+            "available": true,
+            "sha256": "3d15a321a48c3d081a629e1b7374327f7d7738f1230dc8c5628d66f7fd92b850"
+          },
+          {
+            "path": "tests/real-sky/native-preservation.test.mjs",
+            "available": true,
+            "sha256": "b188530d3ef1d7d38cdc83cd8bc979285dfcdde4cee6afe2e57c5626f0d4b492"
+          },
+          {
+            "path": "tests/real-sky/native-preview-host.test.mjs",
+            "available": true,
+            "sha256": "026568d960d690801fe4f0b21972c0b7e7434924c0da36e0039ca5864f266e8e"
+          },
+          {
+            "path": "tests/real-sky/native-preview-lifecycle.test.mjs",
+            "available": true,
+            "sha256": "158a84eb77b5e03c1ba3f846a02716df28cb973a88d778f0daadded60af9e3ae"
+          },
+          {
+            "path": "tests/real-sky/native-preview.test.mjs",
+            "available": true,
+            "sha256": "a7c2a64269ee59b424481e75081b582c63f36506686786836591674ec35278eb"
+          },
+          {
+            "path": "tests/real-sky/native-rate-availability.test.mjs",
+            "available": true,
+            "sha256": "b68e1ac889e63c633ce39480b185381d25bccdc927bf907b4a4e20154304a808"
+          },
+          {
+            "path": "tests/real-sky/native-solar-publication.test.mjs",
+            "available": true,
+            "sha256": "c36416bae3e60dda39406f2f99804353a14660435388a0e64eb19b234d982e24"
+          },
+          {
+            "path": "tests/real-sky/native-star-preview.test.mjs",
+            "available": true,
+            "sha256": "c8ce5ed6d5ee0e99947267c2399fca0e1a64e5703fc9666218f32d05bad8adc4"
+          },
+          {
+            "path": "tests/real-sky/native-startup-critical-path.test.mjs",
+            "available": true,
+            "sha256": "9d25cf91cd63f53c4828112f5dfb74e3931a7f46135e2a0cf5eecc186571f450"
+          },
+          {
+            "path": "tests/real-sky/native-weather-withdrawal.test.mjs",
+            "available": true,
+            "sha256": "a04a8d359f2714f1f7ed9470bd6a1d6947890a91741571381956333bbaa2e8cb"
+          },
+          {
+            "path": "tests/real-sky/native-worker-lunar-display.test.mjs",
+            "available": true,
+            "sha256": "c56a18334e327e215c9ef0a75c4815bdeb34724f705d01e107acc9a0461297f7"
+          },
+          {
+            "path": "tests/real-sky/spectral-fit-cache-generated.test.mjs",
+            "available": true,
+            "sha256": "7674b1cf5d07c72143a1a779b82441821122c9892d213d602e81e52c9d90d3c8"
+          },
+          {
+            "path": "tests/real-sky/spectral-fit-cache-mutations.test.mjs",
+            "available": true,
+            "sha256": "889792c5d72acba4925f9522d60d0d658d81b00c7b563b2ae03ae4be2041f2a3"
+          },
+          {
+            "path": "tests/real-sky/spectral-fit-cache-oracle.test.mjs",
+            "available": true,
+            "sha256": "1177536f004bac1f70299e68a9393a06ba659ce52e1b767ab5b04e7e8510c368"
+          },
+          {
+            "path": "tests/real-sky/spectral-fit-cache-state.test.mjs",
+            "available": true,
+            "sha256": "d4e584550ec8c7dd7702687b50c418af181438bc094c8bcb2ab9435dcdc0afa9"
+          },
+          {
+            "path": "index.html",
+            "available": true,
+            "sha256": "f741a6bb0e98a9855a370c03a4234273c8c9e8dc8e5720ca20d4b6d9fc44480a"
+          },
+          {
+            "path": "config.js",
+            "available": true,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          }
+        ],
+        "history": [],
+        "reason": null
+      },
+      "output": {
+        "format": "tap",
+        "status": "PASS",
+        "executionProven": true,
+        "counts": {
+          "tests": 413,
+          "pass": 413,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "reason": "complete TAP terminal",
+        "exclusions": []
+      },
+      "reason": "complete TAP terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "real-sky-cjs",
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "--test-concurrency=1",
+        "tests/real-sky/native-prayer-arc-samples.test.cjs",
+        "tests/real-sky/native-solar-startup.test.cjs",
+        "tests/real-sky/native-startup-handoff.test.cjs"
+      ],
+      "exitCode": 0,
+      "seconds": 2.517596229998162,
+      "boundSeconds": 300,
+      "counts": {
+        "tests": 18,
+        "pass": 18,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": "real-sky-cjs.log",
+      "explicitExclusions": [],
+      "caseExclusions": [],
+      "status": "PASS",
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "lifecycle": [
+        "selected",
+        "setup-checked",
+        "running",
+        "exited",
+        "output-classified",
+        "terminal"
+      ],
+      "setup": {
+        "status": "READY",
+        "files": [
+          {
+            "path": "tests/real-sky/native-prayer-arc-samples.test.cjs",
+            "available": true,
+            "sha256": "797620dbd62c49e81b3c724def2e215219b74bd45621213ac669cd7bd197b51d"
+          },
+          {
+            "path": "tests/real-sky/native-solar-startup.test.cjs",
+            "available": true,
+            "sha256": "47850abbc813930bacc53a62e268558744b22ea29533804de349c8fced3a7edc"
+          },
+          {
+            "path": "tests/real-sky/native-startup-handoff.test.cjs",
+            "available": true,
+            "sha256": "ac10381ac93120a7ac951f62b5162fce7575f8b5775134c80a639cf49e0ff587"
+          },
+          {
+            "path": "index.html",
+            "available": true,
+            "sha256": "f741a6bb0e98a9855a370c03a4234273c8c9e8dc8e5720ca20d4b6d9fc44480a"
+          },
+          {
+            "path": "config.js",
+            "available": true,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          }
+        ],
+        "history": [],
+        "reason": null
+      },
+      "output": {
+        "format": "tap",
+        "status": "PASS",
+        "executionProven": true,
+        "counts": {
+          "tests": 18,
+          "pass": 18,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "reason": "complete TAP terminal",
+        "exclusions": []
+      },
+      "reason": "complete TAP terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "real-sky-native-head-handoff",
+      "command": [
+        "node",
+        "tests/real-sky/native-head-handoff.cjs"
+      ],
+      "exitCode": 0,
+      "seconds": 0.06492141700073262,
+      "boundSeconds": 180,
+      "counts": {
+        "passCases": 6,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "log": "real-sky-native-head-handoff.log",
+      "explicitExclusions": [],
+      "caseExclusions": [],
+      "status": "PASS",
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "lifecycle": [
+        "selected",
+        "setup-checked",
+        "running",
+        "exited",
+        "output-classified",
+        "terminal"
+      ],
+      "setup": {
+        "status": "READY",
+        "files": [
+          {
+            "path": "tests/real-sky/native-head-handoff.cjs",
+            "available": true,
+            "sha256": "a135db18157ac044c94e35eb47b8bf086cbf3b0dc36f3cffa7685a77006d9a82"
+          },
+          {
+            "path": "index.html",
+            "available": true,
+            "sha256": "f741a6bb0e98a9855a370c03a4234273c8c9e8dc8e5720ca20d4b6d9fc44480a"
+          },
+          {
+            "path": "config.js",
+            "available": true,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          }
+        ],
+        "history": [],
+        "reason": null
+      },
+      "output": {
+        "format": "json-cases",
+        "status": "PASS",
+        "executionProven": true,
+        "counts": {
+          "passCases": 6,
+          "failCases": 0,
+          "notExecutedCases": 0
+        },
+        "reason": "complete JSON case object",
+        "exclusions": [],
+        "complete": true,
+        "cases": [
+          {
+            "name": "actual known boot before first yield",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "actual unresolved boot at acquisition await",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "actual invalid initial clock return",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "actual default scene invalidation",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "paused return before first acceptance",
+            "state": "pass",
+            "message": ""
+          },
+          {
+            "name": "invalid return before first acceptance",
+            "state": "pass",
+            "message": ""
+          }
+        ]
+      },
+      "reason": "complete JSON case object",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "moon-tests-cjs",
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "--test-concurrency=1",
+        "moon/tests/asset-digest.test.cjs",
+        "moon/tests/compact-codec.test.cjs",
+        "moon/tests/engine-exclusivity.test.cjs",
+        "moon/tests/host.test.cjs",
+        "moon/tests/initial.test.cjs",
+        "moon/tests/kernel.test.cjs",
+        "moon/tests/native-instance-retirement.test.cjs",
+        "moon/tests/native-lunar-factors.test.cjs",
+        "moon/tests/pool.test.cjs",
+        "moon/tests/quality.test.cjs",
+        "moon/tests/r0033-recovery.test.cjs",
+        "moon/tests/r0036-observe.test.cjs",
+        "moon/tests/r0041-calendar-fallback.test.cjs",
+        "moon/tests/r0041-census.test.cjs",
+        "moon/tests/r0041-direction.test.cjs",
+        "moon/tests/r0041-phase-disc.test.cjs",
+        "moon/tests/worker-pump.test.cjs"
+      ],
+      "exitCode": 0,
+      "seconds": 402.2731241090005,
+      "boundSeconds": 600,
+      "counts": {
+        "tests": 248,
+        "pass": 248,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": "moon-tests-cjs.log",
+      "explicitExclusions": [],
+      "caseExclusions": [],
+      "status": "PASS",
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "lifecycle": [
+        "selected",
+        "setup-checked",
+        "running",
+        "exited",
+        "output-classified",
+        "terminal"
+      ],
+      "setup": {
+        "status": "READY",
+        "files": [
+          {
+            "path": "moon/tests/asset-digest.test.cjs",
+            "available": true,
+            "sha256": "7e68728328d1b46945b531edaaae43e7f3c5c5ef279f773300b3045398abbff5"
+          },
+          {
+            "path": "moon/tests/compact-codec.test.cjs",
+            "available": true,
+            "sha256": "c02e63c53160b90a9c7cc022aa0fff4a54e2cf084fccef47223bdc7fe6e987ec"
+          },
+          {
+            "path": "moon/tests/engine-exclusivity.test.cjs",
+            "available": true,
+            "sha256": "c553f5f3c6663cc9f8801bbaf8277d2228b284180e98bf75fec8a425c6b65858"
+          },
+          {
+            "path": "moon/tests/host.test.cjs",
+            "available": true,
+            "sha256": "21167525f5f39cc5afbdb384f7ccc8997e776de0925dc006f8a812e71b050d18"
+          },
+          {
+            "path": "moon/tests/initial.test.cjs",
+            "available": true,
+            "sha256": "ee4eb75f956916e96b57a083efe92d68f418b74ed8bf6c8a694592f030783311"
+          },
+          {
+            "path": "moon/tests/kernel.test.cjs",
+            "available": true,
+            "sha256": "083a959e9252c7a2ca18a81c800980d477b9ba697d9adc205633f0993e73ac51"
+          },
+          {
+            "path": "moon/tests/native-instance-retirement.test.cjs",
+            "available": true,
+            "sha256": "f00b4148742f23ac9d19b49e4869a035ceb12edd4ddfd6c8bb802a4fec5b0d4b"
+          },
+          {
+            "path": "moon/tests/native-lunar-factors.test.cjs",
+            "available": true,
+            "sha256": "10afaf2c4433a02f7fd09d9e6dc3a5fce9d4e77e96d74cdefe1661e7fc25ad0d"
+          },
+          {
+            "path": "moon/tests/pool.test.cjs",
+            "available": true,
+            "sha256": "1b99d5dc0755eaff5b1cf65bb8a14f4df83bb65c0ca5ab8285d47bc47280f36c"
+          },
+          {
+            "path": "moon/tests/quality.test.cjs",
+            "available": true,
+            "sha256": "6b3d63d18158e0c9abececaa29064425c666c8c136242d39ed28b24ba0d781d0"
+          },
+          {
+            "path": "moon/tests/r0033-recovery.test.cjs",
+            "available": true,
+            "sha256": "ecf9a51dbbcdf5f0bdffb0ac4f270b28278f337c1e89ef46673c580e0b4de018"
+          },
+          {
+            "path": "moon/tests/r0036-observe.test.cjs",
+            "available": true,
+            "sha256": "2bf1752f0cd3c9a1d9ca5f8223bbc96d5d8ed01b45468065d18a72f6ba6e6a4b"
+          },
+          {
+            "path": "moon/tests/worker-pump.test.cjs",
+            "available": true,
+            "sha256": "0ef0ea561140750a0bf54ee34670869c551d3e4b5e1721fcfcd2ef866c077ef6"
+          },
+          {
+            "path": "index.html",
+            "available": true,
+            "sha256": "f741a6bb0e98a9855a370c03a4234273c8c9e8dc8e5720ca20d4b6d9fc44480a"
+          },
+          {
+            "path": "config.js",
+            "available": true,
+            "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+          }
+        ],
+        "history": [],
+        "reason": null
+      },
+      "output": {
+        "format": "tap",
+        "status": "PASS",
+        "executionProven": true,
+        "counts": {
+          "tests": 248,
+          "pass": 248,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "reason": "complete TAP terminal",
+        "exclusions": []
+      },
+      "reason": "complete TAP terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "real-sky-r0034-a1-aureole-lattice",
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "tests/real-sky/r0034-a1-aureole-lattice.test.mjs"
+      ],
+      "exitCode": 0,
+      "seconds": 2.0929803990002256,
+      "boundSeconds": 180,
+      "counts": {
+        "tests": 7,
+        "pass": 7,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": "real-sky-r0034-a1-aureole-lattice.log",
+      "explicitExclusions": [],
+      "caseExclusions": [],
+      "status": "PASS",
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "lifecycle": [
+        "selected",
+        "setup-checked",
+        "running",
+        "exited",
+        "output-classified",
+        "terminal"
+      ],
+      "setup": {
+        "status": "READY",
+        "files": [
+          {
+            "path": "tests/real-sky/r0034-a1-aureole-lattice.test.mjs",
+            "available": true,
+            "sha256": "cd3740d61f9189c890ef1026236bcaa8589420eb3d2c382ee608d40f19d87336"
+          },
+          {
+            "path": "real-sky/native-host.mjs",
+            "available": true,
+            "sha256": "98d111676db98a06b0b50b895b9a8f35ab6ead09711827f7d1f51175183d8d44"
+          },
+          {
+            "path": "real-sky/native-preview.mjs",
+            "available": true,
+            "sha256": "bbb2e5cd12f6c14dc80e73e4c69044e941119e645e55233a958b173a152311f7"
+          }
+        ],
+        "history": [],
+        "reason": null
+      },
+      "output": {
+        "format": "tap",
+        "status": "PASS",
+        "executionProven": true,
+        "counts": {
+          "tests": 7,
+          "pass": 7,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "reason": "complete TAP terminal",
+        "exclusions": []
+      },
+      "reason": "complete TAP terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    },
+    {
+      "name": "real-sky-r0035-scintillation",
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "tests/real-sky/r0035-scintillation.test.mjs"
+      ],
+      "exitCode": 0,
+      "seconds": 2.2025064420013223,
+      "boundSeconds": 180,
+      "counts": {
+        "tests": 72,
+        "pass": 72,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": "real-sky-r0035-scintillation.log",
+      "explicitExclusions": [],
+      "caseExclusions": [],
+      "status": "PASS",
+      "execution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "lifecycle": [
+        "selected",
+        "setup-checked",
+        "running",
+        "exited",
+        "output-classified",
+        "terminal"
+      ],
+      "setup": {
+        "status": "READY",
+        "files": [
+          {
+            "path": "tests/real-sky/r0035-scintillation.test.mjs",
+            "available": true,
+            "sha256": "116f37450334f2966754e72bf2713f969eb484d38bbd95aece3896f0d2092d5e"
+          },
+          {
+            "path": "real-sky/native-scintillation.mjs",
+            "available": true,
+            "sha256": "ab1a76d55b210df6782d3ea27af2d2672681e9e22724ee22f83b96f1b214b9a8"
+          },
+          {
+            "path": "real-sky/native-host.mjs",
+            "available": true,
+            "sha256": "98d111676db98a06b0b50b895b9a8f35ab6ead09711827f7d1f51175183d8d44"
+          },
+          {
+            "path": "real-sky/native-preview-host.mjs",
+            "available": true,
+            "sha256": "aa43a13f94607b31622000de8fd736bff6ee440d2c97e37c65e1162c728be6a6"
+          },
+          {
+            "path": "real-sky/native-star-preview.mjs",
+            "available": true,
+            "sha256": "feebcd26c269a7d6e5b080c40a2db3d3475df0d8ec24483e42607ca031d306f7"
+          },
+          {
+            "path": "real-sky/native-composition.mjs",
+            "available": true,
+            "sha256": "d3e5d216cad8942e923c9418ed18458f8d8a6e719238c7001288c730323e4fb5"
+          }
+        ],
+        "history": [],
+        "reason": null
+      },
+      "output": {
+        "format": "tap",
+        "status": "PASS",
+        "executionProven": true,
+        "counts": {
+          "tests": 72,
+          "pass": 72,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "reason": "complete TAP terminal",
+        "exclusions": []
+      },
+      "reason": "complete TAP terminal",
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      }
+    }
+  ],
+  "plannedCommands": [
+    {
+      "name": "native-runner-contract",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_native_regression_runner.py",
+        "-v"
+      ]
+    },
+    {
+      "name": "native-test-glob",
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "--test-concurrency=1",
+        "tests/builder-preview-publication-mutations.test.cjs",
+        "tests/builder-preview-publication.test.cjs",
+        "tests/builder-reverse-admission-mutations.test.cjs",
+        "tests/builder-reverse-admission.test.cjs",
+        "tests/cache-retention.test.cjs",
+        "tests/config-effects-mutations.test.cjs",
+        "tests/config-effects-state.test.cjs",
+        "tests/hotfix-prayer-weather.test.cjs",
+        "tests/location-admission-mutations.test.cjs",
+        "tests/location-admission-outcomes.test.cjs",
+        "tests/moon-fixture-anchors.test.cjs",
+        "tests/native-appearance-currentness.test.cjs",
+        "tests/prayer-next-event-state.test.cjs",
+        "tests/prayer-presentation-residuals.test.cjs",
+        "tests/r0002-admission.test.cjs",
+        "tests/r0003-ownership.test.cjs",
+        "tests/r0004-boot-day.test.cjs",
+        "tests/r0004-currentness-controls.test.cjs",
+        "tests/r0005-adoption.test.cjs",
+        "tests/r0005-day-return.test.cjs",
+        "tests/r0006-recovery.test.cjs",
+        "tests/r0007-async-observation.test.cjs",
+        "tests/r0007-font-gate.test.cjs",
+        "tests/r0007-font-use.test.cjs",
+        "tests/r0007-recovery-precondition.test.cjs",
+        "tests/r000a-markers.test.cjs",
+        "tests/r000b-remaining.test.cjs",
+        "tests/r000c-weather.test.cjs",
+        "tests/r000d-weather.test.cjs",
+        "tests/r0017-adapters.test.cjs",
+        "tests/r0018-prayer-row-status.test.cjs",
+        "tests/r0022-compact-aureole.test.cjs",
+        "tests/r0022-target-epoch.test.cjs",
+        "tests/r0024-cloud-expiry.test.cjs",
+        "tests/r0024-information.test.cjs",
+        "tests/r0024-particle-origin.test.cjs",
+        "tests/r0024-response-zone.test.cjs",
+        "tests/r0024-weather.test.cjs",
+        "tests/r0028-closure-index.test.cjs",
+        "tests/r002b-pages-payload.test.cjs",
+        "tests/r002f-resume-prayer.test.cjs",
+        "tests/r0030-reset-authority-mutations.test.cjs",
+        "tests/r0030-reset-authority.test.cjs",
+        "tests/r0033-isolation-wiring.test.cjs",
+        "tests/r0033-isolation.test.cjs",
+        "tests/r0033-lunar-surface-gate.test.cjs",
+        "tests/r0033-moonlight-gate-controls.test.cjs",
+        "tests/r0036-acquisition-flags.test.cjs",
+        "tests/r0036-diagnostic-purity.test.cjs",
+        "tests/r0036-outcome-records.test.cjs",
+        "tests/r0036-v1-isolation.test.cjs",
+        "tests/r0038-f1-worker-dispose-inflight.test.cjs",
+        "tests/r0038-f12-moon-lightkey-reset.test.cjs",
+        "tests/r003a-cloud-wind-truth.test.cjs",
+        "tests/r003a-docs-truth.test.cjs",
+        "tests/r0041-presenter-census.test.cjs",
+        "tests/r0041-preview-clear.test.cjs",
+        "tests/radar-acquisition-scope.test.cjs",
+        "tests/render-liveness-containment.test.cjs",
+        "tests/site-elevation-binding.test.cjs",
+        "tests/timezone-authority-state.test.cjs",
+        "tests/v1_limitations.test.cjs",
+        "tests/vm-watchdog.test.cjs",
+        "tests/weather-effects-contract.test.cjs",
+        "tests/weather-no-timetable-handoff.test.cjs",
+        "tests/weather-no-timetable-withdrawal.test.cjs",
+        "tests/weather-preview-range.test.cjs",
+        "tests/weather-renewal-miss.test.cjs",
+        "tests/weather-renewal-mutations.test.cjs",
+        "tests/weather-renewal-state.test.cjs",
+        "tests/weather-retry-clock-mutations.test.cjs",
+        "tests/weather-retry-clock-state.test.cjs",
+        "tests/weather-withdrawal-authority.test.cjs",
+        "tests/weather-withdrawal-mutations.test.cjs"
+      ]
+    },
+    {
+      "name": "r0008-timezone",
+      "command": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0008-timezone.cjs"
+      ]
+    },
+    {
+      "name": "r0017-transport",
+      "command": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0017-transport.cjs"
+      ]
+    },
+    {
+      "name": "r001d-diagnostics",
+      "command": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r001d-diagnostics.cjs",
+        "index.html"
+      ]
+    },
+    {
+      "name": "real-sky-mjs",
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "--test-concurrency=1",
+        "tests/real-sky/cloud-transfer.test.mjs",
+        "tests/real-sky/cp9-elevation.test.mjs",
+        "tests/real-sky/cp9-mask-performance.test.mjs",
+        "tests/real-sky/cp9-native-qa.test.mjs",
+        "tests/real-sky/cp9-ownership-age.test.mjs",
+        "tests/real-sky/cp9-page-lifecycle.test.mjs",
+        "tests/real-sky/cp9-presentation-cache.test.mjs",
+        "tests/real-sky/cp9-scintillation.test.mjs",
+        "tests/real-sky/cp9-worker-policy.test.mjs",
+        "tests/real-sky/moon-worker-fixture.test.mjs",
+        "tests/real-sky/native-assets.test.mjs",
+        "tests/real-sky/native-bootstrap.test.mjs",
+        "tests/real-sky/native-celestial-startup.test.mjs",
+        "tests/real-sky/native-cloud-unresolved.test.mjs",
+        "tests/real-sky/native-composition.test.mjs",
+        "tests/real-sky/native-construction-ownership.test.mjs",
+        "tests/real-sky/native-contract.test.mjs",
+        "tests/real-sky/native-display-geometry-cache.test.mjs",
+        "tests/real-sky/native-encoding.test.mjs",
+        "tests/real-sky/native-engine.test.mjs",
+        "tests/real-sky/native-first-paint.test.mjs",
+        "tests/real-sky/native-geometry-census.test.mjs",
+        "tests/real-sky/native-horizon.test.mjs",
+        "tests/real-sky/native-host-composition.test.mjs",
+        "tests/real-sky/native-host-encoding.test.mjs",
+        "tests/real-sky/native-host-streams.test.mjs",
+        "tests/real-sky/native-identity-minimality.test.mjs",
+        "tests/real-sky/native-lifecycle.test.mjs",
+        "tests/real-sky/native-lunar-cache.test.mjs",
+        "tests/real-sky/native-lunar-component.test.mjs",
+        "tests/real-sky/native-lunar-display.test.mjs",
+        "tests/real-sky/native-lunar-fused.test.mjs",
+        "tests/real-sky/native-moon-admission.test.mjs",
+        "tests/real-sky/native-pinned-contrast.test.mjs",
+        "tests/real-sky/native-preservation.test.mjs",
+        "tests/real-sky/native-preview-host.test.mjs",
+        "tests/real-sky/native-preview-lifecycle.test.mjs",
+        "tests/real-sky/native-preview.test.mjs",
+        "tests/real-sky/native-rate-availability.test.mjs",
+        "tests/real-sky/native-solar-publication.test.mjs",
+        "tests/real-sky/native-star-preview.test.mjs",
+        "tests/real-sky/native-startup-critical-path.test.mjs",
+        "tests/real-sky/native-weather-withdrawal.test.mjs",
+        "tests/real-sky/native-worker-lunar-display.test.mjs",
+        "tests/real-sky/spectral-fit-cache-generated.test.mjs",
+        "tests/real-sky/spectral-fit-cache-mutations.test.mjs",
+        "tests/real-sky/spectral-fit-cache-oracle.test.mjs",
+        "tests/real-sky/spectral-fit-cache-state.test.mjs"
+      ]
+    },
+    {
+      "name": "real-sky-cjs",
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "--test-concurrency=1",
+        "tests/real-sky/native-prayer-arc-samples.test.cjs",
+        "tests/real-sky/native-solar-startup.test.cjs",
+        "tests/real-sky/native-startup-handoff.test.cjs"
+      ]
+    },
+    {
+      "name": "real-sky-native-head-handoff",
+      "command": [
+        "node",
+        "tests/real-sky/native-head-handoff.cjs"
+      ]
+    },
+    {
+      "name": "moon-tests-cjs",
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "--test-concurrency=1",
+        "moon/tests/asset-digest.test.cjs",
+        "moon/tests/compact-codec.test.cjs",
+        "moon/tests/engine-exclusivity.test.cjs",
+        "moon/tests/host.test.cjs",
+        "moon/tests/initial.test.cjs",
+        "moon/tests/kernel.test.cjs",
+        "moon/tests/native-instance-retirement.test.cjs",
+        "moon/tests/native-lunar-factors.test.cjs",
+        "moon/tests/pool.test.cjs",
+        "moon/tests/quality.test.cjs",
+        "moon/tests/r0033-recovery.test.cjs",
+        "moon/tests/r0036-observe.test.cjs",
+        "moon/tests/r0041-calendar-fallback.test.cjs",
+        "moon/tests/r0041-census.test.cjs",
+        "moon/tests/r0041-direction.test.cjs",
+        "moon/tests/r0041-phase-disc.test.cjs",
+        "moon/tests/worker-pump.test.cjs"
+      ]
+    },
+    {
+      "name": "real-sky-r0034-a1-aureole-lattice",
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "tests/real-sky/r0034-a1-aureole-lattice.test.mjs"
+      ]
+    },
+    {
+      "name": "real-sky-r0035-scintillation",
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "tests/real-sky/r0035-scintillation.test.mjs"
+      ]
+    }
+  ],
+  "identity": {
+    "invocation": "8de22d05-9ff7-4f8d-8f97-ca9502dbab04",
+    "startedAt": "2026-12-01T09:40:58.708557+00:00",
+    "source": {
+      "head": "8fb2ed0ed200161a5aedc33a7aa66d145c660c3f",
+      "tree": "2a0ade142aa90059fa7a2dabd48015b257303387",
+      "available": true,
+      "kind": "git-tree-with-working-overlay",
+      "workingChanges": [
+        {
+          "path": "AGENTS.md",
+          "available": true,
+          "sha256": "9f7472f78c728040b38a2eb602e45a5c39d8f3c14d6388d611521ddb43a3dcfe"
+        },
+        {
+          "path": "GENERATED.json",
+          "available": true,
+          "sha256": "658aeeb8e1f2fd92b8af0557755bb71a3ab600aeb189cfcbda21b1e57f6554bd"
+        },
+        {
+          "path": "IMPLICIT_STATES.md",
+          "available": true,
+          "sha256": "9fbafdf221637ee4e7bb5384ebf2c1eecc4b070025c316cd3695e34e11430e40"
+        },
+        {
+          "path": "docs/real-sky/LUNAR_DISPLAY.md",
+          "available": true,
+          "sha256": "da34cc81a8555428b95c6bd1650083bbbd163adda5d9c2d901c6f3ded40bb714"
+        },
+        {
+          "path": "docs/state-contracts/R0022-target-epoch.md",
+          "available": true,
+          "sha256": "9b7663eb22f6749c969cda129458f24ae247b186fd271c1370593bcd9473ecfc"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/README.md",
+          "available": true,
+          "sha256": "28438c13315a251381ce32ee0d3a969b360fc587ff6d91afb28865569aca5c88"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/consumer/REPORT.txt",
+          "available": true,
+          "sha256": "1f2633fe99f7fc988aa1eae98342627767be4d0f26b64945e5df634b573cef9c"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/consumer/adjacent-consumer-tests.log",
+          "available": true,
+          "sha256": "503748486093ef34a88e8c7520ba41777634c56179332e39e5718f3df7b3eb63"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/consumer/baseline-memo-probe.log",
+          "available": true,
+          "sha256": "41be92044885f5735060a1c8a4a0fe0bb47d4c2d209337164c7f9833610b435e"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/consumer/final-consumer-tests.log",
+          "available": true,
+          "sha256": "dd05931f5b75f8d4e5e928e59bf45fa61df773ef1d31ac22c324e8bed3ed6a44"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/consumer/fixture-bindings-green.log",
+          "available": true,
+          "sha256": "51be5803eac731feb1a0a11ae0bb6a22497d4b41e1eb32e5a161970795d3543e"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/consumer/fixture-bindings-overlay-green.log",
+          "available": true,
+          "sha256": "6dd8c91456980f0e38cae27d909a858d3ccb09bdd3522d9d5ae6827ad4e7807a"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/consumer/fixture-bindings-red.log",
+          "available": true,
+          "sha256": "4613538c2e6686337dc5fca5cb6f3c2a03012cf030ef36a0c78678a7a318138b"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/consumer/fixture-bindings-report.txt",
+          "available": true,
+          "sha256": "9e4fda04b79e70605327cba6e3e0ca8edafbc2b2cfb257c1af6718b2ef308281"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/consumer/fixture-bindings-semantic.log",
+          "available": true,
+          "sha256": "79f9434c9d3716a1261ccdfdaad9ed34327d337db3439ad739fb6b6042cfdd2e"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/consumer/fixture-bindings.json",
+          "available": true,
+          "sha256": "32d505e7d1ae16d7506031018dab774f8609b013d459f1f6da9df78329d57f59"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/consumer/fixture-bindings.patch",
+          "available": true,
+          "sha256": "53aaa80f62bb6938af7480fed2cde5a86479fe40d169a36057e58d52dbb4321e"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/consumer/red-host-tests.log",
+          "available": true,
+          "sha256": "596c11b1f4dce50ce26490c5fe1d67a799b78c55279a89f9c510467b34a0aac9"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/consumer/scintillation-isolated.log",
+          "available": true,
+          "sha256": "d48b4183ac3e141440623c97bb1f04bfee27f4cc22ff4ac56d5f132cec0cb963"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/math/COMMANDS.md",
+          "available": true,
+          "sha256": "332ee86a2eaaba35d2b1028b90a2dfae6de082c9363fd25e77ff2147a3feafda"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/math/MANIFEST-SHA256.json",
+          "available": true,
+          "sha256": "384baf120daa663c502c0d0a621f49cbc4a92455753a1829d96412ddde5a2505"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/math/REPORT.md",
+          "available": true,
+          "sha256": "c7f5f6dbad735defea5dc6aef84c5dee84952ee0ad018d0f898b56287bef93aa"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/math/RULE-RECOMMENDATION.md",
+          "available": true,
+          "sha256": "e52c0e449374b41ce054549042b3a041f2220aa1fe8da0fc7964ad0df27867aa"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/math/april-direct-dpr2.jsonl",
+          "available": true,
+          "sha256": "97947a7bee2dde74a40997e7c165e55dd9af1741a76b758ddc78a42edb5660ef"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/math/april-exit21.jsonl",
+          "available": true,
+          "sha256": "3890d43da9393a666199d4fc62a0fe96ed3991574f211ef6236870fa93cdb6bb"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/math/april-factors.jsonl",
+          "available": true,
+          "sha256": "e366fd4b06d35328355756c0a8f9b80a30043a5ea344ada5787ce3a8319125ed"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/math/april-preview21-all.jsonl",
+          "available": true,
+          "sha256": "173c286f41e40703c50bdeb2d7e53dc629440cb5139fa10510703288b71448b9"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/math/april-refined4.jsonl",
+          "available": true,
+          "sha256": "87127e7bd94e303140fa521d71f1a7af4138ce7473ffb183c110a7ecdc96e3ec"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/math/cadence-summary.json",
+          "available": true,
+          "sha256": "6e9d94748bebe9a3e4a5930a5b1c77018f52780aa8653e44a61e086c540d2fc2"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/math/capture-source.py",
+          "available": true,
+          "sha256": "958c433124c6321f14404a06c0eb02625be5a68c928238eedeb6f80c3c64a440"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/math/factors.mjs",
+          "available": true,
+          "sha256": "f3cd3d4a520ed63320de51a1956f5e3502f2109c5e0326453734dc7958a73f0c"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/math/final-input-reconciliation.json",
+          "available": true,
+          "sha256": "9d96f23f6a56a2ab656d98c14868b4ac5e7846ff5b869d653f04bd801ab915da"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/math/final-source-refresh.json",
+          "available": true,
+          "sha256": "b2608f5b15a786e9bf97af60977e3262b6754480dea984acd6678351649ea9de"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/math/fixed-identity.jsonl",
+          "available": true,
+          "sha256": "0cd9c422d62ef76085797b36e19fcb3a1cb4a1f969f4337e0cf415976f904e00"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/math/fixed-identity.mjs",
+          "available": true,
+          "sha256": "6eb5bdc7bc85aecb5335e14f8395af4e986b35bf81e5ec5151ecc956d4b08730"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/math/fixed-startup-final-refresh.jsonl",
+          "available": true,
+          "sha256": "ca20ad3d7c37a156fe1b5b55e65c84a7fffdb1d9ebc31f9aff78abe63bac521e"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/math/geometry-final-refresh.jsonl",
+          "available": true,
+          "sha256": "b9a1721f2715d6850b666fe9fcad9c9e8bea772ebf2090aa1ad25dfee0913d49"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/math/geometry-final.jsonl",
+          "available": true,
+          "sha256": "b9a1721f2715d6850b666fe9fcad9c9e8bea772ebf2090aa1ad25dfee0913d49"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/math/geometry-rules.jsonl",
+          "available": true,
+          "sha256": "b69d879dd1d15130b8993f82b35d8b1187bbd590105478591066b5561c18403a"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/math/geometry-rules.mjs",
+          "available": true,
+          "sha256": "9cbf6d2076109e104e1722ac9f145b6f0a00aed2d4322b99a471d508d1a8a3d7"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/math/pixels.mjs",
+          "available": true,
+          "sha256": "4de3fc82dbbb2690482f2ea27462dc1acf9dd7b1be3e23c93c7dd920f8c13ac3"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/math/prepare-controls.py",
+          "available": true,
+          "sha256": "6e0b27bb08e17b15b85121ff57116b3830023209d39262c5f6b740a899b68af4"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/math/sep-edge-direct-dpr2.jsonl",
+          "available": true,
+          "sha256": "2cc481fb3884494a0bb7d60aaf6dd0dcf29321eb7ea6a82935e0c0a3013446a0"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/math/sep-exterior-direct-dpr2.jsonl",
+          "available": true,
+          "sha256": "d22b2d27300583c2a47567b84377ac267b131380625eb657f4301ce9a0afe014"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/math/sep-factors.jsonl",
+          "available": true,
+          "sha256": "77322efcd53942af06a38aea6c5b32121de25d6c36f299b4d29ed72af0b2ac40"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/math/sep-preview21-all.jsonl",
+          "available": true,
+          "sha256": "8f3adfb2102e991425a0507b376d1c2a2f9a8ecca9f9d241f6c5ed71f7d7e434"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/math/sep-refined-winner-direct.jsonl",
+          "available": true,
+          "sha256": "25f4543a8738cd463147e1144408a993dcf8d93561c0d153b3925e352f1811fa"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/math/sep-refined4.jsonl",
+          "available": true,
+          "sha256": "7acc32eae824e0665d1972408aeaafb5ecad4b57d2ccbcf06a0d3341055e6b20"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/math/sep-twilight-direct-dpr2.jsonl",
+          "available": true,
+          "sha256": "e4486a3abfb5f648618c7aba2155d11eab15204c6593188e6541436662443e28"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/math/source-after-before-geometry-only.json",
+          "available": true,
+          "sha256": "3814120c0ad7f4a6aec5d2acf06b98555f5e9e522c7444a2577de78251b47334"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/math/source-after-producer.json",
+          "available": true,
+          "sha256": "19666b11cd8cf1fa9860f1118001cdee08246a42016041f4969e48148ea5c5cd"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/math/source-after.json",
+          "available": true,
+          "sha256": "f9d4d5207b4a261b8dd4952cb185969ea2b5dcffd2a9ce5c62dde21898f016b9"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/math/source-before.json",
+          "available": true,
+          "sha256": "544dbb19734db1899169533369a584f484db001131bb35a3c0e792e4bceaed98"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/math/source-next-start.json",
+          "available": true,
+          "sha256": "3dd706a6d52706f9b3a31a91dd3db7430db9ab1ecb5397f8f2ce6f1e86b100e5"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/math/summarise.py",
+          "available": true,
+          "sha256": "abd200a1c024b54aeec0b84194991bf41b7dbbbe6f2a1ac0e600c7b64972f4fe"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/math/support.mjs",
+          "available": true,
+          "sha256": "b9374c575d913cbed6a717fea833cfa55ef0c2354c0f21bb3017cd1966720858"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/math/verify-final-inputs.mjs",
+          "available": true,
+          "sha256": "a950a1f3d634a80a4592b1110dc5bbf300c26ebc0e2f41d4ad758580f07a7a40"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/registered-census/native-runner-contract.log",
+          "available": true,
+          "sha256": "baa3f6aa84abf8f4897d899e42fd8bcea54376d6b9727cf09c4d71f7755819a7"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/registered-census/results.json",
+          "available": true,
+          "sha256": "d21355dc9abaf58e01657a5234febfd583201d0fcce4b98ffbace84b552d6f32"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/registered-core/moon-tests-cjs.log",
+          "available": true,
+          "sha256": "152d6785950c231c80540dacea925c1c6f104a6851da4ddbff7979a951a50ab7"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/registered-core/r001d-diagnostics.log",
+          "available": true,
+          "sha256": "43adba41d11d30d054e7567348f74ed0eedf43e4895d291061a621d2bcae273c"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/registered-core/real-sky-cjs.log",
+          "available": true,
+          "sha256": "4f2c343f4d05c484b15dd336013d9655459e53bd8e17b3deb6dc4892ca282496"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/registered-core/real-sky-mjs.log",
+          "available": true,
+          "sha256": "173d808ad32d9968ada4862122176dab1e8c3d558305b63afdbd3acd8f23b1de"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/registered-core/real-sky-native-head-handoff.log",
+          "available": true,
+          "sha256": "14104aff9a0c4b6fda4a4452484ca7751de2327e110119e26de59b13bb16957b"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/registered-core/real-sky-r0034-a1-aureole-lattice.log",
+          "available": true,
+          "sha256": "7ad46f616bfadab4926928627830b27ca141fa1eb07b5fa2f2ef86bc42c10e8a"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/registered-core/results.json",
+          "available": true,
+          "sha256": "74d575b3355b5e0cbdeb732931761c2b20d4e5fdf8f0e456125e386d4942b32e"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/registered-final/INTERRUPTED.md",
+          "available": true,
+          "sha256": "b40ad9b9432fad832046ef56271369b49655859f9cb2a8152a144408c8b5c908"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/registered-final/native-runner-contract.log",
+          "available": true,
+          "sha256": "d9e70357c73fa7e49522d31b5d62a2527c6febe49f4a61f0c9df36fed8b8843d"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/registered-final/native-test-glob.log",
+          "available": true,
+          "sha256": "d14ffb7d25247ac496641330c6c9deae2b9d43cc50d2d482325d96a5bf4e8f88"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/registered-final/results.json",
+          "available": true,
+          "sha256": "ec6be047c2671344292cf180aef069e22d966d48ea065adb81d57bc737577db2"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/registered-stable/INTERRUPTED.md",
+          "available": true,
+          "sha256": "34e6e0d707a7816d5cc7065f1768450c99432235a3fd99777492a7b5b07db1c3"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/registered-stable/native-runner-contract.log",
+          "available": true,
+          "sha256": "3a2f03a0c0e3e1a870e321391eebf5d23676da310aad63fd5b7ab15d85cc9626"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/registered-stable/native-test-glob.log",
+          "available": true,
+          "sha256": "693667184508f9eae96873190b18d9e329ec124fe3b0fdf85c085d2d7a519d85"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/registered-stable/r0008-timezone.log",
+          "available": true,
+          "sha256": "f7f9480c4c9bafd79bf9f2aee4d2c1a12e1c01ca3f41576389e1aa9f1aae6e2c"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/registered-stable/r0017-transport.log",
+          "available": true,
+          "sha256": "d68a8d2261e61d626b0c1c8b2c92ef3f3815606bc736c1c24b9ed24cb2f8d912"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/registered-stable/r001d-diagnostics.log",
+          "available": true,
+          "sha256": "b0743c6c72dc6c66f1859150140916063f2751b099d31fee8106a9beb94d8170"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/registered-stable/real-sky-mjs.log",
+          "available": true,
+          "sha256": "b05d64efe8f8665f01a00528cbbf4e55bd03f2f3bac5619e32f6a8260b96d9bb"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/registered-stable/results.json",
+          "available": true,
+          "sha256": "343cd7deca3522e639c3665ba07e17cda22976aed8b1bcc1f56a0da747c5f2ef"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/tests/RECEIPTS.json",
+          "available": true,
+          "sha256": "94db78f88af273874631e75d90a2ac15ab0363e28573501afbbb2f218eedcdc4"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/tests/TEST-COVERAGE.md",
+          "available": true,
+          "sha256": "d70f67cbad5ea3348091efae79ba27f9099094009b0057963909ef38bea698fe"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/tests/historical/953f3088-source-manifest.json",
+          "available": true,
+          "sha256": "ddee6d210c53a0fa3ef877216fa00823367402dd314154ff6c7a0bd84a474e32"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/tests/historical/f090bf95-source-manifest.json",
+          "available": true,
+          "sha256": "73e32d1e5d9f97e981e554d2aa19ea092d4aa3f45c0ede460624be761a0612dc"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/tests/receipts/backward-within-minute-red.tap",
+          "available": true,
+          "sha256": "26474008cbb47b64fd605a1fbebf7e5b34342210c3f7b21eb3e96bdb399ef5ce"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/tests/receipts/base-8fb2-committed-slotless.jsonl",
+          "available": true,
+          "sha256": "0dc4e5285ad5b95bb17f77ff1120a12212daa69550cc75d64a7c046a9ed959c5"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/tests/receipts/base-8fb2-resume.jsonl",
+          "available": true,
+          "sha256": "335df00b1a6d0b28e3eb5c66c17c20c474c4f6620597b5cee402d5e1fcf8b8b1"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/tests/receipts/f090-original-seven-red.tap",
+          "available": true,
+          "sha256": "32e018d38d5d3a6b68601ac064f62c58da9ef7b3d844db4ec9d3d187e7313b00"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/tests/receipts/final-owned-suites.tap",
+          "available": true,
+          "sha256": "2715dfcfb98d24fddcc523bdc0ac5ca4c0ff4fa8d4bb1dfc3e8dd579afae7655"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/tests/receipts/firstpaint-transfer.tap",
+          "available": true,
+          "sha256": "b4b1cbbafc65a73c5c924b9a674052d615143a36d79990a2afd33db88f4b7d26"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/tests/receipts/historical-scope-counterexamples.tap",
+          "available": true,
+          "sha256": "3c6f1c6883dd29191c1478127a7f91b447d628baee4ab189f9ce6d9050cf5af5"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/tests/receipts/new-tests-8fb2-red.tap",
+          "available": true,
+          "sha256": "0dd37d1b10a36c0b3d24d7f597407dec21ba31d40d6f0d5090c8084f1341952a"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/tests/receipts/new-tests-953-red.tap",
+          "available": true,
+          "sha256": "6ec19df5185160b5907035ba5b31cfa73e8f9aa283f1ff1d46478d5295f15e26"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/tests/receipts/new-tests-f090-geometry-red.tap",
+          "available": true,
+          "sha256": "11172432ef15619f21323b4247053e63abf416702fbdf971bbb30e5d4b704965"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/tests/receipts/new-tests-f090-qa-red-2.tap",
+          "available": true,
+          "sha256": "7baacf98d25cf7813f7ce5cfaa3f6efc5e6998dde5373d4e190412c5084948ce"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/tests/receipts/ordinary-recovery-red.tap",
+          "available": true,
+          "sha256": "4fa67a0ec7d41f5bcee3bce314b5147f2c6f1ba41ac870f04300dc160ea725d0"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/tests/receipts/post-geometry-material-red.tap",
+          "available": true,
+          "sha256": "4e56e5748de1b6a0707f6345974de76e2c35687fc3cc7dd3bbbe87d80726540a"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/tests/receipts/remaining-history-controls-green.tap",
+          "available": true,
+          "sha256": "0d68f818af2a97e631b45a31aff6436c94c69a8c4c2dbeb602276a2b3fb983f0"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/tests/receipts/restored-component-lattice-green.tap",
+          "available": true,
+          "sha256": "6fa77f2752ac327c70e3d203117ce8cb2080a4d4caf89b0f53b53f7da43723a5"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/tests/receipts/strong-interleavings-and-producer.tap",
+          "available": true,
+          "sha256": "abe25fcac9db4dd4694d2a3c6888ef0afebfbe4f2c2f21c6f638e1299078f5d3"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/tests/receipts/threshold-parser-8fb2-red-complete.tap",
+          "available": true,
+          "sha256": "5eed02647ef901ffa8052dfecbbc255a21f94a83496f67b00b80ae14fd469e6b"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/verification/build-first.json",
+          "available": true,
+          "sha256": "c6634294ce8bf91a7ccd3a79be7826de84f2a819d92c1ef424532392aeaefb8d"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/verification/build-second.json",
+          "available": true,
+          "sha256": "e58481213ea6f3282e207748a9d1e0755f1c95e64f8a51fcfa762b1a170a5c31"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/verification/epoch-legacy-fixtures-green.tap",
+          "available": true,
+          "sha256": "fdc227f930266b0dec5b359e08eeb589bb59fd61ec4199bcc4cebe5c010b5815"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/verification/epoch-legacy-fixtures-red.tap",
+          "available": true,
+          "sha256": "81b3c58badcd9bb9d31794bae2569b5e1f3c55f3383c787282893b5355aebb10"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/verification/independent-review.md",
+          "available": true,
+          "sha256": "ea8afae9ca10d1f165dcbab2d69a92262a6ed12a545085608e50a88fbe1b0460"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/verification/lifecycle-green.tap",
+          "available": true,
+          "sha256": "84f6e39ae5a3253bae478a78295a21f8464a7ba3fefaab67daabc3b2c56589f1"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/verification/lifecycle-initial-red.tap",
+          "available": true,
+          "sha256": "379860a64cd55f73efeb5d4748542b55d9b3be2b7c900990c0318807cd85d419"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/verification/lifecycle-obsolete-diagnostics-red.tap",
+          "available": true,
+          "sha256": "be285c21a52fb9dace05ee69bb5e2bd4638cd6de59b16f268e762891489b5b58"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/verification/lifecycle-old-epoch-throttle-mutant.tap",
+          "available": true,
+          "sha256": "5df3cf084b1091467b242460c39896d64c2cfb4c65b494cb4951081749c414cf"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/verification/restored-fixtures-and-loopback.tap",
+          "available": true,
+          "sha256": "83da472d6b0863bff5cf178ee121759ca59b4ee212022e51b8dd24e52f9e7fca"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/verification/resume-duplicate-material-request-red.tap",
+          "available": true,
+          "sha256": "6914b193187e994bdf6d1713df3aa540a1bab0f982ff85c7773fc2f42f8a36eb"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/verification/reviewed-pins.json",
+          "available": true,
+          "sha256": "a410353dc669afaf43400e3c13d45f433d4cb44af06a8c8848b8cd3c20f3431e"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/verification/v1i03/README.md",
+          "available": true,
+          "sha256": "0d0be0856de2e67b0f7f73ab7a5de9dfdb3dfb92b2b6e0196d02e601c5122217"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/verification/v1i03/RECEIPTS.json",
+          "available": true,
+          "sha256": "b06314fc6b50113182488129387f73e6ae3095f93010b273af75716fe01d6e1e"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/verification/v1i03/node-proxy-bootstrap-excerpt.txt",
+          "available": true,
+          "sha256": "129ea9b06837ac8d486c50a37be2be45a7bc0dc42e3566383984c2c134438763"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/verification/v1i03/node-proxy-routing-excerpt.txt",
+          "available": true,
+          "sha256": "8b54c266ed55f64f94a8cf21d3f7a4386ea412ca4dc8238bf06d2b682c9a15bf"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/verification/v1i03/v1i03-8fb2-isolated.tap",
+          "available": true,
+          "sha256": "b44e702c14a69c1713ec9dc5b089cecc432d32baea142881ee9afb70ffbd52c6"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/verification/v1i03/v1i03-8fb2-no-autoproxy.tap",
+          "available": true,
+          "sha256": "dfb0fd54c769a20abda51c267a336a9229e136acdf1a73ffc42822b611fb3d58"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/verification/v1i03/v1i03-candidate-isolated.tap",
+          "available": true,
+          "sha256": "be53a5c6f03440768af7521b19c7216536b1c42dc754839d875fbf853a24114e"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/verification/v1i03/v1i03-candidate-no-autoproxy.tap",
+          "available": true,
+          "sha256": "e85c091f7b64ff590c0e1007b4431f95d6d377311af1419f66e357e2ac73a4b6"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/verification/v1i03/v1i03-fetch-route.json",
+          "available": true,
+          "sha256": "cb0c9b026449a039dfd594bb69ff141f1035920de2a889bb2cea2c8edf1df138"
+        },
+        {
+          "path": "docs/state-contracts/evidence/r0022-target-epoch/verification/v1i03/v1i03-nested-cause.json",
+          "available": true,
+          "sha256": "6626271ddadc0698dd56aa5e33d435e5b3a15343d2828281c9567333edc15c49"
+        },
+        {
+          "path": "docs/superpowers/plans/2026-12-01-r0022-target-epoch.md",
+          "available": true,
+          "sha256": "7fcca95bab9d73394b9038b4759485b44c6a30df32b32128e15195a0d5f3553f"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "f741a6bb0e98a9855a370c03a4234273c8c9e8dc8e5720ca20d4b6d9fc44480a"
+        },
+        {
+          "path": "moon/BUILD.json",
+          "available": true,
+          "sha256": "7ec241f3885bba370a5674bfdf28dde729981ce3475c60e60eb1f9063d61c0bc"
+        },
+        {
+          "path": "moon/tests/r0041-phase-disc.test.cjs",
+          "available": true,
+          "sha256": "104421fd121aadb98e5403c581318fcf2c708a38b155bc130cc4440073b7c281"
+        },
+        {
+          "path": "offline.html",
+          "available": true,
+          "sha256": "3cb77cc7cb49e5c8d8238ef197a673930269ceaaeb5b2eff52889e9d857e3252"
+        },
+        {
+          "path": "real-sky/native-contract.mjs",
+          "available": true,
+          "sha256": "8518fd3668c16b9f05fd315ca9a56d6ea8ac2721098af50cd8cf5874f19755c1"
+        },
+        {
+          "path": "real-sky/native-first-paint.mjs",
+          "available": true,
+          "sha256": "16e3e4381bca8c85c3130cb8f88abe65308d96166d4ed399159a6dabe3525db6"
+        },
+        {
+          "path": "real-sky/native-host-hooks.js",
+          "available": true,
+          "sha256": "8efa3b81bd6ffa44eb42bd36658275c26c111a228724624451e509f3bac75476"
+        },
+        {
+          "path": "real-sky/native-host.mjs",
+          "available": true,
+          "sha256": "98d111676db98a06b0b50b895b9a8f35ab6ead09711827f7d1f51175183d8d44"
+        },
+        {
+          "path": "real-sky/native-lifecycle.mjs",
+          "available": true,
+          "sha256": "3c17099743014d8b64538e7543d45c9b05fef7b88e2e902cb2c62f23fd64d651"
+        },
+        {
+          "path": "real-sky/native-preview-host.mjs",
+          "available": true,
+          "sha256": "aa43a13f94607b31622000de8fd736bff6ee440d2c97e37c65e1162c728be6a6"
+        },
+        {
+          "path": "real-sky/native-sky.js",
+          "available": true,
+          "sha256": "e4c90bd8ae11c5300e07d942f3a33a08a87edcbb4b5595cafc8c9bb265f7586e"
+        },
+        {
+          "path": "real-sky/native-worker.js",
+          "available": true,
+          "sha256": "c6d5f76081305cf021429713db5e12c7fff5eb0ddf4f6a92ffd0e3ba7edb921d"
+        },
+        {
+          "path": "src/native/index.html",
+          "available": true,
+          "sha256": "1e95e858e0ea2917601933d3d6f8ca3d1c0f630f6e5c4fbf1ca00aea5a86465c"
+        },
+        {
+          "path": "tests/native-script-contract.js",
+          "available": true,
+          "sha256": "d3c7a495c0bc0dd3386dd9eb2f452bb21e8536730e2b87ce4e0fc23aea9363fd"
+        },
+        {
+          "path": "tests/r0003-harness.cjs",
+          "available": true,
+          "sha256": "1e69cfc7d2a250f5810ed339e42adc5ec915987ed12a16bb06e2ef190c617aaa"
+        },
+        {
+          "path": "tests/r0008-clock-harness.cjs",
+          "available": true,
+          "sha256": "44aae104ac41d14ab5bf62ce612bd3a327d8b70a48af4386bc114931a25372d8"
+        },
+        {
+          "path": "tests/r000c-weather.test.cjs",
+          "available": true,
+          "sha256": "8af9706e56d5974ac9b611668a3f19f28bd89cef203644b16932cf57235ecc0e"
+        },
+        {
+          "path": "tests/r0011-fixture.cjs",
+          "available": true,
+          "sha256": "4b3789ea78e7b69a69a77b1d3cd0b714b2c2a619cf1c2413e4f58a336e969ba6"
+        },
+        {
+          "path": "tests/r0017-transport.cjs",
+          "available": true,
+          "sha256": "3c317b4a5b190af7b76bfa337e67a710ea6e0483e6f28c926e3555c4dfdf5b00"
+        },
+        {
+          "path": "tests/r001d-harness.cjs",
+          "available": true,
+          "sha256": "b690c3dc42bffafaa0f53c21e82fdd204d5491b824c7776b9a5ea7f155b8a91f"
+        },
+        {
+          "path": "tests/r0022-compact-aureole.test.cjs",
+          "available": true,
+          "sha256": "c72e85132852a1af4680321850772244cbe6b5fd3e31d701606cef203372b7a3"
+        },
+        {
+          "path": "tests/r0022-target-epoch-fixture.mjs",
+          "available": true,
+          "sha256": "26553d207642ab74904a3c2cb9fc8cc179ed1f8eac4fcb5e1407a77e502bda8a"
+        },
+        {
+          "path": "tests/r0022-target-epoch.test.cjs",
+          "available": true,
+          "sha256": "a838f257b774881d2b432d0977877a019c66bb8abf1ce654697220f1cb516f69"
+        },
+        {
+          "path": "tests/r002f-resume-prayer.test.cjs",
+          "available": true,
+          "sha256": "56a528373e7b45cee1843bec8e5372576f100454f49febf725cf48b16175329c"
+        },
+        {
+          "path": "tests/real-sky/native-celestial-startup.test.mjs",
+          "available": true,
+          "sha256": "f85d9cfd50e8a03f267a921b754c7b03c40de3abd410323f7783f71d3d08a8cc"
+        },
+        {
+          "path": "tests/real-sky/native-head-handoff.cjs",
+          "available": true,
+          "sha256": "a135db18157ac044c94e35eb47b8bf086cbf3b0dc36f3cffa7685a77006d9a82"
+        },
+        {
+          "path": "tests/real-sky/native-host-composition.test.mjs",
+          "available": true,
+          "sha256": "b85cafa5c32506abe5fddb3308ac5ffdc3addb5909e0356565f2868ec2870ddf"
+        },
+        {
+          "path": "tests/real-sky/native-lifecycle.test.mjs",
+          "available": true,
+          "sha256": "5e0b985bf5480ec864d4740fa538d6efbad21ddbc3b822938da47f8953c5776c"
+        },
+        {
+          "path": "tests/real-sky/native-preview-host.test.mjs",
+          "available": true,
+          "sha256": "026568d960d690801fe4f0b21972c0b7e7434924c0da36e0039ca5864f266e8e"
+        },
+        {
+          "path": "tests/real-sky/native-weather-withdrawal.test.mjs",
+          "available": true,
+          "sha256": "a04a8d359f2714f1f7ed9470bd6a1d6947890a91741571381956333bbaa2e8cb"
+        },
+        {
+          "path": "tests/regression-population.json",
+          "available": true,
+          "sha256": "3987a97f17f65845bd9afd50e25c8791d4b90f95e6e03873eb4485954a655e0c"
+        },
+        {
+          "path": "tools/build_moon.py",
+          "available": true,
+          "sha256": "63773fe1307a532f17d5dac1f81fd43436b0a123e8509e99e43289f8bfd81154"
+        }
+      ]
+    },
+    "runnerSha256": "05a41de537a9ca2182776c00646636262a2a65c0d8d1390d833901df7f511800",
+    "host": {
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "python": "3.12.14",
+      "pythonExecutable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "node": "v24.22.3"
+    }
+  },
+  "continuationPolicy": "continue after terminal fixture results; stop later launches after timeout, launch failure or cancellation",
+  "notRunHistorical": {},
+  "population": {
+    "manifest": "tests/regression-population.json",
+    "sha256": "3987a97f17f65845bd9afd50e25c8791d4b90f95e6e03873eb4485954a655e0c",
+    "exclusions": [
+      {
+        "path": "tests/install-builder.cjs",
+        "reason": "spawns Bash against the installer; not headless/effect-free here",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/r0018-default-readability.py",
+        "reason": "requires Python Playwright, Pillow and a browser",
+        "owner": "native/browser qualification (R0018 native evidence)"
+      },
+      {
+        "path": "tests/v1_browser.py",
+        "reason": "requires Python Playwright, Pillow and a browser",
+        "owner": "V1 preservation qualification (docs/V1_PRESERVATION.md)"
+      },
+      {
+        "path": "moon/tests/browser_check.py",
+        "reason": "requires Python Playwright and a browser",
+        "owner": "Moon browser qualification (docs/moon/QUALIFICATION.md)"
+      },
+      {
+        "path": "tests/r0037-v1-wrapper-native.cjs",
+        "reason": "native browser recipe (Playwright Chromium, served disposable v1 copy, fixture providers); not a headless unit instrument",
+        "owner": "R0037",
+        "recipe": {
+          "argv": [
+            "node",
+            "tests/r0037-v1-wrapper-native.cjs",
+            "<fresh-output-dir>",
+            "<directory containing the playwright package>"
+          ],
+          "protocol": "native capture result.json (docs/state-contracts/evidence/R0037/native-r37-13/result.json)"
+        }
+      },
+      {
+        "path": "tools/qa/run_r002d_native.cjs",
+        "reason": "native browser recipe (Playwright Chromium/Firefox/WebKit, served generated tree, stubbed prayer provider, mocked clock); not a headless unit instrument",
+        "owner": "R002D",
+        "recipe": {
+          "argv": [
+            "node",
+            "tools/qa/run_r002d_native.cjs",
+            "--root",
+            "<tree>",
+            "--out",
+            "<fresh dir>",
+            "--engines",
+            "chromium,firefox,webkit"
+          ],
+          "protocol": "per-engine discriminator counts in <out> (R002D D-06/D-13/D-15; docs/state-contracts/R002D.md)"
+        }
+      },
+      {
+        "path": "tools/qa/run_r0031_native.cjs",
+        "reason": "native browser recipe (Playwright Chromium/Firefox/WebKit, loopback-served generated tree, every provider routed to a fixture or aborted, stubbed geolocation, mocked clock); not a headless unit instrument",
+        "owner": "R0031",
+        "recipe": {
+          "argv": [
+            "node",
+            "tools/qa/run_r0031_native.cjs",
+            "--root",
+            "<tree>",
+            "--out",
+            "<fresh dir>",
+            "--engines",
+            "chromium,firefox,webkit",
+            "[--cells gps [--variants <list>] [--reset 0]]",
+            "--playwright",
+            "<path to the playwright package>"
+          ],
+          "protocol": "per-engine cell PASS/FAIL in <out>/report.json (builder: R31-13 builder cells, R31-09 wrapper; --cells gps: settings GPS per permission-diagnostic variant and Reset-then-GPS; docs/state-contracts/evidence/R0031/native and gps-native)"
+        }
+      },
+      {
+        "path": "tools/qa/run_r0032_native.cjs",
+        "reason": "native browser recipe (Playwright Chromium/Firefox/WebKit, loopback-served candidate and base trees, every provider routed to a fixture, counted or aborted, mocked clock, forced zone); not a headless unit instrument",
+        "owner": "R0032",
+        "recipe": {
+          "argv": [
+            "node",
+            "tools/qa/run_r0032_native.cjs",
+            "--root",
+            "<candidate tree>",
+            "--base",
+            "<base tree>",
+            "--out",
+            "<fresh dir>",
+            "--engines",
+            "chromium,firefox,webkit",
+            "--cells",
+            "requests,pixels,elevation",
+            "--playwright",
+            "<path to the playwright package>"
+          ],
+          "protocol": "per-engine cell PASS/FAIL in <out>/report.json (R32-02 radar request log, R32-11 base-vs-candidate pixels with base-vs-base repeat, R32-06 elevation readers and probe; docs/state-contracts/R0032.md section 6)"
+        }
+      },
+      {
+        "path": "tools/qa/r0028_g12b_native.cjs",
+        "reason": "native browser observation (Playwright Chromium/Firefox/WebKit, loopback-served tree, prayer fixture, every other request aborted, frozen clock); not a headless unit instrument",
+        "owner": "R0028",
+        "recipe": {
+          "argv": [
+            "node",
+            "tools/qa/r0028_g12b_native.cjs",
+            "<tree root>",
+            "<directory containing the playwright package>"
+          ],
+          "protocol": "JSON on stdout: per-engine qaState().wxTruth and data-fx; summary in docs/state-contracts/evidence/R0028/g12b-native.json"
+        }
+      },
+      {
+        "path": "tools/test_moon.py",
+        "reason": "receipt wrapper over moon/tests/*.test.cjs (requires --output); the same files run directly as moon-tests-cjs",
+        "owner": "Moon qualification (docs/moon/QUALIFICATION.md)"
+      },
+      {
+        "path": "tools/qualification/test_installer_preview_linux_namespace_probe.py",
+        "reason": "POSIX-only receipt tests (os.getuid); 4 errors on Windows by construction; Linux installer qualification",
+        "owner": "installer qualification (Linux namespace probe, tools/qualification)"
+      },
+      {
+        "path": "tests/real-sky/moon_continuity_observer_test.py",
+        "reason": "imports Python Playwright (tools/cp9 browser harness); not installed in headless source qualification",
+        "owner": "native/browser qualification (tools/cp9 and tools/qualification harness owners)"
+      },
+      {
+        "path": "tests/real-sky/playback_publication_gate_test.py",
+        "reason": "imports Python Playwright (tools/cp9 browser harness); not installed in headless source qualification",
+        "owner": "native/browser qualification (tools/cp9 and tools/qualification harness owners)"
+      },
+      {
+        "path": "tests/real-sky/presented_sky_owner_test.py",
+        "reason": "imports Python Playwright (tools/cp9 browser harness); not installed in headless source qualification",
+        "owner": "native/browser qualification (tools/cp9 and tools/qualification harness owners)"
+      },
+      {
+        "path": "tests/test_r0007_font_ingress.py",
+        "reason": "imports Python Playwright (tools/cp9 browser harness); not installed in headless source qualification",
+        "owner": "native/browser qualification (tools/cp9 and tools/qualification harness owners)"
+      },
+      {
+        "path": "tests/install-bash.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-detectors.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-discovery-mutations.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-discovery.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-entry-bash.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-entry-composition-support.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-entry-coverage-support.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-entry-driver-diagnostic.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-entry-fixture-parent-order.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-entry-input-publication.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-entry-native-composition.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-entry-native-coverage.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-entry-native.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-entry-product-support.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-json-lexer-mutations.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-linux-owner.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-mutations.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-native-receipts.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-powershell-mutations.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-preview-native-controls.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-preview.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-staging-native.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-staging-parent.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-staging-readonly.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tests/install-volume-mutations.py",
+        "reason": "installer platform suite (spawns shells/installers against staged trees)",
+        "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
+      },
+      {
+        "path": "tools/qa/run_r002c_native.cjs",
+        "reason": "native browser recipe (Playwright Chromium/Firefox/WebKit, two served generated trees, stubbed prayer provider, mocked clock, injected Moon faults); not a headless unit instrument",
+        "owner": "R002C",
+        "recipe": {
+          "argv": [
+            "node",
+            "tools/qa/run_r002c_native.cjs",
+            "--base",
+            "<baseline tree>",
+            "--cand",
+            "<tree>",
+            "--out",
+            "<fresh dir>",
+            "--engines",
+            "chromium,firefox,webkit",
+            "--playwright",
+            "<playwright package>"
+          ],
+          "protocol": "one JSON line per healthy scene / motion cell / fault cell on stdout and <out>/report.json (R2C-13/R2C-14; docs/state-contracts/R002C.md \u00a75)"
+        }
+      },
+      {
+        "path": "tools/qa/r002c_natural_watch.cjs",
+        "reason": "native browser recipe (real-time 30-minute watch per engine, no injection, stubbed prayer provider); not a headless unit instrument",
+        "owner": "R002C",
+        "recipe": {
+          "argv": [
+            "node",
+            "tools/qa/r002c_natural_watch.cjs",
+            "--root",
+            "<tree>",
+            "--out",
+            "<fresh dir>",
+            "--minutes",
+            "30",
+            "--playwright",
+            "<playwright package>"
+          ],
+          "protocol": "<out>/watch.json per engine: page errors, renderFaults samples, receipt advance (R2C-15)"
+        }
+      },
+      {
+        "path": "tools/qa/r002c_clock_skew.cjs",
+        "reason": "native browser measurement (Playwright Chromium, timeScale stage-entry offsets); not a pass/fail instrument",
+        "owner": "R002C",
+        "recipe": {
+          "argv": [
+            "node",
+            "tools/qa/r002c_clock_skew.cjs",
+            "<playwright package>",
+            "<tree>",
+            "1800"
+          ],
+          "protocol": "one JSON summary line of per-stage entry offsets (docs/state-contracts/R002C.md \u00a73a)"
+        }
+      },
+      {
+        "path": "tools/qa/r002c_healthy_differential.cjs",
+        "reason": "two-tree VM differential: needs a baseline generated index.html from another tree, so it cannot run inside the single-tree population; headless and effect-free when given one",
+        "owner": "R002C",
+        "recipe": {
+          "argv": [
+            "node",
+            "tools/qa/r002c_healthy_differential.cjs",
+            "<baseline index.html>",
+            "<candidate index.html>"
+          ],
+          "protocol": "JSON on stdout {scenes, failures, rows[identical, candidateFaults]}; exit 1 on any difference (R2C-10)"
+        }
+      },
+      {
+        "path": "tools/qa/r003a_pixel_control.cjs",
+        "reason": "native browser recipe (Playwright Chromium/Firefox/WebKit, one served tree with only /index.html swapped, fixture prayer record, in-page weather fixture, every other non-loopback request aborted, forced zone, mocked clock, reduced motion); same-tree pixel control, not a headless unit instrument",
+        "owner": "R003A",
+        "recipe": {
+          "argv": [
+            "node",
+            "tools/qa/r003a_pixel_control.cjs",
+            "--root",
+            "<tree>",
+            "--index-a",
+            "<baseline index.html>",
+            "--index-b",
+            "<candidate index.html>",
+            "--out",
+            "<fresh dir>",
+            "--engine",
+            "chromium|firefox|webkit",
+            "--mode",
+            "pixel|fault|motion|moonprobe",
+            "--dpr",
+            "1|2",
+            "--playwright",
+            "<playwright package>"
+          ],
+          "protocol": "pixel: one JSON line per scene {noise A vs A2, change A2 vs B, pass, optics}; fault: .godray opacity and --ray at 0/2.5/5 s per tree with and without the injected withdrawal fault; motion: cloud-canvas centroid deltas at 10/60 s for A, B, A2, OS-reduced and motion=full; <out>/<mode>-<engine>[-dpr<n>].json (docs/state-contracts/R003A.md R3A-01.8, R3A-02.5, R3A-07.4)"
+        }
+      },
+      {
+        "path": "tools/qa/r002e_fit_discriminator.cjs",
+        "reason": "native browser measurement (Playwright Chromium/Firefox/WebKit, served generated tree, fixture prayer records, every request route-stubbed, mocked clock); stage-1 discriminator for PRA-F-23, not a headless unit instrument",
+        "owner": "R002E",
+        "recipe": {
+          "argv": [
+            "node",
+            "tools/qa/r002e_fit_discriminator.cjs",
+            "--root",
+            "<tree>",
+            "--out",
+            "<fresh dir>",
+            "--engines",
+            "chromium,firefox,webkit",
+            "--playwright",
+            "<playwright package>"
+          ],
+          "protocol": "one JSON line per engine/pair cell and a final summary line {decision: DEFECT ESTABLISHED | NO DEFECT ESTABLISHED | INCOMPLETE}; <out>/report.json and .cn crops; exit 3 when INCOMPLETE (docs/state-contracts/R002E.md \u00a72)"
+        }
+      },
+      {
+        "path": "tools/qa/r002e_smoke_stubbed.cjs",
+        "reason": "native browser recipe (Playwright Chromium/Firefox/WebKit running the unchanged tests/smoke.html with every non-loopback request route-aborted); not a headless unit instrument",
+        "owner": "R002E",
+        "recipe": {
+          "argv": [
+            "node",
+            "tools/qa/r002e_smoke_stubbed.cjs",
+            "<tree>",
+            "<playwright package>"
+          ],
+          "protocol": "one JSON line per engine {status, pass, fail, skip, pageErrors, abortedHosts, rolloverRow} (docs/state-contracts/R002E.md E-05)"
+        }
+      },
+      {
+        "path": "tests/r0039-installer-probes.py",
+        "reason": "hosted-only native Windows recipe (needs a host whose TEMP ancestry the installer admits; runs the exact install.ps1 entry against fixtures with real Read-Host); not a headless unit instrument",
+        "owner": "R0039",
+        "recipe": {
+          "argv": [
+            "python",
+            "tests/r0039-installer-probes.py",
+            "--host-name",
+            "ps51|ps7",
+            "--host-exe",
+            "<host exe>",
+            "--source",
+            "install.ps1",
+            "--preset",
+            "presets/salah-widget.tablissng.json",
+            "--fixture-parent",
+            "<fresh dir>",
+            "--output",
+            "<receipt.json>"
+          ],
+          "protocol": "receipt rows R39-07 / R39-08 verdict MET | FINDING | GAP, exit 0 only when both MET (.github/workflows/r0039-installer-probes.yml; docs/state-contracts/R0039.md section 9)"
+        }
+      },
+      {
+        "path": "tools/qa/run_r002f_native.cjs",
+        "reason": "native browser recipe (Playwright Chromium/Firefox/WebKit, one served generated tree, every non-loopback request route-stubbed: floor-to-15-min Open-Meteo stub, Aladhan fixture, empty RainViewer; mocked Date/timers/rAF/performance.now); not a headless unit instrument",
+        "owner": "R002F",
+        "recipe": {
+          "argv": [
+            "node",
+            "tools/qa/run_r002f_native.cjs",
+            "<playwright package>",
+            "<tree>",
+            "<fresh dir>",
+            "chromium,firefox,webkit"
+          ],
+          "protocol": "one JSON summary line per engine and poll phase {withdrawnAtMs, selectedAgainAtMs, deckBackAtMs, headerBackAtMs, withdrawnFramesShowNothing, identityKept, requestsRelativeToB, pageErrors}; per-run JSON with 4 fps samples and three PNG crops (docs/state-contracts/R002F.md 5.2); exit 0 when every run completed"
+        }
+      },
+      {
+        "path": "tools/qa/run_r002f_native_extra.cjs",
+        "reason": "native browser recipe (Playwright Chromium/Firefox/WebKit, candidate and baseline served trees, every non-loopback request route-stubbed from the recorded Aladhan fixture and a floor-to-15-min Open-Meteo stub; mocked clock, one real-time cell); not a headless unit instrument",
+        "owner": "R002F",
+        "recipe": {
+          "argv": [
+            "node",
+            "tools/qa/run_r002f_native_extra.cjs",
+            "<playwright package>",
+            "<candidate tree>",
+            "<baseline tree>",
+            "<fresh dir>",
+            "chromium,firefox,webkit",
+            "hidden,crops,preview,notimetable,pixeldiff,motion"
+          ],
+          "protocol": "one JSON line per engine and cell (hidden, crops, preview, notimetable, pixeldiff, motion) with PNG hashes; exit 0 when every cell completed (docs/state-contracts/R002F.md 5.2a)"
+        }
+      },
+      {
+        "path": "tests/r002f-renewal-matrix.cjs",
+        "reason": "pre-merge evidence instrument: compares the candidate's built entry with main's built entry read from git (origin/main or R002F_MATRIX_MAIN_REF) over 9 skew/lag values x 45 poll phases x 2 kinds; ~35 min; meaningless after R002F is merged into that ref",
+        "owner": "R002F",
+        "recipe": {
+          "argv": [
+            "node",
+            "--test",
+            "tests/r002f-renewal-matrix.cjs"
+          ],
+          "protocol": "node:test, two tests; each prints a diagnostic table of mean gaps and fails with every counterexample (candidate gap > main gap) listed (docs/state-contracts/R002F.md 1a)"
+        }
+      },
+      {
+        "path": "tools/qa/r0033_remaining_cells.cjs",
+        "reason": "native browser recipes for the remaining R0033 rows (Playwright Chromium/Firefox/WebKit, served generated tree or file entry, fixture prayer and weather, every browser started through tools/qa/r0033_isolation.cjs); measurements and smokes, not a headless unit instrument",
+        "owner": "R0033",
+        "recipe": {
+          "argv": [
+            "node",
+            "tools/qa/r0033_remaining_cells.cjs",
+            "--cell",
+            "<secondload|fileentry|smoke|m5|throttle>",
+            "--root",
+            "<tree>",
+            "--out",
+            "<fresh dir>",
+            "--engine",
+            "<chromium|firefox|webkit>",
+            "--playwright",
+            "<playwright package>"
+          ],
+          "protocol": "one JSON line per cell with its isolation verdict, and <out>/<cell>-<engine>-requests.json (every request and its disposition); exit 0 complete, 1 error, 2 INCOMPLETE, 3 isolation escape, 4 FAIL (measured, accepting observation does not hold; secondload, fileentry, smoke) (docs/state-contracts/R0033.md section 13)"
+        }
+      },
+      {
+        "path": "tools/qa/r0033_m6_lunar_divergence.mjs",
+        "reason": "Node-only research computation for R33-20 (authored refined-sky boundary and copied core, fixed instants, no browser, no network); it prints a record and asserts only its own self-check, so it is not a pass/fail regression instrument",
+        "owner": "R0033",
+        "recipe": {
+          "argv": [
+            "node",
+            "tools/qa/r0033_m6_lunar_divergence.mjs",
+            "--out",
+            "<report.json>"
+          ],
+          "protocol": "the JSON report on stdout and at --out (or, with --instants <utc,...> --lat --lon, the same evaluation at those instants only); exit 1 when the local preview assembly is not byte-identical to renderNativeBackgroundPreview (docs/state-contracts/R0033.md section 14)"
+        }
+      },
+      {
+        "path": "tools/qa/r0033_r0007_ashen.cjs",
+        "reason": "native browser recipe for the controlled re-capture of the accepted R0007 warm-ashen case at an astronomically consistent instant (owner decision 2026-11-22; Playwright Chromium/Firefox, served generated tree, fixture prayer, weather and radar offline, every browser started through tools/qa/r0033_isolation.cjs); evidence capture, not a headless unit instrument",
+        "owner": "R0033",
+        "recipe": {
+          "argv": [
+            "node",
+            "tools/qa/r0033_r0007_ashen.cjs",
+            "--root",
+            "<tree>",
+            "--out",
+            "<fresh dir>",
+            "--engine",
+            "<chromium|firefox>",
+            "--playwright",
+            "<playwright package>"
+          ],
+          "protocol": "record.json, card and Moon crops at 1 s and 15 s, requests.json, one JSON line on stdout; exit 0 every check holds, 1 error, 2 INCOMPLETE, 3 isolation escape, 4 FAIL (docs/state-contracts/R0033.md section 14.5)"
+        }
+      },
+      {
+        "path": "tools/qa/r0033_worker_throttle.cjs",
+        "reason": "native browser recipe for row R33-09 (Playwright Chromium on Windows, every browser started through tools/qa/r0033_isolation.cjs, synthetic fixtures): calibrates CPU-slowdown methods with a fixed worker benchmark and measures the Moon refinement under a Windows Job Object CPU hard cap on the renderer processes (helper tools/qa/r0033_jobcap.ps1); a measurement, not a headless unit instrument",
+        "owner": "R0033",
+        "recipe": {
+          "argv": [
+            "node",
+            "tools/qa/r0033_worker_throttle.cjs",
+            "--mode",
+            "<calibrate|refine|refine-throughput>",
+            "--method",
+            "<none|cdp-page|cdp-worker|jobcap|affinity>",
+            "--rate",
+            "<4|6>",
+            "--dpr",
+            "<1|3>",
+            "--root",
+            "<tree>",
+            "--out",
+            "<fresh dir>",
+            "--playwright",
+            "<playwright package>"
+          ],
+          "protocol": "one JSON line on stdout with the isolation verdict, <out>/<tag>-requests.json; exit 0 complete, 1 error, 2 INCOMPLETE (calibration outside its tolerance, or no measurement), 3 isolation escape (docs/state-contracts/R0033.md section 13.3)"
+        }
+      },
+      {
+        "path": "tools/qa/r0033_closure_cells.cjs",
+        "reason": "native browser recipe for the R0033 closure audit (rows R33-17, R33-11, R33-15; Playwright Chromium/Firefox/WebKit, served generated trees, fixture prayer and weather, faults injected from the harness, every browser started through tools/qa/r0033_isolation.cjs); measurements and pixel comparisons, not a headless unit instrument",
+        "owner": "R0033",
+        "recipe": {
+          "argv": [
+            "node",
+            "tools/qa/r0033_closure_cells.cjs",
+            "--cell",
+            "<neutrality|twotier|cloudlight>",
+            "--root",
+            "<tree> (neutrality: --before <tree> --after <tree>)",
+            "--out",
+            "<fresh dir>",
+            "--engine",
+            "<chromium|firefox|webkit>",
+            "--playwright",
+            "<playwright package>"
+          ],
+          "protocol": "one JSON line on stdout and <out>/result.json with the isolation verdict, card and Moon-slot PNGs, <out>/<cell>-<engine>-requests.json; exit 0 complete, 1 error, 2 INCOMPLETE, 3 isolation escape, 4 FAIL (docs/state-contracts/R0033.md section 15.5)"
+        }
+      }
+    ],
+    "modules": 34
+  },
+  "ledger": {
+    "file": "tests/expected-failures.json",
+    "sha256": "6e952b6b73be6589a8e8433b82420a67666ec11abd4dd159292894a68b34d968",
+    "active": 5,
+    "retired": [
+      "R28-R10"
+    ],
+    "capabilities": {
+      "symlink-unavailable": false
+    },
+    "declared": [
+      "R28-L01",
+      "R28-L02",
+      "R28-L03",
+      "R28-L04"
+    ]
+  },
+  "setupErrors": [],
+  "scope": "Only explicitly selected source-contract commands. Counts are descriptive; exclusions are not passes. No native pixels, live provider, platform, performance or delivery certification.",
+  "sourceUnchanged": true,
+  "verdict": "PASS_WITH_DECLARED_FAILURES (4)"
+}

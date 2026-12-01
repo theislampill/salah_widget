@@ -8,6 +8,9 @@ window.SalahNativeSkyHost=Object.freeze({
   _cp9SiteElevation=Object.freeze({heightM,generation,lat:latitude,lon:longitude});return true;
  },
  lunarSurface(){return window.SalahMoonRuntime?.surface()??null;},
+ // The native geometry writer owns this action. Capture and diagnostic reads
+ // remain pure; request/restoration entrypoints prepare before they sample.
+ prepareMoonTarget(){preparePaintedMoonTarget();},
  // Capture is a consumer; final-publication currentness is a pure read.
  reconcileClouds(){return reconcileCloudPublication();},
  cloudsCurrent(receipt){return cloudPublicationCurrent(receipt);},
@@ -39,8 +42,8 @@ window.SalahNativeSkyHost=Object.freeze({
   // R0022: consume the painted geometry, never forecast the next SVG target.
   // Currentness reads still avoid layout and do not mutate the registration.
   // No publication history enters the factor: the slot is geometry only.
-  const utcMs=simNow(),headVisible=!card?.classList.contains('real-sky-composed')&&!card?.classList.contains('real-sky-preview-ready');
-  const slot=(typeof DEBUGMOONAUREOLE!=="undefined"&&DEBUGMOONAUREOLE)||typeof readPaintedMoonSlot!=="function"?null:readPaintedMoonSlot(utcMs,identity,headVisible);
+  const utcMs=simNow();
+  const slot=(typeof DEBUGMOONAUREOLE!=="undefined"&&DEBUGMOONAUREOLE)||typeof readPaintedMoonSlot!=="function"?null:readPaintedMoonSlot(utcMs,identity);
   return {utcMs,lat,lon,heightM:elevation?.heightM??0,elevationSource:elevation?'native response elevation bound to this target generation':'default zero; no bound eligible weather height',elevationOwner:elevation?{...elevation}:null,generation:_runtimeGeneration,sceneIdentity:identity,
    // R002D D.3: the refined identity's zone is the configured effective hint (_cacheTz), equal to the
    // first-paint snapshot's; adopting the provider zone is no refined-sky input. Isolated hook fixtures
@@ -53,7 +56,7 @@ window.SalahNativeSkyHost=Object.freeze({
    // texture. surface() does both; after sky DOM writes that forced layout
    // consumed the remaining fast-clock publication budget. Read the real
    // lunar owner only for the full presentation/diagnostic snapshot.
-   moonSlot:slot,
+   moonSlot:slot,moonTargetEpoch:typeof readPaintedMoonTargetEpoch==='function'?readPaintedMoonTargetEpoch():0,
    prayerReady:!!today,moonReady:includePresentation?!!window.SalahMoonRuntime?.surface():null,pbrFailed:_pbrFailed};
  },
  // Preview has its own accepted-input/expiry check on every animation frame.

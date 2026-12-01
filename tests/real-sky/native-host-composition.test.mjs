@@ -7,6 +7,7 @@ import {encodeNativeDisplay,encodeNativeDisplayInto,sameNativeCloudAlpha} from '
 import {nativeForeground,nativeCalendarRegion,nativeForegroundRows,sameNativePresentation,nativeSolarTransmission,NativeSolarMaskPublication} from '../../real-sky/native-composition.mjs';
 import {NativeSkyLifecycle} from '../../real-sky/native-lifecycle.mjs';
 import {nativeMoonPublicationCurrent} from '../../real-sky/native-contract.mjs';
+import {NativeScintillationLayer,NativeScintillationDriver} from '../../real-sky/native-scintillation.mjs';
 
 // Execute the authored host's actual composition body, with real pixel operators.
 // Only browser capture and framebuffer transport are replaced by owned arrays.
@@ -17,11 +18,11 @@ test('new worker acceptance cannot extend the original displayed job while its r
  const animate=source.split('\n').find(line=>line.startsWith(' function animate('));
  const state={utcMs:31000,paused:false,reducedMotion:false},clears=[];
  const s={disposed:false,frame:{},job:{utcMs:28000},paintedJob:{utcMs:0},lastCompose:0,solarPublication:{pending:{}},snapshot:()=>state,
-  lifecycle:{current:(job,current)=>Math.abs(current.utcMs-job.utcMs)<=30000},clear(reason){clears.push(reason);s.frame=null;},failure(e){throw e;},requestAnimationFrame:()=>1};
+  lifecycle:{current:(job,current)=>Math.abs(current.utcMs-job.utcMs)<=30000,retract(){}},clear(reason){clears.push(reason);s.frame=null;},failure(e){throw e;},requestAnimationFrame:()=>1};
  vm.createContext(s);vm.runInContext(compose+'\n'+animate+'\nanimate(31000)',s);
  assert.equal(clears.length,1,'the 31000 ms displayed job must be withdrawn despite a 3000 ms accepted successor');
 });
-function fixture(rows,{invalidAt=null,expire=false,maskError=false,deferMask=false,publication=null,detail=null,aureole=null}={}){
+function fixture(rows,{invalidAt=null,expire=false,maskError=false,deferMask=false,publication=null,detail=null,aureole=null,compositionSource=compose,initialize=true}={}){
  const width=325,height=530,n=width*height*3,sky=new Float64Array(n),stars=new Float64Array(n),diffuse=new Float64Array(n),linear=new Float64Array(n);
  for(let i=0;i<n;i++){sky[i]=.0001+(i%103)/10000;stars[i]=i%79===0?.02:0;diffuse[i]=(i%7)/100000;linear[i]=sky[i]+stars[i]+diffuse[i];}
  const raster={width,height,linear,skyBackgroundLinear:sky,stellarLinear:stars,diffusePhysicalLinear:diffuse,effectiveExposure:24,moonAureole:aureole};
@@ -36,7 +37,7 @@ function fixture(rows,{invalidAt=null,expire=false,maskError=false,deferMask=fal
  if(invalidAt===null){expected.set(encodeNativeFrame(linear,24));expected.set(encodeNativeFrame(joined.linear,24));}
  const pixels=new Uint8ClampedArray(expected.length).fill(29),retracts=[],draws=[],encoded=[],destinations=[],errors=[],maskCalls=[],pendingMasks=[],classes=new Set();let checks=0;
  const s={frame:{raster},disposed:false,job:{observer:{utcMs:aureole?.utcMs??1},native:{identity:'accepted'}},pendingJob:null,paintedFrame:null,paintedJob:null,previousPresentation:null,repaintFull:false,scintillationDriver:null,previousSolarMask:null,previousMoonBottom:0,lastCompose:0,
-  snapshot:()=>({}),lifecycle:{current:()=>!expire||++checks===1,retract:(job,immediate=false)=>retracts.push({job,immediate})},clear:reason=>errors.push(reason),failure:e=>errors.push(String(e)),performance:{now:()=>1},window:{SalahNativeSkyHost:{reconcileClouds(){},cloudsCurrent:()=>true},...(detail?{SalahMoonDetail:detail}:{})},
+  snapshot:()=>({moonTargetEpoch:0}),lifecycle:{current:()=>!expire||++checks===1,retract:(job,immediate=false)=>retracts.push({job,immediate}),commit:()=>true},clear:reason=>errors.push(reason),failure:e=>errors.push(String(e)),performance:{now:()=>1},window:{SalahNativeSkyHost:{reconcileClouds(){},cloudsCurrent:()=>true},...(detail?{SalahMoonDetail:detail}:{})},
   foreground:{bottom:()=>rows-2,capture:()=>({...capture,cloudRGBA:cloudRGBA.slice(),moonRGBA:moonRGBA.slice()}),prepareSolarMask(rgba,count){maskCalls.push({rgba:rgba.slice(),rows:count,bytes:nativeSolarTransmission(rgba)});if(maskError)throw Error('invalid solar mask');return publication?'url("data:image/png;base64,mask-'+maskCalls.length+'")':'mask-'+maskCalls.length;}},calendarGeometry:()=>({key:'geometry',mask:()=>mask}),
   nativeForeground,nativeCalendarRegion,nativeForegroundRows,sameNativePresentation,sameNativeCloudAlpha,nativeMoonPublicationCurrent,
   solarPublication:publication??{pending:null,publish(mask,commit,onError,context){const complete=()=>{try{return commit(mask,context);}catch(e){return onError(e,context);}};if(deferMask){this.pending=complete;pendingMasks.push(complete);}else complete();},cancel(){this.pending=null;}},
@@ -45,7 +46,7 @@ function fixture(rows,{invalidAt=null,expire=false,maskError=false,deferMask=fal
   ImageData:class{constructor(data,w,h){assert.equal(data.length,w*h*4);this.data=data;this.width=w;this.height=h;}},Uint8ClampedArray,
   ctx:{putImageData(image,x,y){draws.push([image.width,image.height,x,y]);pixels.set(image.data,y*width*4);}},
   card:{style:{setProperty(){}},classList:{add(x){classes.add(x);},remove(x){classes.delete(x);},contains:x=>classes.has(x)}},canvas:{style:{}},status:{last:{},presentationDraws:0,presentationSkips:0}};
- vm.createContext(s);vm.runInContext(compose+'\ncompose();',s);
+ vm.createContext(s);vm.runInContext(compositionSource+(initialize?'\ncompose();':''),s);
  return {s,retracts,classes,pixels,expected,encoded,destinations,draws,errors,capture,maskCalls,finishMask(){s.solarPublication.pending=null;return pendingMasks.shift()();},rerun(){vm.runInContext('compose();',s);}};
 }
 for(const failure of ['mask decode','detail throw'])test('committed aureole stays with original refined pixels during '+failure,()=>{
@@ -71,18 +72,18 @@ for(const failure of ['mask decode','detail throw'])test('committed aureole stay
  assert.equal(s.status.displayed.utcMs,20000);
  assert.equal(s.status.displayed.moonAureole,aureoleB);
 });
-test('mask decode cannot commit a slotless job once a painted slot exists; the rejection requests again',()=>{
+test('mask decode cannot commit a superseded Moon target epoch; the rejection requests again',()=>{
  const h=fixture(183,{deferMask:true,aureole:aureoleA}),{s}=h;
  h.finishMask();
  const oldFrame=s.paintedFrame,oldJob=s.paintedJob,oldPixels=h.pixels.slice();
- let slot=null;
- s.snapshot=()=>({moonSlot:slot});
+ let slot=null,moonTargetEpoch=0;
+ s.snapshot=()=>({moonSlot:slot,moonTargetEpoch});
  s.frame={raster:{...s.frame.raster,moonAureole:aureoleB}};
  s.job={observer:{utcMs:20000},native:{identity:'accepted'}};
  const slotless=s.job;
  h.capture.cloudRGBA[3]++;
  h.rerun();
- slot={x:268.1,y:55.1};
+ slot={x:268.1,y:55.1};moonTargetEpoch++;
  h.finishMask();
  assert.equal(h.draws.length,1);
  assert.deepEqual(h.pixels,oldPixels);
@@ -247,4 +248,137 @@ for(const terminal of ['clear','dispose'])test('real refined publication retains
  assert.deepEqual(h.errors,[]);
  // These assertions cover direct owner roots. They do not certify native
  // decoder/Promise/GC lifetime or the browser's whole heap.
+});
+
+// Bind the actual scheduler/queue to the actual host functions. Only worker
+// transport, browser capture, framebuffer and Image.decode are controlled. The
+// existing synthetic raster makes this a publication test, not a sky oracle.
+function lifecycleFixture({compositionSource=compose,slot=null,timeScale=0}={}){
+ const images=[];
+ class Image{constructor(){images.push(this);}decode(){return new Promise((resolve,reject)=>Object.assign(this,{resolve,reject}));}}
+ const publication=new NativeSolarMaskPublication(()=>new Image());
+ const h=fixture(183,{publication,compositionSource,initialize:false}),s=h.s,raster=s.frame.raster;
+ let state={utcMs:10000,lat:28.54,lon:-81.38,heightM:0,generation:1,sceneIdentity:'A',tz:'UTC',timeScale,units:'c',weather:null,lp:0,reducedMotion:false,paused:false,camera:{azDeg:180,altDeg:45,fovYDeg:90,rollDeg:0},moonTargetEpoch:0,moonSlot:slot},now=0;
+ const capture=()=>state,jobs=[],turns=async()=>{for(let i=0;i<8;i++)await Promise.resolve();};
+ Object.assign(s,{frame:null,job:null,physical:true,publish(){},snapshot:capture,host:{capture},status:{status:'loading',renders:0,rejections:0,presentationDraws:0,presentationSkips:0,presentationRejections:0,errors:[],last:null}});
+ s.window.SalahNativeSkyHost.capture=capture;s.performance.now=()=>now;
+ s.card.style.removeProperty=()=>{};s.ctx.clearRect=()=>h.pixels.fill(0);s.canvas.width=325;s.canvas.height=530;
+ const accepted=source.slice(source.indexOf(' function accept('),source.indexOf('\n function failure('));
+ const failed=source.slice(source.indexOf(' function failure('),source.indexOf('\n client=new ReferenceRenderClient'));
+ const cleared=source.slice(source.indexOf(' function clear('),source.indexOf(' // Identity/age fences'));
+ vm.runInContext(accepted+'\n'+failed+'\n'+cleared,s);
+ const lifecycle=new NativeSkyLifecycle({capture,now:()=>now,execute:job=>new Promise((resolve,reject)=>jobs.push({job,resolve,reject})),onResult:(result,id,job)=>s.accept(result,id,job),onError:error=>s.failure(error),onInvalidate:reason=>s.clear(reason)});
+ s.lifecycle=lifecycle;
+ const request=async(force=false)=>{const count=jobs.length,promise=lifecycle.request(force);await turns();return {promise,work:jobs.length>count?jobs.at(-1):null};};
+ const complete=async ticket=>{assert(ticket.work,'the scheduler must have submitted a worker job');const job=ticket.work.job;ticket.work.resolve({status:'ready',utcMs:job.observer.utcMs,native:job.native,raster:{...raster,moonAureole:{factor:job.native.moonTargetEpoch??0,utcMs:job.observer.utcMs}}});await ticket.promise;await turns();};
+ const decode=async()=>{const image=publication.pending?.image;if(image){image.resolve();await turns();}return !!image;};
+ return {h,s,jobs,lifecycle,publication,images,request,complete,decode,turns,get state(){return state;},set:patch=>{state={...state,...patch};},set now(value){now=value;},get now(){return now;},async finish(ticket){await complete(ticket);await decode();},dispose(){lifecycle.hooks.onInvalidate=()=>{};lifecycle.dispose();publication.dispose();}};
+}
+
+for(const slot of [null,{x:268.1,y:55.1,registration:{x:268.1,y:55.1}}])test('a displayed old Moon epoch retains pixels without reuse, then retries at frozen UTC: '+(slot?'slotted':'slotless'),async()=>{
+ const r=lifecycleFixture({slot});
+ try{
+  await r.finish(await r.request());
+  const original=r.h.pixels.slice(),painted=r.s.paintedJob,draws=r.h.draws.length;let details=0;
+  r.s.window.SalahMoonDetail={clear(){},compose(){details++;}};
+  r.set({moonTargetEpoch:1,moonSlot:{x:266.5,y:57.7,registration:{x:266.5,y:57.7}}});
+  r.h.capture.moonRGBA[0]++;r.h.rerun();
+  assert.equal(r.h.draws.length,draws,'changed foreground cannot republish old-epoch sky');
+  assert.equal(details,0,'old-epoch sky cannot be joined into a newly composed detail');
+  assert.deepEqual(r.h.pixels,original);assert.equal(r.s.paintedJob,painted);
+  const next=await r.request();assert(next.work,'ordinary frozen-UTC request must replace the obsolete epoch');
+  await r.finish(next);assert.equal(r.jobs.length,2);assert.equal(r.s.paintedJob.native.moonTargetEpoch,1);
+  assert.equal((await r.lifecycle.request()).status,'unchanged');
+ }finally{r.dispose();}
+});
+
+test('a superseded epoch awaiting mask decode never publishes and leaves its original pixels intact',async()=>{
+ const r=lifecycleFixture({slot:{x:269.5,y:57.7}});
+ try{
+  await r.finish(await r.request());const original=r.h.pixels.slice(),painted=r.s.paintedJob,draws=r.h.draws.length;
+  r.h.capture.cloudRGBA[3]++;const next=await r.request(true);await r.complete(next);assert(r.publication.pending);
+  r.set({moonTargetEpoch:1,moonSlot:{x:266.5,y:57.7}});await r.decode();
+  assert.equal(r.h.draws.length,draws);assert.deepEqual(r.h.pixels,original);assert.equal(r.s.paintedJob,painted);
+  assert.equal(r.lifecycle.displayed,null,'the rejected replacement cannot block a frozen retry');
+  const retry=await r.request();await r.finish(retry);assert.equal(r.s.paintedJob.native.moonTargetEpoch,1);
+ }finally{r.dispose();}
+});
+
+for(const skip of [false,true])test('the Moon epoch is rechecked after fallible detail composition: '+(skip?'unchanged foreground':'full publication'),async()=>{
+ const r=lifecycleFixture({slot:{x:269.5,y:57.7}});
+ try{
+  await r.finish(await r.request());const original=r.h.pixels.slice(),painted=r.s.paintedJob,draws=r.h.draws.length;
+  r.s.window.SalahMoonDetail={clear(){},compose(){r.set({moonTargetEpoch:1,moonSlot:{x:266.5,y:57.7}});}};
+  if(skip)r.h.rerun();else{r.h.capture.cloudRGBA[3]++;const next=await r.request(true);await r.complete(next);await r.decode();}
+  assert.equal(r.h.draws.length,draws,'a detail-side target change must fence the final background write');
+  assert.deepEqual(r.h.pixels,original);assert.equal(r.s.paintedJob,painted);assert.equal(r.lifecycle.displayed,null);
+  r.s.window.SalahMoonDetail=null;await r.finish(await r.request());assert.equal(r.s.paintedJob.native.moonTargetEpoch,1);
+ }finally{r.dispose();}
+});
+
+async function ordinaryCompositionRejection(compositionSource=compose){
+ const r=lifecycleFixture({compositionSource});
+ try{
+  r.s.window.SalahMoonDetail={clear(){},compose(){throw Error('ordinary detail failure');}};
+  await r.finish(await r.request());assert.equal(r.h.draws.length,0);
+  assert.equal(r.lifecycle.displayed,null,'failed composition must retract the scheduling memo');
+  assert.equal((await r.lifecycle.request()).status,'throttled','external faults keep the ordinary request throttle');
+  r.now=4000;r.s.window.SalahMoonDetail=null;await r.finish(await r.request());
+  assert.equal(r.jobs.length,2);assert.equal(r.h.draws.length,1);assert.equal((await r.lifecycle.request()).status,'unchanged');
+ }finally{r.dispose();}
+}
+test('ordinary composition failure retracts the real lifecycle and retries at frozen UTC',()=>ordinaryCompositionRejection());
+test('deleting ordinary compositionFailed retraction is killed by real lifecycle retry behavior',async()=>{
+ const mutant=compose.replace('lifecycle.retract(acceptedJob);','');assert.notEqual(mutant,compose,'mutation anchor must exist');
+ await assert.rejects(ordinaryCompositionRejection(mutant),{code:'ERR_ASSERTION'});
+});
+
+test('successful same-frame recovery restores the real lifecycle memo without another worker',async()=>{
+ const r=lifecycleFixture();
+ try{
+  await r.finish(await r.request());const painted=r.s.paintedJob,original=r.h.pixels.slice();
+  r.s.window.SalahMoonDetail={clear(){},compose(){throw Error('same-frame detail failure');}};r.h.rerun();
+  assert.equal(r.lifecycle.displayed,null);assert.deepEqual(r.h.pixels,original);
+  r.s.window.SalahMoonDetail=null;r.h.rerun();
+  assert.equal(r.lifecycle.displayed,painted,'successful same-frame composition restores scheduling authority');
+  assert.equal((await r.lifecycle.request()).status,'unchanged');assert.equal(r.jobs.length,1);
+ }finally{r.dispose();}
+});
+
+for(const reason of ['age','scene','pause'])test('retained obsolete-epoch pixels still obey their original '+reason+' fence',async()=>{
+ const r=lifecycleFixture({timeScale:reason==='age'?1:0});
+ try{
+  await r.finish(await r.request());const original=r.h.pixels.slice();
+  r.set({moonTargetEpoch:1});r.h.rerun();assert.deepEqual(r.h.pixels,original);
+  let pendingImage=null;
+  if(reason==='age'){
+   r.now=4000;r.set({utcMs:14000});r.h.capture.cloudRGBA[3]++;
+   await r.complete(await r.request());pendingImage=r.publication.pending.image;
+   assert.equal(r.s.paintedJob.observer.utcMs,10000);assert.equal(r.s.job.observer.utcMs,14000);
+   for(let t=4500;t<=31000;t+=500){r.now=t;r.set({utcMs:10000+t});r.lifecycle.observe();}
+   assert.deepEqual(r.h.pixels,original,'a 27-second candidate must not renew the 31-second displayed owner');
+  }else r.set(reason==='scene'?{sceneIdentity:'B',generation:2}:{paused:true});
+  r.h.rerun();assert.equal(r.s.paintedJob,null);assert.equal(r.s.status.displayed,null);assert(r.h.pixels.every(v=>v===0));
+  if(pendingImage){const draws=r.h.draws.length;pendingImage.resolve();await r.turns();assert.equal(r.h.draws.length,draws,'late decode cannot restore withdrawn pixels');}
+ }finally{r.dispose();}
+});
+
+test('both host scintillation guards withdraw obsolete epoch plans without repainting retained pixels',async()=>{
+ const r=lifecycleFixture();
+ try{
+  await r.finish(await r.request());const original=r.h.pixels.slice(),draws=r.h.draws.length;
+  const previewSource=fs.readFileSync(new URL('../../real-sky/native-preview-host.mjs',import.meta.url),'utf8');
+  for(const [owner,text] of [['refined',source],['preview',previewSource]]){
+   r.set({moonTargetEpoch:0});
+   const value={job:r.s.paintedJob},context={...r.s,nativeMoonPublicationCurrent,shownPreview:{value},value,host:{capture:()=>r.state},card:owner==='refined'?r.s.card:{classList:{contains:()=>false}}};
+   const displayed=text.split('\n').find(line=>line.startsWith('  displayed(){'));
+   const guard=vm.runInNewContext('({'+displayed+'})',context);
+   assert.equal(guard.displayed(),null,'a matching epoch permits the existing modulation plan');
+   const layer=new NativeScintillationLayer(owner,{now:()=>0});layer.prepare({});
+   const driver=new NativeScintillationDriver(layer,{displayed:()=>guard.displayed(),context:()=>null,repaint(){throw Error('retained pixels must not repaint');},report(){}});
+   r.set({moonTargetEpoch:1});driver.tick({...r.state,timeScale:1},0);
+   assert.equal(layer.context,null,'obsolete-epoch modulation context must be withdrawn');
+   assert.equal(layer.state.active,false);assert.deepEqual(r.h.pixels,original);assert.equal(r.h.draws.length,draws);
+  }
+ }finally{r.dispose();}
 });

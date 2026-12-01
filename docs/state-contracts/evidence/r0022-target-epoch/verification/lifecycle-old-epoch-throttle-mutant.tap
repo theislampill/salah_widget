@@ -1,0 +1,32 @@
+TAP version 13
+# Subtest: late old-epoch rejection cannot release the replacement fault throttle at frozen UTC
+not ok 1 - late old-epoch rejection cannot release the replacement fault throttle at frozen UTC
+  ---
+  duration_ms: 4.309992
+  type: 'test'
+  location: '/tmp/r22-lifecycle-mutant-yy_42oo0/tests/real-sky/native-lifecycle.test.mjs:85:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    an old target cannot lift the current failed publication throttle
+    
+    3 !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 3
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/r22-lifecycle-mutant-yy_42oo0/tests/real-sky/native-lifecycle.test.mjs:91:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 113.882604

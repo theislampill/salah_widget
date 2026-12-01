@@ -235,8 +235,8 @@ async function main(){
     assert.equal(legacySource.split('src="moon/moon-host.js"').length-1,1,"legacy host is absent or ambiguous");
     // R0035 candidate rebind (issue 102): same retained legacy Moon structural transform, new native parent (R0040 value 54b661f2; corrections rebind e73e66bd, 3f19df1d, a1a7d9e4).
     // R002F-A2 S1 rebind (issue 96): structural fixture derived from this generated entry.
-    // R0022 compact-aureole candidate rebind (issue 34): same transform over the memoryless-factor and receipt-renewal repair.
-    assert.equal(sourceProfiles.legacyMoon.sourceSha256,'b30649a5cf550c5d6aa53a385fe3eee4e45db673ac692a61ad8904433b487470','retained structural input must be explicitly rebound on source change');
+    // R0022 compact-aureole candidate rebind (issue 34): same transform over the target-epoch producer/publication repair.
+    assert.equal(sourceProfiles.legacyMoon.sourceSha256,'a4c02e44f6ca17f028191dbc44cbad069fa6c129ff9b283ee2191eba872f7971','retained structural input must be explicitly rebound on source change');
     const h=await setup('healthy',{source:legacySource});assert.match(h.report.error,/Controlled parser stop/);
     assert.equal(h.report.storageIsolated,true);assert.equal(h.realStorageCalls,0);
     assert.equal(h.report.sourceSha256,sourceProfiles.legacyMoon.sourceSha256);

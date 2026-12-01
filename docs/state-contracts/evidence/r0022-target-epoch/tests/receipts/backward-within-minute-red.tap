@@ -1,0 +1,48 @@
+TAP version 13
+# Subtest: R22-E16 backward accepted UTC within the held geometry minute establishes a new target epoch (no timetable)
+not ok 1 - R22-E16 backward accepted UTC within the held geometry minute establishes a new target epoch (no timetable)
+  ---
+  duration_ms: 127.412043
+  type: 'test'
+  location: '/workspace/scratch/f664c12c05f2/r0022-epoch/tests/r0022-target-epoch.test.cjs:209:37'
+  failureType: 'testCodeFailure'
+  error: 'a backward producer observation resets even when UTC stays after the last geometry write'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/f664c12c05f2/r0022-epoch/tests/r0022-target-epoch.test.cjs:217:2)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: R22-E16 backward accepted UTC within the held geometry minute establishes a new target epoch (timetable)
+not ok 2 - R22-E16 backward accepted UTC within the held geometry minute establishes a new target epoch (timetable)
+  ---
+  duration_ms: 129.537576
+  type: 'test'
+  location: '/workspace/scratch/f664c12c05f2/r0022-epoch/tests/r0022-target-epoch.test.cjs:209:37'
+  failureType: 'testCodeFailure'
+  error: 'a backward producer observation resets even when UTC stays after the last geometry write'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/f664c12c05f2/r0022-epoch/tests/r0022-target-epoch.test.cjs:217:2)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 0
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 382.490495

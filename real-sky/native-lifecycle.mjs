@@ -1,4 +1,4 @@
-import {nativeIdentity,nativeJob,nativeResultCurrent} from './native-contract.mjs';
+import {nativeIdentity,nativeJob,nativeResultCurrent,nativeMoonPublicationCurrent} from './native-contract.mjs';
 import {LatestRenderQueue} from './core/src/latest-render-queue.mjs';
 
 // R0034 churn record: names of the nativeIdentity elements, used only to say which
@@ -26,11 +26,11 @@ export class NativeSkyLifecycle {
   },{
    onResult:(result,id,job)=>{
     const state=this.capture();
-    if(!this.current(job,state)){
+    if(!this.current(job,state)||!nativeMoonPublicationCurrent(job,state)){
      this.counts.rejected++;
      // Only the still-owned request may report a throughput limitation. A late
      // result from another target/epoch never overwrites successor diagnostics.
-     if(!this.disposed&&!state.paused&&job.native.lifecycleEpoch===this.epoch&&job.native.identity===nativeIdentity(state)&&Math.abs(state.timeScale)>1&&Math.abs(state.utcMs-job.observer.utcMs)>30000){
+     if(!this.disposed&&!state.paused&&job.native.lifecycleEpoch===this.epoch&&nativeMoonPublicationCurrent(job,state)&&job.native.identity===nativeIdentity(state)&&Math.abs(state.timeScale)>1&&Math.abs(state.utcMs-job.observer.utcMs)>30000){
       this.setAvailability({status:'unavailable',reason:'rate-throughput',rate:state.timeScale,wallBudgetMs:30000/Math.abs(state.timeScale),executionMs:this.durations.get(job)});
      }else this.dropped(job,'rejected');
      return;
@@ -38,9 +38,15 @@ export class NativeSkyLifecycle {
     if(result.status!=='ready'||!result.raster)throw new Error(result.error??'Native real sky unavailable');
     this.churn={sceneIdentity:null,drops:0,inputs:[]};
     this.setAvailability({status:'available',reason:'current-frame',rate:state.timeScale??1,executionMs:this.durations.get(job)});
-    this.displayed=job;this.hooks.onResult(result,id,job);this.counts.accepted++;
+    this.displayed=job;
+    try{this.hooks.onResult(result,id,job);this.counts.accepted++;}
+    catch(error){this.retract(job);throw error;}
    },
-   onError:(error,id)=>{if(this.current(this.latest))this.hooks.onError(error,id);else this.counts.rejected++;}
+   onError:(error,id)=>{
+    let state;try{state=this.capture();}catch{}
+    if(state&&this.current(this.latest,state)&&nativeMoonPublicationCurrent(this.latest,state))this.hooks.onError(error,id);
+    else this.counts.rejected++;
+   }
   });
  }
  get state(){return {...this.counts,epoch:this.epoch,disposed:this.disposed,pending:!!this.pending,paused:!!this.observed?.paused,availability:{...this.availability},churn:{drops:this.churn.drops,inputs:[...this.churn.inputs]}};}
@@ -66,7 +72,14 @@ export class NativeSkyLifecycle {
   if(this.disposed||!job)return;
   if(this.displayed===job)this.displayed=null;
   // The queue hands results a copy of the submitted job: match epoch, identity, UTC.
-  if(immediate&&this.latest&&job.native?.lifecycleEpoch===this.latest.native.lifecycleEpoch&&job.native?.identity===this.latest.native.identity&&job.observer?.utcMs===this.latest.observer.utcMs)this.lastSubmit=-Infinity;
+  if(immediate&&this.latest&&job.native?.lifecycleEpoch===this.latest.native.lifecycleEpoch&&job.native?.identity===this.latest.native.identity&&job.native?.moonTargetEpoch===this.latest.native.moonTargetEpoch&&job.observer?.utcMs===this.latest.observer.utcMs)this.lastSubmit=-Infinity;
+ }
+ // Numerical acceptance is tentative until the host's complete publication.
+ // A successful same-frame recomposition restores this scheduling memo too;
+ // old-epoch pixels remain retainable but cannot restore reuse authority.
+ commit(job,state=this.capture()){
+  if(!this.current(job,state)||!nativeMoonPublicationCurrent(job,state))return false;
+  this.displayed=job;return true;
  }
  invalidate(reason='native invalidation',{sameScene=false}={}) {
   if(this.disposed)return;
@@ -116,10 +129,10 @@ export class NativeSkyLifecycle {
   try{state=this.observe();}catch(error){this.invalidate('host capture failed');this.hooks.onError(error);return Promise.resolve({status:'invalid'});}
   if(!state){this.hooks.onError(new Error('Invalid accepted native input'));return Promise.resolve({status:'invalid'});}
   if(state.paused)return Promise.resolve({status:'paused'});
-  const changed=!this.latest||this.latest.native.lifecycleEpoch!==this.epoch;
+  const changed=!this.latest||this.latest.native.lifecycleEpoch!==this.epoch||!nativeMoonPublicationCurrent(this.latest,state);
   if(!changed&&this.pending?.observer.utcMs===state.utcMs)return Promise.resolve({status:'pending'});
   if(!force&&!changed&&this.pending)return Promise.resolve({status:'pending'});
-  if(!force&&!changed&&this.displayed?.observer.utcMs===state.utcMs)return Promise.resolve({status:'unchanged'});
+  if(!force&&!changed&&this.displayed?.observer.utcMs===state.utcMs&&nativeMoonPublicationCurrent(this.displayed,state))return Promise.resolve({status:'unchanged'});
   const interval=Math.min(this.intervalMs,15000/Math.max(1,Math.abs(state.timeScale??1)));
   if(!force&&!changed&&this.now()-this.lastSubmit<interval)return Promise.resolve({status:'throttled'});
   const job=nativeJob(state,this.physical);job.native.lifecycleEpoch=this.epoch;

@@ -196,6 +196,8 @@ function loadLifecycle(r, block = lifecycle, {autoTimings=true} = {}) {
   r.prayerTransport.onRequest=request=>calls.requests.push(request.day);
   const pending=new Map(), tasks=[]; let rafId=0;
   Object.assign(r.context, {QA:false, MOTIONFULL:false, DEBUGMOTION:false,
+    // Page lifecycle transport is exercised by the complete native owner tests.
+    addEventListener(){},removeEventListener(){},
     _needsDetect:false, _cfgMode:'hardcoded',
     _loopStarted:false, lastDate:null, _prayerStale:false, _rolloverBusy:false,
     _rolloverNextTry:0, _ROLLOVER_RETRY_MS:60000,

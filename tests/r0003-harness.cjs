@@ -59,6 +59,8 @@ function harness(options={}){
     return n;
   };
   const sandbox={URLSearchParams,Intl,Date:ClockDate,AbortController,console:{warn(){},log(){}},performance:{now:()=>elapsed},
+    // Page lifecycle delivery is outside this request-ownership fixture.
+    addEventListener(){},removeEventListener(){},
     location:{hash:options.hash||"#lat=10&lon=10&tz=UTC&method=2"},
     setTimeout:(fn,ms=0)=>{const id=++serial;timers.set(id,{at:elapsed+Number(ms),fn});return id;},clearTimeout:id=>timers.delete(id),
     requestAnimationFrame:fn=>{const id=++serial;frames.set(id,fn);return id;},cancelAnimationFrame:id=>frames.delete(id),
@@ -81,6 +83,10 @@ function harness(options={}){
   run('"use strict";\n'+slice('// ---- config:',"// ---- weather (Open-Meteo:")+"\n"+
     "let weather=null,weatherTrack=null,weatherRadar=null,lastWxAt=0,lastWxTry=0,lastRadarAt=0,wxBusy=false,radarBusy=false,_wxRetry={weather:null,radar:null};\n"+
     "const moonSky={_min:-1};\n"+
+    // R0022: generation/reset and the real loop now reach the native target
+    // owner. Bind its actual record/helpers; numerical Moon paint stays outside
+    // this request fixture, with its original renderMoon double below.
+    (raw.includes("let _paintedMoonTarget=")?slice("let _paintedMoonTarget=","// Geometry identity belongs"):"")+"\n"+
     "function loadWx(){} function fetchWeather(){} function fetchRadar(){} function syncWeather(){} function renewWeather(){}\n"+   // R002F: the loop's renewal opportunity (same boundary double)
     // Header withdrawal is now independent of prayer readiness. These are
     // weather-boundary doubles, like fetchWeather above; actual header/effects

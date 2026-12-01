@@ -151,11 +151,11 @@ for(const [faultSite,faultStage] of [['prefetchPrayerDay','prayer'],['publishPra
 
 // Mutation control (candidate source only): the publication moved after the Moon request must be detected by the
 // order control through an actual assertion failure (an unapplied anchor is a setup error, not a kill).
-const CALL='if(resumed) runRenderStage("prayer-resume",publishResumePrayer); rebaseCloudMotion(!on);';
+const CALL='if(resumed) runRenderStage("prayer-resume",publishResumePrayer);';
 const MOON='if(resumed){ try{ window.SalahMoonRuntime?.request(); updateSkySurface(); }';
 test('R2F-A2-S1 mutant: publication after the Moon request is killed',{skip:!!process.env.R2F_RESUME_SOURCE&&'mutation anchors belong to the candidate source'},()=>{
   assert.equal(SOURCE.split(CALL).length,2,'one publication anchor');assert.equal(SOURCE.split(MOON).length,2,'one Moon anchor');
-  const mutant=SOURCE.replace(CALL,()=>'rebaseCloudMotion(!on);').replace(MOON,()=>'if(resumed){ try{ window.SalahMoonRuntime?.request(); runRenderStage("prayer-resume",publishResumePrayer); updateSkySurface(); }');
+  const mutant=SOURCE.replace(CALL,()=>'').replace(MOON,()=>'if(resumed){ try{ window.SalahMoonRuntime?.request(); runRenderStage("prayer-resume",publishResumePrayer); updateSkySurface(); }');
   moonOrder(SOURCE);
   assert.throws(()=>moonOrder(mutant),e=>e instanceof assert.AssertionError);
 });

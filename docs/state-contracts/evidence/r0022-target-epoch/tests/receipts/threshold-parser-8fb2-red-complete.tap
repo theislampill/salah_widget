@@ -1,0 +1,150 @@
+TAP version 13
+# Subtest: R22-E13 uninterrupted geometry write remains continuous across 120000 accepted ms
+ok 1 - R22-E13 uninterrupted geometry write remains continuous across 120000 accepted ms
+  ---
+  duration_ms: 151.688653
+  type: 'test'
+  ...
+# Subtest: R22-E13 uninterrupted geometry write remains continuous across 120001 accepted ms
+not ok 2 - R22-E13 uninterrupted geometry write remains continuous across 120001 accepted ms
+  ---
+  duration_ms: 65.839834
+  type: 'test'
+  location: '/workspace/scratch/f664c12c05f2/r0022-epoch/tests/r0022-target-epoch.test.cjs:170:48'
+  failureType: 'testCodeFailure'
+  error: 'same-UTC geometry write cannot introduce the old two-minute snap'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/f664c12c05f2/r0022-epoch/tests/r0022-target-epoch.test.cjs:176:2)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: R22-E13 uninterrupted geometry write remains continuous across 126000 accepted ms
+not ok 3 - R22-E13 uninterrupted geometry write remains continuous across 126000 accepted ms
+  ---
+  duration_ms: 61.549135
+  type: 'test'
+  location: '/workspace/scratch/f664c12c05f2/r0022-epoch/tests/r0022-target-epoch.test.cjs:170:48'
+  failureType: 'testCodeFailure'
+  error: 'same-UTC geometry write cannot introduce the old two-minute snap'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/f664c12c05f2/r0022-epoch/tests/r0022-target-epoch.test.cjs:176:2)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: R22-E13 uninterrupted geometry write remains continuous across 600000 accepted ms
+not ok 4 - R22-E13 uninterrupted geometry write remains continuous across 600000 accepted ms
+  ---
+  duration_ms: 55.363872
+  type: 'test'
+  location: '/workspace/scratch/f664c12c05f2/r0022-epoch/tests/r0022-target-epoch.test.cjs:170:48'
+  failureType: 'testCodeFailure'
+  error: 'same-UTC geometry write cannot introduce the old two-minute snap'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/f664c12c05f2/r0022-epoch/tests/r0022-target-epoch.test.cjs:176:2)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: R22-E14 public 1800x clock and a 70ms native frame gap no longer create an elapsed-time target snap
+not ok 5 - R22-E14 public 1800x clock and a 70ms native frame gap no longer create an elapsed-time target snap
+  ---
+  duration_ms: 70.317757
+  type: 'test'
+  location: '/workspace/scratch/f664c12c05f2/r0022-epoch/tests/r0022-target-epoch.test.cjs:179:1'
+  failureType: 'testCodeFailure'
+  error: 'actual accelerated scheduling preserves the same-UTC target'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/f664c12c05f2/r0022-epoch/tests/r0022-target-epoch.test.cjs:184:2)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: R22-E22 retained geometry renewal accepts the complete supported SVG number and separator grammar
+not ok 6 - R22-E22 retained geometry renewal accepts the complete supported SVG number and separator grammar
+  ---
+  duration_ms: 119.010522
+  type: 'test'
+  location: '/workspace/scratch/f664c12c05f2/r0022-epoch/tests/r0022-target-epoch.test.cjs:272:1'
+  failureType: 'testCodeFailure'
+  error: 'supported retained transform must renew: translate(268.1,55.1) scale(1.130)'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: ~
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/f664c12c05f2/r0022-epoch/tests/r0022-target-epoch.test.cjs:276:3)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: R22-E23 renewal rejects extra transforms, hexadecimal numbers and nonfinite geometry, then ordinary rendering repairs it
+not ok 7 - R22-E23 renewal rejects extra transforms, hexadecimal numbers and nonfinite geometry, then ordinary rendering repairs it
+  ---
+  duration_ms: 62.371528
+  type: 'test'
+  location: '/workspace/scratch/f664c12c05f2/r0022-epoch/tests/r0022-target-epoch.test.cjs:281:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    unsupported transform cannot establish target authority: translate(268.1 55.1) scale(1.130) translate(10 0)
+    + actual - expected
+    
+    + {
+    +   registration: {
+    +     x: 268.1,
+    +     y: 55.1
+    +   },
+    +   utcMs: 1796036901000,
+    +   x: 268.1,
+    +   y: 55.1
+    + }
+    - null
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: ~
+  actual:
+    x: 268.1
+    y: 55.1
+    utcMs: 1796036901000
+    registration:
+      x: 268.1
+      y: 55.1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/f664c12c05f2/r0022-epoch/tests/r0022-target-epoch.test.cjs:285:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 1
+# fail 6
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 911.481838

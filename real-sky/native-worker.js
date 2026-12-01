@@ -1258,8 +1258,9 @@ function rasterTransferables(result){
 // real-sky/native-contract.mjs
 /** CP8 native boundary. All astronomical time comes from the accepted host snapshot. */
 function nativeFinite(v,name,min=-Infinity,max=Infinity){if(typeof v!=='number'||!Number.isFinite(v)||v<min||v>max)throw new RangeError('Invalid native '+name);return v;}
-// R0034 (ISM-SKY-006) identity rule. Completeness: every snapshot value the job
-// reads is part of the identity. Minimality: weather enters only as the values the
+// R0034 (ISM-SKY-006) physical identity rule. Astronomical UTC has the age fence;
+// R0022 target authority has its separate epoch fence below. Other snapshot
+// inputs consumed by the job belong here. Weather enters only as the values the
 // job consumes (presence, source label, aerosol visibility factor, clamped degrees
 // C), so humidity, cloud cover, weather code or wind alone cannot withdraw or starve
 // a frame. Values are exact (no rounding). Cloud pixels are fenced by the R000B
@@ -1279,11 +1280,17 @@ function nativeIdentity(s){
  return JSON.stringify([s.sceneIdentity,s.generation,s.lat,s.lon,s.heightM,s.camera,nativeWeatherIdentity(s),s.lp,s.reducedMotion,s.allowEstimates!==false,s.units,s.tz??null,s.timeScale??1,s.elevationSource??null,s.elevationOwner??null]);
 }
 function nativeMoonSlot(slot){return !!slot&&typeof slot.x==='number'&&Number.isFinite(slot.x)&&typeof slot.y==='number'&&Number.isFinite(slot.y);}
-// R0022 slotless jobs: a job captured without a painted slot computed the
-// unattenuated aureole. It may publish only while no slot exists; once the
-// painted slot is present it is stale and must be replaced by a fresh job.
+// R0022 presentation authority is independent of physical scene/age retention.
+// Even an absent or diagnostically bypassed slot has an epoch. Zero is also the
+// initial epoch of existing standalone numerical callers; the native producer
+// always supplies the field. Coordinates and continuous slew are not identities.
+function nativeMoonTargetEpoch(value){
+ const epoch=value??0;
+ if(!Number.isSafeInteger(epoch)||epoch<0)throw new RangeError('Invalid native Moon target epoch');
+ return epoch;
+}
 function nativeMoonPublicationCurrent(job,snapshot){
- return !!job.moonSlot||!nativeMoonSlot(snapshot?.moonSlot);
+ try{return !!job&&!!snapshot&&nativeMoonTargetEpoch(job.native?.moonTargetEpoch)===nativeMoonTargetEpoch(snapshot.moonTargetEpoch);}catch{return false;}
 }
 function nativeJob(s,physical=false){
  const identity=nativeIdentity(s),weather=nativeWeatherInputs(s);
@@ -1291,10 +1298,10 @@ function nativeJob(s,physical=false){
  const aerosol=physical?.06+.3*weather.visibilityFactor:.06;
  const lp=typeof s.lp==='number'&&Number.isFinite(s.lp)?Math.max(0,Math.min(1,s.lp)):0;
  return {observer:{utcMs:s.utcMs,latDeg:s.lat,lonDeg:s.lon,heightM:s.heightM,temperatureC:weather.temperatureC,pressureHpa:0},
- native:{identity,generation:s.generation,sceneIdentity:s.sceneIdentity,weatherSource:weather.source,weatherAccepted:weather.accepted,cloudOwner:physical?'native-linear-foreground':'native-interim-overlay',assumptions:{elevation:s.elevationSource??'explicit caller elevation; provenance not supplied',aerosol:'0.06 + 0.30*(1-visibility/20000), clamped; not measured AOD',pressure:'standard atmosphere from accepted elevation; astrometry remains geometric',localLight:'LPOLL × 0.003 cd/m² assumed non-stellar local light',cloud:'native painted total opacity, not measured optical depth'}},
+ native:{identity,generation:s.generation,sceneIdentity:s.sceneIdentity,moonTargetEpoch:nativeMoonTargetEpoch(s.moonTargetEpoch),weatherSource:weather.source,weatherAccepted:weather.accepted,cloudOwner:physical?'native-linear-foreground':'native-interim-overlay',assumptions:{elevation:s.elevationSource??'explicit caller elevation; provenance not supplied',aerosol:'0.06 + 0.30*(1-visibility/20000), clamped; not measured AOD',pressure:'standard atmosphere from accepted elevation; astrometry remains geometric',localLight:'LPOLL × 0.003 cd/m² assumed non-stellar local light',cloud:'native painted total opacity, not measured optical depth'}},
  tier:128,
  // R0022: displayed slot and its presented (slew-limited) target are presentation inputs.
- // They travel with the job's UTC under the existing frame age and scene fence.
+ // They travel with the job's UTC and target epoch; age/scene still fence retention.
  ...(nativeMoonSlot(s.moonSlot)?{moonSlot:{
   x:s.moonSlot.x,y:s.moonSlot.y,
   ...(Number.isFinite(s.moonSlot.utcMs)?{utcMs:s.moonSlot.utcMs}:{}),

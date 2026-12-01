@@ -190,7 +190,7 @@ test('wrap: capture consumes the painted slot and the next geometry write cannot
 test('seeds: capture forecasting and publishing raw wrapped geometry each fail the wrap discriminator',()=>{
  const source=fs.readFileSync(path.join(root,'index.html'),'utf8');
  for(const [anchor,replacement] of [
-  ['readPaintedMoonSlot(utcMs,identity,headVisible);','nativeLunarSlot(nativeLunarSnapshot(new Date(utcMs),lat,lon,SIM));'],
+  ['readPaintedMoonSlot(utcMs,identity);','nativeLunarSlot(nativeLunarSnapshot(new Date(utcMs),lat,lon,SIM));'],
   ['registration:moonRegistrationPoint(slot,utcMs)','registration:{x:slot.x,y:slot.y}']
  ]){
   assert.equal(source.split(anchor).length,2,'one seeded site');
@@ -297,6 +297,24 @@ test('actual authored first paint binds its composed Moon and discloses its comm
  assert.equal(d.moon.visible,true);
 });
 
+test('actual first-paint target transfers once to the native owner and cannot shadow later geometry',()=>{
+ const hash='#lat=80&lon=0&tz=UTC&skyAz=341.1053759472153&skyAlt=-17.845838052307514&skyFov=70&skyRoll=0',t=wrapTime-1;
+ const headHost=liveSlot();installHeadMoon(headHost);const boot=runHead(headHost,t,hash),first=boot.execute(boot.source);
+ assert.equal(first.error,undefined);assert.equal(first.moonTarget.epoch,1);
+ const h=load({hash,firstPaint:first});h.clock.wall=t;h.run('FOLLOW_WALL_CLOCK=true;renderMoonPBR=()=>{};');
+ const capture=()=>h.run('SalahNativeSkyHost.capture(false)'),initial=capture();
+ assert.equal(initial.moonTargetEpoch,first.snapshot.moonTargetEpoch);
+ assert.equal(initial.moonSlot.x,first.moonSlot.x);
+ assert.equal(h.run('_paintedMoonTarget===SalahFirstPaint.moonTarget'),true,'native initialization receives the actual published head record');
+ h.clock.wall=t+1;h.run('renderMoon();');const current=capture();
+ assert.notEqual(current.moonSlot.x,first.moonSlot.x,'the real wrap wrote a new SVG center');
+ assert.equal(current.moonTargetEpoch,initial.moonTargetEpoch,'the first ordinary forward write continues the staged target');
+ assert.equal(current.moonSlot.x,266.5,'still-present head pixels cannot select an alternate old target');
+ assert.equal(current.moonSlot.registration.x,269.5,'the transferred target preserves continuous registration');
+ h.ctx.SalahFirstPaint=null;assert.deepEqual(JSON.parse(JSON.stringify(capture().moonSlot)),JSON.parse(JSON.stringify(current.moonSlot)),'retiring the head cannot replace native authority');
+ assert.equal(capture().moonTargetEpoch,current.moonTargetEpoch);
+});
+
 function compareOpaqueMoon(a,b){
  assert.deepEqual(a.geometry,b.geometry,'same V5 sample positions isolate the atmospheric contribution');
  const g=a.geometry,centerX=g.x+g.w/2,centerY=g.y+g.h/2;
@@ -340,15 +358,88 @@ test('memoryless: the applied factor is the law at the presented target; no publ
  const injected=preview.renderNativeBackgroundPreview({...input,moonSlot:{...input.moonSlot,previousFactor:1}}).raster.moonAureole;
  assert.equal(injected.factor,actual.factor,'a predecessor field cannot enter the factor');
  const lag=Math.hypot(later.moonSlot.x-later.moonSlot.registration.x,later.moonSlot.y-later.moonSlot.registration.y);
- const cold=preview.nativeMoonAureole({x:later.moonSlot.x,y:later.moonSlot.y},state,job.options.view).factor;
+ const painted=preview.nativeMoonAureole({x:later.moonSlot.x,y:later.moonSlot.y},state,job.options.view).factor;
  assert.ok(lag>0,'the wrap fixture is still slewing');
- assert.ok(Math.abs(actual.factor-cold)<=1.5/32*lag+1e-12,JSON.stringify({applied:actual.factor,cold,lag}));
+ assert.ok(Math.abs(actual.factor-painted)<=1.5/32*lag+1e-12,JSON.stringify({applied:actual.factor,painted,lag}));
+});
+
+test('held-scene twenty-second output remains a counterexample to a universal one-code publication bound',async()=>{
+ const h=liveSlot(wrapSite);h.run('lat=80;lon=0;tz="UTC";');
+ const minute=Date.parse('2026-11-28T15:44:00Z');captureAt(h,minute-60000,true);
+ const earlier=captureAt(h,minute-10000),prior=capturedFactor(earlier);
+ captureAt(h,minute,true);const later=captureAt(h,minute+10000),input={...later,timeScale:1,dpr:1};
+ const fixed=await mutant('native-preview.mjs','const lunarAureole=nativeMoonAureole(job.moonSlot,state,job.options.view);',
+  'const lunarAureole={...nativeMoonAureole(job.moonSlot,state,job.options.view),factor:snapshot.fixedFactor};');
+ const baseline=fixed.renderNativeBackgroundPreview({...input,fixedFactor:prior}),actual=preview.renderNativeBackgroundPreview(input);
+ installHeadMoon(h);const head=h.ctx.SalahMoonHead,geometry=head.prepare(later.moonSlot.utcMs,later.lat,later.lon,{});
+ const compose=p=>head.compose({...p,raster:{...p.raster,starPreview:true}},input,{},encode,geometry);
+ const difference=compareOpaqueMoon(compose(baseline),compose(actual));
+ assert.deepEqual(difference,{samples:7416,changed:1758,maxCode:3});
+ assert.throws(()=>assert(difference.maxCode<=1),{code:'ERR_ASSERTION'},'the withdrawn one-code guarantee is a failing control');
+ assert.equal(actual.raster.moonAureole.factor,capturedFactor(later),'the current result still follows the memoryless target law');
+ console.log('twenty-second scope',JSON.stringify({prior,current:actual.raster.moonAureole.factor,difference}));
+});
+
+test('controlled decoded-gas counterexample has two codes before terrain while actual opaque V5 stays within one',async()=>{
+ // Repair 953 L1: this is the recorded controlled .85 predecessor experiment,
+ // not a claim that an ordinary publication sequence produces those factors.
+ const h=liveSlot('&skyAz=101.56415229351265&skyAlt=52.58964845542503'),t=Date.parse('2026-11-30T11:08:00Z');
+ const c=captureAt(h,t,true),input={...c,timeScale:1,dpr:3,weather:{src:'sim',temp:68,vis:20000},units:'f',lp:0};
+ const {NativeStarPreview,joinNativeStarPreview}=await import('../real-sky/native-star-preview.mjs');
+ const line=fs.readFileSync(path.join(root,'index.html'),'utf8').split('\n').find(x=>x.startsWith('window.SalahStarBootstrap='));
+ assert(line,'the actual registered bootstrap catalogue is present');
+ const catalogue=runInNewContext(line.replace('window.SalahStarBootstrap=',''),{NativeStarPreview});
+ installHeadMoon(h);const head=h.ctx.SalahMoonHead,geometry=head.prepare(t,input.lat,input.lon,{}),job=contract.nativeJob(input,true);
+ const source=preview.nativeMoonAureole(job.moonSlot,stateFor(job.observer),job.options.view).source;
+ const render=factor=>{
+  let lo=0,hi=1;for(let i=0;i<55;i++){const mid=(lo+hi)/2;if(1-mid*mid*(3-2*mid)>factor)lo=mid;else hi=mid;}
+  // Invert the named distance law to supply the controlled factor through the
+  // actual public renderer, without a historical output limiter or fake gas.
+  const p=preview.renderNativeBackgroundPreview({...input,moonSlot:{x:source.x+8+32*(lo+hi)/2,y:source.y}}),r=p.raster;
+  assert(Math.abs(r.moonAureole.factor-factor)<1e-14);
+  const sky=encode(r.linear,r.effectiveExposure),stars=catalogue.render(p.job,r.physicalState,{background:sky,exposure:r.effectiveExposure});
+  const combined=joinNativeStarPreview(p,sky,stars);h.ctx.gasWitness=combined.raster.skyBackgroundLinear;
+  const gas=h.run('sampleField(gasWitness,325,530,277.125,55.25)');
+  return {encoded:Array.from(encode(Float64Array.from(gas),r.effectiveExposure)).slice(0,3),moon:head.compose(combined,input,{},encode,geometry)};
+ };
+ const a=render(.85),b=render(.8563853322095708);
+ assert.deepEqual(a.encoded,[161,165,172]);assert.deepEqual(b.encoded,[162,166,174]);
+ const gasStep=Math.max(...a.encoded.map((v,i)=>Math.abs(v-b.encoded[i])));assert.equal(gasStep,2);
+ assert.throws(()=>assert(gasStep<=1),{code:'ERR_ASSERTION'},'an unquantized proof cannot promise the intermediate decoded gas stays within one code');
+ assert(a.moon.visible&&b.moon.visible);assert.deepEqual(a.moon.geometry,b.moon.geometry);
+ let changed=0,max=0,covered=0;
+ for(let i=0;i<a.moon.rgba.length;i+=4){if(a.moon.rgba[i+3]!==255||b.moon.rgba[i+3]!==255)continue;covered++;const d=Math.max(...[0,1,2].map(k=>Math.abs(a.moon.rgba[i+k]-b.moon.rgba[i+k])));if(d)changed++;max=Math.max(max,d);}
+ assert(covered>60000&&changed>6000);assert.equal(max,1,'the recorded controlled input does not establish a final opaque V5 violation');
+ console.log('decoded gas scope',JSON.stringify({before:a.encoded,after:b.encoded,gasStep,dpr:3,covered,changed,max}));
+});
+
+// 8fb2 B3: the head prepares geometry at the actual current UTC, whereas a live
+// painter can legitimately hold its previous minute's rounded centre. A settled
+// slew therefore does not imply equality with an actual fresh startup.
+for(const [iso,changedPixels] of [['2026-09-02T10:44:48Z',11],['2026-04-24T01:03:42Z',369]])test(`actual cold bound includes held native geometry: ${iso}`,()=>{
+ const h=liveSlot(),t=Date.parse(iso),minute=Math.floor(t/60000)*60000;
+ captureAt(h,minute-60000,true);captureAt(h,minute,true);const played=captureAt(h,t);
+ installHeadMoon(h);
+ const fresh=h.ctx.SalahMoonHead.prepare(t,played.lat,played.lon,{}).slot;
+ const a=preview.renderNativeBackgroundPreview(played).raster,b=preview.renderNativeBackgroundPreview({...played,moonSlot:fresh}).raster;
+ const p=played.moonSlot,q=p.registration,lag=Math.hypot(q.x-p.x,q.y-p.y),held=Math.hypot(p.x-fresh.x,p.y-fresh.y);
+ const direct=Math.hypot(q.x-fresh.x,q.y-fresh.y),gap=Math.abs(a.moonAureole.factor-b.moonAureole.factor);
+ assert.equal(lag,0,'the reproduction has a completely settled presented target');
+ assert(held>.099&&held<.101,'actual fresh rounded geometry differs by one tenth pixel');
+ assert(gap>.001,'zero slew lag does not justify a zero actual-cold bound');
+ assert(gap<=1.5/32*direct+1e-12);
+ assert(gap<=1.5/32*(lag+held)+1e-12,'the full bound retains the held-geometry term');
+ assert.throws(()=>assert(gap<=1.5/32*lag+1e-12),{code:'ERR_ASSERTION'},'the assessed omitted-term bound is a failing control');
+ const x=bytes(a),y=bytes(b);let changed=0,max=0;
+ for(let i=0;i<x.length;i+=4){const d=Math.max(...[0,1,2].map(k=>Math.abs(x[i+k]-y[i+k])));if(d)changed++;max=Math.max(max,d);}
+ assert.deepEqual({changed,max},{changed:changedPixels,max:1});
+ console.log('actual cold',JSON.stringify({iso,lag,held,gap,bound:1.5/32*(lag+held),changed,max}));
 });
 
 // Blocker-1 sequences: Orlando, default camera, preview publications 21 accepted seconds
-// apart, the Moon written at each minute boundary by the actual native writer. A cold
-// render at the same instant snaps to the painted centre; playback may trail it by the
-// slew lag only: |applied - cold| <= 1.5/32 * lag, and lag <= 0.1 px (one rounded step).
+// apart, the Moon written at each minute boundary by the actual native writer. Compare
+// the presented target with the CURRENTLY PAINTED centre, not an actual fresh startup
+// at this UTC: |applied - painted| <= 1.5/32 * lag. These scenes keep lag <=0.1px.
 const SEQUENCE_LAG_PX=.1;
 async function publicationSequence(start,count,{renderer=preview,carryPrior=false}={}){
  const h=liveSlot(),t0=Date.parse(start),rows=[];let painted=null,prior;
@@ -358,29 +449,32 @@ async function publicationSequence(start,count,{renderer=preview,carryPrior=fals
   const c=captureAt(h,t),input={...c,dpr:1};
   if(carryPrior&&prior!==undefined)input.moonSlot={...c.moonSlot,previousFactor:prior};
   const applied=renderer.renderNativeBackgroundPreview(input).raster.moonAureole.factor;prior=applied;
-  const job=contract.nativeJob(c,true),cold=preview.nativeMoonAureole({x:c.moonSlot.x,y:c.moonSlot.y},stateFor(job.observer),job.options.view).factor;
+  const job=contract.nativeJob(c,true),paintedFactor=preview.nativeMoonAureole({x:c.moonSlot.x,y:c.moonSlot.y},stateFor(job.observer),job.options.view).factor;
   const lag=Math.hypot(c.moonSlot.x-c.moonSlot.registration.x,c.moonSlot.y-c.moonSlot.registration.y);
   assert.ok(lag<=SEQUENCE_LAG_PX+1e-9,JSON.stringify({k,lag}));
-  assert.ok(Math.abs(applied-cold)<=1.5/32*lag+1e-12,JSON.stringify({k,t:new Date(t).toISOString(),applied,cold,lag}));
-  rows.push({k,applied,cold,lag});
+  assert.ok(Math.abs(applied-paintedFactor)<=1.5/32*lag+1e-12,JSON.stringify({k,t:new Date(t).toISOString(),applied,paintedFactor,lag}));
+  const target=preview.nativeMoonAureole(job.moonSlot,stateFor(job.observer),job.options.view);
+  if(target.distance<=8)assert.equal(applied,1,'the actual presented target is in the full-weight band');
+  if(target.distance>=40)assert.equal(applied,0,'the actual presented target is in the zero-weight band');
+  rows.push({k,applied,paintedFactor,lag});
  }
  return rows;
 }
 function sequenceSummary(rows){
  let maxStep=0,maxLag=0,maxGap=0;
- for(let i=0;i<rows.length;i++){maxLag=Math.max(maxLag,rows[i].lag);maxGap=Math.max(maxGap,Math.abs(rows[i].applied-rows[i].cold));if(i)maxStep=Math.max(maxStep,Math.abs(rows[i].applied-rows[i-1].applied));}
+ for(let i=0;i<rows.length;i++){maxLag=Math.max(maxLag,rows[i].lag);maxGap=Math.max(maxGap,Math.abs(rows[i].applied-rows[i].paintedFactor));if(i)maxStep=Math.max(maxStep,Math.abs(rows[i].applied-rows[i-1].applied));}
  return {publications:rows.length,maxLag,maxGap,maxStep};
 }
 test('blocker-1 entry (2026-09-02 from 10:00 UTC): factor is 1 within the lag bound once the target is full weight',async()=>{
- const rows=await publicationSequence('2026-09-02T10:00:00Z',130),full=rows.filter(r=>r.cold===1);
+ const rows=await publicationSequence('2026-09-02T10:00:00Z',130),full=rows.filter(r=>r.paintedFactor===1);
  assert.ok(full.length>=29,'the target reaches the full-weight band');
  for(const r of full)assert.ok(r.applied>=1-1.5/32*r.lag-1e-12,JSON.stringify(r));
  assert.ok(rows[0].applied<.5,'the sequence starts detached');
  console.log('entry',JSON.stringify(sequenceSummary(rows)));
 });
 test('blocker-1 exit (2026-04-24 from 00:55 UTC): factor reaches 0 within the lag bound once the target is 0',async()=>{
- const rows=await publicationSequence('2026-04-24T00:55:00Z',90),zero=rows.filter(r=>r.cold===0);
- assert.ok(zero.length>=10&&rows[0].cold>.9,'the target leaves the full-weight band and reaches 0');
+ const rows=await publicationSequence('2026-04-24T00:55:00Z',90),zero=rows.filter(r=>r.paintedFactor===0);
+ assert.ok(zero.length>=10&&rows[0].paintedFactor>.9,'the target leaves the full-weight band and reaches 0');
  for(const r of zero)assert.ok(r.applied<=1.5/32*r.lag+1e-12,JSON.stringify(r));
  console.log('exit',JSON.stringify(sequenceSummary(rows)));
 });
@@ -391,6 +485,13 @@ test('seed: reintroducing the history-dependent applied-factor limiter fails the
  const limitedContract=url(fromGit('native-contract.mjs'));
  const limited=await import(url(fromGit('native-preview.mjs'),{'./native-contract.mjs':limitedContract}));
  await assert.rejects(publicationSequence('2026-09-02T10:00:00Z',130,{renderer:limited,carryPrior:true}),{code:'ERR_ASSERTION'});
+});
+test('seed: the exact historical history-dependent limiter also fails the exit sequence',async()=>{
+ const {execFileSync}=require('node:child_process'),folder=path.join(root,'real-sky');
+ const fromGit=file=>execFileSync('git',['show','953f3088:real-sky/'+file],{cwd:root,encoding:'utf8',maxBuffer:4e7});
+ const url=(code,rep={})=>'data:text/javascript;base64,'+Buffer.from(code.replace(/from '(\.\/[^']+)'/g,(_,p)=>`from '${rep[p]??pathToFileURL(path.join(folder,p)).href}'`)).toString('base64');
+ const limited=await import(url(fromGit('native-preview.mjs'),{'./native-contract.mjs':url(fromGit('native-contract.mjs'))}));
+ await assert.rejects(publicationSequence('2026-04-24T00:55:00Z',90,{renderer:limited,carryPrior:true}),{code:'ERR_ASSERTION'});
 });
 
 // R3: a same-minute seek renews the painted-slot receipt in one ordinary render.
@@ -427,18 +528,18 @@ test('seed: a missing receipt renewal fails the seek check (each branch)',()=>{
 
 // R4/R5: the authored refined publication path (compositionFailed..publishComposition).
 const hostSource=fs.readFileSync(path.join(root,'real-sky/native-host.mjs'),'utf8');
-function refinedPublication({source=hostSource,current=contract.nativeMoonPublicationCurrent,jobSlot,slotNow}){
+function refinedPublication({source=hostSource,current=contract.nativeMoonPublicationCurrent,jobSlot,slotNow,jobEpoch=jobSlot?1:0,currentEpoch=slotNow?1:0}){
  const body=source.slice(source.indexOf(' function compositionFailed('),source.indexOf('\n function compose(){'));
  const retracts=[],draws=[],classes=new Set();
- const oldFrame={raster:{moonAureole:{factor:0}}},oldJob={observer:{utcMs:1000},native:{identity:'i',sceneIdentity:'A',generation:0},moonSlot:{x:268.1,y:55.1}};
+ const oldFrame={raster:{moonAureole:{factor:0}}},oldJob={observer:{utcMs:1000},native:{identity:'i',sceneIdentity:'A',generation:0,moonTargetEpoch:currentEpoch},moonSlot:{x:268.1,y:55.1}};
  const acceptedFrame={raster:{moonAureole:jobSlot?{factor:0}:null,effectiveExposure:1}};
- const acceptedJob={observer:{utcMs:2000},native:{identity:'i',sceneIdentity:'A',generation:0},...(jobSlot?{moonSlot:jobSlot}:{})};
+ const acceptedJob={observer:{utcMs:2000},native:{identity:'i',sceneIdentity:'A',generation:0,moonTargetEpoch:jobEpoch},...(jobSlot?{moonSlot:jobSlot}:{})};
  const s={disposed:false,frame:acceptedFrame,job:acceptedJob,pendingJob:acceptedJob,paintedFrame:oldFrame,paintedJob:oldJob,
-  status:{last:{},presentationDraws:0,displayed:{utcMs:1000}},snapshot:()=>({moonSlot:slotNow}),nativeMoonPublicationCurrent:current,
-  lifecycle:{current:()=>true,retract:(job,immediate)=>retracts.push({job:job===acceptedJob?'accepted':job,immediate})},
+  status:{last:{},presentationDraws:0,displayed:{utcMs:1000}},snapshot:()=>({moonSlot:slotNow,moonTargetEpoch:currentEpoch}),nativeMoonPublicationCurrent:current,
+  lifecycle:{current:()=>true,commit:()=>true,retract:(job,immediate)=>retracts.push({job:job===acceptedJob?'accepted':job,immediate})},
   window:{SalahNativeSkyHost:{cloudsCurrent:()=>true}},card:{style:{setProperty(){}},classList:{add:x=>classes.add(x),remove:x=>classes.delete(x),contains:x=>classes.has(x)}},
   ctx:{putImageData:()=>draws.push(1)},canvas:{style:{},height:530},performance:{now:()=>1},scintillationDriver:null,
-  clear(){},compose(){},failure(e){throw e;},previousPresentation:null,previousSolarMask:null,previousMoonBottom:0,lastCompose:0,repaintFull:false,
+  clear(){},compose(){},failure(e){throw e;},solarPublication:{cancel(){}},previousPresentation:null,previousSolarMask:null,previousMoonBottom:0,lastCompose:0,repaintFull:false,
   capture:{acceptedFrame,acceptedJob,image:{height:530},bottom:0,rows:183,presentation:{},joined:{diagnostics:{meanCloudAlpha:0}},started:0,native:{},cloudAuthority:null}};
  runInNewContext(body+'\nresult=publishComposition("mask",capture);',s);
  return {result:s.result,draws:draws.length,retracts,frame:s.frame===acceptedFrame?'accepted':s.frame===oldFrame?'painted':s.frame,displayedUtcMs:s.status.displayed?.utcMs};
@@ -452,6 +553,8 @@ function assertSlotlessOrdering(options={}){
  assert.deepEqual([none.result,none.draws,none.displayedUtcMs],[true,1,2000],'slotless publishes only while no slot exists');
  const first=refinedPublication({...options,jobSlot:{...slot,registration:slot},slotNow:slot});
  assert.deepEqual([first.result,first.draws,first.retracts.length,first.displayedUtcMs],[true,1,0,2000],'a refinement with a slot commits; no predecessor factor can reject it');
+ const obsolete=refinedPublication({...options,jobSlot:slot,slotNow:slot,jobEpoch:1,currentEpoch:2});
+ assert.deepEqual([obsolete.result,obsolete.draws,obsolete.displayedUtcMs],[false,0,1000],'non-null geometry from an obsolete target epoch is rejected too');
 }
 test('slotless refined jobs are discarded and re-requested once a slot exists; a slotted first refinement commits',()=>assertSlotlessOrdering());
 test('seeds: slotless publication allowed, or rejection without retry, each fail the ordering check',()=>{
@@ -628,6 +731,47 @@ test('removal is in linear radiance before adaptation and tone map: exact no-com
  assertCompactOnly(t.base,t.adjusted,t.fields.compact);
  assert.equal(t.adjusted.displayPresentation.displayExposure,t.base.displayPresentation.displayExposure,'meter unchanged');
  assertRemovedInLinear(t);
+});
+
+// f090 B3: exact negative fixtures do not imply a universal daylight/near-new
+// identity rule. The real eligible physical lunar term can remain present there.
+for(const fixture of [
+ {name:'daylight',iso:'2026-11-30T12:30:00Z',view:camera,changed:67,max:1},
+ {name:'near-new crescent',iso:'2026-07-13T09:40:00Z',view:{...camera,azDeg:60,altDeg:15},changed:942,max:8}
+])test(`scoped identity counterexample retains the eligible physical compact term: ${fixture.name}`,()=>{
+ const input={...snapshot(fixture.iso),camera:fixture.view},a=preview.renderNativeBackgroundPreview(input).raster;
+ const b=preview.renderNativeBackgroundPreview({...input,moonSlot:null}).raster,x=bytes(a),y=bytes(b);
+ assert(a.physicalState.moon.altDeg>0);
+ if(fixture.name==='daylight')assert(a.physicalState.sun.altDeg>5);
+ else assert(a.physicalState.moon.illuminatedFraction>0&&a.physicalState.moon.illuminatedFraction<.02);
+ let changed=0,max=0;
+ for(let i=0;i<x.length;i+=4){const d=Math.max(...[0,1,2].map(k=>Math.abs(x[i+k]-y[i+k])));if(d)changed++;max=Math.max(max,d);}
+ assert.deepEqual({changed,max},{changed:fixture.changed,max:fixture.max});
+ assert.equal(a.effectiveExposure,b.effectiveExposure,'compact removal does not change the physical exposure meter');
+});
+
+test('positive-excess partition keeps the original outer blend when near Mie is below far Mie',()=>{
+ const source=fs.readFileSync(path.join(root,'real-sky/native-preview.mjs'),'utf8');
+ const start=source.indexOf('function lunarCompactShare('),end=source.indexOf('\nconst aureoleAttenuated',start);
+ assert(start>=0&&end>start);
+ const compact=runInNewContext(source.slice(start,end)+'\nlunarCompactShare');
+ assert(compact(4,.25)>0,'positive inner excess remains removable');
+ for(const angle of [8.5,9.735,12])assert.equal(compact(angle,.25),0,`${angle} degrees is not a negative compact contribution`);
+ // Independently retained physical values at the assessed 9.735-degree witness.
+ // Their nonidentity rules out describing the unchanged outer blend as a
+ // universal Rayleigh+continued-far function.
+ const r=9.735,u=(r-8)/4,b=u*u*(3-2*u),near=6.2e7/(r*r),far=10**(6.15-r/40),ray=10**5.36*(1.06+Math.cos(r*Math.PI/180)**2);
+ const kept=ray+near*(1-b)+far*b,continued=ray+far;
+ assert(Math.abs(kept-1180696.163965039)<1e-6);assert(Math.abs(continued-1271907.0123623002)<1e-6);
+ assert(kept<continued*.93,'the retained outer shape is not the fictitious continuation');
+});
+
+test('pre-attenuation H1 component stays explicitly distinct from the adjusted deep-night sky',()=>{
+ const input=snapshot('2026-11-23T04:00:00Z'),a=preview.renderNativeBackgroundPreview(input).raster,b=preview.renderNativeBackgroundPreview({...input,moonSlot:null}).raster;
+ assert(a.physicalState.sun.altDeg<-20);assert.equal(sha(a.lunarNightDisplayLinear),sha(b.lunarNightDisplayLinear));
+ let different=0,max=0;
+ for(let i=0;i<a.linear.length;i+=3){const original=a.physicalSkyBackgroundLinear[i]-a.lunarBackgroundLinear[i]+a.lunarNightDisplayLinear[i],gap=Math.abs(original-a.skyBackgroundLinear[i]);if(gap>1e-14)different++;max=Math.max(max,gap);}
+ assert.equal(different,12384);assert(Math.abs(max-.00009447850606381048)<1e-15);
 });
 
 test('stars are drawn in the former glow patch (refined twilight frame at the morning proxy)',async()=>{

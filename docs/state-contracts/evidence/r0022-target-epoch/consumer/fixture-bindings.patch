@@ -1,0 +1,29 @@
+--- a/tests/r0011-fixture.cjs
++++ b/tests/r0011-fixture.cjs
+@@ -80,6 +80,11 @@
+     load(region("function captureWeatherTarget(","\nfunction loadWx("));
+     load(region("// A receipt of what the cloud consumer published","// Pure final-publication fence."));
+   }
++  // R0022: generation reset invalidates the real painted-target record. Its
++  // clock/scene dependencies above stay actual source, never identity stubs.
++  if(source.includes("function invalidatePaintedMoonTarget(")){
++    load(declaration(/^let _paintedMoonTarget=/m));load(helper("invalidatePaintedMoonTarget"));
++  }
+   // R000D's per-source elapsed retry record is cleared by resetForNewLocation; load its actual declaration.
+   if(/^const _WX_RETRY=/m.test(source))load(declaration(/^const _WX_RETRY=/m));
+   load(helper("resetForNewLocation"));
+--- a/tests/r000c-weather.test.cjs
++++ b/tests/r000c-weather.test.cjs
+@@ -31,6 +31,12 @@
+   region('const MOTIONFULL =', '// ---- helpers'),
+   region('// ---- SINGLE TEMPORAL SOURCE OF TRUTH', '// ---- prayer-times data:'),
+   ...(requestOwnerSource ? [region('function cacheKey(){', '// Read only the selected legacy main-format envelope.', requestOwnerSource)] : []),
++  // R0022: the request generation reset owns this real target invalidation;
++  // retain the same source and the actual skySceneIdentity bound below.
++  ...(requestOwnerSource?.includes('function invalidatePaintedMoonTarget(') ? [
++    region('let _paintedMoonTarget=', '\n', requestOwnerSource),
++    region('function invalidatePaintedMoonTarget(', '\nfunction publishPaintedMoonSlot(', requestOwnerSource),
++  ] : []),
+   region('// ---- weather (Open-Meteo:', '// ---- accurate Moon position'),
+   region('const lerp =', '// QUARANTINED:'),
+   region('const _ss=t=>', '\n'),

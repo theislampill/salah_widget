@@ -54,7 +54,7 @@ def native_lunar_owner(root):
  if len(clamp)!=1:raise ValueError('Native clamp owner boundary')
  return '\n'.join([clamp[0],section('const _RAD=Math.PI/180','// Galactic centre'),
   section('function moonPhase(date){','// ---- PBR MOON:'),
-  section('const MOON_SCALE_MIN=','function renderMoon(){'),
+  section('const MOON_SCALE_MIN=','function renderMoon('),
   section('function nativeLunarPresentation(','function lunarPresentation(')])
 ENTRY_NAMES=['index.html','offline.html']
 def build_moon(root):
