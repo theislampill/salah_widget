@@ -18,6 +18,8 @@ if (process.env.SALAH_EVIDENCE_DIR && process.env.SALAH_EVIDENCE_TOKEN) {
   const channelText = process.env.SALAH_EVIDENCE_CHANNEL || '';
   const reporterPath = process.env.SALAH_EVIDENCE_NODE_REPORTER || '';
   const reporterHash = process.env.SALAH_EVIDENCE_NODE_REPORTER_SHA256 || '';
+  const debug = process.env.SALAH_EVIDENCE_DEBUG === '1';
+  const debugDirectory = process.env.SALAH_EVIDENCE_DEBUG_DIR || '';
   const stream = randomUUID();
   const evaluations = new Map();
   const evaluationLaunches = new Map();
@@ -457,9 +459,16 @@ if (process.env.SALAH_EVIDENCE_DIR && process.env.SALAH_EVIDENCE_TOKEN) {
 
   function preloadOptions(value) {
     const options = value == null ? '' : String(value);
-    const spaced = '--require ' + JSON.stringify(__filename);
-    const joined = '--require=' + JSON.stringify(__filename);
-    return options.includes(spaced) || options.includes(joined) ? options : (spaced + ' ' + options).trim();
+    // NODE_OPTIONS only treats backslash as escaping the following character
+    // within double quotes. JSON's \t/\n/\u escapes would change a real path.
+    const quoted = '"' + __filename.replaceAll('\\', '\\\\').replaceAll('"', '\\"') + '"';
+    const forms = ['--require ' + quoted, '--require=' + quoted];
+    // An option operand (for example --title=--require="...") can contain the
+    // same text. Only our complete leading option proves the preload is set.
+    // A user preload later in the string may be repeated safely by Node's
+    // module cache; subsequent descendants retain this one canonical prefix.
+    if (forms.some(form => options === form || options.startsWith(form + ' '))) return options;
+    return forms[0] + (options ? ' ' + options : '');
   }
 
   function privateEnvironment(id, nodeOptions) {
@@ -469,14 +478,43 @@ if (process.env.SALAH_EVIDENCE_DIR && process.env.SALAH_EVIDENCE_TOKEN) {
              SALAH_EVIDENCE_CHANNEL: channelText,
              SALAH_EVIDENCE_NODE_REPORTER: reporterPath,
              SALAH_EVIDENCE_NODE_REPORTER_SHA256: reporterHash,
+             ...(debug ? { SALAH_EVIDENCE_DEBUG: '1', SALAH_EVIDENCE_DEBUG_DIR: debugDirectory } : {}),
              NODE_OPTIONS: preloadOptions(nodeOptions) };
   }
 
   function childEnvironment(environment, id) {
     const supplied = environment || process.env;
-    const result = { ...supplied, ...privateEnvironment(id, supplied.NODE_OPTIONS) };
-    delete result.SALAH_EVIDENCE_EVALUATION;
+    // Node intentionally includes enumerable prototype values and, on
+    // Windows, chooses the first case-insensitive key in lexical order.
+    // Preserve that selection before replacing the private channel keys.
+    const keys = [];
+    for (const key in supplied) keys.push(key);
+    const normalize = key => process.platform === 'win32' ? key.toUpperCase() : key;
+    const optionKey = (process.platform === 'win32' ? keys.slice().sort() : keys)
+      .find(key => normalize(key) === 'NODE_OPTIONS');
+    const additions = privateEnvironment(id, optionKey === undefined ? undefined : supplied[optionKey]);
+    const result = Object.create(null);
+    for (const key of keys) {
+      if (normalize(key) !== 'SALAH_EVIDENCE_EVALUATION' && !Object.hasOwn(additions, normalize(key))) {
+        result[key] = supplied[key];
+      }
+    }
+    Object.assign(result, additions);
     return result;
+  }
+
+  function debugChildLaunch(id, mode, executable, environmentKeys) {
+    if (!debug || !debugDirectory) return;
+    try {
+      // Diagnostics have no protocol or runtime-evidence authority. Keep them
+      // outside stdout/stderr and the event channel so debug cannot change a verdict.
+      if (path.resolve(debugDirectory) === path.resolve(directory)) return;
+      fs.appendFileSync(path.join(debugDirectory, stream + '.jsonl'), JSON.stringify({
+        phase: 'node-child-launch', stream, pid: process.pid, threadId: workers.threadId,
+        launch: id, mode, executable: typeof executable === 'string' ? executable : null,
+        eventsDirectory: directory, preload: __filename, environmentKeys: environmentKeys.slice().sort() }) + '\n',
+      { encoding: 'utf8', mode: 0o600 });
+    } catch { /* Optional diagnostics cannot change the observed command. */ }
   }
 
   function childEnvironmentPairs(pairs, id) {
@@ -512,6 +550,10 @@ if (process.env.SALAH_EVIDENCE_DIR && process.env.SALAH_EVIDENCE_TOKEN) {
     };
     const tagged = options && (options.envPairs === undefined || Array.isArray(options.envPairs))
       ? { ...options, envPairs: childEnvironmentPairs(options.envPairs, id) } : options;
+    if (debug && Array.isArray(tagged?.envPairs)) {
+      debugChildLaunch(id, 'spawn', options?.file,
+        tagged.envPairs.map(pair => pair.slice(0, pair.indexOf('='))));
+    }
     try {
       return Reflect.apply(spawn, child, [tagged]);
     } catch (error) {
@@ -536,6 +578,8 @@ if (process.env.SALAH_EVIDENCE_DIR && process.env.SALAH_EVIDENCE_TOKEN) {
         Array.isArray(args[1]) ? args[1].slice() : [], options?.env || process.env);
       if (options == null || typeof options === 'object' && !Array.isArray(options)) {
         args[optionIndex] = { ...options, env: childEnvironment(options?.env, id) };
+        if (debug) debugChildLaunch(id, mode, mode === 'execSync' || options?.shell ? null : args[0],
+          Object.keys(args[optionIndex].env));
       }
       try {
         const result = Reflect.apply(original, this, args);

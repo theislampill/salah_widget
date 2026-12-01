@@ -12,6 +12,7 @@ import uuid
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -106,7 +107,7 @@ class RunnerLifecycleTests(unittest.TestCase):
                              if source_changed else initial_source]))
             stack.enter_context(patch.object(runner, "host_identity", create=True,
                 return_value={"python": sys.version, "node": "controlled child"}))
-            stack.enter_context(patch.object(runner.subprocess, "run", side_effect=child))
+            stack.enter_context(patch.object(runner.runtime_evidence, "run_process", side_effect=child))
             stack.enter_context(patch.object(runner.time, "monotonic", side_effect=range(100, 200)))
             if classification_fault:
                 stack.enter_context(patch.object(runner, "classify_output", side_effect=KeyboardInterrupt))
@@ -429,6 +430,33 @@ class RunnerLifecycleTests(unittest.TestCase):
 
 
 class RunnerCliTests(unittest.TestCase):
+    def test_debug_runtime_reports_paths_and_keys_without_environment_values(self):
+        with tempfile.TemporaryDirectory(prefix='r28-debug-') as directory:
+            root = Path(directory)
+            (root / 'tests').mkdir()
+            (root / 'index.html').write_text('isolated input')
+            (root / 'config.js').write_text('isolated input')
+            (root / 'tests/r0001-date-sinks.cjs').write_text(
+                'console.log(' + json.dumps(JSON_PASS) + ');\n', encoding='utf-8')
+            out = root / 'receipt with spaces'
+            child = subprocess.run(
+                [sys.executable, str(RUNNER_PATH), '--root', str(root), '--output', str(out),
+                 '--select', 'r0001-date-sinks', '--debug-runtime'],
+                env=dict(os.environ, R0028_SECRET_CONTROL='do-not-print-this-value'),
+                capture_output=True, text=True, timeout=30)
+            self.assertEqual(child.returncode, 0, child.stdout + child.stderr)
+            records = [json.loads(line.removeprefix('[r0028-runtime] '))
+                       for line in child.stderr.splitlines() if line.startswith('[r0028-runtime] ')]
+            launch = next(item for item in records if item['phase'] == 'launch')
+            self.assertEqual(launch['channelPath'], str(out / 'runtime/r0001-date-sinks/events'))
+            self.assertIn('node_runtime_evidence.cjs', launch['preloadArgument'])
+            self.assertIn('R0028_SECRET_CONTROL', launch['environmentKeys'])
+            self.assertIn('SALAH_EVIDENCE_TOKEN', launch['environmentKeys'])
+            self.assertNotIn('do-not-print-this-value', child.stdout + child.stderr)
+            receipt = json.loads((out / 'results.json').read_text(encoding='utf-8'))
+            self.assertEqual(receipt['verdict'], 'PASS')
+            self.assertTrue(receipt['sourceUnchanged'])
+
     def test_actual_qualification_caller_preserves_runner_exit_and_receipt(self):
         cp9 = RUNNER_PATH.parent
         sys.path.insert(0, str(cp9))
@@ -535,6 +563,114 @@ class RunnerMutationTests(unittest.TestCase):
                     self.assertIn("Ran ", output, "mutant must reach the named tests")
                     self.assertNotIn("SyntaxError", output)
                     self.assertTrue("FAIL:" in output or "ERROR:" in output)
+
+
+class RuntimeLaunchPortabilityTests(unittest.TestCase):
+    def test_nested_temporary_workspaces_stay_in_initial_receipt_without_path_growth(self):
+        with tempfile.TemporaryDirectory(prefix='r28-temp-') as directory:
+            original = runner.command_env(Path(directory) / 'receipt', 'outer', {}, 'unittest')
+            anchor = Path(original['SALAH_REGRESSION_TEMP_ROOT'])
+            out = anchor / ('nested-' * 12) / 'receipt'
+            with patch.dict(os.environ, original):
+                first = runner.command_env(out, 'a-long-controller-name', {}, 'unittest')
+                second = runner.command_env(out, 'a-long-controller-name', {}, 'unittest')
+                outside = runner.command_env(Path(directory) / 'independent', 'other', {}, 'auto')
+            self.assertEqual(Path(first['TMP']).parent, anchor)
+            self.assertEqual(first['TMP'], first['TEMP'])
+            self.assertEqual(first['TMP'], first['TMPDIR'])
+            self.assertNotEqual(first['TMP'], second['TMP'])
+            self.assertEqual(first['SALAH_REGRESSION_TEMP_ROOT'], str(anchor))
+            self.assertEqual(Path(outside['TMP']).parent, Path(directory) / 'independent/tmp')
+
+    def test_ambient_temporary_root_cannot_redirect_nested_work(self):
+        with tempfile.TemporaryDirectory(prefix='r28-temp-') as directory:
+            original = runner.command_env(Path(directory) / 'receipt', 'outer', {}, 'unittest')
+            anchor = Path(original['SALAH_REGRESSION_TEMP_ROOT'])
+            for token in ('', 'not-the-current-receipt-token'):
+                with self.subTest(token=token):
+                    out = anchor / ('unbound-' + str(len(token))) / 'receipt'
+                    with patch.dict(os.environ, dict(original, SALAH_REGRESSION_TEMP_TOKEN=token)):
+                        child = runner.command_env(out, 'probe', {}, 'unittest')
+                    self.assertEqual(Path(child['TMP']).parent, out / 'tmp')
+
+    def test_timeout_stops_a_ready_descendant_before_receipt_capture(self):
+        # Gate the *test's* wait on a real child marker. This exercises the
+        # timeout boundary without timing interpreter startup against 150 ms.
+        with tempfile.TemporaryDirectory(prefix='r28-tree-') as directory:
+            root = Path(directory)
+            out = root / 'receipt'
+            (root / 'tests').mkdir()
+            marker = out / 'descendant.pid'
+            target = root / 'probe.py'
+            descendant = ('import os,time; from pathlib import Path; '
+                          f'Path({str(marker)!r}).write_text(str(os.getpid())); time.sleep(60)')
+            target.write_text('import subprocess,sys,time\n'
+                              f'subprocess.Popen([sys.executable,"-c",{descendant!r}])\n'
+                              'time.sleep(60)\n', encoding='utf-8')
+            manifest = {'schema': runner.POPULATION_SCHEMA, 'nativeTestGlob': [],
+                        'commands': [{'name': 'probe', 'argv': [sys.executable, str(target)],
+                                      'protocol': 'auto', 'inputs': ['probe.py'], 'covers': []}],
+                        'modules': [], 'exclusions': []}
+            (root / runner.POPULATION_FILE).write_text(json.dumps(manifest), encoding='utf-8')
+            original_wait = subprocess.Popen.wait
+
+            def ready_wait(process, *args, **kwargs):
+                if str(target) in process.args and not marker.exists():
+                    deadline = time.monotonic() + 15
+                    while not marker.exists() and time.monotonic() < deadline:
+                        time.sleep(.01)
+                    self.assertTrue(marker.exists(), 'real descendant never became ready')
+                return original_wait(process, *args, **kwargs)
+
+            def alive(pid):
+                if os.name == 'nt':
+                    import ctypes
+                    from ctypes import wintypes
+                    kernel = ctypes.WinDLL('kernel32', use_last_error=True)
+                    kernel.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+                    kernel.OpenProcess.restype = wintypes.HANDLE
+                    kernel.GetExitCodeProcess.argtypes = [wintypes.HANDLE, ctypes.POINTER(wintypes.DWORD)]
+                    kernel.CloseHandle.argtypes = [wintypes.HANDLE]
+                    handle = kernel.OpenProcess(0x1000, False, pid)
+                    if not handle:
+                        return False
+                    try:
+                        code = wintypes.DWORD()
+                        self.assertTrue(kernel.GetExitCodeProcess(handle, ctypes.byref(code)))
+                        return code.value == 259
+                    finally:
+                        kernel.CloseHandle(handle)
+                status = Path('/proc') / str(pid) / 'stat'
+                if status.exists() and status.read_text().rsplit(')', 1)[1].strip().startswith('Z'):
+                    return False
+                try:
+                    os.kill(pid, 0)
+                    return True
+                except ProcessLookupError:
+                    return False
+
+            pid = None
+            try:
+                with patch.object(subprocess.Popen, 'wait', ready_wait), contextlib.redirect_stdout(io.StringIO()):
+                    result = runner.run(root, out, selected=['probe'], timeout=.15)
+                self.assertTrue(marker.exists())
+                pid = int(marker.read_text())
+                self.assertEqual(result['commands'][0]['execution']['state'], 'timed-out')
+                self.assertEqual(result['verdict'], 'INCOMPLETE')
+                self.assertFalse(alive(pid), 'timeout left the ready descendant running')
+                termination = result['commands'][0]['execution']['termination']
+                self.assertTrue(termination['rootReaped'], termination)
+                self.assertEqual(termination['errors'], [], termination)
+            finally:
+                if pid is None and marker.exists():
+                    pid = int(marker.read_text())
+                if pid is not None and alive(pid):
+                    if os.name == 'nt':
+                        subprocess.run(['taskkill', '/PID', str(pid), '/T', '/F'],
+                                       capture_output=True, timeout=10)
+                    else:
+                        import signal
+                        os.kill(pid, signal.SIGKILL)
 
 
 if __name__ == "__main__":

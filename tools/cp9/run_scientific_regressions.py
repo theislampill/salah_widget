@@ -77,6 +77,7 @@ def run(root, out):
                 token=runtime_evidence.child_token(invocation, name) if invocation else None,
                 node_test_reporter=name == 'scientific-js')
             row = {'name': name, 'command': command, 'launchedCommand': actual, 'exitCode': None,
+                   'workingDirectory': str(target.resolve()),
                    'execution': {'state': 'running', 'returnCode': None}, 'runtime': channel,
                    'seconds': 0.0, 'logSha256': None}
             rows.append(row)
@@ -86,17 +87,27 @@ def run(root, out):
             interrupted = False
             with log.open('wb') as stream:
                 try:
-                    child = subprocess.run(actual, cwd=target, stdout=stream, stderr=subprocess.STDOUT,
-                                           timeout=600, env=environment)
+                    child = runtime_evidence.run_process(
+                        actual, cwd=target, stdout=stream, stderr=subprocess.STDOUT,
+                        timeout=600, env=environment, debug_stream=stream)
                     row['exitCode'] = child.returncode
                     row['execution'] = {'state': 'exited', 'returnCode': child.returncode}
-                except subprocess.TimeoutExpired:
+                except subprocess.TimeoutExpired as error:
                     row['execution']['state'] = 'timed-out'
+                    if hasattr(error, 'termination'):
+                        row['execution']['termination'] = error.termination
                 except OSError as error:
                     row['execution']['state'] = 'launch-failed'
                     row['launchError'] = str(error)
-                except KeyboardInterrupt:
+                    row['launchErrorDetails'] = {
+                        'type': type(error).__name__, 'errno': error.errno,
+                        'winerror': getattr(error, 'winerror', None), 'message': str(error)}
+                    stream.write(('SCIENTIFIC launch-failed: ' + str(error) + '\n').encode(
+                        'utf-8', errors='backslashreplace'))
+                except KeyboardInterrupt as error:
                     row['execution']['state'] = 'cancelled'
+                    if hasattr(error, 'termination'):
+                        row['execution']['termination'] = error.termination
                     interrupted = True
             row['runtime'] = runtime_evidence.capture_runtime(channel, row['execution'])
             row['seconds'] = time.monotonic() - started

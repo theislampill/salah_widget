@@ -14,6 +14,7 @@ import signal
 import sys
 import tempfile
 import textwrap
+import time
 import unittest
 from unittest.mock import patch
 
@@ -99,24 +100,40 @@ class InterruptionEvidenceTests(unittest.TestCase):
         name = 'test_alpha (__main__.Fixture.test_alpha)'
         message = 'AssertionError: typed failure before interruption'
         source = '''
-            from pathlib import Path
             import os, unittest
             class Fixture(unittest.TestCase):
                 def test_alpha(self): self.fail('typed failure before interruption')
-                def test_beta(self):
-                    root = Path(__file__).parent
-                    log = root / 'receipt/probe.log'
-                    (root / 'removed-human-log.txt').write_bytes(log.read_bytes())
-                    log.unlink()
-                    os._exit(0)
+                def test_beta(self): os._exit(0)
             unittest.main(verbosity=2)
         '''
         for protocol in ('unittest', 'unittest-cases'):
             with self.subTest(protocol=protocol):
-                _, out, row = self.execute(protocol, source, protocol=protocol,
-                                          declarations=[self.declaration(name, message)])
+                original = Path.read_bytes
+                removed = False
+                expected_log = self.base / protocol / 'receipt/probe.log'
+
+                def remove_closed_log(path):
+                    nonlocal removed
+                    if path == expected_log and not removed:
+                        # execute_command reaches this read only after closing
+                        # its writer. Windows cannot unlink an open log handle;
+                        # damage the same persisted fact at this common boundary.
+                        raw = original(path)
+                        (path.parent.parent / 'removed-human-log.txt').write_bytes(raw)
+                        path.unlink()
+                        removed = True
+                    return original(path)
+
+                with patch.object(Path, 'read_bytes', remove_closed_log):
+                    _, out, row = self.execute(protocol, source, protocol=protocol,
+                                              declarations=[self.declaration(name, message)])
+                self.assertTrue(removed)
                 self.assertFalse((out / 'probe.log').exists())
                 self.assertEqual(row['execution'], {'state': 'exited', 'returnCode': 0})
+                records = row['output']['evidence']['runtime']['records']
+                unfinished = [record for record in records
+                              if record['data'].get('name') == 'test_beta (__main__.Fixture.test_beta)']
+                self.assertEqual([record['event'] for record in unfinished], ['unittest.test.start'])
                 self.assert_failed_case_without_credit(row, name, message)
 
     def test_parent_sigint_during_log_read_preserves_already_captured_failure(self):
@@ -204,25 +221,42 @@ class InterruptionEvidenceTests(unittest.TestCase):
 
     def test_scientific_timeout_retains_a_completed_viewer_failure(self):
         marker = 'completed viewer failure before outer timeout'
-        pid_path = self.base / 'waiting-js.pid'
-        def stop_owned_child():
-            if pid_path.exists():
-                try:
-                    os.kill(int(pid_path.read_text()), signal.SIGTERM)
-                except ProcessLookupError:
-                    pass
-        self.addCleanup(stop_owned_child)
+        ready_path = self.base / 'waiting-js.ready'
         def prepare(root, out):
             javascript = ("import test from 'node:test';import fs from 'node:fs';\n"
-                          f"fs.writeFileSync({json.dumps(str(pid_path))}, String(process.pid));\n"
-                          "test('waiting after failed builder', async()=>{await new Promise(r=>setTimeout(r,20000));});\n")
+                          "test('waiting after failed builder', async()=>{\n"
+                          f" fs.writeFileSync({json.dumps(str(ready_path))}, 'ready');\n"
+                          " await new Promise(()=>{setInterval(()=>{},1000);});\n});\n")
             self.vendor(root, viewer=f"raise RuntimeError({marker!r})\n", javascript=javascript,
                         js_name='waiting after failed builder')
-        root, out, row = self.execute('timeout', self.scientific_wrapper(), protocol='scientific',
-                                      declarations=[self.declaration('viewer-build', 'exit 1')],
-                                      prepare=prepare, timeout=2)
-        self.assertTrue(pid_path.exists(), 'the subsequent scientific JS child must have started')
+        original_wait = runner.subprocess.Popen.wait
+        fixture_path = self.base / 'timeout/fixture.py'
+        ready = False
+
+        def wait_after_child_ready(child, timeout=None):
+            nonlocal ready
+            if timeout is not None and str(fixture_path) in child.args and not ready:
+                # The intended boundary is a completed failing viewer followed
+                # by an active JS test. Startup speed is not the assertion.
+                # A separate bounded watchdog still catches failure to start.
+                deadline = time.monotonic() + 30
+                while not ready_path.exists() and child.poll() is None and time.monotonic() < deadline:
+                    time.sleep(0.01)
+                ready = ready_path.exists()
+            return original_wait(child, timeout=timeout)
+
+        with patch.object(runner.subprocess.Popen, 'wait', wait_after_child_ready):
+            root, out, row = self.execute('timeout', self.scientific_wrapper(), protocol='scientific',
+                                          declarations=[self.declaration('viewer-build', 'exit 1')],
+                                          prepare=prepare, timeout=0.2)
+        self.assertTrue(ready, 'the timeout must be armed only after the intended JS child is ready')
+        self.assertTrue(ready_path.exists(), 'the subsequent scientific JS child must have started')
         self.assertEqual(row['execution']['state'], 'timed-out')
+        # The runner owns the process tree and has already terminated it. Do
+        # not signal a PID from an old marker after that ownership has ended.
+        termination = row['execution']['termination']
+        self.assertTrue(termination['rootReaped'], termination)
+        self.assertEqual(termination['errors'], [], termination)
         self.assertIn(marker, (out / 'scientific/viewer-build.log').read_text())
         failures = [case['message'] for case in row['output']['cases'] if case['state'] == 'fail']
         failures += [issue['message'] for issue in row['output']['evidence']['issues'] if issue['kind'] == 'failure']

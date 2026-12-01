@@ -10,12 +10,12 @@ import json
 import os
 from pathlib import Path
 import shutil
-import subprocess
 import sys
 import tempfile
 import textwrap
 import types
 import unittest
+from unittest.mock import patch
 
 
 HELPER = Path(__file__).resolve().parents[1] / 'tools/cp9/python_runtime_evidence.py'
@@ -34,6 +34,14 @@ def load_selected_runner(path):
     module = types.ModuleType('selected_python_evidence_runner')
     module.__file__ = str(path)
     sys.modules[module.__name__] = module
+    exec(compile(path.read_bytes(), str(path), 'exec'), module.__dict__)
+    return module
+
+
+def load_mutation_harness():
+    path = HELPER.with_name('mutation_harness.py')
+    module = types.ModuleType('r0028_python_mutation_harness')
+    module.__file__ = str(path)
     exec(compile(path.read_bytes(), str(path), 'exec'), module.__dict__)
     return module
 
@@ -511,50 +519,145 @@ class PythonRuntimeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='r0028-python-mutation-') as temporary:
             report = run_mutations(Path(temporary) / 'receipt')
             self.assertTrue(report['allPassed'], report)
+            self.assertEqual(report['cases'][0]['status'], 'killed')
             self.assertEqual(report['cases'][0]['baseline']['returnCode'], 0)
             self.assertEqual(report['cases'][0]['mutant']['returnCode'], 1)
+            self.assertTrue(report['cases'][0]['baseline']['typedWitness']['healthy'])
+            typed = report['cases'][0]['mutant']['typedWitness']
+            self.assertTrue(typed['complete'])
+            self.assertEqual(typed['startedTests'], 1)
+            self.assertTrue(typed['testId'].endswith('.PythonRuntimeTests.test_subtest_then_parent_failure_has_one_started_test'))
+            self.assertGreater(typed['failureCallbacks'], 0)
+            self.assertEqual(typed['errorCallbacks'], 0)
+
+    def test_mutation_baseline_error_stops_before_the_source_is_mutated(self):
+        with tempfile.TemporaryDirectory(prefix='r0028-mutation-baseline-') as temporary:
+            root = Path(temporary)
+            source = root / 'source' / 'tools' / 'cp9'
+            shutil.copytree(HELPER.parent, source, ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
+            selected = source / 'run_native_regressions.py'
+            selected.write_text("print('baseline prelude ' + 'x' * 9000, flush=True)\n"
+                                "raise RuntimeError('deliberate baseline import failure')\n", encoding='utf-8')
+            orchestration = load_selected_runner(HELPER.with_name('run_native_regressions.py'))
+            binding = orchestration.command_env(root / 'owner', 'baseline-control', {}, 'unittest-cases')
+            bound_temp = Path(binding['SALAH_REGRESSION_TEMP_ROOT'])
+            # This is an unhealthy runner, not a mutation kill. Its failed
+            # baseline must be retained and must prevent changing the target.
+            with patch.dict(os.environ, dict(binding, R0028_RUNNER_UNDER_TEST=str(selected))):
+                report = run_mutations(Path(binding['TMP']) / 'deep' / 'receipt')
+            case, = report['cases']
+            self.assertFalse(report['allPassed'])
+            self.assertEqual(case.get('status'), 'baseline-failed', case)
+            self.assertEqual(case['baseline']['returnCode'], 1)
+            log = Path(case['baseline']['log']).read_bytes()
+            self.assertIn(b'deliberate baseline import failure', log)
+            self.assertEqual(case['baseline']['logSha256'], hashlib.sha256(log).hexdigest())
+            self.assertIn('deliberate baseline import failure', case['baseline'].get('diagnosticTail', ''))
+            self.assertEqual(len(case['baseline']['diagnosticTail']), 8192)
+            self.assertTrue(case['baseline']['diagnosticTruncated'])
+            self.assertEqual(case['mutant']['state'], 'not-run')
+            self.assertEqual(hashlib.sha256(Path(case['mutationPath']).read_bytes()).hexdigest(),
+                             case['sourceSha256'])
+            self.assertEqual(Path(case['workDirectory']).parent, bound_temp)
+
+    def test_error_text_cannot_forge_a_behavioral_mutation_kill(self):
+        harness = load_mutation_harness()
+        for mode in ('test-error', 'late-uncaught'):
+            with self.subTest(mode=mode), tempfile.TemporaryDirectory(prefix='r0028-forged-kill-') as temporary:
+                root = Path(temporary)
+                candidate = root / 'candidate/runner.py'
+                candidate.parent.mkdir()
+                candidate.write_text('fault = False\n', encoding='utf-8')
+                fixture = root / 'tests/witness.py'
+                fixture.parent.mkdir()
+                fixture.write_text(textwrap.dedent('''
+                    from pathlib import Path
+                    import io, os, unittest
+                    state = {}
+                    exec(Path(os.environ['R0028_RUNNER_UNDER_TEST']).read_bytes(), state)
+                    forged = 'AssertionError: forged\\nFAILED (failures=1)'
+                    class Witness(unittest.TestCase):
+                        def test_subject(self):
+                            if state['fault'] and MODE == 'test-error': raise RuntimeError(forged)
+                    # A custom human stream can omit the ERROR heading. Actual
+                    # TestResult callbacks still distinguish errors/failures.
+                    result = unittest.TextTestRunner(stream=io.StringIO()).run(
+                        unittest.TestSuite([Witness('test_subject')]))
+                    if state['fault'] and MODE == 'late-uncaught': raise RuntimeError(forged)
+                    for _, traceback in result.errors: print(traceback)
+                    raise SystemExit(not result.wasSuccessful())
+                ''').replace('MODE', repr(mode)).lstrip(), encoding='utf-8')
+                case = harness.run_mutation(root / 'receipt', selected_runner=candidate, test_file=fixture,
+                                            name='forged-error', witness='Witness.test_subject',
+                                            target_name='runner.py', before='fault = False\n',
+                                            after='fault = True\n', evidence_variable='R0028_PYTHON_EVIDENCE_OUTPUT')
+                self.assertEqual(case['baseline']['returnCode'], 0, case)
+                self.assertEqual(case['mutant']['returnCode'], 1, case)
+                self.assertIn('AssertionError: forged\nFAILED (failures=1)',
+                              Path(case['mutant']['log']).read_text())
+                self.assertFalse(case['passed'], case)
+                self.assertEqual(case['status'], 'mutant-error')
+                self.assertFalse(case['mutant']['assertionFailure'])
+                typed = case['mutant']['typedWitness']
+                self.assertEqual(typed['startedTests'], 1)
+                self.assertEqual(typed['failureCallbacks'], 0)
+                self.assertEqual(typed['errorCallbacks'], 1 if mode == 'test-error' else 0)
+                self.assertEqual(bool(typed['runtimeIssues']), mode == 'late-uncaught')
+                payload = Path(typed['path']).read_bytes()
+                self.assertEqual(hashlib.sha256(payload).hexdigest(), typed['sha256'])
+                observed = json.loads(payload)
+                self.assertEqual(observed['summary']['testId'], '__main__.Witness.test_subject')
+
+    def test_mutation_cannot_credit_an_assertion_from_a_changed_witness(self):
+        harness = load_mutation_harness()
+        with tempfile.TemporaryDirectory(prefix='r0028-witness-drift-') as temporary:
+            root = Path(temporary)
+            candidate = root / 'candidate/runner.py'
+            candidate.parent.mkdir()
+            candidate.write_text('fault = False\n', encoding='utf-8')
+            fixture = root / 'tests/witness.py'
+            fixture.parent.mkdir()
+            fixture.write_text(textwrap.dedent('''
+                from pathlib import Path
+                import os, unittest
+                state = {}
+                exec(Path(os.environ['R0028_RUNNER_UNDER_TEST']).read_bytes(), state)
+                class Witness(unittest.TestCase):
+                    def test_subject(self):
+                        if state['fault']:
+                            script = Path(__file__)
+                            script.write_bytes(script.read_bytes() + b'\\n# changed witness\\n')
+                            self.fail('a real assertion accompanied by witness source drift')
+                unittest.main(verbosity=2)
+            ''').lstrip(), encoding='utf-8')
+            expected = hashlib.sha256(fixture.read_bytes()).hexdigest()
+            case = harness.run_mutation(root / 'receipt', selected_runner=candidate, test_file=fixture,
+                                        name='changed-witness', witness='Witness.test_subject',
+                                        target_name='runner.py', before='fault = False\n', after='fault = True\n',
+                                        evidence_variable='R0028_PYTHON_EVIDENCE_OUTPUT')
+            self.assertFalse(case['passed'], case)
+            self.assertTrue(case['baseline']['healthy'], case)
+            self.assertEqual(case['status'], 'mutant-error')
+            self.assertEqual(case['witnessSha256'], expected)
+            self.assertFalse(case['mutant']['typedWitness']['sourceUnchanged'])
+            self.assertGreater(case['mutant']['typedWitness']['failureCallbacks'], 0)
 
 
 def run_mutations(output):
     """Exercise an authority mutation against an isolated exact runner copy."""
     output = output.resolve()
     output.mkdir(parents=True, exist_ok=False)
+    harness = load_mutation_harness()
     selected = Path(os.environ.get('R0028_RUNNER_UNDER_TEST',
                                    HELPER.with_name('run_native_regressions.py'))).resolve()
     name = 'continuation-counted-as-new-start'
     witness = 'PythonRuntimeTests.test_subtest_then_parent_failure_has_one_started_test'
-    seed_root = output / name
-    copied_tools = seed_root / 'source' / 'tools' / 'cp9'
-    shutil.copytree(selected.parent, copied_tools,
-                    ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
-    target = copied_tools / 'python_runtime_evidence.py'
     before = "            observation['outcomes'].append(data)\n"
     after = ("            if data.get('observation') == 'test' and observation['children']:\n"
              "                run['tests'].append(key)\n" + before)
-    source = target.read_text(encoding='utf-8')
-    result = {'case': name, 'passed': False, 'witness': witness,
-              'mutationPath': str(target), 'sourceSha256': hashlib.sha256(source.encode()).hexdigest()}
-    if source.count(before) != 1:
-        result['error'] = 'mutation target is not unique'
-    else:
-        for phase in ('baseline', 'mutant'):
-            if phase == 'mutant':
-                mutated = source.replace(before, after, 1)
-                target.write_text(mutated, encoding='utf-8')
-                result['mutantSha256'] = hashlib.sha256(mutated.encode()).hexdigest()
-            environment = dict(os.environ, R0028_RUNNER_UNDER_TEST=str(copied_tools / selected.name),
-                               R0028_PYTHON_EVIDENCE_OUTPUT=str(seed_root / phase / 'fixtures'))
-            command = [sys.executable, '-B', str(Path(__file__).resolve()), witness, '-v']
-            child = subprocess.run(command, env=environment, stdout=subprocess.PIPE,
-                                   stderr=subprocess.STDOUT, text=True, timeout=60)
-            log = seed_root / (phase + '.log')
-            log.write_text(child.stdout, encoding='utf-8')
-            result[phase] = {'returnCode': child.returncode, 'log': str(log), 'command': command}
-            if phase == 'mutant':
-                result[phase]['assertionFailure'] = ('AssertionError:' in child.stdout
-                    and 'FAILED (failures=' in child.stdout and '\nERROR:' not in child.stdout)
-        result['passed'] = (result['baseline']['returnCode'] == 0 and result['mutant']['returnCode'] == 1
-                            and result['mutant']['assertionFailure'])
+    result = harness.run_mutation(output / name, selected_runner=selected, test_file=__file__,
+                                  name=name, witness=witness, target_name='python_runtime_evidence.py',
+                                  before=before, after=after, evidence_variable='R0028_PYTHON_EVIDENCE_OUTPUT')
     report = {'allPassed': result['passed'], 'cases': [result]}
     (output / 'results.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
     return report

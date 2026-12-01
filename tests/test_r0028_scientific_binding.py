@@ -19,6 +19,11 @@ RUNNER = PRODUCER.with_name('run_native_regressions.py')
 TOKEN = 'e3af4727-734c-4ebf-8320-55c545936580'
 
 
+def execution_diagnostics(receipt):
+    fields = ('name', 'execution', 'workingDirectory', 'launchedCommand', 'launchErrorDetails')
+    return [{field: row.get(field) for field in fields} for row in receipt['commands']]
+
+
 class ScientificBindingTests(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory(prefix='r0028-science-binding-')
@@ -32,7 +37,8 @@ class ScientificBindingTests(unittest.TestCase):
         (vendor / 'tools/build_cp75_viewer.py').write_text(
             "from pathlib import Path\n"
             "Path('dist/viewer.txt').write_text('viewer-built', encoding='utf-8')\n"
-            "print('viewer-built')\n", encoding='utf-8')
+            "print('viewer-built')\n"
+            "print('viewer-cwd=' + str(Path.cwd().resolve()))\n", encoding='utf-8')
         (vendor / 'tests/viewer.test.mjs').write_text(
             "import test from 'node:test';\n"
             "import assert from 'node:assert/strict';\n"
@@ -50,15 +56,16 @@ class ScientificBindingTests(unittest.TestCase):
         self.child_temp = self.base / 'child-temp'
         self.child_temp.mkdir()
 
-    def invoke(self, out, *, token=TOKEN, direct=False):
+    def invoke(self, out, *, token=TOKEN, direct=False, child_executable=None):
         env = dict(os.environ, PYTHONDONTWRITEBYTECODE='1', PYTHONUTF8='1',
                    TMPDIR=str(self.child_temp), TMP=str(self.child_temp), TEMP=str(self.child_temp))
         env.pop('NATIVE_REGRESSION_INVOCATION', None)
         if token is not None:
             env['NATIVE_REGRESSION_INVOCATION'] = token
-        if direct:
-            program = ("from pathlib import Path\nimport runpy\n"
+        if direct or child_executable is not None:
+            program = ("from pathlib import Path\nimport runpy, sys\n"
                        f"producer = runpy.run_path({str(PRODUCER)!r})\n"
+                       + (f"sys.executable = {str(child_executable)!r}\n" if child_executable else '') +
                        f"result = producer['run'](Path({str(self.root)!r}), Path({str(out)!r}))\n"
                        "raise SystemExit(0 if result['status'] == 'PASS' else 1)\n")
             argv = [sys.executable, '-B', '-c', program]
@@ -68,12 +75,15 @@ class ScientificBindingTests(unittest.TestCase):
                               text=True, encoding='utf-8', timeout=30)
 
     def read_success(self, out, child):
-        self.assertEqual(child.returncode, 0, child.stdout + child.stderr)
+        self.assertTrue((out / 'results.json').is_file(), child.stdout + child.stderr)
         result = json.loads((out / 'results.json').read_text(encoding='utf-8'))
+        self.assertEqual(child.returncode, 0,
+                         (child.stdout + child.stderr, execution_diagnostics(result)))
         self.assertEqual(result['status'], 'PASS')
         self.assertIs(result['oracleUnchanged'], True)
         self.assertEqual([(row['name'], row['exitCode']) for row in result['commands']],
-                         [('viewer-build', 0), ('scientific-js', 0), ('scientific-python', 0)])
+                         [('viewer-build', 0), ('scientific-js', 0), ('scientific-python', 0)],
+                         execution_diagnostics(result))
         self.assertEqual(child.stdout.splitlines(),
                          ['viewer-build 0', 'scientific-js 0', 'scientific-python 0'])
         self.assertEqual(list(self.child_temp.iterdir()), [], 'producer must clean its disposable copy')
@@ -86,6 +96,33 @@ class ScientificBindingTests(unittest.TestCase):
         result = self.read_success(out, self.invoke(out))
         self.assertEqual(result.get('invocation'), TOKEN)
         self.assertEqual(result.get('outputDirectory'), str((self.base / 'receipt').resolve()))
+        actual_cwd = next(line.removeprefix('viewer-cwd=')
+                          for line in (out / 'viewer-build.log').read_text(encoding='utf-8').splitlines()
+                          if line.startswith('viewer-cwd='))
+        self.assertEqual([row.get('workingDirectory') for row in result['commands']], [actual_cwd] * 3)
+
+    def test_launch_failure_receipt_identifies_working_directory_and_os_error(self):
+        # A real failed process launch must diagnose its boundary without
+        # inventing an exit or attempting the later scientific children.
+        out = self.base / 'launch-failure'
+        missing = self.base / 'absent-python.exe'
+        child = self.invoke(out, child_executable=missing)
+        self.assertEqual(child.returncode, 1, child.stdout + child.stderr)
+        result = json.loads((out / 'results.json').read_text(encoding='utf-8'))
+        self.assertEqual(result['status'], 'INCOMPLETE', result)
+        self.assertFalse(result['complete'], result)
+        self.assertEqual(len(result['commands']), 1, result)
+        row = result['commands'][0]
+        self.assertEqual(row['execution'], {'state': 'launch-failed', 'returnCode': None}, row)
+        self.assertIsNone(row['exitCode'], row)
+        self.assertEqual(Path(row.get('workingDirectory', '')).parent.parent, self.child_temp.resolve(), row)
+        details = row.get('launchErrorDetails', {})
+        self.assertEqual(details.get('type'), 'FileNotFoundError', row)
+        self.assertEqual(details.get('errno'), 2, row)
+        self.assertEqual(details.get('winerror'), 2 if os.name == 'nt' else None, row)
+        self.assertEqual(details.get('message'), row['launchError'], row)
+        self.assertIn(row['launchError'], (out / 'viewer-build.log').read_text(encoding='utf-8'))
+        self.assertEqual(list(self.child_temp.iterdir()), [], 'producer must clean its disposable copy')
 
     def test_receipt_hashes_every_closed_child_log(self):
         # An omitted digest or a digest of pre-flush bytes cannot bind the consumer's retained log.
@@ -177,10 +214,12 @@ class ScientificBindingTests(unittest.TestCase):
         (self.root / 'tests/regression-population.json').write_text(json.dumps(manifest), encoding='utf-8')
         (self.root / 'tests/expected-failures.json').write_text(json.dumps(ledger), encoding='utf-8')
 
-    def invoke_registered(self, out):
+    def invoke_registered(self, out, *, temporary_environment=None):
         env = dict(os.environ, PYTHONDONTWRITEBYTECODE='1', PYTHONUTF8='1',
                    TMPDIR=str(self.child_temp), TMP=str(self.child_temp), TEMP=str(self.child_temp))
         env.pop('NATIVE_REGRESSION_INVOCATION', None)
+        if temporary_environment is not None:
+            env.update(temporary_environment)
         child = subprocess.run(
             [sys.executable, '-B', str(RUNNER), '--root', str(self.root), '--output', str(out),
              '--select', 'vendor-scientific', '--timeout', '30'],
@@ -209,6 +248,35 @@ class ScientificBindingTests(unittest.TestCase):
         self.assertTrue(science['invocation'])
         self.assertEqual(science['outputDirectory'], str((out / 'scientific').resolve()))
 
+    def test_nested_scientific_receipt_uses_the_original_temporary_root(self):
+        # A long retained-receipt path must not become the scientific cwd.
+        # This launches the actual children on every host, including Windows;
+        # it neither mocks CreateProcess nor requires a symlink capability.
+        self.scientific_failure('beta')
+        self.register_scientific()
+        spec = importlib.util.spec_from_file_location('r0028_temp_root_owner', RUNNER)
+        owner = importlib.util.module_from_spec(spec)
+        exec(compile(RUNNER.read_bytes(), str(RUNNER), 'exec'), owner.__dict__)
+        environment = owner.command_env(self.base / 'outer', 'outer', {}, 'unittest')
+        temporary_root = Path(environment['SALAH_REGRESSION_TEMP_ROOT'])
+        out = temporary_root / ('nested-' + 'x' * 70) / ('retained-' + 'y' * 70) / 'receipt'
+        child, result, _ = self.invoke_registered(out, temporary_environment=environment)
+        science = json.loads((out / 'scientific/results.json').read_text(encoding='utf-8'))
+        self.assertEqual(child.returncode, 3,
+                         (child.stdout + child.stderr, execution_diagnostics(science)))
+        self.assertEqual(result['verdict'], 'PASS_WITH_DECLARED_FAILURES (1)')
+        self.assertEqual([row['exitCode'] for row in science['commands']], [0, 1, 0],
+                         execution_diagnostics(science))
+        observed_cwd = next(line.removeprefix('viewer-cwd=')
+                            for line in (out / 'scientific/viewer-build.log').read_text(encoding='utf-8').splitlines()
+                            if line.startswith('viewer-cwd='))
+        for row in science['commands']:
+            diagnostic = (row['name'], row['workingDirectory'])
+            self.assertEqual(row['workingDirectory'], observed_cwd, diagnostic)
+            working_directory = Path(row['workingDirectory'])
+            self.assertTrue(working_directory.is_relative_to(temporary_root.resolve()), diagnostic)
+            self.assertFalse(working_directory.is_relative_to(out.resolve()), diagnostic)
+
     def test_registered_prior_science_cannot_credit_a_new_failure(self):
         # Same child exit vector does not make prior beta evidence current gamma evidence.
         self.scientific_failure('beta')
@@ -216,7 +284,7 @@ class ScientificBindingTests(unittest.TestCase):
         old_child = self.invoke(prior, token='earlier-scientific-invocation')
         self.assertEqual(old_child.returncode, 1, old_child.stdout + old_child.stderr)
         old = json.loads((prior / 'results.json').read_text(encoding='utf-8'))
-        self.assertEqual([row['exitCode'] for row in old['commands']], [0, 1, 0])
+        self.assertEqual([row['exitCode'] for row in old['commands']], [0, 1, 0], execution_diagnostics(old))
         self.assertIn('not ok 1 - beta', (prior / 'scientific-js.log').read_text(encoding='utf-8'))
         self.scientific_failure('gamma')
         for mode in ('stale-results-dir', 'replaced-child-log'):
@@ -228,7 +296,8 @@ class ScientificBindingTests(unittest.TestCase):
                 out = self.base / mode
                 child, result, row = self.invoke_registered(out)
                 fresh = json.loads((out / 'scientific/results.json').read_text(encoding='utf-8'))
-                self.assertEqual([item['exitCode'] for item in fresh['commands']], [0, 1, 0])
+                self.assertEqual([item['exitCode'] for item in fresh['commands']], [0, 1, 0],
+                                 execution_diagnostics(fresh))
                 gamma_log = 'scientific-js.before-copy.log' if mode == 'replaced-child-log' else 'scientific-js.log'
                 self.assertIn('not ok 1 - gamma', (out / 'scientific' / gamma_log).read_text(encoding='utf-8'))
                 if mode == 'replaced-child-log':

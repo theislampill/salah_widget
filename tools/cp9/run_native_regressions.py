@@ -1514,10 +1514,14 @@ def adjudicate(row, out, entries, capabilities):
 
 
 def command_env(out, name, options, protocol):
-    """Children inherit the environment, with temporary files bound inside the receipt (R0028 G-17)."""
-    temp = out / 'tmp' / name
-    temp.mkdir(parents=True, exist_ok=True)
-    environment = dict(os.environ, **options.get('env', {}), TMP=str(temp), TEMP=str(temp), TMPDIR=str(temp))
+    """Keep temporary effects in the original receipt without nesting cwd paths."""
+    anchor, token = runtime_evidence.temporary_root(out, os.environ)
+    temp = anchor / ('c-' + uuid.uuid4().hex[:12])
+    temp.mkdir()
+    environment = dict(os.environ, **options.get('env', {}), TMP=str(temp), TEMP=str(temp), TMPDIR=str(temp),
+                       SALAH_REGRESSION_TEMP_ROOT=str(anchor), SALAH_REGRESSION_TEMP_TOKEN=token)
+    if options.get('debugRuntime'):
+        environment['SALAH_REGRESSION_DEBUG_RUNTIME'] = '1'
     if protocol in ('unittest', 'unittest-cases', 'scientific'):
         # Reporter and diagnostics share a log. Prevent buffered test stdout
         # from appearing after the reporter's outcome or footer.
@@ -1569,22 +1573,28 @@ def execute_command(root, out, spec, timeout, stop_reason=None):
                     bound_inputs={str((root / item['path']).resolve()): item['sha256']
                                   for item in row['setup']['files'] if item['available']})
                 row['launchedCommand'] = actual_argv
-                child = subprocess.run(actual_argv, cwd=root, stdout=stream, stderr=subprocess.STDOUT,
-                                       timeout=timeout, env=environment)
+                row['temporaryDirectory'] = environment['TMP']
+                row['temporaryRoot'] = environment['SALAH_REGRESSION_TEMP_ROOT']
+                child = runtime_evidence.run_process(actual_argv, cwd=root, stdout=stream, stderr=subprocess.STDOUT,
+                                                     timeout=timeout, env=environment)
                 row['exitCode'] = child.returncode
                 row['execution'] = {'state': 'exited', 'returnCode': child.returncode}
-            except subprocess.TimeoutExpired:
+            except subprocess.TimeoutExpired as error:
                 row['exitCode'] = 124  # Compatibility sentinel, not an observed return code.
                 row['execution']['state'] = 'timed-out'
+                if hasattr(error, 'termination'):
+                    row['execution']['termination'] = error.termination
                 row['reason'] = 'child exceeded ' + str(timeout) + ' second bound; completion unproved'
             except (OSError, ValueError) as error:
                 row['exitCode'] = 127
                 row['execution']['state'] = 'launch-failed'
                 row['reason'] = str(error)
                 stream.write('\nRUNNER launch-failed: ' + str(error) + '\n')
-            except KeyboardInterrupt:
+            except KeyboardInterrupt as error:
                 row['exitCode'] = 130
                 row['execution']['state'] = 'cancelled'
+                if hasattr(error, 'termination'):
+                    row['execution']['termination'] = error.termination
                 row['reason'] = 'invocation cancelled; completion unproved'
         row['seconds'] = time.monotonic() - started_elapsed
         row['lifecycle'].append(row['execution']['state'])
@@ -1707,7 +1717,7 @@ def summarize(plan, records):
     return DECLARED if DECLARED in statuses else 'PASS'
 
 
-def run(root, out, *, selected=None, timeout=180):
+def run(root, out, *, selected=None, timeout=180, debug_runtime=False):
     root, out = Path(root).resolve(), Path(out).resolve()
     if not math.isfinite(timeout) or timeout <= 0:
         raise ValueError('timeout must be finite and positive')
@@ -1750,6 +1760,8 @@ def run(root, out, *, selected=None, timeout=180):
     save()
     stop_reason = None
     for spec in plan:
+        if debug_runtime:
+            spec = (*spec[:5], dict(spec[5] if len(spec) > 5 else {}, debugRuntime=True))
         row = execute_command(root, out, spec, timeout, stop_reason)
         records.append(row)
         try:
@@ -1797,9 +1809,12 @@ def main(argv=None):
     parser.add_argument('--select', nargs='+',
                         help='explicit names; default is retained population plus evaluator controls')
     parser.add_argument('--timeout', type=float, default=180, help='per-command seconds, default 180')
+    parser.add_argument('--debug-runtime', action='store_true',
+                        help='print runtime channel/preload paths and child environment key names (not values)')
     args = parser.parse_args(argv)
     try:
-        result = run(args.root, args.output, selected=args.select, timeout=args.timeout)
+        result = run(args.root, args.output, selected=args.select, timeout=args.timeout,
+                     debug_runtime=args.debug_runtime)
     except (OSError, ValueError) as error:
         parser.error(str(error))
     print('VERDICT', result.get('verdict', result['status']), flush=True)

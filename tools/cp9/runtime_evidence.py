@@ -10,6 +10,9 @@ import importlib.util
 import json
 import os
 import re
+import shutil
+import signal
+import subprocess
 import sys
 import uuid
 from collections import Counter
@@ -27,6 +30,7 @@ RUNTIME_EVENTS = frozenset({
     'start', 'exit', 'uncaught', 'rejection', 'exception',
     'evaluation-open', 'evaluation-consumed', 'child-launch', 'child-end', 'child-terminate',
 })
+TEMPORARY_ROOT_SCHEMA = 'salah-regression-temporary-root/1'
 
 
 def sha256(data):
@@ -43,6 +47,53 @@ def strict_json(text):
         return result
     return json.loads(text, object_pairs_hook=pairs,
                       parse_constant=lambda value: (_ for _ in ()).throw(ValueError('non-finite JSON')))
+
+
+def _temporary_binding(anchor):
+    """Read the receipt marker; an ambient path alone is not an owner binding."""
+    try:
+        binding = strict_json((anchor / '.owner.json').read_text(encoding='utf-8'))
+        if (not isinstance(binding, dict) or binding.get('schema') != TEMPORARY_ROOT_SCHEMA
+                or anchor.name != 'tmp' or binding.get('receipt') != str(anchor.parent)
+                or not isinstance(binding.get('token'), str)
+                or re.fullmatch(r'[0-9a-f]{32}', binding['token']) is None):
+            return None
+        return binding
+    except (OSError, ValueError):
+        return None
+
+
+def inherited_temporary_root(out, environment):
+    """Reuse only a current containing receipt's explicitly inherited marker."""
+    inherited, token = (environment.get(key) for key in
+                        ('SALAH_REGRESSION_TEMP_ROOT', 'SALAH_REGRESSION_TEMP_TOKEN'))
+    if not inherited or not token:
+        return None
+    anchor = Path(inherited).resolve()
+    if not Path(out).resolve().is_relative_to(anchor):
+        return None
+    binding = _temporary_binding(anchor)
+    return (anchor, token) if binding and binding['token'] == token else None
+
+
+def temporary_root(out, environment):
+    inherited = inherited_temporary_root(out, environment)
+    if inherited is not None:
+        return inherited
+    anchor = Path(out).resolve() / 'tmp'
+    anchor.mkdir(parents=True, exist_ok=True)
+    marker = anchor / '.owner.json'
+    if marker.exists():
+        binding = _temporary_binding(anchor)
+        if binding is None:
+            raise ValueError('temporary root has an invalid receipt binding: ' + str(anchor))
+    else:
+        binding = {'schema': TEMPORARY_ROOT_SCHEMA, 'receipt': str(anchor.parent),
+                   'token': uuid.uuid4().hex}
+        with marker.open('x', encoding='utf-8') as stream:
+            json.dump(binding, stream, sort_keys=True)
+            stream.write('\n')
+    return anchor, binding['token']
 
 
 def runtime_kind(argv):
@@ -71,6 +122,114 @@ def child_token(invocation, name):
     return sha256(('scientific-child\0' + invocation + '\0' + name).encode('utf-8'))
 
 
+def quote_node_option(value):
+    """Quote for NODE_OPTIONS' token grammar, which is not JSON or a shell."""
+    return '"' + str(value).replace('\\', '\\\\').replace('"', '\\"') + '"'
+
+
+def runtime_debug(phase, environment, *, cwd=None, output=None, **facts):
+    """Optional launch diagnostics; never print tokens or environment values."""
+    if environment.get('SALAH_EVIDENCE_DEBUG') != '1':
+        return
+    preload = environment.get('SALAH_EVIDENCE_NODE_PRELOAD')
+    record = {'phase': phase, 'channelPath': environment.get('SALAH_EVIDENCE_DIR'),
+              'preloadArgument': '--require ' + quote_node_option(preload) if preload else None,
+              'diagnosticsDirectory': environment.get('SALAH_EVIDENCE_DEBUG_DIR'),
+              'environmentKeys': sorted(environment),
+              'workingDirectory': str(cwd) if cwd is not None else None,
+              'workingDirectoryLength': len(str(cwd)) if cwd is not None else None, **facts}
+    text = '[r0028-runtime] ' + json.dumps(record, ensure_ascii=True, sort_keys=True) + '\n'
+    stream = output if output is not None else sys.stderr
+    try:
+        stream.write(text)
+    except TypeError:  # Scientific logs are binary; ordinary CLI stderr is text.
+        stream.write(text.encode('utf-8'))
+    stream.flush()
+
+
+def _terminate_process_tree(child):
+    """Stop the owned tree before reaping its root; retain cleanup failures."""
+    result = {'method': 'taskkill-tree' if os.name == 'nt' else 'posix-process-groups',
+              'rootPid': child.pid, 'rootReaped': False, 'errors': []}
+    if os.name == 'nt':
+        # subprocess.run's default timeout kills only its direct child. Run /T
+        # while that root still exists so taskkill can discover its descendants.
+        executable = shutil.which('taskkill.exe') or shutil.which('taskkill')
+        if executable is None:
+            result['errors'].append('taskkill unavailable; descendant termination unproved')
+        else:
+            try:
+                killed = subprocess.run([executable, '/PID', str(child.pid), '/T', '/F'],
+                                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=10)
+                result['returnCode'] = killed.returncode
+                if killed.returncode:
+                    result['errors'].append(killed.stdout.decode('utf-8', errors='replace').strip())
+            except (OSError, subprocess.TimeoutExpired) as error:
+                result['errors'].append(str(error))
+    else:
+        # Each managed launch starts a new session. A scientific wrapper may
+        # contain another managed session, so discover those descendant groups
+        # too rather than killing only the outer group.
+        groups, selected = {child.pid}, {child.pid}
+        try:
+            listing = subprocess.run(['ps', '-eo', 'pid=,ppid=,pgid='],
+                                     capture_output=True, text=True, timeout=5, check=True)
+            table = [tuple(map(int, line.split())) for line in listing.stdout.splitlines() if line.strip()]
+            changed = True
+            while changed:
+                before = len(selected)
+                selected.update(pid for pid, parent, _ in table if parent in selected)
+                changed = len(selected) != before
+            groups.update(group for pid, _, group in table if pid in selected and group in selected)
+            result['observedPids'] = sorted(selected)
+            for pid, _, group in reversed(table):
+                if pid in selected and group not in groups:
+                    try:
+                        os.kill(pid, signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
+        except (OSError, ValueError, subprocess.SubprocessError) as error:
+            result['errors'].append('descendant discovery: ' + str(error))
+        for group in sorted(groups - {child.pid}, reverse=True) + [child.pid]:
+            try:
+                os.killpg(group, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            except OSError as error:
+                result['errors'].append(str(error))
+    try:
+        # Fallback still closes the root if tree termination failed; the errors
+        # above remain explicit, so this does not claim descendant completion.
+        if child.poll() is None:
+            child.kill()
+        child.wait(timeout=5)
+        result['rootReaped'] = True
+    except (OSError, subprocess.TimeoutExpired) as error:
+        result['errors'].append(str(error))
+    return result
+
+
+def run_process(argv, *, cwd, env, stdout, stderr=subprocess.STDOUT, timeout, debug_stream=None):
+    """Run one owned process and terminate its descendants on timeout/cancel."""
+    runtime_debug('launch', env, cwd=cwd, output=debug_stream, executable=str(argv[0]))
+    try:
+        child = subprocess.Popen(argv, cwd=cwd, env=env, stdout=stdout, stderr=stderr,
+                                 start_new_session=os.name == 'posix')
+    except OSError as error:
+        runtime_debug('launch-error', env, cwd=cwd, output=debug_stream,
+                      errorType=type(error).__name__, errno=error.errno,
+                      winerror=getattr(error, 'winerror', None), message=str(error))
+        raise
+    try:
+        code = child.wait(timeout=timeout)
+    except (subprocess.TimeoutExpired, KeyboardInterrupt) as error:
+        error.termination = _terminate_process_tree(child)
+        runtime_debug('terminated', env, cwd=cwd, output=debug_stream, termination=error.termination)
+        raise
+    runtime_debug('exit', env, cwd=cwd, output=debug_stream, returnCode=code, pid=child.pid)
+    return subprocess.CompletedProcess(argv, code)
+
+
 def prepare_runtime(argv, directory, environment, *, token=None, bound_inputs=None,
                     node_test_reporter=False):
     """Return (actual argv, environment, private channel descriptor)."""
@@ -78,10 +237,14 @@ def prepare_runtime(argv, directory, environment, *, token=None, bound_inputs=No
     if node_test_reporter and runtime != 'node':
         raise ValueError('typed Node test reporter requires a Node command')
     env = dict(environment)
+    debug = (env.get('SALAH_REGRESSION_DEBUG_RUNTIME') == '1'
+             or env.get('SALAH_EVIDENCE_DEBUG') == '1')
     previous = env.pop('SALAH_EVIDENCE_NODE_PRELOAD', None)
     if previous:
-        option = '--require ' + json.dumps(previous, ensure_ascii=False)
-        env['NODE_OPTIONS'] = env.get('NODE_OPTIONS', '').replace(option, '').strip()
+        option = '--require ' + quote_node_option(previous)
+        options = env.get('NODE_OPTIONS', '')
+        if options == option or options.startswith(option + ' '):
+            env['NODE_OPTIONS'] = options[len(option):].lstrip()
     for key in tuple(env):
         if key.startswith('SALAH_EVIDENCE_'):
             del env[key]
@@ -98,14 +261,21 @@ def prepare_runtime(argv, directory, environment, *, token=None, bound_inputs=No
     helper.write_bytes(data)
     token = token or str(uuid.uuid4())
     env.update(SALAH_EVIDENCE_DIR=str(events), SALAH_EVIDENCE_TOKEN=token)
+    if debug:
+        env['SALAH_EVIDENCE_DEBUG'] = '1'
+        diagnostics = directory / 'diagnostics'
+        diagnostics.mkdir(mode=0o700)
+        env['SALAH_EVIDENCE_DEBUG_DIR'] = str(diagnostics)
     descriptor = {'schema': 'salah-runtime-channel/1', 'runtime': runtime, 'token': token,
                   'directory': str(directory), 'eventsDirectory': str(events),
                   'parentPid': os.getpid(), 'helpers': [{'path': str(helper), 'sha256': sha256(data)}],
                   'boundInputs': dict(bound_inputs or {})}
+    if debug:
+        descriptor['debugDirectory'] = str(diagnostics)
     if runtime == 'node':
         env['SALAH_EVIDENCE_NODE_PRELOAD'] = str(helper)
         env['SALAH_EVIDENCE_INPUTS'] = json.dumps(descriptor['boundInputs'], ensure_ascii=False)
-        env['NODE_OPTIONS'] = ('--require ' + json.dumps(str(helper), ensure_ascii=False)
+        env['NODE_OPTIONS'] = ('--require ' + quote_node_option(helper)
                                + ' ' + env.get('NODE_OPTIONS', '')).strip()
         actual = list(argv)
         if node_test_reporter:

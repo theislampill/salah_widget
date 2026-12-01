@@ -29,14 +29,26 @@ exec(compile(RUNNER_PATH.read_bytes(), str(RUNNER_PATH), 'exec'), runner.__dict_
 PRODUCER = ROOT / 'tools/cp9/node_runtime_evidence.cjs'
 KNOWN = "console.log('PASS alpha\\nFAIL beta :: known failure');\n"
 BARRIER = 'SETUP_INCOMPLETE: missing fixture capability'
+SHELL_HELPERS = r"""const shellQuote=value=>process.platform==='win32'
+ ? '"'+value+'"' : "'"+value.replaceAll("'", "'\"'\"'")+"'";
+const shellCommand=(file,args=[])=>[file,...args].map(shellQuote).join(' ');
+function shellLaunch(command) {
+ const windows=process.platform==='win32';
+ return {file:windows?(process.env.ComSpec||'cmd.exe'):'sh',
+  args:windows?['/d','/s','/c','"'+command+'"']:['-c',command],
+  options:windows?{windowsVerbatimArguments:true}:{}};
+}
+"""
 
 
 class NodeFixture(unittest.TestCase):
     def setUp(self):
         retained = os.environ.get('R0028_NODE_EVIDENCE_OUTPUT')
         if retained:
-            self.root = Path(retained).resolve() / self.id().split('.')[-1]
-            self.root.mkdir(parents=True, exist_ok=False)
+            parent = Path(retained).resolve()
+            parent.mkdir(parents=True, exist_ok=True)
+            self.root = Path(tempfile.mkdtemp(prefix='case-', dir=parent))
+            (self.root / 'control.json').write_text(json.dumps({'test': self.id()}) + '\n', encoding='utf-8')
         else:
             directory = tempfile.TemporaryDirectory(prefix='r0028-node-runtime-')
             self.addCleanup(directory.cleanup)
@@ -49,7 +61,8 @@ class NodeFixture(unittest.TestCase):
                 'causeClass': 'harness-gap', 'evidence': __file__, 'owner': 'R0028',
                 'disposition': 'control', 'trigger': 'control'}
 
-    def command(self, source, *, protocol='case-lines', expected_cases=1, entries=(), flags=()):
+    def command(self, source, *, protocol='case-lines', expected_cases=1, entries=(), flags=(),
+                debug_runtime=False):
         self.serial += 1
         root = self.root / str(self.serial)
         (root / 'tests').mkdir(parents=True)
@@ -64,8 +77,9 @@ class NodeFixture(unittest.TestCase):
         (root / runner.LEDGER_FILE).write_text(json.dumps({'schema': runner.LEDGER_SCHEMA,
                                                         'entries': list(entries)}), encoding='utf-8')
         capture = io.StringIO()
-        with contextlib.redirect_stdout(capture):
-            result = runner.run(root, root / 'receipt', selected=['probe'], timeout=10)
+        with contextlib.redirect_stdout(capture), contextlib.redirect_stderr(capture):
+            result = runner.run(root, root / 'receipt', selected=['probe'], timeout=10,
+                                debug_runtime=debug_runtime)
         (root / 'runner.log').write_text(capture.getvalue(), encoding='utf-8')
         self.assertEqual(result['setupErrors'], [])
         self.assertEqual(json.loads((root / 'receipt/results.json').read_text()), result)
@@ -73,6 +87,40 @@ class NodeFixture(unittest.TestCase):
 
 
 class NodeRuntimeRunnerTests(NodeFixture):
+    def test_nested_debug_preserves_json_protocol_verdicts(self):
+        reports = (
+            ('json-cases', "console.log(JSON.stringify({allPassed:true,cases:[{case:'alpha',passed:true}]}));"),
+            ('json-lines', "console.log(JSON.stringify({name:'alpha',status:'PASS'}));"
+             "console.log(JSON.stringify({summary:{cases:1,passed:1,failed:0}}));"),
+        )
+        source = """const cp=require('node:child_process'),assert=require('node:assert/strict');
+const result=cp.spawnSync(process.execPath,['-e','process.exitCode=0'],
+ {env:{RUNTIME_PRIVATE_VALUE:'must-not-be-printed'},encoding:'utf8'});
+assert.equal(result.status,0);assert.equal(result.stdout,'');assert.equal(result.stderr,'');
+"""
+        for protocol, report in reports:
+            for debug in (False, True):
+                with self.subTest(protocol=protocol, debug=debug), patch.dict(os.environ, {
+                        'SALAH_REGRESSION_DEBUG_RUNTIME': '0', 'SALAH_EVIDENCE_DEBUG': '0'}):
+                    result, row = self.command(source + report, protocol=protocol, debug_runtime=debug)
+                    self.assertEqual(row['exitCode'], 0)
+                    self.assertEqual(result['verdict'], 'PASS')
+                    self.assertEqual(row['ledger']['unexpectedFail'], [])
+                    log = (self.root / str(self.serial) / 'receipt' / row['log']).read_text(encoding='utf-8')
+                    self.assertNotIn('[r0028-runtime]', log)
+                    runtime = row['output']['evidence']['runtime']
+                    if debug:
+                        directory = Path(runtime['debugDirectory'])
+                        self.assertNotEqual(directory, Path(runtime['eventsDirectory']))
+                        records = [json.loads(line) for path in directory.glob('*.jsonl')
+                                   for line in path.read_text(encoding='utf-8').splitlines()]
+                        self.assertEqual(len(records), 1)
+                        self.assertIn('RUNTIME_PRIVATE_VALUE', records[0]['environmentKeys'])
+                        self.assertEqual(records[0]['preload'], runtime['helpers'][0]['path'])
+                        self.assertNotIn('must-not-be-printed', json.dumps(records))
+                    else:
+                        self.assertNotIn('debugDirectory', runtime)
+
     def test_message_less_and_native_crashes_cannot_share_case_credit(self):
         for crash in (
             'throw new Error();', 'structuredClone(()=>{});', "atob('!!!');",
@@ -160,15 +208,62 @@ console.log(JSON.stringify({summary:{cases:1,passed:1,failed:0}}));"""
         self.assertTrue(row['output']['complete'])
 
     def test_sanitized_shell_environment_keeps_descendant_failure_evidence(self):
-        source = """const {spawnSync}=require('node:child_process');
-const shell=process.platform==='win32'?(process.env.ComSpec||'cmd.exe'):'sh';
-const args=process.platform==='win32'?['/c']:['-c'];
-args.push(JSON.stringify(process.execPath)+' -e '+JSON.stringify("throw Error('shell descendant failure')"));
-spawnSync(shell,args,{env:{PATH:process.env.PATH}});console.log('PASS alpha');"""
+        source = SHELL_HELPERS + """const {spawnSync}=require('node:child_process');
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const file=path.join(process.env.TMPDIR,'shell child ü & space.cjs');
+fs.writeFileSync(file,"console.log('descendant reached');throw Error('shell descendant failure')");
+const shell=shellLaunch(shellCommand(process.execPath,[file]));
+const result=spawnSync(shell.file,shell.args,{...shell.options,env:{PATH:process.env.PATH},encoding:'utf8'});
+assert.equal(result.error,undefined);assert.equal(result.status,1,result.stderr);
+assert.equal(result.stdout.trim(),'descendant reached',result.stderr);console.log('PASS alpha');"""
         result, row = self.command(source)
         self.assertEqual(row['exitCode'], 0)
         self.assertEqual(result['verdict'], 'FAIL')
         self.assertTrue(any('shell descendant failure' in item['message']
+                            for item in row['ledger']['unexpectedFail']))
+
+    def test_preload_text_inside_user_option_cannot_hide_descendant_failure(self):
+        source = SHELL_HELPERS + """const cp=require('node:child_process');
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const file=path.join(process.env.TMPDIR,'shell child.cjs');
+fs.writeFileSync(file,"console.log('descendant reached');throw Error('user-option descendant failure')");
+// This is one valid title operand, not a --require option. Its text contains
+// the old producer's misleading substring even when the path has spaces.
+const env={PATH:process.env.PATH,NODE_OPTIONS:'--title=--require='+
+ JSON.stringify(process.env.SALAH_EVIDENCE_NODE_PRELOAD)};
+const shell=shellLaunch(shellCommand(process.execPath,[file]));
+const result=cp.spawnSync(shell.file,shell.args,{...shell.options,env,encoding:'utf8'});
+assert.equal(result.status,1,result.stderr);
+assert.equal(result.stdout.trim(),'descendant reached',result.stderr);console.log('PASS alpha');"""
+        result, row = self.command(source)
+        self.assertEqual(row['exitCode'], 0)
+        self.assertTrue(result['sourceUnchanged'])
+        self.assertEqual(result['verdict'], 'FAIL')
+        self.assertTrue(any('user-option descendant failure' in item['message']
+                            for item in row['ledger']['unexpectedFail']))
+
+    def test_shell_shim_keeps_descendant_failure_evidence(self):
+        source = SHELL_HELPERS + """const cp=require('node:child_process');
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const file=path.join(process.env.TMPDIR,'shim child ü & space.cjs');
+fs.writeFileSync(file,"console.log('shim descendant reached');throw Error('shim descendant failure')");
+const windows=process.platform==='win32';
+const shim=path.join(process.env.TMPDIR,windows?'node bridge ü & space.cmd':'node bridge ü & space.sh');
+const command=shellCommand(process.execPath,[file]);
+// Keep batch bytes ASCII; cmd.exe's script code page is independent of its
+// Unicode environment and must not corrupt a Unicode executable/fixture path.
+fs.writeFileSync(shim,windows?'@echo off\\r\\n"%R0028_NODE_EXECUTABLE%" "%R0028_SHIM_TARGET%"\\r\\n':'#!/bin/sh\\nexec '+command+'\\n');
+if(!windows)fs.chmodSync(shim,0o700);
+const shell=shellLaunch(shellQuote(shim));
+const env={PATH:process.env.PATH,R0028_NODE_EXECUTABLE:process.execPath,R0028_SHIM_TARGET:file};
+const result=cp.spawnSync(shell.file,shell.args,{...shell.options,env,encoding:'utf8'});
+assert.equal(result.status,1,result.stderr);
+assert.equal(result.stdout.trim(),'shim descendant reached',result.stderr);console.log('PASS alpha');"""
+        result, row = self.command(source)
+        self.assertEqual(row['exitCode'], 0)
+        self.assertTrue(result['sourceUnchanged'])
+        self.assertEqual(result['verdict'], 'FAIL')
+        self.assertTrue(any('shim descendant failure' in item['message']
                             for item in row['ledger']['unexpectedFail']))
 
     def test_native_node_metadata_children_do_not_require_a_js_start(self):
@@ -315,6 +410,22 @@ process.on('uncaughtException',()=>{});throw Error('independent runtime failure'
 
 
 class NodeRuntimeChannelGraphTests(NodeFixture):
+    def test_crlf_typed_records_preserve_the_same_runtime_failure(self):
+        result, row = self.command("console.log('PASS alpha');throw Error('line-ending failure');")
+        self.assertEqual(result['verdict'], 'FAIL')
+        original = row['output']['evidence']['runtime']
+        self.assertTrue(original['complete'])
+        for path in Path(original['eventsDirectory']).glob('*.jsonl'):
+            raw = path.read_bytes().replace(b'\r\n', b'\n')
+            path.write_bytes(raw.replace(b'\n', b'\r\n'))
+        captured = runner.runtime_evidence.capture_runtime(original, row['execution'])
+        self.assertTrue(captured['complete'], captured['issues'])
+        self.assertEqual(captured['records'], original['records'])
+        self.assertEqual(runner.runtime_evidence.runtime_issues(captured),
+                         runner.runtime_evidence.runtime_issues(original))
+        self.assertTrue(any(issue['kind'] == 'failure'
+                            for issue in runner.runtime_evidence.runtime_issues(captured)))
+
     def recapture_after(self, row, mutate):
         runtime = row['output']['evidence']['runtime']
         directory = Path(runtime['eventsDirectory'])
@@ -412,8 +523,8 @@ worker.once('message',async()=>{await worker.terminate();console.log('PASS alpha
 
 
 class NodeRuntimeProducerTests(NodeFixture):
-    def captured(self, source, *, flags=(), env=None):
-        self.assertTrue(PRODUCER.is_file(), 'Node runtime evidence producer must exist')
+    def captured(self, source, *, flags=(), env=None, producer=PRODUCER, preload_in_argv=False):
+        self.assertTrue(producer.is_file(), 'Node runtime evidence producer must exist')
         self.serial += 1
         root = self.root / str(self.serial)
         directory = root / 'events'
@@ -423,10 +534,17 @@ class NodeRuntimeProducerTests(NodeFixture):
         token = str(uuid.uuid4())
         environment = dict(os.environ, SALAH_EVIDENCE_DIR=str(directory), SALAH_EVIDENCE_TOKEN=token,
                            SALAH_EVIDENCE_PARENT_STREAM='', SALAH_EVIDENCE_LAUNCH='',
-                           NODE_OPTIONS='--require=' + json.dumps(str(PRODUCER)))
+                           NODE_OPTIONS='' if preload_in_argv else '--require=' + json.dumps(str(producer), ensure_ascii=False))
         environment.update(env or {})
+        if environment.get('SALAH_EVIDENCE_DEBUG') == '1':
+            diagnostics = root / 'diagnostics'
+            diagnostics.mkdir(mode=0o700)
+            environment['SALAH_EVIDENCE_DEBUG_DIR'] = str(diagnostics)
+        argv = ['node', *flags]
+        if preload_in_argv:
+            argv.extend(['--require', str(producer)])
         with (root / 'child.log').open('wb') as stream:
-            result = subprocess.run(['node', *flags, str(child)], env=environment, stdout=stream,
+            result = subprocess.run([*argv, str(child)], env=environment, stdout=stream,
                                     stderr=subprocess.STDOUT, timeout=10)
         streams = []
         for path in sorted(directory.glob('*.jsonl')):
@@ -498,32 +616,96 @@ new Worker('process.exitCode=0',{eval:true});"""
         self.assertTrue(any(r['data']['code'] == 1 for r in ends))
 
     def test_clean_subprocess_environments_preserve_private_and_user_options(self):
-        source = """(async()=>{
+        source = SHELL_HELPERS + """(async()=>{
  const cp=require('node:child_process'),assert=require('node:assert/strict');
  const fs=require('node:fs'),path=require('node:path');
- const file=path.join(__dirname,'environment.cjs');
+ const file=path.join(__dirname,'environment ü & space.cjs');
  fs.writeFileSync(file,"if(process.env.RUNTIME_CONTROL_VALUE!=='preserved')throw Error('environment changed');process.emitWarning('must be hidden');console.log('child complete')");
- const env={PATH:process.env.PATH,RUNTIME_CONTROL_VALUE:'preserved',NODE_OPTIONS:'--no-warnings'};
- const shell=process.platform==='win32'?(process.env.ComSpec||'cmd.exe'):'sh';
- const command=JSON.stringify(process.execPath)+' '+JSON.stringify(file);
- const args=process.platform==='win32'?['/c',command]:['-c',command];
- const options={env,encoding:'utf8'};
- const result=cp.spawnSync(shell,args,options);assert.equal(result.status,0);assert.equal(result.stderr,'');
- assert.equal(cp.execFileSync(shell,args,options).trim(),'child complete');
+ // Windows resolves environment names case-insensitively; POSIX requires the
+ // canonical spelling. Both branches execute the same six real Node children.
+ const optionName=process.platform==='win32'?'Node_Options':'NODE_OPTIONS';
+ const env={PATH:process.env.PATH,RUNTIME_CONTROL_VALUE:'preserved',[optionName]:'--no-warnings'};
+ const command=shellCommand(process.execPath,[file]);
+ const shell=shellLaunch(command),options={...shell.options,env,encoding:'utf8'};
+ const result=cp.spawnSync(shell.file,shell.args,options);assert.equal(result.status,0,result.stderr);
+ assert.equal(result.stdout.trim(),'child complete');assert.equal(result.stderr,'');
+ assert.equal(cp.execFileSync(shell.file,shell.args,options).trim(),'child complete');
  assert.equal(cp.execSync(command,options).trim(),'child complete');
- await new Promise((resolve,reject)=>{const child=cp.spawn(shell,args,{env});let stderr='';
+ await new Promise((resolve,reject)=>{const child=cp.spawn(shell.file,shell.args,{...shell.options,env});let stderr='',stdout='';
+  child.stdout.on('data',data=>stdout+=data);
   child.stderr.on('data',data=>stderr+=data);child.on('error',reject);
-  child.on('close',code=>{try{assert.equal(code,0);assert.equal(stderr,'');resolve()}catch(e){reject(e)}})});
- await new Promise((resolve,reject)=>cp.execFile(shell,args,options,(error,stdout,stderr)=>{
+  child.on('close',code=>{try{assert.equal(code,0,stderr);assert.equal(stdout.trim(),'child complete');assert.equal(stderr,'');resolve()}catch(e){reject(e)}})});
+ await new Promise((resolve,reject)=>cp.execFile(shell.file,shell.args,options,(error,stdout,stderr)=>{
   if(error)return reject(error);try{assert.equal(stdout.trim(),'child complete');assert.equal(stderr,'');resolve()}catch(e){reject(e)}}));
  await new Promise((resolve,reject)=>cp.exec(command,options,(error,stdout,stderr)=>{
   if(error)return reject(error);try{assert.equal(stdout.trim(),'child complete');assert.equal(stderr,'');resolve()}catch(e){reject(e)}}));
- assert.deepEqual(Object.keys(env).sort(),['NODE_OPTIONS','PATH','RUNTIME_CONTROL_VALUE']);
+ assert.deepEqual(Object.keys(env).sort(),[optionName,'PATH','RUNTIME_CONTROL_VALUE'].sort());
 })().catch(error=>{throw error});"""
         result, streams, log = self.captured(source)
         self.assertEqual(result.returncode, 0, log)
         self.assertEqual(len(streams), 7, 'each shell-launched Node child retains the private preload')
         self.assertTrue(all(stream[-1]['event'] == 'exit' for stream in streams))
+
+    def test_inherited_subprocess_environment_values_are_preserved(self):
+        source = """const cp=require('node:child_process'),assert=require('node:assert/strict');
+const prototype={RUNTIME_CONTROL_VALUE:'inherited',NODE_OPTIONS:'--no-warnings'};
+const env=Object.create(prototype);
+const code="process.emitWarning('must be hidden');process.stdout.write(process.env.RUNTIME_CONTROL_VALUE||'missing')";
+const result=cp.spawnSync(process.execPath,['-e',code],{env,encoding:'utf8'});
+assert.equal(result.status,0);assert.equal(result.stdout,'inherited');assert.equal(result.stderr,'');
+assert.equal(cp.execFileSync(process.execPath,['-e',code],{env,encoding:'utf8'}),'inherited');
+assert.deepEqual(Object.keys(env),[]);assert.equal(Object.getPrototypeOf(env),prototype);"""
+        result, streams, log = self.captured(source)
+        self.assertEqual(result.returncode, 0, log)
+        self.assertEqual(len(streams), 3)
+
+    def test_preload_paths_survive_sanitized_shell_descendants(self):
+        # Windows forbids literal quotes/control characters in path components;
+        # it exercises its native backslash separators, spaces and Unicode.
+        # POSIX additionally proves NODE_OPTIONS is not a JSON string grammar.
+        name = 'preload ü & space' if os.name == 'nt' else 'preload ü \\ " tab\tspace'
+        directory = self.root / name
+        directory.mkdir()
+        producer = directory / PRODUCER.name
+        shutil.copyfile(PRODUCER, producer)
+        source = SHELL_HELPERS + """const cp=require('node:child_process'),assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path');
+const file=path.join(__dirname,'path child.cjs');
+fs.writeFileSync(file,"process.emitWarning('must be hidden');console.log('path child reached')");
+const shell=shellLaunch(shellCommand(process.execPath,[file]));
+const result=cp.spawnSync(shell.file,shell.args,{...shell.options,env:{NODE_OPTIONS:'--no-warnings'},encoding:'utf8'});
+assert.equal(result.status,0,result.stderr);assert.equal(result.stdout.trim(),'path child reached');
+assert.equal(result.stderr,'');"""
+        result, streams, log = self.captured(source, producer=producer, preload_in_argv=True)
+        self.assertEqual(result.returncode, 0, log)
+        self.assertEqual(len(streams), 2)
+
+    def test_nested_debug_output_exposes_keys_and_paths_without_values(self):
+        source = SHELL_HELPERS + """const cp=require('node:child_process'),assert=require('node:assert/strict');
+const nested="const cp=require('node:child_process'),assert=require('node:assert/strict');"+
+ "const child=cp.spawnSync(process.execPath,['-e','process.exitCode=0'],"+
+ "{env:{RUNTIME_PRIVATE_VALUE:'must-not-be-printed'},encoding:'utf8'});"+
+ "assert.equal(child.status,0);assert.equal(child.stdout,'');assert.equal(child.stderr,'');";
+const direct=cp.spawnSync(process.execPath,['-e',nested],
+ {env:{RUNTIME_PRIVATE_VALUE:'must-not-be-printed'},encoding:'utf8'});
+assert.equal(direct.status,0);assert.equal(direct.stdout,'');assert.equal(direct.stderr,'');
+const shell=cp.spawnSync(shellCommand(process.execPath,['-e','process.exitCode=0','must-not-be-printed']),
+ {shell:true,env:{RUNTIME_PRIVATE_VALUE:'must-not-be-printed'},encoding:'utf8'});
+assert.equal(shell.status,0);assert.equal(shell.stdout,'');assert.equal(shell.stderr,'');"""
+        result, streams, log = self.captured(source, env={'SALAH_EVIDENCE_DEBUG': '1'})
+        self.assertEqual(result.returncode, 0, log)
+        self.assertEqual(len(streams), 4)
+        self.assertEqual(log, '', 'optional diagnostics must not change stdout or stderr')
+        directory = self.root / str(self.serial) / 'diagnostics'
+        files = list(directory.glob('*.jsonl'))
+        self.assertEqual(len(files), 2, 'parent and descendant keep separate diagnostic streams')
+        diagnostics = [json.loads(line) for path in files
+                       for line in path.read_text(encoding='utf-8').splitlines()]
+        self.assertEqual(len(diagnostics), 3)
+        for diagnostic in diagnostics:
+            self.assertIn('RUNTIME_PRIVATE_VALUE', diagnostic['environmentKeys'])
+            self.assertEqual(diagnostic['preload'], str(PRODUCER))
+        self.assertNotIn('must-not-be-printed', json.dumps(diagnostics))
 
     def test_explicit_omitted_sync_argv_preserves_options(self):
         source = """const assert=require('node:assert/strict');
@@ -616,6 +798,10 @@ def run_mutations(output):
     """Kill authority mutations with the same real-child regression witnesses."""
     output = output.resolve()
     output.mkdir(parents=True, exist_ok=False)
+    helper = ROOT / 'tools/cp9/mutation_harness.py'
+    spec = importlib.util.spec_from_file_location('r0028_node_mutation_harness', helper)
+    harness = importlib.util.module_from_spec(spec)
+    exec(compile(helper.read_bytes(), str(helper), 'exec'), harness.__dict__)
     seeds = [
         ('typed-runtime-failure-ignored',
          "if (record['event'] in ('uncaught', 'rejection', 'exception')\n"
@@ -623,40 +809,19 @@ def run_mutations(output):
          'if False:',
          'NodeRuntimeRunnerTests.test_message_less_and_native_crashes_cannot_share_case_credit'),
         ('node-preload-omitted',
-         "env['NODE_OPTIONS'] = ('--require ' + json.dumps(str(helper), ensure_ascii=False)\n"
+         "env['NODE_OPTIONS'] = ('--require ' + quote_node_option(helper)\n"
          "                               + ' ' + env.get('NODE_OPTIONS', '')).strip()",
          "env['NODE_OPTIONS'] = env.get('NODE_OPTIONS', '')",
          'NodeRuntimeRunnerTests.test_logged_stacks_and_fatal_words_are_valid_tap_diagnostics'),
     ]
     cases = []
     for name, before, after, witness in seeds:
-        seed_root = output / name
-        copied_tools = seed_root / 'source' / 'tools' / 'cp9'
-        shutil.copytree(RUNNER_PATH.parent, copied_tools,
-                        ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
-        mutation_path = copied_tools / 'runtime_evidence.py'
-        source = mutation_path.read_text(encoding='utf-8')
-        if source.count(before) != 1:
-            cases.append({'case': name, 'passed': False, 'error': 'mutation target is not unique'})
-            continue
-        outcomes = {}
-        for phase in ('baseline', 'mutant'):
-            if phase == 'mutant':
-                mutation_path.write_text(source.replace(before, after), encoding='utf-8')
-            environment = dict(os.environ, R0028_RUNNER_UNDER_TEST=str(copied_tools / RUNNER_PATH.name),
-                               R0028_NODE_EVIDENCE_OUTPUT=str(seed_root / phase / 'fixtures'))
-            command = [sys.executable, '-B', str(Path(__file__).resolve()), witness, '-v']
-            result = subprocess.run(command, env=environment, stdout=subprocess.PIPE,
-                                    stderr=subprocess.STDOUT, text=True, timeout=60)
-            log = seed_root / (phase + '.log')
-            log.write_text(result.stdout, encoding='utf-8')
-            outcomes[phase] = {'returnCode': result.returncode, 'log': str(log), 'command': command}
-            if phase == 'mutant':
-                outcomes[phase]['assertionFailure'] = ('AssertionError:' in result.stdout
-                    and 'FAILED (failures=' in result.stdout and '\nERROR:' not in result.stdout)
-        passed = (outcomes['baseline']['returnCode'] == 0 and outcomes['mutant']['returnCode'] == 1
-                  and outcomes['mutant']['assertionFailure'])
-        cases.append({'case': name, 'passed': passed, 'witness': witness, **outcomes})
+        cases.append(harness.run_mutation(output / name, selected_runner=RUNNER_PATH, test_file=__file__,
+                                          name=name, witness=witness, target_name='runtime_evidence.py',
+                                          before=before, after=after,
+                                          evidence_variable='R0028_NODE_EVIDENCE_OUTPUT'))
+        if any(cases[-1][phase]['state'] == 'cancelled' for phase in ('baseline', 'mutant')):
+            break
     result = {'allPassed': all(case['passed'] for case in cases), 'cases': cases}
     (output / 'results.json').write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')
     return result

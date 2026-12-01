@@ -508,7 +508,7 @@ class PopulationTests(unittest.TestCase):
                 return child
 
             out = self.root / label
-            with patch.object(runner.subprocess, "run", side_effect=child), \
+            with patch.object(runner.runtime_evidence, "run_process", side_effect=child), \
                     patch.object(runner, "source_identity", return_value={"head": None}), \
                     patch.object(runner, "host_identity", return_value={}), \
                     contextlib.redirect_stdout(io.StringIO()):

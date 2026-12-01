@@ -13,8 +13,6 @@ import io
 import json
 import os
 from pathlib import Path
-import shutil
-import subprocess
 import sys
 import tempfile
 import unittest
@@ -85,7 +83,8 @@ class FixtureEvaluationTests(unittest.TestCase):
         if retained:
             parent = Path(retained).resolve()
             parent.mkdir(parents=True, exist_ok=True)
-            root = Path(tempfile.mkdtemp(prefix=self.id().split('.')[-1] + '-', dir=parent))
+            root = Path(tempfile.mkdtemp(prefix='case-', dir=parent))
+            (root / 'control.json').write_text(json.dumps({'test': self.id()}), encoding='utf-8')
         else:
             temporary = tempfile.TemporaryDirectory(prefix='r0028-fixture-evaluation-')
             self.addCleanup(temporary.cleanup)
@@ -365,36 +364,20 @@ test('fixture owner', () => {
 def run_mutations(output):
     output = output.resolve()
     output.mkdir(parents=True, exist_ok=False)
-    copied = output / 'source' / 'tools' / 'cp9'
-    shutil.copytree(RUNNER_PATH.parent, copied, ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
-    target = copied / 'runtime_evidence.py'
-    source = target.read_text()
+    helper = ROOT / 'tools/cp9/mutation_harness.py'
+    spec = importlib.util.spec_from_file_location('r0028_fixture_mutation_harness', helper)
+    harness = importlib.util.module_from_spec(spec)
+    exec(compile(helper.read_bytes(), str(helper), 'exec'), harness.__dict__)
+    name = 'ignore-valid-fixture-consumption'
     before = "            consumed.update(evaluation['eventKeys'])\n"
     after = '            pass  # mutation: ignore valid fixture consumption\n'
-    result = {'case': 'ignore-valid-fixture-consumption', 'passed': False,
-              'witness': 'FixtureEvaluationTests.test_intended_negative_passes_owner_and_retains_raw_failure',
-              'sourceSha256': hashlib.sha256(source.encode()).hexdigest()}
-    if source.count(before) != 1:
-        result['error'] = 'mutation anchor is not unique'
-    else:
-        for phase in ('baseline', 'mutant'):
-            if phase == 'mutant':
-                target.write_text(source.replace(before, after, 1))
-                result['mutantSha256'] = hashlib.sha256(target.read_bytes()).hexdigest()
-            environment = dict(os.environ, R0028_RUNNER_UNDER_TEST=str(copied / RUNNER_PATH.name),
-                               R0028_FIXTURE_EVIDENCE_OUTPUT=str(output / phase / 'fixtures'))
-            command = [sys.executable, '-B', str(Path(__file__).resolve()), result['witness'], '-v']
-            child = subprocess.run(command, env=environment, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                                   text=True, timeout=60)
-            log = output / (phase + '.log')
-            log.write_text(child.stdout)
-            result[phase] = {'returnCode': child.returncode, 'log': str(log), 'command': command,
-                             'assertionFailure': ('AssertionError:' in child.stdout
-                                 and 'FAILED (failures=' in child.stdout and '\nERROR:' not in child.stdout)}
-        result['passed'] = (result['baseline']['returnCode'] == 0 and result['mutant']['returnCode'] == 1
-                            and result['mutant']['assertionFailure'])
+    result = harness.run_mutation(output / name, selected_runner=RUNNER_PATH, test_file=__file__,
+                                  name=name,
+                                  witness='FixtureEvaluationTests.test_intended_negative_passes_owner_and_retains_raw_failure',
+                                  target_name='runtime_evidence.py', before=before, after=after,
+                                  evidence_variable='R0028_FIXTURE_EVIDENCE_OUTPUT')
     report = {'allPassed': result['passed'], 'cases': [result]}
-    (output / 'results.json').write_text(json.dumps(report, indent=2) + '\n')
+    (output / 'results.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
     return report
 
 
