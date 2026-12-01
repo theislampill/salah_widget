@@ -83,14 +83,7 @@
     "use strict";
     const control=window.__fixtureClock,report=window.__widgetFixture,copy=value=>value==null?null:JSON.parse(JSON.stringify(value));
     const log=(action,input,result)=>report.weatherEvents.push({action,at:Date.now(),input:copy(input),result:copy(result)});
-    // Admission positives inspect the actual particle consumer after its own
-    // completed same-clock paint. render() publishes immediate facts separately;
-    // an older particle profile cannot stand in for the newly admitted evidence.
-    const paintParticles=()=>{
-      const p=weatherDecision().visualPermissions;
-      if(!p.rain&&!p.snow&&!p.lightning)return; // Withdrawal assertions retain the immediate render-only boundary.
-      paintClouds(simNow()/1000);tieRainToClouds();
-    };
+    // Read the particle controls on render return, even when no cloud profile has completed.
     const snapshot=()=>({qa:window.qaState(),target:copy(currentWeatherTarget()),
       modelEligible:weatherEligibility(weather).eligible,synthetic:copy(weatherSynthetic),rainOpacity:+getComputedStyle(document.querySelector(".c")).getPropertyValue("--rain-op"),
       icon:document.querySelector("#wi").textContent,temperature:document.querySelector("#wt").textContent});
@@ -99,12 +92,12 @@
       read(owner){control.assertOwned(owner);const state=snapshot();log("consumer-read",null,state);return state;},
       installModel(owner,current){control.assertOwned(owner);
         const record=admitWeatherRecord(current,{lat,lon,units,zone:tz,retrievedAt:Date.now(),target:currentWeatherTarget()});
-        weather=record;render();paintParticles();const result={ok:record!==null,state:snapshot()};log("model-admission",current,result);return result;},
+        weather=record;render();const result={ok:record!==null,state:snapshot()};log("model-admission",current,result);return result;},
       admitSynthetic(owner,raw){control.assertOwned(owner);const result=admitWeatherFixture(raw,currentWeatherTarget(),Date.now());
         log("synthetic-admission-read",raw,result);return copy(result);},
       installSynthetic(owner,raw){control.assertOwned(owner);
         if(SIM.wx==null&&!ADVANCING){log("synthetic-refused-live",raw,{ok:false,reason:"ordinary live lane"});throw Error("Synthetic installation refused in ordinary live lane");}
-        const result=admitWeatherFixture(raw,currentWeatherTarget(),Date.now());weatherSynthetic=result;render();paintParticles();
+        const result=admitWeatherFixture(raw,currentWeatherTarget(),Date.now());weatherSynthetic=result;render();
         const state=snapshot();log("synthetic-admission",raw,{admission:result,state});return {admission:copy(result),state};},
       advanceClock(owner,ms){control.advance(owner,ms);render();const state=snapshot();log("clock-consumer",null,state);return state;},
       nextGeneration(owner){control.assertOwned(owner);beginRuntimeGeneration();render();const state=snapshot();log("target-generation",null,state);return state;}

@@ -82,6 +82,46 @@ test('adopting New York spring gap withdraws both the old SIM header and its pre
   const requests=[];h.ctx.fetch=async raw=>{const u=new URL(raw);assert.equal(u.hostname,'api.aladhan.com');const date=u.pathname.split('/').pop();requests.push(date);const data=prayerForDate(date);data.meta.timezone='America/New_York';return {ok:true,status:200,json:async()=>({code:200,status:'OK',data})};};
   await h.run('loadPrayerData()');assert.deepEqual(requests,['08-03-2026']);assert.equal(h.run('Number.isNaN(simNow())'),true);assert.equal(h.select('.left').textContent,'Simulation time unavailable');assertUnavailable(h);
 });
+async function timezoneBeforeCorrectedDay(source=defaultSource){
+  const h=fixture(baseHash,source);
+  h.clock.wall=Date.parse('2026-09-07T21:00:00Z');
+  establish(h,rain,'2026-09-08T00:00');
+  const info=h.select('#weather-information'),card=h.select('.c');
+  assert.match(info.textContent,/source valid 2026-09-08 00:00 Asia\/Riyadh/);
+  assert.equal(card.dataset.precip,'on');
+  const requests=[];
+  let duringCorrection;
+  h.ctx.fetch=async raw=>{
+    const url=new URL(raw),day=url.pathname.split('/').pop();
+    assert.equal(url.hostname,'api.aladhan.com');
+    requests.push(day);
+    if(day==='07-09-2026')duringCorrection={zone:h.run('tz'),info:info.textContent,precip:card.dataset.precip};
+    const data=prayerForDate(day);data.meta.timezone='America/New_York';
+    return {ok:true,status:200,json:async()=>({code:200,status:'OK',data})};
+  };
+  await h.run('loadPrayerData()');
+  assert.deepEqual(requests,['08-09-2026','07-09-2026']);
+  assert.equal(duringCorrection.zone,'America/New_York');
+  assert.match(duringCorrection.info,/source valid 2026-09-07 17:00 America\/New_York/,'first network adoption updates the source time before the corrected-day await');
+  assert.equal(duringCorrection.precip,'off','the hint-day timetable cannot permit particles after zone adoption');
+}
+test('first network timezone adoption publishes weather before the corrected-day await',()=>timezoneBeforeCorrectedDay());
+function expiryAfterLightningFence(source=defaultSource){
+  const h=fixture(baseHash,source);establish(h,rain);advance(h,ttl);
+  h.ctx.__crossExpiry=()=>{
+    assertCurrent(h,'24°','Rain','on');
+    advance(h,1);
+  };
+  h.run(`{
+    const stage=runRenderStage;
+    runRenderStage=(name,work)=>stage(name,name==='lightning'?()=>{work();__crossExpiry();}:work);
+    render();
+  }`);
+  assert.equal(h.clock.wall,start+ttl+1,'crossed expiry during the final optional stage');
+  assert.equal(h.select('#wt').textContent,'','render return withdrew expired temperature');
+  assertUnavailable(h);
+}
+test('direct render withdraws weather that expires during its last optional stage',()=>expiryAfterLightningFence());
 test('expiration during final header DOM lookup is withdrawn by direct render and returned loop callback',()=>{
   for(const route of ['direct','frame']){
     const h=fixture();establish(h,rain);advance(h,ttl);assert.equal(h.run('selectedWeather()===weather'),true);
@@ -129,6 +169,61 @@ test('a failed cloud raster keeps the last completed particle-origin masks',()=>
   const h=fixture();establish(h,rain);advance(h,100);frame(h);const p=h.ctx.document.querySelectorAll('.wfx .drop,.wfx .flake');const masks=()=>p.map(el=>el.style.display||'');const before=masks();assert.ok(before.includes('none')&&before.includes(''));
   h.run('window.__rasterFaults=0;_drawPuff=function(){__rasterFaults++;throw Error("fixture interrupted cloud raster");};_cloudDirty=true');advance(h,100);frame(h);assert.ok(h.run('__rasterFaults')>0);assert.deepEqual(masks(),before);assertCurrent(h,'24°','Rain','on');
 });
+async function successorWithFailedCloudDraw(wet,source=defaultSource){
+  const h=fixture(baseHash,source);establish(h,wet);advance(h,100);frame(h);
+  const particles=()=>h.ctx.document.querySelectorAll('.wfx .drop,.wfx .flake');
+  const masks=()=>particles().map(el=>el.style.display||'');
+  const priorMasks=masks();
+  assert.ok(priorMasks.includes('none')&&priorMasks.includes(''),'previous authority has a discriminating mask');
+  h.run('window.__goodPaintClouds=paintClouds;window.__failedCloudDraws=0;paintClouds=()=>{__failedCloudDraws++;throw Error("fixture persistent raster fault");}');
+  advance(h,ttl-99); // 900001 ms since the source and receipt
+  h.run('render()');assertUnavailable(h);
+  const successor={...wet,temperature_2m:wet===rain?25:-3};
+  await receive(h,successor,'2026-09-08T12:15');
+  const kind=wet===rain?'rain':'snow';
+  const assertFallback=()=>{
+    const card=h.select('.c');
+    assert.equal(effects(h).precip,'on','successor precipitation without a completed current profile');
+    assert.equal(card.getAttribute('data-weather-effects-suppressed'),null);
+    assertCurrent(h,`${successor.temperature_2m}°`,wet===rain?'Rain':'Snow','on');
+    assert.deepEqual({type:effects(h).type,opacity:effects(h).opacity,light:card.dataset.rainLight},{type:kind,opacity:0.56,light:'day'});
+    assert.ok(masks().every(mask=>mask===''),'successor uses the no-profile mask, never the stale columns');
+  };
+  h.run('render()');assertFallback();
+  for(let i=0;i<3;i++){advance(h,100);frame(h);assertFallback();}
+  assert.ok(h.run('__failedCloudDraws')>=3,'persistent fault hit across visible callbacks');
+  return {h,particles,masks};
+}
+for(const [kind,wet] of [['rain',rain],['snow',snow]])test('current '+kind+' uses the no-profile fallback during persistent cloud failure',()=>successorWithFailedCloudDraw(wet));
+for(const [kind,wet] of [['rain',rain],['snow',snow]])test('returning '+kind+' profile masks columns without closing the active effect',async()=>{
+  const {h,particles,masks}=await successorWithFailedCloudDraw(wet);
+  const before=particles(),phases=before.map(el=>[el.style.animationDelay,el.style.animationDuration]);
+  const card=h.select('.c'),closures=[];
+  h.watchAttribute(card,(name,old,value)=>{
+    if((name==='data-precip'&&value!=='on')||(name==='data-weather-effects-suppressed'&&value==='true'))closures.push([name,value]);
+  });
+  h.run('paintClouds=__goodPaintClouds');advance(h,100);frame(h);
+  const columns=Array.from(h.run('_weatherParticleProfile.columns')),max=Math.max(...columns);
+  assert.ok(max>=2,'recovery drew a usable profile');
+  const wanted=before.map(el=>columns[Math.floor(parseFloat(el.style.left)*columns.length/100)]/max>0.16?'':'none');
+  assert.ok(wanted.includes('none')&&wanted.includes(''),'recovered mask both hides and retains particles');
+  assert.deepEqual(masks(),wanted);
+  assert.deepEqual(closures,[],'restrictive recovery does not close the active precipitation gate');
+  assert.ok(particles().every((el,i)=>el===before[i]),'recovery retains the animated elements');
+  assert.deepEqual(particles().map(el=>[el.style.animationDelay,el.style.animationDuration]),phases);
+});
+async function profileExpiryDuringPublication(source=defaultSource){
+  const h=fixture(baseHash,source);establish(h,rain);advance(h,100);frame(h);
+  const masks=()=>h.ctx.document.querySelectorAll('.wfx .drop,.wfx .flake').map(el=>el.style.display||'');
+  advance(h,ttl-100);
+  await receive(h,{...rain,temperature_2m:25},'2026-09-08T12:15');
+  h.run('render()');assertCurrent(h,'25°','Rain','on');assert.ok(masks().includes('none'),'overlapping eligible origins retain the completed profile');
+  const hit=intercept(h.ctx.document,'querySelectorAll',selector=>selector==='.wfx .drop,.wfx .flake'&&/at weatherFactSinks/.test(new Error().stack),()=>advance(h,1));
+  const result=currentPublisher(h);
+  hit();assert.equal(result.complete,true);assertCurrent(h,'25°','Rain','on');
+  assert.ok(masks().every(mask=>mask===''),'terminal revalidation withdraws the expired mask independently of the current effect');
+}
+test('expiry of just the completed profile is revalidated within the same publication',()=>profileExpiryDuringPublication());
 test('persistent icon association read fault leaves its siblings current and QA readable',async()=>{
   const h=fixture();establish(h,rain);const {icon,buckle,info}=settingsReferences(h),read=icon.getAttribute;let hits=0;
   icon.getAttribute=function(k){if(k==='aria-describedby'){hits++;throw Error('fixture unreadable icon association');}return read.call(this,k);};
@@ -422,7 +517,16 @@ const mutateCases=[
   ['optional failure skips a factual publisher',publishStart,publishStart+' if(renderFaultSnapshot()["theme-paint"])return _weatherFactsPublication;',independentAdoption,/optional failure did not strand successor/],
   ['latched pending decision omits recovery readback',publishStart,publishStart+' if(_weatherFactsPublication?.pending?.length)return _weatherFactsPublication;',pendingRecovers,/pending is retried/],
   ['condition icon borrowed from the particle DOM',sinkLine,'text("#wi.textContent",wi,c.dataset.precipType==="rain"?facts.header.icon:"☀️");',iconIndependent,/condition icon/],
-  ['precipitation enabled before dependent controls','  for(const sink of controls)attempt(sink);','  for(const sink of reveal)attempt(sink);\n  for(const sink of controls)attempt(sink);',revealOrder,/before reveal/]
+  ['precipitation enabled before dependent controls','  for(const sink of controls)attempt(sink);','  for(const sink of reveal)attempt(sink);\n  for(const sink of controls)attempt(sink);',revealOrder,/before reveal/],
+  ['omit final direct-render publication','publishWeatherFacts("render-final")','_weatherFactsPublication',expiryAfterLightningFence,/render return withdrew expired temperature/],
+  ['omit first network timezone publication','   // guarded bootstrap metadata never paints the hint-day payload as current\n      runRenderStage("weather-facts",()=>publishWeatherFacts("timezone-adoption"));',
+    '   // guarded bootstrap metadata never paints the hint-day payload as current',timezoneBeforeCorrectedDay,/before the corrected-day await/],
+  ['use stale cloud columns when the profile lapses','const columns=gates.profileCurrent?permissions.columns||[]:[],','const columns=permissions.columns||[],',
+    source=>successorWithFailedCloudDraw(rain,source),/never the stale columns/],
+  ['withhold precipitation when the profile lapses','const particles=scene&&permissions.geometryReady!==false','const particles=scene&&(!permissions.profileOrigin||profileCurrent)&&permissions.geometryReady!==false',
+    source=>successorWithFailedCloudDraw(snow,source),/without a completed current profile/],
+  ['omit the profile eligibility boundary','gates.origin,gates.profileCurrent,gates.particles,gates.lightning','gates.origin,gates.particles,gates.lightning',
+    profileExpiryDuringPublication,/terminal revalidation withdraws the expired mask/]
 ];
 for(const [name,from,to,check,reason] of mutateCases)test('seeded real-publisher mutant: '+name,async()=>{
   await check(defaultSource);const mutant=editUnique(defaultSource,from,to);
