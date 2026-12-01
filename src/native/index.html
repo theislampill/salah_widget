@@ -2042,6 +2042,14 @@ function formatWeatherInformation(decision,day,zone){
   }else if(decision.record&&decision.lane==="preview"){
     currentText=`Current: SIM weather preview — ${condition}; ${quantity(model?.quantity)}; direct local observation unavailable`;
   }else currentText="Current: unknown — no eligible current condition; direct local observation unavailable";
+  const previewTrack=decision.previewTrack;
+  if(previewTrack){
+    const age=previewTrack.retrievalAgeMs;
+    const ageText=age==null?"track retrieval age unavailable":age<0?
+      `track retrieval timestamp is ${Math.ceil(-age/1000)} s in the future`:`track retrieval age ${Math.floor(age/1000)} s`;
+    currentText+=`; hourly forecast track ${previewTrack.state==="available"?previewTrack.range:"unavailable"}; `+
+      `track retrieved ${instant(previewTrack.retrievedAt)||"time unavailable"} ${zone}; ${ageText} (informational; not a validity bound)`;
+  }
   const spatial=decision.spatial||{},distance=spatial.distanceKm;
   const distanceText=Array.isArray(distance)&&distance.length===2&&wxNumber(distance[0],0)!=null&&wxNumber(distance[1],distance[0])!=null?
     `${distance[0]}–${distance[1]} km`:"range unavailable";
@@ -2088,6 +2096,7 @@ function weatherHeader(decision,day,information=weatherInformation(decision,day)
     {...description,label:decision.lane==="simulation-fixture"?"SIM "+decision.current+"; "+decision.permissions.reason:"SIM weather preview: "+description.label};
   return {...info,label:info.label+"; "+information.summary,information,temperature:current?.temp??null,code:available?decision.renderCode:null,rawCode:current?.code??null,
     generation:decision.target.generation,target:{lat:decision.target.lat,lon:decision.target.lon},
+    ...(decision.previewTrack?{previewTrack:decision.previewTrack}:{}),
     sourceValidAt:current?.currentValidAt??null,retrievedAt:current?.retrievedAt??null,conditionState:decision.conditionState,observedPresent:decision.observedPresent};
 }
 // R002F-A2 (owner policy 2026-11-30): immediate facts have one pure decision.
@@ -2106,6 +2115,14 @@ function selectWeatherFactRecord(record,sample,target,overrides){
     return wxAt(sample.sceneUtcMs,track,target);
   }
   return weatherEligibility(record,sample.realUtcMs,target).eligible?record:null;
+}
+// Explicit preview selects by scene range. Retrieval age is separate provenance
+// sampled on the real clock, including old/future metadata; it grants no lease.
+function weatherPreviewTrack(track,target,sample){
+  const range=sample.ready?wxTrackRange(sample.sceneUtcMs,track,target):null;
+  const retrievedAt=range?wxNumber(track.retrievedAt):null;
+  return {state:range?"available":"unavailable",range:range||"no-track",retrievedAt,
+    retrievalAgeMs:retrievedAt==null?null:sample.realUtcMs-retrievedAt};
 }
 function weatherFactOrigin(decision,sample,permissions,overrides){
   const p=permissions.origin,d=p?.decision;
@@ -2129,7 +2146,9 @@ function weatherFactEvidence(storedRecordOrNull,sample,permissions,overrides){
   const synthetic=admitted?.ok?{...admitted,evidence:{...admitted.evidence,
     spatial:overrides.nearby||{state:"unavailable",reason:"no qualified surrounding evidence"},approach:overrides.approach||null}}:admitted;
   const forecast=sample.ready?weatherForecast(overrides.forecastTrack,target,sample.realUtcMs):null;
-  return deriveWeatherEvidence(current,target,preview,synthetic,forecast,sample.realUtcMs);
+  const decision=deriveWeatherEvidence(current,target,preview,synthetic,forecast,sample.realUtcMs);
+  if(overrides.preview&&!overrides.explicit)decision.previewTrack=weatherPreviewTrack(overrides.forecastTrack,target,sample);
+  return decision;
 }
 function weatherFactGates(evidence,sample,permissions,overrides){
   const vp=evidence.visualPermissions,origin=weatherFactOrigin(evidence,sample,permissions,overrides);
@@ -4538,7 +4557,8 @@ function _qaStateRead(){
         requests:{weather:_wxRequests.weather,radar:_wxRequests.radar},retry:retryDiagnostics(),
         target:{...decision.target,fixAgeMs:decision.target.acquiredAt==null?null:weatherNow-decision.target.acquiredAt},
         current:decision.current,model:decision.model,present:decision.present,disagreement:decision.disagreement,
-        spatial:decision.spatial,horizon:decision.horizon,forecast:decision.forecast,permissions:decision.permissions,visualPermissions:decision.visualPermissions,lane:decision.lane,conditionState:decision.conditionState,observedPresent:decision.observedPresent,
+        spatial:decision.spatial,horizon:decision.horizon,forecast:decision.forecast,previewTrack:decision.previewTrack,
+        permissions:decision.permissions,visualPermissions:decision.visualPermissions,lane:decision.lane,conditionState:decision.conditionState,observedPresent:decision.observedPresent,
         localObservationAgeMs:decision.present.evidence?weatherNow-decision.present.evidence.localObservationAt:null,
         localOperationalHealth:decision.present.evidence?decision.present.evidence.quality.operationalHealth:"unknown",
         rawCode:raw,rawForecastCode:fc,observedPrecipMm:decision.present.evidence&&decision.present.evidence.present.quantity&&decision.present.evidence.present.quantity.kind==="amount"?decision.present.evidence.present.quantity.value:null,

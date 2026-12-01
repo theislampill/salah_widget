@@ -306,14 +306,14 @@ function mentions(name, tokens) {
       // R002F-A2 rebind (issue 96): immediate factual publication; pinned optic helper, clamp and call unchanged.
       // R002F-A2 displayed-state rebind: explicit cloud publication ownership and
       // current-body restoration; the optic helper, clamp and call remain exact.
-      // R002F closure no-track preview: optic helper, clamp and call remain exact.
-      assert.equal(digest(body),"4c963647fab7c5902f24948f0e98abbb00f4a58c4f27a445080d31c765c23af1",'delegated native script changed');
+      // R002F closure preview policy and track age: optic helper, clamp and call remain exact.
+      assert.equal(digest(body),"bc0fac32aa22f5dcf75d0516d500724593b15f59573d9c5b7fc0b68597e1a96a",'delegated native script changed');
       // R0034 re-bind (issue 101): entry 3a93bfc9... -> dbc77c67...; R0034 changes only bundled real-sky modules
       // (first-paint script and native-sky bundle), not the native body (ae528330 unchanged) or the pinned block.
       // R0041 candidate re-bind (issue 143): entry c2c827c7... -> 73964824... -> 1cf18db5... -> 0b5e7038... -> 429c2f83... -> 4965456b... -> 8bcf3ecb... -> 675b182c... -> 88411488... (candidate; preview-clear route) (generated from the R0041 authored sources above).
       // R0035 candidate rebind (issue 102): generated entry 4c10d3c0... -> 2d867bc8... (bundles native-scintillation.mjs) -> fa83162b... (corrections: host driver) -> e4a43a8e... (failure bound) -> 2d7f3d62... (amplitude 2026-11-30).
       // R002F-A2 S1 rebind (issue 96): rebuilt delegated source.
-      assert.equal(digest(source),"1cc70fb5e7da3d2fe4e3c30ea3793a74ec48e5e3b1e7b544462555ed52c89ee5",'delegated current generated entry changed');
+      assert.equal(digest(source),"9d2871e34b66bb81513a7649127e5f2369fb24d658222e9ac85d0ab9aa8335e9",'delegated current generated entry changed');
       clampLine = clamps[0];
       eligibility = helper + '\n' + wrapper + '\n' + calls[0];
     } else if (source.includes('function lunarPresentation(')) {
