@@ -62,6 +62,14 @@
   "tests/r0038-f12-moon-lightkey-reset.test.cjs",
   "tests/r003a-cloud-wind-truth.test.cjs",
   "tests/r003a-docs-truth.test.cjs",
+  "tests/r003c-anticrep-docs.test.cjs",
+  "tests/r003c-fan-driver.test.cjs",
+  "tests/r003c-fan-lifecycle.test.cjs",
+  "tests/r003c-fan-observation.test.cjs",
+  "tests/r003c-fan-prefilter.test.cjs",
+  "tests/r003c-fan-syntax.test.cjs",
+  "tests/r003c-fan-transport.test.cjs",
+  "tests/r003c-firefox-startup.test.cjs",
   "tests/r0041-presenter-census.test.cjs",
   "tests/r0041-preview-clear.test.cjs",
   "tests/radar-acquisition-scope.test.cjs",
@@ -83,6 +91,92 @@
   "tests/weather-withdrawal-mutations.test.cjs"
  ],
  "commands": [
+  {
+   "name": "r003c-anticrep-gate",
+   "owner": "R003C",
+   "argv": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "tests/r003c-anticrep-gate.cjs"
+   ],
+   "protocol": "auto",
+   "covers": [
+    "tests/r003c-anticrep-gate.cjs"
+   ],
+   "inputs": [
+    "tests/r003c-anticrep-gate.cjs",
+    "src/native/index.html",
+    "docs/state-contracts/R003C-S3.md",
+    "docs/real-sky/evidence/R003C/s3-gate.json",
+    "src/native/config.js"
+   ]
+  },
+  {
+   "name": "r003c-anticrep-geometry",
+   "owner": "R003C",
+   "argv": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "tests/r003c-anticrep-geometry.mjs"
+   ],
+   "protocol": "auto",
+   "covers": [
+    "tests/r003c-anticrep-geometry.mjs"
+   ],
+   "inputs": [
+    "tests/r003c-anticrep-geometry.mjs",
+    "src/native/index.html",
+    "docs/state-contracts/R003C-S3.md",
+    "index.html",
+    "offline.html",
+    "real-sky/native-sky.css",
+    "real-sky/native-contract.mjs",
+    "real-sky/native-first-paint.mjs",
+    "real-sky/native-host-hooks.js",
+    "real-sky/core/src/astronomy.mjs",
+    "real-sky/core/src/atmosphere.mjs",
+    "real-sky/core/src/catalogue.mjs",
+    "real-sky/core/src/diffuse-binding.mjs",
+    "real-sky/core/src/diffuse-map.mjs",
+    "real-sky/core/src/diffuse-transport.mjs",
+    "real-sky/core/src/optics.mjs",
+    "real-sky/core/src/photometry.mjs",
+    "real-sky/core/src/physical-sky-renderer.mjs",
+    "real-sky/core/src/projection.mjs",
+    "real-sky/core/src/registered-starlight.mjs",
+    "real-sky/core/src/renderer.mjs",
+    "real-sky/core/src/sha256.mjs",
+    "real-sky/core/src/sky-background.mjs",
+    "real-sky/core/src/sky-state.mjs",
+    "real-sky/core/src/spectral-tables.mjs",
+    "real-sky/core/src/spectral.mjs",
+    "real-sky/core/src/time-scales.mjs",
+    "real-sky/core/src/visibility.mjs"
+   ]
+  },
+  {
+   "name": "r003c-fan-browser",
+   "owner": "R003C",
+   "argv": [
+    "node",
+    "tests/r003c-fan-browser.cjs"
+   ],
+   "protocol": "auto",
+   "covers": [
+    "tests/r003c-fan-browser.cjs"
+   ],
+   "inputs": [
+    "tests/r003c-fan-browser.cjs",
+    "tests/r0002-ordinary.json",
+    "index.html",
+    "offline.html",
+    "real-sky/native-sky.css",
+    "docs/state-contracts/R003C-S3.md",
+    "GENERATED.json"
+   ]
+  },
   {
    "name": "r0040-phase1-rain",
    "argv": ["node", "--test-reporter=tap", "tests/r0040-rain-red.cjs", "--phase1"],
@@ -1572,6 +1666,61 @@
   }
  ],
  "modules": [
+  {
+   "path": "tests/r003c-firefox-startup.cjs",
+   "reason": "R003C isolated Firefox prelaunch policy and effective browser service/preference readback; used by the native adapter",
+   "owner": "R003C"
+  },
+  {
+   "path": "tests/r003c-fan-cascade.cjs",
+   "reason": "R003C pre-filter establishes bounded entry and stylesheet byte facts and defers presentation to native engines",
+   "owner": "R003C"
+  },
+  {
+   "path": "tests/r003c-fan-syntax.cjs",
+   "reason": "R003C bounded HTML reader for entry fixtures and tokenization helpers exercised by syntax tests",
+   "owner": "R003C"
+  },
+  {
+   "path": "tests/r003c-chromium.cjs",
+   "reason": "R003C Chromium pipe transport for the registered computed-style browser command",
+   "owner": "R003C"
+  },
+  {
+   "path": "tests/r003c-fan-equivalents.cjs",
+   "reason": "R003C equivalent CSS fixtures shared by the pre-filter tests and native browser campaign",
+   "owner": "R003C"
+  },
+  {
+   "path": "tests/r003c-fan-lifecycle.cjs",
+   "reason": "R003C browser request settlement and cleanup shared by the native browser adapters",
+   "owner": "R003C"
+  },
+  {
+   "path": "tests/r003c-fan-transport.cjs",
+   "reason": "R003C loopback response transport binds browser-delivered entry and stylesheet bytes to their SHA-256 digests",
+   "owner": "R003C"
+  },
+  {
+   "path": "tests/r003c-fan-observation.cjs",
+   "reason": "R003C in-engine CSSOM and layout observations used by the registered browser command",
+   "owner": "R003C"
+  },
+  {
+   "path": "tests/r003c-fan-playwright.cjs",
+   "reason": "R003C optional local Firefox and WebKit browser driver imported by the browser command",
+   "owner": "R003C"
+  },
+  {
+   "path": "tests/r003c-fan-mutants.cjs",
+   "reason": "R003C optional browser mutation campaign imported by the browser command; isolated scratch inputs",
+   "owner": "R003C"
+  },
+  {
+   "path": "tests/r003c-fan-mutation-inputs.cjs",
+   "reason": "R003C mutation inputs shared by the offline pre-filter tests and the browser campaign",
+   "owner": "R003C"
+  },
   {
    "path": "tests/builder-preview-publication-fixture.cjs",
    "reason": "imported harness/fixture module, not an instrument"

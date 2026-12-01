@@ -1,0 +1,49 @@
+TAP version 13
+# Subtest: a site read error after headers fails through owned cleanup without a second header write
+not ok 1 - a site read error after headers fails through owned cleanup without a second header write
+  ---
+  duration_ms: 3.702986
+  type: 'test'
+  location: '/workspace/scratch/57322ced4557/r003c-audit/tests/r003c-fan-driver.test.cjs:876:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Got unwanted exception.
+    Actual message: "headers cannot be written again
+    
+    1 !== 0
+    "
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  actual:
+  error: |-
+    headers cannot be written again
+    
+    1 !== 0
+    
+  stack: |-
+    response.writeHead (/workspace/scratch/57322ced4557/r003c-audit/tests/r003c-fan-driver.test.cjs:882:38)
+    EventEmitter.<anonymous> (/workspace/scratch/57322ced4557/r003c-audit/tests/r003c-fan-browser.cjs:148:36)
+    EventEmitter.wrapper (node:events:639:12)
+    EventEmitter.emit (node:events:514:28)
+    /workspace/scratch/57322ced4557/r003c-audit/tests/r003c-fan-driver.test.cjs:887:36
+    getActual (node:assert:611:5)
+    strict.doesNotThrow (node:assert:779:32)
+    TestContext.<anonymous> (/workspace/scratch/57322ced4557/r003c-audit/tests/r003c-fan-driver.test.cjs:887:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+  operator: 'doesNotThrow'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/57322ced4557/r003c-audit/tests/r003c-fan-driver.test.cjs:887:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 230.857606

@@ -1,0 +1,130 @@
+{
+  "schema": "r003c-engine-repair-local-evidence/1",
+  "qualification": "NATIVE EVIDENCE UNMEASURED \u2014 no qualification claim",
+  "repairBase": "47d8dafc467791f4dc2aa34bb7a936f045306ade",
+  "mainBaseline": "004339e4741a4478c49dc963489f4ad50f3cf20d",
+  "testSourceCommit": "7f2a0c86a2034bfc7b05716f43204416123d5d45",
+  "testSourceTree": "4fb76741ec238f1f10f89309f46ca93873941e1a",
+  "sourceNote": "The tested instrument bytes were committed locally and published through the connected GitHub API with the same Git tree. The following documentation/evidence commit does not modify these test or product bytes.",
+  "sourceSha256": {
+    "DESIGN.md": "d2d432cafec0c51111296baf45c7a40614f38d9d4e0cb2abc8648e67314feb3e",
+    "GENERATED.json": "eed6c018a937b2a000f7ba134bb90003e9249c6e1a9bcfa8eeca22607fb37bfa",
+    "OPTICS.md": "db161975b585bd293ee9f1d1ed32caef9176a9cbb2b4b7338ef17118c44a7d6f",
+    "index.html": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61",
+    "offline.html": "c43e0b29915ffa96ed050f47d6136e86e238b700ee3abc45f94e0bcf3e7801af",
+    "real-sky/native-sky.css": "298a11d0d91a801de2e8f63b7e4997ff33d7a7423ebd0e4c8a0bbd5710f68f31",
+    "src/native/index.html": "a9545ee8b9a1d1c71422642c0cef9893047f8c9c7ba6c55fbae71d857278afce",
+    "tests/r003c-anticrep-docs.test.cjs": "03f06f7ed1551eccbf51791e1211fb7a56d2926722c0dc23d936596b1c3587e7",
+    "tests/r003c-anticrep-gate.cjs": "1be98758ce1200e8ae341c958ef34a7905db72f90f7fcbe9fa97ce2f6c032223",
+    "tests/r003c-anticrep-geometry.mjs": "a14e41d194783f38f82fb5c61f865c19a19946ce019b3d2f5987290fc684e21d",
+    "tests/r003c-chromium.cjs": "e28f56d791711431118d8ecdb5fa41ca64faec8cbc1f7761b4490d36cc852983",
+    "tests/r003c-fan-browser.cjs": "54fd998c922079af5036756e82ee41fcb765baa0daf24efbe79c3272657ce72e",
+    "tests/r003c-fan-cascade.cjs": "0077f8e3811816d00d4f543cf970a9351bd7e75915d34249d276011c3d530e09",
+    "tests/r003c-fan-driver.test.cjs": "63009286d7d37f3cdc212dfe7722f6352cd6f509de5422ea8ca8d93b2a39fe2d",
+    "tests/r003c-fan-equivalents.cjs": "220f4efb6cdc1fca7fd9d9826a22b2a0f84d370d77f6b7cc46dd8d0e5b3cbf89",
+    "tests/r003c-fan-lifecycle.cjs": "8bdac3e181df4f081d1e2feaa26f9465ba058329e8c733eb400aac9a3f659303",
+    "tests/r003c-fan-lifecycle.test.cjs": "62bdb3b401352f56cca375d0e0dce120333de97f77f1b8f36b0d2b20c7b21f38",
+    "tests/r003c-fan-mutants.cjs": "ec3629f76e79a27228b398c959101a69672cb92592690d05ca71b611a69b3a61",
+    "tests/r003c-fan-mutation-inputs.cjs": "9cdf8a8f4461dfd92ced0b9347c31c41f2318e38ae39ca53a6e4bc2379f0dec9",
+    "tests/r003c-fan-observation.cjs": "84f4fca723dbc7845be73003df97ddf5c5a77fe96d232f63e0e247b7c318d578",
+    "tests/r003c-fan-observation.test.cjs": "ad868d4f6bcf53a02774fd30435ffbe601c91c1edd57f0bc575d495f3fb56a3b",
+    "tests/r003c-fan-playwright.cjs": "95c0b4400b3a3e89016435852c59872b2a155148e0737625250d9b60ad1dd077",
+    "tests/r003c-fan-prefilter.test.cjs": "ce971d5c2a4000a4efef0ed7a4207880513210d9ccbfd814e63a2837ddbbeae1",
+    "tests/r003c-fan-syntax.cjs": "5a7403b493aa9e334cc2d517f4398d01abded7a5435b414d3c2a15ae9d17cf9c",
+    "tests/r003c-fan-syntax.test.cjs": "8e9f75831f2fbba58506f03ad24e6a07d12a8122e83bbce6dca229ec4b35a7e7",
+    "tests/r003c-fan-transport.cjs": "034816ded6ea51413a3721c5095af97049b2449b333968294cbc232bb58ff545",
+    "tests/r003c-fan-transport.test.cjs": "e5c5a8f926d9d7d8ba936b4bc59de7690e581274f04482ce89df94cfc99b4098",
+    "tests/regression-population.json": "ddf31522c1613e0bff12f6a16a30718ac284a02d508af458a8bf120f54a2e3e0"
+  },
+  "commands": [
+    {
+      "command": "node --test --test-reporter=tap tests/r003c-anticrep-docs.test.cjs tests/r003c-fan-syntax.test.cjs tests/r003c-fan-driver.test.cjs tests/r003c-fan-prefilter.test.cjs tests/r003c-fan-observation.test.cjs tests/r003c-fan-lifecycle.test.cjs tests/r003c-fan-transport.test.cjs",
+      "exitCode": 0,
+      "counts": {
+        "tests": 195,
+        "pass": 195,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": "focused.tap"
+    },
+    {
+      "command": "node --test --test-reporter=tap tests/r003c-anticrep-gate.cjs tests/r003c-anticrep-geometry.mjs",
+      "exitCode": 0,
+      "counts": {
+        "tests": 4,
+        "pass": 4,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": "gate-geometry.tap"
+    },
+    {
+      "command": "node --test --test-reporter=tap tests/rlgwo-docs-contract.cjs",
+      "exitCode": 0,
+      "cases": 71,
+      "passed": 71,
+      "failed": 0,
+      "log": "docs-contract.tap"
+    },
+    {
+      "command": "python tools/cp9/run_native_regressions.py --output /tmp/r003c-census-code-7f2a0c86 --select native-runner-contract",
+      "exitCode": 0,
+      "verdict": "PASS",
+      "tests": 46,
+      "setupErrors": [],
+      "receipt": "census.json"
+    }
+  ],
+  "migration": "test-migration.json",
+  "native": {
+    "status": "UNMEASURED",
+    "chromium": "/usr/bin/chromium launcher present, executable /usr/lib/chromium/chromium absent; --version exits 127",
+    "playwright": "Node modules available; chromium, firefox and webkit executable paths absent",
+    "equivalentsPerEngine": {
+      "variants": 31,
+      "entryTargets": 62,
+      "sceneSamples": 124,
+      "fontPhases": 372
+    },
+    "mutantsPerEngine": {
+      "namedControls": 46,
+      "namedEntryTargets": 88,
+      "generatedControls": 550,
+      "generatedEntryTargets": 1100,
+      "controls": 596,
+      "entryTargets": 1188
+    },
+    "ownerRecipe": "../../../../state-contracts/R003C-S3-engine-authority.md"
+  },
+  "scope": {
+    "productAndGeneratedDiffersFromMain": false,
+    "outOfScopeChangedPaths": [],
+    "gitattributesChangedFromRepairBase": false,
+    "pinMetadataChangedFromRepairBase": false,
+    "main": "004339e4741a4478c49dc963489f4ad50f3cf20d"
+  },
+  "owner": {
+    "dispositionB": "PENDING OWNER SELECTION",
+    "openQuestions": "R003C-S3.md six-line paragraph retained byte-for-byte"
+  },
+  "logsSha256": {
+    "focused.tap": "2741c1244ff060f428a55b1aa69d2f49845f5c6805bcad0fd26ccdd28413d087",
+    "gate-geometry.tap": "ee44a980c5e05de4b8cdd3c6ac2c2fdf789ab366b4e981c3679cb9f9503c203b",
+    "docs-contract.tap": "9b03e32edeb46e9b83eb7de2ecb3d0de5df32656033d3c10a8670e3510d27709",
+    "test-migration.json": "536811c550cc857eef567c50507a8db896997e31d6248f5287b92b9303c63775",
+    "census.json": "c046c6c1b2ad9114d12f6e09b386e9c914443bfc97b4fd3d666e722b53d0e862",
+    "native-runner-contract.log": "147d7655df8632c1b0bd499128b63a93f6e5c35a52af5ca39dfb077bc592820c",
+    "pages-source-projection.json": "77b94f0344dfedb006ed95b18cb7ffeefa2e0cefb1931103c87e93c537e593b6"
+  },
+  "pagesSourceProjection": {
+    "receipt": "pages-source-projection.json",
+    "advisory": true,
+    "bytes": 340247647,
+    "generatedPagesPayload": "UNMEASURED"
+  }
+}
