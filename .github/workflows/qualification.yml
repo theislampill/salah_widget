@@ -74,9 +74,9 @@ jobs:
     name: J2+J3 suites (R0028 runner and ledger)
     runs-on: ubuntu-24.04
     # R002F round 8: the finite native process guard is 50 minutes. Allow
-    # 75 for the full population, plus the existing 30-minute setup and
+    # 80 for the expanded full population, plus the existing 30-minute setup and
     # 5-minute retention maxima. Product/test deadlines are unchanged.
-    timeout-minutes: 110
+    timeout-minutes: 115
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         timeout-minutes: 15
@@ -102,7 +102,7 @@ jobs:
         run: |
           python -m pip install --disable-pip-version-check --no-deps --only-binary=:all: --require-hashes             -r tools/qualification/gate-requirements.txt
       - name: Run the registered population under the exact ledger
-        timeout-minutes: 75
+        timeout-minutes: 80
         shell: bash
         run: |
           export TMP="$RUNNER_TEMP/gate-tmp" TEMP="$RUNNER_TEMP/gate-tmp" TMPDIR="$RUNNER_TEMP/gate-tmp"

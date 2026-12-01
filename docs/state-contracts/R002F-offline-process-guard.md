@@ -50,7 +50,7 @@ The generic `--timeout` flag does not supersede the native manifest guard.
 - Keep timeout classification as INCOMPLETE with later launches stopped. Keep
   every other command's declared/default bound. A new timeout is not an expected
   failure and receives no acceptance credit.
-- Allow the hosted suites step 75 minutes and its job 110 minutes. The retained
+- The initial countermeasure allowed the hosted suites step 75 minutes and its job 110 minutes. The retained
   parent result's non-native groups took 980.275 seconds (16.34 minutes); a
   35 percent planning allowance is 22.06 minutes. The 75-minute step leaves
   25 minutes after the 50-minute native guard. The job also accommodates the
@@ -67,6 +67,27 @@ existing workflow does not trigger on a PR whose base is the unmerged PR 186
 branch; use its supported authorized dispatch after publication or its ordinary
 main-targeted trigger at the appropriate integration stage. No hosted action was
 performed here.
+
+## Expanded separate-command population before the final freeze
+
+The A/B/C/D presentation repairs add separately registered commands after the
+initial process-guard calculation. Retained successful scoped timings are A
+9.150 seconds, B 62.269 seconds, C 7.984 seconds, the C.4 model 1.472 seconds and
+D 121.937 seconds. Their sum is 202.812 seconds. Adding that deliberately
+conservative allowance to the older complete non-native duration of 980.275
+seconds gives 1183.087 seconds; the same disclosed 35 percent host allowance is
+1597.167 seconds, or 26.619 minutes. This is planning arithmetic, not a new
+whole-population measurement or a claim that the scoped subjects are identical.
+
+The final declared suites step is therefore **80 minutes**, leaving 30 minutes
+after the unchanged 50-minute native guard. The job is **115 minutes**:
+30 minutes setup + 80 minutes suites + 5 minutes retention. The former 75/110
+configuration remains a recorded earlier preparation. No new timeout failure
+caused this adjustment; the expanded population was accounted for before its
+first final execution. Native guard 3000 seconds, all product/test deadlines,
+every assertion, the exact ledger and stop-on-timeout semantics are unchanged.
+The final whole run must supply its actual duration and census, and the hosted
+workflow still needs its own observed result.
 
 ## Acceptance boundaries
 
