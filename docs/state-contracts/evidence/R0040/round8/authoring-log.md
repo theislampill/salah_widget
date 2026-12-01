@@ -1,0 +1,62 @@
+# R0040 round8 documentation preparation record
+
+Refs #145. Plan: `docs/superpowers/plans/2026-12-01-r0040-offline-closure.md`, Task1. This record concerns authored documents only; it is not a runtime or human qualification receipt.
+
+## Facts and boundaries
+
+- Main reference is `7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3`; issue body snapshot is `issue-body-source.md` with its full digest in the reconciliation JSON. No issue comments were read, edited or posted.
+- The eight phase1 decisions are already recorded on main, including below-horizon label-only rain and the 900-second explicit SIM fixture. The old research branch's night streaks/hour-SIM behavior is not a current target.
+- The resource proposal at `d90d88704587d987ce47709f1d0801767d552fca` is PROPOSED ONLY. Its seven proposed deferrals supply no observations and change no current criterion.
+- Private original packs, keys and complete historical preregistration are not available to this executor. Absence here is not irrecoverability.
+
+## Bounded Andon diagnoses and countermeasures
+
+| Observed abnormality | First actionable cause and scope | Countermeasure and follow-up obligation |
+|---|---|---|
+| The adopted prior audit survives as aggregate counts and ordered category vectors, but its exact row prose is not an available artifact. | Local evidence-retention gap with a systemic risk of falsely matching reconstructed rows to historical verdicts. | Preserve historical vectors/counts unchanged. Create a clearly new quoted manifest. Only G/J table identities are unambiguous; disclose other reconstruction and prohibit arithmetic progress claims from unmatched rows. Final combined evidence must identify the actual row it supports. |
+| Original pack/keys and original study details are unavailable here. | Private custody/access boundary, not proved destruction. | Give the local custodian an exact integrity checklist and bounded irrecoverability rule. Prepare a clearly new prospective study; do not invent the old H2 threshold or adjacent-ordering denominator. |
+| Filed lean/gain descriptions and no-adoption scope admit conflicting readings. | Requirement/owner-decision ambiguity, not permission to choose a weaker test. | Preserve both lean comparisons and all three gain quantities; place exact options and consequences on the owner sheet. No owner criterion is amended by these documents. |
+
+Ruling: documentation preparation follows the existing commission and disjoint-file assignment; it does not require another permission request. No source/runtime implementation is performed in this stream. Validate source quotations, parseability, links and pending-state wording rather than adding tests that merely mirror prose. The combined implementer owns registered source tests, exact-head independent assessment and publication.
+
+## Prepared artifacts
+
+The owner sheet, quoted reconciliation/source snapshot, local custody checklist, new H1/H2 preregistration, three empty CSV sheets, sequential viewing/device specification and draft certificate/index/registry records are authored. Empty answer sheets are intentionally header-only; they contain no fabricated participant or device observations. `R0040_*_PENDING` fields identify future receipts.
+
+## Verification record
+
+Documentation checks performed on Linux: JSON parsed; 114 unique reconstructed row IDs; all 26 G rows and all 15 J rows match the body order; historical vectors total 114 and exactly 21/2/64/19/8; every quotation matches its exact source line range; the body SHA-256 matches; all three CSVs parse with unique headers and zero answer rows; written files use LF and contain no absolute workspace paths. Relative local document links resolve. The owner sheet is 555 words. Named future-receipt placeholders remain deliberately unresolved. The integrator supplies the combined branch's exact qualification receipts in the associated draft PR after they occur; opening a draft to trigger hosted checks is not qualification. No browser, Windows, human, physical-display or real-device campaign ran in this document stream.
+
+
+## Integrated source preparation and retained failures
+
+The first immutable checkpoint `52dc033a0127e169aac84705e0a0af3984d9f3f3`
+received an independent **BLOCKED** assessment. It found two concrete source
+workflow defects: an assessed failure could become NOT RUN after the deadline
+or interruption during cleanup, and a horizon crossing could be admitted for
+review without actual quantitative rain permission or a daylight presentation
+control. The counterexamples were retained; selected passing tests did not
+overrule them. A shared monotone failure journal now records the first observed
+failure before clocks or cleanup, bound to the exact request and attempt.
+Horizon admission now requires in-capture altitude, permission, numerical amount
+and rate, and the positive daylight DOM readout. DOM observations never become
+pixel observations. These are source repairs, pending exact-candidate assessment
+and native instrument qualification.
+
+Both initial complete-population attempts ended **INCOMPLETE** at the unchanged
+600-second native-glob bound. The first had six observed failures (five absent
+tracked R002B receipts and the diagnosed Node proxy startup); the second had
+five (the same sparse-checkout omissions). The unchanged 72-member main test
+control terminated in 579.581 seconds with those five failures, so it was not a
+green baseline. Its measured cost plus the new source controls' 29.139 seconds
+exceeded 600. The [scheduling investigation](population-scheduling-investigation.json)
+retains these facts and log hashes.
+
+All 30 tracked R002B receipt files were then materialized without changing
+repository content. Their focused control passed 23/23. The 11 new R0040
+source-control files were renamed and assigned to a 120-second explicit group,
+leaving exactly the original 72-file glob and its 600-second bound. The separate
+research-pack group retains its 300-second bound. No case or expected failure
+was removed. The repaired source group passed on the hosted workflow's pinned
+Node 24.14.0 in 29.124 seconds. This is a focused source result; the replacement
+commit still requires the whole registered verdict and exact-head gates.

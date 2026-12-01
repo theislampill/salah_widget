@@ -401,6 +401,12 @@ dew point alone is not a water-droplet column and cannot enable a corona.
   horizon suppresses the streaks (label only). Model rain with unavailable amount retains the category
   icon, while cloud cover sets the look and particles remain absent. An explicit zero uses the cover category.
   See [R0040](docs/state-contracts/R0040.md) for the decision, light boundary and remaining limitations.
+  R0040 round-8 preparation changes no rendering. Its proposed diagnostic adapter
+  is not wired into `qaState`; regime/emission scope, the abrupt horizon
+  transition and the filed lean target remain explicit owner questions.
+  [Offline instruments and later native observations](docs/state-contracts/R0040-campaign-runbook.md)
+  have separate verdicts. Neither the resource proposal nor a failed research
+  family is silently accepted by preparing these tools.
 - **Lightning** is a **procedural branching channel** (midpoint-displacement stepped leader + forks from the
   cloud base, sometimes reaching the lower third), regenerated each strike, with a persistent storm-glow so the
   storm reads between strikes — not a symbolic bolt.

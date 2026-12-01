@@ -1,0 +1,304 @@
+# R0040 — Windows acquisition runbook
+
+**Prepared software, not a native result. Refs #145.** This branch changes tests,
+tools and documents. It does not select a renderer, amend the body, accept the
+resource proposal, or qualify Windows, a physical display, people or delivery.
+Use Playwright's bundled Chromium, Firefox and WebKit; **WebKit is not Safari**.
+
+## 1. What is ready and what is still a prerequisite
+
+The single entry `tools/qa/r0040/campaign.cjs` has three separately selected
+campaigns, in this order: `instrument`, `phase1`, `research`. It owns a fresh child
+process and immutable original attempt budget for each cell, a shared native
+reservation, source/config/plan binding, failure retention and cell resumption.
+`--diagnose` runs the bounded instrument controls in **every selected engine**
+despite earlier failures. It does not turn an instrument control into product
+acceptance. Ordinary runs stop on the first FAIL or NOT RUN. REVIEW REQUIRED
+allows acquisition to continue but leaves acceptance open.
+
+Do not run research acquisition until the owner has settled G-1/G-7/G-9/G-12,
+the exact design/parameters/protocol are frozen, and the proposed physical and
+layered candidate entries exist with independently checked hashes and their
+declared research API. Those qualified models are **not supplied by this branch**.
+PR 167's private physical model and failed layered prototype cannot be recovered
+from their reported hashes, selected by this driver, or treated as qualifying
+models. The retained product is a comparator, not a candidate under §E.
+
+The driver can acquire observations without passing an entire acceptance row.
+T2 requires complete actual-pixel evidence after the claim, not just a hidden DOM
+element or the two sampled A/B/A comparisons. G1/G2 need an independently pinned
+main comparison. C1's literal gain meaning, D5's filed-versus-projected target,
+the retained diagnostic/horizon scope, readability and performance thresholds
+remain on the [owner sheet](R0040-owner-decisions-proposed.md). Missing required
+inputs are NOT RUN; unreviewed visual evidence is REVIEW REQUIRED. Neither is PASS.
+
+## 2. Venue and source preparation
+
+Use the exact independently assessed commit on a clean checkout. Install the
+versions recorded by its qualification receipts: Node with `zlib.crc32` support,
+Python 3, FFmpeg/ffprobe with FFV1 and Windows `gdigrab`, and Playwright with all
+three bundled engines. Record actual executable versions/hashes locally. The
+offline regressions exercise synthetic inputs; they do not install or validate
+the Windows display backend.
+
+Run one native campaign at a time on the shared display. Keep the browser headed,
+foreground, unobscured, at 100% zoom and DPR 1. The browser viewport is 392×610;
+the product card remains 325×530. The larger viewport holds the off-card 80×8
+frame marker. Measure each engine's **physical desktop viewport origin** and
+rectangle after the window is placed; browser chrome is outside that rectangle.
+Record operator measurement or a native-window-query receipt, coordinate space
+`physical-desktop`, DPR 1, display refresh and scaling. A guessed rectangle is
+invalid. A 60 Hz label alone does not qualify cadence or physical playback.
+
+Create a private config outside tracked sources. It has
+`schema: r0040-native-config-v1`, `reservationFile`,
+`capture: {fps:60, ffmpeg, ffprobe, python}`, and an `engines` mapping for each
+of `chromium`, `firefox`, `webkit` containing `desktopRect:{x,y,width:392,height:610}`
+and `calibration:{kind:"operator-measured"|"native-window-query",
+coordinateSpace:"physical-desktop",dpr:1}`. Paths, desktop coordinates and
+machine details are local operator inputs; never copy the private config into
+the PR. All selected engines need their own measured rectangle.
+
+For comparison rows, `mainBaseline:{path,sha256}` must pin an independently
+recorded JSON document with these fields:
+
+| Field | Required value |
+|---|---|
+| `schema` | `r0040-native-main-baseline-v1` |
+| `sourceCommit` | `7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3` |
+| `productSha256` | `c43e0b29915ffa96ed050f47d6136e86e238b700ee3abc45f94e0bcf3e7801af` (actual pinned main `offline.html`) |
+| `entries` | One record per measured cell: `cellId`, `engine`, `dpr:1`, `fixtureSha256`, `geometry`. |
+
+`fixtureSha256` hashes recursively key-sorted canonical JSON of that exact
+planned `cell.fixture`. `geometry` is the independent native snapshot in selector
+order `.c,.h,.buckle,.panel,.times,.arc,.d`: each entry is
+`{selector,box:[x,y,width,height],glass}` or `null` for an absent element.
+`glass` is computed `backdropFilter`, `webkitBackdropFilter`, or `none`.
+A missing cell leaves G1 REVIEW REQUIRED; a wrong main or fixture hash refuses.
+Both initial and final geometry must match. There is no static-card-hash shortcut
+for G2: the full-card paired main appearance comparison remains REVIEW REQUIRED.
+
+Research additionally requires this exact configuration shape; symbolic values
+below describe external inputs and are not a runnable replacement for them:
+
+```text
+research: {
+  designFile, designSha256, protocolFile, protocolSha256,
+  candidates: {
+    retained: {entry, sha256},
+    physical: {entry, sha256, api:{global, configure, inspect}},
+    layered: {entry, sha256, api:{global, configure, inspect}}
+  },
+  parameterFiles: { [cellId]: {path, sha256} }
+}
+```
+
+The design and prospective protocol use the complete schemas in
+[R0040-research-pack.md](R0040-research-pack.md). The design binds the complete
+campaign-plan digest in selected-engine order, candidate source identity, protocol
+hash and every exact cell. Each parameter file is
+`{schema:"r0040-cell-parameters-v1",cellId,sourceSha256,values}`;
+`values.fixture` equals the complete planned fixture. Retained permits only that
+fixture member. Each research family must actually implement its declared
+`configure(values)` and `inspect()` API; inspection returns the exact applied
+`values`. The worker never replaces a missing family with retained ticks.
+Every entry must also expose the retained observation contract (`.c`, `qaState`
+and the native sky host where relevant). Missing capability is NOT RUN.
+The acquisition records the inputs; it does not adopt the protocol or gate
+decisions. The owner receipts and prospective freeze remain prerequisites.
+
+Before a long run, inspect the emitted cell inventory and the independently
+pinned input files. Config schema drift is a precondition failure to repair,
+not permission to omit checks. Store private output on a volume
+with space for the whole retained run, including failed attempts. Measure the
+first lossless cell's bytes/second and multiply by the recording totals below,
+then allow for the unmodified desktop capture, exact card crop, JSON and failures.
+Compressed output size depends heavily on the scene; no small fixed disk bound
+is promised.
+
+## 3. PowerShell commands
+
+From the repository root, assign existing private paths to `$Config` and
+`$EvidenceRoot`; use a new evidence root for a new identity. These are operator
+variables, not literal placeholders to pass to the program.
+
+```powershell
+$Config = (Resolve-Path (Read-Host 'Private R0040 config JSON')).Path
+$EvidenceRoot = Read-Host 'New private evidence parent directory'
+$env:PLAYWRIGHT_PKG = Read-Host 'Installed Playwright package directory'
+node --version
+python --version
+ffmpeg -version
+ffprobe -version
+git status --short
+git rev-parse HEAD
+git rev-parse 'HEAD^{tree}'
+
+node tools/qa/r0040/campaign.cjs --campaign instrument --list
+node tools/qa/r0040/campaign.cjs --campaign phase1 --list
+node tools/qa/r0040/campaign.cjs --campaign research --list
+
+$Instrument = Join-Path $EvidenceRoot 'instrument'
+node tools/qa/r0040/campaign.cjs --campaign instrument --config $Config --out $Instrument --diagnose
+# Inspect report.json and every failed attempt. Exit 0 is not owner acceptance.
+
+$Phase1 = Join-Path $EvidenceRoot 'phase1'
+node tools/qa/r0040/campaign.cjs --campaign phase1 --config $Config --out $Phase1
+
+# Only after the research prerequisites above are independently checked:
+$Research = Join-Path $EvidenceRoot 'research'
+node tools/qa/r0040/campaign.cjs --campaign research --config $Config --out $Research
+```
+
+Options accept `--key value` and `--key=value`. Unknown, duplicated or incomplete
+options refuse. `--engines chromium,firefox,webkit` is the default; a subset is
+a diagnostic slice, never a three-engine result.
+
+To repeat exactly one failed/timed-out cell, read its ID from the retained report:
+
+```powershell
+$Cell = Read-Host 'Exact cell ID from the report'
+node tools/qa/r0040/campaign.cjs --campaign phase1 --config $Config --out $Phase1 --resume --cell $Cell
+```
+
+Resume binds the same commit/tree, product, instruments, config and immutable
+plan. Changed inputs require a **new root**; do not edit the old report. Every
+repeat appends `attempt-002`, etc. Old FAIL entries remain in
+`historicalFailures`, even if the current cell later passes. A timeout, killed
+worker or interruption is NOT RUN unless a required failure was already observed
+and durably recorded; that failure remains FAIL. The worker publishes
+`failure-journal.json` synchronously before another clock read or cleanup await.
+It binds the exact request, source/config identity, plan, cell and unique attempt.
+The parent and resume reader recover only that bound failure, even without a
+terminal file; malformed or mismatched journals are refused, never used as
+success evidence. The first failure and earlier attempts remain visible. SIGINT/SIGTERM stop further cells and preserve the
+attempt. A hard host crash may leave the reservation file: inspect its recorded
+owner/PID and contain that exact owned process tree before manually releasing
+it. Do not remove another order's reservation.
+
+## 4. Exact population and cheapest decisive order
+
+The checked-in `campaign-plan.cjs` is authoritative; `--list` emits all exact
+cell IDs, acceptance IDs, fixtures, durations and attempt budgets. All present
+cells use DPR 1. DPR 2 requires a separately qualified extension and is not
+claimed by this preparation.
+
+| Stage | Cells in three engines | Recording alone | Realistic planning allowance |
+|---|---:|---:|---|
+| Instrument | 9: isolation, marker, lossless × 3E | 27 s | 5–15 min plus one-time display calibration; all engines run under diagnose. |
+| Remaining phase 1 | 198, 66 per engine | 2,217 s = 36 min 57 s | Roughly 2–4 h with browser startup, verification and review; a first decisive failure stops the ordinary run. |
+| Proposed research | 600, 200 per engine | 10,620 s = 177 min | Roughly 8–14 h with startup, sealing and verification; family preparation, owner decisions, human study, real-device session and rework are additional. |
+
+These are planning estimates, not measured Windows performance. The immutable
+per-attempt budget is 90 s for short cells and 390 s for expiry, horizon and
+research, plus a parent containment allowance of 15 s. A budget is not a promise
+that a slow machine can complete the cell; timeouts remain visible.
+
+Phase 1 starts with unavailable/zero amount and moonless darkness, then the four
+70-second T2 cells (moderate, heavy, provider failure, deliberately continuing
+after-expiry mutant). The expiry fixture starts at `2026-11-15T09:14:10Z`, retains
+the exact minute source `09:00Z`, and expires 50 s later. The provider-failure
+cell extends past the ordinary renewal poll, so an actual failure response must
+be observed. An absent request is not the claimed failure experiment.
+
+Then come W/E/N/S × camera azimuth 180/90 plus calm and sign-flip control; the
+nine 1.2/5/12 mm/h × 2/5/10 m/s magnitude cells and ordinal-only control;
+20 m/s axis and rotation-off control; drizzle/thunder styles; all six regimes
+under OS reduce and `motion=full`; twilight/moonlit/moonless/lightning/sky-glow;
+both horizon directions through physical and fallback altitude; the live/SIM
+positive/zero/null and non-precipitation-null matrix; dry blocks; and 30-second
+gust=wind, greater-than-wind and null observations.
+
+Engineering scene blocks are day `2026-11-15T09:00Z`, twilight
+`2026-11-15T14:57Z`, moonlit `2026-11-24T19:00Z`, moonless
+`2026-11-09T19:00Z`, at 24.47° N / 39.61° E. The driver must verify actual solar
+and lunar eligibility in the page, not trust these names. These are advancing
+1× fixture Dates; native `performance.now`, rAF and timers measure the evidence.
+No Playwright clock mocking is used.
+
+The physical solar crossing estimates are sunrise `03:41:05.280Z` and sunset
+`14:30:58.578Z` on 15 November; the fixture timetable's fallback crossings are
+`03:18Z`/`14:30Z`. A one-use pre-acquisition fixture-Date anchor puts each crossing
+7.5 seconds into a 15-second window. The original performance clock is untouched;
+the intervention is recorded. Forced fallback is explicitly labelled. If the
+actual two-sided crossing or weather authority is absent, record NOT RUN.
+Horizon admission uses only samples inside the original capture interval, with
+the required unrounded altitude basis, actual `visualPermissions.rain`, and
+finite positive admitted amount and rate throughout those samples. This
+moderate/full-motion probe also needs a positive sunlit computed-style-visible
+DOM drop count. Below-horizon light suppression and a zero night count remain
+legitimate. DOM counts are labelled readouts, not painted pixels; successful
+admission stays REVIEW REQUIRED for physical/experiential continuity.
+
+Research has retained/physical/layered presentations × four light blocks ×
+calm/windy × six conditions = 144 cells per engine. Four day-windy rates per
+presentation have 60-second D1 sequences; the other cells have 15 seconds.
+A1 adds 48 layered cells (two rates × dispersion on/off × G=25/100/400 × added
+width floor 0/0.6 × stroke rescale 1/7.55). The inadmissible enhancements are
+labelled causal mutants, not adopted parameters. A2 adds eight matched cells
+(physical/layered × parallel/fanning × exposure 1/60 or 1/15). The prospective
+human study uses its five held blocks, separately from this eight-block
+engineering coverage. No failed family or cell silently disappears.
+
+## 5. Isolation, timing and media
+
+The loopback origin/proxy is installed before browser launch. Context HTTP and
+WebSocket guards exist before the first page. The product is served through
+HTTP, never through an 80+ MB DevTools payload. Provider JSON is returned by one
+explicit in-page fixture transport; unknown destinations are refused. Browser
+attempts are logged, and **zero non-loopback requests allowed** is asserted.
+The diagnostic isolation control intentionally attempts a refused foreign URL;
+the attempt is retained. No privileged browser page is needed.
+
+Use [original-clock/held-response interfaces](R0040-live-producers.md) for actual
+owned-lifecycle observations. A legacy Linux process's original monotonic clock
+requires its qualified live witness and namespace; a fresh Windows attempt clock
+does not retroactively recover it. A missing namespace/witness refuses. No
+clock budget starts again after a timeout.
+
+[Lossless acquisition](R0040-lossless-acquisition.md) records first-generation
+FFV1 desktop media, seals it before a crop, and matches every accepted frame ID,
+original timestamp and raster to the log. The original marker uses untouched
+native rAF even during the labelled product-pose A/B/A microscope. The recorder
+stops before its page log is read; marker removal comes last. The independent
+reader rejects re-encoding, changed pins, missing/duplicate/reordered IDs,
+insufficient cadence and mismatched crops. Synthetic PASS is labelled synthetic.
+The current reader requires a one-to-one mapping between original marker/rAF
+frames and captured frames, at least 60 per second. A higher-refresh display
+captured below its display rate loses required frames. Oversampling a slower
+display is authentic media but outside this reader's one-to-one route; repeated
+marker IDs produce acquisition refusal, not a product-defect verdict. Equal
+nominal display/capture rates do not prove that Windows polling capture meets
+the rule. Qualify that on the bounded instrument stage before long acquisition;
+if it fails, preserve the result and qualify a display-synchronised backend.
+
+For T2, retain 50 ms authority claims, frame timestamps, the claim frame and the
+continuous actual clip. Sampled present/hidden/restored comparisons give raw
+pixel differences from the sealed media, require exact A/A′ restoration and
+proper expiry sides, and kill the after-expiry continuation. They do **not**
+prove every unsampled frame. Finish the whole-clip pixel review, with the actual
+frame IDs, before making the complete T2 claim. Reviewer annotations must bind
+the original manifest and pixel hashes; never fill `pixels:0` from DOM counts.
+
+## 6. Sealing, viewing and remaining records
+
+Use `research-pack.cjs --seal`/`--verify` with the documented externally pinned
+design, protocol, media index and Ed25519 key fingerprint. The private signing
+key stays with the owner. Fresh media verification runs before a signature is
+accepted; the signature covers identities, dry controls and retained attempt
+history, including complete acquisitions still awaiting visual review. It is
+custody, not a human, physical or owner verdict. Refer to its interface document
+for the exact CLI and adoption/freeze receipt schema.
+
+Then follow the [viewing/device specification](evidence/R0040/round8/viewing-and-device-spec.md),
+[new prospective human protocol](evidence/R0040/round8/human-preregistration-proposed.md)
+and [private original-pack checklist](evidence/R0040/round8/original-pack-custody.md).
+Keep physical and experiential judgments separate. At least five sequential
+skeptical judges, at least five independent human participants, the owner and
+the real low-end device are distinct requirements unless the owner explicitly
+amends the named obligation. Hashes and source tests are not substitutes.
+
+Only after the exact candidate's offline/native/owner requirements are resolved
+can the owner's separately commissioned merge, Pages build and served-bytes
+readback support the [draft closure records](evidence/R0040/round8/closure-records-proposed.md).
+Every pending receipt stays a named placeholder. This runbook is not a closure.

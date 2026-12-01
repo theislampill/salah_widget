@@ -85,10 +85,21 @@
  "commands": [
   {
    "name": "r0040-phase1-rain",
-   "argv": ["node", "--test-reporter=tap", "tests/r0040-rain-red.cjs", "--phase1"],
+   "argv": [
+    "node",
+    "--test-reporter=tap",
+    "tests/r0040-rain-red.cjs",
+    "--phase1"
+   ],
    "protocol": "auto",
-   "inputs": ["src/native/index.html", "docs/state-contracts/R0040.md", "tests/r0040-rain-red.cjs"],
-   "covers": ["tests/r0040-rain-red.cjs"],
+   "inputs": [
+    "src/native/index.html",
+    "docs/state-contracts/R0040.md",
+    "tests/r0040-rain-red.cjs"
+   ],
+   "covers": [
+    "tests/r0040-rain-red.cjs"
+   ],
    "rowInventory": "tests/r0040-rain-red.cjs",
    "outOfPopulationCases": [
     {
@@ -1569,6 +1580,128 @@
     "real-sky/native-star-preview.mjs",
     "real-sky/native-composition.mjs"
    ]
+  },
+  {
+   "name": "r0040-lossless-media",
+   "argv": [
+    "{python}",
+    "tests/r0040-lossless-media.py",
+    "-v"
+   ],
+   "protocol": "unittest-cases",
+   "timeout": 180,
+   "inputs": [
+    "tests/r0040-lossless-media.py",
+    "tools/qa/r0040/verify-native-media.py"
+   ],
+   "covers": [
+    "tests/r0040-lossless-media.py"
+   ]
+  },
+  {
+   "name": "r0040-paired-pixels",
+   "argv": [
+    "{python}",
+    "tests/r0040-paired-pixels.py",
+    "-v"
+   ],
+   "protocol": "unittest-cases",
+   "timeout": 180,
+   "inputs": [
+    "tests/r0040-paired-pixels.py",
+    "tests/r0040-lossless-media.py",
+    "tools/qa/r0040/paired-pixels.py",
+    "tools/qa/r0040/verify-native-media.py"
+   ],
+   "covers": [
+    "tests/r0040-paired-pixels.py"
+   ]
+  },
+  {
+   "name": "r0040-research-pack",
+   "argv": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "tests/r0040-research-pack.cjs"
+   ],
+   "protocol": "auto",
+   "timeout": 300,
+   "inputs": [
+    "tests/r0040-research-pack.cjs",
+    "tools/qa/r0040/research-pack.cjs",
+    "tools/qa/r0040/verify-native-media.py",
+    "tests/r0040-lossless-media.py"
+   ],
+   "covers": [
+    "tests/r0040-research-pack.cjs"
+   ]
+  },
+  {
+   "name": "r0040-source-controls",
+   "argv": [
+    "node",
+    "--test",
+    "--test-concurrency=1",
+    "--test-reporter=tap",
+    "tests/r0040-campaign.cjs",
+    "tests/r0040-d3-cells.cjs",
+    "tests/r0040-lean-comparison.cjs",
+    "tests/r0040-live-producers.cjs",
+    "tests/r0040-lossless-acquisition.cjs",
+    "tests/r0040-native-fixtures.cjs",
+    "tests/r0040-native-worker.cjs",
+    "tests/r0040-observation.cjs",
+    "tests/r0040-parameter-ledger.cjs",
+    "tests/r0040-png.cjs",
+    "tests/r0040-retained-readout.cjs"
+   ],
+   "protocol": "auto",
+   "inputs": [
+    "tests/r0040-campaign.cjs",
+    "tests/r0040-d3-cells.cjs",
+    "tests/r0040-lean-comparison.cjs",
+    "tests/r0040-live-producers.cjs",
+    "tests/r0040-lossless-acquisition.cjs",
+    "tests/r0040-native-fixtures.cjs",
+    "tests/r0040-native-worker.cjs",
+    "tests/r0040-observation.cjs",
+    "tests/r0040-parameter-ledger.cjs",
+    "tests/r0040-png.cjs",
+    "tests/r0040-retained-readout.cjs"
+   ],
+   "covers": [
+    "tests/r0040-campaign.cjs",
+    "tests/r0040-d3-cells.cjs",
+    "tests/r0040-lean-comparison.cjs",
+    "tests/r0040-live-producers.cjs",
+    "tests/r0040-lossless-acquisition.cjs",
+    "tests/r0040-native-fixtures.cjs",
+    "tests/r0040-native-worker.cjs",
+    "tests/r0040-observation.cjs",
+    "tests/r0040-parameter-ledger.cjs",
+    "tests/r0040-png.cjs",
+    "tests/r0040-retained-readout.cjs"
+   ],
+   "timeout": 120
+  },
+  {
+   "name": "r0040-inflight-research",
+   "argv": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "tests/r0040-inflight-research.cjs"
+   ],
+   "protocol": "auto",
+   "inputs": [
+    "src/native/index.html",
+    "tests/r0040-inflight-research.cjs"
+   ],
+   "covers": [
+    "tests/r0040-inflight-research.cjs"
+   ],
+   "timeout": 60
   }
  ],
  "modules": [
@@ -1703,6 +1836,78 @@
   {
    "path": "tests/r0033-fake-playwright.cjs",
    "reason": "imported fake of the Playwright surface used by the R0033 isolation module and recipes (records call order, replays synthetic requests through the installed routes); harness of tests/r0033-isolation-wiring.test.cjs, not an instrument"
+  },
+  {
+   "path": "tools/qa/r0040/caller-contract.cjs",
+   "reason": "R0040 imported/subprocess dependency or versioned fixture; behavioral controls are in the registered r0040 test population. No independent native or owner qualification."
+  },
+  {
+   "path": "tools/qa/r0040/campaign-native.cjs",
+   "reason": "R0040 imported/subprocess dependency or versioned fixture; behavioral controls are in the registered r0040 test population. No independent native or owner qualification."
+  },
+  {
+   "path": "tools/qa/r0040/campaign-plan.cjs",
+   "reason": "R0040 imported/subprocess dependency or versioned fixture; behavioral controls are in the registered r0040 test population. No independent native or owner qualification."
+  },
+  {
+   "path": "tools/qa/r0040/display-acquisition.cjs",
+   "reason": "R0040 imported/subprocess dependency or versioned fixture; behavioral controls are in the registered r0040 test population. No independent native or owner qualification."
+  },
+  {
+   "path": "tools/qa/r0040/held-response-producer.cjs",
+   "reason": "R0040 imported/subprocess dependency or versioned fixture; behavioral controls are in the registered r0040 test population. No independent native or owner qualification."
+  },
+  {
+   "path": "tools/qa/r0040/lean-comparison.cjs",
+   "reason": "R0040 imported/subprocess dependency or versioned fixture; behavioral controls are in the registered r0040 test population. No independent native or owner qualification."
+  },
+  {
+   "path": "tools/qa/r0040/lifecycle/legacy-pidfd-supervisor.py",
+   "reason": "R0040 imported/subprocess dependency or versioned fixture; behavioral controls are in the registered r0040 test population. No independent native or owner qualification."
+  },
+  {
+   "path": "tools/qa/r0040/marker.cjs",
+   "reason": "R0040 imported/subprocess dependency or versioned fixture; behavioral controls are in the registered r0040 test population. No independent native or owner qualification."
+  },
+  {
+   "path": "tools/qa/r0040/native-fixtures.cjs",
+   "reason": "R0040 imported/subprocess dependency or versioned fixture; behavioral controls are in the registered r0040 test population. No independent native or owner qualification."
+  },
+  {
+   "path": "tools/qa/r0040/native-observation.cjs",
+   "reason": "R0040 imported/subprocess dependency or versioned fixture; behavioral controls are in the registered r0040 test population. No independent native or owner qualification."
+  },
+  {
+   "path": "tools/qa/r0040/original-clock.cjs",
+   "reason": "R0040 imported/subprocess dependency or versioned fixture; behavioral controls are in the registered r0040 test population. No independent native or owner qualification."
+  },
+  {
+   "path": "tools/qa/r0040/original-clock.py",
+   "reason": "R0040 imported/subprocess dependency or versioned fixture; behavioral controls are in the registered r0040 test population. No independent native or owner qualification."
+  },
+  {
+   "path": "tools/qa/r0040/parameter-integrity.cjs",
+   "reason": "R0040 imported/subprocess dependency or versioned fixture; behavioral controls are in the registered r0040 test population. No independent native or owner qualification."
+  },
+  {
+   "path": "tools/qa/r0040/parameter-ledger.json",
+   "reason": "R0040 imported/subprocess dependency or versioned fixture; behavioral controls are in the registered r0040 test population. No independent native or owner qualification."
+  },
+  {
+   "path": "tools/qa/r0040/png.cjs",
+   "reason": "R0040 imported/subprocess dependency or versioned fixture; behavioral controls are in the registered r0040 test population. No independent native or owner qualification."
+  },
+  {
+   "path": "tools/qa/r0040/retained-readout-proposed.cjs",
+   "reason": "R0040 imported/subprocess dependency or versioned fixture; behavioral controls are in the registered r0040 test population. No independent native or owner qualification."
+  },
+  {
+   "path": "tools/qa/r0040/failure-journal.cjs",
+   "reason": "R0040 imported monotone failure recorder and bound recovery reader; covered by the registered source-control command. No independent native or owner qualification."
+  },
+  {
+   "path": "tools/qa/r0040/inflight-research.cjs",
+   "reason": "R0040 research-only finite-cohort and actual retained CSS source investigator; imported by the registered inflight controls. No runtime wiring, physical qualification or expiry-policy adoption."
   }
  ],
  "exclusions": [
@@ -1991,7 +2196,7 @@
      "--playwright",
      "<playwright package>"
     ],
-    "protocol": "one JSON line per healthy scene / motion cell / fault cell on stdout and <out>/report.json (R2C-13/R2C-14; docs/state-contracts/R002C.md §5)"
+    "protocol": "one JSON line per healthy scene / motion cell / fault cell on stdout and <out>/report.json (R2C-13/R2C-14; docs/state-contracts/R002C.md \u00a75)"
    }
   },
   {
@@ -2026,7 +2231,7 @@
      "<tree>",
      "1800"
     ],
-    "protocol": "one JSON summary line of per-stage entry offsets (docs/state-contracts/R002C.md §3a)"
+    "protocol": "one JSON summary line of per-stage entry offsets (docs/state-contracts/R002C.md \u00a73a)"
    }
   },
   {
@@ -2088,7 +2293,7 @@
      "--playwright",
      "<playwright package>"
     ],
-    "protocol": "one JSON line per engine/pair cell and a final summary line {decision: DEFECT ESTABLISHED | NO DEFECT ESTABLISHED | INCOMPLETE}; <out>/report.json and .cn crops; exit 3 when INCOMPLETE (docs/state-contracts/R002E.md §2)"
+    "protocol": "one JSON line per engine/pair cell and a final summary line {decision: DEFECT ESTABLISHED | NO DEFECT ESTABLISHED | INCOMPLETE}; <out>/report.json and .cn crops; exit 3 when INCOMPLETE (docs/state-contracts/R002E.md \u00a72)"
    }
   },
   {
@@ -2278,6 +2483,24 @@
      "<playwright package>"
     ],
     "protocol": "one JSON line on stdout and <out>/result.json with the isolation verdict, card and Moon-slot PNGs, <out>/<cell>-<engine>-requests.json; exit 0 complete, 1 error, 2 INCOMPLETE, 3 isolation escape, 4 FAIL (docs/state-contracts/R0033.md section 15.5)"
+   }
+  },
+  {
+   "path": "tools/qa/r0040/campaign.cjs",
+   "reason": "Native evidence/custody workflow requiring externally pinned acquisition inputs; source behavior is covered by registered r0040 tests, not run as a browser campaign in the offline population.",
+   "owner": "R0040",
+   "recipe": {
+    "argv": [
+     "node",
+     "tools/qa/r0040/campaign.cjs",
+     "--campaign",
+     "instrument|phase1|research",
+     "--config",
+     "<private-config.json>",
+     "--out",
+     "<new-evidence-root>"
+    ],
+    "protocol": "r0040-campaign-v1 report.json with exact source/config/plan binding, append-only attempts, acceptance rowResults, FAIL/NOT RUN/REVIEW REQUIRED/PASS and explicit qualification flags; --diagnose runs all engine controls; --resume --cell appends one attempt; R0040-campaign-runbook.md"
    }
   }
  ]
