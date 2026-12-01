@@ -97,7 +97,8 @@
   "tests/r002f-closure-track-age.test.cjs",
   "tests/r002f-closure-renewal.test.cjs",
   "tests/r002f-closure-phase.test.cjs",
-  "tests/r002f-closure-stellar.test.cjs"
+  "tests/r002f-closure-stellar.test.cjs",
+  "tests/r002f-closure-campaign.test.cjs"
  ],
  "commands": [
   {
@@ -2337,6 +2338,23 @@
      "<candidate-root>"
     ],
     "protocol": "JSON comparison receipt; identical DOM payloads and exact 144x232 cloud / 325x530 published preview RGBA hashes, nonzero on any difference"
+   }
+  },
+  {
+   "path": "tools/qa/r002f_closure_campaign.cjs",
+   "reason": "Single native browser recipe for R002F round 8 closure; requires the owner Windows host, Playwright Chromium/Firefox/WebKit, exact historical controls and final rebuilt candidate. The registered offline campaign test qualifies the instrument; captures and visual judgments are separate evidence.",
+   "owner": "R002F",
+   "recipe": {
+    "argv": [
+     "node",
+     "tools/qa/r002f_closure_campaign.cjs",
+     "--run",
+     "--config",
+     "<owner Windows campaign config>",
+     "--out",
+     "<fresh capture directory>"
+    ],
+    "protocol": "Schema2 immutable 90-cell manifest and sealed per-attempt receipts; derived campaign.json maps original acceptance rows and actual input/runtime identities, native traces, hashed artifacts and genuine producer exits. --diagnose attempts all three engines; --resume revalidates inputs and evidence; --cell forces one fresh attempt. Exit 0 diagnostic PASS only, 1 FAIL, 2 incomplete or captured pending review. Timeouts and unobserved routes are NOT RUN; CAPTURED is not acceptance. See docs/state-contracts/R002F-browser-campaign.md."
    }
   }
  ]
