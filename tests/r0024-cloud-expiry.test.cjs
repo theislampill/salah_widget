@@ -7,7 +7,9 @@ const fixturePath=path.join(__dirname,'r000c-weather.test.cjs'),text=fs.readFile
 const end=text.indexOf("test('control: actual fresh acquisition");assert(end>0);
 const mod=new Module(fixturePath,module);mod.filename=fixturePath;mod.paths=Module._nodeModulePaths(__dirname);
 mod._compile(text.slice(0,end)+'\nmodule.exports={fixture,healthy,NOW};',fixturePath);
-const {fixture,healthy,NOW}=mod.exports;
+// R002F-A2 adapter (docs/state-contracts/R002F.md section 10.7): instant cloud-pixel withdrawal is asserted under reduced motion, where it is
+// retained; the full-motion hold and ease are covered by r002f-display-lease.test.cjs.
+const {fixture:motionFixture,healthy,NOW}=mod.exports,fixture=(o={})=>motionFixture({reducedMotion:true,...o});
 const full={weather_code:3,precipitation:0,cloud_cover:100,cloud_cover_low:100,cloud_cover_mid:100,cloud_cover_high:100,wind_speed_10m:7};
 function cloudView(f){
   const v=f.view();f.cloudTrace.length=0;

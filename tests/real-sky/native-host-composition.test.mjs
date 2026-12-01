@@ -14,7 +14,7 @@ const compose=source.slice(source.indexOf(' function compositionFailed('),source
 test('new worker acceptance cannot extend the original displayed job while its replacement mask is pending',()=>{
  const animate=source.split('\n').find(line=>line.startsWith(' function animate('));
  const state={utcMs:31000,paused:false,reducedMotion:false},clears=[];
- const s={disposed:false,frame:{},job:{utcMs:28000},paintedJob:{utcMs:0},lastCompose:0,solarPublication:{pending:{}},snapshot:()=>state,
+ const s={lease:null,transition:null,disposed:false,frame:{},job:{utcMs:28000},paintedJob:{utcMs:0},lastCompose:0,solarPublication:{pending:{}},snapshot:()=>state,
   lifecycle:{current:(job,current)=>Math.abs(current.utcMs-job.utcMs)<=30000},clear(reason){clears.push(reason);s.frame=null;},failure(e){throw e;},requestAnimationFrame:()=>1};
  vm.createContext(s);vm.runInContext(compose+'\n'+animate+'\nanimate(31000)',s);
  assert.equal(clears.length,1,'the 31000 ms displayed job must be withdrawn despite a 3000 ms accepted successor');
@@ -33,7 +33,7 @@ function fixture(rows,{invalidAt=null,expire=false,maskError=false,deferMask=fal
  const expected=new Uint8ClampedArray(width*height*4);
  if(invalidAt===null){expected.set(encodeNativeFrame(linear,24));expected.set(encodeNativeFrame(joined.linear,24));}
  const pixels=new Uint8ClampedArray(expected.length).fill(29),draws=[],encoded=[],destinations=[],errors=[],maskCalls=[],pendingMasks=[],classes=new Set();let checks=0;
- const s={frame:{raster},disposed:false,job:{observer:{utcMs:1},native:{identity:'accepted'}},pendingJob:null,paintedFrame:null,paintedJob:null,previousPresentation:null,repaintFull:false,scintillationDriver:null,previousSolarMask:null,previousMoonBottom:0,lastCompose:0,
+ const s={lease:null,transition:null,frame:{raster},disposed:false,job:{observer:{utcMs:1},native:{identity:'accepted'}},pendingJob:null,paintedFrame:null,paintedJob:null,previousPresentation:null,repaintFull:false,scintillationDriver:null,previousSolarMask:null,previousMoonBottom:0,lastCompose:0,
   snapshot:()=>({}),lifecycle:{current:()=>!expire||++checks===1},clear:reason=>errors.push(reason),failure:e=>errors.push(String(e)),performance:{now:()=>1},window:{SalahNativeSkyHost:{reconcileClouds(){},cloudsCurrent:()=>true},...(detail?{SalahMoonDetail:detail}:{})},
   foreground:{bottom:()=>rows-2,capture:()=>({...capture,cloudRGBA:cloudRGBA.slice(),moonRGBA:moonRGBA.slice()}),prepareSolarMask(rgba,count){maskCalls.push({rgba:rgba.slice(),rows:count,bytes:nativeSolarTransmission(rgba)});if(maskError)throw Error('invalid solar mask');return publication?'url("data:image/png;base64,mask-'+maskCalls.length+'")':'mask-'+maskCalls.length;}},calendarGeometry:()=>({key:'geometry',mask:()=>mask}),
   nativeForeground,nativeCalendarRegion,nativeForegroundRows,sameNativePresentation,sameNativeCloudAlpha,

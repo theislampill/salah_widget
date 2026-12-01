@@ -31,7 +31,7 @@ function fixture(current,{hasPreview=true,hasTerrain=true,detailOwner='refined-s
     status:{status:'ready'},retireFirstPaint(){},canvas:{style:{visibility:'visible'}}};
   vm.createContext(preview);vm.runInContext(previewClear,preview);
   window.SalahSkyPreview={get frame(){return preview.previewFrame;},get state(){return preview.status;},clear:reason=>preview.clear(reason)};
-  const full={card,window,solarPublication:new NativeSolarMaskPublication(),pendingJob:{},frame:{},job:{},status:{},paintedFrame:{},paintedJob:{},previousPresentation:{},previousMoonBottom:100,
+  const full={lease:null,transition:null,card,window,solarPublication:new NativeSolarMaskPublication(),pendingJob:{},frame:{},job:{},status:{},paintedFrame:{},paintedJob:{},previousPresentation:{},previousMoonBottom:100,
     ctx:{clearRect(){}},canvas:{style:{visibility:'visible'}},publish(){}};
   vm.createContext(full);vm.runInContext(fullClear,full);
   return {classes,preview,full,get detailVisible(){return detailVisible;},get cloudReconciliations(){return cloudReconciliations;},withdraw(){

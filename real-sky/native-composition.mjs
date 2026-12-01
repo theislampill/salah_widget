@@ -1,4 +1,28 @@
 import {nativeCloudChannel,validateNativeRGBA} from './native-cloud-transfer.mjs';
+import {encodeNativeFrame} from './native-encoding.mjs';
+/** R002F-A2 gas cross-fade (docs/state-contracts/R002F.md section 10). Two complete, physically valid gas
+ * fields are mixed in linear DISPLAY light, (1-w)*(1-exp(-Eout*a)) + w*(1-exp(-Ein*b)), and returned at the
+ * incoming exposure, so stellar, diffuse and lunar terms joined afterwards are exactly the incoming frame's.
+ * This is a display cross-fade, not a render at an intermediate weather. w=0 displays the outgoing gas,
+ * w=1 the incoming gas, within the shared encoder's rounding. Used only while a transition is active. */
+export function nativeBlendGasLinear(from,fromExposure,to,toExposure,w){
+ if(!from||!to||from.length!==to.length||!(fromExposure>0)||!(toExposure>0)||!Number.isFinite(w))throw new RangeError('Native gas cross-fade inputs');
+ const out=new Float64Array(to.length),u=Math.max(0,Math.min(1,w));
+ for(let i=0;i<out.length;i++){
+  const l=(1-u)*-Math.expm1(-fromExposure*Math.max(0,from[i]))+u*-Math.expm1(-toExposure*Math.max(0,to[i]));
+  out[i]=-Math.log1p(-Math.min(1-1/131072,l))/toExposure;
+ }
+ return out;
+}
+let nativeDisplayLinearCodes=null;
+/** The same cross-fade on already encoded RGBA gas bytes (the preview's display tier). Alpha is opaque. */
+export function nativeBlendDisplayBytes(from,to,w){
+ if(!(from instanceof Uint8ClampedArray)||!(to instanceof Uint8ClampedArray)||from.length!==to.length||from.length%4||!Number.isFinite(w))throw new RangeError('Native display cross-fade inputs');
+ nativeDisplayLinearCodes??=Float64Array.from({length:256},(_,i)=>{const s=i/255;return s<=.04045?s/12.92:((s+.055)/1.055)**2.4;});
+ const L=nativeDisplayLinearCodes,u=Math.max(0,Math.min(1,w)),linear=new Float64Array(from.length/4*3);
+ for(let p=0,j=0;p<from.length;p+=4,j+=3)for(let k=0;k<3;k++)linear[j+k]=-Math.log1p(-Math.min(1-1/131072,(1-u)*L[from[p+k]]+u*L[to[p+k]]));
+ return encodeNativeFrame(linear,1);
+}
 /** Native foreground operator.
  * Input sky has received molecular/aerosol transport, NOT cloud attenuation.
  * Painted native cloud alpha is the sole total cloud transmission owner. Native

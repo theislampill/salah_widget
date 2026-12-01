@@ -4,7 +4,9 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
 const {fixture,withdrawn,sourcePath}=require('./weather-no-timetable-fixture.cjs');
 const source=fs.readFileSync(sourcePath,'utf8');
-const expiry=async source=>{const h=await fixture({source});assert(h.read().raster.currentFills>0);h.at(901000);h.run('render()');withdrawn(h.read());};
+// R002F-A2 adapter (docs/state-contracts/R002F.md section 10.7): the withdrawal discriminators run under reduced motion, where the instant
+// pixel withdrawal is retained; full-motion hold and ease: r002f-display-lease.test.cjs.
+const expiry=async source=>{const h=await fixture({source,reduced:true});assert(h.read().raster.currentFills>0);h.at(901000);h.run('render()');withdrawn(h.read());};
 const cases=[
  ['bypass no-model withdrawal','reconcileCloudPublication(d);withdrawWeatherEffects(d,"prayer timetable unavailable");','withdrawWeatherEffects(d,"prayer timetable unavailable");',expiry],
  ['header-only repair','if(changed){','if(false){',expiry],

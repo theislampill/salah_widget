@@ -3001,13 +3001,41 @@ function withdrawWeatherEffects(decision,reason){
   for(const key of ["--mhalo","--mcorona","--mparhelia"])paintLunarOptic(c,key,"0");
   rememberWeatherEffects(decision,reason);
 }
+// R002F-A2 (docs/state-contracts/R002F.md section 10; candidate awaiting the owner's clips). Withdrawal and
+// re-admission of a PRESENTED deck ease its coverage over CLOUD_EASE_MS (= NATIVE_SKY_EASE_MS, 3 s) with
+// smoothstep, from what is on screen to the targets. Toward none (no valid record) the presented coverage is
+// first held for CLOUD_EASE_HOLD_MS (= NATIVE_DISPLAY_LEASE_MS, 5 s), so a boundary renewal inside it shows
+// no transition at all; display only, the hold carries no authority. One population, one motion integrator:
+// nothing reseeds and no phase moves. Display only: the receipt, effects, precipitation and header withdraw at
+// the authority instant exactly as before, and a fading deck re-triggers none of them. Reduced motion (M0) and
+// fast-forward keep the immediate swap. Ordinary changes of a ready deck keep the existing 0.08 ease. The first
+// deck of a scene is still established promptly (snap); every later admission eases from what is presented.
+const CLOUD_EASE_MS=3000,CLOUD_EASE_HOLD_MS=5000;
+let _cloudEase=null;   // {from:[low,mid,high],start,toNone} while a presented-deck ease runs
+let _cloudEstablished=false;   // a deck has been established in this scene (scene supersession resets it)
+function cloudEaseAllowed(){ return !ADVANCING && !isMotionReduced(); }
+function cloudDeckPresented(){ const S=cloudState; return S.covLow+S.covMid+S.covHigh>=0.02; }
+function beginCloudEase(toNone){ const S=cloudState; _cloudEase={from:[S.covLow,S.covMid,S.covHigh],start:_RAFNOW()+(toNone?CLOUD_EASE_HOLD_MS:0),toNone:!!toNone}; _cloudDirty=true; }
+function advanceCloudEase(){
+  const E=_cloudEase,S=cloudState; if(!E) return;
+  const p=cloudEaseAllowed()?Math.min(1,Math.max(0,(_RAFNOW()-E.start)/CLOUD_EASE_MS)):1, e=p*p*(3-2*p);
+  S.covLow=E.from[0]+(S.tgtLow-E.from[0])*e; S.covMid=E.from[1]+(S.tgtMid-E.from[1])*e; S.covHigh=E.from[2]+(S.tgtHigh-E.from[2])*e;
+  if(p>=1){ S.covLow=S.tgtLow; S.covMid=S.tgtMid; S.covHigh=S.tgtHigh; _cloudEase=null; }
+  _cloudDirty=true;
+}
 function withdrawCloudState(decision,reason,state="withdrawn-unavailable"){
   const previous=cloudPublicationReceipt(),receipt=publishCloudAuthority(state,decision,reason),S=cloudState;
-  const changed=receipt!==previous||_cloudReady||S.covLow||S.covMid||S.covHigh||S.tgtLow||S.tgtMid||S.tgtHigh;
+  // R002F-A2: coverage of a deck already easing to none is presentation, not a new withdrawal.
+  const fading=_cloudEase?.toNone===true;
+  const changed=receipt!==previous||_cloudReady||(!fading&&(S.covLow||S.covMid||S.covHigh))||S.tgtLow||S.tgtMid||S.tgtHigh;
   if(changed){
+    if(decision&&cloudEaseAllowed()&&cloudDeckPresented()){ S.tgtLow=S.tgtMid=S.tgtHigh=0;_cloudReady=false;beginCloudEase(true); }
+    else{
+    _cloudEase=null;if(!decision)_cloudEstablished=false;
     S.tgtLow=S.tgtMid=S.tgtHigh=S.covLow=S.covMid=S.covHigh=0;_cloudReady=false;
     if(_colDens)_colDens.fill(0);
     if(_cloudCtx&&_cloudCv)_cloudCtx.clearRect(0,0,_cloudCv.width,_cloudCv.height);
+    }
     _cloudDirty=true;
   }
   if(decision&&changed){withdrawWeatherEffects(decision,reason);paintWeatherHeader(weatherHeader(decision,decision.record?.isDay!==0));}
@@ -3090,6 +3118,7 @@ function _drawPuff(ctx,x,y,r,col,a){
 // + sun/moon RIM light make them read as 3-D bodies. Drawn with ctx radial gradients (soft-but-defined edges).
 function paintClouds(t){
   reconcileCloudPublication(); // Every actual painter use rechecks the existing weather authority.
+  advanceCloudEase();          // R002F-A2: presented-deck coverage ease (no-op when none runs)
   // Both sky and lunar joins read this small foreground each paint. CPU backing
   // avoids a GPU fence/readback before the first scene; painting is unchanged.
   if(!_cloudCv){ _cloudCv=document.querySelector(".cloudcanvas"); if(!_cloudCv) return; _cloudCtx=_cloudCv.getContext("2d",{willReadFrequently:true}); }
@@ -3564,7 +3593,14 @@ function applyCloudState(A){
   // Establish the deck promptly the FIRST time clouds appear (snap), then EASE every later coverage change of a
   // ready deck — no popping/slideshow. Fast-forward snaps (must track). A live record lapses at its provider step and
   // is withdrawn above, so the renewed record re-establishes by this snap, with population and motion retained (R002F).
-  else if(!_cloudReady && (CS.tgtLow+CS.tgtMid+CS.tgtHigh)>0.05){ CS.covLow=CS.tgtLow; CS.covMid=CS.tgtMid; CS.covHigh=CS.tgtHigh; _cloudReady=true; }
+  // R002F-A2: a later admission in the same scene (after a lapse, or while still fading) eases from what is
+  // presented over CLOUD_EASE_MS instead of snapping.
+  else if(!_cloudReady && (CS.tgtLow+CS.tgtMid+CS.tgtHigh)>0.05){
+    if(_cloudEstablished&&cloudEaseAllowed()) beginCloudEase(false);
+    else { _cloudEase=null; CS.covLow=CS.tgtLow; CS.covMid=CS.tgtMid; CS.covHigh=CS.tgtHigh; }
+    _cloudReady=true;_cloudEstablished=true;
+  }
+  else if(_cloudEase){ /* the presented-deck ease owns coverage until it completes (paintClouds) */ }
   else { const ce=ADVANCING?1:0.08; CS.covLow+=(CS.tgtLow-CS.covLow)*ce; CS.covMid+=(CS.tgtMid-CS.covMid)*ce; CS.covHigh+=(CS.tgtHigh-CS.covHigh)*ce; }
   CS.wx=A.windUX; CS.wy=A.windUY; CS.wspd=0.06+0.6*A.windSpeedNorm;
   CS.tLow=A.cloudTint2; CS.tMid=A.cloudTint; CS.tHi=A.cloudTintHi;

@@ -34,6 +34,28 @@ export function nativeJob(s,physical=false){
 }
 // A numerical frame older than 30 accepted-UTC seconds is unavailable, not a current sky.
 export function nativeResultCurrent(job,current){try{return job.native.identity===nativeIdentity(current)&&Number.isFinite(job.observer.utcMs)&&Math.abs(current.utcMs-job.observer.utcMs)<=30000;}catch{return false;}}
+// R002F-A2 display lease (docs/state-contracts/R002F.md section 10; candidate awaiting the owner's clips).
+// A presentation superseded ONLY by the weather element of nativeIdentity (index 6) may stay on screen as the
+// outgoing endpoint of an ease while its successor is prepared. The lease is display-only: it never makes the
+// job current (nativeResultCurrent is unchanged), never feeds the header, accessible text, precipitation or QA
+// truth, and it ends at the first of: successor commit, NATIVE_DISPLAY_LEASE_MS of wall time, the original 30
+// accepted-second fence, a pause, or any non-weather identity move.
+// 5 s: >=10x the measured worker preparation (p95 <=0.46 s full size) and one mask decode, and well inside the
+// 30 s fence. 3 s smoothstep: the cross-fade and cloud-coverage ease. Hidden <=5 s: resume may ease from the
+// pre-hide presentation; longer hides start from the current frame.
+export const NATIVE_DISPLAY_LEASE_MS=5000,NATIVE_SKY_EASE_MS=3000,NATIVE_RESUME_EASE_HIDDEN_MS=5000;
+export function nativeSkyEase(p){const x=Math.max(0,Math.min(1,Number.isFinite(p)?p:1));return x*x*(3-2*x);}
+export function nativeWeatherOnlyMove(a,b){
+ try{const x=JSON.parse(a),y=JSON.parse(b);if(!Array.isArray(x)||!Array.isArray(y)||x.length!==y.length||x.length<7)return false;
+  let moved=false;for(let i=0;i<x.length;i++){const same=JSON.stringify(x[i])===JSON.stringify(y[i]);if(i===6)moved=!same;else if(!same)return false;}return moved;}catch{return false;}
+}
+export function nativeDisplayLeaseCurrent(lease,current,now){
+ try{
+  if(!lease||!lease.job||!current||current.paused||!Number.isFinite(now)||!(now-lease.grantedAt<=NATIVE_DISPLAY_LEASE_MS)||now<lease.grantedAt)return false;
+  const key=nativeIdentity(current),held=lease.job.native.identity;
+  return (held===key||nativeWeatherOnlyMove(held,key))&&Number.isFinite(lease.job.observer.utcMs)&&Math.abs(current.utcMs-lease.job.observer.utcMs)<=30000;
+ }catch{return false;}
+}
 /** Native calendar mask removes only direct astronomical light, never atmospheric sky. */
 export function nativeCalendarComposite(raster,mask=null){
  const out=new Float64Array(raster.linear.length),sky=raster.skyBackgroundLinear??raster.backgroundLinear,diffuse=raster.diffusePhysicalLinear;

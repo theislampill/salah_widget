@@ -8,11 +8,15 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
 const F=require('./weather-renewal-fixture.cjs'),{B,STEP,FRAME}=F,M=3000;
 const wxRequestsIn=(s,from,to)=>s.requestTimes().filter(t=>t>from&&t<=to).length;
-// Per-frame truth while the record is not selected: nothing weather-driven is presented.
+// Per-frame truth while the record is not selected: no weather authority is presented. R002F-A2 (owner direction
+// 2026-11-30, supersedes D-2F-1 for visual transitions only): the deck that was presented is held for the display
+// lease and then eased to none as presentation, so coverage may remain but never grows; authority, particles,
+// strikes and the header withdraw at the instant exactly as before.
 function assertWithdrawn(frames,from,to){
+  const last=frames.filter(f=>f.t<=from).at(-1);
   for(const f of frames.filter(f=>f.t>from&&f.t<to)){
-    assert.equal(f.sel,false,'unselected at '+f.t);assert.equal(f.ready,false,'deck withdrawn at '+f.t);assert.equal(f.density,0,'no column density at '+f.t);
-    assert.deepEqual(f.cov,[0,0,0],'no coverage at '+f.t);assert.equal(f.precip,'off','no particles at '+f.t);assert.equal(f.lightning,'off','no strike at '+f.t);
+    assert.equal(f.sel,false,'unselected at '+f.t);assert.equal(f.ready,false,'deck withdrawn at '+f.t);
+    for(let d=0;d<3;d++)assert(f.cov[d]<=(last?.cov[d]??0)+1e-12,'no new coverage at '+f.t);assert.equal(f.precip,'off','no particles at '+f.t);assert.equal(f.lightning,'off','no strike at '+f.t);
     assert.equal(f.header.state,'unavailable','header unavailable at '+f.t);assert.equal(f.header.temperature,null);assert.equal(f.header.icon,'—');
   }
 }

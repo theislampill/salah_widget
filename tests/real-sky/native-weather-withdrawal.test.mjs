@@ -21,7 +21,9 @@ const preview=fs.readFileSync(nativeURL('native-preview-host.mjs'),'utf8').repla
 // Real admitted native owner, real hooks, real capture and publication owners.
 // Canvas readback is a retained-alpha sentinel, not browser pixel qualification.
 async function boundary(run,{freshnessRoom=false}={}){
- const h=await fixture(freshnessRoom?{fetch:async(u,init,h,payload)=>u.hostname==='api.open-meteo.com'?{ok:true,json:async()=>payload({time:'2026-09-08T23:46'})}:new Promise(()=>{})}:{});
+ // R002F-A2 adapter (docs/state-contracts/R002F.md section 10.7): instant cloud-pixel withdrawal is asserted under reduced motion, where it is
+ // retained; the full-motion hold and ease are covered by r002f-display-lease.test.cjs.
+ const h=await fixture(freshnessRoom?{reduced:true,fetch:async(u,init,h,payload)=>u.hostname==='api.open-meteo.com'?{ok:true,json:async()=>payload({time:'2026-09-08T23:46'})}:new Promise(()=>{})}:{reduced:true});
  if(freshnessRoom){h.at(951000);h.run('render()');assert(h.read().selected);}
  h.run(hooks);const host=h.ctx.window.SalahNativeSkyHost,card=h.select('.c'),draws=[],images=[],errors=[];
  card.prepend=()=>{};const classes=card.classList;
@@ -53,7 +55,7 @@ async function boundary(run,{freshnessRoom=false}={}){
 }
 function refinedHost(b){
  const linear=new Float64Array(325*530*3).fill(.02),frame={raster:{width:325,height:530,linear,skyBackgroundLinear:linear,stellarLinear:new Float64Array(linear.length),effectiveExposure:24}};
- const s={frame,job:nativeJob(b.host.capture(false),true),pendingJob:null,paintedFrame:null,paintedJob:null,previousPresentation:null,repaintFull:false,scintillationDriver:null,previousSolarMask:null,previousMoonBottom:0,lastCompose:0,disposed:false,
+ const s={lease:null,transition:null,frame,job:nativeJob(b.host.capture(false),true),pendingJob:null,paintedFrame:null,paintedJob:null,previousPresentation:null,repaintFull:false,scintillationDriver:null,previousSolarMask:null,previousMoonBottom:0,lastCompose:0,disposed:false,
   foreground:b.capture,solarPublication:new b.Publication(),snapshot:()=>b.host.capture(false),lifecycle:{current:(job,state=b.host.capture(false))=>nativeResultCurrent(job,state)},
   publish(){},performance:{now:()=>b.h.clock.now},window:b.window,
   nativeForeground,nativeCalendarRegion,nativeForegroundRows,sameNativePresentation,sameNativeCloudAlpha,encodeNativeDisplay,encodeNativeDisplayInto,

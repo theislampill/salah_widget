@@ -118,7 +118,8 @@ for(const [age,eligible] of [[1199999,true],[1200000,true],[1200001,false]])for(
   assert.equal(record('B13/radar-'+clock+'/'+age,f).qa.wxTruth.radarAvailable,eligible);assert.equal(f.radarPrecipNow(),0);
 });
 test('B13 M3 per-use expiry withdraws header temperature clouds and effects before outage recovery',async()=>{
-  let stage='fresh';const f=fixture({fetch:async(_url,clock)=>stage==='offline'?{ok:false,status:503,json:async()=>healthy()}:
+  // R002F-A2 adapter (docs/state-contracts/R002F.md section 10.7): instant pixel withdrawal asserted under reduced motion (retained there).
+  let stage='fresh';const f=fixture({reducedMotion:true,fetch:async(_url,clock)=>stage==='offline'?{ok:false,status:503,json:async()=>healthy()}:
     {ok:true,status:200,json:async()=>healthy({time:new Date(clock.now).toISOString().slice(0,16),cloud_cover_low:70,cloud_cover_mid:70,cloud_cover_high:70})}});
   await f.fetchWeather();const first=cloudView(f);assert(first.a.rainOp>0);assert(first.fills>0);record('B13/outage-fresh',f);
   const raw=f.read().weather,cache=f.storage.get('salahwx:24.47|39.61|c');f.clock.now=NOW+900000;

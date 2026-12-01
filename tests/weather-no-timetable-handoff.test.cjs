@@ -3,7 +3,11 @@
 // DOM/transport/time and retained-alpha readback are controlled boundaries;
 // this is source-state ordering evidence, not browser pixel qualification.
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
-const {fixture,copy,sourcePath,sourceValid}=require('./weather-no-timetable-fixture.cjs');
+const {fixture:motionFixture,copy,sourcePath,sourceValid}=require('./weather-no-timetable-fixture.cjs');
+// R002F-A2 adapter (docs/state-contracts/R002F.md section 10.7): these rows assert the instant cloud-PIXEL withdrawal of R000B, which
+// is retained under reduced motion (gate M0 swap). In full motion the presented deck is held, then eased to none
+// (presentation only; authority still withdraws at the instant), covered by r002f-display-lease.test.cjs.
+const fixture=(o={})=>motionFixture({reduced:true,...o});
 const native=import('../real-sky/native-composition.mjs');
 const candidateSource=fs.readFileSync(sourcePath,'utf8');
 const read=h=>copy(h.run(`({model:!!model(),selected:!!selectedWeather(),lane:weatherDecision().lane,

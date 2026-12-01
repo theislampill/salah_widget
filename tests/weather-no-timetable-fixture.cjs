@@ -50,7 +50,7 @@ async function fixture({source,hash='',reduced=false,cold=false,fetch:transport}
  if(cold)h.run('today=null;');
  h.run('render();paintClouds(simNow()/1000);tieRainToClouds()');
  function read(){return {...copy(h.run(`({model:!!model(),selected:!!selectedWeather(),eligibility:weatherEligibility(weather),
-  scene:skySceneIdentity(),cov:[cloudState.covLow,cloudState.covMid,cloudState.covHigh],targets:[cloudState.tgtLow,cloudState.tgtMid,cloudState.tgtHigh],ready:_cloudReady,
+  scene:skySceneIdentity(),cov:[cloudState.covLow,cloudState.covMid,cloudState.covHigh],ease:typeof _cloudEase==='undefined'?null:_cloudEase,targets:[cloudState.tgtLow,cloudState.tgtMid,cloudState.tgtHigh],ready:_cloudReady,
   density:_colDens?Math.max(..._colDens):0,population:_cloudMotion.population,phase:_cloudMotion.phase,life:_cloudMotion.life,wander:_cloudMotion.wander,
   raw:weather,lastWxAt,publication:typeof cloudPublicationReceipt==='function'?cloudPublicationReceipt():null,
   header:_lastWeatherHeader,qa:qaState(),fx:document.querySelector('.c').dataset.fx,precip:document.querySelector('.c').dataset.precip,
@@ -71,5 +71,11 @@ function loopDriver(h){
  return {frames,frame(){assert.equal(frames.size,1);const [id,fn]=frames.entries().next().value;frames.delete(id);fn();assert.equal(frames.size,1);},
   visibility(state){h.ctx.document.visibilityState=state;listeners.get('visibilitychange')();}};
 }
-function withdrawn(state){assert.deepEqual(state.cov,[0,0,0]);assert.deepEqual(state.targets,[0,0,0]);assert.equal(state.ready,false);assert.equal(state.density,0);assert.equal(state.raster.currentFills,0);}
+// R002F-A2 (docs/state-contracts/R002F.md section 10): authority withdraws at the instant (targets, readiness,
+// receipt, effects, header); a deck that was presented is then held for the display lease and eased to none
+// (presentation only), so its coverage and painted pixels may remain until that ease ends. Under reduced motion,
+// fast-forward or with nothing presented, the deck is zeroed at the instant as before.
+function withdrawn(state){assert.deepEqual(state.targets,[0,0,0]);assert.equal(state.ready,false);
+ if(state.ease?.toNone)return;
+ assert.deepEqual(state.cov,[0,0,0]);assert.equal(state.density,0);assert.equal(state.raster.currentFills,0);}
 module.exports={fixture,loopDriver,withdrawn,copy,sourcePath,sourceValid,initialWall,sha,extractAuthored};
