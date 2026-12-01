@@ -505,10 +505,12 @@ def load_population(root):
             errors.append(str(name) + ': case-lines requires a positive declared expectedCases')
         if not isinstance(entry.get('covers', []), list) or not isinstance(entry.get('inputs', []), list):
             errors.append(str(name) + ': covers/inputs must be lists')
-        if 'scientificInventory' in entry and (
-                protocol != 'scientific' or not isinstance(entry['scientificInventory'], str)
+        # R0028 (owner decision 2026-12-01): every scientific command is compared with an
+        # independent inventory; a population without one is a setup error, never discovery-relative.
+        if (protocol == 'scientific' or 'scientificInventory' in entry) and (
+                protocol != 'scientific' or not isinstance(entry.get('scientificInventory'), str)
                 or entry['scientificInventory'] not in entry.get('inputs', [])):
-            errors.append(str(name) + ': scientificInventory must be a scientific-protocol input path')
+            errors.append(str(name) + ': a scientific command requires scientificInventory, listed in its inputs')
     for key in ('modules', 'exclusions'):
         for entry in manifest.get(key, []):
             if not isinstance(entry.get('path'), str) or not entry.get('reason') or (key == 'exclusions' and not entry.get('owner')):

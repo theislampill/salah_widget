@@ -18,6 +18,11 @@ RUNNER = PRODUCER.with_name('run_native_regressions.py')
 TOKEN = 'e3af4727-734c-4ebf-8320-55c545936580'
 
 
+def uuid_hex():
+    import uuid
+    return uuid.uuid4().hex
+
+
 class ScientificBindingTests(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory(prefix='r0028-science-binding-')
@@ -144,9 +149,24 @@ class ScientificBindingTests(unittest.TestCase):
                 "raise SystemExit(0 if result['status'] == 'PASS' else 1)\n", encoding='utf-8')
             inputs.append('tools/cp9/' + wrapper.name)
             argv = ['{python}', '-B', inputs[-1], '{receipt}/scientific']
+        # R0028: the population schema requires an independent inventory for every scientific
+        # command. Generate one from a real run of this fixture so that only receipt binding varies.
+        inventory = self.root / 'tests/scientific-inventory.json'
+        if not inventory.exists():
+            env = dict(os.environ, PYTHONDONTWRITEBYTECODE='1', PYTHONUTF8='1', TMPDIR=str(self.child_temp),
+                       TMP=str(self.child_temp), TEMP=str(self.child_temp))
+            env.pop('NATIVE_REGRESSION_INVOCATION', None)
+            writer = subprocess.run([sys.executable, '-B', str(PRODUCER.with_name('scientific_inventory.py')),
+                                     '--root', str(self.root), '--inventory', str(inventory), '--run',
+                                     '--output', str(self.base / ('inventory-' + uuid_hex())), '--write',
+                                     '--reason', 'controlled binding fixture'],
+                                    cwd=self.base, env=env, capture_output=True, text=True, encoding='utf-8', timeout=60)
+            self.assertEqual(writer.returncode, 0, writer.stdout + writer.stderr)
+        inputs.append('tests/scientific-inventory.json')
         manifest = {'schema': 'salah-regression-population/1', 'nativeTestGlob': [],
                     'commands': [{'name': 'vendor-scientific', 'argv': argv, 'inputs': inputs,
-                                  'protocol': 'scientific', 'resultsDir': str(results_dir)}],
+                                  'protocol': 'scientific', 'resultsDir': str(results_dir),
+                                  'scientificInventory': 'tests/scientific-inventory.json'}],
                     'modules': [], 'exclusions': []}
         ledger = {'schema': 'salah-expected-failures/1', 'entries': [{
             'id': 'R28-CONTROL-BETA', 'status': 'active', 'kind': 'case-fail',

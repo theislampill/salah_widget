@@ -216,6 +216,21 @@ class InventoryComparisonUnits(unittest.TestCase):
         _, problems = runner.scientific_js_membership(records, 'TAP version 13\nok 1 - alpha\nok 2 - beta\n1..2\n')
         self.assertEqual(problems, ['identity records (1) disagree with the TAP records of the same run (2)'])
 
+    def test_population_schema_requires_an_inventory_for_every_scientific_command(self):
+        with tempfile.TemporaryDirectory(prefix='r0028-schema-') as temp:
+            root = Path(temp)
+            (root / 'tests').mkdir()
+            command = {'name': 'vendor-scientific', 'argv': ['{python}', 'x.py'], 'inputs': ['x.py'],
+                       'protocol': 'scientific', 'resultsDir': '{receipt}/scientific'}
+            for variant, expected in (({}, True), ({'scientificInventory': 'inv.json'}, True),
+                                      ({'scientificInventory': 'inv.json', 'inputs': ['x.py', 'inv.json']}, False)):
+                manifest = {'schema': 'salah-regression-population/1', 'nativeTestGlob': [],
+                            'commands': [{**command, **variant}], 'modules': [], 'exclusions': []}
+                (root / 'tests/regression-population.json').write_text(json.dumps(manifest), encoding='utf-8')
+                _, errors = runner.load_population(root)
+                with self.subTest(variant=variant):
+                    self.assertEqual(any('requires scientificInventory' in error for error in errors), expected, errors)
+
     def test_population_binds_the_inventory_as_a_command_input(self):
         manifest = json.loads((ROOT / 'tests/regression-population.json').read_text(encoding='utf-8'))
         entry = next(command for command in manifest['commands'] if command['name'] == 'vendor-scientific')
