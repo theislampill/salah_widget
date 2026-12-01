@@ -122,7 +122,7 @@ function reviewNatural({adoptionFrame=3,duration=2400,responseDelay=0,frozen=fal
 }
 function loadCampaignHarness({native={},qa={},performance,filesystem={}}={}){
  const vm=require('node:vm'),fs=require('node:fs'),path=require('node:path'),filename=path.join(__dirname,'../tools/qa/r003b_s2_campaign.cjs');
- const context={module:{exports:{}},__filename:filename,__dirname:path.dirname(filename),process,Buffer,console,stubPerformance:performance,require(id){if(id==='./r003b_s2_native.cjs')return {...n,...native};if(id==='./r003b_s2_registration.cjs')return {...q,...qa};if(id==='node:fs')return {...fs,writeFileSync(){},...filesystem};if(id.startsWith('./'))return require(path.join(path.dirname(filename),id));return require(id);}};
+ const context={module:{exports:{}},__filename:filename,__dirname:path.dirname(filename),process,Buffer,console,setTimeout,clearTimeout,stubPerformance:performance,require(id){if(id==='./r003b_s2_native.cjs')return {...n,...native};if(id==='./r003b_s2_registration.cjs')return {...q,...qa};if(id==='node:fs')return {...fs,writeFileSync(){},...filesystem};if(id.startsWith('./'))return require(path.join(path.dirname(filename),id));return require(id);}};
  vm.runInNewContext(fs.readFileSync(filename,'utf8')+(performance?'\nperfTrial=stubPerformance;':''),context,{filename});return context.module.exports;
 }
 function reviewContext(kind,{mode='normal',failWrite=false,failClose=false,failRole=null}={}){
@@ -189,4 +189,138 @@ test('all S2 cell families checkpoint adjudicated failures before artifact, clea
   await assert.rejects(h.runCell(ctx),/seeded/,kind+' '+stage);assert.ok(recorded.length,kind+' '+stage+' lost its observed FAIL');
  }
  const h=loadCampaignHarness({native:{sampleSynthetic:async()=>trace(),assessBaselineCurve:()=>failure}}),{ctx,recorded}=reviewContext('synthetic',{failRole:'control'});await assert.rejects(h.runCell(ctx),/later-role/);assert.ok(recorded.some(r=>r.id==='S2-01'));
+});
+
+test('IA-02 one synchronous publication protocol owns monotonic failures independently of incomplete postwork',()=>{
+ assert.equal(typeof n.createMeasurementPublication,'function','inner and outer collectors need a shared publication protocol');
+ const events=[],publication=n.createMeasurementPublication({adjudicate:value=>value,sink:result=>events.push(result)});
+ const bad={id:'S2-11',verdict:'FAIL',reason:'admitted calibration failure'};publication.publish(bad);bad.verdict='PASS';
+ publication.publish({id:'S2-11',verdict:'NOT RUN',reason:'later sample unavailable'});publication.publish({id:'S2-11',verdict:'PASS',reason:'later sample passed'});
+ const receipt=publication.incomplete(new Error('later cleanup failed'));assert.equal(receipt.failures.length,1);assert.equal(receipt.failures[0].verdict,'FAIL');assert.equal(receipt.completion.status,'INCOMPLETE');assert.ok(events.every(r=>r.verdict==='FAIL'));
+ assert.throws(()=>n.createMeasurementPublication({adjudicate:value=>value,sink:async()=>{}}).publish({verdict:'FAIL',reason:'synchronous sink required'}),/synchronous/);
+});
+test('IA-02 exact natural collector sinks each admitted compose failure before a later sample, artifact, or cleanup',async()=>{
+ const vm=require('node:vm'),{pathToFileURL}=require('node:url'),path=require('node:path'),m=await import(pathToFileURL(path.join(__dirname,'../tools/qa/r003b_s2_aureole.mjs')));
+ const fit=elapsedMs=>({elapsedMs,settled:elapsedMs>=3200,pixelRead:{width:200,height:204,channels:4,bytes:163200},presentationMatchesAccepted:true,frameId:2,publication:{verdict:'PASS',frameId:2,writeSequence:2},eligibility:{eligible:true},calibration:{error:.125},fit:{identifiable:true,atBoundary:false,rms:.2},offset:{norm:.2}});
+ for(const fault of ['none','later-sample','cleanup']){
+  const observed=[],bad={...fit(100),calibration:{error:.6}},samples=[bad,fit(3500)];let delivered=0,cleanup=false;
+  const raw=reviewNatural();const before=raw.stimulus.before;
+  const frame={async evaluate(fn){const source=fn.toString();if(fn===q.readCentresInPage)return before;
+   if(source.includes('delete window.__r003bComposeSampler')){cleanup=true;if(fault==='cleanup')throw new Error('seeded natural cleanup');return;}
+   if(source.includes('.seal('))return {schema:'r003b-s2-compose-aureole/2',count:2,errors:[],samplePlan:{intervalMs:500,maxSamples:10}};
+   if(source.includes('.next(')){if(delivered===1&&fault==='later-sample')throw new Error('seeded later compose sample');return samples[delivered++];}
+   if(source.includes('.finish(')){delivered=2;return {samples,result:m.qualifyComposeSamples({samples})};}
+  },async waitForFunction(){}};
+  const subject={frame,page:{async evaluate(){}},identity:{test:fault}};
+  const context={q,ready:async()=>{},rafDelay:async()=>{},loadAureoleModule:async()=>({test:'no-browser'}),loadAureoleQualifiers:async()=>m,createMeasurementPublication:n.createMeasurementPublication,deliverMeasurement:n.deliverMeasurement,installTargetWriteObserver:()=>{},startLiveTrace:async()=>({result:Promise.resolve(raw)})};
+  vm.runInNewContext('this.collect=('+n.sampleNatural.toString()+');',context);
+  let result,error;try{result=await context.collect(subject,{captureAureole:true,onTrace:value=>{if(value.aureole)observed.push(value.aureole.result);},onAureoleObservation:value=>observed.push(value)});}catch(e){error=e;}
+  assert.ok(observed.some(r=>r.verdict==='FAIL'),fault+' lost admitted sample FAIL');assert.equal(cleanup,true);
+  if(fault==='none')assert.equal(result.aureole.result.verdict,'FAIL');else assert.ok(error||result?.completion?.status==='INCOMPLETE');
+ }
+});
+test('IA-02 exact synthetic collector delivers the completed trace before restoration can fail',async()=>{
+ const vm=require('node:vm'),observed=[],raw=trace();raw.frames[30].optics.sunhalo.x+=2;
+ const frame={async evaluate(fn){const source=fn.toString();if(source.includes('finally{paintSolarPresentation'))throw new Error('seeded synthetic restoration failed before delivery');if(source.includes('delete window.__r003bSyntheticCleanup'))throw new Error('seeded synthetic restoration failed');return raw;}};
+ const context={q,ready:async()=>{},deliverMeasurement:n.deliverMeasurement};vm.runInNewContext('this.collect=('+n.sampleSynthetic.toString()+');',context);
+ await assert.rejects(context.collect({frame,identity:{}},{onTrace:value=>observed.push(q.assessRegistration(value))}),/seeded synthetic/);assert.ok(observed.some(r=>r.verdict==='FAIL'));
+});
+test('IA-02 exact streaming decoder publishes a wrong first-frame nonce before a later decoder failure',async()=>{
+ const vm=require('node:vm'),{EventEmitter}=require('node:events'),capture=pixelCapture(),wrong=markerImage(clip.encodePanelMarker('f'.repeat(20),100,5000,4000)),observed=[];
+ const proc=new EventEmitter();proc.stdout=new EventEmitter();proc.stderr=new EventEmitter();proc.kill=()=>{};
+ const context={Buffer,crypto:require('node:crypto'),decodePanelMarker:clip.decodePanelMarker,setTimeout,clearTimeout,spawn(){queueMicrotask(()=>{proc.stdout.emit('data',Buffer.from(wrong.data));proc.stderr.emit('data','seeded later decoder failure');proc.emit('close',1);});return proc;}};
+ vm.runInNewContext('this.decode=('+clip.decodeClipFrames.toString()+');',context);
+ const partial=[];await assert.rejects(context.decode({ffmpeg:'fake',filename:'fake',probe:{streams:[{width:wrong.width,height:wrong.height}],frames:[0,1,2].map(i=>({best_effort_timestamp_time:String(i/60)}))},onFrame:frame=>{partial.push(frame);observed.push(clip.qualifyClipFrames({...capture,decodedFrames:partial,partial:true}));}}),/seeded later decoder failure/);
+ assert.ok(observed.some(r=>r.verdict==='FAIL'),'decoder completion is not required to publish an admitted wrong-window frame');
+});
+test('IA-02 completed live trace reaches failure authority even when the concurrent start barrier later fails',async()=>{
+ const vm=require('node:vm'),raw=trace(),observed=[];raw.frames[5].optics.sunhalo.y+=2;
+ const subject={frame:{async evaluate(){return raw;},async waitForFunction(){await Promise.resolve();throw new Error('seeded live-start acknowledgement failure');}}};
+ const context={q,deliverMeasurement:n.deliverMeasurement};vm.runInNewContext('this.start=('+n.startLiveTrace.toString()+');',context);
+ await assert.rejects(context.start(subject,{onTrace:value=>observed.push(q.assessRegistration(value))}),/seeded live-start/);assert.ok(observed.some(r=>r.verdict==='FAIL'));
+});
+test('IA-02 exact natural acquisition through actual campaign failure authority survives the full post-measurement fault matrix',async()=>{
+ const vm=require('node:vm'),m=await n.loadAureoleQualifiers();
+ const fit=i=>({elapsedMs:i?3500:100,settled:!!i,pixelIndex:i,pixelRead:{width:1,height:1,channels:4,bytes:4},presentationMatchesAccepted:true,frameId:2,publication:{verdict:'PASS',frameId:2,writeSequence:2},eligibility:{eligible:true},calibration:{error:i?.125:.6},fit:{identifiable:true,atBoundary:false,rms:.2},offset:{norm:.2}});
+ for(const fault of ['pixel-transfer','later-sample','inner-cleanup','artifact','subject-close','later-role']){
+  const {ctx,recorded}=reviewContext('natural');const opening=ctx.openSubject;
+  ctx.openSubject=async(role,options)=>{
+   if(role==='candidate'&&fault==='later-role')throw new Error('seeded later-role fault');
+   const subject=await opening(role,options),raw=reviewNatural({baseline:role==='baseline'});let index=0;
+   subject.raw=raw;subject.page={async evaluate(){}};subject.frame={async waitForFunction(){},async evaluate(fn){const source=fn.toString();
+    if(fn===q.readCentresInPage)return raw.stimulus.before;
+    if(source.includes('.seal('))return {count:2,errors:[]};
+    if(source.includes('.next(')){if(index===1&&fault==='later-sample')throw new Error('seeded later sample fault');return fit(index++);}
+    if(source.includes('.pixels(')){if(fault==='pixel-transfer')throw new Error('seeded pixel transfer fault');return {width:1,height:1,data:[1,2,3,255]};}
+    if(source.includes('delete window.__r003bComposeSampler')&&fault==='inner-cleanup')throw new Error('seeded inner cleanup fault');
+   }};subject.close=async()=>{if(fault==='subject-close')throw new Error('seeded subject close fault');};return subject;
+  };
+  ctx.writeJSON=async()=>{if(fault==='artifact')throw new Error('seeded artifact fault');};
+  const inner={q,ready:async()=>{},rafDelay:async()=>{},loadAureoleModule:async()=>({test:'exact-flow'}),loadAureoleQualifiers:async()=>m,createMeasurementPublication:n.createMeasurementPublication,deliverMeasurement:n.deliverMeasurement,installTargetWriteObserver:()=>{},startLiveTrace:async(s,o)=>{o.onTrace(s.raw);return {result:Promise.resolve(s.raw)};}};
+  vm.runInNewContext('this.collect=('+n.sampleNatural.toString()+');',inner);
+  const h=loadCampaignHarness({native:{sampleNatural:inner.collect}});
+  await assert.rejects(h.runCell(ctx),/seeded/,fault);assert.ok(recorded.some(r=>r.id==='S2-11'&&r.verdict==='FAIL'),fault+' erased actual inner fit failure');
+ }
+});
+test('IA-02 exact performance collector checkpoints frame, task, and completed-style failures before later operations',async()=>{
+ const {EventEmitter}=require('node:events');
+ for(const fault of ['frame-cleanup','task-next-call','style-end-ack','style-detach','artifact','subject-close']){
+  const {ctx,recorded}=reviewContext('performance');const open=ctx.openSubject;
+  ctx.openSubject=async(role,options)=>{const subject=await open(role,options),candidate=role==='candidate',session=new EventEmitter();subject.browser={browserType:()=>({name:()=> 'chromium'})};
+   session.send=async name=>{if(name==='Tracing.end'){
+    if(candidate&&fault==='task-next-call')throw new Error('seeded operation after acquired long task');
+    session.emit('Tracing.dataCollected',{value:[{name:'UpdateLayoutTree',ph:'X',ts:100000,dur:candidate&&fault.startsWith('style')?20000:2000}]});session.emit('Tracing.tracingComplete',{});
+    if(candidate&&fault==='style-end-ack')throw new Error('seeded end-command acknowledgement after completed style trace');
+   }};session.detach=async()=>{if(candidate&&fault==='style-detach')throw new Error('seeded CDP detach');};subject.context={newCDPSession:async()=>session};
+   subject.frame={async evaluate(fn){const source=fn.toString();if(source.includes('supportedEntryTypes'))return true;if(source.includes('endedAt'))return {entries:candidate&&['task-next-call','artifact','subject-close'].includes(fault)?[{startTime:40,duration:70}]:[],endedAt:5000};}};
+   subject.close=async()=>{if(candidate&&fault==='subject-close')throw new Error('seeded subject close');};return subject;
+  };
+  ctx.writeJSON=async()=>{if(fault==='artifact'&&recorded.length)throw new Error('seeded performance artifact');};
+  const h=loadCampaignHarness({native:{ready:async()=>{},rafDelay:async()=>{},sampleSynthetic:async(s,{onTrace})=>{const raw=trace();if(s.role==='candidate'&&fault==='frame-cleanup')raw.frames.forEach((f,i)=>{f.t=100+i*40;});onTrace(raw);if(s.role==='candidate'&&fault==='frame-cleanup')throw new Error('seeded synthetic cleanup after acquired frame trace');return raw;}}});
+  let result;try{result=await h.runCell(ctx);}catch(error){assert.match(error.message,/seeded/);}assert.ok(recorded.some(r=>r.id==='S2-12'&&r.verdict==='FAIL'),fault+' lost acquired performance failure');if(result)assert.equal(result.rows[0].verdict,'FAIL');
+ }
+});
+test('IA-02 exact before, recompose and fresh fit acquisition reaches campaign authority across browser, write, close and later-role faults',async()=>{
+ const vm=require('node:vm'),m=await n.loadAureoleQualifiers();
+ for(const badStage of [1,2,3])for(const fault of ['next-browser','artifact','subject-close','later-role']){
+  const {ctx,recorded}=reviewContext('aureole'),open=ctx.openSubject;
+  ctx.openSubject=async(role,options)=>{
+   if(role==='candidate'&&fault==='later-role')throw new Error('seeded later aureole role');
+   const subject=await open(role,options),first={id:1},fresh={id:2};let accepted=first,sequence=1,reads=0;const state={renders:4,presentationDraws:4,presentationSkips:0};
+   const publication={get sequence(){return sequence;},read:frame=>({verdict:'PASS',frameId:frame.id,writeSequence:sequence}),dispose:()=>({restored:true})};
+   const browser={performance,window:{realSkyFrame:()=>accepted,realSkyState:()=>state,__r003bPublication:publication,SalahRealSky:{compose(){state.presentationSkips++;},request(){accepted=fresh;sequence++;state.renders++;state.presentationDraws++;}},__r003bAssay:{frameIdentifier:frame=>frame.id,assayCurrentCanvas(){reads++;return {frameId:accepted.id,publication:publication.read(accepted),presentationMatchesAccepted:true,eligibility:{eligible:true},calibration:{error:reads===badStage?.6:.125},fit:{identifiable:true,atBoundary:false,rms:.2},offset:{norm:.2}};}}}};
+   vm.createContext(browser);subject.frame={async evaluate(fn,arg){const source=fn.toString(),cleanup=source.includes('dispose');if(fault==='next-browser'&&reads===badStage&&(!cleanup||badStage===3))throw new Error('seeded operation after fit '+badStage);browser.arg=arg;return vm.runInContext('('+source+')(arg)',browser);},async waitForFunction(fn,arg){if(!await this.evaluate(fn,arg))throw new Error('unexpected incomplete lifecycle fixture');}};
+   subject.close=async()=>{if(fault==='subject-close')throw new Error('seeded aureole subject close');};return subject;
+  };
+  ctx.writeJSON=async()=>{if(fault==='artifact')throw new Error('seeded aureole artifact');};
+  const inner={ready:async()=>{},rafDelay:async()=>{},loadAureoleModule:async()=>({test:'exact-flow'}),loadAureoleQualifiers:async()=>m,createMeasurementPublication:n.createMeasurementPublication};vm.runInNewContext('this.collect=('+n.assayAureole.toString()+');',inner);
+  const h=loadCampaignHarness({native:{assayAureole:inner.collect}});let result;try{result=await h.runCell(ctx);}catch(error){assert.match(error.message,/seeded/);}
+  assert.ok(recorded.some(r=>r.id==='S2-11'&&r.verdict==='FAIL'),'fit '+badStage+' '+fault+' lost actual failed calibration');if(result)assert.equal(result.rows[0].verdict,'FAIL');
+ }
+});
+test('IA-02 exact clip collector and streaming decoder retain a pixel-custody FAIL through decoder, artifact, hash, close and later-role faults',async()=>{
+ const vm=require('node:vm'),{EventEmitter}=require('node:events'),crypto=require('node:crypto'),path=require('node:path'),capture=pixelCapture(),wrong=markerImage(clip.encodePanelMarker('f'.repeat(20),100,5000,4000));
+ for(const fault of ['decoder','marker-write','trace-write','hash-read','subject-close','later-role']){
+  const {ctx,recorded}=reviewContext('clip');let created=false;
+  const probe={streams:[{width:wrong.width,height:wrong.height,codec_name:'ffv1'}],frames:[0,1,2].map(i=>({best_effort_timestamp_time:String(i/60)}))};
+  const decodeContext={Buffer,crypto,decodePanelMarker:clip.decodePanelMarker,setTimeout,clearTimeout,spawn(){const proc=new EventEmitter();proc.stdout=new EventEmitter();proc.stderr=new EventEmitter();proc.kill=()=>{};queueMicrotask(()=>{for(let i=0;i<(fault==='decoder'?1:3);i++)proc.stdout.emit('data',Buffer.from(wrong.data));if(fault==='decoder')proc.stderr.emit('data','seeded decoder failure');proc.emit('close',fault==='decoder'?1:0);});return proc;}};
+  vm.runInNewContext('this.decode=('+clip.decodeClipFrames.toString()+');',decodeContext);
+  const filesystem={existsSync:()=>created,writeFileSync(filename){if(fault==='marker-write'&&path.basename(filename).startsWith('markers-')||fault==='trace-write'&&path.basename(filename).startsWith('trace-'))throw new Error('seeded '+fault);},async *createReadStream(){if(fault==='hash-read')throw new Error('seeded clip hash read');yield Buffer.from('bounded fake FFV1 bytes');}};
+  const inner={process:{platform:'win32'},Buffer,setTimeout,clearTimeout,fs:filesystem,path,crypto:{...crypto,randomBytes:()=>Buffer.from(markerNonce,'hex')},digest:b=>crypto.createHash('sha256').update(b).digest('hex'),q,clipPixels:{...clip,decodeClipFrames:decodeContext.decode},createMeasurementPublication:n.createMeasurementPublication,assessClipAcquisition:n.assessClipAcquisition,sourceBoundClipIdentity:n.sourceBoundClipIdentity,
+   execFileAsync:async()=>({stdout:JSON.stringify([{MainWindowTitle:'R003B_S2_'+markerNonce+' - Chromium',Id:7}])}),execFileSync:()=>JSON.stringify(probe),spawn(){const proc=new EventEmitter();proc.stderr=new EventEmitter();proc.stdin=new EventEmitter();proc.stdin.end=()=>{created=true;queueMicrotask(()=>proc.emit('close',0));};proc.kill=()=>queueMicrotask(()=>proc.emit('close',0));return proc;}};
+  vm.runInNewContext('this.start=('+n.startNativeClip.toString()+');',inner);
+  const open=ctx.openSubject;ctx.openSubject=async(role,options)=>{if(role==='candidate'&&fault==='later-role')throw new Error('seeded later clip role');created=false;const subject=await open(role,options);subject.identity={commit:'a'.repeat(40),tree:'b'.repeat(40),runtimeDigest:'c'.repeat(64)};subject.page={async waitForFunction(){},async waitForTimeout(){},async evaluate(fn){if(fn===clip.disposePanelMarker)return {t:7000,frames:capture.hostFrames,paintLog:capture.paintLog};const source=fn.toString();if(source.includes('paintLog:'))return {t:7000,frames:capture.hostFrames,paintLog:capture.paintLog};if(source.includes('count:'))return {t:5000,count:0};}};subject.close=async()=>{if(fault==='subject-close')throw new Error('seeded clip subject close');};return subject;};
+  const h=loadCampaignHarness({native:{ready:async()=>{},rafDelay:async()=>{},startNativeClip:inner.start,sampleNatural:async(s,{onTrace})=>{const value={frames:capture.traceFrames};onTrace(value);return value;}}});
+  await assert.rejects(h.runCell(ctx),/seeded/,fault);assert.ok(recorded.some(r=>r.id==='S2-10'&&r.verdict==='FAIL'&&/nonce/.test(r.reason)),fault+' erased an actual decoded pixel contradiction');
+ }
+});
+test('IA-02 decoded clip contradictions dominate missing later frames, trace, or panel siblings',()=>{
+ const captured=pixelCapture(),bad={...captured.decodedFrames[0],marker:{...captured.decodedFrames[0].marker,nonce:'f'.repeat(20)}};
+ for(const missing of [{decodedFrames:[bad]},{decodedFrames:[bad],traceFrames:undefined},{decodedFrames:[bad],hostFrames:undefined}])assert.equal(clip.qualifyClipFrames({...captured,...missing}).verdict,'FAIL');
+ assert.notEqual(clip.qualifyClipFrames({...captured,decodedFrames:captured.decodedFrames.slice(0,1)}).verdict,'PASS','a healthy prefix never qualifies the complete clip');
+});
+test('IA-02 qualification collectors refuse a missing synchronous failure handoff before acquisition',async()=>{
+ let calls=0;const subject={frame:{async waitForFunction(){calls++;throw new Error('must not acquire without failure handoff');},async evaluate(){calls++;throw new Error('must not acquire without failure handoff');}}};
+ for(const collect of [n.sampleSynthetic,n.sampleNatural,n.startLiveTrace,n.assayAureole])await assert.rejects(collect(subject),/synchronous.*sink|synchronous.*handoff/);
+ assert.equal(calls,0);
 });

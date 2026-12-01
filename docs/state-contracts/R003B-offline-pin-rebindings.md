@@ -1,8 +1,10 @@
 # R003B offline source and pin receipt
 
 Refs #125. Linux-only source evidence; not native observation, owner approval or delivery.
-The package's final manifest binds the exact branch commits/trees and unabridged
-qualification logs. This file explains semantic changes, not a self-issued gate.
+The package's final manifest binds the exact branch commits/trees and retained
+qualification logs. Any task-path or email redaction in a published copy is
+disclosed with original and retained hashes. This file explains semantic changes,
+not a self-issued gate.
 
 ## Generator and protected bytes
 
@@ -58,7 +60,11 @@ post-rebuild RED/GREEN receipts above are the evidence used.
 
 The third full-population baseline attempt also exposed local setup issues:
 18 committed JSON fixtures were absent from the sparse checkout and have been
-restored byte-for-byte against their Git blob identities. A Node 24 startup
+restored byte-for-byte against their Git blob identities. Later inspection of the
+retained Moon-suite failure found its additional quality RESULT and two compressed
+reference projections absent; all three were also restored against exact main
+blob and SHA-256 identities. This restores 21 known missing files, not a claim
+that a sparse checkout now substitutes for a completed full run. A Node 24 startup
 EnvHttpProxyAgent retained proxy settings before the existing guard removed its
 loopback exemptions; the unchanged four-test isolation suite passes with child
 `NODE_USE_ENV_PROXY=0`, including every non-loopback refusal. Subsequent full
@@ -68,10 +74,22 @@ mutation failure could not be classified from the discarded child log; the
 unchanged isolated mutant is killed at R36-14, which does not erase that failure
 or replace the required complete rerun.
 
+The ledger mutation suite also recorded a surviving `glob-pin-ignored` mutant.
+A bounded exact-source diagnostic reproduces a Python bytecode-cache collision:
+the preceding mutant and this one have the same file size and can be written in
+the same timestamp second, causing the second child to execute the earlier
+cached source. Disabling bytecode writes makes the unchanged full 20-test ledger
+suite pass. The original temporary timestamps were not retained, so its original
+cause is not conclusively attributed. Retain that failure and use child
+`PYTHONDONTWRITEBYTECODE=1` for subsequent qualification; no assertion or ledger
+entry is relaxed. A durable runner-harness remedy belongs to R0028.
+
 ## Full-population resource hold — not a gate PASS
 
 The third complete-population attempt was stopped after 84 of 88 commands.
 The unchanged serial real-sky suite received eight file-level SIGKILL results.
+The Moon suite had seven file-level SIGKILL results and the missing fixture above;
+two Python suite processes also exited with signal 9 before completion.
 A separately monitored unchanged native-engine test also received SIGKILL, and
 a 256 MiB old-space containment trial did not prevent it. The aggregate host
 OOM counter continued rising after the diagnostic child exited. Individual

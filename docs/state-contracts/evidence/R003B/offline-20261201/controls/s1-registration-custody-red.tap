@@ -1,0 +1,79 @@
+TAP version 13
+# Subtest: capture custody accepts complete matching raw inputs but refuses every missing role
+ok 1 - capture custody accepts complete matching raw inputs but refuses every missing role
+  ---
+  duration_ms: 15.064549
+  type: 'test'
+  ...
+# Subtest: same-tree control really binds both commit and tree identities
+ok 2 - same-tree control really binds both commit and tree identities
+  ---
+  duration_ms: 46.994968
+  type: 'test'
+  ...
+# Subtest: stale scene, weather, engine and DPR cells cannot be used as controls
+ok 3 - stale scene, weather, engine and DPR cells cannot be used as controls
+  ---
+  duration_ms: 33.777421
+  type: 'test'
+  ...
+# Subtest: raw-pixel checksum is checked before the derived comparison
+ok 4 - raw-pixel checksum is checked before the derived comparison
+  ---
+  duration_ms: 4.348402
+  type: 'test'
+  ...
+# Subtest: missing raw canvas fails even when a composite screenshot exists
+ok 5 - missing raw canvas fails even when a composite screenshot exists
+  ---
+  duration_ms: 2.410612
+  type: 'test'
+  ...
+# Subtest: handoff race cannot become a synchronized still by setting a boolean
+ok 6 - handoff race cannot become a synchronized still by setting a boolean
+  ---
+  duration_ms: 2.609304
+  type: 'test'
+  ...
+# Subtest: expected inventory refuses omitted engine or scene captures rather than silently skipping
+ok 7 - expected inventory refuses omitted engine or scene captures rather than silently skipping
+  ---
+  duration_ms: 1.974085
+  type: 'test'
+  ...
+# Subtest: headed Firefox glass delta at or below0.03 is inconclusive, never PASS
+ok 8 - headed Firefox glass delta at or below0.03 is inconclusive, never PASS
+  ---
+  duration_ms: 1.199922
+  type: 'test'
+  ...
+# Subtest: registration join refuses a boolean-only mutant without archived observation
+not ok 9 - registration join refuses a boolean-only mutant without archived observation
+  ---
+  duration_ms: 4.530671
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-s1-custody.test.cjs:17:1'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected exception.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-s1-custody.test.cjs:19:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 8
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 287.834902

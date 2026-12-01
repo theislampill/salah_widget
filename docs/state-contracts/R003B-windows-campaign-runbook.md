@@ -49,6 +49,45 @@ machine-readable cell inventory, including each row ID, fixture, DPR, engine,
 priority and deadline. The combined driver refuses a single-slice candidate
 before browser loading. Do not substitute an S1 or S2 head for the joined head.
 
+### Complete local qualification before browser acceptance
+
+Use a complete checkout and a stable memory/disk allocation. The prepared Linux
+run stopped before completing the registered population; it is not a gate PASS.
+Run the complete registered command on each exact candidate and retain the whole
+results directory. Do not select only the R003B suites. In this executor, Node's
+startup environment proxy interfered with an unchanged loopback guard, and a
+Python same-timestamp/same-size bytecode collision reused the wrong mutation.
+These child-process environment settings address those observed harness routes;
+they do not change product bytes, ledger entries, assertions or network policy.
+Restore the operator's previous environment afterward:
+
+```powershell
+$HadNodeProxy = Test-Path Env:NODE_USE_ENV_PROXY
+$OldNodeProxy = $env:NODE_USE_ENV_PROXY
+$HadNoBytecode = Test-Path Env:PYTHONDONTWRITEBYTECODE
+$OldNoBytecode = $env:PYTHONDONTWRITEBYTECODE
+try {
+  $env:NODE_USE_ENV_PROXY = '0'
+  $env:PYTHONDONTWRITEBYTECODE = '1'
+  python tools/cp9/run_native_regressions.py --output (Join-Path $EvidenceRoot 'full-population')
+  $PopulationExit = $LASTEXITCODE
+} finally {
+  if ($HadNodeProxy) { $env:NODE_USE_ENV_PROXY = $OldNodeProxy }
+  else { Remove-Item Env:NODE_USE_ENV_PROXY -ErrorAction SilentlyContinue }
+  if ($HadNoBytecode) { $env:PYTHONDONTWRITEBYTECODE = $OldNoBytecode }
+  else { Remove-Item Env:PYTHONDONTWRITEBYTECODE -ErrorAction SilentlyContinue }
+}
+```
+
+Require the exact ledger verdict and identities, not just a count or shell exit.
+Expected Linux declarations on the recorded Node runtime are R28-L01, L02, L03,
+L04, L08, L09, L10, L13, L15 and L16: `PASS_WITH_DECLARED_FAILURES (10)`.
+Windows without symlink privilege additionally declares R28-L12, L14 and L17:
+`PASS_WITH_DECLARED_FAILURES (13)`. A host with the privilege must execute those
+three instead; the capability probe controls. Extra, missing, changed-message or
+unexpectedly passing declarations are not waived. Record the Windows full-run
+receipt and hosted job verdicts separately.
+
 ## 2. Smallest decisive route
 
 Choose the slice ready for owner disposition first; S2 does not wait for S1.
@@ -111,6 +150,22 @@ then budget the remaining campaign from the observed per-kind times. The exact
 hard budget and live elapsed times are in the reports. No claim of a cheap
 minute-long full campaign is made.
 
+The Moon-opacity assay deliberately retains seven presenter arms, each with the
+lossless local Moon PNG and binary64 encoder-input RGB, for 60 observations and
+three subject roles. At the current source's 63-by-63 local Moon raster this is
+140,026,320 bytes per Moon cell before PNG compression and metadata. Numerical
+admission also retains each observation's exact Float32 source-coverage array as
+a lossless PNG byte container (not a colour image): 4*N*N bytes, with no array or
+frame deduplication. At the current canonical N=540 this adds 209,952,000 bytes
+per 60-observation/three-role cell, for 349,978,320 total bytes per cell and
+5,249,674,800 across 15 Moon cells in either the S1 or combined campaign. At the
+engine's admitted N=768 ceiling, the corresponding total is 8,470,494,000 bytes
+across 15 cells. PNG compression reduces actual disk use by an unmeasured amount;
+normal screenshots, other cells, clips and extracted archives are additional.
+These are source-derived capacity estimates, not measured Windows output sizes.
+Provision and monitor free space; do not delete arms or reduce the filed frame
+population to make a run fit.
+
 ## 4. Isolation, clocks, controls and capture custody
 
 Every subject is served by streaming HTTP from a loopback Git archive. No large
@@ -146,7 +201,11 @@ creates a unique title-bound capture window. FFmpeg records it at the requested
 60 fps to lossless FFV1; existing targets are refused. The adjacent host panel
 shows frame index, native timestamps and measured centres. Capture timestamps,
 raw rAF records, fixture nonce and commit/tree identities are bound together.
-FFprobe checks every frame timestamp and gap. Missing frames or failure to sustain
+FFmpeg decodes every recorded video frame. A pixel marker outside the product
+binds its capture nonce, frame index, native/host timestamps and CRC to the live
+paint log; wrong-window, frozen or stale footage cannot borrow an advancing log.
+FFprobe checks every frame timestamp and gap. Both video timestamps and distinct
+decoded marker changes must meet the acquisition cadence. Missing frames or failure to sustain
 at least 30 fps with synchronized observations withholds the clip row. A default
 25 fps Playwright video is not substituted. Preserve originals: no re-encoding,
 sharpening, timeline resampling or product-burned overlay. Windows desktop capture
@@ -158,6 +217,9 @@ identifiability, residuals, current activity/elevation/blend and fresh accepted
 job identity must accompany it. Recompose-only and new accepted job are separate
 observations. No inactive or ambiguous fit can establish alignment. An actual
 eligible settled offset over 2 px is routed to R0034; it is not repaired here.
+Natural offscreen-return cells retain actual bounded canvas readbacks at native
+compose-counter changes, not only the accepted-frame metadata. Their fits run
+after the timed trace, with raw PNG hashes and simultaneous body/canvas rectangles.
 
 ## 5. Resume, interruption and reporting
 
@@ -167,7 +229,25 @@ S1 includes external owner/review/delivery rows, so its browser report alone is
 not a whole-slice success. Join those rows with their independent records; do
 not edit the report to invent PASS.
 
-Timeout, worker crash and interruption are NOT RUN. Each attempt is retained.
+Timeout, worker crash and interruption leave unfinished observations NOT RUN.
+Already observed required failures remain FAIL through a separate bound,
+durable failure record; a missing sibling capture, cleanup error or later
+successful retry cannot erase them. Each attempt is retained.
+Resume first proves that every old observation writer has stopped. Each worker
+holds a kernel lease until its process exits; Linux uses an exclusive loopback
+endpoint and Windows a named pipe. Recovery never signals a PID from an old
+record. It waits at most to the previous worker deadline plus five seconds of
+cleanup, bounded also by the current campaign lifetime. Once exclusive ownership
+is obtained, recovery reads the final failure checkpoint and writes a permanent,
+bound `worker-terminal.json` seal. A delayed pre-start worker must refuse that
+seal before collecting. Keep the seal with the evidence; deleting it invalidates
+resume. A busy or unverified lease leaves the attempt RUNNING/UNVERIFIED, known
+failures FAIL and other observations NOT RUN; no retry may outrun it. Use the
+same output again after the legitimate worker has exited. Do not delete locks,
+seals or attempts to manufacture a successful resume. Windows named-pipe and
+process-cleanup behavior remains a required native qualification, not an offline
+claim.
+
 A timed-out exact cell can be rerun alone without erasing other cells:
 
 ```powershell

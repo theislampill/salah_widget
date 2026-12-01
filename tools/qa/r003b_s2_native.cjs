@@ -8,6 +8,37 @@ const execFileAsync=require('node:util').promisify(execFile);
 const q=require('./r003b_s2_registration.cjs');
 const clipPixels=require('./r003b_s2_clip.cjs');
 const digest=b=>crypto.createHash('sha256').update(b).digest('hex');
+// One publication boundary for inner measurements and outer required rows.
+// Acquisition is asynchronous; admission/adjudication and its failure sink are
+// synchronous. A later unavailable sibling or postwork error cannot replace an
+// admitted FAIL. Completion is recorded separately and never grants PASS.
+function createMeasurementPublication({adjudicate,sink}={}){
+ if(typeof adjudicate!=='function'||typeof sink!=='function')throw new Error('measurement publication requires an adjudicator and synchronous sink');
+ const failures=new Map(),errors=[];let observations=0;
+ const snapshot=()=>({schema:'r003b-s2-measurement-publication/1',observations,failures:Array.from(failures.values(),r=>({...r})),completion:{status:errors.length?'INCOMPLETE':'OBSERVING',errors:errors.slice()}});
+ const incomplete=error=>{errors.push(String(error?.message??error));return snapshot();};
+ function publish(measurement){
+  try{
+   const adjudicated=adjudicate(measurement);if(adjudicated?.then)throw new Error('measurement adjudication must be synchronous');
+   const many=Array.isArray(adjudicated),results=many?adjudicated:[adjudicated];
+   const delivered=[];
+   for(const result of results){
+    if(!result||!['PASS','FAIL','NOT RUN','INCONCLUSIVE','OWNER'].includes(result.verdict))throw new Error('measurement adjudication returned no valid verdict');
+    const key=result.id??'measurement';if(result.verdict==='FAIL'&&!failures.has(key))failures.set(key,Object.freeze({...result}));
+    const known=failures.get(key),value=known?{...known}:{...result};observations++;
+    const returned=sink(value,measurement);if(returned?.then)throw new Error('measurement failure sink must be synchronous');
+    delivered.push({...result}); // retain the individual adjudication separately from sticky failure authority
+   }
+   return many?delivered:delivered[0];
+  }catch(error){error.measurementPublication=incomplete(error);throw error;}
+ }
+ return Object.freeze({publish,snapshot,incomplete,resolve(result){return {...(failures.get(result.id??'measurement')??result)};}});
+}
+function deliverMeasurement(sink,measurement){
+ if(typeof sink!=='function')throw new Error('measurement delivery requires a synchronous sink');
+ const result=sink(measurement);if(result?.then)throw new Error('measurement delivery sink must be synchronous');return result;
+}
+async function loadAureoleQualifiers(){return import(require('node:url').pathToFileURL(path.join(__dirname,'r003b_s2_aureole.mjs')).href);}
 async function ready(subject,{refined=false}={}){
  await subject.frame.waitForFunction(refined?()=>document.querySelector('.c.real-sky-composed')&&window.realSkyFrame?.()?.raster&&window.realSkyState?.().status==='ready':()=>document.querySelector('.sunbody')&&!document.querySelector('.c').classList.contains('sky-pending'),{},{timeout:45000});
 }
@@ -22,13 +53,16 @@ function installTargetWriteObserver(){
  }
  style.setProperty=observed;state.dispose=()=>{if(style.setProperty!==observed)throw new Error('target-write observer ownership changed');if(descriptor)Object.defineProperty(style,'setProperty',descriptor);else delete style.setProperty;delete window.__r003bTargetWrites;};
 }
-async function sampleSynthetic(subject,{jump=20,xJump=0,retarget=false,mutant=null,snap=null,durationMs=retarget?3700:2900}={}){
+async function sampleSynthetic(subject,{jump=20,xJump=0,retarget=false,mutant=null,snap=null,durationMs=retarget?3700:2900,onTrace}={}){
+ if(typeof onTrace!=='function')throw new Error('synthetic acquisition requires a synchronous measurement sink');
  await ready(subject);
+ try{
  const trace=await subject.frame.evaluate(async({reader,jump,xJump,retarget,mutant,snap,durationMs})=>{
   const read=(0,eval)('('+reader+')'),c=document.querySelector('.c');
   const original=paintSolarPresentation;paintSolarPresentation=function(){};
   const forced=document.createElement('style');forced.dataset.r003b='synthetic-only';forced.textContent='.sunhalo,.sundogs,.sunpillar,.godray{opacity:.8!important}';document.head.append(forced);
   const originalClass=c.className,anchorUnits=c.style.getPropertyValue('--sunvy').trim().endsWith('%')?'percentage':'px';
+  window.__r003bSyntheticCleanup=()=>{paintSolarPresentation=original;forced.remove();c.className=originalClass;};
   const representation=mutant==='percentage'?'percentage':anchorUnits;
   if(mutant==='old-timing')forced.textContent+=' .c{transition:--sunvx 1.1s linear,--sunvy 1.1s linear!important}';
   if(mutant==='wrong-easing')forced.textContent+=' .c{transition:--sunvx 2.4s ease-in-out,--sunvy 2.4s ease-in-out!important}';
@@ -39,7 +73,6 @@ async function sampleSynthetic(subject,{jump=20,xJump=0,retarget=false,mutant=nu
   c.classList.add('sky-initializing');target(20,120);void document.querySelector('.sunbody').getBoundingClientRect();void getComputedStyle(c).getPropertyValue('--sunvy');
   c.classList.remove('sky-initializing');if(snap)c.classList.add(snap);void c.offsetWidth;
   const frames=[],events=[];let started,lastTarget=0,retargeted=false;
-  try{
    await new Promise(resolve=>requestAnimationFrame(t=>{started=t;events.push({type:'target',t,x:20+xJump,y:120+jump});target(20+xJump,120+jump);
     function sample(now){const elapsedMs=now-started;
      if(retarget&&!retargeted&&elapsedMs>=700){const before=read(),nextY=retarget==='reverse'?120:110;target(20,nextY);const after=read();events.push({type:'retarget',t:now,elapsedMs,before,after,x:20,y:nextY});lastTarget=elapsedMs;retargeted=true;}
@@ -47,10 +80,10 @@ async function sampleSynthetic(subject,{jump=20,xJump=0,retarget=false,mutant=nu
      if(elapsedMs>=durationMs)resolve();else requestAnimationFrame(sample);
     }sample(t);
    }));
-  }finally{paintSolarPresentation=original;forced.remove();c.className=originalClass;}
   return {schema:'r003b-s2-trace/1',clock:'native-performance-and-rAF',completed:true,fixture:'synthetic style target; native writer held only for this test',representation,stimulus:{jump,xJump,retarget,snap,mutant,start:{x:20,y:120},end:{x:20+xJump,y:120+jump}},frames,events};
  },{reader:q.readCentresInPage.toString(),jump,xJump,retarget,mutant,snap,durationMs});
- return {...trace,identity:subject.identity};
+ const observed={...trace,identity:subject.identity};deliverMeasurement(onTrace,observed);return observed;
+ }finally{await subject.frame.evaluate(()=>{window.__r003bSyntheticCleanup?.();delete window.__r003bSyntheticCleanup;});}
 }
 function assessRetarget(trace){
  const event=trace.events?.find(e=>e.type==='retarget');if(!event)return {verdict:'NOT RUN',reason:'missing in-flight retarget event'};
@@ -59,15 +92,21 @@ function assessRetarget(trace){
  const continued=q.assessRegistration(trace);
  return {verdict:continued.verdict==='PASS'&&discontinuity<=.05&&anchorStartError<=.5?'PASS':'FAIL',reason:'same-task before/after retarget centres and subsequent native frames',discontinuity,anchorStartError,continued};
 }
-async function startLiveTrace(subject,{durationMs=3400,settledAfter=2600,composeSamples=false}={}){
+async function startLiveTrace(subject,{durationMs=3400,settledAfter=2600,composeSamples=false,onTrace}={}){
+ if(typeof onTrace!=='function')throw new Error('live trace acquisition requires a synchronous measurement sink');
  const result=subject.frame.evaluate(({reader,durationMs,settledAfter,composeSamples})=>new Promise(resolve=>{
   const read=(0,eval)('('+reader+')');window.__r003bLiveSampling=true;const frames=[];let start;
   function step(t){if(start===undefined)start=t;frames.push({...read(),t,elapsedMs:t-start,settled:t-start>=settledAfter});if(composeSamples)window.__r003bComposeSampler.sample(t,t-start);if(t-start>=durationMs){window.__r003bLiveSampling=false;resolve({schema:'r003b-s2-trace/1',clock:'native-performance-and-rAF',completed:true,fixture:'unaltered live painter and native frame clock',frames,events:window.__r003bTargetWrites?.events??[],targetObserverOverflow:window.__r003bTargetWrites?.overflow??false});}else requestAnimationFrame(step);}requestAnimationFrame(step);
- }),{reader:q.readCentresInPage.toString(),durationMs,settledAfter,composeSamples});
+ }),{reader:q.readCentresInPage.toString(),durationMs,settledAfter,composeSamples}).then(value=>{deliverMeasurement(onTrace,value);return value;});
+ result.catch(()=>{}); // the returned promise retains rejection; the concurrent start barrier owns no verdict
  await subject.frame.waitForFunction(()=>window.__r003bLiveSampling===true,{}, {timeout:10000});
  return {result};
 }
-async function sampleNatural(subject,{frozen=false,captureAureole=false,onTrace=()=>{}}={}){
+async function sampleNatural(subject,{frozen=false,captureAureole=false,onTrace,onAureoleObservation}={}){
+ if(typeof onTrace!=='function')throw new Error('natural acquisition requires a synchronous measurement sink');
+ if(captureAureole&&typeof onAureoleObservation!=='function')throw new Error('natural aureole acquisition requires a synchronous failure sink');
+ const qualifiers=captureAureole?await loadAureoleQualifiers():null;
+ const publication=captureAureole?createMeasurementPublication({adjudicate:value=>value.kind==='sample'?qualifiers.qualifyComposeSample(value.sample):qualifiers.qualifyComposeSamples(value.series),sink:onAureoleObservation}):null;
  await ready(subject,{refined:captureAureole});const moduleIdentity=captureAureole?await loadAureoleModule(subject):null;await rafDelay(subject.frame,2700);
  const before=await subject.frame.evaluate(q.readCentresInPage);
  // The host is extended by the fixture, outside the fixed product iframe.
@@ -78,23 +117,40 @@ async function sampleNatural(subject,{frozen=false,captureAureole=false,onTrace=
  try{
  await subject.frame.evaluate(()=>window.__r003bFixtureClock.advance(30*60*1000));
  if(captureAureole)await subject.frame.evaluate(()=>{window.__r003bComposeSampler=window.__r003bAssay.createComposeSampler();});
- const live=await startLiveTrace(subject,{durationMs:4200,settledAfter:3200,composeSamples:captureAureole});
+ let receivedRaw,receivedObserved;
+ const publishTrace=trace=>{if(receivedRaw===trace)return receivedObserved;const after=trace.frames.at(-1),jump={x:parseFloat(after.targets['--sunx2'])-parseFloat(before.targets['--sunx2']),y:parseFloat(after.targets['--sunlift'])-parseFloat(before.targets['--sunlift'])};
+  const targetAdoption=trace.targetObserverOverflow?null:trace.events.find(e=>e.type==='body-target-write'&&['--sunlift','--sunx2'].some(key=>e.targets[key]!==before.targets[key]))??null;
+  const observed={...trace,identity:subject.identity,stimulus:{kind:frozen?'frozen negative control':'natural IntersectionObserver return after Date-only +30min',frozen,before,paused,jump,nonzeroJump:Math.hypot(jump.x,jump.y)>.5,targetAdoption}};receivedRaw=trace;receivedObserved=observed;deliverMeasurement(onTrace,observed);return observed;
+ };
+ const live=await startLiveTrace(subject,{durationMs:4200,settledAfter:3200,composeSamples:captureAureole,onTrace:publishTrace});
  await subject.page.evaluate(()=>window.scrollTo(0,0));
  await subject.frame.waitForFunction(()=>!document.querySelector('.c').classList.contains('paused'),{},{timeout:10000});
- const trace=await live.result,after=trace.frames.at(-1);
- const jump={x:parseFloat(after.targets['--sunx2'])-parseFloat(before.targets['--sunx2']),y:parseFloat(after.targets['--sunlift'])-parseFloat(before.targets['--sunlift'])};
- const targetAdoption=trace.targetObserverOverflow?null:trace.events.find(e=>e.type==='body-target-write'&&['--sunlift','--sunx2'].some(key=>e.targets[key]!==before.targets[key]))??null;
- const observed={...trace,identity:subject.identity,stimulus:{kind:frozen?'frozen negative control':'natural IntersectionObserver return after Date-only +30min',frozen,before,paused,jump,nonzeroJump:Math.hypot(jump.x,jump.y)>.5,targetAdoption}};
- onTrace(observed);
- const aureole=captureAureole?await subject.frame.evaluate(()=>{const samples=window.__r003bComposeSampler.finish();return {...samples,result:window.__r003bAssay.qualifyComposeSamples(samples)};}):null;
- return {...observed,...(aureole?{aureole:{...aureole,moduleIdentity}}:{})};
- }finally{await subject.frame.evaluate(()=>{delete window.__r003bComposeSampler;window.__r003bTargetWrites?.dispose();const disposed=window.__r003bPublication?.dispose();delete window.__r003bPublication;window.__r003bPublicationBootstrap?.dispose();delete window.__r003bPublicationBootstrap;if(disposed&&disposed.restored!==true)throw new Error('publication observer ownership changed during cleanup');});}
+ const observed=publishTrace(await live.result);
+ let aureole=null;
+ if(captureAureole){
+  const header=await subject.frame.evaluate(()=>window.__r003bComposeSampler.seal());
+  if(!Number.isSafeInteger(header?.count)||header.count<0||header.count>24)throw new Error('invalid sealed compose sample count');
+  const samples=[];
+  for(let i=0;i<header.count;i++){
+   const sample=await subject.frame.evaluate(()=>window.__r003bComposeSampler.next());
+   publication.publish({kind:'sample',sample}); // before requesting a sibling or writing its pixels
+   if(sample?.pixelIndex!==undefined){if(sample.pixelIndex!==i)throw new Error('compose pixel index differs from the fitted sample');sample.pixels=await subject.frame.evaluate(index=>window.__r003bComposeSampler.pixels(index),sample.pixelIndex);}
+   samples.push(sample);
+  }
+  aureole={...header,samples,moduleIdentity};aureole.result=publication.publish({kind:'series',series:aureole});aureole.publication=publication.snapshot();
+ }
+ const result={...observed,...(aureole?{aureole}:{})};deliverMeasurement(onTrace,result);return result;
+ }catch(error){if(publication)error.measurementPublication=publication.incomplete(error);throw error;}
+ finally{try{await subject.frame.evaluate(()=>{delete window.__r003bComposeSampler;window.__r003bTargetWrites?.dispose();const disposed=window.__r003bPublication?.dispose();delete window.__r003bPublication;window.__r003bPublicationBootstrap?.dispose();delete window.__r003bPublicationBootstrap;if(disposed&&disposed.restored!==true)throw new Error('publication observer ownership changed during cleanup');});}catch(error){if(publication)error.measurementPublication=publication.incomplete(error);throw error;}}
 }
-async function sampleClockSeek(subject){
+async function sampleClockSeek(subject,{onTrace}={}){
+ if(typeof onTrace!=='function')throw new Error('clock-seek acquisition requires a synchronous measurement sink');
  await ready(subject);await rafDelay(subject.frame,2700);
- const before=await subject.frame.evaluate(q.readCentresInPage),live=await startLiveTrace(subject,{durationMs:3500});
- const event=await subject.frame.evaluate(()=>{const before=performance.now(),from=window.SalahNativeSkyHost.capture(false).utcMs,result=window.SalahClock.set({utcMs:from+6*60*60*1000,rate:0});return {before,after:performance.now(),from,result,classes:document.querySelector('.c').className};});
- const trace=await live.result;return {...trace,identity:subject.identity,stimulus:{kind:'SalahClock.set explicit scene seek',before,event}};
+ const before=await subject.frame.evaluate(q.readCentresInPage);let trace,event,observed;
+ const publish=()=>{if(!trace||!event)return;if(!observed){observed={...trace,identity:subject.identity,stimulus:{kind:'SalahClock.set explicit scene seek',before,event}};deliverMeasurement(onTrace,observed);}return observed;};
+ const live=await startLiveTrace(subject,{durationMs:3500,onTrace:value=>{trace=value;publish();}});
+ event=await subject.frame.evaluate(()=>{const before=performance.now(),from=window.SalahNativeSkyHost.capture(false).utcMs,result=window.SalahClock.set({utcMs:from+6*60*60*1000,rate:0});return {before,after:performance.now(),from,result,classes:document.querySelector('.c').className};});publish();
+ trace=await live.result;return publish();
 }
 function firstPaintScript(){
  return {content:`(()=>{const read=${q.readCentresInPage.toString()};const state=window.__r003bFirstPaint={frames:[],completed:false};let visibleAt=null;function step(t){try{const f=read();if(!f.classes.includes('sky-pending')){if(visibleAt===null)visibleAt=t;state.frames.push({...f,t,elapsedMs:t-visibleAt,settled:t-visibleAt>=2500});}}catch{}if(visibleAt!==null&&t-visibleAt>=2900)state.completed=true;else requestAnimationFrame(step);}requestAnimationFrame(step);})()`};
@@ -158,16 +214,19 @@ async function loadAureoleModule(subject){
  await subject.frame.waitForFunction(()=>window.__r003bPublication?.read(window.realSkyFrame?.()).verdict==='PASS',{}, {timeout:60000});
  return moduleIdentity;
 }
-async function assayAureole(subject,{onObservation=()=>{},publicationTimeoutMs=60000}={}){
- let moduleIdentity,before,recompose,freshStart;const observations=[],observe=result=>{observations.push(result);onObservation(result);};
+async function assayAureole(subject,{onObservation,publicationTimeoutMs=60000}={}){
+ if(typeof onObservation!=='function')throw new Error('aureole acquisition requires a synchronous failure sink');
+ let moduleIdentity,before,recompose,freshStart,qualifiers;const observations=[];
+ const publication=createMeasurementPublication({adjudicate:value=>value.kind==='published'?qualifiers.qualifyPublishedFit(value.record):value.kind==='fresh'?qualifiers.qualifyAssay(value.record):value.result,sink:result=>{observations.push(result);return onObservation(result);}});
  try{
+  qualifiers=await loadAureoleQualifiers();
   await ready(subject,{refined:true});await rafDelay(subject.frame,3000);moduleIdentity=await loadAureoleModule(subject);
   before=await subject.frame.evaluate(()=>window.__r003bAssay.assayCurrentCanvas());
-  const beforeResult=await subject.frame.evaluate(record=>window.__r003bAssay.qualifyPublishedFit(record),before);observe(beforeResult);
+  const beforeResult=publication.publish({kind:'published',record:before});
   const composeStart=await subject.frame.evaluate(()=>{window.__r003bComposeFrame=window.realSkyFrame();const state=window.realSkyState(),start={beforeRenders:state.renders,beforeDraws:state.presentationDraws,beforeSkips:state.presentationSkips,writeSequenceBefore:window.__r003bPublication.sequence,at:performance.now()};window.SalahRealSky.compose();return start;});
   await subject.frame.waitForFunction(start=>{const s=window.realSkyState();return window.realSkyFrame()!==window.__r003bComposeFrame||s.presentationDraws>start.beforeDraws||s.presentationSkips>start.beforeSkips;},composeStart,{timeout:publicationTimeoutMs});
   recompose=await subject.frame.evaluate(start=>{const state=window.realSkyState();return {...start,afterRenders:state.renders,sameFrame:window.__r003bComposeFrame===window.realSkyFrame(),writeSequenceAfter:window.__r003bPublication.sequence,observation:window.__r003bAssay.assayCurrentCanvas()};},composeStart);
-  const recomposeResult=await subject.frame.evaluate(record=>window.__r003bAssay.qualifyPublishedFit(record),recompose.observation);observe(recomposeResult);
+  const recomposeResult=publication.publish({kind:'published',record:recompose.observation});
   freshStart=await subject.frame.evaluate(()=>{window.__r003bBeforeFresh=window.realSkyFrame();const beforeRenders=window.realSkyState().renders,beforeFrameId=window.__r003bAssay.frameIdentifier(window.__r003bBeforeFresh),beforeWriteSequence=window.__r003bPublication.sequence;window.SalahRealSky.request(true);return {beforeRenders,beforeFrameId,beforeWriteSequence,at:performance.now()};});
   await subject.frame.waitForFunction(n=>window.realSkyState().renders>n&&window.realSkyFrame()!==window.__r003bBeforeFresh,freshStart.beforeRenders,{timeout:publicationTimeoutMs});
   const wanted=await subject.frame.evaluate(()=>{window.__r003bWantedPublication=window.realSkyFrame();return {frameId:window.__r003bAssay.frameIdentifier(window.__r003bWantedPublication),renders:window.realSkyState().renders};});
@@ -177,15 +236,16 @@ async function assayAureole(subject,{onObservation=()=>{},publicationTimeoutMs=6
    const measured=window.__r003bAssay.assayCurrentCanvas();if(!measured.presentationMatchesAccepted)throw new Error('fresh pixel readback has no matching canvas publication');
    return {...measured,fresh:{afterRenders:window.realSkyState().renders,sameFrame:window.__r003bBeforeFresh===window.realSkyFrame(),frameId:measured.frameId,writeSequence:measured.publication.writeSequence,at:performance.now()}};
   });
-  const freshAccepted={...freshStart,...after.fresh},freshResult=await subject.frame.evaluate(({after,freshAccepted})=>window.__r003bAssay.qualifyAssay({...after,freshAccepted}),{after,freshAccepted});
-  observe(freshResult);const controls=[beforeResult,recomposeResult,freshResult];if(!recompose.sameFrame||recompose.afterRenders!==recompose.beforeRenders)controls.push({verdict:'NOT RUN',reason:'recompose-only control did not retain exactly the same accepted frame'});
+  const freshAccepted={...freshStart,...after.fresh},freshResult=publication.publish({kind:'fresh',record:{...after,freshAccepted}});
+  const controls=[beforeResult,recomposeResult,freshResult];if(!recompose.sameFrame||recompose.afterRenders!==recompose.beforeRenders)controls.push({verdict:'NOT RUN',reason:'recompose-only control did not retain exactly the same accepted frame'});
   const order=['FAIL','NOT RUN','INCONCLUSIVE','PASS'],result={verdict:order.find(v=>controls.some(c=>c.verdict===v)),reason:controls.map(c=>c.reason).join('; '),routed:[...new Set(controls.flatMap(c=>c.routed?[c.routed]:[]))]};
   const delta=(a,b)=>a?.offset&&b?.offset?{x:b.offset.x-a.offset.x,y:b.offset.y-a.offset.y,normChange:b.offset.norm-a.offset.norm}:null;
-  observe(result);return {before,beforeResult,recompose,recomposeResult,after,freshAccepted,freshResult,wanted,comparison:{recompose:delta(before,recompose.observation),fresh:delta(before,after)},result,moduleIdentity,identity:subject.identity};
- }catch(e){const failures=observations.filter(r=>r.verdict==='FAIL'),incomplete='fresh accepted-frame publication/readback incomplete: '+String(e.message||e),result={verdict:failures.length?'FAIL':'NOT RUN',reason:[...failures.map(r=>r.reason),incomplete].join('; ')};return {before,recompose,freshStart,observations,result,completion:{status:'INCOMPLETE',reason:incomplete},moduleIdentity,identity:subject.identity};}
- finally{await subject.frame.evaluate(()=>{const disposed=window.__r003bPublication?.dispose();delete window.__r003bPublication;delete window.__r003bBeforeFresh;delete window.__r003bWantedPublication;delete window.__r003bComposeFrame;window.__r003bPublicationBootstrap?.dispose();delete window.__r003bPublicationBootstrap;if(disposed&&disposed.restored!==true)throw new Error('publication observer ownership changed during cleanup');});}
+  const delivered=publication.publish({kind:'result',result});return {before,beforeResult,recompose,recomposeResult,after,freshAccepted,freshResult,wanted,comparison:{recompose:delta(before,recompose.observation),fresh:delta(before,after)},result:delivered,publication:publication.snapshot(),moduleIdentity,identity:subject.identity};
+ }catch(e){const receipt=publication.incomplete(e),incomplete='fresh accepted-frame publication/readback incomplete: '+String(e.message||e),result=publication.resolve({verdict:'NOT RUN',reason:incomplete});return {before,recompose,freshStart,observations,result,publication:receipt,completion:{status:'INCOMPLETE',reason:incomplete},moduleIdentity,identity:subject.identity};}
+ finally{try{await subject.frame.evaluate(()=>{const disposed=window.__r003bPublication?.dispose();delete window.__r003bPublication;delete window.__r003bBeforeFresh;delete window.__r003bWantedPublication;delete window.__r003bComposeFrame;window.__r003bPublicationBootstrap?.dispose();delete window.__r003bPublicationBootstrap;if(disposed&&disposed.restored!==true)throw new Error('publication observer ownership changed during cleanup');});}catch(error){error.measurementPublication=publication.incomplete(error);throw error;}}
 }
-async function startNativeClip(subject,{outputDir,ffmpeg,ffprobe,fps=60,fixture,headed,onObservation=()=>{}}){
+async function startNativeClip(subject,{outputDir,ffmpeg,ffprobe,fps=60,fixture,headed,onObservation}){
+ const publication=createMeasurementPublication({adjudicate:assessClipAcquisition,sink:onObservation});
  if(process.platform!=='win32')throw new Error('native clip acquisition requires the Windows host');
  if(!headed||!ffmpeg||!ffprobe)throw new Error('clips require --headed --capture-ffmpeg and --capture-ffprobe');
  if(!Number.isFinite(fps)||fps<30)throw new Error('capture FPS must be at least30');
@@ -212,24 +272,29 @@ async function startNativeClip(subject,{outputDir,ffmpeg,ffprobe,fps=60,fixture,
   proc.on('error',e=>{spawnError=e;});finished=new Promise(resolve=>proc.once('close',code=>{exit=code;closed=true;resolve(code);}));
   await subject.page.waitForTimeout(750);if(spawnError||closed)throw spawnError??new Error('FFmpeg capture ended before stimulus: '+stderr);
   const hostStart=await subject.page.evaluate(()=>({t:performance.now(),count:window.__r003bFrames?.length??0}));
-  return {async finish(trace){try{
+  const observeTrace=trace=>publication.publish({nativeCadence:q.captureCadence(trace.frames)});
+  return {observeTrace,async finish(trace){try{
+   observeTrace(trace);
    await stopProcess(true);
    if(spawnError||exit!==0||!fs.existsSync(filename))throw spawnError??new Error('FFmpeg capture failed: '+stderr);
-   const hostEnd=await dispose();
+   const hostEnd=await subject.page.evaluate(()=>({t:performance.now(),frames:window.__r003bFrames??[],paintLog:window.__r003bClipMarker?.log??[]}));
+   const nativeCadence=q.captureCadence(trace.frames),hostFrames=hostEnd.frames.slice(hostStart.count).filter(f=>Number.isFinite(f.hostTime??f.t)),hostCadence=q.captureCadence(hostFrames.map(f=>f.hostTime??f.t));
+   const frameAdmission=clipPixels.createClipFrameAdmission({nonce,hostFrames:hostEnd.frames,paintLog:hostEnd.paintLog});
+   publication.publish({nativeCadence,hostCadence,markerMatch:frameAdmission.current()});
+   await dispose();
    const probe=JSON.parse(execFileSync(ffprobe,['-v','error','-select_streams','v:0','-show_streams','-show_frames','-show_entries','stream=codec_name,width,height,pix_fmt:frame=best_effort_timestamp_time,pkt_duration_time','-of','json',filename],{encoding:'utf8',timeout:20000,maxBuffer:20*1024*1024}));
-   const pts=probe.frames.map(f=>Number(f.best_effort_timestamp_time)*1000),cadence=q.captureCadence(pts),nativeCadence=q.captureCadence(trace.frames);
+   const pts=probe.frames.map(f=>Number(f.best_effort_timestamp_time)*1000),cadence=q.captureCadence(pts);
    const codecOkay=probe.streams?.[0]?.codec_name==='ffv1';
-   const hostFrames=hostEnd.frames.slice(hostStart.count).filter(f=>Number.isFinite(f.hostTime??f.t));
-   const hostCadence=q.captureCadence(hostFrames.map(f=>f.hostTime??f.t));onObservation(assessClipAcquisition({codecOkay,cadence,nativeCadence,hostCadence}));
-   const decodedFrames=await clipPixels.decodeClipFrames({ffmpeg,filename,probe});
-   const markerMatch=clipPixels.qualifyClipFrames({nonce,decodedFrames,hostFrames:hostEnd.frames,paintLog:hostEnd.paintLog,traceFrames:trace.frames});onObservation(assessClipAcquisition({codecOkay,cadence,nativeCadence,hostCadence,markerMatch}));
+   publication.publish({codecOkay,cadence,nativeCadence,hostCadence});
+   const decodedFrames=await clipPixels.decodeClipFrames({ffmpeg,filename,probe,onFrame:frame=>publication.publish({codecOkay,cadence,nativeCadence,hostCadence,markerMatch:frameAdmission.accept(frame)})});
+   const markerMatch=clipPixels.qualifyClipFrames({nonce,decodedFrames,hostFrames:hostEnd.frames,paintLog:hostEnd.paintLog,traceFrames:trace.frames});const result=publication.publish({codecOkay,cadence,nativeCadence,hostCadence,markerMatch});
    const markerFile=path.join(outputDir,'markers-'+nonce+'.json'),markerBytes=Buffer.from(JSON.stringify({schema:'r003b-s2-video-markers/1',nonce,identity:subject.identity,fixture,decodedFrames,hostFrames:hostEnd.frames,paintLog:hostEnd.paintLog,result:markerMatch}));
    fs.writeFileSync(markerFile,markerBytes,{flag:'wx'});
    const traceBytes=Buffer.from(JSON.stringify(trace)),traceFile=path.join(outputDir,'trace-'+nonce+'.json');fs.writeFileSync(traceFile,traceBytes,{flag:'wx'});
    const clipHash=crypto.createHash('sha256');for await(const chunk of fs.createReadStream(filename))clipHash.update(chunk);
-   const record={...binding,title,filename:path.basename(filename),trace:path.basename(traceFile),markers:path.basename(markerFile),sha256:clipHash.digest('hex'),traceSha256:digest(traceBytes),markersSha256:digest(markerBytes),nativeCadence,cadence,hostCadence,markerMatch,hostStart,hostEnd:{t:hostEnd.t,count:hostEnd.frames.length},probe,...assessClipAcquisition({codecOkay,cadence,nativeCadence,hostCadence,markerMatch})};
+   const record={...binding,title,filename:path.basename(filename),trace:path.basename(traceFile),markers:path.basename(markerFile),sha256:clipHash.digest('hex'),traceSha256:digest(traceBytes),markersSha256:digest(markerBytes),nativeCadence,cadence,hostCadence,markerMatch,hostStart,hostEnd:{t:hostEnd.t,count:hostEnd.frames.length},probe,...result,publication:publication.snapshot()};
    fs.writeFileSync(path.join(outputDir,'clip-'+nonce+'.json'),JSON.stringify(record,null,2),{flag:'wx'});return record;
-  }finally{await abort();}},abort};
- }catch(e){await abort();throw e;}
+  }catch(error){error.measurementPublication=publication.incomplete(error);throw error;}finally{try{await abort();}catch(error){error.measurementPublication=publication.incomplete(error);throw error;}}},abort};
+ }catch(e){e.measurementPublication=publication.incomplete(e);await abort();throw e;}
 }
-module.exports={ready,rafDelay,installTargetWriteObserver,sampleSynthetic,assessRetarget,startLiveTrace,sampleNatural,sampleClockSeek,firstPaintScript,readFirstPaint,assessBaselineCurve,assessNaturalStimulus,startNativeClip,sourceBoundClipIdentity,assessClipAcquisition,revertAnchorOnly,aureolePublicationScript,assayAureole};
+module.exports={createMeasurementPublication,deliverMeasurement,loadAureoleQualifiers,ready,rafDelay,installTargetWriteObserver,sampleSynthetic,assessRetarget,startLiveTrace,sampleNatural,sampleClockSeek,firstPaintScript,readFirstPaint,assessBaselineCurve,assessNaturalStimulus,startNativeClip,sourceBoundClipIdentity,assessClipAcquisition,revertAnchorOnly,aureolePublicationScript,assayAureole};

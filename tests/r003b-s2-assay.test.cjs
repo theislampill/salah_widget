@@ -38,7 +38,7 @@ test('compose sampler captures changed native composes and defers all fits until
  sampler.sample(1000,0);bodyX=12;sampler.sample(1500,500);assert.equal(readbacks,1,'unchanged compose is not invented');
  state={...state,presentationSkips:1};sampler.sample(1600,600);assert.equal(readbacks,2,'a retained-frame recompose still receives actual pixel readback');
  assert.equal(fits,0,'fitting cannot delay the native sampled transition');
- const result=sampler.finish();assert.equal(fits,2);assert.equal(result.samples[0].bodyCSS.x,10);assert.equal(result.samples[1].bodyCSS.x,12);assert.equal(result.samples[0].pixels.data[0],10);
+ const plan=sampler.seal();assert.equal(plan.count,2);const first=sampler.next();assert.equal(fits,1,'no sibling fit precedes delivery of the first');first.pixels=sampler.pixels(first.pixelIndex);const second=sampler.next();assert.equal(fits,2);assert.equal(first.bodyCSS.x,10);assert.equal(second.bodyCSS.x,12);assert.equal(first.pixels.data[0],10);
  sampler.sample(2200,1200);assert.equal(readbacks,2,'finished sampler cannot continue capturing');
 });
 test('canvas snapshot reads actual RGBA and freezes the contemporaneous body position even when registration is inactive',async()=>{
@@ -76,8 +76,8 @@ test('IA-09 collector waits for the exact delayed publication and times out on s
   const browser={performance:clock,window:{realSkyFrame:()=>accepted,realSkyState:()=>state,__r003bPublication:publication,SalahRealSky:{compose(){state.presentationSkips++;},request(){accepted=next;state.renders++;if(!mode.includes('timeout'))setTimeout(()=>{painted=mode==='delayed'?next:old;sequence++;state.presentationDraws++;},5);}}}};
   browser.window.__r003bAssay={frameIdentifier:frame=>frame.id,qualifyAssay,qualifyPublishedFit,assayCurrentCanvas(){reads.push({accepted:accepted.id,painted:painted.id});const pub=publication.read(accepted);return {frameId:accepted.id,publication:pub,presentationMatchesAccepted:pub.verdict==='PASS',eligibility:{eligible:true},calibration:{error:mode==='bad-before-timeout'?.6:.125},fit:{identifiable:true,atBoundary:false,rms:.2},offset:{norm:.2}};}};
   vm.createContext(browser);const frame={async evaluate(fn,arg){browser.argument=arg;return vm.runInContext('('+fn.toString()+')(argument)',browser);},async waitForFunction(fn,arg,options){timeouts.push(options.timeout);const deadline=performance.now()+options.timeout;while(performance.now()<deadline){if(await this.evaluate(fn,arg))return;await new Promise(resolve=>setTimeout(resolve,1));}throw new Error('bounded publication timeout');}};
-  const context={ready:async()=>{},rafDelay:async()=>{},loadAureoleModule:async()=>({test:'in-memory publication ordering'})};vm.createContext(context);vm.runInContext('this.collect=('+native.assayAureole.toString()+');',context);
-  const result=await context.collect({frame,identity:{test:mode}},{publicationTimeoutMs:100});
+  const context={ready:async()=>{},rafDelay:async()=>{},loadAureoleModule:async()=>({test:'in-memory publication ordering'}),loadAureoleQualifiers:async()=>({qualifyAssay,qualifyPublishedFit}),createMeasurementPublication:native.createMeasurementPublication};vm.createContext(context);vm.runInContext('this.collect=('+native.assayAureole.toString()+');',context);
+  const observations=[],result=await context.collect({frame,identity:{test:mode}},{publicationTimeoutMs:100,onObservation:value=>observations.push(value)});
   assert.equal(result.result.verdict,mode==='delayed'?'PASS':mode==='bad-before-timeout'?'FAIL':'NOT RUN',mode+' '+result.result.reason);assert.equal(disposed,1);assert.ok(timeouts.every(t=>t===100));
   if(mode==='delayed')assert.deepEqual(reads.at(-1),{accepted:2,painted:2});else assert.ok(reads.every(r=>r.accepted===1),'unpublished accepted frame must never reach pixel measurement');
  }
@@ -91,4 +91,39 @@ test('IA-09 pre-navigation binding observes the initial canvas and keeps a skipp
  const canvas=new Canvas('real-sky-canvas');assert.equal(canvas.getContext('2d'),context2D);assert.equal(Canvas.prototype.getContext,original,'prototype restored immediately after acquiring the exact context');
  context2D.putImageData({});state.presentationDraws++;await Promise.resolve();const before=browser.window.__r003bPublication.read(frame);assert.equal(before.verdict,'PASS');
  state.presentationSkips=1;const skipped=browser.window.__r003bPublication.read(frame);assert.equal(skipped.verdict,'PASS');assert.equal(skipped.writeSequence,before.writeSequence);assert.equal(skipped.frameId,before.frameId);browser.window.__r003bPublication.dispose();
+});
+
+function publishedFit(elapsedMs=100){return {elapsedMs,settled:elapsedMs>=3200,pixelRead:{width:200,height:204,channels:4,bytes:163200},presentationMatchesAccepted:true,frameId:2,publication:{verdict:'PASS',frameId:2,writeSequence:2},eligibility:{eligible:true},calibration:{error:.125},fit:{identifiable:true,atBoundary:false,rms:.2},offset:{norm:.2}};}
+test('IA-02 compose admission preserves each independently published failure before incomplete siblings and series coverage',async()=>{
+ const {qualifyComposeSamples}=await api,bad={...publishedFit(),calibration:{error:.6}},good=publishedFit(3500);
+ for(const sibling of [null,{...good,pixelRead:undefined},{...good,publication:{verdict:'NOT RUN'}},{...good,fit:undefined},{...good,eligibility:{eligible:false}}]){
+  const samples=sibling?[bad,sibling]:[bad];assert.equal(qualifyComposeSamples({samples}).verdict,'FAIL',JSON.stringify(sibling));
+  if(sibling)assert.equal(qualifyComposeSamples({samples:[sibling,bad]}).verdict,'FAIL','sample order cannot erase admitted failure');
+ }
+ assert.notEqual(qualifyComposeSamples({samples:[{...bad,publication:{verdict:'NOT RUN'}},good]}).verdict,'FAIL','an unpublished bad fit is not an admitted failure');
+ assert.notEqual(qualifyComposeSamples({samples:[{...bad,pixelRead:undefined},good]}).verdict,'FAIL','missing pixels cannot admit a fit failure');
+});
+test('IA-02 exact aureole collector publishes a received failed fit before its next browser operation or cleanup',async()=>{
+ const vm=require('node:vm'),native=require('../tools/qa/r003b_s2_native.cjs'),m=await api;
+ for(const fault of ['next-browser','cleanup']){
+  const observations=[];let measured=false,disposed=false;
+  const frame={async evaluate(fn){const source=fn.toString();if(source.includes('assayCurrentCanvas')){measured=true;return {...publishedFit(),calibration:{error:.6}};}if(source.includes('dispose')){disposed=true;if(fault==='cleanup')throw new Error('seeded cleanup after received fit');return;}
+   if(measured)throw new Error('seeded next browser operation after received fit');return;
+  },async waitForFunction(){}};
+  const context={ready:async()=>{},rafDelay:async()=>{},loadAureoleModule:async()=>({test:'no-browser'}),loadAureoleQualifiers:async()=>m,createMeasurementPublication:native.createMeasurementPublication,deliverMeasurement:native.deliverMeasurement};
+  vm.runInNewContext('this.collect=('+native.assayAureole.toString()+');',context);
+  let result,error;try{result=await context.collect({frame,identity:{test:fault}},{onObservation:r=>observations.push(r),publicationTimeoutMs:20});}catch(e){error=e;}
+  assert.ok(observations.some(r=>r.verdict==='FAIL'),fault+' lost an already received published calibration FAIL');assert.equal(disposed,true);
+  if(result)assert.equal(result.result.verdict,'FAIL');if(error)assert.match(error.message,/seeded/);
+ }
+});
+test('IA-02 a published failed calibration is conclusive before an unavailable observed fit',async()=>{
+ const m=await api,record={...publishedFit(),calibration:{error:.6},fit:undefined};
+ assert.equal(m.qualifyPublishedFit(record).verdict,'FAIL');assert.equal(m.qualifyComposeSamples({samples:[record,publishedFit(3500)]}).verdict,'FAIL');
+});
+test('IA-02 compose pull delivers the fit before optional pixel serialization and the next fit',async()=>{
+ const m=await api;let fits=0;const pixelData={length:4,[Symbol.iterator](){throw new Error('seeded pixel serialization failure');}};
+ const sampler=m.createComposeSampler({getState:()=>({status:'ready',presentationDraws:1,presentationSkips:0}),capture:()=>({pixels:{width:1,height:1,data:pixelData}}),analyse:()=>{fits++;return {...publishedFit(),calibration:{error:.6}};}});
+ sampler.sample(0,0);const plan=sampler.seal();assert.equal(plan.count,1);const measured=sampler.next();
+ assert.equal(m.qualifyComposeSample(measured).verdict,'FAIL','fit cannot be discarded by optional pixel transport');assert.equal(fits,1);assert.throws(()=>sampler.pixels(measured.pixelIndex),/seeded pixel serialization/);
 });

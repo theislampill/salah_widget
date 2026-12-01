@@ -911,7 +911,7 @@ normalize/serialize/load-save-clear-local/coarse-detect. (This deliberately rela
   `real-sky/native-sky.css` and inlined in `offline.html`) hides the element in every shipped entry. The rule arrived
   with the CP9 integration (`7fe3ba1d`) under the comment "Broad sky radiance is now physical. Native discs and
   discrete optical presentations stay native."; no record says hiding this discrete optic was intended. Whether it is
-  shown is decided in R003B (issue 125); if it is enabled, this sentence and the OPTICS.md heading change with it.
+  shown is decided in R003C (issue 126), following the published order partition; if it is enabled, this sentence and the OPTICS.md heading change with it.
 - **Sky-stage approximations, classified (R003A).** Defect = demonstrated implementation defect; simplification =
   deliberate, accepted model simplification; limitation = affects a known observable; possibility = unverified,
   future improvement.

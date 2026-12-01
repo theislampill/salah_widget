@@ -1,0 +1,288 @@
+TAP version 13
+# Subtest: 2-D clipped-lobe calibration recovers known offsets within0.5px and rejects nonfinite input
+ok 1 - 2-D clipped-lobe calibration recovers known offsets within0.5px and rejects nonfinite input
+  ---
+  duration_ms: 53.123425
+  type: 'test'
+  ...
+# Subtest: low Sun, partial blend and inactive registration are not mislabelled offset defects
+ok 2 - low Sun, partial blend and inactive registration are not mislabelled offset defects
+  ---
+  duration_ms: 0.797019
+  type: 'test'
+  ...
+# Subtest: compose-only and stale-acceptance controls cannot pass the fresh-job assay; real >2px routes R0034
+ok 3 - compose-only and stale-acceptance controls cannot pass the fresh-job assay; real >2px routes R0034
+  ---
+  duration_ms: 0.716949
+  type: 'test'
+  ...
+# Subtest: natural compose samples require actual captured pixels; inactive scenes and missing fits cannot pass
+ok 4 - natural compose samples require actual captured pixels; inactive scenes and missing fits cannot pass
+  ---
+  duration_ms: 1.881979
+  type: 'test'
+  ...
+# Subtest: compose sampler captures changed native composes and defers all fits until after sampling
+ok 5 - compose sampler captures changed native composes and defers all fits until after sampling
+  ---
+  duration_ms: 0.803406
+  type: 'test'
+  ...
+# Subtest: canvas snapshot reads actual RGBA and freezes the contemporaneous body position even when registration is inactive
+ok 6 - canvas snapshot reads actual RGBA and freezes the contemporaneous body position even when registration is inactive
+  ---
+  duration_ms: 1.594755
+  type: 'test'
+  ...
+# Subtest: IA-09 fresh acceptance with unchanged UTC cannot qualify an unpainted canvas
+ok 7 - IA-09 fresh acceptance with unchanged UTC cannot qualify an unpainted canvas
+  ---
+  duration_ms: 0.320226
+  type: 'test'
+  ...
+# Subtest: IA-09 publication observation follows successful native canvas writes, rejects delayed/stale acceptance, and restores descriptors
+ok 8 - IA-09 publication observation follows successful native canvas writes, rejects delayed/stale acceptance, and restores descriptors
+  ---
+  duration_ms: 9.065337
+  type: 'test'
+  ...
+# Subtest: IA-09 collector waits for the exact delayed publication and times out on stale same-UTC pixels
+ok 9 - IA-09 collector waits for the exact delayed publication and times out on stale same-UTC pixels
+  ---
+  duration_ms: 405.492361
+  type: 'test'
+  ...
+# Subtest: IA-09 pre-navigation binding observes the initial canvas and keeps a skipped same-frame compose bound
+ok 10 - IA-09 pre-navigation binding observes the initial canvas and keeps a skipped same-frame compose bound
+  ---
+  duration_ms: 6.22542
+  type: 'test'
+  ...
+# Subtest: IA-02 compose admission preserves each independently published failure before incomplete siblings and series coverage
+not ok 11 - IA-02 compose admission preserves each independently published failure before incomplete siblings and series coverage
+  ---
+  duration_ms: 2.270652
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s2/tests/r003b-s2-assay.test.cjs:97:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    null
+    
+    'NOT RUN' !== 'FAIL'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'FAIL'
+  actual: 'NOT RUN'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s2/tests/r003b-s2-assay.test.cjs:100:52)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: IA-02 exact aureole collector publishes a received failed fit before its next browser operation or cleanup
+not ok 12 - IA-02 exact aureole collector publishes a received failed fit before its next browser operation or cleanup
+  ---
+  duration_ms: 2.858046
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s2/tests/r003b-s2-assay.test.cjs:106:1'
+  failureType: 'testCodeFailure'
+  error: 'next-browser lost an already received published calibration FAIL'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s2/tests/r003b-s2-assay.test.cjs:116:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: retarget control rejects a new transition starting away from the identical presented value
+ok 13 - retarget control rejects a new transition starting away from the identical presented value
+  ---
+  duration_ms: 18.832537
+  type: 'test'
+  ...
+# Subtest: natural stimulus rejects a snapped nonzero target instead of passing it as an eased return
+ok 14 - natural stimulus rejects a snapped nonzero target instead of passing it as an eased return
+  ---
+  duration_ms: 103.377485
+  type: 'test'
+  ...
+# Subtest: a sample gap withholds an otherwise good bound and cannot hide an observed failure
+ok 15 - a sample gap withholds an otherwise good bound and cannot hide an observed failure
+  ---
+  duration_ms: 2.876732
+  type: 'test'
+  ...
+# Subtest: healthy pixels require the repeated baseline and actual anchor-reverted composite at every changed pixel
+ok 16 - healthy pixels require the repeated baseline and actual anchor-reverted composite at every changed pixel
+  ---
+  duration_ms: 0.978024
+  type: 'test'
+  ...
+# Subtest: Gate C detects centre-screen anchors and opacity changes, and refuses missing controls
+ok 17 - Gate C detects centre-screen anchors and opacity changes, and refuses missing controls
+  ---
+  duration_ms: 3.496665
+  type: 'test'
+  ...
+# Subtest: clip identity refuses a tree label without exact runtime bytes
+ok 18 - clip identity refuses a tree label without exact runtime bytes
+  ---
+  duration_ms: 1.513714
+  type: 'test'
+  ...
+# Subtest: clip acquisition cannot pass wrong-window, frozen, or stale decoded frames behind healthy timing logs
+ok 19 - clip acquisition cannot pass wrong-window, frozen, or stale decoded frames behind healthy timing logs
+  ---
+  duration_ms: 0.37423
+  type: 'test'
+  ...
+# Subtest: Windows owned-title discovery tolerates a bounded native title-update delay
+ok 20 - Windows owned-title discovery tolerates a bounded native title-update delay
+  ---
+  duration_ms: 1.112813
+  type: 'test'
+  ...
+# Subtest: actual RGB marker decoding recovers nonce/index/microtimestamps across offsets and DPI, and rejects corruption or ambiguity
+ok 21 - actual RGB marker decoding recovers nonce/index/microtimestamps across offsets and DPI, and rejects corruption or ambiguity
+  ---
+  duration_ms: 43.599313
+  type: 'test'
+  ...
+# Subtest: decoded video pixels bind acquisition to the live nonce and exact native samples; seeded wrong, frozen and stale footage fail
+ok 22 - decoded video pixels bind acquisition to the live nonce and exact native samples; seeded wrong, frozen and stale footage fail
+  ---
+  duration_ms: 130.38651
+  type: 'test'
+  ...
+# Subtest: owned-window lookup rejects ambiguity and stops at its bounded deadline
+ok 23 - owned-window lookup rejects ambiguity and stops at its bounded deadline
+  ---
+  duration_ms: 16.046121
+  type: 'test'
+  ...
+# Subtest: marker disposal stops the actual installed host rAF and removes its surfaces after a failed capture
+ok 24 - marker disposal stops the actual installed host rAF and removes its surfaces after a failed capture
+  ---
+  duration_ms: 7.58657
+  type: 'test'
+  ...
+# Subtest: campaign exports executable bounded cells without browser import or implicit unsupported omissions
+ok 25 - campaign exports executable bounded cells without browser import or implicit unsupported omissions
+  ---
+  duration_ms: 3.113019
+  type: 'test'
+  ...
+# Subtest: IA-07 actual target-adoption alignment tolerates IO scheduling but retains body-response and duration defects
+ok 26 - IA-07 actual target-adoption alignment tolerates IO scheduling but retains body-response and duration defects
+  ---
+  duration_ms: 13.714509
+  type: 'test'
+  ...
+# Subtest: IA-08 missing or incomplete Chromium style observations cannot pass; an observed regression survives missing style data
+ok 27 - IA-08 missing or incomplete Chromium style observations cannot pass; an observed regression survives missing style data
+  ---
+  duration_ms: 308.703019
+  type: 'test'
+  ...
+# Subtest: IA-10 both frozen roles are acquired and a transient candidate snap defect defeats the natural control
+ok 28 - IA-10 both frozen roles are acquired and a transient candidate snap defect defeats the natural control
+  ---
+  duration_ms: 39.739556
+  type: 'test'
+  ...
+# Subtest: observed synthetic FAIL is checkpointed before trace artifact or subject cleanup failures
+ok 29 - observed synthetic FAIL is checkpointed before trace artifact or subject cleanup failures
+  ---
+  duration_ms: 4.535746
+  type: 'test'
+  ...
+# Subtest: a surviving body-timing mutant fails S2-05 as well as the registration control
+ok 30 - a surviving body-timing mutant fails S2-05 as well as the registration control
+  ---
+  duration_ms: 8.296723
+  type: 'test'
+  ...
+# Subtest: native target-write observation timestamps writes without inspecting or aligning to the body response
+ok 31 - native target-write observation timestamps writes without inspecting or aligning to the body response
+  ---
+  duration_ms: 1.297195
+  type: 'test'
+  ...
+# Subtest: frozen snap admission preserves baseline raw percentage displacement and enforces candidate absolute geometry each frame
+ok 32 - frozen snap admission preserves baseline raw percentage displacement and enforces candidate absolute geometry each frame
+  ---
+  duration_ms: 11.183484
+  type: 'test'
+  ...
+# Subtest: performance admission retains FF/WK style scope and records a long-task FAIL before a later trace failure
+ok 33 - performance admission retains FF/WK style scope and records a long-task FAIL before a later trace failure
+  ---
+  duration_ms: 222.117599
+  type: 'test'
+  ...
+# Subtest: all S2 cell families checkpoint adjudicated failures before artifact, cleanup, or later-role awaits
+ok 34 - all S2 cell families checkpoint adjudicated failures before artifact, cleanup, or later-role awaits
+  ---
+  duration_ms: 36.843454
+  type: 'test'
+  ...
+# Subtest: IA-02 one synchronous publication protocol owns monotonic failures independently of incomplete postwork
+not ok 35 - IA-02 one synchronous publication protocol owns monotonic failures independently of incomplete postwork
+  ---
+  duration_ms: 1.545377
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s2/tests/r003b-s2-instruments.test.cjs:194:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    inner and outer collectors need a shared publication protocol
+    + actual - expected
+    
+    + 'undefined'
+    - 'function'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'function'
+  actual: 'undefined'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s2/tests/r003b-s2-instruments.test.cjs:195:9)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: IA-02 exact natural collector sinks each admitted compose failure before a later sample, artifact, or cleanup
+not ok 36 - IA-02 exact natural collector sinks each admitted compose failure before a later sample, artifact, or cleanup
+  ---
+  duration_ms: 2.831793
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s2/tests/r003b-s2-instruments.test.cjs:202:1'
+  failureType: 'testCodeFailure'
+  error: 'none lost admitted sample FAIL'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s2/tests/r003b-s2-instruments.test.cjs:218:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..36
+# tests 36
+# suites 0
+# pass 32
+# fail 4
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1238.297579

@@ -6,6 +6,7 @@ const fsp = fs.promises;
 const path = require('node:path');
 const os = require('node:os');
 const http = require('node:http');
+const net = require('node:net');
 const crypto = require('node:crypto');
 const { execFile, spawn } = require('node:child_process');
 const { promisify } = require('node:util');
@@ -13,6 +14,10 @@ const execFileAsync = promisify(execFile);
 const ENGINES = Object.freeze(['chromium', 'firefox', 'webkit']);
 const VERDICTS = Object.freeze(['FAIL', 'NOT RUN', 'INCONCLUSIVE', 'OWNER', 'PASS']);
 const SCHEMA = 'r003b-campaign/1';
+const OBSERVATION_FILE = 'worker-observations.json';
+const TERMINAL_FILE = 'worker-terminal.json';
+const WORKER_FILES = ['worker.stdout.log','worker.stderr.log','worker-input.json','worker-result.json',OBSERVATION_FILE,TERMINAL_FILE];
+const WORKER_LEASES = new Set();
 const sha256 = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 const stable = value => JSON.stringify(canonical(value));
 function canonical(value) {
@@ -72,17 +77,22 @@ function validateCampaign(campaign, cells) {
 }
 function normalizeResult(cell, result) {
   if(!result||!Array.isArray(result.rows))throw new Error('collector must return explicit rows');
-  const seen=new Set();for(const row of result.rows){if(!row||!cell.rowIds.includes(row.id))throw new Error('unexpected row '+row?.id);if(seen.has(row.id))throw new Error('duplicate row '+row.id);seen.add(row.id);if(!VERDICTS.includes(row.verdict))throw new Error('invalid verdict for '+row.id);if(typeof row.reason!=='string'||!row.reason.trim())throw new Error('explicit reason required for '+row.id);}
+  const seen=new Set();for(const row of result.rows){const error=rowError(cell,row);if(error)throw new Error(error);if(seen.has(row.id))throw new Error('duplicate row '+row.id);seen.add(row.id);}
   const rows=cell.rowIds.map(id=>result.rows.find(r=>r.id===id)||{id,verdict:'NOT RUN',reason:'collector omitted required row'});
   return {...result,rows,verdict:combine(rows.map(r=>r.verdict))};
 }
 function combine(values) { return VERDICTS.find(v=>values.includes(v))||'NOT RUN'; }
+function terminalObservation(attempt){
+  const terminal=attempt.observationStream?.terminal;
+  return attempt.observationStream?.state==='TERMINAL'&&terminal?.schema==='r003b-observation-terminal/1'&&terminal.attemptId===attempt.id&&terminal.cellId===attempt.cellId&&terminal.tokenDigest===attempt.failureCustody?.tokenDigest&&terminal.proof?.kind==='exclusive-kernel-lease'&&terminal.digest===checkpointDigest(terminal);
+}
 function aggregateReport({cells,requiredRows,attempts}) {
   const cellResults=cells.map(cell=>{
     const history=attempts.filter(a=>a.cellId===cell.id),last=history.at(-1);
+    const unsettled=history.some(a=>!terminalObservation(a));
     const rows=cell.rowIds.map(id=>{
-      const failed=history.flatMap(a=>a.rows||[]).find(r=>r.id===id&&r.verdict==='FAIL');
-      return failed||last?.rows?.find(r=>r.id===id)||{id,verdict:'NOT RUN',reason:'required cell has not completed'};
+      const failed=history.flatMap(a=>[...(a.failureObservations?.failures||[]),...(a.observationStream?.terminal?.checkpoint?.failures||[]),...(a.rows||[])]).find(r=>r.id===id&&r.verdict==='FAIL');
+      return failed||(unsettled?{id,verdict:'NOT RUN',reason:'a prior observation stream has not been proved terminal'}:last?.rows?.find(r=>r.id===id))||{id,verdict:'NOT RUN',reason:'required cell has not completed'};
     });
     return {...cell,rows,verdict:combine(rows.map(r=>r.verdict)),attemptCount:history.length,attemptIds:history.map(a=>a.id).filter(Boolean)};
   });
@@ -194,14 +204,15 @@ function classifyRequest(raw,origin){
   return {action:'abort',reason:'not-fixture-origin'};
 }
 // Passed to addInitScript; deliberately self-contained. Date is the sole replaced clock API.
-function installFixture({ordinary,instant,timezone,weather={},clockMode='fixed',cardInset=0}){
+function installFixture({ordinary,instant,timezone,weather={},clockMode='fixed',cardInset=0,configuration=null}){
   const NativeDate=Date,clock={epoch:typeof instant==='number'?instant:NativeDate.parse(instant),anchor:performance.now(),mode:clockMode};
   if(!Number.isFinite(clock.epoch))throw new Error('invalid fixture instant');
   const now=()=>clock.epoch+(clock.mode==='running'?performance.now()-clock.anchor:0);
   function FixtureDate(...args){if(!new.target)return new NativeDate(now()).toString();return Reflect.construct(NativeDate,args.length?args:[now()],new.target);}
   Object.setPrototypeOf(FixtureDate,NativeDate);FixtureDate.prototype=NativeDate.prototype;FixtureDate.now=now;globalThis.Date=FixtureDate;
   window.__r003bFixtureClock={set(value){const n=typeof value==='number'?value:NativeDate.parse(value);if(!Number.isFinite(n))throw new Error('invalid fixture clock value');clock.epoch=n;clock.anchor=performance.now();},advance(ms){if(!Number.isFinite(ms))throw new Error('invalid fixture advance');clock.epoch=now()+ms;clock.anchor=performance.now();},get mode(){return clock.mode;},now};
-  const ledger=window.__r003bFixture={fixtureRequests:[],geo:[],clock:{mode:clockMode,instant,timezone},fontPolicy:'external fonts blocked; system fallback is part of this controlled environment'};
+  const freeze=value=>{if(value&&typeof value==='object'){for(const item of Object.values(value))freeze(item);Object.freeze(value);}return value;};
+  const ledger=window.__r003bFixture={fixtureRequests:[],geo:[],clock:{mode:clockMode,instant,timezone},configuration:configuration?freeze(configuration):null,fontPolicy:'external fonts blocked; system fallback is part of this controlled environment'};
   const nativeFetch=window.fetch.bind(window),reply=body=>Promise.resolve(new Response(JSON.stringify(body),{status:200,headers:{'content-type':'application/json','access-control-allow-origin':'*'}}));
   const localISO=ms=>{const p=new Intl.DateTimeFormat('en-CA',{timeZone:timezone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new NativeDate(ms));const get=k=>p.find(x=>x.type===k).value;return get('year')+'-'+get('month')+'-'+get('day')+'T'+get('hour')+':'+get('minute');};
   window.fetch=(input,init)=>{const raw=String(input&&input.url||input);let u;try{u=new URL(raw,globalThis.location?.href||'http://127.0.0.1/');}catch{return nativeFetch(input,init);}
@@ -221,10 +232,43 @@ function installFixture({ordinary,instant,timezone,weather={},clockMode='fixed',
   if(cardInset){const place=()=>{const style=document.createElement('style');style.dataset.r003bFixture='exterior-shadow';style.textContent='.c{margin:'+cardInset+'px!important}';(document.head||document.documentElement).appendChild(style);};if(document.documentElement)place();else document.addEventListener('DOMContentLoaded',place,{once:true});}
 }
 const FIREFOX_PREFS=Object.freeze({'app.update.auto':false,'app.update.enabled':false,'app.update.timerFirstInterval':2000000000,'extensions.update.enabled':false,'extensions.getAddons.cache.enabled':false,'browser.safebrowsing.malware.enabled':false,'browser.safebrowsing.phishing.enabled':false,'network.captive-portal-service.enabled':false,'network.connectivity-service.enabled':false,'services.settings.server':'http://127.0.0.1:9/','toolkit.telemetry.enabled':false,'datareporting.healthreport.uploadEnabled':false,'media.gmp-manager.updateEnabled':false,'media.gmp-provider.enabled':false,'network.dns.disablePrefetch':true,'network.prefetch-next':false});
+function deepFreeze(value){if(value&&typeof value==='object'){for(const item of Object.values(value))deepFreeze(item);Object.freeze(value);}return value;}
+function subjectFixture(cell,options,overrides,ordinary){
+  if(!ordinary||typeof ordinary!=='object')throw new Error('canonical prayer fixture is required');
+  const canonicalZone=value=>new Intl.DateTimeFormat('en',{timeZone:value}).resolvedOptions().timeZone;
+  if(overrides.timezoneId&&overrides.timezone&&canonicalZone(overrides.timezoneId)!==canonicalZone(overrides.timezone))throw new Error('contradictory fixture timezone options');
+  const timezone=canonicalZone(overrides.timezoneId??overrides.timezone??cell.timezone??'America/New_York');
+  const rawInstant=overrides.instant??cell.instant??'2026-09-07T19:15:00Z',epochMs=typeof rawInstant==='number'?rawInstant:Date.parse(rawInstant);
+  if(!Number.isFinite(epochMs))throw new Error('invalid fixture instant');
+  const clockMode=overrides.clockMode??cell.clockMode??'fixed';if(!['fixed','running'].includes(clockMode))throw new Error('invalid fixture clock mode');
+  const rawWeather=overrides.weather??cell.weather??{};if(!rawWeather||typeof rawWeather!=='object'||Array.isArray(rawWeather))throw new Error('fixture weather must be an object');
+  const defaults={code:0,temperature:24,rh:55,dewPoint:14,wind:3,windDirection:90,gust:5,cloud:0,cloudLow:0,cloudMid:0,cloudHigh:0,precipitation:0,rain:0,showers:0,snowfall:0,isDay:1,visibility:24000,elevation:30};
+  const weather={...rawWeather};for(const [key,value]of Object.entries(defaults))weather[key]??=value;
+  const host=overrides.host===false?null:{iframeWidth:325,iframeHeight:530,cardInset:0,syncPanel:false,...(typeof overrides.host==='object'?overrides.host:{})};
+  if(host){for(const size of [host.iframeWidth,host.iframeHeight])if(!Number.isFinite(size)||size<1||size>4096)throw new Error('invalid host dimensions');if(!Number.isFinite(host.cardInset)||host.cardInset<0)throw new Error('invalid card inset');host.syncPanel=!!host.syncPanel;}
+  const viewport=overrides.viewport??{width:host?.syncPanel?1000:Math.max(445,(host?.iframeWidth??325)+120),height:Math.max(650,(host?.iframeHeight??530)+120)};
+  if(!Number.isInteger(viewport.width)||viewport.width<=0||!Number.isInteger(viewport.height)||viewport.height<=0)throw new Error('invalid fixture viewport');
+  if(!Number.isFinite(cell.dpr)||cell.dpr<=0)throw new Error('invalid fixture DPR');
+  const reducedMotion=overrides.reducedMotion??cell.reducedMotion??'no-preference';if(!['reduce','no-preference'].includes(reducedMotion))throw new Error('invalid fixture reduced motion');
+  const entry=overrides.entry??options.entry??'index.html';if(!['index.html','offline.html'].includes(entry))throw new Error('invalid fixture entry');
+  const rawHash=overrides.hash??cell.hash??('#lat=28.5383&lon=-81.3792&label=Central%20FL&method=2&tz='+encodeURIComponent(timezone)+'&seed=1');if(typeof rawHash!=='string'||!rawHash.startsWith('#'))throw new Error('scene hash must begin with #');
+  const hash=new URL('http://127.0.0.1/'+entry+rawHash).hash,hashTimezone=new URLSearchParams(hash.slice(1)).get('tz');
+  if(hashTimezone&&canonicalZone(hashTimezone)!==timezone)throw new Error('contradictory fixture timezone and scene hash');
+  const initScripts=(overrides.initScripts||[]).map(init=>sha256(stable(typeof init==='object'&&init&&'script'in init?{script:String(init.script),arg:init.arg??null}:typeof init==='function'?{script:String(init)}:init)));
+  const headless=overrides.headless??!(options.headed||(options['headed-firefox']&&cell.engine==='firefox'));
+  if(overrides.firefoxUserPrefs!==undefined&&(!overrides.firefoxUserPrefs||typeof overrides.firefoxUserPrefs!=='object'||Array.isArray(overrides.firefoxUserPrefs)))throw new Error('Firefox preferences must be an object');
+  // These exact recorded options drive launch; no second unrecorded override path.
+  // The ephemeral refusing proxy address is added only after its loopback bind.
+  const launch={headless,args:cell.engine==='chromium'?['--disable-background-networking','--disable-component-update','--disable-domain-reliability','--no-pings','--disable-sync','--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1']:[],...(cell.engine==='firefox'?{firefoxUserPrefs:{...FIREFOX_PREFS,...overrides.firefoxUserPrefs}}:{})};
+  const value=JSON.parse(JSON.stringify({schema:'r003b-subject-fixture/1',instant:new Date(epochMs).toISOString(),epochMs,clockMode,timezone,weather,reducedMotion,viewport,dpr:cell.dpr,entry,hash,search:'',host,prayerDigest:sha256(stable(ordinary)),headless,launch,initScripts,beforeNavigate:overrides.beforeNavigate?sha256(String(overrides.beforeNavigate)):null},(_,item)=>{if(typeof item==='number'&&!Number.isFinite(item))throw new Error('non-finite fixture value');return item;}));
+  value.digest=sha256(stable(value));return deepFreeze(value);
+}
 async function createIsolatedSubject({PW,subject,cell,options={},overrides={},ordinary,signal}){
   const guard=require('./v1_net_guard.cjs');guard.install();
   if(signal?.aborted)throw new Error('cell interrupted before subject launch');
   if(!PW[cell.engine]||typeof PW[cell.engine].launch!=='function'){const e=new Error('engine unavailable: '+cell.engine);e.code='ENGINE_UNAVAILABLE';throw e;}
+  const prayer=JSON.parse(stable(ordinary)),initScripts=(overrides.initScripts||[]).map(init=>init&&typeof init==='object'&&'script'in init?{script:init.script,arg:init.arg===undefined?undefined:JSON.parse(JSON.stringify(init.arg))}:init&&typeof init==='object'?JSON.parse(JSON.stringify(init)):init),beforeNavigate=overrides.beforeNavigate;
+  const fixture=subjectFixture(cell,options,{...overrides,initScripts,beforeNavigate},prayer);
   const network={externalAllowed:0,requests:[],blocked:[],proxyBlocked:[],unrouted:[],websockets:[],serverAddresses:[],fixture:null,nodeRefused:[]},nodeStart=guard.state.refused.length,pending=new Set();
   const proxy=http.createServer((req,res)=>{network.proxyBlocked.push({url:req.url,kind:'http'});res.writeHead(403);res.end('R003B loopback isolation');});
   const proxySockets=new Set();proxy.on('connection',s=>{proxySockets.add(s);s.once('close',()=>proxySockets.delete(s));});proxy.on('connect',(req,socket)=>{network.proxyBlocked.push({url:req.url,kind:'connect'});socket.end('HTTP/1.1 403 Forbidden\r\n\r\n');});proxy.on('upgrade',(req,socket)=>{network.proxyBlocked.push({url:req.url,kind:'upgrade'});socket.destroy();});
@@ -236,17 +280,12 @@ async function createIsolatedSubject({PW,subject,cell,options={},overrides={},or
     network.nodeRefused=guard.state.refused.slice(nodeStart);if(server)await server.close();for(const s of proxySockets)s.destroy();await new Promise(resolve=>proxy.close(resolve));
   }
   try{
-    let host=overrides.host===false?null:typeof overrides.host==='object'?overrides.host:{};
-    const hash=overrides.hash??cell.hash??'#lat=28.5383&lon=-81.3792&label=Central%20FL&method=2&tz=America%2FNew_York&seed=1';if(!hash.startsWith('#'))throw new Error('scene hash must begin with #');
+    const {host,hash,entry,headless,timezone,viewport,reducedMotion}=fixture;
     let productURL;
     server=await createLoopbackServer(subject.root,{hostHTML:()=>hostDocument(productURL,host||{})});
-    productURL=server.origin+'/'+(overrides.entry||options.entry||'index.html')+hash;
-    const headless=overrides.headless??!(options.headed||(options['headed-firefox']&&cell.engine==='firefox'));
-    const args=cell.engine==='chromium'?['--disable-background-networking','--disable-component-update','--disable-domain-reliability','--no-pings','--disable-sync','--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1']:[];
-    browser=await PW[cell.engine].launch({headless,args,proxy:{server:'http://127.0.0.1:'+proxy.address().port,bypass:'127.0.0.1'},...(cell.engine==='firefox'?{firefoxUserPrefs:{...FIREFOX_PREFS,...overrides.firefoxUserPrefs}}:{})});
-    const timezone=overrides.timezoneId??overrides.timezone??cell.timezone??'America/New_York';
-    const viewport=overrides.viewport??{width:host?.syncPanel?1000:Math.max(445,(host?.iframeWidth??325)+120),height:Math.max(650,(host?.iframeHeight??530)+120)};
-    context=await browser.newContext({viewport,deviceScaleFactor:cell.dpr,timezoneId:timezone,locale:'en-US',reducedMotion:overrides.reducedMotion??cell.reducedMotion??'no-preference',serviceWorkers:'block',permissions:[]});
+    productURL=server.origin+'/'+entry+hash;
+    browser=await PW[cell.engine].launch({...fixture.launch,proxy:{server:'http://127.0.0.1:'+proxy.address().port,bypass:'127.0.0.1'}});
+    context=await browser.newContext({viewport,deviceScaleFactor:fixture.dpr,timezoneId:timezone,locale:'en-US',reducedMotion,serviceWorkers:'block',permissions:[]});
     context.setDefaultTimeout?.(Math.min(options['timeout-ms']??cell.timeoutMs,30000));const routed=new WeakSet();
     await context.route('**/*',async route=>{const request=route.request(),url=request.url(),classification=classifyRequest(url,server.origin);routed.add(request);const entry={url,action:classification.action,reason:classification.reason,type:request.resourceType()};network.requests.push(entry);if(classification.action==='continue'){if(/^https?:/i.test(url)&&new URL(url).origin!==server.origin)network.externalAllowed++;return route.continue();}network.blocked.push(entry);return route.abort();});
     if(typeof context.routeWebSocket!=='function')throw new Error('Playwright routeWebSocket is required; no navigation permitted');
@@ -254,19 +293,151 @@ async function createIsolatedSubject({PW,subject,cell,options={},overrides={},or
     context.on('requestfinished',request=>{const url=request.url();if(!routed.has(request)&&!(/^(data|blob|about):/i.test(url))){network.unrouted.push({url,outcome:'finished'});network.externalAllowed++;}});
     context.on('requestfailed',request=>{const url=request.url();if(!routed.has(request)&&!(/^(data|blob|about):/i.test(url)))network.unrouted.push({url,outcome:'failed'});});
     context.on('response',response=>{if(typeof response.serverAddr!=='function')return;const check=response.serverAddr().then(address=>{if(address?.ipAddress){network.serverAddresses.push(address.ipAddress);if(!guard.isLoopback(address.ipAddress))network.externalAllowed++;}}).catch(()=>{});pending.add(check);check.finally(()=>pending.delete(check));});
-    await context.addInitScript(installFixture,{ordinary,instant:overrides.instant??cell.instant??'2026-09-07T19:15:00Z',timezone,weather:overrides.weather??cell.weather??{},clockMode:overrides.clockMode??cell.clockMode??'fixed',cardInset:host?.cardInset??0});
-    for(const init of overrides.initScripts||[]){if(init&&typeof init==='object'&&'script'in init)await context.addInitScript(init.script,init.arg);else await context.addInitScript(init);}
+    await context.addInitScript(installFixture,{ordinary:prayer,instant:fixture.epochMs,timezone,weather:fixture.weather,clockMode:fixture.clockMode,cardInset:host?.cardInset??0,configuration:fixture});
+    for(const init of initScripts){if(init&&typeof init==='object'&&'script'in init)await context.addInitScript(init.script,init.arg);else await context.addInitScript(init);}
     page=await context.newPage();page.setDefaultTimeout?.(Math.min(options['timeout-ms']??cell.timeoutMs,30000));const errors=[];page.on('pageerror',e=>errors.push(String(e.message||e)));
-    if(overrides.beforeNavigate)await overrides.beforeNavigate({page,context});
+    if(beforeNavigate)await beforeNavigate({page,context});
     const hostUrl=host?server.origin+'/__r003b_host.html':null;await page.goto(hostUrl||productURL,{waitUntil:overrides.waitUntil??'domcontentloaded',timeout:Math.min(options['timeout-ms']??cell.timeoutMs,45000)});
-    if(host){const element=await page.waitForSelector('#r003b-widget',{state:'attached'});frame=await element.contentFrame();if(!frame)throw new Error('product iframe missing');await frame.waitForURL(url=>url.href.startsWith(server.origin+'/'+(overrides.entry||options.entry||'index.html')),{waitUntil:overrides.waitUntil??'domcontentloaded'});}else frame=page;
+    if(host){const element=await page.waitForSelector('#r003b-widget',{state:'attached'});frame=await element.contentFrame();if(!frame)throw new Error('product iframe missing');await frame.waitForURL(url=>url.href.startsWith(server.origin+'/'+entry),{waitUntil:overrides.waitUntil??'domcontentloaded'});}else frame=page;
+    if(new URL(frame.url()).href!==new URL(productURL).href)throw new Error('subject navigation does not match its bound fixture URL');
     if(signal?.aborted)throw new Error('cell interrupted during launch');
-    return {browser,context,page,frame,url:productURL,hostUrl,host:host?{iframeWidth:325,iframeHeight:530,cardInset:0,...host}:null,identity:subject.identity,network,errors,engineVersion:browser.version(),close};
+    return {browser,context,page,frame,url:productURL,hostUrl,host,fixture,identity:subject.identity,network,errors,engineVersion:browser.version(),close};
   }catch(e){await close();throw e;}
 }
 module.exports={SCHEMA,ENGINES,VERDICTS,parseOptions,validateCampaign,normalizeResult,aggregateReport,resolveSubject,readSubjectSource,archiveSubject,safeExtractTar,createLoopbackServer,classifyRequest,installFixture,createIsolatedSubject,writeJSON,hashFile,sha256,stable,hostDocument,hostPanelInit};
 
 function attemptRows(cell,reason,verdict='NOT RUN'){return cell.rowIds.map(id=>({id,verdict,reason}));}
+function rowError(cell,row){
+  if(!row||!cell.rowIds.includes(row.id))return 'unexpected row '+row?.id;
+  if(!VERDICTS.includes(row.verdict))return 'invalid verdict for '+row.id;
+  if(typeof row.reason!=='string'||!row.reason.trim())return 'explicit reason required for '+row.id;
+  return null;
+}
+function failureRows(cell,rows){
+  // Failure authority is independent of capture/completion authority. Snapshot only
+  // validated row fields so caller mutation or unserialisable metrics cannot revoke it.
+  const failures=new Map();
+  for(const row of rows||[])if(!rowError(cell,row)&&row.verdict==='FAIL'&&!failures.has(row.id)){
+    const saved={id:row.id,verdict:'FAIL',reason:row.reason};
+    if(Array.isArray(row.evidence)&&row.evidence.every(p=>typeof p==='string'))saved.evidence=[...row.evidence];
+    failures.set(row.id,saved);
+  }
+  return cell.rowIds.filter(id=>failures.has(id)).map(id=>failures.get(id));
+}
+function withFailures(cell,result,failures){
+  const saved=failureRows(cell,[...failures,...(result.rows||[])]);
+  const rows=cell.rowIds.map(id=>saved.find(r=>r.id===id)||result.rows?.find(r=>r.id===id)||{id,verdict:'NOT RUN',reason:'required row has not completed'});
+  return {...result,rows,verdict:combine(rows.map(r=>r.verdict))};
+}
+function incompleteResult(cell,reason,failures,extra={}){
+  return withFailures(cell,{...extra,rows:attemptRows(cell,reason)},failures);
+}
+function checkpointDigest(value){const {digest:unused,...bound}=value;return sha256(stable(bound));}
+function writeCheckpoint(file,value){
+  // No await between accepting a FAIL and its atomic checkpoint. fsync protects the
+  // observation before later artifact reads, disposal, or a parent kill can happen.
+  const temporary=file+'.tmp-'+process.pid+'-'+crypto.randomBytes(6).toString('hex');
+  let fd;
+  try{fd=fs.openSync(temporary,'wx');fs.writeFileSync(fd,JSON.stringify(value)+'\n');fs.fsyncSync(fd);fs.closeSync(fd);fd=undefined;fs.renameSync(temporary,file);}
+  finally{if(fd!==undefined)fs.closeSync(fd);if(fs.existsSync(temporary))fs.unlinkSync(temporary);}
+}
+function createFailureLedger(manifest,cell){
+  let failures=[],sequence=0;
+  const recordRows=rows=>{
+    if(!Array.isArray(rows))throw new Error('collector must return explicit rows');
+    const next=failureRows(cell,[...failures,...rows]);
+    const envelope={schema:'r003b-worker-observations/1',token:manifest.token,bindingDigest:manifest.bindingDigest,attemptId:manifest.attemptId??null,cellId:cell.id,sequence:++sequence,failures:next};
+    envelope.digest=checkpointDigest(envelope);failures=next;writeCheckpoint(path.join(manifest.outputDir,OBSERVATION_FILE),envelope);
+    // A malformed sibling does not erase the valid FAILs checkpointed above.
+    const seen=new Set();for(const row of rows){const error=rowError(cell,row);if(error)throw new Error(error);if(seen.has(row.id))throw new Error('duplicate row '+row.id);seen.add(row.id);}
+    return {sequence,failures:failureRows(cell,failures)};
+  };
+  recordRows([]);
+  return {recordRows,snapshot:()=>({sequence,failures:failureRows(cell,failures)})};
+}
+async function readFailureCheckpoint({cell,outputDir,token,tokenDigest,bindingDigest,attemptId=null}){
+  const file=path.join(outputDir,OBSERVATION_FILE),stat=await fsp.lstat(file).catch(error=>{if(error.code==='ENOENT')return null;throw error;});
+  if(!stat)return null;
+  if(!stat.isFile()||stat.isSymbolicLink())throw new Error('failure checkpoint must be a regular file');
+  const envelope=JSON.parse(await fsp.readFile(file,'utf8'));
+  if(envelope.schema!=='r003b-worker-observations/1'||typeof envelope.token!=='string'||(token?envelope.token!==token:sha256(envelope.token)!==tokenDigest)||envelope.bindingDigest!==bindingDigest||envelope.attemptId!==attemptId||envelope.cellId!==cell.id||envelope.digest!==checkpointDigest(envelope))throw new Error('failure checkpoint binding or integrity mismatch');
+  if(!Number.isSafeInteger(envelope.sequence)||envelope.sequence<1)throw new Error('invalid failure checkpoint sequence');
+  const checked=normalizeResult(cell,{rows:envelope.failures});
+  if(envelope.failures.some(row=>row.verdict!=='FAIL'))throw new Error('failure checkpoint cannot grant completion authority');
+  return {sequence:envelope.sequence,digest:envelope.digest,failures:failureRows(cell,checked.rows)};
+}
+function observationIdentity({cell,token,tokenDigest,bindingDigest,attemptId=null}){
+  return {bindingDigest,attemptId,cellId:cell.id,tokenDigest:token?sha256(token):tokenDigest};
+}
+function kernelLeaseAddress(kind,key,platform=process.platform){
+  const digest=sha256(kind+'\0'+key),name='r003b-'+kind+'-'+digest;
+  if(platform==='win32')return '\\\\.\\pipe\\'+name;
+  // Some Linux execution hosts prohibit AF_UNIX but admit loopback TCP. A fixed
+  // 127/8 endpoint is still a process-owned exclusive kernel resource. Never
+  // choose another endpoint on collision: that would split one stream's fence.
+  if(platform==='linux'){const bytes=Buffer.from(digest,'hex');return {host:'127.'+[0,1,2].map(i=>1+bytes[i]%254).join('.'),port:16384+bytes.readUInt16BE(3)%49152};}
+  throw new Error('kernel observation custody requires Linux or Windows');
+}
+async function acquireKernelLease(kind,key){
+  const address=kernelLeaseAddress(kind,key),server=net.createServer(socket=>socket.destroy());
+  const acquired=await new Promise((resolve,reject)=>{
+    // Windows can report an existing first-instance named pipe as EACCES. Both
+    // outcomes mean ownership is unavailable; neither permits a second endpoint.
+    const failed=error=>{if(['EADDRINUSE','EACCES'].includes(error.code))resolve(false);else reject(error);};
+    server.once('error',failed);server.listen({...(typeof address==='string'?{path:address}:address),exclusive:true},()=>{server.removeListener('error',failed);resolve(true);});
+  });
+  if(!acquired)return null;
+  server.unref();let closed=false;
+  return {id:sha256(stable(address)),async close(){if(closed)return;closed=true;await new Promise((resolve,reject)=>server.close(error=>error?reject(error):resolve()));}};
+}
+async function acquireObservationLease(input){return acquireKernelLease('observations',stable(observationIdentity(input)));}
+async function readTerminalSeal(input){
+  const file=path.join(input.outputDir,TERMINAL_FILE),stat=await fsp.lstat(file).catch(error=>{if(error.code==='ENOENT')return null;throw error;});
+  if(!stat)return null;
+  if(!stat.isFile()||stat.isSymbolicLink())throw new Error('observation terminal seal must be a regular file');
+  const terminal=JSON.parse(await fsp.readFile(file,'utf8')),identity=observationIdentity(input);
+  const leaseId=sha256(stable(kernelLeaseAddress('observations',stable(identity))));
+  if(terminal.schema!=='r003b-observation-terminal/1'||Object.entries(identity).some(([key,value])=>terminal[key]!==value)||terminal.digest!==checkpointDigest(terminal)||terminal.proof?.kind!=='exclusive-kernel-lease'||terminal.proof.id!==leaseId)throw new Error('observation terminal seal binding or integrity mismatch');
+  return terminal;
+}
+async function admitObservationWriter(manifest){
+  const lease=await acquireObservationLease(manifest);
+  if(!lease)throw new Error('observation stream is owned or ownership is unverified; duplicate worker refused');
+  // The worker never voluntarily releases this lease. An unref listener does not
+  // keep Node alive, but its kernel ownership lasts until this process ends.
+  // A delayed worker must check the permanent seal while owning the same fence
+  // used by recovery, before any checkpoint or collector can execute.
+  try{if(await readTerminalSeal(manifest))throw new Error('observation stream is terminal; delayed worker refused');}
+  catch(error){await lease.close();throw error;}
+  WORKER_LEASES.add(lease);
+}
+async function settleObservationStream(input,{waitUntil=Date.now()+5000,cancelled=()=>false}={}){
+  if(!Number.isFinite(waitUntil))throw new Error('finite observation recovery deadline required');
+  while(true){
+    const lease=await acquireObservationLease(input);
+    if(lease){
+      try{
+        // Reading the checkpoint BEFORE obtaining this fence is provisional only.
+        // Exclusive ownership proves no admitted writer remains; the seal prevents
+        // a previously spawned, not-yet-admitted worker from starting afterwards.
+        const checkpoint=await readFailureCheckpoint(input),existing=await readTerminalSeal(input);
+        if(existing&&stable(existing.checkpoint)!==stable(checkpoint))throw new Error('terminal observation checkpoint changed after sealing');
+        const terminal=existing||{schema:'r003b-observation-terminal/1',...observationIdentity(input),checkpoint,proof:{kind:'exclusive-kernel-lease',id:lease.id},sealedAt:new Date().toISOString()};
+        if(!existing){terminal.digest=checkpointDigest(terminal);writeCheckpoint(path.join(input.outputDir,TERMINAL_FILE),terminal);}
+        return {checkpoint,observationStream:{state:'TERMINAL',terminal}};
+      }finally{await lease.close();}
+    }
+    if(cancelled()||Date.now()>=waitUntil){
+      const checkpoint=await readFailureCheckpoint(input);
+      return {checkpoint,observationStream:{state:'UNVERIFIED',reason:cancelled()?'recovery interrupted while the observation writer still owns its kernel lease':'observation writer has not released its kernel lease before the bounded recovery deadline'}};
+    }
+    await new Promise(resolve=>setTimeout(resolve,Math.min(100,Math.max(1,waitUntil-Date.now()))));
+  }
+}
+function internalWorkerPath(name){return WORKER_FILES.some(file=>name===file||name.startsWith(file+'.tmp-'));}
+module.exports.kernelLeaseAddress=kernelLeaseAddress;
+module.exports.acquireObservationLease=acquireObservationLease;
+module.exports.settleObservationStream=settleObservationStream;
 async function harnessIdentity(repo,campaign,registrationFiles){
   const driver=path.resolve(campaign.driver||process.argv[1]);
   const supplied=[...(campaign.registrationFiles||[]),...(registrationFiles||[])];
@@ -293,7 +464,7 @@ async function artifactInventory(outputDir){
   async function walk(directory,prefix=''){
     for(const entry of await fsp.readdir(directory,{withFileTypes:true})){
       const name=prefix+entry.name;
-      if(!prefix&&['worker.stdout.log','worker.stderr.log','worker-input.json','worker-result.json'].includes(entry.name))continue;
+      if(!prefix&&internalWorkerPath(entry.name))continue;
       safeRelative(name);const file=path.join(directory,entry.name);
       if(entry.isSymbolicLink())throw new Error('artifact symlinks are not admitted: '+name);
       if(entry.isDirectory())await walk(file,name+'/');
@@ -314,6 +485,12 @@ async function verifyArtifacts(result,outputDir){
 }
 async function verifyRetainedArtifacts(report,out){
   for(const attempt of report.attempts){
+    if(attempt.observationStream?.state==='TERMINAL'){
+      safeRelative(attempt.artifactDirectory);
+      const input={cell:{id:attempt.cellId},outputDir:path.join(out,...attempt.artifactDirectory.split('/')),attemptId:attempt.id,bindingDigest:report.bindingDigest,tokenDigest:attempt.failureCustody?.tokenDigest};
+      const terminal=await readTerminalSeal(input);
+      if(!terminal||stable(terminal)!==stable(attempt.observationStream.terminal))throw new Error('retained observation terminal seal missing or mismatched: '+attempt.id);
+    }
     if(!attempt.artifacts)continue;
     safeRelative(attempt.artifactDirectory);
     const directory=path.join(out,...attempt.artifactDirectory.split('/'));
@@ -329,26 +506,44 @@ async function runWorker({campaign,cells,runCell,argv,registrationFiles}){
   if(argv.length!==2||argv[0]!=='--_r003b-worker')throw new Error('invalid internal worker invocation');
   const manifest=JSON.parse(await fsp.readFile(argv[1],'utf8'));
   if(manifest.schema!=='r003b-worker/1'||!process.env.R003B_WORKER_TOKEN||manifest.token!==process.env.R003B_WORKER_TOKEN)throw new Error('internal worker requires its parent custody token');
+  if(manifest.workerDeadline!==undefined){
+    if(!Number.isSafeInteger(manifest.workerDeadline))throw new Error('invalid worker fallback deadline');
+    if(manifest.workerDeadline<=Date.now())throw new Error('worker admission deadline has expired');
+    // Parent timers give the normal verdict. This independent bound remains live
+    // if the supervising process is killed before it can terminate its worker.
+    const fallback=setTimeout(()=>{void killProcessTree({pid:process.pid,kill:signal=>process.kill(process.pid,signal)});},Math.max(1,manifest.workerDeadline-Date.now()));fallback.unref();
+  }
+  await admitObservationWriter(manifest);
   const cell=cells.find(c=>c.id===manifest.cell.id);if(!cell||stable(cell)!==stable(manifest.cell))throw new Error('worker cell specification mismatch');
   const current=await harnessIdentity(manifest.options.repo,campaign,registrationFiles);const {driver:unused,...identity}=current;
   if(stable(identity)!==stable(manifest.harness))throw new Error('worker harness binding mismatch');
   require('./v1_net_guard.cjs').install();
-  const opened=[],abort=new AbortController();let result;
-  const write=(relative,value)=>{safeRelative(relative);return writeJSON(path.join(manifest.outputDir,...relative.split('/')),value);};
+  const opened=[],abort=new AbortController(),ledger=createFailureLedger(manifest,cell);let result;
+  const write=(relative,value)=>{safeRelative(relative);if(internalWorkerPath(relative))throw new Error('reserved worker custody path: '+relative);return writeJSON(path.join(manifest.outputDir,...relative.split('/')),value);};
+  const unfinished=(error,stage)=>incompleteResult(cell,String(error.code?error.code+': ':'')+String(error.message||error),ledger.snapshot().failures,{...result,completion:{status:'INCOMPLETE',stage},error:{name:error.name,message:error.message,code:error.code??null}});
+  const recordNetwork=()=>{
+    const network=opened.map(({role,subject})=>({role,engine:cell.engine,engineVersion:subject.engineVersion,identity:subject.identity,ledger:subject.network,errors:subject.errors}));
+    for(const item of network)if(item.ledger.externalAllowed!==0)ledger.recordRows(attemptRows(cell,'network isolation failed: external allowed requests = '+item.ledger.externalAllowed,'FAIL'));
+    return network;
+  };
   try{
     const openSubject=async(role,overrides={})=>{
       if(!['baseline','control','candidate'].includes(role))throw new Error('unknown subject role '+role);
       const {PW}=loadPlaywright(manifest.options.playwright,manifest.options.repo);
       const openedSubject=await createIsolatedSubject({PW,subject:manifest.subjects[role],cell,options:manifest.options,overrides,ordinary:manifest.ordinary,signal:abort.signal});openedSubject.role=role;opened.push({role,subject:openedSubject});return openedSubject;
     };
-    result=normalizeResult(cell,await runCell({cell,options:manifest.options,subjects:Object.fromEntries(Object.entries(manifest.subjects).map(([role,s])=>[role,s.identity])),outputDir:manifest.outputDir,openSubject,writeJSON:write,signal:abort.signal}));
+    const returned=await runCell({cell,options:manifest.options,subjects:Object.fromEntries(Object.entries(manifest.subjects).map(([role,s])=>[role,s.identity])),outputDir:manifest.outputDir,openSubject,writeJSON:write,recordRows:ledger.recordRows,signal:abort.signal});
+    ledger.recordRows(returned?.rows);
+    result=withFailures(cell,normalizeResult(cell,returned),ledger.snapshot().failures);
     if(manifest.evidenceKind==='native-browser'&&!opened.length)throw new Error('native collector opened no archived browser subject');
     result.artifacts=await verifyArtifacts(result,manifest.outputDir);
-  }catch(e){result={rows:attemptRows(cell,String(e.code?e.code+': ':'')+String(e.message||e)),verdict:'NOT RUN',error:{name:e.name,message:e.message,code:e.code??null}};}
-  finally{abort.abort();for(const {subject} of opened)await subject.close();}
-  result.network=opened.map(({role,subject})=>({role,engine:cell.engine,engineVersion:subject.engineVersion,identity:subject.identity,ledger:subject.network,errors:subject.errors}));
-  for(const item of result.network)if(item.ledger.externalAllowed!==0){result.rows=attemptRows(cell,'network isolation failed: external allowed requests = '+item.ledger.externalAllowed,'FAIL');result.verdict='FAIL';}
-  result.verdict=combine(result.rows.map(r=>r.verdict));
+  }catch(e){result=unfinished(e,'collection-or-artifacts');}
+  // Completion failures never overwrite observation authority. A hanging close is
+  // killed by the parent, which reads the same already durable failure checkpoint.
+  result.network=recordNetwork();abort.abort();
+  for(const {subject} of opened)try{await subject.close();}catch(e){result=unfinished(e,'cleanup');}
+  result.network=recordNetwork();result=withFailures(cell,result,ledger.snapshot().failures);
+  result.failureObservations=ledger.snapshot();result.completion??={status:'COMPLETE'};
   await writeJSON(manifest.resultFile,{schema:'r003b-worker-result/1',token:manifest.token,bindingDigest:manifest.bindingDigest,cellId:cell.id,result});
   return {exitCode:result.verdict==='FAIL'?1:result.verdict==='PASS'?0:2};
 }
@@ -371,27 +566,42 @@ async function launchWorker({driver,manifestFile,manifest,timeoutMs,interrupt}){
     timer=setTimeout(()=>{void stop('TIMEOUT');},timeoutMs);
     if(interrupt.reason)await stop(interrupt.reason);
     const outcome=await completion;
-    if(status!=='COMPLETED')return {status,rows:attemptRows(manifest.cell,reason),verdict:'NOT RUN',process:outcome};
-    let envelope;try{envelope=JSON.parse(await fsp.readFile(manifest.resultFile,'utf8'));}catch{return {status:'CRASHED',rows:attemptRows(manifest.cell,'worker crash or exit without a complete result (exit '+outcome.code+', signal '+outcome.signal+')'),verdict:'NOT RUN',process:outcome};}
-    if(envelope.schema!=='r003b-worker-result/1'||envelope.token!==manifest.token||envelope.bindingDigest!==manifest.bindingDigest||envelope.cellId!==manifest.cell.id)throw new Error('worker result binding mismatch');
-    const normalized=normalizeResult(manifest.cell,envelope.result);
-    if(outcome.code!==0&&normalized.verdict==='PASS')return {status:'CRASHED',rows:attemptRows(manifest.cell,'worker exited unsuccessfully after writing PASS'),verdict:'NOT RUN',process:outcome};
-    return {...normalized,status:'COMPLETED',process:outcome};
-  }catch(e){await killProcessTree(child);return {status:'CRASHED',rows:attemptRows(manifest.cell,'worker execution failed: '+e.message),verdict:'NOT RUN'};}
+    let checkpoint=null,checkpointError=null,normalized=null,resultError=null,settlement=null;
+    try{settlement=await settleObservationStream({...manifest,attemptId:manifest.attemptId??null});checkpoint=settlement.checkpoint;}catch(e){checkpointError=e;try{checkpoint=await readFailureCheckpoint({...manifest,attemptId:manifest.attemptId??null});}catch{}}
+    try{
+      const envelope=JSON.parse(await fsp.readFile(manifest.resultFile,'utf8'));
+      if(envelope.schema!=='r003b-worker-result/1'||envelope.token!==manifest.token||envelope.bindingDigest!==manifest.bindingDigest||envelope.cellId!==manifest.cell.id)throw new Error('worker result binding mismatch');
+      normalized=normalizeResult(manifest.cell,envelope.result);
+    }catch(e){resultError=e;}
+    const failures=failureRows(manifest.cell,[...(checkpoint?.failures||[]),...(normalized?.rows||[])]);
+    const observationStream=settlement?.observationStream||{state:'UNVERIFIED',reason:checkpointError?.message||'observation termination was not verified'};
+    const unfinished=(why,executionStatus)=>incompleteResult(manifest.cell,why,failures,{status:observationStream.state==='TERMINAL'?executionStatus:'RUNNING',process:outcome,failureObservations:checkpoint,observationStream,completion:{status:'INCOMPLETE',stage:'worker-execution'}});
+    if(observationStream.state!=='TERMINAL')return unfinished('worker observation stream remains unverified: '+observationStream.reason,'CRASHED');
+    if(status!=='COMPLETED')return unfinished(reason+(checkpointError?'; '+checkpointError.message:''),status);
+    if(checkpointError)return unfinished('worker failure checkpoint refused: '+checkpointError.message,'CRASHED');
+    if(resultError)return unfinished('worker crash or exit without a complete result (exit '+outcome.code+', signal '+outcome.signal+'): '+resultError.message,'CRASHED');
+    if(!checkpoint)return unfinished('worker exited without its failure checkpoint','CRASHED');
+    if(outcome.signal||![0,1,2].includes(outcome.code)||(outcome.code!==0&&normalized.verdict==='PASS'))return unfinished('worker exited unsuccessfully after writing a result','CRASHED');
+    return {...withFailures(manifest.cell,normalized,failures),status:'COMPLETED',process:outcome,failureObservations:checkpoint,observationStream};
+  }catch(e){
+    await killProcessTree(child);let checkpoint=null,settlement=null;
+    try{settlement=await settleObservationStream({...manifest,attemptId:manifest.attemptId??null});checkpoint=settlement.checkpoint;}catch{try{checkpoint=await readFailureCheckpoint({...manifest,attemptId:manifest.attemptId??null});}catch{}}
+    const observationStream=settlement?.observationStream||{state:'UNVERIFIED',reason:'worker execution and termination could not be verified'};
+    return incompleteResult(manifest.cell,'worker execution failed: '+e.message,checkpoint?.failures||[],{status:observationStream.state==='TERMINAL'?'CRASHED':'RUNNING',failureObservations:checkpoint,observationStream});
+  }
   finally{clearTimeout(timer);interrupt.stop=null;stdout.end();stderr.end();}
 }
 function reportDigest(report){const {reportDigest:ignored,...rest}=report;return sha256(stable(rest));}
 async function acquireOutput(out,resume){
   if(!resume){await fsp.mkdir(path.dirname(out),{recursive:true});try{await fsp.mkdir(out);}catch(e){if(e.code==='EEXIST')throw new Error('output directory already exists; use --resume with matching inputs or choose a fresh directory');throw e;}}
   else if(!fs.existsSync(path.join(out,'report.json')))throw new Error('--resume requires an existing campaign report');
+  const real=await fsp.realpath(out),lease=await acquireKernelLease('output',process.platform==='win32'?real.toLowerCase():real);
+  if(!lease)throw new Error('campaign output is owned by another live controller or its kernel ownership is unverified');
   const lock=path.join(out,'.r003b-lock.json'),token=crypto.randomBytes(24).toString('hex');
-  async function claim(){await fsp.writeFile(lock,JSON.stringify({pid:process.pid,token}),{flag:'wx'});}
-  try{await claim();}catch(e){if(e.code!=='EEXIST')throw e;let prior;try{prior=JSON.parse(await fsp.readFile(lock,'utf8'));}catch{throw new Error('output lock is malformed; refusing ambiguous custody');}
-    let alive=true;try{process.kill(prior.pid,0);}catch(check){if(check.code==='ESRCH')alive=false;}
-    if(alive||!resume)throw new Error('campaign output is owned by another live process');
-    await fsp.rename(lock,lock+'.interrupted-'+crypto.randomBytes(6).toString('hex'));await claim();
-  }
-  return async()=>{const current=JSON.parse(await fsp.readFile(lock,'utf8').catch(()=>'{}'));if(current.token===token)await fsp.unlink(lock);};
+  try{await writeJSON(lock,{schema:'r003b-output-custody/2',pid:process.pid,token,kernelLease:lease.id});}catch(error){await lease.close();throw error;}
+  // PID is informational only. Kernel ownership ends with the actual controller,
+  // so PID reuse or a stale file never authorizes killing or stealing a process.
+  return async()=>{try{const current=JSON.parse(await fsp.readFile(lock,'utf8').catch(()=>'{}'));if(current.token===token)await fsp.unlink(lock);}finally{await lease.close();}};
 }
 async function runCampaign({campaign,cells,runCell,argv=process.argv.slice(2),registrationFiles=[]}){
   const validated=validateCampaign(campaign,cells);cells=validated.cells;
@@ -409,7 +619,6 @@ async function runCampaign({campaign,cells,runCell,argv=process.argv.slice(2),re
   const browser=await playwrightIdentity(options,repo,evidenceKind),ordinary=JSON.parse(await fsp.readFile(path.join(repo,'tests/r0002-ordinary.json'),'utf8'));
   const binding={campaign:{id:campaign.id,version:campaign.version},evidenceKind,scopeReceipt,subjects:{baseline,control:baseline,candidate},harness:harnessBound,playwright:browser,cells,requiredRows:campaign.requiredRows,environment:{platform:process.platform,arch:process.arch,node:process.version,osRelease:os.release(),entry:options.entry,headed:!!options.headed,headedFirefox:!!options['headed-firefox'],captureFps:options['capture-fps']??60},fixture:{prayer:sha256(stable(ordinary)),clock:'Date only; performance, timers and requestAnimationFrame remain native',version:1}};
   const bindingDigest=sha256(stable(binding));let report;
-  if(options.resume){report=JSON.parse(await fsp.readFile(path.join(out,'report.json'),'utf8'));if(report.schema!==SCHEMA||report.reportDigest!==reportDigest(report))throw new Error('resume report integrity mismatch');if(report.bindingDigest!==bindingDigest||stable(report.binding)!==stable(binding))throw new Error('resume binding mismatch: stale subjects, cells, harness, browser or environment');await verifyRetainedArtifacts(report,out);}
   const release=await acquireOutput(out,!!options.resume),archives=[];
   let interrupted=null,active={stop:null,reason:null},campaignTimer;
   const onSignal=signal=>{interrupted=signal;active.reason='INTERRUPTED';if(active.stop)void active.stop('INTERRUPTED');};
@@ -417,10 +626,26 @@ async function runCampaign({campaign,cells,runCell,argv=process.argv.slice(2),re
   const campaignLimit=options['campaign-timeout-ms']??(cells.reduce((n,c)=>n+(options['timeout-ms']??c.timeoutMs),0)+180000);
   const flush=async()=>{const aggregate=aggregateReport({cells,requiredRows:campaign.requiredRows,attempts:report.attempts});Object.assign(report,aggregate,{updatedAt:new Date().toISOString()});report.reportDigest=reportDigest(report);await writeJSON(path.join(out,'report.json'),report);};
   try{
+    // Read after taking exclusive controller ownership: a crashed predecessor may
+    // have flushed a newer report while this process was resolving its inputs.
+    if(options.resume){
+      report=JSON.parse(await fsp.readFile(path.join(out,'report.json'),'utf8'));if(report.schema!==SCHEMA||report.reportDigest!==reportDigest(report))throw new Error('resume report integrity mismatch');if(report.bindingDigest!==bindingDigest||stable(report.binding)!==stable(binding))throw new Error('resume binding mismatch: stale subjects, cells, harness, browser or environment');await verifyRetainedArtifacts(report,out);
+    }
     report??={schema:SCHEMA,campaign:{id:campaign.id,version:campaign.version},evidenceKind,binding,bindingDigest,createdAt:new Date().toISOString(),attempts:[],runs:[],driverNetwork:{externalAllowed:0,blocked:processGuard.state.refused},note:evidenceKind==='synthetic-unit-control'?'Synthetic orchestration controls only; this is not native acceptance evidence.':'PASS is an explicit collector verdict and requires every mapped cell. WebKit is not Safari.'};
-    for(const attempt of report.attempts)if(attempt.status==='RUNNING'){attempt.status='INTERRUPTED';attempt.rows=attemptRows(cells.find(c=>c.id===attempt.cellId),'prior process stopped before recording completion');attempt.verdict='NOT RUN';attempt.endedAt=new Date().toISOString();}
-    report.runs.push({startedAt:new Date(started).toISOString(),mode:options.diagnose?'diagnose':options.cell?'cell':'campaign',cell:options.cell??null,resume:!!options.resume,timeoutMs:options['timeout-ms']??null,campaignTimeoutMs:campaignLimit});await flush();
     campaignTimer=setTimeout(()=>{interrupted='campaign-timeout';active.reason='CAMPAIGN_TIMEOUT';if(active.stop)void active.stop('CAMPAIGN_TIMEOUT');},Math.max(1,campaignLimit-(Date.now()-started)));
+    for(const attempt of report.attempts)if(attempt.observationStream?.state!=='TERMINAL'){
+      safeRelative(attempt.artifactDirectory);const cell=cells.find(c=>c.id===attempt.cellId);
+      if(!cell||attempt.failureCustody?.schema!=='r003b-failure-custody/1'||!/^[a-f0-9]{64}$/.test(attempt.failureCustody.tokenDigest)||!Number.isSafeInteger(attempt.workerDeadline))throw new Error('resume unfinished attempt has no bound observation custody and deadline');
+      process.stdout.write(JSON.stringify({cell:cell.id,recovery:'waiting for the previous observation stream to become terminal'})+'\n');
+      const settled=await settleObservationStream({cell,outputDir:path.join(out,...attempt.artifactDirectory.split('/')),tokenDigest:attempt.failureCustody.tokenDigest,bindingDigest,attemptId:attempt.id},{waitUntil:Math.min(attempt.workerDeadline+5000,started+campaignLimit),cancelled:()=>!!interrupted});
+      const terminal=settled.observationStream.state==='TERMINAL',checkpoint=settled.checkpoint;
+      Object.assign(attempt,incompleteResult(cell,terminal?'prior process stopped before recording completion':settled.observationStream.reason,[...(attempt.failureObservations?.failures||[]),...(attempt.rows||[]),...(checkpoint?.failures||[])],{status:terminal?'INTERRUPTED':'RUNNING',failureObservations:checkpoint,observationStream:settled.observationStream,...(terminal?{endedAt:new Date().toISOString()}:{})}));
+    }
+    report.runs.push({startedAt:new Date(started).toISOString(),mode:options.diagnose?'diagnose':options.cell?'cell':'campaign',cell:options.cell??null,resume:!!options.resume,timeoutMs:options['timeout-ms']??null,campaignTimeoutMs:campaignLimit});await flush();
+    if(report.attempts.some(attempt=>attempt.observationStream?.state!=='TERMINAL')){
+      report.runs.at(-1).endedAt=new Date().toISOString();report.runs.at(-1).stopped=interrupted||'recovery-unverified';await flush();
+      process.stdout.write(JSON.stringify({campaign:campaign.id,verdict:report.verdict,rows:report.rows,report:'report.json',recovery:'prior observation stream remains active or unverified; no retry started'})+'\n');return report;
+    }
     const archivedBaseline=await archiveSubject(repo,baseline);archives.push(archivedBaseline);const archivedCandidate=await archiveSubject(repo,candidate);archives.push(archivedCandidate);
     const subjects={baseline:archivedBaseline,control:archivedBaseline,candidate:archivedCandidate};report.subjectRuntime={baseline:archivedBaseline.identity,control:archivedBaseline.identity,candidate:archivedCandidate.identity};await flush();
     const selected=cells.filter(c=>options.cell?c.id===options.cell:options.diagnose?c.diagnostic:true);
@@ -428,18 +653,25 @@ async function runCampaign({campaign,cells,runCell,argv=process.argv.slice(2),re
       if(interrupted)break;
       const previous=report.cells.find(c=>c.id===cell.id);if(options.resume&&!options.cell&&!options.diagnose&&previous?.verdict==='PASS')continue;
       const index=report.attempts.length+1,id=String(index).padStart(5,'0')+'-'+cell.id,outputDir=path.join(out,'attempts',id);await fsp.mkdir(outputDir,{recursive:true});
-      const attempt={id,cellId:cell.id,status:'RUNNING',startedAt:new Date().toISOString(),rows:attemptRows(cell,'cell started but has not completed'),verdict:'NOT RUN',artifactDirectory:'attempts/'+id};report.attempts.push(attempt);await flush();
-      if(interrupted){attempt.status='INTERRUPTED';attempt.rows=attemptRows(cell,'campaign interrupted before worker launch');await flush();break;}
-      const manifest={schema:'r003b-worker/1',token:crypto.randomBytes(24).toString('hex'),bindingDigest,harness:harnessBound,evidenceKind,cell,options,ordinary,outputDir,resultFile:path.join(outputDir,'worker-result.json'),subjects:Object.fromEntries(Object.entries(subjects).map(([role,s])=>[role,{root:s.root,identity:s.identity}]))};
-      const result=await launchWorker({driver,manifestFile:path.join(outputDir,'worker-input.json'),manifest,timeoutMs:options['timeout-ms']??cell.timeoutMs,interrupt:active});Object.assign(attempt,result,{endedAt:new Date().toISOString()});
+      const token=crypto.randomBytes(24).toString('hex');
+      const timeoutMs=options['timeout-ms']??cell.timeoutMs;
+      const manifest={schema:'r003b-worker/1',token,attemptId:id,workerDeadline:Date.now()+Math.min(timeoutMs,Math.max(1,campaignLimit-(Date.now()-started)))+2000,bindingDigest,harness:harnessBound,evidenceKind,cell,options,ordinary,outputDir,resultFile:path.join(outputDir,'worker-result.json'),subjects:Object.fromEntries(Object.entries(subjects).map(([role,s])=>[role,{root:s.root,identity:s.identity}]))};
+      const attempt={id,cellId:cell.id,status:'RUNNING',startedAt:new Date().toISOString(),rows:attemptRows(cell,'cell started but has not completed'),verdict:'NOT RUN',artifactDirectory:'attempts/'+id,failureCustody:{schema:'r003b-failure-custody/1',tokenDigest:sha256(token)},workerDeadline:manifest.workerDeadline,observationStream:{state:'OPEN'}};report.attempts.push(attempt);await flush();
+      if(interrupted){const settled=await settleObservationStream(manifest);Object.assign(attempt,incompleteResult(cell,'campaign interrupted before worker launch',settled.checkpoint?.failures||[],{status:'INTERRUPTED',observationStream:settled.observationStream,failureObservations:settled.checkpoint,endedAt:new Date().toISOString()}));await flush();break;}
+      const result=await launchWorker({driver,manifestFile:path.join(outputDir,'worker-input.json'),manifest,timeoutMs,interrupt:active});Object.assign(attempt,result,{endedAt:new Date().toISOString()});
+      // Commit recovered observations to the report before removing recovery files.
+      // A parent crash between these steps leaves either the checkpoint or final rows.
+      await flush();
       // Runtime paths and the random worker token are process custody, not portable evidence.
-      await fsp.unlink(path.join(outputDir,'worker-input.json')).catch(()=>{});await fsp.unlink(path.join(outputDir,'worker-result.json')).catch(()=>{});
-      await flush();process.stdout.write(JSON.stringify({cell:cell.id,verdict:attempt.verdict,status:attempt.status})+'\n');
-      if(!options.diagnose&&!options['keep-going']&&['FAIL','NOT RUN'].includes(attempt.verdict))break;
+      if(attempt.observationStream.state==='TERMINAL'){
+        await fsp.unlink(path.join(outputDir,'worker-input.json')).catch(()=>{});await fsp.unlink(path.join(outputDir,'worker-result.json')).catch(()=>{});await fsp.unlink(path.join(outputDir,OBSERVATION_FILE)).catch(()=>{});
+      }else{interrupted='worker-quiescence-unverified';report.runtimeCleanup={state:'retained',reason:'runtime archives remain owned by an unverified observation worker'};}
+      process.stdout.write(JSON.stringify({cell:cell.id,verdict:attempt.verdict,status:attempt.status})+'\n');
+      if(interrupted||!options.diagnose&&!options['keep-going']&&['FAIL','NOT RUN'].includes(attempt.verdict))break;
     }
     report.runs.at(-1).endedAt=new Date().toISOString();report.runs.at(-1).stopped=interrupted||null;await flush();
     process.stdout.write(JSON.stringify({campaign:campaign.id,verdict:report.verdict,rows:report.rows,report:'report.json'})+'\n');return report;
-  }finally{clearTimeout(campaignTimer);process.removeListener('SIGINT',onSignal);process.removeListener('SIGTERM',onSignal);if(active.stop)await active.stop('INTERRUPTED');for(const archive of archives)await archive.close();await release();}
+  }finally{clearTimeout(campaignTimer);process.removeListener('SIGINT',onSignal);process.removeListener('SIGTERM',onSignal);if(active.stop)await active.stop('INTERRUPTED');if(!report?.attempts.some(attempt=>attempt.observationStream?.state!=='TERMINAL'))for(const archive of archives)await archive.close();await release();}
 }
 module.exports.runCampaign=runCampaign;
 module.exports.reportDigest=reportDigest;

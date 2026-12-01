@@ -3,8 +3,13 @@
 Refs #125. Status: offline preparation; no owner acceptance, native observation,
 merge, delivery or closure is inferred. Current main and the independent parent
 of both prepared branches is `7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3`.
-The body was reread without comment history and is unchanged from the adopted
-audit snapshot (SHA-256 `72146469cbb2187cb82ca7dd7b14f637cc143c3263cec0140ce570a097260178`).
+The body was reread without comment history. Its raw GitHub-body SHA-256 is
+`a3c2f4c801476490f7007348a4052ecb791590d504649e3d1f1604fceeacd226`.
+The adopted local snapshot adds one terminal LF and has SHA-256
+`72146469cbb2187cb82ca7dd7b14f637cc143c3263cec0140ce570a097260178`;
+all body content is unchanged. The current open-pull-request inventory contains
+30 entries, none referencing R003B or issue 125. The two unpublished branches in
+this delivery are current work; the public 3851194a donor is historical research.
 
 ## Controlling changes and facts
 
@@ -74,6 +79,9 @@ visual acceptance, main delivery and issued closure records remain distinct stat
   their actual INCONCLUSIVE disposition and owner reconciliation where required.
 - Hosted qualification after the owner's agent publishes the bundles. The existing
   workflow is preserved; it cannot qualify an unpublished branch here.
+- Complete local qualification in a stable execution allocation. The last baseline
+  population was interrupted after 84 of 88 commands; serial native suites were
+  killed during shared-host OOM churn. Focused PASS results do not replace it.
 - Separate approved merges, later-slice rerun of its own rows and both S1-07/S2-08,
   successful Pages builds and exact identical served-byte readbacks.
 - Actual per-slice and whole-order certificates, matching shipped-state registry
@@ -88,11 +96,35 @@ The owner-accepted Moon material section and all Moon scientific source remain
 unchanged; its byte comparison is included in the offline receipt. S1 changes
 no authored native body. No generated file is hand-edited.
 
+## Contradictions and their disposition
+
+| Finding | Classification | Current treatment |
+|---|---|---|
+| The timing-only derivation omits the parent's rounded percentage-position error; literal zero-error snaps and a universal 0.7 px healthy bound conflict with the source arithmetic. | Owner clarification/amendment required | D-MEASURE separates the quantities; candidate absolute bounds are unchanged. No proposal becomes governing wording by implementation. |
+| The detailed Moon has a separate canvas and the dashed horizon is a DOM overlay; applying the sky-canvas shift to both is not established. | Owner measurement/reference decision required if the literal field is contradicted | Keep the literal filed Moon expectation and actual-canvas horizon gap visible. A DOM reference is not relabelled as a measured canvas feature. |
+| Reduced-motion registration cannot coexist with the existing body glide and anchor jump. | Owner selection required | Option (i) is prepared as authorized; final D-S2-RM remains open. |
+| Required INCONCLUSIVE rows cannot simultaneously count as all-PASS adoption. | Owner bounded disposition/amendment required | D-LIMIT names the exercising-environment, explicit bounded decision and non-adoption routes. |
+| Earlier instruments could discard a known FAIL after a later error or refuse valid opaque presenter input/equivalent CSS syntax. | Instrument defects | Retained RED controls drive source-grounded numerical admission and observation/recovery redesigns; final independent assessment remains separate. No criterion is waived. |
+| The first unpublished S1 commit omitted the required co-author trailer. | Local commit-policy defect, corrected | Its message and descendant parent hashes are corrected without changing any tree. The exact old review ancestry is retained under a separate audit ref and included in the bundle; it is not current work. |
+
 ## Abnormality record
 
 The first two baseline attempts were interrupted during environmental resource
 containment and are NOT RUN, not qualification. A transient full workspace caused
 an ENOSPC write; two builder attempts were killed before completed receipts.
-Both slices subsequently completed two isolated builds with zero second-run writes. The first actionable countermeasure is to serialize heavy work and
-observe available memory/disk before starting. Partial logs remain in the delivery
-record. These facts are not product failures, and do not authorize a test waiver.
+Both slices subsequently completed two isolated builds with zero second-run writes.
+Serialization and a measured heap-containment trial did not establish a viable
+full-suite allocation: the unchanged native-engine file still received SIGKILL,
+and the host OOM counter continued rising after the child exited. Heavy runs are
+held until a stable allocation is available; another blind retry is not a remedy.
+Missing committed sparse-checkout fixtures were restored exactly and the Node
+startup loopback-proxy interaction was diagnosed separately. Partial logs and the
+unclassified original mutation-run result remain in the delivery record. These
+facts do not qualify the product or authorize a test waiver.
+
+Independent review also exposed instrument admission defects: missing stellar
+opacity proof, wrong feature-owner/precision assumptions, missing row dependencies,
+cross-time comparison admission, lost required failures, per-optic visibility and
+opacity gaps, and incomplete S2 stimulus/performance evidence. Repairs are tools
+and tests, with failing-before controls. Their final exact assessment and receipts
+belong to the delivery package; this document does not self-issue qualification.

@@ -41,9 +41,125 @@ test('registration acquisition archives measured positional calibrations without
   const png=A.encodePng({width:80,height:80,data}),url='data:image/png;base64,'+png.toString('base64');
   const state={stage:'preview',publication:'calibration-boundary',clock:12,nativeNow:20,dpr:1,hashes:{preview:'stable'},urls:{preview:url,refined:url,cloud:url},layers:{preview:{hostRect:[0,0,80,80],backing:[80,80]}},features:{body:{x:20.25,y:25.75,opacity:1},halo:{x:20.25,y:25.75,opacity:1}}};
   const subject={identity:{commit:'a'.repeat(40),tree:'b'.repeat(40),runtimeDigest:'c'.repeat(64)},role:'baseline',browser:{version:()=> 'boundary-only'},host:{kind:'boundary-test'},page:{screenshot:async()=>png,viewportSize:()=>({width:80,height:80})},frame:{frameElement:async()=>({boundingBox:async()=>({x:0,y:0})}),evaluate:async()=>structuredClone(state)}};
-  const record=await need('collectS1Registration')({subject,outputDir:root,stem:'registration',meta:{role:'baseline',engine:'chromium',scene:'owner',weather:'clear',cell:'calibration'},requiredFeatures:['sun'],moonFrameCount:0,stage:'preview'});
+  let observedBeforePersistence=false;
+  const record=await need('collectS1Registration')({subject,outputDir:root,stem:'registration',meta:{role:'baseline',engine:'chromium',scene:'owner',weather:'clear',cell:'calibration'},requiredFeatures:['sun'],moonFrameCount:0,stage:'preview',onRegistration:r=>{
+    const cal=r.features.sun?.calibration;if(!cal)return;const first=cal.cases[0];assert.equal(fs.existsSync(path.join(root,first.artifact.path)),false);
+    assert.equal(A.decodePng(require('../tools/qa/r003b_s1_compare.cjs').readCaptureArtifact(root,cal,first.artifact)).width,80);observedBeforePersistence=true;
+  }});assert.equal(observedBeforePersistence,true);
   const cal=record.features.sun.calibration;assert.ok(cal?.valid,'missing measured position calibration');assert.equal(cal.cases.length,16);
   for(const c of cal.cases){const pixels=A.decodePng(A.verifyArtifact(root,c.artifact));assert.equal(pixels.width,80);assert.ok(Number.isFinite(c.observed.x)&&Number.isFinite(c.observed.y));assert.equal(c.image,undefined);}
   assert.equal(new Set(cal.cases.map(c=>c.truth.x)).size,4);assert.equal(new Set(cal.cases.map(c=>c.truth.y)).size,4);
   assert.equal(JSON.parse(fs.readFileSync(path.join(root,'registration.json'),'utf8')).features.sun.calibration.cases[0].image,undefined);
+});
+test('Moon contribution acquisition exercises the presenter, archives every raw arm, and restores its accepted surface',t=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'s1-moon-pairs-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  const width=40,height=40,count=width*height,original={size:40,extent:1,identity:'boundary-surface',coverage:new Float32Array(count).fill(1),linear:new Float32Array(count*3).fill(.2)};let adopted=original,compositions=0,pixels=new Uint8Array(count*4);
+  const canvas={width,height,parentElement:null,getContext:()=>({}),getBoundingClientRect:()=>({left:0,top:0,width,height}),toDataURL:()=> 'data:image/png;base64,'+A.encodePng({width,height,data:pixels}).toString('base64')};
+  const disc={getScreenCTM:()=>({a:1,b:0,c:0,d:1,e:20,f:20}),getAttribute:()=> '12'},instance={};
+  const observer={instance,surface:original,frame:{utcMs:123,native:{identity:'boundary-frame'},raster:{width,height,effectiveExposure:1,stellarLinear:new Float64Array(count*3).fill(.2),skyBackgroundLinear:new Float64Array(count*3).fill(.01)}},encode:linear=>{const out=new Uint8ClampedArray(count*4);for(let p=0;p<count;p++){for(let k=0;k<3;k++)out[4*p+k]=Math.round(20+200*linear[3*p+k]);out[4*p+3]=255;}return out;},originalAdopt:s=>{adopted=s;},originalCompose:(f,encode)=>{compositions++;const linear=Float64Array.from(f.raster.stellarLinear,(v,i)=>.01+v*(1-adopted.coverage[Math.floor(i/3)])+adopted.linear[i]);pixels=new Uint8Array(encode(linear,1));}};
+  let now=0;const context={window:{__r003bMoonObserver:observer,SalahMoonDetail:instance},document:{querySelector:s=>s==='.moon-detail-canvas'?canvas:s==='.moon-mask-disc'?disc:null},performance:{now:()=>now+=1},getComputedStyle:()=>({opacity:'1',mixBlendMode:'normal',visibility:'visible',display:'block'}),btoa:s=>Buffer.from(s,'binary').toString('base64')};
+  const probe=vm.runInNewContext('('+need('probeMoonContribution').toString()+')()',context);assert.equal(probe.available,true);assert.equal(compositions,7);assert.equal(adopted,original);assert.equal(probe.input.restored,true);
+  const archived=need('archiveMoonProbe')(root,'pair',probe);assert.equal(Object.keys(archived.record.variants).length,7);
+  for(const value of Object.values(archived.record.variants)){A.verifyArtifact(root,value.image);assert.equal(A.verifyArtifact(root,value.linear).length,count*3*8);}
+  assert.equal(A.moonContribution([archived.frames],{moon:probe.geometry,minimumFrames:1}).verdict,'PASS');
+});
+
+// The actual protected presenter, cloud transfer and exact native encoder run
+// here with bounded DOM/canvas doubles. This is an offline instrument control.
+const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
+const esm=s=>s.replace(/^import .*;\s*$/gm,'').replace(/^export /gm,'');
+const finite=read('real-sky/core/src/astronomy.mjs').split('\n').find(s=>s.startsWith('export function finite(')).slice(7);
+const srgb=read('real-sky/core/src/photometry.mjs').split('\n').find(s=>s.startsWith('export function linearToSrgb(')).slice(7);
+const enc=esm(read('real-sky/native-encoding.mjs'));
+const display=esm(read('real-sky/native-host.mjs').slice(read('real-sky/native-host.mjs').indexOf('let nativeDisplayEncodeCache=null;')).split('/** R0035:')[0]);
+const clouds=esm(read('real-sky/native-cloud-transfer.mjs'));
+function actualMoonPresenter({translation=0,leak=false,alterPresentedPixel=false}={}){
+  let now=0,moonCanvas=null;
+  const card={parentElement:null,style:{},offsetWidth:325,offsetHeight:530,clientLeft:0,clientTop:0,classList:{contains:n=>['moon-ready','real-sky-composed'].includes(n)},getBoundingClientRect:()=>({left:0,top:0,width:325,height:530}),querySelector:s=>s==='.sky'?behind:null,prepend:c=>{c.parentElement=card;c.isConnected=true;}};
+  const behind={after:c=>{c.previousSibling=behind;c.parentElement=card;c.isConnected=true;}};
+  function makeCanvas(){const c={width:300,height:150,style:{},parentElement:null,pixels:null,setAttribute:()=>{},getBoundingClientRect(){return{left:parseFloat(this.style.left)||0,top:parseFloat(this.style.top)||0,width:parseFloat(this.style.width)||this.width,height:parseFloat(this.style.height)||this.height};},toDataURL(){return'data:image/png;base64,'+A.encodePng({width:this.width,height:this.height,data:this.pixels??new Uint8ClampedArray(this.width*this.height*4)}).toString('base64');},remove:()=>{}};const ctx={resetTransform:()=>{},clearRect:()=>{},getImageData:()=>({data:c.pixels??new Uint8ClampedArray(c.width*c.height*4)}),putImageData:im=>{c.pixels=new Uint8ClampedArray(im.data);}};c.getContext=()=>ctx;return c;}
+  const matrix=()=>({a:.62,b:0,c:0,d:.62,e:250+translation,f:64+translation});
+  const photo={getScreenCTM:matrix,getAttribute:n=>({x:'-48',y:'-48',width:'96',height:'96'})[n]};
+  const disc={classList:{contains:n=>n==='mask-on'},getScreenCTM:matrix,getAttribute:()=> '46.08'};
+  const sky={getBoundingClientRect:()=>({left:0,top:0,width:325,height:530})};
+  const document={documentElement:{dataset:{}},createElement:()=>{const c=makeCanvas();moonCanvas??=c;return c;},querySelector:s=>({'.c':card,'.mphoto':photo,'.moon':{},'.mfeatures':{},'.moon-mask-disc':disc,'.real-sky-canvas':sky,'.real-sky-preview':sky,'.moon-detail-canvas':moonCanvas})[s]??null,getElementById:()=>null};
+  const surface={size:64,extent:1.1,identity:'bounded-opaque-surface',coverage:new Float32Array(64*64).fill(1),linear:new Float32Array(64*64*3).fill(.2)};
+  const frame={utcMs:123,native:{identity:'bounded-frame'},raster:{width:325,height:530,effectiveExposure:12,stellarLinear:new Float64Array(325*530*3).fill(.005),skyBackgroundLinear:new Float64Array(325*530*3).fill(.001)}};
+  const window={SalahMoonRuntime:{surface:()=>surface,presentationUp:1}};window.top=window;
+  const context=vm.createContext({window,document,performance:{now:()=>++now},devicePixelRatio:1,getComputedStyle:e=>({opacity:'1',mixBlendMode:'normal',visibility:e.style?.visibility??'visible',display:'block'}),requestAnimationFrame:()=>1,btoa:s=>Buffer.from(s,'binary').toString('base64'),ImageData:class{constructor(data,width,height){Object.assign(this,{data,width,height});}},Uint8ClampedArray,Uint8Array,Float64Array,Float32Array,Uint16Array,surface,frame});
+  let detail=read('moon/src/moon-detail.mjs');
+  if(leak){assert.ok(detail.includes('direct[k]*(1-a)'));detail=detail.replace('direct[k]*(1-a)','direct[k]*(1-a*.9)');}
+  vm.runInContext([finite,srgb,enc,display,clouds,detail].join('\n'),context);
+  vm.runInContext('('+K.initObservation.toString()+')({holdMs:0});window.SalahMoonDetail=startMoonDetail();window.SalahMoonDetail.adopt(surface);window.SalahMoonDetail.compose(frame,encodeNativeDisplay);',context);
+  const before=moonCanvas.toDataURL();
+  if(alterPresentedPixel){const p=(Math.floor(moonCanvas.height/2)*moonCanvas.width+Math.floor(moonCanvas.width/2))*4;moonCanvas.pixels[p]+=7;}
+  const actuallyPresented=moonCanvas.toDataURL();
+  const probe=vm.runInContext('('+K.probeMoonContribution.toString()+')()',context);
+  assert.equal(probe.available,true,probe.reason);
+  const pair={nativeNow:probe.nativeNow,source:probe.source,input:probe.input,numerical:probe.numerical,moon:probe.geometry,linear:{}};
+  for(const [name,v]of Object.entries(probe.variants)){pair[name]=A.decodePng(Buffer.from(v.png.split(',')[1],'base64'));pair.linear[name]=new Float64Array(Uint8Array.from(Buffer.from(v.linearBase64,'base64')).buffer);}
+  const measurement=A.moonContribution([pair],{moon:probe.geometry,minimumFrames:1});
+  return{pair,probe,translation,leak,alterPresentedPixel,available:probe.available,arms:Object.keys(probe.variants),restored:probe.input.restored,restoresComputedOriginal:moonCanvas.toDataURL()===before,normalMatchesOn:actuallyPresented===probe.variants.on.png,verdict:measurement.verdict,frame:measurement.frames[0]};
+}
+test('actual opaque presenter admits certified binary64 area roundoff at integral and fractional placement',t=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'s1-roundoff-custody-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  for(const translation of [0,.25]){
+    const r=actualMoonPresenter({translation});
+    assert.equal(r.verdict,'PASS',JSON.stringify(r.frame));
+    assert.equal(r.frame.maxStellarCode,0);assert.equal(r.frame.noisyPixels,0);
+    assert.equal(r.frame.opacityResponseMissing,0);assert.ok(r.frame.maxChallengeLinear>0);
+    assert.ok(r.frame.roundoffAdmittedPixels>0);assert.equal(r.normalMatchesOn,true);
+    assert.equal(r.restored,true);assert.equal(r.restoresComputedOriginal,true);
+    const archived=K.archiveMoonProbe(root,'translation-'+translation,r.probe),coverage=A.decodePng(A.verifyArtifact(root,archived.record.numerical.coverage));
+    assert.equal(coverage.data.length,64*64*4);assert.equal(archived.record.numerical.coverageBase64,undefined);
+    const restored={...r.pair,numerical:{...archived.record.numerical,coverageBase64:Buffer.from(coverage.data).toString('base64')}};
+    assert.equal(A.moonContribution([restored],{moon:r.pair.moon,minimumFrames:1}).verdict,'PASS');
+  }
+});
+test('actual presenter numerical admission retains a real leak and unresolved subcode or missing provenance',()=>{
+  const leak=actualMoonPresenter({leak:true});assert.equal(leak.verdict,'FAIL');assert.ok(leak.frame.maxStellarCode>0);
+  const healthy=actualMoonPresenter({translation:.25}),pair=healthy.pair;
+  const absent={...pair,numerical:null};assert.equal(A.moonContribution([absent],{moon:pair.moon,minimumFrames:1}).verdict,'INCONCLUSIVE');
+  const altered={...pair,linear:{...pair.linear}};
+  const p=(Math.floor(pair.moon.cy)*pair.on.width+Math.floor(pair.moon.cx))*3;
+  for(const arm of ['on','repeat','restore']){altered.linear[arm]=new Float64Array(pair.linear[arm]);altered.linear[arm][p]+=1e-10;}
+  assert.equal(A.moonContribution([altered],{moon:pair.moon,minimumFrames:1}).verdict,'INCONCLUSIVE');
+});
+
+test('raw capture adjudication and its FAIL checkpoint precede the first artifact write',async t=>{
+  const p=subject(t),C=require('../tools/qa/r003b_s1_compare.cjs'),rows=[],events=[],write=fs.writeFileSync;
+  t.after(()=>{fs.writeFileSync=write;});
+  fs.writeFileSync=function(name,...args){if(String(name).endsWith('before-write-host.png')){events.push('write');throw Error('controlled raw archive failed');}return write.call(this,name,...args);};
+  const boundary=need('observationBoundary')({recordRows:value=>{events.push('checkpoint');rows.push(...value);},requiredRows:['S1-03']});
+  await assert.rejects(()=>K.captureRecord({subject:p.subject,outputDir:p.root,stem:'before-write',meta:{role:'baseline',engine:'chromium',scene:'owner',weather:'clear',cell:'one'},stage:'preview',onCapture:r=>{
+    assert.equal(fs.existsSync(path.join(p.root,r.artifacts.host.path)),false);
+    assert.equal(C.loadImage(p.root,r).width,8);assert.ok(C.readCaptureArtifact(p.root,r,r.binding).length);
+    boundary.fail('S1-03','controlled acquired pixel failure');
+  }}),/controlled raw archive/);
+  assert.deepEqual(events,['checkpoint','write']);assert.equal(rows[0].verdict,'FAIL');
+});
+test('observation boundary is synchronous, FAIL-only, and preserves prerequisites through incomplete work',()=>{
+  const rows=[],o=need('observationBoundary')({recordRows:value=>rows.push(...value),requiredRows:['S1-03','S1-12'],dependencies:{'S1-12':['S1-03']}});
+  o.record([{id:'S1-03',verdict:'PASS',reason:'provisional'}]);assert.equal(rows.length,0);
+  o.fail('S1-03','observed border failure');assert.deepEqual(rows.map(r=>r.id),['S1-03','S1-12']);
+  assert.equal(o.complete([{id:'S1-03',verdict:'PASS'},{id:'S1-12',verdict:'INCONCLUSIVE'}]).every(r=>r.verdict==='FAIL'),true);
+  assert.throws(()=>o.observe(()=>Promise.resolve([])),/synchronous/);
+});
+test('actual registration caller checkpoints acquired Moon leakage before raw arm archive fails',async t=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'s1-moon-archive-boundary-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  const width=40,height=40,make=value=>{const data=new Uint8Array(width*height*4);for(let p=0;p<width*height;p++)data.set([value,value,value,255],p*4);return{width,height,data};},normal=make(20),on=make(20);on.data.set([27,27,27,255],(20*width+20)*4);
+  const png=A.encodePng(normal),url='data:image/png;base64,'+png.toString('base64'),variants={};
+  for(const [name,im]of Object.entries({on,repeat:on,off:normal,challenge:normal,transparentOff:normal,transparentChallenge:make(40),restore:on})){
+    const linear=Float64Array.from({length:width*height*3},(_,j)=>im.data[Math.floor(j/3)*4+j%3]/255);
+    variants[name]={png:'data:image/png;base64,'+A.encodePng(im).toString('base64'),linearBase64:Buffer.from(linear.buffer).toString('base64'),width,height};
+  }
+  const probe={available:true,source:'actual-moon-presenter',nativeNow:20,owner:'refined',sourceIdentity:'paired-frame',sourceUtcMs:123,geometry:{cx:20,cy:20,r:12},input:{stellarSeparated:true,coverageMutant:true,challengeApplied:true,restored:true,compositeOpaque:true},variants};
+  const state={stage:'refined',publication:'paired-frame',clock:123,renderedClock:123,nativeNow:20,dpr:1,hashes:{preview:'stable',refined:'stable'},urls:{preview:url,refined:url,cloud:url},layers:{refined:{hostRect:[0,0,40,40],backing:[40,40]},moon:{visibility:'visible'}},features:{moon:{active:true,cx:20,cy:20,r:12}},refined:{displayed:{identity:'paired-frame',utcMs:123}}};
+  let frame=0;const testSubject={identity:{commit:'a'.repeat(40),tree:'b'.repeat(40),runtimeDigest:'c'.repeat(64)},role:'baseline',browser:{version:()=> 'boundary-only'},host:{kind:'boundary-test'},page:{screenshot:async()=>png,viewportSize:()=>({width,height})},frame:{frameElement:async()=>({boundingBox:async()=>({x:0,y:0})}),evaluate:async fn=>{if(fn===K.probeMoonContribution)return structuredClone(probe);if(fn.toString().includes('requestAnimationFrame')){if(frame++)throw Error('controlled later Moon frame failed');return;}return structuredClone(state);}},close:async()=>{}};
+  const rows=[],events=[],write=fs.writeFileSync;t.after(()=>{fs.writeFileSync=write;});
+  fs.writeFileSync=function(name,...args){if(String(name).endsWith('-opacity-000-on.png')){events.push('moon-archive');throw Error('controlled Moon arm archive failed');}return write.call(this,name,...args);};
+  const driver=require('../tools/qa/r003b_s1_campaign.cjs'),cell=driver.cells.find(c=>c.kind==='registration'&&c.moonPhase==='crescent');
+  await assert.rejects(()=>driver.runCell({cell,outputDir:root,openSubject:async()=>testSubject,recordRows:value=>{events.push('checkpoint');rows.push(...value);},writeJSON:async()=>{}}),/controlled later Moon frame/);
+  assert.equal(rows[0].id,'S1-07');assert.equal(rows[0].verdict,'FAIL');assert.ok(events.indexOf('checkpoint')<events.indexOf('moon-archive'),JSON.stringify(events));
+  assert.ok(fs.existsSync(path.join(root,'baseline-registration-opacity-000-failure.json')));
 });

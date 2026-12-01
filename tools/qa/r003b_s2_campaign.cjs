@@ -33,9 +33,11 @@ function overrides(cell,extra={}){
 }
 function row(id,result,evidence){return {id,verdict:result.verdict,reason:result.reason,evidence,...(result.metrics?{metrics:result.metrics}:{})};}
 function combineResults(items){const order=['FAIL','NOT RUN','INCONCLUSIVE','OWNER','PASS'];return {verdict:order.find(x=>items.some(i=>i.verdict===x))??'NOT RUN',reason:items.map(i=>i.reason??i.verdict).join('; ')};}
-function checkpoint(ctx,id,result,evidence=[]){if(result?.verdict==='FAIL')ctx.recordRows([row(id,result,evidence)]);return result;}
+const publications=new WeakMap();
+function publicationFor(ctx){let publication=publications.get(ctx);if(!publication){publication=n.createMeasurementPublication({adjudicate:value=>value,sink:result=>result.verdict==='FAIL'?ctx.recordRows([result]):undefined});publications.set(ctx,publication);}return publication;}
+function checkpoint(ctx,id,result,evidence=[]){const delivered=publicationFor(ctx).publish(row(id,result,evidence));return {...result,verdict:delivered.verdict,reason:delivered.reason};}
 function controlResult(result,name){return {verdict:result.verdict==='FAIL'?'PASS':result.verdict==='PASS'?'FAIL':result.verdict,reason:result.verdict==='FAIL'?name+' behavioural defect rejected':result.verdict==='PASS'?name+' behavioural defect escaped its discriminator':name+' discriminator lacks admitted evidence: '+result.reason};}
-async function traceSubject(ctx,role,opts,collect,name,observe=()=>{}){const s=await ctx.openSubject(role,opts);try{const trace=await collect(s);observe(trace);await ctx.writeJSON(name,trace);return trace;}finally{await s.close();}}
+async function traceSubject(ctx,role,opts,collect,name,observe){if(typeof observe!=='function')throw new Error('trace qualification requires a synchronous measurement sink');const s=await ctx.openSubject(role,opts);let last;const publish=value=>{if(last===value)return;last=value;n.deliverMeasurement(observe,value);};try{const trace=await collect(s,publish);publish(trace);await ctx.writeJSON(name,trace);return trace;}finally{await s.close();}}
 function tracePlot(traces){
  const colors=['#3b82f6','#ef4444','#a855f7','#16a34a'];let paths='',labels='';const width=900,height=360,maxT=Math.max(...traces.flatMap(t=>t.trace.frames.map(f=>f.elapsedMs))),maxY=Math.max(1,...traces.flatMap(t=>t.trace.frames.flatMap(f=>Object.values(f.optics).map(o=>Math.hypot(o.x-f.body.x,o.y-f.body.y)))));
  traces.forEach((t,j)=>{const points=t.trace.frames.map(f=>{const error=Math.max(...Object.values(f.optics).filter(o=>o.displayed).map(o=>Math.hypot(o.x-f.body.x,o.y-f.body.y)),0);return (60+f.elapsedMs/maxT*800).toFixed(2)+','+(300-error/maxY*250).toFixed(2);}).join(' ');paths+='<polyline fill="none" stroke="'+colors[j%4]+'" points="'+points+'"/>';labels+='<text x="'+(65+j*210)+'" y="25" fill="'+colors[j%4]+'">'+t.label+'</text>';});
@@ -48,15 +50,15 @@ async function syntheticCell(ctx){
   if(role==='control')repeat=checkpoint(ctx,'S2-05',q.compareBodyTraces(traces.baseline,value),['baseline-trace.json',file]);
   if(role==='candidate'){healthy=checkpoint(ctx,regId,q.assessRegistration(value),[file]);body=checkpoint(ctx,'S2-05',q.compareBodyTraces(traces.baseline,value),['baseline-trace.json',file]);if(retarget)retargetResult=checkpoint(ctx,regId,n.assessRetarget(value),[file]);}
  };
- for(const role of ['baseline','control','candidate']){const file=role+'-trace.json';await traceSubject(ctx,role,overrides(cell),s=>n.sampleSynthetic(s,{jump:cell.jump??20,retarget}),file,value=>observe(role,value,file));evidence.push(file);}
+ for(const role of ['baseline','control','candidate']){const file=role+'-trace.json';await traceSubject(ctx,role,overrides(cell),(s,onTrace)=>n.sampleSynthetic(s,{jump:cell.jump??20,retarget,onTrace}),file,value=>observe(role,value,file));evidence.push(file);}
  const mutants=[],names=cell.jump===20&&!retarget?(cell.mode==='normal'?['old-timing','wrong-easing','percentage','body-timing']:['reduced-scope']):[];
- for(const mutant of names){const file='mutant-'+mutant+'.json';await traceSubject(ctx,'candidate',overrides(cell),s=>n.sampleSynthetic(s,{mutant}),file,value=>{
+ for(const mutant of names){const file='mutant-'+mutant+'.json';await traceSubject(ctx,'candidate',overrides(cell),(s,onTrace)=>n.sampleSynthetic(s,{mutant,onTrace}),file,value=>{
   const detected=mutant==='body-timing'?q.compareBodyTraces(traces.baseline,value):q.assessRegistration(value),control=controlResult(detected,mutant);
   mutants.push({mutant,result:detected,control,rejected:detected.verdict==='FAIL'});checkpoint(ctx,regId,control,[file]);if(mutant==='body-timing')checkpoint(ctx,'S2-05',control,[file]);
  });evidence.push(file);}
  const controls=mutants.length?combineResults(mutants.map(m=>m.control)):{verdict:'PASS',reason:'no additional mutant scheduled in this cell'};
  let reversal=null,reversalBody=null;
- if(retarget){const reverse={};for(const role of ['baseline','candidate']){const file=role+'-reverse.json';await traceSubject(ctx,role,overrides(cell),s=>n.sampleSynthetic(s,{retarget:'reverse'}),file,value=>{reverse[role]=value;if(role==='candidate'){reversal=checkpoint(ctx,regId,n.assessRetarget(value),[file]);reversalBody=checkpoint(ctx,'S2-05',q.compareBodyTraces(reverse.baseline,value),['baseline-reverse.json',file]);}});evidence.push(file);}}
+ if(retarget){const reverse={};for(const role of ['baseline','candidate']){const file=role+'-reverse.json';await traceSubject(ctx,role,overrides(cell),(s,onTrace)=>n.sampleSynthetic(s,{retarget:'reverse',onTrace}),file,value=>{reverse[role]=value;if(role==='candidate'){reversal=checkpoint(ctx,regId,n.assessRetarget(value),[file]);reversalBody=checkpoint(ctx,'S2-05',q.compareBodyTraces(reverse.baseline,value),['baseline-reverse.json',file]);}});evidence.push(file);}}
  const reg=combineResults([healthy,controls,...(retarget?[retargetResult,reversal]:[])]),bodyResult=combineResults([body,repeat,...mutants.filter(m=>m.mutant==='body-timing').map(m=>m.control),...(reversalBody?[reversalBody]:[])]);
  checkpoint(ctx,regId,reg,evidence);checkpoint(ctx,'S2-05',bodyResult,evidence);
  fs.writeFileSync(path.join(ctx.outputDir,'registration.svg'),tracePlot([{label:'baseline',trace:traces.baseline},{label:'candidate',trace:traces.candidate}]));evidence.push('registration.svg');
@@ -70,14 +72,14 @@ async function naturalCell(ctx){
   if(role==='candidate'){registration=q.assessRegistration(value);checkpoint(ctx,regId,registration,[file]);checkpoint(ctx,'S2-02',registration,[file]);body=checkpoint(ctx,'S2-05',q.compareBodyTraces(traces.baseline,value,{alignment:'target-adoption'}),['baseline-return.json',file]);}
   if(value.aureole)checkpoint(ctx,'S2-11',value.aureole.result,[file]);
  };
- for(const role of ['baseline','candidate']){const file=role+'-return.json';await traceSubject(ctx,role,opts,async s=>{
-  const value=await n.sampleNatural(s,{captureAureole:true,onTrace:trace=>observe(role,trace,file)});observe(role,value,file);
+ for(const role of ['baseline','candidate']){const file=role+'-return.json';await traceSubject(ctx,role,opts,async(s,onTrace)=>{
+  const value=await n.sampleNatural(s,{captureAureole:true,onTrace,onAureoleObservation:result=>checkpoint(ctx,'S2-11',result,[file])});
   const png=require('./r003b_s1_analysis.cjs'),crypto=require('node:crypto');
   for(const [i,sample]of value.aureole.samples.entries()){if(!sample.pixels)continue;const image={...sample.pixels,data:Uint8Array.from(sample.pixels.data)},bytes=png.encodePng(image),name=role+'-compose-'+String(i).padStart(2,'0')+'.png';fs.writeFileSync(path.join(ctx.outputDir,name),bytes,{flag:'wx'});sample.pixelEvidence={file:name,sha256:crypto.createHash('sha256').update(bytes).digest('hex'),rgbaSha256:crypto.createHash('sha256').update(image.data).digest('hex')};delete sample.pixels;evidence.push(name);}
   return value;
  },file,value=>observe(role,value,file));evidence.push(file);}
  for(const role of ['baseline','candidate']){const file=role+'-frozen-control.json',observeFrozen=value=>{frozen[role]=value;frozenResults[role]=q.assessFrozenControl(value,{candidate:role==='candidate'});checkpoint(ctx,'S2-02',frozenResults[role],[file]);checkpoint(ctx,'S2-05',frozenResults[role],[file]);};
-  await traceSubject(ctx,role,{...opts,hash:opts.hash+'&simTime=06:40'},s=>n.sampleNatural(s,{frozen:true,onTrace:observeFrozen}),file,observeFrozen);evidence.push(file);
+  await traceSubject(ctx,role,{...opts,hash:opts.hash+'&simTime=06:40'},(s,onTrace)=>n.sampleNatural(s,{frozen:true,onTrace}),file,observeFrozen);evidence.push(file);
  }
  const stimulus=combineResults([...Object.values(stimuli),...Object.values(frozenResults)]),reason=combineResults([stimulus,registration]),aureole=combineResults([traces.baseline.aureole.result,traces.candidate.aureole.result]),bodyResult=combineResults([stimulus,body]);
  checkpoint(ctx,'S2-02',reason,evidence);checkpoint(ctx,regId,reason,evidence);checkpoint(ctx,'S2-05',bodyResult,evidence);checkpoint(ctx,'S2-11',aureole,evidence);
@@ -88,11 +90,11 @@ async function snapCell(ctx){
  for(const role of ['baseline','candidate']){
   const opts=overrides(ctx.cell,{hash:HASH+'&simTime=06:40&debugOptic=halo'+(ctx.cell.mode==='motionfull'?'&motion=full':'')});let collect;
   if(ctx.cell.kind==='firstpaint'){opts.initScripts=[n.firstPaintScript()];collect=n.readFirstPaint;}
-  else if(ctx.cell.kind==='clockseek')collect=n.sampleClockSeek;
-  else {opts.hash+='&timeScale=1800';collect=async s=>{await n.ready(s);return await (await n.startLiveTrace(s,{durationMs:3400})).result;};}
+  else if(ctx.cell.kind==='clockseek')collect=(s,onTrace)=>n.sampleClockSeek(s,{onTrace});
+  else {opts.hash+='&timeScale=1800';collect=async(s,onTrace)=>{await n.ready(s);return await (await n.startLiveTrace(s,{durationMs:3400,onTrace})).result;};}
   const file=role+'-snap.json';traces[role]=await traceSubject(ctx,role,opts,collect,file,value=>results.push(checkpoint(ctx,'S2-07',q.assessSnap(value,{candidate:role==='candidate'}),[file])));evidence.push(file);
  }
- let detection;await traceSubject(ctx,'candidate',overrides(ctx.cell),s=>n.sampleSynthetic(s,{mutant:'snap-scope',snap:ctx.cell.kind==='firstpaint'?'sky-initializing':'fast'}),'snap-scope-control.json',value=>{detection=q.assessSnap(value,{candidate:true});results.push(checkpoint(ctx,'S2-07',controlResult(detection,'snap-scope'),['snap-scope-control.json']));});evidence.push('snap-scope-control.json');
+ let detection;await traceSubject(ctx,'candidate',overrides(ctx.cell),(s,onTrace)=>n.sampleSynthetic(s,{mutant:'snap-scope',snap:ctx.cell.kind==='firstpaint'?'sky-initializing':'fast',onTrace}),'snap-scope-control.json',value=>{detection=q.assessSnap(value,{candidate:true});results.push(checkpoint(ctx,'S2-07',controlResult(detection,'snap-scope'),['snap-scope-control.json']));});evidence.push('snap-scope-control.json');
  return {rows:[row('S2-07',combineResults(results),evidence)],measurements:{results,detection}};
 }
 async function gateCCell(ctx){
@@ -110,7 +112,7 @@ async function healthyCell(ctx){
  if(cell.scene==='owner')opts={...opts,hash:'#lat=28.5383&lon=-81.3792&label=Central%20FL&method=2&tz=America%2FNew_York&units=c&seed=1&simTime=15:15',timezone:'America/New_York',instant:'2026-09-07T19:15:00Z'};
  if(cell.scene==='sunset')opts.hash=HASH+'&simTime=18:20';if(cell.scene==='cirrus'){opts.hash=HASH+'&simTime=07:00';opts.weather=CIRRUS;}
  let regions,anchorControl;
- for(const role of ['baseline','control','candidate','reverted']){const s=await ctx.openSubject(role==='reverted'?'candidate':role,opts);try{await n.ready(s,{refined:true});await n.rafDelay(s.frame,3200);if(role==='reverted'){anchorControl=await n.revertAnchorOnly(s);await n.rafDelay(s.frame,2800);}const filename=role+'-healthy.png';const buffer=await s.frame.locator('.c').screenshot({path:path.join(ctx.outputDir,filename),animations:'allow'});images[role]=png.decodePng(buffer);evidence.push(filename);checkpoint(ctx,'S2-09',q.attributeStaticOptics({...images,regions}),evidence);const state=await q.collectGateC(s);await ctx.writeJSON(role+'-state.json',state);evidence.push(role+'-state.json');if(role==='baseline'){const masks=png.regionMasks({width:images[role].width,height:images[role].height,dpr:1,card:[0,0,325,530],radius:28,boxes:{header:[[0,0,325,64]],footer:[[0,474,325,56]],glass:[[15,270,295,200]],arc:[[15,65,295,180]]}});regions=masks;}}finally{await s.close();}}
+ for(const role of ['baseline','control','candidate','reverted']){const s=await ctx.openSubject(role==='reverted'?'candidate':role,opts);try{await n.ready(s,{refined:true});await n.rafDelay(s.frame,3200);if(role==='reverted'){anchorControl=await n.revertAnchorOnly(s);await n.rafDelay(s.frame,2800);}const filename=role+'-healthy.png';const buffer=await s.frame.locator('.c').screenshot({animations:'allow'});images[role]=png.decodePng(buffer);evidence.push(filename);checkpoint(ctx,'S2-09',q.attributeStaticOptics({...images,regions}),evidence);fs.writeFileSync(path.join(ctx.outputDir,filename),buffer,{flag:'wx'});const state=await q.collectGateC(s);await ctx.writeJSON(role+'-state.json',state);evidence.push(role+'-state.json');if(role==='baseline'){const masks=png.regionMasks({width:images[role].width,height:images[role].height,dpr:1,card:[0,0,325,530],radius:28,boxes:{header:[[0,0,325,64]],footer:[[0,474,325,56]],glass:[[15,270,295,200]],arc:[[15,65,295,180]]}});regions=masks;}}finally{await s.close();}}
  const result=checkpoint(ctx,'S2-09',q.attributeStaticOptics({...images,regions}),evidence);await ctx.writeJSON('per-pixel-attribution.json',result);await ctx.writeJSON('anchor-reversion-control.json',anchorControl);evidence.push('per-pixel-attribution.json','anchor-reversion-control.json');
  return {rows:[row('S2-09',result,evidence)],measurements:{changed:result.changed,attributed:result.attributed,unattributed:result.unattributed,regions:result.regions}};
 }
@@ -141,17 +143,20 @@ function assessPerformanceTrials(trials,{engine}={}){
  }
  return {verdict:failures.length?'FAIL':missing.length?'NOT RUN':limitations.length?'INCONCLUSIVE':'PASS',reason:failures.length?failures.join('; '):missing.length?'missing required performance evidence: '+missing.join('; '):limitations.length?'native frame comparison complete; '+limitations.join('; '):'three complete trials within the same-tree frame/style envelope and no candidate long task',comparisons,missing,limitations,failures};
 }
-async function perfTrial(subject,{onObservation=()=>{}}={}){
+async function perfTrial(subject,{onObservation}={}){
+ if(typeof onObservation!=='function')throw new Error('performance acquisition requires a synchronous measurement sink');
  const engine=subject.browser.browserType().name(),value={engine,trace:null,p95:null,maxGap:null,longTasks:[],longTasksSupported:false,longTasksComplete:false,styleTrace:{required:engine==='chromium',started:false,completed:false},styleP95Ms:null,styleTotalMs:null,events:[],acquisitionErrors:[]};let session=null;
- const emit=()=>onObservation(value);
+ const emit=()=>n.deliverMeasurement(onObservation,value);
+ const receiveTrace=trace=>{if(value.trace===trace)return;value.trace=trace;const gaps=trace.frames.slice(1).map((f,i)=>f.t-trace.frames[i].t);value.p95=q.quantile(gaps,.95);value.maxGap=Math.max(...gaps);emit();};
+ const receiveStyles=completion=>{value.styleTrace.completed=true;value.styleTrace.dataLoss=completion?.dataLossOccurred===true;const styles=value.events.filter(e=>['UpdateLayoutTree','RecalculateStyles'].includes(e.name)&&e.ph==='X'&&Number.isFinite(e.dur));value.styleP95Ms=q.quantile(styles.map(e=>e.dur/1000),.95);value.styleTotalMs=styles.length?styles.reduce((sum,e)=>sum+e.dur/1000,0):null;emit();};
  try{
   await n.ready(subject,{refined:true});await n.rafDelay(subject.frame,3000);
   value.longTasksSupported=await subject.frame.evaluate(()=>{window.__r003bLongTasks=[];const yes=typeof PerformanceObserver==='function'&&PerformanceObserver.supportedEntryTypes.includes('longtask');if(yes){window.__r003bLongTaskObserver=new PerformanceObserver(list=>window.__r003bLongTasks.push(...list.getEntries().map(e=>({startTime:e.startTime,duration:e.duration,name:e.name}))));window.__r003bLongTaskObserver.observe({type:'longtask',buffered:false});}return yes;});
   if(engine==='chromium'){session=await subject.context.newCDPSession(subject.page);session.on('Tracing.dataCollected',e=>{if(value.events.length+e.value.length>200000)value.styleTrace.truncated=true;for(const event of e.value){if(value.events.length>=200000)break;value.events.push(event);}});await session.send('Tracing.start',{categories:'toplevel,devtools.timeline,blink.user_timing',transferMode:'ReportEvents'});value.styleTrace.started=true;}
-  value.trace=await n.sampleSynthetic(subject,{jump:20});const gaps=value.trace.frames.slice(1).map((f,i)=>f.t-value.trace.frames[i].t);value.p95=q.quantile(gaps,.95);value.maxGap=Math.max(...gaps);emit();
-  value.longTasks=await subject.frame.evaluate(()=>{const observer=window.__r003bLongTaskObserver;if(observer){window.__r003bLongTasks.push(...observer.takeRecords().map(e=>({startTime:e.startTime,duration:e.duration,name:e.name})));observer.disconnect();delete window.__r003bLongTaskObserver;}return window.__r003bLongTasks;});value.longTasksComplete=true;emit();
-  if(session){let timer;try{const done=new Promise((resolve,reject)=>{session.once('Tracing.tracingComplete',resolve);timer=setTimeout(()=>reject(new Error('Chromium trace completion deadline')),20000);});const [,completion]=await Promise.all([session.send('Tracing.end'),done]);value.styleTrace.completed=true;value.styleTrace.dataLoss=completion?.dataLossOccurred===true;}finally{clearTimeout(timer);}}
-  const styles=value.events.filter(e=>['UpdateLayoutTree','RecalculateStyles'].includes(e.name)&&e.ph==='X'&&Number.isFinite(e.dur));value.styleP95Ms=q.quantile(styles.map(e=>e.dur/1000),.95);value.styleTotalMs=styles.length?styles.reduce((sum,e)=>sum+e.dur/1000,0):null;emit();
+  receiveTrace(await n.sampleSynthetic(subject,{jump:20,onTrace:receiveTrace}));
+  const taskObservation=await subject.frame.evaluate(()=>{const observer=window.__r003bLongTaskObserver,queued=observer?observer.takeRecords().map(e=>({startTime:e.startTime,duration:e.duration,name:e.name})):[];return {entries:[...window.__r003bLongTasks,...queued],endedAt:performance.now()};});
+  value.longTasks=taskObservation.entries;value.longTasksEndedAt=taskObservation.endedAt;value.longTasksComplete=true;emit();
+  if(session){let timer;try{const done=new Promise((resolve,reject)=>{session.once('Tracing.tracingComplete',completion=>{try{receiveStyles(completion);resolve(completion);}catch(error){reject(error);}});timer=setTimeout(()=>reject(new Error('Chromium trace completion deadline')),20000);});await Promise.all([session.send('Tracing.end'),done]);}finally{clearTimeout(timer);}}
  }catch(e){value.acquisitionErrors.push(String(e.message||e));emit();}
  finally{
   try{await subject.frame.evaluate(()=>{window.__r003bLongTaskObserver?.disconnect();delete window.__r003bLongTaskObserver;});}catch(e){value.acquisitionErrors.push('observer cleanup: '+String(e.message||e));}
@@ -176,11 +181,11 @@ async function clipCell(ctx){
  const records=[],evidence=[];
  if(!ctx.options.headed||!ctx.options['capture-ffmpeg']||!ctx.options['capture-ffprobe'])return {rows:[row('S2-10',{verdict:'NOT RUN',reason:'Windows headed FFV1 acquisition requires --headed --capture-ffmpeg --capture-ffprobe'},[])],measurements:{}};
  for(const role of ['baseline','candidate']){const opts=overrides(ctx.cell,{hash:HASH+'&debugOptic='+ctx.cell.optic,instant:'2026-09-07T03:40:00Z',host:{syncPanel:true},headless:false}),s=await ctx.openSubject(role,opts);let clip;
-  try{await n.ready(s);await n.rafDelay(s.frame,3000);clip=await n.startNativeClip(s,{outputDir:ctx.outputDir,ffmpeg:ctx.options['capture-ffmpeg'],ffprobe:ctx.options['capture-ffprobe'],fps:ctx.options['capture-fps']??60,fixture:{cell:ctx.cell,role,options:opts},headed:true,onObservation:result=>checkpoint(ctx,'S2-10',result,[])});const trace=await n.sampleNatural(s);const record=await clip.finish(trace);checkpoint(ctx,'S2-10',record,[record.filename,record.trace,record.markers]);records.push(record);evidence.push(record.filename,record.trace,record.markers,'clip-'+record.nonce+'.json');}finally{try{await clip?.abort();}finally{await s.close();}}}
+  try{await n.ready(s);await n.rafDelay(s.frame,3000);clip=await n.startNativeClip(s,{outputDir:ctx.outputDir,ffmpeg:ctx.options['capture-ffmpeg'],ffprobe:ctx.options['capture-ffprobe'],fps:ctx.options['capture-fps']??60,fixture:{cell:ctx.cell,role,options:opts},headed:true,onObservation:result=>checkpoint(ctx,'S2-10',result,[])});const trace=await n.sampleNatural(s,{onTrace:clip.observeTrace});const record=await clip.finish(trace);checkpoint(ctx,'S2-10',record,[record.filename,record.trace,record.markers]);records.push(record);evidence.push(record.filename,record.trace,record.markers,'clip-'+record.nonce+'.json');}finally{try{await clip?.abort();}finally{await s.close();}}}
  const ready=records.every(r=>r.verdict==='PASS'),failed=records.some(r=>r.verdict==='FAIL'),result={verdict:failed?'FAIL':ready?'OWNER':'INCONCLUSIVE',reason:failed?'decoded footage identity, chronology or required capture criterion failed':ready?'pixel-bound lossless>=30fps sequences are ready for separate physical/experiential judge and owner verdicts':'capture, decoded marker coverage or native/host cadence did not qualify; no nominal-video-FPS substitute'};
  return {rows:[row('S2-10',result,evidence)],measurements:{records}};
 }
-async function runCell(ctx){
+async function runCellBody(ctx){
  if(['synthetic','retarget'].includes(ctx.cell.kind))return syntheticCell(ctx);
  if(ctx.cell.kind==='natural')return naturalCell(ctx);
  if(['firstpaint','clockseek','fast'].includes(ctx.cell.kind))return snapCell(ctx);
@@ -191,5 +196,10 @@ async function runCell(ctx){
  if(ctx.cell.kind==='clip')return clipCell(ctx);
  throw new Error('unimplemented S2 cell '+ctx.cell.kind);
 }
+async function runCell(ctx){
+ const publication=publicationFor(ctx);
+ try{const value=await runCellBody(ctx);return {...value,rows:value.rows.map(result=>publication.resolve(result)),measurements:{...value.measurements,publication:publication.snapshot()}};}
+ catch(error){error.measurementPublication=publication.incomplete(error);throw error;}
+}
 if(require.main===module){require('./r003b_campaign_common.cjs').runCampaign({campaign,cells,runCell,argv:process.argv.slice(2),registrationFiles}).then(r=>{process.exitCode=r.exitCode;}).catch(e=>{console.error(e.stack||String(e));process.exitCode=1;});}
-module.exports={campaign,cells,runCell,overrides,CIRRUS,CREP,tracePlot,assessPerformanceTrials};
+module.exports={campaign,cells,runCell,overrides,CIRRUS,CREP,tracePlot,assessPerformanceTrials,perfTrial};

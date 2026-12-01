@@ -9,6 +9,11 @@ and effective overrides travel with every crop/clip. WebKit is not Safari.
 
 Use at least five skeptical judges with the repository's required specialties.
 A shared live preview is driven sequentially, never by simultaneous scene writers.
+Assign the five minimum seats explicitly: (1) UI/layout and glass preservation,
+(2) solar body/optical registration, (3) Moon opacity and night-star appearance,
+(4) cloud/weather and live-motion continuity, and (5) independent regression
+skeptic. Each sees the ordered pack and records both fidelity verdicts; the
+specialty is a focus, not permission to omit another group's failures.
 Show matched baseline A, repeated baseline A2, then candidate B, with identical
 scale and timeline. Preserve identical pairs/negative controls; do not sharpen,
 rescale, re-encode or choose different clocks to improve B. Normalized/enlarged
@@ -41,7 +46,7 @@ say synthetic scene when simulation flags or fixtures are used.
 7. **S2 settled optical scenes.** Halo/sundogs/pillar at 05:50/12:30/18:55,
    natural cirrus and eligible low-Sun godray; identical opacity/gate readouts and
    per-region pixel attribution. OptionB introduces no wrapper blend change.
-8. **Aureole and final joined tree.** Fresh-accepted-job assay with 2-D-fit control,
+8. **Aureole and final joined tree.** Fresh-accepted-and-painted-job assay with 2-D-fit control,
    active/elevation/blend and job identity; separate physical low-Sun placement
    from decorative registration. Both S1-07/S2-08 on later combined tree, plus
    shared Moon/star/UI scenes. A >2 px eligible settled finding is routed, not

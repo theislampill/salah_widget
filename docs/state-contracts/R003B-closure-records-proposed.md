@@ -118,3 +118,25 @@ basis. No wholesale rewriting of historical contracts is authorized by this draf
 
 No registry acceptance code/count is changed by preparation. Update the portfolio
 only with actual terminal dispositions; do not label a draft branch delivered.
+
+## Portfolio addendum after actual terminal disposition
+
+Preserve the portfolio's historical filing/status paragraphs. Append the observed
+execution date and a certificate pointer in its existing per-order style; do not
+count a declined/deferred slice as delivered or add it to an accepted-success tally.
+The actual CI-02/CI-04 state text must match the two observed slice dispositions.
+
+```markdown
+### R003B execution disposition — <OBSERVED_DATE>
+
+- R003B (issue 125): <S1_TERMINAL_DISPOSITION>; <S2_TERMINAL_DISPOSITION>;
+  [final certificate](<ACTUAL_WHOLE_FINAL_COMMENT_URL>).
+  Delivered identities, if any: <ACTUAL_MERGE_TREE_READBACK_REFERENCES_OR_NA>.
+  Declined/deferred slices remain expressly distinct from delivered success.
+  This order makes no stippling-resolution claim; R003C/D/E remain separate.
+
+| Candidate | Owner | State |
+|---|---|---|
+| CI-02 canvas 323×528 display of the 325×530 backing | R003B | <ACTUAL_S1_DISPOSITION_AND_CERTIFICATE> |
+| CI-04 optics anchor versus body easing | R003B | <ACTUAL_S2_DISPOSITION_AND_CERTIFICATE> |
+```

@@ -22,6 +22,18 @@ const cells = [
   {id:'webkit-control',engine:'webkit',dpr:1,rowIds:['R-1'],diagnostic:true,timeoutMs:500}
 ];
 
+test('combined retains an observed optic failure before screenshot, later control or cleanup failure',async()=>{
+  const Module=require('node:module'),root=path.resolve(__dirname,'../tools/qa'),q=require('../tools/qa/r003b_s2_registration.cjs');
+  const observation=(role,mutant=false)=>{const value={body:{x:20,y:120},optics:Object.fromEntries(q.OPTICS.map(k=>[k,{x:20,y:120,opacity:1,effectiveOpacity:1,display:'block',visibility:'visible',displayed:true}])),hidden:['.atmo>.sun','.sunhaze','.anticrep'].map(selector=>({selector,display:'none'}))};if(role==='candidate')value.optics.sunhalo.x+=2;if(mutant)for(const o of Object.values(value.optics)){o.x=161.5;o.y=264;}return value;};
+  for(const failure of ['screenshot','mutant','cleanup']){
+    const recorded=[],scene={id:'forced-halo-1230',optic:'halo',hash:'#test',weather:{},weatherId:'synthetic'};
+    const stubs={'./r003b_s1_capture.cjs':{initObservation(){},waitForStage:async()=>{}},'./r003b_s1_compare.cjs':{},'./r003b_s2_registration.cjs':{...q,collectGateC:async(subject,options={})=>{if(failure==='mutant'&&options.mutant)throw Error('seeded mutant failure');return observation(subject.role,!!options.mutant);}}};
+    const file=path.join(root,'r003b_combined_campaign.cjs'),m=new Module(file,module);m.filename=file;m.paths=Module._nodeModulePaths(root);const original=m.require.bind(m);m.require=name=>stubs[name]||original(name);m._compile(fs.readFileSync(file,'utf8'),file);
+    await assert.rejects(m.exports.runCell({cell:{id:'combined-gate-c',engine:'chromium',instant:0,rowIds:['S2-08'],scene},outputDir:root,recordRows:rows=>recorded.push(...rows.filter(r=>r.verdict==='FAIL')),writeJSON:async()=>{},openSubject:async role=>({role,frame:{evaluate:async()=>{}},page:{screenshot:async()=>{if(failure==='screenshot'&&role==='candidate')throw Error('seeded screenshot failure');}},close:async()=>{if(failure==='cleanup'&&role==='candidate')throw Error('seeded cleanup failure');}})}),/seeded/);
+    assert.ok(recorded.some(r=>r.id==='S2-08'&&r.verdict==='FAIL'),failure+' must not erase the measured2px violation');
+  }
+});
+
 test('operator syntax preserves equal-form values and rejects unknown, duplicate or contradictory selection', () => {
   const parse = required('parseOptions');
   assert.deepEqual(parse(['--list']), {list:true});
@@ -152,7 +164,9 @@ test('exact-cell execution cannot promote an incomplete campaign to PASS', async
 });
 
 test('timeout, crash and missing captures are retained as unsuccessful attempts', async t => {
-  required('runCampaign');for(const behavior of ['timeout','crash','missing-evidence']){const x=await exerciseDriver(t,behavior),run=await x.run(['--diagnose','--timeout-ms=700']);assert.notEqual(run.code,0,run.stderr);assert.equal(run.report.attempts.length,3);assert.equal(run.report.cells[0].verdict,'NOT RUN');assert.match(run.report.attempts[0].rows[0].reason,behavior==='timeout'?/timeout/i:behavior==='crash'?/crash|exit/i:/missing.*evidence|missing.*capture/i);}
+  // The missing-file control must reach its injected error; worker startup is
+  // not the criterion being measured. The intentional timeout stays at 700 ms.
+  required('runCampaign');for(const behavior of ['timeout','crash','missing-evidence']){const timeoutMs=behavior==='missing-evidence'?3000:700,x=await exerciseDriver(t,behavior),run=await x.run(['--diagnose','--timeout-ms='+timeoutMs]);assert.notEqual(run.code,0,run.stderr);assert.equal(run.report.attempts.length,3);assert.equal(run.report.cells[0].verdict,'NOT RUN');assert.match(run.report.attempts[0].rows[0].reason,behavior==='timeout'?/timeout/i:behavior==='crash'?/crash|exit/i:/missing.*evidence|missing.*capture/i);if(behavior==='missing-evidence')assert.equal(run.report.attempts[0].status,'COMPLETED');if(behavior==='timeout')assert.equal(run.report.attempts[0].status,'TIMEOUT');t.diagnostic(behavior+' synthetic control: deadline='+timeoutMs+'ms, status='+run.report.attempts[0].status+', reason='+run.report.attempts[0].rows[0].reason);}
 });
 
 test('resume preserves prior timeout attempts and rejects changed source or tree binding', async t => {
@@ -214,15 +228,89 @@ test('combined campaign retains every phase, forced optic/time and natural scene
  assert.ok(population.every(c=>c.dpr===1&&Number.isFinite(c.timeoutMs)));
 });
 
+const combinedGeometry='.real-sky-canvas{inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px)}.real-sky-preview{inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px)}';
+const combinedTransitions='.c{transition:--sunvx 2.4s ease,--sunvy 2.4s ease}.atmo .sunbody{transition:transform 2.4s ease}.atmo .suncorner{transition:transform 2.4s ease}';
+function combinedSourceFixture({geometry=combinedGeometry,transitions=combinedTransitions}={}){
+ const native='<head><style>'+transitions+'</style></head><script>c.style.setProperty("--sunlift",sunLift);c.style.setProperty("--sunx2",sunX2);c.style.setProperty("--sunvx",sunX2);c.style.setProperty("--sunvy",sunLift);</script>';
+ return {builder:"css='''"+geometry+"'''\nG.add('real-sky/native-sky.css',css)\n",generatedCSS:geometry,native,entryNative:native.replace('</head>','<link rel="stylesheet" href="real-sky/native-sky.css"></head>')};
+}
+const addScopeStyle=(html,css,media='')=>html.replace('</head>','<style'+(media?' media="'+media+'"':'')+'>'+css+'</style></head>');
+
 test('combined subject scope refuses either single slice and a stale generated canvas rule',()=>{
- const combined=combinedModule();assert.equal(typeof combined.assertCombinedScope,'function');
- const s1='.real-sky-canvas{inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px)}.real-sky-preview{inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px)}';
- const native='<style>.c{transition:--sunvx 2.4s ease,--sunvy 2.4s ease}.atmo .sunbody{transition:transform 2.4s ease}.atmo .suncorner{transition:transform 2.4s ease}</style><script>c.style.setProperty("--sunlift",sunLift);c.style.setProperty("--sunx2",sunX2);c.style.setProperty("--sunvx",sunX2);c.style.setProperty("--sunvy",sunLift);</script>';
- assert.equal(combined.assertCombinedScope({builder:s1,generatedCSS:s1,native}).slices.join(','),'S1,S2');
- assert.throws(()=>combined.assertCombinedScope({builder:s1,generatedCSS:s1,native:native.replace('setProperty("--sunvy",sunLift)','setProperty("--sunvy",(sunLiftPx/530*100)+"%")')}),/S2/);
- assert.throws(()=>combined.assertCombinedScope({builder:s1.replaceAll('inset:-1px','inset:0'),generatedCSS:s1,native}),/S1/);
- assert.throws(()=>combined.assertCombinedScope({builder:s1,generatedCSS:s1.replaceAll('inset:-1px','inset:0'),native}),/generated/);
- assert.throws(()=>combined.assertCombinedScope({builder:s1,generatedCSS:s1,native:native.replaceAll('--sunvy 2.4s ease','--sunvy 1.1s linear')}),/S2/);
+ const combined=combinedModule(),input=combinedSourceFixture();assert.equal(typeof combined.assertCombinedScope,'function');
+ assert.equal(combined.assertCombinedScope(input).slices.join(','),'S1,S2');
+ assert.throws(()=>combined.assertCombinedScope({...input,native:input.native.replace('setProperty("--sunvy",sunLift)','setProperty("--sunvy",(sunLiftPx/530*100)+"%")')}),/S2/);
+ assert.throws(()=>combined.assertCombinedScope({...input,builder:input.builder.replaceAll('inset:-1px','inset:0')}),/S1/);
+ assert.throws(()=>combined.assertCombinedScope({...input,generatedCSS:input.generatedCSS.replaceAll('inset:-1px','inset:0')}),/generated/);
+ assert.throws(()=>combined.assertCombinedScope({...input,native:input.native.replaceAll('--sunvy 2.4s ease','--sunvy 1.1s linear')}),/S2/);
+});
+
+test('combined source admission accepts semantic transition order, time units and CSS defaults',()=>{
+ const check=combinedModule().assertCombinedScope;
+ for(const declaration of ['PROPERTY ease 2.4s','2400ms PROPERTY','ease 2.4s PROPERTY 0ms','2.4s 0s ease PROPERTY','PROPERTY 2.4s cubic-bezier(.25,.1,.25,1)']){
+   const transitions=combinedTransitions.replace(/(--sunv[xy]|transform) 2\.4s ease/g,(_,property)=>declaration.replace('PROPERTY',property));
+   assert.equal(check(combinedSourceFixture({transitions})).s2Option,'B',declaration);
+ }
+ const grouped='.c{transition-property:--sunvx,--sunvy;transition-duration:2400ms;transition-timing-function:ease;transition-delay:0s}.atmo .sunbody,.atmo .suncorner{transition:2.4s transform}';
+ assert.equal(check(combinedSourceFixture({transitions:grouped})).s2Option,'B');
+});
+
+test('combined source admission resolves later grouped geometry and inset longhands in every sheet',()=>{
+ const check=combinedModule().assertCombinedScope,input=combinedSourceFixture();
+ for(const override of ['.real-sky-canvas,.real-sky-preview{inset:0;width:100%;height:100%}', '.real-sky-canvas{inset:-1px;bottom:0}', '.real-sky-preview{width:calc(100% + 2px);width:100%}']){
+   assert.throws(()=>check({...input,generatedCSS:input.generatedCSS+override}),/S1|geometry/,override);
+   assert.throws(()=>check({...input,entryNative:addScopeStyle(input.entryNative,override)}),/S1|geometry/,override);
+ }
+ assert.throws(()=>check({...input,entryNative:input.native}),/S1|geometry/,'missing served geometry must not be supplied by the checker');
+ const geometry='.real-sky-canvas,.real-sky-preview{inset:0;width:100%;height:100%}'+combinedGeometry;
+ assert.equal(check(combinedSourceFixture({geometry})).slices.length,2,'later direct declarations win');
+});
+
+test('combined source admission applies duplicate declarations, importance and transition longhand cascade',()=>{
+ const check=combinedModule().assertCombinedScope,input=combinedSourceFixture();
+ const importantGeometry=combinedGeometry.replace(/:(-1px|calc\(100% \+ 2px\))/g,':$1!important');
+ assert.equal(check(combinedSourceFixture({geometry:importantGeometry+'.real-sky-canvas,.real-sky-preview{inset:0;width:100%;height:100%}'})).slices.length,2);
+ assert.throws(()=>check({...input,generatedCSS:'.real-sky-canvas{inset:0!important}'+input.generatedCSS}),/S1|geometry/);
+ for(const override of ['.c{transition:--sunvx 2.4s ease,--sunvy 2.4s ease;transition:all 1s linear}', '.c{transition-duration:1s}', '.c{transition-delay:1ms}', '.atmo .sunbody,.atmo .suncorner{transition-timing-function:linear!important}', '.c{transition:all 2.4s,--sunvy 1s}', '.c{all:initial}']){
+   assert.throws(()=>check({...input,native:addScopeStyle(input.native,override)}),/S2/,override);
+   assert.throws(()=>check({...input,entryNative:addScopeStyle(input.entryNative,override)}),/S2/,override);
+ }
+ const transitions=combinedTransitions.replaceAll('ease}', 'ease!important}')+'.c{transition:all 1s linear}.atmo .sunbody,.atmo .suncorner{transition-duration:1s}';
+ assert.equal(check(combinedSourceFixture({transitions})).s2Option,'B','earlier important shorthand beats later normal longhand');
+ const reset='.c{transition:all 1s linear;transition-property:--sunvx,--sunvy;transition-duration:2400ms;transition-timing-function:ease;transition-delay:0s}.atmo .sunbody,.atmo .suncorner{transition:transform 1s;transition:transform 2.4s}';
+ assert.equal(check(combinedSourceFixture({transitions:reset})).s2Option,'B','later equivalent longhands and duplicate declarations restore the effective value');
+});
+
+test('combined source admission selects normal and reduced media without swallowing later styles',()=>{
+ const check=combinedModule().assertCombinedScope,input=combinedSourceFixture();
+ for(const media of ['(prefers-reduced-motion:reduce)','(prefers-reduced-motion:no-preference)','screen and (prefers-reduced-motion:reduce)']){
+   assert.throws(()=>check({...input,native:addScopeStyle(input.native,'@media '+media+'{.c{transition-duration:1s}}')}),/S2/,media);
+   assert.throws(()=>check({...input,entryNative:addScopeStyle(input.entryNative,'.c{transition-duration:1s}',media)}),/S2/,media+' attribute');
+   assert.throws(()=>check({...input,generatedCSS:input.generatedCSS+'@media '+media+'{.real-sky-canvas,.real-sky-preview{inset:0}}'}),/S1|geometry/,media+' geometry');
+ }
+ assert.equal(check({...input,native:addScopeStyle(input.native,'@media print{.c{transition:none}}'),entryNative:addScopeStyle(input.entryNative,'.real-sky-canvas{inset:0}','print')}).s2Option,'B');
+ assert.equal(check({...input,native:addScopeStyle(input.native,'@media (prefers-reduced-motion:reduce){.c{transition:--sunvx ease 2400ms,--sunvy 2.4s}}')}).s2Option,'B');
+ assert.throws(()=>check({...input,native:addScopeStyle(input.native,'@supports (display:grid){.c{transition-duration:1s}}')}),/unsupported|S2/,'unknown applicable grammar fails closed');
+});
+
+test('combined source admission extracts the builder CSS literal rather than Python decoy braces',()=>{
+ const check=combinedModule().assertCombinedScope,input=combinedSourceFixture(),badGeometry=combinedGeometry.replaceAll('inset:-1px','inset:0');
+ const decoy='"""css=\'\'\''+combinedGeometry+'\'\'\'"""\n# css=\'\'\''+combinedGeometry+'\'\'\'\n';
+ assert.throws(()=>check({...input,builder:decoy+input.builder.replace(combinedGeometry,badGeometry)}),/S1|geometry/);
+ assert.equal(check({...input,builder:'noise="'+badGeometry+'"\n'+input.builder}).slices.length,2);
+ assert.throws(()=>check({...input,builder:input.builder.replace("\nG.add", "\ncss+='''.real-sky-canvas,.real-sky-preview{inset:0}'''\nG.add")}),/S1|geometry/);
+ assert.throws(()=>check({...input,builder:input.builder.replace("\nG.add", "\nif physical:css+='''.real-sky-preview{bottom:0}'''\nG.add")}),/S1|geometry/);
+ assert.throws(()=>check({...input,builder:input.builder.replace("css='''"+combinedGeometry+"'''",'css=unverified_source()')}),/S1|builder|literal/);
+ assert.equal(check({...input,entryNative:addScopeStyle(input.entryNative,'/* .real-sky-canvas{inset:0} */ .unrelated{content:".c{transition:none}"}')+'<script>const ignored="<style>.c{transition:none}</style>";</script>'}).s2Option,'B');
+});
+
+test('combined source admission refuses malformed values that resemble the required declarations',()=>{
+ const check=combinedModule().assertCombinedScope;
+ assert.throws(()=>check(combinedSourceFixture({geometry:combinedGeometry.replaceAll('100% + 2px','100%+2px')})),/S1|geometry/,'calc binary plus requires surrounding whitespace');
+ for(const invalid of ['initial 1s,--sunvx 2.4s,--sunvy 2.4s','none 1s,--sunvx 2.4s,--sunvy 2.4s','--sunvx 2.4s cubic-bezier(.25,.1,.25,0x1),--sunvy 2.4s']){
+   assert.throws(()=>check(combinedSourceFixture({transitions:combinedTransitions.replace('--sunvx 2.4s ease,--sunvy 2.4s ease',invalid)})),/unsupported|S2/,invalid);
+ }
+ const input=combinedSourceFixture();assert.throws(()=>check({...input,native:addScopeStyle(input.native,'.c{transition-property:none,--sunvx,--sunvy;transition-duration:2.4s}')}),/unsupported|S2/);
 });
 
 test('resume refuses missing retained artifacts and binds the host runtime environment',async t=>{
@@ -236,4 +324,277 @@ test('unambiguous equals-form paths beginning with dashes remain valid operator 
 
 test('capture rates above240 are accepted when they meet the filed minimum30fps',()=>{
  const parse=required('parseOptions');assert.equal(parse(['--capture-fps=360'])['capture-fps'],360);
+});
+
+async function failureDriver(t,behavior){
+ const x=await exerciseDriver(t),common=path.resolve(__dirname,'../tools/qa/r003b_campaign_common.cjs');
+ const fixture=path.resolve(__dirname,'r003b-campaign-fixture.cjs'),fake=path.join(x.repo.root,'fake-playwright.cjs');
+ fs.writeFileSync(fake,`module.exports=require(${JSON.stringify(fixture)}).createFakePlaywright();`);
+ const population=cells.map(c=>({...c,rowIds:['R-FAIL','R-PENDING'],timeoutMs:2000}));
+ fs.writeFileSync(x.driver,`'use strict';
+const fs=require('node:fs'),path=require('node:path');
+const {runCampaign}=require(${JSON.stringify(common)});
+const cells=${JSON.stringify(population)};
+const campaign={id:'failure-authority-control',version:'1',driver:__filename,requiredRows:['R-FAIL','R-PENDING'],registrationFiles:['driver.cjs','fake-playwright.cjs'],evidenceKind:'synthetic-unit-control'};
+runCampaign({campaign,cells,runCell:async({cell,options,outputDir,writeJSON,openSubject,recordRows})=>{
+ const behavior=${JSON.stringify(behavior)};
+ const failed={id:'R-FAIL',verdict:'FAIL',reason:'Observed required synthetic failure before later work'};
+ const pending={id:'R-PENDING',verdict:'PASS',reason:'Synthetic second row'};
+ if(fs.existsSync(path.join(options.out,'permit.txt')))return {rows:[{...failed,verdict:'PASS'},pending]};
+ if(behavior==='late-fail-after-parent'){
+   await writeJSON('checkpoint-ready.json',{workerPid:process.pid});
+   while(!fs.existsSync(path.join(options.out,'release-late-failure.txt')))await new Promise(resolve=>setTimeout(resolve,20));
+   recordRows([failed]);await writeJSON('late-failure.json',{at:Date.now()});
+   setInterval(()=>{},1000);await new Promise(()=>{});
+ }
+ if(behavior.startsWith('checkpoint-')){
+   recordRows([failed]);
+   await writeJSON('checkpoint-ready.json',{workerPid:process.pid});
+   if(behavior==='checkpoint-crash')process.exit(19);
+   if(behavior==='checkpoint-throw')throw Error('later collector failure');
+   if(behavior==='checkpoint-timeout'){setInterval(()=>{},1000);await new Promise(()=>{});}
+   if(behavior==='checkpoint-overwrite'){failed.verdict='PASS';recordRows([failed]);return {rows:[failed,pending]};}
+ }
+ if(behavior==='provisional-pass-timeout'){recordRows([{...failed,verdict:'PASS'},pending]);await writeJSON('checkpoint-ready.json',{workerPid:process.pid});setInterval(()=>{},1000);await new Promise(()=>{});}
+ if(behavior.startsWith('cleanup-')){
+   const subject=await openSubject('candidate',{host:false}),close=subject.close;
+   subject.close=async()=>{await close();if(behavior==='cleanup-throw')throw Error('synthetic cleanup failure');setInterval(()=>{},1000);await new Promise(()=>{});};
+ }
+ if(behavior==='missing-evidence')pending.evidence=['missing.png'];
+ if(behavior==='invalid-sibling')pending.id='UNEXPECTED';
+ return {rows:[failed,pending]};
+}}).then(result=>{process.exitCode=result.exitCode;}).catch(error=>{console.error(error.message);process.exitCode=2;});
+`);
+ x.args.push('--playwright',fake);return x;
+}
+function assertRetainedFailure(run,status){
+ assert.equal(run.code,1,run.stderr);const attempt=run.report.attempts[0];
+ if(status)assert.equal(attempt.status,status);
+ assert.equal(attempt.rows.find(r=>r.id==='R-FAIL').verdict,'FAIL');
+ assert.match(attempt.rows.find(r=>r.id==='R-FAIL').reason,/Observed required/);
+ assert.equal(attempt.rows.find(r=>r.id==='R-PENDING').verdict,'NOT RUN');
+ assert.equal(run.report.rows.find(r=>r.id==='R-FAIL').verdict,'FAIL');
+ assert.equal(run.report.cells.length,3);
+}
+
+test('observed FAIL survives missing artifacts, malformed sibling rows and cleanup failure',async t=>{
+ for(const behavior of ['missing-evidence','invalid-sibling','cleanup-throw']){
+   const x=await failureDriver(t,behavior),run=await x.run(['--cell=chromium-control']);assertRetainedFailure(run,'COMPLETED');
+ }
+});
+
+test('recorded and returned FAIL survives timeout or crash; provisional PASS does not',async t=>{
+ for(const [behavior,status]of [['checkpoint-timeout','TIMEOUT'],['checkpoint-crash','CRASHED'],['checkpoint-throw','COMPLETED'],['cleanup-timeout','TIMEOUT']]){
+   const x=await failureDriver(t,behavior),run=await x.run(['--cell=chromium-control','--timeout-ms=900']);assertRetainedFailure(run,status);
+ }
+ const x=await failureDriver(t,'provisional-pass-timeout'),run=await x.run(['--cell=chromium-control','--timeout-ms=900']);assert.equal(run.code,2,run.stderr);assert.ok(run.report.attempts[0].rows.every(r=>r.verdict==='NOT RUN'));
+});
+
+test('recordRows snapshots FAIL and cannot be revoked by mutable input or a later PASS',async t=>{
+ const x=await failureDriver(t,'checkpoint-overwrite'),run=await x.run(['--cell=chromium-control']);assert.equal(run.code,1,run.stderr);assert.equal(run.report.attempts[0].rows.find(r=>r.id==='R-FAIL').verdict,'FAIL');assert.equal(run.report.attempts[0].rows.find(r=>r.id==='R-PENDING').verdict,'PASS');
+});
+
+async function stopAfterCheckpoint(x,signal,{killWorker=true,timeoutMs=20000}={}){
+ const child=spawn(process.execPath,[...x.args,'--cell=chromium-control','--timeout-ms='+timeoutMs],{stdio:['ignore','pipe','pipe'],env:{...process.env,TMPDIR:x.d,TEMP:x.d,TMP:x.d}});
+ let stderr='',workerPid;child.stderr.on('data',b=>stderr+=b);const exited=new Promise((resolve,reject)=>{child.once('error',reject);child.once('close',code=>resolve(code));});
+ const deadline=Date.now()+7000;
+ while(Date.now()<deadline){
+   const reportFile=path.join(x.out,'report.json');
+   if(fs.existsSync(reportFile)){
+     const report=JSON.parse(fs.readFileSync(reportFile,'utf8')),attempt=report.attempts[0],ready=attempt&&path.join(x.out,attempt.artifactDirectory,'checkpoint-ready.json');
+     if(ready&&fs.existsSync(ready)){workerPid=JSON.parse(fs.readFileSync(ready,'utf8')).workerPid;break;}
+   }
+   await new Promise(resolve=>setTimeout(resolve,20));
+ }
+ if(!workerPid){child.kill('SIGKILL');await exited;assert.fail('synthetic worker never checkpointed: '+stderr);}
+ child.kill(signal);const code=await exited;
+ if(signal==='SIGKILL'&&killWorker)try{process.kill(process.platform==='win32'?workerPid:-workerPid,'SIGKILL');}catch(error){if(error.code!=='ESRCH')throw error;}
+ return {code,stderr,workerPid,report:JSON.parse(fs.readFileSync(path.join(x.out,'report.json'),'utf8'))};
+}
+
+test('interruption preserves checkpointed FAIL while unobserved rows stay NOT RUN',async t=>{
+ const x=await failureDriver(t,'checkpoint-timeout'),run=await stopAfterCheckpoint(x,'SIGINT');assertRetainedFailure(run,'INTERRUPTED');
+});
+
+test('hard parent interruption recovers a bound failure checkpoint on resume',async t=>{
+ const x=await failureDriver(t,'checkpoint-timeout'),stopped=await stopAfterCheckpoint(x,'SIGKILL');assert.equal(stopped.report.attempts[0].status,'RUNNING');
+ fs.writeFileSync(path.join(x.out,'permit.txt'),'synthetic successful retry');
+ const run=await x.run(['--resume','--cell=chromium-control']);assertRetainedFailure(run,'INTERRUPTED');assert.equal(run.report.attempts.length,2);assert.equal(run.report.attempts[1].verdict,'PASS');assert.equal(run.report.verdict,'FAIL');
+});
+
+test('worker fallback lifetime remains bounded after its parent is killed',async t=>{
+ const x=await failureDriver(t,'checkpoint-timeout'),stopped=await stopAfterCheckpoint(x,'SIGKILL',{killWorker:false,timeoutMs:900});
+ const running=()=>{try{process.kill(stopped.workerPid,0);return process.platform!=='linux'||!fs.readFileSync('/proc/'+stopped.workerPid+'/stat','utf8').match(/\) Z /);}catch(error){if(['ESRCH','ENOENT'].includes(error.code))return false;throw error;}};
+ try{const deadline=Date.now()+5000;while(running()&&Date.now()<deadline)await new Promise(resolve=>setTimeout(resolve,30));assert.equal(running(),false,'lost supervisor must not leave a live worker indefinitely');}
+ finally{if(running())try{process.kill(process.platform==='win32'?stopped.workerPid:-stopped.workerPid,'SIGKILL');}catch(error){if(error.code!=='ESRCH')throw error;}}
+});
+
+test('quick resume waits for the orphan final checkpoint before a healthy retry',async t=>{
+ const x=await failureDriver(t,'late-fail-after-parent'),stopped=await stopAfterCheckpoint(x,'SIGKILL',{killWorker:false,timeoutMs:1500});
+ const directory=path.join(x.out,stopped.report.attempts[0].artifactDirectory);
+ fs.writeFileSync(path.join(x.out,'permit.txt'),'healthy retries');
+ const resumed=x.run(['--resume','--diagnose','--timeout-ms=1500']);
+ await new Promise(resolve=>setTimeout(resolve,600));fs.writeFileSync(path.join(x.out,'release-late-failure.txt'),'release old worker only');
+ const deadline=Date.now()+5000;while(!fs.existsSync(path.join(directory,'late-failure.json'))&&Date.now()<deadline)await new Promise(resolve=>setTimeout(resolve,20));
+ assert.ok(fs.existsSync(path.join(directory,'late-failure.json')),'old worker must really observe FAIL after resume begins');
+ const run=await resumed;assertRetainedFailure(run,'INTERRUPTED');
+ assert.equal(run.report.attempts.length,4);assert.ok(run.report.attempts.slice(1).every(a=>a.verdict==='PASS'));
+ assert.equal(run.report.attempts[0].observationStream.state,'TERMINAL');
+ assert.ok(run.report.attempts[0].failureObservations.sequence>=2);
+ assert.ok(Date.parse(run.report.attempts[0].endedAt)>=JSON.parse(fs.readFileSync(path.join(directory,'late-failure.json'),'utf8')).at);
+});
+
+test('an unverified prior observation stream blocks PASS even after a completed healthy retry',()=>{
+ const attempts=cells.map((c,i)=>{
+   const id=String(i),tokenDigest=api.sha256('synthetic-token-'+i),identity={bindingDigest:'synthetic-binding',attemptId:id,cellId:c.id,tokenDigest};
+   const terminal={schema:'r003b-observation-terminal/1',...identity,checkpoint:null,proof:{kind:'exclusive-kernel-lease',id:api.sha256(api.stable(api.kernelLeaseAddress('observations',api.stable(identity))))}};terminal.digest=api.sha256(api.stable(terminal));
+   return {id,cellId:c.id,status:'COMPLETED',failureCustody:{tokenDigest},observationStream:{state:'TERMINAL',terminal},rows:[row('R-1','PASS')]};
+ });
+ assert.equal(api.aggregateReport({cells,requiredRows:['R-1'],attempts}).verdict,'PASS');
+ assert.equal(api.aggregateReport({cells,requiredRows:['R-1'],attempts:attempts.map(a=>({...a,observationStream:{state:'TERMINAL'}}))}).verdict,'NOT RUN');
+ const open={id:'older',cellId:cells[0].id,status:'RUNNING',observationStream:{state:'UNVERIFIED'},rows:[row('R-1','NOT RUN')]};
+ assert.equal(api.aggregateReport({cells,requiredRows:['R-1'],attempts:[open,...attempts]}).verdict,'NOT RUN');
+ assert.equal(api.aggregateReport({cells,requiredRows:['R-1'],attempts:[{...open,rows:[row('R-1','FAIL')]},...attempts]}).verdict,'FAIL');
+});
+
+test('a stale PID file cannot claim output ownership from an unrelated live process',async t=>{
+ const x=await exerciseDriver(t),first=await x.run(['--diagnose']);assert.equal(first.code,0,first.stderr);
+ fs.writeFileSync(path.join(x.out,'.r003b-lock.json'),JSON.stringify({pid:process.pid,token:'obsolete-process-file'}));
+ const run=await x.run(['--resume','--cell=chromium-control']);assert.equal(run.code,0,run.stderr);assert.equal(run.report.attempts.length,4);assert.equal(process.kill(process.pid,0),true);
+});
+
+test('busy unknown ownership stays nonterminal without killing its holder and resumes after release',async t=>{
+ const x=await failureDriver(t,'provisional-pass-timeout'),stopped=await stopAfterCheckpoint(x,'SIGKILL');
+ const attempt=stopped.report.attempts[0],identity={bindingDigest:stopped.report.bindingDigest,attemptId:attempt.id,cellId:attempt.cellId,tokenDigest:attempt.failureCustody.tokenDigest};
+ const endpoint=required('kernelLeaseAddress')('observations',api.stable(identity));let holder;
+ // SIGKILL returns before the old process's last kernel handle necessarily
+ // closes. Wait for that setup barrier before installing the unrelated holder.
+ const admissionDeadline=Date.now()+5000;
+ while(!holder&&Date.now()<admissionDeadline){
+   const candidate=require('node:net').createServer(socket=>socket.destroy());
+   const result=await new Promise((resolve,reject)=>{candidate.once('error',error=>['EADDRINUSE','EACCES'].includes(error.code)?resolve(false):reject(error));candidate.listen(typeof endpoint==='string'?{path:endpoint}:endpoint,()=>resolve(true));});
+   if(result)holder=candidate;else await new Promise(resolve=>setTimeout(resolve,25));
+ }
+ assert.ok(holder,'old killed worker must release the endpoint before unrelated-holder setup');
+ fs.writeFileSync(path.join(x.out,'permit.txt'),'healthy retry');
+ try{
+   const blocked=await x.run(['--resume','--diagnose','--campaign-timeout-ms=600']);assert.equal(blocked.code,2,blocked.stderr);assert.equal(blocked.report.attempts.length,1);assert.equal(blocked.report.attempts[0].status,'RUNNING');assert.equal(blocked.report.attempts[0].observationStream.state,'UNVERIFIED');assert.ok(blocked.report.rows.every(r=>r.verdict==='NOT RUN'));assert.equal(holder.listening,true);
+ }finally{await new Promise(resolve=>holder.close(resolve));}
+ const resumed=await x.run(['--resume','--diagnose']);assert.equal(resumed.code,0,resumed.stderr);assert.equal(resumed.report.attempts.length,4);assert.equal(resumed.report.attempts[0].observationStream.state,'TERMINAL');
+});
+
+test('output kernel ownership cannot be stolen even when its PID file is stale',async t=>{
+ const x=await exerciseDriver(t),first=await x.run(['--diagnose']);assert.equal(first.code,0,first.stderr);
+ const real=fs.realpathSync(x.out),endpoint=api.kernelLeaseAddress('output',process.platform==='win32'?real.toLowerCase():real),holder=require('node:net').createServer(socket=>socket.destroy());
+ await new Promise((resolve,reject)=>{holder.once('error',reject);holder.listen(typeof endpoint==='string'?{path:endpoint}:endpoint,resolve);});
+ fs.writeFileSync(path.join(x.out,'.r003b-lock.json'),JSON.stringify({pid:2147483647,token:'not-authority'}));const before=fs.readFileSync(path.join(x.out,'report.json'));
+ try{const refused=await x.run(['--resume','--cell=chromium-control']);assert.notEqual(refused.code,0);assert.match(refused.stderr,/owned by another live controller/);assert.equal(holder.listening,true);assert.deepEqual(fs.readFileSync(path.join(x.out,'report.json')),before);}
+ finally{await new Promise(resolve=>holder.close(resolve));}
+});
+
+test('terminal seal prevents a delayed worker from opening a new observation stream',async t=>{
+ const x=await exerciseDriver(t),outputDir=path.join(x.d,'not-yet-started');fs.mkdirSync(outputDir);
+ const common=path.resolve(__dirname,'../tools/qa/r003b_campaign_common.cjs'),guard=path.join(path.dirname(common),'v1_net_guard.cjs');
+ const files=[x.driver,common,guard,path.join(x.repo.root,'tests/r0002-ordinary.json')].map(file=>({path:file.startsWith(x.repo.root+path.sep)?path.relative(x.repo.root,file).split(path.sep).join('/'):'framework/'+path.basename(file),bytes:fs.statSync(file).size,sha256:api.sha256(fs.readFileSync(file))})).sort((a,b)=>a.path.localeCompare(b.path));
+ const manifest={schema:'r003b-worker/1',token:'synthetic-delayed-start',bindingDigest:'synthetic-sealed-stream',attemptId:'sealed-before-start',workerDeadline:Date.now()+4000,cell:{...cells[0],timeoutMs:1500},options:{repo:x.repo.root},harness:{gitCommit:x.repo.candidate,files},subjects:{},ordinary:{},evidenceKind:'synthetic-unit-control',outputDir,resultFile:path.join(outputDir,'worker-result.json')};
+ const settled=await required('settleObservationStream')(manifest);assert.equal(settled.observationStream.state,'TERMINAL');assert.equal(settled.checkpoint,null);
+ const input=path.join(outputDir,'worker-input.json');fs.writeFileSync(input,JSON.stringify(manifest));
+ assert.throws(()=>execFileSync(process.execPath,[x.driver,'--_r003b-worker',input],{cwd:x.repo.root,env:{...process.env,R003B_WORKER_TOKEN:manifest.token},encoding:'utf8',stdio:'pipe',timeout:3000}),error=>{assert.match(error.stderr,/terminal.*delayed worker refused/);return true;});
+ assert.equal(fs.existsSync(path.join(outputDir,'worker-observations.json')),false);assert.equal(fs.existsSync(path.join(outputDir,'synthetic.json')),false);
+});
+
+test('completed attempts retain their terminal proof and reject its deletion on resume',async t=>{
+ const x=await exerciseDriver(t),first=await x.run(['--diagnose']);assert.equal(first.code,0,first.stderr);assert.ok(first.report.attempts.every(a=>a.observationStream.state==='TERMINAL'));
+ const before=fs.readFileSync(path.join(x.out,'report.json'));fs.unlinkSync(path.join(x.out,first.report.attempts[0].artifactDirectory,'worker-terminal.json'));
+ const refused=await x.run(['--resume','--cell=chromium-control']);assert.notEqual(refused.code,0);assert.match(refused.stderr,/terminal seal missing/);assert.deepEqual(fs.readFileSync(path.join(x.out,'report.json')),before);
+});
+
+test('kernel namespace uses bound inputs, local Linux transport and a valid Windows pipe path',()=>{
+ const address=required('kernelLeaseAddress'),linux=address('observations','one','linux'),windows=address('observations','one','win32');
+ assert.match(linux.host,/^127\./);assert.ok(linux.port>=16384&&linux.port<=65535);assert.match(windows,/^\\\\\.\\pipe\\r003b-observations-[a-f0-9]{64}$/);assert.notDeepEqual(address('observations','two','linux'),linux);assert.notEqual(address('output','one','win32'),windows);
+});
+
+test('a Windows-style access-denied busy lease is treated as unavailable ownership',async()=>{
+ const Module=require('node:module'),{EventEmitter}=require('node:events'),file=path.resolve(__dirname,'../tools/qa/r003b_campaign_common.cjs');
+ const compiled=new Module(file,module);compiled.filename=file;compiled.paths=Module._nodeModulePaths(path.dirname(file));const realRequire=compiled.require.bind(compiled);
+ compiled.require=name=>name==='node:net'?{createServer(){const server=new EventEmitter();server.listen=()=>{queueMicrotask(()=>server.emit('error',Object.assign(new Error('existing pipe instance'),{code:'EACCES'})));};return server;}}:realRequire(name);
+ compiled._compile(fs.readFileSync(file,'utf8'),file);
+ assert.equal(await compiled.exports.acquireObservationLease({cell:cells[0],token:'synthetic',bindingDigest:'synthetic',attemptId:'one'}),null);
+});
+
+test('resume refuses stale or corrupt failure checkpoints before altering prior report',async t=>{
+ const x=await failureDriver(t,'checkpoint-timeout'),stopped=await stopAfterCheckpoint(x,'SIGKILL');
+ const reportFile=path.join(x.out,'report.json'),before=fs.readFileSync(reportFile),file=path.join(x.out,stopped.report.attempts[0].artifactDirectory,'worker-observations.json'),original=fs.readFileSync(file);
+ for(const field of ['bindingDigest','token','cellId','attemptId']){
+   const value=JSON.parse(original);value[field]='foreign-'+field;const {digest:unused,...bound}=value;value.digest=api.sha256(api.stable(bound));fs.writeFileSync(file,JSON.stringify(value));
+   const run=await x.run(['--resume','--cell=chromium-control']);assert.notEqual(run.code,0);assert.match(run.stderr,/checkpoint.*binding|integrity/i);assert.deepEqual(fs.readFileSync(reportFile),before);
+ }
+ fs.writeFileSync(file,original);
+});
+
+test('subject fixture is immutable, source independent and bound to effective browser settings',async t=>{
+ const d=await scratch(t),create=required('createIsolatedSubject'),PW=createFakePlaywright();fs.writeFileSync(path.join(d,'index.html'),'fixture');
+ const applied={init:[]},launch=PW.chromium.launch;PW.chromium.launch=async launchOptions=>{applied.launch=launchOptions;const browser=await launch(launchOptions),newContext=browser.newContext;browser.newContext=async contextOptions=>{applied.context=contextOptions;const context=await newContext(contextOptions),addInitScript=context.addInitScript;context.addInitScript=async(...args)=>{applied.init.push(args);return addInitScript(...args);};return context;};return browser;};
+ const weather={temperature:3,cloudHigh:42},overrides={host:false,timezone:'UTC',instant:1788808500000,clockMode:'fixed',weather,hash:'#lat=1&lon=2&tz=UTC',reducedMotion:'reduce',viewport:{width:500,height:700}};
+ const ordinary={timings:{Fajr:'05:00'}};
+ const first=await create({PW,subject:{root:d,identity:{commit:'baseline'}},cell:cells[0],overrides,ordinary});
+ try{
+   const f=first.fixture;assert.equal(f.schema,'r003b-subject-fixture/1');assert.equal(f.instant,'2026-09-07T19:15:00.000Z');assert.equal(f.epochMs,1788808500000);assert.equal(f.clockMode,'fixed');assert.equal(f.timezone,'UTC');assert.equal(f.weather.temperature,3);assert.equal(f.weather.dewPoint,14);assert.equal(f.prayerDigest,api.sha256(api.stable(ordinary)));assert.equal(f.reducedMotion,'reduce');assert.deepEqual(f.viewport,{width:500,height:700});assert.equal(f.dpr,1);assert.equal(f.hash,new URL(first.url).hash);assert.equal(f.entry,'index.html');assert.equal(f.host,null);assert.ok(!('identity'in f));assert.throws(()=>{f.weather.temperature=99;},TypeError);
+   assert.deepEqual(applied.context.viewport,f.viewport);assert.equal(applied.context.deviceScaleFactor,f.dpr);assert.equal(applied.context.timezoneId,f.timezone);assert.equal(applied.context.reducedMotion,f.reducedMotion);assert.equal(applied.launch.headless,f.headless);assert.deepEqual(applied.init[0][1].configuration,f);assert.deepEqual(applied.init[0][1].weather,f.weather);assert.equal(applied.init[0][1].instant,f.epochMs);assert.equal(new URL(first.frame.url()).hash,f.hash);
+   const second=await create({PW:createFakePlaywright(),subject:{root:d,identity:{commit:'candidate'}},cell:cells[0],overrides,ordinary});try{assert.equal(second.fixture.digest,f.digest);}finally{await second.close();}
+   const changed=await create({PW:createFakePlaywright(),subject:{root:d,identity:{commit:'candidate'}},cell:cells[0],overrides:{...overrides,instant:1788808501000},ordinary});try{assert.notEqual(changed.fixture.digest,f.digest);}finally{await changed.close();}
+   weather.temperature=99;assert.equal(f.weather.temperature,3);
+ }finally{await first.close();}
+ await assert.rejects(create({PW,subject:{root:d,identity:{}},cell:cells[0],overrides:{...overrides,timezoneId:'Europe/London'},ordinary}),/contradictory.*timezone/);
+ await assert.rejects(create({PW,subject:{root:d,identity:{}},cell:cells[0],overrides:{...overrides,clockMode:'paused'},ordinary}),/clock mode/);
+});
+
+test('fixture binds the actual Firefox launch preferences and admits semantic timezone aliases',async t=>{
+ const create=required('createIsolatedSubject'),ordinary={timings:{Fajr:'05:00'}},cell={...cells[1]},overrides={timezone:'UTC',timezoneId:'Etc/UTC',hash:'#lat=1&lon=2&tz=Etc%2FUTC',headless:false,host:false,firefoxUserPrefs:{'gfx.webrender.all':true}};
+ const d=await scratch(t),PW=createFakePlaywright();fs.writeFileSync(path.join(d,'index.html'),'fixture');let applied;const launch=PW.firefox.launch;PW.firefox.launch=async value=>{applied=value;return launch(value);};
+ const subject=await create({PW,subject:{root:d,identity:{}},cell,overrides,ordinary});
+ try{
+  const first=subject.fixture;assert.equal(first.timezone,'UTC');assert.equal(first.hash,'#lat=1&lon=2&tz=Etc%2FUTC');assert.equal(first.launch.firefoxUserPrefs['gfx.webrender.all'],true);
+  assert.deepEqual(applied.firefoxUserPrefs,first.launch.firefoxUserPrefs);assert.deepEqual(applied.args,first.launch.args);assert.equal(applied.headless,first.launch.headless);
+  const other=await create({PW:createFakePlaywright(),subject:{root:d,identity:{}},cell,overrides:{...overrides,firefoxUserPrefs:{'gfx.webrender.software':true}},ordinary});
+  try{assert.notEqual(first.digest,other.fixture.digest,'different rendering backends cannot share fixture custody');assert.equal(other.fixture.launch.firefoxUserPrefs['gfx.webrender.software'],true);}finally{await other.close();}
+ }finally{await subject.close();}
+ await assert.rejects(create({PW,subject:{root:d,identity:{}},cell,overrides:{...overrides,timezoneId:'Europe/London'},ordinary}),/contradictory.*timezone/);
+});
+
+test('subject admission refuses a different actual navigation or nonfinite fixture input',async t=>{
+ const d=await scratch(t),create=required('createIsolatedSubject'),PW=createFakePlaywright();fs.writeFileSync(path.join(d,'index.html'),'fixture');
+ const beforeNavigate=({page})=>{const goto=page.goto;page.goto=url=>goto(url+'&simTime=01:00');};
+ await assert.rejects(create({PW,subject:{root:d,identity:{}},cell:cells[0],overrides:{host:false,beforeNavigate},ordinary:{}}),/navigation.*bound fixture/);
+ await assert.rejects(create({PW,subject:{root:d,identity:{}},cell:cells[0],overrides:{host:false,weather:{temperature:Infinity}},ordinary:{}}),/non-finite fixture/);
+});
+
+test('combined driver records failures before artifact writes and passes required stimulus plus collector checkpoints',async()=>{
+ const Module=require('node:module'),file=path.resolve(__dirname,'../tools/qa/r003b_combined_campaign.cjs'),observed=[],collectorCallbacks=[],gateArguments=[];
+ const recordRows=rows=>observed.push(...rows),scene={id:'forced-halo-1230',optic:'halo',hash:'#test',weather:{},weatherId:'synthetic',requiredFeatures:['sun','horizon']};
+ const stubs={
+   './r003b_s1_capture.cjs':{initObservation(){},waitForStage:async()=>{},collectS1Registration:async args=>{collectorCallbacks.push(args.recordRows);return {};},collectRegistrationMutant:async()=>({})},
+   './r003b_s1_compare.cjs':{observeRegistrationFailures:({recordRows})=>recordRows([row('S1-07','FAIL','synthetic partial registration failure')]),compareRegistration:()=>({rows:[row('S1-07','FAIL','synthetic registration failure')],measurements:{}})},
+   './r003b_s2_registration.cjs':{collectGateC:async()=>({synthetic:true}),requiredOpticsForScene:value=>{assert.equal(value,scene);return ['sunhalo'];},assessGateC:value=>{gateArguments.push(value);return {verdict:'FAIL',reason:'synthetic optical failure'};}}
+ };
+ const compiled=new Module(file,module);compiled.filename=file;compiled.paths=Module._nodeModulePaths(path.dirname(file));const originalRequire=compiled.require.bind(compiled);compiled.require=name=>stubs[name]||originalRequire(name);compiled._compile(fs.readFileSync(file,'utf8'),file);
+ const context={outputDir:'/synthetic-only',recordRows,writeJSON:async()=>{throw Error('synthetic artifact write failure');},openSubject:async()=>({frame:{evaluate:async()=>{}},page:{screenshot:async()=>{}},close:async()=>{}})};
+ await assert.rejects(compiled.exports.runCell({...context,cell:{id:'combined',engine:'chromium',instant:0,rowIds:['S1-07','S2-08'],scene}}),/artifact write failure/);
+ assert.ok(observed.some(value=>value.id==='S1-07'&&value.verdict==='FAIL'));assert.equal(collectorCallbacks.length,3);assert.ok(collectorCallbacks.every(callback=>callback===recordRows));
+ observed.length=0;
+ await assert.rejects(compiled.exports.runCell({...context,cell:{id:'combined',engine:'chromium',instant:0,rowIds:['S2-08'],scene}}),/artifact write failure/);
+ assert.equal(observed[0].id,'S2-08');assert.equal(observed[0].verdict,'FAIL');assert.deepEqual(gateArguments[0].requiredOptics,['sunhalo']);
+});
+
+test('combined registration mutant receives the live failure checkpoint before later persistence and cleanup',async()=>{
+ const Module=require('node:module'),file=path.resolve(__dirname,'../tools/qa/r003b_combined_campaign.cjs'),observed=[],events=[];
+ const recordRows=rows=>{events.push('checkpoint');observed.push(...rows);};
+ const stubs={
+  './r003b_s1_capture.cjs':{initObservation(){},waitForStage:async()=>{},collectS1Registration:async()=>({}),collectRegistrationMutant:async args=>{assert.equal(args.recordRows,recordRows);args.recordRows([row('S1-07','FAIL','synthetic undetected required 3px control')]);events.push('persistence failure');throw Error('seeded mutant archive write failure');}},
+  './r003b_s1_compare.cjs':{observeRegistrationFailures(){}}
+ };
+ const compiled=new Module(file,module);compiled.filename=file;compiled.paths=Module._nodeModulePaths(path.dirname(file));const originalRequire=compiled.require.bind(compiled);compiled.require=name=>stubs[name]||originalRequire(name);compiled._compile(fs.readFileSync(file,'utf8'),file);
+ const scene={id:'synthetic',hash:'#test',weather:{},weatherId:'synthetic',requiredFeatures:['sun','horizon']};
+ await assert.rejects(compiled.exports.runCell({cell:{id:'combined',engine:'chromium',instant:0,rowIds:['S1-07'],scene},outputDir:'/synthetic-only',recordRows,writeJSON:async()=>{},openSubject:async role=>({frame:{evaluate:async()=>{}},close:async()=>{if(role==='candidate')events.push('cleanup');}})}),/seeded mutant archive write failure/);
+ assert.equal(observed.length,1);assert.equal(observed[0].verdict,'FAIL');assert.deepEqual(events,['checkpoint','persistence failure','cleanup']);
 });

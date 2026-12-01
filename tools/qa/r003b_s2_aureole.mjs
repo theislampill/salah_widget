@@ -64,8 +64,10 @@ export function qualifyPublishedFit(record){
  if(!record?.eligibility?.eligible)return {verdict:'INCONCLUSIVE',reason:'scene is outside fully active aureole registration'};
  const published=record.publication;
  if(record.presentationMatchesAccepted!==true||published?.verdict!=='PASS'||!Number.isSafeInteger(published.frameId)||published.frameId!==record.frameId||!(published.writeSequence>0))return {verdict:'NOT RUN',reason:'actual publication of this exact accepted frame is required before pixel fitting'};
- if(!record.calibration||!record.fit)return {verdict:'NOT RUN',reason:'published canvas has no complete calibrated pixel fit'};
- if(!record.calibration||record.calibration.error>.5||!Number.isFinite(record.calibration.error)||!record.fit?.identifiable||record.fit.atBoundary)return {verdict:'FAIL',reason:'2-D fit is not calibrated/identifiable within0.5px'};
+ if(!record.calibration)return {verdict:'NOT RUN',reason:'published canvas has no calibration observation'};
+ if(record.calibration.error>.5||!Number.isFinite(record.calibration.error))return {verdict:'FAIL',reason:'2-D fit is not calibrated within0.5px'};
+ if(!record.fit)return {verdict:'NOT RUN',reason:'published canvas has no complete calibrated pixel fit'};
+ if(!record.fit.identifiable||record.fit.atBoundary)return {verdict:'FAIL',reason:'2-D fit is not identifiable within its calibrated search'};
  if(!Number.isFinite(record.offset?.norm))return {verdict:'NOT RUN',reason:'missing fitted CSS offset'};
  if(!Number.isFinite(record.fit.rms))return {verdict:'NOT RUN',reason:'missing canvas/template residual'};
  if(record.fit.rms>2)return {verdict:'INCONCLUSIVE',reason:'canvas/template residual exceeds2code diagnostic admission; inspect clouds/composition/model before claiming a centre'};
@@ -99,6 +101,7 @@ export function assayCapturedCanvas(snapshot){
  const template=(x,y)=>{const shown=nativeSkyPresentation(raw,view,{x,y,presence:1});const bytes=encodeNativeFrame(shown.linear,r.effectiveExposure);return indices.map(i=>bytes[i]);};
  const known={x:centre.x+5.5,y:centre.y-3.25};const calibrationFit=fitTemplate2D(template(known.x,known.y),template,{centre,radius:12,coarse:6,refine:[2,.5,.125]});
  const calibration={known,fit:calibrationFit,error:Math.hypot(calibrationFit.x-known.x,calibrationFit.y-known.y)};
+ if(!Number.isFinite(calibration.error)||calibration.error>.5)return {...measured,calibration};
  const fit=fitTemplate2D(observed,template,{centre}),fittedCSS={x:canvas.x+fit.x*canvas.width/r.width,y:canvas.y+fit.y*canvas.height/r.height};
  const offset={x:fittedCSS.x-bodyCSS.x,y:fittedCSS.y-bodyCSS.y};offset.norm=Math.hypot(offset.x,offset.y);
  return {...measured,fit,calibration,offset,fittedCSS,samples:observed.length};
@@ -106,30 +109,40 @@ export function assayCapturedCanvas(snapshot){
 export function assayCurrentCanvas(){return assayCapturedCanvas(captureCanvasSnapshot());}
 
 // Called by the existing TEST-only native rAF sampler. No new loop or compose/request is installed.
-// Readback is bounded; optimisation is deferred until finish(), after the timed trace has ended.
+// Readback is bounded; optimisation is deferred until after the timed trace.
+// seal()/next() let the Node owner adjudicate and sink one received fit before
+// asking the browser to fit a sibling. There is no bulk fit-and-return shortcut.
 export function createComposeSampler({getState=()=>window.realSkyState?.(),capture=captureCanvasSnapshot,analyse=assayCapturedCanvas,intervalMs=500,maxSamples=10}={}){
  if(!(intervalMs>=250)||!Number.isInteger(maxSamples)||maxSamples<2||maxSamples>24)throw new Error('invalid bounded compose sample plan');
- const captures=[],errors=[];let lastAt=-Infinity,lastCount=null,finished=false;
+ const captures=[],errors=[],pendingPixels=new Map();let lastAt=-Infinity,lastCount=null,finished=false,nextIndex=0;
+ const samplePlan={intervalMs,maxSamples,trigger:'changed native presentation draw/skip counters; observed in existing real-rAF trace'};
+ function seal(){if(finished)throw new Error('compose sampler already sealed');finished=true;return {schema:'r003b-s2-compose-aureole/2',samplePlan,count:captures.length,errors:errors.slice()};}
+ function next(){
+  if(!finished)throw new Error('compose sampler must be sealed before fitting');if(nextIndex>=captures.length)return null;
+  const pixelIndex=nextIndex,{snapshot,...meta}=captures[pixelIndex];captures[nextIndex++]=null;
+  try{const measured=analyse(snapshot);pendingPixels.set(pixelIndex,snapshot.pixels);return {...measured,...meta,pixelIndex};}
+  catch(e){const error={t:snapshot.t,elapsedMs:meta.elapsedMs,reason:String(e.message||e)};errors.push(error);return {...meta,error:error.reason};}
+ }
+ function pixels(index){const captured=pendingPixels.get(index);if(!captured)throw new Error('compose pixels unavailable for the requested sample');const result={width:captured.width,height:captured.height,data:Array.from(captured.data)};pendingPixels.delete(index);return result;}
  return {sample(t,elapsedMs){
   if(finished||captures.length>=maxSamples||t-lastAt<intervalMs)return;
   try{const state=getState(),count=state?.presentationDraws+':'+state?.presentationSkips;
    if(state?.status!=='ready'||!Number.isInteger(state.presentationDraws)||!Number.isInteger(state.presentationSkips)||count===lastCount)return;
    const snapshot=capture();captures.push({snapshot,elapsedMs,settled:elapsedMs>=3200,composition:{draws:state.presentationDraws,skips:state.presentationSkips}});lastAt=t;lastCount=count;
   }catch(e){lastAt=t;if(errors.length<24)errors.push({t,elapsedMs,reason:String(e.message||e)});}
- },finish(){
-  if(finished)throw new Error('compose sampler already finished');finished=true;
-  const samples=captures.map(({snapshot,...meta})=>{try{return {...analyse(snapshot),...meta,pixels:{width:snapshot.pixels.width,height:snapshot.pixels.height,data:Array.from(snapshot.pixels.data)}};}catch(e){errors.push({t:snapshot.t,elapsedMs:meta.elapsedMs,reason:String(e.message||e)});return {...meta,error:String(e.message||e)};}});
-  captures.length=0;return {schema:'r003b-s2-compose-aureole/1',samplePlan:{intervalMs,maxSamples,trigger:'changed native presentation draw/skip counters; observed in existing real-rAF trace'},samples,errors};
- }};
+ },seal,next,pixels};
+}
+export function qualifyComposeSample(sample){
+ if(!sample?.pixelRead||sample.pixelRead.bytes!==sample.pixelRead.width*sample.pixelRead.height*4)return {verdict:'NOT RUN',reason:'actual canvas readback is missing; accepted-frame metadata alone cannot qualify'};
+ const result=qualifyPublishedFit(sample);return {...result,routed:sample.settled?result.routed??null:null};
 }
 export function qualifyComposeSamples({samples,errors=[]}={}){
- if(!Array.isArray(samples)||samples.length<2)return {verdict:'NOT RUN',reason:'at least two native compose pixel samples are required'};
- if(samples.some(s=>!s.pixelRead||s.pixelRead.bytes!==s.pixelRead.width*s.pixelRead.height*4))return {verdict:'NOT RUN',reason:'actual canvas readback is missing; accepted-frame metadata alone cannot qualify'};
+ const observations=Array.isArray(samples)?samples.map(qualifyComposeSample):[],failures=observations.filter(r=>r.verdict==='FAIL');
+ if(failures.length)return {verdict:'FAIL',reason:'compose fit calibration/identifiability failed: '+failures.map(r=>r.reason).join('; '),observations,incomplete:observations.some(r=>r.verdict==='NOT RUN')||errors.length>0||samples.length<2};
+ if(!Array.isArray(samples)||samples.length<2)return {verdict:'NOT RUN',reason:'at least two native compose pixel samples are required',observations};
+ const missing=observations.filter(r=>r.verdict==='NOT RUN');if(missing.length)return {verdict:'NOT RUN',reason:missing.map(r=>r.reason).join('; '),observations};
  const eligible=samples.filter(s=>s.eligibility?.eligible),routed=[];
  if(!eligible.length)return {verdict:'INCONCLUSIVE',reason:'captured near-sunrise composes have no fully active relocated aureole; physical-lobe diagnostics retained without a body-coincidence claim',eligible:0,sampled:samples.length,routed};
- if(eligible.some(s=>s.publication?.verdict!=='PASS'||s.publication.frameId!==s.frameId||!(s.publication.writeSequence>0)||s.presentationMatchesAccepted!==true))return {verdict:'NOT RUN',reason:'eligible compose pixels are not bound to their actual accepted-frame publication'};
- if(eligible.some(s=>!s.fit||!Number.isFinite(s.offset?.norm)))return {verdict:'NOT RUN',reason:'an eligible captured compose has no actual pixel fit'};
- if(eligible.some(s=>!s.calibration||!Number.isFinite(s.calibration.error)||s.calibration.error>.5||!s.fit.identifiable||s.fit.atBoundary))return {verdict:'FAIL',reason:'compose fit calibration/identifiability failed'};
  if(eligible.some(s=>s.settled&&s.offset.norm>2))routed.push('R0034');
  if(errors.length||samples.some(s=>s.presentationMatchesAccepted!==true)||eligible.some(s=>s.fit.rms>2)||eligible.length!==samples.length||samples[0].elapsedMs>1000||samples.at(-1).elapsedMs<3200)return {verdict:'INCONCLUSIVE',reason:'compose coverage, active relocation, presented-frame match or fit residual is incomplete',eligible:eligible.length,sampled:samples.length,routed};
  return {verdict:'PASS',reason:'actual canvas fits recorded at native composes during the natural return; any real settled >2px result is routed, not corrected',eligible:eligible.length,sampled:samples.length,routed};
