@@ -1,3 +1,4 @@
+import {beginNativeMeasurement,endNativeMeasurement} from './native-measurement.mjs';
 import {nativeResultCurrent,nativeDiscMask} from './native-contract.mjs';
 import {renderNativeBackgroundPreview} from './native-preview.mjs';
 import {NativeForegroundCapture,NativeSolarMaskPublication,nativeForegroundRows} from './native-composition.mjs';
@@ -111,6 +112,8 @@ export function startNativeSkyPreview(){
  }
  function rejectPreview(error,prepared){paintFailed(error,prepared.next,prepared.retried);}
  function publishPreview(solarMask,prepared){
+  const measurementSpan=typeof beginNativeMeasurement==='function'?beginNativeMeasurement('previewCompose'):null;
+  try{
   const {next,pixels,base,image,revision,retried,bottom,rows,capture}=prepared;
     if(pendingValue===next)pendingValue=null;
     if(disposed||card.classList.contains('real-sky-composed')||catalogueRevision!==revision)return false;
@@ -141,6 +144,8 @@ export function startNativeSkyPreview(){
     // R0035: modulate the new publication in this same turn (no base-star frame between modulated frames).
     scintillationDriver?.published({...published,overlay:card.classList.contains('settings-open')},lastPaint);
     return true;
+
+  }finally{if(typeof endNativeMeasurement==='function')endNativeMeasurement(measurementSpan);}
  }
  function paint(next=value,pixels=null,prepared=null,retried=false){
   if(!next||disposed)return;

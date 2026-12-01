@@ -58,8 +58,10 @@
   // R0035 candidate rebind (issue 102): first-paint 9b60b9b5 -> a5f77a22, because the first-paint block bundles the
   // preview host and native-scintillation.mjs (presentation-rate star scintillation). moon-initial and
   // moon-refinement unchanged. Corrections rebind (review of 4a073fb3, host driver): a5f77a22 -> f8950c96 -> e529285a (failure bound) -> f78bcd7a (amplitude 2026-11-30). Awaits review.
+  // R0035 2026-12-01: optional source-owned measurement spans, disabled by default.
+  // Reviewed integration changes are in native-composition, native-preview-host and native-measurement.
   const SPLIT_PINS=Object.freeze({
-    'first-paint':'f78bcd7a73b3d489e5138b9d2831e45347e1f9800649da4bb551b933e947afe8',
+    'first-paint':'b038be103b500b0114a40f0cc8339f99d7c4cf1780cbabd5c456659eb8215acc',
     'moon-initial':'dcede55ceca5cf562727a6ad024d58192b8ee686cc2a250d4bd855762e2e77ab',
     'moon-refinement':'93afaebdcb06b2d15d7d5381a90f0c976b3e465f70937cc7121045b186691117'
   });
@@ -67,6 +69,18 @@
   // merely fewer surviving script tags. Current generated semantic mutants remain admissible:
   // no current native-body digest is pinned here.
   const RETAINED_INPUTS=Object.freeze({
+    // R0035 complete measurement control: full scintillation opportunity joins the source census.
+    'f45bc22c4160379798f2e818b524a3eff2da6e2f8206a0d18b80fe7000f520f7':Object.freeze({
+      profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'candidate',path:'index.html',
+      parentSha256:'c3b52db37b7f4284cd5b87b8c7c1f118caed7b9f1fff532a76eecdd0464362e4',
+      transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.',
+      layout:'config,first-paint,native,sky,moon-file,moon-host'}),
+    // R0035 instrumented-main control; retains every historical admission.
+    '3350f5d80e5e03be8e7d87810980d5c6f3d61fc4772765025a587de41bd30d2d':Object.freeze({
+      profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'candidate',path:'index.html',
+      parentSha256:'b9d07da07ae0e3f3c4e6848a1fa9610da887b8091e8054c3cdbd02b67ee995f5',
+      transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.',
+      layout:'config,first-paint,native,sky,moon-file,moon-host'}),
     // R002F-A2 S1 rebind (issue 96): rebuilt native source and legacy Moon structural control.
     'a9545ee8b9a1d1c71422642c0cef9893047f8c9c7ba6c55fbae71d857278afce':Object.freeze({
       profile:'current-authored-native',kind:'current-authored-source',commit:'candidate',path:'src/native/index.html',layout:'config,native'}),

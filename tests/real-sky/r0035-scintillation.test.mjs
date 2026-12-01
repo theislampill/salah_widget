@@ -20,7 +20,7 @@ const scintSource=fs.readFileSync(SCINT,'utf8');
 const real=await import(SCINT);
 const hostModule=await import(HOST),starModule=await import(STAR);
 const refinedSource=fs.readFileSync(HOST,'utf8');
-const loadScint=async source=>import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
+const loadScint=async source=>import('data:text/javascript;base64,'+Buffer.from(source.replace("from './native-measurement.mjs'",'from '+JSON.stringify(new URL('../../real-sky/native-measurement.mjs',import.meta.url).href))).toString('base64'));
 function loadRefined(source){
  const a=source.indexOf('export function nativeRefinedScintillationPixels'),b=source.indexOf('// Solar obstruction depends on captured alpha only.');
  assert(a>0&&b>a,'refined pixel function anchors');

@@ -1,3 +1,4 @@
+import {beginNativeMeasurement,endNativeMeasurement} from './native-measurement.mjs';
 /** R0035 presentation-rate stellar scintillation (machine ISM-SKY-002, branch i).
  *
  * Scope: a zero-mean brightness modulation of point stars that are already
@@ -335,6 +336,7 @@ export class NativeScintillationDriver{
   const latched=this.latched;this.latched=null;const ok=this.run(snapshot,now,true);if(ok&&latched)this.host.report(null);return ok;
  }
  run(snapshot,now,republish){
+  const measurementSpan=typeof beginNativeMeasurement==='function'?beginNativeMeasurement('scintillation'):null;
   const L=this.layer;
   try{
    const away=this.host.displayed();
@@ -351,6 +353,6 @@ export class NativeScintillationDriver{
    if(++this.failures>=3)this.disabled={key:this.host.sceneKey?.(),reason};
    if(dirty){this.awaitRepaint=true;this.host.repaint(reason);}
    return false;
-  }
+  }finally{if(typeof endNativeMeasurement==='function')endNativeMeasurement(measurementSpan);}
  }
 }

@@ -1,3 +1,4 @@
+import {beginNativeMeasurement,endNativeMeasurement} from './native-measurement.mjs';
 import {nativeJob,nativeIdentity,nativeResultCurrent,nativeCalendarComposite,nativeDiscMask} from './native-contract.mjs';
 import {requireNativeWorker} from './native-worker-policy.mjs';
 import {ReferenceRenderClient} from './core/src/reference-worker-client.mjs';
@@ -151,6 +152,8 @@ export function startNativeSky(pack,workerSource,physical){
  }
  function rejectComposition(error,capture){compositionFailed(error,capture.acceptedFrame,capture.acceptedJob);}
  function publishComposition(solarMask,capture){
+  const measurementSpan=typeof beginNativeMeasurement==='function'?beginNativeMeasurement('publishComposition'):null;
+  try{
   const {acceptedFrame,acceptedJob,image,bottom,rows,presentation,joined,started}=capture;
      if(pendingJob===acceptedJob)pendingJob=null;
      // Decode completion owns only these captured bytes and this accepted job.
@@ -178,8 +181,12 @@ export function startNativeSky(pack,workerSource,physical){
      // R0035: modulate the new publication in this same turn (no base-star frame between modulated frames).
      scintillationDriver?.published({...snapshot(),overlay:card.classList.contains('settings-open')},lastCompose);
      return true;
+
+  }finally{if(typeof endNativeMeasurement==='function')endNativeMeasurement(measurementSpan);}
  }
  function compose(){
+  const measurementSpan=typeof beginNativeMeasurement==='function'?beginNativeMeasurement('compose'):null;
+  try{
   if(!frame||disposed)return;
   const acceptedFrame=frame,acceptedJob=job;
 
@@ -237,6 +244,8 @@ export function startNativeSky(pack,workerSource,physical){
    canvas.style.visibility='visible';window.SalahMoonDetail?.compose(frame,encodeNativeDisplay);lastCompose=performance.now();
    if(status.last.composition)status.last.composition.lastComposeMs=lastCompose-started;
   }catch(e){compositionFailed(e,acceptedFrame,acceptedJob);}
+
+  }finally{if(typeof endNativeMeasurement==='function')endNativeMeasurement(measurementSpan);}
  }
 
  function accept(result,_id,request){
