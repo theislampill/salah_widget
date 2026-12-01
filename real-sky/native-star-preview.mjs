@@ -199,9 +199,9 @@ export function registerNativeStarPreview(preview){
  * preview's nativeCloudDisplayFrame join with the SAME mask and captured bytes;
  * the tail repeats the joined raster bytes. Gain 1 is byte-identical to the
  * displayed preview; mask 0 (opaque calendar disc) keeps the atmosphere bytes. */
-export function nativeStarPreviewScintillationPixels(preview,{mask=null,rows=preview.raster.height,cloudRGBA,moonRGBA}={}){
+export function nativeStarPreviewScintillationPixels(preview,{mask=null,rows=preview.raster.height,cloudRGBA,moonRGBA,cloudGain=1}={}){
  const r=preview.raster,prepared=preparedFields.get(r),split=r.width*rows;
- if(!prepared||mask&&mask.length!==split||cloudRGBA?.length!==split*4||moonRGBA&&moonRGBA.length!==split*4)throw new RangeError('Preview scintillation inputs');
+ if(!prepared||mask&&mask.length!==split||cloudRGBA?.length!==split*4||moonRGBA&&moonRGBA.length!==split*4||!Number.isFinite(cloudGain)||cloudGain<0||cloudGain>1)throw new RangeError('Preview scintillation inputs');
  const E=r.effectiveExposure,stellar=r.stellarLinear,diffuse=r.diffusePhysicalLinear,{source,decode}=prepared;
  const code=(p,k,g)=>{const m=p<split&&mask?mask[p]:1,v=stellar[3*p+k];
   if(m===0)return preview.atmosphereRGBA[4*p+k];
@@ -216,7 +216,7 @@ export function nativeStarPreviewScintillationPixels(preview,{mask=null,rows=pre
    if(p<split){for(let k=0;k<3;k++)region[4*h+k]=code(p,k,g);region[4*h+3]=255;for(let k=0;k<4;k++){cloud[4*h+k]=cloudRGBA[4*p+k];if(moon)moon[4*h+k]=moonRGBA[4*p+k];}headAt[h++]=j;}
    else{for(let k=0;k<3;k++)out[4*j+k]=code(p,k,g);out[4*j+3]=255;}
   }
-  if(head){const joined=nativeCloudDisplayFrame(region,cloud,moon);for(let i=0;i<head;i++)out.set(joined.subarray(4*i,4*i+4),4*headAt[i]);}
+  if(head){const joined=nativeCloudDisplayFrame(region,cloud,moon,cloudGain);for(let i=0;i<head;i++)out.set(joined.subarray(4*i,4*i+4),4*headAt[i]);}
   return out;
  };
 }

@@ -33,6 +33,16 @@ export function nativeSolarTransmission(cloudRGBA){
  * callbacks; disposal also releases the decoded resource cache.
  */
 export const nativeClearSolarMask=Object.freeze({mask:'linear-gradient(#fff,#fff)',image:null});
+// Source-over a uniform alpha (1-gain) onto the ALREADY decoded transmission
+// mask: (1-gain)+gain*T. This is the same contribution as cloud alpha*gain,
+// without another image decode, byte attenuation, or resource-wrapper ancestry.
+export function nativeSolarMaskAtGain(resource,gain=1){
+ if(typeof resource?.mask!=='string'||!Number.isFinite(gain)||gain<0||gain>1)throw new RangeError('Native solar contribution');
+ if(gain===1)return resource.mask;
+ if(gain===0||isNativeClearSolarMask(resource))return nativeClearSolarMask.mask;
+ const clear=1-gain,colour=`rgba(255,255,255,${clear})`;
+ return `linear-gradient(${colour},${colour}),${resource.mask}`;
+}
 // Preview and refined bundles have independent module scopes. The built-in
 // no-decode resource has a stable value contract across their shared owner.
 export function isNativeClearSolarMask(resource){return resource?.mask===nativeClearSolarMask.mask&&resource.image===null;}
@@ -73,14 +83,16 @@ export class NativeSolarMaskPublication{
  acknowledge(resource){this.displayed=resource;if(isNativeClearSolarMask(resource))this.decoded=null;}
  dispose(){this.cancel();this.decoded=null;this.disposed=true;}
 }
-export function nativeForeground(base,{cloudRGBA=null,moonRGBA=null,atmosphereLinear=null,exposure}={}){
+export function nativeForeground(base,{cloudRGBA=null,moonRGBA=null,atmosphereLinear=null,exposure,cloudGain=1}={}){
  if(!base||base.length%3)throw new RangeError('Native linear RGB input required');
+ if(!Number.isFinite(cloudGain)||cloudGain<0||cloudGain>1)throw new RangeError('Native cloud contribution');
  const pixels=base.length/3;for(const a of [cloudRGBA,moonRGBA])if(a)validateNativeRGBA(a,pixels);
  if(atmosphereLinear&&atmosphereLinear.length!==base.length)throw new RangeError('Native atmosphere dimensions');
  const inv=Float64Array.from({length:256},(_,i)=>nativeInverseCode(i,exposure)),out=new Float64Array(base.length);
- let cloudAlphaSum=0,maxAlpha=0,moonPixels=0;
+ let cloudAlphaSum=0,maxAlpha=0,baseAlphaSum=0,baseMaxAlpha=0,moonPixels=0;
  for(let p=0;p<pixels;p++){
-  const ci=p*4,li=p*3,ma=moonRGBA?moonRGBA[ci+3]/255:0,ca=cloudRGBA?cloudRGBA[ci+3]/255:0;
+  const ci=p*4,li=p*3,ma=moonRGBA?moonRGBA[ci+3]/255:0,baseAlpha=cloudRGBA?cloudRGBA[ci+3]/255:0,ca=baseAlpha*cloudGain;
+  baseAlphaSum+=baseAlpha;baseMaxAlpha=Math.max(baseMaxAlpha,baseAlpha);
   cloudAlphaSum+=ca;maxAlpha=Math.max(maxAlpha,ca);if(ma>0)moonPixels++;
   for(let k=0;k<3;k++){
    const v=base[li+k];if(!Number.isFinite(v)||v<0)throw new RangeError('Nonphysical native base channel');
@@ -92,7 +104,9 @@ export function nativeForeground(base,{cloudRGBA=null,moonRGBA=null,atmosphereLi
    out[li+k]=ca?nativeCloudChannel(lunar,cloudRGBA[ci+k],ca,exposure):lunar;
   }
  }
- return {linear:out,diagnostics:{cloudApplications:1,meanCloudAlpha:cloudAlphaSum/Math.max(1,pixels),maxCloudAlpha:maxAlpha,moonPixels,cloudTransmissionOwner:'1 - native painted alpha after native blur and vertical mask',order:'gas-transported sky → calendar direct-light cutout → native PBR material → bounded display-linear cloud screen → shared encode',cloudColour:'display-referred native painter; coverage before inverse tone map; not measured cloud radiance',exposureOwner:'CP7 sky+diffuse meter before calendar/foreground; native foreground excluded',saturation:'bounded cloud display energy; native lunar code 255 uses 1 - 1/131072'}};
+ return {linear:out,diagnostics:{cloudApplications:1,meanCloudAlpha:cloudAlphaSum/Math.max(1,pixels),maxCloudAlpha:maxAlpha,
+  cloudGain,baseMeanCloudAlpha:baseAlphaSum/Math.max(1,pixels),baseMaxCloudAlpha:baseMaxAlpha,
+  moonPixels,cloudTransmissionOwner:'1 - native painted alpha after native blur and vertical mask',order:'gas-transported sky → calendar direct-light cutout → native PBR material → bounded display-linear cloud screen → shared encode',cloudColour:'display-referred native painter; coverage before inverse tone map; not measured cloud radiance',exposureOwner:'CP7 sky+diffuse meter before calendar/foreground; native foreground excluded',saturation:'bounded cloud display energy; native lunar code 255 uses 1 - 1/131072'}};
 }
 /** Exact leading-row restriction of the calendar/direct-light join. */
 export function nativeCalendarRegion(raster,mask=null,rows=raster.height){
@@ -171,6 +185,7 @@ export class NativeForegroundCapture{
  */
 export function sameNativePresentation(a,b){
  if(!a||!b||!a.frame||a.frame!==b.frame||a.rows!==b.rows||a.maskKey!==b.maskKey)return false;
+ if((a.cloudGain??1)!==(b.cloudGain??1))return false;
  for(const key of ['cloudRGBA','moonRGBA']){
   const x=a[key],y=b[key];if(!x||!y||x.length!==y.length)return false;
   for(let i=0;i<x.length;i++)if(x[i]!==y[i])return false;

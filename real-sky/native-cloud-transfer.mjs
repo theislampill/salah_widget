@@ -39,13 +39,14 @@ export function validateNativeRGBA(data,pixels){
 }
 /** Preview already holds display bytes. Evaluate the SAME display-linear
  * coverage directly, avoiding a redundant HDR inverse/encode round trip. */
-export function nativeCloudDisplayFrame(base,cloud,moon=null){
+export function nativeCloudDisplayFrame(base,cloud,moon=null,cloudGain=1){
+ if(!Number.isFinite(cloudGain)||cloudGain<0||cloudGain>1)throw new RangeError('Native cloud contribution');
  validateNativeRGBA(base,base?.length/4);validateNativeRGBA(cloud,base.length/4);
  if(moon)validateNativeRGBA(moon,base.length/4);
  const out=new Uint8ClampedArray(base);
  for(let i=0;i<base.length;i+=4){
   if(base[i+3]!==255)throw new RangeError('Preview background must be opaque');
-  const a=cloud[i+3]/255,ma=moon?moon[i+3]/255:0;if(a===0&&ma===0)continue;
+  const a=cloud[i+3]/255*cloudGain,ma=moon?moon[i+3]/255:0;if(a===0&&ma===0)continue;
   for(let k=0;k<3;k++){
    const gas=nativeCloudDisplay[base[i+k]],surface=ma?Math.min(1-1/131072,nativeCloudDisplay[moon[i+k]]):0;
    // Exponential shared encoding turns additive foreground gas + native

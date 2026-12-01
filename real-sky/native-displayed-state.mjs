@@ -1,5 +1,5 @@
 import {nativeIdentity,nativeJob,nativeResultCurrent,nativeWeatherOnlyMove,nativeDisplayWeatherSame,nativeEaseAtmosphere,nativeSkyEase,nativeSkyEaseAllowed} from './native-contract.mjs';
-import {nativeClearSolarMask,isNativeClearSolarMask} from './native-composition.mjs';
+import {nativeClearSolarMask,isNativeClearSolarMask,nativeSolarMaskAtGain} from './native-composition.mjs';
 
 export const NATIVE_DISPLAY_PAIR_MS=5000,NATIVE_DISPLAY_GAS_AGE_MS=30000;
 const displayHoldMs=5000,displayEaseMs=3000;
@@ -26,6 +26,7 @@ export class NativeDisplayedSky{
   this.window=windowObject;this.epoch=0;this.revision=0;this.identity=null;this.lastUtc=null;
   this.record=null;this.target=null;this.from=null;this.ease=null;this.ready=null;
   this.waitSince=null;this.weatherChangedAt=null;this.pairRecord=null;this.pairHeldAt=null;
+  this.pairSerial=0;this.pairRecovery=null;this.contributions=new WeakSet();
   this.stellarFloor=-Infinity;this.pausedAt=null;this.resumeRemaining=null;this.forceResume=false;
   this.client=null;this.pack=null;this.inflight=null;this.lastRequestKey=null;this.opticalSample=null;this.preparationFailure=null;
   this.metadata=new WeakMap();this.listeners=new Map();this.disposed=false;this.errors=[];this.hadPresentation=false;
@@ -34,6 +35,7 @@ export class NativeDisplayedSky{
  reset(reason='scene changed'){
   this.epoch++;this.revision++;this.identity=null;this.lastUtc=null;this.record=null;this.target=null;this.from=null;this.ease=null;this.ready=null;
   this.waitSince=null;this.weatherChangedAt=null;this.pairRecord=null;this.pairHeldAt=null;this.stellarFloor=-Infinity;
+  this.pairSerial++;this.pairRecovery=null;this.contributions=new WeakSet();
   this.pausedAt=null;this.resumeRemaining=null;this.forceResume=false;this.inflight=null;this.lastRequestKey=null;this.opticalSample=null;this.preparationFailure=null;
   this.client?.invalidate(this.epoch);this.reason=reason;
  }
@@ -51,6 +53,7 @@ export class NativeDisplayedSky{
  pause(state,now){
   if(!this.observe(state,now)||this.pausedAt!==null)return;
   this.pausedAt=now;this.resumeRemaining=this.ease?.startedAt==null?null:Math.max(0,this.ease.endAt-now);
+  this.pairRecovery=null;
   this.epoch++;this.revision++;this.ready=null;this.inflight=null;this.lastRequestKey=null;this.preparationFailure=null;
   this.client?.invalidate(this.epoch);
  }
@@ -80,6 +83,11 @@ export class NativeDisplayedSky{
   if(!pair)return true;
   const clear=isNativeClearSolarMask(pair.resource),host=this.window.SalahNativeSkyHost;
   try{
+   const contribution=pair.contribution,gain=pair.gain??1;
+   if(!Number.isFinite(gain)||gain<0||gain>1)return false;
+   if(contribution){
+    if(!this.contributions.has(contribution)||contribution.epoch!==this.epoch||contribution.serial!==this.pairSerial||contribution.gain!==gain)return false;
+   }else if(pair!==this.pairRecord&&(gain!==1||nativeSkyEaseAllowed(state)&&(this.pairRecord?.gain??1)<1))return false;
    if(host?.cloudVisualCurrent&&!host.cloudVisualCurrent(pair.cloudVisual??null,{clear,held}))return false;
    if(!held&&host?.cloudsCurrent&&!host.cloudsCurrent(pair.cloudAuthority))return false;
    if(clear)return true;
@@ -97,6 +105,30 @@ export class NativeDisplayedSky{
  retainPublication(shown,job,state,now){
   return this.retain(job,state,now,shown)&&this.pairRetainable(state,now);
  }
+ // Gain is an independently committed display contribution, not a native layer
+ // coverage scalar. Sampling it cannot start recovery or change what was shown.
+ contribution(state,now,{held=false,deadline=Infinity,clear=false}={}){
+  let gain=1,mode='steady';
+  if(clear){gain=0;mode='clear';}
+  else if(nativeSkyEaseAllowed(state)){
+   if(held){
+    gain=Math.min(this.pairRecord?.gain??1,1-nativeSkyEase((now-(deadline-displayEaseMs))/displayEaseMs));
+    mode=gain<1?'withdrawing':'held';
+   }else if(this.pairRecovery){
+    const recovery=this.pairRecovery;
+    // A prepared contribution is an intention until a matching pair is
+    // published. Failed writes cannot spend its remaining recovery phase.
+    if(recovery.pending)return recovery.pending;
+    gain=recovery.from+(1-recovery.from)*nativeSkyEase((now-recovery.startedAt)/displayEaseMs);
+    mode=gain<1?'recovering':'steady';
+   }else if((this.pairRecord?.gain??1)<1){gain=this.pairRecord.gain;mode='recovering';}
+  }
+  const value=Object.freeze({gain,mode,at:now,epoch:this.epoch,serial:this.pairSerial});
+  this.contributions.add(value);
+  if(!held&&!clear&&nativeSkyEaseAllowed(state)&&this.pairRecovery)this.pairRecovery.pending=value;
+  return value;
+ }
+ solarMask(pair){return nativeSolarMaskAtGain(pair.resource,pair.gain??1);}
  pairForCapture(capture,state,now){
   // A pending decode owns no publication lock. A current capture whose alpha
   // already has a decoded mask is complete, even if its colour/scalars changed.
@@ -112,8 +144,10 @@ export class NativeDisplayedSky{
   }
   const resource=clear?nativeClearSolarMask:matches?old.resource:null;
   if(!resource)return null;
+  const contribution=this.contribution(state,now);
   const pair={cloudRGBA:rgba,resource,cloudVisual:capture.cloudVisual??null,cloudAuthority:capture.cloudAuthority,
-   cloudStats:{maxCloudAlpha:capture.native.maxCloudAlpha,meanCloudAlpha:capture.native.meanCloudAlpha},capturedAt:now};
+   cloudStats:{maxCloudAlpha:capture.native.maxCloudAlpha,meanCloudAlpha:capture.native.meanCloudAlpha},capturedAt:now,
+   gain:contribution.gain,contribution};
   return this.pairAdmissible(pair,state,now)?pair:null;
  }
  pair(state,now){
@@ -121,11 +155,19 @@ export class NativeDisplayedSky{
   // Initial construction preserves the established first-paint admission. A
   // replacement scene has no compatible old pair; its new complete sky can
   // nevertheless publish immediately with exactly clear obstruction.
-  if(!this.pairRecord)return this.hadPresentation?{cloudRGBA:new Uint8ClampedArray(0),resource:nativeClearSolarMask,cloudStats:{maxCloudAlpha:0,meanCloudAlpha:0},held:true,capturedAt:now,deadline:now}:null;
+  if(!this.pairRecord){
+   if(!this.hadPresentation)return null;
+   const contribution=this.contribution(state,now,{held:true,clear:true});
+   return {cloudRGBA:new Uint8ClampedArray(0),resource:nativeClearSolarMask,cloudStats:{maxCloudAlpha:0,meanCloudAlpha:0},held:true,capturedAt:now,deadline:now,gain:0,contribution};
+  }
   if(this.pairHeldAt===null)this.pairHeldAt=now;
   const deadline=Math.min(this.pairRecord.deadline??Infinity,this.pairHeldAt+NATIVE_DISPLAY_PAIR_MS,(this.pairRecord.capturedAt??this.pairHeldAt)+NATIVE_DISPLAY_PAIR_MS);
-  if(now>=deadline||!this.pairRetainable(state,now))return {cloudRGBA:new Uint8ClampedArray(0),resource:nativeClearSolarMask,cloudStats:{maxCloudAlpha:0,meanCloudAlpha:0},held:true,capturedAt:now,deadline,expired:true};
-  return {...this.pairRecord,held:true,deadline};
+  if(now>=deadline||!this.pairRetainable(state,now)){
+   const contribution=this.contribution(state,now,{held:true,clear:true});
+   return {cloudRGBA:new Uint8ClampedArray(0),resource:nativeClearSolarMask,cloudStats:{maxCloudAlpha:0,meanCloudAlpha:0},held:true,capturedAt:now,deadline,expired:true,gain:0,contribution};
+  }
+  const contribution=this.contribution(state,now,{held:true,deadline});
+  return {...this.pairRecord,held:true,deadline,gain:contribution.gain,contribution};
  }
  bridgeNeeded(shown,now,preparingAt){
   // Preserve the ordinary short-decode path when the exact same sky is still
@@ -294,12 +336,20 @@ export class NativeDisplayedSky{
   this.stellarFloor=m.stellarUtcMs;
   this.record={lane,frame:shown,job,endpoint:m.endpoint,stellarUtcMs:m.stellarUtcMs,atmosphere:m.atmosphere,weatherJob:m.weatherJob,at:now};
   if(pair?.resource){
+   const contribution=pair.contribution??{gain:1,mode:'steady'};
    this.pairRecord={cloudRGBA:pair.cloudRGBA,resource:pair.resource,cloudAuthority:pair.cloudAuthority??(held?this.pairRecord?.cloudAuthority:null),
     cloudStats:pair.cloudStats??(held?this.pairRecord?.cloudStats:null),cloudVisual:pair.cloudVisual??null,
+    gain:contribution.gain,gainMode:contribution.mode,gainAt:now,
     deadline:held?pair.deadline??this.pairRecord?.deadline:undefined,
     capturedAt:pair.capturedAt??(held?this.pairRecord?.capturedAt:now)??now};
-   const visual=this.window.SalahNativeSkyHost?.publishCloudVisual?.(this.pairRecord.cloudVisual??null,now,{clear:isNativeClearSolarMask(pair.resource),held});
+   // The scalar receipt still names the actual BASE painting. Its contribution
+   // is separately disclosed here; coverage/density/geometry are never scaled.
+   const visual=this.window.SalahNativeSkyHost?.publishCloudVisual?.(this.pairRecord.cloudVisual??null,now,{clear:isNativeClearSolarMask(pair.resource),held,presentationGain:contribution.gain});
    if(visual)this.pairRecord.cloudVisual=visual;
+   if(held||contribution.gain===1)this.pairRecovery=null;
+   else if(this.pairRecovery){this.pairRecovery.startedAt+=Math.max(0,now-contribution.at);this.pairRecovery.pending=null;}
+   else this.pairRecovery={from:contribution.gain,startedAt:now,pending:null};
+   this.pairSerial++;
    if(!held)this.pairHeldAt=null;
    else if(this.pairHeldAt===null)this.pairHeldAt=now;
   }
@@ -318,6 +368,9 @@ export class NativeDisplayedSky{
    transition:this.ease?{startedAt:this.ease.startedAt,endAt:this.ease.endAt}:null,
    phase:this.ease?(this.ease.startedAt===null?'preparing':this.record?.at<this.ease.startedAt?'holding':'easing'):this.waitSince!==null?'preparing':this.record?'steady':'empty',
    pairHeldAt:this.pairHeldAt,pairDeadline:this.pairHeldAt===null?null:Math.min(this.pairRecord?.deadline??Infinity,this.pairHeldAt+NATIVE_DISPLAY_PAIR_MS,(this.pairRecord?.capturedAt??this.pairHeldAt)+NATIVE_DISPLAY_PAIR_MS),
+   pairGain:this.pairRecord?.gain??null,pairGainMode:this.pairRecord?.gainMode??null,
+   pairBaseAlpha:this.pairRecord?.cloudStats??null,pairEffectiveAlpha:this.pairRecord?.cloudStats?{
+    maxCloudAlpha:this.pairRecord.cloudStats.maxCloudAlpha*this.pairRecord.gain,meanCloudAlpha:this.pairRecord.cloudStats.meanCloudAlpha*this.pairRecord.gain}:null,
    retainedEndpoints:(this.record?1:0)+(this.from?1:0)+(this.target?1:0),prepared:!!this.ready,
    worker:this.client?.state??null,preparationFailure:this.preparationFailure,authority:'none (display only)',errors:[...this.errors]};
  }
