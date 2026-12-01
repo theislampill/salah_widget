@@ -63,6 +63,18 @@ cloud transmission. Below-horizon calendar presence uses the separately declared
 .020 × material token, not invented physical Earth/Sun energy. Atmospheric lunar
 eligibility remains owned by CP9, not by the larger calendar disc.
 
+### R003F clarification — proposed evaluation, no selected change
+
+The current token is the refined V5 surface multiplied by one scalar whose
+integrated luminance is bounded by the historical `.020 × material × coverage`
+budget. It is not a flat material replacement or an established legibility
+threshold. The initial and worker producers use the same `calendarProxy`;
+the `up = clamp((alt+2)/6)` blend and physical-light eligibility remain separate
+unchanged contracts. [R003F](../state-contracts/R003F.md) evaluates B0 and the
+filed variants under P1. No G-F1/G-F2 selection, retained-B0 acceptance or
+brightness/tone adoption is recorded by this note. Its registry additions stay
+PROPOSED and its native/owner gates remain pending.
+
 ## Tests / receiving qualification
 
 Run `python tools/build_native.py` twice and compare the delivered postimage

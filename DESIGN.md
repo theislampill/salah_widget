@@ -313,6 +313,16 @@ dew point alone is not a water-droplet column and cannot enable a corona.
   presented Moon surface (the runtime's pure `presentable` predicate, the published image and an established sky
   scene), not the dormant legacy PBR decode flag, so a missing surface can never cast light; the lunarhalo
   and paraselene diagnostic forces obey the same gate. `qaState().moonTruth.lunarLight` reports the decision and reason.
+- **Calendar luminance evaluation (R003F, PROPOSED).** The current B0 calendar surface uses one scalar
+  `min(1, ceiling / total)` with the `0.020` material-integral ceiling. That implementation is not a measured
+  perceptual legibility floor. R003F compares B0, B1c, B4 and B6, each without and with the proposed tone cue,
+  against the same-altitude physical reference. No rule, legibility threshold, physical margin, tone waiver
+  or outside-disc exception has been selected. The initial and worker callers share the rule; physical surface,
+  alpha/coverage, geometry, horizon blend, eligibility and interface ownership remain separate contracts.
+  The [R003F contract](docs/state-contracts/R003F.md) records the literal terrain/terminator criteria, protected
+  near-new byte conflict, causal header controls and the outstanding native/owner gates. A pure B0 outcome
+  retains current behavior and must describe any accepted limitation explicitly; it is not a claim of improved
+  brightness. This paragraph is proposed evaluation context, not acceptance or a new product rule.
 - **Neutral initial reveal and the separate texture-failure state (R0021, R0033).** The card starts as the neutral
   pending surface (`sky-pending`). The scene commits only when the consumed Moon geometry is fresh, the matching
   stellar projection belongs to the same scene, and the lunar-light decision computed for that frame still holds;

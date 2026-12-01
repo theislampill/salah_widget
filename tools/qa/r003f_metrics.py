@@ -3,15 +3,28 @@
 from argparse import ArgumentParser
 from bisect import bisect_right
 from hashlib import sha256
+from functools import lru_cache
+from collections import OrderedDict
+from copy import deepcopy
 import json
+import math
 from pathlib import Path
+import re
+import sys
 
 import numpy as np
-from PIL import Image, ImageDraw
+from r003f_hidden_core import EvidenceError, reference_masks, strict_json
+from r003f_hidden_png import decode_png
+
+try:
+    from PIL import Image, ImageDraw
+except ImportError:
+    Image = ImageDraw = None
 
 SRGB = np.arange(256) / 255
 LINEAR = np.where(SRGB <= .04045, SRGB / 12.92, ((SRGB + .055) / 1.055) ** 2.4)
 Y_WEIGHTS = np.array([.2126, .7152, .0722])
+SCHEMA_VERSION = "r003f-measurement-v2"
 
 
 def lightness(y):
@@ -19,42 +32,71 @@ def lightness(y):
 
 
 def variation(values):
+    if not values.size or not np.all(np.isfinite(values)):
+        return None
     mean = values.mean()
-    return float(values.std() / mean) if mean > 0 else None
+    return (0.0 if np.all(values == values.flat[0]) else float(values.std() / mean)) if mean > 0 else None
+
+
+def _row_crossings(line, lit, dark, inside):
+    """Account for all 50% crossings, including plateaus with no unique point."""
+    low, high = float(np.median(line[dark])), float(np.median(line[lit]))
+    result = {"darkMedianY": low, "litMedianY": high, "crossings": [], "ambiguousIntervals": []}
+    if not (math.isfinite(low) and math.isfinite(high) and high > low
+            and np.all(np.isfinite(line[inside]))):
+        return {**result, "status": "INVALID_MEDIANS"}
+    values = (line - low) / (high - low) - .5
+    for first in range(len(line) - 1):
+        if inside[first] and inside[first + 1] and values[first] * values[first + 1] < 0:
+            result["crossings"].append({"position": float(first - values[first] / (values[first + 1] - values[first])),
+                                         "direction": 1 if values[first + 1] > values[first] else -1})
+    # An isolated exact-level sample is a unique crossing. An exact-level run
+    # that straddles the level is an interval, never a chosen endpoint.
+    zeros = np.flatnonzero(inside & (values == 0))
+    for run in np.split(zeros, np.flatnonzero(np.diff(zeros) != 1) + 1) if len(zeros) else []:
+        first, last = int(run[0]), int(run[-1])
+        if (first > 0 and last + 1 < len(line) and inside[first - 1] and inside[last + 1]
+                and values[first - 1] * values[last + 1] < 0):
+            if first == last:
+                result["crossings"].append({"position": float(first),
+                                             "direction": 1 if values[last + 1] > 0 else -1})
+            else:
+                result["ambiguousIntervals"].append([first, last])
+    result["crossings"].sort(key=lambda crossing: crossing["position"])
+    result["status"] = ("AMBIGUOUS" if result["ambiguousIntervals"] else
+                        "MEASURED" if result["crossings"] else "MISSING_CROSSING")
+    return result
 
 
 def terminator_offsets(candidate, reference, lit, dark, inside):
-    shifts = []
-    comparable = 0
+    arrays = (candidate, reference, lit, dark, inside)
+    if any(value.shape != lit.shape for value in arrays) or lit.ndim != 2:
+        raise ValueError("terminator pixel and mask dimensions differ")
+    rows, excluded, shifts = [], [], []
     for index in range(lit.shape[0]):
-        lit_x, = np.nonzero(lit[index])
-        dark_x, = np.nonzero(dark[index])
-        if not len(lit_x) or not len(dark_x):
+        if not np.any(lit[index]) or not np.any(dark[index]):
+            excluded.append({"row": index, "reason": "row has no lit or dark aperture",
+                             "litCount": int(lit[index].sum()), "darkCount": int(dark[index].sum())})
             continue
-        dark_center, lit_center = dark_x.mean(), lit_x.mean()
-        direction = np.sign(lit_center - dark_center)
-        if not direction:
-            continue
-        comparable += 1
-        middle = (dark_center + lit_center) / 2
-        crossings = []
-        for image in (candidate, reference):
-            line = image[index]
-            low, high = np.median(line[dark_x]), np.median(line[lit_x])
-            if high <= low:
-                break
-            level = (low + high) / 2
-            a, b = (line[:-1] - level) * direction, (line[1:] - level) * direction
-            edges, = np.nonzero((a <= 0) & (b > 0) & inside[index, :-1] & inside[index, 1:])
-            if not len(edges):
-                break
-            positions = edges - a[edges] / (b[edges] - a[edges])
-            crossings.append(positions[np.argmin(np.abs(positions - middle))])
-        if len(crossings) == 2:
-            shifts.append(abs(crossings[0] - crossings[1]))
-    return {"rowsWithBothMasks": comparable, "matchedCrossings": len(shifts),
-            "meanShiftDevicePixels": float(np.mean(shifts)) if shifts else None,
-            "maxShiftDevicePixels": float(max(shifts)) if shifts else None}
+        sides = [_row_crossings(image[index], lit[index], dark[index], inside[index])
+                 for image in (candidate, reference)]
+        a, b = [side["crossings"] for side in sides]
+        comparable = (all(side["status"] == "MEASURED" for side in sides) and len(a) == len(b)
+                      and all(x["direction"] == y["direction"] for x, y in zip(a, b)))
+        delta = [abs(x["position"] - y["position"]) for x, y in zip(a, b)] if comparable else []
+        rows.append({"row": index, "status": "MATCHED" if comparable else "INCONCLUSIVE",
+                     "candidate": sides[0], "reference": sides[1], "shiftsDevicePixels": delta})
+        shifts.extend(delta)
+    complete = bool(rows) and all(row["status"] == "MATCHED" for row in rows)
+    mean = float(np.mean(shifts)) if complete and shifts else None
+    maximum = float(max(shifts)) if complete and shifts else None
+    verdict = ("PASS" if mean <= .25 and maximum <= 1 else "FAIL") if mean is not None else "INCONCLUSIVE"
+    return {"schemaVersion": SCHEMA_VERSION, "verdict": verdict,
+            "matching": "all crossings, ordered by device x with equal direction and count; no nearest selection",
+            "rowsWithBothMasks": len(rows), "matchedRows": sum(row["status"] == "MATCHED" for row in rows),
+            "matchedCrossings": len(shifts), "unmatchedRows": [row["row"] for row in rows if row["status"] != "MATCHED"],
+            "excludedRows": excluded, "rows": rows,
+            "meanShiftDevicePixels": mean, "maxShiftDevicePixels": maximum}
 
 
 def dark_signal(luminance, region):
@@ -72,23 +114,51 @@ def dark_signal(luminance, region):
             "localPeaksAboveTripleMedian": int(np.count_nonzero(peaks))}, peaks
 
 
-def read_capture(root, name):
-    meta = json.loads((root / (name + ".json")).read_text(encoding="utf-8"))
+def _capture_bytes(root, name):
+    if not isinstance(name, str) or Path(name).name != name or name in ("", ".", ".."):
+        raise ValueError("capture name must be one local basename")
+    metadata_bytes = (root / (name + ".json")).read_bytes()
+    meta = strict_json(metadata_bytes.decode("utf-8"))
+    if not isinstance(meta, dict):
+        raise ValueError("capture metadata must be an object")
     data = root / (name + ".png")
     if meta.get("error"):
         raise ValueError(f"{name} did not reach capture: {meta['error']}")
-    if sha256(data.read_bytes()).hexdigest() != meta["sha256"]:
+    raw = data.read_bytes()
+    if sha256(raw).hexdigest() != meta["sha256"]:
         raise ValueError(f"{name} image digest mismatch")
-    with Image.open(data) as image:
-        rgb = np.array(image.convert("RGB"))
+    return meta, raw, sha256(metadata_bytes).hexdigest()
+
+
+def read_capture(root, name):
+    meta, raw, _ = _capture_bytes(root, name)
+    rgb = _decoded_capture(raw, meta["sha256"], meta["dpr"])
     if list(rgb.shape[:2]) != [530 * meta["dpr"], 325 * meta["dpr"]]:
         raise ValueError(f"{name} image does not match the registered viewport")
     return meta, rgb
 
 
+@lru_cache(maxsize=8)
+def _decoded_capture(raw, digest, dpr):
+    """Use the already registered pinned PNG route; cache at most eight cards."""
+    rgb = decode_png(raw, digest, dpr)
+    rgb.flags.writeable = False
+    return rgb
+
+
+def require_sheet_renderer():
+    if Image is None or ImageDraw is None:
+        raise ValueError("Pillow is required for private owner sheet rendering; numerical measurements need only NumPy and Node")
+
+
 def grid(rgb, meta):
     dpr = meta["dpr"]
     disc = meta["state"]["disc"]
+    if type(dpr) is not int or dpr not in (1, 2):
+        raise ValueError("unregistered device-pixel ratio")
+    if (any(type(disc.get(key)) not in (int, float) or not math.isfinite(disc[key])
+            for key in ("x", "y", "width", "height")) or disc["width"] <= 0 or disc["height"] <= 0):
+        raise ValueError("non-positive or non-finite disc geometry")
     cx = disc["x"] + disc["width"] / 2
     cy = disc["y"] + disc["height"] / 2
     radius = disc["width"] / 2
@@ -156,6 +226,7 @@ def pixel_controls(root, names):
 
 
 def render_controls(root, rows):
+    require_sheet_renderer()
     sheet = Image.new("RGB", (325*3, 2*156), (9, 13, 23))
     draw = ImageDraw.Draw(sheet)
     for row, cells in enumerate(rows):
@@ -195,20 +266,80 @@ def controls(root):
     return {"controls": results, "pass": all(row["pass"] for row in results.values())}
 
 
-def metrics(root, names, reference_inputs=None, sky_only=None):
+def metrics(root, names, reference_inputs=None, sky_only=None, baseline_metrics=None, owner_inputs=None):
+    try:
+        return _metrics(root, names, reference_inputs, sky_only, baseline_metrics, owner_inputs)
+    except (EvidenceError, ValueError, KeyError, FileNotFoundError) as error:
+        reason = ("missing capture input" if isinstance(error, FileNotFoundError) else str(error))
+        return {"schemaVersion": SCHEMA_VERSION, "status": "INCONCLUSIVE", "verdict": "INCONCLUSIVE", "reason": reason}
+
+
+def actual_scene(meta):
+    """Return consumed altitude/phase without qaState display rounding.
+
+    Current native receipts repeat these values at the top level. If both
+    copies exist they must agree; historical synthetic fixtures may contain
+    only truth fields and remain usable as algorithm controls.
+    """
+    truth = meta.get("state", {}).get("truth") or {}
+    consumed = (truth.get("lastConsumed") or {}).get("observation") or {}
+    values = []
+    for key, legacy in (("altitudeDeg", "moonAltitudeDeg"), ("phaseFraction", "phaseFraction")):
+        if key in consumed and key in meta and consumed[key] != meta[key]:
+            raise ValueError("consumed scene receipt differs: " + key)
+        values.append(consumed[key] if key in consumed else meta[key] if key in meta else truth.get(legacy))
+    return tuple(values)
+
+
+def _metrics(root, names, reference_inputs=None, sky_only=None, baseline_metrics=None, owner_inputs=None):
     meta, card = read_capture(root, names[0])
     if reference_inputs is None:
         reference_inputs = [read_capture(root, name) for name in names[1:]]
     (m_ref, reference), (new_meta, new) = reference_inputs
     x, y, cx, cy, _, r = grid(card, meta)
     _, _, _, _, _, r_new = grid(new, new_meta)
-    assert meta["state"]["disc"] == m_ref["state"]["disc"]
+    if meta["state"]["disc"] != m_ref["state"]["disc"]:
+        raise ValueError("reference geometry differs from candidate")
+    for key in ("engine", "version", "dpr", "contextGroup", "contextSerial"):
+        if meta.get(key) is None or not meta[key] == m_ref.get(key) == new_meta.get(key):
+            raise ValueError("reference/offset capture identity differs: " + key)
+    candidate_tier = meta["state"].get("tier")
+    reference_tier = m_ref["state"].get("tier")
+    offset_tier = new_meta["state"].get("tier")
+    if not candidate_tier or candidate_tier != offset_tier:
+        raise ValueError("candidate and mask-offset actual surface tiers differ")
+    # setProfile('reference') is a refined worker presentation. The body does
+    # not require that physical reference to share the candidate's tier; doing
+    # so would refuse every valid initial-v5 measurement.
+    if (m_ref.get("reference") is not True or reference_tier != "refined-terrain"
+            or m_ref["state"].get("quality") != "empirical-adaptive"):
+        raise ValueError("same-altitude physical reference was not obtained")
+    altitude, phase = actual_scene(meta)
+    if (altitude, phase) != actual_scene(m_ref):
+        raise ValueError("reference scene differs: actual altitude or phase")
+    sense = lambda receipt: receipt.get("waxing", receipt["state"]["truth"].get("waxing", receipt.get("wax")))
+    waxing = sense(meta)
+    if type(waxing) is not bool or waxing != sense(m_ref):
+        raise ValueError("reference phase sense differs")
+    offset_phase = actual_scene(new_meta)[1]
+    if type(offset_phase) not in (int, float) or not 0 <= offset_phase <= .02:
+        raise ValueError("mask offset is not a new-Moon calendar capture")
     y_card, y_ref, y_new = [LINEAR[rgb] @ Y_WEIGHTS for rgb in (card, reference, new)]
-    g0 = np.median(y_new[r_new < .9])
-    p95 = np.percentile((y_ref - g0)[r < .95], 95)
-    lit = (r < .95) & (y_ref - g0 >= .5 * p95)
-    dark = (r < .92) & (y_ref - g0 <= .05 * p95)
-    mask_sha = sha256(np.packbits(lit).tobytes() + np.packbits(dark).tobytes()).hexdigest()
+    if not np.any(r_new < .9):
+        raise ValueError("mask offset has no inner-disc samples")
+    g0 = float(np.median(y_new[r_new < .9]))
+    if type(phase) not in (int, float) or not math.isfinite(phase) or not 0 <= phase <= 1:
+        raise ValueError("invalid phase fraction")
+    if phase > .02:
+        # Reuse the admitted hidden-sky route's exact P1 definition. Its p95 is
+        # numpy's linear percentile: h=(N-1)*.95, with both adjacent samples.
+        lit, dark, aperture = reference_masks(meta, reference, g0)
+        if np.any(lit & dark):
+            raise ValueError("lit and dark reference apertures overlap")
+        p95, mask_sha = aperture["p95"], aperture["maskSha256"]
+    else:
+        lit, dark = np.zeros(r.shape, dtype=bool), np.zeros(r.shape, dtype=bool)
+        p95, mask_sha = None, None
     header = np.zeros(card.shape[:2], dtype=bool)
     for rect in meta["state"]["header"]:
         header |= in_rect(x, y, rect, 2)
@@ -226,19 +357,27 @@ def metrics(root, names, reference_inputs=None, sky_only=None):
         if np.count_nonzero(sky) >= min_sky:
             break
     else:
-        return {"status": "INCONCLUSIVE", "reason": "insufficient clipped annulus samples", "skyCount": int(np.count_nonzero(sky))}
+        return {"schemaVersion": SCHEMA_VERSION, "status": "INCONCLUSIVE", "verdict": "INCONCLUSIVE",
+                "reason": "insufficient clipped annulus samples", "skyCount": int(np.count_nonzero(sky))}
     octant = np.floor((np.arctan2(y-cy, x-cx) + np.pi) / (np.pi/4)).astype(int) % 8
     sky_l = float(lightness(np.median(y_card[sky])))
     med = lambda mask: float(lightness(np.median(y_card[mask]))) if np.any(mask) else None
     octants = [med(sky & (octant == k)) for k in range(8)
                if np.count_nonzero(sky & (octant == k)) >= 40 * meta["dpr"] ** 2]
     result = {
-        "status": "MEASURED", "skyCount": int(np.count_nonzero(sky)), "outerR": outer, "droppedHitTest": drop,
+        "schemaVersion": SCHEMA_VERSION, "status": "MEASURED", "verdict": "OWNER",
+        "ownerInputsPending": ["F_L", "optional F_U decision", "M_D"],
+        "phaseFraction": phase, "waxing": waxing, "altitudeDeg": altitude,
+        "captureSha256": meta["sha256"], "referenceSha256": m_ref["sha256"], "offsetSha256": new_meta["sha256"],
+        "candidateTier": candidate_tier, "referenceTier": reference_tier, "offsetTier": offset_tier,
+        "referenceGeometry": m_ref["state"]["disc"], "darkAperture": "NONEMPTY" if np.any(dark) else "UNAVAILABLE",
+        "percentileMethod": "linear: h=(N-1)*.95 over all reference y samples inside .95 R",
+        "skyCount": int(np.count_nonzero(sky)), "outerR": outer, "droppedHitTest": drop,
         "skyLstar": sky_l, "skyLeftLstar": med(sky & (x < cx)), "skyLowerLstar": med(sky & (y > cy)),
         "skyGradientLstar": [min(octants), max(octants)] if octants else None,
-        "discMedianLstar": med(r < .9), "g0": float(g0), "p95": float(p95), "maskSha256": mask_sha,
+        "discMedianLstar": med(r < .9), "g0": float(g0), "p95": p95, "maskSha256": mask_sha,
+        "nativeD1": native_d1(meta),
     }
-    phase = meta["state"]["truth"].get("phaseFraction") or 0
     dark_region = dark if phase > .02 else r < .9
     dark_stats, peaks = dark_signal(y_card, dark_region)
     reference_dark, _ = dark_signal(y_ref, dark_region)
@@ -262,7 +401,110 @@ def metrics(root, names, reference_inputs=None, sky_only=None):
                       darkLstarStandardDeviation=float(lightness(y_card[dark]).std()) if np.any(dark) else None)
         if .15 <= phase <= .85:
             result["terminator"] = terminator_offsets(y_card, y_ref, lit, dark, r < .95)
+    else:
+        result["physicalMinusCalendarDisc"] = float(lightness(np.median(y_ref[r < .9]))) - result["discMedianLstar"]
+        result["darkLstarStandardDeviation"] = float(lightness(y_card[r < .9]).std())
+    baseline = result if meta.get("arm") == "B0" else baseline_metrics
+    result["rowContributions"] = p1_row_verdicts(result, owner_inputs, baseline)
+    result["verdict"] = _combined_verdict([row["verdict"] for row in result["rowContributions"]])
     return result
+
+
+def native_d1(meta):
+    """Admit the static observer only when its accepted-pixel binding is present."""
+    withheld = lambda reason: {"verdict": "INCONCLUSIVE", "reason": reason}
+    audit, binding = meta.get("calendarAudit"), meta.get("calendarAuditBinding")
+    if not isinstance(audit, dict) or not isinstance(binding, dict) or binding.get("status") != "BOUND":
+        return withheld("actual calendar inputs/output were not bound to the accepted surface")
+    if audit.get("schemaVersion") != "r003f-calendar-audit-v1" or audit.get("arm") != meta.get("arm"):
+        return withheld("calendar observation schema or arm differs")
+    if (any(not isinstance(binding.get(key), str) or not binding[key] for key in ("acceptedIdentity", "acceptedProfile"))
+            or not isinstance(binding.get("servedIndexSha256"), str)
+            or not re.fullmatch(r"[0-9a-f]{64}", binding["servedIndexSha256"])):
+        return withheld("accepted calendar identity is missing")
+    tier = meta.get("state", {}).get("tier")
+    expected_source = {"initial-v5": "initial-v5", "refined-terrain": "result"}.get(tier)
+    if expected_source is None or audit.get("source") != expected_source:
+        return withheld("calendar observation does not describe the accepted tier")
+    if tier == "refined-terrain" and binding.get("workerMessageIdentityMatched") is not True:
+        return withheld("worker calendar observation was not bound to its result message")
+    accepted = meta.get("state", {}).get("accepted")
+    if (not isinstance(accepted, dict) or not isinstance(accepted.get("scene"), dict)
+            or accepted.get("identity") != binding.get("acceptedIdentity")
+            or accepted.get("profile") != binding.get("acceptedProfile")
+            or audit.get("scene") != accepted["scene"]):
+        return withheld("calendar observation differs from the actual accepted surface")
+    if (binding.get("servedIndexSha256") != meta.get("servedIndexSha256", meta.get("indexSha"))
+            or audit.get("physicalIdentity") != binding.get("acceptedIdentity")
+            or audit.get("profileIdentity") != binding.get("acceptedProfile")):
+        return withheld("calendar observation identity differs from accepted pixels")
+    if (any(not _finite_number(audit.get(key)) for key in ("g0", "gain", "physicalTotalY", "b0CeilingY"))
+            or audit["physicalTotalY"] <= 0 or type(audit.get("sampleCount")) is not int or audit["sampleCount"] <= 0):
+        return withheld("calendar observation lacks a finite positive integral")
+    cap = {"B1c": .6, "B4": .5, "B6": .6, "B2": .6, "control": .6}.get(meta["arm"].split("-")[0])
+    if (audit.get("cap") != cap or not 0 <= audit["g0"] <= 1
+            or audit["g0"] != min(1, audit["b0CeilingY"] / audit["physicalTotalY"])):
+        return withheld("calendar observation integral or cap is inconsistent")
+    for key in ("finite", "coverageUnchanged", "protectedToken", "matchesB0Bytes", "notBelowB0", "raisedWithinCap"):
+        if type(audit.get(key)) is not bool:
+            return withheld("calendar observation field missing: " + key)
+    if (audit["protectedToken"] != (cap is not None and audit["g0"] >= cap)
+            or audit["notBelowB0"] != (audit["gain"] >= audit["g0"])
+            or audit["raisedWithinCap"] != (audit["gain"] <= (max(cap, audit["g0"]) if cap is not None else 1))):
+        return withheld("calendar observation flags contradict its measurements")
+    failed = (audit.get("verdict") == "FAIL" or bool(audit.get("failures")) or not audit["finite"]
+              or not audit["coverageUnchanged"] or audit["gain"] < audit["g0"]
+              or audit["gain"] > (max(cap, audit["g0"]) if cap is not None else 1)
+              or (cap is not None and audit["g0"] >= cap and not audit["matchesB0Bytes"])
+              or (meta["arm"] == "B0" and not audit["matchesB0Bytes"]))
+    verdict = "FAIL" if failed else audit.get("verdict")
+    return {"verdict": verdict if verdict in VERDICT_CODES else "INCONCLUSIVE", "observation": audit,
+            "binding": binding, "scope": "calendar scalar and protected bytes; outside-disc D3 is separate"}
+
+
+def p1_row_verdicts(measured, owner_inputs=None, baseline=None):
+    """Evaluate available P1 contributions without inventing owner thresholds."""
+    owner = owner_inputs if isinstance(owner_inputs, dict) else {}
+    rows = [{"id": "F-D/D1", **measured.get("nativeD1", {"verdict": "INCONCLUSIVE", "reason": "actual scalar observation missing"})}]
+    phase = measured["phaseFraction"]
+    if phase >= .04:
+        floor, ceiling = owner.get("F_L"), owner.get("F_U")
+        if not _finite_number(floor) or "F_U" not in owner or (ceiling is not None and not _finite_number(ceiling)):
+            rows.append({"id": "F-LEG/F_L", "verdict": "OWNER", "reason": "F_L and optional F_U decision required"})
+        else:
+            delta = measured.get("litMinusSky")
+            verdict = "INCONCLUSIVE" if not _finite_number(delta) else "PASS" if delta >= floor and (ceiling is None or delta <= ceiling) else "FAIL"
+            rows.append({"id": "F-LEG/F_L", "verdict": verdict, "observed": delta, "F_L": floor, "F_U": ceiling})
+    if measured.get("altitudeDeg", 0) <= -2:
+        if phase <= .02:
+            rows.append({"id": "F-D/D2", "verdict": "PASS", "applies": False,
+                         "reason": "f <= .02 has no sunlit part; disc difference is reported, D2 not applied"})
+        elif not _finite_number(owner.get("M_D")):
+            rows.append({"id": "F-D/D2", "verdict": "OWNER", "reason": "M_D is an owner input"})
+        else:
+            delta = measured.get("physicalMinusCalendar")
+            rows.append({"id": "F-D/D2", "verdict": "INCONCLUSIVE" if not _finite_number(delta) else
+                         "PASS" if delta >= owner["M_D"] else "FAIL", "observed": delta, "M_D": owner["M_D"]})
+    if phase > .02:
+        candidate, reference = measured.get("litCoefficientOfVariation"), measured.get("referenceLitCoefficientOfVariation")
+        if not _finite_number(candidate) or not _finite_number(reference) or reference <= 0:
+            rows.append({"id": "F-INV-4/lit", "verdict": "INCONCLUSIVE", "reason": "positive reference terrain variation required"})
+        else:
+            ratio = candidate / reference
+            rows.append({"id": "F-INV-4/lit", "verdict": "PASS" if .9 <= ratio <= 1.1 else "FAIL", "ratioToReference": ratio})
+    dark, base_dark = measured.get("darkLstarStandardDeviation"), (baseline or {}).get("darkLstarStandardDeviation")
+    if (not _finite_number(dark) or not _finite_number(base_dark)
+            or measured.get("maskSha256") != (baseline or {}).get("maskSha256")):
+        rows.append({"id": "F-INV-4/dark", "verdict": "INCONCLUSIVE", "reason": "nonempty dark aperture and same-mask B0 dispersion required"})
+    else:
+        rows.append({"id": "F-INV-4/dark", "verdict": "PASS" if dark >= base_dark else "FAIL", "observed": dark, "B0": base_dark})
+    if "terminator" in measured:
+        rows.append({"id": "F-INV-5", **measured["terminator"]})
+    hidden = measured.get("skyOnlyLitMinusSky")
+    if phase > .02:
+        rows.append({"id": "F-LEG/hidden-control", "verdict": "INCONCLUSIVE" if hidden is None else
+                     "PASS" if hidden.get("withinOneLstar") is True else "FAIL", "observation": hidden})
+    return rows
 
 
 def out_census(root):
@@ -404,8 +646,8 @@ def buckle_repeats(root, rim_reference=None):
                 png = root / (repeat_name + ".same-page-repeat.png")
                 if sha256(png.read_bytes()).hexdigest() != repeat_meta["samePageRepeatSha256"]:
                     raise ValueError(f"{repeat_name}: same-page PNG digest mismatch")
-                with Image.open(png) as image:
-                    page_repeat = compare(repeat_meta, repeat_frame, np.array(image.convert("RGB")))
+                page_repeat = compare(repeat_meta, repeat_frame,
+                                      _decoded_capture(png.read_bytes(), repeat_meta["samePageRepeatSha256"], repeat_meta["dpr"]))
             group.append({"id": stem[:-2], "contextGroup": group_id, "samePageB0Repeat": page_repeat,
                           "diff": diff, "exactHistoricalSignature": signature, "mismatches": mismatches,
                           "matched": not mismatches and not unexpected_light, "unexpectedLight": unexpected_light,
@@ -509,6 +751,10 @@ def baseline_scene(root, scene):
               "b0": metrics(root, [scene], [reference, offset], hidden), "skyOnly": hidden_receipt,
               "light": calendar_light(meta["state"]), "physicalAlt20Light": calendar_light(physical["state"]),
               "sha256": {entry["id"]: entry["sha256"] for entry in (meta, repeat, reference[0], offset[0], physical)}}
+    report["schemaVersion"] = SCHEMA_VERSION
+    report["adjudication"] = adjudicate({"schemaVersion": "r003f-adjudication-input-v1", "requiredRows": ["baseline"],
+                                          "rows": [{"id": "baseline", **report}], "ownerInputsRequired": True})
+    report["verdict"] = report["adjudication"]["verdict"]
     (root / (scene + "-baseline.json")).write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     return report
 
@@ -516,8 +762,12 @@ def baseline_scene(root, scene):
 def diagnostic_image(root, stem, suffix, digest):
     png = root / (stem + suffix + ".png")
     assert sha256(png.read_bytes()).hexdigest() == digest, "diagnostic image digest mismatch"
-    with Image.open(png) as image:
-        return np.array(image.convert("RGB"))
+    for dpr in (1, 2):
+        try:
+            return _decoded_capture(png.read_bytes(), digest, dpr)
+        except EvidenceError:
+            if dpr == 2:
+                raise
 
 
 def andon_reciprocal(root):
@@ -657,6 +907,231 @@ def andon_b0_ordinal(root, historical):
     return {k: report[k] for k in ("scope", "matched", "exactOutliers")}
 
 
+VERDICT_CODES = {"PASS": 0, "FAIL": 4, "INCONCLUSIVE": 2, "OWNER": 3}
+
+
+def verdict_exit(verdict):
+    """A numerical measurement and pending owner input are never exit-zero acceptance."""
+    return VERDICT_CODES.get(verdict, 2)
+
+
+def _combined_verdict(values):
+    return next((verdict for verdict in ("FAIL", "INCONCLUSIVE", "OWNER", "PASS") if verdict in values), "INCONCLUSIVE")
+
+
+def diagnostic_verdict(result):
+    """Keep diagnostic output reviewable without promoting it to acceptance."""
+    signals = _verdict_signals(result)
+    verdict = _combined_verdict([signal["verdict"] for signal in signals] + ["INCONCLUSIVE"])
+    data = result if isinstance(result, dict) else {"rows": result}
+    return {**data, "schemaVersion": SCHEMA_VERSION, "verdict": verdict,
+            "scope": "diagnostic data; acceptance requires the registered campaign row"}
+
+
+def _verdict_signals(value, location="row"):
+    signals = []
+    if isinstance(value, list):
+        for index, child in enumerate(value):
+            signals.extend(_verdict_signals(child, f"{location}[{index}]"))
+    elif isinstance(value, dict):
+        for key, child in value.items():
+            at = location + "." + key
+            if key in ("verdict", "protectedD1", "status", "propertyVerdict") and isinstance(child, str):
+                if child in VERDICT_CODES:
+                    signals.append({"verdict": child, "at": at})
+                elif child in ("NOT_OBTAINED", "NOT RUN", "NOT_RUN", "UNQUALIFIED", "INITIAL_ONLY", "TIMEOUT") or child.startswith("NOT_MEASURED"):
+                    signals.append({"verdict": "INCONCLUSIVE", "at": at})
+            elif key in ("pass", "ok", "zeroInIneligibleCell", "alphaIdenticalToB0", "identicalToB0", "withinOneLstar", "strictIsolation") and child is False:
+                signals.append({"verdict": "FAIL", "at": at})
+            elif key in ("failures", "unexpectedLight", "unexpectedCloudAlpha", "unexplainedLayers", "unexpectedBuckle") and child:
+                signals.append({"verdict": "FAIL", "at": at})
+            elif key in ("missing", "error", "captureError") and child:
+                signals.append({"verdict": "INCONCLUSIVE", "at": at})
+            elif key == "ownerInputsPending" and child:
+                signals.append({"verdict": "OWNER", "at": at})
+            if isinstance(child, (dict, list)):
+                signals.extend(_verdict_signals(child, at))
+    return signals
+
+
+def adjudicate(packet):
+    """Aggregate explicit acceptance rows without laundering a nested failure.
+
+    This is an evidence verdict, not an owner decision or a closure certificate.
+    A caller supplies its required row population. Quantities with MEASURED
+    status alone cannot turn into PASS, and all rows (including extras) retain
+    failures. Owner inputs remain OWNER until the caller supplies their receipt.
+    """
+    result = {"schemaVersion": "r003f-adjudication-v1", "scope": "provided acceptance-row population",
+              "verdict": "INCONCLUSIVE", "rows": [], "issues": []}
+    if not isinstance(packet, dict) or packet.get("schemaVersion") != "r003f-adjudication-input-v1":
+        return {**result, "issues": ["missing or unsupported adjudication input schema"]}
+    required = packet.get("requiredRows")
+    rows = packet.get("rows")
+    if (not isinstance(required, list) or not required or any(not isinstance(row, str) or not row for row in required)
+            or len(required) != len(set(required)) or not isinstance(rows, list)):
+        return {**result, "issues": ["required row population is missing, invalid or duplicated"]}
+    seen = set()
+    for index, row in enumerate(rows):
+        if not isinstance(row, dict) or not isinstance(row.get("id"), str) or not row["id"]:
+            result["issues"].append(f"row {index} has no acceptance ID")
+            continue
+        identity = row["id"]
+        if identity in seen:
+            result["issues"].append("duplicate acceptance row: " + identity)
+        seen.add(identity)
+        signals = _verdict_signals(row, identity)
+        if not signals:
+            measured = row.get("status") == "MEASURED" or (row.get("metrics") or {}).get("status") == "MEASURED"
+            signals = [{"verdict": "OWNER" if measured and packet.get("ownerInputsRequired") is True else "INCONCLUSIVE",
+                        "at": identity, "reason": "measurement needs owner thresholds" if measured else "no acceptance verdict"}]
+        result["rows"].append({"id": identity, "verdict": _combined_verdict([signal["verdict"] for signal in signals]),
+                               "signals": signals})
+    result["missingRows"] = sorted(set(required) - seen)
+    if result["missingRows"]:
+        result["issues"].append("required acceptance rows are missing")
+    values = [row["verdict"] for row in result["rows"]]
+    if result["issues"]:
+        values.append("INCONCLUSIVE")
+    if packet.get("ownerInputsRequired") is True:
+        values.append("OWNER")
+        result["ownerInputsPending"] = packet.get("ownerInputsPending", ["filed owner decisions"])
+    result["verdict"] = _combined_verdict(values)
+    result["exitCode"] = verdict_exit(result["verdict"])
+    return result
+
+
+def _finite_number(value):
+    return type(value) in (int, float) and math.isfinite(value)
+
+
+_db3_frame_cache = OrderedDict()
+
+
+def _native_db3_frame(root, entry, baseline=False):
+    if not isinstance(entry, dict) or type(entry.get("geometryMinute")) is not int:
+        raise ValueError("DB3 frame lacks an integer geometry minute")
+    names = [entry.get(key) for key in ("card", "reference", "offset")]
+    # Re-read and verify all bytes on every lookup. Cache only small derived
+    # observations, never image arrays; metadata hashes also bind context/tier.
+    inputs = [_capture_bytes(root, name) for name in names]
+    meta, reference_meta, offset_meta = [item[0] for item in inputs]
+    if baseline and meta.get("arm") != "B0":
+        raise ValueError("DB3 baseline is not a B0 capture")
+    if reference_meta.get("reference") is not True:
+        raise ValueError("DB3 mask capture is not labelled same-altitude reference")
+    if offset_meta.get("arm") != "B0":
+        raise ValueError("DB3 mask offset is not B0")
+    for receipt, role in ((meta, "card"), (reference_meta, "reference"), (offset_meta, "offset")):
+        if (receipt["state"].get("tier") != "refined-terrain"
+                or receipt["state"].get("quality") != "empirical-adaptive"):
+            raise ValueError("DB3 " + role + " did not reach the required refined surface tier")
+        truth = receipt["state"].get("truth", {})
+        observation = ((truth.get("lastConsumed") or {}).get("observation") or {})
+        produced = (observation.get("produced") or {}).get("epochMinute")
+        explicit = receipt.get("geometryMinute") if receipt.get("sameConsumedMinute") is True else None
+        if (produced if produced is not None else explicit) != entry["geometryMinute"]:
+            raise ValueError("DB3 " + role + " geometry minute is absent or mismatched")
+        if receipt.get("sameConsumedMinute") is False or observation.get("fresh") is False:
+            raise ValueError("DB3 " + role + " changed minute during capture or is stale")
+    cache_key = (entry["geometryMinute"], baseline,
+                 tuple((receipt["sha256"], metadata_digest) for receipt, _, metadata_digest in inputs))
+    if cache_key in _db3_frame_cache:
+        _db3_frame_cache.move_to_end(cache_key)
+        return deepcopy(_db3_frame_cache[cache_key])
+    measured = metrics(root, names)
+    if measured.get("status") != "MEASURED" or not measured.get("litCount"):
+        raise ValueError("DB3 frame aperture is unavailable: " + measured.get("reason", "no lit samples"))
+    result = {"geometryMinute": entry["geometryMinute"], "phaseFraction": measured["phaseFraction"],
+            "waxing": measured["waxing"], "altitudeDeg": measured["altitudeDeg"],
+            "geometry": measured["referenceGeometry"], "referenceMaskSha256": measured["maskSha256"],
+            "referenceSha256": measured["referenceSha256"], "offsetSha256": measured["offsetSha256"],
+            "captureSha256": measured["captureSha256"], "litLstar": measured["litLstar"],
+            "litCount": measured["litCount"], "p95": measured["p95"],
+            "captureIdentity": {key: meta.get(key) for key in ("engine", "version", "dpr", "tier")}}
+    _db3_frame_cache[cache_key] = deepcopy(result)
+    if len(_db3_frame_cache) > 512:
+        _db3_frame_cache.popitem(last=False)
+    return result
+
+
+def measure_db3(packet, captures_root=None):
+    """Measure maximum adjacent geometry-minute rise from paired complete series.
+
+    Native mode derives every L* and mask from hash-bound card/reference/offset
+    PNGs. Direct numerical input is explicitly an offline algorithm control.
+    No frame is dropped, interpolated, re-indexed, or paired by intersection.
+    """
+    result = {"schemaVersion": "r003f-db3-v1", "row": "F-DB/DB3", "verdict": "INCONCLUSIVE"}
+    try:
+        if not isinstance(packet, dict) or packet.get("schemaVersion") != "r003f-db3-input-v1":
+            raise ValueError("missing or unsupported DB3 input schema")
+        kind = packet.get("kind")
+        if kind not in ("native-captures", "algorithm-control"):
+            raise ValueError("DB3 kind must distinguish native captures from algorithm controls")
+        result["evidenceKind"] = "digest-bound PNG measurements" if kind == "native-captures" else "offline numerical algorithm control; no native claim"
+        result["nativePixelMeasurement"] = kind == "native-captures"
+        minutes = packet.get("expectedMinutes")
+        if (not isinstance(minutes, list) or len(minutes) < 2 or any(type(minute) is not int for minute in minutes)
+                or minutes != list(range(minutes[0], minutes[-1] + 1))):
+            raise ValueError("DB3 expected geometry minutes must be complete, contiguous and ascending")
+        result["expectedMinutes"] = minutes
+        series = {}
+        for side in ("candidate", "baseline"):
+            frames = packet.get(side)
+            if not isinstance(frames, list) or any(not isinstance(frame, dict) for frame in frames):
+                raise ValueError("DB3 " + side + " sequence missing")
+            if [frame.get("geometryMinute") for frame in frames] != minutes:
+                raise ValueError("DB3 " + side + " has missing, duplicate, reordered or extra geometry minutes")
+            if kind == "native-captures":
+                root = captures_root if captures_root is not None else packet.get("capturesRoot")
+                if root is None:
+                    raise ValueError("DB3 native captures root missing")
+                frames = [_native_db3_frame(Path(root), frame, side == "baseline") for frame in frames]
+            for frame in frames:
+                if (not _finite_number(frame.get("phaseFraction")) or not 0 < frame["phaseFraction"] <= 1
+                        or type(frame.get("waxing")) is not bool or not _finite_number(frame.get("altitudeDeg"))
+                        or not _finite_number(frame.get("litLstar")) or not 0 <= frame["litLstar"] <= 100):
+                    raise ValueError("DB3 frame phase, sense, altitude or lit L* is invalid")
+                geometry = frame.get("geometry")
+                if (not isinstance(geometry, dict) or any(not _finite_number(geometry.get(key)) for key in ("x", "y", "width", "height"))
+                        or geometry["width"] <= 0 or geometry["height"] <= 0):
+                    raise ValueError("DB3 frame geometry is invalid")
+                for key in ("referenceMaskSha256", "referenceSha256", "offsetSha256", "captureSha256"):
+                    if not isinstance(frame.get(key), str) or not re.fullmatch(r"[0-9a-f]{64}", frame[key]):
+                        raise ValueError("DB3 frame is missing a valid identity: " + key)
+            if not frames[0]["altitudeDeg"] <= -2 or not frames[-1]["altitudeDeg"] >= 4:
+                raise ValueError("DB3 sequence does not bracket the entire -2 to +4 degree blend")
+            if any(after["altitudeDeg"] < before["altitudeDeg"] for before, after in zip(frames, frames[1:])):
+                raise ValueError("DB3 sequence does not follow moonrise")
+            series[side] = frames
+        constant_phase = (series["candidate"][0]["phaseFraction"], series["candidate"][0]["waxing"])
+        for candidate, baseline in zip(series["candidate"], series["baseline"]):
+            # Reuse the same derived aperture, not an entire reference card's
+            # pixels outside that aperture. Each PNG digest is validated and
+            # retained separately; unrelated sky pixels may differ legitimately.
+            for key in ("phaseFraction", "waxing", "altitudeDeg", "geometry", "referenceMaskSha256", "captureIdentity"):
+                if candidate.get(key) != baseline.get(key):
+                    raise ValueError("DB3 paired frame identity differs: " + key)
+            if (candidate["phaseFraction"], candidate["waxing"]) != constant_phase:
+                raise ValueError("DB3 sequence changed its selected phase or sense")
+        rises = {}
+        for side, frames in series.items():
+            rises[side] = [{"fromMinute": before["geometryMinute"], "toMinute": after["geometryMinute"],
+                            "riseLstarPerGeometryMinute": (after["litLstar"] - before["litLstar"]) /
+                            (after["geometryMinute"] - before["geometryMinute"])}
+                           for before, after in zip(frames, frames[1:])]
+        maximum = {side: max(step["riseLstarPerGeometryMinute"] for step in steps) for side, steps in rises.items()}
+        result.update(verdict="PASS" if maximum["candidate"] <= maximum["baseline"] else "FAIL",
+                      candidateMaximumRisePerMinute=maximum["candidate"], baselineMaximumRisePerMinute=maximum["baseline"],
+                      marginLstarPerGeometryMinute=maximum["baseline"] - maximum["candidate"],
+                      phaseFraction=constant_phase[0], waxing=constant_phase[1], rises=rises, observations=series)
+    except (EvidenceError, ValueError, KeyError, TypeError, FileNotFoundError) as error:
+        result["reason"] = "missing DB3 capture input" if isinstance(error, FileNotFoundError) else str(error)
+    result["exitCode"] = verdict_exit(result["verdict"])
+    return result
+
+
 def motion_geometry(root):
     verdict = json.loads((root / "network.jsonl").read_text(encoding="utf-8").splitlines()[-1])["verdict"]
     if not verdict["ok"] or verdict["allowedOffLoopback"] != 0:
@@ -669,6 +1144,7 @@ def motion_geometry(root):
         meta = json.loads((root / (name + ".json")).read_text(encoding="utf-8"))
         assert meta["dpr"] == 1 and meta["motion"] and len(frames) == 50
         usable = {}
+        rejected_frames = []
         times = []
         tiers = set()
         for expected, frame in enumerate(frames):
@@ -679,6 +1155,8 @@ def motion_geometry(root):
             state = frame["state"]
             observed = (state.get("truth", {}).get("lastConsumed") or {}).get("observation") or {}
             if not frame["sameConsumedMinute"] or not state["moonReady"] or not observed.get("fresh"):
+                rejected_frames.append({"index": expected, "produced": frame.get("produced"),
+                                        "reason": "minute changed, Moon absent, or geometry stale"})
                 continue
             tiers.add(state.get("tier") or "unreported")
             light = observed.get("light") or {}
@@ -694,6 +1172,7 @@ def motion_geometry(root):
                        "bracketsBlend": bool(altitudes and min(altitudes) <= -2 and max(altitudes) >= 4),
                        "minMaxFrameGapMs": [float(np.min(np.diff(times))), float(np.max(np.diff(times)))],
                        "missingBlendMinutes": missing, "observations": usable})
+        series[-1]["rejectedFrames"] = rejected_frames
         arms.setdefault((meta["arm"], meta["f"]), {})[meta["reducedMotion"]] = usable
     assert series, "no motion captures"
     comparisons = []
@@ -706,8 +1185,12 @@ def motion_geometry(root):
                 or a[minute]["eligible"] != b[minute]["eligible"] or a[minute]["beam"] != b[minute]["beam"]]
         comparisons.append({"arm": arm, "expectedFraction": phase, "sharedGeometryMinutes": len(common),
                             "differentAltitudesOrLight": diff, "exclusiveGeometryMinutes": sorted(set(a) ^ set(b))})
-    result = {"frameSeries": series, "motionPreferenceComparisons": comparisons,
-              "db3": "NOT_MEASURED: exact per-minute reference masks required"}
+    packet = root / "db3-input.json"
+    db3 = (measure_db3(strict_json(packet.read_text(encoding="utf-8")), root) if packet.exists() else
+           {"schemaVersion": "r003f-db3-v1", "verdict": "INCONCLUSIVE",
+            "reason": "exact paired per-minute card/reference/offset captures required in db3-input.json"})
+    result = {"schemaVersion": SCHEMA_VERSION, "frameSeries": series, "motionPreferenceComparisons": comparisons,
+              "db3": db3, "verdict": db3["verdict"]}
     (root / "motion-geometry.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     return {"frameSeries": [{k: v for k, v in row.items() if k != "observations"} for row in series],
             "motionPreferenceComparisons": comparisons, "db3": result["db3"]}
@@ -766,7 +1249,8 @@ def focus(root, scene):
         elif not all(reference_inputs):
             row_metrics = {"status": "NOT_OBTAINED", "reason": "missing reference or offset"}
         else:
-            row_metrics = metrics(root, [name], reference_inputs, sky_only)
+            row_metrics = metrics(root, [name], reference_inputs, sky_only,
+                                  rows[0]["metrics"] if rows and rows[0]["arm"] == "B0" else None)
         row = {"arm": meta["arm"], "sha256": meta["sha256"], "indexSha": meta["indexSha"], "metrics": row_metrics,
                "vsB0A": compare(ma, a, pixels), "vsB0B": compare(ma, b, pixels),
                "changedOutOfDisc": outside, "excessOutOfDisc": xy, "light": calendar_light(meta["state"])}
@@ -796,6 +1280,13 @@ def focus(root, scene):
               "unexpectedCloudAlpha": unexpected_cloud, "B0CloudRepeat": cloud_repeat, "skyOnlyControl": sky_receipt,
               "state": ma["state"]["truth"], "missing": missing}
     physical_input = optional_capture(scene + "-physical")
+    invariant_keys = ("unexpectedBuckle", "unexplainedLayers", "unexpectedLight", "unexpectedCloudAlpha", "missing", "skyOnlyControl")
+    result["schemaVersion"] = SCHEMA_VERSION
+    result["adjudication"] = adjudicate({"schemaVersion": "r003f-adjudication-input-v1",
+        "requiredRows": [*FOCUS_ARMS, "capture-invariants"], "ownerInputsRequired": True,
+        "rows": [{"id": row["arm"], **row} for row in rows]
+          + [{"id": "capture-invariants", "verdict": "PASS", **{key: result[key] for key in invariant_keys}}]})
+    result["verdict"] = result["adjudication"]["verdict"]
     (root / "focus-result.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     if missing:
         return result
@@ -808,6 +1299,7 @@ def focus(root, scene):
             min(a.shape[1], int((disc["x"]+disc["width"]+8)*dpr)),
             min(a.shape[0], int((disc["y"]+disc["height"]+9)*dpr)))
     for scale in (1, 3):
+        require_sheet_renderer()
         width, height = (crop[2]-crop[0])*scale, (crop[3]-crop[1])*scale
         sheet = Image.new("RGB", (width*len(images), height+21), "#141b27")
         draw = ImageDraw.Draw(sheet)
@@ -835,6 +1327,28 @@ def focus(root, scene):
 
 
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] in ("adjudicate", "db3"):
+        parser = ArgumentParser(description=__doc__)
+        parser.add_argument("command", choices=("adjudicate", "db3"))
+        parser.add_argument("input", type=Path)
+        parser.add_argument("--out", type=Path)
+        args = parser.parse_args()
+        try:
+            packet = strict_json(args.input.read_text(encoding="utf-8"))
+            if args.command == "db3":
+                root = packet.get("capturesRoot")
+                captures_root = (args.input.parent / root) if isinstance(root, str) else None
+                result = measure_db3(packet, captures_root)
+            else:
+                result = adjudicate(packet)
+        except (EvidenceError, OSError, TypeError, AttributeError) as error:
+            result = {"schemaVersion": SCHEMA_VERSION, "verdict": "INCONCLUSIVE",
+                      "reason": "input file could not be read" if isinstance(error, OSError) else str(error)}
+        output = json.dumps(result, allow_nan=False, indent=2) + "\n"
+        if args.out:
+            args.out.write_text(output, encoding="utf-8")
+        print(output, end="")
+        return verdict_exit(result["verdict"])
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("--measure", nargs=3, metavar=("CARD", "REFERENCE", "NEW"))
@@ -855,42 +1369,50 @@ def main():
                           "unexplainedLayers": result["unexplainedLayers"], "unexpectedLight": result["unexpectedLight"],
                           "unexpectedCloudAlpha": result["unexpectedCloudAlpha"],
                           "missing": result["missing"],
+                          "verdict": result["verdict"], "adjudication": result["adjudication"],
                           "outsideCounts": {row["arm"]: len(row["excessOutOfDisc"]) for row in result["rows"]}}))
-        if any(result[key] for key in ("unexpectedBuckle", "unexplainedLayers", "unexpectedLight", "unexpectedCloudAlpha")):
-            return 4
-        return 2 if result["missing"] else 0
+        return verdict_exit(result["verdict"])
     if args.baseline:
-        print(json.dumps(baseline_scene(args.root, args.baseline)))
-        return 0
+        result = baseline_scene(args.root, args.baseline)
+        print(json.dumps(result))
+        return verdict_exit(result["verdict"])
     if args.buckle_repeats:
         result = buckle_repeats(args.root, args.rim_reference)
+        result = diagnostic_verdict(result)
+        if result["rimAnomaly"] or result["novelExterior"] or result["unexpectedLight"]:
+            result["verdict"] = "FAIL"
         print(json.dumps(result))
-        return 4 if result["rimAnomaly"] or result["novelExterior"] or result["unexpectedLight"] else 0
+        return verdict_exit(result["verdict"])
     if args.pixel_controls:
         print(json.dumps(pixel_controls(args.root, args.pixel_controls), indent=2))
         return 0
     if args.motion_geometry:
-        print(json.dumps(motion_geometry(args.root)))
-        return 0
+        result = motion_geometry(args.root)
+        print(json.dumps(result))
+        return verdict_exit(result["db3"]["verdict"])
     if args.andon_reciprocal:
-        print(json.dumps(andon_reciprocal(args.root)))
-        return 0
+        result = diagnostic_verdict(andon_reciprocal(args.root))
+        print(json.dumps(result))
+        return verdict_exit(result["verdict"])
     if args.andon_compositor:
-        print(json.dumps(andon_compositor(args.root)))
-        return 0
+        result = diagnostic_verdict(andon_compositor(args.root))
+        print(json.dumps(result))
+        return verdict_exit(result["verdict"])
     if args.andon_b0_ordinal:
-        print(json.dumps(andon_b0_ordinal(args.root, args.andon_b0_ordinal)))
-        return 0
+        result = diagnostic_verdict(andon_b0_ordinal(args.root, args.andon_b0_ordinal))
+        print(json.dumps(result))
+        return verdict_exit(result["verdict"])
     if args.out_census:
-        print(json.dumps(out_census(args.root)))
-        return 0
+        result = diagnostic_verdict(out_census(args.root))
+        print(json.dumps(result))
+        return verdict_exit(result["verdict"])
     if args.measure:
         result = metrics(args.root, args.measure)
     else:
         result = controls(args.root)
         (args.root / "control-result.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(result))
-    return int(result.get("pass", True) is False)
+    return verdict_exit(result["verdict"]) if "verdict" in result else int(result.get("pass", True) is False)
 
 
 if __name__ == "__main__":

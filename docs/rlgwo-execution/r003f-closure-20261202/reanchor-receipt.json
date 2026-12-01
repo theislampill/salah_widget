@@ -1,0 +1,1112 @@
+{
+  "schemaVersion": "r003f-reanchor-v1",
+  "rowId": "F-P0",
+  "verdict": "PASS",
+  "subjects": [
+    {
+      "role": "main",
+      "commit": "7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3",
+      "tree": "0711612e688be52c9670e7d0de9c9edfc967df96"
+    },
+    {
+      "role": "parent",
+      "commit": "2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a",
+      "tree": "f9012407f57369453f70d36dbd3adde4f05e8d69"
+    }
+  ],
+  "anchors": [
+    {
+      "id": "B1-snapshot",
+      "file": "src/native/index.html",
+      "needle": "function nativeLunarSnapshot(date,lat,lon,SIM){",
+      "matches": [
+        2318
+      ],
+      "line": 2318,
+      "verdict": "PASS",
+      "role": "main",
+      "commit": "7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3",
+      "blob": "704532e9151efe65ebe35dcc27f99b72f01f82c3",
+      "sourceSha256": "a9545ee8b9a1d1c71422642c0cef9893047f8c9c7ba6c55fbae71d857278afce",
+      "url": "https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/src/native/index.html#L2318"
+    },
+    {
+      "id": "B1-up",
+      "file": "src/native/index.html",
+      "needle": "const up=clamp((alt+2)/6)",
+      "matches": [
+        2326
+      ],
+      "line": 2326,
+      "verdict": "PASS",
+      "role": "main",
+      "commit": "7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3",
+      "blob": "704532e9151efe65ebe35dcc27f99b72f01f82c3",
+      "sourceSha256": "a9545ee8b9a1d1c71422642c0cef9893047f8c9c7ba6c55fbae71d857278afce",
+      "url": "https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/src/native/index.html#L2326"
+    },
+    {
+      "id": "B1-light-owner",
+      "file": "src/native/index.html",
+      "needle": "function nativeLunarPresentation(moon,solarElevation,surfaceFailed){",
+      "matches": [
+        3266
+      ],
+      "line": 3266,
+      "verdict": "PASS",
+      "role": "main",
+      "commit": "7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3",
+      "blob": "704532e9151efe65ebe35dcc27f99b72f01f82c3",
+      "sourceSha256": "a9545ee8b9a1d1c71422642c0cef9893047f8c9c7ba6c55fbae71d857278afce",
+      "url": "https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/src/native/index.html#L3266"
+    },
+    {
+      "id": "B1-light-up",
+      "file": "src/native/index.html",
+      "needle": "moonUp=clamp((moon.alt+2)/6)",
+      "matches": [
+        3267
+      ],
+      "line": 3267,
+      "verdict": "PASS",
+      "role": "main",
+      "commit": "7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3",
+      "blob": "704532e9151efe65ebe35dcc27f99b72f01f82c3",
+      "sourceSha256": "a9545ee8b9a1d1c71422642c0cef9893047f8c9c7ba6c55fbae71d857278afce",
+      "url": "https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/src/native/index.html#L3267"
+    },
+    {
+      "id": "B1-darkness-phase",
+      "file": "src/native/index.html",
+      "needle": "darkness=clamp(-(solarElevation+3)/9),phaseVis=clamp((mFrac-0.02)/0.05)",
+      "matches": [
+        3268
+      ],
+      "line": 3268,
+      "verdict": "PASS",
+      "role": "main",
+      "commit": "7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3",
+      "blob": "704532e9151efe65ebe35dcc27f99b72f01f82c3",
+      "sourceSha256": "a9545ee8b9a1d1c71422642c0cef9893047f8c9c7ba6c55fbae71d857278afce",
+      "url": "https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/src/native/index.html#L3268"
+    },
+    {
+      "id": "B1-presentability-binding",
+      "file": "src/native/index.html",
+      "needle": "moonObject=surfaceFailed?0:moonUp*darkness*phaseVis",
+      "matches": [
+        3269
+      ],
+      "line": 3269,
+      "verdict": "PASS",
+      "role": "main",
+      "commit": "7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3",
+      "blob": "704532e9151efe65ebe35dcc27f99b72f01f82c3",
+      "sourceSha256": "a9545ee8b9a1d1c71422642c0cef9893047f8c9c7ba6c55fbae71d857278afce",
+      "url": "https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/src/native/index.html#L3269"
+    },
+    {
+      "id": "B1-presentability",
+      "file": "src/native/index.html",
+      "needle": "function moonSurfacePresentable(){",
+      "matches": [
+        3285
+      ],
+      "line": 3285,
+      "verdict": "PASS",
+      "role": "main",
+      "commit": "7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3",
+      "blob": "704532e9151efe65ebe35dcc27f99b72f01f82c3",
+      "sourceSha256": "a9545ee8b9a1d1c71422642c0cef9893047f8c9c7ba6c55fbae71d857278afce",
+      "url": "https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/src/native/index.html#L3285"
+    },
+    {
+      "id": "B1-calendar",
+      "file": "moon/src/moon-calendar.mjs",
+      "needle": "function calendarProxy(material,coverage,refined){",
+      "matches": [
+        8
+      ],
+      "line": 8,
+      "verdict": "PASS",
+      "role": "main",
+      "commit": "7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3",
+      "blob": "8aa13f91ee84e5233fcf1840cafff7f0bb149402",
+      "sourceSha256": "b508ea0a0bbc2a68039ba71bb4be75299cfa57bcb74992be1b1b0a0eddfad953",
+      "url": "https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/moon/src/moon-calendar.mjs#L8"
+    },
+    {
+      "id": "B1-integral",
+      "file": "moon/src/moon-calendar.mjs",
+      "needle": "ceiling+=Y[k]*.020*c*a;total+=Y[k]*v;",
+      "matches": [
+        13
+      ],
+      "line": 13,
+      "verdict": "PASS",
+      "role": "main",
+      "commit": "7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3",
+      "blob": "8aa13f91ee84e5233fcf1840cafff7f0bb149402",
+      "sourceSha256": "b508ea0a0bbc2a68039ba71bb4be75299cfa57bcb74992be1b1b0a0eddfad953",
+      "url": "https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/moon/src/moon-calendar.mjs#L13"
+    },
+    {
+      "id": "B1-gain",
+      "file": "moon/src/moon-calendar.mjs",
+      "needle": "const gain=total>0?Math.min(1,ceiling/total):0;",
+      "matches": [
+        15
+      ],
+      "line": 15,
+      "verdict": "PASS",
+      "role": "main",
+      "commit": "7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3",
+      "blob": "8aa13f91ee84e5233fcf1840cafff7f0bb149402",
+      "sourceSha256": "b508ea0a0bbc2a68039ba71bb4be75299cfa57bcb74992be1b1b0a0eddfad953",
+      "url": "https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/moon/src/moon-calendar.mjs#L15"
+    },
+    {
+      "id": "B1-output",
+      "file": "moon/src/moon-calendar.mjs",
+      "needle": "for(let i=0;i<out.length;i++)out[i]=refined[i]*gain;",
+      "matches": [
+        16
+      ],
+      "line": 16,
+      "verdict": "PASS",
+      "role": "main",
+      "commit": "7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3",
+      "blob": "8aa13f91ee84e5233fcf1840cafff7f0bb149402",
+      "sourceSha256": "b508ea0a0bbc2a68039ba71bb4be75299cfa57bcb74992be1b1b0a0eddfad953",
+      "url": "https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/moon/src/moon-calendar.mjs#L16"
+    },
+    {
+      "id": "B1-v5",
+      "file": "moon/src/surface_v5.mjs",
+      "needle": "function tone(y,p){return -Math.expm1(-p.exposure*(y+p.lift*y/(y+p.knee)));}",
+      "matches": [
+        15
+      ],
+      "line": 15,
+      "verdict": "PASS",
+      "role": "main",
+      "commit": "7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3",
+      "blob": "e9f4978ec03e25d4bc8aaef471ce5f673fb74f3d",
+      "sourceSha256": "f0d0b4ab0b5478979371c8c9839d53dfb688596dd08773769d7d9c254c02b65f",
+      "url": "https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/moon/src/surface_v5.mjs#L15"
+    },
+    {
+      "id": "B1-native-result",
+      "file": "moon/src/moon-calendar.mjs",
+      "needle": "function nativeCalendarResult(engine,result){",
+      "matches": [
+        33
+      ],
+      "line": 33,
+      "verdict": "PASS",
+      "role": "main",
+      "commit": "7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3",
+      "blob": "8aa13f91ee84e5233fcf1840cafff7f0bb149402",
+      "sourceSha256": "b508ea0a0bbc2a68039ba71bb4be75299cfa57bcb74992be1b1b0a0eddfad953",
+      "url": "https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/moon/src/moon-calendar.mjs#L33"
+    },
+    {
+      "id": "B1-worker",
+      "file": "moon/src/moon-worker.mjs",
+      "needle": "const r={...result,...nativeCalendarResult(engine,result)};",
+      "matches": [
+        29
+      ],
+      "line": 29,
+      "verdict": "PASS",
+      "role": "main",
+      "commit": "7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3",
+      "blob": "8c01d17de11aaef24feb5f7e2242198a1a318b7d",
+      "sourceSha256": "e40424608b8f1b4eb1e26d54471d1f4eeb4e23154f0810367b8c803b90533c94",
+      "url": "https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/moon/src/moon-worker.mjs#L29"
+    },
+    {
+      "id": "B1-initial",
+      "file": "moon/src/moon-initial.mjs",
+      "needle": "const calendarLinear=calendarProxy(material,coverage,linear),",
+      "matches": [
+        60
+      ],
+      "line": 60,
+      "verdict": "PASS",
+      "role": "main",
+      "commit": "7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3",
+      "blob": "4ec5bae6c892036d3d3b8be02ca1a6abc0340676",
+      "sourceSha256": "e2f3bf09136daece56e1f27eacf2dc40af8571aef2b559bb90399a15a7b0d38a",
+      "url": "https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/moon/src/moon-initial.mjs#L60"
+    },
+    {
+      "id": "B1-byte-blend",
+      "file": "moon/src/moon-calendar.mjs",
+      "needle": "function blendCalendarBytes(upper,lower,up){",
+      "matches": [
+        19
+      ],
+      "line": 19,
+      "verdict": "PASS",
+      "role": "main",
+      "commit": "7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3",
+      "blob": "8aa13f91ee84e5233fcf1840cafff7f0bb149402",
+      "sourceSha256": "b508ea0a0bbc2a68039ba71bb4be75299cfa57bcb74992be1b1b0a0eddfad953",
+      "url": "https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/moon/src/moon-calendar.mjs#L19"
+    },
+    {
+      "id": "B1-sync-texture",
+      "file": "moon/src/moon-native.mjs",
+      "needle": "function syncTexture(s){",
+      "matches": [
+        57
+      ],
+      "line": 57,
+      "verdict": "PASS",
+      "role": "main",
+      "commit": "7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3",
+      "blob": "2dad8c7745b43fe0b5b64a0c24a129d16442e04b",
+      "sourceSha256": "01c0e6c91da7c71b8cbc20918ce8a10c2f6a261654abd40c94adcd158c8546e9",
+      "url": "https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/moon/src/moon-native.mjs#L57"
+    },
+    {
+      "id": "B1-reference",
+      "file": "moon/src/moon-native.mjs",
+      "needle": "const up=profileMode==='reference'?1:Math.max(0,Math.min(1,s.up));",
+      "matches": [
+        58
+      ],
+      "line": 58,
+      "verdict": "PASS",
+      "role": "main",
+      "commit": "7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3",
+      "blob": "2dad8c7745b43fe0b5b64a0c24a129d16442e04b",
+      "sourceSha256": "01c0e6c91da7c71b8cbc20918ce8a10c2f6a261654abd40c94adcd158c8546e9",
+      "url": "https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/moon/src/moon-native.mjs#L58"
+    },
+    {
+      "id": "B1-detail-blend",
+      "file": "moon/src/moon-detail.mjs",
+      "needle": "sp[k]=g.up*sp[k]+(1-g.up)*token[k];",
+      "matches": [
+        110
+      ],
+      "line": 110,
+      "verdict": "PASS",
+      "role": "main",
+      "commit": "7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3",
+      "blob": "81ebdd15d269830fe49a89a37d2edc2399712ffc",
+      "sourceSha256": "c5f336a5f42e3774866d66215e2944b2cde7afad05db801868980121fa70a8b8",
+      "url": "https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/moon/src/moon-detail.mjs#L110"
+    },
+    {
+      "id": "B1-foreground-join",
+      "file": "moon/src/moon-detail.mjs",
+      "needle": "function joinLunarPixel({gas,direct,premult,coverage:a,opacity,cloud,exposure}){",
+      "matches": [
+        31
+      ],
+      "line": 31,
+      "verdict": "PASS",
+      "role": "main",
+      "commit": "7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3",
+      "blob": "81ebdd15d269830fe49a89a37d2edc2399712ffc",
+      "sourceSha256": "c5f336a5f42e3774866d66215e2944b2cde7afad05db801868980121fa70a8b8",
+      "url": "https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/moon/src/moon-detail.mjs#L31"
+    },
+    {
+      "id": "B1-one-x",
+      "file": "real-sky/native-composition.mjs",
+      "needle": "capture(rows=530){",
+      "matches": [
+        130
+      ],
+      "line": 130,
+      "verdict": "PASS",
+      "role": "main",
+      "commit": "7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3",
+      "blob": "85240cc53f537a8d324c0346b25a72131981d38a",
+      "sourceSha256": "d3e5d216cad8942e923c9418ed18458f8d8a6e719238c7001288c730323e4fb5",
+      "url": "https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/real-sky/native-composition.mjs#L130"
+    },
+    {
+      "id": "B1-diagnostic",
+      "file": "moon/src/moon-native.mjs",
+      "needle": "calendarProxy:'refined phase/relief scaled to at most the former .020×material mean luminance; zero physical moonlight'",
+      "matches": [
+        475
+      ],
+      "line": 475,
+      "verdict": "PASS",
+      "role": "main",
+      "commit": "7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3",
+      "blob": "2dad8c7745b43fe0b5b64a0c24a129d16442e04b",
+      "sourceSha256": "01c0e6c91da7c71b8cbc20918ce8a10c2f6a261654abd40c94adcd158c8546e9",
+      "url": "https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/moon/src/moon-native.mjs#L475"
+    },
+    {
+      "id": "B1-native-diagnostic",
+      "file": "src/native/index.html",
+      "needle": "moonTruth:(()=>{ const mp=moonNow(),",
+      "matches": [
+        4088
+      ],
+      "line": 4088,
+      "verdict": "PASS",
+      "role": "main",
+      "commit": "7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3",
+      "blob": "704532e9151efe65ebe35dcc27f99b72f01f82c3",
+      "sourceSha256": "a9545ee8b9a1d1c71422642c0cef9893047f8c9c7ba6c55fbae71d857278afce",
+      "url": "https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/src/native/index.html#L4088"
+    },
+    {
+      "id": "B3-token-description",
+      "file": "docs/moon/INTEGRATION.md",
+      "needle": ".020 × material token, not invented physical Earth/Sun energy.",
+      "matches": [
+        63
+      ],
+      "line": 63,
+      "verdict": "PASS",
+      "role": "main",
+      "commit": "7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3",
+      "blob": "e82ed0e063dd7b93655089c884ad34d874d6fdb7",
+      "sourceSha256": "4fdcc8cc08f7167d73dbfb51e23419795137a42e28f6661cb0054e269259981e",
+      "url": "https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/moon/INTEGRATION.md#L63"
+    },
+    {
+      "id": "B3-test",
+      "file": "moon/tests/kernel.test.cjs",
+      "needle": "const oldEnergy=3*.020*.25*3.5;",
+      "matches": [
+        16
+      ],
+      "line": 16,
+      "verdict": "PASS",
+      "role": "main",
+      "commit": "7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3",
+      "blob": "834692a1331342eec86b28a861791a4666a9b149",
+      "sourceSha256": "083a959e9252c7a2ca18a81c800980d477b9ba697d9adc205633f0993e73ac51",
+      "url": "https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/moon/tests/kernel.test.cjs#L16"
+    },
+    {
+      "id": "B3-historical-observation",
+      "file": "docs/moon/QUALIFICATION.md",
+      "needle": "below-horizon calendar disc remains an opaque ashen presence with zero declared",
+      "matches": [
+        150
+      ],
+      "line": 150,
+      "verdict": "PASS",
+      "role": "main",
+      "commit": "7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3",
+      "blob": "c6eaa47a06e5bd1371affc28a8d46e3ed16d1740",
+      "sourceSha256": "1bd6c45fa65df61873f1ce9749b20d68c681590412edadc6818aae0ab6619428",
+      "url": "https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/docs/moon/QUALIFICATION.md#L150"
+    },
+    {
+      "id": "B3-gate-D",
+      "file": "AGENTS.md",
+      "needle": "below-horizon moon shows a faint **ashen opaque calendar disc with NO moonlight**",
+      "matches": [
+        166
+      ],
+      "line": 166,
+      "verdict": "PASS",
+      "role": "main",
+      "commit": "7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3",
+      "blob": "439238620f2b516d42d1d27c76bf31560179e6ec",
+      "sourceSha256": "ef61d38a5513ebff556b33fbd1e82884216fe622186e40a4186dd89d7563759d",
+      "url": "https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/AGENTS.md#L166"
+    },
+    {
+      "id": "B4-header-height",
+      "file": "src/native/index.html",
+      "needle": "height:25px;box-sizing:border-box;margin:0 0 12px;",
+      "matches": [
+        288
+      ],
+      "line": 288,
+      "verdict": "PASS",
+      "role": "main",
+      "commit": "7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3",
+      "blob": "704532e9151efe65ebe35dcc27f99b72f01f82c3",
+      "sourceSha256": "a9545ee8b9a1d1c71422642c0cef9893047f8c9c7ba6c55fbae71d857278afce",
+      "url": "https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/src/native/index.html#L288"
+    },
+    {
+      "id": "B4-strap-height-width",
+      "file": "src/native/index.html",
+      "needle": ".e,.wt{box-sizing:border-box;height:18px;max-width:128px;",
+      "matches": [
+        289
+      ],
+      "line": 289,
+      "verdict": "PASS",
+      "role": "main",
+      "commit": "7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3",
+      "blob": "704532e9151efe65ebe35dcc27f99b72f01f82c3",
+      "sourceSha256": "a9545ee8b9a1d1c71422642c0cef9893047f8c9c7ba6c55fbae71d857278afce",
+      "url": "https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/src/native/index.html#L289"
+    },
+    {
+      "id": "B4-strap-layout",
+      "file": "src/native/index.html",
+      "needle": ".wt{justify-self:start;grid-column:3;",
+      "matches": [
+        301
+      ],
+      "line": 301,
+      "verdict": "PASS",
+      "role": "main",
+      "commit": "7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3",
+      "blob": "704532e9151efe65ebe35dcc27f99b72f01f82c3",
+      "sourceSha256": "a9545ee8b9a1d1c71422642c0cef9893047f8c9c7ba6c55fbae71d857278afce",
+      "url": "https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/src/native/index.html#L301"
+    },
+    {
+      "id": "B4-backdrop",
+      "file": "src/native/index.html",
+      "needle": "-webkit-backdrop-filter:blur(8px) saturate(1.2);backdrop-filter:blur(8px) saturate(1.2);",
+      "matches": [
+        292
+      ],
+      "line": 292,
+      "verdict": "PASS",
+      "role": "main",
+      "commit": "7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3",
+      "blob": "704532e9151efe65ebe35dcc27f99b72f01f82c3",
+      "sourceSha256": "a9545ee8b9a1d1c71422642c0cef9893047f8c9c7ba6c55fbae71d857278afce",
+      "url": "https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/src/native/index.html#L292"
+    },
+    {
+      "id": "B4-one-reader",
+      "file": "real-sky/native-composition.mjs",
+      "needle": "const ready=!!(!detail&&card?.classList.contains('moon-ready')",
+      "matches": [
+        147
+      ],
+      "line": 147,
+      "verdict": "PASS",
+      "role": "main",
+      "commit": "7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3",
+      "blob": "85240cc53f537a8d324c0346b25a72131981d38a",
+      "sourceSha256": "d3e5d216cad8942e923c9418ed18458f8d8a6e719238c7001288c730323e4fb5",
+      "url": "https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/real-sky/native-composition.mjs#L147"
+    },
+    {
+      "id": "B5-buckle",
+      "file": "src/native/index.html",
+      "needle": ".buckle{position:relative;z-index:3;justify-self:center;grid-column:2;width:25px;height:25px;",
+      "matches": [
+        307
+      ],
+      "line": 307,
+      "verdict": "PASS",
+      "role": "main",
+      "commit": "7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3",
+      "blob": "704532e9151efe65ebe35dcc27f99b72f01f82c3",
+      "sourceSha256": "a9545ee8b9a1d1c71422642c0cef9893047f8c9c7ba6c55fbae71d857278afce",
+      "url": "https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/src/native/index.html#L307"
+    },
+    {
+      "id": "B5-gradient",
+      "file": "src/native/index.html",
+      "needle": "background:radial-gradient(circle at 50% 32%,rgba(255,255,255,.37),rgba(150,170,210,.13) 60%,rgba(255,255,255,.06));",
+      "matches": [
+        308
+      ],
+      "line": 308,
+      "verdict": "PASS",
+      "role": "main",
+      "commit": "7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3",
+      "blob": "704532e9151efe65ebe35dcc27f99b72f01f82c3",
+      "sourceSha256": "a9545ee8b9a1d1c71422642c0cef9893047f8c9c7ba6c55fbae71d857278afce",
+      "url": "https://github.com/theislampill/salah_widget/blob/7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3/src/native/index.html#L308"
+    },
+    {
+      "id": "B1-snapshot",
+      "file": "src/native/index.html",
+      "needle": "function nativeLunarSnapshot(date,lat,lon,SIM){",
+      "matches": [
+        2288
+      ],
+      "line": 2288,
+      "verdict": "PASS",
+      "role": "parent",
+      "commit": "2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a",
+      "blob": "94f6b6da6b3c09093e8314729a0d208f5a184316",
+      "sourceSha256": "7f9eb1514f8d96097273d1ce9be6607b82ccb0c6df41a5094508dab787401249",
+      "url": "https://github.com/theislampill/salah_widget/blob/2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a/src/native/index.html#L2288"
+    },
+    {
+      "id": "B1-up",
+      "file": "src/native/index.html",
+      "needle": "const up=clamp((alt+2)/6)",
+      "matches": [
+        2296
+      ],
+      "line": 2296,
+      "verdict": "PASS",
+      "role": "parent",
+      "commit": "2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a",
+      "blob": "94f6b6da6b3c09093e8314729a0d208f5a184316",
+      "sourceSha256": "7f9eb1514f8d96097273d1ce9be6607b82ccb0c6df41a5094508dab787401249",
+      "url": "https://github.com/theislampill/salah_widget/blob/2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a/src/native/index.html#L2296"
+    },
+    {
+      "id": "B1-light-owner",
+      "file": "src/native/index.html",
+      "needle": "function nativeLunarPresentation(moon,solarElevation,surfaceFailed){",
+      "matches": [
+        3236
+      ],
+      "line": 3236,
+      "verdict": "PASS",
+      "role": "parent",
+      "commit": "2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a",
+      "blob": "94f6b6da6b3c09093e8314729a0d208f5a184316",
+      "sourceSha256": "7f9eb1514f8d96097273d1ce9be6607b82ccb0c6df41a5094508dab787401249",
+      "url": "https://github.com/theislampill/salah_widget/blob/2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a/src/native/index.html#L3236"
+    },
+    {
+      "id": "B1-light-up",
+      "file": "src/native/index.html",
+      "needle": "moonUp=clamp((moon.alt+2)/6)",
+      "matches": [
+        3237
+      ],
+      "line": 3237,
+      "verdict": "PASS",
+      "role": "parent",
+      "commit": "2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a",
+      "blob": "94f6b6da6b3c09093e8314729a0d208f5a184316",
+      "sourceSha256": "7f9eb1514f8d96097273d1ce9be6607b82ccb0c6df41a5094508dab787401249",
+      "url": "https://github.com/theislampill/salah_widget/blob/2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a/src/native/index.html#L3237"
+    },
+    {
+      "id": "B1-darkness-phase",
+      "file": "src/native/index.html",
+      "needle": "darkness=clamp(-(solarElevation+3)/9),phaseVis=clamp((mFrac-0.02)/0.05)",
+      "matches": [
+        3238
+      ],
+      "line": 3238,
+      "verdict": "PASS",
+      "role": "parent",
+      "commit": "2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a",
+      "blob": "94f6b6da6b3c09093e8314729a0d208f5a184316",
+      "sourceSha256": "7f9eb1514f8d96097273d1ce9be6607b82ccb0c6df41a5094508dab787401249",
+      "url": "https://github.com/theislampill/salah_widget/blob/2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a/src/native/index.html#L3238"
+    },
+    {
+      "id": "B1-presentability-binding",
+      "file": "src/native/index.html",
+      "needle": "moonObject=surfaceFailed?0:moonUp*darkness*phaseVis",
+      "matches": [
+        3239
+      ],
+      "line": 3239,
+      "verdict": "PASS",
+      "role": "parent",
+      "commit": "2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a",
+      "blob": "94f6b6da6b3c09093e8314729a0d208f5a184316",
+      "sourceSha256": "7f9eb1514f8d96097273d1ce9be6607b82ccb0c6df41a5094508dab787401249",
+      "url": "https://github.com/theislampill/salah_widget/blob/2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a/src/native/index.html#L3239"
+    },
+    {
+      "id": "B1-presentability",
+      "file": "src/native/index.html",
+      "needle": "function moonSurfacePresentable(){",
+      "matches": [
+        3255
+      ],
+      "line": 3255,
+      "verdict": "PASS",
+      "role": "parent",
+      "commit": "2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a",
+      "blob": "94f6b6da6b3c09093e8314729a0d208f5a184316",
+      "sourceSha256": "7f9eb1514f8d96097273d1ce9be6607b82ccb0c6df41a5094508dab787401249",
+      "url": "https://github.com/theislampill/salah_widget/blob/2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a/src/native/index.html#L3255"
+    },
+    {
+      "id": "B1-calendar",
+      "file": "moon/src/moon-calendar.mjs",
+      "needle": "function calendarProxy(material,coverage,refined){",
+      "matches": [
+        8
+      ],
+      "line": 8,
+      "verdict": "PASS",
+      "role": "parent",
+      "commit": "2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a",
+      "blob": "8aa13f91ee84e5233fcf1840cafff7f0bb149402",
+      "sourceSha256": "b508ea0a0bbc2a68039ba71bb4be75299cfa57bcb74992be1b1b0a0eddfad953",
+      "url": "https://github.com/theislampill/salah_widget/blob/2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a/moon/src/moon-calendar.mjs#L8"
+    },
+    {
+      "id": "B1-integral",
+      "file": "moon/src/moon-calendar.mjs",
+      "needle": "ceiling+=Y[k]*.020*c*a;total+=Y[k]*v;",
+      "matches": [
+        13
+      ],
+      "line": 13,
+      "verdict": "PASS",
+      "role": "parent",
+      "commit": "2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a",
+      "blob": "8aa13f91ee84e5233fcf1840cafff7f0bb149402",
+      "sourceSha256": "b508ea0a0bbc2a68039ba71bb4be75299cfa57bcb74992be1b1b0a0eddfad953",
+      "url": "https://github.com/theislampill/salah_widget/blob/2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a/moon/src/moon-calendar.mjs#L13"
+    },
+    {
+      "id": "B1-gain",
+      "file": "moon/src/moon-calendar.mjs",
+      "needle": "const gain=total>0?Math.min(1,ceiling/total):0;",
+      "matches": [
+        15
+      ],
+      "line": 15,
+      "verdict": "PASS",
+      "role": "parent",
+      "commit": "2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a",
+      "blob": "8aa13f91ee84e5233fcf1840cafff7f0bb149402",
+      "sourceSha256": "b508ea0a0bbc2a68039ba71bb4be75299cfa57bcb74992be1b1b0a0eddfad953",
+      "url": "https://github.com/theislampill/salah_widget/blob/2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a/moon/src/moon-calendar.mjs#L15"
+    },
+    {
+      "id": "B1-output",
+      "file": "moon/src/moon-calendar.mjs",
+      "needle": "for(let i=0;i<out.length;i++)out[i]=refined[i]*gain;",
+      "matches": [
+        16
+      ],
+      "line": 16,
+      "verdict": "PASS",
+      "role": "parent",
+      "commit": "2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a",
+      "blob": "8aa13f91ee84e5233fcf1840cafff7f0bb149402",
+      "sourceSha256": "b508ea0a0bbc2a68039ba71bb4be75299cfa57bcb74992be1b1b0a0eddfad953",
+      "url": "https://github.com/theislampill/salah_widget/blob/2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a/moon/src/moon-calendar.mjs#L16"
+    },
+    {
+      "id": "B1-v5",
+      "file": "moon/src/surface_v5.mjs",
+      "needle": "function tone(y,p){return -Math.expm1(-p.exposure*(y+p.lift*y/(y+p.knee)));}",
+      "matches": [
+        15
+      ],
+      "line": 15,
+      "verdict": "PASS",
+      "role": "parent",
+      "commit": "2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a",
+      "blob": "e9f4978ec03e25d4bc8aaef471ce5f673fb74f3d",
+      "sourceSha256": "f0d0b4ab0b5478979371c8c9839d53dfb688596dd08773769d7d9c254c02b65f",
+      "url": "https://github.com/theislampill/salah_widget/blob/2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a/moon/src/surface_v5.mjs#L15"
+    },
+    {
+      "id": "B1-native-result",
+      "file": "moon/src/moon-calendar.mjs",
+      "needle": "function nativeCalendarResult(engine,result){",
+      "matches": [
+        33
+      ],
+      "line": 33,
+      "verdict": "PASS",
+      "role": "parent",
+      "commit": "2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a",
+      "blob": "8aa13f91ee84e5233fcf1840cafff7f0bb149402",
+      "sourceSha256": "b508ea0a0bbc2a68039ba71bb4be75299cfa57bcb74992be1b1b0a0eddfad953",
+      "url": "https://github.com/theislampill/salah_widget/blob/2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a/moon/src/moon-calendar.mjs#L33"
+    },
+    {
+      "id": "B1-worker",
+      "file": "moon/src/moon-worker.mjs",
+      "needle": "const r={...result,...nativeCalendarResult(engine,result)};",
+      "matches": [
+        29
+      ],
+      "line": 29,
+      "verdict": "PASS",
+      "role": "parent",
+      "commit": "2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a",
+      "blob": "8c01d17de11aaef24feb5f7e2242198a1a318b7d",
+      "sourceSha256": "e40424608b8f1b4eb1e26d54471d1f4eeb4e23154f0810367b8c803b90533c94",
+      "url": "https://github.com/theislampill/salah_widget/blob/2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a/moon/src/moon-worker.mjs#L29"
+    },
+    {
+      "id": "B1-initial",
+      "file": "moon/src/moon-initial.mjs",
+      "needle": "const calendarLinear=calendarProxy(material,coverage,linear),",
+      "matches": [
+        60
+      ],
+      "line": 60,
+      "verdict": "PASS",
+      "role": "parent",
+      "commit": "2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a",
+      "blob": "4ec5bae6c892036d3d3b8be02ca1a6abc0340676",
+      "sourceSha256": "e2f3bf09136daece56e1f27eacf2dc40af8571aef2b559bb90399a15a7b0d38a",
+      "url": "https://github.com/theislampill/salah_widget/blob/2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a/moon/src/moon-initial.mjs#L60"
+    },
+    {
+      "id": "B1-byte-blend",
+      "file": "moon/src/moon-calendar.mjs",
+      "needle": "function blendCalendarBytes(upper,lower,up){",
+      "matches": [
+        19
+      ],
+      "line": 19,
+      "verdict": "PASS",
+      "role": "parent",
+      "commit": "2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a",
+      "blob": "8aa13f91ee84e5233fcf1840cafff7f0bb149402",
+      "sourceSha256": "b508ea0a0bbc2a68039ba71bb4be75299cfa57bcb74992be1b1b0a0eddfad953",
+      "url": "https://github.com/theislampill/salah_widget/blob/2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a/moon/src/moon-calendar.mjs#L19"
+    },
+    {
+      "id": "B1-sync-texture",
+      "file": "moon/src/moon-native.mjs",
+      "needle": "function syncTexture(s){",
+      "matches": [
+        57
+      ],
+      "line": 57,
+      "verdict": "PASS",
+      "role": "parent",
+      "commit": "2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a",
+      "blob": "35da69b42a324a021d7c2266e5d34b7aa9b767f8",
+      "sourceSha256": "f952d237d5a23366f8d44510e11727a5ad493f865150f6b91a1620b22b2cb518",
+      "url": "https://github.com/theislampill/salah_widget/blob/2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a/moon/src/moon-native.mjs#L57"
+    },
+    {
+      "id": "B1-reference",
+      "file": "moon/src/moon-native.mjs",
+      "needle": "const up=profileMode==='reference'?1:Math.max(0,Math.min(1,s.up));",
+      "matches": [
+        58
+      ],
+      "line": 58,
+      "verdict": "PASS",
+      "role": "parent",
+      "commit": "2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a",
+      "blob": "35da69b42a324a021d7c2266e5d34b7aa9b767f8",
+      "sourceSha256": "f952d237d5a23366f8d44510e11727a5ad493f865150f6b91a1620b22b2cb518",
+      "url": "https://github.com/theislampill/salah_widget/blob/2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a/moon/src/moon-native.mjs#L58"
+    },
+    {
+      "id": "B1-detail-blend",
+      "file": "moon/src/moon-detail.mjs",
+      "needle": "sp[k]=g.up*sp[k]+(1-g.up)*token[k];",
+      "matches": [
+        296
+      ],
+      "line": 296,
+      "verdict": "PASS",
+      "role": "parent",
+      "commit": "2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a",
+      "blob": "26d8c9ce9718bf7552b6f2872ee26a2b72ca2e97",
+      "sourceSha256": "721a654f8386a730679fcdb84dd86f67a777cd739725a4040e212a5f3ea212c2",
+      "url": "https://github.com/theislampill/salah_widget/blob/2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a/moon/src/moon-detail.mjs#L296"
+    },
+    {
+      "id": "B1-foreground-join",
+      "file": "moon/src/moon-detail.mjs",
+      "needle": "function joinLunarPixel({gas,direct,premult,coverage:a,opacity,cloud,exposure}){",
+      "matches": [
+        31
+      ],
+      "line": 31,
+      "verdict": "PASS",
+      "role": "parent",
+      "commit": "2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a",
+      "blob": "26d8c9ce9718bf7552b6f2872ee26a2b72ca2e97",
+      "sourceSha256": "721a654f8386a730679fcdb84dd86f67a777cd739725a4040e212a5f3ea212c2",
+      "url": "https://github.com/theislampill/salah_widget/blob/2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a/moon/src/moon-detail.mjs#L31"
+    },
+    {
+      "id": "B1-one-x",
+      "file": "real-sky/native-composition.mjs",
+      "needle": "capture(rows=530){",
+      "matches": [
+        130
+      ],
+      "line": 130,
+      "verdict": "PASS",
+      "role": "parent",
+      "commit": "2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a",
+      "blob": "85240cc53f537a8d324c0346b25a72131981d38a",
+      "sourceSha256": "d3e5d216cad8942e923c9418ed18458f8d8a6e719238c7001288c730323e4fb5",
+      "url": "https://github.com/theislampill/salah_widget/blob/2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a/real-sky/native-composition.mjs#L130"
+    },
+    {
+      "id": "B1-diagnostic",
+      "file": "moon/src/moon-native.mjs",
+      "needle": "calendarProxy:'refined phase/relief scaled to at most the former .020×material mean luminance; zero physical moonlight'",
+      "matches": [
+        537
+      ],
+      "line": 537,
+      "verdict": "PASS",
+      "role": "parent",
+      "commit": "2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a",
+      "blob": "35da69b42a324a021d7c2266e5d34b7aa9b767f8",
+      "sourceSha256": "f952d237d5a23366f8d44510e11727a5ad493f865150f6b91a1620b22b2cb518",
+      "url": "https://github.com/theislampill/salah_widget/blob/2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a/moon/src/moon-native.mjs#L537"
+    },
+    {
+      "id": "B1-native-diagnostic",
+      "file": "src/native/index.html",
+      "needle": "moonTruth:(()=>{ const mp=moonNow(),",
+      "matches": [
+        3986
+      ],
+      "line": 3986,
+      "verdict": "PASS",
+      "role": "parent",
+      "commit": "2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a",
+      "blob": "94f6b6da6b3c09093e8314729a0d208f5a184316",
+      "sourceSha256": "7f9eb1514f8d96097273d1ce9be6607b82ccb0c6df41a5094508dab787401249",
+      "url": "https://github.com/theislampill/salah_widget/blob/2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a/src/native/index.html#L3986"
+    },
+    {
+      "id": "B3-token-description",
+      "file": "docs/moon/INTEGRATION.md",
+      "needle": ".020 × material token, not invented physical Earth/Sun energy.",
+      "matches": [
+        63
+      ],
+      "line": 63,
+      "verdict": "PASS",
+      "role": "parent",
+      "commit": "2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a",
+      "blob": "e82ed0e063dd7b93655089c884ad34d874d6fdb7",
+      "sourceSha256": "4fdcc8cc08f7167d73dbfb51e23419795137a42e28f6661cb0054e269259981e",
+      "url": "https://github.com/theislampill/salah_widget/blob/2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a/docs/moon/INTEGRATION.md#L63"
+    },
+    {
+      "id": "B3-test",
+      "file": "moon/tests/kernel.test.cjs",
+      "needle": "const oldEnergy=3*.020*.25*3.5;",
+      "matches": [
+        16
+      ],
+      "line": 16,
+      "verdict": "PASS",
+      "role": "parent",
+      "commit": "2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a",
+      "blob": "834692a1331342eec86b28a861791a4666a9b149",
+      "sourceSha256": "083a959e9252c7a2ca18a81c800980d477b9ba697d9adc205633f0993e73ac51",
+      "url": "https://github.com/theislampill/salah_widget/blob/2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a/moon/tests/kernel.test.cjs#L16"
+    },
+    {
+      "id": "B3-historical-observation",
+      "file": "docs/moon/QUALIFICATION.md",
+      "needle": "below-horizon calendar disc remains an opaque ashen presence with zero declared",
+      "matches": [
+        150
+      ],
+      "line": 150,
+      "verdict": "PASS",
+      "role": "parent",
+      "commit": "2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a",
+      "blob": "c6eaa47a06e5bd1371affc28a8d46e3ed16d1740",
+      "sourceSha256": "1bd6c45fa65df61873f1ce9749b20d68c681590412edadc6818aae0ab6619428",
+      "url": "https://github.com/theislampill/salah_widget/blob/2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a/docs/moon/QUALIFICATION.md#L150"
+    },
+    {
+      "id": "B3-gate-D",
+      "file": "AGENTS.md",
+      "needle": "below-horizon moon shows a faint **ashen opaque calendar disc with NO moonlight**",
+      "matches": [
+        166
+      ],
+      "line": 166,
+      "verdict": "PASS",
+      "role": "parent",
+      "commit": "2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a",
+      "blob": "439238620f2b516d42d1d27c76bf31560179e6ec",
+      "sourceSha256": "ef61d38a5513ebff556b33fbd1e82884216fe622186e40a4186dd89d7563759d",
+      "url": "https://github.com/theislampill/salah_widget/blob/2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a/AGENTS.md#L166"
+    },
+    {
+      "id": "B4-header-height",
+      "file": "src/native/index.html",
+      "needle": "height:25px;box-sizing:border-box;margin:0 0 12px;",
+      "matches": [
+        287
+      ],
+      "line": 287,
+      "verdict": "PASS",
+      "role": "parent",
+      "commit": "2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a",
+      "blob": "94f6b6da6b3c09093e8314729a0d208f5a184316",
+      "sourceSha256": "7f9eb1514f8d96097273d1ce9be6607b82ccb0c6df41a5094508dab787401249",
+      "url": "https://github.com/theislampill/salah_widget/blob/2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a/src/native/index.html#L287"
+    },
+    {
+      "id": "B4-strap-height-width",
+      "file": "src/native/index.html",
+      "needle": ".e,.wt{box-sizing:border-box;height:18px;max-width:128px;",
+      "matches": [
+        288
+      ],
+      "line": 288,
+      "verdict": "PASS",
+      "role": "parent",
+      "commit": "2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a",
+      "blob": "94f6b6da6b3c09093e8314729a0d208f5a184316",
+      "sourceSha256": "7f9eb1514f8d96097273d1ce9be6607b82ccb0c6df41a5094508dab787401249",
+      "url": "https://github.com/theislampill/salah_widget/blob/2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a/src/native/index.html#L288"
+    },
+    {
+      "id": "B4-strap-layout",
+      "file": "src/native/index.html",
+      "needle": ".wt{justify-self:start;grid-column:3;",
+      "matches": [
+        300
+      ],
+      "line": 300,
+      "verdict": "PASS",
+      "role": "parent",
+      "commit": "2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a",
+      "blob": "94f6b6da6b3c09093e8314729a0d208f5a184316",
+      "sourceSha256": "7f9eb1514f8d96097273d1ce9be6607b82ccb0c6df41a5094508dab787401249",
+      "url": "https://github.com/theislampill/salah_widget/blob/2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a/src/native/index.html#L300"
+    },
+    {
+      "id": "B4-backdrop",
+      "file": "src/native/index.html",
+      "needle": "-webkit-backdrop-filter:blur(8px) saturate(1.2);backdrop-filter:blur(8px) saturate(1.2);",
+      "matches": [
+        291
+      ],
+      "line": 291,
+      "verdict": "PASS",
+      "role": "parent",
+      "commit": "2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a",
+      "blob": "94f6b6da6b3c09093e8314729a0d208f5a184316",
+      "sourceSha256": "7f9eb1514f8d96097273d1ce9be6607b82ccb0c6df41a5094508dab787401249",
+      "url": "https://github.com/theislampill/salah_widget/blob/2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a/src/native/index.html#L291"
+    },
+    {
+      "id": "B4-one-reader",
+      "file": "real-sky/native-composition.mjs",
+      "needle": "const ready=!!(!detail&&card?.classList.contains('moon-ready')",
+      "matches": [
+        147
+      ],
+      "line": 147,
+      "verdict": "PASS",
+      "role": "parent",
+      "commit": "2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a",
+      "blob": "85240cc53f537a8d324c0346b25a72131981d38a",
+      "sourceSha256": "d3e5d216cad8942e923c9418ed18458f8d8a6e719238c7001288c730323e4fb5",
+      "url": "https://github.com/theislampill/salah_widget/blob/2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a/real-sky/native-composition.mjs#L147"
+    },
+    {
+      "id": "B5-buckle",
+      "file": "src/native/index.html",
+      "needle": ".buckle{position:relative;z-index:3;justify-self:center;grid-column:2;width:25px;height:25px;",
+      "matches": [
+        306
+      ],
+      "line": 306,
+      "verdict": "PASS",
+      "role": "parent",
+      "commit": "2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a",
+      "blob": "94f6b6da6b3c09093e8314729a0d208f5a184316",
+      "sourceSha256": "7f9eb1514f8d96097273d1ce9be6607b82ccb0c6df41a5094508dab787401249",
+      "url": "https://github.com/theislampill/salah_widget/blob/2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a/src/native/index.html#L306"
+    },
+    {
+      "id": "B5-gradient",
+      "file": "src/native/index.html",
+      "needle": "background:radial-gradient(circle at 50% 32%,rgba(255,255,255,.37),rgba(150,170,210,.13) 60%,rgba(255,255,255,.06));",
+      "matches": [
+        307
+      ],
+      "line": 307,
+      "verdict": "PASS",
+      "role": "parent",
+      "commit": "2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a",
+      "blob": "94f6b6da6b3c09093e8314729a0d208f5a184316",
+      "sourceSha256": "7f9eb1514f8d96097273d1ce9be6607b82ccb0c6df41a5094508dab787401249",
+      "url": "https://github.com/theislampill/salah_widget/blob/2bdc6f231f7d6afefb4e8e60eb3aa4235121a75a/src/native/index.html#L307"
+    }
+  ],
+  "history": {
+    "verdict": "PASS",
+    "changedProtectedFiles": [],
+    "rampsUnchanged": true,
+    "presentabilityBindingPresent": true,
+    "scope": "explicit R0033 before/after object comparison, not a claim about all intervening history or native behavior",
+    "before": "93f7c2624ccd236a91e4df6cd805133f26358c22",
+    "after": "a196351b401c73094f07f19fb1f6096942904f14",
+    "unchanged": [
+      {
+        "file": "moon/src/moon-calendar.mjs",
+        "beforeBlob": "8aa13f91ee84e5233fcf1840cafff7f0bb149402",
+        "afterBlob": "8aa13f91ee84e5233fcf1840cafff7f0bb149402",
+        "beforeSha256": "b508ea0a0bbc2a68039ba71bb4be75299cfa57bcb74992be1b1b0a0eddfad953",
+        "afterSha256": "b508ea0a0bbc2a68039ba71bb4be75299cfa57bcb74992be1b1b0a0eddfad953"
+      },
+      {
+        "file": "moon/src/moon-detail.mjs",
+        "beforeBlob": "81ebdd15d269830fe49a89a37d2edc2399712ffc",
+        "afterBlob": "81ebdd15d269830fe49a89a37d2edc2399712ffc",
+        "beforeSha256": "c5f336a5f42e3774866d66215e2944b2cde7afad05db801868980121fa70a8b8",
+        "afterSha256": "c5f336a5f42e3774866d66215e2944b2cde7afad05db801868980121fa70a8b8"
+      },
+      {
+        "file": "moon/src/moon-initial.mjs",
+        "beforeBlob": "4ec5bae6c892036d3d3b8be02ca1a6abc0340676",
+        "afterBlob": "4ec5bae6c892036d3d3b8be02ca1a6abc0340676",
+        "beforeSha256": "e2f3bf09136daece56e1f27eacf2dc40af8571aef2b559bb90399a15a7b0d38a",
+        "afterSha256": "e2f3bf09136daece56e1f27eacf2dc40af8571aef2b559bb90399a15a7b0d38a"
+      },
+      {
+        "file": "moon/tests/kernel.test.cjs",
+        "beforeBlob": "834692a1331342eec86b28a861791a4666a9b149",
+        "afterBlob": "834692a1331342eec86b28a861791a4666a9b149",
+        "beforeSha256": "083a959e9252c7a2ca18a81c800980d477b9ba697d9adc205633f0993e73ac51",
+        "afterSha256": "083a959e9252c7a2ca18a81c800980d477b9ba697d9adc205633f0993e73ac51"
+      }
+    ],
+    "changedSourceFiles": [
+      "moon/src/moon-native.mjs",
+      "src/native/index.html"
+    ],
+    "failureHandlingPresent": true,
+    "diffSha256": "d323f4f0269e59c7320fc4483a29e3e1f6b0c6303512a6681e53d60fc794a7a4"
+  },
+  "genealogy": {
+    "flat": {
+      "commit": "890d5bdbc1244ad90e1113a86d60b25214daa7b0",
+      "blob": "23ffb9c5c4e48c807591d17110b5d1421919993c",
+      "sourceSha256": "afdaa7d1ec7a1252e4a04aaf1d8b25db64d812b02ebd001ba354f8e9c7d084f1",
+      "formulaPresent": true
+    },
+    "scaled": {
+      "commit": "dbc0387bb16741e8cb32851489daee3d7f20fa11",
+      "blob": "3530802988d4f1589672f0218d19b356b1288228",
+      "sourceSha256": "f2088e2f3166289162c47b18786cda355d3922ff2c68ef5d970928aba1552c61",
+      "formulaPresent": true
+    },
+    "verdict": "PASS"
+  },
+  "staleAnchorControl": {
+    "verdict": "PASS",
+    "seededClaimedLine": 2297,
+    "actualLine": 2296,
+    "detectorVerdict": "FAIL",
+    "reason": "stale claimed line does not identify the required body"
+  },
+  "failures": [],
+  "limits": [
+    "Source/history evidence only; all P1 browser and owner gates remain separate.",
+    "No issue comments were used.",
+    "B.4/B.5 observational numbers and hypotheses remain unverified provenance, not source anchors or fresh observations."
+  ]
+}
