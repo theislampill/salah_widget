@@ -1,0 +1,53 @@
+{
+  "finding": "local registered Moon suite timeout; cumulative inherited work exceeds observed host budget",
+  "fullPopulationVerdict": "INCOMPLETE",
+  "fullMoonSuite": {
+    "boundSeconds": 600,
+    "observedSeconds": 600.0449623730001,
+    "lastCompletedCase": "R41-RET-2",
+    "completedTapCases": 210,
+    "summedCaseSeconds": 335.577524522
+  },
+  "targetedTail": {
+    "kind": "targeted inherited tail diagnostic, not registered-population qualification",
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-concurrency=1",
+      "moon/tests/r0041-phase-disc.test.cjs",
+      "moon/tests/worker-pump.test.cjs"
+    ],
+    "state": "completed",
+    "returnCode": 0,
+    "seconds": 327.42104311,
+    "nodeOptions": "--max-old-space-size=512",
+    "boundSeconds": 600
+  },
+  "directionProcessExit": {
+    "kind": "targeted inherited direction-file process-exit diagnostic, not registered-population qualification",
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-concurrency=1",
+      "moon/tests/r0041-direction.test.cjs"
+    ],
+    "state": "completed",
+    "returnCode": 0,
+    "seconds": 26.949284694999733,
+    "nodeOptions": "--max-old-space-size=512",
+    "diagnosticBoundSeconds": 150
+  },
+  "tailCases": 36,
+  "tailSummedCaseSeconds": 326.197039787,
+  "separateRunCombinedCaseSeconds": 661.774564309,
+  "caveat": "Separate targeted runs are diagnostic evidence, not one complete registered Moon or population run. The tail overlapped a separate remainder command run, so runtime portability and precise original timing are unproved.",
+  "causeDisposition": "Cumulative runtime exhaustion supported; no deterministic hang reproduced; cross-host cause not established.",
+  "repoMutation": "None; git diff HEAD for these three Moon test files and moon/src is empty.",
+  "nextStep": "Run unchanged exact-head full qualification on hosted pinned runtime; retain local INCOMPLETE. If green local qualification is mandatory, rerun the whole unchanged registry on a suitable local machine; no raised bound or selected-run replacement.",
+  "logs": {
+    "direction-exit.log": "6ae6f4b2867553b3d2697e6af71b81752174fd675a6922cf5d7449a83e5c0766",
+    "targeted-tail.log": "661b71cd6c237c67c2b62848d734fbf2de5c66deea382d2bfd4a148b64545806"
+  }
+}

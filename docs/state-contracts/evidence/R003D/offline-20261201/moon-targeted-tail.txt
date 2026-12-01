@@ -1,0 +1,226 @@
+TAP version 13
+# Subtest: R41-PD-SRC: the phase disc is a producer only; adopt() stays the one setter; no legacy Moon
+ok 1 - R41-PD-SRC: the phase disc is a producer only; adopt() stays the one setter; no legacy Moon
+  ---
+  duration_ms: 30.011241
+  type: 'test'
+  ...
+# Subtest: R41-PD-ALB: the uniform material is the disc mean of the accepted receiver material, not an invented tone
+ok 2 - R41-PD-ALB: the uniform material is the disc mean of the accepted receiver material, not an invented tone
+  ---
+  duration_ms: 1407.40291
+  type: 'test'
+  ...
+# Subtest: R41-PD-LAW: the phase disc is the accepted V5 initial operator applied to a smooth uniform sphere
+ok 3 - R41-PD-LAW: the phase disc is the accepted V5 initial operator applied to a smooth uniform sphere
+  ---
+  duration_ms: 8153.605834
+  type: 'test'
+  ...
+# Subtest: R41-PD-GEO / R41-PD-OPQ: same scene as the receiver, correct lit side, opaque disc, same terminator and overall brightness
+ok 4 - R41-PD-GEO / R41-PD-OPQ: same scene as the receiver, correct lit side, opaque disc, same terminator and overall brightness
+  ---
+  duration_ms: 19881.352818
+  type: 'test'
+  ...
+# Subtest: R41-PD-ADM: a scene the phase disc cannot represent truthfully is refused, never approximated
+ok 5 - R41-PD-ADM: a scene the phase disc cannot represent truthfully is refused, never approximated
+  ---
+  duration_ms: 697.28751
+  type: 'test'
+  ...
+# Subtest: R41-PD-1 (start-up failure: the embedded receiver does not decode): the first presentation is the phase disc; expiry, invalidation and resume keep it
+ok 6 - R41-PD-1 (start-up failure: the embedded receiver does not decode): the first presentation is the phase disc; expiry, invalidation and resume keep it
+  ---
+  duration_ms: 20032.287682
+  type: 'test'
+  ...
+# Subtest: R41-PD-2 (missing receiver): removed after a healthy start, the next withdrawal presents the phase disc; a restored receiver replaces it in place
+ok 7 - R41-PD-2 (missing receiver): removed after a healthy start, the next withdrawal presents the phase disc; a restored receiver replaces it in place
+  ---
+  duration_ms: 19028.555949
+  type: 'test'
+  ...
+# Subtest: R41-PD-M2a (twin of R33-10, shipped bundle): one receiver throw is re-attempted after 60 s exactly as before; the slot is filled meanwhile
+ok 8 - R41-PD-M2a (twin of R33-10, shipped bundle): one receiver throw is re-attempted after 60 s exactly as before; the slot is filled meanwhile
+  ---
+  duration_ms: 12945.88728
+  type: 'test'
+  ...
+# Subtest: R41-PD-M2b (twin of R33-10, shipped bundle): an epoch is one eligibility event, three throws exhaust the tier, and the slot is never empty
+ok 9 - R41-PD-M2b (twin of R33-10, shipped bundle): an epoch is one eligibility event, three throws exhaust the tier, and the slot is never empty
+  ---
+  duration_ms: 53184.127947
+  type: 'test'
+  ...
+# Subtest: R41-PD-M2c (twin of R33-11, shipped bundle): receiver throw plus worker failure: the slot is filled, and both tiers recover as before
+ok 10 - R41-PD-M2c (twin of R33-11, shipped bundle): receiver throw plus worker failure: the slot is filled, and both tiers recover as before
+  ---
+  duration_ms: 8807.654948
+  type: 'test'
+  ...
+# Subtest: R41-PD-UP: a validated worker result replaces the phase disc in place (no withdrawal), and the worker is still asked to refine
+ok 11 - R41-PD-UP: a validated worker result replaces the phase disc in place (no withdrawal), and the worker is still asked to refine
+  ---
+  duration_ms: 9998.403874
+  type: 'test'
+  ...
+# Subtest: R41-PD-ABS: when the information for a truthful Moon is absent nothing is drawn and the limitation is reported
+ok 12 - R41-PD-ABS: when the information for a truthful Moon is absent nothing is drawn and the limitation is reported
+  ---
+  duration_ms: 31.877907
+  type: 'test'
+  ...
+# Subtest: R41-PD-FAULT (presenter): a publication fault withdraws truthfully, is reported, and is attempted once per epoch, never per poll
+ok 13 - R41-PD-FAULT (presenter): a publication fault withdraws truthfully, is reported, and is attempted once per epoch, never per poll
+  ---
+  duration_ms: 7354.0324
+  type: 'test'
+  ...
+# Subtest: R41-PD-FAULT (producer, R0033 rig with a stub): a producer throw is reported once per epoch; a result that no longer matches is never adopted
+ok 14 - R41-PD-FAULT (producer, R0033 rig with a stub): a producer throw is reported once per epoch; a result that no longer matches is never adopted
+  ---
+  duration_ms: 77.191465
+  type: 'test'
+  ...
+# Subtest: R41-PD-ABSENT (R0033 rig, no unit): with no producer installed the accepted behaviour is exactly as before, and it is reported
+ok 15 - R41-PD-ABSENT (R0033 rig, no unit): with no producer installed the accepted behaviour is exactly as before, and it is reported
+  ---
+  duration_ms: 3.445809
+  type: 'test'
+  ...
+# Subtest: R41-PD-R33: the DG-1 = B construction-failure state is unchanged; the phase disc cannot run without a runtime
+ok 16 - R41-PD-R33: the DG-1 = B construction-failure state is unchanged; the phase disc cannot run without a runtime
+  ---
+  duration_ms: 1990.668793
+  type: 'test'
+  ...
+# Subtest: R41-PD-LIGHT: light eligibility is the unchanged presence predicate (R0033 M4): a genuinely presented phase disc carries the light the ephemeris rules grant, and nothing else does (owner decision 2026-11-22, G1; magnitudes in R41-G1-*)
+ok 17 - R41-PD-LIGHT: light eligibility is the unchanged presence predicate (R0033 M4): a genuinely presented phase disc carries the light the ephemeris rules grant, and nothing else does (owner decision 2026-11-22, G1; magnitudes in R41-G1-*)
+  ---
+  duration_ms: 5983.488107
+  type: 'test'
+  ...
+# Subtest: R41-PD-REPORT: on the observe() path the limitation is reported only when information is absent or a fault occurred; withheld and awaiting states report none
+ok 18 - R41-PD-REPORT: on the observe() path the limitation is reported only when information is absent or a fault occurred; withheld and awaiting states report none
+  ---
+  duration_ms: 32479.863576
+  type: 'test'
+  ...
+# Subtest: R41-G1-NOLIGHT: no moonlight when the phase disc is not genuinely presented (hidden, paused, withheld, fault with an empty slot, absent information)
+ok 19 - R41-G1-NOLIGHT: no moonlight when the phase disc is not genuinely presented (hidden, paused, withheld, fault with an empty slot, absent information)
+  ---
+  duration_ms: 14481.31565
+  type: 'test'
+  ...
+# Subtest: R41-G1-RULES: under a presented phase disc the ordinary ephemeris, horizon, phase and darkness rules still decide: new or below-horizon Moon and daylight give moonlightOpacity 0
+ok 20 - R41-G1-RULES: under a presented phase disc the ordinary ephemeris, horizon, phase and darkness rules still decide: new or below-horizon Moon and daylight give moonlightOpacity 0
+  ---
+  duration_ms: 5444.608792
+  type: 'test'
+  ...
+# Subtest: R41-G1-NEVERMORE: a renderer failure never raises illumination: for the same instant the phase disc grants exactly the light the V5 tiers grant, and an empty slot grants none
+ok 21 - R41-G1-NEVERMORE: a renderer failure never raises illumination: for the same instant the phase disc grants exactly the light the V5 tiers grant, and an empty slot grants none
+  ---
+  duration_ms: 26210.089254
+  type: 'test'
+  ...
+# Subtest: R41-G2-ORDINARY: with V5 material available the phase disc is never rendered or presented: start-up, polling, expiry, invalidation, hide and resume, identity change, below the horizon
+ok 22 - R41-G2-ORDINARY: with V5 material available the phase disc is never rendered or presented: start-up, polling, expiry, invalidation, hide and resume, identity change, below the horizon
+  ---
+  duration_ms: 21967.412284
+  type: 'test'
+  ...
+# Subtest: R41-G2-V5FIRST: a valid worker record always displaces or pre-empts the phase disc; the phase disc is never an ordinary tier
+ok 23 - R41-G2-V5FIRST: a valid worker record always displaces or pre-empts the phase disc; the phase disc is never an ordinary tier
+  ---
+  duration_ms: 5474.95693
+  type: 'test'
+  ...
+# Subtest: R41-G8-1: back/forward restoration and tab resume end their event task with the Moon adopted, published and presentable (no frame callback, no poll)
+ok 24 - R41-G8-1: back/forward restoration and tab resume end their event task with the Moon adopted, published and presentable (no frame callback, no poll)
+  ---
+  duration_ms: 19140.556472
+  type: 'test'
+  ...
+# Subtest: R41-G8-2: the restoration composition is contained and narrow: a Moon fault cannot escape the task or stop the frame loop; boot, hide and a steady visible state do not touch the Moon
+ok 25 - R41-G8-2: the restoration composition is contained and narrow: a Moon fault cannot escape the task or stop the frame loop; boot, hide and a steady visible state do not touch the Moon
+  ---
+  duration_ms: 1778.068657
+  type: 'test'
+  ...
+# Subtest: R41-R3-1: a recovered presenter fault is not reported again while the slot merely awaits its next record
+ok 26 - R41-R3-1: a recovered presenter fault is not reported again while the slot merely awaits its next record
+  ---
+  duration_ms: 29497.45118
+  type: 'test'
+  ...
+# Subtest: R41-R3-2: a phase-disc fault is reported only in the epoch it occurred in (the slot-report epoch guard)
+ok 27 - R41-R3-2: a phase-disc fault is reported only in the epoch it occurred in (the slot-report epoch guard)
+  ---
+  duration_ms: 11.646851
+  type: 'test'
+  ...
+# Subtest: ISM-MOON-007: newest-only pump suppresses stale preview/result and serves a job that arrives during execution
+ok 28 - ISM-MOON-007: newest-only pump suppresses stale preview/result and serves a job that arrives during execution
+  ---
+  duration_ms: 16.573939
+  type: 'test'
+  ...
+# Subtest: ISM-MOON-007: cancel drops the queued job and silences the running one; a current error is reported and does not wedge the pump
+ok 29 - ISM-MOON-007: cancel drops the queued job and silences the running one; a current error is reported and does not wedge the pump
+  ---
+  duration_ms: 11.818963
+  type: 'test'
+  ...
+# Subtest: ISM-MOON-007: jobs sent before the engine is ready collapse to the newest
+ok 30 - ISM-MOON-007: jobs sent before the engine is ready collapse to the newest
+  ---
+  duration_ms: 45.369091
+  type: 'test'
+  ...
+# Subtest: ISM-MOON-007 mutant: drops the publication serial check fails the discriminator
+ok 31 - ISM-MOON-007 mutant: drops the publication serial check fails the discriminator
+  ---
+  duration_ms: 7.903868
+  type: 'test'
+  ...
+# Subtest: ISM-MOON-007 mutant: drops the error serial check fails the discriminator
+ok 32 - ISM-MOON-007 mutant: drops the error serial check fails the discriminator
+  ---
+  duration_ms: 4.545982
+  type: 'test'
+  ...
+# Subtest: ISM-MOON-007 mutant: drops the running guard fails the discriminator
+ok 33 - ISM-MOON-007 mutant: drops the running guard fails the discriminator
+  ---
+  duration_ms: 6.336627
+  type: 'test'
+  ...
+# Subtest: ISM-MOON-007 mutant: does not consume the latest job fails the discriminator
+ok 34 - ISM-MOON-007 mutant: does not consume the latest job fails the discriminator
+  ---
+  duration_ms: 3.379216
+  type: 'test'
+  ...
+# Subtest: ISM-MOON-007 mutant: keeps the queued job on cancel fails the discriminator
+ok 35 - ISM-MOON-007 mutant: keeps the queued job on cancel fails the discriminator
+  ---
+  duration_ms: 5.006238
+  type: 'test'
+  ...
+# Subtest: ISM-MOON-007 mutant: removes the drain loop and the finally re-pump together fails the discriminator
+ok 36 - ISM-MOON-007 mutant: removes the drain loop and the finally re-pump together fails the discriminator
+  ---
+  duration_ms: 2.853743
+  type: 'test'
+  ...
+1..36
+# tests 36
+# suites 0
+# pass 36
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 327078.348974

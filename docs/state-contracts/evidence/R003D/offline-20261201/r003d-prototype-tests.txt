@@ -1,0 +1,118 @@
+TAP version 13
+# Subtest: independent display XYZ vectors include black pedestal, white, primaries and EOTF break
+ok 1 - independent display XYZ vectors include black pedestal, white, primaries and EOTF break
+  ---
+  duration_ms: 1.852273
+  type: 'test'
+  ...
+# Subtest: four explicit noise-free ramps score exactly zero only for their declared clean quantizer
+ok 2 - four explicit noise-free ramps score exactly zero only for their declared clean quantizer
+  ---
+  duration_ms: 47.513598
+  type: 'test'
+  ...
+# Subtest: enumerated byte masses and variance agree at integer, quarter and half phase; decode each outcome
+ok 3 - enumerated byte masses and variance agree at integer, quarter and half phase; decode each outcome
+  ---
+  duration_ms: 1.811795
+  type: 'test'
+  ...
+# Subtest: uniform means integrate clipped tails and guard each endpoint channel inclusively
+ok 4 - uniform means integrate clipped tails and guard each endpoint channel inclusively
+  ---
+  duration_ms: 1.045449
+  type: 'test'
+  ...
+# Subtest: half-code uniform dither introduces zero integer-phase texture and positive quarter/half-phase texture
+ok 5 - half-code uniform dither introduces zero integer-phase texture and positive quarter/half-phase texture
+  ---
+  duration_ms: 99.072457
+  type: 'test'
+  ...
+# Subtest: 8x8 and 64x64 tile means enumerate every cyclic translation, including rare offsets and guard
+ok 6 - 8x8 and 64x64 tile means enumerate every cyclic translation, including rare offsets and guard
+  ---
+  duration_ms: 76.709177
+  type: 'test'
+  ...
+# Subtest: tile support in one quantizer bin reproduces its exact display stimulus
+ok 7 - tile support in one quantizer bin reproduces its exact display stimulus
+  ---
+  duration_ms: 0.638016
+  type: 'test'
+  ...
+# Subtest: paired held-out iid controls increase strictly and median ratios follow local-linear RMS
+ok 8 - paired held-out iid controls increase strictly and median ratios follow local-linear RMS
+  ---
+  duration_ms: 1559.26394
+  type: 'test'
+  ...
+# A phase 0 median ratios 0.572522 1.000000 1.929970 3.767895
+# A phase 0.25 median ratios 0.556272 1.000000 1.960307 3.872393
+# A phase 0.5 median ratios 0.444113 1.000000 2.041735 4.118202
+# B phase 0 median ratios 0.579392 1.000000 1.923836 3.771989
+# B phase 0.25 median ratios 0.557926 1.000000 1.957309 3.872248
+# B phase 0.5 median ratios 0.443650 1.000000 2.043497 4.120229
+# Subtest: non-power-of-two 5x3 field matches mirrored direct 2-D DFT through both colour pipelines
+ok 9 - non-power-of-two 5x3 field matches mirrored direct 2-D DFT through both colour pipelines
+  ---
+  duration_ms: 11.39326
+  type: 'test'
+  ...
+# Subtest: numerical controls kill executed A spread and B amplitude-weight mutants
+ok 10 - numerical controls kill executed A spread and B amplitude-weight mutants
+  ---
+  duration_ms: 43.615523
+  type: 'test'
+  ...
+# Killed mutant: A radial oblique cosine gain: observed 0.03396391444294977, expected 0.6829459244709426 ± 1e-9
+# Killed mutant: B amplitude-weighted chroma RMS: observed 3, expected 1.014 ± 1e-12
+# Subtest: B removes DC from all three opponents, including a constant chromatic residual
+ok 11 - B removes DC from all three opponents, including a constant chromatic residual
+  ---
+  duration_ms: 0.728009
+  type: 'test'
+  ...
+# Subtest: full-canvas local patch maximum survives ROI restriction; coordinates and window counts are absolute
+ok 12 - full-canvas local patch maximum survives ROI restriction; coordinates and window counts are absolute
+  ---
+  duration_ms: 154.474827
+  type: 'test'
+  ...
+# Subtest: pooled population RMS subtracts each signed channel mean; tied windows keep raster order
+ok 13 - pooled population RMS subtracts each signed channel mean; tied windows keep raster order
+  ---
+  duration_ms: 4.235258
+  type: 'test'
+  ...
+# Subtest: equal linear RGB RMS flat-spectrum and high-frequency fixtures order correctly before quantization
+ok 14 - equal linear RGB RMS flat-spectrum and high-frequency fixtures order correctly before quantization
+  ---
+  duration_ms: 74.634882
+  type: 'test'
+  ...
+# A analytic flat/high scores 0.35200228 / 0.01324348
+# B analytic flat/high scores 0.41230319 / 0.06853161
+# Subtest: equal-histogram quantized white and high-frequency tile families retain the predicted score order
+ok 15 - equal-histogram quantized white and high-frequency tile families retain the predicted score order
+  ---
+  duration_ms: 78.967541
+  type: 'test'
+  ...
+# A quantized shuffled/high scores 0.20010516 / 0.04460692, per-channel linear RMS 0.53567130
+# B quantized shuffled/high scores 0.23295550 / 0.06329980, per-channel linear RMS 0.53567130
+# Subtest: invalid dimensions, nonfinite data, unknown amendments/families and malformed tiles fail closed
+ok 16 - invalid dimensions, nonfinite data, unknown amendments/families and malformed tiles fail closed
+  ---
+  duration_ms: 0.970061
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2265.237902

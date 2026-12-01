@@ -84,11 +84,266 @@
  ],
  "commands": [
   {
-   "name": "r0040-phase1-rain",
-   "argv": ["node", "--test-reporter=tap", "tests/r0040-rain-red.cjs", "--phase1"],
+   "name": "r003d-prototype",
+   "argv": [
+    "node",
+    "--max-old-space-size=256",
+    "--test",
+    "--test-reporter=tap",
+    "--test-concurrency=1",
+    "tools/qa/r003d_visual_noise_test.mjs"
+   ],
    "protocol": "auto",
-   "inputs": ["src/native/index.html", "docs/state-contracts/R0040.md", "tests/r0040-rain-red.cjs"],
-   "covers": ["tests/r0040-rain-red.cjs"],
+   "inputs": [
+    "tools/qa/r003d_visual_noise.mjs",
+    "tools/qa/r003d_visual_noise_test.mjs"
+   ],
+   "covers": [
+    "tools/qa/r003d_visual_noise_test.mjs"
+   ],
+   "timeout": 180,
+   "owner": "R003D"
+  },
+  {
+   "name": "r003d-producers",
+   "argv": [
+    "node",
+    "--max-old-space-size=256",
+    "--test",
+    "--test-reporter=tap",
+    "--test-concurrency=1",
+    "tools/qa/r003d_dither_test.mjs",
+    "tools/qa/r003d_metrics_test.mjs"
+   ],
+   "protocol": "auto",
+   "inputs": [
+    "tools/qa/r003d_dither.mjs",
+    "tools/qa/r003d_dither_test.mjs",
+    "tools/qa/r003d_metrics.mjs",
+    "tools/qa/r003d_metrics_test.mjs",
+    "tools/qa/r003d_visual_noise.mjs",
+    "tools/qa/r003d_void_cluster.mjs",
+    "tools/qa/r003d_void_cluster_table.mjs"
+   ],
+   "covers": [
+    "tools/qa/r003d_dither_test.mjs",
+    "tools/qa/r003d_metrics_test.mjs"
+   ],
+   "timeout": 240,
+   "owner": "R003D"
+  },
+  {
+   "name": "r003d-corpus",
+   "argv": [
+    "node",
+    "--max-old-space-size=256",
+    "--test",
+    "--test-reporter=tap",
+    "--test-concurrency=1",
+    "tools/qa/r003d_corpus_test.mjs",
+    "tools/qa/r003d_cloud_transition_test.mjs"
+   ],
+   "protocol": "auto",
+   "inputs": [
+    "docs/state-contracts/evidence/R003D/offline-20261201/cloud-transition.json",
+    "docs/state-contracts/evidence/R003D/offline-20261201/corpus-manifest.json",
+    "real-sky/core/integration/physical-sky-bridge.mjs",
+    "real-sky/core/integration/resilient-sky-bridge.mjs",
+    "real-sky/core/src/astronomy.mjs",
+    "real-sky/core/src/atmosphere.mjs",
+    "real-sky/core/src/catalogue.mjs",
+    "real-sky/core/src/diffuse-assets.mjs",
+    "real-sky/core/src/diffuse-binding.mjs",
+    "real-sky/core/src/diffuse-manifest-pin.mjs",
+    "real-sky/core/src/diffuse-map.mjs",
+    "real-sky/core/src/diffuse-transport.mjs",
+    "real-sky/core/src/latest-render-queue.mjs",
+    "real-sky/core/src/optics.mjs",
+    "real-sky/core/src/photometry.mjs",
+    "real-sky/core/src/physical-sky-renderer.mjs",
+    "real-sky/core/src/projection.mjs",
+    "real-sky/core/src/reference-engine.mjs",
+    "real-sky/core/src/reference-worker-client.mjs",
+    "real-sky/core/src/registered-starlight.mjs",
+    "real-sky/core/src/renderer.mjs",
+    "real-sky/core/src/scene.mjs",
+    "real-sky/core/src/sha256.mjs",
+    "real-sky/core/src/sky-background.mjs",
+    "real-sky/core/src/sky-state.mjs",
+    "real-sky/core/src/spectral-tables.mjs",
+    "real-sky/core/src/spectral.mjs",
+    "real-sky/core/src/time-scales.mjs",
+    "real-sky/core/src/visibility.mjs",
+    "real-sky/native-cloud-transfer.mjs",
+    "real-sky/native-composition.mjs",
+    "real-sky/native-contract.mjs",
+    "real-sky/native-encoding.mjs",
+    "real-sky/native-engine.mjs",
+    "real-sky/native-first-paint.mjs",
+    "real-sky/native-host.mjs",
+    "real-sky/native-lifecycle.mjs",
+    "real-sky/native-preview.mjs",
+    "real-sky/native-scintillation.mjs",
+    "real-sky/native-star-preview.mjs",
+    "real-sky/native-worker-policy.mjs",
+    "src/native/index.html",
+    "tools/qa/r0034_periodicity.py",
+    "tools/qa/r003d_cloud_transition.mjs",
+    "tools/qa/r003d_cloud_transition_test.mjs",
+    "tools/qa/r003d_corpus.mjs",
+    "tools/qa/r003d_corpus_cloud.mjs",
+    "tools/qa/r003d_corpus_evidence.mjs",
+    "tools/qa/r003d_corpus_periodicity.py",
+    "tools/qa/r003d_corpus_test.mjs",
+    "tools/qa/r003d_dither.mjs",
+    "tools/qa/r003d_metrics.mjs",
+    "tools/qa/r003d_visual_noise.mjs",
+    "tools/qa/r003d_void_cluster_table.mjs",
+    "tools/qa/run_r000b_withdrawal.py",
+    "vendor/real-sky/data/bright-stars.json",
+    "vendor/real-sky/data/registered-starlight/V-nside128.json",
+    "vendor/real-sky/data/registered-starlight/runtime-manifest.json"
+   ],
+   "covers": [
+    "tools/qa/r003d_corpus_test.mjs",
+    "tools/qa/r003d_cloud_transition_test.mjs"
+   ],
+   "timeout": 420,
+   "owner": "R003D"
+  },
+  {
+   "name": "r003d-campaign",
+   "argv": [
+    "node",
+    "--max-old-space-size=256",
+    "--test",
+    "--test-reporter=tap",
+    "--test-concurrency=1",
+    "tools/qa/r003d_campaign_test.mjs"
+   ],
+   "protocol": "auto",
+   "inputs": [
+    "docs/state-contracts/evidence/R003D/offline-20261201/cloud-transition.json",
+    "docs/state-contracts/evidence/R003D/offline-20261201/corpus-manifest.json",
+    "real-sky/core/integration/physical-sky-bridge.mjs",
+    "real-sky/core/integration/resilient-sky-bridge.mjs",
+    "real-sky/core/src/astronomy.mjs",
+    "real-sky/core/src/atmosphere.mjs",
+    "real-sky/core/src/catalogue.mjs",
+    "real-sky/core/src/diffuse-assets.mjs",
+    "real-sky/core/src/diffuse-binding.mjs",
+    "real-sky/core/src/diffuse-manifest-pin.mjs",
+    "real-sky/core/src/diffuse-map.mjs",
+    "real-sky/core/src/diffuse-transport.mjs",
+    "real-sky/core/src/latest-render-queue.mjs",
+    "real-sky/core/src/optics.mjs",
+    "real-sky/core/src/photometry.mjs",
+    "real-sky/core/src/physical-sky-renderer.mjs",
+    "real-sky/core/src/projection.mjs",
+    "real-sky/core/src/reference-engine.mjs",
+    "real-sky/core/src/reference-worker-client.mjs",
+    "real-sky/core/src/registered-starlight.mjs",
+    "real-sky/core/src/renderer.mjs",
+    "real-sky/core/src/scene.mjs",
+    "real-sky/core/src/sha256.mjs",
+    "real-sky/core/src/sky-background.mjs",
+    "real-sky/core/src/sky-state.mjs",
+    "real-sky/core/src/spectral-tables.mjs",
+    "real-sky/core/src/spectral.mjs",
+    "real-sky/core/src/time-scales.mjs",
+    "real-sky/core/src/visibility.mjs",
+    "real-sky/native-cloud-transfer.mjs",
+    "real-sky/native-composition.mjs",
+    "real-sky/native-contract.mjs",
+    "real-sky/native-encoding.mjs",
+    "real-sky/native-engine.mjs",
+    "real-sky/native-first-paint.mjs",
+    "real-sky/native-host.mjs",
+    "real-sky/native-lifecycle.mjs",
+    "real-sky/native-preview.mjs",
+    "real-sky/native-scintillation.mjs",
+    "real-sky/native-star-preview.mjs",
+    "real-sky/native-worker-policy.mjs",
+    "src/native/index.html",
+    "tools/qa/r003d_campaign.mjs",
+    "tools/qa/r003d_campaign_display.mjs",
+    "tools/qa/r003d_campaign_pixels.mjs",
+    "tools/qa/r003d_campaign_plan.mjs",
+    "tools/qa/r003d_campaign_receipts.mjs",
+    "tools/qa/r003d_campaign_supervisor.py",
+    "tools/qa/r003d_campaign_test.mjs",
+    "tools/qa/r003d_campaign_worker.mjs",
+    "tools/qa/r003d_cloud_transition.mjs",
+    "tools/qa/r003d_corpus.mjs",
+    "tools/qa/r003d_corpus_cloud.mjs",
+    "tools/qa/r003d_display.html",
+    "tools/qa/r003d_dither.mjs",
+    "tools/qa/r003d_metrics.mjs",
+    "tools/qa/r003d_visual_noise.mjs",
+    "tools/qa/r003d_void_cluster_table.mjs",
+    "vendor/real-sky/data/bright-stars.json",
+    "vendor/real-sky/data/registered-starlight/V-nside128.json",
+    "vendor/real-sky/data/registered-starlight/runtime-manifest.json"
+   ],
+   "covers": [
+    "tools/qa/r003d_campaign_test.mjs",
+    "tools/qa/r003d_campaign.mjs"
+   ],
+   "timeout": 180,
+   "owner": "R003D",
+   "recipe": {
+    "argv": [
+     "node",
+     "tools/qa/r003d_campaign.mjs",
+     "--corpus",
+     "<prepared corpus>",
+     "--out",
+     "<fresh result directory>",
+     "--playwright",
+     "<Playwright package>",
+     "--diagnose"
+    ],
+    "protocol": "r003d-campaign/1 consolidated JSON; acquisition status is separate from HELD/FAIL/INCONCLUSIVE scientific results; native execution required (R003D-browser-runbook.md)"
+   }
+  },
+  {
+   "name": "r003d-scope",
+   "argv": [
+    "node",
+    "--max-old-space-size=256",
+    "--test",
+    "--test-reporter=tap",
+    "--test-concurrency=1",
+    "tools/qa/r003d_scope_test.mjs"
+   ],
+   "protocol": "auto",
+   "inputs": [
+    "tools/qa/r003d_scope.mjs",
+    "tools/qa/r003d_scope_test.mjs"
+   ],
+   "covers": [
+    "tools/qa/r003d_scope_test.mjs"
+   ],
+   "timeout": 60,
+   "owner": "R003D"
+  },
+  {
+   "name": "r0040-phase1-rain",
+   "argv": [
+    "node",
+    "--test-reporter=tap",
+    "tests/r0040-rain-red.cjs",
+    "--phase1"
+   ],
+   "protocol": "auto",
+   "inputs": [
+    "src/native/index.html",
+    "docs/state-contracts/R0040.md",
+    "tests/r0040-rain-red.cjs"
+   ],
+   "covers": [
+    "tests/r0040-rain-red.cjs"
+   ],
    "rowInventory": "tests/r0040-rain-red.cjs",
    "outOfPopulationCases": [
     {
@@ -1954,7 +2209,7 @@
      "--playwright",
      "<playwright package>"
     ],
-    "protocol": "one JSON line per healthy scene / motion cell / fault cell on stdout and <out>/report.json (R2C-13/R2C-14; docs/state-contracts/R002C.md §5)"
+    "protocol": "one JSON line per healthy scene / motion cell / fault cell on stdout and <out>/report.json (R2C-13/R2C-14; docs/state-contracts/R002C.md \u00a75)"
    }
   },
   {
@@ -1989,7 +2244,7 @@
      "<tree>",
      "1800"
     ],
-    "protocol": "one JSON summary line of per-stage entry offsets (docs/state-contracts/R002C.md §3a)"
+    "protocol": "one JSON summary line of per-stage entry offsets (docs/state-contracts/R002C.md \u00a73a)"
    }
   },
   {
@@ -2051,7 +2306,7 @@
      "--playwright",
      "<playwright package>"
     ],
-    "protocol": "one JSON line per engine/pair cell and a final summary line {decision: DEFECT ESTABLISHED | NO DEFECT ESTABLISHED | INCOMPLETE}; <out>/report.json and .cn crops; exit 3 when INCOMPLETE (docs/state-contracts/R002E.md §2)"
+    "protocol": "one JSON line per engine/pair cell and a final summary line {decision: DEFECT ESTABLISHED | NO DEFECT ESTABLISHED | INCOMPLETE}; <out>/report.json and .cn crops; exit 3 when INCOMPLETE (docs/state-contracts/R002E.md \u00a72)"
    }
   },
   {

@@ -182,7 +182,7 @@ function radix2Plan(n) {
   };
 }
 
-function fftPlan(n) {
+export function fftPlan(n) {
   if ((n & (n-1)) === 0) return radix2Plan(n);
   // Bluestein's chirp convolution. Only the linear convolution is padded.
   const m = 2 ** Math.ceil(Math.log2(2*n-1));

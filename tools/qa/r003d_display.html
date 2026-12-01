@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>R003D isolated public frame</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#161616}
+#card{position:relative;width:325px;height:530px;border:1px solid #666;overflow:hidden;border-radius:28px;padding:15px;--glass:inset 0 1px .5px #ffffff45,inset 0 -2px 5px #00000017,0 3px 8px #0000001f}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#card[data-layout="S1"] canvas{inset:-1px;width:325px;height:530px}
+#rows{position:absolute;top:358px;left:15px;right:15px;display:grid;gap:4px}
+.p{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:5px 9px;border-radius:11px;background:linear-gradient(160deg,#ffffff26,#ffffff0d);border:1px solid #ffffff2e;-webkit-backdrop-filter:blur(7px) saturate(135%);backdrop-filter:blur(7px) saturate(135%);box-shadow:var(--glass);transition:opacity .3s,background .3s}
+.p{height:25px}
+#card[data-glass="off"] .p{-webkit-backdrop-filter:none;backdrop-filter:none}
+</style>
+<main id="card" data-layout="main" data-glass="on" aria-label="Isolated public sky frame">
+<canvas width="325" height="530"></canvas><div id="rows" aria-label="Glass samples"><div class="p"></div><div class="p"></div><div class="p"></div><div class="p"></div><div class="p"></div></div></main>
+<script type="module" src="/qa/r003d_campaign_display.mjs"></script></html>

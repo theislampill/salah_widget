@@ -1,0 +1,100 @@
+TAP version 13
+# Subtest: R41-VM full Moon 24 Nov 2026: no wrong-way expiry and no detail withdrawal on minute steps
+ok 1 - R41-VM full Moon 24 Nov 2026: no wrong-way expiry and no detail withdrawal on minute steps
+  ---
+  duration_ms: 859.358283
+  type: 'test'
+  ...
+# Subtest: R41-STV full Moon 24 Nov 2026: 70 s jobs still reach the refined tier
+ok 2 - R41-STV full Moon 24 Nov 2026: 70 s jobs still reach the refined tier
+  ---
+  duration_ms: 1142.61281
+  type: 'test'
+  ...
+# Subtest: R41-VM new Moon 7 Jan 2027: no wrong-way expiry and no detail withdrawal on minute steps
+ok 3 - R41-VM new Moon 7 Jan 2027: no wrong-way expiry and no detail withdrawal on minute steps
+  ---
+  duration_ms: 999.151555
+  type: 'test'
+  ...
+# Subtest: R41-STV new Moon 7 Jan 2027: 70 s jobs still reach the refined tier
+ok 4 - R41-STV new Moon 7 Jan 2027: 70 s jobs still reach the refined tier
+  ---
+  duration_ms: 758.923453
+  type: 'test'
+  ...
+# Subtest: R41-CRR: no back-to-back re-request (intervals and mid-phase controls)
+ok 5 - R41-CRR: no back-to-back re-request (intervals and mid-phase controls)
+  ---
+  duration_ms: 6877.202525
+  type: 'test'
+  ...
+# Subtest: R41-CTL: normal operation unchanged in a control (job count as on main)
+ok 6 - R41-CTL: normal operation unchanged in a control (job count as on main)
+  ---
+  duration_ms: 11875.013479
+  type: 'test'
+  ...
+# Subtest: R41-SWP: a same-scope expiry with an adoptable successor never hides the presented Moon first
+ok 7 - R41-SWP: a same-scope expiry with an adoptable successor never hides the presented Moon first
+  ---
+  duration_ms: 368.074774
+  type: 'test'
+  ...
+# Subtest: R41-SWP-N: with no adoptable successor the historical withdrawal still runs (named residual, owner gate G41-F1)
+ok 8 - R41-SWP-N: with no adoptable successor the historical withdrawal still runs (named residual, owner gate G41-F1)
+  ---
+  duration_ms: 468.175306
+  type: 'test'
+  ...
+# Subtest: R41-RES-1: a host composing after resume composes the current successor, never an empty slot
+ok 9 - R41-RES-1: a host composing after resume composes the current successor, never an empty slot
+  ---
+  duration_ms: 414.136596
+  type: 'test'
+  ...
+# Subtest: R41-RES-2: with no host compose, the resume frame callback presents the successor before the next paint
+ok 10 - R41-RES-2: with no host compose, the resume frame callback presents the successor before the next paint
+  ---
+  duration_ms: 335.583378
+  type: 'test'
+  ...
+# Subtest: R41-RES-3: the pre-hide surface is never retained or re-shown; the successor is the current scene
+ok 11 - R41-RES-3: the pre-hide surface is never retained or re-shown; the successor is the current scene
+  ---
+  duration_ms: 488.073942
+  type: 'test'
+  ...
+# Subtest: R41-RES-4: a steady presented state is untouched by host composes (no poll, no adoption, no request)
+ok 12 - R41-RES-4: a steady presented state is untouched by host composes (no poll, no adoption, no request)
+  ---
+  duration_ms: 401.719948
+  type: 'test'
+  ...
+# Subtest: R41-RES-5: while the preview owns the sky, an adopted successor is composed by the preview in the same task
+ok 13 - R41-RES-5: while the preview owns the sky, an adopted successor is composed by the preview in the same task
+  ---
+  duration_ms: 1205.749074
+  type: 'test'
+  ...
+# Subtest: R41-RET-1: publish keeps through decode only a re-blend of the same adopted record
+ok 14 - R41-RET-1: publish keeps through decode only a re-blend of the same adopted record
+  ---
+  duration_ms: 499.244886
+  type: 'test'
+  ...
+# Subtest: R41-RET-2: the native host defers a texture only for sameRecord, and a withdrawal drops a pending one
+ok 15 - R41-RET-2: the native host defers a texture only for sameRecord, and a withdrawal drops a pending one
+  ---
+  duration_ms: 3.663995
+  type: 'test'
+  ...
+1..15
+# tests 15
+# suites 0
+# pass 15
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 26869.336773

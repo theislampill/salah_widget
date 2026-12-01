@@ -4,7 +4,9 @@ Amendments A and B measure the largest local fluctuation of the signed Lab respo
 
 ## Use
 
-Run `node --test tests/r003d-visual-noise.test.mjs` from the repository root. This standalone Node test uses built-ins. Its regression-population registration is explicitly deferred, which leaves the repository instrument census INCOMPLETE.
+Run `node --test tools/qa/r003d_visual_noise_test.mjs` from the repository root. This standalone Node test uses built-ins. The original PR178 registration deferral is historical: the owner's 2026-12-01 commission expressly resolves it. The relocated test and these prototypes are now inputs to the registered `r003d-prototype` command. Only the test's two relative source paths changed; its numerical assertions are retained.
+
+**2026-12-01 reconciliation.** The owner confirms that the filed S-CIELAB grain measure could not reject its own ±2-code control. Viewing comes first; the 236-trial private single-observer kit remains separately checked and was not supplied here. Its seed and pixels remain private. The grain threshold is HELD and neither alternative is adopted. See [the current evaluation record](../../docs/state-contracts/R003D.md) and [proposed decisions](../../docs/state-contracts/R003D-owner-decisions-proposed.md). The exported FFT planner is additionally reused by the new structure instrument; the prototype scoring functions and their expectations are unchanged.
 
 ```js
 import { evaluate, scoreResponse } from './tools/qa/r003d_visual_noise.mjs';

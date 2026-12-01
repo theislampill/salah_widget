@@ -1,0 +1,90 @@
+TAP version 13
+# Subtest: Ulichney 64-square ranks regenerate; every rank occurs exactly once
+ok 1 - Ulichney 64-square ranks regenerate; every rank occurs exactly once
+  ---
+  duration_ms: 230.98611
+  type: 'test'
+  ...
+# Subtest: candidate rounding, clean mask, and exact endpoints
+ok 2 - candidate rounding, clean mask, and exact endpoints
+  ---
+  duration_ms: 31.680345
+  type: 'test'
+  ...
+# Subtest: phase sweep measures error against continuous u separately from rounded E0
+ok 3 - phase sweep measures error against continuous u separately from rounded E0
+  ---
+  duration_ms: 53.615445
+  type: 'test'
+  ...
+# {"control":"flat-mean","variant":"E1","phaseCount":135,"worstFractional":0.015624000000002525,"worstE0":0.5}
+# {"control":"flat-mean","variant":"E2","phaseCount":135,"worstFractional":0.00024314062500252476,"worstE0":0.5}
+# Subtest: invalid shapes, non-finite values, modes, frames and masks are rejected
+ok 4 - invalid shapes, non-finite values, modes, frames and masks are rejected
+  ---
+  duration_ms: 2.677379
+  type: 'test'
+  ...
+# Subtest: each code transition independently fixes Bayer and blue tile rank, origin, and canvas coordinate
+ok 5 - each code transition independently fixes Bayer and blue tile rank, origin, and canvas coordinate
+  ---
+  duration_ms: 25.399733
+  type: 'test'
+  ...
+# Subtest: seeded behavioral mutants expose guard loss, shifted/repeated tile, time dependence and excess amplitude
+ok 6 - seeded behavioral mutants expose guard loss, shifted/repeated tile, time dependence and excess amplitude
+  ---
+  duration_ms: 222.516326
+  type: 'test'
+  ...
+# Subtest: dark, middle and light E2 rank cuts suppress low-band power versus seeded shuffled equal counts
+ok 7 - dark, middle and light E2 rank cuts suppress low-band power versus seeded shuffled equal counts
+  ---
+  duration_ms: 128.998574
+  type: 'test'
+  ...
+# {"control":"low-band-power","threshold":512,"bluePower":0.004960389708998027,"whitePower":0.0917675610326768}
+# {"control":"low-band-power","threshold":1024,"bluePower":0.003942236871161826,"whitePower":0.15182020002685154}
+# {"control":"low-band-power","threshold":2048,"bluePower":0.002976850625757293,"whitePower":0.26265721359371064}
+# {"control":"low-band-power","threshold":3072,"bluePower":0.004058589663427758,"whitePower":0.21170742825883523}
+# {"control":"low-band-power","threshold":3584,"bluePower":0.0035702362936929333,"whitePower":0.11915370496432823}
+# Subtest: ramp contours and periodic control discriminate against clean flat field
+ok 8 - ramp contours and periodic control discriminate against clean flat field
+  ---
+  duration_ms: 770.773393
+  type: 'test'
+  ...
+# {"control":"slow-ramp","width":96,"height":65,"scores":{"E0":0.12537814328171262,"E1":0.02981345835012412,"E2":0.03425924964110628}}
+# {"control":"flat-structure","width":64,"height":64,"u":128.25,"E0":0,"N3":82.99999999999996}
+# Subtest: 120 repeated inputs isolate dither-driven motion and exact-presentation skip
+ok 9 - 120 repeated inputs isolate dither-driven motion and exact-presentation skip
+  ---
+  duration_ms: 41.052612
+  type: 'test'
+  ...
+# {"control":"static-input-sequence","variant":"E1","width":27,"height":25,"frames":120,"minimumDrivenFraction":0,"maximumDrivenFraction":0,"variantRepeatCount":119,"e0RepeatCount":119}
+# {"control":"static-input-sequence","variant":"E2","width":27,"height":25,"frames":120,"minimumDrivenFraction":0,"maximumDrivenFraction":0,"variantRepeatCount":119,"e0RepeatCount":119}
+# {"control":"static-input-sequence","variant":"N1","width":27,"height":25,"frames":120,"minimumDrivenFraction":0.4651851851851852,"maximumDrivenFraction":0.56,"variantRepeatCount":0,"e0RepeatCount":119}
+# {"control":"static-input-sequence","variant":"N2","width":27,"height":25,"frames":120,"minimumDrivenFraction":0,"maximumDrivenFraction":0,"variantRepeatCount":119,"e0RepeatCount":119}
+# {"control":"static-input-sequence","variant":"N3","width":27,"height":25,"frames":120,"minimumDrivenFraction":0,"maximumDrivenFraction":0,"variantRepeatCount":119,"e0RepeatCount":119}
+# Subtest: temporal numerator counts pixels whose RGB changed only in the variant
+ok 10 - temporal numerator counts pixels whose RGB changed only in the variant
+  ---
+  duration_ms: 1.082948
+  type: 'test'
+  ...
+# Subtest: whole rectangular structure FFT agrees with independent complex DFT and radial means
+ok 11 - whole rectangular structure FFT agrees with independent complex DFT and radial means
+  ---
+  duration_ms: 9.643924
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1761.948208

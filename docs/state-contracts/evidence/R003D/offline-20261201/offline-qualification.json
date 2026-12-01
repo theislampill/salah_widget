@@ -1,0 +1,1900 @@
+{
+  "schema": "r003d-offline-qualification/1",
+  "recordedUTC": "2026-12-01T18:03:36.087601+00:00",
+  "scope": "Linux offline source/instrument qualification only. The evaluation remains incomplete; grain is HELD; no native browser, Windows, private kit, panel, merge or deployment observation.",
+  "mainAnchor": "7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3",
+  "branchParent": "4534c72a019dabe075b027e895cc5c04331e8a56",
+  "measuredSourceTree": "819afce04e076350274153265f211f76382ca7b4",
+  "treeBinding": "The executable tools, registration and numeric reference inputs match the staged source tree. Reconciliation documents changed during the invocation, so its complete working-overlay identity did not remain fixed and it is not an exact-candidate qualification. The final publication adds/updates records only; the final exact commit/tree, independent delta assessment and subsequent immutable-head local/hosted checks are recorded in the draft PR readback.",
+  "environment": {
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.12.14",
+    "node": "v24.22.3",
+    "NODE_OPTIONS": "--max-old-space-size=512",
+    "NODE_USE_ENV_PROXY": "0",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "detail": "The retained attempt used a 512 MiB inherited heap and the new R003D commands kept their explicit 256 MiB caps. It reached the inherited Moon suite timeout. No claim of adequate host performance or complete qualification follows. Source and Git objects were disk-backed; no expectation, timeout bound or failure-ledger edit."
+  },
+  "registeredPopulation": {
+    "status": "INCOMPLETE",
+    "terminalRecords": 92,
+    "executedCommands": 62,
+    "completedCommands": 61,
+    "plannedCommands": 92,
+    "setupErrors": [],
+    "sourceResultSha256": "dea82e45babacdb6c5808013533e804f067dc54ae5a6e8c11ccb680bd4bf85a0",
+    "sourceUnchanged": false,
+    "identityError": "source identity changed or was unavailable during invocation",
+    "retainedSanitizedResult": "linux-population.json",
+    "retainedSha256": "43f7d98187b430813c6ac266bb467db9c32d3042bb570a4cd2aa07d26d73aed5",
+    "populationSha256": "9667c00312a1b370c455d05e4dea31fc396d16c80938ef17a9cae7e8cc0b80ac",
+    "failureLedgerSha256": "6e952b6b73be6589a8e8433b82420a67666ec11abd4dd159292894a68b34d968",
+    "commands": [
+      {
+        "name": "native-runner-contract",
+        "status": "PASS",
+        "exitCode": 0,
+        "seconds": 4.0244443570009025,
+        "counts": {
+          "tests": 46
+        },
+        "reason": "complete unittest terminal",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "native-test-glob",
+        "status": "PASS_WITH_DECLARED_FAILURES",
+        "exitCode": 0,
+        "seconds": 575.235498565,
+        "counts": {
+          "tests": 1485,
+          "pass": 1481,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 4
+        },
+        "reason": "every failure/unexecuted case is an exact ledger entry",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "r0001-date-sinks",
+        "status": "PASS",
+        "exitCode": 0,
+        "seconds": 1.984369178999259,
+        "counts": {
+          "passCases": 13,
+          "failCases": 0
+        },
+        "reason": "complete named result array",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "r0007-countdown",
+        "status": "PASS",
+        "exitCode": 0,
+        "seconds": 2.661685941000542,
+        "counts": {
+          "tests": 23,
+          "pass": 23,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "reason": "complete TAP terminal",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "r0008-timezone",
+        "status": "PASS",
+        "exitCode": 0,
+        "seconds": 3.1486198750008043,
+        "counts": {
+          "tests": 37,
+          "pass": 37,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "reason": "complete TAP terminal",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "r0009-date-selection",
+        "status": "PASS",
+        "exitCode": 0,
+        "seconds": 2.579382584000996,
+        "counts": {
+          "passCases": 22,
+          "failCases": 0
+        },
+        "reason": "complete named result array",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "r000f-intent",
+        "status": "PASS",
+        "exitCode": 0,
+        "seconds": 0.47007216599922685,
+        "counts": {
+          "passLines": 21,
+          "failLines": 0
+        },
+        "reason": "complete case lines and matching JSON terminal",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "r000f-reset",
+        "status": "PASS",
+        "exitCode": 0,
+        "seconds": 0.42026820999853953,
+        "counts": {
+          "passLines": 9,
+          "failLines": 0
+        },
+        "reason": "complete case lines and matching JSON terminal",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "r0010-preferences",
+        "status": "PASS",
+        "exitCode": 0,
+        "seconds": 2.260364063999077,
+        "counts": {
+          "passLines": 9,
+          "failLines": 0
+        },
+        "reason": "complete case lines and matching JSON terminal",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "r0011-storage",
+        "status": "PASS",
+        "exitCode": 0,
+        "seconds": 1.3336149660008232,
+        "counts": {
+          "passLines": 18,
+          "failLines": 0
+        },
+        "reason": "complete case lines and matching JSON terminal",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "r0012-clipboard",
+        "status": "PASS",
+        "exitCode": 0,
+        "seconds": 0.2166143819995341,
+        "counts": {
+          "passLines": 11,
+          "failLines": 0
+        },
+        "reason": "complete case lines and matching JSON terminal",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "r0012-effects",
+        "status": "PASS",
+        "exitCode": 0,
+        "seconds": 0.11624673799997254,
+        "counts": {
+          "passLines": 3,
+          "failLines": 0
+        },
+        "reason": "complete case lines and matching JSON terminal",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "r0017-cloud-visibility",
+        "status": "PASS",
+        "exitCode": 0,
+        "seconds": 0.2183110129990382,
+        "counts": {
+          "passCases": 39,
+          "failCases": 0
+        },
+        "reason": "complete named result array",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "r0017-contract",
+        "status": "PASS",
+        "exitCode": 0,
+        "seconds": 0.16479294499913522,
+        "counts": {
+          "passCases": 35,
+          "failCases": 0
+        },
+        "reason": "complete named result array",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "r0017-transport",
+        "status": "PASS",
+        "exitCode": 0,
+        "seconds": 1.1139633160000812,
+        "counts": {
+          "passCases": 32,
+          "failCases": 0
+        },
+        "reason": "complete named result array",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "r0017-weather",
+        "status": "PASS",
+        "exitCode": 0,
+        "seconds": 9.730334661999223,
+        "counts": {
+          "passCases": 6,
+          "failCases": 0
+        },
+        "reason": "complete named result array",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "r0018-appearance",
+        "status": "PASS",
+        "exitCode": 0,
+        "seconds": 0.9072353259998636,
+        "counts": {
+          "passCases": 17,
+          "failCases": 0
+        },
+        "reason": "complete named result array",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "r0018-timetable-contrast",
+        "status": "PASS",
+        "exitCode": 0,
+        "seconds": 0.11770272799913073,
+        "counts": {
+          "passCases": 11,
+          "failCases": 0
+        },
+        "reason": "complete named result array",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "r0019-date-disclosure",
+        "status": "PASS",
+        "exitCode": 0,
+        "seconds": 2.474564222000481,
+        "counts": {
+          "passCases": 16,
+          "failCases": 0
+        },
+        "reason": "complete named result array",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "r001a-radio",
+        "status": "PASS",
+        "exitCode": 0,
+        "seconds": 0.21920592399874295,
+        "counts": {
+          "passLines": 8,
+          "failLines": 0
+        },
+        "reason": "complete case lines and matching JSON terminal",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "r001d-lifecycle",
+        "status": "PASS",
+        "exitCode": 0,
+        "seconds": 2.572918457000924,
+        "counts": {
+          "passLines": 11,
+          "failLines": 0
+        },
+        "reason": "complete case lines and matching JSON terminal",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "r001f-deadline",
+        "status": "PASS",
+        "exitCode": 0,
+        "seconds": 0.6344310399999813,
+        "counts": {
+          "passLines": 13,
+          "failLines": 0
+        },
+        "reason": "complete case lines and matching JSON terminal",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "r0020-clock",
+        "status": "PASS",
+        "exitCode": 0,
+        "seconds": 1.2840433020010096,
+        "counts": {
+          "tests": 44,
+          "pass": 44,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "reason": "complete TAP terminal",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "r0021-reveal",
+        "status": "PASS",
+        "exitCode": 0,
+        "seconds": 4.73642535900035,
+        "counts": {
+          "passLines": 18,
+          "failLines": 0
+        },
+        "reason": "complete case lines and matching JSON terminal",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "r0022-baseline-balance",
+        "status": "PASS",
+        "exitCode": 0,
+        "seconds": 5.600068454999928,
+        "counts": {
+          "passCases": 37,
+          "failCases": 0,
+          "notExecutedCases": 0
+        },
+        "reason": "complete declared case lines",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "r0022-lunar-consumers",
+        "status": "PASS_WITH_DECLARED_FAILURES",
+        "exitCode": 0,
+        "seconds": 6.431516205000662,
+        "counts": {
+          "passLines": 24,
+          "failLines": 0
+        },
+        "reason": "every failure/unexecuted case is an exact ledger entry",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "r0023-metadata",
+        "status": "PASS",
+        "exitCode": 0,
+        "seconds": 3.0833787789997587,
+        "counts": {
+          "passLines": 31,
+          "failLines": 0
+        },
+        "reason": "complete case lines and matching JSON terminal",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "r0025-continuity",
+        "status": "PASS",
+        "exitCode": 0,
+        "seconds": 2.947033169999486,
+        "counts": {
+          "passLines": 9,
+          "failLines": 0
+        },
+        "reason": "complete case lines and matching JSON terminal",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "r0025-lifecycle",
+        "status": "PASS",
+        "exitCode": 0,
+        "seconds": 4.641962493000392,
+        "counts": {
+          "passLines": 16,
+          "failLines": 0
+        },
+        "reason": "complete case lines and matching JSON terminal",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "r003d-prototype",
+        "status": "PASS",
+        "exitCode": 0,
+        "seconds": 2.3458688689988776,
+        "counts": {
+          "tests": 16,
+          "pass": 16,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "reason": "complete TAP terminal",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "r003d-producers",
+        "status": "PASS",
+        "exitCode": 0,
+        "seconds": 1.8652288310004224,
+        "counts": {
+          "tests": 11,
+          "pass": 11,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "reason": "complete TAP terminal",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "r003d-corpus",
+        "status": "PASS",
+        "exitCode": 0,
+        "seconds": 69.10232800499944,
+        "counts": {
+          "tests": 10,
+          "pass": 10,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "reason": "complete TAP terminal",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "r003d-campaign",
+        "status": "PASS",
+        "exitCode": 0,
+        "seconds": 5.583606382000653,
+        "counts": {
+          "tests": 17,
+          "pass": 17,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "reason": "complete TAP terminal",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "r003d-scope",
+        "status": "PASS",
+        "exitCode": 0,
+        "seconds": 0.3694782300008228,
+        "counts": {
+          "tests": 3,
+          "pass": 3,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "reason": "complete TAP terminal",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "r0040-phase1-rain",
+        "status": "PASS",
+        "exitCode": 0,
+        "seconds": 8.022313198998745,
+        "counts": {
+          "tests": 9,
+          "pass": 9,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "reason": "complete TAP terminal",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "native-test-glob-mjs",
+        "status": "PASS",
+        "exitCode": 0,
+        "seconds": 0.41651639900010196,
+        "counts": {
+          "tests": 19,
+          "pass": 19,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "reason": "complete TAP terminal",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "r0009-date-mutations",
+        "status": "PASS",
+        "exitCode": 0,
+        "seconds": 28.579667780999443,
+        "counts": {
+          "passCases": 10,
+          "failCases": 0
+        },
+        "reason": "complete named result array",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "r000f-mutations",
+        "status": "PASS",
+        "exitCode": 0,
+        "seconds": 3.859461816999101,
+        "counts": {
+          "passCases": 7,
+          "failCases": 0,
+          "notExecutedCases": 0
+        },
+        "reason": "complete declared case lines",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "r000f-reset-mutations",
+        "status": "PASS",
+        "exitCode": 0,
+        "seconds": 1.336389082000096,
+        "counts": {
+          "passCases": 3,
+          "failCases": 0,
+          "notExecutedCases": 0
+        },
+        "reason": "complete declared case lines",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "r0010-mutations",
+        "status": "PASS",
+        "exitCode": 0,
+        "seconds": 2.839928859999418,
+        "counts": {
+          "passCases": 2,
+          "failCases": 0,
+          "notExecutedCases": 0
+        },
+        "reason": "complete declared case lines",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "r0036-mutations",
+        "status": "PASS",
+        "exitCode": 0,
+        "seconds": 106.23600133200125,
+        "counts": {
+          "passCases": 28,
+          "failCases": 0
+        },
+        "reason": "complete named result array",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "r0011-mutations",
+        "status": "PASS",
+        "exitCode": 0,
+        "seconds": 6.140453690000868,
+        "counts": {
+          "passCases": 7,
+          "failCases": 0,
+          "notExecutedCases": 0
+        },
+        "reason": "complete declared case lines",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "r0012-effects-mutations",
+        "status": "PASS",
+        "exitCode": 0,
+        "seconds": 0.26803679399927205,
+        "counts": {
+          "passCases": 1,
+          "failCases": 0,
+          "notExecutedCases": 0
+        },
+        "reason": "complete declared case lines",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "r0012-mutations",
+        "status": "PASS",
+        "exitCode": 0,
+        "seconds": 0.8856059240006289,
+        "counts": {
+          "passCases": 3,
+          "failCases": 0,
+          "notExecutedCases": 0
+        },
+        "reason": "complete declared case lines",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "r0018-appearance-mutations",
+        "status": "PASS",
+        "exitCode": 0,
+        "seconds": 0.8279410710001684,
+        "counts": {
+          "passCases": 6,
+          "failCases": 0
+        },
+        "reason": "complete named result array",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "r001a-mutations",
+        "status": "PASS",
+        "exitCode": 0,
+        "seconds": 0.41875471099956485,
+        "counts": {
+          "passCases": 2,
+          "failCases": 0,
+          "notExecutedCases": 0
+        },
+        "reason": "complete declared case lines",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "r001d-diagnostics",
+        "status": "PASS",
+        "exitCode": 0,
+        "seconds": 4.524186442999053,
+        "counts": {
+          "passLines": 21,
+          "failLines": 0
+        },
+        "reason": "complete case lines and matching JSON terminal",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "r001d-mutations",
+        "status": "PASS_WITH_DECLARED_FAILURES",
+        "exitCode": 1,
+        "seconds": 2.090410291999433,
+        "counts": {
+          "passCases": 6,
+          "failCases": 1,
+          "notExecutedCases": 0
+        },
+        "reason": "every failure/unexecuted case is an exact ledger entry",
+        "execution": {
+          "state": "exited",
+          "returnCode": 1
+        }
+      },
+      {
+        "name": "r001f-mutations",
+        "status": "PASS",
+        "exitCode": 0,
+        "seconds": 0.67233355999997,
+        "counts": {
+          "passCases": 2,
+          "failCases": 0,
+          "notExecutedCases": 0
+        },
+        "reason": "complete declared case lines",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "r0022-native-navigation",
+        "status": "PASS",
+        "exitCode": 0,
+        "seconds": 1.6356367789994692,
+        "counts": {
+          "passLines": 2,
+          "failLines": 0
+        },
+        "reason": "complete case lines and matching JSON terminal",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "r0023-mutations",
+        "status": "PASS",
+        "exitCode": 0,
+        "seconds": 13.37044808599967,
+        "counts": {
+          "passCases": 5,
+          "failCases": 0,
+          "notExecutedCases": 0
+        },
+        "reason": "complete declared case lines",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "r0025-mutations",
+        "status": "PASS",
+        "exitCode": 0,
+        "seconds": 54.26956912099922,
+        "counts": {
+          "passCases": 12,
+          "failCases": 0,
+          "notExecutedCases": 0
+        },
+        "reason": "complete declared case lines",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "rlgwo-docs-contract",
+        "status": "PASS",
+        "exitCode": 0,
+        "seconds": 0.6335033760005899,
+        "counts": {
+          "passCases": 71,
+          "failCases": 0,
+          "notExecutedCases": 0
+        },
+        "reason": "complete JSON case lines and summary",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "v1_storage",
+        "status": "PASS",
+        "exitCode": 0,
+        "seconds": 0.12234334700042382,
+        "counts": {
+          "passCases": 10,
+          "failCases": 0,
+          "notExecutedCases": 0
+        },
+        "reason": "complete declared case lines",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "r0022-lunar-consumers-direct",
+        "status": "PASS_WITH_DECLARED_FAILURES",
+        "exitCode": 1,
+        "seconds": 6.9119728170007875,
+        "counts": {
+          "passLines": 24,
+          "failLines": 2
+        },
+        "reason": "every failure/unexecuted case is an exact ledger entry",
+        "execution": {
+          "state": "exited",
+          "returnCode": 1
+        }
+      },
+      {
+        "name": "tools-qa-r0021-native-sanitize",
+        "status": "PASS",
+        "exitCode": 0,
+        "seconds": 0.21776394200060167,
+        "counts": {
+          "passCases": 1,
+          "failCases": 0,
+          "notExecutedCases": 0
+        },
+        "reason": "complete declared case lines",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "real-sky-moon-projection-cache",
+        "status": "PASS",
+        "exitCode": 0,
+        "seconds": 10.091908992999379,
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "reason": "complete TAP terminal",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "real-sky-native-lunar-boundaries",
+        "status": "PASS",
+        "exitCode": 0,
+        "seconds": 3.4259801829994103,
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "reason": "complete TAP terminal",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "real-sky-mjs",
+        "status": "PASS",
+        "exitCode": 0,
+        "seconds": 584.3118965689991,
+        "counts": {
+          "tests": 380,
+          "pass": 380,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "reason": "complete TAP terminal",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "real-sky-cjs",
+        "status": "PASS",
+        "exitCode": 0,
+        "seconds": 4.463541358998555,
+        "counts": {
+          "tests": 18,
+          "pass": 18,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "reason": "complete TAP terminal",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "real-sky-native-head-handoff",
+        "status": "PASS",
+        "exitCode": 0,
+        "seconds": 0.22281436399862287,
+        "counts": {
+          "passCases": 6,
+          "failCases": 0,
+          "notExecutedCases": 0
+        },
+        "reason": "complete JSON case object",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "moon-tests-cjs",
+        "status": "INCOMPLETE",
+        "exitCode": 124,
+        "seconds": 600.0449623730001,
+        "counts": {
+          "passLines": 0,
+          "failLines": 0,
+          "unparsedOutput": true
+        },
+        "reason": "child exceeded 600 second bound; completion unproved",
+        "execution": {
+          "state": "timed-out",
+          "returnCode": null
+        }
+      },
+      {
+        "name": "py-real-sky-chromium_startup_defaults_test",
+        "status": "INCOMPLETE",
+        "exitCode": null,
+        "seconds": 0.0,
+        "counts": {},
+        "reason": "not launched after moon-tests-cjs: child exceeded 600 second bound; completion unproved",
+        "execution": {
+          "state": "not-started",
+          "returnCode": null
+        }
+      },
+      {
+        "name": "py-real-sky-cp9_browser_runtime_test",
+        "status": "INCOMPLETE",
+        "exitCode": null,
+        "seconds": 0.0,
+        "counts": {},
+        "reason": "not launched after moon-tests-cjs: child exceeded 600 second bound; completion unproved",
+        "execution": {
+          "state": "not-started",
+          "returnCode": null
+        }
+      },
+      {
+        "name": "py-real-sky-first_complete_scene_test",
+        "status": "INCOMPLETE",
+        "exitCode": null,
+        "seconds": 0.0,
+        "counts": {},
+        "reason": "not launched after moon-tests-cjs: child exceeded 600 second bound; completion unproved",
+        "execution": {
+          "state": "not-started",
+          "returnCode": null
+        }
+      },
+      {
+        "name": "py-real-sky-generator_atomicity_test",
+        "status": "INCOMPLETE",
+        "exitCode": null,
+        "seconds": 0.0,
+        "counts": {},
+        "reason": "not launched after moon-tests-cjs: child exceeded 600 second bound; completion unproved",
+        "execution": {
+          "state": "not-started",
+          "returnCode": null
+        }
+      },
+      {
+        "name": "py-real-sky-geography_harness_test",
+        "status": "INCOMPLETE",
+        "exitCode": null,
+        "seconds": 0.0,
+        "counts": {},
+        "reason": "not launched after moon-tests-cjs: child exceeded 600 second bound; completion unproved",
+        "execution": {
+          "state": "not-started",
+          "returnCode": null
+        }
+      },
+      {
+        "name": "py-real-sky-initial_source_association_test",
+        "status": "INCOMPLETE",
+        "exitCode": null,
+        "seconds": 0.0,
+        "counts": {},
+        "reason": "not launched after moon-tests-cjs: child exceeded 600 second bound; completion unproved",
+        "execution": {
+          "state": "not-started",
+          "returnCode": null
+        }
+      },
+      {
+        "name": "py-real-sky-moon_build_guard_test",
+        "status": "INCOMPLETE",
+        "exitCode": null,
+        "seconds": 0.0,
+        "counts": {},
+        "reason": "not launched after moon-tests-cjs: child exceeded 600 second bound; completion unproved",
+        "execution": {
+          "state": "not-started",
+          "returnCode": null
+        }
+      },
+      {
+        "name": "py-real-sky-moon_runtime_identity_test",
+        "status": "INCOMPLETE",
+        "exitCode": null,
+        "seconds": 0.0,
+        "counts": {},
+        "reason": "not launched after moon-tests-cjs: child exceeded 600 second bound; completion unproved",
+        "execution": {
+          "state": "not-started",
+          "returnCode": null
+        }
+      },
+      {
+        "name": "py-real-sky-native_entry_order_test",
+        "status": "INCOMPLETE",
+        "exitCode": null,
+        "seconds": 0.0,
+        "counts": {},
+        "reason": "not launched after moon-tests-cjs: child exceeded 600 second bound; completion unproved",
+        "execution": {
+          "state": "not-started",
+          "returnCode": null
+        }
+      },
+      {
+        "name": "py-real-sky-native_horizon_build_test",
+        "status": "INCOMPLETE",
+        "exitCode": null,
+        "seconds": 0.0,
+        "counts": {},
+        "reason": "not launched after moon-tests-cjs: child exceeded 600 second bound; completion unproved",
+        "execution": {
+          "state": "not-started",
+          "returnCode": null
+        }
+      },
+      {
+        "name": "py-real-sky-native_spectral_cache_build_test",
+        "status": "INCOMPLETE",
+        "exitCode": null,
+        "seconds": 0.0,
+        "counts": {},
+        "reason": "not launched after moon-tests-cjs: child exceeded 600 second bound; completion unproved",
+        "execution": {
+          "state": "not-started",
+          "returnCode": null
+        }
+      },
+      {
+        "name": "py-real-sky-platform_acceptance_test",
+        "status": "INCOMPLETE",
+        "exitCode": null,
+        "seconds": 0.0,
+        "counts": {},
+        "reason": "not launched after moon-tests-cjs: child exceeded 600 second bound; completion unproved",
+        "execution": {
+          "state": "not-started",
+          "returnCode": null
+        }
+      },
+      {
+        "name": "py-moon-build",
+        "status": "INCOMPLETE",
+        "exitCode": null,
+        "seconds": 0.0,
+        "counts": {},
+        "reason": "not launched after moon-tests-cjs: child exceeded 600 second bound; completion unproved",
+        "execution": {
+          "state": "not-started",
+          "returnCode": null
+        }
+      },
+      {
+        "name": "py-test_installer_preview_normal_profile",
+        "status": "INCOMPLETE",
+        "exitCode": null,
+        "seconds": 0.0,
+        "counts": {},
+        "reason": "not launched after moon-tests-cjs: child exceeded 600 second bound; completion unproved",
+        "execution": {
+          "state": "not-started",
+          "returnCode": null
+        }
+      },
+      {
+        "name": "py-test_install_select_asset",
+        "status": "INCOMPLETE",
+        "exitCode": null,
+        "seconds": 0.0,
+        "counts": {},
+        "reason": "not launched after moon-tests-cjs: child exceeded 600 second bound; completion unproved",
+        "execution": {
+          "state": "not-started",
+          "returnCode": null
+        }
+      },
+      {
+        "name": "py-test_r0007_native_qualification",
+        "status": "INCOMPLETE",
+        "exitCode": null,
+        "seconds": 0.0,
+        "counts": {},
+        "reason": "not launched after moon-tests-cjs: child exceeded 600 second bound; completion unproved",
+        "execution": {
+          "state": "not-started",
+          "returnCode": null
+        }
+      },
+      {
+        "name": "py-test_r0007_native_request",
+        "status": "INCOMPLETE",
+        "exitCode": null,
+        "seconds": 0.0,
+        "counts": {},
+        "reason": "not launched after moon-tests-cjs: child exceeded 600 second bound; completion unproved",
+        "execution": {
+          "state": "not-started",
+          "returnCode": null
+        }
+      },
+      {
+        "name": "py-test_r0007_operation_timing",
+        "status": "INCOMPLETE",
+        "exitCode": null,
+        "seconds": 0.0,
+        "counts": {},
+        "reason": "not launched after moon-tests-cjs: child exceeded 600 second bound; completion unproved",
+        "execution": {
+          "state": "not-started",
+          "returnCode": null
+        }
+      },
+      {
+        "name": "py-test_r0007_public_delivery",
+        "status": "INCOMPLETE",
+        "exitCode": null,
+        "seconds": 0.0,
+        "counts": {},
+        "reason": "not launched after moon-tests-cjs: child exceeded 600 second bound; completion unproved",
+        "execution": {
+          "state": "not-started",
+          "returnCode": null
+        }
+      },
+      {
+        "name": "py-test_r000f_native_helpers",
+        "status": "INCOMPLETE",
+        "exitCode": null,
+        "seconds": 0.0,
+        "counts": {},
+        "reason": "not launched after moon-tests-cjs: child exceeded 600 second bound; completion unproved",
+        "execution": {
+          "state": "not-started",
+          "returnCode": null
+        }
+      },
+      {
+        "name": "py-test_r002a_qualification",
+        "status": "INCOMPLETE",
+        "exitCode": null,
+        "seconds": 0.0,
+        "counts": {},
+        "reason": "not launched after moon-tests-cjs: child exceeded 600 second bound; completion unproved",
+        "execution": {
+          "state": "not-started",
+          "returnCode": null
+        }
+      },
+      {
+        "name": "py-test_regression_ledger",
+        "status": "INCOMPLETE",
+        "exitCode": null,
+        "seconds": 0.0,
+        "counts": {},
+        "reason": "not launched after moon-tests-cjs: child exceeded 600 second bound; completion unproved",
+        "execution": {
+          "state": "not-started",
+          "returnCode": null
+        }
+      },
+      {
+        "name": "py-test_solar_continuity",
+        "status": "INCOMPLETE",
+        "exitCode": null,
+        "seconds": 0.0,
+        "counts": {},
+        "reason": "not launched after moon-tests-cjs: child exceeded 600 second bound; completion unproved",
+        "execution": {
+          "state": "not-started",
+          "returnCode": null
+        }
+      },
+      {
+        "name": "py-test_verify_v1_pages",
+        "status": "INCOMPLETE",
+        "exitCode": null,
+        "seconds": 0.0,
+        "counts": {},
+        "reason": "not launched after moon-tests-cjs: child exceeded 600 second bound; completion unproved",
+        "execution": {
+          "state": "not-started",
+          "returnCode": null
+        }
+      },
+      {
+        "name": "py-r0022-paint-cost",
+        "status": "INCOMPLETE",
+        "exitCode": null,
+        "seconds": 0.0,
+        "counts": {},
+        "reason": "not launched after moon-tests-cjs: child exceeded 600 second bound; completion unproved",
+        "execution": {
+          "state": "not-started",
+          "returnCode": null
+        }
+      },
+      {
+        "name": "py-weather-no-timetable-assembly",
+        "status": "INCOMPLETE",
+        "exitCode": null,
+        "seconds": 0.0,
+        "counts": {},
+        "reason": "not launched after moon-tests-cjs: child exceeded 600 second bound; completion unproved",
+        "execution": {
+          "state": "not-started",
+          "returnCode": null
+        }
+      },
+      {
+        "name": "py-weather-no-timetable-native-oracles",
+        "status": "INCOMPLETE",
+        "exitCode": null,
+        "seconds": 0.0,
+        "counts": {},
+        "reason": "not launched after moon-tests-cjs: child exceeded 600 second bound; completion unproved",
+        "execution": {
+          "state": "not-started",
+          "returnCode": null
+        }
+      },
+      {
+        "name": "vendor-scientific",
+        "status": "INCOMPLETE",
+        "exitCode": null,
+        "seconds": 0.0,
+        "counts": {},
+        "reason": "not launched after moon-tests-cjs: child exceeded 600 second bound; completion unproved",
+        "execution": {
+          "state": "not-started",
+          "returnCode": null
+        }
+      },
+      {
+        "name": "real-sky-r0034-a1-aureole-lattice",
+        "status": "INCOMPLETE",
+        "exitCode": null,
+        "seconds": 0.0,
+        "counts": {},
+        "reason": "not launched after moon-tests-cjs: child exceeded 600 second bound; completion unproved",
+        "execution": {
+          "state": "not-started",
+          "returnCode": null
+        }
+      },
+      {
+        "name": "real-sky-r0035-scintillation",
+        "status": "INCOMPLETE",
+        "exitCode": null,
+        "seconds": 0.0,
+        "counts": {},
+        "reason": "not launched after moon-tests-cjs: child exceeded 600 second bound; completion unproved",
+        "execution": {
+          "state": "not-started",
+          "returnCode": null
+        }
+      }
+    ],
+    "incompleteReason": "The unchanged moon-tests-cjs command exceeded its registered 600-second bound at 600.045 seconds; the runner withheld 30 commands. Separately, reconciliation-document edits caused sourceUnchanged=false. Of 92 planned records, 62 commands executed, 61 exited and one timed out. Neither exact-candidate qualification nor a complete-run passing verdict is claimed.",
+    "passingCommandRecords": {
+      "PASS": 57,
+      "PASS_WITH_DECLARED_FAILURES": 4
+    },
+    "r003dTests": {
+      "count": 57,
+      "passed": 57,
+      "failed": 0,
+      "qualificationScope": "Five registered offline groups only; not an aggregate or native verdict."
+    },
+    "moonPartialLog": "moon-timeout.txt"
+  },
+  "measuredInstrumentInputs": {
+    "tools/qa/r003d_campaign.mjs": "38ef762d42e1b29b79afbfa487d85dca0b7ddf2848e35b3171406c8c6f2a02c2",
+    "tools/qa/r003d_campaign_display.mjs": "84e32f33e4024dae7bc10525e9865b6807c083ddaf242cbc681dcec199fc8055",
+    "tools/qa/r003d_campaign_pixels.mjs": "b629f0a466b7bffdaa9a6559628b14f790a2e8e63629e1e033adc17083834dc5",
+    "tools/qa/r003d_campaign_plan.mjs": "0cc2c83af1ffc5856bf6ef75231e3252f3c9de42a9b41bb231f353779aa713b6",
+    "tools/qa/r003d_campaign_receipts.mjs": "c1ca5ce75476682d7a0878ec05784d8cb4839417a755e189a5ff06c7636f8f65",
+    "tools/qa/r003d_campaign_supervisor.py": "8b0d5e1fb3bd6d30c830f040c7a8110c3fd97f75dd7c71425deef6d197475b2f",
+    "tools/qa/r003d_campaign_test.mjs": "bcdfa15a3dd3d43958af8e6861390b54d43d696e60fd7fd6efa03fe2e6319d35",
+    "tools/qa/r003d_campaign_worker.mjs": "39c6b787051188c68e3217129277836714b7fb25b1d332f4840c9b82fe47c001",
+    "tools/qa/r003d_cloud_transition.mjs": "35220a10437f21c6ecada047b2c8ea2f4bc4766e72574d8bd0f2ed297313ecc4",
+    "tools/qa/r003d_cloud_transition_test.mjs": "33f9ff807773e17b524d211ce37031be709f6723a8a9da35d6fb0a97067c5e22",
+    "tools/qa/r003d_corpus.mjs": "57b57a05b1a716a62f658196df117bb5e70489119ad96d1319df3344c7fa5ea3",
+    "tools/qa/r003d_corpus_cloud.mjs": "1f2d3a4f8af182a3e96a127ab0c0fabe544142ebf9dbf70252435df973406e89",
+    "tools/qa/r003d_corpus_evidence.mjs": "d53d6aec61a09ae3af9e437854443e47ad8d51b0972af08c00535f7455731741",
+    "tools/qa/r003d_corpus_periodicity.py": "6ac307b640c6e30577d79a00f3ef87f44d5a9ab02c71a8a197618a8686000d94",
+    "tools/qa/r003d_corpus_test.mjs": "1d2f7bc4c7f4b3675f577f6a79fa2c95eac3e50071586ca95f330cbf57988106",
+    "tools/qa/r003d_display.html": "a66762835e6de6e5020aaa3ecc3a9b71eec453eba89ed8e006784d55c7db0528",
+    "tools/qa/r003d_dither.mjs": "0ec914b2519abbe39b21c8cc246ad51d49fa5bd17da3b7a4e7e819265b2175be",
+    "tools/qa/r003d_dither_test.mjs": "2d78ed675109c0aaa5ccbad315cc94da29856d9d41f17137bc13d19ec0816f0a",
+    "tools/qa/r003d_metrics.mjs": "f73088b496ae7f3a35774482268ed32aaa58f8127c440c0d9122e317c64dd568",
+    "tools/qa/r003d_metrics_test.mjs": "d8f0b5521082f3b133aa3c4ba92b31815a8effae1bde0a5cf8fa053b97713eed",
+    "tools/qa/r003d_scope.mjs": "e36e97d49ba4f03fce86ee2d9a349f1bcd5775559e4f6a9231303ac323af80eb",
+    "tools/qa/r003d_scope_test.mjs": "eb169c19e08e41ce22d20716dd3672856a5e601938acc08d7eea6cd6d6a6ffe4",
+    "tools/qa/r003d_visual_noise.mjs": "c4f337b833c53a84067c984ae0a0473dedac4f26f50ad8f885356f2978b3835f",
+    "tools/qa/r003d_visual_noise_test.mjs": "c63e8013eb4d37c6646ec83cd04eb831be00a9d0a69fdd901e5c68417f802c54",
+    "tools/qa/r003d_void_cluster.mjs": "0e355fb3d9787edf8bfc8fbacb24f74dd2349ac0eb22c699eb5f11713985704d",
+    "tools/qa/r003d_void_cluster_table.mjs": "66c14d15e6e215ec10abd0f940cfe9359951b465a1b8e88821d31de24e295d7a"
+  },
+  "builds": {
+    "commands": [
+      "python tools/build_native.py",
+      "python tools/build_native.py"
+    ],
+    "completed": 2,
+    "written": [
+      0,
+      0
+    ],
+    "removed": [
+      0,
+      0
+    ],
+    "unchanged": [
+      117,
+      117
+    ],
+    "inventorySha256": "eed6c018a937b2a000f7ba134bb90003e9249c6e1a9bcfa8eeca22607fb37bfa",
+    "retained": [
+      "build-1.json",
+      "build-2.json"
+    ],
+    "scope": "Completed on the same unchanged product/generated bytes. Earlier killed attempt receives no credit."
+  },
+  "v1": {
+    "status": "PASS",
+    "retained": "v1.json",
+    "scope": "Frozen payload, actual tamper discriminator and Pages inclusion preflight; no deployment verification."
+  },
+  "pins": {
+    "status": "PASS",
+    "retained": "pins.json"
+  },
+  "corpora": {
+    "primaryFrames": 138,
+    "primaryChannelComparisons": 71311500,
+    "primaryMismatches": 0,
+    "primaryManifestSha256": "e5e043afbcdc81192ab5d911d25c48e0b770d73f90574132536b8c2a4313e1c2",
+    "cloudFrames": 60,
+    "cloudChannelComparisons": 31005000,
+    "cloudMismatches": 0,
+    "cloudReferenceSha256": "8e3fe817546a3e80513f5b82142bf1455ef833f43a0e5f2718fc7dba094ddbf3",
+    "scope": "Public controlled source-bound data; no private kit or mask. Large scratch payloads are reproducible from the committed producers and retained decoded/stored hashes."
+  },
+  "cloudFixtureCensusRepair": {
+    "before": "R3A-02.1 FAIL: the new fixture unnecessarily declared an obsolete unused wind input outside the permitted producer census.",
+    "change": "Remove that unused property; no test or expectation change.",
+    "after": "All 5 original R003A tests PASS; all 60 cloud frames preserve the same reference hashes.",
+    "retainedBefore": "r3a-census-before.txt",
+    "retainedAfter": "r3a-census-after.txt",
+    "retainedLogNormalization": "Local paths redacted; trailing whitespace removed from two blank TAP lines in the before excerpt. Assertions, failure values and case status preserved."
+  },
+  "independentAssessment": {
+    "reviewer": "independent_review, separate-context engineering assessor",
+    "reviewedSourceTree": "819afce04e076350274153265f211f76382ca7b4",
+    "findings": "The corrected source addresses wrong-tier false PASS, lost retry/partial failure, cross-engine receipt replay, process escape/interruption recovery, per-engine identity refusal, maximum timeout overflow and missing cloud-transition preparation. Exact final record-only delta and aggregate are assessed before publication; final binding is in the draft PR.",
+    "replays": [
+      "D-02 public archived and freshly generated reproduction",
+      "D-03 all 71,311,500 primary comparisons and the one-ULP witness",
+      "E2 all 4096 ranks regenerated byte-identically",
+      "All 119 actual D-10 paired transitions independently recomputed",
+      "D-11 four actual cloud/star final/double paths",
+      "D-12 actual first/preview/refined path alignment",
+      "17 campaign tests including actual Linux descendant and hard-kill recovery",
+      "D-14 nine sites and S1/R0035 interactions",
+      "D-15 no private-artifact or product-improvement claim"
+    ],
+    "limits": "Not a complete D-16 scientific acceptance review: D-05 remains held, native observations and owner/panel evidence are absent.",
+    "retained": "independent-source-assessment.md",
+    "overallQualification": "BLOCKED: local whole-population timeout and changing working-overlay identity; hosted exact-head gate pending."
+  },
+  "previousAttempts": [
+    {
+      "status": "NOT CREDITED",
+      "cause": "Initial raw sequence generation attempts were killed by resource limits; the completed compressed 138-frame generation and hash/parity verification supersede execution attempts only, not scientific failures."
+    },
+    {
+      "status": "NOT CREDITED",
+      "cause": "One early canonical build was killed; two later complete zero-write builds are retained."
+    },
+    {
+      "status": "INTERRUPTED / FAIL OBSERVED",
+      "cause": "Initial population revealed missing historical files and a host loopback proxy setting. Exact pinned historical blobs restored; host proxy opt-in disabled for the loopback suite, with assertions unchanged."
+    },
+    {
+      "status": "INTERRUPTED / FAIL OBSERVED",
+      "cause": "Global 256 MiB heap cap caused inherited VM OOM/SIGKILL failures; that run was stopped, not called green."
+    },
+    {
+      "status": "INTERRUPTED / FAIL OBSERVED",
+      "cause": "Uncapped source run detected the new cloud fixture census regression; repaired by deleting the unnecessary field and replaying the original tests."
+    },
+    {
+      "status": "INTERRUPTED / NOT CREDITED",
+      "cause": "A short later population launch was stopped when candidate staging failed under transient storage exhaustion. No qualification claim was made; reproducible scratch payloads were removed and staging completed before the retained final run."
+    }
+  ],
+  "hostedGate": {
+    "status": "NOT RUN AT RECORD CREATION",
+    "receiptLocation": "Exact final-head workflow/check URLs and verdicts in the draft PR and delivery report. This placeholder is not a passing result."
+  },
+  "scientificFailuresPreserved": {
+    "D05": "HELD / unqualified grain discriminator",
+    "D10": "E1/E2 exceed 0.5% in all 119 measured transitions; no threshold or scene change",
+    "D13": "Literal N1-defeats-native-skip statement is not met; owner disposition required"
+  },
+  "nativeCampaign": {
+    "headlessCells": 282,
+    "pngs": 14610,
+    "headedFirefoxCellsPerPreference": 2,
+    "execution": "NOT RUN",
+    "engines": [
+      "Chromium",
+      "Firefox",
+      "Playwright WebKit (not Safari)"
+    ],
+    "dpr": [
+      1,
+      1.25,
+      1.5,
+      2
+    ]
+  },
+  "supplementalRemainder": {
+    "status": "INCOMPLETE",
+    "selectedCommands": 30,
+    "terminalRecords": 30,
+    "executedCommands": 30,
+    "retainedSanitizedResult": "linux-population-remainder.json",
+    "sha256": "0205f6b8c1f4660550b99a00bed081823a714b65ddad168f29a018fb708d978c",
+    "sourceUnchanged": false,
+    "identityError": "source identity changed or was unavailable during invocation",
+    "scope": "Separate selected invocation for the thirty commands withheld by the full run. All thirty exited (29 PASS, one PASS_WITH_DECLARED_FAILURES). Reconciliation documents changed during this invocation, and selection itself is not a full-population run. This does not repair or replace the aggregate INCOMPLETE verdict.",
+    "commands": [
+      {
+        "name": "py-real-sky-chromium_startup_defaults_test",
+        "status": "PASS",
+        "seconds": 0.345982675000414,
+        "reason": "complete unittest terminal",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "py-real-sky-cp9_browser_runtime_test",
+        "status": "PASS",
+        "seconds": 0.6234387300009985,
+        "reason": "complete unittest terminal",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "py-real-sky-first_complete_scene_test",
+        "status": "PASS",
+        "seconds": 0.2893026509991614,
+        "reason": "complete unittest terminal",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "py-real-sky-generator_atomicity_test",
+        "status": "PASS",
+        "seconds": 122.47823249700014,
+        "reason": "complete unittest terminal",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "py-real-sky-geography_harness_test",
+        "status": "PASS",
+        "seconds": 0.11732923799900163,
+        "reason": "complete unittest terminal",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "py-real-sky-initial_source_association_test",
+        "status": "PASS",
+        "seconds": 0.170147322000048,
+        "reason": "complete unittest terminal",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "py-real-sky-moon_build_guard_test",
+        "status": "PASS",
+        "seconds": 0.32971178899970255,
+        "reason": "complete unittest terminal",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "py-real-sky-moon_runtime_identity_test",
+        "status": "PASS",
+        "seconds": 0.11660343800031114,
+        "reason": "complete unittest terminal",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "py-real-sky-native_entry_order_test",
+        "status": "PASS",
+        "seconds": 3.9234292159999313,
+        "reason": "complete unittest terminal",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "py-real-sky-native_horizon_build_test",
+        "status": "PASS",
+        "seconds": 0.11898128400025598,
+        "reason": "complete unittest terminal",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "py-real-sky-native_spectral_cache_build_test",
+        "status": "PASS",
+        "seconds": 1.0501804710002034,
+        "reason": "complete unittest terminal",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "py-real-sky-platform_acceptance_test",
+        "status": "PASS",
+        "seconds": 0.37898844800110965,
+        "reason": "complete unittest terminal",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "py-moon-build",
+        "status": "PASS",
+        "seconds": 0.3385891210000409,
+        "reason": "complete unittest terminal",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "py-test_installer_preview_normal_profile",
+        "status": "PASS",
+        "seconds": 0.2667154569990089,
+        "reason": "complete unittest terminal",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "py-test_install_select_asset",
+        "status": "PASS",
+        "seconds": 0.26671435400021437,
+        "reason": "complete unittest terminal",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "py-test_r0007_native_qualification",
+        "status": "PASS",
+        "seconds": 0.6259251539995603,
+        "reason": "complete unittest terminal",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "py-test_r0007_native_request",
+        "status": "PASS",
+        "seconds": 1.8263266989997646,
+        "reason": "complete unittest terminal",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "py-test_r0007_operation_timing",
+        "status": "PASS",
+        "seconds": 0.3179521340007341,
+        "reason": "complete unittest terminal",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "py-test_r0007_public_delivery",
+        "status": "PASS",
+        "seconds": 0.8291042550008569,
+        "reason": "complete unittest terminal",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "py-test_r000f_native_helpers",
+        "status": "PASS",
+        "seconds": 0.169335124999634,
+        "reason": "complete unittest terminal",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "py-test_r002a_qualification",
+        "status": "PASS",
+        "seconds": 8.679770130000179,
+        "reason": "complete unittest terminal",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "py-test_regression_ledger",
+        "status": "PASS",
+        "seconds": 5.068339086999913,
+        "reason": "complete unittest terminal",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "py-test_solar_continuity",
+        "status": "PASS",
+        "seconds": 0.18662314300127036,
+        "reason": "complete unittest terminal",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "py-test_verify_v1_pages",
+        "status": "PASS",
+        "seconds": 3.727936637998937,
+        "reason": "complete unittest terminal",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "py-r0022-paint-cost",
+        "status": "PASS",
+        "seconds": 0.3771174779994908,
+        "reason": "complete unittest terminal",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "py-weather-no-timetable-assembly",
+        "status": "PASS",
+        "seconds": 0.16584846200021275,
+        "reason": "complete unittest terminal",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "py-weather-no-timetable-native-oracles",
+        "status": "PASS",
+        "seconds": 42.865761036999174,
+        "reason": "complete unittest terminal",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "vendor-scientific",
+        "status": "PASS_WITH_DECLARED_FAILURES",
+        "seconds": 66.94382562800092,
+        "reason": "every failure/unexecuted case is an exact ledger entry",
+        "execution": {
+          "state": "exited",
+          "returnCode": 1
+        }
+      },
+      {
+        "name": "real-sky-r0034-a1-aureole-lattice",
+        "status": "PASS",
+        "seconds": 3.5642315670011158,
+        "reason": "complete TAP terminal",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      },
+      {
+        "name": "real-sky-r0035-scintillation",
+        "status": "PASS",
+        "seconds": 3.029130021999663,
+        "reason": "complete TAP terminal",
+        "execution": {
+          "state": "exited",
+          "returnCode": 0
+        }
+      }
+    ]
+  },
+  "identityDrift": {
+    "retained": "population-identity-drift.json",
+    "sourceUnchanged": false,
+    "executableOrFixtureChanges": 0,
+    "meaning": "Source and fixture hashes are preserved; mutable documents nevertheless prevent an immutable-candidate gate claim. A later exact-head invocation is required."
+  },
+  "moonDiagnostic": {
+    "retained": [
+      "moon-targeted-tail.json",
+      "moon-targeted-tail.txt",
+      "moon-diagnosis.json",
+      "moon-diagnosis.md",
+      "moon-direction-exit.json",
+      "moon-direction-exit.txt"
+    ],
+    "scope": "The unchanged final two Moon test files passed 36/36 separately in about 327 seconds. Combined with about 335.6 seconds of completed earlier TAP case durations, this supports cumulative runtime exhaustion under the observed host load. It is not a complete Moon or population verdict; durations from separate invocations are not a fixed performance bound.",
+    "directionExit": "The unchanged preceding direction file separately passed 15/15 and exited normally in 26.949 seconds; a persistent live-handle hang was not reproduced."
+  },
+  "subsequentImmutableHeadGates": {
+    "status": "NOT RUN AT RECORD CREATION",
+    "receiptLocation": "Draft PR exact-head local and hosted verdict/readback, with no mutation of the tested head."
+  }
+}

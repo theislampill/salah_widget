@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import * as instrument from '../tools/qa/r003d_visual_noise.mjs';
+import * as instrument from './r003d_visual_noise.mjs';
 
 const { bytesToXYZ, meanStimulus, responseMap, scoreResponse, evaluate } = instrument;
 const methods = ['A', 'B'];
@@ -313,7 +313,7 @@ function chromaWeightOracle(api) {
 }
 
 test('numerical controls kill executed A spread and B amplitude-weight mutants', async t => {
-  const source = await readFile(new URL('../tools/qa/r003d_visual_noise.mjs', import.meta.url),'utf8');
+  const source = await readFile(new URL('./r003d_visual_noise.mjs', import.meta.url),'utf8');
   for (const [original,altered,oracle,label] of [
     ['0.0283','0.0566',cosineOracle,'A radial oblique cosine gain'],
     ['0.338','1.000',chromaWeightOracle,'B amplitude-weighted chroma RMS'],
