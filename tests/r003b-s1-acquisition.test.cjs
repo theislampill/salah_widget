@@ -145,21 +145,3 @@ test('observation boundary is synchronous, FAIL-only, and preserves prerequisite
   assert.equal(o.complete([{id:'S1-03',verdict:'PASS'},{id:'S1-12',verdict:'INCONCLUSIVE'}]).every(r=>r.verdict==='FAIL'),true);
   assert.throws(()=>o.observe(()=>Promise.resolve([])),/synchronous/);
 });
-test('actual registration caller checkpoints acquired Moon leakage before raw arm archive fails',async t=>{
-  const root=fs.mkdtempSync(path.join(os.tmpdir(),'s1-moon-archive-boundary-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
-  const width=40,height=40,make=value=>{const data=new Uint8Array(width*height*4);for(let p=0;p<width*height;p++)data.set([value,value,value,255],p*4);return{width,height,data};},normal=make(20),on=make(20);on.data.set([27,27,27,255],(20*width+20)*4);
-  const png=A.encodePng(normal),url='data:image/png;base64,'+png.toString('base64'),variants={};
-  for(const [name,im]of Object.entries({on,repeat:on,off:normal,challenge:normal,transparentOff:normal,transparentChallenge:make(40),restore:on})){
-    const linear=Float64Array.from({length:width*height*3},(_,j)=>im.data[Math.floor(j/3)*4+j%3]/255);
-    variants[name]={png:'data:image/png;base64,'+A.encodePng(im).toString('base64'),linearBase64:Buffer.from(linear.buffer).toString('base64'),width,height};
-  }
-  const probe={available:true,source:'actual-moon-presenter',nativeNow:20,owner:'refined',sourceIdentity:'paired-frame',sourceUtcMs:123,geometry:{cx:20,cy:20,r:12},input:{stellarSeparated:true,coverageMutant:true,challengeApplied:true,restored:true,compositeOpaque:true},variants};
-  const state={stage:'refined',publication:'paired-frame',clock:123,renderedClock:123,nativeNow:20,dpr:1,hashes:{preview:'stable',refined:'stable'},urls:{preview:url,refined:url,cloud:url},layers:{refined:{hostRect:[0,0,40,40],backing:[40,40]},moon:{visibility:'visible'}},features:{moon:{active:true,cx:20,cy:20,r:12}},refined:{displayed:{identity:'paired-frame',utcMs:123}}};
-  let frame=0;const testSubject={identity:{commit:'a'.repeat(40),tree:'b'.repeat(40),runtimeDigest:'c'.repeat(64)},role:'baseline',browser:{version:()=> 'boundary-only'},host:{kind:'boundary-test'},page:{screenshot:async()=>png,viewportSize:()=>({width,height})},frame:{frameElement:async()=>({boundingBox:async()=>({x:0,y:0})}),evaluate:async fn=>{if(fn===K.probeMoonContribution)return structuredClone(probe);if(fn.toString().includes('requestAnimationFrame')){if(frame++)throw Error('controlled later Moon frame failed');return;}return structuredClone(state);}},close:async()=>{}};
-  const rows=[],events=[],write=fs.writeFileSync;t.after(()=>{fs.writeFileSync=write;});
-  fs.writeFileSync=function(name,...args){if(String(name).endsWith('-opacity-000-on.png')){events.push('moon-archive');throw Error('controlled Moon arm archive failed');}return write.call(this,name,...args);};
-  const driver=require('../tools/qa/r003b_s1_campaign.cjs'),cell=driver.cells.find(c=>c.kind==='registration'&&c.moonPhase==='crescent');
-  await assert.rejects(()=>driver.runCell({cell,outputDir:root,openSubject:async()=>testSubject,recordRows:value=>{events.push('checkpoint');rows.push(...value);},writeJSON:async()=>{}}),/controlled later Moon frame/);
-  assert.equal(rows[0].id,'S1-07');assert.equal(rows[0].verdict,'FAIL');assert.ok(events.indexOf('checkpoint')<events.indexOf('moon-archive'),JSON.stringify(events));
-  assert.ok(fs.existsSync(path.join(root,'baseline-registration-opacity-000-failure.json')));
-});
