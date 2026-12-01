@@ -383,18 +383,14 @@ dew point alone is not a water-droplet column and cannot enable a corona.
   deck) keep integrating motion with an unchanged population, so a returning deck continues from its phase. An
   **explicit seek** or rate change of the native clock starts a new scene identity (phases restart); the live
   wall clock never does.
-- **Coverage across a provider step** (R002F): healthy coverage **eases** toward each new target (0.08 per paint;
-  fast-forward snaps) — no "slideshow". A live current record, however, lapses exactly when its 15-minute provider
-  step ends: the deck, particles and header are withdrawn on that frame (freshness is not traded for continuity).
-  The widget then requests the next record about 3 s after the step ends (an assumed margin, see "Weather
-  truthfulness"), and the admitted record re-establishes the deck at once — a snap, not an ease — with the same
-  field seed, population and motion. The blink lasts about the margin plus the request time. If provider lag or a
-  device clock ahead by more than the margin makes that answer repeat the old step, it is an early-renewal miss: it
-  opens no retry spacing, and the ordinary ~30 s poll then behaves exactly as it would have without renewal (the gap
-  ends at that poll if the provider has caught up, otherwise 60–90 s later, as on main). A genuine failure keeps
-  R000D's 60 s spacing. While a valid record and the hourly track are both held no refetch happens, so a live deck
-  is not eased across a provider step (without a track a request can happen while the record is still selected,
-  the R000B healthy handoff, and that replacement eases).
+- **Coverage across a provider step** (R002F): healthy coverage eases toward each new target (0.08 per paint).
+  At expiry the selected record, publication receipt and factual weather effects withdraw under their existing
+  validity rules. The A2 candidate holds the presented coverage, weather tint and wind for up to 5 seconds,
+  then eases the deck toward the neutral state over 3 seconds. An unchanged renewal during the hold continues
+  from the same visual state. Each transition uses the existing population and motion phases. Reduced motion
+  and fast-forward use an ordered swap. The display-only sky and deck rules and the deferred resume weather
+  reconciliation are in [R002F §10](docs/state-contracts/R002F.md#10-a2-option-a--display-lease-sky-cross-fade-with-live-celestials-eased-cloud-deck-candidate).
+  Renewal timing retains the assumed 3-second margin, early-renewal miss policy and ordinary retry rules below.
 - **Rain** originates from the cloud columns (`_colDens`) and fades before the prayer list. Admitted interval
   rate sets opacity. The projected from-wind and characteristic fall speed set the existing streak's lean and
   axis. The fixed population remains pending depiction qualification. Reduced motion or a Sun below the

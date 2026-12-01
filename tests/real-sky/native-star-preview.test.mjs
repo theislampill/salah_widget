@@ -33,6 +33,18 @@ test('separable preview PSF preserves every reference linear sample, including f
  assert.equal(actual.drawn,reference.drawn);
  for(const E of [.0001,.003,1,24])assert.deepEqual(encodeNativeFrame(actual.linear,E),encodeNativeFrame(reference.linear,E));
 });
+
+test('a refined weather hold samples the entire admitted catalogue at the current UTC',async()=>{
+ const renderer=await NativeStarPreview.create(pack);
+ const p=renderNativeBackgroundPreview(s('2026-10-08T00:00:00Z')),a={...p.job.options.atmosphere,aerosolTau550:.315};
+ const full=renderer.render(p.job,p.raster.physicalState,null,a,{full:true});
+ const bright=renderer.render(p.job,p.raster.physicalState,null,a);
+ assert.equal(full.diagnostics.utcMs,p.utcMs);
+ assert(full.drawn>bright.drawn,'fainter refined sources survive a weather hold');
+ assert(full.sources.some(star=>star.vmag>4.5));
+ const neutral=renderer.render(p.job,p.raster.physicalState,null,p.job.options.atmosphere,{full:true});
+ assert.equal(neutral.drawn,full.drawn);assert(full.linear.some((v,i)=>v<neutral.linear[i]),'the held opacity affects flux at the current projection');
+});
 test('current bright-catalogue stars return through apparent contrast, without a solar/prayer switch',()=>{
  const renderer=new NativeStarPreview(pack),rows=[];
  for(const t of ['2026-10-07T23:05:00Z','2026-10-07T23:25:00Z','2026-10-07T23:40:00Z','2026-10-08T00:00:00Z']){

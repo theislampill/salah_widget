@@ -42,6 +42,8 @@ window.SalahNativeSkyHost=Object.freeze({
    // that bind no configuration fall back to their live zone.
    tz:typeof _cacheTz==='string'?_cacheTz:tz,timeScale:TIMESCALE,units,lp:LPOLL,reducedMotion:isMotionReduced(),paused:document.hidden||!!$('.c')?.classList.contains('paused'),
    camera:{azDeg:cameraNumber('skyAz',180),altDeg:cameraNumber('skyAlt',45),fovYDeg:cameraNumber('skyFov',90),rollDeg:cameraNumber('skyRoll',0)},allowEstimates:q.get('skyEstimates')!=='off',
+   presentationDeferred:typeof _skyPresentationDeferred!=='undefined'&&_skyPresentationDeferred,
+   advancing:typeof ADVANCING!=='undefined'&&ADVANCING,
    weather:cw?{src:cw.src??'accepted-native',temp:cw.temp??null,rh:cw.rh??null,vis:cw.vis??null,cloud:cw.cloud??null,code:cw.code??null,wind:cw.wind??null}:null,
    solarAnchor,
    // Numerical/currentness reads must not query layout or publish a lunar
@@ -62,7 +64,10 @@ if(typeof window.qaState==='function'){
  const nativeQA=window.qaState;
  window.qaState=function(...args){
   const original=nativeQA.apply(this,args);let realSky;
-  try{const s=window.realSkyState?.();realSky=s?{checkpoint:s.checkpoint,status:s.status,renders:s.renders,frameUtcMs:s.last?.utcMs??null,catalogue:s.last?.catalogue??null,generation:s.last?.native?.generation??null,assumptions:s.last?.native?.assumptions??null,composition:s.last?.composition??null,errors:s.errors??[]}:{checkpoint:'9',status:'loading',frameUtcMs:null};}
+  try{const s=window.realSkyState?.();realSky=s?{checkpoint:s.checkpoint,status:s.status,renders:s.renders,frameUtcMs:s.last?.utcMs??null,
+   displayedUtcMs:s.displayed?.utcMs??null,stellarUtcMs:s.displayed?.stellarUtcMs??s.displayed?.utcMs??null,
+   displayAuthority:s.lease?'display-only':s.displayed?'accepted-frame':null,lease:s.lease??null,
+   catalogue:s.last?.catalogue??null,generation:s.last?.native?.generation??null,assumptions:s.last?.native?.assumptions??null,composition:s.last?.composition??null,errors:s.errors??[]}:{checkpoint:'9',status:'loading',frameUtcMs:null};}
   catch(e){realSky={checkpoint:'9',status:'unavailable',frameUtcMs:null,error:String(e?.message??e)};}
   // R0036 I-D2: the non-adopting observation; the adopting production `state` getter is never read here.
   const m=window.SalahMoonRuntime?.observe?.()?.state??null;

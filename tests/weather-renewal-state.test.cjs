@@ -13,13 +13,21 @@ const wxRequestsIn=(s,from,to)=>s.requestTimes().filter(t=>t>from&&t<=to).length
 // lease and then eased to none as presentation, so coverage may remain but never grows; authority, particles,
 // strikes and the header withdraw at the instant exactly as before.
 function assertWithdrawn(frames,from,to){
-  const last=frames.filter(f=>f.t<=from).at(-1);
-  for(const f of frames.filter(f=>f.t>from&&f.t<to)){
+  let last=frames.filter(f=>f.t<=from).at(-1);
+  const withdrawn=frames.filter(f=>f.t>from&&f.t<to);
+  for(const f of withdrawn){
     assert.equal(f.sel,false,'unselected at '+f.t);assert.equal(f.ready,false,'deck withdrawn at '+f.t);
-    for(let d=0;d<3;d++)assert(f.cov[d]<=(last?.cov[d]??0)+1e-12,'no new coverage at '+f.t);assert.equal(f.precip,'off','no particles at '+f.t);assert.equal(f.lightning,'off','no strike at '+f.t);
+    for(let d=0;d<3;d++)assert(f.cov[d]<=(last?.cov[d]??0)+1e-12,'no increase in adjacent coverage at '+f.t);
+    if(f.t>=withdrawn[0].t+8000+FRAME)assert.deepEqual(f.cov,[0,0,0],'withdrawal bound at '+f.t);
+    last=f;assert.equal(f.precip,'off','no particles at '+f.t);assert.equal(f.lightning,'off','no strike at '+f.t);
     assert.equal(f.header.state,'unavailable','header unavailable at '+f.t);assert.equal(f.header.temperature,null);assert.equal(f.header.icon,'—');
   }
 }
+test('R2F-03: the per-layer withdrawal invariant rejects a rebound and late nonzero coverage',()=>{
+  const frame=(t,low)=>({t,sel:false,ready:false,cov:[low,0,0],precip:'off',lightning:'off',header:{state:'unavailable',temperature:null,icon:'—'}});
+  assert.throws(()=>assertWithdrawn([frame(0,.9),frame(100,.2),frame(200,.8)],0,1000),/coverage/);
+  assert.throws(()=>assertWithdrawn([frame(0,.9),frame(100,.2),frame(8200,.1)],0,9000),/bound/);
+});
 async function boundary(opts){ const s=await F.scene(opts); const frames=await s.run(B+120000); return {s,frames,...F.gap(frames)}; }
 
 for(const phaseMs of [1000,10000,25000])test(`R2F-02/03 renewal at the boundary: poll phase ${phaseMs/1000} s, zero lag — gap <= m + 2 frames, one request`,async()=>{

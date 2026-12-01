@@ -60,8 +60,9 @@
   // moon-refinement unchanged. Corrections rebind (review of 4a073fb3, host driver): a5f77a22 -> f8950c96 -> e529285a (failure bound) -> f78bcd7a (amplitude 2026-11-30). Awaits review.
   // R002F-A2 candidate rebind (issue 96): first-paint f78bcd7a -> 2c35d64b, because the first-paint block bundles the
   // preview host (display lease, cross-fade) and native-composition.mjs (blend operators). Awaits review.
+  // R002F-A2 review repair (issue 96): rebuild the preview and display-pair owners.
   const SPLIT_PINS=Object.freeze({
-    'first-paint':'2c35d64b0d391609e23d859c43518f70f38b3c7e0e379e833885bb2d7b3efe94',
+    'first-paint':'8a0d2e8e524209db8723f3923b3329629d8651cbe167b3bc8fc26c0c1f772497',
     'moon-initial':'dcede55ceca5cf562727a6ad024d58192b8ee686cc2a250d4bd855762e2e77ab',
     'moon-refinement':'93afaebdcb06b2d15d7d5381a90f0c976b3e465f70937cc7121045b186691117'
   });
@@ -69,6 +70,14 @@
   // merely fewer surviving script tags. Current generated semantic mutants remain admissible:
   // no current native-body digest is pinned here.
   const RETAINED_INPUTS=Object.freeze({
+    // R002F-A2 review repair (issue 96): exact authored entry and derived legacy Moon layout.
+    '856474c108a1e8df55c793eb9215b04bf79263e4e26cd59b33bae9a0da7861bd':Object.freeze({
+      profile:'current-authored-native',kind:'current-authored-source',commit:'candidate',path:'src/native/index.html',layout:'config,native'}),
+    'f30c6537f1666f97f418050cfce7ebeedd6fd512f7bd374194b4e52adb9ad052':Object.freeze({
+      profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'candidate',path:'index.html',
+      parentSha256:'1b52714cfa6c879474e605be87ce180d98d44ea7a58a9182040a207a1a44a94b',
+      transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.',
+      layout:'config,first-paint,native,sky,moon-file,moon-host'}),
     // R002F-A2 candidate rebind (issue 96): display lease, sky cross-fade and eased deck.
     '5966206901f5fd786be641ff90289687d7e077001c884bee77e6214438153bb4':Object.freeze({
       profile:'current-authored-native',kind:'current-authored-source',commit:'candidate',path:'src/native/index.html',layout:'config,native'}),

@@ -13,7 +13,7 @@ function region(source,start,end){
   assert.ok(a>=0&&b>a,'authored withdrawal anchors');return source.slice(a,b);
 }
 const fullClear=region(authored('native-host.mjs'),' function clear(',' // Identity/age fences');
-const previewClear=region(authored('native-preview-host.mjs'),' function clear(',' function prepareForeground');
+const previewClear=region(authored('native-preview-host.mjs'),' function clear(',' function prepareForeground(');
 const initial=()=>({utcMs:1788806700016,lat:24.47,lon:39.61,heightM:0,
   generation:0,sceneIdentity:'24.47|39.61|Asia/Riyadh|wall',
   camera:{azDeg:180,altDeg:45,fovYDeg:90,rollDeg:0},weather:null,
@@ -25,13 +25,13 @@ function fixture(current,{hasPreview=true,hasTerrain=true,detailOwner='refined-s
   // Explicit cloud-port double: these cases qualify sky ownership, not weather
   // eligibility or pixels. Real cloud withdrawal has its separate source controls.
   const card={classList:{contains:x=>classes.has(x),add:x=>classes.add(x),remove:x=>classes.delete(x)},style:{removeProperty(){}}};
-  const window={SalahNativeSkyHost:{reconcileClouds(){cloudReconciliations++;}},SalahMoonDetail:{clear(){detailVisible=false;},get state(){return {skyOwner:detailOwner,visible:detailVisible};}}};
+  const window={SalahNativeSkyHost:{capture:()=>current,reconcileClouds(){cloudReconciliations++;}},SalahMoonDetail:{clear(){detailVisible=false;},get state(){return {skyOwner:detailOwner,visible:detailVisible};}}};
   const job=nativeJob(initial());
   const preview={card,window,host:window.SalahNativeSkyHost,solarPublication:new NativeSolarMaskPublication(),pendingValue:{job},value:{job},previewFrame:hasPreview?{current:()=>nativeResultCurrent(job,current)}:null,
-    status:{status:'ready'},retireFirstPaint(){},canvas:{style:{visibility:'visible'}}};
+    status:{status:'ready'},shownPreview:null,retireFirstPaint(){},canvas:{style:{visibility:'visible'}}};
   vm.createContext(preview);vm.runInContext(previewClear,preview);
   window.SalahSkyPreview={get frame(){return preview.previewFrame;},get state(){return preview.status;},clear:reason=>preview.clear(reason)};
-  const full={lease:null,transition:null,card,window,solarPublication:new NativeSolarMaskPublication(),pendingJob:{},frame:{},job:{},status:{},paintedFrame:{},paintedJob:{},previousPresentation:{},previousMoonBottom:100,
+  const full={lease:null,transition:null,card,window,solarPublication:new NativeSolarMaskPublication(),pendingJob:{},frame:{},job:{},status:{},paintedFrame:{},paintedJob:{},previousPresentation:{},previousSolarResource:null,sampledStars:null,previousMoonBottom:100,snapshot:()=>current,
     ctx:{clearRect(){}},canvas:{style:{visibility:'visible'}},publish(){}};
   vm.createContext(full);vm.runInContext(fullClear,full);
   return {classes,preview,full,get detailVisible(){return detailVisible;},get cloudReconciliations(){return cloudReconciliations;},withdraw(){

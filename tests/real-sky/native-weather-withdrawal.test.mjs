@@ -55,7 +55,7 @@ async function boundary(run,{freshnessRoom=false}={}){
 }
 function refinedHost(b){
  const linear=new Float64Array(325*530*3).fill(.02),frame={raster:{width:325,height:530,linear,skyBackgroundLinear:linear,stellarLinear:new Float64Array(linear.length),effectiveExposure:24}};
- const s={lease:null,transition:null,frame,job:nativeJob(b.host.capture(false),true),pendingJob:null,paintedFrame:null,paintedJob:null,previousPresentation:null,repaintFull:false,scintillationDriver:null,previousSolarMask:null,previousMoonBottom:0,lastCompose:0,disposed:false,
+ const s={lease:null,transition:null,frame,job:nativeJob(b.host.capture(false),true),pendingJob:null,paintedFrame:null,paintedJob:null,previousPresentation:null,repaintFull:false,scintillationDriver:null,previousSolarMask:null,previousSolarResource:null,sampledStars:null,previousMoonBottom:0,lastCompose:0,disposed:false,
   foreground:b.capture,solarPublication:new b.Publication(),snapshot:()=>b.host.capture(false),lifecycle:{current:(job,state=b.host.capture(false))=>nativeResultCurrent(job,state)},
   publish(){},performance:{now:()=>b.h.clock.now},window:b.window,
   nativeForeground,nativeCalendarRegion,nativeForegroundRows,sameNativePresentation,sameNativeCloudAlpha,encodeNativeDisplay,encodeNativeDisplayInto,

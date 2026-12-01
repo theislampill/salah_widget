@@ -99,16 +99,19 @@ export class NativeStarPreview {
   const catalogue=validateCatalogue(JSON.parse(pack.catalogueText)),renderer=Object.create(NativeStarPreview.prototype);
   const freeze=x=>{if(x&&typeof x==='object'&&!Object.isFrozen(x)){for(const v of Object.values(x))freeze(v);Object.freeze(x);}return x;};
   renderer.catalogue=freeze({...catalogue,stars:catalogue.stars.filter(s=>s.emission?.enabled!==false&&s.vmag<=4.5)});
+  renderer.fullCatalogue=freeze(catalogue);
   renderer.identity={sha256:manifest.catalogue.sha256,totalRecords:catalogue.stars.length,previewRecords:renderer.catalogue.stars.length,maximumMagnitude:4.5};
   return renderer;
  }
  constructor(pack){
   const store=new DiffuseAssetStore(pack.manifestText,DIFFUSE_MANIFEST_SHA256,pack.catalogueText);
+  this.fullCatalogue=store.catalogue;
   this.catalogue={...store.catalogue,stars:store.catalogue.stars.filter(s=>s.emission?.enabled!==false&&s.vmag<=4.5)};
   this.identity={sha256:store.manifest.catalogue.sha256,totalRecords:store.catalogue.stars.length,previewRecords:this.catalogue.stars.length,maximumMagnitude:4.5};store.dispose();
  }
- render(job,state,display=null){
-  const started=performance.now(),a=normaliseAtmosphere(job.options.atmosphere),sources=projectCatalogue(this.catalogue,job.observer,h=>projectPerspective(h,job.options.view));
+ render(job,state,display=null,visualAtmosphere=job.options.atmosphere,{full=false}={}){
+  const complete=full&&this.fullCatalogue;
+  const started=performance.now(),a=normaliseAtmosphere(visualAtmosphere),sources=projectCatalogue(complete||this.catalogue,job.observer,h=>projectPerspective(h,job.options.view));
   const moon={...state.moon,radiusDeg:state.moon.angularRadiusDeg??.25};
   const visible=s=>s.visible&&s.altDeg>=0&&(moon.altDeg+moon.radiusDeg<0||!discOccults(s,moon)),flux=new Map(),sum=[0,0,0];
   for(const s of sources)if(visible(s)){
@@ -129,7 +132,7 @@ export class NativeStarPreview {
    }
   }
   const stars=belowByteResolution?{linear:new Float64Array(325*530*3),width:325,height:530,drawn:0}:renderPreviewStars(sources,s=>flux.get(s),visible);
-  return {...stars,sources:sources.filter(s=>s.visible),diagnostics:{...this.identity,drawn:stars.drawn,belowByteResolution,summedFluxBound:sum,renderMs:performance.now()-started,utcMs:job.observer.utcMs,quality:'bright-catalogue-preview; registered diffuse and fainter catalogue pending',visibility:'shared apparent background/exposure; no solar threshold; native clouds/calendar once'}};
+  return {...stars,sources:sources.filter(s=>s.visible&&s.emission?.enabled!==false),diagnostics:{...this.identity,drawn:stars.drawn,belowByteResolution,summedFluxBound:sum,renderMs:performance.now()-started,utcMs:job.observer.utcMs,quality:complete?'registered-catalogue-direct-stars':'bright-catalogue-preview; registered diffuse and fainter catalogue pending',visibility:'shared apparent background/exposure; no solar threshold; native clouds/calendar once'}};
  }
 }
 

@@ -25,10 +25,14 @@ for(const suite of Object.keys(counts)){
 // R0028: the undecoded-surface seam follows readiness to the Moon runtime surface owner
 // (dbc0387b replaced _pbrReady with window.SalahMoonRuntime?.surface()); same mutant intent.
 const definitions=[
-  ['new-wind-before-elapsed','r0025-continuity',html=>change(change(html,'\n  advanceCloudMotion(simNow()/1000);\n','\n'),'  CS.wx=A.windUX; CS.wy=A.windUY; CS.wspd=0.06+0.6*A.windSpeedNorm;','  CS.wx=A.windUX; CS.wy=A.windUY; CS.wspd=0.06+0.6*A.windSpeedNorm;\n  advanceCloudMotion(simNow()/1000);')],
+  ['new-wind-before-elapsed','r0025-continuity',html=>change(change(html,'\n  advanceCloudMotion(simNow()/1000);\n','\n'),'  setCloudVisual(_cloudEase?(_cloudVisual??_cloudVisualTarget):_cloudVisualTarget);','  setCloudVisual(_cloudEase?(_cloudVisual??_cloudVisualTarget):_cloudVisualTarget);\n  advanceCloudMotion(simNow()/1000);')],
   ['ordinary-daily-reseed','r0025-continuity',html=>change(html,'const _cs=_cloudMotion.population;','const _cs=(_cloudFieldSeed+Math.floor(t/86400)*3.13)%617;')],
   ['frozen-visual-interval','r0025-continuity',html=>change(html,'dt=elapsed*rate;','dt=0;')],
-  ['empty-deck-skips-time','r0025-lifecycle',html=>change(html,'  if(!advanceCloudMotion(t)){ _cloudDirty=false; return; }\n  if(S.covLow+S.covMid+S.covHigh<0.02){ _cloudDirty=false; return; }','  if(S.covLow+S.covMid+S.covHigh<0.02){ _cloudDirty=false; return; }\n  if(!advanceCloudMotion(t)){ _cloudDirty=false; return; }')],
+  ['empty-deck-skips-time','r0025-lifecycle',html=>{
+    const motion='  if(!advanceCloudMotion(t)){ _cloudDirty=false; return; }';
+    const empty='  if(S.covLow+S.covMid+S.covHigh<0.02){ _cloudDirty=false; return; }   // clear sky → nothing';
+    return change(change(html,motion+'\n',''),empty,empty+'\n'+motion);
+  }],
   ['missing-periodic-wings','r0025-lifecycle',html=>change(html,'for(let copy=-1;copy<=1;copy++){','for(let copy=0;copy<=0;copy++){')],
   ['wrap-adds-positive-period','r0025-lifecycle',html=>change(html,'const _cloudWrap=(v,p)=>{ const r=v%p; return r<0?r+p:r; };','const _cloudWrap=(v,p)=>((v%p)+p)%p;')],
   ['initial-sky-defaults-visible','r0021-reveal',html=>change(html,'<div class="c sky-pending sky-initializing">','<div class="c">')],

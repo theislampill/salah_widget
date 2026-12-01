@@ -31,7 +31,7 @@ function host({foregroundMs=25,skyMs=30,timeScale=600,parseMs=0,starMs=0,detailM
  vm.createContext(s);vm.runInContext(source+'\nstartNativeSkyPreview();',s);
  return {s,classes,draws,visiblePixels,changeMask(){maskRevision++;},get visible(){return canvases[0].style.visibility==='visible'&&classes.has('real-sky-preview-ready');},async finishMask(actual=now){now=actual;pendingMasks.shift()();for(let i=0;i<4;i++)await Promise.resolve();},async rejectMask(actual=now){now=actual;pendingMasks.shift().reject(Error('controlled decode failure'));for(let i=0;i<4;i++)await Promise.resolve();},get pendingCount(){return pendingMasks.length;},get headRemovals(){return headRemovals;},get now(){return now;},get starRenders(){return starRenders;},get cancelled(){return cancelled;},get state(){return s.window.SalahSkyPreview.state;},tick(t,actual){now=actual;raf(t);},present(t,actual){now=actual;s.window.SalahSkyPreview.present(t);},withdraw(actual){
   now=actual;
-  Object.assign(s,{lease:null,transition:null,card,frame:{},job:{},status:{},paintedFrame:{},paintedJob:{},previousPresentation:{},previousMoonBottom:0,ctx:{clearRect(){}},canvas:canvas(),publish(){},solarPublication:{cancel(){}}});
+  Object.assign(s,{lease:null,transition:null,card,frame:{},job:{},status:{},paintedFrame:{},paintedJob:{},previousPresentation:{},previousSolarResource:null,sampledStars:null,previousMoonBottom:0,snapshot:()=>s.window.SalahNativeSkyHost.capture(false),ctx:{clearRect(){}},canvas:canvas(),publish(){},solarPublication:{cancel(){}}});
   vm.runInContext(refinedClear+'\nclear("accepted weather changed");',s);
  }};
 }

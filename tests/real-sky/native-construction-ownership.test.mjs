@@ -355,7 +355,7 @@ test('source-slice anchors used by sibling harnesses remain present and unique',
  assert.equal(lines.filter(line=>line.startsWith(' window.SalahRealSky=')&&line.includes('dispose(')).length,1);
  assert.equal(lines.filter(line=>line.startsWith(' function animate(')).length,1);
  assert.equal(lines.filter(line=>line.startsWith(' function release(')).length,1);
- for(const anchor of [' function clear(',' function prepareForeground'])assert.equal(preview.split(anchor).length,2,anchor);
+ for(const anchor of [' function clear(',' function prepareForeground('])assert.equal(preview.split(anchor).length,2,anchor);
 });
 
 // Visual-identity guard (the look is finished): a scripted NORMAL-operation

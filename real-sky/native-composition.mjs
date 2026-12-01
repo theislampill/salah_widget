@@ -56,14 +56,14 @@ export function nativeSolarTransmission(cloudRGBA){
  * resource readiness grants no job/currentness authority. Cancellation fences
  * callbacks; disposal also releases the decoded resource cache.
  */
-const nativeClearSolarMask=Object.freeze({mask:'linear-gradient(#fff,#fff)',image:null});
+export const nativeClearSolarMask=Object.freeze({mask:'linear-gradient(#fff,#fff)',image:null});
 export class NativeSolarMaskPublication{
  constructor(imageFactory=()=>new Image()){this.imageFactory=imageFactory;this.revision=0;this.pending=null;this.pendingContext=null;this.displayed=null;this.decoded=null;this.disposed=false;}
  finish(candidate,revision,commit,onError,context){
   if(this.disposed||revision!==this.revision)return;
   this.pending=null;this.pendingContext=null;
   this.decoded=candidate;
-  try{if(commit(candidate.mask,context)!==false&&revision===this.revision)this.displayed=candidate;}
+  try{if(commit(candidate.mask,context,candidate)!==false&&revision===this.revision)this.displayed=candidate;}
   catch(error){onError(error,context);}
  }
  publish(mask,commit,onError,context){
@@ -151,14 +151,16 @@ export class NativeForegroundCapture{
   const mask=nativeSolarTransmission(cloudRGBA);this.sx.clearRect(0,0,325,530);this.sx.fillStyle='#fff';this.sx.fillRect(0,rows,325,530-rows);this.sx.putImageData(new ImageData(mask,325,rows),0,0);
   return 'url("'+this.solar.toDataURL()+'")';
  }
- capture(rows=530){
+ capture(rows=530,{resume=false}={}){
   if(!Number.isInteger(rows)||rows<1||rows>530)throw new RangeError('Native capture rows');
-  const cloudAuthority=window.SalahNativeSkyHost.reconcileClouds();
+  // The restoring task may compose current Moon geometry over a display-only
+  // pair. Only the ordinary native frame may reconcile weather in that task.
+  const cloudAuthority=resume?null:window.SalahNativeSkyHost.reconcileClouds();
   for(const c of [this.cloud,this.moon])if(c.height!==rows)c.height=rows;
   const cloud=document.querySelector('.cloudcanvas'),photo=document.querySelector('.mphoto'),group=document.querySelector('.moon'),features=document.querySelector('.mfeatures'),card=document.querySelector('.c');
   const rect=this.canvas.getBoundingClientRect();if(!(rect.width>0&&rect.height>0))throw new Error('Native canvas has no drawable bounds');
   const cx=this.cx,mx=this.mx;cx.resetTransform();cx.clearRect(0,0,325,530);cx.globalCompositeOperation='source-over';cx.globalAlpha=1;
-  if(cloud){const filter=getComputedStyle(cloud).filter;const blur=/^blur\(([\d.]+)px\)$/.exec(filter);if(filter!=='none'&&!blur)throw new Error('Unsupported native cloud filter');cx.filter=blur?'blur('+(Number(blur[1])*325/rect.width)+'px)':'none';cx.drawImage(cloud,0,0,325,530);cx.filter='none';
+  if(cloud&&!resume){const filter=getComputedStyle(cloud).filter;const blur=/^blur\(([\d.]+)px\)$/.exec(filter);if(filter!=='none'&&!blur)throw new Error('Unsupported native cloud filter');cx.filter=blur?'blur('+(Number(blur[1])*325/rect.width)+'px)':'none';cx.drawImage(cloud,0,0,325,530);cx.filter='none';
    // Native mask-image is explicitly bound by the source-preservation test. Mask after filtering.
    const grad=cx.createLinearGradient(0,0,0,530);grad.addColorStop(0,'rgba(0,0,0,0)');grad.addColorStop(.03,'#000');grad.addColorStop(.24,'#000');grad.addColorStop(.34,'rgba(0,0,0,0)');grad.addColorStop(1,'rgba(0,0,0,0)');cx.globalCompositeOperation='destination-in';cx.fillStyle=grad;cx.fillRect(0,0,325,530);cx.globalCompositeOperation='source-over';
   }
@@ -177,7 +179,7 @@ export class NativeForegroundCapture{
   }
   const cloudRGBA=cx.getImageData(0,0,325,rows).data;let sum=0,max=0;
   for(let i=3;i<cloudRGBA.length;i+=4){sum+=cloudRGBA[i];max=Math.max(max,cloudRGBA[i]);}
-  return {cloudRGBA,moonRGBA:mx.getImageData(0,0,325,rows).data,cloudAuthority,native:{cloudAuthority,maxCloudAlpha:max/255,meanCloudAlpha:sum/(255*325*530),moonSurface:detail?'device-resolution-owned':ready?'native-300px-backing-canvas':'unavailable',moonAlpha,cloudBuffer:cloud?{width:cloud.width,height:cloud.height}:null,maskStops:[0,.03,.24,.34,1],cloudSource:getComputedStyle(cloud).visibility}};
+  return {cloudRGBA,moonRGBA:mx.getImageData(0,0,325,rows).data,cloudAuthority,native:{cloudAuthority,maxCloudAlpha:max/255,meanCloudAlpha:sum/(255*325*530),moonSurface:detail?'device-resolution-owned':ready?'native-300px-backing-canvas':'unavailable',moonAlpha,cloudBuffer:cloud?{width:cloud.width,height:cloud.height}:null,maskStops:[0,.03,.24,.34,1],cloudSource:resume?'resume display pair':getComputedStyle(cloud).visibility}};
  }
 }
 

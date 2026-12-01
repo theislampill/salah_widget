@@ -2,7 +2,8 @@
 // R003A (issue 124) CI-06, owner gate G1 = retain: cloudState.wy (cos of the wind "from" direction, a horizontal
 // north–south component, not vertical wind) is written by applyCloudState and read by nothing. R3A-02.1 census over
 // tracked consumer-class files (retention form); inertness negative control; R3A-02.3 drift trajectories byte-identical
-// to main 516d8cc8. Patterns are assembled at run time so this file never matches itself (it is also excluded).
+// to main 516d8cc8 outside the R002F-A2 displayed-deck hold. Patterns are assembled at run time so this file
+// never matches itself (it is also excluded).
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),
  crypto=require('node:crypto'),{execFileSync}=require('node:child_process');
 const root=path.resolve(__dirname,'..'),self=path.relative(root,__filename).split(path.sep).join('/');
@@ -11,10 +12,10 @@ const FIELD=new RegExp('\\.'+F+'\\b|\\b'+F+':|'+U,'g');
 const COPY=new RegExp('\\{\\.\\.\\.cloud'+'State\\}|run\\(\'cloud'+'State\'\\)|copy\\(cloud'+'State\\)|stringify\\(cloud'+'State','g');
 const CONSUMER=/^(src\/native\/[^/]+\.(html|js)|index\.html|offline\.html|real-sky\/[^/]+\.(mjs|js)|moon\/src\/.+|tools\/.+|tests\/.+)$/;
 const EXCLUDED=p=>p===self||p.startsWith('v1/')||p.startsWith('vendor/')||p.startsWith('real-sky/core/src/');
-// Expected consumer-class findings (retention): the authored producer and its two generated copies; the r0025 mutation
-// anchor (assignment text); the pinned R000B fixture, which records the value but no oracle reads it; three
+// Expected consumer-class findings (retention): the authored producer and its two generated copies; the
+// pinned R000B fixture, which records the value but no oracle reads it; three
 // value-agnostic whole-object copies.
-const EXPECTED_FIELD=['index.html','offline.html','src/native/index.html','tests/r0025-mutations.cjs','tests/rlgwo/r000b-no-timetable-fixture.html'];
+const EXPECTED_FIELD=['index.html','offline.html','src/native/index.html','tests/rlgwo/r000b-no-timetable-fixture.html'];
 const PRODUCER_SNIPPETS=[F+':0.2',U+': Math.cos(','CS.'+F+'=A.'+U];
 const EXPECTED_COPY=['tests/r0025-context.cjs','tests/real-sky/native-weather-withdrawal.test.mjs','tests/weather-native/native-controls.js'];
 function census(files){
@@ -50,8 +51,16 @@ test('R3A-02.1 negative control: changing the retained field moves no cloud; cha
   return h.run('JSON.stringify(_cloudMotion.phase)');};
  const base=await advance(0.7,-1);assert.equal(await advance(0.7,1),base);assert.notEqual(await advance(-0.7,-1),base);
 });
-test('R3A-02.3 drift trajectories are byte-identical to main 516d8cc8 (100 cases x 60 steps)',()=>{
+test('R3A-02.3 pins every drift trajectory, including R002F-A2 held-deck cases (100 cases x 60 steps)',()=>{
  const out=execFileSync(process.execPath,[path.join(root,'tools/qa/r003a_drift_matrix.cjs')],{cwd:root,encoding:'utf8',maxBuffer:1<<26});
- assert.equal(JSON.parse(out).cases,100);
- assert.equal(crypto.createHash('sha256').update(out).digest('hex'),'a6602501cca37a05ddef40a9b0477c9d307521bd0b62df7906dee044e2cf8e6d');
+ const {cases,trajectories}=JSON.parse(out),sha=rows=>crypto.createHash('sha256').update(JSON.stringify(rows)).digest('hex');
+ assert.equal(cases,100);
+ const held=t=>!t.case.record&&!t.case.reduced;
+ // The fixture removes the record after establishing a deck. A2 intentionally
+ // retains the presented velocity in these two cases. Main's complete matrix
+ // still hashes to a6602501cca37a05ddef40a9b0477c9d307521bd0b62df7906dee044e2cf8e6d.
+ const steady=trajectories.filter(t=>!held(t)),hold=trajectories.filter(held);
+ assert.equal(steady.length,98);assert.equal(hold.length,2);
+ assert.equal(sha(steady),'0168fc1db935120fc0fd9aa5828ba44bdcaf527d8e4fed340794aebf3f0647fd','byte-identical to main 516d8cc8');
+ assert.equal(sha(hold),'f56c97f134847b107ecae8519d50d6ae28d203a7155037b110dcfee57fc1511f','preserve the displayed deck advection through the expiry hold');
 });

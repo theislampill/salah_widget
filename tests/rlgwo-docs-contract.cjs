@@ -305,14 +305,14 @@ function mentions(name, tokens) {
       // R0035 candidate rebind (issue 102): 006f87fa... -> f2c38ac2... (qaState/debugMotion star rows read the real-sky producer).
       // R002F-A2 S1 rebind (issue 96): rebuilt delegated body.
       // R002F-A2 candidate rebind (issue 96): rebuilt delegated body (display lease, eased deck).
-      assert.equal(digest(body),"16dd0d2c70f7d39547f9b56de707a7bbee3391a82c0aad881267d6c98c084ab3",'delegated native script changed');
+      assert.equal(digest(body),"7191263104b7347da893f536ef178f18a8d5aa90a069abb82455633fd90998b6",'delegated native script changed');
       // R0034 re-bind (issue 101): entry 3a93bfc9... -> dbc77c67...; R0034 changes only bundled real-sky modules
       // (first-paint script and native-sky bundle), not the native body (ae528330 unchanged) or the pinned block.
       // R0041 candidate re-bind (issue 143): entry c2c827c7... -> 73964824... -> 1cf18db5... -> 0b5e7038... -> 429c2f83... -> 4965456b... -> 8bcf3ecb... -> 675b182c... -> 88411488... (candidate; preview-clear route) (generated from the R0041 authored sources above).
       // R0035 candidate rebind (issue 102): generated entry 4c10d3c0... -> 2d867bc8... (bundles native-scintillation.mjs) -> fa83162b... (corrections: host driver) -> e4a43a8e... (failure bound) -> 2d7f3d62... (amplitude 2026-11-30).
       // R002F-A2 S1 rebind (issue 96): rebuilt delegated source.
       // R002F-A2 candidate rebind (issue 96): rebuilt delegated source.
-      assert.equal(digest(source),"4781f17bb3f8d2c333651a3567ee14d6f87e764572c6471824db1756eaa24b1b",'delegated current generated entry changed');
+      assert.equal(digest(source),"1b52714cfa6c879474e605be87ce180d98d44ea7a58a9182040a207a1a44a94b",'delegated current generated entry changed');
       clampLine = clamps[0];
       eligibility = helper + '\n' + wrapper + '\n' + calls[0];
     } else if (source.includes('function lunarPresentation(')) {
