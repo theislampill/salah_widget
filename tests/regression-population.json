@@ -80,7 +80,14 @@
   "tests/weather-retry-clock-mutations.test.cjs",
   "tests/weather-retry-clock-state.test.cjs",
   "tests/weather-withdrawal-authority.test.cjs",
-  "tests/weather-withdrawal-mutations.test.cjs"
+  "tests/weather-withdrawal-mutations.test.cjs",
+  "tests/r003b-campaign-common.test.cjs",
+  "tests/r003b-s1-acquisition.test.cjs",
+  "tests/r003b-s1-campaign.test.cjs",
+  "tests/r003b-s1-custody.test.cjs",
+  "tests/r003b-s1-geometry.test.cjs",
+  "tests/r003b-s1-instruments.test.cjs",
+  "tests/r003b-s2-registration.test.cjs"
  ],
  "commands": [
   {
@@ -1703,6 +1710,30 @@
   {
    "path": "tests/r0033-fake-playwright.cjs",
    "reason": "imported fake of the Playwright surface used by the R0033 isolation module and recipes (records call order, replays synthetic requests through the installed routes); harness of tests/r0033-isolation-wiring.test.cjs, not an instrument"
+  },
+  {
+   "path": "tests/r003b-campaign-fixture.cjs",
+   "reason": "Imported R003B campaign/measurement helper; browser-free behavioral controls are in nativeTestGlob. Not a standalone regression command."
+  },
+  {
+   "path": "tools/qa/r003b_campaign_common.cjs",
+   "reason": "Imported R003B campaign/measurement helper; browser-free behavioral controls are in nativeTestGlob. Not a standalone regression command."
+  },
+  {
+   "path": "tools/qa/r003b_s1_analysis.cjs",
+   "reason": "Imported R003B campaign/measurement helper; browser-free behavioral controls are in nativeTestGlob. Not a standalone regression command."
+  },
+  {
+   "path": "tools/qa/r003b_s1_capture.cjs",
+   "reason": "Imported R003B campaign/measurement helper; browser-free behavioral controls are in nativeTestGlob. Not a standalone regression command."
+  },
+  {
+   "path": "tools/qa/r003b_s1_compare.cjs",
+   "reason": "Imported R003B campaign/measurement helper; browser-free behavioral controls are in nativeTestGlob. Not a standalone regression command."
+  },
+  {
+   "path": "tools/qa/r003b_s2_registration.cjs",
+   "reason": "Imported R003B campaign/measurement helper; browser-free behavioral controls are in nativeTestGlob. Not a standalone regression command."
   }
  ],
  "exclusions": [
@@ -2278,6 +2309,48 @@
      "<playwright package>"
     ],
     "protocol": "one JSON line on stdout and <out>/result.json with the isolation verdict, card and Moon-slot PNGs, <out>/<cell>-<engine>-requests.json; exit 0 complete, 1 error, 2 INCOMPLETE, 3 isolation escape, 4 FAIL (docs/state-contracts/R0033.md section 15.5)"
+   }
+  },
+  {
+   "path": "tools/qa/r003b_s1_campaign.cjs",
+   "reason": "Native R003B evidence campaign; requires installed Playwright Chromium, Firefox and WebKit and exact immutable subjects. Not executed by the offline regression runner.",
+   "owner": "R003B",
+   "recipe": {
+    "argv": [
+     "node",
+     "tools/qa/r003b_s1_campaign.cjs",
+     "--baseline",
+     "<exact base commit>",
+     "--candidate",
+     "<exact candidate commit>",
+     "--out",
+     "<fresh directory>",
+     "--playwright",
+     "<approved package>",
+     "--diagnose"
+    ],
+    "protocol": "report.json maps every required row/cell: exit 0 only every row PASS; 1 retained FAIL; 2 incomplete/INCONCLUSIVE/OWNER. --list is browser-free inventory, --resume and --cell retain missing/earlier failures. See R003B-windows-campaign-runbook.md."
+   }
+  },
+  {
+   "path": "tools/qa/r003b_combined_campaign.cjs",
+   "reason": "Native R003B evidence campaign; requires installed Playwright Chromium, Firefox and WebKit and exact immutable subjects. Not executed by the offline regression runner.",
+   "owner": "R003B",
+   "recipe": {
+    "argv": [
+     "node",
+     "tools/qa/r003b_combined_campaign.cjs",
+     "--baseline",
+     "<exact base commit>",
+     "--candidate",
+     "<exact candidate commit>",
+     "--out",
+     "<fresh directory>",
+     "--playwright",
+     "<approved package>",
+     "--diagnose"
+    ],
+    "protocol": "report.json maps every required row/cell: exit 0 only every row PASS; 1 retained FAIL; 2 incomplete/INCONCLUSIVE/OWNER. --list is browser-free inventory, --resume and --cell retain missing/earlier failures. See R003B-windows-campaign-runbook.md."
    }
   }
  ]

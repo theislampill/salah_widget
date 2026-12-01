@@ -1,0 +1,150 @@
+'use strict';
+// R003B S2 test instruments. Pure arithmetic is a source model, never native evidence.
+const OPTICS=['sunhalo','sundogs','sunpillar','godray'];
+const BASELINE='7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3';
+const round1=n=>Number(n.toFixed(1));
+function finite(n,label){if(!Number.isFinite(n))throw new TypeError(label+' must be finite');return n;}
+function cubicProgress(time,duration,easing='ease'){
+ finite(time,'time');finite(duration,'duration');
+ if(duration<=0)return 1;
+ const x=Math.max(0,Math.min(1,time/duration));if(easing==='linear')return x;
+ const points={ease:[.25,.1,.25,1],'ease-in-out':[.42,0,.58,1]}[easing];
+ if(!points)throw new Error('unsupported model easing: '+easing);
+ const curve=(t,a,b)=>3*(1-t)**2*t*a+3*(1-t)*t*t*b+t*t*t;
+ let lo=0,hi=1;for(let n=0;n<55;n++){const mid=(lo+hi)/2;if(curve(mid,points[0],points[2])<x)lo=mid;else hi=mid;}
+ return curve((lo+hi)/2,points[1],points[3]);
+}
+function timingOnly({jump,time,reduced=false}){
+ finite(jump,'jump');return jump*((reduced?1:cubicProgress(time,1100,'linear'))-cubicProgress(time,2400,'ease'));
+}
+function exactTargets({x=20,y,paddingWidth=323,paddingHeight=528,representation='percentage'}){
+ [x,y,paddingWidth,paddingHeight].forEach((n,i)=>finite(n,'target '+i));
+ const body={x:round1(x),y:round1(y)};
+ const optics=representation==='px'?{...body}:representation==='percentage'?{x:round1(x/325*100)/100*paddingWidth,y:round1(y/530*100)/100*paddingHeight}:null;
+ if(!optics)throw new Error('unknown anchor representation');
+ return {body,optics,static:{x:optics.x-body.x,y:optics.y-body.y}};
+}
+function exactModel({start,end,time,reduced=false,representation='percentage',anchorDuration=representation==='px'?2400:1100,anchorEasing=representation==='px'?'ease':'linear',bodyDuration=2400,bodyEasing='ease',snap=false}){
+ const a=exactTargets({...start,representation}),b=exactTargets({...end,representation});
+ const bp=snap?1:cubicProgress(time,bodyDuration,bodyEasing),op=snap||reduced&&representation==='percentage'?1:cubicProgress(time,anchorDuration,anchorEasing);
+ const body={},optics={},error={};for(const axis of ['x','y']){body[axis]=a.body[axis]+bp*(b.body[axis]-a.body[axis]);optics[axis]=a.optics[axis]+op*(b.optics[axis]-a.optics[axis]);error[axis]=optics[axis]-body[axis];}
+ return {body,optics,error,norm:Math.hypot(error.x,error.y),timingOnly:timingOnly({jump:b.body.y-a.body.y,time,reduced}),start:a,end:b};
+}
+function cssRules(html){
+ const css=html.slice(html.indexOf('<style>')+7,html.indexOf('</style>')).replace(/\/\*[\s\S]*?\*\//g,'');
+ const rules=[];
+ function parse(text,media=null){let i=0;while(i<text.length){const b=text.indexOf('{',i);if(b<0)break;let depth=1,end=b+1;while(end<text.length&&depth){if(text[end]==='{')depth++;if(text[end]==='}')depth--;end++;}if(depth)throw new Error('unterminated authored CSS');const selector=text.slice(i,b).trim(),body=text.slice(b+1,end-1);if(selector.startsWith('@media'))parse(body,selector);else if(!selector.startsWith('@'))rules.push({selector,body,media});i=end;}}
+ parse(css);return rules;
+}
+function transitionDefinition(html,{reduced=false,snap=false}={}){
+ let card='',body='',corner='',snapCard=false,snapBody=false;
+ for(const r of cssRules(html)){
+  if(r.media?.includes('no-preference')&&reduced||r.media?.includes(':reduce')&&!reduced)continue;
+  const match=r.body.match(/(?:^|;)\s*transition\s*:\s*([^;]+)/);if(!match)continue;
+  if(r.selector==='.c')card=match[1];
+  if(r.selector==='.atmo .sunbody')body=match[1];
+  if(r.selector==='.atmo .suncorner')corner=match[1];
+  if(snap&&r.selector.includes('.c.'+snap)){
+   if(r.selector.split(',').some(s=>s.trim()==='.c.'+snap))snapCard=match[1].startsWith('none')&&match[1].includes('!important');
+   if(r.selector.includes('.atmo *')||r.selector.includes('.c.'+snap+' *'))snapBody=match[1].startsWith('none')&&match[1].includes('!important');
+  }
+ }
+ if(snapCard)card='none';if(snapBody)body=corner='none';
+ function item(value,key){if(value.startsWith('none'))return {duration:0,easing:'linear'};const x=value.split(',').map(s=>s.trim()).find(s=>s.startsWith(key+' '));if(!x)return {duration:0,easing:'linear'};const m=x.match(/\s(\d*\.?\d+)(ms|s)\s+(ease-in-out|linear|ease)(?:\s|$)/);if(!m)throw new Error('unmodelled transition '+x);return {duration:+m[1]*(m[2]==='s'?1000:1),easing:m[3]};}
+ return {body:item(body,'transform'),corner:item(corner,'transform'),x:item(card,'--sunvx'),y:item(card,'--sunvy')};
+}
+function sourceModel(html,options){
+ const defs=transitionDefinition(html,options),p=options.representation??anchorRepresentation(html);
+ return exactModel({...options,representation:p,bodyDuration:defs.body.duration,bodyEasing:defs.body.easing,anchorDuration:defs.y.duration,anchorEasing:defs.y.easing,snap:!!options.snap});
+}
+function anchorRepresentation(html){
+ // Execute the actual authored writer. Source spelling is not evidence of its output units.
+ const vm=require('node:vm'),begin=html.indexOf('function paintSolarPresentation('),end=html.indexOf('\nfunction nativeLunarPresentation(',begin);
+ if(begin<0||end<=begin)throw new Error('solar writer boundary unavailable');
+ const values={},style={setProperty:(k,v)=>{values[k]=String(v);},removeProperty:k=>{delete values[k];}},box={getBoundingClientRect:()=>({top:0,width:323,height:528})},line={getBoundingClientRect:()=>({top:120,width:295,height:0})};
+ const context={clamp:x=>Math.max(0,Math.min(1,x)),simNow:()=>0,$:s=>s==='.atmo'?box:s==='.arc .horizon'?line:null,c:{style},A:{solarElevationDeg:0,sunCoreRGB:'rgb(255,240,220)',sunMidRGB:'rgb(240,220,180)',sunCloudT:1,heat:0}};
+ vm.runInNewContext(html.slice(begin,end)+'\npaintSolarPresentation(c,A,false);',context,{timeout:1000});
+ if(values['--sunvx']===values['--sunx2']&&values['--sunvy']===values['--sunlift']&&/px$/.test(values['--sunvx'])&&/px$/.test(values['--sunvy']))return 'px';
+ if(/%$/.test(values['--sunvx'])&&/%$/.test(values['--sunvy']))return 'percentage';
+ throw new Error('solar anchor output does not match either declared positional model');
+}
+function traceProblems(trace){
+ const errors=[];
+ if(!trace||trace.schema!=='r003b-s2-trace/1')return ['missing trace schema'];
+ if(trace.clock!=='native-performance-and-rAF')errors.push('frame timing clock is not native performance/rAF');
+ if(!Array.isArray(trace.frames)||trace.frames.length<3)return [...errors,'missing native frames'];
+ let last=-Infinity,displayed=0;
+ for(const f of trace.frames){
+  if(!Number.isFinite(f.t)||f.t<=last)errors.push('nonmonotonic or missing frame time');last=f.t;
+  if(!f.body||!Number.isFinite(f.body.x)||!Number.isFinite(f.body.y))errors.push('unreadable body');
+  for(const key of OPTICS){const o=f.optics?.[key];if(!o||!Number.isFinite(o.x)||!Number.isFinite(o.y)||!Number.isFinite(o.opacity))errors.push('missing optic '+key);else if(o.displayed)displayed++;}
+ }
+ if(!displayed)errors.push('no displayed optic');
+ if(!trace.completed)errors.push('incomplete capture');
+ return [...new Set(errors)];
+}
+function assessRegistration(trace,{dynamic=.5,settled=.25}={}){
+ const errors=traceProblems(trace);if(errors.length)return {verdict:'NOT RUN',reason:errors.join('; ')};
+ let max=0,settledMax=0,settledFrames=0;
+ for(const f of trace.frames)for(const o of Object.values(f.optics)){if(!o.displayed)continue;const d=Math.hypot(o.x-f.body.x,o.y-f.body.y);max=Math.max(max,d);if(f.settled){settledMax=Math.max(settledMax,d);settledFrames++;}}
+ if(!settledFrames)return {verdict:'NOT RUN',reason:'missing settled native observation'};
+ const cadence=captureCadence(trace.frames),within=max<=dynamic&&settledMax<=settled;
+ return {verdict:!within?'FAIL':cadence.verdict==='PASS'?'PASS':'INCONCLUSIVE',reason:!within?'absolute two-axis bound exceeded; no control/static subtraction':cadence.verdict==='PASS'?'absolute two-axis centres; no control/static subtraction':'sample gap leaves rendered-frame coverage unproved',max,settledMax,cadence,limits:{dynamic,settled}};
+}
+function quantile(a,p){if(!a.length)return null;const s=a.slice().sort((x,y)=>x-y);return s[Math.min(s.length-1,Math.floor(p*s.length))];}
+function captureCadence(frames,{minFps=30,maxGapMs=1000/30+1}={}){
+ if(!Array.isArray(frames)||frames.length<3)return {verdict:'NOT RUN',reason:'missing timestamped capture frames'};
+ const times=frames.map(x=>typeof x==='number'?x:x.t),gaps=times.slice(1).map((x,i)=>x-times[i]);
+ if(gaps.some(x=>!Number.isFinite(x)||x<=0))return {verdict:'FAIL',reason:'duplicate, nonmonotonic or missing capture timestamps'};
+ const fps=1000*(times.length-1)/(times.at(-1)-times[0]),maxGap=Math.max(...gaps);
+ return {verdict:fps>=minFps&&maxGap<=maxGapMs?'PASS':'INCONCLUSIVE',fps,maxGapMs:maxGap,p95GapMs:quantile(gaps,.95),frames:times.length,reason:'actual frame timestamps; encoder nominal FPS is not acquisition evidence'};
+}
+function compareBodyTraces(baseline,candidate,{limit=.25}={}){
+ const errors=[...traceProblems(baseline),...traceProblems(candidate)];if(errors.length)return {verdict:'NOT RUN',reason:errors.join('; ')};
+ let maximum=0,count=0,gap=false;const b=baseline.frames;
+ for(const c of candidate.frames){const t=c.elapsedMs;const i=b.findIndex(f=>f.elapsedMs>=t);if(i<1)continue;const l=b[i-1],r=b[i],u=(t-l.elapsedMs)/(r.elapsedMs-l.elapsedMs);if(r.elapsedMs-l.elapsedMs>100)gap=true;maximum=Math.max(maximum,Math.hypot(c.body.x-(l.body.x+(r.body.x-l.body.x)*u),c.body.y-(l.body.y+(r.body.y-l.body.y)*u)));count++;}
+ if(count<3)return {verdict:'NOT RUN',reason:'no common elapsed-time range'};
+ return {verdict:maximum>limit?'FAIL':gap?'INCONCLUSIVE':'PASS',maxDifference:maximum,limit,comparedFrames:count,reason:gap?'body interpolation gap >100ms; any already observed violation remains FAIL':'aligned native event elapsed times; linear interpolation between real baseline samples'};
+}
+// This function is deliberately serialisable for frame.evaluate. It is test-only.
+function readCentresInPage(){
+ const card=document.querySelector('.c'),body=document.querySelector('.sunbody');if(!card||!body)throw new Error('missing body/card');
+ const rect=e=>{const r=e.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2,width:r.width,height:r.height};};
+ const optics={};for(const key of ['sunhalo','sundogs','sunpillar','godray']){const e=document.querySelector('.'+key);if(!e)throw new Error('missing optic '+key);let effective=1,visible=true;for(let n=e;n&&n.nodeType===1;n=n.parentElement){const s=getComputedStyle(n);effective*=Number(s.opacity);if(s.display==='none'||s.visibility==='hidden'||s.visibility==='collapse')visible=false;}const s=getComputedStyle(e);optics[key]={...rect(e),opacity:Number(s.opacity),effectiveOpacity:effective,display:s.display,visibility:s.visibility,displayed:visible&&effective>0};}
+ const style=getComputedStyle(card),targets={};for(const k of ['--sunx2','--sunlift','--sunvx','--sunvy','--sunhalo','--sundogs','--sunpillar','--ray'])targets[k]=card.style.getPropertyValue(k);
+ const frame=window.realSkyFrame?.(),registration=frame?.raster?.displayPresentation?.solarRegistration;let aureole=null;
+ if(frame&&registration){window.__r003bFrameIds??=new WeakMap();window.__r003bNextFrameId??=1;if(!window.__r003bFrameIds.has(frame))window.__r003bFrameIds.set(frame,window.__r003bNextFrameId++);const altitude=frame.raster.physicalState?.sun?.altDeg,u=Math.min(1,Math.max(0,(altitude-10)/10));aureole={frameId:window.__r003bFrameIds.get(frame),utcMs:frame.utcMs,active:registration.active,altitude,blend:u*u*(3-2*u)*(registration.presence??0),anchor:registration.display};}
+ return {t:performance.now(),body:rect(body),corner:rect(document.querySelector('.suncorner')),optics,targets,classes:card.className,reduced:matchMedia('(prefers-reduced-motion:reduce)').matches,motionfull:card.classList.contains('motionfull'),card:rect(card),computed:{sunvx:style.getPropertyValue('--sunvx'),sunvy:style.getPropertyValue('--sunvy')},aureole,hidden:['.atmo>.sun','.sunhaze','.anticrep'].map(sel=>({selector:sel,display:getComputedStyle(document.querySelector(sel)).display}))};
+}
+async function collectGateC(subject,{mutant=null}={}){
+ if(mutant){if(mutant!=='centre-screen')throw new Error('unknown Gate C mutant');await subject.frame.evaluate(()=>{const c=document.querySelector('.c');c.classList.add('fast');c.style.setProperty('--sunvx','161.5px');c.style.setProperty('--sunvy','264px');void c.offsetWidth;});}
+ const result=await subject.frame.evaluate(readCentresInPage);return {...result,identity:subject.identity,mutant};
+}
+function assessGateC({baseline,control,candidate,mutant}){
+ if(!baseline||!control||!candidate||!mutant)return {verdict:'NOT RUN',reason:'requires baseline, repeated baseline, candidate and centre-screen control'};
+ let max=0,opacityDifference=0,controlOpacityDifference=0,mutantMax=0,visible=0;
+ for(const key of OPTICS){const b=baseline.optics?.[key],k=control.optics?.[key],c=candidate.optics?.[key],m=mutant.optics?.[key];if(!b||!k||!c||!m)return {verdict:'NOT RUN',reason:'missing Gate C optic '+key};if(c.displayed){visible++;max=Math.max(max,Math.hypot(c.x-candidate.body.x,c.y-candidate.body.y));mutantMax=Math.max(mutantMax,Math.hypot(m.x-mutant.body.x,m.y-mutant.body.y));}opacityDifference=Math.max(opacityDifference,Math.abs(c.opacity-b.opacity));controlOpacityDifference=Math.max(controlOpacityDifference,Math.abs(k.opacity-b.opacity));}
+ if(!visible)return {verdict:'INCONCLUSIVE',reason:'fixture produced no displayed optic'};
+ const hiddenOkay=candidate.hidden.every((h,i)=>h.display==='none'&&h.display===baseline.hidden[i]?.display);
+ return {verdict:max<=.25&&opacityDifference<=controlOpacityDifference+1e-6&&mutantMax>.5&&hiddenOkay?'PASS':'FAIL',reason:'absolute settled alignment, equal physical gates, hidden-layer preservation and rejected centre-screen control',metrics:{max,opacityDifference,controlOpacityDifference,mutantMax,hiddenOkay,visible}};
+}
+function assessSnap(trace,{candidate=false}={}){
+ const problems=traceProblems(trace);if(problems.length)return {verdict:'NOT RUN',reason:problems.join('; ')};
+ let maximumBody=0,maximumAnchor=0,maximumRaw=0;
+ for(const f of trace.frames){
+  const b={x:parseFloat(f.targets['--sunx2']),y:parseFloat(f.targets['--sunlift'])};
+  const pct=f.targets['--sunvy'].trim().endsWith('%'),o={x:parseFloat(f.targets['--sunvx'])*(pct?(f.card.width-2)/100:1),y:parseFloat(f.targets['--sunvy'])*(pct?(f.card.height-2)/100:1)};
+  // Parent element positions share the card's padding origin, one border pixel in.
+  const origin={x:f.card.x-f.card.width/2+1,y:f.card.y-f.card.height/2+1};
+  maximumBody=Math.max(maximumBody,Math.hypot(f.body.x-origin.x-b.x,f.body.y-origin.y-b.y));
+  for(const optic of Object.values(f.optics)){if(!optic.displayed)continue;maximumAnchor=Math.max(maximumAnchor,Math.hypot(optic.x-origin.x-o.x,optic.y-origin.y-o.y));maximumRaw=Math.max(maximumRaw,Math.hypot(optic.x-f.body.x,optic.y-f.body.y));}
+ }
+ return {verdict:maximumBody<=.25&&maximumAnchor<=.25&&(!candidate||maximumRaw<=.25)?'PASS':'FAIL',reason:'snap timing relative to each exact target; baseline static percentage displacement retained, candidate absolute bound unchanged',maximumBody,maximumAnchor,maximumRaw};
+}
+function attributeStaticOptics({baseline,control,candidate,reverted,regions={}}){
+ const images=[baseline,control,candidate,reverted];if(images.some(x=>!x||!x.data||x.width!==baseline?.width||x.height!==baseline?.height||x.data.length!==baseline?.data.length))return {verdict:'NOT RUN',reason:'four equal-shape decoded captures required'};
+ const names=Object.keys(regions),counts=Object.fromEntries(names.map(n=>[n,{changed:0,attributed:0,unattributed:0}]));let changed=0,attributed=0,unattributed=0;const excess=[];
+ for(let p=0;p<baseline.width*baseline.height;p++){let delta=0,envelope=0,residual=0;for(let c=0;c<4;c++){const i=p*4+c;delta=Math.max(delta,Math.abs(candidate.data[i]-baseline.data[i]));envelope=Math.max(envelope,Math.abs(control.data[i]-baseline.data[i]));residual=Math.max(residual,Math.abs(reverted.data[i]-baseline.data[i]));}if(delta<=envelope)continue;changed++;const explained=residual<=envelope;if(explained)attributed++;else unattributed++;const owned=names.filter(n=>regions[n][p]);for(const n of owned){counts[n].changed++;counts[n][explained?'attributed':'unattributed']++;}excess.push({x:p%baseline.width,y:Math.floor(p/baseline.width),delta,controlEnvelope:envelope,revertedResidual:residual,attribution:explained?'only anchor representation restored in candidate':'UNATTRIBUTED',regions:owned});}
+ return {verdict:unattributed?'FAIL':'PASS',reason:'per-pixel same-tree envelope and actual anchor-reverted composite, no universal0.7px allowance',changed,attributed,unattributed,regions:counts,excess};
+}
+module.exports={BASELINE,OPTICS,round1,cubicProgress,timingOnly,exactTargets,exactModel,cssRules,transitionDefinition,anchorRepresentation,sourceModel,traceProblems,assessRegistration,assessSnap,attributeStaticOptics,captureCadence,compareBodyTraces,quantile,readCentresInPage,collectGateC,assessGateC};
