@@ -252,6 +252,61 @@ class LedgerTests(unittest.TestCase):
                 else:
                     self.assertEqual(result["verdict"], "PASS_WITH_DECLARED_FAILURES (1)")
 
+    def test_post_tap_assertion_lines_must_be_reconciled(self):
+        self.write_ledger(entry())
+        fixture = self.root / "tests/alpha.cjs"
+        fixture.write_text("require('node:test')('beta', () => { throw new Error('Expected values'); });\n",
+                           encoding="utf-8")
+        child = RUN_CHILD(["node", "--test-reporter=tap", str(fixture)],
+                          capture_output=True, encoding="utf-8", timeout=10)
+        self.assertEqual(child.returncode, 1)
+        named = json.dumps({"status": "FAIL",
+                            "results": [{"name": "beta", "status": "FAIL", "error": "Expected values"}]}) + "\n"
+        summary = json.dumps({"passed": 0, "failed": 1}) + "\n"
+        metadata = '{"detail": "benign metadata"}\n'
+        gamma = "FAIL gamma :: extra assertion\n"
+        controls = (("none", "", True, []), ("benign", metadata, True, []),
+                    ("matching named", "FAIL beta :: Expected values\n" + named, True, []),
+                    ("matching counted", "FAIL beta :: Expected values\n" + summary, True, []),
+                    ("no terminal", gamma, False, ["gamma"]),
+                    ("metadata only", gamma + metadata, False, ["gamma"]),
+                    ("missing from named", gamma + named, False, ["gamma"]),
+                    ("state conflict", "PASS beta\n" + named, False, []))
+        for label, suffix, complete, unexpected in controls:
+            with self.subTest(label=label):
+                result, row = self.run_fixture(child.stdout + suffix, child.returncode)
+                self.assertEqual((row["execution"]["returnCode"], row["counts"]["fail"]), (1, 1))
+                self.assertEqual(result["verdict"], "PASS_WITH_DECLARED_FAILURES (1)" if complete else "FAIL")
+                self.assertEqual([case["case"] for case in row["ledger"]["unexpectedFail"]], unexpected)
+                if not complete:
+                    self.assertFalse(row["output"]["complete"])
+                    self.assertEqual((row["ledger"]["expectedFail"], row["ledger"]["notAdjudicated"]),
+                                     ([], ["L-beta"]))
+
+    def test_tap_and_named_json_compare_exact_titles_before_ledger_trimming(self):
+        self.write_ledger(entry())
+        fixture = self.root / "tests/alpha.cjs"
+        fixture.write_text("require('node:test')('beta ', () => { throw new Error('Expected values'); });\n",
+                           encoding="utf-8")
+        child = RUN_CHILD(["node", "--test-reporter=tap", str(fixture)],
+                          capture_output=True, encoding="utf-8", timeout=10)
+        self.assertEqual(child.returncode, 1)
+        self.assertIn("not ok 1 - beta \n", child.stdout)
+        for title in ("beta", "beta "):
+            with self.subTest(title=repr(title)):
+                terminal = {"status": "FAIL", "results": [{"name": title, "status": "FAIL",
+                                                            "error": "Expected values"}]}
+                result, row = self.run_fixture(child.stdout + json.dumps(terminal) + "\n", child.returncode)
+                if title == "beta ":
+                    self.assertEqual(result["verdict"], "PASS_WITH_DECLARED_FAILURES (1)")
+                    self.assertEqual(row["ledger"]["expectedFail"], [{"case": "beta", "id": "L-beta"}])
+                else:
+                    self.assertEqual(result["verdict"], "FAIL")
+                    self.assertFalse(row["output"]["complete"])
+                    self.assertIn("disagree", row["output"]["reason"])
+                    self.assertEqual((row["ledger"]["expectedFail"], row["ledger"]["notAdjudicated"]),
+                                     ([], ["L-beta"]))
+
     def test_changed_retained_log_cannot_replace_classified_evidence(self):
         declarations = [entry()]
         classified = lines(("beta", "Expected values"), ("new failure", "Unexpected defect"))
@@ -428,7 +483,7 @@ class PopulationTests(unittest.TestCase):
             self.manifest(commands=[spec])
 
             def child(argv, **kwargs):
-                if argv == ["node", "--expose-internals", str(ROW_HELPER_PATH)]:
+                if argv[:3] == ["node", "--expose-internals", "--eval"]:
                     return RUN_CHILD(argv, **kwargs)
                 self.assertEqual(argv, spec["argv"])
                 kwargs["stdout"].write(tap)
@@ -626,6 +681,43 @@ test('R40-D3 live // and /* with quote \' and \\ and # inside', () => {});
                     self.assertIn("changed since setup" if change else "absent from instrument", row["rowPopulationError"])
                 else:
                     self.assertEqual((row["status"], row["outOfPopulationCases"]), ("PASS", spec[5]["outOfPopulationCases"]))
+
+    def test_scoped_parser_cannot_execute_helper_bytes_other_than_the_bound_snapshot(self):
+        spec = self.scoped_node(b"const test = require('node:test');\ntest('R40-D3 \\uD800', () => {});\n")
+        bound = (self.root / spec[2][1]).read_bytes()
+        anchor = b"title.toWellFormed()"
+        self.assertEqual(bound.count(anchor), 1)
+        older = bound.replace(anchor, b"title")
+        helper = self.root / "runner-helper.cjs"
+        classify = runner.classify_output
+
+        for edit in ("none", "after child exit", "at parser launch"):
+            with self.subTest(edit=edit):
+                helper.write_bytes(bound)
+
+                def classify_then_edit(text, protocol):
+                    output = classify(text, protocol)
+                    if edit == "after child exit":
+                        helper.write_bytes(older)
+                    return output
+
+                def launch(argv, **kwargs):
+                    if edit == "at parser launch" and argv[:2] == ["node", "--expose-internals"]:
+                        helper.write_bytes(older)
+                    return RUN_CHILD(argv, **kwargs)
+
+                with patch.object(runner, "ROW_INVENTORY_HELPER", helper), \
+                        patch.object(runner, "classify_output", side_effect=classify_then_edit), \
+                        patch.object(runner.subprocess, "run", side_effect=launch):
+                    row = runner.execute_command(self.root, self.root, spec, 10)
+                self.assertEqual(row["setup"]["files"][1]["sha256"], hashlib.sha256(bound).hexdigest())
+                self.assertEqual((row["execution"]["returnCode"], row["counts"]["pass"]), (0, 1))
+                self.assertEqual(helper.read_bytes(), bound if edit == "none" else older)
+                if edit == "after child exit":
+                    self.assertEqual((row["status"], row["outOfPopulationCases"]), ("FAIL", None))
+                    self.assertIn("parser changed since setup", row["rowPopulationError"])
+                else:
+                    self.assertEqual((row["status"], row["outOfPopulationCases"]), ("PASS", []), row["reason"])
 
     def test_actual_cancelled_tap_never_earns_a_case_declaration(self):
         spec = self.scoped_node(b"const test = require('node:test');\n"
@@ -982,6 +1074,15 @@ class Custom(unittest.TestCase):
     def check_pending(self):
         os._exit(0)
 
+def local_suite():
+    class Local(unittest.TestCase):
+        def test_pending(self):
+            os._exit(0)
+    return unittest.TestLoader().loadTestsFromTestCase(Local)
+
+def pending():
+    os._exit(0)
+
 text_runner = unittest.TextTestRunner(verbosity=2)
 loader = unittest.TestLoader()
 text_runner.run(loader.loadTestsFromTestCase(Healthy))
@@ -991,9 +1092,15 @@ if __MODE__ == 'default':
 elif __MODE__ == 'custom':
     loader.testMethodPrefix = 'check_'
     text_runner.run(loader.loadTestsFromTestCase(Custom))
+elif __MODE__ == 'local':
+    text_runner.run(local_suite())
+elif __MODE__ == 'function':
+    text_runner.run(unittest.TestSuite([unittest.FunctionTestCase(pending)]))
 """
         for mode, start in (("healthy", ""), ("default", "runTest (__main__.Default.runTest) ... "),
-                            ("custom", "check_pending (__main__.Custom.check_pending) ... ")):
+                            ("custom", "check_pending (__main__.Custom.check_pending) ... "),
+                            ("local", "test_pending (__main__.local_suite.<locals>.Local.test_pending) ... "),
+                            ("function", "unittest.case.FunctionTestCase (pending) ... ")):
             child = RUN_CHILD([sys.executable, "-B", "-c", script.replace("__MODE__", repr(mode))],
                               capture_output=True, encoding="utf-8", timeout=10)
             self.assertEqual(child.returncode, 0, child.stderr)
@@ -1032,20 +1139,22 @@ elif __MODE__ == 'custom':
             "scientific-js": TAP_PASS,
             "scientific-python": "test_beta (suite.C.test_beta) ... ok\n\nRan 1 test in 0.001s\n\nOK\n",
         }
-        receipt = {"oracleUnchanged": True, "commands": [{"name": name, "exitCode": 0} for name in reports]}
+        receipt = {"status": "PASS", "oracleUnchanged": True,
+                   "commands": [{"name": name, "exitCode": 0} for name in reports]}
         (self.root / "results.json").write_text(json.dumps(receipt), encoding="utf-8")
+        stdout = "".join(f"{name} 0\n" for name in reports)
         for name, report in reports.items():
             (self.root / f"{name}.log").write_text(report, encoding="utf-8")
         options = {"resultsDir": str(self.root)}
         js_log = self.root / "scientific-js.log"
         two = TAP_PASS.replace("1..1", "ok 2 - second case\n1..2").replace("# tests 1", "# tests 2").replace("# pass 1", "# pass 2")
         js_log.write_text(two, encoding="utf-8")
-        full = runner.classify_extended("", "scientific", options)
+        full = runner.classify_extended(stdout, "scientific", options)
         self.assertEqual((full["status"], full["counts"]["passCases"]), ("PASS", 4))
         js_log.write_text(two.replace("ok 2 - second case\n", ""), encoding="utf-8")
-        self.assertEqual(runner.classify_extended("", "scientific", options)["status"], "INCOMPLETE")
+        self.assertEqual(runner.classify_extended(stdout, "scientific", options)["status"], "INCOMPLETE")
         js_log.write_text(TAP_PASS, encoding="utf-8")
-        shrunk = runner.classify_extended("", "scientific", options)
+        shrunk = runner.classify_extended(stdout, "scientific", options)
         # A coherent smaller child terminal still passes. The runner has no independent case inventory.
         self.assertEqual((shrunk["status"], shrunk["counts"]["passCases"]), ("PASS", 3))
 
@@ -1065,15 +1174,8 @@ elif __MODE__ == 'custom':
         tap = runner.classify_output(child.stdout)
         self.assertEqual((tap["counts"]["cancelled"], tap["counts"]["fail"]), (1, 0))
         self.assertTrue(runner.extract_cases(child.stdout, tap)[0]["message"].startswith(message))
-        codes = {"viewer-build": 0, "scientific-js": child.returncode, "scientific-python": 0}
-        reports = {"viewer-build": "built\n", "scientific-js": child.stdout,
-                   "scientific-python": "test_ok (pkg.C.test_ok) ... ok\n\nRan 1 test in 0.001s\n\nOK\n"}
-        for command, log in reports.items():
-            (self.root / f"{command}.log").write_text(log, encoding="utf-8")
-        (self.root / "results.json").write_text(json.dumps({"oracleUnchanged": True,
-            "commands": [{"name": command, "exitCode": code} for command, code in codes.items()]}), encoding="utf-8")
-        spec = ("vendor-scientific", (sys.executable, "-B", "-c", "raise SystemExit(1)"), ("tests/extra.cjs",),
-                "scientific", None, {"resultsDir": str(self.root)})
+        directory = self.root / "cancelled"
+        spec = self.scientific_fixture(directory, child.stdout, child.returncode)
         row = runner.execute_command(self.root, self.root, spec, 10)
         row = runner.adjudicate(row, self.root, [declaration], {})
         self.assertEqual((row["status"], row["ledger"]["expectedFail"], row["ledger"]["notAdjudicated"]),
@@ -1090,23 +1192,73 @@ elif __MODE__ == 'custom':
         failed = RUN_CHILD(["node", "--test-reporter=tap", str(fixture)], cwd=self.root,
                            capture_output=True, encoding="utf-8", timeout=10)
         self.assertEqual(failed.returncode, child.returncode)
-        (self.root / "scientific-js.log").write_text(failed.stdout, encoding="utf-8")
+        (directory / "scientific-js.log").write_text(failed.stdout, encoding="utf-8")
         row = runner.adjudicate(runner.execute_command(self.root, self.root, spec, 10), self.root, [declaration], {})
         self.assertEqual(row["status"], runner.DECLARED)
         self.assertEqual(row["ledger"]["expectedFail"], [{"case": declaration["case"], "id": "R28-L13"}])
 
-    def scientific_fixture(self, directory, js_report, js_exit):
+    def scientific_fixture(self, directory, js_report, js_exit, *, python_report=None, python_exit=0):
         directory.mkdir()
+        if python_report is None:
+            python_report = "test_ok (pkg.C.test_ok) ... ok\n\nRan 1 test in 0.001s\n\nOK\n"
         reports = {"viewer-build": "built\n", "scientific-js": js_report,
-                   "scientific-python": "test_ok (pkg.C.test_ok) ... ok\n\nRan 1 test in 0.001s\n\nOK\n"}
+                   "scientific-python": python_report}
         for name, report in reports.items():
             if report is not None:
                 (directory / f"{name}.log").write_text(report, encoding="utf-8")
-        (directory / "results.json").write_text(json.dumps({"oracleUnchanged": True, "commands": [
-            {"name": name, "exitCode": js_exit if name == "scientific-js" else 0} for name in reports]}),
-            encoding="utf-8")
-        return ("vendor-scientific", (sys.executable, "-B", "-c", "raise SystemExit(1)"), ("tests/extra.cjs",),
+        codes = dict(zip(reports, (0, js_exit, python_exit)))
+        outer_code = int(any(codes.values()))
+        receipt = {"status": "FAIL" if outer_code else "PASS", "oracleUnchanged": True,
+                   "commands": [{"name": name, "exitCode": code} for name, code in codes.items()]}
+        (directory / "results.json").write_text(json.dumps(receipt), encoding="utf-8")
+        stdout = "".join(f"{name} {code}\n" for name, code in codes.items())
+        wrapper = f"print({stdout!r}, end=''); raise SystemExit({outer_code})"
+        return ("vendor-scientific", (sys.executable, "-B", "-c", wrapper), ("tests/extra.cjs",),
                 "scientific", None, {"resultsDir": str(directory)})
+
+    def test_scientific_process_reports_must_agree_before_ledger_matching(self):
+        program = """
+import unittest
+class Fixture(unittest.TestCase):
+    def test_beta(self):
+        self.fail("Expected values")
+unittest.main(verbosity=2)
+"""
+        child = RUN_CHILD([sys.executable, "-B", "-c", program],
+                          capture_output=True, encoding="utf-8", timeout=10)
+        self.assertEqual(child.returncode, 1, child.stderr)
+        declaration = entry("scientific-python: test_beta (__main__.Fixture.test_beta)",
+                            "AssertionError: Expected values", command="vendor-scientific")
+        controls = (("matching", 1, None), ("status conflict", 1, "summary status"),
+                    ("stdout conflict", 1, "stdout"), ("abnormal Python exit", 2, "exit code 2"),
+                    ("false Python success", 0, "exit code 0"))
+        for index, (mode, python_exit, reason) in enumerate(controls):
+            with self.subTest(mode=mode):
+                directory = self.root / f"science-process-{index}"
+                spec = self.scientific_fixture(directory, TAP_PASS, 0, python_report=child.stderr,
+                                               python_exit=python_exit)
+                if mode == "status conflict":
+                    path = directory / "results.json"
+                    receipt = json.loads(path.read_text(encoding="utf-8"))
+                    receipt["status"] = "PASS"
+                    path.write_text(json.dumps(receipt), encoding="utf-8")
+                elif mode == "stdout conflict":
+                    spec = (spec[0], spec[1][:3] + (spec[1][3].replace("scientific-python 1",
+                                                                    "scientific-python 2"),)) + spec[2:]
+                row = runner.adjudicate(runner.execute_command(self.root, directory, spec, 10),
+                                        directory, [declaration], {})
+                expected = [{"case": declaration["case"], "id": declaration["id"]}]
+                self.assertEqual(row["status"], ("INCOMPLETE" if python_exit == 0 else "FAIL")
+                                 if reason else runner.DECLARED, row["output"])
+                self.assertEqual(row["execution"], {"state": "exited", "returnCode": int(python_exit != 0)})
+                self.assertEqual(row["ledger"]["expectedFail"], [] if reason else expected)
+                self.assertEqual(row["ledger"]["notAdjudicated"], [declaration["id"]] if reason else [])
+                self.assertEqual(row["output"]["complete"], not reason)
+                self.assertEqual(row["output"].get("scientificPython"),
+                                 {"exitCode": python_exit, "counts": {"passCases": 0, "failCases": 1,
+                                                                     "notExecutedCases": 0}})
+                if reason:
+                    self.assertIn(reason, row["output"]["reason"])
 
     def test_scientific_setup_and_abnormal_exit_cannot_earn_case_credit(self):
         name = "diffuse-off is bit-identical to all 12 captured CP6 cases"
@@ -1268,7 +1420,8 @@ class LedgerMutationTests(unittest.TestCase):
              ("PopulationTests.test_scientific_setup_and_abnormal_exit_cannot_earn_case_credit",)),
             ("python-footer-position-ignored", "complete = (footer_complete and len(passed)", "complete = (len(passed)",
              ("PopulationTests.test_unittest_footer_cannot_certify_later_observations",)),
-            ("python-late-fixture-ignored", "(?:{test_id}|{fixture_id}|{loader_id})", "(?:{test_id}|{loader_id})",
+            ("python-late-fixture-ignored", "(?:{test_id}|{fixture_id}|{loader_id}|{function_id})",
+             "(?:{test_id}|{loader_id}|{function_id})",
              ("PopulationTests.test_unittest_routes_refuse_new_test_and_fixture_observations_after_footer",)),
             ("python-evaluator-footer-bypass", "if complete and all(case['state'] == 'pass' for case in cases):",
              "if UNITTEST_TOTAL.search(text) and all(case['state'] == 'pass' for case in cases):",
@@ -1290,15 +1443,35 @@ class LedgerMutationTests(unittest.TestCase):
              "if observed_sha256 is not None and hashlib.sha256(data).hexdigest() != observed_sha256:", "if False:",
              ("LedgerTests.test_changed_retained_log_cannot_replace_classified_evidence",)),
             ("tap-and-json-populations-not-compared",
-             "            reason = 'outer JSON and inner TAP disagree'", "            return result",
+             "                reason = 'outer JSON and inner TAP disagree'", "                return result",
              ("LedgerTests.test_verdict_bearing_json_must_agree_with_inner_tap",)),
-            ("late-loader-method-ignored", "(?:{test_id}|{fixture_id}|{loader_id})", "(?:{test_id}|{fixture_id})",
+            ("late-loader-method-ignored", "(?:{test_id}|{fixture_id}|{loader_id}|{function_id})",
+             "(?:{test_id}|{fixture_id}|{function_id})",
              ("PopulationTests.test_unittest_routes_refuse_late_default_and_custom_loader_methods",)),
             ("scientific-exit-type-coerced", "if type(row.get('exitCode')) is not int:",
              "if not isinstance(row.get('exitCode'), (int, float)):",
              ("PopulationTests.test_malformed_scientific_process_facts_preserve_terminal_receipt_without_credit",)),
             ("scoped-source-binding-ignored", "if hashlib.sha256(source).hexdigest() != expected_sha256:", "if False:",
              ("PopulationTests.test_scoped_parser_refuses_source_changed_after_child_exit",)),
+            ("post-tap-assertion-lines-ignored", "for match in re.finditer(r'^(PASS|FAIL)[ \\t]+(.+?)(?: :: (.*))?$', suffix, re.M)]",
+             "for match in ()]", ("LedgerTests.test_post_tap_assertion_lines_must_be_reconciled",)),
+            ("tap-title-trimmed-before-reconciliation", "result, exact_tap_names=True)\n    inner =",
+             "result)\n    inner =", ("LedgerTests.test_tap_and_named_json_compare_exact_titles_before_ledger_trimming",)),
+            ("late-local-test-ignored", "qualified_part = r'(?:\\w+|<locals>)'", "qualified_part = r'\\w+'",
+             ("PopulationTests.test_unittest_routes_refuse_late_default_and_custom_loader_methods",)),
+            ("late-function-test-ignored", "(?:{test_id}|{fixture_id}|{loader_id}|{function_id})",
+             "(?:{test_id}|{fixture_id}|{loader_id})",
+             ("PopulationTests.test_unittest_routes_refuse_late_default_and_custom_loader_methods",)),
+            ("scientific-summary-ignored", "if receipt.get('status') != expected_status:", "if False:",
+             ("PopulationTests.test_scientific_process_reports_must_agree_before_ledger_matching",)),
+            ("scientific-stdout-ignored", "if text.splitlines() != expected_stdout:", "if False:",
+             ("PopulationTests.test_scientific_process_reports_must_agree_before_ledger_matching",)),
+            ("scientific-python-exit-ignored", "if row['exitCode'] != (1 if python_terminal['counts']['failCases'] else 0):",
+             "if False:", ("PopulationTests.test_scientific_process_reports_must_agree_before_ledger_matching",)),
+            ("scoped-helper-binding-ignored", "if hashlib.sha256(helper).hexdigest() != expected_helper_sha256:", "if False:",
+             ("PopulationTests.test_scoped_parser_cannot_execute_helper_bytes_other_than_the_bound_snapshot",)),
+            ("scoped-helper-reopened", "'--eval', helper.decode('utf-8')", "str(ROW_INVENTORY_HELPER)",
+             ("PopulationTests.test_scoped_parser_cannot_execute_helper_bytes_other_than_the_bound_snapshot",)),
         ]
         scope_control = ("PopulationTests.test_g10_registered_population_has_no_census_error",)
         parser_mutations = [
@@ -1349,7 +1522,11 @@ class LedgerMutationTests(unittest.TestCase):
                                      "undecodable-log-error-escapes", "missing-scientific-log-escapes",
                                      "retained-log-binding-ignored", "tap-and-json-populations-not-compared",
                                      "late-loader-method-ignored", "scientific-exit-type-coerced",
-                                     "scoped-source-binding-ignored"}:
+                                     "scoped-source-binding-ignored", "post-tap-assertion-lines-ignored",
+                                     "tap-title-trimmed-before-reconciliation", "late-local-test-ignored",
+                                     "late-function-test-ignored", "scientific-summary-ignored",
+                                     "scientific-stdout-ignored", "scientific-python-exit-ignored",
+                                     "scoped-helper-binding-ignored", "scoped-helper-reopened"}:
                             self.assertIn("FAIL:", output)
                             self.assertNotIn("ERROR:", output)
                         if label == "undeclared-row-ignored":

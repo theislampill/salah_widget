@@ -91,6 +91,7 @@ test('R2F-A2-S1 not-ready resume replaces the earlier successful record',()=>{
   const before=h.run('qaState().prayerResume');
   assert.equal(before.published,true);
   hide(h);advance(h,1000);
+  h.run('window.__preHideFrame=qaState().render;window.__moon.length=0;');
   h.run('SIM.time="18:28";FOLLOW_WALL_CLOCK=false;_simValid=false;_simInvalidTz=tz;');
   show(h);
   const attempt=h.run('qaState().prayerResume');
@@ -100,6 +101,9 @@ test('R2F-A2-S1 not-ready resume replaces the earlier successful record',()=>{
   assert.equal(attempt.acceptedUtcMs,null);
   assert.ok(attempt.atMs>before.atMs);
   assert.ok(Object.isFrozen(attempt));
+  assert.equal(h.run('!!window.__preHideFrame&&qaState().render===window.__preHideFrame'),true,
+    'the readiness return retains the last full frame receipt');
+  assert.equal(h.run('window.__moon.length'),1,'the Moon request ran in the restoring task');
 });
 
 test('R2F-A2-S1 no timetable for the new day withdraws prayer without recording publication',()=>{
@@ -133,6 +137,7 @@ for(const [faultSite,faultStage] of [['prefetchPrayerDay','prayer'],['publishPra
   test('R2F-A2-S1 '+faultSite+' throw records an error and leaves the Moon request in the same task',()=>{
     const h=resumeHarness('08','18:28');
     hide(h);
+    h.run('window.__preHideFrame=qaState().render;');
     h.run('window.__moon.length=0;'+faultSite+'=()=>{window.__attempt=qaState().prayerResume;throw new Error("injected prayer fault");};');
     show(h);
     const attempt=h.run('qaState().prayerResume');
@@ -145,6 +150,8 @@ for(const [faultSite,faultStage] of [['prefetchPrayerDay','prayer'],['publishPra
     assert.equal(h.run('Object.isFrozen(window.__attempt)'),true);
     assert.equal(h.run('qaState().renderFaults["'+faultStage+'"].count'),1);
     if(faultStage==='prayer')assert.equal(h.run('qaState().render'),null,'the prayer failure clears the full-render receipt');
+    else assert.equal(h.run('!!window.__preHideFrame&&qaState().render===window.__preHideFrame'),true,
+      'the outer resume fault retains the last full frame receipt');
     assert.equal(h.run('window.__moon.length'),1,'the Moon request ran in the restoring task');
     assert.equal(h.run('window.__moon[0].frames'),1,'no post-resume frame ran');
   });

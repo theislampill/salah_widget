@@ -310,29 +310,52 @@ def classify_output(text, protocol='auto'):
 
 def reconcile_tap_terminal(text, suffix, result):
     payload = terminal_json(suffix)
+    assertions = [(match[2], 'pass' if match[1] == 'PASS' else 'fail', (match[3] or '').strip())
+                  for match in re.finditer(r'^(PASS|FAIL)[ \t]+(.+?)(?: :: (.*))?$', suffix, re.M)]
     fields = {'status', 'results', 'pass', 'passed', 'fail', 'failed', 'cases',
               'terminal', 'declared', 'executed', 'missing'}
-    if payload is None:
-        if not re.search(r'(?m)^[ \t]*\{', suffix):
-            return result
-        reason = 'invalid outer JSON after TAP'
-    elif fields.isdisjoint(payload):
-        return result  # Metadata does not claim a second assertion population.
+    verdict_bearing = payload is not None and not fields.isdisjoint(payload)
+    invalid_json = payload is None and re.search(r'(?m)^[ \t]*\{', suffix)
+    if not verdict_bearing and not assertions and not invalid_json:
+        return result  # No outer verdict or assertion population.
+    inner_cases = extract_cases(text[:len(text) - len(suffix)], result, exact_tap_names=True)
+    inner = [(case['name'], case['state'], case['message']) for case in inner_cases]
+    outer_population = []
+    if not verdict_bearing:
+        if assertions:
+            reason = 'outer assertion lines lack a verdict-bearing JSON terminal after TAP'
+        else:
+            reason = 'invalid outer JSON after TAP'
     else:
         outer = classify_json_output(suffix, payload, ())
         if outer.get('complete', outer['reason'] in COMPLETE_REASONS) is False or outer.get('setupFailure'):
             reason = outer['reason']
         else:
-            inner_cases = extract_cases(text, result)
-            outer_cases = extract_cases(suffix, outer)
-            if (result['status'] == outer['status'] == payload.get('status', outer['status'])
-                    and sorted((case['name'], case['state'], case['message']) for case in inner_cases)
-                    == sorted((case['name'], case['state'], case['message']) for case in outer_cases)):
+            outer_population = [(case['name'], case['state'], case['message'])
+                                for case in extract_cases(suffix, outer)]
+            outer_states = {(name, state) for name, state, _ in outer_population}
+            outer_records = set(outer_population)
+            if (len({name for name, _, _ in assertions}) != len(assertions)
+                    or any((name, state) not in outer_states or (message and (name, state, message) not in outer_records)
+                           for name, state, message in assertions)):
+                reason = 'outer assertion lines disagree with the JSON result population after TAP'
+            elif (result['status'] == outer['status'] == payload.get('status', outer['status'])
+                    and sorted(inner) == sorted(outer_population)):
                 return result
-            reason = 'outer JSON and inner TAP disagree'
-    if result['status'] != 'FAIL':
+            else:
+                reason = 'outer JSON and inner TAP disagree'
+    inner_failures = {(name, message) for name, state, message in inner if state == 'fail'}
+    inner_failed_names = {name for name, _ in inner_failures}
+    extra_failures = {(name, message) for name, state, message in assertions + outer_population
+                      if state == 'fail' and (name, message) not in inner_failures
+                      and (message or name not in inner_failed_names)}
+    if extra_failures:
+        result.update(status='FAIL', executionProven=True)
+    elif result['status'] != 'FAIL':
         result.update(status='INCOMPLETE', executionProven=False)
-    return dict(result, complete=False, reason=reason)
+    return dict(result, complete=False, reason=reason, wrapperReconciled=False,
+                outerUnexpectedFailures=[{'case': name, 'message': message[:300], 'entryMismatch': []}
+                                         for name, message in sorted(extra_failures)])
 
 
 def classify_json_output(text, payload, exclusions):
@@ -661,9 +684,11 @@ def unittest_cases(text):
     test_id = r'test\w* \([\w.]+\)'
     # A footer belongs to one suite. Keep trailing diagnostics, but refuse new
     # verbose test/fixture records or failure blocks after the terminal summary.
-    fixture_id = r'(?:setUp|tearDown)(?:Class|Module) \([\w.]+\)'
-    loader_id = r'(?P<method>[^\W\d]\w*) \([\w.]+\.(?P=method)\)'
-    later_record = (rf'^[ \t]*(?:(?:FAIL|ERROR): )?(?:{test_id}|{fixture_id}|{loader_id})(?=[ \t]|$)'
+    qualified_part = r'(?:\w+|<locals>)'
+    fixture_id = rf'(?:setUp|tearDown)(?:Class|Module) \({qualified_part}(?:\.{qualified_part})*\)'
+    loader_id = rf'(?P<method>[^\W\d]\w*) \((?:{qualified_part}\.)+(?P=method)\)'
+    function_id = r'unittest\.case\.FunctionTestCase \([^\n()]+\)'
+    later_record = (rf'^[ \t]*(?:(?:FAIL|ERROR): )?(?:{test_id}|{fixture_id}|{loader_id}|{function_id})(?=[ \t]|$)'
                     r'|^={60,}\n(?:FAIL|ERROR): ')
     footer_complete = (total.end() < terminal.start() and not text[total.end():terminal.start()].strip()
                        and not re.search(later_record, text[terminal.end():], re.M))
@@ -765,13 +790,20 @@ def classify_extended(text, protocol, options):
                 return extended_result('scientific', [], False, f'invalid scientific receipt commands[{index}] for {name}')
             if type(row.get('exitCode')) is not int:
                 return extended_result('scientific', [], False, f'invalid scientific receipt {name}.exitCode: expected an integer')
-        if receipt.get('oracleUnchanged') is not True:
-            return extended_result('scientific', [], False, 'scientific receipt incomplete or oracle changed')
         cases, issues = [], []
+        oracle_unchanged = receipt.get('oracleUnchanged') is True
+        expected_status = 'PASS' if oracle_unchanged and all(row['exitCode'] == 0 for row in rows) else 'FAIL'
+        if not oracle_unchanged:
+            issues.append('scientific receipt incomplete or oracle changed')
+        if receipt.get('status') != expected_status:
+            issues.append('scientific summary status disagrees with child exits or oracle check')
+        expected_stdout = [f"{row['name']} {row['exitCode']}" for row in rows]
+        if text.splitlines() != expected_stdout:
+            issues.append('scientific wrapper stdout disagrees with receipt child exits')
+        js_terminal = {'exitCode': rows[1]['exitCode'], 'counts': {}}
+        python_terminal = {'exitCode': rows[2]['exitCode'], 'counts': {}}
         for row in rows:
             log_name = row['name'] + '.log'
-            if row['name'] == 'scientific-js':
-                js_terminal = {'exitCode': row['exitCode'], 'counts': {}}
             try:
                 log = (directory / log_name).read_text(encoding='utf-8')
             except (OSError, UnicodeError):
@@ -800,14 +832,17 @@ def classify_extended(text, protocol, options):
                 sub = extract_cases(log, tap)
             else:
                 sub, done = unittest_cases(log)
+                python_terminal['counts'] = extended_result('unittest-cases', sub, done, '')['counts']
                 if not done:
                     issues.append('scientific Python log incomplete')
                     continue
-                if row['exitCode'] != 0 and not any(case['state'] == 'fail' for case in sub):
+                if row['exitCode'] != (1 if python_terminal['counts']['failCases'] else 0):
                     issues.append('scientific Python log disagrees with child exit code ' + str(row['exitCode']))
+                    continue
             cases += [dict(case, name=row['name'] + ': ' + case['name']) for case in sub]
         reason = '; '.join(issues) if issues else 'complete scientific receipt and logs'
-        return dict(extended_result('scientific', cases, not issues, reason), scientificJs=js_terminal)
+        return dict(extended_result('scientific', cases, not issues, reason),
+                    scientificJs=js_terminal, scientificPython=python_terminal)
     raise ValueError('unknown extended protocol ' + str(protocol))
 
 
@@ -854,14 +889,19 @@ def extract_cases(text, output, *, exact_tap_names=False):
     return cases
 
 
-def read_row_registrations(path, expected_sha256):
+def read_row_registrations(path, expected_sha256, expected_helper_sha256):
     """Run the Node source parser without loading or evaluating the instrument."""
     source = path.read_bytes()
     if hashlib.sha256(source).hexdigest() != expected_sha256:
         raise ValueError(f'{path.name}: row inventory source changed since setup')
     source.decode('utf-8')  # Validate, then preserve the original bytes through stdin.
+    helper = ROW_INVENTORY_HELPER.read_bytes()
+    if hashlib.sha256(helper).hexdigest() != expected_helper_sha256:
+        raise ValueError('row inventory parser changed since setup')
     try:
-        parsed = subprocess.run(['node', '--expose-internals', str(ROW_INVENTORY_HELPER)],
+        # Invoke the checked bytes. Opening the path again would allow a later edit
+        # to select a different parser from the one identified by the receipt.
+        parsed = subprocess.run(['node', '--expose-internals', '--eval', helper.decode('utf-8')],
                                 input=source, capture_output=True, timeout=10)
     except subprocess.TimeoutExpired as error:
         raise ValueError('row inventory parser exceeded its 10 second bound') from error
@@ -905,8 +945,8 @@ def reconcile_row_population(root, spec, text, output, setup):
     tap_controls = str.maketrans(dict(zip('\b\f\t\v', (r'\b', r'\f', r'\t', r'\v'))))
     registrations = {}
     inventory = set()
-    source_sha256 = next(row['sha256'] for row in setup['files'] if row['path'] == path)
-    for name, row in read_row_registrations(root / path, source_sha256):
+    input_digests = {row['path']: row['sha256'] for row in setup['files']}
+    for name, row in read_row_registrations(root / path, input_digests[path], input_digests[ROW_INVENTORY_INPUT]):
         if row in inventory:
             raise ValueError('duplicate instrument row ' + row)
         inventory.add(row)
@@ -992,13 +1032,17 @@ def adjudicate(row, out, entries, capabilities):
     # Only parse bytes identical to the snapshot that supplied the terminal counts.
     if observed_sha256 is not None and hashlib.sha256(data).hexdigest() != observed_sha256:
         return refuse_log_evidence(row, report, applicable, 'retained log differs from classified evidence')
-    if output.get('format') == 'tap' and output['counts'].get('cancelled'):
-        report['notAdjudicated'] = [entry['id'] for entry in applicable]
-        return row
     try:
         text = decode_command_log(data)
     except UnicodeError:
         return refuse_log_evidence(row, report, applicable, 'retained log is not valid UTF-8')
+    if output.get('wrapperReconciled') is False:
+        report['unexpectedFail'] = output['outerUnexpectedFailures']
+        report['notAdjudicated'] = [entry['id'] for entry in applicable]
+        return row
+    if output.get('format') == 'tap' and output['counts'].get('cancelled'):
+        report['notAdjudicated'] = [entry['id'] for entry in applicable]
+        return row
     if not complete or row['setup']['status'] != 'READY':
         lines = set(line.strip() for line in text.splitlines())
         for entry in applicable:
