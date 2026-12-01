@@ -1,0 +1,126 @@
+{
+  "scope": "Regenerated research evidence after scratch loss; source text formatting is not asserted identical to the lost source",
+  "researchHead": "b66be7822796b1a10a2e65fb1746246e8ffb9d09",
+  "productBaseline": "004339e4741a4478c49dc963489f4ad50f3cf20d",
+  "schlyter": {
+    "minuteGridSha256": "9bb561b1870feb0f080d9e3bbfecbc3e168d68f36267b9e5a4e8d97209145bc0",
+    "priorMinuteGridSha256": "9bb561b1870feb0f080d9e3bbfecbc3e168d68f36267b9e5a4e8d97209145bc0",
+    "byteIdenticalMinuteGrid": true,
+    "actualCoreSamples": 525600,
+    "bitIdenticalActualCoreFractions": 525600,
+    "wrongSignHours": 0.7418644295247394,
+    "priorWrongSignHours": 0.7418644295247394,
+    "taperHours": 511.77913373277454,
+    "priorTaperHours": 511.77913373277454,
+    "currentAdapterSha256": "3fb337e37c5954dd9e59c1e334c27f89853006f9d3eab98e260a0f48f8b6c9aa",
+    "priorAdapterSha256": "074320f90bd0db709ac3b215cad5b88521169c533264ead8e7ff834b8207b2f4"
+  },
+  "meeus": {
+    "coefficientBinarySha256": "a69844e643784555373ee03f58bb6061180a1d4f3366b278ee14d980e8a967fa",
+    "priorCoefficientBinarySha256": "a69844e643784555373ee03f58bb6061180a1d4f3366b278ee14d980e8a967fa",
+    "exactCoefficientIdentity": true,
+    "hourlyValidation": {
+      "samples": 8760,
+      "maxFractionDifference": 3.3384406350478457e-13,
+      "maxRateDifferencePerDay": 5.704293916559966e-14,
+      "maxSecondDifferencePerDay2": 1.7751425329670667e-14
+    },
+    "fractionalValidation": {
+      "samples": 100,
+      "maxFractionDifference": 2.2726265314076954e-13,
+      "maxRateDifferencePerDay": 5.64930047186607e-14,
+      "maxSecondDifferencePerDay2": 1.1451993867095389e-14
+    },
+    "wrongSignHours": 0.04321363940834999,
+    "priorWrongSignHours": 0.04321363940835,
+    "taperHours": 511.9047399760607,
+    "priorTaperHours": 511.90474009528
+  },
+  "flatBand": {
+    "totalHours": 14.302536070421008,
+    "priorTotalHours": 14.302535534125,
+    "differenceMilliseconds": 1.9306656305673187,
+    "numericalLimit": "Reconstructed initial bisection brackets can move midpoint estimates within the retained sub-0.5-ms brackets; annual sum difference is not a change of model/policy."
+  },
+  "intermediates": [
+    {
+      "filename": "minute-grid.f64.gz",
+      "sha256": "9bb561b1870feb0f080d9e3bbfecbc3e168d68f36267b9e5a4e8d97209145bc0",
+      "retainedInGit": false,
+      "rebuild": "node docs/state-contracts/evidence/r0041-direction-20261130/followup/astronomy/census.mjs"
+    },
+    {
+      "filename": "hourly-model-comparison.f64.gz",
+      "sha256": "7b99f0a379d1943eef9fb5c0080eda384cfc7a207c92de4253531a634ab0c71a",
+      "retainedInGit": false,
+      "rebuild": "python3 docs/state-contracts/evidence/r0041-direction-20261130/followup/astronomy/compare-independent.py"
+    }
+  ],
+  "currentPayloads": {
+    "schlyter": {
+      "files": [
+        "schlyter-analytic.mjs"
+      ],
+      "rawBytes": 7351,
+      "gzipBytes": 3285,
+      "sha256": "3fb337e37c5954dd9e59c1e334c27f89853006f9d3eab98e260a0f48f8b6c9aa"
+    },
+    "meeusEvaluator": {
+      "files": [
+        "meeus-analytic.mjs"
+      ],
+      "rawBytes": 4563,
+      "gzipBytes": 2197,
+      "sha256": "35edd37823cac8eb53a1b86645dc03590c7c5637506310bc978b66d57dcce5ae"
+    },
+    "meeusCoefficients": {
+      "files": [
+        "meeus-coefficients.mjs"
+      ],
+      "rawBytes": 81534,
+      "gzipBytes": 42632,
+      "sha256": "782385968b257f3d6c927db13b629e6c2770b579784e0081783778b140bf8008"
+    },
+    "meeusCoefficientFirst": {
+      "files": [
+        "meeus-coefficients.mjs",
+        "meeus-analytic.mjs"
+      ],
+      "rawBytes": 86097,
+      "gzipBytes": 45268,
+      "sha256": "2bf812d6e9eb8fdb9fffbb55d305eeb2ccd94a1bad1f5ce58a6b95a8a86bf5d7"
+    },
+    "meeusEvaluatorFirst": {
+      "files": [
+        "meeus-analytic.mjs",
+        "meeus-coefficients.mjs"
+      ],
+      "rawBytes": 86097,
+      "gzipBytes": 45086,
+      "sha256": "716adf44e34e4b48e8766cf489345da67d4f2edb2acabba922e94323da328469"
+    }
+  },
+  "resultsHashes": {
+    "schlyter-results.json": "093a2a58a61f06f8b806b9be223feab5106ad4a62090bfc772c92840e8a63f53",
+    "stationary-bands.json": "efe1d3bb856a2a4bd55093950c490dcab7951dfb2c272f9134b3a42ee248fb93",
+    "independent-comparison.json": "fc84bf1a969be4f6a9a72b1f60b1a85f2ca112f85c985b53a84f1955e67df657",
+    "meeus-port-validation.json": "723f8168383572e29574f6ee2ce23406893719df052f622e760a8ad297648f8a",
+    "meeus-coefficients-manifest.json": "f0c528b7ab3332e937766e02398fc635519381f1b5d85491fcb8b1f35391a4a3",
+    "gzip-provenance.json": "e365d12193e10b126179a540a694bfd353aa12f643fa947c883f16a9902c8f0b"
+  },
+  "currentResearchSources": {
+    "README.md": "4e2b0b5e2f3ee6b2b7e07b4a91bb3c638e276674b16a1a3c4cb95e30d472a913",
+    "cache-review.md": "ed77fa9f11cf4772df0787253b0599aff789539a50372d89c3352d9651f8ba55",
+    "census.mjs": "62c86db600edc67958e63e766a5efebe4679ff48630530ced9dc3cafcdf5541a",
+    "compare-independent.py": "05d2c8c895851778e002441e008fb53e8ae533e2764f15f902af7729194c278c",
+    "meeus-analytic.mjs": "35edd37823cac8eb53a1b86645dc03590c7c5637506310bc978b66d57dcce5ae",
+    "meeus-coefficients.mjs": "782385968b257f3d6c927db13b629e6c2770b579784e0081783778b140bf8008",
+    "pack-meeus-coefficients.py": "3e2e3387014411fffbd315263b17a617f3a0c91f5190ceb00ca616f3acfd60d8",
+    "record-recovery.mjs": "414f71ba51ce298d898de5e9c8ad78347f015f1356dd1c2bd105c7d9f657192a",
+    "recovered-original-census.mjs": "62c86db600edc67958e63e766a5efebe4679ff48630530ced9dc3cafcdf5541a",
+    "schlyter-analytic.mjs": "3fb337e37c5954dd9e59c1e334c27f89853006f9d3eab98e260a0f48f8b6c9aa",
+    "stationary-bands.mjs": "52dfe02b5ac001a7a33525f26bdba89c070db989e07101463b013b7b5527e486",
+    "validate-meeus.mjs": "a4a6e683f3fc96b0b68feedcf1b364a09f226d3e107fcdcba48fc9dd3f8e2c89"
+  },
+  "cacheReviewSubjectSha256": "71fbad621f8fd3d8d8567e896a547e158268a8c3d105a1e14ec89a451e0298c1"
+}

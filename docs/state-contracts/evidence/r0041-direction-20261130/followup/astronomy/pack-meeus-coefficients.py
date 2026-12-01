@@ -5,6 +5,7 @@ import base64, hashlib, json, struct, sys, gzip, zlib
 
 HERE=Path(__file__).resolve().parent
 SOURCE=HERE.parent.parent/'astronomy'
+sys.dont_write_bytecode=True
 sys.path.insert(0,str(SOURCE))
 import independent_series as series
 

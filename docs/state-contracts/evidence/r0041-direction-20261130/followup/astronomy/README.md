@@ -4,7 +4,24 @@ This directory is research evidence for Draft PR 177. It does not change a produ
 
 ## Recovery and evidence status
 
-The shared scratch workspace disappeared during final review on 2026-12-01. `recovery-ledger.json` records prior-run findings and hashes retained in the conversation. Those entries are not substituted for regenerated raw evidence. Replacement scripts and outputs are identified as recovery artifacts; their new hashes must not be described as the old source hashes. The consolidated follow-up report survived. This report is being restored alongside its executable sources.
+The shared scratch workspace disappeared during final review on 2026-12-01. `recovery-ledger.json` records prior-run findings and hashes retained in the conversation. Those entries are not substituted for regenerated raw evidence. Replacement scripts and outputs are identified as recovery artifacts; their new hashes must not be described as the old source hashes. The consolidated follow-up report survived.
+
+The astronomy evidence has now been regenerated. `recovery-verification.json` binds the current sources and outputs. The full 525,600-row minute grid is byte-for-byte identical to the earlier gzip (SHA-256 `9bb561b1870feb0f080d9e3bbfecbc3e168d68f36267b9e5a4e8d97209145bc0`). All minute-level fraction values, rates, distribution statistics, Schlyter roots and taper totals therefore recover the earlier numerical evidence. The packed Meeus coefficient binary is also byte-identical, and the all-hourly/fractional JavaScript validation maxima reproduce the earlier values. The separately reconstructed flat-band bisection changes its annual sum by only 1.93 milliseconds, within the sub-millisecond endpoint bracket allowances; this changes no stated six-decimal-hour result.
+
+## Reproduction and retained artifacts
+
+Run these commands from the repository root, in order. They use the preserved core and independent inputs in the repository, Python with NumPy, and Node; they perform no product build or source mutation outside this research directory.
+
+```sh
+node docs/state-contracts/evidence/r0041-direction-20261130/followup/astronomy/census.mjs
+node docs/state-contracts/evidence/r0041-direction-20261130/followup/astronomy/stationary-bands.mjs
+python3 docs/state-contracts/evidence/r0041-direction-20261130/followup/astronomy/pack-meeus-coefficients.py
+python3 docs/state-contracts/evidence/r0041-direction-20261130/followup/astronomy/compare-independent.py
+node docs/state-contracts/evidence/r0041-direction-20261130/followup/astronomy/validate-meeus.mjs
+node docs/state-contracts/evidence/r0041-direction-20261130/followup/astronomy/record-recovery.mjs
+```
+
+The source, JSON results, coefficient binary/module, CSV and reports are retained. The large `minute-grid.f64.gz` and `hourly-model-comparison.f64.gz` files are reproducible intermediates excluded from Git. The first and fourth commands regenerate them. Their schemas and hashes are retained in the result JSON and recovery receipt; no download link assumes those intermediate files are committed. The hourly recovery grid has seven columns: UTC milliseconds, native fraction, Schlyter fraction, Schlyter rate, Meeus fraction, Meeus rate and Meeus second derivative. It covers 8,760 exact UTC hours.
 
 ## Authority and the current API boundary
 
@@ -89,9 +106,13 @@ The research JavaScript port packs the exact existing coefficients: 2,640 bytes 
 
 ## Payload and timing qualifications
 
-The original Schlyter research module was 7,466 raw bytes and 3,344 gzip bytes. The original Meeus evaluator and coefficient module together were 86,948 raw bytes and 45,690 gzip bytes when concatenated coefficient-first using Node v24.22.3, zlib `1.3.2.1-motley-285e94b`, level 9. Evaluator-first concatenation was 45,492 bytes. Python zlib 1.3.2 produced a different 43,168-byte coefficient-module gzip, versus Node's 42,744 bytes; compression engine and concatenation order explain the earlier discrepancy. Replacement source bytes require fresh measurements.
+The reconstructed Schlyter research module is **7,351 raw bytes / 3,285 gzip bytes**. The reconstructed Meeus evaluator is 4,563 raw bytes and its coefficient module is 81,534 bytes: **86,097 raw bytes / 45,268 gzip bytes** for coefficient-first concatenation. These current measurements use Node v24.22.3, zlib `1.3.2.1-motley-285e94b`, level 9. `gzip-provenance.json` records the engine, exact concatenation order and source digests.
 
-Node warm timings retained by the integration agent were approximately 1.42 microseconds for native forward classification, 9.53 for copied core, 26.05 for core plus Schlyter analytic adapter, and 253.93 for Meeus. These were research-module invocation measurements, not whole-browser startup or real render-job budgets. Both adapters compute second derivatives; the Schlyter adapter also computes derivative-identity diagnostics. Browser startup and generated production payload remain unverified.
+The lost source formatting measured 7,466 / 3,344 bytes for Schlyter and 86,948 / 45,690 for coefficient-first Meeus. Those are historical measurements, not the current payload. Compression engine and concatenation order also matter: the current coefficient module is 42,632 gzip bytes under Node and 43,067 under Python zlib 1.3.2; current evaluator-first combined compression is 45,086 under Node, versus 45,268 coefficient-first. This research payload is not a measured generated-widget integration delta.
+
+The fresh integration benchmark on the reconstructed sources measured warm medians of approximately 0.749 microseconds for native forward classification, 4.398 for copied core, 12.867 for core plus Schlyter analytic adapter, and 98.830 for Meeus. Isolated compile/initialize/first-call medians were 1.227 milliseconds for the Schlyter adapter with the core already loaded, and 7.556 milliseconds for Meeus. The earlier, slower shared-host observations are retained separately in the integration benchmark's `priorObservedRun`; timings are not asserted identical across recovery.
+
+These are research-module invocation and isolated initialization measurements, not whole-browser startup or real render-job budgets. Both adapters compute second derivatives; the Schlyter adapter also computes derivative-identity diagnostics. Browser startup and generated production payload remain unverified. The exact current measurements, engine and limitations are in `../integration/cost-benchmark-node.json`.
 
 ## Scope and review limits
 

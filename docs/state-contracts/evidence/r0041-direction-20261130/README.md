@@ -1,5 +1,7 @@
 # R0041: exact-instant Moon direction and a compatible record cache
 
+**Follow-up:** [Existing Schlyter authority, scope comparison, pixel alternatives and measured cache history](followup/README.md) supersedes the product-authority recommendation and further qualifies taper/history feasibility below. Product defaults and filed acceptance rows remain unchanged.
+
 Research/design report, 2026-11-30. Baseline: `004339e4741a4478c49dc963489f4ad50f3cf20d`.
 
 This branch contains research programs, retained inputs/results and this proposed design. It changes no product source, generated output, existing contract or acceptance row. Nothing here is a production qualification, owner acceptance or proposed waiver of an unmet row. Issue 143's body was read; its comment history was not read. AGENTS.md and the requested parts of the pinned R0041 contract were inspected.

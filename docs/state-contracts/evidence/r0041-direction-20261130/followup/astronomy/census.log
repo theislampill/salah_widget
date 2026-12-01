@@ -1,0 +1,207 @@
+minute census 0 / 525600 2026-01-01T00:00:00.000Z
+minute census 44640 / 525600 2026-02-01T00:00:00.000Z
+minute census 89280 / 525600 2026-03-04T00:00:00.000Z
+minute census 133920 / 525600 2026-04-04T00:00:00.000Z
+minute census 178560 / 525600 2026-05-05T00:00:00.000Z
+minute census 223200 / 525600 2026-06-05T00:00:00.000Z
+minute census 267840 / 525600 2026-07-06T00:00:00.000Z
+minute census 312480 / 525600 2026-08-06T00:00:00.000Z
+minute census 357120 / 525600 2026-09-06T00:00:00.000Z
+minute census 401760 / 525600 2026-10-07T00:00:00.000Z
+minute census 446400 / 525600 2026-11-07T00:00:00.000Z
+minute census 491040 / 525600 2026-12-08T00:00:00.000Z
+{
+  "validation": {
+    "valueSamples": 525600,
+    "bitIdenticalFractionSamples": 525600,
+    "maxAbsoluteFractionDifference": 0,
+    "maxAbsoluteDerivativeIdentityResidual": 1.3877787807814457e-16,
+    "maxAbsoluteSecondIdentityResidual": 1.1102230246251565e-15,
+    "maxAbsoluteKeplerResidualRadians": 8.881784197001252e-16,
+    "derivativeProbe": {
+      "samples": 175,
+      "method": "five-point core fractions; research diagnostic only",
+      "stepsSeconds": [
+        60,
+        120
+      ],
+      "maxAbsoluteRateError60s": 3.7466452579293374e-8,
+      "maxAbsoluteRateError120s": 1.544878239223557e-8,
+      "binaryJulianDaySteps": {
+        "stepsSeconds": [
+          84.375,
+          168.75
+        ],
+        "stepsDays": [
+          0.0009765625,
+          0.001953125
+        ],
+        "maxAbsoluteRateError84_375s": 6.791890660995392e-11,
+        "maxAbsoluteRateError168_75s": 2.8880134395059542e-11,
+        "reason": "Binary-exact JD day increments avoid unequal effective steps from Julian-day quantization."
+      }
+    }
+  },
+  "directionMismatch": {
+    "authority": "sign(analytic rate at exact instant), no deadband, no zero-to-waxing fallback; initial 2026 direction +1; alternating 25 nondegenerate roots",
+    "publishedMismatchHours": 0.7418644295247394,
+    "effectiveMismatchHours": 0.7418644295247394,
+    "oppositeSignHours": 0.7418644295247394,
+    "zeroDurationHours": 0,
+    "rootEndpointUncertaintyHours": 0.0003488796318901908,
+    "meanAbsoluteRootSeconds": 106.82847785156247,
+    "widestWrongSignInterval": {
+      "type": "maximum",
+      "schlyterUtc": "2026-11-24T15:07:22.821Z",
+      "schlyterMs": 1795532842821.121,
+      "schlyterBracketMs": [
+        1795532842820.8923,
+        1795532842821.35
+      ],
+      "de441Utc": "2026-11-24T15:00:45.273Z",
+      "de441Ms": 1795532445273.9849,
+      "de441BracketMs": [
+        1795532445223.975,
+        1795532445323.9949
+      ],
+      "schlyterMinusDE441Seconds": 397.54713623046877,
+      "schlyterFraction": 0.9981221400722619,
+      "de441Fraction": 0.9981384530044777,
+      "wrongSignInterval": {
+        "startMs": 1795532445273.9849,
+        "endMs": 1795532842821.121,
+        "startUtc": "2026-11-24T15:00:45.273Z",
+        "endUtc": "2026-11-24T15:07:22.821Z",
+        "durationSeconds": 397.54713623046877
+      },
+      "gainAtDE441": 0.02025457442596403,
+      "maxWrongSignAbsGain": 0.02025457442596403,
+      "maxWrongSignAbsGainUtc": "2026-11-24T15:00:45.273Z",
+      "maxWrongSignAbsRatePerDay": 0.00013503870447900736,
+      "rootAnalyticSecondPerDay2": -0.029351171469129172
+    },
+    "maxAbsoluteWrongSignGain": 0.02025457442596403,
+    "limit": "Reference sign schedule inferred from retained DE441 extrema; no new continuous DE441 vector census. Point roots have measure zero. Numeric root brackets are not astronomical error bounds."
+  },
+  "taper": {
+    "hours": 511.77913373277454,
+    "minHours": 15.467987950575086,
+    "maxHours": 26.845181910129124
+  },
+  "nativeVsSchlyter": {
+    "sampleCount": 525600,
+    "gridStepSeconds": 60,
+    "fractionSignedNativeMinusSchlyter": {
+      "min": -0.019832162684072174,
+      "p50": -0.0001909815074830623,
+      "p90": 0.008238294719479953,
+      "p95": 0.011790914429446422,
+      "p99": 0.01673620242691881,
+      "max": 0.01801934364731561,
+      "mean": -0.00034242233145338313,
+      "rms": 0.006759452971181998
+    },
+    "fractionAbsoluteDifference": {
+      "min": 8.497614834013234e-10,
+      "p50": 0.0037210915020076674,
+      "p90": 0.011736534321256247,
+      "p95": 0.014677206252646713,
+      "p99": 0.018253009397011518,
+      "max": 0.019832162684072174,
+      "mean": 0.0050397004044827895,
+      "rms": 0.006759452971181934
+    },
+    "terminatorProxyPixelsAtD104": {
+      "min": 4.297941754716206e-7,
+      "p50": 0.7564751433164705,
+      "p90": 1.6303644265935233,
+      "p95": 1.8385502377667389,
+      "p99": 2.1453771567516786,
+      "max": 2.2353646600621033,
+      "mean": 0.813090979996508,
+      "rms": 0.982355085357324
+    },
+    "proxyDefinition": "D/2 * |acos(2*fNative-1)-acos(2*fSchlyter-1)|, D=104. Angular-displacement proxy only, not rendered pixel distance.",
+    "largestFractionDifferenceMinute": {
+      "row": 272346,
+      "utc": "2026-07-09T03:06:00.000Z",
+      "value": 0.019832162684072174
+    },
+    "largestProxyMinute": {
+      "row": 273552,
+      "utc": "2026-07-09T23:12:00.000Z",
+      "value": 2.2353646600621033
+    },
+    "refinedLargestFractionDifference": {
+      "ms": 1783566376553,
+      "value": 0.019832162741531212,
+      "utc": "2026-07-09T03:06:16.553Z",
+      "optimizerFinalWidthMs": 0.88427734375,
+      "method": "bounded golden search of minute-local extremum on shared integer UTC milliseconds; worst grid point retained as candidate; not a rigorous global bound"
+    },
+    "refinedLargestTerminatorProxy": {
+      "ms": 1783638723513,
+      "value": 2.2353646601939854,
+      "utc": "2026-07-09T23:12:03.513Z",
+      "optimizerFinalWidthMs": 0.88427734375,
+      "method": "bounded golden search of minute-local extremum on shared integer UTC milliseconds; worst grid point retained as candidate; not a rigorous global bound"
+    },
+    "largestProxyLocalMaxima": [
+      {
+        "row": 273552,
+        "value": 2.2353646600621033,
+        "utc": "2026-07-09T23:12:00.000Z"
+      },
+      {
+        "row": 231425,
+        "value": 2.162068509594013,
+        "utc": "2026-06-10T17:05:00.000Z"
+      },
+      {
+        "row": 40483,
+        "value": 2.161820721903407,
+        "utc": "2026-01-29T02:43:00.000Z"
+      },
+      {
+        "row": 507393,
+        "value": 1.9592392438092743,
+        "utc": "2026-12-19T08:33:00.000Z"
+      },
+      {
+        "row": 316359,
+        "value": 1.9109210686037787,
+        "utc": "2026-08-08T16:39:00.000Z"
+      },
+      {
+        "row": 477625,
+        "value": 1.84997955459569,
+        "utc": "2026-11-28T16:25:00.000Z"
+      },
+      {
+        "row": 85893,
+        "value": 1.8428203485465589,
+        "utc": "2026-03-01T15:33:00.000Z"
+      },
+      {
+        "row": 129760,
+        "value": 1.806806752825298,
+        "utc": "2026-04-01T02:40:00.000Z"
+      },
+      {
+        "row": 88802,
+        "value": 1.681752381153717,
+        "utc": "2026-03-03T16:02:00.000Z"
+      },
+      {
+        "row": 189365,
+        "value": 1.6704407476278487,
+        "utc": "2026-05-12T12:05:00.000Z"
+      }
+    ]
+  },
+  "codeBytes": {
+    "schlyterAnalyticAdapter": 7351,
+    "schlyterAnalyticAdapterGzip": 3285,
+    "optionalNewEphemerisPayload": 0
+  }
+}

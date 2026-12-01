@@ -131,7 +131,8 @@ node docs/state-contracts/evidence/r0041-direction-20261130/followup/pixels/deri
 node docs/state-contracts/evidence/r0041-direction-20261130/followup/pixels/cache-targets.cjs
 node docs/state-contracts/evidence/r0041-direction-20261130/followup/pixels/history-witnesses.cjs
 node docs/state-contracts/evidence/r0041-direction-20261130/followup/pixels/no-taper-oracle-counterexample.mjs
+node docs/state-contracts/evidence/r0041-direction-20261130/followup/pixels/check-recovery.cjs
 python docs/state-contracts/evidence/r0041-direction-20261130/followup/pixels/make-comparison.py
 ```
 
-Research jobs overlap other computation; their wall times are not browser-startup benchmarks. Retained matrix UTCs and numerical inputs identify the comparisons. Following a workspace interruption, the research programs and this prose were reconstructed from retained tool patches/results; regenerated evidence is checked against the retained numerical checkpoints before publication.
+Research jobs overlap other computation; their wall times are not browser-startup benchmarks. Retained matrix UTCs and numerical inputs identify the comparisons. Following a workspace interruption, the research programs and this prose were reconstructed from retained tool patches/results. All six matrices (2,122 comparisons), the four-cell direct no-taper counterexample, projection checks, accepted-target fixture rerasterization and selected history witnesses were regenerated. **All 50 numerical recovery checks pass**, with no discrepancies in the retained maximum-code and changed-pixel checkpoints (`recovery-verification.json`). The compact/decoded asset hashes also match. This is numerical reproduction from retained checkpoints, not a byte comparison to the unavailable original output files.

@@ -2,9 +2,13 @@
 
 ## Review identity and recovery status
 
-This review was completed independently of the cache model author before the shared scratch workspace disappeared during final review. Its substantive findings and subject digests survive in the conversation and are restored here. This is a recovered review record; it must not be represented as a fresh review of replacement bytes until those replacement artifacts have been rebound and checked.
+This review was completed independently of the cache model author before the shared scratch workspace disappeared during final review. Its substantive findings and subject digests survived in the conversation and are restored here. A final read-only review has now rebound the findings to the reconstructed current sources and regenerated results; `cache-review-subject.json` records both generations explicitly.
 
 The originally reviewed final model SHA-256 was `0a626dad293c5e916a4bd2582dab88839f40461c7f15d95da3fb432ae4996de0`. Its annual-results SHA-256 was `d4846fdf26d5e1a10bbb261df79c95eea2e7ad30788a8441083eabbea3e76cb8`. The final model matched all 65 retained exact-VM traces. The review did not perform a new broad annual run and did not modify the cache implementation.
+
+The current model SHA-256 is `dbd22f5c7467bc65a8b058df45e7d80f3379857dff7469c3da9752bd4d9db9d2`; current annual results are `4ef04ac62e2410cf182fc14e2958f804c46312142125ce77f2ad7fbf406df17c`. Current recovery verification matches **89 aggregate assertions** and includes a receipt for **65 fresh exact-host VM cases**. Those are different counts: there are not 89 VM cases. The same separate 13-invalidation fixture exercises I70. Reconstructed source formatting and digest fields differ; old annual-JSON byte identity is not claimed.
+
+The final review reread pending direction/regime equality (`cache/model.mjs:101`), dispatch-opportunity search and exact polling of blocked prospective dispatch (`cache/model.mjs:119,168`), actual adoption before rendezvous disarming (`cache/model.mjs:153`), durable quiet-window rejoin and year censoring (`cache/history-analysis.mjs:22`), and policy-specific `W_S` versus `T` origin. All four concrete corrections listed below survive reconstruction. The regenerated measurements preserve the original conclusions and limits. No new broad execution or expanded qualification was performed by this reviewer.
 
 ## Finding
 

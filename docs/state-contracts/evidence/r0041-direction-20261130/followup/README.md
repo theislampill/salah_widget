@@ -93,18 +93,18 @@ In the retained 2026 computation its zero-lead intervals cover every expanded DE
 | Published / effective error against DE441, 2026 | 47.1955 / 45.8622 h | .741864 / .741864 h | .043214 / .043214 h |
 | Worst turning-time discrepancy | 237.976 min | 6.626 min | 13.505 s |
 | New ephemeris coefficients | None | **None** | 60,840 decoded bytes; 2,425 Earth terms plus lunar tables |
-| Measured research JS addition | 0 | 7,466 raw / 3,344 gzip bytes | 86,948 raw / 45,690 gzip bytes |
-| Astronomical lunar models left in product tree | 2 | 2 | 3 |
-| Isolated cold compile + initialize + first call, median | .315 ms | 2.715 ms | 15.520 ms |
-| Warm relevant call, median | 1.422 µs, forward-minute rule | 26.047 µs, unchanged core + analytic adapter | 253.933 µs, fraction + analytic rate |
+| Measured research JS addition | 0 | 7,351 raw / 3,285 gzip bytes | 86,097 raw / 45,268 gzip bytes |
+| Astronomical lunar models shipped after choice | 2 | 2 | 3 |
+| Isolated cold compile + initialize + first call, median | .126 ms | 1.227 ms | 7.556 ms |
+| Warm relevant call, median | 0.749 µs, forward-minute rule | 12.867 µs, unchanged core + analytic adapter | 98.830 µs, fraction + analytic rate |
 
-Model counts exclude the existing mean-cycle footer helper, which remains in all three cases. Coherent fraction/rate does not remove native coordinates and lit-limb code. Research-only independent oracles are not new deployed authorities.
+Model counts exclude the existing mean-cycle footer helper, which remains in all three cases. Coherent fraction/rate does not remove native coordinates and lit-limb code. This research PR retains the independent third model as a test oracle regardless of the product choice; these counts describe shipped product authorities, not the number of research implementations in the repository.
 
-These timing figures come from one **Node v24.22.3** Linux host, not a browser or whole-widget startup. Cold Schlyter timings assume the existing core module is loaded; both adapters include second derivatives and diagnostic overhead. The attempted Chromium run could not start because the launcher exists without its executable. All browser startup, prayer-first-paint and target-device responsiveness costs remain **UNVERIFIED**.
+These timing figures come from one **Node v24.22.3** Linux host, not a browser or whole-widget startup. Cold Schlyter timings assume the existing core module is loaded; both adapters include second derivatives, and Schlyter also includes derivative-identity diagnostics. The attempted Chromium run could not start because the launcher exists without its executable. All browser startup, prayer-first-paint and target-device responsiveness costs remain **UNVERIFIED**.
 
-The unchanged core alone costs **9.531 µs/call** in that benchmark. The full Schlyter bridge costs **.026 ms per minute at one call/minute**, **6.25 ms/minute at 250 ms polling**, or **93.77 ms/minute at 60 Hz**. Meeus costs **.254 / 60.94 / 914.16 ms/minute** at the same call counts. These are arithmetic work estimates, not measured widget invocation rates; prospective cache forecasts add evaluations. Equal exact UTC instants can share a result, but caching direction by floored minute would violate the proposal.
+The unchanged core alone costs **4.398 µs/call** in that benchmark. The full Schlyter bridge costs **.0129 ms per minute at one call/minute**, **3.09 ms/minute at 250 ms polling**, or **46.32 ms/minute at 60 Hz**. Meeus costs **.0988 / 23.72 / 355.79 ms/minute** at the same call counts. These are arithmetic work estimates, not measured widget invocation rates; prospective cache forecasts add evaluations. Equal exact UTC instants can share a result, but caching direction by floored minute would violate the proposal.
 
-Payload gzip values use Node's compressor and coefficient-first concatenation; compressor versions and concatenation order are recorded. The source single-file widget is already **81,899,639 bytes** at the pinned commit: the packed Meeus research evaluator is about **0.106%** of that raw size. The strongest argument for Schlyter is avoiding a third authority and its maintenance, not pretending that the measured 87 kB dominates that file. [Benchmark](integration/cost-benchmark-node.json); [packing and gzip provenance](astronomy/gzip-provenance.json).
+Payload gzip values use Node's compressor and coefficient-first concatenation; compressor versions and concatenation order are recorded. These are the fresh measurements after source reconstruction. The earlier run measured Schlyter at 26.047 µs/call and 2.715 ms cold, and Meeus at 253.933 µs/call and 15.520 ms cold; those prior observations are retained separately. The variation reinforces why these are isolated measurements, not browser cost guarantees. The source single-file widget is already **81,899,639 bytes** at the pinned commit: the packed Meeus research evaluator is about **0.105%** of that raw size. The strongest argument for Schlyter is avoiding a third authority and its maintenance, not pretending that the measured 86 kB dominates that file. [Benchmark](integration/cost-benchmark-node.json); [packing and gzip provenance](astronomy/gzip-provenance.json).
 
 ## 2. The scopes made visible
 
@@ -216,7 +216,7 @@ The annual fixture is cold-started January 1, with native snapshots held from ea
 |---|---:|---:|---|
 | Main | 69,217 / 69,216 | 0 h | Reference |
 | Mixed full lead | 71,144 / 69,116 | 3,219.686 h | 29 d 9 h 5 m 15.5 s maximum from **W_S** exits; not independent W_DE |
-| Original mixed current-band taper | 69,018 / 69,018 | 7,098.519 h | **No finite annual maximum:** 2 tails year-censored |
+| Original mixed current-band taper | 69,018 / 69,018 | 7,098.519 h | **No qualified finite maximum established:** 2 tails year-censored |
 | Mixed record-provenance / prospective-I70 taper | 69,006 / 69,006 | 7,301.617 h | 103 d 18 h 51 m 30 s; crosses seven subsequent T intervals |
 | Coherent current-band taper | 74,508 / 74,508 | 8,760 h | Intrinsic model change, not a history-only exception |
 | Coherent prospective-I70 taper | 74,500 / 74,499 | 8,760 h | Same qualification |
@@ -298,3 +298,7 @@ A real annual pixel experiment needs a declared observer/geometry/weather/light 
 **The choices are coupled.** Coherent fraction cannot use a W/T/H-only identity exception; it needs a model-migration row. A full switch cannot honestly retain W-only identity with the measured Schlyter residuals and cache history. The recommended coherent taper avoids making legacy-history byte identity the design objective, but requires the wider phase/light scope to be approved and tested explicitly.
 
 **Not yet available:** actual annual changed-card-pixel hours, global annual pixel maxima, online forecast/shadow qualification, real refined-tier history and browser startup costs. These remain open measurements. No owner is asked to accept an unmet row as a residual.
+
+## Evidence recovery and reproduction
+
+The local workspace disappeared during packaging. Sources were reconstructed and computations repeated before the final PR update. The minute grid and packed coefficients reproduced their original hashes; cache and pixel recovery receipts compare regenerated results with retained prior-run checkpoints. Current benchmark bytes/timings are from the reconstructed sources, with prior observations identified separately. See [REPRODUCTION.md](REPRODUCTION.md) for the evidence inventory, intermediate-data policy and command order.
