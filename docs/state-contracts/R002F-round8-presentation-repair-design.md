@@ -38,6 +38,27 @@ Advancing the stellar watermark must not starve gas convergence. A current-revis
 
 If neither producer supplies newer admitted light, the implementation cannot manufacture new celestial state. Preserve actual age/provenance and the existing expiry/degradation route; claim no universal continuity through arbitrary worker or renderer failure. A repeated bright-catalogue UI fallback is not silently introduced: it can create catalogue-quality changes, cost and watermark starvation.
 
+### B implementation boundary
+
+The candidate implements the two routes in `NativeDisplayedSky` and the bounded,
+already-produced component join in `real-sky/native-display-light.mjs`. The
+current gas target, stellar sample and diffuse producer may have different UTCs;
+the display metadata discloses them separately. A compatible gas goal is retained
+only while preparation is outstanding, within the original gas-age and current-job
+bounds. Settled failure, scene/optical changes and ordinary adoption after
+convergence keep their existing routes. The restoring bright preview reports its
+own actual quality instead of inheriting a preceding full-catalogue label.
+
+`tests/r002f-closure-current-stellar.cjs` exercises actual physical-producer arrays
+and real display-worker-thread output, including repeated 3500 ms transport delay,
+source positions/bytes, current-only diffuse, original-age expiry, scene reset and
+six behavioral defect controls. Its delayed schedule can keep gas at weight zero
+until a later weight-one response arrives: this control establishes convergence
+and current stellar light, **not smooth gas motion under that delay**. The bounded
+join also performs measurable full-card UI composition; its Node timings do not
+qualify native responsiveness. Temporary producer extinction, physical/experiential
+coherence, native timing and owner viewing remain open acceptance observations.
+
 ## C. Current-only diffuse appearance
 
 Use a separate, disclosed presentation gain for the current producer's diffuse plane. Keep the physical plane and its producing UTC immutable. Never select an outgoing diffuse image as a transition source, scale the physical plane in place or treat a presentation gain as new physical authority.
