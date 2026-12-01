@@ -1,0 +1,80 @@
+{
+  "schema": "twilight-chroma-seam-browser-setup-v1",
+  "subjectCommit": "004339e4741a4478c49dc963489f4ad50f3cf20d",
+  "sourceIndexSha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61",
+  "node": "v24.22.3",
+  "playwright": "1.62.1",
+  "status": "INCOMPLETE",
+  "claim": "Browser-visible twilight seam and refresh movement",
+  "attemptedLaunch": {
+    "family": "chromium",
+    "executablePath": "/usr/bin/chromium",
+    "headless": true,
+    "args": [
+      "--disable-dev-shm-usage"
+    ],
+    "chromiumSandbox": true,
+    "result": "FAILED_BEFORE_PAGE_CREATION",
+    "exitCode": 127,
+    "stderr": [
+      "/usr/bin/chromium: 9: [: 5225709568: unexpected operator",
+      "/usr/bin/chromium: 153: exec: /usr/lib/chromium/chromium: not found"
+    ],
+    "browserVersion": null
+  },
+  "systemChromium": {
+    "wrapperExists": true,
+    "libraryLink": "/opt/codex/browsers/chromium",
+    "actualExecutableExists": false
+  },
+  "managedEngines": {
+    "chromium": {
+      "expectedExecutable": "/home/agent/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome",
+      "exists": false,
+      "observed": false
+    },
+    "firefox": {
+      "expectedExecutable": "/home/agent/.cache/ms-playwright/firefox-1538/firefox/firefox",
+      "exists": false,
+      "observed": false
+    },
+    "webkit": {
+      "expectedExecutable": "/home/agent/.cache/ms-playwright/webkit-2336/pw_run.sh",
+      "exists": false,
+      "observed": false
+    }
+  },
+  "observations": {
+    "pagesCreated": 0,
+    "screenshots": 0,
+    "clips": 0,
+    "measuredPanelGeometry": false,
+    "measuredThroughGlassVisibility": false,
+    "measuredRefreshMovement": false
+  },
+  "plannedInputs": {
+    "site": {
+      "lat": 40,
+      "lon": -75,
+      "heightM": 0
+    },
+    "camera": {
+      "azDeg": 180,
+      "altDeg": 45,
+      "fovYDeg": 90,
+      "rollDeg": 0
+    },
+    "lp": 0,
+    "utcMsBySolarAltitude": {
+      "-3": 1774049009163,
+      "-4": 1774049323159,
+      "-5": 1774049637444,
+      "-6": 1774049952089,
+      "-7": 1774050267168,
+      "-8": 1774050582754,
+      "-9": 1774050898926
+    },
+    "inputKind": "Planned reproducible synthetic clock/site/clear-weather setup, not an actual provider observation; not executed"
+  },
+  "nextDiscriminator": "Supply functional Chromium, Firefox and WebKit executables; run the untouched card and retain native-size complete-card plus sky-canvas captures and a 60-second 1x refresh recording."
+}

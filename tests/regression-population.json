@@ -1670,6 +1670,19 @@
  ],
  "exclusions": [
   {
+   "path": "tools/cp9/measure_twilight_chroma_seam.mjs",
+   "reason": "Opt-in diagnosis of the pinned twilight chroma discontinuity; emits measurements and causal controls, not a passing product-qualification verdict.",
+   "owner": "twilight-chroma-seam-20261130 draft (proposed R0034 amendment, unfiled)",
+   "recipe": {
+    "argv": [
+     "node",
+     "tools/cp9/measure_twilight_chroma_seam.mjs",
+     "<fresh-output-dir>"
+    ],
+    "protocol": "twilight-chroma-seam-measurement/1 results.json and lossless PNGs; no PASS claim"
+   }
+  },
+  {
    "path": "tests/install-builder.cjs",
    "reason": "spawns Bash against the installer; not headless/effect-free here",
    "owner": "installer qualification (docs/state-contracts/R0016.md and installer-coordination)"
