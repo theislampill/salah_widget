@@ -2899,15 +2899,14 @@ Original audit: **new (R0034 sky-physics registry pass)** · Status D / I / V: *
   owns computed-style and geometry evidence. The loader transitions from fallback to `html.webfonts` after face
   admission ([ISM-PRAY-008](#ism-pray-008)). The browser instrument holds the stylesheet response for the fallback
   observation, drives the class as a control and then releases the fixture to observe the loader's own class write.
-  Read fan style and the hidden box in each root state before using the separate A1 control for used size, centring
-  and unblurred mask bounds. The instrument observes structure early and admits the entry URL, local request,
-  and routed current timetable before scoring it. An unadmitted page is unmeasured. A measured display or
-  geometry mismatch can disprove the sampled baseline. For mutant credit the failure must match the named
-  witness. Campaign scope and terminal receipt admission are recorded under [ISM-BLD-007](#ism-bld-007).
-  The [Node pre-filter](tests/r003c-fan-cascade.cjs) rejects unsupported governed constructs and checks
-  authored inputs without claiming browser effects. The builder owns the stylesheet association
-  ([ISM-BLD-001](#ism-bld-001)); the native painter owns the scalar; CSS reads both. Pixel evidence still uses the
-  matched visual comparison.
+  At each font phase the instrument measures the B box and A1 exposed geometry, the computed masks,
+  the complete DOM ancestor chain and the clipped fan's viewport intersection. The source projection keeps
+  both authored mask namespaces distinct while the engine resolves their values. The Node prefilter establishes
+  bounded byte facts and defers CSS presentation as NEEDS-ENGINE. A native result remains UNMEASURED until the
+  entry and generated stylesheet identities, timetable admission, route settlement and context disposal are
+  established. The painter owns publication, the builder owns stylesheet association and the visual comparison
+  supplies pixel evidence. The repair leaves disposition B PENDING OWNER SELECTION.
+  [Engine qualification boundary and owner commands](docs/state-contracts/R003C-S3-engine-authority.md)
   For S3-05b, the capture operator leaves the shortlist open if the panel misses the alpha-1.0 control
   or reports a difference in blind identical pairs. Apply the measured threshold only after both controls
   pass. Disposition selection remains with the owner.
@@ -3773,12 +3772,12 @@ Original audit: **C13** · Lane papers: [F](docs/audit/post-rlgwo/lanes/F-instal
 - **Status accepted (R0029, issue 90).** D / I / V **EIV / EEV / EEV**, per the [R0029 final certificate](https://github.com/theislampill/salah_widget/issues/90#issuecomment-6860166513).
 - **Status evidence.** D: [R0029 contract](docs/state-contracts/R0029.md) + AGENTS CP9 sentence · I: explicit, centralised in `generated_outputs.py` · V: `tests/real-sky/generator_atomicity_test.py` (12 tests) and the re-expressed R0027 tests, with mutation controls recorded in R0029.md; independent review passed at candidate `c9290f8b` with advisories (orchestrator records the reference); codes change only on acceptance
 - **Work orders.** R0027 (issue 69: spectral transform added); R0029 (issue 90: staging, guards, inventory)
-- **PROPOSED (R003C S3 entry binding).** The [browser instrument](tests/r003c-fan-browser.cjs) reads the active generated
-  stylesheet, computed styles and real boxes in the linked and inlined entries under [ISM-SKY-035](#ism-sky-035).
-  It distinguishes active from inert association. The offline inert-sheet control wraps the full style element
-  and checks for one inert template child and no matching live sheet before measuring the loss of the generated
-  hide. Mutant bytes are served from disposable scratch and a separate CSSOM control removes and restores only
-  the fan selector. The builder remains the sole generated-output writer.
+- **PROPOSED (R003C S3 entry binding).** The sampler compares the digest of the loopback response buffer
+  fulfilled to the browser with the expected rebuilt entry and linked sheet. The offline entry contains the
+  generated CSS, which the sampler binds to the active style. Its inert control requires one matching template
+  child and zero live copies. The A1 diagnostic excludes only the fan from the generated hide declaration and
+  restores it after measurement. The builder retains ownership of the generated outputs.
+  [Served-byte transport](tests/r003c-fan-transport.cjs) · [Sampler](tests/r003c-fan-browser.cjs)
 - **Accepted evidence.** `tests/real-sky/native_spectral_cache_build_test.py` 8 OK; build-twice parity (lane F probe: 0 diffs over 509 files; integrator re-run at hand-back). R0029 executor evidence (not yet accepted): see R0029.md ledger
 - **Tests.** `tests/real-sky/native_spectral_cache_build_test.py`, `native_horizon_build_test.py`, `generator_atomicity_test.py`
 - **Observed facts.** integrator confirmed write order and assert lines; R0029 re-ran S0–S4 at `5b846476` (G-01) and reproduced every partial state
@@ -3970,33 +3969,21 @@ Original audit: **new (NEW-F-05; carries EF01)** · Lane papers: [A](docs/audit/
 - **R0028 (issue 89) — documented / enforced / verified.** D: [R0028 contract](docs/state-contracts/R0028.md) (population, protocols, ledger fields, transitions, verdict `PASS_WITH_DECLARED_FAILURES (n)`, exit 3). I: enforced in `tools/cp9/run_native_regressions.py` (`load_population`, `census`, `load_ledger`, `adjudicate`) over `tests/regression-population.json` and `tests/expected-failures.json`. V: `tests/test_regression_ledger.py` (G-05..G-10 controls and six runner mutants, all killed; deleted or unlisted glob members are setup errors) beside the unchanged 42 R0017 runner controls; executor runner receipt on the candidate recorded in R0028.md. Unresolved: independent review (G-18), owner DG-1/DG-2, and the `pending-owner-decision` / `undetermined` entries listed in R0028.md.
 - **Proposed status (R0028, issue 89).** D / I / V **EIV / EEV / EIV**, taking effect only after independent review and acceptance; the cells above stay at the audit baseline until then.
 - **PROPOSED (R0028, issue 89).** Make the phase 1 case scope explicit in the existing population machine. The instrument defines literal row registrations, the manifest maintainer declares omissions with their owning orders, and the runner writes scope for receipt readers after classifying the terminal. A missing, stale or overlapping declaration, or a row-shaped literal passed to an unrecognised wrapper, fails the command. Scope is absent for a command without opt-in, null with a reason when an opted-in terminal cannot prove it, and a list with its count after successful reconciliation. See [R0028 §12](docs/state-contracts/R0028.md#12-case-scope-in-the-registered-population) for the scope convention, guards and offline controls. Other instrument conventions, ledger state and aggregate verdict rules retain their current owners.
-- **PROPOSED (R003C S3 registration).** The manifest writer registers the S3 browser command and lists its helpers as
-  modules. The driver emits prefixed observation diagnostics and one bare JSON terminal for the runner's `auto`
-  parser. The runner owns receipt admission, which requires a complete terminal with named browser cases.
-  The driver admits the requested CLI mode before installing the network guard, listening or launching.
-  An unknown option, conflicting campaign selection or invalid engine selection stops before those effects.
-  Launch, route, fixture or missing observation errors withhold credit. The [observation code](tests/r003c-fan-observation.cjs)
-  reports the phase, measurements and exact check labels with diagnostic details. The sampler requires the
-  requested phase and finite B and A1 rectangles, centre and cutoff to admit a clean observation.
-  The sampler snapshots enabled screen-applicable inline head sheets. The Node tokenizer admits authored
-  mask lanes from the unique top-level fan rule with the conic background. Comments, strings and nested
-  print rules cannot supply declarations. The engine owns computed style and layout.
-  A measured missing hide rule can report the B box and a binding failure without A1 layout.
-  The driver withholds the baseline terminal on incomplete observations. The campaign records incomplete
-  targets as unmeasured and reconciles every selected target before exit.
-  [Chromium](tests/r003c-chromium.cjs) and [Playwright](tests/r003c-fan-playwright.cjs) own each allocated context
-  until page setup completes. They dispose it on setup rejection before propagating the failure, and Chromium
-  removes the session listener. The sampler releases its font gate on either outcome and closes a returned page
-  after use. Failure to dispose a context
-  bars new pages on that engine until the driver closes it. Later targets on that engine report unmeasured.
-  The [campaign](tests/r003c-fan-mutants.cjs) credits detection only on an admitted subject with a label
-  assigned to the seeded change, including phase where required. A different property mismatch leaves the
-  control undetected. Each target needs a unique mutation anchor and a changed served subject before measurement.
-  Failure to construct or write the target yields an unmeasured record with the entry and reason, without
-  a subject digest or detection witness. A shared sheet anchor failure leaves both entries unmeasured.
-  The campaign continues with independent targets. A surviving control fails the campaign.
-  An unmeasured control leaves it incomplete unless a measured failure already defeats it.
-  The [offline driver controls](tests/r003c-fan-driver.test.cjs) exercise these guards with test doubles.
+- **PROPOSED (R003C S3 registration).** The registered browser command emits prefixed diagnostics and a
+  single bare terminal JSON object after cleanup. The runner's `auto` protocol requires named baseline cases.
+  Invalid command modes stop before launch. A native reading requires the requested entry and sheet identity,
+  admitted timetable, observed font phase, finite geometry where applicable, settled requests and successful
+  context disposal. Each adapter retains late failures through disposal and the final request drain. A failed
+  disposal bars subsequent pages on that engine. Sampling and cleanup errors remain available together.
+  The lifecycle and protocol tests use controlled failures and grant no native CSS credit.
+  [Lifecycle](tests/r003c-fan-lifecycle.cjs) · [Sampler](tests/r003c-fan-browser.cjs)
+  The campaign requires independent REALISED evidence before DETECTED. A winning marked property must match
+  its requested value and change on removal. The detector must agree with the proof's phase, stage, observed
+  target and allowed effect. Binding, node and lane seeds have explicit structural proofs. A construction
+  failure or unrealised seed is UNCONSTRUCTED. An unadmitted, unsettled or missing observation is UNMEASURED.
+  A realised control without its assigned witness is SURVIVED. Independent targets continue and the terminal
+  reconciles every selected entry target. Native qualification remains UNMEASURED until all three engines
+  produce their complete evidence. [Campaign and owner totals](docs/state-contracts/R003C-S3-engine-authority.md)
   The [S3 manifest check](tests/r003c-anticrep-docs.test.cjs) checks that command inputs do not overlap module
   and exclusion registrations. Separately, the row-scope reader still scans
   original lines after skipping comments in its wrapper check. A commented-out row can enter the omitted inventory
