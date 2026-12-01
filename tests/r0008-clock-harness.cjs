@@ -33,7 +33,10 @@ const skySources = source.includes('function beginSkyScene(') ? {
   astronomy: slice('// ---- accurate Moon position', '// ---- moon phase'),
   stars: slice('let _starEls=[]', 'function buildStars()'),
   moonSurface: slice('let _mAlb=null', '(function loadMoonMaps()'),
-  moonGeometry: slice('let moonSky=', '// Raw backing-canvas'),
+  // R0022: the painted-Moon target record lives just outside the accepted material section,
+  // ahead of this region; bind it with the geometry it serves (whole record, unchanged).
+  moonGeometry: (source.includes('// R0022 target record end') ? slice('let _paintedMoonTarget=', '// R0022 target record end') : '') +
+    slice('let moonSky=', '// Raw backing-canvas'),
   cloudMotion: slice('let _cloudFieldSeed=0', '// puff template'),
   scene: slice('function skySceneIdentity()', '// build the animated weather overlay once'),
   // The R000B cloud publication owners above read the actual weather target

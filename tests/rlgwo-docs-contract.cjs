@@ -307,7 +307,8 @@ function mentions(name, tokens) {
       // R0022 compact-aureole candidate rebind (issue 34): moonTruth disclosure, painted lunar geometry, committed-frame observation and slot-receipt renewal.
       // R0022 target-epoch candidate rebind (issue 34): bd30e2c1... -> 765b4a74... (native target record and epoch, geometry preparation before capture; the executed force branches retain their assertions).
       // R0022 candidate rebind (issue 34): 765b4a74... -> c5620a9b... (the target record moves outside the accepted Moon material section; no behaviour change).
-      assert.equal(digest(body),"c5620a9bdf507d31a8a91bd88d01623cbbd7cd3232e8d1e367188d44abde0f68",'delegated native script changed');
+      // R0022 candidate rebind (issue 34): c5620a9b... -> 61eb9447... (end marker after the target record for the VM harnesses).
+      assert.equal(digest(body),"61eb944726c86c82477a5c67471192b4d0a1e31bfbc1e0d3caa57e06860a9c30",'delegated native script changed');
       // R0034 re-bind (issue 101): entry 3a93bfc9... -> dbc77c67...; R0034 changes only bundled real-sky modules
       // (first-paint script and native-sky bundle), not the native body (ae528330 unchanged) or the pinned block.
       // R0041 candidate re-bind (issue 143): entry c2c827c7... -> 73964824... -> 1cf18db5... -> 0b5e7038... -> 429c2f83... -> 4965456b... -> 8bcf3ecb... -> 675b182c... -> 88411488... (candidate; preview-clear route) (generated from the R0041 authored sources above).
@@ -315,7 +316,8 @@ function mentions(name, tokens) {
       // R002F-A2 S1 rebind (issue 96): rebuilt delegated source.
       // R0022 target-epoch candidate rebind (issue 34): generated entry 1c574c1c... -> f741a6bb... (rebuilt from the target-epoch authored sources).
       // R0022 candidate rebind (issue 34): generated entry f741a6bb... -> 6137e14c... (rebuilt with the target record outside the accepted Moon material section).
-      assert.equal(digest(source),"6137e14c3e4d75c0c1f858ae148508ffcdc708fa44e9bf700ff362e74cc18a5a",'delegated current generated entry changed');
+      // R0022 candidate rebind (issue 34): generated entry 6137e14c... -> d7e21553... (same end marker).
+      assert.equal(digest(source),"d7e21553d031196b7e3ff7c0a3ea6e155a4d7021f0d4a52e6fe4f518600b1217",'delegated current generated entry changed');
       clampLine = clamps[0];
       eligibility = helper + '\n' + wrapper + '\n' + calls[0];
     } else if (source.includes('function lunarPresentation(')) {

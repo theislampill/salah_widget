@@ -86,7 +86,8 @@ function harness(options={}){
     // R0022: generation/reset and the real loop now reach the native target
     // owner. Bind its actual record/helpers; numerical Moon paint stays outside
     // this request fixture, with its original renderMoon double below.
-    (raw.includes("let _paintedMoonTarget=")?slice("let _paintedMoonTarget=","// Geometry identity belongs"):"")+"\n"+
+    // The record now ends at its own marker, outside the accepted material section.
+    (raw.includes("let _paintedMoonTarget=")?slice("let _paintedMoonTarget=",raw.includes("// R0022 target record end")?"// R0022 target record end":"// Geometry identity belongs"):"")+"\n"+
     "function loadWx(){} function fetchWeather(){} function fetchRadar(){} function syncWeather(){} function renewWeather(){}\n"+   // R002F: the loop's renewal opportunity (same boundary double)
     // Header withdrawal is now independent of prayer readiness. These are
     // weather-boundary doubles, like fetchWeather above; actual header/effects

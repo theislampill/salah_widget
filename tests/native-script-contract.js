@@ -71,6 +71,14 @@
   // merely fewer surviving script tags. Current generated semantic mutants remain admissible:
   // no current native-body digest is pinned here.
   const RETAINED_INPUTS=Object.freeze({
+    // R0022 candidate (issue 34): end marker after the target record for the VM harnesses; rebuilt authored source and legacy Moon structural control.
+    '9d16f9052d1637f5f0d65f8211189012d736913623c9c4b0c3661210377e16ff':Object.freeze({
+      profile:'current-authored-native',kind:'current-authored-source',commit:'candidate',path:'src/native/index.html',layout:'config,native'}),
+    '367b00c9121601cb397bcf6bf186cc128c9646a2d1bb49134b6cce61d57e3a9e':Object.freeze({
+      profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'candidate',path:'index.html',
+      parentSha256:'d7e21553d031196b7e3ff7c0a3ea6e155a4d7021f0d4a52e6fe4f518600b1217',
+      transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.',
+      layout:'config,first-paint,native,sky,moon-file,moon-host'}),
     // R0022 candidate (issue 34): the target record moves outside the accepted Moon material section
     // (no behaviour change); rebuilt authored source and legacy Moon structural control. Previous pins retained.
     '49e3050b3ddc1c443d577c1422e259918b4c59e33b013399208e0517bd6a8195':Object.freeze({

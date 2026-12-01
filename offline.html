@@ -7139,6 +7139,7 @@ function preparePaintedMoonTarget(resuming=false){
   // renderMoon owns the geometry commit/failure boundary.
   catch(error){recordRenderFault("moon-geometry",error);}
 }
+// R0022 target record end (VM harnesses slice the record up to this line).
 // Only a terminal map error admits this calendar surface. Pending remains unavailable.
 // Reuse the PBR backing buffer, phase direction and limb coverage; keep any decoded albedo.
 // Without albedo this is a plain procedural phase disc, not claimed lunar terrain or moonlight.

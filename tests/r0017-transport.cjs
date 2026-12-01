@@ -237,7 +237,8 @@ async function main(){
     // R002F-A2 S1 rebind (issue 96): structural fixture derived from this generated entry.
     // R0022 compact-aureole candidate rebind (issue 34): same transform over the target-epoch producer/publication repair.
     // R0022 candidate rebind (issue 34): a4c02e44... -> 8ce7a86e...; same transform over the entry rebuilt with the target record outside the accepted Moon material section.
-    assert.equal(sourceProfiles.legacyMoon.sourceSha256,'8ce7a86e682330c68dff93d3c9d3ce8a04cb647f03c06652260ec3296a1b8348','retained structural input must be explicitly rebound on source change');
+    // R0022 candidate rebind (issue 34): 8ce7a86e... -> 367b00c9...; end marker after the target record (VM harness boundary).
+    assert.equal(sourceProfiles.legacyMoon.sourceSha256,'367b00c9121601cb397bcf6bf186cc128c9646a2d1bb49134b6cce61d57e3a9e','retained structural input must be explicitly rebound on source change');
     const h=await setup('healthy',{source:legacySource});assert.match(h.report.error,/Controlled parser stop/);
     assert.equal(h.report.storageIsolated,true);assert.equal(h.realStorageCalls,0);
     assert.equal(h.report.sourceSha256,sourceProfiles.legacyMoon.sourceSha256);
