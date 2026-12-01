@@ -91,6 +91,7 @@ EXTENDED_PROTOCOLS = ('case-lines', 'json-lines', 'json-cases', 'unittest-cases'
 # Completion reasons that prove the classified output is a whole terminal population.
 COMPLETE_REASONS = ('complete TAP terminal', 'complete named result array',
                     'complete case lines and matching JSON terminal')
+UNITTEST_TOTAL = re.compile(r'^Ran (\d+) tests? in [\d.]+s$', re.M)
 CENSUS_PATTERNS = ('tests/*.cjs', 'tests/*.js', 'tests/*.mjs', 'tests/*.py', 'tests/**/*.test.cjs',
                    'tests/**/*.test.mjs', 'tests/**/*_test.py', 'tests/**/*.cjs', 'moon/tests/*.test.cjs',
                    'moon/tests/*.py', 'tools/**/test_*.py')
@@ -242,21 +243,29 @@ def terminal_json(text):
     return None
 
 
+def apply_outer_incompletion(result, payload):
+    if payload is not None and payload.get('status') == 'INCOMPLETE':
+        if result['status'] != 'FAIL':
+            result.update(status='INCOMPLETE', executionProven=False)
+        result.update(complete=False, reason='outer JSON result reports incomplete execution')
+    return result
+
+
 def classify_output(text, protocol='auto'):
     exclusions = re.findall(r'^SKIP_(?:HISTORICAL|SUPERSEDED|EXPLICIT) .+$', text, re.M)
     exclusions += re.findall(r'^\s*(?:ok|not ok) .+ # (?:SKIP|TODO)\b.*$', text, re.M | re.I)
     if protocol == 'unittest':
-        ran = re.search(r'^Ran (\d+) tests? in [\d.]+s$', text, re.M)
-        if ran and int(ran[1]) > 0 and re.search(r'^OK\s*$', text, re.M):
-            return output_result('unittest', 'PASS', {'tests': int(ran[1])},
+        cases, complete = unittest_cases(text)
+        if complete and all(case['state'] == 'pass' for case in cases):
+            return output_result('unittest', 'PASS', {'tests': int(UNITTEST_TOTAL.search(text)[1])},
                                  'complete unittest terminal')
         return output_result('unittest', reason='unittest completion not proved')
 
-    tap = {field: re.findall(r'^# ' + field + r' (\d+)$', text, re.M) for field in FIELDS}
+    tap = {field: list(re.finditer(r'^# ' + field + r' (\d+)$', text, re.M)) for field in FIELDS}
     if any(tap.values()):
         if any(len(values) != 1 for values in tap.values()):
             return output_result('tap', reason='missing/ambiguous TAP totals', exclusions=exclusions)
-        counts = {field: int(values[0]) for field, values in tap.items()}
+        counts = {field: int(values[0][1]) for field, values in tap.items()}
         plan = re.findall(r'^1\.\.(\d+)\s*$', text, re.M)
         cases = list(re.finditer(r'^( *)(ok|not ok) (\d+)\b[^\n]*', text, re.M))
         top = [int(case[3]) for case in cases if not case[1]]
@@ -292,7 +301,9 @@ def classify_output(text, protocol='auto'):
         result = output_result('tap', status, counts, 'complete TAP terminal', exclusions)
         if setup_failures:
             result['setupFailure'] = '; '.join(setup_failures)
-        return result
+        # Inspect the wrapper's terminal after the TAP totals, outside TAP diagnostics.
+        after_totals = max(values[0].end() for values in tap.values())
+        return apply_outer_incompletion(result, terminal_json(text[after_totals:]))
 
     payload = terminal_json(text)
     pass_lines = re.findall(r'^PASS\s+(.+)$', text, re.M)
@@ -349,10 +360,8 @@ def classify_output(text, protocol='auto'):
         result = output_result('json-summary', status, counts, 'complete case lines and matching JSON terminal', exclusions)
         if setup_lines:
             result['setupFailure'] = '; '.join(setup_lines)
-    if payload.get('status') == 'INCOMPLETE':
-        if result['status'] != 'FAIL':
-            result.update(status='INCOMPLETE', executionProven=False)
-        result.update(complete=False, reason='outer JSON result reports incomplete execution')
+    result = apply_outer_incompletion(result, payload)
+    if result.get('complete') is False:
         return result
     if any(field in payload for field in ('terminal', 'declared', 'executed', 'missing')):
         total = sum(result['counts'].values())
@@ -604,7 +613,7 @@ def extended_result(format_name, cases, complete, reason, exclusions=()):
 
 def unittest_cases(text):
     """(cases, complete) from a verbose unittest log; failure identities come from its blocks."""
-    ran = list(re.finditer(r'^Ran (\d+) tests? in [\d.]+s$', text, re.M))
+    ran = list(UNITTEST_TOTAL.finditer(text))
     terms = list(re.finditer(r'^(OK|FAILED)(?: \(([^)]*)\))?[ \t]*$', text, re.M))
     if len(ran) != 1 or len(terms) != 1 or int(ran[0][1]) < 1:
         return [], False
@@ -620,8 +629,9 @@ def unittest_cases(text):
     body = text[:total.start()]
     test_id = r'test\w* \([\w.]+\)'
     # A footer belongs to one suite. Keep trailing diagnostics, but refuse new
-    # verbose test records or failure blocks after the terminal summary.
-    later_record = rf'^[ \t]*(?:(?:FAIL|ERROR): )?{test_id}(?=[ \t]|$)|^={{60,}}\n(?:FAIL|ERROR): '
+    # verbose test/fixture records or failure blocks after the terminal summary.
+    fixture_id = r'(?:setUp|tearDown)(?:Class|Module) \([\w.]+\)'
+    later_record = rf'^[ \t]*(?:(?:FAIL|ERROR): )?(?:{test_id}|{fixture_id})(?=[ \t]|$)|^={{60,}}\n(?:FAIL|ERROR): '
     footer_complete = (total.end() < terminal.start() and not text[total.end():terminal.start()].strip()
                        and not re.search(later_record, text[terminal.end():], re.M))
     # unittest prints a test's optional short description on the next line.
@@ -715,31 +725,47 @@ def classify_extended(text, protocol, options):
         names = [row.get('name') for row in rows]
         if names != ['viewer-build', 'scientific-js', 'scientific-python'] or receipt.get('oracleUnchanged') is not True:
             return extended_result('scientific', [], False, 'scientific receipt incomplete or oracle changed')
-        cases, complete = [], True
+        cases, issues = [], []
         for row in rows:
-            log = (directory / (row['name'] + '.log')).read_text(encoding='utf-8')
+            log_name = row['name'] + '.log'
+            if row['name'] == 'scientific-js':
+                js_terminal = {'exitCode': row['exitCode'], 'counts': {}}
+            try:
+                log = (directory / log_name).read_text(encoding='utf-8')
+            except (OSError, UnicodeError):
+                issues.append('scientific child log unavailable or not valid UTF-8: ' + log_name)
+                continue
             if row['name'] == 'viewer-build':
                 cases.append({'name': 'viewer-build', 'state': 'pass' if row['exitCode'] == 0 else 'fail',
                               'message': 'exit ' + str(row['exitCode'])})
                 continue
             if row['name'] == 'scientific-js':
                 tap = classify_output(log, 'auto')
-                js_terminal = {'exitCode': row['exitCode'], 'counts': tap['counts']}
-                sub = (extract_cases(log, tap) if tap['reason'] == 'complete TAP terminal'
-                       and not tap['counts'].get('cancelled') else None)
+                js_terminal['counts'] = tap['counts']
+                if tap['counts'].get('cancelled'):
+                    issues.append('scientific JavaScript TAP contains cancelled cases')
+                    continue
+                if tap.get('setupFailure'):
+                    js_terminal['setupFailure'] = tap['setupFailure']
+                    issues.append('scientific JavaScript TAP reports setup failure')
+                    continue
+                if tap['reason'] != 'complete TAP terminal':
+                    issues.append('scientific JavaScript TAP incomplete: ' + tap['reason'])
+                    continue
+                if row['exitCode'] != (1 if tap['counts']['fail'] else 0):
+                    issues.append('scientific JavaScript TAP disagrees with child exit code ' + str(row['exitCode']))
+                    continue
+                sub = extract_cases(log, tap)
             else:
                 sub, done = unittest_cases(log)
-                sub = sub if done else None
-            if sub is None:
-                complete = False
-                continue
+                if not done:
+                    issues.append('scientific Python log incomplete')
+                    continue
+                if row['exitCode'] != 0 and not any(case['state'] == 'fail' for case in sub):
+                    issues.append('scientific Python log disagrees with child exit code ' + str(row['exitCode']))
             cases += [dict(case, name=row['name'] + ': ' + case['name']) for case in sub]
-            if row['exitCode'] != 0 and not any(case['state'] == 'fail' for case in sub):
-                complete = False
-        reason = 'complete scientific receipt and logs' if complete else 'scientific logs incomplete'
-        if js_terminal['counts'].get('cancelled'):
-            reason = 'scientific JavaScript TAP contains cancelled cases'
-        return dict(extended_result('scientific', cases, complete, reason), scientificJs=js_terminal)
+        reason = '; '.join(issues) if issues else 'complete scientific receipt and logs'
+        return dict(extended_result('scientific', cases, not issues, reason), scientificJs=js_terminal)
     raise ValueError('unknown extended protocol ' + str(protocol))
 
 
@@ -892,7 +918,8 @@ def adjudicate(row, out, entries, capabilities):
     complete = exited and output.get('complete', output.get('reason') in COMPLETE_REASONS)
     if row['status'] in ('HISTORICAL_EXCLUDED', 'NOT_APPLICABLE'):
         return row
-    if row.get('interrupted') or (output.get('format') == 'tap' and output['counts'].get('cancelled')):
+    if (row.get('interrupted') or output.get('logReadError')
+            or (output.get('format') == 'tap' and output['counts'].get('cancelled'))):
         report['notAdjudicated'] = [entry['id'] for entry in applicable]
         return row
     log = out / row['log']
@@ -1018,6 +1045,7 @@ def execute_command(root, out, spec, timeout, stop_reason=None):
             except UnicodeError:
                 text = ''
                 output = output_result('unparsed', reason='output is not valid UTF-8; raw log retained')
+                output['logReadError'] = True
             if row['execution']['state'] == 'exited':
                 setup_exception = re.search(r'^(?:SetupError: )?SETUP_INCOMPLETE: .+$', text, re.M)
                 setup_failure = output.get('setupFailure') or (setup_exception[0] if setup_exception else None)
