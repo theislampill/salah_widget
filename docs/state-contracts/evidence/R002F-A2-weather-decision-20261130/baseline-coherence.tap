@@ -1,0 +1,272 @@
+TAP version 13
+# Subtest: R2F A2 Clear 27 is admitted; a single corona fault retains Rain 24 for two visible callbacks
+not ok 1 - R2F A2 Clear 27 is admitted; a single corona fault retains Rain 24 for two visible callbacks
+  ---
+  duration_ms: 171.721616
+  type: 'test'
+  location: '/workspace/scratch/dddb74864404/weather-decision/tests/r002f-weather-publication-baseline.cjs:105:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+        {
+    +     condition: 'Rain',
+    +     temperature: '24°'
+    -     condition: 'Clear',
+    -     temperature: '27°'
+        },
+        {
+    +     condition: 'Rain',
+    +     temperature: '24°'
+    -     condition: 'Clear',
+    -     temperature: '27°'
+        }
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      temperature: '27°'
+      condition: 'Clear'
+    1: <Circular>
+  actual:
+    0:
+      temperature: '24°'
+      condition: 'Rain'
+    1:
+      temperature: '24°'
+      condition: 'Rain'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/dddb74864404/weather-decision/tests/r002f-weather-publication-baseline.cjs:120:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: R2F A2 same eligible Snow record values, sample and decision; optional paint fault position changes published permission
+not ok 2 - R2F A2 same eligible Snow record values, sample and decision; optional paint fault position changes published permission
+  ---
+  duration_ms: 194.069133
+  type: 'test'
+  location: '/workspace/scratch/dddb74864404/weather-decision/tests/r002f-weather-publication-baseline.cjs:123:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+    +   'clear',
+    +   'off',
+    +   0
+    -   'snow',
+    -   'on',
+    -   0.56
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'snow'
+    1: 'on'
+    2: 0.56
+  actual:
+    0: 'clear'
+    1: 'off'
+    2: 0
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/dddb74864404/weather-decision/tests/r002f-weather-publication-baseline.cjs:142:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: R2F A2 network prayer zone adoption strands Overcast 20 alongside a nonexistent simulated civil time
+not ok 3 - R2F A2 network prayer zone adoption strands Overcast 20 alongside a nonexistent simulated civil time
+  ---
+  duration_ms: 156.453887
+  type: 'test'
+  location: '/workspace/scratch/dddb74864404/weather-decision/tests/r002f-weather-publication-baseline.cjs:146:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    '20°' !== ''
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: ''
+  actual: '20°'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/dddb74864404/weather-decision/tests/r002f-weather-publication-baseline.cjs:168:31)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: R2F A2 actual final \#wt lookup at +900001 ms: direct render retains both, visible callback withdraws both
+not ok 4 - R2F A2 actual final \#wt lookup at +900001 ms: direct render retains both, visible callback withdraws both
+  ---
+  duration_ms: 81.367861
+  type: 'test'
+  location: '/workspace/scratch/dddb74864404/weather-decision/tests/r002f-weather-publication-baseline.cjs:175:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    '24°' !== ''
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: ''
+  actual: '24°'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/dddb74864404/weather-decision/tests/r002f-weather-publication-baseline.cjs:192:12)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: R2F A2 a long synchronous theme write can cross expiry after the admission sample
+not ok 5 - R2F A2 a long synchronous theme write can cross expiry after the admission sample
+  ---
+  duration_ms: 116.401496
+  type: 'test'
+  location: '/workspace/scratch/dddb74864404/weather-decision/tests/r002f-weather-publication-baseline.cjs:199:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    '24°' !== ''
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: ''
+  actual: '24°'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/dddb74864404/weather-decision/tests/r002f-weather-publication-baseline.cjs:205:31)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: R2F A2 hidden expiry: absent successor at resume-task end and first visible callback
+not ok 6 - R2F A2 hidden expiry: absent successor at resume-task end and first visible callback
+  ---
+  duration_ms: 128.485263
+  type: 'test'
+  location: '/workspace/scratch/dddb74864404/weather-decision/tests/r002f-weather-publication-baseline.cjs:214:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    '24°' !== ''
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: ''
+  actual: '24°'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/dddb74864404/weather-decision/tests/r002f-weather-publication-baseline.cjs:228:12)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: R2F A2 hidden expiry: ready successor at resume-task end and first visible callback
+not ok 7 - R2F A2 hidden expiry: ready successor at resume-task end and first visible callback
+  ---
+  duration_ms: 79.856979
+  type: 'test'
+  location: '/workspace/scratch/dddb74864404/weather-decision/tests/r002f-weather-publication-baseline.cjs:214:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    '24°' !== '27°'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: '27°'
+  actual: '24°'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/dddb74864404/weather-decision/tests/r002f-weather-publication-baseline.cjs:228:12)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: R2F A2 semantic paint-site inventory covers every literal direct and solar CSS write
+ok 8 - R2F A2 semantic paint-site inventory covers every literal direct and solar CSS write
+  ---
+  duration_ms: 1.881362
+  type: 'test'
+  ...
+# Subtest: R2F A2 every inventoried optional write/call fails once at its actual publication position
+ok 9 - R2F A2 every inventoried optional write/call fails once at its actual publication position
+  ---
+  duration_ms: 6380.044572
+  type: 'test'
+  ...
+# Subtest: R2F A2 each factual DOM writer fault exposes the written prefix, prior receipt and delayed repair
+ok 10 - R2F A2 each factual DOM writer fault exposes the written prefix, prior receipt and delayed repair
+  ---
+  duration_ms: 690.604713
+  type: 'test'
+  ...
+# Subtest: R2F A2 expiry inside optional sky presentation after the last loop fence leaks the expiring frame
+not ok 11 - R2F A2 expiry inside optional sky presentation after the last loop fence leaks the expiring frame
+  ---
+  duration_ms: 69.674906
+  type: 'test'
+  location: '/workspace/scratch/dddb74864404/weather-decision/tests/r002f-weather-publication-baseline.cjs:358:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    '24°' !== ''
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: ''
+  actual: '24°'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/dddb74864404/weather-decision/tests/r002f-weather-publication-baseline.cjs:366:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: R2F A2 wet weather admitted before the first timetable has factual header and withheld effects
+ok 12 - R2F A2 wet weather admitted before the first timetable has factual header and withheld effects
+  ---
+  duration_ms: 61.800499
+  type: 'test'
+  ...
+# Subtest: R2F A2 one failed provider response with a still-eligible prior record retains Rain until its actual expiry
+ok 13 - R2F A2 one failed provider response with a still-eligible prior record retains Rain until its actual expiry
+  ---
+  duration_ms: 79.040604
+  type: 'test'
+  ...
+# Subtest: R2F A2 no-timetable withdrawal can clear temperature before the precipitation flag within the same render
+ok 14 - R2F A2 no-timetable withdrawal can clear temperature before the precipitation flag within the same render
+  ---
+  duration_ms: 71.123067
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 6
+# fail 8
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8575.504263

@@ -50,6 +50,7 @@
   "tests/r0030-reset-authority.test.cjs",
   "tests/r002b-pages-payload.test.cjs",
   "tests/r002f-resume-prayer.test.cjs",
+  "tests/r002f-weather-decision-model.test.cjs",
   "tests/r0033-isolation-wiring.test.cjs",
   "tests/r0033-isolation.test.cjs",
   "tests/r0033-lunar-surface-gate.test.cjs",
@@ -1536,6 +1537,14 @@
  ],
  "modules": [
   {
+   "path": "tests/r002f-weather-baseline-probe.cjs",
+   "reason": "R002F-A2 imported inventory of pinned legacy paint and factual writer fault sites"
+  },
+  {
+   "path": "tests/r002f-weather-decision-model.cjs",
+   "reason": "R002F-A2 imported nonproduction decision/publication model and finite event generator; CLI --plan and --check are also exercised by the model test"
+  },
+  {
    "path": "tests/builder-preview-publication-fixture.cjs",
    "reason": "imported harness/fixture module, not an instrument"
   },
@@ -1669,6 +1678,15 @@
   }
  ],
  "exclusions": [
+  {
+   "path": "tests/r002f-weather-publication-baseline.cjs",
+   "reason": "Historical characterization of exact main 004339e4741a4478c49dc963489f4ad50f3cf20d, with pinned generated runtime, config and adapters. Passing characterization preserves actual defects; R2F_A2_REQUIRE_COHERENCE=1 is deliberately RED. Replay against a pinned historical checkout via R2F_A2_BASELINE_ROOT, never rebind or weaken these observations to qualify a changing candidate.",
+   "owner": "R002F-A2 (issue 96; docs/state-contracts/R002F-A2-weather-decision-design.md)",
+   "recipe": {
+    "argv": ["node", "--test", "tests/r002f-weather-publication-baseline.cjs"],
+    "protocol": "Node TAP; 14 characterization groups. Environment R2F_A2_BASELINE_ROOT selects the exact historical checkout; R2F_A2_REQUIRE_COHERENCE=1 asserts the desired protocol and exposes retained defects. R2F_A2_BASELINE_REPORT writes the independently read sink traces."
+   }
+  },
   {
    "path": "tests/install-builder.cjs",
    "reason": "spawns Bash against the installer; not headless/effect-free here",

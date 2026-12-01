@@ -1,0 +1,112 @@
+{
+  "purpose": "R002F-A2 design and historical investigation; no production implementation or native visual qualification",
+  "baselineCommit": "004339e4741a4478c49dc963489f4ad50f3cf20d",
+  "baselineTree": "8f86fb543152de9912ad1c0c92b39ca154dd4b4b",
+  "runtimePins": {
+    "index.html": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61",
+    "config.js": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f",
+    "tests/r001d-harness.cjs": "7c83c45ed757bdf7e5ae72cf0992a2aeeedbef65bf407e1a88b929deef44cf32",
+    "tests/native-inline-runtime.cjs": "f73ee21f6e745f0e4a60ea8732caaefa5e2e367be1048affba5abed81258c5db",
+    "tests/native-script-contract.js": "f7c1708b0d750d45d95e68a2861bb474d31adb1fbd89b6e67a9a95ea7231db33"
+  },
+  "authoredNativeSha256": "a9545ee8b9a1d1c71422642c0cef9893047f8c9c7ba6c55fbae71d857278afce",
+  "instrumentSha256": {
+    "tests/r002f-weather-decision-model.cjs": "6ed6a60bb871b04e626c0ae99ee6e1a6b2f8300a9912893c1893f28a549410be",
+    "tests/r002f-weather-decision-model.test.cjs": "545a7c3470cd79da538589ad1ce20eeba8bf3aee5d61c63a316413613bf5804f",
+    "tests/r002f-weather-publication-baseline.cjs": "1228f1ccea5485f03d4586c59011e4e930553aa7bd96dda8fb1b6ef6d06228c9",
+    "tests/r002f-weather-baseline-probe.cjs": "68135a42ad758108cf196a3d3251ef3b611a9cbaa0785510fd2e69f1736e7b96"
+  },
+  "runs": [
+    {
+      "command": "node --test --test-reporter=tap tests/r002f-weather-decision-model.test.cjs",
+      "exitCode": 0,
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "log": "model.tap",
+      "counts": {
+        "events": 218,
+        "populations": 6,
+        "orderedPairSequences": 285144,
+        "tripleSequences": 714,
+        "logicalTransitions": 572430,
+        "executedTransitionEdges": 288594
+      }
+    },
+    {
+      "command": "R2F_A2_BASELINE_REPORT=<fresh-output>/baseline-results.json node --test --test-reporter=tap tests/r002f-weather-publication-baseline.cjs",
+      "exitCode": 0,
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "log": "baseline-characterization.tap",
+      "traces": "baseline-results.json",
+      "meaning": "Characterizes actual pinned-main behavior, including retained defects; does not establish coherence"
+    },
+    {
+      "command": "R2F_A2_REQUIRE_COHERENCE=1 node --test --test-reporter=tap tests/r002f-weather-publication-baseline.cjs",
+      "exitCode": 1,
+      "passed": 6,
+      "failed": 8,
+      "skipped": 0,
+      "log": "baseline-coherence.tap",
+      "meaning": "Expected negative experiment; eight current-source publication counterexamples"
+    },
+    {
+      "command": "node --test tests/r0024-weather.test.cjs tests/r0024-information.test.cjs tests/r0024-cloud-expiry.test.cjs tests/r000b-remaining.test.cjs tests/r002f-resume-prayer.test.cjs",
+      "exitCode": 0,
+      "passed": 162,
+      "failed": 0,
+      "skipped": 0,
+      "meaning": "Existing focused checks observed by root; not the complete registered regression population"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 python tools/cp9/run_native_regressions.py --output <fresh-output> --select native-runner-contract",
+      "exitCode": 0,
+      "verdict": "PASS",
+      "sourceUnchanged": true,
+      "setupErrors": [],
+      "tests": 46,
+      "scope": "Only explicitly selected source-contract commands. Counts are descriptive; exclusions are not passes. No native pixels, live provider, platform, performance or delivery certification.",
+      "log": "runner-contract.log",
+      "manifestSha256": "1bf8d33ec5d96e89b46c185f8e9cea0418ffe7716e4bce9f39aaa879250d2a2a",
+      "expectedFailureLedger": {
+        "file": "tests/expected-failures.json",
+        "sha256": "6e952b6b73be6589a8e8433b82420a67666ec11abd4dd159292894a68b34d968",
+        "active": 0,
+        "retired": [
+          "R28-R10"
+        ],
+        "capabilities": {
+          "symlink-unavailable": false
+        },
+        "declared": []
+      }
+    }
+  ],
+  "census": {
+    "remoteBaselineInstrumentPaths": 292,
+    "unregisteredRemotePaths": 0,
+    "method": "Full pinned tests, tools and moon Git-tree path census compared with updated manifest; local runner gate checks fetched inputs plus added model."
+  },
+  "executionEnvironment": {
+    "kind": "Fetched byte-verified partial baseline snapshot; not a full clone",
+    "note": "Git tree publication preserves all untouched base entries. Two initial runner-contract attempts failed because baseline dependencies qualify_candidate.py and runtime_identity.py had not been fetched. After fetching exact base bytes, final selected gate passed; no source or assertions were weakened."
+  },
+  "review": {
+    "baseline": "Independent review found no material discrepancy between document and stored actual-source traces; callback is not a painted frame.",
+    "model": "Independent semantic/publication review followed by focused review of finite-derived-rate guard; no remaining material objection to draft normalized specification, not owner acceptance."
+  },
+  "limitations": [
+    "The date fields are exclusive expiry of consumed provenance only. Future activation and future-source recovery require rederivation at every opportunity.",
+    "The composed expected sinks are generated from the decision itself. Pair checks verify publication properties; they are not a separate source-selection oracle.",
+    "Paint events name legacy painter sites. Faults in a future independent owner are modeled separately as input/readback failures; no particle geometry formula is reproduced.",
+    "Independent reliable per-sink suppression and truthful readback, including accessibility and composed effects.",
+    "Mask/revision/validity is a qualified input from a separate owner, not proof of native column identity.",
+    "Optional work ends before a shared publication fence. The modeled commit is indivisible in model time; passage during or after commit requires another fence/opportunity.",
+    "No assertion about the compositor while JavaScript is blocked, or between reconciliation opportunities.",
+    "No complete registered regression run, build matrix, native browser, screenshot, accessibility-tree, live-provider or performance qualification was performed.",
+    "The prayer inventory is source analysis plus disclosed temporary extraction/VM observations; it is out of implementation scope and not part of the retained weather baseline suite.",
+    "74 individually injected legacy paint sites and 8 actual header sink sites are exercised. The generated model adds 21 modeled sinks with four fault modes; these populations are distinct."
+  ]
+}

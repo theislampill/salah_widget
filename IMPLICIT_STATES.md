@@ -780,6 +780,8 @@ Original audit: **N08** · Lane papers: [B](docs/audit/post-rlgwo/lanes/B-weathe
 <a id="ism-wx-002"></a>
 ### ISM-WX-002 — Weather truth/decision, information text and header publication
 
+- **R002F-A2 publication investigation (draft, baseline `004339e4`).** The [weather-decision design and executable investigation](docs/state-contracts/R002F-A2-weather-decision-design.md) records actual generated-native VM counterexamples: accepted replacement with retained old header after an optional paint fault, expired facts at resume task end and after final optional work, and invalid-zone-preview early return. It proposes one pure factual decision with independent readback-derived pending and both activation policies. No production behavior, authority, status code, or acceptance changes; the historical baseline experiment is separate from model/protocol checks.
+
 Original audit: **N09** · Lane papers: [B](docs/audit/post-rlgwo/lanes/B-weather-location.md) · Status D / I / V: **PEX / PEX / EIV** · Historical disposition: *implemented but not fully verified*
 
 - **PROPOSED (R0040).** amount {positive, zero, unavailable}, and separate label code, categorical appearance and quantity-backed visual authority. The proposed guard and diagnostics are in [R0040](docs/state-contracts/R0040.md#state-and-authority).
@@ -1751,6 +1753,8 @@ Original audit: **N15** · Lane papers: [D](docs/audit/post-rlgwo/lanes/D-sky-re
 
 <a id="ism-sky-004"></a>
 ### ISM-SKY-004 — Precipitation population, cloud-origin gating and lightning bucket
+
+- **R002F-A2 activation question (draft, baseline `004339e4`).** [Investigation](docs/state-contracts/R002F-A2-weather-decision-design.md) distinguishes effect authority, existing scene/origin permissions, sequential painter progress and actual pixels. Identical admitted Snow and clock produce different gate state after early/late optional faults; `--rain-op=0.560` is not Snow's actual animation opacity. Independent particle publication and explicit whole-atmosphere completion are both modeled; owner selection and native qualification remain open. No change to the current weak/no-profile fallback or Snow rendering policy.
 
 Original audit: **N16** · Lane papers: [D](docs/audit/post-rlgwo/lanes/D-sky-rendering.md) · Status D / I / V: **PEX / IMS / PEX** · Historical disposition: *implemented but not fully verified*
 
