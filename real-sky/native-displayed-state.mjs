@@ -224,7 +224,7 @@ export class NativeDisplayedSky{
   const diffuseUtcMs=diffuse?(p?.diffuseUtcMs??metadata.diffuseUtcMs):null;
   const joined=this.lightJoin.join({width:r.width,height:r.height,gasLinear:r.skyBackgroundLinear??null,
    gasRGBA:frame.atmosphereRGBA??r.gasRGBA??null,effectiveExposure:r.effectiveExposure,...star,
-   diffusePhysicalLinear:diffuse,diffuseUtcMs,diffusePresentationGain:diffuse?this.diffuseIntent(state,now)?.gain??r.diffusePresentationGain??1:1});
+   diffusePhysicalLinear:diffuse,diffuseUtcMs,diffusePresentationGain:diffuse?this.diffuseIntent(state,now)?.gain??1:1});
   const raster={};for(const key of Object.keys(r))if(!Object.hasOwn(joined.raster,key))raster[key]=r[key];Object.assign(raster,joined.raster);
   if(r.starPreview)raster.starPreview={utcMs:joined.stellarUtcMs,quality:joined.stellarQuality};
   const prepared={...frame,raster,sources:joined.sources,rgba:raster.encodedRGBA,atmosphereRGBA:raster.gasRGBA,
@@ -241,18 +241,22 @@ export class NativeDisplayedSky{
  }
  presentDiffuse(frame,state,now){
   const r=frame?.raster,m=frame&&this.metadata.get(frame),active=this.diffuseReturn;
-  if(!active||!m||!r?.diffusePhysicalLinear)return frame;
+  if(!m||!r?.diffusePhysicalLinear)return frame;
   // A held outgoing record can remain exactly what was painted; it cannot
   // advance current-diffuse arrival while the atmospheric producer is absent.
-  const intent=m.waitingForAtmosphere?active.committed:this.diffuseIntent(state,now);
-  if(!intent)return frame;
+  const intent=active?(m.waitingForAtmosphere?active.committed:this.diffuseIntent(state,now)):null;
+  if(active&&!intent)return frame;
+  // Once arrival completes, its old worker replies carry no permission to
+  // restore a fractional contribution. Inactive presentation is exactly one.
+  const gain=intent?.gain??1;
+  if(!active&&(r.diffusePresentationGain??1)===gain)return frame;
   let presented=frame;
-  if((r.diffusePresentationGain??1)!==intent.gain){
+  if((r.diffusePresentationGain??1)!==gain){
    const joined=this.lightJoin.join({width:r.width,height:r.height,gasLinear:r.skyBackgroundLinear??null,
     gasRGBA:frame.atmosphereRGBA??r.gasRGBA??null,effectiveExposure:r.effectiveExposure,
     stellarLinear:r.stellarLinear,stellarUtcMs:m.stellarUtcMs,stellarQuality:m.stellarQuality,
     sources:frame.sources,physicalState:r.physicalState,atmosphere:r.atmosphere??frame.visualAtmosphere,drawn:r.drawn,
-    diffusePhysicalLinear:r.diffusePhysicalLinear,diffuseUtcMs:m.diffuseUtcMs??r.diffuseUtcMs??m.job.observer.utcMs,diffusePresentationGain:intent.gain});
+    diffusePhysicalLinear:r.diffusePhysicalLinear,diffuseUtcMs:m.diffuseUtcMs??r.diffuseUtcMs??m.job.observer.utcMs,diffusePresentationGain:gain});
    const raster={};for(const key of Object.keys(r))if(!Object.hasOwn(joined.raster,key))raster[key]=r[key];Object.assign(raster,joined.raster);
    presented={...frame,raster,rgba:raster.encodedRGBA,atmosphereRGBA:raster.gasRGBA};
   }
@@ -262,7 +266,7 @@ export class NativeDisplayedSky{
   if(!shown.raster.diffusePhysicalLinear)return true;
   const gain=shown.raster.diffusePresentationGain??1,active=this.diffuseReturn,intent=m.diffuseIntent;
   if(!nativeSkyEaseAllowed(state)&&gain!==1)return false;
-  if(!active)return !intent||intent.serial===this.diffuseSerial&&gain===1;
+  if(!active)return gain===1&&(!intent||intent.serial===this.diffuseSerial);
   return !!intent&&intent.serial===active.serial&&gain===intent.gain&&
    (intent===active.pending||intent===active.committed);
  }

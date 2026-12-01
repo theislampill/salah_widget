@@ -80,8 +80,8 @@ test('R002F returned diffuse: an actually committed restoring omission starts sa
 
 async function restoration({omitCommit=false,cold=false}={}){
  const [{NativeDisplayedSky},{nativeJob},{encodeNativeFrame}]=await Promise.all([moduleAt('real-sky/native-displayed-state.mjs'),moduleAt('real-sky/native-contract.mjs'),moduleAt('real-sky/native-encoding.mjs')]);
- const pending=[];let pairCurrent=true;
- const client={setEndpoints(){},request(request){pending.push(request);return new Promise(()=>{});},invalidate(){},dispose(){}};
+ const pending=[];let pairCurrent=true,endpoints;
+ const client={setEndpoints(value){endpoints=value;},request(request){return new Promise(resolve=>pending.push({request,endpoints,resolve}));},invalidate(){},dispose(){}};
  const display=new NativeDisplayedSky({SalahCreateDisplayClient:()=>client,SalahNativeSkyHost:{cloudsCurrent:()=>pairCurrent}});
  const state=(at,extra={})=>({...input,utcMs:UTC+at,...extra});
  const producer=(at,diffuse=.003,extra={})=>{
@@ -167,6 +167,37 @@ test('R002F returned diffuse: short pause preserves acknowledged progress and a 
   assert(r.display.commit('preview',joined,p.job,null,p.state,10000));
   const d=r.producer(10100),returning=r.offer(d);assert.equal(gainOf(returning),0,'an actual interrupted-return omission establishes a new zero origin');
  }finally{r.close();}
+});
+
+test('R002F returned diffuse: completed arrival cannot be reversed by an actual outstanding current-revision reply',async()=>{
+ const {NativeDisplayLightJoin}=await moduleAt('real-sky/native-display-light.mjs');
+ for(const repeatProducer of [false,true]){
+  const r=await restoration();try{
+   const weather={vis:3000,temp:22,src:'current'},fixed=r.producer(1100,.003,{weather});let current;
+   for(let at=1100;at<=4200;at+=100){
+    current=repeatProducer?fixed:r.producer(at,.003,{weather});const shown=r.offer(current,at);assert(r.commit(shown,current,at));
+   }
+   const before=r.display.record.frame;assert.equal(gainOf(before),1,'arrival reaches full actual contribution before the reply');
+   const outstanding=r.pending.find(p=>p.request.revision===r.display.revision&&p.request.diffusePresentationGain===0&&p.endpoints.to.diffuseLinear);
+   assert(outstanding,'an actual earlier zero-gain current-revision request remains outstanding');
+   const request=outstanding.request,endpoints=outstanding.endpoints;assert.equal(request.weight,0);
+   const joined=new NativeDisplayLightJoin().join({width:1,height:1,gasLinear:endpoints.from.gasLinear??null,gasRGBA:endpoints.from.gasRGBA??null,
+    effectiveExposure:endpoints.from.exposure,stellarLinear:current.frame.raster.stellarLinear,stellarUtcMs:request.job.observer.utcMs,
+    stellarQuality:'controlled admitted stellar fixture',sources:[],atmosphere:request.visualAtmosphere,
+    diffusePhysicalLinear:endpoints.to.diffuseLinear,diffuseUtcMs:endpoints.to.utcMs,diffusePresentationGain:request.diffusePresentationGain});
+   outstanding.resolve({status:'ready',result:{epoch:request.epoch,revision:request.revision,weight:request.weight,
+    stellarUtcMs:joined.stellarUtcMs,stellarQuality:joined.stellarQuality,stellarAtmosphere:request.visualAtmosphere,
+    diffuseUtcMs:joined.diffuseUtcMs,sources:joined.sources,raster:joined.raster}});
+   for(let i=0;i<8;i++)await Promise.resolve();
+   assert(r.display.ready,'the actual current-revision reply reached the receiver');
+   const late=r.offer(current,4300);assert(late);assert.equal(gainOf(late),1,'a delayed worker response cannot restore a superseded diffuse gain after completed arrival');
+   sameBytes(late.raster.encodedRGBA,before.raster.encodedRGBA,'completed actual light survives a delayed contribution reply');
+   assert.equal(late.nativeDisplay?.diffuseUtcMs??current.job.observer.utcMs,current.job.observer.utcMs,'normalizing contribution never fabricates a new physical UTC');
+   assert(r.commit(late,current,4300),'the receiver normalizes available current light rather than starving publication');
+   const metadata=r.display.metadata.get(late),wrong=r.display.tag({...late,raster:{...late.raster,diffusePresentationGain:0}},current.job,{...metadata,diffuseIntent:null});
+   assert.equal(r.display.admissible(wrong,current.job,current.state,4300),false,'the final fence refuses an unowned fractional contribution after completion, independently of stellar currentness');
+  }finally{r.close();}
+ }
 });
 
 test('R002F returned diffuse: reduced motion and scene discontinuity use current full light without reviving an old intent',async()=>{
@@ -276,6 +307,7 @@ Object.assign(mutations,{
  'target-restarts-arrival':{file:'real-sky/native-displayed-state.mjs',from:'this.waitSince=null;\n }\n weight(state,now){',to:'this.waitSince=null;if(this.diffuseReturn){this.diffuseReturn.elapsed=0;this.diffuseReturn.lastAt=now;this.diffuseReturn.pending=null;}\n }\n weight(state,now){',pattern:'current planes progress and converge',why:'delayed RPC still permits intermediate actual diffuse contribution'},
  'cold-start-fade':{file:'real-sky/native-displayed-state.mjs',from:'if(this.diffuseRestoring&&m.restoringOmission||this.diffuseReturn){',to:'if(true){',pattern:'cold startup and an offered',why:'only an actually displayed restoration omission arms arrival'},
  'final-intent-check-removed':{file:'real-sky/native-displayed-state.mjs',from:'return this.diffuseAdmissible(shown,m,state)&&m.stellarUtcMs',to:'return m.stellarUtcMs',pattern:'rejected publication latches',why:'prior fractional intent cannot regress the actual displayed contribution'},
+ 'completed-intent-fence-removed':{file:'real-sky/native-displayed-state.mjs',from:'if(!active)return gain===1&&(!intent||intent.serial===this.diffuseSerial);',to:'if(!active)return true;',pattern:'completed arrival cannot',why:'final fence refuses an unowned fractional contribution after completion'},
  'refined-patch-full-diffuse':{file:'real-sky/native-host.mjs',from:'stellar[i]*g+diffuseGain*(diffuse?.[i]??0)',to:'stellar[i]*g+(diffuse?.[i]??0)',pattern:'refined scintillation head and tail',why:'actual refined patches must not reintroduce full diffuse'},
  'preview-patch-full-diffuse':{file:'real-sky/native-star-preview.mjs',from:'v*g+diffuseGain*(diffuse?.[3*p+k]??0)',to:'v*g+(diffuse?.[3*p+k]??0)',pattern:'preview scintillation mask',why:'actual preview patches retain the presented diffuse'},
  'response-gain-unchecked':{file:'real-sky/native-display-client.mjs',from:'||\n       (result.raster?.diffusePresentationGain??1)!==(active.request.diffusePresentationGain??1)',to:'',pattern:'actual display client rejects',why:'mismatched presentation gain must not be admitted'},
