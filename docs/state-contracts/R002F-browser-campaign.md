@@ -21,6 +21,7 @@ amends the original prohibition on retained atmospheric appearance. Source and
 receipt freshness, factual weather claims, accessibility claims and precipitation
 permission still expire. The implemented five-second hold is a candidate to
 observe; this campaign does not accept its duration or a one-frame disappearance.
+The permitted owner amendment retains unexplained footer-text differences, refined-sky identity changes and Firefox/WebKit transition-step excesses as review matters; this tool supplies no waiver or newly inferred numeric threshold.
 The accepted no-profile precipitation fallback density is carried forward.
 It does not accept a mismatch between particles and an older displayed cloud pair.
 
@@ -126,6 +127,152 @@ The nested main steady capture in each LAYOUT cell is a comparison input, not an
 extra cell counted as an acceptance row. A cell failing its early control stops
 that cell; unperformed later observations remain absent. No screenshot is
 manufactured to fill the gap.
+
+### Named presentation segments: 27 additions inside 15 existing cells
+
+The top-level inventory remains **90 cells**. All 90 native results and every
+added segment are **NOT RUN** until an entitled Windows operator executes them.
+The driver adds no new acceptance row. `presentationSegments` is part of each
+immutable cell definition, so a recipe change invalidates reuse. A segment has
+its own `segment-ID-receipt.json`, native trace and explicit operational status.
+A cell cannot become CAPTURED while a required segment is absent. An observed
+required failure stops that cell and is sealed through the existing handler and
+producer protocol; remaining segments are listed NOT RUN. Missing prerequisites
+can be observed in other segments, but they never become acceptance by aggregation.
+
+| Existing cell family | Original segment retained | Added segments per cell | Added count across engines/modes |
+|---|---|---|---:|
+| `LIMIT-E-decode6500` | `decode-6500`, original 6.5 s delay and original five crops | `night-pending`; `decode-failure-recovery` | 6 |
+| `LIMIT-E-held-stars` | `held-stars`, original 3.5 s prepare delay, twelve-second sequence and `night-recovery` | `atmosphere-wait`; `prepare-unavailable` | 6 |
+| `LIMIT-E-night-diffuse` | `night-diffuse`, genuine 6.5 s hide, twelve-second return and original recovery | `cold-control`; `interrupted-return`; `reduced-return` | 9 |
+| `PARTICLES-E-full/reduced` | `pending-pair-columns`, original 700 ms sampling and crops 1/5/9; extended seven seconds through recovery | `night-particles` | 6 |
+| **Total** | Original IDs, pins, intervals and required basenames retained | **27 added segments in 15 cells** | **27** |
+
+The original clear-night fixture remains `2026-09-08T20:00:00Z`. The added
+night/Moon/patch trials explicitly use **2026-09-21T18:00:00Z**, Madinah, with the
+same independent fixture-UTC offset mechanism. The authored
+`real-sky/core/src/sky-state.mjs` computes Sun altitude about −36.721° and Moon
+altitude about +41.797° for that input; these are **offline prerequisite
+calculations**, not observed browser or lunar-render results. At the original
+night input the computed Moon is about −48.161°, so it cannot supply an
+above-horizon lunar-consumer control. No synthetic Moon altitude or frame clock
+is substituted. Each added consumer scene waits at most 120 s for a current,
+visible, partially covered lunar edge. An unavailable real consumer remains
+NOT RUN. Active scintillation must actually be observed during a full-motion
+intermediate contribution. Reduced motion separately requires the actual
+`reduced-motion` withdrawal reason and does not fabricate active scintillation.
+
+Exact additional exercises:
+
+- **Night pending decode:** a narrowly selected solar PNG decode stays pending
+  for 12 s. Capture 5.5 s through the old pair deadline, another 3.5 s still
+  pending, then 9 s through release and recovery. The original day trial still
+  uses exactly 6.5 s. Both have three-second unperturbed preludes.
+- **Decode failure/recovery:** only the actual `NativeSolarMaskPublication`
+  PNG call rejects while a nine-second injection window is open. Observe 10 s
+  through expiry, remove the injection, then observe 9 s of recovery. Ordinary
+  image decoding and lunar transport are unchanged.
+- **Atmosphere wait:** delay only `kind: 'render'` with `job.native.identity`
+  and a native **325×530** view by 3.5 s. The original display wait separately
+  delays only `kind: 'prepare'`. Capture 18 s of the atmosphere trial plus 5 s
+  after removal. A missing selector hit is NOT RUN.
+- **Preparation unavailable:** a separately counted `prepare` transport error
+  exercises the product's actual unavailable/fallback path for 32 s, then 5 s
+  after removing the injected error. It must disclose its real failure state
+  and obey original gas age; it is not forced to invent interpolated frames.
+- **Cold control:** open a fresh nested context directly at the declared clear
+  night input, with its own source check, continuous video, trace and artifact
+  hashes. Its twelve-second watch supplies no restoring-omission credit.
+- **Interrupted return:** establish the Moon night, hide for 6.5 s, return,
+  wait for an actually committed intermediate diffuse gain, then genuinely
+  hide again. The gain is re-read while hidden; a completed gain does not count
+  as an interrupted intermediate phase. After 1.5 s hidden, return and retain
+  15 s of recovery. Failure to hit that phase is NOT RUN.
+- **Reduced return:** use the actual reduced-motion preference, genuine 6.5 s
+  hide and twelve-second return. Do not require the full-motion fade or active
+  patch from a policy that deliberately withdraws it.
+- **Night particles:** repeat the changed profile/older pair comparison at the
+  declared Moon input, in each original full/reduced cell. Keep the original
+  ten 700 ms observations and add seven seconds of recovery.
+
+### What the component instrument actually observes
+
+Only candidate LIMIT, PARTICLES and LAYOUT contexts install the additional
+observer. Historical baseline protocols and their source pins are unchanged.
+The observer wraps successful **owner commit** and Moon composition calls while
+preserving their original arguments, return values and exceptions. A target,
+queued preparation or refused commit cannot supply a display witness. It never
+invokes a product offer, composition, pair-selection or Moon-adoption method to
+make a test pass. Moon readback uses the public pure `observe()` route; adopting
+`surface()`, `state`, `detailEnabled` and host-capture paths are not probe inputs.
+
+At approximately 5 Hz the trace captures bounded values from the successful
+`SalahSkyDisplay.record`, its metadata and `pairRecord`. It keeps epoch/revision,
+commit identity/time, original gas UTC, target UTC, actual stellar UTC/quality,
+fixed source IDs/positions and small samples of gas, stellar, diffuse and encoded
+arrays. The source search is limited to 512 already produced visible sources;
+three fixed IDs at most are followed, including a fainter registered source where
+present. Nine fixed raster locations and small source neighborhoods are sampled.
+No catalogue resampling, full-raster hash or large DevTools HTML readback is used.
+A timestamp-only stellar update cannot satisfy the progression control.
+
+`nativeDisplay.gasIntent` is bound to epoch, revision, serial, sequence and
+original from/to UTCs. `preparedAtMs` is the frozen intention’s preparation
+time, not a freshness timestamp; `committedAtMs` is its last new acknowledgement
+and remains fixed after completion, while `record.at` tracks each actual paint.
+Its weight is compared with the successfully committed
+`state.gasProgress`; pending weight is separately labelled. A gas convergence
+claim requires actual intermediate gas **and encoded** sample changes and the
+exact final target. A late response cannot revive lower committed progress.
+The bounded `lightJoin` and `gasOperator` timing summaries are retained without
+reading or retaining their full internal caches.
+
+Cloud observations preserve the original pair capture, deadline, unattenuated
+base samples and committed presentation gain. The actual Sun CSS must encode
+that same gain; Moon input gain is recorded only when the real composition
+writes and is bound to the subsequently committed frame. Moon coverage comes
+from a bounded alpha scan of an already current surface. Active scintillation
+has actual patch-pixel samples. Its internal gain argument is not independently
+exposed, so the report explicitly says so: paired rendered pixels and the
+sequential panel must assess that coupling. Metadata alone cannot supply that
+physical or experiential verdict.
+
+Diffuse observations retain raw producer UTC/samples independently from the
+committed presentation contribution. The observer records an actual committed
+restoring omission, including a brief omission between its scheduled samples.
+A cold start cannot substitute for it. Current raw diffuse must remain distinct
+from a stale worker's plane, and a settled gain of one cannot revive an old
+partial contribution. Full-motion consumer trials require both a partial lunar
+edge and an actually active patch during intermediate gain, with corresponding
+crop intervals; a missing consumer/crop is NOT RUN.
+
+Every original per-rAF header/cloud-alpha acquisition remains. Component and
+pixel acquisitions must span the declared segment boundaries, have strictly
+increasing native timestamps and no unexplained visible gap above 250 ms.
+Genuine trusted hidden intervals are separately identified and exempted only
+for a segment that explicitly requires visibility. Every event is bound to a
+fresh capture ID and the inclusive native interval
+`performance.timeOrigin + performance.now()`. The same-origin capture record
+carries that ID/start through ordinary Back; different documents' local `rt`
+values are never compared as one clock. Pagehide/BFCache requires a pageshow
+from the actual returned document, and listener-return markers must belong to
+the same capture. Earlier trial, other-capture or out-of-window events cannot
+supply current route authority. The minimum watch
+spans are explicit in `makePlan()`, rather than inferred from encoded video FPS.
+The report retains maximum and percentile native gaps, observation overhead,
+join timings and capability-qualified long-task observations. **Portable CPU
+measurement is unavailable** through these ordinary page APIs. None of this
+assigns a native CPU/frame-budget PASS, and Node timings provide no such credit.
+
+The offline population retains all original 54 transport/currentness/custody
+criteria and adds eight presentation groups. The healthy legacy lifecycle
+fixture adds native capture/event coordinates to exercise the stricter scope;
+its original assertions are unchanged. They execute the actual owner,
+serialized preload, handlers and validators with controlled numerical/transport
+boundaries; they are tool controls, not native observations. The retained RED
+shows the old actual handler admitting CAPTURED with no component evidence.
+Seeded false-commit, broadened-worker, renewed-deadline, timestamp-only stellar,
+static-gas and late-diffuse defects are discriminated behaviorally.
 
 ### Shared fixture values
 
@@ -397,13 +544,29 @@ Sun cells. A missing main failure makes the central control nondiscriminating;
 it cannot establish the repair. An observed candidate failure stops that claim
 before the long historical RED captures.
 
-The full 90-cell serial run is estimated at **80–130 minutes**, including native
-poll warm-ups and the nested main steady controls, on a responsive Windows host.
-This is an unmeasured scheduling estimate. Slow worker startup, manual switches,
+The expanded 90-cell serial run is estimated at **110–180 minutes**, including
+native poll warm-ups, 27 added segments and nested main/cold controls, on a
+responsive Windows host. This replaces the former unmeasured 80–130 minute
+estimate. The added fixed watches/preludes/recovery total about **11.6 minutes**;
+fifteen Moon-readiness waits can add up to 30 minutes, and fresh contexts,
+additional source checks, crop/video finalization and manual switches add more.
+These are unmeasured scheduling allowances, not measured native performance. Slow worker startup, manual switches,
 timeouts and reruns add time. Native-window recording, accessibility inspection,
 five sequential judges and owner viewing add a separate session. Keep enough
 space for fresh media and the control worktrees; retain failed attempts as well
 as successful captures.
+
+Affected whole-cell process ceilings are 420 s for decode/particles, 540 s for
+held stars and 720 s for diffuse. The fixed capture spans alone are about 57 s,
+85 s and 85 s respectively before readiness, acquisition, genuine tab switches,
+media and cleanup; particle cells retain about 34 s of fixed capture/prelude.
+These process ceilings bound incomplete work; they are not presentation
+thresholds and do not certify that every slow readiness path will finish. A
+process timeout remains NOT RUN with actual producer shutdown/exit custody.
+Use the existing one-cell resume route after resolving the named cause, with a
+new recipe identity if a process ceiling changes. No original watch is shortened
+to fit a time budget. Run the decisive one-engine controls before the expanded
+night trials and inspect any supported failure before commissioning a full pack.
 
 The instrument applies the bounded audit-andon discipline:
 
@@ -421,6 +584,9 @@ The instrument applies the bounded audit-andon discipline:
 | R8-REV-5: valid NOT RUN payload with the declared child exit 2 became FAIL | Child and evidence-reader exit semantics were separate authorities | Declare one child status-to-exit map used by the CLI and reader, distinct from the outer campaign's exit meaning. Qualify the complete compatibility table and interrupted prefixes, including real exit-2, mismatched success, signal and missing-payload controls. |
 | Crash after attempt directory creation exposed absent or truncated pending metadata | Initial publication was weaker than terminal publication | Stage complete pending metadata, atomically expose the attempt, and retain incomplete staging separately across resumes. Actual process-exit controls cover both before and during pending write. |
 | Explicit SIM waited for a lane the native product never publishes; ordinary Back could admit an empty frame trace | Runtime integration/readiness defects | Use the actual public `preview` lane plus `record.src === 'sim'`, exercised against authored source. Resume acquisition after navigation and require a measured post-return span, document identity and native marker; zero-frame and short/wrong-document controls fail. |
+| Old LIMIT/PARTICLES handler admitted a trace with no successful-display component evidence | Instrument coverage gap, reproduced against the actual old handler | Bind immutable named segments to successful commits, bounded rendered samples and actual injection/crop coverage; absent evidence remains NOT RUN. Preserve the original54 criteria and qualify the added8 groups. |
+| Cumulative prior visibility/pagehide events qualified a later capture | Native event records lacked a capture-scoped authority boundary; both actual validator failures are retained | One helper requires the current capture ID, native global interval and returned-document pageshow. Test the actual serialized preload across document origins, old/foreign/future events and the healthy original lifecycle route. |
+| A fresh cloud capture reused a decoded mask and was misread as renewal of the earlier hold | The guard grouped by decoded resource without the actual RGBA identity | Bind each held-pair series to both resource and cloud-buffer identities; preserve capture time and deadline within that pair. The real owner confirms valid mask reuse, and a repeated-capture control rejects the former false failure. |
 | Native visibility/BFCache or a named fault was not reached | Unsupported or nondiscriminating observation, not product success | Record `NOT RUN`, preserve the attempt, execute the concrete manual route or redesign the fixture before retry. |
 | Sun flash, one-frame cloud disappearance, diffuse pop, held stars or profile/pair mismatch is visible | Product/display behavior; exact causal scope requires the observed trace | Preserve the whole clip and separate physical/experiential findings. Return to the owner/source owner with a bounded countermeasure. Do not soften a threshold, conceal the frame or accept the residual. |
 

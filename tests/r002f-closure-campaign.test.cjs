@@ -588,7 +588,8 @@ test('unobserved managed shutdown stops the queue and blocks resume while the re
 test('lifecycle acquisition requires three actual post-return seconds from the returned document and native marker',async()=>{
   const trace=nativeTrace({start:api.BOUNDARY,end:api.BOUNDARY+3300});
   trace.frames=trace.frames.map(f=>({...f,scriptId:'new-document',restore:1,marker:'RESTORE_EXIT'}));
-  trace.events=[{kind:'pagehide',trusted:true,persisted:false,scriptId:'old-document'},{kind:'pageshow',trusted:true,persisted:false,scriptId:'new-document'},{kind:'restore-listeners-returned',trusted:true,scriptId:'new-document'}];
+  Object.assign(trace,{captureId:'healthy-route',captureStartNativeAt:1000,captureEndNativeAt:5000});
+  trace.events=[{kind:'pagehide',trusted:true,persisted:false,scriptId:'old-document',nativeAt:1100,captureId:'healthy-route'},{kind:'pageshow',trusted:true,persisted:false,scriptId:'new-document',nativeAt:1200,captureId:'healthy-route'},{kind:'restore-listeners-returned',trusted:true,scriptId:'new-document',nativeAt:1300,captureId:'healthy-route'}];
   const returned={rt:1000,scriptId:'new-document'};assert.equal(api.validateLifecycleCapture(trace,'pagehide',returned).ok,true);
   for(const variant of [{...trace,frames:[]},{...trace,frames:trace.frames.slice(0,5)},{...trace,frames:trace.frames.map(f=>({...f,scriptId:'old-document'}))},{...trace,events:trace.events.filter(e=>e.kind!=='restore-listeners-returned')}])assert.equal(api.validateLifecycleCapture(variant,'pagehide',returned).ok,false);
   const out=temporary(),session={cell:api.makePlan().find(c=>c.id==='LIFECYCLE-firefox-pagehide'),out,server:{origin:'http://127.0.0.1:1'},results:{events:[],observations:[],artifacts:[],limitations:[]},ready:async()=>{},shot:async()=>{},stopTrace:async()=>trace,detail:async()=>{},page:{evaluate:async()=>returned,goto:async()=>{},goBack:async()=>{},waitForFunction:async()=>{},locator:()=>({})}};
@@ -681,4 +682,174 @@ test('actual unplanned signal and missing payload cannot be accepted as successf
       assert.equal(report.cells[0].status,'FAIL');assert.match(report.cells[0].reason,mode==='signal'?/unplanned signal/:/without a complete cell receipt/);
     }finally{fs.rmSync(out,{recursive:true,force:true});}
   }
+});
+
+// Presentation expansion: these controls invoke the same handler/collector used
+// by the native campaign. Offline fixtures are not browser acceptance.
+function noPresentationSession(cell){
+ const trace={nativeFrameClock:true,dropped:0,frames:[],events:[],decodeHits:1,prepareHits:1};
+ return {cell,results:{artifacts:[],observations:[]},page:{evaluate:async()=>({}),waitForFunction:async()=>{},emulateMedia:async()=>{}},
+ ready:async()=>{},shot:async()=>{},crop:async()=>{},renew:async()=>{},detail:async()=>({profile:{columns:[1,2]},cloudVisual:{published:{serial:1}}}),
+ stopTrace:async()=>trace,capture:async()=>trace};
+}
+test('presentation: actual LIMIT/PARTICLES handlers refuse absent successful-display component evidence',async()=>{
+ for(const id of ['LIMIT-chromium-decode6500','LIMIT-chromium-held-stars','PARTICLES-chromium-full']){
+  const cell=api.makePlan().find(c=>c.id===id),s=noPresentationSession(cell),implementation=handlerModule(s);
+  await assert.rejects(implementation.HANDLERS[cell.kind](s),error=>error.name==='NotRun'&&/component|presentation/i.test(error.message),id);
+ }
+});
+function componentTrace(){
+ const components=Array.from({length:71},(_,i)=>{
+  const rt=i*200,weight=Math.min(1,rt/3000),held=rt<6600,gain=rt<2000?1:rt<5000?(5000-rt)/3000:rt<6600?0:Math.min(1,(rt-6600)/3000),point=values=>[{x:1,y:1,values}];
+  return {schema:'r002f-committed-components/1',rt,utc:1700000000000+rt,visibility:'visible',acquisitionMs:.2,
+   displayed:{recordId:i+1,frameId:i+1,at:rt,successfulCommitObserved:true,commitSerial:i+1,epoch:1,revision:2,stellarUtcMs:1700000000000+rt,gasOriginUtcMs:1700000000000,gasTargetUtcMs:1700000001000,weight,
+    gasIntent:{epoch:1,revision:2,serial:3,sequence:i+1,fromUtcMs:1700000000000,toUtcMs:1700000001000,elapsedMs:Math.min(3000,rt),weight,preparedAtMs:rt},gasProgress:{serial:3,committedWeight:weight,committedElapsedMs:Math.min(3000,rt),committedAtMs:rt,pendingWeight:null,completed:weight===1},
+    sourceSelection:{ids:['bright','faint'],fainterRegisteredObserved:true},sources:[{id:'bright',vmag:1,x:10+i*.01,y:20,stellar:point([.1+i*.0001,.2,.3])},{id:'faint',vmag:6,x:30+i*.01,y:40,stellar:point([.001+i*.00001,.002,.003])}],
+    planes:{gas:{id:10,points:point([weight,.2,.3])},stellar:{id:11,points:point([.1,.2,.3])},diffuse:{id:12,points:point([.01,.02,.03])},encoded:{id:13,points:point([Math.round(weight*255),20,30,255])}}},
+   pair:{id:i+100,resourceId:rt<5000?50:held?51:52,cloudId:rt<5000?150:held?i+200:152,capturedAt:rt<5000?0:held?rt:6600,deadline:held?5000:null,heldAt:held?0:null,gain,mode:held?'withdrawing':'recovering',base:{maxCloudAlpha:.8,meanCloudAlpha:.5},sun:{present:true,matchesCommittedGain:true,clear:gain===0}},
+   diffuse:{rawId:12,rawPresent:true,utcMs:1700000000000+rt,gain:1,returning:false,restoringOmission:false,latestProducer:{rawId:12,utcMs:1700000000000+rt,points:point([.01,.02,.03])}},
+   consumers:{moon:{visible:true,current:true,inputObserved:true,partialCoverage:{x:2,y:3,alpha:128},cloudGain:gain,diffuseGain:1,pixels:[{x:2,y:3,rgba:[20,30,40,128]}]},scintillation:{active:true,reason:null,applications:i+1,pixels:[{x:10,y:20,rgba:[40+i,50,60,255]}]}},
+   pending:{phase:weight<1?'easing':'steady',preparationFailure:null},timing:{worker:{mode:'worker'},lightJoin:{calls:i+1}},instrument:{errors:[]},capabilities:{cpu:{supported:false,reason:'portable API unavailable'},longTasks:{supported:false,reason:'entry type unavailable'}}};
+ });
+ return {nativeFrameClock:true,dropped:0,captureId:'component-control',captureStartNativeAt:100000,captureEndNativeAt:114000,captureStartRt:0,captureEndRt:14000,components,frames:components.map(s=>({rt:s.rt,utc:s.utc,cloudAlpha:1,cloudPixels:1})),events:[],injectionHits:{'decode-delay':1,'decode-failure':1,'prepare-delay':1,'prepare-failure':1,'atmosphere-delay':1},particlePreColumns:[1,2],particlePostColumns:[2,1],presentationMarkers:[]};
+}
+const componentSpec=extra=>({id:'offline-control',minComponentFps:4,...extra});
+const captured=(trace,spec={},implementation=api)=>assert.equal(implementation.validatePresentationTrace(trace,componentSpec(spec)).status,'CAPTURED');
+const refused=(trace,spec={},pattern=null,implementation=api)=>{const r=implementation.validatePresentationTrace(trace,componentSpec(spec));assert.notEqual(r.status,'CAPTURED');if(pattern)assert.match(r.reason,pattern);return r;};
+
+test('presentation: actual displayed owner collector preserves successful writes, refuses pending/failed credit and bounded readback is pure',async()=>{
+ const {pathToFileURL}=require('node:url'),root=path.resolve(process.env.R2FA2_ROOT||path.join(__dirname,'..'));
+ const [{NativeDisplayedSky},{nativeJob}]=await Promise.all(['native-displayed-state.mjs','native-contract.mjs'].map(name=>import(pathToFileURL(path.join(root,'real-sky',name)).href)));
+ async function control(implementation){
+  let clock=100,adoptingReads=0;const w={performance:{now:()=>clock},Date:{now:()=>1700000000000+clock},document:{visibilityState:'visible',querySelector:()=>null},SalahMoonRuntime:{observe:()=>({current:false}),surface(){adoptingReads++;throw Error('adopting read forbidden');},get state(){adoptingReads++;throw Error('adopting read forbidden');}}};
+  const probe=implementation.createPresentationProbe(w),owner=w.SalahSkyDisplay=new NativeDisplayedSky(w),state={utcMs:w.Date.now(),lat:24.47,lon:39.61,heightM:0,generation:0,sceneIdentity:'campaign-collector',weather:{vis:20000,temp:24,src:'current'},units:'c',lp:0,reducedMotion:false,timeScale:1,paused:false,camera:{azDeg:180,altDeg:45,fovYDeg:90,rollDeg:0}},job=nativeJob(state,true),linear=new Float64Array(27).fill(.01),frame={raster:{width:3,height:3,skyBackgroundLinear:linear,stellarLinear:linear,diffusePhysicalLinear:linear,diffuseUtcMs:state.utcMs,effectiveExposure:24,encodedRGBA:new Uint8ClampedArray(36).fill(20)},sources:[{id:'one',vmag:1,x:1,y:1},{id:'faint',vmag:6,x:2,y:2}],catalogue:{id:'controlled-renderer'},job};
+  try{
+   const before=probe.sample();assert.equal(before.displayed,null);const shown=owner.offer('refined',frame,job,state,clock);assert.equal(shown,frame);
+   let moonRenders=0;w.SalahMoonDetail={compose(){moonRenders++;},get state(){return {renders:moonRenders,visible:true};}};w.SalahMoonDetail.compose(shown,()=>{},null);
+   assert.equal(probe.sample().displayed,null,'an offered target is not a display');assert(owner.commit('refined',shown,job,null,state,clock));const a=probe.sample();
+   assert.equal(a.displayed.successfulCommitObserved,true);assert.equal(a.consumers.moon.inputObserved,true);assert.equal(a.displayed.stellarUtcMs,owner.record.stellarUtcMs);assert.equal(a.displayed.atmosphere.aerosolTau550,job.options.atmosphere.aerosolTau550,'collector retains the actual gas optical input');assert.equal(a.displayed.stellarAtmosphere.aerosolTau550,job.options.atmosphere.aerosolTau550,'collector retains the actual stellar optical input');assert.equal(a.displayed.gasOriginUtcMs,owner.record.endpoint.utcMs);assert.deepEqual(a.displayed.planes.stellar.points[0].values,[.01,.01,.01]);assert(a.displayed.sourceSelection.fainterRegisteredObserved);
+   const saved=owner.record,commits=a.instrument.successfulCommits;clock+=20;assert.equal(owner.commit('refined',shown,job,null,{...state,paused:true},clock),false);
+   const b=probe.sample();assert.equal(owner.record,saved);assert.equal(b.instrument.successfulCommits,commits,'refused commit cannot become a successful witness');assert.equal(b.instrument.refusedCommits,1);assert.equal(adoptingReads,0);
+   assert.equal(b.displayed.recordId,a.displayed.recordId);assert.equal(b.displayed.planes.gas.id,a.displayed.planes.gas.id);assert.equal(b.pending.targetFrameId,a.displayed.frameId);assert.equal(linear[0],.01,'probe never attenuates source arrays');assert(owner.commit('refined',shown,job,null,state,clock));assert.equal(probe.sample().consumers.moon.inputObserved,false,'an older skipped Moon write cannot claim a new gain input');
+   const mask={image:{},mask:'fixture-mask'},previousRGBA=new Uint8ClampedArray([1,2,3,128]),freshRGBA=new Uint8ClampedArray([4,5,6,128]);owner.pairRecord={resource:mask,cloudRGBA:previousRGBA,capturedAt:clock,gain:1};const fresh=owner.pairForCapture({cloudRGBA:freshRGBA,native:{maxCloudAlpha:.5,meanCloudAlpha:.5}},state,clock+1);assert(fresh);assert.equal(fresh.resource,mask,'actual owner reuses decoded alpha for a fresh cloud capture');assert.equal(fresh.cloudRGBA,freshRGBA);assert.notEqual(fresh.cloudRGBA,previousRGBA);assert.equal(fresh.capturedAt,clock+1);
+  }finally{owner.dispose();}
+ }
+ await control(api);
+ const m=mutant("if(result===true&&this.record?.frame===args[1])","if(this.record?.frame===args[1])");await assert.rejects(control(m),assert.AssertionError);
+ const t=componentTrace();captured(t);t.components[2].displayed.successfulCommitObserved=false;refused(t,{},/witnessed successful/);t.components[2].displayed.successfulCommitObserved=true;t.components[2].displayed.epoch=null;assert.equal(refused(t,{},/provenance/).status,'FAIL');
+});
+
+test('presentation: original pair deadlines, exact withdrawal and shared Sun/Moon gains discriminate renewed or mismatched receipts',()=>{
+ const spec={pair:true,decode:true};captured(componentTrace(),spec);
+ const repeated=componentTrace(),second=componentTrace(),offset=14200;for(const sample of second.components){sample.rt+=offset;sample.utc+=offset;sample.displayed.at+=offset;sample.displayed.recordId+=1000;sample.displayed.frameId+=1000;sample.pair.cloudId+=1000;sample.pair.capturedAt+=offset;if(sample.pair.deadline!==null)sample.pair.deadline+=offset;}for(const frame of second.frames){frame.rt+=offset;frame.utc+=offset;}repeated.components.push(...second.components);repeated.frames.push(...second.frames);repeated.captureEndRt+=offset;repeated.captureEndNativeAt+=offset;captured(repeated,spec);const captureKeyCheck=implementation=>captured(repeated,spec,implementation);assert.throws(()=>captureKeyCheck(mutant("const key=s.pair.resourceId+':'+s.pair.cloudId","const key=s.pair.resourceId")),assert.AssertionError);
+ const missingIdentity=componentTrace();delete missingIdentity.components[1].pair.cloudId;refused(missingIdentity,spec,/capture identity/);const refreshedAge=componentTrace();refreshedAge.components[1].pair.capturedAt=200;refused(refreshedAge,spec,/original capture/);
+ const altered=componentTrace();for(const s of altered.components.filter(x=>x.rt<5000))s.pair.deadline+=1000;
+ const check=implementation=>assert.equal(implementation.validatePresentationTrace(altered,componentSpec(spec)).status,'FAIL');check(api);
+ const m=mutant("!eq(s.pair.deadline,deadline)||s.pair.deadline>s.pair.capturedAt+5000","false");assert.throws(()=>check(m),assert.AssertionError);
+ const sun=componentTrace();sun.components[12].pair.sun.matchesCommittedGain=false;refused(sun,spec,/Sun mask/);
+ const moon=componentTrace();moon.components[12].consumers.moon.cloudGain=.99;refused(moon,spec,/Moon composition/);
+ const renewed=componentTrace();renewed.components[12].pair.deadline=5200;refused(renewed,spec,/deadline was renewed/);
+ const cut=componentTrace();for(const s of cut.components)if(s.rt<5000){s.pair.gain=1;s.consumers.moon.cloudGain=1;}refused(cut,spec,/intermediate/);
+ const reduced=componentTrace();for(const s of reduced.components){s.pair.gain=s.rt<5000||s.rt>=6600?1:0;s.consumers.moon.cloudGain=s.pair.gain;}captured(reduced,{...spec,reduced:true});
+ const recovery=componentTrace();for(const s of recovery.components)if(s.rt>=6600){s.pair.gain=.2;s.consumers.moon.cloudGain=.2;}refused(recovery,spec,/completion/);
+});
+
+test('presentation: real worker selectors and stellar/gas samples reject timestamp-only or step-only progression',async()=>{
+ const {nativeJob}=await import(require('node:url').pathToFileURL(path.join(process.env.R2FA2_ROOT||path.join(__dirname,'..'),'real-sky/native-contract.mjs')).href);
+ const job=nativeJob({utcMs:1700000000000,lat:24.47,lon:39.61,heightM:0,generation:0,sceneIdentity:'selector',weather:{vis:20000,temp:22},units:'c',reducedMotion:false,timeScale:1,camera:{azDeg:180,altDeg:45,fovYDeg:90,rollDeg:0}},true),settings={prepareDelayMs:3500,atmosphereDelayMs:3500};
+ assert.deepEqual(api.workerInjection({kind:'render',job},settings),{kind:'atmosphere-delay',delayMs:3500});assert.deepEqual(api.workerInjection({kind:'prepare'},settings),{kind:'prepare-delay',delayMs:3500});
+ for(const message of [{kind:'render',scene:{}},{kind:'render',job:{native:{identity:'moon'},options:{view:{width:512,height:512}}}},{kind:'boot'},{kind:'cancel'},{kind:'render',job:{...job,native:{}}}])assert.equal(api.workerInjection(message,settings),null);
+ assert.equal(api.workerInjection({kind:'prepare'},{...settings,prepareUnavailable:true}).kind,'prepare-failure');
+ // Execute the actual serialized preload. Only DOM, worker transport and timer
+ // scheduling are controlled; no browser or native timing is claimed here.
+ const vm=require('node:vm'),sent=[],scheduled=[];let frameCallback=null;
+ class Style{setProperty(){}getPropertyValue(){return '';}}
+ class Image{decode(){return Promise.resolve('native-decode');}}
+ class Worker{postMessage(message){sent.push(message);}}
+ const context={Date,Math,performance:{now:()=>100,timeOrigin:100000},structuredClone,CSSStyleDeclaration:Style,HTMLImageElement:Image,Worker,
+  document:{visibilityState:'visible',body:null,addEventListener(){},querySelector:()=>null},sessionStorage:{getItem:()=>null},
+  requestAnimationFrame(fn){frameCallback=fn;},setTimeout(fn,ms){scheduled.push({fn,ms});},addEventListener(){}};
+ context.window=context;vm.createContext(context);
+ vm.runInContext('('+api.browserPreload.toString()+')('+JSON.stringify({utcMs:1700000000000,cellId:'offline-preload-control',componentReaderSource:api.createPresentationProbe.toString(),workerSelectorSource:api.workerInjection.toString()})+')',context);
+ Object.assign(context.__r002f.state,settings);const transport=new context.Worker();transport.postMessage({kind:'render',job});transport.postMessage({kind:'render',scene:{moon:true}});transport.postMessage({kind:'prepare'});
+ assert.equal(sent.length,1);assert.equal(sent[0].scene.moon,true);assert.equal(context.__r002f.state.injectionHits['atmosphere-delay'],1);assert.equal(context.__r002f.state.injectionHits['prepare-delay'],1);assert.equal(scheduled.filter(x=>x.ms===3500).length,2);
+ context.__r002f.start();frameCallback();assert.equal(context.__r002f.state.components.length,1,'the native-frame observer executes the actual component reader');assert.equal(context.__r002f.state.frames.length,1);assert.equal(context.__r002f.stop().nativeFrameClock,true);
+ context.__r002f.state.decodeFailureUntil=1000;
+ await assert.rejects(vm.runInContext('(function NativeSolarMaskPublication(){const image=new HTMLImageElement();image.src="data:image/png;base64,fixture";return image.decode();})()',context),/named solar decode failure/);assert.equal(context.__r002f.state.injectionHits['decode-failure'],1);
+ const unselected=new context.HTMLImageElement();unselected.src='https://fixture.test/moon.png';await unselected.decode();assert.equal(context.__r002f.state.injectionHits['decode-failure'],1,'unrelated image decoding is unchanged');
+ // An ordinary Back-style new document keeps the same capture authority,
+ // using native global coordinates instead of comparing two local rt clocks.
+ const storage=new Map(),makeDocument=(origin,rt)=>{const listeners={},timers=[],c={Date,Math,performance:{timeOrigin:origin,now:()=>rt},structuredClone,CSSStyleDeclaration:class{setProperty(){}getPropertyValue(){return '';}},HTMLImageElement:class{decode(){return Promise.resolve();}},Worker:class{postMessage(){}},document:{visibilityState:'visible',body:null,addEventListener(k,fn){listeners[k]=fn;},querySelector:()=>null},sessionStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},requestAnimationFrame(){},setTimeout(fn){timers.push(fn);},addEventListener(k,fn){listeners[k]=fn;}};c.window=c;vm.createContext(c);vm.runInContext('('+api.browserPreload.toString()+')('+JSON.stringify({utcMs:1700000000000,cellId:'offline-lifecycle-preload'})+')',c);return {c,listeners,timers};};
+ const oldDoc=makeDocument(100000,100);oldDoc.c.__r002f.start();const captureId=oldDoc.c.__r002f.state.captureId;oldDoc.listeners.pagehide({isTrusted:true,persisted:false});
+ const returnedDoc=makeDocument(100200,25);assert.notEqual(returnedDoc.c.__r002f.state.scriptId,oldDoc.c.__r002f.state.scriptId);assert.equal(returnedDoc.c.__r002f.state.captureId,captureId);returnedDoc.listeners.pageshow({isTrusted:true,persisted:false});returnedDoc.c.__r002f.resumeCapture();const navigation=returnedDoc.c.__r002f.stop();assert.equal(navigation.captureStartNativeAt,100100);assert.equal(navigation.captureEndNativeAt,100225);assert.equal(api.lifecycleEvidenceForCapture(navigation,'pagehide',returnedDoc.c.__r002f.state.scriptId).ok,true);assert.equal(storage.has('r002f-capture-window'),false);
+ const broaden=mutant("message.job?.native?.identity&&view?.width===325&&view?.height===530&&","true&&");assert.notEqual(broaden.workerInjection({kind:'render',scene:{}},settings),null,'seeded broad selector reaches an unrelated worker');
+ const spec={stellar:true,gas:true,prepare:true};captured(componentTrace(),spec);
+ const timestampOnly=componentTrace();const original=structuredClone(timestampOnly.components[0].displayed.sources);for(const s of timestampOnly.components)s.displayed.sources=structuredClone(original);
+ const stellarCheck=implementation=>assert.notEqual(implementation.validatePresentationTrace(timestampOnly,componentSpec(spec)).status,'CAPTURED');stellarCheck(api);assert.throws(()=>stellarCheck(mutant('need(first&&available.some','need(true||first&&available.some')),assert.AssertionError);
+ const staticGas=componentTrace();for(const s of staticGas.components){s.displayed.planes.gas.points=[{x:1,y:1,values:[0,0,0]}];s.displayed.planes.encoded.points=[{x:1,y:1,values:[0,0,0,255]}];}
+ const gasCheck=implementation=>assert.notEqual(implementation.validatePresentationTrace(staticGas,componentSpec(spec)).status,'CAPTURED');gasCheck(api);assert.throws(()=>gasCheck(mutant('need(a&&intermediate.some','need(true||a&&intermediate.some')),assert.AssertionError);
+ const step=componentTrace();for(const s of step.components){s.displayed.weight=s.rt<3500?0:1;s.displayed.gasIntent.weight=s.displayed.weight;s.displayed.gasProgress.committedWeight=s.displayed.weight;}refused(step,spec,/nontrivial/);
+ const failed=componentTrace();failed.components[8].displayed.gasProgress.committedWeight=.99;refused(failed,spec,/committed gas progress/);
+ const late=componentTrace();late.components.at(-1).displayed.weight=.8;late.components.at(-1).displayed.gasIntent.weight=.8;late.components.at(-1).displayed.gasProgress.committedWeight=.8;refused(late,spec,/regressed/);
+});
+
+function diffuseTrace(){
+ const t=componentTrace();t.events=[{kind:'visibilitychange',state:'hidden',trusted:true,rt:0,nativeAt:100000,captureId:t.captureId},{kind:'visibilitychange',state:'visible',trusted:true,rt:100,nativeAt:100100,captureId:t.captureId}];
+ for(const s of t.components){const gain=Math.min(1,Math.max(0,(s.rt-200)/3000));s.diffuse.gain=gain;s.diffuse.returning=gain<1;s.consumers.moon.diffuseGain=gain;}
+ t.components[0].diffuse.rawPresent=false;t.components[0].diffuse.restoringOmission=true;return t;
+}
+test('presentation: actual restoring omission, current raw diffuse and completion fences cannot be replaced by cold or stale evidence',()=>{
+ const spec={diffuse:true,visibility:true};captured(diffuseTrace(),spec);
+ const oldVisibility=diffuseTrace();for(const e of oldVisibility.events){e.rt-=10000;e.nativeAt-=10000;e.captureId='previous-trial';}
+ const oldNavigation=nativeTrace({start:api.BOUNDARY,end:api.BOUNDARY+3300});Object.assign(oldNavigation,{captureId:'current-route',captureStartNativeAt:51000,captureEndNativeAt:55000});oldNavigation.frames=oldNavigation.frames.map(f=>({...f,scriptId:'new-document',restore:1,marker:'RESTORE_EXIT'}));oldNavigation.events=[{kind:'pagehide',trusted:true,persisted:false,scriptId:'old-document',nativeAt:50000,captureId:'previous-route'},{kind:'pageshow',trusted:true,persisted:false,scriptId:'new-document',nativeAt:50500,captureId:'previous-route'},{kind:'restore-listeners-returned',trusted:true,scriptId:'new-document',nativeAt:51100,captureId:'current-route'}];
+ assert.deepEqual([api.validatePresentationTrace(oldVisibility,componentSpec(spec)).status,api.validateLifecycleCapture(oldNavigation,'pagehide',{rt:1000,scriptId:'new-document'}).ok],['NOT RUN',false],'earlier visibility/pagehide sequences cannot qualify a current native capture');
+ for(const boundary of ['before','after','other-capture']){const t=diffuseTrace();for(const e of t.events){if(boundary==='before')e.nativeAt=99999;else if(boundary==='after')e.nativeAt=114001;else e.captureId='other';}refused(t,spec,/genuine hide/);}
+ const cross=structuredClone(oldNavigation);cross.events[0]={...cross.events[0],captureId:cross.captureId,nativeAt:51200};cross.events[1]={...cross.events[1],captureId:cross.captureId,nativeAt:51400,scriptId:'blank-destination'};assert.equal(api.validateLifecycleCapture(cross,'pagehide',{rt:1000,scriptId:'new-document'}).ok,false,'the outbound destination pageshow is not the returned document');
+ const scopedCheck=implementation=>assert.equal(implementation.validatePresentationTrace(oldVisibility,componentSpec(spec)).status,'NOT RUN');assert.throws(()=>scopedCheck(mutant('e.captureId===id&&Number.isFinite(e.nativeAt)&&e.nativeAt>=start&&e.nativeAt<=end','true')),assert.AssertionError);
+ const absent=diffuseTrace();absent.components[0].diffuse.restoringOmission=false;refused(absent,spec,/committed restoring diffuse omission/);
+ const stale=diffuseTrace();stale.components[5].diffuse.utcMs-=5000;refused(stale,spec,/current raw producer/);
+ const raw=diffuseTrace();raw.components[5].displayed.planes.diffuse.points[0].values[0]=9;refused(raw,spec,/current raw producer/);
+ const revived=diffuseTrace();revived.components.at(-1).diffuse.gain=.3;revived.components.at(-1).diffuse.returning=false;revived.components.at(-1).consumers.moon.diffuseGain=.3;
+ const check=implementation=>assert.equal(implementation.validatePresentationTrace(revived,componentSpec(spec)).status,'FAIL');check(api);assert.throws(()=>check(mutant('if(i&&s.diffuse.gain<returning[i-1].diffuse.gain&&!spec.interrupted)','if(false&&i&&s.diffuse.gain<returning[i-1].diffuse.gain&&!spec.interrupted)')),assert.AssertionError);
+ const cold=componentTrace();refused(cold,{cold:true},/fresh nested context/);cold.freshContext=true;captured(cold,{cold:true});refused(diffuseTrace(),{cold:true},/cold control|restoration/);
+ const interrupted=diffuseTrace();refused(interrupted,{...spec,interrupted:true},/interruption/);interrupted.presentationMarkers.push({kind:'interrupt-at-committed-gain',gain:.4,rt:1400});captured(interrupted,{...spec,interrupted:true});
+ const reduced=diffuseTrace();for(const s of reduced.components.slice(1)){s.diffuse.gain=1;s.diffuse.returning=false;s.consumers.moon.diffuseGain=1;}captured(reduced,{...spec,reduced:true});
+});
+
+test('presentation: partial lunar edge and active patch observations are required with actual reduced-motion withdrawal kept distinct',()=>{
+ const spec={diffuse:true,visibility:true,nightConsumers:true};captured(diffuseTrace(),spec);
+ const noEdge=diffuseTrace();for(const s of noEdge.components)s.consumers.moon.partialCoverage=null;refused(noEdge,spec,/partial lunar edge/);
+ const noPatch=diffuseTrace();for(const s of noPatch.components)s.consumers.scintillation.active=false;refused(noPatch,spec,/active scintillation/);
+ const unobserved=diffuseTrace();for(const s of unobserved.components)s.consumers.moon.inputObserved=false;refused(unobserved,spec,/partial lunar edge/);
+ const wrongGain=diffuseTrace();wrongGain.components[8].consumers.moon.diffuseGain=.99;assert.equal(refused(wrongGain,spec,/Moon composition/).status,'FAIL');
+ const reduced=diffuseTrace();for(const s of reduced.components){s.consumers.scintillation.active=false;s.consumers.scintillation.reason='reduced-motion';}captured(reduced,{...spec,reduced:true});refused(reduced,spec,/active scintillation/);
+ const fabricated=diffuseTrace();for(const s of fabricated.components){s.consumers.scintillation.active=false;s.consumers.scintillation.reason='no-detectable-star';}refused(fabricated,{...spec,reduced:true},/actual reduced-motion/);
+});
+
+test('presentation: cadence, overhead and CPU capability disclose incomplete native observations instead of accepting encoded FPS',()=>{
+ captured(componentTrace());const t=componentTrace();t.components[10].rt+=100;refused(t,{},/sampling cadence/);
+ const pixels=componentTrace();pixels.frames[10].rt+=100;refused(pixels,{},/pixel\/header/);
+ const overhead=componentTrace();overhead.components[1].acquisitionMs=-1;assert.equal(refused(overhead,{},/overhead/).status,'FAIL');
+ const cpu=componentTrace();cpu.components[2].capabilities.cpu={supported:true};assert.equal(refused(cpu,{},/CPU capability/).status,'FAIL');
+ const hidden=diffuseTrace();hidden.components.splice(1,1);hidden.frames.splice(1,1);hidden.events[0].rt=100;hidden.events[0].nativeAt=100100;hidden.events[1].rt=350;hidden.events[1].nativeAt=100350;captured(hidden,{visibility:true});refused(hidden,{},/cadence/);
+ const native=componentTrace();native.nativeFrameClock=false;refused(native,{},/native frame clock/);
+ const hit=componentTrace();hit.injectionHits['atmosphere-delay']=0;refused(hit,{atmosphere:true},/injection/);
+ const good=api.validatePresentationTrace(componentTrace(),componentSpec({}));assert.equal(good.metrics.maxNativeComponentGapMs,200);assert.equal(good.metrics.maxNativeFrameGapMs,200);assert.equal(good.metrics.observerMaxMs,.2);assert.match(good.acceptance,/NOT RUN/);
+});
+
+test('presentation: immutable recipes account for all 27 added segments and missing/failing segments retain honest verdict dominance',async()=>{
+ const exported=cp.spawnSync(process.execPath,[driverPath,'--plan'],{encoding:'utf8'});assert.equal(exported.status,0);const declared=JSON.parse(exported.stdout);assert.equal(declared.total,90);assert.equal(declared.addedPresentationSegments,27);assert.equal(declared.presentationSegmentCount,42);assert.equal(declared.browserExecution,false);assert.match(declared.estimate,/110–180/);assert(declared.cells.every(c=>c.status==='NOT RUN'&&(c.presentationSegments??[]).every(x=>x.status==='NOT RUN')));
+ const plan=api.makePlan(),affected=plan.filter(c=>c.presentationSegments?.length);assert.equal(plan.length,90);assert.equal(affected.length,15);assert.equal(affected.reduce((n,c)=>n+c.presentationSegments.length-1,0),27);
+ for(const c of affected){assert.deepEqual(c.presentationSegments,api.presentationSegments(c));assert(c.presentationSegments.every(x=>x.nativeClock&&Number.isFinite(x.fixtureUtcMs)));assert(c.timeoutSeconds>=420);}
+ assert.deepEqual(api.PINS,{red:'5b84647686c28a3ce557fba2c2e6a801d0c0cb73',main:'7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3',pr182:'1ca9cc10358a4545bb4f4be401ff5ec913d98544',pr186:'2794a648b9543fbc316b6d6776f287d80f4b8f01'});
+ const profileExpression=/const profile=read\('([^']+)'\);/.exec(api.browserPreload.toString());assert(profileExpression,'actual particle profile collector expression');
+ const F=require('./weather-renewal-fixture.cjs'),scene=await F.scene({source:fs.readFileSync(process.env.R2F_CLOSURE_SOURCE||require('./weather-no-timetable-fixture.cjs').sourcePath,'utf8'),phaseMs:25000,code:63,precipitation:1.5});scene.L.frame();await F.flush();
+ const profile=scene.h.run(profileExpression[1]);assert(profile.columns.length>0,'actual completed profile supplies columns');assert.equal(profile.origin.state,scene.h.run('_weatherParticleProfile.origin.state'));assert.equal(profile.origin.validAt,scene.h.run('_weatherParticleProfile.origin.record.currentValidAt'));
+ const cell=affected[0],s={cell,results:{}};await api.recordPresentationSegment(s,cell.presentationSegments[0],async()=>componentTrace());assert.equal(s.results.presentationSegments[0].status,'CAPTURED');assert.throws(()=>api.requirePresentationSegments(s),e=>e.name==='NotRun');assert.equal(s.results.presentationSegments.length,3);assert(s.results.presentationSegments.every(x=>x.acceptance.startsWith('NOT RUN')));
+ s.results.presentationSegments[0].status='FAIL';s.results.presentationSegments[0].reason='observed required contribution failure';assert.throws(()=>api.requirePresentationSegments(s),/observed required contribution failure/);
+ const saved=temporary(),failedSession={cell,out:saved,results:{artifacts:[]}};
+ try{const bad=componentTrace();bad.components[9].pair.sun.matchesCommittedGain=false;await assert.rejects(api.recordPresentationSegment(failedSession,cell.presentationSegments[0],async()=>bad),/Sun mask/);const receipt=JSON.parse(fs.readFileSync(path.join(saved,'segment-decode-6500-receipt.json'),'utf8'));assert.equal(receipt.status,'FAIL');assert.match(receipt.reason,/Sun mask/);assert.equal(failedSession.results.presentationSegments.length,3);assert.equal(failedSession.results.presentationSegments[1].status,'NOT RUN');assert.equal(failedSession.results.artifacts.length,1);}finally{fs.rmSync(saved,{recursive:true,force:true});}
+ const missingCrop={cell,results:{}},nightSpec=componentSpec({id:'night-pending',pair:true,nightConsumers:true});await api.recordPresentationSegment(missingCrop,nightSpec,async()=>componentTrace());assert.equal(missingCrop.results.presentationSegments[0].status,'NOT RUN');assert.match(missingCrop.results.presentationSegments[0].reason,/crop interval/);
+ const withCrop={cell,results:{}};await api.recordPresentationSegment(withCrop,nightSpec,async()=>{withCrop.results.componentCrops=[{moon:true,patch:true,beforeGains:{cloud:.4},afterGains:{cloud:.5}}];return componentTrace();});assert.equal(withCrop.results.presentationSegments[0].status,'CAPTURED');
+ const ready={cell,results:{presentationSegments:cell.presentationSegments.map(spec=>({id:spec.id,status:'CAPTURED',acceptance:'NOT RUN'}))}};assert.equal(api.requirePresentationSegments(ready).status,'CAPTURED');assert(api.acceptanceRows({...cell,status:'CAPTURED'}).every(x=>x.physical==='NOT RUN'&&x.experiential==='NOT RUN'));
 });

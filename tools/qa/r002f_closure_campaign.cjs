@@ -49,6 +49,7 @@ function makePlan(){
  for(const e of ENGINES)for(const d of [1,1.37,2])add(`LAYOUT-${e}-DPR${Math.round(d*100)}`,'layout',e,'candidate',['R2F-12','R2F-12a','R2F-12b','R2F-14'],{dpr:d,fixture:'day-twilight-night-preview-accessibility-motion',timeoutSeconds:300,priority:7});
  for(const e of ENGINES)for(const route of ['visibility','pagehide','bfcache'])add(`LIFECYCLE-${e}-${route}`,'lifecycle',e,'candidate',['R2F-06','R2F-14'],{route,fixture:'rain63-hidden-age-no-successor',priority:8,manualPresentation:true});
  for(const e of ENGINES)add(`NOTIMETABLE-${e}`,'notimetable',e,'candidate',['R2F-13'],{fixture:'rain63-healthy-aladhan503',beforeSeconds:0,afterSeconds:120,timeoutSeconds:240,priority:9});
+ for(const cell of cells){const segments=presentationSegments(cell);if(segments.length){cell.presentationSegments=segments;cell.timeoutSeconds=cell.limitation==='night-diffuse'?720:cell.limitation==='held-stars'?540:420;}}
  return cells;
 }
 
@@ -152,11 +153,20 @@ function validateBoundaryCapture(trace,cell){
  const phase={prescribedMs:cell.phaseSeconds*1000,observedMs:observed??null,toleranceMs:250,ok:Number.isFinite(observed)&&Math.abs(observed-cell.phaseSeconds*1000)<=250};
  return {ok:cadence.ok&&phase.ok,cadence,phase};
 }
+function eventsWithinCapture(trace){
+ const start=trace?.captureStartNativeAt,end=trace?.captureEndNativeAt,id=trace?.captureId;
+ if(typeof id!=='string'||!id||!Number.isFinite(start)||!Number.isFinite(end)||end<start)return [];
+ return (trace.events??[]).filter(e=>e.captureId===id&&Number.isFinite(e.nativeAt)&&e.nativeAt>=start&&e.nativeAt<=end);
+}
+function lifecycleEvidenceForCapture(trace,route,returnedScriptId=null){
+ const events=eventsWithinCapture(trace);
+ return lifecycleEvidence(returnedScriptId&&route!=='visibility'?events.filter(e=>e.kind!=='pageshow'||e.scriptId===returnedScriptId):events,route);
+}
 function validateLifecycleCapture(trace,route,returned){
- const lifecycle=lifecycleEvidence(trace.events||[],route);
+ const lifecycle=lifecycleEvidenceForCapture(trace,route,returned?.scriptId);
  const frames=(trace.frames||[]).filter(f=>f.scriptId===returned?.scriptId&&f.rt>=returned?.rt);
  const cadence=validateNativeCapture({...trace,frames},{startUtc:frames[0]?.utc,endUtc:frames[0]?.utc+3000,minFps:4});
- const marker=frames.some(f=>f.marker==='RESTORE_EXIT'&&f.restore>0)&&trace.events.some(e=>e.kind==='restore-listeners-returned'&&e.trusted===true&&e.scriptId===returned?.scriptId);
+ const marker=frames.some(f=>f.marker==='RESTORE_EXIT'&&f.restore>0)&&eventsWithinCapture(trace).some(e=>e.kind==='restore-listeners-returned'&&e.trusted===true&&e.scriptId===returned?.scriptId);
  return {ok:lifecycle.ok&&cadence.ok&&marker,lifecycle,cadence,postReturnMarkerObserved:marker,postReturnFrames:frames.length,returnedDocument:returned?.scriptId??null};
 }
 function explicitSimReady(){
@@ -431,36 +441,222 @@ function parseArgs(argv){
  return options;
 }
 
+// Presentation expansion is an observation protocol, never a product authority.
+// Every recipe is part of the immutable cell definition used by resume admission.
+function presentationSegments(cell){
+ const spec=(id,extra={})=>({id,componentProtocol:'r002f-committed-components/1',minComponentFps:4,minimumSpanMs:({'decode-6500':11000,'night-pending':18000,'decode-failure-recovery':19000,'held-stars':12000,'atmosphere-wait':23000,'prepare-unavailable':37000,'night-diffuse':18500,'cold-control':12000,'interrupted-return':23000,'reduced-return':18500,'pending-pair-columns':14000,'night-particles':14000})[id],nativeClock:true,fixtureUtcMs:['night-diffuse','held-stars'].includes(id)?Date.parse('2026-09-08T20:00:00Z'):['decode-6500','decode-failure-recovery','pending-pair-columns'].includes(id)?BOUNDARY-120000:Date.parse('2026-09-21T18:00:00Z'),...extra});
+ if(cell.kind==='limitation'&&cell.limitation==='decode6500')return [spec('decode-6500',{pair:true,decode:true}),spec('night-pending',{pair:true,decode:true,nightConsumers:true}),spec('decode-failure-recovery',{pair:true,decodeFailure:true})];
+ if(cell.kind==='limitation'&&cell.limitation==='held-stars')return [spec('held-stars',{stellar:true,gas:true,prepare:true}),spec('atmosphere-wait',{stellar:true,gas:true,atmosphere:true}),spec('prepare-unavailable',{stellar:true,unavailable:true,prepareFailure:true})];
+ if(cell.kind==='limitation'&&cell.limitation==='night-diffuse')return [spec('night-diffuse',{diffuse:true,visibility:true}),spec('cold-control',{cold:true}),spec('interrupted-return',{diffuse:true,visibility:true,interrupted:true,nightConsumers:true}),spec('reduced-return',{diffuse:true,visibility:true,reduced:true,nightConsumers:true})];
+ if(cell.kind==='particles')return [spec('pending-pair-columns',{pair:true,decode:true,particles:true,reduced:cell.motion==='reduced'}),spec('night-particles',{pair:true,decode:true,particles:true,nightConsumers:true,reduced:cell.motion==='reduced'})];
+ return [];
+}
+function workerInjection(message,settings){
+ if(message?.kind==='prepare'){
+  if(settings.prepareUnavailable)return {kind:'prepare-failure',delayMs:0};
+  if(settings.prepareDelayMs>0)return {kind:'prepare-delay',delayMs:settings.prepareDelayMs};
+ }
+ const view=message?.job?.options?.view;
+ if(message?.kind==='render'&&message.job?.native?.identity&&view?.width===325&&view?.height===530&&settings.atmosphereDelayMs>0)return {kind:'atmosphere-delay',delayMs:settings.atmosphereDelayMs};
+ return null;
+}
+// This exact self-contained function is serialized before page navigation and
+// is called directly by the offline actual-owner controls. No adopting Moon
+// getter, display offer/pair/capture, full catalogue, or full physical raster is
+// read. Only fixed small probes of already committed arrays are inspected.
+function createPresentationProbe(w){
+ const now=()=>w.performance.now(),ids=new WeakMap();let nextId=0,selection=null,lastMoon=null;const committedTransitions=[];let lastTransitionKey=null;
+ const id=x=>x&&typeof x==='object'?(ids.has(x)?ids.get(x):(ids.set(x,++nextId),nextId)):null;
+ const number=x=>Number.isFinite(x)?x:null;
+ const copy=(x,keys)=>x?Object.fromEntries(keys.map(k=>[k,typeof x[k]==='number'?number(x[k]):x[k]??null])):null;
+ const counters={successfulCommits:0,refusedCommits:0,moonWrites:0,observerCalls:0,observerMs:0,maxObserverMs:0,errors:[]};
+ const methods=new WeakSet();let commitWitness=null,lastBoundMoonWrite=0;
+ const telemetry={longTasks:{supported:false,reason:'PerformanceObserver longtask entry type unavailable',count:0,totalMs:0,maxMs:0},cpu:{supported:false,reason:'No portable per-process CPU measure is available from ordinary page APIs'}};
+ try{if(w.PerformanceObserver?.supportedEntryTypes?.includes('longtask')){const observer=new w.PerformanceObserver(list=>{for(const e of list.getEntries()){telemetry.longTasks.count++;telemetry.longTasks.totalMs+=e.duration;telemetry.longTasks.maxMs=Math.max(telemetry.longTasks.maxMs,e.duration);}});observer.observe({type:'longtask',buffered:true});telemetry.longTasks.supported=true;telemetry.longTasks.reason=null;}}catch(e){telemetry.longTasks.reason=String(e.message);}
+ function instrument(name,wrap){
+  let value=w[name];if(value)wrap(value);
+  const descriptor=Object.getOwnPropertyDescriptor(w,name);
+  if(descriptor&&!descriptor.configurable){counters.errors.push('cannot observe owner assignment: '+name);return;}
+  Object.defineProperty(w,name,{configurable:true,enumerable:descriptor?.enumerable??true,get(){return value;},set(next){value=next;if(next)wrap(next);}});
+ }
+ instrument('SalahSkyDisplay',owner=>{
+  if(typeof owner.commit!=='function'||methods.has(owner.commit))return;
+  const original=owner.commit;
+  const wrapper=function(...args){const result=Reflect.apply(original,this,args);try{if(result===true&&this.record?.frame===args[1]){counters.successfulCommits++;const moon=lastMoon?.frame===args[1]&&lastMoon.writeId>lastBoundMoonWrite?lastMoon:null;if(moon)lastBoundMoonWrite=moon.writeId;commitWitness={record:this.record,frame:args[1],at:now(),serial:counters.successfulCommits,moon};const r=this.record.frame.raster,m=this.metadata?.get(this.record.frame),key=[!!r.diffusePhysicalLinear,r.diffusePresentationGain??1,m?.restoringOmission??false].join(':');if(key!==lastTransitionKey){if(committedTransitions.length<1024)committedTransitions.push({rt:now(),utc:w.Date.now(),recordId:id(this.record),frameId:id(this.record.frame),commitSerial:counters.successfulCommits,rawPresent:!!r.diffusePhysicalLinear,rawUtcMs:r.diffuseUtcMs??m?.diffuseUtcMs??null,gain:r.diffusePresentationGain??1,restoringOmission:!!m?.restoringOmission});else counters.errors.push('committed transition record overflow');lastTransitionKey=key;}}else counters.refusedCommits++;}catch(e){counters.errors.push(String(e.message));}return result;};
+  methods.add(wrapper);owner.commit=wrapper;
+ });
+ instrument('SalahMoonDetail',owner=>{
+  if(typeof owner.compose!=='function'||methods.has(owner.compose))return;
+  const original=owner.compose;
+  const wrapper=function(...args){let before;try{before=this.state?.renders;}catch(e){counters.errors.push(String(e.message));}const result=Reflect.apply(original,this,args);try{const after=this.state;if(after?.renders>before&&after.visible){counters.moonWrites++;lastMoon={frame:args[0],writeId:counters.moonWrites,cloudGain:args[2]?.gain??1,diffuseGain:args[0]?.raster?.diffusePresentationGain??1,renders:after.renders,at:now()};}}catch(e){counters.errors.push(String(e.message));}return result;};
+  methods.add(wrapper);owner.compose=wrapper;
+ });
+ function points(array,width,height,channels,locations){
+  if(!array||!Number.isInteger(width)||!Number.isInteger(height)||array.length!==width*height*channels)return null;
+  return locations.map(([x,y])=>{const px=Math.max(0,Math.min(width-1,Math.round(x))),py=Math.max(0,Math.min(height-1,Math.round(y))),offset=(py*width+px)*channels;return {x:px,y:py,values:Array.from(array.subarray?array.subarray(offset,offset+channels):array.slice(offset,offset+channels),number)};});
+ }
+ function canvasPoints(canvas,locations){
+  if(!canvas||!(canvas.width>0&&canvas.height>0))return null;
+  try{return locations.map(([x,y])=>{x=Math.max(0,Math.min(canvas.width-1,Math.round(x)));y=Math.max(0,Math.min(canvas.height-1,Math.round(y)));return {x,y,rgba:Array.from(canvas.getContext('2d').getImageData(x,y,1,1).data)};});}catch(e){return {unavailable:String(e.message)};}
+ }
+ function partialMoon(surface){
+  if(!surface||surface.width>2048||surface.height>2048)return null;
+  try{const context=surface.getContext('2d'),width=surface.width,height=surface.height;
+   for(const fraction of [.5,.25,.75]){const y=Math.floor(height*fraction),row=context.getImageData(0,y,width,1).data;for(let x=0;x<width;x++){const alpha=row[4*x+3];if(alpha>0&&alpha<255)return {x,y,alpha,width,height};}}
+  }catch(e){return {unavailable:String(e.message)};}return null;
+ }
+ function sample({consumeTransitions=false}={}){
+  const started=now(),owner=w.SalahSkyDisplay,record=owner?.record,frame=record?.frame,raster=frame?.raster,meta=frame&&(owner?.metadata?.get(frame)??frame.nativeDisplay),state=owner?.state;
+  const result={schema:'r002f-committed-components/1',rt:started,utc:w.Date.now(),visibility:w.document?.visibilityState??'unknown',displayed:null,pair:null,diffuse:null,consumers:{},pending:null,timing:null,capabilities:structuredClone(telemetry)};
+  if(record&&raster){
+   const width=raster.width,height=raster.height,locations=[[.1,.15],[.5,.15],[.9,.15],[.1,.5],[.5,.5],[.9,.5],[.1,.85],[.5,.85],[.9,.85]].map(([x,y])=>[x*(width-1),y*(height-1)]);
+   const sources=Array.isArray(frame.sources)?frame.sources:[],bounded=sources.slice(0,512);
+   const sourceId=s=>s?.id??s?.hygId??s?.hip??null;
+   if(!selection){const candidates=bounded.filter(s=>sourceId(s)!==null&&Number.isFinite(s.x)&&Number.isFinite(s.y)&&s.x>=0&&s.x<width&&s.y>=0&&s.y<height).sort((a,b)=>(a.vmag??99)-(b.vmag??99));const faint=candidates.filter(s=>s.vmag>=5).at(-1);selection=[candidates[0],candidates[Math.min(1,candidates.length-1)],faint].filter(Boolean).filter((s,i,a)=>a.findIndex(x=>sourceId(x)===sourceId(s))===i).map(s=>sourceId(s));if(!selection.length)selection=null;}
+   const selected=(selection??[]).map(key=>{const s=bounded.find(x=>sourceId(x)===key);return s?{id:key,...copy(s,['vmag','x','y','altDeg','azDeg']),stellar:points(raster.stellarLinear,width,height,3,[[s.x,s.y],[s.x+1,s.y],[s.x,s.y+1]])}:{id:key,missing:true};});
+   const gas=raster.skyBackgroundLinear??raster.backgroundLinear??raster.gasRGBA,gasChannels=gas===raster.gasRGBA?4:3,paintedCanvas=w.document?.querySelector(record.lane==='refined'?'.real-sky-canvas':'.real-sky-preview');
+   result.displayed={recordId:id(record),frameId:id(frame),commitSerial:commitWitness?.record===record?commitWitness.serial:null,successfulCommitObserved:commitWitness?.record===record&&commitWitness.frame===frame,at:number(record.at),lane:record.lane,epoch:meta?.epoch??frame.nativeDisplay?.epoch??null,revision:meta?.revision??frame.nativeDisplay?.revision??null,
+    stellarUtcMs:number(record.stellarUtcMs),gasOriginUtcMs:number(record.endpoint?.utcMs),gasTargetUtcMs:number(frame.nativeDisplay?.gasTargetUtcMs??meta?.targetUtcMs??record.endpoint?.utcMs),weight:number(frame.nativeDisplay?.weight??meta?.weight??1),waitingForAtmosphere:!!(frame.nativeDisplay?.waitingForAtmosphere??meta?.waiting),
+    gasIntent:copy(frame.nativeDisplay?.gasIntent,['epoch','revision','serial','sequence','fromUtcMs','toUtcMs','elapsedMs','weight','preparedAtMs']),gasProgress:copy(state?.gasProgress,['serial','committedWeight','committedElapsedMs','committedAtMs','pendingWeight','completed']),
+    sourceSelection:{limit:512,available:sources.length,ids:selection??[],fainterRegisteredObserved:selected.some(x=>x.vmag>=5)&&!!(frame.catalogue||/registered/.test(frame.nativeDisplay?.stellarQuality??''))},sources:selected,
+    stellarQuality:frame.nativeDisplay?.stellarQuality??raster.starPreview?.quality??'physical-producer',atmosphere:copy(record.atmosphere,['elevationM','aerosolTau550','cloudTransmission','cloudGlowCdM2','lightPollutionCdM2']),stellarAtmosphere:copy(frame.nativeDisplay?.stellarAtmosphere??meta?.stellarAtmosphere??raster.atmosphere??record.atmosphere,['elevationM','aerosolTau550','cloudTransmission','cloudGlowCdM2','lightPollutionCdM2']),
+    paintedPixels:canvasPoints(paintedCanvas,locations),planes:{gas:{id:id(gas),type:gas?.constructor?.name??null,channels:gasChannels,points:points(gas,width,height,gasChannels,locations)},stellar:{id:id(raster.stellarLinear),points:points(raster.stellarLinear,width,height,3,locations)},diffuse:{id:id(raster.diffusePhysicalLinear),points:points(raster.diffusePhysicalLinear,width,height,3,locations)},encoded:{id:id(raster.encodedRGBA),points:points(raster.encodedRGBA,width,height,4,locations)}}};
+   const pair=owner.pairRecord,css=w.document?.querySelector('.c')?.style.getPropertyValue('--native-sun-cloud-mask')??'';
+   if(pair){const gain=pair.gain??1,mask=pair.resource?.mask??'',clear=pair.resource?.image===null;
+    const expected=gain<=0||clear?'linear-gradient(#fff,#fff)':gain>=1?mask:`linear-gradient(rgba(255,255,255,${1-gain}),rgba(255,255,255,${1-gain})),${mask}`;
+    result.pair={id:id(pair),resourceId:id(pair.resource),cloudId:id(pair.cloudRGBA),capturedAt:number(pair.capturedAt),deadline:number(pair.deadline??state?.pairDeadline),heldAt:number(state?.pairHeldAt),gain:number(gain),mode:pair.gainMode??null,base:copy(pair.cloudStats,['maxCloudAlpha','meanCloudAlpha']),sun:{present:!!css,matchesCommittedGain:css===expected,clear,cssBytes:css.length},cloudRows:pair.cloudRGBA.length/(width*4),points:points(pair.cloudRGBA,width,pair.cloudRGBA.length/(width*4),4,locations.filter(([,y])=>y<pair.cloudRGBA.length/(width*4)))};
+   }
+   result.diffuse={rawId:id(raster.diffusePhysicalLinear),rawPresent:!!raster.diffusePhysicalLinear,utcMs:number(raster.diffuseUtcMs??frame.nativeDisplay?.diffuseUtcMs??meta?.diffuseUtcMs),gain:number(raster.diffusePresentationGain??1),returning:!!state?.diffuseReturning,restoringOmission:!!meta?.restoringOmission,latestProducer:{rawId:id(owner.latestProducer?.diffusePhysicalLinear),utcMs:number(owner.latestProducer?.diffuseUtcMs),points:points(owner.latestProducer?.diffusePhysicalLinear,width,height,3,locations)}};
+   const detail=w.SalahMoonDetail?.state,moon=w.SalahMoonRuntime?.observe?.(),moonCanvas=w.document?.querySelector('.moon-detail-canvas'),partial=partialMoon(moon?.current?moon.surface:null),moonInput=commitWitness?.record===record?commitWitness.moon:null;
+   result.consumers.moon={visible:detail?.visible===true,current:moon?.current===true,partialCoverage:partial,inputObserved:!!moonInput,cloudGain:moonInput?.cloudGain??null,diffuseGain:moonInput?.diffuseGain??null,renders:detail?.renders??null,pixels:canvasPoints(moonCanvas,partial?[[partial.x/partial.width*moonCanvas?.width,partial.y/partial.height*moonCanvas?.height]]:[[0,0]])};
+   const scint=record.lane==='refined'?w.SalahRealSky?.scintillation:w.SalahSkyPreview?.scintillation,bright=bounded.find(x=>String(sourceId(x))===String(scint?.brightest?.id)),canvas=w.document?.querySelector(record.lane==='refined'?'.real-sky-canvas':'.real-sky-preview');
+   result.consumers.scintillation={...copy(scint,['active','reason','applications','restores','sample','lastApplyMs','maxApplyMs','cadenceMs']),brightest:copy(scint?.brightest,['id','vmag','factor','pixelDelta']),pixels:bright?canvasPoints(canvas,[[bright.x,bright.y],[bright.x+1,bright.y],[bright.x,bright.y+1]]):null,gainInput:'not independently exposed; actual patch pixels and committed gains retained for paired review'};
+  }
+  result.pending={readyFrameId:id(owner?.ready),targetFrameId:id(owner?.target?.frame),targetUtcMs:number(owner?.target?.endpoint?.utcMs),epoch:state?.epoch??null,revision:state?.revision??null,phase:state?.phase??null,preparationFailure:state?.preparationFailure??null};
+  result.timing={lightJoin:state?.lightJoin??null,gasOperator:state?.gasOperator??null,worker:state?.worker??null};
+  const durationMs=now()-started;counters.observerCalls++;counters.observerMs+=durationMs;counters.maxObserverMs=Math.max(counters.maxObserverMs,durationMs);result.acquisitionMs=durationMs;result.committedTransitions=consumeTransitions?committedTransitions.splice(0):[...committedTransitions];result.instrument={...counters,errors:[...counters.errors]};return result;
+ }
+ return {sample(options){try{return sample(options);}catch(error){counters.errors.push(String(error.message));return {schema:'r002f-committed-components/1',rt:now(),utc:w.Date.now(),displayed:null,acquisitionMs:0,instrument:{...counters,errors:[...counters.errors]},readbackError:String(error.message)};}},begin(){selection=null;committedTransitions.length=0;lastTransitionKey=null;},telemetry};
+}
+function validatePresentationTrace(trace,spec){
+ const missing=[],failures=[],samples=trace?.components??[],finite=x=>typeof x==='number'&&Number.isFinite(x),eq=(a,b)=>Math.abs(a-b)<=1e-9;
+ const fail=message=>failures.push(message),need=(condition,message)=>{if(!condition)missing.push(message);};
+ need(trace?.nativeFrameClock===true,'native frame clock is unverified');need(samples.length>=4,'successful-display component acquisition is absent or too short');
+ const frames=trace?.frames??[];need(frames.length>=4,'native per-frame acquisitions are absent');need(frames.every(f=>finite(f.cloudAlpha)&&f.cloudAlpha>=0&&finite(f.cloudPixels)&&f.cloudPixels>=0),'per-frame cloud alpha readback is incomplete');need(finite(trace?.captureStartRt)&&finite(trace?.captureEndRt)&&trace.captureEndRt-trace.captureStartRt>=(spec.minimumSpanMs??0),'declared segment capture span is incomplete');
+ const scopedEvents=eventsWithinCapture(trace),hiddenBetween=(a,b)=>!!spec.visibility&&scopedEvents.some(e=>e.kind==='visibilitychange'&&e.trusted&&e.state==='hidden'&&e.rt>=a&&e.rt<=b);
+ need(samples.length&&samples[0].rt-trace.captureStartRt<=250&&trace.captureEndRt-samples.at(-1).rt<=250,'component acquisition does not cover the capture boundaries');
+ const gaps=samples.slice(1).map((s,i)=>({ms:s.rt-samples[i].rt,hidden:hiddenBetween(samples[i].rt,s.rt)}));
+ const visibleGaps=gaps.filter(x=>!x.hidden).map(x=>x.ms);need(visibleGaps.every(g=>g>0&&g<=1000/spec.minComponentFps),'native component sampling cadence is incomplete');
+ const frameGaps=frames.slice(1).map((f,i)=>({ms:f.rt-frames[i].rt,hidden:hiddenBetween(frames[i].rt,f.rt)})).filter(g=>!g.hidden).map(g=>g.ms);need(frameGaps.every(g=>g>0&&g<=250),'native pixel/header acquisition cadence is incomplete');
+ const displayed=samples.filter(s=>s.displayed?.successfulCommitObserved===true&&finite(s.displayed.at)&&s.displayed.commitSerial!==null);
+ need(displayed.length===samples.length&&samples.length>0,'component record lacks a witnessed successful owner commit');
+ for(const s of displayed){const d=s.displayed;
+  if(s.schema!=='r002f-committed-components/1'||!finite(d.epoch)||!finite(d.revision)||!finite(d.stellarUtcMs)||!finite(d.gasOriginUtcMs)||!finite(d.recordId)||!finite(d.frameId)||d.at>s.rt)fail('displayed component provenance is missing or forged');
+  if(s.instrument?.errors?.length)need(false,'component observer reported an unavailable owner or readback');
+  if(s.capabilities?.cpu?.supported===true&&!s.capabilities.cpu.source)fail('CPU capability claims have no actual source');
+  if(!finite(s.acquisitionMs)||s.acquisitionMs<0)fail('observer overhead is not an observed nonnegative duration');
+  if(s.pair&&s.pair.sun?.matchesCommittedGain!==true)fail('Sun mask does not match the actual committed cloud gain');
+  const moon=s.consumers?.moon;if(moon?.inputObserved&&(!eq(moon.cloudGain,s.pair?.gain??1)||!eq(moon.diffuseGain,s.diffuse?.gain??1)))fail('Moon composition input disagrees with committed component gains');
+  const intent=d.gasIntent;if(intent&&(intent.epoch!==d.epoch||intent.revision!==d.revision||intent.weight!==d.weight))fail('gas intention is not bound to the committed frame tuple');
+  if(intent&&d.gasProgress?.serial===intent.serial&&!eq(d.gasProgress.committedWeight,intent.weight))fail('committed gas progress disagrees with the successful displayed intention');
+ }
+ const hits=trace?.injectionHits??{};
+ for(const [flag,key]of [['decode','decode-delay'],['decodeFailure','decode-failure'],['prepare','prepare-delay'],['prepareFailure','prepare-failure'],['atmosphere','atmosphere-delay']])if(spec[flag])need((hits[key]??0)>0,'named '+key+' injection was not observed in this segment');
+ if(spec.visibility)need(lifecycleEvidenceForCapture(trace,spec.lifecycleRoute??'visibility').ok,'genuine hide/return visibility is missing');
+ if(spec.pair){
+  const held=displayed.filter(s=>s.pair&&finite(s.pair.deadline));need(held.length>=2,'original held-pair deadline was not observed');
+  need(held.every(s=>finite(s.pair.resourceId)&&finite(s.pair.cloudId)&&finite(s.pair.capturedAt)),'held-pair resource and cloud capture identity are absent');
+  const groups=new Map();for(const s of held){const key=s.pair.resourceId+':'+s.pair.cloudId;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(s);}
+  for(const group of groups.values()){const deadline=group[0].pair.deadline;for(const [i,s]of group.entries()){if(!eq(s.pair.capturedAt,group[0].pair.capturedAt))fail('held-pair original capture was renewed');if(!eq(s.pair.deadline,deadline)||s.pair.deadline>s.pair.capturedAt+5000)fail('held-pair original deadline was renewed');if(s.rt>=deadline&&s.pair.gain!==0)fail('held cloud contribution remained beyond its original deadline');if(i&&s.pair.gain>group[i-1].pair.gain+1e-9)fail('held-pair withdrawal increased before fresh recovery');}}
+  need(held.some(s=>s.pair.gain===0),'exact clear at the original held deadline was not captured');
+  if(!spec.reduced)need(held.some(s=>s.pair.gain>0&&s.pair.gain<1),'bounded withdrawal had no observed intermediate contribution');
+  const lastClear=held.find(s=>s.pair.gain===0),recovery=lastClear&&displayed.filter(s=>s.rt>lastClear.rt&&s.pair?.capturedAt>lastClear.pair.capturedAt);
+  need(recovery?.some(s=>s.pair.gain===1),'fresh pair recovery was not observed to completion');
+  if(!spec.reduced&&recovery?.length)need(recovery.some(s=>s.pair.gain>0&&s.pair.gain<1),'fresh pair recovery had no committed intermediate contribution');
+ }
+ const serialize=x=>JSON.stringify(x);
+ if(spec.stellar){
+  const available=displayed.filter(s=>s.displayed.sources?.length&&s.displayed.sources.every(x=>!x.missing&&x.stellar));need(available.length>=2,'fixed actual stellar sources and plane samples are unavailable');
+  need(available.some(s=>s.displayed.sourceSelection?.fainterRegisteredObserved),'a fainter registered source was not observed');
+  const first=available[0];need(first&&available.some(s=>s.displayed.stellarUtcMs>first.displayed.stellarUtcMs&&s.displayed.sources.some((x,i)=>x.id===first.displayed.sources[i]?.id&&(x.x!==first.displayed.sources[i].x||x.y!==first.displayed.sources[i].y))&&serialize(s.displayed.sources.map(x=>x.stellar))!==serialize(first.displayed.sources.map(x=>x.stellar))),'timestamp-only stellar change is insufficient: actual position and plane samples must advance');
+ }
+ if(spec.gas){
+  const transition=displayed.filter(s=>s.displayed.gasIntent&&s.displayed.gasIntent.fromUtcMs!==s.displayed.gasIntent.toUtcMs);need(transition.length>=3,'flat-endpoint gas intent observations are absent');
+  const intermediate=transition.filter(s=>s.displayed.weight>0&&s.displayed.weight<1);need(intermediate.length>=2,'nontrivial committed gas progression was not captured');
+  const a=intermediate[0];need(a&&intermediate.some(s=>s.displayed.weight!==a.displayed.weight&&serialize(s.displayed.planes.gas.points)!==serialize(a.displayed.planes.gas.points)&&serialize(s.displayed.planes.encoded.points)!==serialize(a.displayed.planes.encoded.points)),'gas progression requires changing actual gas and encoded samples');
+  need(transition.some(s=>s.displayed.weight===1),'gas progression did not converge on the exact target');
+  const groups=new Map();for(const s of transition){const key=[s.displayed.epoch,s.displayed.revision,s.displayed.gasIntent.serial].join(':');if(!groups.has(key))groups.set(key,[]);groups.get(key).push(s);}
+  for(const g of groups.values())for(let i=1;i<g.length;i++)if(g[i].displayed.weight<g[i-1].displayed.weight)fail('committed gas progression regressed or restarted');
+ }
+ if(spec.diffuse){
+  const omission=displayed.find(s=>s.diffuse?.restoringOmission&&s.diffuse.rawPresent===false)??samples.flatMap(s=>s.committedTransitions??[]).find(e=>e.commitSerial>0&&e.restoringOmission&&e.rawPresent===false);need(omission,'actually committed restoring diffuse omission was not observed');
+  const returning=displayed.filter(s=>s.diffuse?.rawPresent&&s.diffuse.gain>=0&&s.diffuse.gain<=1&&(!omission||s.rt>omission.rt));need(returning.length>=3,'current raw diffuse return samples are absent');
+  if(!spec.reduced)need(returning.some(s=>s.diffuse.gain===0)||samples.some(s=>s.committedTransitions?.some(e=>e.rawPresent&&e.gain===0&&e.commitSerial>0)),'return did not begin from the committed omitted contribution');
+  if(!spec.reduced)need(returning.some(s=>s.diffuse.gain>0&&s.diffuse.gain<1),'same-weather diffuse return lacks intermediate committed contribution');
+  need(returning.some(s=>s.diffuse.gain===1&&!s.diffuse.returning),'diffuse return did not settle at one');
+  for(const [i,s]of returning.entries()){if(!finite(s.diffuse.utcMs))fail('raw diffuse producer UTC is absent');const latest=s.diffuse.latestProducer;if(s.diffuse.gain<1&&latest?.rawId&&(s.diffuse.utcMs!==latest.utcMs||serialize(s.displayed.planes.diffuse.points)!==serialize(latest.points)))fail('returning diffuse does not carry the current raw producer samples and UTC');if(i&&s.diffuse.gain<returning[i-1].diffuse.gain&&!spec.interrupted)fail('committed diffuse gain regressed or revived an old partial phase');}
+  if(spec.interrupted)need((trace.presentationMarkers??[]).some(x=>x.kind==='interrupt-at-committed-gain'&&x.gain>0&&x.gain<1),'interruption did not occur at an observed intermediate committed gain');
+ }
+ if(spec.cold){need(trace?.freshContext===true,'cold control did not use a fresh nested context');if(displayed.some(s=>s.diffuse?.restoringOmission))fail('cold control was relabeled restoration evidence');}
+ if(spec.nightConsumers){const active=displayed.filter(s=>spec.reduced?true:(spec.diffuse?s.diffuse?.gain:s.pair?.gain)>0&&(spec.diffuse?s.diffuse?.gain:s.pair?.gain)<1);
+  need(active.some(s=>s.consumers?.moon?.visible&&s.consumers.moon.current&&s.consumers.moon.inputObserved&&s.consumers.moon.partialCoverage?.alpha>0&&s.consumers.moon.partialCoverage.alpha<255&&Array.isArray(s.consumers.moon.pixels)),'partial lunar edge during intermediate contribution was not observed');
+  if(spec.reduced)need(active.some(s=>s.consumers?.scintillation?.active===false&&s.consumers.scintillation.reason==='reduced-motion'),'actual reduced-motion scintillation withdrawal was not observed');else need(active.some(s=>s.consumers?.scintillation?.active===true&&Array.isArray(s.consumers.scintillation.pixels)),'active scintillation patch during intermediate contribution was not observed');
+ }
+ if(spec.unavailable){need(displayed.some(s=>s.pending?.preparationFailure||['fallback','failed','unavailable'].includes(s.timing?.worker?.mode)),'preparation unavailable did not expose actual bounded failure/fallback state');for(const s of displayed)if(s.utc-s.displayed.gasOriginUtcMs>30000)fail('unavailable preparation retained gas beyond its original source-age bound');}
+ if(spec.particles){need(trace?.particlePreColumns?.length>0,'pre-trial particle columns were absent');need(trace?.particlePostColumns?.length>0,'new completed particle columns were absent');need(serialize(trace.particlePreColumns)!==serialize(trace.particlePostColumns),'particle profile did not differ from its older held-pair control');}
+ const sorted=[...visibleGaps].sort((a,b)=>a-b),status=failures.length?'FAIL':missing.length?'NOT RUN':'CAPTURED';
+ return {status,reason:[...new Set([...failures,...missing])].join('; ')||null,failures:[...new Set(failures)],missing:[...new Set(missing)],metrics:{samples:samples.length,committedSamples:displayed.length,maxNativeComponentGapMs:sorted.at(-1)??null,p50NativeComponentGapMs:sorted[Math.floor(sorted.length*.5)]??null,p95NativeComponentGapMs:sorted[Math.floor(sorted.length*.95)]??null,maxNativeFrameGapMs:Math.max(0,...frameGaps),observerTotalMs:samples.reduce((n,s)=>n+(s.acquisitionMs??0),0),observerMaxMs:Math.max(0,...samples.map(s=>s.acquisitionMs??0))},acceptance:'NOT RUN; native physical and experiential judgements remain separate'};
+}
+async function recordPresentationSegment(s,spec,operation){
+ const cropStart=s.results.componentCrops?.length??0;s.activePresentationSpec=spec;const receipt={id:spec.id,spec,status:'NOT RUN',acceptance:'NOT RUN'};(s.results.presentationSegments??=[]).push(receipt);
+ try{const trace=await operation();Object.assign(receipt,validatePresentationTrace(trace,spec));receipt.crops=(s.results.componentCrops??[]).slice(cropStart);if(spec.nightConsumers){const key=spec.diffuse?'diffuse':'cloud',valid=receipt.crops.some(c=>c.moon&&(spec.reduced||c.patch&&c.beforeGains[key]>0&&c.beforeGains[key]<1&&c.afterGains[key]>0&&c.afterGains[key]<1));if(!valid&&receipt.status!=='FAIL'){receipt.status='NOT RUN';receipt.reason=(receipt.reason?receipt.reason+'; ':'')+'required lunar/patch crop interval was not captured';}}}
+ catch(error){receipt.status=error instanceof NotRun||timedOut(error)?'NOT RUN':'FAIL';receipt.reason=String(error.message);}
+ s.activePresentationSpec=null;
+ if(s.out){const file='segment-'+spec.id+'-receipt.json';writeJSON(path.join(s.out,file),receipt);s.results.artifacts.push({kind:'presentation-segment-receipt',file,sha256:await hashFile(path.join(s.out,file))});}
+ if(receipt.status==='FAIL')requirePresentationSegments(s);
+ return receipt;
+}
+function requirePresentationSegments(s){
+ const expected=presentationSegments(s.cell),actual=s.results.presentationSegments??[];
+ for(const spec of expected)if(!actual.some(x=>x.id===spec.id))actual.push({id:spec.id,spec,status:'NOT RUN',reason:'segment was not attempted',acceptance:'NOT RUN'});
+ s.results.presentationSegments=actual;
+ const combined=combineStages(s.cell,actual.map(x=>({stage:x.id,outcome:{status:x.status,reason:x.reason}})));
+ if(combined.status==='FAIL')throw Error('presentation component segment failure: '+combined.reason);
+ if(actual.some(x=>x.status!=='CAPTURED'))throw new NotRun('presentation component coverage incomplete: '+actual.filter(x=>x.status!=='CAPTURED').map(x=>x.id+': '+x.reason).join('; '));
+ return {status:'CAPTURED'};
+}
+
 // Browser implementation below is only reached in an explicitly invoked child.
 // It is never reached by --plan or the registered offline test population.
 
-function browserPreload({utcMs,cellId}){
+function browserPreload({utcMs,cellId,componentReaderSource=null,workerSelectorSource=null}){
  // Fixture UTC has a separately logged offset. Frame timestamps, performance,
  // rAF, timers and CSS animations remain the browser's native implementations.
  const RealDate=Date,nativeDateNow=Date.now.bind(Date),nativeRAF=requestAnimationFrame,nativePerformanceNow=performance.now;
- let offset=utcMs-nativeDateNow();
+ let offset=utcMs-nativeDateNow();const nativeAt=()=>performance.timeOrigin+performance.now();
  function FixtureDate(...args){if(new.target)return Reflect.construct(RealDate,args.length?args:[nativeDateNow()+offset],new.target);return new RealDate(nativeDateNow()+offset).toString();}
  Object.setPrototypeOf(FixtureDate,RealDate);FixtureDate.prototype=RealDate.prototype;FixtureDate.now=()=>nativeDateNow()+offset;window.Date=FixtureDate;
- const state={cellId,clock:'native-rAF-performance-timers; independent fixture UTC offset',events:[],frames:[],polls:[],details:[],faultHits:0,decodeHits:0,prepareHits:0,capturing:false,dropped:0,marker:'BOOT',sequence:0,restore:0,fixtureJumps:[],decodeUntil:0,prepareDelayMs:0,optionalFault:false,scriptId:Math.random().toString(16).slice(2)};
+ const state={cellId,clock:'native-rAF-performance-timers; independent fixture UTC offset',events:[],frames:[],polls:[],details:[],captureId:null,captureSerial:0,captureStartNativeAt:null,captureEndNativeAt:null,faultHits:0,decodeHits:0,prepareHits:0,capturing:false,dropped:0,marker:'BOOT',sequence:0,restore:0,fixtureJumps:[],decodeUntil:0,prepareDelayMs:0,prepareUnavailable:false,atmosphereDelayMs:0,decodeFailureUntil:0,injectionHits:{},components:[],presentationMarkers:[],optionalFault:false,scriptId:Math.random().toString(16).slice(2)};
  const MAX=24000;
+ const probe=componentReaderSource?(0,eval)(' ('+componentReaderSource+')')(window):null,selectWorker=workerSelectorSource?(0,eval)(' ('+workerSelectorSource+')'):null;let componentAt=-Infinity;
  const push=(where,value)=>{if(where.length<MAX)where.push(value);else state.dropped++;};
  const read=expression=>{try{return window.eval(expression);}catch{return null;}};
  const card=()=>document.querySelector('.c');
  let lastMask=null,maskToken={kind:'absent',length:0,fingerprint:null};
  const maskSummary=c=>{const value=c?.style.getPropertyValue('--native-sun-cloud-mask')||'';if(value!==lastMask){lastMask=value;let h=2166136261;for(let i=0;i<value.length;i++)h=Math.imul(h^value.charCodeAt(i),16777619)>>>0;maskToken={kind:value?'present':'absent',length:value.length,fingerprint:h.toString(16)};}return maskToken;};
  const cloudAlpha=()=>{const canvas=document.querySelector('.cloudcanvas');if(!canvas)return {cloudPixels:null,cloudAlpha:null};try{const data=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;let count=0,sum=0;for(let i=3;i<data.length;i+=4){if(data[i])count++;sum+=data[i];}return {cloudPixels:count,cloudAlpha:sum/Math.max(1,data.length/4)};}catch{return {cloudPixels:-1,cloudAlpha:null};}};
- const basic=()=>{const c=card(),wi=document.querySelector('#wi'),wt=document.querySelector('#wt');return {rt:performance.now(),utc:Date.now(),scriptId:state.scriptId,marker:state.marker,sequence:state.sequence,restore:state.restore,visibility:document.visibilityState,selected:read('!!selectedWeather()'),temperature:wt?.textContent??null,condition:wi?.title??null,aria:wi?.getAttribute('aria-label')??null,precip:c?.dataset.precip??null,lightning:c?.dataset.lightning??null,sunMask:maskSummary(c),faultHits:state.faultHits};};
- const event=(kind,e)=>{push(state.events,{kind,rt:performance.now(),utc:Date.now(),state:document.visibilityState,persisted:e?.persisted??null,trusted:e?.isTrusted===true,scriptId:state.scriptId});};
+ const basic=()=>{const c=card(),wi=document.querySelector('#wi'),wt=document.querySelector('#wt');return {rt:performance.now(),nativeAt:nativeAt(),captureId:state.captureId,utc:Date.now(),scriptId:state.scriptId,marker:state.marker,sequence:state.sequence,restore:state.restore,visibility:document.visibilityState,selected:read('!!selectedWeather()'),temperature:wt?.textContent??null,condition:wi?.title??null,aria:wi?.getAttribute('aria-label')??null,precip:c?.dataset.precip??null,lightning:c?.dataset.lightning??null,sunMask:maskSummary(c),faultHits:state.faultHits};};
+ const event=(kind,e)=>{push(state.events,{kind,rt:performance.now(),nativeAt:nativeAt(),captureId:state.captureId,utc:Date.now(),state:document.visibilityState,persisted:e?.persisted??null,trusted:e?.isTrusted===true,scriptId:state.scriptId});};
  let badge;
  const paintMarker=()=>{if(!badge&&document.body){badge=document.createElement('div');badge.id='r002f-frame-marker';badge.style.cssText='position:fixed;left:0;bottom:0;width:100%;height:28px;z-index:2147483647;background:#101010;color:#fff;font:11px monospace;white-space:pre;pointer-events:none;';document.body.appendChild(badge);}if(badge)badge.textContent=`${cellId} ${state.marker} ${state.restore}:${state.sequence} ${performance.now().toFixed(1)}\n${state.scriptId}`;};
  document.addEventListener('visibilitychange',e=>{event('visibilitychange',e);if(document.visibilityState==='hidden'){state.marker='PRE_HIDE';paintMarker();}else{state.restore++;state.marker='RESTORE_ENTER';paintMarker();setTimeout(()=>{state.marker='RESTORE_EXIT';paintMarker();push(state.events,{kind:'restore-listeners-returned',...basic(),trusted:e.isTrusted===true});},0);}},{capture:true});
  window.addEventListener('pagehide',e=>{event('pagehide',e);try{sessionStorage.setItem('r002f-lifecycle',JSON.stringify(state.events));}catch{}},{capture:true});
  window.addEventListener('pageshow',e=>{event('pageshow',e);state.restore++;state.marker='RESTORE_ENTER';paintMarker();setTimeout(()=>{state.marker='RESTORE_EXIT';paintMarker();push(state.events,{kind:'restore-listeners-returned',...basic(),trusted:e.isTrusted===true});},0);},{capture:true});
- try{const prior=JSON.parse(sessionStorage.getItem('r002f-lifecycle')||'[]');if(Array.isArray(prior))state.events.push(...prior.slice(-100));}catch{}
+ try{const prior=JSON.parse(sessionStorage.getItem('r002f-lifecycle')||'[]');if(Array.isArray(prior))state.events.push(...prior.slice(-100));const windowRecord=JSON.parse(sessionStorage.getItem('r002f-capture-window')||'null');if(windowRecord?.cellId===cellId&&typeof windowRecord.id==='string'&&Number.isFinite(windowRecord.start)){state.captureId=windowRecord.id;state.captureStartNativeAt=windowRecord.start;}}catch{}
  // Register the next observer after this rendering opportunity, so the product
  // loop has already registered its next rAF. The observer reads the completed
  // ordinary DOM update; it does not wrap or replace the product's frame clock.
- const frame=()=>{state.sequence++;paintMarker();if(state.capturing){const acquisition=basic(),started=performance.now();Object.assign(acquisition,cloudAlpha(),{timetable:read('model()!==null')});acquisition.instrumentDurationMs=performance.now()-started;push(state.frames,acquisition);}setTimeout(()=>nativeRAF(frame),0);};nativeRAF(frame);
+ const frame=()=>{state.sequence++;paintMarker();if(state.capturing){const acquisition=basic(),started=performance.now();Object.assign(acquisition,cloudAlpha(),{timetable:read('model()!==null')});if(probe&&started-componentAt>=200){componentAt=started;const component=probe.sample({consumeTransitions:true});push(state.components,{...component,marker:state.marker,sequence:state.sequence,restore:state.restore});acquisition.componentIndex=state.components.length-1;}acquisition.instrumentDurationMs=performance.now()-started;push(state.frames,acquisition);}setTimeout(()=>nativeRAF(frame),0);};nativeRAF(frame);
  // Optional setter fault is a labelled test input, removed before recovery.
  const setProperty=CSSStyleDeclaration.prototype.setProperty;
  CSSStyleDeclaration.prototype.setProperty=function(name,...args){if(state.optionalFault&&name==='--mcorona'&&this===card()?.style){state.faultHits++;throw Error('R002F bounded optional-corona fixture fault');}return setProperty.call(this,name,...args);};
@@ -468,37 +664,40 @@ function browserPreload({utcMs,cellId}){
  // NOT RUN; it is never silently broadened to lunar or unrelated image decodes.
  const decode=HTMLImageElement.prototype.decode;
  if(decode)HTMLImageElement.prototype.decode=function(...args){
-  const applies=performance.now()<state.decodeUntil&&String(this.src).startsWith('data:image/png')&&/NativeSolarMaskPublication/.test(String(new Error().stack));
-  const result=decode.apply(this,args);if(!applies)return result;state.decodeHits++;const wait=Math.max(0,state.decodeUntil-performance.now());
+  const applies=performance.now()<Math.max(state.decodeUntil,state.decodeFailureUntil)&&String(this.src).startsWith('data:image/png')&&/NativeSolarMaskPublication/.test(String(new Error().stack));
+  const result=decode.apply(this,args);if(!applies)return result;state.decodeHits++;const failure=performance.now()<state.decodeFailureUntil,key=failure?'decode-failure':'decode-delay';state.injectionHits[key]=(state.injectionHits[key]||0)+1;if(failure)return result.then(()=>{throw Error('R002F named solar decode failure');});const wait=Math.max(0,state.decodeUntil-performance.now());
   return result.then(value=>new Promise(resolve=>setTimeout(()=>resolve(value),wait)));
  };
  // Preparation delay targets only the display worker's 'prepare' RPC. Native
  // astronomical workers, frame clocks and all other message kinds are untouched.
  const post=Worker.prototype.postMessage;
  Worker.prototype.postMessage=function(message,...args){
-  if(state.prepareDelayMs>0&&message?.kind==='prepare'){
-   state.prepareHits++;const ms=state.prepareDelayMs;return setTimeout(()=>post.call(this,message,...args),ms),undefined;
+  const selected=selectWorker?.(message,state);
+  if(selected){state.injectionHits[selected.kind]=(state.injectionHits[selected.kind]||0)+1;if(selected.kind.startsWith('prepare'))state.prepareHits++;
+   if(selected.kind==='prepare-failure')throw Error('R002F bounded display preparation unavailable');
+   return setTimeout(()=>post.call(this,message,...args),selected.delayMs),undefined;
   }
+  if(!selectWorker&&state.prepareDelayMs>0&&message?.kind==='prepare'){state.prepareHits++;return setTimeout(()=>post.call(this,message,...args),state.prepareDelayMs),undefined;}
   return post.call(this,message,...args);
  };
  const NativeWebSocket=window.WebSocket;
  if(NativeWebSocket)window.WebSocket=class BlockedCampaignWebSocket extends NativeWebSocket{constructor(){throw Error('R002F blocks WebSocket transport during isolated fixtures');}};
- window.__r002f={state,basic,
+ window.__r002f={state,basic,components:()=>probe?.sample()??null,presentationMark(value){state.presentationMarkers.push({rt:performance.now(),...value});},
   setUtc(value){state.fixtureJumps.push({nativeRt:performance.now(),before:Date.now(),after:value});offset=value-nativeDateNow();return Date.now();},
-  start(){state.frames.length=0;state.capturing=true;state.captureStartRt=performance.now();state.marker='CAPTURE';paintMarker();},
+  start(){state.frames.length=0;state.components.length=0;state.presentationMarkers.length=0;state.injectionHits={};probe?.begin();componentAt=-Infinity;state.capturing=true;state.captureStartRt=performance.now();state.captureStartNativeAt=nativeAt();state.captureId=cellId+':'+state.scriptId+':'+(++state.captureSerial);try{sessionStorage.setItem('r002f-capture-window',JSON.stringify({cellId,id:state.captureId,start:state.captureStartNativeAt}));}catch{}state.marker='CAPTURE';paintMarker();},
   resumeCapture(){state.capturing=true;return {rt:performance.now(),scriptId:state.scriptId};},
   mark(value){state.marker=value;paintMarker();},
-  stop(){state.capturing=false;state.captureEndRt=performance.now();return {nativeFrameClock:requestAnimationFrame===nativeRAF&&performance.now===nativePerformanceNow,...state};},
+  stop(){state.capturing=false;state.captureEndRt=performance.now();state.captureEndNativeAt=nativeAt();try{sessionStorage.removeItem('r002f-capture-window');}catch{}return {nativeFrameClock:requestAnimationFrame===nativeRAF&&performance.now===nativePerformanceNow,...state};},
   observePolls(){const original=window.fetchWeather;if(typeof original!=='function')throw Error('fetchWeather owner unavailable');window.fetchWeather=function(...args){if(!args.length)push(state.polls,{rt:performance.now(),utc:Date.now()});return original.apply(this,args);};},
   detail(){
    const started=performance.now(),c=card(),cloud=document.querySelector('.cloudcanvas');let cloudPixels=null,cloudAlpha=null;
    if(cloud){try{const data=cloud.getContext('2d').getImageData(0,0,cloud.width,cloud.height).data;let count=0,sum=0;for(let i=3;i<data.length;i+=4){if(data[i])count++;sum+=data[i];}cloudPixels=count;cloudAlpha=sum/Math.max(1,data.length/4);}catch(error){cloudPixels=-1;}}
    const rect=c?.getBoundingClientRect();let real=null;try{const s=window.SalahRealSky?.state;real=s?{status:s.status,presentationUtcMs:s.presentationUtcMs,display:s.display,transition:s.transition,scintillation:s.scintillation}:null;}catch{}
-   const profile=read('typeof _weatherParticleProfile!=="undefined"&&_weatherParticleProfile?{receipt:_weatherParticleProfile.receipt,columns:Array.from(_weatherParticleProfile.columns||_weatherParticleProfile.density||[])}:null');
+   const profile=read('typeof _weatherParticleProfile!=="undefined"&&_weatherParticleProfile?{receipt:_weatherParticleProfile.receipt,origin:_weatherParticleProfile.origin?{state:_weatherParticleProfile.origin.state,mode:_weatherParticleProfile.origin.mode,lane:_weatherParticleProfile.origin.decision?.lane,validAt:_weatherParticleProfile.origin.record?.currentValidAt,retrievedAt:_weatherParticleProfile.origin.record?.retrievedAt}:null,columns:Array.from(_weatherParticleProfile.columns||_weatherParticleProfile.density||[])}:null');
    const result={...basic(),cloudPixels,cloudAlpha,timetable:read('model()!==null'),previewTrack:read('qaState().wxTruth.previewTrack||null'),loopStarted:read('!!_loopStarted'),rainHeader:/Rain|rain|Drizzle|drizzle/.test(document.querySelector('#wi')?.title||''),ready:read('!!_cloudReady'),seed:read('_cloudFieldSeed'),motion:read('JSON.parse(JSON.stringify(_cloudMotion))'),cloudVisual:read('typeof _cloudPresentation!=="undefined"?JSON.parse(JSON.stringify({revision:_cloudPresentation.revision,displayed:_cloudPresentation.displayed,published:_cloudPresentation.published,transition:_cloudPresentation.transition})):null'),source:read('weather?{validAt:weather.currentValidAt,retrievedAt:weather.retrievedAt,code:weather.code,temp:weather.temp}:null'),track:read('weatherTrack?{retrievedAt:weatherTrack.retrievedAt,first:weatherTrack.ep[0],last:weatherTrack.ep.at(-1)}:null'),profile,
     information:document.querySelector('#weather-information')?.textContent??null,descriptionIds:{icon:document.querySelector('#wi')?.getAttribute('aria-describedby'),buckle:document.querySelector('.buckle')?.getAttribute('aria-describedby')},
     geometry:rect?{x:rect.x,y:rect.y,width:rect.width,height:rect.height}:null,
-    particles:Array.from(document.querySelectorAll('.drop,.flake')).map(el=>({type:el.className,x:el.style.left,top:el.style.top,opacity:getComputedStyle(el).opacity,display:getComputedStyle(el).display,visibility:getComputedStyle(el).visibility})),real};
+    particles:Array.from(document.querySelectorAll('.drop,.flake')).map(el=>({type:el.className,x:el.style.left,top:el.style.top,opacity:getComputedStyle(el).opacity,display:getComputedStyle(el).display,visibility:getComputedStyle(el).visibility})),real,components:state.components.at(-1)??null};
    result.instrumentDurationMs=performance.now()-started;push(state.details,result);return result;
   }
  };
@@ -573,7 +772,7 @@ async function openSession(cell,config,out,identity){
  const server=await serve(config.subjects[cell.subject].root),ledger=newNetworkLedger();
  let browser,context,page,video,finished=false;
  const results={engine:cell.engine,engineProduct:cell.engine==='webkit'?'Playwright WebKit (not Safari)':cell.engine,os:os.platform(),osRelease:os.release(),dpr:cell.dpr,motion:cell.motion,source:identity,fixture:cell.fixture,events:[],observations:[],artifacts:[],requestFixtures:[],limitations:[],network:ledger};
- const fixtureState={code:cell.fixture.includes('rain61')?61:63,temperature:24,cloud:95,fail:false};
+ const fixtureState={code:cell.fixture.includes('rain61')?61:63,temperature:24,cloud:95,fail:false,...cell.initialWeather};
  try{
   const launch={headless:false,...(cell.engine==='chromium'&&cell.route==='bfcache'?{ignoreDefaultArgs:['--disable-back-forward-cache']}:{})};
   browser=await pw[cell.engine].launch(launch);results.browserVersion=browser.version();results.launch=launch;
@@ -594,7 +793,7 @@ async function openSession(cell,config,out,identity){
   });
   if(typeof context.routeWebSocket!=='function')throw new NotRun('installed Playwright lacks context-wide WebSocket interception; zero-escape isolation cannot be established');
   await context.routeWebSocket('**/*',socket=>{ledger.webSocketsBlocked++;socket.close();});
-  await context.addInitScript(browserPreload,{utcMs:cell.kind==='notimetable'?BOUNDARY+3000:BOUNDARY-120000,cellId:cell.id});
+  await context.addInitScript(browserPreload,{utcMs:cell.fixtureUtc??(cell.kind==='notimetable'?BOUNDARY+3000:BOUNDARY-120000),cellId:cell.id,componentReaderSource:cell.subject==='candidate'&&['limitation','particles','layout'].includes(cell.kind)?createPresentationProbe.toString():null,workerSelectorSource:workerInjection.toString()});
   page=await context.newPage();video=page.video();page.on('pageerror',error=>{results.events.push({kind:'pageerror',message:String(error)});});
   await page.goto(server.origin+'/index.html'+SCENE_HASH,{waitUntil:'domcontentloaded',timeout:60000});
   await page.waitForFunction(()=>typeof window.__r002f==='object'&&!!document.querySelector('.c'),null,{timeout:30000});
@@ -605,7 +804,7 @@ async function openSession(cell,config,out,identity){
    async shot(name){const file=path.join(out,name+'.png');await page.locator('.c').screenshot({path:file,animations:'allow',timeout:10000});results.artifacts.push({kind:'whole-card',file:name+'.png',sha256:await hashFile(file)});return file;},
    async crop(name,area){const rect=await page.locator('.c').boundingBox();if(!rect)throw new NotRun('card bounds unavailable');const file=path.join(out,name+'.png');await page.screenshot({path:file,clip:{x:rect.x+area.x,y:rect.y+area.y,width:area.width,height:area.height},animations:'allow',timeout:10000});results.artifacts.push({kind:'crop',file:name+'.png',sha256:await hashFile(file)});},
    async capture(ms,label){await page.evaluate(()=>window.__r002f.start());const started=performance.now();while(performance.now()-started<ms){await delay(Math.min(1000,Math.max(1,ms-(performance.now()-started))));await this.detail(label);}return this.stopTrace(label);},
-   async stopTrace(label){const trace=await page.evaluate(()=>window.__r002f.stop());if(!trace.nativeFrameClock)throw Error('native frame clock was replaced');if(trace.dropped)throw Error('instrument trace overflow; required observations would be lost');const file=label+'-trace.json';writeJSON(path.join(out,file),trace);results.artifacts.push({kind:'native-frame-and-lifecycle-trace',file,sha256:await hashFile(path.join(out,file))});return trace;},
+   async stopTrace(label,extra={}){const trace={...await page.evaluate(()=>window.__r002f.stop()),...extra};if(!trace.nativeFrameClock)throw Error('native frame clock was replaced');if(trace.dropped)throw Error('instrument trace overflow; required observations would be lost');const file=label+'-trace.json';writeJSON(path.join(out,file),trace);results.artifacts.push({kind:'native-frame-and-lifecycle-trace',file,sha256:await hashFile(path.join(out,file))});return trace;},
    async renew(fields){Object.assign(fixtureState,fields);const before=results.requestFixtures.length;
     // This fixture ages existing acquisition timestamps, not the frame clock.
     // The ordinary retry gate, fetch, response admission and publication execute.
@@ -695,8 +894,8 @@ async function returnCell(s){
  await s.ready();await s.shot('rain-before-hide');await s.page.evaluate(()=>{window.__r002f.start();window.__r002f.state.optionalFault=true;});
  const other=await nativeHide(s);await s.renew({code:0,temperature:27,cloud:0});await delay(500);
  await nativeShow(s,other);await delay(1500);const after=await s.detail('returned-with-optional-fault');await s.shot('return-with-fault');
- const trace=await s.stopTrace('return-with-fault');const route=lifecycleEvidence(trace.events,'visibility');if(!route.ok)throw new NotRun(route.reason);
- const restore=trace.events.findLast(e=>e.kind==='restore-listeners-returned');
+ const trace=await s.stopTrace('return-with-fault');const route=lifecycleEvidenceForCapture(trace,'visibility');if(!route.ok)throw new NotRun(route.reason);
+ const restore=eventsWithinCapture(trace).findLast(e=>e.kind==='restore-listeners-returned');
  const frames=trace.frames.filter(f=>f.restore===restore?.restore).map(f=>({marker:f.marker,elapsedMs:f.rt-(restore?.rt??f.rt),factsStale:f.temperature!=='27°'||f.precip==='on',faultHits:f.faultHits}));
  if(!trace.faultHits)throw new NotRun('persistent optional-corona discriminator was not hit');
  if(s.cell.subject==='main'&&!mainControlDiscriminates(frames))throw new NotRun('main self-corrected or no stale post-script DOM was observed; control is nondiscriminating, so comparison cannot pass');
@@ -722,40 +921,111 @@ async function nightScene(s){
  await s.renew({code:0,temperature:22,cloud:0});await s.ready({wet:false});
  await s.page.waitForFunction(()=>window.SalahRealSky?.state?.status==='ready',null,{timeout:45000});await delay(1500);return s.detail('clear-night-established');
 }
-async function limitationCell(s){
- await s.ready();
- if(s.cell.limitation==='decode6500'){
-  await s.shot('decode-before');await s.page.evaluate(()=>{window.__r002f.start();window.__r002f.state.decodeUntil=performance.now()+6500;});
-  await s.renew({code:61,temperature:21,cloud:80});
-  for(const [ms,label]of [[3500,'decode-held-3p5'],[2000,'decode-past-5'],[2000,'decode-released-7p5'],[3500,'decode-recovery']]){await delay(ms);await s.detail(label);await s.shot(label);}
-  const trace=await s.stopTrace('decode-6500');if(!trace.decodeHits)throw new NotRun('named solar-mask decode interceptor was not reached');
-  s.results.limitation={kind:s.cell.limitation,decodeHits:trace.decodeHits,holdCandidateMs:5000,heldThresholdAccepted:false,obligation:'Inspect the held pair, first disappearance and recovery. One-frame cloud removal remains a finding if observed.'};
- }else{
-  await nightScene(s);await s.shot('night-before');await s.page.evaluate(()=>window.__r002f.start());
-  if(s.cell.limitation==='night-diffuse'){
-   const other=await nativeHide(s);await delay(6500);await nativeShow(s,other);
-  }else{
-   await s.page.evaluate(()=>{window.__r002f.state.prepareDelayMs=3500;});await s.renew({code:0,temperature:14,cloud:0});
-  }
-  for(let second=0;second<12;second++){await delay(1000);await s.detail('night-'+second);if([0,3,6,11].includes(second))await s.shot('night-'+second);}
-  const trace=await s.stopTrace(s.cell.limitation);
-  if(s.cell.limitation==='held-stars'&&!trace.prepareHits)throw new NotRun('named display-worker preparation RPC was not delayed');
-  if(s.cell.limitation==='night-diffuse'&&!lifecycleEvidence(trace.events,'visibility').ok)throw new NotRun('native night-return visibility was not observed');
-  await s.page.evaluate(()=>{window.__r002f.state.prepareDelayMs=0;});await s.capture(4000,'night-recovery');
-  s.results.limitation={kind:s.cell.limitation,prepareHits:trace.prepareHits,obligation:s.cell.limitation==='held-stars'?'Judge star progression and scintillation during pending preparation against the unperturbed prelude and recovery.':'Judge first resumed diffuse contribution against the full before/return sequence; no accepted residual is inferred.'};
- }
- return {status:'CAPTURED'};
+const CONSUMER_NIGHT_UTC=Date.parse('2026-09-21T18:00:00Z');
+async function componentScene(s,{night=false,wet=true,consumers=false}={}){
+ await s.page.evaluate(t=>{window.__r002f.setUtc(t);window.eval('_renderDirty=true');},night?CONSUMER_NIGHT_UTC:BOUNDARY-120000);
+ await s.renew({code:wet?63:0,temperature:wet?24:22,cloud:wet?95:0});await s.ready({wet});
+ await s.page.waitForFunction(()=>!!window.SalahSkyDisplay?.record?.frame,null,{timeout:45000});
+ if(consumers)await s.page.waitForFunction(()=>{const q=window.__r002f.components();return q?.consumers?.moon?.current&&q.consumers.moon.visible&&q.consumers.moon.partialCoverage?.alpha>0&&q.consumers.moon.partialCoverage.alpha<255;},null,{timeout:120000,polling:500});
+ await s.detail(night?'consumer-night-established':'day-component-established');
 }
-
+async function componentCrops(s,label){
+ const before=await s.page.evaluate(()=>window.__r002f.components()),receipt={label,beforeRt:before?.rt??null,beforeRecordId:before?.displayed?.recordId??null,beforeCommitSerial:before?.displayed?.commitSerial??null,beforeGains:{cloud:before?.pair?.gain??null,diffuse:before?.diffuse?.gain??null},moon:false,patch:false};
+ await s.shot(label+'-whole');await s.crop(label+'-sky',{x:0,y:45,width:325,height:360});
+ const bounds=await s.page.evaluate(()=>{const c=document.querySelector('.c')?.getBoundingClientRect(),m=document.querySelector('.moon-detail-canvas')?.getBoundingClientRect(),r=window.SalahSkyDisplay?.record,sc=r?.lane==='refined'?window.SalahRealSky?.scintillation:window.SalahSkyPreview?.scintillation,star=r?.frame?.sources?.slice(0,512).find(x=>String(x.id??x.hygId??x.hip)===String(sc?.brightest?.id));return {moon:c&&m&&m.width>0&&m.height>0?{x:Math.max(0,m.x-c.x-2),y:Math.max(0,m.y-c.y-2),width:Math.min(325,m.width+4),height:Math.min(530,m.height+4)}:null,star:star&&sc?.active?{x:Math.max(0,Math.min(312,star.x-6)),y:Math.max(0,Math.min(517,star.y-6)),width:13,height:13}:null};});
+ if(bounds?.moon){const m=bounds.moon;m.width=Math.min(m.width,325-m.x);m.height=Math.min(m.height,530-m.y);if(m.width>0&&m.height>0){await s.crop(label+'-moon',m);receipt.moon=true;receipt.moonBounds=m;}}
+ if(bounds?.star){await s.crop(label+'-star-patch',bounds.star);receipt.patch=true;receipt.patchBounds=bounds.star;}
+ const after=await s.page.evaluate(()=>window.__r002f.components());receipt.afterRt=after?.rt??null;receipt.afterRecordId=after?.displayed?.recordId??null;receipt.afterCommitSerial=after?.displayed?.commitSerial??null;receipt.afterGains={cloud:after?.pair?.gain??null,diffuse:after?.diffuse?.gain??null};(s.results.componentCrops??=[]).push(receipt);return receipt;
+}
+async function observeFor(s,ms,label,{crops=true}={}){
+ const start=performance.now();let intermediate=false;while(performance.now()-start<ms){await delay(Math.min(1000,Math.max(1,ms-(performance.now()-start))));await s.detail(label);
+  const spec=s.activePresentationSpec;if(spec?.nightConsumers&&!spec.reduced&&!intermediate){const q=await s.page.evaluate(()=>window.__r002f.components()),gain=spec.diffuse?q?.diffuse?.gain:q?.pair?.gain;if(gain>0&&gain<1){await componentCrops(s,label+'-intermediate');intermediate=true;}}
+ }
+ if(crops)await componentCrops(s,label);
+}
+async function resetInjections(s){await s.page.evaluate(()=>Object.assign(window.__r002f.state,{decodeUntil:0,decodeFailureUntil:0,prepareDelayMs:0,prepareUnavailable:false,atmosphereDelayMs:0}));}
+async function limitationCell(s){
+ await s.ready();const specs=presentationSegments(s.cell);
+ if(s.cell.limitation==='decode6500'){
+  await recordPresentationSegment(s,specs[0],async()=>{
+   await s.capture(3000,'decode-prelude');await s.shot('decode-before');await s.page.evaluate(()=>{window.__r002f.start();window.__r002f.state.decodeUntil=performance.now()+6500;});
+   await s.renew({code:61,temperature:21,cloud:80});
+   for(const [ms,label]of [[3500,'decode-held-3p5'],[2000,'decode-past-5'],[2000,'decode-released-7p5'],[3500,'decode-recovery']]){await delay(ms);await s.detail(label);await s.shot(label);}
+   const trace=await s.stopTrace('decode-6500');if(!trace.decodeHits)throw new NotRun('named solar-mask decode interceptor was not reached');
+   s.results.limitation={kind:s.cell.limitation,decodeHits:trace.decodeHits,holdCandidateMs:5000,heldThresholdAccepted:false,obligation:'Inspect original withdrawal and full recovery; CAPTURED supplies no physical/experiential acceptance.'};return trace;
+  });
+  if(s.results.presentationSegments[0]?.metrics?.samples===0)return requirePresentationSegments(s);
+  await recordPresentationSegment(s,specs[1],async()=>{
+   await resetInjections(s);await componentScene(s,{night:true,consumers:true});await s.capture(3000,'night-pending-prelude');await componentCrops(s,'night-pending-before');
+   await s.page.evaluate(()=>{window.__r002f.start();window.__r002f.state.decodeUntil=performance.now()+12000;});
+   await s.renew({code:61,temperature:19,cloud:80});await observeFor(s,5500,'night-pending-deadline');await observeFor(s,3500,'night-pending-additional-window');await observeFor(s,9000,'night-pending-recovery');return s.stopTrace('night-pending');
+  });
+  await recordPresentationSegment(s,specs[2],async()=>{
+   await resetInjections(s);await componentScene(s);await s.capture(3000,'decode-failure-prelude');
+   await s.page.evaluate(()=>{window.__r002f.start();window.__r002f.state.decodeFailureUntil=performance.now()+9000;});
+   await s.renew({code:61,temperature:17,cloud:80});await observeFor(s,10000,'decode-failure-expiry');await resetInjections(s);await observeFor(s,9000,'decode-failure-recovery');return s.stopTrace('decode-failure-recovery');
+  });
+ }else if(s.cell.limitation==='held-stars'){
+  await recordPresentationSegment(s,specs[0],async()=>{
+   await nightScene(s);await s.capture(3000,'held-stars-prelude');await s.shot('night-before');await s.page.evaluate(()=>{window.__r002f.start();window.__r002f.state.prepareDelayMs=3500;});await s.renew({code:0,temperature:14,cloud:0});
+   for(let second=0;second<12;second++){await delay(1000);await s.detail('night-'+second);if([0,3,6,11].includes(second))await s.shot('night-'+second);}
+   const trace=await s.stopTrace('held-stars');if(!trace.prepareHits)throw new NotRun('named display-worker preparation RPC was not delayed');await resetInjections(s);await s.capture(4000,'night-recovery');return trace;
+  });
+  if(s.results.presentationSegments[0]?.metrics?.samples===0)return requirePresentationSegments(s);
+  await recordPresentationSegment(s,specs[1],async()=>{
+   await resetInjections(s);await componentScene(s,{night:true,wet:false});await s.capture(3000,'atmosphere-wait-prelude');
+   await s.page.evaluate(()=>{window.__r002f.start();window.__r002f.state.atmosphereDelayMs=3500;});await s.renew({code:0,temperature:12,cloud:0});
+   await observeFor(s,18000,'atmosphere-wait');await resetInjections(s);await observeFor(s,5000,'atmosphere-wait-recovery');return s.stopTrace('atmosphere-wait');
+  });
+  await recordPresentationSegment(s,specs[2],async()=>{
+   await resetInjections(s);await componentScene(s,{night:true,wet:false});await s.capture(3000,'prepare-unavailable-prelude');
+   await s.page.evaluate(()=>{window.__r002f.start();window.__r002f.state.prepareUnavailable=true;});await s.renew({code:0,temperature:16,cloud:0});
+   await observeFor(s,32000,'prepare-unavailable-bound');await resetInjections(s);await observeFor(s,5000,'prepare-unavailable-recovery');return s.stopTrace('prepare-unavailable');
+  });
+ }else{
+  await recordPresentationSegment(s,specs[0],async()=>{
+   await nightScene(s);await s.capture(3000,'night-diffuse-prelude');await s.shot('night-before');await s.page.evaluate(()=>window.__r002f.start());const other=await nativeHide(s);await delay(6500);await nativeShow(s,other);
+   for(let second=0;second<12;second++){await delay(1000);await s.detail('night-'+second);if([0,3,6,11].includes(second))await s.shot('night-'+second);}
+   const trace=await s.stopTrace('night-diffuse');if(!lifecycleEvidenceForCapture(trace,'visibility').ok)throw new NotRun('native night-return visibility was not observed');await s.capture(4000,'night-recovery');return trace;
+  });
+  if(s.results.presentationSegments[0]?.metrics?.samples===0)return requirePresentationSegments(s);
+  await recordPresentationSegment(s,specs[1],async()=>{
+   const controlCell={...s.cell,id:s.cell.id+'-cold-control',fixture:'clear-night-cold-control',fixtureUtc:CONSUMER_NIGHT_UTC,initialWeather:{code:0,temperature:22,cloud:0}},source=(await verifyInputs(s.config,['candidate'])).candidate;
+   const control=await openSession(controlCell,s.config,path.join(s.out,'cold-control'),source);let trace,receipt;const stages=[];
+   try{await control.ready({wet:false});await control.page.waitForFunction(()=>!!window.SalahSkyDisplay?.record?.frame,null,{timeout:45000});trace=await control.capture(12000,'cold-control');trace.freshContext=true;await componentCrops(control,'cold-control');const file='cold-control-context-trace.json';writeJSON(path.join(control.out,file),trace);control.results.artifacts.push({kind:'native-component-trace',file,sha256:await hashFile(path.join(control.out,file))});const observed=validatePresentationTrace(trace,specs[1]);stages.push({stage:'cold-capture',outcome:{status:observed.status,reason:observed.reason}});}
+   catch(error){stages.push({stage:'cold-capture',outcome:{status:error instanceof NotRun||timedOut(error)?'NOT RUN':'FAIL',reason:String(error.message)}});}
+   try{receipt=await control.finish();stages.push({stage:'cold-finalization',outcome:{status:'CAPTURED'}});}
+   catch(error){stages.push({stage:'cold-finalization',outcome:{status:error instanceof NotRun||timedOut(error)?'NOT RUN':'FAIL',reason:String(error.message)}});}
+   finally{s.results.coldControlSource=(receipt??control.results).source;for(const artifact of (receipt??control.results).artifacts)s.results.artifacts.push({...artifact,file:'cold-control/'+artifact.file});}
+   const combined=combineStages(s.cell,stages);if(combined.status==='FAIL')throw Error(combined.reason);if(combined.status==='NOT RUN')throw new NotRun(combined.reason);
+   await s.page.bringToFront();return trace;
+  });
+  await recordPresentationSegment(s,specs[2],async()=>{
+   await resetInjections(s);await componentScene(s,{night:true,wet:false,consumers:true});await s.capture(3000,'interrupted-return-prelude');await s.page.evaluate(()=>window.__r002f.start());let other=await nativeHide(s);await delay(6500);await nativeShow(s,other);
+   await s.page.waitForFunction(()=>{const d=window.SalahSkyDisplay?.record?.frame?.raster;return d?.diffusePhysicalLinear&&d.diffusePresentationGain>0&&d.diffusePresentationGain<1;},null,{timeout:45000,polling:50});
+   await componentCrops(s,'interrupted-return-before-hide');other=await nativeHide(s);
+   const gain=await s.page.evaluate(()=>{const gain=window.SalahSkyDisplay?.record?.frame?.raster?.diffusePresentationGain;window.__r002f.presentationMark({kind:'interrupt-at-committed-gain',gain});return gain;});
+   if(!(gain>0&&gain<1)){await nativeShow(s,other);throw new NotRun('native interruption did not retain an intermediate committed diffuse gain');}
+   await delay(1500);await nativeShow(s,other);await observeFor(s,15000,'interrupted-return-recovery');return s.stopTrace('interrupted-return');
+  });
+  await recordPresentationSegment(s,specs[3],async()=>{
+   await s.page.emulateMedia({reducedMotion:'reduce'});await componentScene(s,{night:true,wet:false,consumers:true});await s.capture(3000,'reduced-return-prelude');await s.page.evaluate(()=>window.__r002f.start());const other=await nativeHide(s);await delay(6500);await nativeShow(s,other);await observeFor(s,12000,'reduced-return');const trace=await s.stopTrace('reduced-return');await s.page.emulateMedia({reducedMotion:'no-preference'});return trace;
+  });
+ }
+ await resetInjections(s);return requirePresentationSegments(s);
+}
 async function particleCell(s){
- await s.ready();const before=await s.detail('pair-and-columns-before');await s.shot('particles-before');
- await s.page.evaluate(()=>{window.__r002f.start();window.__r002f.state.decodeUntil=performance.now()+6500;});
- await s.renew({code:63,temperature:18,cloud:80,windSpeed:12,windDirection:45});
- for(let i=0;i<10;i++){await delay(700);await s.detail('pending-pair-columns-'+i);if([1,5,9].includes(i)){await s.shot('particles-'+i);await s.crop('particle-origin-'+i,{x:0,y:40,width:325,height:240});}}
- const trace=await s.stopTrace('pending-pair-columns');if(!trace.decodeHits)throw new NotRun('pending-decode particle comparison never hit solar decode');
- if(!before.profile?.columns?.length)throw new NotRun('completed particle column profile was absent before the trial');
- s.results.particleComparison={decodeHits:trace.decodeHits,prePairSerial:before.cloudVisual?.published?.serial??null,preColumns:before.profile.columns,obligation:'Compare each active drop/flake column with the older actually displayed cloud pair, separately from the newer completed producer profile. Accepted fallback density does not accept a spatial mismatch.'};
- return {status:'CAPTURED'};
+ await s.ready();const specs=presentationSegments(s.cell);
+ for(let segment=0;segment<specs.length;segment++){await recordPresentationSegment(s,specs[segment],async()=>{
+  const label=specs[segment].id;if(segment){await resetInjections(s);await componentScene(s,{night:true,consumers:true});await s.capture(3000,'night-particles-prelude');}
+  if(!segment)await s.capture(3000,'particles-prelude');const before=await s.detail(segment?'night-pair-and-columns-before':'pair-and-columns-before');await s.shot(segment?'night-particles-before':'particles-before');
+  await s.page.evaluate(()=>{window.__r002f.start();window.__r002f.state.decodeUntil=performance.now()+6500;});await s.renew({code:63,temperature:18,cloud:80,windSpeed:12,windDirection:45});
+  for(let i=0;i<10;i++){await delay(700);await s.detail(label+'-'+i);if([1,5,9].includes(i)){await s.shot((segment?'night-':'')+'particles-'+i);await s.crop((segment?'night-':'')+'particle-origin-'+i,{x:0,y:40,width:325,height:240});}}
+  await observeFor(s,7000,label+'-full-recovery');const after=await s.detail(label+'-columns-after');const trace=await s.stopTrace(label,{particlePreColumns:before.profile?.columns??[],particlePostColumns:after.profile?.columns??[]});
+  if(!trace.decodeHits)throw new NotRun('pending-decode particle comparison never hit solar decode');if(!before.profile?.columns?.length)throw new NotRun('completed particle column profile was absent before the trial');
+  if(!segment)s.results.particleComparison={decodeHits:trace.decodeHits,prePairSerial:before.cloudVisual?.published?.serial??null,preColumns:before.profile.columns,obligation:'Compare active columns, old displayed pair and new completed profile separately through full recovery; captured pixels require physical and experiential judgement.'};return trace;
+ });if(s.results.presentationSegments.at(-1)?.metrics?.samples===0)break;}
+ await resetInjections(s);return requirePresentationSegments(s);
 }
 
 async function accessibilitySnapshot(s,label){
@@ -789,7 +1059,7 @@ async function layoutCell(s){
  const scenes=[['day-rain','2026-09-08T09:00:00Z',63],['twilight-overcast','2026-09-08T15:05:00Z',3],['night-clear','2026-09-08T20:00:00Z',0],['night-snow','2026-09-08T20:00:00Z',73]];
  for(const [label,time,code]of scenes){
   await s.page.evaluate(t=>{window.__r002f.setUtc(t);window.eval('_renderDirty=true');},Date.parse(time));await s.renew({code,temperature:code===73?-2:24,cloud:code===0?0:95});
-  await s.capture(['day-rain','night-clear'].includes(label)?15000:4000,label);const d=await s.detail(label);
+  const componentTrace=await s.capture(['day-rain','night-clear'].includes(label)?15000:4000,label),componentResult=validatePresentationTrace(componentTrace,{id:label,minComponentFps:4});(s.results.presentationTiming??=[]).push({label,...componentResult});if(componentResult.status==='FAIL')throw Error(componentResult.reason);if(componentResult.status==='NOT RUN')throw new NotRun(componentResult.reason);const d=await s.detail(label);
   if(d.geometry?.width!==325||d.geometry?.height!==530)throw Error('325×530 layout invariant failed in '+label);
   await s.shot(label+'-whole');await s.crop(label+'-header',{x:0,y:0,width:325,height:100});await s.crop(label+'-footer',{x:0,y:435,width:325,height:95});await accessibilitySnapshot(s,label);
  }
@@ -927,7 +1197,7 @@ function childExecution(cell,attempt,configFile,identity,signal){
 async function main(argv=process.argv.slice(2)){
  const args=parseArgs(argv);
  if(args.help){console.log('node tools/qa/r002f_closure_campaign.cjs --plan | --diagnose --config FILE --out DIR | --run --config FILE --out DIR [--cell ID] [--resume] [--stop-on-failure]');return 0;}
- if(args.plan||!args.run&&!args.diagnose&&!args.child){const plan=makePlan().filter(c=>!args.cell||c.id===args.cell);console.log(JSON.stringify({schema:SCHEMA,cells:plan,total:plan.length,browserExecution:false,estimate:'80–130 minutes serial for 90 cells, plus manual presentation/AX and panel review; unmeasured on owner hardware'},null,2));return 0;}
+ if(args.plan||!args.run&&!args.diagnose&&!args.child){const plan=makePlan().filter(c=>!args.cell||c.id===args.cell);console.log(JSON.stringify({schema:SCHEMA,cells:plan.map(cell=>({...cell,status:'NOT RUN',...(cell.presentationSegments?{presentationSegments:cell.presentationSegments.map(segment=>({...segment,status:'NOT RUN'}))}:{})})),total:plan.length,presentationSegmentCount:plan.reduce((n,c)=>n+(c.presentationSegments?.length??0),0),addedPresentationSegments:plan.reduce((n,c)=>n+Math.max(0,(c.presentationSegments?.length??0)-1),0),browserExecution:false,estimate:'110–180 minutes serial for 90 cells with 27 added segments, plus manual presentation/AX and panel review; unmeasured on owner hardware'},null,2));return 0;}
  if(process.platform!=='win32')throw Error('browser campaign execution is commissioned for the owner Windows host; this environment may run --plan and offline controls only');
  if(!args.config||!args.out)throw Error('browser execution requires --config FILE and --out DIR');
  const configFile=path.resolve(args.config),config=readJSON(configFile),out=path.resolve(args.out);
@@ -941,5 +1211,5 @@ async function main(argv=process.argv.slice(2)){
  console.log(JSON.stringify({schema:SCHEMA,summary:report.summary,cells:report.cells.map(c=>({id:c.id,status:c.status,reason:c.reason,rows:c.rows})),wholeOrderAccepted:false},null,2));return report.exitCode;
 }
 
-module.exports={ENGINES,PINS,BOUNDARY,PRODUCER_EXIT_CODES,producerExitCode,classifyProducerExit,makePlan,weatherFixture,classifyRequest,newNetworkLedger,installIsolation,assertZeroEscape,serve,validateVideo,validateNativeCapture,validateBoundaryCapture,validateLifecycleCapture,explicitSimReady,lifecycleEvidence,classifyPresentedFrame,readyForWetCell,readyWithoutTimetable,validatePreviewDisclosure,mainControlDiscriminates,acceptanceRows,runQueue,validateAttempt,combineStages,publishHandlerOutcome,readHandlerOutcome,readAttemptEvidence,startManagedProducer,parseArgs,readJSON,timedOut,verifyInputs,inspectRuntime,verifyArtifacts,pngPixels,pixelDiff,browserPreload,executeBrowserCell,HANDLERS};
+module.exports={eventsWithinCapture,lifecycleEvidenceForCapture,presentationSegments,workerInjection,createPresentationProbe,validatePresentationTrace,recordPresentationSegment,requirePresentationSegments,ENGINES,PINS,BOUNDARY,PRODUCER_EXIT_CODES,producerExitCode,classifyProducerExit,makePlan,weatherFixture,classifyRequest,newNetworkLedger,installIsolation,assertZeroEscape,serve,validateVideo,validateNativeCapture,validateBoundaryCapture,validateLifecycleCapture,explicitSimReady,lifecycleEvidence,classifyPresentedFrame,readyForWetCell,readyWithoutTimetable,validatePreviewDisclosure,mainControlDiscriminates,acceptanceRows,runQueue,validateAttempt,combineStages,publishHandlerOutcome,readHandlerOutcome,readAttemptEvidence,startManagedProducer,parseArgs,readJSON,timedOut,verifyInputs,inspectRuntime,verifyArtifacts,pngPixels,pixelDiff,browserPreload,executeBrowserCell,HANDLERS};
 if(require.main===module)main().then(code=>{process.exitCode=code;},error=>{console.error(error.stack||String(error));process.exitCode=1;});

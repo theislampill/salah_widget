@@ -35,7 +35,7 @@ select only the most attractive repeat.
 
 | Order | Required clips and crops | Controls and observations the viewer must compare |
 |---:|---|---|
-| 0 | Campaign provenance card; expanded 90-cell inventory; `manifest.json`, derived `campaign.json`, sealed handler/producer/terminal receipts, producer exit/logs and retained incomplete-publication list; actual FAIL/NOT RUN list | Confirm final candidate and historical controls, versions, DPR/motion, artifact hashes and any missing native routes. A later timeout or controller interruption does not erase an observed failure or committed exit. Distinguish sealed log-flush custody from retained unsealed files. No visual verdict yet. |
+| 0 | Campaign provenance card; expanded 90-cell inventory with 27 added segment statuses; `manifest.json`, derived `campaign.json`, sealed handler/producer/terminal receipts, producer exit/logs and retained incomplete-publication list; actual FAIL/NOT RUN list | Confirm final candidate and historical controls, versions, DPR/motion, artifact hashes and any missing native routes. A later timeout or controller interruption does not erase an observed failure or committed exit. Distinguish sealed log-flush custody from retained unsealed files. No visual verdict yet. |
 | 1 | `RETURN-E-main`, then `RETURN-E-pr182`, then `RETURN-E-candidate`: uncut `continuous.webm`; `rain-before-hide.png`, `return-with-fault.png`, `return-recovered.png`; corresponding `return-with-fault-trace.json` and marker-correlated native-window recording | See the pre-hide Rain, admitted Clear while hidden, first return surface, post-script facts and recovery. Persistent optional-corona fault is declared. Main must actually retain stale post-script facts for the control to discriminate. Read `PRE_HIDE` versus `RESTORE_EXIT`; a browser-held old surface and a stale DOM paint receive separate findings. |
 | 2 | All `SUN-E-S-M` cells: subjects main → PR182 → PR186 → final, full then reduced; all three repeats in `continuous.webm`; `trial-1/2/3-rain.png`, `trial-1/2/3-sun-clear.png`, `trial-1/2/3-sun-wet.png`; `sun-three-repeats-trace.json`; 60 fps or faster native-window recordings | Compare obstruction continuity and the approximately 25 ms white-flash mechanism. Keep current Sun body, warm-white color, halo registration and header legibility in view. Inspect the actual transition, each full/reduced repeat and the return to rain. A quiet later still cannot exclude an earlier flash. |
 | 3 | Per engine: `RED-E-P1` alongside `POLICY-E-P1-full`; `RED-E-P25` alongside `POLICY-E-P25-full`; then `POLICY-E-P10-full` and `POLICY-E-P25-reduced`. Each uncut continuous clip, `before-whole.png`, `before-header.png`, `boundary-plus-0p5.png`, `restored-whole.png`, `restored-header.png`, and `boundary-trace.json` | Original RED is the pre-renewal tree, never main. Watch the complete −5…+60 s RED, then final −5…at least +15 s behavior (P25 extends through +26 s so its poll phase is observed). Factual expiry and precipitation permission are immediate; retained atmosphere is display-only. Judge natural ongoing motion, unchanged-renewal breathing, genuine-change continuity and source/receipt truth. Compare identity against elapsed motion, not phase equality at different times. |
@@ -63,6 +63,67 @@ chapter; any convenience excerpt retains start/end timestamps and a link to the
 uncut original. Native-window recordings and manual accessibility evidence are
 external additions with their own hashes and cell/attempt bindings. They remain
 missing until actually captured.
+
+### Required added segments within chapters 4, 5 and 8
+
+There are still **90 top-level cells**. Chapter 0 must additionally show the
+**27 added segment statuses inside 15 existing cells**, including every missing
+prerequisite and unperformed segment. Each segment receipt remains bound to the
+cell/attempt and source identity; its software CAPTURED status never fills a
+judge verdict. Preserve the original clips and basenames in the chapter table.
+
+The original night fixture is September 8 at 20:00 UTC. Added Moon/patch trials
+are separately labelled **September 21 at 18:00 UTC, Madinah**. The latter's
+offline geometric prerequisite is Sun about −36.721°, Moon about +41.797°;
+actual native rendering and consumer readiness must still be observed. Do not
+compare these different scenes as if they were a same-input regression pair.
+Within each added segment, compare its own unperturbed prelude, intervention,
+withdrawal/return and recovery.
+
+| Chapter / cell | Exact extra traces and crop labels, in viewing order | Required control |
+|---|---|---|
+| 4 / `LIMIT-E-decode6500` | `decode-prelude-trace.json`, then the original day material. `night-pending-prelude-trace.json`, `night-pending-before-{whole,sky,moon,star-patch}.png`, `night-pending-trace.json`; crop label sequence `night-pending-deadline`, `night-pending-additional-window`, `night-pending-recovery`. `decode-failure-prelude-trace.json`, `decode-failure-recovery-trace.json`; labels `decode-failure-expiry`, `decode-failure-recovery`. | Follow the original fixed deadline across actual held pixels and shared cloud/Sun/Moon gain. The additional night decode stays pending for 12 s; the separate rejection window lasts 9 s. Confirm each actual hit and recovery; do not infer an infinite wait or accept the five-second policy merely because it is measured. |
+| 5 / `PARTICLES-E-full/reduced` | `particles-prelude-trace.json`, original crops 1/5/9 and `pending-pair-columns-trace.json`, now through full recovery. Label `pending-pair-columns-full-recovery`. Then `night-particles-prelude-trace.json`, `night-particles-before.png`, `night-particles-1/5/9.png`, `night-particle-origin-1/5/9.png`, `night-particles-trace.json`; label `night-particles-full-recovery`. | Keep the actual newer completed columns distinct from the older displayed pair. Follow the whole interval through clear contribution and fresh recovery. Full motion requires an actually active patch; reduced motion requires its observed separate withdrawal policy. Neither permission nor fallback density resolves a visible spatial mismatch. |
+| 8 / `LIMIT-E-night-diffuse` | `night-diffuse-prelude-trace.json`, original return and `night-recovery-trace.json`. `cold-control/continuous.webm`, `cold-control/cold-control-trace.json`, `cold-control/cold-control-context-trace.json`, and `cold-control/cold-control-{whole,sky,moon,star-patch}.png`. `interrupted-return-prelude-trace.json`, `interrupted-return-trace.json`; labels `interrupted-return-before-hide`, `interrupted-return-recovery`. `reduced-return-prelude-trace.json`, `reduced-return-trace.json`; label `reduced-return`. | Cold context is a control, never evidence of restoration. Require an actually committed restoring omission, then current raw diffuse and the committed contribution. Watch the same intermediate contribution at the wide sky, partial lunar edge and active patch. Verify the second genuine hide occurred while gain was intermediate, and that late work cannot revive a completed partial phase. Reduced behavior is judged by its actual policy. |
+| 8 / `LIMIT-E-held-stars` | `held-stars-prelude-trace.json`, original twelve-second star sequence and `night-recovery-trace.json`. `atmosphere-wait-prelude-trace.json`, `atmosphere-wait-trace.json`; labels `atmosphere-wait`, `atmosphere-wait-recovery`. `prepare-unavailable-prelude-trace.json`, `prepare-unavailable-trace.json`; labels `prepare-unavailable-bound`, `prepare-unavailable-recovery`. | Distinguish atmosphere render delay from display `prepare` delay. Follow fixed actual source IDs, including a fainter registered source, and their rendered movement. Separate the oldest contributing gas UTC from star/diffuse UTCs. Require actual intermediate gas and encoded changes, final convergence and no phase restart. The unavailable route is an explicit bounded degradation control, not an invented fade. |
+
+For each **crop label** above, the component crop helper emits `-whole.png` and
+`-sky.png`. It emits `-moon.png` only for a real visible lunar rectangle and
+`-star-patch.png` only for an actually active identified patch. During a full
+night trial, a detected intermediate interval also uses the exact label suffix
+`-intermediate` before those crop suffixes. The trace and `componentCrops`
+receipt retain native before/after times, successful record/commit IDs, gains and
+crop rectangles. Both ends of a required intermediate crop interval must still
+be intermediate. An absent required lunar/patch crop or inactive full-motion
+consumer is a named NOT RUN gap; no file is invented to complete the list.
+Reduced-motion withdrawal does not require an active patch crop.
+
+Extra sky crops are **x=0…325, y=45…405**. Lunar crops use the actual visible
+detail rectangle with a two-CSS-pixel margin, clipped to the card. Active patch
+crops are **13×13 CSS pixels**, centered on the actual displayed source and
+clipped to the card. Record the measured rectangles/DPR, retain native scale,
+and link every optional enlarged view to the uncut source. The small rendered
+samples are corroborating observations, never replacements for these clips.
+
+Every lifecycle claim must identify the current capture ID and its native
+time-origin interval. Check pagehide/pageshow and listener-return events inside
+that interval, with pageshow from the actual returned document. A prior trial
+event or an outbound blank destination cannot fill the requirement.
+
+Each trial also has `segment-SEGMENT_ID-receipt.json`. Chapter 0 shows those
+receipts alongside the unchanged top-level cell inventory. Chapter 9 includes
+the added component timing records from day/twilight/night LAYOUT watches,
+actual native frame-gap distributions, observer overhead and capability-qualified
+long-task availability. No portable CPU measurement is claimed; a Node control
+or a passing capture-cadence check cannot supply a native responsiveness verdict.
+
+Judge 2 compares fixed-deadline cloud/Sun withdrawal and fresh recovery. Judge 3
+compares omission, current diffuse, lunar partial coverage and active patches in
+the same actual gain interval. Judge 5 compares current stars and intermediate
+gas against the unperturbed controls and distinguishes successful paint from
+pending or refused work. All five still return separate physical, experiential
+and combined-scene verdicts; footer/identity/transition-step findings retain
+owner review without an inferred new numeric waiver.
 
 ## Five sequential judges
 
@@ -133,3 +194,5 @@ outstanding display limitations and any proposed scope disposition. The existing
 fallback-density acceptance is cited with its original scope. Merge authority,
 visual acceptance, final delivery and whole-order acceptance each require their
 own actual receipt. This viewing specification supplies none of them in advance.
+
+Held-pair deadline comparisons use the decoded mask resource together with the actual cloud-buffer identity. The same alpha mask may legitimately be reused for fresh RGBA; it does not renew the earlier buffer’s capture time or original deadline.
