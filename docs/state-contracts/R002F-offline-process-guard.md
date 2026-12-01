@@ -1,0 +1,84 @@
+# R002F round 8 — finite regression process guard
+
+**Execution configuration, not acceptance. Refs #96.**
+
+## Observed abnormality
+
+The complete registered population has not yet produced a terminal qualification
+on this host. Two full attempts reached the inherited native-group process guard:
+
+| Subject | Actual outcome | Partial observations retained |
+|---|---|---|
+| `44f1c6570631efc82ce0b1ad24a3d7d31f8ae58a` | INCOMPLETE; outer exit 1; native group exceeded 1800 seconds | Eight assertion failures, later repaired in separately recorded fixture/provenance changes; 86 later groups not started. Explicit 384 MiB V8 old-space setting. |
+| `3a5a66a4ba0ed089e415267114d25ff9f1b39c6a`, tree `e250488b7f732409df1ea64b2946534a08bd2288` | INCOMPLETE; outer exit 1; 1807.189 seconds overall; finished 2026-12-01 19:23:07 UTC | Runner contract 46/46, exit 0. Native process exceeded 1800 seconds: marker 124, actual child return code null. Partial TAP contains 1730 `ok` lines including four TODO directives, no `not ok` line and no terminal summary. The other 86 groups were not started. No setup errors; all recorded source inputs stayed unchanged. Explicit 2048 MiB old space, matching the measured ordinary Node heap limit. |
+
+The native partial output does not prove completion, adjudicate the ledger, or
+supply a population PASS. A later successful result cannot rewrite these records.
+There is no GC profile or other evidence establishing a GC or product cause.
+
+## Cause that can be acted on
+
+The serial native test population did not finish within its inherited aggregate
+process guard in either observed attempt on this host. This is an execution-configuration issue
+affecting the whole registered command; it is not a finding that a product
+freshness, renewal, display or phase deadline should be relaxed. Increasing the
+heap to the ordinary measured allocation did not produce a complete run inside
+the original guard.
+
+The independent timing inventory at 19:21:14 UTC found 66 remaining cases with
+matching historical timings totaling 158.23 seconds. The recent thirty matching
+heavy cases had a current/historical ratio of 1.897, giving an approximate total
+native duration of 1995 seconds. This is a planning estimate, not an observation
+of eventual completion. A disclosed 35 percent host-variation allowance gives
+about 2693 seconds before unmatched/new work. The finite new guard is therefore
+**3000 seconds**, declared before the next whole-population execution.
+
+R0028 section 11 explicitly defines `nativeTestGlobTimeoutSeconds` as a
+manifest-declared process guard, records `boundSeconds`, and distinguishes it
+from product criteria. The filed R002F body sets no 1800-second aggregate Node
+performance requirement. The round 8 commission authorizes offline instrument
+work while forbidding criterion weakening. This change uses the existing
+configuration route; it does not alter the runner or add a hidden override.
+The generic `--timeout` flag does not supersede the native manifest guard.
+
+## Bounded countermeasure and workflow arithmetic
+
+- Change only `nativeTestGlobTimeoutSeconds` from 1800 to 3000. The population,
+  command order, serial Node argv, every case and simulated interval, source,
+  frame/call observation, product assertion, per-test/VM bound and expected-failure
+  ledger remain unchanged by this configuration change.
+- Keep timeout classification as INCOMPLETE with later launches stopped. Keep
+  every other command's declared/default bound. A new timeout is not an expected
+  failure and receives no acceptance credit.
+- Allow the hosted suites step 75 minutes and its job 110 minutes. The retained
+  parent result's non-native groups took 980.275 seconds (16.34 minutes); a
+  35 percent planning allowance is 22.06 minutes. The 75-minute step leaves
+  25 minutes after the 50-minute native guard. The job also accommodates the
+  existing setup maxima (15 + 5 + 5 + 5 minutes) and five-minute retention step:
+  30 + 75 + 5 = 110. Other jobs, security settings, triggers, actions, tool versions,
+  verdicts and retention settings are unchanged.
+- Run the existing registered runner-contract/census and R002A qualification
+  controls, freeze the actual new subject, then execute the whole population in
+  a fresh directory. Preserve the real producer exit and all output.
+
+The new numbers are process limits, not promised runtimes or native performance
+qualification. A hosted run of the changed workflow is still required. The
+existing workflow does not trigger on a PR whose base is the unmerged PR 186
+branch; use its supported authorized dispatch after publication or its ordinary
+main-targeted trigger at the appropriate integration stage. No hosted action was
+performed here.
+
+## Acceptance boundaries
+
+The expected-failure ledger remains exact. No assertion, freshness allowance,
+request limit, preparation deadline, motion rule or owner decision changes.
+The declared finite guard is recorded in the runner receipt. A configuration
+change creates a new qualification input identity: the earlier 64/121/3-case
+independent receipts retain their actual e222/3a5a execution subjects and can
+supply only the explicitly verified unchanged-input scope.
+
+The next full result and independent review must be appended with their actual
+subject, census, ledger and non-passes. No current complete-run, hosted, Windows,
+browser, owner or delivery success is asserted by this document. If the bounded
+countermeasure fails again, stop and diagnose the remaining cause; this is not
+authority for repeated guard escalation or smaller test populations.
