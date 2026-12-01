@@ -1,0 +1,229 @@
+{
+  "schema": "r003b-s2-trace-admission-freeze/1",
+  "createdAtUtc": "2026-12-01T19:26:15.184913+00:00",
+  "headBeforeOwnedRepair": "d0b1718ae0597f001b51d5e4f363e7d3e977f979",
+  "treeBeforeOwnedRepair": "b992f77ba9fa145f882e8d874f0dc5a95d401eaf",
+  "identity": "Frozen owned worktree overlay, exact SHA256 per file; root creates the final immutable commit and disposition.",
+  "previousFreezePreserved": {
+    "path": "<WORKSPACE>/r003b-round8/s2-final-verdict-and-clips-freeze.json",
+    "sha256": "7cd2e47d185b08e336c5275c403158848c7d02807cdcb35879204c6bd9f19fe8"
+  },
+  "files": {
+    "tools/qa/r003b_s2_registration.cjs": "b491a79cc71d95a6876eac776915026f810b3187b2d66e65c0e898496d9891a4",
+    "tools/qa/r003b_s2_native.cjs": "5630f79471713bfdbf9cfd115dd8dd00b1bc9fc348816977b560fc346f73bdc3",
+    "tools/qa/r003b_s2_campaign.cjs": "e38078e10025df03cd91c72ed752502cfe2c06a20b102682d826c3602f04f090",
+    "tools/qa/r003b_s2_clip.cjs": "5d56772a3933169a214a9b62defa217c36c51b696b942147645d9aaa74305e74",
+    "tools/qa/r003b_s2_aureole.mjs": "9df8ad122d5b421a7ae3b54bfc7b4f09a8c2b4c088acce6aaf181f0b24fa8863",
+    "tests/r003b-s2-registration.test.cjs": "24fc84e19efe51616b17aa2ba748b765d940641655c4d80226e716f37187e9e2",
+    "tests/r003b-s2-instruments.test.cjs": "015e5f617ff116ce900f22c7aa0663ae7ba033c85acce48c839739804c398416",
+    "tests/r003b-s2-source.test.cjs": "d80a884b69c30d319d25b2256f3f1b3993211313aeb90f6e3d1fb80bfb5c17e3",
+    "tests/r003b-s2-assay.test.cjs": "504cbe5531d15bb0add327bf62a2e97e6512f5055bf137df1ef401c3ce3db494",
+    "docs/state-contracts/R003B-S2.md": "df82fc686dbf39011d993ed92aa5c0ac106295783921d3edd7c63dfdac74c7ba"
+  },
+  "protectedFiles": {
+    "src/native/index.html": {
+      "sha256": "615587cb72d30d5513e4641a9377faeed349335751102009f6bfff84a582779d",
+      "unchangedFromHead": true
+    },
+    "tools/qa/r003b_s2_aureole.mjs": {
+      "sha256": "9df8ad122d5b421a7ae3b54bfc7b4f09a8c2b4c088acce6aaf181f0b24fa8863",
+      "unchangedFromHead": true
+    },
+    "tests/r003b-s2-assay.test.cjs": {
+      "sha256": "504cbe5531d15bb0add327bf62a2e97e6512f5055bf137df1ef401c3ce3db494",
+      "unchangedFromHead": true
+    }
+  },
+  "publicationObserverPrefixSha256": "d9de5f972893f396cb0439100ae675fb2b08929d2d4f8c2a3c814e3b2eac6cb0",
+  "publicationObserverPrefixUnchanged": true,
+  "gateCFunctionBlockSha256": "f27a9f969de58ca9d1d6c1f47dabcdc9db1f489520e9e78cd5d0f31c1c6b250e",
+  "gateCFunctionBlockUnchanged": true,
+  "verification": {
+    "schema": "r003b-s2-trace-admission-green/1",
+    "createdAtUtc": "2026-12-01T19:26:15.184913+00:00",
+    "command": [
+      "node",
+      "--max-old-space-size=256",
+      "--test",
+      "--test-concurrency=1",
+      "--test-reporter=tap",
+      "tests/r003b-s2-source.test.cjs",
+      "tests/r003b-s2-registration.test.cjs",
+      "tests/r003b-s2-assay.test.cjs",
+      "tests/r003b-s2-instruments.test.cjs"
+    ],
+    "cwd": "<WORKSPACE>/r003b-s2",
+    "exitCode": 0,
+    "observedSummary": {
+      "tests": 94,
+      "pass": 94,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "stdout": "<WORKSPACE>/r003b-round8/s2-trace-admission-full-focused-check.tap",
+    "stdoutSha256": "d33a8b07847d7dfc489f0e4ed597eae33322d7faa8c212df56320cec4f8d791a",
+    "testedOwnedSourceAndTestFiles": {
+      "tools/qa/r003b_s2_registration.cjs": "b491a79cc71d95a6876eac776915026f810b3187b2d66e65c0e898496d9891a4",
+      "tools/qa/r003b_s2_native.cjs": "5630f79471713bfdbf9cfd115dd8dd00b1bc9fc348816977b560fc346f73bdc3",
+      "tools/qa/r003b_s2_campaign.cjs": "e38078e10025df03cd91c72ed752502cfe2c06a20b102682d826c3602f04f090",
+      "tools/qa/r003b_s2_clip.cjs": "5d56772a3933169a214a9b62defa217c36c51b696b942147645d9aaa74305e74",
+      "tools/qa/r003b_s2_aureole.mjs": "9df8ad122d5b421a7ae3b54bfc7b4f09a8c2b4c088acce6aaf181f0b24fa8863",
+      "tests/r003b-s2-registration.test.cjs": "24fc84e19efe51616b17aa2ba748b765d940641655c4d80226e716f37187e9e2",
+      "tests/r003b-s2-instruments.test.cjs": "015e5f617ff116ce900f22c7aa0663ae7ba033c85acce48c839739804c398416",
+      "tests/r003b-s2-source.test.cjs": "d80a884b69c30d319d25b2256f3f1b3993211313aeb90f6e3d1fb80bfb5c17e3",
+      "tests/r003b-s2-assay.test.cjs": "504cbe5531d15bb0add327bf62a2e97e6512f5055bf137df1ef401c3ce3db494"
+    },
+    "bindingNote": "Post-command source snapshot; no instrument or test edits occurred after the retained 94-test command. Contract wording changed separately and is frozen in the final manifest.",
+    "scope": "Bounded Node source and instrument qualification only; no native acquisition, full suite, build, browser or owner verdict."
+  },
+  "inventory": {
+    "cells": 135,
+    "clipCells": 18,
+    "clipIds": [
+      "chromium-clip-normal-halo",
+      "chromium-clip-normal-sundogs",
+      "chromium-clip-reduced-halo",
+      "chromium-clip-reduced-sundogs",
+      "chromium-clip-motionfull-halo",
+      "chromium-clip-motionfull-sundogs",
+      "firefox-clip-normal-halo",
+      "firefox-clip-normal-sundogs",
+      "firefox-clip-reduced-halo",
+      "firefox-clip-reduced-sundogs",
+      "firefox-clip-motionfull-halo",
+      "firefox-clip-motionfull-sundogs",
+      "webkit-clip-normal-halo",
+      "webkit-clip-normal-sundogs",
+      "webkit-clip-reduced-halo",
+      "webkit-clip-reduced-sundogs",
+      "webkit-clip-motionfull-halo",
+      "webkit-clip-motionfull-sundogs"
+    ],
+    "captureRoles": [
+      "baseline",
+      "control",
+      "candidate"
+    ],
+    "captureRoleLabels": [
+      "A",
+      "A2 same baseline archive",
+      "B"
+    ],
+    "clipRowDependenciesByMode": {
+      "normal": [
+        "S2-02",
+        "S2-10"
+      ],
+      "reduced": [
+        "S2-02",
+        "S2-04",
+        "S2-10"
+      ],
+      "motionfull": [
+        "S2-02",
+        "S2-04",
+        "S2-10"
+      ]
+    },
+    "clipCellDeadlineMs": 540000,
+    "clipCellDeadlineTotalMs": 9720000,
+    "allCellDeadlineTotalMs": 43920000,
+    "allCellDeadlineTotalHours": 12.2,
+    "note": "Declared hard deadlines, not observed execution durations. No native clips have been acquired.",
+    "receipt": "<WORKSPACE>/r003b-round8/s2-trace-admission-cells.json",
+    "sha256": "6d327b4d3992ef72cc7f78b0d06013aece5d54a7917e26af3b864428d78b309e"
+  },
+  "traceAdmissionRedesign": {
+    "layers": [
+      "global trace binding",
+      "independently readable timed units",
+      "pure criterion adjudication",
+      "whole-trace completion and coverage",
+      "synchronous outer required-row failure sink before postwork"
+    ],
+    "meaning": "Earlier admitted FAIL cannot be retracted by a missing later sibling/coordinate/time or incomplete capture. Healthy partial cannot PASS. Exact body target-adoption origin and absolute bounds are preserved.",
+    "referencesNeeded": "Exact synthetic stimulus; natural initial/settled static references; actual body target-write inputs for cross-run natural body comparison. Missing necessary inputs remain unavailable rather than fabricated.",
+    "faultInventory": "<WORKSPACE>/r003b-round8/s2-trace-admission-fault-boundaries.json"
+  },
+  "changedSincePreviousFreeze": [
+    "tools/qa/r003b_s2_native.cjs",
+    "tests/r003b-s2-instruments.test.cjs",
+    "docs/state-contracts/R003B-S2.md",
+    "tools/qa/r003b_s2_registration.cjs",
+    "tests/r003b-s2-registration.test.cjs"
+  ],
+  "registrationMirrorRequired": [
+    "tools/qa/r003b_s2_registration.cjs",
+    "tests/r003b-s2-registration.test.cjs"
+  ],
+  "receipts": {
+    "s2-trace-admission-red.tap": {
+      "path": "<WORKSPACE>/r003b-round8/s2-trace-admission-red.tap",
+      "sha256": "0ee3904b03c87c9b1291dcf58a9935935d8cfbfc0612270d6e2b23aaec30ecec"
+    },
+    "s2-trace-admission-red-receipt.json": {
+      "path": "<WORKSPACE>/r003b-round8/s2-trace-admission-red-receipt.json",
+      "sha256": "04ed1e0dd24715d0d8f07ff75b8f950525cd669268e06a3d5e3a9befe7b31acf"
+    },
+    "s2-trace-admission-check-1.tap": {
+      "path": "<WORKSPACE>/r003b-round8/s2-trace-admission-check-1.tap",
+      "sha256": "0f2d3c07011afc930c9a5205a3f1bc58fbcf2c855f44fbd2594f121cd9c69b29"
+    },
+    "s2-trace-admission-full-focused-check.tap": {
+      "path": "<WORKSPACE>/r003b-round8/s2-trace-admission-full-focused-check.tap",
+      "sha256": "d33a8b07847d7dfc489f0e4ed597eae33322d7faa8c212df56320cec4f8d791a"
+    },
+    "s2-trace-admission-green-receipt.json": {
+      "path": "<WORKSPACE>/r003b-round8/s2-trace-admission-green-receipt.json",
+      "sha256": "3e1089751df49837953064151027a8a21c7ad0a956311cab0752947e47ccdfef"
+    },
+    "s2-trace-admission-cells.json": {
+      "path": "<WORKSPACE>/r003b-round8/s2-trace-admission-cells.json",
+      "sha256": "6d327b4d3992ef72cc7f78b0d06013aece5d54a7917e26af3b864428d78b309e"
+    },
+    "s2-trace-admission-fault-boundaries.json": {
+      "path": "<WORKSPACE>/r003b-round8/s2-trace-admission-fault-boundaries.json",
+      "sha256": "ce579a14d1ff0c51e784d9635699719be97cfc7ca61addd4ed1d34d44bedad56"
+    },
+    "s2-partial-trace-boundary-probe.cjs": {
+      "path": "<WORKSPACE>/r003b-round8/s2-partial-trace-boundary-probe.cjs",
+      "sha256": "16a0a9dbd0357ee50c09b1da3b8980f8c519b544b819001f939a02253dea0f96"
+    },
+    "s2-partial-trace-boundary-result.json": {
+      "path": "<WORKSPACE>/r003b-round8/s2-partial-trace-boundary-result.json",
+      "sha256": "2f4cdc18c9ec2c8181c23b41ee4f2c001946d647c55aa4fdcc042646d9c67459"
+    },
+    "s2-final-verdict-and-clips-freeze.json": {
+      "path": "<WORKSPACE>/r003b-round8/s2-final-verdict-and-clips-freeze.json",
+      "sha256": "7cd2e47d185b08e336c5275c403158848c7d02807cdcb35879204c6bd9f19fe8"
+    }
+  },
+  "diffCheck": {
+    "command": [
+      "git",
+      "diff",
+      "--check",
+      "--",
+      "tools/qa/r003b_s2_registration.cjs",
+      "tools/qa/r003b_s2_native.cjs",
+      "tools/qa/r003b_s2_campaign.cjs",
+      "tools/qa/r003b_s2_clip.cjs",
+      "tests/r003b-s2-registration.test.cjs",
+      "tests/r003b-s2-instruments.test.cjs",
+      "docs/state-contracts/R003B-S2.md"
+    ],
+    "exitCode": 0
+  },
+  "remainingRequirements": [
+    "Root immutable commit, final independently bound review and full local/hosted qualification.",
+    "Actual Windows three-engine traces/clips, performance, fits, comparability and visible physical/experiential judgment.",
+    "Owner measurement/RM decisions; supplemental whole-scene/default/delta viewing acquisition remains separately proposed.",
+    "No generated/product changes, build/fullsuite/browser/commit performed by this repair."
+  ],
+  "scopeLimits": [
+    "No browser, native clip, native pixel/performance measurement, build, full population, commit, independent self-assessment or owner acceptance performed.",
+    "Only root assigns final statuses/counts. Source-only S2-06 and complete source rollback X25 are the only proposed MET ON AN UNMERGED BRANCH rows; mixed runtime/integration clauses are still partial.",
+    "S2-09b is option-A-only; selected B does not activate it. Raw/timing/healthy-pixel and aureole-estimator clarifications remain proposed."
+  ]
+}

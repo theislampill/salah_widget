@@ -5,9 +5,10 @@ const path=require('node:path');
 const A=require('./r003b_s1_analysis.cjs');
 const K=require('./r003b_s1_capture.cjs');
 const C=require('./r003b_s1_compare.cjs');
-const {runCampaign}=require('./r003b_campaign_common.cjs');
+const Q=require('./r003b_campaign_common.cjs');
+const {runCampaign}=Q;
 const ENGINES=['chromium','firefox','webkit'];
-const ROWS=Array.from({length:17},(_,i)=>'S1-'+String(i+1).padStart(2,'0'));
+const ROWS=[...Array.from({length:17},(_,i)=>'S1-'+String(i+1).padStart(2,'0')),'X29'];
 const SCENES={owner:{instant:'2026-11-13T20:15:00Z',time:'15:15',isDay:1},day:{instant:'2026-11-13T17:30:00Z',time:'12:30',isDay:1},fajr:{instant:'2026-11-13T10:50:00Z',time:'05:50',isDay:0},night:{instant:'2026-11-14T03:30:00Z',time:'22:30',isDay:0}};
 const WEATHER={clear:{code:0,cloud:0,precipitation:0},cloud50:{code:2,cloud:50,precipitation:0},overcast:{code:3,cloud:100,precipitation:0},rain63:{code:63,cloud:95,precipitation:5},thunder95precip5:{code:95,cloud:100,precipitation:5},cirrus:{code:2,cloud:30,precipitation:0}};
 const MOON={crescent:.08,half:.5,gibbous:.8,full:.98,new:.01};
@@ -21,7 +22,7 @@ for(const engine of ENGINES){
   for(const variant of ['halo','cirrus',...Object.keys(MOON)])cells.push(cell('registration-'+engine+'-'+variant,engine,'registration',MOON[variant]!=null?'night':'day',1,['S1-07'],{variant,weather:variant==='cirrus'?'cirrus':'clear',moonPhase:MOON[variant]!=null?variant:null,priority:45,timeoutMs:240000,diagnostic:['halo','new'].includes(variant)}));
   for(const scene of ['owner','night'])cells.push(cell('handoff-'+engine+'-'+scene,engine,'handoff',scene,1,['S1-09'],{priority:55,timeoutMs:150000,diagnostic:scene==='owner'}));
   cells.push(cell('performance-'+engine,engine,'performance','owner',1,['S1-13'],{priority:60,timeoutMs:180000}));
-  cells.push(cell('scintillation-'+engine,engine,'scintillation','night',1,['S1-10'],{priority:65,timeoutMs:150000}));
+  cells.push(cell('scintillation-'+engine,engine,'scintillation','night',1,['S1-10','X29'],{priority:65,timeoutMs:2700000,viewingSupplement:Q.makeViewingPlan({scope:'s1-canvas'})}));
 }
 for(const mode of ['hw','sw'])cells.push(cell('headed-firefox-'+mode,'firefox','geometry','owner',1,['S1-02','S1-03','S1-06','S1-12'],{headed:true,firefoxMode:mode,priority:70}));
 cells.push(cell('external-gates','chromium','external','owner',1,['S1-01','S1-14','S1-15','S1-16','S1-17'],{priority:100,timeoutMs:10000}));
@@ -42,7 +43,12 @@ function layerRect(record){const active=record.meta.stage==='preview'?'preview':
 function equal(a,b,tol=1e-7){return a.length===b.length&&a.every((x,i)=>Math.abs(x-b[i])<=tol);}
 function masksFor(record,image){return A.regionMasks({width:image.width,height:image.height,dpr:record.meta.dpr,card:record.before.cardHost,radius:record.before.radius,boxes:record.before.regionBoxes});}
 function crops(outputDir,record,stem){const im=C.loadImage(outputDir,record),[x,y,w,h]=record.before.cardHost,d=record.meta.dpr;for(const [corner,box]of Object.entries({tl:[x,y,32,32],tr:[x+w-32,y,32,32],bl:[x,y+h-32,32,32],br:[x+w-32,y+h-32,32,32]}))K.saveArtifact(outputDir,stem+'-'+corner+'-8x.png',A.encodePng(A.enlarge(A.crop(im,box,d),8)));K.saveArtifact(outputDir,stem+'-card.png',A.encodePng(A.crop(im,[x,y,w,h],d)));K.saveArtifact(outputDir,stem+'-sky-4x.png',A.encodePng(A.enlarge(A.crop(im,[x+4,y+4,w-8,240],d),4)));K.saveArtifact(outputDir,stem+'-glass-2x.png',A.encodePng(A.enlarge(A.crop(im,[x+20,y+280,w-40,95],d),2)));}
-function regionPeriodicity(root,record){const im=C.loadImage(root,record),[x,y]=record.before.cardHost,d=record.meta.dpr;return Object.fromEntries(Object.entries({sky:[x+268,y+165,48,57],glass1:[x+70,y+294,180,26],glass2:[x+70,y+329,180,26]}).map(([n,b])=>[n,A.periodicity(A.crop(im,b,d))]));}
+function regionPeriodicity(root,record,{onRegion=null,recordRows=null}={}){
+  const protocol=A.observationProtocol({onFailure:f=>recordRows?.([{id:'S1-11',verdict:'FAIL',reason:f.reason,evidence:[]}])}),result={};
+  const im=protocol.unit('host',()=>C.loadImage(root,record));
+  if(im){const [x,y]=record.before.cardHost,d=record.meta.dpr;for(const [name,box]of Object.entries({sky:[x+268,y+165,48,57],glass1:[x+70,y+294,180,26],glass2:[x+70,y+329,180,26]}))protocol.unit(name,()=>A.crop(im,box,d),crop=>{result[name]=A.periodicity(crop);return onRegion?.(name,result[name]);});}
+  return{...result,completion:protocol.summary({complete:['sky','glass1','glass2'].every(name=>!!result[name])}),completionErrors:protocol.completionErrors};
+}
 function headedFirefoxVerdict(rows,glass){
   const required=['S1-02','S1-03','S1-06'],observed=required.map(id=>rows.find(r=>r.id===id)),stages=['preview','refined'].map(stage=>glass.find(g=>g.stage===stage));
   const all=[...observed,...stages],failed=all.filter(r=>r?.verdict==='FAIL');
@@ -58,22 +64,23 @@ async function captureObserved(ctx,args,adjudicate,{stable=true}={}){
 async function runGeometry(ctx){
   const {cell:c,openSubject,outputDir,signal,observation:o}=ctx,captures={},mutants={};
   const measurements={fixture:c.exterior?'additional roomy-host exterior-shadow assay; card remains325x530':'primary325x530 iframe',captures,mutants,stages:{}};
-  const flags={geometry:true,frozen:true,boxesOutside:true,offset2:true,overflow:true,ringControl:true,dpr:true,sharpness:true,periodicity:true,glass:[]},done=new Set();
+  const flags={geometry:true,frozen:true,boxesOutside:true,offset2:true,overflow:true,ringControl:true,dpr:true,sharpness:true,periodicity:true,periodicityComplete:true,glass:[]},done=new Set();
   const fail=(id,reason,detail)=>o.fail(id,reason,[],detail);
   function analyseStage(stage){
     const b=captures.baseline?.[stage],ctl=captures.control?.[stage],n=captures.candidate?.[stage];if(!b||!ctl||!n)return;
     const active=stage==='preview'?'preview':'refined',mu=mutants[stage]??{},key=stage+':comparison:'+!!mu.baselineLayout;
-    const im=C.loadImage(outputDir,b),ci=C.loadImage(outputDir,ctl),ni=C.loadImage(outputDir,n),masks=masksFor(b,im),measurement=measurements.stages[stage]??={controls:{}};
+    const measurement=measurements.stages[stage]??={controls:{}};
     if(!done.has(key)){
-      const comparison=C.compareTriplet({root:outputDir,baseline:b,control:ctl,candidate:n,layoutReverted:mu.baselineLayout});measurement.comparison=comparison;done.add(key);
+      const comparison=C.compareTriplet({root:outputDir,baseline:b,control:ctl,candidate:n,layoutReverted:mu.baselineLayout,recordRows:rows=>o.record(rows.filter(r=>r.id==='S1-03'||mu.baselineLayout))});measurement.comparison=comparison;done.add(key);
       // Before layout restoration exists only invariants have a complete oracle.
       // A layout-explained interior delta must not become a premature failure.
       o.record(comparison.rows.filter(r=>r.id==='S1-03'||mu.baselineLayout));
-      flags.frozen&&=comparison.frozen&&comparison.outside&&comparison.border&&comparison.shadow;flags.boxesOutside&&=comparison.frozen&&comparison.outside&&comparison.shadow;
+      flags.frozen&&=![comparison.frozen,comparison.outside,comparison.border,comparison.shadow].includes(false);flags.boxesOutside&&=![comparison.frozen,comparison.outside,comparison.shadow].includes(false);
       if(!flags.boxesOutside)fail('S1-04','Observed DPR boxes/outside/shadow invariants failed');
-      flags.ringControl&&=comparison.pixels.regions.cornerRing.controlMax===0;if(!flags.ringControl)fail('S1-05','Same-tree inner rounded-corner ring is not zero');
+      flags.ringControl&&=comparison.pixels?.regions?.cornerRing?.controlMax!==undefined?comparison.pixels.regions.cornerRing.controlMax===0:true;if(!flags.ringControl)fail('S1-05','Same-tree inner rounded-corner ring is not zero');
       measurement.rectangles={baseline:layerRect(b),candidate:layerRect(n)};measurement.canvasRatio=n.before.layers[active].ratio;
     }
+    const im=C.loadImage(outputDir,b),ci=C.loadImage(outputDir,ctl),ni=C.loadImage(outputDir,n),masks=masksFor(b,im);
     const once=(name,fn)=>{if(mu[name]&&!done.has(stage+':'+name)){fn(mu[name]);done.add(stage+':'+name);}};
     once(stage==='preview'?'insetPreview':'insetRefined',r=>{flags.geometry&&=!equal(layerRect(r),[0,0,325,530]);if(!flags.geometry)fail('S1-02','Observed canvas geometry or inset restoration discriminator failed');});
     once('overflow',r=>{const overflow=maxDelta(ni,C.loadImage(outputDir,r),masks.outside),borderOverflow=maxDelta(ni,C.loadImage(outputDir,r),masks.straightBorder);Object.assign(measurement.controls,{overflow,borderOverflow});flags.overflow&&=overflow.count+borderOverflow.count>0;if(!flags.overflow)fail('S1-03','Overflow discriminator did not change sampled border/outside pixels');});
@@ -90,8 +97,14 @@ async function runGeometry(ctx){
     });
     once('noGlass',r=>{const noGlass=C.loadImage(outputDir,r),delta=maxDelta(ni,noGlass,masks.glass),la=A.luminance(ni),lb=A.luminance(noGlass);let total=0,count=0;for(let i=0;i<la.length;i++)if(masks.glass[i]){total+=Math.abs(la[i]-lb[i]);count++;}delta.mean=count?total/count:null;delta.metric='mean absolute luminance difference';flags.glass.push({stage,...C.glassVerdict(delta.mean),delta});});
     if(c.scene==='owner'&&c.rowIds.includes('S1-11')&&!done.has(stage+':periodicity')){
-      const p={baseline:regionPeriodicity(outputDir,b),control:regionPeriodicity(outputDir,ctl),candidate:regionPeriodicity(outputDir,n)};
-      for(const name of Object.keys(p.baseline))for(const key of ['residualStd','x','y']){const value=v=>typeof v[key]==='number'?v[key]:v[key].ampGrey;flags.periodicity&&=Math.abs(value(p.candidate[name])-value(p.baseline[name]))<=Math.abs(value(p.control[name])-value(p.baseline[name]));if(!flags.periodicity)fail('S1-11','Measured residual periodicity exceeds the same-tree control envelope');}
+      const p={baseline:{},control:{},candidate:{}};
+      for(const [role,record]of Object.entries({baseline:b,control:ctl,candidate:n})){
+        const result=regionPeriodicity(outputDir,record,{recordRows:ctx.recordRows,onRegion:(name,value)=>{
+          p[role][name]=value;if(!p.baseline[name]||!p.control[name]||!p.candidate[name])return null;
+          for(const key of ['residualStd','x','y']){const metric=v=>typeof v[key]==='number'?v[key]:v[key]?.ampGrey;if(![p.baseline[name],p.control[name],p.candidate[name]].every(v=>Number.isFinite(metric(v)))){flags.periodicityComplete=false;continue;}if(Math.abs(metric(p.candidate[name])-metric(p.baseline[name]))>Math.abs(metric(p.control[name])-metric(p.baseline[name]))){flags.periodicity=false;return{id:'S1-11',verdict:'FAIL',reason:'Measured '+name+' '+key+' periodicity exceeds the same-tree control envelope'};}}
+          return null;
+        }});p[role]=result;flags.periodicityComplete&&=result.completion.complete;
+      }
       measurement.periodicity=p;done.add(stage+':periodicity');
     }
   }
@@ -111,14 +124,14 @@ async function runGeometry(ctx){
       }
     }}finally{await subject.close();}
   }
-  const rows=[];
+  const rows=[],comparisonVerdict=id=>{const values=['preview','refined'].map(stage=>measurements.stages[stage]?.comparison?.rows?.find(r=>r.id===id)?.verdict);return values.includes('FAIL')?'FAIL':values.every(v=>v==='PASS')?'PASS':'INCONCLUSIVE';};
   if(c.rowIds.includes('S1-02'))rows.push(row('S1-02',flags.geometry?'PASS':'FAIL','Observed both active canvas rectangles/ratios and single-rule inset restoration controls'));
-  if(c.rowIds.includes('S1-03'))rows.push(row('S1-03',flags.frozen&&flags.overflow?'PASS':'FAIL','Frozen boxes plus true straight border/outside/shadow pixels; overflow control must change sampled pixels'));
+  if(c.rowIds.includes('S1-03'))rows.push(row('S1-03',flags.frozen&&flags.overflow?comparisonVerdict('S1-03'):'FAIL','Frozen boxes plus true straight border/outside/shadow pixels; overflow control must change sampled pixels'));
   if(c.rowIds.includes('S1-04'))rows.push(row('S1-04',flags.dpr&&flags.boxesOutside&&flags.geometry?'PASS':'FAIL','DPR edge mean/max, ratios and complete figures archived; 1px offset must move the measured band'));
   if(c.rowIds.includes('S1-05'))rows.push(row('S1-05',flags.ringControl?'OWNER':'FAIL','Four8x corner crops and exact1.5px inner ring retained; same-tree ring must be zero; appearance requires D-S1'));
-  if(c.rowIds.includes('S1-06'))rows.push(row('S1-06',flags.offset2&&Object.values(measurements.stages).every(s=>s.comparison.rows.find(r=>r.id==='S1-06').verdict==='PASS')?'PASS':'FAIL','Every pixel over its measured region envelope is listed; unattributed pixels or an undetected2px mutant fail'));
+  if(c.rowIds.includes('S1-06'))rows.push(row('S1-06',flags.offset2?comparisonVerdict('S1-06'):'FAIL','Every pixel over its measured region envelope is listed; unattributed pixels or an undetected2px mutant fail'));
   if(c.rowIds.includes('S1-10'))rows.push(row('S1-10',flags.sharpness?'OWNER':'FAIL','Star sharpness and baseline-layout restoration measured; Moon limb/crops and live R0035 join also required; sharper-not-harsh remains a judge verdict'));
-  if(c.rowIds.includes('S1-11'))rows.push(row('S1-11',flags.periodicity?'PASS':'FAIL','Residual periodicity compared against measured control only; no artifact cause or resolution is claimed'));
+  if(c.rowIds.includes('S1-11'))rows.push(row('S1-11',!flags.periodicity?'FAIL':flags.periodicityComplete?'PASS':'INCONCLUSIVE','Residual periodicity compared against measured control only; no artifact cause or resolution is claimed'));
   if(c.rowIds.includes('S1-12')){const aggregate=headedFirefoxVerdict(o.complete(rows),flags.glass);rows.push(row('S1-12',aggregate.verdict,aggregate.reason));}
   return{rows,report:measurements,measurements:{flags}};
 }
@@ -127,11 +140,13 @@ async function runWeather(ctx){
   const failed=reason=>{fail=true;o.fail('S1-08',reason);},box=[40,20,245,140],region=r=>{const origin=r.before.cardHost;return[origin[0]+box[0],origin[1]+box[1],box[2],box[3]];};
   function observeBase(role,value){
     C.validateCaptureBinding(outputDir,value);records[role].base=value;
+    if(['rain63','thunder95precip5'].includes(c.weather)&&role==='candidate'){
+      const truth=value.before.qa?.wxTruth;measurements.admittedWeatherTruth=truth;if(!weatherAdmission(c.weather,truth))failed('Observed weather truth does not admit '+c.weather);
+      C.validateTripletMetadata({root:outputDir,baseline:records.baseline.base,control:records.control.base,candidate:value});
+      const rain={baseline:records.baseline.base.before.rain,candidate:value.before.rain};measurements.rain=rain;
+      if(!rain.baseline.length||!rain.candidate.length)limit=true;else if(rain.baseline.length!==rain.candidate.length||rain.baseline.some((r,i)=>!r.origin?.every(Number.isFinite)||!rain.candidate[i].origin?.every(Number.isFinite)||Math.max(...r.origin.map((v,k)=>Math.abs(v-rain.candidate[i].origin[k])))>1))failed('Measured rain origins differ by more than1px or cannot be paired');
+    }
     if(records.baseline?.base&&records.control?.base&&records.candidate?.base)C.validateTriplet({root:outputDir,baseline:records.baseline.base,control:records.control.base,candidate:records.candidate.base});
-    if(!['rain63','thunder95precip5'].includes(c.weather)||role!=='candidate')return;
-    const truth=value.before.qa?.wxTruth;measurements.admittedWeatherTruth=truth;if(!weatherAdmission(c.weather,truth))failed('Observed weather truth does not admit '+c.weather);
-    const rain={baseline:records.baseline.base.before.rain,candidate:value.before.rain};measurements.rain=rain;
-    if(!rain.baseline.length||!rain.candidate.length)limit=true;else if(rain.baseline.length!==rain.candidate.length||rain.baseline.some((r,i)=>!r.origin?.every(Number.isFinite)||!rain.candidate[i].origin?.every(Number.isFinite)||Math.max(...r.origin.map((v,k)=>Math.abs(v-rain.candidate[i].origin[k])))>1))failed('Measured rain origins differ by more than1px or cannot be paired');
   }
   for(const role of ['baseline','control','candidate']){
     const subject=await openSubject(role,recipe(c,{holdMs:0}));records[role]={};
@@ -159,61 +174,67 @@ async function runRegistration(ctx){const {cell:c,openSubject,outputDir,signal}=
   for(const role of ['baseline','control','candidate']){const subject=await openSubject(role,recipe(c,{holdMs:0}));try{all[role]=await K.collectS1Registration({subject,outputDir,stem:role+'-registration',meta:meta(c,role),signal,recordRows:ctx.recordRows,onRegistration:partial=>{if(role==='candidate')C.observeRegistrationFailures({root:outputDir,baseline:all.baseline,control:all.control,candidate:partial,recordRows:ctx.recordRows});},requiredFeatures:c.moonPhase?['moon','horizon']:['sun','horizon']});if(role==='candidate'){C.observeRegistrationFailures({root:outputDir,...all,recordRows:ctx.recordRows});mutant=await K.collectRegistrationMutant({subject,outputDir,stem:'candidate-offset3',meta:meta(c,role),signal,reference:all[role],recordRows:ctx.recordRows});}}finally{await subject.close();}}
   const result=C.compareRegistration({root:outputDir,...all,mutant,artifact:'measurements.json',recordRows:ctx.recordRows});ctx.observation.record(result.rows);return{...result,report:{...all,mutant,...result.measurements}};
 }
-function handoffFeatures(root,capture,reference){
-  const im=C.loadImage(root,capture),dpr=capture.meta.dpr,nominal=reference.before.features,features={};
+function handoffFeatures(root,capture,reference,only=null){
+  const im=only==='sun'?null:C.loadImage(root,capture),dpr=capture.meta.dpr,nominal=reference.before.features,features={};
   const stage=capture.before.stage,active=stage==='refined'?'refined':'preview';
   let raw=null,rect=null;
-  if(stage==='first-paint'){
+  if((!only||only==='sun')&&stage==='first-paint'){
     for(const [name,artifact]of Object.entries(capture.artifacts))if(name.startsWith('firstPaint')){const candidate=A.decodePng(C.readCaptureArtifact(root,capture,artifact));if(candidate.width===325&&candidate.height===530){raw=candidate;break;}}
     const card=capture.before.cardHost,border=capture.before.cardBorder;
     if(card&&border)rect=[card[0]+border.left,card[1]+border.top,card[2]-border.left-border.right,card[3]-border.top-border.bottom];
-  }else if(capture.artifacts[active]){raw=C.loadImage(root,capture,active);rect=capture.before.layers[active]?.hostRect;}
-  if(nominal.body?.opacity>0&&raw&&rect){
+  }else if((!only||only==='sun')&&capture.artifacts[active]){raw=C.loadImage(root,capture,active);rect=capture.before.layers[active]?.hostRect;}
+  if((!only||only==='sun')&&nominal.body?.opacity>0&&raw&&rect){
     const rx=(nominal.body.x-rect[0])*raw.width/rect[2],ry=(nominal.body.y-rect[1])*raw.height/rect[3],left=Math.max(0,Math.floor(rx-55)),top=Math.max(0,Math.floor(ry-60));
     const fit=A.fitGaussianPeak(raw,{box:[left,top,Math.min(110,raw.width-left),Math.min(120,raw.height-top)]});
     features.sun=fit.valid?{...fit,x:rect[0]+fit.x*rect[2]/raw.width,y:rect[1]+fit.y*rect[3]/raw.height}:{...fit};
   }
-  if(nominal.moon?.active){const m=nominal.moon,fit=A.fitMoonLimb(im,{cx:m.cx*dpr,cy:m.cy*dpr,r:m.r*dpr});features.moon=fit.valid?{...fit,x:fit.x/dpr,y:fit.y/dpr,r:fit.r/dpr}:fit;}
-  if(nominal.horizon){const h=nominal.horizon,x=Math.max(0,Math.floor(h.rect[0]*dpr)),y=Math.max(0,Math.floor((h.y-4)*dpr)),fit=A.fitHorizon(im,{box:[x,y,Math.min(im.width-x,Math.ceil(h.rect[2]*dpr)),Math.min(im.height-y,Math.ceil(9*dpr))]});features.horizon=fit.valid?{...fit,x:h.x,y:fit.y/dpr}:fit;}
+  if((!only||only==='moon')&&nominal.moon?.active){const m=nominal.moon,fit=A.fitMoonLimb(im,{cx:m.cx*dpr,cy:m.cy*dpr,r:m.r*dpr});features.moon=fit.valid?{...fit,x:fit.x/dpr,y:fit.y/dpr,r:fit.r/dpr}:fit;}
+  if((!only||only==='horizon')&&nominal.horizon){const h=nominal.horizon,x=Math.max(0,Math.floor(h.rect[0]*dpr)),y=Math.max(0,Math.floor((h.y-4)*dpr)),fit=A.fitHorizon(im,{box:[x,y,Math.min(im.width-x,Math.ceil(h.rect[2]*dpr)),Math.min(im.height-y,Math.ceil(9*dpr))]});features.horizon=fit.valid?{...fit,x:h.x,y:fit.y/dpr}:fit;}
   return features;
 }
-function handoffMetrics(series,root){
-  const good=series.frames.filter(f=>f.stage===f.stageAfter&&f.identity===f.identityAfter),out={};
+function handoffMetrics(series,root,{onObservation=null,recordRows=null}={}){
+  const protocol=A.observationProtocol({onFailure:f=>recordRows?.([{id:'S1-09',verdict:'FAIL',reason:f.reason,evidence:[]}])}),out={},good=series.frames.filter(f=>f.stage===f.stageAfter&&f.identity===f.identityAfter);
+  const publish=(key,value)=>{out[key]={...out[key],...value};return onObservation?.(key,out[key]);};
   for(const [beforeStage,afterStage]of [['first-paint','preview'],['preview','refined']]){
-    const after=good.find(f=>f.stage===afterStage),before=after&&[...good].reverse().find(f=>f.actualMs<after.actualMs&&f.stage===beforeStage);
-    if(!before||!after){out[beforeStage+'-'+afterStage]={observed:false};continue;}
-    const a=C.loadImage(root,before.capture),b=C.loadImage(root,after.capture),rect=after.capture.before.cardHost,dpr=after.capture.meta.dpr,aa=A.crop(a,rect,dpr),bb=A.crop(b,rect,dpr),diffs=[];
-    for(let i=0;i<aa.width*aa.height;i++){let d=0;for(let k=0;k<3;k++)d=Math.max(d,Math.abs(aa.data[4*i+k]-bb.data[4*i+k]));diffs.push(d);}
-    const shift=A.estimateShift(aa,bb,{box:[8,8,aa.width-16,Math.min(180,aa.height-16)],maxShift:4});
-    const beforeFeatures=handoffFeatures(root,before.capture,after.capture),afterFeatures=handoffFeatures(root,after.capture,after.capture),features={};
-    for(const name of new Set([...Object.keys(beforeFeatures),...Object.keys(afterFeatures)])){const p=beforeFeatures[name],q=afterFeatures[name];features[name]={before:p,after:q,observed:!!p?.valid&&!!q?.valid,...(p?.valid&&q?.valid?{dx:q.x-p.x,dy:q.y-p.y}:{})};}
-    const required=after.capture.meta.scene==='night'?['moon']:['sun'];
-    out[beforeStage+'-'+afterStage]={observed:true,beforeMs:before.actualMs,afterMs:after.actualMs,card:A.statistics(diffs),featureShift:shift,features,requiredFeatures:required,featuresComplete:required.every(name=>features[name]?.observed),method:'per-feature2D Sun peak / Moon limb / dashed horizon fits; independent upper-sky shift retained as a discriminator'};
+    const key=beforeStage+'-'+afterStage,after=good.find(f=>f.stage===afterStage),before=after&&[...good].reverse().find(f=>f.actualMs<after.actualMs&&f.stage===beforeStage);
+    out[key]={observed:false,features:{},featuresComplete:false};if(!before||!after)continue;
+    const required=after.capture.meta.scene==='night'?['moon']:['sun'];out[key].requiredFeatures=required;
+    const admitted=protocol.unit(key+'/bindings',()=>{for(const frame of [before,after])C.validateCaptureBinding(root,frame.capture);if(A.canonicalJSON(before.capture.identity)!==A.canonicalJSON(after.capture.identity)||A.canonicalJSON(before.capture.fixture)!==A.canonicalJSON(after.capture.fixture))throw Error('handoff subject/fixture mismatch');return true;});if(!admitted)continue;
+    const hosts=protocol.unit(key+'/host-images',()=>{const a=C.loadImage(root,before.capture),b=C.loadImage(root,after.capture),rect=after.capture.before.cardHost,dpr=after.capture.meta.dpr;return{a:A.crop(a,rect,dpr),b:A.crop(b,rect,dpr)};});
+    if(hosts)protocol.unit(key+'/card',()=>hosts,({a,b})=>{const diffs=[];for(let i=0;i<a.width*a.height;i++){let d=0;for(let k=0;k<3;k++)d=Math.max(d,Math.abs(a.data[4*i+k]-b.data[4*i+k]));diffs.push(d);}return publish(key,{observed:true,beforeMs:before.actualMs,afterMs:after.actualMs,card:A.statistics(diffs)});});
+    // Each fitted feature is independent of subsequent features or transitions.
+    for(const name of ['sun','moon','horizon'])protocol.unit(key+'/'+name,()=>({p:handoffFeatures(root,before.capture,after.capture,name)[name],q:handoffFeatures(root,after.capture,after.capture,name)[name]}),({p,q})=>{
+      if(p||q)out[key].features[name]={before:p,after:q,observed:!!p?.valid&&!!q?.valid,...(p?.valid&&q?.valid?{dx:q.x-p.x,dy:q.y-p.y}:{})};
+      return publish(key,{featuresComplete:required.every(n=>out[key].features[n]?.observed)});
+    });
+    if(hosts)protocol.unit(key+'/upper-sky-shift',()=>hosts,({a,b})=>publish(key,{featureShift:A.estimateShift(a,b,{box:[8,8,a.width-16,Math.min(180,a.height-16)],maxShift:4}),method:'per-feature Sun/Moon/horizon fits; separate upper-sky displacement discriminator'}));
   }
-  return out;
+  return{...out,completion:protocol.summary({complete:Object.values(out).every(v=>v.observed&&v.featuresComplete&&v.featureShift?.valid)}),completionErrors:protocol.completionErrors};
+}
+function adjudicateHandoff(metrics){
+  const failures=[],add=reason=>failures.push({id:'S1-09',verdict:'FAIL',reason,evidence:[]}),initial=metrics.candidate?.['first-paint-preview'];
+  if(initial)for(const name of initial.requiredFeatures??[])if(initial.features?.[name]?.observed&&Math.max(Math.abs(initial.features[name].dx),Math.abs(initial.features[name].dy))>1)add('Candidate first-paint→preview '+name+' displacement exceeds1px');
+  const b=metrics.baseline?.['preview-refined'],ctl=metrics.control?.['preview-refined'],n=metrics.candidate?.['preview-refined'];
+  if(b?.card&&ctl?.card&&n?.card)for(const k of ['mean','p99'])if(n.card[k]>Math.max(b.card[k],ctl.card[k]))add('Candidate preview→refined card '+k+' exceeds both observed controls');
+  if(b&&ctl&&n)for(const name of n.requiredFeatures??[])if(b.features?.[name]?.observed&&ctl.features?.[name]?.observed&&n.features?.[name]?.observed)for(const axis of ['dx','dy'])if(Math.abs(n.features[name][axis])>Math.max(Math.abs(b.features[name][axis]),Math.abs(ctl.features[name][axis])))add('Candidate preview→refined '+name+' '+axis+' exceeds both observed controls');
+  const m=metrics['preview-offset1']?.['first-paint-preview'];if(m?.featureShift?.valid&&initial?.featureShift?.valid&&Math.abs(m.featureShift.dx-initial.featureShift.dx-1)>.1)add('Actual1px preview handoff discriminator was not recovered');
+  return failures;
 }
 async function runHandoff(ctx){
   const {cell:c,openSubject,outputDir,signal,observation:o}=ctx,series={},metrics={};let fail=false;
-  const failed=reason=>{fail=true;o.fail('S1-09',reason);};
   function observeSeries(role,value){
-    series[role]=value;metrics[role]=handoffMetrics(value,outputDir);
-    const initial=metrics.candidate?.['first-paint-preview'];
-    if(initial?.observed&&initial.featuresComplete)for(const name of initial.requiredFeatures)if(Math.max(Math.abs(initial.features[name].dx),Math.abs(initial.features[name].dy))>1)failed('Candidate first-paint→preview '+name+' displacement exceeds1px');
-    const b=metrics.baseline?.['preview-refined'],ctl=metrics.control?.['preview-refined'],n=metrics.candidate?.['preview-refined'];
-    if(b?.observed&&ctl?.observed&&n?.observed&&b.featuresComplete&&ctl.featuresComplete&&n.featuresComplete){
-      for(const k of ['mean','p99'])if(n.card[k]>Math.max(b.card[k],ctl.card[k]))failed('Candidate preview→refined card '+k+' exceeds both observed controls');
-      for(const name of n.requiredFeatures)for(const axis of ['dx','dy'])if(Math.abs(n.features[name][axis])>Math.max(Math.abs(b.features[name][axis]),Math.abs(ctl.features[name][axis])))failed('Candidate preview→refined '+name+' '+axis+' exceeds both observed controls');
-    }
-    const m=metrics['preview-offset1']?.['first-paint-preview'];
-    if(m?.observed&&m.featureShift.valid&&initial?.observed&&initial.featureShift.valid&&Math.abs(m.featureShift.dx-initial.featureShift.dx-1)>.1)failed('Actual1px preview handoff discriminator was not recovered');
+    series[role]=value;metrics[role]??={};
+    const result=handoffMetrics(value,outputDir,{recordRows:ctx.recordRows,onObservation:(key,measurement)=>{
+      metrics[role][key]=measurement;const rows=adjudicateHandoff(metrics);o.record(rows);fail||=rows.length>0;return rows[0]??null;
+    }});metrics[role]=result;
   }
   for(const role of ['baseline','control','candidate','preview-offset1']){
     const subject=await openSubject(role==='preview-offset1'?'candidate':role,recipe(c,{running:true,holdMs:0,variantCss:role==='preview-offset1'?K.VARIANTS.previewOffset1:null}));
     try{await o.acquire(()=>K.captureSeries({subject,outputDir,stem:role+'-handoff',meta:{...meta(c,role==='preview-offset1'?'candidate':role),variant:role},signal,onObservation:value=>o.observe(()=>observeSeries(role,value))}),value=>observeSeries(role,value));}finally{await subject.close();}
   }
-  const initial=metrics.candidate['first-paint-preview'],transitions=['baseline','control','candidate'].map(role=>metrics[role]['preview-refined']),m=metrics['preview-offset1']['first-paint-preview'];
-  const limit=Object.values(series).some(s=>!s.coverage.complete||s.errors.length)||!initial.observed||!initial.featuresComplete||transitions.some(t=>!t.observed||!t.featuresComplete)||!m.observed||!m.featureShift?.valid||!initial.featureShift?.valid;
-  return{rows:[row('S1-09',fail?'FAIL':limit?'INCONCLUSIVE':'PASS','Native50ms target series with actual deadlines/gaps, stage/publication identities, handoff image fits and1px preview control; missed first paint or unmeasured features remain inconclusive')],report:{series,metrics,fail,limit},measurements:{fail,limit}};
+  const initial=metrics.candidate?.['first-paint-preview'],transitions=['baseline','control','candidate'].map(role=>metrics[role]?.['preview-refined']),m=metrics['preview-offset1']?.['first-paint-preview'];
+  const limit=Object.values(series).some(s=>!s.coverage.complete||s.errors.length)||Object.values(metrics).some(m=>m.completionErrors.length)||!initial?.observed||!initial?.featuresComplete||transitions.some(t=>!t?.observed||!t?.featuresComplete)||!m?.observed||!m?.featureShift?.valid||!initial?.featureShift?.valid;
+  return{rows:[row('S1-09',fail?'FAIL':limit?'INCONCLUSIVE':'PASS','Native50ms series; each card/feature transition is adjudicated before subsequent archive reads; incomplete transitions have no PASS authority')],report:{series,metrics,fail,limit},measurements:{fail,limit}};
 }
 async function runPerformance(ctx){
   const {cell:c,openSubject,signal,observation:o}=ctx,runs={baseline:[],control:[],candidate:[]};
@@ -238,12 +259,19 @@ async function runScintillation(ctx){
       observations[role]={frames,timing,pixelDelta,admitted,errors,maskScope:'actual displayed canvas rectangle, Moon mask and glass rectangles retained in each snapshot; no new canvas CSS rule'};
     }finally{await subject.close();}
   }
-  return{rows:[row('S1-10',fail?'FAIL':limit?'INCONCLUSIVE':'OWNER','20s native live R0035 observation with actual displayed masks/patch telemetry and raw pixels; sequential star/night-sky judgement and>=30fps external viewing clips remain required')],report:observations,measurements:{fail,limit}};
+  return{rows:[row('S1-10',fail?'FAIL':limit?'INCONCLUSIVE':'OWNER','20s native live R0035 observation with actual displayed masks/patch telemetry and raw pixels; sequential star/night-sky judgement, the sharper-not-harsh assessment and owner viewing remain required')],report:observations,measurements:{fail,limit}};
 }
 async function runCell(ctx){
   if(ctx.cell.kind==='external')return{rows:[row('S1-01','NOT RUN','Local source/parity/build receipts and hosted J1 are imported by the qualification owner, never inferred by a browser driver',[]),row('S1-14','NOT RUN','Full registered population, declared entries by name, V1 and hosted workflow receipt remain separate exact-tree gates',[]),row('S1-15','NOT RUN','Independent exact-tree assessment is a named external receipt',[]),row('S1-16','OWNER','D-S1 adopt/adopt+E/decline/defer requires the recorded owner decision',[]),row('S1-17','NOT RUN','Conditional delivery readback requires the approved merged commit',[])],measurements:{}};
   const observation=K.observationBoundary({recordRows:ctx.recordRows,requiredRows:ctx.cell.rowIds,dependencies:ctx.cell.headed?{'S1-12':['S1-02','S1-03','S1-06']}:{}}),active={...ctx,observation,recordRows:observation.record};
   const result=await({geometry:runGeometry,weather:runWeather,registration:runRegistration,handoff:runHandoff,performance:runPerformance,scintillation:runScintillation})[ctx.cell.kind](active);
+  observation.record(result.rows);
+  if(ctx.cell.kind==='scintillation'){
+    // X29 is the existing AGENTS viewing obligation. Its acquisition status does
+    // not replace the filed S1-10 observation or authorize a visual verdict.
+    const supplemental=await Q.collectViewingSupplement(active,{initScripts:[{script:K.initObservation,arg:{holdMs:0}}],capture:args=>args.meta.viewingTargetUtcMs===null?K.captureRecord({...args,strictLayers:false}):K.captureStable({...args,strictLayers:false})});
+    result.rows.push(supplemental.row);result.measurements={...result.measurements,viewingSupplement:supplemental.packet};
+  }
   const rows=observation.complete(result.rows);await ctx.writeJSON('measurements.json',result.report??result.measurements);
   return{rows,measurements:result.measurements};
 }

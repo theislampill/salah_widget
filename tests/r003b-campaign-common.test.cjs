@@ -598,3 +598,240 @@ test('combined registration mutant receives the live failure checkpoint before l
  await assert.rejects(compiled.exports.runCell({cell:{id:'combined',engine:'chromium',instant:0,rowIds:['S1-07'],scene},outputDir:'/synthetic-only',recordRows,writeJSON:async()=>{},openSubject:async role=>({frame:{evaluate:async()=>{}},close:async()=>{if(role==='candidate')events.push('cleanup');}})}),/seeded mutant archive write failure/);
  assert.equal(observed.length,1);assert.equal(observed[0].verdict,'FAIL');assert.deepEqual(events,['checkpoint','persistence failure','cleanup']);
 });
+
+test('viewing supplement lists every real-time mode, A2 role and exact simulated target',()=>{
+ const plan=required('makeViewingPlan')();assert.equal(plan.rowId,'X29');assert.equal(plan.timeoutMs,1800000);assert.deepEqual(plan.watchSlotsMs,[0,10000,20000]);assert.deepEqual(plan.deltaOffsetsMs,[0,300000,900000,3600000,86400000]);assert.equal(plan.inventory.length,36);
+ for(const mode of ['normal','reduced','motionfull'])for(const scene of ['day','fajr','night'])for(const role of ['baseline','control','candidate']){
+  const item=plan.inventory.find(x=>x.kind==='watch'&&x.mode===mode&&x.scene===scene&&x.role===role);assert.ok(item);const opts=required('viewingOverrides')(item);
+  assert.equal(opts.clockMode,'running');assert.equal(opts.reducedMotion,mode==='normal'?'no-preference':'reduce');const hash=new URLSearchParams(opts.hash.slice(1));assert.equal(hash.get('motion'),mode==='motionfull'?'full':null);for(const key of ['simTime','timeScale','simWx','simMoon'])assert.equal(hash.has(key),false,key);
+ }
+ for(const item of plan.inventory.filter(x=>x.kind==='delta')){const opts=api.viewingOverrides(item);assert.equal(opts.clockMode,'fixed');assert.equal(opts.weather.hourly.time.length,72);assert.equal(opts.weather.hourly.cloud_cover_low.length,72);assert.equal(opts.weather.hourly.precipitation[26],5);assert.deepEqual(item.targets,plan.deltaOffsetsMs.map(x=>plan.deltaT0+x));}
+ assert.equal(plan.digest,api.sha256(api.stable(Object.fromEntries(Object.entries(plan).filter(([key])=>key!=='digest')))));
+});
+
+test('viewing publication requires a real write of the same accepted object at frozen UTC',async()=>{
+ const observe=required('observeViewingPublications'),queue=[],frameA={utcMs:1},frameB={utcMs:1};let frame=frameA,state={presentationDraws:0};const calls=[];
+ const context={putImageData(...args){calls.push(args);},clearRect(){}};const original=context.putImageData,ids=new WeakMap([[frameA,1],[frameB,2]]);
+ const observation=observe({context,getFrame:()=>frame,getState:()=>state,identify:x=>ids.get(x),now:()=>12,enqueue:fn=>queue.push(fn)});
+ assert.equal(observation.read(frameA).verdict,'NOT RUN');context.putImageData('actual-pixels',0,0);state.presentationDraws++;assert.equal(observation.read(frameA).verdict,'NOT RUN');queue.shift()();assert.equal(observation.read(frameA).verdict,'PASS');assert.equal(observation.read(frameA).frameId,1);
+ frame=frameB;assert.equal(observation.read(frameB).verdict,'NOT RUN','same UTC and a new accepted object do not prove publication');
+ context.putImageData('pending-old-write',0,0);frame=frameA;state.presentationDraws++;queue.shift()();assert.equal(observation.read(frameA).verdict,'NOT RUN','delayed write cannot borrow a later object');
+ context.putImageData('confirmed-pixels',0,0);state.presentationDraws++;queue.shift()();assert.equal(observation.read(frameA).verdict,'PASS');context.clearRect(0,0,1,1);assert.equal(observation.read(frameA).verdict,'NOT RUN');assert.equal(observation.dispose().restored,true);assert.equal(context.putImageData,original);assert.equal(calls.length,3);
+});
+
+test('viewing pixel deltas require raw dimensions and distinguish zero from a known changed pixel',()=>{
+ const delta=required('viewingPixelDelta'),base={width:2,height:2,data:Buffer.alloc(16,255)},changed={...base,data:Buffer.from(base.data)};changed.data[4]=128;
+ const zero=delta(base,base),positive=delta(base,changed);assert.equal(zero.changedPixels,0);assert.equal(positive.changedPixels,1);assert.equal(positive.maxCodeDelta,127);assert.equal(positive.image.data[4],127);assert.throws(()=>delta(base,{...base,width:1}),/dimensions/);
+});
+
+test('viewing target admission rejects metadata-only, stale, uncalibrated and changed publications',()=>{
+ const admit=required('admitViewingPublication'),record={nativeNow:5,nativeUtcMs:100,acceptedUtcMs:100,displayedUtcMs:100,frameId:2,visible:true,acceptedInputIdentity:'synthetic-native-input',currentInputIdentity:'synthetic-native-input',publication:{verdict:'PASS',frameId:2,writeSequence:3,presentationDraws:4,at:4},calibration:{schema:'r003b-viewing-calibration/1',actualDetachedCanvas:true,knownRGBA:[17,101,233,255],checks:{beforeWriteRefused:true,pixelsMatch:true,sameTimeNewFrameRefused:true,delayedWrongFrameRefused:true,clearRefused:true,restored:true}}};
+ assert.equal(admit(record,100).ready,true);
+ for(const modified of [{...record,publication:null},{...record,displayedUtcMs:99},{...record,acceptedUtcMs:99},{...record,frameId:3},{...record,visible:false}])assert.equal(admit(modified,100).ready,false);
+ assert.throws(()=>admit({...record,calibration:{...record.calibration,checks:{...record.calibration.checks,pixelsMatch:false}}},100),/calibration/);
+ assert.equal(admit({...record,nativeUtcMs:101},null).ready,true,'a running native clock may be ahead of its still-current displayed job');
+ assert.equal(admit({...record,nativeUtcMs:101},100).ready,false,'fixed target capture requires the exact native clock too');
+});
+
+async function syntheticViewing(t,{fault=null,scope='shared-watch-delta'}={}){
+ const outputDir=await scratch(t),plan=required('makeViewingPlan')({scope}),png=require('../tools/qa/r003b_s1_analysis.cjs'),events=[],observed=[],opened=[],seeks=[];
+ const identity=letter=>({commit:letter.repeat(40),tree:letter.repeat(40),runtimeDigest:letter.repeat(64)}),subjects={baseline:identity('a'),control:identity('a'),candidate:identity('b')};
+ const calibration={schema:'r003b-viewing-calibration/1',actualDetachedCanvas:true,knownRGBA:[17,101,233,255],checks:Object.fromEntries(['beforeWriteRefused','pixelsMatch','sameTimeNewFrameRefused','delayedWrongFrameRefused','clearRefused','restored'].map(x=>[x,true]))};
+ const save=(name,bytes)=>{fs.writeFileSync(path.join(outputDir,name),bytes);return {path:name,bytes:bytes.length,sha256:api.sha256(bytes)};};
+ const native=s=>({lat:28.5383,lon:-81.3792,tz:'America/New_York',units:'c',reducedMotion:s.fixture.reducedMotion==='reduce'&&!s.fixture.hash.includes('motion=full'),timeScale:s.fixture.hash.includes('timeScale=0')?0:s.fixture.clockMode==='running'||s.target===Date.parse(s.fixture.instant)?1:0});
+ const state=s=>({nativeNow:s.now,timeBefore:s.now,timeAfter:s.now,dateNow:Date.parse(s.fixture.instant)+(s.fixture.clockMode==='running'?s.now:0),nativeUtcMs:s.target,native:native(s),acceptedUtcMs:s.target,displayedUtcMs:s.target,frameId:s.frameId,acceptedInputIdentity:'synthetic-native-input',currentInputIdentity:'synthetic-native-input',publication:{verdict:'PASS',frameId:s.frameId,writeSequence:s.frameId,presentationDraws:s.frameId,at:s.now},visible:true,fixture:s.fixture,clockMode:s.fixture.clockMode,url:'/index.html'+s.fixture.hash,reducedMotion:s.fixture.reducedMotion==='reduce',motionfull:new URLSearchParams(s.fixture.hash.slice(1)).get('motion')==='full',calibration,cache:{prayerLoaded:true,currentEligible:true,forecastTrackLoaded:true,prayerStale:false,prayerDate:new Date(s.target-5*3600000).toISOString().slice(0,10).split('-').reverse().join('-')}});
+ const context={cell:{...cells[0],rowIds:['S1-10','X29'],viewingSupplement:plan,timeoutMs:1800000},options:{headed:true},subjects,outputDir,signal:new AbortController().signal,recordRows:rows=>{events.push('checkpoint');observed.push(...rows);},writeJSON:async(name,value)=>{if(fault==='write'&&name==='viewing-supplement.json')throw Error('seeded final write failure');fs.writeFileSync(path.join(outputDir,name),JSON.stringify(value));},openSubject:async(role,opts)=>{
+  const {initScripts,...supplied}=opts,fixture={schema:'r003b-subject-fixture/1',...supplied,instant:new Date(supplied.instant).toISOString(),host:{iframeWidth:325,iframeHeight:530,cardInset:0,...supplied.host},entry:'index.html',search:'',dpr:1,prayerDigest:'c'.repeat(64)};fixture.digest=api.sha256(api.stable(fixture));
+  const subject={role,identity:subjects[role],fixture,item:plan.inventory[opened.length],engineVersion:'synthetic-engine',browser:{version:()=> 'synthetic-engine'},now:0,target:Date.parse(fixture.instant),frameId:1,network:{externalAllowed:0},close:async()=>{events.push('close');if(fault==='calibration-cleanup')throw Error('seeded cleanup error');}};
+  opened.push({role,opts,subject});return subject;
+ }};
+ const adapters={
+  read:async s=>{const value=state(s);if(fault==='calibration-cleanup')value.calibration={...calibration,checks:{...calibration.checks,pixelsMatch:false}};if(fault==='actual-mode')value.reducedMotion=!value.reducedMotion;return value;},
+  waitReady:async s=>state(s),waitElapsed:async(s,start,offset)=>{s.now=start+offset;events.push('wait:'+offset);},
+  waitStill:async s=>{events.push('still-ready:'+s.item.scene);},stimulus:async s=>syntheticStillReadback(s),
+  seek:async(s,target)=>{seeks.push(target);s.target=fault==='stale-target'?target-1:target;s.frameId++;return {at:s.now,result:{utcMs:target,rate:0}};},
+  timeline:async s=>({nativeClock:true,frames:Array.from({length:1201},(_,i)=>({now:i*1000/60,stage:'refined'}))}),
+  capture:async args=>{
+   const {subject:s,stem,meta}=args,before={fixture:s.fixture,effective:{url:'/index.html'+s.fixture.hash,native:native(s)},nativeNow:s.now,clock:s.target,renderedClock:s.target,stage:'refined',publication:'synthetic-'+s.frameId,hashes:{refined:'synthetic'},layers:{refined:{backing:[2,2]},cloud:{backing:[2,2]}}};
+   const pending={},artifacts={};for(const kind of ['host','refined','cloud',...(s.item?.lunar?['moon']:[])]){const image={width:2,height:2,data:Buffer.alloc(16,255)};image.data[0]=Math.max(0,255-Math.floor(s.now/10000));const bytes=png.encodePng(image),name=stem+'-'+kind+'.png';pending[name]=bytes;artifacts[kind]={path:name,bytes:bytes.length,sha256:api.sha256(bytes)};}
+   const record={schema:'r003b-s1-capture/1',identity:s.identity,fixture:s.fixture,meta:{...meta,version:'synthetic-engine',dpr:1,stage:'refined'},before,after:before,artifacts,synchronized:true,clockStable:true};
+   const manifest=Buffer.from(api.stable(record)+'\n');record.binding={path:stem+'.json',bytes:manifest.length,sha256:api.sha256(manifest)};pending[record.binding.path]=manifest;Object.defineProperty(record,'_acquired',{value:pending,configurable:true});
+   if(fault==='wrong-raw-hash')artifacts.refined.sha256='0'.repeat(64);
+   if(fault!=='missing-callback')args.onCapture(record);
+   events.push('archive');for(const [name,bytes]of Object.entries(pending))save(name,bytes);delete record._acquired;
+   if(fault==='missing-raw')fs.unlinkSync(path.join(outputDir,artifacts.refined.path));return record;
+  }
+ };
+ return {context,adapters,events,observed,opened,seeks,outputDir};
+}
+
+function syntheticStillReadback(subject){
+ const {item,fixture}=subject,target=Date.parse(item.instant),civil=new Date(target-5*3600000),geometry={epochMinute:Math.floor(target/60000),minute:civil.getUTCHours()*60+civil.getUTCMinutes(),context:'28.5383|-81.3792|America/New_York'},node={exists:true,display:'block',visibility:'visible',opacity:1,effectiveOpacity:1,rect:[0,0,20,20],intersection:400,visible:true};
+ return {schema:'r003b-viewing-stimulus/1',fixtureDigest:fixture.digest,url:'/index.html'+fixture.hash,nativeNow:subject.now,frameId:subject.frameId,acceptedUtcMs:target,physical:{utcMs:target,sun:{altDeg:item.lunar?-13.42:item.solar==='day'?13.78:1,azDeg:item.solar==='setting'?250:110},moon:{altDeg:11.33,illuminatedFraction:.996}},solarElevationDeg:item.lunar?-13.4:item.solar==='day'?13.8:1,weather:{...fixture.weather,temp:fixture.weather.temperature,dew:fixture.weather.dewPoint,vis:fixture.weather.visibility},overrides:['timeScale',...(item.debugOptic?['debugOptic']:[])],permissions:Object.fromEntries(['--ray','--anticrep','--sundogs','--sunpillar','--mhalo','--mparhelia','--mcorona'].map(key=>[key,.5])),nodes:{...Object.fromEntries(['body','sundogs','pillar','godray','lunarHalo','paraselene','corona'].map(key=>[key,{...node}])),anticrep:{...node,display:'none',visible:false}},moon:{surface:{status:'v5-terrain',identity:'synthetic-current-Moon'},observation:{current:true,wouldPresent:true},physicalMoonVisible:true,calendarMoonVisible:true,lunarLight:{eligible:true,illumination:1,cloudLight:1,halo:.5,paraselenae:.5,corona:.5},lastConsumed:{status:'completed',fresh:true,observation:{fresh:true,expected:geometry,produced:{...geometry}}}}};
+}
+
+test('viewing acquisition completes the exact raw packet without converting acquisition into visual PASS',async t=>{
+ const x=await syntheticViewing(t),result=await required('collectViewingSupplement')(x.context,x.adapters);
+ assert.equal(result.row.id,'X29');assert.equal(result.row.verdict,'OWNER',result.row.reason);assert.equal(result.packet.acquisitionStatus,'COMPLETE');assert.equal(result.packet.visualVerdicts.physical,'OWNER');assert.equal(result.packet.entries.length,36);assert.equal(x.opened.length,36);assert.equal(x.seeks.length,36);
+ assert.ok(x.seeks.every(target=>target>api.makeViewingPlan().deltaT0),'T0 is an observed initial load, never a redundant seek');assert.ok(result.packet.entries.filter(e=>e.kind==='delta').every(e=>e.clockEvents[0].kind==='initial-painted-load'&&e.clockEvents.slice(1).every(event=>event.kind==='public-clock-seek')));
+ assert.ok(result.packet.entries.every(entry=>entry.acquisitionStatus==='COMPLETE'&&entry.observations.length===(entry.kind==='watch'?3:5)));assert.equal(x.opened.filter(x=>x.role==='control').length,12);
+ assert.ok(result.packet.entries.every(entry=>entry.deltas.length===(entry.kind==='watch'?2:4)));assert.ok(result.packet.entries.flatMap(e=>e.deltas).every(d=>Object.keys(d.regions).join(',')==='host,refined,cloud'));
+ assert.equal(result.packet.entries.find(e=>e.kind==='watch').observations[2].actualElapsedMs,20000);assert.ok(fs.existsSync(path.join(x.outputDir,'viewing-supplement.json')));assert.ok(!x.observed.some(r=>r.id==='S1-10'));
+});
+
+test('viewing S1 scope lists exactly nine applicable still scenes without expanding the independent S2 scope',()=>{
+ const common=api.makeViewingPlan(),s1=api.makeViewingPlan({scope:'s1-canvas'}),names=['sunrise','sunset','moonlit-clouds','sundogs','pillar','crepuscular','lunar-halo','paraselene','lunar-corona'];
+ assert.equal(common.acquisitionScope,'shared-watch-delta');assert.equal(common.inventory.length,36);assert.equal(common.timeoutMs,1800000);
+ assert.equal(s1.acquisitionScope,'s1-canvas');assert.equal(s1.inventory.length,63);assert.equal(s1.timeoutMs,2700000);assert.equal(s1.inventory.filter(i=>i.kind==='still').length,27);
+ for(const scene of names)for(const role of ['baseline','control','candidate']){const item=s1.inventory.find(i=>i.kind==='still'&&i.scene===scene&&i.role===role);assert.ok(item,scene+' '+role);assert.equal(item.mode,'normal');assert.equal(item.settleMs,6000);const opts=api.viewingOverrides(item),hash=new URLSearchParams(opts.hash.slice(1));assert.equal(opts.clockMode,'fixed');assert.equal(hash.get('timeScale'),'0');for(const key of ['simMoon','simMoonAlt','simMoonH','simWax'])assert.equal(hash.has(key),false);if(['crepuscular','lunar-corona'].includes(scene))assert.notEqual(hash.get('debugOptic'),scene);}
+ assert.throws(()=>api.makeViewingPlan({scope:'invented-scope'}),/scope/);
+ assert.deepEqual(s1.inventory.filter(i=>i.kind!=='still'),common.inventory,'original watch and delta recipes remain identical');
+});
+
+test('viewing still recipes use source-derived real low-Sun and bright low-Moon instants',async()=>{
+ const {physicalSkyState}=await import('../real-sky/core/src/sky-state.mjs'),stills=api.makeViewingPlan({scope:'s1-canvas'}).inventory.filter(i=>i.kind==='still'&&i.role==='baseline');assert.equal(stills.length,9);
+ for(const item of stills){const state=physicalSkyState({utcMs:Date.parse(item.instant),latDeg:28.5383,lonDeg:-81.3792,heightM:30});if(item.lunar){assert.ok(state.sun.altDeg<-12,item.scene);assert.ok(state.moon.altDeg>0&&state.moon.altDeg<14,item.scene);assert.ok(state.moon.illuminatedFraction>.99,item.scene);}if(['sunrise','sunset','sundogs','pillar'].includes(item.scene))assert.ok(state.sun.altDeg>0&&state.sun.altDeg<6,item.scene);}
+});
+
+test('viewing still native adapter reads the actual stimulus through the registered collector',async()=>{
+ const adapters=api.viewingNativeAdapters(),read=required('readViewingStillState');assert.equal(typeof adapters.stimulus,'function');let fn;
+ const answer=await adapters.stimulus({frame:{evaluate:async value=>{fn=value;return{schema:'synthetic-native-adapter-result'};}}});assert.equal(fn,read);assert.equal(answer.schema,'synthetic-native-adapter-result');
+ assert.equal(typeof required('admitViewingStill'),'function');
+});
+
+test('viewing acquisition refuses wrong modes, stale targets, missing raw custody and omitted acquisition callbacks',async t=>{
+ for(const fault of ['actual-mode','stale-target','missing-raw','missing-callback','wrong-raw-hash']){
+  const x=await syntheticViewing(t,{fault}),result=await required('collectViewingSupplement')(x.context,x.adapters);
+  assert.notEqual(result.packet.acquisitionStatus,'COMPLETE',fault);assert.notEqual(result.row.verdict,'OWNER',fault);assert.equal(result.packet.entries.length,36,fault+' retains required inventory');assert.ok(result.packet.entries.some(e=>e.acquisitionStatus==='NOT RUN'),fault+' retains unacquired cells');
+  assert.match(result.row.reason,{'actual-mode':/clock\/media\/override/,'stale-target':/accepted-and-painted/,'missing-raw':/raw artifact is missing/,'missing-callback':/omitted.*observation/,'wrong-raw-hash':/raw artifact hash/}[fault],fault+' must reach its intended rejection');
+ }
+});
+
+test('viewing calibration FAIL reaches the existing row checkpoint before cleanup and remains monotonic',async t=>{
+ const x=await syntheticViewing(t,{fault:'calibration-cleanup'}),result=await required('collectViewingSupplement')(x.context,x.adapters);
+ assert.equal(result.row.verdict,'FAIL');assert.equal(x.observed[0].id,'X29');assert.equal(x.observed[0].verdict,'FAIL');assert.ok(x.events.indexOf('checkpoint')<x.events.indexOf('close'));assert.match(result.row.reason,/calibration/);assert.ok(result.packet.entries[0].errors.some(x=>/cleanup/.test(x.reason)));
+ const normalized=api.normalizeResult(x.context.cell,{rows:[row('S1-10','OWNER'),result.row]});assert.equal(normalized.rows[0].verdict,'OWNER');assert.equal(normalized.verdict,'FAIL');
+ const aggregate=api.aggregateReport({cells:[x.context.cell],requiredRows:['S1-10','X29'],attempts:[{cellId:x.context.cell.id,rows:normalized.rows},{cellId:x.context.cell.id,rows:[row('S1-10','PASS'),row('X29','OWNER')]}]});assert.equal(aggregate.rows.find(x=>x.id==='X29').verdict,'FAIL');
+});
+
+test('viewing missing headed acquisition and interruption retain every unrun entry',async t=>{
+ for(const mode of ['headless','aborted']){const x=await syntheticViewing(t);if(mode==='headless')x.context.options.headed=false;else x.context.signal=AbortSignal.abort();const result=await required('collectViewingSupplement')(x.context,x.adapters);assert.equal(result.row.verdict,'NOT RUN');assert.equal(result.packet.acquisitionStatus,'NOT RUN');assert.equal(result.packet.entries.length,36);assert.equal(x.opened.length,0);}
+});
+
+test('viewing plan exposes exact fixture inputs and its clock proof uses native read brackets',()=>{
+ const plan=required('makeViewingPlan')(),clock=required('validateViewingClock');
+ assert.equal(Object.keys(plan.fixtureRecipes).length,12);
+ for(const item of plan.inventory){const {initScripts,...expected}=api.viewingOverrides(item);assert.deepEqual(plan.fixtureRecipes[item.fixtureKey],expected);}
+ const at=plan.deltaT0,first={dateNow:at,timeBefore:1,timeAfter:1.5},last={dateNow:at+10000,timeBefore:10000,timeAfter:10002};
+ assert.doesNotThrow(()=>clock(first,last,'running',at));
+ assert.throws(()=>clock(first,{...last,dateNow:at+10010},'running',at),/native clock/);
+ assert.doesNotThrow(()=>clock(first,{...last,dateNow:at},'fixed',at));
+ assert.throws(()=>clock(first,{...last,dateNow:at+1},'fixed',at),/fixed Date/);
+ assert.throws(()=>clock(first,{...last,timeBefore:10003},'running',at),/bracket/);
+});
+
+test('viewing native bootstrap calibrates actual write/readback and restores its canvas hooks',async()=>{
+ const vm=require('node:vm');let created=0;
+ class Canvas{constructor(){created++;this.classList={contains:name=>this.refined&&name==='real-sky-canvas'};this.context={pixels:new Uint8ClampedArray(16),createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData(image){this.pixels.set(image.data);},getImageData(){return{data:this.pixels.slice(0,4)};},clearRect(){this.pixels.fill(0);}};}getContext(){return this.context;}}
+ const original=Canvas.prototype.getContext,scope={HTMLCanvasElement:Canvas,document:{createElement:()=>new Canvas()},performance:{now:()=>1},queueMicrotask,Promise,WeakMap};scope.window=scope;
+ const realm=vm.createContext(scope),install=required('installViewingPublication');
+ vm.runInContext('('+install.toString()+')('+JSON.stringify({observerSource:api.observeViewingPublications.toString(),identifierSource:'frame=>1',calibrationSource:api.calibrateViewingCanvas.toString()})+')',realm);
+ await new Promise(resolve=>setImmediate(resolve));assert.equal(created,1);assert.equal(scope.__r003bViewingCalibration.actualDetachedCanvas,true);assert.ok(Object.values(scope.__r003bViewingCalibration.checks).every(Boolean));
+ const frame={utcMs:1},state={presentationDraws:0};scope.realSkyFrame=()=>frame;scope.realSkyState=()=>state;const canvas=new Canvas();canvas.refined=true;const context=canvas.getContext('2d');assert.equal(Canvas.prototype.getContext,original);
+ assert.equal(scope.__r003bViewingPublication.read(frame).verdict,'NOT RUN');context.putImageData(context.createImageData(2,2),0,0);state.presentationDraws++;await new Promise(resolve=>setImmediate(resolve));assert.equal(scope.__r003bViewingPublication.read(frame).verdict,'PASS');assert.equal(scope.__r003bViewingPublication.dispose().restored,true);
+});
+
+test('viewing acquisition refuses mismatched A2 archives and cross-role browser versions',async t=>{
+ for(const fault of ['control-archive','browser-version']){
+  const x=await syntheticViewing(t);if(fault==='control-archive')x.context.subjects.control=x.context.subjects.candidate;
+  else {const open=x.context.openSubject;x.context.openSubject=async(...args)=>{const subject=await open(...args);if(subject.role==='control')subject.engineVersion='different-browser';return subject;};}
+  const result=await api.collectViewingSupplement(x.context,x.adapters);assert.equal(result.row.verdict,'FAIL',fault);assert.match(result.row.reason,fault==='control-archive'?/control.*baseline.*archive/:/browser version/);assert.ok(x.observed.some(row=>row.verdict==='FAIL'));assert.ok(result.packet.entries.some(entry=>entry.acquisitionStatus==='NOT RUN'));
+ }
+});
+
+test('viewing acquisition records actual raw-capture time and refuses unready fixture data',async t=>{
+ const x=await syntheticViewing(t),capture=x.adapters.capture;x.adapters.capture=async args=>{args.subject.now+=125;return capture(args);};const result=await api.collectViewingSupplement(x.context,x.adapters);
+ assert.equal(result.row.verdict,'OWNER',result.row.reason);assert.deepEqual(result.packet.entries[0].cadence.actualSlotsMs,[125,10125,20125]);
+ for(const key of ['prayerLoaded','currentEligible','forecastTrackLoaded']){
+  const y=await syntheticViewing(t),read=y.adapters.read;y.adapters.read=async subject=>{const state=await read(subject);state.cache={...state.cache,[key]:false};return state;};
+  const rejected=await api.collectViewingSupplement(y.context,y.adapters);assert.notEqual(rejected.packet.acquisitionStatus,'COMPLETE');assert.match(rejected.row.reason,/fixture data.*ready/);
+ }
+});
+
+test('viewing changed target requires a fresh painted object; initial correct T0 does not require a no-op seek',()=>{
+ const good={nativeNow:8,nativeUtcMs:100,acceptedUtcMs:100,displayedUtcMs:100,frameId:2,visible:true,acceptedInputIdentity:'synthetic-native-input',currentInputIdentity:'synthetic-native-input',publication:{verdict:'PASS',frameId:2,writeSequence:3,presentationDraws:4,at:7},calibration:{schema:'r003b-viewing-calibration/1',actualDetachedCanvas:true,knownRGBA:[17,101,233,255],checks:{beforeWriteRefused:true,pixelsMatch:true,sameTimeNewFrameRefused:true,delayedWrongFrameRefused:true,clearRefused:true,restored:true}}},admit=api.admitViewingPublication,bound={at:6,writeSequence:2,frameId:1};
+ assert.equal(admit(good,100,bound).ready,true);
+ assert.equal(admit({...good,publication:{...good.publication,at:0}},100).ready,true,'initial correct T0 already has a calibrated actual paint witness');
+ assert.equal(admit({...good,currentInputIdentity:'same-UTC-but-other-inputs'},100).ready,false);
+ for(const modified of [{...good,frameId:1,publication:{...good.publication,frameId:1}},{...good,publication:{...good.publication,writeSequence:2}},{...good,publication:{...good.publication,at:5}}])assert.equal(admit(modified,100,bound).ready,false,'target metadata must not reuse the pre-request publication');
+});
+
+test('viewing acquisition refuses an actual native location different from its declared fixture',async t=>{
+ const x=await syntheticViewing(t),read=x.adapters.read;x.adapters.read=async subject=>({...await read(subject),native:{lat:30,lon:-81.3792,tz:'America/New_York',units:'c',reducedMotion:false}});
+ const result=await api.collectViewingSupplement(x.context,x.adapters);assert.equal(result.row.verdict,'FAIL');assert.match(result.row.reason,/native location\/mode/);assert.ok(x.observed.some(row=>row.verdict==='FAIL'));assert.equal(x.events.includes('archive'),false);
+});
+
+test('viewing archived native identity rejects same-UTC input changes while retaining accepted irrelevant-input rules',async()=>{
+ const {nativeIdentity}=await import('../real-sky/native-contract.mjs'),snapshot={utcMs:100,lat:28.5383,lon:-81.3792,heightM:30,sceneIdentity:'synthetic-fixture',generation:0,camera:{azDeg:180,altDeg:45,fovYDeg:90,rollDeg:0},weather:{src:'model',temp:24,vis:24000,cloud:50},units:'c',timeScale:1,reducedMotion:false,lp:0,allowEstimates:true,tz:'America/New_York'},a=nativeIdentity(snapshot),changed=nativeIdentity({...snapshot,weather:{...snapshot.weather,temp:25}});
+ assert.notEqual(a,changed);assert.equal(a,nativeIdentity({...snapshot,weather:{...snapshot.weather,cloud:100}}),'existing R0034 minimal accepted-input scope is unchanged');
+ const state={nativeNow:1,nativeUtcMs:100,acceptedUtcMs:100,displayedUtcMs:100,frameId:1,visible:true,publication:{verdict:'PASS',frameId:1,writeSequence:1,presentationDraws:1,at:0},acceptedInputIdentity:a,currentInputIdentity:a,calibration:{schema:'r003b-viewing-calibration/1',actualDetachedCanvas:true,knownRGBA:[17,101,233,255],checks:{beforeWriteRefused:true,pixelsMatch:true,sameTimeNewFrameRefused:true,delayedWrongFrameRefused:true,clearRefused:true,restored:true}}};
+ assert.equal(api.admitViewingPublication(state,100).ready,true);assert.equal(api.admitViewingPublication({...state,currentInputIdentity:changed},100).ready,false);
+});
+
+test('viewing interruption preserves acquired raw observations and final-write failure cannot erase an observed FAIL',async t=>{
+ const x=await syntheticViewing(t),controller=new AbortController(),capture=x.adapters.capture;x.context.signal=controller.signal;x.adapters.capture=async args=>{const record=await capture(args);controller.abort();return record;};
+ const partial=await api.collectViewingSupplement(x.context,x.adapters);assert.equal(partial.row.verdict,'NOT RUN');assert.equal(partial.packet.entries[0].observations.length,1);assert.equal(partial.packet.entries.length,36);assert.equal(x.opened.length,1);assert.ok(x.events.includes('close'));
+ const y=await syntheticViewing(t,{fault:'calibration-cleanup'});y.context.writeJSON=async()=>{y.events.push('write-error');throw Error('seeded final archive failure');};
+ await assert.rejects(()=>api.collectViewingSupplement(y.context,y.adapters),/seeded final archive/);assert.equal(y.observed[0].verdict,'FAIL');assert.ok(y.events.indexOf('checkpoint')<y.events.indexOf('close'));assert.ok(y.events.indexOf('checkpoint')<y.events.indexOf('write-error'));
+});
+
+test('viewing named still admission requires the actual permission, pixels context and current real Moon',async t=>{
+ const x=await syntheticViewing(t,{scope:'s1-canvas'}),plan=x.context.cell.viewingSupplement;
+ for(const item of plan.inventory.filter(i=>i.kind==='still'&&i.role==='baseline')){
+  const subject=await x.context.openSubject('baseline',api.viewingOverrides(item));subject.item=item;subject.now=6000;const publication=await x.adapters.read(subject),good=syntheticStillReadback(subject),args={item,subject,publication};
+  assert.equal(api.admitViewingStill(good,args).ready,true,item.scene);assert.equal(api.admitViewingStill(null,args).ready,false);
+  const badWeather=structuredClone(good);badWeather.weather.cloudLow++;assert.equal(api.admitViewingStill(badWeather,args).ready,false);
+  if(item.optic){const zero=structuredClone(good);zero.nodes[item.optic].effectiveOpacity=0;zero.nodes[item.optic].visible=false;assert.equal(api.admitViewingStill(zero,args).ready,false,item.scene+' zero visible contribution');const wrongPermission=structuredClone(good);wrongPermission.permissions[item.permission]=0;assert.equal(api.admitViewingStill(wrongPermission,args).ready,false,item.scene+' missing permission');}
+  if(item.lunar)for(const mutate of [r=>r.moon.lunarLight.eligible=false,r=>r.moon.surface.status='phase-disc',r=>r.moon.observation.current=false,r=>r.moon.lastConsumed.observation.produced.epochMinute--,r=>r.physical.moon.altDeg=-1,r=>r.overrides.push('simMoon')]){const wrong=structuredClone(good);mutate(wrong);assert.equal(api.admitViewingStill(wrong,args).ready,false,item.scene+' rejects stale/ineligible/divergent Moon');}
+  const visible=structuredClone(good);visible.nodes.anticrep={...visible.nodes.anticrep,visible:true,display:'block'};visible.moon=null;assert.throws(()=>api.admitViewingStill(visible,args),error=>error.viewingVerdict==='FAIL'&&/anticrep/.test(error.message));
+ }
+});
+
+test('viewing scoped still collector retains all63 entries, exact raw bindings, A2 deltas and pending judgments',async t=>{
+ const x=await syntheticViewing(t,{scope:'s1-canvas'}),result=await api.collectViewingSupplement(x.context,x.adapters),entries=result.packet.entries.filter(e=>e.kind==='still');
+ assert.equal(result.row.verdict,'OWNER',result.row.reason);assert.equal(result.packet.acquisitionStatus,'COMPLETE');assert.equal(result.packet.entries.length,63);assert.equal(entries.length,27);assert.equal(x.opened.length,63);assert.equal(x.seeks.length,36,'stills are initial fixed loads, not extra public-clock seeks');assert.equal(result.packet.entries.flatMap(e=>e.observations).length,153);
+ for(const entry of entries){assert.equal(entry.observations.length,1);const observation=entry.observations[0];assert.equal(observation.actualElapsedMs,6000);assert.equal(observation.capture.meta.viewingKind,'still');assert.equal(observation.capture.meta.viewingStimulusDigest,api.sha256(api.stable(observation.stimulusBefore)));assert.ok(observation.stimulusAfter);if(entry.lunar)assert.ok(observation.capture.artifacts.moon);if(entry.role!=='baseline')assert.deepEqual(Object.keys(entry.comparison.regions),['host','refined','cloud']);}
+ assert.equal(result.packet.visualVerdicts.physical,'OWNER');assert.equal(result.packet.visualVerdicts.experiential,'OWNER');
+});
+
+test('viewing native still readback executes actual DOM visibility and permission observations',async t=>{
+ const vm=require('node:vm'),x=await syntheticViewing(t,{scope:'s1-canvas'}),item=x.context.cell.viewingSupplement.inventory.find(i=>i.scene==='crepuscular'&&i.role==='baseline'),subject=await x.context.openSubject('baseline',api.viewingOverrides(item));subject.item=item;const seed=syntheticStillReadback(subject),rect={left:0,top:0,width:20,height:20,right:20,bottom:20},cardRect={left:0,top:0,width:325,height:530,right:325,bottom:530},style={display:'block',visibility:'visible',opacity:'1'},card={getBoundingClientRect:()=>cardRect,style:{...style,getPropertyValue:key=>String(seed.permissions[key])},parentElement:null},selectors={'.c':card};
+ for(const name of ['.sunbody','.sundogs','.sunpillar','.godray','.mhalo','.mparhelia','.mcorona','.anticrep'])selectors[name]={getBoundingClientRect:()=>rect,style:{...style,display:name==='.anticrep'?'none':'block'},parentElement:card};
+ const frame={utcMs:subject.target,raster:{physicalState:seed.physical}},realm={document:{querySelector:key=>selectors[key]},getComputedStyle:element=>element.style,performance:{now:()=>6000},location:{pathname:'/index.html',search:'',hash:subject.fixture.hash}};realm.window={qaState:()=>({sunEl:seed.solarElevationDeg,weatherCandidate:{record:seed.weather},cache:{overrides:seed.overrides},moonTruth:seed.moon}),realSkyFrame:()=>frame,__r003bViewingIdentify:()=>1,__r003bFixture:{configuration:subject.fixture}};
+ vm.createContext(realm);const read=()=>vm.runInContext('('+api.readViewingStillState.toString()+')()',realm),observed=read();assert.equal(observed.nodes.godray.visible,true);assert.equal(observed.nodes.anticrep.visible,false);assert.equal(observed.permissions['--ray'],.5);assert.equal(api.admitViewingStill(observed,{item,subject,publication:{frameId:1}}).ready,true);
+ selectors['.godray'].style.opacity='0';const absent=read();assert.equal(absent.nodes.godray.effectiveOpacity,0);assert.equal(api.admitViewingStill(absent,{item,subject,publication:{frameId:1}}).ready,false);
+});
+
+test('viewing native still wait reaches its intended ineligible observation and terminates within its bound',async t=>{
+ const x=await syntheticViewing(t,{scope:'s1-canvas'}),item=x.context.cell.viewingSupplement.inventory.find(i=>i.scene==='crepuscular'&&i.role==='baseline'),subject=await x.context.openSubject('baseline',api.viewingOverrides(item));subject.item=item;const publication=await x.adapters.read(subject),missing=syntheticStillReadback(subject);missing.nodes.godray.visible=false;let reads=0;subject.frame={evaluate:async fn=>{reads++;return fn===api.readViewingState?publication:missing;}};
+ const previous=globalThis.performance,times=[0,1,31000];globalThis.performance={now:()=>times.shift()??31000};t.after(()=>{globalThis.performance=previous;});
+ await assert.rejects(()=>api.viewingNativeAdapters().waitStill(subject,{item}),error=>error.viewingVerdict==='INCONCLUSIVE'&&/visible optic/.test(error.message)&&error.viewingObservation?.stimulus.nodes.godray.visible===false);assert.equal(reads,2,'the inactive optic readback was actually reached before timeout');
+});
+
+test('viewing still missing post-readback cannot complete and hidden-layer FAIL survives cleanup',async t=>{
+ for(const fault of ['missing-after','unbound-raw','visible-anticrep']){
+  const x=await syntheticViewing(t,{scope:'s1-canvas'}),read=x.adapters.stimulus,capture=x.adapters.capture;let reads=0;
+  x.adapters.stimulus=async subject=>{const value=await read(subject);if(subject.item.scene==='sunrise'){reads++;if(fault==='missing-after'&&reads===2)return null;if(fault==='visible-anticrep')value.nodes.anticrep={...value.nodes.anticrep,display:'block',visible:true};}return value;};
+  if(fault==='unbound-raw')x.adapters.capture=async args=>capture(args.meta.viewingKind==='still'?{...args,meta:{...args.meta,viewingStimulusDigest:'0'.repeat(64)}}:args);
+  if(fault==='visible-anticrep'){const open=x.context.openSubject;x.context.openSubject=async(...args)=>{const subject=await open(...args),close=subject.close;subject.close=async()=>{await close();if(subject.item.kind==='still')throw Error('controlled still cleanup failed');};return subject;};}
+  const result=await api.collectViewingSupplement(x.context,x.adapters);assert.notEqual(result.packet.acquisitionStatus,'COMPLETE',fault);assert.equal(result.packet.entries.length,63);assert.ok(result.packet.entries.some(e=>e.kind==='still'&&e.acquisitionStatus==='NOT RUN'));
+  assert.match(result.row.reason,{'missing-after':/readback is missing/,'unbound-raw':/bind.*stimulus/,'visible-anticrep':/anticrep/}[fault]);if(fault!=='missing-after')assert.equal(result.row.verdict,'FAIL');
+  if(fault==='visible-anticrep'){const later=x.events.slice(x.events.indexOf('still-ready:sunrise'));assert.ok(later.indexOf('checkpoint')<later.indexOf('close'));assert.equal(later.includes('archive'),false);const entry=result.packet.entries.find(e=>e.id==='still-sunrise-baseline');assert.ok(entry.errors.some(e=>/cleanup/.test(e.reason)));assert.equal(entry.stimulusReads[0].readback.nodes.anticrep.visible,true,'the acquired failure readback remains reviewable');}
+ }
+});
+
+test('viewing still admission binds consumed Moon civil minute and all declared optical weather inputs',async t=>{
+ const x=await syntheticViewing(t,{scope:'s1-canvas'}),item=x.context.cell.viewingSupplement.inventory.find(i=>i.scene==='lunar-corona'&&i.role==='baseline'),subject=await x.context.openSubject('baseline',api.viewingOverrides(item));subject.item=item;const good=syntheticStillReadback(subject),args={item,subject,publication:await x.adapters.read(subject)};
+ const stale=structuredClone(good);stale.moon.lastConsumed.observation.expected.minute++;stale.moon.lastConsumed.observation.produced.minute++;assert.equal(api.admitViewingStill(stale,args).ready,false,'a matching self-reported pair cannot relabel the target civil minute');
+ for(const key of ['temp','rh','dew','wind','vis']){const wrong=structuredClone(good);wrong.weather[key]=(wrong.weather[key]??0)+1;assert.equal(api.admitViewingStill(wrong,args).ready,false,key+' must match the actually requested physical fixture');}
+});

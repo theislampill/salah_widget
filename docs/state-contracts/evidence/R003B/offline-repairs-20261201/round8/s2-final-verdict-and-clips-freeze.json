@@ -1,0 +1,422 @@
+{
+  "schema": "r003b-s2-final-verdict-and-clips-freeze/1",
+  "createdAtUtc": "2026-12-01T19:00:07.746981+00:00",
+  "headBeforeOwnedRepair": "d0b1718ae0597f001b51d5e4f363e7d3e977f979",
+  "treeBeforeOwnedRepair": "b992f77ba9fa145f882e8d874f0dc5a95d401eaf",
+  "identity": "Frozen worktree overlay, bound by exact per-file SHA256; root will create the final immutable commit.",
+  "files": {
+    "tools/qa/r003b_s2_native.cjs": "4006165ec552aed18643daf4c6ba47b3407971a62a8bb05a2ac35bb6bfdd976f",
+    "tools/qa/r003b_s2_campaign.cjs": "e38078e10025df03cd91c72ed752502cfe2c06a20b102682d826c3602f04f090",
+    "tools/qa/r003b_s2_clip.cjs": "5d56772a3933169a214a9b62defa217c36c51b696b942147645d9aaa74305e74",
+    "tests/r003b-s2-instruments.test.cjs": "020976317fdf85dc2eccdf989505cd33785ef8249e746444942467a1b021dc7f",
+    "docs/state-contracts/R003B-S2.md": "fd200e94ce4e77550fdf271eb482d57f4ddadd88a96d2e4896f07b6c37ced8a9"
+  },
+  "protectedFiles": {
+    "src/native/index.html": {
+      "sha256": "615587cb72d30d5513e4641a9377faeed349335751102009f6bfff84a582779d",
+      "unchangedFromHead": true
+    },
+    "tools/qa/r003b_s2_registration.cjs": {
+      "sha256": "e7fa96d48ac79640e2b18fcdd3cc7e13f921121cd002272d8055ef0339c6460b",
+      "unchangedFromHead": true
+    },
+    "tests/r003b-s2-registration.test.cjs": {
+      "sha256": "ea9a430b5ab9191a1eb59db67076cf88cd76756bc0cff1b2cbbf43bcf00d7a94",
+      "unchangedFromHead": true
+    },
+    "tools/qa/r003b_s2_aureole.mjs": {
+      "sha256": "9df8ad122d5b421a7ae3b54bfc7b4f09a8c2b4c088acce6aaf181f0b24fa8863",
+      "unchangedFromHead": true
+    },
+    "tests/r003b-s2-assay.test.cjs": {
+      "sha256": "504cbe5531d15bb0add327bf62a2e97e6512f5055bf137df1ef401c3ce3db494",
+      "unchangedFromHead": true
+    }
+  },
+  "publicationObserverPrefixSha256": "d9de5f972893f396cb0439100ae675fb2b08929d2d4f8c2a3c814e3b2eac6cb0",
+  "publicationObserverPrefixUnchanged": true,
+  "verification": {
+    "command": [
+      "node",
+      "--max-old-space-size=256",
+      "--test",
+      "--test-concurrency=1",
+      "--test-reporter=tap",
+      "tests/r003b-s2-source.test.cjs",
+      "tests/r003b-s2-registration.test.cjs",
+      "tests/r003b-s2-assay.test.cjs",
+      "tests/r003b-s2-instruments.test.cjs"
+    ],
+    "exitCode": 0,
+    "tests": 80,
+    "passed": 80,
+    "failed": 0,
+    "skipped": 0,
+    "todo": 0,
+    "receipt": "s2-final-verdict-and-clips-green-v2.tap",
+    "diffCheck": "git diff --check exit0"
+  },
+  "inventory": {
+    "cells": 135,
+    "clipCells": 18,
+    "clipIds": [
+      "chromium-clip-normal-halo",
+      "chromium-clip-normal-sundogs",
+      "chromium-clip-reduced-halo",
+      "chromium-clip-reduced-sundogs",
+      "chromium-clip-motionfull-halo",
+      "chromium-clip-motionfull-sundogs",
+      "firefox-clip-normal-halo",
+      "firefox-clip-normal-sundogs",
+      "firefox-clip-reduced-halo",
+      "firefox-clip-reduced-sundogs",
+      "firefox-clip-motionfull-halo",
+      "firefox-clip-motionfull-sundogs",
+      "webkit-clip-normal-halo",
+      "webkit-clip-normal-sundogs",
+      "webkit-clip-reduced-halo",
+      "webkit-clip-reduced-sundogs",
+      "webkit-clip-motionfull-halo",
+      "webkit-clip-motionfull-sundogs"
+    ],
+    "captureRoles": [
+      "baseline",
+      "control",
+      "candidate"
+    ],
+    "captureRoleLabels": [
+      "A",
+      "A2 same baseline archive",
+      "B"
+    ],
+    "clipRowDependenciesByMode": {
+      "normal": [
+        "S2-02",
+        "S2-10"
+      ],
+      "reduced": [
+        "S2-02",
+        "S2-04",
+        "S2-10"
+      ],
+      "motionfull": [
+        "S2-02",
+        "S2-04",
+        "S2-10"
+      ]
+    },
+    "clipCellDeadlineMs": 540000,
+    "clipCellDeadlineTotalMs": 9720000,
+    "allCellDeadlineTotalMs": 43920000,
+    "allCellDeadlineTotalHours": 12.2,
+    "note": "Declared hard deadlines, not observed execution durations. No native clips have been acquired."
+  },
+  "changes": [
+    "Retarget keeps conclusive independent failures and propagates cadence/missing evidence; finite-coordinate admission is explicit.",
+    "Both baseline peak consumers share raw-contradiction-first adjudication; sparse sampled maxima do not stand for continuous peaks.",
+    "Native/host clock admission distinguishes strict regressions, equal/coarse times, slow cadence and missing records before a sticky failure sink.",
+    "Streaming decoded-video custody intersects one clock-offset interval against actual marker paint intervals; a genuine slow/paused panel stays incomplete, while frozen/wrong footage contradicts advancing paints. Missing actual paint intervals cannot pass.",
+    "All required natural clips cover three modes/three engines/halo+sundogs with A/A2/B, preserve full override after scene hashes, and support explicit S2-02/S2-04 dependencies while S2-10 stays OWNER."
+  ],
+  "ownedVerdictAudit": {
+    "scope": "Literal verdict coercions and acquired-measurement/coverage boundaries in owned native, campaign, aureole and clip code; author implementation audit, not independent assessment.",
+    "changedBoundaries": [
+      "assessRetarget",
+      "assessBaselineCurve/assessNaturalStimulus -> adjudicateBaselinePeak",
+      "assessClipAcquisition/startNativeClip",
+      "assessPanelCadence/createClipFrameAdmission/qualifyClipFrames",
+      "clipCell/overrides/clip cell row mapping"
+    ],
+    "retainedBoundaries": [
+      "createMeasurementPublication sticky FAIL protocol",
+      "campaign combineResults FAIL-before-missing order",
+      "negative controlResult only inverts admitted PASS/FAIL",
+      "performance explicit observed failures vs missing evidence",
+      "aureole direct verdict propagation, exact publication admission and failure-first series aggregation"
+    ],
+    "supportedControls": "Actual focused before/after receipts; no native timing/pixel/owner verdict inferred."
+  },
+  "anchors": {
+    "tools/qa/r003b_s2_native.cjs": [
+      {
+        "line": 88,
+        "anchor": "function assessRetarget(trace){"
+      },
+      {
+        "line": 170,
+        "anchor": "function adjudicateBaselinePeak({maxRawResidual,ratio,cadence,missing=[]}){"
+      },
+      {
+        "line": 178,
+        "anchor": "function assessBaselineCurve(trace){"
+      },
+      {
+        "line": 188,
+        "anchor": "function assessNaturalStimulus(trace,{baseline=false}={}){"
+      },
+      {
+        "line": 208,
+        "anchor": "function assessClipAcquisition({codecOkay,cadence,nativeCadence,hostCadence,markerMatch}){"
+      },
+      {
+        "line": 294,
+        "anchor": "const observeTrace=trace=>publication.publish({nativeCadence:clipPixels.assessPanelCadence(trace.frames)});"
+      }
+    ],
+    "tools/qa/r003b_s2_clip.cjs": [
+      {
+        "line": 62,
+        "anchor": "function assessPanelCadence(frames){"
+      },
+      {
+        "line": 69,
+        "anchor": "function createClipFrameAdmission({nonce,hostFrames,paintLog,maxGapMs=1000/30+1}){"
+      },
+      {
+        "line": 104,
+        "anchor": "function qualifyClipFrames({nonce,decodedFrames,hostFrames,paintLog,traceFrames,maxGapMs=1000/30+1,partial=false}){"
+      },
+      {
+        "line": 180,
+        "anchor": "state.log.push({nonce,index:sample.index,hostMicros:Math.round(sample.hostTime*1000),nativeMicros:Math.round(sample.nativeTime*1000),paintHostTime:performance.now()});"
+      }
+    ],
+    "tools/qa/r003b_s2_campaign.cjs": [
+      {
+        "line": 28,
+        "anchor": "for(const mode of MODES)for(const optic of ['halo','sundogs'])cell(engine,'clip',mode,{tag:optic,optic,rowIds:['S2-02',...(mode==='normal'?[]:['S2-04']),'S2-10'],priority:60,timeoutMs:540000});"
+      },
+      {
+        "line": 30,
+        "anchor": "function overrides(cell,extra={}){"
+      },
+      {
+        "line": 37,
+        "anchor": "function combineResults(items){const order=['FAIL','NOT RUN','INCONCLUSIVE','OWNER','PASS'];return {verdict:order.find(x=>items.some(i=>i.verdict===x))??'NOT RUN',reason:items.map(i=>i.reason??i.verdict).join('; ')};}"
+      },
+      {
+        "line": 41,
+        "anchor": "function controlResult(result,name){return {verdict:result.verdict==='FAIL'?'PASS':result.verdict==='PASS'?'FAIL':result.verdict,reason:result.verdict==='FAIL'?name+' behavioural defect rejected':result.verdict==='PASS'?name+' behavioural d"
+      },
+      {
+        "line": 121,
+        "anchor": "function assessPerformanceTrials(trials,{engine}={}){"
+      },
+      {
+        "line": 182,
+        "anchor": "async function clipCell(ctx){"
+      }
+    ],
+    "tests/r003b-s2-instruments.test.cjs": [
+      {
+        "line": 14,
+        "anchor": "test('IA-13 retarget preserves incomplete and slow-coverage verdicts without inventing a measured defect',()=>{"
+      },
+      {
+        "line": 21,
+        "anchor": "test('IA-13 conclusive retarget or registration violations survive incomplete sibling evidence',()=>{"
+      },
+      {
+        "line": 28,
+        "anchor": "test('IA-13 missing retarget coordinates are unavailable evidence while another observed violation remains FAIL',()=>{"
+      },
+      {
+        "line": 47,
+        "anchor": "test('IA-13 baseline peak qualification cannot substitute a sparse sampled maximum for the unobserved continuous maximum',()=>{"
+      },
+      {
+        "line": 53,
+        "anchor": "test('IA-13 baseline measured contradictions survive sparse or incomplete coverage while missing measurements withhold a verdict',()=>{"
+      },
+      {
+        "line": 89,
+        "anchor": "test('IA-13 clip acquisition retains missing evidence and any independent measured contradiction',()=>{"
+      },
+      {
+        "line": 137,
+        "anchor": "test('IA-13 decoded backwards native time is a contradiction while equal or slow clocks cannot qualify coverage',()=>{"
+      },
+      {
+        "line": 151,
+        "anchor": "test('IA-13 faithful video of a slow or paused native panel is incomplete coverage while frozen footage against advancing paints fails',()=>{"
+      },
+      {
+        "line": 163,
+        "anchor": "test('IA-13 exact clip collector never checkpoints equal or slow native-clock coverage as a conclusive failure',async()=>{"
+      },
+      {
+        "line": 197,
+        "anchor": "test('IA-16 natural clips cover halo and sundogs in all three engines and all three motion modes',()=>{"
+      },
+      {
+        "line": 201,
+        "anchor": "test('IA-16 a custom scene hash preserves the reduced-motion full override at every owned callsite',()=>{"
+      },
+      {
+        "line": 207,
+        "anchor": "test('IA-16 the common report cannot promote natural or reduced-motion rows from traces without required clips',()=>{"
+      },
+      {
+        "line": 237,
+        "anchor": "test('IA-16 clip cells acquire baseline, repeated baseline and candidate with identical full-motion fixture inputs',async()=>{"
+      },
+      {
+        "line": 244,
+        "anchor": "test('IA-16 every clip dependency withholds missing capture and retains known failure before a later role fails',async()=>{"
+      }
+    ],
+    "docs/state-contracts/R003B-S2.md": [
+      {
+        "line": 115,
+        "anchor": "The single entry is `node tools/qa/r003b_s2_campaign.cjs`. Its 135 explicit cells are enumerated by `--list`."
+      },
+      {
+        "line": 135,
+        "anchor": "The required natural clips are explicit dependencies of S2-02 and, for reduced/full modes, S2-04."
+      },
+      {
+        "line": 165,
+        "anchor": "Retarget adjudication distinguishes measured defects from missing coverage. A measured same-task"
+      },
+      {
+        "line": 171,
+        "anchor": "The baseline peak checks also distinguish a sampled maximum from the continuous peak. An observed raw"
+      },
+      {
+        "line": 317,
+        "anchor": "Strictly decreasing decoded or independently sampled native time contradicts the chronology of the same"
+      },
+      {
+        "line": 324,
+        "anchor": "Chronology admission uses the actual `paintHostTime` interval for each marker, ending at the next"
+      },
+      {
+        "line": 380,
+        "anchor": "The full135-cell matrix is approximately **2\u20134 hours**, depending on refined-job latency and 2-D fits;"
+      }
+    ]
+  },
+  "receipts": {
+    "s2-verdict-algebra-red.tap": {
+      "path": "<WORKSPACE>/r003b-round8/s2-verdict-algebra-red.tap",
+      "sha256": "6b78e7f8923c9a25e61c9fb0dbe356121ec5e0c864fac0554c1d0e5e1d71dcc6"
+    },
+    "s2-verdict-algebra-red-receipt.json": {
+      "path": "<WORKSPACE>/r003b-round8/s2-verdict-algebra-red-receipt.json",
+      "sha256": "a53fde8c442a856bad805658e2ccfa8263a56818631281ab5a80663d4bc63cc2"
+    },
+    "s2-clip-verdict-algebra-red.tap": {
+      "path": "<WORKSPACE>/r003b-round8/s2-clip-verdict-algebra-red.tap",
+      "sha256": "5d545ea79930877413ceb91b0db091e13f494e0bb58166c5371b3fdd329a5688"
+    },
+    "s2-clip-verdict-algebra-red-receipt.json": {
+      "path": "<WORKSPACE>/r003b-round8/s2-clip-verdict-algebra-red-receipt.json",
+      "sha256": "2a3453bda66e917e28b78080ea94ab7d2e2e217c7ac6a24068de4f2b75bd6ddb"
+    },
+    "s2-peak-verdict-algebra-red.tap": {
+      "path": "<WORKSPACE>/r003b-round8/s2-peak-verdict-algebra-red.tap",
+      "sha256": "448282506d44c0535e51405bc3421e686019488b0bc4ce348fa1053b4a8cce6d"
+    },
+    "s2-peak-verdict-algebra-red-receipt.json": {
+      "path": "<WORKSPACE>/r003b-round8/s2-peak-verdict-algebra-red-receipt.json",
+      "sha256": "dde824a0eee9b469f815a07c51973cd6495aea6d010908326f6c883c215e5653"
+    },
+    "s2-clip-dependencies-red.tap": {
+      "path": "<WORKSPACE>/r003b-round8/s2-clip-dependencies-red.tap",
+      "sha256": "8db083408741d3d181a9e7560dad8172b590376a75fb6721493d3c90db0aac0c"
+    },
+    "s2-clip-dependencies-red-receipt.json": {
+      "path": "<WORKSPACE>/r003b-round8/s2-clip-dependencies-red-receipt.json",
+      "sha256": "4bbf0863443a2d2dcb74d320f69190e0bbf5b212ce6681f4ae208c8987f30dc2"
+    },
+    "s2-clip-partial-observation-red.tap": {
+      "path": "<WORKSPACE>/r003b-round8/s2-clip-partial-observation-red.tap",
+      "sha256": "7ad309d2bc75d78fa3cad482cd46eb776561f9774e7a67648376bc341d9c0a13"
+    },
+    "s2-clip-partial-observation-red-receipt.json": {
+      "path": "<WORKSPACE>/r003b-round8/s2-clip-partial-observation-red-receipt.json",
+      "sha256": "6dae3c6e983f18bb2756b955efb5f57661d9fd2ea617ebf01d2f6160e6094454"
+    },
+    "s2-marker-visibility-red.tap": {
+      "path": "<WORKSPACE>/r003b-round8/s2-marker-visibility-red.tap",
+      "sha256": "9d05dd88d77e1d3968df4c0487abb137f3c02e3b76b90047868d990368c744d4"
+    },
+    "s2-marker-visibility-red-receipt.json": {
+      "path": "<WORKSPACE>/r003b-round8/s2-marker-visibility-red-receipt.json",
+      "sha256": "decab4462c57293dda05f754d35b116f3f668aa2087081109ec837bc18837bca"
+    },
+    "s2-paint-interval-admission-red.tap": {
+      "path": "<WORKSPACE>/r003b-round8/s2-paint-interval-admission-red.tap",
+      "sha256": "d5eba3edf7105546498896260cbf930adb09afe5076bd70031b794e7d6ce772c"
+    },
+    "s2-paint-interval-admission-red-receipt.json": {
+      "path": "<WORKSPACE>/r003b-round8/s2-paint-interval-admission-red-receipt.json",
+      "sha256": "ebd9d11a7a0a3cfc4bdd0ed46b6f57cffd06b16ade25d009a0c78b7557295ef5"
+    },
+    "s2-paint-interval-admission-red-v2.tap": {
+      "path": "<WORKSPACE>/r003b-round8/s2-paint-interval-admission-red-v2.tap",
+      "sha256": "55f49f8e9995e0a364a38ae07b9a3319c12deeca1e2edd0d62d1e1db8abdb7ec"
+    },
+    "s2-paint-interval-admission-red-v2-receipt.json": {
+      "path": "<WORKSPACE>/r003b-round8/s2-paint-interval-admission-red-v2-receipt.json",
+      "sha256": "e0df974c6faf2bf163c59076f5f5091b8085f533831ba04670fb2bccda6bbb4f"
+    },
+    "s2-verdict-algebra-controls-green.tap": {
+      "path": "<WORKSPACE>/r003b-round8/s2-verdict-algebra-controls-green.tap",
+      "sha256": "2b4ecc4705270f5221f44ec639494c87dd4815fb9fcbf5290cff939321116ae8"
+    },
+    "s2-verdict-algebra-expanded-green.tap": {
+      "path": "<WORKSPACE>/r003b-round8/s2-verdict-algebra-expanded-green.tap",
+      "sha256": "4bfafaf55fec37a452b28933be06ccbf9b7ea9fb15e91519616b0b9d9901a34c"
+    },
+    "s2-clip-dependencies-green.tap": {
+      "path": "<WORKSPACE>/r003b-round8/s2-clip-dependencies-green.tap",
+      "sha256": "55cca2aad4d650893e1a2c918c22fbc02eff4c72585783302695fdf73fad25db"
+    },
+    "s2-marker-visibility-green.tap": {
+      "path": "<WORKSPACE>/r003b-round8/s2-marker-visibility-green.tap",
+      "sha256": "3aa8aa7f71ac28cd311172ceeeab5bb1ca2c793758c7da8d2900b1f979cb11ca"
+    },
+    "s2-final-verdict-and-clips-green.tap": {
+      "path": "<WORKSPACE>/r003b-round8/s2-final-verdict-and-clips-green.tap",
+      "sha256": "2d0b11c86ca364c62ded6e426a13efed66361be52e4755110c01ed0b6515a69e"
+    },
+    "s2-final-verdict-and-clips-green-v2.tap": {
+      "path": "<WORKSPACE>/r003b-round8/s2-final-verdict-and-clips-green-v2.tap",
+      "sha256": "8ee33ce69ed8ab4b722203166ebeb36057d7be787aedbc624103c6802b21799d"
+    },
+    "s2-final-verdict-and-clips-cells.json": {
+      "path": "<WORKSPACE>/r003b-round8/s2-final-verdict-and-clips-cells.json",
+      "sha256": "6d327b4d3992ef72cc7f78b0d06013aece5d54a7917e26af3b864428d78b309e"
+    },
+    "s2-adjacent-clip-clock-probe.cjs": {
+      "path": "<WORKSPACE>/r003b-round8/s2-adjacent-clip-clock-probe.cjs",
+      "sha256": "a8485a5689b5b930b4e975e1fd4248530750dc6941b7f49cf4850e7a3e0b2880"
+    },
+    "s2-adjacent-clip-clock-before.json": {
+      "path": "<WORKSPACE>/r003b-round8/s2-adjacent-clip-clock-before.json",
+      "sha256": "a5a9aacc7152abe6fc966f26a028188f5e8cd2d63b7f2fe9f8b42be9a8f4e2b7"
+    },
+    "s2-adjacent-peak-coverage-before.json": {
+      "path": "<WORKSPACE>/r003b-round8/s2-adjacent-peak-coverage-before.json",
+      "sha256": "1f8c207457ba1a1fc11a9f9da4260050e76f412cf498308a3040588f3518b7a3"
+    },
+    "s2-slow-panel-cadence-audit.json": {
+      "path": "<WORKSPACE>/r003b-round8/s2-slow-panel-cadence-audit.json",
+      "sha256": "bdb677e1a788095babdbe457b4e0684889ea26912e746c10d12c380e9a646ba5"
+    }
+  },
+  "receiptLimits": {
+    "s2-paint-interval-admission-red.tap": "An initial attempt exposed an incomplete slow unit fixture after adding paintHostTime; not evidence for the missing-paint bug. Retained unmodified. The v2 RED is the actual missing-paint discriminator.",
+    "s2-final-verdict-and-clips-green.tap": "Superseded79-test run before the final paint-interval coverage control. Current final receipt is green-v2,80 tests.",
+    "s2-adjacent-peak-coverage-before.json": "Exploratory pure arithmetic receipt; bound peak RED files provide the implementation source hashes.",
+    "s2-slow-panel-cadence-audit.json": "Exploratory pure decoded-marker input receipt; bound marker-visibility RED supplies source/test hashes."
+  },
+  "remainingRequirements": [
+    "Root immutable commit, final independently bound review and full local/hosted qualification.",
+    "Actual Windows three-engine traces/clips, performance, fits, comparability and visible physical/experiential judgment.",
+    "Owner measurement/RM decisions; supplemental whole-scene/default/delta viewing acquisition remains separately proposed.",
+    "No generated/product changes, build/fullsuite/browser/commit performed by this repair."
+  ],
+  "concurrentRootChange": "docs/state-contracts/R003B-reconciliation.md appears in worktree diff; it is root-owned and excluded from this agent freeze."
+}

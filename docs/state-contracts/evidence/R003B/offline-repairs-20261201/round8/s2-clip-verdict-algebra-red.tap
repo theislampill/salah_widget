@@ -1,0 +1,107 @@
+TAP version 13
+# Subtest: IA-13 retarget preserves incomplete and slow-coverage verdicts without inventing a measured defect
+ok 1 - IA-13 retarget preserves incomplete and slow-coverage verdicts without inventing a measured defect
+  ---
+  duration_ms: 16.74668
+  type: 'test'
+  ...
+# Subtest: IA-13 conclusive retarget or registration violations survive incomplete sibling evidence
+ok 2 - IA-13 conclusive retarget or registration violations survive incomplete sibling evidence
+  ---
+  duration_ms: 6.995129
+  type: 'test'
+  ...
+# Subtest: IA-13 missing retarget coordinates are unavailable evidence while another observed violation remains FAIL
+ok 3 - IA-13 missing retarget coordinates are unavailable evidence while another observed violation remains FAIL
+  ---
+  duration_ms: 10.240358
+  type: 'test'
+  ...
+# Subtest: IA-13 clip acquisition retains missing evidence and any independent measured contradiction
+not ok 4 - IA-13 clip acquisition retains missing evidence and any independent measured contradiction
+  ---
+  duration_ms: 7.092075
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s2/tests/r003b-s2-instruments.test.cjs:69:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    cadence
+    + actual - expected
+    
+    + 'INCONCLUSIVE'
+    - 'NOT RUN'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'NOT RUN'
+  actual: 'INCONCLUSIVE'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s2/tests/r003b-s2-instruments.test.cjs:72:101)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    node:internal/test_runner/test:1305:31
+    node:internal/process/task_queues:151:7
+    AsyncResource.runInAsyncScope (node:async_hooks:227:14)
+    AsyncResource.runMicrotask (node:internal/process/task_queues:148:8)
+  ...
+# Subtest: IA-13 decoded backwards native time is a contradiction while equal or slow clocks cannot qualify coverage
+not ok 5 - IA-13 decoded backwards native time is a contradiction while equal or slow clocks cannot qualify coverage
+  ---
+  duration_ms: 191.978502
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s2/tests/r003b-s2-instruments.test.cjs:117:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    a decreasing identified native clock cannot become a coverage limitation
+    + actual - expected
+    
+    + 'INCONCLUSIVE'
+    - 'FAIL'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'FAIL'
+  actual: 'INCONCLUSIVE'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s2/tests/r003b-s2-instruments.test.cjs:121:68)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+  ...
+# Subtest: IA-13 exact clip collector never checkpoints equal or slow native-clock coverage as a conclusive failure
+not ok 6 - IA-13 exact clip collector never checkpoints equal or slow native-clock coverage as a conclusive failure
+  ---
+  duration_ms: 8.032901
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s2/tests/r003b-s2-instruments.test.cjs:127:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    equal
+    + actual - expected
+    
+    + 'FAIL'
+    - 'INCONCLUSIVE'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'INCONCLUSIVE'
+  actual: 'FAIL'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s2/tests/r003b-s2-instruments.test.cjs:135:66)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 3
+# fail 3
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 656.951767

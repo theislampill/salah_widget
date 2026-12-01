@@ -1,0 +1,522 @@
+TAP version 13
+# Subtest: acquisition archives raw images and both state reads before returning a synchronized record
+ok 1 - acquisition archives raw images and both state reads before returning a synchronized record
+  ---
+  duration_ms: 22.015025
+  type: 'test'
+  ...
+# Subtest: a screenshot straddling handoff retains a failure record instead of relabelling the pixels
+ok 2 - a screenshot straddling handoff retains a failure record instead of relabelling the pixels
+  ---
+  duration_ms: 3.942188
+  type: 'test'
+  ...
+# Subtest: missing raw layer is a retained acquisition failure, never an empty successful image
+ok 3 - missing raw layer is a retained acquisition failure, never an empty successful image
+  ---
+  duration_ms: 4.388809
+  type: 'test'
+  ...
+# Subtest: rain-origin observation reads the actual drop owner and excludes animated transform displacement
+ok 4 - rain-origin observation reads the actual drop owner and excludes animated transform displacement
+  ---
+  duration_ms: 16.2312
+  type: 'test'
+  ...
+# Subtest: registration acquisition archives measured positional calibrations without embedding raw arrays in metadata
+ok 5 - registration acquisition archives measured positional calibrations without embedding raw arrays in metadata
+  ---
+  duration_ms: 394.920701
+  type: 'test'
+  ...
+# Subtest: Moon contribution acquisition exercises the presenter, archives every raw arm, and restores its accepted surface
+ok 6 - Moon contribution acquisition exercises the presenter, archives every raw arm, and restores its accepted surface
+  ---
+  duration_ms: 93.000196
+  type: 'test'
+  ...
+# Subtest: actual opaque presenter admits certified binary64 area roundoff at integral and fractional placement
+ok 7 - actual opaque presenter admits certified binary64 area roundoff at integral and fractional placement
+  ---
+  duration_ms: 4502.233316
+  type: 'test'
+  ...
+# Subtest: actual presenter numerical admission retains a real leak and unresolved subcode or missing provenance
+ok 8 - actual presenter numerical admission retains a real leak and unresolved subcode or missing provenance
+  ---
+  duration_ms: 3390.155538
+  type: 'test'
+  ...
+# Subtest: raw capture adjudication and its FAIL checkpoint precede the first artifact write
+ok 9 - raw capture adjudication and its FAIL checkpoint precede the first artifact write
+  ---
+  duration_ms: 4.60072
+  type: 'test'
+  ...
+# Subtest: observation boundary is synchronous, FAIL-only, and preserves prerequisites through incomplete work
+ok 10 - observation boundary is synchronous, FAIL-only, and preserves prerequisites through incomplete work
+  ---
+  duration_ms: 4.022691
+  type: 'test'
+  ...
+# Subtest: presenter replay cannot erase a seven-code pixel already present in the measured Moon
+ok 11 - presenter replay cannot erase a seven-code pixel already present in the measured Moon
+  ---
+  duration_ms: 1642.596211
+  type: 'test'
+  ...
+# Subtest: healthy presenter probe retains entered pixels as an independent absence prerequisite
+ok 12 - healthy presenter probe retains entered pixels as an independent absence prerequisite
+  ---
+  duration_ms: 1280.002176
+  type: 'test'
+  ...
+# Subtest: capture custody accepts complete matching raw inputs but refuses every missing role
+ok 13 - capture custody accepts complete matching raw inputs but refuses every missing role
+  ---
+  duration_ms: 21.430417
+  type: 'test'
+  ...
+# Subtest: same-tree control really binds both commit and tree identities
+ok 14 - same-tree control really binds both commit and tree identities
+  ---
+  duration_ms: 1.79064
+  type: 'test'
+  ...
+# Subtest: internally stable captures at different native times cannot be a comparison triplet
+ok 15 - internally stable captures at different native times cannot be a comparison triplet
+  ---
+  duration_ms: 9.822653
+  type: 'test'
+  ...
+# Subtest: a reused accepted raster timestamp is rejected even when current native time and the capture manifest agree
+ok 16 - a reused accepted raster timestamp is rejected even when current native time and the capture manifest agree
+  ---
+  duration_ms: 17.792808
+  type: 'test'
+  ...
+# Subtest: equal cell labels cannot admit different effective inputs or reused capture manifests
+ok 17 - equal cell labels cannot admit different effective inputs or reused capture manifests
+  ---
+  duration_ms: 2.466273
+  type: 'test'
+  ...
+# Subtest: stale scene, weather, engine and DPR cells cannot be used as controls
+ok 18 - stale scene, weather, engine and DPR cells cannot be used as controls
+  ---
+  duration_ms: 8.514827
+  type: 'test'
+  ...
+# Subtest: raw-pixel checksum is checked before the derived comparison
+ok 19 - raw-pixel checksum is checked before the derived comparison
+  ---
+  duration_ms: 1.87041
+  type: 'test'
+  ...
+# Subtest: missing raw canvas fails even when a composite screenshot exists
+not ok 20 - missing raw canvas fails even when a composite screenshot exists
+  ---
+  duration_ms: 2.375966
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-s1-custody.test.cjs:26:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /preview/. Input:
+    
+    'Error: capture manifest does not bind these observations and raw-image hashes'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+  error: 'capture manifest does not bind these observations and raw-image hashes'
+  stack: |-
+    validateCaptureBinding (<WORKSPACE>/r003b-s1/tools/qa/r003b_s1_compare.cjs:29:65)
+    validateTripletMetadata (<WORKSPACE>/r003b-s1/tools/qa/r003b_s1_compare.cjs:41:47)
+    validateTriplet (<WORKSPACE>/r003b-s1/tools/qa/r003b_s1_compare.cjs:44:32)
+    <WORKSPACE>/r003b-s1/tests/r003b-s1-custody.test.cjs:26:174
+    getActual (node:assert:611:5)
+    strict.throws (node:assert:759:24)
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-s1-custody.test.cjs:26:140)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-s1-custody.test.cjs:26:140)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: handoff race cannot become a synchronized still by setting a boolean
+ok 21 - handoff race cannot become a synchronized still by setting a boolean
+  ---
+  duration_ms: 1.372236
+  type: 'test'
+  ...
+# Subtest: expected inventory refuses omitted engine or scene captures rather than silently skipping
+ok 22 - expected inventory refuses omitted engine or scene captures rather than silently skipping
+  ---
+  duration_ms: 2.083749
+  type: 'test'
+  ...
+# Subtest: headed Firefox glass delta at or below0.03 is inconclusive, never PASS
+ok 23 - headed Firefox glass delta at or below0.03 is inconclusive, never PASS
+  ---
+  duration_ms: 0.348672
+  type: 'test'
+  ...
+# Subtest: registration join refuses a boolean-only mutant without archived observation
+ok 24 - registration join refuses a boolean-only mutant without archived observation
+  ---
+  duration_ms: 13.511952
+  type: 'test'
+  ...
+# Subtest: registration rejects a wrong subpixel field even when its displacement is below1px
+ok 25 - registration rejects a wrong subpixel field even when its displacement is below1px
+  ---
+  duration_ms: 27.306656
+  type: 'test'
+  ...
+# Subtest: registration records the rectangle-derived field and measured residual instead of a universal1px permission
+ok 26 - registration records the rectangle-derived field and measured residual instead of a universal1px permission
+  ---
+  duration_ms: 10.745555
+  type: 'test'
+  ...
+# Subtest: combined comparison with equal observed layouts expects zero S1 shift
+ok 27 - combined comparison with equal observed layouts expects zero S1 shift
+  ---
+  duration_ms: 31.086567
+  type: 'test'
+  ...
+# Subtest: missing positional calibration cannot earn a registration PASS
+ok 28 - missing positional calibration cannot earn a registration PASS
+  ---
+  duration_ms: 59.018354
+  type: 'test'
+  ...
+# Subtest: integer DOM horizon rows are not admitted as a measured canvas shift field
+ok 29 - integer DOM horizon rows are not admitted as a measured canvas shift field
+  ---
+  duration_ms: 627.795767
+  type: 'test'
+  ...
+# Subtest: complete morphology screening without actual stellar and opacity pairs never proves no stars
+ok 30 - complete morphology screening without actual stellar and opacity pairs never proves no stars
+  ---
+  duration_ms: 14.694289
+  type: 'test'
+  ...
+# Subtest: current Moon owner diagnostic cannot replace the literal filed Moon displacement acceptance
+ok 31 - current Moon owner diagnostic cannot replace the literal filed Moon displacement acceptance
+  ---
+  duration_ms: 11.267584
+  type: 'test'
+  ...
+# Subtest: a residual beyond its measured envelope stays FAIL even when precision is insufficient for a positive field claim
+ok 32 - a residual beyond its measured envelope stays FAIL even when precision is insufficient for a positive field claim
+  ---
+  duration_ms: 6.875861
+  type: 'test'
+  ...
+# Subtest: registration checkpoints an observed field FAIL before a later calibration artifact is missing
+ok 33 - registration checkpoints an observed field FAIL before a later calibration artifact is missing
+  ---
+  duration_ms: 13.307324
+  type: 'test'
+  ...
+# Subtest: partial registration observer retains a proven field FAIL before any mutant or later acquisition exists
+ok 34 - partial registration observer retains a proven field FAIL before any mutant or later acquisition exists
+  ---
+  duration_ms: 14.753662
+  type: 'test'
+  ...
+# Subtest: archive Moon replay later-pair retains admitted FAIL or refuses healthy partial PASS: leak=true
+ok 35 - archive Moon replay later-pair retains admitted FAIL or refuses healthy partial PASS: leak=true
+  ---
+  duration_ms: 596.112432
+  type: 'test'
+  ...
+# Subtest: archive Moon replay later-pair retains admitted FAIL or refuses healthy partial PASS: leak=false
+ok 36 - archive Moon replay later-pair retains admitted FAIL or refuses healthy partial PASS: leak=false
+  ---
+  duration_ms: 713.219953
+  type: 'test'
+  ...
+# Subtest: archive Moon replay later-arm retains admitted FAIL or refuses healthy partial PASS: leak=true
+ok 37 - archive Moon replay later-arm retains admitted FAIL or refuses healthy partial PASS: leak=true
+  ---
+  duration_ms: 500.491755
+  type: 'test'
+  ...
+# Subtest: archive Moon replay later-arm retains admitted FAIL or refuses healthy partial PASS: leak=false
+ok 38 - archive Moon replay later-arm retains admitted FAIL or refuses healthy partial PASS: leak=false
+  ---
+  duration_ms: 359.382243
+  type: 'test'
+  ...
+# Subtest: archive Moon replay later-role retains admitted FAIL or refuses healthy partial PASS: leak=true
+ok 39 - archive Moon replay later-role retains admitted FAIL or refuses healthy partial PASS: leak=true
+  ---
+  duration_ms: 508.391785
+  type: 'test'
+  ...
+# Subtest: archive Moon replay later-role retains admitted FAIL or refuses healthy partial PASS: leak=false
+ok 40 - archive Moon replay later-role retains admitted FAIL or refuses healthy partial PASS: leak=false
+  ---
+  duration_ms: 741.637605
+  type: 'test'
+  ...
+# Subtest: calibrated registration precedes a missing later mutant: wrongField=true
+ok 41 - calibrated registration precedes a missing later mutant: wrongField=true
+  ---
+  duration_ms: 13.074597
+  type: 'test'
+  ...
+# Subtest: calibrated registration precedes a missing later mutant: wrongField=false
+ok 42 - calibrated registration precedes a missing later mutant: wrongField=false
+  ---
+  duration_ms: 7.371396
+  type: 'test'
+  ...
+# Subtest: smallest admitted Moon arm publishes before any later raw read, including off linear
+ok 43 - smallest admitted Moon arm publishes before any later raw read, including off linear
+  ---
+  duration_ms: 171.217048
+  type: 'test'
+  ...
+# Subtest: a malformed later pair manifest cannot erase the previous independently bound Moon failure
+ok 44 - a malformed later pair manifest cannot erase the previous independently bound Moon failure
+  ---
+  duration_ms: 116.240543
+  type: 'test'
+  ...
+# Subtest: an unbound failing first Moon pair gains no failure authority
+ok 45 - an unbound failing first Moon pair gains no failure authority
+  ---
+  duration_ms: 237.267883
+  type: 'test'
+  ...
+# Subtest: later missing calibration returns the earlier field failure without an outer callback
+ok 46 - later missing calibration returns the earlier field failure without an outer callback
+  ---
+  duration_ms: 8.364758
+  type: 'test'
+  ...
+# Subtest: bound geometry is adjudicated before missing later layout and layer archives: moved=true
+ok 47 - bound geometry is adjudicated before missing later layout and layer archives: moved=true
+  ---
+  duration_ms: 8.04363
+  type: 'test'
+  ...
+# Subtest: bound geometry is adjudicated before missing later layout and layer archives: moved=false
+ok 48 - bound geometry is adjudicated before missing later layout and layer archives: moved=false
+  ---
+  duration_ms: 3.485756
+  type: 'test'
+  ...
+# Subtest: PNG custody round-trips actual pixel bytes and rejects a corrupt checksum
+ok 49 - PNG custody round-trips actual pixel bytes and rejects a corrupt checksum
+  ---
+  duration_ms: 7.752804
+  type: 'test'
+  ...
+# Subtest: inner corner ring rejects the old square metric and never includes outside-outline pixels
+ok 50 - inner corner ring rejects the old square metric and never includes outside-outline pixels
+  ---
+  duration_ms: 48.175827
+  type: 'test'
+  ...
+# Subtest: host coordinate frame measures shadow outside the card, including negative-control overflow
+ok 51 - host coordinate frame measures shadow outside the card, including negative-control overflow
+  ---
+  duration_ms: 118.857826
+  type: 'test'
+  ...
+# Subtest: every excess pixel is enumerated; broad one-pixel permission cannot excuse an arbitrary colour change
+ok 52 - every excess pixel is enumerated; broad one-pixel permission cannot excuse an arbitrary colour change
+  ---
+  duration_ms: 4.441425
+  type: 'test'
+  ...
+# Subtest: a supported one-pixel resampling explains only predicted pixels and a two-pixel mutant fails
+ok 53 - a supported one-pixel resampling explains only predicted pixels and a two-pixel mutant fails
+  ---
+  duration_ms: 49.356231
+  type: 'test'
+  ...
+# Subtest: region envelope refuses missing control instead of comparing against assumed zero noise
+ok 54 - region envelope refuses missing control instead of comparing against assumed zero noise
+  ---
+  duration_ms: 1.024357
+  type: 'test'
+  ...
+# Subtest: glass attribution uses an actual layout-reversal control and leaves unrelated pixels unexplained
+ok 55 - glass attribution uses an actual layout-reversal control and leaves unrelated pixels unexplained
+  ---
+  duration_ms: 0.594613
+  type: 'test'
+  ...
+# Subtest: cloud registration estimator recovers a planted half-pixel shift within 0.05 pixels
+ok 56 - cloud registration estimator recovers a planted half-pixel shift within 0.05 pixels
+  ---
+  duration_ms: 80.647534
+  type: 'test'
+  ...
+# Subtest: cloud comparison retains subpixel sensitivity through a different sky background and gain
+ok 57 - cloud comparison retains subpixel sensitivity through a different sky background and gain
+  ---
+  duration_ms: 36.483064
+  type: 'test'
+  ...
+# Subtest: Sun fit recovers a clipped two-dimensional peak rather than its biased centroid
+ok 58 - Sun fit recovers a clipped two-dimensional peak rather than its biased centroid
+  ---
+  duration_ms: 10.768276
+  type: 'test'
+  ...
+# Subtest: Moon limb fit measures an offset opaque limb, not the supplied nominal centre
+ok 59 - Moon limb fit measures an offset opaque limb, not the supplied nominal centre
+  ---
+  duration_ms: 8.585922
+  type: 'test'
+  ...
+# Subtest: horizon fit observes the raster row and detects a three-pixel displacement
+ok 60 - horizon fit observes the raster row and detects a three-pixel displacement
+  ---
+  duration_ms: 2.656421
+  type: 'test'
+  ...
+# Subtest: 60-frame Moon detector rejects a planted star and refuses an incomplete series
+ok 61 - 60-frame Moon detector rejects a planted star and refuses an incomplete series
+  ---
+  duration_ms: 47.413775
+  type: 'test'
+  ...
+# Subtest: Moon detector does not miss a static compact star present in every frame
+ok 62 - Moon detector does not miss a static compact star present in every frame
+  ---
+  duration_ms: 40.07357
+  type: 'test'
+  ...
+# Subtest: Moon screening sees a stationary2x2 plateau but never certifies absence from no detected peaks
+ok 63 - Moon screening sees a stationary2x2 plateau but never certifies absence from no detected peaks
+  ---
+  duration_ms: 66.929851
+  type: 'test'
+  ...
+# Subtest: paired stellar-contribution measure detects persistent seven-code, plateau and subpixel sources without a brightness cutoff
+ok 64 - paired stellar-contribution measure detects persistent seven-code, plateau and subpixel sources without a brightness cutoff
+  ---
+  duration_ms: 785.247534
+  type: 'test'
+  ...
+# Subtest: Moon absence requires sixty paired raw observations and a visible weakened-opacity response at every evaluated pixel
+ok 65 - Moon absence requires sixty paired raw observations and a visible weakened-opacity response at every evaluated pixel
+  ---
+  duration_ms: 2581.439316
+  type: 'test'
+  ...
+# Subtest: star sharpness measures peak excess and half-max support instead of average brightness
+ok 66 - star sharpness measures peak excess and half-max support instead of average brightness
+  ---
+  duration_ms: 1.877939
+  type: 'test'
+  ...
+# Subtest: Moon sharpness measures a radial10–90 edge width and rejects an unresolved limb
+ok 67 - Moon sharpness measures a radial10–90 edge width and rejects an unresolved limb
+  ---
+  duration_ms: 7.113348
+  type: 'test'
+  ...
+# Subtest: first-paint series records native cadence gaps and cannot pass absent or relabelled stages
+ok 68 - first-paint series records native cadence gaps and cannot pass absent or relabelled stages
+  ---
+  duration_ms: 0.888952
+  type: 'test'
+  ...
+# Subtest: performance requires three samples per tree and compares with measured spread
+ok 69 - performance requires three samples per tree and compares with measured spread
+  ---
+  duration_ms: 1.33506
+  type: 'test'
+  ...
+# Subtest: periodicity reports an observed planted axis period and leaves cause unclaimed
+ok 70 - periodicity reports an observed planted axis period and leaves cause unclaimed
+  ---
+  duration_ms: 24.594273
+  type: 'test'
+  ...
+# Subtest: partial performance never passes and cannot use a still-growing control range as a failure oracle
+ok 71 - partial performance never passes and cannot use a still-growing control range as a failure oracle
+  ---
+  duration_ms: 0.395875
+  type: 'test'
+  ...
+# Subtest: partial Moon stellar intervention checkpoints visible leakage but has no absence authority
+ok 72 - partial Moon stellar intervention checkpoints visible leakage but has no absence authority
+  ---
+  duration_ms: 19.407227
+  type: 'test'
+  ...
+# Subtest: pure Moon aggregate preserves earlier observation through invalid later frame: leak=true
+ok 73 - pure Moon aggregate preserves earlier observation through invalid later frame: leak=true
+  ---
+  duration_ms: 70.760311
+  type: 'test'
+  ...
+# Subtest: pure Moon aggregate preserves earlier observation through invalid later frame: leak=false
+ok 74 - pure Moon aggregate preserves earlier observation through invalid later frame: leak=false
+  ---
+  duration_ms: 25.6804
+  type: 'test'
+  ...
+# Subtest: pure Moon partial arm failure survives missing later linear challenge
+ok 75 - pure Moon partial arm failure survives missing later linear challenge
+  ---
+  duration_ms: 9.157631
+  type: 'test'
+  ...
+# Subtest: pure performance aggregate preserves a completed-control outlier before later invalid sample: outlier=true
+ok 76 - pure performance aggregate preserves a completed-control outlier before later invalid sample: outlier=true
+  ---
+  duration_ms: 0.827726
+  type: 'test'
+  ...
+# Subtest: pure performance aggregate preserves a completed-control outlier before later invalid sample: outlier=false
+ok 77 - pure performance aggregate preserves a completed-control outlier before later invalid sample: outlier=false
+  ---
+  duration_ms: 0.16178
+  type: 'test'
+  ...
+# Subtest: periodicity transfer preserves donor edge, ramp, quadratic and axis statistics including rounded semantics
+ok 78 - periodicity transfer preserves donor edge, ramp, quadratic and axis statistics including rounded semantics
+  ---
+  duration_ms: 127.318626
+  type: 'test'
+  ...
+# Subtest: donor rounded periodicity rejects the edge/mixed/ramp three-crop verdict discriminator
+ok 79 - donor rounded periodicity rejects the edge/mixed/ramp three-crop verdict discriminator
+  ---
+  duration_ms: 25.315381
+  type: 'test'
+  ...
+# Subtest: observation protocol retains its direct FAIL when the external checkpoint sink throws
+ok 80 - observation protocol retains its direct FAIL when the external checkpoint sink throws
+  ---
+  duration_ms: 0.514437
+  type: 'test'
+  ...
+1..80
+# tests 80
+# suites 0
+# pass 79
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11683.922071

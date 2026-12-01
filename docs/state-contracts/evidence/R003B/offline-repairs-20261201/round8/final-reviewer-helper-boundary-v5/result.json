@@ -1,0 +1,168 @@
+{
+  "helperSha256": {
+    "run_final_checks.py": "9fcf57df0b2f0cbf49f74db26acf026038f0a58d40c24a2458a21568e7f7b886",
+    "finalize_delivery_data.py": "9c3d6f116033cc59b8d02a3562cb9a92d6aa6583e09a6245ee307226bf7c5cb7",
+    "prepare_delivery_bundles.py": "3d6d3b40df9abe3be75f571020eb085301011c8f12ab0ef37a292bcc0a5d3f19",
+    "prepare_publication_packet.py": "e83594bf0acc3459bca7a8d5ccb498becfc02d39484b7f3283637ad3c2ced473",
+    "delivery_admission.py": "9c6911011552e7b94062a92b83c5e89c7eb18192d6da5088a99a91407a651d44",
+    "render_offline_report.py": "650bdf1a01ef0657c3482163f6debaf894ee2fd37abdbe35eb47bbf7aba6e209"
+  },
+  "historicalSubjects": [
+    {
+      "slice": "S1",
+      "head": "85cf6282ba24be856a6cba49318f389797e29774",
+      "tree": "3a393799055ada565e43b50cbb5cd379e046ea1b"
+    },
+    {
+      "slice": "S2",
+      "head": "d0b1718ae0597f001b51d5e4f363e7d3e977f979",
+      "tree": "b992f77ba9fa145f882e8d874f0dc5a95d401eaf"
+    }
+  ],
+  "candidateQualificationClaimed": false,
+  "nativeRun": false,
+  "publicationRun": false,
+  "manifestPositive": {
+    "admitted": true
+  },
+  "rawPositiveActualProjection": {
+    "admitted": true
+  },
+  "rawPositiveDownstreamFixture": {
+    "admitted": true
+  },
+  "rawNegativeControls": [
+    {
+      "case": "missing-named-log",
+      "admitted": false,
+      "type": "ValueError",
+      "reason": "Delivery admission: final-check artifact inventory differs from actual files"
+    },
+    {
+      "case": "stale-real-log",
+      "admitted": false,
+      "type": "ValueError",
+      "reason": "Delivery admission: final-check artifact bytes/hash mismatch: s1-focused.log"
+    },
+    {
+      "case": "explicit-failed-check",
+      "admitted": false,
+      "type": "ValueError",
+      "reason": "Delivery admission: nonzero or missing command exit for S1 census"
+    }
+  ],
+  "evidenceMapNegativeControls": [
+    {
+      "case": "missing-map",
+      "admitted": false,
+      "type": "FileNotFoundError",
+      "reason": "[Errno 2] No such file or directory: '<WORKSPACE>/r003b-round8/final-reviewer-helper-boundary-v5/r003b-round8/s1-final-evidence-map-bound.json'"
+    },
+    {
+      "case": "missing-row",
+      "admitted": false,
+      "type": "RuntimeError",
+      "reason": "S1 evidence map has a missing/duplicate/unexpected required row"
+    },
+    {
+      "case": "missing-row-anchor",
+      "admitted": false,
+      "type": "RuntimeError",
+      "reason": "S1 evidence map row has no consumable source anchors: S1-01"
+    },
+    {
+      "case": "changed-line-text",
+      "admitted": false,
+      "type": "RuntimeError",
+      "reason": "Evidence anchor content/hash differs from committed subject: docs/state-contracts/R003B-S1.md:1"
+    },
+    {
+      "case": "changed-file-hash",
+      "admitted": false,
+      "type": "RuntimeError",
+      "reason": "Evidence anchor content/hash differs from committed subject: docs/state-contracts/R003B-S1.md:1"
+    },
+    {
+      "case": "changed-line-hash",
+      "admitted": false,
+      "type": "RuntimeError",
+      "reason": "Evidence anchor content/hash differs from committed subject: docs/state-contracts/R003B-S1.md:1"
+    },
+    {
+      "case": "wrong-s1-anchor-vocabulary",
+      "admitted": false,
+      "type": "RuntimeError",
+      "reason": "S1 evidence row contains unsupported catalog-reference anchors: S1-01"
+    },
+    {
+      "case": "wrong-s2-anchor-vocabulary",
+      "admitted": false,
+      "type": "RuntimeError",
+      "reason": "S2 evidence row contains unsupported inline anchors: S2-01"
+    }
+  ],
+  "finalizerPositive": {
+    "admitted": true
+  },
+  "rendererPositive": {
+    "admitted": true
+  },
+  "finalPacketPositive": {
+    "admitted": true
+  },
+  "packetNegativeControls": [
+    {
+      "case": "missing-bundle",
+      "admitted": false,
+      "type": "ValueError",
+      "reason": "Delivery admission: missing/non-regular artifact R003B-S1.bundle"
+    },
+    {
+      "case": "missing-review",
+      "admitted": false,
+      "type": "ValueError",
+      "reason": "Delivery admission: missing/non-regular artifact independent-assessment.md"
+    },
+    {
+      "case": "stale-verification",
+      "admitted": false,
+      "type": "ValueError",
+      "reason": "Delivery admission: verification identity differs from bundle"
+    },
+    {
+      "case": "stale-matrix",
+      "admitted": false,
+      "type": "ValueError",
+      "reason": "Delivery admission: matrix identity differs from bundle"
+    },
+    {
+      "case": "missing-seal",
+      "admitted": false,
+      "type": "ValueError",
+      "reason": "Delivery admission: missing required file finalization.json"
+    },
+    {
+      "case": "stale-report",
+      "admitted": false,
+      "type": "ValueError",
+      "reason": "Delivery admission: rendered report bytes/hash mismatch"
+    }
+  ],
+  "rendererExternalCurrentnessSubstitution": {
+    "admitted": true,
+    "substitutedUnsealedBodyHash": false,
+    "reportBytesUnchanged": true,
+    "stillClaimsMainUnchanged": true,
+    "finalPacketAccepted": {
+      "admitted": true
+    }
+  },
+  "sealedCurrentnessSubstitution": {
+    "admitted": false,
+    "type": "ValueError",
+    "reason": "Delivery admission: retained receipt mismatch: verification/remote-final-readback.json"
+  },
+  "packagerPositive": {
+    "admitted": true
+  }
+}

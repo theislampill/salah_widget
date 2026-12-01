@@ -1,0 +1,17 @@
+{
+  "scope": "Reviewer probe construction history; not a candidate failure or passing control",
+  "invalidInitialAttempt": {
+    "command": "node --max-old-space-size=192 r003b-round8/final-reviewer-owned-archive-probe.cjs",
+    "exitCode": 1,
+    "assertion": "later-manifest/leak=true expected FAIL, observed INCONCLUSIVE",
+    "diagnosis": "The source test fixture intentionally shares one metadata object among in-memory records. The initial probe mutated second.meta.weather in place and thereby changed the global registration and first pair metadata too, leaving no independently admitted first pair. This did not model a single stale later archive.",
+    "probeOnlyCorrection": "Assign a cloned second.meta object with weather stale, matching an independently loaded later record; no target file changed."
+  },
+  "correctedAttempt": {
+    "exitCode": 0,
+    "checks": 11,
+    "result": "r003b-round8/final-reviewer-owned-probes/archive-monotonic-result.json",
+    "sha256": "52ffb3a2194c668e5b827cf5b1c8228224ca588a859fb6cf44b1f7c4649c11a4"
+  },
+  "candidateFinding": "none from the invalid initial fixture mutation; the corrected source-bound controls pass"
+}

@@ -6,6 +6,35 @@ const crypto=require('node:crypto');
 const fs=require('node:fs');
 const path=require('node:path');
 const finite=x=>typeof x==='number'&&Number.isFinite(x);
+// Each aggregate owns this ledger, including direct archive replays. A unit
+// acquires its own admissible inputs, pure-adjudicates, then synchronously
+// publishes FAIL before the next unit may read. Completion errors never replace
+// a prior observation; only an explicitly complete aggregate may grant PASS.
+function observationProtocol({onFailure=null}={}){
+  const failures=[],completionErrors=[],units=[],seen=new Set();
+  const sync=(value,phase)=>{if(value&&typeof value.then==='function')throw Error(phase+' must be synchronous');return value;};
+  const error=(unit,cause,phase='acquire')=>{const entry={unit,phase,message:String(cause?.message??cause)};completionErrors.push(entry);return entry;};
+  function observe(unit,result){
+    sync(result,'observation adjudication');
+    if(result?.completionErrors)for(const e of result.completionErrors)error(unit+'/'+(e.unit??'completion'),e.message,e.phase??'completion');
+    if(result?.verdict==='FAIL'){
+      const reason=result.reason??result.scope??'admitted observation failed',key=unit+'\0'+reason;
+      if(!seen.has(key)){seen.add(key);const failure={unit,verdict:'FAIL',reason,...(result.id?{id:result.id}:{})};failures.push(failure);
+        // The local verdict is durable within the returned result even when an
+        // external checkpoint sink itself fails. That failure is explicit.
+        try{sync(onFailure?.(failure),'failure publication');}catch(e){error(unit,e,'publish');}
+      }
+    }
+    return result;
+  }
+  function unit(name,acquire,adjudicate=value=>value){
+    let input;try{input=sync(acquire(),'unit acquisition');}catch(e){error(name,e);units.push({unit:name,complete:false});return undefined;}
+    try{const result=observe(name,sync(adjudicate(input),'unit adjudication'));units.push({unit:name,complete:true,verdict:result?.verdict??null});return result;}
+    catch(e){error(name,e,'adjudicate');units.push({unit:name,complete:false});return undefined;}
+  }
+  function summary({complete=false,limited=false}={}){const admittedComplete=complete===true&&!completionErrors.length;return{verdict:failures.length?'FAIL':admittedComplete&&!limited?'PASS':'INCONCLUSIVE',complete:admittedComplete,failures:[...failures],completionErrors:[...completionErrors],units:[...units]};}
+  return{unit,observe,error,summary,failures,completionErrors,units};
+}
 function checkImage(im,name='image'){if(!im||!Number.isInteger(im.width)||!Number.isInteger(im.height)||im.width<1||im.height<1||im.data?.length!==im.width*im.height*4)throw Error('missing or invalid '+name);return im;}
 function sameImages(a,b,c){checkImage(a,'baseline');checkImage(b,'control');if(c)checkImage(c,'candidate');for(const p of [b,c].filter(Boolean))if(a.width!==p.width||a.height!==p.height)throw Error('image dimensions differ');}
 const CRC=Uint32Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0;});
@@ -71,11 +100,12 @@ function observeMoonFailures(frame,{moon}={}){
     if(Math.max(...[[0,0],[1,0],[0,1],[1,1]].map(([dx,dy])=>Math.hypot(x+dx-moon.cx,y+dy-moon.cy)))>moon.r)continue;
     const p=4*(y*frame.on.width+x);if(frame.on.data[p+3]!==255)continue;
     const neutral=Math.max(...[0,1,2].map(k=>Math.abs(frame.on.data[p+k]-frame.repeat.data[p+k]))),delta=Math.max(...[0,1,2].map(k=>Math.abs(frame.on.data[p+k]-frame.off.data[p+k])));
-    if(neutral===0&&delta>0)changed.push({x,y,delta,neutral});
+    if(neutral===0&&delta>0)changed.push({x,y,delta,neutral,source:'stellar-on/off'});
+    if(frame.challenge&&frame.input?.challengeApplied){sameImages(frame.off,frame.challenge);const challengeDelta=Math.max(...[0,1,2].map(k=>Math.abs(frame.challenge.data[p+k]-frame.off.data[p+k])));if(neutral===0&&challengeDelta>0)changed.push({x,y,delta:challengeDelta,neutral,source:'opaque-disc challenge'});}
   }
-  return{verdict:changed.length?'FAIL':'INCONCLUSIVE',absenceProven:false,changed,scope:'Synchronized actual on/repeat/off stellar intervention; encoded nonzero contribution with zero neutral difference. No partial PASS.'};
+  return{verdict:changed.length?'FAIL':'INCONCLUSIVE',absenceProven:false,changed,scope:'Synchronized actual stellar or opaque-disc challenge intervention; encoded nonzero contribution with zero neutral difference. No partial PASS.'};
 }
-function moonContribution(frames,{moon,minimumFrames=60}={}){
+function moonContributionCompleteFrame(frames,{moon,minimumFrames=60}={}){
   if(!Array.isArray(frames)||frames.length<minimumFrames)throw Error('Moon contribution proof requires 60 paired raw observations');
   if(!moon||![moon.cx,moon.cy,moon.r].every(finite)||moon.r<3)throw Error('missing measured Moon geometry');
   const keys=['on','repeat','off','challenge','transparentOff','transparentChallenge','restore'],out=[];let failed=false,limited=false;
@@ -84,7 +114,8 @@ function moonContribution(frames,{moon,minimumFrames=60}={}){
     const roundoff=moonRoundoffModel(f.numerical,f.on.width,f.on.height);
     const measuredMoon=f.moon??moon;if(![measuredMoon.cx,measuredMoon.cy,measuredMoon.r].every(finite))throw Error('invalid per-frame Moon geometry');
     const result={index,nativeNow:f.nativeNow,pixels:0,stellarChanged:0,challengeChanged:0,opacityResponseMissing:0,noisyPixels:0,linearOnlyPixels:0,maxStellarCode:0,maxStellarLinear:0,maxChallengeLinear:0,roundoffAdmittedPixels:0,maxAdmittedStellarBound:0,maxAdmittedChallengeBound:0,numerical:roundoff.valid?{unitRoundoff:roundoff.unitRoundoff,operationCounts:roundoff.operationCounts,scope:roundoff.scope}:{reason:roundoff.reason}};
-    const admitted=f.source==='actual-moon-presenter'&&f.input?.stellarSeparated&&f.input?.coverageMutant&&f.input?.challengeApplied&&f.input?.restored&&f.input?.compositeOpaque;if(!admitted){limited=true;result.inputUnresolved=true;}
+    const admitted=f.source==='actual-moon-presenter'&&f.input?.stellarSeparated&&f.input?.coverageMutant&&f.input?.challengeApplied&&f.input?.compositeOpaque;if(!admitted){limited=true;result.inputUnresolved=true;}
+    result.presented=moonPresentedBinding(f);if(!result.presented.valid||f.input?.restored!==true||f.input?.enteredPixelsRestored!==true){limited=true;result.normalOutputUnresolved=true;}
     for(let y=0;y<f.on.height;y++)for(let x=0;x<f.on.width;x++){
       // Only wholly interior pixel footprints belong to the opaque-disc claim;
       // antialiased boundary footprints are explicitly outside this measurement.
@@ -120,25 +151,84 @@ function moonContribution(frames,{moon,minimumFrames=60}={}){
   if(frames.some((f,i)=>!finite(f.nativeNow)||(i&&f.nativeNow<=frames[i-1].nativeNow)))limited=true;
   return{schema:'r003b-s1-moon-contribution/1',verdict:failed?'FAIL':limited?'INCONCLUSIVE':'PASS',absenceProven:!failed&&!limited,frames:out,scope:'Actual Moon-presenter stellar-on/off and uniform stellar challenge; raw linear and exact encoded pixel comparisons, with source-derived binary64 admission only for captured ideal unit-coverage footprints and transparent clouds. Uncertified subcode residuals remain unresolved. A half-coverage control must expose a response at every wholly interior pixel. Neutral/recovery noise or missing input leaves absence unresolved. Morphology alone grants no absence verdict.'};
 }
+function moonPresentedBinding(frame){
+  if(!frame.presented)return{valid:false,reason:'entered normal Moon pixels were not retained'};
+  try{
+    sameImages(frame.on,frame.presented);let replayDifferences=0,normalDifferences=0;
+    for(let i=0;i<frame.on.data.length;i++)if(frame.on.data[i]!==frame.presented.data[i])replayDifferences++;
+    if(frame.normal){sameImages(frame.presented,frame.normal);for(let i=0;i<frame.normal.data.length;i++)if(frame.normal.data[i]!==frame.presented.data[i])normalDifferences++;}
+    return{valid:!replayDifferences&&!normalDifferences,replayDifferences,normalDifferences,scope:'Exact RGBA comparison of entered canvas against replay-on and, when supplied, the separately archived normal Moon layer.'};
+  }catch(error){return{valid:false,reason:String(error.message)};}
+}
+function moonContribution(frames,{moon,minimumFrames=60,onFailure=null}={}){
+  const protocol=observationProtocol({onFailure}),out=[];let limited=false,previous=-Infinity;
+  if(!Number.isInteger(minimumFrames)||minimumFrames<1){protocol.error('series','invalid required observation count');minimumFrames=60;}
+  if(!Array.isArray(frames)){protocol.error('series','missing paired Moon observations');frames=[];}
+  for(const [index,frame]of frames.entries()){
+    // Encoded on/repeat/off is independently decisive. Later linear arms,
+    // opacity controls, numerical admission and sibling frames cannot erase it.
+    for(const error of frame?.completionErrors??[])protocol.error('frame'+index+'/'+error.unit,error.message,error.phase);
+    protocol.unit('frame'+index+'/stellar',()=>frame,f=>observeMoonFailures(f,{moon:f?.moon??moon}));
+    const measured=protocol.unit('frame'+index+'/complete',()=>frame,f=>moonContributionCompleteFrame([f],{moon:f?.moon??moon,minimumFrames:1}));
+    if(measured){out.push({...measured.frames[0],index});limited||=measured.verdict!=='PASS';}
+    if(!finite(frame?.nativeNow)||frame.nativeNow<=previous){limited=true;protocol.error('frame'+index+'/cadence','missing or nonmonotonic native timestamp','admit');}
+    if(finite(frame?.nativeNow))previous=frame.nativeNow;
+  }
+  const complete=frames.length>=minimumFrames&&out.length===frames.length;
+  if(frames.length<minimumFrames)protocol.error('series','requires '+minimumFrames+' complete paired raw observations','complete');
+  const summary=protocol.summary({complete,limited});
+  return{schema:'r003b-s1-moon-contribution/1',...summary,absenceProven:summary.verdict==='PASS',frames:out,scope:'Actual presenter intervention; exact entered/normal/replay pixels, source-derived binary64 admission, all seven arms and per-pixel half-coverage response. Encoded partial leakage retains FAIL; absent or mismatched inputs grant no absence or partial PASS.'};
+}
 function seriesCoverage(frames,{intervalMs=50}={}){if(!Array.isArray(frames)||frames.length<2)throw Error('missing first-paint series');const stages=new Set(),gaps=[],races=[],missed=[];let previous=-Infinity;for(let i=0;i<frames.length;i++){const f=frames[i];if(![f.deadlineMs,f.actualMs].every(finite))throw Error('missing native cadence timestamp');if(f.actualMs<previous)missed.push({index:i,reason:'nonmonotonic capture order'});if(i)gaps.push(f.actualMs-previous);previous=f.actualMs;if(f.actualMs-f.deadlineMs>=intervalMs)missed.push({index:i,latenessMs:f.actualMs-f.deadlineMs});if(f.stage!==f.stageAfter||f.identity!==f.identityAfter)races.push(i);else stages.add(f.stage);}const missingStages=['first-paint','preview','refined'].filter(s=>!stages.has(s));return{complete:!missingStages.length&&!races.length&&!missed.length,targetIntervalMs:intervalMs,maxGapMs:Math.max(...gaps),meanGapMs:gaps.reduce((s,v)=>s+v,0)/gaps.length,gapsMs:gaps,missedDeadlines:missed.length,missed,races,missingStages};}
-function comparePerformance({baseline,control,candidate},{partial=false}={}){
-  for(const [role,runs]of Object.entries({baseline,control,candidate})){
-    if(!Array.isArray(runs)||runs.length>3||!partial&&runs.length!==3)throw Error(role+' requires three performance repetitions');
-    for(const r of runs)if(r.durationMs<3000||r.frames<2||!['meanMs','p95Ms','releaseToComposedMs','domCanvasBackingBytes','displayedCanvasArea'].every(k=>finite(r[k])))throw Error('invalid performance sample '+role);
+function comparePerformance(runs,{partial=false,onFailure=null}={}){
+  const protocol=observationProtocol({onFailure}),accepted={baseline:[],control:[],candidate:[]},measurements={},backing=new Set();
+  for(const role of ['baseline','control','candidate']){
+    const samples=runs?.[role];if(!Array.isArray(samples)){protocol.error(role,'missing performance repetitions');continue;}
+    if(samples.length>3||!partial&&samples.length!==3)protocol.error(role,role+' requires three performance repetitions','complete');
+    for(const [index,value]of samples.entries())protocol.unit(role+'/'+index,()=>{
+      if(!value||value.durationMs<3000||value.frames<2||!['meanMs','p95Ms','releaseToComposedMs','domCanvasBackingBytes','displayedCanvasArea'].every(k=>finite(value[k])))throw Error('invalid performance sample '+role);return value;
+    },sample=>{
+      accepted[role].push(sample);backing.add(sample.domCanvasBackingBytes);
+      let fail=backing.size>1;const controls=[...accepted.baseline,...accepted.control],controlsComplete=accepted.baseline.length===3&&accepted.control.length===3&&runs.baseline.length===3&&runs.control.length===3;
+      if(controlsComplete&&role==='candidate')for(const key of ['meanMs','p95Ms','releaseToComposedMs']){const values=controls.map(r=>r[key]);fail||=sample[key]<Math.min(...values)||sample[key]>Math.max(...values);}
+      return{verdict:fail?'FAIL':'INCONCLUSIVE',reason:'Admitted performance sample exceeds the complete control spread or differs in backing bytes'};
+    });
   }
-  const controls=[...baseline,...control],measurements={},complete=baseline.length===3&&control.length===3&&candidate.length===3,controlsComplete=baseline.length===3&&control.length===3;let fail=false;
-  // A control range can expand until all six control repetitions exist. An
-  // earlier candidate outlier is not conclusive until that range is complete.
-  if(controlsComplete)for(const key of ['meanMs','p95Ms','releaseToComposedMs']){
-    const b=controls.map(x=>x[key]),n=candidate.map(x=>x[key]),range=[Math.min(...b),Math.max(...b)],inside=n.every(x=>x>=range[0]&&x<=range[1]);
-    measurements[key]={baseline:b,candidate:n,controlRange:range,withinSpread:inside};fail||=!inside;
-  }
-  const backing=new Set([...controls,...candidate].map(x=>x.domCanvasBackingBytes));fail||=backing.size>1;measurements.domCanvasBackingBytes=[...backing];
-  measurements.displayedCanvasArea={baseline:baseline.map(x=>x.displayedCanvasArea),candidate:candidate.map(x=>x.displayedCanvasArea),relativeDelta:candidate.length&&baseline.length?candidate[0].displayedCanvasArea/baseline[0].displayedCanvasArea-1:null};
-  return{verdict:fail?'FAIL':complete?'PASS':'INCONCLUSIVE',complete,controlsComplete,measurements,memoryScope:'attached DOM canvas backing bytes only; excludes detached R0035 patch canvases, GPU and process memory'};
+  const {baseline,control,candidate}=accepted,controls=[...baseline,...control],controlsComplete=baseline.length===3&&control.length===3&&runs?.baseline?.length===3&&runs?.control?.length===3;
+  if(controlsComplete)for(const key of ['meanMs','p95Ms','releaseToComposedMs']){const b=controls.map(x=>x[key]),n=candidate.map(x=>x[key]),range=[Math.min(...b),Math.max(...b)];measurements[key]={baseline:b,candidate:n,controlRange:range,withinSpread:n.every(x=>x>=range[0]&&x<=range[1])};}
+  measurements.domCanvasBackingBytes=[...backing];measurements.displayedCanvasArea={baseline:baseline.map(x=>x.displayedCanvasArea),candidate:candidate.map(x=>x.displayedCanvasArea),relativeDelta:candidate.length&&baseline.length?candidate[0].displayedCanvasArea/baseline[0].displayedCanvasArea-1:null};
+  return{...protocol.summary({complete:baseline.length===3&&control.length===3&&candidate.length===3}),controlsComplete,measurements,memoryScope:'attached DOM canvas backing bytes only; excludes detached R0035 patch canvases, GPU and process memory'};
 }
 
-function periodicity(im){checkImage(im);if(im.width<16||im.height<16)throw Error('periodicity crop too small');const lum=luminance(im),w=im.width,h=im.height,sigma=3,radius=9,kernel=Array.from({length:2*radius+1},(_,i)=>Math.exp(-((i-radius)**2)/(2*sigma*sigma))),norm=kernel.reduce((a,b)=>a+b,0);for(let i=0;i<kernel.length;i++)kernel[i]/=norm;const tmp=new Float64Array(lum.length),blur=new Float64Array(lum.length);for(let y=0;y<h;y++)for(let x=0;x<w;x++)for(let d=-radius;d<=radius;d++)tmp[y*w+x]+=lum[y*w+Math.max(0,Math.min(w-1,x+d))]*kernel[d+radius];for(let y=0;y<h;y++)for(let x=0;x<w;x++)for(let d=-radius;d<=radius;d++)blur[y*w+x]+=tmp[Math.max(0,Math.min(h-1,y+d))*w+x]*kernel[d+radius];const rw=w-8,rh=h-8,xs=new Array(rw).fill(0),ys=new Array(rh).fill(0),res=[];for(let y=4;y<h-4;y++)for(let x=4;x<w-4;x++){const v=lum[y*w+x]-blur[y*w+x];res.push(v);xs[x-4]+=v/rh;ys[y-4]+=v/rw;}const mean=res.reduce((a,b)=>a+b,0)/res.length,std=Math.sqrt(res.reduce((s,v)=>s+(v-mean)**2,0)/res.length);function axis(v){let best={ampGrey:0,pitchPx:null};const n=v.length,mean=v.reduce((a,b)=>a+b,0)/n;for(let f=Math.max(1,Math.ceil(n/16));f<=Math.floor(n/2);f++){let re=0,im=0,sum=0;for(let i=0;i<n;i++){const win=.5-.5*Math.cos(2*Math.PI*i/(n-1)),a=2*Math.PI*f*i/n;re+=(v[i]-mean)*win*Math.cos(a);im-=(v[i]-mean)*win*Math.sin(a);sum+=win;}const amp=2*Math.hypot(re,im)/sum;if(amp>best.ampGrey)best={ampGrey:amp,pitchPx:n/f};}return best;}return{residualStd:std,x:axis(xs),y:axis(ys),method:'luminance minus Gaussian sigma3; trim4px; Hann axis spectra at2..16px'};}
+// Relocated scalar/axis statistic from tools/qa/r003b_s1_periodicity.py at
+// 3851194a5bc7c2e358ae4c14be100b4d0f927d59. Preserve scipy's default
+// sigma=3, reflect boundary, truncate=4 (radius12), and the donor's rounding.
+function roundDecimal(value,digits){
+  if(!finite(value)||value===0)return value;
+  const bytes=new DataView(new ArrayBuffer(8));bytes.setFloat64(0,Math.abs(value));const bits=bytes.getBigUint64(0),exponent=Number((bits>>52n)&2047n),fraction=bits&((1n<<52n)-1n),mantissa=exponent?fraction+(1n<<52n):fraction,shift=(exponent?exponent-1023:1-1023)-52;
+  let numerator=mantissa*10n**BigInt(digits),denominator=1n;if(shift>=0)numerator<<=BigInt(shift);else denominator<<=BigInt(-shift);
+  let q=numerator/denominator;const remainder=numerator%denominator;if(2n*remainder>denominator||2n*remainder===denominator&&(q&1n))q++;
+  return Math.sign(value)*Number(q)/10**digits;
+}
+function periodicity(im){
+  checkImage(im);if(im.width<16||im.height<16)throw Error('periodicity crop too small');
+  const lum=luminance(im),w=im.width,h=im.height,sigma=3,radius=12,kernel=Array.from({length:25},(_,i)=>Math.exp(-.5*(i-radius)**2/(sigma*sigma))),norm=kernel.reduce((a,b)=>a+b,0);for(let i=0;i<kernel.length;i++)kernel[i]/=norm;
+  const reflect=(i,n)=>{while(i<0||i>=n)i=i<0?-i-1:2*n-i-1;return i;},tmp=new Float64Array(lum.length),blur=new Float64Array(lum.length);
+  // scipy gaussian_filter applies its one-dimensional passes in axis order.
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)for(let d=-radius;d<=radius;d++)tmp[y*w+x]+=lum[reflect(y+d,h)*w+x]*kernel[d+radius];
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)for(let d=-radius;d<=radius;d++)blur[y*w+x]+=tmp[y*w+reflect(x+d,w)]*kernel[d+radius];
+  const rw=w-8,rh=h-8,xs=new Array(rw).fill(0),ys=new Array(rh).fill(0),res=[];
+  for(let y=4;y<h-4;y++)for(let x=4;x<w-4;x++){const v=lum[y*w+x]-blur[y*w+x];res.push(v);xs[x-4]+=v;ys[y-4]+=v;}
+  for(let x=0;x<rw;x++)xs[x]/=rh;for(let y=0;y<rh;y++)ys[y]/=rw;
+  const mean=res.reduce((a,b)=>a+b,0)/res.length,std=Math.sqrt(res.reduce((sum,v)=>sum+(v-mean)**2,0)/res.length);
+  function axis(profile){
+    const n=profile.length;if(n<16)return null;const average=profile.reduce((a,b)=>a+b,0)/n,win=Array.from({length:n},(_,i)=>.5-.5*Math.cos(2*Math.PI*i/(n-1))),sum=win.reduce((a,b)=>a+b,0),eligible=[];let best=0,k=0;
+    for(let f=Math.ceil(n/16);f<=Math.floor(n/2);f++){let re=0,im=0;for(let i=0;i<n;i++){const value=(profile[i]-average)*win[i],angle=2*Math.PI*f*i/n;re+=value*Math.cos(angle);im-=value*Math.sin(angle);}const magnitude=Math.hypot(re,im);eligible.push(magnitude);if(magnitude>best){best=magnitude;k=f;}}
+    eligible.sort((a,b)=>a-b);const m=eligible.length,median=(m%2?eligible[(m-1)/2]:(eligible[m/2-1]+eligible[m/2])/2)+1e-12;
+    return{pitchPx:k?roundDecimal(n/k,2):Infinity,ampGrey:roundDecimal(2*best/sum,3),peakToMedian:roundDecimal(best/median,1)};
+  }
+  return{residualStd:roundDecimal(std,3),x:axis(xs),y:axis(ys),method:'Donor3851194a scalar/axis statistic: luminance minus sigma3 Gaussian; reflect edges; truncate4/radius12; trim4; Hann spectra2..16px; std/amplitude round3, pitch round2, peak/median round1.'};
+}
 function sha256(bytes){return crypto.createHash('sha256').update(bytes).digest('hex');}
 function starSharpness(im,{exclude=()=>false,minimumExcess=8}={}){
   const lum=luminance(im),peaks=[];
@@ -189,4 +279,4 @@ function calibratePositionFit(kind,{image,box,nominal,scaleCss}){
 }
 function canonicalJSON(value){const visit=v=>Array.isArray(v)?v.map(visit):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,visit(v[k])])):v;return JSON.stringify(visit(value));}
 function verifyArtifact(root,entry){if(!entry||typeof entry.path!=='string'||!entry.path||path.isAbsolute(entry.path)||entry.path.split(/[\\/]/).includes('..')||!/^([a-f0-9]{64})$/.test(entry.sha256))throw Error('missing or unsafe artifact custody');const file=path.resolve(root,entry.path);const bytes=fs.readFileSync(file);if(bytes.length!==entry.bytes||sha256(bytes)!==entry.sha256)throw Error('artifact identity mismatch: '+entry.path);return bytes;}
-module.exports={checkImage,encodePng,decodePng,translateImage,crop,enlarge,rgbaAt,roundedDistance,regionMasks,comparePixels,statistics,percentile,luminance,fitGaussianPeak,fitMoonLimb,fitHorizon,estimateShift,estimateCloudShift,starSharpness,moonSharpness,calibratePositionFit,starThroughDisc,moonRoundoffModel,observeMoonFailures,moonContribution,seriesCoverage,comparePerformance,periodicity,sha256,canonicalJSON,verifyArtifact};
+module.exports={observationProtocol,moonPresentedBinding,checkImage,encodePng,decodePng,translateImage,crop,enlarge,rgbaAt,roundedDistance,regionMasks,comparePixels,statistics,percentile,luminance,fitGaussianPeak,fitMoonLimb,fitHorizon,estimateShift,estimateCloudShift,starSharpness,moonSharpness,calibratePositionFit,starThroughDisc,moonRoundoffModel,observeMoonFailures,moonContribution,seriesCoverage,comparePerformance,periodicity,sha256,canonicalJSON,verifyArtifact};

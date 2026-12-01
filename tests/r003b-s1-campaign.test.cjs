@@ -2,6 +2,12 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const {campaign,cells,recipe}=require('../tools/qa/r003b_s1_campaign.cjs');
 const {validateCampaign}=require('../tools/qa/r003b_campaign_common.cjs');
+test('viewing X29 maps only to the three existing scintillation cells with the scoped 45 minute lifetime',()=>{
+  const shared=require('../tools/qa/r003b_campaign_common.cjs');assert.equal(cells.length,75);assert.ok(campaign.requiredRows.includes('X29'));
+  const viewing=cells.filter(c=>c.rowIds.includes('X29'));assert.equal(viewing.length,3);assert.deepEqual(viewing.map(c=>c.engine),['chromium','firefox','webkit']);
+  for(const c of viewing){assert.equal(c.kind,'scintillation');assert.deepEqual(c.rowIds,['S1-10','X29']);assert.equal(c.timeoutMs,2700000);assert.deepEqual(c.viewingSupplement,shared.makeViewingPlan({scope:'s1-canvas'}));assert.equal(c.viewingSupplement.inventory.filter(i=>i.kind==='still').length,27);}
+  assert.equal(campaign.requiredRows.filter(id=>/^S1-/.test(id)).length,17);
+});
 test('campaign declares every numbered row and every required scene, weather, engine and DPR',()=>{
   assert.doesNotThrow(()=>validateCampaign(campaign,cells));
   for(const engine of ['chromium','firefox','webkit']){
@@ -67,7 +73,7 @@ function callerBoundary(t,kind,{failure='write',badGeometry=false}={}){
   const cell=cells.find(c=>c.kind===kind&&(kind==='weather'?c.weather==='cloud50':kind==='geometry'?c.scene==='day':true));
   const image={width:325,height:530,data:new Uint8Array(325*530*4).fill(20)};for(let p=0;p<325*530;p++)image.data[4*p+3]=255;
   patch(t,K,'waitForStage',async()=>{});patch(t,K,'saveArtifact',()=>({path:'boundary-only',bytes:1,sha256:'0'.repeat(64)}));
-  patch(t,C,'validateTriplet',()=>({valid:true}));patch(t,C,'validateCaptureBinding',()=>true);patch(t,C,'loadImage',()=>image);
+  patch(t,C,'validateTripletMetadata',()=>({valid:true}));patch(t,C,'validateTriplet',()=>({valid:true}));patch(t,C,'validateCaptureBinding',()=>true);patch(t,C,'loadImage',()=>image);
   patch(t,A,'crop',im=>im);patch(t,A,'enlarge',im=>im);patch(t,A,'translateImage',im=>({...im,translation:.5}));
   patch(t,A,'estimateCloudShift',(_a,b)=>({valid:true,dx:b.translation??.2,dy:0}));
   let captures=0,opens=0;
@@ -123,7 +129,7 @@ test('actual registration caller checkpoints acquired Moon leakage before raw ar
     variants[name]={png:'data:image/png;base64,'+A.encodePng(im).toString('base64'),linearBase64:Buffer.from(linear.buffer).toString('base64'),width,height};
   }
   const probe={available:true,source:'actual-moon-presenter',nativeNow:20,owner:'refined',sourceIdentity:'paired-frame',sourceUtcMs:123,geometry:{cx:20,cy:20,r:12},input:{stellarSeparated:true,coverageMutant:true,challengeApplied:true,restored:true,compositeOpaque:true},variants};
-  const state={stage:'refined',publication:'paired-frame',clock:123,renderedClock:123,nativeNow:20,dpr:1,hashes:{preview:'stable',refined:'stable'},urls:{preview:url,refined:url,cloud:url},layers:{refined:{hostRect:[0,0,40,40],backing:[40,40]},moon:{visibility:'visible'}},features:{moon:{active:true,cx:20,cy:20,r:12}},refined:{displayed:{identity:'paired-frame',utcMs:123}}};
+  const state={stage:'refined',publication:'paired-frame',clock:123,renderedClock:123,nativeNow:20,dpr:1,hashes:{preview:'stable',refined:'stable'},urls:{preview:url,refined:url,cloud:url,moon:url},layers:{refined:{hostRect:[0,0,40,40],backing:[40,40]},moon:{visibility:'visible'}},features:{moon:{active:true,cx:20,cy:20,r:12}},refined:{displayed:{identity:'paired-frame',utcMs:123}}};
   let frame=0;const testSubject={identity:{commit:'a'.repeat(40),tree:'b'.repeat(40),runtimeDigest:'c'.repeat(64)},role:'baseline',browser:{version:()=> 'boundary-only'},host:{kind:'boundary-test'},page:{screenshot:async()=>png,viewportSize:()=>({width,height})},frame:{frameElement:async()=>({boundingBox:async()=>({x:0,y:0})}),evaluate:async fn=>{if(fn===K.probeMoonContribution)return structuredClone(probe);if(fn.toString().includes('requestAnimationFrame')){if(frame++)throw Error('controlled later Moon frame failed');return;}return structuredClone(state);}},close:async()=>{}};
   const rows=[],events=[],write=fs.writeFileSync;t.after(()=>{fs.writeFileSync=write;});
   fs.writeFileSync=function(name,...args){if(String(name).endsWith('-opacity-000-on.png')){events.push('moon-archive');throw Error('controlled Moon arm archive failed');}return write.call(this,name,...args);};
@@ -131,4 +137,51 @@ test('actual registration caller checkpoints acquired Moon leakage before raw ar
   await assert.rejects(()=>driver.runCell({cell,outputDir:root,openSubject:async()=>testSubject,recordRows:value=>{events.push('checkpoint');rows.push(...value);},writeJSON:async()=>{}}),/controlled later Moon frame/);
   assert.equal(rows[0].id,'S1-07');assert.equal(rows[0].verdict,'FAIL');assert.ok(events.indexOf('checkpoint')<events.indexOf('moon-archive'),JSON.stringify(events));
   assert.ok(fs.existsSync(path.join(root,'baseline-registration-opacity-000-failure.json')));
+});
+
+for(const jump of [true,false])test('actual handoff caller retains its first transition before a later archive read fails: jump='+jump,async t=>{
+  const h=callerBoundary(t,'handoff',{failure:'close'}),C=require('../tools/qa/r003b_s1_compare.cjs'),read=C.loadImage;
+  if(!jump)patch(t,A,'fitGaussianPeak',()=>({valid:true,x:20,y:20}));
+  patch(t,C,'loadImage',(root,record,name)=>{if(record.meta.role==='candidate'&&record.meta.stage==='refined'){h.events.push('later-archive-read');throw Error('controlled later transition raw archive failed');}return read(root,record,name);});
+  await assert.rejects(()=>h.driver.runCell(h.ctx),/controlled close/);assert.equal(h.rows.some(r=>r.id==='S1-09'&&r.verdict==='FAIL'),jump);if(jump)assert.ok(h.events.indexOf('checkpoint')<h.events.indexOf('later-archive-read'),JSON.stringify(h.events));
+});
+test('actual handoff caller adjudicates card discontinuity before later feature inputs are absent',async t=>{
+  const h=callerBoundary(t,'handoff',{failure:'close'}),C=require('../tools/qa/r003b_s1_compare.cjs'),read=C.loadImage;patch(t,A,'fitGaussianPeak',()=>({valid:true,x:20,y:20}));
+  patch(t,C,'loadImage',(root,record,name)=>{const im=read(root,record,name);if(record.meta.role==='candidate'&&record.meta.stage==='refined'){if(name==='refined'){h.events.push('later-feature-read');throw Error('controlled feature raw archive failed');}return{...im,data:Uint8Array.from(im.data,(v,i)=>i%4===3?v:v+10)};}return im;});
+  await assert.rejects(()=>h.driver.runCell(h.ctx),/controlled close/);assert.ok(h.rows.some(r=>r.id==='S1-09'&&r.verdict==='FAIL'));assert.ok(h.events.indexOf('checkpoint')<h.events.indexOf('later-feature-read'),JSON.stringify(h.events));
+});
+for(const excess of [true,false])test('actual periodicity caller adjudicates each crop before a later crop fails: excess='+excess,async t=>{
+  const h=callerBoundary(t,'geometry',{failure:'none'});h.ctx.cell={...h.ctx.cell,scene:'owner',rowIds:['S1-11']};let count=0;
+  patch(t,A,'periodicity',()=>{count++;if(count===8){h.events.push('later-crop');throw Error('controlled later crop failed');}return{residualStd:excess&&count===7?2:1,x:{ampGrey:1},y:{ampGrey:1}};});
+  const r=await h.driver.runCell(h.ctx);assert.equal(r.rows.find(r=>r.id==='S1-11').verdict,excess?'FAIL':'INCONCLUSIVE');assert.equal(h.rows.some(r=>r.id==='S1-11'&&r.verdict==='FAIL'),excess);if(excess)assert.ok(h.events.indexOf('checkpoint')<h.events.indexOf('later-crop'),JSON.stringify(h.events));
+});
+test('actual geometry caller forwards the comparator checkpoint before later raw image access',async t=>{
+  const h=callerBoundary(t,'geometry',{failure:'none'}),C=require('../tools/qa/r003b_s1_compare.cjs'),compare=C.compareTriplet,read=C.loadImage;
+  patch(t,C,'compareTriplet',args=>{args.recordRows([{id:'S1-03',verdict:'FAIL',reason:'controlled bound geometry failure',evidence:[]}]);return compare(args);});
+  patch(t,C,'loadImage',(root,record,name)=>{if(record.meta.role==='candidate'){h.events.push('later-image');throw Error('controlled later image read failed');}return read(root,record,name);});
+  await assert.rejects(()=>h.driver.runCell(h.ctx),/controlled later image/);assert.ok(h.rows.some(r=>r.id==='S1-03'&&r.verdict==='FAIL'));assert.ok(h.events.indexOf('checkpoint')<h.events.indexOf('later-image'));
+});
+
+for(const supplementalFailure of [false,true])test('viewing caller retains S1-10 FAIL and supplies synchronous raw adapters before supplement failure='+supplementalFailure,async t=>{
+  const driver=require('../tools/qa/r003b_s1_campaign.cjs'),shared=require('../tools/qa/r003b_campaign_common.cjs'),capture=require('../tools/qa/r003b_s1_capture.cjs'),compare=require('../tools/qa/r003b_s1_compare.cjs'),events=[],observed=[];let clockRead=0,pixel=0;
+  // Synthetic Node-only caller schedule: no browser clock is modified by this test.
+  patch(t,globalThis,'performance',{now:()=>{const at=clockRead++;return Math.floor(at/3)*30000+(at%3===2?20001:0);}});
+  patch(t,capture,'waitForStage',async()=>{});
+  const acquired=args=>{
+    if(args.meta?.viewingItem){assert.equal(args.strictLayers,false);const value={schema:'synthetic-adapter-only'};args.onCapture(value);return value;}
+    const value={before:{refined:{scintillationError:'known acquired native error'},scintillation:{refined:{eligible:1}}}};args.onCapture?.(value);return value;
+  };
+  patch(t,capture,'captureRecord',async args=>{events.push(args.meta?.viewingItem?'watch-raw':'filed-raw');return acquired(args);});
+  patch(t,capture,'captureStable',async args=>{events.push('fixed-raw');return acquired(args);});
+  patch(t,compare,'loadImage',()=>({width:1,height:1,data:Uint8Array.from([++pixel,0,0,255])}));
+  patch(t,shared,'collectViewingSupplement',async(ctx,adapters)=>{
+    events.push('supplement');assert.ok(observed.some(row=>row.id==='S1-10'&&row.verdict==='FAIL'));assert.equal(adapters.initScripts[0].script,capture.initObservation);assert.equal(adapters.initScripts[0].arg.holdMs,0);
+    let callbacks=0;for(const target of [null,123])await adapters.capture({meta:{viewingItem:'synthetic-only',viewingTargetUtcMs:target},onCapture:()=>callbacks++});assert.equal(callbacks,2);
+    if(supplementalFailure)throw Error('controlled supplemental acquisition failed');
+    return{row:{id:'X29',verdict:'OWNER',reason:'synthetic complete acquisition; no visual verdict',evidence:[]},packet:{schema:'synthetic-packet-only',acquisitionStatus:'COMPLETE'}};
+  });
+  const ctx={cell:cells.find(c=>c.kind==='scintillation'),outputDir:'synthetic-caller-only',recordRows:rows=>{events.push('checkpoint');observed.push(...rows);},openSubject:async role=>({role,frame:{evaluate:async()=>({nativeClock:true})},close:async()=>{}}),writeJSON:async()=>events.push('report')};
+  if(supplementalFailure)await assert.rejects(()=>driver.runCell(ctx),/controlled supplemental/);
+  else{const result=await driver.runCell(ctx);assert.equal(result.rows.find(r=>r.id==='S1-10').verdict,'FAIL');assert.equal(result.rows.find(r=>r.id==='X29').verdict,'OWNER');assert.equal(result.measurements.viewingSupplement.acquisitionStatus,'COMPLETE');}
+  assert.ok(events.indexOf('checkpoint')<events.indexOf('supplement'));assert.ok(events.includes('watch-raw'));assert.ok(events.includes('fixed-raw'));
 });

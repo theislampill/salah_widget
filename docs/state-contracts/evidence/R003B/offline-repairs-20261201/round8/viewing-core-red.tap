@@ -1,0 +1,124 @@
+TAP version 13
+# Subtest: viewing supplement lists every real-time mode, A2 role and exact simulated target
+not ok 1 - viewing supplement lists every real-time mode, A2 role and exact simulated target
+  ---
+  duration_ms: 4.900333
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-campaign-common.test.cjs:602:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    makeViewingPlan must implement the campaign boundary
+    + actual - expected
+    
+    + 'undefined'
+    - 'function'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'function'
+  actual: 'undefined'
+  operator: 'strictEqual'
+  stack: |-
+    required (<WORKSPACE>/r003b-s1/tests/r003b-campaign-common.test.cjs:16:34)
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-campaign-common.test.cjs:603:13)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: viewing publication requires a real write of the same accepted object at frozen UTC
+not ok 2 - viewing publication requires a real write of the same accepted object at frozen UTC
+  ---
+  duration_ms: 2.66573
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-campaign-common.test.cjs:612:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    observeViewingPublications must implement the campaign boundary
+    + actual - expected
+    
+    + 'undefined'
+    - 'function'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'function'
+  actual: 'undefined'
+  operator: 'strictEqual'
+  stack: |-
+    required (<WORKSPACE>/r003b-s1/tests/r003b-campaign-common.test.cjs:16:34)
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-campaign-common.test.cjs:613:16)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: viewing pixel deltas require raw dimensions and distinguish zero from a known changed pixel
+not ok 3 - viewing pixel deltas require raw dimensions and distinguish zero from a known changed pixel
+  ---
+  duration_ms: 0.413606
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-campaign-common.test.cjs:622:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    viewingPixelDelta must implement the campaign boundary
+    + actual - expected
+    
+    + 'undefined'
+    - 'function'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'function'
+  actual: 'undefined'
+  operator: 'strictEqual'
+  stack: |-
+    required (<WORKSPACE>/r003b-s1/tests/r003b-campaign-common.test.cjs:16:34)
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-campaign-common.test.cjs:623:14)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: viewing target admission rejects metadata-only, stale, uncalibrated and changed publications
+not ok 4 - viewing target admission rejects metadata-only, stale, uncalibrated and changed publications
+  ---
+  duration_ms: 0.960189
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-campaign-common.test.cjs:627:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    admitViewingPublication must implement the campaign boundary
+    + actual - expected
+    
+    + 'undefined'
+    - 'function'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'function'
+  actual: 'undefined'
+  operator: 'strictEqual'
+  stack: |-
+    required (<WORKSPACE>/r003b-s1/tests/r003b-campaign-common.test.cjs:16:34)
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-campaign-common.test.cjs:628:14)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 0
+# fail 4
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 242.288259

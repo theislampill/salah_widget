@@ -1,0 +1,1709 @@
+{
+  "schema": "r003b-s2-exact-line-snapshots/1",
+  "createdAtUtc": "2026-12-01T19:34:11.744657+00:00",
+  "repository": "<WORKSPACE>/r003b-s2",
+  "rule": "Complete exact source line excluding newline terminator, leading whitespace retained, file SHA256 and line-text SHA256. Root must rebind later shared-file changes.",
+  "anchors": {
+    "docs/state-contracts/R003B-S2.md:39": {
+      "file": "docs/state-contracts/R003B-S2.md",
+      "line": 39,
+      "fileSha256": "688ed53bbcacaa092c2f8a07f15b7ea9c1563c69f2d6fa39d211dc20306d9394",
+      "lineText": "## 2. Measurement clarification awaiting owner disposition",
+      "lineTextSha256": "4868374f908f87447fe7c789ce57fe2060da10e1c263aed9436bbd1aca8ac12c"
+    },
+    "docs/state-contracts/R003B-owner-decisions-proposed.md:9": {
+      "file": "docs/state-contracts/R003B-owner-decisions-proposed.md",
+      "line": 9,
+      "fileSha256": "6736999c8e0efc22291d154501d3652516ea1612221886b7ac87a4c7fd61ef9c",
+      "lineText": "| **D-MEASURE \u2014 Which precise interpretation governs S2 baseline and healthy-pixel rows?** | **Clarify explicitly:** apply the 0.24\u00b7J derivation to timing-only lead; compare raw positions to the exact rounded percentage model on baseline; snaps have zero *dynamic* lead but retain the measured static offset; healthy differences must equal the predicted old-to-new anchor displacement, not an assumed universal 0.7 px. **Retain literal e=0/0.7 wording:** the known baseline arithmetic contradicts it, so these rows remain blocked. **Defer:** instruments can be prepared, no adoption verdict. | Approve the explicit separation: it tests the intended timing defect without hiding spatial error. The sampler is built for this interpretation. Candidate **absolute** bounds remain \u22640.5 px dynamic and \u22640.25 px settled, with no subtraction of its static error. Proposed explanatory change only; no threshold waiver is inferred. The 2-D aureole fit estimates the exact native lobe's registration centre; approve that definition and its reported fit-admission limits, or specify a different calibrated peak estimator. |",
+      "lineTextSha256": "e6b4550b21e5bbf4bb5433c722958287042ab86b6d178bdc590e673f7a3ac7e6"
+    },
+    "docs/state-contracts/R003B-S2.md:32": {
+      "file": "docs/state-contracts/R003B-S2.md",
+      "line": 32,
+      "fileSha256": "688ed53bbcacaa092c2f8a07f15b7ea9c1563c69f2d6fa39d211dc20306d9394",
+      "lineText": "This prepares **D-S2-RM option (i)**, as expressly authorized by the issue body and the December 1 addendum.",
+      "lineTextSha256": "717cc4d48dca4a7e54950515c143a22acdf01c66785434d58a79dd448d2c1130"
+    },
+    "docs/state-contracts/R003B-owner-decisions-proposed.md:11": {
+      "file": "docs/state-contracts/R003B-owner-decisions-proposed.md",
+      "line": 11,
+      "fileSha256": "6736999c8e0efc22291d154501d3652516ea1612221886b7ac87a4c7fd61ef9c",
+      "lineText": "| **D-S2-RM \u2014 How should reduced motion behave?** | **(i) Follow body:** optics glide with the existing 2.4 s body; registration claim can be qualified. **(ii) Retain jump:** residual up to J for about 2 s is recorded; universal registration cannot be claimed. **(iii) Snap both:** explicitly authorize the body's changed reduced-motion behavior, revise the candidate and rerun body/mode/clip rows. | Select (i), the body-preserving default already authorized for preparation. The candidate uses B (pixel anchors with identical easing), since wrapper blend/stack equality cannot be shown offline. Final clips and exact subject still require approval. |",
+      "lineTextSha256": "3e254046d516473ce231e97a6b23836dfbe2f2b4fd0332db3e5485d25392e6c6"
+    },
+    "src/native/index.html:3229": {
+      "file": "src/native/index.html",
+      "line": 3229,
+      "fileSha256": "615587cb72d30d5513e4641a9377faeed349335751102009f6bfff84a582779d",
+      "lineText": "function paintSolarPresentation(c,A,_REDUCED){",
+      "lineTextSha256": "c1b932ee370dd3cbcc52e02d7bf6c5baa9b461353d6298db9187e036d6a2ada2"
+    },
+    "src/native/index.html:3258": {
+      "file": "src/native/index.html",
+      "line": 3258,
+      "fileSha256": "615587cb72d30d5513e4641a9377faeed349335751102009f6bfff84a582779d",
+      "lineText": "    const sunLift=sunLiftPx.toFixed(1)+\"px\",sunX2=sunX2Px.toFixed(1)+\"px\";",
+      "lineTextSha256": "12dde6944ae0105baa4a1d7d92d6a82f1a47455c75175cf421ba4afe99ee963f"
+    },
+    "src/native/index.html:222": {
+      "file": "src/native/index.html",
+      "line": 222,
+      "fileSha256": "615587cb72d30d5513e4641a9377faeed349335751102009f6bfff84a582779d",
+      "lineText": ".atmo .sunbody{position:absolute;left:0;top:0;width:0;height:0;opacity:var(--sunbodyamt,var(--sunamt,0));",
+      "lineTextSha256": "54ea6fef20ccf5bf5917af42968f177f7b643c7c8ba020c754bb3bd882d7ddc9"
+    },
+    "tests/r003b-s2-source.test.cjs:41": {
+      "file": "tests/r003b-s2-source.test.cjs",
+      "line": 41,
+      "fileSha256": "d80a884b69c30d319d25b2256f3f1b3993211313aeb90f6e3d1fb80bfb5c17e3",
+      "lineText": "test('S2-06 each solar anchor equals the exact rounded body pixel authority',()=>alignment(source));",
+      "lineTextSha256": "e467adcd9c875bf0e8684b0b64035f1e09c3158261bfc7d378a04ff5eb6292bd"
+    },
+    "tests/r003b-s2-source.test.cjs:42": {
+      "file": "tests/r003b-s2-source.test.cjs",
+      "line": 42,
+      "fileSha256": "d80a884b69c30d319d25b2256f3f1b3993211313aeb90f6e3d1fb80bfb5c17e3",
+      "lineText": "test('S2-06 all non-anchor writes and removals stay byte-identical across the filed elevation/horizon sweep',()=>{",
+      "lineTextSha256": "edaacf4cb309f5e23cef93b4a108feea0e07eaff87d135078a5ede6e5b6500d0"
+    },
+    "tests/r003b-s2-source.test.cjs:49": {
+      "file": "tests/r003b-s2-source.test.cjs",
+      "line": 49,
+      "fileSha256": "d80a884b69c30d319d25b2256f3f1b3993211313aeb90f6e3d1fb80bfb5c17e3",
+      "lineText": "test('S2-06 literal target fixtures preserve low Sun, apex, measured line and no-timetable arc geometry',()=>{",
+      "lineTextSha256": "bbdf4fa74b81c775617d7bd284ba2618c7046900fe0f3199bf057ce6db72f97d"
+    },
+    "tests/r003b-s2-source.test.cjs:55": {
+      "file": "tests/r003b-s2-source.test.cjs",
+      "line": 55,
+      "fileSha256": "d80a884b69c30d319d25b2256f3f1b3993211313aeb90f6e3d1fb80bfb5c17e3",
+      "lineText": "test('S2-06 percentage and changed-rounding defects are rejected by semantic position assertions',()=>{",
+      "lineTextSha256": "9b8a038780a4dec35c56c3e89f05016e7a4e67bc465a395e62721d6881ad8fae"
+    },
+    "tests/r003b-s2-source.test.cjs:62": {
+      "file": "tests/r003b-s2-source.test.cjs",
+      "line": 62,
+      "fileSha256": "d80a884b69c30d319d25b2256f3f1b3993211313aeb90f6e3d1fb80bfb5c17e3",
+      "lineText": "test('typed anchor initial values resolve to the unchanged body fallback24px/14px before first publication',()=>{",
+      "lineTextSha256": "64e65484c03daa9a21744c32ead32b88213d04984ce50ee24126466813d3d220"
+    },
+    "tests/r003b-s2-source.test.cjs:67": {
+      "file": "tests/r003b-s2-source.test.cjs",
+      "line": 67,
+      "fileSha256": "d80a884b69c30d319d25b2256f3f1b3993211313aeb90f6e3d1fb80bfb5c17e3",
+      "lineText": "test('S2 product change adds no clock or scheduling calls and leaves body declarations and markup intact',()=>{",
+      "lineTextSha256": "356ff9ea1df4228124447f0907d30f229c5cd8748e46150de58d59ca9a10941f"
+    },
+    "docs/state-contracts/R003B-S2.md:85": {
+      "file": "docs/state-contracts/R003B-S2.md",
+      "line": 85,
+      "fileSha256": "688ed53bbcacaa092c2f8a07f15b7ea9c1563c69f2d6fa39d211dc20306d9394",
+      "lineText": "## 3. Offline work and evidence boundary",
+      "lineTextSha256": "1767ef507ef4d9ec640190461d0c85714eb6df683bf35cf7ef57542e46951672"
+    },
+    "docs/state-contracts/R003B-S2.md:19": {
+      "file": "docs/state-contracts/R003B-S2.md",
+      "line": 19,
+      "fileSha256": "688ed53bbcacaa092c2f8a07f15b7ea9c1563c69f2d6fa39d211dc20306d9394",
+      "lineText": "**Implementation B is selected for this candidate.** A would add transformed wrappers across existing",
+      "lineTextSha256": "d3498f7263d95bca6c8109f4c9f4426e2df55c29d14ceb91e8df555bb34122ce"
+    },
+    "docs/state-contracts/R003B-S2.md:10": {
+      "file": "docs/state-contracts/R003B-S2.md",
+      "line": 10,
+      "fileSha256": "688ed53bbcacaa092c2f8a07f15b7ea9c1563c69f2d6fa39d211dc20306d9394",
+      "lineText": "## 1. Scope and controlling choices",
+      "lineTextSha256": "13c4d93184c6f978028913e8ef3866fba505a1a72969864dd97163b01edbbe5a"
+    },
+    "docs/state-contracts/R003B-S2.md:475": {
+      "file": "docs/state-contracts/R003B-S2.md",
+      "line": 475,
+      "fileSha256": "688ed53bbcacaa092c2f8a07f15b7ea9c1563c69f2d6fa39d211dc20306d9394",
+      "lineText": "## 7. Row disposition and remaining boundaries",
+      "lineTextSha256": "d8e18b42adefaf663c3e4689d218fb951b15e96976f2d4d14b1737e46b2e6f67"
+    },
+    "tools/qa/r003b_s2_registration.cjs:17": {
+      "file": "tools/qa/r003b_s2_registration.cjs",
+      "line": 17,
+      "fileSha256": "b491a79cc71d95a6876eac776915026f810b3187b2d66e65c0e898496d9891a4",
+      "lineText": "function timingOnly({jump,time,reduced=false}){",
+      "lineTextSha256": "3448ce1fc73fd2161c24f634aa0d1e742502e2bee7c9f79ca0369a43ce8c54e9"
+    },
+    "tools/qa/r003b_s2_registration.cjs:20": {
+      "file": "tools/qa/r003b_s2_registration.cjs",
+      "line": 20,
+      "fileSha256": "b491a79cc71d95a6876eac776915026f810b3187b2d66e65c0e898496d9891a4",
+      "lineText": "function exactTargets({x=20,y,paddingWidth=323,paddingHeight=528,representation='percentage'}){",
+      "lineTextSha256": "cfd9607f06f2569aa0c68f5affab0f28f2e824779a4e056b7a1e98a89a3efcb0"
+    },
+    "tools/qa/r003b_s2_registration.cjs:27": {
+      "file": "tools/qa/r003b_s2_registration.cjs",
+      "line": 27,
+      "fileSha256": "b491a79cc71d95a6876eac776915026f810b3187b2d66e65c0e898496d9891a4",
+      "lineText": "function exactModel({start,end,time,reduced=false,representation='percentage',anchorDuration=representation==='px'?2400:1100,anchorEasing=representation==='px'?'ease':'linear',bodyDuration=2400,bodyEasing='ease',snap=false}){",
+      "lineTextSha256": "a28e7af35b39ccc7ad63d950d080c2b4c8950716e1c26f6ccab11dbbf2ba2c3f"
+    },
+    "tools/qa/r003b_s2_native.cjs:56": {
+      "file": "tools/qa/r003b_s2_native.cjs",
+      "line": 56,
+      "fileSha256": "5630f79471713bfdbf9cfd115dd8dd00b1bc9fc348816977b560fc346f73bdc3",
+      "lineText": "async function sampleSynthetic(subject,{jump=20,xJump=0,retarget=false,mutant=null,snap=null,durationMs=retarget?3700:2900,onTrace}={}){",
+      "lineTextSha256": "113cbbe984220157cbe538efef4cc6c299eb3e5eee1db32feb38435b7256a324"
+    },
+    "tools/qa/r003b_s2_native.cjs:179": {
+      "file": "tools/qa/r003b_s2_native.cjs",
+      "line": 179,
+      "fileSha256": "5630f79471713bfdbf9cfd115dd8dd00b1bc9fc348816977b560fc346f73bdc3",
+      "lineText": "function assessBaselineCurve(trace){",
+      "lineTextSha256": "0c174341c6c4fe1925e0f7665e0e2151a99af686dae8b98d159f5f9459334910"
+    },
+    "tools/qa/r003b_s2_campaign.cjs:44": {
+      "file": "tools/qa/r003b_s2_campaign.cjs",
+      "line": 44,
+      "fileSha256": "dbbd67de0f4020d160d3bbaccdf7829d73496380b24643c360bccb655ec2048f",
+      "lineText": "function tracePlot(traces){",
+      "lineTextSha256": "7d70e711902fcb0edbf598e9d0ac118069536cd7eb6ed4bb78f0874c3c5a6d4f"
+    },
+    "tests/r003b-s2-registration.test.cjs:5": {
+      "file": "tests/r003b-s2-registration.test.cjs",
+      "line": 5,
+      "fileSha256": "24fc84e19efe51616b17aa2ba748b765d940641655c4d80226e716f37187e9e2",
+      "lineText": "test('timing-only derivation stays distinct from exact rounded raw positional error',()=>{",
+      "lineTextSha256": "d7263f7a75d1907b51f4fac8f5d248b8895bbc48f8409f29314cc2325a0e00f7"
+    },
+    "tests/r003b-s2-registration.test.cjs:13": {
+      "file": "tests/r003b-s2-registration.test.cjs",
+      "line": 13,
+      "fileSha256": "24fc84e19efe51616b17aa2ba748b765d940641655c4d80226e716f37187e9e2",
+      "lineText": "test('absolute candidate bounds reject old timing, wrong easing, percentage and body-timing mutations',()=>{",
+      "lineTextSha256": "25f9b4ec3416ee410e3aba51e7c319bed9ba1db9ab4d1e3563c81fb024072d6e"
+    },
+    "tools/qa/r003b_s2_native.cjs:46": {
+      "file": "tools/qa/r003b_s2_native.cjs",
+      "line": 46,
+      "fileSha256": "5630f79471713bfdbf9cfd115dd8dd00b1bc9fc348816977b560fc346f73bdc3",
+      "lineText": "function installTargetWriteObserver(){",
+      "lineTextSha256": "d4acab812ca60ef93292901519dd9fd446818b9c0361db19752c3198fb2cf87b"
+    },
+    "tools/qa/r003b_s2_native.cjs:104": {
+      "file": "tools/qa/r003b_s2_native.cjs",
+      "line": 104,
+      "fileSha256": "5630f79471713bfdbf9cfd115dd8dd00b1bc9fc348816977b560fc346f73bdc3",
+      "lineText": "async function startLiveTrace(subject,{durationMs=3400,settledAfter=2600,composeSamples=false,onTrace}={}){",
+      "lineTextSha256": "3064f21ee50d8a439d265b7187afff9057050ea0fb9ae5f36873764c633d9fbb"
+    },
+    "tools/qa/r003b_s2_native.cjs:114": {
+      "file": "tools/qa/r003b_s2_native.cjs",
+      "line": 114,
+      "fileSha256": "5630f79471713bfdbf9cfd115dd8dd00b1bc9fc348816977b560fc346f73bdc3",
+      "lineText": "async function sampleNatural(subject,{frozen=false,captureAureole=false,onTrace,onAureoleObservation}={}){",
+      "lineTextSha256": "74fb44609616fe5451e1b2309f32bbf9f0b1af7639f8e57070f6be6d1cb0b468"
+    },
+    "tools/qa/r003b_s2_native.cjs:191": {
+      "file": "tools/qa/r003b_s2_native.cjs",
+      "line": 191,
+      "fileSha256": "5630f79471713bfdbf9cfd115dd8dd00b1bc9fc348816977b560fc346f73bdc3",
+      "lineText": "function assessNaturalStimulus(trace,{baseline=false}={}){",
+      "lineTextSha256": "965f2baf52212e93acffa32b110f21ee51e7d272e22e931790f7a95f9783f534"
+    },
+    "tools/qa/r003b_s2_registration.cjs:193": {
+      "file": "tools/qa/r003b_s2_registration.cjs",
+      "line": 193,
+      "fileSha256": "b491a79cc71d95a6876eac776915026f810b3187b2d66e65c0e898496d9891a4",
+      "lineText": "function assessFrozenControl(trace,{candidate=false}={}){",
+      "lineTextSha256": "f9e19012629cfff7e7930b644b05d369a6e439a19c915e3ee40e2b1be92659c2"
+    },
+    "tools/qa/r003b_s2_campaign.cjs:71": {
+      "file": "tools/qa/r003b_s2_campaign.cjs",
+      "line": 71,
+      "fileSha256": "dbbd67de0f4020d160d3bbaccdf7829d73496380b24643c360bccb655ec2048f",
+      "lineText": "async function naturalCell(ctx){",
+      "lineTextSha256": "ebe9991154fac594f309302b0463aa1c6b24147a2d540202a1d38b930f8976c3"
+    },
+    "tests/r003b-s2-instruments.test.cjs:34": {
+      "file": "tests/r003b-s2-instruments.test.cjs",
+      "line": 34,
+      "fileSha256": "be2523658bbf0bf0b3179cb11d4ed6dc188a214ac1c9f185f9bea4debfa93dcb",
+      "lineText": "test('natural stimulus rejects a snapped nonzero target instead of passing it as an eased return',()=>{",
+      "lineTextSha256": "1d1519ecdf67809d846522afe39e039f5f9794c15a67ea2a1c02859997b9c2fa"
+    },
+    "tests/r003b-s2-instruments.test.cjs:301": {
+      "file": "tests/r003b-s2-instruments.test.cjs",
+      "line": 301,
+      "fileSha256": "be2523658bbf0bf0b3179cb11d4ed6dc188a214ac1c9f185f9bea4debfa93dcb",
+      "lineText": "test('IA-07 actual target-adoption alignment tolerates IO scheduling but retains body-response and duration defects',()=>{",
+      "lineTextSha256": "36e4c999fc4a7d21b8d3cd1d0add9488a20a499da80524e7192ca5dbb22744d7"
+    },
+    "tests/r003b-s2-instruments.test.cjs:317": {
+      "file": "tests/r003b-s2-instruments.test.cjs",
+      "line": 317,
+      "fileSha256": "be2523658bbf0bf0b3179cb11d4ed6dc188a214ac1c9f185f9bea4debfa93dcb",
+      "lineText": "test('IA-10 both frozen roles are acquired and a transient candidate snap defect defeats the natural control',async()=>{",
+      "lineTextSha256": "4239464311cddef51b41bc958717c24bb74a0d234a5f02f71c6924e5239d288e"
+    },
+    "tests/r003b-s2-instruments.test.cjs:338": {
+      "file": "tests/r003b-s2-instruments.test.cjs",
+      "line": 338,
+      "fileSha256": "be2523658bbf0bf0b3179cb11d4ed6dc188a214ac1c9f185f9bea4debfa93dcb",
+      "lineText": "test('frozen snap admission preserves baseline raw percentage displacement and enforces candidate absolute geometry each frame',()=>{",
+      "lineTextSha256": "0d0e2aa5e39def46279d1f9c5f045a5efd42803b51a3c395a28e33e715251e75"
+    },
+    "tests/r003b-s2-instruments.test.cjs:409": {
+      "file": "tests/r003b-s2-instruments.test.cjs",
+      "line": 409,
+      "fileSha256": "be2523658bbf0bf0b3179cb11d4ed6dc188a214ac1c9f185f9bea4debfa93dcb",
+      "lineText": "test('IA-02 exact natural acquisition through actual campaign failure authority survives the full post-measurement fault matrix',async()=>{",
+      "lineTextSha256": "1bd01a54846ab780184cab71fef54c1b6cf9da1e139256b6036636a50a5d425e"
+    },
+    "docs/state-contracts/R003B-S2.md:74": {
+      "file": "docs/state-contracts/R003B-S2.md",
+      "line": 74,
+      "fileSha256": "688ed53bbcacaa092c2f8a07f15b7ea9c1563c69f2d6fa39d211dc20306d9394",
+      "lineText": "A frozen `simTime` scene is the no-clock-change control. Advancing the Date fixture by 30 minutes does not",
+      "lineTextSha256": "a3017ae98111f47be1cff35560706893c26a515b55aa3bd6b0b7928ffe69b094"
+    },
+    "docs/state-contracts/R003B-S2.md:262": {
+      "file": "docs/state-contracts/R003B-S2.md",
+      "line": 262,
+      "fileSha256": "688ed53bbcacaa092c2f8a07f15b7ea9c1563c69f2d6fa39d211dc20306d9394",
+      "lineText": "### 4.3 Failure custody during acquisition",
+      "lineTextSha256": "a95543021b78bd47d66a46137d32f813181294487cdca6215ec383659beba85c"
+    },
+    "src/native/index.html:46": {
+      "file": "src/native/index.html",
+      "line": 46,
+      "fileSha256": "615587cb72d30d5513e4641a9377faeed349335751102009f6bfff84a582779d",
+      "lineText": "@property --sunvx{syntax:\"<length-percentage>\";inherits:true;initial-value:24px}",
+      "lineTextSha256": "21b34745f24830a9fa55151985cc0ef309ca0701b852631632371c3e1f6941e2"
+    },
+    "src/native/index.html:47": {
+      "file": "src/native/index.html",
+      "line": 47,
+      "fileSha256": "615587cb72d30d5513e4641a9377faeed349335751102009f6bfff84a582779d",
+      "lineText": "@property --sunvy{syntax:\"<length-percentage>\";inherits:true;initial-value:14px}",
+      "lineTextSha256": "b78d1987098996565eb73724ae0989cde3308724364d8d017b0bb4914fd1078e"
+    },
+    "src/native/index.html:52": {
+      "file": "src/native/index.html",
+      "line": 52,
+      "fileSha256": "615587cb72d30d5513e4641a9377faeed349335751102009f6bfff84a582779d",
+      "lineText": ".c{transition:--sunvx 2.4s ease,--sunvy 2.4s ease}",
+      "lineTextSha256": "24a109181008f772f77e99287c37d93d3e12f57281c199196c59f1b958bebbc4"
+    },
+    "src/native/index.html:3267": {
+      "file": "src/native/index.html",
+      "line": 3267,
+      "fileSha256": "615587cb72d30d5513e4641a9377faeed349335751102009f6bfff84a582779d",
+      "lineText": "    c.style.setProperty(\"--sunvx\",sunX2);",
+      "lineTextSha256": "98dfb446c342550da73e284355c25fc3229c9973b1e7c14b71ea4413f9424fb0"
+    },
+    "src/native/index.html:3268": {
+      "file": "src/native/index.html",
+      "line": 3268,
+      "fileSha256": "615587cb72d30d5513e4641a9377faeed349335751102009f6bfff84a582779d",
+      "lineText": "    c.style.setProperty(\"--sunvy\",sunLift);",
+      "lineTextSha256": "37258ba9c5626732257064aa4e66591c017d978e84dc2f8c60e67afa9cc6413e"
+    },
+    "tools/qa/r003b_s2_registration.cjs:88": {
+      "file": "tools/qa/r003b_s2_registration.cjs",
+      "line": 88,
+      "fileSha256": "b491a79cc71d95a6876eac776915026f810b3187b2d66e65c0e898496d9891a4",
+      "lineText": "function assessRegistration(trace,{dynamic=.5,settled=.25}={}){",
+      "lineTextSha256": "79f16067e75aebe7b793291028d0126eb775ab3348dab25d806cfb7205a3d314"
+    },
+    "tools/qa/r003b_s2_native.cjs:88": {
+      "file": "tools/qa/r003b_s2_native.cjs",
+      "line": 88,
+      "fileSha256": "5630f79471713bfdbf9cfd115dd8dd00b1bc9fc348816977b560fc346f73bdc3",
+      "lineText": "function assessRetarget(trace){",
+      "lineTextSha256": "2bf28a8314471cb9e13294d9438d6d5cbd60c4db86414c88d26aa424c757f8d7"
+    },
+    "tests/r003b-s2-source.test.cjs:78": {
+      "file": "tests/r003b-s2-source.test.cjs",
+      "line": 78,
+      "fileSha256": "d80a884b69c30d319d25b2256f3f1b3993211313aeb90f6e3d1fb80bfb5c17e3",
+      "lineText": "test('candidate source drives both axes with the unchanged body ease in normal and reduced modes',()=>{",
+      "lineTextSha256": "cfad9ca5e1327551e8501bb61669fd4327df0159a226937a169a909c6e1112c3"
+    },
+    "tests/r003b-s2-registration.test.cjs:19": {
+      "file": "tests/r003b-s2-registration.test.cjs",
+      "line": 19,
+      "fileSha256": "24fc84e19efe51616b17aa2ba748b765d940641655c4d80226e716f37187e9e2",
+      "lineText": "test('missing, hidden, interrupted and nonmonotonic native traces never pass',()=>{",
+      "lineTextSha256": "fd0081df0e1bbcb3caca6a6873b23c97de5c9056111ca063b964262fb59837c8"
+    },
+    "tests/r003b-s2-instruments.test.cjs:8": {
+      "file": "tests/r003b-s2-instruments.test.cjs",
+      "line": 8,
+      "fileSha256": "be2523658bbf0bf0b3179cb11d4ed6dc188a214ac1c9f185f9bea4debfa93dcb",
+      "lineText": "test('retarget control rejects a new transition starting away from the identical presented value',()=>{",
+      "lineTextSha256": "9cec3d47f581227716059e3f57c5b02c10feedfa9d92f9fbc93e0e83302c40a9"
+    },
+    "docs/state-contracts/R003B-S2.md:12": {
+      "file": "docs/state-contracts/R003B-S2.md",
+      "line": 12,
+      "fileSha256": "688ed53bbcacaa092c2f8a07f15b7ea9c1563c69f2d6fa39d211dc20306d9394",
+      "lineText": "The filed visible-Sun presentation contract remains controlling: the target owner is",
+      "lineTextSha256": "5c312652e3f483df6cf215262dbb40c02246ccdabef1a89d3a0ffc6f0703d4e1"
+    },
+    "docs/state-contracts/R003B-S2.md:155": {
+      "file": "docs/state-contracts/R003B-S2.md",
+      "line": 155,
+      "fileSha256": "688ed53bbcacaa092c2f8a07f15b7ea9c1563c69f2d6fa39d211dc20306d9394",
+      "lineText": "### 4.1 Discriminating controls and retained limits",
+      "lineTextSha256": "f5d35b7f15344c77be37b026c2beaf4fe1033e343e200b6743a7435dab29581a"
+    },
+    "src/native/index.html:828": {
+      "file": "src/native/index.html",
+      "line": 828,
+      "fileSha256": "615587cb72d30d5513e4641a9377faeed349335751102009f6bfff84a582779d",
+      "lineText": "const MOTIONFULL = (q.get(\"motion\")||\"\")===\"full\";// &motion=full \u2192 force full animation even under OS prefers-reduced-motion. DEFAULT respects accessibility (motion reduced when the OS asks), but this gives an honest override for testing and for users who want it",
+      "lineTextSha256": "0c05f77d67d1f12f23fe02a8b03e79997370f8aa0673e00364e7359486d66215"
+    },
+    "tools/qa/r003b_s2_campaign.cjs:31": {
+      "file": "tools/qa/r003b_s2_campaign.cjs",
+      "line": 31,
+      "fileSha256": "dbbd67de0f4020d160d3bbaccdf7829d73496380b24643c360bccb655ec2048f",
+      "lineText": "function overrides(cell,extra={}){",
+      "lineTextSha256": "56f05c066af0d3fe568efe24d0db77fd1c11b6d93f7fe3c9439f1cc0662602c6"
+    },
+    "tools/qa/r003b_s2_registration.cjs:105": {
+      "file": "tools/qa/r003b_s2_registration.cjs",
+      "line": 105,
+      "fileSha256": "b491a79cc71d95a6876eac776915026f810b3187b2d66e65c0e898496d9891a4",
+      "lineText": "function compareBodyTraces(baseline,candidate,{limit=.25,alignment='sampler'}={}){",
+      "lineTextSha256": "4fc4e14f77c388364a56a733c7a9dd70ecb8fc932d8e6a4dc088a6dc3dc45f3a"
+    },
+    "tools/qa/r003b_s2_campaign.cjs:49": {
+      "file": "tools/qa/r003b_s2_campaign.cjs",
+      "line": 49,
+      "fileSha256": "dbbd67de0f4020d160d3bbaccdf7829d73496380b24643c360bccb655ec2048f",
+      "lineText": "async function syntheticCell(ctx){",
+      "lineTextSha256": "5115b0daeab40019bf156cecf263568db1035dd6d4d824f2aca1503f93014174"
+    },
+    "tests/r003b-s2-registration.test.cjs:28": {
+      "file": "tests/r003b-s2-registration.test.cjs",
+      "line": 28,
+      "fileSha256": "24fc84e19efe51616b17aa2ba748b765d940641655c4d80226e716f37187e9e2",
+      "lineText": "test('body preservation compares measured elapsed-time curves and rejects changed duration',()=>{",
+      "lineTextSha256": "c260892cb613c1af8fbdb1a12a49a9b6749d5db8425639a6450480b2b3477d76"
+    },
+    "tests/r003b-s2-instruments.test.cjs:327": {
+      "file": "tests/r003b-s2-instruments.test.cjs",
+      "line": 327,
+      "fileSha256": "be2523658bbf0bf0b3179cb11d4ed6dc188a214ac1c9f185f9bea4debfa93dcb",
+      "lineText": "test('a surviving body-timing mutant fails S2-05 as well as the registration control',async()=>{",
+      "lineTextSha256": "fdeceec55849c4d17a793ac6c6f4817207abd744d0461ea6b7c22022c5a9ef39"
+    },
+    "tests/r003b-s2-instruments.test.cjs:332": {
+      "file": "tests/r003b-s2-instruments.test.cjs",
+      "line": 332,
+      "fileSha256": "be2523658bbf0bf0b3179cb11d4ed6dc188a214ac1c9f185f9bea4debfa93dcb",
+      "lineText": "test('native target-write observation timestamps writes without inspecting or aligning to the body response',()=>{",
+      "lineTextSha256": "a956bb4837fff06e7ee40fc4bf121e89dc7f3eb1fe5a057a1e2d6c9cf618b076"
+    },
+    "docs/state-contracts/R003B-S2.md:191": {
+      "file": "docs/state-contracts/R003B-S2.md",
+      "line": 191,
+      "fileSha256": "688ed53bbcacaa092c2f8a07f15b7ea9c1563c69f2d6fa39d211dc20306d9394",
+      "lineText": "intermediate timing or target defect. The body-timing mutant is a dependency of S2-05 itself, alongside",
+      "lineTextSha256": "4425a1685af647e5602019b19d1c79ef5eb7aebbbfa8a73c03bdbd851b2d6d3b"
+    },
+    "tests/real-sky/native-solar-startup.test.cjs:47": {
+      "file": "tests/real-sky/native-solar-startup.test.cjs",
+      "line": 47,
+      "fileSha256": "cd43b2cf1bb4197e57e8dd79e2945bf08686f992cacf7945e274d61959cf8a8f",
+      "lineText": "  assert.equal(settled['--sunvx'],settled['--sunx2'],'x anchor is exactly the body pixel target');",
+      "lineTextSha256": "bb8b1873eb3f91f00a5a14cb9c52a2cf8e66ac285915637ac4db19a18495dc6d"
+    },
+    "tests/real-sky/native-solar-startup.test.cjs:48": {
+      "file": "tests/real-sky/native-solar-startup.test.cjs",
+      "line": 48,
+      "fileSha256": "cd43b2cf1bb4197e57e8dd79e2945bf08686f992cacf7945e274d61959cf8a8f",
+      "lineText": "  assert.equal(settled['--sunvy'],settled['--sunlift'],'y anchor is exactly the body pixel target');",
+      "lineTextSha256": "6b75e9687b7cacb4582937be20dead4ee3105a55237c0e55ddbc247214aa9eb5"
+    },
+    "tests/weather-no-timetable-withdrawal.test.cjs:155": {
+      "file": "tests/weather-no-timetable-withdrawal.test.cjs",
+      "line": 155,
+      "fileSha256": "c9534f1de26fff71ad7d34fdba33f14eaa3d6831a8bacc381483bacd14a21967",
+      "lineText": " assert.equal(style.getPropertyValue('--sunvx'),style.getPropertyValue('--sunx2'));",
+      "lineTextSha256": "562e6bb1a8de0d0191cda3b537d582511f56f10863f92c8ff62c7560b319af6f"
+    },
+    "tests/weather-no-timetable-withdrawal.test.cjs:156": {
+      "file": "tests/weather-no-timetable-withdrawal.test.cjs",
+      "line": 156,
+      "fileSha256": "c9534f1de26fff71ad7d34fdba33f14eaa3d6831a8bacc381483bacd14a21967",
+      "lineText": " assert.equal(style.getPropertyValue('--sunvy'),style.getPropertyValue('--sunlift'));",
+      "lineTextSha256": "be84b5c264674230b8a4a9121cb84aa1032f9390e0e073c7fcc8fedd8a02327a"
+    },
+    "tools/qa/r003b_s2_registration.cjs:60": {
+      "file": "tools/qa/r003b_s2_registration.cjs",
+      "line": 60,
+      "fileSha256": "b491a79cc71d95a6876eac776915026f810b3187b2d66e65c0e898496d9891a4",
+      "lineText": "function anchorRepresentation(html){",
+      "lineTextSha256": "69c4d3a73c665d37693c0d7d86aeb88018e7be9e8d847baab41486b037b01fe3"
+    },
+    "src/native/index.html:183": {
+      "file": "src/native/index.html",
+      "line": 183,
+      "fileSha256": "615587cb72d30d5513e4641a9377faeed349335751102009f6bfff84a582779d",
+      "lineText": ".c.sky-initializing,.c.sky-initializing .sky *,.c.sky-initializing .atmo *,.c.sky-initializing .wfx *,.c.sky-initializing .climate *,.c.sky-initializing .scrim{transition:none!important}",
+      "lineTextSha256": "2407e58e326ee80500420e3690d12d3b93b8f3b33b78ea23e4e5127205844491"
+    },
+    "src/native/index.html:198": {
+      "file": "src/native/index.html",
+      "line": 198,
+      "fileSha256": "615587cb72d30d5513e4641a9377faeed349335751102009f6bfff84a582779d",
+      "lineText": ".c.fast,.c.fast *{transition:none!important}   /* fast-forward: snap every layer (sky, moon position/opacity, clouds) each frame \u2014 dense frames read smooth, no lagging/lurching/see-through mid-transition */",
+      "lineTextSha256": "9dcb36e33ec5191144c4a6d9bb6df9bbc2267f3711a60bc6b6b024df2b5c1e50"
+    },
+    "tools/qa/r003b_s2_registration.cjs:177": {
+      "file": "tools/qa/r003b_s2_registration.cjs",
+      "line": 177,
+      "fileSha256": "b491a79cc71d95a6876eac776915026f810b3187b2d66e65c0e898496d9891a4",
+      "lineText": "function assessSnap(trace,{candidate=false}={}){",
+      "lineTextSha256": "541bb5840b1cb5bb20ef19a5946b7ec206c25b08dce1087fdc88a51eaf86484c"
+    },
+    "tools/qa/r003b_s2_native.cjs:155": {
+      "file": "tools/qa/r003b_s2_native.cjs",
+      "line": 155,
+      "fileSha256": "5630f79471713bfdbf9cfd115dd8dd00b1bc9fc348816977b560fc346f73bdc3",
+      "lineText": "async function sampleClockSeek(subject,{onTrace}={}){",
+      "lineTextSha256": "1deda4d1bb007800c4d4188e959835cedcda755990c0a75891e444d9ffeca4a3"
+    },
+    "tools/qa/r003b_s2_native.cjs:164": {
+      "file": "tools/qa/r003b_s2_native.cjs",
+      "line": 164,
+      "fileSha256": "5630f79471713bfdbf9cfd115dd8dd00b1bc9fc348816977b560fc346f73bdc3",
+      "lineText": "function firstPaintScript(){",
+      "lineTextSha256": "08afcc6499855719e135bf8b63b9f220b9bd9576e079263679fb191bb7669c7d"
+    },
+    "tools/qa/r003b_s2_native.cjs:167": {
+      "file": "tools/qa/r003b_s2_native.cjs",
+      "line": 167,
+      "fileSha256": "5630f79471713bfdbf9cfd115dd8dd00b1bc9fc348816977b560fc346f73bdc3",
+      "lineText": "async function readFirstPaint(subject){",
+      "lineTextSha256": "cf98444736d68ec3bc635b1153f1dfbed1bf3d982a4d85b6d9d33650c5e0fd8a"
+    },
+    "tools/qa/r003b_s2_campaign.cjs:91": {
+      "file": "tools/qa/r003b_s2_campaign.cjs",
+      "line": 91,
+      "fileSha256": "dbbd67de0f4020d160d3bbaccdf7829d73496380b24643c360bccb655ec2048f",
+      "lineText": "async function snapCell(ctx){",
+      "lineTextSha256": "11a31890d6c240a269b101fe1a3311ec73c4eb83d761d24b3f96656492584361"
+    },
+    "tests/r003b-s2-source.test.cjs:83": {
+      "file": "tests/r003b-s2-source.test.cjs",
+      "line": 83,
+      "fileSha256": "d80a884b69c30d319d25b2256f3f1b3993211313aeb90f6e3d1fb80bfb5c17e3",
+      "lineText": "test('snap scope applies to the card anchor and both body groups, and a scope removal is rejected',()=>{",
+      "lineTextSha256": "fdaee018ef0bc0933e55ba5cc873c81078d367091ebaf2c435ab5b8a7335539a"
+    },
+    "tools/qa/r003b_s2_registration.cjs:134": {
+      "file": "tools/qa/r003b_s2_registration.cjs",
+      "line": 134,
+      "fileSha256": "b491a79cc71d95a6876eac776915026f810b3187b2d66e65c0e898496d9891a4",
+      "lineText": "async function collectGateC(subject,{mutant=null}={}){",
+      "lineTextSha256": "4c0b4cd7423ede9a1d0890b4affe5b662fefc3f0c18475a74e58e208b5884f19"
+    },
+    "tools/qa/r003b_s2_registration.cjs:138": {
+      "file": "tools/qa/r003b_s2_registration.cjs",
+      "line": 138,
+      "fileSha256": "b491a79cc71d95a6876eac776915026f810b3187b2d66e65c0e898496d9891a4",
+      "lineText": "function requiredOpticsForScene(scene){",
+      "lineTextSha256": "404918fec32472d40a5f5a0acf1bea5d7c11493dfb50a57b3ff296e9bc3b5732"
+    },
+    "tools/qa/r003b_s2_registration.cjs:144": {
+      "file": "tools/qa/r003b_s2_registration.cjs",
+      "line": 144,
+      "fileSha256": "b491a79cc71d95a6876eac776915026f810b3187b2d66e65c0e898496d9891a4",
+      "lineText": "function assessGateC({baseline,control,candidate,mutant,requiredOptics}){",
+      "lineTextSha256": "c10f9c40f5e2117fbe9fbf35aacd12cdc3449722c3e14a842528b4b0d5de069a"
+    },
+    "tools/qa/r003b_s2_campaign.cjs:103": {
+      "file": "tools/qa/r003b_s2_campaign.cjs",
+      "line": 103,
+      "fileSha256": "dbbd67de0f4020d160d3bbaccdf7829d73496380b24643c360bccb655ec2048f",
+      "lineText": "async function gateCCell(ctx){",
+      "lineTextSha256": "547d3f2e196649fe8ad9c5ec3424e050cefc154002fefdba85a1b304f07916ca"
+    },
+    "tools/qa/r003b_s2_campaign.cjs:9": {
+      "file": "tools/qa/r003b_s2_campaign.cjs",
+      "line": 9,
+      "fileSha256": "dbbd67de0f4020d160d3bbaccdf7829d73496380b24643c360bccb655ec2048f",
+      "lineText": "const CIRRUS={code:2,cloud:35,cloudLow:0,cloudMid:20,cloudHigh:30,temperature:-5,rh:80,dewPoint:-8,wind:2};",
+      "lineTextSha256": "0e1e30e82a23ed57f0167c1dbd014c1f8d2dcc987ca2bdd282a626d42969f492"
+    },
+    "tools/qa/r003b_s2_campaign.cjs:10": {
+      "file": "tools/qa/r003b_s2_campaign.cjs",
+      "line": 10,
+      "fileSha256": "dbbd67de0f4020d160d3bbaccdf7829d73496380b24643c360bccb655ec2048f",
+      "lineText": "const CREP={code:2,cloud:50,cloudLow:0,cloudMid:45,cloudHigh:5,temperature:25,rh:80,dewPoint:18,wind:2};",
+      "lineTextSha256": "482693d4d94d153df43baee28f41579b95be594730654ea16e48968a5b82151d"
+    },
+    "tools/qa/r003b_combined_campaign.cjs:307": {
+      "file": "tools/qa/r003b_combined_campaign.cjs",
+      "line": 307,
+      "fileSha256": "39b6e8221e68b74dbed32488a0996f90f866517e2105e74dddeaaecdcef3bdc6",
+      "lineText": "async function runCell({cell,openSubject,outputDir,writeJSON,recordRows,signal}){",
+      "lineTextSha256": "d5ea834cfc1a3033dd75df8762bad07be9f06161395088be171ddf16fab85050"
+    },
+    "tests/r003b-s2-registration.test.cjs:60": {
+      "file": "tests/r003b-s2-registration.test.cjs",
+      "line": 60,
+      "fileSha256": "24fc84e19efe51616b17aa2ba748b765d940641655c4d80226e716f37187e9e2",
+      "lineText": "test('Gate C refuses disappearance or ancestor opacity changes even while other optics remain aligned',()=>{",
+      "lineTextSha256": "9b7f80b4a3319806f37b47e1cc57268a8fc6d5ea29020d63355324648765a153"
+    },
+    "tests/r003b-s2-registration.test.cjs:68": {
+      "file": "tests/r003b-s2-registration.test.cjs",
+      "line": 68,
+      "fileSha256": "24fc84e19efe51616b17aa2ba748b765d940641655c4d80226e716f37187e9e2",
+      "lineText": "test('Gate C measures each opacity envelope separately and withholds unstable display controls',()=>{",
+      "lineTextSha256": "c42fdd4fa395dedb62d51b5646b2fa2d6b0787382fb63d1902a34a50c53d214c"
+    },
+    "tests/r003b-s2-registration.test.cjs:75": {
+      "file": "tests/r003b-s2-registration.test.cjs",
+      "line": 75,
+      "fileSha256": "24fc84e19efe51616b17aa2ba748b765d940641655c4d80226e716f37187e9e2",
+      "lineText": "test('Gate C requires the named physical stimulus and a visible rejected mutant of that optic',()=>{",
+      "lineTextSha256": "9abc7febe77e21cd7bd4026077d4d35222c7e98de9d1125fc8c17cae93cdfec6"
+    },
+    "tests/r003b-s2-registration.test.cjs:82": {
+      "file": "tests/r003b-s2-registration.test.cjs",
+      "line": 82,
+      "fileSha256": "24fc84e19efe51616b17aa2ba748b765d940641655c4d80226e716f37187e9e2",
+      "lineText": "test('Gate C rejects unreadable or incomplete appearance observations rather than treating them as equal',()=>{",
+      "lineTextSha256": "746e7d1d6abb4f7d70fe9545b6c0267419066259c64cc903a9e91882de2b96f9"
+    },
+    "tests/r003b-s2-registration.test.cjs:87": {
+      "file": "tests/r003b-s2-registration.test.cjs",
+      "line": 87,
+      "fileSha256": "24fc84e19efe51616b17aa2ba748b765d940641655c4d80226e716f37187e9e2",
+      "lineText": "test('Gate C scene requirements name the forced or natural optic, with no inferred generic substitute',()=>{",
+      "lineTextSha256": "26ae7d4445bd475198393e62447e8fe0923cfe674e9ac77cbb56508373dc8993"
+    },
+    "tests/r003b-s2-instruments.test.cjs:78": {
+      "file": "tests/r003b-s2-instruments.test.cjs",
+      "line": 78,
+      "fileSha256": "be2523658bbf0bf0b3179cb11d4ed6dc188a214ac1c9f185f9bea4debfa93dcb",
+      "lineText": "test('Gate C detects centre-screen anchors and opacity changes, and refuses missing controls',()=>{",
+      "lineTextSha256": "e1583551458459a0374f2b3a86d0d9ffc00af53c0061f1a05de13f5ca83f5eae"
+    },
+    "docs/state-contracts/R003B-S2.md:129": {
+      "file": "docs/state-contracts/R003B-S2.md",
+      "line": 129,
+      "fileSha256": "688ed53bbcacaa092c2f8a07f15b7ea9c1563c69f2d6fa39d211dc20306d9394",
+      "lineText": "| Settled Gate C | 33 | Halo/sundogs/pillar at 05:50,12:30,18:55; natural cirrus; natural crepuscular rays | S2-08 |",
+      "lineTextSha256": "e353ae31e295bff074241b3648445e400ffe14370373027fb581b49476e7f53a"
+    },
+    "docs/state-contracts/R003B-S2.md:153": {
+      "file": "docs/state-contracts/R003B-S2.md",
+      "line": 153,
+      "fileSha256": "688ed53bbcacaa092c2f8a07f15b7ea9c1563c69f2d6fa39d211dc20306d9394",
+      "lineText": "INCONCLUSIVE. Fixtures are fixed across subjects, with no silent time adjustment to obtain a desired gate.",
+      "lineTextSha256": "d51206d1fd18f617b2d72e63b6c2fb99b9d0ccfb7e00a4e437684686f103b4aa"
+    },
+    "tools/qa/r003b_s2_registration.cjs:199": {
+      "file": "tools/qa/r003b_s2_registration.cjs",
+      "line": 199,
+      "fileSha256": "b491a79cc71d95a6876eac776915026f810b3187b2d66e65c0e898496d9891a4",
+      "lineText": "function attributeStaticOptics({baseline,control,candidate,reverted,regions={}}){",
+      "lineTextSha256": "a336b83ad46fd15440fdc768d7d059dad79437ee778a4b7fec4354620a2003fa"
+    },
+    "tools/qa/r003b_s2_native.cjs:217": {
+      "file": "tools/qa/r003b_s2_native.cjs",
+      "line": 217,
+      "fileSha256": "5630f79471713bfdbf9cfd115dd8dd00b1bc9fc348816977b560fc346f73bdc3",
+      "lineText": "async function revertAnchorOnly(subject){",
+      "lineTextSha256": "1b41b93ad3426dc82728e3230e4ff51efc747465b172150e758aeedcec601c5f"
+    },
+    "tools/qa/r003b_s2_campaign.cjs:113": {
+      "file": "tools/qa/r003b_s2_campaign.cjs",
+      "line": 113,
+      "fileSha256": "dbbd67de0f4020d160d3bbaccdf7829d73496380b24643c360bccb655ec2048f",
+      "lineText": "async function healthyCell(ctx){",
+      "lineTextSha256": "053078d3480cf12b82b3a737fa37d757be6de993538c7a98945ce7a61c05591a"
+    },
+    "tests/r003b-s2-instruments.test.cjs:71": {
+      "file": "tests/r003b-s2-instruments.test.cjs",
+      "line": 71,
+      "fileSha256": "be2523658bbf0bf0b3179cb11d4ed6dc188a214ac1c9f185f9bea4debfa93dcb",
+      "lineText": "test('healthy pixels require the repeated baseline and actual anchor-reverted composite at every changed pixel',()=>{",
+      "lineTextSha256": "ea4b377141dbf6f37770d8d3584aaa03748a22dab975599017d8db15b22d99d8"
+    },
+    "tests/r003b-s2-instruments.test.cjs:350": {
+      "file": "tests/r003b-s2-instruments.test.cjs",
+      "line": 350,
+      "fileSha256": "be2523658bbf0bf0b3179cb11d4ed6dc188a214ac1c9f185f9bea4debfa93dcb",
+      "lineText": "test('all S2 cell families checkpoint adjudicated failures before artifact, cleanup, or later-role awaits',async()=>{",
+      "lineTextSha256": "a6ca88527d4e92aa56fe3e5d4f20c0cc18be4af3a3e9be96e5b54b639a359cae"
+    },
+    "docs/state-contracts/R003B-S2.md:203": {
+      "file": "docs/state-contracts/R003B-S2.md",
+      "line": 203,
+      "fileSha256": "688ed53bbcacaa092c2f8a07f15b7ea9c1563c69f2d6fa39d211dc20306d9394",
+      "lineText": "envelope. Otherwise that pixel is UNATTRIBUTED and S2-09 fails. Sky, header, footer, glass, arc, borders and",
+      "lineTextSha256": "704d61c6baf416a75b32e58260b5566ce49dc5ad8a2638ad670ec8079a035438"
+    },
+    "src/native/index.html:482": {
+      "file": "src/native/index.html",
+      "line": 482,
+      "fileSha256": "615587cb72d30d5513e4641a9377faeed349335751102009f6bfff84a582779d",
+      "lineText": "<div class=\"c sky-pending sky-initializing\">",
+      "lineTextSha256": "abc91f6e6159b7cb1f9d3017a1bf4108a4847ca4da8409e23f444f2af1fd30cc"
+    },
+    "tools/qa/r003b_s2_native.cjs:269": {
+      "file": "tools/qa/r003b_s2_native.cjs",
+      "line": 269,
+      "fileSha256": "5630f79471713bfdbf9cfd115dd8dd00b1bc9fc348816977b560fc346f73bdc3",
+      "lineText": "async function startNativeClip(subject,{outputDir,ffmpeg,ffprobe,fps=60,fixture,headed,onObservation}){",
+      "lineTextSha256": "4bab8197fe8a31ebbeffc64d6c090f9f1d547062fcb1ecc127f2a8f546144583"
+    },
+    "tools/qa/r003b_s2_native.cjs:211": {
+      "file": "tools/qa/r003b_s2_native.cjs",
+      "line": 211,
+      "fileSha256": "5630f79471713bfdbf9cfd115dd8dd00b1bc9fc348816977b560fc346f73bdc3",
+      "lineText": "function assessClipAcquisition({codecOkay,cadence,nativeCadence,hostCadence,markerMatch}){",
+      "lineTextSha256": "d562c3655880216f82740be59ad751ec1cd2b63bcf8bc3470df63a8828a38f96"
+    },
+    "tools/qa/r003b_s2_clip.cjs:7": {
+      "file": "tools/qa/r003b_s2_clip.cjs",
+      "line": 7,
+      "fileSha256": "5d56772a3933169a214a9b62defa217c36c51b696b942147645d9aaa74305e74",
+      "lineText": "function encodePanelMarker(nonce,index,hostTime,nativeTime){",
+      "lineTextSha256": "1bafc6ee2d92d02974e618d6e2e23459201553e42b264fcdf7c1433ee4cdf49f"
+    },
+    "tools/qa/r003b_s2_clip.cjs:26": {
+      "file": "tools/qa/r003b_s2_clip.cjs",
+      "line": 26,
+      "fileSha256": "5d56772a3933169a214a9b62defa217c36c51b696b942147645d9aaa74305e74",
+      "lineText": "function decodePanelMarker(image,preferred=null){",
+      "lineTextSha256": "0334d079f00ceddcbf4e9fd2bbf84987770a15d2a3dd6016395b138fb7ba02ec"
+    },
+    "tools/qa/r003b_s2_clip.cjs:69": {
+      "file": "tools/qa/r003b_s2_clip.cjs",
+      "line": 69,
+      "fileSha256": "5d56772a3933169a214a9b62defa217c36c51b696b942147645d9aaa74305e74",
+      "lineText": "function createClipFrameAdmission({nonce,hostFrames,paintLog,maxGapMs=1000/30+1}){",
+      "lineTextSha256": "ab9e7e829e2ebfc280b59955598b119382be3a53902d37b27eb0e846f6f19baa"
+    },
+    "tools/qa/r003b_s2_clip.cjs:104": {
+      "file": "tools/qa/r003b_s2_clip.cjs",
+      "line": 104,
+      "fileSha256": "5d56772a3933169a214a9b62defa217c36c51b696b942147645d9aaa74305e74",
+      "lineText": "function qualifyClipFrames({nonce,decodedFrames,hostFrames,paintLog,traceFrames,maxGapMs=1000/30+1,partial=false}){",
+      "lineTextSha256": "64d10cf59ffb46ee3b50088173f90e6a4326f9ce8a5f650fb7a03bb805fe59d4"
+    },
+    "tools/qa/r003b_s2_clip.cjs:130": {
+      "file": "tools/qa/r003b_s2_clip.cjs",
+      "line": 130,
+      "fileSha256": "5d56772a3933169a214a9b62defa217c36c51b696b942147645d9aaa74305e74",
+      "lineText": "async function waitForOwnedWindow({title,readWindows,now=()=>performance.now(),wait=ms=>new Promise(resolve=>setTimeout(resolve,ms)),timeoutMs=5000,pollMs=100}){",
+      "lineTextSha256": "5508dbf4ed947380b4930eeba0a8283f1c98251804f146cc36d9a54b9e1dd264"
+    },
+    "tools/qa/r003b_s2_clip.cjs:146": {
+      "file": "tools/qa/r003b_s2_clip.cjs",
+      "line": 146,
+      "fileSha256": "5d56772a3933169a214a9b62defa217c36c51b696b942147645d9aaa74305e74",
+      "lineText": "async function decodeClipFrames({ffmpeg,filename,probe,timeoutMs=60000,onFrame}){",
+      "lineTextSha256": "8733a11fd97c038f345fdb1b1af8bc055ec6a871a5ccc7914a2d1fbba61042f5"
+    },
+    "tools/qa/r003b_s2_clip.cjs:170": {
+      "file": "tools/qa/r003b_s2_clip.cjs",
+      "line": 170,
+      "fileSha256": "5d56772a3933169a214a9b62defa217c36c51b696b942147645d9aaa74305e74",
+      "lineText": "function installPanelMarker({nonce,encodeSource,drawSource}){",
+      "lineTextSha256": "3b7be348243475c142c04277c0fed185d5424f71611fdf298c27f9c0ad272edd"
+    },
+    "tools/qa/r003b_s2_clip.cjs:186": {
+      "file": "tools/qa/r003b_s2_clip.cjs",
+      "line": 186,
+      "fileSha256": "5d56772a3933169a214a9b62defa217c36c51b696b942147645d9aaa74305e74",
+      "lineText": "function disposePanelMarker(){",
+      "lineTextSha256": "f3c7eae60d2e55d42511977e4e60709505207e9ed321c2be88ef16f46e50cc30"
+    },
+    "tools/qa/r003b_s2_campaign.cjs:183": {
+      "file": "tools/qa/r003b_s2_campaign.cjs",
+      "line": 183,
+      "fileSha256": "dbbd67de0f4020d160d3bbaccdf7829d73496380b24643c360bccb655ec2048f",
+      "lineText": "async function clipCell(ctx){",
+      "lineTextSha256": "0f45a97d36c41b51b3859162e50cca309a7478c6292dfa182a2726282e93bbbc"
+    },
+    "tests/r003b-s2-registration.test.cjs:22": {
+      "file": "tests/r003b-s2-registration.test.cjs",
+      "line": 22,
+      "fileSha256": "24fc84e19efe51616b17aa2ba748b765d940641655c4d80226e716f37187e9e2",
+      "lineText": "test('frame acquisition uses actual timestamps and rejects a 25 fps recording labelled 30 fps',()=>{",
+      "lineTextSha256": "6bf3266813a7ade0c84bb44354729605fa9d3e8506fd0c517affa33b90bad929"
+    },
+    "tests/r003b-s2-instruments.test.cjs:133": {
+      "file": "tests/r003b-s2-instruments.test.cjs",
+      "line": 133,
+      "fileSha256": "be2523658bbf0bf0b3179cb11d4ed6dc188a214ac1c9f185f9bea4debfa93dcb",
+      "lineText": "test('decoded video pixels bind acquisition to the live nonce and exact native samples; seeded wrong, frozen and stale footage fail',()=>{",
+      "lineTextSha256": "702862f792495512329bd3899b9357d84ea20f86f3e5ff1f962e07024d41f22b"
+    },
+    "tests/r003b-s2-instruments.test.cjs:183": {
+      "file": "tests/r003b-s2-instruments.test.cjs",
+      "line": 183,
+      "fileSha256": "be2523658bbf0bf0b3179cb11d4ed6dc188a214ac1c9f185f9bea4debfa93dcb",
+      "lineText": "test('owned-window lookup rejects ambiguity and stops at its bounded deadline',async()=>{",
+      "lineTextSha256": "8fefc9aad2173762a435aa9987a47ff5b6e2b6bdc9faaac5fcdb6b65ccaa64f8"
+    },
+    "tests/r003b-s2-instruments.test.cjs:190": {
+      "file": "tests/r003b-s2-instruments.test.cjs",
+      "line": 190,
+      "fileSha256": "be2523658bbf0bf0b3179cb11d4ed6dc188a214ac1c9f185f9bea4debfa93dcb",
+      "lineText": "test('marker disposal stops the actual installed host rAF and removes its surfaces after a failed capture',()=>{",
+      "lineTextSha256": "2bb86cb1ec2b7698feecfa675c3902023cd5a32bac88b6aa6cd71716165179ba"
+    },
+    "tests/r003b-s2-instruments.test.cjs:395": {
+      "file": "tests/r003b-s2-instruments.test.cjs",
+      "line": 395,
+      "fileSha256": "be2523658bbf0bf0b3179cb11d4ed6dc188a214ac1c9f185f9bea4debfa93dcb",
+      "lineText": "test('IA-02 exact streaming decoder publishes a wrong first-frame nonce before a later decoder failure',async()=>{",
+      "lineTextSha256": "0468c4e519f2fc2db4f1c04936a4246b51fa535ed5ac4fff0e514749fa566e87"
+    },
+    "tests/r003b-s2-instruments.test.cjs:468": {
+      "file": "tests/r003b-s2-instruments.test.cjs",
+      "line": 468,
+      "fileSha256": "be2523658bbf0bf0b3179cb11d4ed6dc188a214ac1c9f185f9bea4debfa93dcb",
+      "lineText": "test('IA-02 exact clip collector and streaming decoder retain a pixel-custody FAIL through decoder, artifact, hash, close and later-role faults',async()=>{",
+      "lineTextSha256": "1398d8479ae3eae318975f9778f117cb165f8d61e8ca331f44a9b65bd34a1272"
+    },
+    "tests/r003b-s2-instruments.test.cjs:484": {
+      "file": "tests/r003b-s2-instruments.test.cjs",
+      "line": 484,
+      "fileSha256": "be2523658bbf0bf0b3179cb11d4ed6dc188a214ac1c9f185f9bea4debfa93dcb",
+      "lineText": "test('IA-02 decoded clip contradictions dominate missing later frames, trace, or panel siblings',()=>{",
+      "lineTextSha256": "10c657d5d26d43ce9173a4b5605e99754652ec5f49837070fd956852712396ef"
+    },
+    "docs/state-contracts/R003B-S2.md:329": {
+      "file": "docs/state-contracts/R003B-S2.md",
+      "line": 329,
+      "fileSha256": "688ed53bbcacaa092c2f8a07f15b7ea9c1563c69f2d6fa39d211dc20306d9394",
+      "lineText": "### 4.4 Native clip acquisition",
+      "lineTextSha256": "b53c64c056957d6c2ba840090708b22d93728b77a2e8e5798e4c79c89eddf402"
+    },
+    "docs/state-contracts/R003B-viewing-pack-proposed.md:74": {
+      "file": "docs/state-contracts/R003B-viewing-pack-proposed.md",
+      "line": 74,
+      "fileSha256": "0263ef0045c9792db88ef052a0b52ca132557c1caf48819f539bb0fcd0d05b33",
+      "lineText": "## Required record for each judge and owner",
+      "lineTextSha256": "f7c60798920fd93863a81d12b76c95abfb6258c8526ccdfad07cdd860eef013f"
+    },
+    "tools/qa/r003b_s2_aureole.mjs:15": {
+      "file": "tools/qa/r003b_s2_aureole.mjs",
+      "line": 15,
+      "fileSha256": "9df8ad122d5b421a7ae3b54bfc7b4f09a8c2b4c088acce6aaf181f0b24fa8863",
+      "lineText": "export function observeCanvasPublications({context,getFrame,getState,identify=frameIdentifier,now=()=>performance.now(),enqueue=queueMicrotask}){",
+      "lineTextSha256": "c5402c9e0bf6adb46a50bf9fd7e998274b24703a6afaa83234caac15356a7908"
+    },
+    "tools/qa/r003b_s2_aureole.mjs:34": {
+      "file": "tools/qa/r003b_s2_aureole.mjs",
+      "line": 34,
+      "fileSha256": "9df8ad122d5b421a7ae3b54bfc7b4f09a8c2b4c088acce6aaf181f0b24fa8863",
+      "lineText": "export function installPublicationBeforeNavigation({observerSource,identifierSource}){",
+      "lineTextSha256": "2bf9ae7f4b0a6a416bff5caf9d384806b0fb839bd8fb0d563cb645c1c43e886a"
+    },
+    "tools/qa/r003b_s2_aureole.mjs:47": {
+      "file": "tools/qa/r003b_s2_aureole.mjs",
+      "line": 47,
+      "fileSha256": "9df8ad122d5b421a7ae3b54bfc7b4f09a8c2b4c088acce6aaf181f0b24fa8863",
+      "lineText": "export function eligibility(raster){",
+      "lineTextSha256": "855805e3991792abb1554c68615d92bc0da2c06d49a6888b1c083b77fc3c8765"
+    },
+    "tools/qa/r003b_s2_aureole.mjs:52": {
+      "file": "tools/qa/r003b_s2_aureole.mjs",
+      "line": 52,
+      "fileSha256": "9df8ad122d5b421a7ae3b54bfc7b4f09a8c2b4c088acce6aaf181f0b24fa8863",
+      "lineText": "export function fitTemplate2D(observed,template,{centre,radius=24,coarse=12,refine=[6,2,.5,.125]}={}){",
+      "lineTextSha256": "647be2c5107f85d859ece91d2337cdda5f92f954f7818f0bf89f6629ad447cdb"
+    },
+    "tools/qa/r003b_s2_aureole.mjs:63": {
+      "file": "tools/qa/r003b_s2_aureole.mjs",
+      "line": 63,
+      "fileSha256": "9df8ad122d5b421a7ae3b54bfc7b4f09a8c2b4c088acce6aaf181f0b24fa8863",
+      "lineText": "export function qualifyPublishedFit(record){",
+      "lineTextSha256": "11d785efc537385fca19941e564f153064e16ca7b930a00eba4a83311c7aaebf"
+    },
+    "tools/qa/r003b_s2_aureole.mjs:76": {
+      "file": "tools/qa/r003b_s2_aureole.mjs",
+      "line": 76,
+      "fileSha256": "9df8ad122d5b421a7ae3b54bfc7b4f09a8c2b4c088acce6aaf181f0b24fa8863",
+      "lineText": "export function qualifyAssay(record){",
+      "lineTextSha256": "879999ba8891bafc4b87743694892d29037ed94908d64d6d501b626a4b2c7754"
+    },
+    "tools/qa/r003b_s2_aureole.mjs:82": {
+      "file": "tools/qa/r003b_s2_aureole.mjs",
+      "line": 82,
+      "fileSha256": "9df8ad122d5b421a7ae3b54bfc7b4f09a8c2b4c088acce6aaf181f0b24fa8863",
+      "lineText": "export function captureCanvasSnapshot(){",
+      "lineTextSha256": "47c9f89f46b69bafc491a6f4abc1f85a797c6c37fef0be542c59c4dd3647ee1d"
+    },
+    "tools/qa/r003b_s2_aureole.mjs:91": {
+      "file": "tools/qa/r003b_s2_aureole.mjs",
+      "line": 91,
+      "fileSha256": "9df8ad122d5b421a7ae3b54bfc7b4f09a8c2b4c088acce6aaf181f0b24fa8863",
+      "lineText": "export function assayCapturedCanvas(snapshot){",
+      "lineTextSha256": "772ce37efdd2febd2585d4720efbfd5af9a345f2ecbec97f13bfdd4439f48798"
+    },
+    "tools/qa/r003b_s2_aureole.mjs:115": {
+      "file": "tools/qa/r003b_s2_aureole.mjs",
+      "line": 115,
+      "fileSha256": "9df8ad122d5b421a7ae3b54bfc7b4f09a8c2b4c088acce6aaf181f0b24fa8863",
+      "lineText": "export function createComposeSampler({getState=()=>window.realSkyState?.(),capture=captureCanvasSnapshot,analyse=assayCapturedCanvas,intervalMs=500,maxSamples=10}={}){",
+      "lineTextSha256": "d127afd80d9d4afb83b9b6eca2545f3c9d3bf913b2b03c6b2aac9ce66cc82316"
+    },
+    "tools/qa/r003b_s2_aureole.mjs:135": {
+      "file": "tools/qa/r003b_s2_aureole.mjs",
+      "line": 135,
+      "fileSha256": "9df8ad122d5b421a7ae3b54bfc7b4f09a8c2b4c088acce6aaf181f0b24fa8863",
+      "lineText": "export function qualifyComposeSample(sample){",
+      "lineTextSha256": "96907282dfa1c9b987e8da6319b02d5a151b1a138b0733b272dedb61b800d411"
+    },
+    "tools/qa/r003b_s2_aureole.mjs:139": {
+      "file": "tools/qa/r003b_s2_aureole.mjs",
+      "line": 139,
+      "fileSha256": "9df8ad122d5b421a7ae3b54bfc7b4f09a8c2b4c088acce6aaf181f0b24fa8863",
+      "lineText": "export function qualifyComposeSamples({samples,errors=[]}={}){",
+      "lineTextSha256": "3ce166e8bb9b4c749408009a6d75b560a2f4c3b2e2170fa02112e6ca920656f0"
+    },
+    "tools/qa/r003b_s2_native.cjs:239": {
+      "file": "tools/qa/r003b_s2_native.cjs",
+      "line": 239,
+      "fileSha256": "5630f79471713bfdbf9cfd115dd8dd00b1bc9fc348816977b560fc346f73bdc3",
+      "lineText": "async function assayAureole(subject,{onObservation,publicationTimeoutMs=60000}={}){",
+      "lineTextSha256": "52bbd2c8fe43524d4fe8f46b677dc3661799c3f750f98e0a60f2f15238477420"
+    },
+    "tests/r003b-s2-assay.test.cjs:5": {
+      "file": "tests/r003b-s2-assay.test.cjs",
+      "line": 5,
+      "fileSha256": "504cbe5531d15bb0add327bf62a2e97e6512f5055bf137df1ef401c3ce3db494",
+      "lineText": "test('2-D clipped-lobe calibration recovers known offsets within0.5px and rejects nonfinite input',async()=>{",
+      "lineTextSha256": "b1052e85cf601367a649118da5972ee1f9b679e1f9e9b029fbff6f6930ae3543"
+    },
+    "tests/r003b-s2-assay.test.cjs:11": {
+      "file": "tests/r003b-s2-assay.test.cjs",
+      "line": 11,
+      "fileSha256": "504cbe5531d15bb0add327bf62a2e97e6512f5055bf137df1ef401c3ce3db494",
+      "lineText": "test('low Sun, partial blend and inactive registration are not mislabelled offset defects',async()=>{",
+      "lineTextSha256": "82d2ebb10fb3a47b5c162c137238acb7387369efb42992395bdd6cb6a387b6d3"
+    },
+    "tests/r003b-s2-assay.test.cjs:16": {
+      "file": "tests/r003b-s2-assay.test.cjs",
+      "line": 16,
+      "fileSha256": "504cbe5531d15bb0add327bf62a2e97e6512f5055bf137df1ef401c3ce3db494",
+      "lineText": "test('compose-only and stale-acceptance controls cannot pass the fresh-job assay; real >2px routes R0034',async()=>{",
+      "lineTextSha256": "2fb001bbbb2932c7a54947d772ac1f78faf292f94c8386f541ee57afd8ae5dbc"
+    },
+    "tests/r003b-s2-assay.test.cjs:24": {
+      "file": "tests/r003b-s2-assay.test.cjs",
+      "line": 24,
+      "fileSha256": "504cbe5531d15bb0add327bf62a2e97e6512f5055bf137df1ef401c3ce3db494",
+      "lineText": "test('natural compose samples require actual captured pixels; inactive scenes and missing fits cannot pass',async()=>{",
+      "lineTextSha256": "0599dcf1b5eda4076ebaddb1c7e44bae7cc3fa4c903dbb17d8b5f085661ab45a"
+    },
+    "tests/r003b-s2-assay.test.cjs:60": {
+      "file": "tests/r003b-s2-assay.test.cjs",
+      "line": 60,
+      "fileSha256": "504cbe5531d15bb0add327bf62a2e97e6512f5055bf137df1ef401c3ce3db494",
+      "lineText": "test('IA-09 publication observation follows successful native canvas writes, rejects delayed/stale acceptance, and restores descriptors',async()=>{",
+      "lineTextSha256": "b1204d721a13a14d6048e150bac602548f6572d84344db0dc7316f54aa4c8df6"
+    },
+    "tests/r003b-s2-assay.test.cjs:71": {
+      "file": "tests/r003b-s2-assay.test.cjs",
+      "line": 71,
+      "fileSha256": "504cbe5531d15bb0add327bf62a2e97e6512f5055bf137df1ef401c3ce3db494",
+      "lineText": "test('IA-09 collector waits for the exact delayed publication and times out on stale same-UTC pixels',async()=>{",
+      "lineTextSha256": "8339bd24601a237c16067ffacf32957237adfa9032ad2d3f38de0cb166000440"
+    },
+    "tests/r003b-s2-assay.test.cjs:86": {
+      "file": "tests/r003b-s2-assay.test.cjs",
+      "line": 86,
+      "fileSha256": "504cbe5531d15bb0add327bf62a2e97e6512f5055bf137df1ef401c3ce3db494",
+      "lineText": "test('IA-09 pre-navigation binding observes the initial canvas and keeps a skipped same-frame compose bound',async()=>{",
+      "lineTextSha256": "e973937426244fadccf2064176fa23a1cb56bd4c2142fe7c5dfb15289294967d"
+    },
+    "tests/r003b-s2-assay.test.cjs:97": {
+      "file": "tests/r003b-s2-assay.test.cjs",
+      "line": 97,
+      "fileSha256": "504cbe5531d15bb0add327bf62a2e97e6512f5055bf137df1ef401c3ce3db494",
+      "lineText": "test('IA-02 compose admission preserves each independently published failure before incomplete siblings and series coverage',async()=>{",
+      "lineTextSha256": "1995861332efcff006d163f6128a8e39575d7957d21ead0c4429177d68a0fa7c"
+    },
+    "tests/r003b-s2-assay.test.cjs:106": {
+      "file": "tests/r003b-s2-assay.test.cjs",
+      "line": 106,
+      "fileSha256": "504cbe5531d15bb0add327bf62a2e97e6512f5055bf137df1ef401c3ce3db494",
+      "lineText": "test('IA-02 exact aureole collector publishes a received failed fit before its next browser operation or cleanup',async()=>{",
+      "lineTextSha256": "e3cbc5e7e072bd343f424d8bc78d467ea6785c3f56a1e717b82201bab246c24a"
+    },
+    "tests/r003b-s2-assay.test.cjs:120": {
+      "file": "tests/r003b-s2-assay.test.cjs",
+      "line": 120,
+      "fileSha256": "504cbe5531d15bb0add327bf62a2e97e6512f5055bf137df1ef401c3ce3db494",
+      "lineText": "test('IA-02 a published failed calibration is conclusive before an unavailable observed fit',async()=>{",
+      "lineTextSha256": "f55d0a8755491b6967a3ffdb7556395118fdcb37ed00f5eb132b5afed4144454"
+    },
+    "tests/r003b-s2-assay.test.cjs:124": {
+      "file": "tests/r003b-s2-assay.test.cjs",
+      "line": 124,
+      "fileSha256": "504cbe5531d15bb0add327bf62a2e97e6512f5055bf137df1ef401c3ce3db494",
+      "lineText": "test('IA-02 compose pull delivers the fit before optional pixel serialization and the next fit',async()=>{",
+      "lineTextSha256": "1b511c49befc1bfd762912a734a5ea5c4fdb9c32c645dfdcf71ad6a6b13c02c5"
+    },
+    "tests/r003b-s2-instruments.test.cjs:450": {
+      "file": "tests/r003b-s2-instruments.test.cjs",
+      "line": 450,
+      "fileSha256": "be2523658bbf0bf0b3179cb11d4ed6dc188a214ac1c9f185f9bea4debfa93dcb",
+      "lineText": "test('IA-02 exact before, recompose and fresh fit acquisition reaches campaign authority across browser, write, close and later-role faults',async()=>{",
+      "lineTextSha256": "e5aa9aaf88d52497e08b1e7050d09c4b63a1ffbe0f07089e7dddf608d6119826"
+    },
+    "docs/state-contracts/R003B-S2.md:217": {
+      "file": "docs/state-contracts/R003B-S2.md",
+      "line": 217,
+      "fileSha256": "688ed53bbcacaa092c2f8a07f15b7ea9c1563c69f2d6fa39d211dc20306d9394",
+      "lineText": "### 4.2 Aureole assay and R0034 boundary",
+      "lineTextSha256": "d7bb2d434b7b70b0cc25776b62e5596bd03f8069758b4a10452060ba4f1ace91"
+    },
+    "docs/state-contracts/R003B-S2.md:80": {
+      "file": "docs/state-contracts/R003B-S2.md",
+      "line": 80,
+      "fileSha256": "688ed53bbcacaa092c2f8a07f15b7ea9c1563c69f2d6fa39d211dc20306d9394",
+      "lineText": "The aureole measurement is a two-dimensional fit of the **native lobe's registration centre** to actual",
+      "lineTextSha256": "bb029a419a94a5c12c05674c163f80390042628525f41a451aae817ef3bd656a"
+    },
+    "tools/qa/r003b_s2_campaign.cjs:122": {
+      "file": "tools/qa/r003b_s2_campaign.cjs",
+      "line": 122,
+      "fileSha256": "dbbd67de0f4020d160d3bbaccdf7829d73496380b24643c360bccb655ec2048f",
+      "lineText": "function assessPerformanceTrials(trials,{engine}={}){",
+      "lineTextSha256": "4b97180958c7b993fe029f7c12f67cf9d105b0a69d40b4f321a08cd2bf9ec529"
+    },
+    "tools/qa/r003b_s2_campaign.cjs:149": {
+      "file": "tools/qa/r003b_s2_campaign.cjs",
+      "line": 149,
+      "fileSha256": "dbbd67de0f4020d160d3bbaccdf7829d73496380b24643c360bccb655ec2048f",
+      "lineText": "async function perfTrial(subject,{onObservation}={}){",
+      "lineTextSha256": "37ed5b200181a14c7946dc84983569a6e4fa63bf7bdf4218ffabd752b8f8c29a"
+    },
+    "tools/qa/r003b_s2_campaign.cjs:170": {
+      "file": "tools/qa/r003b_s2_campaign.cjs",
+      "line": 170,
+      "fileSha256": "dbbd67de0f4020d160d3bbaccdf7829d73496380b24643c360bccb655ec2048f",
+      "lineText": "async function performanceCell(ctx){",
+      "lineTextSha256": "f5d77e310e541c57092e2c838c5fad7eff37f7f5605c72450bf32182946fbd8e"
+    },
+    "tests/r003b-s2-instruments.test.cjs:308": {
+      "file": "tests/r003b-s2-instruments.test.cjs",
+      "line": 308,
+      "fileSha256": "be2523658bbf0bf0b3179cb11d4ed6dc188a214ac1c9f185f9bea4debfa93dcb",
+      "lineText": "test('IA-08 missing or incomplete Chromium style observations cannot pass; an observed regression survives missing style data',async()=>{",
+      "lineTextSha256": "988e0e107c75b815798eabe6751f1ee8b69175a7961e565a317c34e77e0199a8"
+    },
+    "tests/r003b-s2-instruments.test.cjs:344": {
+      "file": "tests/r003b-s2-instruments.test.cjs",
+      "line": 344,
+      "fileSha256": "be2523658bbf0bf0b3179cb11d4ed6dc188a214ac1c9f185f9bea4debfa93dcb",
+      "lineText": "test('performance admission retains FF/WK style scope and records a long-task FAIL before a later trace failure',async()=>{",
+      "lineTextSha256": "5cc00d4cbd5a19e8de01eb3b12e28d1cc524326e40d2f846c8de8d3d7b066269"
+    },
+    "tests/r003b-s2-instruments.test.cjs:432": {
+      "file": "tests/r003b-s2-instruments.test.cjs",
+      "line": 432,
+      "fileSha256": "be2523658bbf0bf0b3179cb11d4ed6dc188a214ac1c9f185f9bea4debfa93dcb",
+      "lineText": "test('IA-02 exact performance collector checkpoints frame, task, and completed-style failures before later operations',async()=>{",
+      "lineTextSha256": "97d4bffe11765c1c19b41466ea2de317218ac0657b8f96f5cba223b5699cb41c"
+    },
+    "docs/state-contracts/R003B-S2.md:131": {
+      "file": "docs/state-contracts/R003B-S2.md",
+      "line": 131,
+      "fileSha256": "688ed53bbcacaa092c2f8a07f15b7ea9c1563c69f2d6fa39d211dc20306d9394",
+      "lineText": "| Performance | 6 | Three repetitions per baseline/control/candidate in normal and OS reduce | S2-12 |",
+      "lineTextSha256": "64b04f6fcbfec9db9e1a832d31066f30b823ea08c46c6c831680e9dff140faec"
+    },
+    "tests/regression-population.json:91": {
+      "file": "tests/regression-population.json",
+      "line": 91,
+      "fileSha256": "4c0d6ef6e90cc03dd7ba66419e97c08b6d20d2a593398cfbe091ffbe03e05ef7",
+      "lineText": "  \"tests/r003b-s2-source.test.cjs\"",
+      "lineTextSha256": "3216db3db0b6dc304734df0f705da3db553c4e1b84bafe9c38263da89c9519e3"
+    },
+    "tests/regression-population.json:2328": {
+      "file": "tests/regression-population.json",
+      "line": 2328,
+      "fileSha256": "4c0d6ef6e90cc03dd7ba66419e97c08b6d20d2a593398cfbe091ffbe03e05ef7",
+      "lineText": "   \"path\": \"tools/qa/r003b_s2_campaign.cjs\",",
+      "lineTextSha256": "b6292212d5d98442053326cfc6611a378233623019edf5d86c101983b7b422e6"
+    },
+    "tools/qa/r003b_s2_campaign.cjs:11": {
+      "file": "tools/qa/r003b_s2_campaign.cjs",
+      "line": 11,
+      "fileSha256": "dbbd67de0f4020d160d3bbaccdf7829d73496380b24643c360bccb655ec2048f",
+      "lineText": "const registrationFiles=['tools/qa/r003b_s2_campaign.cjs','tools/qa/r003b_s2_registration.cjs','tools/qa/r003b_s2_native.cjs','tools/qa/r003b_s2_clip.cjs','tools/qa/r003b_s2_aureole.mjs','tools/qa/r003b_s1_analysis.cjs','tools/qa/r003b_s1_capture.cjs','tools/qa/r003b_s1_compare.cjs','tools/qa/r003b_campaign_common.cjs'];",
+      "lineTextSha256": "c92e44982758b44b38202ef7b32dc4a05cac5a54a71b5c7e5dc53a9ad61dcd14"
+    },
+    "DESIGN.md:264": {
+      "file": "DESIGN.md",
+      "line": 264,
+      "fileSha256": "4871917f38aa0544f6553490118faf390a5ea23ba3bd87389c477d0513132ddf",
+      "lineText": "- **Optics coordinate (important):** the **discrete** solar optics that ring/emanate from the sun \u2014 22\u00b0 halo,",
+      "lineTextSha256": "c33c6868775c5cc317c7d06e2bb0e4871abeb325ca963e521ceda0cd85d2ba45"
+    },
+    "OPTICS.md:129": {
+      "file": "OPTICS.md",
+      "line": 129,
+      "fileSha256": "c4e7035ee070741ddd1ed7db840e5cc7575996419d940e3590c05f84c6a7be10",
+      "lineText": "## Group 2 \u2014 Discrete optics (gated, registered to the visible sun/moon)",
+      "lineTextSha256": "4d7cf9225bf138785fe1595c08c0d346f7f3084a926db9081097c3afc7fb4625"
+    },
+    "tests/r003b-s2-instruments.test.cjs:199": {
+      "file": "tests/r003b-s2-instruments.test.cjs",
+      "line": 199,
+      "fileSha256": "be2523658bbf0bf0b3179cb11d4ed6dc188a214ac1c9f185f9bea4debfa93dcb",
+      "lineText": "test('campaign exports executable bounded cells without browser import or implicit unsupported omissions',()=>{",
+      "lineTextSha256": "c2603d655ad4b026e1c4b49a87636997e1e32fa1c8838ac573150298ce4b4ec2"
+    },
+    "docs/state-contracts/R003B-closure-records-proposed.md:110": {
+      "file": "docs/state-contracts/R003B-closure-records-proposed.md",
+      "line": 110,
+      "fileSha256": "be782eb6ca04db59c89685cebad82b50d3d4ff82b81f204b698a5b5dfde8757f",
+      "lineText": "## Registry dispositions \u2014 PROPOSED, not effective",
+      "lineTextSha256": "e2f994dc494f0eb8c45775a1824ceb20f1f2ff93c57be54b3640c06169cc01e5"
+    },
+    "docs/state-contracts/R003B-offline-pin-rebindings.md:1": {
+      "file": "docs/state-contracts/R003B-offline-pin-rebindings.md",
+      "line": 1,
+      "fileSha256": "e8a9ee13bd741c58feb57e679e821181a007e5733dc588dbbb01c3045a2e30db",
+      "lineText": "# R003B offline source and pin receipt",
+      "lineTextSha256": "d214b125a3d0c534ff40e11baae475320f4059c6bf9949919d0c37fccb63ba30"
+    },
+    "docs/state-contracts/R003B-S2.md:493": {
+      "file": "docs/state-contracts/R003B-S2.md",
+      "line": 493,
+      "fileSha256": "688ed53bbcacaa092c2f8a07f15b7ea9c1563c69f2d6fa39d211dc20306d9394",
+      "lineText": "| S2-14 | Candidate prepared for one independent exact-tree assessment | Independent assessment receipt |",
+      "lineTextSha256": "273c3f1f979bcbd3c2197a18cb4d6d12d661744204f4a1e33ac915bfeaec92f3"
+    },
+    "docs/state-contracts/R003B-S2.md:449": {
+      "file": "docs/state-contracts/R003B-S2.md",
+      "line": 449,
+      "fileSha256": "688ed53bbcacaa092c2f8a07f15b7ea9c1563c69f2d6fa39d211dc20306d9394",
+      "lineText": "## 6. Viewing pack and sequential panel",
+      "lineTextSha256": "41b5425c0bffc17ee91d5e7844f494a8a896dae0f00af67df5ef9b2755b8290b"
+    },
+    "docs/state-contracts/R003B-closure-records-proposed.md:8": {
+      "file": "docs/state-contracts/R003B-closure-records-proposed.md",
+      "line": 8,
+      "fileSha256": "be782eb6ca04db59c89685cebad82b50d3d4ff82b81f204b698a5b5dfde8757f",
+      "lineText": "## Required order",
+      "lineTextSha256": "2bef30a952302dd4f995b8906794a267ac7da69872a9e93824e0db9c1b9313c6"
+    },
+    "docs/state-contracts/R003B-closure-records-proposed.md:17": {
+      "file": "docs/state-contracts/R003B-closure-records-proposed.md",
+      "line": 17,
+      "fileSha256": "be782eb6ca04db59c89685cebad82b50d3d4ff82b81f204b698a5b5dfde8757f",
+      "lineText": "## Per-slice certificate template",
+      "lineTextSha256": "b3860f723f2a2acda5ae8203a2c109dd9f4cf4edda826a3b9259e1ade4c2047a"
+    },
+    "docs/state-contracts/R003B-S2.md:495": {
+      "file": "docs/state-contracts/R003B-S2.md",
+      "line": 495,
+      "fileSha256": "688ed53bbcacaa092c2f8a07f15b7ea9c1563c69f2d6fa39d211dc20306d9394",
+      "lineText": "| S2-16 | Delivery identity requirements retained | Authorized merge and exact served-byte readback |",
+      "lineTextSha256": "9f3a22473d320ec9b679a028c27e39cdc9a017096f15f9bcc9a020ef9abe87fe"
+    },
+    "tools/qa/r003b_s2_native.cjs:15": {
+      "file": "tools/qa/r003b_s2_native.cjs",
+      "line": 15,
+      "fileSha256": "5630f79471713bfdbf9cfd115dd8dd00b1bc9fc348816977b560fc346f73bdc3",
+      "lineText": "function createMeasurementPublication({adjudicate,sink}={}){",
+      "lineTextSha256": "577aa08a2e605aacadf88c2d5d9c01f0b29c24721b3aef3bac174047c1f01062"
+    },
+    "tools/qa/r003b_s2_native.cjs:37": {
+      "file": "tools/qa/r003b_s2_native.cjs",
+      "line": 37,
+      "fileSha256": "5630f79471713bfdbf9cfd115dd8dd00b1bc9fc348816977b560fc346f73bdc3",
+      "lineText": "function deliverMeasurement(sink,measurement){",
+      "lineTextSha256": "b35a74b9c3d874d731361eba29eebb0fb46b50807e125673a2a1f7829fb16e44"
+    },
+    "tools/qa/r003b_s2_campaign.cjs:40": {
+      "file": "tools/qa/r003b_s2_campaign.cjs",
+      "line": 40,
+      "fileSha256": "dbbd67de0f4020d160d3bbaccdf7829d73496380b24643c360bccb655ec2048f",
+      "lineText": "function publicationFor(ctx){let publication=publications.get(ctx);if(!publication){publication=n.createMeasurementPublication({adjudicate:value=>value,sink:result=>result.verdict==='FAIL'?ctx.recordRows([result]):undefined});publications.set(ctx,publication);}return publication;}",
+      "lineTextSha256": "62eeb892b62db1a4bf274dd847b906f53d59019a4f7abf227e45ff37a4d04534"
+    },
+    "tools/qa/r003b_s2_campaign.cjs:41": {
+      "file": "tools/qa/r003b_s2_campaign.cjs",
+      "line": 41,
+      "fileSha256": "dbbd67de0f4020d160d3bbaccdf7829d73496380b24643c360bccb655ec2048f",
+      "lineText": "function checkpoint(ctx,id,result,evidence=[]){const delivered=publicationFor(ctx).publish(row(id,result,evidence));return {...result,verdict:delivered.verdict,reason:delivered.reason};}",
+      "lineTextSha256": "579a097412938b708f85e5a737f4c1f93ed18aa21e7f0979853ef592cb636cc8"
+    },
+    "tools/qa/r003b_s2_campaign.cjs:207": {
+      "file": "tools/qa/r003b_s2_campaign.cjs",
+      "line": 207,
+      "fileSha256": "dbbd67de0f4020d160d3bbaccdf7829d73496380b24643c360bccb655ec2048f",
+      "lineText": "async function runCell(ctx){",
+      "lineTextSha256": "61beb39b64bd3e2af79b6bb09e1fb8707d1105cbe7ca1c00b6df336e8e0062a5"
+    },
+    "tests/r003b-s2-instruments.test.cjs:361": {
+      "file": "tests/r003b-s2-instruments.test.cjs",
+      "line": 361,
+      "fileSha256": "be2523658bbf0bf0b3179cb11d4ed6dc188a214ac1c9f185f9bea4debfa93dcb",
+      "lineText": "test('IA-02 one synchronous publication protocol owns monotonic failures independently of incomplete postwork',()=>{",
+      "lineTextSha256": "464d396d46f9ed6c53e45a72cb16106badbd57db64c9935e281f678485462f56"
+    },
+    "tests/r003b-s2-instruments.test.cjs:489": {
+      "file": "tests/r003b-s2-instruments.test.cjs",
+      "line": 489,
+      "fileSha256": "be2523658bbf0bf0b3179cb11d4ed6dc188a214ac1c9f185f9bea4debfa93dcb",
+      "lineText": "test('IA-02 qualification collectors refuse a missing synchronous failure handoff before acquisition',async()=>{",
+      "lineTextSha256": "f9080ed74184d169f69847694b885b56c0dfc823ef08a58a8117b15baed0d828"
+    },
+    "docs/state-contracts/R003B-reconciliation.md:14": {
+      "file": "docs/state-contracts/R003B-reconciliation.md",
+      "line": 14,
+      "fileSha256": "0af5f247179b92ba70a603feeda3339c2eaac3564456d676c430b85d103d8b28",
+      "lineText": "## Controlling changes and facts",
+      "lineTextSha256": "b44030173c69facaca266d2b1caf3551e88dffa2d924f34399f713204661d12c"
+    },
+    "docs/state-contracts/R003B-reconciliation.md:38": {
+      "file": "docs/state-contracts/R003B-reconciliation.md",
+      "line": 38,
+      "fileSha256": "0af5f247179b92ba70a603feeda3339c2eaac3564456d676c430b85d103d8b28",
+      "lineText": "## Premises that are no longer outstanding prerequisites",
+      "lineTextSha256": "248b2d1b7b8bfaff20b2c5eefe31eac055f71a5a02e69282e9f942f71732da28"
+    },
+    "src/native/index.html:32": {
+      "file": "src/native/index.html",
+      "line": 32,
+      "fileSha256": "615587cb72d30d5513e4641a9377faeed349335751102009f6bfff84a582779d",
+      "lineText": "  box-shadow:0 18px 50px #0008;border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);",
+      "lineTextSha256": "ea3d9a8f98b25441473db98cbe01e847672a50f8618f9ccb104989fb4433c16a"
+    },
+    "src/native/index.html:428": {
+      "file": "src/native/index.html",
+      "line": 428,
+      "fileSha256": "615587cb72d30d5513e4641a9377faeed349335751102009f6bfff84a582779d",
+      "lineText": ".p{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:5px 9px;border-radius:11px;background:linear-gradient(160deg,#ffffff26,#ffffff0d);border:1px solid #ffffff2e;-webkit-backdrop-filter:blur(7px) saturate(135%);backdrop-filter:blur(7px) saturate(135%);box-shadow:var(--glass);transition:opacity .3s,background .3s}",
+      "lineTextSha256": "b8756566543d8691eb0fc4e2fb14e777fb11cf5b864d01d5a3953f51b8e9c10b"
+    },
+    "tools/qa/r003b_campaign_common.cjs:143": {
+      "file": "tools/qa/r003b_campaign_common.cjs",
+      "line": 143,
+      "fileSha256": "4f1b5d57b2447244c7d17ba23567cddb349658d5e6e663fd39167d549dfbe5bd",
+      "lineText": "async function archiveSubject(repo,identity,{parent=os.tmpdir()}={}) {",
+      "lineTextSha256": "508ed291d904702100af8ba3b064d913071bf83ea9410c1d2401957a1321e7d6"
+    },
+    "tools/qa/r003b_campaign_common.cjs:236": {
+      "file": "tools/qa/r003b_campaign_common.cjs",
+      "line": 236,
+      "fileSha256": "4f1b5d57b2447244c7d17ba23567cddb349658d5e6e663fd39167d549dfbe5bd",
+      "lineText": "function subjectFixture(cell,options,overrides,ordinary){",
+      "lineTextSha256": "4909e57eafece5638f01c8601eff74e1ce0b6bb6705bc3c87a2dcf6f211e7363"
+    },
+    "tools/qa/r003b_campaign_common.cjs:266": {
+      "file": "tools/qa/r003b_campaign_common.cjs",
+      "line": 266,
+      "fileSha256": "4f1b5d57b2447244c7d17ba23567cddb349658d5e6e663fd39167d549dfbe5bd",
+      "lineText": "async function createIsolatedSubject({PW,subject,cell,options={},overrides={},ordinary,signal}){",
+      "lineTextSha256": "c5a7d08f889d8ba2768b66e28742a1eb5297de59f5e7e691a4fdf61a0e6c6810"
+    },
+    "docs/state-contracts/R003B-viewing-pack-proposed.md:9": {
+      "file": "docs/state-contracts/R003B-viewing-pack-proposed.md",
+      "line": 9,
+      "fileSha256": "0263ef0045c9792db88ef052a0b52ca132557c1caf48819f539bb0fcd0d05b33",
+      "lineText": "## Common presentation and ordering",
+      "lineTextSha256": "d85db75f898186d40d7d2d9d22a80766d7af081f040453330bde2483778d8e7f"
+    },
+    "docs/state-contracts/R0034-A1.md:1": {
+      "file": "docs/state-contracts/R0034-A1.md",
+      "line": 1,
+      "fileSha256": "807aa2504e98201fe3a694ed509afa9d380ec31849ba1bdc510a64bff2f5fe90",
+      "lineText": "# R0034-A1 \u2014 Daytime aureole decomposition on the worker lattice (contract)",
+      "lineTextSha256": "f7a2f9e85c8d0373d760341c5dd2b10897cc500c007722585e053b21d364d8fd"
+    },
+    "docs/state-contracts/R003B-S2.md:3": {
+      "file": "docs/state-contracts/R003B-S2.md",
+      "line": 3,
+      "fileSha256": "688ed53bbcacaa092c2f8a07f15b7ea9c1563c69f2d6fa39d211dc20306d9394",
+      "lineText": "**PROPOSED \u2014 offline implementation and executable native campaign; no visual acceptance, closure, merge or delivery claim.**",
+      "lineTextSha256": "b96913bc86742040532efdb2f131ee6d412412e143b3fac4c6b0d4e2065063c7"
+    },
+    "tools/qa/r003b_campaign_common.cjs:207": {
+      "file": "tools/qa/r003b_campaign_common.cjs",
+      "line": 207,
+      "fileSha256": "4f1b5d57b2447244c7d17ba23567cddb349658d5e6e663fd39167d549dfbe5bd",
+      "lineText": "function installFixture({ordinary,instant,timezone,weather={},clockMode='fixed',cardInset=0,configuration=null}){",
+      "lineTextSha256": "9f7c61a439e52ba23a6b2f896357572424c27edd0d843750ae33b0654fdbaf11"
+    },
+    "tools/qa/r003b_campaign_common.cjs:344": {
+      "file": "tools/qa/r003b_campaign_common.cjs",
+      "line": 344,
+      "fileSha256": "4f1b5d57b2447244c7d17ba23567cddb349658d5e6e663fd39167d549dfbe5bd",
+      "lineText": "function createFailureLedger(manifest,cell){",
+      "lineTextSha256": "0a472ec4d0aa6748753be7d07526b89ea2bf02d7ee503f5580cdfb3ac3999a69"
+    },
+    "tools/qa/r003b_campaign_common.cjs:414": {
+      "file": "tools/qa/r003b_campaign_common.cjs",
+      "line": 414,
+      "fileSha256": "4f1b5d57b2447244c7d17ba23567cddb349658d5e6e663fd39167d549dfbe5bd",
+      "lineText": "async function settleObservationStream(input,{waitUntil=Date.now()+5000,cancelled=()=>false}={}){",
+      "lineTextSha256": "7b116a9093eba823c70b27beaaeb05411931ef67fe68b4635091762dea1ac5d6"
+    },
+    "tools/qa/r003b_s2_campaign.cjs:12": {
+      "file": "tools/qa/r003b_s2_campaign.cjs",
+      "line": 12,
+      "fileSha256": "dbbd67de0f4020d160d3bbaccdf7829d73496380b24643c360bccb655ec2048f",
+      "lineText": "const campaign={id:'R003B-S2',version:'1',driver:__filename,requiredRows:['S2-01','S2-02','S2-03','S2-04','S2-05','S2-07','S2-08','S2-09','S2-10','S2-11','S2-12','X29'],registrationFiles};",
+      "lineTextSha256": "08c4bed1af8707964c4f32d255cf16b21da882eb7b38738410d4bc8c53468f50"
+    },
+    "tests/r003b-campaign-common.test.cjs:119": {
+      "file": "tests/r003b-campaign-common.test.cjs",
+      "line": 119,
+      "fileSha256": "e7390599608c722b281fa79d274e446b5cfa28517ad127a8ede25566296bbdb7",
+      "lineText": "test('fixture clock changes only Date and in-page provider replies use canonical prayer fields', async () => {",
+      "lineTextSha256": "f0708374935ea798d21335a2d439bf3bee07e3ef6909a9032f289142786a48df"
+    },
+    "tests/r003b-campaign-common.test.cjs:112": {
+      "file": "tests/r003b-campaign-common.test.cjs",
+      "line": 112,
+      "fileSha256": "e7390599608c722b281fa79d274e446b5cfa28517ad127a8ede25566296bbdb7",
+      "lineText": "test('network policy admits only the exact fixture origin and never remote or lookalike origins', () => {",
+      "lineTextSha256": "318797274e7986d618ee55b0e2b66f76c6e3236ac62750fe6ddb9d09ff80844e"
+    },
+    "tests/r003b-campaign-common.test.cjs:535": {
+      "file": "tests/r003b-campaign-common.test.cjs",
+      "line": 535,
+      "fileSha256": "e7390599608c722b281fa79d274e446b5cfa28517ad127a8ede25566296bbdb7",
+      "lineText": "test('subject fixture is immutable, source independent and bound to effective browser settings',async t=>{",
+      "lineTextSha256": "0bda5fb8dff600a4d4de93b0dcbf7c79e1e1a1b3e19338bda52522c1a12c2fdb"
+    },
+    "tests/r003b-campaign-common.test.cjs:393": {
+      "file": "tests/r003b-campaign-common.test.cjs",
+      "line": 393,
+      "fileSha256": "e7390599608c722b281fa79d274e446b5cfa28517ad127a8ede25566296bbdb7",
+      "lineText": "test('recordRows snapshots FAIL and cannot be revoked by mutable input or a later PASS',async t=>{",
+      "lineTextSha256": "0c52cd642f49e7780b5525c380d7061518303eb533175c2e09f8e4717e70f0b4"
+    },
+    "docs/state-contracts/R003B-S2.md:113": {
+      "file": "docs/state-contracts/R003B-S2.md",
+      "line": 113,
+      "fileSha256": "688ed53bbcacaa092c2f8a07f15b7ea9c1563c69f2d6fa39d211dc20306d9394",
+      "lineText": "## 4. The native campaign",
+      "lineTextSha256": "e88ea2e7bbf1d77417f0153806bcdba6a297d4ff64f1c4063d02de4aef933196"
+    },
+    "tools/qa/r003b_combined_campaign.cjs:293": {
+      "file": "tools/qa/r003b_combined_campaign.cjs",
+      "line": 293,
+      "fileSha256": "39b6e8221e68b74dbed32488a0996f90f866517e2105e74dddeaaecdcef3bdc6",
+      "lineText": "function assertCombinedScope({builder,generatedCSS,native,entryNative=native}){",
+      "lineTextSha256": "eca381106fa8e4678025dc266915bd4466b09aa79943e55774f0dad97f0a82c3"
+    },
+    "tests/r003b-campaign-common.test.cjs:225": {
+      "file": "tests/r003b-campaign-common.test.cjs",
+      "line": 225,
+      "fileSha256": "e7390599608c722b281fa79d274e446b5cfa28517ad127a8ede25566296bbdb7",
+      "lineText": "test('combined campaign retains every phase, forced optic/time and natural scene in every engine',()=>{",
+      "lineTextSha256": "0f13d9985298921e7a4add041af5ff7ec42d97335c30c8493865ee3b40e390e8"
+    },
+    "tests/r003b-campaign-common.test.cjs:239": {
+      "file": "tests/r003b-campaign-common.test.cjs",
+      "line": 239,
+      "fileSha256": "e7390599608c722b281fa79d274e446b5cfa28517ad127a8ede25566296bbdb7",
+      "lineText": "test('combined subject scope refuses either single slice and a stale generated canvas rule',()=>{",
+      "lineTextSha256": "95a83a99dc4fb8673ce140cd5fa96df9cd5ad9d09bdc598dcbaa8548b64542de"
+    },
+    "docs/state-contracts/R003B-S2.md:5": {
+      "file": "docs/state-contracts/R003B-S2.md",
+      "line": 5,
+      "fileSha256": "688ed53bbcacaa092c2f8a07f15b7ea9c1563c69f2d6fa39d211dc20306d9394",
+      "lineText": "Refs #125. Parent: `7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3`. This S2 branch is cut directly from that main",
+      "lineTextSha256": "06c895721e6183c68e9a9ec3fc4d7ac800a48970837ae5f2a70fae0e26336d7d"
+    },
+    "docs/state-contracts/R003B-windows-campaign-runbook.md:321": {
+      "file": "docs/state-contracts/R003B-windows-campaign-runbook.md",
+      "line": 321,
+      "fileSha256": "aeef849b825bcdda348bc12f7101659e7877697372e440def3172380e52b19c2",
+      "lineText": "## 6. Later integration and owner review",
+      "lineTextSha256": "ad9ef37807f6699edeadd37e99c6dcd1d766da2751b31060c6c743fd3726b52a"
+    },
+    "src/native/index.html:3316": {
+      "file": "src/native/index.html",
+      "line": 3316,
+      "fileSha256": "615587cb72d30d5513e4641a9377faeed349335751102009f6bfff84a582779d",
+      "lineText": "function paintCelestialWithoutTimetable(decision=weatherDecision()){",
+      "lineTextSha256": "ad032eb1f3faa9a9cc5dbcf79f073032da9d6035a6c4ec75e6a06caebdf08d61"
+    },
+    "docs/state-contracts/R003B-S2.md:95": {
+      "file": "docs/state-contracts/R003B-S2.md",
+      "line": 95,
+      "fileSha256": "688ed53bbcacaa092c2f8a07f15b7ea9c1563c69f2d6fa39d211dc20306d9394",
+      "lineText": "The existing `native-solar-startup.test.cjs` retains its full key set, pending/settled input equivalence,",
+      "lineTextSha256": "f9b86af8af628fda89b5bd55bb2b666b1ff144ec612f91187ea27e83e319abfa"
+    },
+    "docs/state-contracts/R003B-S2.md:502": {
+      "file": "docs/state-contracts/R003B-S2.md",
+      "line": 502,
+      "fileSha256": "688ed53bbcacaa092c2f8a07f15b7ea9c1563c69f2d6fa39d211dc20306d9394",
+      "lineText": "## 8. Complete-source rollback",
+      "lineTextSha256": "0421685071d95ecac5a38922d8f4a94f318ee8c0486a1dfbfcc714dde59f2945"
+    },
+    "tools/qa/r003b_s2_rollback.cjs:7": {
+      "file": "tools/qa/r003b_s2_rollback.cjs",
+      "line": 7,
+      "fileSha256": "61453ac476a383540950676ad060dccddf8229ac9c9828e4be7b3a768b5dbe22",
+      "lineText": "function prepareRollback({repo,out,expectedCandidateSha256}){",
+      "lineTextSha256": "1aaec16221e3f1f7e8367414a097b99ec676d177505fea57479063eda079cfc6"
+    },
+    "tests/r003b-s2-source.test.cjs:88": {
+      "file": "tests/r003b-s2-source.test.cjs",
+      "line": 88,
+      "fileSha256": "d80a884b69c30d319d25b2256f3f1b3993211313aeb90f6e3d1fb80bfb5c17e3",
+      "lineText": "test('complete rollback includes original CSS and anchor writes, refuses wrong candidate hash and existing output',()=>{",
+      "lineTextSha256": "e2aec7314642b924dd3e517cfc38f24f1557f801a4436557e47a589043cc3294"
+    },
+    "docs/state-contracts/R003B-closure-records-proposed.md:80": {
+      "file": "docs/state-contracts/R003B-closure-records-proposed.md",
+      "line": 80,
+      "fileSha256": "be782eb6ca04db59c89685cebad82b50d3d4ff82b81f204b698a5b5dfde8757f",
+      "lineText": "## Truthful closure",
+      "lineTextSha256": "d72e326f26bb3ac78ff4d98b838f8857b245a5bb691785aea3e9ba035b664b51"
+    },
+    "docs/state-contracts/R003B-windows-campaign-runbook.md:52": {
+      "file": "docs/state-contracts/R003B-windows-campaign-runbook.md",
+      "line": 52,
+      "fileSha256": "aeef849b825bcdda348bc12f7101659e7877697372e440def3172380e52b19c2",
+      "lineText": "### Complete local qualification before browser acceptance",
+      "lineTextSha256": "8a64ecb4f5393461978ab323c2e4e948e471efa3700379136d2ff6da632d2790"
+    },
+    "docs/state-contracts/R003B-S2.md:452": {
+      "file": "docs/state-contracts/R003B-S2.md",
+      "line": 452,
+      "fileSha256": "688ed53bbcacaa092c2f8a07f15b7ea9c1563c69f2d6fa39d211dc20306d9394",
+      "lineText": "At least five judges use the same shared preview **sequentially**. They record independent physical and",
+      "lineTextSha256": "11fa1bf2866757736dbb134c4aaa510453ca03550e06eb1f443ea430b1c32351"
+    },
+    "docs/state-contracts/R003B-S2.md:497": {
+      "file": "docs/state-contracts/R003B-S2.md",
+      "line": 497,
+      "fileSha256": "688ed53bbcacaa092c2f8a07f15b7ea9c1563c69f2d6fa39d211dc20306d9394",
+      "lineText": "Shared reconciliation, owner decisions and draft FINAL/closure-index/registry records are maintained by the",
+      "lineTextSha256": "81513d61a9e6189576bb9d2694ac3133733a2c9eb11533110b95375d21d91b48"
+    },
+    "docs/V1_PRESERVATION.md:1": {
+      "file": "docs/V1_PRESERVATION.md",
+      "line": 1,
+      "fileSha256": "e18d7089c3b4d7c45626629343b845470c9fb41b7c0d2b964819ced95fa0ac71",
+      "lineText": "# Preserved pre-overhaul widget",
+      "lineTextSha256": "be4be21530700ad8e0baca28e420addcdc8140f713d2f8b9268865a3863bb8bc"
+    },
+    "docs/state-contracts/R003B-closure-records-proposed.md:88": {
+      "file": "docs/state-contracts/R003B-closure-records-proposed.md",
+      "line": 88,
+      "fileSha256": "be782eb6ca04db59c89685cebad82b50d3d4ff82b81f204b698a5b5dfde8757f",
+      "lineText": "## Closure-index rows to append AFTER real certificate publication",
+      "lineTextSha256": "589547f25c866af96f03926a8960285054ba7df1f3dc1d8450ef487a8c8e13ed"
+    },
+    "docs/state-contracts/CLOSURE_INDEX.md:1": {
+      "file": "docs/state-contracts/CLOSURE_INDEX.md",
+      "line": 1,
+      "fileSha256": "4b2814d58bda0356cfae928b752eceb4df5f74258b4563150be7473643f3ed5c",
+      "lineText": "# Closure index (append-only)",
+      "lineTextSha256": "3beebb33020e98c23022e70e949c93ec38c4c255d36f60879b7a32a3d17ec1df"
+    },
+    "tools/qa/r003b_s2_registration.cjs:74": {
+      "file": "tools/qa/r003b_s2_registration.cjs",
+      "line": 74,
+      "fileSha256": "b491a79cc71d95a6876eac776915026f810b3187b2d66e65c0e898496d9891a4",
+      "lineText": "function traceAdmission(trace){",
+      "lineTextSha256": "6fa69a004c70cab66a7f812dae9825238da49d5ce3b3f6eed3247e921b425d2a"
+    },
+    "tests/r003b-s2-instruments.test.cjs:287": {
+      "file": "tests/r003b-s2-instruments.test.cjs",
+      "line": 287,
+      "fileSha256": "be2523658bbf0bf0b3179cb11d4ed6dc188a214ac1c9f185f9bea4debfa93dcb",
+      "lineText": "for(const criterion of ['registration','retarget','body','baseline-peak','natural-registration','natural-peak','frozen','snap'])test('partial trace actual caller publishes '+criterion+' FAIL before later acquisition, write or close failure',async()=>{",
+      "lineTextSha256": "55f20a7d70910fab779da3482bfde98aec7c67eef09957a44864ec21d4cf4084"
+    },
+    "docs/state-contracts/R003B-S2.md:283": {
+      "file": "docs/state-contracts/R003B-S2.md",
+      "line": 283,
+      "fileSha256": "688ed53bbcacaa092c2f8a07f15b7ea9c1563c69f2d6fa39d211dc20306d9394",
+      "lineText": "Trace admission also separates **global binding \u2192 readable units \u2192 criterion adjudication \u2192 whole-trace",
+      "lineTextSha256": "28ad364cacf3df09ac3cf5f77c666237cb1e1f3952abf951ae8b3d866eaa8d04"
+    },
+    "tools/qa/r003b_s2_campaign.cjs:43": {
+      "file": "tools/qa/r003b_s2_campaign.cjs",
+      "line": 43,
+      "fileSha256": "dbbd67de0f4020d160d3bbaccdf7829d73496380b24643c360bccb655ec2048f",
+      "lineText": "async function traceSubject(ctx,role,opts,collect,name,observe){if(typeof observe!=='function')throw new Error('trace qualification requires a synchronous measurement sink');const s=await ctx.openSubject(role,opts);let last;const publish=value=>{if(last===value)return;last=value;n.deliverMeasurement(observe,value);};try{const trace=await collect(s,publish);publish(trace);await ctx.writeJSON(name,trace);return trace;}finally{await s.close();}}",
+      "lineTextSha256": "7efb7f7cf658c6783b3de9078dd758feb650c73bd4583f000f4516ac9a154e27"
+    },
+    "tools/qa/r003b_s2_native.cjs:171": {
+      "file": "tools/qa/r003b_s2_native.cjs",
+      "line": 171,
+      "fileSha256": "5630f79471713bfdbf9cfd115dd8dd00b1bc9fc348816977b560fc346f73bdc3",
+      "lineText": "function adjudicateBaselinePeak({maxRawResidual,ratio,cadence,missing=[]}){",
+      "lineTextSha256": "b00e43775ebf20d00a804a4bfe187b471f284e9aaa3cd700ea7679109832b8bb"
+    },
+    "tests/r003b-s2-instruments.test.cjs:47": {
+      "file": "tests/r003b-s2-instruments.test.cjs",
+      "line": 47,
+      "fileSha256": "be2523658bbf0bf0b3179cb11d4ed6dc188a214ac1c9f185f9bea4debfa93dcb",
+      "lineText": "test('IA-13 baseline peak qualification cannot substitute a sparse sampled maximum for the unobserved continuous maximum',()=>{",
+      "lineTextSha256": "335fedcdb880c7090e0cc120bb2e4c9a35303bb6fc2bef2dd25071a682ac207c"
+    },
+    "tests/r003b-s2-instruments.test.cjs:53": {
+      "file": "tests/r003b-s2-instruments.test.cjs",
+      "line": 53,
+      "fileSha256": "be2523658bbf0bf0b3179cb11d4ed6dc188a214ac1c9f185f9bea4debfa93dcb",
+      "lineText": "test('IA-13 baseline measured contradictions survive sparse or incomplete coverage while missing measurements withhold a verdict',()=>{",
+      "lineTextSha256": "feae38599d916e3088a9d8ddf56c73f307da983faacb582e8619639682ff5e44"
+    },
+    "tests/r003b-s2-instruments.test.cjs:62": {
+      "file": "tests/r003b-s2-instruments.test.cjs",
+      "line": 62,
+      "fileSha256": "be2523658bbf0bf0b3179cb11d4ed6dc188a214ac1c9f185f9bea4debfa93dcb",
+      "lineText": "test('partial trace admission preserves baseline model failures across later unreadable frame or optic units',()=>{",
+      "lineTextSha256": "f41650730aa7decb57b494eb6b743428b46d2120db221583e2db61314180435a"
+    },
+    "tests/r003b-s2-instruments.test.cjs:14": {
+      "file": "tests/r003b-s2-instruments.test.cjs",
+      "line": 14,
+      "fileSha256": "be2523658bbf0bf0b3179cb11d4ed6dc188a214ac1c9f185f9bea4debfa93dcb",
+      "lineText": "test('IA-13 retarget preserves incomplete and slow-coverage verdicts without inventing a measured defect',()=>{",
+      "lineTextSha256": "6436127fa4854214e81b027e00f1399f327686941d1b3bdb7efd1c53da8f8673"
+    },
+    "tests/r003b-s2-instruments.test.cjs:21": {
+      "file": "tests/r003b-s2-instruments.test.cjs",
+      "line": 21,
+      "fileSha256": "be2523658bbf0bf0b3179cb11d4ed6dc188a214ac1c9f185f9bea4debfa93dcb",
+      "lineText": "test('IA-13 conclusive retarget or registration violations survive incomplete sibling evidence',()=>{",
+      "lineTextSha256": "5952b3c6d4055a62675817539b2de4f339169916db70893ff79f8aaefed61af2"
+    },
+    "tests/r003b-s2-instruments.test.cjs:67": {
+      "file": "tests/r003b-s2-instruments.test.cjs",
+      "line": 67,
+      "fileSha256": "be2523658bbf0bf0b3179cb11d4ed6dc188a214ac1c9f185f9bea4debfa93dcb",
+      "lineText": "test('partial trace retarget admission retains readable registration defects but never admits a globally unbound event',()=>{",
+      "lineTextSha256": "462d4d74ad512882364222388a74f883836819e2ffbf149cabe6cd10be7227db"
+    },
+    "tests/r003b-s2-registration.test.cjs:32": {
+      "file": "tests/r003b-s2-registration.test.cjs",
+      "line": 32,
+      "fileSha256": "24fc84e19efe51616b17aa2ba748b765d940641655c4d80226e716f37187e9e2",
+      "lineText": "test('trace admission retains independently readable registration failures before missing later units or completion',()=>{",
+      "lineTextSha256": "1144572a0be08bf39eceb4b2ac4e4fca79117526c2880abc2cb1992918cc6334"
+    },
+    "tests/r003b-s2-registration.test.cjs:38": {
+      "file": "tests/r003b-s2-registration.test.cjs",
+      "line": 38,
+      "fileSha256": "24fc84e19efe51616b17aa2ba748b765d940641655c4d80226e716f37187e9e2",
+      "lineText": "test('body trajectory uses admitted pairs before completeness and never treats a wide interpolation gap as a measured defect',()=>{",
+      "lineTextSha256": "dd26a091ede6eefb2588aa0de052ebfcbb05f17de9aaf24efec198c6ca30a987"
+    },
+    "tests/r003b-s2-registration.test.cjs:44": {
+      "file": "tests/r003b-s2-registration.test.cjs",
+      "line": 44,
+      "fileSha256": "24fc84e19efe51616b17aa2ba748b765d940641655c4d80226e716f37187e9e2",
+      "lineText": "test('snap admission preserves independent body/anchor violations while missing targets or coordinates stay unavailable',()=>{",
+      "lineTextSha256": "3450ce6912606ae0864750ab5d87785203668705d298bab02061fa612230f136"
+    },
+    "tests/r003b-s2-registration.test.cjs:48": {
+      "file": "tests/r003b-s2-registration.test.cjs",
+      "line": 48,
+      "fileSha256": "24fc84e19efe51616b17aa2ba748b765d940641655c4d80226e716f37187e9e2",
+      "lineText": "test('frozen-target admission retains an observed excursion before missing siblings without borrowing snap failure',()=>{",
+      "lineTextSha256": "4e31d0f641af3b1f93f1b9173106936169747014e23190a58bf8019f6cb3d4e9"
+    },
+    "tools/qa/r003b_s2_clip.cjs:62": {
+      "file": "tools/qa/r003b_s2_clip.cjs",
+      "line": 62,
+      "fileSha256": "5d56772a3933169a214a9b62defa217c36c51b696b942147645d9aaa74305e74",
+      "lineText": "function assessPanelCadence(frames){",
+      "lineTextSha256": "61bab2153b3aad6dcf80ce98f54d51b50b16d9e4eadecc869ecc389862c6aceb"
+    },
+    "tests/r003b-s2-instruments.test.cjs:206": {
+      "file": "tests/r003b-s2-instruments.test.cjs",
+      "line": 206,
+      "fileSha256": "be2523658bbf0bf0b3179cb11d4ed6dc188a214ac1c9f185f9bea4debfa93dcb",
+      "lineText": "test('IA-16 natural clips cover halo and sundogs in all three engines and all three motion modes',()=>{",
+      "lineTextSha256": "5c78e1c508fec3038f79779b6feb2d057554fefb4f8f5dec52391c6d4c98178d"
+    },
+    "tests/r003b-s2-instruments.test.cjs:210": {
+      "file": "tests/r003b-s2-instruments.test.cjs",
+      "line": 210,
+      "fileSha256": "be2523658bbf0bf0b3179cb11d4ed6dc188a214ac1c9f185f9bea4debfa93dcb",
+      "lineText": "test('IA-16 a custom scene hash preserves the reduced-motion full override at every owned callsite',()=>{",
+      "lineTextSha256": "3b92a377aabf1960baa2c64d8f8de040e44a30f4ff7781165da7e1a363cc0419"
+    },
+    "tests/r003b-s2-instruments.test.cjs:216": {
+      "file": "tests/r003b-s2-instruments.test.cjs",
+      "line": 216,
+      "fileSha256": "be2523658bbf0bf0b3179cb11d4ed6dc188a214ac1c9f185f9bea4debfa93dcb",
+      "lineText": "test('IA-16 the common report cannot promote natural or reduced-motion rows from traces without required clips',()=>{",
+      "lineTextSha256": "e63d56c60d7d22d0397b5142a603a1c934aefacd283e641ace7e7ff1e1503e24"
+    },
+    "tests/r003b-s2-instruments.test.cjs:274": {
+      "file": "tests/r003b-s2-instruments.test.cjs",
+      "line": 274,
+      "fileSha256": "be2523658bbf0bf0b3179cb11d4ed6dc188a214ac1c9f185f9bea4debfa93dcb",
+      "lineText": "test('IA-16 clip cells acquire baseline, repeated baseline and candidate with identical full-motion fixture inputs',async()=>{",
+      "lineTextSha256": "92e4ac876463b8a2f57ad3d7435655505518351451527cec9c86f67688d91dce"
+    },
+    "tests/r003b-s2-instruments.test.cjs:281": {
+      "file": "tests/r003b-s2-instruments.test.cjs",
+      "line": 281,
+      "fileSha256": "be2523658bbf0bf0b3179cb11d4ed6dc188a214ac1c9f185f9bea4debfa93dcb",
+      "lineText": "test('IA-16 every clip dependency withholds missing capture and retains known failure before a later role fails',async()=>{",
+      "lineTextSha256": "8e1626f4441f089318db3bcbf94c11466a6e2a4fa0b6f2638a33c56f98a76a7c"
+    },
+    "tests/r003b-s2-instruments.test.cjs:160": {
+      "file": "tests/r003b-s2-instruments.test.cjs",
+      "line": 160,
+      "fileSha256": "be2523658bbf0bf0b3179cb11d4ed6dc188a214ac1c9f185f9bea4debfa93dcb",
+      "lineText": "test('IA-13 faithful video of a slow or paused native panel is incomplete coverage while frozen footage against advancing paints fails',()=>{",
+      "lineTextSha256": "e777096551a2aa1e7602299a6f08d84b7d910537dd583e39058c928a453051f5"
+    },
+    "tests/r003b-s2-instruments.test.cjs:146": {
+      "file": "tests/r003b-s2-instruments.test.cjs",
+      "line": 146,
+      "fileSha256": "be2523658bbf0bf0b3179cb11d4ed6dc188a214ac1c9f185f9bea4debfa93dcb",
+      "lineText": "test('IA-13 decoded backwards native time is a contradiction while equal or slow clocks cannot qualify coverage',()=>{",
+      "lineTextSha256": "2c425f9b99a75501d29cdde0e3b49c1ffbe56c065de10f6575e0a89197518756"
+    },
+    "docs/state-contracts/R003B-S2.md:135": {
+      "file": "docs/state-contracts/R003B-S2.md",
+      "line": 135,
+      "fileSha256": "688ed53bbcacaa092c2f8a07f15b7ea9c1563c69f2d6fa39d211dc20306d9394",
+      "lineText": "The required natural clips are explicit dependencies of S2-02 and, for reduced/full modes, S2-04.",
+      "lineTextSha256": "6cb51c8bbbf27da3d9b069790102ba5255e917cbaceae2b14d183919b4dad661"
+    },
+    "docs/state-contracts/R003B-S2.md:354": {
+      "file": "docs/state-contracts/R003B-S2.md",
+      "line": 354,
+      "fileSha256": "688ed53bbcacaa092c2f8a07f15b7ea9c1563c69f2d6fa39d211dc20306d9394",
+      "lineText": "Chronology admission uses the actual `paintHostTime` interval for each marker, ending at the next",
+      "lineTextSha256": "b88c67be5229e2a2f71964b6a9e30d2e537ef1e3ef95fa02afcad0a0137c3762"
+    },
+    "docs/state-contracts/R003B-S2.md:369": {
+      "file": "docs/state-contracts/R003B-S2.md",
+      "line": 369,
+      "fileSha256": "688ed53bbcacaa092c2f8a07f15b7ea9c1563c69f2d6fa39d211dc20306d9394",
+      "lineText": "Each of the18 cells records A/A2/B for the same natural offscreen-return fixture and retains the immutable",
+      "lineTextSha256": "e41a830296e073b27b7a7f3df08b8874e39c5b4f2f65a2b4f94bc4451d8a994d"
+    },
+    "tools/qa/r003b_s2_campaign.cjs:26": {
+      "file": "tools/qa/r003b_s2_campaign.cjs",
+      "line": 26,
+      "fileSha256": "dbbd67de0f4020d160d3bbaccdf7829d73496380b24643c360bccb655ec2048f",
+      "lineText": " for(const scene of ['owner','day','sunset','cirrus'])cell(engine,'healthy','normal',{tag:scene,scene,rowIds:['S2-09',...(scene==='day'?['X29']:[])],priority:40,timeoutMs:scene==='day'?1800000:360000,...(scene==='day'?{viewingSupplement:Q.makeViewingPlan()}:{})});",
+      "lineTextSha256": "e779078b78eb3dc0eeeb487013bfe3c52424b7c07d596a391c92c3bdad57fbe3"
+    },
+    "tools/qa/r003b_s2_campaign.cjs:213": {
+      "file": "tools/qa/r003b_s2_campaign.cjs",
+      "line": 213,
+      "fileSha256": "dbbd67de0f4020d160d3bbaccdf7829d73496380b24643c360bccb655ec2048f",
+      "lineText": "   ctx.recordRows(value.rows.map(result=>publication.resolve(result)));",
+      "lineTextSha256": "e389cfacecbfd39339a45bd58b9ca99a7918e89893cf4a65e6fc62019ad2d26b"
+    },
+    "tools/qa/r003b_s2_campaign.cjs:215": {
+      "file": "tools/qa/r003b_s2_campaign.cjs",
+      "line": 215,
+      "fileSha256": "dbbd67de0f4020d160d3bbaccdf7829d73496380b24643c360bccb655ec2048f",
+      "lineText": "   const supplemental=await Q.collectViewingSupplement(ctx,{initScripts:[{script:K.initObservation,arg:{holdMs:0}}],capture:args=>args.meta.viewingTargetUtcMs===null?K.captureRecord({...args,strictLayers:false}):K.captureStable({...args,strictLayers:false})});",
+      "lineTextSha256": "ce17e682aa0eef4e1bb3a82e74a865e330d8959906a660861e5eeba425a116e7"
+    },
+    "docs/state-contracts/R003B-S2.md:374": {
+      "file": "docs/state-contracts/R003B-S2.md",
+      "line": 374,
+      "fileSha256": "688ed53bbcacaa092c2f8a07f15b7ea9c1563c69f2d6fa39d211dc20306d9394",
+      "lineText": "### 4.5 Independent S2 whole-scene viewing acquisition",
+      "lineTextSha256": "36ec7b9049091b8dd0946a6b110cc6c3bbdd215bf89f27bbe2bff5768ca8ec8e"
+    },
+    "docs/state-contracts/R003B-S2.md:384": {
+      "file": "docs/state-contracts/R003B-S2.md",
+      "line": 384,
+      "fileSha256": "688ed53bbcacaa092c2f8a07f15b7ea9c1563c69f2d6fa39d211dc20306d9394",
+      "lineText": "The immutable shared plan lists36 entries per engine:27 twenty-second whole-scene watches",
+      "lineTextSha256": "9eb48ce5dd9248b9cca3eb7a593af0da5d65393c1c8141294a2eab6d6ab27781"
+    },
+    "docs/state-contracts/R003B-S2.md:393": {
+      "file": "docs/state-contracts/R003B-S2.md",
+      "line": 393,
+      "fileSha256": "688ed53bbcacaa092c2f8a07f15b7ea9c1563c69f2d6fa39d211dc20306d9394",
+      "lineText": "The S2 caller supplies the shared observation initializer and chooses `captureRecord` for the initial",
+      "lineTextSha256": "52861a7bd682c6082cfed7c916378beae2c4b283a08e88cf723fd093e57c9109"
+    },
+    "tests/r003b-s2-instruments.test.cjs:225": {
+      "file": "tests/r003b-s2-instruments.test.cjs",
+      "line": 225,
+      "fileSha256": "be2523658bbf0bf0b3179cb11d4ed6dc188a214ac1c9f185f9bea4debfa93dcb",
+      "lineText": "test('X29 independent S2 inventory binds one finite viewing supplement per engine without adding cells',()=>{",
+      "lineTextSha256": "8a67db05fc1f722a53e16e7025bed4df1ed30da6ab9e2c76c43c4299094410bf"
+    },
+    "tests/r003b-s2-instruments.test.cjs:232": {
+      "file": "tests/r003b-s2-instruments.test.cjs",
+      "line": 232,
+      "fileSha256": "be2523658bbf0bf0b3179cb11d4ed6dc188a214ac1c9f185f9bea4debfa93dcb",
+      "lineText": "test('X29 report requires each independent S2 supplement and keeps complete viewing acquisition at OWNER',()=>{",
+      "lineTextSha256": "1d083d04e99361746681d2ecfff9699b85146a2a9fa8c6487e83878dafcb105c"
+    },
+    "tests/r003b-s2-instruments.test.cjs:260": {
+      "file": "tests/r003b-s2-instruments.test.cjs",
+      "line": 260,
+      "fileSha256": "be2523658bbf0bf0b3179cb11d4ed6dc188a214ac1c9f185f9bea4debfa93dcb",
+      "lineText": "test('X29 actual S2 caller publishes existing rows before dispatching the common fresh/readback capture adapters',async()=>{",
+      "lineTextSha256": "aac7b91e1091c2349ff5eef0cfb0400f2a63c7e7bcd3c12efdd3681b3b44c170"
+    },
+    "tests/r003b-s2-instruments.test.cjs:266": {
+      "file": "tests/r003b-s2-instruments.test.cjs",
+      "line": 266,
+      "fileSha256": "be2523658bbf0bf0b3179cb11d4ed6dc188a214ac1c9f185f9bea4debfa93dcb",
+      "lineText": "test('X29 actual S2 caller preserves earlier FAIL through supplemental acquisition or cleanup failure and withholds absent evidence',async()=>{",
+      "lineTextSha256": "a8124507d7f342e20652e24889a8eaa9f965d097d0874e03595661a9ac5fda7f"
+    },
+    "tools/qa/r003b_campaign_common.cjs:685": {
+      "file": "tools/qa/r003b_campaign_common.cjs",
+      "line": 685,
+      "fileSha256": "4f1b5d57b2447244c7d17ba23567cddb349658d5e6e663fd39167d549dfbe5bd",
+      "lineText": "function makeViewingPlan(){",
+      "lineTextSha256": "d0562ad4cc6b908350eb9f6dd7bdc95afafba47a7b3d448d1b97d806a0f759e0"
+    },
+    "tools/qa/r003b_campaign_common.cjs:874": {
+      "file": "tools/qa/r003b_campaign_common.cjs",
+      "line": 874,
+      "fileSha256": "4f1b5d57b2447244c7d17ba23567cddb349658d5e6e663fd39167d549dfbe5bd",
+      "lineText": "async function collectViewingSupplement(context,provided={}){",
+      "lineTextSha256": "aaa913addcf0eca37eb2485ad9b7f71c7d2ad9d6b20734eab951c2b3d7fe471e"
+    },
+    "tools/qa/r003b_s1_capture.cjs:26": {
+      "file": "tools/qa/r003b_s1_capture.cjs",
+      "line": 26,
+      "fileSha256": "d36a5abf69bb6c2047185f7a9ca8eb33e8526960f11bc6ce299d3af5e518b161",
+      "lineText": "function initObservation({holdMs=0}={}){",
+      "lineTextSha256": "b5b501d911495426d0a31ff2048717417d9138ba631c20da278f25820f8027b8"
+    },
+    "tools/qa/r003b_s1_capture.cjs:77": {
+      "file": "tools/qa/r003b_s1_capture.cjs",
+      "line": 77,
+      "fileSha256": "d36a5abf69bb6c2047185f7a9ca8eb33e8526960f11bc6ce299d3af5e518b161",
+      "lineText": "async function captureRecord({subject,outputDir,stem,meta,stage=null,signal,strictLayers=true,onCapture=null}){",
+      "lineTextSha256": "4736e6d1cc25c454a62c28b43ceebe038aaca7d6e5c97b1ef6b0110ee496a25d"
+    },
+    "tools/qa/r003b_s1_capture.cjs:97": {
+      "file": "tools/qa/r003b_s1_capture.cjs",
+      "line": 97,
+      "fileSha256": "d36a5abf69bb6c2047185f7a9ca8eb33e8526960f11bc6ce299d3af5e518b161",
+      "lineText": "async function captureStable(args,{attempts=3}={}){const failed=[];for(let i=0;i<attempts;i++){const record=await captureRecord({...args,stem:args.stem+'-try'+i,onCapture:record=>{if(record.synchronized&&record.clockStable)return args.onCapture?.(record);}});if(record.synchronized&&record.clockStable)return record;failed.push({attempt:i,stageBefore:record.before.stage,stageAfter:record.after.stage,clockStable:record.clockStable});}throw Error('no synchronized fixed-scene capture; retained attempts '+JSON.stringify(failed));}",
+      "lineTextSha256": "9e3e4782c99fe302888c2aec10d1ff723f491605f73f7f392aafd33bd46064b2"
+    }
+  }
+}
