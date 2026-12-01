@@ -2224,7 +2224,7 @@
       "lineEnd": 469,
       "quote": "| R40-P2 | 3 | Performance | heaviest cell | mean/p95 ms at 1× and 4×; one real low-end device | — | ≤ G-9 | — | JSON | PASS/FAIL; device run **OUTSTANDING if no device is available** |",
       "status": "PARTLY_MET",
-      "statusBasis": "Software 1×/4× acquisition and real-device reporting are specified, but G9 budget/reference and actual candidate/native/low-end results are absent.",
+      "statusBasis": "Scoped original-clock callback timing, mean/p95, actual Chromium 1×/4× and complete-census selection are prepared. They do not measure full-frame/draw/compose/worker/GPU cost. Six Firefox/WebKit 4× arms have no supported adapter. G9 budget/reference and actual candidate/native/low-end results are absent; P2 remains PARTLY_MET.",
       "remainingKinds": [
         "owner",
         "prototype_source",
@@ -2240,10 +2240,12 @@
       "evidenceRefs": [
         "owner",
         "campaign",
-        "viewing"
+        "viewing",
+        "performance"
       ],
       "remainingActions": [
-        "Adopt the budget/reference, finish candidate performance work and run both software throttles plus a real low-end device; keep device OUTSTANDING if unavailable."
+        "Adopt G-9 budget/reference and qualify a metric covering the filed cost and heaviest-cell scope; the prepared callback proxy cannot pass P2.",
+        "Provide actual 4× routes for unsupported engines or an explicit authorized disposition, execute the software arms and real low-end device, retaining device OUTSTANDING if unavailable."
       ]
     },
     {
@@ -3350,9 +3352,9 @@
   "snapshotAtUtc": "2026-12-01T17:32:38+00:00",
   "candidateBinding": {
     "kind": "INTEGRATED_WORKTREE",
-    "observedHead": "7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3",
+    "observedHead": "97c17add3ea395548de365fbc9f3313bd54775bd",
     "reviewedCommit": "R0040_REVIEWED_COMMIT_PENDING",
-    "note": "This counts completed source preparation at the stated freeze, not final exact-head qualification or closure."
+    "note": "Integrated offline repairs are prepared from the published checkpoint; the final reviewed commit and exact-head gates are recorded in draft PR191 after they occur. No final qualification is predicted."
   },
   "priorPreparationCheckpointCounts": {
     "PARTLY_MET": 71,
@@ -3579,6 +3581,16 @@
       "label": "bounded source/analytical investigation",
       "href": "../../../R0040-inflight-investigation.md",
       "scope": "Pinned retained CSS mechanism and finite-cohort sensitivity/control results; no physical/native G4 acceptance."
+    },
+    "performance": {
+      "label": "scoped performance instrument and remaining P2 obligations",
+      "href": "../../../R0040-performance-measurement.md",
+      "scope": "Source-qualified callback timing, actual Chromium throttle and bound selection only; native/full-frame/device/G-9 results absent."
+    },
+    "qualification-history": {
+      "label": "retained qualification failures and countermeasures",
+      "href": "../../../R0040-qualification-preparation.md",
+      "scope": "Earlier failed exact-head runs and source/environment repairs; final-candidate gates are separately pending."
     }
   },
   "pendingReceipts": [
@@ -3606,22 +3618,22 @@
     {
       "id": "full-population-pending",
       "heading": "Receipt full population pending",
-      "state": "FIRST_FULL_RUN_INCOMPLETE_FINAL_GATE_PENDING",
-      "record": "The first 90-command working-tree run ended INCOMPLETE: the general native glob reached its unchanged 600-second bound. Six observed failures were five missing tracked R002B receipt inputs (now materialized) and the unchanged V1I-03 loopback test. Launch-only NODE_USE_ENV_PROXY=0 fixes V1I-03 with every guard assertion unchanged (4/4 versus inherited 3/4). The twenty byte-identical FFmpeg-backed research-pack tests now have their own registered 300-second command; the 91-command whole population and exact-candidate gates remain due. No ledger entry or acceptance criterion changed.",
+      "state": "EARLIER_LOCAL_AND_HOSTED_FAIL_FINAL_GATE_PENDING",
+      "record": "The full local ef4fc4fd run ended FAIL after2,490.027 seconds; the same-tree published97c17add hosted run46717736891 ended FAIL after1,464.953 seconds. Tracked-input restoration, no-bytecode startup, assertion-preserving bounded partition and pinned media setup address observed causes. Every earlier verdict is retained in qualification-remediation-history.json. The amended final candidate still requires the complete registered verdict.",
       "receipt": "R0040_REGISTERED_POPULATION_RECEIPT_PENDING"
     },
     {
       "id": "independent-review-pending",
       "heading": "Receipt independent review pending",
-      "state": "PENDING",
-      "record": "A fresh exact-head/digest-bound independent assessment is still required; authors' checks and prior candidates supply no current review credit.",
+      "state": "EARLIER_CHECKPOINT_REVIEW_RETAINED_NEW_CANDIDATE_PENDING",
+      "record": "The repaired ef4fc4fd checkpoint received a bounded independent source PASS and97c17add received a full-tree object comparison. New performance, media setup and partition changes require a fresh digest-bound assessment of the actual new candidate; earlier work supplies no final currentness credit.",
       "receipt": "R0040_INDEPENDENT_REVIEW_RECEIPT_PENDING"
     },
     {
       "id": "hosted-qualification-pending",
       "heading": "Receipt hosted qualification pending",
-      "state": "PENDING",
-      "record": "Exact-head hosted verdict strings are not yet recorded; branch source preparation is not hosted qualification.",
+      "state": "EARLIER_CHECKPOINT_J1_J4_J5_PASS_SUITES_FAIL_FINAL_PENDING",
+      "record": "Published97c17add run46717736891 records J1 PASS, J4 PASS, J5 PASS and J2+J3 FAIL because ffmpeg was missing. The explicit pinned setup is prepared; its actual hosted admission and all final-head job verdicts remain pending.",
       "receipt": "R0040_HOSTED_VERDICT_RECEIPTS_PENDING"
     },
     {

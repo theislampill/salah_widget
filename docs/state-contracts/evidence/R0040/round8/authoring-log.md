@@ -60,3 +60,24 @@ research-pack group retains its 300-second bound. No case or expected failure
 was removed. The repaired source group passed on the hosted workflow's pinned
 Node 24.14.0 in 29.124 seconds. This is a focused source result; the replacement
 commit still requires the whole registered verdict and exact-head gates.
+
+
+## Later qualification repairs and integrated preflight
+
+The full local ef4fc4fd and same-tree hosted97c17add attempts both failed, for
+separately recorded causes. See [the retained history](qualification-remediation-history.json)
+and [qualification preparation](../../../R0040-qualification-preparation.md).
+The complete tracked corpus is restored; no-bytecode startup matches the
+workflow; all89 R0022 cases/assertions are preserved in five bounded groups;
+and explicit pinned media setup precedes the hosted suites. The first31-case
+partition timeout and local media-transport failure remain failures.
+
+The scoped P2 instrument and actual Chromium throttle add41 controls; their
+84-case combined source run passes. It does not establish full-frame cost or
+support Firefox/WebKit4×, and supplies no native or device finding. The media
+setup's17 tiny-stream controls pass. The integrated selected runner then reports
+PASS with no setup errors and sourceUnchanged=true:46 runner-contract,54 R002A
+qualification,158 R0040 source and17 media-setup cases. The [preflight receipt](integrated-preflight-receipt.json)
+records those exact groups and the source manifest pin. They are275 focused
+cases, not the full registered verdict or final exact-head evidence. Final
+published-candidate assessment and local/hosted runs are still required.

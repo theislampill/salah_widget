@@ -15,7 +15,7 @@ SIM 900 s interval remain in force. Resource deferral is proposed, not adopted.
 No native campaign, human study, real-device session, owner acceptance, merge,
 delivery or closure is asserted. Review exact source/test receipts separately
 from future observations. Run instrument qualification first, phase 1 next,
-gated research last; preserve every failed attempt and do not turn DOM counts
+gated research and its separate scoped performance follow-on next; preserve every failed attempt and do not turn DOM counts
 or a valid signature into pixel/human evidence.
 
 ## R0041 Moon lead direction and presence (issue 143)

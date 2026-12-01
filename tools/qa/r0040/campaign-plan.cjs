@@ -12,8 +12,14 @@ function planCells(options) {
   const cells=[]; const add=(engine,key,type,rows,fixture={},seconds=15)=>cells.push({id:engine+'-'+key,engine,dpr:1,
     type,acceptanceRows:rows,fixture:{block:'day',condition:'moderate',wind:5,direction:270,az:180,...fixture},
     durationSeconds:seconds,budgetSeconds:['research','expiry','horizon'].includes(type)?390:90});
-  const stage=options.diagnose?'instrument':options.campaign;
+  const stage=options.diagnose&&options.campaign!=='performance'?'instrument':options.campaign;
   for(const engine of options.engines) {
+    if(stage==='performance'){
+      for(const presentation of ['retained','physical','layered'])for(const cpuRate of [1,4])cells.push({
+        id:`${engine}-performance-${presentation}-${cpuRate}x`,engine,dpr:1,type:'performance',acceptanceRows:['R40-P2'],
+        fixture:{presentation,cpuRate},durationSeconds:60,budgetSeconds:390});
+      continue;
+    }
     if(stage==='instrument') {
       add(engine,'isolation','isolation',['R40-X1'],{},3);
       add(engine,'marker','marker',['R40-T2','R40-L1'],{},3);

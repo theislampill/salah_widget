@@ -10,6 +10,8 @@ const media=require('./display-acquisition.cjs');
 const {createNodeAttemptClock}=require('./original-clock.cjs');
 const {leanComparison}=require('./lean-comparison.cjs');
 const {bindingFor,createMonotoneOutcome}=require('./failure-journal.cjs');
+const performanceInstrument=require('./performance.cjs');
+const {expectedResearchCensus,selectHeaviest,verifyPredeclaredDeclaration}=require('./performance-selection.cjs');
 const ROOT=path.resolve(__dirname,'../../..');
 const MAIN='7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3';
 // Independently read with git show MAIN:offline.html | sha256sum, 2026-12-01.
@@ -42,6 +44,16 @@ function fixtureOptions(cell){
 // lexically to the original callback, never the product-pose hold wrapper.
 const installOriginalMarker=Function('options',
   'const requestAnimationFrame=window.__r40OriginalRaf; if(typeof requestAnimationFrame!=="function")throw Error("original rAF unavailable"); return ('+installMarker.toString()+')(options);');
+// Order is guaranteed within this one init script. The fixture preserves the
+// original callback, then the probe wraps application callbacks only.
+const installMeasuredFixture=Function('options',
+  'const cancelOriginal=window.cancelAnimationFrame.bind(window); ('+installFixture.toString()+')(options.fixture); ('+
+  performanceInstrument.installPerformanceProbe.toString()+')({...options.performance,cancelOriginal});');
+function armPerformanceProbe(options){window.__r40Performance.arm(options);}
+function performanceEnded(){return Number.isFinite(window.__r40Performance?.clock?.end);}
+function readPerformanceHeader(interval){return window.__r40Performance.seal(interval);}
+function readPerformanceChunk(options){return window.__r40Performance.chunk(options);}
+function restorePerformanceProbe(){return window.__r40Performance?.restore()??{status:'NOT INSTALLED'};}
 function markerCallbacksReady(){
   const history=window.captureMarker?.history;
   return Array.isArray(history)&&history.length>=2&&history[0][0]===0&&history[1][0]===1
@@ -266,6 +278,42 @@ function sourceBinding(request,root){
     design,designBytes:designFile.bytes,protocolBytes:protocol.bytes,parameters:parameters.bytes,values:values.values,
     metadata:{...expected,cellId:cell.id,designSha256:research.designSha256,protocolSha256:research.protocolSha256}};
 }
+function performanceSource(request,root,sourceOnly){
+  const {cell,config,identity}=request,p=config.performance;
+  need(p?.schema==='r0040-performance-config-v1'&&p.metricSha256===performanceInstrument.METRIC_SHA256,
+    'explicit current performance metric config is required');
+  const census=expectedResearchCensus({engineOrder:p.engineOrder,engine:cell.engine,presentation:cell.fixture.presentation});
+  need(request.planSha256===hash(JSON.stringify(planCells({campaign:cell.type==='performance'?'performance':'research',engines:p.engineOrder}))),
+    'performance engine order differs from the exact requested campaign plan');
+  const candidate=Object.fromEntries(['commit','tree','productSha256','authoredSha256','instrumentSha256'].map(k=>[k,identity[k]]));
+  const measurementConfigSha256=hash(canonical({capture:config.capture,engines:config.engines,research:config.research}));
+  let executionCell=cell,selection=null,selectionInput=null;
+  if(cell.type==='performance'){
+    const input=p.selections?.[cell.engine]?.[cell.fixture.presentation];need(input,'explicit performance source-cell selection required');
+    const expected={candidate,measurementConfigSha256,engineOrder:p.engineOrder,engine:cell.engine,presentation:cell.fixture.presentation,
+      sourceSha256:config.research?.candidates?.[cell.fixture.presentation]?.sha256,metricSha256:performanceInstrument.METRIC_SHA256};
+    if(input.kind==='predeclared-not-empirical'){
+      need(input.declaration,'pinned performance declaration required');
+      selectionInput=pinned(input.declaration.path,input.declaration.sha256,root);
+      selection=verifyPredeclaredDeclaration({declaration:JSON.parse(selectionInput.bytes),expected});
+    }else if(input.kind==='empirical-callback-census'){
+      need(input.census&&typeof input.rawRoot==='string','pinned complete census and raw root required');
+      selectionInput=pinned(input.census.path,input.census.sha256,root,4*1024*1024);
+      selection=selectHeaviest({rawRoot:path.resolve(root,input.rawRoot),census:JSON.parse(selectionInput.bytes),expected:{...expected,
+        configSha256:input.censusConfigSha256,evidenceScope:sourceOnly?'source-control':'native-page-observation',
+        parameterSha256ByCell:Object.fromEntries(census.cells.map(c=>[c.id,config.research?.parameterFiles?.[c.id]?.sha256]))}});
+    }else need(false,'unknown performance selection kind; no guessed heaviest substitution');
+    executionCell=census.cells.find(c=>c.id===selection.sourceCellId);need(executionCell,'selected research cell is outside the exact engine/presentation plan');
+  }
+  const source=sourceBinding({...request,cell:executionCell,planSha256:census.researchPlanSha256},root);
+  const binding={schema:'r0040-performance-binding-v1',candidate,configSha256:identity.configSha256,measurementConfigSha256,
+    planSha256:request.planSha256,researchPlanSha256:census.researchPlanSha256,cellId:cell.id,sourceCellId:executionCell.id,
+    engine:cell.engine,presentation:cell.fixture.presentation,attemptId:request.attemptId,sourceSha256:source.sourceSha256,
+    parameterSha256:hash(source.parameters),fixtureSha256:hash(canonical(executionCell.fixture)),requestedRate:cell.type==='performance'?cell.fixture.cpuRate:1,
+    metricSha256:performanceInstrument.METRIC_SHA256,durationMs:cell.durationSeconds*1000};
+  if(selection){binding.selectionSha256=hash(canonical(selection));binding.selectionInputSha256=hash(selectionInput.bytes);}
+  return {executionCell,source,binding,selection,selectionInput};
+}
 function mainBaseline(config,cell,root){
   if(!config.mainBaseline)return null;
   const input=config.mainBaseline,record=JSON.parse(pinned(input.path,input.sha256,root).bytes);
@@ -280,7 +328,7 @@ function validateRequest(request,root,platform){
   need(request?.schema==='r0040-worker-request-v1'&&request.cell&&request.identity,'worker request identity required');
   bindingFor(request);
   const cell=request.cell;need(engines.includes(cell.engine),'bundled Playwright engine must be explicit');
-  const campaign=['isolation','marker','lossless'].includes(cell.type)?'instrument':cell.type==='research'?'research':'phase1';
+  const campaign=['isolation','marker','lossless'].includes(cell.type)?'instrument':['research','performance'].includes(cell.type)?cell.type:'phase1';
   const expected=planCells({campaign,engines:[cell.engine],cell:cell.id})[0];
   need(canonical(expected)===canonical(cell),'requested cell differs from the current exact plan');
   const config=request.config;need(config?.schema==='r0040-native-config-v1','r0040-native-config-v1 is required');
@@ -318,7 +366,7 @@ function nativeLaunchOptions(engine,proxy){
     'media.peerconnection.enabled':false,'media.peerconnection.ice.proxy_only':true};
   return options;
 }
-async function prepareContext(context,env,fixture){
+async function prepareContext(context,env,fixture,performanceBinding=null){
   await context.route('**/*',async route=>{
     const request=route.request(),url=request.url();let host='';try{host=new URL(url).hostname;}catch{}
     const local=/^(data|blob):/.test(url)||iso.isLoopHost(host);
@@ -330,7 +378,8 @@ async function prepareContext(context,env,fixture){
     env.routeDecisions.push({layer:'route-ws',host,url:socket.url(),outcome:'closed',t0:Date.now()});socket.close({code:1008,reason:'R0040 isolation'});
   });
   // This is deliberately the only init script and the only provider fetch shim.
-  await context.addInitScript(installFixture,fixture);
+  await context.addInitScript(performanceBinding?installMeasuredFixture:installFixture,
+    performanceBinding?{fixture,performance:{binding:performanceBinding}}:fixture);
   context.on('request',r=>{let host='';try{host=new URL(r.url()).hostname;}catch{}env.observed.push({layer:'browser',host,url:r.url().slice(0,200),type:r.resourceType(),outcome:'issued',t0:Date.now()});});
   context.on('requestfinished',r=>{let host='';try{host=new URL(r.url()).hostname;}catch{}
     if(!iso.isLoopHost(host)&&!/^(data|blob):/.test(r.url()))env.observed.push({layer:'browser',host,url:r.url().slice(0,200),outcome:'finished-UNEXPECTED',t0:Date.now()});});
@@ -378,7 +427,7 @@ async function runNativeWorker(request,options={}){
   const outcome=createMonotoneOutcome(report,{request,attemptDir});
   const notRun=reason=>outcome.transition({status:'NOT RUN',reason,
     rowResults:(request?.cell?.acceptanceRows||[]).map(row=>({row,status:'NOT RUN',reason}))});
-  let env,browser,context,page,capture,captureSealed=false,clock,validated,closing=false;
+  let env,browser,context,page,capture,captureSealed=false,clock,validated,closing=false,measurement,cpuThrottle,performanceInstalled=false;
   const pendingAcquisitions=new Set();
   const errors=[],cleanup={};
   const failExpired=message=>{const e=Error(message);e.code='CELL_TIMEOUT';return e;};
@@ -399,6 +448,12 @@ async function runNativeWorker(request,options={}){
     try{const value=await operation();if(closing){await dispose(value);throw failExpired('late '+label+' disposed after interruption');}return value;}
     finally{pendingAcquisitions.delete(label);}
   },label);
+  const cpuFailure=({phase,error,receipt})=>{
+    report.cpuThrottle=JSON.parse(JSON.stringify(receipt||cpuThrottle?.receipt||{}));
+    const reason='performance instrument CPU '+phase+' failed: '+String(error.message||error);
+    outcome.transition({status:'FAIL',reason,rowResults:(request?.cell?.acceptanceRows||[]).map(row=>({row,
+      status:row==='R40-P2'?'FAIL':'NOT RUN',reason:row==='R40-P2'?reason:'instrument cleanup failure; no additional product finding'}))},'cell-assessment');
+  };
   try{
     validated=validateRequest(request,root,deps.platform);
     const {cell,config,calibration}=validated;
@@ -407,28 +462,70 @@ async function runNativeWorker(request,options={}){
     const current=deps.sourceIdentity(request.configSource.path);
     for(const key of ['commit','tree','productSha256','authoredSha256','instrumentSha256','configSha256'])
       need(current[key]===request.identity[key],'candidate source identity changed: '+key);
-    const binding=sourceBinding(request,root),baseline=mainBaseline(config,cell,root),fixture=fixtureOptions(cell);
+    if(cell.type==='performance'){
+      report.cpuThrottle=performanceInstrument.cpuCapability(cell.engine,cell.fixture.cpuRate);
+      need(report.cpuThrottle.supported,report.cpuThrottle.reason);
+    }
+    measurement=['research','performance'].includes(cell.type)?performanceSource(request,root,sourceOnly):null;
+    const executionCell=measurement?.executionCell||cell;
+    const binding=measurement?.source||sourceBinding(request,root),baseline=mainBaseline(config,cell,root),fixture=fixtureOptions(executionCell);
     const archived=archiveSource(binding,attemptDir,cell.id);
     const relative=file=>path.relative(archived.evidenceRoot,file).split(path.sep).join('/');
     if(binding.parameters)writeOnce(attemptDir,'parameters.json',binding.parameters);
     if(binding.designBytes)writeOnce(attemptDir,'design.json',binding.designBytes);
     if(binding.protocolBytes)writeOnce(attemptDir,'protocol.json',binding.protocolBytes);
+    if(measurement?.selectionInput)writeOnce(attemptDir,'performance-selection-input.json',measurement.selectionInput.bytes);
+    if(measurement?.selection)writeOnce(attemptDir,'performance-selection.json',measurement.selection);
     writeOnce(attemptDir,'fixture.json',fixture);
     report.source=archived.descriptor;report.artifactPathBase='campaign-root';
     if(binding.parameters)report.parameters={path:relative(path.join(attemptDir,'parameters.json')),bytes:binding.parameters.length,sha256:hash(binding.parameters)};
+    if(measurement)report.performance={binding:measurement.binding,selection:measurement.selection,
+      executionFixture:executionCell.fixture,sourceCellId:executionCell.id,metricScope:'application rAF callback elapsed time only',
+      observationLoad:cell.type==='research'?'co-observed with marker/style/display acquisition':'timing-only follow-on; no display recorder',
+      fullFrameCostMeasured:false,p2Qualified:false};
+    const collectPerformance=async interval=>{
+      const header=await bounded(()=>page.evaluate(readPerformanceHeader,interval),'seal original performance samples');
+      need(header&&Number.isSafeInteger(header.frameCount)&&header.frameCount>=0&&header.frameCount<=65536
+        &&Number.isSafeInteger(header.callbackCount)&&header.callbackCount>=0&&header.callbackCount<=262144,'bounded performance census header required');
+      const raw={...header,frames:[],callbacks:[],evidenceScope:sourceOnly?'source-control':'native-page-observation',
+        nativeQualified:false,humanQualified:false,ownerAccepted:false,cpuThrottle:JSON.parse(JSON.stringify(report.cpuThrottle)),
+        observationLoad:report.performance.observationLoad};
+      for(const [kind,count] of [['frames',header.frameCount],['callbacks',header.callbackCount]])for(let offset=0;offset<count;offset+=128){
+        const chunk=await bounded(()=>page.evaluate(readPerformanceChunk,{kind,offset,count:128}),'bounded performance '+kind+' chunk');
+        need(Array.isArray(chunk)&&chunk.length===Math.min(128,count-offset)&&Buffer.byteLength(JSON.stringify(chunk))<=65536,
+          'missing or oversized performance sample chunk');raw[kind].push(...chunk);
+      }
+      writeOnce(attemptDir,'performance-raw.json',raw);
+      report.performance.raw={path:relative(path.join(attemptDir,'performance-raw.json')),sha256:hash(json(raw)),bytes:Buffer.byteLength(json(raw))};
+      const summary=performanceInstrument.summarizePerformance(raw,{expectedBinding:measurement.binding,interval:header.interval});
+      writeOnce(attemptDir,'performance-summary.json',summary);
+      report.performance.summary={path:relative(path.join(attemptDir,'performance-summary.json')),sha256:hash(json(summary)),bytes:Buffer.byteLength(json(summary))};
+      return summary;
+    };
     report.clockDomains={budget:'original-node-attempt',measurement:'original-page-performance',numericalEpochsJoined:false};
     env=await acquire('loopback setup',()=>deps.createEnv({root,extra:{'/__r0040_entry.html':()=>({type:'text/html; charset=utf-8',body:binding.source.bytes})}}),closeEnvironment);
     const proxy={server:'http://127.0.0.1:'+env.proxy.port,bypass:'<-loopback>'};
     const pw=deps.loadPlaywright();need(pw[cell.engine]?.launch,'bundled requested browser unavailable');
     browser=await acquire('headed bundled browser launch',()=>pw[cell.engine].launch({...nativeLaunchOptions(cell.engine,proxy),timeout:Math.min(30000,remaining())}),value=>value.close());
     context=await acquire('owned context',()=>browser.newContext({viewport:{width:392,height:610},deviceScaleFactor:1,timezoneId:'Asia/Riyadh',
-      locale:'en-US',reducedMotion:cell.fixture.reduced?'reduce':'no-preference',serviceWorkers:'block',proxy}),value=>value.close());
-    await bounded(()=>prepareContext(context,env,fixture),'routes and single fixture installation');
+      locale:'en-US',reducedMotion:executionCell.fixture.reduced?'reduce':'no-preference',serviceWorkers:'block',proxy}),value=>value.close());
+    await bounded(()=>prepareContext(context,env,fixture,measurement?.binding),'routes and single fixture installation');
     page=await bounded(()=>context.newPage(),'first page');page.on('pageerror',error=>errors.push(String(error.message||error)));
-    await bounded(()=>page.goto(entryUrl(env,cell,fixture),{waitUntil:'domcontentloaded',timeout:Math.min(30000,remaining())}),'loopback navigation');
+    performanceInstalled=!!measurement;
+    report.browser={engine:cell.engine,version:browser.version(),headed:true,viewport:{width:392,height:610},dpr:1};
+    if(cell.type==='performance'){
+      cpuThrottle=performanceInstrument.createCpuThrottle({engine:cell.engine,rate:cell.fixture.cpuRate,context,page,onFailure:cpuFailure});
+      cpuThrottle.receipt.binding=measurement.binding;cpuThrottle.receipt.browser=report.browser;
+      await bounded(()=>cpuThrottle.apply(),'actual CPU protocol and calibration before navigation');
+      report.cpuThrottle=JSON.parse(JSON.stringify(cpuThrottle.receipt));writeOnce(attemptDir,'cpu-throttle-applied.json',report.cpuThrottle);
+    }else if(measurement)report.cpuThrottle={schema:'r0040-cpu-throttle-v1',engine:cell.engine,requestedRate:1,appliedRate:1,
+      method:'fresh-owned-browser-default-1x',status:'APPLIED',binding:measurement.binding,browser:report.browser,
+      targetScope:'owned page main-thread; workers/GPU/physical device not established',
+      calibration:{status:'NOT PERFORMED',reason:'baseline research census uses fresh owned default 1x; paired calibration is a performance-stage observation'}};
+    await bounded(()=>page.goto(entryUrl(env,executionCell,fixture),{waitUntil:'domcontentloaded',timeout:Math.min(30000,remaining())}),'loopback navigation');
     if(binding.api){const receipt=await bounded(()=>page.evaluate(configureCandidate,{api:binding.api,values:binding.values}),'candidate configuration');
       need(receipt&&canonical(receipt.values)===canonical(binding.values),'candidate API did not report the exact applied parameter values');report.candidateReceipt=receipt;}
-    await bounded(()=>page.waitForFunction(readyPredicate,{code:fixture.code,amount:fixture.amount},{timeout:Math.min(20000,remaining())}),'actual QA fixture precondition');
+    await bounded(()=>page.waitForFunction(readyPredicate,{code:fixture.code,amount:fixture.amount},{timeout:Math.min(20000,remaining()),polling:100}),'actual QA fixture precondition');
     let initial=await bounded(()=>page.evaluate(snapshot),'initial native snapshot');
     need(initial.cache?.prayerLoaded===true&&initial.weather&&initial.geometry?.some(g=>g?.selector==='.c'&&g.box[2]===325&&g.box[3]===530),'actual native QA/card precondition absent');
     need(initial.weather.rawCode===fixture.code&&initial.weather.modelPrecipMm===fixture.amount,'actual admitted provider fixture differs from declared input');
@@ -440,9 +537,22 @@ async function runNativeWorker(request,options={}){
     }
     if(cell.type==='isolation')await bounded(()=>page.evaluate(isolationProbe),'foreign-destination refusal control');
     const durationMs=cell.durationSeconds*1000;need(remaining()>durationMs+2000,'insufficient original budget for this complete capture; no restart');
+    if(cell.type==='performance'){
+      await bounded(()=>page.evaluate(armPerformanceProbe,{durationMs,preRollMs:1000}),'original-rAF performance window arm');
+      await bounded(()=>page.waitForFunction(performanceEnded,null,{timeout:remaining(),polling:100}),'complete original performance interval');
+      await collectPerformance(null);
+      const final=await bounded(()=>page.evaluate(snapshot),'final performance QA snapshot');
+      const candidateReceipt=binding.api?await bounded(()=>page.evaluate(readCandidateReceipt,binding.api),'final performance candidate parameter receipt'):null;
+      if(binding.api)need(candidateReceipt&&canonical(candidateReceipt.values)===canonical(binding.values),'performance candidate parameters changed during acquisition');
+      writeOnce(attemptDir,'performance-qa.json',{initial,final,candidateReceipt,executionFixture:executionCell.fixture});
+      need(errors.length===0,'native runtime errors: '+errors.join('; '));
+      report.acquisitionStatus='complete';report.scope=sourceOnly?'source-control':'native-performance-observation';
+      outcome.transition({status:'REVIEW REQUIRED',reason:'scoped callback timing acquired; total-frame metric, heaviest full-frame proof, owner G-9 adoption and device run remain open',
+        rowResults:[{row:'R40-P2',status:'REVIEW REQUIRED',reason:'mean/p95 callback elapsed time is a bounded diagnostic; no total-frame P2 verdict'}]});
+    }else{
     const token='R0040-'+crypto.randomUUID();
     await bounded(()=>page.evaluate(installOriginalMarker,{token,preRollMs:1000,durationMs}),'original-rAF marker');
-    await bounded(()=>page.waitForFunction(markerCallbacksReady,null,{timeout:Math.min(5000,remaining())}),
+    await bounded(()=>page.waitForFunction(markerCallbacksReady,null,{timeout:Math.min(5000,remaining()),polling:100}),
       'two original marker callbacks before recorder launch');
     await bounded(()=>page.evaluate(observeFrames,{expiry:cell.type==='expiry',afterExpiryMutant:!!cell.fixture.afterExpiryMutant}),'original-clock observation');
     await bounded(()=>page.evaluate(startStyleObservation,{fallbackAltitude:!!cell.fixture.fallbackAltitude}),'native style observation');
@@ -452,7 +562,7 @@ async function runNativeWorker(request,options={}){
     await bounded(()=>capture.ready,'recorder first frame');
     if(cell.type==='horizon')report.horizonIntervention=await bounded(()=>page.evaluate(horizonIntervention,cell.fixture),'declared horizon anchor');
     await bounded(()=>page.evaluate(armMarker),'marker arm');
-    await bounded(()=>page.waitForFunction(captureEnded,null,{timeout:remaining()}),'complete original capture interval');
+    await bounded(()=>page.waitForFunction(captureEnded,null,{timeout:remaining(),polling:100}),'complete original capture interval');
     const metadata={...binding.metadata,engine:cell.engine,productSha256:request.identity.productSha256,sourceSha256:binding.sourceSha256,
       presentation:binding.presentation,fixture:cell.fixture,sourceIdentity:request.identity,originalAttemptClock:clock.original};
     let originalDisplayCapture;
@@ -467,6 +577,9 @@ async function runNativeWorker(request,options={}){
     const labels=await bounded(()=>page.evaluate(readLabels),'actual accessible labels');
     const styleRules=cell.type==='styles'?await bounded(()=>page.evaluate(readStyleRules),'applicable style rules'):null;
     await bounded(()=>page.evaluate(finishObservation),'remove observation intervention');
+    // Timing data has an independent gate. Preserve it before L1 may refuse a
+    // real slow/janky clip; never multiply a 1x result to fabricate a 4x arm.
+    if(measurement)await collectPerformance(originalDisplayCapture?.pageClock&&{start:originalDisplayCapture.pageClock.start,end:originalDisplayCapture.pageClock.end});
     const verification=await bounded(()=>deps.verifyLosslessCapture({folder:captureDir,expectedManifestSha256:sealed.manifestSha256,...config.capture}),'independent media verification');
     need(verification.cadence?.eligible===true&&(verification.verdict==='PASS_MEDIA_INTEGRITY'||sourceOnly&&verification.verdict==='PASS_SYNTHETIC_CONTROL'),'external lossless media is not eligible');
     writeOnce(attemptDir,'verification.json',verification);
@@ -492,17 +605,24 @@ async function runNativeWorker(request,options={}){
       outcome.transition({status:'PASS',reason:'bounded native instrument cell acquired and independently verified',
         rowResults:cell.acceptanceRows.map(row=>({row,status:row==='R40-X1'?'PASS':'REVIEW REQUIRED',reason:row==='R40-X1'?'this native capture is lossless and frame-exact':'single instrument cell does not complete the full acceptance row'}))});
     }else outcome.transition(assessCell(cell,data,baseline),'cell-assessment');
+    }
     report.lastOriginalClockSample=clock.read();need(report.lastOriginalClockSample.withinWindow,'original attempt window ended before completion');
   }catch(error){
     const reason=String(error.message||error);report.error={code:error.code||'NATIVE_WORKER',message:reason};notRun(reason);
     if(error.verification)try{writeOnce(attemptDir,'verification-refusal.json',error.verification);}catch{}
   }finally{
     closing=true;
-    const close=async(name,operation)=>{let timer;try{await Promise.race([Promise.resolve().then(operation),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('cleanup timeout')),5000);})]);cleanup[name]='closed';}
+    const close=async(name,operation,onFailure=null)=>{let timer;try{await Promise.race([Promise.resolve().then(operation),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('cleanup timeout')),5000);})]);cleanup[name]='closed';}
       catch(error){cleanup[name]=String(error.message||error);(report.cleanupFailures||=[]).push({resource:name,reason:cleanup[name]});
+        if(onFailure)try{onFailure(error);}catch(journalError){report.failureRetentionError=String(journalError.message||journalError);}
         notRun('owned cleanup incomplete: '+name+': '+cleanup[name]);}
       finally{clearTimeout(timer);}};
     if(capture&&!captureSealed)await close('capture',()=>capture.cancel('worker did not obtain complete native media'));
+    if(cpuThrottle){await close('cpuThrottle',()=>cpuThrottle.restore(),error=>cpuFailure({phase:'restoration/release completion',error,receipt:cpuThrottle.receipt}));
+      report.cpuThrottle=JSON.parse(JSON.stringify(cpuThrottle.receipt));
+      try{writeOnce(attemptDir,'cpu-throttle-final.json',report.cpuThrottle);}catch(error){notRun('CPU final receipt could not be retained: '+error.message);}}
+    if(performanceInstalled&&page)await close('performanceProbe',async()=>{report.performanceRestoration=await page.evaluate(restorePerformanceProbe);
+      need(report.performanceRestoration?.status==='RESTORED','owned performance wrapper was not restored');});
     if(context)await close('context',()=>context.close());
     if(browser)await close('browser',async()=>{await browser.close();need(!browser.isConnected||!browser.isConnected(),'owned browser remains connected');});
     if(env)await close('server',async()=>{
@@ -536,4 +656,4 @@ if(require.main===module)(async()=>{
   finally{process.removeListener('SIGINT',stop);process.removeListener('SIGTERM',stop);}
 })().catch(error=>{process.stderr.write('R0040 native worker: '+error.message+'\n');process.exitCode=2;});
 module.exports={fixtureOptions,installOriginalMarker,markerCallbacksReady,startStyleObservation,readStyleRules,applyMutants,assessCell,sourceBinding,
-  validateRequest,parseArgs,prepareContext,runNativeWorker};
+  performanceSource,validateRequest,parseArgs,prepareContext,runNativeWorker};

@@ -20,7 +20,7 @@ function parseArgs(argv) {
     if(!value||value.startsWith('--'))throw Error('missing value '+key);
     result[key]=key==='engines'?value.split(','):value;
   }
-  if(!['instrument','phase1','research'].includes(result.campaign))throw Error('campaign must be instrument, phase1 or research');
+  if(!['instrument','phase1','research','performance'].includes(result.campaign))throw Error('campaign must be instrument, phase1, research or performance');
   if(!result.out&&!result.list)throw Error('--out is required');
   if(!result.engines.length||new Set(result.engines).size!==result.engines.length||result.engines.some(e=>!engines.includes(e)))throw Error('engines must name Playwright chromium, firefox, webkit once each');
   return result;

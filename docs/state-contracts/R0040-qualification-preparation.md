@@ -1,0 +1,46 @@
+# R0040 — qualification preparation and retained failures
+
+**Source and environment countermeasures only. Refs #145.** Exact final-candidate review and job verdicts are recorded in [draft PR191](https://github.com/theislampill/salah_widget/pull/191) after execution. No native, owner, delivery or closure claim follows from this record.
+
+The [machine-readable history](evidence/R0040/round8/qualification-remediation-history.json) preserves the failed local and hosted checkpoints and their raw receipt hashes. Local `ef4fc4fd199a72b6d1c005662ac20c48f0b6f708` and published `97c17add3ea395548de365fbc9f3313bd54775bd` have identical tree `418090537edb7b919724b648b84e176819013bd0`, but they are different commits. A test run is attributed to the commit it actually observed. Tree equality does not rewrite that provenance.
+
+| Observed failure | First actionable cause | Countermeasure and limit |
+|---|---|---|
+| Local full population FAIL; Moon quality and R0007/R0037 receipt tests fail | A sparse checkout omitted tracked runtime evidence, including binary inputs reached through JSON references. Explicit manifest-input checks alone did not expose this transitive gap. | Restore the entire tracked corpus:17,026 missing paths/1,912,735,072 logical bytes became zero missing tracked paths, with unchanged commit/tree and clean worktree. This is a systemic input-restoration measure, not another short receipt allowlist. |
+| Local ledger mutation control: `glob-pin-ignored survived` | The local process omitted the workflow's no-bytecode startup setting, permitting stale module cache reuse. | Run with `PYTHONDONTWRITEBYTECODE=1` and `PYTHONUTF8=1`; unchanged ledger controls20/20 PASS. Keep `NODE_USE_ENV_PROXY=0` for loopback regressions. No ledger or guard assertion changes. |
+| Local registered R0022 aureole command INCOMPLETE at180 seconds | The command completed89/89 in343.364 seconds in a separate extended diagnostic; the same-tree hosted run completed89/89 in162.915 seconds. Source is unchanged; cost is host-sensitive. | Preserve all89 cases/assertions and partition independent command populations. The extended diagnostic and any unsuccessful partition are never counted as a registered PASS. Exact partition receipts and final whole-population results remain separately bound. |
+| Hosted suites FAIL in four R0040 media-dependent groups | Ubuntu24 runner lacked `ffmpeg`. Two Python suites failed setup,20 research-pack tests failed hooks, and two of117 source controls failed their real recorder path. | Add an explicit prerequisite setup stage through a SHA-pinned action, before population execution. Keep all required media controls and the expected-failure ledger. Missing tools remain a failed prerequisite; no skips or declared-failure additions. |
+| Earlier native-glob INCOMPLETE at600 seconds | The original72-file main glob plus new R0040 instruments exceeded its existing bound; the main-member timing control itself had missing-input failures. | Keep the exact72-member glob and600-second bound. Register new source/research instruments in separately bounded groups. This was a command bound, not a global runner timeout. |
+
+## Media prerequisite boundary
+
+The existing qualification workflow allows pinned action/tool downloads before offline tests. The added step pins official `actions/github-script` to commit `ed597411d8f924073f98dfc5c65a23a2325f34cd` and invokes `tools/qualification/r0040_media_tools.cjs`. This is explicit dependency setup; no provider network call is added to the product or registered test population. `AGENTS.md`, the expected-failure ledger and action permissions are unchanged. The workflow retains `contents: read`, no persisted checkout credentials, and existing step/job bounds.
+
+The provisioner admits only the four hard-coded Linux/x64 release assets from `eugeneware/ffmpeg-static` release `b6.1.1` (release ID262550235), including license and README. Each has an exact length and SHA-256 in source. Release label `b6.1.1` and the required reported executable version `7.0.2` are recorded separately. It streams into a fresh owned temporary directory, verifies the entire set and rereads hashes before executable permission, bounded version execution or PATH publication. It sends no token/cookie, limits redirects to the named HTTPS asset hosts, and removes owned partial acquisition on failure. Only the setup stage uses this acquisition path; registered controls use tiny injected byte streams.
+
+The source controls fail before implementation and pass17/17 afterward, including partial/oversize/hash/HTTP/timeout/wrong-version and cleanup/publication controls. [Their receipt](evidence/R0040/round8/ci-media-source-controls-receipt.json) pins source and logs. An actual local acquisition failed before the first asset: [FAIL receipt](evidence/R0040/round8/ci-media-local-provision.json), no execution or PATH publication. Bounded direct HEAD reported `EAI_AGAIN`; sanctioned-proxy HEAD timed out. No repaired transport or successful install is inferred. The exact-candidate hosted step must verify actual acquisition and reported versions. The local existing FFmpeg/ffprobe7.1.5 can run local media controls but cannot establish hosted7.0.2 installation.
+
+## Final execution preconditions
+
+Use a complete tracked checkout, a fresh output directory, the pinned Node24.14.0 runtime, required Python/scientific dependencies and the three startup settings above. The full runner's temporary fixtures require substantial storage; keep its output/temporary root on a volume with room for the complete population, not merely the receipt files. The measured generator atomicity fixture set alone retains more than1.16GB before generated staging and overhead. Run one builder at a time, retain terminal receipts/logs and verify them before removing disposable fixture directories.
+
+A clean exact-head run of all registered commands, two builds with zero second-run writes, V1/pin checks, independent review and all hosted verdict strings remain mandatory. A green selected group never repairs an earlier whole-run FAIL or supplies a final-candidate verdict. The final PR record supplements this source checkpoint without mutating it into a retrospective prediction.
+
+
+## Assertion-preserving R0022 partition
+
+The [source proof](evidence/R0040/round8/aureole-partition-proof.json) reconstructs
+the original test source from exact slices and binds all89 original case names
+exactly once. Five commands contain18/19/12/22/18 cases; the original command
+name remains for the public block and four companion commands are added. The
+shared helper is declared only as a module. No assertions, seeded defects,
+expected failures, product bytes or180-second cap are changed.
+
+The first31-case worker partition timed out at180.072 seconds and is retained
+as INCOMPLETE. It was replaced by19- and12-case blocks. The five passing isolated
+controls took66.903/59.725/58.876/55.259/11.249 seconds respectively, with zero
+skips/todos; the18-case public result is explicitly reused only because its
+source/helper/diagnostic bytes are identical. The other71 cases were freshly
+run in the final isolated sequence. [Control receipts](evidence/R0040/round8/aureole-partition-controls.json)
+are not the final integrated whole-population verdict. Timing variation remains
+a host property, so the partition supplies headroom without promising duration.

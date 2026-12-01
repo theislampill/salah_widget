@@ -1,0 +1,97 @@
+{
+  "schema": "r0040-performance-preparation-receipt-v1",
+  "scope": "source-control-only",
+  "baselineCommit": "ef4fc4fd199a72b6d1c005662ac20c48f0b6f708",
+  "sameTreePublishedCommit": "97c17add3ea395548de365fbc9f3313bd54775bd",
+  "nodeVersion": "v24.14.0",
+  "command": "node --test --test-reporter=tap tests/r0040-performance.cjs tests/r0040-native-worker.cjs tests/r0040-campaign.cjs tests/r0040-performance-selection.cjs",
+  "result": {
+    "tests": 84,
+    "pass": 84,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "durationMs": 2484.657172,
+  "wallTimeSeconds": 2.550101758,
+  "log": {
+    "path": "performance-final-84-green.log",
+    "bytes": 20355,
+    "sha256": "d826edd1b9ed476a567035cbd96f48878169e41f30b0ace554fde0bced75c2ed"
+  },
+  "patch": {
+    "path": "performance-preparation.patch",
+    "bytes": 101684,
+    "sha256": "2de55c7401059cc5ace9f52d534255e3ea0e964b0a00bf75414e100948847be4"
+  },
+  "files": [
+    {
+      "path": "tools/qa/r0040/performance.cjs",
+      "change": "added",
+      "beforeSha256": null,
+      "bytes": 17423,
+      "sha256": "1ee15f6a49948c28ae22ee610e8f259aa7b1a7e6b116e3899c8269cff80fb544"
+    },
+    {
+      "path": "tools/qa/r0040/performance-selection.cjs",
+      "change": "added",
+      "beforeSha256": null,
+      "bytes": 11305,
+      "sha256": "88f828496560863b8c554035f16070921b9b6612de33ce175fe33c87dad29ab6"
+    },
+    {
+      "path": "tools/qa/r0040/campaign-native.cjs",
+      "change": "modified",
+      "beforeSha256": "27ade0875d2ec079e345413e84e095b6c65b315b7b2ececf1930f08a3aea7190",
+      "bytes": 61597,
+      "sha256": "e35e6a98b389794192561a64cb7af2f9e98b1589917462e93441a614df482d68"
+    },
+    {
+      "path": "tools/qa/r0040/campaign-plan.cjs",
+      "change": "modified",
+      "beforeSha256": "cfe686b299c2830e1f743beb2c7f83a17c74aab60f893feec33361e672f4e356",
+      "bytes": 6599,
+      "sha256": "eb9fcaae82da767bba55733417732c7b2735a931dc1723762b9f22e3ca78c1a2"
+    },
+    {
+      "path": "tools/qa/r0040/campaign.cjs",
+      "change": "modified",
+      "beforeSha256": "9f2225d14838685eb1946beeac108d35261ee0c3b91c9682deb5173c43651067",
+      "bytes": 14397,
+      "sha256": "e3adbe999581f852fbb5f339e61174d5589acc98750852fc342160dbe4d7281c"
+    },
+    {
+      "path": "tests/r0040-performance.cjs",
+      "change": "added",
+      "beforeSha256": null,
+      "bytes": 16669,
+      "sha256": "21b25ecb9cbcf081b801fe9ec780c5d9ce0eca2a49f2cb53940ba7719e28b877"
+    },
+    {
+      "path": "tests/r0040-performance-selection.cjs",
+      "change": "added",
+      "beforeSha256": null,
+      "bytes": 14414,
+      "sha256": "c4cae1e5056893300819474a2c699d763a3e26bcde1789084ef52a8862be3974"
+    },
+    {
+      "path": "tests/r0040-native-worker.cjs",
+      "change": "modified",
+      "beforeSha256": "51cc6eb62638631347c1745e6533f1f28dda95260eb6c1c3e90442eb9997eba2",
+      "bytes": 44543,
+      "sha256": "f322528737d4bfb6f6abe15f29c4f6e33a3325571d2caebc2d5729bf73d4d92f"
+    },
+    {
+      "path": "tests/r0040-campaign.cjs",
+      "change": "modified",
+      "beforeSha256": "b670372c24b7f7f1f004107fddc8d38a9b4a3397dbc30076305d4b1c17273b7b",
+      "bytes": 19545,
+      "sha256": "10075686c6479a1d1b3b80c60c20fc93f8e8b846b818ff91fa43869d46531186"
+    }
+  ],
+  "nativeQualified": false,
+  "humanQualified": false,
+  "ownerAccepted": false,
+  "p2Qualified": false
+}

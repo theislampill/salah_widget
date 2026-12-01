@@ -209,3 +209,13 @@ test('resume recovers a journal stranded before terminal and retains it after a 
   fs.writeFileSync(path.join(folder,'failure-journal.json'),JSON.stringify(old));
   await assert.rejects(runCampaign({...options,cell:cell.id,resume:true},{identity,execute:async()=>({status:'PASS',scope:'source-control',rowResults:[]})}),/FAILURE_JOURNAL|failure journal/i);
 });
+test('performance diagnose retains all eighteen arms after an earlier observed failure and six capability refusals',async t=>{
+  const {runCampaign,parseArgs}=api(),options=parseArgs(['--campaign=performance','--diagnose','--out='+path.join(temp(t),'performance')]);
+  const seen=[];const report=await runCampaign(options,{identity,execute:async cell=>{
+    seen.push(cell.id);return {status:seen.length===1?'FAIL':cell.engine!=='chromium'&&cell.fixture.cpuRate===4?'NOT RUN':'REVIEW REQUIRED',
+      scope:'source-control',reason:'literal scheduler control only',rowResults:[{row:'R40-P2',status:'NOT RUN'}],nativeQualified:false,humanQualified:false,ownerAccepted:false};
+  }});
+  assert.equal(seen.length,18);assert.equal(report.cells.filter(c=>c.status==='NOT RUN').length,6);
+  assert.equal(report.cells.filter(c=>c.status==='FAIL').length,1);assert.equal(report.historicalFailures.length,1);
+  assert.equal(report.campaign,'performance');assert(report.cells.every(c=>c.attempts.length===1));
+});

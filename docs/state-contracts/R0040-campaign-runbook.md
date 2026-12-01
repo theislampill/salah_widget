@@ -7,8 +7,9 @@ Use Playwright's bundled Chromium, Firefox and WebKit; **WebKit is not Safari**.
 
 ## 1. What is ready and what is still a prerequisite
 
-The single entry `tools/qa/r0040/campaign.cjs` has three separately selected
-campaigns, in this order: `instrument`, `phase1`, `research`. It owns a fresh child
+The single entry `tools/qa/r0040/campaign.cjs` has four separately selected
+stages, in this order: `instrument`, `phase1`, `research`, `performance`. The first
+three campaign families are followed by a scoped P2 timing stage. It owns a fresh child
 process and immutable original attempt budget for each cell, a shared native
 reservation, source/config/plan binding, failure retention and cell resumption.
 `--diagnose` runs the bounded instrument controls in **every selected engine**
@@ -104,6 +105,11 @@ fixture member. Each research family must actually implement its declared
 `values`. The worker never replaces a missing family with retained ticks.
 Every entry must also expose the retained observation contract (`.c`, `qaState`
 and the native sky host where relevant). Missing capability is NOT RUN.
+Research and performance now also require the versioned `performance` config
+block, metric pin and engine order in [the performance specification](R0040-performance-measurement.md).
+Performance requires a pinned predeclared selection or a complete, freshly
+verified research timing census per engine/presentation. Those files and exact
+digest recipes are specified there; a predeclared cell is not an empirical maximum.
 The acquisition records the inputs; it does not adopt the protocol or gate
 decisions. The owner receipts and prospective freeze remain prerequisites.
 
@@ -137,6 +143,7 @@ git rev-parse 'HEAD^{tree}'
 node tools/qa/r0040/campaign.cjs --campaign instrument --list
 node tools/qa/r0040/campaign.cjs --campaign phase1 --list
 node tools/qa/r0040/campaign.cjs --campaign research --list
+node tools/qa/r0040/campaign.cjs --campaign performance --list
 
 $Instrument = Join-Path $EvidenceRoot 'instrument'
 node tools/qa/r0040/campaign.cjs --campaign instrument --config $Config --out $Instrument --diagnose
@@ -148,6 +155,11 @@ node tools/qa/r0040/campaign.cjs --campaign phase1 --config $Config --out $Phase
 # Only after the research prerequisites above are independently checked:
 $Research = Join-Path $EvidenceRoot 'research'
 node tools/qa/r0040/campaign.cjs --campaign research --config $Config --out $Research
+
+# After pinning the explicit selection inputs described in the performance specification:
+$Performance = Join-Path $EvidenceRoot 'performance'
+node tools/qa/r0040/campaign.cjs --campaign performance --config $Config --out $Performance --diagnose
+# Diagnose visits all arms; Firefox/WebKit 4x are explicitly NOT RUN.
 ```
 
 Options accept `--key value` and `--key=value`. Unknown, duplicated or incomplete
@@ -188,6 +200,13 @@ claimed by this preparation.
 | Instrument | 9: isolation, marker, lossless × 3E | 27 s | 5–15 min plus one-time display calibration; all engines run under diagnose. |
 | Remaining phase 1 | 198, 66 per engine | 2,217 s = 36 min 57 s | Roughly 2–4 h with browser startup, verification and review; a first decisive failure stops the ordinary run. |
 | Proposed research | 600, 200 per engine | 10,620 s = 177 min | Roughly 8–14 h with startup, sealing and verification; family preparation, owner decisions, human study, real-device session and rework are additional. |
+| Scoped performance follow-on | 18: three engines × three presentations × 1×/4× | 1,080 s planned; 720 s supported | Twelve implemented timing windows; six Firefox/WebKit 4× arms are NOT RUN. Allow 30–90 min plus preparation/calibration; no new FFV1 video is required. |
+
+The visual windows total 12,864 s (214 min 24 s). With all planned performance
+windows the total is 13,944 s (232 min 24 s); currently supported windows total
+13,584 s (226 min 24 s). Setup, retrieval, calibration and actual scheduling
+overshoot are additional. Research acquires scoped 1× timing inside its existing
+visual windows. It retains timing before a possible L1 media refusal.
 
 These are planning estimates, not measured Windows performance. The immutable
 per-attempt budget is 90 s for short cells and 390 s for expiry, horizon and
@@ -302,3 +321,18 @@ Only after the exact candidate's offline/native/owner requirements are resolved
 can the owner's separately commissioned merge, Pages build and served-bytes
 readback support the [draft closure records](evidence/R0040/round8/closure-records-proposed.md).
 Every pending receipt stays a named placeholder. This runbook is not a closure.
+
+## 6. P2 timing limitations
+
+The follow-on stage applies Chromium CDP 4× to the owned page main thread and
+records acknowledgements, paired fixed-work calibration and restoration. It
+never multiplies 1× measurements or changes clocks. Firefox/WebKit 4× need a
+separately implemented real adapter or an authorized disposition; this prepared
+route reports them NOT RUN. A restore/release failure is journaled as FAIL before
+cleanup and cannot become a successful or merely absent observation.
+
+The measured callback elapsed sums and rAF intervals are separate quantities.
+Neither proves full-frame CPU/GPU/draw/compose cost, the full-frame heaviest cell,
+or the owner G-9 budget. Every summary remains REVIEW REQUIRED, P2 unqualified,
+G-9 PROPOSED and the real device OUTSTANDING. See the [exact metric, schemas,
+selection and remaining obligations](R0040-performance-measurement.md).

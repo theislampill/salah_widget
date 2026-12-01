@@ -438,3 +438,108 @@ test('actual worker failure survives parent kill during actual child cleanup',{t
   assert.equal(result.rowResults.find(row=>row.row==='R40-D4').status,'FAIL');
   assert.equal(result.recoveredFrom,'failure-journal');assert.equal(result.nativeQualified,false);
 });
+
+async function performanceHarness(t,{engine='chromium',rate=4,campaign='performance'}={}){
+  const p=require('../tools/qa/r0040/performance.cjs'),engineOrder=[engine];
+  const sourceCell=planCells({campaign:'research',engines:engineOrder}).find(c=>c.fixture.presentation==='retained'&&c.fixture.block==='day'&&c.fixture.condition==='moderate'&&c.fixture.wind===5);
+  assert(sourceCell,'literal planned moderate daytime control');
+  const selected=campaign==='performance'?planCells({campaign,engines:engineOrder}).find(c=>c.fixture.presentation==='retained'&&c.fixture.cpuRate===rate):sourceCell;
+  const h=harness(t,selected),config=h.request.config;
+  config.engines={[engine]:config.engines.chromium};
+  const candidate=Object.fromEntries(['commit','tree','productSha256','authoredSha256','instrumentSha256'].map(key=>[key,h.request.identity[key]]));
+  const researchPlanSha256=hash(JSON.stringify(planCells({campaign:'research',engines:engineOrder})));
+  const write=(name,value)=>{const bytes=typeof value==='string'?value:JSON.stringify(value);fs.writeFileSync(path.join(h.root,name),bytes);return {path:name,sha256:hash(bytes)};};
+  const parameters=write('parameters.json',{schema:'r0040-cell-parameters-v1',cellId:sourceCell.id,sourceSha256:candidate.productSha256,values:{fixture:sourceCell.fixture}});
+  const protocol=write('protocol.json',{schema:'r0040-prospective-protocol-v1',status:'PROPOSED'});
+  const design=write('design.json',{schema:'r0040-research-design-v1',candidate,planSha256:researchPlanSha256,protocolSha256:protocol.sha256,expectedCells:[{
+    id:sourceCell.id,engine,block:sourceCell.fixture.block,condition:sourceCell.fixture.condition,presentation:'retained',sourceSha256:candidate.productSha256,
+    parameterSha256:parameters.sha256,sceneSignature:'f'.repeat(64),noRainCellId:'source-control-dry'}]});
+  config.research={designFile:design.path,designSha256:design.sha256,protocolFile:protocol.path,protocolSha256:protocol.sha256,
+    candidates:{retained:{entry:'offline.html',sha256:candidate.productSha256}},parameterFiles:{[sourceCell.id]:parameters}};
+  const declaration=write('declaration.json',{schema:'r0040-performance-predeclared-v1',kind:'predeclared-not-empirical',candidate,
+    measurementConfigSha256:hash(p.canonical({capture:config.capture,engines:config.engines,research:config.research})),engineOrder,engine,presentation:'retained',
+    researchPlanSha256,metricSha256:p.METRIC_SHA256,sourceCellId:sourceCell.id,reason:'Literal source-control declaration; no empirical heaviest claim',
+    fullFrameHeaviest:false,p2Qualified:false,nativeQualified:false,humanQualified:false,ownerAccepted:false});
+  config.performance={schema:'r0040-performance-config-v1',engineOrder,metricSha256:p.METRIC_SHA256,
+    selections:{[engine]:{retained:{kind:'predeclared-not-empirical',declaration}}}};
+  h.request.planSha256=hash(JSON.stringify(planCells({campaign,engines:engineOrder})));
+  h.saveConfig=()=>{fs.writeFileSync(h.request.configSource.path,JSON.stringify(config));h.request.configSource.sha256=h.request.identity.configSha256=hash(fs.readFileSync(h.request.configSource.path));};
+  h.saveConfig();
+  const browser=await h.dependencies.loadPlaywright().chromium.launch({}),context=await browser.newContext({});
+  h.dependencies.loadPlaywright=()=>({[engine]:{launch:async()=>{h.events.push('launch');return browser;}}});
+  let measuredBinding,raw,restoreSend=0;
+  context.newCDPSession=async()=>({send:async(_method,args)=>{h.events.push(['cpu',args.rate]);if(++restoreSend===3&&h.restoreError)throw h.restoreError;},
+    detach:async()=>{h.events.push('cpu-detach');if(h.detach)await h.detach();}});
+  context.addInitScript=async(fn,arg)=>{h.events.push(['init',fn.name]);measuredBinding=arg?.performance?.binding;};
+  const baseEvaluate=h.page.evaluate;
+  h.page.evaluate=async(fn,arg)=>{
+    if(fn.name==='calibrationBatch'){h.events.push('calibration');return fn(arg);}
+    if(fn.name==='readPerformanceHeader'){
+      h.events.push('performance-read');if(h.sampleError)throw h.sampleError;
+      const duration=measuredBinding.durationMs,frames=[0,duration/3,2*duration/3].map((t,id)=>({id,t,closed:true,callbackIds:[id]}));
+      raw={schema:'r0040-performance-raw-v1',binding:measuredBinding,interval:arg||{start:0,end:duration},clock:'original-page-performance',pageTimeOriginMs:1000,
+        activeWrapper:true,completedThrough:duration,frameCount:3,callbackCount:3,overflow:{frames:0,callbacks:0},frames,
+        callbacks:frames.map(f=>({id:f.id,frameId:f.id,t:f.t,entered:f.t+1,exited:f.t+3,elapsed:2,error:false}))};
+      const {frames:_,callbacks:__,...header}=raw;return header;
+    }
+    if(fn.name==='readPerformanceChunk'){assert(arg.count<=128);return raw[arg.kind].slice(arg.offset,arg.offset+arg.count);}
+    if(fn.name==='restorePerformanceProbe')return {status:'RESTORED',clockReplaced:false};
+    if(fn.name==='readFrameLog')return {geometry:{card:[0,0,325,530],marker:[5,538,80,8],viewport:[392,610],dpr:1},markerHistory:[[0,0,1000],[1,16,1016]],pageClock:{start:0,end:selected.durationSeconds*1000}};
+    return baseEvaluate(fn,arg);
+  };
+  h.context=context;h.sourceCell=sourceCell;h.events.length=0;return h;
+}
+
+test('performance arm applies genuine protocol before navigation, retains raw timing and restores without media gating',async t=>{
+  const h=await performanceHarness(t),result=await api().runNativeWorker(h.request,h);
+  assert.equal(result.status,'REVIEW REQUIRED',result.reason);assert.equal(result.scope,'source-control');
+  assert.equal(result.rowResults[0].row,'R40-P2');assert.equal(result.rowResults[0].status,'REVIEW REQUIRED');
+  const labels=h.events.map(e=>Array.isArray(e)?e[0]:e),first4=h.events.findIndex(e=>Array.isArray(e)&&e[0]==='cpu'&&e[1]===4);
+  assert(first4>=0&&first4<labels.indexOf('goto'));assert(labels.indexOf('route')<labels.indexOf('new-page'));
+  assert.equal(h.events.filter(e=>Array.isArray(e)&&e[0]==='init').length,1);
+  assert(!labels.includes('capture-start'));assert(labels.includes('cpu-detach'));
+  const raw=JSON.parse(fs.readFileSync(path.join(h.attemptDir,'performance-raw.json'))),summary=JSON.parse(fs.readFileSync(path.join(h.attemptDir,'performance-summary.json')));
+  assert.equal(raw.binding.requestedRate,4);assert.equal(raw.binding.cellId,h.request.cell.id);assert.equal(raw.binding.sourceCellId,h.sourceCell.id);
+  assert.equal(raw.binding.attemptId,h.request.attemptId);assert.equal(summary.p2Qualified,false);assert.equal(summary.fullFrameCostMeasured,false);
+  assert.equal(result.performance.selection.kind,'predeclared-not-empirical');assert.equal(result.cpuThrottle.restoration.status,'RESTORED');
+});
+test('unsupported performance arms remain NOT RUN before launch with explicit capability and no killed mutant',async t=>{
+  for(const engine of ['firefox','webkit']){const h=await performanceHarness(t,{engine}),r=await api().runNativeWorker(h.request,h);
+    assert.equal(r.status,'NOT RUN');assert.match(r.reason,/Chromium-only|unsupported.*4|4.*unsupported/i);assert.equal(r.cpuThrottle.supported,false);
+    assert(!h.events.includes('launch'));assert.equal(r.mutation,undefined);assert.equal(fs.existsSync(path.join(h.attemptDir,'failure-journal.json')),false);}
+});
+test('performance declaration, metric and selected research bytes are exact prerequisites',async t=>{
+  for(const mutation of ['missing-declaration','wrong-metric','wrong-parameters']){
+    const h=await performanceHarness(t);
+    if(mutation==='missing-declaration')delete h.request.config.performance.selections.chromium.retained.declaration;
+    if(mutation==='wrong-metric')h.request.config.performance.metricSha256='0'.repeat(64);
+    if(mutation==='wrong-parameters')fs.appendFileSync(path.join(h.root,'parameters.json'),' ');
+    h.saveConfig();const r=await api().runNativeWorker(h.request,h);assert.equal(r.status,'NOT RUN',mutation);assert(!h.events.includes('launch'),mutation);
+  }
+});
+test('bad timing samples still restore CPU state and retain NOT RUN without fabricated product failure',async t=>{
+  const h=await performanceHarness(t);h.sampleError=Error('literal missing performance samples');
+  const r=await api().runNativeWorker(h.request,h);assert.equal(r.status,'NOT RUN');assert.match(r.reason,/missing performance samples/);
+  assert.deepEqual(h.events.filter(e=>Array.isArray(e)&&e[0]==='cpu').map(e=>e[1]),[1,4,1]);assert(h.events.includes('cpu-detach'));
+  assert.equal(fs.existsSync(path.join(h.attemptDir,'failure-journal.json')),false);
+});
+test('CPU restore FAIL is durable before blocked detach and survives later deadline expiry',async t=>{
+  const h=await performanceHarness(t);h.restoreError=Error('literal owned CPU restore failure');
+  let enter,release,expired=false;const entered=new Promise(r=>{enter=r;}),gate=new Promise(r=>{release=r;});
+  h.detach=()=>{expired=true;enter();return gate;};
+  h.dependencies.createNodeAttemptClock=()=>({original:{deadlineMonotonicMs:390000},read:()=>({withinWindow:!expired,upperMonotonicMs:expired?390001:0})});
+  const running=api().runNativeWorker(h.request,h);
+  await Promise.race([entered,running.then(()=>{throw Error('worker exited before CPU restoration was attempted');})]);
+  try{assert.equal(fs.existsSync(path.join(h.attemptDir,'terminal.json')),false);
+    const j=JSON.parse(fs.readFileSync(path.join(h.attemptDir,'failure-journal.json')));assert.equal(j.failure.status,'FAIL');
+    assert.equal(j.failure.rowResults[0].row,'R40-P2');assert.equal(j.failure.scope,'source-control');assert.equal(j.binding.attemptId,h.request.attemptId);
+  }finally{release();}
+  const r=await running;assert.equal(r.status,'FAIL');assert.match(r.reason,/CPU.*restor/i);assert.equal(r.finalOriginalClockSample.withinWindow,false);
+});
+test('research callback data is written before an independent L1 media refusal',async t=>{
+  const h=await performanceHarness(t,{campaign:'research',rate:1});h.dependencies.verifyLosslessCapture=async()=>{throw Error('literal L1 below-60 refusal');};
+  const r=await api().runNativeWorker(h.request,h);assert.equal(r.status,'NOT RUN');assert.match(r.reason,/L1/);
+  const raw=JSON.parse(fs.readFileSync(path.join(h.attemptDir,'performance-raw.json'))),summary=JSON.parse(fs.readFileSync(path.join(h.attemptDir,'performance-summary.json')));
+  assert.equal(raw.binding.cellId,h.sourceCell.id);assert.equal(raw.binding.requestedRate,1);assert.equal(summary.status,'REVIEW REQUIRED');
+  assert.equal(summary.evidenceScope,'source-control');assert.equal(summary.nativeQualified,false);
+});
