@@ -171,4 +171,4 @@ historical objects, applicable native evidence, and outstanding work-order accep
 Vendor case discovery is no longer its own denominator. Following the owner decision of 2026-12-01
 ("Yes, build both"), the scientific adapter compares the membership observed in the run with
 `tests/scientific-inventory.json`. A mismatch is a non-dischargeable integrity issue (R0028 §13.2.1).
-The R0025 mutation wrapper credits a mutant only when its declared intended case fails by assertion; a fixture or harness exception is never credit (R0028 §13.2.2).
+The R0025 mutation wrapper credits a mutant only when its intended case fails at the declared tagged assertion id; fixture errors, fixture-thrown AssertionErrors, other assertions, timeouts and load errors are controls reported NOT DETECTED (R0028 §13.2.2). The scientific inventory is not qualified; open adapter findings are listed in R0028 §13.2.3.

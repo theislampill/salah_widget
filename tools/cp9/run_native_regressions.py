@@ -2071,7 +2071,10 @@ def run(root, out, *, selected=None, timeout=180):
     save()
     stop_reason = None
     for spec in plan:
-        row = execute_command(root, out, spec, timeout, stop_reason, capabilities)
+        # R0028 review 2, finding 4: fail closed. A scientific command never launches while any
+        # population/ledger setup error is present (no partially validated run, no KeyError).
+        refusal = stop_reason or ('scientific command not launched: setup errors present' if spec[3] == 'scientific' and setup_errors else None)
+        row = execute_command(root, out, spec, timeout, refusal, capabilities)
         records.append(row)
         try:
             adjudicate(row, out, entries, capabilities)

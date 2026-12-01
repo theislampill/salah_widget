@@ -345,6 +345,31 @@ class RegisteredInventoryWithholdsCredit(unittest.TestCase):
         self.assertIn('not launched', result['commands'][0]['reason'])
         self.assertNotEqual(result['verdict'], 'PASS')
 
+    def test_scientific_command_with_any_setup_error_is_never_launched(self):
+        # Review 2, finding 4: a non-JSON listed inventory, an unlisted inventory and a scientific
+        # protocol override each report a setup error and must not launch (and must not raise).
+        for label in ('non-json', 'unlisted', 'override'):
+            with self.subTest(label=label):
+                root = self.root('setup-' + label, None)
+                self.register(root, b'not json' if label == 'non-json' else b'{}')
+                manifest = json.loads((root / 'tests/regression-population.json').read_text(encoding='utf-8'))
+                select = 'vendor-scientific'
+                if label == 'unlisted':
+                    manifest['commands'][0]['inputs'].remove('tests/scientific-inventory.json')
+                if label == 'override':
+                    manifest['protocols'] = {'r0021-reveal': {'protocol': 'scientific'}}
+                    select = 'r0021-reveal'
+                (root / 'tests/regression-population.json').write_text(json.dumps(manifest), encoding='utf-8')
+                out = self.base / ('run-setup-' + label)
+                child = subprocess.run([sys.executable, '-B', str(RUNNER), '--root', str(root), '--output', str(out),
+                                        '--select', select, '--timeout', '60'], cwd=self.base,
+                                       env=environment(self.child_temp), capture_output=True, text=True, encoding='utf-8', timeout=120)
+                self.assertNotIn('Traceback', child.stderr)
+                result = json.loads((out / 'results.json').read_text(encoding='utf-8'))
+                self.assertTrue(result['setupErrors'])
+                self.assertEqual(result['commands'][0]['execution']['state'], 'not-started')
+                self.assertNotEqual(result['verdict'], 'PASS')
+
     def test_declared_failure_is_credited_only_when_membership_reconciles(self):
         healthy = self.root('declared', failing_beta)
         writer = subprocess.run([sys.executable, '-B', str(VERIFIER), '--root', str(healthy), '--inventory',
