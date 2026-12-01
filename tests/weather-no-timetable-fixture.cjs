@@ -65,11 +65,12 @@ async function fixture({source,hash='',reduced=false,cold=false,fetch:transport}
  };
 }
 function loopDriver(h){
- const frames=new Map(),listeners=new Map();let id=0;
- h.ctx.requestAnimationFrame=fn=>{frames.set(++id,fn);return id;};h.ctx.cancelAnimationFrame=i=>frames.delete(i);
- h.ctx.document.addEventListener=(name,fn)=>listeners.set(name,fn);h.run('startRenderLoop()');
- return {frames,frame(){assert.equal(frames.size,1);const [id,fn]=frames.entries().next().value;frames.delete(id);fn();assert.equal(frames.size,1);},
-  visibility(state){h.ctx.document.visibilityState=state;listeners.get('visibilitychange')();}};
+ // Keep the same scheduler and event target from startup through loop handoff.
+ // A pending startup callback and the first native callback have distinct IDs.
+ const frames={get size(){return h.rafs.length;}};
+ h.run('startRenderLoop()');
+ return {frames,frame(){assert.equal(frames.size,1);assert.equal(h.advanceFrame(),true);assert.equal(frames.size,1);},
+  visibility(state){h.ctx.document.visibilityState=state;h.ctx.document.dispatchEvent({type:'visibilitychange'});}};
 }
 function withdrawn(state){assert.deepEqual(state.cov,[0,0,0]);assert.deepEqual(state.targets,[0,0,0]);assert.equal(state.ready,false);assert.equal(state.density,0);assert.equal(state.raster.currentFills,0);}
 module.exports={fixture,loopDriver,withdrawn,copy,sourcePath,sourceValid,initialWall,sha,extractAuthored};

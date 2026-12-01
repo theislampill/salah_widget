@@ -235,8 +235,9 @@ async function main(){
   await check("legacy Moon structural branch admits its exact positive source before parser stop",async()=>{
     assert.equal(legacySource.split('src="moon/moon-host.js"').length-1,1,"legacy host is absent or ambiguous");
     // R0035 candidate rebind (issue 102): same retained legacy Moon structural transform, new native parent (R0040 value 54b661f2; corrections rebind e73e66bd, 3f19df1d, a1a7d9e4).
-    // R002F-A2 S1 rebind (issue 96): structural fixture derived from this generated entry.
-    assert.equal(sourceProfiles.legacyMoon.sourceSha256,'f2d3648473e578d04ce25a0c8b7f68db5901c8cfc5bd26d6ed3a06ee984bf683','retained structural input must be explicitly rebound on source change');
+    // R002F-A2 production rebind (21adb96): the unchanged transform of the generated
+    // parent above is already pinned by native-script-contract.js; retain that exact pin.
+    assert.equal(sourceProfiles.legacyMoon.sourceSha256,'62793efea02a2226b7be731dc57770248cbddf510e3330e36ff7727c63c08366','retained structural input must be explicitly rebound on source change');
     const h=await setup('healthy',{source:legacySource});assert.match(h.report.error,/Controlled parser stop/);
     assert.equal(h.report.storageIsolated,true);assert.equal(h.realStorageCalls,0);
     assert.equal(h.report.sourceSha256,sourceProfiles.legacyMoon.sourceSha256);

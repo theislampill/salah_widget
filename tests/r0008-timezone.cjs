@@ -144,7 +144,7 @@ test('all actual inline widget scripts parse', () => {
 });
 
 test('single-offset mutant preserves ordinary control and fails the exact spring oracle', () => {
-  const a=temporal.indexOf('function epochForTzTime('), b=temporal.indexOf('function initSim()',a);
+  const a=temporal.indexOf('function epochForTzTime('), b=temporal.indexOf('function initSim(',a);
   assert(a>=0 && b>a);
   const block=temporal.slice(0,a)+'function epochForTzTime(y,mo,d,h,mi){ const guess=Date.UTC(y,mo-1,d,h,mi,0); const p=partsInTz(guess); return guess-(Date.UTC(p.y,p.mo-1,p.d,p.h,p.mi,p.s)-guess); }\n'+temporal.slice(b);
   const c=realm({block,zone:'America/New_York'});

@@ -82,10 +82,16 @@ test('clear scene paints no puffs or density while its hidden decks keep evolvin
   assert.equal(s.trace.length,0);assert.ok(s.columns.every(v=>v===0));assert.notDeepEqual(axes(h),before);
 });
 test('rain columns follow actual visible copies without granting particle permission',()=>{
-  const h=fixture();assert.equal(h.run('ADVANCING'),false);h.run('cloudState.covLow=cloudState.covMid=cloudState.covHigh=1');const s=h.paint(),max=Math.max(...s.columns);assert.ok(max>=2);
-  const drops=Array.from({length:20},(_,i)=>({style:{left:(i*5+2)+'%',removeProperty(k){delete this[k];}}}));h.ctx.document.querySelectorAll=selector=>selector==='.wfx .drop,.wfx .flake'?drops:[];
-  h.select('.c').dataset.fx='rain';h.run('tieRainToClouds()');for(const d of drops){const col=Math.min(143,Math.floor(parseFloat(d.style.left)/100*144));assert.equal(d.style.display,s.columns[col]/max>.16?'':'none');}
-  h.select('.c').dataset.fx='clear';h.run('tieRainToClouds()');assert.ok(drops.every(d=>d.style.display===undefined));
+  const h=fixture();assert.equal(h.run('ADVANCING'),false);
+  // Rain type now comes from admitted evidence, independently of artwork's
+  // data-fx. Keep the density oracle, but establish its wet input through the
+  // actual admission/render owners instead of spoofing the appearance token.
+  h.run('__fixtureWeatherCurrent.weather_code=63;__fixtureWeatherCurrent.precipitation=5;weather=admitWeatherRecord(__fixtureWeatherCurrent,{lat,lon,units:"c",zone:tz,retrievedAt:Date.now()});render();cloudState.covLow=cloudState.covMid=cloudState.covHigh=1');const s=h.paint(),max=Math.max(...s.columns);assert.ok(max>=2);
+  const drops=Array.from({length:20},(_,i)=>({style:{left:(i*5+2)+'%',display:'',removeProperty(k){this[k]='';}}}));h.ctx.document.querySelectorAll=selector=>selector==='.wfx .drop,.wfx .flake'?drops:[];
+  h.run('tieRainToClouds()');for(const d of drops){const col=Math.min(143,Math.floor(parseFloat(d.style.left)/100*144));assert.equal(d.style.display,s.columns[col]/max>.16?'':'none');}
+  assert.equal(h.ctx.qaState().wxTruth.permissions.rain,false,'model rain never grants direct-observation authority');
+  h.run('__fixtureWeatherCurrent.weather_code=0;__fixtureWeatherCurrent.precipitation=0;weather=admitWeatherRecord(__fixtureWeatherCurrent,{lat,lon,units:"c",zone:tz,retrievedAt:Date.now()});render();tieRainToClouds()');assert.ok(drops.every(d=>d.style.display===''));
+  h.select('.c').dataset.fx='rain';h.run('tieRainToClouds()');assert.equal(h.select('.c').dataset.precip,'off','appearance alone cannot grant particle permission');
   h.run('weather.currentValidAt-=900001;render()');assert.equal(h.run('selectedWeather()'),null);assert.ok(!['rain','thunder','snow','drizzle'].includes(h.select('.c').dataset.fx));
 });
 console.log(JSON.stringify({sourcePath,sourceSha256:sha(fs.readFileSync(sourcePath)),fixtureSha256:sha(fs.readFileSync(__filename)),pass,fail,limits:'source clocks/loop/axes/painter commands; no native pixels/elapsed-motion/cost'}));process.exitCode=fail?1:0;
