@@ -2789,6 +2789,15 @@ Original audit: **new (R0034 sky-physics registry pass)** · Status D / I / V: *
   code change. Status accepted (R003A final certificate): D PEX / I PEX / V PEX (unchanged; the rim coefficients are still unpinned).
 
 <a id="ism-sky-035"></a>
+- **PROPOSED (R003C offline research, 2026-12-01).** The source-bound
+  [S4 recorder and angle census](tools/qa/r003c_s4_measure.mjs) observe the existing
+  painter and lighting hook; they do not alter either. The `0.85` coefficient
+  discriminator and reversed-Sun control qualify numerical sensitivity only.
+  [S4 research](docs/state-contracts/R003C-S4-research.md) recommends a documented
+  V0 exit; that recommendation is neither an accepted physical ruling nor an owner
+  disposition. Native appearance, candidate approval and final closure are not
+  implied. Existing D/I/V status remains unchanged.
+
 ### ISM-SKY-035 — Discrete optic gates (halo, sundogs, pillar, crepuscular, anticrepuscular, lunar) and visible-sun registration
 
 Original audit: **new (R0034 sky-physics registry pass)** · Status D / I / V: **EIV / IMS / EEV** · Historical disposition: *new*
@@ -2917,6 +2926,18 @@ Original audit: **new (R0034 sky-physics registry pass)** · Status D / I / V: *
   The recipe uses the existing R0035 star producer, Moon presentation and canvas owners.
 
 <a id="ism-sky-036"></a>
+- **PROPOSED (R003C offline closure preparation, 2026-12-01).** The computed
+  [correspondence census](docs/real-sky/evidence/R003C/s3-correspondence.json) and
+  [independent history repeat](docs/real-sky/evidence/R003C/s3-history-repeat.json)
+  extend the S3 research without choosing A1/A2/B or G-C. The separately registered
+  [optical campaign](tools/qa/r003c_optical_campaign.mjs) prepares matched pixels,
+  contrast, controls and real-clock traces; native execution is NOT OBSERVED in
+  this offline execution. A scene's hidden stale scalar is not a literal S3-07
+  pass. The [proposed decisions](docs/state-contracts/R003C-owner-decisions-proposed.md),
+  [viewing specification](docs/state-contracts/R003C-viewing-pack-proposed.md) and
+  [closure drafts](docs/state-contracts/R003C-closure-records-proposed.md) grant no
+  acceptance or lifecycle transition. Existing D/I/V status remains unchanged.
+
 ### ISM-SKY-036 — Solar disc presentation (nucleus, limb, refraction flattening, visible-sun anchor, cloud obstruction)
 
 Original audit: **new (R0034 sky-physics registry pass)** · Status D / I / V: **EIV / PEX / PEX** · Historical disposition: *new*

@@ -109,6 +109,13 @@ Lunar force checks require an eligible night Moon. Near-new, below-horizon, dayl
   strengthened (`WX.overcast`), the overcast `cloudBase` darkened, and high-coverage puff opacity raised (all
   overcast/coverage-gated; broken & clear unchanged, motion preserved, moon stays opaque). Final aesthetic dial is
   the maintainer's.
+- **Current approximation; PROPOSED R003C finding.** The `0.85` multiplier is a display-rim
+  coefficient, not a cloud-droplet asymmetry parameter. `facing` is the positive camera-ray/Sun
+  cosine; `sCos` describes the puff-side direction toward the projected light. Neither the existing
+  cosine rim nor a substituted aerosol HG parameter establishes thin-edge radiative transfer.
+  The [S4 research record](docs/state-contracts/R003C-S4-research.md) recommends V0, retaining
+  this disclosed approximation. That recommendation awaits independent physical review and a
+  recorded disposition; no phase-function candidate is adopted here.
 
 ### Fog / haze / humidity — *production*
 - **Family:** aerosol / water-droplet participating media.
@@ -223,8 +230,10 @@ Scene-referred radiance → attenuate → tone-map (not display-colour × a weat
 Beer–Lambert + per-class cloud transmittance + CCT(elevation) blackbody → ACES. The nucleus clips to a defined
 white body even through cloud; cloud desaturates toward **warm-white, never grey/purple**.  **Verdict:** keep.
 *Honest limit:* headroom/constants are tuned for a pleasing clipped nucleus, not radiometric; baked per
-gradient-stop in JS because CSS can't composite in linear light. *(SRP note: this math currently lives in `paint`;
-lifting it into `atmosphere` is a deferred follow-up — see ARCHITECTURE.md.)*
+gradient-stop in JS because CSS can't composite in linear light. Current routing is
+`nativeSolarPresentation()` for the colour/flux calculation and `paintSolarPresentation()` for
+publication. Both `atmosphere()`/`paint()` and `paintCelestialWithoutTimetable()` use those owners;
+moving this calculation out of `paint()` is not an outstanding R003C change.
 
 ## Validation smoke matrix (screenshots / `qaState` / `tests/smoke.html`)
 clear day (defined sun nucleus) · sunrise (low-left warm) · sunset (warm sky) · clear night (stars + twinkle) ·

@@ -376,6 +376,13 @@ dew point alone is not a water-droplet column and cannot enable a corona.
   the wind-vector research).
 - **Lighting**: warm sun rim / silver lining on the sun-facing side, cool moonlit edges at night, leaden
   undersides in storm, lit tops / shaded bases for volume; rain/fog diffuse.
+  The current solar rim is `0.85 * facing * sunUp * max(0,sCos)`: a broad display
+  approximation linear in the positive physical camera-ray/Sun cosine, selected
+  on the screen side facing the projected light. The coefficient 0.85 is not an
+  adopted cloud asymmetry parameter, and the puffs have no optical-depth or
+  multiple-scattering model. The [R003C S4 research](docs/state-contracts/R003C-S4-research.md)
+  proposes retaining this disclosed approximation (V0); no HG candidate or final
+  physical/owner acceptance is implied by that proposal.
 - **Continuity**: the cloud field is keyed by `_cloudFieldSeed` (location + the optional fragment `seed`); a
   scene's population adds the civil day on which that scene identity began. Neither is reseeded by a weather refresh, a renewal, a withdrawal or a render.
   Motion integrates **monotonic** elapsed frame time (`performance.now`): a **signed** frame interval moves the

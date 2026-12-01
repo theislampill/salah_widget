@@ -4,6 +4,9 @@ import test from 'node:test';
 import { physicalSkyState } from '../real-sky/core/src/sky-state.mjs';
 import { projectPerspective } from '../real-sky/core/src/projection.mjs';
 import { skyProjection } from '../real-sky/core/src/physical-sky-renderer.mjs';
+import { createHash } from 'node:crypto';
+import { compareGeometry, correspondenceReceipt, nativeSampler, requireCompleteReceipt,
+  requireCorrespondence, sceneAt, sites, sourceTextDigest, views } from '../tools/qa/r003c_s3_geometry.mjs';
 
 const read = name => readFileSync(new URL('../' + name, import.meta.url), 'utf8');
 
@@ -169,4 +172,55 @@ test('R003C S3-03 camera census, documented analytic geometry and wrong-camera c
     witness: projectPerspective(witness, views.northLow), nullDifferences: 0,
     seededWrongCameraRejected: true, fan, oppositeCorner
   }));
+});
+
+test('S3-03 compares CSS and physical geometry for corresponding daylight inputs', async t => {
+  const oldLog = read('docs/real-sky/evidence/R003C/native-harness-repair-20261201/gate-geometry.tap');
+  const oldReceipt = JSON.parse(oldLog.split('\n').find(line => line.startsWith('# {"cssPresentation"')).slice(2));
+  assert.throws(() => requireCompleteReceipt(oldReceipt), /every census minute needs/,
+    'the older single illustrative clock does not supply the corresponding census');
+  const actual = await correspondenceReceipt();
+  const bytes = read('docs/real-sky/evidence/R003C/s3-correspondence.json');
+  assert.deepEqual(actual, JSON.parse(bytes), 'fresh source execution and all corresponding comparisons match the retained receipt');
+  const contract = read('docs/state-contracts/R003C-S3.md');
+  const binding = contract.match(/\[corresponding-input receipt\]\([^)]*s3-correspondence\.json\)\. SHA-256\s+`([a-f0-9]{64})`/);
+  assert.ok(binding, 'the S3 contract binds its corresponding-input evidence');
+  assert.equal(createHash('sha256').update(bytes).digest('hex'), binding[1]);
+  t.diagnostic(`${actual.sampleCount} corresponding source paints; ${actual.cameraQueries} comparisons; ${actual.groups.length} site/date/camera groups; sample SHA-256 ${actual.sampleDigest.sha256}; native CSS remains UNMEASURED`);
+});
+
+test('S3-03 rejects wrong clocks, a constant publisher, wrong antipodes and mixed coordinate frames', async () => {
+  const source = read('src/native/index.html'), scene = sceneAt(sites[0], 1, 18 * 60 + 55);
+  const sample = await nativeSampler({ source }), reading = sample(scene);
+  requireCorrespondence(scene, reading);
+  const wrongTime = sample({ ...scene, utcMs: scene.utcMs + 60_000, minute: scene.minute + 1 });
+  assert.throws(() => requireCorrespondence(scene, wrongTime), /native and physical UTC must correspond/);
+  const publisher = 'A.antiX.toFixed(1)+"%"';
+  assert.equal(source.split(publisher).length, 2, 'one actual publication mutation target');
+  const constant = await nativeSampler({ source: source.replace(publisher, '"50.0%"') });
+  assert.throws(() => requireCorrespondence(scene, constant(scene)), /published --antix must match/);
+  // Complete runtime execution also admits equivalent publication syntax.
+  const equivalent = await nativeSampler({ source: source.replace(publisher, '(A.antiX).toFixed(1).concat("%")') });
+  assert.deepEqual(equivalent(scene), reading);
+  const crlfSource = source.replace(/\r?\n/g, '\r\n');
+  assert.equal(sourceTextDigest(crlfSource), sourceTextDigest(source), 'valid checkout line endings retain text identity');
+  assert.notEqual(sourceTextDigest(source.replace(publisher, '"50.0%"')), sourceTextDigest(source),
+    'changed source text does not inherit the identity');
+  const crlf = await nativeSampler({ source: crlfSource });
+  assert.deepEqual(crlf(scene), reading, 'complete authored runtime admits equivalent CRLF source');
+  assert.throws(() => compareGeometry(scene, reading, views.northLow, {
+    altDeg: scene.sun.altDeg, azDeg: (scene.sun.azDeg + 180) % 360
+  }), /antisolar altitude must negate/);
+
+  const witness = { ...scene, sun: { altDeg: 10, azDeg: 180 } };
+  const result = compareGeometry(witness, sample(witness), views.northLow);
+  const requirePaddingFrame = result => {
+    assert.ok(Math.abs(result.physicalPadding.x - 161.5) < 1e-9, 'physical x belongs to the same padding frame as CSS');
+    assert.ok(Math.abs(result.physicalPadding.y - (264 + 264 * Math.tan(20 * Math.PI / 180))) < 1e-9,
+      'physical y belongs to the same padding frame as CSS');
+  };
+  requirePaddingFrame(result);
+  assert.throws(() => requirePaddingFrame({ ...result, physicalPadding: result.physicalNominal }), /same padding frame/);
+  assert.deepEqual(result.oppositeCorner, { x: 303, y: 356 });
+  assert.deepEqual(result.cssApex, { x: 79.458, y: 644.16 });
 });
