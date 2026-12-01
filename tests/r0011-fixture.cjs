@@ -77,7 +77,7 @@ function widget(options={}) {
     function region(start,end){const a=source.indexOf(start),b=source.indexOf(end,a);if(a<0||b<a)throw new SetupError(start+" source boundary missing");return source.slice(a,b);}
     if(!/^const _RAFNOW\s*=/m.test(source)||!source.includes("beginRuntimeGeneration();"))throw new SetupError("cloud publication clock boundary missing");
     for(const pattern of [/^const _tsParam=/m,/^let TIMESCALE =/m,/^let ADVANCING =/m,/^let FOLLOW_WALL_CLOCK =/m,/^let _clockPreview=/m,/^let _rafT0=/m])load(declaration(pattern));
-    load(helper("simNow"));load(helper("skySceneIdentity"));
+    load(helper("simNow"));load(helper("skySceneIdentity"));load(helper("cloudSceneIdentity"));
     load(region("function wxNumber(","\nfunction wxValue("));
     load(region("function captureWeatherTarget(","\nfunction loadWx("));
     load(region("// A receipt of what the cloud consumer published","// Pure final-publication fence."));

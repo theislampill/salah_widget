@@ -1,0 +1,256 @@
+✖ preview: a ready retarget during slow decode starts from the actual composed cloud sample (740.465497ms)
+✖ preview: a held decoded pair cannot invisibly complete the native weather ease (782.049634ms)
+✖ refined: a ready retarget during slow decode starts from the actual composed cloud sample (2390.431207ms)
+✖ refined: a held decoded pair cannot invisibly complete the native weather ease (6511.292853ms)
+✖ a refined-to-preview handover retains the same actual native origin across a pending cloud decode (3193.316525ms)
+✔ a short hide resumes from the actually acknowledged cloud sample and preserves motion population (653.154623ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 1
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14459.134437
+
+✖ failing tests:
+
+test at tests/r002f-cloud-publication.test.cjs:47:2
+✖ preview: a ready retarget during slow decode starts from the actual composed cloud sample (740.465497ms)
+  AssertionError [ERR_ASSERTION]: The new target must originate at the actual final displayed scalar record
+  + actual - expected
+  
+    [
+  +   0.2548148148148148,
+  +   0.39555555555555555,
+  +   0.2577777777777778,
+  +   45.48148148148148,
+  +   60.48148148148148,
+  +   75.48148148148148,
+  +   75.48148148148148,
+  +   90.48148148148148,
+  +   105.48148148148148,
+  +   115.48148148148148,
+  +   130.4814814814815,
+  +   145.4814814814815,
+  -   0.12,
+  -   0.31,
+  -   0.32,
+  -   46,
+  -   61,
+  -   76,
+  -   76,
+  -   91,
+  -   106,
+  -   116,
+  -   131,
+  -   146,
+      0.6,
+  +   0.5146666666666666
+  -   0.5519999999999999
+    ]
+  
+      at TestContext.<anonymous> (<candidate-checkout>/tests/r002f-cloud-publication.test.cjs:52:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 0.2548148148148148, 0.39555555555555555, 0.2577777777777778, 45.48148148148148, 60.48148148148148, 75.48148148148148, 75.48148148148148, 90.48148148148148, 105.48148148148148, 115.48148148148148, 130.4814814814815, 145.4814814814815, 0.6, 0.5146666666666666 ],
+    expected: [ 0.12, 0.31, 0.32, 46, 61, 76, 76, 91, 106, 116, 131, 146, 0.6, 0.5519999999999999 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/r002f-cloud-publication.test.cjs:56:2
+✖ preview: a held decoded pair cannot invisibly complete the native weather ease (782.049634ms)
+  AssertionError [ERR_ASSERTION]: The actual displayed sample remains the held pair
+  + actual - expected
+  
+    [
+  +   0.64,
+  +   0.64,
+  +   0.08,
+  +   44,
+  +   59,
+  +   74,
+  +   74,
+  +   89,
+  +   104,
+  +   114,
+  +   129,
+  +   144,
+  -   0.12,
+  -   0.31,
+  -   0.32,
+  -   46,
+  -   61,
+  -   76,
+  -   76,
+  -   91,
+  -   106,
+  -   116,
+  -   131,
+  -   146,
+      0.6,
+  +   0.408
+  -   0.5519999999999999
+    ]
+  
+      at TestContext.<anonymous> (<candidate-checkout>/tests/r002f-cloud-publication.test.cjs:60:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [
+      0.64,  0.64, 0.08,  44,
+        59,    74,   74,  89,
+       104,   114,  129, 144,
+       0.6, 0.408
+    ],
+    expected: [ 0.12, 0.31, 0.32, 46, 61, 76, 76, 91, 106, 116, 131, 146, 0.6, 0.5519999999999999 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/r002f-cloud-publication.test.cjs:47:2
+✖ refined: a ready retarget during slow decode starts from the actual composed cloud sample (2390.431207ms)
+  AssertionError [ERR_ASSERTION]: The new target must originate at the actual final displayed scalar record
+  + actual - expected
+  
+    [
+  +   0.2548148148148148,
+  +   0.39555555555555555,
+  +   0.2577777777777778,
+  +   45.48148148148148,
+  +   60.48148148148148,
+  +   75.48148148148148,
+  +   75.48148148148148,
+  +   90.48148148148148,
+  +   105.48148148148148,
+  +   115.48148148148148,
+  +   130.4814814814815,
+  +   145.4814814814815,
+  -   0.12,
+  -   0.31,
+  -   0.32,
+  -   46,
+  -   61,
+  -   76,
+  -   76,
+  -   91,
+  -   106,
+  -   116,
+  -   131,
+  -   146,
+      0.6,
+  +   0.5146666666666666
+  -   0.5519999999999999
+    ]
+  
+      at TestContext.<anonymous> (<candidate-checkout>/tests/r002f-cloud-publication.test.cjs:52:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 0.2548148148148148, 0.39555555555555555, 0.2577777777777778, 45.48148148148148, 60.48148148148148, 75.48148148148148, 75.48148148148148, 90.48148148148148, 105.48148148148148, 115.48148148148148, 130.4814814814815, 145.4814814814815, 0.6, 0.5146666666666666 ],
+    expected: [ 0.12, 0.31, 0.32, 46, 61, 76, 76, 91, 106, 116, 131, 146, 0.6, 0.5519999999999999 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/r002f-cloud-publication.test.cjs:56:2
+✖ refined: a held decoded pair cannot invisibly complete the native weather ease (6511.292853ms)
+  AssertionError [ERR_ASSERTION]: The actual displayed sample remains the held pair
+  + actual - expected
+  
+    [
+  +   0.64,
+  +   0.64,
+  +   0.08,
+  +   44,
+  +   59,
+  +   74,
+  +   74,
+  +   89,
+  +   104,
+  +   114,
+  +   129,
+  +   144,
+  -   0.12,
+  -   0.31,
+  -   0.32,
+  -   46,
+  -   61,
+  -   76,
+  -   76,
+  -   91,
+  -   106,
+  -   116,
+  -   131,
+  -   146,
+      0.6,
+  +   0.408
+  -   0.5519999999999999
+    ]
+  
+      at TestContext.<anonymous> (<candidate-checkout>/tests/r002f-cloud-publication.test.cjs:60:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [
+      0.64,  0.64, 0.08,  44,
+        59,    74,   74,  89,
+       104,   114,  129, 144,
+       0.6, 0.408
+    ],
+    expected: [ 0.12, 0.31, 0.32, 46, 61, 76, 76, 91, 106, 116, 131, 146, 0.6, 0.5519999999999999 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/r002f-cloud-publication.test.cjs:65:1
+✖ a refined-to-preview handover retains the same actual native origin across a pending cloud decode (3193.316525ms)
+  AssertionError [ERR_ASSERTION]: The incoming host cannot adopt hidden native progress
+  + actual - expected
+  
+    [
+  +   0.27846518518518515,
+  +   0.41056444444444445,
+  +   0.24686222222222226,
+  +   45.39051851851852,
+  +   60.39051851851852,
+  +   75.39051851851852,
+  +   75.39051851851852,
+  +   90.39051851851852,
+  +   105.39051851851852,
+  +   115.39051851851852,
+  +   130.39051851851852,
+  +   145.39051851851852,
+  -   0.12,
+  -   0.31,
+  -   0.32,
+  -   46,
+  -   61,
+  -   76,
+  -   76,
+  -   91,
+  -   106,
+  -   116,
+  -   131,
+  -   146,
+      0.6,
+  +   0.5081173333333333
+  -   0.5519999999999999
+    ]
+  
+      at TestContext.<anonymous> (<candidate-checkout>/tests/r002f-cloud-publication.test.cjs:69:28)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 0.27846518518518515, 0.41056444444444445, 0.24686222222222226, 45.39051851851852, 60.39051851851852, 75.39051851851852, 75.39051851851852, 90.39051851851852, 105.39051851851852, 115.39051851851852, 130.39051851851852, 145.39051851851852, 0.6, 0.5081173333333333 ],
+    expected: [ 0.12, 0.31, 0.32, 46, 61, 76, 76, 91, 106, 116, 131, 146, 0.6, 0.5519999999999999 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,419 @@
+{
+  "schema": "salah-r002f-a2-displayed-state-evidence/1",
+  "assembledAt": "2026-12-01T09:04:45.536367+00:00",
+  "status": "HISTORICAL_AND_DEVELOPMENT_EVIDENCE_ONLY_FINAL_QUALIFICATION_PENDING",
+  "sourceHeads": {
+    "rejected": "0b0f8f737dc38986c41a6eb2ae9af095737f5934",
+    "implementationStart": "2c2c611eeabada611fff8c6224bbec6633d97238",
+    "preferredDependency": "1ca9cc10358a4545bb4f4be401ff5ec913d98544"
+  },
+  "scope": "Exact rejected-head behavioral RED is distinct from this implementation's development RED and its bounded independent review. No final build, registered regression, cost, browser, owner, merge or delivery verdict is supplied here.",
+  "normalizationPolicy": {
+    "allowedPlaceholders": [
+      "<candidate-checkout>",
+      "<rejected-checkout>",
+      "<workspace>"
+    ],
+    "rawDigestsRetained": true,
+    "embeddedDigestMeaning": "Embedded imported logSha256/testInputs fields continue to identify the original raw execution inputs; index.normalizedSha256 identifies the distributed path-normalized artifact.",
+    "assertionsAndObservationsUnchanged": true
+  },
+  "packagingChecks": {
+    "historicalHostInstrumentHashesStillMatch": true,
+    "historicalRawLogDigestsMatchImportedMetadata": true,
+    "historicalMetadataReportsUnchangedInputs": true,
+    "independentRecoverySourcesUnchangedDuringProbe": true,
+    "historicalHostFailures": 12,
+    "historicalB4Failures": 2,
+    "developmentFinalPairFailures": 4,
+    "independentRecoveryCases": 4,
+    "moonOriginalManifestPreserved": true,
+    "moonOriginalHelpersByteIdentical": true,
+    "moonOrdinarySamplingByteIdenticalToPreferredBase": true,
+    "moonPriorAssociationRejectsNewDetailHash": true,
+    "workerFailureSourceStableDuringProbe": true,
+    "workerFailureFixedClockCounterexamples": 2,
+    "workerFailureControlScenarios": 4
+  },
+  "excluded": [
+    "Temporary probe CJS with absolute execution-root literals",
+    "Pre-fix runtime source copies; their three-module hashes are retained",
+    "Earlier duplicate historical B4 runs",
+    "Unfrozen final build/cost/registered-gate receipts"
+  ],
+  "artifacts": [
+    {
+      "path": "historical/historical-final-red.json",
+      "scope": "exact-rejected-head",
+      "format": "json",
+      "description": "Host replay command, historical commit, original test hashes and raw TAP digest.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/historical/historical-final-red.json",
+      "rawSha256": "2b06bc6010796e72a4d34b8e27b455f6f2ef37c34d3bc0fe6b35e9e058187a5e",
+      "normalizedSha256": "2b06bc6010796e72a4d34b8e27b455f6f2ef37c34d3bc0fe6b35e9e058187a5e",
+      "rawBytes": 774,
+      "normalizedBytes": 774,
+      "normalization": {
+        "applied": false,
+        "reason": "Input contains no local checkout paths requiring normalization; bytes are retained unchanged.",
+        "replacements": []
+      },
+      "originalSourceName": "historical-final-red.json"
+    },
+    {
+      "path": "historical/historical-final-red.tap",
+      "scope": "exact-rejected-head",
+      "format": "tap",
+      "description": "Twelve intended host assertion failures: B1/B2/B3, original gas cap, both pair deadlines, ancestry, both finite-decode cases and two publication schedules.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/historical/historical-final-red.tap",
+      "rawSha256": "51641bf2bea9bf8477176d04bf6bbb7ec0c7b2ea8b9163cb263cfa269d5b6e02",
+      "normalizedSha256": "cfe85e3fda6f38d4554b51558cfbe5f0a8546b4f75d4bfd8a89be5a6a452a451",
+      "rawBytes": 12821,
+      "normalizedBytes": 12299,
+      "normalization": {
+        "applied": true,
+        "reason": "Only checkout/workspace path strings and the historical checkout placeholder are normalized; assertions, values, counts, timestamps and embedded original-input digests are retained.",
+        "replacements": [
+          {
+            "placeholder": "<candidate-checkout>",
+            "occurrences": 29,
+            "reason": "candidate checkout path removed from distributable receipt"
+          }
+        ]
+      },
+      "observedCounts": {
+        "tests": 12,
+        "suites": 0,
+        "pass": 0,
+        "fail": 12,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "originalSourceName": "historical-final-red.tap"
+    },
+    {
+      "path": "historical/cloud-old0b-b4-final-red.json",
+      "scope": "exact-rejected-head",
+      "format": "json",
+      "description": "Final B4 replay command, historical commit, original test hashes and raw TAP digest.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/historical/cloud-old0b-b4-final-red.json",
+      "rawSha256": "6092a2296b53f04bdf878f3a3f3d12ed6b4f0814886706d72b94918709d58f5e",
+      "normalizedSha256": "b57fd8ef91b793e19b08be5c2ae9906df5428a3452dc44852c9762cb2017fcc4",
+      "rawBytes": 982,
+      "normalizedBytes": 980,
+      "normalization": {
+        "applied": true,
+        "reason": "Only checkout/workspace path strings and the historical checkout placeholder are normalized; assertions, values, counts, timestamps and embedded original-input digests are retained.",
+        "replacements": [
+          {
+            "placeholder": "<rejected-checkout>",
+            "occurrences": 1,
+            "reason": "existing historical-checkout placeholder standardized"
+          }
+        ]
+      },
+      "originalSourceName": "cloud-old0b-b4-final-red.json"
+    },
+    {
+      "path": "historical/cloud-old0b-b4-final-red.tap",
+      "scope": "exact-rejected-head",
+      "format": "tap",
+      "description": "Two behavioral B4 actual-fetch/native-painter failures on the exact rejected head.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/historical/cloud-old0b-b4-final-red.tap",
+      "rawSha256": "9cbde7938b99c77cb9bea302c157a0db70bf59cab4db4c5b1ad326554028c241",
+      "normalizedSha256": "581dae4ebceca6b7a764dd24ab8b1ecb21837e9169deb314b2fe8e3c1136a245",
+      "rawBytes": 4455,
+      "normalizedBytes": 4347,
+      "normalization": {
+        "applied": true,
+        "reason": "Only checkout/workspace path strings and the historical checkout placeholder are normalized; assertions, values, counts, timestamps and embedded original-input digests are retained.",
+        "replacements": [
+          {
+            "placeholder": "<candidate-checkout>",
+            "occurrences": 6,
+            "reason": "candidate checkout path removed from distributable receipt"
+          }
+        ]
+      },
+      "observedCounts": {
+        "tests": 2,
+        "suites": 0,
+        "pass": 0,
+        "fail": 2,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "originalSourceName": "cloud-old0b-b4-final-red.tap"
+    },
+    {
+      "path": "development/final-pair-red.tap",
+      "scope": "implementation-development-red",
+      "format": "tap",
+      "description": "Four real-host final-write failures: both hosts crossed pair expiry or M0 receipt revocation during successful detail composition.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/development/final-pair-red.tap",
+      "rawSha256": "3260c17cedf0c8aad51f6a58c921476bba602fb3fb78a996159749568b0abfe8",
+      "normalizedSha256": "60ca82e6f150c8fedc475769aca2bf26b5e04b937380c68d33fe11e30538eebf",
+      "rawBytes": 4010,
+      "normalizedBytes": 3794,
+      "normalization": {
+        "applied": true,
+        "reason": "Only checkout/workspace path strings and the historical checkout placeholder are normalized; assertions, values, counts, timestamps and embedded original-input digests are retained.",
+        "replacements": [
+          {
+            "placeholder": "<candidate-checkout>",
+            "occurrences": 12,
+            "reason": "candidate checkout path removed from distributable receipt"
+          }
+        ]
+      },
+      "observedCounts": {
+        "tests": 4,
+        "suites": 0,
+        "pass": 0,
+        "fail": 4,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "originalSourceName": "r002f-final-pair-red.tap"
+    },
+    {
+      "path": "development/final-pair-pre-fix-sources.json",
+      "scope": "implementation-development-red",
+      "format": "json",
+      "description": "Saved SHA-256 of the three real-sky modules before the final candidate-pair guard correction; this is a partial source binding, not a complete candidate manifest.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/development/final-pair-pre-fix-sources.json",
+      "rawSha256": "2159309e5425d51a75246bee0f918016ef7b5da80dbe672820c8807678b01f3b",
+      "normalizedSha256": "2159309e5425d51a75246bee0f918016ef7b5da80dbe672820c8807678b01f3b",
+      "rawBytes": 289,
+      "normalizedBytes": 289,
+      "normalization": {
+        "applied": false,
+        "reason": "Input contains no local checkout paths requiring normalization; bytes are retained unchanged.",
+        "replacements": []
+      },
+      "originalSourceName": "sources.json"
+    },
+    {
+      "path": "development/cloud-publication-pre-ack-red.log",
+      "scope": "implementation-development-red",
+      "format": "node-test-spec",
+      "description": "Pre-acknowledgment implementation: five scalar/publication ownership failures, one short-hide control pass.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/development/cloud-publication-pre-ack-red.log",
+      "rawSha256": "5b2f06e51a810a382ec4d37457fea5311939f92ac03c02536e68db8c6343301b",
+      "normalizedSha256": "e06ff8983af0e381074480705d18d2f17351c91fda936daa0bb5ffb131fe51c8",
+      "rawBytes": 7858,
+      "normalizedBytes": 7768,
+      "normalization": {
+        "applied": true,
+        "reason": "Only checkout/workspace path strings and the historical checkout placeholder are normalized; assertions, values, counts, timestamps and embedded original-input digests are retained.",
+        "replacements": [
+          {
+            "placeholder": "<candidate-checkout>",
+            "occurrences": 5,
+            "reason": "candidate checkout path removed from distributable receipt"
+          }
+        ]
+      },
+      "observedCounts": {
+        "tests": 6,
+        "suites": 0,
+        "pass": 1,
+        "fail": 5,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "originalSourceName": "cloud-publication-red.tap"
+    },
+    {
+      "path": "development/cloud-publication-clear-origin-red.log",
+      "scope": "implementation-development-red",
+      "format": "node-test-spec",
+      "description": "An initially clear composed presentation was not treated as an established outgoing origin; one healthy control failed, one hidden-native-commit mutant was detected.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/development/cloud-publication-clear-origin-red.log",
+      "rawSha256": "5102e1a5b250cb34051f4ab6992e4f375f1c97b556b1287abc168fedbdfcffe0",
+      "normalizedSha256": "fcdf2893c455d2a4b0f80dd6c63a51c7b8359c5a57ed05ad448501fdd6c4b7ec",
+      "rawBytes": 1014,
+      "normalizedBytes": 996,
+      "normalization": {
+        "applied": true,
+        "reason": "Only checkout/workspace path strings and the historical checkout placeholder are normalized; assertions, values, counts, timestamps and embedded original-input digests are retained.",
+        "replacements": [
+          {
+            "placeholder": "<candidate-checkout>",
+            "occurrences": 1,
+            "reason": "candidate checkout path removed from distributable receipt"
+          }
+        ]
+      },
+      "observedCounts": {
+        "tests": 2,
+        "suites": 0,
+        "pass": 1,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "originalSourceName": "cloud-publication-clear-origin-red.tap"
+    },
+    {
+      "path": "development/cloud-publication-clear-sample-red.tap",
+      "scope": "implementation-development-red",
+      "format": "tap",
+      "description": "Two clear-sample identity failures: positive scalars rounded to transparent alpha were rewritten, and repeated unchanged forced clear advanced sample identity.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/development/cloud-publication-clear-sample-red.tap",
+      "rawSha256": "1b0d816fcbd156b7288d7cd6b65d8a5c28497d4d77cc2905a01341f4ad78ed10",
+      "normalizedSha256": "de90b1c68d588b15042f66d202eb873b73869b9da0cdbd82ee9f958967aa572f",
+      "rawBytes": 4267,
+      "normalizedBytes": 4195,
+      "normalization": {
+        "applied": true,
+        "reason": "Only checkout/workspace path strings and the historical checkout placeholder are normalized; assertions, values, counts, timestamps and embedded original-input digests are retained.",
+        "replacements": [
+          {
+            "placeholder": "<candidate-checkout>",
+            "occurrences": 4,
+            "reason": "candidate checkout path removed from distributable receipt"
+          }
+        ]
+      },
+      "observedCounts": {
+        "tests": 2,
+        "suites": 0,
+        "pass": 0,
+        "fail": 2,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "originalSourceName": "cloud-publication-clear-sample-red.tap"
+    },
+    {
+      "path": "review/independent-final-source-review.md",
+      "scope": "bounded-independent-review",
+      "format": "markdown",
+      "description": "Source review and explicit limitations, bound to the listed authored module hashes; no browser or product qualification.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/review/independent-final-source-review.md",
+      "rawSha256": "a4485181d2b1423c6e8f0ab7e358021bbd4fe79eef5ca520801f64c366c8b30e",
+      "normalizedSha256": "a4485181d2b1423c6e8f0ab7e358021bbd4fe79eef5ca520801f64c366c8b30e",
+      "rawBytes": 5402,
+      "normalizedBytes": 5402,
+      "normalization": {
+        "applied": false,
+        "reason": "Input contains no local checkout paths requiring normalization; bytes are retained unchanged.",
+        "replacements": []
+      },
+      "originalSourceName": "independent-final-source-review.md"
+    },
+    {
+      "path": "review/finite-moving-mask-probe.json",
+      "scope": "bounded-independent-review",
+      "format": "json",
+      "description": "Source-stable four-case actual-host recovery observations with moving alpha and finite300ms/1000ms decoding after clear fallback. Probe code is not copied; equivalent behavior is in the registered publication tests.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/review/finite-moving-mask-probe.json",
+      "rawSha256": "1ea72f3a2db78fbde8df2ada506cf57954d33feda3acbb3a302b90961ffb88e7",
+      "normalizedSha256": "1ea72f3a2db78fbde8df2ada506cf57954d33feda3acbb3a302b90961ffb88e7",
+      "rawBytes": 44294,
+      "normalizedBytes": 44294,
+      "normalization": {
+        "applied": false,
+        "reason": "Input contains no local checkout paths requiring normalization; bytes are retained unchanged.",
+        "replacements": []
+      },
+      "originalSourceName": "finite-moving-mask-probe.json"
+    },
+    {
+      "path": "review/moon-selected-cloud-source-review.json",
+      "scope": "bounded-independent-source-custody-review",
+      "format": "json",
+      "description": "Independent exact-source Moon receiver-custody review; original/helper/null-branch byte comparisons and expected prior-association rejection.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/review/moon-selected-cloud-source-review.json",
+      "rawSha256": "e46564c49e5dd527c8a57edcaa8bbba28b7b08d1160fcc2388dcc4c7957d9816",
+      "normalizedSha256": "e46564c49e5dd527c8a57edcaa8bbba28b7b08d1160fcc2388dcc4c7957d9816",
+      "rawBytes": 13285,
+      "normalizedBytes": 13285,
+      "normalization": {
+        "applied": false,
+        "reason": "Input or authored metadata contains no local checkout paths; bytes are retained unchanged.",
+        "replacements": []
+      },
+      "originalSourceName": "moon-selected-cloud-source-review.json"
+    },
+    {
+      "path": "review/moon-selected-cloud-source-review.md",
+      "scope": "bounded-independent-source-custody-review",
+      "format": "markdown",
+      "description": "Readable conclusion and exact successor-association recommendation; authoritative review digest is the companion JSON.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/review/moon-selected-cloud-source-review.md",
+      "rawSha256": "8945c3eebdddb978f1b5c2139d6dee51e42aeb50cf8f16bdadddb116e125b3dc",
+      "normalizedSha256": "8945c3eebdddb978f1b5c2139d6dee51e42aeb50cf8f16bdadddb116e125b3dc",
+      "rawBytes": 4053,
+      "normalizedBytes": 4053,
+      "normalization": {
+        "applied": false,
+        "reason": "Input or authored metadata contains no local checkout paths; bytes are retained unchanged.",
+        "replacements": []
+      },
+      "originalSourceName": "moon-selected-cloud-source-review.md"
+    },
+    {
+      "path": "development/display-worker-failure-red.json",
+      "scope": "implementation-development-red",
+      "format": "json",
+      "description": "Frozen actual coordinator/client fixed-UTC weather-transition failure observations with unchanged-weather and normal-clock controls.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/development/display-worker-failure-red.json",
+      "rawSha256": "6ccbc71144c1d2df9d08f7d398047a82434b54d9e01757b6856d578cdd893a08",
+      "normalizedSha256": "6ccbc71144c1d2df9d08f7d398047a82434b54d9e01757b6856d578cdd893a08",
+      "rawBytes": 27193,
+      "normalizedBytes": 27193,
+      "normalization": {
+        "applied": false,
+        "reason": "Input or authored metadata contains no local checkout paths; bytes are retained unchanged.",
+        "replacements": []
+      },
+      "originalSourceName": "display-worker-failure-probe.json"
+    },
+    {
+      "path": "development/display-worker-failure-red-metadata.json",
+      "scope": "implementation-development-red",
+      "format": "json",
+      "description": "Scope, raw probe and receipt identities, six-scenario summary, failure mechanism and qualified fallback recommendation.",
+      "sourceLocator": "docs/state-contracts/evidence/r002f-a2-displayed-state/development/display-worker-failure-red-metadata.json",
+      "rawSha256": "ddc1d4adc7d330858aacbc9bbb47b4406484f40062e3e63708cb08198d7242d8",
+      "normalizedSha256": "ddc1d4adc7d330858aacbc9bbb47b4406484f40062e3e63708cb08198d7242d8",
+      "rawBytes": 4706,
+      "normalizedBytes": 4706,
+      "normalization": {
+        "applied": false,
+        "reason": "Input or authored metadata contains no local checkout paths; bytes are retained unchanged.",
+        "replacements": []
+      },
+      "originalSourceName": "display-worker-failure-red-metadata.json"
+    }
+  ],
+  "generatedMetadata": [
+    {
+      "path": "README.md",
+      "sha256": "54f605bcfadea7113a264dc0d63c2dd5c77070120daa5a4c9bde52043e99750f",
+      "bytes": 4700
+    }
+  ],
+  "finalQualification": {
+    "build": "PENDING",
+    "pins": "PENDING",
+    "registeredGate": "PENDING",
+    "cost": "PENDING",
+    "browserAndOwnerReview": "PENDING"
+  },
+  "supplements": [
+    {
+      "kind": "source-association-review-and-worker-failure-counterexample",
+      "authoritativeMoonReview": "review/moon-selected-cloud-source-review.json",
+      "authoritativeMoonReviewSha256": "e46564c49e5dd527c8a57edcaa8bbba28b7b08d1160fcc2388dcc4c7957d9816",
+      "scope": "No final qualification; coordinator correction remains separately qualified."
+    }
+  ]
+}

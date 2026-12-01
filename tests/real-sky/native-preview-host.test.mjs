@@ -2,7 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import {NativeForegroundCapture,NativeSolarMaskPublication} from '../../real-sky/native-composition.mjs';
+import {NativeForegroundCapture,NativeSolarMaskPublication,nativeCalendarRegion,nativeClearSolarMask,isNativeClearSolarMask} from '../../real-sky/native-composition.mjs';
+import {nativeJob,nativeResultCurrent,nativeIdentity,nativeWeatherOnlyMove} from '../../real-sky/native-contract.mjs';
+import {getNativeDisplayedSky,NATIVE_DISPLAY_PAIR_MS} from '../../real-sky/native-displayed-state.mjs';
+import {registerNativeStarPreview} from '../../real-sky/native-star-preview.mjs';
+
+const acceptedSnapshot=(value={})=>({utcMs:0,generation:1,timeScale:1,sceneIdentity:'A',lat:1,lon:2,heightM:0,units:'c',
+ camera:{azDeg:180,altDeg:45,fovYDeg:90,rollDeg:0},...value});
+const acceptedJob=value=>nativeJob(acceptedSnapshot(value),true);
 
 // Exercise the actual host with deterministic stage costs. Foreground capture
 // is presentation work, while the astronomical job must keep its original UTC.
@@ -17,26 +24,26 @@ function host({foregroundMs=25,skyMs=30,timeScale=600,parseMs=0,starMs=0,detailM
  const canvas=()=>{const c={style:{},setAttribute(){},getContext:()=>ctx,remove(){}};canvases.push(c);return c;};
  const card={prepend(){},style:{setProperty(){},removeProperty(){}},classList:{contains:x=>classes.has(x),add:x=>classes.add(x),remove:x=>classes.delete(x)}};
  const s={window:{},document:{querySelector:q=>q==='.c'?card:q==='#native-first-paint'?{remove(){headRemovals++;}}:null,createElement:canvas},Uint8ClampedArray,Float64Array,structuredClone,performance:{now:()=>now},requestAnimationFrame:fn=>(raf=fn,1),cancelAnimationFrame(){cancelled++;},ImageData:class{constructor(data,w,h){this.data=data;this.width=w;this.height=h;}},
-  nativeResultCurrent:(j,c)=>j.generation===c.generation&&Math.abs(c.utcMs-j.utcMs)<=30000,
+  nativeResultCurrent,nativeIdentity,nativeWeatherOnlyMove,getNativeDisplayedSky,NATIVE_DISPLAY_PAIR_MS,nativeCalendarRegion,nativeClearSolarMask,isNativeClearSolarMask,registerNativeStarPreview,
   NativeForegroundCapture:class{bottom(){return 0;}capture(){now+=foregroundMs;if(typeof throwForeground==='function'?throwForeground():throwForeground)throw Error('controlled foreground failure');return {cloudRGBA:new Uint8ClampedArray(rgba.length),moonRGBA:new Uint8ClampedArray(rgba.length),native:{}};}prepareSolarMask(clouds,rows){return clearClouds?NativeForegroundCapture.prototype.prepareSolarMask.call(this,clouds,rows):'url("data:image/png;base64,fixture'+maskRevision+'")';}},
   NativeSolarMaskPublication:MaskPublication,
   nativeForegroundRows:()=>530,nativeCloudDisplayFrame:x=>x,encodeNativeFrame:()=>{const bytes=rgba.slice();bytes[0]=Math.round(now)%256;return bytes;},
   NativeStarPreview:class{static async create(pack){if(pack.wait)await pack.wait;return new this(pack);}constructor(pack){now+=parseMs;if(pack.invalid)throw new Error('Invalid catalogue');this.identity={sha256:pack.sha256};}render(){now+=starMs;starRenders++;return {diagnostics:this.identity};}},
   joinNativeStarPreview:(next,bytes,stars)=>({...next,rgba:bytes,raster:{...next.raster,starPreview:stars.diagnostics}}),nativeStarPreviewRegion:()=>rgba,
-  renderNativeBackgroundPreview(c){now+=Array.isArray(skyMs)?skyMs.shift()??30:skyMs;return {job:{utcMs:c.utcMs,generation:c.generation},utcMs:c.utcMs,quality:'test',raster:{linear:new Float64Array(3),width:rasterSize[0],height:rasterSize[1],physicalState:{sun:{altDeg:30}}}};}};
- s.window.SalahNativeSkyHost={reconcileClouds(){},cloudsCurrent:()=>true,capture:()=>({utcMs:now*timeScale,generation:1,timeScale,sceneIdentity:'A',lat:1,lon:2})};
+  renderNativeBackgroundPreview(c){now+=Array.isArray(skyMs)?skyMs.shift()??30:skyMs;return {job:acceptedJob(c),utcMs:c.utcMs,quality:'test',raster:{linear:new Float64Array(3),effectiveExposure:24,width:rasterSize[0],height:rasterSize[1],physicalState:{sun:{altDeg:30}}}};}};
+ s.window.SalahNativeSkyHost={reconcileClouds(){},cloudsCurrent:()=>true,capture:()=>acceptedSnapshot({utcMs:now*timeScale,generation:1,timeScale})};
  s.window.SalahMoonDetail={clear(){},compose(){now+=Array.isArray(detailMs)?detailMs.shift()??0:detailMs;if(Array.isArray(throwDetail)?throwDetail.shift():throwDetail)throw Error('controlled detail readback failure');}};
  if(bootstrap)s.window.SalahStarBootstrap=new s.NativeStarPreview({sha256:'same-parent',bootstrapSha256:'seed'});
  if(initialHead)s.window.SalahFirstPaint=initialHead;
  vm.createContext(s);vm.runInContext(source+'\nstartNativeSkyPreview();',s);
  return {s,classes,draws,visiblePixels,changeMask(){maskRevision++;},get visible(){return canvases[0].style.visibility==='visible'&&classes.has('real-sky-preview-ready');},async finishMask(actual=now){now=actual;pendingMasks.shift()();for(let i=0;i<4;i++)await Promise.resolve();},async rejectMask(actual=now){now=actual;pendingMasks.shift().reject(Error('controlled decode failure'));for(let i=0;i<4;i++)await Promise.resolve();},get pendingCount(){return pendingMasks.length;},get headRemovals(){return headRemovals;},get now(){return now;},get starRenders(){return starRenders;},get cancelled(){return cancelled;},get state(){return s.window.SalahSkyPreview.state;},tick(t,actual){now=actual;raf(t);},present(t,actual){now=actual;s.window.SalahSkyPreview.present(t);},withdraw(actual){
   now=actual;
-  Object.assign(s,{card,frame:{},job:{},status:{},paintedFrame:{},paintedJob:{},previousPresentation:{},previousMoonBottom:0,ctx:{clearRect(){}},canvas:canvas(),publish(){},solarPublication:{cancel(){}}});
+  Object.assign(s,{card,host:s.window.SalahNativeSkyHost,display:getNativeDisplayedSky(s.window),snapshot:()=>s.window.SalahNativeSkyHost.capture(false),frame:{},job:{},status:{},paintedFrame:{},paintedJob:{},previousPresentation:{},previousSolarResource:null,previousMoonBottom:0,ctx:{clearRect(){}},canvas:canvas(),publish(){},solarPublication:{cancel(){}}});
   vm.runInContext(refinedClear+'\nclear("accepted weather changed");',s);
  }};
 }
 
-function initialHead(){return {value:{job:{generation:1,utcMs:0},utcMs:0,quality:'initial',rgba:new Uint8ClampedArray(325*530*4),raster:{width:325,height:530,physicalState:{sun:{altDeg:30}}}}};}
+function initialHead(){return {value:{job:acceptedJob({generation:1,utcMs:0}),utcMs:0,quality:'initial',rgba:new Uint8ClampedArray(325*530*4),raster:{linear:new Float64Array(3),effectiveExposure:24,width:325,height:530,physicalState:{sun:{altDeg:30}}}}};}
 
 test('failed changed-mask decode cannot retain a preview after the owner pauses',async()=>{
  const h=host({foregroundMs:0,skyMs:1,timeScale:1,deferMask:true});await h.finishMask();
@@ -87,22 +94,26 @@ test('near-expiry preview cannot remove first paint and wait for a second decode
  assert.equal(h.headRemovals,1);assert((h.now+5)*600-h.state.utcMs<=30000);
 });
 
-test('an unresolved preview decode cannot block the owner after its prepared job expires',async()=>{
+test('an unresolved preview resource can join a fresh producer after its original sky expires',async()=>{
  const h=host({foregroundMs:0,skyMs:1,timeScale:1,deferMask:true});
- h.present(31000,31000);assert.equal(h.pendingCount,2,'expired pending job is revoked and fresh preparation starts');
- await h.finishMask();assert.equal(h.draws.length,0,'late expired completion stays private');
+ h.present(31000,31000);assert.equal(h.draws.length,0,'an expired sky cannot publish while its compatible resource is pending');
+ // Resource currentness is independent of its original producer. Completing
+ // this already-pending decode must join the freshly prepared sky, not revive
+ // the expired sky or start an endless sequence of replacement decodes.
  await h.finishMask();assert.equal(h.state.status,'ready');assert(h.state.utcMs>=31000);
+ assert.equal(h.state.displayed.stellarUtcMs,h.state.utcMs);assert(h.now-h.state.displayed.gasOriginUtcMs<=30000);
+ assert(h.draws.every(at=>at>=31000),'only a current replacement reaches the canvas');
 });
 test('a pending mask may retain only a current initial head, never its expired CSS background',()=>{
  const h=host({foregroundMs:0,skyMs:1,timeScale:1,deferMask:true});
- h.s.window.SalahFirstPaint={value:{job:{generation:1,utcMs:0}}};
+ h.s.window.SalahFirstPaint={value:{job:acceptedJob({generation:1,utcMs:0})}};
  h.present(100,100);assert.equal(h.headRemovals,0,'current initial pixels survive the pending decode');
  h.present(31000,31000);assert.equal(h.headRemovals,1,'expired initial pixels have their own withdrawal fence');
  assert.equal(h.s.window.SalahFirstPaint,null);
 });
 
 test('revoked initial pixels are replaced in the same turn when captured clouds are exactly clear',()=>{
- const initialHead={value:{job:{generation:0,utcMs:0}}};
+ const initialHead={value:{job:acceptedJob({generation:0,utcMs:0})}};
  const h=host({foregroundMs:2,skyMs:20,timeScale:1,deferMask:true,clearClouds:true,initialHead});
  assert.equal(h.s.window.SalahFirstPaint,null,'Stale initial identity is still withdrawn');
  assert.equal(h.state.status,'ready','A fully transmitted mask must not open an asynchronous legacy-layer gap');
@@ -147,18 +158,55 @@ test('failed first detail composition cannot claim a ready retained preview that
  assert.equal(h.visible,false);assert.equal(h.draws.length,0);assert.equal(h.state.deadlineRetries,0);
 });
 
-test('failed replacement detail preserves the displayed preview pixels and identity until a complete retry',()=>{
+test('failed replacement detail preserves the displayed preview pixels and identity until a complete retry',async()=>{
  const h=host({foregroundMs:0,skyMs:1,timeScale:1,throwDetail:[false,true,false]});
  const original=h.visiblePixels.slice(),utc=h.state.utcMs,draws=h.draws.length,frame=h.s.window.SalahSkyPreview.frame;
+ const display=h.s.window.SalahSkyDisplay,pairCapturedAt=display.pairRecord.capturedAt;
  assert.equal(h.visible,true);
- h.present(21000,21000);
+ // Force an actual new producer within the original decoded pair's five-second
+ // permission. Waiting21s exercises expiration, not failed-successor retention.
+ await h.s.window.SalahSkyPreview.admitCatalogue({sha256:'replacement'});
+ h.present(1000,1000);
+ assert.equal(display.target.job.observer.utcMs,1000,'the throwing candidate is a genuinely fresh producer');
+ assert.equal(display.pairRecord.capturedAt,pairCapturedAt,'failed replacement cannot renew the displayed pair');
+ assert(h.now<pairCapturedAt+NATIVE_DISPLAY_PAIR_MS,'retention control stays inside the original pair cap');
  assert.equal(h.visible,true);assert.equal(h.state.retained,true);assert.equal(h.state.utcMs,utc);
  assert.equal(h.s.window.SalahSkyPreview.frame,frame);assert.equal(h.draws.length,draws);
  assert.deepEqual(h.visiblePixels,original,'failed candidate must not overwrite the retained background');
  assert.equal(h.state.publication.ageMs,h.now-utc);
+ h.present(1100,1100);
+ assert.equal(h.visible,true);assert.equal(h.state.retained,false);assert.equal(h.state.utcMs,1100);
+ assert.notDeepEqual(h.visiblePixels,original);
+});
+test('failed replacement detail cannot retain a numerically current preview beyond its decoded pair deadline',()=>{
+ const h=host({foregroundMs:0,skyMs:1,timeScale:1,throwDetail:[false,true,false]});
+ const display=h.s.window.SalahSkyDisplay,original=h.visiblePixels.slice(),job=display.record.job,draws=h.draws.length;
+ assert.equal(h.visible,true);h.present(21000,21000);
+ const current=h.s.window.SalahNativeSkyHost.capture(false);
+ assert.equal(nativeResultCurrent(job,current),true,'numerical age remains inside its unchanged30-second fence');
+ assert.equal(display.pairRetainable(current,h.now),false,'the independent decoded pair permission has ended');
+ assert.equal(h.visible,false);assert.equal(h.state.retained,false);assert.equal(h.state.status,'pending');
+ assert.equal(h.s.window.SalahSkyPreview.frame,null);assert.equal(h.draws.length,draws);
+ assert.deepEqual(h.visiblePixels,original,'failed successor produces no framebuffer upload; the old canvas is hidden');
  h.present(21100,21100);
  assert.equal(h.visible,true);assert.equal(h.state.retained,false);assert.equal(h.state.utcMs,21100);
- assert.notDeepEqual(h.visiblePixels,original);
+ assert.notDeepEqual(h.visiblePixels,original,'a later complete current successor restores presentation');
+});
+test('a failed handoff cannot retain an old covered preview using a newer refined record age',()=>{
+ const h=host({foregroundMs:0,skyMs:1,timeScale:1}),display=h.s.window.SalahSkyDisplay;
+ const old=display.record.frame,draws=h.draws.length;
+ h.classes.add('real-sky-composed');h.present(60000,60000);
+ const state=h.s.window.SalahNativeSkyHost.capture(),job=acceptedJob(state);
+ const next={job,utcMs:state.utcMs,raster:{width:325,height:530,linear:new Float64Array(3),effectiveExposure:24,physicalState:{sun:{altDeg:30}}}};
+ const shown=display.offer('refined',next,job,state,h.now);
+ assert.equal(display.commit('refined',shown,job,null,state,h.now),true,'A genuinely newer global display is installed');
+ assert.equal(nativeResultCurrent(old.job,state),false,'The covered preview itself has expired');
+ h.s.window.SalahMoonDetail.compose=()=>{throw Error('controlled handoff detail failure');};
+ h.classes.delete('real-sky-composed');h.present(60001,60001);
+ assert.equal(h.visible,false,'Failed publication must withdraw the old covered canvas');
+ assert.equal(h.state.retained,false);assert.equal(h.state.status,'pending');
+ assert.equal(h.draws.length,draws,'Neither an expired image nor the failed successor is republished');
+ assert.equal(display.record.frame,shown,'Failure cannot replace the actual shared displayed record');
 });
 test('a delayed rAF timestamp never skips the accepted-clock expiry check',()=>{
  const h=host({foregroundMs:0,skyMs:30});const original=h.state.utcMs;
@@ -206,7 +254,7 @@ test('ordinary presentation republishes a fresh preview after weather withdrawal
  const h=host({foregroundMs:0,skyMs:1,timeScale:1}),composed=[];
  const original=h.s.window.SalahMoonDetail.compose;
  h.s.window.SalahMoonDetail.compose=(frame,...args)=>{composed.push(frame.current());return original(frame,...args);};
- h.s.window.SalahNativeSkyHost.capture=()=>({utcMs:h.now,generation:2,timeScale:1,sceneIdentity:'A',lat:1,lon:2});
+ h.s.window.SalahNativeSkyHost.capture=()=>acceptedSnapshot({utcMs:h.now,generation:2,timeScale:1});
  h.s.window.SalahSkyPreview.clear('accepted weather changed');
  assert.equal(h.classes.has('real-sky-preview-ready'),false);
  h.present(500,500);
@@ -217,7 +265,7 @@ test('ordinary presentation republishes a fresh preview after weather withdrawal
 test('refined withdrawal publishes the replacement preview in the same turn without waiting for native paint',()=>{
  const h=host({foregroundMs:0,skyMs:1,timeScale:1}),original=h.state.utcMs,composed=[];
  h.classes.add('real-sky-composed');
- h.s.window.SalahNativeSkyHost.capture=()=>({utcMs:h.now,generation:2,timeScale:1,sceneIdentity:'A',lat:1,lon:2});
+ h.s.window.SalahNativeSkyHost.capture=()=>acceptedSnapshot({utcMs:h.now,generation:2,timeScale:1});
  h.s.window.SalahMoonDetail.compose=frame=>composed.push(frame.current());
  assert.equal(h.s.window.SalahSkyPreview.frame.current(),false,'old atmosphere is no longer eligible');
  h.withdraw(500);
@@ -229,7 +277,7 @@ test('refined withdrawal publishes the replacement preview in the same turn with
 
 test('same-turn withdrawal cannot fabricate a preview when accepted input is absent',()=>{
  const h=host({foregroundMs:0,skyMs:1,timeScale:1});h.classes.add('real-sky-composed');
- h.s.window.SalahNativeSkyHost.capture=()=>({utcMs:h.now,generation:2,timeScale:1,sceneIdentity:null,lat:null,lon:null});
+ h.s.window.SalahNativeSkyHost.capture=()=>acceptedSnapshot({utcMs:h.now,generation:2,timeScale:1,sceneIdentity:null,lat:null,lon:null});
  h.withdraw(500);
  assert.equal(h.classes.has('real-sky-composed'),false);assert.equal(h.classes.has('real-sky-preview-ready'),false);
  assert.equal(h.state.status,'pending');

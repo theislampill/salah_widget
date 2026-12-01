@@ -24,15 +24,21 @@ test('actual positive elapsed interval changes puff geometry and lifecycle',()=>
   assert.ok(b.trace.length>20,'cloud field remains nonempty');
 });
 test('old velocity integrates before a newly received speed is installed',()=>{
-  const a=fixture('&timeScale=1'),b=fixture('&timeScale=1');a.run('TIMESCALE=1');b.run('TIMESCALE=1');a.publish();b.publish();established(a);established(b);
-  a.clock.now=b.clock.now=1000;a.clock.wall+=1000;b.clock.wall+=1000;
-  a.run('weather.wind=3.1;render();');b.run('render();');
-  assert.deepEqual(a.paint().trace,b.paint().trace);
+  // Exercise both elapsed-time consumers. A receipt arriving at t=0 must not
+  // install its velocity before the next painter integrates the old interval;
+  // a receipt arriving at t=1000 must not retroactively move that interval.
+  for(const receiptAt of [0,1000]){
+    const a=fixture('&timeScale=1'),b=fixture('&timeScale=1');a.run('TIMESCALE=1');b.run('TIMESCALE=1');a.publish();b.publish();established(a);established(b);
+    a.clock.now=b.clock.now=receiptAt;a.clock.wall+=receiptAt;b.clock.wall+=receiptAt;
+    a.run('weather.wind=3.1;render();');b.run('render();');
+    a.clock.now=b.clock.now=1000;a.clock.wall+=1000-receiptAt;b.clock.wall+=1000-receiptAt;
+    assert.deepEqual(a.paint().trace,b.paint().trace,'old interval before receipt at '+receiptAt);
+  }
 });
 test('empty deck and visible deck share lifecycle during the same elapsed steps',()=>{
   const a=fixture('&timeScale=1'),b=fixture('&timeScale=1');a.run('TIMESCALE=1');b.run('TIMESCALE=1');a.publish();b.publish();established(a);established(b);
-  a.run('globalThis.__priorCov=[cloudState.covLow,cloudState.covMid,cloudState.covHigh];cloudState.covLow=cloudState.covMid=cloudState.covHigh=0');
-  a.step(1000);b.step(1000);a.run('[cloudState.covLow,cloudState.covMid,cloudState.covHigh]=__priorCov');
+  a.run('globalThis.__priorAtmosphere=atmosphere(model());applyCloudState({...__priorAtmosphere,cloudLayerLow:0,cloudLayerMid:0,cloudLayerHigh:0});');
+  a.step(1000);b.step(1000);a.run('applyCloudState(__priorAtmosphere);');
   assert.deepEqual(a.paint().trace,b.paint().trace);
 });
 test('accepted signed target change refreshes the cloud population seed',()=>{

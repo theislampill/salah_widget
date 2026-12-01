@@ -15,11 +15,12 @@ import {nativeCloudChannel,validateNativeRGBA,nativeCloudDisplayFrame} from '../
 // Run: node --test tests/real-sky/native-construction-ownership.test.mjs
 // This is source evidence, not native/CSP evidence.
 const SOURCE_DIR=process.env.SALAH_REAL_SKY_SOURCE_DIR?new URL('file:///'+process.env.SALAH_REAL_SKY_SOURCE_DIR.replace(/\\/g,'/').replace(/\/?$/,'/')):new URL('../../real-sky/',import.meta.url);
-const sources=['native-composition','native-lifecycle','native-host','native-preview-host','native-assets'].map(name=>
+const moduleNames=['native-composition','native-lifecycle','native-displayed-state','native-host','native-preview-host','native-assets'];
+const sources=moduleNames.map(name=>
  fs.readFileSync(new URL(name+'.mjs',SOURCE_DIR),'utf8').replace(/^import .*;\r?\n/gm,'').replaceAll('export ',''));
 const flush=async()=>{for(let i=0;i<12;i++)await Promise.resolve();};
 
-async function harness({preview=true,assets=true,failPreview=null}={}){
+async function harness({preview=true,assets=true,failPreview=null,mutateHost=null}={}){
  let serial=0,cloudAlpha=31,previewDraws=0,refinedDraws=0,arm=null;
  const order=[],trace=[],nodes=new Set(),classes=new Set(),styleSets=[],images=[],issued=[],workers=[],rafs=new Map(),intervals=new Map(),events=new Map(),docEvents=new Map(),urls=new Set(),counts={revoke:0,terminate:0,removeDoc:0,canvasRemove:0};
  // One-shot failure injection at an exact acquisition stage.
@@ -80,10 +81,15 @@ async function harness({preview=true,assets=true,failPreview=null}={}){
   NativeStarPreview:class{static async create(){return null;}},
   renderNativeBackgroundPreview:s=>({job:contract.nativeJob(s,true),utcMs:s.utcMs,quality:'controlled-background',rgba:backgroundRGBA.slice(),raster:{width:325,height:530,physicalState:{sun:{altDeg:30}}}}),
   encodeNativeFrame(){throw Error('controlled preview supplies its own pixels');},requireNativeWorker(){throw Error('unexpected worker fallback');}};
- vm.createContext(context);vm.runInContext(sources.join('\n'),context);
+ vm.createContext(context);vm.runInContext(sources.map((source,i)=>mutateHost&&moduleNames[i]==='native-host'?mutateHost(source):source).join('\n'),context);
  const h={order,trace,window:w,context,classes,styleSets,images,issued,workers,rafs,intervals,events,docEvents,nodes,urls,counts,snapshot,
   arm(stage){arm=stage;},get armed(){return arm;},
-  changeMask(){cloudAlpha++;},get draws(){return previewDraws;},get refinedDraws(){return refinedDraws;},
+  changeMask(){cloudAlpha++;},
+  // Handoff is needed only when the currently displayed preview no longer
+  // meets its real accepted-time fence. A current preview is already the
+  // replacement owner and must survive producer retirement byte-for-byte.
+  expirePreview(){snapshot.utcMs+=30001;assert.equal(w.SalahSkyPreview.frame.current(),false);},
+  get draws(){return previewDraws;},get refinedDraws(){return refinedDraws;},
   async finishMasks(){for(const image of images)image.resolve?.();await flush();},
   of:className=>[...nodes].filter(node=>node.className===className),
   listeners:name=>docEvents.get(name)?.size??0,
@@ -96,7 +102,7 @@ async function harness({preview=true,assets=true,failPreview=null}={}){
   context.startNativeSkyAssets(pack=>context.startNativeSky(pack,'controlled-worker-source',true),'https://example.test/real-sky/native-sky.js');
   await flush();await h.finishMasks();
   try{
-   assert.equal(w.SalahRealSkyAssets.state.status,'ready');
+   assert.equal(w.SalahRealSkyAssets.state.status,'ready',JSON.stringify(w.SalahRealSkyAssets.state));
    if(preview)assert.equal(w.SalahSkyPreview.state.status,'ready',JSON.stringify(w.SalahSkyPreview.state));
   }catch(error){h.close();throw error;}
  }else await flush();
@@ -196,8 +202,11 @@ test('ES21-07 an exception during retirement still releases every owned resource
  try{
   const sky=h.window.SalahRealSky,before={rafs:new Set(),intervals:new Set(),visibility:new Set(),urls:new Set(),workers:[]};
   const live=leaked(h,before);
+  // A current preview now preserves shared detail on retirement. Revoke the
+  // real accepted scene so this probe reaches the still-fallible withdrawal.
+  h.snapshot.generation++;
   h.window.SalahMoonDetail={clear(){throw new Error('controlled detail clear failure');},state:{skyOwner:'refined-sky'}};
-  assert.throws(()=>sky.dispose(),/controlled detail clear failure/,'the primary cause is not swallowed');
+  assert.throws(()=>sky.dispose({previewHandoff:false}),/controlled detail clear failure/,'the primary cause is not swallowed');
   delete h.window.SalahMoonDetail;
   assert.equal(sky.state.status,'disposed');assert.equal(sky.state.lifecycle.disposed,true);
   assert.equal(h.of('real-sky-canvas').length,0);assert.equal(h.of('real-sky-status').length,0);
@@ -238,6 +247,36 @@ test('ES21-08 declared policy: a failed replacement fully cleans the candidate a
  }finally{h.close();}
 });
 
+async function failedInstallPreservesSharedDisplay({stage='foreground',mutateHost=null}={}){
+ const h=await harness({assets:false,mutateHost});
+ try{
+  await h.finishMasks();
+  const display=h.window.SalahSkyDisplay,record=display.record,pair=display.pairRecord,listener=display.listeners.get('preview');
+  const calls={upgrade:0,invalidate:0,dispose:0};
+  // Worker transport is a controlled boundary; the real coordinator owns this
+  // already-booted preview client, committed record and listener throughout.
+  const client={upgrade(){calls.upgrade++;},invalidate(){calls.invalidate++;},dispose(){calls.dispose++;},state:{mode:'controlled-worker'}};
+  h.window.SalahCreateDisplayClient=()=>client;assert.equal(display.ensureClient(),client);
+  const before=h.resources();h.arm(stage);
+  assert.throws(()=>h.startRefined(),/foreground capture unavailable|controlled interval failure|controlled registered failure/);
+  assert.equal(h.armed,null);assert.deepEqual(leaked(h,before),none);
+  assert.equal(h.window.SalahRealSky??null,null,'no refined owner was installed');assert.equal(h.window.SalahSkyDisplay,display);
+  assert.equal(display.client,client);assert.equal(display.record,record);assert.equal(display.pairRecord,pair);
+  assert.equal(display.listeners.get('preview'),listener);assert.equal(display.listeners.has('refined'),false);
+  assert.deepEqual(calls,{upgrade:0,invalidate:0,dispose:0},'a failed numerical producer cannot retire or restart the live preview display worker');
+  assert.equal(h.window.SalahSkyPreview.state.status,'ready');
+ }finally{h.close();h.window.SalahSkyDisplay?.dispose();}
+}
+for(const stage of ['foreground','interval','registered'])test('failed refined installation preserves the shared preview worker and state at '+stage,()=>failedInstallPreservesSharedDisplay({stage}));
+test('shared-worker ownership probe kills constructor-time display upgrade',async()=>{
+ const anchor='const display=getNativeDisplayedSky(window);';
+ const mutateHost=source=>{
+  assert.equal(source.split(anchor).length,2,'constructor acquisition anchor');
+  return source.replace(anchor,anchor+'if(physical)display.upgrade(pack);');
+ };
+ await assert.rejects(failedInstallPreservesSharedDisplay({mutateHost}),error=>error instanceof assert.AssertionError&&/failed numerical producer/.test(error.message));
+});
+
 // Retirement-initiated publication (routed finding; comments 6768062051/6788978150).
 for(const terminal of ['pagehide','dispose'])test(`asset ${terminal} retires the refined owner without issuing a preview mask`,async()=>{
  const h=await harness();
@@ -252,6 +291,7 @@ for(const terminal of ['pagehide','dispose'])test(`asset ${terminal} retires the
   assert.equal(h.window.SalahRealSkyAssets.state.status,terminal==='pagehide'?'suspended':'disposed');
   old.dispose();assert.equal(h.issued.length,issued,'repeated retirement stays inert');
   if(terminal==='pagehide'){
+   h.expirePreview();
    h.dispatch('pageshow',{persisted:true});await flush();await h.finishMasks();
    assert.equal(h.window.SalahRealSkyAssets.state.status,'ready');assert.notEqual(h.window.SalahRealSky,old);
    assert.equal(h.window.SalahSkyPreview.state.status,'ready');assert(h.issued.length>issued,'resumption retains its live preview handoff');
@@ -264,7 +304,10 @@ test('pagehide cancels a pending stale preview mask without replacement or late 
  try{
   h.changeMask();h.window.SalahSkyPreview.clear('controlled withdrawal');h.window.SalahSkyPreview.update();
   const pending=h.images.at(-1),issued=h.issued.length,draws=h.draws;
-  assert(pending.src);h.dispatch('pagehide');
+  // The native pagehide boundary now pauses the shared presentation before
+  // the independent asset owner retires its producer. Resume-celestial tests
+  // execute that native handler; this ownership fixture calls its public port.
+  assert(pending.src);h.snapshot.paused=true;h.window.SalahSkyPreview.pause();h.dispatch('pagehide');
   assert.equal(h.issued.length,issued,'canceling old work cannot start a replacement during pagehide');
   assert.equal(pending.src,'');await h.finishMasks();assert.equal(h.draws,draws,'late old decode cannot restore retired pixels');
   assert.equal(h.window.SalahSkyPreview.state.status,'pending');
@@ -274,7 +317,7 @@ test('pagehide cancels a pending stale preview mask without replacement or late 
 test('live invalidation still initiates its same-turn preview handoff regardless of diagnostic reason',async()=>{
  const h=await harness();
  try{
-  h.changeMask();const issued=h.issued.length,draws=h.draws;
+  h.changeMask();h.expirePreview();const issued=h.issued.length,draws=h.draws;
   h.window.SalahRealSky.invalidate('disposed');
   assert.equal(h.issued.length,issued+1,'a reason string does not make a live instance retired');
   await h.finishMasks();assert(h.draws>draws);assert.equal(h.window.SalahSkyPreview.state.status,'ready');
@@ -285,7 +328,7 @@ test('live invalidation still initiates its same-turn preview handoff regardless
 test('active asset retry preserves its immediate preview handoff and usable successor',async()=>{
  const h=await harness();
  try{
-  h.changeMask();const old=h.window.SalahRealSky,issued=h.issued.length;
+  h.changeMask();h.expirePreview();const old=h.window.SalahRealSky,issued=h.issued.length;
   const retried=h.window.SalahRealSkyAssets.retry();
   assert.equal(h.issued.length,issued+1,'active retry must hand off before asynchronous asset acquisition');
   await retried;await h.finishMasks();
@@ -297,7 +340,7 @@ test('active asset retry preserves its immediate preview handoff and usable succ
 test('default direct disposal retains the same-turn handoff before any successor exists',async()=>{
  const h=await harness();
  try{
-  h.changeMask();const old=h.window.SalahRealSky,issued=h.issued.length;
+  h.changeMask();h.expirePreview();const old=h.window.SalahRealSky,issued=h.issued.length;
   old.dispose();
   assert.equal(h.issued.length,issued+1,'no-argument disposal preserves the live handoff without help from a successor');
   assert.equal(old.state.status,'disposed');await h.finishMasks();assert.equal(h.window.SalahSkyPreview.state.status,'ready');
@@ -307,7 +350,7 @@ test('default direct disposal retains the same-turn handoff before any successor
 test('direct refined replacement preserves the default live handoff',async()=>{
  const h=await harness();
  try{
-  h.changeMask();const old=h.window.SalahRealSky,issued=h.issued.length;
+  h.changeMask();h.expirePreview();const old=h.window.SalahRealSky,issued=h.issued.length;
   h.startRefined();
   assert(h.issued.length>issued,'ordinary replacement retains the existing preview transition');
   await flush();await h.finishMasks();
@@ -315,6 +358,28 @@ test('direct refined replacement preserves the default live handoff',async()=>{
   assert.equal(h.window.SalahRealSky.state.lifecycle.disposed,false);assert.equal(h.window.SalahSkyPreview.state.status,'ready');
  }finally{h.close();}
 });
+
+for(const route of ['live invalidation','active retry','direct disposal','direct replacement','hidden invalidation'])
+ test(route+' preserves the already current preview and its exact decoded pair',async()=>{
+  const h=await harness();
+  try{
+   const preview=h.window.SalahSkyPreview,display=h.window.SalahSkyDisplay,record=display.record,pair=display.pairRecord;
+   const frame=preview.frame,issued=h.issued.length,draws=h.draws;
+   const mask=()=>h.styleSets.findLast(([key])=>key==='--native-sun-cloud-mask')?.[1];
+   const originalMask=mask();assert.ok(originalMask);assert.equal(frame.current(),true);
+   if(route==='live invalidation')h.window.SalahRealSky.invalidate('controlled current preview');
+   else if(route==='active retry')await h.window.SalahRealSkyAssets.retry();
+   else if(route==='direct disposal')h.window.SalahRealSky.dispose();
+   else if(route==='direct replacement')h.startRefined();
+   else{h.context.document.hidden=true;h.window.SalahRealSky.invalidate('controlled current hidden preview');}
+   assert.equal(preview.frame,frame);assert.equal(frame.current(),true);
+   assert.equal(display.record,record);assert.equal(display.pairRecord,pair);
+   assert.equal(mask(),originalMask,'producer retirement cannot detach the current preview framebuffer from its Sun mask');
+   assert.equal(h.issued.length,issued,'the current complete preview needs no replacement decode');
+   assert.equal(h.draws,draws,'the current complete preview needs no replacement upload');
+   assert.equal(preview.state.status,'ready');assert(h.classes.has('real-sky-preview-ready'));
+  }finally{h.close();}
+ });
 
 // 10.3 preview host construction (same narrow exception-safety class).
 for(const stage of ['preview-context','preview-foreground','raf','preview-update'])
@@ -350,7 +415,7 @@ test('a healthy preview construction is unchanged: one canvas, registered, ready
 // A moved anchor must fail here by name, not as a ReferenceError elsewhere.
 test('source-slice anchors used by sibling harnesses remain present and unique',()=>{
  const host=fs.readFileSync(new URL('native-host.mjs',SOURCE_DIR),'utf8'),preview=fs.readFileSync(new URL('native-preview-host.mjs',SOURCE_DIR),'utf8');
- for(const anchor of [' function clear(',' // Identity/age fences',' function compositionFailed(','\n function accept(',' function failure(','\n client=new ReferenceRenderClient'])assert.equal(host.split(anchor).length,2,anchor);
+ for(const anchor of [' function clear(',' // Identity/age fences',' function presentable(',' function compositionFailed(','\n function accept(',' function failure(','\n client=new ReferenceRenderClient'])assert.equal(host.split(anchor).length,2,anchor);
  const lines=host.split('\n');
  assert.equal(lines.filter(line=>line.startsWith(' window.SalahRealSky=')&&line.includes('dispose(')).length,1);
  assert.equal(lines.filter(line=>line.startsWith(' function animate(')).length,1);
@@ -405,7 +470,7 @@ test('ES21-02 reverse order on disposal: render client before its blob URL, canv
 test('handoff is not suppressed for a live instance while the document is hidden or after a resumed loader',async()=>{
  const h=await harness();
  try{
-  h.context.document.hidden=true;h.changeMask();let issued=h.issued.length;
+  h.context.document.hidden=true;h.changeMask();h.expirePreview();let issued=h.issued.length;
   h.window.SalahRealSky.invalidate('live withdrawal while hidden');
   assert.equal(h.issued.length,issued+1,'document visibility is not retirement intent');
   h.context.document.hidden=false;await h.finishMasks();
@@ -413,7 +478,7 @@ test('handoff is not suppressed for a live instance while the document is hidden
   assert.equal(h.window.SalahRealSkyAssets.state.status,'ready');
   // Disposal through the asset reset itself: the resumed loader is not suspended,
   // so its own intent must keep the live handoff.
-  h.changeMask();issued=h.issued.length;const retried=h.window.SalahRealSkyAssets.retry();
+  h.changeMask();h.expirePreview();issued=h.issued.length;const retried=h.window.SalahRealSkyAssets.retry();
   assert.equal(h.issued.length,issued+1,'a resumed (not suspended) loader keeps the live handoff');await retried;await h.finishMasks();
  }finally{h.close();}
 });

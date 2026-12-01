@@ -1,4 +1,4 @@
-import {nativeIdentity,nativeJob,nativeResultCurrent} from './native-contract.mjs';
+import {nativeIdentity,nativeJob,nativeResultCurrent,nativeWeatherOnlyMove} from './native-contract.mjs';
 import {LatestRenderQueue} from './core/src/latest-render-queue.mjs';
 
 // R0034 churn record: names of the nativeIdentity elements, used only to say which
@@ -58,13 +58,15 @@ export class NativeSkyLifecycle {
   if(this.churn.drops>=NATIVE_CHURN_DROPS&&this.availability.reason!=='rate-throughput')
    this.setAvailability({status:'unavailable',reason:'target-churn',drops:this.churn.drops,last:kind,inputs:[...this.churn.inputs]});
  }
- invalidate(reason='native invalidation',{sameScene=false}={}) {
+ invalidate(reason='native invalidation',{sameScene=false,weatherOnly=false}={}) {
   if(this.disposed)return;
   this.epoch++;this.displayed=null;this.counts.invalidations++;
   // A further identity move under the same scene keeps an active churn report
   // instead of flipping it back to "pending"; every other reason replaces it.
   if(!(sameScene&&reason==='new accepted native scene'&&this.availability.reason==='target-churn'))this.setAvailability({status:'pending',reason});
-  this.hooks.onInvalidate(reason);
+  // R002F-A2: weatherOnly tells the presenter that ONLY the weather element moved (no pause, clock jump or
+  // other input), so it may keep the displayed frame under its display-only lease. The epoch still advances.
+  this.hooks.onInvalidate(reason,{weatherOnly});
  }
  observe(state=this.capture()) {
   if(this.disposed)return null;
@@ -78,8 +80,8 @@ export class NativeSkyLifecycle {
   // Native explicit preview anchors are already part of sceneIdentity. This also
   // catches host wall-clock corrections without inventing a private wall clock.
   const jump=prior&&Math.abs((state.utcMs-prior.utcMs)-(now-prior.now)*prior.rate)>1000;
-  let reason=null;
-  if(key!==this.identity)reason='new accepted native scene';
+  let reason=null,weatherOnly=false;
+  if(key!==this.identity){reason='new accepted native scene';weatherOnly=!!prior&&!prior.paused&&!state.paused&&!jump&&nativeWeatherOnlyMove(this.identity,key);}
   else if(prior&&!!state.paused!==prior.paused)reason=state.paused?'native hidden/paused':'native visible/resumed';
   else if(jump)reason='native clock discontinuity';
   else if(this.displayed&&!nativeResultCurrent(this.displayed,state)){
@@ -91,7 +93,7 @@ export class NativeSkyLifecycle {
   // Churn clears on a sceneIdentity change or a pause (acceptance/dispose elsewhere).
   if(!sameScene||state.paused)this.churn={sceneIdentity:null,drops:0,inputs:[]};
   this.identity=key;this.sceneIdentity=state.sceneIdentity;this.observed={now,utcMs:state.utcMs,rate,paused:!!state.paused};
-  if(reason)this.invalidate(reason,{sameScene});
+  if(reason)this.invalidate(reason,{sameScene,weatherOnly});
   return state;
  }
  current(job,state) {

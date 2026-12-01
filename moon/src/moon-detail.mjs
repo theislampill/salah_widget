@@ -41,12 +41,12 @@ function joinLunarPixel({gas,direct,premult,coverage:a,opacity,cloud,exposure}){
  }return out;
 }
 function startMoonDetail(){
- let table=null,calendarTable=null,surface=null,last=null,prepared=null,projected=null,disposed=false;
+ let table=null,calendarTable=null,surface=null,last=null,prepared=null,projected=null,selectedCloud=null,disposed=false;
  const cv=document.createElement('canvas'),cloudCv=document.createElement('canvas');cv.className='moon-detail-canvas';cv.setAttribute('aria-hidden','true');
  Object.assign(cv.style,{position:'absolute',pointerEvents:'none',zIndex:'0',visibility:'hidden'});
  const context=cv.getContext('2d'),cx=cloudCv.getContext('2d',{willReadFrequently:true});
  const stat={renders:0,skips:0,totalMs:0,maxMs:0,dpr:0,pixels:0,mode:'local-device-resolution; inherited physics grid unchanged'};
- const clear=()=>{cv.style.visibility='hidden';last=null;prepared=null;projected=null;};
+ const clear=()=>{cv.style.visibility='hidden';last=null;prepared=null;projected=null;selectedCloud=null;};
  function geometry(){
   const card=document.querySelector('.c'),photo=document.querySelector('.mphoto'),group=document.querySelector('.moon'),features=document.querySelector('.mfeatures'),disc=document.querySelector('.moon-mask-disc'),t=photo?.getScreenCTM(),cardRect=card?.getBoundingClientRect(),rect=document.querySelector(card?.classList.contains('real-sky-composed')?'.real-sky-canvas':'.real-sky-preview')?.getBoundingClientRect();
   if(!surface||!table||!t||!rect||!(rect.width>0&&rect.height>0)||!cardRect||!card.classList.contains('moon-ready')||!disc?.classList.contains('mask-on')||+getComputedStyle(disc).opacity===0||t.a<=0||t.d<=0||Math.abs(t.b)>1e-8||Math.abs(t.c)>1e-8)return null;
@@ -64,7 +64,7 @@ function startMoonDetail(){
   return {card,photo,rect,x,y,w,h,dpr,opacity,left,top,width,height,up,originX,originY,scaleX,scaleY};
  }
  function available(){try{return !disposed&&!!context&&!!cx&&!!geometry();}catch{return false;}}
- function compose(frame,encode){
+ function compose(frame,encode,cloudDisplay=null){
   if(disposed||!frame||!window.SalahMoonRuntime?.surface()||!context||!cx){clear();return;}
   // The preview stages this opaque lunar join before publishing its ready
   // class. Its current frame is the authority here; requiring that later
@@ -82,6 +82,28 @@ function startMoonDetail(){
   const {width:W,height:H,dpr}=g;
   if(cloudCv.width!==W||cloudCv.height!==H){cloudCv.width=W;cloudCv.height=H;}
   cx.resetTransform();cx.clearRect(0,0,W,H);cx.globalCompositeOperation='source-over';cx.globalAlpha=1;
+  if(cloudDisplay!==null){
+   // A held/decoded cloud pair belongs to the actual sky publication. Its
+   // logical-sky pixels already include native blur and the vertical mask;
+   // sampling the live hidden producer here would put a different deck over
+   // the Moon. Keep one borrowed immutable plane, mapped through the current
+   // sky rectangle to the current device-resolution lunar footprint.
+   const {rgba,width,height,rows}=cloudDisplay;
+   if(!Number.isInteger(width)||width<1||!Number.isInteger(height)||height<1||!Number.isInteger(rows)||rows<1||rows>height)throw new RangeError('Moon cloud display shape');
+   validateNativeRGBA(rgba,width*rows);
+   if(!selectedCloud){
+    const canvas=document.createElement('canvas'),context=canvas.getContext('2d');
+    if(!context)throw new Error('Moon cloud display capture unavailable');
+    selectedCloud={canvas,context,rgba:null,width:0,rows:0};
+   }
+   if(selectedCloud.rgba!==rgba||selectedCloud.width!==width||selectedCloud.rows!==rows){
+    const {canvas,context}=selectedCloud;
+    if(canvas.width!==width)canvas.width=width;if(canvas.height!==rows)canvas.height=rows;
+    context.putImageData(new ImageData(rgba,width,rows),0,0);
+    selectedCloud.rgba=rgba;selectedCloud.width=width;selectedCloud.rows=rows;
+   }
+   cx.filter='none';cx.drawImage(selectedCloud.canvas,g.rect.left*dpr-g.left,g.rect.top*dpr-g.top,g.rect.width*dpr,g.rect.height*dpr*rows/height);
+  }else{
   const cloud=document.querySelector('.cloudcanvas');
   if(cloud){
    const f=getComputedStyle(cloud).filter,b=/^blur\(([\d.]+)px\)$/.exec(f);if(f!=='none'&&!b)throw new Error('Unsupported lunar cloud filter');
@@ -89,6 +111,7 @@ function startMoonDetail(){
    cx.filter=b?`blur(${+b[1]*dpr*g.scaleX}px)`:'none';cx.drawImage(cloud,cr.left*dpr-g.left,cr.top*dpr-g.top,cr.width*dpr,cr.height*dpr);cx.filter='none';
    const grad=cx.createLinearGradient(0,cr.top*dpr-g.top,0,cr.bottom*dpr-g.top);for(const [at,c] of [[0,'rgba(0,0,0,0)'],[.03,'#000'],[.24,'#000'],[.34,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,0)']])grad.addColorStop(at,c);
    cx.globalCompositeOperation='destination-in';cx.fillStyle=grad;cx.fillRect(0,0,W,H);cx.globalCompositeOperation='source-over';
+  }
   }
   const cloudRGBA=validateNativeRGBA(cx.getImageData(0,0,W,H).data,W*H);
   const key=JSON.stringify([surface.identity,W,H,g.left,g.top,g.x,g.y,g.w,g.h,g.rect.left,g.rect.top,g.rect.width,g.rect.height,g.opacity,dpr,r.effectiveExposure,g.up]);

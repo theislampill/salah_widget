@@ -34,6 +34,31 @@ export function nativeJob(s,physical=false){
 }
 // A numerical frame older than 30 accepted-UTC seconds is unavailable, not a current sky.
 export function nativeResultCurrent(job,current){try{return job.native.identity===nativeIdentity(current)&&Number.isFinite(job.observer.utcMs)&&Math.abs(current.utcMs-job.observer.utcMs)<=30000;}catch{return false;}}
+// R002F-A2 visual-only helpers; ownership and bounds belong to NativeDisplayedSky.
+// Numerical currentness above remains unchanged (R002F section 11).
+export function nativeSkyEase(p){const x=Math.max(0,Math.min(1,Number.isFinite(p)?p:1));return x*x*(3-2*x);}
+export function nativeDisplayWeatherSame(a,b){
+ return !!a&&!!b&&a.observer.heightM===b.observer.heightM&&a.observer.temperatureC===b.observer.temperatureC&&
+  a.options.atmosphere.aerosolTau550===b.options.atmosphere.aerosolTau550;
+}
+export function nativeEaseAtmosphere(from,to,w){
+ if(!from||w>=1)return to;
+ if(w<=0)return from;
+ return {...to,aerosolTau550:from.aerosolTau550+(to.aerosolTau550-from.aerosolTau550)*w,
+  elevationM:from.elevationM+(to.elevationM-from.elevationM)*w};
+}
+export function nativeSkyEaseAllowed(s){return !s.reducedMotion&&!s.advancing&&Math.abs(s.timeScale??1)<=1;}
+export function nativeWeatherOnlyMove(a,b){
+ try{const x=JSON.parse(a),y=JSON.parse(b);if(!Array.isArray(x)||!Array.isArray(y)||x.length!==y.length||x.length<7)return false;
+  if(JSON.stringify(x[6])===JSON.stringify(y[6]))return false;
+  // The host exposes its bound elevation only with selected weather. Allow
+  // that dependency to move for presentation, with the target still exact.
+  const [absent,admitted]=x[6]===null?[x,y]:[y,x],owner=admitted[14];
+  const selectionEdge=absent[6]===null&&admitted[6]!==null&&absent[4]===0&&absent[14]===null&&
+   owner&&owner.heightM===admitted[4]&&owner.generation===admitted[1]&&owner.lat===admitted[2]&&owner.lon===admitted[3];
+  return x.every((v,i)=>i===6||(selectionEdge&&[4,13,14].includes(i))||JSON.stringify(v)===JSON.stringify(y[i]));
+ }catch{return false;}
+}
 /** Native calendar mask removes only direct astronomical light, never atmospheric sky. */
 export function nativeCalendarComposite(raster,mask=null){
  const out=new Float64Array(raster.linear.length),sky=raster.skyBackgroundLinear??raster.backgroundLinear,diffuse=raster.diffusePhysicalLinear;

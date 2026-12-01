@@ -51,6 +51,7 @@ async function fixture({source,hash='',reduced=false,cold=false,fetch:transport}
  h.run('render();paintClouds(simNow()/1000);tieRainToClouds()');
  function read(){return {...copy(h.run(`({model:!!model(),selected:!!selectedWeather(),eligibility:weatherEligibility(weather),
   scene:skySceneIdentity(),cov:[cloudState.covLow,cloudState.covMid,cloudState.covHigh],targets:[cloudState.tgtLow,cloudState.tgtMid,cloudState.tgtHigh],ready:_cloudReady,
+  presentation:typeof _cloudPresentation==='undefined'?null:_cloudPresentation,now:_RAFNOW(),easeAllowed:typeof cloudEaseAllowed==='function'&&cloudEaseAllowed(),
   density:_colDens?Math.max(..._colDens):0,population:_cloudMotion.population,phase:_cloudMotion.phase,life:_cloudMotion.life,wander:_cloudMotion.wander,
   raw:weather,lastWxAt,publication:typeof cloudPublicationReceipt==='function'?cloudPublicationReceipt():null,
   header:_lastWeatherHeader,qa:qaState(),fx:document.querySelector('.c').dataset.fx,precip:document.querySelector('.c').dataset.precip,
@@ -72,5 +73,24 @@ function loopDriver(h){
  return {frames,frame(){assert.equal(frames.size,1);assert.equal(h.advanceFrame(),true);assert.equal(frames.size,1);},
   visibility(state){h.ctx.document.visibilityState=state;h.ctx.document.dispatchEvent({type:'visibilitychange'});}};
 }
-function withdrawn(state){assert.deepEqual(state.cov,[0,0,0]);assert.deepEqual(state.targets,[0,0,0]);assert.equal(state.ready,false);assert.equal(state.density,0);assert.equal(state.raster.currentFills,0);}
-module.exports={fixture,loopDriver,withdrawn,copy,sourcePath,sourceValid,initialWall,sha,extractAuthored};
+// The authority disappears immediately in every mode. Full-motion pixels may
+// remain only as the real owner's active, bounded withdrawal from a completed
+// paint. This is deliberately stricter than merely accepting a toNone flag.
+function cloudWithdrawal(state){
+ assert.deepEqual(state.targets,[0,0,0]);assert.equal(state.ready,false);
+ const P=state.presentation,T=P?.transition;
+ if(T?.toNone){
+  assert.equal(state.easeAllowed,true,'withdrawal pixels require full motion');
+  assert.equal(P.available,false);assert.equal(P.key,null);assert.deepEqual(P.target.slice(0,3),[0,0,0]);
+  assert.match(state.publication.state,/^withdrawn-/,'presentation cannot keep an eligible cloud receipt');
+  assert(Number.isFinite(T.start)&&Number.isFinite(state.now),'finite withdrawal clock');
+  const clock=P.hiddenAt===null?state.now:P.pausePaintAt;
+  assert(clock>=T.start-5000&&clock<T.start+3000,'withdrawal remains inside the five-second hold and three-second ease');
+  assert.deepEqual(P.displayed.slice(0,3),state.cov,'coverage is the last committed paint');
+  for(let i=0;i<3;i++)assert(Number.isFinite(state.cov[i])&&state.cov[i]>=0&&state.cov[i]<=T.from[i]+1e-12,'withdrawal cannot grow coverage');
+  return true;
+ }
+ assert.deepEqual(state.cov,[0,0,0]);assert.equal(state.density,0);return false;
+}
+function withdrawn(state){if(!cloudWithdrawal(state))assert.equal(state.raster.currentFills,0);}
+module.exports={fixture,loopDriver,withdrawn,cloudWithdrawal,copy,sourcePath,sourceValid,initialWall,sha,extractAuthored};

@@ -1,5 +1,11 @@
 # HANDOFF — salah_widget
 
+## R002F-A2 displayed-state draft (issue 96)
+
+Read [R002F §11](docs/state-contracts/R002F.md#11-r002f-a2-committed-displayed-state), the linked design and the exact evidence/assertion inventory before changing this candidate. The implementation retains two numerical sky producers and gives gas/exposure and cloud scalars explicit owners of actual displayed values. Every composed cloud/mask publication acknowledges its immutable native scalar receipt. Pending jobs cannot replace that origin or consume unseen progress. Full-catalogue transition sampling runs in the new display worker; component age and fixed-memory bounds remain explicit.
+
+The preferred weather-facts prerequisite is `1ca9cc10358a4545bb4f4be401ff5ec913d98544`, incorporating the no-profile fallback follow-up. No inherited factual assertion is relaxed. Generated outputs come only from `python tools/build_native.py`. The draft and offline evidence do not grant visual acceptance or merge authority. The owner will inspect current-head clips; browser compositor, restore routes and physical/experiential judgments remain open.
+
 Context for a fresh agent picking up this repo. The durable design/process docs already exist — read those first
 and don't expect this file to repeat them.
 

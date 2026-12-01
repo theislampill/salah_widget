@@ -241,7 +241,45 @@ for(const stage of ['review-last-capture','frame-final'])test('expiry during las
   const publish=()=>stage==='frame-final'?frame(h):h.run('publishWeatherFacts("review-last-capture")');publish();lastCapture=captures;assert.ok(lastCapture>=1);captures=0;advance(h,ttl);publish();assert.ok(captures>=lastCapture);assertUnavailable(h);const last=h.run('_weatherFactsPublication');assert.equal(last.stage,stage);assert.equal(last.complete,true);assert.equal(last.sample.realUtcMs,h.clock.wall);
 });
 test('direct expiry withdrawal publishes facts even if the optional cloud clear throws',()=>{
-  const h=fixture();establish(h,rain);advance(h,100);frame(h);assertCurrent(h,'24°','Rain','on');h.run('_cloudCtx.clearRect=()=>{throw Error("fixture cloud raster clear failed");}');advance(h,ttl);assert.throws(()=>h.run('reconcileCloudPublication()'),/fixture cloud raster clear failed/);assertUnavailable(h);assert.equal(h.run('_weatherFactsPublication.complete'),true);
+  // Reduced motion retains the immediate-clear obligation. Full motion holds
+  // the optical deck at expiry; its separate case below checks the same facts.
+  const h=fixture();h.ctx.matchMedia=()=>({matches:true});assert.equal(h.run('isMotionReduced()'),true);
+  establish(h,rain);advance(h,100);frame(h);assertCurrent(h,'24°','Rain','on');h.run('_cloudCtx.clearRect=()=>{throw Error("fixture cloud raster clear failed");}');advance(h,ttl);assert.throws(()=>h.run('reconcileCloudPublication()'),/fixture cloud raster clear failed/);assertUnavailable(h);assert.equal(h.run('_weatherFactsPublication.complete'),true);
+});
+test('full-motion expiry withdraws facts throughout the optical hold and a later actual cloud clear failure',()=>{
+  const h=fixture();assert.equal(h.run('isMotionReduced()'),false);
+  establish(h,rain);advance(h,100);frame(h);assertCurrent(h,'24°','Rain','on');
+  const scalars=()=>Array.from(h.run('cloudScalars()')),before=scalars();
+  assert.ok(before[0]+before[1]+before[2]>.05,'a completed cloud deck precedes expiry');
+  const ctx=h.run('_cloudCtx'),clearRect=ctx.clearRect;let clears=0,failClear=false;
+  ctx.clearRect=function(...args){clears++;if(failClear)throw Error('fixture later cloud raster clear failed');return clearRect.apply(this,args);};
+  const factsWithdrawn=()=>{
+    // Read the actual last receipt; no verification publisher repairs it.
+    assertUnavailable(h);assert.equal(h.run('selectedWeather()'),null);
+    assert.equal(h.run('_cloudReady'),false);assert.equal(h.run('cloudPublicationReceipt().state'),'withdrawn-unavailable');
+    assert.equal(h.select('.c').dataset.lightning,'off');
+    const publication=h.run('_weatherFactsPublication');
+    assert.equal(publication.complete,true);assert.deepEqual(Array.from(publication.pending),[]);
+    assert.equal(publication.sample.realUtcMs,h.clock.wall);
+  };
+  advance(h,ttl);const expiredAt=h.clock.now;h.run('reconcileCloudPublication()');
+  factsWithdrawn();assert.equal(clears,0,'full-motion expiry establishes the hold without an immediate raster clear');
+  assert.equal(h.run('_cloudPresentation.transition?.toNone'),true);
+  assert.equal(h.run('_cloudPresentation.transition.start'),expiredAt+5000);
+  assert.deepEqual(scalars(),before);
+  for(const delta of [0,1000,1500,2499]){
+    advance(h,delta);h.run('paintClouds(simNow()/1000)');factsWithdrawn();
+    assert.deepEqual(scalars(),before,'every actual held paint retains the completed scalars');
+  }
+  advance(h,1501);h.run('paintClouds(simNow()/1000)');factsWithdrawn();
+  const halfway=scalars();
+  for(let i=0;i<3;i++)assert.equal(halfway[i],before[i]/2,'actual halfway withdrawal coverage');
+  advance(h,1501);failClear=true;const priorClears=clears;
+  assert.throws(()=>h.run('paintClouds(simNow()/1000)'),/fixture later cloud raster clear failed/);
+  assert.equal(clears,priorClears+1,'the real painter reached the failing clear after the hold and ease deadline');
+  factsWithdrawn();assert.equal(h.run('cloudVisual()'),null,'a failed optional raster has no completed producer sample');
+  ctx.clearRect=clearRect;h.run('paintClouds(simNow()/1000)');factsWithdrawn();
+  assert.deepEqual(scalars().slice(0,3),[0,0,0]);assert.equal(h.run('_cloudPresentation.transition'),null);
 });
 function enterMovingForecast(h,{hourly={},offset=300000,rate=12}={}){
   h.ctx.__hourly={time:['2026-09-08T12:00','2026-09-08T13:00'],weather_code:[3,3],temperature_2m:[16,20],cloud_cover:[60,90],wind_speed_10m:[4,21],wind_direction_10m:[90,150],...hourly};h.ctx.__previewClock={utcMs:start+offset,rate};

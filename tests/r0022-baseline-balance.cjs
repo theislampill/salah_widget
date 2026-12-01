@@ -102,15 +102,38 @@ function materialPart(source){
 // Delta: the phase/position code moves into nativeLunarSnapshot() for the Moon head owner, and
 // the no-coordinates fallback now calls moonPhase(date) instead of moonNow().
 const acceptedStartupCommit='f71fef6ccf7e4efcb57b5a26688d2360461a3253',acceptedMaterialSha256='ff065aad9ebce2d31c34c9983c860d4e8137951bcf700e8cda253cc58bfc90ea';
+// R002F-A2: only the declared same-task geometry/surface scheduling split
+// changes this section. Keep the historical pin and compare every other byte
+// with its adopted owner; the current complete section also has an exact pin.
+const currentMaterialSha256='6eaa9be0e5f385f09590f4064849e18a3ad8182eccfea3b0c9aed1463e3ab51d';
+const resumeMaterialSeams=[
+  [
+    "function renderMoon(){ paintNativeMoon(true); }\nfunction paintNativeMoon(prepareSurface){\n",
+    "function renderMoon(){\n"
+  ],
+  [
+    "  if(prepareSurface){\n    renderMoonPBR(frac, waxing);                                   // light the real LRO albedo + LOLA normals → .mphoto canvas\n    if(_pbrFailed&&!window.SalahMoonRuntime?.surface()) renderMoonCalendarFallback(frac,waxing);\n  }\n",
+    "  renderMoonPBR(frac, waxing);                                     // light the real LRO albedo + LOLA normals → .mphoto canvas\n  if(_pbrFailed&&!window.SalahMoonRuntime?.surface()) renderMoonCalendarFallback(frac,waxing);\n"
+  ]
+];
+function materialWithoutResumeScheduling(part){
+  for(const [current,adopted] of resumeMaterialSeams){
+    assert.equal(part.split(current).length,2,'one exact declared resume scheduling seam');
+    part=part.replace(current,adopted);
+  }
+  return part;
+}
 test('current native phase/body/Earthshine/material equations match accepted CP9/V5 owner',()=>{
   const acceptedStartup=option('accepted-startup')?fs.readFileSync(option('accepted-startup'),'utf8'):gitSource(acceptedStartupCommit,'index.html');
-  assert.equal(sha(Buffer.from(materialPart(candidate))),acceptedMaterialSha256,'accepted current material section');
-  assert.equal(materialPart(candidate),materialPart(acceptedStartup));
+  const current=materialPart(candidate),adopted=materialPart(acceptedStartup);
+  assert.equal(sha(Buffer.from(adopted)),acceptedMaterialSha256,'unchanged adopted material section pin');
+  assert.equal(sha(Buffer.from(current)),currentMaterialSha256,'exact reviewed current material section');
+  assert.equal(materialWithoutResumeScheduling(current),adopted,'all material and geometry equations outside the two scheduling seams remain exact');
 });
 test('current material guard rejects altered Earthshine without relying on old PBR wrapper bytes',()=>{
   const part=materialPart(candidate),anchor='const esFloor=0.09';
   assert.equal(part.split(anchor).length,2,'one accepted native legacy material Earthshine floor');
-  const mutated=part.replace(anchor,'const esFloor=0');assert.notEqual(sha(Buffer.from(mutated)),acceptedMaterialSha256,'Earthshine counterfactual cannot earn material preservation');
+  const mutated=part.replace(anchor,'const esFloor=0');assert.notEqual(sha(Buffer.from(mutated)),currentMaterialSha256,'Earthshine counterfactual cannot earn material preservation');
 });
 // The owner-approved single-entry projection cache changes this compositor's
 // source identity. Actual old/new material, atmosphere and cloud composition
@@ -122,7 +145,11 @@ test('current material guard rejects altered Earthshine without relying on old P
 // whose two blobs are identical, and lists the public moon/moon-host.js fee33628... that embeds
 // them; CLOSE-R0021 6326407465 binds f71fef6c (tree 79aedcac), same blobs. R0021.md names
 // moon-detail c5f336a5. Delta at f71fef6c: 5 and 8 lines (initial-receiver/head compose support).
-const protectedCurrentMaterial={"moon/src/surface_v5.mjs":"f0d0b4ab0b5478979371c8c9839d53dfb688596dd08773769d7d9c254c02b65f","moon/src/moon-calendar.mjs":"b508ea0a0bbc2a68039ba71bb4be75299cfa57bcb74992be1b1b0a0eddfad953","moon/src/moon-detail.mjs":"c5f336a5f42e3774866d66215e2944b2cde7afad05db801868980121fa70a8b8","moon/src/moon-precision.mjs":"57bd2781b12dddf68857a96fb3046089b4f730611da82e9c974d66bef9f253d2","moon/src/moon_kernel.c":"919bf0b0a17ceb1ce3d3d7e0b5d9958bba3835b96e8558d6b518e7db1137f57f","moon/moon_kernel.wasm":"4fcf7888b55486947189c4a701c75ab25465714036c42fc60980e98ac0bdcbb7","moon/asset-manifest.json":"3d4cb527489acda67082bbc97d984abbb28a11a40f0aec8b4030223fb15e9afa"};
+// R002F-A2 exact selected-cloud presentation repair: c5f336a5 -> bb7cc615.
+// Helpers outside startMoonDetail and its null-input raw-cloud branch retain
+// original bytes; projection-cache and selected-cloud tests bind actual output.
+// This is a reviewed presentation-source rebind, not a material-equation rebind.
+const protectedCurrentMaterial={"moon/src/surface_v5.mjs":"f0d0b4ab0b5478979371c8c9839d53dfb688596dd08773769d7d9c254c02b65f","moon/src/moon-calendar.mjs":"b508ea0a0bbc2a68039ba71bb4be75299cfa57bcb74992be1b1b0a0eddfad953","moon/src/moon-detail.mjs":"bb7cc615c484cc1a503badc9ac9e47db35819759d9177c9c12f269d81dc28b4b","moon/src/moon-precision.mjs":"57bd2781b12dddf68857a96fb3046089b4f730611da82e9c974d66bef9f253d2","moon/src/moon_kernel.c":"919bf0b0a17ceb1ce3d3d7e0b5d9958bba3835b96e8558d6b518e7db1137f57f","moon/moon_kernel.wasm":"4fcf7888b55486947189c4a701c75ab25465714036c42fc60980e98ac0bdcbb7","moon/asset-manifest.json":"3d4cb527489acda67082bbc97d984abbb28a11a40f0aec8b4030223fb15e9afa"};
 test('frozen pre-cache compositor remains the exact adopted reference',()=>assert.equal(sha(fs.readFileSync(path.join(candidateRoot,'tests/fixtures/moon-detail-pre-cache.mjs'))),'3cfa1498918706adf21a5f8462f27f9919bed9402f179b03ae3e932500c5cba0'));
 for(const [file,expected] of Object.entries(protectedCurrentMaterial))test(file+' matches adopted V5 material/profile/opaque source',()=>assert.equal(sha(fs.readFileSync(path.join(candidateRoot,file))),expected,file));
 const moonHost=fs.readFileSync(path.join(candidateRoot,'moon/moon-host.js'),'utf8');
@@ -175,7 +202,22 @@ test('actual V5 material retains Earthshine and rejects a zero-Earth counterfact
   assert.deepEqual(healthy(dark,dark,profile),dark,'zero light control');assert.throws(()=>healthy(dark,[-.001,0,0],profile),/finite nonnegative/);
 });
 const decks=s=>{const start=s.indexOf('const decks=[',s.indexOf('function paintClouds('));assert.ok(start>0);return s.slice(start,s.indexOf('];',start)+2);};
-test('cloud deck sizes/bands/opacity/slots remain identical',()=>assert.equal(decks(candidate),decks(baseline)));
+// R002F-A2 reads the one painter sample before committing its completed raster.
+// Translate only the six pinned scalar aliases; every art constant, tint index,
+// order, comment and other byte remains under the original exact equality.
+const sampledDeckBindings=[
+  ['S.covLow','v[0]'],['S.covMid','v[1]'],['S.covHigh','v[2]'],
+  ['S.tLow','v.slice(3,6)'],['S.tMid','v.slice(6,9)'],['S.tHi','v.slice(9,12)']
+];
+test('cloud deck sizes/bands/opacity/slots remain identical',()=>{
+  const actual=decks(candidate);let expected=decks(baseline);
+  for(const [previous,current] of sampledDeckBindings){
+    assert.equal(expected.split(previous).length,2,'one pinned cloud deck scalar binding: '+previous);
+    assert.equal(actual.split(current).length,2,'one current cloud deck scalar binding: '+current);
+    expected=expected.replace(previous,current);
+  }
+  assert.equal(actual,expected);
+});
 // H7/H8 deliberately replaces the prayer-arc solar vector and whole-deck warm
 // tint with physical camera-direction lighting. Keep the OLD equality guard
 // for every other line (volume, opacity, lining gains and lunar illumination).

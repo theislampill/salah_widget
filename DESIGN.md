@@ -1,5 +1,11 @@
 # salah_widget — DESIGN
 
+## Candidate: one committed weather display state
+
+The R002F-A2 draft retains the preview/refined numerical producers and their scientific admission while sharing the actual displayed gas/exposure endpoint, stellar watermark and bounded decoded cloud/mask pair. The native deck has one displayed scalar record acknowledged by the final composed publisher, not its hidden producer canvas. Ready weather changes ease from those committed values, including during interruption and hand-over. The full catalogue is sampled in a dedicated display worker. Sun/Moon geometry and sampled stars remain current independently of held gas/cloud imagery; prayer, weather text and precipitation keep their factual publisher.
+
+[R002F §11](docs/state-contracts/R002F.md#11-r002f-a2-committed-displayed-state) states the age/decode/memory bounds, reduced-motion policy and qualification boundary. Its linked evidence report inventories every changed existing assertion and separates main raster parity from the weather-facts prerequisite's intentional DOM additions. This is a candidate pending owner clips and independent assessment, not a new accepted visual standard.
+
 A static Islamic prayer-times widget embedded as an iframe (e.g. in TablissNG).
 The CP9/V5 renderer and subsequent native repairs retain frozen V1. Native authoring
 lives in `src/native/`; `python tools/build_native.py` generates the root entries,

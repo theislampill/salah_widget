@@ -1,0 +1,64 @@
+# R002F-A2: one committed display state
+
+Status: implementation candidate; owner clips and independent assessment remain required. Refs #96.
+
+## Commission and base
+
+The 2026-12-01 owner commission adopts the rejection of 0b0f8f73 and requires a structural repair of displayed-state ownership. The preferred claude/r002f-a2-weather-facts-20261201 ref was absent from both GitHub branch search and the exact git ref advertisement at intake. The implementation branch therefore starts at the specified fallback, 2c2c611eeabada611fff8c6224bbec6633d97238 (PR 175). The preferred branch subsequently appeared at 1ca9cc10358a4545bb4f4be401ff5ec913d98544, the specified small no-profile fallback follow-up on that exact parent. It was incorporated before final qualification. The draft is based on that preferred head. The weather-facts implementation and its follow-up are prerequisites, not part of this easing delta.
+
+> The result must keep a continuous sky while the successor is being prepared and then ease into it. Holding the previous image must not freeze or restore stale Moon and star state. Prayer information, the header, accessible descriptions and precipitation must follow their current validity rules throughout.
+
+The unmerged whole-scene refactor is unavailable and is not imported. Existing preview/refined producers and scientific admission remain. A small shared presentation owner is sufficient because the shared facts needed here are committed display values, not the full weather/prayer/scene model.
+
+## Ownership
+
+real-sky/native-displayed-state.mjs owns one gas/exposure record, its flat origin and target, component ages, stellar publication watermark, and the cloud/mask resource actually committed. Both hosts consult it before composing and commit to it only after their existing publication guards and fallible preparation succeed. A presenter change is not a new source of outgoing pixels.
+
+The native cloud presenter owns one fixed-size scalar record: layer coverage and RGB tints, wind and speed. Weather callbacks update a target. The painter produces a candidate and an immutable fourteen-value receipt, carried with its captured cloud bytes and decoded mask. Once composed presentation is active, only a successful final canvas/mask publication acknowledges that receipt as displayed. A hidden producer paint cannot replace the outgoing record. A held pair acknowledges its own original values; it cannot start or complete a newer intention. One candidate progress slot waits for acknowledgment, so resource preparation cannot consume an ease invisibly. The existing population, seed and one motion integrator remain independent and live.
+
+Cloud presentation has a separate compatibility identity: runtime generation, accepted sky scene, authority mode and the existing motion/seed identity. This is not a new population key. Retarget, withdrawal, reconciliation and final visual admission use the same identity. An incompatible generation, coordinate/scene, authority-mode or motion identity discards the old visual origin and pending sample before any weather-only withdrawal grace can apply, including when a hold is already active. It does not reseed or alter the existing motion identity.
+
+In composed mode, the integrator's wind input comes only from the current compatible displayed record. An absent or incompatible displayed record supplies zero wind; the standalone native painter retains its existing scalar input. A successful acknowledgment that changes wind times speed first closes the preceding interval with the old displayed velocity at the actual acknowledgment time, using the existing `advanceCloudMotion` operator, then installs the new displayed scalars. An acknowledgment with unchanged velocity does not add an integration call. Hidden candidates therefore cannot steer the deck or make a newly published velocity act retroactively, while steady arithmetic/cadence and the existing population, phase, life and wander operators remain intact.
+
+Weather-facts publication, prayer, native Sun/Moon geometry, runtime Moon admission and cloud authority receipts retain their existing owners. The display record cannot supply authority to them.
+
+## Invariants
+
+1. A new target starts from the last committed value, including interrupted transitions and cross-presenter returns. A callback does not extrapolate an unpainted origin.
+2. Gas origin age is conservative: a flattened intermediate retains the oldest contributing UTC; reaching the exact target removes that origin. No frame/source ancestry is retained.
+3. An origin contributes for at most 30 accepted seconds. Holds/eases shorten to that deadline. At an exhausted budget only a current endpoint may publish; a worker cannot extend the budget by replying late.
+4. Unavailable weather has a five-wall-second intentional visual grace. Gas preparation can consume that grace; if preparation itself takes longer, the gas remains in the preparing phase until a complete result exists, subject to the absolute 30-accepted-second origin cap. The three-second gas smoothstep begins only when the first prepared origin is committed, and shortens to the gas deadline. This is not a promise that a worker completes within five seconds. Eligible cloud replacement uses three seconds of acknowledged presentation progress; decoding pauses that progress rather than allowing an ease to complete behind a held image. Withdrawal retains its independent five-second grace plus three-second deadline and may be cut short by the pair deadline. Identical readmission during the hold cancels it without a new transition.
+5. A held decoded cloud/mask pair has a deadline at the earlier of first retention plus five wall seconds and original capture plus five wall seconds, preserved across retries, worker accepts and handovers. The final candidate-pair permission is checked after fallible foreground/Moon work, before writing either surface, and again at the shared commit. Crossing a deadline during preparation selects the matched clear replacement in that same opportunity. Reduced motion also rechecks the pair's factual receipt at this boundary. At expiry, zero cloud bytes and the opaque clear mask replace the pair atomically. A still-current pending decode may subsequently recover with fresh foreground; an older resource requires an exactly matching fresh cloud alpha capture. The gas preparing phase never extends the pair deadline. A pending decode has no publication lock: a fresh capture with alpha matching an already decoded mask can publish its full fresh RGB and its own scalar receipt immediately. The no-decode clear resource is recognized by its exact gradient and null image, independent of the generating bundle’s object identity. Native sample admission still precedes that clear classification. Only an explicit null sample paired with the clear mask forces transparent coverage; an exactly held naturally transparent sample retains its values. Repeating an unchanged forced clear retains its immutable sample and serial, so it cannot manufacture a reason to reject a pending current candidate.
+6. Direct stars are sampled, never image-blended. Every publication's stellar UTC is at least the preceding publication's within the same continuous scene and at most 30 accepted seconds old. Explicit scene/clock discontinuities begin a new watermark epoch.
+7. Full-catalogue sampling and gas transition preparation run in a dedicated worker. The presentation path has no synchronous full-catalogue fallback and uses the prepared encoded tail. The bright preview remains the existing same-task restoration path.
+8. Stellar transport may use the displayed optical inputs during a visual hold/ease, preserving unchanged-renewal attenuation; projection and physical occultation use the disclosed sample UTC. Unresolved diffuse uses the current producer endpoint, with its producing UTC disclosed, rather than mixing an old diffuse image.
+9. Ordinary constant-weather publication bypasses transition arithmetic. Reduced motion/advancing playback use ordered truthful swaps; motion=full keeps its existing override.
+10. The worker keeps one active request, one latest pending request, two flat endpoints and one stellar sample. Main keeps a fixed number of endpoint/result slots. Neither keeps a raster ancestry chain.
+11. Preparation failure is settled per revision. An unavailable worker or preparation error schedules one degraded publication of the already complete current target, with its actual stellar UTC and gas origin, only if that sample meets the shared watermark. The successful publication alone ends the ease. A target behind the watermark stays ineligible until a genuinely newer producer arrives. This also terminates obsolete-weather preparation at fixed simulated UTC, where an accepted-time age cap cannot advance. No failure invokes synchronous full-catalogue work or a callback retry loop; a new producer or worker upgrade permits a new bounded attempt.
+12. The device-resolution Moon consumes the same selected cloud plane as the sky and Sun during retained/recovered publications. Its current geometry, phase and surface remain independent. A single reusable snapshot canvas and one RGBA reference map that already-filtered plane through the current sky rectangle; ordinary steady-state Moon sampling remains byte-identical. A hidden native cloud producer cannot tint the Moon with an image different from the selected deck.
+
+## Preparation and publication
+
+The numerical worker is an authored adapter, not a modification of the immutable scientific core or ReferenceRenderClient. It admits the existing pinned bootstrap/full catalogue and uses the same projection, extinction and PSF operators. Its result carries actual stellar UTC, optical inputs, gas origin/target UTC, exposure, linear planes and encoded gas/full bytes.
+
+The shared owner's epoch/revision fences numerical completion. Each host still checks accepted identity, cloud receipt and current native geometry at its final publication boundary. Decode callbacks own only a resource and its captured cloud bytes: they rejoin current Moon and the newest admissible prepared sky before committing.
+
+A failed native cloud paint invalidates its producer receipt before the first mutable canvas operation. An exception after clearing or partially painting therefore cannot label those partial pixels with the previous complete receipt. The composed owner may retain its independently admissible pair or publish matched clear, then acknowledge only a subsequent complete producer.
+
+On short hide, committed values survive and unfinished display progress is rebased; on return, fresh native bodies and a fresh preview stellar plane are prepared before exposure. Long hides discard old gas. Pair expiry and gas age are measured across hidden time. No pre-hide stellar raster is relabelled current.
+
+Unresolved registered starlight follows the latest accepted refined producer and its ordinary numerical age policy. It is not resampled at the independently fresh direct-star UTC. A fresh bright-preview return can temporarily omit diffuse, followed by the same latest or a newer refined diffuse sample. Latest-request, lifecycle and display-revision fences prevent an older refined diffuse producer from replacing one already superseded. Outgoing diffuse is never blended or selected as a transition source.
+
+## Alternatives considered
+
+- Another set of local lease/transition repairs was rejected: it preserves multiple definitions of the outgoing image and completion state.
+- The unavailable whole-scene refactor was rejected as a prerequisite: this change does not need to unify prayer/weather authority or numerical producers.
+- Cloud-only easing with truthful gas swaps remains the fallback if the shared presentation design cannot meet its invariant tests. It is not silently substituted for this commission.
+
+## Evidence plan
+
+Commit host-driven B1/B2/B3 and cloud-fetch B4 regressions with real old-head RED results. Add gas-age, pair-deadline, ancestry and asynchronous-work tests. Drive deterministic random interleavings through both actual hosts in one window and check invariants after every publication. Seed defects that violate each invariant and require the corresponding tests to reject them.
+
+Retain actual-renderer steady raster/DOM comparisons, native cloud command parity, unchanged renewal, immediate authority, reduced motion, the registration census, two deterministic builds and an explicit changed-assertion inventory. Node timings are CPU measurements, not browser FPS.
+
+Browser-only gates: actual CSS/compositor mask timing, pre-script restore frames, platform visibility/BFcache behavior, full Moon/scintillation pixels, input/paint cadence and the owner's physical/experiential clip judgments.

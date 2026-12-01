@@ -7,7 +7,7 @@
    "expectedCases": 37
   }
  },
- "nativeTestGlobTimeoutSeconds": 1200,
+ "nativeTestGlobTimeoutSeconds": 1800,
  "nativeTestGlob": [
   "tests/builder-preview-publication-mutations.test.cjs",
   "tests/builder-preview-publication.test.cjs",
@@ -50,6 +50,16 @@
   "tests/r0030-reset-authority.test.cjs",
   "tests/r002b-pages-payload.test.cjs",
   "tests/r002f-resume-prayer.test.cjs",
+  "tests/r002f-resume-celestial.test.cjs",
+  "tests/r002f-cloud-presentation.test.cjs",
+  "tests/r002f-cloud-publication.test.cjs",
+  "tests/r002f-displayed-state.test.cjs",
+  "tests/r002f-transition-boundaries.test.cjs",
+  "tests/r002f-generated-clear-scope.test.cjs",
+  "tests/r002f-preview-resume.test.cjs",
+  "tests/r002f-moon-cloud-display.test.cjs",
+  "tests/r002f-native-steady.test.cjs",
+  "tests/r002f-steady-parity.test.cjs",
   "tests/r002f-weather-decision-model.test.cjs",
   "tests/r0033-isolation-wiring.test.cjs",
   "tests/r0033-isolation.test.cjs",
@@ -547,6 +557,8 @@
     "tests/real-sky/native-construction-ownership.test.mjs",
     "tests/real-sky/native-contract.test.mjs",
     "tests/real-sky/native-display-geometry-cache.test.mjs",
+    "tests/real-sky/native-display-worker.test.mjs",
+    "tests/real-sky/native-displayed-state.test.mjs",
     "tests/real-sky/native-encoding.test.mjs",
     "tests/real-sky/native-engine.test.mjs",
     "tests/real-sky/native-first-paint.test.mjs",
@@ -598,6 +610,8 @@
     "tests/real-sky/native-construction-ownership.test.mjs",
     "tests/real-sky/native-contract.test.mjs",
     "tests/real-sky/native-display-geometry-cache.test.mjs",
+    "tests/real-sky/native-display-worker.test.mjs",
+    "tests/real-sky/native-displayed-state.test.mjs",
     "tests/real-sky/native-encoding.test.mjs",
     "tests/real-sky/native-engine.test.mjs",
     "tests/real-sky/native-first-paint.test.mjs",
@@ -648,6 +662,8 @@
     "tests/real-sky/native-construction-ownership.test.mjs",
     "tests/real-sky/native-contract.test.mjs",
     "tests/real-sky/native-display-geometry-cache.test.mjs",
+    "tests/real-sky/native-display-worker.test.mjs",
+    "tests/real-sky/native-displayed-state.test.mjs",
     "tests/real-sky/native-encoding.test.mjs",
     "tests/real-sky/native-engine.test.mjs",
     "tests/real-sky/native-first-paint.test.mjs",
@@ -1537,6 +1553,7 @@
   }
  ],
  "modules": [
+  {"path": "tests/r002f-display-fixture.cjs", "reason": "R002F-A2 imported actual-host VM fixture with controlled DOM, decoding and numerical transport boundaries"},
   {
    "path": "tests/r002f-weather-baseline-probe.cjs",
    "reason": "R002F-A2 imported inventory of pinned legacy paint and factual writer fault sites"

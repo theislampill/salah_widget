@@ -388,8 +388,8 @@
  // backstop for a host that does not (it does nothing once a Moon is presentable).
  const visibility=()=>{if(document.hidden){clear('document hidden');status.status='paused';}else{clock=null;poll();if(!accepted)requestAnimationFrame(()=>{if(!document.hidden)presentForCompose();});}};
  // The handle is idempotent and refuses adoption once retired (ES21-07). It is
- // a pass-through: moon-detail.mjs stays byte-identical because it is a pinned
- // initial-receiver source (tools/build_moon.py validate_initial_sources).
+ // a pass-through: the selected display cloud plane belongs to the same sky
+ // publication; moon-detail keeps the initial-receiver helpers unchanged.
  // It is acquired at the registration boundary; a throw before the runtime is
  // complete releases exactly this wrapper's detail, slot, listener and timers.
  // R0041 preview-clear route: clearFor(owner) lets a sky host withdraw only the detail IT composed. When the refined
@@ -397,7 +397,7 @@
  // its authority is the refined frame (native-host currentness fences) and this runtime's accepted record (poll and
  // fallback() above, which clear unconditionally), so nothing invalid is kept. Before, the preview hid it while
  // .real-sky-composed hid the SVG Moon: an empty slot until the refined sky's next compose (contract section 11.10).
- const detail=(inner=>{let retired=false;return {adopt(s){if(retired)return false;return inner.adopt(s);},clear(){inner.clear();},clearFor(owner){const st=inner.state;if(st?.visible&&st.skyOwner&&st.skyOwner!==owner)return false;inner.clear();return true;},compose(frame,encode){if(!retired)presentForCompose();return inner.compose(frame,encode);},get available(){return !retired&&inner.available;},get state(){return inner.state;},dispose(){if(retired)return;retired=true;inner.dispose();}};})(startMoonDetail());
+ const detail=(inner=>{let retired=false;return {adopt(s){if(retired)return false;return inner.adopt(s);},clear(){inner.clear();},clearFor(owner){const st=inner.state;if(st?.visible&&st.skyOwner&&st.skyOwner!==owner)return false;inner.clear();return true;},compose(frame,encode,cloudDisplay=null){if(!retired)presentForCompose();return inner.compose(frame,encode,cloudDisplay);},get available(){return !retired&&inner.available;},get state(){return inner.state;},dispose(){if(retired)return;retired=true;inner.dispose();}};})(startMoonDetail());
  let registered=null;
  try{
  document.addEventListener('visibilitychange',visibility);

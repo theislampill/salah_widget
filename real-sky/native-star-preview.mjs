@@ -184,6 +184,16 @@ export function nativeStarPreviewRegion(preview,mask,rows){
 /** R0035: drawn bright-catalogue sources of a joined preview, or [] when this
  * preview carries no star raster prepared by joinNativeStarPreview. */
 export function nativeStarPreviewSources(preview){return preparedFields.get(preview?.raster)?.scintillationSources??[];}
+/** Admit the already-owned worker planes for the preview's sparse scintillation
+ * join. No full raster is copied or sampled on this presentation path. */
+export function registerNativeStarPreview(preview){
+ const raster=preview?.raster,source=preview?.atmosphereRGBA??raster?.gasRGBA;
+ if(!raster||!(source instanceof Uint8ClampedArray)||source.length!==325*530*4||!raster.stellarLinear)return preview;
+ if(!preparedFields.has(raster))preparedFields.set(raster,{source,
+  decode:Float64Array.from({length:256},(_,i)=>nativeInverseCode(i,raster.effectiveExposure)),
+  scintillationSources:(preview.sources??[]).map(s=>({id:s.id,name:s.properName??s.name??null,vmag:s.vmag,x:s.x,y:s.y,altDeg:s.altDeg}))});
+ return preview;
+}
 /** R0035: exact display bytes of chosen preview pixels with each pixel's stellar
  * light scaled by a gain. Leading rows repeat nativeStarPreviewRegion and the
  * preview's nativeCloudDisplayFrame join with the SAME mask and captured bytes;
@@ -192,11 +202,11 @@ export function nativeStarPreviewSources(preview){return preparedFields.get(prev
 export function nativeStarPreviewScintillationPixels(preview,{mask=null,rows=preview.raster.height,cloudRGBA,moonRGBA}={}){
  const r=preview.raster,prepared=preparedFields.get(r),split=r.width*rows;
  if(!prepared||mask&&mask.length!==split||cloudRGBA?.length!==split*4||moonRGBA&&moonRGBA.length!==split*4)throw new RangeError('Preview scintillation inputs');
- const E=r.effectiveExposure,stellar=r.stellarLinear,{source,decode}=prepared;
+ const E=r.effectiveExposure,stellar=r.stellarLinear,diffuse=r.diffusePhysicalLinear,{source,decode}=prepared;
  const code=(p,k,g)=>{const m=p<split&&mask?mask[p]:1,v=stellar[3*p+k];
   if(m===0)return preview.atmosphereRGBA[4*p+k];
   if(m===1&&(g===1||v===0))return preview.rgba[4*p+k];
-  return previewCode(decode[source[4*p+k]]+v*m*g,E);};
+  return previewCode(decode[source[4*p+k]]+(v*g+(diffuse?.[3*p+k]??0))*m,E);};
  return (indices,gains)=>{
   const n=indices.length,out=new Uint8ClampedArray(n*4);let head=0;
   for(let j=0;j<n;j++)if(indices[j]<split)head++;

@@ -78,7 +78,11 @@ test('accelerated motion remains finite and bounded with a fixed amount of retai
   for(const x of [...a.life,a.wander])assert.ok(Number.isFinite(x)&&x>=0&&x<4294967296);assert.equal(h.run('_colDens.length'),144);
 });
 test('clear scene paints no puffs or density while its hidden decks keep evolving',()=>{
-  const h=fixture('&timeScale=1');h.run('TIMESCALE=1');h.publish();h.paint();const before=axes(h);h.run('cloudState.covLow=cloudState.covMid=cloudState.covHigh=0');const s=h.step(1000);
+  const h=fixture('&timeScale=1');h.run('TIMESCALE=1');h.publish();h.paint();const before=axes(h);
+  // Coverage is now owned by the presentation target; changing its published
+  // mirror cannot create a clear scene. Admit the clear target through the
+  // actual setter while retaining this fixture's current model authority.
+  h.run('applyCloudState({...atmosphere(model()),cloudLayerLow:0,cloudLayerMid:0,cloudLayerHigh:0});');const s=h.step(1000);
   assert.equal(s.trace.length,0);assert.ok(s.columns.every(v=>v===0));assert.notDeepEqual(axes(h),before);
 });
 test('rain columns follow actual visible copies without granting particle permission',()=>{
