@@ -188,10 +188,41 @@ async function worker(dir, packageDir) {
   captured.requests = isolated.ledger.requests;
   captured.served = served;
   for (const name of [...ARTIFACTS,...(captured.card ? ['card.png'] : [])]) captured.files[name] = fileHash(path.join(dir,name));
+  // An interruption can leave only the worker's terminal record for a later coordinator.
+  // Seal the exact checked subject before making that record eligible for recovery.
+  verifyCaptureSource(id.subject);
   fs.writeFileSync(path.join(dir,'capture.tmp'),JSON.stringify(captured,null,2),{flag:'wx'});
   fs.renameSync(path.join(dir,'capture.tmp'),path.join(dir,'capture.json'));
 }
 
+function verifyCaptureSource(expected) {
+  if (!isDeepStrictEqual(source(expected.commit),expected)) throw new Error('Source changed during capture');
+}
+
+// The worker publishes capture.json atomically after trace and isolation closure. Process
+// termination is separate evidence. Both the first report and resume apply this same rule.
+function reconcileCapture(id, dir, pending = null) {
+  const terminal = path.join(dir,'interruption.json');
+  let interruption;
+  if (fs.existsSync(terminal)) {
+    const record = JSON.parse(fs.readFileSync(terminal,'utf8'));
+    if (!isDeepStrictEqual(record.binding,id) || typeof record.reason !== 'string' || !record.reason)
+      throw new Error('Worker interruption binding mismatch');
+    interruption = record.reason;
+    pending = notRun(interruption);
+  }
+  const file = path.join(dir,'capture.json');
+  if (pending && !fs.existsSync(file)) return pending;
+  try {
+    const capture = JSON.parse(fs.readFileSync(file,'utf8'));
+    const checked = {...assess(id,capture,dir),attempt:id.attempt,browserVersion:capture.browserVersion};
+    if (pending && checked.status === 'PASS') return pending;
+    return interruption ? {...checked,interruption} : checked;
+  } catch (error) {
+    if (!interruption) throw error;
+    return notRun(interruption + ' (capture rejected: ' + error.message + ')');
+  }
+}
 function runCell(cell, subject, pw, out, runId, launch = spawnSync) {
   const dir = path.join(out,cell);
   fs.mkdirSync(dir);
@@ -200,12 +231,23 @@ function runCell(cell, subject, pw, out, runId, launch = spawnSync) {
   const processResult = launch(process.execPath,[__filename,'--worker',dir,pw.dir],{
     timeout:BUDGET_MS,killSignal:'SIGKILL',stdio:['ignore','pipe','pipe'],encoding:'utf8',maxBuffer:64000
   });
-  if (processResult.error?.code === 'ETIMEDOUT') return notRun('cell exceeded 120 second wall deadline');
-  if (processResult.error || processResult.status !== 0)
-    return notRun(processResult.error?.message || processResult.stderr.trim() || 'worker interrupted');
-  if (!isDeepStrictEqual(source(subject.commit),subject)) throw new Error('Source changed during capture');
-  const capture = JSON.parse(fs.readFileSync(path.join(dir,'capture.json'),'utf8'));
-  return {...assess(id,capture,dir),attempt:id.attempt,browserVersion:capture.browserVersion};
+  if (processResult.error || processResult.status !== 0) {
+    const reason = processResult.error?.code === 'ETIMEDOUT' ? 'cell exceeded 120 second wall deadline'
+      : processResult.error?.message || processResult.stderr?.trim() || 'worker interrupted';
+    fs.writeFileSync(path.join(dir,'interruption.tmp'),JSON.stringify({binding:id,reason}),{flag:'wx'});
+    fs.renameSync(path.join(dir,'interruption.tmp'),path.join(dir,'interruption.json'));
+  }
+  const captureFile = path.join(dir,'capture.json');
+  if (fs.existsSync(captureFile)) {
+    try { verifyCaptureSource(subject); }
+    catch (error) {
+      // Retain the evidence with its failed source check. A later clean checkout cannot
+      // turn this rejected attempt into a terminal product observation during resume.
+      fs.renameSync(captureFile,path.join(dir,'source-rejected-capture.json'));
+      return notRun('Post-capture source check failed: ' + error.message);
+    }
+  }
+  return reconcileCapture(id,dir);
 }
 function writeReport(out, report) {
   const temp = path.join(out,'report.' + randomUUID() + '.tmp');
@@ -235,15 +277,9 @@ function readPrior(dir, subject, host, cell) {
     if (!isDeepStrictEqual(binding.subject,subject) || binding.schema !== 1 || binding.runId !== prior.runId ||
         binding.cell !== id || binding.playwright !== host.playwright || (row.status !== 'NOT RUN' && binding.attempt !== row.attempt))
       throw new Error('Prior cell binding mismatch: ' + id);
-    const capture = JSON.parse(fs.readFileSync(path.join(cellDir,'capture.json'),'utf8'));
-    const checked = {...assess(binding,capture,cellDir),attempt:binding.attempt,browserVersion:capture.browserVersion};
-    if (row.status === 'NOT RUN') {
-      // The worker can finish just before the coordinator is interrupted. Do not erase an
-      // observed contradiction. A prior timeout/interruption still earns no passing credit.
-      results[id] = checked.status === 'FAIL' ? checked : row;
-      continue;
-    }
-    if (!isDeepStrictEqual(checked,row)) throw new Error('Prior cell verdict mismatch: ' + id);
+    const pending = row.status === 'NOT RUN' ? row : null;
+    const checked = reconcileCapture(binding,cellDir,pending);
+    if (!pending && !isDeepStrictEqual(checked,row)) throw new Error('Prior cell verdict mismatch: ' + id);
     results[id] = checked;
   }
   if (results[cell]?.status !== 'NOT RUN') throw new Error('Resume requires a NOT RUN cell from the prior plan');

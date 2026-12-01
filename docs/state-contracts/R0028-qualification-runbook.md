@@ -62,8 +62,11 @@ control fail; the identical control passed with `NODE_USE_ENV_PROXY=0`. Its retr
 therefore records that setting. Two test-file processes initially received SIGKILL;
 those suites separately passed 22/22 and 21/21 with
 `NODE_OPTIONS=--max-old-space-size=512`. The original signal cause is not proved.
-These are explicitly recorded Linux process-environment settings, not changed
-assertions, debt predicates or timeout budgets. Windows runs record their own
+Those were diagnostic process settings, not changes to assertions, debt predicates
+or timeout budgets. Later runs still produced SIGKILL outcomes, so the heap cap is
+not established as a general remedy. The final-candidate recipe uses the gate's
+Node 24.14.0, leaves Node heap settings at their standard defaults, and records the
+actual Python/Node versions and storage choice. Windows runs record their own
 actual environment and do not silently copy this host's diagnosis.
 
 Also record whether the chosen temporary filesystem is backed by RAM. Retained
@@ -144,9 +147,11 @@ run in a fresh parent. Never delete an unknown entry to make the comparison pass
 
 The following Bash/Python recipe captures the original OS-temp root before setting
 the temporary variables. It retains all root entries, including dot entries,
-and preserves the runner exit independently of the logging step. This recipe uses
-the explicitly recorded Linux settings above. Change host settings only as a
-documented environmental choice; keep the same population and acceptance rules.
+and preserves the runner exit independently of the logging step. Use Node 24.14.0
+on PATH and choose a disk-backed evidence parent when RAM-backed storage is a
+constraint. It retains the demonstrated loopback-proxy correction and removes
+inherited Node options. Record those choices; keep the same population and
+acceptance rules.
 
 ```bash
 read -r -p 'Evidence parent outside the checkout: ' r0028_parent
@@ -172,7 +177,7 @@ tmp = out / 'driver-temp'
 tmp.mkdir()
 env = dict(os.environ, TMP=str(tmp), TEMP=str(tmp), TMPDIR=str(tmp),
            PYTHONUTF8='1', PYTHONDONTWRITEBYTECODE='1', NODE_USE_ENV_PROXY='0')
-env['NODE_OPTIONS'] = (env.get('NODE_OPTIONS', '') + ' --max-old-space-size=512').strip()
+env.pop('NODE_OPTIONS', None)
 code = None
 try:
     with (out / 'console.log').open('wb') as log:

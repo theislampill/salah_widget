@@ -11,8 +11,17 @@ amendment, native campaign, Windows full run or delivery record.
 The new G-03 controls fail on the parent harnesses and pass with the structured
 healthy guards; the record names the reached faults and the wrong-value residual.
 The G-14 baseline false greens are rejected by seven structural/readback tests and
-four imported Python tests. The G-12 offline orchestration controls are 7/7, with
-8/8 seeded actual driver defects killed at their intended behavioral tests.
+four imported Python tests. Initial G-12 preparation had seven focused tests and
+eight killed driver mutants; that historical evidence precedes the repair below.
+
+[g12-interruption-repair.json](g12-interruption-repair.json) preserves the review
+finding that the first report lost a complete contradiction after worker timeout
+or crash. The repaired first-report/resume path retains a valid FAIL and its
+interruption, never grants interrupted positive credit, and quarantines a capture
+rejected by the final source check. Eight focused tests pass and seven seeded
+repair defects are killed. The independent reviewer repeated 39 memory-only
+control groups, including wrong attempts, damaged traces and invalid isolation.
+These are offline mechanism observations, not browser or product verdicts.
 
 The focused suites also ran together in the integrated checkout:
 `node --test --test-reporter=tap tests/r0028-date-fault-guards.test.cjs tests/r0028-closure-index.test.cjs tests/r0028-g12-campaign.test.cjs`.

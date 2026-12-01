@@ -1,0 +1,113 @@
+{
+  "schema": "r0028-g12-interruption-repair/1",
+  "order": "R0028",
+  "rows": [
+    "G-12(b)",
+    "C06",
+    "C07"
+  ],
+  "scope": "Linux offline campaign-controller behavior, synthetic terminal captures and Git fixtures",
+  "recipe": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "tests/r0028-g12-campaign.test.cjs"
+  ],
+  "redSelector": [
+    "--test-name-pattern=initial report reconciles"
+  ],
+  "before": [
+    {
+      "inputCommit": "4906570c24f2b7ec423ddcbfa3e4946a7625f41e",
+      "driverSha256": "0b56cf4c6f7a58066550984bf3ed6fe87ca5e30b75d327d45cf370ff15441072",
+      "raw": "before.tap",
+      "tests": 1,
+      "passed": 0,
+      "failed": 1,
+      "expected": "FAIL",
+      "observed": "NOT RUN",
+      "condition": "Matching wet dataFx contradiction in a fully written terminal capture followed by worker timeout. The first report lost the failure."
+    },
+    {
+      "driverSha256": "d078fde2a96d839e235fe16405e2ad03539507de39b5d61149d884e8db37ea29",
+      "raw": "source-before.tap",
+      "tests": 1,
+      "passed": 0,
+      "failed": 1,
+      "expected": "Source-rejected attempt remains NOT RUN and eligible for a fresh retry.",
+      "observed": "Resume requires a NOT RUN cell from the prior plan",
+      "condition": "Tracked source changed after capture and was restored before resume. Replay promoted the rejected capture to FAIL and refused the retry."
+    }
+  ],
+  "after": {
+    "raw": "after.tap",
+    "tests": 8,
+    "passed": 8,
+    "failed": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "checkedTitle": "R28-G12 initial report reconciles worker interruption with the exact terminal capture and carries its verdict through resume",
+    "conditions": [
+      "Terminal dataFx contradiction plus worker timeout or status 2 preserves FAIL, C07 referral and interruption in the first report and on replay.",
+      "An interrupted positive, missing capture, stale attempt or damaged trace yields NOT RUN and permits a fresh retry.",
+      "A failed final source check preserves rejected evidence separately and earns no product credit on replay."
+    ]
+  },
+  "mutations": {
+    "raw": "mutations.json",
+    "targetTest": "R28-G12 initial report reconciles worker interruption with the exact terminal capture and carries its verdict through resume",
+    "seeded": 7,
+    "killed": 7,
+    "results": [
+      {
+        "name": "discard_initial_completed_contradiction",
+        "status": "KILLED",
+        "testProcessExit": 1
+      },
+      {
+        "name": "credit_interrupted_positive",
+        "status": "KILLED",
+        "testProcessExit": 1
+      },
+      {
+        "name": "omit_interruption_from_fail",
+        "status": "KILLED",
+        "testProcessExit": 1
+      },
+      {
+        "name": "admit_wrong_attempt",
+        "status": "KILLED",
+        "testProcessExit": 1
+      },
+      {
+        "name": "admit_damaged_trace",
+        "status": "KILLED",
+        "testProcessExit": 1
+      },
+      {
+        "name": "drop_failure_on_resume",
+        "status": "KILLED",
+        "testProcessExit": 1
+      },
+      {
+        "name": "revive_source_rejected_capture",
+        "status": "KILLED",
+        "testProcessExit": 1
+      }
+    ]
+  },
+  "fileSha256": {
+    "tools/qa/r0028_g12b_native.cjs": "98e03d44bfef6d84d36e634a0053879b0bfdfa6ae28d62829846757912c4d32f",
+    "tests/r0028-g12-campaign.test.cjs": "79b290bbce45b89adaf31eeb0f5cf9a5f0f373c0e2f66c7925b7a351f80ca505",
+    "docs/state-contracts/R0028-g12-windows.md": "52833ccaec309723c0cceec3fc73824d5e3ba1b0bb1607898022541546b77ace"
+  },
+  "rawEvidenceSha256": {
+    "before.tap": "c27baa3ede69172adb8bb2bb5f18688539d23d174c35e835f7242f0ab180708e",
+    "source-before.tap": "b4324751c82c9d09b729f3be220d0884474d2720d797fbc80da7432371f4e357",
+    "after.tap": "530b56f51050e5f61b437cba5729e45d572ffcf8815afcb7611f952ee6f28e66",
+    "mutations.json": "bed98ca8b5a3d5746c1456f7e1c23fa136630549e22240b1ec88214317e97f59"
+  },
+  "nativeBrowserCampaign": "NOT RUN",
+  "windows": "NOT RUN"
+}

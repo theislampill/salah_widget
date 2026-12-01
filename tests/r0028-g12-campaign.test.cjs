@@ -165,3 +165,67 @@ test('R28-G12 resume retains the first product failure, including interruption a
   save();
   assert.throws(() => driver.readPrior(out,subject,host,'webkit-wet'),/verdict mismatch/);
 });
+test('R28-G12 initial report reconciles worker interruption with the exact terminal capture and carries its verdict through resume', t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(),'r28-initial-'));
+  t.after(() => fs.rmSync(root,{recursive:true,force:true}));
+  // Exercise the real post-capture Git identity check on a clean miniature candidate.
+  const rel = 'tools/qa/r0028_g12b_native.cjs', installed = path.join(root,rel);
+  fs.mkdirSync(path.dirname(installed),{recursive:true});
+  fs.copyFileSync(require.resolve('../tools/qa/r0028_g12b_native.cjs'),installed);
+  fs.writeFileSync(path.join(root,'index.html'),'candidate');
+  const git = (...args) => require('node:child_process').execFileSync('git',args,{cwd:root,encoding:'utf8'}).trim();
+  git('init','-q');
+  git('add',rel,'index.html');
+  git('-c','user.name=G12','-c','user.email=fixture','-c','commit.gpgsign=false','commit','-qm','candidate');
+  const subject = {commit:git('rev-parse','HEAD'),tree:git('rev-parse','HEAD^{tree}'),entry:git('rev-parse','HEAD:index.html')};
+  const candidate = require(installed), cells = candidate.plan(false), cell = cells[0], host = {playwright:'1.60.0'};
+  function run(processResult, fixture) {
+    const out = fs.mkdtempSync(path.join(root,'run-')), runId = randomUUID();
+    const results = candidate.executePlan(cells,false,cellId => candidate.runCell(cellId,subject,{dir:root,version:host.playwright},out,runId,
+      () => {
+        const dir = path.join(out,cellId), binding = JSON.parse(fs.readFileSync(path.join(dir,'input.json'),'utf8'));
+        if (fixture !== 'missing') {
+          const capture = {binding,browserVersion:'123',observation:{...observed(cellId),dataFx:fixture === 'positive' ? 'thunder' : 'clear'},
+            isolation:{ok:true,allowedOffLoopback:0},requests:[{action:'fulfill',url:'https://api.aladhan.com/v1/timings/08-09-2026'}],
+            served:[{file:'index.html',complete:true,blob:subject.entry}],files:{}};
+          for (const name of candidate.ARTIFACTS) {
+            fs.writeFileSync(path.join(dir,name),'evidence');
+            capture.files[name] = candidate.fileHash(path.join(dir,name));
+          }
+          if (fixture === 'stale') capture.binding = {...binding,attempt:randomUUID()};
+          if (fixture === 'damaged') fs.appendFileSync(path.join(dir,'trace.zip'),'changed');
+          fs.writeFileSync(path.join(dir,'capture.json'),JSON.stringify(capture));
+        }
+        if (fixture === 'source-drift') fs.writeFileSync(path.join(root,'index.html'),'changed during capture');
+        return processResult;
+      }), results => fs.writeFileSync(path.join(out,'report.json'),JSON.stringify({schema:1,subject,host,runId,cells,results})));
+    if (fixture === 'source-drift') fs.writeFileSync(path.join(root,'index.html'),'candidate');
+    return {out,results};
+  }
+  for (const [terminal,reason] of [
+    [{error:{code:'ETIMEDOUT'}}, /deadline/],
+    [{status:2,stderr:'worker aborted after capture'}, /worker aborted after capture/]
+  ]) {
+    const {out,results} = run(terminal,'contradiction');
+    assert.equal(results[cell].status,'FAIL');
+    assert.deepEqual(results[cell].failures,['dataFx']);
+    assert.equal(results[cell].C07,'REFER R002F');
+    assert.match(results[cell].interruption,reason);
+    assert.equal(candidate.aggregate(results),'FAIL');
+    assert.throws(() => candidate.readPrior(out,subject,host,cell),/NOT RUN cell/);
+    const retained = candidate.readPrior(out,subject,host,'firefox-wet').results;
+    assert.deepEqual(retained[cell],results[cell]);
+    assert.equal(candidate.aggregate({...retained,'firefox-wet':{status:'PASS'}}),'FAIL');
+    const changed = run(terminal,'source-drift');
+    assert.equal(changed.results[cell].status,'NOT RUN');
+    assert.equal(candidate.readPrior(changed.out,subject,host,cell).results[cell].status,'NOT RUN');
+    for (const fixture of ['positive','missing','stale','damaged']) {
+      const attempt = run(terminal,fixture), other = attempt.results;
+      assert.equal(other[cell].status,'NOT RUN',fixture);
+      assert.match(other[cell].reason,reason,fixture);
+      assert.equal(other[cell].C07,undefined,fixture);
+      assert.equal(candidate.aggregate(other),'NOT RUN',fixture);
+      assert.equal(candidate.readPrior(attempt.out,subject,host,cell).results[cell].status,'NOT RUN',fixture);
+    }
+  }
+});

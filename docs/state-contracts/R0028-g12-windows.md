@@ -61,7 +61,7 @@ Get-Content (Join-Path $diagnosis 'report.json') -Raw
 
 ## Reading the evidence
 
-The driver prints one consolidated JSON report and writes it after each cell. A crash, setup error or timeout gives the cell **NOT RUN**. The fresh directory and attempt identifier prevent stale captures from supplying evidence. Before retrying, retain the reason, partial trace/logs, previous directory and its report. A complete cell records the browser version, observation, route dispositions, isolation verdict and SHA-256 of its action trace and log. The optional `card.png` has its own hash. Context closure and isolation checks finish before a receipt earns credit.
+The driver prints one consolidated JSON report and writes it after each cell. After a worker crash or timeout, a completed, validated capture of a contradiction produces **FAIL** in the first report and on resume. Its `interruption` field records the worker termination, and the attempt-bound `interruption.json` preserves that observation. An interrupted positive, incomplete capture or setup error gives **NOT RUN**. The fresh directory and attempt identifier prevent stale captures from supplying evidence. Before retrying, retain the reason, partial trace/logs, previous directory and its report. A complete cell records the browser version, observation, route dispositions, isolation verdict and SHA-256 of its action trace and log. The optional `card.png` has its own hash. Context closure and isolation checks finish before a receipt earns credit.
 
 | Result | Action |
 | --- | --- |
