@@ -28,8 +28,10 @@ There is no crash-text fallback when a required runtime channel is absent or mal
 Declared reporting protocols still carry their own case facts: TAP, named JSON, JSON-lines and
 explicit case-line reports are decoded under their registered protocol. Their case and suite
 outcomes must reconcile with process evidence. For unittest, even reporter-looking text is only a
-retained diagnostic: identities, starts, outcomes and completion come from callbacks. Unbuffered
-Python output helps inspection but is not a correctness precondition for those callbacks.
+retained diagnostic: identities, starts, outcomes and completion come from callbacks. The scientific
+JavaScript child uses official typed Node reporter events for outcomes and inventory membership;
+its human TAP is retained diagnostics. Unbuffered Python output helps inspection but is not a
+correctness precondition for those callbacks.
 
 `conserve_output()` composes protocol facts, and `conserve_runtime()` adds the independent runtime
 obligations before credit. One event observed by both the unittest adapter and the common collector
@@ -368,5 +370,86 @@ same-source direct/paired timing measurements. The publication adds documents an
 changing that implementation's test or tool bytes. Windows and hosted receipts remain required from
 those environments. Native browser rendering and outstanding work-order acceptance remain separate
 and open.
-Vendor case discovery remains its own denominator. This repair does not claim an independent vendor
-case inventory or resolve the R0025 intended-mutant discriminator documented in R0028 §13.2.
+PR 184 left vendor discovery and the R0025 intended-mutant discriminator as explicit boundaries.
+The separately commissioned coverage proposal below implements both on top of its runtime channel.
+
+## Structured coverage successor to PR 184
+
+The implementation starts at `aae42329918c1e43caa9e509cd329cd123bb9793`, with sound star/reveal
+hunks from donor `c0c2062190d8a8a17895c8fbfca934b1ee704747`. The donor's tag-based credit predicate
+was rejected: a shared label could refer to several comparisons, and the wrapper could credit an
+uncaught crash after a terminal record. These are authority failures, not missing message spellings.
+The [coverage contract](R0028.md#15-coverage-checks-on-structured-evidence-owner-commission-2026-12-01)
+and [implementation report](evidence/R0028/coverage-structured-20261201/REPORT.md) record the repair
+and evidence separately from PR 184's historical results.
+
+### Assertion sites and independent process obligations
+
+A registered assertion site owns a literal unique ID, one direct assertion closure and one lexical
+invocation. The source parser rejects duplicate IDs, aliases and multiple invocation locations.
+The runtime checks the actual call location. Private typed records identify the executing bound
+suite, product input, case, comparison source, expected members, starts and outcomes. A mutation
+contract declares its intended site and exact member population independently of the observed
+failure. Credit requires that site to execute the required members and fail; a different comparison,
+missing member, skipped/omitted case, fixture error or incomplete lifecycle cannot satisfy it.
+
+`capture_runtime_scope()` takes the original parent launch identity, child PID and completed
+execution. It selects the child's real subtree using the same strict collector and lifecycle
+validator as the full command. The parent prefix through completion and all selected child/helper
+bytes are bound. An active parent or unrelated sibling does not falsify the completed scope. A
+changed prefix, newly appearing descendant, missing stream, altered retained fact or unexplained
+termination denies completion. Later legitimate parent appends remain admissible.
+
+All fifteen actual mutation specimens remain in the outer runtime channel. An uncaught event after
+the assertion terminal is an independent failure in both the child scope and the final outer
+capture. Exit 1 and a declared failed site do not discharge it. The wrapper's stdout terminal
+corroborates typed case counts and source digests; it supplies no process-failure authority.
+
+Five fixed harness controls deliberately produce a specified rejection, including a timeout.
+Only these controls use independent invocations of the same preparation/capture implementation.
+Each binds its fixtures and product input and must prove its exact expected rejection without an
+unrelated runtime failure. Actual mutants cannot opt into that boundary. Existing exact-event
+fixture settlements for PR 184's other mutation suites retain their original ownership rules.
+
+### Scientific membership
+
+The scientific command binds a versioned `salah-scientific-inventory/2` input before launch. Its
+reviewed population preserves the donor's 305 JavaScript and 117 Python method obligations and
+adds seven explicit successful subtests audited in the unchanged vendor source. Python membership
+therefore contains 124 observations, while native unittest case accounting retains its 117-method
+denominator. Discovery does not write the expected set during qualification. The source oracle's digest must
+match the fresh disposable execution copy, and both must match the inventory's oracle binding.
+
+The scientific JavaScript child opts into a frozen official Node reporter beside TAP. Typed
+starts, outcomes, plans and summaries supply defining-file identity and the exact parent title
+path, including lone UTF-16 surrogates. Different spellings and different files remain different
+inventory keys. The ledger still receives its existing exact `scientific-js: <leaf title>` name;
+an inventory key is not a new expected-failure name. Suite hooks and process failures remain
+independent; only a corroborated suite rollup can be derived from its failed children.
+
+Python membership uses callback IDs and separate occurrences. Method, fixture and subtest
+observations retain their own dispositions; a skipped subtest does not mark its parent skipped.
+Ordinary verbose unittest reports failed, errored and skipped subtests, while successful subtests
+have no separate outcome line. Typed callbacks include successful subtests, which require explicit
+inventory membership when present. The native unittest ledger's established method/outcome
+denominator is separate from this finer membership inventory.
+
+Missing, extra, renamed, duplicated or differently disposed members withhold all ledger credit,
+even with a current source-tree digest. Required reporter starts, stops, plans, summaries and
+runtime terminals must agree. Retained inventory and channel bytes are rechecked before atomic
+adjudication. An observed failure is conserved when later logs or channels are damaged. There is
+no text-membership fallback and no inventory rewrite during a qualification run.
+
+Each typed failed outcome is captured before validating its membership or ancestry. An outcome
+without an intact matching start and ancestor chain remains an `unbound-failure`, identified by
+its actual event key and observed leaf name/message, with `identity: null`. It cannot supply an
+executed inventory member or discharge a declaration. Resolution uses the precise record
+occurrence, so a damaged duplicate cannot erase a separate valid failure; a mismatched outcome
+does not consume a later valid start. This closes the one conservation defect found during the
+bounded implementation review, with retained red/green controls and a behavioral seed.
+
+The expected-failure policy is unchanged: ordinary case debt can be discharged only after all
+independent source, inventory, protocol, runtime and completion obligations reconcile. A framework
+expected failure remains incomplete under the existing policy, and a case declaration cannot
+discharge a crash, hook error, missing site/member or malformed evidence. Registry codes and
+acceptance cells are unchanged.

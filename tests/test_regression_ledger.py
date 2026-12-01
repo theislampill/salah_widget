@@ -44,6 +44,7 @@ ok 1 - glob case
 # todo 0
 # duration_ms 1
 """
+SCIENTIFIC_GREEN_JS = "require('node:test')('glob case', () => {});\n"
 
 # Phase-1 TAP recorded at 349b0e16, with comments/diagnostics and timings elided.
 RAIN_TAP = """TAP version 13
@@ -1152,18 +1153,22 @@ test('R40-D3 live // and /* with quote \' and \\ and # inside', () => {});
         self.assertEqual((output["status"], output["complete"]), ("INCOMPLETE", False), output)
 
     def test_scientific_denominator_is_relative_to_the_child_terminal(self):
-        two = TAP_PASS.replace("1..1", "ok 2 - second case\n1..2").replace("# tests 1", "# tests 2").replace("# pass 1", "# pass 2")
-        for label, report, expected in (("full", two, 4),
-                                        ("missing", two.replace("ok 2 - second case\n", ""), None),
-                                        ("shrunk", TAP_PASS, 3)):
+        two = SCIENTIFIC_GREEN_JS + "require('node:test')('second case', () => {});\n"
+        for label, program, expected in (("full", two, 4), ("missing", two, None),
+                                         ("shrunk", SCIENTIFIC_GREEN_JS, None)):
             with self.subTest(label=label):
-                spec = self.scientific_fixture(self.root / label, report, 0)
+                spec = self.scientific_fixture(self.root / label, program, 0,
+                                               js_names=('glob case', 'second case'),
+                                               omit_outcome='second case' if label == 'missing' else None)
                 output = runner.execute_command(self.root, self.fresh_output(), spec, 10)["output"]
                 if expected is None:
                     self.assertFalse(output["complete"], output)
+                    if label == 'shrunk':
+                        self.assertIn('missing expected test', output['reason'])
                 else:
-                    # Typed lifecycle evidence still does not invent an independent
-                    # vendor membership inventory. A coherent smaller suite is valid.
+                    # Both the typed terminal and an independently enumerated
+                    # expected population must agree. A coherent smaller run no
+                    # longer defines its own denominator.
                     self.assertEqual((output["status"], output["counts"]["passCases"]), ("PASS", expected), output)
 
     def test_scientific_cancelled_child_cannot_satisfy_an_exact_failure_declaration(self):
@@ -1183,7 +1188,7 @@ test('R40-D3 live // and /* with quote \' and \\ and # inside', () => {});
         self.assertEqual((tap["counts"]["cancelled"], tap["counts"]["fail"]), (1, 0))
         self.assertTrue(runner.extract_cases(child.stdout, tap)[0]["message"].startswith(message))
         directory = self.root / "cancelled"
-        spec = self.scientific_fixture(directory, child.stdout, child.returncode)
+        spec = self.scientific_fixture(directory, fixture.read_text(), child.returncode, js_names=(name,))
         out = self.fresh_output()
         row = runner.execute_command(self.root, out, spec, 10)
         row = runner.adjudicate(row, out, [declaration], {})
@@ -1193,7 +1198,7 @@ test('R40-D3 live // and /* with quote \' and \\ and # inside', () => {});
         self.assertFalse(output["complete"])
         self.assertEqual(output["counts"], {"passCases": 2, "failCases": 0, "notExecutedCases": 0})
         self.assertEqual(output["scientificJs"], {"exitCode": child.returncode, "counts": tap["counts"]})
-        self.assertIn("cancelled cases", output["reason"])
+        self.assertIn("cancelled", output["reason"])
 
         fixture.write_text(f"const test = require('node:test');\n"
                            f"test({json.dumps(name)}, () => {{ throw new Error({json.dumps(message)}); }});\n",
@@ -1201,28 +1206,53 @@ test('R40-D3 live // and /* with quote \' and \\ and # inside', () => {});
         failed = RUN_CHILD(["node", "--test-reporter=tap", str(fixture)], cwd=self.root,
                            capture_output=True, encoding="utf-8", timeout=10)
         self.assertEqual(failed.returncode, child.returncode)
-        spec = self.scientific_fixture(self.root / "ordinary-after-cancellation", failed.stdout, failed.returncode)
+        spec = self.scientific_fixture(self.root / "ordinary-after-cancellation", fixture.read_text(),
+                                       failed.returncode, js_names=(name,))
         out = self.fresh_output()
         row = runner.adjudicate(runner.execute_command(self.root, out, spec, 10), out, [declaration], {})
         self.assertEqual(row["status"], runner.DECLARED)
         self.assertEqual(row["ledger"]["expectedFail"], [{"case": declaration["case"], "id": "R28-L13"}])
 
-    def scientific_fixture(self, directory, js_report, js_exit, *, python_source=None, python_exit=0,
-                           wrapper_exit=None):
-        """Controlled producer with genuine fresh runtime channels for every child."""
+    def scientific_fixture(self, directory, js_source, js_exit, *, js_names=('glob case',),
+                           python_source=None, python_members=(('__main__', 'C', 'test_ok'),),
+                           python_exit=0, wrapper_exit=None, missing_js_log=False, omit_outcome=None):
+        """Real child callbacks with independent static identity declarations.
+
+        The editable receipt is intentional: callers seed contradictory process
+        claims while actual children, runtime streams and retained logs stay real.
+        """
         directory.mkdir()
+        source = directory / 'source/vendor/real-sky'
+        (source / 'tests').mkdir(parents=True)
+        script = source / 'tests/probe.test.cjs'
+        script.write_text(js_source, encoding='utf-8')
         if python_source is None:
             python_source = "import unittest\nclass C(unittest.TestCase):\n def test_ok(self): pass\nunittest.main(verbosity=2)\n"
+        (source / 'python-program.py').write_text(python_source, encoding='utf-8')
+        digests = {path.relative_to(source).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
+                   for path in source.rglob('*') if path.is_file()}
+        vendor_digest = hashlib.sha256(''.join(path + '\0' + digests[path] + '\n'
+                                              for path in sorted(digests)).encode()).hexdigest()
+        inventory = {'schema': 'salah-scientific-inventory/2', 'vendorTree': 'vendor/real-sky',
+                     'vendorTreeSha256': vendor_digest,
+                     'javascript': [{'file': 'tests/probe.test.cjs', 'path': [name], 'expect': 'run'} for name in js_names],
+                     'python': [{'module': module, 'class': cls, 'method': method, 'expect': 'run'}
+                                for module, cls, method in python_members]}
+        inventory_name = 'tests/science-' + hashlib.sha256(str(directory).encode()).hexdigest()[:12] + '.json'
+        (self.root / inventory_name).write_text(json.dumps(inventory), encoding='utf-8')
+        helper = self.root / 'tools/cp9/scientific_inventory.py'
+        helper.parent.mkdir(parents=True, exist_ok=True)
+        helper.write_bytes(RUNNER_PATH.with_name('scientific_inventory.py').read_bytes())
         codes = {"viewer-build": 0, "scientific-js": js_exit, "scientific-python": python_exit}
         failed_children = int(any(codes.values()))
         outer_code = failed_children if wrapper_exit is None else wrapper_exit
         receipt = {"status": "FAIL" if failed_children else "PASS", "oracleUnchanged": True, "complete": True,
+                   'vendorTreeSha256': vendor_digest, 'oracleCopySha256': vendor_digest,
                    "commands": [{"name": name, "exitCode": code} for name, code in codes.items()]}
         (directory / "results.json").write_text(json.dumps(receipt), encoding="utf-8")
         stdout = "".join(f"{name} {code}\n" for name, code in codes.items())
-        js_source = "process.stdout.write(" + json.dumps(js_report or "") + ");process.exitCode=" + str(js_exit) + ";"
         children = [("viewer-build", [sys.executable, "-B", "-c", "print('built')"]),
-                    ("scientific-js", ["node", "-e", js_source]),
+                    ("scientific-js", ["node", str(script)]),
                     ("scientific-python", [sys.executable, "-B", "-c", python_source])]
         # Deliberate receipt/process mutations remain intact. The wrapper binds
         # fresh child channels and log digests without rebuilding those claims.
@@ -1233,10 +1263,16 @@ test('R40-D3 live // and /* with quote \' and \\ and # inside', () => {});
                    "value=json.loads(p.read_text())\n"
                    f"children={children!r}\n"
                    "for name,argv in children:\n"
-                   " actual,environment,descriptor=prepare_runtime(argv,directory/'runtime'/name,dict(os.environ,PYTHONUNBUFFERED='1'),token=child_token(os.environ['NATIVE_REGRESSION_INVOCATION'],name))\n"
+                   " actual,environment,descriptor=prepare_runtime(argv,directory/'runtime'/name,dict(os.environ,PYTHONUNBUFFERED='1'),token=child_token(os.environ['NATIVE_REGRESSION_INVOCATION'],name),node_test_reporter=name=='scientific-js')\n"
                    " log=directory/(name+'.log')\n"
                    " with log.open('w',encoding='utf-8') as stream:\n"
-                   "  child=subprocess.run(actual,stdout=stream,stderr=subprocess.STDOUT,env=environment,timeout=10)\n"
+                   f"  child=subprocess.run(actual,cwd={str(source)!r},stdout=stream,stderr=subprocess.STDOUT,env=environment,timeout=10)\n"
+                   + (" if name=='scientific-js':\n"
+                      "  for stream_path in Path(descriptor['eventsDirectory']).glob('*.jsonl'):\n"
+                      "   records=[json.loads(line) for line in stream_path.read_text().splitlines()]\n"
+                      f"   records=[record for record in records if not(record['event']=='node.test.outcome' and record['data'].get('name')=={omit_outcome!r})]\n"
+                      "   for sequence,record in enumerate(records): record['seq']=sequence\n"
+                      "   stream_path.write_text(''.join(json.dumps(record)+'\\n' for record in records))\n" if omit_outcome else '') +
                    " captured=capture_runtime(descriptor,{'state':'exited','returnCode':child.returncode})\n"
                    " if isinstance(value,dict):\n"
                    "  for row in value.get('commands') or []:\n"
@@ -1248,10 +1284,11 @@ test('R40-D3 live // and /* with quote \' and \\ and # inside', () => {});
                    " value['invocation']=os.environ.get('NATIVE_REGRESSION_INVOCATION')\n"
                    " value['outputDirectory']=str(directory.resolve())\n"
                    " p.write_text(json.dumps(value))\n"
-                   + ("(directory/'scientific-js.log').unlink()\n" if js_report is None else "")
+                   + ("(directory/'scientific-js.log').unlink()\n" if missing_js_log else "")
                    + f"print({stdout!r}, end=''); raise SystemExit({outer_code})")
-        return ("vendor-scientific", (sys.executable, "-B", "-c", wrapper), ("tests/extra.cjs",),
-                "scientific", None, {"resultsDir": str(directory)})
+        return ("vendor-scientific", (sys.executable, "-B", "-c", wrapper),
+                ("tests/extra.cjs", inventory_name, 'tools/cp9/scientific_inventory.py'),
+                "scientific", None, {"resultsDir": str(directory), 'scientificInventory': inventory_name})
 
     def test_scientific_process_reports_must_agree_before_ledger_matching(self):
         program = """
@@ -1275,7 +1312,8 @@ unittest.main(verbosity=2)
                 # the failing result, so the child-outcome check is decisive.
                 actual_program = program.replace("unittest.main(verbosity=2)",
                     f"unittest.main(verbosity=2, exit=False)\nraise SystemExit({python_exit})")
-                spec = self.scientific_fixture(directory, TAP_PASS, 0, python_source=actual_program,
+                spec = self.scientific_fixture(directory, SCIENTIFIC_GREEN_JS, 0, python_source=actual_program,
+                                               python_members=(('__main__', 'Fixture', 'test_beta'),),
                                                python_exit=python_exit, wrapper_exit=1)
                 if mode == "status conflict":
                     path = directory / "results.json"
@@ -1319,7 +1357,7 @@ unittest.main(verbosity=2)
                 self.assertTrue(runner.extract_cases(child.stdout, tap)[0]["message"].startswith(message))
                 if label == "setup":
                     self.assertIn("setupFailure", tap)
-                spec = self.scientific_fixture(self.root / label, child.stdout, child.returncode)
+                spec = self.scientific_fixture(self.root / label, fixture.read_text(), child.returncode, js_names=(name,))
                 out = self.fresh_output()
                 row = runner.adjudicate(runner.execute_command(self.root, out, spec, 10),
                                         out, [declaration], {})
@@ -1332,7 +1370,9 @@ unittest.main(verbosity=2)
                     self.assertFalse(row["output"]["complete"])
                     self.assertIn("setup" if label == "setup" else "exit code 2", row["output"]["reason"])
                     if label == "setup":
-                        self.assertEqual(row["output"]["scientificJs"]["setupFailure"], tap["setupFailure"])
+                        self.assertEqual(row["output"]["scientificJs"]["setupFailure"], message)
+                        self.assertTrue(any(case.get('failureCode') == 'SETUP_INCOMPLETE'
+                                            for case in row['output']['cases']))
                 self.assertEqual(row["output"]["scientificJs"]["exitCode"], child.returncode)
                 self.assertEqual(row["output"]["scientificJs"]["counts"], tap["counts"])
 
@@ -1354,7 +1394,7 @@ unittest.main(verbosity=2)
                 self.addCleanup(generated.cleanup)
                 # Receipt output is outside the source snapshot, as in a real run.
                 directory = Path(generated.name) / f"science-{index}"
-                spec = self.scientific_fixture(directory, child.stdout, child.returncode)
+                spec = self.scientific_fixture(directory, fixture.read_text(), child.returncode, js_names=('beta',))
                 path = directory / "results.json"
                 receipt = json.loads(path.read_text(encoding="utf-8"))
                 if mode in ("boolean", "float"):
@@ -1393,7 +1433,9 @@ unittest.main(verbosity=2)
         invalid = ("alpha", (sys.executable, "-B", "-c", "import sys; sys.stdout.buffer.write(bytes([255]))"),
                    ("tests/extra.cjs",), "auto", None)
         directory = self.root / "science"
-        missing = self.scientific_fixture(directory, None, 1)
+        missing = self.scientific_fixture(directory,
+            "require('node:test')('beta', () => { throw new Error('Expected values'); });\n", 1,
+            js_names=('beta',), missing_js_log=True)
         cases = ((invalid, [], "INCOMPLETE", 0),
                  (invalid, [entry()], "INCOMPLETE", 0),
                  (missing, [entry("scientific-js: beta", command="vendor-scientific")], "FAIL", 1))
@@ -1422,8 +1464,10 @@ unittest.main(verbosity=2)
                     self.assertFalse(row["output"]["complete"])
                     self.assertIn("scientific-js.log", row["output"]["reason"])
                     self.assertEqual(row["output"]["scientificJs"],
-                                     {"exitCode": 1, "counts": {"passLines": 0, "failLines": 0,
-                                                                 "unparsedOutput": True}})
+                                     {"exitCode": 1, "counts": {"tests": 1, "pass": 0, "fail": 1,
+                                                                 "cancelled": 0, "skipped": 0, "todo": 0}})
+                    self.assertTrue(any(case['name'] == 'scientific-js: beta' and case['state'] == 'fail'
+                                        for case in row['output']['cases']))
                     self.assertEqual(row["counts"]["passCases"], 2)
                     self.assertTrue((out / row["log"]).is_file())
                     self.assertEqual((directory / "viewer-build.log").read_text(encoding="utf-8"), "built\n")
@@ -1502,7 +1546,7 @@ class LedgerMutationTests(unittest.TestCase):
             # Each mutant executes one coherent evaluator snapshot, including
             # the typed runtime producers and pure adapter used by that runner.
             for name in ("runtime_evidence.py", "python_runtime_evidence.py", "node_runtime_evidence.cjs",
-                         "run_scientific_regressions.py"):
+                         "run_scientific_regressions.py", "scientific_inventory.py", "node_test_reporter.cjs"):
                 runner_path.with_name(name).write_bytes(RUNNER_PATH.with_name(name).read_bytes())
             python_source = PYTHON_HELPER_PATH.read_text(encoding="utf-8")
             sources = ((runner_path, source, mutations), (helper_path, parser_source, parser_mutations),

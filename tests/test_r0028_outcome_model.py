@@ -354,7 +354,8 @@ def load_tests(loader, tests, pattern):
     if pattern in (None, 'test_r0028_outcome_model.py'):
         from importlib import import_module
         for name in ('test_r0028_node_runtime', 'test_r0028_structured_evidence',
-                     'test_r0028_interruption_evidence', 'test_r0028_fixture_evaluations'):
+                     'test_r0028_interruption_evidence', 'test_r0028_fixture_evaluations',
+                     'test_r0028_mutation_sites', 'test_r0028_channel_scopes'):
             tests.addTests(loader.loadTestsFromModule(import_module(name)))
     return tests
 

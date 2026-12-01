@@ -15,9 +15,14 @@ if (process.env.SALAH_EVIDENCE_DIR && process.env.SALAH_EVIDENCE_TOKEN) {
   const directory = process.env.SALAH_EVIDENCE_DIR;
   const token = process.env.SALAH_EVIDENCE_TOKEN;
   const boundInputText = process.env.SALAH_EVIDENCE_INPUTS || '{}';
+  const channelText = process.env.SALAH_EVIDENCE_CHANNEL || '';
+  const reporterPath = process.env.SALAH_EVIDENCE_NODE_REPORTER || '';
+  const reporterHash = process.env.SALAH_EVIDENCE_NODE_REPORTER_SHA256 || '';
   const stream = randomUUID();
   const evaluations = new Map();
   const evaluationLaunches = new Map();
+  const observedLaunches = new Map();
+  const completedProcesses = new Map();
   const workerParentKey = 'salah-runtime-evidence/1';
   const inheritedWorker = workers.getEnvironmentData(workerParentKey);
   const lineage = !workers.isMainThread && inheritedWorker?.token === token
@@ -304,6 +309,78 @@ if (process.env.SALAH_EVIDENCE_DIR && process.env.SALAH_EVIDENCE_TOKEN) {
     value: Object.freeze({ begin: beginEvaluation }), configurable: false, writable: false,
   });
 
+  // These capabilities write through the SAME sequenced private stream as
+  // process observations. Neither a displayed title nor a reported case can
+  // invent, discharge or replace an independent process/cleanup obligation.
+  const assertionEvents = new Set([
+    'assertion.suite.start', 'assertion.site.register', 'assertion.site.members',
+    'assertion.case.start', 'assertion.site.start', 'assertion.site.outcome',
+    'assertion.case.outcome', 'assertion.suite.stop', 'assertion.issue',
+  ]);
+  Object.defineProperty(process, Symbol.for('salah-runtime-evidence.assertions/1'), {
+    value: Object.freeze({ record(event, data) {
+      if (!assertionEvents.has(event) || !data || typeof data !== 'object' || Array.isArray(data) ||
+          !data.owner || typeof data.owner.path !== 'string') {
+        throw new TypeError('invalid typed assertion observation');
+      }
+      const owner = ownerIdentity(data.owner.path, 'typed assertion observation');
+      if (owner.sha256 !== data.owner.sha256) throw new Error('assertion owner digest differs from its bound source');
+      record(event, data);
+    } }), configurable: false, writable: false,
+  });
+
+  if (reporterPath) {
+    const reporterEvents = new Set([
+      'node.test.run.start', 'node.test.start', 'node.test.outcome',
+      'node.test.plan', 'node.test.summary', 'node.test.run.stop',
+    ]);
+    Object.defineProperty(process, Symbol.for('salah-runtime-evidence.node-test/1'), {
+      value: Object.freeze({ record(event, data) {
+        if (!reporterEvents.has(event) || !data || typeof data !== 'object' || Array.isArray(data)) {
+          throw new TypeError('invalid typed Node reporter observation');
+        }
+        const digest = createHash('sha256').update(fs.readFileSync(reporterPath)).digest('hex');
+        if (digest !== reporterHash) throw new Error('Node reporter differs from its bound source');
+        record(event, data);
+      } }), configurable: false, writable: false,
+    });
+  }
+
+  function freezeTree(value) {
+    if (value && typeof value === 'object') {
+      for (const item of Object.values(value)) freezeTree(item);
+      Object.freeze(value);
+    }
+    return value;
+  }
+
+  Object.defineProperty(process, Symbol.for('salah-runtime-evidence.children/1'), {
+    value: Object.freeze({ completed(pid) {
+      const matches = completedProcesses.get(pid);
+      if (!Number.isSafeInteger(pid) || !matches || matches.length !== 1) {
+        throw new Error('completed Node child identity is absent or ambiguous');
+      }
+      const ending = matches[0];
+      const launch = observedLaunches.get(ending.launch);
+      if (!launch || launch.expectedRuntime !== 'node' || launch.mode !== 'spawnSync') {
+        throw new Error('completed scope requires one observed synchronous Node launch');
+      }
+      let channel;
+      try { channel = JSON.parse(channelText); } catch { throw new Error('original runtime channel descriptor unavailable'); }
+      if (channel.schema !== 'salah-runtime-channel/1' || channel.runtime !== 'node' || channel.token !== token ||
+          fs.realpathSync(channel.eventsDirectory) !== fs.realpathSync(directory) ||
+          fs.realpathSync(channel.helpers?.[0]?.path) !== fs.realpathSync(__filename)) {
+        throw new Error('original runtime channel identity changed');
+      }
+      channel.boundInputs = JSON.parse(boundInputText);
+      const state = ending.errorCode === 'ETIMEDOUT' ? 'timed-out' :
+        !ending.launched ? 'unavailable' : ending.signal || !Number.isInteger(ending.code) ? 'interrupted' : 'exited';
+      return freezeTree({ descriptor: channel,
+        execution: { state, returnCode: state === 'exited' ? ending.code : null },
+        scope: { parentStream: stream, launch: ending.launch, pid } });
+    } }), configurable: false, writable: false,
+  });
+
   function nativeMetadataOption(argv) {
     // These native CLI exits bypass JavaScript (including --require). --help
     // does run preloads and therefore retains the ordinary start obligation.
@@ -349,11 +426,13 @@ if (process.env.SALAH_EVIDENCE_DIR && process.env.SALAH_EVIDENCE_TOKEN) {
       scope.launch = id;
       evaluationLaunches.set(id, scope);
     }
-    record('child-launch', { launch: id, kind, mode,
+    const data = { launch: id, kind, mode,
       executable: typeof executable === 'string' ? executable : null,
       expectedRuntime: kind === 'worker' || node ? 'node' : null,
       runtimeIntent: metadataOption ? 'metadata' : 'execution', argv, metadataOption,
-      ...(scope ? { evaluation: evaluationId, environment: selectedEnvironment } : {}) });
+      ...(scope ? { evaluation: evaluationId, environment: selectedEnvironment } : {}) };
+    observedLaunches.set(id, data);
+    record('child-launch', data);
     return id;
   }
 
@@ -364,8 +443,14 @@ if (process.env.SALAH_EVIDENCE_DIR && process.env.SALAH_EVIDENCE_TOKEN) {
       threadId: Number.isInteger(facts.threadId) && facts.threadId >= 0 ? facts.threadId : null,
       code: Number.isInteger(facts.code) ? facts.code : null,
       signal: typeof facts.signal === 'string' ? facts.signal : null,
+      errorCode: typeof facts.error?.code === 'string' ? facts.error.code : null,
       error: facts.error ? describe(facts.error, null).message : null };
     record('child-end', data);
+    if (data.kind === 'process' && data.mode === 'spawnSync' && data.pid !== null) {
+      const matches = completedProcesses.get(data.pid) || [];
+      matches.push(data);
+      completedProcesses.set(data.pid, matches);
+    }
     const evaluation = evaluationLaunches.get(id);
     if (evaluation) evaluation.end = data;
   }
@@ -381,6 +466,9 @@ if (process.env.SALAH_EVIDENCE_DIR && process.env.SALAH_EVIDENCE_TOKEN) {
     return { SALAH_EVIDENCE_DIR: directory, SALAH_EVIDENCE_TOKEN: token,
              SALAH_EVIDENCE_PARENT_STREAM: stream, SALAH_EVIDENCE_LAUNCH: id,
              SALAH_EVIDENCE_NODE_PRELOAD: __filename, SALAH_EVIDENCE_INPUTS: boundInputText,
+             SALAH_EVIDENCE_CHANNEL: channelText,
+             SALAH_EVIDENCE_NODE_REPORTER: reporterPath,
+             SALAH_EVIDENCE_NODE_REPORTER_SHA256: reporterHash,
              NODE_OPTIONS: preloadOptions(nodeOptions) };
   }
 

@@ -5,6 +5,27 @@
   "r0022-baseline-balance": {
    "protocol": "case-lines",
    "expectedCases": 37
+  },
+  "r0021-reveal": {
+   "protocol": "auto",
+   "inputs": [
+    "tools/cp9/assertion_sites.cjs",
+    "tools/cp9/assertion_site_inventory.cjs"
+   ]
+  },
+  "r0025-continuity": {
+   "protocol": "auto",
+   "inputs": [
+    "tools/cp9/assertion_sites.cjs",
+    "tools/cp9/assertion_site_inventory.cjs"
+   ]
+  },
+  "r0025-lifecycle": {
+   "protocol": "auto",
+   "inputs": [
+    "tools/cp9/assertion_sites.cjs",
+    "tools/cp9/assertion_site_inventory.cjs"
+   ]
   }
  },
  "nativeTestGlobTimeoutSeconds": 600,
@@ -423,9 +444,19 @@
    "inputs": [
     "tests/r0025-mutations.cjs",
     "index.html",
-    "config.js"
+    "config.js",
+    "tools/cp9/assertion_sites.cjs",
+    "tools/cp9/assertion_site_inventory.cjs",
+    "tools/cp9/assertion_evidence.py",
+    "tools/cp9/mutation_credit.cjs",
+    "tools/cp9/mutation_child_evidence.py",
+    "tools/cp9/runtime_evidence.py",
+    "tools/cp9/node_runtime_evidence.cjs",
+    "tests/r0021-reveal.cjs",
+    "tests/r0025-continuity.cjs",
+    "tests/r0025-lifecycle.cjs"
    ],
-   "expectedCases": 12
+   "expectedCases": 20
   },
   {
    "name": "rlgwo-docs-contract",
@@ -1373,7 +1404,9 @@
     "config.js",
     "tools/cp9/runtime_evidence.py",
     "tools/cp9/python_runtime_evidence.py",
-    "tools/cp9/node_runtime_evidence.cjs"
+    "tools/cp9/node_runtime_evidence.cjs",
+    "tools/cp9/scientific_inventory.py",
+    "tools/cp9/node_test_reporter.cjs"
    ],
    "env": {
     "PYTHONUTF8": "1"
@@ -1506,13 +1539,17 @@
     "vendor/real-sky/tools/build_cp75_viewer.py",
     "tools/cp9/runtime_evidence.py",
     "tools/cp9/python_runtime_evidence.py",
-    "tools/cp9/node_runtime_evidence.cjs"
+    "tools/cp9/node_runtime_evidence.cjs",
+    "tools/cp9/scientific_inventory.py",
+    "tools/cp9/node_test_reporter.cjs",
+    "tests/scientific-inventory.json"
    ],
    "resultsDir": "{receipt}/scientific",
    "timeout": 900,
    "env": {
     "PYTHONUTF8": "1"
-   }
+   },
+   "scientificInventory": "tests/scientific-inventory.json"
   },
   {
    "name": "real-sky-r0034-a1-aureole-lattice",
@@ -1572,7 +1609,9 @@
     "tests/test_r0028_node_runtime.py",
     "tests/test_r0028_structured_evidence.py",
     "tests/test_r0028_interruption_evidence.py",
-    "tests/test_r0028_fixture_evaluations.py"
+    "tests/test_r0028_fixture_evaluations.py",
+    "tests/test_r0028_mutation_sites.py",
+    "tests/test_r0028_channel_scopes.py"
    ],
    "inputs": [
     "tests/test_r0028_outcome_model.py",
@@ -1585,12 +1624,28 @@
     "tests/test_r0028_interruption_evidence.py",
     "tools/cp9/run_scientific_regressions.py",
     "tests/test_r0028_fixture_evaluations.py",
-    "tools/cp9/fixture_evaluation.cjs"
+    "tools/cp9/fixture_evaluation.cjs",
+    "tests/test_r0028_mutation_sites.py",
+    "tests/test_r0028_channel_scopes.py",
+    "tools/cp9/assertion_sites.cjs",
+    "tools/cp9/assertion_site_inventory.cjs",
+    "tools/cp9/assertion_evidence.py",
+    "tools/cp9/mutation_credit.cjs",
+    "tools/cp9/mutation_child_evidence.py",
+    "tools/cp9/scientific_inventory.py",
+    "tools/cp9/node_test_reporter.cjs",
+    "tests/r0021-reveal.cjs",
+    "tests/r0025-continuity.cjs",
+    "tests/r0025-lifecycle.cjs",
+    "tests/r0025-mutations.cjs",
+    "index.html",
+    "config.js"
    ],
    "env": {
     "PYTHONUTF8": "1",
     "PYTHONDONTWRITEBYTECODE": "1"
-   }
+   },
+   "timeout": 300
   },
   {
    "name": "py-test_r0028_unittest_outcomes",
@@ -1638,7 +1693,8 @@
    ],
    "protocol": "unittest-cases",
    "covers": [
-    "tests/test_r0028_scientific_binding.py"
+    "tests/test_r0028_scientific_binding.py",
+    "tests/test_r0028_scientific_inventory.py"
    ],
    "inputs": [
     "tests/test_r0028_scientific_binding.py",
@@ -1646,12 +1702,19 @@
     "tools/cp9/run_scientific_regressions.py",
     "tools/cp9/runtime_evidence.py",
     "tools/cp9/python_runtime_evidence.py",
-    "tools/cp9/node_runtime_evidence.cjs"
+    "tools/cp9/node_runtime_evidence.cjs",
+    "tools/cp9/scientific_inventory.py",
+    "tools/cp9/node_test_reporter.cjs",
+    "tests/test_r0028_scientific_inventory.py",
+    "tests/scientific-inventory.json",
+    "vendor/real-sky/tests/cp7_source_acquisition_test.py",
+    "vendor/real-sky/tools/cp7_acquire_source.py"
    ],
    "env": {
     "PYTHONUTF8": "1",
     "PYTHONDONTWRITEBYTECODE": "1"
-   }
+   },
+   "timeout": 300
   },
   {
    "name": "py-test_r0028_source_binding",
@@ -1678,7 +1741,9 @@
     "tests/test_regression_ledger.py",
     "tools/cp9/runtime_evidence.py",
     "tools/cp9/python_runtime_evidence.py",
-    "tools/cp9/node_runtime_evidence.cjs"
+    "tools/cp9/node_runtime_evidence.cjs",
+    "tools/cp9/scientific_inventory.py",
+    "tools/cp9/node_test_reporter.cjs"
    ],
    "env": {
     "PYTHONUTF8": "1",
@@ -2106,7 +2171,7 @@
      "--playwright",
      "<playwright package>"
     ],
-    "protocol": "one JSON line per healthy scene / motion cell / fault cell on stdout and <out>/report.json (R2C-13/R2C-14; docs/state-contracts/R002C.md §5)"
+    "protocol": "one JSON line per healthy scene / motion cell / fault cell on stdout and <out>/report.json (R2C-13/R2C-14; docs/state-contracts/R002C.md \u00a75)"
    }
   },
   {
@@ -2141,7 +2206,7 @@
      "<tree>",
      "1800"
     ],
-    "protocol": "one JSON summary line of per-stage entry offsets (docs/state-contracts/R002C.md §3a)"
+    "protocol": "one JSON summary line of per-stage entry offsets (docs/state-contracts/R002C.md \u00a73a)"
    }
   },
   {
@@ -2203,7 +2268,7 @@
      "--playwright",
      "<playwright package>"
     ],
-    "protocol": "one JSON line per engine/pair cell and a final summary line {decision: DEFECT ESTABLISHED | NO DEFECT ESTABLISHED | INCOMPLETE}; <out>/report.json and .cn crops; exit 3 when INCOMPLETE (docs/state-contracts/R002E.md §2)"
+    "protocol": "one JSON line per engine/pair cell and a final summary line {decision: DEFECT ESTABLISHED | NO DEFECT ESTABLISHED | INCOMPLETE}; <out>/report.json and .cn crops; exit 3 when INCOMPLETE (docs/state-contracts/R002E.md \u00a72)"
    }
   },
   {

@@ -6,6 +6,7 @@ Set R0028_INTERRUPTION_EVIDENCE_DIR to retain the disposable fixture receipts.
 """
 from pathlib import Path
 import copy
+import hashlib
 import importlib.util
 import json
 import os
@@ -54,9 +55,12 @@ class InterruptionEvidenceTests(unittest.TestCase):
         fixture = root / 'fixture.py'
         fixture.write_text(textwrap.dedent(source).lstrip(), encoding='utf-8')
         options = {'env': {'PYTHONDONTWRITEBYTECODE': '1', 'PYTHONUTF8': '1'}}
+        inputs = ('fixture.py',)
         if protocol == 'scientific':
             options['resultsDir'] = str(out / 'scientific')
-        command = ('probe', (sys.executable, '-B', str(fixture)), ('fixture.py',), protocol, None, options)
+            options['scientificInventory'] = 'tests/scientific-inventory.json'
+            inputs += ('tests/scientific-inventory.json', 'tools/cp9/scientific_inventory.py')
+        command = ('probe', (sys.executable, '-B', str(fixture)), inputs, protocol, None, options)
         row = runner.execute_command(root, out, command, timeout)
         before = copy.deepcopy(row)
         row = runner.adjudicate(row, out, list(declarations), {})
@@ -140,7 +144,8 @@ class InterruptionEvidenceTests(unittest.TestCase):
         self.assertEqual(row['execution'], {'state': 'exited', 'returnCode': 0})
         self.assert_failed_case_without_credit(row, name, message)
 
-    def vendor(self, root, *, viewer="print('built')\n", javascript=None, python=None):
+    def vendor(self, root, *, viewer="print('built')\n", javascript=None, python=None,
+               js_name='ordinary green', python_method='test_ok'):
         vendor = root / 'vendor/real-sky'
         (vendor / 'tools').mkdir(parents=True)
         (vendor / 'tests').mkdir()
@@ -149,6 +154,21 @@ class InterruptionEvidenceTests(unittest.TestCase):
             "import test from 'node:test';test('ordinary green',()=>{});\n", encoding='utf-8')
         (vendor / 'tests/probe_test.py').write_text(python or
             'import unittest\nclass Fixture(unittest.TestCase):\n def test_ok(self): pass\n', encoding='utf-8')
+        # These expected identities are fixture declarations, not discoveries
+        # from a possibly interrupted or damaged scientific run.
+        digests = {path.relative_to(vendor).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
+                   for path in vendor.rglob('*') if path.is_file()}
+        vendor_digest = hashlib.sha256(''.join(path + '\0' + digests[path] + '\n'
+                                              for path in sorted(digests)).encode()).hexdigest()
+        inventory = {'schema': 'salah-scientific-inventory/2', 'vendorTree': 'vendor/real-sky',
+                     'vendorTreeSha256': vendor_digest,
+                     'javascript': [{'file': 'tests/probe.test.mjs', 'path': [js_name], 'expect': 'run'}],
+                     'python': [{'module': 'probe_test', 'class': 'Fixture', 'method': python_method, 'expect': 'run'}]}
+        (root / 'tests').mkdir()
+        (root / 'tests/scientific-inventory.json').write_text(json.dumps(inventory), encoding='utf-8')
+        helper = root / 'tools/cp9/scientific_inventory.py'
+        helper.parent.mkdir(parents=True)
+        helper.write_bytes((TOOLS / 'scientific_inventory.py').read_bytes())
 
     def scientific_wrapper(self, after=''):
         return ("from pathlib import Path\nimport contextlib, io, json, runpy\n"
@@ -170,7 +190,7 @@ class InterruptionEvidenceTests(unittest.TestCase):
                            + ("  os.write(1, bytes([255]))\n" if damage == 'nonutf8' else '')
                            + "  self.fail('nested typed failure')\n")
                 def prepare(root, out):
-                    self.vendor(root, python=program)
+                    self.vendor(root, python=program, python_method='test_beta')
                 after = ("(root / 'removed-scientific-log.txt').write_bytes((out / 'scientific-python.log').read_bytes())\n"
                          "(out / 'scientific-python.log').unlink()\n") if damage == 'missing' else ''
                 _, out, row = self.execute(damage, self.scientific_wrapper(after), protocol='scientific',
@@ -196,7 +216,8 @@ class InterruptionEvidenceTests(unittest.TestCase):
             javascript = ("import test from 'node:test';import fs from 'node:fs';\n"
                           f"fs.writeFileSync({json.dumps(str(pid_path))}, String(process.pid));\n"
                           "test('waiting after failed builder', async()=>{await new Promise(r=>setTimeout(r,20000));});\n")
-            self.vendor(root, viewer=f"raise RuntimeError({marker!r})\n", javascript=javascript)
+            self.vendor(root, viewer=f"raise RuntimeError({marker!r})\n", javascript=javascript,
+                        js_name='waiting after failed builder')
         root, out, row = self.execute('timeout', self.scientific_wrapper(), protocol='scientific',
                                       declarations=[self.declaration('viewer-build', 'exit 1')],
                                       prepare=prepare, timeout=2)

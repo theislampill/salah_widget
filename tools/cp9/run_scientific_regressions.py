@@ -24,6 +24,12 @@ def hashes(root):
             and 'dist' not in p.relative_to(root).parts}
 
 
+def tree_sha256(digests):
+    """Canonical oracle identity, independent of the discovered test count."""
+    return hashlib.sha256(''.join(path + '\0' + digests[path] + '\n'
+                                  for path in sorted(digests)).encode('utf-8')).hexdigest()
+
+
 def publish(out, result):
     # Readers see either the previous closed prefix or the next entire journal.
     temporary = out / 'results.json.tmp'
@@ -39,6 +45,7 @@ def run(root, out):
     invocation = os.environ.get('NATIVE_REGRESSION_INVOCATION')
     rows = []
     result = {'status': 'INCOMPLETE', 'complete': False, 'oracleUnchanged': None,
+              'vendorTreeSha256': tree_sha256(before), 'oracleCopySha256': None,
               'invocation': invocation, 'outputDirectory': str(out), 'commands': rows,
               'python': sys.version,
               'scope': 'Retained scientific tests and builders in an isolated copy. '
@@ -48,9 +55,16 @@ def run(root, out):
     with tempfile.TemporaryDirectory(prefix='cp9-science-') as temp:
         target = Path(temp) / 'science'
         shutil.copytree(source, target, ignore=shutil.ignore_patterns('__pycache__', 'dist'))
+        copied = hashes(target)
+        result['oracleCopySha256'] = tree_sha256(copied)
+        if copied != before:
+            result['oracleUnchanged'] = hashes(source) == before
+            result['setupError'] = 'disposable scientific copy differs from the bound source oracle'
+            publish(out, result)
+            return result
         (target / 'dist').mkdir()
         commands = [('viewer-build', [sys.executable, 'tools/build_cp75_viewer.py']),
-                    ('scientific-js', ['node', '--test', '--test-reporter=tap', '--test-concurrency=1',
+                    ('scientific-js', ['node', '--test', '--test-concurrency=1',
                                        *map(str, sorted((target / 'tests').glob('*.test.mjs')))]),
                     ('scientific-python', [sys.executable, '-m', 'unittest', 'discover', '-s', 'tests',
                                            '-p', '*_test.py', '-v'])]
@@ -60,7 +74,8 @@ def run(root, out):
             actual, environment, channel = runtime_evidence.prepare_runtime(
                 command, out / 'runtime' / name,
                 {**os.environ, 'PYTHONUTF8': '1', 'PYTHONDONTWRITEBYTECODE': '1'},
-                token=runtime_evidence.child_token(invocation, name) if invocation else None)
+                token=runtime_evidence.child_token(invocation, name) if invocation else None,
+                node_test_reporter=name == 'scientific-js')
             row = {'name': name, 'command': command, 'launchedCommand': actual, 'exitCode': None,
                    'execution': {'state': 'running', 'returnCode': None}, 'runtime': channel,
                    'seconds': 0.0, 'logSha256': None}

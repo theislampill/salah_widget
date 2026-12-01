@@ -24,6 +24,22 @@ _RUNTIME_PATH = Path(__file__).resolve().with_name('runtime_evidence.py')
 _RUNTIME_SPEC = importlib.util.spec_from_file_location('salah_runtime_evidence', _RUNTIME_PATH)
 runtime_evidence = importlib.util.module_from_spec(_RUNTIME_SPEC)
 exec(compile(_RUNTIME_PATH.read_bytes(), str(_RUNTIME_PATH), 'exec'), runtime_evidence.__dict__)
+SCIENTIFIC_INVENTORY_INPUT = 'tools/cp9/scientific_inventory.py'
+_scientific_inventory_module = None
+
+
+def scientific_inventory_module():
+    """Load the typed inventory authority only for opted-in scientific commands."""
+    global _scientific_inventory_module
+    if _scientific_inventory_module is None:
+        path = Path(__file__).resolve().with_name('scientific_inventory.py')
+        spec = importlib.util.spec_from_file_location('salah_scientific_inventory', path)
+        module = importlib.util.module_from_spec(spec)
+        exec(compile(path.read_bytes(), str(path), 'exec'), module.__dict__)
+        _scientific_inventory_module = module
+    return _scientific_inventory_module
+
+
 ROW_INVENTORY_INPUT = 'tools/cp9/row_inventory.cjs'
 ROW_INVENTORY_HELPER = ROOT / ROW_INVENTORY_INPUT
 NAMED = [
@@ -177,7 +193,8 @@ def build_plan(root, selected=None, out=None, manifest=None):
         if filename in SNAPSHOT_ONLY:
             argv += ('--cp8-snapshot-only',)
         override = overrides.get(Path(filename).stem, {})
-        specs.append((Path(filename).stem, argv, ('tests/' + filename, 'index.html', 'config.js'),
+        inputs = ('tests/' + filename, 'index.html', 'config.js', *override.get('inputs', []))
+        specs.append((Path(filename).stem, argv, inputs,
                       override.get('protocol', 'auto'), HISTORICAL.get(filename),
                       {key: override[key] for key in ('expectedCases',) if key in override}))
     if manifest:
@@ -443,6 +460,23 @@ def check_setup(root, spec):
                     reason = 'bound row inventory parser does not match the runner-side parser'
             except OSError:
                 reason = 'runner-side row inventory parser unavailable'
+    if spec[3] == 'scientific':
+        options = spec[5] if len(spec) > 5 else {}
+        inventory = options.get('scientificInventory')
+        bound = next((row for row in files if row['path'] == inventory), None)
+        helper = next((row for row in files if row['path'] == SCIENTIFIC_INVENTORY_INPUT), None)
+        if not isinstance(inventory, str) or bound is None or helper is None:
+            reason = 'scientific inventory and typed inventory helper must be declared as bound inputs'
+        elif bound['available'] and helper['available']:
+            try:
+                module = scientific_inventory_module()
+                if helper['sha256'] != digest(Path(__file__).resolve().with_name('scientific_inventory.py')):
+                    reason = 'bound scientific inventory helper does not match the runner-side helper'
+                problems = module.validate_inventory(strict_json(root / inventory))
+                if problems:
+                    reason = '; '.join(problems)
+            except (OSError, ValueError, UnicodeError) as error:
+                reason = 'scientific inventory unavailable or invalid: ' + str(error)
     return {'status': 'READY' if reason is None else 'INCOMPLETE', 'files': files,
             'history': history, 'reason': reason}
 
@@ -508,6 +542,12 @@ def load_population(root):
             errors.append(str(name) + ': case-lines requires a positive declared expectedCases')
         if not isinstance(entry.get('covers', []), list) or not isinstance(entry.get('inputs', []), list):
             errors.append(str(name) + ': covers/inputs must be lists')
+        if protocol == 'scientific':
+            inventory = entry.get('scientificInventory')
+            if (not isinstance(inventory, str) or not re.fullmatch(r'tests/[\w.-]+\.json', inventory)
+                    or inventory not in entry.get('inputs', [])
+                    or SCIENTIFIC_INVENTORY_INPUT not in entry.get('inputs', [])):
+                errors.append(str(name) + ': scientific requires a bound scientificInventory and typed inventory helper')
     for key in ('modules', 'exclusions'):
         for entry in manifest.get(key, []):
             if not isinstance(entry.get('path'), str) or not entry.get('reason') or (key == 'exclusions' and not entry.get('owner')):
@@ -517,6 +557,9 @@ def load_population(root):
             errors.append('protocol override must name a NAMED command and a known protocol: ' + name)
         if override.get('protocol') == 'case-lines' and (type(override.get('expectedCases')) is not int or override['expectedCases'] < 1):
             errors.append(name + ': case-lines requires a positive declared expectedCases')
+        if (not isinstance(override.get('inputs', []), list)
+                or any(not isinstance(path, str) or not path for path in override.get('inputs', []))):
+            errors.append(name + ': protocol override inputs must be a list of nonempty paths')
     return manifest, errors
 
 
@@ -531,7 +574,7 @@ def population_specs(manifest, out):
     specs = []
     for entry in manifest.get('commands', []):
         options = {key: entry[key] for key in ('env', 'timeout', 'expectedCases', 'resultsDir',
-                                             'rowInventory', 'outOfPopulationCases') if key in entry}
+                                             'rowInventory', 'outOfPopulationCases', 'scientificInventory') if key in entry}
         if 'resultsDir' in options:
             options['resultsDir'] = resolve(options['resultsDir'], out)
         argv = tuple(resolve(arg, out) for arg in entry['argv'])
@@ -667,6 +710,77 @@ def extended_result(format_name, cases, complete, reason, exclusions=()):
     return result
 
 
+def scientific_javascript_outcomes(members):
+    """Keep typed failures separate from inventory identities and ledger labels.
+
+    Official reporter outcomes arrive after their children. Only a suite's proven
+    child-failure rollup is derived; a cleanup hook remains its own obligation.
+    The exact leaf title remains the existing ledger display name.
+    """
+    cases, suites = [], []
+    for index, member in enumerate(members):
+        if member.get('unboundFailure'):
+            # A missing start or damaged ancestry denies inventory identity, not
+            # the independently recorded failure. Never invent a title path or
+            # let an ordinary case declaration discharge this obligation.
+            name = member.get('name')
+            if not isinstance(name, str):
+                name = '<unbound Node failure ' + member['eventKey'] + '>'
+            cases.append({'name': name, 'state': 'fail', 'message': first_line(member['message']),
+                          'kind': 'unbound-failure', 'source': 'node-test-events',
+                          'failureType': member.get('failureType'), 'failureCode': member.get('errorCode'),
+                          'identity': None, 'eventKey': member['eventKey']})
+            continue
+        failure = member['outcome'] == 'fail'
+        failure_type = member['failureType']
+        suite = member['type'] == 'suite'
+        children = []
+        previous = index - 1
+        while (previous >= 0 and not members[previous].get('unboundFailure')
+               and members[previous]['nesting'] > member['nesting']):
+            children.append(members[previous])
+            previous -= 1
+        derived = (suite and failure_type == 'subtestsFailed'
+                   and any(child['outcome'] == 'fail' for child in children))
+        name = member['identity']['path'][-1]
+        if suite:
+            suites.append({'name': name, 'state': 'fail' if failure else 'pass',
+                           'failureType': failure_type, 'derivedFromChildren': derived,
+                           'identity': member['identity']})
+            if not failure or derived:
+                continue
+        kind = 'case'
+        if failure_type in ('uncaughtException', 'unhandledRejection'):
+            kind = 'process'
+        elif suite or failure_type == 'hookFailed':
+            kind = 'hook'
+        elif failure and failure_type != 'testCodeFailure':
+            kind = 'tap-failure'
+        state = 'fail' if failure else 'pass'
+        if kind == 'case' and member['status'] in ('skip', 'todo'):
+            state = 'not-executed'
+        elif failure_type in ('cancelledByParent', 'testTimeoutFailure', 'testAborted'):
+            state = 'cancelled'
+        message = first_line(member['message'])
+        if kind not in ('hook', 'process') and failure and (
+                member.get('errorCode') == 'SETUP_INCOMPLETE' or SETUP_MARKER in message):
+            state = 'incomplete'
+        cases.append({'name': name, 'state': state, 'message': message, 'kind': kind,
+                      'failureType': failure_type, 'source': 'node-test-events',
+                      'failureCode': member.get('errorCode'),
+                      'identity': member['identity'], 'eventKey': member['eventKey']})
+    tests = [member for member in members if not member.get('unboundFailure') and member['type'] == 'test']
+    cancelled = {'cancelledByParent', 'testTimeoutFailure', 'testAborted'}
+    counts = {'tests': len(tests),
+              'pass': sum(member['status'] == 'run' and member['outcome'] == 'pass' for member in tests),
+              'fail': sum(member['status'] == 'run' and member['outcome'] == 'fail'
+                          and member['failureType'] not in cancelled for member in tests),
+              'cancelled': sum(member['status'] == 'run' and member['failureType'] in cancelled for member in tests),
+              'skipped': sum(member['status'] == 'skip' for member in tests),
+              'todo': sum(member['status'] == 'todo' for member in tests)}
+    return cases, suites, counts
+
+
 def classify_unittest_output(text, protocol, runtime=None):
     """Unittest authority comes only from its launched result callbacks."""
     if runtime is None:
@@ -791,6 +905,7 @@ def parse_extended_output(text, protocol, options):
         names = ['viewer-build', 'scientific-js', 'scientific-python']
         rows = receipt['commands']
         cases, issues, child_issues, runtime_children = [], [], [], []
+        channels, suite_outcomes = {}, []
         bound_files = [{'path': str(directory / 'results.json'), 'sha256': hashlib.sha256(receipt_bytes).hexdigest()}]
         sources = [{'name': 'scientific/results.json', 'sha256': hashlib.sha256(receipt_bytes).hexdigest()}]
         invocation = options.get('invocation')
@@ -849,6 +964,7 @@ def parse_extended_output(text, protocol, options):
                             for source in child_runtime['sources']]
                 runtime_children.append(child_runtime)
                 child_issues += runtime_evidence.runtime_issues(child_runtime)
+            channels[name] = child_runtime
             observed_exit = child_runtime.get('rootExit') if child_runtime else None
             if type(observed_exit) is not int and execution.get('state') == 'exited':
                 observed_exit = execution.get('returnCode')
@@ -879,19 +995,17 @@ def parse_extended_output(text, protocol, options):
                 continue
             if name == 'scientific-js':
                 js_terminal['exitCode'] = row.get('exitCode')
-                tap = classify_output(log, 'auto')
-                child_issues += [dict(issue, source='scientific-js') for issue in tap['evidence']['issues']]
-                js_terminal['counts'] = tap['counts']
-                if tap['counts'].get('cancelled'):
-                    issues.append('scientific JavaScript TAP contains cancelled cases')
-                if tap.get('setupFailure'):
-                    js_terminal['setupFailure'] = tap['setupFailure']
-                    issues.append('scientific JavaScript TAP reports setup failure')
-                if not tap['complete']:
-                    issues.append('scientific JavaScript TAP incomplete: ' + tap['reason'])
-                if row['exitCode'] != (1 if tap['counts'].get('fail') else 0):
-                    issues.append('scientific JavaScript TAP disagrees with child exit code ' + str(row['exitCode']))
-                sub = extract_cases(log, tap)
+                members, membership_issues = scientific_inventory_module().javascript_membership(child_runtime)
+                issues += membership_issues
+                sub, suites, js_terminal['counts'] = scientific_javascript_outcomes(members)
+                suite_outcomes += suites
+                setup_cases = [case for case in sub if case['state'] == 'incomplete']
+                if setup_cases:
+                    js_terminal['setupFailure'] = setup_cases[0]['message']
+                    issues.append('scientific JavaScript reports setup failure')
+                if row['exitCode'] != (1 if any(member['outcome'] == 'fail' and member['status'] == 'run'
+                                              for member in members) else 0):
+                    issues.append('scientific JavaScript typed outcomes disagree with child exit code ' + str(row['exitCode']))
             else:
                 python_terminal['exitCode'] = row.get('exitCode')
                 # Callback evidence remains available when the human log is
@@ -903,11 +1017,22 @@ def parse_extended_output(text, protocol, options):
                 if not python_output['complete']:
                     issues.append('scientific Python lifecycle incomplete')
                 if row['exitCode'] != (1 if python_terminal['counts']['failCases'] else 0):
-                    issues.append('scientific Python log disagrees with child exit code ' + str(row['exitCode']))
+                    issues.append('scientific Python typed outcomes disagree with child exit code ' + str(row['exitCode']))
             cases += [dict(case, name=name + ': ' + case['name']) for case in sub]
-        reason = '; '.join(issues) if issues else 'complete scientific receipt, runtime evidence and logs'
+        inventory = None
+        if options.get('scientificInventory'):
+            inventory = scientific_inventory_module().reconcile(
+                options['scientificInventory'], receipt, channels, options.get('capabilities'),
+                expected_inventory_sha256=options.get('scientificInventorySha256'))
+            issues += inventory['problems']
+            bound_files += inventory['boundEvidence']
+            sources += [{'name': source['path'], 'sha256': source['sha256']} for source in inventory['sources']]
+        else:
+            issues.append('scientific inventory is not bound to this command')
+        reason = '; '.join(dict.fromkeys(issues)) if issues else 'complete scientific receipt, typed membership and runtime evidence'
         return dict(extended_result('scientific', cases, not issues, reason),
                     scientificJs=js_terminal, scientificPython=python_terminal, sources=sources, issues=child_issues,
+                    scientificInventory=inventory, suiteOutcomes=suite_outcomes,
                     runtimeChildren=runtime_children, boundEvidence=bound_files)
     raise ValueError('unknown extended protocol ' + str(protocol))
 
@@ -1133,7 +1258,7 @@ def conserve_output(text, output, extra_issues=()):
         if case['state'] == 'fail' and case['kind'] == 'process' and case.get('failureType'):
             issues.append(evidence_issue('reported-process-failure', f"{case['name']}: {case['message'] or case['failureType']}",
                                          kind='failure', source=case['source']))
-        if case['state'] == 'fail' and case['kind'] not in ('hook', 'fixture', 'process') and SETUP_MARKER in case['message']:
+        if case['state'] == 'fail' and case['kind'] not in ('hook', 'fixture', 'process', 'unbound-failure') and SETUP_MARKER in case['message']:
             case['state'] = 'incomplete'
         if output['format'] == 'tap' and output['counts'].get('cancelled') and not output['counts'].get('fail') and case['state'] == 'fail' and case.get('failureType') is None:
             case['state'] = 'cancelled'
@@ -1415,6 +1540,12 @@ def execute_command(root, out, spec, timeout, stop_reason=None):
            'counts': {}, 'log': log.name, 'explicitExclusions': [], 'caseExclusions': [], 'status': 'INCOMPLETE',
            'execution': {'state': 'not-started', 'returnCode': None}, 'lifecycle': ['selected']}
     row['setup'] = check_setup(root, spec)
+    if protocol == 'scientific' and row['setup']['status'] == 'READY':
+        inventory = options['scientificInventory']
+        options['scientificInventorySha256'] = next(item['sha256'] for item in row['setup']['files']
+                                                   if item['path'] == inventory)
+        options['scientificInventory'] = str((root / inventory).resolve())
+        options['capabilities'] = probe_capabilities(out / 'tmp' / name / 'inventory-capabilities')
     row['lifecycle'].append('setup-checked')
     if disposition:
         if (not isinstance(disposition, dict) or not disposition.get('reason')

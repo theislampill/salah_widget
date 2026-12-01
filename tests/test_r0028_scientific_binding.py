@@ -5,6 +5,7 @@ disposable vendor fixture. They do not qualify the retained scientific product.
 """
 from pathlib import Path
 import hashlib
+import importlib.util
 import json
 import os
 import subprocess
@@ -24,6 +25,7 @@ class ScientificBindingTests(unittest.TestCase):
         self.addCleanup(self.temporary.cleanup)
         self.base = Path(self.temporary.name)
         self.root = self.base / 'source'
+        self.javascript_name = 'built viewer is available'
         vendor = self.root / 'vendor/real-sky'
         (vendor / 'tools').mkdir(parents=True)
         (vendor / 'tests').mkdir()
@@ -117,6 +119,7 @@ class ScientificBindingTests(unittest.TestCase):
         self.assertEqual(result.get('outputDirectory'), str(out.resolve()))
 
     def scientific_failure(self, name):
+        self.javascript_name = name
         (self.root / 'vendor/real-sky/tests/viewer.test.mjs').write_text(
             "import test from 'node:test';\nimport assert from 'node:assert/strict';\n"
             f"test({json.dumps(name)}, () => assert.fail({json.dumps('controlled ' + name)}));\n",
@@ -126,10 +129,13 @@ class ScientificBindingTests(unittest.TestCase):
         tools = self.root / 'tools/cp9'
         tools.mkdir(parents=True, exist_ok=True)
         (tools / PRODUCER.name).write_bytes(PRODUCER.read_bytes())
-        for helper in ('runtime_evidence.py', 'python_runtime_evidence.py', 'node_runtime_evidence.cjs'):
+        helpers = ('runtime_evidence.py', 'python_runtime_evidence.py', 'node_runtime_evidence.cjs',
+                   'node_test_reporter.cjs', 'scientific_inventory.py')
+        for helper in helpers:
             (tools / helper).write_bytes(PRODUCER.with_name(helper).read_bytes())
         (self.root / 'tests').mkdir(exist_ok=True)
-        inputs = ['tools/cp9/' + PRODUCER.name]
+        inputs = ['tools/cp9/' + PRODUCER.name, *['tools/cp9/' + helper for helper in helpers],
+                  'tests/scientific-inventory.json']
         argv = ['{python}', '-B', inputs[0], '--output', '{receipt}/scientific']
         if copy_log_from is not None:
             # A real producer runs first. Then a plausible stale-log copy replaces
@@ -148,8 +154,20 @@ class ScientificBindingTests(unittest.TestCase):
             argv = ['{python}', '-B', inputs[-1], '{receipt}/scientific']
         manifest = {'schema': 'salah-regression-population/1', 'nativeTestGlob': [],
                     'commands': [{'name': 'vendor-scientific', 'argv': argv, 'inputs': inputs,
-                                  'protocol': 'scientific', 'resultsDir': str(results_dir)}],
+                                  'protocol': 'scientific', 'resultsDir': str(results_dir),
+                                  'scientificInventory': 'tests/scientific-inventory.json'}],
                     'modules': [], 'exclusions': []}
+        vendor = self.root / 'vendor/real-sky'
+        files = {path.relative_to(vendor).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
+                 for path in vendor.rglob('*') if path.is_file()}
+        vendor_digest = hashlib.sha256(''.join(path + '\0' + files[path] + '\n'
+                                              for path in sorted(files)).encode('utf-8')).hexdigest()
+        inventory = {'schema': 'salah-scientific-inventory/2', 'vendorTree': 'vendor/real-sky',
+                     'vendorTreeSha256': vendor_digest,
+                     'javascript': [{'file': 'tests/viewer.test.mjs', 'path': [self.javascript_name], 'expect': 'run'}],
+                     'python': [{'module': 'viewer_test', 'class': 'ViewerTests',
+                                 'method': 'test_built_viewer_is_available', 'expect': 'run'}]}
+        (self.root / 'tests/scientific-inventory.json').write_text(json.dumps(inventory), encoding='utf-8')
         ledger = {'schema': 'salah-expected-failures/1', 'entries': [{
             'id': 'R28-CONTROL-BETA', 'status': 'active', 'kind': 'case-fail',
             'command': 'vendor-scientific', 'case': 'scientific-js: beta',
@@ -223,6 +241,19 @@ class ScientificBindingTests(unittest.TestCase):
                 self.assertEqual(result['ledger']['declared'], [])
                 self.assertEqual(row['ledger']['expectedFail'], [])
                 self.assertIn('R28-CONTROL-BETA', row['ledger']['notAdjudicated'])
+
+
+def load_tests(loader, tests, pattern):
+    # Keep the established canonical command while extending its independent
+    # real-child controls. The population manifest registers this module as an
+    # imported instrument and binds its producer/helper dependencies explicitly.
+    path = Path(__file__).with_name('test_r0028_scientific_inventory.py')
+    spec = importlib.util.spec_from_file_location('r0028_scientific_inventory_controls', path)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    exec(compile(path.read_bytes(), str(path), 'exec'), module.__dict__)
+    tests.addTests(loader.loadTestsFromModule(module))
+    return tests
 
 
 if __name__ == '__main__':

@@ -16,6 +16,17 @@ from collections import Counter
 
 SCHEMA = 'salah-runtime-events/1'
 HERE = Path(__file__).resolve().parent
+NODE_EVENTS = frozenset({
+    'node.test.run.start', 'node.test.start', 'node.test.outcome',
+    'node.test.plan', 'node.test.summary', 'node.test.run.stop',
+    'assertion.suite.start', 'assertion.site.register', 'assertion.site.members',
+    'assertion.case.start', 'assertion.site.start', 'assertion.site.outcome',
+    'assertion.case.outcome', 'assertion.suite.stop', 'assertion.issue',
+})
+RUNTIME_EVENTS = frozenset({
+    'start', 'exit', 'uncaught', 'rejection', 'exception',
+    'evaluation-open', 'evaluation-consumed', 'child-launch', 'child-end', 'child-terminate',
+})
 
 
 def sha256(data):
@@ -60,9 +71,12 @@ def child_token(invocation, name):
     return sha256(('scientific-child\0' + invocation + '\0' + name).encode('utf-8'))
 
 
-def prepare_runtime(argv, directory, environment, *, token=None, bound_inputs=None):
+def prepare_runtime(argv, directory, environment, *, token=None, bound_inputs=None,
+                    node_test_reporter=False):
     """Return (actual argv, environment, private channel descriptor)."""
     runtime = runtime_kind(argv)
+    if node_test_reporter and runtime != 'node':
+        raise ValueError('typed Node test reporter requires a Node command')
     env = dict(environment)
     previous = env.pop('SALAH_EVIDENCE_NODE_PRELOAD', None)
     if previous:
@@ -94,10 +108,25 @@ def prepare_runtime(argv, directory, environment, *, token=None, bound_inputs=No
         env['NODE_OPTIONS'] = ('--require ' + json.dumps(str(helper), ensure_ascii=False)
                                + ' ' + env.get('NODE_OPTIONS', '')).strip()
         actual = list(argv)
+        if node_test_reporter:
+            reporter = code / 'node_test_reporter.cjs'
+            reporter_data = (HERE / reporter.name).read_bytes()
+            reporter.write_bytes(reporter_data)
+            reporter_hash = sha256(reporter_data)
+            descriptor['nodeTestReporter'] = True
+            descriptor['helpers'].append({'path': str(reporter), 'sha256': reporter_hash})
+            env['SALAH_EVIDENCE_NODE_REPORTER'] = str(reporter)
+            env['SALAH_EVIDENCE_NODE_REPORTER_SHA256'] = reporter_hash
+            actual[1:1] = ['--test-reporter=tap', '--test-reporter-destination=stdout',
+                           '--test-reporter=' + str(reporter), '--test-reporter-destination=stdout']
     else:
         adapter = load_python_adapter(helper, sha256(data))
         actual = adapter.instrumented_python_argv(list(argv), helper_path=helper)
     descriptor['command'] = actual
+    if runtime == 'node':
+        env['SALAH_EVIDENCE_CHANNEL'] = json.dumps(
+            {key: value for key, value in descriptor.items() if key != 'boundInputs'},
+            ensure_ascii=True)
     return actual, env, descriptor
 
 
@@ -120,32 +149,44 @@ def descriptor_error(descriptor):
     if not directory.is_absolute() or Path(descriptor['eventsDirectory']) != directory / 'events':
         return 'runtime event directory is outside its bound channel'
     name = 'node_runtime_evidence.cjs' if descriptor['runtime'] == 'node' else 'python_runtime_evidence.py'
+    names = [name]
+    if 'nodeTestReporter' in descriptor:
+        if descriptor['runtime'] != 'node' or descriptor['nodeTestReporter'] is not True:
+            return 'runtime Node test reporter opt-in is invalid'
+        names.append('node_test_reporter.cjs')
     helpers = descriptor.get('helpers')
-    if (not isinstance(helpers, list) or len(helpers) != 1 or not isinstance(helpers[0], dict)
-            or helpers[0].get('path') != str(directory / 'code' / name)
-            or not isinstance(helpers[0].get('sha256'), str)
-            or re.fullmatch('[0-9a-f]{64}', helpers[0]['sha256']) is None):
+    if (not isinstance(helpers, list) or len(helpers) != len(names)
+            or any(not isinstance(helper, dict)
+                   or helper.get('path') != str(directory / 'code' / helper_name)
+                   or not isinstance(helper.get('sha256'), str)
+                   or re.fullmatch('[0-9a-f]{64}', helper['sha256']) is None
+                   for helper, helper_name in zip(helpers, names))):
         return 'runtime producer identity is invalid'
     try:
         if (directory / 'events').resolve().parent != directory.resolve():
             return 'runtime events escape their private directory'
-        if (directory / 'code' / name).resolve().parent != (directory / 'code').resolve():
+        if any((directory / 'code' / helper_name).resolve().parent != (directory / 'code').resolve()
+               for helper_name in names):
             return 'runtime producer escapes its private directory'
     except OSError:
         return 'runtime channel path is unavailable'
     return None
 
 
-def capture_runtime(descriptor, execution):
-    """Capture all available facts even when another stream is malformed."""
-    if descriptor is None:
-        return None
-    invalid = descriptor_error(descriptor)
-    if invalid:
-        return {'schema': 'salah-runtime-channel/1', 'records': [], 'sources': [],
-                'issues': [issue('runtime-descriptor-invalid', invalid)], 'complete': False,
-                'rootStream': None, 'rootExit': None}
-    errors, records, sources, streams = [], [], [], {}
+def _invalid_capture(message):
+    return {'schema': 'salah-runtime-channel/1', 'records': [], 'sources': [],
+            'issues': [issue('runtime-descriptor-invalid', message)], 'complete': False,
+            'rootStream': None, 'rootExit': None}
+
+
+def _read_runtime_channel(descriptor):
+    """One strict parser for full captures and completed-subtree reads.
+
+    Record errors remain attached to their stream and physical ordinal. A live
+    unrelated worker may be between writes; that cannot invalidate another
+    child's already completed bytes. Helper and directory errors stay global.
+    """
+    errors, sources, entries = [], [], {}
     for helper in descriptor['helpers']:
         try:
             if sha256(Path(helper['path']).read_bytes()) != helper['sha256']:
@@ -160,19 +201,27 @@ def capture_runtime(descriptor, execution):
         paths = []
         errors.append(issue('runtime-channel-missing', 'private runtime channel is unavailable'))
     for path in paths:
-        if not path.is_file() or path.suffix != '.jsonl':
+        if (not path.is_file() or path.suffix != '.jsonl'
+                or path.resolve().parent != directory.resolve()):
             errors.append(issue('runtime-channel-member', 'unexpected private channel member'))
             continue
+        entry = {'path': str(path), 'records': [], 'errors': [], 'raw': None, 'ends': []}
+        entries[path.stem] = entry
         try:
             raw = path.read_bytes()
         except OSError:
-            errors.append(issue('runtime-channel-unreadable', 'runtime stream cannot be read'))
+            entry['errors'].append((None, issue('runtime-channel-unreadable', 'runtime stream cannot be read')))
             continue
-        sources.append({'path': str(path), 'sha256': sha256(raw)})
+        entry['raw'] = raw
+        entry['source'] = {'path': str(path), 'sha256': sha256(raw)}
+        lines = raw.split(b'\n')[:-1] if raw.endswith(b'\n') else raw.split(b'\n')
         if not raw.endswith(b'\n'):
-            errors.append(issue('runtime-channel-truncated', 'runtime stream lacks its final record boundary'))
-        stream = []
-        for ordinal, line in enumerate(raw.split(b'\n')[:-1] if raw.endswith(b'\n') else raw.split(b'\n')):
+            entry['errors'].append((len(lines) - 1, issue(
+                'runtime-channel-truncated', 'runtime stream lacks its final record boundary')))
+        stream, offset = entry['records'], 0
+        for ordinal, line in enumerate(lines):
+            offset += len(line) + (1 if offset + len(line) < len(raw) else 0)
+            entry['ends'].append(offset)
             try:
                 record = strict_json(line.decode('utf-8'))
                 if (not isinstance(record, dict) or record.get('schema') != SCHEMA
@@ -181,41 +230,56 @@ def capture_runtime(descriptor, execution):
                         or record.get('runtime') not in ('node', 'python')
                         or type(record.get('pid')) is not int or record['pid'] <= 0
                         or type(record.get('ppid')) is not int
+                        or record.get('runtime') == 'node' and
+                        (type(record.get('threadId')) is not int or record['threadId'] < 0)
                         or type(record.get('seq')) is not int or record['seq'] != ordinal
                         or not isinstance(record.get('event'), str)
                         or not isinstance(record.get('data'), dict)):
                     raise ValueError('record identity, type or sequence does not match its channel')
-                if stream and any(record[key] != stream[0][key] for key in ('runtime', 'pid', 'ppid')):
+                if stream and any(record.get(key) != stream[0].get(key)
+                                  for key in ('runtime', 'pid', 'ppid', 'threadId')):
                     raise ValueError('runtime identity changes inside one stream')
             except (ValueError, UnicodeError) as error:
-                errors.append(issue('runtime-record-invalid', str(error)))
+                entry['errors'].append((ordinal, issue('runtime-record-invalid', str(error))))
                 continue
             stream.append(record)
-            records.append(record)
-        streams[path.stem] = stream
+    return {'issues': errors, 'sources': sources, 'entries': entries}
+
+
+def _validate_runtime(descriptor, execution, streams, errors, *, boundary=None):
+    """Pure lifecycle validation shared by complete channels and child scopes."""
+    execution = execution if isinstance(execution, dict) else {}
+    records = [record for stream in streams.values() for record in stream]
     if not streams:
         errors.append(issue('runtime-channel-empty', 'required runtime preload/launcher produced no stream'))
     starts = {}
     for name, stream in streams.items():
         if not stream or stream[0]['event'] != 'start' or stream[0]['seq'] != 0:
             continue
-        data = stream[0]['data']
-        if any(data.get(field) is not None and not isinstance(data[field], str)
-               for field in ('parentStream', 'launch')):
+        if not _valid_start_lineage(stream[0]):
             errors.append(issue('runtime-start-identity', 'runtime parent and launch identities must be strings or null'))
             continue
         starts[name] = stream[0]
-    roots = [record for record in starts.values()
-             if not record['data'].get('parentStream') and record['runtime'] == descriptor['runtime']
-             and record['ppid'] == descriptor['parentPid']]
+    if boundary is None:
+        roots = [record for record in starts.values()
+                 if not record['data'].get('parentStream') and record['runtime'] == descriptor['runtime']
+                 and record['ppid'] == descriptor['parentPid']]
+    else:
+        key = boundary['scope']['parentStream'], boundary['scope']['launch']
+        roots = [record for record in starts.values()
+                 if (record['data'].get('parentStream'), record['data'].get('launch')) == key]
     if len(roots) != 1:
         errors.append(issue('runtime-root-identity', 'one current runner child start is required'))
     launches, ends, terminations = {}, {}, {}
-    allowed = {'start', 'exit', 'uncaught', 'rejection', 'exception', 'evaluation-open', 'evaluation-consumed',
-               'child-launch', 'child-end', 'child-terminate'}
+    if boundary is not None:
+        key = boundary['scope']['parentStream'], boundary['scope']['launch']
+        if boundary['launch'] is not None:
+            launches[key] = boundary['launch']
+        if boundary['end'] is not None:
+            ends[key] = boundary['end']
     for record in records:
         event, data = record['event'], record['data']
-        if event not in allowed and not (record['runtime'] == 'python' and event.startswith('unittest.')):
+        if not _known_runtime_event(record):
             errors.append(issue('runtime-event-unknown', 'unknown runtime event'))
         if event not in ('child-launch', 'child-end', 'child-terminate'):
             continue
@@ -232,6 +296,8 @@ def capture_runtime(descriptor, execution):
                 errors.append(issue('runtime-end-duplicate', 'child completion identity is repeated'))
             ends[key] = record
         elif event == 'child-terminate':
+            if key in terminations:
+                errors.append(issue('runtime-termination-duplicate', 'child termination identity is repeated'))
             terminations[key] = record
     for key, launch in launches.items():
         end = ends.get(key)
@@ -262,6 +328,10 @@ def capture_runtime(descriptor, execution):
                 errors.append(issue('runtime-child-uninstrumented', 'required Node child has no unique preload start'))
             else:
                 start = matching[0]
+                if (data.get('kind') == 'process' and start['ppid'] != launch['pid']
+                        or data.get('kind') == 'worker' and
+                        (start['pid'] != launch['pid'] or start['ppid'] != launch['ppid'])):
+                    errors.append(issue('runtime-child-parent-identity', 'child runtime disagrees with its parent process'))
                 for field in ('pid', 'threadId'):
                     observed = end['data'].get(field)
                     if observed is not None and (type(observed) is not int or observed != start.get(field)):
@@ -298,12 +368,185 @@ def capture_runtime(descriptor, execution):
             root_exit = exits[0]['data'].get('code')
             if execution.get('state') == 'exited' and root_exit != execution.get('returnCode'):
                 errors.append(issue('runtime-exit-disagreement', 'runtime exit differs from the observed child exit'))
-    if execution.get('state') != 'exited' or execution.get('returnCode', 0) is None or execution.get('returnCode', 0) < 0:
+    if (execution.get('state') != 'exited' or type(execution.get('returnCode')) is not int
+            or execution['returnCode'] < 0):
         errors.append(issue('runtime-execution-incomplete', 'runner child did not finish normally'))
     evaluations = capture_evaluations(descriptor, records, streams, starts, launches, ends, errors)
-    return dict(descriptor, records=records, sources=sources, issues=errors, evaluations=evaluations,
-                complete=not errors, rootStream=roots[0]['stream'] if len(roots) == 1 else None,
-                rootExit=root_exit)
+    return {'records': records, 'issues': errors, 'evaluations': evaluations,
+            'complete': not errors, 'rootStream': roots[0]['stream'] if len(roots) == 1 else None,
+            'rootExit': root_exit}
+
+
+def capture_runtime(descriptor, execution):
+    """Capture all available facts even when another stream is malformed."""
+    if descriptor is None:
+        return None
+    invalid = descriptor_error(descriptor)
+    if invalid:
+        return _invalid_capture(invalid)
+    snapshot = _read_runtime_channel(descriptor)
+    errors, sources, streams = list(snapshot['issues']), list(snapshot['sources']), {}
+    for name, entry in snapshot['entries'].items():
+        streams[name] = entry['records']
+        errors.extend(error for _, error in entry['errors'])
+        if 'source' in entry:
+            sources.append(entry['source'])
+    return dict(descriptor, sources=sources, **_validate_runtime(descriptor, execution, streams, errors))
+
+
+def _scope_error(scope):
+    if (not isinstance(scope, dict) or set(scope) != {'parentStream', 'launch', 'pid'}
+            or not isinstance(scope.get('parentStream'), str) or not scope['parentStream']
+            or any(char in scope['parentStream'] for char in ('/', '\\', '\0'))
+            or scope['parentStream'] in ('.', '..')
+            or not isinstance(scope.get('launch'), str) or not scope['launch']
+            or type(scope.get('pid')) is not int or scope['pid'] <= 0):
+        return 'completed child scope identity is invalid'
+    return None
+
+
+def _valid_start_lineage(record):
+    data = record['data']
+    return (all(data.get(field) is None or isinstance(data[field], str) and bool(data[field])
+                for field in ('parentStream', 'launch'))
+            and bool(data.get('parentStream')) == bool(data.get('launch')))
+
+
+def _known_runtime_event(record):
+    event = record['event']
+    return (event in RUNTIME_EVENTS or record['runtime'] == 'node' and event in NODE_EVENTS
+            or record['runtime'] == 'python' and event.startswith('unittest.'))
+
+
+def _scope_members(entries, scope):
+    """Select by original lineage, retaining identifiable damaged children.
+
+    A missing start denies completion but must not hide an already captured
+    exception from the PID that the parent observed. Such damaged streams are
+    retained only when their typed process/thread identity belongs to a bound
+    child end; valid unrelated starts never enter this fallback.
+    """
+    births = {name: [record for record in entry['records']
+                     if record['event'] == 'start' and _valid_start_lineage(record)]
+              for name, entry in entries.items()}
+    key = scope['parentStream'], scope['launch']
+    selected = {name for name, starts in births.items()
+                if any((start['data'].get('parentStream'), start['data'].get('launch')) == key
+                       for start in starts)}
+    selected.update(name for name, entry in entries.items() if not births[name]
+                    and any(record['pid'] == scope['pid'] for record in entry['records']))
+    while True:
+        identities = [(record['data'].get('pid'), record['data'].get('threadId'))
+                      for name in selected for record in entries[name]['records']
+                      if record['event'] == 'child-end' and record['data'].get('launched') is True]
+        added = {name for name, starts in births.items()
+                 if any(start['data'].get('parentStream') in selected for start in starts)}
+        added.update(name for name, entry in entries.items() if not births[name]
+                     and any(record['pid'] == pid and (thread is None or record.get('threadId') == thread)
+                             for record in entry['records'] for pid, thread in identities))
+        added -= selected
+        if not added:
+            return selected
+        selected.update(added)
+
+
+def _capture_runtime_scope(descriptor, execution, scope, snapshot):
+    """Compose a completed scope using the same parser and pure validator."""
+    errors, sources = list(snapshot['issues']), list(snapshot['sources'])
+    if not isinstance(execution, dict):
+        errors.append(issue('runtime-scope-execution', 'scope execution identity is malformed'))
+        execution = {}
+    entries = snapshot['entries']
+    selected = _scope_members(entries, scope)
+    streams = {}
+    for name in sorted(selected):
+        entry = entries[name]
+        streams[name] = entry['records']
+        errors.extend(error for _, error in entry['errors'])
+        if 'source' in entry:
+            sources.append(entry['source'])
+
+    parent = entries.get(scope['parentStream'])
+    launch = end = parent_prefix = None
+    if parent is None:
+        errors.append(issue('runtime-scope-parent-missing', 'completed scope parent stream is unavailable'))
+    else:
+        launches = [record for record in parent['records'] if record['event'] == 'child-launch'
+                    and record['data'].get('launch') == scope['launch']]
+        ends = [record for record in parent['records'] if record['event'] == 'child-end'
+                and record['data'].get('launch') == scope['launch']]
+        if len(launches) != 1 or len(ends) != 1:
+            errors.append(issue('runtime-scope-boundary', 'scope needs one parent launch and one observed child end'))
+        launch = launches[0] if launches else None
+        end = ends[0] if ends else None
+        if end is not None and parent['raw'] is not None:
+            prefix_bytes = parent['ends'][end['seq']]
+            parent_prefix = {'path': parent['path'], 'sha256': sha256(parent['raw'][:prefix_bytes]),
+                             'prefixBytes': prefix_bytes, 'endSeq': end['seq']}
+            sources.append(parent_prefix)
+            errors.extend(error for ordinal, error in parent['errors']
+                          if ordinal is None or ordinal <= end['seq'])
+            prefix = [record for record in parent['records'] if record['seq'] <= end['seq']]
+            if any(not _known_runtime_event(record) for record in prefix):
+                errors.append(issue('runtime-event-unknown', 'unknown runtime event in scope parent prefix'))
+            starts = [record for record in prefix if record['event'] == 'start']
+            if (len(starts) != 1 or not prefix or prefix[0] is not starts[0]
+                    or starts[0]['seq'] != 0 or starts[0]['runtime'] != 'node'
+                    or not _valid_start_lineage(starts[0])):
+                errors.append(issue('runtime-scope-parent-start', 'scope parent has no unique first Node start'))
+            elif not starts[0]['data'].get('parentStream') and starts[0]['ppid'] != descriptor['parentPid']:
+                errors.append(issue('runtime-scope-parent-identity', 'scope parent disagrees with the original runner launch'))
+            if launch is not None:
+                birth, ending = launch['data'], end['data']
+                if (launch['seq'] >= end['seq']
+                        or birth.get('expectedRuntime') != 'node'
+                        or birth.get('kind') != 'process' or birth.get('mode') != 'spawnSync'
+                        or ending.get('kind') != 'process' or ending.get('mode') != 'spawnSync'
+                        or ending.get('launched') is not True
+                        or type(ending.get('pid')) is not int or ending['pid'] != scope['pid']
+                        or type(ending.get('code')) is not int or ending['code'] < 0
+                        or ending.get('signal') is not None or ending.get('error') is not None
+                        or ending.get('errorCode') is not None
+                        or execution.get('state') != 'exited'
+                        or type(execution.get('returnCode')) is not int
+                        or execution['returnCode'] != ending['code']):
+                    errors.append(issue('runtime-scope-completion', 'scope identity or actual completion disagrees with its parent'))
+            for name in selected:
+                for start in entries[name]['records']:
+                    if (start['event'] == 'start'
+                            and (start['data'].get('parentStream'), start['data'].get('launch'))
+                            == (scope['parentStream'], scope['launch'])
+                            and (start['runtime'] != 'node' or start['pid'] != scope['pid']
+                                 or start.get('threadId') != 0
+                                 or len(starts) == 1 and start['ppid'] != starts[0]['pid'])):
+                        errors.append(issue('runtime-scope-child-identity', 'scope child disagrees with the observed parent identity'))
+        else:
+            errors.extend(error for _, error in parent['errors'])
+            if 'source' in parent:
+                sources.append(parent['source'])
+    boundary = {'scope': scope, 'launch': launch, 'end': end}
+    validated = _validate_runtime(descriptor, execution, streams, errors, boundary=boundary)
+    return dict(descriptor, scope=dict(scope), scopeExecution=dict(execution),
+                scopedStreams=sorted(selected), parentPrefix=parent_prefix, sources=sources, **validated)
+
+
+def capture_runtime_scope(descriptor, execution, scope):
+    """Read one completed direct Node child without closing its outer channel.
+
+    The frozen parent's launch and observed completion corroborate the original
+    child identity. Selected descendants use their complete immutable bytes;
+    only the parent's prefix through that completion is bound. Active siblings
+    and later parent records are outside this receipt, and remain obligations
+    of the independent final full-channel capture.
+    """
+    invalid = descriptor_error(descriptor)
+    if invalid:
+        return _invalid_capture(invalid)
+    invalid = _scope_error(scope)
+    if invalid:
+        return dict(descriptor, records=[], sources=[], evaluations=[], complete=False,
+                    rootStream=None, rootExit=None, issues=[issue('runtime-scope-invalid', invalid)])
+    return _capture_runtime_scope(descriptor, execution, scope, _read_runtime_channel(descriptor))
 
 
 def capture_evaluations(descriptor, records, streams, starts, launches, ends, errors):
@@ -426,6 +669,10 @@ def runtime_issues(runtime, cases=()):
         else:
             result.append(issue('runtime-evaluation-owner-incomplete', 'fixture owner has no unique passing TAP observation'))
     for record in runtime['records']:
+        if record['event'] == 'assertion.issue':
+            result.append(dict(issue('runtime-assertion-integrity',
+                                     str(record['data'].get('message') or 'assertion registry is incomplete')),
+                               eventKey=record['stream'] + ':' + str(record['seq'])))
         if (record['event'] in ('uncaught', 'rejection', 'exception')
                 and record['stream'] + ':' + str(record['seq']) not in consumed):
             data = record['data']
@@ -437,6 +684,37 @@ def runtime_issues(runtime, cases=()):
     return result
 
 
+def _verify_runtime_scope(runtime):
+    scope = runtime.get('scope')
+    if _scope_error(scope) or not isinstance(runtime.get('scopeExecution'), dict):
+        return 'retained runtime scope identity is invalid'
+    members = runtime.get('scopedStreams')
+    if (not isinstance(members, list) or not all(isinstance(name, str) for name in members)
+            or len(members) != len(set(members)) or not isinstance(runtime.get('parentPrefix'), dict)):
+        return 'retained runtime scope membership is invalid'
+    current = _capture_runtime_scope(runtime, runtime['scopeExecution'], scope, _read_runtime_channel(runtime))
+    if current['scopedStreams'] != members:
+        return 'runtime scope membership changed after capture'
+    if current['parentPrefix'] != runtime['parentPrefix']:
+        return 'runtime parent completion prefix differs from captured bytes'
+    sources = runtime.get('sources')
+    if not isinstance(sources, list) or not all(isinstance(source, dict) for source in sources):
+        return 'retained runtime sources are invalid'
+    # Complete child bytes and helper bytes are immutable. The parent source is
+    # represented by exactly its completed-child prefix; later valid appends do
+    # not change this map. Re-selection above rejects any newly appearing child
+    # or descendant even when unrelated channel streams have been added.
+    expected = {source['path']: source for source in current['sources']}
+    retained = {source['path']: source for source in sources}
+    if len(retained) != len(sources) or retained != expected:
+        return 'runtime scope or producer differs from captured bytes'
+    if current['records'] != runtime.get('records'):
+        return 'retained runtime facts differ from captured scope bytes'
+    if runtime.get('complete') and not current['complete']:
+        return 'completed runtime scope no longer validates'
+    return None
+
+
 def verify_runtime_bytes(runtime):
     if runtime is None:
         return None
@@ -444,18 +722,23 @@ def verify_runtime_bytes(runtime):
     if invalid:
         return invalid
     try:
-        current = {str(path) for path in Path(runtime['eventsDirectory']).iterdir()}
-        expected = {source['path'] for source in runtime['sources']
-                    if Path(source['path']).parent == Path(runtime['eventsDirectory'])}
-        if current != expected:
-            return 'runtime channel membership changed after capture'
-        for source in runtime.get('sources', []):
-            if (not isinstance(source, dict) or not isinstance(source.get('path'), str)
-                    or Path(source['path']).parent not in
-                    (Path(runtime['eventsDirectory']), Path(runtime['directory']) / 'code')):
-                return 'retained runtime source is outside its private channel'
-            if sha256(Path(source['path']).read_bytes()) != source['sha256']:
-                return 'runtime channel or producer differs from captured bytes'
+        if 'scope' in runtime:
+            invalid = _verify_runtime_scope(runtime)
+            if invalid:
+                return invalid
+        else:
+            current = {str(path) for path in Path(runtime['eventsDirectory']).iterdir()}
+            expected = {source['path'] for source in runtime['sources']
+                        if Path(source['path']).parent == Path(runtime['eventsDirectory'])}
+            if current != expected:
+                return 'runtime channel membership changed after capture'
+            for source in runtime.get('sources', []):
+                if (not isinstance(source, dict) or not isinstance(source.get('path'), str)
+                        or Path(source['path']).parent not in
+                        (Path(runtime['eventsDirectory']), Path(runtime['directory']) / 'code')):
+                    return 'retained runtime source is outside its private channel'
+                if sha256(Path(source['path']).read_bytes()) != source['sha256']:
+                    return 'runtime channel or producer differs from captured bytes'
         for evaluation in runtime.get('evaluations', []):
             if evaluation['accepted']:
                 owner = evaluation['owner']

@@ -119,10 +119,15 @@ def _install_unittest_observer(writer):
         if start or known is None:
             known = {'runId': current['runId'], 'occurrenceId': 'observation-' + str(next(occurrence_ids)),
                      'name': str(test), 'kind': 'fixture' if is_fixture else 'case',
-                     'observation': 'subtest' if is_subtest else 'fixture' if is_fixture else 'test'}
+                     'observation': 'subtest' if is_subtest else 'fixture' if is_fixture else 'test',
+                     'testId': test.id()}
+            member = test.test_case if is_subtest else test
+            if isinstance(member, unittest.TestCase):
+                known.update(module=type(member).__module__, cls=type(member).__qualname__,
+                             method=member._testMethodName)
             if is_subtest:
                 known.update(parentOccurrenceId=parent['data']['occurrenceId'] if parent else None,
-                             parent=str(test.test_case))
+                             parent=str(test.test_case), parentTestId=test.test_case.id())
             # Retain the live object until its root stops so Python cannot reuse
             # a subtest's object id for a later subtest in that same occurrence.
             current['tests'][id(test)] = {'object': test, 'data': known}
@@ -390,7 +395,8 @@ def classify_unittest_events(records, protocol='unittest-cases'):
         observation = observations.setdefault(key, {'data': data, 'stream': stream, 'started': False, 'stopped': False,
                                                     'outcomes': [], 'children': []})
         if any(observation['data'].get(field) != data.get(field)
-               for field in ('runId', 'name', 'kind', 'observation', 'parentOccurrenceId')):
+               for field in ('runId', 'name', 'kind', 'observation', 'parentOccurrenceId',
+                             'testId', 'parentTestId', 'module', 'cls', 'method')):
             issue('unittest.changed_identity', 'unittest occurrence identity changed: ' + name, 'integrity')
         if event == 'unittest.test.start':
             if observation['started']:
@@ -431,6 +437,11 @@ def classify_unittest_events(records, protocol='unittest-cases'):
         case = {'name': data['name'], 'state': state, 'message': message,
                 'kind': data.get('kind', 'case'), 'source': 'unittest',
                 'occurrenceId': stream + ':' + data['occurrenceId'] + suffix}
+        # Identity and display serve separate consumers. Keep the established
+        # ledger title byte-for-byte while exposing the actual object's id().
+        for field in ('testId', 'observation', 'module', 'cls', 'method', 'parentTestId'):
+            if field in data:
+                case[field] = data[field]
         if data.get('parent') is not None:
             case['parent'] = data['parent']
             case['parentOccurrenceId'] = stream + ':' + str(data.get('parentOccurrenceId'))
