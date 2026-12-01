@@ -102,6 +102,8 @@ controls in all three engines even after an earlier failure. Read its one
 A diagnosis is a subset: the omitted cells remain NOT RUN.
 
 ```powershell
+# Run this block from the exact S1 driver worktree.
+$Repo = (Get-Location).Path
 $S1Out = Join-Path $EvidenceRoot 's1'
 $S1Args = @('--repo', $Repo, '--baseline', $Base, '--candidate', $S1Head,
   '--baseline-tree', (git rev-parse "$Base^{tree}").Trim(),
@@ -114,6 +116,8 @@ node tools/qa/r003b_s1_campaign.cjs @S1Args --resume
 ```
 
 ```powershell
+# Run this block from the exact S2 driver worktree.
+$Repo = (Get-Location).Path
 $S2Out = Join-Path $EvidenceRoot 's2'
 $S2Args = @('--repo', $Repo, '--baseline', $Base, '--candidate', $S2Head,
   '--baseline-tree', (git rev-parse "$Base^{tree}").Trim(),
@@ -346,6 +350,8 @@ twice, reruns the full registered population and its own native rows. Also run
 BOTH S1-07 and S2-08 on that exact combined tree:
 
 ```powershell
+# Run this block from the exact joined candidate/driver worktree.
+$Repo = (Get-Location).Path
 $JoinedHead = '<exact reviewed combined head>'
 $JoinedBase = '<actual current main before the later slice>'
 $JoinedOut = Join-Path $EvidenceRoot 'combined'
