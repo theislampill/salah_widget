@@ -303,9 +303,39 @@ def classify_output(text, protocol='auto'):
             result['setupFailure'] = '; '.join(setup_failures)
         # Inspect the wrapper's terminal after the TAP totals, outside TAP diagnostics.
         after_totals = max(values[0].end() for values in tap.values())
-        return apply_outer_incompletion(result, terminal_json(text[after_totals:]))
+        return reconcile_tap_terminal(text, text[after_totals:], result)
 
-    payload = terminal_json(text)
+    return classify_json_output(text, terminal_json(text), exclusions)
+
+
+def reconcile_tap_terminal(text, suffix, result):
+    payload = terminal_json(suffix)
+    fields = {'status', 'results', 'pass', 'passed', 'fail', 'failed', 'cases',
+              'terminal', 'declared', 'executed', 'missing'}
+    if payload is None:
+        if not re.search(r'(?m)^[ \t]*\{', suffix):
+            return result
+        reason = 'invalid outer JSON after TAP'
+    elif fields.isdisjoint(payload):
+        return result  # Metadata does not claim a second assertion population.
+    else:
+        outer = classify_json_output(suffix, payload, ())
+        if outer.get('complete', outer['reason'] in COMPLETE_REASONS) is False or outer.get('setupFailure'):
+            reason = outer['reason']
+        else:
+            inner_cases = extract_cases(text, result)
+            outer_cases = extract_cases(suffix, outer)
+            if (result['status'] == outer['status'] == payload.get('status', outer['status'])
+                    and sorted((case['name'], case['state'], case['message']) for case in inner_cases)
+                    == sorted((case['name'], case['state'], case['message']) for case in outer_cases)):
+                return result
+            reason = 'outer JSON and inner TAP disagree'
+    if result['status'] != 'FAIL':
+        result.update(status='INCOMPLETE', executionProven=False)
+    return dict(result, complete=False, reason=reason)
+
+
+def classify_json_output(text, payload, exclusions):
     pass_lines = re.findall(r'^PASS\s+(.+)$', text, re.M)
     fail_lines = re.findall(r'^FAIL\s+(.+)$', text, re.M)
     if payload is None:
@@ -366,7 +396,8 @@ def classify_output(text, protocol='auto'):
     if any(field in payload for field in ('terminal', 'declared', 'executed', 'missing')):
         total = sum(result['counts'].values())
         if (payload.get('terminal') is not True or type(payload.get('declared')) is not int
-                or payload['declared'] != total or payload.get('executed') != total or payload.get('missing') != 0):
+                or payload['declared'] != total or type(payload.get('executed')) is not int or payload['executed'] != total
+                or type(payload.get('missing')) is not int or payload['missing'] != 0):
             return output_result(result['format'], counts=result['counts'],
                                  reason='declared execution is incomplete/inconsistent', exclusions=exclusions)
     if payload.get('status') == 'FAIL':
@@ -631,7 +662,9 @@ def unittest_cases(text):
     # A footer belongs to one suite. Keep trailing diagnostics, but refuse new
     # verbose test/fixture records or failure blocks after the terminal summary.
     fixture_id = r'(?:setUp|tearDown)(?:Class|Module) \([\w.]+\)'
-    later_record = rf'^[ \t]*(?:(?:FAIL|ERROR): )?(?:{test_id}|{fixture_id})(?=[ \t]|$)|^={{60,}}\n(?:FAIL|ERROR): '
+    loader_id = r'(?P<method>[^\W\d]\w*) \([\w.]+\.(?P=method)\)'
+    later_record = (rf'^[ \t]*(?:(?:FAIL|ERROR): )?(?:{test_id}|{fixture_id}|{loader_id})(?=[ \t]|$)'
+                    r'|^={60,}\n(?:FAIL|ERROR): ')
     footer_complete = (total.end() < terminal.start() and not text[total.end():terminal.start()].strip()
                        and not re.search(later_record, text[terminal.end():], re.M))
     # unittest prints a test's optional short description on the next line.
@@ -721,9 +754,18 @@ def classify_extended(text, protocol, options):
             receipt = strict_json(directory / 'results.json')
         except (OSError, ValueError):
             return extended_result('scientific', [], False, 'scientific results.json not produced')
-        rows = receipt.get('commands', [])
-        names = [row.get('name') for row in rows]
-        if names != ['viewer-build', 'scientific-js', 'scientific-python'] or receipt.get('oracleUnchanged') is not True:
+        if not isinstance(receipt, dict):
+            return extended_result('scientific', [], False, 'invalid scientific receipt object')
+        rows = receipt.get('commands')
+        names = ['viewer-build', 'scientific-js', 'scientific-python']
+        if not isinstance(rows, list) or len(rows) != len(names):
+            return extended_result('scientific', [], False, 'invalid scientific receipt commands list')
+        for index, (row, name) in enumerate(zip(rows, names)):
+            if not isinstance(row, dict) or row.get('name') != name:
+                return extended_result('scientific', [], False, f'invalid scientific receipt commands[{index}] for {name}')
+            if type(row.get('exitCode')) is not int:
+                return extended_result('scientific', [], False, f'invalid scientific receipt {name}.exitCode: expected an integer')
+        if receipt.get('oracleUnchanged') is not True:
             return extended_result('scientific', [], False, 'scientific receipt incomplete or oracle changed')
         cases, issues = [], []
         for row in rows:
@@ -812,9 +854,11 @@ def extract_cases(text, output, *, exact_tap_names=False):
     return cases
 
 
-def read_row_registrations(path):
+def read_row_registrations(path, expected_sha256):
     """Run the Node source parser without loading or evaluating the instrument."""
     source = path.read_bytes()
+    if hashlib.sha256(source).hexdigest() != expected_sha256:
+        raise ValueError(f'{path.name}: row inventory source changed since setup')
     source.decode('utf-8')  # Validate, then preserve the original bytes through stdin.
     try:
         parsed = subprocess.run(['node', '--expose-internals', str(ROW_INVENTORY_HELPER)],
@@ -837,7 +881,7 @@ def scope_requested(options):
     return 'rowInventory' in options or 'outOfPopulationCases' in options
 
 
-def reconcile_row_population(root, spec, text, output):
+def reconcile_row_population(root, spec, text, output, setup):
     """Check an opted-in instrument's literal row registrations against terminal TAP."""
     _, argv, inputs, _, _, options = spec
     path = options.get('rowInventory')
@@ -861,7 +905,8 @@ def reconcile_row_population(root, spec, text, output):
     tap_controls = str.maketrans(dict(zip('\b\f\t\v', (r'\b', r'\f', r'\t', r'\v'))))
     registrations = {}
     inventory = set()
-    for name, row in read_row_registrations(root / path):
+    source_sha256 = next(row['sha256'] for row in setup['files'] if row['path'] == path)
+    for name, row in read_row_registrations(root / path, source_sha256):
         if row in inventory:
             raise ValueError('duplicate instrument row ' + row)
         inventory.add(row)
@@ -908,6 +953,23 @@ def ledger_report():
             'unexpectedNotExecuted': [], 'unexpectedPass': [], 'notExecuted': [], 'notAdjudicated': []}
 
 
+def decode_command_log(data):
+    return data.decode('utf-8').replace('\r\n', '\n').replace('\r', '\n')
+
+
+def refuse_log_evidence(row, report, applicable, reason):
+    status = 'FAIL' if row['status'] == 'FAIL' else 'INCOMPLETE'
+    row.update(status=status, reason=reason)
+    output = row['output']
+    if output['status'] != 'FAIL':
+        output.update(status='INCOMPLETE', executionProven=False)
+    output.update(complete=False, reason=reason, logEvidenceError=reason)
+    if 'outOfPopulationCases' in row:
+        row.update(outOfPopulationCases=None, outOfPopulationCount=None, outOfPopulationReason=reason)
+    report['notAdjudicated'] = [entry['id'] for entry in applicable]
+    return row
+
+
 def adjudicate(row, out, entries, capabilities):
     """Apply exact ledger entries to one terminal command row (R0028 section 4.1)."""
     applicable = applicable_entries(row, entries, capabilities)
@@ -918,12 +980,25 @@ def adjudicate(row, out, entries, capabilities):
     complete = exited and output.get('complete', output.get('reason') in COMPLETE_REASONS)
     if row['status'] in ('HISTORICAL_EXCLUDED', 'NOT_APPLICABLE'):
         return row
-    if (row.get('interrupted') or output.get('logReadError')
-            or (output.get('format') == 'tap' and output['counts'].get('cancelled'))):
+    if row.get('interrupted') or output.get('logReadError'):
         report['notAdjudicated'] = [entry['id'] for entry in applicable]
         return row
     log = out / row['log']
-    text = log.read_text(encoding='utf-8') if log.exists() else ''
+    try:
+        data = log.read_bytes()
+    except OSError:
+        return refuse_log_evidence(row, report, applicable, 'retained log unavailable during ledger adjudication')
+    observed_sha256 = row.get('logSha256')
+    # Only parse bytes identical to the snapshot that supplied the terminal counts.
+    if observed_sha256 is not None and hashlib.sha256(data).hexdigest() != observed_sha256:
+        return refuse_log_evidence(row, report, applicable, 'retained log differs from classified evidence')
+    if output.get('format') == 'tap' and output['counts'].get('cancelled'):
+        report['notAdjudicated'] = [entry['id'] for entry in applicable]
+        return row
+    try:
+        text = decode_command_log(data)
+    except UnicodeError:
+        return refuse_log_evidence(row, report, applicable, 'retained log is not valid UTF-8')
     if not complete or row['setup']['status'] != 'READY':
         lines = set(line.strip() for line in text.splitlines())
         for entry in applicable:
@@ -1039,19 +1114,27 @@ def execute_command(root, out, spec, timeout, stop_reason=None):
         output = output_result('unparsed')
         try:
             try:
-                text = log.read_text(encoding='utf-8')
-                output = (classify_extended(text, protocol, options) if protocol in EXTENDED_PROTOCOLS
-                          else classify_output(text, protocol))
+                data = log.read_bytes()
+                row['logSha256'] = hashlib.sha256(data).hexdigest()
+                text = decode_command_log(data)
             except UnicodeError:
                 text = ''
                 output = output_result('unparsed', reason='output is not valid UTF-8; raw log retained')
                 output['logReadError'] = True
+            except OSError:
+                text = ''
+                reason = 'retained log unavailable during output classification'
+                output = output_result('unparsed', reason=reason)
+                output.update(logReadError=True, logEvidenceError=reason)
+            else:
+                output = (classify_extended(text, protocol, options) if protocol in EXTENDED_PROTOCOLS
+                          else classify_output(text, protocol))
             if row['execution']['state'] == 'exited':
                 setup_exception = re.search(r'^(?:SetupError: )?SETUP_INCOMPLETE: .+$', text, re.M)
                 setup_failure = output.get('setupFailure') or (setup_exception[0] if setup_exception else None)
-                if scoped and not setup_failure:
+                if scoped and not setup_failure and not output.get('logReadError'):
                     try:
-                        omitted, scope_reason = reconcile_row_population(root, spec, text, output)
+                        omitted, scope_reason = reconcile_row_population(root, spec, text, output, row['setup'])
                     except (ValueError, OSError) as error:
                         scope_reason = row['rowPopulationError'] = str(error)
         except KeyboardInterrupt:
@@ -1086,7 +1169,7 @@ def execute_command(root, out, spec, timeout, stop_reason=None):
         row['outOfPopulationCount'] = len(omitted) if omitted is not None else None
         if scope_reason is not None:
             row['outOfPopulationReason'] = scope_reason
-    if not log.exists():
+    if row['execution']['state'] == 'not-started' and not log.exists():
         log.write_text(row['reason'] + '\n', encoding='utf-8')
     if 'output' not in row:
         row['output'] = output_result('not-run', reason=row['reason'])

@@ -3,6 +3,7 @@
 Child execution uses controlled doubles and small real Node fixtures.
 """
 import contextlib
+import hashlib
 import importlib.util
 import io
 import json
@@ -215,6 +216,88 @@ class LedgerTests(unittest.TestCase):
                     self.assertFalse(row["output"]["complete"])
                 else:
                     self.assertEqual(result["verdict"], "PASS_WITH_DECLARED_FAILURES (1)")
+
+    def test_verdict_bearing_json_must_agree_with_inner_tap(self):
+        self.write_ledger(entry())
+        fixture = self.root / "tests/alpha.cjs"
+        fixture.write_text("require('node:test')('beta', () => { throw new Error('Expected values'); });\n",
+                           encoding="utf-8")
+        child = RUN_CHILD(["node", "--test-reporter=tap", str(fixture)],
+                          capture_output=True, encoding="utf-8", timeout=10)
+        self.assertEqual(child.returncode, 1)
+        beta = {"name": "beta", "status": "FAIL", "error": "Expected values"}
+        new = {"name": "new failure", "status": "FAIL", "error": "Unexpected defect"}
+        controls = (
+            ("agree", {"status": "FAIL", "results": [beta]}, None),
+            ("extra failure", {"status": "FAIL", "results": [beta, new]}, "disagree"),
+            ("different failure", {"status": "FAIL", "results": [new]}, "disagree"),
+            ("contradictory status", {"status": "PASS", "results": [beta]}, "disagree"),
+            ("missing case", {"results": [beta], "terminal": False, "declared": 2, "executed": 1, "missing": 1},
+             "declared execution is incomplete"),
+            ("metadata after verdict", {"results": [beta, new]}, "invalid outer JSON"),
+        )
+        for label, terminal, refusal in controls:
+            with self.subTest(label=label):
+                suffix = json.dumps(terminal) + "\n"
+                if label == "metadata after verdict":
+                    suffix += '{"detail": "trailing metadata"}\n'
+                result, row = self.run_fixture(child.stdout + suffix, child.returncode)
+                self.assertEqual((row["execution"]["returnCode"], row["counts"]["fail"]), (1, 1))
+                self.assertEqual((row["output"]["format"], row["output"]["status"]), ("tap", "FAIL"))
+                if refusal:
+                    self.assertEqual((result["verdict"], row["ledger"]["expectedFail"],
+                                      row["ledger"]["notAdjudicated"]), ("FAIL", [], ["L-beta"]))
+                    self.assertFalse(row["output"]["complete"])
+                    self.assertIn(refusal, row["output"]["reason"])
+                else:
+                    self.assertEqual(result["verdict"], "PASS_WITH_DECLARED_FAILURES (1)")
+
+    def test_changed_retained_log_cannot_replace_classified_evidence(self):
+        declarations = [entry()]
+        classified = lines(("beta", "Expected values"), ("new failure", "Unexpected defect"))
+        original = runner.classify_output
+        spec = ("alpha", (sys.executable, "-B", "-c",
+                          "import sys; sys.stdout.buffer.write(" + repr(classified.encode()) + "); raise SystemExit(1)"),
+                ("tests/alpha.cjs",), "auto", None)
+        for mode in ("unchanged", "one failure", "invalid UTF-8", "removed"):
+            with self.subTest(mode=mode):
+                out = self.root / mode
+                log = out / "alpha.log"
+
+                def classify_then_change(text, protocol):
+                    result = original(text, protocol)
+                    if mode == "one failure":
+                        log.write_bytes(lines(("beta", "Expected values")).encode())
+                    elif mode == "invalid UTF-8":
+                        log.write_bytes(b"\xff")
+                    elif mode == "removed":
+                        log.unlink()
+                    return result
+
+                with patch.object(runner, "build_plan", return_value=[spec]), \
+                        patch.object(runner, "load_ledger", return_value=(declarations, [], [])), \
+                        patch.object(runner, "classify_output", side_effect=classify_then_change), \
+                        contextlib.redirect_stdout(io.StringIO()):
+                    try:
+                        result = runner.run(self.root, out)
+                    except (OSError, UnicodeError) as error:
+                        saved = json.loads((out / "results.json").read_text(encoding="utf-8"))
+                        self.fail(f"{type(error).__name__} escaped with {len(saved['commands'])} saved rows")
+                self.assertEqual(json.loads((out / "results.json").read_text(encoding="utf-8")), result)
+                row, = result["commands"]
+                self.assertEqual((result["verdict"], row["execution"], row["counts"]["failLines"]),
+                                 ("FAIL", {"state": "exited", "returnCode": 1}, 2))
+                if mode == "unchanged":
+                    self.assertEqual([hit["case"] for hit in row["ledger"]["unexpectedFail"]], ["new failure"])
+                    self.assertEqual(result["ledger"]["declared"], ["L-beta"])
+                else:
+                    self.assertEqual(result["ledger"]["declared"], [])
+                    self.assertEqual(row["ledger"]["notAdjudicated"], ["L-beta"])
+                    self.assertFalse(row["output"]["complete"])
+                    self.assertIn("retained log", row["output"]["logEvidenceError"])
+                    if mode == "removed":
+                        self.assertFalse(log.exists())
+                self.assertEqual(row.get("logSha256"), hashlib.sha256(classified.encode()).hexdigest())
 
     def test_g07_only_an_exact_whole_command_signature_covers_an_incomplete_command(self):
         signature = "SETUP_INCOMPLETE: controlled missing capability"
@@ -516,6 +599,33 @@ test('R40-D3 live // and /* with quote \' and \\ and # inside', () => {});
             self.assertIsNone(mismatched["outOfPopulationCases"])
             self.assertEqual(mismatched["outOfPopulationReason"], mismatched["setup"]["reason"])
             self.assertNotIn("rowPopulationError", mismatched)
+
+    def test_scoped_parser_refuses_source_changed_after_child_exit(self):
+        visible = b"const test = require('node:test');\nconst later = () => {};\ntest('R40-D3 visible', () => {});\n"
+        omitted = b"later('R40-D1 omitted', () => {});\n"
+        classify = runner.classify_output
+        for before, change in ((visible, False), (visible, True), (visible + omitted, False)):
+            with self.subTest(declared_in_setup=before != visible, edited=change):
+                spec = self.scoped_node(before)
+                path = self.root / spec[2][0]
+                spec[5]["outOfPopulationCases"] = [
+                    {"row": "R40-D1", "reason": "controlled omission", "owner": "R0040", "phase": "later"}]
+
+                def classify_then_edit(text, protocol):
+                    result = classify(text, protocol)
+                    if change:
+                        path.write_bytes(visible + omitted)
+                    return result
+
+                with patch.object(runner, "classify_output", side_effect=classify_then_edit):
+                    row = runner.execute_command(self.root, self.root, spec, 10)
+                self.assertEqual(row["setup"]["files"][0]["sha256"], hashlib.sha256(before).hexdigest())
+                self.assertEqual((row["execution"]["returnCode"], row["counts"]["pass"]), (0, 1))
+                if before == visible:
+                    self.assertEqual((row["status"], row["outOfPopulationCases"]), ("FAIL", None))
+                    self.assertIn("changed since setup" if change else "absent from instrument", row["rowPopulationError"])
+                else:
+                    self.assertEqual((row["status"], row["outOfPopulationCases"]), ("PASS", spec[5]["outOfPopulationCases"]))
 
     def test_actual_cancelled_tap_never_earns_a_case_declaration(self):
         spec = self.scoped_node(b"const test = require('node:test');\n"
@@ -855,6 +965,47 @@ runner.run(unittest.TestSuite([Broken('test_never'), Stop('test_never')]))
                     if not code:
                         self.assertEqual(output["counts"]["tests" if protocol == "unittest" else "passCases"], 1)
 
+    def test_unittest_routes_refuse_late_default_and_custom_loader_methods(self):
+        script = """
+import os
+import unittest
+
+class Healthy(unittest.TestCase):
+    def test_done(self):
+        pass
+
+class Default(unittest.TestCase):
+    def runTest(self):
+        os._exit(0)
+
+class Custom(unittest.TestCase):
+    def check_pending(self):
+        os._exit(0)
+
+text_runner = unittest.TextTestRunner(verbosity=2)
+loader = unittest.TestLoader()
+text_runner.run(loader.loadTestsFromTestCase(Healthy))
+print('trailing diagnostic', file=text_runner.stream, flush=True)
+if __MODE__ == 'default':
+    text_runner.run(loader.loadTestsFromTestCase(Default))
+elif __MODE__ == 'custom':
+    loader.testMethodPrefix = 'check_'
+    text_runner.run(loader.loadTestsFromTestCase(Custom))
+"""
+        for mode, start in (("healthy", ""), ("default", "runTest (__main__.Default.runTest) ... "),
+                            ("custom", "check_pending (__main__.Custom.check_pending) ... ")):
+            child = RUN_CHILD([sys.executable, "-B", "-c", script.replace("__MODE__", repr(mode))],
+                              capture_output=True, encoding="utf-8", timeout=10)
+            self.assertEqual(child.returncode, 0, child.stderr)
+            self.assertIn("OK\ntrailing diagnostic\n" + start, child.stderr)
+            outputs = [runner.classify_output(child.stderr, "unittest"),
+                       runner.classify_extended(child.stderr, "unittest-cases", {})]
+            for output in outputs:
+                with self.subTest(mode=mode, protocol=output["format"]):
+                    self.assertEqual(output["status"], "INCOMPLETE" if start else "PASS")
+                    if output["format"] == "unittest-cases":
+                        self.assertEqual(output["complete"], not start)
+
     def test_unittest_multiple_failed_subtests_resolve_one_described_parent(self):
         with tempfile.TemporaryDirectory(dir=self.root) as directory:
             fixture = Path(directory) / "subtests.py"
@@ -993,6 +1144,55 @@ runner.run(unittest.TestSuite([Broken('test_never'), Stop('test_never')]))
                 self.assertEqual(row["output"]["scientificJs"]["exitCode"], child.returncode)
                 self.assertEqual(row["output"]["scientificJs"]["counts"], tap["counts"])
 
+    def test_malformed_scientific_process_facts_preserve_terminal_receipt_without_credit(self):
+        fixture = self.root / "tests/extra.cjs"
+        fixture.write_text("require('node:test')('beta', () => { throw new Error('Expected values'); });\n",
+                           encoding="utf-8")
+        child = RUN_CHILD(["node", "--test-reporter=tap", str(fixture)],
+                          capture_output=True, encoding="utf-8", timeout=10)
+        self.assertEqual(child.returncode, 1, child.stdout + child.stderr)
+        declaration = entry("scientific-js: beta", command="vendor-scientific")
+        controls = (("integer", None), ("boolean", "scientific-js.exitCode"), ("float", "scientific-js.exitCode"),
+                    ("missing exit", "scientific-js.exitCode"), ("receipt", "receipt object"),
+                    ("children", "commands"), ("row", "commands[1]"))
+        for index, (mode, invalid_field) in enumerate(controls):
+            with self.subTest(mode=mode):
+                directory = self.root / f"science-{index}"
+                spec = self.scientific_fixture(directory, child.stdout, child.returncode)
+                path = directory / "results.json"
+                receipt = json.loads(path.read_text(encoding="utf-8"))
+                if mode in ("boolean", "float"):
+                    receipt["commands"][1]["exitCode"] = True if mode == "boolean" else 1.0
+                elif mode == "missing exit":
+                    del receipt["commands"][1]["exitCode"]
+                elif mode == "receipt":
+                    receipt = []
+                elif mode == "children":
+                    receipt["commands"] = None
+                elif mode == "row":
+                    receipt["commands"][1] = None
+                path.write_text(json.dumps(receipt), encoding="utf-8")
+                out = self.root / f"science-run-{index}"
+                with patch.object(runner, "build_plan", return_value=[spec]), \
+                        patch.object(runner, "load_ledger", return_value=([declaration], [], [])), \
+                        contextlib.redirect_stdout(io.StringIO()):
+                    try:
+                        result = runner.run(self.root, out)
+                    except (AttributeError, KeyError, TypeError) as error:
+                        saved = json.loads((out / "results.json").read_text(encoding="utf-8"))
+                        self.fail(f"{type(error).__name__} escaped with {len(saved['commands'])} saved rows")
+                self.assertEqual(json.loads((out / "results.json").read_text(encoding="utf-8")), result)
+                row, = result["commands"]
+                self.assertEqual(row["execution"], {"state": "exited", "returnCode": 1})
+                if invalid_field:
+                    self.assertEqual((result["verdict"], result["ledger"]["declared"]), ("FAIL", []))
+                    self.assertEqual(row["ledger"]["notAdjudicated"], [declaration["id"]])
+                    self.assertFalse(row["output"]["complete"])
+                    self.assertIn(invalid_field, row["output"]["reason"])
+                else:
+                    self.assertEqual(result["verdict"], "PASS_WITH_DECLARED_FAILURES (1)")
+                    self.assertEqual(result["ledger"]["declared"], [declaration["id"]])
+
     def test_unreadable_logs_keep_exited_rows_in_the_persisted_receipt(self):
         invalid = ("alpha", (sys.executable, "-B", "-c", "import sys; sys.stdout.buffer.write(bytes([255]))"),
                    ("tests/extra.cjs",), "auto", None)
@@ -1068,7 +1268,7 @@ class LedgerMutationTests(unittest.TestCase):
              ("PopulationTests.test_scientific_setup_and_abnormal_exit_cannot_earn_case_credit",)),
             ("python-footer-position-ignored", "complete = (footer_complete and len(passed)", "complete = (len(passed)",
              ("PopulationTests.test_unittest_footer_cannot_certify_later_observations",)),
-            ("python-late-fixture-ignored", "(?:{test_id}|{fixture_id})", "{test_id}",
+            ("python-late-fixture-ignored", "(?:{test_id}|{fixture_id}|{loader_id})", "(?:{test_id}|{loader_id})",
              ("PopulationTests.test_unittest_routes_refuse_new_test_and_fixture_observations_after_footer",)),
             ("python-evaluator-footer-bypass", "if complete and all(case['state'] == 'pass' for case in cases):",
              "if UNITTEST_TOTAL.search(text) and all(case['state'] == 'pass' for case in cases):",
@@ -1078,13 +1278,27 @@ class LedgerMutationTests(unittest.TestCase):
              ("PopulationTests.test_ledger_interrupt_preserves_exit_and_discards_scope_and_partial_credit",)),
             ("outer-json-incompletion-ignored", "if payload is not None and payload.get('status') == 'INCOMPLETE':", "if False:",
              ("LedgerTests.test_outer_json_incomplete_keeps_observed_failure_without_case_credit",)),
-            ("outer-json-after-tap-ignored", "return apply_outer_incompletion(result, terminal_json(text[after_totals:]))",
+            ("outer-json-after-tap-ignored", "return reconcile_tap_terminal(text, text[after_totals:], result)",
              "return result", ("LedgerTests.test_outer_json_incomplete_cannot_qualify_inner_tap_failure",)),
-            ("undecodable-log-reread", "or output.get('logReadError')", "",
+            ("undecodable-log-error-escapes", "            except UnicodeError:\n                text = ''",
+             "            except UnicodeError:\n                raise\n                text = ''",
              ("PopulationTests.test_unreadable_logs_keep_exited_rows_in_the_persisted_receipt",)),
             ("missing-scientific-log-escapes", "except (OSError, UnicodeError):\n                issues.append(",
              "except UnicodeError:\n                issues.append(",
              ("PopulationTests.test_unreadable_logs_keep_exited_rows_in_the_persisted_receipt",)),
+            ("retained-log-binding-ignored",
+             "if observed_sha256 is not None and hashlib.sha256(data).hexdigest() != observed_sha256:", "if False:",
+             ("LedgerTests.test_changed_retained_log_cannot_replace_classified_evidence",)),
+            ("tap-and-json-populations-not-compared",
+             "            reason = 'outer JSON and inner TAP disagree'", "            return result",
+             ("LedgerTests.test_verdict_bearing_json_must_agree_with_inner_tap",)),
+            ("late-loader-method-ignored", "(?:{test_id}|{fixture_id}|{loader_id})", "(?:{test_id}|{fixture_id})",
+             ("PopulationTests.test_unittest_routes_refuse_late_default_and_custom_loader_methods",)),
+            ("scientific-exit-type-coerced", "if type(row.get('exitCode')) is not int:",
+             "if not isinstance(row.get('exitCode'), (int, float)):",
+             ("PopulationTests.test_malformed_scientific_process_facts_preserve_terminal_receipt_without_credit",)),
+            ("scoped-source-binding-ignored", "if hashlib.sha256(source).hexdigest() != expected_sha256:", "if False:",
+             ("PopulationTests.test_scoped_parser_refuses_source_changed_after_child_exit",)),
         ]
         scope_control = ("PopulationTests.test_g10_registered_population_has_no_census_error",)
         parser_mutations = [
@@ -1132,7 +1346,10 @@ class LedgerMutationTests(unittest.TestCase):
                                      "ledger-interrupt-escapes", "outer-json-incompletion-ignored", "tap-title-surrogate-retained",
                                      "scientific-setup-flattened", "scientific-nested-exit-ignored", "python-late-fixture-ignored",
                                      "python-evaluator-footer-bypass", "outer-json-after-tap-ignored",
-                                     "undecodable-log-reread", "missing-scientific-log-escapes"}:
+                                     "undecodable-log-error-escapes", "missing-scientific-log-escapes",
+                                     "retained-log-binding-ignored", "tap-and-json-populations-not-compared",
+                                     "late-loader-method-ignored", "scientific-exit-type-coerced",
+                                     "scoped-source-binding-ignored"}:
                             self.assertIn("FAIL:", output)
                             self.assertNotIn("ERROR:", output)
                         if label == "undeclared-row-ignored":
