@@ -17,9 +17,16 @@
     },
     {
       "id": "AUDIT-396",
-      "locator": "Owner-supplied R002F-adopted-audit.html",
+      "locator": "Owner-adopted original HTML and recovered R002F-adopted-audit.html materialization",
       "sha256": "2d6bdcc484e16d563ffbe16c5651820ccb0d97dda2c14017c49987d6cb64cc9b",
-      "originalAtomicRows": 396
+      "originalAtomicRows": 396,
+      "sha256Scope": "Recovered materialization; original digest recorded separately",
+      "originalBytes": 542779,
+      "originalSha256": "32fe9eb8df7f7f5676eae03c98f3029961ecc17decd5579c0ab8d7320605a119",
+      "materializationBytes": 542780,
+      "materializationSha256": "2d6bdcc484e16d563ffbe16c5651820ccb0d97dda2c14017c49987d6cb64cc9b",
+      "recoveryTransformation": "Append exactly one terminal LF byte (0x0A), with no other change; removing exactly that byte reproduces originalBytes/originalSha256",
+      "semanticContentChanged": false
     },
     {
       "id": "OWNER-20261115",
@@ -104,7 +111,7 @@
       "NOT MET": 23,
       "MET ON AN UNMERGED BRANCH": 40
     },
-    "afterWorkProvisionalReason": "At preparation no new product/test/build/full-run receipt was observed. Do not count planned or authored work as a passing observation. The integrator must bind actual evidence and recompute before publication.",
+    "afterWorkProvisionalReason": "At preparation no new product/test/build/full-run receipt was observed. Focused receipts have since been mapped in offlineReceiptMap with their exact source and scope limits. Status changes are deliberately deferred until final registered-run and final independent-review receipts are reconciled; no planned, stale-subject or unrun observation is counted as passing.",
     "genuinelyOutstandingBeforeWork": 230,
     "historicalMetOnBranchIsNotCandidatePass": true,
     "supplementalCellsExcludedFromOriginal396": true
@@ -13964,13 +13971,12 @@
     },
     {
       "id": "R2F-R8-FINAL-EASE",
-      "originalRowGroups": [
-        "R2F-15"
-      ],
+      "originalRowGroups": [],
       "acceptance": "Reject surviving seeded defect that omits the final-ease-frame stellar check",
       "status": "NOT YET QUALIFIED",
       "evidence": null,
-      "countsInOriginal396": false
+      "countsInOriginal396": false,
+      "relationToOriginal396": "Added owner-requested A2 mutant control; not any of the original R2F-15(a-f) atoms"
     },
     {
       "id": "R2F-R8-RECONCILE",
@@ -15194,5 +15200,408 @@
     "Original pre-renewal RED and present main-versus-candidate comparison are distinct subjects and evidence obligations.",
     "The historical 22-file custody obligation has no invented inspection or replacement receipt.",
     "No authority to amend, waive, merge, publish an issue comment, accept residuals or declare closure is exercised."
-  ]
+  ],
+  "offlineReceiptMap": [
+    {
+      "id": "R2F-R8-OFFLINE-PREVIEW",
+      "originalAtomIds": [
+        "D3-RANGE.no-track",
+        "D3-REPLACE",
+        "D3-LIVE-RETURN.marker",
+        "D3-LIVE-RETURN.reload",
+        "D3-LIVE-RETURN.request",
+        "D3-FROZEN.1",
+        "D3-FROZEN.2",
+        "R2F-12.condition-1",
+        "R2F-12.evidence-1",
+        "R2F-12a.1",
+        "R2F-12a.2",
+        "R2F-12a.evidence-1",
+        "R2F-12b.condition-1",
+        "R2F-12b.condition-2",
+        "R2F-12b.evidence-1"
+      ],
+      "supplementalCellIds": [
+        "R2F-R8-NOTRACK"
+      ],
+      "artifacts": [
+        {
+          "name": "preview/no-track-red.log",
+          "bytes": 10863,
+          "sha256": "5758bfed7020e78c5fecc5cc83da2d00175b345f5f0365ef1483ae99c178f0cd",
+          "observedResult": "1 pass / 5 fail / 0 skipped",
+          "scope": "Historical six-case RED; four positive behavior failures plus a mutant-anchor/setup failure, not five independently demonstrated product defects",
+          "custody": "Integrator-retained raw artifact; no host path or unobserved public locator is asserted"
+        },
+        {
+          "name": "preview/no-track-focused-final.log",
+          "bytes": 2115,
+          "sha256": "d57f9b9aa0c28fc2aa30e291b2aa6cc2636add2bb42a2cdcab7188ae35c5fad5",
+          "observedResult": "17 pass / 0 fail / 0 skipped",
+          "scope": "Focused no-track and revised decision-model controls; VM/Node, not browser",
+          "custody": "Integrator-retained raw artifact; no host path or unobserved public locator is asserted"
+        },
+        {
+          "name": "preview/preview-age-green.log",
+          "bytes": 1984,
+          "sha256": "9b367c69a7e839bdaf622813d634f96c77f3a74122c8ba8b8a032d587487c70b",
+          "observedResult": "17 pass / 0 fail / 0 skipped",
+          "scope": "Later eight preview plus nine age controls, including consumed-record fencing; VM/Node",
+          "custody": "Integrator-retained raw artifact; no host path or unobserved public locator is asserted"
+        }
+      ],
+      "observedSupport": "No-track selector/marker replacement; permitted live and explicit synthetic weather; valid direct fixture and no fallback after its expiry; same-call live return including intervening current admission; two-minute frozen preview without current-record leakage.",
+      "limits": "These text logs do not contain immutable input manifests. Final registered output must bind the current authored/generated source. No native crop, actual accessibility-tree observation or full in-range bit-identity claim is supplied.",
+      "originalAtomStatusChange": "NONE; wait for final registered-run and independent-review evidence",
+      "countsInOriginal396": false
+    },
+    {
+      "id": "R2F-R8-OFFLINE-EFFECTS-CONTRACT",
+      "findingId": "R8-REV-1",
+      "originalAtomIds": [
+        "D3-RANGE.no-track",
+        "R2F-12.condition-1",
+        "R2F-12.evidence-1"
+      ],
+      "supplementalCellIds": [
+        "R2F-R8-NOTRACK",
+        "R2F-SUP-10"
+      ],
+      "artifacts": [
+        {
+          "name": "final-review/stale-no-track-effects-expectation.json",
+          "bytes": 677,
+          "sha256": "d26aa04ed6a719add6b2bea4495ca290c0233abc1608dda9acba358d55983837",
+          "observedResult": "Bound independent failed-run manifest",
+          "scope": "Exact integrated HEAD and old assertion/contract input hashes",
+          "custody": "Integrator-retained raw artifact; no host path or unobserved public locator is asserted"
+        },
+        {
+          "name": "final-review/stale-no-track-effects-expectation.log",
+          "bytes": 939,
+          "sha256": "8fb8525e257605e7cc73c2596a3600d109036841d240ac02c8cb8ec927e6078a",
+          "observedResult": "0 pass / 1 fail / 0 skipped",
+          "scope": "Obsolete retained-current expectation fails at line74",
+          "custody": "Integrator-retained raw artifact; no host path or unobserved public locator is asserted"
+        },
+        {
+          "name": "preview/r0040-no-track-correction.log",
+          "bytes": 971,
+          "sha256": "51da7320ac4ab94f46c3e53689d8407d45cdac8ae9af9f6fbd6bfd44c7031ed9",
+          "observedResult": "0 pass / 1 fail / 0 skipped",
+          "scope": "First correction incorrectly expected a nonexistent quantity interval field",
+          "custody": "Integrator-retained raw artifact; no host path or unobserved public locator is asserted"
+        },
+        {
+          "name": "preview/r0040-no-track-correction-2.log",
+          "bytes": 380,
+          "sha256": "fd6385ab66e4fae24a040791b65de1d200fa028d81ea1062bcf6e410aa593991",
+          "observedResult": "1 pass / 0 fail / 0 skipped",
+          "scope": "Second narrow run checks derived quantity kinds/rates and permissions",
+          "custody": "Integrator-retained raw artifact; no host path or unobserved public locator is asserted"
+        }
+      ],
+      "observedSupport": "Separate inherited effects-contract case corrected to unavailable no-track preview. Live missing-interval rejection retained. New admitted-hourly and explicit-SIM positive controls assert derived quantity kind, rate and independent rain permission; the asserted active R0040 sentence and dated supersession follow the same owner decision.",
+      "limits": "The observed second run selects one case only; it is not all five file cases or a fresh pass of the original R2F-19 effects obligations. Initial failed expectation and failed correction remain failures. No product behavior or expected-failure ledger was changed, and final registered/independent evidence remains pending.",
+      "sourceReadbackAfterNarrowResult": {
+        "src/native/index.html": "100b443170b5546ef56620c9f31cc4bb3cc5472ca1b528a91ef277ef9ffcc6f8",
+        "tests/weather-effects-contract.test.cjs": "f039d00f2abca177c85fd13f4f56aa4795beb004477afbe1c91228eef6a4c3c0",
+        "docs/state-contracts/R0040.md": "f42b8bbfc2cb691fbb309c263e14646c2d25615d9b4d79c46d750949b8fc1cbe"
+      },
+      "originalAtomStatusChange": "NONE; wait for final registered-run and independent-review evidence",
+      "countsInOriginal396": false,
+      "correctionCommit": "d3e59e361fd4b025f4e808493e3ab882cf2e33dd",
+      "committedSourceReadback": {
+        "src/native/index.html": "100b443170b5546ef56620c9f31cc4bb3cc5472ca1b528a91ef277ef9ffcc6f8",
+        "tests/weather-effects-contract.test.cjs": "f039d00f2abca177c85fd13f4f56aa4795beb004477afbe1c91228eef6a4c3c0",
+        "docs/state-contracts/R0040.md": "f42b8bbfc2cb691fbb309c263e14646c2d25615d9b4d79c46d750949b8fc1cbe"
+      },
+      "narrowResultScope": "The selected-case 1/1 result precedes the final adjacent R0040 interval-wording clarification. Source readbacks before that clarification and at the correction commit are both retained; final full effects/registered replay and independent disposition remain pending."
+    },
+    {
+      "id": "R2F-R8-OFFLINE-TRACKAGE",
+      "originalAtomIds": [
+        "D3-TRACK-AGE.disclose",
+        "D3-TRACK-AGE.not-validity",
+        "D3-RANGE.before",
+        "D3-RANGE.after",
+        "R2F-12.condition-1",
+        "R2F-12.evidence-1"
+      ],
+      "supplementalCellIds": [
+        "R2F-R8-TRACKAGE"
+      ],
+      "artifacts": [
+        {
+          "name": "preview/track-age-red.log",
+          "bytes": 1004,
+          "sha256": "53c181a8b7d2012bd78a72e71cf9e7eb6a9c998b9c45364ca1344fb752e84b9a",
+          "observedResult": "0 pass / 1 fail / 0 skipped",
+          "scope": "Missing track-age publication exposed",
+          "custody": "Integrator-retained raw artifact; no host path or unobserved public locator is asserted"
+        },
+        {
+          "name": "preview/preview-age-green.log",
+          "bytes": 1984,
+          "sha256": "9b367c69a7e839bdaf622813d634f96c77f3a74122c8ba8b8a032d587487c70b",
+          "observedResult": "17 pass / 0 fail / 0 skipped",
+          "scope": "Nine age controls plus eight preview controls",
+          "custody": "Integrator-retained raw artifact; no host path or unobserved public locator is asserted"
+        }
+      ],
+      "observedSupport": "Inside/endpoints/outside/three-day-old/missing/future/foreign-track disclosure; real elapsed retrieval age with frozen simulated time; diagnostic purity; explicit live/SIM separation; wrong-clock, omission and invented-cutoff mutants.",
+      "limits": "Node representations of labels/diagnostics are not native accessibility or layout evidence. The new test preserves age as information; it does not create a track-validity cutoff.",
+      "originalAtomStatusChange": "NONE; wait for final registered-run and independent-review evidence",
+      "countsInOriginal396": false
+    },
+    {
+      "id": "R2F-R8-OFFLINE-UNITS",
+      "originalAtomIds": [
+        "D1-05-GENERATION-VISIBILITY.1",
+        "D1-05-GENERATION-VISIBILITY.2",
+        "D1-07.3",
+        "D1-11.2",
+        "R2F-08.units",
+        "R2F-08.generation",
+        "R2F-08.evidence-1"
+      ],
+      "supplementalCellIds": [
+        "R2F-R8-UNITS"
+      ],
+      "artifacts": [
+        {
+          "name": "continuity/renewal-contained-green.tap",
+          "bytes": 3430,
+          "sha256": "903b3483c1948b8a5242899a2adae281ca04cb2100894df952bf30338369f2df",
+          "observedResult": "11 pass / 0 fail / 0 skipped",
+          "scope": "Units race, three missing clock-offset cells and their controls",
+          "custody": "Integrator-retained raw artifact; no host path or unobserved public locator is asserted"
+        }
+      ],
+      "observedSupport": "Held old renewal body rejected after units-generation change; new generation starts not-due; obsolete cleanup cannot release successor busy ownership; seeded cleanup defect is behaviorally rejected.",
+      "limits": "This new receipt supplies the units facet, not a fresh rerun of the separately retained location facet. Current source binding awaits the final registered run.",
+      "originalAtomStatusChange": "NONE; wait for final registered-run and independent-review evidence",
+      "countsInOriginal396": false
+    },
+    {
+      "id": "R2F-R8-OFFLINE-OFFSETS",
+      "originalAtomIds": [
+        "D2-A.1",
+        "D2-A.2",
+        "D2-A.3",
+        "R2F-11.sign",
+        "R2F-11.rate",
+        "R2F-11.5min",
+        "R2F-11.3sec",
+        "R2F-11.evidence-1"
+      ],
+      "supplementalCellIds": [
+        "R2F-R8-OFFSETS"
+      ],
+      "artifacts": [
+        {
+          "name": "continuity/renewal-contained-green.tap",
+          "bytes": 3430,
+          "sha256": "903b3483c1948b8a5242899a2adae281ca04cb2100894df952bf30338369f2df",
+          "observedResult": "11 pass / 0 fail / 0 skipped",
+          "scope": "Added offsets -5 min, +5 min and -3 s; literal diagnostics and actual-loop request accounting",
+          "custody": "Integrator-retained raw artifact; no host path or unobserved public locator is asserted"
+        }
+      ],
+      "observedSupport": "Each missing offset checks literal sign/fallback and one-hour request counts; rate-only containment is compared with the full native loop at selected boundaries; sign and shortened-retry mutants are rejected.",
+      "limits": "Existing +/-20-minute and +3-second cells require their actual final-run results. The contained rate trace does not establish rendered visuals or a newly executed six-offset native campaign.",
+      "originalAtomStatusChange": "NONE; wait for final registered-run and independent-review evidence",
+      "countsInOriginal396": false
+    },
+    {
+      "id": "R2F-R8-OFFLINE-PHASE",
+      "originalAtomIds": [
+        "D1-09-I3-I5.3",
+        "R2F-09.identity",
+        "R2F-09.phases",
+        "R2F-09.evidence-1"
+      ],
+      "supplementalCellIds": [
+        "R2F-R8-PHASE"
+      ],
+      "artifacts": [
+        {
+          "name": "continuity/phase-stellar-final-green.tap",
+          "bytes": 2902,
+          "sha256": "1f7f04805f651dc30e69d59f2cfd74344c8d7a5d15c4038a79d7f1871e4d88b9",
+          "observedResult": "12 pass / 0 fail / 0 skipped",
+          "scope": "Eight phase plus four stellar controls",
+          "custody": "Integrator-retained raw artifact; no host path or unobserved public locator is asserted"
+        },
+        {
+          "name": "continuity/focused-controls-receipt.json",
+          "bytes": 6526,
+          "sha256": "b3ae9e3b6b45954ee8aed1b5d6008246e84c002c4175f5ee5ea028618d491be3",
+          "observedResult": "Focused receipts and source identities recorded",
+          "scope": "Includes four behavioral phase mutant failures and three legacy controls that survive their respective faults",
+          "custody": "Integrator-retained raw artifact; no host path or unobserved public locator is asserted"
+        },
+        {
+          "name": "continuity/phase-stellar-final-identity.json",
+          "bytes": 1504,
+          "sha256": "b234eeba82761bee720f49253a359620bad94f53ae2b57dca639f1c1e33dbcb3",
+          "observedResult": "before/after source hashes stable",
+          "scope": "Its authored source is 2eeaaa63bcef44a2d3483fce8fd68f966e3b6aaedbe1251a6c8d163c6301fc0e",
+          "custody": "Integrator-retained raw artifact; no host path or unobserved public locator is asserted"
+        }
+      ],
+      "observedSupport": "Population identity and an independent elapsed-phase integral; reduced/full-override behavior; hidden/missing-frame rules; reseed/reset/jump/duplicate-advance mutants.",
+      "limits": "The recorded authored source is older than current 100b443170b5546ef56620c9f31cc4bb3cc5472ca1b528a91ef277ef9ffcc6f8. This is focused pre-final evidence, not current-source qualification. Native crop pairs and visual judgment remain unobserved.",
+      "originalAtomStatusChange": "NONE; wait for final registered-run and independent-review evidence",
+      "countsInOriginal396": false
+    },
+    {
+      "id": "R2F-R8-OFFLINE-STELLAR",
+      "originalAtomIds": [],
+      "supplementalCellIds": [
+        "R2F-R8-FINAL-EASE",
+        "R2F-SUP-08",
+        "R2F-SUP-13"
+      ],
+      "artifacts": [
+        {
+          "name": "continuity/phase-stellar-final-green.tap",
+          "bytes": 2902,
+          "sha256": "1f7f04805f651dc30e69d59f2cfd74344c8d7a5d15c4038a79d7f1871e4d88b9",
+          "observedResult": "12 pass / 0 fail / 0 skipped",
+          "scope": "Four stellar controls are cases 9-12",
+          "custody": "Integrator-retained raw artifact; no host path or unobserved public locator is asserted"
+        },
+        {
+          "name": "continuity/stellar-legacy-controls-mutant.tap",
+          "bytes": 6155,
+          "sha256": "a13be0126d7d8fc7037137f0a57803818e8615770ff1459a6b6c7ed8eb2d4881",
+          "observedResult": "26 pass / 0 fail / 0 skipped",
+          "scope": "Legacy controls survive the final-ease check-omission mutant",
+          "custody": "Integrator-retained raw artifact; no host path or unobserved public locator is asserted"
+        },
+        {
+          "name": "continuity/stellar-new-controls-mutant-red.tap",
+          "bytes": 2322,
+          "sha256": "8bba4589cda08c5c1b3a8296f4123c3431293a40e754293cc7dfc9d67c5fd756",
+          "observedResult": "1 pass / 2 fail / 1 skipped",
+          "scope": "Both new final-frame assertions reject the defect; the skipped self-mutation case is not credited",
+          "custody": "Integrator-retained raw artifact; no host path or unobserved public locator is asserted"
+        }
+      ],
+      "observedSupport": "Current final weight-one frame rejects superseded watermark and expired stellar light, while healthy authored preview-host painting remains available.",
+      "limits": "This is an added round 8/A2 obligation, not one of the original R2F-15(a-f) mutation atoms. It changes no original396 numerator. Held-star appearance, night diffuse pop and continuous native motion remain open. The shared phase/stellar source identity predates current authored source.",
+      "originalAtomStatusChange": "NONE; wait for final registered-run and independent-review evidence",
+      "countsInOriginal396": false
+    },
+    {
+      "id": "R2F-R8-OFFLINE-DOCUMENTATION",
+      "originalAtomIds": [
+        "A-SCOPE.2",
+        "F5-DOCS.design-continuity",
+        "F5-DOCS.design-freshness",
+        "F5-DOCS.readme-freshness",
+        "F5-DOCS.readme-no-timetable",
+        "R2F-10.condition-1",
+        "R2F-10.condition-2",
+        "R2F-10.evidence-1"
+      ],
+      "supplementalCellIds": [
+        "R2F-R8-RECONCILE",
+        "R2F-SUP-10"
+      ],
+      "artifacts": [
+        {
+          "name": "preview/docs-current-green.log",
+          "bytes": 28861,
+          "sha256": "b1c43ae0ac93094bbf8d7067a9c1772b7dc927c11a3ba5f7c01bbed367ff6e0b",
+          "observedResult": "71 pass / 0 fail / 0 reused; browser NOT_RUN",
+          "scope": "Source-and-documentation contract; every recorded source hash matches integrated 8ada34db4",
+          "custody": "Integrator-retained raw artifact; no host path or unobserved public locator is asserted"
+        }
+      ],
+      "observedSupport": "Truthful model estimate, current/forecast authority, no-track and informational age, immediate facts versus separately bounded presentation; exact active-document diff and source-text contract.",
+      "limits": "Source-text assertions are not an independent exact-tree semantic review, rendered documentation, native scene proof or owner acceptance. The permitted presentation amendment does not accept five seconds.",
+      "originalAtomStatusChange": "NONE; wait for final registered-run and independent-review evidence",
+      "countsInOriginal396": false
+    },
+    {
+      "id": "R2F-R8-OFFLINE-DOC-PINS",
+      "originalAtomIds": [
+        "F5-PIN.pin",
+        "F5-PIN.sentences",
+        "H-R002A.pins",
+        "R2F-20.pin",
+        "R2F-20.sentences",
+        "R2F-20.evidence-1"
+      ],
+      "supplementalCellIds": [],
+      "artifacts": [
+        {
+          "name": "pins-preintegration/pins.json",
+          "bytes": 1795,
+          "sha256": "a9192f7eccde748b9ea87ef24fa9b301ffd8c67689a2da18e612312a3b71f274",
+          "observedResult": "PASS",
+          "scope": "Three exact documentation input pins; both installer source blobs equal; original identity c7f7e29a is retained",
+          "custody": "Integrator-retained raw artifact; no host path or unobserved public locator is asserted"
+        }
+      ],
+      "observedSupport": "Exact README pin updated by integrator and read back at a5b78e577/8ada34db4; builder/config/installers and installer README prefix remain unchanged; seven required sentence fragments and four source references retained.",
+      "limits": "R2F-20.receipt, R2F-20.evidence-2 and F5-PIN.receipt still require the rendered successor/inspection. Current receipt is PENDING-BROWSER/PENDING-HOSTED, not that completed observation.",
+      "originalAtomStatusChange": "NONE; wait for final registered-run and independent-review evidence",
+      "countsInOriginal396": false
+    },
+    {
+      "id": "R2F-R8-OFFLINE-BUILD",
+      "originalAtomIds": [
+        "R2F-16.condition-1",
+        "R2F-16.evidence-1"
+      ],
+      "supplementalCellIds": [
+        "R2F-R8-BUILD-POPULATION"
+      ],
+      "artifacts": [
+        {
+          "name": "preview/track-build-1.log",
+          "bytes": 399,
+          "sha256": "7782354ea122a9c02adf5f1d1b356a89ea2708a5c44a8dc5cd859b6021ba7c95",
+          "observedResult": "written 4; unchanged 114; removed 0",
+          "scope": "First canonical generation for current generated entry 9d2871e34b66bb81513a7649127e5f2369fb24d658222e9ac85d0ab9aa8335e9",
+          "custody": "Integrator-retained raw artifact; no host path or unobserved public locator is asserted"
+        },
+        {
+          "name": "preview/track-build-2.log",
+          "bytes": 399,
+          "sha256": "c2ef4a206421adc3679dc97119eb35a9d21652309e747f4245d62c6a774c3dc3",
+          "observedResult": "written 0; unchanged 118; removed 0",
+          "scope": "Second canonical generation with identical index/inventory digests",
+          "custody": "Integrator-retained raw artifact; no host path or unobserved public locator is asserted"
+        }
+      ],
+      "observedSupport": "Current-entry generation was repeated; the second run wrote and removed nothing.",
+      "limits": "These files do not independently supply R2F-16.condition-2 source parity, R2F-16.condition-3 V1, a complete runner result or later source stability. The older build-final logs bind a different generated entry and are not substituted.",
+      "originalAtomStatusChange": "NONE; wait for final registered-run and independent-review evidence",
+      "countsInOriginal396": false
+    }
+  ],
+  "offlineReceiptMapPolicy": {
+    "statusChangesDeferredUntil": "Actual final registered-run and final independent-review receipts are reconciled",
+    "original396StatusesChanged": false,
+    "integrationCommit": "8ada34db4ea00cc51e52a1993c3bf5bbbf7784fc",
+    "fullPopulationResult": "PENDING",
+    "finalIndependentReview": "PENDING",
+    "campaignRevision": "Pending author redesign; existing90 cells remain NOT RUN and are not treated as a frozen final plan",
+    "excludedMisleadingFilenames": [
+      {
+        "name": "preview/model-no-track-green.log",
+        "actualResult": "6 pass / 4 fail / 0 skipped",
+        "disposition": "Historical intermediate failures of four expectations; not a passing receipt. Later authorized model corrections and no-track-focused-final.log are separately recorded."
+      },
+      {
+        "name": "preview/build-final-1.log and build-final-2.log",
+        "actualGeneratedSha256": "1cc70fb5e7da3d2fe4e3c30ea3793a74ec48e5e3b1e7b544462555ed52c89ee5",
+        "disposition": "Older generated subject; current track-build logs bind 9d2871e3 instead."
+      }
+    ]
+  }
 }

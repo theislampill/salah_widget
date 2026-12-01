@@ -6,7 +6,7 @@ This successor is required by [R002A §5](../../../R002A.md#5-the-pinned-documen
 
 ## Bound source inputs
 
-Required product parent: `2794a648b9543fbc316b6d6776f287d80f4b8f01`. Re-anchored main: `7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3`. Final candidate commit and renderer digest after pin update remain named placeholders in the JSON receipt.
+Required product parent: `2794a648b9543fbc316b6d6776f287d80f4b8f01`. Re-anchored main: `7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3`. Documentation preparation was recorded in `a5b78e577c3ad16e34c9e581a5932c111f311a15`; the subsequent local main integration is `8ada34db4ea00cc51e52a1993c3bf5bbbf7784fc`. The exact renderer pin update has now been read back. The final qualification/rendered candidate commit remains a named placeholder.
 
 | Input | Bytes | SHA-256 | Relation to parent |
 |---|---:|---|---|
@@ -14,7 +14,7 @@ Required product parent: `2794a648b9543fbc316b6d6776f287d80f4b8f01`. Re-anchored
 | `src/native/builder.html` | 38,695 | `8b3e4c0c2580171f4b7007f40533d50f28ac48d2dc5bfee15aa635de5f8ae8a0` | Byte-identical |
 | `src/native/config.js` | 30,388 | `685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f` | Byte-identical |
 
-The README pin is an executable assertion in `tools/qualification/installer_preview_docs.cjs`, alongside the unchanged builder/config assertions. The integrator must update that exact README digest to the value above in the same candidate. There is no docs-pin divergence exemption. The documentation worker did not edit or execute that tool; the observed final pin/renderer identity must be added to the receipt after integration.
+The README pin is an executable assertion in `tools/qualification/installer_preview_docs.cjs`, alongside the unchanged builder/config assertions. The integrator updated it to the exact README digest above in `a5b78e577c3ad16e34c9e581a5932c111f311a15`. The 7,314-byte renderer has SHA-256 `e2019351c0e111024563446fa62a3078a4c86fe1bd8a23eec00261dd4d079272`, unchanged by the main integration. There is no docs-pin divergence exemption. The documentation worker read those bytes and did not edit or execute the renderer. The original pending-pin observation is preserved separately in the JSON preparation record.
 
 ## Offline observations already made
 
@@ -22,7 +22,26 @@ The README pin is an executable assertion in `tools/qualification/installer_prev
 - The pinned installer source commit `a4c617ebeedfb507c0cb7a472683cce47ad62522` still occurs exactly four times. Bash/PowerShell review-first variable assignments and URLs are unchanged.
 - The renderer's source-text promises remain present and unchanged: download is a separate preparation step; preview creates/overwrites/deletes no files or directories; preview makes no network requests; host-wide absence is not separately proven; normal mode still asks, downloads and stages; the builder route is the published main installer; import remains manual.
 - Builder and config bytes match the parent and their existing exact assertions. These comparisons prove unchanged input bytes and sentences, not a newly rendered page or a new installer behavior observation.
-- The source update preserves LF documents and the existing uniformly CRLF `R002F.md`. Its original 627 lines and historical results are retained before the appended current-scope section. Registry changes are an appended PROPOSED addendum only.
+- The preparation update preserves LF documents and the existing uniformly CRLF `R002F.md`. Its original 627 lines and historical results are retained before the appended current-scope section. The round 8 registry change at that stage is an appended PROPOSED addendum only; main's later insertion is recorded separately below.
+
+## Main integration and subsequent offline readback
+
+The merge `8ada34db4ea00cc51e52a1993c3bf5bbbf7784fc` has parents `a5b78e577c3ad16e34c9e581a5932c111f311a15` and main `7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3`; its tree is `10856f33fd37d779ba65e7abc500a9fdb96faebf`. Its five changed paths are the main R0022 registry addition, `docs/real-sky/LUNAR_AUREOLE_FINDING.md`, `tests/real-sky/r0022-aureole-diagnostic.test.mjs`, `tools/qa/r0022_lunar_aureole.mjs` and `tests/regression-population.json`. It changes no product source or expected-failure ledger. The three documentation-renderer input files and the updated renderer remain byte-identical to the preparation commit.
+
+| Registry observation | Bytes | SHA-256 | Exact scope |
+|---|---:|---|---|
+| Preparation retained in the original receipt | 689,758 | `2a27b28c972202c6b7bcd8967022350d6eaa5fc2b1681f93d91d9050b5b439a7` | Original PR 186 registry bytes were an exact prefix, followed by the round 8 PROPOSED addendum |
+| After main integration | 695,174 | `f963658ac8e533cc7eca1d19d44fc3a878353e6359222963952408e35cbe2cb5` | Main inserts 13 lines for proposed ISM-MOON-022, with no removed lines; the round 8 addendum remains byte-identical |
+
+The first prefix claim is a historical preparation observation. It is not a whole-file prefix claim for the integrated registry, because main's addition sits within that file. `receipt.json` retains both observations explicitly. No accepted registry status or count changes follow from this receipt.
+
+The observed `docs-current-green.log` reports **71/71** source/documentation cases, zero failures and `browser: NOT_RUN`; its log SHA-256 is `b1c43ae0ac93094bbf8d7067a9c1772b7dc927c11a3ba5f7c01bbed367ff6e0b`. Every source hash recorded by that run matches the integrated tree. The qualification `pins-preintegration/pins.json` reports **PASS**, with all three documentation input pins equal and both installer source blobs equal. Its exact file hashes bind its inputs; its recorded HEAD/tree precedes the documentation commit and does not identify the then-uncommitted documentation snapshot. It is not relabeled an integrated full-run result. The integrator reports a plan of 88 command groups and all eight historical locators available; full-run and final independent-review receipts remain pending. These observations do not render Markdown, inspect screenshots or change original audit-atom statuses.
+
+### Subsequent inherited expectation correction — R8-REV-1
+
+Independent review then found the obsolete no-track retained-current expectation in `tests/weather-effects-contract.test.cjs` and its asserted active R0040 contract sentence. The product's unavailable behavior already matched the December 1 owner decision. The integrator committed the expectation/contract correction as `d3e59e361fd4b025f4e808493e3ab882cf2e33dd`, retained live missing-interval rejection and added admitted-hourly/explicit-SIM controls for the actual derived quantity kinds, rates and permissions. Adjacent R0040 wording assigns interval derivation to the factual decision rather than provider-acquisition fields. The original failure and a failed first correction remain recorded; the second narrow run reports 1/1 for that selected case only. No product, depiction or expected-failure change follows from this correction.
+
+The separate disposition is now in [R002F §12](../../../R002F.md#additional-inherited-effects-contract-correction-r8-rev-1) and the reconciliation's changed-assertion inventory. The JSON receipt retains the original preparation hash, records the current R002F hash and includes a `postIntegrationCorrections` record with all three actual results and source readback hashes. Final registered-run and independent disposition are pending. This further record edit changes none of the three renderer input hashes or the observed executable README pin, and does not supply a rendered PASS.
 
 ## Remaining Windows execution
 
