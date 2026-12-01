@@ -3746,9 +3746,10 @@ Original audit: **new (R0041, issue 143)** · Status D / I / V: **not counted; p
   setup remains in ISM-BLD-007.
 - **Sources.** `tools/qa/r003f_browser.cjs` (`readState`, `settle`, `capture`),
   `tools/qa/r003f_run.cjs` (`sample`, `stills`, `main`),
-  `tools/qa/r003f_rows.cjs` (`db2`, `inv1`, `amended`, `blackMoon`, `transition`),
+  `tools/qa/r003f_rows.cjs` (`db2`, `inv1`, `amended`, `blackMoon`),
   `tools/qa/r003f_gain.cjs` (`verifySense`),
-  `tools/qa/r003f_motion.cjs` (`scoreRun`), `tools/qa/r003f_report.cjs` (`summarize`), and
+  `tools/qa/r003f_motion.cjs` (`scoreRun`), `tools/qa/r003f_report.cjs` (`summarize`),
+  `tools/qa/r003f_log.cjs`, `tools/qa/r003f_verdict.cjs` (`stop`, `decide`), and
   [R003F](docs/state-contracts/R003F.md) §2.
 - **States and transitions.** Loading → settled tier/profile/scene → PNG
   admitted against that same key on both sides → accepted repeat pair →
@@ -3879,6 +3880,23 @@ Original audit: **new (R0041, issue 143)** · Status D / I / V: **not counted; p
   is a later gate.
 - **Status evidence.** MAKES IT EXPLICIT in the measurement recipe. Offline
   statistics do not prove native timing. Exact-tree native verification pending.
+- **PROPOSED (R003F verdict redesign, Refs #140).** Eliminated implicit state:
+  the *scattered verdict state*, in which the controller's hand-listed stop
+  set, each scorer's own reading of "missing", the run receipt's claimed
+  `obtainedCells`/`disposition`, and the reporter's per-row qualification and
+  status recomputation each held part of "has this row passed, failed or
+  stopped". Replacement machine: an append-only results log
+  (`tools/qa/r003f_log.cjs`; run → session → per cell: cell, capture, obs, …,
+  cell-end → final; faults anywhere) and one pure verdict module
+  (`tools/qa/r003f_verdict.cjs`: `stop(log)`, `attribution(log, cell)`,
+  `disposition(log)`, `decide(rows, logs)`). Transitions: an observation is
+  admitted only after its capture admission (and pairing, for paired
+  measurements) and identity reconciliation; an admitted nominal FAIL is a
+  terminal row FAIL; a row reaches PASS/RECORDED only when every unit of its
+  plan-derived population and every prescribed control is present from a
+  finalized, fault-free run with completed cells. The stop decision is
+  `stop(log) ≠ null`, evaluated after each append. `results.json` is a derived
+  view. See [R003F](docs/state-contracts/R003F.md) §6.
 
 
 ## Build, deployment and qualification (`ISM-BLD`)

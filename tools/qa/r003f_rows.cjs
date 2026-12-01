@@ -1,12 +1,13 @@
 'use strict';
 
 const M = require('./r003f_metrics.cjs');
-const {TR_ALTS} = require('./r003f_scenes.cjs');
 const C = require('./r003f_criteria.cjs');
 const {currentPaint} = require('./r003f_browser.cjs');
 const {hasBlendControl} = require('./r003f_variants.cjs');
+const V = require('./r003f_verdict.cjs');
 
-const verdict = pass => pass == null ? 'INCONCLUSIVE' : pass ? 'PASS' : 'FAIL';
+// Scorers measure; r003f_verdict.cjs decides. Each `verdict` field below is that
+// module's outcome for the measured fields beside it, kept for display.
 const lightFields = ['eligibility', 'illumination', 'beam', 'cloudLight', 'localStarWash', 'localGlow',
   'halo', 'corona', 'paraselenae'];
 
@@ -15,20 +16,15 @@ function literal(baseline, ref, img, mask, geometry) {
   const b = measure(baseline), r = measure(ref), c = measure(img);
   const ratio = Number.isFinite(c.litCV / r.litCV) ? c.litCV / r.litCV : null;
   const compareDark = b.nDark > 0 && c.nDark > 0;
-  const darkPass = compareDark ? c.darkLsd >= b.darkLsd : null;
-  const terrainPass = ratio == null ? null : Math.abs(ratio - 1) <= 0.1;
   const rCross = M.terminatorCrossings(ref, mask, geometry);
   const cCross = new Map(M.terminatorCrossings(img, mask, geometry).map(p => [p.y, p.x]));
   const shifts = rCross.filter(p => cCross.has(p.y)).map(p => Math.abs(p.x - cCross.get(p.y)));
   const mean = shifts.length ? M.mean(shifts) : null, max = shifts.length ? Math.max(...shifts) : null;
   const missingSamples = rCross.length - shifts.length;
   const minimumMean = rCross.length ? shifts.reduce((sum, shift) => sum + shift, 0) / rCross.length : null;
-  const geometryPass = max > 1 || minimumMean > 0.25 ? false : shifts.length > 0 && missingSamples === 0 ? true : null;
-  return {
-    inv4: {ratio, baselineDarkLsd: b.darkLsd, darkLsd: c.darkLsd, terrainPass, darkPass,
-      verdict: verdict(terrainPass === false || darkPass === false ? false : terrainPass === true && darkPass === true ? true : null)},
-    inv5: {samples: shifts.length, referenceSamples: rCross.length, missingSamples, mean, minimumMean, max, verdict: verdict(geometryPass)}
-  };
+  const inv4 = {ratio, baselineDarkLsd: b.darkLsd, darkLsd: c.darkLsd, compareDark};
+  const inv5 = {samples: shifts.length, referenceSamples: rCross.length, missingSamples, mean, minimumMean, max};
+  return {inv4: {...inv4, verdict: V.OUTCOME.inv4(inv4)}, inv5: {...inv5, verdict: V.OUTCOME.inv5(inv5)}};
 }
 
 function literalControls(baseline, ref, img, mask, geometry) {
@@ -39,8 +35,8 @@ function literalControls(baseline, ref, img, mask, geometry) {
   const gamma = literal(ref, ref, C.mutate(model, ref, 'gamma'), mask, geometry).inv5;
   const floorReduction = floor.ratio == null || !(before.ratio > 0) ? null : 1 - floor.ratio / before.ratio;
   return {floor, gamma, refSelf: literal(ref, ref, ref, mask, geometry).inv5,
-    floorReduction, floorDetected: verdict(floorReduction == null ? null : floorReduction > 0.1 && floor.verdict === 'FAIL'),
-    gammaDetected: verdict(gamma.max == null ? null : gamma.max > 0.5)};
+    floorReduction, floorDetected: V.OUTCOME.floorDetected({floorReduction, floorVerdict: floor.verdict}),
+    gammaDetected: V.OUTCOME.gammaDetected(gamma)};
 }
 
 function skyControlPoints(mask, g, dpr, width) {
@@ -66,14 +62,9 @@ function skyControl(img, mask, g, dpr, sky, ui, visible) {
     const neighbours = [-w - 1, -w, -w + 1, -1, 1, w - 1, w, w + 1].map(off => y[p + off]);
     return y[p] <= 1.15 * M.median(neighbours);
   });
-  return {pixels: sample.length, raw, verdict: verdict(Math.abs(raw) <= 1),
+  return {pixels: sample.length, raw, verdict: V.OUTCOME.skyOnly({raw}),
     information: {pixels: clean.length, deltaL: clean.length ? M.Lstar(M.mean(clean.map(p => y[p]))) - sky.L : null,
       leftMinusLower, detector}};
-}
-
-function qualify(nominal, controls, refSelf = 0) {
-  if (nominal === 'FAIL' || controls.includes('PASS') || (refSelf != null && refSelf !== 0)) return 'FAIL';
-  return nominal === 'PASS' && controls.every(control => control === 'FAIL') && refSelf === 0 ? 'PASS' : 'INCONCLUSIVE';
 }
 
 function amended(baseline, ref, img, geometry, offset, declared, phase) {
@@ -86,19 +77,20 @@ function amended(baseline, ref, img, geometry, offset, declared, phase) {
   else if (!Number.isFinite(score.inv4c.baselineR)) controlLimits.earthshine = 'B0 and REF dark correlation is undefined';
   for (const defect of ['floor', 'blur', 'compression', 'earthshine', 'gamma']) {
     if (defect === 'earthshine' && controlLimits.earthshine) continue;
-    mutants[defect] = verdict(C.evaluate(model, C.mutate(model, img, defect), declared.g).inv4c.pass);
+    mutants[defect] = V.OUTCOME.inv4c(C.evaluate(model, C.mutate(model, img, defect), declared.g).inv4c);
   }
   if (declared.g > declared.g0) {
-    mutants.wrongGain = declared.g * 1.05 <= 1 ? verdict(C.evaluate(model, img, declared.g * 1.05).inv4c.slopePass) : 'INCONCLUSIVE';
+    mutants.wrongGain = declared.g * 1.05 <= 1 ? V.OUTCOME.wrongGain(C.evaluate(model, img, declared.g * 1.05).inv4c) : 'INCONCLUSIVE';
   }
   const inBand = phase >= 0.15 && phase <= 0.85;
-  if (inBand) mutants.translation = verdict(C.evaluate(model, C.mutate(model, img, 'translation'), declared.g).inv5c.pass);
-  const {translation, ...terrainControls} = mutants;
-  const nominal4 = verdict(score.inv4c.pass), nominal5 = verdict(score.inv5c.pass);
+  if (inBand) mutants.translation = V.OUTCOME.inv5c(C.evaluate(model, C.mutate(model, img, 'translation'), declared.g).inv5c);
   const refSelf = inBand ? C.evaluate(model, ref, 1).inv5c.residual : null;
-  return {inv4c: {...score.inv4c, verdict: nominal4, qualification: qualify(nominal4, Object.values(terrainControls))}, inv5c: inBand
-    ? {...score.inv5c, verdict: nominal5, refSelf, qualification: qualify(nominal5, [translation], refSelf)}
-    : null, mutants, controlLimits, baselineIdentity: declared.g === declared.g0};
+  const value = {inv4c: {...score.inv4c, verdict: V.OUTCOME.inv4c(score.inv4c)},
+    inv5c: inBand ? {...score.inv5c, verdict: V.OUTCOME.inv5c(score.inv5c), refSelf} : null,
+    mutants, controlLimits, baselineIdentity: declared.g === declared.g0};
+  value.inv4c.qualification = V.OUTCOME.amended4(value);
+  if (value.inv5c) value.inv5c.qualification = V.OUTCOME.amended5(value);
+  return value;
 }
 
 function peakFootprints(values, width, height, mask, threshold) {
@@ -129,7 +121,7 @@ function peakFootprints(values, width, height, mask, threshold) {
 }
 
 function opacity(img, ref, hidden, dark) {
-  if (!dark.length) return {verdict: 'INCONCLUSIVE', reason: 'opacity mask is empty'};
+  if (!dark.length) return {empty: true, verdict: 'INCONCLUSIVE', reason: 'opacity mask is empty'};
   const y = M.Yplane(img), refY = M.Yplane(ref), sky = hidden ? M.Yplane(hidden) : null;
   const ratio = values => {
     const samples = dark.map(p => values[p]), median = M.median(samples);
@@ -141,11 +133,10 @@ function opacity(img, ref, hidden, dark) {
   const skyPeakPixels = new Set(skyPeaks.flat());
   const matches = brightPoints.filter(peak => peak.some(p => skyPeakPixels.has(p)));
   const candidateRatio = ratio(y), referenceRatio = ratio(refY);
-  const pass = brightPoints.length || (candidateRatio != null && referenceRatio != null && candidateRatio > referenceRatio) ?
-    false : !sky || !skyPeaks.length || candidateRatio == null || referenceRatio == null ? null : true;
-  return {candidateRatio, referenceRatio, peaks: brightPoints.length, hiddenSkyPeaks: skyPeaks.length,
-    coincidentPeaks: matches.length, peakFootprints: brightPoints, coincidentFootprints: matches,
-    stellarAttribution: matches.length ? 'unverified' : null, verdict: verdict(pass)};
+  const value = {candidateRatio, referenceRatio, peaks: brightPoints.length, hiddenWitness: Boolean(sky),
+    hiddenSkyPeaks: skyPeaks.length, coincidentPeaks: matches.length, peakFootprints: brightPoints, coincidentFootprints: matches,
+    stellarAttribution: matches.length ? 'unverified' : null};
+  return {...value, verdict: V.OUTCOME.opacity(value)};
 }
 
 function light(state) {
@@ -169,9 +160,9 @@ function db2(state, expectedAltitude, expectedPhase, control) {
   const expectedUp = Math.max(0, Math.min(1, (alt + 2) / 6));
   const weightMatches = Math.abs(up - expectedUp) < 1e-10;
   const eligibilityMatches = (up > 0) === l.eligible;
-  return {up, expectedUp, alt, f, sunAltitude: state.sunAltitude, minute: paint.produced,
-    eligible: l.eligible, displayMode: state.mode, seeded: hasBlendControl(control),
-    weightMatches, eligibilityMatches, verdict: verdict(weightMatches && eligibilityMatches)};
+  const value = {up, expectedUp, alt, f, sunAltitude: state.sunAltitude, minute: paint.produced,
+    eligible: l.eligible, displayMode: state.mode, seeded: hasBlendControl(control), weightMatches, eligibilityMatches};
+  return {...value, verdict: V.OUTCOME.db2(value)};
 }
 
 function inv1(state, expected) {
@@ -189,8 +180,9 @@ function inv1(state, expected) {
   const complete = expectedExercised && typeof state.presentable === 'boolean' &&
     measured && typeof measured.eligible === 'boolean' && Number.isFinite(measured.cssBeam) &&
     Number.isFinite(measured.moonlightOpacity) && lightFields.every(k => Number.isFinite(measured[k]));
-  return {expected, expectedExercised, observedGuards, effectiveGuard, light: measured,
-    verdict: verdict(forbidden ? false : complete ? measured.zero && measured.reason === effectiveGuard : null)};
+  const value = {expected, expectedExercised, observedGuards, effectiveGuard, light: measured, forbidden: Boolean(forbidden),
+    complete: Boolean(complete), reasonMatches: Boolean(measured) && measured.reason === effectiveGuard};
+  return {...value, verdict: V.OUTCOME.inv1(value)};
 }
 
 function invariant(state, admitted, cell, control, expected) {
@@ -199,11 +191,8 @@ function invariant(state, admitted, cell, control, expected) {
     (cell.alt ?? geometry?.altitudeDeg) <= -2 ? 'below-horizon' : geometry?.phaseFraction <= 0.02 ? 'near-new' : null;
   const score = admitted ? inv1(state, expected) : {expected, expectedExercised: false, verdict: 'INCONCLUSIVE'};
   if (!score.expected) return null;
-  return {...score, seeded: control?.split(',').includes('forced-light') === true,
-    cause: score.verdict !== 'FAIL' ? null : score.light.zero ? 'unexpected ineligibility reason' : 'forbidden lunar light'};
+  return {...score, seeded: control?.split(',').includes('forced-light') === true};
 }
-
-const stopFor = score => score?.verdict === 'FAIL' && !score.seeded;
 
 function lightObservation(capture, cell, file, arm = 'B0', control) {
   return {arm, file, pixelSha256: capture.sha256, state: capture.state,
@@ -211,51 +200,7 @@ function lightObservation(capture, cell, file, arm = 'B0', control) {
     inv1: invariant(capture.state, capture.admitted, cell, control)};
 }
 
-function opacityStop(score) {
-  return score?.verdict === 'FAIL' && score.coincidentPeaks > 0 && !score.seeded;
-}
-
 const blendSceneKey = scene => JSON.stringify([scene.f, scene.wax, scene.instant, scene.H, scene.wx]);
-
-function transition(cells, arms, repeats = 1) {
-  const groups = new Map();
-  for (const cell of cells.filter(c => Number.isFinite(c?.scene?.alt))) {
-    const key = blendSceneKey(cell.scene);
-    if (!groups.has(key)) groups.set(key, []);
-    groups.get(key).push(cell);
-  }
-  const result = [];
-  for (const group of groups.values()) {
-    const ordered = group.sort((a, b) => a.scene.alt - b.scene.alt);
-    const {f, wax} = ordered[0].scene;
-    for (const arm of arms) {
-      const byRepeat = Array.from({length: repeats}, (_, repeat) => {
-        const samples = ordered.map(c => {
-          const frame = c.captures?.find(x => x.arm === arm && x.repeat === repeat &&
-            x.settled && x.maskRegistered && x.captureAdmitted !== false);
-          return {alt: c.scene.alt, litL: frame?.db1?.litL ?? frame?.metrics?.litL ?? null,
-            referenceLitL: frame?.db1?.referenceLitL ?? frame?.referenceLitL ?? null,
-            lowerLitL: frame?.db1?.lowerLitL ?? null, db1: frame?.db1?.verdict ?? null, db2: frame?.db2 ?? null,
-            cell: c.id, file: frame?.file ?? null, pixelSha256: frame?.pixelSha256 ?? null};
-        });
-        const admitted = samples.filter(sample => Number.isFinite(sample.litL));
-        const full = TR_ALTS.every(alt => admitted.filter(s => s.alt === alt).length === 1);
-        const steps = admitted.slice(1).map((to, i) => ({from: admitted[i], to, rise: to.litL - admitted[i].litL}));
-        const reversals = steps.filter(step => step.from.alt < step.to.alt && step.rise < 0);
-        const diffs = samples.slice(1).map((s, i) =>
-          Number.isFinite(s.litL) && Number.isFinite(samples[i].litL) ? s.litL - samples[i].litL : null);
-        const minusOne = admitted.find(s => s.alt === -1)?.litL, floorLit = admitted.find(s => s.alt === -2)?.litL;
-        return {repeat, samples, diffs, reversals, stepMinusTwoToMinusOne: minusOne == null || floorLit == null ? null : minusOne - floorLit,
-          monotonic: reversals.length ? 'FAIL' : verdict(full || null)};
-      });
-      const {samples, diffs, stepMinusTwoToMinusOne} = byRepeat[0];
-      const monotonic = byRepeat.some(row => row.monotonic === 'FAIL') ? 'FAIL' :
-        byRepeat.every(row => row.monotonic === 'PASS') ? 'PASS' : 'INCONCLUSIVE';
-      result.push({arm, f, wax, samples, diffs, stepMinusTwoToMinusOne, monotonic, byRepeat});
-    }
-  }
-  return result;
-}
 
 function blackMoon(frame, witness, disc, dark) {
   const nonzero = (image, region) => region.some(p => {
@@ -265,12 +210,10 @@ function blackMoon(frame, witness, disc, dark) {
   const regions = [['disc', disc], ['dark region', dark]].filter(([, pixels]) => pixels.length);
   const blackRegions = regions.filter(([, pixels]) => !nonzero(frame.img, pixels));
   const failure = blackRegions.find(([, pixels]) => nonzero(witness.img, pixels));
-  return {verdict: failure ? 'FAIL' : regions.length && !blackRegions.length ? 'PASS' : 'INCONCLUSIVE',
-    region: failure?.[0] ?? null, blackRegions: blackRegions.map(([name]) => name),
+  const value = {regionCount: regions.length, region: failure?.[0] ?? null, blackRegions: blackRegions.map(([name]) => name),
     witnessSha256: witness.sha256, visualReview: 'NOT RUN'};
+  return {...value, verdict: V.OUTCOME.blackMoon(value)};
 }
 
-const cloudStop = score => score?.verdict === 'FAIL' && score.attribution === 'candidate';
-
-module.exports = {verdict, literal, literalControls, skyControlPoints, skyControl, qualify, amended, opacity, light, db2,
-  inv1, invariant, stopFor, lightObservation, opacityStop, cloudStop, blackMoon, blendSceneKey, transition};
+module.exports = {literal, literalControls, skyControlPoints, skyControl, amended, opacity, light, db2,
+  inv1, invariant, lightObservation, blackMoon, blendSceneKey};

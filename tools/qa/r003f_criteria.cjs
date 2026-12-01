@@ -1,6 +1,7 @@
 'use strict';
 
 const M = require('./r003f_metrics.cjs');
+const V = require('./r003f_verdict.cjs');
 const weights = [0.2126, 0.7152, 0.0722];
 
 function encode(linear) {
@@ -82,22 +83,19 @@ function evaluate(model, capture, gain) {
   const darkApplies = dark.length > 20;
   const darkR = darkApplies ? fit(refY, y, dark)?.r ?? null : null;
   const baselineR = darkApplies ? fit(refY, baseY, dark)?.r ?? null : null;
-  const terrainPass = expectedR == null ? null : r != null && r >= expectedR - 0.003;
-  const slopePass = slope == null ? null : Math.abs(slope - 1) <= 0.03;
-  const darkPass = baselineR == null ? null : darkR != null && darkR >= baselineR - 0.05;
-  const required = [terrainPass, slopePass, ...(darkApplies ? [darkPass] : [])];
-
   const contrast = lit.length && dark.length ? M.median(lit.map(p => refY[p])) - M.median(dark.map(p => refY[p])) : null;
   const residualFor = values => {
     const f = fit(refY, values, band);
     return f && f.slope > 0 && contrast > 0 ? f.rms / (f.slope * contrast) : null;
   };
   const residual = residualFor(y), expectedResidual = residualFor(e);
+  // Thresholds and pass/fail live in r003f_verdict.cjs; `pass` mirrors its outcome.
+  const asPass = v => v === 'PASS' ? true : v === 'FAIL' ? false : null;
+  const inv4c = {r, expectedR, slope, darkR, baselineR, darkApplies};
+  const inv5c = {residual, expectedResidual, samples: band.length};
   return {
-    inv4c: {r, expectedR, slope, darkR, baselineR, terrainPass, slopePass, darkPass,
-      pass: required.includes(false) ? false : required.every(v => v === true) ? true : null},
-    inv5c: {residual, expectedResidual, samples: band.length,
-      pass: residual == null || expectedResidual == null ? null : residual <= expectedResidual + 0.003}
+    inv4c: {...inv4c, pass: asPass(V.OUTCOME.inv4c(inv4c)), slopePass: asPass(V.OUTCOME.wrongGain(inv4c))},
+    inv5c: {...inv5c, pass: asPass(V.OUTCOME.inv5c(inv5c))}
   };
 }
 

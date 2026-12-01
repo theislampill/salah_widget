@@ -555,12 +555,13 @@ async function capture(page, dir, name, options = {}) {
   return {img, sha256, g, state: after, cloud: witness, ...admission};
 }
 
-async function closePages(pages, stop) {
+// Close every page. `onError(file, error)` records the failure and returns true when it
+// may be absorbed (the run is already stopping); otherwise the error propagates.
+async function closePages(pages, onError) {
   for (const {page, file} of pages) {
     try { await page.close(); }
     catch (error) {
-      if (!stop) throw error;
-      (stop.cleanupErrors ??= []).push({file, message: error.message});
+      if (!onError?.(file, error)) throw error;
     }
   }
 }

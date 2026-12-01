@@ -86,11 +86,14 @@
   {
    "name": "r003f-phase0-offline",
    "owner": "R003F",
-   "argv": ["node", "--test", "--test-reporter=tap", "--test-concurrency=1", "tools/qa/r003f_offline_test.cjs"],
+   "argv": ["node", "--test", "--test-reporter=tap", "--test-concurrency=1", "tools/qa/r003f_offline_test.cjs", "tools/qa/r003f_verdict_test.cjs"],
    "protocol": "auto",
    "timeout": 900,
    "inputs": [
     "tools/qa/r003f_offline_test.cjs",
+    "tools/qa/r003f_verdict_test.cjs",
+    "tools/qa/r003f_verdict.cjs",
+    "tools/qa/r003f_log.cjs",
     "tools/qa/r003f_metrics.cjs",
     "tools/qa/r003f_criteria.cjs",
     "tools/qa/r003f_gain.cjs",
@@ -129,7 +132,7 @@
     "moon/assets/colour.bin.gz",
     "moon/moon_kernel.wasm"
    ],
-   "covers": ["tools/qa/r003f_offline_test.cjs"]
+   "covers": ["tools/qa/r003f_offline_test.cjs", "tools/qa/r003f_verdict_test.cjs"]
   },
   {
    "name": "r0040-phase1-rain",
@@ -1592,6 +1595,10 @@
    "reason": "R003F expected-image and amended criteria module"
   },
   {
+   "path": "tools/qa/r003f_log.cjs",
+   "reason": "R003F append-only results log"
+  },
+  {
    "path": "tools/qa/r003f_metrics.cjs",
    "reason": "R003F pixel measurement module"
   },
@@ -1610,6 +1617,10 @@
   {
    "path": "tools/qa/r003f_variants.cjs",
    "reason": "R003F experimental overlays and seeded source controls"
+  },
+  {
+   "path": "tools/qa/r003f_verdict.cjs",
+   "reason": "R003F single verdict module (row, overall and stop decisions over the results log)"
   },
   {
    "path": "tests/builder-preview-publication-fixture.cjs",
@@ -1751,7 +1762,7 @@
    "owner": "R003F",
    "recipe": {
     "argv": ["node", "tools/qa/r003f_run.cjs", "--commit", "<full local SHA>", "--out", "<fresh dir>", "--plan", "<R003F plan>", "--playwright", "<Playwright package>"],
-    "protocol": "Writes results.json with terminal disposition and expected/obtained cells, network.jsonl, and PNG/JSON capture pairs. Nonzero on execution or isolation failure. Read row admission and missing cells even on exit 0."
+    "protocol": "Appends every observation to log.jsonl (append-only, fsynced, sequence-numbered) before the next step and stops when the verdict module finds an admitted nominal failure; writes network.jsonl, PNG/JSON capture pairs and a derived results.json view. Nonzero on a stop, execution or isolation failure. Verdicts come only from r003f_report.cjs over the log."
    }
   },
   {
@@ -1760,7 +1771,7 @@
    "owner": "R003F",
    "recipe": {
     "argv": ["node", "tools/qa/r003f_report.cjs", "--out", "<fresh dir>", "--sheet", "<run directory>", "<other run directories>"],
-    "protocol": "Writes comparison.json with availability, repeat envelopes and missing comparators. An optional digest-verified private-sheet.html is flagged incomplete when required captures are missing."
+    "protocol": "Reads each run's log.jsonl and writes comparison.json: the verdict module's per-row verdicts (PASS, RECORDED, INCOMPLETE naming what is missing, FAIL naming each failure) and overall status. An optional digest-verified private-sheet.html is flagged incomplete when required captures are missing."
    }
   },
   {
