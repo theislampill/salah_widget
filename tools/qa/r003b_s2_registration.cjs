@@ -120,13 +120,44 @@ async function collectGateC(subject,{mutant=null}={}){
  if(mutant){if(mutant!=='centre-screen')throw new Error('unknown Gate C mutant');await subject.frame.evaluate(()=>{const c=document.querySelector('.c');c.classList.add('fast');c.style.setProperty('--sunvx','161.5px');c.style.setProperty('--sunvy','264px');void c.offsetWidth;});}
  const result=await subject.frame.evaluate(readCentresInPage);return {...result,identity:subject.identity,mutant};
 }
-function assessGateC({baseline,control,candidate,mutant}){
- if(!baseline||!control||!candidate||!mutant)return {verdict:'NOT RUN',reason:'requires baseline, repeated baseline, candidate and centre-screen control'};
- let max=0,opacityDifference=0,controlOpacityDifference=0,mutantMax=0,visible=0;
- for(const key of OPTICS){const b=baseline.optics?.[key],k=control.optics?.[key],c=candidate.optics?.[key],m=mutant.optics?.[key];if(!b||!k||!c||!m)return {verdict:'NOT RUN',reason:'missing Gate C optic '+key};if(c.displayed){visible++;max=Math.max(max,Math.hypot(c.x-candidate.body.x,c.y-candidate.body.y));mutantMax=Math.max(mutantMax,Math.hypot(m.x-mutant.body.x,m.y-mutant.body.y));}opacityDifference=Math.max(opacityDifference,Math.abs(c.opacity-b.opacity));controlOpacityDifference=Math.max(controlOpacityDifference,Math.abs(k.opacity-b.opacity));}
- if(!visible)return {verdict:'INCONCLUSIVE',reason:'fixture produced no displayed optic'};
- const hiddenOkay=candidate.hidden.every((h,i)=>h.display==='none'&&h.display===baseline.hidden[i]?.display);
- return {verdict:max<=.25&&opacityDifference<=controlOpacityDifference+1e-6&&mutantMax>.5&&hiddenOkay?'PASS':'FAIL',reason:'absolute settled alignment, equal physical gates, hidden-layer preservation and rejected centre-screen control',metrics:{max,opacityDifference,controlOpacityDifference,mutantMax,hiddenOkay,visible}};
+function requiredOpticsForScene(scene){
+ const forced={halo:'sunhalo',sundogs:'sundogs',pillar:'sunpillar'}[scene?.optic];if(forced)return [forced];
+ if(scene?.natural==='cirrus'||scene?.id==='natural-cirrus')return ['sunhalo'];
+ if(scene?.natural==='crepuscular'||scene?.id==='crepuscular')return ['godray'];
+ throw new Error('Gate C scene has no declared physical stimulus');
+}
+function assessGateC({baseline,control,candidate,mutant,requiredOptics}){
+ const roles={baseline,control,candidate,mutant},missing=[],failures=[],limits=[],perOptic={};
+ if(!Array.isArray(requiredOptics)||!requiredOptics.length||new Set(requiredOptics).size!==requiredOptics.length||requiredOptics.some(k=>!OPTICS.includes(k)))return {verdict:'NOT RUN',reason:'requires named physical stimulus optics'};
+ const point=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y),appearance=o=>o&&['opacity','effectiveOpacity'].every(k=>Number.isFinite(o[k])&&o[k]>=0&&o[k]<=1)&&typeof o.displayed==='boolean'&&typeof o.display==='string'&&o.display.length>0&&typeof o.visibility==='string'&&o.visibility.length>0;
+ for(const [role,value]of Object.entries(roles))if(!value||!point(value.body))missing.push(role+' body');
+ let max=0,mutantMax=0,visible=0;
+ for(const key of OPTICS){
+  const b=baseline?.optics?.[key],k=control?.optics?.[key],c=candidate?.optics?.[key],m=mutant?.optics?.[key];
+  const observed={baseline:b,control:k,candidate:c,mutant:m};
+  for(const [role,o]of Object.entries(observed))if(!point(o)||!appearance(o))missing.push(role+' '+key+' complete appearance/centre');
+  // An observed violation is retained even if another observation is unavailable.
+  if(c?.displayed===true&&point(c)&&point(candidate?.body)){visible++;const distance=Math.hypot(c.x-candidate.body.x,c.y-candidate.body.y);max=Math.max(max,distance);if(distance>.25)failures.push(key+' settled alignment exceeds0.25px');}
+  if([b,k,c].some(o=>!appearance(o)||!point(o)))continue;
+  const state=o=>[o.display,o.visibility,o.displayed],stable=state(b).every((x,i)=>x===state(k)[i]);
+  if(!stable)limits.push(key+' repeated baseline display/visibility is unstable');
+  else if(state(b).some((x,i)=>x!==state(c)[i]))failures.push(key+' display/visibility changed');
+  const opacity={};for(const field of ['opacity','effectiveOpacity']){const difference=Math.abs(c[field]-b[field]),envelope=Math.abs(k[field]-b[field]);opacity[field]={difference,controlEnvelope:envelope};if(difference>envelope+1e-6)failures.push(key+' '+field+' changed beyond its own control envelope');}
+  const mutantObserved=appearance(m)&&point(m)&&point(mutant?.body),mutantDistance=mutantObserved&&m.displayed?Math.hypot(m.x-mutant.body.x,m.y-mutant.body.y):null;if(mutantDistance!==null)mutantMax=Math.max(mutantMax,mutantDistance);
+  if(requiredOptics.includes(key)){
+   if(!b.displayed||!k.displayed||!c.displayed)limits.push(key+' required physical stimulus was not observed in all ordinary roles');
+   else if(mutantObserved&&(!m.displayed||mutantDistance<=.5))failures.push(key+' visible centre-screen discriminator was not rejected');
+  }
+  perOptic[key]={baselineDisplayed:b.displayed,controlDisplayed:k.displayed,candidateDisplayed:c.displayed,displayControlStable:stable,opacity,mutantDistance};
+ }
+ const hiddenSelectors=['.atmo>.sun','.sunhaze','.anticrep'];
+ for(const [role,value]of Object.entries(roles)){
+  if(!Array.isArray(value?.hidden)){missing.push(role+' hidden-layer observations');continue;}
+  if(value.hidden.length!==hiddenSelectors.length||new Set(value.hidden.map(h=>h?.selector)).size!==hiddenSelectors.length)missing.push(role+' complete unique hidden-layer observations');
+  for(const selector of hiddenSelectors){const h=value.hidden.find(h=>h?.selector===selector);if(!h||typeof h.display!=='string')missing.push(role+' '+selector);else if(h.display!=='none')failures.push(role+' '+selector+' hidden layer became visible');}
+ }
+ const verdict=failures.length?'FAIL':missing.length?'NOT RUN':limits.length?'INCONCLUSIVE':'PASS';
+ return {verdict,reason:failures.length?failures.join('; '):missing.length?missing.join('; '):limits.length?limits.join('; '):'per-optic appearance preserved within its own measured control; required stimulus aligned and its centre-screen discriminator rejected',failures,missing,limitations:limits,metrics:{max,mutantMax,visible,requiredOptics,perOptic}};
 }
 function assessSnap(trace,{candidate=false}={}){
  const problems=traceProblems(trace);if(problems.length)return {verdict:'NOT RUN',reason:problems.join('; ')};
@@ -147,4 +178,4 @@ function attributeStaticOptics({baseline,control,candidate,reverted,regions={}})
  for(let p=0;p<baseline.width*baseline.height;p++){let delta=0,envelope=0,residual=0;for(let c=0;c<4;c++){const i=p*4+c;delta=Math.max(delta,Math.abs(candidate.data[i]-baseline.data[i]));envelope=Math.max(envelope,Math.abs(control.data[i]-baseline.data[i]));residual=Math.max(residual,Math.abs(reverted.data[i]-baseline.data[i]));}if(delta<=envelope)continue;changed++;const explained=residual<=envelope;if(explained)attributed++;else unattributed++;const owned=names.filter(n=>regions[n][p]);for(const n of owned){counts[n].changed++;counts[n][explained?'attributed':'unattributed']++;}excess.push({x:p%baseline.width,y:Math.floor(p/baseline.width),delta,controlEnvelope:envelope,revertedResidual:residual,attribution:explained?'only anchor representation restored in candidate':'UNATTRIBUTED',regions:owned});}
  return {verdict:unattributed?'FAIL':'PASS',reason:'per-pixel same-tree envelope and actual anchor-reverted composite, no universal0.7px allowance',changed,attributed,unattributed,regions:counts,excess};
 }
-module.exports={BASELINE,OPTICS,round1,cubicProgress,timingOnly,exactTargets,exactModel,cssRules,transitionDefinition,anchorRepresentation,sourceModel,traceProblems,assessRegistration,assessSnap,attributeStaticOptics,captureCadence,compareBodyTraces,quantile,readCentresInPage,collectGateC,assessGateC};
+module.exports={BASELINE,OPTICS,round1,cubicProgress,timingOnly,exactTargets,exactModel,cssRules,transitionDefinition,anchorRepresentation,sourceModel,traceProblems,assessRegistration,assessSnap,attributeStaticOptics,captureCadence,compareBodyTraces,quantile,readCentresInPage,collectGateC,requiredOpticsForScene,assessGateC};

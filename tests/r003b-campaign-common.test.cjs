@@ -237,3 +237,151 @@ test('unambiguous equals-form paths beginning with dashes remain valid operator 
 test('capture rates above240 are accepted when they meet the filed minimum30fps',()=>{
  const parse=required('parseOptions');assert.equal(parse(['--capture-fps=360'])['capture-fps'],360);
 });
+
+async function failureDriver(t,behavior){
+ const x=await exerciseDriver(t),common=path.resolve(__dirname,'../tools/qa/r003b_campaign_common.cjs');
+ const fixture=path.resolve(__dirname,'r003b-campaign-fixture.cjs'),fake=path.join(x.repo.root,'fake-playwright.cjs');
+ fs.writeFileSync(fake,`module.exports=require(${JSON.stringify(fixture)}).createFakePlaywright();`);
+ const population=cells.map(c=>({...c,rowIds:['R-FAIL','R-PENDING'],timeoutMs:2000}));
+ fs.writeFileSync(x.driver,`'use strict';
+const fs=require('node:fs'),path=require('node:path');
+const {runCampaign}=require(${JSON.stringify(common)});
+const cells=${JSON.stringify(population)};
+const campaign={id:'failure-authority-control',version:'1',driver:__filename,requiredRows:['R-FAIL','R-PENDING'],registrationFiles:['driver.cjs','fake-playwright.cjs'],evidenceKind:'synthetic-unit-control'};
+runCampaign({campaign,cells,runCell:async({cell,options,outputDir,writeJSON,openSubject,recordRows})=>{
+ const behavior=${JSON.stringify(behavior)};
+ const failed={id:'R-FAIL',verdict:'FAIL',reason:'Observed required synthetic failure before later work'};
+ const pending={id:'R-PENDING',verdict:'PASS',reason:'Synthetic second row'};
+ if(fs.existsSync(path.join(options.out,'permit.txt')))return {rows:[{...failed,verdict:'PASS'},pending]};
+ if(behavior.startsWith('checkpoint-')){
+   recordRows([failed]);
+   await writeJSON('checkpoint-ready.json',{workerPid:process.pid});
+   if(behavior==='checkpoint-crash')process.exit(19);
+   if(behavior==='checkpoint-throw')throw Error('later collector failure');
+   if(behavior==='checkpoint-timeout'){setInterval(()=>{},1000);await new Promise(()=>{});}
+   if(behavior==='checkpoint-overwrite'){failed.verdict='PASS';recordRows([failed]);return {rows:[failed,pending]};}
+ }
+ if(behavior==='provisional-pass-timeout'){recordRows([{...failed,verdict:'PASS'},pending]);await writeJSON('checkpoint-ready.json',{workerPid:process.pid});setInterval(()=>{},1000);await new Promise(()=>{});}
+ if(behavior.startsWith('cleanup-')){
+   const subject=await openSubject('candidate',{host:false}),close=subject.close;
+   subject.close=async()=>{await close();if(behavior==='cleanup-throw')throw Error('synthetic cleanup failure');setInterval(()=>{},1000);await new Promise(()=>{});};
+ }
+ if(behavior==='missing-evidence')pending.evidence=['missing.png'];
+ if(behavior==='invalid-sibling')pending.id='UNEXPECTED';
+ return {rows:[failed,pending]};
+}}).then(result=>{process.exitCode=result.exitCode;}).catch(error=>{console.error(error.message);process.exitCode=2;});
+`);
+ x.args.push('--playwright',fake);return x;
+}
+function assertRetainedFailure(run,status){
+ assert.equal(run.code,1,run.stderr);const attempt=run.report.attempts[0];
+ if(status)assert.equal(attempt.status,status);
+ assert.equal(attempt.rows.find(r=>r.id==='R-FAIL').verdict,'FAIL');
+ assert.match(attempt.rows.find(r=>r.id==='R-FAIL').reason,/Observed required/);
+ assert.equal(attempt.rows.find(r=>r.id==='R-PENDING').verdict,'NOT RUN');
+ assert.equal(run.report.rows.find(r=>r.id==='R-FAIL').verdict,'FAIL');
+ assert.equal(run.report.cells.length,3);
+}
+
+test('observed FAIL survives missing artifacts, malformed sibling rows and cleanup failure',async t=>{
+ for(const behavior of ['missing-evidence','invalid-sibling','cleanup-throw']){
+   const x=await failureDriver(t,behavior),run=await x.run(['--cell=chromium-control']);assertRetainedFailure(run,'COMPLETED');
+ }
+});
+
+test('recorded and returned FAIL survives timeout or crash; provisional PASS does not',async t=>{
+ for(const [behavior,status]of [['checkpoint-timeout','TIMEOUT'],['checkpoint-crash','CRASHED'],['checkpoint-throw','COMPLETED'],['cleanup-timeout','TIMEOUT']]){
+   const x=await failureDriver(t,behavior),run=await x.run(['--cell=chromium-control','--timeout-ms=900']);assertRetainedFailure(run,status);
+ }
+ const x=await failureDriver(t,'provisional-pass-timeout'),run=await x.run(['--cell=chromium-control','--timeout-ms=900']);assert.equal(run.code,2,run.stderr);assert.ok(run.report.attempts[0].rows.every(r=>r.verdict==='NOT RUN'));
+});
+
+test('recordRows snapshots FAIL and cannot be revoked by mutable input or a later PASS',async t=>{
+ const x=await failureDriver(t,'checkpoint-overwrite'),run=await x.run(['--cell=chromium-control']);assert.equal(run.code,1,run.stderr);assert.equal(run.report.attempts[0].rows.find(r=>r.id==='R-FAIL').verdict,'FAIL');assert.equal(run.report.attempts[0].rows.find(r=>r.id==='R-PENDING').verdict,'PASS');
+});
+
+async function stopAfterCheckpoint(x,signal,{killWorker=true,timeoutMs=20000}={}){
+ const child=spawn(process.execPath,[...x.args,'--cell=chromium-control','--timeout-ms='+timeoutMs],{stdio:['ignore','pipe','pipe'],env:{...process.env,TMPDIR:x.d,TEMP:x.d,TMP:x.d}});
+ let stderr='',workerPid;child.stderr.on('data',b=>stderr+=b);const exited=new Promise((resolve,reject)=>{child.once('error',reject);child.once('close',code=>resolve(code));});
+ const deadline=Date.now()+7000;
+ while(Date.now()<deadline){
+   const reportFile=path.join(x.out,'report.json');
+   if(fs.existsSync(reportFile)){
+     const report=JSON.parse(fs.readFileSync(reportFile,'utf8')),attempt=report.attempts[0],ready=attempt&&path.join(x.out,attempt.artifactDirectory,'checkpoint-ready.json');
+     if(ready&&fs.existsSync(ready)){workerPid=JSON.parse(fs.readFileSync(ready,'utf8')).workerPid;break;}
+   }
+   await new Promise(resolve=>setTimeout(resolve,20));
+ }
+ if(!workerPid){child.kill('SIGKILL');await exited;assert.fail('synthetic worker never checkpointed: '+stderr);}
+ child.kill(signal);const code=await exited;
+ if(signal==='SIGKILL'&&killWorker)try{process.kill(process.platform==='win32'?workerPid:-workerPid,'SIGKILL');}catch(error){if(error.code!=='ESRCH')throw error;}
+ return {code,stderr,workerPid,report:JSON.parse(fs.readFileSync(path.join(x.out,'report.json'),'utf8'))};
+}
+
+test('interruption preserves checkpointed FAIL while unobserved rows stay NOT RUN',async t=>{
+ const x=await failureDriver(t,'checkpoint-timeout'),run=await stopAfterCheckpoint(x,'SIGINT');assertRetainedFailure(run,'INTERRUPTED');
+});
+
+test('hard parent interruption recovers a bound failure checkpoint on resume',async t=>{
+ const x=await failureDriver(t,'checkpoint-timeout'),stopped=await stopAfterCheckpoint(x,'SIGKILL');assert.equal(stopped.report.attempts[0].status,'RUNNING');
+ fs.writeFileSync(path.join(x.out,'permit.txt'),'synthetic successful retry');
+ const run=await x.run(['--resume','--cell=chromium-control']);assertRetainedFailure(run,'INTERRUPTED');assert.equal(run.report.attempts.length,2);assert.equal(run.report.attempts[1].verdict,'PASS');assert.equal(run.report.verdict,'FAIL');
+});
+
+test('worker fallback lifetime remains bounded after its parent is killed',async t=>{
+ const x=await failureDriver(t,'checkpoint-timeout'),stopped=await stopAfterCheckpoint(x,'SIGKILL',{killWorker:false,timeoutMs:900});
+ const running=()=>{try{process.kill(stopped.workerPid,0);return process.platform!=='linux'||!fs.readFileSync('/proc/'+stopped.workerPid+'/stat','utf8').match(/\) Z /);}catch(error){if(['ESRCH','ENOENT'].includes(error.code))return false;throw error;}};
+ try{const deadline=Date.now()+5000;while(running()&&Date.now()<deadline)await new Promise(resolve=>setTimeout(resolve,30));assert.equal(running(),false,'lost supervisor must not leave a live worker indefinitely');}
+ finally{if(running())try{process.kill(process.platform==='win32'?stopped.workerPid:-stopped.workerPid,'SIGKILL');}catch(error){if(error.code!=='ESRCH')throw error;}}
+});
+
+test('resume refuses stale or corrupt failure checkpoints before altering prior report',async t=>{
+ const x=await failureDriver(t,'checkpoint-timeout'),stopped=await stopAfterCheckpoint(x,'SIGKILL');
+ const reportFile=path.join(x.out,'report.json'),before=fs.readFileSync(reportFile),file=path.join(x.out,stopped.report.attempts[0].artifactDirectory,'worker-observations.json'),original=fs.readFileSync(file);
+ for(const field of ['bindingDigest','token','cellId','attemptId']){
+   const value=JSON.parse(original);value[field]='foreign-'+field;const {digest:unused,...bound}=value;value.digest=api.sha256(api.stable(bound));fs.writeFileSync(file,JSON.stringify(value));
+   const run=await x.run(['--resume','--cell=chromium-control']);assert.notEqual(run.code,0);assert.match(run.stderr,/checkpoint.*binding|integrity/i);assert.deepEqual(fs.readFileSync(reportFile),before);
+ }
+ fs.writeFileSync(file,original);
+});
+
+test('subject fixture is immutable, source independent and bound to effective browser settings',async t=>{
+ const d=await scratch(t),create=required('createIsolatedSubject'),PW=createFakePlaywright();fs.writeFileSync(path.join(d,'index.html'),'fixture');
+ const applied={init:[]},launch=PW.chromium.launch;PW.chromium.launch=async launchOptions=>{applied.launch=launchOptions;const browser=await launch(launchOptions),newContext=browser.newContext;browser.newContext=async contextOptions=>{applied.context=contextOptions;const context=await newContext(contextOptions),addInitScript=context.addInitScript;context.addInitScript=async(...args)=>{applied.init.push(args);return addInitScript(...args);};return context;};return browser;};
+ const weather={temperature:3,cloudHigh:42},overrides={host:false,timezone:'UTC',instant:1788808500000,clockMode:'fixed',weather,hash:'#lat=1&lon=2&tz=UTC',reducedMotion:'reduce',viewport:{width:500,height:700}};
+ const ordinary={timings:{Fajr:'05:00'}};
+ const first=await create({PW,subject:{root:d,identity:{commit:'baseline'}},cell:cells[0],overrides,ordinary});
+ try{
+   const f=first.fixture;assert.equal(f.schema,'r003b-subject-fixture/1');assert.equal(f.instant,'2026-09-07T19:15:00.000Z');assert.equal(f.epochMs,1788808500000);assert.equal(f.clockMode,'fixed');assert.equal(f.timezone,'UTC');assert.equal(f.weather.temperature,3);assert.equal(f.weather.dewPoint,14);assert.equal(f.prayerDigest,api.sha256(api.stable(ordinary)));assert.equal(f.reducedMotion,'reduce');assert.deepEqual(f.viewport,{width:500,height:700});assert.equal(f.dpr,1);assert.equal(f.hash,new URL(first.url).hash);assert.equal(f.entry,'index.html');assert.equal(f.host,null);assert.ok(!('identity'in f));assert.throws(()=>{f.weather.temperature=99;},TypeError);
+   assert.deepEqual(applied.context.viewport,f.viewport);assert.equal(applied.context.deviceScaleFactor,f.dpr);assert.equal(applied.context.timezoneId,f.timezone);assert.equal(applied.context.reducedMotion,f.reducedMotion);assert.equal(applied.launch.headless,f.headless);assert.deepEqual(applied.init[0][1].configuration,f);assert.deepEqual(applied.init[0][1].weather,f.weather);assert.equal(applied.init[0][1].instant,f.epochMs);assert.equal(new URL(first.frame.url()).hash,f.hash);
+   const second=await create({PW:createFakePlaywright(),subject:{root:d,identity:{commit:'candidate'}},cell:cells[0],overrides,ordinary});try{assert.equal(second.fixture.digest,f.digest);}finally{await second.close();}
+   const changed=await create({PW:createFakePlaywright(),subject:{root:d,identity:{commit:'candidate'}},cell:cells[0],overrides:{...overrides,instant:1788808501000},ordinary});try{assert.notEqual(changed.fixture.digest,f.digest);}finally{await changed.close();}
+   weather.temperature=99;assert.equal(f.weather.temperature,3);
+ }finally{await first.close();}
+ await assert.rejects(create({PW,subject:{root:d,identity:{}},cell:cells[0],overrides:{...overrides,timezoneId:'Europe/London'},ordinary}),/contradictory.*timezone/);
+ await assert.rejects(create({PW,subject:{root:d,identity:{}},cell:cells[0],overrides:{...overrides,clockMode:'paused'},ordinary}),/clock mode/);
+});
+
+test('subject admission refuses a different actual navigation or nonfinite fixture input',async t=>{
+ const d=await scratch(t),create=required('createIsolatedSubject'),PW=createFakePlaywright();fs.writeFileSync(path.join(d,'index.html'),'fixture');
+ const beforeNavigate=({page})=>{const goto=page.goto;page.goto=url=>goto(url+'&simTime=01:00');};
+ await assert.rejects(create({PW,subject:{root:d,identity:{}},cell:cells[0],overrides:{host:false,beforeNavigate},ordinary:{}}),/navigation.*bound fixture/);
+ await assert.rejects(create({PW,subject:{root:d,identity:{}},cell:cells[0],overrides:{host:false,weather:{temperature:Infinity}},ordinary:{}}),/non-finite fixture/);
+});
+
+test('combined driver records failures before artifact writes and passes required stimulus plus collector checkpoints',async()=>{
+ const Module=require('node:module'),file=path.resolve(__dirname,'../tools/qa/r003b_combined_campaign.cjs'),observed=[],collectorCallbacks=[],gateArguments=[];
+ const recordRows=rows=>observed.push(...rows),scene={id:'forced-halo-1230',optic:'halo',hash:'#test',weather:{},weatherId:'synthetic',requiredFeatures:['sun','horizon']};
+ const stubs={
+   './r003b_s1_capture.cjs':{initObservation(){},waitForStage:async()=>{},collectS1Registration:async args=>{collectorCallbacks.push(args.recordRows);return {};},collectRegistrationMutant:async()=>({})},
+   './r003b_s1_compare.cjs':{compareRegistration:()=>({rows:[row('S1-07','FAIL','synthetic registration failure')],measurements:{}})},
+   './r003b_s2_registration.cjs':{collectGateC:async()=>({synthetic:true}),requiredOpticsForScene:value=>{assert.equal(value,scene);return ['sunhalo'];},assessGateC:value=>{gateArguments.push(value);return {verdict:'FAIL',reason:'synthetic optical failure'};}}
+ };
+ const compiled=new Module(file,module);compiled.filename=file;compiled.paths=Module._nodeModulePaths(path.dirname(file));const originalRequire=compiled.require.bind(compiled);compiled.require=name=>stubs[name]||originalRequire(name);compiled._compile(fs.readFileSync(file,'utf8'),file);
+ const context={outputDir:'/synthetic-only',recordRows,writeJSON:async()=>{throw Error('synthetic artifact write failure');},openSubject:async()=>({frame:{evaluate:async()=>{}},page:{screenshot:async()=>{}},close:async()=>{}})};
+ await assert.rejects(compiled.exports.runCell({...context,cell:{id:'combined',engine:'chromium',instant:0,rowIds:['S1-07','S2-08'],scene}}),/artifact write failure/);
+ assert.equal(observed[0].id,'S1-07');assert.equal(observed[0].verdict,'FAIL');assert.equal(collectorCallbacks.length,3);assert.ok(collectorCallbacks.every(callback=>callback===recordRows));
+ observed.length=0;
+ await assert.rejects(compiled.exports.runCell({...context,cell:{id:'combined',engine:'chromium',instant:0,rowIds:['S2-08'],scene}}),/artifact write failure/);
+ assert.equal(observed[0].id,'S2-08');assert.equal(observed[0].verdict,'FAIL');assert.deepEqual(gateArguments[0].requiredOptics,['sunhalo']);
+});

@@ -29,3 +29,42 @@ test('body preservation compares measured elapsed-time curves and rejects change
  assert.equal(q.compareBodyTraces(trace(),trace()).verdict,'PASS');
  assert.equal(q.compareBodyTraces(trace(),trace({bodyDuration:1100,bodyEasing:'linear'})).verdict,'FAIL');
 });
+
+function gatePacket(){
+ const observation=()=>({body:{x:20,y:120},optics:Object.fromEntries(q.OPTICS.map(k=>[k,{x:20,y:120,opacity:1,effectiveOpacity:1,display:'block',visibility:'visible',displayed:true}])),hidden:['.atmo>.sun','.sunhaze','.anticrep'].map(selector=>({selector,display:'none'}))});
+ const packet={baseline:observation(),control:observation(),candidate:observation(),mutant:observation(),requiredOptics:['sunhalo']};
+ for(const o of Object.values(packet.mutant.optics)){o.x=161.5;o.y=264;}
+ return packet;
+}
+test('Gate C refuses disappearance or ancestor opacity changes even while other optics remain aligned',()=>{
+ assert.equal(q.assessGateC(gatePacket()).verdict,'PASS');
+ for(const change of [o=>{o.display='none';o.displayed=false;},o=>{o.visibility='hidden';o.displayed=false;},o=>{o.effectiveOpacity=0;o.displayed=false;},o=>{o.effectiveOpacity=.7;}]){
+  const p=gatePacket();change(p.candidate.optics.sunhalo);assert.equal(q.assessGateC(p).verdict,'FAIL');
+ }
+ const interrupted=gatePacket();interrupted.candidate.optics.sunhalo.display='none';interrupted.candidate.optics.sunhalo.displayed=false;delete interrupted.mutant;
+ assert.equal(q.assessGateC(interrupted).verdict,'FAIL','already observed disappearance survives a missing later control');
+});
+test('Gate C measures each opacity envelope separately and withholds unstable display controls',()=>{
+ const p=gatePacket();p.control.optics.sundogs.opacity=.7;p.control.optics.sundogs.effectiveOpacity=.7;p.candidate.optics.sunhalo.opacity=.8;p.candidate.optics.sunhalo.effectiveOpacity=.8;
+ assert.equal(q.assessGateC(p).verdict,'FAIL','noise in a different optic is not this optic\'s allowance');
+ const unstable=gatePacket();unstable.control.optics.sunhalo.display='none';unstable.control.optics.sunhalo.displayed=false;
+ assert.equal(q.assessGateC(unstable).verdict,'INCONCLUSIVE');
+ unstable.candidate.optics.sundogs.x+=5;assert.equal(q.assessGateC(unstable).verdict,'FAIL','observed failure survives an inconclusive sibling');
+});
+test('Gate C requires the named physical stimulus and a visible rejected mutant of that optic',()=>{
+ const missing=gatePacket();for(const role of ['baseline','control','candidate','mutant']){missing[role].optics.sunhalo.displayed=false;missing[role].optics.sunhalo.opacity=0;missing[role].optics.sunhalo.effectiveOpacity=0;}
+ assert.equal(q.assessGateC(missing).verdict,'INCONCLUSIVE','some other visible optic cannot qualify the halo fixture');
+ const noDiscriminator=gatePacket();Object.assign(noDiscriminator.mutant.optics.sunhalo,noDiscriminator.candidate.optics.sunhalo);
+ assert.equal(q.assessGateC(noDiscriminator).verdict,'FAIL','moving another optic cannot qualify the required halo discriminator');
+ const undeclared=gatePacket();delete undeclared.requiredOptics;assert.equal(q.assessGateC(undeclared).verdict,'NOT RUN');
+});
+test('Gate C rejects unreadable or incomplete appearance observations rather than treating them as equal',()=>{
+ for(const change of [p=>{delete p.candidate.optics.sunhalo.effectiveOpacity;},p=>{p.control.optics.sunhalo.opacity=NaN;},p=>{delete p.baseline.optics.godray.display;},p=>{p.candidate.hidden.pop();}]){
+  const p=gatePacket();change(p);assert.equal(q.assessGateC(p).verdict,'NOT RUN');
+ }
+});
+test('Gate C scene requirements name the forced or natural optic, with no inferred generic substitute',()=>{
+ assert.deepEqual(q.requiredOpticsForScene({optic:'halo'}),['sunhalo']);assert.deepEqual(q.requiredOpticsForScene({optic:'sundogs'}),['sundogs']);assert.deepEqual(q.requiredOpticsForScene({optic:'pillar'}),['sunpillar']);
+ assert.deepEqual(q.requiredOpticsForScene({natural:'cirrus'}),['sunhalo']);assert.deepEqual(q.requiredOpticsForScene({natural:'crepuscular'}),['godray']);
+ assert.deepEqual(q.requiredOpticsForScene({id:'natural-cirrus'}),['sunhalo']);assert.deepEqual(q.requiredOpticsForScene({id:'crepuscular'}),['godray']);assert.throws(()=>q.requiredOpticsForScene({id:'unlabelled'}),/stimulus/);
+});
