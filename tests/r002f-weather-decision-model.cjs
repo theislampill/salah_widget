@@ -42,10 +42,10 @@ function sourceFact(stored,sample,sim){
     if(!inside(sample.sceneUtcMs,t.first,t.last+1) || !accepts(t.atScene)) return none('outside admitted preview');
     return {lane:'forecast-preview',record:t.atScene,realEnd:null,sceneEnd:t.last+1};
   }
+  // R002F D-2F-4 A, clarified by the owner on 2026-12-01: a retained current
+  // record never substitutes for the missing hourly track of explicit preview.
+  if(sim.preview) return none('no usable preview track');
   if(!accepts(stored)) return none('no eligible current record');
-  // selectedWeather deliberately retains a target-matching record when an explicit held/running
-  // preview has no usable track. Its label is SIM preview; it has no live-current freshness lease.
-  if(sim.preview) return {lane:'held-model-preview',record:stored,realEnd:null,sceneEnd:null};
   if(!Number.isFinite(stored.intervalSec) || stored.intervalSec<=0) return none('missing current interval');
   const until=Math.min(stored.sourceUtcMs,stored.receiptUtcMs)+TTL+1;
   return inside(sample.realUtcMs,Math.max(stored.sourceUtcMs,stored.receiptUtcMs),until)

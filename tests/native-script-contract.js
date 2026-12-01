@@ -71,6 +71,15 @@
   // merely fewer surviving script tags. Current generated semantic mutants remain admissible:
   // no current native-body digest is pinned here.
   const RETAINED_INPUTS=Object.freeze({
+    // R002F closure: owner-required no-track preview withdrawal and same-call live return.
+    // The authored diff was reviewed; all split-body and protected Moon pins stay unchanged.
+    'eb7d9cf994f0a4d9f3530d8efe7f654531b77cc2409aa22edd426ac35d57076a':Object.freeze({
+      profile:'current-authored-native',kind:'current-authored-source',commit:'candidate',path:'src/native/index.html',layout:'config,native'}),
+    '4bd04f1d103737fa8e5d613adcd97de2b1375be1be282a73be828029db0980fe':Object.freeze({
+      profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'candidate',path:'index.html',
+      parentSha256:'1cc70fb5e7da3d2fe4e3c30ea3793a74ec48e5e3b1e7b544462555ed52c89ee5',
+      transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.',
+      layout:'config,first-paint,native,sky,moon-file,moon-host'}),
     // R002F-A2 displayed-state candidate: reviewed authored owners plus rebuilt integration.
     '7a2036bd6012dbde0d0fa64626f4f02c8bdf359bfe2ce860f46796f5607f8af7':Object.freeze({
       profile:'current-authored-native',kind:'current-authored-source',commit:'candidate',path:'src/native/index.html',layout:'config,native'}),

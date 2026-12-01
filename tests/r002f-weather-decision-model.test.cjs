@@ -65,7 +65,9 @@ test('admitted preview and accessible forecast/fixture summaries keep their dist
     assert.equal(d.metadata.directLocalObservation,false);assert.equal(d.precipitation.lightning,false);
   }
   for(const name of ['preview-before','preview-after']) assert.equal(view(step(s,name)).header.available,false);
-  assert.equal(view(step(step(s,'candidate-expired'),'held-no-track')).authority.lane,'held-model-preview');
+  const noTrack=view(step(step(s,'candidate-expired'),'held-no-track'));
+  assert.equal(noTrack.authority.lane,'unavailable');
+  assert.equal(noTrack.header.available,false);assert.equal(noTrack.precipitation.gate,false);
   const held=step(s,'held-inside');held.simulation.explicit={...m.clear};
   assert.equal(view(held).authority.lane,'simulation');
   const mixed=step(step(s,'fixture-wet'),'forecast-metadata');
@@ -95,18 +97,18 @@ test('Snow activation question and completion receipt across early and late fail
       assert.equal(view(changed).precipitation.gate,policy==='independent',change);
       assert.equal(view(step(changed,'atmosphere-complete')).precipitation.gate,true);
     }
-    const modeChange=step(step(s,'held-no-track'),'origin-publish');
+    const modeChange=step(step(s,'held-inside'),'origin-publish');
     assert.equal(view(modeChange).precipitation.gate,policy==='independent');
     const begun=m.completeAtmosphere(m.advance(s,'long-final-preview'));
     assert.equal(view(m.afterOptional(begun)).header.available,false);
     assert.equal(view(m.afterOptional(begun)).precipitation.gate,false);
   }
 });
-test('retained current preview can label without interval, and solar light does not choose header day',()=>{
+test('no-track preview cannot label a retained current record, and solar light does not choose header day',()=>{
   const missing=step(start(),'rain-no-interval');
   assert.equal(view(missing).header.available,false);
   const retained=view(step(missing,'held-no-track'));
-  assert.equal(retained.header.condition,'rain');assert.equal(retained.header.available,true);
+  assert.equal(retained.header.condition,null);assert.equal(retained.header.available,false);
   assert.equal(retained.metadata.intervalAverageRateMmH,null);
   assert.equal(retained.precipitation.rateMmH,null);assert.equal(retained.precipitation.gate,false);
   assert.match(view(step(start(),'night')).header.icon,/@day$/);
@@ -114,14 +116,15 @@ test('retained current preview can label without interval, and solar light does 
   assert.match(view(step(start(),'header-night')).header.icon,/@night$/);
   assert.equal(view(step(start(),'header-night')).precipitation.gate,true);
 });
-test('fixture expiry discloses model fallback without inheriting direct or particle authority',()=>{
-  for(const [name,state,amount] of [['rain','model-estimated-wet',1],['clear','model-estimated-dry',0]]){
+test('fixture expiry cannot revive a retained current record in no-track forecast preview',()=>{
+  for(const name of ['rain','clear']){
     const s=step(start(),'fixture-wet');
     if(name==='clear') s.stored=m.clear;
+    assert.equal(view(s).header.available,true,'valid explicit fixture remains separately admitted');
     s.sample.realUtcMs+=3000;
     const d=view(s);
-    assert.equal(d.metadata.presentState,state);assert.equal(d.metadata.quantity,amount);
-    assert.equal(d.metadata.modelFallback,'Open-Meteo CURRENT model estimate');
+    assert.equal(d.metadata.presentState,'unknown');assert.equal(d.metadata.quantity,null);
+    assert.equal(d.metadata.modelFallback,null);assert.equal(d.header.available,false);
     assert.equal(d.metadata.presentEvidence,'direct present evidence unavailable');
     assert.equal(d.metadata.directLocalObservation,false);assert.equal(d.metadata.basis.presentId,null);
     assert.equal(d.precipitation.gate,false);assert.equal(d.precipitation.lightning,false);
@@ -136,7 +139,7 @@ test('fixture expiry discloses model fallback without inheriting direct or parti
 });
 test('scene, mode, evidence, origin leases and particle-specific geometry have independent eligibility',()=>{
   const s=start();
-  for(const event of ['new-scene','held-no-track','fixture-wet']){
+  for(const event of ['new-scene','held-inside','fixture-wet']){
     const changed=step(s,event);
     assert.equal(view(changed).precipitation.gate,false,event);
     assert.equal(view(step(changed,'origin-publish')).precipitation.gate,true,event);

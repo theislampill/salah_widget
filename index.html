@@ -6420,8 +6420,9 @@ function weatherEligibility(w,now=Date.now(),target=currentWeatherTarget()){
 }
 function selectedWeather(now=Date.now(),record=weather){
   if(SIM.wx!=null) return record&&(!record.target||weatherTargetSame(record.target,currentWeatherTarget()))?record:null;
-  // Explicit preview (R002F, D-2F-4 A): syncWeather's out-of-track marker is unavailable, never presented in this lane.
-  if(ADVANCING||_clockPreview) return record&&!record.previewRange&&(!record.target||weatherTargetSame(record.target,currentWeatherTarget()))?record:null;
+  // R002F D-2F-4 A (owner clarification 2026-12-01): only an in-range hourly
+  // track supports forecast preview. A retained current record is not a substitute.
+  if(ADVANCING||_clockPreview) return wxTrackRange(simNow())==="inside"&&record&&!record.previewRange&&(!record.target||weatherTargetSame(record.target,currentWeatherTarget()))?record:null;
   // The same per-record selector binds consumed handoffs to their own existing live/preview contract.
   return weatherEligibility(record,now).eligible?record:null;
 }
@@ -6682,9 +6683,10 @@ function wxAt(ms,T=weatherTrack,target=currentWeatherTarget()){
     provider:T.provider,product:T.product,src:"forecast" };
 }
 // in sim/fast-forward, derive `weather` from the forecast track by simTime (so weather evolves with the
-// sped-up clock). Explicit simWx always wins; real-time keeps the `current=` block. No track → hold state.
+// sped-up clock). Explicit simWx always wins; real-time keeps the `current=` block.
+// A forecast preview without a usable track is unavailable (R002F D-2F-4 A).
 function syncWeather(){
-  if(SIM.wx!=null || !weatherTrack) return;                   // explicit sim weather wins; no track → hold last fetch
+  if(SIM.wx!=null) return;                                  // separately admitted explicit synthetic weather wins
   // TRUTHFULNESS: only a FAST-FORWARD/sim preview (ADVANCING) may derive `weather` from the hourly FORECAST track.
   // In normal REAL-TIME we must NEVER overwrite the `current=` model estimate with an hourly forecast — a forecast
   // rain/thunder code must not be presented as "currently raining/storming". Real drift comes from the 15-min
@@ -6695,6 +6697,9 @@ function syncWeather(){
   // (code null, previewRange) that selectedWeather never presents — never an endpoint held indefinitely, and never the
   // previous object left in place. The marker keeps src "forecast", so an explicit live return still reloads and fetches.
   const ms=simNow(), range=wxTrackRange(ms), T=weatherTrack;
+  if(!range){
+    weather={code:null,previewRange:"no-track",units,target:currentWeatherTarget(),src:"forecast"}; return;
+  }
   if(range==="before-first"||range==="after-last"){
     weather={code:null,previewRange:range,units:T.units,target:T.target,provider:T.provider,product:T.product,src:"forecast"}; return;
   }
@@ -6996,9 +7001,8 @@ function selectWeatherFactRecord(record,sample,target,overrides){
   if(overrides.explicit)return record&&(!record.target||weatherTargetSame(record.target,target))?record:null;
   if(overrides.preview){
     const track=overrides.forecastTrack,range=wxTrackRange(sample.sceneUtcMs,track,target);
-    if(range==="before-first"||range==="after-last")return null;
-    if(range==="inside")return wxAt(sample.sceneUtcMs,track,target);
-    return record&&!record.previewRange&&(!record.target||weatherTargetSame(record.target,target))?record:null;
+    if(range!=="inside")return null;
+    return wxAt(sample.sceneUtcMs,track,target);
   }
   return weatherEligibility(record,sample.realUtcMs,target).eligible?record:null;
 }
@@ -7011,8 +7015,9 @@ function weatherFactOrigin(decision,sample,permissions,overrides){
   if(JSON.stringify(p.record)===JSON.stringify(decision.record))return !!(decision.record||
     (JSON.stringify(evidence)===JSON.stringify(other)&&decision.present.available&&d.renderCode===decision.renderCode));
   // Existing eligible A -> B handoff: it does not require a new optional paint of B.
-  return !!(permissions.timetable&&p.record&&decision.record&&
-    selectWeatherFactRecord(p.record,sample,decision.target,{...overrides,forecastTrack:null})&&decision.record);
+  return !!(permissions.timetable&&p.record&&decision.record&&!p.record.previewRange&&
+    (!p.record.target||weatherTargetSame(p.record.target,decision.target))&&
+    selectWeatherFactRecord(p.record,sample,decision.target,overrides)&&decision.record);
 }
 function weatherFactEvidence(storedRecordOrNull,sample,permissions,overrides){
   const target=permissions.target,preview=!!(overrides.explicit||overrides.preview);
@@ -9611,10 +9616,12 @@ async function applyConfig(cfg, opts){
 window.SalahClock=Object.freeze({set({rate=TIMESCALE,utcMs=null,live=false}={}){
   if(!Number.isFinite(rate)||rate<0||utcMs!=null&&(!Number.isFinite(utcMs)||Math.abs(utcMs)>8640000000000000))throw new RangeError("Invalid native clock control");
   const next=live?Date.now():utcMs??simNow();if(!Number.isFinite(next))throw new RangeError("Native clock requires an accepted time");
+  // A current-only response can arrive during frozen preview between callbacks.
+  // The lane being left, not that mutable record's src alone, owns live recovery.
+  const reloadLive=live&&(weather?.src==="forecast"||SIM.wx==null&&(ADVANCING||_clockPreview));
   TIMESCALE=live?1:rate;FOLLOW_WALL_CLOCK=!!live;ADVANCING=!live&&rate>0;_clockPreview=!live;_anchorKind=live?"wall":"control";
   _simBase=next;_rafT0=_RAFNOW();_simTz=tz;_simValid=true;_simInvalidTz=null;
   try{
-  const reloadLive=live&&weather?.src==="forecast";
   if(reloadLive){weather=null;loadWx(false);}
   runRenderStage("weather-facts",()=>publishWeatherFacts("clock-adoption"));
   // R002C B-4: the clock state above is committed; optional sky failures below are recorded and the
