@@ -1,0 +1,98 @@
+{
+  "schema": "salah-development-evidence-archive-provenance/1",
+  "createdUtc": "2026-12-01T17:54:17.208785+00:00",
+  "archive": {
+    "path": "local-redesign-outcome-final.tar.xz",
+    "bytes": 349336,
+    "sha256": "33c8fc18ffc9e97a5ef877a5c6cee622dedb176d5f1be382088b46a5981f7f5b"
+  },
+  "memberIndex": {
+    "path": "local-redesign-outcome-final-members.json",
+    "bytes": 173584,
+    "sha256": "f2832394666527445f3032a8d90c6b2c71d5cccd9e3d5b2f7bafa03ab8ef6d1b"
+  },
+  "qualificationClaim": false,
+  "scope": "Complete local selected-command outcome-model rerun after the channel-scope ordering correction. This is not full 91-command, hosted Windows, or Windows 11 qualification.",
+  "attempts": [
+    {
+      "name": "Final selected outcome-model rerun",
+      "receipt": {
+        "path": "r28-redesign-outcome-final/receipt/results.json",
+        "bytes": 2333802,
+        "sha256": "7a69fc320e30a3b806e969e9e424eddb5a97450fdb2cc3fdbf9a8c24e3c18473"
+      },
+      "status": "PASS",
+      "verdict": "PASS",
+      "sourceUnchanged": true,
+      "setupErrors": [],
+      "plannedCommands": [
+        "py-test_r0028_outcome_model"
+      ],
+      "commands": [
+        {
+          "name": "py-test_r0028_outcome_model",
+          "status": "PASS",
+          "exitCode": 0,
+          "counts": {
+            "tests": 128,
+            "startedTests": 128,
+            "passCases": 128,
+            "failCases": 0,
+            "notExecutedCases": 0,
+            "incompleteCases": 0
+          },
+          "execution": {
+            "state": "exited",
+            "returnCode": 0
+          },
+          "log": "py-test_r0028_outcome_model.log"
+        }
+      ],
+      "sourceHead": "cf69ab4994e603fb7ccb8cd37d0fd508d5bd62c8",
+      "sourceTree": "53f5b80044e72dfe31528259b5b47ebbe4d54822",
+      "sourceKind": "git-tree-with-working-overlay",
+      "workingOverlayPresent": true,
+      "host": {
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.12.14",
+        "pythonExecutable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "node": "v24.22.3"
+      },
+      "evidenceState": "Complete selected-command receipt: PASS, 128 of 128 cases",
+      "nativeRunnerExitCode": 0,
+      "sourceBlobsUnchanged": true,
+      "finishedEpoch": 1796147569.2280118,
+      "commandRecord": {
+        "path": "r28-redesign-outcome-final/command.json",
+        "bytes": 5344,
+        "sha256": "bed618bfcb2a8fc880b8f139bba6dcfbb2cec665d591ccc659f1ded298f4cc41"
+      },
+      "console": {
+        "path": "r28-redesign-outcome-final/console.log",
+        "bytes": 10847,
+        "sha256": "bf7fe6e62fbbe5b527f60568cdaa8dd591fd36c780cb231516178fcc42caf1ba"
+      }
+    }
+  ],
+  "sourceTrees": [
+    {
+      "source": "/mnt/data/r28-redesign-outcome-final",
+      "archivePrefix": "r28-redesign-outcome-final",
+      "regularFiles": 476,
+      "directories": 440,
+      "symlinks": 0,
+      "emptyFiles": 0,
+      "regularBytes": 8950935,
+      "memberInventorySha256": "fe3e3e37d71afd2e664095b64330c58fc4c63344cd313ed71aab00490fc09376",
+      "copiedInFull": true
+    }
+  ],
+  "excludedMembers": [],
+  "retention": "All existing files and directories in the completed supplied evidence tree were archived without filtering, including runtime helper code, streams, logs and JSON.",
+  "pathBoundary": "Original execution paths remain unchanged in raw receipts; source and working-overlay digests identify execution inputs. No current repository source was substituted for original evidence.",
+  "verification": {
+    "everyArchiveMemberIndexed": true,
+    "everyRegularMemberBytesAndSha256Verified": true,
+    "originalRegularFilesRehashedAfterArchive": true
+  }
+}

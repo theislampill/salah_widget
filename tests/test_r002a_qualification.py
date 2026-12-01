@@ -4,7 +4,9 @@ Fixture Git repositories are created in the temporary directory; no network, no 
 G-02 (parity), G-03 (suite verdict partition), G-05 (pin coherence), G-06 (least privilege, static) and
 G-09 (readback discrimination) at the unit level; the hosted rows are in docs/state-contracts/R002A.md.
 """
+import copy
 import hashlib
+import importlib.util
 import io
 import json
 import os
@@ -14,6 +16,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from contextlib import redirect_stdout
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -22,7 +25,8 @@ sys.path.insert(0, str(ROOT / 'tools'))
 import qualification_gate as gate  # noqa: E402
 import delivery_identity as di  # noqa: E402
 
-WORKFLOWS = ('.github/workflows/qualification.yml', '.github/workflows/delivery-identity.yml')
+WORKFLOWS = ('.github/workflows/qualification.yml', '.github/workflows/delivery-identity.yml',
+             '.github/workflows/r0028-windows-controllers.yml')
 
 
 def git(root, *args):
@@ -636,7 +640,11 @@ class WorkflowGuards(unittest.TestCase):
 
     def test_gate_triggers_and_concurrency(self):
         text = self.text(WORKFLOWS[0])
-        self.assertIn('pull_request:\n    branches: [main]', text)
+        pull_request = text.split('\n  pull_request:\n', 1)[1].split('\n  push:', 1)[0]
+        branches = re.search(r'^    branches: \[([^\]]+)\]$', pull_request, re.M)
+        self.assertIsNotNone(branches)
+        self.assertEqual({branch.strip().strip("'\"") for branch in branches.group(1).split(',')},
+                         {'main', 'pro/r0028-coverage-checks-structured-20261201'})
         self.assertIn("branches: [main, 'claude/r002a-*']", text)
         self.assertIn('workflow_dispatch:', text)
         self.assertIn("cancel-in-progress: ${{ github.event_name == 'pull_request' }}", text)
@@ -658,6 +666,245 @@ class WorkflowGuards(unittest.TestCase):
         self.assertIn('  page_build:\n', text)
         self.assertIn('  workflow_dispatch:\n', text)
         self.assertIn('git show "$GITHUB_SHA:tools/qualification/delivery_identity.py"', text)
+
+
+_WINDOWS_COMPARISON_HELPER = ROOT / 'tools/cp9/windows_qualification.py'
+_WINDOWS_COMPARISON_BASELINE_FAILURES = ['r0009-date-mutations', 'py-test_regression_ledger', 'vendor-scientific',
+            'py-test_r0028_outcome_model', 'py-test_r0028_scientific_binding']
+
+
+def _windows_comparison_prepared():
+    return {'schema': 'salah-launch-preparation/1', 'status': 'verified', 'childAttempted': True, 'errors': [], 'paths': [
+        {'role': role, 'expectedState': 'directory', 'observedType': 'directory',
+         'existsAtLaunch': True, 'identityMatches': True}
+        for role in ('workingDirectory', 'temporaryRoot', 'temporaryDirectory',
+                     'runtimeChannel', 'runtimeEvents', 'runtimeCode', 'scientificResultsDirectory')]}
+
+
+class WindowsPopulationComparisonTests(unittest.TestCase):
+    """Synthetic CI admission controls; these receipts do not qualify a product population."""
+
+    def setUp(self):
+        if not _WINDOWS_COMPARISON_HELPER.is_file():
+            self.fail('the Windows CI receipt comparison is not implemented')
+        spec = importlib.util.spec_from_file_location('r002a_windows_population_comparison', _WINDOWS_COMPARISON_HELPER)
+        self.module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.module)
+        entries = [e for e in json.loads((ROOT / 'tests/expected-failures.json').read_bytes())['entries']
+                   if e['status'] == 'active']
+        names = sorted({e['command'] for e in entries} | set(_WINDOWS_COMPARISON_BASELINE_FAILURES))
+        names += ['synthetic-command-' + str(i) for i in range(91 - len(names))]
+        self.context = {'subjectHead': 'a' * 40, 'subjectTree': 'b' * 40,
+                        'runnerSha256': 'c' * 64, 'populationSha256': 'd' * 64,
+                        'ledgerSha256': 'e' * 64, 'expectedCommands': names,
+                        'activeEntries': entries}
+        rows = []
+        for name in names:
+            ledger = {k: [] for k in ('expectedFail', 'declaredNotExecuted', 'declaredIncomplete',
+                      'unexpectedFail', 'unexpectedNotExecuted', 'unexpectedPass',
+                      'notExecuted', 'notAdjudicated')}
+            for e in entries:
+                if e['command'] == name:
+                    ledger['expectedFail' if e['kind'] == 'case-fail' else 'declaredNotExecuted'].append(
+                        {'id': e['id'], 'case': e['case']})
+            declared = bool(ledger['expectedFail'] or ledger['declaredNotExecuted'])
+            rows.append({'name': name, 'status': 'PASS_WITH_DECLARED_FAILURES' if declared else 'PASS',
+                         'exitCode': int(bool(ledger['expectedFail'])),
+                         'execution': {'state': 'exited', 'returnCode': int(bool(ledger['expectedFail']))},
+                         'output': {'complete': True}, 'ledger': ledger, 'launchPreparation': _windows_comparison_prepared()})
+        self.scientific_path = (Path(tempfile.gettempdir()) / 'r002a-windows-comparison'
+                                / 'receipt/scientific/results.json').resolve()
+        self.scientific = {'complete': True, 'oracleUnchanged': True, 'status': 'FAIL',
+                           'invocation': 'c34e7f5e-6788-4656-aa40-188a5a05e2d8',
+                           'outputDirectory': str(self.scientific_path.parent), 'commands': [
+            {'name': name, 'exitCode': code, 'execution': {'state': 'exited', 'returnCode': code},
+             'launchPreparation': _windows_comparison_prepared()}
+            for name, code in [('viewer-build', 0), ('scientific-js', 1), ('scientific-python', 0)]]}
+        self.receipt = {'schema': 'salah-native-regressions/2', 'status': 'PASS_WITH_DECLARED_FAILURES',
+                        'verdict': 'PASS_WITH_DECLARED_FAILURES (13)', 'sourceUnchanged': True,
+                        'setupErrors': [], 'identity': {
+                            'source': {'head': 'a' * 40, 'tree': 'b' * 40, 'available': True,
+                                       'workingChanges': [], 'kind': 'git-tree-with-working-overlay'},
+                            'runnerSha256': 'c' * 64,
+                            'host': {'platform': 'Windows-10', 'python': '3.11.9', 'node': 'v24.14.0'}},
+                        'population': {'sha256': 'd' * 64},
+                        'ledger': {'sha256': 'e' * 64, 'active': 13,
+                                   'capabilities': {'symlink-unavailable': True},
+                                   'declared': sorted(e['id'] for e in entries)},
+                        'plannedCommands': [{'name': name} for name in names], 'commands': rows}
+        self.rebind_scientific()
+        vendor = next(row for row in self.receipt['commands'] if row['name'] == 'vendor-scientific')
+        vendor['output']['evidence'] = {'invocation': self.scientific['invocation']}
+
+    def rebind_scientific(self):
+        data = json.dumps(self.scientific).encode('utf-8')
+        vendor = next(row for row in self.receipt['commands'] if row['name'] == 'vendor-scientific')
+        vendor['output']['boundEvidence'] = [{'path': str(self.scientific_path),
+                                             'sha256': hashlib.sha256(data).hexdigest()}]
+
+    def compare(self, mode='candidate', code=3):
+        return self.module.compare_receipt(self.receipt, self.context, mode, code,
+                                           scientific_bytes=json.dumps(self.scientific).encode('utf-8'),
+                                           scientific_path=self.scientific_path)
+
+    def test_complete_candidate_is_admitted(self):
+        result = self.compare()
+        self.assertTrue(result['expectationMatched'], result)
+        self.assertEqual(result['subjectVerdict'], 'PASS_WITH_DECLARED_FAILURES (13)')
+        self.assertEqual(result['comparisonProcessExitCode'], 0)
+
+    def test_substituted_scientific_journal_is_refused(self):
+        self.scientific['invocation'] = 'a34e7f5e-6788-4656-aa40-188a5a05e2d8'
+        self.assertFalse(self.compare()['expectationMatched'])
+
+    def test_required_runtime_and_scientific_roles_cannot_disappear(self):
+        for role in ('runtimeChannel', 'runtimeEvents', 'runtimeCode', 'scientificResultsDirectory'):
+            with self.subTest(role=role):
+                prep = self.scientific['commands'][0]['launchPreparation']
+                before = copy.deepcopy(prep['paths'])
+                prep['paths'] = [p for p in prep['paths'] if p['role'] != role]
+                self.rebind_scientific()
+                self.assertFalse(self.compare()['expectationMatched'])
+                prep['paths'] = before
+        self.rebind_scientific()
+        for name, role in [('synthetic-command-0', 'runtimeEvents'),
+                           ('vendor-scientific', 'scientificResultsDirectory')]:
+            row = next(row for row in self.receipt['commands'] if row['name'] == name)
+            before = copy.deepcopy(row['launchPreparation']['paths'])
+            row['launchPreparation']['paths'] = [p for p in before if p['role'] != role]
+            self.assertFalse(self.compare()['expectationMatched'])
+            row['launchPreparation']['paths'] = before
+
+    def test_scientific_binding_path_hash_and_invocation_are_required(self):
+        original = copy.deepcopy(self.scientific)
+        for field, wrong in [('invocation', 'other'), ('outputDirectory', '/other/output')]:
+            with self.subTest(field=field):
+                self.scientific[field] = wrong
+                self.rebind_scientific()
+                self.assertFalse(self.compare()['expectationMatched'])
+                self.scientific = copy.deepcopy(original)
+        self.rebind_scientific()
+        vendor = next(row for row in self.receipt['commands'] if row['name'] == 'vendor-scientific')
+        vendor['output']['boundEvidence'][0]['path'] = '/other/results.json'
+        self.assertFalse(self.compare()['expectationMatched'])
+
+    def test_baseline_remains_a_failed_subject(self):
+        self.receipt.update(status='FAIL', verdict='FAIL')
+        for row in self.receipt['commands']:
+            if row['name'] in _WINDOWS_COMPARISON_BASELINE_FAILURES:
+                row.update(status='FAIL', exitCode=1, execution={'state': 'exited', 'returnCode': 1},
+                           output={'complete': False})
+                row['ledger'] = {k: [] for k in row['ledger']}
+        hits = [h['id'] for row in self.receipt['commands'] for k in ('expectedFail', 'declaredNotExecuted')
+                for h in row['ledger'][k]]
+        self.receipt['ledger']['declared'] = sorted(hits)
+        result = self.compare('baseline', 1)
+        self.assertTrue(result['expectationMatched'], result)
+        self.assertFalse(result['subjectQualified'])
+        self.assertEqual(result['subjectVerdict'], 'FAIL')
+        self.assertEqual(result['comparisonProcessExitCode'], 1)
+        self.receipt['commands'][-1]['status'] = 'FAIL'
+        self.assertFalse(self.compare('baseline', 1)['expectationMatched'])
+
+    def test_invalid_candidate_facts_are_refused(self):
+        original = copy.deepcopy(self.receipt)
+        edits = {
+            'partial population': lambda r: r['commands'].pop(),
+            'duplicate name': lambda r: r['commands'][-1].update(name=r['commands'][0]['name']),
+            'wrong selected command': lambda r: r['commands'][-1].update(name='not-registered'),
+            'unfinished command': lambda r: r['commands'][-1]['execution'].update(state='timed-out'),
+            'incomplete evidence': lambda r: r['commands'][-1]['output'].update(complete=False),
+            'setup error': lambda r: r['setupErrors'].append('missing prerequisite'),
+            'source changed': lambda r: r.update(sourceUnchanged=False),
+            'wrong head': lambda r: r['identity']['source'].update(head='f' * 40),
+            'working overlay': lambda r: r['identity']['source']['workingChanges'].append({'path': 'changed'}),
+            'wrong runner': lambda r: r['identity'].update(runnerSha256='f' * 64),
+            'wrong manifest': lambda r: r['population'].update(sha256='f' * 64),
+            'wrong ledger bytes': lambda r: r['ledger'].update(sha256='f' * 64),
+            'symlinks available': lambda r: r['ledger']['capabilities'].update({'symlink-unavailable': False}),
+            'unexpected failure': lambda r: r['commands'][-1]['ledger']['unexpectedFail'].append({'case': 'x'}),
+            'missing declaration': lambda r: r['ledger']['declared'].pop(),
+            'wrong declaration owner': lambda r: r['commands'][0]['ledger']['declaredNotExecuted'][0].update(case='other'),
+            'nonterminal row status': lambda r: r['commands'][-1].update(status='NOT_APPLICABLE'),
+        }
+        for label, edit in edits.items():
+            with self.subTest(label=label):
+                self.receipt = copy.deepcopy(original)
+                edit(self.receipt)
+                self.assertFalse(self.compare()['expectationMatched'], label)
+        self.receipt = original
+        self.assertFalse(self.compare(code=0)['expectationMatched'])
+
+    def test_missing_launch_preparation_is_refused(self):
+        self.receipt['commands'][-1].pop('launchPreparation')
+        self.assertFalse(self.compare()['expectationMatched'])
+
+    def test_bad_launch_records_and_scientific_children_are_refused(self):
+        for target in ('outer', 'scientific'):
+            for field, value in [('status', 'refused'), ('childAttempted', False), ('errors', ['bad'])]:
+                with self.subTest(target=target, field=field):
+                    row = self.receipt['commands'][-1] if target == 'outer' else self.scientific['commands'][0]
+                    original = copy.deepcopy(row['launchPreparation'])
+                    row['launchPreparation'][field] = value
+                    self.rebind_scientific()
+                    self.assertFalse(self.compare()['expectationMatched'])
+                    row['launchPreparation'] = original
+            for field, value in [('existsAtLaunch', False), ('identityMatches', False), ('observedType', 'file')]:
+                with self.subTest(target=target, field=field):
+                    row = self.receipt['commands'][-1] if target == 'outer' else self.scientific['commands'][0]
+                    original = copy.deepcopy(row['launchPreparation'])
+                    row['launchPreparation']['paths'][0][field] = value
+                    self.rebind_scientific()
+                    self.assertFalse(self.compare()['expectationMatched'])
+                    row['launchPreparation'] = original
+        self.scientific['commands'][1]['exitCode'] = 7
+        self.rebind_scientific()
+        self.assertFalse(self.compare()['expectationMatched'])
+        self.scientific['commands'][1]['exitCode'] = 1
+        self.scientific['commands'].pop()
+        self.rebind_scientific()
+        self.assertFalse(self.compare()['expectationMatched'])
+
+    def test_declared_row_exit_is_bound_to_its_exact_obligation(self):
+        for name, wrong in [('native-test-glob', 1), ('r001d-mutations', 0)]:
+            with self.subTest(name=name):
+                row = next(row for row in self.receipt['commands'] if row['name'] == name)
+                before = row['exitCode']
+                row['exitCode'] = row['execution']['returnCode'] = wrong
+                self.assertFalse(self.compare()['expectationMatched'])
+                row['exitCode'] = row['execution']['returnCode'] = before
+
+    def test_boolean_execution_codes_are_not_integer_exits(self):
+        for target in ('outer', 'scientific'):
+            with self.subTest(target=target):
+                row = (next(row for row in self.receipt['commands'] if row['name'] == 'vendor-scientific')
+                       if target == 'outer' else self.scientific['commands'][1])
+                row['execution']['returnCode'] = True
+                self.rebind_scientific()
+                self.assertFalse(self.compare()['expectationMatched'])
+                row['execution']['returnCode'] = 1
+
+    def test_preparation_spends_from_the_runner_deadline(self):
+        self.module.OPERATION_DEADLINE = 1980
+        with mock.patch.object(self.module.time, 'monotonic', return_value=300):
+            self.assertEqual(self.module.remaining_timeout(1920), 1620)
+        with mock.patch.object(self.module.time, 'monotonic', return_value=1921):
+            with self.assertRaises(TimeoutError):
+                self.module.remaining_timeout(1920)
+
+    def test_real_child_console_and_process_journal_are_preserved(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            script = root / 'tools/cp9/run_native_regressions.py'
+            script.parent.mkdir(parents=True)
+            script.write_text("import sys\nsys.stdout.buffer.write(b'actual child\\r\\n')\nsys.exit(3)\n")
+            process = self.module.run_subject(root, root / 'receipt with spaces', root / 'console.log')
+            self.assertEqual(process['returnCode'], 3)
+            self.assertEqual(process['state'], 'finished')
+            self.assertEqual(process['consoleErrors'], [])
+            self.assertEqual((root / 'console.log').read_bytes(), b'actual child\r\n')
+            self.assertEqual(json.loads((root / 'runner-process.json').read_bytes()), process)
+            self.assertEqual(len(process['retentionDirectories']), 6)
 
 
 if __name__ == '__main__':

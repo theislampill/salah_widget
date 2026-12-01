@@ -84,17 +84,21 @@ def _run_witness(command, environment, log, cwd, timeout, *, witness, runtime_di
                 if source_hash != expected_source_sha256:
                     raise ValueError('witness source changed before launch')
                 actual, observed_environment, descriptor = _PROCESS_OWNER.prepare_runtime(
-                    command, runtime_directory, environment, bound_inputs={str(test_file): expected_source_sha256})
+                    command, runtime_directory, environment, bound_inputs={str(test_file): expected_source_sha256},
+                    cwd=cwd)
                 result['launchedCommand'] = actual
                 child = _PROCESS_OWNER.run_process(actual, cwd=cwd, env=observed_environment, stdout=stream,
                                                    stderr=subprocess.STDOUT, timeout=timeout,
                                                    debug_stream=stream)
                 result.update(state='exited', returnCode=child.returncode)
+                result['launchPreparation'] = child.launchPreparation
             except (subprocess.TimeoutExpired, KeyboardInterrupt) as error:
                 result.update(state='cancelled' if isinstance(error, KeyboardInterrupt) else 'timed-out',
                               error=_error(error), termination=getattr(error, 'termination', None))
+                result['launchPreparation'] = getattr(error, 'launchPreparation', None)
             except (OSError, ValueError) as error:
                 result.update(state='launch-failed', error=_error(error))
+                result['launchPreparation'] = getattr(error, 'launchPreparation', None)
         if descriptor is not None:
             execution = {key: result[key] for key in ('state', 'returnCode')}
             runtime = _PROCESS_OWNER.capture_runtime(descriptor, execution)
@@ -110,7 +114,8 @@ def _run_witness(command, environment, log, cwd, timeout, *, witness, runtime_di
             for admission in ('complete', 'healthy', 'assertionFailure'):
                 summary[admission] = summary[admission] and source_unchanged
             receipt = {'schema': 'salah-mutation-witness/1', 'execution': execution,
-                       'summary': summary, 'runtime': runtime, 'unittest': classified}
+                       'summary': summary, 'runtime': runtime, 'unittest': classified,
+                       'launchPreparation': result.get('launchPreparation')}
             payload = (json.dumps(receipt, indent=2) + '\n').encode('utf-8')
             evidence = runtime_directory / 'witness.json'
             evidence.write_bytes(payload)

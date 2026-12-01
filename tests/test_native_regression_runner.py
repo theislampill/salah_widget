@@ -1,13 +1,14 @@
-"""Actual evaluator controls; child execution and elapsed clocks are isolated doubles.
+"""Actual evaluator controls; lifecycle execution and clocks are isolated doubles.
 
-These tests never run the renderer, providers or the whole inherited population.
-The CLI controls use temporary Node fixtures to verify the public exit contract.
+The CLI controls use temporary Node fixtures and a registered source-guard command.
+These tests do not qualify native rendering, providers or the inherited population.
 """
 import contextlib
 import importlib.util
 import io
 import json
 import os
+import shutil
 import uuid
 import subprocess
 import sys
@@ -430,6 +431,78 @@ class RunnerLifecycleTests(unittest.TestCase):
 
 
 class RunnerCliTests(unittest.TestCase):
+    def test_contract_inputs_bind_the_date_guard_without_requiring_it_in_synthetic_manifests(self):
+        root = RUNNER_PATH.parents[2]
+        manifest, errors = runner.load_population(root)
+        self.assertEqual(errors, [])
+        date = next(item for item in manifest['commands'] if item['name'] == 'r0009-date-mutations')
+        plan = runner.build_plan(root, selected=['native-runner-contract'], manifest=manifest)
+        self.assertIn(runner.POPULATION_FILE, plan[0][2])
+        self.assertTrue(set(date['inputs']).issubset(plan[0][2]))
+        without_date = dict(manifest, commands=[item for item in manifest['commands']
+                                               if item['name'] != 'r0009-date-mutations'])
+        plan = runner.build_plan(root, selected=['native-runner-contract'], manifest=without_date)
+        self.assertEqual(plan[0][2], ('tests/test_native_regression_runner.py',
+                                     'tools/cp9/run_native_regressions.py',
+                                     runner.SCIENTIFIC_INVENTORY_INPUT,
+                                     'tools/cp9/mutation_child_evidence.py',
+                                     'tools/cp9/assertion_evidence.py'))
+
+    def test_registered_date_mutations_use_the_contained_compact_temporary_directory(self):
+        retained = os.environ.get('R0028_RUNNER_EVIDENCE_OUTPUT')
+        if retained:
+            directory = Path(retained).resolve() / self.id().split('.')[-1]
+            directory.mkdir(parents=True, exist_ok=False)
+        else:
+            temporary = tempfile.TemporaryDirectory(prefix='r28-date-')
+            self.addCleanup(temporary.cleanup)
+            directory = Path(temporary.name)
+        root = RUNNER_PATH.parents[2]
+        out = directory / 'receipt with spaces'
+        inherited = runner.runtime_evidence.inherited_temporary_root(out, os.environ)
+        expected_root = inherited[0] if inherited else out / 'tmp'
+        child = subprocess.run(
+            [sys.executable, '-B', str(RUNNER_PATH), '--root', str(root), '--output', str(out),
+             '--select', 'r0009-date-mutations'], cwd=root, capture_output=True, timeout=240)
+        (directory / 'runner.stdout.log').write_bytes(child.stdout)
+        (directory / 'runner.stderr.log').write_bytes(child.stderr)
+        self.assertTrue((out / 'results.json').is_file(), child.stdout + child.stderr)
+        receipt = json.loads((out / 'results.json').read_text(encoding='utf-8'))
+        self.assertEqual(receipt['setupErrors'], [])
+        self.assertEqual([row['name'] for row in receipt['commands']], ['r0009-date-mutations'])
+        row = receipt['commands'][0]
+        self.assertEqual(row['execution'], {'state': 'exited', 'returnCode': 0}, row['output'])
+        self.assertEqual(row['status'], 'PASS', row['output'])
+        self.assertTrue(row['output']['complete'])
+        self.assertEqual(row['counts'], {'passCases': 10, 'failCases': 0})
+        self.assertEqual(child.returncode, 0, child.stdout + child.stderr)
+        self.assertTrue(receipt['sourceUnchanged'])
+        temporary_path = Path(row['temporaryDirectory']).resolve()
+        self.assertEqual(Path(row['temporaryRoot']).resolve(), expected_root.resolve())
+        self.assertEqual(temporary_path.parent, expected_root.resolve())
+        self.assertRegex(temporary_path.name, r'^c-[0-9a-f]{12}$')
+        payload = runner.terminal_json((out / row['log']).read_text(encoding='utf-8'))
+        self.assertIsInstance(payload, dict)
+        artifacts = Path(payload['directory']).resolve()
+        self.assertEqual(artifacts.parent, temporary_path)
+        self.assertTrue(artifacts.is_dir())
+        self.assertEqual([item['name'] for item in payload['results'][:2]],
+                         ['r0009-date-selection.cjs unmodified positive',
+                          'r0019-date-disclosure.cjs unmodified positive'])
+        mutants = payload['results'][2:]
+        self.assertEqual({item['name'] for item in mutants},
+                         {'after-only-title', 'backwards-hold', 'second-calendar-instant',
+                          'title-only-triggers', 'today-on-click', 'rebuild-focused-close',
+                          'dialog-nowrap', 'dialog-unbounded'})
+        for item in mutants:
+            with self.subTest(mutant=item['name']):
+                self.assertEqual(item['status'], 'PASS')
+                self.assertEqual(item['guardExitCode'], 1)
+                self.assertEqual(item['detectedBy']['status'], 'FAIL')
+                specimen = Path(item['file']).resolve()
+                self.assertEqual(specimen.parent, artifacts)
+                self.assertEqual(runner.digest(specimen), item['sourceSha256'])
+
     def test_debug_runtime_reports_paths_and_keys_without_environment_values(self):
         with tempfile.TemporaryDirectory(prefix='r28-debug-') as directory:
             root = Path(directory)
@@ -566,6 +639,430 @@ class RunnerMutationTests(unittest.TestCase):
 
 
 class RuntimeLaunchPortabilityTests(unittest.TestCase):
+    def run_launch_fixture(self, label, *, arguments=(), damage=None, environment_change=None,
+                           configure=None):
+        retained = os.environ.get('R0028_RUNNER_EVIDENCE_OUTPUT')
+        if retained:
+            directory = Path(retained).resolve() / self._testMethodName / label
+            directory.mkdir(parents=True, exist_ok=False)
+        else:
+            temporary = tempfile.TemporaryDirectory(prefix='r28-launch-')
+            self.addCleanup(temporary.cleanup)
+            directory = Path(temporary.name)
+        root, out = directory / 'source', directory / 'receipt with spaces'
+        (root / 'tests').mkdir(parents=True)
+        marker = out / 'child-started.json'
+        target = root / 'probe.py'
+        target.write_text(
+            'import json,os,sys\nfrom pathlib import Path\n'
+            f'Path({str(marker)!r}).write_text(json.dumps({{"arguments": sys.argv[1:], '
+            '"temporary": os.environ.get("TMP")}), encoding="utf-8")\n'
+            f'print({JSON_PASS!r})\n', encoding='utf-8')
+        logical = [sys.executable, str(target), *arguments]
+        manifest = {'schema': runner.POPULATION_SCHEMA, 'nativeTestGlob': [],
+                    'commands': [{'name': 'probe', 'argv': logical, 'protocol': 'auto',
+                                  'inputs': ['probe.py'], 'covers': []}],
+                    'modules': [], 'exclusions': []}
+        if configure is not None:
+            configure(root, out, manifest)
+        (root / runner.POPULATION_FILE).write_text(json.dumps(manifest), encoding='utf-8')
+        original_prepare = runner.runtime_evidence.prepare_runtime
+        original_environment = runner.command_env
+        original_popen = subprocess.Popen
+        attempts = []
+
+        def prepare(*args, **kwargs):
+            actual, environment, descriptor = original_prepare(*args, **kwargs)
+            if damage is not None:
+                damage(root, environment, descriptor)
+            return actual, environment, descriptor
+
+        def command_environment(*args, **kwargs):
+            environment = original_environment(*args, **kwargs)
+            if environment_change is not None:
+                environment_change(environment)
+            return environment
+
+        def popen(command, *args, **kwargs):
+            if str(target) in command:
+                attempts.append(list(command))
+            return original_popen(command, *args, **kwargs)
+
+        stdout, stderr = io.StringIO(), io.StringIO()
+        with contextlib.ExitStack() as stack:
+            # Damaging this fixture's owner marker must never damage the
+            # containing controller's legitimately inherited temporary root.
+            stack.enter_context(patch.dict(os.environ, SALAH_REGRESSION_TEMP_ROOT='',
+                                           SALAH_REGRESSION_TEMP_TOKEN=''))
+            stack.enter_context(patch.object(runner, 'command_env', side_effect=command_environment))
+            stack.enter_context(patch.object(runner.runtime_evidence, 'prepare_runtime', side_effect=prepare))
+            stack.enter_context(patch.object(subprocess, 'Popen', side_effect=popen))
+            stack.enter_context(contextlib.redirect_stdout(stdout))
+            stack.enter_context(contextlib.redirect_stderr(stderr))
+            result = runner.run(root, out, selected=['probe'], debug_runtime=True)
+        (directory / 'runner.stdout.log').write_text(stdout.getvalue(), encoding='utf-8')
+        (directory / 'runner.stderr.log').write_text(stderr.getvalue(), encoding='utf-8')
+        return result, out, marker, attempts, stderr.getvalue()
+
+    def test_temporary_command_arguments_use_the_allocated_workspace(self):
+        logical = ['--work={temporary}', '{temporary}']
+        result, _, marker, attempts, _ = self.run_launch_fixture('valid', arguments=logical)
+        row = result['commands'][0]
+        self.assertEqual(result['setupErrors'], [])
+        self.assertEqual(result['verdict'], 'PASS', row)
+        self.assertEqual(row['command'][-2:], logical)
+        self.assertEqual(result['plannedCommands'][0]['command'], row['command'])
+        observed = json.loads(marker.read_text(encoding='utf-8'))
+        temporary = row['temporaryDirectory']
+        self.assertEqual(observed, {'arguments': ['--work=' + temporary, temporary],
+                                    'temporary': temporary})
+        self.assertEqual(attempts, [row['launchedCommand']])
+        preparation = row['launchPreparation']
+        self.assertEqual(preparation['status'], 'verified')
+        self.assertTrue(preparation['childAttempted'])
+        self.assertEqual(preparation['errors'], [])
+        self.assertEqual(row['execution'], {'state': 'exited', 'returnCode': 0})
+        self.assertTrue(all(path['existsAtLaunch'] and path['identityMatches']
+                            for path in preparation['paths']))
+
+    def test_literal_brace_arguments_reach_the_child_unchanged(self):
+        arguments = ['{alpha}', '{ok:true}', '--literal={unknown}']
+        result, _, marker, attempts, _ = self.run_launch_fixture('literal-braces', arguments=arguments)
+        row = result['commands'][0]
+        self.assertEqual(result['setupErrors'], [])
+        self.assertEqual(result['verdict'], 'PASS', row)
+        observed = json.loads(marker.read_text(encoding='utf-8'))
+        self.assertEqual(observed['arguments'], arguments)
+        self.assertEqual(row['command'][-3:], arguments)
+        self.assertEqual(row['launchedCommand'][-3:], arguments)
+        self.assertEqual(attempts, [row['launchedCommand']])
+        self.assertEqual(row['execution'], {'state': 'exited', 'returnCode': 0})
+
+    def test_unbound_or_unknown_temporary_arguments_refuse_before_a_child(self):
+        for label, argument, change in (
+                ('missing', '{temporary}', lambda environment: environment.pop('TMP')),
+                ('relative', '{temporary}', lambda environment: environment.update(TMP='relative')),
+                ('unknown', '{temporary:unknown}', None)):
+            with self.subTest(label=label):
+                result, _, marker, attempts, _ = self.run_launch_fixture(
+                    label, arguments=[argument], environment_change=change)
+                row = result['commands'][0]
+                self.assertFalse(marker.exists())
+                self.assertEqual(attempts, [])
+                self.assertEqual(result['verdict'], 'INCOMPLETE', row)
+                self.assertEqual(row['execution'], {'state': 'launch-failed', 'returnCode': None})
+                self.assertIn('temporary', row['reason'])
+                self.assertEqual(result['ledger']['declared'], [])
+
+    def test_registered_temporary_arguments_do_not_guess_receipt_subdirectories(self):
+        root = RUNNER_PATH.parents[2]
+        manifest, errors = runner.load_population(root)
+        self.assertEqual(errors, [])
+        selected = ('r0036-mutations', 'r0025-mutations')
+        plan = runner.build_plan(root, selected=selected, manifest=manifest)
+        commands = {spec[0]: spec[1] for spec in plan}
+        self.assertEqual(commands['r0036-mutations'][-2:], ('--work', '{temporary}'))
+        self.assertEqual(commands['r0025-mutations'][-1], '--output-dir={temporary}')
+        self.assertFalse(any('{receipt}/tmp' in argument for entry in manifest['commands']
+                             for argument in entry['argv']))
+
+    def test_changed_launch_paths_are_refused_before_process_creation(self):
+        def missing_temporary(root, environment, descriptor):
+            Path(environment['TMP']).rmdir()
+
+        def file_temporary(root, environment, descriptor):
+            path = Path(environment['TMP'])
+            path.rmdir()
+            path.write_bytes(b'not a directory')
+
+        def replaced_temporary(root, environment, descriptor):
+            path = Path(environment['TMP'])
+            path.rename(path.with_name(path.name + '-prepared'))
+            path.mkdir()
+
+        def changed_owner(root, environment, descriptor):
+            marker = Path(environment['SALAH_REGRESSION_TEMP_ROOT']) / '.owner.json'
+            binding = json.loads(marker.read_text(encoding='utf-8'))
+            binding['token'] = '0' * 32
+            marker.write_text(json.dumps(binding), encoding='utf-8')
+
+        def missing_events(root, environment, descriptor):
+            Path(descriptor['eventsDirectory']).rmdir()
+
+        def missing_code(root, environment, descriptor):
+            shutil.rmtree(Path(descriptor['directory']) / 'code')
+
+        def missing_diagnostics(root, environment, descriptor):
+            Path(descriptor['debugDirectory']).rmdir()
+
+        def changed_helper(root, environment, descriptor):
+            helper = Path(descriptor['helpers'][0]['path'])
+            helper.write_bytes(helper.read_bytes() + b'\n# changed after preparation\n')
+
+        def missing_cwd(root, environment, descriptor):
+            shutil.rmtree(root)
+
+        def replaced_cwd(root, environment, descriptor):
+            prepared = root.with_name('prepared-source')
+            root.rename(prepared)
+            shutil.copytree(prepared, root)
+
+        cases = (
+            ('temporary-missing', missing_temporary, 'temporaryDirectory', 'missing-path', False),
+            ('temporary-file', file_temporary, 'temporaryDirectory', 'wrong-path-type', True),
+            ('temporary-replaced', replaced_temporary, 'temporaryDirectory', 'path-identity-changed', True),
+            ('owner-changed', changed_owner, 'temporaryOwner', 'bound-file-changed', True),
+            ('events-missing', missing_events, 'runtimeEvents', 'missing-path', False),
+            ('code-missing', missing_code, 'runtimeCode', 'missing-path', False),
+            ('diagnostics-missing', missing_diagnostics, 'runtimeDiagnostics', 'missing-path', False),
+            ('helper-changed', changed_helper, 'runtimeHelper:0', 'bound-file-changed', True),
+            ('cwd-missing', missing_cwd, 'workingDirectory', 'missing-path', False),
+            ('cwd-replaced', replaced_cwd, 'workingDirectory', 'path-identity-changed', True),
+        )
+        for label, damage, role, code, exists in cases:
+            with self.subTest(label=label):
+                result, out, marker, attempts, stderr = self.run_launch_fixture(label, damage=damage)
+                row = result['commands'][0]
+                self.assertFalse(marker.exists(), 'a child ran after its prepared paths changed')
+                self.assertEqual(attempts, [], 'Popen was attempted despite a refused launch')
+                self.assertEqual(result['verdict'], 'INCOMPLETE', row)
+                self.assertEqual(row['status'], 'INCOMPLETE')
+                self.assertEqual(row['execution'], {'state': 'launch-failed', 'returnCode': None})
+                self.assertEqual(result['ledger']['declared'], [])
+                for credit in ('expectedFail', 'declaredNotExecuted', 'declaredIncomplete'):
+                    self.assertEqual(row['ledger'][credit], [])
+                preparation = row['launchPreparation']
+                self.assertEqual(preparation['schema'], 'salah-launch-preparation/1')
+                self.assertEqual(preparation['status'], 'refused')
+                self.assertFalse(preparation['childAttempted'])
+                observed = next(path for path in preparation['paths'] if path['role'] == role)
+                self.assertEqual(observed['existsAtLaunch'], exists)
+                self.assertTrue(any(item['code'] == code and item.get('role') == role
+                                    for item in preparation['errors']), preparation)
+                diagnostics = [json.loads(line.removeprefix('[r0028-runtime] '))
+                               for line in stderr.splitlines() if line.startswith('[r0028-runtime] ')]
+                refused = next(item for item in diagnostics if item['phase'] == 'launch-preparation-refused')
+                self.assertEqual(refused['launchPreparation'], preparation)
+                self.assertEqual(refused['temporaryRoot'], row['temporaryRoot'])
+                if label == 'temporary-missing':
+                    self.assertFalse(refused['temporaryDirectoryExistsAtLaunch'])
+                self.assertEqual(json.loads((out / 'results.json').read_text(encoding='utf-8')), result)
+
+    def test_scientific_reservation_creation_failure_keeps_a_typed_refusal(self):
+        def blocked_reservation(root, out, manifest):
+            vendor = root / 'vendor/real-sky'
+            (vendor / 'tests').mkdir(parents=True)
+            (vendor / 'tests/probe.test.mjs').write_bytes(
+                b"import test from 'node:test'; test('ordinary green', () => {});\n")
+            (vendor / 'tests/probe_test.py').write_bytes(
+                b'import unittest\nclass Fixture(unittest.TestCase):\n'
+                b'    def test_ok(self): self.assertTrue(True)\n')
+            oracle = sorted(path for path in vendor.rglob('*') if path.is_file())
+            tree_bytes = ''.join(path.relative_to(vendor).as_posix() + '\0' + runner.digest(path) + '\n'
+                                 for path in oracle).encode('utf-8')
+            inventory = {'schema': 'salah-scientific-inventory/2', 'vendorTree': 'vendor/real-sky',
+                         'vendorTreeSha256': runner.hashlib.sha256(tree_bytes).hexdigest(),
+                         'javascript': [{'file': 'tests/probe.test.mjs', 'path': ['ordinary green'],
+                                         'expect': 'run'}],
+                         'python': [{'module': 'probe_test', 'class': 'Fixture', 'method': 'test_ok',
+                                     'expect': 'run'}]}
+            inventory_path = 'tests/scientific-inventory.json'
+            (root / inventory_path).write_text(json.dumps(inventory), encoding='utf-8')
+            helper = root / runner.SCIENTIFIC_INVENTORY_INPUT
+            helper.parent.mkdir(parents=True)
+            helper.write_bytes(RUNNER_PATH.with_name('scientific_inventory.py').read_bytes())
+            blocker = root.parent / 'blocked-parent'
+            blocker.write_bytes(b'preexisting file must remain untouched')
+            manifest['commands'][0].update(protocol='scientific', resultsDir=str(blocker / 'scientific'),
+                                            scientificInventory=inventory_path,
+                                            inputs=['probe.py', inventory_path,
+                                                    runner.SCIENTIFIC_INVENTORY_INPUT])
+
+        result, out, marker, attempts, stderr = self.run_launch_fixture(
+            'blocked-parent', configure=blocked_reservation)
+        row = result['commands'][0]
+        self.assertEqual(result['setupErrors'], [])
+        self.assertEqual(row['setup']['status'], 'READY')
+        self.assertFalse(marker.exists())
+        self.assertEqual(attempts, [])
+        self.assertEqual(row['execution'], {'state': 'launch-failed', 'returnCode': None})
+        self.assertEqual(result['verdict'], 'INCOMPLETE')
+        self.assertEqual(result['ledger']['declared'], [])
+        preparation = row['launchPreparation']
+        self.assertEqual(preparation['status'], 'refused')
+        self.assertFalse(preparation['childAttempted'])
+        self.assertEqual(preparation['errors'][0]['code'], 'preparation-failed')
+        selected = next(path for path in preparation['paths'] if path['role'] == 'scientificResultsDirectory')
+        self.assertFalse(selected['existsAtLaunch'])
+        self.assertEqual((out.parent / 'blocked-parent').read_bytes(),
+                         b'preexisting file must remain untouched')
+        diagnostics = [json.loads(line.removeprefix('[r0028-runtime] '))
+                       for line in stderr.splitlines() if line.startswith('[r0028-runtime] ')]
+        failed = next(item for item in diagnostics if item['phase'] == 'preparation-error')
+        self.assertEqual(failed['launchPreparation'], preparation)
+
+    def test_mutation_bridge_launch_failures_preserve_their_typed_receipt(self):
+        path = RUNNER_PATH.with_name('mutation_child_evidence.py')
+        spec = importlib.util.spec_from_file_location('r0028_mutation_bridge_control', path)
+        bridge = importlib.util.module_from_spec(spec)
+        exec(compile(path.read_bytes(), str(path), 'exec'), bridge.__dict__)
+        for mode in ('isolated-control', 'bootstrap'):
+            for fault in ('cwd-file', 'events-missing', 'executable-missing'):
+                with self.subTest(mode=mode, fault=fault):
+                    retained = os.environ.get('R0028_RUNNER_EVIDENCE_OUTPUT')
+                    if retained:
+                        directory = Path(retained).resolve() / self._testMethodName / (mode + '-' + fault)
+                        directory.mkdir(parents=True, exist_ok=False)
+                    else:
+                        temporary = tempfile.TemporaryDirectory(prefix='r28-bridge-')
+                        self.addCleanup(temporary.cleanup)
+                        directory = Path(temporary.name)
+                    cwd = directory / 'cwd'
+                    if fault == 'cwd-file':
+                        cwd.write_bytes(b'a file cannot be the child working directory')
+                    else:
+                        cwd.mkdir()
+                    marker, specimen = directory / 'child-started', directory / 'probe.py'
+                    specimen.write_text('from pathlib import Path\n'
+                                        f'Path({str(marker)!r}).write_bytes(b"started")\n', encoding='utf-8')
+                    executable = (str(directory / 'missing/python.exe')
+                                  if fault == 'executable-missing' else sys.executable)
+                    receipt = directory / 'child.runtime.json'
+                    request = {'argv': [executable, str(specimen)], 'cwd': str(cwd),
+                               'directory': str(directory / 'channel'), 'receiptPath': str(receipt),
+                               'boundInputs': {str(specimen): runner.digest(specimen)}, 'timeout': 10,
+                               'control': 'fixture-load-error',
+                               'specimen': {'path': str(specimen), 'sha256': runner.digest(specimen)}}
+                    original_prepare = bridge.runtime_evidence.prepare_runtime
+                    original_popen = subprocess.Popen
+                    attempts = []
+
+                    def prepare(*args, **kwargs):
+                        prepared = original_prepare(*args, **kwargs)
+                        if fault == 'events-missing':
+                            Path(prepared[2]['eventsDirectory']).rmdir()
+                        return prepared
+
+                    def popen(command, *args, **kwargs):
+                        if str(specimen) in command:
+                            attempts.append(list(command))
+                        return original_popen(command, *args, **kwargs)
+
+                    escaped = None
+                    with contextlib.ExitStack() as stack:
+                        stack.enter_context(patch.dict(os.environ, SALAH_REGRESSION_TEMP_ROOT='',
+                                                       SALAH_REGRESSION_TEMP_TOKEN=''))
+                        environment = runner.command_env(directory / 'owner', 'bridge', {}, 'auto')
+                        stack.enter_context(patch.dict(os.environ, environment))
+                        stack.enter_context(patch.object(bridge.runtime_evidence, 'prepare_runtime', side_effect=prepare))
+                        stack.enter_context(patch.object(subprocess, 'Popen', side_effect=popen))
+                        try:
+                            result = (bridge.isolated_control(request) if mode == 'isolated-control'
+                                      else bridge.bootstrap(request))
+                        except (OSError, ValueError) as error:
+                            escaped = repr(error)
+                    self.assertTrue(receipt.is_file(), escaped or 'bridge did not preserve its failure receipt')
+                    self.assertIsNone(escaped, 'bridge failure escaped instead of being retained')
+                    observed = json.loads(receipt.read_text(encoding='utf-8'))
+                    self.assertFalse(marker.exists())
+                    self.assertEqual(observed['execution'], {'state': 'launch-failed', 'returnCode': None})
+                    self.assertFalse((observed['runtime'] or {}).get('complete', False))
+                    self.assertTrue(observed['runtimeIssues'])
+                    self.assertTrue(observed['launchError']['message'])
+                    preparation = observed['launchPreparation']
+                    attempted = fault == 'executable-missing'
+                    self.assertEqual(len(attempts), int(attempted))
+                    self.assertEqual(preparation['childAttempted'], attempted)
+                    self.assertEqual(preparation['status'], 'verified' if attempted else 'refused')
+                    if fault == 'events-missing':
+                        events = next(item for item in preparation['paths'] if item['role'] == 'runtimeEvents')
+                        self.assertFalse(events['existsAtLaunch'])
+                    self.assertEqual(Path(str(receipt) + '.stdout.log').read_bytes(), b'')
+                    self.assertEqual(Path(str(receipt) + '.stderr.log').read_bytes(), b'')
+                    if mode == 'bootstrap':
+                        self.assertEqual(result, 1)
+                    else:
+                        self.assertEqual(result['execution'], observed['execution'])
+                        self.assertEqual(result['launchPreparation'], preparation)
+
+    def test_mutation_bridge_preserves_separate_child_output_bytes(self):
+        expected_stdout, expected_stderr = b'child stdout\x00\xff\n', b'child stderr\x00\xfe\n'
+        for mode in ('isolated-control', 'bootstrap'):
+            with self.subTest(mode=mode):
+                retained = os.environ.get('R0028_RUNNER_EVIDENCE_OUTPUT')
+                if retained:
+                    directory = Path(retained).resolve() / self._testMethodName / mode
+                    directory.mkdir(parents=True, exist_ok=False)
+                else:
+                    temporary = tempfile.TemporaryDirectory(prefix='r28-bridge-bytes-')
+                    self.addCleanup(temporary.cleanup)
+                    directory = Path(temporary.name)
+                specimen = directory / 'probe.py'
+                specimen.write_text('import sys\n'
+                                    f'sys.stdout.buffer.write({expected_stdout!r})\n'
+                                    f'sys.stderr.buffer.write({expected_stderr!r})\n', encoding='utf-8')
+                receipt = directory / 'child.runtime.json'
+                request = {'argv': [sys.executable, str(specimen)], 'cwd': str(directory),
+                           'directory': str(directory / 'channel'), 'receiptPath': str(receipt),
+                           'boundInputs': {str(specimen): runner.digest(specimen)}, 'timeout': 10,
+                           'control': 'fixture-load-error',
+                           'specimen': {'path': str(specimen), 'sha256': runner.digest(specimen)}}
+                with patch.dict(os.environ, SALAH_REGRESSION_TEMP_ROOT='', SALAH_REGRESSION_TEMP_TOKEN=''):
+                    environment = runner.command_env(directory / 'owner', 'bridge', {}, 'auto')
+                environment.update(SALAH_REGRESSION_DEBUG_RUNTIME='0', SALAH_EVIDENCE_DEBUG='0')
+                child = subprocess.run([sys.executable, '-B', str(RUNNER_PATH.with_name('mutation_child_evidence.py')), mode],
+                                       input=json.dumps(request).encode('utf-8'), capture_output=True,
+                                       cwd=directory, env=environment, timeout=20)
+                self.assertEqual(child.returncode, 0, child.stderr)
+                observed = json.loads(receipt.read_text(encoding='utf-8'))
+                self.assertEqual(observed['execution'], {'state': 'exited', 'returnCode': 0})
+                self.assertTrue(observed['runtime']['complete'], observed['runtimeIssues'])
+                self.assertEqual(observed['runtimeIssues'], [])
+                self.assertEqual(Path(str(receipt) + '.stdout.log').read_bytes(), expected_stdout)
+                self.assertEqual(Path(str(receipt) + '.stderr.log').read_bytes(), expected_stderr)
+                if mode == 'bootstrap':
+                    self.assertEqual(child.stdout, expected_stdout)
+                    self.assertEqual(child.stderr, expected_stderr)
+                else:
+                    returned = json.loads(child.stdout)
+                    self.assertEqual(returned['stdout'], expected_stdout.decode('utf-8', errors='replace'))
+                    self.assertEqual(returned['stderr'], expected_stderr.decode('utf-8', errors='replace'))
+                    self.assertEqual(child.stderr, b'')
+
+    def test_linked_git_worktree_source_identity_tracks_actual_dirty_bytes(self):
+        with tempfile.TemporaryDirectory(prefix='r28-worktree-') as directory:
+            directory = Path(directory)
+            repository, linked = directory / 'repository', directory / 'linked worktree'
+            repository.mkdir()
+
+            def git(*arguments, cwd=repository):
+                child = subprocess.run(['git', *arguments], cwd=cwd, capture_output=True, text=True)
+                self.assertEqual(child.returncode, 0, child.stdout + child.stderr)
+                return child.stdout.strip()
+
+            git('init')
+            (repository / 'tracked.txt').write_bytes(b'committed source\n')
+            git('add', 'tracked.txt')
+            git('-c', 'user.name=R0028 fixture', '-c', 'user.email=r0028-fixture@example.invalid',
+                '-c', 'commit.gpgsign=false',
+                'commit', '-m', 'Create disposable worktree fixture')
+            head, tree = git('rev-parse', 'HEAD'), git('rev-parse', 'HEAD^{tree}')
+            git('worktree', 'add', '--detach', str(linked), head)
+            self.assertTrue((linked / '.git').is_file())
+            clean = runner.source_identity(linked)
+            self.assertEqual(clean, {'head': head, 'tree': tree, 'available': True,
+                                     'kind': 'git-tree-with-working-overlay', 'workingChanges': []})
+            (linked / 'tracked.txt').write_bytes(b'changed source\n')
+            (linked / 'untracked.txt').write_bytes(b'new source\n')
+            dirty = runner.source_identity(linked)
+            self.assertEqual(dirty['head'], head)
+            self.assertEqual(dirty['tree'], tree)
+            self.assertTrue(dirty['available'])
+            self.assertEqual(dirty['workingChanges'], [
+                {'path': name, 'available': True, 'sha256': runner.digest(linked / name)}
+                for name in ('tracked.txt', 'untracked.txt')])
+            self.assertNotEqual(clean, dirty)
+
     def test_nested_temporary_workspaces_stay_in_initial_receipt_without_path_growth(self):
         with tempfile.TemporaryDirectory(prefix='r28-temp-') as directory:
             # Start an independent owner even when this control is itself

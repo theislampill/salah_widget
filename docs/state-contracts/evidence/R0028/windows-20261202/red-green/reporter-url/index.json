@@ -1,0 +1,24 @@
+{
+  "schema": "salah-r0028-development-evidence/1",
+  "observedHostedFailure": "run46680111319 at f40a6f1: custom reporter Windows path treated as d: ESM URL; child exit7",
+  "linuxRed": "Exact same custom reporter mechanism fails with # in channel path, ERR_MODULE_NOT_FOUND exit7",
+  "repair": "Pass Path.as_uri() only to --test-reporter; keep native filesystem identity and byte checks unchanged",
+  "files": [
+    {
+      "file": "reporter-url-red.log",
+      "bytes": 1956,
+      "sha256": "c7649814d9825862b7b0f61e263d7f7cf79fc8f8d3790d9cf7df54f3cefbfec4"
+    },
+    {
+      "file": "reporter-url-green.log",
+      "bytes": 257,
+      "sha256": "63450b54cf1717f1caacfc2368efbc4e45d98eec332f71a4945e6d3417329986"
+    },
+    {
+      "file": "reporter-channel-green.log",
+      "bytes": 2930,
+      "sha256": "76af58e0fce4aff1af090e45eeee70294bb4f2667574bcc90172b5087f29c5bf"
+    }
+  ],
+  "scope": "Development RED/GREEN and focused suite; final frozen qualification separately recorded"
+}

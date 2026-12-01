@@ -1,0 +1,32 @@
+test_receipt_binds_invocation_and_canonical_output_directory (__main__.ScientificBindingTests.test_receipt_binds_invocation_and_canonical_output_directory) ... FAIL
+test_launch_failure_receipt_identifies_working_directory_and_os_error (__main__.ScientificBindingTests.test_launch_failure_receipt_identifies_working_directory_and_os_error) ... FAIL
+
+======================================================================
+FAIL: test_receipt_binds_invocation_and_canonical_output_directory (__main__.ScientificBindingTests.test_receipt_binds_invocation_and_canonical_output_directory)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r0028-scientific-red-gkunhqbo/tests/test_r0028_scientific_binding.py", line 102, in test_receipt_binds_invocation_and_canonical_output_directory
+    self.assertEqual([row.get('workingDirectory') for row in result['commands']], [actual_cwd] * 3)
+AssertionError: Lists differ: [None, None, None] != ['/tmp/r0028-science-binding-9_csuo2z/chil[190 chars]nce']
+
+First differing element 0:
+None
+'/tmp/r0028-science-binding-9_csuo2z/child-temp/cp9-science-np_1xqsj/science'
+
+- [None, None, None]
++ ['/tmp/r0028-science-binding-9_csuo2z/child-temp/cp9-science-np_1xqsj/science',
++  '/tmp/r0028-science-binding-9_csuo2z/child-temp/cp9-science-np_1xqsj/science',
++  '/tmp/r0028-science-binding-9_csuo2z/child-temp/cp9-science-np_1xqsj/science']
+
+======================================================================
+FAIL: test_launch_failure_receipt_identifies_working_directory_and_os_error (__main__.ScientificBindingTests.test_launch_failure_receipt_identifies_working_directory_and_os_error)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r0028-scientific-red-gkunhqbo/tests/test_r0028_scientific_binding.py", line 118, in test_launch_failure_receipt_identifies_working_directory_and_os_error
+    self.assertEqual(Path(row.get('workingDirectory', '')).parent.parent, self.child_temp.resolve(), row)
+AssertionError: PosixPath('.') != PosixPath('/tmp/r0028-science-binding-kbiu3e6v/child-temp') : {'name': 'viewer-build', 'command': ['/tmp/r0028-science-binding-kbiu3e6v/absent-python.exe', 'tools/build_cp75_viewer.py'], 'launchedCommand': ['/tmp/r0028-science-binding-kbiu3e6v/absent-python.exe', '/tmp/r0028-science-binding-kbiu3e6v/launch-failure/runtime/viewer-build/code/python_runtime_evidence.py', '--', 'tools/build_cp75_viewer.py'], 'exitCode': None, 'execution': {'state': 'launch-failed', 'returnCode': None}, 'runtime': {'schema': 'salah-runtime-channel/1', 'runtime': 'python', 'token': '0f8e1302470790ac96fd11f02a508a403f16f7c2e0578797fd4b6ca851a4e288', 'directory': '/tmp/r0028-science-binding-kbiu3e6v/launch-failure/runtime/viewer-build', 'eventsDirectory': '/tmp/r0028-science-binding-kbiu3e6v/launch-failure/runtime/viewer-build/events', 'parentPid': 30, 'helpers': [{'path': '/tmp/r0028-science-binding-kbiu3e6v/launch-failure/runtime/viewer-build/code/python_runtime_evidence.py', 'sha256': '7e577a9a96bcd114f59a33b67d6377dae8730b8eca27bd38ef56ca80dbefd3e8'}], 'boundInputs': {}, 'command': ['/tmp/r0028-science-binding-kbiu3e6v/absent-python.exe', '/tmp/r0028-science-binding-kbiu3e6v/launch-failure/runtime/viewer-build/code/python_runtime_evidence.py', '--', 'tools/build_cp75_viewer.py'], 'sources': [{'path': '/tmp/r0028-science-binding-kbiu3e6v/launch-failure/runtime/viewer-build/code/python_runtime_evidence.py', 'sha256': '7e577a9a96bcd114f59a33b67d6377dae8730b8eca27bd38ef56ca80dbefd3e8'}], 'records': [], 'issues': [{'code': 'runtime-channel-empty', 'message': 'required runtime preload/launcher produced no stream', 'kind': 'incomplete', 'source': 'runtime', 'discharge': None}, {'code': 'runtime-root-identity', 'message': 'one current runner child start is required', 'kind': 'incomplete', 'source': 'runtime', 'discharge': None}, {'code': 'runtime-execution-incomplete', 'message': 'runner child did not finish normally', 'kind': 'incomplete', 'source': 'runtime', 'discharge': None}], 'evaluations': [], 'complete': False, 'rootStream': None, 'rootExit': None}, 'seconds': 0.04759149599999546, 'logSha256': 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855', 'launchError': "[Errno 2] No such file or directory: '/tmp/r0028-science-binding-kbiu3e6v/absent-python.exe'"}
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.958s
+
+FAILED (failures=2)

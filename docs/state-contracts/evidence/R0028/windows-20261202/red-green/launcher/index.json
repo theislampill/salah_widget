@@ -1,0 +1,32 @@
+{
+  "schema": "salah-r0028-development-evidence/1",
+  "platform": "Linux",
+  "files": [
+    {
+      "file": "runner-portability-red.log",
+      "bytes": 2953,
+      "sha256": "cf1a651dbd3c0ab3bd7a0a9eccaec34a0bd05e6ff0f96faa7d3ed8b55229456d"
+    },
+    {
+      "file": "temp-binding-red.log",
+      "bytes": 2099,
+      "sha256": "77f8b0b3a06540b192030bc664ba4a606fc7b1012d537bddd93620b8abee3023"
+    }
+  ],
+  "observations": [
+    {
+      "file": "runner-portability-red.log",
+      "result": "3 failures: debug flag absent; recursive temporary layout; actual ready descendant still alive after parent timeout",
+      "scope": "Controls introduced before the shared launcher/path repair; these are not Windows execution evidence."
+    },
+    {
+      "file": "temp-binding-red.log",
+      "result": "2 subcase failures: ambient ancestor accepted with absent or incorrect token",
+      "scope": "Review-discovered defect in the first compact-root implementation, before receipt marker binding."
+    }
+  ],
+  "limits": [
+    "Logs are retained development outputs; no immutable manifest of all in-flight source edits was captured for these attempts.",
+    "Later frozen controller receipts provide qualification for the final bytes."
+  ]
+}

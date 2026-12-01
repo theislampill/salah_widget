@@ -200,8 +200,15 @@ def build_plan(root, selected=None, out=None, manifest=None):
     if manifest:
         specs.extend(population_specs(manifest, out))
     if INSTRUMENT:
-        specs.insert(0, (*INSTRUMENT, ('tests/test_native_regression_runner.py',
-                      'tools/cp9/run_native_regressions.py'), 'unittest', None))
+        instrument_inputs = ('tests/test_native_regression_runner.py', 'tools/cp9/run_native_regressions.py',
+                             SCIENTIFIC_INVENTORY_INPUT, 'tools/cp9/mutation_child_evidence.py',
+                             'tools/cp9/assertion_evidence.py')
+        # The public CLI control runs this registered source guard. Bind its
+        # declared dependencies without requiring it in synthetic manifests.
+        date_inputs = next((spec[2] for spec in specs if spec[0] == 'r0009-date-mutations'), ())
+        if date_inputs:
+            instrument_inputs += (POPULATION_FILE, *date_inputs)
+        specs.insert(0, (*INSTRUMENT, instrument_inputs, 'unittest', None))
     names = [spec[0] for spec in specs]
     if len(names) != len(set(names)):
         raise ValueError('duplicate command identity in selected population')
@@ -568,6 +575,24 @@ def resolve(arg, out):
     for key, value in replacements.items():
         arg = arg.replace(key, value)
     return arg
+
+
+def resolve_temporary_arguments(argv, environment):
+    """Bind launch-only placeholders to the already allocated workspace."""
+    actual = []
+    for argument in argv:
+        if '{temporary}' in argument:
+            temporary = environment.get('TMP')
+            if not temporary or not Path(temporary).is_absolute():
+                raise ValueError('temporary command placeholder requires an allocated absolute TMP')
+            argument = argument.replace('{temporary}', temporary)
+        # Only the runner's reserved names are placeholders. Other braces may
+        # be literal arguments, including JavaScript object expressions.
+        unknown = re.findall(r'\{(?:temporary(?::[^{}]*)?|python|receipt)\}', argument)
+        if unknown:
+            raise ValueError('unbound command placeholder: ' + ', '.join(unknown))
+        actual.append(argument)
+    return actual
 
 
 def population_specs(manifest, out):
@@ -1568,29 +1593,43 @@ def execute_command(root, out, spec, timeout, stop_reason=None):
         descriptor = None
         with log.open('w', encoding='utf-8') as stream:
             try:
+                environment = command_env(out, name, options, protocol)
+                row['temporaryDirectory'] = environment.get('TMP')
+                row['temporaryRoot'] = environment.get('SALAH_REGRESSION_TEMP_ROOT')
+                actual_argv = resolve_temporary_arguments(argv, environment)
+                if protocol == 'scientific':
+                    if not isinstance(options.get('resultsDir'), str):
+                        raise ValueError('scientific protocol requires a selected resultsDir')
+                    runtime_evidence.reserve_scientific_output(Path(options['resultsDir']), environment)
                 actual_argv, environment, descriptor = runtime_evidence.prepare_runtime(
-                    list(argv), out / 'runtime' / name, command_env(out, name, options, protocol),
+                    actual_argv, out / 'runtime' / name, environment, cwd=root,
                     bound_inputs={str((root / item['path']).resolve()): item['sha256']
                                   for item in row['setup']['files'] if item['available']})
                 row['launchedCommand'] = actual_argv
-                row['temporaryDirectory'] = environment['TMP']
-                row['temporaryRoot'] = environment['SALAH_REGRESSION_TEMP_ROOT']
                 child = runtime_evidence.run_process(actual_argv, cwd=root, stdout=stream, stderr=subprocess.STDOUT,
                                                      timeout=timeout, env=environment)
+                if getattr(child, 'launchPreparation', None) is not None:
+                    row['launchPreparation'] = child.launchPreparation
                 row['exitCode'] = child.returncode
                 row['execution'] = {'state': 'exited', 'returnCode': child.returncode}
             except subprocess.TimeoutExpired as error:
+                if getattr(error, 'launchPreparation', None) is not None:
+                    row['launchPreparation'] = error.launchPreparation
                 row['exitCode'] = 124  # Compatibility sentinel, not an observed return code.
                 row['execution']['state'] = 'timed-out'
                 if hasattr(error, 'termination'):
                     row['execution']['termination'] = error.termination
                 row['reason'] = 'child exceeded ' + str(timeout) + ' second bound; completion unproved'
             except (OSError, ValueError) as error:
+                if getattr(error, 'launchPreparation', None) is not None:
+                    row['launchPreparation'] = error.launchPreparation
                 row['exitCode'] = 127
                 row['execution']['state'] = 'launch-failed'
                 row['reason'] = str(error)
                 stream.write('\nRUNNER launch-failed: ' + str(error) + '\n')
             except KeyboardInterrupt as error:
+                if getattr(error, 'launchPreparation', None) is not None:
+                    row['launchPreparation'] = error.launchPreparation
                 row['exitCode'] = 130
                 row['execution']['state'] = 'cancelled'
                 if hasattr(error, 'termination'):

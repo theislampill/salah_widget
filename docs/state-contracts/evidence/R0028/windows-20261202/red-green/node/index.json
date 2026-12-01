@@ -1,0 +1,2672 @@
+{
+  "schema": "salah-r0028-node-red-green/1",
+  "scope": "Selected historical Linux Node mechanism and diagnostic controls; not an exact-final-head or Windows qualification.",
+  "sourceBase": {
+    "pr": 187,
+    "commit": "0014622399610dfcce78b617f3e46f41b5d5f4c5",
+    "runnerSha256": "4812089649274d4fc2e231d8cbcf7c3c13b8dd8fc8cf198ff0d65f71bab37254",
+    "nodeObserverSha256": "27a703af32def7dcac6b247dab2532b9dfc7cc1f4db39a3bab7dafe500c00e9d",
+    "checkedAgainstExactGitBlobs": true
+  },
+  "archive": {
+    "file": "node-red-green.zip",
+    "sha256": "325b7610233b54eb584a493ddba221e16066c615194aebb3fcd134d46efd6122",
+    "bytes": 297456,
+    "members": 158,
+    "uncompressedBytes": 986152
+  },
+  "limitations": [
+    "No Windows execution is represented by this historical Linux archive. Subsequent Windows CI receipts are separate evidence; the original reported PR187 Windows causes remain unproved by these archived runs.",
+    "The green records exercise intermediate observer bytes identified in each retained receipt. They do not qualify the final branch or final HEAD.",
+    "The preload-substring controls demonstrate a genuine observed false PASS on Linux. Their existence does not establish that the original Windows fixture encountered the same trigger.",
+    "The debug red records concern a new debug-output regression found during review of this Windows proposal, not an inherited PR187 defect.",
+    "The sourceUnchanged field in each receipt concerns its isolated fixture tree, not the whole repository.",
+    "Original absolute paths and tokens remain in unchanged raw records; archive-member mappings preserve their byte identities. Extraction does not turn historical paths into a live adjudication channel.",
+    "Direct producer controls retain scripts, raw logs and typed streams but no separate process-result or launch-bound producer-digest receipt. Their explicit source limitations are recorded per observation.",
+    "For debug parity, the original runner digest is retained but its exact intermediate full runner source was not snapshotted in these scratch records. The copied observer bytes and command/log/runtime inputs are preserved.",
+    "No original controller-wide stdout/stderr transcript was written for these batches; the artifact preserves the actual per-fixture files, not a reconstructed transcript."
+  ],
+  "decisiveFindings": [
+    {
+      "finding": "Preload substring confused an option value with an installed observer",
+      "red": "preload-substring/control-red/1",
+      "green": "preload-substring/control-green/1",
+      "observed": "Parent exit 0 and verified real failing descendant: erroneous PASS with one stream becomes required FAIL with two streams and a typed uncaught event."
+    },
+    {
+      "finding": "Synchronous environment spread discarded enumerable inherited values",
+      "red": "inherited-environment/red",
+      "green": "inherited-environment/green",
+      "observed": "Identical fixture: typed root exit 1 and missing-vs-inherited assertion become root exit 0 with both descendant invocations complete."
+    },
+    {
+      "finding": "JSON escaping changed a literal tab in the real preload pathname",
+      "red": "preload-path/red",
+      "green": "preload-path/green",
+      "observed": "Identical fixture: child preload MODULE_NOT_FOUND/tabtspace and root exit 1 become successful descendant and root exit 0. Literal tab filenames are POSIX-only; Windows path forms are not executed here."
+    },
+    {
+      "finding": "Optional Node stderr debug output corrupted strict JSON protocols",
+      "red": [
+        "debug-protocol/red/2",
+        "debug-protocol/red/4"
+      ],
+      "green": [
+        "debug-protocol/green/2",
+        "debug-protocol/green/4"
+      ],
+      "observed": "Both protocols pass with debug off. Debug on changes PASS to INCOMPLETE before repair; sidecar repair restores PASS with unchanged fixture scripts and retained diagnostics outside command logs."
+    }
+  ],
+  "knownControllerCommands": [
+    {
+      "selection": [
+        "controls-red"
+      ],
+      "argv": [
+        "python",
+        "-B",
+        "tests/test_r0028_node_runtime.py",
+        "NodeRuntimeRunnerTests.test_preload_text_inside_user_option_cannot_hide_descendant_failure",
+        "NodeRuntimeRunnerTests.test_sanitized_shell_environment_keeps_descendant_failure_evidence",
+        "NodeRuntimeRunnerTests.test_shell_shim_keeps_descendant_failure_evidence",
+        "-v"
+      ],
+      "environment": {
+        "R0028_NODE_EVIDENCE_OUTPUT": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-red"
+      },
+      "provenance": "original tool invocation; no batch receipt file"
+    },
+    {
+      "selection": [
+        "producer-red"
+      ],
+      "argv": [
+        "python",
+        "-B",
+        "tests/test_r0028_node_runtime.py",
+        "NodeRuntimeProducerTests.test_inherited_subprocess_environment_values_are_preserved",
+        "NodeRuntimeProducerTests.test_preload_paths_survive_sanitized_shell_descendants",
+        "NodeRuntimeProducerTests.test_nested_debug_output_exposes_keys_and_paths_without_values",
+        "NodeRuntimeProducerTests.test_clean_subprocess_environments_preserve_private_and_user_options",
+        "-v"
+      ],
+      "environment": {
+        "R0028_NODE_EVIDENCE_OUTPUT": "/workspace/scratch/0cd4750fea45/node_windows_debug/producer-red"
+      },
+      "provenance": "original tool invocation; selected controls only retained here"
+    },
+    {
+      "selection": [
+        "controls-green"
+      ],
+      "argv": [
+        "python",
+        "-B",
+        "tests/test_r0028_node_runtime.py",
+        "NodeRuntimeRunnerTests.test_preload_text_inside_user_option_cannot_hide_descendant_failure",
+        "NodeRuntimeRunnerTests.test_sanitized_shell_environment_keeps_descendant_failure_evidence",
+        "NodeRuntimeRunnerTests.test_shell_shim_keeps_descendant_failure_evidence",
+        "NodeRuntimeProducerTests.test_inherited_subprocess_environment_values_are_preserved",
+        "NodeRuntimeProducerTests.test_preload_paths_survive_sanitized_shell_descendants",
+        "NodeRuntimeProducerTests.test_nested_debug_output_exposes_keys_and_paths_without_values",
+        "NodeRuntimeProducerTests.test_clean_subprocess_environments_preserve_private_and_user_options",
+        "-v"
+      ],
+      "environment": {
+        "R0028_NODE_EVIDENCE_OUTPUT": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-green"
+      },
+      "provenance": "original tool invocation; selected controls only retained here"
+    },
+    {
+      "selection": [
+        "debug-protocol-red"
+      ],
+      "argv": [
+        "python",
+        "-B",
+        "tests/test_r0028_node_runtime.py",
+        "NodeRuntimeRunnerTests.test_nested_debug_preserves_json_protocol_verdicts",
+        "NodeRuntimeProducerTests.test_nested_debug_output_exposes_keys_and_paths_without_values",
+        "-v"
+      ],
+      "environment": {
+        "R0028_NODE_EVIDENCE_OUTPUT": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-red"
+      },
+      "provenance": "original tool invocation; runner parity cases retained here"
+    },
+    {
+      "selection": [
+        "debug-protocol-green"
+      ],
+      "argv": [
+        "python",
+        "-B",
+        "tests/test_r0028_node_runtime.py",
+        "NodeRuntimeRunnerTests.test_nested_debug_preserves_json_protocol_verdicts",
+        "NodeRuntimeProducerTests.test_nested_debug_output_exposes_keys_and_paths_without_values",
+        "-v"
+      ],
+      "environment": {
+        "R0028_NODE_EVIDENCE_OUTPUT": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-green"
+      },
+      "provenance": "original tool invocation; runner parity cases retained here"
+    }
+  ],
+  "groups": [
+    {
+      "id": "preload-substring/original-red",
+      "role": "original-ad-hoc-red",
+      "originalDirectory": "/workspace/scratch/0cd4750fea45/node_windows_debug/preload-substring-red/test_sanitized_shell_environment_keeps_descendant_failure_evidence",
+      "archivePrefix": "preload-substring/original-red/",
+      "originalController": null,
+      "members": 9
+    },
+    {
+      "id": "preload-substring/control-red",
+      "role": "registered-control-red",
+      "originalDirectory": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-red/case-gfevmxor",
+      "archivePrefix": "preload-substring/control-red/",
+      "originalController": {
+        "test": "__main__.NodeRuntimeRunnerTests.test_preload_text_inside_user_option_cannot_hide_descendant_failure"
+      },
+      "members": 10
+    },
+    {
+      "id": "preload-substring/control-green",
+      "role": "registered-control-green",
+      "originalDirectory": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-green/case-kt_o41ou",
+      "archivePrefix": "preload-substring/control-green/",
+      "originalController": {
+        "test": "__main__.NodeRuntimeRunnerTests.test_preload_text_inside_user_option_cannot_hide_descendant_failure"
+      },
+      "members": 11
+    },
+    {
+      "id": "inherited-environment/red",
+      "role": "producer-red",
+      "originalDirectory": "/workspace/scratch/0cd4750fea45/node_windows_debug/producer-red/case-i2a_ajrm",
+      "archivePrefix": "inherited-environment/red/",
+      "originalController": {
+        "test": "__main__.NodeRuntimeProducerTests.test_inherited_subprocess_environment_values_are_preserved"
+      },
+      "members": 5
+    },
+    {
+      "id": "inherited-environment/green",
+      "role": "producer-green",
+      "originalDirectory": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-green/case-dglmulm2",
+      "archivePrefix": "inherited-environment/green/",
+      "originalController": {
+        "test": "__main__.NodeRuntimeProducerTests.test_inherited_subprocess_environment_values_are_preserved"
+      },
+      "members": 6
+    },
+    {
+      "id": "preload-path/red",
+      "role": "producer-red",
+      "originalDirectory": "/workspace/scratch/0cd4750fea45/node_windows_debug/producer-red/case-ey656e3o",
+      "archivePrefix": "preload-path/red/",
+      "originalController": {
+        "test": "__main__.NodeRuntimeProducerTests.test_preload_paths_survive_sanitized_shell_descendants"
+      },
+      "members": 6
+    },
+    {
+      "id": "preload-path/green",
+      "role": "producer-green",
+      "originalDirectory": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-green/case-6_7hmgye",
+      "archivePrefix": "preload-path/green/",
+      "originalController": {
+        "test": "__main__.NodeRuntimeProducerTests.test_preload_paths_survive_sanitized_shell_descendants"
+      },
+      "members": 7
+    },
+    {
+      "id": "shell-controls/sanitized-green",
+      "role": "linux-control-only",
+      "originalDirectory": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-green/case-invpv0we",
+      "archivePrefix": "shell-controls/sanitized-green/",
+      "originalController": {
+        "test": "__main__.NodeRuntimeRunnerTests.test_sanitized_shell_environment_keeps_descendant_failure_evidence"
+      },
+      "members": 11
+    },
+    {
+      "id": "shell-controls/shim-green",
+      "role": "linux-control-only",
+      "originalDirectory": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-green/case-km986g8q",
+      "archivePrefix": "shell-controls/shim-green/",
+      "originalController": {
+        "test": "__main__.NodeRuntimeRunnerTests.test_shell_shim_keeps_descendant_failure_evidence"
+      },
+      "members": 12
+    },
+    {
+      "id": "debug-protocol/red",
+      "role": "new-debug-regression-red",
+      "originalDirectory": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-red/case-ntwf75xo",
+      "archivePrefix": "debug-protocol/red/",
+      "originalController": {
+        "test": "__main__.NodeRuntimeRunnerTests.test_nested_debug_preserves_json_protocol_verdicts"
+      },
+      "members": 37
+    },
+    {
+      "id": "debug-protocol/green",
+      "role": "debug-sidecar-green",
+      "originalDirectory": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-green/case-61gx_z8j",
+      "archivePrefix": "debug-protocol/green/",
+      "originalController": {
+        "test": "__main__.NodeRuntimeRunnerTests.test_nested_debug_preserves_json_protocol_verdicts"
+      },
+      "members": 39
+    }
+  ],
+  "observations": [
+    {
+      "id": "preload-substring/original-red/1",
+      "kind": "runner-receipt",
+      "receipt": "preload-substring/original-red/1/receipt/results.json",
+      "runnerLog": "preload-substring/original-red/1/runner.log",
+      "commandLog": "preload-substring/original-red/1/receipt/probe.log",
+      "script": "preload-substring/original-red/1/child.cjs",
+      "scriptSha256": "068951ceefe2b77081563823b67e67166265b9be34f4152047eb3a4f4c3894e2",
+      "startedAt": "2026-12-01T14:52:02.775834+00:00",
+      "host": {
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.12.14",
+        "pythonExecutable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "node": "v24.22.3"
+      },
+      "command": [
+        "node",
+        "child.cjs"
+      ],
+      "launchedCommand": [
+        "node",
+        "child.cjs"
+      ],
+      "observedExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "verdict": "PASS",
+      "sourceUnchanged": true,
+      "rowStatus": "PASS",
+      "protocol": "case-lines",
+      "runnerSha256": "4812089649274d4fc2e231d8cbcf7c3c13b8dd8fc8cf198ff0d65f71bab37254",
+      "helperSnapshots": [
+        {
+          "path": "/workspace/scratch/0cd4750fea45/node_windows_debug/preload-substring-red/test_sanitized_shell_environment_keeps_descendant_failure_evidence/1/receipt/runtime/probe/code/node_runtime_evidence.cjs",
+          "sha256": "27a703af32def7dcac6b247dab2532b9dfc7cc1f4db39a3bab7dafe500c00e9d"
+        }
+      ],
+      "debugEnabled": false,
+      "streamCount": 1,
+      "rootStream": "68c171dc-c7fe-46a0-8381-f33cc5f88020",
+      "typedFailures": [],
+      "parentObservedChildEnds": [
+        {
+          "launch": "ff7a500c-2b0a-44b3-8a20-2eb08176fea4",
+          "kind": "process",
+          "mode": "spawnSync",
+          "launched": true,
+          "pid": 18,
+          "threadId": null,
+          "code": 1,
+          "signal": null,
+          "errorCode": null,
+          "error": null
+        }
+      ],
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "controllerBatchReturnCode": null,
+      "controllerBatchReturnCodeNote": "No separate batch-process receipt was retained; this is the real fixture runner result."
+    },
+    {
+      "id": "preload-substring/control-red/1",
+      "kind": "runner-receipt",
+      "receipt": "preload-substring/control-red/1/receipt/results.json",
+      "runnerLog": "preload-substring/control-red/1/runner.log",
+      "commandLog": "preload-substring/control-red/1/receipt/probe.log",
+      "script": "preload-substring/control-red/1/child.cjs",
+      "scriptSha256": "09f3f56169827855e8a695e36403c37b91f597e47773fe4ac0deb592cb3215bb",
+      "startedAt": "2026-12-01T14:53:32.583750+00:00",
+      "host": {
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.12.14",
+        "pythonExecutable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "node": "v24.22.3"
+      },
+      "command": [
+        "node",
+        "child.cjs"
+      ],
+      "launchedCommand": [
+        "node",
+        "child.cjs"
+      ],
+      "observedExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "verdict": "PASS",
+      "sourceUnchanged": true,
+      "rowStatus": "PASS",
+      "protocol": "case-lines",
+      "runnerSha256": "4812089649274d4fc2e231d8cbcf7c3c13b8dd8fc8cf198ff0d65f71bab37254",
+      "helperSnapshots": [
+        {
+          "path": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-red/case-gfevmxor/1/receipt/runtime/probe/code/node_runtime_evidence.cjs",
+          "sha256": "27a703af32def7dcac6b247dab2532b9dfc7cc1f4db39a3bab7dafe500c00e9d"
+        }
+      ],
+      "debugEnabled": false,
+      "streamCount": 1,
+      "rootStream": "9de1c7b8-46f3-433a-8ad3-8275472065fe",
+      "typedFailures": [],
+      "parentObservedChildEnds": [
+        {
+          "launch": "29488902-e839-4ff1-bd88-dbb2750eb0dc",
+          "kind": "process",
+          "mode": "spawnSync",
+          "launched": true,
+          "pid": 16,
+          "threadId": null,
+          "code": 1,
+          "signal": null,
+          "errorCode": null,
+          "error": null
+        }
+      ],
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "controllerBatchReturnCode": null,
+      "controllerBatchReturnCodeNote": "No separate batch-process receipt was retained; this is the real fixture runner result."
+    },
+    {
+      "id": "preload-substring/control-green/1",
+      "kind": "runner-receipt",
+      "receipt": "preload-substring/control-green/1/receipt/results.json",
+      "runnerLog": "preload-substring/control-green/1/runner.log",
+      "commandLog": "preload-substring/control-green/1/receipt/probe.log",
+      "script": "preload-substring/control-green/1/child.cjs",
+      "scriptSha256": "09f3f56169827855e8a695e36403c37b91f597e47773fe4ac0deb592cb3215bb",
+      "startedAt": "2026-12-01T14:55:36.846792+00:00",
+      "host": {
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.12.14",
+        "pythonExecutable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "node": "v24.22.3"
+      },
+      "command": [
+        "node",
+        "child.cjs"
+      ],
+      "launchedCommand": [
+        "node",
+        "child.cjs"
+      ],
+      "observedExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "verdict": "FAIL",
+      "sourceUnchanged": true,
+      "rowStatus": "FAIL",
+      "protocol": "case-lines",
+      "runnerSha256": "4812089649274d4fc2e231d8cbcf7c3c13b8dd8fc8cf198ff0d65f71bab37254",
+      "helperSnapshots": [
+        {
+          "path": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-green/case-kt_o41ou/1/receipt/runtime/probe/code/node_runtime_evidence.cjs",
+          "sha256": "066f6b9580f934a1c0a1037c31e279bb5569fc4c3a5d522c265c505bf6f937ec"
+        }
+      ],
+      "debugEnabled": false,
+      "streamCount": 2,
+      "rootStream": "29d50729-6c3d-4bf8-945b-88b798a742cf",
+      "typedFailures": [
+        {
+          "stream": "c0457da4-c425-4be8-9f8f-6776067fc47a",
+          "seq": 1,
+          "event": "uncaught",
+          "data": {
+            "origin": "uncaughtException",
+            "type": "object",
+            "name": "Error",
+            "message": "user-option descendant failure"
+          }
+        }
+      ],
+      "parentObservedChildEnds": [
+        {
+          "launch": "2d8b477b-2969-4941-ae50-d55182889edb",
+          "kind": "process",
+          "mode": "spawnSync",
+          "launched": true,
+          "pid": 16,
+          "threadId": null,
+          "code": 1,
+          "signal": null,
+          "errorCode": null,
+          "error": null
+        }
+      ],
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [
+          {
+            "case": "<runtime>",
+            "message": "uncaughtException: user-option descendant failure",
+            "entryMismatch": []
+          }
+        ],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "controllerBatchReturnCode": null,
+      "controllerBatchReturnCodeNote": "No separate batch-process receipt was retained; this is the real fixture runner result."
+    },
+    {
+      "id": "inherited-environment/red",
+      "kind": "direct-producer-control",
+      "script": "inherited-environment/red/1/child.cjs",
+      "scriptSha256": "3bb1388403d190a51b8d8f5389afacea983d2bee6fac871f0b686104591c84cb",
+      "commandLog": "inherited-environment/red/1/child.log",
+      "recordedNodeArgv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "/workspace/scratch/0cd4750fea45/node_windows_debug/producer-red/case-i2a_ajrm/1/child.cjs"
+      ],
+      "recordedNodeExecArgv": [],
+      "typedRootExit": 1,
+      "streamCount": 2,
+      "typedFailures": [
+        {
+          "stream": "5fae3554-3624-49b7-94c7-6b86672aae28",
+          "seq": 3,
+          "event": "uncaught",
+          "data": {
+            "origin": "uncaughtException",
+            "type": "object",
+            "name": "AssertionError",
+            "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'missing'\n- 'inherited'\n"
+          }
+        }
+      ],
+      "expectedRootExit": 0,
+      "controlOutcome": "RED",
+      "referenceObserver": "reference-sources/pr187/tools/cp9/node_runtime_evidence.cjs",
+      "copiedPathObserver": null,
+      "helperBindingLimitation": "The direct producer harness did not record a launch-bound helper digest. Reference source is supplied from the original base or source-bound neighboring early-green run; it is not retrospective proof of a digest bound by this direct launch.",
+      "nativeProcessReturnCodeReceipt": null,
+      "nativeProcessReturnCodeNote": "The original unittest result matched the typed root exit (RED asserted 1 != 0; GREEN passed), but no independent subprocess-result JSON or full controller transcript was retained."
+    },
+    {
+      "id": "inherited-environment/green",
+      "kind": "direct-producer-control",
+      "script": "inherited-environment/green/1/child.cjs",
+      "scriptSha256": "3bb1388403d190a51b8d8f5389afacea983d2bee6fac871f0b686104591c84cb",
+      "commandLog": "inherited-environment/green/1/child.log",
+      "recordedNodeArgv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-green/case-dglmulm2/1/child.cjs"
+      ],
+      "recordedNodeExecArgv": [],
+      "typedRootExit": 0,
+      "streamCount": 3,
+      "typedFailures": [],
+      "expectedRootExit": 0,
+      "controlOutcome": "GREEN",
+      "referenceObserver": "reference-sources/early-green/node_runtime_evidence.cjs",
+      "copiedPathObserver": null,
+      "helperBindingLimitation": "The direct producer harness did not record a launch-bound helper digest. Reference source is supplied from the original base or source-bound neighboring early-green run; it is not retrospective proof of a digest bound by this direct launch.",
+      "nativeProcessReturnCodeReceipt": null,
+      "nativeProcessReturnCodeNote": "The original unittest result matched the typed root exit (RED asserted 1 != 0; GREEN passed), but no independent subprocess-result JSON or full controller transcript was retained."
+    },
+    {
+      "id": "preload-path/red",
+      "kind": "direct-producer-control",
+      "script": "preload-path/red/1/child.cjs",
+      "scriptSha256": "67522962dd8d516d7d5c8abab8ce405703459a00e3ccae03dd3710313a9456c7",
+      "commandLog": "preload-path/red/1/child.log",
+      "recordedNodeArgv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "/workspace/scratch/0cd4750fea45/node_windows_debug/producer-red/case-ey656e3o/1/child.cjs"
+      ],
+      "recordedNodeExecArgv": [
+        "--require",
+        "/workspace/scratch/0cd4750fea45/node_windows_debug/producer-red/case-ey656e3o/preload ü \\ \" tab\tspace/node_runtime_evidence.cjs"
+      ],
+      "typedRootExit": 1,
+      "streamCount": 1,
+      "typedFailures": [
+        {
+          "stream": "c61816b7-7646-4176-9e4c-d40f23f70ced",
+          "seq": 3,
+          "event": "uncaught",
+          "data": {
+            "origin": "uncaughtException",
+            "type": "object",
+            "name": "AssertionError",
+            "message": "node:internal/modules/cjs/loader:1568\n  throw err;\n  ^\n\nError: Cannot find module '/workspace/scratch/0cd4750fea45/node_windows_debug/producer-red/case-ey656e3o/preload ü \\ \" tabtspace/node_runtime_evidence.cjs'\nRequire stack:\n- internal/preload\n    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)\n    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)\n    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)\n    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)\n    at Module._load (node:internal/modules/cjs/loader:1341:5)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n    at Module.require (node:internal/modules/cjs/loader:1674:12)\n    at node:internal/modules/cjs/loader:2221:12\n    at loadPreloadModules (node:internal/process/pre_execution:737:5)\n    at initializeModuleLoaders (node:internal/process/pre_execution:244:5) {\n  code: 'MODULE_NOT_FOUND',\n  requireStack: [ 'internal/preload' ]\n}\n\nNode.js v24.22.3\n\n\n1 !== 0\n"
+          }
+        }
+      ],
+      "expectedRootExit": 0,
+      "controlOutcome": "RED",
+      "referenceObserver": "reference-sources/pr187/tools/cp9/node_runtime_evidence.cjs",
+      "copiedPathObserver": "preload-path/red/preload ü \\ \" tab\tspace/node_runtime_evidence.cjs",
+      "helperBindingLimitation": "The direct producer harness did not record a launch-bound helper digest. Reference source is supplied from the original base or source-bound neighboring early-green run; it is not retrospective proof of a digest bound by this direct launch.",
+      "nativeProcessReturnCodeReceipt": null,
+      "nativeProcessReturnCodeNote": "The original unittest result matched the typed root exit (RED asserted 1 != 0; GREEN passed), but no independent subprocess-result JSON or full controller transcript was retained."
+    },
+    {
+      "id": "preload-path/green",
+      "kind": "direct-producer-control",
+      "script": "preload-path/green/1/child.cjs",
+      "scriptSha256": "67522962dd8d516d7d5c8abab8ce405703459a00e3ccae03dd3710313a9456c7",
+      "commandLog": "preload-path/green/1/child.log",
+      "recordedNodeArgv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-green/case-6_7hmgye/1/child.cjs"
+      ],
+      "recordedNodeExecArgv": [
+        "--require",
+        "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-green/case-6_7hmgye/preload ü \\ \" tab\tspace/node_runtime_evidence.cjs"
+      ],
+      "typedRootExit": 0,
+      "streamCount": 2,
+      "typedFailures": [],
+      "expectedRootExit": 0,
+      "controlOutcome": "GREEN",
+      "referenceObserver": "reference-sources/early-green/node_runtime_evidence.cjs",
+      "copiedPathObserver": "preload-path/green/preload ü \\ \" tab\tspace/node_runtime_evidence.cjs",
+      "helperBindingLimitation": "The direct producer harness did not record a launch-bound helper digest. Reference source is supplied from the original base or source-bound neighboring early-green run; it is not retrospective proof of a digest bound by this direct launch.",
+      "nativeProcessReturnCodeReceipt": null,
+      "nativeProcessReturnCodeNote": "The original unittest result matched the typed root exit (RED asserted 1 != 0; GREEN passed), but no independent subprocess-result JSON or full controller transcript was retained."
+    },
+    {
+      "id": "shell-controls/sanitized-green/1",
+      "kind": "runner-receipt",
+      "receipt": "shell-controls/sanitized-green/1/receipt/results.json",
+      "runnerLog": "shell-controls/sanitized-green/1/runner.log",
+      "commandLog": "shell-controls/sanitized-green/1/receipt/probe.log",
+      "script": "shell-controls/sanitized-green/1/child.cjs",
+      "scriptSha256": "135a3376fdab493dc17acb4e076bae5f91bc5bcb6fc65cc169741bce10110b07",
+      "startedAt": "2026-12-01T14:55:37.093366+00:00",
+      "host": {
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.12.14",
+        "pythonExecutable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "node": "v24.22.3"
+      },
+      "command": [
+        "node",
+        "child.cjs"
+      ],
+      "launchedCommand": [
+        "node",
+        "child.cjs"
+      ],
+      "observedExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "verdict": "FAIL",
+      "sourceUnchanged": true,
+      "rowStatus": "FAIL",
+      "protocol": "case-lines",
+      "runnerSha256": "4812089649274d4fc2e231d8cbcf7c3c13b8dd8fc8cf198ff0d65f71bab37254",
+      "helperSnapshots": [
+        {
+          "path": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-green/case-invpv0we/1/receipt/runtime/probe/code/node_runtime_evidence.cjs",
+          "sha256": "066f6b9580f934a1c0a1037c31e279bb5569fc4c3a5d522c265c505bf6f937ec"
+        }
+      ],
+      "debugEnabled": false,
+      "streamCount": 2,
+      "rootStream": "3dc64085-032d-4554-823a-1121a6807f5b",
+      "typedFailures": [
+        {
+          "stream": "828ed593-3bff-4f23-8676-8b8228e9c8df",
+          "seq": 1,
+          "event": "uncaught",
+          "data": {
+            "origin": "uncaughtException",
+            "type": "object",
+            "name": "Error",
+            "message": "shell descendant failure"
+          }
+        }
+      ],
+      "parentObservedChildEnds": [
+        {
+          "launch": "fad2bf9c-650a-4050-9c84-6a3bcefb12cc",
+          "kind": "process",
+          "mode": "spawnSync",
+          "launched": true,
+          "pid": 35,
+          "threadId": null,
+          "code": 1,
+          "signal": null,
+          "errorCode": null,
+          "error": null
+        }
+      ],
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [
+          {
+            "case": "<runtime>",
+            "message": "uncaughtException: shell descendant failure",
+            "entryMismatch": []
+          }
+        ],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "controllerBatchReturnCode": null,
+      "controllerBatchReturnCodeNote": "No separate batch-process receipt was retained; this is the real fixture runner result."
+    },
+    {
+      "id": "shell-controls/shim-green/1",
+      "kind": "runner-receipt",
+      "receipt": "shell-controls/shim-green/1/receipt/results.json",
+      "runnerLog": "shell-controls/shim-green/1/runner.log",
+      "commandLog": "shell-controls/shim-green/1/receipt/probe.log",
+      "script": "shell-controls/shim-green/1/child.cjs",
+      "scriptSha256": "eb272bb6019ef21597aebd4cdc4cb7ee6f956e330e57e020262fa00f2a9aa5c7",
+      "startedAt": "2026-12-01T14:55:37.349583+00:00",
+      "host": {
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.12.14",
+        "pythonExecutable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "node": "v24.22.3"
+      },
+      "command": [
+        "node",
+        "child.cjs"
+      ],
+      "launchedCommand": [
+        "node",
+        "child.cjs"
+      ],
+      "observedExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "verdict": "FAIL",
+      "sourceUnchanged": true,
+      "rowStatus": "FAIL",
+      "protocol": "case-lines",
+      "runnerSha256": "4812089649274d4fc2e231d8cbcf7c3c13b8dd8fc8cf198ff0d65f71bab37254",
+      "helperSnapshots": [
+        {
+          "path": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-green/case-km986g8q/1/receipt/runtime/probe/code/node_runtime_evidence.cjs",
+          "sha256": "066f6b9580f934a1c0a1037c31e279bb5569fc4c3a5d522c265c505bf6f937ec"
+        }
+      ],
+      "debugEnabled": false,
+      "streamCount": 2,
+      "rootStream": "5be90e33-624d-4b79-8d44-df402186ee9b",
+      "typedFailures": [
+        {
+          "stream": "84a9356e-d286-4668-8c81-a4ae54b44822",
+          "seq": 1,
+          "event": "uncaught",
+          "data": {
+            "origin": "uncaughtException",
+            "type": "object",
+            "name": "Error",
+            "message": "shim descendant failure"
+          }
+        }
+      ],
+      "parentObservedChildEnds": [
+        {
+          "launch": "2054af8e-cfeb-4b9c-ba4d-76a34a6f657d",
+          "kind": "process",
+          "mode": "spawnSync",
+          "launched": true,
+          "pid": 54,
+          "threadId": null,
+          "code": 1,
+          "signal": null,
+          "errorCode": null,
+          "error": null
+        }
+      ],
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [
+          {
+            "case": "<runtime>",
+            "message": "uncaughtException: shim descendant failure",
+            "entryMismatch": []
+          }
+        ],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "controllerBatchReturnCode": null,
+      "controllerBatchReturnCodeNote": "No separate batch-process receipt was retained; this is the real fixture runner result."
+    },
+    {
+      "id": "debug-protocol/red/1",
+      "kind": "runner-receipt",
+      "receipt": "debug-protocol/red/1/receipt/results.json",
+      "runnerLog": "debug-protocol/red/1/runner.log",
+      "commandLog": "debug-protocol/red/1/receipt/probe.log",
+      "script": "debug-protocol/red/1/child.cjs",
+      "scriptSha256": "a86b3d9fc0fa675bc1a52b6d5edcf4f11edfd1d80dfe9d4d8c1ea432745cdf6d",
+      "startedAt": "2026-12-01T15:04:49.425476+00:00",
+      "host": {
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.12.14",
+        "pythonExecutable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "node": "v24.22.3"
+      },
+      "command": [
+        "node",
+        "child.cjs"
+      ],
+      "launchedCommand": [
+        "node",
+        "child.cjs"
+      ],
+      "observedExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "verdict": "PASS",
+      "sourceUnchanged": true,
+      "rowStatus": "PASS",
+      "protocol": "json-cases",
+      "runnerSha256": "4937b0946f755d56fa3c4c2fc6658549341306fa028c8bcb5b1bc7a52262afa2",
+      "helperSnapshots": [
+        {
+          "path": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-red/case-ntwf75xo/1/receipt/runtime/probe/code/node_runtime_evidence.cjs",
+          "sha256": "4d4d7e381507d00fe5c0714114fb2fccf149f3a4ce41c971dc6bb40618167d21"
+        }
+      ],
+      "debugEnabled": false,
+      "streamCount": 2,
+      "rootStream": "b44c9307-ca3d-4418-9319-0a8e29c1de99",
+      "typedFailures": [],
+      "parentObservedChildEnds": [
+        {
+          "launch": "2d170e40-9f24-40ba-813a-47bb7792fa80",
+          "kind": "process",
+          "mode": "spawnSync",
+          "launched": true,
+          "pid": 16,
+          "threadId": null,
+          "code": 0,
+          "signal": null,
+          "errorCode": null,
+          "error": null
+        }
+      ],
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "controllerBatchReturnCode": null,
+      "controllerBatchReturnCodeNote": "No separate batch-process receipt was retained; this is the real fixture runner result."
+    },
+    {
+      "id": "debug-protocol/red/2",
+      "kind": "runner-receipt",
+      "receipt": "debug-protocol/red/2/receipt/results.json",
+      "runnerLog": "debug-protocol/red/2/runner.log",
+      "commandLog": "debug-protocol/red/2/receipt/probe.log",
+      "script": "debug-protocol/red/2/child.cjs",
+      "scriptSha256": "a86b3d9fc0fa675bc1a52b6d5edcf4f11edfd1d80dfe9d4d8c1ea432745cdf6d",
+      "startedAt": "2026-12-01T15:04:49.721768+00:00",
+      "host": {
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.12.14",
+        "pythonExecutable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "node": "v24.22.3"
+      },
+      "command": [
+        "node",
+        "child.cjs"
+      ],
+      "launchedCommand": [
+        "node",
+        "child.cjs"
+      ],
+      "observedExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "verdict": "INCOMPLETE",
+      "sourceUnchanged": true,
+      "rowStatus": "INCOMPLETE",
+      "protocol": "json-cases",
+      "runnerSha256": "4937b0946f755d56fa3c4c2fc6658549341306fa028c8bcb5b1bc7a52262afa2",
+      "helperSnapshots": [
+        {
+          "path": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-red/case-ntwf75xo/2/receipt/runtime/probe/code/node_runtime_evidence.cjs",
+          "sha256": "4d4d7e381507d00fe5c0714114fb2fccf149f3a4ce41c971dc6bb40618167d21"
+        }
+      ],
+      "debugEnabled": true,
+      "streamCount": 2,
+      "rootStream": "06b63927-9010-49a5-9525-4c2e36d9578b",
+      "typedFailures": [],
+      "parentObservedChildEnds": [
+        {
+          "launch": "e46e5c81-9ac2-4bb1-84d3-abda31a5f57a",
+          "kind": "process",
+          "mode": "spawnSync",
+          "launched": true,
+          "pid": 34,
+          "threadId": null,
+          "code": 0,
+          "signal": null,
+          "errorCode": null,
+          "error": null
+        }
+      ],
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "controllerBatchReturnCode": null,
+      "controllerBatchReturnCodeNote": "No separate batch-process receipt was retained; this is the real fixture runner result."
+    },
+    {
+      "id": "debug-protocol/red/3",
+      "kind": "runner-receipt",
+      "receipt": "debug-protocol/red/3/receipt/results.json",
+      "runnerLog": "debug-protocol/red/3/runner.log",
+      "commandLog": "debug-protocol/red/3/receipt/probe.log",
+      "script": "debug-protocol/red/3/child.cjs",
+      "scriptSha256": "c62c79805a6317d0c616b5d87b4c10bad65a0c2299650e9e4268df21f4c9623c",
+      "startedAt": "2026-12-01T15:04:49.909416+00:00",
+      "host": {
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.12.14",
+        "pythonExecutable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "node": "v24.22.3"
+      },
+      "command": [
+        "node",
+        "child.cjs"
+      ],
+      "launchedCommand": [
+        "node",
+        "child.cjs"
+      ],
+      "observedExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "verdict": "PASS",
+      "sourceUnchanged": true,
+      "rowStatus": "PASS",
+      "protocol": "json-lines",
+      "runnerSha256": "4937b0946f755d56fa3c4c2fc6658549341306fa028c8bcb5b1bc7a52262afa2",
+      "helperSnapshots": [
+        {
+          "path": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-red/case-ntwf75xo/3/receipt/runtime/probe/code/node_runtime_evidence.cjs",
+          "sha256": "4d4d7e381507d00fe5c0714114fb2fccf149f3a4ce41c971dc6bb40618167d21"
+        }
+      ],
+      "debugEnabled": false,
+      "streamCount": 2,
+      "rootStream": "8a54936b-7afb-462a-b29f-1a078a327cb0",
+      "typedFailures": [],
+      "parentObservedChildEnds": [
+        {
+          "launch": "5b7bab4e-f263-4d2b-b7ab-78940677db7b",
+          "kind": "process",
+          "mode": "spawnSync",
+          "launched": true,
+          "pid": 52,
+          "threadId": null,
+          "code": 0,
+          "signal": null,
+          "errorCode": null,
+          "error": null
+        }
+      ],
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "controllerBatchReturnCode": null,
+      "controllerBatchReturnCodeNote": "No separate batch-process receipt was retained; this is the real fixture runner result."
+    },
+    {
+      "id": "debug-protocol/red/4",
+      "kind": "runner-receipt",
+      "receipt": "debug-protocol/red/4/receipt/results.json",
+      "runnerLog": "debug-protocol/red/4/runner.log",
+      "commandLog": "debug-protocol/red/4/receipt/probe.log",
+      "script": "debug-protocol/red/4/child.cjs",
+      "scriptSha256": "c62c79805a6317d0c616b5d87b4c10bad65a0c2299650e9e4268df21f4c9623c",
+      "startedAt": "2026-12-01T15:04:50.144810+00:00",
+      "host": {
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.12.14",
+        "pythonExecutable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "node": "v24.22.3"
+      },
+      "command": [
+        "node",
+        "child.cjs"
+      ],
+      "launchedCommand": [
+        "node",
+        "child.cjs"
+      ],
+      "observedExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "verdict": "INCOMPLETE",
+      "sourceUnchanged": true,
+      "rowStatus": "INCOMPLETE",
+      "protocol": "json-lines",
+      "runnerSha256": "4937b0946f755d56fa3c4c2fc6658549341306fa028c8bcb5b1bc7a52262afa2",
+      "helperSnapshots": [
+        {
+          "path": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-red/case-ntwf75xo/4/receipt/runtime/probe/code/node_runtime_evidence.cjs",
+          "sha256": "4d4d7e381507d00fe5c0714114fb2fccf149f3a4ce41c971dc6bb40618167d21"
+        }
+      ],
+      "debugEnabled": true,
+      "streamCount": 2,
+      "rootStream": "04574bf6-68ec-4f82-a2ab-670a7023a4c8",
+      "typedFailures": [],
+      "parentObservedChildEnds": [
+        {
+          "launch": "f3c0a10d-73fa-4a7f-a4a5-e3fa879ad772",
+          "kind": "process",
+          "mode": "spawnSync",
+          "launched": true,
+          "pid": 70,
+          "threadId": null,
+          "code": 0,
+          "signal": null,
+          "errorCode": null,
+          "error": null
+        }
+      ],
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "controllerBatchReturnCode": null,
+      "controllerBatchReturnCodeNote": "No separate batch-process receipt was retained; this is the real fixture runner result."
+    },
+    {
+      "id": "debug-protocol/green/1",
+      "kind": "runner-receipt",
+      "receipt": "debug-protocol/green/1/receipt/results.json",
+      "runnerLog": "debug-protocol/green/1/runner.log",
+      "commandLog": "debug-protocol/green/1/receipt/probe.log",
+      "script": "debug-protocol/green/1/child.cjs",
+      "scriptSha256": "a86b3d9fc0fa675bc1a52b6d5edcf4f11edfd1d80dfe9d4d8c1ea432745cdf6d",
+      "startedAt": "2026-12-01T15:05:28.559801+00:00",
+      "host": {
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.12.14",
+        "pythonExecutable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "node": "v24.22.3"
+      },
+      "command": [
+        "node",
+        "child.cjs"
+      ],
+      "launchedCommand": [
+        "node",
+        "child.cjs"
+      ],
+      "observedExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "verdict": "PASS",
+      "sourceUnchanged": true,
+      "rowStatus": "PASS",
+      "protocol": "json-cases",
+      "runnerSha256": "4937b0946f755d56fa3c4c2fc6658549341306fa028c8bcb5b1bc7a52262afa2",
+      "helperSnapshots": [
+        {
+          "path": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-green/case-61gx_z8j/1/receipt/runtime/probe/code/node_runtime_evidence.cjs",
+          "sha256": "2cf82a80c4a919190d9b2716dca331f26e33c21bf7d89065d5580bb8930c5800"
+        }
+      ],
+      "debugEnabled": false,
+      "streamCount": 2,
+      "rootStream": "ad7220fd-89c8-49f3-997f-d512cbfc8004",
+      "typedFailures": [],
+      "parentObservedChildEnds": [
+        {
+          "launch": "c30b2845-5677-4c6f-a41a-c8786857c121",
+          "kind": "process",
+          "mode": "spawnSync",
+          "launched": true,
+          "pid": 16,
+          "threadId": null,
+          "code": 0,
+          "signal": null,
+          "errorCode": null,
+          "error": null
+        }
+      ],
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "controllerBatchReturnCode": null,
+      "controllerBatchReturnCodeNote": "No separate batch-process receipt was retained; this is the real fixture runner result."
+    },
+    {
+      "id": "debug-protocol/green/2",
+      "kind": "runner-receipt",
+      "receipt": "debug-protocol/green/2/receipt/results.json",
+      "runnerLog": "debug-protocol/green/2/runner.log",
+      "commandLog": "debug-protocol/green/2/receipt/probe.log",
+      "script": "debug-protocol/green/2/child.cjs",
+      "scriptSha256": "a86b3d9fc0fa675bc1a52b6d5edcf4f11edfd1d80dfe9d4d8c1ea432745cdf6d",
+      "startedAt": "2026-12-01T15:05:28.797971+00:00",
+      "host": {
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.12.14",
+        "pythonExecutable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "node": "v24.22.3"
+      },
+      "command": [
+        "node",
+        "child.cjs"
+      ],
+      "launchedCommand": [
+        "node",
+        "child.cjs"
+      ],
+      "observedExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "verdict": "PASS",
+      "sourceUnchanged": true,
+      "rowStatus": "PASS",
+      "protocol": "json-cases",
+      "runnerSha256": "4937b0946f755d56fa3c4c2fc6658549341306fa028c8bcb5b1bc7a52262afa2",
+      "helperSnapshots": [
+        {
+          "path": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-green/case-61gx_z8j/2/receipt/runtime/probe/code/node_runtime_evidence.cjs",
+          "sha256": "2cf82a80c4a919190d9b2716dca331f26e33c21bf7d89065d5580bb8930c5800"
+        }
+      ],
+      "debugEnabled": true,
+      "streamCount": 2,
+      "rootStream": "a4c5688d-b98b-4958-909c-f3a15b7070fc",
+      "typedFailures": [],
+      "parentObservedChildEnds": [
+        {
+          "launch": "519d7985-0a32-4b4d-ae8a-5f2c01c3f4f4",
+          "kind": "process",
+          "mode": "spawnSync",
+          "launched": true,
+          "pid": 34,
+          "threadId": null,
+          "code": 0,
+          "signal": null,
+          "errorCode": null,
+          "error": null
+        }
+      ],
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "controllerBatchReturnCode": null,
+      "controllerBatchReturnCodeNote": "No separate batch-process receipt was retained; this is the real fixture runner result."
+    },
+    {
+      "id": "debug-protocol/green/3",
+      "kind": "runner-receipt",
+      "receipt": "debug-protocol/green/3/receipt/results.json",
+      "runnerLog": "debug-protocol/green/3/runner.log",
+      "commandLog": "debug-protocol/green/3/receipt/probe.log",
+      "script": "debug-protocol/green/3/child.cjs",
+      "scriptSha256": "c62c79805a6317d0c616b5d87b4c10bad65a0c2299650e9e4268df21f4c9623c",
+      "startedAt": "2026-12-01T15:05:29.039747+00:00",
+      "host": {
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.12.14",
+        "pythonExecutable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "node": "v24.22.3"
+      },
+      "command": [
+        "node",
+        "child.cjs"
+      ],
+      "launchedCommand": [
+        "node",
+        "child.cjs"
+      ],
+      "observedExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "verdict": "PASS",
+      "sourceUnchanged": true,
+      "rowStatus": "PASS",
+      "protocol": "json-lines",
+      "runnerSha256": "4937b0946f755d56fa3c4c2fc6658549341306fa028c8bcb5b1bc7a52262afa2",
+      "helperSnapshots": [
+        {
+          "path": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-green/case-61gx_z8j/3/receipt/runtime/probe/code/node_runtime_evidence.cjs",
+          "sha256": "2cf82a80c4a919190d9b2716dca331f26e33c21bf7d89065d5580bb8930c5800"
+        }
+      ],
+      "debugEnabled": false,
+      "streamCount": 2,
+      "rootStream": "8eba30f2-e681-4d4b-8ecd-69dc30efe050",
+      "typedFailures": [],
+      "parentObservedChildEnds": [
+        {
+          "launch": "8be8efec-7d5a-4537-93c6-af40df43073a",
+          "kind": "process",
+          "mode": "spawnSync",
+          "launched": true,
+          "pid": 52,
+          "threadId": null,
+          "code": 0,
+          "signal": null,
+          "errorCode": null,
+          "error": null
+        }
+      ],
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "controllerBatchReturnCode": null,
+      "controllerBatchReturnCodeNote": "No separate batch-process receipt was retained; this is the real fixture runner result."
+    },
+    {
+      "id": "debug-protocol/green/4",
+      "kind": "runner-receipt",
+      "receipt": "debug-protocol/green/4/receipt/results.json",
+      "runnerLog": "debug-protocol/green/4/runner.log",
+      "commandLog": "debug-protocol/green/4/receipt/probe.log",
+      "script": "debug-protocol/green/4/child.cjs",
+      "scriptSha256": "c62c79805a6317d0c616b5d87b4c10bad65a0c2299650e9e4268df21f4c9623c",
+      "startedAt": "2026-12-01T15:05:29.276443+00:00",
+      "host": {
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.12.14",
+        "pythonExecutable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "node": "v24.22.3"
+      },
+      "command": [
+        "node",
+        "child.cjs"
+      ],
+      "launchedCommand": [
+        "node",
+        "child.cjs"
+      ],
+      "observedExecution": {
+        "state": "exited",
+        "returnCode": 0
+      },
+      "verdict": "PASS",
+      "sourceUnchanged": true,
+      "rowStatus": "PASS",
+      "protocol": "json-lines",
+      "runnerSha256": "4937b0946f755d56fa3c4c2fc6658549341306fa028c8bcb5b1bc7a52262afa2",
+      "helperSnapshots": [
+        {
+          "path": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-green/case-61gx_z8j/4/receipt/runtime/probe/code/node_runtime_evidence.cjs",
+          "sha256": "2cf82a80c4a919190d9b2716dca331f26e33c21bf7d89065d5580bb8930c5800"
+        }
+      ],
+      "debugEnabled": true,
+      "streamCount": 2,
+      "rootStream": "300b6d10-2787-4e46-8ada-07955a2e3ad0",
+      "typedFailures": [],
+      "parentObservedChildEnds": [
+        {
+          "launch": "84279d21-3bbc-4bdf-a21c-f880527bcd88",
+          "kind": "process",
+          "mode": "spawnSync",
+          "launched": true,
+          "pid": 70,
+          "threadId": null,
+          "code": 0,
+          "signal": null,
+          "errorCode": null,
+          "error": null
+        }
+      ],
+      "ledger": {
+        "expectedFail": [],
+        "declaredNotExecuted": [],
+        "declaredIncomplete": [],
+        "unexpectedFail": [],
+        "unexpectedNotExecuted": [],
+        "unexpectedPass": [],
+        "notExecuted": [],
+        "notAdjudicated": []
+      },
+      "controllerBatchReturnCode": null,
+      "controllerBatchReturnCodeNote": "No separate batch-process receipt was retained; this is the real fixture runner result."
+    }
+  ],
+  "pairedScriptChecks": [
+    {
+      "red": "preload-substring/control-red/1",
+      "green": "preload-substring/control-green/1",
+      "identicalFixtureScript": true,
+      "scriptSha256": "09f3f56169827855e8a695e36403c37b91f597e47773fe4ac0deb592cb3215bb"
+    },
+    {
+      "red": "inherited-environment/red",
+      "green": "inherited-environment/green",
+      "identicalFixtureScript": true,
+      "scriptSha256": "3bb1388403d190a51b8d8f5389afacea983d2bee6fac871f0b686104591c84cb"
+    },
+    {
+      "red": "preload-path/red",
+      "green": "preload-path/green",
+      "identicalFixtureScript": true,
+      "scriptSha256": "67522962dd8d516d7d5c8abab8ce405703459a00e3ccae03dd3710313a9456c7"
+    },
+    {
+      "red": "debug-protocol/red/1",
+      "green": "debug-protocol/green/1",
+      "identicalFixtureScript": true,
+      "scriptSha256": "a86b3d9fc0fa675bc1a52b6d5edcf4f11edfd1d80dfe9d4d8c1ea432745cdf6d"
+    },
+    {
+      "red": "debug-protocol/red/2",
+      "green": "debug-protocol/green/2",
+      "identicalFixtureScript": true,
+      "scriptSha256": "a86b3d9fc0fa675bc1a52b6d5edcf4f11edfd1d80dfe9d4d8c1ea432745cdf6d"
+    },
+    {
+      "red": "debug-protocol/red/3",
+      "green": "debug-protocol/green/3",
+      "identicalFixtureScript": true,
+      "scriptSha256": "c62c79805a6317d0c616b5d87b4c10bad65a0c2299650e9e4268df21f4c9623c"
+    },
+    {
+      "red": "debug-protocol/red/4",
+      "green": "debug-protocol/green/4",
+      "identicalFixtureScript": true,
+      "scriptSha256": "c62c79805a6317d0c616b5d87b4c10bad65a0c2299650e9e4268df21f4c9623c"
+    }
+  ],
+  "referenceSources": [
+    {
+      "member": "reference-sources/pr187/tools/cp9/run_native_regressions.py",
+      "gitCommit": "0014622399610dfcce78b617f3e46f41b5d5f4c5",
+      "gitPath": "tools/cp9/run_native_regressions.py",
+      "bytes": 108682,
+      "sha256": "4812089649274d4fc2e231d8cbcf7c3c13b8dd8fc8cf198ff0d65f71bab37254",
+      "provenance": "exact-git-blob-retrieved-during-packaging"
+    },
+    {
+      "member": "reference-sources/pr187/tools/cp9/runtime_evidence.py",
+      "gitCommit": "0014622399610dfcce78b617f3e46f41b5d5f4c5",
+      "gitPath": "tools/cp9/runtime_evidence.py",
+      "bytes": 44148,
+      "sha256": "3f59734262d0fb067a4152bf0a200587494a6cc80f8406cb9c5e7eafeba89302",
+      "provenance": "exact-git-blob-retrieved-during-packaging"
+    },
+    {
+      "member": "reference-sources/pr187/tools/cp9/node_runtime_evidence.cjs",
+      "gitCommit": "0014622399610dfcce78b617f3e46f41b5d5f4c5",
+      "gitPath": "tools/cp9/node_runtime_evidence.cjs",
+      "bytes": 30184,
+      "sha256": "27a703af32def7dcac6b247dab2532b9dfc7cc1f4db39a3bab7dafe500c00e9d",
+      "provenance": "exact-git-blob-retrieved-during-packaging"
+    },
+    {
+      "member": "reference-sources/pr187/tests/test_r0028_node_runtime.py",
+      "gitCommit": "0014622399610dfcce78b617f3e46f41b5d5f4c5",
+      "gitPath": "tests/test_r0028_node_runtime.py",
+      "bytes": 39119,
+      "sha256": "dedb3d97eb7f90cd929b6121e915cdde28df3e10fe2e15937c601245ac973716",
+      "provenance": "exact-git-blob-retrieved-during-packaging"
+    },
+    {
+      "member": "reference-sources/early-green/node_runtime_evidence.cjs",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-green/case-kt_o41ou/1/receipt/runtime/probe/code/node_runtime_evidence.cjs",
+      "bytes": 32356,
+      "sha256": "066f6b9580f934a1c0a1037c31e279bb5569fc4c3a5d522c265c505bf6f937ec",
+      "provenance": "unchanged-early-green-copied-observer"
+    }
+  ],
+  "validation": {
+    "zipCrc": true,
+    "allMemberHashes": true,
+    "allSelectedRuntimeSourceDigests": true,
+    "allSelectedCommandLogDigests": true,
+    "allSelectedFixtureScriptDigests": true,
+    "allPairedFixtureScriptsIdentical": true,
+    "runtimeBindingChecks": [
+      {
+        "receipt": "preload-substring/original-red/1/receipt/results.json",
+        "logDigestMatches": true,
+        "allRuntimeSourceDigestsMatch": true,
+        "runtimeSources": [
+          "preload-substring/original-red/1/receipt/runtime/probe/code/node_runtime_evidence.cjs",
+          "preload-substring/original-red/1/receipt/runtime/probe/events/68c171dc-c7fe-46a0-8381-f33cc5f88020.jsonl"
+        ]
+      },
+      {
+        "receipt": "preload-substring/control-red/1/receipt/results.json",
+        "logDigestMatches": true,
+        "allRuntimeSourceDigestsMatch": true,
+        "runtimeSources": [
+          "preload-substring/control-red/1/receipt/runtime/probe/code/node_runtime_evidence.cjs",
+          "preload-substring/control-red/1/receipt/runtime/probe/events/9de1c7b8-46f3-433a-8ad3-8275472065fe.jsonl"
+        ]
+      },
+      {
+        "receipt": "preload-substring/control-green/1/receipt/results.json",
+        "logDigestMatches": true,
+        "allRuntimeSourceDigestsMatch": true,
+        "runtimeSources": [
+          "preload-substring/control-green/1/receipt/runtime/probe/code/node_runtime_evidence.cjs",
+          "preload-substring/control-green/1/receipt/runtime/probe/events/29d50729-6c3d-4bf8-945b-88b798a742cf.jsonl",
+          "preload-substring/control-green/1/receipt/runtime/probe/events/c0457da4-c425-4be8-9f8f-6776067fc47a.jsonl"
+        ]
+      },
+      {
+        "receipt": "shell-controls/sanitized-green/1/receipt/results.json",
+        "logDigestMatches": true,
+        "allRuntimeSourceDigestsMatch": true,
+        "runtimeSources": [
+          "shell-controls/sanitized-green/1/receipt/runtime/probe/code/node_runtime_evidence.cjs",
+          "shell-controls/sanitized-green/1/receipt/runtime/probe/events/3dc64085-032d-4554-823a-1121a6807f5b.jsonl",
+          "shell-controls/sanitized-green/1/receipt/runtime/probe/events/828ed593-3bff-4f23-8676-8b8228e9c8df.jsonl"
+        ]
+      },
+      {
+        "receipt": "shell-controls/shim-green/1/receipt/results.json",
+        "logDigestMatches": true,
+        "allRuntimeSourceDigestsMatch": true,
+        "runtimeSources": [
+          "shell-controls/shim-green/1/receipt/runtime/probe/code/node_runtime_evidence.cjs",
+          "shell-controls/shim-green/1/receipt/runtime/probe/events/5be90e33-624d-4b79-8d44-df402186ee9b.jsonl",
+          "shell-controls/shim-green/1/receipt/runtime/probe/events/84a9356e-d286-4668-8c81-a4ae54b44822.jsonl"
+        ]
+      },
+      {
+        "receipt": "debug-protocol/red/1/receipt/results.json",
+        "logDigestMatches": true,
+        "allRuntimeSourceDigestsMatch": true,
+        "runtimeSources": [
+          "debug-protocol/red/1/receipt/runtime/probe/code/node_runtime_evidence.cjs",
+          "debug-protocol/red/1/receipt/runtime/probe/events/07537e6d-799d-4e50-bd20-74690062f74b.jsonl",
+          "debug-protocol/red/1/receipt/runtime/probe/events/b44c9307-ca3d-4418-9319-0a8e29c1de99.jsonl"
+        ]
+      },
+      {
+        "receipt": "debug-protocol/red/2/receipt/results.json",
+        "logDigestMatches": true,
+        "allRuntimeSourceDigestsMatch": true,
+        "runtimeSources": [
+          "debug-protocol/red/2/receipt/runtime/probe/code/node_runtime_evidence.cjs",
+          "debug-protocol/red/2/receipt/runtime/probe/events/06b63927-9010-49a5-9525-4c2e36d9578b.jsonl",
+          "debug-protocol/red/2/receipt/runtime/probe/events/c6d3895c-2e7a-477b-9556-7a872374e499.jsonl"
+        ]
+      },
+      {
+        "receipt": "debug-protocol/red/3/receipt/results.json",
+        "logDigestMatches": true,
+        "allRuntimeSourceDigestsMatch": true,
+        "runtimeSources": [
+          "debug-protocol/red/3/receipt/runtime/probe/code/node_runtime_evidence.cjs",
+          "debug-protocol/red/3/receipt/runtime/probe/events/5fbe4f17-69b4-40a0-90a4-abe8e04b5e75.jsonl",
+          "debug-protocol/red/3/receipt/runtime/probe/events/8a54936b-7afb-462a-b29f-1a078a327cb0.jsonl"
+        ]
+      },
+      {
+        "receipt": "debug-protocol/red/4/receipt/results.json",
+        "logDigestMatches": true,
+        "allRuntimeSourceDigestsMatch": true,
+        "runtimeSources": [
+          "debug-protocol/red/4/receipt/runtime/probe/code/node_runtime_evidence.cjs",
+          "debug-protocol/red/4/receipt/runtime/probe/events/04574bf6-68ec-4f82-a2ab-670a7023a4c8.jsonl",
+          "debug-protocol/red/4/receipt/runtime/probe/events/4305dafa-05e5-411f-af13-a262ec2c0a16.jsonl"
+        ]
+      },
+      {
+        "receipt": "debug-protocol/green/1/receipt/results.json",
+        "logDigestMatches": true,
+        "allRuntimeSourceDigestsMatch": true,
+        "runtimeSources": [
+          "debug-protocol/green/1/receipt/runtime/probe/code/node_runtime_evidence.cjs",
+          "debug-protocol/green/1/receipt/runtime/probe/events/5b1c7e3d-f19a-4fee-aa63-5c7ea29eaa78.jsonl",
+          "debug-protocol/green/1/receipt/runtime/probe/events/ad7220fd-89c8-49f3-997f-d512cbfc8004.jsonl"
+        ]
+      },
+      {
+        "receipt": "debug-protocol/green/2/receipt/results.json",
+        "logDigestMatches": true,
+        "allRuntimeSourceDigestsMatch": true,
+        "runtimeSources": [
+          "debug-protocol/green/2/receipt/runtime/probe/code/node_runtime_evidence.cjs",
+          "debug-protocol/green/2/receipt/runtime/probe/events/a4c5688d-b98b-4958-909c-f3a15b7070fc.jsonl",
+          "debug-protocol/green/2/receipt/runtime/probe/events/a5281936-f257-48e4-9910-216d93d2dbf2.jsonl"
+        ]
+      },
+      {
+        "receipt": "debug-protocol/green/3/receipt/results.json",
+        "logDigestMatches": true,
+        "allRuntimeSourceDigestsMatch": true,
+        "runtimeSources": [
+          "debug-protocol/green/3/receipt/runtime/probe/code/node_runtime_evidence.cjs",
+          "debug-protocol/green/3/receipt/runtime/probe/events/8eba30f2-e681-4d4b-8ecd-69dc30efe050.jsonl",
+          "debug-protocol/green/3/receipt/runtime/probe/events/abf5bd1f-564d-48b5-9fcf-7f770e6a85ae.jsonl"
+        ]
+      },
+      {
+        "receipt": "debug-protocol/green/4/receipt/results.json",
+        "logDigestMatches": true,
+        "allRuntimeSourceDigestsMatch": true,
+        "runtimeSources": [
+          "debug-protocol/green/4/receipt/runtime/probe/code/node_runtime_evidence.cjs",
+          "debug-protocol/green/4/receipt/runtime/probe/events/300b6d10-2787-4e46-8ada-07955a2e3ad0.jsonl",
+          "debug-protocol/green/4/receipt/runtime/probe/events/71eac301-e40f-47ea-82fc-36133b5a3737.jsonl"
+        ]
+      }
+    ]
+  },
+  "members": [
+    {
+      "member": "debug-protocol/green/1/child.cjs",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-green/case-61gx_z8j/1/child.cjs",
+      "bytes": 394,
+      "sha256": "a86b3d9fc0fa675bc1a52b6d5edcf4f11edfd1d80dfe9d4d8c1ea432745cdf6d",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/green/1/receipt/probe.log",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-green/case-61gx_z8j/1/receipt/probe.log",
+      "bytes": 60,
+      "sha256": "88308eeeee5dbd425d51dfd180fd4e54e05bd194a654baa8f48d7bfa868078b1",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/green/1/receipt/results.json",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-green/case-61gx_z8j/1/receipt/results.json",
+      "bytes": 13025,
+      "sha256": "e488775bad3fde814be056cc355e7d0a1026cfe366f8fec9e70446cb735e96ef",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/green/1/receipt/runtime/probe/code/node_runtime_evidence.cjs",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-green/case-61gx_z8j/1/receipt/runtime/probe/code/node_runtime_evidence.cjs",
+      "bytes": 32898,
+      "sha256": "2cf82a80c4a919190d9b2716dca331f26e33c21bf7d89065d5580bb8930c5800",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/green/1/receipt/runtime/probe/events/5b1c7e3d-f19a-4fee-aa63-5c7ea29eaa78.jsonl",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-green/case-61gx_z8j/1/receipt/runtime/probe/events/5b1c7e3d-f19a-4fee-aa63-5c7ea29eaa78.jsonl",
+      "bytes": 673,
+      "sha256": "343bd567fa9454b884505b624c8d810941ccb401f196457c4b8a95be9b2aae2c",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/green/1/receipt/runtime/probe/events/ad7220fd-89c8-49f3-997f-d512cbfc8004.jsonl",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-green/case-61gx_z8j/1/receipt/runtime/probe/events/ad7220fd-89c8-49f3-997f-d512cbfc8004.jsonl",
+      "bytes": 1567,
+      "sha256": "31f9b67206c5fa324a4a374bc7b8e0b51bbc6880d38fb7aab9266daf88a8da43",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/green/1/runner.log",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-green/case-61gx_z8j/1/runner.log",
+      "bytes": 69,
+      "sha256": "c7f7babd1132a03cd559ff0ee847212cc02dc7e6820f50ad464a130d3ca43d71",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/green/1/tests/expected-failures.json",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-green/case-61gx_z8j/1/tests/expected-failures.json",
+      "bytes": 54,
+      "sha256": "0ffc4f1c56f059682dfada47b9cda8787cc0c250ba3415634af85bf0e934664a",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/green/1/tests/regression-population.json",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-green/case-61gx_z8j/1/tests/regression-population.json",
+      "bytes": 227,
+      "sha256": "4fcded492811874afbd2351d94ad68963707971761d45ea62d48e7f71e41f4ea",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/green/2/child.cjs",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-green/case-61gx_z8j/2/child.cjs",
+      "bytes": 394,
+      "sha256": "a86b3d9fc0fa675bc1a52b6d5edcf4f11edfd1d80dfe9d4d8c1ea432745cdf6d",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/green/2/receipt/probe.log",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-green/case-61gx_z8j/2/receipt/probe.log",
+      "bytes": 60,
+      "sha256": "88308eeeee5dbd425d51dfd180fd4e54e05bd194a654baa8f48d7bfa868078b1",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/green/2/receipt/results.json",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-green/case-61gx_z8j/2/receipt/results.json",
+      "bytes": 13186,
+      "sha256": "622bd7ff92b8fd7ea7a23a56e10acdcf2ca986c718e0e2bdedbf8df58270cbee",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/green/2/receipt/runtime/probe/code/node_runtime_evidence.cjs",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-green/case-61gx_z8j/2/receipt/runtime/probe/code/node_runtime_evidence.cjs",
+      "bytes": 32898,
+      "sha256": "2cf82a80c4a919190d9b2716dca331f26e33c21bf7d89065d5580bb8930c5800",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/green/2/receipt/runtime/probe/diagnostics/a4c5688d-b98b-4958-909c-f3a15b7070fc.jsonl",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-green/case-61gx_z8j/2/receipt/runtime/probe/diagnostics/a4c5688d-b98b-4958-909c-f3a15b7070fc.jsonl",
+      "bytes": 897,
+      "sha256": "71b85ceca4287ce949afd3aabc32a8cf3d29ccfebcad129e11201f7c80f2afa2",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/green/2/receipt/runtime/probe/events/a4c5688d-b98b-4958-909c-f3a15b7070fc.jsonl",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-green/case-61gx_z8j/2/receipt/runtime/probe/events/a4c5688d-b98b-4958-909c-f3a15b7070fc.jsonl",
+      "bytes": 1571,
+      "sha256": "b306661e31fdcfb3e155de6b805ca62ebd2405b62acc617534d6d20d520dc766",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/green/2/receipt/runtime/probe/events/a5281936-f257-48e4-9910-216d93d2dbf2.jsonl",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-green/case-61gx_z8j/2/receipt/runtime/probe/events/a5281936-f257-48e4-9910-216d93d2dbf2.jsonl",
+      "bytes": 675,
+      "sha256": "ba09f97cdfe48c87d2e5accdbcd82966c7cc1860b55b27e7f7b9ef9cc1fc911a",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/green/2/runner.log",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-green/case-61gx_z8j/2/runner.log",
+      "bytes": 6713,
+      "sha256": "62687261122431c2219b9779f46abd2a4c897e91af43916b888615e013bd88d5",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/green/2/tests/expected-failures.json",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-green/case-61gx_z8j/2/tests/expected-failures.json",
+      "bytes": 54,
+      "sha256": "0ffc4f1c56f059682dfada47b9cda8787cc0c250ba3415634af85bf0e934664a",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/green/2/tests/regression-population.json",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-green/case-61gx_z8j/2/tests/regression-population.json",
+      "bytes": 227,
+      "sha256": "4fcded492811874afbd2351d94ad68963707971761d45ea62d48e7f71e41f4ea",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/green/3/child.cjs",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-green/case-61gx_z8j/3/child.cjs",
+      "bytes": 438,
+      "sha256": "c62c79805a6317d0c616b5d87b4c10bad65a0c2299650e9e4268df21f4c9623c",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/green/3/receipt/probe.log",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-green/case-61gx_z8j/3/receipt/probe.log",
+      "bytes": 79,
+      "sha256": "219cc6a65768b14c24816c016dadb748c751da9472d5f9590a98602ae1c6c9d6",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/green/3/receipt/results.json",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-green/case-61gx_z8j/3/receipt/results.json",
+      "bytes": 13075,
+      "sha256": "87e649a29f50a23f1ffd33f12cf22a536828428aea55847c356ddffcdf9fd88e",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/green/3/receipt/runtime/probe/code/node_runtime_evidence.cjs",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-green/case-61gx_z8j/3/receipt/runtime/probe/code/node_runtime_evidence.cjs",
+      "bytes": 32898,
+      "sha256": "2cf82a80c4a919190d9b2716dca331f26e33c21bf7d89065d5580bb8930c5800",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/green/3/receipt/runtime/probe/events/8eba30f2-e681-4d4b-8ecd-69dc30efe050.jsonl",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-green/case-61gx_z8j/3/receipt/runtime/probe/events/8eba30f2-e681-4d4b-8ecd-69dc30efe050.jsonl",
+      "bytes": 1571,
+      "sha256": "38c0e523efec5136e79bf939095617b578677f64e122d3161cc93535911e3a2b",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/green/3/receipt/runtime/probe/events/abf5bd1f-564d-48b5-9fcf-7f770e6a85ae.jsonl",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-green/case-61gx_z8j/3/receipt/runtime/probe/events/abf5bd1f-564d-48b5-9fcf-7f770e6a85ae.jsonl",
+      "bytes": 675,
+      "sha256": "92896fff777a070d6a0a9bb4c01cd1f0450b13f351f236abe21f58104ae3bccf",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/green/3/runner.log",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-green/case-61gx_z8j/3/runner.log",
+      "bytes": 69,
+      "sha256": "c7f7babd1132a03cd559ff0ee847212cc02dc7e6820f50ad464a130d3ca43d71",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/green/3/tests/expected-failures.json",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-green/case-61gx_z8j/3/tests/expected-failures.json",
+      "bytes": 54,
+      "sha256": "0ffc4f1c56f059682dfada47b9cda8787cc0c250ba3415634af85bf0e934664a",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/green/3/tests/regression-population.json",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-green/case-61gx_z8j/3/tests/regression-population.json",
+      "bytes": 227,
+      "sha256": "5f1371e457160bfccbdc29d18343d7b63a2044e9dcd91848b5bd90000b0dd6f1",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/green/4/child.cjs",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-green/case-61gx_z8j/4/child.cjs",
+      "bytes": 438,
+      "sha256": "c62c79805a6317d0c616b5d87b4c10bad65a0c2299650e9e4268df21f4c9623c",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/green/4/receipt/probe.log",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-green/case-61gx_z8j/4/receipt/probe.log",
+      "bytes": 79,
+      "sha256": "219cc6a65768b14c24816c016dadb748c751da9472d5f9590a98602ae1c6c9d6",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/green/4/receipt/results.json",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-green/case-61gx_z8j/4/receipt/results.json",
+      "bytes": 13230,
+      "sha256": "629d86820e7cd1c962aeade1d3441abef6dec8667515f5929954b49082bf07c4",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/green/4/receipt/runtime/probe/code/node_runtime_evidence.cjs",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-green/case-61gx_z8j/4/receipt/runtime/probe/code/node_runtime_evidence.cjs",
+      "bytes": 32898,
+      "sha256": "2cf82a80c4a919190d9b2716dca331f26e33c21bf7d89065d5580bb8930c5800",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/green/4/receipt/runtime/probe/diagnostics/300b6d10-2787-4e46-8ada-07955a2e3ad0.jsonl",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-green/case-61gx_z8j/4/receipt/runtime/probe/diagnostics/300b6d10-2787-4e46-8ada-07955a2e3ad0.jsonl",
+      "bytes": 897,
+      "sha256": "eecbb4a5114f7d6ad11d895a89b084c8bc7ef86a80849dc62cbdbf57b7bac081",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/green/4/receipt/runtime/probe/events/300b6d10-2787-4e46-8ada-07955a2e3ad0.jsonl",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-green/case-61gx_z8j/4/receipt/runtime/probe/events/300b6d10-2787-4e46-8ada-07955a2e3ad0.jsonl",
+      "bytes": 1571,
+      "sha256": "61c5faa437d6a0e91a1394c87a1717343d882d02e007f4fb77c28847e83499ec",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/green/4/receipt/runtime/probe/events/71eac301-e40f-47ea-82fc-36133b5a3737.jsonl",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-green/case-61gx_z8j/4/receipt/runtime/probe/events/71eac301-e40f-47ea-82fc-36133b5a3737.jsonl",
+      "bytes": 675,
+      "sha256": "61fa846d09a5c84f3ec69b3018d6f5fabaa3cd8b6a4f288c035585b2d5fcee4f",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/green/4/runner.log",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-green/case-61gx_z8j/4/runner.log",
+      "bytes": 6713,
+      "sha256": "ea8de862d7eceac88f42afd54004bcdc6f03f43dbc128b9cfc8f6bcfe646b294",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/green/4/tests/expected-failures.json",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-green/case-61gx_z8j/4/tests/expected-failures.json",
+      "bytes": 54,
+      "sha256": "0ffc4f1c56f059682dfada47b9cda8787cc0c250ba3415634af85bf0e934664a",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/green/4/tests/regression-population.json",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-green/case-61gx_z8j/4/tests/regression-population.json",
+      "bytes": 227,
+      "sha256": "5f1371e457160bfccbdc29d18343d7b63a2044e9dcd91848b5bd90000b0dd6f1",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/green/control.json",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-green/case-61gx_z8j/control.json",
+      "bytes": 95,
+      "sha256": "3e179f2b79e84b849d139061eec9583bbc150e1cd7be8a2819124629b536a916",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/red/1/child.cjs",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-red/case-ntwf75xo/1/child.cjs",
+      "bytes": 394,
+      "sha256": "a86b3d9fc0fa675bc1a52b6d5edcf4f11edfd1d80dfe9d4d8c1ea432745cdf6d",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/red/1/receipt/probe.log",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-red/case-ntwf75xo/1/receipt/probe.log",
+      "bytes": 60,
+      "sha256": "88308eeeee5dbd425d51dfd180fd4e54e05bd194a654baa8f48d7bfa868078b1",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/red/1/receipt/results.json",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-red/case-ntwf75xo/1/receipt/results.json",
+      "bytes": 12999,
+      "sha256": "d13968ac4b971e5e55f22f24c4da60d3650ab8c3ef54ae61ebb33becb75c9f9f",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/red/1/receipt/runtime/probe/code/node_runtime_evidence.cjs",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-red/case-ntwf75xo/1/receipt/runtime/probe/code/node_runtime_evidence.cjs",
+      "bytes": 32404,
+      "sha256": "4d4d7e381507d00fe5c0714114fb2fccf149f3a4ce41c971dc6bb40618167d21",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/red/1/receipt/runtime/probe/events/07537e6d-799d-4e50-bd20-74690062f74b.jsonl",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-red/case-ntwf75xo/1/receipt/runtime/probe/events/07537e6d-799d-4e50-bd20-74690062f74b.jsonl",
+      "bytes": 673,
+      "sha256": "bb28f3924b6ef630f8caaa7f96b96d483727bd41a50e2756fffb7653aba06141",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/red/1/receipt/runtime/probe/events/b44c9307-ca3d-4418-9319-0a8e29c1de99.jsonl",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-red/case-ntwf75xo/1/receipt/runtime/probe/events/b44c9307-ca3d-4418-9319-0a8e29c1de99.jsonl",
+      "bytes": 1565,
+      "sha256": "861a7033a410f05b7ea581eaa1ab5a213b94637071396fb642f0d319b26688ce",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/red/1/runner.log",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-red/case-ntwf75xo/1/runner.log",
+      "bytes": 69,
+      "sha256": "c7f7babd1132a03cd559ff0ee847212cc02dc7e6820f50ad464a130d3ca43d71",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/red/1/tests/expected-failures.json",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-red/case-ntwf75xo/1/tests/expected-failures.json",
+      "bytes": 54,
+      "sha256": "0ffc4f1c56f059682dfada47b9cda8787cc0c250ba3415634af85bf0e934664a",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/red/1/tests/regression-population.json",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-red/case-ntwf75xo/1/tests/regression-population.json",
+      "bytes": 227,
+      "sha256": "4fcded492811874afbd2351d94ad68963707971761d45ea62d48e7f71e41f4ea",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/red/2/child.cjs",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-red/case-ntwf75xo/2/child.cjs",
+      "bytes": 394,
+      "sha256": "a86b3d9fc0fa675bc1a52b6d5edcf4f11edfd1d80dfe9d4d8c1ea432745cdf6d",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/red/2/receipt/probe.log",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-red/case-ntwf75xo/2/receipt/probe.log",
+      "bytes": 872,
+      "sha256": "7ea0b790512cb62a6845c52ebd26842d18a8f0f60d228702a28f342ec772f793",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/red/2/receipt/results.json",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-red/case-ntwf75xo/2/receipt/results.json",
+      "bytes": 12996,
+      "sha256": "b79ed914f057e2f5bf2f45880b9055e741924953b2744c4e62d955300bdf6f0a",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/red/2/receipt/runtime/probe/code/node_runtime_evidence.cjs",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-red/case-ntwf75xo/2/receipt/runtime/probe/code/node_runtime_evidence.cjs",
+      "bytes": 32404,
+      "sha256": "4d4d7e381507d00fe5c0714114fb2fccf149f3a4ce41c971dc6bb40618167d21",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/red/2/receipt/runtime/probe/events/06b63927-9010-49a5-9525-4c2e36d9578b.jsonl",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-red/case-ntwf75xo/2/receipt/runtime/probe/events/06b63927-9010-49a5-9525-4c2e36d9578b.jsonl",
+      "bytes": 1569,
+      "sha256": "a810ca394726ddef3ea7391f22c13481481f3cbcd5fa0e2e6b6abb0cea2578a7",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/red/2/receipt/runtime/probe/events/c6d3895c-2e7a-477b-9556-7a872374e499.jsonl",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-red/case-ntwf75xo/2/receipt/runtime/probe/events/c6d3895c-2e7a-477b-9556-7a872374e499.jsonl",
+      "bytes": 675,
+      "sha256": "ca4b7be6bd7f3a36a7b483803bd323806c97d66bc7f748e18b7c0e751895d00f",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/red/2/runner.log",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-red/case-ntwf75xo/2/runner.log",
+      "bytes": 75,
+      "sha256": "77bada847787dcb5fb8ba3a6f5609406db2f228a5e9d7aacc536fc2d1c349e6e",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/red/2/tests/expected-failures.json",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-red/case-ntwf75xo/2/tests/expected-failures.json",
+      "bytes": 54,
+      "sha256": "0ffc4f1c56f059682dfada47b9cda8787cc0c250ba3415634af85bf0e934664a",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/red/2/tests/regression-population.json",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-red/case-ntwf75xo/2/tests/regression-population.json",
+      "bytes": 227,
+      "sha256": "4fcded492811874afbd2351d94ad68963707971761d45ea62d48e7f71e41f4ea",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/red/3/child.cjs",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-red/case-ntwf75xo/3/child.cjs",
+      "bytes": 438,
+      "sha256": "c62c79805a6317d0c616b5d87b4c10bad65a0c2299650e9e4268df21f4c9623c",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/red/3/receipt/probe.log",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-red/case-ntwf75xo/3/receipt/probe.log",
+      "bytes": 79,
+      "sha256": "219cc6a65768b14c24816c016dadb748c751da9472d5f9590a98602ae1c6c9d6",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/red/3/receipt/results.json",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-red/case-ntwf75xo/3/receipt/results.json",
+      "bytes": 13049,
+      "sha256": "02d44adf72c172785f2d27b3e45edd24a784d8e13e5f247f087142170bea6399",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/red/3/receipt/runtime/probe/code/node_runtime_evidence.cjs",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-red/case-ntwf75xo/3/receipt/runtime/probe/code/node_runtime_evidence.cjs",
+      "bytes": 32404,
+      "sha256": "4d4d7e381507d00fe5c0714114fb2fccf149f3a4ce41c971dc6bb40618167d21",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/red/3/receipt/runtime/probe/events/5fbe4f17-69b4-40a0-90a4-abe8e04b5e75.jsonl",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-red/case-ntwf75xo/3/receipt/runtime/probe/events/5fbe4f17-69b4-40a0-90a4-abe8e04b5e75.jsonl",
+      "bytes": 675,
+      "sha256": "68445f82a40259d05b8bb36506c2d2fab857573433c0e5d8c052cfaaf0bf6987",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/red/3/receipt/runtime/probe/events/8a54936b-7afb-462a-b29f-1a078a327cb0.jsonl",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-red/case-ntwf75xo/3/receipt/runtime/probe/events/8a54936b-7afb-462a-b29f-1a078a327cb0.jsonl",
+      "bytes": 1569,
+      "sha256": "d044bcf260b16d844303afde20ac9b5d34b4076e4cb5e5e858b68008678fed2d",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/red/3/runner.log",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-red/case-ntwf75xo/3/runner.log",
+      "bytes": 69,
+      "sha256": "c7f7babd1132a03cd559ff0ee847212cc02dc7e6820f50ad464a130d3ca43d71",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/red/3/tests/expected-failures.json",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-red/case-ntwf75xo/3/tests/expected-failures.json",
+      "bytes": 54,
+      "sha256": "0ffc4f1c56f059682dfada47b9cda8787cc0c250ba3415634af85bf0e934664a",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/red/3/tests/regression-population.json",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-red/case-ntwf75xo/3/tests/regression-population.json",
+      "bytes": 227,
+      "sha256": "5f1371e457160bfccbdc29d18343d7b63a2044e9dcd91848b5bd90000b0dd6f1",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/red/4/child.cjs",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-red/case-ntwf75xo/4/child.cjs",
+      "bytes": 438,
+      "sha256": "c62c79805a6317d0c616b5d87b4c10bad65a0c2299650e9e4268df21f4c9623c",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/red/4/receipt/probe.log",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-red/case-ntwf75xo/4/receipt/probe.log",
+      "bytes": 891,
+      "sha256": "c9abb8905016264d7bf3557f92efb755a0ab9f3bcc8df838a20715b8cfde319c",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/red/4/receipt/results.json",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-red/case-ntwf75xo/4/receipt/results.json",
+      "bytes": 13478,
+      "sha256": "d51949d3243ef67805e76622ef55d5d479905c926ec294dc7938825909e230fb",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/red/4/receipt/runtime/probe/code/node_runtime_evidence.cjs",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-red/case-ntwf75xo/4/receipt/runtime/probe/code/node_runtime_evidence.cjs",
+      "bytes": 32404,
+      "sha256": "4d4d7e381507d00fe5c0714114fb2fccf149f3a4ce41c971dc6bb40618167d21",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/red/4/receipt/runtime/probe/events/04574bf6-68ec-4f82-a2ab-670a7023a4c8.jsonl",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-red/case-ntwf75xo/4/receipt/runtime/probe/events/04574bf6-68ec-4f82-a2ab-670a7023a4c8.jsonl",
+      "bytes": 1569,
+      "sha256": "60639c7f936f404b721d6c6cbd12a93f7990cf8e3ee6dff795cc39681bdc7e19",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/red/4/receipt/runtime/probe/events/4305dafa-05e5-411f-af13-a262ec2c0a16.jsonl",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-red/case-ntwf75xo/4/receipt/runtime/probe/events/4305dafa-05e5-411f-af13-a262ec2c0a16.jsonl",
+      "bytes": 675,
+      "sha256": "95a42a22671b2240ad104a1674f7b5ba7fca16265084c5315a6283a978e96524",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/red/4/runner.log",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-red/case-ntwf75xo/4/runner.log",
+      "bytes": 75,
+      "sha256": "62f848ba9c5caf00224817b305c195b468aa6bad285143df3b3479fed25e834b",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/red/4/tests/expected-failures.json",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-red/case-ntwf75xo/4/tests/expected-failures.json",
+      "bytes": 54,
+      "sha256": "0ffc4f1c56f059682dfada47b9cda8787cc0c250ba3415634af85bf0e934664a",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/red/4/tests/regression-population.json",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-red/case-ntwf75xo/4/tests/regression-population.json",
+      "bytes": 227,
+      "sha256": "5f1371e457160bfccbdc29d18343d7b63a2044e9dcd91848b5bd90000b0dd6f1",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "debug-protocol/red/control.json",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/debug-protocol-red/case-ntwf75xo/control.json",
+      "bytes": 95,
+      "sha256": "3e179f2b79e84b849d139061eec9583bbc150e1cd7be8a2819124629b536a916",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "inherited-environment/green/1/child.cjs",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-green/case-dglmulm2/1/child.cjs",
+      "bytes": 679,
+      "sha256": "3bb1388403d190a51b8d8f5389afacea983d2bee6fac871f0b686104591c84cb",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "inherited-environment/green/1/child.log",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-green/case-dglmulm2/1/child.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "inherited-environment/green/1/events/6f1573b1-870c-4b18-8b16-7fc695bf9b11.jsonl",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-green/case-dglmulm2/1/events/6f1573b1-870c-4b18-8b16-7fc695bf9b11.jsonl",
+      "bytes": 2636,
+      "sha256": "602429d3129847a5b678bc22b982f84964752322ded44cffada80a7daa320697",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "inherited-environment/green/1/events/84844c50-d170-42d3-8656-bf5e20e0dc0f.jsonl",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-green/case-dglmulm2/1/events/84844c50-d170-42d3-8656-bf5e20e0dc0f.jsonl",
+      "bytes": 761,
+      "sha256": "8e0e496dcc8b3bd4b96a17f3d6a935cda41d8b76ba0968c4e110c997ba40310c",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "inherited-environment/green/1/events/b9ac926b-8eff-492a-a638-993b70bf8a8a.jsonl",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-green/case-dglmulm2/1/events/b9ac926b-8eff-492a-a638-993b70bf8a8a.jsonl",
+      "bytes": 761,
+      "sha256": "212eeecf91c5583f300126bff418b618372ca0f2e4b94b6929368963f21068d9",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "inherited-environment/green/control.json",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-green/case-dglmulm2/control.json",
+      "bytes": 105,
+      "sha256": "ba6e9407c6a33757c789c2a9d6ce064c64978d7e7b0d5296d245028036d38898",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "inherited-environment/red/1/child.cjs",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/producer-red/case-i2a_ajrm/1/child.cjs",
+      "bytes": 679,
+      "sha256": "3bb1388403d190a51b8d8f5389afacea983d2bee6fac871f0b686104591c84cb",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "inherited-environment/red/1/child.log",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/producer-red/case-i2a_ajrm/1/child.log",
+      "bytes": 910,
+      "sha256": "9d335a4fb3552e27db542c3eed07147150845a3c81552e9c7920298b515e4712",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "inherited-environment/red/1/events/5fae3554-3624-49b7-94c7-6b86672aae28.jsonl",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/producer-red/case-i2a_ajrm/1/events/5fae3554-3624-49b7-94c7-6b86672aae28.jsonl",
+      "bytes": 2031,
+      "sha256": "d6d360b6de3e30249483385ac8e510699ed40cf2e5af98b61746a5f59a2205dd",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "inherited-environment/red/1/events/f0445b0e-8a10-4c95-8eb8-5019a4b3c6ff.jsonl",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/producer-red/case-i2a_ajrm/1/events/f0445b0e-8a10-4c95-8eb8-5019a4b3c6ff.jsonl",
+      "bytes": 759,
+      "sha256": "5c54a80260e16b77068039b9fd02b599d1c21c26e4706b1129d1775f5ceb7478",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "inherited-environment/red/control.json",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/producer-red/case-i2a_ajrm/control.json",
+      "bytes": 105,
+      "sha256": "ba6e9407c6a33757c789c2a9d6ce064c64978d7e7b0d5296d245028036d38898",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "preload-path/green/1/child.cjs",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-green/case-6_7hmgye/1/child.cjs",
+      "bytes": 1042,
+      "sha256": "67522962dd8d516d7d5c8abab8ce405703459a00e3ccae03dd3710313a9456c7",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "preload-path/green/1/child.log",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-green/case-6_7hmgye/1/child.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "preload-path/green/1/events/6ce6d953-b94d-4e21-9e83-86a6ba3a8cd2.jsonl",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-green/case-6_7hmgye/1/events/6ce6d953-b94d-4e21-9e83-86a6ba3a8cd2.jsonl",
+      "bytes": 749,
+      "sha256": "ed7ce367f00dd8a30b15ed0940dcc4b965f91f9fac8b2f393f7697e1c069efe5",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "preload-path/green/1/events/dd642fa2-a042-44e7-bbb9-ca1d500fe6ef.jsonl",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-green/case-6_7hmgye/1/events/dd642fa2-a042-44e7-bbb9-ca1d500fe6ef.jsonl",
+      "bytes": 1795,
+      "sha256": "fb5b241cd9aaa89355a2ad3052daa795495fbca5c653851056beff216e760b16",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "preload-path/green/1/path child.cjs",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-green/case-6_7hmgye/1/path child.cjs",
+      "bytes": 71,
+      "sha256": "68692449fe4c5bc0b60eb7399ef3187e2cb0bd6e13b4e388e56e58deade4b53d",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "preload-path/green/control.json",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-green/case-6_7hmgye/control.json",
+      "bytes": 101,
+      "sha256": "54200ec4e7e7daf491745135613fdfa61b9b993b92dac1af2052214ebf8b8ca3",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "preload-path/green/preload ü \\ \" tab\tspace/node_runtime_evidence.cjs",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-green/case-6_7hmgye/preload ü \\ \" tab\tspace/node_runtime_evidence.cjs",
+      "bytes": 32356,
+      "sha256": "066f6b9580f934a1c0a1037c31e279bb5569fc4c3a5d522c265c505bf6f937ec",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "preload-path/red/1/child.cjs",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/producer-red/case-ey656e3o/1/child.cjs",
+      "bytes": 1042,
+      "sha256": "67522962dd8d516d7d5c8abab8ce405703459a00e3ccae03dd3710313a9456c7",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "preload-path/red/1/child.log",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/producer-red/case-ey656e3o/1/child.log",
+      "bytes": 1837,
+      "sha256": "f437f05510a29d26727d9a75b7e338cb4cc38880d653486d5d7c739d813a7450",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "preload-path/red/1/events/c61816b7-7646-4176-9e4c-d40f23f70ced.jsonl",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/producer-red/case-ey656e3o/1/events/c61816b7-7646-4176-9e4c-d40f23f70ced.jsonl",
+      "bytes": 3142,
+      "sha256": "6cc68c95e08aa06908ea1ffb2f044cdc78252e9020c868aa2dc4a616f81e0a73",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "preload-path/red/1/path child.cjs",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/producer-red/case-ey656e3o/1/path child.cjs",
+      "bytes": 71,
+      "sha256": "68692449fe4c5bc0b60eb7399ef3187e2cb0bd6e13b4e388e56e58deade4b53d",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "preload-path/red/control.json",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/producer-red/case-ey656e3o/control.json",
+      "bytes": 101,
+      "sha256": "54200ec4e7e7daf491745135613fdfa61b9b993b92dac1af2052214ebf8b8ca3",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "preload-path/red/preload ü \\ \" tab\tspace/node_runtime_evidence.cjs",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/producer-red/case-ey656e3o/preload ü \\ \" tab\tspace/node_runtime_evidence.cjs",
+      "bytes": 30184,
+      "sha256": "27a703af32def7dcac6b247dab2532b9dfc7cc1f4db39a3bab7dafe500c00e9d",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "preload-substring/control-green/1/child.cjs",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-green/case-kt_o41ou/1/child.cjs",
+      "bytes": 1317,
+      "sha256": "09f3f56169827855e8a695e36403c37b91f597e47773fe4ac0deb592cb3215bb",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "preload-substring/control-green/1/receipt/probe.log",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-green/case-kt_o41ou/1/receipt/probe.log",
+      "bytes": 11,
+      "sha256": "e202e8333a09dd52f4c490dda7e14c8c6b97b0008fa5f6ebb5aae36cf053de99",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "preload-substring/control-green/1/receipt/results.json",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-green/case-kt_o41ou/1/receipt/results.json",
+      "bytes": 13987,
+      "sha256": "791b9272c0c95ee5df56ae4981916fe8e8cf8a78aadeff52ab63f6af9eb161d0",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "preload-substring/control-green/1/receipt/runtime/probe/code/node_runtime_evidence.cjs",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-green/case-kt_o41ou/1/receipt/runtime/probe/code/node_runtime_evidence.cjs",
+      "bytes": 32356,
+      "sha256": "066f6b9580f934a1c0a1037c31e279bb5569fc4c3a5d522c265c505bf6f937ec",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "preload-substring/control-green/1/receipt/runtime/probe/events/29d50729-6c3d-4bf8-945b-88b798a742cf.jsonl",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-green/case-kt_o41ou/1/receipt/runtime/probe/events/29d50729-6c3d-4bf8-945b-88b798a742cf.jsonl",
+      "bytes": 1663,
+      "sha256": "f97b36f71d27ccb8c863980de867b68f2a5c0cc1d286f0f623dcc38a9a8ce3f8",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "preload-substring/control-green/1/receipt/runtime/probe/events/c0457da4-c425-4be8-9f8f-6776067fc47a.jsonl",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-green/case-kt_o41ou/1/receipt/runtime/probe/events/c0457da4-c425-4be8-9f8f-6776067fc47a.jsonl",
+      "bytes": 1087,
+      "sha256": "bcef9fdc3e6b39c3991887dcc89704e4ce810b3367248ec0d2cad8923f4569ce",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "preload-substring/control-green/1/receipt/tmp/probe/shell child.cjs",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-green/case-kt_o41ou/1/receipt/tmp/probe/shell child.cjs",
+      "bytes": 79,
+      "sha256": "088fffa303a72325ec64540d15203735517efb0aae28a672f11d982ef739dd90",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "preload-substring/control-green/1/runner.log",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-green/case-kt_o41ou/1/runner.log",
+      "bytes": 69,
+      "sha256": "da74779fc84e712a9cf11064bb9a43abd153a446bfb4774f61292ec972d9e9c3",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "preload-substring/control-green/1/tests/expected-failures.json",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-green/case-kt_o41ou/1/tests/expected-failures.json",
+      "bytes": 54,
+      "sha256": "0ffc4f1c56f059682dfada47b9cda8787cc0c250ba3415634af85bf0e934664a",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "preload-substring/control-green/1/tests/regression-population.json",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-green/case-kt_o41ou/1/tests/regression-population.json",
+      "bytes": 247,
+      "sha256": "61f025456b2108fd407475e277b1404e92328747836e0727e7975d93a610e989",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "preload-substring/control-green/control.json",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-green/case-kt_o41ou/control.json",
+      "bytes": 112,
+      "sha256": "78027ad3ba7ce3e2d94faf54f5f1ed95940ab79ade1623a9de3d4668e289d219",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "preload-substring/control-red/1/child.cjs",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-red/case-gfevmxor/1/child.cjs",
+      "bytes": 1317,
+      "sha256": "09f3f56169827855e8a695e36403c37b91f597e47773fe4ac0deb592cb3215bb",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "preload-substring/control-red/1/receipt/probe.log",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-red/case-gfevmxor/1/receipt/probe.log",
+      "bytes": 11,
+      "sha256": "e202e8333a09dd52f4c490dda7e14c8c6b97b0008fa5f6ebb5aae36cf053de99",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "preload-substring/control-red/1/receipt/results.json",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-red/case-gfevmxor/1/receipt/results.json",
+      "bytes": 10821,
+      "sha256": "75a186dd64e6f5c6307100d93505c2dd5cc9703223a5f0031bd8ecddd549bbab",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "preload-substring/control-red/1/receipt/runtime/probe/code/node_runtime_evidence.cjs",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-red/case-gfevmxor/1/receipt/runtime/probe/code/node_runtime_evidence.cjs",
+      "bytes": 30184,
+      "sha256": "27a703af32def7dcac6b247dab2532b9dfc7cc1f4db39a3bab7dafe500c00e9d",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "preload-substring/control-red/1/receipt/runtime/probe/events/9de1c7b8-46f3-433a-8ad3-8275472065fe.jsonl",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-red/case-gfevmxor/1/receipt/runtime/probe/events/9de1c7b8-46f3-433a-8ad3-8275472065fe.jsonl",
+      "bytes": 1659,
+      "sha256": "48fa7a9dbe9435788a7e9bb209d2d5766a28b40ca702d84cd8645c6a49332e7a",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "preload-substring/control-red/1/receipt/tmp/probe/shell child.cjs",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-red/case-gfevmxor/1/receipt/tmp/probe/shell child.cjs",
+      "bytes": 79,
+      "sha256": "088fffa303a72325ec64540d15203735517efb0aae28a672f11d982ef739dd90",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "preload-substring/control-red/1/runner.log",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-red/case-gfevmxor/1/runner.log",
+      "bytes": 69,
+      "sha256": "c7f7babd1132a03cd559ff0ee847212cc02dc7e6820f50ad464a130d3ca43d71",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "preload-substring/control-red/1/tests/expected-failures.json",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-red/case-gfevmxor/1/tests/expected-failures.json",
+      "bytes": 54,
+      "sha256": "0ffc4f1c56f059682dfada47b9cda8787cc0c250ba3415634af85bf0e934664a",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "preload-substring/control-red/1/tests/regression-population.json",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-red/case-gfevmxor/1/tests/regression-population.json",
+      "bytes": 247,
+      "sha256": "61f025456b2108fd407475e277b1404e92328747836e0727e7975d93a610e989",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "preload-substring/control-red/control.json",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-red/case-gfevmxor/control.json",
+      "bytes": 112,
+      "sha256": "78027ad3ba7ce3e2d94faf54f5f1ed95940ab79ade1623a9de3d4668e289d219",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "preload-substring/original-red/1/child.cjs",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/preload-substring-red/test_sanitized_shell_environment_keeps_descendant_failure_evidence/1/child.cjs",
+      "bytes": 623,
+      "sha256": "068951ceefe2b77081563823b67e67166265b9be34f4152047eb3a4f4c3894e2",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "preload-substring/original-red/1/receipt/probe.log",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/preload-substring-red/test_sanitized_shell_environment_keeps_descendant_failure_evidence/1/receipt/probe.log",
+      "bytes": 11,
+      "sha256": "e202e8333a09dd52f4c490dda7e14c8c6b97b0008fa5f6ebb5aae36cf053de99",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "preload-substring/original-red/1/receipt/results.json",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/preload-substring-red/test_sanitized_shell_environment_keeps_descendant_failure_evidence/1/receipt/results.json",
+      "bytes": 11443,
+      "sha256": "dfc377f80eb9887d694ae10c3b1c3fbbceb782ba3cb53f36778bf8078d24b985",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "preload-substring/original-red/1/receipt/runtime/probe/code/node_runtime_evidence.cjs",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/preload-substring-red/test_sanitized_shell_environment_keeps_descendant_failure_evidence/1/receipt/runtime/probe/code/node_runtime_evidence.cjs",
+      "bytes": 30184,
+      "sha256": "27a703af32def7dcac6b247dab2532b9dfc7cc1f4db39a3bab7dafe500c00e9d",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "preload-substring/original-red/1/receipt/runtime/probe/events/68c171dc-c7fe-46a0-8381-f33cc5f88020.jsonl",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/preload-substring-red/test_sanitized_shell_environment_keeps_descendant_failure_evidence/1/receipt/runtime/probe/events/68c171dc-c7fe-46a0-8381-f33cc5f88020.jsonl",
+      "bytes": 1786,
+      "sha256": "a584b77fddc0abc2986e4ae3ab9fb18ec46827fec4a9c061f11eb3a0c0410ced",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "preload-substring/original-red/1/receipt/tmp/probe/nested.cjs",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/preload-substring-red/test_sanitized_shell_environment_keeps_descendant_failure_evidence/1/receipt/tmp/probe/nested.cjs",
+      "bytes": 71,
+      "sha256": "c0d44b98254a855dbe59363be753a481ccb996b7e481f53ae79bc2db500bfe90",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "preload-substring/original-red/1/runner.log",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/preload-substring-red/test_sanitized_shell_environment_keeps_descendant_failure_evidence/1/runner.log",
+      "bytes": 69,
+      "sha256": "c7f7babd1132a03cd559ff0ee847212cc02dc7e6820f50ad464a130d3ca43d71",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "preload-substring/original-red/1/tests/expected-failures.json",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/preload-substring-red/test_sanitized_shell_environment_keeps_descendant_failure_evidence/1/tests/expected-failures.json",
+      "bytes": 54,
+      "sha256": "0ffc4f1c56f059682dfada47b9cda8787cc0c250ba3415634af85bf0e934664a",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "preload-substring/original-red/1/tests/regression-population.json",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/preload-substring-red/test_sanitized_shell_environment_keeps_descendant_failure_evidence/1/tests/regression-population.json",
+      "bytes": 247,
+      "sha256": "61f025456b2108fd407475e277b1404e92328747836e0727e7975d93a610e989",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "reference-sources/early-green/node_runtime_evidence.cjs",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-green/case-kt_o41ou/1/receipt/runtime/probe/code/node_runtime_evidence.cjs",
+      "bytes": 32356,
+      "sha256": "066f6b9580f934a1c0a1037c31e279bb5569fc4c3a5d522c265c505bf6f937ec",
+      "provenance": "unchanged-early-green-copied-observer"
+    },
+    {
+      "member": "reference-sources/pr187/tests/test_r0028_node_runtime.py",
+      "gitCommit": "0014622399610dfcce78b617f3e46f41b5d5f4c5",
+      "gitPath": "tests/test_r0028_node_runtime.py",
+      "bytes": 39119,
+      "sha256": "dedb3d97eb7f90cd929b6121e915cdde28df3e10fe2e15937c601245ac973716",
+      "provenance": "exact-git-blob-retrieved-during-packaging"
+    },
+    {
+      "member": "reference-sources/pr187/tools/cp9/node_runtime_evidence.cjs",
+      "gitCommit": "0014622399610dfcce78b617f3e46f41b5d5f4c5",
+      "gitPath": "tools/cp9/node_runtime_evidence.cjs",
+      "bytes": 30184,
+      "sha256": "27a703af32def7dcac6b247dab2532b9dfc7cc1f4db39a3bab7dafe500c00e9d",
+      "provenance": "exact-git-blob-retrieved-during-packaging"
+    },
+    {
+      "member": "reference-sources/pr187/tools/cp9/run_native_regressions.py",
+      "gitCommit": "0014622399610dfcce78b617f3e46f41b5d5f4c5",
+      "gitPath": "tools/cp9/run_native_regressions.py",
+      "bytes": 108682,
+      "sha256": "4812089649274d4fc2e231d8cbcf7c3c13b8dd8fc8cf198ff0d65f71bab37254",
+      "provenance": "exact-git-blob-retrieved-during-packaging"
+    },
+    {
+      "member": "reference-sources/pr187/tools/cp9/runtime_evidence.py",
+      "gitCommit": "0014622399610dfcce78b617f3e46f41b5d5f4c5",
+      "gitPath": "tools/cp9/runtime_evidence.py",
+      "bytes": 44148,
+      "sha256": "3f59734262d0fb067a4152bf0a200587494a6cc80f8406cb9c5e7eafeba89302",
+      "provenance": "exact-git-blob-retrieved-during-packaging"
+    },
+    {
+      "member": "shell-controls/sanitized-green/1/child.cjs",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-green/case-invpv0we/1/child.cjs",
+      "bytes": 1110,
+      "sha256": "135a3376fdab493dc17acb4e076bae5f91bc5bcb6fc65cc169741bce10110b07",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "shell-controls/sanitized-green/1/receipt/probe.log",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-green/case-invpv0we/1/receipt/probe.log",
+      "bytes": 11,
+      "sha256": "e202e8333a09dd52f4c490dda7e14c8c6b97b0008fa5f6ebb5aae36cf053de99",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "shell-controls/sanitized-green/1/receipt/results.json",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-green/case-invpv0we/1/receipt/results.json",
+      "bytes": 14003,
+      "sha256": "ea20a4fe359a1f255df6ece77cb501445f118c714bb7c97e2ffa8d0d62ac73fb",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "shell-controls/sanitized-green/1/receipt/runtime/probe/code/node_runtime_evidence.cjs",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-green/case-invpv0we/1/receipt/runtime/probe/code/node_runtime_evidence.cjs",
+      "bytes": 32356,
+      "sha256": "066f6b9580f934a1c0a1037c31e279bb5569fc4c3a5d522c265c505bf6f937ec",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "shell-controls/sanitized-green/1/receipt/runtime/probe/events/3dc64085-032d-4554-823a-1121a6807f5b.jsonl",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-green/case-invpv0we/1/receipt/runtime/probe/events/3dc64085-032d-4554-823a-1121a6807f5b.jsonl",
+      "bytes": 1678,
+      "sha256": "05e5f031061afab7bafb42a875e6dd895fbe3520f5334e22a8c2d80995670055",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "shell-controls/sanitized-green/1/receipt/runtime/probe/events/828ed593-3bff-4f23-8676-8b8228e9c8df.jsonl",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-green/case-invpv0we/1/receipt/runtime/probe/events/828ed593-3bff-4f23-8676-8b8228e9c8df.jsonl",
+      "bytes": 1092,
+      "sha256": "65468b18edf9332208cadbfcefd48c17e5c7720ae1260940c1bda938ce56f8d1",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "shell-controls/sanitized-green/1/receipt/tmp/probe/shell child ü & space.cjs",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-green/case-invpv0we/1/receipt/tmp/probe/shell child ü & space.cjs",
+      "bytes": 73,
+      "sha256": "48562fccca479f0bcd94f5adcfaf0640f0b92b5dbdf65a489416bdda7023a1b6",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "shell-controls/sanitized-green/1/runner.log",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-green/case-invpv0we/1/runner.log",
+      "bytes": 69,
+      "sha256": "da74779fc84e712a9cf11064bb9a43abd153a446bfb4774f61292ec972d9e9c3",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "shell-controls/sanitized-green/1/tests/expected-failures.json",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-green/case-invpv0we/1/tests/expected-failures.json",
+      "bytes": 54,
+      "sha256": "0ffc4f1c56f059682dfada47b9cda8787cc0c250ba3415634af85bf0e934664a",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "shell-controls/sanitized-green/1/tests/regression-population.json",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-green/case-invpv0we/1/tests/regression-population.json",
+      "bytes": 247,
+      "sha256": "61f025456b2108fd407475e277b1404e92328747836e0727e7975d93a610e989",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "shell-controls/sanitized-green/control.json",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-green/case-invpv0we/control.json",
+      "bytes": 111,
+      "sha256": "464811067ecba643e13a074abf620681721c57998a4c834f02dca0f6d10ae072",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "shell-controls/shim-green/1/child.cjs",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-green/case-km986g8q/1/child.cjs",
+      "bytes": 1389,
+      "sha256": "eb272bb6019ef21597aebd4cdc4cb7ee6f956e330e57e020262fa00f2a9aa5c7",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "shell-controls/shim-green/1/receipt/probe.log",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-green/case-km986g8q/1/receipt/probe.log",
+      "bytes": 11,
+      "sha256": "e202e8333a09dd52f4c490dda7e14c8c6b97b0008fa5f6ebb5aae36cf053de99",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "shell-controls/shim-green/1/receipt/results.json",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-green/case-km986g8q/1/receipt/results.json",
+      "bytes": 13926,
+      "sha256": "c2689919cc004fc879eefa075cfc2b4310ffad4c0edc7583ab149f04bae4bf14",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "shell-controls/shim-green/1/receipt/runtime/probe/code/node_runtime_evidence.cjs",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-green/case-km986g8q/1/receipt/runtime/probe/code/node_runtime_evidence.cjs",
+      "bytes": 32356,
+      "sha256": "066f6b9580f934a1c0a1037c31e279bb5569fc4c3a5d522c265c505bf6f937ec",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "shell-controls/shim-green/1/receipt/runtime/probe/events/5be90e33-624d-4b79-8d44-df402186ee9b.jsonl",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-green/case-km986g8q/1/receipt/runtime/probe/events/5be90e33-624d-4b79-8d44-df402186ee9b.jsonl",
+      "bytes": 1606,
+      "sha256": "e9ec24f0e828f91d8acc6a1a83363322baae020c2a8e1b87e075ff408a04849a",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "shell-controls/shim-green/1/receipt/runtime/probe/events/84a9356e-d286-4668-8c81-a4ae54b44822.jsonl",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-green/case-km986g8q/1/receipt/runtime/probe/events/84a9356e-d286-4668-8c81-a4ae54b44822.jsonl",
+      "bytes": 1090,
+      "sha256": "729e8446460a8bac2965d27e61c762455455b6d0fa6fc7a56b39a1a4f47335d5",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "shell-controls/shim-green/1/receipt/tmp/probe/node bridge ü & space.sh",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-green/case-km986g8q/1/receipt/tmp/probe/node bridge ü & space.sh",
+      "bytes": 214,
+      "sha256": "361b473ac8f960715f06c070a46c45ddb375296baa6b8daff29b9a48772c3b9a",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "shell-controls/shim-green/1/receipt/tmp/probe/shim child ü & space.cjs",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-green/case-km986g8q/1/receipt/tmp/probe/shim child ü & space.cjs",
+      "bytes": 77,
+      "sha256": "fa13c4038c2c5e07eeb253b31076ffa9cdcf8d4a444744361126c6d1f3f8d468",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "shell-controls/shim-green/1/runner.log",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-green/case-km986g8q/1/runner.log",
+      "bytes": 69,
+      "sha256": "da74779fc84e712a9cf11064bb9a43abd153a446bfb4774f61292ec972d9e9c3",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "shell-controls/shim-green/1/tests/expected-failures.json",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-green/case-km986g8q/1/tests/expected-failures.json",
+      "bytes": 54,
+      "sha256": "0ffc4f1c56f059682dfada47b9cda8787cc0c250ba3415634af85bf0e934664a",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "shell-controls/shim-green/1/tests/regression-population.json",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-green/case-km986g8q/1/tests/regression-population.json",
+      "bytes": 247,
+      "sha256": "61f025456b2108fd407475e277b1404e92328747836e0727e7975d93a610e989",
+      "provenance": "unchanged-retained-file"
+    },
+    {
+      "member": "shell-controls/shim-green/control.json",
+      "originalPath": "/workspace/scratch/0cd4750fea45/node_windows_debug/controls-green/case-km986g8q/control.json",
+      "bytes": 94,
+      "sha256": "25fa81fac32fd15fdd76b239d50f96a54f178d363c467897331bea1eea3eb44f",
+      "provenance": "unchanged-retained-file"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+test_ambient_temporary_root_cannot_redirect_nested_work (__main__.RuntimeLaunchPortabilityTests.test_ambient_temporary_root_cannot_redirect_nested_work) ... 
+  test_ambient_temporary_root_cannot_redirect_nested_work (__main__.RuntimeLaunchPortabilityTests.test_ambient_temporary_root_cannot_redirect_nested_work) (token='') ... FAIL
+  test_ambient_temporary_root_cannot_redirect_nested_work (__main__.RuntimeLaunchPortabilityTests.test_ambient_temporary_root_cannot_redirect_nested_work) (token='not-the-current-receipt-token') ... FAIL
+
+======================================================================
+FAIL: test_ambient_temporary_root_cannot_redirect_nested_work (__main__.RuntimeLaunchPortabilityTests.test_ambient_temporary_root_cannot_redirect_nested_work) (token='')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/0cd4750fea45/salah_widget/tests/test_native_regression_runner.py", line 594, in test_ambient_temporary_root_cannot_redirect_nested_work
+    self.assertEqual(Path(child['TMP']).parent, out / 'tmp')
+AssertionError: PosixPath('/tmp/r28-temp-y1z17rsx/receipt/tmp') != PosixPath('/tmp/r28-temp-y1z17rsx/receipt/tmp/unbound-0/receipt/tmp')
+
+======================================================================
+FAIL: test_ambient_temporary_root_cannot_redirect_nested_work (__main__.RuntimeLaunchPortabilityTests.test_ambient_temporary_root_cannot_redirect_nested_work) (token='not-the-current-receipt-token')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/0cd4750fea45/salah_widget/tests/test_native_regression_runner.py", line 594, in test_ambient_temporary_root_cannot_redirect_nested_work
+    self.assertEqual(Path(child['TMP']).parent, out / 'tmp')
+AssertionError: PosixPath('/tmp/r28-temp-y1z17rsx/receipt/tmp') != PosixPath('/tmp/r28-temp-y1z17rsx/receipt/tmp/unbound-29/receipt/tmp')
+
+----------------------------------------------------------------------
+Ran 1 test in 0.008s
+
+FAILED (failures=2)

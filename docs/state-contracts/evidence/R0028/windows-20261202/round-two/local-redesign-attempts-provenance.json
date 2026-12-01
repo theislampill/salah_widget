@@ -1,0 +1,437 @@
+{
+  "schema": "salah-development-evidence-archive-provenance/1",
+  "createdUtc": "2026-12-01T17:52:35.093725+00:00",
+  "archive": {
+    "path": "local-redesign-attempts.tar.xz",
+    "bytes": 2637900,
+    "sha256": "28d08c174fbedca158f11ddeea77eb1c377a25fd7f6ee80f32a51bd11b296739"
+  },
+  "memberIndex": {
+    "path": "local-redesign-attempts-members.json",
+    "bytes": 612591,
+    "sha256": "9482704623ee664c9e9593147674530f3e2f1cb848eaec5042f321d88628827a"
+  },
+  "qualificationClaim": false,
+  "scope": "Retained local development attempts and focused controls. These artifacts do not establish full 91-command, hosted Windows, or Windows 11 qualification.",
+  "attempts": [
+    {
+      "name": "Interrupted selected integration attempt",
+      "receipt": {
+        "path": "r28-redesign-integration/receipt/results.json",
+        "bytes": 1548916,
+        "sha256": "1ce27419e566e01b8684e4d0d17003a380f58fc7107367a0d0755d6081d012ed"
+      },
+      "status": "RUNNING",
+      "verdict": null,
+      "sourceUnchanged": null,
+      "setupErrors": [],
+      "plannedCommands": [
+        "native-runner-contract",
+        "r0009-date-mutations",
+        "r0036-mutations",
+        "r0025-mutations",
+        "py-test_r002a_qualification",
+        "py-test_regression_ledger",
+        "py-test_r0028_outcome_model",
+        "py-test_r0028_unittest_outcomes",
+        "py-test_r0028_scientific_binding",
+        "py-test_r0028_source_binding"
+      ],
+      "commands": [
+        {
+          "name": "native-runner-contract",
+          "status": "PASS",
+          "exitCode": 0,
+          "counts": {
+            "tests": 61,
+            "startedTests": 61,
+            "passCases": 61,
+            "failCases": 0,
+            "notExecutedCases": 0,
+            "incompleteCases": 0
+          },
+          "execution": {
+            "state": "exited",
+            "returnCode": 0
+          },
+          "log": "native-runner-contract.log"
+        },
+        {
+          "name": "r0009-date-mutations",
+          "status": "PASS",
+          "exitCode": 0,
+          "counts": {
+            "passCases": 10,
+            "failCases": 0
+          },
+          "execution": {
+            "state": "exited",
+            "returnCode": 0
+          },
+          "log": "r0009-date-mutations.log"
+        },
+        {
+          "name": "r0036-mutations",
+          "status": "PASS",
+          "exitCode": 0,
+          "counts": {
+            "passCases": 28,
+            "failCases": 0
+          },
+          "execution": {
+            "state": "exited",
+            "returnCode": 0
+          },
+          "log": "r0036-mutations.log"
+        }
+      ],
+      "sourceHead": "cf69ab4994e603fb7ccb8cd37d0fd508d5bd62c8",
+      "sourceTree": "53f5b80044e72dfe31528259b5b47ebbe4d54822",
+      "sourceKind": "git-tree-with-working-overlay",
+      "workingOverlayPresent": true,
+      "host": {
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.12.14",
+        "pythonExecutable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "node": "v24.22.3"
+      },
+      "evidenceState": "INCOMPLETE: storage failure; no terminal native receipt or retained native exit",
+      "recoveryRecord": {
+        "path": "r28-redesign-integration/recovered-attempt.json",
+        "bytes": 1358,
+        "sha256": "85c3639b7c242c14ec86fa81a02cf2310cb8a10b2d9277e1a4e33d1a5b2764b8"
+      },
+      "observedDriverExitCode": 1,
+      "nativeRunnerExitCode": null,
+      "zeroByteCommandRecord": {
+        "path": "r28-redesign-integration/command.json",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "name": "Isolated R0025 rerun after storage failure",
+      "receipt": {
+        "path": "r28-r0025-after-enospc/results.json",
+        "bytes": 8461571,
+        "sha256": "178bb79e56175f50add8a063a23a62ddf0676d2c446506a00ca952cc54e6bbb3"
+      },
+      "status": "PASS",
+      "verdict": "PASS",
+      "sourceUnchanged": true,
+      "setupErrors": [],
+      "plannedCommands": [
+        "r0025-mutations"
+      ],
+      "commands": [
+        {
+          "name": "r0025-mutations",
+          "status": "PASS",
+          "exitCode": 0,
+          "counts": {
+            "passCases": 20,
+            "failCases": 0,
+            "notExecutedCases": 0
+          },
+          "execution": {
+            "state": "exited",
+            "returnCode": 0
+          },
+          "log": "r0025-mutations.log"
+        }
+      ],
+      "sourceHead": "cf69ab4994e603fb7ccb8cd37d0fd508d5bd62c8",
+      "sourceTree": "53f5b80044e72dfe31528259b5b47ebbe4d54822",
+      "sourceKind": "git-tree-with-working-overlay",
+      "workingOverlayPresent": true,
+      "host": {
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.12.14",
+        "pythonExecutable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "node": "v24.22.3"
+      },
+      "evidenceState": "Complete selected-command receipt: PASS, 20 cases; no full-population claim",
+      "console": {
+        "path": "r28-r0025-after-enospc-console.log",
+        "bytes": 10738,
+        "sha256": "952fbab78b8b47ac8fae4a3a7aff1a2cc96789fa48932b31c5dab9fb5d88e542"
+      },
+      "nativeRunnerExitCode": null
+    },
+    {
+      "name": "Six selected redesign controllers",
+      "receipt": {
+        "path": "r28-redesign-controllers/receipt/results.json",
+        "bytes": 6245283,
+        "sha256": "ad7b9306cb4c97269388814c063db727735d19a0afcdd79199f00c9d776ccd7f"
+      },
+      "status": "FAIL",
+      "verdict": "FAIL",
+      "sourceUnchanged": true,
+      "setupErrors": [],
+      "plannedCommands": [
+        "py-test_r002a_qualification",
+        "py-test_regression_ledger",
+        "py-test_r0028_outcome_model",
+        "py-test_r0028_unittest_outcomes",
+        "py-test_r0028_scientific_binding",
+        "py-test_r0028_source_binding"
+      ],
+      "commands": [
+        {
+          "name": "py-test_r002a_qualification",
+          "status": "PASS",
+          "exitCode": 0,
+          "counts": {
+            "tests": 66,
+            "startedTests": 66,
+            "passCases": 66,
+            "failCases": 0,
+            "notExecutedCases": 0,
+            "incompleteCases": 0
+          },
+          "execution": {
+            "state": "exited",
+            "returnCode": 0
+          },
+          "log": "py-test_r002a_qualification.log"
+        },
+        {
+          "name": "py-test_regression_ledger",
+          "status": "PASS",
+          "exitCode": 0,
+          "counts": {
+            "tests": 52,
+            "startedTests": 52,
+            "passCases": 52,
+            "failCases": 0,
+            "notExecutedCases": 0,
+            "incompleteCases": 0
+          },
+          "execution": {
+            "state": "exited",
+            "returnCode": 0
+          },
+          "log": "py-test_regression_ledger.log"
+        },
+        {
+          "name": "py-test_r0028_outcome_model",
+          "status": "FAIL",
+          "exitCode": 1,
+          "counts": {
+            "tests": 128,
+            "startedTests": 128,
+            "passCases": 126,
+            "failCases": 2,
+            "notExecutedCases": 0,
+            "incompleteCases": 0
+          },
+          "execution": {
+            "state": "exited",
+            "returnCode": 1
+          },
+          "log": "py-test_r0028_outcome_model.log"
+        },
+        {
+          "name": "py-test_r0028_unittest_outcomes",
+          "status": "PASS",
+          "exitCode": 0,
+          "counts": {
+            "tests": 42,
+            "startedTests": 42,
+            "passCases": 42,
+            "failCases": 0,
+            "notExecutedCases": 0,
+            "incompleteCases": 0
+          },
+          "execution": {
+            "state": "exited",
+            "returnCode": 0
+          },
+          "log": "py-test_r0028_unittest_outcomes.log"
+        },
+        {
+          "name": "py-test_r0028_scientific_binding",
+          "status": "PASS",
+          "exitCode": 0,
+          "counts": {
+            "tests": 44,
+            "startedTests": 44,
+            "passCases": 44,
+            "failCases": 0,
+            "notExecutedCases": 0,
+            "incompleteCases": 0
+          },
+          "execution": {
+            "state": "exited",
+            "returnCode": 0
+          },
+          "log": "py-test_r0028_scientific_binding.log"
+        },
+        {
+          "name": "py-test_r0028_source_binding",
+          "status": "PASS",
+          "exitCode": 0,
+          "counts": {
+            "tests": 3,
+            "startedTests": 3,
+            "passCases": 3,
+            "failCases": 0,
+            "notExecutedCases": 0,
+            "incompleteCases": 0
+          },
+          "execution": {
+            "state": "exited",
+            "returnCode": 0
+          },
+          "log": "py-test_r0028_source_binding.log"
+        }
+      ],
+      "sourceHead": "cf69ab4994e603fb7ccb8cd37d0fd508d5bd62c8",
+      "sourceTree": "53f5b80044e72dfe31528259b5b47ebbe4d54822",
+      "sourceKind": "git-tree-with-working-overlay",
+      "workingOverlayPresent": true,
+      "host": {
+        "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "python": "3.12.14",
+        "pythonExecutable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "node": "v24.22.3"
+      },
+      "evidenceState": "Complete selected-command receipt: FAIL; five PASS rows, outcome-model FAIL with two failed cases",
+      "nativeRunnerExitCode": 1,
+      "commandRecord": {
+        "path": "r28-redesign-controllers/command.json",
+        "bytes": 5327,
+        "sha256": "8bfec200f79a64b434d1939c26db3b1301e064ba30c0d89ac4573cd2d19623e5"
+      }
+    },
+    {
+      "name": "CI comparison controls and workflow guards",
+      "log": {
+        "path": "r28-ci-registered-green.log",
+        "bytes": 2269,
+        "sha256": "57db95a5048dd2bafb48deb1f3b35a0605ccd859385cb6107333c76444081db3"
+      },
+      "evidenceState": "Text unittest summary: 16 tests, OK; no product population qualification",
+      "reportedTests": 16,
+      "nativeRunnerExitCode": null
+    },
+    {
+      "name": "Focused channel-scope ordering RED",
+      "evidenceState": "Focused development control; no aggregate qualification claim",
+      "observedDriverExitCode": 1,
+      "commandRecord": {
+        "path": "r28-scope-order-red/command.json",
+        "bytes": 761,
+        "sha256": "eb697e91b22c3b04976dcdbcf893e736c540fae20750412b438f53680c8c6174"
+      },
+      "unittestLog": {
+        "path": "r28-scope-order-red/unittest.log",
+        "bytes": 2562,
+        "sha256": "d74f720da1460aae7ceb6b035b6ae7f4591afa69c1033b8562229599ceba61f3"
+      }
+    },
+    {
+      "name": "Focused channel-scope ordering GREEN",
+      "evidenceState": "Focused development control; no aggregate qualification claim",
+      "observedDriverExitCode": 0,
+      "commandRecord": {
+        "path": "r28-scope-order-green/command.json",
+        "bytes": 1204,
+        "sha256": "d09e8f5875aacfb261e50a4d04af1c434ca53f2a756275c680ac0cb9711dbc19"
+      },
+      "unittestLog": {
+        "path": "r28-scope-order-green/unittest.log",
+        "bytes": 421,
+        "sha256": "bea82e12648fb3f309a3b6257fcb49b9fbcbbbee9cb7b3d8892eaee0a5156cec"
+      }
+    }
+  ],
+  "sourceTrees": [
+    {
+      "source": "/workspace/scratch/0cd4750fea45/r28-redesign-integration",
+      "archivePrefix": "r28-redesign-integration",
+      "regularFiles": 466,
+      "directories": 414,
+      "symlinks": 0,
+      "emptyFiles": 22,
+      "regularBytes": 74247086,
+      "memberInventorySha256": "7c3518d673d528a8a3dc55188f5539cfcbcd0b413c8cc5dbcf9bb36c69b42d43",
+      "copiedInFull": true
+    },
+    {
+      "source": "/mnt/data/r28-r0025-after-enospc",
+      "archivePrefix": "r28-r0025-after-enospc",
+      "regularFiles": 157,
+      "directories": 34,
+      "symlinks": 0,
+      "emptyFiles": 5,
+      "regularBytes": 62886961,
+      "memberInventorySha256": "7d07eb7767cc4a160911f47ca791fd715b72d3b6a5110f5cc34deefa1110308a",
+      "copiedInFull": true
+    },
+    {
+      "source": "/mnt/data/r28-r0025-after-enospc-console.log",
+      "archivePrefix": "r28-r0025-after-enospc-console.log",
+      "regularFiles": 1,
+      "directories": 0,
+      "symlinks": 0,
+      "emptyFiles": 0,
+      "regularBytes": 10738,
+      "memberInventorySha256": "1a5c199040661b59f3b0e3abee4872d4c4603259181ac9764e7352766a6a889b",
+      "copiedInFull": true
+    },
+    {
+      "source": "/mnt/data/r28-redesign-controllers",
+      "archivePrefix": "r28-redesign-controllers",
+      "regularFiles": 715,
+      "directories": 1270,
+      "symlinks": 0,
+      "emptyFiles": 0,
+      "regularBytes": 19313082,
+      "memberInventorySha256": "0d1dc07c48cc816f3c321013da9bb9febc68c85f959a001c160735a6d00bb88f",
+      "copiedInFull": true
+    },
+    {
+      "source": "/mnt/data/r28-ci-registered-green.log",
+      "archivePrefix": "r28-ci-registered-green.log",
+      "regularFiles": 1,
+      "directories": 0,
+      "symlinks": 0,
+      "emptyFiles": 0,
+      "regularBytes": 2269,
+      "memberInventorySha256": "edd0713493128ff36fb2650bb369e4b9d653e062e35067d09eb7352771ecc90d",
+      "copiedInFull": true
+    },
+    {
+      "source": "/mnt/data/r28-scope-order-red",
+      "archivePrefix": "r28-scope-order-red",
+      "regularFiles": 43,
+      "directories": 28,
+      "symlinks": 0,
+      "emptyFiles": 0,
+      "regularBytes": 269912,
+      "memberInventorySha256": "06c893d4f99ade1ed82469ef972175edc60c9619c00e438b8765d4ec4c014929",
+      "copiedInFull": true
+    },
+    {
+      "source": "/mnt/data/r28-scope-order-green",
+      "archivePrefix": "r28-scope-order-green",
+      "regularFiles": 60,
+      "directories": 32,
+      "symlinks": 0,
+      "emptyFiles": 0,
+      "regularBytes": 597771,
+      "memberInventorySha256": "7e3915f8614f7447d59098c39c0c342388aa8c46e0107597950b8d7168a9d211",
+      "copiedInFull": true
+    }
+  ],
+  "excludedMembers": [],
+  "retention": "All existing files, including empty files, directories, copied specimens, runtime helper code, streams, logs and JSON in the seven supplied inputs were archived without filtering.",
+  "pathBoundary": "Original execution paths inside raw receipts remain unchanged. The archive is a complete capture of the supplied evidence trees, not a substituted checkout of the repository/history identified by their source and working-overlay digests.",
+  "verification": {
+    "everyArchiveMemberIndexed": true,
+    "everyRegularMemberBytesAndSha256Verified": true,
+    "originalRegularFilesRehashedAfterArchive": true
+  }
+}

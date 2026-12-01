@@ -1,0 +1,148 @@
+{
+  "schema": "r0028-windows-hosted-evidence/1",
+  "runUrl": "https://github.com/theislampill/salah_widget/actions/runs/46682810466",
+  "runId": 46682810466,
+  "jobId": 142768546868,
+  "jobConclusion": "success",
+  "artifactId": 15507686026,
+  "artifactName": "r0028-windows-cf69ab4994e603fb7ccb8cd37d0fd508d5bd62c8-1",
+  "artifactBytes": 4523627,
+  "artifactSha256": "97985fed12ab49d72819fa462287f4e382d5b680af55233cd250915d2d481f96",
+  "artifactExpiresAt": "2026-12-08T15:48:47Z",
+  "actualImage": "windows-2025-vs2026 20261123.321.1",
+  "osFromJob": "Microsoft Windows Server 2025",
+  "firstJobLogTimestamp": "2026-12-01T15:45:00.8500120Z",
+  "lastJobLogTimestamp": "2026-12-01T15:48:51.3159084Z",
+  "identity": {
+    "invocation": "a42bc80e-07c7-40a9-8406-d59b079c5247",
+    "startedAt": "2026-12-01T15:45:31.577727+00:00",
+    "source": {
+      "head": "cf69ab4994e603fb7ccb8cd37d0fd508d5bd62c8",
+      "tree": "53f5b80044e72dfe31528259b5b47ebbe4d54822",
+      "available": true,
+      "kind": "git-tree-with-working-overlay",
+      "workingChanges": []
+    },
+    "runnerSha256": "91b9eee7d9600bbc1c38d6247c99dc5888ca410acd1c0bb1388d48823bfdb310",
+    "host": {
+      "platform": "Windows-10-10.0.26100-SP0",
+      "python": "3.11.9",
+      "pythonExecutable": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe",
+      "node": "v24.14.0"
+    }
+  },
+  "verdict": "PASS",
+  "processExitCode": 0,
+  "processExitAuthority": "Workflow step checks $LASTEXITCODE immediately after invocation and fails unless zero; successful step and PASS receipt retained.",
+  "sourceUnchanged": true,
+  "setupErrors": [],
+  "ledger": {
+    "file": "tests/expected-failures.json",
+    "sha256": "2ca463b19959ccf653e281622cf247d1e768a55c47b5fc40b218d6f5d9e0e241",
+    "active": 0,
+    "retired": [
+      "R28-R10"
+    ],
+    "capabilities": {
+      "symlink-unavailable": false
+    },
+    "declared": []
+  },
+  "populationSha256": "4ed161a4c20bc4621d41f7d93a29828ec577bba8203303f7d7823bc46a3199be",
+  "commands": [
+    {
+      "name": "native-runner-contract",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 4.281000000000006,
+      "counts": {
+        "tests": 50,
+        "startedTests": 50,
+        "passCases": 50,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      }
+    },
+    {
+      "name": "py-test_regression_ledger",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 72.219,
+      "counts": {
+        "tests": 52,
+        "startedTests": 52,
+        "passCases": 52,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      }
+    },
+    {
+      "name": "py-test_r0028_outcome_model",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 68.89100000000002,
+      "counts": {
+        "tests": 127,
+        "startedTests": 127,
+        "passCases": 127,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      }
+    },
+    {
+      "name": "py-test_r0028_unittest_outcomes",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 6.687999999999988,
+      "counts": {
+        "tests": 42,
+        "startedTests": 42,
+        "passCases": 42,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      }
+    },
+    {
+      "name": "py-test_r0028_scientific_binding",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 39.03199999999998,
+      "counts": {
+        "tests": 33,
+        "startedTests": 33,
+        "passCases": 33,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      }
+    },
+    {
+      "name": "py-test_r0028_source_binding",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 2.312000000000012,
+      "counts": {
+        "tests": 3,
+        "startedTests": 3,
+        "passCases": 3,
+        "failCases": 0,
+        "notExecutedCases": 0,
+        "incompleteCases": 0
+      }
+    }
+  ],
+  "totalStartedTests": 307,
+  "archive": {
+    "file": "windows-final-receipt.tar.xz",
+    "bytes": 566140,
+    "sha256": "85aa6dc31d046a96fd70ae9948b57cfa59b390f357d9e7db00bdeee427d13185",
+    "memberIndex": "windows-final-members.json",
+    "members": 1753
+  },
+  "scope": "Six selected controllers on Windows Server 2025 only; no Windows 11 or Windows whole-population result.",
+  "retention": "Every regular-file member of the downloaded Actions ZIP is retained byte-for-byte, plus hosted-job.log. ZIP container metadata itself is identified by the original artifact digest. Hidden files omitted by actions/upload-artifact were already absent from the downloaded ZIP."
+}

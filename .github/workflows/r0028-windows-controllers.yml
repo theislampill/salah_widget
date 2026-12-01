@@ -1,96 +1,94 @@
-name: R0028 Windows controller suites
+name: R0028 Windows full population
 
-# Refs #89. Qualification tooling only; no deploy, push or acceptance decision.
+# Refs #89. The subject is a detached worktree with genuine unavailable symlinks.
+# The fixed failing baseline is compared only for PR188 or an explicit dispatch.
+# A matched baseline expectation remains a FAIL subject; it is never qualification.
 on:
   pull_request:
     branches:
       - main
       - pro/r0028-structured-evidence-20261201
       - pro/r0028-coverage-checks-structured-20261201
-    paths:
-      - '.github/workflows/r0028-windows-controllers.yml'
-      - 'tools/cp9/**'
-      - 'tests/**'
   workflow_dispatch:
+    inputs:
+      compare_baseline:
+        description: Also reproduce the fixed f40a6f1 expected-negative baseline
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: r0028-windows-${{ github.ref }}
+  group: r0028-windows-full-${{ github.ref }}
   cancel-in-progress: true
 
 env:
   GATE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+  BASELINE_SHA: f40a6f1cc7d9c837aed1b55abfd15e1398bbaca5
   PYTHONUTF8: '1'
   PYTHONDONTWRITEBYTECODE: '1'
 
 jobs:
-  controllers:
-    name: Six controllers (Windows, Python 3.11, Node 24.14)
+  population:
+    name: ${{ matrix.subject == 'baseline' && 'Expected FAIL at f40 (full Windows worktree)' || 'Candidate (full Windows worktree; 13 exact declarations)' }}
     runs-on: windows-2025
-    timeout-minutes: 20
+    timeout-minutes: 45
+    # Preserve the actual failing job outcome for the expected-negative subject.
+    continue-on-error: ${{ matrix.subject == 'baseline' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        subject: ${{ fromJSON((github.event_name == 'pull_request' && github.event.number == 188 || github.event_name == 'workflow_dispatch' && inputs.compare_baseline) && '["candidate","baseline"]' || '["candidate"]') }}
     defaults:
       run:
         shell: pwsh
-        working-directory: s
+        working-directory: control
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        timeout-minutes: 5
+      - name: Check out candidate control code and all qualification prerequisites
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        timeout-minutes: 15
         with:
           ref: ${{ env.GATE_SHA }}
-          path: s
-          fetch-depth: 1
-          filter: blob:none
+          path: control
+          # Historical Git objects and tracked R002B receipts are real inputs.
+          # The detached subject worktree must not inherit a sparse checkout.
+          fetch-depth: 0
+          fetch-tags: true
           persist-credentials: false
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /*
-            !/docs/state-contracts/evidence/
-            !/docs/rlgwo-execution/
-            !/docs/real-sky/evidence/
-            !/docs/moon/evidence/
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         timeout-minutes: 5
         with:
           python-version: '3.11'
+          architecture: x64
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         timeout-minutes: 5
         with:
           node-version: '24.14.0'
-      - name: Run the six registered controller suites
-        timeout-minutes: 12
+          architecture: x64
+      - name: Install exact CPython 3.11 Windows scientific wheels
+        timeout-minutes: 5
         run: |
-          $actual = git rev-parse HEAD
-          if ($actual -ne $env:GATE_SHA) { throw "Checkout differs from requested head" }
-          python --version
-          node --version
-          $out = Join-Path $env:RUNNER_TEMP 'r28/receipt with spaces'
-          New-Item -ItemType Directory -Force (Split-Path $out) | Out-Null
-          $env:R0028_NODE_EVIDENCE_OUTPUT = Join-Path $out 'tmp/debug/node'
-          $env:R0028_PYTHON_EVIDENCE_OUTPUT = Join-Path $out 'tmp/debug/python'
-          $env:R0028_FIXTURE_EVIDENCE_OUTPUT = Join-Path $out 'tmp/debug/fixture'
-          $names = @('native-runner-contract', 'py-test_regression_ledger',
-            'py-test_r0028_outcome_model', 'py-test_r0028_unittest_outcomes',
-            'py-test_r0028_scientific_binding', 'py-test_r0028_source_binding')
-          python tools/cp9/run_native_regressions.py --output $out --debug-runtime --select @names 2>&1 |
-            Tee-Object -FilePath (Join-Path $env:RUNNER_TEMP 'r28/controller-console.log')
-          $runnerExit = $LASTEXITCODE
-          if ($runnerExit -ne 0) { exit $runnerExit }
-          $receipt = Get-Content -Raw (Join-Path $out 'results.json') | ConvertFrom-Json
-          if ($receipt.verdict -ne 'PASS' -or $receipt.commands.Count -ne 6 -or
-              $receipt.setupErrors.Count -ne 0 -or !$receipt.sourceUnchanged -or
-              ($receipt.commands | Where-Object { $_.status -ne 'PASS' }).Count -ne 0 -or
-              (Compare-Object $names @($receipt.commands.name))) {
-            throw 'Controller receipt does not prove the six required PASS rows'
-          }
-          Write-Output "VERDICT $($receipt.verdict) (six controllers; no whole-population claim)"
-      - name: Retain receipts, typed streams and full failure logs
+          python -m pip install --disable-pip-version-check --no-deps --only-binary=:all: --require-hashes -r tools/cp9/windows-requirements.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Run the full worktree population and compare its actual verdict
+        timeout-minutes: 35
+        env:
+          SUBJECT_KIND: ${{ matrix.subject }}
+          SUBJECT_SHA: ${{ matrix.subject == 'baseline' && env.BASELINE_SHA || env.GATE_SHA }}
+        run: |
+          $jobRoot = Join-Path $env:RUNNER_TEMP ('r28w/' + $env:SUBJECT_KIND)
+          ./tools/cp9/windows_qualification.ps1 -Mode $env:SUBJECT_KIND -SubjectSha $env:SUBJECT_SHA -ControlRoot (Get-Location).Path -JobRoot $jobRoot
+          exit $LASTEXITCODE
+      - name: Retain actual verdict, expected comparison and raw evidence
         if: always()
-        timeout-minutes: 3
+        timeout-minutes: 5
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: r0028-windows-${{ env.GATE_SHA }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/r28/
+          name: r0028-windows-full-${{ matrix.subject }}-${{ matrix.subject == 'baseline' && env.BASELINE_SHA || env.GATE_SHA }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/r28w/${{ matrix.subject }}/evidence/
           if-no-files-found: error
+          # Includes receipt-owned .owner.json markers; the worktree is outside this path.
+          include-hidden-files: true
           retention-days: 7

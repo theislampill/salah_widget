@@ -39,7 +39,7 @@ def publish(out, result):
 
 def run(root, out):
     out = out.resolve()
-    out.mkdir(parents=True, exist_ok=False)
+    runtime_evidence.claim_scientific_output(out, os.environ)
     source = root / 'vendor/real-sky'
     before = hashes(source)
     invocation = os.environ.get('NATIVE_REGRESSION_INVOCATION')
@@ -71,44 +71,58 @@ def run(root, out):
         for name, command in commands:
             started = time.monotonic()
             log = out / (name + '.log')
-            actual, environment, channel = runtime_evidence.prepare_runtime(
-                command, out / 'runtime' / name,
-                {**os.environ, 'PYTHONUTF8': '1', 'PYTHONDONTWRITEBYTECODE': '1'},
-                token=runtime_evidence.child_token(invocation, name) if invocation else None,
-                node_test_reporter=name == 'scientific-js')
-            row = {'name': name, 'command': command, 'launchedCommand': actual, 'exitCode': None,
+            channel = None
+            row = {'name': name, 'command': command, 'launchedCommand': None, 'exitCode': None,
                    'workingDirectory': str(target.resolve()),
-                   'execution': {'state': 'running', 'returnCode': None}, 'runtime': channel,
+                   'execution': {'state': 'not-started', 'returnCode': None}, 'runtime': None,
                    'seconds': 0.0, 'logSha256': None}
             rows.append(row)
-            # Publish launch identity before execution. A killed outer wrapper
-            # cannot erase this child's channel or the completed prefix.
+            # Retain an attempted child even if preparing its private channel
+            # fails before any process can start.
             publish(out, result)
             interrupted = False
+            launch_observation = None
             with log.open('wb') as stream:
                 try:
+                    actual, environment, channel = runtime_evidence.prepare_runtime(
+                        command, out / 'runtime' / name,
+                        {**os.environ, 'PYTHONUTF8': '1', 'PYTHONDONTWRITEBYTECODE': '1'},
+                        token=runtime_evidence.child_token(invocation, name) if invocation else None,
+                        node_test_reporter=name == 'scientific-js', cwd=target)
+                    row.update(launchedCommand=actual, runtime=channel)
+                    row['execution']['state'] = 'running'
+                    # Publish channel identity before execution. A killed outer
+                    # wrapper cannot erase the completed child prefix.
+                    publish(out, result)
                     child = runtime_evidence.run_process(
                         actual, cwd=target, stdout=stream, stderr=subprocess.STDOUT,
                         timeout=600, env=environment, debug_stream=stream)
+                    launch_observation = child
                     row['exitCode'] = child.returncode
                     row['execution'] = {'state': 'exited', 'returnCode': child.returncode}
                 except subprocess.TimeoutExpired as error:
+                    launch_observation = error
                     row['execution']['state'] = 'timed-out'
                     if hasattr(error, 'termination'):
                         row['execution']['termination'] = error.termination
-                except OSError as error:
+                except (OSError, ValueError) as error:
+                    launch_observation = error
                     row['execution']['state'] = 'launch-failed'
                     row['launchError'] = str(error)
                     row['launchErrorDetails'] = {
-                        'type': type(error).__name__, 'errno': error.errno,
+                        'type': type(error).__name__, 'errno': getattr(error, 'errno', None),
                         'winerror': getattr(error, 'winerror', None), 'message': str(error)}
                     stream.write(('SCIENTIFIC launch-failed: ' + str(error) + '\n').encode(
                         'utf-8', errors='backslashreplace'))
                 except KeyboardInterrupt as error:
+                    launch_observation = error
                     row['execution']['state'] = 'cancelled'
                     if hasattr(error, 'termination'):
                         row['execution']['termination'] = error.termination
                     interrupted = True
+            preparation = getattr(launch_observation, 'launchPreparation', None)
+            if preparation is not None:
+                row['launchPreparation'] = preparation
             row['runtime'] = runtime_evidence.capture_runtime(channel, row['execution'])
             row['seconds'] = time.monotonic() - started
             row['logSha256'] = hashlib.sha256(log.read_bytes()).hexdigest()

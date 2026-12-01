@@ -2,6 +2,7 @@
 
 These controls exercise the producer and its public run(root, out) API in a
 disposable vendor fixture. They do not qualify the retained scientific product.
+Set R0028_SCIENTIFIC_EVIDENCE_DIR to retain named fixture receipts after the run.
 """
 from pathlib import Path
 import hashlib
@@ -12,6 +13,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 
 PRODUCER = Path(__file__).resolve().parents[1] / 'tools/cp9/run_scientific_regressions.py'
@@ -20,15 +22,23 @@ TOKEN = 'e3af4727-734c-4ebf-8320-55c545936580'
 
 
 def execution_diagnostics(receipt):
-    fields = ('name', 'execution', 'workingDirectory', 'launchedCommand', 'launchErrorDetails')
+    fields = ('name', 'execution', 'workingDirectory', 'launchedCommand', 'launchErrorDetails',
+              'launchPreparation')
     return [{field: row.get(field) for field in fields} for row in receipt['commands']]
 
 
 class ScientificBindingTests(unittest.TestCase):
     def setUp(self):
-        self.temporary = tempfile.TemporaryDirectory(prefix='r0028-science-binding-')
-        self.addCleanup(self.temporary.cleanup)
-        self.base = Path(self.temporary.name)
+        retained = os.environ.get('R0028_SCIENTIFIC_EVIDENCE_DIR')
+        if retained:
+            Path(retained).mkdir(parents=True, exist_ok=True)
+            self.base = Path(tempfile.mkdtemp(prefix='case-', dir=retained))
+            (self.base / 'test-name.json').write_text(
+                json.dumps({'testId': self.id()}, indent=2) + '\n', encoding='utf-8')
+        else:
+            self.temporary = tempfile.TemporaryDirectory(prefix='r0028-science-binding-')
+            self.addCleanup(self.temporary.cleanup)
+            self.base = Path(self.temporary.name)
         self.root = self.base / 'source'
         self.javascript_name = 'built viewer is available'
         vendor = self.root / 'vendor/real-sky'
@@ -56,16 +66,22 @@ class ScientificBindingTests(unittest.TestCase):
         self.child_temp = self.base / 'child-temp'
         self.child_temp.mkdir()
 
-    def invoke(self, out, *, token=TOKEN, direct=False, child_executable=None):
+    def invoke(self, out, *, token=TOKEN, direct=False, child_executable=None,
+               reservation_environment=None, before_run=''):
         env = dict(os.environ, PYTHONDONTWRITEBYTECODE='1', PYTHONUTF8='1',
                    TMPDIR=str(self.child_temp), TMP=str(self.child_temp), TEMP=str(self.child_temp))
         env.pop('NATIVE_REGRESSION_INVOCATION', None)
+        for key in ('SALAH_SCIENTIFIC_RESULTS_DIR', 'SALAH_SCIENTIFIC_RESULTS_TOKEN'):
+            env.pop(key, None)
         if token is not None:
             env['NATIVE_REGRESSION_INVOCATION'] = token
-        if direct or child_executable is not None:
+        if reservation_environment is not None:
+            env.update(reservation_environment)
+        if direct or child_executable is not None or before_run:
             program = ("from pathlib import Path\nimport runpy, sys\n"
                        f"producer = runpy.run_path({str(PRODUCER)!r})\n"
                        + (f"sys.executable = {str(child_executable)!r}\n" if child_executable else '') +
+                       before_run +
                        f"result = producer['run'](Path({str(self.root)!r}), Path({str(out)!r}))\n"
                        "raise SystemExit(0 if result['status'] == 'PASS' else 1)\n")
             argv = [sys.executable, '-B', '-c', program]
@@ -73,6 +89,18 @@ class ScientificBindingTests(unittest.TestCase):
             argv = [sys.executable, '-B', str(PRODUCER), '--root', str(self.root), '--output', str(out)]
         return subprocess.run(argv, cwd=self.base, env=env, capture_output=True,
                               text=True, encoding='utf-8', timeout=30)
+
+    def runtime_owner(self):
+        path = PRODUCER.with_name('runtime_evidence.py')
+        spec = importlib.util.spec_from_file_location('r0028_scientific_reservation_owner', path)
+        owner = importlib.util.module_from_spec(spec)
+        exec(compile(path.read_bytes(), str(path), 'exec'), owner.__dict__)
+        return owner
+
+    def reserve(self, out, *, token=TOKEN):
+        environment = {'NATIVE_REGRESSION_INVOCATION': token}
+        self.runtime_owner().reserve_scientific_output(out, environment)
+        return environment
 
     def read_success(self, out, child):
         self.assertTrue((out / 'results.json').is_file(), child.stdout + child.stderr)
@@ -88,6 +116,298 @@ class ScientificBindingTests(unittest.TestCase):
                          ['viewer-build 0', 'scientific-js 0', 'scientific-python 0'])
         self.assertEqual(list(self.child_temp.iterdir()), [], 'producer must clean its disposable copy')
         return result
+
+    def test_parent_reserved_output_exists_before_producer_start(self):
+        out = self.base / 'reserved'
+        environment = self.reserve(out)
+        self.assertTrue(out.is_dir())
+        reservation_files = {path.name for path in out.iterdir()}
+        self.assertEqual(len(reservation_files), 1)
+        observed = self.base / 'before-producer.json'
+        before = ("import json\n"
+                  f"Path({str(observed)!r}).write_text(json.dumps({{'exists': Path({str(out)!r}).is_dir(), "
+                  f"'members': sorted(path.name for path in Path({str(out)!r}).iterdir())}}))\n")
+        result = self.read_success(out, self.invoke(out, reservation_environment=environment,
+                                                   before_run=before))
+        self.assertEqual(json.loads(observed.read_text()),
+                         {'exists': True, 'members': sorted(reservation_files)})
+        self.assertEqual(result['invocation'], TOKEN)
+        self.assertTrue(all(not (out / name).exists() for name in reservation_files),
+                        'the reservation is consumed, not a reusable output-directory waiver')
+        for row in result['commands']:
+            preparation = row.get('launchPreparation')
+            self.assertIsInstance(preparation, dict, execution_diagnostics(result))
+            self.assertEqual(preparation['status'], 'verified', preparation)
+            self.assertTrue(preparation['childAttempted'], preparation)
+            self.assertEqual(preparation['errors'], [], preparation)
+            paths = {item['role']: item for item in preparation['paths']}
+            self.assertEqual(paths['workingDirectory']['path'], row['workingDirectory'])
+            self.assertEqual(paths['scientificResultsDirectory']['path'], str(out.resolve()))
+            self.assertTrue(all(item['existsAtLaunch'] for item in paths.values()), preparation)
+
+    def test_reserved_output_refuses_mismatched_or_contaminated_reservation(self):
+        for mode in ('token', 'invocation', 'path', 'extra-content'):
+            with self.subTest(mode=mode):
+                out = self.base / mode
+                environment = self.reserve(out)
+                if mode == 'token':
+                    environment['SALAH_SCIENTIFIC_RESULTS_TOKEN'] = 'wrong-current-reservation'
+                elif mode == 'invocation':
+                    environment['NATIVE_REGRESSION_INVOCATION'] = 'different-parent-invocation'
+                elif mode == 'path':
+                    environment['SALAH_SCIENTIFIC_RESULTS_DIR'] = str(self.base / 'different-output')
+                else:
+                    (out / 'stale.log').write_bytes(b'earlier retained evidence\n')
+                before = {path.name: path.read_bytes() for path in out.iterdir()}
+                child = self.invoke(out, reservation_environment=environment)
+                self.assertNotEqual(child.returncode, 0, child.stdout + child.stderr)
+                self.assertEqual(child.stdout, '', 'no scientific child may start after a failed claim')
+                self.assertEqual({path.name: path.read_bytes() for path in out.iterdir()}, before)
+                self.assertEqual(list(self.child_temp.iterdir()), [])
+
+    def test_reservation_cannot_restamp_or_reuse_an_existing_output(self):
+        out = self.base / 'reserved'
+        environment = self.reserve(out)
+        before = {path.name: path.read_bytes() for path in out.iterdir()}
+        unowned = self.reserve(out)
+        self.assertEqual(unowned['SALAH_SCIENTIFIC_RESULTS_DIR'], str(out.resolve()))
+        self.assertNotIn('SALAH_SCIENTIFIC_RESULTS_TOKEN', unowned)
+        self.assertEqual({path.name: path.read_bytes() for path in out.iterdir()}, before)
+        refused = self.invoke(out, reservation_environment=unowned)
+        self.assertNotEqual(refused.returncode, 0, refused.stdout + refused.stderr)
+        self.assertEqual(refused.stdout, '')
+        self.assertEqual({path.name: path.read_bytes() for path in out.iterdir()}, before)
+        self.read_success(out, self.invoke(out, reservation_environment=environment))
+        before = {path.relative_to(out).as_posix(): path.read_bytes()
+                  for path in out.rglob('*') if path.is_file()}
+        child = self.invoke(out, reservation_environment=environment)
+        self.assertNotEqual(child.returncode, 0, child.stdout + child.stderr)
+        self.assertEqual(child.stdout, '')
+        self.assertEqual({path.relative_to(out).as_posix(): path.read_bytes()
+                          for path in out.rglob('*') if path.is_file()}, before)
+
+    def test_changed_prepared_reservation_prevents_producer_launch(self):
+        owner = self.runtime_owner()
+        for mode in ('marker-deleted', 'marker-tampered', 'nonce-changed', 'invocation-changed'):
+            with self.subTest(mode=mode):
+                out = self.base / mode
+                environment = dict(os.environ, PYTHONDONTWRITEBYTECODE='1', PYTHONUTF8='1',
+                                   NATIVE_REGRESSION_INVOCATION=TOKEN,
+                                   TMPDIR=str(self.child_temp), TMP=str(self.child_temp),
+                                   TEMP=str(self.child_temp))
+                owner.reserve_scientific_output(out, environment)
+                marker = out / owner.SCIENTIFIC_RESERVATION_FILE
+                marker_bytes = marker.read_bytes()
+                argv = [sys.executable, '-B', str(PRODUCER), '--root', str(self.root),
+                        '--output', str(out)]
+                actual, prepared_environment, channel = owner.prepare_runtime(
+                    argv, self.base / (mode + '-channel'), environment, cwd=self.base)
+                if mode == 'marker-deleted':
+                    marker.unlink()
+                elif mode == 'marker-tampered':
+                    record = json.loads(marker_bytes)
+                    record['invocation'] = 'changed-after-preparation'
+                    marker.write_text(json.dumps(record), encoding='utf-8')
+                elif mode == 'nonce-changed':
+                    prepared_environment['SALAH_SCIENTIFIC_RESULTS_TOKEN'] = 'changed-after-preparation'
+                else:
+                    prepared_environment['NATIVE_REGRESSION_INVOCATION'] = 'changed-after-preparation'
+                before = {path.name: path.read_bytes() for path in out.iterdir()}
+                attempted = self.base / (mode + '-popen-attempted')
+                original_popen = owner.subprocess.Popen
+
+                def observe_popen(*args, **kwargs):
+                    attempted.write_text('attempted', encoding='utf-8')
+                    return original_popen(*args, **kwargs)
+
+                with (self.base / (mode + '.log')).open('wb') as stream:
+                    with patch.object(owner.subprocess, 'Popen', observe_popen):
+                        with self.assertRaises(owner.LaunchPreparationError) as raised:
+                            owner.run_process(actual, cwd=self.base, env=prepared_environment,
+                                              stdout=stream, timeout=30, debug_stream=stream)
+                preparation = raised.exception.launchPreparation
+                (self.base / (mode + '-prelaunch.json')).write_text(
+                    json.dumps(preparation, indent=2) + '\n', encoding='utf-8')
+                self.assertEqual(preparation['status'], 'refused', preparation)
+                self.assertFalse(preparation['childAttempted'], preparation)
+                self.assertFalse(attempted.exists(), preparation)
+                self.assertTrue(any(item.get('role') == 'scientificReservation'
+                                    for item in preparation['errors']), preparation)
+                reservation = next(item for item in preparation['paths']
+                                   if item['role'] == 'scientificReservation')
+                self.assertEqual(reservation['sha256'], hashlib.sha256(marker_bytes).hexdigest())
+                self.assertEqual(reservation['existsAtLaunch'], mode != 'marker-deleted')
+                self.assertEqual({path.name: path.read_bytes() for path in out.iterdir()}, before)
+                self.assertFalse((out / 'results.json').exists())
+                self.assertEqual(list(Path(channel['eventsDirectory']).iterdir()), [])
+                self.assertEqual(list(self.child_temp.iterdir()), [])
+
+    def test_content_added_during_reservation_claim_prevents_scientific_children(self):
+        out = self.base / 'late-content'
+        environment = self.reserve(out)
+        before = {path.name: path.read_bytes() for path in out.iterdir()}
+        claim = out / '.r0028-scientific-claim'
+        contamination = out / 'late-stale.log'
+        attempted = self.base / 'late-content-popen-attempted'
+        before_run = (
+            "runtime = producer['runtime_evidence']\n"
+            "original_open = Path.open\n"
+            "original_popen = runtime.subprocess.Popen\n"
+            "def contaminate_after_claim(path, *args, **kwargs):\n"
+            " stream = original_open(path, *args, **kwargs)\n"
+            f" if path == Path({str(claim)!r}) and args and args[0] == 'x':\n"
+            f"  Path({str(contamination)!r}).write_bytes(b'late earlier evidence\\n')\n"
+            " return stream\n"
+            "def observe_popen(*args, **kwargs):\n"
+            f" Path({str(attempted)!r}).write_text('attempted')\n"
+            " return original_popen(*args, **kwargs)\n"
+            "Path.open = contaminate_after_claim\n"
+            "runtime.subprocess.Popen = observe_popen\n")
+        child = self.invoke(out, reservation_environment=environment, before_run=before_run)
+        self.assertNotEqual(child.returncode, 0, child.stdout + child.stderr)
+        self.assertEqual(contamination.read_bytes(), b'late earlier evidence\n',
+                         'the filesystem change must occur after the exclusive claim opens')
+        self.assertEqual(child.stdout, '', 'a rejected claim must precede every scientific child')
+        self.assertFalse(attempted.exists(), child.stdout + child.stderr)
+        self.assertFalse(claim.exists(), 'a failed claim must release its exclusive claim file')
+        self.assertFalse((out / 'results.json').exists())
+        self.assertEqual({path.name: path.read_bytes() for path in out.iterdir()},
+                         dict(before, **{contamination.name: b'late earlier evidence\n'}))
+        self.assertEqual(list(self.child_temp.iterdir()), [])
+
+    def test_owned_reservation_cannot_create_output_outside_original_receipt(self):
+        owner = self.runtime_owner()
+        receipt = self.base / 'original-receipt'
+        anchor, owner_token = owner.temporary_root(receipt, {})
+        environment = {'NATIVE_REGRESSION_INVOCATION': TOKEN,
+                       'SALAH_REGRESSION_TEMP_ROOT': str(anchor),
+                       'SALAH_REGRESSION_TEMP_TOKEN': owner_token}
+        outside = self.base / 'outside-receipt'
+        out = outside / 'scientific'
+        rejected = None
+        try:
+            owner.reserve_scientific_output(out, environment)
+        except (OSError, ValueError) as error:
+            rejected = error
+        self.assertFalse(out.exists(), 'a bound parent may not create results outside its original receipt')
+        self.assertFalse(outside.exists(), 'the guard must run before creating any outside parent directory')
+        self.assertIsNotNone(rejected, 'the invalid selection must report its preparation refusal')
+        self.assertNotIn('SALAH_SCIENTIFIC_RESULTS_TOKEN', environment)
+        preparation = getattr(rejected, 'launchPreparation', None)
+        self.assertIsInstance(preparation, dict)
+        self.assertEqual(preparation['status'], 'refused', preparation)
+        self.assertFalse(preparation['childAttempted'], preparation)
+        selected = next(item for item in preparation['paths']
+                        if item['role'] == 'scientificResultsDirectory')
+        self.assertEqual(selected['path'], str(out.resolve()))
+        self.assertFalse(selected['existsAtLaunch'], preparation)
+
+    def test_owned_reservation_leaves_existing_outside_selection_untouched(self):
+        owner = self.runtime_owner()
+        anchor, owner_token = owner.temporary_root(self.base / 'original-receipt', {})
+        environment = {'NATIVE_REGRESSION_INVOCATION': TOKEN,
+                       'SALAH_REGRESSION_TEMP_ROOT': str(anchor),
+                       'SALAH_REGRESSION_TEMP_TOKEN': owner_token,
+                       'SALAH_SCIENTIFIC_RESULTS_TOKEN': 'unrelated-inherited-reservation'}
+        out = self.base / 'prior-outside-receipt'
+        out.mkdir()
+        (out / 'prior.log').write_bytes(b'authentic retained prior evidence\n')
+        before = {path.name: path.read_bytes() for path in out.iterdir()}
+        owner.reserve_scientific_output(out, environment)
+        self.assertEqual({path.name: path.read_bytes() for path in out.iterdir()}, before)
+        self.assertEqual(environment['SALAH_SCIENTIFIC_RESULTS_DIR'], str(out.resolve()))
+        self.assertNotIn('SALAH_SCIENTIFIC_RESULTS_TOKEN', environment)
+
+    def test_standalone_reservation_can_create_a_fresh_selected_output(self):
+        out = self.base / 'standalone-selected-output'
+        environment = {}
+        self.runtime_owner().reserve_scientific_output(out, environment)
+        result = self.read_success(out, self.invoke(out, token=None,
+                                                   reservation_environment=environment))
+        self.assertIsNone(result['invocation'])
+
+    def test_removed_prepared_directory_prevents_any_scientific_launch_attempt(self):
+        for mode in ('cwd', 'events'):
+            with self.subTest(mode=mode):
+                out = self.base / mode
+                attempted = self.base / (mode + '-popen-attempted')
+                before = ("import shutil\n"
+                          "runtime = producer['runtime_evidence']\n"
+                          "original_run = runtime.run_process\n"
+                          "original_popen = runtime.subprocess.Popen\n"
+                          "def observe_popen(*args, **kwargs):\n"
+                          f" Path({str(attempted)!r}).write_text('attempted')\n"
+                          " return original_popen(*args, **kwargs)\n"
+                          "runtime.subprocess.Popen = observe_popen\n"
+                          "def remove_then_run(*args, **kwargs):\n"
+                          + (" path = Path(kwargs['cwd'])\n" if mode == 'cwd' else
+                             " path = Path(kwargs['env']['SALAH_EVIDENCE_DIR'])\n") +
+                          " shutil.rmtree(path)\n"
+                          " return original_run(*args, **kwargs)\n"
+                          "runtime.run_process = remove_then_run\n")
+                child = self.invoke(out, before_run=before)
+                self.assertEqual(child.returncode, 1, child.stdout + child.stderr)
+                result = json.loads((out / 'results.json').read_text(encoding='utf-8'))
+                self.assertFalse(attempted.exists(), execution_diagnostics(result))
+                self.assertEqual(len(result['commands']), 1, result)
+                row = result['commands'][0]
+                self.assertEqual(row['execution'], {'state': 'launch-failed', 'returnCode': None}, row)
+                self.assertIsNone(row['exitCode'], row)
+                preparation = row.get('launchPreparation')
+                self.assertIsInstance(preparation, dict, row)
+                self.assertEqual(preparation['status'], 'refused', preparation)
+                self.assertFalse(preparation['childAttempted'], preparation)
+                role = 'workingDirectory' if mode == 'cwd' else 'runtimeEvents'
+                self.assertTrue(any(item.get('role') == role for item in preparation['errors']), preparation)
+                path = next(item for item in preparation['paths'] if item['role'] == role)
+                self.assertFalse(path['existsAtLaunch'], preparation)
+                self.assertEqual(row['runtime']['records'], [], row)
+                self.assertFalse(result['complete'], result)
+                self.assertEqual(result['status'], 'INCOMPLETE', result)
+                self.assertEqual(list(self.child_temp.iterdir()), [])
+
+    def test_channel_preparation_failure_is_journaled_before_any_child_starts(self):
+        out = self.base / 'channel-collision'
+        before = ("runtime = producer['runtime_evidence']\n"
+                  "original_prepare = runtime.prepare_runtime\n"
+                  "def collide_with_fresh_channel(*args, **kwargs):\n"
+                  " Path(args[1]).mkdir(parents=True)\n"
+                  " return original_prepare(*args, **kwargs)\n"
+                  "runtime.prepare_runtime = collide_with_fresh_channel\n")
+        child = self.invoke(out, before_run=before)
+        self.assertEqual(child.returncode, 1, child.stdout + child.stderr)
+        result = json.loads((out / 'results.json').read_text(encoding='utf-8'))
+        self.assertEqual(len(result['commands']), 1, result)
+        row = result['commands'][0]
+        self.assertEqual(row['execution'], {'state': 'launch-failed', 'returnCode': None}, row)
+        self.assertIsNone(row['exitCode'], row)
+        self.assertIsNone(row['runtime'], row)
+        self.assertIsNone(row['launchedCommand'], row)
+        self.assertEqual(row['launchErrorDetails']['type'], 'FileExistsError', row)
+        log = (out / 'viewer-build.log').read_bytes()
+        self.assertIn(row['launchError'].encode('utf-8'), log)
+        self.assertEqual(row['logSha256'], hashlib.sha256(log).hexdigest())
+        self.assertEqual(child.stdout.splitlines(), ['viewer-build None'])
+        self.assertFalse(result['complete'])
+        self.assertEqual(result['status'], 'INCOMPLETE')
+        self.assertEqual(list(self.child_temp.iterdir()), [])
+
+    def test_retained_fixture_mode_keeps_receipts_and_short_name_metadata(self):
+        retained = self.base / 'retained'
+        with patch.dict(os.environ, {'R0028_SCIENTIFIC_EVIDENCE_DIR': str(retained)}):
+            fixture = ScientificBindingTests('test_standalone_run_api_does_not_invent_parent_provenance')
+            fixture.setUp()
+            try:
+                out = fixture.base / 'receipt'
+                fixture.read_success(out, fixture.invoke(out, token=None, direct=True))
+            finally:
+                fixture.doCleanups()
+        self.assertTrue(out.is_dir(), 'retained mode must preserve receipts after unittest cleanup')
+        self.assertEqual(fixture.base.parent, retained)
+        self.assertTrue(fixture.base.name.startswith('case-'))
+        self.assertLess(len(fixture.base.name), 24)
+        self.assertEqual(json.loads((fixture.base / 'test-name.json').read_text()),
+                         {'testId': fixture.id()})
 
     def test_receipt_binds_invocation_and_canonical_output_directory(self):
         # Missing/wrong parent token or a noncanonical path lets an old receipt be mistaken for this run.

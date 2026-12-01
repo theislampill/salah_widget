@@ -466,6 +466,10 @@ it does not promise arbitrary Windows path lengths. Scientific launch journals r
 the resolved requested cwd and structured OS error; the real-child control corroborates
 that path against the viewer's observed cwd. Timeout/cancellation preserves bounded owned-tree cleanup
 facts without manufacturing a missing terminal or awarding completion.
+Custom Node reporter CLI operands use encoded file URIs because Node imports them
+as modules; descriptor/environment filesystem paths and byte checks stay native.
+Copied mutation product specimens preserve exact UTF-8 bytes so platform newline
+translation cannot introduce an unrelated source-pin failure.
 
 Optional top-level native-runner launch diagnostics use operator stderr; scientific child and
 mutation-phase diagnostics stay in their respective human logs. Node descendant diagnostics use a separate per-stream
@@ -478,5 +482,18 @@ mutation, then the selected witness's owned failure callbacks and ordinary exit 
 with no error callbacks, unrelated runtime failures or witness-source drift. Raw logs
 remain diagnostics. An unavailable baseline, forged failure-looking text or interrupted
 run cannot establish a kill. This test-tool boundary supplies no ledger discharge.
-Frozen Linux, hosted Windows Server and owner Windows 11 evidence retain separate
-pending fields; the repair changes no acceptance or closure decision.
+The [second Windows round](R0028-windows-round-two.md) adds a prepared launch
+contract, not another source of test success. `launchPreparation` records existing
+directory/file identities, bound helper bytes, ownership and the final prelaunch
+check. A refusal precedes process creation, retains a null observed child return
+code, and cannot receive ledger or mutation-kill credit. Scientific outputs exist
+before launch through one-use current reservations; old directories are never
+restamped. The scientific journal retains an attempted row even when preparation
+fails. A caught Node descendant preparation refusal remains a typed incomplete
+issue. These records conserve existing failures and cannot make an incomplete
+runtime complete. Diagnostics additionally print temporary paths and their
+existence at launch, without token values.
+
+The full Windows worktree gate and Linux gate retain separate exact-head evidence;
+owner Windows 11 evidence remains a separate platform obligation. The repair
+changes no acceptance or closure decision.

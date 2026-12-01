@@ -1,0 +1,36 @@
+test_debug_runtime_reports_paths_and_keys_without_environment_values (__main__.RunnerCliTests.test_debug_runtime_reports_paths_and_keys_without_environment_values) ... FAIL
+test_nested_temporary_workspaces_stay_in_initial_receipt_without_path_growth (__main__.RuntimeLaunchPortabilityTests.test_nested_temporary_workspaces_stay_in_initial_receipt_without_path_growth) ... FAIL
+test_timeout_stops_a_ready_descendant_before_receipt_capture (__main__.RuntimeLaunchPortabilityTests.test_timeout_stops_a_ready_descendant_before_receipt_capture) ... FAIL
+
+======================================================================
+FAIL: test_debug_runtime_reports_paths_and_keys_without_environment_values (__main__.RunnerCliTests.test_debug_runtime_reports_paths_and_keys_without_environment_values)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/0cd4750fea45/salah_widget/tests/test_native_regression_runner.py", line 447, in test_debug_runtime_reports_paths_and_keys_without_environment_values
+    self.assertEqual(child.returncode, 0, child.stdout + child.stderr)
+AssertionError: 2 != 0 : usage: run_native_regressions.py [-h] [--root ROOT] --output OUTPUT
+                                 [--select SELECT [SELECT ...]]
+                                 [--timeout TIMEOUT]
+run_native_regressions.py: error: unrecognized arguments: --debug-runtime
+
+
+======================================================================
+FAIL: test_nested_temporary_workspaces_stay_in_initial_receipt_without_path_growth (__main__.RuntimeLaunchPortabilityTests.test_nested_temporary_workspaces_stay_in_initial_receipt_without_path_growth)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/0cd4750fea45/salah_widget/tests/test_native_regression_runner.py", line 578, in test_nested_temporary_workspaces_stay_in_initial_receipt_without_path_growth
+    self.assertEqual(Path(first['TMP']).parent, anchor)
+AssertionError: Posix[35 chars]t/tmp/nested-nested-nested-nested-nested-neste[53 chars]tmp') != Posix[35 chars]t/tmp')
+
+======================================================================
+FAIL: test_timeout_stops_a_ready_descendant_before_receipt_capture (__main__.RuntimeLaunchPortabilityTests.test_timeout_stops_a_ready_descendant_before_receipt_capture)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/0cd4750fea45/salah_widget/tests/test_native_regression_runner.py", line 649, in test_timeout_stops_a_ready_descendant_before_receipt_capture
+    self.assertFalse(alive(pid), 'timeout left the ready descendant running')
+AssertionError: True is not false : timeout left the ready descendant running
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.438s
+
+FAILED (failures=3)

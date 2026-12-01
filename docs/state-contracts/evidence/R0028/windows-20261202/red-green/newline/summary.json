@@ -1,0 +1,101 @@
+{
+  "schema": "salah-r0028-newline-repair-evidence/1",
+  "scope": "Hosted failure diagnosis plus Linux real-child RED/GREEN with only Windows HTML text-write newline translation forced; not frozen-head or native Windows qualification.",
+  "hostedFirst": {
+    "runId": 46680111319,
+    "runUrl": "https://github.com/theislampill/salah_widget/actions/runs/46680111319",
+    "jobId": 142758769198,
+    "head": "f40a6f1cc7d9c837aed1b55abfd15e1398bbaca5",
+    "artifactId": 15503054155,
+    "originalArtifactSha256": "a48a2986184a64ca1760ec0226ee4a0b11b8bb1f75ae13f39779dc3296ef36c2",
+    "originalArtifactBytes": 4684009,
+    "host": {
+      "platform": "Windows-10-10.0.26100-SP0",
+      "python": "3.11.9",
+      "pythonExecutable": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe",
+      "node": "v24.14.0"
+    },
+    "controllerVerdict": "FAIL",
+    "outcomeModelTests": 126,
+    "outcomeModelFailCases": 7,
+    "copiedProductControlFailures": 4,
+    "observed": "All four copied-product controls reported SetupError before their intended behavior. The registered assertion suites using the original LF index passed.",
+    "limitation": "The hosted outer log preserves SetupError categories; these four inner temporary specimen logs were not retained by the first workflow."
+  },
+  "publishedRepair": "cf69ab4994e603fb7ccb8cd37d0fd508d5bd62c8",
+  "secondHostedRun": {
+    "runId": 46682810466,
+    "head": "cf69ab4994e603fb7ccb8cd37d0fd508d5bd62c8",
+    "result": "not-claimed-in-this-evidence"
+  },
+  "cause": "Path.write_text with the Windows default newline changes LF to CRLF throughout the copied HTML and invalidates untouched prerequisite digest pins. Both specimen writers now write exact UTF-8 bytes.",
+  "localRuns": [
+    {
+      "name": "original-four-red",
+      "commandDocument": "commands.md#original-four-controls-red",
+      "exitCode": 1,
+      "tests": 4,
+      "failures": 4,
+      "errors": 0,
+      "seconds": 6.538,
+      "rawLog": "red/unittest.log",
+      "rawSummary": "red/summary.json",
+      "testSourceSha256": "a8c72f60c5617b0a5f9370103eeceb18f8563f5c91e8b5200002be8717c78229",
+      "sourceBinding": "Pre-edit test source matches the clean file at the first hosted head; hash read from that Git blob at packaging, not recorded by the four-test command."
+    },
+    {
+      "name": "added-regression-red",
+      "commandDocument": "commands.md#added-regression-before-the-repair-red",
+      "exitCode": 1,
+      "tests": 1,
+      "failedSubtests": 2,
+      "errors": 0,
+      "seconds": 1.747,
+      "rawFixtureRoot": "red/fixtures/test_product_copies_preserve_bytes_under_windows_text_newlines/",
+      "outerLog": null,
+      "testSourceSha256": null,
+      "limitation": "Result observed in tool output. The outer unittest output and intermediate source digest were not saved; retained child evidence is unmodified."
+    },
+    {
+      "name": "original-four-and-added-regression-green",
+      "commandDocument": "commands.md#original-four-controls-and-added-regression-green",
+      "exitCode": 0,
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "seconds": 34.545,
+      "rawLog": "green/unittest.log",
+      "rawSummary": "green/summary.json",
+      "testSourceSha256": "3c1fcfe4ff7244f418f2907a5a02a83299e04beb95500e271f766551dd544b22",
+      "sourceBinding": "SHA recorded by the completed local command matches the subsequently published repair."
+    }
+  ],
+  "unchangedSpecimenComparison": {
+    "red": {
+      "member": "red/fixtures/test_product_copies_preserve_bytes_under_windows_text_newlines/1/unchanged.html",
+      "sha256": "f1792e483a2c58b7a80a5fa384b678a9354c65303488ea45a3564952ce5aa02a",
+      "lfBytes": 9081,
+      "crlfPairs": 9081,
+      "firstPaintExpectedSha256": "f78bcd7a73b3d489e5138b9d2831e45347e1f9800649da4bb551b933e947afe8",
+      "firstPaintActualSha256": "b306ed43f09cad616e9f18c0bd396ed64330228516221f6fc38f5f25363f4d97"
+    },
+    "green": {
+      "member": "green/fixtures/test_product_copies_preserve_bytes_under_windows_text_newlines/1/unchanged.html",
+      "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61",
+      "lfBytes": 9081,
+      "crlfPairs": 0,
+      "firstPaintExpectedSha256": "f78bcd7a73b3d489e5138b9d2831e45347e1f9800649da4bb551b933e947afe8",
+      "firstPaintActualSha256": "f78bcd7a73b3d489e5138b9d2831e45347e1f9800649da4bb551b933e947afe8"
+    }
+  },
+  "archive": {
+    "path": "raw-evidence.tar.xz",
+    "format": "tar.xz",
+    "bytes": 919684,
+    "sha256": "861c41fd09a32c238e117ae3293a998319f2f8eb2376b2fa3bc46a1802b7a36f"
+  },
+  "memberIndex": "member-index.json",
+  "memberCount": 133,
+  "uncompressedBytes": 27413821,
+  "integrityVerification": "Every extracted member size and SHA-256 matched the index after archive creation; no raw log, runtime record, helper, or copied specimen was edited."
+}

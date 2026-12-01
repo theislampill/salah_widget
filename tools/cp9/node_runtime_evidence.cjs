@@ -20,6 +20,37 @@ if (process.env.SALAH_EVIDENCE_DIR && process.env.SALAH_EVIDENCE_TOKEN) {
   const reporterHash = process.env.SALAH_EVIDENCE_NODE_REPORTER_SHA256 || '';
   const debug = process.env.SALAH_EVIDENCE_DEBUG === '1';
   const debugDirectory = process.env.SALAH_EVIDENCE_DEBUG_DIR || '';
+  const lstat = fs.lstatSync.bind(fs), readBytes = fs.readFileSync.bind(fs);
+  let channel;
+  try { channel = JSON.parse(channelText); } catch { channel = null; }
+  const launchPaths = [
+    { path: directory, type: 'directory' },
+    { path: path.dirname(__filename), type: 'directory' },
+    ...(channel?.directory ? [{ path: channel.directory, type: 'directory' }] : []),
+    ...(channel?.helpers || [{ path: __filename }]).map(helper => ({ ...helper, type: 'file' })),
+  ].map(item => {
+    try {
+      const identity = lstat(item.path, { bigint: true });
+      return { ...item, device: identity.dev, inode: identity.ino };
+    } catch { return item; }
+  });
+
+  function verifyLaunchPaths() {
+    for (const item of launchPaths) {
+      let valid = false;
+      try {
+        const observed = lstat(item.path, { bigint: true });
+        valid = observed.dev === item.device && observed.ino === item.inode &&
+          (item.type === 'directory' ? observed.isDirectory() : observed.isFile()) &&
+          (!item.sha256 || createHash('sha256').update(readBytes(item.path)).digest('hex') === item.sha256);
+      } catch { /* Missing or inaccessible prepared paths refuse the launch. */ }
+      if (!valid) {
+        const error = new Error('Prepared runtime path is missing, replaced or changed: ' + item.path);
+        error.code = 'R0028_LAUNCH_PREPARATION';
+        throw error;
+      }
+    }
+  }
   const stream = randomUUID();
   const evaluations = new Map();
   const evaluationLaunches = new Map();
@@ -503,16 +534,21 @@ if (process.env.SALAH_EVIDENCE_DIR && process.env.SALAH_EVIDENCE_TOKEN) {
     return result;
   }
 
-  function debugChildLaunch(id, mode, executable, environmentKeys) {
+  function debugChildLaunch(id, mode, executable, environment) {
     if (!debug || !debugDirectory) return;
     try {
       // Diagnostics have no protocol or runtime-evidence authority. Keep them
       // outside stdout/stderr and the event channel so debug cannot change a verdict.
       if (path.resolve(debugDirectory) === path.resolve(directory)) return;
+      const exists = value => { try { return Boolean(value) && lstat(value).isDirectory(); } catch { return false; } };
       fs.appendFileSync(path.join(debugDirectory, stream + '.jsonl'), JSON.stringify({
         phase: 'node-child-launch', stream, pid: process.pid, threadId: workers.threadId,
         launch: id, mode, executable: typeof executable === 'string' ? executable : null,
-        eventsDirectory: directory, preload: __filename, environmentKeys: environmentKeys.slice().sort() }) + '\n',
+        eventsDirectory: directory, preload: __filename, environmentKeys: Object.keys(environment).sort(),
+        temporaryRoot: environment.SALAH_REGRESSION_TEMP_ROOT || null,
+        temporaryDirectory: environment.TMP || null,
+        temporaryRootExistsAtLaunch: exists(environment.SALAH_REGRESSION_TEMP_ROOT),
+        temporaryDirectoryExistsAtLaunch: exists(environment.TMP) }) + '\n',
       { encoding: 'utf8', mode: 0o600 });
     } catch { /* Optional diagnostics cannot change the observed command. */ }
   }
@@ -552,9 +588,12 @@ if (process.env.SALAH_EVIDENCE_DIR && process.env.SALAH_EVIDENCE_TOKEN) {
       ? { ...options, envPairs: childEnvironmentPairs(options.envPairs, id) } : options;
     if (debug && Array.isArray(tagged?.envPairs)) {
       debugChildLaunch(id, 'spawn', options?.file,
-        tagged.envPairs.map(pair => pair.slice(0, pair.indexOf('='))));
+        Object.fromEntries(tagged.envPairs.map(pair => {
+          const index = pair.indexOf('='); return [pair.slice(0, index), pair.slice(index + 1)];
+        })));
     }
     try {
+      verifyLaunchPaths();
       return Reflect.apply(spawn, child, [tagged]);
     } catch (error) {
       if (!ended) {
@@ -579,9 +618,10 @@ if (process.env.SALAH_EVIDENCE_DIR && process.env.SALAH_EVIDENCE_TOKEN) {
       if (options == null || typeof options === 'object' && !Array.isArray(options)) {
         args[optionIndex] = { ...options, env: childEnvironment(options?.env, id) };
         if (debug) debugChildLaunch(id, mode, mode === 'execSync' || options?.shell ? null : args[0],
-          Object.keys(args[optionIndex].env));
+          args[optionIndex].env);
       }
       try {
+        verifyLaunchPaths();
         const result = Reflect.apply(original, this, args);
         end(id, 'process', mode, mode === 'spawnSync'
           ? { launched: Boolean(result.pid), pid: result.pid, code: result.status,
@@ -616,6 +656,7 @@ if (process.env.SALAH_EVIDENCE_DIR && process.env.SALAH_EVIDENCE_TOKEN) {
       workers.setEnvironmentData(workerParentKey, { token, parentStream: stream, launch: id });
       let worker;
       try {
+        verifyLaunchPaths();
         worker = Reflect.construct(target, args, newTarget);
       } catch (error) {
         end(id, 'worker', 'worker', { launched: false, error });

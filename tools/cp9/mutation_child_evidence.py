@@ -40,13 +40,21 @@ def capture(request):
     return observation(request, runtime)
 
 
-def observation(request, runtime, **extra):
+def required_runtime_issues(runtime):
+    if runtime is None:
+        return [runtime_evidence.issue('runtime-channel-unprepared',
+                                       'mutation child runtime channel was not prepared')]
     issues = runtime_evidence.runtime_issues(runtime)
     binding = runtime_evidence.verify_runtime_bytes(runtime)
     if binding:
         issues.append(runtime_evidence.issue('runtime-retained-identity', binding))
+    return issues
+
+
+def observation(request, runtime, **extra):
+    issues = required_runtime_issues(runtime)
     try:
-        assertions = assertion_evidence.classify_assertions(runtime)
+        assertions = assertion_evidence.classify_assertions(runtime or {})
     except (KeyError, TypeError, ValueError) as error:
         # A malformed assertion record cannot suppress already captured process
         # failures or make the raw child receipt disappear.
@@ -56,10 +64,55 @@ def observation(request, runtime, **extra):
                'runtime': runtime, 'runtimeIssues': issues, 'assertions': assertions, **extra}
     retained = publish(request['receiptPath'], receipt)
     return {'execution': request['execution'], 'scope': request.get('scope'),
-            'runtimeComplete': runtime.get('complete') is True and not issues,
+            'runtimeComplete': runtime is not None and runtime.get('complete') is True and not issues,
             'runtimeIssues': issues, 'assertions': assertions, 'receipt': retained,
-            'runtimeFailures': [record for record in runtime.get('records', [])
+            'runtimeFailures': [record for record in (runtime or {}).get('records', [])
                                 if record['event'] in ('uncaught', 'rejection', 'exception')], **extra}
+
+
+def execute_child(request, *, timeout=None):
+    """Retain launch refusal separately from an observed child return code."""
+    descriptor, preparation = None, None
+    stdout, stderr = b'', b''
+    facts = {}
+    try:
+        argv, environment, descriptor = runtime_evidence.prepare_runtime(
+            request['argv'], request['directory'], os.environ,
+            bound_inputs=request['boundInputs'], cwd=request['cwd'])
+        # This bridge requires separate byte streams, while sharing the same
+        # final prelaunch decision and owned-tree cleanup as the other owners.
+        preparation = runtime_evidence.validate_launch_paths(environment, cwd=request['cwd'])
+        runtime_evidence.runtime_debug('launch', environment, cwd=request['cwd'],
+                                       launchPreparation=preparation)
+        preparation['childAttempted'] = True
+        child = subprocess.Popen(argv, cwd=request['cwd'], env=environment,
+                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                 start_new_session=os.name == 'posix')
+    except (OSError, ValueError) as error:
+        preparation = getattr(error, 'launchPreparation', preparation)
+        execution = {'state': 'launch-failed', 'returnCode': None}
+        facts['launchError'] = {'type': type(error).__name__, 'message': str(error),
+                                'errno': getattr(error, 'errno', None),
+                                'winerror': getattr(error, 'winerror', None)}
+    else:
+        state = 'exited'
+        try:
+            stdout, stderr = child.communicate(timeout=timeout)
+        except (subprocess.TimeoutExpired, KeyboardInterrupt) as error:
+            state = 'cancelled' if isinstance(error, KeyboardInterrupt) else 'timed-out'
+            facts['termination'] = runtime_evidence._terminate_process_tree(child)
+            stdout, stderr = child.communicate()
+        execution = {'state': state, 'returnCode': child.returncode}
+    facts['launchPreparation'] = preparation
+    Path(request['receiptPath']).parent.mkdir(parents=True, exist_ok=True)
+    logs = {}
+    for name, data in (('stdout', stdout), ('stderr', stderr)):
+        path = Path(request['receiptPath'] + '.' + name + '.log')
+        path.write_bytes(data)
+        logs[name] = {'path': str(path), 'sha256': runtime_evidence.sha256(data)}
+    facts['logs'] = logs
+    runtime = runtime_evidence.capture_runtime(descriptor, execution)
+    return execution, runtime, stdout, stderr, facts
 
 
 def isolated_control(request):
@@ -73,42 +126,25 @@ def isolated_control(request):
             or request['boundInputs'].get(specimen['path']) != specimen['sha256']
             or runtime_evidence.sha256(Path(specimen['path']).read_bytes()) != specimen['sha256']):
         raise ValueError('negative control source differs from its fixed launch identity')
-    argv, environment, descriptor = runtime_evidence.prepare_runtime(
-        request['argv'], request['directory'], os.environ, bound_inputs=request['boundInputs'])
-    child = subprocess.Popen(argv, cwd=request['cwd'], env=environment, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-    state = 'exited'
-    try:
-        stdout, stderr = child.communicate(timeout=request['timeout'])
-    except subprocess.TimeoutExpired:
-        state = 'timed-out'
-        child.kill()
-        stdout, stderr = child.communicate()
-    execution = {'state': state, 'returnCode': child.returncode}
-    Path(request['receiptPath'] + '.stdout.log').write_bytes(stdout)
-    Path(request['receiptPath'] + '.stderr.log').write_bytes(stderr)
-    runtime = runtime_evidence.capture_runtime(descriptor, execution)
-    return observation(dict(request, execution=execution), runtime,
+    execution, runtime, stdout, stderr, facts = execute_child(request, timeout=request['timeout'])
+    return observation(dict(request, execution=execution), runtime, **facts,
                        negativeControl={'name': request['control'], 'specimen': specimen},
                        stdout=stdout.decode('utf-8', errors='replace'), stderr=stderr.decode('utf-8', errors='replace'))
 
 
 def bootstrap(request):
-    argv, environment, descriptor = runtime_evidence.prepare_runtime(
-        request['argv'], request['directory'], os.environ,
-        bound_inputs=request['boundInputs'])
-    result = subprocess.run(argv, cwd=request['cwd'], env=environment, capture_output=True)
-    execution = {'state': 'exited', 'returnCode': result.returncode}
-    runtime = runtime_evidence.capture_runtime(descriptor, execution)
-    issues = runtime_evidence.runtime_issues(runtime)
-    binding = runtime_evidence.verify_runtime_bytes(runtime)
-    if binding:
-        issues.append(runtime_evidence.issue('runtime-retained-identity', binding))
-    publish(request['receiptPath'], {'execution': execution, 'runtime': runtime, 'runtimeIssues': issues})
-    sys.stdout.buffer.write(result.stdout)
-    sys.stderr.buffer.write(result.stderr)
+    execution, runtime, stdout, stderr, facts = execute_child(request)
+    issues = required_runtime_issues(runtime)
+    publish(request['receiptPath'], {'execution': execution, 'runtime': runtime, 'runtimeIssues': issues, **facts})
+    sys.stdout.buffer.write(stdout)
+    sys.stderr.buffer.write(stderr)
+    if 'launchError' in facts:
+        sys.stderr.write('\nMutation bridge launch-failed: ' + facts['launchError']['message'] + '\n')
     if issues:
         sys.stderr.write('\nIndependent runtime evidence refused mutation completion: '+json.dumps(issues)+'\n')
-    return result.returncode if result.returncode else 1 if issues else 0
+    if execution['state'] != 'exited':
+        return 1
+    return execution['returnCode'] if execution['returnCode'] else 1 if issues else 0
 
 
 def main():
@@ -119,7 +155,11 @@ def main():
     if sys.argv[1] == 'bootstrap':
         return bootstrap(request)
     if sys.argv[1] == 'isolated-control':
-        print(json.dumps(isolated_control(request), ensure_ascii=True))
+        observed = isolated_control(request)
+        print(json.dumps(observed, ensure_ascii=True))
+        if observed['execution']['state'] == 'launch-failed':
+            sys.stderr.write('Mutation bridge launch-failed: ' + observed['launchError']['message'] + '\n')
+            return 1
         return 0
     raise ValueError('unsupported mutation evidence mode')
 
