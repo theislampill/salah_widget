@@ -81,8 +81,8 @@ function expectedProperty(property) {
 }
 
 function assertCompatibleSelectors(args) {
-  assert.ok(!args.has('--named-mutants') || !args.has('--generated-mutants'),
-    'cannot combine --named-mutants and --generated-mutants');
+  const selected = ['--mutants', '--named-mutants', '--generated-mutants'].filter(flag => args.has(flag));
+  assert.ok(selected.length <= 1, 'cannot combine ' + selected.join(' and '));
 }
 
 async function campaign({ args, root, scratch, site, entries, generated, measure }) {

@@ -84,23 +84,20 @@
       parentSha256:'2d7f3d621b7e0090ed444d52459bd91b6c84f582e7a371fcadb5dd9701352069',
       transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.',
       layout:'config,first-paint,native,sky,moon-file,moon-host'}),
-    // R0040 candidate rebind (issue 145): rain-only native corrections; existing split-tier pins and previous retained inputs stay.
+    // R0040 historical inputs (issue 145): rain-only native corrections and their generated parent.
     '5466d49511c8ee8ee16ebfa19652a87c8dab2b9e50ffdc7d934b32ae0e44e5c0':Object.freeze({
-      profile:'current-authored-native',kind:'current-authored-source',commit:'candidate',path:'src/native/index.html',layout:'config,native'}),
+      profile:'retained-historical-native',kind:'historical-source',commit:'90073034fe5de86f056f91f0b8102395cde531d7',path:'src/native/index.html',layout:'config,native'}),
     '54b661f24cf77a5c0a06f22c116a0ce6f72c2d221d3ac66e9b10f70560580869':Object.freeze({
-      profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'candidate',path:'index.html',
+      profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'90073034fe5de86f056f91f0b8102395cde531d7',path:'index.html',
       parentSha256:'4c10d3c074c6151c49488065f03f63b3e18e09c71d8e42dfe6e756ef6d211c7e',
       transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.',
       layout:'config,first-paint,native,sky,moon-file,moon-host'}),
-    // R0041 (issue 143) CANDIDATE, same branch: the authored source (SalahMoonHost.capture phase-direction authority
-    // nativeLunarPhaseDirection, outside nativeLunarSnapshot; publish decode handling; moonTruth labels for the phase disc,
-    // slot state and limitation) and the legacy-Moon structural control of its generated index. Their current digests
-    // are the two keys and the parentSha256 below (rebound by tools/qa/r0041/rebind-pins.cjs; no digest is repeated in
-    // this comment). Awaits independent source review. Every entry below remains admitted.
+    // R0041 historical inputs (issue 143): the authored source from the owner-gate change and the
+    // separate generated parent from the preview-clear rebind (tools/qa/r0041/rebind-pins.cjs).
     '7f9eb1514f8d96097273d1ce9be6607b82ccb0c6df41a5094508dab787401249':Object.freeze({
-      profile:'current-authored-native',kind:'current-authored-source',commit:'candidate',path:'src/native/index.html',layout:'config,native'}),
+      profile:'retained-historical-native',kind:'historical-source',commit:'c111cdf04ad2cd7b1b995799ac943a5b36602c41',path:'src/native/index.html',layout:'config,native'}),
     'fdaafbab85c94218ef719fb14f17064ffee3e2dea3542d6fcbf59f533adf3782':Object.freeze({
-      profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'candidate',path:'index.html',
+      profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'6921eb759be93ff8ae28dd519c0257ded6744ba6',path:'index.html',
       parentSha256:'88411488017ea590e6b4c5a21adc143977c0907089eabb80b0cbe8f0ba18a8a1',
       transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.',
       layout:'config,first-paint,native,sky,moon-file,moon-host'}),

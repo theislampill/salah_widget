@@ -86,10 +86,14 @@ function browserChecks({ phase, forced }) {
       rule.selectorText?.split(',').map(value => value.trim()).includes('.atmo .anticrep') &&
       rule.style.getPropertyValue('display') === 'none' && rule.style.getPropertyPriority('display') === 'important');
     check(!!group, 'active generated hide group');
-    // CSSOM aliases are coalesced by some engines. Check the two authored
-    // compatibility lanes independently from the measured computed mask.
-    const fanRule = [...document.head.querySelectorAll('style')].flatMap(node =>
-      [...node.textContent.matchAll(/\.atmo\s+\.anticrep\s*\{([^{}]*)\}/g)].map(match => match[1]))
+    // CSSOM can coalesce aliases, so read both source declarations from the
+    // active authored sheet. Consume quoted strings and escapes before comments.
+    const uncomment = css => css.replace(/"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|\\[\s\S]|\/\*[\s\S]*?(?:\*\/|$)/g,
+      token => token.startsWith('/*') ? ' ' : token);
+    const fanRule = [...document.head.querySelectorAll(':scope > style')]
+      .filter(node => node.sheet && !node.sheet.disabled && matchMedia(node.media || 'all').matches)
+      .flatMap(node => [...uncomment(node.textContent).matchAll(/\.atmo\s+\.anticrep\s*\{([^{}]*)\}/g)]
+        .map(match => match[1]))
       .find(rule => /repeating-conic-gradient\(/.test(rule));
     for (const lane of ['-webkit-mask-image', 'mask-image']) {
       const declaration = fanRule?.split(';').find(item => item.split(':', 1)[0].trim().toLowerCase() === lane);

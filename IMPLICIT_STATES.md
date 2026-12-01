@@ -2881,7 +2881,9 @@ Original audit: **new (R0034 sky-physics registry pass)** · Status D / I / V: *
   The [S3 sampler](tests/r003c-fan-browser.cjs) separately admits evidence from the widget's timetable
   ([ISM-PRAY-003](#ism-pray-003)). The route records the fixture's `DD-MM-YYYY` request day, and the sampler
   compares it with `qaState().cache.prayerDate` after checking the current scene day and live zone. A mismatch
-  withholds fan sampling and the command terminal even when the widget has a valid timetable.
+  withholds fan sampling even when the widget has a valid timetable. During baseline sampling it
+  withholds the command terminal. During a campaign the target is unmeasured and measurement continues
+  for the remaining targets.
   Canonical neighbours remain ISM-SKY-005 (publication), ISM-WX-002/005 (weather decision and receipts),
   ISM-SKY-036 (visible Sun) and ISM-SKY-037 (composition). The proposed comparison has hidden B, exposed
   A1 and seeded-control build identities. The capture operator records the admitted timetable for the
@@ -3971,9 +3973,14 @@ Original audit: **new (NEW-F-05; carries EF01)** · Lane papers: [A](docs/audit/
 - **PROPOSED (R003C S3 registration).** The manifest writer registers the S3 browser command and lists its helpers as
   modules. The driver emits prefixed observation diagnostics and one bare JSON terminal for the runner's `auto`
   parser. The runner owns receipt admission, which requires a complete terminal with named browser cases.
-  Launch, route, fixture or missing observation errors withhold credit. The driver rejects conflicting campaign
-  selectors before launch and reconciles each selected target as detected, survived or unmeasured before exit.
-  The [observation code](tests/r003c-fan-observation.cjs) publishes exact check labels with diagnostic details.
+  The driver admits the requested CLI mode before installing the network guard, listening or launching.
+  An unknown option, conflicting campaign selection or invalid engine selection stops before those effects.
+  Launch, route, fixture or missing observation errors withhold credit. The [observation code](tests/r003c-fan-observation.cjs)
+  reports the phase, measurements and exact check labels with diagnostic details. The sampler requires the
+  requested phase and finite B and A1 rectangles, centre and cutoff to admit a clean observation.
+  A measured missing hide rule can report the B box and a binding failure without A1 layout.
+  The driver withholds the baseline terminal on incomplete observations. The campaign records incomplete
+  targets as unmeasured and reconciles every selected target before exit.
   The [campaign](tests/r003c-fan-mutants.cjs) credits detection only on an admitted subject with a label
   assigned to the seeded change, including phase where required. A different property mismatch leaves the
   control undetected. A surviving control fails the campaign.
@@ -3987,7 +3994,9 @@ Original audit: **new (NEW-F-05; carries EF01)** · Lane papers: [A](docs/audit/
   full authored inputs and legacy Moon structural controls by digest. On replacement, the pin writer preserves
   the old key and binds it to its verified revision. Readers of `admitScripts()` distinguish a current authored
   input from a historical one and can identify the historical structural control's generated parent.
-  The superseded R0035 pair retains admission under the merged baseline revision. The active R002F pair still
+  The superseded R0035, R0040 and R0041 inputs retain admission under verified revisions. R0041's
+  structural control is bound to the generated preview-clear rebind, with the authored input bound to
+  the earlier owner-gate revision. The active R002F pair still
   represents the current input. This proposal does not change the digest admission guard.
 - **PROPOSED (R0028 watchdogs).** Test verdict depends on machine load through wall-clock watchdogs. The source-bound VM fixtures bind one validated host timeout per realm. The VM throws `ERR_SCRIPT_EXECUTION_TIMEOUT` to its caller. An uncaught timeout fails the case. The [watchdog contract](docs/state-contracts/R0028.md#vm-watchdogs-in-source-bound-tests) records the default, override, controls and residual load dependence. The controls observe setup and later dispatch separately. They require an observed bounded finite call before submitting the infinite script and check that realm-local state survives interruption. Command completion and exact ledger adjudication remain separate. The existing status cells are unchanged.
 

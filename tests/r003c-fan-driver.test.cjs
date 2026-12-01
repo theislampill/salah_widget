@@ -17,6 +17,15 @@ const entryBytes = '<head><style>.c{overflow:hidden}</style>' + activeStyle +
 const structureFailure = 'one active native fan in its card atmosphere';
 const currentDay = '08-09-2026';
 
+function completeObservation(phase) {
+  return {
+    phase, mismatches: [], hidden: { box: { x: 0, y: 0, width: 0, height: 0 } },
+    exposed: { box: { x: -199.54, y: 365.16, width: 560, height: 560 },
+      card: { x: 0, y: 0, width: 325, height: 530 }, atmo: { x: 1, y: 1, width: 323, height: 528 } },
+    centerX: 79.46, centerY: 644.16, cutoff: 406.57
+  };
+}
+
 function widgetPrayerState(data) {
   const runtime = load();
   runtime.ctx.__routedPrayer = data;
@@ -31,7 +40,7 @@ async function makeCurrentPrayerState(route) {
 }
 
 function browserDouble({ fan = true, prayer = true, prayerDay = currentDay, documentRequest = true,
-  rightPage = true, inert = false, liveStyle = !inert } = {}) {
+  rightPage = true, inert = false, liveStyle = !inert, observe = completeObservation } = {}) {
   const observations = [];
   return {
     product: 'offline double',
@@ -64,7 +73,7 @@ function browserDouble({ fan = true, prayer = true, prayerDay = currentDay, docu
         async evaluate(fn, argument) {
           if (fn.name === 'browserChecks') {
             observations.push(argument.phase);
-            return { phase: argument.phase, mismatches: [] };
+            return observe(argument.phase);
           }
           const qaState = () => currentPrayerState;
           return vm.runInNewContext('(' + fn + ')(argument)', {
@@ -112,6 +121,10 @@ function fixture(file, { args = [], browser = browserDouble(), cli = false, prop
     if (id === 'node:http') return { createServer };
     if (id === 'node:timers/promises') return { setTimeout: async () => {} };
     if (id === './r003c-chromium.cjs') return { async launch() { effects.launch++; return browser; } };
+    if (id === './r003c-fan-mutants.cjs') return {
+      assertCompatibleSelectors: load(id).assertCompatibleSelectors,
+      campaign: () => assert.fail('invalid CLI arguments reached the campaign')
+    };
     if (property && id === './r003c-fan-mutation-inputs.cjs') {
       const inputs = load(id);
       return { ...inputs, changedValues: { [property]: inputs.changedValues[property] } };
@@ -169,11 +182,86 @@ test('browser command emits four named cases and exactly one bare terminal JSON 
   assert.equal(cli.processDouble.exitCode, 0);
 });
 
+const emptyObservation = phase => ({ phase, mismatches: [] });
+
+test('clean callbacks without measurements cannot earn baseline PASS or a terminal receipt', async () => {
+  const cli = fixture('r003c-fan-browser.cjs', { cli: true, browser: browserDouble({ observe: emptyObservation }) });
+  await cli.completion;
+  assert.equal(cli.processDouble.exitCode, 2);
+  assert.match(cli.errors.join('\n'), /before loader.*B fan box/);
+  assert.ok(cli.output.every(line => !line.startsWith('{')));
+});
+
 async function sample(browser, entry = 'index.html', inertSheet) {
   const driver = fixture('r003c-fan-browser.cjs');
   await driver.completion;
   return vm.runInContext('sample', driver.context)(browser, origin, entry, true, false, inertSheet);
 }
+
+for (const [name, change, message] of [
+  ['phase identity', result => { result.phase = 'loader applied'; }, /observation phase/],
+  ['B fan box', result => { delete result.hidden.box; }, /B fan box/],
+  ['A1 fan box', result => { delete result.exposed; }, /A1 fan box/],
+  ['finite A1 layout', result => { result.exposed.card.width = Infinity; }, /A1 card box/],
+  ['finite A1 center', result => { result.centerX = null; }, /finite A1 center and cutoff/],
+  ['finite A1 cutoff', result => { result.cutoff = NaN; }, /finite A1 center and cutoff/]
+]) {
+  test('a clean observation requires ' + name, async () => {
+    await assert.rejects(sample(browserDouble({ observe: phase => {
+      const result = completeObservation(phase);
+      if (phase === 'explicit class') change(result);
+      return result;
+    } })), message);
+  });
+}
+
+test('a measured generated hide binding failure can omit A1 layout', async () => {
+  const reading = await sample(browserDouble({ observe: phase => {
+    const { hidden } = completeObservation(phase);
+    return { phase, hidden, mismatches: [{ label: 'active generated hide group' }] };
+  } }));
+  assert.deepEqual([...reading.failures], [
+    'before loader: active generated hide group', 'explicit class: active generated hide group'
+  ]);
+});
+
+test('a commented-out fan rule cannot supply an authored mask lane', () => {
+  const filename = require.resolve('./r003c-fan-observation.cjs');
+  const context = vm.createContext({ module: { exports: {} } });
+  vm.runInContext(fs.readFileSync(filename, 'utf8'), context);
+  const activeRule = fs.readFileSync(path.join(__dirname, '../src/native/index.html'), 'utf8')
+    .match(/^\.atmo \.anticrep\{[^{}]*\}/m)[0];
+  const withoutPrefix = activeRule.replace(/-webkit-mask-image:[^;]+;/, '');
+  assert.notEqual(withoutPrefix, activeRule);
+  const box = () => ({ toJSON: () => ({ x: 0, y: 0, width: 0, height: 0 }) });
+  const fan = { getBoundingClientRect: box };
+  const fanStyle = { display: 'none', getPropertyValue: () => '' };
+  const classList = { contains: () => false };
+  const inlineStyle = { sheet: {}, textContent: '' };
+  const styleDeclaration = () => ({
+    getPropertyValue: () => '', setProperty() {}
+  });
+  const element = () => ({ style: styleDeclaration(), attachShadow: () => ({ append() {} }), remove() {} });
+  Object.assign(context, {
+    document: {
+      documentElement: { classList },
+      querySelector: () => ({ querySelector: () => fan, parentElement: { style: fanStyle } }),
+      querySelectorAll: () => [], createElement: element, body: { append() {} },
+      head: { querySelectorAll: selector => selector.includes('link') ? [] : [inlineStyle] }
+    },
+    location: { pathname: '/index.html' }, CSS: { supports: () => true },
+    getComputedStyle: () => fanStyle, matchMedia: () => ({ matches: true })
+  });
+  function authoredLaneFailures(css) {
+    inlineStyle.textContent = css;
+    return Array.from(vm.runInContext("browserChecks({ phase: 'before loader', forced: false }).mismatches",
+      context), mismatch => mismatch.label).filter(label => label.startsWith('authored '));
+  }
+  assert.deepEqual(authoredLaneFailures(activeRule), []);
+  assert.deepEqual(authoredLaneFailures(withoutPrefix), ['authored compatibility lane -webkit-mask-image']);
+  assert.deepEqual(authoredLaneFailures('/* ' + activeRule + ' */\n' + withoutPrefix),
+    ['authored compatibility lane -webkit-mask-image']);
+});
 
 test('a missing fan is scoreable only after independent document and timetable admission', async () => {
   const admitted = await sample(browserDouble({ fan: false }));
@@ -208,6 +296,36 @@ test('conflicting mutation selectors are rejected before listening or launch', a
   assert.equal(cli.effects.listen, 0);
   assert.equal(cli.effects.launch, 0);
   assert.equal(cli.processDouble.exitCode, 2);
+});
+
+for (const [args, message] of [
+  [['--generated-mutant'], /unknown option: --generated-mutant/],
+  [['--engine=chromium=extra'], /unknown engine/],
+  [['--engine=chromium', '--engine=firefox'], /one engine/],
+  [['--mutants', '--named-mutants'], /cannot combine --mutants and --named-mutants/]
+]) {
+  test('CLI refuses ' + args.join(' ') + ' before any effects', async () => {
+    const cli = fixture('r003c-fan-browser.cjs', { cli: true, args });
+    await cli.completion;
+    assert.equal(cli.processDouble.exitCode, 2);
+    assert.match(cli.errors.join('\n'), message);
+    assert.deepEqual(cli.effects, { guard: 0, listen: 0, launch: 0, write: 0 });
+    assert.deepEqual(cli.output, []);
+  });
+}
+
+test('an incomplete clean observation leaves the mutation target unmeasured', async () => {
+  const driver = fixture('r003c-fan-mutants.cjs');
+  const campaign = vm.runInContext(`
+    controls.splice(0, controls.length, controls.find(([name]) => name === 'font-class-show'));
+    campaign;
+  `, driver.context);
+  const result = await campaign(campaignOptions('--named-mutants', entry => sample(browserDouble({
+    observe: entry === 'index.html' ? emptyObservation : completeObservation
+  }), entry)));
+  assert.deepEqual({ ...result }, { controls: 1, targets: 2, detected: 0, survived: 1, unmeasured: 1 });
+  const verdicts = driver.output.map(line => JSON.parse(line.slice('R003C mutation '.length)));
+  assert.match(verdicts[0].error, /before loader.*B fan box/);
 });
 
 test('mutation campaign rejects an empty entry population', async () => {

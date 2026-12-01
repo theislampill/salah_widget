@@ -13,6 +13,7 @@ const { browserChecks } = require('./r003c-fan-observation.cjs');
 const root = path.resolve(__dirname, '..');
 const entries = ['index.html', 'offline.html'];
 const generated = 'real-sky/native-sky.css';
+const selectors = ['--mutants', '--named-mutants', '--generated-mutants'];
 const sha = value => require('node:crypto').createHash('sha256').update(value).digest('hex');
 const mime = { '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json',
   '.html': 'text/html; charset=utf-8', '.wasm': 'application/wasm', '.ttf': 'font/ttf', '.png': 'image/png', '.webp': 'image/webp' };
@@ -127,6 +128,28 @@ async function waitFor(page, fn, label, timeout = 22000) {
   throw new Error('fixture did not reach ' + label);
 }
 
+function requireBox(box, label) {
+  assert.ok(box && ['x', 'y', 'width', 'height'].every(field => Number.isFinite(box[field])),
+    label + ' requires a finite rectangle');
+}
+
+async function observePhase(page, phase, forced) {
+  const reading = await page.evaluate(browserChecks, { phase, forced });
+  assert.equal(reading?.phase, phase, 'observation phase matches the requested ' + phase);
+  assert.ok(Array.isArray(reading.mismatches), phase + ': expected observation mismatches array');
+  requireBox(reading.hidden?.box, phase + ': B fan box');
+  // A missing active hide group is itself a measured failure and prevents the A1 control.
+  if (!reading.exposed && reading.mismatches.some(({ label }) => label === 'active generated hide group')) return reading;
+  requireBox(reading.exposed?.box, phase + ': A1 fan box');
+  requireBox(reading.exposed.card, phase + ': A1 card box');
+  requireBox(reading.exposed.atmo, phase + ': A1 atmosphere box');
+  if (reading.mismatches.length === 0) {
+    assert.ok([reading.centerX, reading.centerY, reading.cutoff].every(Number.isFinite),
+      phase + ': expected finite A1 center and cutoff');
+  }
+  return reading;
+}
+
 async function sample(browser, origin, entry, forced, full = true, inertSheet) {
   const gate = Promise.withResolvers();
   const counts = { entry: 0, font: 0, prayer: 0, prayerDates: [], aborted: 0 };
@@ -169,13 +192,13 @@ async function sample(browser, origin, entry, forced, full = true, inertSheet) {
     }
     const results = [];
     for (const phase of ['before loader', 'explicit class']) {
-      results.push(await page.evaluate(browserChecks, { phase, forced }));
+      results.push(await observePhase(page, phase, forced));
     }
     gate.resolve();
     if (full) {
       await waitFor(page, () => document.documentElement.classList.contains('webfonts'), 'font loader class');
       assert.equal(counts.font, 1, 'synthetic font stylesheet consumed once');
-      results.push(await page.evaluate(browserChecks, { phase: 'loader applied', forced }));
+      results.push(await observePhase(page, 'loader applied', forced));
     }
     const mismatches = results.flatMap(({ phase, mismatches }) => mismatches.map(mismatch => ({ phase, ...mismatch })));
     const failures = mismatches.map(({ phase, label, detail }) => phase + ': ' + label + (detail ? ' ' + detail : ''));
@@ -187,13 +210,19 @@ async function sample(browser, origin, entry, forced, full = true, inertSheet) {
 }
 
 async function main() {
-  const args = new Set(process.argv.slice(2));
-  const mutationsRequested = ['--mutants', '--named-mutants', '--generated-mutants'].some(flag => args.has(flag));
+  const argv = process.argv.slice(2);
+  const engines = argv.filter(arg => arg.startsWith('--engine='));
+  for (const arg of argv) {
+    assert.ok(selectors.includes(arg) || engines.includes(arg), 'unknown option: ' + arg);
+  }
+  assert.ok(engines.length <= 1, 'specify at most one engine');
+  const engine = engines[0]?.slice('--engine='.length) ?? 'chromium';
+  assert.ok(['chromium', 'firefox', 'webkit'].includes(engine), 'unknown engine: ' + engine);
+  const args = new Set(argv);
+  const mutationsRequested = selectors.some(flag => args.has(flag));
   const mutants = mutationsRequested ? require('./r003c-fan-mutants.cjs') : null;
   mutants?.assertCompatibleSelectors(args);
   guard.install();
-  const engine = [...args].find(arg => arg.startsWith('--engine='))?.split('=')[1] ?? 'chromium';
-  assert.ok(['chromium', 'firefox', 'webkit'].includes(engine), 'unknown engine');
   const temp = fs.realpathSync(process.env.R003C_SCRATCH_ROOT ||
     (process.platform === 'win32' ? path.join(process.env.LOCALAPPDATA, 'Temp') : '/tmp'));
   const relative = path.relative(fs.realpathSync(root), temp);
