@@ -164,4 +164,25 @@ function probeSource() {
   ')(material,coverage,refined);';
 }
 
-module.exports = {verify, formula, probeSource};
+// A diagnostic B0 initial replay measures the intervention that the worker-only
+// seed omits. It reads the receiver's actual inputs and leaves its output intact.
+function initialProbeSource(calendar) {
+  const variants = V.candidates.filter(id => id !== 'B0').map(id =>
+    `${JSON.stringify(id)}:(${V.editCalendar(calendar, id)})`).join(',');
+  return '(' + function declareInitial(material, coverage, refined, baseline, identity, recipes) {
+    const Y = [0.2126, 0.7152, 0.0722];
+    const luminance = LUMINANCE;
+    const formula = FORMULA;
+    const gains = formula(material, coverage, refined);
+    const interventions = {};
+    for (const [arm, render] of Object.entries(recipes)) {
+      const output = render(material, coverage, refined);
+      const bytesEqualB0 = output.every((value, i) => Object.is(value, baseline[i]));
+      interventions[arm] = {g0: gains.B0, g: gains[arm.split('+')[0]], bytesEqualB0};
+    }
+    console.info('r003f-initial:' + JSON.stringify({identity, interventions}));
+  }.toString().replace('LUMINANCE', luminance.toString()).replace('FORMULA', formula.toString()) +
+    `)(material,coverage,linear,calendarLinear,result.physicalIdentity,{${variants}});`;
+}
+
+module.exports = {verify, formula, probeSource, initialProbeSource};

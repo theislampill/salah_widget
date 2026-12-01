@@ -3807,13 +3807,24 @@ Original audit: **new (R0041, issue 143)** · Status D / I / V: **not counted; p
   a measured rise at light onset and a larger rise when skipping a minute.
   An admitted, applicable DB2 failure survives missing sequence endpoints.
   Missing motion preferences limit coverage while preserving individual
-  DB2, DB3, onset and frame-drop findings.
-  A measured F-INV-5 maximum above one device pixel vetoes the row even when
-  other crossings are missing. A positive verdict needs all reference rows.
-  F-SURF keeps the nominal lit L* bound on finite registered tier pairs and
-  separately joins a compatible worker-only seed for each applicable raised
-  gain arm. A surviving seed fails qualification. Missing matched repeats
-  hold it inconclusive.
+  DB2, DB3, onset and frame-drop findings. The stills writer scores DB1 on
+  each admitted repeat with its registered same-repeat floor and same-altitude
+  reference. The motion writer compares completed arms with the matched B0
+  before opening another arm. A nominal violation becomes a provisional stop
+  with its source frame. The reporter admits the named result after isolation
+  finalization and propagates finalized nominal motion and opacity qualification
+  failures to the comparison. A seeded motion result retains its control identity.
+  A measured F-INV-5 maximum above one device pixel or a full-population mean
+  lower bound above 0.25 device px vetoes the row even when other crossings are
+  missing. A positive verdict needs all reference rows.
+  F-SURF keeps the nominal lit L* bound on finite registered tier pairs. The
+  local B0 initial replay records the gain and calendar byte comparison by
+  physical surface identity. The reporter distinguishes a byte-identical intervention,
+  unknown applicability, a luminance-preserving tone cue with equal gain and a
+  demonstrated gain change to the initial calendar surface. Only the last
+  requires the matched worker-only lightness discriminator. A
+  surviving seed fails qualification. Missing applicability or missing matched
+  repeats hold it inconclusive.
 - **Actors, readers and observability.** The capture tool writes settle trails and
   before/after receipts using `qaState`, `observe`, displayed sky state,
   composition classes, timetable pairs and texture href. The runner writes row admission,
@@ -4062,6 +4073,7 @@ Original audit: **new (NEW-F-05; carries EF01)** · Lane papers: [A](docs/audit/
 - **R0028 (issue 89) — documented / enforced / verified.** D: [R0028 contract](docs/state-contracts/R0028.md) (population, protocols, ledger fields, transitions, verdict `PASS_WITH_DECLARED_FAILURES (n)`, exit 3). I: enforced in `tools/cp9/run_native_regressions.py` (`load_population`, `census`, `load_ledger`, `adjudicate`) over `tests/regression-population.json` and `tests/expected-failures.json`. V: `tests/test_regression_ledger.py` (G-05..G-10 controls and six runner mutants, all killed; deleted or unlisted glob members are setup errors) beside the unchanged 42 R0017 runner controls; executor runner receipt on the candidate recorded in R0028.md. Unresolved: independent review (G-18), owner DG-1/DG-2, and the `pending-owner-decision` / `undetermined` entries listed in R0028.md.
 - **Proposed status (R0028, issue 89).** D / I / V **EIV / EEV / EIV**, taking effect only after independent review and acceptance; the cells above stay at the audit baseline until then.
 - **PROPOSED (R0028, issue 89).** Make the phase 1 case scope explicit in the existing population machine. The instrument defines literal row registrations, the manifest maintainer declares omissions with their owning orders, and the runner writes scope for receipt readers after classifying the terminal. A missing, stale or overlapping declaration, or a row-shaped literal passed to an unrecognised wrapper, fails the command. Scope is absent for a command without opt-in, null with a reason when an opted-in terminal cannot prove it, and a list with its count after successful reconciliation. See [R0028 §12](docs/state-contracts/R0028.md#12-case-scope-in-the-registered-population) for the scope convention, guards and offline controls. Other instrument conventions, ledger state and aggregate verdict rules retain their current owners.
+- **PROPOSED (R0028 scanner).** A second literal registration on a physical line fails scope reconciliation even when neither row executes. The instrument author owns the source lines. The runner emits `rowPopulationError` for downstream readers. [Shared-line and mutant controls](tests/test_regression_ledger.py) exercise that guard with a complete TAP terminal.
 - **PROPOSED (R0028 watchdogs).** Test verdict depends on machine load through wall-clock watchdogs. The source-bound VM fixtures bind one validated host timeout per realm. The VM throws `ERR_SCRIPT_EXECUTION_TIMEOUT` to its caller. An uncaught timeout fails the case. The [watchdog contract](docs/state-contracts/R0028.md#vm-watchdogs-in-source-bound-tests) records the default, override, controls and residual load dependence. The controls observe setup and later dispatch separately. They require an observed bounded finite call before submitting the infinite script and check that realm-local state survives interruption. Command completion and exact ledger adjudication remain separate.
 
 <a id="ism-bld-008"></a>

@@ -179,6 +179,22 @@ async function stills(C, site, a, cell, dir) {
     await probe.page.close();
   }
 
+  let initialProbe = null;
+  if (a.tier === 'initial' && a.style === 'shipped' && alt < 4 && f > 0.02 &&
+      ['d-all', 'leg-half-full', 'leg-crescent', 'leg-weather', 'owner'].includes(a.plan) &&
+      a.arms.some(arm => arm !== 'B0' && V.candidates.includes(arm) && !controlsFor(a, cell, arm))) {
+    const probe = await B.open(C, site, cell, {probe: true, tier: 'initial'});
+    try {
+      const settled = await B.settle(probe.page, 'initial', 'calendar', cell);
+      const identity = settled.state?.surface?.identity;
+      const interventions = settled.settled && identity ? probe.declarations.get(identity) ?? null : null;
+      if (interventions) initialProbe = {state: settled.state, servedSha256: probe.sha256, identity, interventions};
+      B.save(dir, 'initial-gain-declarations.json', {servedSha256: probe.sha256, identity, observed: settled.state, interventions});
+    } finally {
+      await probe.page.close();
+    }
+  }
+
   let hidden = null, opacityWitness = null;
   if (a.plan === 'd-all' && darkOpacity.length) {
     const o = await sample(C, site, a, cell, dir, 'Moon-hidden', {style: style + S.STYLES.hidden});
@@ -244,6 +260,12 @@ async function stills(C, site, a, cell, dir) {
       scored.referenceLitL = lit(ref.img, mask);
       scored.maskRegistered = true;
       scored.maskSha256 = maskSha256;
+      const intervention = initialProbe?.interventions[arm];
+      if (intervention && !controlsFor(a, cell, arm) && initialProbe.identity === c.state.surface.identity &&
+          initialProbe.identity === baseline.state.surface.identity &&
+          initialProbe.state.runtime.profile === c.state.runtime.profile && B.sameScene(initialProbe.state, c.state)) {
+        scored.initialIntervention = {...intervention, identity: initialProbe.identity, servedSha256: initialProbe.servedSha256};
+      }
       {
         const allow = await B.skyAllow(c.page, c.g, a.dpr);
         scored.sky = M.sky(c.img, geometry, a.dpr, allow, c.g.ui);
@@ -317,6 +339,11 @@ async function stills(C, site, a, cell, dir) {
         if (registeredFrame) {
           record.db2 = R.db2(c.state, alt, f, control);
           if (R.stopFor(record.db2)) return stop = result('andon');
+          if (a.scoreDb1 && alt > -2 && alt < 4) {
+            const bounds = {litL: lit(c.img, mask), referenceLitL: lit(ref.img, mask), maskSha256, referencePixelSha256: ref.sha256};
+            record.db1 = a.scoreDb1(record, bounds, registration, cell, control);
+            if (R.stopFor(record.db1)) return stop = result('andon');
+          }
         }
         if (a.plan === 'd-all' && registeredFrame) {
           record.maskSha256 = maskSha256;
@@ -434,46 +461,62 @@ function twoProportionP(a, b) {
     t * (0.319381530 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429)))));
 }
 
-function transition(dir, cells, arms) {
-  const phaseCells = f => cells.filter(c => c.scene.f === f).sort((a, b) => a.scene.alt - b.scene.alt);
-  const captureFor = (c, arm) => c?.captures?.find(x => x.arm === arm && x.repeat === 0 && x.settled);
-  const registrations = new Map();
-  const registration = cell => {
-    if (!registrations.has(cell.id)) {
-      registrations.set(cell.id, JSON.parse(fs.readFileSync(path.join(dir, cell.id, 'registration.json'))));
+const blendSceneKey = scene => JSON.stringify([scene.f, scene.wax, scene.instant, scene.H, scene.wx]);
+const captureFor = (cell, arm, repeat) => cell?.captures?.find(x => x.arm === arm && x.repeat === repeat && x.settled);
+
+function db1Scorer(dir, cells) {
+  const floors = new Map();
+  return (frame, bounds, {geometry: g, lit, width}, scene, control) => {
+    const endpoint = cells.find(c => c.scene.alt === -2 && blendSceneKey(c.scene) === blendSceneKey(scene));
+    const atFloor = captureFor(endpoint, frame.arm, frame.repeat);
+    const {litL, referenceLitL} = bounds;
+    const scored = {...bounds, lowerLitL: null, floor: null, seeded: Boolean(control), verdict: 'INCONCLUSIVE'};
+    if (!atFloor?.maskRegistered || !lit.length || ![litL, referenceLitL].every(Number.isFinite)) return scored;
+    const key = JSON.stringify([endpoint.id, atFloor.file]);
+    if (!floors.has(key)) {
+      const cellDir = path.join(dir, endpoint.id);
+      const {geometry} = JSON.parse(fs.readFileSync(path.join(cellDir, 'registration.json')));
+      const image = decodePng(fs.readFileSync(path.join(cellDir, atFloor.file)));
+      floors.set(key, {geometry, width: image.width, height: image.height, plane: M.Yplane(image)});
     }
-    return registrations.get(cell.id);
+    const {geometry: floor, width: w, height: h, plane} = floors.get(key);
+    const values = lit.map(p => {
+      const x = Math.floor(floor.cx + ((p % width + 0.5 - g.cx) / g.R) * floor.R);
+      const y = Math.floor(floor.cy + ((Math.floor(p / width) + 0.5 - g.cy) / g.R) * floor.R);
+      return x >= 0 && x < w && y >= 0 && y < h ? plane[y * w + x] : NaN;
+    });
+    if (!values.every(Number.isFinite)) return scored;
+    const lowerLitL = M.Lstar(M.mean(values));
+    return {...scored, lowerLitL, floor: {cell: endpoint.id, repeat: atFloor.repeat, file: atFloor.file,
+      pixelSha256: atFloor.pixelSha256},
+      verdict: R.verdict(litL >= lowerLitL - 0.5 && litL <= referenceLitL + 0.5)};
   };
+}
+
+function transition(cells, arms, repeats = 1) {
   const result = [];
-  for (const f of new Set(cells.map(c => c.scene.f))) {
-    const ordered = phaseCells(f), endpoint = ordered.find(c => c.scene.alt === -2);
+  const sceneKeys = cells.map(cell => blendSceneKey(cell.scene));
+  for (const key of new Set(sceneKeys)) {
+    const ordered = cells.filter((_, i) => sceneKeys[i] === key).sort((a, b) => a.scene.alt - b.scene.alt);
+    const {f, wax} = ordered[0].scene;
     for (const arm of arms) {
-      const atFloor = captureFor(endpoint, arm);
-      const image = atFloor && decodePng(fs.readFileSync(path.join(dir, endpoint.id, atFloor.file)));
-      const plane = image && M.Yplane(image);
-      const samples = ordered.map(c => {
-        const frame = captureFor(c, arm);
-        const litL = frame?.metrics?.litL ?? null, referenceLitL = frame?.referenceLitL ?? null;
-        let lowerLitL = null, db1 = null;
-        if (plane && litL != null && referenceLitL != null && c.scene.alt > -2 && c.scene.alt < 4) {
-          const floor = registration(endpoint).geometry, {geometry: g, lit, width} = registration(c);
-          const values = lit.map(p => {
-            const x = Math.floor(floor.cx + ((p % width + 0.5 - g.cx) / g.R) * floor.R);
-            const y = Math.floor(floor.cy + ((Math.floor(p / width) + 0.5 - g.cy) / g.R) * floor.R);
-            return x >= 0 && x < image.width && y >= 0 && y < image.height ? plane[y * image.width + x] : NaN;
-          });
-          if (values.length && values.every(Number.isFinite)) {
-            lowerLitL = M.Lstar(M.mean(values));
-            db1 = R.verdict(litL >= lowerLitL - 0.5 && litL <= referenceLitL + 0.5);
-          }
-        }
-        return {alt: c.scene.alt, litL, referenceLitL, lowerLitL, db1, db2: frame?.db2 ?? null};
+      const byRepeat = Array.from({length: repeats}, (_, repeat) => {
+        const samples = ordered.map(c => {
+          const frame = captureFor(c, arm, repeat);
+          return {alt: c.scene.alt, litL: frame?.db1?.litL ?? frame?.metrics?.litL ?? null,
+            referenceLitL: frame?.db1?.referenceLitL ?? frame?.referenceLitL ?? null,
+            lowerLitL: frame?.db1?.lowerLitL ?? null, db1: frame?.db1?.verdict ?? null, db2: frame?.db2 ?? null};
+        });
+        const full = S.TR_ALTS.every(alt => samples.some(s => s.alt === alt && s.litL != null));
+        const diffs = samples.slice(1).map((s, i) => s.litL == null || samples[i].litL == null ? null : s.litL - samples[i].litL);
+        const minusOne = samples.find(s => s.alt === -1)?.litL, floorLit = samples.find(s => s.alt === -2)?.litL;
+        return {repeat, samples, diffs, stepMinusTwoToMinusOne: minusOne == null || floorLit == null ? null : minusOne - floorLit,
+          monotonic: full ? R.verdict(diffs.every(v => v >= 0)) : 'INCONCLUSIVE'};
       });
-      const full = S.TR_ALTS.every(alt => samples.some(s => s.alt === alt && s.litL != null));
-      const diffs = samples.slice(1).map((s, i) => s.litL == null || samples[i].litL == null ? null : s.litL - samples[i].litL);
-      const minusOne = samples.find(s => s.alt === -1)?.litL, floorLit = atFloor?.metrics?.litL;
-      result.push({arm, f, samples, diffs, stepMinusTwoToMinusOne: minusOne == null || floorLit == null ? null : minusOne - floorLit,
-        monotonic: full ? R.verdict(diffs.every(v => v >= 0)) : 'INCONCLUSIVE'});
+      const {samples, diffs, stepMinusTwoToMinusOne} = byRepeat[0];
+      const monotonic = byRepeat.some(row => row.monotonic === 'FAIL') ? 'FAIL' :
+        byRepeat.every(row => row.monotonic === 'PASS') ? 'PASS' : 'INCONCLUSIVE';
+      result.push({arm, f, wax, samples, diffs, stepMinusTwoToMinusOne, monotonic, byRepeat});
     }
   }
   return result;
@@ -499,6 +542,7 @@ async function main(argv = process.argv.slice(2)) {
     zone: B.zone, dpr: a.dpr, tier: a.tier, plan: a.plan, style: a.style, control: a.control ?? null,
     arms: a.arms, repeats: a.repeat, planCells, expectedCells, obtainedCells: [], disposition: 'interrupted',
     isolationFinalized: false, cells: []};
+  if (['tr1', 'db2'].includes(a.plan)) a.scoreDb1 = db1Scorer(out, outData.cells);
   const checkpoint = () => {
     outData.missingCells = expectedCells.filter(id => !outData.obtainedCells.includes(id));
     outData.incompleteCells = outData.cells.filter(cell => cell.status !== 'captured').map(cell => cell.id);
@@ -507,15 +551,19 @@ async function main(argv = process.argv.slice(2)) {
   const recordCell = (id, scene, row) => {
     outData.cells.push({id, scene, ...row});
     outData.obtainedCells.push(id);
+    if (a.scoreDb1) outData.transition = transition(outData.cells, a.arms, a.repeat);
     const forbidden = row.captures?.find(cap =>
-      R.stopFor(cap.inv1) || R.stopFor(cap.db2) || R.opacityStop(cap.opacity) || R.cloudStop(cap.cloudComparison));
+      R.stopFor(cap.inv1) || R.stopFor(cap.db1) || R.stopFor(cap.db2) || R.stopFor(cap.db3) ||
+      R.opacityStop(cap.opacity) || R.cloudStop(cap.cloudComparison));
     if (forbidden) {
       const light = R.stopFor(forbidden.inv1);
-      const db2 = R.stopFor(forbidden.db2);
+      const blend = (['db1', 'db2', 'db3']).find(name => R.stopFor(forbidden[name]));
       const cloud = R.cloudStop(forbidden.cloudComparison);
-      const cause = light ? forbidden.inv1.cause : db2 ? 'DB2 blend weight or consumed light eligibility predicate failed' :
+      const blendCauses = {db1: 'DB1 lit lightness is outside the registered floor and reference bounds',
+        db2: 'DB2 blend weight or consumed light eligibility predicate failed', db3: 'DB3 rise exceeds the matched B0 maximum'};
+      const cause = light ? forbidden.inv1.cause : blend ? blendCauses[blend] :
         cloud ? 'cloud RGBA differs against stable B0 repeats' : 'peak coincides with a hidden-sky peak; stellar attribution unverified';
-      outData.andon = {row: light ? 'F-INV-1' : db2 ? 'F-DB' : cloud ? 'F-LEG-4' : 'F-INV-3',
+      outData.andon = {row: light ? 'F-INV-1' : blend ? 'F-DB' : cloud ? 'F-LEG-4' : 'F-INV-3',
         cell: id, arm: forbidden.arm, file: forbidden.file,
         pixelSha256: forbidden.pixelSha256, repeat: forbidden.repeat ?? null,
         cause};
@@ -584,7 +632,6 @@ async function main(argv = process.argv.slice(2)) {
         await C.context.close();
       }
     }
-    if (a.plan === 'tr1') outData.transition = transition(out, outData.cells, a.arms);
     finished = true;
   } catch (error) {
     outData.error = error.message;

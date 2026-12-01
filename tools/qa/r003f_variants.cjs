@@ -90,7 +90,7 @@ function inspect(html) {
   return {worker, pin, pinText: match[0][0], literalStart, end, initialStart, initialEnd};
 }
 
-function overlay(html, id, {initial = false, control = null, probeSource = null} = {}) {
+function overlay(html, id, {initial = false, control = null, probeSource = null, initialProbeSource = null} = {}) {
   assert.ok(candidates.includes(id) || id === 'B2' || id === 'NOCAP', 'unknown served arm');
   const info = inspect(html);
   const host = html.slice(info.initialStart, info.initialEnd);
@@ -115,6 +115,11 @@ function overlay(html, id, {initial = false, control = null, probeSource = null}
     if (!defects.includes('worker-only')) html = replaceExact(html, host, replaceExact(host, hostCode, editedCode));
     html = replaceExact(html, info.pinText, 'const MOON_WORKER_PIN=' + JSON.stringify(pin) + ';');
     assert.equal(inspect(html).worker, worker, 'worker literal round trip');
+  }
+  if (initialProbeSource) {
+    assert.ok(id === 'B0' && !control && !probeSource, 'initial gain probe requires a separate B0 replay');
+    const anchor = 'result.calendarLinear=calendarLinear;';
+    html = replaceExact(html, host, replaceExact(host, anchor, initialProbeSource(hostCode) + anchor));
   }
   for (const defect of defects) {
     if (defect === 'worker-only') continue;

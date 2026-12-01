@@ -785,14 +785,20 @@ def reconcile_row_population(root, spec, text, output):
         rf"{trivia}\({trivia}(?P<quote>['\"])(?P<row>{row_id}) "
         r"(?:\\[\s\S]|(?!\\|(?P=quote))[\s\S])*(?P=quote)",
         source)
+    seen_lines = set()
     for call in row_calls:
-        if call['row'] and call['wrapper'] not in ('test', 'later'):
+        if not call['row']:
+            continue
+        line_start = source.rfind('\n', 0, call.start('wrapper')) + 1
+        if call['wrapper'] not in ('test', 'later'):
             wrapper = call['wrapper']
             if wrapper[0] in ')]}':
                 # A compound callee can end in a call, subscript or grouped expression.
-                line_start = source.rfind('\n', 0, call.start('wrapper')) + 1
                 wrapper = source[line_start:call.end('wrapper')].strip()
             raise ValueError('unrecognised row wrapper ' + wrapper + ' for ' + call['row'])
+        if line_start in seen_lines:
+            raise ValueError('multiple literal row registrations on one line in ' + path)
+        seen_lines.add(line_start)
 
     # The actual registrations are the inventory. No second list of source rows can drift.
     registrations = {}

@@ -305,6 +305,9 @@ class PopulationTests(unittest.TestCase):
             ("malformed-source", instrument + "later(computedName, () => {});\n", scoped, "literal row registration"),
             ("inline-registration", instrument + "if (phase3) later('R40-D13 hidden', () => {});\n", scoped,
              "literal row registration"),
+            ("shared-line", instrument.replace("later('R40-D1 fixed spawn columns', () => {});",
+             "later('R40-D1 fixed spawn columns', () => {}); later('R40-D13 hidden', () => {});"), scoped,
+             "multiple literal row registrations on one line"),
             ("new-row", instrument + "later('R40-D13 new case', () => {});\n", scoped, "undeclared row R40-D13"),
         ]
         for label, source, entry, message in controls:
@@ -444,8 +447,10 @@ class LedgerMutationTests(unittest.TestCase):
              ("PopulationTests.test_g10_deleted_or_unlisted_glob_member_is_a_setup_error",)),
             ("undeclared-row-ignored", "    if absent:\n", "    if False:\n",
              ("PopulationTests.test_g10_registered_population_has_no_census_error",)),
-            ("unknown-wrapper-ignored", "        if call['row'] and call['wrapper'] not in ('test', 'later'):\n",
+            ("unknown-wrapper-ignored", "        if call['wrapper'] not in ('test', 'later'):\n",
              "        if False:\n", ("PopulationTests.test_g10_registered_population_has_no_census_error",)),
+            ("shared-line-ignored", "        if line_start in seen_lines:\n", "        if False:\n",
+             ("PopulationTests.test_g10_registered_population_has_no_census_error",)),
         ]
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -475,6 +480,8 @@ class LedgerMutationTests(unittest.TestCase):
                         self.assertIn("scope='undeclared'", output)
                     if label == "unknown-wrapper-ignored":
                         self.assertIn("scope='unrecognised wrapper'", output)
+                    if label == "shared-line-ignored":
+                        self.assertIn("scope='shared-line'", output)
 
 
 if __name__ == "__main__":

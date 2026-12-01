@@ -38,7 +38,8 @@ function scoreRun(frames) {
 }
 
 function compareDb3(base, arm) {
-  return !base?.numericComplete || !arm?.numericComplete || JSON.stringify(base.minutes) !== JSON.stringify(arm.minutes) ?
+  return !base?.numericComplete || !arm?.numericComplete ||
+    ![base.maximumPerMinute, arm.maximumPerMinute].every(Number.isFinite) || JSON.stringify(base.minutes) !== JSON.stringify(arm.minutes) ?
     'INCONCLUSIVE' : R.verdict(arm.maximumPerMinute <= base.maximumPerMinute);
 }
 
@@ -47,6 +48,16 @@ function compareRuns(base, arm) {
   const db3 = compareDb3(base, arm);
   if (db3 === 'FAIL' || checks.includes('FAIL')) return 'FAIL';
   return checks.every(check => check === 'PASS') ? db3 : 'INCONCLUSIVE';
+}
+
+function motionResult(result) {
+  const {runs} = result, base = runs.find(run => run.arm === 'B0');
+  return {...result,
+    db3: runs.map(run => ({arm: run.arm, control: run.control, maximumPerMinute: run.maximumPerMinute,
+      withinSetting: compareDb3(base, run)})),
+    fTr2: runs.map(run => ({arm: run.arm, control: run.control, db2: run.coOnset, pixelOnset: run.pixelOnset, frameDrop: run.frameDrop,
+      withinSetting: compareRuns(base, run),
+      verdict: compareRuns(base, run) === 'FAIL' ? 'FAIL' : 'INCONCLUSIVE', reason: 'positive qualification requires paired motion preferences'}))};
 }
 
 async function motion(C, site, a, dir) {
@@ -65,7 +76,7 @@ async function motion(C, site, a, dir) {
   const runs = [];
   const result = {phase, start: a.start, reducedMotion: a.motion ?? 'reduce', runs};
   for (const arm of a.arms) {
-    const control = arm === 'B0' ? null : a.control;
+    const control = arm === 'B0' ? null : a.control ?? null;
     const {page, sha256} = await B.open(C, site, {...fixed, hash: fixed.hash + '&timeScale=60'},
       {arm: arm === 'CONTROL' ? 'B0' : arm, control});
     let stop, frameFile;
@@ -139,17 +150,22 @@ async function motion(C, site, a, dir) {
         }
         delete f.image;
       }
-      runs.push({arm, sha256, frames, ...scoreRun(frames)});
+      const run = {arm, control, sha256, frames, ...scoreRun(frames)};
+      runs.push(run);
+      const base = runs[0];
+      if (!control && compareDb3(base, run) === 'FAIL') {
+        const step = run.steps.find(step => step.rise === run.maximumPerMinute);
+        const frame = frames.find(frame => frame.minute === step.minute);
+        const file = `${arm}-frame-${String(frame.s).padStart(3, '0')}.png`;
+        return stop = {...motionResult(result), stopped: [{arm, file, pixelSha256: frame.sha256, captureAdmitted: frame.stable,
+          db3: {verdict: 'FAIL', baseMaximumPerMinute: base.maximumPerMinute, maximumPerMinute: run.maximumPerMinute,
+            minutes: run.minutes, step}}]};
+      }
     } finally {
       await B.closePages([{page, file: frameFile}], stop);
     }
   }
-  return {...result,
-    db3: runs.map(run => ({arm: run.arm, maximumPerMinute: run.maximumPerMinute,
-      withinSetting: compareDb3(runs[0], run)})),
-    fTr2: runs.map(run => ({arm: run.arm, db2: run.coOnset, pixelOnset: run.pixelOnset, frameDrop: run.frameDrop,
-      withinSetting: compareRuns(runs[0], run),
-      verdict: 'INCONCLUSIVE', reason: 'requires paired motion preferences'}))};
+  return motionResult(result);
 }
 
 module.exports = {motion, scoreRun, compareDb3, compareRuns};

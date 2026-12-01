@@ -21,11 +21,12 @@ function literal(baseline, ref, img, mask, geometry) {
   const shifts = rCross.filter(p => cCross.has(p.y)).map(p => Math.abs(p.x - cCross.get(p.y)));
   const mean = shifts.length ? M.mean(shifts) : null, max = shifts.length ? Math.max(...shifts) : null;
   const missingSamples = rCross.length - shifts.length;
-  const geometryPass = max > 1 ? false : shifts.length > 0 && missingSamples === 0 ? mean <= 0.25 : null;
+  const minimumMean = rCross.length ? shifts.reduce((sum, shift) => sum + shift, 0) / rCross.length : null;
+  const geometryPass = max > 1 || minimumMean > 0.25 ? false : shifts.length > 0 && missingSamples === 0 ? true : null;
   return {
     inv4: {ratio, baselineDarkLsd: b.darkLsd, darkLsd: c.darkLsd, terrainPass, darkPass,
       verdict: verdict(terrainPass === false || darkPass === false ? false : terrainPass === true && darkPass === true ? true : null)},
-    inv5: {samples: shifts.length, referenceSamples: rCross.length, missingSamples, mean, max, verdict: verdict(geometryPass)}
+    inv5: {samples: shifts.length, referenceSamples: rCross.length, missingSamples, mean, minimumMean, max, verdict: verdict(geometryPass)}
   };
 }
 

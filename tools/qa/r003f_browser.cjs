@@ -10,7 +10,7 @@ const {execFileSync} = require('node:child_process');
 const isolation = require('./r0033_isolation.cjs');
 const {decodePng} = require('./r0041/png.cjs');
 const V = require('./r003f_variants.cjs');
-const {probeSource} = require('./r003f_gain.cjs');
+const {probeSource, initialProbeSource} = require('./r003f_gain.cjs');
 const S = require('./r003f_scenes.cjs');
 
 const repo = path.resolve(__dirname, '../..');
@@ -82,7 +82,8 @@ async function serve(root) {
         if (!variants.has(key)) {
           let html = index;
           if (id !== 'B0' || initial || control || probe) {
-            html = V.overlay(index, id, {initial, control, probeSource: probe ? probeSource() : null}).html;
+            html = V.overlay(index, id, {initial, control, probeSource: probe && !initial ? probeSource() : null,
+              initialProbeSource: probe && initial ? initialProbeSource : null}).html;
           }
           variants.set(key, {html, sha256: V.sha(html)});
         }
@@ -386,10 +387,10 @@ async function open(C, site, cell, {arm = 'B0', tier = 'refined', style = '', mo
   const declarations = new Map();
   if (probe) {
     page.on('console', message => {
-      const prefix = 'r003f-declared:';
+      const prefix = tier === 'initial' ? 'r003f-initial:' : 'r003f-declared:';
       if (!message.text().startsWith(prefix)) return;
       const row = JSON.parse(message.text().slice(prefix.length));
-      declarations.set(row.identity, row.gains);
+      declarations.set(row.identity, tier === 'initial' ? row.interventions : row.gains);
     });
   }
   const query = new URLSearchParams();

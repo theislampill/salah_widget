@@ -400,7 +400,7 @@ function blendWitness(html, altitude) {
 }
 
 function mockStills(t, witness, strapWidth = () => 128, observePath = () => {}, hideImage = img => img,
-    {afterCapture = () => {}, afterRead = () => {}, close = async () => {}} = {}) {
+    {afterCapture = () => {}, afterRead = () => {}, close = async () => {}, afterOpen = () => {}} = {}) {
   const phase = (point, reference, options) => {
     const state = observed(point.alt, point.f);
     state.moon.waxing = Boolean(point.wax);
@@ -430,16 +430,17 @@ function mockStills(t, witness, strapWidth = () => 128, observePath = () => {}, 
       dpr: 1, wt: {w: strapWidth(page)}}, sha256: 'png', admitted: true,
     state: phase(page.point, page.reference, page.options)};
   };
-  t.mock.method(B, 'open', async (_ctx, _site, point, options) => {
+  t.mock.method(B, 'open', async (_ctx, _site, point, options = {}) => {
     const page = {point, options, reference: false, close: async function () { await close(this.captureName); },
       evaluate: async function (_fn, rect) { if (rect) return null; this.reference = true; }};
-    return {page, sha256: 'entry'};
+    afterOpen(page);
+    return {page, sha256: 'entry', declarations: page.declarations};
   });
   t.mock.method(B, 'settle', async page => ({settled: true, state: phase(page.point, page.reference, page.options)}));
   t.mock.method(B, 'capture', async (page, _dir, name, options) => {
     page.captureName = name;
     const frame = image(page, options);
-    afterCapture(frame, name);
+    afterCapture(frame, name, _dir);
     return frame;
   });
   t.mock.method(B, 'readState', async page => {
@@ -486,11 +487,7 @@ test('R003F review blend seeds preserve geometry in both snapshots and reach sti
           {id: 'alt' + alt, scene: {...point, alt}, captures: ['B0', 'CONTROL'].map(arm => ({
             arm, settled: true, repeat: 0, file: 'endpoint.png', metrics: {litL: stockLit + (alt - altitude) * 0.5}
           }))});
-        const endpoint = path.join(dir, 'alt-2');
-        fs.mkdirSync(endpoint);
-        fs.copyFileSync(path.join(captureDir, 'registration.json'), path.join(endpoint, 'registration.json'));
-        fs.copyFileSync(cardFixture, path.join(endpoint, 'endpoint.png'));
-        const [stockRow, seedRow] = runner.transition(dir, cells, ['B0', 'CONTROL']);
+        const [stockRow, seedRow] = runner.transition(cells, ['B0', 'CONTROL']);
         assert.equal(stockRow.monotonic, 'PASS');
         assert.equal(seedRow.monotonic, 'FAIL');
         assert.equal(seedRow.samples.find(s => s.alt === altitude).db2.verdict, 'FAIL');
@@ -1152,16 +1149,17 @@ function opacityFixture() {
       data.cells[0].reference = {pixelSha256: 'ref'};
       data.cells[0].opacityWitness = {admitted: data === base || admitted, pixelSha256: 'hidden'};
       for (const sample of data.cells[0].captures) Object.assign(sample, {opacity: data === base ? nominal : score,
-        pixelSha256: data === base ? 'baseline' : 'seed', pairedB0: {pixelSha256: 'baseline'}});
+        pixelSha256: data === base ? 'baseline' : 'seed', pairedB0: {pixelSha256: 'baseline'}, physMinusCandidate: 2});
     }
     return [wrap(base), ...(score ? [wrap(control)] : [])];
-  })).rows[0];
-  return {row, nominal, survivor, detected, displaced, scopes};
+  }));
+  return {row: (...args) => row(...args).rows[0], report: row, nominal, survivor, detected, displaced, scopes};
 }
 
 test('R003F exact review: a surviving opacity seed withholds qualification', () => {
-  const {row, survivor, detected} = opacityFixture();
+  const {row, report, survivor, detected} = opacityFixture();
   assert.equal(row(survivor).opacityQualification.verdict, 'FAIL');
+  assert.equal(report(survivor).status, 'FAIL');
   assert.equal(row(survivor).samples[0].opacity.verdict, 'PASS');
   assert.equal(row(detected).opacityQualification.verdict, 'PASS');
   assert.equal(row(detected, 'other-mask').opacityQualification.verdict, 'INCONCLUSIVE');
@@ -1744,19 +1742,29 @@ test('R003F successor review: measured terminator displacement survives a missin
   const ref = img(5, 5), g = {cx: 6.5, cy: 4.5, R: 6};
   const mask = {lit: [3 * width + 10, 4 * width + 10], dark: [3 * width + 2, 4 * width + 2]};
   const score = candidate => R.literal(ref, ref, candidate, mask, g).inv5;
-  assert.deepEqual(score(img(7, null)), {samples: 1, referenceSamples: 2, missingSamples: 1, mean: 2, max: 2, verdict: 'FAIL'});
+  assert.deepEqual(score(img(7, null)), {samples: 1, referenceSamples: 2, missingSamples: 1, mean: 2, minimumMean: 1,
+    max: 2, verdict: 'FAIL'});
+  assert.deepEqual(score(img(6, null)), {samples: 1, referenceSamples: 2, missingSamples: 1, mean: 1, minimumMean: 0.5,
+    max: 1, verdict: 'FAIL'});
   assert.equal(score(img(5, null)).verdict, 'INCONCLUSIVE');
   assert.equal(score(ref).verdict, 'PASS');
 });
 
-test('R003F successor review: F-SURF requires a matched, detected worker-only seed', () => {
+test('R003F successor review: F-SURF requires a matched, detected worker-only seed', async t => {
   const {summarize} = require('./r003f_report.cjs');
-  const scene = S.PLANS['d-all'].find(c => c.f === 0.99 && c.wax === 1);
-  const grid = (delta, control = null, mask = 'shared') => ['chromium', 'firefox', 'webkit'].flatMap(engine =>
+  const real = await require('./r003f_gain.cjs').verify({sizes: [160]});
+  const grid = (delta, control = null, mask = 'shared', f = 0.99, wax = 1, witnessed = true) => ['chromium', 'firefox', 'webkit'].flatMap(engine =>
     [1, 2].flatMap(dpr => ['initial', 'refined'].map(tier => {
+      const scene = S.PLANS['d-all'].find(c => c.f === f && c.wax === wax);
+      const {rules} = real.rows.find(row => row.f === f && row.waxing === Boolean(wax));
       const data = receipt(scene, {engine, dpr, tier, control, arm: 'B4', mask,
-        plan: 'leg-half-full', lightness: tier === 'initial' ? 5 : 5 + delta});
-      for (const cap of data.cells[0].captures) cap.physMinusCandidate = 2;
+        plan: f < 0.5 ? 'leg-crescent' : 'leg-half-full', lightness: tier === 'initial' ? 5 : 5 + delta});
+      for (const cap of data.cells[0].captures) {
+        cap.physMinusCandidate = 2;
+        cap.state.surface = {identity: 'fixture-initial'};
+        if (tier === 'initial' && witnessed) cap.initialIntervention = {identity: cap.state.surface.identity,
+          g0: rules.B0.g, g: rules.B4.g, bytesEqualB0: rules.B4.bytesEqualB0};
+      }
       return wrap(data);
     })));
   const nominal = grid(0);
@@ -1778,6 +1786,40 @@ test('R003F successor review: F-SURF requires a matched, detected worker-only se
   const wrongBuild = grid(1, 'worker-only');
   wrongBuild[0].data.version = 'another-browser-build';
   rate(wrongBuild, 'INCONCLUSIVE');
+  await t.test('complete repeat numbers split across acquisitions cannot detect the seed', () => {
+    const seeds = grid(1, 'worker-only').flatMap(run => [0, 1].map(repeat => {
+      const data = structuredClone(run.data);
+      data.cells[0].captures = data.cells[0].captures.filter(cap => cap.repeat === repeat);
+      return wrap(data);
+    }));
+    const summary = rate(seeds, 'INCONCLUSIVE');
+    assert.ok(summary.rows[0].surfaceQualification.observations.every(o =>
+      o.controls.length === 1 && o.controls[0].verdict === 'FAIL' && !o.controls[0].completeRepeats));
+    const filename = require.resolve('./r003f_report.cjs');
+    const source = fs.readFileSync(filename, 'utf8');
+    const mutant = source.replace("seed.verdict === 'FAIL' && seed.completeRepeats", "seed.verdict === 'FAIL'");
+    assert.notEqual(mutant, source);
+    const Module = require('node:module');
+    const copy = new Module(filename, module);
+    copy.filename = filename;
+    copy._compile(mutant, filename);
+    const requireInconclusive = report => assert.equal(report.rows[0].surfaceQualification.verdict, 'INCONCLUSIVE');
+    assert.throws(() => requireInconclusive(copy.exports.summarize([...nominal, ...seeds])), {code: 'ERR_ASSERTION'});
+  });
+  await t.test('real thin crescent gain identity makes the worker-only intervention inapplicable', () => {
+    for (const wax of [0, 1]) {
+      const thin = grid(0, null, 'shared', 0.04, wax);
+      const control = grid(0, 'worker-only', 'shared', 0.04, wax);
+      const summary = summarize([...thin, ...control]);
+      const [row] = summary.rows;
+      assert.equal(row.surface.verdict, 'PASS');
+      assert.equal(row.surfaceQualification.verdict, 'PASS');
+      assert.equal(row.surfaceQualification.required, false);
+      assert.ok(row.surfaceQualification.observations.length > 0 && row.surfaceQualification.observations.every(o => o.applicability === 'identical'));
+      assert.equal(summary.status, 'RECORDED');
+      assert.equal(summarize(grid(0, null, 'shared', 0.04, wax, false)).rows[0].surfaceQualification.verdict, 'INCONCLUSIVE');
+    }
+  });
 });
 
 test('R003F successor review: offline setup inputs cover the instrument and transport pin fixture', () => {
@@ -1786,4 +1828,233 @@ test('R003F successor review: offline setup inputs cover the instrument and tran
     assert.ok(setup.inputs.includes(file), 'missing setup input: ' + file);
     assert.ok(fs.statSync(file).isFile());
   }
+});
+
+test('R003F newest review: initial probe identifies the actual host intervention without changing its calendar bytes', () => {
+  const V = require('./r003f_variants.cjs');
+  const stock = fs.readFileSync('index.html', 'utf8');
+  const initialProbeSource = require('./r003f_gain.cjs').initialProbeSource;
+  const overlaid = V.overlay(stock, 'B0', {initialProbeSource}).html;
+  const info = V.inspect(overlaid);
+  const host = overlaid.slice(info.initialStart, info.initialEnd);
+  const probe = host.match(/(\(function declareInitial\([\s\S]+?\}\);)result\.calendarLinear/);
+  assert.ok(probe, 'the initial receiver must emit the intervention witness from its actual render inputs');
+  assert.equal(info.worker, V.inspect(stock).worker);
+  assert.ok(V.overlay(stock, 'B0', {initial: true, initialProbeSource}).html.includes(probe[1]));
+  const gains = new Map();
+  for (const [identity, physical] of [['identical', 0.025], ['changed', 0.2]]) {
+    const inputs = {material: new Float32Array([1, 1, 1]), coverage: new Float32Array([1]),
+      linear: new Float32Array([physical, physical, physical])};
+    const calculate = vm.runInNewContext(`(${V.calendarFunction(host)})`);
+    const calendarLinear = calculate(inputs.material, inputs.coverage, inputs.linear);
+    const before = calendarLinear.slice();
+    vm.runInNewContext(probe[1], {...inputs, calendarLinear, result: {physicalIdentity: identity}, console: {
+      info: line => {
+        assert.ok(line.startsWith('r003f-initial:'));
+        const observed = JSON.parse(line.slice('r003f-initial:'.length));
+        gains.set(observed.identity, observed.interventions);
+      }
+    }});
+    assert.deepEqual(calendarLinear, before);
+  }
+  const unchanged = gains.get('identical').B4, raised = gains.get('changed').B4;
+  assert.equal(unchanged.g, unchanged.g0);
+  assert.equal(unchanged.bytesEqualB0, true);
+  assert.ok(raised.g > raised.g0);
+  assert.equal(raised.bytesEqualB0, false);
+  assert.equal(gains.get('identical')['B4+T'].bytesEqualB0, false);
+});
+
+test('R003F newest review: registered initial frames carry an intervention only from the same physical surface', async t => {
+  const {stills} = require('./r003f_run.cjs');
+  const point = S.PLANS['leg-crescent'].find(c => c.f === 0.04 && c.wax === 1);
+  const stock = blendWitness(fs.readFileSync('index.html', 'utf8'), point.alt);
+  let probeIdentity = 'initial-A';
+  const witness = {g0: 0.66, g: 0.66, bytesEqualB0: true};
+  mockStills(t, {stock}, undefined, (state, options) => {
+    if (options.tier === 'initial') {
+      state.surface = {identity: options.probe ? probeIdentity : 'initial-A', status: 'v5-initial', visibleSource: 'initial-v5'};
+      state.runtime.status = 'waiting-refinement-source';
+    }
+  }, undefined, {afterOpen: page => {
+    if (page.options.probe) page.declarations = new Map([[probeIdentity, {B4: witness}]]);
+  }});
+  const args = {style: 'shipped', tier: 'initial', dpr: 1, plan: 'leg-crescent', repeat: 2, arms: ['B0', 'B4']};
+  const collect = async () => (await stills({}, {}, args, point, scratch(t))).captures.filter(cap => cap.arm === 'B4');
+  const witnessed = await collect();
+  assert.equal(witnessed.length, 2);
+  for (const frame of witnessed) {
+    assert.equal(frame.settled, true);
+    assert.deepEqual(frame.initialIntervention, {...witness, identity: 'initial-A', servedSha256: 'entry'});
+  }
+  probeIdentity = 'different-surface';
+  const unmatched = await collect();
+  assert.equal(unmatched.length, 2);
+  assert.ok(unmatched.every(frame => frame.settled && !frame.initialIntervention));
+});
+
+test('R003F newest review: an equal-gain tone cue keeps the nominal lightness bound', () => {
+  const {summarize} = require('./r003f_report.cjs');
+  const scene = S.PLANS['leg-crescent'].find(c => c.f === 0.04 && c.wax === 1);
+  const grid = delta => ['chromium', 'firefox', 'webkit'].flatMap(engine => [1, 2].flatMap(dpr =>
+    ['initial', 'refined'].map(tier => {
+      const data = receipt(scene, {engine, dpr, tier, arm: 'B4+T', plan: 'leg-crescent', lightness: tier === 'initial' ? 5 : 5 + delta});
+      for (const cap of data.cells[0].captures) {
+        cap.physMinusCandidate = 2;
+        cap.state.surface = {identity: 'initial-A'};
+        if (tier === 'initial') cap.initialIntervention = {identity: 'initial-A', g: 0.66, g0: 0.66, bytesEqualB0: false};
+      }
+      return wrap(data);
+    })));
+  const passing = summarize(grid(0.5));
+  assert.equal(passing.status, 'RECORDED');
+  const qualification = passing.rows[0].surfaceQualification;
+  assert.deepEqual([qualification.verdict, qualification.required], ['PASS', false]);
+  assert.ok(qualification.observations.every(o => o.applicability === 'tone-only'));
+  assert.equal(summarize(grid(0.501)).rows[0].surfaceQualification.verdict, 'FAIL');
+});
+
+function mockController(t) {
+  t.mock.method(B, 'mainRuntime', () => false);
+  t.mock.method(B, 'archive', () => '.');
+  t.mock.method(B, 'serve', async () => ({stockSha: 'stock', close: async () => {}}));
+  t.mock.method(B.isolation, 'launch', async () => ({browser: {version: () => 'fixture'},
+    close: async () => {}, verdict: () => ({ok: true, allowedOffLoopback: 0}), ledger: {requests: []}}));
+  t.mock.method(B, 'context', async () => ({context: {close: async () => {}}}));
+}
+
+function saveFixturePng(dir, name, img) {
+  const {deflateSync, crc32} = require('node:zlib');
+  const header = Buffer.alloc(13);
+  header.writeUInt32BE(img.width);
+  header.writeUInt32BE(img.height, 4);
+  header[8] = 8;
+  header[9] = 6;
+  const stride = img.width * 4;
+  const raw = Buffer.alloc((stride + 1) * img.height);
+  for (let y = 0; y < img.height; y++) img.data.copy(raw, y * (stride + 1) + 1, y * stride, (y + 1) * stride);
+  const chunk = (type, bytes) => {
+    const out = Buffer.alloc(bytes.length + 12);
+    out.writeUInt32BE(bytes.length);
+    out.write(type, 4);
+    bytes.copy(out, 8);
+    out.writeUInt32BE(crc32(out.subarray(4, -4)), out.length - 4);
+    return out;
+  };
+  fs.writeFileSync(path.join(dir, name + '.png'), Buffer.concat([Buffer.from('89504e470d0a1a0a', 'hex'),
+    chunk('IHDR', header), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]));
+}
+
+test('R003F newest review: DB1 checkpoints either violating repeat before the next treatment', async t => {
+  const {main} = require('./r003f_run.cjs');
+  const {summarize} = require('./r003f_report.cjs');
+  const source = fs.readFileSync('index.html', 'utf8');
+  const points = S.PLANS.tr1.filter(c => c.f === 0.85 && [-2, -1.5, -1].includes(c.alt));
+  for (const badRepeat of [0, 1]) {
+    await t.test(`violating repeat ${badRepeat}`, async tt => {
+      const seen = [];
+      mockController(tt);
+      mockStills(tt, {stock: blendWitness(source, -1.5)}, undefined, undefined, undefined, {
+        afterCapture: (frame, name, dir) => {
+          const alt = frame.state.moon.currentGeometry.altitudeDeg;
+          frame.state.runtime.up = Math.max(0, (alt + 2) / 6);
+          const bad = alt === -1.5 && name === `B4-r${badRepeat}`;
+          if (bad) frame.img = card(2);
+          frame.sha256 = `${alt}:${name}`;
+          seen.push([alt, name]);
+          if (alt === -2 && /-r\d$/.test(name)) saveFixturePng(dir, name, frame.img);
+        },
+        afterRead: state => {
+          state.runtime.up = Math.max(0, (state.moon.currentGeometry.altitudeDeg + 2) / 6);
+        }
+      });
+      const dest = path.join(scratch(tt), 'run');
+      const error = await main(['--out', dest, '--commit', 'fixture', '--plan', 'tr1', '--only',
+        points.map(c => c.id).join(','), '--arms', 'B0,B4,B6', '--playwright', 'node:fs']).catch(e => e.message);
+      const data = JSON.parse(fs.readFileSync(path.join(dest, 'results.json')));
+      assert.match(error ?? '', /F-DB.*B4.*DB1/);
+      assert.equal(data.disposition, 'andon');
+      assert.deepEqual(data.missingCells, [points[2].id]);
+      assert.deepEqual(seen.filter(([alt, name]) => alt === -1.5 && /-r\d$/.test(name)).map(([, name]) => name),
+        badRepeat === 0 ? ['B0-r0', 'B4-r0'] : ['B0-r0', 'B4-r0', 'B6-r0', 'B6-r1', 'B4-r1']);
+      assert.deepEqual([data.andon.row, data.andon.repeat, data.andon.pixelSha256], ['F-DB', badRepeat, `-1.5:B4-r${badRepeat}`]);
+      const comparison = summarize([wrap(data)]);
+      assert.equal(comparison.status, 'FAIL');
+      const observed = comparison.invariantFindings.find(f => f.predicate === 'DB1' && f.verdict === 'FAIL');
+      assert.equal(observed.evidence, 'ADMISSIBLE');
+      assert.ok(observed.litL > observed.referenceLitL + 0.5);
+      assert.equal(observed.floor.repeat, badRepeat);
+    });
+  }
+});
+
+test('R003F newest review: DB3 failure propagates only for finalized nominal motion', () => {
+  const {scoreRun} = require('./r003f_motion.cjs');
+  const {summarize} = require('./r003f_report.cjs');
+  const score = levels => scoreRun([-3, -1, 1, 4].map((altitude, i) => ({minute: 100 + i, altitude,
+    stable: true, litL: levels[i], surface: {visibleSource: 'refined-terrain', quality: 'empirical-adaptive'},
+    profileMode: 'calendar', light: {eligible: i > 0}, db2: {verdict: 'PASS'}})));
+  const compare = (control, isolationFinalized = true) => summarize(['reduce', 'no-preference'].map(reducedMotion => wrap({
+    ...receipt(null, {plan: 'tr2', control}), isolationFinalized,
+    motion: {phase: 0.314, start: 'fixture', reducedMotion, runs: [
+      {arm: 'B0', ...score([0, 1, 2, 3])}, {arm: 'B4', ...score([0, 1, 3, 5])}]
+    }
+  })));
+  const nominal = compare(null), row = nominal.motion.find(r => r.arm === 'B4');
+  assert.equal(row.verdict, 'FAIL');
+  assert.deepEqual(row.pairs[0].db3, ['FAIL', 'FAIL']);
+  assert.equal(nominal.status, 'FAIL');
+  const seed = compare('step-blend');
+  const seededRow = seed.motion.find(r => r.arm === 'B4');
+  assert.equal(seededRow.verdict, 'FAIL');
+  assert.equal(seededRow.control, 'step-blend');
+  assert.equal(seed.status, 'RECORDED');
+  assert.equal(compare(null, false).status, 'INCOMPLETE');
+});
+
+test('R003F newest review: a proven DB3 failure checkpoints before opening another arm', async t => {
+  const {main} = require('./r003f_run.cjs');
+  const {summarize} = require('./r003f_report.cjs');
+  mockController(t);
+  let now = 0;
+  t.mock.method(performance, 'now', () => (now += 30000));
+  const seen = [];
+  const stock = blendWitness(fs.readFileSync('index.html', 'utf8'), 4);
+  mockStills(t, {stock, control: stock}, undefined, undefined, undefined, {
+    afterOpen: page => { page.waitForFunction = async () => { seen.push(page.options.arm); }; },
+    afterCapture: (frame, name) => {
+      const [, arm, index] = /^(\w+)-frame-(\d+)$/.exec(name) ?? [];
+      if (arm) {
+        const i = Math.min(Number(index), 3);
+        frame.state = observed([-3, -1, 1, 4][i], 0.99, epochMinute + Number(index));
+        frame.img = card((arm === 'B4' ? [0.1, 0.15, 0.7, 1] : [0.1, 0.15, 0.2, 0.26])[i]);
+      }
+      if (name.endsWith('motion-REF')) frame.state = observed(4, 0.99, epochMinute + 3);
+      frame.sha256 = name + '-digest';
+    }
+  });
+  t.mock.method(B, 'sameScene', () => true);
+  const acquire = async (dir, control = []) => {
+    const error = await main(['--out', dir, '--commit', 'fixture', '--plan', 'tr2', '--phase', '0.99', '--start',
+      new Date(S.NIGHT).toISOString(), '--seconds', '26', '--arms', 'B0,B4,B6', '--playwright', 'node:fs', ...control])
+      .catch(e => e.message);
+    const data = JSON.parse(fs.readFileSync(path.join(dir, 'results.json')));
+    return {error, data};
+  };
+  const dir = scratch(t);
+  const {error, data} = await acquire(path.join(dir, 'nominal'));
+  assert.ok(data.motion, error);
+  assert.equal(data.motion.db3.find(r => r.arm === 'B4').withinSetting, 'FAIL');
+  assert.match(error ?? '', /F-DB.*B4.*DB3/);
+  assert.deepEqual(seen, ['B0', 'B4']);
+  assert.deepEqual([data.disposition, data.isolationFinalized, data.andon.row, data.andon.arm], ['andon', true, 'F-DB', 'B4']);
+  assert.equal(summarize([wrap(data)]).status, 'FAIL');
+  seen.length = 0;
+  const seed = await acquire(path.join(dir, 'seed'), ['--control', 'step-blend']);
+  assert.equal(seed.error, undefined);
+  assert.deepEqual(seen, ['B0', 'B4', 'B6']);
+  const report = summarize([wrap(seed.data)]);
+  const row = report.motion.find(r => r.arm === 'B4');
+  assert.deepEqual([row.verdict, row.control], ['FAIL', 'step-blend']);
+  assert.notEqual(report.status, 'FAIL');
 });
