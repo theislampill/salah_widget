@@ -1,8 +1,74 @@
-# R0028 draft: captured outcomes before ledger credit
+# R0028 draft: typed runtime evidence before ledger credit
 
-This is the successor design to the R4 assessment of `abbe2efde608c44d5f24e9951969929d938947c0`.
-It implements the owner's instruction to repair shared causes, with tests, tools and documents only.
-It does not close R0028 or establish a current full-product qualification verdict.
+This document specifies the structural contract for the successor evaluator. Its changes are limited
+to tests, qualification tools and their records. It does not close R0028 or establish a current-head,
+full-product or native qualification verdict. Integration and replay evidence must identify the bytes
+actually exercised; the historical results below do not qualify the successor.
+
+The assessed head `b4b00265fca7aaa003653f5d97cbc3ad210b6df7` is **rejected**. Its text-based unittest
+grammar still refused supported standard runs: progress without a newline, a subtest followed by its
+parent's own failure, and a stock `doctest.DocFileSuite`. Extending a list of diagnostic strings does
+not repair the shared cause. This contract replaces that grammar and crash-text attribution with
+invocation-bound runtime observations. It also retains the conservation and atomic-credit design
+introduced after the rejected `abbe2efd` head and subsequently assessed at `2ccc8d5f`; see
+[R0028 §14](R0028.md#14-draft-outcome-model-after-the-r4-assessment).
+
+The owner's supported-workflow rule applies to real product bytes, ordinary mistakes, stale or
+inconsistent evidence, valid alternative syntax, crashes and interruption. A small handmade fixture
+can expose an in-scope defect. A wrong verdict, lost observed failure or refusal of supported valid
+input remains a blocker; a historical green control does not exempt the mechanism.
+
+## Evidence authority
+
+Runtime failure authority comes from typed observations and actual process facts. Human output has
+**no crash authority**. Printed tracebacks, JavaScript-looking stacks, `Error:` or `FAIL` diagnostics,
+logging calls, descriptions and progress text cannot establish or erase an uncaught exception.
+There is no crash-text fallback when a required runtime channel is absent or malformed.
+
+Declared reporting protocols still carry their own case facts: TAP, named JSON, JSON-lines and
+explicit case-line reports are decoded under their registered protocol. Their case and suite
+outcomes must reconcile with process evidence. For unittest, even reporter-looking text is only a
+retained diagnostic: identities, starts, outcomes and completion come from callbacks. Unbuffered
+Python output helps inspection but is not a correctness precondition for those callbacks.
+
+`conserve_output()` composes protocol facts, and `conserve_runtime()` adds the independent runtime
+obligations before credit. One event observed by both the unittest adapter and the common collector
+has one `eventKey` (`stream:seq`); it is not duplicated as a second failure. Distinct events remain
+distinct even when their messages are equal. An unreadable, missing or invalid human log withholds
+credit but must not suppress a failure already captured in the private channel.
+
+## Invocation-bound runtime channels
+
+`runtime_evidence.py` owns launch binding and capture. Each independently launched recognized Node
+or Python command receives a newly created private directory, fresh token and copied producer bytes.
+Inherited `SALAH_EVIDENCE_*` bindings are cleared before a new independent launch. A nested evaluator
+invocation therefore cannot borrow its caller's channel. Python uses an explicit launcher; this is
+not a global rewrite of Python subprocess creation. Scientific children are instrumented explicitly.
+
+The channel descriptor has schema `salah-runtime-channel/1`. Each process or Node Worker writes its
+own JSONL stream with schema `salah-runtime-events/1`:
+
+| Field | Binding |
+|---|---|
+| `token` | The current command's token, supplied through `SALAH_EVIDENCE_TOKEN`. |
+| `runtime` | `python` or `node`. |
+| `stream` | Fresh stream identity, also the JSONL filename stem. |
+| `pid`, `ppid` | Producer process and parent process identities. Node Worker identity also uses `threadId`. |
+| `seq` | Per-stream sequence beginning at zero, without missing or repeated positions. |
+| `event`, `data` | Typed lifecycle or outcome observation and its validated fields. |
+
+`SALAH_EVIDENCE_DIR` names the private event directory. A stream begins with `start` and normally ends
+with one final `exit`; the terminal code must agree with the parent's actual execution record. An
+independent root has no `parentStream` and must be the current runner child. A deliberately linked
+child carries its parent's stream and launch identity. Node child launch, termination and completion
+facts must agree with that lineage. The explicit Worker termination rule below is the bounded
+exception to requiring the child's own final `exit`.
+
+Missing producers or streams, invalid JSON, duplicate keys, non-finite values, truncated records,
+unsupported events, identity or sequence disagreement, unfinished lifecycles and changed source
+bytes deny completion. Semantic fields are validated before use as identities or lookup keys. A
+malformed member must produce a bounded integrity issue while preserving independently valid failed
+siblings; it must not crash the collector or turn the entire channel into an empty success.
 
 ## Evidence record
 
@@ -10,37 +76,35 @@ Every adapter supplies `output.evidence`, schema `salah-command-outcomes/1`:
 
 | Field | Meaning |
 |---|---|
-| `protocol` | The actual decoded terminal protocol. |
-| `cases` | Exact `name`, `state`, first failure `message`, observation `kind`, and `source`. TAP records retain `failureType`, and unittest subtests retain `parent`. |
+| `protocol` | The selected case protocol and its decoded format. |
+| `cases` | Exact `name`, `state`, first failure `message`, observation `kind`, and `source`. TAP records retain `failureType`; unittest records retain occurrence and parent identities. |
 | `ambiguousTitles` | Repeated TAP/unittest display titles. Distinct case occurrences are retained; a flat ledger title cannot cover more than one occurrence. |
 | `complete` | Whether the population and corroborating sources reconcile, independently of whether failures were observed. |
 | `issues` | Independent obligations: stable `code`, `kind` (`failure`, `integrity`, `incomplete`), `message`, `source`, and `discharge` (normally null). |
 | `barriers` | Explicit whole-command setup messages, retained exactly. |
-| `sources` | Digests of captured command output and any scientific receipt/log snapshots. |
+| `sources` | Digests of captured command output, runtime producers and streams, and any scientific receipt/log snapshots. |
 | `suiteOutcomes` | TAP suite facts and whether a failure is demonstrably derived from failed children. |
 | `claims` | Explicit outer JSON state claims; they corroborate rather than replace outcomes. |
-| `events`, `summary` | Unittest starts, outcomes, descriptions, diagnostics, failure details and footers, with the observed and reported denominators. |
-| `ownedLines` | TAP diagnostic blocks and unittest reporter records, descriptions, settled test diagnostics and failure details. A line with a reporter start can also contain an unowned suffix. |
+| `events`, `summary` | Typed unittest observations and their reconciled start/outcome counts. Human descriptions, diagnostic lines and footers do not supply these events. |
+| `runtime`, `runtimeChildren` | Captured current root channel and, for scientific commands, separately bound child channels, with their records, source identities and integrity issues. |
+| `runtime.evaluations` | Source-bound negative-specimen evaluations: pre-launch contract, exact observed event identities, retained failed subject status and settlement. Only a unique passing ordinary TAP owner can account for the specified events. |
+| `ownedLines` | Ownership within a textual case protocol, such as TAP diagnostic blocks; it supplies no runtime crash authority. |
 | `invocation` | Parent-generated correlation token for a newly launched scientific command. |
+| `boundEvidence` | Retained scientific receipt and child-log byte snapshots used for reconciliation. |
 
 Case states are `pass`, `fail`, `not-executed`, `incomplete`, or `cancelled`. Kinds distinguish ordinary
 cases from fixtures, hooks and process observations. The enclosing command row independently retains
 setup, execution state, observed return code, raw log digest, scope reconciliation and interruption.
 
-`conserve_output()` composes protocol observations before credit. Top-level assertion lines before and
-after the principal report remain evidence. The shared scan uses adapter ownership to distinguish
-test diagnostics from independent Python tracebacks, Node uncaught-exception and rejection reports,
-and unowned fatal lines. These reports block ledger credit for every adapter, including commands
-with a setup barrier. The stack of an explicit `SetupError: SETUP_INCOMPLETE` belongs to that barrier.
-TAP process failure types are independent evidence even when the reporter assigns a test name.
-A bare `Error:` diagnostic can occur in valid Node output. Raw JavaScript stacks are identified by
-their frames or Node's frameless crash footer, alongside the reporter's explicit failure events.
-JSON object decoding rejects duplicate keys. JSON-lines
-requires one summary, a positive population, unique identities, matching counts, and no case after its
+Top-level assertion records in a registered textual protocol remain case evidence, including those
+before or after the principal TAP/JSON report. TAP process failure types remain independent evidence
+even when the reporter assigns a test name. A suite failure is discharged by failed children only
+when it is demonstrably their rollup; cleanup and hook failures remain independent observations.
+
+JSON object decoding rejects duplicate keys. JSON-lines requires one summary, a positive population,
+unique identities, matching counts, and no case after its
 terminal; incomplete, unknown or non-object JSON records cannot disappear. A malformed JSON-case
-member withholds completion without erasing valid failed siblings. Explicit outer states must agree. A TAP
-suite failure is discharged by its children only when it is a demonstrated child-failure rollup;
-cleanup/hook failures remain independent observations.
+member withholds completion without erasing valid failed siblings. Explicit outer states must agree.
 
 The original receipt schema `salah-native-regressions/2`, verdict strings and CLI exits remain.
 `output.complete: false` may coexist with `output.status: FAIL`: an incomplete run does not erase an
@@ -57,9 +121,12 @@ calculation over captured facts. Its sequence is:
 4. Build exact, unique case matches and detect active entries whose case passed or disappeared.
 5. Return the entire status/reason/report decision; the caller commits it once.
 
-`adjudicate()` checks that retained raw log bytes still match the classified snapshot, then commits
-the returned decision. It never reparses the log. A catchable interruption discards every partial
-match, retains the exit and failure facts, persists an interrupted row, clears its scope award and
+`adjudicate()` checks that retained raw logs, runtime producer bytes, stream bytes and channel
+membership still match their captured snapshots, including nested scientific sources, then commits
+the returned decision. It does not reconstruct case outcomes by reparsing a human log. Source
+disagreement refuses credit while retaining the earlier observed failure facts. A catchable
+interruption discards every partial match, retains the exit and failure facts, persists an
+interrupted row, clears its scope award and
 prevents later launches. Forced termination or interruption while writing the receipt still has the
 previously documented durability limit; it cannot produce a new passing receipt.
 
@@ -81,57 +148,182 @@ In Node TAP, `testCodeFailure` is the ordinary failure type eligible for case cr
 keeps hook ownership on both leaf and suite records. Failure types without ordinary case authority
 remain independent obligations. Unittest fixture holders likewise keep fixture ownership.
 
-## Unittest protocol
+## Node processes and Workers
 
-Both routes and nested scientific Python use `classify_unittest_output()`. One event grammar recognises standard
-methods, custom prefixes, `FunctionTestCase`, doctest and fixture holders before and after a footer.
-The runner launches these Python commands with unbuffered standard streams. A pending test collects
-diagnostics until a reporter outcome settles it. Failing or skipped subtests can resolve one parent
-while retaining distinct leaf identities. An unfinished start leaves its diagnostic fragments available
-to the shared failure scan. A process traceback after the footer remains unowned.
+The Node preload records uncaught exceptions and unhandled rejections at runtime dispatch without
+installing a rejection listener that changes Node's default behavior. A primitive thrown value,
+rejection reason or exception from an exit callback is still a typed failure; no stack-shaped text
+is required. Application handling of a process event does not erase the observation. Ordinary
+explicit nonzero exits of child fixtures remain caller-owned process results and do not, by
+themselves, imply an uncaught exception.
 
-The input assumption is standard verbose unittest reporting. Ordinary parenthesized diagnostics and
-handled tracebacks printed by a settled test are supported on unbuffered runs. Standard descriptions
-and alternate test types also have real-child controls, including the eight-test spectral-cache transcript.
-Diagnostics that impersonate reporter events, custom display formats and already-buffered historical
-logs can leave attribution ambiguous.
+Child-process and Worker boundaries retain launch and completion records. A Node child that executes
+JavaScript must provide its own bound preload start, and its terminal must agree with the parent's
+observation. This applies to asynchronous and synchronous child launches and to Workers. Node test
+subprocesses participate in the same lineage. Explicit subprocess environments still receive the
+private channel and preload, including when a shell launches Node. A Worker-option override that
+omits the preload leaves a missing required channel and denies completion.
+
+Successful native metadata queries (`--version`, `-v`, `--completion-bash`, `--v8-options`) can finish
+before JavaScript or its preloads run. Their typed parent launch records retain the actual arguments
+and metadata intent, and the parent must observe an ordinary exit 0. Only that bounded native path
+can omit a start. A spelling after a script or `--`, or inside an option's operand, cannot invoke
+the exception. `--help` runs the preload and retains the usual start requirement.
+
+`Worker.terminate()` is a distinct typed request. A successfully launched, instrumented Worker may
+end without its own final `exit` only when its parent records the explicit termination request
+during that launch's active lifetime and subsequently observes its completion. This is not an
+inference from a nonzero exit code. It does not waive the Worker's required start, erase an earlier
+uncaught event or excuse an unexplained process signal, missing child or missing parent completion.
+
+### Deliberately failing mutation specimens
+
+The first full structured replay exposed a distinction that text scanning had hidden: three existing
+mutation specimens intentionally produced thirteen unhandled rejections, and their parent tests
+already required the intended named discriminator and failing exit. Treating these subject failures
+as unrelated failures of the parent evaluator refused valid mutation tests. A normal nonzero exit
+alone is insufficient to make that distinction, and a blanket exemption for child processes would
+lose real failures. The boundary is therefore an explicit, bounded fixture evaluation.
+
+`fixture_evaluation.cjs` opens an evaluation **before** exactly one Node launch. Its owner must be the
+executing script, among the command's bound input files, with the same captured SHA-256. The contract
+names the exact outer TAP case, mutant seed, child arguments, selected environment values and a
+multiset of expected typed events (`event`, `origin`, value `type`, exception `name`, exact `message`,
+and positive count). A private launch tag binds that contract to the actual parent launch. It does
+not mark all later children or create a subtree-wide failure exemption.
+
+After the child settles, the test first performs its existing exit, named-discriminator and healthy
+bootstrap assertions. Only then may it call `consume()`. Producer and collector independently check
+launch order, arguments, selected environment, complete owned lineage and the exact event multiset.
+The settlement lists individual `stream:seq` identities. Ordinary Worker termination retains the
+same parent-attested lifecycle rule as every other instrumented Worker.
+
+Reconciliation honors that settlement only when the complete outer protocol contains one uniquely
+matching **passing ordinary TAP case**. A matching case-line or JSON title supplies no such authority.
+The specimen's raw events remain in the receipt and its `subjectStatus` remains `FAIL`; no case or
+setup declaration discharges them. An extra event in that same specimen, an unrelated child's crash,
+a failed owner, stale or incomplete settlement, absent observer, source drift or unavailable channel
+withholds this accounting and conserves the known failures. Late binding refusal restores all captured
+failure obligations before credit is decided.
+
+Only `drop-apply-catch`, `drop-reset-catch` and `no-deadline` currently use this API. The helper is a
+no-op when run directly without any evidence channel, preserving the original standalone mutation
+assertions. Advertising a channel without its runtime observer is an error. This boundary does not
+change the expected-failure ledger or the treatment of ordinary command crashes.
+
+## Python and unittest callbacks
+
+The explicit Python launcher preserves the supported script, `-m`, `-c` and stdin entry forms and
+their runtime flags. Its process start and terminal are separate from the unittest result lifecycle.
+An uncaught exception before a suite or after a completed suite is an independent typed obligation.
+Thread exceptions are observed before the application's replaceable reporting hook; unraisable
+destructor and cleanup exceptions are observed before `sys.unraisablehook`. The selected handlers
+still run. A thread's ordinary `SystemExit` retains standard termination semantics.
+
+Both unittest protocols and nested scientific Python use `classify_unittest_events()` through the
+captured launcher adapter. Standard `TestResult` callbacks supply `unittest.run.start`,
+`unittest.run.stop`, `unittest.test.start`, `unittest.test.stop` and `unittest.outcome`. Completion
+requires the matching run and test lifecycles, supported outcomes, an actual process terminal and
+agreement between callback counts and the result summary. A later unfinished suite or case remains
+unfinished even when an earlier suite completed.
+
+The identity is obtained from the actual test object and retained exactly, with a distinct
+stream-qualified occurrence ID. This supports ordinary `unittest.main()`, explicit
+`TextTestRunner.run()`, default and custom test-method prefixes, descriptions, `FunctionTestCase`,
+module doctests, stock `DocFileSuite` filename identities and fixture holders. Repeated display names
+do not merge observations or widen a flat ledger match. Fixture holders keep fixture ownership even
+when no ordinary test was started.
+
+Each `startTest` contributes one root start. A subtest has its own outcome and an explicit parent
+occurrence. A later outcome for that parent is a continuation of the same started test, not another
+start. Failed or skipped subtests can account for a stopped parent with no separate parent outcome;
+successful subtest callbacks do not manufacture additional passing cases. Result-summary counts
+must agree with these distinct roles rather than equating leaf observations with `testsRun`.
+
+| Callback outcome | Conserved policy |
+|---|---|
+| Success | Completed passing case, subject to all other obligations. |
+| Failure or error | Failed case with exact identity and first exception message; fixture errors remain fixture obligations. |
+| Skip | Explicit `not-executed` case, with the reported reason retained in the established ledger representation. |
+| Expected failure | Explicit typed observation, conservatively `INCOMPLETE` and non-dischargeable under the existing policy; it is not silently a pass. |
+| Unexpected success | Passing assertion accompanied by an independent, non-dischargeable failure obligation. |
+| Start without outcome or stop | Incompletion; an earlier known failure is retained. |
+
+Logging in `setUpClass`, handled tracebacks on either stream, output without a trailing newline,
+buffered diagnostics and warnings after the human footer do not alter these callback facts.
+Missing typed lifecycle evidence cannot be supplied by a plausible transcript.
+
+No unsupported custom unittest runner was found in the inspected registered population: the
+registered discovery commands and direct unittest scripts use the standard result lifecycle.
+That statement is a compatibility boundary, not a current-head qualification claim. A custom result
+or runner that bypasses the observed callbacks is incomplete until it has an explicitly supported,
+registered adapter; text-only fallback is not such an adapter.
 
 ## Scientific and executable-code identity
 
 The scientific producer creates a new resolved output directory and records `invocation`,
-`outputDirectory` and each closed child log's SHA-256. The parent supplies a fresh per-command token.
-The consumer checks token, directory, captured log bytes, wrapper process rows, aggregate state, oracle
-check and nested terminals. Matching exit vectors do not prove invocation identity. Historical receipts
-remain explicitly parseable for compatibility analysis; tokenless historical data cannot qualify a
-newly launched scientific command.
+`outputDirectory` and each closed child log's SHA-256. The parent supplies a fresh per-command token;
+each explicitly launched scientific child has its own private runtime channel with a token derived
+from that invocation and the child name. The consumer checks invocation, directory, captured logs,
+producer bytes, typed streams, wrapper process rows, aggregate state, oracle check and nested
+completion. A row's advertised exit, its execution record, its typed terminal and the wrapper's
+process report must agree. A real builder failure remains an independent failure if a contradictory
+aggregate claims success. Matching exit vectors alone do not prove invocation identity.
+
+The producer incrementally publishes `results.json` by atomic replacement. It begins with
+`status: INCOMPLETE`, `complete: false` and `oracleUnchanged: null`; each child row binds its launch
+descriptor before execution and its execution/runtime observations after completion. Publication
+occurs before each launch and after each completion, so an interrupted wrapper leaves the completed
+prefix and the active child's channel available to the consumer. The consumer reads those partial
+observations on an outer timeout as well. A missing human child log must not hide a typed failure.
+
+Partial publication never establishes a completed scientific population or authorizes ledger credit.
+The final oracle check, complete ordered child population, actual child exits and runtime lifecycles
+still have to reconcile. The journal integration is implemented; final integrated replay remains
+pending and is not supplied by this contract.
+
+Historical receipts may be inspected for compatibility analysis. Tokenless or text-only historical
+data cannot qualify a newly launched scientific command, and a historical unittest transcript cannot
+be promoted into new callback evidence.
 
 Evaluator tests compile captured runner source bytes rather than allowing the loader to choose a
-timestamp-valid `.pyc`. Scoped JavaScript still executes the verified helper buffer. The AST's decoded
-identifier is authoritative: an escaped spelling of `test` or `later` denotes the same admitted direct
-wrapper. The documented top-level/column-zero/literal-title convention otherwise remains unchanged.
+timestamp-valid `.pyc`. The Python adapter is loaded from digest-checked captured helper bytes, and
+runtime producer snapshots are bound with their event streams. Scoped JavaScript still executes the
+verified helper buffer. The AST's decoded identifier is authoritative: an escaped spelling of `test`
+or `later` denotes the same admitted direct wrapper. The documented top-level/column-zero/literal-title
+convention otherwise remains unchanged.
 
-## Twelve regression mechanism groups
+## Regression mechanism groups
 
-The existing lifecycle/ledger suites plus four new registered test instruments cover:
+Controls are registered through the population manifest, including imported control modules. The
+mechanism groups are:
 
 1. AST membership versus comments and equivalent identifier spelling.
 2. Current runner source despite a valid stale bytecode cache.
 3. A failed suite/hook alongside a declared leaf assertion.
-4. Wrapper assertions before/after TAP, named JSON and unittest.
+4. Protocol assertions and independent runtime exceptions before or after a completed report.
 5. Exact titles at corroboration and ledger boundaries.
 6. Strict JSON-lines keys, records, unique terminal, positive population and incompletion.
 7. Contradictory outer JSON states and named outcomes.
-8. Standard unittest identities, descriptions and interleaved diagnostics.
-9. Unfinished starts, subtests, footer ownership and post-footer failure.
-10. Scientific invocation/directory/log identity and ordinary nested exits.
+8. Standard unittest identities and actual callbacks despite descriptions and arbitrary diagnostics.
+9. Unfinished runs, repeated identities, subtest/parent continuations and callback summary agreement.
+10. Scientific invocation, partial journal, log and runtime identity, including contradictory nested exits.
 11. Timeout/cancellation and restricted whole-command declarations.
 12. Interrupted matching, changed retained logs and atomic credit publication.
+13. Node uncaught/rejection observations, child and Worker lineage, explicit Worker termination and missing preloads.
+14. Python uncaught, thread and cleanup failures despite replaceable reporting hooks.
 
 Meaningful seeded mutations target current authority gates. Obsolete early-status and regex-spelling
 mutations are replaced by central-decision and event-reconciliation mutations; their behavioral
-requirements remain tested. A small handmade fixture is not grounds to exclude a required control.
+requirements remain tested. In particular, a continuation-counted-as-new-start mutation must fail a
+real subtest/parent control through the observed verdict or count, after the same isolated healthy
+copy succeeds. A fixture/import error is not a behavioral mutation kill.
 
-## Prior draft verification (`2ccc8d5f`)
+## Historical verification only (`2ccc8d5f`)
+
+The following retained record describes the prior draft and its old text-based adapters. It is
+historical evidence, not a statement that the typed successor reproduces these counts or admits
+text-only receipts. The subsequent rejection of `b4b00265` is not reversed by this record.
 
 The prior draft runner source SHA-256 was
 `bacdf39c49cc2a132755d3d630faad37350137ca646adfe969e076c5248935f9`.
@@ -143,20 +335,20 @@ Ran 130 tests in 61.376s
 OK
 ```
 
-These are the existing 46 lifecycle and 50 ledger controls plus 34 new controls. The
+These were the existing 46 lifecycle and 50 ledger controls plus 34 new controls. The
 mutation harnesses detected all seven lifecycle seeds and all sixteen runner-ledger
 plus three inventory-helper seeds. This command describes the partial runner-control
-checkout used for this draft; it is not a claim that every Python test in the complete
+checkout used for that draft; it is not a claim that every Python test in the complete
 repository was executed.
 
-The exact `abbe2efd` Git-tree census with the draft overlay has 91 planned commands,
+The exact `abbe2efd` Git-tree census with the draft overlay had 91 planned commands,
 72 native-glob members and 296 instrument paths, with no manifest, census or ledger
-errors. All 13 active ledger entries and the retired entry are unchanged.
+errors. All 13 active ledger entries and the retired entry were unchanged at that revision.
 
 A compatibility replay of all 87 retained command logs and process records from
 [hosted run 46514762258](https://github.com/theislampill/salah_widget/actions/runs/46514762258)
-through this runner reports `PASS_WITH_DECLARED_FAILURES (10)`. No command's status,
-exit, counts, ledger result or scope result changes. It includes the real eight-pass
+through that prior draft runner reported `PASS_WITH_DECLARED_FAILURES (10)`. No command's status,
+exit, counts, ledger result or scope result changed. It included the real eight-pass
 spectral-cache unittest log and the native glob's legitimate repeated passing titles.
 This is a parse/reconciliation replay of base-product evidence, not execution of the
 current product. The historical aggregate receipt SHA-256 is
@@ -164,9 +356,17 @@ current product. The historical aggregate receipt SHA-256 is
 
 ## Evidence limits
 
-The draft adds four commands to the existing population without changing the native glob, ledger,
-scientific product code, fixture thresholds or product bytes. Local focused tests and a replay of retained
-base receipts are distinct from a fresh 91-command run. Hosted/full-product qualification with required
-historical objects, applicable native evidence, and outstanding work-order acceptance remain open.
+The population manifest owns membership, imported modules and exclusions. This contract changes no
+ledger expectation, scientific product code, fixture threshold or product byte. Focused controls,
+historical replay, source review and a fresh registered-population execution are separate evidence.
+The [structured implementation report](evidence/R0028/structured-20261201/REPORT.md) binds the
+completed 91-command Linux execution to implementation commit
+`0024b26ddc7b4ff25829575faf303b19bfe89865`: **PASS_WITH_DECLARED_FAILURES (10)**, exit 3,
+unchanged source, no setup errors and 237 passing evaluator controls. It retains the exact portable
+fixture comparison, behavioural mutation mapping, all per-command baseline/head verdicts and the
+same-source direct/paired timing measurements. The publication adds documents and evidence without
+changing that implementation's test or tool bytes. Windows and hosted receipts remain required from
+those environments. Native browser rendering and outstanding work-order acceptance remain separate
+and open.
 Vendor case discovery remains its own denominator. This repair does not claim an independent vendor
 case inventory or resolve the R0025 intended-mutant discriminator documented in R0028 §13.2.

@@ -5,32 +5,39 @@ or reject completed standard unittest records just because their labels differ.
 """
 import os
 from pathlib import Path
-import subprocess
 import sys
+import tempfile
 import textwrap
 import types
 import unittest
 
 
-RUNNER_PATH = Path(__file__).resolve().parents[1] / 'tools/cp9/run_native_regressions.py'
+RUNNER_PATH = Path(os.environ.get('R0028_RUNNER_UNDER_TEST',
+                   Path(__file__).resolve().parents[1] / 'tools/cp9/run_native_regressions.py')).resolve()
 runner = types.ModuleType('r0028_unittest_outcome_runner')
 runner.__file__ = str(RUNNER_PATH)
 sys.modules[runner.__name__] = runner
 exec(compile(RUNNER_PATH.read_bytes(), str(RUNNER_PATH), 'exec'), runner.__dict__)
 class UnittestOutcomeTests(unittest.TestCase):
     def observe(self, source, exit_code=0):
-        child = subprocess.run([sys.executable, '-B', '-c', textwrap.dedent(source)],
-                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                               encoding='utf-8', timeout=10,
-                               env=dict(os.environ, PYTHONDONTWRITEBYTECODE='1'))
-        self.assertEqual(child.returncode, exit_code, child.stdout)
-        output = runner.classify_extended(child.stdout, 'unittest-cases', {})
-        return child.stdout, output
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        root = Path(temporary.name)
+        fixture = root / 'fixture.py'
+        fixture.write_text(textwrap.dedent(source), encoding='utf-8')
+        receipt = root / 'receipt'
+        receipt.mkdir()
+        spec = ('probe', (sys.executable, '-B', '-c', textwrap.dedent(source)), ('fixture.py',),
+                'unittest-cases', None, {'env': {'PYTHONDONTWRITEBYTECODE': '1'}})
+        row = runner.execute_command(root, receipt, spec, 10)
+        log = (receipt / row['log']).read_text(encoding='utf-8')
+        self.assertEqual(row['exitCode'], exit_code, log)
+        self.captured_log, self.captured_output = log, row['output']
+        return log, row['output']
 
     def evidence(self, log):
-        function = getattr(runner, 'unittest_evidence', None)
-        self.assertTrue(callable(function), 'the adapter must expose its observed facts and unresolved issues')
-        return function(log)
+        self.assertEqual(log, self.captured_log)
+        return self.captured_output['evidence']
 
     def test_function_case_completed_outcome_is_accepted(self):
         log, output = self.observe('''
@@ -150,7 +157,7 @@ class UnittestOutcomeTests(unittest.TestCase):
         evidence = self.evidence(log)
         self.assertEqual({case.get('parent') for case in evidence['cases']},
                          {'test_parent (__main__.Fixture.test_parent)'})
-        self.assertEqual(evidence['counts']['tests'], 1)
+        self.assertEqual(evidence['summary']['tests'], 1)
 
     def test_skipped_subtest_has_an_observed_disposition(self):
         log, output = self.observe('''
@@ -187,7 +194,7 @@ class UnittestOutcomeTests(unittest.TestCase):
         fixture = next(case for case in evidence['cases'] if case['name'] == 'setUpClass (__main__.Broken)')
         self.assertEqual((fixture['kind'], fixture['source'], fixture['message']),
                          ('fixture', 'unittest', 'RuntimeError: fixture unavailable'))
-        self.assertEqual(evidence['counts']['tests'], 1)
+        self.assertEqual(evidence['summary']['tests'], 1)
 
     def test_ordinary_late_start_remains_an_incomplete_observation(self):
         log, output = self.observe('''
@@ -257,6 +264,19 @@ class UnittestOutcomeTests(unittest.TestCase):
                       [(case['name'], case['state']) for case in output['cases']])
         self.assertIn(('test_b_abort (__main__.Fixture.test_b_abort)', 'incomplete'),
                       [(case['name'], case['state']) for case in output['cases']])
+
+
+def load_tests(loader, suite, pattern):
+    # The registered command keeps its identity and adds these real-child
+    # controls. Broad test_*.py discovery visits their module independently.
+    if pattern in (None, 'test_r0028_unittest_outcomes.py'):
+        import importlib.util
+        path = Path(__file__).with_name('test_r0028_python_runtime.py')
+        spec = importlib.util.spec_from_file_location('r0028_python_runtime_controls', path)
+        module = importlib.util.module_from_spec(spec)
+        exec(compile(path.read_bytes(), str(path), 'exec'), module.__dict__)
+        suite.addTests(loader.loadTestsFromModule(module))
+    return suite
 
 
 if __name__ == '__main__':

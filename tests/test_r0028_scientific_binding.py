@@ -126,6 +126,8 @@ class ScientificBindingTests(unittest.TestCase):
         tools = self.root / 'tools/cp9'
         tools.mkdir(parents=True, exist_ok=True)
         (tools / PRODUCER.name).write_bytes(PRODUCER.read_bytes())
+        for helper in ('runtime_evidence.py', 'python_runtime_evidence.py', 'node_runtime_evidence.cjs'):
+            (tools / helper).write_bytes(PRODUCER.with_name(helper).read_bytes())
         (self.root / 'tests').mkdir(exist_ok=True)
         inputs = ['tools/cp9/' + PRODUCER.name]
         argv = ['{python}', '-B', inputs[0], '--output', '{receipt}/scientific']

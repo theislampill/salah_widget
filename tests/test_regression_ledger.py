@@ -1,6 +1,6 @@
 """R0028 controls for the expected-failure ledger and registered population (G-05..G-10).
 
-Child execution uses controlled doubles and small real Node fixtures.
+Child execution uses small real Node and Python fixtures with fresh runtime evidence.
 """
 import contextlib
 import hashlib
@@ -11,6 +11,7 @@ import random
 import subprocess
 import sys
 import tempfile
+import textwrap
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -18,6 +19,7 @@ from unittest.mock import patch
 
 RUNNER_PATH = Path(__file__).resolve().parents[1] / "tools/cp9/run_native_regressions.py"
 ROW_HELPER_PATH = RUNNER_PATH.with_name("row_inventory.cjs")
+PYTHON_HELPER_PATH = RUNNER_PATH.with_name("python_runtime_evidence.py")
 RUN_CHILD = subprocess.run
 spec = importlib.util.spec_from_file_location("native_regression_runner_ledger", RUNNER_PATH)
 runner = importlib.util.module_from_spec(spec)
@@ -25,6 +27,10 @@ sys.modules[spec.name] = runner
 # Execute the captured source even when a timestamp-valid older .pyc exists.
 runner_source = RUNNER_PATH.read_bytes()
 exec(compile(runner_source, str(RUNNER_PATH), "exec"), runner.__dict__)
+python_spec = importlib.util.spec_from_file_location("ledger_python_runtime", PYTHON_HELPER_PATH)
+python_runtime = importlib.util.module_from_spec(python_spec)
+sys.modules[python_spec.name] = python_runtime
+exec(compile(PYTHON_HELPER_PATH.read_bytes(), str(PYTHON_HELPER_PATH), "exec"), python_runtime.__dict__)
 
 TAP_PASS = """TAP version 13
 ok 1 - glob case
@@ -84,7 +90,7 @@ class LedgerTests(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)
         (self.root / "tests").mkdir()
-        (self.root / "tests/probe.test.cjs").write_text("// controlled child boundary\n")
+        (self.root / "tests/probe.test.cjs").write_text("require('node:test')('glob case', () => {});\n")
         (self.root / "tests/alpha.cjs").write_text("// controlled child boundary\n")
         (self.root / "index.html").write_text("<!-- isolated fixture -->\n")
         (self.root / "config.js").write_text("// isolated fixture\n")
@@ -97,10 +103,9 @@ class LedgerTests(unittest.TestCase):
         self.counter += 1
         out = self.root / ("run-" + str(self.counter))
 
-        def child(command, **kwargs):
-            kwargs["stdout"].write(TAP_PASS if "--test" in command else output)
-            kwargs["stdout"].flush()
-            return subprocess.CompletedProcess(command, 0 if "--test" in command else code)
+        (self.root / "tests/alpha.cjs").write_text(
+            "process.stdout.write(" + json.dumps(output) + ");process.exitCode=" + str(code) + ";\n",
+            encoding="utf-8")
 
         with contextlib.ExitStack() as stack:
             stack.enter_context(patch.object(runner, "NAMED", ["alpha.cjs"]))
@@ -110,7 +115,6 @@ class LedgerTests(unittest.TestCase):
             source = {"head": "a" * 40, "tree": "b" * 40, "workingChanges": []}
             stack.enter_context(patch.object(runner, "source_identity", return_value=source))
             stack.enter_context(patch.object(runner, "host_identity", return_value={"node": "controlled"}))
-            stack.enter_context(patch.object(runner.subprocess, "run", side_effect=child))
             if capabilities is not None:
                 stack.enter_context(patch.object(runner, "probe_capabilities", return_value=capabilities))
             stack.enter_context(contextlib.redirect_stdout(io.StringIO()))
@@ -270,10 +274,10 @@ class LedgerTests(unittest.TestCase):
         controls = (("none", "", True, []), ("benign", metadata, True, []),
                     ("matching named", "FAIL beta :: Expected values\n" + named, True, []),
                     ("matching counted", "FAIL beta :: Expected values\n" + summary, True, []),
-                    ("no terminal", gamma, False, ["gamma"]),
-                    ("metadata only", gamma + metadata, False, ["gamma"]),
-                    ("missing from named", gamma + named, False, ["gamma"]),
-                    ("state conflict", "PASS beta\n" + named, False, []))
+                    ("no terminal", gamma, False, ["beta", "gamma"]),
+                    ("metadata only", gamma + metadata, False, ["beta", "gamma"]),
+                    ("missing from named", gamma + named, False, ["beta", "gamma"]),
+                    ("state conflict", "PASS beta\n" + named, False, ["beta"]))
         for label, suffix, complete, unexpected in controls:
             with self.subTest(label=label):
                 result, row = self.run_fixture(child.stdout + suffix, child.returncode)
@@ -321,8 +325,8 @@ class LedgerTests(unittest.TestCase):
                 out = self.root / mode
                 log = out / "alpha.log"
 
-                def classify_then_change(text, protocol):
-                    result = original(text, protocol)
+                def classify_then_change(text, protocol, runtime=None):
+                    result = original(text, protocol, runtime)
                     if mode == "one failure":
                         log.write_bytes(lines(("beta", "Expected values")).encode())
                     elif mode == "invalid UTF-8":
@@ -439,6 +443,13 @@ class PopulationTests(unittest.TestCase):
         (self.root / "tests").mkdir()
         (self.root / "tests/probe.test.cjs").write_text("//\n")
         (self.root / "tests/extra.cjs").write_text("//\n")
+        self.output_serial = 0
+
+    def fresh_output(self):
+        self.output_serial += 1
+        out = self.root / f"output-{self.output_serial}"
+        out.mkdir()
+        return out
 
     def manifest(self, **extra):
         value = {"schema": runner.POPULATION_SCHEMA, "commands": [
@@ -488,10 +499,12 @@ class PopulationTests(unittest.TestCase):
                 if argv[:3] == ["node", "--expose-internals", "--eval"]:
                     return RUN_CHILD(argv, **kwargs)
                 self.assertEqual(argv, spec["argv"])
-                kwargs["stdout"].write(tap)
+                # Replay parser corpus bytes through a real child channel. The
+                # separately bound source is the deliberate inventory fixture.
+                child = RUN_CHILD(["node", "-e", "process.stdout.write(" + json.dumps(tap) + ");"], **kwargs)
                 if cancelled:
                     raise KeyboardInterrupt
-                return subprocess.CompletedProcess(argv, 0)
+                return child
 
             out = self.root / label
             with patch.object(runner.subprocess, "run", side_effect=child), \
@@ -668,14 +681,14 @@ test('R40-D3 live // and /* with quote \' and \\ and # inside', () => {});
                 spec[5]["outOfPopulationCases"] = [
                     {"row": "R40-D1", "reason": "controlled omission", "owner": "R0040", "phase": "later"}]
 
-                def classify_then_edit(text, protocol):
-                    result = classify(text, protocol)
+                def classify_then_edit(text, protocol, runtime=None):
+                    result = classify(text, protocol, runtime)
                     if change:
                         path.write_bytes(visible + omitted)
                     return result
 
                 with patch.object(runner, "classify_output", side_effect=classify_then_edit):
-                    row = runner.execute_command(self.root, self.root, spec, 10)
+                    row = runner.execute_command(self.root, self.fresh_output(), spec, 10)
                 self.assertEqual(row["setup"]["files"][0]["sha256"], hashlib.sha256(before).hexdigest())
                 self.assertEqual((row["execution"]["returnCode"], row["counts"]["pass"]), (0, 1))
                 if before == visible:
@@ -690,6 +703,9 @@ test('R40-D3 live // and /* with quote \' and \\ and # inside', () => {});
         anchor = b"title.toWellFormed()"
         self.assertEqual(bound.count(anchor), 1)
         older = bound.replace(anchor, b"title")
+        # Post-exit drift remains behaviorally compatible: removing the digest
+        # guard must wrongly grant scope, not merely change a failure message.
+        changed = bound + b"\n// changed helper with the same inventory behavior\n"
         helper = self.root / "runner-helper.cjs"
         classify = runner.classify_output
 
@@ -697,10 +713,10 @@ test('R40-D3 live // and /* with quote \' and \\ and # inside', () => {});
             with self.subTest(edit=edit):
                 helper.write_bytes(bound)
 
-                def classify_then_edit(text, protocol):
-                    output = classify(text, protocol)
+                def classify_then_edit(text, protocol, runtime=None):
+                    output = classify(text, protocol, runtime)
                     if edit == "after child exit":
-                        helper.write_bytes(older)
+                        helper.write_bytes(changed)
                     return output
 
                 def launch(argv, **kwargs):
@@ -711,10 +727,11 @@ test('R40-D3 live // and /* with quote \' and \\ and # inside', () => {});
                 with patch.object(runner, "ROW_INVENTORY_HELPER", helper), \
                         patch.object(runner, "classify_output", side_effect=classify_then_edit), \
                         patch.object(runner.subprocess, "run", side_effect=launch):
-                    row = runner.execute_command(self.root, self.root, spec, 10)
+                    row = runner.execute_command(self.root, self.fresh_output(), spec, 10)
                 self.assertEqual(row["setup"]["files"][1]["sha256"], hashlib.sha256(bound).hexdigest())
                 self.assertEqual((row["execution"]["returnCode"], row["counts"]["pass"]), (0, 1))
-                self.assertEqual(helper.read_bytes(), bound if edit == "none" else older)
+                expected_helper = bound if edit == "none" else changed if edit == "after child exit" else older
+                self.assertEqual(helper.read_bytes(), expected_helper)
                 if edit == "after child exit":
                     self.assertEqual((row["status"], row["outOfPopulationCases"]), ("FAIL", None))
                     self.assertIn("parser changed since setup", row["rowPopulationError"])
@@ -832,8 +849,9 @@ test('R40-D3 live // and /* with quote \' and \\ and # inside', () => {});
         for source, title in controls:
             with self.subTest(title=title):
                 spec = self.scoped_node(b"const test = require('node:test');\r\n" + source)
-                row = runner.execute_command(self.root, self.root, spec, 10)
-                raw = (self.root / row["log"]).read_text(encoding="utf-8")
+                out = self.fresh_output()
+                row = runner.execute_command(self.root, out, spec, 10)
+                raw = (out / row["log"]).read_text(encoding="utf-8")
                 self.assertIn(f"ok 1 - {title}\n", raw)
                 self.assertEqual(row["execution"]["returnCode"], 0)
                 self.assertEqual((row["status"], row.get("outOfPopulationCases")), ("PASS", []), row["reason"])
@@ -860,15 +878,12 @@ test('R40-D3 live // and /* with quote \' and \\ and # inside', () => {});
 
     def test_g10_unregistered_instrument_makes_the_whole_run_incomplete(self):
         self.manifest(commands=[])
-
-        def child(command, **kwargs):
-            kwargs["stdout"].write(TAP_PASS.replace("glob case", "probe"))
-            return subprocess.CompletedProcess(command, 0)
+        (self.root / "tests/probe.test.cjs").write_text("require('node:test')('probe', () => {});\n")
 
         with patch.object(runner, "NAMED", []), patch.object(runner, "INSTRUMENT", None), \
                 patch.object(runner, "source_identity", return_value={"head": None, "workingChanges": []}), \
                 patch.object(runner, "host_identity", return_value={"node": "controlled"}), \
-                patch.object(runner.subprocess, "run", side_effect=child), contextlib.redirect_stdout(io.StringIO()):
+                contextlib.redirect_stdout(io.StringIO()):
             result = runner.run(self.root, self.root / "receipt")
         self.assertEqual(result["commands"][0]["status"], "PASS")
         self.assertEqual(result["status"], "INCOMPLETE")
@@ -902,268 +917,254 @@ test('R40-D3 live // and /* with quote \' and \\ and # inside', () => {});
         short = runner.classify_extended("PASS a\n", "case-lines", {"expectedCases": 2})
         self.assertEqual((short["status"], short["complete"]), ("INCOMPLETE", False))
 
+    def unittest_child(self, source, protocol="unittest-cases"):
+        """A real child supplies typed facts; displayed reporter text has no authority."""
+        serial = getattr(self, "unittest_serial", 0) + 1
+        self.unittest_serial = serial
+        script = self.root / f"unittest-probe-{serial}.py"
+        script.write_text(textwrap.dedent(source), encoding="utf-8")
+        out = self.root / f"unittest-receipt-{serial}"
+        out.mkdir()
+        spec = ("python-probe", (sys.executable, "-B", str(script)), (script.name,), protocol, None)
+        row = runner.execute_command(self.root, out, spec, 10)
+        self.assertEqual(row["execution"]["state"], "exited", row)
+        return row
+
     def test_unittest_cases_names_failures_errors_and_skips(self):
-        log = "\n".join([
-            "test_a (pkg.Case.test_a) ... ok", "test_b (pkg.Case.test_b) ... FAIL", "test_c (pkg.Case.test_c) ... ERROR",
-            "test_d (pkg.Case.test_d) ... skipped 'no runtime'", "",
-            "=" * 70, "FAIL: test_b (pkg.Case.test_b)", "-" * 70, "Traceback (most recent call last):",
-            '  File "x.py", line 1, in test_b', "AssertionError: 1 != 2", "",
-            "=" * 70, "ERROR: test_c (pkg.Case.test_c)", "-" * 70, "Traceback (most recent call last):",
-            "OSError: [WinError 1314] privilege", "", "-" * 70, "Ran 4 tests in 0.010s", "", "FAILED (failures=1, errors=1, skipped=1)", ""])
-        cases, complete = runner.unittest_cases(log)
-        self.assertTrue(complete)
-        self.assertEqual({case["name"]: (case["state"], case["message"]) for case in cases}, {
-            "test_a (pkg.Case.test_a)": ("pass", ""), "test_b (pkg.Case.test_b)": ("fail", "AssertionError: 1 != 2"),
-            "test_c (pkg.Case.test_c)": ("fail", "OSError: [WinError 1314] privilege"),
-            "test_d (pkg.Case.test_d)": ("not-executed", "'no runtime'")})
-        _, complete = runner.unittest_cases(log.replace("FAILED (failures=1, errors=1, skipped=1)", "FAILED (failures=2, errors=1, skipped=1)"))
-        self.assertFalse(complete)
+        row = self.unittest_child("""
+            import unittest
+            class Case(unittest.TestCase):
+                def test_a(self): pass
+                def test_b(self): self.assertEqual(1, 2)
+                def test_c(self): raise OSError('[WinError 1314] privilege')
+                @unittest.skip('no runtime')
+                def test_d(self): pass
+            unittest.main(verbosity=2)
+        """)
+        output = row["output"]
+        self.assertEqual(row["exitCode"], 1)
+        self.assertTrue(output["complete"], output)
+        self.assertEqual({case["name"]: (case["state"], case["message"]) for case in output["cases"]}, {
+            "test_a (__main__.Case.test_a)": ("pass", ""),
+            "test_b (__main__.Case.test_b)": ("fail", "AssertionError: 1 != 2"),
+            "test_c (__main__.Case.test_c)": ("fail", "OSError: [WinError 1314] privilege"),
+            "test_d (__main__.Case.test_d)": ("not-executed", "'no runtime'")})
 
     def test_unittest_accepts_described_verbose_observations(self):
-        log = "\n".join([
-            "test_a (pkg.Case.test_a)", "A documented pass. ... ok",
-            "test_b (pkg.Case.test_b)", "A documented failure. ... FAIL",
-            "test_c (pkg.Case.test_c)", "A documented skip. ... skipped 'optional'", "",
-            "=" * 70, "FAIL: test_b (pkg.Case.test_b)", "A documented failure.", "-" * 70,
-            "AssertionError: red", "", "-" * 70, "Ran 3 tests in 0.010s", "", "FAILED (failures=1, skipped=1)", "",
-        ])
-        cases, complete = runner.unittest_cases(log)
-        self.assertTrue(complete)
-        self.assertEqual({case["name"]: (case["state"], case["message"]) for case in cases}, {
-            "test_a (pkg.Case.test_a)": ("pass", ""), "test_b (pkg.Case.test_b)": ("fail", "AssertionError: red"),
-            "test_c (pkg.Case.test_c)": ("not-executed", "'optional'"),
-        })
-
+        row = self.unittest_child("""
+            import unittest
+            class Case(unittest.TestCase):
+                def test_a(self):
+                    'A documented pass.'
+                def test_b(self):
+                    'A documented failure.'
+                    self.fail('red')
+                @unittest.skip('optional')
+                def test_c(self):
+                    'A documented skip.'
+            unittest.main(verbosity=2)
+        """)
+        output = row["output"]
+        self.assertTrue(output["complete"], output)
+        self.assertEqual({case["name"]: (case["state"], case["message"]) for case in output["cases"]}, {
+            "test_a (__main__.Case.test_a)": ("pass", ""),
+            "test_b (__main__.Case.test_b)": ("fail", "AssertionError: red"),
+            "test_c (__main__.Case.test_c)": ("not-executed", "'optional'")})
 
     def test_unittest_expected_failure_cannot_pass(self):
-        for outcome in ("expected failure", "ok"):
-            with self.subTest(outcome=outcome):
-                text = f"test_beta (suite.C.test_beta) ... {outcome}\n\nRan 1 test in 0.001s\n\nOK (expected failures=1)\n"
-                output = runner.classify_extended(text, "unittest-cases", {})
-                self.assertEqual(output["status"], "INCOMPLETE")
-                self.assertFalse(output["complete"])
-                self.assertEqual(output["counts"]["passCases"], int(outcome == "ok"))
+        for body, status in (("self.fail('known framework failure')", "INCOMPLETE"), ("pass", "FAIL")):
+            with self.subTest(body=body):
+                row = self.unittest_child("import unittest\nclass Case(unittest.TestCase):\n"
+                                          " @unittest.expectedFailure\n def test_beta(self): " + body +
+                                          "\nunittest.main(verbosity=2)\n")
+                self.assertEqual(row["output"]["status"], status, row)
+                self.assertFalse(row["output"]["complete"])
+                self.assertEqual(len(row["output"]["cases"]), 1)
 
     def test_unittest_missing_named_observation_cannot_pass(self):
+        # A printed footer, however coherent, cannot create a lifecycle observation.
         alpha = "test_alpha (suite.C.test_alpha) ... ok\n"
         for beta in ("", "test_beta (suite.C.test_beta) ... \n"):
-            with self.subTest(beta=beta):
-                text = alpha + beta + "\nRan 2 tests in 0.001s\n\nOK\n"
-                output = runner.classify_extended(text, "unittest-cases", {})
-                self.assertEqual(output["status"], "INCOMPLETE")
-                self.assertFalse(output["complete"])
-                expected = [("test_alpha (suite.C.test_alpha)", "pass")]
-                if beta:
-                    expected.append(("test_beta (suite.C.test_beta)", "incomplete"))
-                self.assertEqual([(case["name"], case["state"]) for case in output["cases"]], expected)
+            for protocol in ("unittest", "unittest-cases"):
+                with self.subTest(beta=beta, protocol=protocol):
+                    text = alpha + beta + "\nRan 2 tests in 0.001s\n\nOK\n"
+                    output = (runner.classify_output(text, protocol) if protocol == "unittest"
+                              else runner.classify_extended(text, protocol, {}))
+                    self.assertNotIn(output["status"], ("PASS", runner.DECLARED))
+                    self.assertFalse(output["complete"])
+                    self.assertEqual(output["cases"], [])
 
     def test_unittest_observed_unfinished_start_cannot_pass_with_a_smaller_footer(self):
-        alpha = "test_alpha (suite.C.test_alpha) ... ok\n"
-        controls = [
-            (alpha + "test_beta (suite.C.test_beta) ... \n", "1 test"),
-            (alpha + "test_beta (suite.C.test_beta)\nAn unfinished description. ... \n", "1 test"),
-            ("test_alpha (suite.C.test_alpha) ... \n" + alpha, "2 tests"),
-        ]
-        for observations, footer in controls:
-            with self.subTest(observations=observations, footer=footer):
-                text = observations + f"Ran {footer} in 0.01s\nOK\n"
-                output = runner.classify_extended(text, "unittest-cases", {})
-                self.assertEqual((output["status"], output["complete"], output["counts"]["passCases"]),
-                                 ("INCOMPLETE", False, 1))
+        # A custom result that bypasses the standard success callback leaves a
+        # real start/stop pair without an outcome, despite printing a normal 'ok'.
+        row = self.unittest_child("""
+            import unittest
+            class Result(unittest.TextTestResult):
+                def addSuccess(self, test):
+                    if test._testMethodName == 'test_beta':
+                        self.stream.writeln('ok')
+                    else:
+                        super().addSuccess(test)
+            class Case(unittest.TestCase):
+                def test_alpha(self): pass
+                def test_beta(self): pass
+            unittest.main(verbosity=2, testRunner=unittest.TextTestRunner(verbosity=2, resultclass=Result))
+        """)
+        output = row["output"]
+        self.assertEqual((output["status"], output["complete"], output["counts"]["passCases"]),
+                         ("INCOMPLETE", False, 1), output)
+        self.assertEqual([(case["name"], case["state"]) for case in output["cases"]], [
+            ("test_alpha (__main__.Case.test_alpha)", "pass"),
+            ("test_beta (__main__.Case.test_beta)", "incomplete")])
 
     def test_unittest_footer_cannot_certify_later_observations(self):
-        child = RUN_CHILD([sys.executable, "-B", "-c", """
-import sys
-import unittest
-
-class Fixture(unittest.TestCase):
-    def test_done(self):
-        pass
-
-    def test_pending(self):
-        sys.exit(0)
-
-run = unittest.TextTestRunner(verbosity=2)
-run.run(unittest.TestSuite([Fixture('test_done')]))
-print('trailing diagnostic', file=sys.stderr)
-run.run(unittest.TestSuite([Fixture('test_pending')]))
-"""], capture_output=True, encoding="utf-8", timeout=10)
-        self.assertEqual(child.returncode, 0)
-        complete, start, _ = child.stderr.partition("test_pending (__main__.Fixture.test_pending) ... ")
-        self.assertTrue(start, child.stderr)
-        self.assertEqual(runner.classify_extended(complete, "unittest-cases", {})["status"], "PASS")
-        footer = complete.index("\nOK\n")
-        controls = {
-            "unfinished second suite": child.stderr,
-            "later outcome": complete + start + "ok\n",
-            "later subtest outcome": complete + "  " + start.replace(" ... ", " (part=1) ... ") + "FAIL\n",
-            "later failure block": complete + "=" * 70 + "\nFAIL: " + start.rstrip(" .") + "\n" + "-" * 70 + "\n",
-            "later fixture error block": complete + "=" * 70 + "\nERROR: setUpClass (__main__.Fixture)\n",
-            "observation inside footer": complete[:footer] + "\n" + start + "\n" + complete[footer:],
-            "reversed footer": complete.replace("Ran 1 test", "OK\n\nRan 1 test").replace("\nOK\ntrailing", "\ntrailing"),
-        }
-        for label, transcript in controls.items():
-            with self.subTest(label=label):
-                output = runner.classify_extended(transcript, "unittest-cases", {})
-                failure_observed = label in ("unfinished second suite", "later subtest outcome", "later failure block", "later fixture error block")
-                self.assertEqual((output["status"], output["complete"]), ("FAIL" if failure_observed else "INCOMPLETE", False))
+        first = """
+            import os, sys, unittest
+            class First(unittest.TestCase):
+                def test_done(self): pass
+            text_runner = unittest.TextTestRunner(verbosity=2)
+            text_runner.run(unittest.TestSuite([First('test_done')]))
+            print('trailing diagnostic', file=sys.stderr, flush=True)
+        """
+        for action, status, complete in (("pass", "PASS", True),
+                                          ("os._exit(0)", "INCOMPLETE", False),
+                                          ("self.fail('later failure')", "FAIL", True)):
+            with self.subTest(action=action):
+                source = textwrap.dedent(first) + "class Later(unittest.TestCase):\n def test_later(self): " + action + "\n"
+                source += "text_runner.run(unittest.TestSuite([Later('test_later')]))\n"
+                output = self.unittest_child(source)["output"]
+                self.assertEqual((output["status"], output["complete"]), (status, complete), output)
+                self.assertEqual(output["counts"]["startedTests"], 2)
 
     def test_unittest_routes_refuse_new_test_and_fixture_observations_after_footer(self):
         first = """
-import os
-import sys
-import unittest
-
-class Healthy(unittest.TestCase):
-    def test_done(self):
-        pass
-
-runner = unittest.TextTestRunner(verbosity=2)
-runner.run(unittest.TestSuite([Healthy('test_done')]))
-print('trailing diagnostic', file=sys.stderr, flush=True)
-"""
-        late_test = """
-class Pending(unittest.TestCase):
-    def test_pending(self):
-        os._exit(0)
-
-runner.run(unittest.TestSuite([Pending('test_pending')]))
-"""
-        late_fixture = """
-class Broken(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        raise ValueError('controlled fixture failure')
-
-    def test_never(self):
-        pass
-
-class Stop(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        os._exit(0)
-
-    def test_never(self):
-        pass
-
-runner.run(unittest.TestSuite([Broken('test_never'), Stop('test_never')]))
-"""
-        for code, observation in (("", "trailing diagnostic"), (late_test, "test_pending (__main__.Pending.test_pending) ... "),
-                                  (late_fixture, "setUpClass (__main__.Broken) ... ERROR")):
-            child = RUN_CHILD([sys.executable, "-B", "-c", first + code],
-                              capture_output=True, encoding="utf-8", timeout=10)
-            self.assertEqual(child.returncode, 0, child.stderr)
-            self.assertIn(observation, child.stderr)
-            self.assertEqual(child.stderr.count("Ran 1 test"), 1)
-            for protocol, classify in (("unittest", lambda: runner.classify_output(child.stderr, "unittest")),
-                                       ("unittest-cases", lambda: runner.classify_extended(child.stderr, "unittest-cases", {}))):
-                with self.subTest(protocol=protocol, observation=observation):
-                    output = classify()
-                    self.assertEqual(output["format"], protocol)
-                    self.assertEqual(output["status"], "FAIL" if code == late_fixture else "INCOMPLETE" if code else "PASS")
-                    if not code:
-                        self.assertEqual(output["counts"]["tests" if protocol == "unittest" else "passCases"], 1)
+            import os, sys, unittest
+            class Healthy(unittest.TestCase):
+                def test_done(self): pass
+            text_runner = unittest.TextTestRunner(verbosity=2)
+            text_runner.run(unittest.TestSuite([Healthy('test_done')]))
+            print('trailing diagnostic', file=sys.stderr, flush=True)
+        """
+        pending = """
+            class Pending(unittest.TestCase):
+                def test_pending(self): os._exit(0)
+            text_runner.run(unittest.TestSuite([Pending('test_pending')]))
+        """
+        fixture = """
+            class Broken(unittest.TestCase):
+                @classmethod
+                def setUpClass(cls): raise ValueError('controlled fixture failure')
+                def test_never(self): pass
+            class Stop(unittest.TestCase):
+                @classmethod
+                def setUpClass(cls): os._exit(0)
+                def test_never(self): pass
+            text_runner.run(unittest.TestSuite([Broken('test_never'), Stop('test_never')]))
+        """
+        for source, status in (("", "PASS"), (pending, "INCOMPLETE"), (fixture, "FAIL")):
+            for protocol in ("unittest", "unittest-cases"):
+                with self.subTest(protocol=protocol, status=status):
+                    output = self.unittest_child(textwrap.dedent(first) + textwrap.dedent(source), protocol)["output"]
+                    self.assertEqual(output["status"], status, output)
+                    self.assertEqual(output["complete"], not source)
+                    if source == fixture:
+                        self.assertTrue(any(case["kind"] == "fixture" and case["state"] == "fail"
+                                            for case in output["cases"]), output)
 
     def test_unittest_routes_refuse_late_default_and_custom_loader_methods(self):
-        script = """
-import os
-import unittest
-
-class Healthy(unittest.TestCase):
-    def test_done(self):
-        pass
-
-class Default(unittest.TestCase):
-    def runTest(self):
-        os._exit(0)
-
-class Custom(unittest.TestCase):
-    def check_pending(self):
-        os._exit(0)
-
-def local_suite():
-    class Local(unittest.TestCase):
-        def test_pending(self):
-            os._exit(0)
-    return unittest.TestLoader().loadTestsFromTestCase(Local)
-
-def pending():
-    os._exit(0)
-
-text_runner = unittest.TextTestRunner(verbosity=2)
-loader = unittest.TestLoader()
-text_runner.run(loader.loadTestsFromTestCase(Healthy))
-print('trailing diagnostic', file=text_runner.stream, flush=True)
-if __MODE__ == 'default':
-    text_runner.run(loader.loadTestsFromTestCase(Default))
-elif __MODE__ == 'custom':
-    loader.testMethodPrefix = 'check_'
-    text_runner.run(loader.loadTestsFromTestCase(Custom))
-elif __MODE__ == 'local':
-    text_runner.run(local_suite())
-elif __MODE__ == 'function':
-    text_runner.run(unittest.TestSuite([unittest.FunctionTestCase(pending)]))
-"""
-        for mode, start in (("healthy", ""), ("default", "runTest (__main__.Default.runTest) ... "),
-                            ("custom", "check_pending (__main__.Custom.check_pending) ... "),
-                            ("local", "test_pending (__main__.local_suite.<locals>.Local.test_pending) ... "),
-                            ("function", "unittest.case.FunctionTestCase (pending) ... ")):
-            child = RUN_CHILD([sys.executable, "-B", "-c", script.replace("__MODE__", repr(mode))],
-                              capture_output=True, encoding="utf-8", timeout=10)
-            self.assertEqual(child.returncode, 0, child.stderr)
-            self.assertIn("OK\ntrailing diagnostic\n" + start, child.stderr)
-            outputs = [runner.classify_output(child.stderr, "unittest"),
-                       runner.classify_extended(child.stderr, "unittest-cases", {})]
-            for output in outputs:
-                with self.subTest(mode=mode, protocol=output["format"]):
-                    self.assertEqual(output["status"], "INCOMPLETE" if start else "PASS")
-                    if output["format"] == "unittest-cases":
-                        self.assertEqual(output["complete"], not start)
+        source = """
+            import os, unittest
+            class Healthy(unittest.TestCase):
+                def test_done(self): pass
+            class Default(unittest.TestCase):
+                def runTest(self): os._exit(0)
+            class Custom(unittest.TestCase):
+                def check_pending(self): os._exit(0)
+            def local_suite():
+                class Local(unittest.TestCase):
+                    def test_pending(self): os._exit(0)
+                return unittest.TestLoader().loadTestsFromTestCase(Local)
+            def pending(): os._exit(0)
+            text_runner = unittest.TextTestRunner(verbosity=2)
+            loader = unittest.TestLoader()
+            text_runner.run(loader.loadTestsFromTestCase(Healthy))
+        """
+        variants = {
+            "healthy": "",
+            "default": "text_runner.run(loader.loadTestsFromTestCase(Default))\n",
+            "custom": "loader.testMethodPrefix = 'check_'\ntext_runner.run(loader.loadTestsFromTestCase(Custom))\n",
+            "local": "text_runner.run(local_suite())\n",
+            "function": "text_runner.run(unittest.TestSuite([unittest.FunctionTestCase(pending)]))\n",
+        }
+        for mode, suffix in variants.items():
+            for protocol in ("unittest", "unittest-cases"):
+                with self.subTest(mode=mode, protocol=protocol):
+                    output = self.unittest_child(textwrap.dedent(source) + suffix, protocol)["output"]
+                    self.assertEqual(output["status"], "INCOMPLETE" if suffix else "PASS", output)
+                    self.assertEqual(output["complete"], not suffix)
+                    self.assertEqual(output["counts"]["startedTests"], 2 if suffix else 1)
 
     def test_unittest_multiple_failed_subtests_resolve_one_described_parent(self):
-        with tempfile.TemporaryDirectory(dir=self.root) as directory:
-            fixture = Path(directory) / "subtests.py"
-            fixture.write_text(
-                'import unittest\n'
-                'class Fixture(unittest.TestCase):\n'
-                '    def test_parent(self):\n'
-                '        """A description shared by the parent and its subtests."""\n'
-                '        for part in range(2):\n'
-                '            with self.subTest(part=part):\n'
-                '                self.fail("controlled red")\n'
-                'unittest.main(verbosity=2)\n', encoding="utf-8")
-            child = RUN_CHILD([sys.executable, "-B", str(fixture)], capture_output=True, encoding="utf-8", timeout=10)
-        self.assertEqual(child.returncode, 1)
-        output = runner.classify_extended(child.stderr, "unittest-cases", {})
-        self.assertEqual((output["status"], output["complete"]), ("FAIL", True), child.stderr)
+        row = self.unittest_child("""
+            import unittest
+            class Fixture(unittest.TestCase):
+                def test_parent(self):
+                    'A description shared by the parent and its subtests.'
+                    for part in range(2):
+                        with self.subTest(part=part): self.fail('controlled red')
+            unittest.main(verbosity=2)
+        """)
+        output = row["output"]
+        self.assertEqual((output["status"], output["complete"]), ("FAIL", True), output)
+        self.assertEqual(output["counts"]["startedTests"], 1)
         self.assertEqual([(case["name"], case["message"]) for case in output["cases"]], [
             (f"test_parent (__main__.Fixture.test_parent) (part={part})", "AssertionError: controlled red")
             for part in range(2)])
+        self.assertTrue(all(case["parent"] == "test_parent (__main__.Fixture.test_parent)"
+                            for case in output["cases"]))
+
+    def typed_unittest_records(self):
+        row = self.unittest_child("""
+            import unittest
+            class Case(unittest.TestCase):
+                def test_alpha(self): pass
+            unittest.main(verbosity=2)
+        """)
+        self.assertEqual(row["output"]["status"], "PASS", row)
+        return json.loads(json.dumps(row["output"]["events"]))
+
+    def test_unittest_typed_summary_must_match_named_observations(self):
+        records = self.typed_unittest_records()
+        summary = next(record["data"] for record in records if record["event"] == "unittest.run.stop")
+        summary["testsRun"] += 1
+        output = python_runtime.classify_unittest_events(records)
+        self.assertEqual((output["status"], output["complete"]), ("INCOMPLETE", False), output)
+        self.assertEqual(output["counts"]["passCases"], 1)
+
+    def test_unittest_typed_run_stop_cannot_precede_later_observations(self):
+        records = self.typed_unittest_records()
+        stop = next(index for index, record in enumerate(records) if record["event"] == "unittest.test.stop")
+        terminal = next(index for index, record in enumerate(records) if record["event"] == "unittest.run.stop")
+        records[stop], records[terminal] = records[terminal], records[stop]
+        for sequence, record in enumerate(records):
+            record["seq"] = sequence
+        output = python_runtime.classify_unittest_events(records)
+        self.assertEqual((output["status"], output["complete"]), ("INCOMPLETE", False), output)
 
     def test_scientific_denominator_is_relative_to_the_child_terminal(self):
-        reports = {
-            "viewer-build": "built\n",
-            "scientific-js": TAP_PASS,
-            "scientific-python": "test_beta (suite.C.test_beta) ... ok\n\nRan 1 test in 0.001s\n\nOK\n",
-        }
-        receipt = {"status": "PASS", "oracleUnchanged": True,
-                   "commands": [{"name": name, "exitCode": 0} for name in reports]}
-        (self.root / "results.json").write_text(json.dumps(receipt), encoding="utf-8")
-        stdout = "".join(f"{name} 0\n" for name in reports)
-        for name, report in reports.items():
-            (self.root / f"{name}.log").write_text(report, encoding="utf-8")
-        options = {"resultsDir": str(self.root)}
-        js_log = self.root / "scientific-js.log"
         two = TAP_PASS.replace("1..1", "ok 2 - second case\n1..2").replace("# tests 1", "# tests 2").replace("# pass 1", "# pass 2")
-        js_log.write_text(two, encoding="utf-8")
-        full = runner.classify_extended(stdout, "scientific", options)
-        self.assertEqual((full["status"], full["counts"]["passCases"]), ("PASS", 4))
-        js_log.write_text(two.replace("ok 2 - second case\n", ""), encoding="utf-8")
-        self.assertEqual(runner.classify_extended(stdout, "scientific", options)["status"], "INCOMPLETE")
-        js_log.write_text(TAP_PASS, encoding="utf-8")
-        shrunk = runner.classify_extended(stdout, "scientific", options)
-        # A coherent smaller child terminal still passes. The runner has no independent case inventory.
-        self.assertEqual((shrunk["status"], shrunk["counts"]["passCases"]), ("PASS", 3))
+        for label, report, expected in (("full", two, 4),
+                                        ("missing", two.replace("ok 2 - second case\n", ""), None),
+                                        ("shrunk", TAP_PASS, 3)):
+            with self.subTest(label=label):
+                spec = self.scientific_fixture(self.root / label, report, 0)
+                output = runner.execute_command(self.root, self.fresh_output(), spec, 10)["output"]
+                if expected is None:
+                    self.assertFalse(output["complete"], output)
+                else:
+                    # Typed lifecycle evidence still does not invent an independent
+                    # vendor membership inventory. A coherent smaller suite is valid.
+                    self.assertEqual((output["status"], output["counts"]["passCases"]), ("PASS", expected), output)
 
     def test_scientific_cancelled_child_cannot_satisfy_an_exact_failure_declaration(self):
         # Reproduce the R28-L13 identity and signature with a controlled cancellation.
@@ -1183,8 +1184,9 @@ elif __MODE__ == 'function':
         self.assertTrue(runner.extract_cases(child.stdout, tap)[0]["message"].startswith(message))
         directory = self.root / "cancelled"
         spec = self.scientific_fixture(directory, child.stdout, child.returncode)
-        row = runner.execute_command(self.root, self.root, spec, 10)
-        row = runner.adjudicate(row, self.root, [declaration], {})
+        out = self.fresh_output()
+        row = runner.execute_command(self.root, out, spec, 10)
+        row = runner.adjudicate(row, out, [declaration], {})
         self.assertEqual((row["status"], row["ledger"]["expectedFail"], row["ledger"]["notAdjudicated"]),
                          ("FAIL", [], ["R28-L13"]))
         output = row["output"]
@@ -1199,40 +1201,55 @@ elif __MODE__ == 'function':
         failed = RUN_CHILD(["node", "--test-reporter=tap", str(fixture)], cwd=self.root,
                            capture_output=True, encoding="utf-8", timeout=10)
         self.assertEqual(failed.returncode, child.returncode)
-        (directory / "scientific-js.log").write_text(failed.stdout, encoding="utf-8")
-        row = runner.adjudicate(runner.execute_command(self.root, self.root, spec, 10), self.root, [declaration], {})
+        spec = self.scientific_fixture(self.root / "ordinary-after-cancellation", failed.stdout, failed.returncode)
+        out = self.fresh_output()
+        row = runner.adjudicate(runner.execute_command(self.root, out, spec, 10), out, [declaration], {})
         self.assertEqual(row["status"], runner.DECLARED)
         self.assertEqual(row["ledger"]["expectedFail"], [{"case": declaration["case"], "id": "R28-L13"}])
 
-    def scientific_fixture(self, directory, js_report, js_exit, *, python_report=None, python_exit=0):
+    def scientific_fixture(self, directory, js_report, js_exit, *, python_source=None, python_exit=0,
+                           wrapper_exit=None):
+        """Controlled producer with genuine fresh runtime channels for every child."""
         directory.mkdir()
-        if python_report is None:
-            python_report = "test_ok (pkg.C.test_ok) ... ok\n\nRan 1 test in 0.001s\n\nOK\n"
-        reports = {"viewer-build": "built\n", "scientific-js": js_report,
-                   "scientific-python": python_report}
-        for name, report in reports.items():
-            if report is not None:
-                (directory / f"{name}.log").write_text(report, encoding="utf-8")
-        codes = dict(zip(reports, (0, js_exit, python_exit)))
-        outer_code = int(any(codes.values()))
-        receipt = {"status": "FAIL" if outer_code else "PASS", "oracleUnchanged": True,
+        if python_source is None:
+            python_source = "import unittest\nclass C(unittest.TestCase):\n def test_ok(self): pass\nunittest.main(verbosity=2)\n"
+        codes = {"viewer-build": 0, "scientific-js": js_exit, "scientific-python": python_exit}
+        failed_children = int(any(codes.values()))
+        outer_code = failed_children if wrapper_exit is None else wrapper_exit
+        receipt = {"status": "FAIL" if failed_children else "PASS", "oracleUnchanged": True, "complete": True,
                    "commands": [{"name": name, "exitCode": code} for name, code in codes.items()]}
         (directory / "results.json").write_text(json.dumps(receipt), encoding="utf-8")
         stdout = "".join(f"{name} {code}\n" for name, code in codes.items())
-        # The controlled producer emits current-invocation provenance just as the
-        # real scientific producer does. Receipt content mutations remain intact.
-        wrapper = ("import os,json,hashlib; from pathlib import Path; "
-                   f"directory=Path({str(directory)!r}); p=directory/'results.json'; "
-                   "value=json.loads(p.read_text()); "
-                   "\nif isinstance(value,dict):\n"
+        js_source = "process.stdout.write(" + json.dumps(js_report or "") + ");process.exitCode=" + str(js_exit) + ";"
+        children = [("viewer-build", [sys.executable, "-B", "-c", "print('built')"]),
+                    ("scientific-js", ["node", "-e", js_source]),
+                    ("scientific-python", [sys.executable, "-B", "-c", python_source])]
+        # Deliberate receipt/process mutations remain intact. The wrapper binds
+        # fresh child channels and log digests without rebuilding those claims.
+        wrapper = ("import os,json,hashlib,subprocess,sys\nfrom pathlib import Path\n"
+                   f"sys.path.insert(0,{str(RUNNER_PATH.parent)!r})\n"
+                   "from runtime_evidence import prepare_runtime,capture_runtime,child_token\n"
+                   f"directory=Path({str(directory)!r}); p=directory/'results.json'\n"
+                   "value=json.loads(p.read_text())\n"
+                   f"children={children!r}\n"
+                   "for name,argv in children:\n"
+                   " actual,environment,descriptor=prepare_runtime(argv,directory/'runtime'/name,dict(os.environ,PYTHONUNBUFFERED='1'),token=child_token(os.environ['NATIVE_REGRESSION_INVOCATION'],name))\n"
+                   " log=directory/(name+'.log')\n"
+                   " with log.open('w',encoding='utf-8') as stream:\n"
+                   "  child=subprocess.run(actual,stdout=stream,stderr=subprocess.STDOUT,env=environment,timeout=10)\n"
+                   " captured=capture_runtime(descriptor,{'state':'exited','returnCode':child.returncode})\n"
+                   " if isinstance(value,dict):\n"
+                   "  for row in value.get('commands') or []:\n"
+                   "   if isinstance(row,dict) and row.get('name')==name:\n"
+                   "    row['runtime']=captured\n"
+                   "    row['execution']={'state':'exited','returnCode':child.returncode}\n"
+                   "    row['logSha256']=hashlib.sha256(log.read_bytes()).hexdigest()\n"
+                   "if isinstance(value,dict):\n"
                    " value['invocation']=os.environ.get('NATIVE_REGRESSION_INVOCATION')\n"
                    " value['outputDirectory']=str(directory.resolve())\n"
-                   " for row in value.get('commands') or []:\n"
-                   "  if isinstance(row,dict) and isinstance(row.get('name'),str):\n"
-                   "   log=directory/(row['name']+'.log')\n"
-                   "   if log.is_file(): row['logSha256']=hashlib.sha256(log.read_bytes()).hexdigest()\n"
                    " p.write_text(json.dumps(value))\n"
-                   f"print({stdout!r}, end=''); raise SystemExit({outer_code})")
+                   + ("(directory/'scientific-js.log').unlink()\n" if js_report is None else "")
+                   + f"print({stdout!r}, end=''); raise SystemExit({outer_code})")
         return ("vendor-scientific", (sys.executable, "-B", "-c", wrapper), ("tests/extra.cjs",),
                 "scientific", None, {"resultsDir": str(directory)})
 
@@ -1244,9 +1261,6 @@ class Fixture(unittest.TestCase):
         self.fail("Expected values")
 unittest.main(verbosity=2)
 """
-        child = RUN_CHILD([sys.executable, "-B", "-c", program],
-                          capture_output=True, encoding="utf-8", timeout=10)
-        self.assertEqual(child.returncode, 1, child.stderr)
         declaration = entry("scientific-python: test_beta (__main__.Fixture.test_beta)",
                             "AssertionError: Expected values", command="vendor-scientific")
         controls = (("matching", 1, None), ("status conflict", 1, "summary status"),
@@ -1255,8 +1269,14 @@ unittest.main(verbosity=2)
         for index, (mode, python_exit, reason) in enumerate(controls):
             with self.subTest(mode=mode):
                 directory = self.root / f"science-process-{index}"
-                spec = self.scientific_fixture(directory, TAP_PASS, 0, python_report=child.stderr,
-                                               python_exit=python_exit)
+                # A custom Python launcher can override the process status even
+                # though the suite observed a failure. Keep that real child exit
+                # coherent with its receipt, and let the outer launcher retain
+                # the failing result, so the child-outcome check is decisive.
+                actual_program = program.replace("unittest.main(verbosity=2)",
+                    f"unittest.main(verbosity=2, exit=False)\nraise SystemExit({python_exit})")
+                spec = self.scientific_fixture(directory, TAP_PASS, 0, python_source=actual_program,
+                                               python_exit=python_exit, wrapper_exit=1)
                 if mode == "status conflict":
                     path = directory / "results.json"
                     receipt = json.loads(path.read_text(encoding="utf-8"))
@@ -1269,13 +1289,13 @@ unittest.main(verbosity=2)
                                         directory, [declaration], {})
                 expected = [{"case": declaration["case"], "id": declaration["id"]}]
                 self.assertEqual(row["status"], "FAIL" if reason else runner.DECLARED, row["output"])
-                self.assertEqual(row["execution"], {"state": "exited", "returnCode": int(python_exit != 0)})
+                self.assertEqual(row["execution"], {"state": "exited", "returnCode": 1})
                 self.assertEqual(row["ledger"]["expectedFail"], [] if reason else expected)
                 self.assertEqual(row["ledger"]["notAdjudicated"], [declaration["id"]] if reason else [])
                 self.assertEqual(row["output"]["complete"], not reason)
                 self.assertEqual(row["output"].get("scientificPython"),
-                                 {"exitCode": python_exit, "counts": {"passCases": 0, "failCases": 1,
-                                                                     "notExecutedCases": 0}})
+                                 {"exitCode": python_exit, "counts": {"tests": 1, "startedTests": 1,
+                                  "passCases": 0, "failCases": 1, "notExecutedCases": 0, "incompleteCases": 0}})
                 if reason:
                     self.assertIn(reason, row["output"]["reason"])
 
@@ -1300,8 +1320,9 @@ unittest.main(verbosity=2)
                 if label == "setup":
                     self.assertIn("setupFailure", tap)
                 spec = self.scientific_fixture(self.root / label, child.stdout, child.returncode)
-                row = runner.adjudicate(runner.execute_command(self.root, self.root, spec, 10),
-                                        self.root, [declaration], {})
+                out = self.fresh_output()
+                row = runner.adjudicate(runner.execute_command(self.root, out, spec, 10),
+                                        out, [declaration], {})
                 if label == "ordinary":
                     self.assertEqual(row["status"], runner.DECLARED)
                     self.assertEqual(row["ledger"]["expectedFail"], [{"case": declaration["case"], "id": "R28-L13"}])
@@ -1323,9 +1344,10 @@ unittest.main(verbosity=2)
                           capture_output=True, encoding="utf-8", timeout=10)
         self.assertEqual(child.returncode, 1, child.stdout + child.stderr)
         declaration = entry("scientific-js: beta", command="vendor-scientific")
-        controls = (("integer", None), ("boolean", "scientific-js.exitCode"), ("float", "scientific-js.exitCode"),
-                    ("missing exit", "scientific-js.exitCode"), ("receipt", "receipt object"),
-                    ("children", "commands"), ("row", "commands[1]"))
+        controls = (("integer", None), ("boolean", "scientific child exit code"),
+                    ("float", "scientific child exit code"), ("missing exit", "scientific child exit code"),
+                    ("receipt", "receipt commands list"), ("children", "commands"),
+                    ("row", "child identity or order"))
         for index, (mode, invalid_field) in enumerate(controls):
             with self.subTest(mode=mode):
                 generated = tempfile.TemporaryDirectory()
@@ -1399,7 +1421,9 @@ unittest.main(verbosity=2)
                 else:
                     self.assertFalse(row["output"]["complete"])
                     self.assertIn("scientific-js.log", row["output"]["reason"])
-                    self.assertEqual(row["output"]["scientificJs"], {"exitCode": 1, "counts": {}})
+                    self.assertEqual(row["output"]["scientificJs"],
+                                     {"exitCode": 1, "counts": {"passLines": 0, "failLines": 0,
+                                                                 "unparsedOutput": True}})
                     self.assertEqual(row["counts"]["passCases"], 2)
                     self.assertTrue((out / row["log"]).is_file())
                     self.assertEqual((directory / "viewer-build.log").read_text(encoding="utf-8"), "built\n")
@@ -1423,16 +1447,6 @@ class LedgerMutationTests(unittest.TestCase):
              ("PopulationTests.test_g10_deleted_or_unlisted_glob_member_is_a_setup_error",)),
             ("undeclared-row-ignored", "    if absent:\n", "    if False:\n",
              ("PopulationTests.test_g10_registered_population_has_no_census_error",)),
-            ("python-named-denominator-ignored", "        if total[1] != len(roots):", "        if False:",
-              ("PopulationTests.test_unittest_missing_named_observation_cannot_pass",)),
-            ("python-observed-starts-ignored", "        if record['state'] is None:\n",
-             "        if record['state'] is None:\n            continue\n",
-             ("PopulationTests.test_unittest_observed_unfinished_start_cannot_pass_with_a_smaller_footer",
-              "PopulationTests.test_unittest_missing_named_observation_cannot_pass")),
-            ("python-footer-position-ignored",
-             "        if totals[0][0] >= terminals[0][0] or any(line.strip() for line in lines[totals[0][0] + 1:terminals[0][0]]):",
-             "        if False:",
-             ("PopulationTests.test_unittest_footer_cannot_certify_later_observations",)),
             ("retained-log-binding-ignored",
              "if observed_sha256 is not None and hashlib.sha256(data).hexdigest() != observed_sha256:", "if False:",
              ("LedgerTests.test_changed_retained_log_cannot_replace_classified_evidence",)),
@@ -1450,8 +1464,11 @@ class LedgerMutationTests(unittest.TestCase):
         ]
         scope_control = ("PopulationTests.test_g10_registered_population_has_no_census_error",)
         parser_mutations = [
-            ("unknown-wrapper-ignored", "if (row && !directWrapper) {",
-             "if (false) {", scope_control),
+            # Skip the unknown row completely, so the source population can
+            # incorrectly reconcile as PASS instead of only losing a diagnostic.
+            ("unknown-wrapper-ignored",
+             "      throw new Error(`unrecognised row wrapper ${source.slice(callee.start, callee.end)} for ${row}`);",
+             "      continue;", scope_control),
             ("raw-line-inventory", "  return rows;",
              "  for (const [, title, row] of source.matchAll(/^later\\('(([A-Z][A-Z0-9]*-D[0-9]+) [^']+)',/gm)) {\n"
              "    if (!rows.some(pair => pair[1] === row)) rows.push([title, row]);\n"
@@ -1459,6 +1476,19 @@ class LedgerMutationTests(unittest.TestCase):
              "  return rows;", scope_control),
             ("tap-title-surrogate-retained", "rows.push([title.toWellFormed(), row]);", "rows.push([title, row]);",
              ("PopulationTests.test_scoped_title_matches_utf8_tap_for_lone_and_paired_surrogates",)),
+        ]
+        python_mutations = [
+            ("python-typed-denominator-ignored",
+             "            if type(summary.get(field)) is not int or summary[field] != actual:",
+             "            if False:",
+             ("PopulationTests.test_unittest_typed_summary_must_match_named_observations",)),
+            ("python-typed-outcome-omission-ignored",
+             "        if not observation['outcomes'] and data.get('observation') == 'test':",
+             "        if False:",
+             ("PopulationTests.test_unittest_observed_unfinished_start_cannot_pass_with_a_smaller_footer",)),
+            ("python-typed-run-boundary-ignored",
+             "        if not run['started'] or run['stopped']:", "        if False:",
+             ("PopulationTests.test_unittest_typed_run_stop_cannot_precede_later_observations",)),
         ]
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -1469,7 +1499,14 @@ class LedgerMutationTests(unittest.TestCase):
             test_path = root / "tests/test_regression_ledger.py"
             parser_source = ROW_HELPER_PATH.read_text(encoding="utf-8")
             test_path.write_text(tests, encoding="utf-8", newline="\n")
-            sources = ((runner_path, source, mutations), (helper_path, parser_source, parser_mutations))
+            # Each mutant executes one coherent evaluator snapshot, including
+            # the typed runtime producers and pure adapter used by that runner.
+            for name in ("runtime_evidence.py", "python_runtime_evidence.py", "node_runtime_evidence.cjs",
+                         "run_scientific_regressions.py"):
+                runner_path.with_name(name).write_bytes(RUNNER_PATH.with_name(name).read_bytes())
+            python_source = PYTHON_HELPER_PATH.read_text(encoding="utf-8")
+            sources = ((runner_path, source, mutations), (helper_path, parser_source, parser_mutations),
+                       (runner_path.with_name(PYTHON_HELPER_PATH.name), python_source, python_mutations))
             for path, original, _ in sources:
                 path.write_text(original, encoding="utf-8", newline="\n")
 
@@ -1477,7 +1514,7 @@ class LedgerMutationTests(unittest.TestCase):
                 return subprocess.run([sys.executable, "-B", str(test_path), "-v", *names],
                                       capture_output=True, text=True, encoding="utf-8", timeout=60)
 
-            names = dict.fromkeys(name for *_, group in mutations + parser_mutations for name in group)
+            names = dict.fromkeys(name for *_, group in mutations + parser_mutations + python_mutations for name in group)
             healthy = execute(names)
             self.assertEqual(healthy.returncode, 0, healthy.stdout + healthy.stderr)
             for path, original, changes in sources:
@@ -1490,20 +1527,8 @@ class LedgerMutationTests(unittest.TestCase):
                         self.assertNotEqual(mutated.returncode, 0, label + " survived")
                         self.assertIn("Ran ", output)
                         self.assertNotIn("SyntaxError", output)
-                        if label in {"scientific-cancellation-flattened", "python-footer-position-ignored",
-                                     "ledger-interrupt-escapes", "outer-json-incompletion-ignored", "tap-title-surrogate-retained",
-                                     "scientific-setup-flattened", "scientific-nested-exit-ignored", "python-late-fixture-ignored",
-                                     "python-evaluator-footer-bypass", "outer-json-after-tap-ignored",
-                                     "undecodable-log-error-escapes", "missing-scientific-log-escapes",
-                                     "retained-log-binding-ignored", "tap-and-json-populations-not-compared",
-                                     "late-loader-method-ignored", "scientific-exit-type-coerced",
-                                     "scoped-source-binding-ignored", "post-tap-assertion-lines-ignored",
-                                     "tap-title-trimmed-before-reconciliation", "late-local-test-ignored",
-                                     "late-function-test-ignored", "scientific-summary-ignored",
-                                     "scientific-stdout-ignored", "scientific-python-exit-ignored",
-                                     "scoped-helper-binding-ignored", "scoped-helper-reopened"}:
-                            self.assertIn("FAIL:", output)
-                            self.assertNotIn("ERROR:", output)
+                        self.assertIn("FAIL:", output)
+                        self.assertNotIn("ERROR:", output)
                         if label == "undeclared-row-ignored":
                             self.assertIn("scope='undeclared'", output)
                         if label == "unknown-wrapper-ignored":

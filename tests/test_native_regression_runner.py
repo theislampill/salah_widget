@@ -7,6 +7,8 @@ import contextlib
 import importlib.util
 import io
 import json
+import os
+import uuid
 import subprocess
 import sys
 import tempfile
@@ -68,6 +70,20 @@ class RunnerLifecycleTests(unittest.TestCase):
             self.timeouts.append(kwargs["timeout"])
             kwargs["stdout"].write(output)
             kwargs["stdout"].flush()
+            # This suite isolates the process/clock boundary. Supply the typed
+            # half of that same controlled boundary; real producer coverage is
+            # in test_r0028_node_runtime, with no runtime-channel doubles.
+            if fault != "launch":
+                env = kwargs["env"]
+                identity = str(uuid.uuid4())
+                base = {"schema": "salah-runtime-events/1", "runtime": "node",
+                        "token": env["SALAH_EVIDENCE_TOKEN"], "stream": identity,
+                        "pid": 12345, "ppid": os.getpid(), "threadId": 0}
+                events = [dict(base, seq=0, event="start", data={"parentStream": None, "argv": command})]
+                if fault is None:
+                    events.append(dict(base, seq=1, event="exit", data={"code": code}))
+                Path(env["SALAH_EVIDENCE_DIR"], identity + ".jsonl").write_text(
+                    "".join(json.dumps(event) + "\n" for event in events))
             if fault == "timeout":
                 raise subprocess.TimeoutExpired(command, kwargs["timeout"])
             if fault == "launch":
@@ -469,8 +485,8 @@ class RunnerMutationTests(unittest.TestCase):
              "        started_elapsed = log.read_text(encoding='utf-8').find('\\n{')\n        row['seconds'] = time.monotonic() - started_elapsed",
              ("test_leading_json_one_second", "test_prefixed_json_one_second")),
             ("success-overrides-nonzero",
-             "    row.update(status=status, reason=reason, ledger=report)",
-             "    row.update(status=output['status'], reason=reason, ledger=report)",
+             "    status, reason, report = reconcile_outcomes(row, applicable)\n    row.update(status=status, reason=reason, ledger=report)",
+             "    status, reason, report = reconcile_outcomes(row, applicable)\n    row.update(status=output['status'], reason=reason, ledger=report)",
              ("test_nonzero_exit_cannot_be_overridden_by_success_output",)),
             ("selected-command-dropped", "    for spec in plan:\n", "    for spec in plan[:-1]:\n",
              ("test_every_selected_command_has_exactly_one_terminal",)),
@@ -499,6 +515,8 @@ class RunnerMutationTests(unittest.TestCase):
             test_path = root / "tests/test_native_regression_runner.py"
             test_path.write_text(tests)
             runner_path.write_text(source)
+            for helper in ('runtime_evidence.py', 'python_runtime_evidence.py', 'node_runtime_evidence.cjs'):
+                runner_path.with_name(helper).write_bytes(RUNNER_PATH.with_name(helper).read_bytes())
             names = list(dict.fromkeys(name for _, _, _, names in mutations for name in names))
 
             def execute(names):

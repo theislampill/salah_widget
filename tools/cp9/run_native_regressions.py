@@ -7,6 +7,7 @@ and compatibility. Each invocation requires a new receipt directory.
 from pathlib import Path
 import argparse
 import hashlib
+import importlib.util
 import json
 import math
 import os
@@ -19,6 +20,10 @@ import uuid
 from datetime import datetime, timezone
 
 ROOT = Path(__file__).resolve().parents[2]
+_RUNTIME_PATH = Path(__file__).resolve().with_name('runtime_evidence.py')
+_RUNTIME_SPEC = importlib.util.spec_from_file_location('salah_runtime_evidence', _RUNTIME_PATH)
+runtime_evidence = importlib.util.module_from_spec(_RUNTIME_SPEC)
+exec(compile(_RUNTIME_PATH.read_bytes(), str(_RUNTIME_PATH), 'exec'), runtime_evidence.__dict__)
 ROW_INVENTORY_INPUT = 'tools/cp9/row_inventory.cjs'
 ROW_INVENTORY_HELPER = ROOT / ROW_INVENTORY_INPUT
 NAMED = [
@@ -662,333 +667,24 @@ def extended_result(format_name, cases, complete, reason, exclusions=()):
     return result
 
 
-def _unittest_identity(line, continuation='', *, detail=False):
-    """Decode the shared verbose identity form, independently of method prefix.
-
-    TestCase, FunctionTestCase, DocTestCase and fixture holders all print a label
-    followed by a parenthesized context. The optional suffix belongs to a
-    subtest; descriptions and test diagnostics are separate stream material.
-    """
-    match = re.match(r'^[ \t]*([^\s()]+) \(([^\s()]*)\)(.*)$', line)
-    if not match:
-        return None
-    label, context, rest = match.groups()
-    # CPython emits identifiers, including dotted class/module paths and local
-    # classes. FunctionTestCase can also display a lambda's __name__.
-    if not all(part.isidentifier() or part in ('<locals>', '<lambda>')
-               for name in (label, context) if name for part in name.split('.')):
-        return None
-    base = f'{label} ({context})'
-    tail, suffix = None, ''
-    if rest.startswith(' ... '):
-        tail = rest[5:]
-    elif rest == ' ...':
-        tail = ''
-    elif rest.startswith((' (', ' [')):
-        suffix, separator, tail = rest.rpartition(' ... ')
-        if not separator:
-            suffix, tail = rest, None
-    elif rest.strip():
-        return None
-    kind = 'fixture' if label in ('setUpClass', 'tearDownClass', 'setUpModule', 'tearDownModule') else 'case'
-    if not (kind == 'fixture' or '.' in label or context.endswith('.' + label)):
-        # Doctest prints the last component separately from the module path.
-        # A bare "label (context)" needs a reporter continuation to identify it.
-        description = 'Doctest: ' + '.'.join(filter(None, (context, label)))
-        if tail is None and not detail and continuation.partition(' ... ')[0] != description:
-            return None
-    return {'name': base + suffix, 'base': base, 'parent': base if suffix else None,
-            'kind': kind, 'tail': tail}
-
-
-def _unittest_outcome(value):
-    """An outcome is a reporter token, either inline or on its pending line."""
-    if value is None:
-        return None
-    match = re.fullmatch(r'''(ok|FAIL|ERROR|expected failure|unexpected success|skipped ('.*'|".*"))[ \t]*''', value)
-    if not match:
-        return None
-    token = match[1].rstrip(' \t')
-    if token == 'ok':
-        return 'pass', token, ''
-    if token in ('FAIL', 'ERROR'):
-        return 'fail', token, ''
-    if token.startswith('skipped '):
-        return 'not-executed', 'skipped', match[2].strip()
-    if token == 'unexpected success':
-        return 'pass', token, token
-    return 'incomplete', token, token
-
-
-def _unittest_exception_message(lines):
-    """Keep the first exception line, not the last line of a multiline message."""
-    traceback = [index for index, line in enumerate(lines)
-                 if line.startswith('Traceback (most recent call last):')]
-    candidates = lines[traceback[-1] + 1:] if traceback else lines
-    for line in candidates:
-        if line.strip() and not line.startswith((' ', '\t')) and not re.fullmatch(r'[-=]{60,}', line):
-            return line
-    return next((line.strip() for line in candidates if line.strip()
-                 and not re.fullmatch(r'[-=]{60,}', line)), '')
-
-
-def classify_unittest_output(text, protocol):
-    """Observe verbose unittest events before reconciling one terminal run.
-
-    A diagnostic may interrupt a pending reporter line. Only an observed result
-    settles that start. The same identity/outcome grammar applies before and
-    after the footer; neither a method-name whitelist nor a prior OK can settle
-    a later observation. Failure facts survive an incomplete transcript.
-    """
-    lines = text.split('\n')
-    records, issues, events = [], [], []
-    issue_keys = set()
-
-    def problem(code, kind, message):
-        key = (code, message)
-        if key not in issue_keys:
-            issue_keys.add(key)
-            issues.append({'code': code, 'kind': kind, 'message': message,
-                           'source': 'unittest', 'discharge': None})
-
-    totals, terminals = [], []
-    for index, line in enumerate(lines):
-        total = re.fullmatch(r'Ran (\d+) tests? in [\d.]+s', line)
-        terminal = re.fullmatch(r'(OK|FAILED)(?: \(([^)]*)\))?[ \t]*', line)
-        if total:
-            totals.append((index, int(total[1])))
-            events.append({'kind': 'total', 'line': index + 1, 'tests': int(total[1])})
-        if terminal:
-            detail = {}
-            for part in filter(None, (terminal[2] or '').split(', ')):
-                key, separator, value = part.partition('=')
-                if not separator or not value.isdecimal() or key in detail:
-                    problem('unittest.invalid_terminal_counts', 'integrity',
-                            'unittest terminal has invalid or repeated counts')
-                    continue
-                detail[key] = int(value)
-                if key not in ('failures', 'errors', 'skipped'):
-                    problem('unittest.unsupported_terminal_count', 'incomplete',
-                            'unittest terminal reports unsupported ' + key)
-            terminals.append((index, terminal[1], detail))
-            events.append({'kind': 'terminal', 'line': index + 1,
-                           'status': terminal[1], 'counts': detail})
-    if len(totals) != 1 or len(terminals) != 1:
-        problem('unittest.terminal_population', 'incomplete',
-                'expected one unittest count and terminal; observed ' + str(len(totals)) + ' and ' + str(len(terminals)))
-    first_total = totals[0][0] if totals else None
-    first_terminal = terminals[0][0] if terminals else None
-    if len(totals) == len(terminals) == 1:
-        if totals[0][0] >= terminals[0][0] or any(line.strip() for line in lines[totals[0][0] + 1:terminals[0][0]]):
-            problem('unittest.footer_order', 'integrity', 'unittest count and result do not form one ordered footer')
-
-    # Parse error blocks separately so stack/source lines cannot become starts or
-    # outcomes. Their headers still use the very same identity decoder.
-    blocks, covered = [], set()
-    for index, line in enumerate(lines):
-        if not re.fullmatch(r'={60,}', line) or index + 1 >= len(lines):
-            continue
-        header = re.match(r'^(FAIL|ERROR|UNEXPECTED SUCCESS): (.+)$', lines[index + 1])
-        if not header:
-            continue
-        end = index + 2
-        while end < len(lines) and not re.fullmatch(r'={60,}', lines[end]) and not re.fullmatch(r'Ran \d+ tests? in [\d.]+s', lines[end]):
-            end += 1
-        delimiter = next((position for position in range(index + 2, end)
-                          if re.fullmatch(r'-{60,}', lines[position])), None)
-        identity = _unittest_identity(header[2], detail=True)
-        if identity is None or identity['tail'] is not None:
-            identity = {'name': header[2], 'base': header[2], 'parent': None, 'kind': 'case', 'tail': None}
-            problem('unittest.unrecognised_failure_identity', 'integrity',
-                    'unittest failure identity is not a supported verbose record: ' + header[2])
-        trace = lines[delimiter + 1:end] if delimiter is not None else []
-        message = _unittest_exception_message(trace)
-        if delimiter is None or (not message and header[1] != 'UNEXPECTED SUCCESS'):
-            problem('unittest.incomplete_failure_detail', 'incomplete',
-                    'unittest failure detail is incomplete for ' + identity['name'])
-        blocks.append((index, header[1], identity, message))
-        covered.update(range(index, end))
-        events.append({'kind': 'failure-detail', 'line': index + 1, 'name': identity['name'],
-                       'outcome': header[1], 'message': message})
-        if first_total is not None and index > first_total:
-            problem('unittest.observation_after_footer', 'incomplete',
-                    'unittest failure detail follows the completed population: ' + identity['name'])
-
-    active = pending = None
-
-    def observe(identity, index):
-        nonlocal active, pending
-        owned.add(index)
-        record = {key: identity[key] for key in ('name', 'base', 'parent', 'kind')}
-        record.update(start=index, outcome=None, state=None, message='', detailed=False, children=[],
-                      descriptionPending=identity['tail'] is None, diagnostics={})
-        if identity['parent']:
-            parent = active if active is not None and active['name'] == identity['parent'] else None
-            if parent is None:
-                problem('unittest.subtest_without_parent', 'integrity',
-                        'unittest subtest lacks an active parent: ' + identity['name'])
-            else:
-                parent['children'].append(record)
-        else:
-            active = record
-        records.append(record)
-        pending = record
-        event = {'kind': 'start', 'line': index + 1, 'name': record['name'], 'observationKind': record['kind']}
-        if record['parent']:
-            event['parent'] = record['parent']
-        events.append(event)
-        if first_total is not None and index > first_total:
-            problem('unittest.observation_after_footer', 'incomplete',
-                    'unittest observation follows the completed population: ' + record['name'])
-        return record
-
-    def settle(record, outcome, index):
-        nonlocal pending
-        owned.add(index)
-        state, token, message = outcome
-        if record is None:
-            problem('unittest.outcome_without_start', 'integrity', 'unittest outcome has no pending start: ' + token)
-            if state == 'fail':
-                problem('unittest.unattributed_failure', 'failure', 'unittest reported unattributed ' + token)
-            return
-        if record['outcome'] is not None:
-            problem('unittest.repeated_outcome', 'integrity', 'unittest observation has repeated outcomes: ' + record['name'])
-            if state == 'fail' and record['state'] != 'fail':
-                record.update(state='fail', outcome=token, message=message)
-        else:
-            record.update(state=state, outcome=token, message=message)
-        events.append({'kind': 'outcome', 'line': index + 1, 'name': record['name'],
-                       'outcome': token, 'state': state})
-        if token == 'expected failure':
-            problem('unittest.unsupported_outcome', 'incomplete',
-                    'unittest reports expected failure without a failure detail for ' + record['name'])
-        elif token == 'unexpected success':
-            problem('unittest.unexpected_success', 'failure', 'unittest reports unexpected success for ' + record['name'])
-        if first_terminal is not None and index > first_terminal:
-            problem('unittest.observation_after_footer', 'incomplete',
-                    'unittest outcome follows the terminal: ' + record['name'])
-        pending = active if record['parent'] else None
-
-    footer_lines = {index for index, _ in totals} | {index for index, _, _ in terminals}
-    owned = set(covered) | footer_lines
-    for index, line in enumerate(lines):
-        if index in covered:
-            continue
-        if index in footer_lines:
-            pending = None
-            continue
-        # getDescription writes the identity and its optional description as one
-        # string separated by a newline. A description can itself look exactly
-        # like an identity; the pending record owns that one continuation line.
-        description = pending is not None and pending.pop('descriptionPending', False)
-        if description:
-            owned.add(index)
-            events.append({'kind': 'description', 'line': index + 1, 'name': pending['name']})
-        next_line = lines[index + 1] if index + 1 < len(lines) else ''
-        identity = None if description else _unittest_identity(line, next_line)
-        if identity is not None:
-            record = observe(identity, index)
-            outcome = _unittest_outcome(identity['tail'])
-            if outcome:
-                settle(record, outcome, index)
-            elif identity['tail']:
-                record['diagnostics'][index] = identity['tail']
-                events.append({'kind': 'diagnostic', 'line': index + 1, 'name': record['name']})
-            continue
-        outcome = _unittest_outcome(line)
-        if outcome is None and description and ' ... ' in line:
-            outcome = _unittest_outcome(line.rsplit(' ... ', 1)[1])
-        if outcome:
-            settle(pending, outcome, index)
-        elif pending is not None and not description and (first_total is None or index < first_total) and line.strip():
-            pending['diagnostics'][index] = None  # Entire line, rather than the suffix of a start.
-            events.append({'kind': 'diagnostic', 'line': index + 1, 'name': pending['name']})
-
-    # Attach a detail to one actual observation. Do not replace an earlier pass
-    # or invent a start when the verbose observation was absent.
-    for index, token, identity, message in blocks:
-        expected = 'unexpected success' if token == 'UNEXPECTED SUCCESS' else token
-        candidates = [record for record in records if record['name'] == identity['name']
-                      and record['outcome'] == expected and not record['detailed']]
-        if candidates:
-            record = candidates[0]
-        else:
-            record = {key: identity[key] for key in ('name', 'base', 'parent', 'kind')}
-            record.update(start=None, outcome=expected, state='pass' if token == 'UNEXPECTED SUCCESS' else 'fail',
-                          message='', detailed=False, children=[], diagnostics={})
-            records.append(record)
-            problem('unittest.failure_without_observation', 'integrity',
-                    'unittest failure detail has no matching terminal observation: ' + identity['name'])
-        record.update(message=message or record['message'], detailed=True)
-        if token == 'UNEXPECTED SUCCESS':
-            problem('unittest.unexpected_success', 'failure', 'unittest reports unexpected success for ' + record['name'])
-
-    cases, residual_fragments = [], {}
-    roots = [record for record in records if record['start'] is not None and record['parent'] is None
-             and record['kind'] == 'case']
-    for record in records:
-        settled_by_children = record['children'] and all(child['state'] in ('fail', 'not-executed') for child in record['children'])
-        if record['outcome'] is not None or settled_by_children:
-            owned.update(record['diagnostics'])
-        else:
-            # An unfinished start cannot claim a traceback. A start and an
-            # unowned traceback header can share one physical line.
-            residual_fragments.update({index + 1: fragment for index, fragment in record['diagnostics'].items()
-                                       if fragment is not None})
-        if record['state'] is None:
-            if settled_by_children:
-                continue  # Child observations resolve the parent; they own the leaf outcomes.
-            record.update(state='incomplete', message='unittest observation started without a terminal outcome')
-            problem('unittest.unfinished_observation', 'incomplete', record['name'] + ': ' + record['message'])
-        if record['state'] == 'fail' and not record['detailed']:
-            record['message'] = record['message'] or 'unittest reported ' + str(record['outcome'])
-            problem('unittest.missing_failure_detail', 'incomplete', 'unittest failure detail missing for ' + record['name'])
-        case = {'name': record['name'], 'state': record['state'], 'message': record['message'],
-                'kind': record['kind'], 'source': 'unittest'}
-        if record['parent']:
-            case['parent'] = record['parent']
-        cases.append(case)
-
-    observed = {field: sum(record['outcome'] == token for record in records)
-                for field, token in (('failures', 'FAIL'), ('errors', 'ERROR'), ('skipped', 'skipped'))}
-    if len(totals) == len(terminals) == 1:
-        total, terminal = totals[0], terminals[0]
-        if total[1] != len(roots):
-            problem('unittest.test_count_mismatch', 'integrity',
-                    'unittest Ran ' + str(total[1]) + ' tests but observed ' + str(len(roots)) + ' parent starts')
-        for field, actual in observed.items():
-            if terminal[2].get(field, 0) != actual:
-                problem('unittest.outcome_count_mismatch', 'integrity',
-                        'unittest terminal ' + field + ' disagrees with observed outcomes')
-        if (terminal[1] == 'OK') != (not observed['failures'] and not observed['errors']):
-            problem('unittest.terminal_state_mismatch', 'integrity', 'unittest terminal state disagrees with observed failures')
-    if not records:
-        problem('unittest.empty_population', 'incomplete', 'no named unittest observations were emitted')
-    counts = {'tests': totals[0][1] if len(totals) == 1 else len(roots), 'startedTests': len(roots),
-              'passCases': sum(case['state'] == 'pass' for case in cases),
-              'failCases': sum(case['state'] == 'fail' for case in cases),
-              'notExecutedCases': sum(case['state'] == 'not-executed' for case in cases),
-              'incompleteCases': sum(case['state'] == 'incomplete' for case in cases),
-              'cancelledCases': sum(case['state'] == 'cancelled' for case in cases), **observed}
-    output = extended_result(protocol, cases, not issues,
-                             'complete unittest terminal' if not issues else 'unittest completion not proved')
-    if protocol == 'unittest' and not issues:
-        output['counts'] = {'tests': counts['tests']}
-    output['ownedLines'] = [index + 1 for index in owned]
-    output['residualFragments'] = residual_fragments
-    output = conserve_output(text, output, issues)
-    output['evidence'].update(events=sorted(events, key=lambda event: event['line']), summary=counts)
-    return output
+def classify_unittest_output(text, protocol, runtime=None):
+    """Unittest authority comes only from its launched result callbacks."""
+    if runtime is None:
+        output = extended_result(protocol, [], False, 'typed unittest runtime evidence is required')
+    else:
+        output = runtime_evidence.classify_python(runtime, protocol)
+    # Even reporter-looking diagnostics are not lifecycle records.
+    return conserve_output('', output)
 
 
 def unittest_evidence(text):
-    evidence = classify_unittest_output(text, 'unittest-cases')['evidence']
-    return dict(evidence, counts=evidence['summary'])
+    return classify_unittest_output(text, 'unittest')
 
 
 def unittest_cases(text):
-    evidence = unittest_evidence(text)
-    return evidence['cases'], evidence['complete']
+    output = classify_unittest_output(text, 'unittest-cases')
+    return output['cases'], output['complete']
+
 
 def parse_extended_output(text, protocol, options):
     exclusions = re.findall(r'^SKIP_(?:HISTORICAL|SUPERSEDED|EXPLICIT) .+$', text, re.M)
@@ -1006,7 +702,9 @@ def parse_extended_output(text, protocol, options):
                                'complete declared case lines' if complete else 'case lines do not match the declared population')
     if protocol == 'json-lines':
         cases, summaries, issues, claims = [], [], [], []
-        for line in text.splitlines():
+        # JSON strings may contain U+0085/U+2028/U+2029 literally. The wire
+        # delimiter is LF, not Python's broader notion of a display line.
+        for line in text.split('\n'):
             try:
                 value = strict_json_text(line)
             except ValueError:
@@ -1016,23 +714,43 @@ def parse_extended_output(text, protocol, options):
             if not isinstance(value, dict):
                 issues.append('JSON line is not an object')
                 continue
-            if isinstance(value.get('summary'), dict):
-                summaries.append(value['summary'])
-                claims += [{'source': 'json-lines', 'status': status}
-                           for status in (value.get('status'), value['summary'].get('status')) if status is not None]
-            elif isinstance(value.get('name'), str) and value['name'] and value.get('status') in ('PASS', 'FAIL', 'INCOMPLETE'):
+            role = value.get('role')
+            has_summary = 'summary' in value
+            has_case = 'name' in value or 'error' in value or role == 'case'
+            diagnostic = role == 'diagnostic'
+            named = (isinstance(value.get('name'), str) and value['name']
+                     and value.get('status') in ('PASS', 'FAIL', 'INCOMPLETE'))
+            # Conserve named observations even when a record mixes incompatible
+            # roles. A summary must never win precedence over its failed sibling.
+            if named:
                 if summaries:
                     issues.append('case record follows JSON terminal summary')
-                cases.append({'name': value['name'], 'state': {'PASS': 'pass', 'FAIL': 'fail', 'INCOMPLETE': 'incomplete'}[value['status']],
+                cases.append({'name': value['name'],
+                              'state': {'PASS': 'pass', 'FAIL': 'fail', 'INCOMPLETE': 'incomplete'}[value['status']],
                               'message': first_line(value.get('error'))})
-            else:
-                issues.append('unknown JSON case record')
+            roles = int(has_summary) + int(has_case) + int(diagnostic)
+            if roles != 1 or role not in (None, 'case', 'summary', 'diagnostic'):
+                issues.append('JSON record does not have exactly one role')
+            elif has_summary:
+                if not isinstance(value['summary'], dict) or role not in (None, 'summary'):
+                    issues.append('invalid JSON summary record')
+                else:
+                    summaries.append(value['summary'])
+                    claims += [{'source': 'json-lines', 'status': status}
+                               for status in (value.get('status'), value['summary'].get('status')) if status is not None]
+            elif has_case:
+                if not named or role not in (None, 'case'):
+                    issues.append('invalid JSON case record')
+            elif not isinstance(value.get('message'), str) or 'status' in value:
+                issues.append('invalid JSON diagnostic record')
         names = [case['name'] for case in cases]
         summary = summaries[0] if len(summaries) == 1 else {}
+        observed = {'cases': len(cases), 'passed': sum(case['state'] == 'pass' for case in cases),
+                    'failed': sum(case['state'] == 'fail' for case in cases)}
+        counts_match = all(type(summary.get(key)) is int and summary[key] == count
+                           for key, count in observed.items())
         complete = (not issues and bool(cases) and len(summaries) == 1
-                    and len(names) == len(set(names)) and type(summary.get('cases')) is int
-                    and summary['cases'] == len(cases) and type(summary.get('failed')) is int
-                    and summary['failed'] == sum(case['state'] == 'fail' for case in cases)
+                    and len(names) == len(set(names)) and counts_match
                     and all(case['state'] != 'incomplete' for case in cases))
         return dict(extended_result('json-lines', cases, complete,
                                     'complete JSON case lines and summary' if complete else '; '.join(issues) or 'JSON case lines disagree with summary'), claims=claims)
@@ -1067,83 +785,130 @@ def parse_extended_output(text, protocol, options):
             receipt_bytes = (directory / 'results.json').read_bytes()
             receipt = strict_json_text(receipt_bytes.decode('utf-8'))
         except (OSError, ValueError):
-            return extended_result('scientific', [], False, 'scientific results.json not produced')
-        if not isinstance(receipt, dict):
-            return extended_result('scientific', [], False, 'invalid scientific receipt object')
-        rows = receipt.get('commands')
-        names = ['viewer-build', 'scientific-js', 'scientific-python']
-        if not isinstance(rows, list) or len(rows) != len(names):
+            return extended_result('scientific', [], False, 'scientific receipt unavailable')
+        if not isinstance(receipt, dict) or not isinstance(receipt.get('commands'), list):
             return extended_result('scientific', [], False, 'invalid scientific receipt commands list')
-        for index, (row, name) in enumerate(zip(rows, names)):
-            if not isinstance(row, dict) or row.get('name') != name:
-                return extended_result('scientific', [], False, f'invalid scientific receipt commands[{index}] for {name}')
-            if type(row.get('exitCode')) is not int:
-                return extended_result('scientific', [], False, f'invalid scientific receipt {name}.exitCode: expected an integer')
-        cases, issues, child_issues = [], [], []
+        names = ['viewer-build', 'scientific-js', 'scientific-python']
+        rows = receipt['commands']
+        cases, issues, child_issues, runtime_children = [], [], [], []
+        bound_files = [{'path': str(directory / 'results.json'), 'sha256': hashlib.sha256(receipt_bytes).hexdigest()}]
         sources = [{'name': 'scientific/results.json', 'sha256': hashlib.sha256(receipt_bytes).hexdigest()}]
-        if options.get('invocation') is not None:
-            if receipt.get('invocation') != options['invocation']:
+        invocation = options.get('invocation')
+        if invocation is not None:
+            if receipt.get('invocation') != invocation:
                 issues.append('scientific receipt does not belong to the current invocation')
             if receipt.get('outputDirectory') != str(directory.resolve()):
                 issues.append('scientific receipt output directory disagrees with the consumed directory')
+        closed = (receipt.get('complete') is True and len(rows) == len(names)
+                  and all(isinstance(row, dict) and row.get('name') == name
+                          and type(row.get('exitCode')) is int for row, name in zip(rows, names)))
+        if not closed:
+            issues.append('scientific receipt has no complete ordered child population')
         oracle_unchanged = receipt.get('oracleUnchanged') is True
-        expected_status = 'PASS' if oracle_unchanged and all(row['exitCode'] == 0 for row in rows) else 'FAIL'
         if not oracle_unchanged:
             issues.append('scientific receipt incomplete or oracle changed')
+        expected_status = ('PASS' if oracle_unchanged and all(row['exitCode'] == 0 for row in rows)
+                           else 'FAIL') if closed else 'INCOMPLETE'
         if receipt.get('status') != expected_status:
             issues.append('scientific summary status disagrees with child exits or oracle check')
-        expected_stdout = [f"{row['name']} {row['exitCode']}" for row in rows]
+        expected_stdout = [f"{row['name']} {row['exitCode']}" for row in rows
+                           if isinstance(row, dict) and type(row.get('exitCode')) is int and row.get('name') in names]
         if text.splitlines() != expected_stdout:
             issues.append('scientific wrapper stdout disagrees with receipt child exits')
-        js_terminal = {'exitCode': rows[1]['exitCode'], 'counts': {}}
-        python_terminal = {'exitCode': rows[2]['exitCode'], 'counts': {}}
-        for row in rows:
-            log_name = row['name'] + '.log'
+        js_terminal, python_terminal = {'exitCode': None, 'counts': {}}, {'exitCode': None, 'counts': {}}
+        seen = set()
+        for index, row in enumerate(rows):
+            if (not isinstance(row, dict) or row.get('name') not in names or row['name'] in seen
+                    or index >= len(names) or row['name'] != names[index]):
+                issues.append('invalid scientific receipt child identity or order')
+                continue
+            name = row['name']
+            row = dict(row, exitCode=row.get('exitCode'))
+            seen.add(name)
+            execution = row.get('execution')
+            if (not isinstance(execution, dict) or execution.get('state') not in
+                    ('running', 'exited', 'timed-out', 'launch-failed', 'cancelled')):
+                issues.append('scientific child execution evidence is missing or invalid: ' + name)
+                execution = {'state': 'unknown', 'returnCode': None}
+            child_runtime = row.get('runtime')
+            if not isinstance(child_runtime, dict):
+                issues.append('scientific child has no typed runtime channel: ' + name)
+                child_runtime = None
+            elif child_runtime.get('directory') != str((directory / 'runtime' / name).resolve()):
+                issues.append('scientific child runtime directory is not bound to this receipt')
+                child_runtime = None
+            else:
+                if invocation is not None and child_runtime.get('token') != runtime_evidence.child_token(invocation, name):
+                    issues.append('scientific child channel does not belong to this invocation: ' + name)
+                if 'sources' in child_runtime:
+                    runtime_error = runtime_evidence.verify_runtime_bytes(child_runtime)
+                    if runtime_error:
+                        issues.append(runtime_error)
+                child_runtime = runtime_evidence.capture_runtime(child_runtime, execution)
+                sources += [{'name': source['path'], 'sha256': source['sha256']}
+                            for source in child_runtime['sources']]
+                runtime_children.append(child_runtime)
+                child_issues += runtime_evidence.runtime_issues(child_runtime)
+            observed_exit = child_runtime.get('rootExit') if child_runtime else None
+            if type(observed_exit) is not int and execution.get('state') == 'exited':
+                observed_exit = execution.get('returnCode')
+            if (type(row.get('exitCode')) is not int or execution.get('state') != 'exited'
+                    or type(execution.get('returnCode')) is not int
+                    or row['exitCode'] != execution['returnCode'] or row['exitCode'] != observed_exit):
+                issues.append('scientific child exit code ' + str(row.get('exitCode')) +
+                              ' disagrees with execution or runtime terminal: ' + name)
+            log_name = name + '.log'
+            log = ''
             try:
                 log_data = (directory / log_name).read_bytes()
+                log_sha256 = hashlib.sha256(log_data).hexdigest()
+                bound_files.append({'path': str(directory / log_name), 'sha256': log_sha256})
+                sources.append({'name': 'scientific/' + log_name, 'sha256': log_sha256})
+                if invocation is not None and row.get('logSha256') != log_sha256:
+                    issues.append('scientific child log differs from the current receipt: ' + log_name)
                 log = decode_command_log(log_data)
             except (OSError, UnicodeError):
                 issues.append('scientific child log unavailable or not valid UTF-8: ' + log_name)
-                continue
-            log_sha256 = hashlib.sha256(log_data).hexdigest()
-            sources.append({'name': 'scientific/' + log_name, 'sha256': log_sha256})
-            if options.get('invocation') is not None and row.get('logSha256') != log_sha256:
-                issues.append('scientific child log differs from the current receipt: ' + log_name)
-            if row['name'] == 'viewer-build':
-                cases.append({'name': 'viewer-build', 'state': 'pass' if row['exitCode'] == 0 else 'fail',
-                              'message': 'exit ' + str(row['exitCode']), 'kind': 'process'})
-                if row['exitCode'] != 0:
+            if name == 'viewer-build':
+                state = 'fail' if type(observed_exit) is int and observed_exit != 0 else (
+                    'pass' if observed_exit == 0 and child_runtime and child_runtime['complete'] else 'incomplete')
+                cases.append({'name': 'viewer-build', 'state': state,
+                              'message': 'exit ' + str(observed_exit), 'kind': 'process'})
+                if state == 'fail':
                     issues.append('scientific builder failed independently of test assertions')
                 continue
-            if row['name'] == 'scientific-js':
+            if name == 'scientific-js':
+                js_terminal['exitCode'] = row.get('exitCode')
                 tap = classify_output(log, 'auto')
                 child_issues += [dict(issue, source='scientific-js') for issue in tap['evidence']['issues']]
                 js_terminal['counts'] = tap['counts']
                 if tap['counts'].get('cancelled'):
                     issues.append('scientific JavaScript TAP contains cancelled cases')
-                    continue
                 if tap.get('setupFailure'):
                     js_terminal['setupFailure'] = tap['setupFailure']
                     issues.append('scientific JavaScript TAP reports setup failure')
-                    continue
                 if not tap['complete']:
                     issues.append('scientific JavaScript TAP incomplete: ' + tap['reason'])
                 if row['exitCode'] != (1 if tap['counts'].get('fail') else 0):
                     issues.append('scientific JavaScript TAP disagrees with child exit code ' + str(row['exitCode']))
                 sub = extract_cases(log, tap)
             else:
-                python_output = classify_extended(log, 'unittest-cases', {})
+                python_terminal['exitCode'] = row.get('exitCode')
+                # Callback evidence remains available when the human log is
+                # unreadable, missing, or unfinished after an outer timeout.
+                python_output = classify_extended(log, 'unittest-cases', {}, child_runtime)
                 child_issues += [dict(issue, source='scientific-python') for issue in python_output['evidence']['issues']]
                 sub = python_output['cases']
                 python_terminal['counts'] = python_output['counts']
                 if not python_output['complete']:
-                    issues.append('scientific Python log incomplete')
+                    issues.append('scientific Python lifecycle incomplete')
                 if row['exitCode'] != (1 if python_terminal['counts']['failCases'] else 0):
                     issues.append('scientific Python log disagrees with child exit code ' + str(row['exitCode']))
-            cases += [dict(case, name=row['name'] + ': ' + case['name']) for case in sub]
-        reason = '; '.join(issues) if issues else 'complete scientific receipt and logs'
+            cases += [dict(case, name=name + ': ' + case['name']) for case in sub]
+        reason = '; '.join(issues) if issues else 'complete scientific receipt, runtime evidence and logs'
         return dict(extended_result('scientific', cases, not issues, reason),
-                    scientificJs=js_terminal, scientificPython=python_terminal, sources=sources, issues=child_issues)
+                    scientificJs=js_terminal, scientificPython=python_terminal, sources=sources, issues=child_issues,
+                    runtimeChildren=runtime_children, boundEvidence=bound_files)
     raise ValueError('unknown extended protocol ' + str(protocol))
 
 
@@ -1342,62 +1107,6 @@ def evidence_issue(code, message, *, kind='incomplete', source='protocol', disch
     return {'code': code, 'kind': kind, 'message': message, 'source': source, 'discharge': discharge}
 
 
-def process_failure_issues(lines, barriers):
-    """Observe crash reports outside adapter-owned text, independently of exit codes."""
-    node_event = re.compile(r'^ *# (?:Error|Warning): .* triggered (?:an? )?(?:uncaughtException|unhandledRejection) event\b')
-    fatal = re.compile(r'^(?:UnhandledPromiseRejection:|\(node:\d+\) UnhandledPromiseRejectionWarning:|'
-                       r'uncaughtException:|unhandledRejection:|Uncaught\b|'
-                       r'(?:ERROR|FATAL(?: ERROR)?):|\(Use `node --trace-uncaught \.\.\.`)')
-    js_frame = re.compile(r'^ {4}at .+(?::\d+:\d+\)?|<anonymous>)$')
-    error_header = re.compile(r'^[\w.$]+(?: \[[A-Z0-9_]+\])?:')
-    node_version = re.compile(r'^Node\.js v\d+\.\d+\.\d+\S*$')
-    traceback = 'Traceback (most recent call last):'
-    traceback_message, last_content = None, None
-    for index, line in enumerate(lines):
-        previous = last_content
-        if line.strip():
-            last_content = index
-        if line in barriers or index == traceback_message:
-            continue  # The line belongs to a setup barrier or a reported traceback.
-        message, report_line, code = None, index, 'unowned-fatal-report'
-        if line == traceback:
-            end = index + 1
-            while end < len(lines) and lines[end].startswith((' ', '\t')):
-                end += 1
-            detail = lines[end] if end < len(lines) else ''
-            if detail in barriers:
-                continue
-            if error_header.match(detail):
-                traceback_message = end  # The exception line belongs to this report.
-            message, code = detail or line, 'unowned-traceback'
-        elif line == '  + Exception Group ' + traceback:
-            end = index + 1
-            while end < len(lines) and lines[end].startswith('  |   '):
-                end += 1
-            detail = lines[end].removeprefix('  | ') if end < len(lines) else ''
-            message, code = detail or line.strip(), 'unowned-traceback'
-        elif node_event.match(line) or fatal.match(line):
-            message = line.strip()
-        elif js_frame.match(line) and index and not js_frame.match(lines[index - 1]):
-            # An Error: line alone can be an ordinary diagnostic. Corroborate
-            # it with the first JS frame, outside any owned diagnostic block.
-            head = index - 1
-            while head >= 0 and lines[head].strip() and not js_frame.match(lines[head]):
-                if error_header.match(lines[head]):
-                    if lines[head] not in barriers and not fatal.match(lines[head]):
-                        message, report_line = lines[head], head
-                    break
-                head -= 1
-        elif node_version.match(line) and previous is not None:
-            # With stackTraceLimit=0 Node can print a bracketed error and the
-            # runtime footer, with no frames after the error heading.
-            detail = lines[previous].removeprefix('[')
-            if detail.endswith(']') and error_header.match(detail):
-                message, report_line = detail, previous
-        if message:
-            yield dict(evidence_issue(code, message, kind='failure', source='process'), line=report_line + 1)
-
-
 def conserve_output(text, output, extra_issues=()):
     """Freeze protocol observations before process/ledger reconciliation.
 
@@ -1472,7 +1181,6 @@ def conserve_output(text, output, extra_issues=()):
         case['occurrence'] = occurrence
     if re.search(r'^Bail out!', residual, re.M):
         issues.append(evidence_issue('tap-bailout', 'TAP reports a bailout', source='tap'))
-    issues.extend(process_failure_issues(residual_lines, set(barriers)))
     claims = list(output.get('claims', []))
     if output['format'] in ('json-results', 'json-summary', 'json-cases'):
         payload = terminal_json(text)
@@ -1489,7 +1197,7 @@ def conserve_output(text, output, extra_issues=()):
         elif claim['status'] not in ('PASS', 'FAIL'):
             issues.append(evidence_issue('unknown-outer-state', 'outer JSON state is not supported', kind='integrity'))
     # A standalone aggregate failure remains a failure even with no failed leaf.
-    if output['status'] == 'FAIL' and not any(case['state'] == 'fail' for case in cases):
+    if output['status'] == 'FAIL' and not any(case['state'] == 'fail' for case in cases) and not any(issue['kind'] == 'failure' for issue in issues):
         issues.append(evidence_issue('aggregate-failure', 'reported failure has no completed matching case', kind='failure'))
     complete = output['complete'] and not issues
     output['cases'] = cases
@@ -1500,22 +1208,44 @@ def conserve_output(text, output, extra_issues=()):
     output['evidence'] = {'schema': 'salah-command-outcomes/1', 'protocol': output['format'],
                           'cases': cases, 'complete': complete, 'issues': issues, 'barriers': barriers,
                           'suiteOutcomes': output.get('suiteOutcomes', []), 'claims': claims, 'ownedLines': sorted(owned),
+                          'summary': output.get('summary'), 'events': output.get('events', []),
+                          'runtimeChildren': output.get('runtimeChildren', []), 'boundEvidence': output.get('boundEvidence', []),
                           'ambiguousTitles': sorted({name for name in names if names.count(name) > 1}),
                           'sources': [{'name': 'normalized-stdout', 'sha256': hashlib.sha256(text.encode('utf-8')).hexdigest()}]
                                      + output.get('sources', [])}
     return output
 
 
-def classify_output(text, protocol='auto'):
+def classify_output(text, protocol='auto', runtime=None):
     if protocol == 'unittest':
-        return classify_unittest_output(text, protocol)
+        return classify_unittest_output(text, protocol, runtime)
     return conserve_output(text, parse_standard_output(text, protocol))
 
 
-def classify_extended(text, protocol, options):
+def classify_extended(text, protocol, options, runtime=None):
     if protocol == 'unittest-cases':
-        return classify_unittest_output(text, protocol)
+        return classify_unittest_output(text, protocol, runtime)
     return conserve_output(text, parse_extended_output(text, protocol, options))
+
+
+def conserve_runtime(output, runtime):
+    """Compose captured runtime facts with the adapter, before credit."""
+    if runtime is None:
+        return output
+    model = output['evidence']
+    model['runtime'] = runtime
+    observed_events = {item.get('eventKey') for item in model['issues'] if item.get('eventKey')}
+    model['issues'].extend(item for item in runtime_evidence.runtime_issues(runtime, model['cases'])
+                           if not item.get('eventKey') or item['eventKey'] not in observed_events)
+    model['complete'] = bool(model['complete'] and runtime['complete'] and not model['issues'])
+    model['sources'].extend({'name': source['path'], 'sha256': source['sha256']}
+                            for source in runtime['sources'])
+    output['complete'] = output['executionProven'] = model['complete']
+    failure = any(case['state'] == 'fail' for case in model['cases']) or any(issue['kind'] == 'failure' for issue in model['issues'])
+    output['status'] = 'FAIL' if failure else 'INCOMPLETE' if not model['complete'] else output['status']
+    if not runtime['complete']:
+        output['reason'] = 'runtime evidence is incomplete; no declaration credit'
+    return output
 
 
 def reconcile_outcomes(row, applicable):
@@ -1529,10 +1259,12 @@ def reconcile_outcomes(row, applicable):
     output = row['output']
     model = output.get('evidence', {'cases': [], 'issues': [], 'complete': False, 'barriers': []})
     cases, issues = model['cases'], model['issues']
+    runtime = model.get('runtime')
+    runtime_complete = runtime is None or runtime['complete']
     setup_exit = bool(model.get('barriers')) and row['execution']['returnCode'] is not None and row['execution']['returnCode'] >= 0
     failure = (bool(row.get('rowPopulationError')) or any(case['state'] == 'fail' for case in cases)
                or any(issue['kind'] == 'failure' for issue in issues)
-               or (row['execution']['state'] == 'exited' and row['execution']['returnCode'] != 0 and not setup_exit))
+               or (runtime_complete and row['execution']['state'] == 'exited' and row['execution']['returnCode'] > 0 and not setup_exit))
     status = 'FAIL' if failure else 'INCOMPLETE'
     ordinary_exit = row['execution']['state'] == 'exited' and row['execution']['returnCode'] in (0, 1)
     hard_stop = (not ordinary_exit or row.get('interrupted') or row.get('rowPopulationError')
@@ -1541,8 +1273,7 @@ def reconcile_outcomes(row, applicable):
     if hard_stop or not complete or row['setup']['status'] != 'READY':
         report['notAdjudicated'] = [entry['id'] for entry in applicable]
         report['unexpectedFail'] = [{'case': case['name'], 'message': case['message'][:300], 'entryMismatch': []}
-                                    for case in cases if case['state'] == 'fail'
-                                    and (case['source'] == 'wrapper' or case['kind'] != 'case')]
+                                    for case in cases if case['state'] == 'fail']
         report['unexpectedFail'] += [{'case': '<' + issue['source'] + '>', 'message': issue['message'][:300], 'entryMismatch': []}
                                      for issue in issues if issue['kind'] == 'failure']
         # An ordinary, explicit setup barrier is the only whole-command debt.
@@ -1600,15 +1331,25 @@ def reconcile_outcomes(row, applicable):
 
 
 def refuse_log_evidence(row, report, applicable, reason):
-    status = 'FAIL' if row['status'] == 'FAIL' else 'INCOMPLETE'
-    row.update(status=status, reason=reason)
     output = row['output']
-    if output['status'] != 'FAIL':
-        output.update(status='INCOMPLETE', executionProven=False)
-    output.update(complete=False, reason=reason, logEvidenceError=reason)
+    output.update(complete=False, executionProven=False, reason=reason, logEvidenceError=reason)
+    if 'evidence' in output:
+        model = output['evidence']
+        model['complete'] = False
+        runtime = model.get('runtime')
+        if runtime is not None and runtime.get('evaluations'):
+            # Source/receipt identity is the authority for fixture consumption.
+            # Once it is lost, retain every originally observed runtime failure;
+            # a cached successful owner cannot keep those facts discharged.
+            model['fixtureEvidenceRefused'] = True
+            observed = {item.get('eventKey') for item in model['issues'] if item.get('eventKey')}
+            model['issues'].extend(item for item in runtime_evidence.runtime_issues(dict(runtime, complete=False))
+                                   if item.get('eventKey') and item['eventKey'] not in observed)
     if 'outOfPopulationCases' in row:
         row.update(outOfPopulationCases=None, outOfPopulationCount=None, outOfPopulationReason=reason)
-    report['notAdjudicated'] = [entry['id'] for entry in applicable]
+    # A missing human log withholds credit; it cannot erase a typed failure.
+    status, _, report = reconcile_outcomes(row, applicable)
+    row.update(status=status, reason=reason, ledger=report)
     return row
 
 
@@ -1620,9 +1361,6 @@ def adjudicate(row, out, entries, capabilities):
     if row['status'] in ('HISTORICAL_EXCLUDED', 'NOT_APPLICABLE'):
         return row
     output = row['output']
-    if output.get('logReadError'):
-        report['notAdjudicated'] = [entry['id'] for entry in applicable]
-        return row
     try:
         data = (out / row['log']).read_bytes()
     except OSError:
@@ -1630,6 +1368,19 @@ def adjudicate(row, out, entries, capabilities):
     observed_sha256 = row.get('logSha256')
     if observed_sha256 is not None and hashlib.sha256(data).hexdigest() != observed_sha256:
         return refuse_log_evidence(row, report, applicable, 'retained log differs from classified evidence')
+    runtime_error = runtime_evidence.verify_runtime_bytes(output.get('evidence', {}).get('runtime'))
+    if runtime_error:
+        return refuse_log_evidence(row, report, applicable, runtime_error)
+    for runtime in output.get('evidence', {}).get('runtimeChildren', []):
+        runtime_error = runtime_evidence.verify_runtime_bytes(runtime)
+        if runtime_error:
+            return refuse_log_evidence(row, report, applicable, runtime_error)
+    for source in output.get('evidence', {}).get('boundEvidence', []):
+        try:
+            if digest(source['path']) != source['sha256']:
+                return refuse_log_evidence(row, report, applicable, 'nested evidence differs from captured bytes')
+        except OSError:
+            return refuse_log_evidence(row, report, applicable, 'nested evidence unavailable during adjudication')
     # No parser is called here: identities, messages, starts, summaries and
     # independent errors all belong to the one captured evidence model.
     status, reason, report = reconcile_outcomes(row, applicable)
@@ -1679,17 +1430,23 @@ def execute_command(root, out, spec, timeout, stop_reason=None):
     else:
         row['lifecycle'].append('running')
         started_elapsed = time.monotonic()
+        descriptor = None
         with log.open('w', encoding='utf-8') as stream:
             try:
-                child = subprocess.run(list(argv), cwd=root, stdout=stream, stderr=subprocess.STDOUT,
-                                       timeout=timeout, env=command_env(out, name, options, protocol))
+                actual_argv, environment, descriptor = runtime_evidence.prepare_runtime(
+                    list(argv), out / 'runtime' / name, command_env(out, name, options, protocol),
+                    bound_inputs={str((root / item['path']).resolve()): item['sha256']
+                                  for item in row['setup']['files'] if item['available']})
+                row['launchedCommand'] = actual_argv
+                child = subprocess.run(actual_argv, cwd=root, stdout=stream, stderr=subprocess.STDOUT,
+                                       timeout=timeout, env=environment)
                 row['exitCode'] = child.returncode
                 row['execution'] = {'state': 'exited', 'returnCode': child.returncode}
             except subprocess.TimeoutExpired:
                 row['exitCode'] = 124  # Compatibility sentinel, not an observed return code.
                 row['execution']['state'] = 'timed-out'
                 row['reason'] = 'child exceeded ' + str(timeout) + ' second bound; completion unproved'
-            except OSError as error:
+            except (OSError, ValueError) as error:
                 row['exitCode'] = 127
                 row['execution']['state'] = 'launch-failed'
                 row['reason'] = str(error)
@@ -1701,27 +1458,40 @@ def execute_command(root, out, spec, timeout, stop_reason=None):
         row['seconds'] = time.monotonic() - started_elapsed
         row['lifecycle'].append(row['execution']['state'])
         output = output_result('unparsed')
+        runtime = None
+        setup_failure = None
         try:
+            runtime = runtime_evidence.capture_runtime(descriptor, row['execution'])
+            log_error = None
             try:
                 data = log.read_bytes()
                 row['logSha256'] = hashlib.sha256(data).hexdigest()
                 text = decode_command_log(data)
             except UnicodeError:
                 text = ''
-                output = output_result('unparsed', reason='output is not valid UTF-8; raw log retained')
-                output['logReadError'] = True
+                log_error = 'output is not valid UTF-8; raw log retained'
             except OSError:
                 text = ''
-                reason = 'retained log unavailable during output classification'
-                output = output_result('unparsed', reason=reason)
-                output.update(logReadError=True, logEvidenceError=reason)
-            else:
-                output = (classify_extended(text, protocol, options) if protocol in EXTENDED_PROTOCOLS
-                          else classify_output(text, protocol))
+                log_error = 'retained log unavailable during output classification'
+            # Typed unittest/scientific facts do not depend on a readable human
+            # log. A damaged log still blocks credit after conserving those facts.
+            if log_error is None or protocol in ('unittest', 'unittest-cases', 'scientific'):
+                output = (classify_extended(text, protocol, options, runtime) if protocol in EXTENDED_PROTOCOLS
+                          else classify_output(text, protocol, runtime))
                 if 'evidence' in output:
-                    output['evidence']['sources'][0] = {'name': log.name, 'sha256': row['logSha256']}
                     if options.get('invocation') is not None:
                         output['evidence']['invocation'] = options['invocation']
+            else:
+                output = output_result('unparsed', reason=log_error)
+            if 'evidence' not in output:
+                output = conserve_output('', output)
+            if log_error:
+                output.update(logReadError=True, logEvidenceError=log_error, complete=False,
+                              executionProven=False, reason=log_error)
+                output['evidence']['complete'] = False
+            output = conserve_runtime(output, runtime)
+            if row.get('logSha256'):
+                output['evidence']['sources'][0] = {'name': log.name, 'sha256': row['logSha256']}
             if row['execution']['state'] == 'exited':
                 barriers = output.get('evidence', {}).get('barriers', [])
                 setup_failure = output.get('setupFailure') or next(iter(barriers), None)
@@ -1733,6 +1503,23 @@ def execute_command(root, out, spec, timeout, stop_reason=None):
         except KeyboardInterrupt:
             text = ''
             row['interrupted'] = True
+            # One bounded local recovery read retains available typed failures;
+            # interruption still prevents all credit and every later launch.
+            if runtime is None and descriptor is not None:
+                try:
+                    runtime = runtime_evidence.capture_runtime(descriptor, row['execution'])
+                except KeyboardInterrupt:
+                    runtime = None
+            if output['format'] == 'unparsed' and protocol in ('unittest', 'unittest-cases', 'scientific'):
+                try:
+                    output = (classify_extended('', protocol, options, runtime) if protocol in EXTENDED_PROTOCOLS
+                              else classify_output('', protocol, runtime))
+                except KeyboardInterrupt:
+                    pass
+            if 'evidence' not in output:
+                output = conserve_output('', output)
+            if 'runtime' not in output['evidence']:
+                output = conserve_runtime(output, runtime)
             output.update(complete=False, reason='classification cancelled; observed process exit and raw log retained')
             if output['status'] != 'FAIL':
                 output.update(status='INCOMPLETE', executionProven=False)

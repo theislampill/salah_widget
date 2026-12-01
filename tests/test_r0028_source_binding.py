@@ -27,6 +27,8 @@ class SourceBindingTests(unittest.TestCase):
             evaluator = root / "tests" / filename
             shutil.copyfile(ROOT / "tests" / filename, evaluator)
             shutil.copyfile(ROW_HELPER, runner_path.with_name("row_inventory.cjs"))
+            for helper in ('runtime_evidence.py', 'python_runtime_evidence.py', 'node_runtime_evidence.cjs'):
+                runner_path.with_name(helper).write_bytes(RUNNER.with_name(helper).read_bytes())
 
             # Change observable aggregate behavior without depending on the
             # parser's internal implementation or changing the source length.
@@ -92,6 +94,8 @@ class SourceBindingTests(unittest.TestCase):
                 (root / "tests").mkdir()
                 shutil.copyfile(RUNNER, runner_path)
                 shutil.copyfile(ROW_HELPER, runner_path.with_name("row_inventory.cjs"))
+                for helper in ('runtime_evidence.py', 'python_runtime_evidence.py', 'node_runtime_evidence.cjs'):
+                    runner_path.with_name(helper).write_bytes(RUNNER.with_name(helper).read_bytes())
                 (root / "tests/probe.cjs").write_text(
                     "const test = require('node:test');\nconst later = () => {};\n"
                     + test_name + "('R40-D3 visible', () => {});\n"

@@ -136,15 +136,16 @@ class OutcomeModelTests(unittest.TestCase):
         result, row = self.command(python=program, entries=[entry])
         self.assert_process_failure(result, row, 'ExceptionGroup: group crash')
 
-    def test_unowned_fatal_line_is_conserved_with_json_lines(self):
+    def test_logged_fatal_line_is_not_runtime_failure_with_json_lines(self):
         base = ("console.log(JSON.stringify({name:'beta', status:'FAIL', error:'known failure'}));\n"
-                "console.log(JSON.stringify({summary:{cases:1, failed:1}}));\n"
+                "console.log(JSON.stringify({summary:{cases:1, passed:0, failed:1}}));\n"
                 "process.exitCode = 1;\n")
         options = dict(protocol='json-lines', entries=[self.declaration()])
         result, _ = self.command(node=base, **options)
         self.assertEqual(result['status'], runner.DECLARED)
-        result, row = self.command(node=base + "console.error('FATAL: failed to publish receipt');", **options)
-        self.assert_process_failure(result, row, 'failed to publish receipt')
+        result, row = self.command(node=base + "console.error('FATAL: handled publication diagnostic');", **options)
+        self.assertEqual(result['status'], runner.DECLARED)
+        self.assertEqual(row['ledger']['unexpectedFail'], [])
 
     def test_tap_leaf_hook_is_not_the_declared_test_code_failure(self):
         base = ("const {describe,it,beforeEach}=require('node:test');\n"
@@ -237,14 +238,17 @@ class OutcomeModelTests(unittest.TestCase):
                 self.assertEqual(row['ledger']['expectedFail'], [])
 
     def test_unittest_wrapper_assertion_cannot_be_lost_after_footer(self):
-        program = "import unittest\nclass C(unittest.TestCase):\n def test_beta(self): self.fail('known failure')\nunittest.main(verbosity=2)\n"
-        child = subprocess.run([sys.executable, '-B', '-c', program], capture_output=True, text=True, timeout=10)
-        self.assertEqual(child.returncode, 1)
+        program = """import unittest
+class C(unittest.TestCase):
+ def test_beta(self): self.fail('known failure')
+unittest.TextTestRunner(verbosity=2).run(unittest.TestSuite([C('test_beta')]))
+raise AssertionError('new wrapper failure')
+"""
         entry = self.declaration('test_beta (__main__.C.test_beta)', message='AssertionError: known failure')
-        result, row = self.command(child.stderr + 'FAIL wrapper :: new failure\n', protocol='unittest-cases', code=1, entries=[entry])
+        result, row = self.command(python=program, protocol='unittest-cases', entries=[entry])
         self.assertEqual(result['status'], 'FAIL')
         self.assertEqual(row['ledger']['expectedFail'], [])
-        self.assertTrue(any(case['case'] == 'wrapper' for case in row['ledger']['unexpectedFail']))
+        self.assertTrue(any('new wrapper failure' in case['message'] for case in row['ledger']['unexpectedFail']))
 
     def test_unowned_traceback_cannot_be_discharged_by_case_or_setup_entry(self):
         tap = self.tap("require('node:test')('beta',()=>{throw Error('known failure')});")
@@ -342,6 +346,17 @@ unittest.TextTestRunner(verbosity=2, resultclass=BrokenReporter).run(unittest.Te
         self.assertEqual(row['execution']['state'], 'timed-out')
         self.assertNotIn(result['status'], ('PASS', runner.DECLARED))
         self.assertEqual(row['ledger']['declaredIncomplete'], [])
+
+
+def load_tests(loader, tests, pattern):
+    # The canonical command keeps one identity while executing the new imported
+    # controls. Broad discovery already discovers these modules independently.
+    if pattern in (None, 'test_r0028_outcome_model.py'):
+        from importlib import import_module
+        for name in ('test_r0028_node_runtime', 'test_r0028_structured_evidence',
+                     'test_r0028_interruption_evidence', 'test_r0028_fixture_evaluations'):
+            tests.addTests(loader.loadTestsFromModule(import_module(name)))
+    return tests
 
 
 if __name__ == '__main__':

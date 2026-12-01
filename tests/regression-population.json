@@ -1370,7 +1370,10 @@
     "tools/cp9/run_native_regressions.py",
     "tools/cp9/row_inventory.cjs",
     "index.html",
-    "config.js"
+    "config.js",
+    "tools/cp9/runtime_evidence.py",
+    "tools/cp9/python_runtime_evidence.py",
+    "tools/cp9/node_runtime_evidence.cjs"
    ],
    "env": {
     "PYTHONUTF8": "1"
@@ -1500,7 +1503,10 @@
    "covers": [],
    "inputs": [
     "tools/cp9/run_scientific_regressions.py",
-    "vendor/real-sky/tools/build_cp75_viewer.py"
+    "vendor/real-sky/tools/build_cp75_viewer.py",
+    "tools/cp9/runtime_evidence.py",
+    "tools/cp9/python_runtime_evidence.py",
+    "tools/cp9/node_runtime_evidence.cjs"
    ],
    "resultsDir": "{receipt}/scientific",
    "timeout": 900,
@@ -1562,11 +1568,24 @@
    ],
    "protocol": "unittest-cases",
    "covers": [
-    "tests/test_r0028_outcome_model.py"
+    "tests/test_r0028_outcome_model.py",
+    "tests/test_r0028_node_runtime.py",
+    "tests/test_r0028_structured_evidence.py",
+    "tests/test_r0028_interruption_evidence.py",
+    "tests/test_r0028_fixture_evaluations.py"
    ],
    "inputs": [
     "tests/test_r0028_outcome_model.py",
-    "tools/cp9/run_native_regressions.py"
+    "tools/cp9/run_native_regressions.py",
+    "tools/cp9/runtime_evidence.py",
+    "tools/cp9/python_runtime_evidence.py",
+    "tools/cp9/node_runtime_evidence.cjs",
+    "tests/test_r0028_node_runtime.py",
+    "tests/test_r0028_structured_evidence.py",
+    "tests/test_r0028_interruption_evidence.py",
+    "tools/cp9/run_scientific_regressions.py",
+    "tests/test_r0028_fixture_evaluations.py",
+    "tools/cp9/fixture_evaluation.cjs"
    ],
    "env": {
     "PYTHONUTF8": "1",
@@ -1588,11 +1607,16 @@
    ],
    "protocol": "unittest-cases",
    "covers": [
-    "tests/test_r0028_unittest_outcomes.py"
+    "tests/test_r0028_unittest_outcomes.py",
+    "tests/test_r0028_python_runtime.py"
    ],
    "inputs": [
     "tests/test_r0028_unittest_outcomes.py",
-    "tools/cp9/run_native_regressions.py"
+    "tools/cp9/run_native_regressions.py",
+    "tools/cp9/runtime_evidence.py",
+    "tools/cp9/python_runtime_evidence.py",
+    "tools/cp9/node_runtime_evidence.cjs",
+    "tests/test_r0028_python_runtime.py"
    ],
    "env": {
     "PYTHONUTF8": "1",
@@ -1619,7 +1643,10 @@
    "inputs": [
     "tests/test_r0028_scientific_binding.py",
     "tools/cp9/run_native_regressions.py",
-    "tools/cp9/run_scientific_regressions.py"
+    "tools/cp9/run_scientific_regressions.py",
+    "tools/cp9/runtime_evidence.py",
+    "tools/cp9/python_runtime_evidence.py",
+    "tools/cp9/node_runtime_evidence.cjs"
    ],
    "env": {
     "PYTHONUTF8": "1",
@@ -1648,7 +1675,10 @@
     "tools/cp9/run_native_regressions.py",
     "tools/cp9/row_inventory.cjs",
     "tests/test_native_regression_runner.py",
-    "tests/test_regression_ledger.py"
+    "tests/test_regression_ledger.py",
+    "tools/cp9/runtime_evidence.py",
+    "tools/cp9/python_runtime_evidence.py",
+    "tools/cp9/node_runtime_evidence.cjs"
    ],
    "env": {
     "PYTHONUTF8": "1",
