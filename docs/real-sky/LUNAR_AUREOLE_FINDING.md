@@ -29,13 +29,22 @@ raster locally using the product's registered diffuse asset admission, catalogue
 projection, physical renderer and lunar display mapping. It derives the preview
 from the same job using the product's preview sampler and display mapping. The
 measurement interface rejects supplied sky, lunar or atmosphere fields and
-additional arguments. An optional API `zone` must be a primitive string the
-runtime supports. An optional `context` must contain plain JSON data. The
-diagnostic copies it before rendering and freezes the completed receipt,
-including nested data. Shared storage, cycles and values that lose information
-in JSON are rejected. Branded `JSON.rawJSON()` wrappers are rejected because
-copying them into plain data would change their serialization. An ordinary
-record may contain a `rawJSON` key. Each
+additional arguments. Sample `utc` requires a complete date and time through
+seconds, with uppercase `T` and a UTC designator (`Z`, `z`, `+00:00` or
+`-00:00`). A fraction may use one to three digits, with additional digits
+allowed when they are all zero beyond millisecond precision. The receipt uses
+uppercase `Z` and three fractional digits for nonzero milliseconds, omitting
+the fraction for whole seconds. Optional census-site `utc` follows the same
+validation. The census samples its supplied interval bounds.
+
+An optional API `zone` must be a primitive string the runtime supports. An
+optional `context` may contain ordinary JSON records and dense arrays from
+this or another JavaScript realm. The diagnostic copies the admitted data
+before rendering and freezes the completed receipt, including nested data.
+It rejects accessors, custom serialization hooks, shared storage, cycles and
+values that lose information in JSON. Branded `JSON.rawJSON()` wrappers are
+rejected because copying them into plain data would change their serialization.
+An ordinary record may contain a `rawJSON` key. Each
 `r0022-lunar-aureole/2` measurement carries SHA-256
 digests of the normalized atmosphere parameters (UTF-8 JSON in product field
 order) and each tier's full and lunar-removed encoded RGBA bytes.

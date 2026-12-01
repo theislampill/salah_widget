@@ -89,13 +89,28 @@ function dataProperty(object, key, label) {
  return descriptor.value;
 }
 
+function isBuiltinPrototype(prototype, builtin) {
+ if (prototype === null || types.isProxy(prototype)) return false;
+ // The intrinsic constructor and its own prototype must point back to each
+ // other. Use descriptors so a caller cannot run a constructor getter or proxy.
+ const constructor = Object.getOwnPropertyDescriptor(prototype, 'constructor')?.value;
+ return typeof constructor === 'function' && !types.isProxy(constructor) &&
+  Object.getOwnPropertyDescriptor(constructor, 'prototype')?.value === prototype &&
+  Function.prototype.toString.call(constructor) === Function.prototype.toString.call(builtin) &&
+  !Object.hasOwn(prototype, 'toJSON');
+}
+
+function isObjectPrototype(prototype) {
+ return isBuiltinPrototype(prototype, Object) && Object.getPrototypeOf(prototype) === null;
+}
+
 function recordFields(value, label, allowed) {
  // Raw JSON has a plain-looking record shape but serializes as its wrapped value.
  if (!value || typeof value !== 'object' || types.isProxy(value) || JSON.isRawJSON?.(value)) {
   throw plainError(label);
  }
  const prototype = Object.getPrototypeOf(value);
- if (prototype !== Object.prototype && prototype !== null) throw plainError(label);
+ if (prototype !== null && !isObjectPrototype(prototype)) throw plainError(label);
  // Built-in containers can retain internal data after a prototype replacement.
  if (types.isArrayBufferView(value) || types.isAnyArrayBuffer(value) || types.isMap(value) ||
      types.isSet(value) || types.isWeakMap(value) || types.isWeakSet(value) || types.isDate(value) ||
@@ -114,7 +129,9 @@ function copyJsonData(value, label, ancestors = new Set()) {
  ancestors.add(value);
  let copy;
  if (Array.isArray(value)) {
-  if (Object.getPrototypeOf(value) !== Array.prototype || Reflect.ownKeys(value).length !== value.length + 1) throw plainError(label);
+  const prototype = Object.getPrototypeOf(value);
+  if (!isBuiltinPrototype(prototype, Array) || !isObjectPrototype(Object.getPrototypeOf(prototype)) ||
+      Reflect.ownKeys(value).length !== value.length + 1) throw plainError(label);
   copy = Array.from({ length: value.length }, (_, i) =>
    copyJsonData(dataProperty(value, String(i), label), label, ancestors));
  } else {
@@ -378,11 +395,24 @@ const PERIODS = [['2026-10-01', '2026-11-29'], ['2026-12-01', '2026-12-30']];
 const MORNING_SITE = { lat: 40, lon: -75, zone: 'America/New_York', label: 'Illustrative mid-latitude grid point' };
 const date = ms => new Date(ms).toISOString();
 function utcInstant(utc) {
- if (typeof utc === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(utc)) {
-  const ms = Date.parse(utc);
-  if (Number.isFinite(ms) && date(ms).replace('.000Z', 'Z') === utc.replace('.000Z', 'Z')) return ms;
+ const parts = typeof utc === 'string' && /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d+))?([Zz]|[+-]\d{2}:\d{2})$/.exec(utc);
+ const invalid = 'Use a valid UTC instant such as 2026-11-30T02:40:00Z';
+ if (!parts || parts[0] !== utc) throw new RangeError(invalid);
+ const [, year, month, day, hour, minute, second, fraction = '', zone] = parts;
+ if (!['Z', 'z', '+00:00', '-00:00'].includes(zone)) {
+  throw new RangeError('UTC requires Z or an explicit zero offset (+00:00 or -00:00)');
  }
- throw new RangeError('Use a valid UTC instant such as 2026-11-30T02:40:00Z');
+ if (/[1-9]/.test(fraction.slice(3))) {
+  throw new RangeError('UTC instant is not representable at millisecond precision');
+ }
+ const milliseconds = fraction.slice(0, 3).padEnd(3, '0');
+ const instant = new Date(0);
+ // setUTCFullYear handles years 0000–0099 without Date.UTC's 1900 offset.
+ instant.setUTCFullYear(Number(year), Number(month) - 1, Number(day));
+ instant.setUTCHours(Number(hour), Number(minute), Number(second), Number(milliseconds));
+ const canonical = `${year}-${month}-${day}T${hour}:${minute}:${second}.${milliseconds}Z`;
+ if (instant.toISOString() !== canonical) throw new RangeError(invalid);
+ return instant.getTime();
 }
 
 function civilDate(value) {

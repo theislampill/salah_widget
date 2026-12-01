@@ -4,6 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { createContext, runInContext } from 'node:vm';
 import { nativeJob } from '../../real-sky/native-contract.mjs';
 import { encodeNativeFrame } from '../../real-sky/native-encoding.mjs';
 import { NativeSkyEngine } from '../../real-sky/native-engine.mjs';
@@ -636,6 +637,98 @@ for (const [name, value] of [
 test('sample admission refuses an accessor on the scene without reading it', async () => {
  const scene = { ...publicScene(), get context() { throw new Error('accessor ran'); } };
  await assert.rejects(sampleScene(scene), { name: 'TypeError', message: /scene.*plain JSON data/i });
+});
+
+test('equivalent UTC spellings produce identical whole receipts and invalid instants are refused', async () => {
+ const site = publicScene();
+ const whole = await sampleScene(site);
+ assert.equal(whole.status, 'measured');
+ assert.equal(whole.observer.utc, '2026-11-30T02:40:00Z');
+ for (const suffix of ['z', '+00:00', '-00:00', '.0Z', '.00Z', '.000Z', '.000000+00:00']) {
+  const utc = `2026-11-30T02:40:00${suffix}`;
+  assert.deepEqual(await sampleScene({ ...site, utc }), whole, utc);
+ }
+ const fractional = await sampleScene({ ...site, utc: '2026-11-30T14:40:00.100Z' });
+ assert.equal(fractional.observer.utc, '2026-11-30T14:40:00.100Z');
+ for (const suffix of ['.1Z', '.10z', '.100000-00:00']) {
+  const utc = `2026-11-30T14:40:00${suffix}`;
+  assert.deepEqual(await sampleScene({ ...site, utc }), fractional, utc);
+ }
+
+ const { censusPeriod } = await import(diagnostic);
+ const day = '2026-11-29';
+ const noonSample = Date.parse(day + 'T10:00:00Z');
+ const period = { first: day, last: day,
+  nights: [{ openingNoonDate: day, start: noonSample, end: noonSample + 600_000 }] };
+ assert.deepEqual(censusPeriod({ ...site, utc: '2026-11-30T02:40:00.0000-00:00' }, period), censusPeriod(site, period));
+ for (const [utc, message] of [
+  ['2026-11-30T02:40:00+01:00', /UTC.*zero offset/i],
+  ['2026-02-30T02:40:00Z', /valid UTC instant/i],
+  ['2026-13-01T02:40:00Z', /valid UTC instant/i],
+  ['2026-11-30T24:00:00Z', /valid UTC instant/i],
+  ['2026-11-30T02:40:60Z', /valid UTC instant/i],
+  ['2026-11-30T02:40:00.1234Z', /representable.*millisecond/i],
+  ['2026-11-30t02:40:00Z', /valid UTC instant/i],
+  ['2026-11-30T02:40:00', /valid UTC instant/i],
+  ['2026-11-30T02:40Z', /valid UTC instant/i],
+  ['2026-11-30', /valid UTC instant/i],
+  ['02:40:00Z', /valid UTC instant/i],
+  ['2026-11-30T02:40:00Z\n', /valid UTC instant/i],
+ ]) {
+  await assert.rejects(sampleScene({ ...site, utc }), { name: 'RangeError', message }, utc);
+  assert.throws(() => censusPeriod({ ...site, utc }, period), { name: 'RangeError', message }, utc);
+ }
+});
+
+test('ordinary cross-realm JSON and the host camera yield the same whole receipts as local copies', async () => {
+ const site = { ...publicScene(), utc: '2026-11-30T14:40:00Z' };
+ const realm = createContext({
+  window: {}, document: { hidden: false }, $: () => null,
+  q: new URLSearchParams('skyAlt=32&skyRoll=7'), simulationReady: () => true,
+  skySceneIdentity: () => 'aureole-camera-fixture', selectedWeather: () => null,
+  simNow: () => Date.parse(site.utc), lat: site.lat, lon: site.lon, tz: site.zone,
+  _runtimeGeneration: 1, TIMESCALE: 0, units: 'f', LPOLL: 0,
+  isMotionReduced: () => false, today: {}, _pbrFailed: false,
+ });
+ const hook = readFileSync(new URL('../../real-sky/native-host-hooks.js', import.meta.url), 'utf8');
+ runInContext(hook, realm);
+ const camera = runInContext('window.SalahNativeSkyHost.capture().camera', realm);
+ assert.deepEqual(structuredClone(camera), { azDeg: 180, altDeg: 32, fovYDeg: 90, rollDeg: 7 });
+
+ const foreignRecord = runInContext(`JSON.parse('{"source":{"kind":"fixture"},"flags":[true,null]}')`, realm);
+ const foreignArray = runInContext(`JSON.parse('["fixture",{"valid":true}]')`, realm);
+ const foreignScene = runInContext(`JSON.parse(${JSON.stringify(JSON.stringify(site))})`, realm);
+ assert.notEqual(Object.getPrototypeOf(foreignRecord), Object.prototype);
+ assert.notEqual(Object.getPrototypeOf(foreignArray), Array.prototype);
+ assert.notEqual(Object.getPrototypeOf(camera), Object.prototype);
+ for (const [name, request] of [
+  ['scene record', foreignScene], ['context record', { ...site, context: foreignRecord }],
+  ['context array', { ...site, context: foreignArray }], ['captured camera', { ...site, context: camera }],
+ ]) {
+  const report = await sampleScene(request);
+  assert.deepEqual(report, await sampleScene(structuredClone(request)), name);
+  if (request.context) {
+   assert.notEqual(report.observer.context, request.context, name);
+   assert.ok(Object.isFrozen(report.observer.context), name);
+  }
+ }
+
+ for (const expression of [
+  'new Map([["lost", 1]])', 'new Date(0)', 'new (class Context { value = 1 })()',
+  'new (class ContextArray extends Array {})(1, 2)',
+  '({ get label() { throw new Error("getter ran"); } })',
+  '(() => { const value = {}; value.self = value; return value; })()',
+  'new Proxy({}, { ownKeys() { throw new Error("proxy ran"); } })',
+  '({ [Symbol("metadata")]: 1 })', 'JSON.rawJSON("19")',
+  'Object.create(Object.assign(Object.create(null), { constructor: Object }))',
+  'Object.create(new Proxy(Object.prototype, { getOwnPropertyDescriptor() { throw new Error("proxy ran"); } }))',
+  'Object.create(Object.defineProperty(Object.create(null), "constructor", { get() { throw new Error("getter ran"); } }))',
+ ]) {
+  const context = runInContext(expression, realm);
+  await assert.rejects(sampleScene({ ...site, context }), { name: 'TypeError', message: /context.*plain JSON data/i }, expression);
+ }
+ const customSerialization = runInContext('Object.prototype.toJSON = () => "replacement"; ({ value: 1 })', createContext({}));
+ await assert.rejects(sampleScene({ ...site, context: customSerialization }), /context.*plain JSON data/i);
 });
 
 test('an authored photo-width change cannot leave a stale modeled limb in a sample', () => {
