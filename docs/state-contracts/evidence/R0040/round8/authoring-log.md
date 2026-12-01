@@ -173,3 +173,28 @@ retains exact group outcomes and hashes. Subsequent edits add this receipt and
 historical documentation only; final exact-commit gates still qualify the
 published tree. AGENTS is unchanged: the instrument-specific remedy belongs in
 its contract and controls, with no new project-wide rule or owner amendment.
+
+
+## Shared fixture lifetime after the 29ff local stop
+
+The exact 29ff source assessment PASS and hosted 99-group
+PASS_WITH_DECLARED_FAILURES (10) remain separate from its interrupted local
+run. A generated-worker test file received SIGKILL; the group failed, and
+the owned run was stopped after 56/99 groups. Kernel kill attribution is unavailable.
+No full-run PASS or OOM diagnosis was invented.
+
+The first actionable source defect found is independently demonstrated retained
+RPC results through per-call error listeners in the shared R0027 test fixture.
+The isolated fix removes both listeners before each settlement and preserves
+all original product comparisons. Six functional before-controls fail; the
+seventh original run failure is an absent new mutation anchor. The repaired
+seven controls pass, including cleanup-removal mutation detection. Only the
+tiny GC child gets --expose-gc; the original registered group keeps its flags
+and 900-second bound. The new instrument is registered in that same group.
+See qualification-lifetime-remediation-29ff9e3a.json for bound receipts and
+explicit limits; replacement exact-head qualification remains pending.
+
+Integrated affected validation: 11/11 PASS in 101.604 seconds, retaining all four
+original generated-worker tests and seven lifecycle controls. The six scenes
+compared 1,084,652,340 bytes without a listener warning. Registration census 46/46
+PASS; zero setup errors, sourceUnchanged=true. Final qualification remains pending.

@@ -404,5 +404,51 @@
       "mediaAssetsVerified": 4,
       "versionLogsReadBack": true
     }
+  },
+  "laterCheckpoint29ff9e3a": {
+    "commit": "29ff9e3ab900f542e92f156cd8915f28a4a57534",
+    "tree": "6f4b1cd369a690683d10bc807a9857a065077f4f",
+    "independentSource": {
+      "verdict": "PASS",
+      "scope": "Exact offline source only; does not override the local failed qualification",
+      "reportSha256": "cd002b50705c1240ef76e3822bea4d666735ffc4ce08ed05cfd95b8f99ab9485",
+      "currentnessSha256": "5e708feb9e3439c0d8c6a50a0e816acb1bc5f84f3e8a560ca8cb48f65393d9df"
+    },
+    "hosted": {
+      "commit": "29ff9e3ab900f542e92f156cd8915f28a4a57534",
+      "runId": 46757120668,
+      "groups": 99,
+      "seconds": 1051.7,
+      "verdict": "PASS_WITH_DECLARED_FAILURES (10)",
+      "J2": "PASS_WITH_DECLARED_FAILURES (9)",
+      "J3": "PASS_WITH_DECLARED_FAILURES (1)",
+      "artifactId": 15548185642,
+      "artifactSha256": "d15f04c569016fe9fdbe5e3769b319bf059b45792efffb20e4b52f47f6fe78eb",
+      "suitesReceiptSha256": "e2199f16395dfe2fae8dfd4b38fe96574de2edbca52170be409c3bd004df6e67",
+      "runnerReceiptSha256": "4d59325dba35c2292d7ff9bbe55035e4a0d275ab82de0b5e7c2f05bce182f8ee",
+      "mediaReceiptSha256": "0911dec84d96643b8fa1178be5a28e596cc6cfc6718eef427dbc2ba08a90e813"
+    },
+    "local": {
+      "status": "INTERRUPTED_AFTER_UNEXPECTED_TEST_PROCESS_SIGKILL",
+      "ownedInterruptionExitCode": 130,
+      "completedGroups": 56,
+      "plannedGroups": 99,
+      "failedGroup": "real-sky-mjs",
+      "failedGroupSeconds": 409.8252495409979,
+      "unchangedGroupBoundSeconds": 900,
+      "file": "tests/real-sky/spectral-fit-cache-generated.test.mjs",
+      "signal": "SIGKILL",
+      "fileElapsedSeconds": 92.302839962,
+      "tests": 379,
+      "pass": 378,
+      "fail": 1,
+      "rawStatus": "RUNNING",
+      "rawWholeVerdict": null,
+      "wholePopulationCredit": false,
+      "rawReceiptSha256": "25d749843a846a1ca1091ba1ce58555805a550154c89eada5b0e2d82ba896ce1",
+      "interruptionReceiptSha256": "3425618990ea03fab4d648680b65e47d4e72b2806e14425b654848a3830bf700"
+    },
+    "countermeasureRecord": "qualification-lifetime-remediation-29ff9e3a.json",
+    "qualification": "LOCAL_INCOMPLETE; no combined-candidate qualification despite source and hosted PASS."
   }
 }

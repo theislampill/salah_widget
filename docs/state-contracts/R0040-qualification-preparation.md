@@ -99,3 +99,33 @@ at `5ed493c1` completed all 99 groups with `PASS_WITH_DECLARED_FAILURES (10)` in
 J1/J4/J5 printed `PASS`. The exact suites artifact and four pinned media asset
 receipts plus both version-log hashes were read back. These are historical
 results for the independently blocked candidate, not evidence for its repair.
+
+
+## Local 29ff gate and shared fixture lifetime
+
+The exact `29ff9e3a` source received an independent offline-source PASS and
+hosted run 46757120668 completed 99groups with
+`PASS_WITH_DECLARED_FAILURES (10)` in 1,051.700 seconds. Local parity/V1/pins
+passed, but the generated-worker comparison file was killed by SIGKILL during
+`real-sky-mjs`. That group failed; the owned full run was stopped with exit 130
+after 56/99 groups. It remains interrupted and receives no full-population credit.
+
+The [lifetime diagnosis and repair](evidence/R0040/round8/qualification-lifetime-remediation-29ff9e3a.json)
+proves completed-RPC result retention in the unchanged shared R0027 fixture.
+Every successful request left an error listener holding its completed Promise
+and raster result. The paired-listener cleanup now releases both handlers
+before any success/error/throw settlement. Serialization, all original renderer
+comparisons, scene inputs, transfer semantics, time bounds and ledger stay
+unchanged. A tiny same-Node GC control and error/queue controls cover the fix.
+The original SIGKILL actor remains unproved; no OOM event is claimed.
+
+This is a fixture repair, not a new product approximation or an accepted
+residual. Its actual generated-worker comparison and complete exact-candidate
+local/hosted gates remain separate evidence. The earlier source and hosted
+PASS do not qualify replacement bytes.
+
+Integrated affected preflight completed all four original generated-worker tests
+and seven lifecycle controls: 11/11 PASS, six scenes and 1,084,652,340 compared
+bytes, with no listener warning. The registered runner-contract census passed
+46/46 with zero setup errors and unchanged source. These are bounded preflight
+results; the replacement still requires exact-head complete gates and assessment.
