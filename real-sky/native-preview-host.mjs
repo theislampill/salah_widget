@@ -3,7 +3,7 @@ import {renderNativeBackgroundPreview} from './native-preview.mjs';
 import {NativeForegroundCapture,NativeSolarMaskPublication,nativeForegroundRows,nativeCalendarRegion,nativeClearSolarMask,isNativeClearSolarMask} from './native-composition.mjs';
 import {encodeNativeFrame} from './native-encoding.mjs';
 import {nativeCloudDisplayFrame} from './native-cloud-transfer.mjs';
-import {NativeStarPreview,joinNativeStarPreview,registerNativeStarPreview,nativeStarPreviewRegion,nativeStarPreviewSources,nativeStarPreviewScintillationPixels} from './native-star-preview.mjs';
+import {NativeStarPreview,joinNativeStarPreview,registerNativeStarPreview,nativeStarPreviewRegion,nativeStarPreviewSources,nativeStarPreviewSample,nativeStarPreviewScintillationPixels} from './native-star-preview.mjs';
 import {NativeScintillationLayer,NativeScintillationDriver} from './native-scintillation.mjs';
 import {getNativeDisplayedSky,NATIVE_DISPLAY_PAIR_MS} from './native-displayed-state.mjs';
 
@@ -122,7 +122,7 @@ export function startNativeSkyPreview(){
   displayViews.set(shown,view);return view;
  }
  function selectedPresentation(s,resume=false){
-  const now=performance.now(),shown=display.offer('preview',value,value.job,s,now,{resume});if(!shown)return null;
+  const now=performance.now(),shown=display.offer('preview',value,value.job,s,now,{resume,stellarSample:nativeStarPreviewSample(value)});if(!shown)return null;
   if(!resume)return {shown,view:displayView(shown)};
   // One bounded bright-catalogue sample on return. Geometry comes from this
   // restoring task; extinction and gas come from the actual displayed owner.
@@ -135,7 +135,7 @@ export function startNativeSkyPreview(){
    const stars=catalogue.render(opticalJob,value.raster.physicalState,{background:gas,exposure:E},atmosphere);
    joined=joinNativeStarPreview(pre,gas,stars);
   }
-  const projected=display.reproject(shown,joined,value.job,s,performance.now());
+  const projected=display.reproject(shown,joined,value.job,s,performance.now(),nativeStarPreviewSample(joined));
   return projected?{shown:projected,view:displayView(projected)}:null;
  }
  function preparePublication(presentation,prepared,{resume=false,held=false,pair=null,retried=false}={}){

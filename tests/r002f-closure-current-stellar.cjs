@@ -1,5 +1,7 @@
 'use strict';
-// B / OD2C: real physical-producer arrays and the real display-worker protocol.
+// B / OD2C, requalified with D: actual producer light and the real worker protocol.
+// The original B gas-hold/clock assertions are retained at f1b74c0ea; D now
+// prepares intermediate gas when a complete current target is available.
 // Clock advancement controls transport delivery, not scientific sample time.
 const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
@@ -35,7 +37,7 @@ async function producer(at,weather=clear,extra={}){
 test.after(()=>producerEngine?.dispose());
 
 async function rig({delay=0,Owner=null}={}){
- const m=await load(),threads=[],pending=[],results=[],received=[],errors=[],terminations=[];let clock=0,serial=0,waiters=[];
+ const m=await load(),threads=[],pending=[],results=[],transportResults=[],received=[],errors=[],terminations=[];let clock=0,serial=0,waiters=[];
  const signal=()=>{serial++;for(const resolve of waiters.splice(0))resolve();};
  function workerFactory(){
   const code=`const {parentPort,workerData}=require('node:worker_threads');
@@ -48,7 +50,7 @@ async function rig({delay=0,Owner=null}={}){
    if(message.kind==='prepare')pending.push({message,transfer,due:clock+delay,thread});else thread.postMessage(message,transfer);
    signal();
   },terminate(){const done=thread.terminate();terminations.push(done);return done;}};
-  thread.on('message',data=>{if(data.kind==='result'||data.kind==='error')received.push(data.id);adapter.onmessage?.({data});signal();});
+  thread.on('message',data=>{if(data.kind==='result')transportResults.push(data.result);if(data.kind==='result'||data.kind==='error')received.push(data.id);adapter.onmessage?.({data});signal();});
   thread.on('error',error=>{errors.push(error.message);adapter.onerror?.({message:error.message,preventDefault(){}});signal();});
   return adapter;
  }
@@ -67,7 +69,7 @@ async function rig({delay=0,Owner=null}={}){
  const first=await producer(0),shown=display.offer('refined',first.frame,first.job,first.state,0);
  assert.equal(shown,first.frame,'Ordinary admission preserves the actual producer object and arithmetic');
  assert(display.commit('refined',shown,first.job,null,first.state,0));
- return {display,first,results,threads,errors,pending,
+ return {display,first,results,transportResults,threads,errors,pending,
   setClock(at){clock=at;},
   async release(){
    await flush();
@@ -111,11 +113,13 @@ async function donorCase(Owner=null){
   assert.equal(shown.nativeDisplay.stellarQuality,'registered-catalogue-direct-stars','The admitted producer quality is explicit');
   assert.equal(shown.raster.physicalState,b.frame.raster.physicalState,'The actual newer physical state travels with its light');
   assert.equal(shown.raster.atmosphere,b.frame.raster.atmosphere,'The actual producer extinction travels with its light');
-  same(shown.raster.skyBackgroundLinear,r.first.frame.raster.skyBackgroundLinear,'The pending join does not substitute the uneased target gas');
+  assert(shown.nativeDisplay.weight>0&&shown.nativeDisplay.weight<1,'A complete current target publishes intermediate gas while its RPC is pending');
+  assert.notEqual(hash(shown.raster.skyBackgroundLinear),hash(r.first.frame.raster.skyBackgroundLinear),'The gas field actually progresses from the displayed origin');
+  assert.notEqual(hash(shown.raster.skyBackgroundLinear),hash(b.frame.raster.skyBackgroundLinear),'The gas field is not an immediate uneased target substitution');
   assert.equal(shown.nativeDisplay.gasOriginUtcMs,UTC);
   same(shown.raster.diffusePhysicalLinear,b.frame.raster.diffusePhysicalLinear,'The same newest admitted producer supplies current diffuse');
   assert.equal(shown.nativeDisplay.diffuseUtcMs,UTC+2000);
-  assert.equal(r.display.state.transition.startedAt,null,'Donor-only waiting publication cannot start the gas clock');
+  assert.equal(r.display.state.transition.startedAt,1000,'Publishing an exact current gas intention starts its clock independently of RPC delivery');
   const {encodeNativeFrame}=await load(),linear=new Float64Array(shown.raster.linear.length);
   for(let i=0;i<linear.length;i++)linear[i]=shown.raster.skyBackgroundLinear[i]+b.frame.raster.stellarLinear[i]+(b.frame.raster.diffusePhysicalLinear?.[i]??0);
   same(shown.raster.encodedRGBA,encodeNativeFrame(linear,shown.raster.effectiveExposure),'Actual repaired bytes encode the existing gas+star+current-diffuse recomposition order');
@@ -124,6 +128,8 @@ async function donorCase(Owner=null){
  }finally{await r.close();}
 }
 async function delayedCase(Owner=null){
+ // Producer construction is not transport latency and must not spend the unchanged client timeout.
+ await producer(0);for(const at of [1000,2000,3000,4000,4500,5000,6000,7000,8000,9000,10000,11000,11500,12000])await producer(at,wet);
  const r=await rig({delay:3500,Owner}),trace=[];try{
   for(const at of [1000,2000,3000,4000,4500,5000,6000,7000,8000,9000,10000,11000,11500,12000]){
    const p=await producer(at,wet);let shown=r.offer(p);r.commit(shown,p);
@@ -134,10 +140,12 @@ async function delayedCase(Owner=null){
    same(shown.raster.diffusePhysicalLinear,p.frame.raster.diffusePhysicalLinear,'Latest eligible diffuse cannot revert to the frozen gas target producer');
    if(m)assert.equal(m.diffuseUtcMs,UTC+at);
    trace.push({at,gasOriginUtcMs:r.display.state.gasOriginUtcMs,gasTargetUtcMs:r.display.state.gasTargetUtcMs,
-    stellarUtcMs:r.display.state.stellarUtcMs,workerUtcMs:last?.stellarUtcMs??null,weight:m?.weight??1,transition:r.display.state.transition});
+    stellarUtcMs:r.display.state.stellarUtcMs,workerUtcMs:last?.stellarUtcMs??null,weight:m?.weight??1,gasHash:hash(shown.raster.skyBackgroundLinear),transition:r.display.state.transition});
   }
-  assert(trace.some(row=>row.transition?.startedAt!==null&&row.transition?.startedAt!==undefined),'Usable delayed worker gas starts the actual ease');
-  assert(r.results.some(result=>result.stellarUtcMs<UTC+11500),'The control actually receives behind-watermark worker light');
+  assert(trace.some(row=>row.transition?.startedAt!==null&&row.transition?.startedAt!==undefined),'A complete current gas target starts the actual displayed ease');
+  const partial=trace.filter(row=>row.weight>0&&row.weight<1);
+  assert(partial.length>=2&&new Set(partial.map(row=>row.gasHash)).size>=2,'Complete current targets publish intermediate actual gas under repeated delays');
+  assert(r.transportResults.some(result=>result.stellarUtcMs<UTC+11500),'Actual transport receives late worker light, including responses fenced before owner admission');
   assert.equal(r.display.state.transition,null,'Repeated 3500 ms display delays converge without suppressing fresh stars');
   assert.equal(r.display.state.gasOriginUtcMs,UTC+12000,'Ordinary fresh producer adoption resumes after convergence');
   return trace;
@@ -171,16 +179,16 @@ test('B-RESUME: the actual restoring bright preview keeps its real quality and o
   const p=await producer(1000,wet);r.commit(r.offer(p),p);
   r.display.pause(state(1200,wet,{paused:true}),1200);r.display.resume(state(1600,wet),1600);
   const shown=r.offer(p,1600,state(1600,wet)),{nativeJob,encodeNativeFrame}=await load();
-  const [{NativeStarPreview,joinNativeStarPreview},{physicalSkyState}]=await Promise.all([
+  const [{NativeStarPreview,joinNativeStarPreview,nativeStarPreviewSample},{physicalSkyState}]=await Promise.all([
    moduleAt('native-star-preview.mjs'),import(pathToFileURL(path.join(root,'real-sky/core/src/sky-state.mjs')).href)]);
   const job=nativeJob(state(1600,wet),true),atmosphere=shown.visualAtmosphere??shown.raster.atmosphere??job.options.atmosphere;
   const opticalJob={...job,options:{...job.options,atmosphere}},renderer=new NativeStarPreview(pack);
   const stars=renderer.render(opticalJob,physicalSkyState(job.observer));
   const gas=shown.atmosphereRGBA??encodeNativeFrame(shown.raster.skyBackgroundLinear,shown.raster.effectiveExposure);
   const joined=joinNativeStarPreview({...p.frame,raster:{...p.frame.raster,diffusePhysicalLinear:null,effectiveExposure:shown.raster.effectiveExposure}},gas,stars);
-  const projected=r.display.reproject(shown,joined,job,state(1600,wet),1600);assert(projected);
+  const projected=r.display.reproject(shown,joined,job,state(1600,wet),1600,nativeStarPreviewSample(joined));assert(projected);
   assert.equal(projected.nativeDisplay.stellarQuality,stars.diagnostics.quality,'Restoring preview cannot inherit a previous full-catalogue quality label');
-  assert.equal(projected.nativeDisplay.stellarUtcMs,stars.diagnostics.utcMs);assert.equal(projected.nativeDisplay.stellarAtmosphere,atmosphere);
+  assert.equal(projected.nativeDisplay.stellarUtcMs,stars.diagnostics.utcMs);assert.equal(projected.nativeDisplay.stellarAtmosphere,nativeStarPreviewSample(joined).atmosphere);
   same(projected.raster.stellarLinear,stars.linear,'The quality/UTC disclosure names the actual bright-preview light');
   assert.equal(projected.nativeDisplay.diffuseUtcMs,null,'A restoring preview omitting diffuse reports that omission');
   assert(r.display.commit('preview',projected,job,null,state(1600,wet),1600));
@@ -213,11 +221,13 @@ async function mutantOwner(from,to){
 }
 const mutations=[
  {name:'waiting request removed',from:'this.requestWaiting(lane,state,now);',to:'/* mutant: retained old stellar field */',run:waitingCase,why:/old-job waiting offer requests/},
- {name:'old plane retagged with new producer UTC',from:'stellarQuality:quality,stellarLinear:r.stellarLinear',to:'stellarQuality:quality,stellarLinear:this.record?.frame.raster.stellarLinear??r.stellarLinear',run:donorCase,why:/actual newer producer stellar plane/},
- {name:'held gas re-dated to newer stellar sample',from:'stellarAtmosphere:star.atmosphere,\n   diffuseUtcMs:',to:'stellarAtmosphere:star.atmosphere,originUtcMs:joined.stellarUtcMs,\n   diffuseUtcMs:',run:donorCase,why:/178881300[012]000/},
- {name:'usable delayed gas discarded with stale worker stars',from:'const result=reply.result;',to:'const result=reply.result;if(result.stellarUtcMs<this.stellarFloor)return;',run:delayedCase,why:/Usable delayed worker gas starts|delays converge/},
- {name:'every new producer invalidates pending gas revision',from:'this.inflight&&this.ease&&sameGoal',to:'false&&this.inflight&&this.ease&&sameGoal',run:delayedCase,why:/Usable delayed worker gas starts|delays converge/},
- {name:'frozen gas target revives its old diffuse',from:'const diffuse=metadata.waitingForAtmosphere?null:p?p.diffusePhysicalLinear:r.diffusePhysicalLinear??null;',to:'const diffuse=metadata.waitingForAtmosphere?null:this.target?.frame.raster.diffusePhysicalLinear??null;',run:donorCase,why:/newest admitted producer supplies current diffuse/}
+ {name:'old plane retagged with new producer UTC',from:"kind:r.starPreview?'unbound-bright-preview':'atmospheric-producer',linear:r.stellarLinear",to:"kind:r.starPreview?'unbound-bright-preview':'atmospheric-producer',linear:this.record?.stellar.linear??r.stellarLinear",run:donorCase,why:/actual newer producer stellar plane/},
+ {name:'held gas re-dated to newer stellar sample',from:'originUtcMs:sample.originUtcMs,gasTargetUtcMs:sample.targetUtcMs',to:'originUtcMs:stellar.utcMs,gasTargetUtcMs:sample.targetUtcMs',run:donorCase,why:/Actual final publication accepts this prepared field/},
+ // D no longer requires stale-worker gas to advance. Replace that obsolete
+ // starvation mutation with a current defect: ignoring available actual stars.
+ {name:'available newer producer stars ignored',from:'if(this.stellarCurrent(donor,state)&&',to:'if(false&&this.stellarCurrent(donor,state)&&',run:donorCase,why:/actual newer producer stellar plane/},
+ {name:'withheld worker prevents available actual gas progress',from:'active.committed?.weight??0:nativeSkyEase(elapsed/active.duration);',to:'active.committed?.weight??0:0;',run:delayedCase,why:/Complete current targets publish intermediate actual gas/},
+ {name:'frozen gas target revives its old diffuse',from:"const diffuse=metadata.waitingForAtmosphere?null:p?p.diffusePhysicalLinear:gasIntent?.kind==='hold'?null:r.diffusePhysicalLinear??null;",to:'const diffuse=metadata.waitingForAtmosphere?null:this.target?.frame.raster.diffusePhysicalLinear??null;',run:donorCase,why:/newest admitted producer supplies current diffuse/}
 ];
 for(const mutation of mutations)test('B-DEFECT: '+mutation.name+' is detected',{timeout:180000},async()=>{
  const Owner=await mutantOwner(mutation.from,mutation.to);await assert.rejects(()=>mutation.run(Owner),mutation.why);

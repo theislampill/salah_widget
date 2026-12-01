@@ -32,6 +32,10 @@ function frame(job,gas,star){
     skyBackgroundLinear:Float64Array.of(gas,gas,gas),backgroundLinear:Float64Array.of(gas,gas,gas),
     stellarLinear:Float64Array.of(star,star,star),linear:Float64Array.of(gas+star,gas+star,gas+star)}};
 }
+function controlledSample(frame,job){
+ const quality='controlled reprojected stellar fixture',r=frame.raster;r.starPreview={utcMs:job.observer.utcMs,quality};
+ return {identity:job.native.identity,utcMs:job.observer.utcMs,quality,linear:r.stellarLinear,sources:frame.sources??null,physicalState:r.physicalState??null,atmosphere:r.atmosphere??null,drawn:r.drawn??null};
+}
 class Preparation {
   constructor(){this.requests=[];this.endpoints=null;}
   setEndpoints(value){this.endpoints=value;}
@@ -42,8 +46,8 @@ class Preparation {
     assert(this.requests.length,'an actual coordinator request precedes each reply');
     const {request,resolve}=this.requests.pop();
     resolve({status:'ready',result:{epoch:request.epoch,revision:request.revision,weight:request.weight,
-      stellarUtcMs:UTC+stellarAt,stellarAtmosphere:request.visualAtmosphere,stellarQuality:'controlled-sample',sources:[],
-      raster:frame(request.job,gas,star).raster}});
+      stellarIdentity:request.job.native.identity,stellarUtcMs:UTC+stellarAt,stellarAtmosphere:request.visualAtmosphere,stellarQuality:'controlled-sample',sources:[],
+      raster:{...frame(request.job,gas,star).raster,atmosphere:request.visualAtmosphere}}});
     await flush();
   }
 }
@@ -81,16 +85,16 @@ async function finalWatermark(source=SOURCE){
     assert.equal(f.display.admissible(final.shown,f.job,final.state,3100),true,'candidate was valid before intervening publication');
 
     // A second legitimate foreground publication reprojects the previously
-    // displayed partial gas at a newer accepted instant. It advances the shared
-    // star watermark while leaving the unfinished ease and final candidate.
+    // selected final gas intention at a newer accepted instant. It advances the
+    // star watermark; the older prepared final candidate must still be refused.
     const current=snapshot(3101),currentJob=f.M.nativeJob(current,true);
     const joined={...mid.shown,raster:frame(currentJob,5,42).raster};
-    const newer=f.display.reproject(mid.shown,joined,currentJob,current,3101);
+    const newer=f.display.reproject(final.shown,joined,currentJob,current,3101,controlledSample(joined,currentJob));
     assert(newer,'the real reproject path supplies newer current light');
     assert(f.display.commit('refined',newer,currentJob,f.clearPair(3101),current,3101));
     assert.equal(f.display.state.stellarUtcMs,UTC+3101);
     assert.equal(f.display.record.frame.raster.stellarLinear[0],42);
-    assert(f.display.state.transition,'intervening partial publication has not ended the ease');
+    assert.equal(f.display.state.transition,null,'the new stellar publication acknowledges the current final gas intention');
     assert.equal(f.display.commit('preview',final.shown,f.job,f.clearPair(3101),current,3101),false,
       'final weight-one frame must reject a stellar watermark older than committed current light');
     assert.equal(f.display.record.frame,newer,'rejection preserves the actual newer output');
@@ -113,7 +117,9 @@ async function finalAge(source=SOURCE){
     const final=await prepare(f,3100,9,0,7);
     assert.equal(final.shown.nativeDisplay.weight,1);
     assert.equal(f.display.admissible(final.shown,f.job,final.state,3100),true);
+    assert(f.display.commit('preview',final.shown,f.job,f.clearPair(3100),final.state,3100),'A current final field first completes gas publication');
     const current=snapshot(30001),record=f.display.record;
+    assert(f.display.gasAdmissible(final.shown,f.display.metadata.get(final.shown),current),'The completed target gas remains independently current at the isolated stellar age fence');
     assert.equal(f.M.nativeResultCurrent(f.job,current),true,'accepted producer age remains inside its own fence');
     assert.equal(current.utcMs-final.shown.nativeDisplay.gasOriginUtcMs,29901,'gas age is independently inside the bound');
     assert.equal(current.utcMs-final.shown.nativeDisplay.stellarUtcMs,30001,'only stellar age crosses its bound');
@@ -122,7 +128,7 @@ async function finalAge(source=SOURCE){
     assert.equal(f.display.record,record,'a rejected expired frame commits no output');
 
     const currentJob=f.M.nativeJob(current,true),joined={...final.shown,raster:frame(currentJob,9,80).raster};
-    const healthy=f.display.reproject(final.shown,joined,currentJob,current,30001);
+    const healthy=f.display.reproject(final.shown,joined,currentJob,current,30001,controlledSample(joined,currentJob));
     assert(healthy);assert(f.display.commit('preview',healthy,currentJob,f.clearPair(30001),current,30001));
     assert.equal(f.display.record.frame.raster.stellarLinear[0],80,'current replacement output is retained');
     assert.equal(f.display.state.transition,null);
@@ -147,8 +153,8 @@ test('R002F healthy final ease frame actually paints through the authored previe
   }finally{await rig.dispose();}
 });
 
-const CHECK='return m.stellarUtcMs>=this.stellarFloor&&Math.abs(state.utcMs-m.stellarUtcMs)<=NATIVE_DISPLAY_GAS_AGE_MS&&Math.abs(state.utcMs-m.originUtcMs)<=NATIVE_DISPLAY_GAS_AGE_MS;';
-const SKIP_FINAL='return (this.ease&&m.weight===1||m.stellarUtcMs>=this.stellarFloor&&Math.abs(state.utcMs-m.stellarUtcMs)<=NATIVE_DISPLAY_GAS_AGE_MS)&&Math.abs(state.utcMs-m.originUtcMs)<=NATIVE_DISPLAY_GAS_AGE_MS;';
+const CHECK='return this.stellarAdmissible(shown,m,state)&&this.gasAdmissible(shown,m,state)';
+const SKIP_FINAL='return (m.weight===1||this.stellarAdmissible(shown,m,state))&&this.gasAdmissible(shown,m,state)';
 test('R002F surviving seeded final-ease stellar-check omission is killed at watermark and age boundaries',
   {skip:!!process.env.R2FA2_ROOT},async()=>{
     assert.equal(SOURCE.split(CHECK).length,2,'one actual common final stellar admission site');

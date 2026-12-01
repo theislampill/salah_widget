@@ -36,6 +36,7 @@ SNAPSHOT_ONLY = {'r0022-lunar-consumers.cjs'}
 INSTRUMENT = ('native-runner-contract', (sys.executable, '-m', 'unittest', 'discover',
               '-s', 'tests', '-p', 'test_native_regression_runner.py', '-v'))
 HISTORY_INPUTS = {
+    'r002f-closure-gas': ('6f33b547fb6447434920f65ed0b6433d39ed12b2:real-sky/native-display-engine.mjs',),
     'r002f-closure-baseline-model': ('5b84647686c28a3ce557fba2c2e6a801d0c0cb73:src/native/index.html',),
     'r0018-timetable-contrast': ('ed5e7afbd2fcf7a59050817e2a561bcdbfa9043d:index.html',),
     'r0021-reveal': ('18ff14860ff41c084b1db5f396bb62aa9c22b1be:index.html',),

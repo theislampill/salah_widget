@@ -34,8 +34,8 @@ class ControlledPreparation {
   const entry=this.requests.splice(index,1)[0],{request}=entry;
   const prepared=frame(request.job,gas,star);
   entry.resolve({status:'ready',result:{epoch:request.epoch,revision:request.revision,weight:request.weight,
-   stellarUtcMs:UTC+stellarAt,stellarAtmosphere:request.visualAtmosphere,stellarQuality:'controlled-sample',sources:[],
-   raster:prepared.raster}});
+   stellarIdentity:request.job.native.identity,stellarUtcMs:UTC+stellarAt,stellarAtmosphere:request.visualAtmosphere,stellarQuality:'controlled-sample',sources:[],
+   raster:{...prepared.raster,atmosphere:request.visualAtmosphere}}});
   await flush();return entry;
  }
 }
@@ -65,11 +65,11 @@ async function prepared(f,target,at,gas,star=0){
 }
 async function handoverCase(Owner=NativeDisplayedSky){
  const f=fixture(Owner);try{
-  const target=await begin(f);await prepared(f,target,1600,4);
+  const target=await begin(f);const committed=await prepared(f,target,1600,4),displayedGas=gasOf(committed);
   const state=snapshot(1700,overcast),job=nativeJob(state,true),next=frame(job,6);
   const shown=f.display.offer('refined',next,job,state,1700);
-  assert.equal(gasOf(shown),4,'Handover displays the last committed endpoint while preparation is pending');
-  assert.equal(f.client.endpoints.from.gasLinear[0],4,'Handover preparation starts from the committed gas, not a producer target');
+  assert.equal(gasOf(shown),displayedGas,'Handover displays the last committed endpoint while preparation is pending');
+  assert.equal(f.client.endpoints.from.gasLinear[0],displayedGas,'Handover preparation starts from the committed gas, not a producer target');
   assert.equal(f.client.endpoints.from.utcMs,UTC,'Flattening preserves original contributing UTC');
  }finally{f.display.dispose();}
 }
@@ -236,10 +236,10 @@ test('defect seed: ignoring settled worker failure is detected at fixed UTC',asy
 test('display owner: a presenter handover starts from the actually committed endpoint',()=>handoverCase());
 test('display owner: a same-goal retarget preserves progress and its original completion time',async()=>{
  const f=fixture();try{
-  const target=await begin(f);await prepared(f,target,1600,4);
+  const target=await begin(f);const committed=await prepared(f,target,1600,4),displayedGas=gasOf(committed);
   const end=f.display.state.transition.endAt,state=snapshot(1700,wet),job=nativeJob(state,true),next=frame(job,9);
   f.display.offer('preview',next,job,state,1700);
-  assert.equal(f.client.endpoints.from.gasLinear[0],4,'A current worker accept starts from displayed progress');
+  assert.equal(f.client.endpoints.from.gasLinear[0],displayedGas,'A current worker accept starts from displayed progress');
   await f.client.reply(4,1700);
   const shown=f.display.offer('preview',next,job,state,1700);assert(f.display.commit('preview',shown,job,f.resource,state,1700));
   assert.equal(f.display.state.transition.endAt,end,'Same-goal producer refresh cannot restart the complete ease');
@@ -286,7 +286,7 @@ test('display owner: a current scene replacement can publish over a clear pair w
   assert.equal(f.display.commit('refined',f.first,f.job,f.resource,state,100),false,'An old prepared intention cannot restore the retired scene');
  }finally{f.display.dispose();}
 });
-test('display owner: late preparation starts a complete ease without extending the original gas or pair lifetime',async()=>{
+test('display owner: late successful publication starts a complete ease without extending the original gas or pair lifetime',async()=>{
  const f=fixture();try{
   const offered=snapshot(100,null),job=nativeJob(offered,true),target=frame(job,9);
   const waiting=f.display.offer('refined',target,job,offered,100);
@@ -302,12 +302,14 @@ test('display owner: late preparation starts a complete ease without extending t
   assert.equal(shown.nativeDisplay.stellarUtcMs,UTC+100);
   assert(f.display.commit('refined',shown,job,clear,state,6100,{held:true}));
   assert.equal(f.display.state.gasOriginUtcMs,UTC,'The actual outgoing gas keeps its original source UTC');
-  assert.deepEqual(f.display.state.transition,{startedAt:6100,endAt:9100},'The complete three-second ease starts when a prepared endpoint can actually commit');
+  assert.deepEqual(f.display.state.transition,{startedAt:6100,endAt:9100},'The complete three-second ease starts at the first successful publication, excluding the offered but unpainted interval');
   for(const [at,gas] of [[7600,5],[9100,9]]){
    const current=snapshot(at,null);f.display.offer('refined',target,job,current,at);await f.client.reply(gas,at);
    const next=f.display.offer('refined',target,job,current,at),pair=f.display.pair(current,at);
    assert.equal(pair.resource,nativeClearSolarMask);assert.equal(pair.deadline,5000);
-   assert(f.display.commit('refined',next,job,pair,current,at,{held:true}));assert.equal(gasOf(next),gas);
+   assert(f.display.commit('refined',next,job,pair,current,at,{held:true}));
+   if(at===7600){assert.equal(next.nativeDisplay.weight,.5);assert.notEqual(gasOf(next),1,'The actual shared gas operator has progressed');assert.notEqual(gasOf(next),9,'A half-progress publication is not an uneased endpoint');}
+   else assert.equal(gasOf(next),9,'The actual target endpoint remains exact at completion');
   }
   assert.equal(f.display.state.transition,null);assert.equal(f.display.state.gasOriginUtcMs,UTC+100);
  }finally{f.display.dispose();}
@@ -356,7 +358,7 @@ test('defect seed: restoring worker stars after completion is detected',async()=
 });
 test('defect seed: re-dating the committed gas endpoint is detected',async()=>{
  class RedatedGas extends NativeDisplayedSky {commit(...args){const committed=super.commit(...args);if(committed){this.record.endpoint={...this.record.endpoint,utcMs:args[4].utcMs};if(this.from)this.from={...this.from,utcMs:args[4].utcMs};}return committed;}}
- await assert.rejects(()=>originCase(RedatedGas),/original gas contribution must disappear/);
+ await assert.rejects(()=>originCase(RedatedGas),/original gas contribution must disappear|After the cap only current target provenance remains/);
 });
 test('defect seed: retaining prior displayed frames as ancestors is detected',async()=>{
  class Ancestry extends NativeDisplayedSky {commit(...args){const before=this.record?.frame,committed=super.commit(...args);if(committed&&before&&this.record.frame!==before)this.record.frame.nativeTransition={source:before};return committed;}}

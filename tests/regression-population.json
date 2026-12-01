@@ -119,7 +119,8 @@
     "moon/src/moon-detail.mjs",
     "tests/real-sky/native-host-composition.test.mjs",
     "tests/real-sky/native-preview-host.test.mjs",
-    "tests/real-sky/moon-projection-cache.test.mjs"
+    "tests/real-sky/moon-projection-cache.test.mjs",
+    "real-sky/native-display-gas.mjs"
    ],
    "covers": ["tests/r002f-closure-pair.cjs"]
   },
@@ -146,7 +147,8 @@
     "real-sky/native-composition.mjs",
     "vendor/real-sky/data/bright-stars.json",
     "vendor/real-sky/data/registered-starlight/runtime-manifest.json",
-    "vendor/real-sky/data/registered-starlight/V-nside128.json"
+    "vendor/real-sky/data/registered-starlight/V-nside128.json",
+    "real-sky/native-display-gas.mjs"
    ],
    "covers": [
     "tests/r002f-closure-current-stellar.cjs"
@@ -176,10 +178,43 @@
     "real-sky/native-cloud-transfer.mjs",
     "real-sky/native-encoding.mjs",
     "tests/real-sky/moon-projection-cache.test.mjs",
-    "vendor/real-sky/data/bright-stars.json"
+    "vendor/real-sky/data/bright-stars.json",
+    "real-sky/native-display-gas.mjs"
    ],
    "covers": [
     "tests/r002f-closure-diffuse.cjs"
+   ]
+  },
+  {
+   "name": "r002f-closure-gas",
+   "argv": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "--test-concurrency=1",
+    "tests/r002f-closure-gas.cjs"
+   ],
+   "protocol": "auto",
+   "inputs": [
+    "tests/r002f-closure-gas.cjs",
+    "real-sky/native-displayed-state.mjs",
+    "real-sky/native-display-gas.mjs",
+    "real-sky/native-display-light.mjs",
+    "real-sky/native-display-client.mjs",
+    "real-sky/native-display-engine.mjs",
+    "real-sky/native-display-worker.mjs",
+    "real-sky/native-engine.mjs",
+    "real-sky/native-contract.mjs",
+    "real-sky/native-encoding.mjs",
+    "real-sky/native-star-preview.mjs",
+    "real-sky/native-preview-host.mjs",
+    "real-sky/native-composition.mjs",
+    "vendor/real-sky/data/bright-stars.json",
+    "vendor/real-sky/data/registered-starlight/runtime-manifest.json",
+    "vendor/real-sky/data/registered-starlight/V-nside128.json"
+   ],
+   "covers": [
+    "tests/r002f-closure-gas.cjs"
    ]
   },
   {

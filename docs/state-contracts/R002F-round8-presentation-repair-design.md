@@ -90,3 +90,74 @@ This is additional bounded UI composition, not preservation of the old worker-on
 7. Update campaign observations and viewing specifications for the repaired candidate, retaining original/main/182/186 controls. No native cell is marked run here. Carry every remaining owner, Windows/hosted, native, historical-custody, delivery and accepted-record duty.
 
 This design does not itself demonstrate that the countermeasures work. Actual implementation, failed controls, passing controls, independent findings and final population results must be recorded separately.
+
+## D implementation successor — unified publication intent and actual component provenance
+
+This section succeeds the proposed D mechanism above. It records the privately qualified implementation freeze, not issue acceptance or a completed registered/native qualification. The introducing source commit and finalized evidence-package locator must be bound in the evidence record after integration. The exact source overlay is identified by manifest SHA-256 `04977a7751d75a4611b172a21c8ad74ef36d79d94b9ae934e131b130180fd383`; it includes the new instrument and its registration in the same proposed change. Historical worker-only gas prose and B's observed late gas step retain their original subjects.
+
+### One gas intention, one actual stellar tuple
+
+`native-display-gas.mjs` factors the existing display-engine gas/exposure operation into one authored pure operator used by both the worker and displayed-state owner. The UI joins flat already-admitted endpoints with actual produced light; it does no full-catalogue projection or physical sampling. Ordinary settled producer objects and bytes retain their existing path. The cache holds one flat endpoint pair and result, with no frame ancestry, and clears under the existing lifecycle.
+
+One policy selects ease, held or terminal data before fast returns. Every active/terminal output uses the same issued epoch/revision/from-to intention, final tuple guard and successful-commit acknowledgement. A failed write keeps its pending intention without spending hidden elapsed time. Retargeting starts from the last actually displayed gas/exposure and retains the oldest contributing UTC until that contribution is removed. Mode/scene/currentness and the original 30-second gas bound remain. Completed progress remains fenced after in-flight work and the ease clear, so a late worker cannot restore earlier gas. A no-complete-target wait still holds its actual gas while independently produced current stars may advance; no outgoing diffuse is relabelled current.
+
+Logical/requested jobs and actual stellar producers are separate. The committed `record.stellar` tuple contains actual identity, UTC, quality, plane, source positions, physical/optical metadata and producing kind. The owner issues it only at actual producer boundaries and carries it unchanged through gas joins, holds, C wrapping, reprojects and commits. Current-donor selection and the final guard use that tuple, never a wrapper's logical job. Independently current diffuse keeps its own physical plane and source UTC.
+
+The worker retains the actual identity when its existing numerical cache computes a sample. The receiver retains the complete immutable sample tuple; the same sample ID cannot change identity, UTC, quality, positions, physical state, optics, draw count or plane, even when marked `stellarChanged` or received for a superseded request. Validation precedes cache replacement. Missing identity remains unknown and cannot grant current-donor authority. The next actual sample under the unchanged numerical cache keys/cadence can restore known provenance; no extra sampling is forced.
+
+The preview owner exposes its already-produced bright tuple through its existing `preparedFields` owner. Its two existing host calls explicitly transfer that tuple to whichever shared display owner was constructed first. This avoids assuming visibility into another bundle's private map. Missing, mismatched or unprepared tuples confer no inferred currentness. The accessor introduces no sampling, clock, new global control or raster arithmetic.
+
+### Three actual admission-family failures and recurrence decision
+
+The initial gas-step RED is distinct from these implementation-family failures. All failed outputs and preceding scoped successes remain retained; no earlier green result supersedes a later discovered failure.
+
+| Actual retained RED | Observed cause | Disposition |
+|---|---|---|
+| `combined-fault-red` | A restoring diffuse wrapper made a valid worker-error target fail an object-identity escape path. | Replaced per-path admission exceptions with the common gas policy/intent/guard. |
+| `advancing-red` | Advancing mode is outside the native identity, so a same-frame fast return retained an invalid fractional intention. | Evaluate mode/policy before ordinary/same-frame returns; use the same terminal intention. |
+| `donor-provenance-red` | After a hold committed under a new logical job, its old-weather stars were incorrectly promoted into a current donor. | Product editing stopped at the third recurrence. Root and independent C review approved the actual component-tuple redesign before implementation resumed. The unchanged original RED must also be replayed independently against the exact final candidate. |
+
+### Exact assertion and fixture dispositions
+
+The full 17-row machine-readable inventory is SHA-256 `a1d7021f4e5a9ae7e6be80fb9636f783c1cb5fa08e45c0bf55ad5fac0f09f78e`. These are mechanism successors, not acceptance concessions.
+
+| Inventory ID | Exact disposition |
+|---|---|
+| D-SCOPE-01 | Extract one existing gas operator; keep the independent pre-refactor engine oracle and full-catalogue worker boundary. |
+| D-RECURRENCE-02 | Bind actual stellar data independently of logical jobs; preserve the third RED and reviewed stop/restart decision. |
+| D-CACHE-03 | Retain and validate the complete actual sample tuple, including superseded/changed replies and unknown-source recovery. |
+| D-PREVIEW-04 | Transfer the real tuple explicitly; exercise two distinct module instances, both owner construction orders and actual host function. |
+| B-GAS-05 | With a complete target, require intermediate actual gas and commit-started progress. The no-target B-WAIT unchanged-gas obligation remains. |
+| B-LATE-06 | Observe transport separately from admission. Replace the two obsolete worker-starvation seeds with missing available stars/gas progress; do not count obsolete seeds killed. |
+| B-PROVENANCE-07 | Move retag/origin/frozen-diffuse mutations to their current descriptor/operator sites, retaining behavioral discrimination. |
+| B-RESTORE-08 | Compare restoring optics/positions/UTC/quality to the actual normalized bright sample, not the caller's atmosphere object reference. |
+| C-FIXTURE-09 | Existing 1×1 synthetic component producers explicitly declare controlled tuples; they claim no actual catalogue or native evidence. |
+| C-LATE-10 | Keep the fixed-producer current-revision reply control; permit truthful revision rejection after a newer producer retires it, retaining gain1/bytes/UTC/publication checks. |
+| C-FENCE-11 | Isolate the diffuse guard using current gas and stellar tuples, explicitly proving the independent gas fence is satisfied. |
+| C-MUTANTS-12 | Retarget wrapper/gain mutation sites; require actual issued-intent publication and monotonic arrival rather than setup failures. |
+| OWNER-GAS-13 | Compare handover/retarget to the actual committed field, replacing arbitrary fake worker gas 4/5 expectations. Keep exact target 9 and original clock and lifetime assertions. |
+| OWNER-MUTANT-14 | The same re-date seed may fail either original-contribution removal or exact target source UTC; both remain mandatory. |
+| STELLAR-FINAL-15 | Reproject the issued final gas intention; complete gas before the isolated stellar-expiry observation, explicitly proving gas currentness. Final stellar guards remain after gas completion. |
+| FIXTURE-IDENTITY-16 | Controlled host/worker adapters explicitly label their fixture identities/UTC/quality; actual owners remain the tested implementation. |
+| REGISTRATION-17 | Add separate `r002f-closure-gas`, its helper inputs and pinned `HISTORY_INPUTS` in the introducing commit; no expected-failure ledger change. |
+
+### Observed offline scope and remaining native cost
+
+The exact named instrument `node --test --test-reporter=tap --test-concurrency=1 tests/r002f-closure-gas.cjs` passed 27/27 (17 behavioral/contract groups and 10 deliberate-defect groups), producer exit 0, with unchanged inputs. Its command wall duration was 121.937 seconds. This is a scoped author observation, not the registered population verdict or independent acceptance.
+
+The 42 full-card numerical/encoded comparisons use the exact pre-refactor engine at `6f33b547fb6447434920f65ed0b6433d39ed12b2:real-sky/native-display-engine.mjs`, SHA-256 `ad4d6a7e44a2a70edd7d0a295b68c22d0b7c9285a9366180283e97f7ed1ffd1c`, retrieved from Git without a current-engine fallback. Thirty receiver-conflict variants discriminate tuple substitution. Actual renderer/worker arrays and source positions underpin the delayed/currentness cases; controlled component fixtures remain separately labelled.
+
+The delay case uses a real Node worker with a 3500 ms **controlled elapsed transport schedule**, not measured wall RPC latency. Five distinct intermediate numerical and encoded gas states were committed before any delayed prepare or response was released. The active traced loop after fixture preparation lasted 3.621 seconds. Its observed maximum offer-and-commit cost was 116.761 ms; the maximum sampled gas-operator cost was 19.085 ms and light join 95.206 ms. The single endpoint-pair preparation cost 19.537 ms; the trace contained seven gas samples and seven light joins. These are Node observations, not native frame-budget PASS. Browser CPU/frame gaps, presentation opportunities, full-scene physical/experiential coherence and owner viewing remain required.
+
+Affected inherited evidence comprises 89 owner/preview/C/final-stellar cases passing, B 12 and actual-worker 10 passing within a mixed command whose eight A cases failed only because a private copied fixture was missing, and a subsequent complete A 35 passing after that exact fixture was supplied. The mixed failed command retains its failed terminal result; no setup failure counts as a semantic mutant kill. Fresh registered census/build/full-population gates, exact independent review, Windows/native/owner/delivery and closure-record obligations remain pending. All 396 original atoms and their original 19 NAs are preserved. The separate records review adds one current conditional NA (20 current NAs); all 90 native cells remain NOT RUN.
+
+### Author evidence custody
+
+| Receipt name | SHA-256 |
+|---|---|
+| `combined-fault-red.receipt.json` | `faad6af9ded773b6b347b494895935f08ad3f46b7dcf808ad1bf7a84db717c6f` |
+| `advancing-red.receipt.json` | `e42576f5f32dd0663d43c94648e855e4034940b8c264beb2ab17b3e01a741758` |
+| `donor-provenance-red.receipt.json` | `31600bab370637fd543dd70d2347e4491f30a9a8da72067dc7d315b869ab2ecb` |
+| `final-D27.receipt.json` | `800e324c68f762137e378aeba73641f710ab268aaaf3945a27c2a66962309b1a` |
+
+Independent unchanged donor replay subsequently passed 1/1, actual exit 0, in 10.113 seconds. The exact D27 independently passed 27/27, zero skips, actual exit 0, in 88.303 seconds under an explicit 384 MiB old-space envelope (result SHA-256 `d4d8010e9d982423dba24cbbe521434161cde8ac7c60120d41ae71f5c712e5a8`). A preceding unbounded-envelope execution ended with SIGKILL before a terminal D population; its exit 1 and complete output remain retained, with cause unestablished. It is neither an assertion defect nor a passing run. These bounded independent executions do not supply native performance, pixels, hosted or Windows qualification.

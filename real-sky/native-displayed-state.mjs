@@ -1,10 +1,14 @@
 import {nativeIdentity,nativeJob,nativeResultCurrent,nativeWeatherOnlyMove,nativeDisplayWeatherSame,nativeEaseAtmosphere,nativeSkyEase,nativeSkyEaseAllowed} from './native-contract.mjs';
 import {nativeClearSolarMask,isNativeClearSolarMask,nativeSolarMaskAtGain} from './native-composition.mjs';
 import {NativeDisplayLightJoin} from './native-display-light.mjs';
+import {NativeDisplayGas} from './native-display-gas.mjs';
 
 export const NATIVE_DISPLAY_PAIR_MS=5000,NATIVE_DISPLAY_GAS_AGE_MS=30000;
 const displayHoldMs=5000,displayEaseMs=3000;
-function displayedStarUtc(frame,job){return frame?.nativeDisplay?.stellarUtcMs??frame?.raster?.starPreview?.utcMs??job?.observer?.utcMs;}
+function displayedStellarMetadata(stellar){return {stellar,stellarUtcMs:stellar?.utcMs,stellarQuality:stellar?.quality??null,
+ stellarSource:stellar?.kind??null,stellarAtmosphere:stellar?.atmosphere??null};}
+function displayedStellarLight(stellar){return {stellarLinear:stellar.linear,stellarUtcMs:stellar.utcMs,stellarQuality:stellar.quality,
+ sources:stellar.sources,physicalState:stellar.physicalState,atmosphere:stellar.atmosphere,drawn:stellar.drawn};}
 function displayedCompatible(a,b){return !!a&&!!b&&(a===b||nativeWeatherOnlyMove(a,b));}
 function displayedEndpoint(frame,job,originUtcMs=frame.nativeDisplay?.gasOriginUtcMs??job.observer.utcMs){
  const r=frame.raster,rgba=frame.atmosphereRGBA??r.gasRGBA;
@@ -16,8 +20,8 @@ function displayedOpticalKey(job){return JSON.stringify([job.observer.heightM,jo
 /**
  * One committed gas/exposure and decoded-pair record for both existing hosts.
  * Accepted jobs are producers, never the owner of the outgoing display.
- * Catalogue sampling and gas interpolation remain in the dedicated worker.
- * A bounded component join can reuse newer light already admitted by a producer.
+ * Catalogue sampling remains in the dedicated worker. The exact authored gas
+ * display operator is shared with a bounded UI join of already admitted light.
  *
  * offer prepares an intention; commit alone changes displayed values. Endpoints
  * whitelist flat arrays and preserve the oldest contributing UTC. The fixed
@@ -28,12 +32,13 @@ export class NativeDisplayedSky{
   this.window=windowObject;this.epoch=0;this.revision=0;this.identity=null;this.lastUtc=null;
   this.record=null;this.target=null;this.from=null;this.ease=null;this.ready=null;
   this.waitingTarget=null;this.latestProducer=null;this.lightJoin=new NativeDisplayLightJoin();
+  this.gasProgress=null;this.gasSerial=0;this.gasSequence=0;this.gasOperator=new NativeDisplayGas();
   this.diffuseRestoring=false;this.diffuseReturn=null;this.diffuseSerial=0;
   this.waitSince=null;this.weatherChangedAt=null;this.pairRecord=null;this.pairHeldAt=null;
   this.pairSerial=0;this.pairRecovery=null;this.contributions=new WeakSet();
   this.stellarFloor=-Infinity;this.pausedAt=null;this.resumeRemaining=null;this.forceResume=false;
   this.client=null;this.pack=null;this.inflight=null;this.lastRequestKey=null;this.opticalSample=null;this.preparationFailure=null;
-  this.metadata=new WeakMap();this.listeners=new Map();this.disposed=false;this.errors=[];this.hadPresentation=false;
+  this.metadata=new WeakMap();this.stellarSamples=new WeakSet();this.listeners=new Map();this.disposed=false;this.errors=[];this.hadPresentation=false;
  }
  listen(lane,callback){this.listeners.set(lane,callback);return ()=>{if(this.listeners.get(lane)===callback)this.listeners.delete(lane);};}
  reset(reason='scene changed'){
@@ -43,7 +48,8 @@ export class NativeDisplayedSky{
   this.pausedAt=null;this.resumeRemaining=null;this.forceResume=false;this.inflight=null;this.lastRequestKey=null;this.opticalSample=null;this.preparationFailure=null;
   this.waitingTarget=null;this.latestProducer=null;this.lightJoin.clear();
   this.diffuseRestoring=false;this.diffuseReturn=null;this.diffuseSerial++;
-  this.client?.invalidate(this.epoch);this.reason=reason;
+  this.gasProgress=null;this.gasSerial++;this.gasOperator.clear();
+  this.stellarSamples=new WeakSet();this.client?.invalidate(this.epoch);this.reason=reason;
  }
  observe(state,now){
   if(this.disposed)return false;
@@ -58,7 +64,9 @@ export class NativeDisplayedSky{
  }
  pause(state,now){
   if(!this.observe(state,now)||this.pausedAt!==null)return;
-  this.pausedAt=now;this.resumeRemaining=this.ease?.startedAt==null?null:Math.max(0,this.ease.endAt-now);
+  this.pausedAt=now;this.resumeRemaining=this.gasProgress&&!this.gasProgress.completed?
+   Math.max(1,this.gasProgress.duration-this.gasProgress.elapsed):this.ease?.startedAt==null?null:Math.max(0,this.ease.endAt-now);
+  this.gasProgress=null;this.gasSerial++;this.gasOperator.clear();
   this.pairRecovery=null;
   this.epoch++;this.revision++;this.ready=null;this.inflight=null;this.lastRequestKey=null;this.preparationFailure=null;
   this.waitingTarget=null;this.latestProducer=null;this.lightJoin.clear();
@@ -72,6 +80,7 @@ export class NativeDisplayedSky{
    this.record=null;this.from=null;this.ease=null;this.resumeRemaining=null;
   }else if(this.ease?.startedAt!=null){this.ease.startedAt+=hidden;this.ease.endAt+=hidden;}
   this.pausedAt=null;this.target=null;this.ready=null;this.forceResume=true;this.lastRequestKey=null;
+  this.gasProgress=null;this.gasSerial++;this.gasOperator.clear();
   this.waitingTarget=null;this.latestProducer=null;this.lightJoin.clear();
   this.diffuseRestoring=this.hadPresentation;
   if(this.diffuseReturn)this.diffuseReturn.lastAt=now;
@@ -193,45 +202,168 @@ export class NativeDisplayedSky{
   if(!Number.isFinite(origin))return Infinity;
   const rate=Math.abs(state.timeScale??1);return rate>0?now+Math.max(0,NATIVE_DISPLAY_GAS_AGE_MS-Math.abs(state.utcMs-origin))/rate:Infinity;
  }
- captureProducer(lane,frame,job,state){
-  const r=frame?.raster;
-  if(frame?.nativeDisplay?.prepared||!r?.stellarLinear||!Array.isArray(frame.sources)||!nativeResultCurrent(job,state))return;
-  const quality=r.starPreview?.quality??(lane==='refined'&&frame.catalogue?'registered-catalogue-direct-stars':null);
-  if(!quality)return;
-  const utcMs=displayedStarUtc(frame,job),previous=this.latestProducer;
-  if(previous&&previous.stellarUtcMs>utcMs&&nativeResultCurrent(previous.job,state))return;
-  this.latestProducer={job,stellarUtcMs:utcMs,stellarQuality:quality,stellarLinear:r.stellarLinear,sources:frame.sources,
-   physicalState:r.physicalState,atmosphere:r.atmosphere??job.options.atmosphere,drawn:r.drawn,
-   diffusePhysicalLinear:r.diffusePhysicalLinear??null,diffuseUtcMs:r.diffusePhysicalLinear?job.observer.utcMs:null};
+ issueStellar({identity=null,utcMs,quality=null,kind,linear,sources=null,physicalState=null,atmosphere=null,drawn=null}){
+  if(!Number.isFinite(utcMs))return null;
+  const stellar=Object.freeze({identity:typeof identity==='string'?identity:null,utcMs,quality,kind,linear,sources,physicalState,atmosphere,drawn});
+  this.stellarSamples.add(stellar);return stellar;
+ }
+ producerStellar(lane,frame,job,sample=null){
+  const old=this.metadata.get(frame);if(old?.stellar&&this.stellarSamples.has(old.stellar))return old.stellar;
+  if(frame.nativeDisplay?.prepared)return null;
+  const r=frame.raster,producerJob=old?.producerJob??frame.job??job;
+  // A bright tuple crosses the existing host boundary explicitly. Another
+  // bundle's private WeakMap is neither visible nor an authority substitute.
+  const valid=sample&&sample.linear===r.stellarLinear&&sample.utcMs===r.starPreview?.utcMs&&
+   sample.quality===r.starPreview?.quality&&sample.identity===producerJob.native?.identity;
+  const stellar=this.issueStellar(valid?{...sample,kind:'bright-preview'}:{identity:r.starPreview?null:producerJob.native?.identity,
+   utcMs:r.starPreview?.utcMs??producerJob.observer.utcMs,quality:r.starPreview?null:lane==='refined'&&frame.catalogue?'registered-catalogue-direct-stars':null,
+   kind:r.starPreview?'unbound-bright-preview':'atmospheric-producer',linear:r.stellarLinear,sources:frame.sources??null,
+   physicalState:r.physicalState??null,atmosphere:r.atmosphere??null,drawn:r.drawn??null});
+  this.metadata.set(frame,{...old,producerJob,...displayedStellarMetadata(stellar)});return stellar;
+ }
+ stellarCurrent(stellar,state){
+  return !!stellar&&this.stellarSamples.has(stellar)&&stellar.identity===this.identity&&stellar.utcMs>=this.stellarFloor&&
+   Math.abs(state.utcMs-stellar.utcMs)<NATIVE_DISPLAY_GAS_AGE_MS;
+ }
+ stellarAdmissible(shown,m,state){
+  const stellar=m.stellar,r=shown.raster;
+  if(!stellar||!this.stellarSamples.has(stellar)||!displayedCompatible(stellar.identity,this.identity)||
+     m.stellarUtcMs!==stellar.utcMs||m.stellarQuality!==stellar.quality||r.stellarLinear!==stellar.linear||
+     stellar.utcMs<this.stellarFloor||Math.abs(state.utcMs-stellar.utcMs)>NATIVE_DISPLAY_GAS_AGE_MS)return false;
+  if(m.gasIntent?.kind==='terminal'&&!this.stellarCurrent(stellar,state))return false;
+  // Raw bright frames keep their original byte/object path. The explicitly
+  // transferred actual tuple binds their source positions and optics; joined
+  // frames expose the same tuple directly through the selected raster.
+  if(!shown.nativeDisplay?.prepared&&m.brightSample)return m.brightSample.linear===stellar.linear&&
+   m.brightSample.sources===stellar.sources&&m.brightSample.physicalState===stellar.physicalState&&m.brightSample.atmosphere===stellar.atmosphere;
+  return (shown.sources??null)===stellar.sources&&(r.physicalState??null)===stellar.physicalState&&
+   (r.atmosphere??null)===stellar.atmosphere&&(r.drawn??null)===stellar.drawn;
+ }
+ captureProducer(lane,frame,job,state,sample=null){
+  const stellar=this.producerStellar(lane,frame,job,sample),r=frame?.raster,producerJob=this.metadata.get(frame)?.producerJob??job;
+  if(frame?.nativeDisplay?.prepared||!stellar?.linear||!stellar.quality||!nativeResultCurrent(producerJob,state))return stellar;
+  const previous=this.latestProducer;
+  if(previous&&previous.stellar.utcMs>stellar.utcMs&&nativeResultCurrent(previous.job,state))return stellar;
+  this.latestProducer={job:producerJob,stellar,diffusePhysicalLinear:r.diffusePhysicalLinear??null,
+   diffuseUtcMs:r.diffusePhysicalLinear?producerJob.observer.utcMs:null};
+  return stellar;
  }
  currentProducer(state){
   const p=this.latestProducer;
-  return p&&nativeResultCurrent(p.job,state)&&Math.abs(state.utcMs-p.stellarUtcMs)<NATIVE_DISPLAY_GAS_AGE_MS?p:null;
+  return p&&nativeResultCurrent(p.job,state)&&Math.abs(state.utcMs-p.job.observer.utcMs)<NATIVE_DISPLAY_GAS_AGE_MS?p:null;
+ }
+ currentStellarDonor(state,extra=null){
+  let donor=null;
+  for(const stellar of [extra,this.target?.stellar,this.currentProducer(state)?.stellar,this.record?.stellar,this.ready&&this.metadata.get(this.ready)?.stellar])
+   if(this.stellarCurrent(stellar,state)&&(!donor||stellar.utcMs>donor.utcMs))donor=stellar;
+  return donor;
+ }
+ gasReplacementCurrent(state){return !!this.target&&nativeResultCurrent(this.target.job,state)&&!!this.currentStellarDonor(state);}
+ gasPolicy(state){
+  const active=this.gasProgress;if(!active||this.waitingTarget||!this.target)return null;
+  if(active.completed)return {kind:active.committed.kind,reason:active.committed.reason};
+  const reason=active.modeExit||!nativeSkyEaseAllowed(state)?'mode-exit':
+   Math.abs(state.utcMs-active.from.utcMs)>=NATIVE_DISPLAY_GAS_AGE_MS?'age-fence':this.preparationFailure?'worker-'+this.preparationFailure:null;
+  return reason?{kind:this.gasReplacementCurrent(state)?'terminal':'hold',reason}:{kind:'ease',reason:null};
+ }
+ gasIntent(state,now){
+  const active=this.gasProgress,policy=this.gasPolicy(state);if(!policy)return null;
+  if(active.completed)return active.committed;
+  if(active.pending?.kind===policy.kind&&active.pending.reason===policy.reason)return active.pending;
+  if(policy.kind!=='ease')active.suspended=true;
+  const elapsed=policy.kind==='terminal'?active.duration:policy.kind==='hold'||active.suspended?active.elapsed:
+   Math.min(active.duration,active.elapsed+(active.lastAt===null?0:Math.max(0,now-Math.max(active.lastAt,this.ease.holdUntil))));
+  const weight=policy.kind==='terminal'?1:policy.kind==='hold'?active.committed?.weight??0:nativeSkyEase(elapsed/active.duration);
+  let sample;
+  if(policy.kind==='ease')sample=this.gasOperator.at({epoch:active.epoch,revision:active.revision,
+   width:active.width,height:active.height,from:active.from,to:active.to},weight);
+  else{
+   const source=policy.kind==='hold'?this.record:this.target,endpoint=source.endpoint,r=source.frame.raster;
+   // A terminal/held sample is already produced light. Keep exact bytes and
+   // original UTC; neither its enclosing frame nor its ancestors enter intent.
+   const gas=r.skyBackgroundLinear??this.gasOperator.at({epoch:active.epoch,revision:active.revision,
+    width:active.width,height:active.height,from:endpoint,to:endpoint},1).gasLinear;
+   sample=Object.freeze({gasLinear:gas,gasRGBA:source.frame.atmosphereRGBA??r.gasRGBA??null,exposure:r.effectiveExposure,
+    weight,originUtcMs:endpoint.utcMs,targetUtcMs:active.to.utcMs});
+  }
+  // Every active/terminal route issues the same endpoint-bound intention. A
+  // failed write cannot spend it; policy selects data, never an admission bypass.
+  return active.pending=Object.freeze({epoch:active.epoch,revision:active.revision,serial:active.serial,sequence:++this.gasSequence,
+   from:active.from,to:active.to,kind:policy.kind,reason:policy.reason,elapsed,weight,at:now,sample});
+ }
+ gasAdmissible(shown,m,state){
+  const active=this.gasProgress,intent=m.gasIntent;if(!active)return !intent;
+  const policy=this.gasPolicy(state);
+  if(!policy||!intent||intent.epoch!==this.epoch||intent.revision!==this.revision||intent.serial!==active.serial||
+     intent.from!==active.from||intent.to!==active.to||intent.kind!==policy.kind||intent.reason!==policy.reason||
+     intent.weight<(active.committed?.weight??0)||intent!==active.pending&&intent!==active.committed)return false;
+  if(!nativeSkyEaseAllowed(state)&&intent.weight!==1)return false;
+  const sample=intent.sample;
+  return shown.raster.skyBackgroundLinear===sample.gasLinear&&shown.raster.effectiveExposure===sample.exposure&&
+   (!sample.gasRGBA||(shown.atmosphereRGBA??shown.raster.gasRGBA)===sample.gasRGBA)&&
+   m.endpoint.gasLinear===sample.gasLinear&&m.endpoint.exposure===sample.exposure&&
+   m.weight===intent.weight&&m.originUtcMs===sample.originUtcMs&&m.endpoint.utcMs===sample.originUtcMs&&
+   Math.abs(state.utcMs-m.originUtcMs)<NATIVE_DISPLAY_GAS_AGE_MS;
+ }
+ commitGas(m,state,now){
+  const active=this.gasProgress,intent=m.gasIntent;
+  if(!active||!intent||intent!==active.pending)return;
+  if(intent.kind==='ease'&&this.ease.startedAt===null&&intent.weight!==1){
+   const start=Math.max(now,this.ease.holdUntil),deadline=this.gasDeadline(state,now);
+   active.duration=Math.min(active.duration,Math.max(1,deadline-start));
+  }
+  active.elapsed=intent.elapsed;active.lastAt=now;active.committed=intent;active.pending=null;
+  if(intent.kind==='terminal'||intent.kind==='ease'&&intent.weight===1){active.completed=true;this.ease=null;this.from=null;}
+  else if(this.ease&&(intent.kind==='ease'||this.ease.startedAt!==null)){
+   const end=Math.min(Math.max(now,this.ease.holdUntil)+active.duration-active.elapsed,this.gasDeadline(state,now));
+   this.ease.startedAt=end-active.duration;this.ease.endAt=end;
+  }
+  if(intent.kind==='ease')active.suspended=false;
+ }
+ presentGas(frame,state,now){
+  const m=frame&&this.metadata.get(frame);
+  return m&&this.gasProgress&&!m.waitingForAtmosphere?this.joinProducer(frame,m.job,m,state,now):frame;
  }
  joinProducer(frame,job,metadata,state,now){
-  const p=this.currentProducer(state),r=frame.raster;
-  // A late worker's gas is usable independently of its stale stars. A newer
-  // producer supplies only light that it actually rendered, never a timestamp.
-  const useStars=p&&p.stellarUtcMs>metadata.stellarUtcMs&&p.stellarUtcMs>=this.stellarFloor;
-  const stellarUtcMs=useStars?p.stellarUtcMs:metadata.stellarUtcMs;
-  if(stellarUtcMs<this.stellarFloor)return null;
-  const replaceDiffuse=p&&!metadata.waitingForAtmosphere&&
-   (p.diffusePhysicalLinear!==r.diffusePhysicalLinear||p.diffuseUtcMs!==metadata.diffuseUtcMs);
-  if(!useStars&&!replaceDiffuse)return frame;
-  const star=useStars?p:{stellarLinear:r.stellarLinear,stellarUtcMs:metadata.stellarUtcMs,stellarQuality:metadata.stellarQuality,
-   sources:frame.sources,physicalState:r.physicalState,atmosphere:r.atmosphere??frame.visualAtmosphere,drawn:r.drawn};
-  const diffuse=metadata.waitingForAtmosphere?null:p?p.diffusePhysicalLinear:r.diffusePhysicalLinear??null;
+  const p=this.currentProducer(state),r=frame.raster,base=metadata.stellar;
+  const gasIntent=metadata.waitingForAtmosphere?null:this.gasIntent(state,now),sample=gasIntent?.sample;
+  // One actual descriptor survives every wrapper. A logical target job never
+  // grants old-weather stars current-donor authority, even at the same UTC.
+  let stellar=gasIntent?.kind==='terminal'?this.currentStellarDonor(state,base):gasIntent?.kind==='hold'?this.record?.stellar:base;
+  if(!gasIntent||gasIntent.kind==='ease'){
+   const donor=p?.stellar;
+   if(this.stellarCurrent(donor,state)&&(!stellar||!stellar.identity||donor.utcMs>stellar.utcMs||donor.utcMs===stellar.utcMs&&donor.identity!==stellar.identity))stellar=donor;
+  }
+  if(!stellar||stellar.utcMs<this.stellarFloor)return null;
+  const useStars=stellar!==base;
+  const diffuse=metadata.waitingForAtmosphere?null:p?p.diffusePhysicalLinear:gasIntent?.kind==='hold'?null:r.diffusePhysicalLinear??null;
   const diffuseUtcMs=diffuse?(p?.diffuseUtcMs??metadata.diffuseUtcMs):null;
-  const joined=this.lightJoin.join({width:r.width,height:r.height,gasLinear:r.skyBackgroundLinear??null,
-   gasRGBA:frame.atmosphereRGBA??r.gasRGBA??null,effectiveExposure:r.effectiveExposure,...star,
+  const frameDiffuseUtc=metadata.diffuseUtcMs??(!frame.nativeDisplay?.prepared&&r.diffusePhysicalLinear?job.observer.utcMs:null);
+  const replaceDiffuse=diffuse!==(r.diffusePhysicalLinear??null)||diffuseUtcMs!==frameDiffuseUtc;
+  const gasChanged=sample&&(r.skyBackgroundLinear!==sample.gasLinear||r.effectiveExposure!==sample.exposure||
+   sample.gasRGBA&&(frame.atmosphereRGBA??r.gasRGBA)!==sample.gasRGBA);
+  const gasAtmosphere=gasIntent?(gasIntent.kind==='hold'?this.record.atmosphere:
+   gasIntent.kind==='terminal'?this.target.job.options.atmosphere:nativeEaseAtmosphere(this.gasProgress.fromAtmosphere,this.target.job.options.atmosphere,gasIntent.weight)):metadata.atmosphere;
+  const weatherJob=gasIntent?(gasIntent.kind==='hold'?this.record.weatherJob:
+   gasIntent.weight===1?this.target.job:gasIntent.weight===0?this.gasProgress.fromWeatherJob:null):metadata.weatherJob;
+  const next={...metadata,...displayedStellarMetadata(stellar),diffuseUtcMs,atmosphere:gasAtmosphere,weatherJob,
+   ...(gasIntent?{gasIntent,waiting:gasIntent.kind==='hold',weight:gasIntent.weight,originUtcMs:sample.originUtcMs,gasTargetUtcMs:sample.targetUtcMs,
+    endpoint:{utcMs:sample.originUtcMs,exposure:sample.exposure,gasLinear:sample.gasLinear,diffuseLinear:diffuse,atmosphere:gasAtmosphere}}:
+    {endpoint:{...metadata.endpoint,diffuseLinear:diffuse}})};
+  if(!useStars&&!replaceDiffuse&&!gasChanged){
+   if(!gasIntent||metadata.gasIntent===gasIntent)return frame;
+   // A complete producer already has these exact pixels. Binding the common
+   // intention in the existing metadata owner preserves its object and bytes.
+   if(!frame.nativeDisplay?.prepared){this.metadata.set(frame,{...next,epoch:this.epoch,revision:this.revision,job});return frame;}
+   return this.tag(frame,job,next);
+  }
+  const joined=this.lightJoin.join({width:r.width,height:r.height,gasLinear:sample?.gasLinear??r.skyBackgroundLinear??null,
+   gasRGBA:sample?sample.gasRGBA??null:frame.atmosphereRGBA??r.gasRGBA??null,effectiveExposure:sample?.exposure??r.effectiveExposure,...displayedStellarLight(stellar),
    diffusePhysicalLinear:diffuse,diffuseUtcMs,diffusePresentationGain:diffuse?this.diffuseIntent(state,now)?.gain??1:1});
   const raster={};for(const key of Object.keys(r))if(!Object.hasOwn(joined.raster,key))raster[key]=r[key];Object.assign(raster,joined.raster);
-  if(r.starPreview)raster.starPreview={utcMs:joined.stellarUtcMs,quality:joined.stellarQuality};
-  const prepared={...frame,raster,sources:joined.sources,rgba:raster.encodedRGBA,atmosphereRGBA:raster.gasRGBA,
-   visualAtmosphere:star.atmosphere};
-  return this.tag(prepared,job,{...metadata,stellarUtcMs:joined.stellarUtcMs,stellarQuality:joined.stellarQuality,
-   stellarSource:useStars?'atmospheric-producer':metadata.stellarSource,stellarAtmosphere:star.atmosphere,
-   diffuseUtcMs:joined.diffuseUtcMs,endpoint:{...metadata.endpoint,diffuseLinear:diffuse}});
+  if(r.starPreview)raster.starPreview={utcMs:stellar.utcMs,quality:stellar.quality};
+  return this.tag({...frame,raster,sources:stellar.sources,rgba:raster.encodedRGBA,atmosphereRGBA:raster.gasRGBA,
+   visualAtmosphere:stellar.atmosphere,visualWeatherJob:weatherJob},job,next);
  }
  diffuseIntent(state,now){
   const active=this.diffuseReturn;if(!active)return null;
@@ -254,11 +386,10 @@ export class NativeDisplayedSky{
   if((r.diffusePresentationGain??1)!==gain){
    const joined=this.lightJoin.join({width:r.width,height:r.height,gasLinear:r.skyBackgroundLinear??null,
     gasRGBA:frame.atmosphereRGBA??r.gasRGBA??null,effectiveExposure:r.effectiveExposure,
-    stellarLinear:r.stellarLinear,stellarUtcMs:m.stellarUtcMs,stellarQuality:m.stellarQuality,
-    sources:frame.sources,physicalState:r.physicalState,atmosphere:r.atmosphere??frame.visualAtmosphere,drawn:r.drawn,
+    ...displayedStellarLight(m.stellar),
     diffusePhysicalLinear:r.diffusePhysicalLinear,diffuseUtcMs:m.diffuseUtcMs??r.diffuseUtcMs??m.job.observer.utcMs,diffusePresentationGain:gain});
    const raster={};for(const key of Object.keys(r))if(!Object.hasOwn(joined.raster,key))raster[key]=r[key];Object.assign(raster,joined.raster);
-   presented={...frame,raster,rgba:raster.encodedRGBA,atmosphereRGBA:raster.gasRGBA};
+   presented={...frame,raster,sources:m.stellar.sources,rgba:raster.encodedRGBA,atmosphereRGBA:raster.gasRGBA};
   }
   return this.tag(presented,m.job,{...m,diffuseUtcMs:m.diffuseUtcMs??r.diffuseUtcMs??m.job.observer.utcMs,diffuseIntent:intent});
  }
@@ -288,13 +419,17 @@ export class NativeDisplayedSky{
    const job=nativeJob(state,true),endpoint={...this.record.endpoint,diffuseLinear:null};
    this.revision++;this.ready=null;this.lastRequestKey=null;this.opticalSample=null;this.preparationFailure=null;
    this.waitingTarget={lane,frame:this.record.frame,job,endpoint,waiting:true};
+   this.gasProgress=null;this.gasSerial++;this.gasOperator.clear();this.ease=null;this.from=null;
   }
   this.request(state,now,0);
  }
- setTarget(lane,frame,job,state,now){
+ setTarget(lane,frame,job,state,now,stellar=this.metadata.get(frame)?.stellar){
   const previous=this.target,endpoint=displayedEndpoint(frame,job),key=displayedOpticalKey(job),record=this.record;
-  if(previous?.frame===frame&&previous.lane===lane)return;
-  if(frame.nativeDisplay?.prepared&&previous?.job===job)return;
+  // Advancing mode is intentionally outside the producer identity. It still
+  // retires a fractional display intention, even for the same producer object.
+  const modeExit=!!this.ease&&!nativeSkyEaseAllowed(state);
+  if(previous?.frame===frame&&previous.lane===lane&&!modeExit)return;
+  if(frame.nativeDisplay?.prepared&&previous?.job===job&&!modeExit)return;
   const same=record&&nativeDisplayWeatherSame(record.weatherJob,job);
   const sameGoal=previous&&previous.key===key;
   // Keep a compatible pending gas goal long enough for a delayed reply to
@@ -306,31 +441,40 @@ export class NativeDisplayedSky{
   const wasEasing=!!this.ease,resuming=this.forceResume;
   const holdingSame=same&&(!this.ease||this.ease.startedAt===null||now<=this.ease.startedAt);
   const wantsEase=record&&nativeSkyEaseAllowed(state)&&(!same||wasEasing&&!holdingSame||this.forceResume);
-  const remaining=this.resumeRemaining??(wasEasing&&sameGoal&&this.ease?.startedAt!=null?Math.max(1,this.ease.endAt-now):displayEaseMs);
+  const remaining=this.resumeRemaining??(wasEasing&&sameGoal&&this.ease?.startedAt!=null?
+   this.gasProgress&&(this.gasProgress.pending||this.gasProgress.suspended)?Math.max(1,this.gasProgress.duration-this.gasProgress.elapsed):Math.max(1,this.ease.endAt-now):displayEaseMs);
   this.revision++;this.ready=null;this.lastRequestKey=null;this.opticalSample=null;this.preparationFailure=null;
-  this.waitingTarget=null;this.target={lane,frame,job,endpoint,key};this.from=wantsEase?record.endpoint:null;
+  this.waitingTarget=null;this.target={lane,frame,job,endpoint,key,stellar};this.from=wantsEase?record.endpoint:null;
   this.ease=wantsEase?{startedAt:null,endAt:null,duration:Math.min(displayEaseMs,remaining),
    holdUntil:job.native.weatherAccepted===false?(this.weatherChangedAt??now)+displayHoldMs:-Infinity,
    fromAtmosphere:record.atmosphere,fromWeatherJob:record.weatherJob}:null;
   this.forceResume=false;this.resumeRemaining=null;
   if(holdingSame&&!resuming)this.ease=null;
+  this.gasOperator.clear();this.gasProgress=this.ease||modeExit?{epoch:this.epoch,revision:this.revision,serial:++this.gasSerial,
+   width:frame.raster.width,height:frame.raster.height,from:this.from??record.endpoint,to:endpoint,fromAtmosphere:record.atmosphere,fromWeatherJob:record.weatherJob,
+   duration:this.ease?.duration??displayEaseMs,elapsed:0,lastAt:null,pending:null,committed:null,completed:false,suspended:false,modeExit}:null;
   // A newly completed producer ends preparation wait, not the origin's age.
   this.waitSince=null;
  }
  weight(state,now){
-  if(!this.ease)return 1;
-  const deadline=this.gasDeadline(state,now);
-  if(deadline<=now)return 1;
-  if(this.ease.startedAt===null)return 0;
-  const end=Math.min(this.ease.endAt,deadline),start=this.ease.startedAt;
-  return nativeSkyEase((now-start)/Math.max(1,end-start));
+  if(!this.ease||this.gasDeadline(state,now)<=now)return 1;
+  return this.gasIntent(state,now)?.weight??0;
  }
  tag(frame,job,metadata){
+  metadata={...metadata,brightSample:metadata.brightSample??this.metadata.get(frame)?.brightSample??null,
+   ...displayedStellarMetadata(metadata.stellar??this.metadata.get(frame)?.stellar)};
+  if(!frame.nativeDisplay?.prepared&&metadata.brightSample?.linear===frame.raster.stellarLinear){
+   const stellar=metadata.stellar;
+   frame={...frame,sources:stellar.sources,raster:{...frame.raster,physicalState:stellar.physicalState,atmosphere:stellar.atmosphere,drawn:stellar.drawn}};
+  }
   const shown={...frame,job,utcMs:job.observer.utcMs,native:job.native,
    nativeDisplay:{prepared:true,epoch:this.epoch,revision:this.revision,stellarUtcMs:metadata.stellarUtcMs,
     gasOriginUtcMs:metadata.originUtcMs,gasTargetUtcMs:metadata.gasTargetUtcMs??this.target?.endpoint.utcMs??job.observer.utcMs,weight:metadata.weight,
-    stellarQuality:metadata.stellarQuality??null,stellarSource:metadata.stellarSource??null,stellarAtmosphere:metadata.stellarAtmosphere??null,
-    diffuseUtcMs:metadata.diffuseUtcMs??null,diffusePresentationGain:frame.raster?.diffusePresentationGain??1,authority:'none (display only)'}};
+    stellarIdentity:metadata.stellar?.identity??null,stellarQuality:metadata.stellarQuality??null,stellarSource:metadata.stellarSource??null,stellarAtmosphere:metadata.stellarAtmosphere??null,
+    diffuseUtcMs:metadata.diffuseUtcMs??null,diffusePresentationGain:frame.raster?.diffusePresentationGain??1,
+    gasIntent:metadata.gasIntent?{epoch:metadata.gasIntent.epoch,revision:metadata.gasIntent.revision,serial:metadata.gasIntent.serial,
+     sequence:metadata.gasIntent.sequence,fromUtcMs:metadata.gasIntent.from.utcMs,toUtcMs:metadata.gasIntent.to.utcMs,
+     elapsedMs:metadata.gasIntent.elapsed,weight:metadata.gasIntent.weight,preparedAtMs:metadata.gasIntent.at,kind:metadata.gasIntent.kind,reason:metadata.gasIntent.reason}:null,authority:'none (display only)'}};
   this.metadata.set(shown,{...metadata,epoch:this.epoch,revision:this.revision,job});
   return shown;
  }
@@ -377,8 +521,9 @@ export class NativeDisplayedSky{
    const prepared={...target.frame,raster,sources:result.sources,rgba:raster.encodedRGBA,atmosphereRGBA:raster.gasRGBA,
     visualAtmosphere:result.stellarAtmosphere,visualWeatherJob:weight===1?target.job:weight===0?this.ease?.fromWeatherJob:null};
    const originUtcMs=target.waiting||weight===1?target.endpoint.utcMs:Math.min(from.utcMs,target.endpoint.utcMs);
-   this.ready=this.tag(prepared,target.job,{stellarUtcMs:result.stellarUtcMs,stellarQuality:result.stellarQuality,stellarSource:'display-worker',
-    stellarAtmosphere:result.stellarAtmosphere,diffuseUtcMs:result.diffuseUtcMs??null,gasTargetUtcMs:target.endpoint.utcMs,
+   const stellar=this.issueStellar({identity:result.stellarIdentity,utcMs:result.stellarUtcMs,quality:result.stellarQuality,kind:'display-worker',
+    linear:raster.stellarLinear,sources:result.sources,physicalState:raster.physicalState,atmosphere:result.stellarAtmosphere,drawn:raster.drawn});
+   this.ready=this.tag(prepared,target.job,{...displayedStellarMetadata(stellar),diffuseUtcMs:result.diffuseUtcMs??null,gasTargetUtcMs:target.endpoint.utcMs,
     originUtcMs,weight,atmosphere:target.waiting?target.endpoint.atmosphere:result.stellarAtmosphere,
     weatherJob:target.waiting?this.record?.weatherJob:prepared.visualWeatherJob,endpoint:{...displayedEndpoint(prepared,target.job,originUtcMs),
      atmosphere:target.waiting?target.endpoint.atmosphere:result.stellarAtmosphere},
@@ -386,10 +531,10 @@ export class NativeDisplayedSky{
    if(this.inflight===request)this.inflight=null;this.listeners.get(target.lane)?.();
   }).catch(error=>{this.errors.push(String(error?.message??error));this.errors=this.errors.slice(-4);this.failPreparation(request,'error');});
  }
- offer(lane,frame,job,state,now,{resume=false}={}){
-  return this.presentDiffuse(this.offerSky(lane,frame,job,state,now,{resume}),state,now);
+ offer(lane,frame,job,state,now,{resume=false,stellarSample=null}={}){
+  return this.presentDiffuse(this.presentGas(this.offerSky(lane,frame,job,state,now,{resume,stellarSample}),state,now),state,now);
  }
- offerSky(lane,frame,job,state,now,{resume=false}={}){
+ offerSky(lane,frame,job,state,now,{resume=false,stellarSample=null}={}){
   const requestedLane=lane;
   if(!this.observe(state,now)||state.paused||!frame?.raster||!job)return null;
   if(resume&&this.pausedAt!==null)this.resume(state,now);
@@ -401,7 +546,7 @@ export class NativeDisplayedSky{
    if(m?.revision===this.revision&&m.waitingForAtmosphere&&m.stellarUtcMs>=this.stellarFloor&&
       Math.abs(state.utcMs-m.originUtcMs)<NATIVE_DISPLAY_GAS_AGE_MS)return prepared;
    const old=this.metadata.get(record.frame);
-   return this.tag(record.frame,job,{stellarUtcMs:record.stellarUtcMs,stellarQuality:old?.stellarQuality,
+   return this.tag(record.frame,job,{...displayedStellarMetadata(record.stellar),
     diffuseUtcMs:old?.diffuseUtcMs,originUtcMs:record.endpoint.utcMs,weight:0,atmosphere:record.atmosphere,weatherJob:record.weatherJob,
     endpoint:record.endpoint,waiting:true,waitingForAtmosphere:true});
   }
@@ -416,24 +561,18 @@ export class NativeDisplayedSky{
    lane=preferred.lane;frame=preferred.frame;job=preferred.job;
   }
   if(frame.nativeDisplay?.prepared&&this.target?.job===job)frame=this.target.frame;
-  this.captureProducer(lane,frame,job,state);
-  this.setTarget(lane,frame,job,state,now);
-  const stellarUtcMs=displayedStarUtc(frame,job);
-  if(!this.record||(!this.ease||this.preparationFailure)&&stellarUtcMs>=this.stellarFloor){
-   const metadata={epoch:this.epoch,revision:this.revision,job,stellarUtcMs,originUtcMs:job.observer.utcMs,weight:1,
-    atmosphere:job.options.atmosphere,weatherJob:job,endpoint:displayedEndpoint(frame,job)};
+  const stellar=this.captureProducer(lane,frame,job,state,stellarSample);if(!stellar)return null;
+  this.setTarget(lane,frame,job,state,now,stellar);
+  const stellarUtcMs=stellar.utcMs,intention=this.gasIntent(state,now);
+  if(!this.record||(!this.ease||this.preparationFailure||intention?.kind==='terminal')&&stellarUtcMs>=this.stellarFloor){
+   const metadata={producerJob:this.metadata.get(frame)?.producerJob??job,epoch:this.epoch,revision:this.revision,job,...displayedStellarMetadata(stellar),
+    brightSample:stellarSample?.linear===stellar.linear?stellarSample:null,originUtcMs:job.observer.utcMs,weight:1,
+    diffuseUtcMs:frame.raster.diffusePhysicalLinear?job.observer.utcMs:null,atmosphere:job.options.atmosphere,weatherJob:job,endpoint:displayedEndpoint(frame,job)};
    if(requestedLane!==lane)return this.tag(frame,job,metadata);
    this.metadata.set(frame,metadata);
    return frame; // untouched ordinary arithmetic, cadence and bytes
   }
   const weight=this.weight(state,now);
-  if(weight===1&&this.from&&Math.abs(state.utcMs-this.from.utcMs)>=NATIVE_DISPLAY_GAS_AGE_MS){
-   this.ease=null;this.from=null;this.ready=null;
-   if(stellarUtcMs>=this.stellarFloor){
-    this.metadata.set(frame,{epoch:this.epoch,revision:this.revision,job,stellarUtcMs,originUtcMs:job.observer.utcMs,weight:1,atmosphere:job.options.atmosphere,weatherJob:job,endpoint:displayedEndpoint(frame,job)});
-    return frame;
-   }
-  }
   this.request(state,now,weight);
   if(this.ready){
    const m=this.metadata.get(this.ready);
@@ -443,9 +582,8 @@ export class NativeDisplayedSky{
    }
   }
   const record=this.record;
-  if(record&&Math.abs(state.utcMs-record.endpoint.utcMs)<NATIVE_DISPLAY_GAS_AGE_MS&&state.utcMs-record.stellarUtcMs<=NATIVE_DISPLAY_GAS_AGE_MS){
-   const old=this.metadata.get(record.frame),metadata={stellarUtcMs:record.stellarUtcMs,stellarQuality:old?.stellarQuality,
-    stellarSource:old?.stellarSource,diffuseUtcMs:old?.diffuseUtcMs,originUtcMs:record.endpoint.utcMs,weight:0,
+  if(record&&(Math.abs(state.utcMs-record.endpoint.utcMs)<NATIVE_DISPLAY_GAS_AGE_MS||intention?.kind==='terminal')&&state.utcMs-record.stellarUtcMs<=NATIVE_DISPLAY_GAS_AGE_MS){
+   const old=this.metadata.get(record.frame),metadata={...displayedStellarMetadata(record.stellar),diffuseUtcMs:old?.diffuseUtcMs,originUtcMs:record.endpoint.utcMs,weight:0,
     atmosphere:record.atmosphere,weatherJob:record.weatherJob,endpoint:record.endpoint,waiting:true};
    const held=this.tag(record.frame,job,metadata);
    return this.joinProducer(held,job,metadata,state,now);
@@ -455,30 +593,42 @@ export class NativeDisplayedSky{
  // The restoring task can cheaply reproject the existing bright preview at
  // the current instant. Only its stellar/celestial plane changes; the gas
  // endpoint, its original age and the unfinished ease stay with this owner.
- reproject(shown,joined,job,state,now){
-  const m=this.metadata.get(shown);
-  if(!m||m.epoch!==this.epoch||m.revision!==this.revision||!nativeResultCurrent(job,state)||
-     job.observer.utcMs<this.stellarFloor||!joined?.raster)return null;
-  const stellar=joined.raster.starPreview,atmosphere=shown.visualAtmosphere??m.stellarAtmosphere??joined.raster.atmosphere;
-  return this.tag({...joined,visualAtmosphere:atmosphere},job,{...m,job,stellarUtcMs:stellar?.utcMs??job.observer.utcMs,
-   stellarQuality:stellar?.quality??null,stellarSource:stellar?'restoring-bright-preview':null,stellarAtmosphere:atmosphere,
+ reproject(shown,joined,job,state,now,sample=null){
+  const m=this.metadata.get(shown),r=joined?.raster;
+  if(!m||m.epoch!==this.epoch||m.revision!==this.revision||!nativeResultCurrent(job,state)||!r||
+     !sample||sample.identity!==job.native.identity||sample.utcMs!==job.observer.utcMs||sample.utcMs<this.stellarFloor||
+     sample.linear!==r.stellarLinear||sample.utcMs!==r.starPreview?.utcMs||sample.quality!==r.starPreview?.quality)return null;
+  // This tuple was actually computed by the calling preview owner. No lookup
+  // in another IIFE's private map, inferred positions or full-catalogue sample.
+  const stellar=this.issueStellar({...sample,kind:'restoring-bright-preview'}),atmosphere=stellar.atmosphere;
+  if(m.gasIntent){
+   const gas=m.gasIntent.sample;
+   const light=this.lightJoin.join({width:r.width,height:r.height,gasLinear:gas.gasLinear,gasRGBA:gas.gasRGBA??null,effectiveExposure:gas.exposure,
+    ...displayedStellarLight(stellar),diffusePhysicalLinear:r.diffusePhysicalLinear??null,
+    diffuseUtcMs:r.diffusePhysicalLinear?job.observer.utcMs:null,diffusePresentationGain:r.diffusePresentationGain??1});
+   const raster={};for(const key of Object.keys(r))if(!Object.hasOwn(light.raster,key))raster[key]=r[key];Object.assign(raster,light.raster);
+   if(r.diffusePhysicalLinear===undefined)raster.diffusePhysicalLinear=undefined;
+   joined={...joined,raster,sources:stellar.sources,rgba:raster.encodedRGBA,atmosphereRGBA:raster.gasRGBA};
+  }else joined={...joined,sources:stellar.sources,raster:{...r,physicalState:stellar.physicalState,atmosphere:stellar.atmosphere,drawn:stellar.drawn}};
+  return this.tag({...joined,visualAtmosphere:atmosphere},job,{...m,job,...displayedStellarMetadata(stellar),
    diffuseUtcMs:joined.raster.diffusePhysicalLinear?job.observer.utcMs:null,restoringOmission:this.diffuseRestoring&&!joined.raster.diffusePhysicalLinear,endpoint:{...m.endpoint,
-   ...(joined.atmosphereRGBA?{gasRGBA:joined.atmosphereRGBA,gasLinear:undefined}:{})}});
+   ...(m.gasIntent?{gasLinear:m.gasIntent.sample.gasLinear,gasRGBA:undefined,exposure:m.gasIntent.sample.exposure}:
+    joined.atmosphereRGBA?{gasRGBA:joined.atmosphereRGBA,gasLinear:undefined}:{})}});
  }
  admissible(shown,job,state,now){
   if(!shown||!job||state.paused||!this.observe(state,now))return false;
   const m=this.metadata.get(shown);
   if(!m||m.epoch!==this.epoch||m.revision!==this.revision)return false;
   if(!nativeResultCurrent(job,state)&&!this.retain(job,state,now))return false;
-  return this.diffuseAdmissible(shown,m,state)&&m.stellarUtcMs>=this.stellarFloor&&Math.abs(state.utcMs-m.stellarUtcMs)<=NATIVE_DISPLAY_GAS_AGE_MS&&Math.abs(state.utcMs-m.originUtcMs)<=NATIVE_DISPLAY_GAS_AGE_MS;
+  return this.stellarAdmissible(shown,m,state)&&this.gasAdmissible(shown,m,state)&&this.diffuseAdmissible(shown,m,state)&&Math.abs(state.utcMs-m.originUtcMs)<=NATIVE_DISPLAY_GAS_AGE_MS;
  }
  commit(lane,shown,job,pair,state,now,{held=false}={}){
   if(!this.admissible(shown,job,state,now)||!this.pairAdmissible(pair,state,now,{held}))return false;
   const m=this.metadata.get(shown);
-  this.commitDiffuse(shown,m,state,now);
+  this.commitGas(m,state,now);this.commitDiffuse(shown,m,state,now);
   this.hadPresentation=true;
   this.stellarFloor=m.stellarUtcMs;
-  this.record={lane,frame:shown,job,endpoint:m.endpoint,stellarUtcMs:m.stellarUtcMs,atmosphere:m.atmosphere,weatherJob:m.weatherJob,at:now};
+  this.record={lane,frame:shown,job,endpoint:m.endpoint,stellar:m.stellar,stellarUtcMs:m.stellar.utcMs,atmosphere:m.atmosphere,weatherJob:m.weatherJob,at:now};
   if(pair?.resource){
    const contribution=pair.contribution??{gain:1,mode:'steady'};
    this.pairRecord={cloudRGBA:pair.cloudRGBA,resource:pair.resource,cloudAuthority:pair.cloudAuthority??(held?this.pairRecord?.cloudAuthority:null),
@@ -497,13 +647,6 @@ export class NativeDisplayedSky{
    if(!held)this.pairHeldAt=null;
    else if(this.pairHeldAt===null)this.pairHeldAt=now;
   }
-  if(this.ease&&!m.waiting){
-   if(m.weight>=1){this.ease=null;this.from=null;}
-   else if(this.ease.startedAt===null){
-    const deadline=this.gasDeadline(state,now),end=Math.min(Math.max(now,this.ease.holdUntil)+this.ease.duration,deadline);
-    this.ease.startedAt=Math.min(Math.max(now,this.ease.holdUntil),Math.max(now,end-this.ease.duration));this.ease.endAt=end;
-   }
-  }
   return true;
  }
  get state(){
@@ -516,9 +659,12 @@ export class NativeDisplayedSky{
    pairBaseAlpha:this.pairRecord?.cloudStats??null,pairEffectiveAlpha:this.pairRecord?.cloudStats?{
     maxCloudAlpha:this.pairRecord.cloudStats.maxCloudAlpha*this.pairRecord.gain,meanCloudAlpha:this.pairRecord.cloudStats.meanCloudAlpha*this.pairRecord.gain}:null,
    retainedEndpoints:(this.record?1:0)+(this.from?1:0)+(this.target?1:0),prepared:!!this.ready,
-   stellarQuality:this.record?.frame.nativeDisplay?.stellarQuality??null,diffuseUtcMs:this.record?.frame.nativeDisplay?.diffuseUtcMs??null,
+   stellarIdentity:this.record?.stellar?.identity??null,stellarQuality:this.record?.stellar?.quality??null,diffuseUtcMs:this.record?.frame.nativeDisplay?.diffuseUtcMs??null,
    diffusePresentationGain:this.record?.frame.raster?.diffusePresentationGain??1,diffuseReturning:!!this.diffuseReturn,
-   lightJoin:this.lightJoin.state,worker:this.client?.state??null,preparationFailure:this.preparationFailure,authority:'none (display only)',errors:[...this.errors]};
+   gasProgress:this.gasProgress?{serial:this.gasProgress.serial,committedWeight:this.gasProgress.committed?.weight??null,
+    committedElapsedMs:this.gasProgress.elapsed,committedAtMs:this.gasProgress.lastAt,pendingWeight:this.gasProgress.pending?.weight??null,completed:this.gasProgress.completed,
+    kind:this.gasProgress.committed?.kind??null,pendingKind:this.gasProgress.pending?.kind??null,reason:this.gasProgress.committed?.reason??this.gasProgress.pending?.reason??null}:null,
+   gasOperator:this.gasOperator.state,lightJoin:this.lightJoin.state,worker:this.client?.state??null,preparationFailure:this.preparationFailure,authority:'none (display only)',errors:[...this.errors]};
  }
  dispose(){if(this.disposed)return;this.reset('disposed');this.disposed=true;this.client?.dispose();this.client=null;this.pack=null;this.listeners.clear();}
 }

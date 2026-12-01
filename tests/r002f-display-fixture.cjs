@@ -170,7 +170,7 @@ async function hostRig({
     stellarSamples.push({at:now,utcMs:job.observer.utcMs,atmosphere:{...optical},value});
     linear[p]=linear[p+1]=linear[p+2]=value;
     stellarTimes.set(linear,job.observer.utcMs);
-    return {linear,width:WIDTH,height:HEIGHT,drawn:1,sources:[],diagnostics:{utcMs:job.observer.utcMs}};
+    return {linear,width:WIDTH,height:HEIGHT,drawn:1,sources:[],sample:{identity:job.native.identity,utcMs:job.observer.utcMs,physicalState:_physical??null,atmosphere:optical},diagnostics:{utcMs:job.observer.utcMs,quality:'controlled fixture stars'}};
   }
   function render(job, value, scale=1) {
     const gas = gasOf(value)*scale, length=WIDTH*HEIGHT*3, sky=new Float64Array(length);
@@ -201,7 +201,7 @@ async function hostRig({
           const engine=Object.create(NativeDisplayEngine.prototype);
           Object.assign(engine,{endpoints:null,stars:null,samples:0,disposed:false,catalogue:{stars:[]},identity:{sha256:'controlled-catalogue',totalRecords:0},quality:'controlled-catalogue'});
           engine.sample=function(job,atmosphere){
-            const sampled=stars(job,null,null,atmosphere),sample={id:++this.samples,key:String(job.observer.utcMs),utcMs:job.observer.utcMs,atmosphere,
+            const sampled=stars(job,null,null,atmosphere),sample={id:++this.samples,identity:job.native.identity,key:String(job.observer.utcMs),utcMs:job.observer.utcMs,atmosphere,
               physicalState:{sun:{altDeg:30},moon:{altDeg:-10}},linear:sampled.linear,sources:[],drawn:1,sampleMs:0};
             this.stars=sample;return {sample,sampled:true};
           };
