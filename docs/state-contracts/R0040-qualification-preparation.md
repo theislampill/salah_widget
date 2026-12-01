@@ -65,3 +65,37 @@ The local parity/V1/pins receipts passed at 80ade995. Its local whole run was
 interrupted with exit 130 after the independent block; it has no terminal
 whole-population verdict and receives no full-run credit. Both this interruption
 and the passing hosted result remain attributed to80ade995.
+
+
+## Third recurrence and valid-input compatibility correction
+
+The next published candidate, 5ed493c1, also received a BLOCKED independent
+assessment. A correctly killed negative control caused a later independent
+isolation FAIL to be rejected by the journal; the actual parent returned
+NOT RUN. This is the third required-failure-retention recurrence, triggering
+the commissioned redesign rule. The shared mutable report is replaced as the
+source of causal validity by separately bound expected-assessment facts and
+typed first-required-failure provenance. Valid old journal inputs retain their
+original reader contract.
+
+The same assessment reproduced a valid-input regression in pack verification:
+an old signed review-only acquisition may record completion on its attempt and
+omit the redundant terminal field. Role-specific validation preserves that
+shape while rejecting explicit contradictions. Its required review blocker
+stays in the signed admission result; no owner amendment is involved.
+
+The [two-finding record](evidence/R0040/round8/source-review-remediation-5ed493c1.json)
+binds the original counterexamples, systemic diagnosis, redesign and controls.
+The local whole-population run was interrupted with exit130 after the block and
+is INCOMPLETE; its completed parity/V1/pins results remain attributed to
+5ed493c1. Hosted results are recorded separately in the history and never
+override the source block. The replacement still requires one clean independent
+assessment of its exact published commit and complete local/hosted gates.
+
+Hosted run [46750287064](https://github.com/theislampill/salah_widget/actions/runs/46750287064)
+at `5ed493c1` completed all 99 groups with `PASS_WITH_DECLARED_FAILURES (10)` in
+1,546.651 seconds, unchanged source and no setup errors. J2 was
+`PASS_WITH_DECLARED_FAILURES (9)`; J3 was `PASS_WITH_DECLARED_FAILURES (1)`;
+J1/J4/J5 printed `PASS`. The exact suites artifact and four pinned media asset
+receipts plus both version-log hashes were read back. These are historical
+results for the independently blocked candidate, not evidence for its repair.

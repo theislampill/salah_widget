@@ -181,8 +181,19 @@ function validateRows(record, expectedRows, current) {
   // would corrupt that history. A claimed completed result must cover its declared set.
   if (expectedRows && completeRows) need(seen.size === expectedRows.size, 'ROW_RESULTS_SET');
   conservativeAggregate(record.status, normalized.map(row => row.status));
-  if (current && record.status === 'REVIEW REQUIRED') need(record.acquisitionStatus === 'complete', 'INCOMPLETE_MATRIX');
   return normalized;
+}
+function validateAttemptAcquisition(attempt, current) {
+  // Completion belongs to the selected attempt's acquisition contract. Earlier
+  // attempts remain history; they do not acquire a new completion requirement.
+  if (current && attempt.status === 'REVIEW REQUIRED') need(attempt.acquisitionStatus === 'complete', 'INCOMPLETE_MATRIX');
+}
+function validateTerminalAcquisition(terminal, attempt, current) {
+  // A terminal's redundant completion field has always been optional. Absence
+  // adds no claim; two explicit claims must agree, in current and retained history.
+  if (Object.hasOwn(terminal, 'acquisitionStatus') && Object.hasOwn(attempt, 'acquisitionStatus'))
+    need(terminal.acquisitionStatus === attempt.acquisitionStatus,
+      current ? 'CURRENT_TERMINAL_MISMATCH' : 'ATTEMPT_TERMINAL_MISMATCH');
 }
 
 async function collect(options, envelopePath) {
@@ -210,12 +221,13 @@ async function collect(options, envelopePath) {
     const designCell = expected.get(cell.id), entry = byPin.get(cell.id);
     need(cell.engine === designCell.engine && ['PASS', 'REVIEW REQUIRED'].includes(cell.status) && Array.isArray(cell.attempts) && cell.attempts.length > 0, 'INCOMPLETE_MATRIX');
     const last = cell.attempts.at(-1), expectedRows = declaredRows(cell); let lastRows;
-    need(last.status === cell.status && (last.status !== 'REVIEW REQUIRED' || last.acquisitionStatus === 'complete') && entry.attempt === last.number, 'INCOMPLETE_MATRIX');
+    need(last.status === cell.status && entry.attempt === last.number, 'INCOMPLETE_MATRIX');
     for (let index = 0; index < cell.attempts.length; index++) {
       const attempt = cell.attempts[index], folder = cell.id + '/attempt-' + String(index + 1).padStart(3, '0');
       need(attempt.number === index + 1 && attempt.folder === folder && !folders.has(folder) && ['PASS', 'FAIL', 'NOT RUN', 'REVIEW REQUIRED'].includes(attempt.status), 'ATTEMPT_HISTORY'); folders.add(folder);
       timestamp(attempt.startedUtc); if (attempt.endedUtc) need(timestamp(attempt.endedUtc) >= timestamp(attempt.startedUtc), 'ATTEMPT_HISTORY');
       if (attempt === last) need(attempt.endedUtc && Array.isArray(attempt.rowResults), 'INCOMPLETE_MATRIX');
+      validateAttemptAcquisition(attempt, attempt === last);
       const rows = validateRows(attempt, expectedRows, attempt === last);
       if (attempt === last) lastRows = rows;
       const record = folder + '/attempt.json';
@@ -225,6 +237,7 @@ async function collect(options, envelopePath) {
       if (fs.existsSync(path.join(b.root, terminalName))) {
         b.add(b.inspect(terminalName)); const terminal = b.json(terminalName);
         const terminalRows = validateRows(terminal, expectedRows, attempt === last);
+        validateTerminalAcquisition(terminal, attempt, attempt === last);
         need(terminal.status === attempt.status && terminal.scope === attempt.scope && equal(terminalRows, rows),
           attempt === last ? 'CURRENT_TERMINAL_MISMATCH' : 'ATTEMPT_TERMINAL_MISMATCH');
       } else need(attempt !== last, 'CURRENT_TERMINAL_MISSING');

@@ -129,3 +129,47 @@ suite freshly passed against the repaired custody implementation. The
 [integrated repair receipt](integrated-repair-preflight-receipt.json) binds
 these selected results. It does not replace the forthcoming exact published
 candidate's independent assessment or complete registered population.
+
+
+## Third failure-retention recurrence: provenance redesign
+
+Independent assessment of 5ed493c1 was BLOCKED by two concrete defects despite
+86 passing focused controls. A killed sign-flip control left `mutation.killed`
+on the shared report, causing the later isolation failure journal to refuse;
+the real controller returned NOT RUN. Valid old review-only signed packs with
+completion on the current attempt alone were also refused because the new
+validator imposed that field on the terminal. The complete report, immutable
+packet and original counterexamples remain retained by digest in
+[source-review-remediation-5ed493c1.json](source-review-remediation-5ed493c1.json).
+
+This is the third required-failure-retention recurrence after 52dc033a and
+80ade995. Qualification stopped. The actionable cause is systemic within the
+instrument: expected control metadata and independent failure provenance share
+one mutable report. The redesign separates immutable assessment facts from
+the first typed causal failure event across the worker producers, synchronous
+publisher and parent/resume reader. It does not clear the control flag at a
+call site or relabel the failure. Existing valid v1 journals remain readable.
+
+The pack defect needs a role-specific schema correction, not an owner
+amendment. Row/aggregate checks remain common, while completion is mandatory
+for the current review attempt and optional on its terminal; an explicit
+contradiction still refuses. The earlier assertion that missing terminal
+completion must refuse was an invented requirement and is replaced explicitly,
+with the missing-attempt refusal retained. Original signed old-sealer inputs
+are verified without rewriting or re-signing them.
+
+The redesigned source controls, changed-assertion inventory and integration
+receipt are linked from the new record. They establish only their recorded
+source boundaries. Exact replacement-head independent assessment and complete
+local/hosted gates remain mandatory and are recorded in draft PR191 after
+execution. No native, physical, human, device, owner, delivery or closure
+result is supplied by these repairs.
+
+The integrated redesign preflight is PASS: 46 runner-contract, 54 qualification,
+20 unchanged real-media pack, 188 R0040 source and 43 custody controls, totalling
+351 cases in 107.397 seconds. There were zero setup errors and the source
+remained unchanged during execution. The [preflight receipt](integrated-redesign-preflight-receipt.json)
+retains exact group outcomes and hashes. Subsequent edits add this receipt and
+historical documentation only; final exact-commit gates still qualify the
+published tree. AGENTS is unchanged: the instrument-specific remedy belongs in
+its contract and controls, with no new project-wide rule or owner amendment.

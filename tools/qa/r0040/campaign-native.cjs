@@ -462,7 +462,8 @@ async function runNativeWorker(request,options={}){
       summary&&Number.isFinite(summary.allowedExternal)&&summary.allowedExternal>0?'ISOLATION FAILURE: non-loopback request escaped isolation':null;
     if(!known)return false;
     report.isolationObservation={stage,reason:known,...(observed?{observed}:{})};
-    outcome.transition({status:'FAIL',reason:known,rowResults:rowResults||report.rowResults},'isolation');
+    outcome.observeFailure({kind:'isolation',phase:stage,reason:known,rowResults:rowResults||report.rowResults,
+      observation:{...(error?{error:String(error.message||error)}:{}),...(summary?{summary}:{}),...(observed?{observed}:{})}});
     return true;
   };
   const disposeEnvironment=value=>beginEnvironmentClose(value,observeIsolation);
@@ -490,8 +491,9 @@ async function runNativeWorker(request,options={}){
   const cpuFailure=({phase,error,receipt})=>{
     report.cpuThrottle=JSON.parse(JSON.stringify(receipt||cpuThrottle?.receipt||{}));
     const reason='performance instrument CPU '+phase+' failed: '+String(error.message||error);
-    outcome.transition({status:'FAIL',reason,rowResults:(request?.cell?.acceptanceRows||[]).map(row=>({row,
-      status:row==='R40-P2'?'FAIL':'NOT RUN',reason:row==='R40-P2'?reason:'instrument cleanup failure; no additional product finding'}))},'cell-assessment');
+    outcome.observeFailure({kind:'cpu-instrument',phase,reason,rowResults:(request?.cell?.acceptanceRows||[]).map(row=>({row,
+      status:row==='R40-P2'?'FAIL':'NOT RUN',reason:row==='R40-P2'?reason:'instrument cleanup failure; no additional product finding'})),
+      observation:{error:String(error.message||error),receipt:report.cpuThrottle}});
   };
   try{
     validated=validateRequest(request,root,deps.platform);
@@ -654,7 +656,7 @@ async function runNativeWorker(request,options={}){
       if(cell.type==='isolation')need(env.summary().externalAttempts>0,'isolation control did not observe its blocked destination');
       outcome.transition({status:'PASS',reason:'bounded native instrument cell acquired and independently verified',
         rowResults:cell.acceptanceRows.map(row=>({row,status:row==='R40-X1'?'PASS':'REVIEW REQUIRED',reason:row==='R40-X1'?'this native capture is lossless and frame-exact':'single instrument cell does not complete the full acceptance row'}))});
-    }else outcome.transition(assessCell(cell,data,baseline),'cell-assessment');
+    }else outcome.recordAssessment(assessCell(cell,data,baseline));
     }
     report.lastOriginalClockSample=clock.read();need(report.lastOriginalClockSample.withinWindow,'original attempt window ended before completion');
   }catch(error){

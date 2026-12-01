@@ -123,10 +123,44 @@ test('consistent complete REVIEW REQUIRED keeps leaf status and its admission bl
   assert.ok(r.studyAdmission.reasons.includes('ACCEPTANCE_REVIEW_REQUIRED'));assert.ok(v.studyAdmission.reasons.includes('ACCEPTANCE_REVIEW_REQUIRED'));
   assert.equal(m.cells[0].rowResults[0].status,'REVIEW REQUIRED');assert.equal(m.attempts[0].rowResults[0].status,'REVIEW REQUIRED');
 });
-test('review requires completed current acquisition in both attempt and terminal',async t=>{
-  for(const missing of ['attempt','terminal']){const f=fixture(t),cell=f.report.cells[0],attempt=cell.attempts[0];f.report.status=cell.status=attempt.status='REVIEW REQUIRED';attempt.rowResults[0].status='REVIEW REQUIRED';attempt.acquisitionStatus='complete';persist(f);
-    if(missing==='attempt'){delete attempt.acquisitionStatus;persist(f);}else{const file=path.join(f.root,attempt.folder,'terminal.json'),terminal=read(file);delete terminal.acquisitionStatus;write(file,terminal);}
-    await assert.rejects(f.api.sealResearchPack(options(f)),{code:'INCOMPLETE_MATRIX'});}
+test('current review requires completion on the attempt even if its terminal claims complete',async t=>{
+  for(const value of [undefined,'not-started',null,false]){
+    const f=fixture(t),cell=f.report.cells[0],attempt=cell.attempts[0];f.report.status=cell.status=attempt.status='REVIEW REQUIRED';attempt.rowResults[0].status='REVIEW REQUIRED';
+    if(value!==undefined)attempt.acquisitionStatus=value;persist(f);
+    const file=path.join(f.root,attempt.folder,'terminal.json'),terminal=read(file);terminal.acquisitionStatus='complete';write(file,terminal);
+    await assert.rejects(f.api.sealResearchPack(options(f)),{code:'INCOMPLETE_MATRIX'});
+  }
+});
+test('current PASS and review preserve optional terminal completion across supported row spellings',async t=>{
+  for(const status of ['PASS','REVIEW REQUIRED'])for(const idForm of [false,true])for(const declared of [false,true])for(const complete of [false,true]){
+    const f=fixture(t,{idForm,declared}),cell=f.report.cells[0],attempt=cell.attempts[0];f.report.status=cell.status=attempt.status=status;attempt.rowResults[0].status=status;
+    if(status==='REVIEW REQUIRED')attempt.acquisitionStatus='complete';persist(f);
+    const file=path.join(f.root,attempt.folder,'terminal.json'),terminal=read(file);if(complete)terminal.acquisitionStatus='complete';else delete terminal.acquisitionStatus;write(file,terminal);
+    const r=await sealed(f),v=await f.api.verifyResearchPack(trusted(f));assert.equal(v.status,'VERIFIED_CUSTODY');
+    for(const result of [r,v]){assert.equal(result.studyAdmission.reasons.includes('ACCEPTANCE_REVIEW_REQUIRED'),status==='REVIEW REQUIRED');assert.equal(result.studyAdmission.admitted,false);}
+  }
+});
+test('explicit terminal completion cannot contradict a completed current attempt',async t=>{
+  for(const status of ['PASS','REVIEW REQUIRED'])for(const value of ['not-started',null,false]){
+    const f=fixture(t),cell=f.report.cells[0],attempt=cell.attempts[0];f.report.status=cell.status=attempt.status=status;attempt.rowResults[0].status=status;attempt.acquisitionStatus='complete';persist(f);
+    const file=path.join(f.root,attempt.folder,'terminal.json'),terminal=read(file);terminal.acquisitionStatus=value;write(file,terminal);
+    await assert.rejects(f.api.sealResearchPack(options(f)),{code:'CURRENT_TERMINAL_MISMATCH'});assert.equal(f.decoderCalls(),0);
+  }
+});
+test('historical review may omit completion on either record while retaining its review blocker',async t=>{
+  for(const attemptComplete of [false,true])for(const terminalComplete of [false,true]){
+    const f=fixture(t),prior=history(f,{status:'REVIEW REQUIRED',rowResults:[{id:'R40-L1',status:'REVIEW REQUIRED'},{id:'R40-H1',status:'PASS'}]});
+    if(attemptComplete)prior.acquisitionStatus='complete';persist(f,f.report.cells[0],0);
+    const file=path.join(f.root,prior.folder,'terminal.json'),terminal=read(file);if(terminalComplete)terminal.acquisitionStatus='complete';else delete terminal.acquisitionStatus;write(file,terminal);
+    const r=await sealed(f),v=await f.api.verifyResearchPack(trusted(f));assert.equal(v.status,'VERIFIED_CUSTODY');
+    for(const result of [r,v])assert.ok(result.studyAdmission.reasons.includes('ACCEPTANCE_REVIEW_REQUIRED'));
+  }
+});
+test('explicit historical completion contradictions refuse without discarding adverse history',async t=>{
+  const f=fixture(t),prior=history(f,{status:'REVIEW REQUIRED',rowResults:[{row:'R40-L1',status:'REVIEW REQUIRED'},{row:'R40-H1',status:'PASS'}]});
+  prior.acquisitionStatus='complete';persist(f,f.report.cells[0],0);
+  const file=path.join(f.root,prior.folder,'terminal.json'),terminal=read(file);terminal.acquisitionStatus='not-started';write(file,terminal);
+  await assert.rejects(f.api.sealResearchPack(options(f)),{code:'ATTEMPT_TERMINAL_MISMATCH'});assert.equal(f.decoderCalls(),0);
 });
 test('campaign PASS cannot mask a current cell that consistently requires review',async t=>{
   const f=fixture(t),cell=f.report.cells[0],attempt=cell.attempts[0];cell.status=attempt.status='REVIEW REQUIRED';attempt.rowResults[0].status='REVIEW REQUIRED';attempt.acquisitionStatus='complete';persist(f);
@@ -266,12 +300,40 @@ test('the missing signed envelope-path check is killed by root-level relocation'
   await oracle(f.api);await assert.rejects(()=>oracle(bad),assert.AssertionError);
 });
 test('valid published-v1 root and outside-attempt envelopes remain verifiable after fresh semantic checks',async t=>{
-  for(const out of ['pack.json','exports/pack.json']){
-    const f=fixture(t);fs.mkdirSync(path.dirname(path.join(f.root,out)),{recursive:true});const envelope=await legacyEnvelope(f,out);
+  for(const out of ['pack.json','exports/pack.json'])for(const review of [false,true])for(const form of [{declared:true,idForm:false},{declared:false,idForm:true}]){
+    const f=fixture(t,form);
+    if(review){const cell=f.report.cells[0],attempt=cell.attempts[0];f.report.status=cell.status=attempt.status='REVIEW REQUIRED';attempt.rowResults[0].status='REVIEW REQUIRED';attempt.acquisitionStatus='complete';persist(f);
+      const file=path.join(f.root,attempt.folder,'terminal.json'),terminal=read(file);delete terminal.acquisitionStatus;write(file,terminal);}
+    fs.mkdirSync(path.dirname(path.join(f.root,out)),{recursive:true});const envelope=await legacyEnvelope(f,out),signedBytes=fs.readFileSync(path.join(f.root,out));
     assert.equal(Object.hasOwn(envelope.manifest,'envelopePath'),false);
     const r=await f.api.verifyResearchPack(trusted(f,out));assert.equal(r.status,'VERIFIED_CUSTODY');assert.equal(r.envelopePathSigned,false);
+    assert.equal(r.studyAdmission.reasons.includes('ACCEPTANCE_REVIEW_REQUIRED'),review);assert.deepEqual(fs.readFileSync(path.join(f.root,out)),signedBytes);
     assert.equal(r.nativeQualified,false);assert.equal(r.humanQualified,false);assert.equal(r.ownerAccepted,false);assert.equal(r.studyAdmission.admitted,false);
   }
+});
+test('conflating terminal and attempt completion roles is killed by valid legacy review verification',async t=>{
+  const bad=mutant('validateTerminalAcquisition(terminal, attempt, attempt === last);','validateAttemptAcquisition(terminal, attempt === last);');
+  for(const out of ['pack.json','exports/pack.json']){
+    const f=fixture(t),cell=f.report.cells[0],attempt=cell.attempts[0];f.report.status=cell.status=attempt.status='REVIEW REQUIRED';attempt.rowResults[0].status='REVIEW REQUIRED';attempt.acquisitionStatus='complete';persist(f);
+    const file=path.join(f.root,attempt.folder,'terminal.json'),terminal=read(file);delete terminal.acquisitionStatus;write(file,terminal);
+    fs.mkdirSync(path.dirname(path.join(f.root,out)),{recursive:true});await legacyEnvelope(f,out);const before=fs.readFileSync(path.join(f.root,out));
+    const oracle=async api=>{const result=await api.verifyResearchPack(trusted(f,out));assert.equal(result.status,'VERIFIED_CUSTODY');assert.ok(result.studyAdmission.reasons.includes('ACCEPTANCE_REVIEW_REQUIRED'));};
+    await oracle(f.api);await assert.rejects(()=>oracle(bad),{code:'INCOMPLETE_MATRIX'});assert.deepEqual(fs.readFileSync(path.join(f.root,out)),before);
+  }
+});
+test('dropping the current attempt completion requirement is killed by incomplete review refusal',async t=>{
+  const bad=mutant("if (current && attempt.status === 'REVIEW REQUIRED') need(attempt.acquisitionStatus === 'complete', 'INCOMPLETE_MATRIX');","if (false) need(attempt.acquisitionStatus === 'complete', 'INCOMPLETE_MATRIX');");
+  const f=fixture(t),cell=f.report.cells[0],attempt=cell.attempts[0];f.report.status=cell.status=attempt.status='REVIEW REQUIRED';attempt.rowResults[0].status='REVIEW REQUIRED';persist(f);
+  const file=path.join(f.root,attempt.folder,'terminal.json'),terminal=read(file);terminal.acquisitionStatus='complete';write(file,terminal);
+  const oracle=api=>assert.rejects(api.sealResearchPack(options(f)),{code:'INCOMPLETE_MATRIX'});
+  await oracle(f.api);await assert.rejects(()=>oracle(bad),assert.AssertionError);
+});
+test('discarding explicit terminal completion conflicts is killed before media verification',async t=>{
+  const bad=mutant('need(terminal.acquisitionStatus === attempt.acquisitionStatus,','need(true,');
+  const f=fixture(t),attempt=f.report.cells[0].attempts[0];attempt.acquisitionStatus='complete';persist(f);
+  const file=path.join(f.root,attempt.folder,'terminal.json'),terminal=read(file);terminal.acquisitionStatus='not-started';write(file,terminal);
+  const oracle=api=>assert.rejects(api.sealResearchPack(options(f)),{code:'CURRENT_TERMINAL_MISMATCH'});
+  await oracle(f.api);assert.equal(f.decoderCalls(),0);await assert.rejects(()=>oracle(bad),assert.AssertionError);
 });
 test('a valid legacy signature and format cannot bypass fresh FAIL/NOT RUN/review row semantics',async t=>{
   for(const status of ['FAIL','NOT RUN','REVIEW REQUIRED']){

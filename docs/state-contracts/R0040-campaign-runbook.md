@@ -192,6 +192,18 @@ SIGINT/SIGTERM stop further cells and preserve the attempt. A hard host crash ma
 owner/PID and contain that exact owned process tree before manually releasing
 it. Do not remove another order's reservation.
 
+
+The failure journal distinguishes the expected result of a negative control
+from a separately observed required failure. A killed control remains a
+successful assessment; it does not produce a failure journal on its own. A later
+isolation or CPU-instrument failure has independent causal provenance and
+remains FAIL even when the prior control metadata is present. New v2 journals
+bind and hash that first causal event separately from the result snapshot.
+The reader still accepts valid existing v1 journals under their original rules.
+Both normal parent termination and resumption use this same bound reader.
+See the [provenance redesign record](evidence/R0040/round8/source-review-remediation-5ed493c1.json)
+for the third-recurrence baseline, controls and remaining qualification.
+
 ## 4. Exact population and cheapest decisive order
 
 The checked-in `campaign-plan.cjs` is authoritative; `--list` emits all exact

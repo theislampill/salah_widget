@@ -196,3 +196,28 @@ Run the new source-only group with
 their existing 300-second group and still belong to the complete population.
 Fresh independent exact-candidate and local/hosted results belong to draft PR191
 following integration, not to these isolated repair controls.
+
+
+## Acquisition fields have record-specific requirements
+
+The independent 5ed493c1 assessment exposed a compatibility defect in the first
+shared row validator: it required `acquisitionStatus: "complete"` on the terminal
+as well as the current REVIEW REQUIRED attempt. The established contract above
+requires completion on the attempt. Actual unchanged `80ade995` signed review-only
+packs with that field on the attempt alone were valid and retained
+`ACCEPTANCE_REVIEW_REQUIRED`; refusing them was a source defect.
+
+Row identity, vocabulary, population and conservative aggregate checks remain
+shared. Acquisition checks are separate and role-specific: the current review
+attempt must explicitly be complete; the terminal may omit the formerly optional
+redundant field. An explicit terminal claim must not contradict its attempt.
+Historical review records without completion and sparse historical negative
+records remain supported and retain their admission effects.
+
+The invented missing-terminal rejection assertion is replaced by an acceptance
+control, while missing-attempt refusal remains. Original old signed root and
+outside-attempt REVIEW inputs are verified without rewriting or re-signing
+them. The [new repair record](evidence/R0040/round8/source-review-remediation-5ed493c1.json)
+retains the RED/GREEN receipts and changed-assertion inventory. This correction
+adds no owner authority and does not convert a review-only custody seal into
+study eligibility.

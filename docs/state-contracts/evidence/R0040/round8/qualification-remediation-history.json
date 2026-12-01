@@ -347,5 +347,62 @@
       "actualBuild": false,
       "deliveryCredit": false
     }
+  },
+  "laterCheckpoint5ed493c1": {
+    "head": "5ed493c14d540a774c290c55ade016ed1aafdc52",
+    "tree": "235b96124d4eeecaf1de5910d18a1053a63d654a",
+    "independentAssessment": "BLOCKED; two reproduced source defects; third failure-retention recurrence",
+    "sourceReview": "source-review-remediation-5ed493c1.json",
+    "local": {
+      "completedGates": [
+        {
+          "job": "parity",
+          "verdict": "PASS",
+          "receiptSha256": "750316ae6c9f9dcbeb435f509ccc4552ea8277d571f88be59f43a651002d6699"
+        },
+        {
+          "job": "v1",
+          "verdict": "PASS",
+          "receiptSha256": "e99efd8b2c268d1bca0ee7766a00f21a9791065cac11a3062012734fab670efa"
+        },
+        {
+          "job": "pins",
+          "verdict": "PASS",
+          "receiptSha256": "5d71bae1359d086808da639f9516955d40af6a2761c9c34b9352a02fd7d6d992"
+        }
+      ],
+      "wholePopulation": "INCOMPLETE",
+      "exitCode": 130,
+      "reason": "Fresh independent assessment found lost isolation FAIL after a killed negative control and refusal of valid older review-only signed packs. No terminal full-population verdict.",
+      "rawRunnerReceiptSha256": "7579b9370af4954f6e11fd09c1f78a73027eb39b6d7405ee43bde92ab4881af5",
+      "wholePopulationCredit": false
+    },
+    "hosted": {
+      "runId": 46750287064,
+      "url": "https://github.com/theislampill/salah_widget/actions/runs/46750287064",
+      "completedJobVerdicts": {
+        "J1": "PASS",
+        "J4": "PASS",
+        "J5": "PASS"
+      },
+      "suites": "PASS_WITH_DECLARED_FAILURES (10)",
+      "qualificationLimit": "No hosted result overrides the independent source blockers.",
+      "suiteSeconds": 1546.651,
+      "sourceUnchanged": true,
+      "setupErrors": [],
+      "plannedGroups": 99,
+      "jobVerdicts": {
+        "J2": "PASS_WITH_DECLARED_FAILURES (9)",
+        "J3": "PASS_WITH_DECLARED_FAILURES (1)"
+      },
+      "artifactId": 15545023924,
+      "artifactSha256": "ea598227f60e74466873e5b141364e867a3c00705456e26bc2160a68f0265cac",
+      "suitesReceiptSha256": "1e1b0dde7e287b542b53ec1eed3cdd0bccadc2439e224e196f2d041c4819d2dd",
+      "runnerReceiptSha256": "bdabdd45df828c259e2a2b7719446cd7c4e9dddbf3d9f540f8e550097f30aa01",
+      "mediaSetupStatus": "READY",
+      "mediaSetupReceiptSha256": "f036e548fd03df5b30ec08472792995ae60cc0ce6644d3982adc7fcfe48846ca",
+      "mediaAssetsVerified": 4,
+      "versionLogsReadBack": true
+    }
   }
 }
