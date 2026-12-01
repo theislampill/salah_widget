@@ -89,7 +89,13 @@
     "tests/r003f-delivery-lifetimes.test.cjs",
     "tests/r003f-delivery-adversarial.test.cjs",
     "tests/r003f-extracted-source.test.cjs",
-    "tests/r003f-b0-capture-checks.test.cjs"
+    "tests/r003f-b0-capture-checks.test.cjs",
+    "tests/r003f-acquisition.test.cjs",
+    "tests/r003f-campaign.test.cjs",
+    "tests/r003f-control-variants.test.cjs",
+    "tests/r003f-measurement.test.cjs",
+    "tests/r003f-reanchor.test.cjs",
+    "tests/r003f-raster-readback.test.cjs"
   ],
   "commands": [
     {
@@ -1600,6 +1606,98 @@
       "covers": [
         "tools/qa/r003f/r003f-firefox-protocol.test.cjs"
       ]
+    },
+    {
+      "name": "r003f-measurement-v2",
+      "argv": [
+        "{python}",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tools/qa",
+        "-p",
+        "test_r003f_metrics.py",
+        "-v"
+      ],
+      "protocol": "unittest-cases",
+      "covers": [
+        "tools/qa/test_r003f_metrics.py"
+      ],
+      "inputs": [
+        "tools/qa/test_r003f_metrics.py"
+      ],
+      "timeout": 180
+    },
+    {
+      "name": "r003f-campaign-measurement",
+      "argv": [
+        "{python}",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tools/qa",
+        "-p",
+        "test_r003f_campaign_measure.py",
+        "-v"
+      ],
+      "protocol": "unittest-cases",
+      "covers": [
+        "tools/qa/test_r003f_campaign_measure.py"
+      ],
+      "inputs": [
+        "tools/qa/test_r003f_campaign_measure.py"
+      ],
+      "timeout": 180
+    },
+    {
+      "name": "r003f-campaign-aggregation",
+      "argv": [
+        "{python}",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tools/qa",
+        "-p",
+        "test_r003f_campaign_aggregate.py",
+        "-v"
+      ],
+      "protocol": "unittest-cases",
+      "covers": [
+        "tools/qa/test_r003f_campaign_aggregate.py"
+      ],
+      "inputs": [
+        "tools/qa/test_r003f_campaign_aggregate.py"
+      ],
+      "timeout": 180
+    },
+    {
+      "name": "r003f-campaign-spread",
+      "argv": [
+        "{python}",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tools/qa",
+        "-p",
+        "test_r003f_campaign_spread.py",
+        "-v"
+      ],
+      "protocol": "unittest-cases",
+      "covers": [
+        "tools/qa/test_r003f_campaign_spread.py"
+      ],
+      "inputs": [
+        "tools/qa/test_r003f_campaign_spread.py"
+      ],
+      "timeout": 180
     }
   ],
   "modules": [
@@ -1754,6 +1852,42 @@
     {
       "path": "tools/qa/r003f/original-b0-capture-checks.cjs",
       "reason": "R003F cell 1C selected-B0 check source: four inert original readiness/assertion exports with only node:assert/strict; imported by registered source-only controls; no context, capture controller or native admission"
+    },
+    {
+      "path": "tools/qa/r003f_acquire.cjs",
+      "reason": "R003F current campaign helper; imported by the sole campaign driver or registered behavioral tests; not an independent acceptance authority"
+    },
+    {
+      "path": "tools/qa/r003f_campaign_plan.cjs",
+      "reason": "R003F current campaign helper; imported by the sole campaign driver or registered behavioral tests; not an independent acceptance authority"
+    },
+    {
+      "path": "tools/qa/r003f_variants.cjs",
+      "reason": "R003F current campaign helper; imported by the sole campaign driver or registered behavioral tests; not an independent acceptance authority"
+    },
+    {
+      "path": "tools/qa/r003f_control_variants.cjs",
+      "reason": "R003F current campaign helper; imported by the sole campaign driver or registered behavioral tests; not an independent acceptance authority"
+    },
+    {
+      "path": "tools/qa/r003f_campaign_measure.py",
+      "reason": "R003F current campaign helper; imported by the sole campaign driver or registered behavioral tests; not an independent acceptance authority"
+    },
+    {
+      "path": "tools/qa/r003f_campaign_aggregate.py",
+      "reason": "R003F current campaign helper; imported by the sole campaign driver or registered behavioral tests; not an independent acceptance authority"
+    },
+    {
+      "path": "tools/qa/r003f_reanchor.cjs",
+      "reason": "R003F current campaign helper; imported by the sole campaign driver or registered behavioral tests; not an independent acceptance authority"
+    },
+    {
+      "path": "tools/qa/r003f_campaign_spread.py",
+      "reason": "G.0 descriptive spread reducer imported by the current aggregate; no standalone native evidence claim"
+    },
+    {
+      "path": "tools/qa/r003f_raster_readback.cjs",
+      "reason": "Bounded native Firefox compositor observer imported by current acquisition; qualified offline by a loopback protocol fixture, no browser claim"
     }
   ],
   "exclusions": [
@@ -2311,7 +2445,7 @@
     },
     {
       "path": "tools/qa/r003f_capture.cjs",
-      "reason": "P1 browser capture of an archived tree and test-only calendar gains, using the shared browser lock, rejecting proxy and synthetic fixtures",
+      "reason": "Historical frozen research/completion capture family and pinned helper source. Its original receipts retain their exact subject; current acceptance uses r003f_campaign.cjs only.",
       "owner": "R003F",
       "recipe": {
         "argv": [
@@ -2349,7 +2483,7 @@
     },
     {
       "path": "tools/qa/r003f_gain.cjs",
-      "reason": "F-GAIN scalar and colour-cue evaluation at the two declared kernel sizes using archived assets and the exact test transforms",
+      "reason": "Current offline canonical-scene evaluation matrix, separate from the regression verdict. Sequential bounded real-kernel batches and resumed checkpoints; literal failing candidates remain FAIL, so the expected T failures are not a green regression test.",
       "owner": "R003F",
       "recipe": {
         "argv": [
@@ -2365,7 +2499,7 @@
     },
     {
       "path": "tools/qa/r003f_metrics.py",
-      "reason": "P1 PNG evidence consumer (browser-free); derives lightness statistics and produces a positive-control crop",
+      "reason": "Canonical P1 numerical and adjudication module used by the current campaign; CLI requires retained native captures. Registered test_r003f_metrics.py exercises algorithm controls without native claims.",
       "owner": "R003F",
       "recipe": {
         "argv": [
@@ -2396,6 +2530,44 @@
           "<playwright package>"
         ],
         "protocol": "one JSON line on stdout and <out>/result.json with the isolation verdict, card and Moon-slot PNGs, <out>/<cell>-<engine>-requests.json; exit 0 complete, 1 error, 2 INCOMPLETE, 3 isolation escape, 4 FAIL (docs/state-contracts/R0033.md section 15.5)"
+      }
+    },
+    {
+      "path": "tools/qa/r003f_campaign.cjs",
+      "reason": "Sole current Windows native campaign entry point; actual Playwright engines and private digest-bound capture outputs are required. Offline controls are in the registered campaign/acquisition/measurement suites.",
+      "owner": "R003F",
+      "recipe": {
+        "argv": [
+          "node",
+          "tools/qa/r003f_campaign.cjs",
+          "--campaign",
+          "<phase1|p1>",
+          "--root",
+          "<exact git archive>",
+          "--source-repo",
+          "<checkout>",
+          "--commit",
+          "<full immutable commit>",
+          "--output",
+          "<private directory>",
+          "[--diagnose]",
+          "[--resume --cell <cell id>]",
+          "[--phase1-receipt <aggregate.json>]"
+        ],
+        "protocol": "binding.json, append-only attempt identities in attempts.jsonl, capture/measurement artifacts, aggregate.json and results.json; PASS0, FAIL4, INCONCLUSIVE or NOT_RUN2, OWNER3. No command exit establishes G-F0, owner acceptance or visual review."
+      }
+    },
+    {
+      "path": "tools/qa/test_r003f_private_viewing.py",
+      "reason": "Private viewing-pack raster test requires Pillow. The hosted gate deliberately installs only its existing two scientific wheels; run this registered control on the viewing/acquisition host before generating sheets. It runs no browser and was separately executed on Linux.",
+      "owner": "R003F private viewing",
+      "recipe": {
+        "argv": [
+          "{python}",
+          "tools/qa/test_r003f_private_viewing.py",
+          "-v"
+        ],
+        "protocol": "unittest; all cases must execute and pass before private sheet generation; dependency absence is not a pass"
       }
     }
   ]

@@ -5148,3 +5148,82 @@ The merged `install.sh` and `install.ps1` were re-read for five transition class
 
 No transition was traced end to end that violates an accepted staging, ownership,
 transactional-publication or preview no-effect guarantee on the merged bytes.
+
+## PROPOSED R003F addendum — calendar surface selection, luminance rule and horizon blend
+
+**PROPOSED ONLY, round-8 preparation, 2026-12-01. Refs #140.** No ISM identifier,
+index row, status code or count is added or changed by this block. Historical
+facts and accepted dispositions above remain as recorded. The filed §D.2 prose
+is made concrete in [R003F](docs/state-contracts/R003F.md); all native,
+independent-review and owner-selection receipts remain pending on this subject.
+
+- **Scope and decision.** Below-horizon calendar surface selection, one scalar
+  display-luminance rule, and the unchanged calendar-to-physical horizon blend.
+  Current B0 is `g0 = min(1, ceiling/total)` when total is positive, with
+  `ceiling = sum(Y * 0.020 * material * coverage)`; a zero total gives zero gain.
+  The eventual owner-selected rule is unresolved. This budget is distinct from
+  R0022's real-sky lunar display shoulder, also numbered 0.020.
+- **Sources.** `moon/src/moon-calendar.mjs` (`calendarProxy`,
+  `blendCalendarBytes`, `nativeCalendarResult`); `moon/src/moon-initial.mjs`;
+  `moon/src/moon-native.mjs` (`syncTexture`, `textureUp`, `presentationUp`,
+  `profileMode`); `moon/src/moon-detail.mjs` (linear table blend); and
+  `src/native/index.html` `nativeLunarSnapshot` (`up`). The composition-selection
+  ownership already inherited from PR 169 is a separate scope disposition,
+  not a new luminance implementation or a reason to reinstall those owners.
+- **States.** Calendar (`up=0`, altitude ≤−2°), blend (`0<up<1`), physical
+  (`up=1`, altitude ≥+4°), each combined with calendar/reference profile,
+  initial/preview/refined surface tier and detail/1× composition path. A
+  genuine-failure phase disc cannot stand in for a missing P1 initial/refined
+  observation.
+- **Transitions and events.** Existing geometry-minute changes and surface
+  adoption update the blend; `textureUp` caches its last value. The scalar is
+  computed once per produced surface. No new event, timer, physical-light
+  permission or stale-state authority is introduced.
+- **Actors and ownership.** The worker and admitted initial receiver use the
+  same calendar rule. ISM-MOON-003 retains host presentation authority;
+  ISM-MOON-013 retains detail composition. Calendar luminance and criterion D
+  belong to R003F; ISM-MOON-020 retains moonlight eligibility; ISM-SKY-037
+  retains header/glass presentation.
+- **Guards.** Existing finite/shape/coverage checks and R0033 contract-failure
+  withdrawal stay in force. A changed rule must keep `g ≥ g0`, a raised gain
+  no greater than its Gmax, and B0-identical protected bytes where `g0 ≥ Gmax`.
+  T's conflict with those protected bytes is an unresolved G-F2 decision,
+  never an implicit waiver.
+- **Coupling.** `up = clamp((alt+2)/6)` equals ISM-MOON-020's `moonUp`.
+  Blend onset and eligible moonlight begin together only when the other
+  eligibility terms hold: Sun <−3°, fraction >0.02, surface presentable.
+  Same-altitude reference profile changes the displayed reference surface,
+  without inventing light permission.
+- **Invariants.** I1 proportional terrain and terminator; I2 unchanged opaque
+  coverage; I3 no ineligible moonlight; I4 D and DB; I5 no outside-disc change
+  except an exact F-OUT-2 region accepted by the owner. A per-pixel floor,
+  silent blend change or unexplained sky/header change cannot satisfy them.
+- **Failure and rollback.** R0033 M7 withdrawal; a product adoption would use
+  a reviewed revert/rebuild/readback for rollback. Pure-B0 retention has no
+  luminance product adoption. Neither route is selected by this proposal.
+- **Diagnostics and verification.** Non-adopting diagnostic reads only.
+  `moon/tests/kernel.test.cjs` keeps the historical B0 assertion pending
+  G-F3; the registered R003F gain/metric/adjudication controls and two-stage
+  native campaign supply prospective evidence. Initial-only timeouts, failed
+  controls, unavailable apertures and missing geometry minutes remain named.
+  Historical research and source-review receipts do not establish native P1.
+- **Proposed status (effective on acceptance):** Documented / Enforced /
+  Verified pending independent review, exactly as the filed §D.2 proposal.
+  This wording is not a present D/I/V promotion. Actual status and a registry
+  identifier await qualified acceptance and owner-authorised recording.
+
+**Existing-entry additions proposed after evidence:**
+
+| Entry | Proposed bounded disposition |
+|---|---|
+| ISM-MOON-002 | Address only the calendar-disc-pixel verification gap with actual P1 and geometry/mask evidence; retain unrelated historical gaps. |
+| ISM-MOON-003 | Cross-reference `textureUp` and `profileMode` in the existing accepted/pending/presentation transaction; do not absorb inherited composition ownership. |
+| ISM-MOON-013 | Record the unchanged linear calendar/physical blend and qualify both detail and 1× paths. |
+| ISM-MOON-014 | Record that the initial path uses the same scalar; qualify actual initial/refined comparison without treating timeout as PASS. |
+| ISM-MOON-017 | Cross-reference only; reveal and opacity requirements are preserved. |
+| ISM-MOON-020 | Cross-reference `up`/`moonUp` co-onset; keep accepted R0033 eligibility facts and status unchanged. |
+| ISM-SKY-037 | Add the strap/buckle finding only after mechanism evidence and any owner E-S decision; glass and header geometry are unchanged. |
+
+The [draft closure record](docs/state-contracts/R003F-closure-records-proposed.md)
+names each evidence obligation. No proposed disposition above is applied by this
+appendix, and no existing failure is marked accepted or discharged here.

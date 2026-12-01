@@ -294,3 +294,16 @@ initial tier, and recovery is automatic and bounded (three runtime-owned attempt
 cache revalidation on recovery); the explicit driver retry remains for QA. Those
 records are historical and are not re-qualified by this note. See
 `docs/state-contracts/R0033.md`.
+
+## R003F evaluation note — PROPOSED, 2026-12-01
+
+The historical phrase "opaque ashen presence" above remains a visual observation
+on its original subject. It supplies no calibrated P1 legibility measurement,
+owner-set F_L/F_U/M_D or acceptance of the current calendar rule. The
+[R003F contract](../state-contracts/R003F.md) re-anchors B0, requires the full
+eight-variant evidence gate and preserves the independent physical/experiential
+judgments. Fresh native captures, thresholds and owner choices are NOT OBSERVED
+here. The measured legibility statement and any exact owner-approved residual
+or gate-D wording belong in a later accepted addendum, with their capture and
+decision receipts. No existing qualification receipt or count is promoted by
+this proposed evaluation note.
