@@ -12,12 +12,12 @@ import {angularSeparation} from './core/src/astronomy.mjs';
 // is lit from the Moon's physical direction. When the two are apart, the compact
 // forward-scattering aureole would read as a second, detached bright source.
 // ONE law, a function of the logical-pixel distance d between the physical
-// Moon's projected centre and the displayed corner disc's centre (the native
-// slot law, rounded as painted):
+// Moon's projected centre and the registration point following the last
+// published corner disc centre:
 //   u = clamp((d - 8) / (40 - 8), 0, 1),  factor = 1 - u*u*(3 - 2*u)
 // Full aureole while the physical direction lies within 8 px of the disc centre
 // (well inside its ~52 px radius), none beyond 40 px, C1-continuous between.
-// d moves continuously with time, so the factor has no switching boundary. A
+// The native owner slews registration across geometry writes. A
 // centre the camera cannot project (behind it) is far outside the frame and is
 // treated as detached (factor 0); its compact term cannot reach the card.
 // Only the compact share is weighted. Broad moonlight, exposure meter, cloud
@@ -35,31 +35,80 @@ export function nativeMoonAureoleFactor(distance){
 export function nativeMoonAureole(slot,state,view){
  if(!slot||!Number.isFinite(slot.x)||!Number.isFinite(slot.y)||!state?.moon||view?.type!=='camera')return null;
  const source=projectPerspective(state.moon,view);
- const distance=source&&Number.isFinite(source.x)&&Number.isFinite(source.y)?Math.hypot(source.x-slot.x,source.y-slot.y):null;
+ const registration=slot.registration??slot;
+ const distance=source&&Number.isFinite(source.x)&&Number.isFinite(source.y)?Math.hypot(source.x-registration.x,source.y-registration.y):null;
  return Object.freeze({kind:'display adjustment',law:'R0022-compact-aureole-v1',factor:nativeMoonAureoleFactor(distance),distance,
-  source:source?{x:source.x,y:source.y}:null,slot:{x:slot.x,y:slot.y},utcMs:state.utcMs??null});
+  ...(slot.previousFactor!==undefined?{previousFactor:slot.previousFactor}:{}),
+  source:source?{x:source.x,y:source.y}:null,slot:{x:slot.x,y:slot.y,utcMs:slot.utcMs??null},registration:{x:registration.x,y:registration.y},utcMs:state.utcMs??null});
 }
 
-// Additive KS1991 partition. The broad field is the Rayleigh-like term plus
-// the far Mie branch 10^(6.15-rho/40) CONTINUED inward, so it is the same
-// smooth function inside and outside the 8-12 degree blend. The compact share
-// is only the near-branch excess over that continuation. Removing the whole
-// near branch inside 8 degrees also removed the far branch there and left a
-// dark disc about 3x below the surrounding broad sky.
+// Additive KS1991 partition. Remove only max(0,(near-far)*(1-blend)).
+// The remainder is Rayleigh plus the continued far branch where near exceeds
+// far. Where near is at or below far, keep the original Rayleigh + blended
+// Mie field. This avoids replacing the near field with a zero-Mie hole.
 function lunarCompactShare(rho,radius){
  const r=Math.max(radius,rho),u=Math.max(0,Math.min(1,(r-8)/4)),blend=u*u*(3-2*u);
  const near=6.2e7/(r*r),far=10**(6.15-r/40),c=Math.cos(r*Math.PI/180);
  return Math.max(0,(near-far)*(1-blend))/(10**5.36*(1.06+c*c)+near*(1-blend)+far*blend);
 }
 
-const aureoleAttenuated=aureole=>!!aureole&&aureole.factor<1;
+const aureoleAttenuated=aureole=>!!aureole&&(aureole.factor<1||aureole.previousFactor<1);
+
+// Compare two factors on the same incoming frame. Bound the largest unrounded
+// sRGB code change, including V5 bilinear gas, additive terrain and cloud
+// coverage. The final 0.99 threshold has room for binary64/curve-join ties.
+const MOON_GAS_STEP=.99;
+function moonGasStep(a,b){
+ const x=a.skyBackgroundLinear??a.backgroundLinear,y=b.skyBackgroundLinear??b.backgroundLinear;
+ const {width,height,effectiveExposure:E}=a,gamma=1/2.4;
+ let max=0;
+ for(let i=0;i<x.length;i++){
+  const delta=E*Math.abs(x[i]-y[i]);
+  if(delta===0)continue;
+  const p=Math.floor(i/3),px=p%width,py=Math.floor(p/width),channel=i%3;
+  // Every bilinear cell that can use this changed corner is contained in
+  // its 3x3 neighbourhood. The cell uses convex gas weights.
+  let lower=Infinity;
+  for(let row=Math.max(0,py-1);row<=Math.min(height-1,py+1);row++)
+   for(let col=Math.max(0,px-1);col<=Math.min(width-1,px+1);col++){
+    const j=3*(row*width+col)+channel;
+    lower=Math.min(lower,x[j],y[j]);
+   }
+  const q=E*Math.max(0,lower),transmission=Math.exp(-q),light=-Math.expm1(-q);
+  // Terrain and cloud colour add light. With remaining cloud transmission r,
+  // the final linear light is at least r*light and dlight/dgas <= r*exp(-q).
+  // The power-branch slope then contains r^gamma <= 1. In the linear toe,
+  // r*light <= toe. Use the larger of the two applicable derivative bounds.
+  const toe=.0031308;
+  const slope=(light<=toe?12.92:Math.max(12.92*toe/light,1.055*gamma*light**(gamma-1)))*transmission;
+  max=Math.max(max,255*slope*delta);
+ }
+ return max;
+}
+function boundedMoonAureole(aureole,compact,render){
+ const {factor:target,previousFactor:prior}=aureole;
+ if(prior===undefined)return render(aureole);
+ const at=factor=>render({...aureole,previousFactor:undefined,factor,targetFactor:target});
+ if(prior===target||!compact?.some(v=>v>0))return at(target);
+ const baseline=at(prior),preferred=at(target),step=moonGasStep(baseline,preferred);
+ if(step<=MOON_GAS_STEP)return preferred;
+ // The response is nonlinear. A proportional guess is only a probe: commit
+ // it if the exact same-frame gas test passes. Otherwise reduce the step.
+ let fraction=.8*MOON_GAS_STEP/step;
+ for(let attempt=0;attempt<3;attempt++,fraction/=4){
+  const candidate=at(prior+(target-prior)*fraction);
+  if(moonGasStep(baseline,candidate)<=MOON_GAS_STEP)return candidate;
+ }
+ return baseline;
+}
 
 // The H1 lunar shoulder is non-linear: it must see the lunar field WITHOUT the
 // removed compact share. Scaling the share by the full field's shoulder ratio
 // over-subtracts where the shoulder saturates and leaves a dark hole in place
 // of the glow. Re-evaluate the same shoulder on (lunar - cut) instead.
 function attenuateAureoleNight(raster,compact,aureole){
- if(!compact?.some(value=>value>0))return {...raster,moonAureole:aureole};
+ if(aureole.factor===1||!compact?.some(value=>value>0))return {...raster,moonAureole:aureole};
+ // lunarNightDisplayLinear is the original H1 shoulder before compact removal.
  const full=raster.lunarBackgroundLinear,sky=raster.skyBackgroundLinear??raster.backgroundLinear,shoulder=raster.lunarNightDisplayLinear,E=raster.effectiveExposure;
  const removed=new Float64Array(compact.length),keep=1-aureole.factor;
  for(let i=0;i<compact.length;i+=3){
@@ -195,6 +244,8 @@ function positiveChannel(array){if(array)for(let i=0;i<array.length;i++)if(array
  * uses the explicit reference colour adaptation documented below.
  */
 export function nativeSkyPresentation(raster,view,anchor,lunarAureole=null,compact=null){
+ if(compact&&lunarAureole?.previousFactor!==undefined)
+  return boundedMoonAureole(lunarAureole,compact,weight=>nativeSkyPresentation(raster,view,anchor,weight,compact));
  const altitude=raster.physicalState?.sun?.altDeg;
  if(!Number.isFinite(altitude))return raster;
  const source=raster.skyBackgroundLinear??raster.backgroundLinear,E=raster.effectiveExposure;
@@ -528,5 +579,5 @@ export function nativeLunarNightPresentation(raster,view,residualNight,gx,gy,lun
   }
  }
  const display=pixels?{...raster,linear,skyBackgroundLinear:sky,backgroundLinear:background,physicalSkyBackgroundLinear:source,lunarBackgroundLinear:moon,lunarNightDisplayLinear:shown,lunarDisplayPresentation:lunarDisplayMetadata(E,pixels,1)}:{...raster,lunarBackgroundLinear:moon};
- return compact?attenuateAureoleNight(display,compact,lunarAureole):lunarAureole?{...display,moonAureole:lunarAureole}:display;
+ return compact?boundedMoonAureole(lunarAureole,compact,weight=>attenuateAureoleNight(display,compact,weight)):lunarAureole?{...display,moonAureole:lunarAureole}:display;
 }

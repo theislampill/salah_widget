@@ -67,10 +67,11 @@ catalogue, weather transmission and currentness remain independently owned.
 The owner accepted the canonical clear full card; remaining qualification and
 delivery are recorded in [LUNAR_DISPLAY.md](docs/real-sky/LUNAR_DISPLAY.md).
 Candidate amendment (issue 34, owner decision 2026-11-30, awaiting final visual acceptance): the compact
-lunar aureole is attenuated by one continuous law of the separation between the physical Moon's projected
-centre and the displayed corner disc (full within 8 px, none beyond 40 px), so it never floats as a
-separate bright patch; broad moonlight and the rest of the sky are unchanged. Disclosed in
-`qaState().moonTruth.compactAureole`; `&debugMoonAureole=1` shows the unattenuated sky (LUNAR_DISPLAY.md).
+lunar aureole is attenuated using the separation between the physical Moon's projected centre
+and the registration point following the painted corner disc (full within 8 px, none beyond 40 px).
+Registration slews across geometry writes. Broad moonlight retains its existing treatment.
+`qaState().moonTruth.compactAureole` reports the displayed frame and
+`&debugMoonAureole=1` shows the unattenuated sky ([LUNAR_DISPLAY.md](docs/real-sky/LUNAR_DISPLAY.md)).
 
 **Companion docs:** [`ARCHITECTURE.md`](ARCHITECTURE.md) — the maintainer's responsibility/data-flow/contract map
 and risk list. [`OPTICS.md`](OPTICS.md) — the per-phenomenon physical-family taxonomy + gating. [`AGENTS.md`](AGENTS.md)

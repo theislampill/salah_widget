@@ -3,13 +3,13 @@
  * ephemeris, phase atlas, terrain, asset wait, provider or DOM readiness gate.
  * support functions are the SAME moon-detail/native-encoding owners.
  */
-function nativeHeadMoonGeometry(moon,dpr){
+function nativeHeadMoonGeometry(moon,dpr,slot=null){
  if(!moon?.valid||!Number.isFinite(dpr)||dpr<.5||dpr>4)throw Error('Head Moon geometry');
  // .c has border-box325x530,border1; absolute inset0 children use323x528.
  // .sky explicitly says preserveAspectRatio="none", so scaling is anisotropic.
  // The source writes a transform rounded to .1/.001 before getScreenCTM().
  const innerWidth=323,innerHeight=528,originX=1,originY=1,sx=innerWidth/325,sy=innerHeight/530;
- const mx=Number(moon.x.toFixed(1)),my=Number(moon.y.toFixed(1)),scale=Number(moon.scale.toFixed(3));
+ const mx=slot?.x??Number(moon.x.toFixed(1)),my=slot?.y??Number(moon.y.toFixed(1)),scale=Number(moon.scale.toFixed(3));
  const x=originX+(mx-48*scale)*sx,y=originY+(my-48*scale)*sy,w=96*scale*sx,h=96*scale*sy;
  const left=Math.floor(x*dpr)-1,top=Math.floor(y*dpr)-1,width=Math.ceil((x+w)*dpr)-left+1,height=Math.ceil((y+h)*dpr)-top+1;
  if(width*height>1024*1024)throw Error('Head Moon viewport budget');
@@ -29,16 +29,16 @@ function headDirectedScene(owner,capture,profile){
  const d=capture.phaseDirection;if((capture.timeScale??1)<=0||(d!==1&&d!==-1))return owner.scene(capture,profile);
  const out=owner.scene({...capture,waxing:d===1},profile);out.sun=[out.sun[0],(capture.waxing?1:-1)*Math.abs(out.sun[1]),out.sun[2]];out.waxing=capture.waxing;out.leadDirection=d;return out;
 }
-function composeNativeHeadMoon(preview,snapshot,sim,owner,support){
+function composeNativeHeadMoon(preview,snapshot,sim,owner,support,prepared=null){
  if(!snapshot||snapshot.timeScale!==1||snapshot.paused||!Number.isFinite(snapshot.utcMs)||!Number.isFinite(snapshot.lat)||!Number.isFinite(snapshot.lon)||!Number.isFinite(snapshot.dpr))throw Error('Head Moon accepted input');
  if(!preview?.raster?.starPreview)throw Error('Head Moon needs admitted catalogue preview');
- const moon=owner.snapshot(new Date(snapshot.utcMs),snapshot.lat,snapshot.lon,sim),presentation=owner.presentation(moon,preview.raster.physicalState.sun.altDeg,false);
+ const moon=prepared?.moon??owner.snapshot(new Date(snapshot.utcMs),snapshot.lat,snapshot.lon,sim),presentation=owner.presentation(moon,preview.raster.physicalState.sun.altDeg,false);
  if(!moon.valid)throw Error('Head Moon native snapshot');
  // Use the native style sink's existing .toFixed(3) opacity, not binary night.
  const opacity=Number(presentation.moonShow.toFixed(3));
  if(opacity<=0)return {visible:false,moon,presentation,snapshot};
  if(!support.initial)throw Error('Head Moon qualified initial unavailable');
- const g=nativeHeadMoonGeometry(moon,snapshot.dpr),capture={...snapshot,fraction:moon.frac,waxing:moon.waxing,...headPhaseDirection(owner,snapshot,sim,moon),up:moon.up,phaseDiameter:g.phaseDiameter,maximumPhaseDiameter:g.maximumPhaseDiameter,
+ const g=nativeHeadMoonGeometry(moon,snapshot.dpr,prepared?.slot),capture={...snapshot,fraction:moon.frac,waxing:moon.waxing,...headPhaseDirection(owner,snapshot,sim,moon),up:moon.up,phaseDiameter:g.phaseDiameter,maximumPhaseDiameter:g.maximumPhaseDiameter,
   phaseQuantum:support.phaseQuantum(g.phaseDiameter),physicalFraction:support.canonicalFraction(moon.frac,g.phaseDiameter)};
  let table,calendar;
  const scene=headDirectedScene(owner,capture,support.profile),result=support.initial.render(scene,(surface,token)=>{table=surface;calendar=token;});

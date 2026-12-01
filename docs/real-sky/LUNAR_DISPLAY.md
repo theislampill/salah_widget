@@ -50,10 +50,11 @@ still occurs once in the native foreground composition.
 
 `lunarBackgroundLinear` retains the raw physical lunar component.
 `physicalSkyBackgroundLinear` retains the raw atmospheric background whenever
-presentation changes it. `lunarNightDisplayLinear` is explicitly mapped output;
-`linear`, `skyBackgroundLinear`, and `backgroundLinear` carry the selected
-presentation into the existing composition. Raw and mapped fields must not be
-confused with each other or with measured local photometry.
+presentation changes it. `lunarNightDisplayLinear` holds the original H1
+night-shoulder lunar component before compact-aureole attenuation. The final
+joined presentation is carried by `linear`, `skyBackgroundLinear`, and
+`backgroundLinear`. These arrays describe separate stages of the display
+calculation and have no measured local photometry authority.
 
 Deep-night mapping and output assembly share one pass with the same ordered
 arithmetic. The operation runs at existing preview construction or worker
@@ -63,9 +64,11 @@ dimensions; it adds no provider, controller, render chain, canvas or readback.
 Refined admission retains at most four camera/grid geometry entries. They hold
 directions, their finite three-component vectors, solid angles and interpolation
 coordinates, never physical samples,
-UTC, atmosphere or exposure. Each call still validates the current physical model and calls its unchanged
-exported lunar luminance and cloud-transmission functions. No scattering
-equation or calibrated constant is duplicated in the display owner.
+UTC, atmosphere or exposure. Each call validates the current physical model and
+uses its exported lunar luminance and cloud-transmission functions. The display
+partition repeats the model’s KS1991 angular branch formulas, coefficients,
+minimum angle and blend to calculate the compact share of that existing lunar
+field. The physical model still owns the full luminance and attenuation.
 The host encoder uses a fixed 26,624-byte search table to locate the original
 binary64 encoding thresholds; it does not approximate or change their output
 codes. Within one encoding call, a preceding RGB code is reused only while
@@ -108,30 +111,51 @@ Fajr label on a clear morning) with no Moon in it.
 
 **The law** (`R0022-compact-aureole-v1`, `nativeMoonAureoleFactor` in
 `real-sky/native-preview.mjs`). Let `d` be the distance in logical card pixels
-between the physical Moon's projected centre and the displayed disc's centre
-(the native slot law, rounded to 0.1 px as painted):
+between the physical Moon's projected centre and the registration point that
+follows the last painted centre:
 
 ```
 u      = clamp((d - 8) / (40 - 8), 0, 1)
-factor = 1 - u*u*(3 - 2u)
+target = 1 - u*u*(3 - 2u)
 displayed compact share = factor * compact share
 ```
 
-The full aureole is kept while the physical direction lies within 8 px of the
-disc centre (well inside its roughly 52 px radius); none remains beyond 40 px;
-between them the weight is C1-continuous (maximum slope 1.5/32 per px). `d` moves
-continuously with time, so there is no switching boundary in time; on the
-fixture night the largest change per simulated minute is 0.070. A centre the
-camera cannot project lies far outside the card, where the compact term cannot
-reach it, and counts as detached. The factor depends only on geometry, never on
-the Moon surface's decode state, so start-up adoption cannot switch it. The same
-slot reaches the first paint (through `SalahMoonHead.slot`), the preview and the
-refined worker and host, so all tiers apply one factor.
+The target keeps the full aureole within 8 px of the disc centre (well inside
+its roughly 52 px radius) and suppresses it at 40 px and beyond. Between them
+the target is C1-continuous in distance, with slope at most
+1.5/32 per px. A centre behind the camera counts as detached.
 
-**The compact share** is the Krisciunas–Schaefer near-Mie branch `6.2e7/rho^2`
-in excess of the far branch `10^(6.15 - rho/40)` continued inward, inside the
-model's existing 8–12° blend. The broad field (the Rayleigh-like term plus the
-far branch) is therefore the same smooth function inside and outside the blend.
+The head stages one rounded centre and uses it for both the lunar patch and the
+sky. During native operation, `renderMoon()` publishes the centre written to the
+SVG and its accepted UTC. Currentness and render captures read that record.
+Within a scene, the registration point advances towards a new target at up to
+0.025 logical px per accepted second. Each new write starts from the point
+reached at that instant, including when an earlier move is still settling.
+At a geometry write with physical inputs held, the factor and every resulting
+code are identical across the write. Between writes the registration motion
+contributes at most 0.001171875 factor per accepted second. A 0.1 px step
+settles in 4 accepted seconds and the 3 px hour-angle wrap in 120. Physical
+projection still advances with sky-frame UTC. The native Moon keeps its own
+geometry, CSS transition, cadence and surface readiness rules.
+
+For a replacement in the same scene, the renderer compares the incoming gas
+at the last committed factor and at the target, with exposure and physical
+inputs held. The per-cell bound covers bilinear gas sampling, additive terrain,
+cloud coverage and sRGB encoding. A step must stay at or below 0.99 unrounded
+codes so quantization can change each channel by at most one code attributable
+to the factor. When the target exceeds the bound, the renderer tries a smaller
+step toward it or retains the preceding factor. A pending replacement is
+rejected if the displayed factor it used as predecessor changed before commit.
+Cold frames and frames with no compact contribution can apply the target
+directly. The bound isolates factor changes in successive publications. It
+leaves physical scene changes and withdrawal to the existing lifecycle.
+
+**The compact share** is `max(0, (N - F) * (1 - b))`, where `N = 6.2e7/rho^2`,
+`F = 10^(6.15 - rho/40)` and `b` is the existing 8–12° smoothstep. The angle
+is floored at the lunar angular radius. Where `N > F`, fully withdrawing that
+share leaves the Rayleigh-like term plus the continued far branch. From the
+crossover near 8.45° outward, the original blend remains wherever `N <= F`.
+The compact term is zero once the blend reaches 1.
 
 **Where it is applied.** The removal happens in linear radiance, after the
 solid-angle normalisation and before colour adaptation, the H1 shoulder and the
@@ -144,8 +168,11 @@ fields (`lunarBackgroundLinear`, `physicalSkyBackgroundLinear`) and the exposure
 meter are unchanged; only the displayed compact share is weighted. The displayed
 sky is therefore a calendar display adjustment, not photometry: at the physical
 direction the real sky has a brighter aureole than is shown. `qaState().moonTruth.compactAureole`
-discloses this, with the current factor, the separation and the sky owner it was
-read from (refined, preview or first paint).
+discloses this using the displayed sky owner (refined, preview or first paint),
+with that frame’s applied factor, target, separation and UTC. Pending mask decode and
+failed composition can retain the prior pixels and their prior observation.
+An unattenuated displayed frame reports factor 1. When no frame is displayed
+the factor and frame UTC are null, including when the diagnostic flag is set.
 
 **Diagnostic.** `&debugMoonAureole=1` in the fragment withholds the slot
 everywhere and shows the unattenuated H1 sky, byte-identical to the prior
@@ -153,12 +180,14 @@ presentation, so the two can be captured from one build. It is listed in
 `qaState().cache.overrides` and must never appear in an embed, preset or README
 snippet.
 
-**Coherence of the whole scene.** Daylight, new Moon, Moon below the horizon and
-a Moon out of frame with no compact term on the card are byte-identical to the
-prior presentation (fixed-scene preview and refined hashes in
-`tests/r0022-compact-aureole.test.cjs`). Clear and thin-cloud nights with the
-physical Moon near the corner disc keep the full aureole. Separated nights and
-twilight lose only the detached compact patch, and stars inside it are drawn.
+**Coherence of the whole scene.** The fixed daylight, new-Moon, below-horizon and
+out-of-frame fixtures in `tests/r0022-compact-aureole.test.cjs` match the prior sky.
+Identity holds when the factor is 1, the physical lunar term is ineligible, or
+the compact term has no sampled support in the frame. Daylight and illuminated
+thin-crescent scenes can have in-frame compact radiance. Removing it before
+the nonlinear display calculation can change their output codes. Clear and
+thin-cloud scenes with the physical Moon within the full-weight band keep the
+full aureole. Stars in the attenuated patch retain their existing contribution.
 
 ## Preserved eligibility and material contracts
 

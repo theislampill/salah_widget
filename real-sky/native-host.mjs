@@ -1,4 +1,4 @@
-import {nativeJob,nativeIdentity,nativeResultCurrent,nativeCalendarComposite,nativeDiscMask} from './native-contract.mjs';
+import {nativeJob,nativeIdentity,nativeResultCurrent,nativeCalendarComposite,nativeDiscMask,nativeMoonPublicationCurrent} from './native-contract.mjs';
 import {requireNativeWorker} from './native-worker-policy.mjs';
 import {ReferenceRenderClient} from './core/src/reference-worker-client.mjs';
 import {NativeSkyLifecycle} from './native-lifecycle.mjs';
@@ -150,13 +150,21 @@ export function startNativeSky(pack,workerSource,physical){
    failure(e);
  }
  function rejectComposition(error,capture){compositionFailed(error,capture.acceptedFrame,capture.acceptedJob);}
+ function discardStaleMoonPredecessor(acceptedFrame,acceptedJob,current){
+  if(acceptedFrame===paintedFrame||!acceptedJob.moonSlot||nativeMoonPublicationCurrent(acceptedJob,current))return false;
+  // The gas step was checked against a predecessor that no longer owns the
+  // pixels. Leave the displayed frame alone and let the normal queue refresh.
+  frame=paintedFrame;job=paintedJob;return true;
+ }
  function publishComposition(solarMask,capture){
   const {acceptedFrame,acceptedJob,image,bottom,rows,presentation,joined,started}=capture;
      if(pendingJob===acceptedJob)pendingJob=null;
      // Decode completion owns only these captured bytes and this accepted job.
      // Never join old clouds to a newer mutable frame, or publish after a clear.
      if(disposed||frame!==acceptedFrame||job!==acceptedJob)return false;
-     if(!lifecycle.current(acceptedJob,snapshot())){clear('superseded during mask decode');return false;}
+     const current=snapshot();
+     if(!lifecycle.current(acceptedJob,current)){clear('superseded during mask decode');return false;}
+     if(discardStaleMoonPredecessor(acceptedFrame,acceptedJob,current))return false;
      if(!window.SalahNativeSkyHost.cloudsCurrent(capture.cloudAuthority)){compose();return false;}
       // The detail owner needs the refined class for geometry, but its fallible
       // readback must finish before replacing the displayed background/identity.
@@ -169,7 +177,7 @@ export function startNativeSky(pack,workerSource,physical){
       if(!window.SalahNativeSkyHost.cloudsCurrent(capture.cloudAuthority)){status.reason='superseded cloud capture during detail composition';compose();return false;}
      ctx.putImageData(image,0,0);card.style.setProperty('--native-sun-cloud-mask',solarMask);
      paintedFrame=acceptedFrame;paintedJob=acceptedJob;status.presentationUtcMs=acceptedJob.observer.utcMs;previousMoonBottom=bottom;
-     status.displayed={utcMs:acceptedJob.observer.utcMs,identity:acceptedJob.native.identity,exposure:acceptedFrame.raster.effectiveExposure,presentation:acceptedFrame.raster.displayPresentation??null,retained:false};
+     status.displayed={utcMs:acceptedJob.observer.utcMs,identity:acceptedJob.native.identity,sceneIdentity:acceptedJob.native.sceneIdentity,generation:acceptedJob.native.generation,exposure:acceptedFrame.raster.effectiveExposure,presentation:acceptedFrame.raster.displayPresentation??null,moonAureole:acceptedFrame.raster.moonAureole??null,retained:false};
      previousPresentation=presentation;previousSolarMask=solarMask;status.presentationDraws++;
      status.last.composition={...joined.diagnostics,meanCloudAlpha:joined.diagnostics.meanCloudAlpha*rows/530,...capture.native,updatedRows:rows,totalRows:530};card.classList.add('real-sky-composed');
       canvas.style.visibility='visible';lastCompose=performance.now();
@@ -319,7 +327,7 @@ export function startNativeSky(pack,workerSource,physical){
  // removes the composed class/mask itself; the registry slot (and this dispose's
  // own card clear) change only while this instance is still registered.
  // Every owned release completes even if withdrawal throws; the cause rethrows.
- window.SalahRealSky=instance={request,compose,invalidate:reason=>lifecycle.invalidate(reason),get state(){return readState();},dispose({previewHandoff=true}={}){if(disposed||status.retirement)return;const owner=window.SalahRealSky===instance;status.retirement={previewHandoff};status.status='retiring';let failure=null;try{lifecycle.dispose();}catch(error){failure=error;}disposed=true;if(owner){card.classList.remove('real-sky-composed');card.style.removeProperty('--native-sun-cloud-mask');}const cleanup=release();frame=null;job=null;previousPresentation=null;previousSolarMask=null;status.last=null;status.status='disposed';if(failure??cleanup)throw failure??cleanup;}};
+ window.SalahRealSky=instance={request,compose,invalidate:reason=>lifecycle.invalidate(reason),get state(){return readState();},get displayed(){const d=status.displayed;return !disposed&&d?{utcMs:d.utcMs,sceneIdentity:d.sceneIdentity,generation:d.generation,moonAureole:structuredClone(d.moonAureole)}:null;},dispose({previewHandoff=true}={}){if(disposed||status.retirement)return;const owner=window.SalahRealSky===instance;status.retirement={previewHandoff};status.status='retiring';let failure=null;try{lifecycle.dispose();}catch(error){failure=error;}disposed=true;if(owner){card.classList.remove('real-sky-composed');card.style.removeProperty('--native-sun-cloud-mask');}const cleanup=release();frame=null;job=null;previousPresentation=null;previousSolarMask=null;status.last=null;status.status='disposed';if(failure??cleanup)throw failure??cleanup;}};
  // R0035 diagnostic read of the producer (not render authority).
  Object.defineProperty(instance,'scintillation',{get(){return scintillation?{...scintillation.state,brightest:scintillation.state.brightest&&{...scintillation.state.brightest}}:null;}});
  own(()=>{if(window.SalahRealSky===instance){window.SalahRealSky=null;window.realSkyFrame=()=>null;}});

@@ -1,4 +1,4 @@
-import {nativeResultCurrent,nativeDiscMask} from './native-contract.mjs';
+import {nativeResultCurrent,nativeDiscMask,nativeMoonPublicationCurrent} from './native-contract.mjs';
 import {renderNativeBackgroundPreview} from './native-preview.mjs';
 import {NativeForegroundCapture,NativeSolarMaskPublication,nativeForegroundRows} from './native-composition.mjs';
 import {encodeNativeFrame} from './native-encoding.mjs';
@@ -119,6 +119,8 @@ export function startNativeSkyPreview(){
     if(accepted.paused||!publishable(next,accepted)){
      missed(next,'preview superseded during mask decode',accepted);return retryPreview(retried);
     }
+    const headJob=window.SalahFirstPaint?.value?.job;
+    if(next!==value&&next.job!==headJob&&next.job.moonSlot&&!nativeMoonPublicationCurrent(next.job,accepted))return retryPreview(retried);
      // Finish the fallible lunar join before replacing the displayed background
      // or its identity. A failed candidate must not be called a retained frame.
      const nextFrame=pixels||!previewFrame?{preview:true,raster:next.raster,current:()=>nativeResultCurrent(next.job,host.capture(false))}:previewFrame;
@@ -229,7 +231,9 @@ export function startNativeSkyPreview(){
    // new displayed catalogue. Avoid rebuilding a current sky before first paint.
    if(catalogue!==next){catalogue=next;catalogueRevision++;}
   }catch(error){if(!disposed&&revision===catalogueRequest)status.catalogueError=String(error.message??error);}
- },get frame(){return previewFrame;},get state(){return structuredClone(status);},get scintillation(){return scintillation?{...scintillation.state,brightest:scintillation.state.brightest&&{...scintillation.state.brightest}}:null;},dispose(){
+ },get frame(){return previewFrame;},get state(){return structuredClone(status);},
+ get displayed(){return !disposed&&value?{utcMs:value.utcMs,sceneIdentity:value.job.native?.sceneIdentity,generation:value.job.native?.generation,moonAureole:structuredClone(value.raster.moonAureole??null)}:null;},
+ get scintillation(){return scintillation?{...scintillation.state,brightest:scintillation.state.brightest&&{...scintillation.state.brightest}}:null;},dispose(){
   // R0034 single idempotent terminal transition: the same owned releases as a
   // failed construction (publication, canvas, registry slot and ready class only
   // while this instance is registered), so a successor is never touched.

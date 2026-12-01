@@ -6,11 +6,13 @@ import {encodeNativeFrame} from '../../real-sky/native-encoding.mjs';
 import {encodeNativeDisplay,encodeNativeDisplayInto,sameNativeCloudAlpha} from '../../real-sky/native-host.mjs';
 import {nativeForeground,nativeCalendarRegion,nativeForegroundRows,sameNativePresentation,nativeSolarTransmission,NativeSolarMaskPublication} from '../../real-sky/native-composition.mjs';
 import {NativeSkyLifecycle} from '../../real-sky/native-lifecycle.mjs';
+import {nativeMoonPublicationCurrent} from '../../real-sky/native-contract.mjs';
 
 // Execute the authored host's actual composition body, with real pixel operators.
 // Only browser capture and framebuffer transport are replaced by owned arrays.
 const source=fs.readFileSync(new URL('../../real-sky/native-host.mjs',import.meta.url),'utf8');
 const compose=source.slice(source.indexOf(' function compositionFailed('),source.indexOf('\n function accept('));
+const aureoleA={factor:.57,distance:22.5,utcMs:10000},aureoleB={factor:.43,distance:25.5,utcMs:20000};
 test('new worker acceptance cannot extend the original displayed job while its replacement mask is pending',()=>{
  const animate=source.split('\n').find(line=>line.startsWith(' function animate('));
  const state={utcMs:31000,paused:false,reducedMotion:false},clears=[];
@@ -19,10 +21,10 @@ test('new worker acceptance cannot extend the original displayed job while its r
  vm.createContext(s);vm.runInContext(compose+'\n'+animate+'\nanimate(31000)',s);
  assert.equal(clears.length,1,'the 31000 ms displayed job must be withdrawn despite a 3000 ms accepted successor');
 });
-function fixture(rows,{invalidAt=null,expire=false,maskError=false,deferMask=false,publication=null,detail=null}={}){
+function fixture(rows,{invalidAt=null,expire=false,maskError=false,deferMask=false,publication=null,detail=null,aureole=null}={}){
  const width=325,height=530,n=width*height*3,sky=new Float64Array(n),stars=new Float64Array(n),diffuse=new Float64Array(n),linear=new Float64Array(n);
  for(let i=0;i<n;i++){sky[i]=.0001+(i%103)/10000;stars[i]=i%79===0?.02:0;diffuse[i]=(i%7)/100000;linear[i]=sky[i]+stars[i]+diffuse[i];}
- const raster={width,height,linear,skyBackgroundLinear:sky,stellarLinear:stars,diffusePhysicalLinear:diffuse,effectiveExposure:24};
+ const raster={width,height,linear,skyBackgroundLinear:sky,stellarLinear:stars,diffusePhysicalLinear:diffuse,effectiveExposure:24,moonAureole:aureole};
  if(invalidAt!==null)linear[invalidAt]=NaN;
  const cloudRGBA=new Uint8ClampedArray(width*rows*4),moonRGBA=new Uint8ClampedArray(cloudRGBA.length),mask=new Float64Array(width*rows).fill(1);
  for(let p=0;p<mask.length;p++){
@@ -33,11 +35,11 @@ function fixture(rows,{invalidAt=null,expire=false,maskError=false,deferMask=fal
  const expected=new Uint8ClampedArray(width*height*4);
  if(invalidAt===null){expected.set(encodeNativeFrame(linear,24));expected.set(encodeNativeFrame(joined.linear,24));}
  const pixels=new Uint8ClampedArray(expected.length).fill(29),draws=[],encoded=[],destinations=[],errors=[],maskCalls=[],pendingMasks=[],classes=new Set();let checks=0;
- const s={frame:{raster},disposed:false,job:{observer:{utcMs:1},native:{identity:'accepted'}},pendingJob:null,paintedFrame:null,paintedJob:null,previousPresentation:null,repaintFull:false,scintillationDriver:null,previousSolarMask:null,previousMoonBottom:0,lastCompose:0,
+ const s={frame:{raster},disposed:false,job:{observer:{utcMs:aureole?.utcMs??1},native:{identity:'accepted'}},pendingJob:null,paintedFrame:null,paintedJob:null,previousPresentation:null,repaintFull:false,scintillationDriver:null,previousSolarMask:null,previousMoonBottom:0,lastCompose:0,
   snapshot:()=>({}),lifecycle:{current:()=>!expire||++checks===1},clear:reason=>errors.push(reason),failure:e=>errors.push(String(e)),performance:{now:()=>1},window:{SalahNativeSkyHost:{reconcileClouds(){},cloudsCurrent:()=>true},...(detail?{SalahMoonDetail:detail}:{})},
   foreground:{bottom:()=>rows-2,capture:()=>({...capture,cloudRGBA:cloudRGBA.slice(),moonRGBA:moonRGBA.slice()}),prepareSolarMask(rgba,count){maskCalls.push({rgba:rgba.slice(),rows:count,bytes:nativeSolarTransmission(rgba)});if(maskError)throw Error('invalid solar mask');return publication?'url("data:image/png;base64,mask-'+maskCalls.length+'")':'mask-'+maskCalls.length;}},calendarGeometry:()=>({key:'geometry',mask:()=>mask}),
-  nativeForeground,nativeCalendarRegion,nativeForegroundRows,sameNativePresentation,sameNativeCloudAlpha,
-  solarPublication:publication??{pending:null,publish(mask,commit,onError,context){const complete=()=>commit(mask,context);if(deferMask){this.pending=complete;pendingMasks.push(complete);}else complete();},cancel(){this.pending=null;}},
+  nativeForeground,nativeCalendarRegion,nativeForegroundRows,sameNativePresentation,sameNativeCloudAlpha,nativeMoonPublicationCurrent,
+  solarPublication:publication??{pending:null,publish(mask,commit,onError,context){const complete=()=>{try{return commit(mask,context);}catch(e){return onError(e,context);}};if(deferMask){this.pending=complete;pendingMasks.push(complete);}else complete();},cancel(){this.pending=null;}},
   encodeNativeDisplay(a,E){encoded.push(a.length);return encodeNativeDisplay(a,E);},
   encodeNativeDisplayInto(a,E,b,offset){encoded.push(a.length);destinations.push({bytes:b,offset:offset??0,length:a.length});return encodeNativeDisplayInto(a,E,b,offset);},
   ImageData:class{constructor(data,w,h){assert.equal(data.length,w*h*4);this.data=data;this.width=w;this.height=h;}},Uint8ClampedArray,
@@ -46,6 +48,47 @@ function fixture(rows,{invalidAt=null,expire=false,maskError=false,deferMask=fal
  vm.createContext(s);vm.runInContext(compose+'\ncompose();',s);
  return {s,classes,pixels,expected,encoded,destinations,draws,errors,capture,maskCalls,finishMask(){s.solarPublication.pending=null;return pendingMasks.shift()();},rerun(){vm.runInContext('compose();',s);}};
 }
+for(const failure of ['mask decode','detail throw'])test('committed aureole stays with original refined pixels during '+failure,()=>{
+ const h=fixture(183,{deferMask:true,aureole:aureoleA}),{s}=h;
+ h.finishMask();
+ const a=h.pixels.slice();
+ h.capture.cloudRGBA[3]++;
+ s.frame={raster:{...s.frame.raster,moonAureole:aureoleB}};
+ s.job={observer:{utcMs:aureoleB.utcMs},native:{identity:'accepted'}};
+ s.status.last={utcMs:aureoleB.utcMs,moonAureole:aureoleB};
+ h.rerun();
+ if(failure==='detail throw'){
+  s.window.SalahMoonDetail={compose(){throw Error('controlled detail');}};
+  h.finishMask();
+ }
+ assert.equal(h.draws.length,1);
+ assert.deepEqual(h.pixels,a);
+ assert.equal(s.status.displayed.utcMs,10000);
+ assert.equal(s.status.displayed.moonAureole,aureoleA);
+ assert.equal(s.status.last.moonAureole,aureoleB);
+ if(failure==='detail throw'){s.window.SalahMoonDetail=null;h.rerun();}
+ h.finishMask();
+ assert.equal(s.status.displayed.utcMs,20000);
+ assert.equal(s.status.displayed.moonAureole,aureoleB);
+});
+test('mask decode cannot commit a factor bounded against a superseded predecessor',()=>{
+ const h=fixture(183,{deferMask:true,aureole:aureoleA}),{s}=h;
+ h.finishMask();
+ const oldFrame=s.paintedFrame,oldJob=s.paintedJob,oldPixels=h.pixels.slice();
+ let factor=.57;
+ s.snapshot=()=>({moonSlot:{previousFactor:factor}});
+ s.frame={raster:{...s.frame.raster,moonAureole:aureoleB}};
+ s.job={observer:{utcMs:20000},native:{identity:'accepted'},moonSlot:{previousFactor:factor}};
+ h.capture.cloudRGBA[3]++;
+ h.rerun();
+ factor=.54;
+ h.finishMask();
+ assert.equal(h.draws.length,1);
+ assert.deepEqual(h.pixels,oldPixels);
+ assert.equal(s.frame,oldFrame);
+ assert.equal(s.job,oldJob);
+ assert.equal(s.status.displayed.moonAureole,aureoleA);
+});
 test('failed first refined detail cannot publish its background or withdraw the preview class',()=>{
  const h=fixture(183,{detail:{compose(){throw Error('controlled detail readback');}}});
  assert.equal(h.draws.length,0);assert.equal(h.s.paintedJob,null);assert(h.pixels.every(v=>v===29));

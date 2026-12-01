@@ -36,10 +36,12 @@ window.SalahNativeSkyHost=Object.freeze({
   const presence=attached&&typeof getComputedStyle==='function'?Number(getComputedStyle(attached).opacity):null;
   solarAnchor=Number.isFinite(sx)&&Number.isFinite(sy)?{...(actual??{x:sx,y:sy}),...(Number.isFinite(presence)?{presence}: {})}:null;
   }
-  // R0022 compact aureole: the displayed corner disc's centre, from the SAME native slot law and
-  // clock the Moon painter uses (rounded as painted). Geometry only: never the surface decode
-  // state, so start-up adoption cannot switch the factor. debugMoonAureole=1 withholds it.
-  const utcMs=simNow(),slot=(typeof DEBUGMOONAUREOLE!=="undefined"&&DEBUGMOONAUREOLE)||lat==null||lon==null||typeof nativeLunarSnapshot!=="function"?null:nativeLunarSnapshot(new Date(utcMs),lat,lon,SIM);
+  // R0022: consume the painted geometry, never forecast the next SVG target.
+  // Currentness reads still avoid layout and do not mutate the registration.
+  const utcMs=simNow(),refined=card?.classList.contains('real-sky-composed'),preview=card?.classList.contains('real-sky-preview-ready'),headVisible=!refined&&!preview;
+  const slot=(typeof DEBUGMOONAUREOLE!=="undefined"&&DEBUGMOONAUREOLE)||typeof readPaintedMoonSlot!=="function"?null:readPaintedMoonSlot(utcMs,identity,headVisible);
+  const shown=slot&&(refined?window.SalahRealSky?.displayed:preview?window.SalahSkyPreview?.displayed:window.SalahFirstPaint?.displayed);
+  if(shown?.sceneIdentity===identity&&shown?.generation===_runtimeGeneration)slot.previousFactor=shown.moonAureole?.factor??1;
   return {utcMs,lat,lon,heightM:elevation?.heightM??0,elevationSource:elevation?'native response elevation bound to this target generation':'default zero; no bound eligible weather height',elevationOwner:elevation?{...elevation}:null,generation:_runtimeGeneration,sceneIdentity:identity,
    // R002D D.3: the refined identity's zone is the configured effective hint (_cacheTz), equal to the
    // first-paint snapshot's; adopting the provider zone is no refined-sky input. Isolated hook fixtures
@@ -52,7 +54,7 @@ window.SalahNativeSkyHost=Object.freeze({
    // texture. surface() does both; after sky DOM writes that forced layout
    // consumed the remaining fast-clock publication budget. Read the real
    // lunar owner only for the full presentation/diagnostic snapshot.
-   moonSlot:slot?.valid?{x:Number(slot.x.toFixed(1)),y:Number(slot.y.toFixed(1))}:null,
+   moonSlot:slot,
    prayerReady:!!today,moonReady:includePresentation?!!window.SalahMoonRuntime?.surface():null,pbrFailed:_pbrFailed};
  },
  // Preview has its own accepted-input/expiry check on every animation frame.
