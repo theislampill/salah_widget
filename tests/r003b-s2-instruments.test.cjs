@@ -11,6 +11,26 @@ test('retarget control rejects a new transition starting away from the identical
  const bothJump=trace();bothJump.events[0].after.body.y+=.2;for(const o of Object.values(bothJump.events[0].after.optics))o.y+=.2;assert.equal(n.assessRetarget(bothJump).verdict,'FAIL','common jump is still a continuity violation');
  assert.equal(n.assessRetarget({...trace(),events:[]}).verdict,'NOT RUN');
 });
+test('IA-13 retarget preserves incomplete and slow-coverage verdicts without inventing a measured defect',()=>{
+ const healthy=trace(),slow=trace(),incomplete=trace(),unsettled=trace();
+ slow.frames=Array.from({length:76},(_,i)=>sample(i*50));incomplete.completed=false;for(const f of unsettled.frames)f.settled=false;
+ for(const [name,value,want]of [['healthy',healthy,'PASS'],['50ms gaps',slow,'INCONCLUSIVE'],['incomplete',incomplete,'NOT RUN'],['no settled observation',unsettled,'NOT RUN']]){
+  const result=n.assessRetarget(value);assert.equal(result.verdict,want,name);assert.equal(result.discontinuity,0,name);assert.equal(result.anchorStartError,0,name);
+ }
+});
+test('IA-13 conclusive retarget or registration violations survive incomplete sibling evidence',()=>{
+ const slow=trace();slow.frames=Array.from({length:76},(_,i)=>sample(i*50));slow.frames[20].optics.sunhalo.x+=2;
+ const discontinuous=trace();discontinuous.completed=false;discontinuous.events[0].after.body.y+=.2;for(const o of Object.values(discontinuous.events[0].after.optics))o.y+=.2;
+ const offAnchor=trace();offAnchor.completed=false;for(const state of ['before','after'])offAnchor.events[0][state].optics.sunhalo.x+=.6;
+ const absentEvent=trace();absentEvent.events=[];absentEvent.frames[20].optics.sunhalo.x+=2;
+ for(const [name,value]of [['registration error amid gaps',slow],['body discontinuity with incomplete continuation',discontinuous],['off-anchor start with incomplete continuation',offAnchor],['registration error without retarget event',absentEvent]])assert.equal(n.assessRetarget(value).verdict,'FAIL',name);
+});
+test('IA-13 missing retarget coordinates are unavailable evidence while another observed violation remains FAIL',()=>{
+ for(const change of [value=>{delete value.events[0].before.optics.sunhalo;},value=>{value.events[0].after.body.x=NaN;}]){
+  const missing=trace();change(missing);assert.equal(n.assessRetarget(missing).verdict,'NOT RUN');
+  missing.events[0].after.optics.sundogs.y+=2;assert.equal(n.assessRetarget(missing).verdict,'FAIL');
+ }
+});
 test('natural stimulus rejects a snapped nonzero target instead of passing it as an eased return',()=>{
  const snapped=trace();snapped.stimulus={before:{...sample(),targets:{'--sunlift':'100.0px'}},jump:{x:0,y:20},nonzeroJump:true};snapped.stimulus.before.body.y=100;
  assert.equal(n.assessNaturalStimulus(snapped).verdict,'INCONCLUSIVE');
@@ -18,6 +38,35 @@ test('natural stimulus rejects a snapped nonzero target instead of passing it as
 test('a sample gap withholds an otherwise good bound and cannot hide an observed failure',()=>{
  const a=trace();a.frames=a.frames.filter((_,i)=>i<30||i>35);assert.equal(q.assessRegistration(a).verdict,'INCONCLUSIVE');
  a.frames[10].optics.sunhalo.x+=2;assert.equal(q.assessRegistration(a).verdict,'FAIL');
+});
+function baselinePeakFixture(step=1000/60){
+ const start={x:20,y:120},end={x:20,y:140},frames=Array.from({length:Math.ceil(3500/step)+1},(_,i)=>{const elapsedMs=i*step,model=q.exactModel({start,end,time:elapsedMs});return {...sample(elapsedMs),body:point(model.body.x,model.body.y),optics:Object.fromEntries(q.OPTICS.map(k=>[k,point(model.optics.x,model.optics.y)])),reduced:false,classes:'c'};});
+ const synthetic={schema:'r003b-s2-trace/1',clock:'native-performance-and-rAF',completed:true,frames,stimulus:{start,end,jump:20}},natural={...synthetic,stimulus:{before:structuredClone(frames[0]),jump:{x:0,y:20},nonzeroJump:true,targetAdoption:{type:'body-target-write',clock:'native-performance',t:100}}};
+ return {synthetic,natural};
+}
+test('IA-13 baseline peak qualification cannot substitute a sparse sampled maximum for the unobserved continuous maximum',()=>{
+ for(const [step,want]of [[1000/60,'PASS'],[50,'INCONCLUSIVE'],[700,'INCONCLUSIVE']]){
+  const {synthetic,natural}=baselinePeakFixture(step);
+  for(const result of [n.assessBaselineCurve(synthetic),n.assessNaturalStimulus(natural,{baseline:true})]){assert.equal(result.verdict,want,'sampling interval '+step);assert.ok(result.maxRawResidual<1e-10,'the measured positions exactly satisfy the rounded model');}
+ }
+});
+test('IA-13 baseline measured contradictions survive sparse or incomplete coverage while missing measurements withhold a verdict',()=>{
+ for(const step of [1000/60,700])for(const complete of [true,false]){
+  const {synthetic,natural}=baselinePeakFixture(step);synthetic.completed=natural.completed=complete;synthetic.frames[1].optics.sunhalo.y+=2;
+  assert.equal(n.assessBaselineCurve(synthetic).verdict,'FAIL');assert.equal(n.assessNaturalStimulus(natural,{baseline:true}).verdict,'FAIL');
+ }
+ const {synthetic,natural}=baselinePeakFixture();synthetic.completed=natural.completed=false;
+ assert.equal(n.assessBaselineCurve(synthetic).verdict,'NOT RUN');assert.equal(n.assessNaturalStimulus(natural,{baseline:true}).verdict,'NOT RUN');
+ assert.equal(n.assessBaselineCurve({...synthetic,frames:[]}).verdict,'NOT RUN');assert.equal(n.assessNaturalStimulus({...natural,frames:[]},{baseline:true}).verdict,'NOT RUN');
+});
+test('partial trace admission preserves baseline model failures across later unreadable frame or optic units',()=>{
+ for(const fault of [t=>{delete t.frames[150].optics.sunhalo.x;},t=>{delete t.frames[150].body.y;},t=>{t.frames[150].t=NaN;},t=>{t.frames[150].t=t.frames[149].t;}]){
+  for(const bad of [false,true]){const {synthetic,natural}=baselinePeakFixture();if(bad)synthetic.frames[20].optics.sunhalo.y+=2;fault(synthetic);assert.equal(n.assessBaselineCurve(synthetic).verdict,bad?'FAIL':'NOT RUN');assert.equal(n.assessNaturalStimulus(natural,{baseline:true}).verdict,bad?'FAIL':'NOT RUN');}
+ }
+});
+test('partial trace retarget admission retains readable registration defects but never admits a globally unbound event',()=>{
+ for(const fault of [t=>{t.completed=false;},t=>{delete t.frames[150].optics.sunhalo.x;}])for(const event of [true,false]){const t=trace();t.frames[20].optics.sunhalo.x+=2;fault(t);if(!event)t.events=[];assert.equal(n.assessRetarget(t).verdict,'FAIL');}
+ for(const field of ['schema','clock']){const t=trace();t[field]='unbound';t.events[0].after.body.y+=2;assert.equal(n.assessRetarget(t).verdict,'NOT RUN');}
 });
 test('healthy pixels require the repeated baseline and actual anchor-reverted composite at every changed pixel',()=>{
  const image=()=>({width:2,height:2,data:Uint8Array.from([10,10,10,255,20,20,20,255,30,30,30,255,40,40,40,255])});
@@ -46,6 +95,14 @@ test('clip acquisition cannot pass wrong-window, frozen, or stale decoded frames
   assert.equal(result.verdict,'FAIL',reason);
  }
 });
+test('IA-13 clip acquisition retains missing evidence and any independent measured contradiction',()=>{
+ const healthy={codecOkay:true,cadence:{verdict:'PASS'},nativeCadence:{verdict:'PASS'},hostCadence:{verdict:'PASS'},markerMatch:{verdict:'PASS'}};
+ for(const key of ['cadence','nativeCadence','hostCadence','markerMatch']){
+  const missing={...healthy,[key]:{verdict:'NOT RUN',reason:'required observation missing'}};assert.equal(n.assessClipAcquisition(missing).verdict,'NOT RUN',key);
+  const known={...missing,markerMatch:{verdict:'FAIL',reason:'observed wrong nonce'}};assert.equal(n.assessClipAcquisition(known).verdict,'FAIL');
+ }
+ assert.equal(n.assessClipAcquisition({...healthy,nativeCadence:{verdict:'INCONCLUSIVE'}}).verdict,'INCONCLUSIVE');
+});
 test('Windows owned-title discovery tolerates a bounded native title-update delay',async()=>{
  let attempts=0,elapsed=0;const title='R003B_S2_0123456789abcdef0123';
  const found=await clip.waitForOwnedWindow({title,readWindows:async()=>++attempts<3?[]:[{Id:7,MainWindowTitle:title+' - Chromium'}],now:()=>elapsed,wait:async ms=>{elapsed+=ms;},timeoutMs:500,pollMs:100});
@@ -60,7 +117,7 @@ function markerImage(bytes,{scale=1,x=9,y=7,width=Math.ceil(136*scale)+24,height
 }
 function pixelCapture(){
  const hostFrames=Array.from({length:61},(_,i)=>({index:i+100,hostTime:5000+i*1000/60,nativeTime:4000+i*1000/60,ready:true}));
- const paintLog=hostFrames.map(f=>({nonce:markerNonce,index:f.index,hostMicros:Math.round(f.hostTime*1000),nativeMicros:Math.round(f.nativeTime*1000)}));
+ const paintLog=hostFrames.map(f=>({nonce:markerNonce,index:f.index,hostMicros:Math.round(f.hostTime*1000),nativeMicros:Math.round(f.nativeTime*1000),paintHostTime:f.hostTime}));
  const decodedFrames=hostFrames.map((f,i)=>({videoIndex:i,ptsMs:i*1000/60,marker:clip.decodePanelMarker(markerImage(clip.encodePanelMarker(markerNonce,f.index,f.hostTime,f.nativeTime)))}));
  return {nonce:markerNonce,decodedFrames,hostFrames,paintLog,traceFrames:hostFrames.slice(3,-3).map(f=>({t:f.nativeTime}))};
 }
@@ -86,6 +143,43 @@ test('decoded video pixels bind acquisition to the live nonce and exact native s
  const twentyFPS=changed();for(let i=0;i<twentyFPS.decodedFrames.length;i++)twentyFPS.decodedFrames[i].marker=healthy.decodedFrames[i-i%3].marker;assert.equal(verdict(twentyFPS).verdict,'INCONCLUSIVE','60fps encoding of20fps displayed samples cannot qualify');
  const missingCoverage=changed();missingCoverage.traceFrames.at(-1).t+=200;assert.match(verdict(missingCoverage).reason,/does not cover/);
 });
+test('IA-13 decoded backwards native time is a contradiction while equal or slow clocks cannot qualify coverage',()=>{
+ const healthy=pixelCapture(),replaceTime=(value,index,time)=>{value.hostFrames[index].nativeTime=time;value.paintLog[index].nativeMicros=Math.round(time*1000);value.decodedFrames[index].marker=clip.decodePanelMarker(markerImage(clip.encodePanelMarker(value.nonce,value.hostFrames[index].index,value.hostFrames[index].hostTime,time)));};
+ assert.equal(clip.qualifyClipFrames(healthy).verdict,'PASS');
+ const backwards=structuredClone(healthy);replaceTime(backwards,30,backwards.hostFrames[29].nativeTime-100);
+ for(const traceFrames of [backwards.traceFrames,undefined])assert.equal(clip.qualifyClipFrames({...backwards,traceFrames}).verdict,'FAIL','a decreasing identified native clock cannot become a coverage limitation');
+ const equal=structuredClone(healthy);replaceTime(equal,30,equal.hostFrames[29].nativeTime);assert.equal(clip.qualifyClipFrames(equal).verdict,'INCONCLUSIVE');
+ const slow=structuredClone(healthy);for(let i=0;i<slow.hostFrames.length;i++){const f=slow.hostFrames[i];f.hostTime=5000+i*50;replaceTime(slow,i,4000+i*50);slow.paintLog[i].hostMicros=Math.round(f.hostTime*1000);slow.paintLog[i].paintHostTime=f.hostTime;slow.decodedFrames[i].ptsMs=i*50;}slow.traceFrames=slow.hostFrames.slice(3,-3).map(f=>({t:f.nativeTime}));assert.equal(clip.qualifyClipFrames(slow).verdict,'INCONCLUSIVE');
+ assert.equal(clip.qualifyClipFrames({...healthy,traceFrames:undefined}).verdict,'NOT RUN');
+ const missingTime=structuredClone(healthy);delete missingTime.traceFrames[0].t;assert.equal(clip.qualifyClipFrames(missingTime).verdict,'NOT RUN','missing raw trace timestamps do not prove a coverage violation');
+ const missingPaint=structuredClone(healthy);delete missingPaint.paintLog[30].paintHostTime;assert.equal(clip.qualifyClipFrames(missingPaint).verdict,'NOT RUN','a host sample timestamp cannot substitute for the actual marker paint interval');
+ missingPaint.decodedFrames[0].marker.nonce='f'.repeat(20);assert.equal(clip.qualifyClipFrames(missingPaint).verdict,'FAIL','an independent nonce contradiction survives the missing paint observation');
+ const rawBackwards=structuredClone(healthy);rawBackwards.traceFrames[5].t=rawBackwards.traceFrames[4].t-100;delete rawBackwards.traceFrames.at(-1).t;assert.equal(clip.qualifyClipFrames(rawBackwards).verdict,'FAIL','an observed raw clock contradiction survives another missing timestamp');
+ const partial=clip.createClipFrameAdmission(backwards);for(const f of backwards.decodedFrames.slice(0,31))partial.accept(f);assert.equal(partial.current().verdict,'FAIL','the contradiction is published before later frames or cleanup');
+});
+test('IA-13 faithful video of a slow or paused native panel is incomplete coverage while frozen footage against advancing paints fails',()=>{
+ function capture(hostTimes){
+  const hostFrames=hostTimes.map((t,i)=>({index:i+100,hostTime:5000+t,nativeTime:4000+t,ready:true})),paintLog=hostFrames.map(f=>({nonce:markerNonce,index:f.index,hostMicros:Math.round(f.hostTime*1000),nativeMicros:Math.round(f.nativeTime*1000),paintHostTime:f.hostTime}));let visible=0;
+  const decodedFrames=Array.from({length:Math.floor(hostTimes.at(-1)/(1000/60))+1},(_,i)=>{const t=i*1000/60;while(visible+1<hostTimes.length&&hostTimes[visible+1]<=t+1e-8)visible++;const f=hostFrames[visible];return {videoIndex:i,ptsMs:t,marker:clip.decodePanelMarker(markerImage(clip.encodePanelMarker(markerNonce,f.index,f.hostTime,f.nativeTime)))};});
+  return {nonce:markerNonce,hostFrames,paintLog,decodedFrames,traceFrames:hostFrames.slice(1,-1).map(f=>({t:f.nativeTime}))};
+ }
+ for(const [name,times,want]of [['60Hz',Array.from({length:61},(_,i)=>i*1000/60),'PASS'],['20Hz',Array.from({length:21},(_,i)=>i*50),'INCONCLUSIVE'],['10Hz',Array.from({length:11},(_,i)=>i*100),'INCONCLUSIVE'],['native pause',[0,16,32,48,64,80,700,716,732,748,764,780,1000],'INCONCLUSIVE']]){
+  const value=capture(times),result=clip.qualifyClipFrames(value);assert.equal(result.verdict,want,name);const prefix=clip.createClipFrameAdmission(value);for(const frame of value.decodedFrames)assert.notEqual(prefix.accept(frame).verdict,'FAIL',name+' must not checkpoint a false contradiction');
+ }
+ const frozen=capture(Array.from({length:61},(_,i)=>i*1000/60));for(const frame of frozen.decodedFrames)frame.marker=frozen.decodedFrames[0].marker;assert.equal(clip.qualifyClipFrames(frozen).verdict,'FAIL');
+ const wrong=capture(Array.from({length:61},(_,i)=>i*1000/60));wrong.decodedFrames[0].marker.nonce='f'.repeat(20);assert.equal(clip.qualifyClipFrames(wrong).verdict,'FAIL');
+});
+test('IA-13 exact clip collector never checkpoints equal or slow native-clock coverage as a conclusive failure',async()=>{
+ const vm=require('node:vm'),{EventEmitter}=require('node:events'),crypto=require('node:crypto'),path=require('node:path');
+ for(const [name,times,want]of [['equal',[100,116,116,150],'INCONCLUSIVE'],['slow',[100,150,200,250],'INCONCLUSIVE'],['backwards',[100,116,110,150],'FAIL'],['missing',undefined,'NOT RUN']]){
+  const observed=[],inner={process:{platform:'win32'},Buffer,setTimeout,clearTimeout,fs:{existsSync:()=>false},path,crypto:{...crypto,randomBytes:()=>Buffer.from(markerNonce,'hex')},q,clipPixels:{...clip,waitForOwnedWindow:async()=>({MainWindowTitle:'owned'})},createMeasurementPublication:n.createMeasurementPublication,assessClipAcquisition:n.assessClipAcquisition,sourceBoundClipIdentity:n.sourceBoundClipIdentity,
+   spawn(){const proc=new EventEmitter();proc.stderr=new EventEmitter();proc.stdin=new EventEmitter();proc.kill=()=>queueMicrotask(()=>proc.emit('close',0));return proc;}};
+  vm.runInNewContext('this.start=('+n.startNativeClip.toString()+');',inner);
+  const subject={identity:{commit:'a'.repeat(40),tree:'b'.repeat(40),runtimeDigest:'c'.repeat(64)},page:{async waitForFunction(){},async waitForTimeout(){},async evaluate(fn){if(fn.toString().includes('count:'))return {t:0,count:0};}}};
+  const capture=await inner.start(subject,{outputDir:__dirname,ffmpeg:'unused',ffprobe:'unused',fixture:{scene:'bounded stub'},headed:true,onObservation:(result,measurement)=>observed.push({result,measurement})});
+  try{capture.observeTrace({frames:times?.map(t=>({t}))});assert.equal(observed.at(-1).measurement.nativeCadence.verdict,want,name);assert.equal(observed.at(-1).result.verdict,want==='FAIL'?'FAIL':'NOT RUN',name+' requires its missing video siblings');}finally{await capture.abort();}
+ }
+});
 test('owned-window lookup rejects ambiguity and stops at its bounded deadline',async()=>{
  const title='R003B_S2_'+markerNonce;let elapsed=0,attempts=0;
  await assert.rejects(clip.waitForOwnedWindow({title,readWindows:async()=>{attempts++;return [];},now:()=>elapsed,wait:async ms=>{elapsed+=ms;},timeoutMs:300,pollMs:100}),/deadline/);
@@ -109,6 +203,39 @@ test('campaign exports executable bounded cells without browser import or implic
  assert.ok(cells.every(c=>c.timeoutMs>0&&c.dpr===1));
  assert.ok(cells.some(c=>c.kind==='clip'));assert.ok(cells.some(c=>c.kind==='aureole'));
 });
+test('IA-16 natural clips cover halo and sundogs in all three engines and all three motion modes',()=>{
+ const {cells}=require('../tools/qa/r003b_s2_campaign.cjs'),clips=cells.filter(c=>c.kind==='clip');assert.equal(clips.length,18);
+ for(const engine of ['chromium','firefox','webkit'])for(const mode of ['normal','reduced','motionfull'])for(const optic of ['halo','sundogs'])assert.equal(clips.filter(c=>c.engine===engine&&c.mode===mode&&c.optic===optic).length,1,[engine,mode,optic].join('/'));
+});
+test('IA-16 a custom scene hash preserves the reduced-motion full override at every owned callsite',()=>{
+ const {overrides}=require('../tools/qa/r003b_s2_campaign.cjs');
+ for(const suffix of ['&debugOptic=halo','&simTime=06:40&debugOptic=halo','&simTime=12:30&debugOptic=pillar','&simTime=12:30&debugOptic=halo','&debugOptic=sundogs','&motion=other&debugOptic=halo']){
+  const opts=overrides({mode:'motionfull'},{hash:'#lat=24.47&lon=39.61'+suffix}),params=new URLSearchParams(opts.hash.slice(1));assert.equal(opts.reducedMotion,'reduce');assert.deepEqual(params.getAll('motion'),['full']);assert.equal(params.get('lat'),'24.47');assert.equal(params.get('debugOptic'),suffix.includes('pillar')?'pillar':suffix.includes('sundogs')?'sundogs':'halo');
+ }
+});
+test('IA-16 the common report cannot promote natural or reduced-motion rows from traces without required clips',()=>{
+ const {campaign,cells}=require('../tools/qa/r003b_s2_campaign.cjs'),common=require('../tools/qa/r003b_campaign_common.cjs');
+ const attempt=(cell,i)=>{const id='fixture-'+i,tokenDigest=common.sha256(id),terminal={schema:'r003b-observation-terminal/1',attemptId:id,cellId:cell.id,tokenDigest,proof:{kind:'exclusive-kernel-lease'}};terminal.digest=common.sha256(common.stable(terminal));return {id,cellId:cell.id,status:'COMPLETED',failureCustody:{tokenDigest},observationStream:{state:'TERMINAL',terminal},rows:cell.rowIds.map(id=>({id,verdict:id==='S2-10'?'OWNER':'PASS',reason:'synthetic admitted report fixture',evidence:[]}))};};
+ const all=cells.map(attempt),report=attempts=>common.aggregateReport({cells,requiredRows:campaign.requiredRows,attempts}),row=(r,id)=>r.rows.find(v=>v.id===id);
+ const tracesOnly=report(all.filter(a=>!cells.find(c=>c.id===a.cellId).kind.includes('clip')));for(const id of ['S2-02','S2-04'])assert.equal(row(tracesOnly,id).verdict,'NOT RUN',id);
+ const missingFull=report(all.filter(a=>{const c=cells.find(c=>c.id===a.cellId);return c.kind!=='clip'||c.mode!=='motionfull';}));assert.equal(row(missingFull,'S2-04').verdict,'NOT RUN');
+ const complete=report(all);assert.equal(row(complete,'S2-02').verdict,'PASS');assert.equal(row(complete,'S2-04').verdict,'PASS');assert.equal(row(complete,'S2-10').verdict,'OWNER');
+ const failed=structuredClone(all.find(a=>cells.find(c=>c.id===a.cellId).kind==='natural'));failed.rows.find(r=>r.id==='S2-02').verdict='FAIL';assert.equal(row(report([failed,...all.filter(a=>a.id!==failed.id&&cells.find(c=>c.id===a.cellId).kind!=='clip')]),'S2-02').verdict,'FAIL');
+});
+test('X29 independent S2 inventory binds one finite viewing supplement per engine without adding cells',()=>{
+ const {campaign,cells}=require('../tools/qa/r003b_s2_campaign.cjs'),common=require('../tools/qa/r003b_campaign_common.cjs'),carriers=cells.filter(c=>c.viewingSupplement);
+ assert.equal(cells.length,135);assert.equal(carriers.length,3);assert.ok(campaign.requiredRows.includes('X29'));
+ for(const engine of ['chromium','firefox','webkit']){const selected=carriers.filter(c=>c.engine===engine);assert.equal(selected.length,1);const c=selected[0];assert.equal(c.id,engine+'-healthy-normal-day');assert.deepEqual(c.rowIds,['S2-09','X29']);assert.equal(c.timeoutMs,1800000);assert.deepEqual(c.viewingSupplement,common.makeViewingPlan());assert.equal(c.viewingSupplement.inventory.length,36);assert.ok(Object.isFrozen(c.viewingSupplement));}
+ assert.equal(cells.filter(c=>c.kind==='clip').length,18);assert.equal(cells.reduce((sum,c)=>sum+c.timeoutMs,0),48240000);
+ for(const file of ['tools/qa/r003b_campaign_common.cjs','tools/qa/r003b_s1_capture.cjs','tools/qa/r003b_s1_compare.cjs','tools/qa/r003b_s1_analysis.cjs'])assert.ok(campaign.registrationFiles.includes(file),file);
+});
+test('X29 report requires each independent S2 supplement and keeps complete viewing acquisition at OWNER',()=>{
+ const {campaign,cells}=require('../tools/qa/r003b_s2_campaign.cjs'),common=require('../tools/qa/r003b_campaign_common.cjs');
+ const attempts=cells.map((cell,i)=>{const id='x29-fixture-'+i,tokenDigest=common.sha256(id),terminal={schema:'r003b-observation-terminal/1',attemptId:id,cellId:cell.id,tokenDigest,proof:{kind:'exclusive-kernel-lease'}};terminal.digest=common.sha256(common.stable(terminal));return {id,cellId:cell.id,status:'COMPLETED',failureCustody:{tokenDigest},observationStream:{state:'TERMINAL',terminal},rows:cell.rowIds.map(id=>({id,verdict:['X29','S2-10'].includes(id)?'OWNER':'PASS',reason:'controlled admitted report data',evidence:[]}))};});
+ const report=values=>common.aggregateReport({cells,requiredRows:campaign.requiredRows,attempts:values}),find=(r,id)=>r.rows.find(v=>v.id===id);
+ assert.equal(find(report(attempts),'X29')?.verdict,'OWNER');const missing=structuredClone(attempts),carrier=missing.find(a=>a.rows.some(r=>r.id==='X29'));carrier.rows=carrier.rows.filter(r=>r.id!=='X29');assert.equal(find(report(missing),'X29')?.verdict,'NOT RUN');
+ carrier.rows.find(r=>r.id==='S2-09').verdict='FAIL';assert.equal(find(report(missing),'S2-09').verdict,'FAIL');assert.equal(find(report(missing),'X29').verdict,'NOT RUN');
+});
 
 // Independent-review regressions: observations, admission and adjudication are distinct.
 function reviewNatural({adoptionFrame=3,duration=2400,responseDelay=0,frozen=false,baseline=false}={}){
@@ -120,17 +247,57 @@ function reviewNatural({adoptionFrame=3,duration=2400,responseDelay=0,frozen=fal
  const targetAdoption=frozen?null:{type:'body-target-write',clock:'native-performance',t:10000+adoption,property:'--sunlift',beforeTargets:{'--sunx2':'20.0px','--sunlift':'100.0px'},targets:{'--sunx2':'20.0px','--sunlift':'120.0px'}};
  return {schema:'r003b-s2-trace/1',clock:'native-performance-and-rAF',completed:true,frames,events:targetAdoption?[targetAdoption]:[],stimulus:{kind:frozen?'frozen negative control':'natural IntersectionObserver return after Date-only +30min',frozen,targetAdoption,jump:{x:0,y:frozen?0:20},nonzeroJump:!frozen,before:{...frames[0],body:point(21,101),targets:{...frames[0].targets,'--sunlift':'100.0px'}}},aureole:{samples:[],result:{verdict:'INCONCLUSIVE',reason:'synthetic harness supplies no canvas observation'}}};
 }
-function loadCampaignHarness({native={},qa={},performance,filesystem={}}={}){
+function loadCampaignHarness({native={},qa={},performance,filesystem={},common={},capture={}}={}){
  const vm=require('node:vm'),fs=require('node:fs'),path=require('node:path'),filename=path.join(__dirname,'../tools/qa/r003b_s2_campaign.cjs');
- const context={module:{exports:{}},__filename:filename,__dirname:path.dirname(filename),process,Buffer,console,setTimeout,clearTimeout,stubPerformance:performance,require(id){if(id==='./r003b_s2_native.cjs')return {...n,...native};if(id==='./r003b_s2_registration.cjs')return {...q,...qa};if(id==='node:fs')return {...fs,writeFileSync(){},...filesystem};if(id.startsWith('./'))return require(path.join(path.dirname(filename),id));return require(id);}};
+ const context={module:{exports:{}},__filename:filename,__dirname:path.dirname(filename),process,Buffer,console,setTimeout,clearTimeout,stubPerformance:performance,require(id){if(id==='./r003b_s2_native.cjs')return {...n,...native};if(id==='./r003b_s2_registration.cjs')return {...q,...qa};if(id==='./r003b_campaign_common.cjs')return {...require(path.join(path.dirname(filename),id)),...common};if(id==='./r003b_s1_capture.cjs')return {...require(path.join(path.dirname(filename),id)),...capture};if(id==='node:fs')return {...fs,writeFileSync(){},...filesystem};if(id.startsWith('./'))return require(path.join(path.dirname(filename),id));return require(id);}};
  vm.runInNewContext(fs.readFileSync(filename,'utf8')+(performance?'\nperfTrial=stubPerformance;':''),context,{filename});return context.module.exports;
 }
 function reviewContext(kind,{mode='normal',failWrite=false,failClose=false,failRole=null}={}){
- const calls=[],recorded=[];const rowIds={synthetic:['S2-01','S2-03','S2-05'],natural:['S2-02','S2-03','S2-05','S2-11'],firstpaint:['S2-07'],gatec:['S2-08'],healthy:['S2-09'],performance:['S2-12'],aureole:['S2-11'],clip:['S2-10']}[kind];
+ const calls=[],recorded=[];const rowIds={synthetic:['S2-01','S2-03','S2-05'],natural:['S2-02','S2-03','S2-05','S2-11'],firstpaint:['S2-07'],gatec:['S2-08'],healthy:['S2-09'],performance:['S2-12'],aureole:['S2-11'],clip:['S2-02',...(mode==='normal'?[]:['S2-04']),'S2-10']}[kind];
  const ctx={cell:{id:'test-'+kind,kind,mode,engine:'chromium',jump:20,optic:'halo',time:'12:30',scene:'day',rowIds},options:{headed:true,'capture-ffmpeg':'fake','capture-ffprobe':'fake'},outputDir:__dirname,recordRows(rows){for(const r of rows){assert.ok(rowIds.includes(r.id));if(r.verdict==='FAIL')recorded.push(structuredClone(r));}},async writeJSON(){if(failWrite)throw new Error('seeded write failure');},async openSubject(role,options){calls.push({role,options});if(role===failRole)throw new Error('seeded later-role failure');return {role,fixture:options,frame:{locator:()=>({screenshot:async()=>require('../tools/qa/r003b_s1_analysis.cjs').encodePng({width:2,height:2,data:new Uint8Array(16).fill(255)})})},async close(){if(failClose)throw new Error('seeded close failure');}};}};
  return {ctx,calls,recorded};
 }
+test('X29 actual S2 caller publishes existing rows before dispatching the common fresh/readback capture adapters',async()=>{
+ const observations=[],calls=[],packet={controlled:'viewing-packet'},plan={schema:'controlled-plan'},existing={verdict:'PASS',reason:'existing healthy criterion',changed:3,attributed:3,unattributed:0,regions:{sky:{changed:3}}},initObservation=function controlledInit(){};
+ const {ctx,recorded}=reviewContext('healthy');ctx.cell.viewingSupplement=plan;ctx.cell.rowIds.push('X29');ctx.cell.timeoutMs=1800000;const sink=ctx.recordRows;ctx.recordRows=rows=>{observations.push(structuredClone(rows));sink(rows);};
+ const h=loadCampaignHarness({native:{ready:async()=>{},rafDelay:async()=>{},revertAnchorOnly:async()=>({control:true})},qa:{collectGateC:async()=>({}),attributeStaticOptics:images=>images.reverted?existing:{verdict:'NOT RUN',reason:'roles pending'}},capture:{initObservation,captureRecord:async args=>{calls.push({kind:'record',args});return {kind:'record'};},captureStable:async args=>{calls.push({kind:'stable',args});return {kind:'stable'};}},common:{makeViewingPlan:()=>plan,collectViewingSupplement:async(context,adapters)=>{assert.equal(context,ctx);assert.ok(observations.some(rows=>rows.some(r=>r.id==='S2-09'&&r.verdict==='PASS')),'existing result is durably recorded before supplemental acquisition');assert.equal(adapters.initScripts[0].script,initObservation);assert.equal(adapters.initScripts[0].arg.holdMs,0);await adapters.capture({meta:{viewingTargetUtcMs:null},test:'initial'});await adapters.capture({meta:{viewingTargetUtcMs:123},test:'changed-target'});return {row:{id:'X29',verdict:'OWNER',reason:'viewing acquisition complete; judges pending',evidence:[]},packet};}}});
+ const value=await h.runCell(ctx);assert.deepEqual(Array.from(value.rows,r=>r.id),['S2-09','X29']);assert.equal(value.rows[0].verdict,'PASS');assert.equal(value.rows[0].reason,existing.reason);assert.equal(value.rows[1].verdict,'OWNER');assert.equal(value.measurements.changed,3);assert.equal(value.measurements.viewingSupplement,packet);assert.deepEqual(calls.map(c=>c.kind),['record','stable']);assert.ok(calls.every(c=>c.args.strictLayers===false));assert.equal(recorded.length,0);
+});
+test('X29 actual S2 caller preserves earlier FAIL through supplemental acquisition or cleanup failure and withholds absent evidence',async()=>{
+ for(const fault of ['acquisition','cleanup','missing']){
+  const plan={schema:'controlled-plan'},existing={verdict:'FAIL',reason:'observed existing S2 pixel violation',changed:1,attributed:0,unattributed:1,regions:{}},{ctx,recorded}=reviewContext('healthy');ctx.cell.viewingSupplement=plan;ctx.cell.rowIds.push('X29');ctx.cell.timeoutMs=1800000;
+  const h=loadCampaignHarness({native:{ready:async()=>{},rafDelay:async()=>{},revertAnchorOnly:async()=>({control:true})},qa:{collectGateC:async()=>({}),attributeStaticOptics:images=>images.reverted?existing:{verdict:'NOT RUN',reason:'roles pending'}},common:{makeViewingPlan:()=>plan,collectViewingSupplement:async context=>{assert.ok(recorded.some(r=>r.id==='S2-09'&&r.verdict==='FAIL'));if(fault==='missing')return {row:{id:'X29',verdict:'NOT RUN',reason:'required viewing sample absent',evidence:[]},packet:{complete:false}};if(fault==='cleanup')context.recordRows([{id:'X29',verdict:'FAIL',reason:'observed viewing defect before cleanup',evidence:[]}]);throw new Error('controlled supplemental '+fault+' failure');}}});
+  if(fault==='missing'){const value=await h.runCell(ctx);assert.equal(value.rows.find(r=>r.id==='S2-09').verdict,'FAIL');assert.equal(value.rows.find(r=>r.id==='X29')?.verdict,'NOT RUN');}else await assert.rejects(h.runCell(ctx),new RegExp('controlled supplemental '+fault));
+  assert.ok(recorded.some(r=>r.id==='S2-09'&&r.verdict==='FAIL'),fault);if(fault==='cleanup')assert.ok(recorded.some(r=>r.id==='X29'&&r.verdict==='FAIL'));
+ }
+});
+test('IA-16 clip cells acquire baseline, repeated baseline and candidate with identical full-motion fixture inputs',async()=>{
+ const captures=[],pass={verdict:'PASS',reason:'admitted synthetic acquisition'},h=loadCampaignHarness({native:{ready:async()=>{},rafDelay:async()=>{},assessNaturalStimulus:()=>pass,sampleNatural:async(s,{onTrace})=>{const value=reviewNatural({baseline:s.role!=='candidate'});onTrace(value);return value;},startNativeClip:async(s,options)=>{captures.push({role:s.role,fixture:options.fixture});return {observeTrace(){},async finish(){options.onObservation(pass);return {...pass,filename:s.role+'.mkv',trace:s.role+'-trace.json',markers:s.role+'-markers.json',nonce:s.role};},async abort(){}};}},qa:{assessRegistration:()=>pass}}),{ctx,calls}=reviewContext('clip',{mode:'motionfull'});
+ const result=await h.runCell(ctx);assert.deepEqual(calls.map(c=>c.role),['baseline','control','candidate']);assert.deepEqual(captures.map(c=>c.role),['baseline','control','candidate']);
+ for(const call of calls){assert.equal(call.options.reducedMotion,'reduce');assert.equal(new URLSearchParams(call.options.hash.slice(1)).get('motion'),'full');assert.equal(call.options.instant,'2026-09-07T03:40:00Z');assert.equal(new URLSearchParams(call.options.hash.slice(1)).has('simTime'),false);}
+ for(const capture of captures){assert.equal(capture.fixture.role,capture.role);assert.equal(capture.fixture.options.hash,calls[0].options.hash);}
+ for(const id of ['S2-02','S2-04'])assert.equal(result.rows.find(r=>r.id===id)?.verdict,'PASS',id);assert.equal(result.rows.find(r=>r.id==='S2-10').verdict,'OWNER');
+});
+test('IA-16 every clip dependency withholds missing capture and retains known failure before a later role fails',async()=>{
+ const driver=require('../tools/qa/r003b_s2_campaign.cjs'),missing=reviewContext('clip',{mode:'motionfull'});delete missing.ctx.options['capture-ffmpeg'];const unavailable=await driver.runCell(missing.ctx);for(const id of ['S2-02','S2-04','S2-10'])assert.equal(unavailable.rows.find(r=>r.id===id)?.verdict,'NOT RUN',id);
+ const fail={verdict:'FAIL',reason:'decoded nonce contradicts capture'},h=loadCampaignHarness({native:{ready:async()=>{},rafDelay:async()=>{},assessNaturalStimulus:()=>({verdict:'PASS',reason:'admitted stimulus'}),sampleNatural:async(s,{onTrace})=>{const value=reviewNatural({baseline:true});onTrace(value);return value;},startNativeClip:async(s,options)=>({observeTrace(){},async finish(){options.onObservation(fail);return {...fail,filename:'baseline.mkv',trace:'baseline.json',markers:'markers.json',nonce:'baseline'};},async abort(){}})}}),context=reviewContext('clip',{mode:'motionfull',failRole:'control'});
+ await assert.rejects(h.runCell(context.ctx),/later-role/);for(const id of ['S2-02','S2-04','S2-10'])assert.ok(context.recorded.some(r=>r.id===id&&r.verdict==='FAIL'),id);
+});
 function reviewPerformance(style=2){return {trace:trace(),p95:1000/60,maxGap:1000/60,longTasks:[],longTasksSupported:true,longTasksComplete:true,styleTrace:{started:true,completed:true},styleP95Ms:style,styleTotalMs:style,events:style===null?[]:[{name:'UpdateLayoutTree',ph:'X',dur:style*1000,ts:100000}]};}
+for(const criterion of ['registration','retarget','body','baseline-peak','natural-registration','natural-peak','frozen','snap'])test('partial trace actual caller publishes '+criterion+' FAIL before later acquisition, write or close failure',async()=>{
+ for(const stage of criterion==='snap'?['write','close']:['acquisition','write','close'])for(const bad of [false,true]){
+  const kind=criterion==='snap'?'firstpaint':['natural-registration','natural-peak','frozen'].includes(criterion)?'natural':'synthetic',{ctx,recorded}=reviewContext(kind);if(criterion==='retarget')ctx.cell.kind='retarget';let delivered=false,affectedRole;
+  const isAffected=(role,frozen)=>criterion==='frozen'?role==='candidate'&&frozen:['baseline-peak','natural-peak'].includes(criterion)?role==='baseline'&&!frozen:role==='candidate'&&!frozen;
+  function acquire(s,options={},firstPaint=false){let value;if(kind==='natural'||firstPaint)value=reviewNatural({baseline:s.role!=='candidate',frozen:firstPaint||options.frozen});else{value=baselinePeakFixture().synthetic;if(s.role==='candidate')for(const f of value.frames){const model=q.exactModel({start:value.stimulus.start,end:value.stimulus.end,time:f.elapsedMs,representation:'px'});f.optics=Object.fromEntries(q.OPTICS.map(k=>[k,point(model.optics.x,model.optics.y)]));}value.events=[{type:'retarget',before:sample(700),after:sample(700)}];}
+   if(isAffected(s.role,options.frozen)){if(bad){const f=value.frames[20];if(criterion==='body'){f.body.y+=2;for(const o of Object.values(f.optics))o.y+=2;}else if(['frozen','snap'].includes(criterion))f.body.y+=1;else if(criterion.includes('peak'))f.optics.sunhalo.y+=2;else f.optics.sunhalo.x+=2;}delete value.frames[150].optics.sunhalo.x;affectedRole=s.role;}
+   options.onTrace?.(value);if(isAffected(s.role,options.frozen)){delivered=true;if(stage==='acquisition')throw new Error('controlled later acquisition failure');}return value;
+  }
+  const h=loadCampaignHarness({native:{sampleSynthetic:async(s,o)=>acquire(s,o),sampleNatural:async(s,o)=>acquire(s,o),readFirstPaint:async s=>acquire(s,{},true)}});
+  const write=ctx.writeJSON;ctx.writeJSON=async(...args)=>{if(delivered&&stage==='write')throw new Error('controlled later write failure');return write(...args);};const open=ctx.openSubject;ctx.openSubject=async(...args)=>{const s=await open(...args);s.close=async()=>{if(delivered&&s.role===affectedRole&&stage==='close')throw new Error('controlled later close failure');};return s;};
+  await assert.rejects(h.runCell(ctx),/controlled later/);const required=criterion==='baseline-peak'?['S2-01']:criterion==='body'?['S2-05']:criterion==='snap'?['S2-07']:criterion==='frozen'?['S2-02','S2-05']:criterion==='natural-peak'?['S2-02']:criterion==='natural-registration'?['S2-02','S2-03']:['S2-03'];
+  for(const id of required)assert.equal(recorded.some(r=>r.id===id&&r.verdict==='FAIL'),bad,criterion+' '+stage+' '+id+' bad='+bad);
+ }
+});
 test('IA-07 actual target-adoption alignment tolerates IO scheduling but retains body-response and duration defects',()=>{
  const baseline=reviewNatural(),candidate=reviewNatural({adoptionFrame:4});
  assert.equal(q.compareBodyTraces(baseline,candidate,{alignment:'target-adoption'}).verdict,'PASS');
@@ -183,7 +350,7 @@ test('performance admission retains FF/WK style scope and records a long-task FA
 test('all S2 cell families checkpoint adjudicated failures before artifact, cleanup, or later-role awaits',async()=>{
  const failure={verdict:'FAIL',reason:'seeded admitted measurement violation'},notRun={verdict:'NOT RUN',reason:'waiting for the required roles'},value={...sample(),hidden:['.atmo>.sun','.sunhaze','.anticrep'].map(selector=>({selector,display:'none'}))};
  for(const kind of ['natural','firstpaint','gatec','healthy','aureole','clip'])for(const stage of ['write','close']){
-  const native={ready:async()=>{},rafDelay:async()=>{},readFirstPaint:async()=>trace(),sampleNatural:async(s,o={})=>{const v=reviewNatural({baseline:s.role==='baseline',frozen:o.frozen});o.onTrace?.(v);return v;},assessNaturalStimulus:()=>failure,assayAureole:async(s,{onObservation})=>{onObservation(failure);if(stage==='write')throw new Error('seeded inner assay artifact failure');return {result:failure};},revertAnchorOnly:async()=>({control:'synthetic'}),startNativeClip:async(s,options)=>({finish:async()=>{options.onObservation(failure);throw new Error('seeded inner clip artifact failure');},abort:async()=>{}})};
+  const native={ready:async()=>{},rafDelay:async()=>{},readFirstPaint:async()=>trace(),sampleNatural:async(s,o={})=>{const v=reviewNatural({baseline:s.role==='baseline',frozen:o.frozen});o.onTrace?.(v);return v;},assessNaturalStimulus:()=>failure,assayAureole:async(s,{onObservation})=>{onObservation(failure);if(stage==='write')throw new Error('seeded inner assay artifact failure');return {result:failure};},revertAnchorOnly:async()=>({control:'synthetic'}),startNativeClip:async(s,options)=>({observeTrace(){},finish:async()=>{options.onObservation(failure);throw new Error('seeded inner clip artifact failure');},abort:async()=>{}})};
   const qa={assessSnap:()=>failure,collectGateC:async()=>value,assessGateC:()=>failure,attributeStaticOptics:images=>images.reverted?failure:notRun};
   const h=loadCampaignHarness({native,qa}),{ctx,recorded}=reviewContext(kind);ctx.writeJSON=async()=>{if(stage==='write'&&recorded.length)throw new Error('seeded artifact failure');};const open=ctx.openSubject;ctx.openSubject=async(...args)=>{const subject=await open(...args);subject.close=async()=>{if(stage==='close'&&recorded.length)throw new Error('seeded cleanup failure');};return subject;};
   await assert.rejects(h.runCell(ctx),/seeded/,kind+' '+stage);assert.ok(recorded.length,kind+' '+stage+' lost its observed FAIL');

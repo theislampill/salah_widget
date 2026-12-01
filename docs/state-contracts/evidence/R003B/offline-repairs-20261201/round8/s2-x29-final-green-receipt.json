@@ -1,0 +1,51 @@
+{
+  "schema": "r003b-s2-x29-caller-green/1",
+  "createdAtUtc": "2026-12-01T19:32:05.930022+00:00",
+  "command": [
+    "node",
+    "--max-old-space-size=256",
+    "--test",
+    "--test-concurrency=1",
+    "--test-reporter=tap",
+    "tests/r003b-s2-source.test.cjs",
+    "tests/r003b-s2-registration.test.cjs",
+    "tests/r003b-s2-assay.test.cjs",
+    "tests/r003b-s2-instruments.test.cjs"
+  ],
+  "cwd": "<WORKSPACE>/r003b-s2",
+  "exitCode": 0,
+  "sourceFilesBeforeRun": {
+    "tools/qa/r003b_s2_registration.cjs": "b491a79cc71d95a6876eac776915026f810b3187b2d66e65c0e898496d9891a4",
+    "tools/qa/r003b_s2_native.cjs": "5630f79471713bfdbf9cfd115dd8dd00b1bc9fc348816977b560fc346f73bdc3",
+    "tools/qa/r003b_s2_campaign.cjs": "dbbd67de0f4020d160d3bbaccdf7829d73496380b24643c360bccb655ec2048f",
+    "tools/qa/r003b_s2_clip.cjs": "5d56772a3933169a214a9b62defa217c36c51b696b942147645d9aaa74305e74",
+    "tools/qa/r003b_s2_aureole.mjs": "9df8ad122d5b421a7ae3b54bfc7b4f09a8c2b4c088acce6aaf181f0b24fa8863",
+    "tools/qa/r003b_campaign_common.cjs": "4f1b5d57b2447244c7d17ba23567cddb349658d5e6e663fd39167d549dfbe5bd",
+    "tools/qa/r003b_s1_capture.cjs": "d36a5abf69bb6c2047185f7a9ca8eb33e8526960f11bc6ce299d3af5e518b161",
+    "tools/qa/r003b_s1_compare.cjs": "c48f204c992815d77b87b5cde9fab700a59dbc49d7a23703ab7e41ebcb39a8b7",
+    "tools/qa/r003b_s1_analysis.cjs": "b052754fe45e16411dbfc43e95cf4f3a69befcd9e0224333d688fe5a28f3260b",
+    "tests/r003b-s2-source.test.cjs": "d80a884b69c30d319d25b2256f3f1b3993211313aeb90f6e3d1fb80bfb5c17e3",
+    "tests/r003b-s2-registration.test.cjs": "24fc84e19efe51616b17aa2ba748b765d940641655c4d80226e716f37187e9e2",
+    "tests/r003b-s2-assay.test.cjs": "504cbe5531d15bb0add327bf62a2e97e6512f5055bf137df1ef401c3ce3db494",
+    "tests/r003b-s2-instruments.test.cjs": "be2523658bbf0bf0b3179cb11d4ed6dc188a214ac1c9f185f9bea4debfa93dcb"
+  },
+  "sourceFilesAfterRun": {
+    "tools/qa/r003b_s2_registration.cjs": "b491a79cc71d95a6876eac776915026f810b3187b2d66e65c0e898496d9891a4",
+    "tools/qa/r003b_s2_native.cjs": "5630f79471713bfdbf9cfd115dd8dd00b1bc9fc348816977b560fc346f73bdc3",
+    "tools/qa/r003b_s2_campaign.cjs": "dbbd67de0f4020d160d3bbaccdf7829d73496380b24643c360bccb655ec2048f",
+    "tools/qa/r003b_s2_clip.cjs": "5d56772a3933169a214a9b62defa217c36c51b696b942147645d9aaa74305e74",
+    "tools/qa/r003b_s2_aureole.mjs": "9df8ad122d5b421a7ae3b54bfc7b4f09a8c2b4c088acce6aaf181f0b24fa8863",
+    "tools/qa/r003b_campaign_common.cjs": "4f1b5d57b2447244c7d17ba23567cddb349658d5e6e663fd39167d549dfbe5bd",
+    "tools/qa/r003b_s1_capture.cjs": "d36a5abf69bb6c2047185f7a9ca8eb33e8526960f11bc6ce299d3af5e518b161",
+    "tools/qa/r003b_s1_compare.cjs": "c48f204c992815d77b87b5cde9fab700a59dbc49d7a23703ab7e41ebcb39a8b7",
+    "tools/qa/r003b_s1_analysis.cjs": "b052754fe45e16411dbfc43e95cf4f3a69befcd9e0224333d688fe5a28f3260b",
+    "tests/r003b-s2-source.test.cjs": "d80a884b69c30d319d25b2256f3f1b3993211313aeb90f6e3d1fb80bfb5c17e3",
+    "tests/r003b-s2-registration.test.cjs": "24fc84e19efe51616b17aa2ba748b765d940641655c4d80226e716f37187e9e2",
+    "tests/r003b-s2-assay.test.cjs": "504cbe5531d15bb0add327bf62a2e97e6512f5055bf137df1ef401c3ce3db494",
+    "tests/r003b-s2-instruments.test.cjs": "be2523658bbf0bf0b3179cb11d4ed6dc188a214ac1c9f185f9bea4debfa93dcb"
+  },
+  "sourceUnchangedDuringRun": true,
+  "stdout": "<WORKSPACE>/r003b-round8/s2-x29-final-green.tap",
+  "stdoutSha256": "be369df481fe14f3f78ad18bcedcb522fb39ef5cbcb5d9254ca2375e75830925",
+  "scope": "Four-file bounded Node qualification including exact S2 caller and shared report API. Native supplemental acquisition/capture boundaries are controlled in caller tests. No browser, build or full registered suite."
+}

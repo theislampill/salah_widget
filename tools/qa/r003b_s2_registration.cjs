@@ -68,28 +68,31 @@ function anchorRepresentation(html){
  if(/%$/.test(values['--sunvx'])&&/%$/.test(values['--sunvy']))return 'percentage';
  throw new Error('solar anchor output does not match either declared positional model');
 }
-function traceProblems(trace){
- const errors=[];
- if(!trace||trace.schema!=='r003b-s2-trace/1')return ['missing trace schema'];
- if(trace.clock!=='native-performance-and-rAF')errors.push('frame timing clock is not native performance/rAF');
- if(!Array.isArray(trace.frames)||trace.frames.length<3)return [...errors,'missing native frames'];
- let last=-Infinity,displayed=0;
- for(const f of trace.frames){
-  if(!Number.isFinite(f.t)||f.t<=last)errors.push('nonmonotonic or missing frame time');last=f.t;
-  if(!f.body||!Number.isFinite(f.body.x)||!Number.isFinite(f.body.y))errors.push('unreadable body');
-  for(const key of OPTICS){const o=f.optics?.[key];if(!o||!Number.isFinite(o.x)||!Number.isFinite(o.y)||!Number.isFinite(o.opacity))errors.push('missing optic '+key);else if(o.displayed)displayed++;}
+const readablePoint=value=>Number.isFinite(value?.x)&&Number.isFinite(value?.y);
+// Global binding, independent readable units and whole-trace coverage are
+// different evidence. Missing later data never retracts an admitted earlier unit.
+function traceAdmission(trace){
+ const globalProblems=[];if(trace?.schema!=='r003b-s2-trace/1')globalProblems.push('missing trace schema');if(trace?.clock!=='native-performance-and-rAF')globalProblems.push('frame timing clock is not native performance/rAF');
+ const problems=globalProblems.slice(),units=[],bound=!globalProblems.length;if(!bound)return {bound,globalProblems,problems,units};
+ const frames=Array.isArray(trace.frames)?trace.frames:[];if(frames.length<3)problems.push('missing native frames');let last=-Infinity,displayed=0;
+ for(const [index,frame]of frames.entries()){
+  const f=frame??{},timed=Number.isFinite(f.t)&&f.t>last;if(timed)last=f.t;else problems.push('nonmonotonic or missing frame time');
+  const body=readablePoint(f.body)?f.body:null;if(!body)problems.push('unreadable body');const optics={};
+  for(const key of OPTICS){const o=f.optics?.[key];if(!readablePoint(o)||!Number.isFinite(o.opacity)||typeof o.displayed!=='boolean')problems.push('missing optic '+key);else{optics[key]=o;if(o.displayed)displayed++;}}
+  units.push({index,frame:f,timed,body,optics});
  }
- if(!displayed)errors.push('no displayed optic');
- if(!trace.completed)errors.push('incomplete capture');
- return [...new Set(errors)];
+ if(!displayed)problems.push('no displayed optic');if(trace.completed!==true)problems.push('incomplete capture');
+ return {bound,globalProblems,problems:[...new Set(problems)],units};
 }
+function traceProblems(trace){return traceAdmission(trace).problems;}
 function assessRegistration(trace,{dynamic=.5,settled=.25}={}){
- const errors=traceProblems(trace);if(errors.length)return {verdict:'NOT RUN',reason:errors.join('; ')};
- let max=0,settledMax=0,settledFrames=0;
- for(const f of trace.frames)for(const o of Object.values(f.optics)){if(!o.displayed)continue;const d=Math.hypot(o.x-f.body.x,o.y-f.body.y);max=Math.max(max,d);if(f.settled){settledMax=Math.max(settledMax,d);settledFrames++;}}
- if(!settledFrames)return {verdict:'NOT RUN',reason:'missing settled native observation'};
- const cadence=captureCadence(trace.frames),within=max<=dynamic&&settledMax<=settled;
- return {verdict:!within?'FAIL':cadence.verdict==='PASS'?'PASS':'INCONCLUSIVE',reason:!within?'absolute two-axis bound exceeded; no control/static subtraction':cadence.verdict==='PASS'?'absolute two-axis centres; no control/static subtraction':'sample gap leaves rendered-frame coverage unproved',max,settledMax,cadence,limits:{dynamic,settled}};
+ const admitted=traceAdmission(trace);if(!admitted.bound)return {verdict:'NOT RUN',reason:admitted.globalProblems.join('; ')};
+ let max=0,settledMax=0,settledFrames=0,observations=0;
+ for(const u of admitted.units){if(!u.timed||!u.body)continue;for(const o of Object.values(u.optics)){if(!o.displayed)continue;const d=Math.hypot(o.x-u.body.x,o.y-u.body.y);observations++;max=Math.max(max,d);if(u.frame.settled===true){settledMax=Math.max(settledMax,d);settledFrames++;}}}
+ const metrics={max,settledMax,observations,limits:{dynamic,settled},coverageProblems:admitted.problems};
+ if(max>dynamic||settledMax>settled)return {verdict:'FAIL',reason:'absolute two-axis bound exceeded in an independently readable observation; no control/static subtraction',...metrics};
+ if(admitted.problems.length||!settledFrames)return {verdict:'NOT RUN',reason:admitted.problems.join('; ')||'missing settled native observation',...metrics};
+ const cadence=captureCadence(trace.frames);return {verdict:cadence.verdict==='PASS'?'PASS':'INCONCLUSIVE',reason:cadence.verdict==='PASS'?'absolute two-axis centres; no control/static subtraction':'sample gap leaves rendered-frame coverage unproved',...metrics,cadence};
 }
 function quantile(a,p){if(!a.length)return null;const s=a.slice().sort((x,y)=>x-y);return s[Math.min(s.length-1,Math.floor(p*s.length))];}
 function captureCadence(frames,{minFps=30,maxGapMs=1000/30+1}={}){
@@ -100,7 +103,7 @@ function captureCadence(frames,{minFps=30,maxGapMs=1000/30+1}={}){
  return {verdict:fps>=minFps&&maxGap<=maxGapMs?'PASS':'INCONCLUSIVE',fps,maxGapMs:maxGap,p95GapMs:quantile(gaps,.95),frames:times.length,reason:'actual frame timestamps; encoder nominal FPS is not acquisition evidence'};
 }
 function compareBodyTraces(baseline,candidate,{limit=.25,alignment='sampler'}={}){
- const errors=[...traceProblems(baseline),...traceProblems(candidate)];if(errors.length)return {verdict:'NOT RUN',reason:errors.join('; ')};
+ const admissions=[traceAdmission(baseline),traceAdmission(candidate)];if(admissions.some(a=>!a.bound))return {verdict:'NOT RUN',reason:admissions.flatMap(a=>a.globalProblems).join('; ')};const errors=admissions.flatMap(a=>a.problems);
  let baseOrigin=0,candidateOrigin=0;
  if(alignment==='target-adoption'){
   const events=[baseline,candidate].map(trace=>trace.stimulus?.targetAdoption);
@@ -108,11 +111,15 @@ function compareBodyTraces(baseline,candidate,{limit=.25,alignment='sampler'}={}
   for(const key of ['--sunlift','--sunx2'])if(events.some(e=>!Number.isFinite(parseFloat(e.targets[key]))||!Number.isFinite(parseFloat(e.beforeTargets[key])))||events[0].targets[key]!==events[1].targets[key]||events[0].beforeTargets[key]!==events[1].beforeTargets[key])return {verdict:'NOT RUN',reason:'body comparison requires the same observed old/new target values'};
   [baseOrigin,candidateOrigin]=events.map(e=>e.t);
  }else if(alignment!=='sampler')throw new Error('unknown body alignment');
- const time=(f,origin)=>alignment==='target-adoption'?f.t-origin:f.elapsedMs;
- let maximum=0,count=0,gap=false;const b=baseline.frames;
- for(const c of candidate.frames){const t=time(c,candidateOrigin);const i=b.findIndex(f=>time(f,baseOrigin)>=t);if(i<1)continue;const l=b[i-1],r=b[i],lt=time(l,baseOrigin),rt=time(r,baseOrigin),u=(t-lt)/(rt-lt);if(rt-lt>100)gap=true;maximum=Math.max(maximum,Math.hypot(c.body.x-(l.body.x+(r.body.x-l.body.x)*u),c.body.y-(l.body.y+(r.body.y-l.body.y)*u)));count++;}
- if(count<3)return {verdict:'NOT RUN',reason:'no common elapsed-time range'};
- return {verdict:maximum>limit?'FAIL':gap?'INCONCLUSIVE':'PASS',maxDifference:maximum,limit,comparedFrames:count,alignment,origins:{baseline:baseOrigin,candidate:candidateOrigin},reason:gap?'body interpolation gap >100ms; any already observed violation remains FAIL':alignment==='target-adoption'?'aligned only to independently observed body target writes; no response-onset fit or position subtraction':'sampler-aligned synthetic stimulus; linear interpolation between real baseline samples'};
+ const observations=(admission,origin)=>{const values=[];let previous=-Infinity;for(const u of admission.units){if(!u.timed||!u.body)continue;const time=alignment==='target-adoption'?u.frame.t-origin:u.frame.elapsedMs;if(!Number.isFinite(time)||time<=previous){errors.push('missing or nonmonotonic body comparison time');continue;}previous=time;values.push({time,body:u.body});}return values;};
+ let maximum=0,count=0,gap=false;const b=observations(admissions[0],baseOrigin),candidates=observations(admissions[1],candidateOrigin);
+ for(const c of candidates){const exact=b.find(f=>Math.abs(f.time-c.time)<=1e-7);let expected=exact?.body;if(!expected){const i=b.findIndex(f=>f.time>c.time);if(i<1)continue;const l=b[i-1],r=b[i],span=r.time-l.time;if(span>100){gap=true;continue;}const u=(c.time-l.time)/span;expected={x:l.body.x+(r.body.x-l.body.x)*u,y:l.body.y+(r.body.y-l.body.y)*u};}maximum=Math.max(maximum,Math.hypot(c.body.x-expected.x,c.body.y-expected.y));count++;}
+ const metrics={maxDifference:maximum,limit,comparedFrames:count,alignment,origins:{baseline:baseOrigin,candidate:candidateOrigin},coverageProblems:[...new Set(errors)]};
+ if(maximum>limit)return {verdict:'FAIL',reason:'independently admitted body observation pair exceeds the unchanged0.25px bound',...metrics};
+ if(errors.length)return {verdict:'NOT RUN',reason:[...new Set(errors)].join('; '),...metrics};
+ if(count<3&&!gap)return {verdict:'NOT RUN',reason:'no common elapsed-time range',...metrics};
+ const cadence=[captureCadence(baseline.frames),captureCadence(candidate.frames)],limited=gap||cadence.some(c=>c.verdict!=='PASS');
+ return {verdict:limited?'INCONCLUSIVE':'PASS',...metrics,cadence,reason:gap?'body interpolation gap >100ms is not an independently measured body discrepancy':limited?'native cadence leaves body trajectory coverage unproved':alignment==='target-adoption'?'aligned only to independently observed body target writes; no response-onset fit or position subtraction':'sampler-aligned synthetic stimulus; linear interpolation between real baseline samples'};
 }
 // This function is deliberately serialisable for frame.evaluate. It is test-only.
 function readCentresInPage(){
@@ -168,26 +175,26 @@ function assessGateC({baseline,control,candidate,mutant,requiredOptics}){
  return {verdict,reason:failures.length?failures.join('; '):missing.length?missing.join('; '):limits.length?limits.join('; '):'per-optic appearance preserved within its own measured control; required stimulus aligned and its centre-screen discriminator rejected',failures,missing,limitations:limits,metrics:{max,mutantMax,visible,requiredOptics,perOptic}};
 }
 function assessSnap(trace,{candidate=false}={}){
- const problems=traceProblems(trace);if(problems.length)return {verdict:'NOT RUN',reason:problems.join('; ')};
- let maximumBody=0,maximumAnchor=0,maximumRaw=0;
- for(const f of trace.frames){
-  const b={x:parseFloat(f.targets['--sunx2']),y:parseFloat(f.targets['--sunlift'])};
-  const pct=f.targets['--sunvy'].trim().endsWith('%'),o={x:parseFloat(f.targets['--sunvx'])*(pct?(f.card.width-2)/100:1),y:parseFloat(f.targets['--sunvy'])*(pct?(f.card.height-2)/100:1)};
+ const admitted=traceAdmission(trace);if(!admitted.bound)return {verdict:'NOT RUN',reason:admitted.globalProblems.join('; ')};const problems=admitted.problems.slice();let maximumBody=0,maximumAnchor=0,maximumRaw=0;
+ const length=(value,span)=>{if(typeof value!=='string'||!Number.isFinite(parseFloat(value)))return null;return /px\s*$/.test(value)?parseFloat(value):/%\s*$/.test(value)&&Number.isFinite(span)?parseFloat(value)*span/100:null;};
+ for(const u of admitted.units){if(!u.timed)continue;const f=u.frame,card=f.card,validCard=readablePoint(card)&&Number.isFinite(card.width)&&Number.isFinite(card.height)&&card.width>2&&card.height>2;
+  const b={x:length(f.targets?.['--sunx2']),y:length(f.targets?.['--sunlift'])},o={x:length(f.targets?.['--sunvx'],validCard?card.width-2:undefined),y:length(f.targets?.['--sunvy'],validCard?card.height-2:undefined)};
+  const bodyTarget=readablePoint(b),anchorTarget=readablePoint(o);if(!validCard||!bodyTarget||!anchorTarget)problems.push('missing snap target/card observation');
   // Parent element positions share the card's padding origin, one border pixel in.
-  const origin={x:f.card.x-f.card.width/2+1,y:f.card.y-f.card.height/2+1};
-  maximumBody=Math.max(maximumBody,Math.hypot(f.body.x-origin.x-b.x,f.body.y-origin.y-b.y));
-  for(const optic of Object.values(f.optics)){if(!optic.displayed)continue;maximumAnchor=Math.max(maximumAnchor,Math.hypot(optic.x-origin.x-o.x,optic.y-origin.y-o.y));maximumRaw=Math.max(maximumRaw,Math.hypot(optic.x-f.body.x,optic.y-f.body.y));}
+  const origin=validCard?{x:card.x-card.width/2+1,y:card.y-card.height/2+1}:null;
+  if(u.body&&origin&&bodyTarget)maximumBody=Math.max(maximumBody,Math.hypot(u.body.x-origin.x-b.x,u.body.y-origin.y-b.y));
+  for(const optic of Object.values(u.optics)){if(!optic.displayed)continue;if(origin&&anchorTarget)maximumAnchor=Math.max(maximumAnchor,Math.hypot(optic.x-origin.x-o.x,optic.y-origin.y-o.y));if(u.body)maximumRaw=Math.max(maximumRaw,Math.hypot(optic.x-u.body.x,optic.y-u.body.y));}
  }
- return {verdict:maximumBody<=.25&&maximumAnchor<=.25&&(!candidate||maximumRaw<=.25)?'PASS':'FAIL',reason:'snap timing relative to each exact target; baseline static percentage displacement retained, candidate absolute bound unchanged',maximumBody,maximumAnchor,maximumRaw};
+ const metrics={maximumBody,maximumAnchor,maximumRaw,coverageProblems:[...new Set(problems)]};
+ if(maximumBody>.25||maximumAnchor>.25||candidate&&maximumRaw>.25)return {verdict:'FAIL',reason:'independently admitted snap observation exceeds its unchanged0.25px bound; baseline static percentage displacement retained',...metrics};
+ if(problems.length)return {verdict:'NOT RUN',reason:[...new Set(problems)].join('; '),...metrics};
+ const cadence=captureCadence(trace.frames);return {verdict:cadence.verdict==='PASS'?'PASS':'INCONCLUSIVE',reason:cadence.verdict==='PASS'?'snap timing relative to each exact target; baseline static percentage displacement retained, candidate absolute bound unchanged':'native cadence leaves snap coverage unproved',...metrics,cadence};
 }
 function assessFrozenControl(trace,{candidate=false}={}){
- const problems=traceProblems(trace);if(problems.length)return {verdict:'NOT RUN',reason:problems.join('; ')};
- const before=trace.stimulus?.before?.targets;
- if(!before||!Number.isFinite(parseFloat(before['--sunlift']))||!Number.isFinite(parseFloat(before['--sunx2'])))return {verdict:'NOT RUN',reason:'frozen control has no observed initial body target'};
- let targetExcursion=0;
- for(const f of trace.frames)for(const key of ['--sunlift','--sunx2']){const value=parseFloat(f.targets?.[key]);if(!Number.isFinite(value))return {verdict:'NOT RUN',reason:'frozen control is missing a per-frame target'};targetExcursion=Math.max(targetExcursion,Math.abs(value-parseFloat(before[key])));}
- const snap=assessSnap(trace,{candidate});
- return {...snap,verdict:targetExcursion>1e-6||snap.verdict==='FAIL'?'FAIL':snap.verdict,targetExcursion,reason:targetExcursion>1e-6?'frozen simTime target changed during the return':snap.reason+'; every frozen target remained fixed',baselineRawStatic:candidate?null:snap.maximumRaw};
+ const admitted=traceAdmission(trace);if(!admitted.bound)return {verdict:'NOT RUN',reason:admitted.globalProblems.join('; ')};const before=trace.stimulus?.before?.targets,problems=admitted.problems.slice(),snap=assessSnap(trace,{candidate});let targetExcursion=0;
+ for(const key of ['--sunlift','--sunx2']){const initial=parseFloat(before?.[key]);if(!Number.isFinite(initial)){problems.push('frozen control has no observed initial '+key);continue;}for(const u of admitted.units){if(!u.timed)continue;const value=parseFloat(u.frame.targets?.[key]);if(!Number.isFinite(value)){problems.push('frozen control is missing a per-frame '+key);continue;}targetExcursion=Math.max(targetExcursion,Math.abs(value-initial));}}
+ const verdict=targetExcursion>1e-6||snap.verdict==='FAIL'?'FAIL':problems.length?'NOT RUN':snap.verdict;
+ return {...snap,verdict,targetExcursion,coverageProblems:[...new Set([...problems,...snap.coverageProblems??[]])],reason:targetExcursion>1e-6?'frozen simTime target changed during the return':snap.verdict==='FAIL'?snap.reason:problems.length?[...new Set(problems)].join('; '):snap.reason+'; every frozen target remained fixed',baselineRawStatic:candidate?null:snap.maximumRaw};
 }
 function attributeStaticOptics({baseline,control,candidate,reverted,regions={}}){
  const images=[baseline,control,candidate,reverted];if(images.some(x=>!x||!x.data||x.width!==baseline?.width||x.height!==baseline?.height||x.data.length!==baseline?.data.length))return {verdict:'NOT RUN',reason:'four equal-shape decoded captures required'};
@@ -195,4 +202,4 @@ function attributeStaticOptics({baseline,control,candidate,reverted,regions={}})
  for(let p=0;p<baseline.width*baseline.height;p++){let delta=0,envelope=0,residual=0;for(let c=0;c<4;c++){const i=p*4+c;delta=Math.max(delta,Math.abs(candidate.data[i]-baseline.data[i]));envelope=Math.max(envelope,Math.abs(control.data[i]-baseline.data[i]));residual=Math.max(residual,Math.abs(reverted.data[i]-baseline.data[i]));}if(delta<=envelope)continue;changed++;const explained=residual<=envelope;if(explained)attributed++;else unattributed++;const owned=names.filter(n=>regions[n][p]);for(const n of owned){counts[n].changed++;counts[n][explained?'attributed':'unattributed']++;}excess.push({x:p%baseline.width,y:Math.floor(p/baseline.width),delta,controlEnvelope:envelope,revertedResidual:residual,attribution:explained?'only anchor representation restored in candidate':'UNATTRIBUTED',regions:owned});}
  return {verdict:unattributed?'FAIL':'PASS',reason:'per-pixel same-tree envelope and actual anchor-reverted composite, no universal0.7px allowance',changed,attributed,unattributed,regions:counts,excess};
 }
-module.exports={BASELINE,OPTICS,round1,cubicProgress,timingOnly,exactTargets,exactModel,cssRules,transitionDefinition,anchorRepresentation,sourceModel,traceProblems,assessRegistration,assessSnap,assessFrozenControl,attributeStaticOptics,captureCadence,compareBodyTraces,quantile,readCentresInPage,collectGateC,requiredOpticsForScene,assessGateC};
+module.exports={BASELINE,OPTICS,round1,cubicProgress,timingOnly,exactTargets,exactModel,cssRules,transitionDefinition,anchorRepresentation,sourceModel,readablePoint,traceAdmission,traceProblems,assessRegistration,assessSnap,assessFrozenControl,attributeStaticOptics,captureCadence,compareBodyTraces,quantile,readCentresInPage,collectGateC,requiredOpticsForScene,assessGateC};

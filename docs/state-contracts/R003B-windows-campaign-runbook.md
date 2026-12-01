@@ -91,6 +91,11 @@ receipt and hosted job verdicts separately.
 ## 2. Smallest decisive route
 
 Choose the slice ready for owner disposition first; S2 does not wait for S1.
+For the fewest full native executions, finish and deliver the first slice before
+acquiring the later slice on its rebased, combined tree. That needs three driver
+executions: first slice, later slice and combined registration. Running both
+independent candidates first is allowed, but then the later slice must run its
+own rows again after the first merge (four full executions, before repair reruns).
 For that exact candidate, run `--diagnose` first. It executes bounded diagnostic
 controls in all three engines even after an earlier failure. Read its one
 `report.json` and stdout report before spending time on the full population.
@@ -138,8 +143,8 @@ or product. A third recurrence of the same defect family requires redesign.
 
 | Campaign | Exact inventory | Diagnostic subset | Sum of cell deadlines |
 |---|---|---|---|
-| S1 | 75 cells: 3 engines; owner/day/fajr/night; preview/refined; DPR 1, 1.25, 1.5, 2; additional exterior host at DPR 1/2; cloud50/overcast/rain63/thunder95+precip5; halo/cirrus/5 Moon phases; owner/night handoffs; 3 performance repetitions per tree; live R0035; two headed-Firefox modes; external gates | 24 cells | Full 218 min; diagnostics 69 min |
-| S2 | 129 cells, DPR 1: 18 synthetic, 9 retarget, 9 natural, 27 snaps, 33 Gate C, 12 healthy, 6 performance, 3 aureole, 12 clips | 6 cells (J20, normal/reduced, all engines) | Full 642 min; diagnostics 30 min |
+| S1 | 75 cells: 3 engines; owner/day/fajr/night; preview/refined; DPR 1, 1.25, 1.5, 2; additional exterior host at DPR 1/2; cloud50/overcast/rain63/thunder95+precip5; halo/cirrus/5 Moon phases; owner/night handoffs; 3 performance repetitions per tree; live R0035; X29 whole-scene viewing supplement in the three scintillation cells; two headed-Firefox modes; external gates | 24 cells | Full 345 min 40 s; diagnostics 69 min |
+| S2 | 135 cells, DPR 1: 18 synthetic, 9 retarget, 9 natural, 27 snaps, 33 Gate C, 12 healthy, 6 performance, 3 aureole, 18 clips with A/A2/B; X29 in three existing healthy-day cells | 6 cells (J20, normal/reduced, all engines) | Full 804 min; diagnostics 30 min |
 | Combined | 48 refined-stage cells at DPR 1: per engine 5 Moon phases, 9 forced optic/time pairs, natural cirrus and crepuscular | 3 forced-halo 12:30 cells | Full 142.5 min; diagnostics 7.5 min |
 
 These are bounded cell lifetimes, **not measured Windows durations**. Setup,
@@ -157,9 +162,10 @@ three subject roles. At the current source's 63-by-63 local Moon raster this is
 admission also retains each observation's exact Float32 source-coverage array as
 a lossless PNG byte container (not a colour image): 4*N*N bytes, with no array or
 frame deduplication. At the current canonical N=540 this adds 209,952,000 bytes
-per 60-observation/three-role cell, for 349,978,320 total bytes per cell and
-5,249,674,800 across 15 Moon cells in either the S1 or combined campaign. At the
-engine's admitted N=768 ceiling, the corresponding total is 8,470,494,000 bytes
+per 60-observation/three-role cell, before the separately retained entered Moon image. That image adds 2,857,680
+bytes per three-role/60-observation cell at the 63-by-63 bound, giving
+352,836,000 total bytes per cell and 5,292,540,000 across 15 Moon cells in either the S1 or combined campaign. At the
+engine's admitted N=768 ceiling, the corresponding total is 8,513,359,200 bytes
 across 15 cells. PNG compression reduces actual disk use by an unmeasured amount;
 normal screenshots, other cells, clips and extracted archives are additional.
 These are source-derived capacity estimates, not measured Windows output sizes.
@@ -196,6 +202,12 @@ A delta ≤0.03 produces INCONCLUSIVE for glass; no glass repair is authorized h
 Firefox/WebKit DPR 2 is the filed 200% device-scale observation, not a claim about
 unmeasured operating-system scaling or every zoom implementation.
 
+The 18 S2 natural-return clip cells cover halo and sundogs in normal, reduced
+and reduce+motion=full modes in all three engines, each with A/A2/B. Required
+clips are dependencies of S2-02 and, for reduced/full modes, S2-04; S2-10 remains
+OWNER after acquisition. Synthetic and retarget traces/plots are separate; extra
+videos of them are optional supplements.
+
 For S2 clips, use `--headed` and a visible, unobscured desktop session. The driver
 creates a unique title-bound capture window. FFmpeg records it at the requested
 60 fps to lossless FFV1; existing targets are refused. The adjacent host panel
@@ -220,6 +232,69 @@ eligible settled offset over 2 px is routed to R0034; it is not repaired here.
 Natural offscreen-return cells retain actual bounded canvas readbacks at native
 compose-counter changes, not only the accepted-frame metadata. Their fits run
 after the timed trace, with raw PNG hashes and simultaneous body/canvas rectangles.
+
+## 4a. Whole-scene viewing supplement (existing audited obligation X29)
+
+Each independent slice supplies its own packet. S1 uses its three existing
+`scintillation-{engine}` cells; S2 uses `{engine}-healthy-normal-day`. Neither
+adds a fourth campaign. The common recipe per engine is 27 watches
+(day/cloud50, near-Fajr/cloud50, night/clear; normal, reduced and
+reduce+motion=full; A/A2/B) and nine five-target forecast-delta sequences.
+S1 also adds nine named still scenes with A/A2/B, for 27 more acquisitions per
+engine. S1 therefore lists 63 entries per carrier, S2 36. S1 carriers have a
+2,700-second lifetime; S2 carriers 1,800 seconds. The original S1-10 and S2-09
+results remain separate. X29 uses the existing durable row ledger and remains
+OWNER after complete eligible acquisition. Missing or ineligible evidence
+cannot become a complete viewing packet.
+
+Watches use running Date, no `simTime` or `timeScale`, and 20 real seconds with raw
+0/10/20-second captures. Normal/reduced omit the override; `motionfull` requests
+OS reduced motion and adds `motion=full`. Use the visible headed session and
+record the live watch separately. Native timestamps, missed slots, raw pixel
+deltas and actual activity accompany the images; a qaState hash or a moving
+readout is never motion evidence. Sparse PNGs are not 30 fps video.
+
+The delta sequences begin at 2026-11-13T17:00:00Z with a truly accepted-and-painted
+T0 load. They then call the existing public clock at +5m, +15m, +60m and +24h,
+requiring an actual fresh target paint after each changed-time seek. No pointless
+same-UTC job is demanded for T0. The immutable 72-hour synthetic forecast supplies
+broken cloud, then overcast, then rain with declared quantities; source inputs,
+weather truth and permissions must be retained. These are discrete forecast
+preview samples, not observations of an actual storm or continuous-day motion.
+The exact fixture fields and digests are in `--list` and the raw packet.
+
+S1's additional normal-mode stills are sunrise, sunset, sundogs, pillar,
+physically admitted crepuscular ray, moonlit night clouds, lunar halo,
+paraselene and lunar corona. They use fixed real-ephemeris instants, with no
+`simMoon*` override. Actual scene eligibility, presentable Moon and light
+permission, visible opacity and current painted input must accompany the raw
+composite and layer captures. A force flag alone is insufficient. The ray and
+corona use physical weather inputs; neither has a dedicated force flag.
+The hidden anticrepuscular layer is checked for continued absence; a new visible
+phenomenon is not implemented here. The viewing specification supplies the
+source-supported S1/S2 applicability distinctions.
+
+After all-engine diagnosis, the existing exact-cell route acquires this packet:
+
+```powershell
+foreach ($Engine in 'chromium','firefox','webkit') {
+  node tools/qa/r003b_s1_campaign.cjs @S1Args --resume --cell "scintillation-$Engine"
+  if ($LASTEXITCODE -eq 1) { throw 'Retained failure: inspect before continuing.' }
+}
+# From the independent S2 worktree, acquire its own exact subject packet:
+foreach ($Engine in 'chromium','firefox','webkit') {
+  node tools/qa/r003b_s2_campaign.cjs @S2Args --resume --cell "$Engine-healthy-normal-day"
+  if ($LASTEXITCODE -eq 1) { throw 'Retained failure: inspect before continuing.' }
+}
+```
+
+Use a new output for a changed harness or subject. Inspect each
+`viewing-supplement.json`, its artifact hashes, native calibration, clock events
+and X29 disposition; exit 2 may merely mean owner/other-row evidence is pending.
+The minimum watch duration is 27 minutes across three engines, before all
+loading, seeking, capture and original star-assay work. Judges may need separate
+live watches where sparse deltas do not establish experiential continuity.
+No native run or human verdict is supplied by this preparation.
 
 ## 5. Resume, interruption and reporting
 

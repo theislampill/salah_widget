@@ -8,7 +8,7 @@ The body was reread without comment history. Its raw GitHub-body SHA-256 is
 The adopted local snapshot adds one terminal LF and has SHA-256
 `72146469cbb2187cb82ca7dd7b14f637cc143c3263cec0140ce570a097260178`;
 all body content is unchanged. The current open-pull-request inventory contains
-30 entries, none referencing R003B or issue 125. The two unpublished branches in
+32 entries, none referencing R003B or issue 125. The two unpublished branches in
 this delivery are current work; the public 3851194a donor is historical research.
 
 ## Controlling changes and facts
@@ -105,6 +105,7 @@ no authored native body. No generated file is hand-edited.
 | Reduced-motion registration cannot coexist with the existing body glide and anchor jump. | Owner selection required | Option (i) is prepared as authorized; final D-S2-RM remains open. |
 | Required INCONCLUSIVE rows cannot simultaneously count as all-PASS adoption. | Owner bounded disposition/amendment required | D-LIMIT names the exercising-environment, explicit bounded decision and non-adoption routes. |
 | Earlier instruments could discard a known FAIL after a later error or refuse valid opaque presenter input/equivalent CSS syntax. | Instrument defects | Retained RED controls drive source-grounded numerical admission and observation/recovery redesigns; final independent assessment remains separate. No criterion is waived. |
+| The relocated periodicity instrument changed Gaussian boundaries/kernel support and output rounding relative to the filed donor statistic. | Instrument defect, not an owner amendment | Restore the exact donor statistic in Node and retain donor-reference and verdict-reversal controls. No prospective threshold change is accepted. |
 | The first unpublished S1 commit omitted the required co-author trailer. | Local commit-policy defect, corrected | Its message and descendant parent hashes are corrected without changing any tree. The exact old review ancestry is retained under a separate audit ref and included in the bundle; it is not current work. |
 
 ## Abnormality record

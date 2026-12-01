@@ -1,0 +1,36 @@
+TAP version 13
+# Subtest: IA-13 faithful video of a slow or paused native panel is incomplete coverage while frozen footage against advancing paints fails
+not ok 1 - IA-13 faithful video of a slow or paused native panel is incomplete coverage while frozen footage against advancing paints fails
+  ---
+  duration_ms: 238.204205
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s2/tests/r003b-s2-instruments.test.cjs:149:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    10Hz
+    + actual - expected
+    
+    + 'FAIL'
+    - 'INCONCLUSIVE'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'INCONCLUSIVE'
+  actual: 'FAIL'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s2/tests/r003b-s2-instruments.test.cjs:156:74)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 410.415674

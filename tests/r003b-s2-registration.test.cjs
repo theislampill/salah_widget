@@ -29,6 +29,27 @@ test('body preservation compares measured elapsed-time curves and rejects change
  assert.equal(q.compareBodyTraces(trace(),trace()).verdict,'PASS');
  assert.equal(q.compareBodyTraces(trace(),trace({bodyDuration:1100,bodyEasing:'linear'})).verdict,'FAIL');
 });
+test('trace admission retains independently readable registration failures before missing later units or completion',()=>{
+ const faults=[t=>{t.completed=false;},t=>{delete t.frames[150].optics.sunhalo.x;},t=>{delete t.frames[150].body.y;},t=>{t.frames[150].t=NaN;},t=>{t.frames[150].t=t.frames[149].t;},t=>{t.frames=t.frames.slice(0,2);},t=>{delete t.frames[1].optics.sundogs;}];
+ for(const fault of faults){const bad=trace(),healthy=trace();bad.frames[1].optics.sunhalo.x+=2;fault(bad);fault(healthy);assert.equal(q.assessRegistration(bad).verdict,'FAIL');assert.equal(q.assessRegistration(healthy).verdict,'NOT RUN');}
+ const settled=trace();settled.frames[170].optics.sunhalo.y+=.3;delete settled.frames[175].optics.sundogs;assert.equal(q.assessRegistration(settled).verdict,'FAIL','settled absolute0.25px limit remains binding');
+ for(const mutate of [t=>{t.clock='mock-performance';},t=>{t.schema='unbound';}]){const t=trace();t.frames[1].optics.sunhalo.x+=2;mutate(t);assert.equal(q.assessRegistration(t).verdict,'NOT RUN','global source/clock admission precedes unit adjudication');}
+});
+test('body trajectory uses admitted pairs before completeness and never treats a wide interpolation gap as a measured defect',()=>{
+ for(const fault of [t=>{t.completed=false;},t=>{delete t.frames[150].optics.sunhalo.x;},t=>{t.frames[150].t=NaN;}]){const baseline=trace(),bad=trace(),healthy=trace();bad.frames[20].body.y+=2;fault(bad);fault(healthy);assert.equal(q.compareBodyTraces(baseline,bad).verdict,'FAIL');assert.equal(q.compareBodyTraces(baseline,healthy).verdict,'NOT RUN');}
+ const sparse=trace(),candidate=trace();sparse.frames=sparse.frames.filter((_,i)=>i%42===0||i===180);assert.equal(q.compareBodyTraces(sparse,candidate).verdict,'INCONCLUSIVE','same curve with unobserved700ms baseline intervals is not a body response failure');
+ candidate.frames[42].body.y+=2;assert.equal(q.compareBodyTraces(sparse,candidate).verdict,'FAIL','an exact observed matching-time pair can still establish a defect');
+});
+function fixedSnapTrace(){const t=trace();for(const f of t.frames){f.body={x:21,y:121};f.optics=Object.fromEntries(q.OPTICS.map(k=>[k,{x:21,y:121,opacity:1,displayed:true}]));f.card={x:162.5,y:265,width:325,height:530};f.targets={'--sunx2':'20.0px','--sunlift':'120.0px','--sunvx':'20.0px','--sunvy':'120.0px'};}t.stimulus={before:{targets:{...t.frames[0].targets}}};return t;}
+test('snap admission preserves independent body/anchor violations while missing targets or coordinates stay unavailable',()=>{
+ for(const fault of [t=>{t.completed=false;},t=>{delete t.frames[150].optics.sunhalo.x;},t=>{delete t.frames[150].targets['--sunlift'];},t=>{delete t.frames[150].card;}]){const bad=fixedSnapTrace(),healthy=fixedSnapTrace();bad.frames[20].body.y+=1;fault(bad);fault(healthy);assert.equal(q.assessSnap(bad,{candidate:true}).verdict,'FAIL');assert.equal(q.assessSnap(healthy,{candidate:true}).verdict,'NOT RUN');}
+ const independent=fixedSnapTrace();delete independent.frames[20].targets;independent.frames[20].optics.sunhalo.x+=1;assert.equal(q.assessSnap(independent,{candidate:true}).verdict,'FAIL','absolute candidate registration does not depend on a target read');
+});
+test('frozen-target admission retains an observed excursion before missing siblings without borrowing snap failure',()=>{
+ const make=()=>{const t=fixedSnapTrace(),f=t.frames[20];f.targets['--sunlift']=f.targets['--sunvy']='121.0px';f.body.y=122;for(const o of Object.values(f.optics))o.y=122;return t;};
+ assert.equal(q.assessSnap(make(),{candidate:true}).verdict,'PASS');
+ for(const fault of [t=>{t.completed=false;},t=>{delete t.frames[150].targets['--sunlift'];},t=>{delete t.frames[150].optics.sunhalo.x;},t=>{delete t.stimulus.before.targets['--sunx2'];}]){const bad=make(),healthy=fixedSnapTrace();fault(bad);fault(healthy);assert.equal(q.assessFrozenControl(bad,{candidate:true}).verdict,'FAIL');assert.equal(q.assessFrozenControl(healthy,{candidate:true}).verdict,'NOT RUN');}
+});
 
 function gatePacket(){
  const observation=()=>({body:{x:20,y:120},optics:Object.fromEntries(q.OPTICS.map(k=>[k,{x:20,y:120,opacity:1,effectiveOpacity:1,display:'block',visibility:'visible',displayed:true}])),hidden:['.atmo>.sun','.sunhaze','.anticrep'].map(selector=>({selector,display:'none'}))});

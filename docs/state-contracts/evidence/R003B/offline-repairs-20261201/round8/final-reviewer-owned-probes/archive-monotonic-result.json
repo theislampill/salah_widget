@@ -1,0 +1,441 @@
+{
+  "scope": "Exact frozen helper exports with authenticated synthetic raw artifacts and actual retained fixture builders; no browser/native claim; pending caller and final commit excluded.",
+  "sourceFreeze": "s1-archive-protocol-freeze.json",
+  "sourceHashes": {
+    "tools/qa/r003b_s1_analysis.cjs": "b052754fe45e16411dbfc43e95cf4f3a69befcd9e0224333d688fe5a28f3260b",
+    "tools/qa/r003b_s1_compare.cjs": "c48f204c992815d77b87b5cde9fab700a59dbc49d7a23703ab7e41ebcb39a8b7",
+    "tools/qa/r003b_s1_capture.cjs": "d36a5abf69bb6c2047185f7a9ca8eb33e8526960f11bc6ce299d3af5e518b161",
+    "tests/r003b-s1-custody.test.cjs": "e8d6d952b199c8472ec8facca91f348bcd9189b98d324e3f61ad2de4c3627368"
+  },
+  "cases": [
+    {
+      "name": "off-linear/leak=false",
+      "expected": "INCONCLUSIVE",
+      "verdict": "INCONCLUSIVE",
+      "completionErrors": [
+        {
+          "unit": "pair0/off/linear",
+          "phase": "acquire",
+          "message": "controlled missing off linear"
+        },
+        {
+          "unit": "pair0/opacity/frame0/complete",
+          "phase": "adjudicate",
+          "message": "missing off raw linear contribution"
+        },
+        {
+          "unit": "series/series",
+          "phase": "complete",
+          "message": "requires 60 complete paired raw observations"
+        }
+      ],
+      "events": [
+        "missing-off-linear"
+      ]
+    },
+    {
+      "name": "later-manifest/leak=false",
+      "expected": "INCONCLUSIVE",
+      "verdict": "INCONCLUSIVE",
+      "completionErrors": [
+        {
+          "unit": "baseline/opacity/pair1/binding",
+          "phase": "acquire",
+          "message": "Moon opacity cell mismatch weather"
+        },
+        {
+          "unit": "baseline/opacity/series/series",
+          "phase": "complete",
+          "message": "requires 60 complete paired raw observations"
+        },
+        {
+          "unit": "control/opacity/series/series",
+          "phase": "complete",
+          "message": "requires 60 complete paired raw observations"
+        },
+        {
+          "unit": "candidate/opacity/series/series",
+          "phase": "complete",
+          "message": "requires 60 complete paired raw observations"
+        },
+        {
+          "unit": "planted-star",
+          "phase": "acquire",
+          "message": "missing planted-star raw capture"
+        }
+      ],
+      "checkpoints": []
+    },
+    {
+      "name": "later-role/leak=false",
+      "expected": "INCONCLUSIVE",
+      "verdict": "INCONCLUSIVE",
+      "completionErrors": [
+        {
+          "unit": "baseline/opacity/series/series",
+          "phase": "complete",
+          "message": "requires 60 complete paired raw observations"
+        },
+        {
+          "unit": "control/opacity/series/series",
+          "phase": "complete",
+          "message": "requires 60 complete paired raw observations"
+        },
+        {
+          "unit": "candidate/opacity/pair0/off/linear",
+          "phase": "acquire",
+          "message": "ENOENT: no such file or directory, open '<WORKSPACE>/r003b-round8/final-reviewer-owned-probes/s1-custody-ASfcMf/candidate-pair0-off.f64'"
+        },
+        {
+          "unit": "candidate/opacity/pair0/opacity/frame0/complete",
+          "phase": "adjudicate",
+          "message": "missing off raw linear contribution"
+        },
+        {
+          "unit": "candidate/opacity/series/series",
+          "phase": "complete",
+          "message": "requires 60 complete paired raw observations"
+        },
+        {
+          "unit": "planted-star",
+          "phase": "acquire",
+          "message": "missing planted-star raw capture"
+        }
+      ],
+      "checkpoints": []
+    },
+    {
+      "name": "off-linear/leak=true",
+      "expected": "FAIL",
+      "verdict": "FAIL",
+      "completionErrors": [
+        {
+          "unit": "pair0/off/linear",
+          "phase": "acquire",
+          "message": "controlled missing off linear"
+        },
+        {
+          "unit": "pair0/opacity/frame0/complete",
+          "phase": "adjudicate",
+          "message": "missing off raw linear contribution"
+        },
+        {
+          "unit": "series/series",
+          "phase": "complete",
+          "message": "requires 60 complete paired raw observations"
+        }
+      ],
+      "events": [
+        "fail-checkpoint",
+        "missing-off-linear",
+        "fail-checkpoint",
+        "fail-checkpoint",
+        "fail-checkpoint",
+        "fail-checkpoint",
+        "fail-checkpoint",
+        "fail-checkpoint",
+        "fail-checkpoint"
+      ]
+    },
+    {
+      "name": "later-manifest/leak=true",
+      "expected": "FAIL",
+      "verdict": "FAIL",
+      "completionErrors": [
+        {
+          "unit": "baseline/opacity/pair1/binding",
+          "phase": "acquire",
+          "message": "Moon opacity cell mismatch weather"
+        },
+        {
+          "unit": "baseline/opacity/series/series",
+          "phase": "complete",
+          "message": "requires 60 complete paired raw observations"
+        },
+        {
+          "unit": "control/opacity/series/series",
+          "phase": "complete",
+          "message": "requires 60 complete paired raw observations"
+        },
+        {
+          "unit": "candidate/opacity/series/series",
+          "phase": "complete",
+          "message": "requires 60 complete paired raw observations"
+        },
+        {
+          "unit": "planted-star",
+          "phase": "acquire",
+          "message": "missing planted-star raw capture"
+        }
+      ],
+      "checkpoints": [
+        {
+          "id": "S1-07",
+          "verdict": "FAIL",
+          "reason": "baseline Synchronized actual stellar or opaque-disc challenge intervention; encoded nonzero contribution with zero neutral difference. No partial PASS.",
+          "evidence": []
+        },
+        {
+          "id": "S1-07",
+          "verdict": "FAIL",
+          "reason": "baseline Synchronized actual stellar or opaque-disc challenge intervention; encoded nonzero contribution with zero neutral difference. No partial PASS.",
+          "evidence": []
+        },
+        {
+          "id": "S1-07",
+          "verdict": "FAIL",
+          "reason": "baseline Synchronized actual stellar or opaque-disc challenge intervention; encoded nonzero contribution with zero neutral difference. No partial PASS.",
+          "evidence": []
+        },
+        {
+          "id": "S1-07",
+          "verdict": "FAIL",
+          "reason": "baseline Synchronized actual stellar or opaque-disc challenge intervention; encoded nonzero contribution with zero neutral difference. No partial PASS.",
+          "evidence": []
+        },
+        {
+          "id": "S1-07",
+          "verdict": "FAIL",
+          "reason": "baseline Synchronized actual stellar or opaque-disc challenge intervention; encoded nonzero contribution with zero neutral difference. No partial PASS.",
+          "evidence": []
+        },
+        {
+          "id": "S1-07",
+          "verdict": "FAIL",
+          "reason": "baseline Synchronized actual stellar or opaque-disc challenge intervention; encoded nonzero contribution with zero neutral difference. No partial PASS.",
+          "evidence": []
+        },
+        {
+          "id": "S1-07",
+          "verdict": "FAIL",
+          "reason": "baseline Actual Moon-presenter stellar-on/off and uniform stellar challenge; raw linear and exact encoded pixel comparisons, with source-derived binary64 admission only for captured ideal unit-coverage footprints and transparent clouds. Uncertified subcode residuals remain unresolved. A half-coverage control must expose a response at every wholly interior pixel. Neutral/recovery noise or missing input leaves absence unresolved. Morphology alone grants no absence verdict.",
+          "evidence": []
+        },
+        {
+          "id": "S1-07",
+          "verdict": "FAIL",
+          "reason": "baseline Actual presenter intervention; exact entered/normal/replay pixels, source-derived binary64 admission, all seven arms and per-pixel half-coverage response. Encoded partial leakage retains FAIL; absent or mismatched inputs grant no absence or partial PASS.",
+          "evidence": []
+        },
+        {
+          "id": "S1-07",
+          "verdict": "FAIL",
+          "reason": "baseline admitted observation failed",
+          "evidence": []
+        },
+        {
+          "id": "S1-07",
+          "verdict": "FAIL",
+          "reason": "baseline Synchronized actual stellar or opaque-disc challenge intervention; encoded nonzero contribution with zero neutral difference. No partial PASS.",
+          "evidence": []
+        },
+        {
+          "id": "S1-07",
+          "verdict": "FAIL",
+          "reason": "baseline Actual Moon-presenter stellar-on/off and uniform stellar challenge; raw linear and exact encoded pixel comparisons, with source-derived binary64 admission only for captured ideal unit-coverage footprints and transparent clouds. Uncertified subcode residuals remain unresolved. A half-coverage control must expose a response at every wholly interior pixel. Neutral/recovery noise or missing input leaves absence unresolved. Morphology alone grants no absence verdict.",
+          "evidence": []
+        },
+        {
+          "id": "S1-07",
+          "verdict": "FAIL",
+          "reason": "baseline Actual presenter intervention; exact entered/normal/replay pixels, source-derived binary64 admission, all seven arms and per-pixel half-coverage response. Encoded partial leakage retains FAIL; absent or mismatched inputs grant no absence or partial PASS.",
+          "evidence": []
+        },
+        {
+          "id": "S1-07",
+          "verdict": "FAIL",
+          "reason": "admitted observation failed",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "name": "later-role/leak=true",
+      "expected": "FAIL",
+      "verdict": "FAIL",
+      "completionErrors": [
+        {
+          "unit": "baseline/opacity/series/series",
+          "phase": "complete",
+          "message": "requires 60 complete paired raw observations"
+        },
+        {
+          "unit": "control/opacity/series/series",
+          "phase": "complete",
+          "message": "requires 60 complete paired raw observations"
+        },
+        {
+          "unit": "candidate/opacity/pair0/off/linear",
+          "phase": "acquire",
+          "message": "ENOENT: no such file or directory, open '<WORKSPACE>/r003b-round8/final-reviewer-owned-probes/s1-custody-m7pGUr/candidate-pair0-off.f64'"
+        },
+        {
+          "unit": "candidate/opacity/pair0/opacity/frame0/complete",
+          "phase": "adjudicate",
+          "message": "missing off raw linear contribution"
+        },
+        {
+          "unit": "candidate/opacity/series/series",
+          "phase": "complete",
+          "message": "requires 60 complete paired raw observations"
+        },
+        {
+          "unit": "planted-star",
+          "phase": "acquire",
+          "message": "missing planted-star raw capture"
+        }
+      ],
+      "checkpoints": [
+        {
+          "id": "S1-07",
+          "verdict": "FAIL",
+          "reason": "baseline Synchronized actual stellar or opaque-disc challenge intervention; encoded nonzero contribution with zero neutral difference. No partial PASS.",
+          "evidence": []
+        },
+        {
+          "id": "S1-07",
+          "verdict": "FAIL",
+          "reason": "baseline Synchronized actual stellar or opaque-disc challenge intervention; encoded nonzero contribution with zero neutral difference. No partial PASS.",
+          "evidence": []
+        },
+        {
+          "id": "S1-07",
+          "verdict": "FAIL",
+          "reason": "baseline Synchronized actual stellar or opaque-disc challenge intervention; encoded nonzero contribution with zero neutral difference. No partial PASS.",
+          "evidence": []
+        },
+        {
+          "id": "S1-07",
+          "verdict": "FAIL",
+          "reason": "baseline Synchronized actual stellar or opaque-disc challenge intervention; encoded nonzero contribution with zero neutral difference. No partial PASS.",
+          "evidence": []
+        },
+        {
+          "id": "S1-07",
+          "verdict": "FAIL",
+          "reason": "baseline Synchronized actual stellar or opaque-disc challenge intervention; encoded nonzero contribution with zero neutral difference. No partial PASS.",
+          "evidence": []
+        },
+        {
+          "id": "S1-07",
+          "verdict": "FAIL",
+          "reason": "baseline Synchronized actual stellar or opaque-disc challenge intervention; encoded nonzero contribution with zero neutral difference. No partial PASS.",
+          "evidence": []
+        },
+        {
+          "id": "S1-07",
+          "verdict": "FAIL",
+          "reason": "baseline Actual Moon-presenter stellar-on/off and uniform stellar challenge; raw linear and exact encoded pixel comparisons, with source-derived binary64 admission only for captured ideal unit-coverage footprints and transparent clouds. Uncertified subcode residuals remain unresolved. A half-coverage control must expose a response at every wholly interior pixel. Neutral/recovery noise or missing input leaves absence unresolved. Morphology alone grants no absence verdict.",
+          "evidence": []
+        },
+        {
+          "id": "S1-07",
+          "verdict": "FAIL",
+          "reason": "baseline Actual presenter intervention; exact entered/normal/replay pixels, source-derived binary64 admission, all seven arms and per-pixel half-coverage response. Encoded partial leakage retains FAIL; absent or mismatched inputs grant no absence or partial PASS.",
+          "evidence": []
+        },
+        {
+          "id": "S1-07",
+          "verdict": "FAIL",
+          "reason": "baseline admitted observation failed",
+          "evidence": []
+        },
+        {
+          "id": "S1-07",
+          "verdict": "FAIL",
+          "reason": "baseline Synchronized actual stellar or opaque-disc challenge intervention; encoded nonzero contribution with zero neutral difference. No partial PASS.",
+          "evidence": []
+        },
+        {
+          "id": "S1-07",
+          "verdict": "FAIL",
+          "reason": "baseline Actual Moon-presenter stellar-on/off and uniform stellar challenge; raw linear and exact encoded pixel comparisons, with source-derived binary64 admission only for captured ideal unit-coverage footprints and transparent clouds. Uncertified subcode residuals remain unresolved. A half-coverage control must expose a response at every wholly interior pixel. Neutral/recovery noise or missing input leaves absence unresolved. Morphology alone grants no absence verdict.",
+          "evidence": []
+        },
+        {
+          "id": "S1-07",
+          "verdict": "FAIL",
+          "reason": "baseline Actual presenter intervention; exact entered/normal/replay pixels, source-derived binary64 admission, all seven arms and per-pixel half-coverage response. Encoded partial leakage retains FAIL; absent or mismatched inputs grant no absence or partial PASS.",
+          "evidence": []
+        },
+        {
+          "id": "S1-07",
+          "verdict": "FAIL",
+          "reason": "admitted observation failed",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "name": "complete-60-bound-units",
+      "expected": "PASS",
+      "verdict": "PASS",
+      "completionErrors": []
+    },
+    {
+      "name": "actual-entered-symptom-must-not-pass",
+      "expected": "INCONCLUSIVE",
+      "verdict": "INCONCLUSIVE",
+      "completionErrors": []
+    },
+    {
+      "name": "field-before-missing-mutant/wrong=false",
+      "expected": "INCONCLUSIVE",
+      "verdict": "INCONCLUSIVE",
+      "completionErrors": [
+        {
+          "unit": "mutant",
+          "phase": "acquire",
+          "message": "missing discriminator capture"
+        }
+      ],
+      "checkpoints": []
+    },
+    {
+      "name": "field-before-missing-mutant/wrong=true",
+      "expected": "FAIL",
+      "verdict": "FAIL",
+      "completionErrors": [
+        {
+          "unit": "mutant",
+          "phase": "acquire",
+          "message": "missing discriminator capture"
+        }
+      ],
+      "checkpoints": [
+        {
+          "id": "S1-07",
+          "verdict": "FAIL",
+          "reason": "sun measured shift field residual exceeds calibrated/control envelope on x,y",
+          "evidence": []
+        },
+        {
+          "id": "S1-07",
+          "verdict": "FAIL",
+          "reason": "sun measured shift field residual exceeds calibrated/control envelope on x,y",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "name": "independent-halo-fail-before-missing-peer",
+      "expected": "FAIL",
+      "verdict": "FAIL",
+      "completionErrors": [
+        {
+          "unit": "control/wrapper",
+          "phase": "acquire",
+          "message": "missing control registration"
+        }
+      ],
+      "checkpoints": [
+        {
+          "id": "S1-07",
+          "verdict": "FAIL",
+          "reason": "halo does not ring the visible Sun",
+          "evidence": []
+        }
+      ]
+    }
+  ]
+}

@@ -2,13 +2,14 @@
 // Single S2 entry point. --list performs no browser work. Native execution is Windows-only qualification.
 const fs=require('node:fs'),path=require('node:path');
 const q=require('./r003b_s2_registration.cjs'),n=require('./r003b_s2_native.cjs');
+const Q=require('./r003b_campaign_common.cjs');
 const ENGINES=['chromium','firefox','webkit'];
 const MODES=['normal','reduced','motionfull'];
 const HASH='#lat=24.47&lon=39.61&label=Madinah&method=4&tz=Asia%2FRiyadh&units=c&seed=1';
 const CIRRUS={code:2,cloud:35,cloudLow:0,cloudMid:20,cloudHigh:30,temperature:-5,rh:80,dewPoint:-8,wind:2};
 const CREP={code:2,cloud:50,cloudLow:0,cloudMid:45,cloudHigh:5,temperature:25,rh:80,dewPoint:18,wind:2};
-const registrationFiles=['tools/qa/r003b_s2_campaign.cjs','tools/qa/r003b_s2_registration.cjs','tools/qa/r003b_s2_native.cjs','tools/qa/r003b_s2_clip.cjs','tools/qa/r003b_s2_aureole.mjs','tools/qa/r003b_s1_analysis.cjs','tools/qa/r003b_campaign_common.cjs'];
-const campaign={id:'R003B-S2',version:'1',driver:__filename,requiredRows:['S2-01','S2-02','S2-03','S2-04','S2-05','S2-07','S2-08','S2-09','S2-10','S2-11','S2-12'],registrationFiles};
+const registrationFiles=['tools/qa/r003b_s2_campaign.cjs','tools/qa/r003b_s2_registration.cjs','tools/qa/r003b_s2_native.cjs','tools/qa/r003b_s2_clip.cjs','tools/qa/r003b_s2_aureole.mjs','tools/qa/r003b_s1_analysis.cjs','tools/qa/r003b_s1_capture.cjs','tools/qa/r003b_s1_compare.cjs','tools/qa/r003b_campaign_common.cjs'];
+const campaign={id:'R003B-S2',version:'1',driver:__filename,requiredRows:['S2-01','S2-02','S2-03','S2-04','S2-05','S2-07','S2-08','S2-09','S2-10','S2-11','S2-12','X29'],registrationFiles};
 const cells=[];
 function cell(engine,kind,mode,extra={}){const suffix=extra.tag?'-'+extra.tag:'';cells.push({id:engine+'-'+kind+'-'+mode+suffix,engine,dpr:1,kind,mode,timeoutMs:extra.timeoutMs??240000,priority:extra.priority??50,diagnostic:false,...extra});}
 for(const engine of ENGINES){
@@ -22,14 +23,16 @@ for(const engine of ENGINES){
  for(const time of ['05:50','12:30','18:55'])for(const optic of ['halo','sundogs','pillar'])cell(engine,'gatec','normal',{tag:time.replace(':','')+'-'+optic,time,optic,rowIds:['S2-08'],priority:30});
  cell(engine,'gatec','normal',{tag:'natural-cirrus',time:'07:00',weather:CIRRUS,natural:'cirrus',rowIds:['S2-08'],priority:31});
  cell(engine,'gatec','normal',{tag:'crepuscular',time:'07:00',weather:CREP,natural:'crepuscular',rowIds:['S2-08'],priority:31});
- for(const scene of ['owner','day','sunset','cirrus'])cell(engine,'healthy','normal',{tag:scene,scene,rowIds:['S2-09'],priority:40,timeoutMs:360000});
+ for(const scene of ['owner','day','sunset','cirrus'])cell(engine,'healthy','normal',{tag:scene,scene,rowIds:['S2-09',...(scene==='day'?['X29']:[])],priority:40,timeoutMs:scene==='day'?1800000:360000,...(scene==='day'?{viewingSupplement:Q.makeViewingPlan()}:{})});
  for(const mode of ['normal','reduced'])cell(engine,'performance',mode,{rowIds:['S2-12'],priority:50,timeoutMs:420000});
  cell(engine,'aureole','normal',{rowIds:['S2-11'],priority:55,timeoutMs:900000});
- for(const mode of ['normal','reduced'])for(const optic of ['halo','sundogs'])cell(engine,'clip',mode,{tag:optic,optic,rowIds:['S2-10'],priority:60,timeoutMs:360000});
+ for(const mode of MODES)for(const optic of ['halo','sundogs'])cell(engine,'clip',mode,{tag:optic,optic,rowIds:['S2-02',...(mode==='normal'?[]:['S2-04']),'S2-10'],priority:60,timeoutMs:540000});
 }
 function overrides(cell,extra={}){
  const reducedMotion=cell.mode==='normal'?'no-preference':'reduce';
- return {hash:HASH+'&simTime=12:30'+(cell.mode==='motionfull'?'&motion=full':''),timezone:'Asia/Riyadh',instant:'2026-09-07T09:30:00Z',weather:{code:0,cloud:0},reducedMotion,...extra};
+ const options={hash:HASH+'&simTime=12:30',timezone:'Asia/Riyadh',instant:'2026-09-07T09:30:00Z',weather:{code:0,cloud:0},reducedMotion,...extra};
+ if(cell.mode==='motionfull'){const params=new(require('node:url').URLSearchParams)(options.hash.replace(/^#/,''));params.set('motion','full');options.hash='#'+params.toString();}
+ return options;
 }
 function row(id,result,evidence){return {id,verdict:result.verdict,reason:result.reason,evidence,...(result.metrics?{metrics:result.metrics}:{})};}
 function combineResults(items){const order=['FAIL','NOT RUN','INCONCLUSIVE','OWNER','PASS'];return {verdict:order.find(x=>items.some(i=>i.verdict===x))??'NOT RUN',reason:items.map(i=>i.reason??i.verdict).join('; ')};}
@@ -67,7 +70,7 @@ async function syntheticCell(ctx){
 }
 async function naturalCell(ctx){
  const traces={},frozen={},stimuli={},frozenResults={},evidence=[],regId=ctx.cell.mode==='normal'?'S2-03':'S2-04';let registration,body;
- const opts=overrides(ctx.cell,{hash:HASH+'&debugOptic=halo'+(ctx.cell.mode==='motionfull'?'&motion=full':''),instant:'2026-09-07T03:40:00Z',initScripts:[await n.aureolePublicationScript()]});
+ const opts=overrides(ctx.cell,{hash:HASH+'&debugOptic=halo',instant:'2026-09-07T03:40:00Z',initScripts:[await n.aureolePublicationScript()]});
  const observe=(role,value,file)=>{traces[role]=value;stimuli[role]=checkpoint(ctx,'S2-02',n.assessNaturalStimulus(value,{baseline:role==='baseline'}),[file]);
   if(role==='candidate'){registration=q.assessRegistration(value);checkpoint(ctx,regId,registration,[file]);checkpoint(ctx,'S2-02',registration,[file]);body=checkpoint(ctx,'S2-05',q.compareBodyTraces(traces.baseline,value,{alignment:'target-adoption'}),['baseline-return.json',file]);}
   if(value.aureole)checkpoint(ctx,'S2-11',value.aureole.result,[file]);
@@ -88,7 +91,7 @@ async function naturalCell(ctx){
 async function snapCell(ctx){
  const traces={},results=[],evidence=[];
  for(const role of ['baseline','candidate']){
-  const opts=overrides(ctx.cell,{hash:HASH+'&simTime=06:40&debugOptic=halo'+(ctx.cell.mode==='motionfull'?'&motion=full':'')});let collect;
+  const opts=overrides(ctx.cell,{hash:HASH+'&simTime=06:40&debugOptic=halo'});let collect;
   if(ctx.cell.kind==='firstpaint'){opts.initScripts=[n.firstPaintScript()];collect=n.readFirstPaint;}
   else if(ctx.cell.kind==='clockseek')collect=(s,onTrace)=>n.sampleClockSeek(s,{onTrace});
   else {opts.hash+='&timeScale=1800';collect=async(s,onTrace)=>{await n.ready(s);return await (await n.startLiveTrace(s,{durationMs:3400,onTrace})).result;};}
@@ -178,12 +181,17 @@ async function aureoleCell(ctx){
  const result=combineResults(Object.values(all).map(a=>a.result));return {rows:[row('S2-11',result,evidence)],measurements:all};
 }
 async function clipCell(ctx){
- const records=[],evidence=[];
- if(!ctx.options.headed||!ctx.options['capture-ffmpeg']||!ctx.options['capture-ffprobe'])return {rows:[row('S2-10',{verdict:'NOT RUN',reason:'Windows headed FFV1 acquisition requires --headed --capture-ffmpeg --capture-ffprobe'},[])],measurements:{}};
- for(const role of ['baseline','candidate']){const opts=overrides(ctx.cell,{hash:HASH+'&debugOptic='+ctx.cell.optic,instant:'2026-09-07T03:40:00Z',host:{syncPanel:true},headless:false}),s=await ctx.openSubject(role,opts);let clip;
-  try{await n.ready(s);await n.rafDelay(s.frame,3000);clip=await n.startNativeClip(s,{outputDir:ctx.outputDir,ffmpeg:ctx.options['capture-ffmpeg'],ffprobe:ctx.options['capture-ffprobe'],fps:ctx.options['capture-fps']??60,fixture:{cell:ctx.cell,role,options:opts},headed:true,onObservation:result=>checkpoint(ctx,'S2-10',result,[])});const trace=await n.sampleNatural(s,{onTrace:clip.observeTrace});const record=await clip.finish(trace);checkpoint(ctx,'S2-10',record,[record.filename,record.trace,record.markers]);records.push(record);evidence.push(record.filename,record.trace,record.markers,'clip-'+record.nonce+'.json');}finally{try{await clip?.abort();}finally{await s.close();}}}
- const ready=records.every(r=>r.verdict==='PASS'),failed=records.some(r=>r.verdict==='FAIL'),result={verdict:failed?'FAIL':ready?'OWNER':'INCONCLUSIVE',reason:failed?'decoded footage identity, chronology or required capture criterion failed':ready?'pixel-bound lossless>=30fps sequences are ready for separate physical/experiential judge and owner verdicts':'capture, decoded marker coverage or native/host cadence did not qualify; no nominal-video-FPS substitute'};
- return {rows:[row('S2-10',result,evidence)],measurements:{records}};
+ const records=[],evidence=[],traceResults={},ids=ctx.cell.rowIds,publish=(result,files=[])=>{for(const id of ids)checkpoint(ctx,id,result,files);};
+ if(!ctx.options.headed||!ctx.options['capture-ffmpeg']||!ctx.options['capture-ffprobe'])return {rows:ids.map(id=>row(id,{verdict:'NOT RUN',reason:'required natural clip needs Windows headed FFV1 acquisition with --headed --capture-ffmpeg --capture-ffprobe'},[])),measurements:{}};
+ for(const role of ['baseline','control','candidate']){const opts=overrides(ctx.cell,{hash:HASH+'&debugOptic='+ctx.cell.optic,instant:'2026-09-07T03:40:00Z',host:{syncPanel:true},headless:false}),s=await ctx.openSubject(role,opts);let clip,lastTrace;
+  try{
+   await n.ready(s);await n.rafDelay(s.frame,3000);clip=await n.startNativeClip(s,{outputDir:ctx.outputDir,ffmpeg:ctx.options['capture-ffmpeg'],ffprobe:ctx.options['capture-ffprobe'],fps:ctx.options['capture-fps']??60,fixture:{cell:ctx.cell,role,options:opts,configuration:s.fixture},headed:true,onObservation:result=>publish(result)});
+   const observeTrace=value=>{if(lastTrace===value)return;lastTrace=value;clip.observeTrace(value);traceResults[role]=combineResults([n.assessNaturalStimulus(value,{baseline:role!=='candidate'}),...(role==='candidate'?[q.assessRegistration(value)]:[])]);publish(traceResults[role]);};
+   const trace=await n.sampleNatural(s,{onTrace:observeTrace});observeTrace(trace);const record=await clip.finish(trace);publish(record,[record.filename,record.trace,record.markers]);records.push(record);evidence.push(record.filename,record.trace,record.markers,'clip-'+record.nonce+'.json');
+  }finally{try{await clip?.abort();}finally{await s.close();}}
+ }
+ const acquisition=combineResults([...records,...Object.values(traceResults)]),viewing=acquisition.verdict==='PASS'?{verdict:'OWNER',reason:'baseline, repeated baseline and candidate natural clips qualify acquisition; separate physical/experiential judges and owner verdicts remain required'}:acquisition;
+ return {rows:ids.map(id=>row(id,id==='S2-10'?viewing:acquisition,evidence)),measurements:{records,traceResults}};
 }
 async function runCellBody(ctx){
  if(['synthetic','retarget'].includes(ctx.cell.kind))return syntheticCell(ctx);
@@ -198,7 +206,17 @@ async function runCellBody(ctx){
 }
 async function runCell(ctx){
  const publication=publicationFor(ctx);
- try{const value=await runCellBody(ctx);return {...value,rows:value.rows.map(result=>publication.resolve(result)),measurements:{...value.measurements,publication:publication.snapshot()}};}
+ try{const value=await runCellBody(ctx);
+  if(ctx.cell.viewingSupplement){
+   // Existing S2 observations reach durable authority before the independent
+   // viewing acquisition can fail, time out, or encounter cleanup trouble.
+   ctx.recordRows(value.rows.map(result=>publication.resolve(result)));
+   const K=require('./r003b_s1_capture.cjs');
+   const supplemental=await Q.collectViewingSupplement(ctx,{initScripts:[{script:K.initObservation,arg:{holdMs:0}}],capture:args=>args.meta.viewingTargetUtcMs===null?K.captureRecord({...args,strictLayers:false}):K.captureStable({...args,strictLayers:false})});
+   if(!supplemental?.row||supplemental.row.id!=='X29')throw new Error('required X29 viewing result is missing');
+   publication.publish(supplemental.row);value.rows.push(supplemental.row);value.measurements={...value.measurements,viewingSupplement:supplemental.packet};
+  }
+  return {...value,rows:value.rows.map(result=>publication.resolve(result)),measurements:{...value.measurements,publication:publication.snapshot()}};}
  catch(error){error.measurementPublication=publication.incomplete(error);throw error;}
 }
 if(require.main===module){require('./r003b_campaign_common.cjs').runCampaign({campaign,cells,runCell,argv:process.argv.slice(2),registrationFiles}).then(r=>{process.exitCode=r.exitCode;}).catch(e=>{console.error(e.stack||String(e));process.exitCode=1;});}

@@ -86,11 +86,20 @@ async function sampleSynthetic(subject,{jump=20,xJump=0,retarget=false,mutant=nu
  }finally{await subject.frame.evaluate(()=>{window.__r003bSyntheticCleanup?.();delete window.__r003bSyntheticCleanup;});}
 }
 function assessRetarget(trace){
- const event=trace.events?.find(e=>e.type==='retarget');if(!event)return {verdict:'NOT RUN',reason:'missing in-flight retarget event'};
- let discontinuity=0,anchorStartError=0;
- for(const key of ['body',...q.OPTICS]){const a=key==='body'?event.before.body:event.before.optics[key],b=key==='body'?event.after.body:event.after.optics[key];discontinuity=Math.max(discontinuity,Math.hypot(a.x-b.x,a.y-b.y));if(key!=='body')anchorStartError=Math.max(anchorStartError,Math.hypot(b.x-event.after.body.x,b.y-event.after.body.y));}
- const continued=q.assessRegistration(trace);
- return {verdict:continued.verdict==='PASS'&&discontinuity<=.05&&anchorStartError<=.5?'PASS':'FAIL',reason:'same-task before/after retarget centres and subsequent native frames',discontinuity,anchorStartError,continued};
+ const admission=q.traceAdmission(trace);if(!admission.bound)return {verdict:'NOT RUN',reason:admission.globalProblems.join('; ')};
+ const continued=q.assessRegistration(trace),event=Array.isArray(trace.events)?trace.events.find(e=>e?.type==='retarget'):null,missing=[],violations=[];
+ const readable=p=>Number.isFinite(p?.x)&&Number.isFinite(p?.y);let discontinuity=0,anchorStartError=0;
+ if(!event)missing.push('missing in-flight retarget event');
+ else for(const key of ['body',...q.OPTICS]){
+  const a=key==='body'?event.before?.body:event.before?.optics?.[key],b=key==='body'?event.after?.body:event.after?.optics?.[key];
+  if(readable(a)&&readable(b))discontinuity=Math.max(discontinuity,Math.hypot(a.x-b.x,a.y-b.y));else missing.push('unreadable before/after retarget '+key);
+  if(key!=='body'){if(readable(b)&&readable(event.after?.body))anchorStartError=Math.max(anchorStartError,Math.hypot(b.x-event.after.body.x,b.y-event.after.body.y));else missing.push('unreadable retarget start registration '+key);}
+ }
+ if(discontinuity>.05)violations.push('observed same-task retarget discontinuity exceeds0.05px');
+ if(anchorStartError>.5)violations.push('observed retarget start registration exceeds0.5px');
+ if(continued.verdict==='FAIL')violations.push(continued.reason);
+ const verdict=violations.length?'FAIL':missing.length?'NOT RUN':continued.verdict;
+ return {verdict,reason:violations.length?violations.join('; '):missing.length?missing.join('; '):verdict==='PASS'?'same-task before/after retarget centres and subsequent native frames':continued.reason,discontinuity,anchorStartError,continued,missing};
 }
 async function startLiveTrace(subject,{durationMs=3400,settledAfter=2600,composeSamples=false,onTrace}={}){
  if(typeof onTrace!=='function')throw new Error('live trace acquisition requires a synchronous measurement sink');
@@ -159,28 +168,41 @@ async function readFirstPaint(subject){
  await subject.frame.waitForFunction(()=>window.__r003bFirstPaint?.completed,{}, {timeout:45000});
  const data=await subject.frame.evaluate(()=>window.__r003bFirstPaint);return {schema:'r003b-s2-trace/1',clock:'native-performance-and-rAF',fixture:'pre-navigation first-paint native rAF sampler',identity:subject.identity,...data};
 }
+function adjudicateBaselinePeak({maxRawResidual,ratio,cadence,missing=[]}){
+ if(maxRawResidual>.5||ratio>1.2)return {verdict:'FAIL',reason:maxRawResidual>.5?'observed raw rounded-model residual exceeds0.5px':'observed timing-only peak exceeds the upper20% bound (PROPOSED measurement clarification)'};
+ if(missing.length||!Number.isFinite(maxRawResidual))return {verdict:'NOT RUN',reason:missing.join('; ')||'missing raw rounded-model observations'};
+ if(!Number.isFinite(ratio))return {verdict:'INCONCLUSIVE',reason:'no nonzero vertical timing-only peak was established'};
+ if(cadence.verdict!=='PASS')return {verdict:cadence.verdict,reason:'sampled timing peak cannot qualify continuous peak/curve coverage: '+cadence.reason};
+ if(ratio<.8)return {verdict:'FAIL',reason:'complete admitted capture is below the lower20% timing-only peak bound (PROPOSED measurement clarification)'};
+ return {verdict:'PASS',reason:'raw exact rounded model and timing-only peak qualified separately with complete native cadence (PROPOSED measurement clarification)'};
+}
 function assessBaselineCurve(trace){
- const errors=q.traceProblems(trace);if(errors.length)return {verdict:'NOT RUN',reason:errors.join('; ')};
- const s=trace.stimulus;if(!s?.start||!s?.end)return {verdict:'NOT RUN',reason:'missing exact synthetic targets'};
- const first=trace.frames[0];let maxResidual=0,peakRaw=0,peakTimingOnly=0,atPeak=0;
- for(const f of trace.frames){const model=q.exactModel({start:s.start,end:s.end,time:f.elapsedMs,reduced:f.reduced});for(const o of Object.values(f.optics)){const ex=o.x-f.body.x,ey=o.y-f.body.y;maxResidual=Math.max(maxResidual,Math.hypot(ex-model.error.x,ey-model.error.y));peakRaw=Math.max(peakRaw,Math.hypot(ex,ey));const d0=q.exactTargets({...s.start}).static,d1=q.exactTargets({...s.end}).static,op=f.reduced?1:q.cubicProgress(f.elapsedMs,1100,'linear');const timingY=ey-(d0.y+op*(d1.y-d0.y));if(Math.abs(timingY)>peakTimingOnly){peakTimingOnly=Math.abs(timingY);atPeak=f.elapsedMs;}}}
- const ideal=Math.abs(s.jump)*(first.reduced?1:q.cubicProgress(1100,1100,'linear')-q.cubicProgress(1100,2400,'ease'));
- const ratio=ideal?peakTimingOnly/ideal:null;
- return {verdict:maxResidual<=.5&&ratio!==null&&ratio>=.8&&ratio<=1.2?'PASS':'FAIL',reason:'raw exact rounded model checked separately; ±20% applies to timing-only derivation (PROPOSED measurement clarification)',maxRawResidual:maxResidual,peakRaw,peakTimingOnly,idealTimingPeak:ideal,timingPeakRatio:ratio,timingPeakMs:atPeak};
+ const admitted=q.traceAdmission(trace);if(!admitted.bound)return {verdict:'NOT RUN',reason:admitted.globalProblems.join('; ')};
+ const s=trace.stimulus,validTarget=p=>p&&Number.isFinite(p.y)&&(p.x===undefined||Number.isFinite(p.x));if(!validTarget(s?.start)||!validTarget(s?.end)||!Number.isFinite(s.jump))return {verdict:'NOT RUN',reason:'missing exact synthetic targets'};
+ const missing=admitted.problems.slice(),observed=[],modes=new Set(),d0=q.exactTargets(s.start).static,d1=q.exactTargets(s.end).static;let maxResidual=0,peakRaw=0,peakTimingOnly=0,atPeak=0;
+ for(const u of admitted.units){if(!u.timed||!u.body)continue;const f=u.frame;if(!Number.isFinite(f.elapsedMs)||typeof f.reduced!=='boolean'){missing.push('missing elapsed stimulus or motion-mode observation');continue;}const optics=Object.values(u.optics).filter(o=>o.displayed);if(!optics.length){missing.push('no displayed baseline optic observation');continue;}
+  const model=q.exactModel({start:s.start,end:s.end,time:f.elapsedMs,reduced:f.reduced}),op=f.reduced?1:q.cubicProgress(f.elapsedMs,1100,'linear');observed.push(f);modes.add(f.reduced);
+  for(const o of optics){const ex=o.x-u.body.x,ey=o.y-u.body.y;maxResidual=Math.max(maxResidual,Math.hypot(ex-model.error.x,ey-model.error.y));peakRaw=Math.max(peakRaw,Math.hypot(ex,ey));const timingY=ey-(d0.y+op*(d1.y-d0.y));if(Math.abs(timingY)>peakTimingOnly){peakTimingOnly=Math.abs(timingY);atPeak=f.elapsedMs;}}
+ }
+ const first=observed[0],last=observed.at(-1);if(!first||first.elapsedMs>1000/30+1||last.elapsedMs<2500)missing.push('missing initial or settled synthetic timing window');if(modes.size!==1)missing.push('missing or inconsistent motion-mode inputs');
+ const ideal=first?Math.abs(s.jump)*(first.reduced?1:q.cubicProgress(1100,1100,'linear')-q.cubicProgress(1100,2400,'ease')):null,ratio=ideal&&modes.size===1?peakTimingOnly/ideal:null,cadence=admitted.problems.length?{verdict:'NOT RUN',reason:'whole-trace coverage is incomplete'}:q.captureCadence(trace.frames);
+ return {...adjudicateBaselinePeak({maxRawResidual:maxResidual,ratio,cadence,missing}),maxRawResidual:maxResidual,peakRaw,peakTimingOnly,idealTimingPeak:ideal,timingPeakRatio:ratio,timingPeakMs:atPeak,cadence,coverageProblems:[...new Set(missing)]};
 }
 function assessNaturalStimulus(trace,{baseline=false}={}){
- const errors=q.traceProblems(trace);if(errors.length)return {verdict:'NOT RUN',reason:errors.join('; ')};
- const before=trace.stimulus?.before,last=trace.frames.at(-1),jump=trace.stimulus?.jump;
- if(!before||!jump||!trace.stimulus.nonzeroJump)return {verdict:'INCONCLUSIVE',reason:'natural return did not establish a nonzero target change'};
- const middle=trace.frames.filter(f=>Math.hypot(f.body.x-before.body.x,f.body.y-before.body.y)>.25&&Math.hypot(f.body.x-last.body.x,f.body.y-last.body.y)>.25);
- if(middle.length<2||middle.some(f=>/(?:^|\s)(?:fast|sky-initializing)(?:\s|$)/.test(f.classes)))return {verdict:'INCONCLUSIVE',reason:'target changed but an eased presented-body path was not observed'};
- const adoption=trace.stimulus.targetAdoption;if(adoption?.type!=='body-target-write'||!Number.isFinite(adoption.t))return {verdict:'NOT RUN',reason:'native body target-write event was not observed'};
- if(!baseline)return {verdict:'PASS',reason:'nonzero observed target write and intermediate native body centres establish an eased return',intermediateFrames:middle.length};
- const firstChanged=trace.frames.find(f=>f.t>=adoption.t);if(!firstChanged)return {verdict:'INCONCLUSIVE',reason:'no sampled frame after target adoption'};
- const reduced=firstChanged.reduced,d0=before.optics.sunhalo.y-before.body.y,d1=last.optics.sunhalo.y-last.body.y;let peak=0,rawResidual=0;
- for(const f of trace.frames){if(f.t<adoption.t)continue;const t=f.t-adoption.t,progress=reduced?1:q.cubicProgress(t,1100,'linear'),raw=f.optics.sunhalo.y-f.body.y,timing=raw-(d0+progress*(d1-d0));peak=Math.max(peak,Math.abs(timing));const prediction=d0+progress*(d1-d0)+q.timingOnly({jump:jump.y,time:t,reduced});rawResidual=Math.max(rawResidual,Math.abs(raw-prediction));}
- const expected=Math.abs(jump.y)*(reduced?1:.2423521601),ratio=expected?peak/expected:null;
- return {verdict:ratio!==null&&ratio>=.8&&ratio<=1.2&&rawResidual<=.5?'PASS':'FAIL',reason:'natural raw curve and separate timing-only baseline lead; no snapped path substituted',intermediateFrames:middle.length,peakTimingOnly:peak,expectedTimingPeak:expected,ratio,maxRawResidual:rawResidual};
+ const admitted=q.traceAdmission(trace);if(!admitted.bound)return {verdict:'NOT RUN',reason:admitted.globalProblems.join('; ')};const missing=admitted.problems.slice(),before=trace.stimulus?.before,jump=trace.stimulus?.jump,bodyUnits=admitted.units.filter(u=>u.timed&&u.body),last=bodyUnits.at(-1);
+ if(!q.readablePoint(before?.body)||!q.readablePoint(jump)||!last)return {verdict:'NOT RUN',reason:'missing natural initial/returned body or target observations'};
+ if(!trace.stimulus.nonzeroJump)return {verdict:'INCONCLUSIVE',reason:'natural return did not establish a nonzero target change'};
+ const middle=bodyUnits.filter(u=>Math.hypot(u.body.x-before.body.x,u.body.y-before.body.y)>.25&&Math.hypot(u.body.x-last.body.x,u.body.y-last.body.y)>.25),eased=middle.length>=2&&!middle.some(u=>/(?:^|\s)(?:fast|sky-initializing)(?:\s|$)/.test(u.frame.classes));
+ const adoption=trace.stimulus.targetAdoption;if(adoption?.type!=='body-target-write'||!Number.isFinite(adoption.t))return {verdict:eased?'NOT RUN':'INCONCLUSIVE',reason:eased?'native body target-write event was not observed':'target changed but an eased presented-body path was not observed'};
+ if(!baseline)return {verdict:missing.length?'NOT RUN':eased?'PASS':'INCONCLUSIVE',reason:missing.length?missing.join('; '):eased?'nonzero observed target write and intermediate native body centres establish an eased return':'target changed but an eased presented-body path was not observed',intermediateFrames:middle.length};
+ const initial=before.optics?.sunhalo;if(!q.readablePoint(initial)||!Number.isFinite(initial.opacity)||initial.displayed!==true)return {verdict:'NOT RUN',reason:'missing initial displayed halo reference for raw static displacement'};
+ const observed=[];for(const u of bodyUnits){if(u.frame.t<adoption.t)continue;if(!u.optics.sunhalo?.displayed||typeof u.frame.reduced!=='boolean'){missing.push('missing displayed halo or motion-mode observation');continue;}observed.push(u);}
+ const firstChanged=observed[0],settled=observed.findLast(u=>u.frame.t-adoption.t>=2500);if(!firstChanged||!settled)return {verdict:'NOT RUN',reason:'missing readable natural initial/settled halo references'};
+ const modes=new Set(observed.map(u=>u.frame.reduced)),d0=initial.y-before.body.y,d1=settled.optics.sunhalo.y-settled.body.y;let peak=0,rawResidual=0;
+ for(const u of observed){const f=u.frame,t=f.t-adoption.t,progress=f.reduced?1:q.cubicProgress(t,1100,'linear'),raw=u.optics.sunhalo.y-u.body.y,timing=raw-(d0+progress*(d1-d0));peak=Math.max(peak,Math.abs(timing));const prediction=d0+progress*(d1-d0)+q.timingOnly({jump:jump.y,time:t,reduced:f.reduced});rawResidual=Math.max(rawResidual,Math.abs(raw-prediction));}
+ const expected=Math.abs(jump.y)*(firstChanged.frame.reduced?1:.2423521601),ratio=expected&&modes.size===1?peak/expected:null,cadence=admitted.problems.length?{verdict:'NOT RUN',reason:'whole-trace coverage is incomplete'}:q.captureCadence(trace.frames);if(firstChanged.frame.t-adoption.t>1000/30+1)missing.push('missing initial natural timing window after the observed target write');if(modes.size!==1)missing.push('inconsistent motion-mode inputs');
+ const result=adjudicateBaselinePeak({maxRawResidual:rawResidual,ratio,cadence,missing});if(result.verdict==='PASS'&&!eased){result.verdict='INCONCLUSIVE';result.reason='target changed but an eased presented-body path was not observed';}
+ return {...result,intermediateFrames:middle.length,peakTimingOnly:peak,expectedTimingPeak:expected,ratio,maxRawResidual:rawResidual,cadence,coverageProblems:[...new Set(missing)]};
 }
 function sourceBoundClipIdentity(subject,fixture,nonce){
  if(!/^[a-f0-9]{40,64}$/.test(subject.identity?.commit??'')||!/^[a-f0-9]{40,64}$/.test(subject.identity?.tree??'')||!/^[a-f0-9]{64}$/.test(subject.identity?.runtimeDigest??''))throw new Error('clip requires exact commit, tree and runtime digest');
@@ -189,7 +211,7 @@ function sourceBoundClipIdentity(subject,fixture,nonce){
 function assessClipAcquisition({codecOkay,cadence,nativeCadence,hostCadence,markerMatch}){
  const results=[cadence,nativeCadence,hostCadence,markerMatch];
  if(results.some(x=>x?.verdict==='FAIL'))return {verdict:'FAIL',reason:results.filter(x=>x?.verdict==='FAIL').map(x=>x.reason??'capture criterion failed').join('; ')};
- if(!markerMatch)return {verdict:'NOT RUN',reason:'decoded video markers were not matched to the live panel log'};
+ if(results.some(x=>!x||x.verdict==='NOT RUN'))return {verdict:'NOT RUN',reason:'required video, native/host cadence or decoded marker observations are missing'};
  return {verdict:codecOkay&&results.every(x=>x?.verdict==='PASS')?'PASS':'INCONCLUSIVE',reason:'fresh lossless video with decoded nonce/index/native-time custody; viewing remains OWNER'};
 }
 async function revertAnchorOnly(subject){
@@ -272,13 +294,13 @@ async function startNativeClip(subject,{outputDir,ffmpeg,ffprobe,fps=60,fixture,
   proc.on('error',e=>{spawnError=e;});finished=new Promise(resolve=>proc.once('close',code=>{exit=code;closed=true;resolve(code);}));
   await subject.page.waitForTimeout(750);if(spawnError||closed)throw spawnError??new Error('FFmpeg capture ended before stimulus: '+stderr);
   const hostStart=await subject.page.evaluate(()=>({t:performance.now(),count:window.__r003bFrames?.length??0}));
-  const observeTrace=trace=>publication.publish({nativeCadence:q.captureCadence(trace.frames)});
+  const observeTrace=trace=>publication.publish({nativeCadence:clipPixels.assessPanelCadence(trace.frames)});
   return {observeTrace,async finish(trace){try{
    observeTrace(trace);
    await stopProcess(true);
    if(spawnError||exit!==0||!fs.existsSync(filename))throw spawnError??new Error('FFmpeg capture failed: '+stderr);
    const hostEnd=await subject.page.evaluate(()=>({t:performance.now(),frames:window.__r003bFrames??[],paintLog:window.__r003bClipMarker?.log??[]}));
-   const nativeCadence=q.captureCadence(trace.frames),hostFrames=hostEnd.frames.slice(hostStart.count).filter(f=>Number.isFinite(f.hostTime??f.t)),hostCadence=q.captureCadence(hostFrames.map(f=>f.hostTime??f.t));
+   const nativeCadence=clipPixels.assessPanelCadence(trace.frames),hostFrames=hostEnd.frames.slice(hostStart.count),hostCadence=clipPixels.assessPanelCadence(hostFrames.map(f=>f.hostTime??f.t));
    const frameAdmission=clipPixels.createClipFrameAdmission({nonce,hostFrames:hostEnd.frames,paintLog:hostEnd.paintLog});
    publication.publish({nativeCadence,hostCadence,markerMatch:frameAdmission.current()});
    await dispose();

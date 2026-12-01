@@ -675,3 +675,353 @@ async function runCampaign({campaign,cells,runCell,argv=process.argv.slice(2),re
 }
 module.exports.runCampaign=runCampaign;
 module.exports.reportDigest=reportDigest;
+
+// AGENTS X29 supplemental acquisition. These TEST-only helpers prepare viewing
+// evidence; a completed packet remains OWNER, never an automatic visual PASS.
+const VIEWING_MODES=Object.freeze(['normal','reduced','motionfull']);
+const VIEWING_ROLES=Object.freeze(['baseline','control','candidate']);
+const VIEWING_CALIBRATION=Object.freeze(['beforeWriteRefused','pixelsMatch','sameTimeNewFrameRefused','delayedWrongFrameRefused','clearRefused','restored']);
+const VIEWING_STILLS=deepFreeze([
+  {scene:'sunrise',instant:'2026-11-13T11:55:00Z',solar:'rising',weather:{code:0,cloud:0,cloudLow:0,cloudMid:0,cloudHigh:0},planningSunAltitudeDeg:.898223633899011},
+  {scene:'sunset',instant:'2026-11-13T22:25:00Z',solar:'setting',weather:{code:0,cloud:0,cloudLow:0,cloudMid:0,cloudHigh:0},planningSunAltitudeDeg:.7764567215358887},
+  {scene:'moonlit-clouds',instant:'2026-11-24T23:30:00Z',lunar:true,clouds:true,weather:{code:2,cloud:50,cloudLow:20,cloudMid:25,cloudHigh:5}},
+  {scene:'sundogs',instant:'2026-11-13T11:55:00Z',solar:'low',optic:'sundogs',permission:'--sundogs',debugOptic:'sundogs',weather:{code:2,cloud:35,cloudLow:0,cloudMid:20,cloudHigh:30,temperature:-5,rh:80,dewPoint:-8,wind:2}},
+  {scene:'pillar',instant:'2026-11-13T11:55:00Z',solar:'low',optic:'pillar',permission:'--sunpillar',debugOptic:'pillar',weather:{code:2,cloud:35,cloudLow:0,cloudMid:20,cloudHigh:30,temperature:-5,rh:80,dewPoint:-8,wind:2}},
+  {scene:'crepuscular',instant:'2026-11-13T13:00:00Z',solar:'day',optic:'godray',permission:'--ray',debugOptic:'anticrep',hiddenAnticrep:true,weather:{code:2,cloud:50,cloudLow:0,cloudMid:45,cloudHigh:5,temperature:25,rh:80,dewPoint:18,wind:2},planningSunAltitudeDeg:13.781624314009687},
+  {scene:'lunar-halo',instant:'2026-11-24T23:30:00Z',lunar:true,optic:'lunarHalo',permission:'--mhalo',lunarPermission:'halo',debugOptic:'lunarhalo',weather:{code:2,cloud:35,cloudLow:0,cloudMid:20,cloudHigh:30,temperature:-5,rh:80,dewPoint:-8,wind:2}},
+  {scene:'paraselene',instant:'2026-11-24T23:30:00Z',lunar:true,optic:'paraselene',permission:'--mparhelia',lunarPermission:'paraselenae',debugOptic:'paraselene',weather:{code:2,cloud:35,cloudLow:0,cloudMid:20,cloudHigh:30,temperature:-5,rh:80,dewPoint:-8,wind:2}},
+  {scene:'lunar-corona',instant:'2026-11-24T23:30:00Z',lunar:true,optic:'corona',permission:'--mcorona',lunarPermission:'corona',weather:{code:2,cloud:45,cloudLow:10,cloudMid:35,cloudHigh:0,temperature:12,rh:80,dewPoint:9,wind:2,visibility:12000}}
+]);
+const viewingPlans=new Map();
+function makeViewingPlan({scope='shared-watch-delta'}={}){
+  if(!['shared-watch-delta','s1-canvas'].includes(scope))throw new Error('unsupported viewing acquisition scope');
+  if(viewingPlans.has(scope))return viewingPlans.get(scope);
+  const scenes={day:'2026-11-13T17:30:00Z',fajr:'2026-11-13T10:50:00Z',night:'2026-11-14T03:30:00Z'},deltaT0=Date.parse('2026-11-13T17:00:00Z'),deltaOffsetsMs=[0,300000,900000,3600000,86400000],inventory=[];
+  for(const mode of VIEWING_MODES){
+    for(const [scene,instant]of Object.entries(scenes))for(const role of VIEWING_ROLES)inventory.push({id:'watch-'+scene+'-'+mode+'-'+role,kind:'watch',scene,instant,mode,role,slotsMs:[0,10000,20000]});
+    for(const role of VIEWING_ROLES)inventory.push({id:'delta-'+mode+'-'+role,kind:'delta',scene:'forecast-day',instant:new Date(deltaT0).toISOString(),mode,role,targets:deltaOffsetsMs.map(offset=>deltaT0+offset),targetActions:['initial-painted-load','public-clock-seek','public-clock-seek','public-clock-seek','public-clock-seek']});
+  }
+  if(scope==='s1-canvas')for(const recipe of VIEWING_STILLS)for(const role of VIEWING_ROLES)inventory.push({...recipe,id:'still-'+recipe.scene+'-'+role,kind:'still',mode:'normal',role,settleMs:6000,targets:[Date.parse(recipe.instant)],targetActions:['initial-painted-load'],...(recipe.lunar?{planningEphemeris:{source:'real-sky/core/src/sky-state.mjs; planning only, actual native eligibility required',sunAltitudeDeg:-13.420055913129314,moonAltitudeDeg:11.334279258706843,moonFraction:.9963273198177832,moonOverrides:false}}:{})});
+  const fixtureRecipes={};for(const item of inventory){item.fixtureKey=item.kind+'-'+item.scene+'-'+item.mode;if(!fixtureRecipes[item.fixtureKey]){const {initScripts,...recipe}=viewingOverrides(item);fixtureRecipes[item.fixtureKey]=recipe;}}
+  const plan={schema:'r003b-viewing-plan/1',rowId:'X29',acquisitionScope:scope,timeoutMs:scope==='s1-canvas'?2700000:1800000,watchSlotsMs:[0,10000,20000],deltaT0,deltaOffsetsMs,inventory,fixtureRecipes,scope:'20s real-time-clock watches, discrete simulated forecast deltas and explicitly scoped stills; native cadence disclosed, no video-FPS or visual PASS claim'};
+  const frozen=deepFreeze({...plan,digest:sha256(stable(plan))});viewingPlans.set(scope,frozen);return frozen;
+}
+function viewingForecast(t0){
+  const fields={weather_code:[],temperature_2m:[],apparent_temperature:[],relative_humidity_2m:[],dew_point_2m:[],wind_speed_10m:[],wind_direction_10m:[],wind_gusts_10m:[],cloud_cover:[],cloud_cover_low:[],cloud_cover_mid:[],cloud_cover_high:[],precipitation:[],rain:[],showers:[],snowfall:[],is_day:[],visibility:[],time:[]},formatter=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+  for(let i=0;i<72;i++){
+    const hour=i-2,at=t0+hour*3600000,parts=formatter.formatToParts(at),get=key=>parts.find(p=>p.type===key).value;
+    const wet=hour>=24,overcast=hour>=1&&!wet,values={weather_code:wet?63:overcast?3:2,temperature_2m:24,apparent_temperature:24,relative_humidity_2m:55,dew_point_2m:13,wind_speed_10m:5,wind_direction_10m:225,wind_gusts_10m:7,cloud_cover:wet?95:overcast?100:50,cloud_cover_low:hour>=1?55:20,cloud_cover_mid:wet?30:overcast?35:25,cloud_cover_high:hour>=1?10:5,precipitation:wet?5:0,rain:wet?5:0,showers:0,snowfall:0,is_day:Number(get('hour'))>=7&&Number(get('hour'))<18?1:0,visibility:24000,time:get('year')+'-'+get('month')+'-'+get('day')+'T'+get('hour')+':'+get('minute')};
+    for(const [key,value]of Object.entries(values))fields[key].push(value);
+  }
+  return fields;
+}
+function viewingOverrides(item){
+  if(!VIEWING_MODES.includes(item.mode)||!VIEWING_ROLES.includes(item.role)||!['watch','delta','still'].includes(item.kind))throw new Error('unsupported viewing recipe');
+  const still=item.kind==='still'?VIEWING_STILLS.find(recipe=>recipe.scene===item.scene):null;if(item.kind==='still'&&!still)throw new Error('unsupported viewing still');
+  const hash=new URLSearchParams({lat:'28.5383',lon:'-81.3792',label:'Central FL',method:'2',tz:'America/New_York',units:'c',seed:'1'});if(item.mode==='motionfull')hash.set('motion','full');
+  const night=item.scene==='night'||still?.lunar,weather={code:night?0:2,temperature:24,rh:55,dewPoint:13,wind:5,windDirection:225,gust:7,cloud:night?0:50,cloudLow:night?0:20,cloudMid:night?0:25,cloudHigh:night?0:5,precipitation:0,rain:0,showers:0,snowfall:0,isDay:item.scene==='day'||item.kind==='delta'||still&&!still.lunar?1:0,visibility:24000,elevation:30,...still?.weather};
+  if(still){hash.set('timeScale','0');if(still.debugOptic)hash.set('debugOptic',still.debugOptic);}
+  if(item.kind==='delta')weather.hourly=viewingForecast(Date.parse(item.instant));
+  return {hash:'#'+hash.toString(),instant:item.instant,clockMode:item.kind==='watch'?'running':'fixed',timezone:'America/New_York',weather,reducedMotion:item.mode==='normal'?'no-preference':'reduce',headless:false,host:{syncPanel:true},viewport:{width:1000,height:650},initScripts:[{script:installViewingPublication,arg:{observerSource:observeViewingPublications.toString(),identifierSource:viewingFrameIdentifier.toString(),calibrationSource:calibrateViewingCanvas.toString()}}]};
+}
+function viewingFrameIdentifier(frame){
+  window.__r003bViewingIds??=new WeakMap();window.__r003bViewingNextId??=1;
+  if(!window.__r003bViewingIds.has(frame))window.__r003bViewingIds.set(frame,window.__r003bViewingNextId++);
+  return window.__r003bViewingIds.get(frame);
+}
+// Same bounded protocol as the existing S2 TEST publication observer: observe the
+// actual refined context's write, then confirm this identical accepted object and
+// the owner's presentation counter in the same microtask boundary. UTC equality
+// alone cannot grant publication. No compose/request or product source rewrite.
+function observeViewingPublications({context,getFrame,getState,identify,now=()=>performance.now(),enqueue=queueMicrotask}){
+  const saved=new Map(),wrappers=new Map();let active=true,sequence=0,receipt=null,error=null;
+  const invalidate=reason=>{receipt=null;error=reason;sequence++;};
+  function wrap(name,handler){const descriptor=Object.getOwnPropertyDescriptor(context,name),original=context[name];if(typeof original!=='function')throw new Error('canvas '+name+' unavailable');saved.set(name,descriptor);const wrapper=function(...args){return handler.call(this,original,args);};wrappers.set(name,wrapper);Object.defineProperty(context,name,{value:wrapper,writable:true,configurable:true});}
+  function dispose(){active=false;receipt=null;let restored=true;for(const [name,wrapper]of wrappers){if(context[name]!==wrapper){restored=false;continue;}const descriptor=saved.get(name);if(descriptor)Object.defineProperty(context,name,descriptor);else delete context[name];}return {restored};}
+  try{
+    wrap('putImageData',function(original,args){let frame,before;try{frame=getFrame();before=getState()?.presentationDraws;}catch(e){error=String(e.message||e);}
+      let result;try{result=Reflect.apply(original,this,args);}catch(e){invalidate('native canvas write threw');throw e;}
+      if(this!==context||!active)return result;const writeSequence=++sequence;receipt=null;
+      try{const at=now();enqueue(()=>{if(!active||writeSequence!==sequence)return;try{const after=getState()?.presentationDraws;if(!frame||getFrame()!==frame||!Number.isSafeInteger(before)||!Number.isSafeInteger(after)||after<=before){error='native write was not confirmed for the same accepted frame';return;}receipt={frame,frameId:identify(frame),writeSequence,at,presentationDraws:after};error=null;}catch(e){error=String(e.message||e);}});}catch(e){error=String(e.message||e);}
+      return result;
+    });
+    wrap('clearRect',function(original,args){if(this===context)invalidate('native canvas cleared');return Reflect.apply(original,this,args);});
+  }catch(e){dispose();throw e;}
+  return {get sequence(){return sequence;},read(frame){if(!active||!receipt||receipt.frame!==frame||getFrame()!==frame)return {verdict:'NOT RUN',reason:error??'no observed publication of this exact accepted frame',writeSequence:sequence};const {frame:unused,...bound}=receipt;return {verdict:'PASS',...bound};},dispose};
+}
+async function calibrateViewingCanvas(observe){
+  const checks={},canvas=document.createElement('canvas');canvas.width=2;canvas.height=2;const context=canvas.getContext('2d'),a={utcMs:1},b={utcMs:1},ids=new WeakMap([[a,1],[b,2]]),state={presentationDraws:0};let frame=a,observation;
+  try{
+    if(!context)throw new Error('detached calibration canvas unavailable');observation=observe({context,getFrame:()=>frame,getState:()=>state,identify:value=>ids.get(value)});
+    checks.beforeWriteRefused=observation.read(a).verdict==='NOT RUN';const image=context.createImageData(2,2);for(let i=0;i<4;i++)image.data.set([17,101,233,255],i*4);
+    context.putImageData(image,0,0);state.presentationDraws++;await Promise.resolve();checks.pixelsMatch=observation.read(a).verdict==='PASS'&&Array.from(context.getImageData(0,0,1,1).data).join(',')==='17,101,233,255';
+    frame=b;checks.sameTimeNewFrameRefused=observation.read(b).verdict==='NOT RUN';context.putImageData(image,0,0);frame=a;state.presentationDraws++;await Promise.resolve();checks.delayedWrongFrameRefused=observation.read(a).verdict==='NOT RUN';
+    context.putImageData(image,0,0);state.presentationDraws++;await Promise.resolve();context.clearRect(0,0,2,2);checks.clearRefused=observation.read(a).verdict==='NOT RUN';
+  }catch(error){return {schema:'r003b-viewing-calibration/1',checks,error:String(error.message)};}
+  finally{if(observation)checks.restored=observation.dispose().restored;}
+  return {schema:'r003b-viewing-calibration/1',checks,actualDetachedCanvas:true,knownRGBA:[17,101,233,255],clock:'native performance/rAF unchanged'};
+}
+function installViewingPublication({observerSource,identifierSource,calibrationSource}){
+  const observe=(0,eval)('('+observerSource+')'),identify=(0,eval)('('+identifierSource+')'),calibrate=(0,eval)('('+calibrationSource+')'),prototype=HTMLCanvasElement.prototype,descriptor=Object.getOwnPropertyDescriptor(prototype,'getContext'),original=prototype.getContext;
+  if(window.__r003bViewingBootstrap)throw new Error('viewing publication bootstrap already installed');
+  window.__r003bViewingCalibration={pending:true};calibrate(observe).then(result=>{window.__r003bViewingCalibration=result;},error=>{window.__r003bViewingCalibration={error:String(error)};});
+  const restore=()=>{if(prototype.getContext===acquire){if(descriptor)Object.defineProperty(prototype,'getContext',descriptor);else delete prototype.getContext;return true;}return prototype.getContext===original;};
+  function acquire(...args){const context=Reflect.apply(original,this,args);if(args[0]==='2d'&&this.classList?.contains('real-sky-canvas')){restore();try{if(!context||window.__r003bViewingPublication)throw new Error('refined context unavailable or ambiguous');window.__r003bViewingPublication=observe({context,getFrame:()=>window.realSkyFrame?.(),getState:()=>window.realSkyState?.(),identify});}catch(error){window.__r003bViewingSetupError=String(error.message);}}return context;}
+  Object.defineProperty(prototype,'getContext',{value:acquire,writable:true,configurable:true});window.__r003bViewingBootstrap={dispose:()=>({restored:restore()})};window.__r003bViewingIdentify=identify;
+}
+function readViewingState(){
+  const frame=window.realSkyFrame?.(),state=window.realSkyState?.(),native=window.SalahNativeSkyHost?.capture(false),canvas=document.querySelector('.real-sky-canvas'),style=canvas?getComputedStyle(canvas):null,card=document.querySelector('.c'),qa=window.qaState?.(),timeBefore=performance.now(),dateNow=Date.now(),timeAfter=performance.now();
+  return {nativeNow:timeAfter,timeBefore,timeAfter,dateNow,fixture:window.__r003bFixture?.configuration,clockMode:window.__r003bFixtureClock?.mode,url:location.pathname+location.search+location.hash,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,motionfull:card?.classList.contains('motionfull')??false,nativeUtcMs:native?.utcMs,acceptedUtcMs:frame?.utcMs??state?.last?.utcMs,displayedUtcMs:state?.displayed?.utcMs,frameId:frame?window.__r003bViewingIdentify?.(frame):null,publication:frame?window.__r003bViewingPublication?.read(frame):null,acceptedInputIdentity:frame?.native?.identity??null,currentInputIdentity:native&&window.__r003bViewingNativeIdentity?window.__r003bViewingNativeIdentity(native):null,calibration:window.__r003bViewingCalibration,setupError:window.__r003bViewingSetupError??null,visible:!!canvas&&card?.classList.contains('real-sky-composed')&&style.display!=='none'&&style.visibility==='visible'&&Number(style.opacity)>0&&document.visibilityState==='visible',native,cache:qa?.cache??null,weatherTruth:qa?.wxTruth??null};
+}
+// Pure reads of the actual, current native presentation. A force flag or a
+// recipe name alone is never an eligible still. No product/optical state is set.
+function readViewingStillState(){
+  const card=document.querySelector('.c'),bounds=card?.getBoundingClientRect(),css=card?getComputedStyle(card):null,qa=window.qaState?.(),frame=window.realSkyFrame?.(),physical=frame?.raster?.physicalState;
+  const node=selector=>{
+    const element=document.querySelector(selector);if(!element||!bounds)return {exists:false};
+    const rect=element.getBoundingClientRect(),own=getComputedStyle(element);let opacity=1,shown=true;
+    for(let parent=element;parent;parent=parent.parentElement){const style=getComputedStyle(parent);shown&&=style.display!=='none'&&style.visibility==='visible';opacity*=Number(style.opacity);}
+    const intersection=Math.max(0,Math.min(rect.right,bounds.right)-Math.max(rect.left,bounds.left))*Math.max(0,Math.min(rect.bottom,bounds.bottom)-Math.max(rect.top,bounds.top));
+    return {exists:true,display:own.display,visibility:own.visibility,opacity:Number(own.opacity),effectiveOpacity:opacity,rect:[rect.left,rect.top,rect.width,rect.height],intersection,visible:shown&&Number.isFinite(opacity)&&opacity>0&&intersection>0};
+  };
+  const record=qa?.weatherCandidate?.record;
+  return {schema:'r003b-viewing-stimulus/1',nativeNow:performance.now(),fixtureDigest:window.__r003bFixture?.configuration?.digest,url:location.pathname+location.search+location.hash,frameId:frame?window.__r003bViewingIdentify?.(frame):null,acceptedUtcMs:frame?.utcMs,physical:physical?{utcMs:physical.utcMs,sun:{altDeg:physical.sun?.altDeg,azDeg:physical.sun?.azDeg},moon:{altDeg:physical.moon?.altDeg,illuminatedFraction:physical.moon?.illuminatedFraction}}:null,solarElevationDeg:qa?.sunEl,weather:record?Object.fromEntries(['code','cloud','cloudLow','cloudMid','cloudHigh','temp','rh','dew','wind','vis'].map(key=>[key,record[key]??null])):null,overrides:qa?.cache?.overrides??null,moon:qa?.moonTruth??null,permissions:Object.fromEntries(['--sundogs','--sunpillar','--ray','--anticrep','--mhalo','--mparhelia','--mcorona'].map(key=>[key,Number.parseFloat(css?.getPropertyValue(key)??'')])),nodes:Object.fromEntries(Object.entries({body:'.sunbody',sundogs:'.sundogs',pillar:'.sunpillar',godray:'.godray',lunarHalo:'.mhalo',paraselene:'.mparhelia',corona:'.mcorona',anticrep:'.anticrep'}).map(([key,selector])=>[key,node(selector)]))};
+}
+function admitViewingStill(readback,{item,subject,publication}){
+  if(item.kind!=='still')throw new Error('still admission requires a listed still');
+  if(!readback)return {ready:false,reason:'actual native still readback is missing'};
+  if(readback?.schema!=='r003b-viewing-stimulus/1'||readback.fixtureDigest!==subject.fixture.digest||readback.url!=='/'+subject.fixture.entry+(subject.fixture.search??'')+subject.fixture.hash)throw viewingError('still stimulus fixture/navigation binding differs','FAIL');
+  if(readback?.nodes?.anticrep?.visible===true)throw viewingError('inactive native anticrep layer became visibly presented','FAIL');
+  const target=Date.parse(item.instant),pending=reason=>({ready:false,reason}),visible=node=>node?.exists===true&&node.visible===true&&Number.isFinite(node.effectiveOpacity)&&node.effectiveOpacity>0&&node.intersection>0;
+  if(!Number.isFinite(readback.nativeNow)||readback.frameId!==publication.frameId||readback.acceptedUtcMs!==target||readback.physical?.utcMs!==target)return pending('still stimulus lacks the exact accepted physical frame');
+  if(readback.nodes?.anticrep?.display!=='none')return pending('native anticrep hidden-preservation readback is incomplete');
+  const expected=subject.fixture.weather,w=readback.weather;
+  if(!w||['code','cloud','cloudLow','cloudMid','cloudHigh'].some(key=>w[key]!==expected[key]))return pending('still weather/layer inputs have not been observed as configured');
+  for(const [observed,configured]of Object.entries({temp:'temperature',rh:'rh',dew:'dewPoint',wind:'wind',vis:'visibility'}))if(w[observed]!==expected[configured])return pending('still physical weather input differs from its fixture: '+observed);
+  if(!Array.isArray(readback.overrides)||readback.overrides.some(name=>/^simMoon|^simWax$/.test(name)))return pending('still has absent override disclosure or conflicting native/refined Moon simulation');
+  const sun=readback.physical.sun;
+  if(item.solar){
+    if(!Number.isFinite(sun?.altDeg)||!Number.isFinite(sun.azDeg)||!Number.isFinite(readback.solarElevationDeg)||sun.altDeg<=0||readback.solarElevationDeg<=0||!visible(readback.nodes.body))return pending('required visible physical Sun is unavailable');
+    if(item.solar!=='day'&&(sun.altDeg>=6||readback.solarElevationDeg>=6))return pending('required low-Sun stimulus is unavailable');
+    if(item.solar==='rising'&&sun.azDeg>=180||item.solar==='setting'&&sun.azDeg<=180)return pending('Sun is on the wrong rising/setting side');
+  }
+  if(item.lunar){
+    const moon=readback.moon,light=moon?.lunarLight,consumed=moon?.lastConsumed,geometry=consumed?.observation,real=readback.physical.moon;
+    if(!Number.isFinite(sun?.altDeg)||sun.altDeg>=-3||!Number.isFinite(real?.altDeg)||real.altDeg<=0||!Number.isFinite(real.illuminatedFraction)||real.illuminatedFraction<=.02)return pending('real ephemeris does not permit the named moonlit night');
+    if(moon?.surface?.status!=='v5-terrain'||!moon.surface.identity||moon.observation?.current!==true||moon.observation?.wouldPresent!==true||moon.physicalMoonVisible!==true||moon.calendarMoonVisible!==true||light?.eligible!==true||!(light.illumination>0))return pending('presented refined Moon/light permission is unavailable');
+    const civil=new Intl.DateTimeFormat('en-GB',{timeZone:subject.fixture.timezone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(target),minute=Number(civil.find(p=>p.type==='hour').value)*60+Number(civil.find(p=>p.type==='minute').value);
+    if(consumed?.status!=='completed'||consumed.fresh!==true||geometry?.fresh!==true||geometry.expected?.epochMinute!==Math.floor(target/60000)||geometry.expected?.minute!==minute||geometry.expected?.context!=='28.5383|-81.3792|America/New_York'||stable(geometry.produced)!==stable(geometry.expected))return pending('consumed Moon geometry is stale or belongs to another target');
+    if(item.clouds&&!(expected.cloud>0&&light.cloudLight>0))return pending('actual moonlit-cloud permission is absent');
+    if(item.lunarPermission&&!(light[item.lunarPermission]>0))return pending('actual lunar-optic permission is absent: '+item.lunarPermission);
+  }
+  if(item.optic&&(!(readback.permissions?.[item.permission]>0)||!visible(readback.nodes?.[item.optic])))return pending('required visible optic is unavailable: '+item.optic);
+  return {ready:true,claim:'named stimulus acquired only; physical and experiential judgment remain OWNER'};
+}
+function viewingError(reason,verdict='NOT RUN'){return Object.assign(new Error(reason),{viewingVerdict:verdict});}
+function admitViewingPublication(state,targetUtcMs=null,publicationAfter=null){
+  if(state?.setupError)throw viewingError('publication setup: '+state.setupError,'FAIL');
+  const calibration=state?.calibration;
+  if(!calibration||calibration.pending)return {ready:false,reason:'native detached-canvas calibration pending'};
+  if(calibration.schema!=='r003b-viewing-calibration/1'||calibration.error||calibration.actualDetachedCanvas!==true||stable(calibration.knownRGBA)!=='[17,101,233,255]'||VIEWING_CALIBRATION.some(key=>calibration.checks?.[key]!==true))throw viewingError('native publication calibration failed','FAIL');
+  const p=state.publication;
+  if(!state.visible||!Number.isFinite(state.nativeNow)||!Number.isSafeInteger(state.frameId)||p?.verdict!=='PASS'||p.frameId!==state.frameId||!Number.isFinite(p.at)||!Number.isSafeInteger(p.writeSequence)||p.writeSequence<1||!Number.isSafeInteger(p.presentationDraws)||p.presentationDraws<1||!Number.isFinite(state.acceptedUtcMs)||state.acceptedUtcMs!==state.displayedUtcMs)return {ready:false,reason:'no actual confirmed publication of the accepted frame'};
+  if(typeof state.acceptedInputIdentity!=='string'||!state.acceptedInputIdentity||state.acceptedInputIdentity!==state.currentInputIdentity)return {ready:false,reason:'accepted frame inputs differ from the current archived native identity'};
+  if(targetUtcMs!==null&&[state.nativeUtcMs,state.acceptedUtcMs,state.displayedUtcMs].some(value=>value!==targetUtcMs))return {ready:false,reason:'accepted/painted/native clock has not reached the exact requested UTC'};
+  if(publicationAfter&&(p.at<publicationAfter.at||p.writeSequence<=publicationAfter.writeSequence||state.frameId===publicationAfter.frameId))return {ready:false,reason:'no fresh accepted-and-painted object after the actual clock request'};
+  return {ready:true,frameId:state.frameId,writeSequence:p.writeSequence,targetUtcMs:state.displayedUtcMs};
+}
+function viewingDataReady(state){
+  const cache=state?.cache;if(!cache?.prayerLoaded||!cache.currentEligible||!cache.forecastTrackLoaded||cache.prayerStale!==false||!Number.isFinite(state.nativeUtcMs)||!state.fixture?.timezone)return false;
+  const parts=new Intl.DateTimeFormat('en-GB',{timeZone:state.fixture.timezone,day:'2-digit',month:'2-digit',year:'numeric'}).formatToParts(state.nativeUtcMs),part=key=>parts.find(p=>p.type===key).value;
+  return cache.prayerDate===part('day')+'-'+part('month')+'-'+part('year');
+}
+function validateViewingClock(first,last,mode,instant){
+  for(const value of [first,last])if(!Number.isFinite(value?.dateNow)||!Number.isFinite(value.timeBefore)||!Number.isFinite(value.timeAfter)||value.timeAfter<value.timeBefore)throw viewingError('viewing native Date bracket is absent or contradictory','FAIL');
+  if(mode==='fixed'){if(first.dateNow!==instant||last.dateNow!==instant)throw viewingError('fixed Date changed while the public native clock was seeking','FAIL');return {mode,dateNow:instant};}
+  if(mode!=='running')throw viewingError('unknown viewing clock mode','FAIL');
+  const elapsed=last.dateNow-first.dateNow,lower=last.timeBefore-first.timeAfter,upper=last.timeAfter-first.timeBefore,roundoff=Number.EPSILON*Math.max(Math.abs(first.dateNow),Math.abs(last.dateNow),Math.abs(first.timeBefore),Math.abs(last.timeAfter))*4;
+  if(elapsed<lower-roundoff||elapsed>upper+roundoff)throw viewingError('running Date fixture did not follow the unmodified native clock','FAIL');
+  return {mode,elapsed,lower,upper,binary64RoundoffBoundMs:roundoff};
+}
+function viewingPixelDelta(before,after){
+  if(!before||!after||before.width!==after.width||before.height!==after.height||before.data?.length!==before.width*before.height*4||after.data?.length!==after.width*after.height*4)throw new Error('raw viewing image dimensions mismatch');
+  const data=Buffer.alloc(before.data.length);let changedPixels=0,maxCodeDelta=0,totalCodeDelta=0;
+  for(let i=0;i<data.length;i+=4){let changed=false;for(let c=0;c<3;c++){const difference=Math.abs(before.data[i+c]-after.data[i+c]);data[i+c]=difference;maxCodeDelta=Math.max(maxCodeDelta,difference);totalCodeDelta+=difference;changed||=difference!==0;}data[i+3]=255;if(changed)changedPixels++;}
+  return {changedPixels,maxCodeDelta,totalCodeDelta,pixels:before.width*before.height,image:{width:before.width,height:before.height,data},claim:'raw pixel difference only; motion eligibility and physical/experiential judgment remain OWNER'};
+}
+Object.assign(module.exports,{makeViewingPlan,viewingOverrides,observeViewingPublications,calibrateViewingCanvas,installViewingPublication,readViewingState,admitViewingPublication,viewingPixelDelta,validateViewingClock,readViewingStillState,admitViewingStill});
+function viewingNativeAdapters(){
+  return {
+    read:subject=>subject.frame.evaluate(readViewingState),
+    stimulus:subject=>subject.frame.evaluate(readViewingStillState),
+    async waitStill(subject,{item,signal}){
+      const started=performance.now();let reason='no native readback',last=null;
+      while(performance.now()-started<30000){
+        if(signal?.aborted)throw viewingError('still stimulus acquisition interrupted');
+        const publication=await subject.frame.evaluate(readViewingState),stimulus=await subject.frame.evaluate(readViewingStillState);last={publication,stimulus};let admission;
+        try{admission=admitViewingStill(stimulus,{item,subject,publication});}catch(error){error.viewingObservation=last;throw error;}
+        if(admission.ready&&admitViewingPublication(publication,Date.parse(item.instant)).ready)return {publication,stimulus};reason=admission.reason??'current actual paint is unavailable';
+        await new Promise(resolve=>setTimeout(resolve,30));
+      }
+      throw Object.assign(viewingError('named still stimulus remained unavailable: '+reason,'INCONCLUSIVE'),{viewingObservation:last});
+    },
+    async waitReady(subject,{targetUtcMs=null,publicationAfter=null,signal}={}){
+      // Import the immutable subject's existing identity contract; do not clone
+      // its R0034 accepted-input rules into a second TEST implementation.
+      await subject.frame.evaluate(async()=>{if(!window.__r003bViewingNativeIdentity){const module=await import(new URL('/real-sky/native-contract.mjs',location.href).href);window.__r003bViewingNativeIdentity=module.nativeIdentity;}});
+      const started=performance.now();let last;
+      while(performance.now()-started<30000){
+        if(signal?.aborted)throw viewingError('viewing acquisition interrupted');
+        last=await subject.frame.evaluate(readViewingState);if(admitViewingPublication(last,targetUtcMs,publicationAfter).ready&&viewingDataReady(last))return last;
+        await new Promise(resolve=>setTimeout(resolve,30));
+      }
+      throw viewingError('actual accepted-and-painted target / fixture data did not become ready: '+(last?(admitViewingPublication(last,targetUtcMs,publicationAfter).reason??'fixture data not ready'):'no readback'));
+    },
+    waitElapsed:(subject,start,offset)=>subject.frame.evaluate(({start,offset})=>new Promise((resolve,reject)=>{const deadline=start+offset,timer=setTimeout(()=>reject(new Error('native watch rAF deadline exceeded')),Math.max(10000,deadline-performance.now()+10000));function step(now){if(now>=deadline){clearTimeout(timer);resolve(now);}else requestAnimationFrame(step);}requestAnimationFrame(step);}),{start,offset}),
+    seek:(subject,target)=>subject.frame.evaluate(utcMs=>{if(typeof window.SalahClock?.set!=='function')throw new Error('native public clock control missing');const at=performance.now(),result=window.SalahClock.set({utcMs,rate:0});return {at,result};},target),
+    timeline:subject=>subject.frame.evaluate(()=>window.__r003bS1??null)
+  };
+}
+function validateViewingFixture(subject,item,options,expectedIdentity){
+  const f=subject.fixture;
+  if(!f||f.schema!=='r003b-subject-fixture/1'||f.digest!==checkpointDigest(f))throw viewingError('viewing fixture digest missing or mismatched','FAIL');
+  if(subject.role!==item.role||stable(subject.identity)!==stable(expectedIdentity))throw viewingError('viewing subject role or immutable archive identity mismatch','FAIL');
+  for(const key of ['hash','clockMode','timezone','reducedMotion','headless','viewport'])if(stable(f[key])!==stable(options[key]))throw viewingError('viewing effective fixture mismatch: '+key,'FAIL');
+  if(f.instant!==new Date(options.instant).toISOString()||stable(f.weather)!==stable(options.weather)||f.dpr!==1||f.entry!=='index.html')throw viewingError('viewing clock/weather/DPR/entry mismatch','FAIL');
+  if(!f.host?.syncPanel||f.host.iframeWidth!==325||f.host.iframeHeight!==530||f.host.cardInset!==0)throw viewingError('viewing requires the unmodified 325x530 iframe and external panel','FAIL');
+  if(!/^[a-f0-9]{64}$/.test(f.prayerDigest))throw viewingError('viewing prayer fixture digest missing','FAIL');
+}
+function validateViewingState(state,subject,item){
+  if(stable(state?.fixture)!==stable(subject.fixture)||state.url!=='/'+subject.fixture.entry+(subject.fixture.search??'')+subject.fixture.hash)throw viewingError('observed viewing fixture/navigation mismatch','FAIL');
+  if(state.clockMode!==subject.fixture.clockMode||state.reducedMotion!==(item.mode!=='normal')||state.motionfull!==(item.mode==='motionfull'))throw viewingError('observed viewing clock/media/override mismatch','FAIL');
+  if(!Number.isFinite(state.nativeNow)||state.nativeNow!==state.timeAfter)throw viewingError('viewing native time is unavailable');
+  validateViewingNative(state.native,subject,item,state.nativeUtcMs);
+  validateViewingClock(state,state,subject.fixture.clockMode,Date.parse(subject.fixture.instant));
+  if(!viewingDataReady(state))throw viewingError('viewing fixture data is not ready for its native civil day');
+}
+function validateViewingNative(native,subject,item,utcMs){
+  if(!native)throw viewingError('viewing actual native inputs are unavailable');
+  const params=new URLSearchParams(subject.fixture.hash.slice(1)),rate=item.kind==='still'?0:item.kind==='watch'||utcMs===Date.parse(item.instant)?1:0;
+  if(native.lat!==Number(params.get('lat'))||native.lon!==Number(params.get('lon'))||native.tz!==subject.fixture.timezone||native.units!==params.get('units')||native.reducedMotion!==(item.mode==='reduced')||native.timeScale!==rate)throw viewingError('viewing actual native location/mode differs from its declared fixture','FAIL');
+}
+function viewingArtifact(root,record,artifact){
+  if(!artifact||!Number.isSafeInteger(artifact.bytes)||artifact.bytes<1||!/^[a-f0-9]{64}$/.test(artifact.sha256||''))throw viewingError('viewing raw artifact descriptor missing');
+  try{safeRelative(artifact.path);}catch(error){throw viewingError(error.message,'FAIL');}
+  let bytes=record?._acquired?.[artifact.path];
+  if(!bytes){
+    const file=path.join(root,...artifact.path.split('/'));let real,stat;
+    try{real=fs.realpathSync(file);stat=fs.lstatSync(file);}catch{throw viewingError('viewing raw artifact is missing: '+artifact.path);}
+    if(!inside(root,real)||!stat.isFile()||stat.isSymbolicLink())throw viewingError('viewing raw artifact path is unsafe','FAIL');bytes=fs.readFileSync(real);
+  }
+  if(bytes.length!==artifact.bytes||sha256(bytes)!==artifact.sha256)throw viewingError('viewing raw artifact hash mismatch: '+artifact.path,'FAIL');
+  return bytes;
+}
+function validateViewingCapture(root,record,{subject,item,cell,targetUtcMs}){
+  if(record?.schema!=='r003b-s1-capture/1'||record.meta?.role!==item.role||record.meta?.cell!==cell.id||record.meta?.engine!==cell.engine||record.meta?.viewingItem!==item.id||record.meta?.version!==subject.engineVersion||record.meta?.dpr!==1||record.meta?.stage!=='refined')throw viewingError('viewing acquired capture role/cell/engine metadata mismatch','FAIL');
+  if(stable(record.identity)!==stable(subject.identity)||stable(record.fixture)!==stable(subject.fixture))throw viewingError('viewing acquired capture identity/configuration mismatch','FAIL');
+  for(const value of [record.before,record.after]){
+    if(stable(value?.fixture)!==stable(subject.fixture)||value.effective?.url!=='/'+subject.fixture.entry+(subject.fixture.search??'')+subject.fixture.hash)throw viewingError('viewing capture observed a different fixture/navigation','FAIL');
+    if(value.stage!=='refined'||!Number.isFinite(value.nativeNow)||!Number.isFinite(value.renderedClock))throw viewingError('viewing refined pixels or native timestamp missing');
+    validateViewingNative(value.effective.native,subject,item,value.clock);
+    if(targetUtcMs!==null&&(value.clock!==targetUtcMs||value.renderedClock!==targetUtcMs))throw viewingError('viewing capture is stale for its exact native target');
+  }
+  if(targetUtcMs!==null&&(!record.synchronized||!record.clockStable))throw viewingError('simulated delta capture is not synchronized at the fixed target');
+  const png=require('./r003b_s1_analysis.cjs');
+  for(const name of ['host','refined','cloud']){
+    const image=png.decodePng(viewingArtifact(root,record,record.artifacts?.[name]));
+    const backing=record.before.layers?.[name]?.backing;if(backing&&(image.width!==backing[0]||image.height!==backing[1]))throw viewingError('viewing raw dimensions contradict the actual canvas','FAIL');
+  }
+  const manifest=JSON.parse(viewingArtifact(root,record,record.binding)),{binding:unused,...bound}=record;
+  if(stable(manifest)!==stable(bound))throw viewingError('viewing capture manifest does not bind its raw images','FAIL');
+}
+function viewingDeltaArtifacts(outputDir,first,next,stem){
+  const png=require('./r003b_s1_analysis.cjs'),regions={};
+  for(const name of ['host','refined','cloud']){
+    const a=png.decodePng(viewingArtifact(outputDir,first,first.artifacts[name])),b=png.decodePng(viewingArtifact(outputDir,next,next.artifacts[name])),{image,...metrics}=viewingPixelDelta(a,b),bytes=png.encodePng(image),relative=stem+'-'+name+'.png';
+    safeRelative(relative);fs.writeFileSync(path.join(outputDir,relative),bytes,{flag:'wx'});regions[name]={...metrics,before:first.artifacts[name],after:next.artifacts[name],difference:{path:relative,bytes:bytes.length,sha256:sha256(bytes)}};
+  }
+  return {regions,claim:'native-resolution absolute difference; whole-host changes alone cannot prove sky motion'};
+}
+async function collectViewingSupplement(context,provided={}){
+  const {cell,subjects,openSubject,outputDir,writeJSON:write,recordRows,signal,options={}}=context,plan=cell.viewingSupplement,adapters={...viewingNativeAdapters(),...provided};
+  if(stable(plan)!==stable(makeViewingPlan({scope:plan?.acquisitionScope}))||!cell.rowIds.includes('X29'))throw new Error('viewing supplement requires its exact listed X29 recipe');
+  if(typeof recordRows!=='function'||typeof adapters.capture!=='function')throw new Error('viewing supplement requires synchronous row custody and raw acquisition');
+  const packet={schema:'r003b-viewing-packet/1',cellId:cell.id,engine:cell.engine,planDigest:plan.digest,acquisitionScope:plan.acquisitionScope,subjects,fixtureRecipes:plan.fixtureRecipes,acquisitionStatus:'NOT RUN',visualVerdicts:{physical:'OWNER',experiential:'OWNER'},entries:plan.inventory.map(item=>({...item,acquisitionStatus:'NOT RUN',observations:[],deltas:[],errors:[]})),limitations:['This supplement covers only its listed watches/deltas/scoped stills; other applicable X29 evidence, named judges and the skeptic panel retain their separate obligations.','Sparse 0/10/20s raw captures and a real headed watch are not >=30fps video.','Running Date roles begin from the same fixture instant but their actual native start/capture times are retained; no cross-role identical-time pixel verdict is inferred.','Simulated time deltas do not prove a continuously watched hour/day or a live current-weather adoption transition.','No acquisition or numeric delta grants a visual PASS.']};
+  let knownFailure=null,engineVersion=null;const fixtures=new Map(),stillCaptures=new Map();
+  const fail=(error,entry)=>{
+    const verdict=error.viewingVerdict??'NOT RUN',reason=String(error.message||error);entry.errors.push({verdict,reason,...(error.viewingObservation?{observation:error.viewingObservation}:{})});entry.acquisitionStatus=combine([entry.acquisitionStatus==='COMPLETE'?'PASS':entry.acquisitionStatus,verdict]);
+    if(verdict==='FAIL'&&!knownFailure){knownFailure={id:'X29',verdict:'FAIL',reason,evidence:[]};const delivered=recordRows([knownFailure]);if(delivered?.then)throw new Error('viewing failure checkpoint must be synchronous');}
+  };
+  const protect=(entry,fn)=>{try{return fn();}catch(error){fail(error,entry);throw error;}};
+  const abort=()=>{if(signal?.aborted)throw viewingError('viewing acquisition interrupted');};
+  if(stable(subjects?.control)!==stable(subjects?.baseline)||!subjects?.baseline){fail(viewingError('viewing control must reopen the exact baseline archive','FAIL'),packet.entries[0]);}
+  else if(!options.headed||options.entry&&options.entry!=='index.html'||signal?.aborted){packet.reason=signal?.aborted?'interrupted before supplemental acquisition':'whole-scene watch requires --headed and index.html';}
+  else for(let itemIndex=0;itemIndex<plan.inventory.length;itemIndex++){
+    const item=plan.inventory[itemIndex],entry=packet.entries[itemIndex],opts=viewingOverrides(item);opts.initScripts.push(...(provided.initScripts||[]));let subject;
+    try{
+      abort();subject=await openSubject(item.role,opts);protect(entry,()=>validateViewingFixture(subject,item,opts,subjects[item.role]));
+      if(typeof subject.engineVersion!=='string'||!subject.engineVersion||engineVersion&&engineVersion!==subject.engineVersion)throw viewingError('A/A2/B viewing browser version differs or is missing','FAIL');engineVersion=subject.engineVersion;
+      const prior=fixtures.get(item.fixtureKey);
+      if(prior&&prior!==subject.fixture.digest)throw viewingError('A/A2/B viewing fixture configurations differ','FAIL');fixtures.set(item.fixtureKey,subject.fixture.digest);
+      entry.identity=subject.identity;entry.fixture=subject.fixture;entry.engineVersion=subject.engineVersion;
+      await adapters.waitReady(subject,{targetUtcMs:item.kind==='watch'?null:Date.parse(item.instant),signal});
+      let start=await adapters.read(subject);protect(entry,()=>{validateViewingState(start,subject,item);if(!admitViewingPublication(start,item.kind==='watch'?null:Date.parse(item.instant)).ready)throw viewingError('viewing subject lacks an actual painted initial frame');});
+      entry.startedNativeMs=start.nativeNow;entry.clockEvents=[];
+      if(item.kind==='still'){entry.stimulusReads=[];await adapters.waitElapsed(subject,start.nativeNow,item.settleMs);const ready=await adapters.waitStill(subject,{item,signal});if(ready)entry.readiness=ready;}
+      const steps=item.kind==='watch'?item.slotsMs:item.targets;
+      for(let index=0;index<steps.length;index++){
+        abort();const step=steps[index],targetUtcMs=item.kind==='watch'?null:step;let publicationAfter=null;
+        if(item.kind==='watch')await adapters.waitElapsed(subject,start.nativeNow,step);
+        else if(index>0){
+          const prior=await adapters.read(subject);protect(entry,()=>validateViewingState(prior,subject,item));
+          const result=await adapters.seek(subject,targetUtcMs);entry.clockEvents.push({kind:'public-clock-seek',requestedUtcMs:targetUtcMs,result});
+          const returned=result?.result;if(returned?.utcMs!==targetUtcMs||returned?.rate!==0||!Number.isFinite(result.at)||result.at<prior.nativeNow)throw viewingError('public native clock did not adopt the requested fixed target with a native request timestamp','FAIL');
+          publicationAfter={at:result.at,writeSequence:prior.publication?.writeSequence,frameId:prior.frameId};
+          if(!Number.isSafeInteger(publicationAfter.writeSequence)||!Number.isSafeInteger(publicationAfter.frameId))throw viewingError('clock request lacks its preceding actual publication');
+          await adapters.waitReady(subject,{targetUtcMs,publicationAfter,signal});
+        }
+        const before=await adapters.read(subject);protect(entry,()=>{validateViewingState(before,subject,item);validateViewingClock(start,before,subject.fixture.clockMode,Date.parse(item.instant));if(!admitViewingPublication(before,targetUtcMs,publicationAfter).ready)throw viewingError('no actual fresh accepted-and-painted frame for this sample');});
+        if(item.kind!=='watch'&&index===0)entry.clockEvents.push({kind:'initial-painted-load',requestedUtcMs:targetUtcMs,nativeNow:before.nativeNow,publication:before.publication,frameId:before.frameId});
+        const stimulusBefore=item.kind==='still'?await adapters.stimulus(subject):null;
+        if(item.kind==='still')entry.stimulusReads.push({phase:'before',readback:stimulusBefore});
+        if(item.kind==='still')protect(entry,()=>{const admitted=admitViewingStill(stimulusBefore,{item,subject,publication:before});if(!admitted.ready)throw viewingError('named still stimulus unavailable before capture: '+admitted.reason,'INCONCLUSIVE');});
+        if(item.kind==='watch'&&before.nativeNow-start.nativeNow<step)throw viewingError('native watch sample precedes its declared real-time slot','FAIL');
+        const stem='viewing-'+item.id+'-'+String(index).padStart(2,'0'),meta={role:item.role,cell:cell.id,engine:cell.engine,scene:item.scene,weather:item.kind==='still'?'listed-'+item.scene:item.kind==='delta'?'synthetic-72h-forecast':item.scene==='night'?'clear':'cloud50',variant:'viewing-'+item.mode,viewingKind:item.kind,viewingItem:item.id,viewingTargetUtcMs:targetUtcMs,...(stimulusBefore?{viewingStimulusDigest:sha256(stable(stimulusBefore))}:{})};let acquired=null;
+        const capture=await adapters.capture({subject,outputDir,stem,meta,stage:'refined',signal,onCapture:record=>{acquired=record;protect(entry,()=>{validateViewingCapture(outputDir,record,{subject,item,cell,targetUtcMs});if(item.kind==='still')validateViewingStillCapture(outputDir,record,{item,stimulus:stimulusBefore});});}});
+        if(acquired!==capture)throw viewingError('viewing adapter omitted its synchronous acquired observation','FAIL');
+        protect(entry,()=>validateViewingCapture(outputDir,capture,{subject,item,cell,targetUtcMs}));
+        const after=await adapters.read(subject);protect(entry,()=>{validateViewingState(after,subject,item);validateViewingClock(start,after,subject.fixture.clockMode,Date.parse(item.instant));if(!admitViewingPublication(after,targetUtcMs,publicationAfter).ready||after.frameId!==before.frameId||after.publication.writeSequence<before.publication.writeSequence||capture.before.renderedClock!==before.displayedUtcMs||capture.after.renderedClock!==after.displayedUtcMs)throw viewingError('accepted publication changed across the actual raw capture');if(capture.before.nativeNow<before.nativeNow||capture.after.nativeNow<capture.before.nativeNow||after.nativeNow<capture.after.nativeNow)throw viewingError('actual raw capture is outside its native read brackets','FAIL');});
+        const stimulusAfter=item.kind==='still'?await adapters.stimulus(subject):null;if(item.kind==='still'){entry.stimulusReads.push({phase:'after',readback:stimulusAfter});protect(entry,()=>{const admitted=admitViewingStill(stimulusAfter,{item,subject,publication:after});if(!admitted.ready)throw viewingError('named still stimulus unavailable after capture: '+admitted.reason,'INCONCLUSIVE');});}
+        const observation={slot:index,requestedElapsedMs:item.kind==='watch'?step:null,actualElapsedMs:capture.before.nativeNow-start.nativeNow,targetUtcMs,publicationAfter,before,after,capture,...(item.kind==='still'?{stimulusBefore,stimulusAfter}:{})};entry.observations.push(observation);
+        if(index>0)entry.deltas.push(protect(entry,()=>viewingDeltaArtifacts(outputDir,entry.observations[0].capture,capture,stem+'-delta')));
+      }
+      if(item.kind==='still'){
+        const pair=stillCaptures.get(item.scene)||{};pair[item.role]=entry.observations[0].capture;stillCaptures.set(item.scene,pair);
+        if(item.role!=='baseline'){if(!pair.baseline)throw viewingError('still A/A2/B baseline capture is missing');entry.comparison=protect(entry,()=>viewingDeltaArtifacts(outputDir,pair.baseline,pair[item.role],'viewing-still-'+item.scene+'-baseline-'+item.role));}
+      }
+      if(item.kind==='watch'){
+        entry.timeline=await adapters.timeline(subject);const frames=entry.timeline?.frames?.filter(frame=>Number.isFinite(frame.now)&&frame.now>=start.nativeNow&&frame.now<=entry.observations.at(-1).after.nativeNow)??[];
+        if(entry.timeline?.nativeClock!==true||frames.length<2)throw viewingError('native watch timing evidence is missing');
+        const gaps=frames.slice(1).map((frame,i)=>frame.now-frames[i].now);if(gaps.some(gap=>gap<=0))throw viewingError('native watch rAF chronology is contradictory','FAIL');
+        entry.cadence={frames:frames.length,firstMs:frames[0].now,lastMs:frames.at(-1).now,maxGapMs:Math.max(...gaps),intervalsMs:gaps,requestedSlotsMs:item.slotsMs,actualSlotsMs:entry.observations.map(x=>x.actualElapsedMs),videoFPSClaim:null};
+        if(entry.observations.at(-1).actualElapsedMs<20000||entry.observations.at(-1).actualElapsedMs>60000)throw viewingError('watch capture did not remain within the 20s recipe / 15–60s viewing interval');
+        entry.clockEvidence=validateViewingClock(start,entry.observations.at(-1).after,subject.fixture.clockMode,Date.parse(item.instant));
+      }
+      if(subject.network.externalAllowed!==0)throw viewingError('viewing isolation admitted an external request','FAIL');
+      entry.acquisitionStatus='COMPLETE';
+    }catch(error){if(!entry.errors.some(e=>e.reason===String(error.message||error)))fail(error,entry);}
+    finally{if(subject)try{await subject.close();if(subject.network.externalAllowed!==0)throw viewingError('viewing isolation admitted an external request during cleanup','FAIL');}catch(error){fail(error,entry);}}
+    if(entry.acquisitionStatus!=='COMPLETE')break;
+  }
+  const statuses=packet.entries.map(entry=>entry.acquisitionStatus);packet.acquisitionStatus=knownFailure?'FAIL':statuses.every(status=>status==='COMPLETE')?'COMPLETE':combine(statuses.filter(status=>status!=='COMPLETE'));
+  const verdict=knownFailure?'FAIL':packet.acquisitionStatus==='COMPLETE'?'OWNER':packet.acquisitionStatus;
+  const row=knownFailure||{id:'X29',verdict,reason:packet.acquisitionStatus==='COMPLETE'?'Complete raw viewing acquisition; physical/experiential judgments and the real-watch record remain OWNER':packet.reason??(packet.entries.flatMap(entry=>entry.errors).map(error=>error.reason).join('; ')||'required supplemental acquisitions remain NOT RUN'),evidence:['viewing-supplement.json']};
+  recordRows([row]);await write('viewing-supplement.json',packet);return {row,packet};
+}
+function validateViewingStillCapture(root,record,{item,stimulus}){
+  if(!stimulus||record.meta.viewingStimulusDigest!==sha256(stable(stimulus)))throw viewingError('still raw capture does not bind its actual stimulus readback','FAIL');
+  const png=require('./r003b_s1_analysis.cjs');
+  if(item.lunar)png.decodePng(viewingArtifact(root,record,record.artifacts?.moon));
+  if(item.clouds){const cloud=png.decodePng(viewingArtifact(root,record,record.artifacts?.cloud));let present=false;for(let i=3;i<cloud.data.length;i+=4)if(cloud.data[i]>0){present=true;break;}if(!present)throw viewingError('moonlit-cloud raw layer has no acquired cloud pixels','INCONCLUSIVE');}
+}
+Object.assign(module.exports,{viewingNativeAdapters,collectViewingSupplement,validateViewingCapture,viewingArtifact});

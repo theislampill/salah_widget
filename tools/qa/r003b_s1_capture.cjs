@@ -124,6 +124,8 @@ function probeMoonContribution(){
   if(!observer?.surface||!observer.frame?.raster||typeof observer.encode!=='function'||!canvas||!disc||window.SalahMoonDetail!==observer.instance)return{available:false,reason:'actual accepted Moon surface/frame/presenter is not observed'};
   const frame=observer.frame,raster=frame.raster,surface=observer.surface,encode=observer.encode,ctx=canvas.getContext('2d'),matrix=disc.getScreenCTM?.(),rect=canvas.getBoundingClientRect();
   if(!matrix||!raster.stellarLinear||!raster.skyBackgroundLinear||!Number.isFinite(raster.effectiveExposure)||raster.effectiveExposure<=0||!surface.coverage||!surface.linear)return{available:false,reason:'actual stellar separation or opacity surface unavailable'};
+  const enteredImage=ctx.getImageData(0,0,canvas.width,canvas.height),enteredBytes=new Uint8ClampedArray(enteredImage.data),enteredWidth=canvas.width,enteredHeight=canvas.height,enteredStyle=canvas.getAttribute?canvas.getAttribute('style'):{...canvas.style},enteredParent=canvas.parentNode,enteredNext=canvas.nextSibling;
+  const presented={png:canvas.toDataURL('image/png'),width:enteredWidth,height:enteredHeight};
   const start=performance.now(),variants={},nativeOwner=frame.preview?'preview':'refined',geometry={cx:(matrix.e-rect.left)*canvas.width/rect.width,cy:(matrix.f-rect.top)*canvas.height/rect.height,r:Number(disc.getAttribute('r'))*Math.hypot(matrix.a,matrix.b)*canvas.width/rect.width};
   const bytes64=a=>{const bytes=new Uint8Array(a.buffer,a.byteOffset,a.byteLength);let text='';for(let i=0;i<bytes.length;i+=8192)text+=String.fromCharCode(...bytes.subarray(i,i+8192));return btoa(text);};
   // Capture the exact inputs needed to bound the unchanged presenter's area
@@ -142,31 +144,51 @@ function probeMoonContribution(){
   const changed=stellar=>({...frame,raster:{...raster,stellarLinear:stellar}});
   const weakened={...surface,identity:String(surface.identity)+':diagnostic-half-coverage',coverage:Float32Array.from(surface.coverage,v=>v*.5),linear:Float32Array.from(surface.linear,v=>v*.5),...(surface.calendarLinear?{calendarLinear:Float32Array.from(surface.calendarLinear,v=>v*.5)}:{})};
   const opacityChain=[];for(let el=canvas;el;el=el.parentElement){const cs=getComputedStyle(el);opacityChain.push({opacity:Number(cs.opacity),mixBlendMode:cs.mixBlendMode,visibility:cs.visibility,display:cs.display});}
-  let restored=false,error=null;
+  let restored=false,enteredPixelsRestored=false,error=null;
   function render(name,value){let linear=null;observer.originalCompose(value,(pixels,exposure)=>{linear=new Float64Array(pixels);return encode(pixels,exposure);});if(!linear)throw Error(name+' did not exercise the actual Moon encoder');variants[name]={png:canvas.toDataURL('image/png'),linearBase64:bytes64(linear),width:canvas.width,height:canvas.height};}
   try{
     // Fresh frame identities force the actual presenter to recompute each arm.
     observer.originalAdopt(surface);render('on',{...frame});render('repeat',{...frame});render('off',changed(stellarOff));render('challenge',changed(stellarChallenge));
     observer.originalAdopt(weakened);render('transparentOff',changed(stellarOff));render('transparentChallenge',changed(stellarChallenge));
   }catch(e){error=String(e.message);}
-  finally{try{observer.originalAdopt(surface);render('restore',{...frame});restored=true;}catch(e){error=(error?error+'; ':'')+'restore failed: '+e.message;}}
-  return{available:!error,reason:error,source:'actual-moon-presenter',nativeNow:start,finishedAt:performance.now(),owner:nativeOwner,sourceUtcMs:frame.utcMs??frame.job?.observer?.utcMs??null,sourceIdentity:frame.native?.identity??frame.job?.native?.identity??null,surfaceIdentity:surface.identity,geometry,numerical,opacityChain,input:{stellarSeparated:true,coverageMutant:true,challengeApplied:true,challengeLinear:1/raster.effectiveExposure,challengeShape:'uniform stellar field over the full physics raster',coverageGain:.5,restored,compositeOpaque:opacityChain.every(s=>s.opacity===1&&s.mixBlendMode==='normal'&&s.visibility==='visible'&&s.display!=='none')},variants};
+  finally{
+    try{observer.originalAdopt(surface);render('restore',frame);restored=true;}catch(e){error=(error?error+'; ':'')+'presenter restore failed: '+e.message;}
+    // Preserve the entered symptom. Recomputed replay pixels are only a control;
+    // they must never replace a pixel which was present before the assay.
+    try{
+      if(canvas.width!==enteredWidth)canvas.width=enteredWidth;if(canvas.height!==enteredHeight)canvas.height=enteredHeight;
+      if(canvas.setAttribute&&canvas.getAttribute){if(enteredStyle===null)canvas.removeAttribute('style');else canvas.setAttribute('style',enteredStyle);}
+      else if(canvas.style){for(const key of Object.keys(canvas.style))if(!(key in enteredStyle))delete canvas.style[key];Object.assign(canvas.style,enteredStyle);}
+      if(enteredParent&&typeof enteredParent.insertBefore==='function'&&(canvas.parentNode!==enteredParent||canvas.nextSibling!==enteredNext))enteredParent.insertBefore(canvas,enteredNext?.parentNode===enteredParent?enteredNext:null);
+      enteredImage.data.set(enteredBytes);ctx.putImageData(enteredImage,0,0);
+      const actual=ctx.getImageData(0,0,enteredWidth,enteredHeight).data;enteredPixelsRestored=actual.length===enteredBytes.length&&actual.every((value,index)=>value===enteredBytes[index]);
+      if(!enteredPixelsRestored)throw Error('entered canvas bytes differ after restoration');
+    }catch(e){error=(error?error+'; ':'')+'entered canvas restoration failed: '+e.message;}
+  }
+  return{available:!error,reason:error,source:'actual-moon-presenter',nativeNow:start,finishedAt:performance.now(),owner:nativeOwner,sourceUtcMs:frame.utcMs??frame.job?.observer?.utcMs??null,sourceIdentity:frame.native?.identity??frame.job?.native?.identity??null,surfaceIdentity:surface.identity,geometry,numerical,presented,opacityChain,input:{stellarSeparated:true,coverageMutant:true,challengeApplied:true,challengeLinear:1/raster.effectiveExposure,challengeShape:'uniform stellar field over the full physics raster',coverageGain:.5,restored,enteredPixelsRestored,compositeOpaque:opacityChain.every(s=>s.opacity===1&&s.mixBlendMode==='normal'&&s.visibility==='visible'&&s.display!=='none')},variants};
 }
 function decodeMoonProbe(probe,{onObservation=null}={}){
   const frames={nativeNow:probe.nativeNow,source:probe.source,input:probe.input,numerical:probe.numerical,moon:probe.geometry,linear:{}};
-  for(const [name,value]of Object.entries(probe.variants||{})){
-    const png=Buffer.from(value.png.split(',')[1],'base64'),linear=Buffer.from(value.linearBase64,'base64');frames[name]=A.decodePng(png);const observed=onObservation?.(frames);if(observed?.then)throw Error('Moon adjudication must be synchronous');const aligned=Uint8Array.from(linear);frames.linear[name]=new Float64Array(aligned.buffer);
+  const protocol=A.observationProtocol({onFailure:()=>onObservation?.(frames)});
+  protocol.unit('entered',()=>{if(!probe.presented?.png)throw Error('missing entered Moon pixels');return A.decodePng(Buffer.from(probe.presented.png.split(',')[1],'base64'));},value=>{frames.presented=value;return null;});
+  for(const name of ['on','repeat','off','challenge','transparentOff','transparentChallenge','restore']){
+    protocol.unit(name+'/encoded',()=>{const value=probe.variants?.[name];if(!value?.png)throw Error('missing Moon encoded arm '+name);return A.decodePng(Buffer.from(value.png.split(',')[1],'base64'));},value=>{frames[name]=value;return A.observeMoonFailures(frames,{moon:probe.geometry});});
+    protocol.unit(name+'/linear',()=>{const value=probe.variants?.[name];if(!value?.linearBase64)throw Error('missing Moon linear arm '+name);const bytes=Buffer.from(value.linearBase64,'base64');if(!frames[name]||bytes.length!==frames[name].width*frames[name].height*3*8)throw Error('Moon linear observation shape mismatch '+name);const aligned=Uint8Array.from(bytes);return new Float64Array(aligned.buffer);},value=>{frames.linear[name]=value;return null;});
   }
-  return frames;
+  return Object.assign(frames,protocol.summary());
 }
-function archiveMoonProbe(outputDir,stem,probe){
-  const record={...probe,variants:{}},frames=decodeMoonProbe(probe);
-  if(probe.numerical){const {coverageBase64,...inputs}=probe.numerical,coverage=Buffer.from(coverageBase64,'base64');record.numerical={...inputs,coverage:saveArtifact(outputDir,stem+'-coverage-f32.png',A.encodePng({width:inputs.size,height:inputs.size,data:new Uint8Array(coverage)})),encoding:'lossless PNG RGBA bytes are little-endian IEEE754 binary32 source coverage; not a colour image'};}
-  for(const [name,value]of Object.entries(probe.variants||{})){
-    const png=Buffer.from(value.png.split(',')[1],'base64'),linear=Buffer.from(value.linearBase64,'base64');
-    record.variants[name]={image:saveArtifact(outputDir,stem+'-'+name+'.png',png),linear:saveArtifact(outputDir,stem+'-'+name+'.f64',linear),width:value.width,height:value.height,encoding:'little-endian IEEE754 binary64 RGB; native encoder input'};
-  }
-  record.binding=saveArtifact(outputDir,stem+'.json',Buffer.from(A.canonicalJSON(record)+'\n'));return{record,frames};
+function archiveMoonProbe(outputDir,stem,probe,{recordRows=null}={}){
+  const protocol=A.observationProtocol({onFailure:f=>recordRows?.([{id:'S1-07',verdict:'FAIL',reason:f.reason,evidence:[]}])}),record={...probe,variants:{}};
+  const frames=decodeMoonProbe(probe,{onObservation:frame=>protocol.observe('decoded-arm',A.observeMoonFailures(frame,{moon:probe.geometry}))});protocol.observe('decode',frames);
+  const save=(suffix,bytes)=>protocol.unit('persist/'+suffix,()=>saveArtifact(outputDir,stem+suffix,bytes));
+  if(probe.presented){const {png,...meta}=probe.presented;record.presented={...meta,image:save('-entered.png',Buffer.from(png.split(',')[1],'base64'))};}
+  if(probe.numerical)protocol.unit('coverage-encoding',()=>{const {coverageBase64,...inputs}=probe.numerical,coverage=Buffer.from(coverageBase64,'base64');return{inputs,bytes:A.encodePng({width:inputs.size,height:inputs.size,data:new Uint8Array(coverage)})};},({inputs,bytes})=>{record.numerical={...inputs,coverage:save('-coverage-f32.png',bytes),encoding:'lossless PNG RGBA bytes are little-endian IEEE754 binary32 source coverage; not a colour image'};return null;});
+  for(const [name,value]of Object.entries(probe.variants||{}))protocol.unit(name+'/encoding',()=>({png:Buffer.from(value.png.split(',')[1],'base64'),linear:Buffer.from(value.linearBase64,'base64')}),({png,linear})=>{
+    record.variants[name]={image:save('-'+name+'.png',png),linear:save('-'+name+'.f64',linear),width:value.width,height:value.height,encoding:'little-endian IEEE754 binary64 RGB; native encoder input'};return null;
+  });
+  if(protocol.completionErrors.length){record.available=false;record.reason=[probe.reason,...protocol.completionErrors.map(e=>e.message)].filter(Boolean).join('; ');}
+  record.binding=save('.json',Buffer.from(A.canonicalJSON(record)+'\n'));
+  return{record,frames,...protocol.summary({complete:!!record.binding,limited:true}),scope:'Archive custody only. Complete persistence has no browser acceptance authority; an already observed FAIL survives later write failures.'};
 }
 
 function positionCalibration(outputDir,stem,kind,options,onCalibration){
@@ -181,8 +203,10 @@ async function collectS1Registration({subject,outputDir,stem='registration',meta
   const C=require('./r003b_s1_compare.cjs'),observation=observationBoundary({recordRows,requiredRows:['S1-07']}),features={};let capture,host,raw,layer,dpr;
   const publishFeatures=()=>{const observed=onRegistration?.({schema:'r003b-s1-registration/1',identity:subject.identity,meta:capture.meta,capture,features,requiredFeatures});if(observed?.then)throw Error('registration adjudication must be synchronous');};
   function observeCapture(value){
-    capture=value;host=C.loadImage(outputDir,capture);const active=stage==='refined'?'refined':'preview';raw=C.loadImage(outputDir,capture,active);layer=capture.before.layers[active];dpr=capture.before.dpr;
+    capture=value;const active=stage==='refined'?'refined':'preview';layer=capture.before.layers[active];dpr=capture.before.dpr;
+    const moonlight=capture.before.qa?.moonTruth?.moonlightOpacity;if(meta.moonPhase==='new'&&Number.isFinite(moonlight)&&moonlight!==0)observation.fail('S1-07','Acquired new-Moon truth grants nonzero moonlight',[],{moonlightOpacity:moonlight});
     for(const n of ['body','halo']){const p=capture.before.features[n];features[n]=p?{...p,valid:p.opacity>0}:{valid:false,reason:'not visible'};}publishFeatures();
+    host=C.loadImage(outputDir,capture);raw=C.loadImage(outputDir,capture,active);
     if(requiredFeatures.includes('sun')){
       const b=features.body,rx=(b.x-layer.hostRect[0])*raw.width/layer.hostRect[2],ry=(b.y-layer.hostRect[1])*raw.height/layer.hostRect[3],box=[Math.max(0,Math.floor(rx-55)),Math.max(0,Math.floor(ry-60)),Math.min(110,raw.width-Math.max(0,Math.floor(rx-55))),Math.min(120,raw.height-Math.max(0,Math.floor(ry-60)))],fit=A.fitGaussianPeak(raw,{box});
       features.sun={...hostFeature(fit,layer,raw),domain:'sky-canvas',layer:active};publishFeatures();
@@ -200,7 +224,7 @@ async function collectS1Registration({subject,outputDir,stem='registration',meta
       if(fit.valid){features.moon.x/=dpr;features.moon.y/=dpr;features.moon.r/=dpr;}publishFeatures();
       if(fit.valid)positionCalibration(outputDir,stem,'moon',{image:host,nominal:{x:m.cx,y:m.cy,r:m.r},scaleCss:{x:1/dpr,y:1/dpr}},cal=>{features.moon.calibration=cal;publishFeatures();});
     }
-    const moonlight=capture.before.qa?.moonTruth?.moonlightOpacity;if(meta.moonPhase==='new'&&Number.isFinite(moonlight)&&moonlight!==0)observation.fail('S1-07','Acquired new-Moon truth grants nonzero moonlight',[],{moonlightOpacity:moonlight});
+
   }
   await waitForStage(subject,stage,{signal});await captureStable({subject,outputDir,stem:stem+'-still',meta,stage,signal,onCapture:observeCapture});
   const moon=capture.before.features.moon;let moonPixels=null,plantedStar=null;
@@ -210,17 +234,19 @@ async function collectS1Registration({subject,outputDir,stem='registration',meta
       const frame=await captureRecord({subject,outputDir,stem:stem+'-moon-'+String(i).padStart(3,'0'),meta,stage,signal});frameRecords.push(frame);images.push(A.decodePng(A.verifyArtifact(outputDir,frame.artifacts.host)));
       try{
         const probe=await subject.frame.evaluate(probeMoonContribution),expected=stage==='refined'?frame.before.refined?.displayed?.identity:frame.before.preview?.native?.identity;
-        probe.identity=subject.identity;probe.meta=frame.meta;probe.normalCapture=frame.artifacts.host;probe.synchronized=frame.synchronized&&probe.owner===stage&&!!expected&&probe.sourceIdentity===expected&&probe.sourceUtcMs===frame.before.renderedClock;
+        probe.identity=subject.identity;probe.meta=frame.meta;probe.normalCapture=frame.artifacts.host;probe.normalMoonCapture=frame.artifacts.moon;probe.normalBinding=frame.binding;probe.synchronized=frame.synchronized&&probe.owner===stage&&!!expected&&probe.sourceIdentity===expected&&probe.sourceUtcMs===frame.before.renderedClock;
         const decoded=decodeMoonProbe(probe,{onObservation:partial=>{
           if(!probe.synchronized)return;const measured=A.observeMoonFailures(partial,{moon:probe.geometry});
           if(measured.verdict==='FAIL')observation.record([{id:'S1-07',verdict:'FAIL',reason:'Acquired actual stellar contribution in Moon frame '+i,evidence:[],detail:measured}]);
         }});
         if(probe.synchronized){
+          decoded.normal=C.loadImage(outputDir,frame,'moon');
           if(probe.available){const complete=A.moonContribution([decoded],{moon:probe.geometry,minimumFrames:1});if(complete.verdict==='FAIL')observation.record([{id:'S1-07',verdict:'FAIL',reason:'Acquired stellar contribution or failed opaque-disc challenge in Moon frame '+i,evidence:[],detail:complete}]);}
         }
-        const archived=archiveMoonProbe(outputDir,stem+'-opacity-'+String(i).padStart(3,'0'),probe);opacityRecords.push(archived.record);
+        const archived=archiveMoonProbe(outputDir,stem+'-opacity-'+String(i).padStart(3,'0'),probe,{recordRows});opacityRecords.push(archived.record);
+        if(archived.completionErrors.length){const reason=archived.completionErrors.map(e=>e.message).join('; ');opacityErrors.push({index:i,reason});saveJSON(outputDir,stem+'-opacity-'+String(i).padStart(3,'0')+'-failure.json',{identity:subject.identity,meta,reason});}
         if(!probe.available||!probe.synchronized)opacityErrors.push({index:i,reason:probe.reason||'presenter publication did not match the archived normal frame'});
-        else{archived.frames.moon=probe.geometry;opacityFrames.push(archived.frames);}
+        else if(archived.complete){archived.frames.moon=probe.geometry;archived.frames.normal=decoded.normal;opacityFrames.push(archived.frames);}
       }catch(error){opacityErrors.push({index:i,reason:String(error.message)});saveJSON(outputDir,stem+'-opacity-'+String(i).padStart(3,'0')+'-failure.json',{identity:subject.identity,meta,reason:String(error.message)});}
     }
     const detected=A.starThroughDisc(images,{moon:m,threshold:8});const seeded=images.map(im=>({...im,data:new Uint8Array(im.data)}));const x=Math.max(0,Math.min(host.width-1,Math.round(m.cx))),y=Math.max(0,Math.min(host.height-1,Math.round(m.cy)));seeded[29].data.set([255,255,255,255],(y*host.width+x)*4);const control=A.starThroughDisc(seeded,{moon:m,threshold:8});if(!control.suspects.some(p=>p.x===x&&p.y===y))observation.fail('S1-07','Acquired planted-star discriminator was not rejected');const plantedArtifact=saveArtifact(outputDir,stem+'-planted-star.png',A.encodePng(seeded[29]));moonPixels={...detected,complete:frameRecords.length>=60&&frameRecords.every(r=>r.before.stage===stage&&r.after.stage===stage),frameRecords,moon:m,opacity:{records:opacityRecords,errors:opacityErrors,measurement:opacityFrames.length>=60?A.moonContribution(opacityFrames,{moon:opacityFrames[0].moon}):{verdict:'INCONCLUSIVE',reason:'fewer than60 complete actual paired stellar/opacity observations'}}};plantedStar={x,y,frame:29,detected:control.suspects.some(p=>p.x===x&&p.y===y),artifact:plantedArtifact,seriesArtifacts:frameRecords.map((r,index)=>index===29?plantedArtifact:r.artifacts.host),threshold:8};
@@ -230,10 +256,14 @@ async function collectS1Registration({subject,outputDir,stem='registration',meta
 async function collectRegistrationMutant({subject,outputDir,stem='offset3',meta={},signal,reference,recordRows=null}){
   if(!reference?.capture)throw Error('registration discriminator requires the reference capture');
   const C=require('./r003b_s1_compare.cjs'),observation=observationBoundary({recordRows,requiredRows:['S1-07']}),base=reference.capture,stage=base.meta.stage,active=stage==='refined'?'refined':'preview';
+  C.validateCaptureBinding(outputDir,base);
   return withCss(subject,VARIANTS.offset3,async()=>{
     let result;
     await captureStable({subject,outputDir,stem,meta:{...meta,variant:'offset3'},stage,signal,onCapture:capture=>{
-      const before=base.before.layers[active].hostRect,after=capture.before.layers[active].hostRect,dx=after[0]-before[0],dy=after[1]-before[1],b=C.loadImage(outputDir,base),n=C.loadImage(outputDir,capture);
+      C.validateCaptureBinding(outputDir,capture,base);
+      const before=base.before.layers[active].hostRect,after=capture.before.layers[active].hostRect,dx=after[0]-before[0],dy=after[1]-before[1];
+      if(Number.isFinite(dx)&&Number.isFinite(dy)&&!(Math.abs(dx-3)<.05&&Math.abs(dy)<.05))observation.fail('S1-07','Acquired3px discriminator rectangle did not move by its required offset',[],{dx,dy});
+      const b=C.loadImage(outputDir,base),n=C.loadImage(outputDir,capture);
       let changedPixels=0,max=0;for(let i=0;i<b.width*b.height;i++){let delta=0;for(let k=0;k<3;k++)delta=Math.max(delta,Math.abs(b.data[i*4+k]-n.data[i*4+k]));if(delta)changedPixels++;max=Math.max(max,delta);}
       const raster=reference.features.sun,fittedSunDelta=raster?.valid?{x:dx,y:dy,method:'same fitted raw peak through observed mutated canvas rectangle'}:null;
       result={schema:'r003b-s1-registration-mutant/1',mutation:'3px sky-canvas offset',capture,reference:base.artifacts.host,observedRectDelta:{x:dx,y:dy},changedPixels,maxCodeDelta:max,fittedSunDelta,detected:Math.abs(dx-3)<.05&&Math.abs(dy)<.05&&changedPixels>0};

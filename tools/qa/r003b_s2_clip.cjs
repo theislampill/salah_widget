@@ -57,29 +57,48 @@ function decodePanelMarker(image,preferred=null){
 }
 // Stateful admission is only for an acquired prefix. It can establish FAIL as
 // soon as one decoded frame contradicts custody; a prefix can never earn PASS.
+// A browser clock may expose equal values at coarse resolution. That cannot
+// prove capture cadence, but only a decreasing value contradicts chronology.
+function assessPanelCadence(frames){
+ const times=Array.isArray(frames)?frames.map(f=>typeof f==='number'?f:f?.t):[],gaps=times.slice(1).map((t,i)=>Number.isFinite(t)&&Number.isFinite(times[i])?t-times[i]:NaN);
+ if(gaps.some(gap=>gap<0))return {verdict:'FAIL',reason:'observed native/panel timestamp decreases within the same captured page'};
+ if(times.length<3||times.some(t=>!Number.isFinite(t)))return {verdict:'NOT RUN',reason:'missing native/panel clock observations'};
+ if(gaps.some(gap=>gap===0))return {verdict:'INCONCLUSIVE',reason:'equal or coarse native/panel timestamps leave capture cadence unproved'};
+ return captureCadence(times);
+}
 function createClipFrameAdmission({nonce,hostFrames,paintLog,maxGapMs=1000/30+1}){
- const host=new Map(),paint=new Map();let failure=null,unavailable=null,nextIndex=0,previousIndex=-1,previousPTS=-Infinity,minOffset=Infinity,maxOffset=-Infinity;
+ const host=new Map(),paint=new Map(),visible=new Map();let failure=null,unavailable=null,nextIndex=0,previousIndex=-1,previousPTS=-Infinity,previousHostMicros=-Infinity,previousNativeMicros=-Infinity,offsetLower=-Infinity,offsetUpper=Infinity;
  const fail=reason=>failure??={verdict:'FAIL',reason};
  if(!/^[0-9a-f]{20}$/.test(nonce))fail('missing exact capture nonce');
  if(!Array.isArray(hostFrames)||!Array.isArray(paintLog))unavailable={verdict:'NOT RUN',reason:'panel and marker paint logs are required'};
  else{
   for(const sample of hostFrames){if(!Number.isSafeInteger(sample.index)||host.has(sample.index))fail('panel log contains an invalid or duplicate frame index');host.set(sample.index,sample);}
   for(const sample of paintLog){if(paint.has(sample.index))fail('marker paint log contains a duplicate index');paint.set(sample.index,sample);}
+  const paintedAt=sample=>sample?.paintHostTime;
+  for(let i=0;i<paintLog.length;i++){const sample=paintLog[i],start=paintedAt(sample),end=i+1<paintLog.length?paintedAt(paintLog[i+1]):Infinity;
+   if(!Number.isFinite(start)||!Number.isFinite(end)&&end!==Infinity)unavailable={verdict:'NOT RUN',reason:'marker paint intervals are unavailable'};
+   else if(end<start)fail('marker paint chronology moves backwards');
+   visible.set(sample.index,{start,end});
+  }
  }
- const current=()=>({...failure??unavailable??{verdict:'NOT RUN',reason:'decoded prefix admitted; complete video coverage is still required'},acceptedFrames:nextIndex});
+ const current=()=>({...failure??unavailable??{verdict:'NOT RUN',reason:'decoded prefix admitted; complete video coverage is still required'},acceptedFrames:nextIndex,inputsAvailable:!unavailable,clockOffsetWindowMs:{lower:Number.isFinite(offsetLower)?offsetLower:null,upper:Number.isFinite(offsetUpper)?offsetUpper:null}});
  return {current,accept(frame){
   if(failure)return current();const i=nextIndex,marker=frame?.marker;
   if(frame?.videoIndex!==i||!Number.isFinite(frame.ptsMs)||frame.ptsMs<=previousPTS)return {...fail('decoded video frames/PTS are incomplete, duplicated or nonmonotonic')};
   if(!marker?.valid)return {...fail('video frame '+i+': '+(marker?.reason??'missing decoded panel marker'))};
   if(marker.nonce!==nonce)return {...fail('video frame '+i+': decoded nonce differs from live capture')};
   if(marker.index<previousIndex)return {...fail('video frame '+i+': decoded frame index regresses to stale footage')};
-  if(unavailable){nextIndex++;previousIndex=marker.index;previousPTS=frame.ptsMs;return current();}
+  if(marker.hostMicros<previousHostMicros||marker.nativeMicros<previousNativeMicros)return {...fail('video frame '+i+': decoded panel/native clock moves backwards within the same capture')};
+  if(unavailable){nextIndex++;previousIndex=marker.index;previousPTS=frame.ptsMs;previousHostMicros=marker.hostMicros;previousNativeMicros=marker.nativeMicros;return current();}
   const sample=host.get(marker.index),draw=paint.get(marker.index);
   if(!sample?.ready||!draw||draw.nonce!==nonce)return {...fail('video frame '+i+': decoded frame was not painted by this live panel')};
   if(marker.hostMicros!==Math.round(sample.hostTime*1000)||marker.nativeMicros!==Math.round(sample.nativeTime*1000)||marker.hostMicros!==draw.hostMicros||marker.nativeMicros!==draw.nativeMicros)return {...fail('video frame '+i+': decoded timestamps do not match the identified panel sample')};
-  const offset=frame.ptsMs-marker.hostMicros/1000;minOffset=Math.min(minOffset,offset);maxOffset=Math.max(maxOffset,offset);
-  if(maxOffset-minOffset>maxGapMs)return {...fail('video PTS and decoded native panel chronology drift by more than one30fps frame (including frozen/duplicated footage)')};
-  nextIndex++;previousIndex=marker.index;previousPTS=frame.ptsMs;return current();
+  // A faithfully captured slow panel may keep the same marker visible for a
+  // long interval. Require one video/host clock offset consistent with the
+  // actual paint intervals, retaining the one30fps-frame presentation allowance.
+  const interval=visible.get(marker.index);offsetLower=Math.max(offsetLower,frame.ptsMs-interval.end-maxGapMs);offsetUpper=Math.min(offsetUpper,frame.ptsMs-interval.start);
+  if(offsetLower>offsetUpper)return {...fail('decoded video chronology contradicts the recorded marker visibility intervals (including frozen/duplicated footage)')};
+  nextIndex++;previousIndex=marker.index;previousPTS=frame.ptsMs;previousHostMicros=marker.hostMicros;previousNativeMicros=marker.nativeMicros;return current();
  }};
 }
 function qualifyClipFrames({nonce,decodedFrames,hostFrames,paintLog,traceFrames,maxGapMs=1000/30+1,partial=false}){
@@ -93,16 +112,20 @@ function qualifyClipFrames({nonce,decodedFrames,hostFrames,paintLog,traceFrames,
   if(marker.index!==previousIndex)changed.push({ptsMs:frame.ptsMs,hostMs:marker.hostMicros/1000,nativeMs:marker.nativeMicros/1000,index:marker.index});
   previousIndex=marker.index;
  }
+ const traceCadence=assessPanelCadence(traceFrames);if(traceCadence.verdict==='FAIL')return traceCadence;
+ if(!admission.current().inputsAvailable)return admission.current();
  if(!Array.isArray(decodedFrames)||decodedFrames.length<(partial?1:3)||!Array.isArray(hostFrames)||!Array.isArray(paintLog)||!Array.isArray(traceFrames)||traceFrames.length<3)return {verdict:'NOT RUN',reason:'decoded frames, panel log, marker paint log and native trace are all required'};
  if(partial)return admission.current();
  if(changed.length<3)return fail('frozen or duplicated video marker while the native panel log advances');
- const clocks=[captureCadence(decodedFrames.map(f=>f.ptsMs)),captureCadence(changed.map(f=>f.ptsMs)),captureCadence(changed.map(f=>f.hostMs)),captureCadence(changed.map(f=>f.nativeMs))];
+ const clocks=[captureCadence(decodedFrames.map(f=>f.ptsMs)),captureCadence(changed.map(f=>f.ptsMs)),assessPanelCadence(changed.map(f=>f.hostMs)),assessPanelCadence(changed.map(f=>f.nativeMs)),traceCadence];
  const offsetRangeMs=Math.max(...offsets)-Math.min(...offsets);
- if(offsetRangeMs>maxGapMs)return fail('video PTS and decoded native panel chronology drift by more than one30fps frame');
+ if(clocks.some(x=>x.verdict==='FAIL'))return {verdict:'FAIL',reason:clocks.filter(x=>x.verdict==='FAIL').map(x=>x.reason).join('; '),cadences:clocks};
+ if(clocks.some(x=>x.verdict==='NOT RUN'))return {verdict:'NOT RUN',reason:'required decoded clock observations are missing',cadences:clocks};
  const firstNative=traceFrames[0].t,lastNative=traceFrames.at(-1).t;
- if(!Number.isFinite(firstNative)||!Number.isFinite(lastNative)||changed[0].nativeMs>firstNative+maxGapMs||changed.at(-1).nativeMs<lastNative-maxGapMs)return fail('decoded footage does not cover the native stimulus trace');
- if(clocks.some(x=>x.verdict!=='PASS'))return {verdict:'INCONCLUSIVE',reason:'actual decoded panel changes do not meet30fps/gap coverage',cadences:clocks,changedFrames:changed.length,videoFrames:decodedFrames.length,offsetRangeMs};
- return {verdict:'PASS',reason:'every decoded video marker matches this capture nonce, exact panel index and native timestamps; distinct displayed markers meet30fps',cadences:clocks,changedFrames:changed.length,videoFrames:decodedFrames.length,offsetRangeMs,coveredNativeMs:[changed[0].nativeMs,changed.at(-1).nativeMs]};
+ if(changed[0].nativeMs>firstNative+maxGapMs||changed.at(-1).nativeMs<lastNative-maxGapMs)return fail('decoded footage does not cover the native stimulus trace');
+ const clockOffsetWindowMs=admission.current().clockOffsetWindowMs;
+ if(clocks.some(x=>x.verdict!=='PASS'))return {verdict:'INCONCLUSIVE',reason:'actual decoded panel changes do not meet30fps/gap coverage',cadences:clocks,changedFrames:changed.length,videoFrames:decodedFrames.length,offsetRangeMs,clockOffsetWindowMs};
+ return {verdict:'PASS',reason:'every decoded video marker matches this capture nonce, exact panel index and native timestamps; distinct displayed markers meet30fps',cadences:clocks,changedFrames:changed.length,videoFrames:decodedFrames.length,offsetRangeMs,clockOffsetWindowMs,coveredNativeMs:[changed[0].nativeMs,changed.at(-1).nativeMs]};
 }
 async function waitForOwnedWindow({title,readWindows,now=()=>performance.now(),wait=ms=>new Promise(resolve=>setTimeout(resolve,ms)),timeoutMs=5000,pollMs=100}){
  if(!title||typeof readWindows!=='function'||!Number.isFinite(timeoutMs)||timeoutMs<=0||!Number.isFinite(pollMs)||pollMs<=0)throw new Error('invalid owned-window lookup');
@@ -168,4 +191,4 @@ function disposePanelMarker(){
  delete window.__r003bClipMarker;
  return {t:performance.now(),frames:window.__r003bFrames??[],paintLog:marker?.log??[]};
 }
-module.exports={encodePanelMarker,drawPanelMarker,decodePanelMarker,createClipFrameAdmission,qualifyClipFrames,waitForOwnedWindow,decodeClipFrames,installPanelMarker,disposePanelMarker};
+module.exports={encodePanelMarker,drawPanelMarker,decodePanelMarker,assessPanelCadence,createClipFrameAdmission,qualifyClipFrames,waitForOwnedWindow,decodeClipFrames,installPanelMarker,disposePanelMarker};

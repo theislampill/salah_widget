@@ -54,9 +54,10 @@ test('registration acquisition archives measured positional calibrations without
 test('Moon contribution acquisition exercises the presenter, archives every raw arm, and restores its accepted surface',t=>{
   const root=fs.mkdtempSync(path.join(os.tmpdir(),'s1-moon-pairs-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
   const width=40,height=40,count=width*height,original={size:40,extent:1,identity:'boundary-surface',coverage:new Float32Array(count).fill(1),linear:new Float32Array(count*3).fill(.2)};let adopted=original,compositions=0,pixels=new Uint8Array(count*4);
-  const canvas={width,height,parentElement:null,getContext:()=>({}),getBoundingClientRect:()=>({left:0,top:0,width,height}),toDataURL:()=> 'data:image/png;base64,'+A.encodePng({width,height,data:pixels}).toString('base64')};
+  const canvas={width,height,parentElement:null,getContext:()=>({getImageData:()=>({data:new Uint8ClampedArray(pixels)}),putImageData:value=>{pixels=new Uint8Array(value.data);}}),getBoundingClientRect:()=>({left:0,top:0,width,height}),toDataURL:()=> 'data:image/png;base64,'+A.encodePng({width,height,data:pixels}).toString('base64')};
   const disc={getScreenCTM:()=>({a:1,b:0,c:0,d:1,e:20,f:20}),getAttribute:()=> '12'},instance={};
   const observer={instance,surface:original,frame:{utcMs:123,native:{identity:'boundary-frame'},raster:{width,height,effectiveExposure:1,stellarLinear:new Float64Array(count*3).fill(.2),skyBackgroundLinear:new Float64Array(count*3).fill(.01)}},encode:linear=>{const out=new Uint8ClampedArray(count*4);for(let p=0;p<count;p++){for(let k=0;k<3;k++)out[4*p+k]=Math.round(20+200*linear[3*p+k]);out[4*p+3]=255;}return out;},originalAdopt:s=>{adopted=s;},originalCompose:(f,encode)=>{compositions++;const linear=Float64Array.from(f.raster.stellarLinear,(v,i)=>.01+v*(1-adopted.coverage[Math.floor(i/3)])+adopted.linear[i]);pixels=new Uint8Array(encode(linear,1));}};
+  observer.originalCompose(observer.frame,observer.encode);compositions=0;
   let now=0;const context={window:{__r003bMoonObserver:observer,SalahMoonDetail:instance},document:{querySelector:s=>s==='.moon-detail-canvas'?canvas:s==='.moon-mask-disc'?disc:null},performance:{now:()=>now+=1},getComputedStyle:()=>({opacity:'1',mixBlendMode:'normal',visibility:'visible',display:'block'}),btoa:s=>Buffer.from(s,'binary').toString('base64')};
   const probe=vm.runInNewContext('('+need('probeMoonContribution').toString()+')()',context);assert.equal(probe.available,true);assert.equal(compositions,7);assert.equal(adopted,original);assert.equal(probe.input.restored,true);
   const archived=need('archiveMoonProbe')(root,'pair',probe);assert.equal(Object.keys(archived.record.variants).length,7);
@@ -73,7 +74,7 @@ const srgb=read('real-sky/core/src/photometry.mjs').split('\n').find(s=>s.starts
 const enc=esm(read('real-sky/native-encoding.mjs'));
 const display=esm(read('real-sky/native-host.mjs').slice(read('real-sky/native-host.mjs').indexOf('let nativeDisplayEncodeCache=null;')).split('/** R0035:')[0]);
 const clouds=esm(read('real-sky/native-cloud-transfer.mjs'));
-function actualMoonPresenter({translation=0,leak=false,alterPresentedPixel=false}={}){
+function actualMoonPresenter({translation=0,leak=false,alterPresentedPixel=false,throwComposeAt=null,throwAdoptAt=null}={}){
   let now=0,moonCanvas=null;
   const card={parentElement:null,style:{},offsetWidth:325,offsetHeight:530,clientLeft:0,clientTop:0,classList:{contains:n=>['moon-ready','real-sky-composed'].includes(n)},getBoundingClientRect:()=>({left:0,top:0,width:325,height:530}),querySelector:s=>s==='.sky'?behind:null,prepend:c=>{c.parentElement=card;c.isConnected=true;}};
   const behind={after:c=>{c.previousSibling=behind;c.parentElement=card;c.isConnected=true;}};
@@ -94,12 +95,14 @@ function actualMoonPresenter({translation=0,leak=false,alterPresentedPixel=false
   const before=moonCanvas.toDataURL();
   if(alterPresentedPixel){const p=(Math.floor(moonCanvas.height/2)*moonCanvas.width+Math.floor(moonCanvas.width/2))*4;moonCanvas.pixels[p]+=7;}
   const actuallyPresented=moonCanvas.toDataURL();
+  if(throwComposeAt!==null){const observer=window.__r003bMoonObserver,compose=observer.originalCompose;let calls=0;observer.originalCompose=(...args)=>{if(++calls===throwComposeAt)throw Error('controlled actual presenter compose failure');return compose(...args);};}
+  if(throwAdoptAt!==null){const observer=window.__r003bMoonObserver,adopt=observer.originalAdopt;let calls=0;observer.originalAdopt=(...args)=>{if(++calls===throwAdoptAt)throw Error('controlled actual presenter adopt failure');return adopt(...args);};}
   const probe=vm.runInContext('('+K.probeMoonContribution.toString()+')()',context);
-  assert.equal(probe.available,true,probe.reason);
-  const pair={nativeNow:probe.nativeNow,source:probe.source,input:probe.input,numerical:probe.numerical,moon:probe.geometry,linear:{}};
+  if(throwComposeAt===null&&throwAdoptAt===null)assert.equal(probe.available,true,probe.reason);
+  const pair=K.decodeMoonProbe(probe);
   for(const [name,v]of Object.entries(probe.variants)){pair[name]=A.decodePng(Buffer.from(v.png.split(',')[1],'base64'));pair.linear[name]=new Float64Array(Uint8Array.from(Buffer.from(v.linearBase64,'base64')).buffer);}
   const measurement=A.moonContribution([pair],{moon:probe.geometry,minimumFrames:1});
-  return{pair,probe,translation,leak,alterPresentedPixel,available:probe.available,arms:Object.keys(probe.variants),restored:probe.input.restored,restoresComputedOriginal:moonCanvas.toDataURL()===before,normalMatchesOn:actuallyPresented===probe.variants.on.png,verdict:measurement.verdict,frame:measurement.frames[0]};
+  return{pair,probe,translation,leak,alterPresentedPixel,available:probe.available,arms:Object.keys(probe.variants),restored:probe.input.restored,restoresEnteredPixels:moonCanvas.toDataURL()===actuallyPresented,restoresComputedOriginal:moonCanvas.toDataURL()===before,normalMatchesOn:actuallyPresented===probe.variants.on?.png,verdict:measurement.verdict,frame:measurement.frames[0]};
 }
 test('actual opaque presenter admits certified binary64 area roundoff at integral and fractional placement',t=>{
   const root=fs.mkdtempSync(path.join(os.tmpdir(),'s1-roundoff-custody-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
@@ -144,4 +147,35 @@ test('observation boundary is synchronous, FAIL-only, and preserves prerequisite
   o.fail('S1-03','observed border failure');assert.deepEqual(rows.map(r=>r.id),['S1-03','S1-12']);
   assert.equal(o.complete([{id:'S1-03',verdict:'PASS'},{id:'S1-12',verdict:'INCONCLUSIVE'}]).every(r=>r.verdict==='FAIL'),true);
   assert.throws(()=>o.observe(()=>Promise.resolve([])),/synchronous/);
+});
+
+test('presenter replay cannot erase a seven-code pixel already present in the measured Moon',()=>{
+  const r=actualMoonPresenter({alterPresentedPixel:true});assert.equal(r.normalMatchesOn,false);
+  assert.equal(r.verdict,'INCONCLUSIVE');assert.equal(r.restoresEnteredPixels,true);assert.equal(r.restoresComputedOriginal,false);
+});
+test('healthy presenter probe retains entered pixels as an independent absence prerequisite',()=>{
+  const r=actualMoonPresenter();assert.ok(r.probe.presented?.png);assert.equal(r.probe.input.enteredPixelsRestored,true);assert.equal(r.restoresEnteredPixels,true);
+});
+
+for(const fault of [{throwComposeAt:1},{throwComposeAt:4},{throwComposeAt:7},{throwAdoptAt:2},{throwAdoptAt:3}])test('actual presenter preserves entered canvas through '+JSON.stringify(fault),()=>{
+  const r=actualMoonPresenter({...fault,alterPresentedPixel:true});assert.equal(r.available,false);assert.equal(r.restoresEnteredPixels,true);assert.equal(r.probe.input.enteredPixelsRestored,true);assert.notEqual(r.verdict,'PASS');
+});
+test('a real presenter leak remains FAIL when a later composition fails',()=>{
+  const r=actualMoonPresenter({leak:true,throwComposeAt:4});assert.equal(r.available,false);assert.equal(r.restoresEnteredPixels,true);assert.equal(r.verdict,'FAIL');
+});
+
+test('mutant acquisition checkpoints wrong bound rectangle before reading later raw comparison inputs',async t=>{
+  const p=subject(t),C=require('../tools/qa/r003b_s1_compare.cjs'),events=[],rows=[],binding=C.validateCaptureBinding,read=C.loadImage,evaluate=p.subject.frame.evaluate;
+  t.after(()=>{C.validateCaptureBinding=binding;C.loadImage=read;});C.validateCaptureBinding=()=>true;C.loadImage=()=>{events.push('raw read');throw Error('controlled later mutant raw read');};
+  p.subject.frame.addStyleTag=async()=>({evaluate:async()=>{}});p.subject.frame.evaluate=async(fn,arg)=>({...await evaluate(fn,arg),layers:{preview:{hostRect:[1,1,8,8]}}});
+  const reference={capture:{meta:{stage:'preview'},before:{layers:{preview:{hostRect:[1,1,8,8]}}}},features:{}};
+  await assert.rejects(()=>K.collectRegistrationMutant({subject:p.subject,outputDir:p.root,reference,recordRows:value=>{events.push('checkpoint');rows.push(...value);}}),/controlled later mutant/);assert.equal(rows[0].verdict,'FAIL');assert.ok(events.indexOf('checkpoint')<events.indexOf('raw read'));
+});
+
+test('direct Moon archive helper retains decoded FAIL when later persistence fails',t=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'s1-direct-moon-archive-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  const measured=actualMoonPresenter({leak:true}),write=fs.writeFileSync,events=[],rows=[];t.after(()=>{fs.writeFileSync=write;});
+  fs.writeFileSync=function(name,...args){if(String(name).endsWith('-challenge.f64')){events.push('later write');throw Error('controlled later archive write');}return write.call(this,name,...args);};
+  const result=K.archiveMoonProbe(root,'leak',measured.probe,{recordRows:value=>{events.push('checkpoint');rows.push(...value);}});
+  assert.equal(result.verdict,'FAIL');assert.equal(result.complete,false);assert.ok(result.completionErrors.some(e=>/controlled later archive/.test(e.message)));assert.ok(events.indexOf('checkpoint')<events.indexOf('later write'));assert.equal(result.record.available,false);
 });

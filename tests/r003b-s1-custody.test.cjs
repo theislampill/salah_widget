@@ -29,7 +29,7 @@ test('expected inventory refuses omitted engine or scene captures rather than si
 test('headed Firefox glass delta at or below0.03 is inconclusive, never PASS',()=>{assert.equal(need('glassVerdict')(.03).verdict,'INCONCLUSIVE');assert.match(C.glassVerdict(0).reason,/owner.*glass.*not exercised/);assert.equal(C.glassVerdict(.031).verdict,'PASS');assert.throws(()=>C.glassVerdict(null),/missing/);});
 test('registration join refuses a boolean-only mutant without archived observation',t=>{
   const p=fixture(t),wrap=r=>({schema:'r003b-s1-registration/1',capture:r,identity:r.identity,meta:r.meta,requiredFeatures:['sun'],features:{sun:{valid:true,x:2,y:2},body:{valid:true,x:2,y:2},halo:{valid:true,x:2,y:2}}});
-  assert.throws(()=>need('compareRegistration')({root:p.root,baseline:wrap(p.baseline),control:wrap(p.control),candidate:wrap(p.candidate),mutant:{detected:true}}),/mutant.*capture|discriminator.*capture/);
+  const result=need('compareRegistration')({root:p.root,baseline:wrap(p.baseline),control:wrap(p.control),candidate:wrap(p.candidate),mutant:{detected:true}});assert.equal(result.rows[0].verdict,'INCONCLUSIVE');assert.ok(result.measurements.completionErrors.some(e=>/discriminator.*capture/.test(e.message)));
 });
 function registrationFixture(t,{sameLayout=false,wrongField=false}={}){
   const p=fixture(t),baselineRect=sameLayout?[30,20,325,530]:[31,21,323,528],candidateRect=[30,20,325,530];
@@ -81,10 +81,89 @@ test('a residual beyond its measured envelope stays FAIL even when precision is 
 });
 test('registration checkpoints an observed field FAIL before a later calibration artifact is missing',t=>{
   const f=registrationFixture(t,{wrongField:true}),observed=[];for(const r of [f.baseline,f.control,f.candidate]){r.requiredFeatures=['sun','horizon'];r.features.horizon={valid:true,domain:'sky-canvas',layer:'preview',x:10,y:20,calibration:{schema:'r003b-s1-position-calibration/1',valid:true,axes:['y'],scaleCss:{x:1,y:1},cases:Array.from({length:4},(_,i)=>({valid:true,truth:{y:20+i/4},observed:{y:20+i/4},artifact:{path:'missing-calibration.png',bytes:1,sha256:'f'.repeat(64)}}))}};}
-  assert.throws(()=>need('compareRegistration')({...f,recordRows:rows=>observed.push(...rows)}),/ENOENT|missing-calibration/);assert.equal(observed[0]?.verdict,'FAIL');
+  const result=need('compareRegistration')({...f,recordRows:rows=>observed.push(...rows)});assert.equal(result.rows[0].verdict,'FAIL');assert.ok(result.measurements.completionErrors.some(e=>/ENOENT|missing-calibration/.test(e.message)));assert.equal(observed[0]?.verdict,'FAIL');
 });
 test('partial registration observer retains a proven field FAIL before any mutant or later acquisition exists',t=>{
   const f=registrationFixture(t,{wrongField:true}),observed=[];delete f.mutant;
   const r=need('observeRegistrationFailures')({...f,recordRows:rows=>observed.push(...rows)});assert.equal(r.rows[0].verdict,'FAIL');assert.equal(observed[0].verdict,'FAIL');
   const complete=registrationFixture(t),quiet=C.observeRegistrationFailures(complete);assert.deepEqual(quiet.rows,[]);assert.equal(quiet.verdict,undefined);
+});
+
+// Exact archive replay manifestations from the independent final probe.
+// Synthetic raw controls qualify the observation protocol, not a browser scene.
+function moonArchiveFixture(t,{leak=true,pairs=2,roles=['baseline','control','candidate']}={}){
+  const K=require('../tools/qa/r003b_s1_capture.cjs'),f=registrationFixture(t,{sameLayout:true}),moon={cx:20,cy:20,r:12};
+  const image=value=>{const data=new Uint8Array(40*40*4);for(let i=0;i<1600;i++)data.set([value,value,value,255],4*i);return{width:40,height:40,data};};
+  const probes={};
+  for(const [role,r]of Object.entries({baseline:f.baseline,control:f.control,candidate:f.candidate}).filter(([role])=>roles.includes(role))){
+    r.requiredFeatures=['moon'];r.features.moon={valid:false,reason:'an unresolved limb does not erase admitted opacity failure'};
+    const raw=image(20);if(leak&&role==='baseline')raw.data.set([27,27,27,255],4*(20*40+20));
+    const png=A.encodePng(raw),name=role+'-normal-moon.png';fs.writeFileSync(path.join(f.root,name),png);r.capture.artifacts.moon={path:name,bytes:png.length,sha256:A.sha256(png)};bind(f.root,r.capture);
+    const records=[],normalFrames=[];probes[role]=[];
+    for(let index=0;index<pairs;index++){
+      const normal=structuredClone(r.capture);delete normal.binding;normal.before.nativeNow=16.7*index;normal.after.nativeNow=16.7*index+1;const manifest=Buffer.from(A.canonicalJSON(normal)),manifestPath=role+'-normal-'+index+'.json';fs.writeFileSync(path.join(f.root,manifestPath),manifest);normal.binding={path:manifestPath,bytes:manifest.length,sha256:A.sha256(manifest)};normalFrames.push(normal);
+      const on=image(20);if(leak&&role==='baseline'&&index===0)on.data.set([27,27,27,255],4*(20*40+20));
+      const ordinary=image(20),images={on,repeat:on,off:ordinary,challenge:ordinary,transparentOff:ordinary,transparentChallenge:image(40),restore:on};
+      const probe={available:true,synchronized:true,identity:r.identity,meta:r.meta,normalCapture:r.capture.artifacts.host,normalMoonCapture:r.capture.artifacts.moon,normalBinding:normal.binding,sourceUtcMs:123,nativeNow:16.7*index+2,finishedAt:16.7*index+3,source:'actual-moon-presenter',geometry:moon,input:{stellarSeparated:true,coverageMutant:true,challengeApplied:true,restored:true,enteredPixelsRestored:true,compositeOpaque:true},presented:{width:40,height:40,png:'data:image/png;base64,'+A.encodePng(on).toString('base64')},variants:Object.fromEntries(Object.entries(images).map(([arm,im])=>{const linear=Float64Array.from({length:im.width*im.height*3},(_,i)=>im.data[Math.floor(i/3)*4+i%3]/255);return[arm,{width:im.width,height:im.height,png:'data:image/png;base64,'+A.encodePng(im).toString('base64'),linearBase64:Buffer.from(linear.buffer).toString('base64')}];}))};
+      probes[role].push(probe);records.push(K.archiveMoonProbe(f.root,role+'-pair'+index,probe).record);
+    }
+    r.moonPixels={complete:true,frameRecords:normalFrames,opacity:{records,errors:[]}};r.plantedStar={detected:true};
+  }
+  return{...f,moon,probes};
+}
+function deleteArm(f,role,index,arm,kind='linear'){fs.unlinkSync(path.join(f.root,f[role].moonPixels.opacity.records[index].variants[arm][kind].path));}
+for(const boundary of ['later-pair','later-arm','later-role'])for(const leak of [true,false])test('archive Moon replay '+boundary+' retains admitted FAIL or refuses healthy partial PASS: leak='+leak,t=>{
+  const f=moonArchiveFixture(t,{leak}),observed=[];
+  if(boundary==='later-pair')deleteArm(f,'baseline',1,'off');
+  if(boundary==='later-arm')deleteArm(f,'baseline',0,'challenge');
+  if(boundary==='later-role')deleteArm(f,'candidate',0,'off');
+  const direct=C.verifyMoonOpacity(f.root,f[boundary==='later-role'?'candidate':'baseline']);
+  assert.equal(direct.verdict,leak&&boundary!=='later-role'?'FAIL':'INCONCLUSIVE');assert.ok(direct.completionErrors.length);
+  const result=C.compareRegistration({...f,recordRows:rows=>observed.push(...rows)});
+  assert.equal(result.rows[0].verdict,leak?'FAIL':'INCONCLUSIVE');assert.ok(result.measurements.completionErrors.length);
+  assert.equal(observed.some(r=>r.verdict==='FAIL'),leak);
+});
+for(const wrongField of [true,false])test('calibrated registration precedes a missing later mutant: wrongField='+wrongField,t=>{
+  const f=registrationFixture(t,{wrongField}),observed=[];delete f.mutant;
+  const result=C.compareRegistration({...f,recordRows:rows=>observed.push(...rows)});
+  assert.equal(result.rows[0].verdict,wrongField?'FAIL':'INCONCLUSIVE');assert.ok(result.measurements.completionErrors.some(e=>/mutant|discriminator/.test(e.message)));
+  assert.equal(observed.some(r=>r.verdict==='FAIL'),wrongField);
+});
+test('smallest admitted Moon arm publishes before any later raw read, including off linear',t=>{
+  const f=moonArchiveFixture(t),record=f.baseline.moonPixels.opacity.records[0],events=[],read=fs.readFileSync;
+  t.after(()=>{fs.readFileSync=read;});
+  fs.readFileSync=function(name,...args){if(String(name).endsWith(record.variants.off.linear.path)){events.push('off-linear-read');throw Error('controlled off linear read failed');}return read.call(this,name,...args);};
+  const r=C.verifyMoonOpacity(f.root,f.baseline,{onFailure:()=>events.push('checkpoint')});
+  assert.equal(r.verdict,'FAIL');assert.ok(r.completionErrors.length);assert.ok(events.indexOf('checkpoint')>=0&&events.indexOf('checkpoint')<events.indexOf('off-linear-read'),JSON.stringify(events));
+});
+test('a malformed later pair manifest cannot erase the previous independently bound Moon failure',t=>{
+  const f=moonArchiveFixture(t),second=f.baseline.moonPixels.opacity.records[1];second.meta={...second.meta,weather:'stale'};
+  const r=C.verifyMoonOpacity(f.root,f.baseline);assert.equal(r.verdict,'FAIL');assert.ok(r.completionErrors.some(e=>/cell mismatch|manifest/.test(e.message)));
+});
+test('an unbound failing first Moon pair gains no failure authority',t=>{
+  const f=moonArchiveFixture(t),first=f.baseline.moonPixels.opacity.records[0];first.sourceUtcMs=456;
+  const r=C.verifyMoonOpacity(f.root,f.baseline);assert.equal(r.verdict,'INCONCLUSIVE');assert.ok(r.completionErrors.length);
+});
+test('later missing calibration returns the earlier field failure without an outer callback',t=>{
+  const f=registrationFixture(t,{wrongField:true});
+  for(const r of [f.baseline,f.control,f.candidate]){r.requiredFeatures=['sun','moon'];r.features.moon={...r.features.sun,domain:'moon-canvas',calibration:{...r.features.sun.calibration,scaleCss:{x:1,y:1},cases:r.features.sun.calibration.cases.map(c=>({...c,artifact:{path:'missing-later-calibration.png',bytes:1,sha256:'f'.repeat(64)}}))}};}
+  const r=C.compareRegistration(f);assert.equal(r.rows[0].verdict,'FAIL');assert.ok(r.measurements.completionErrors.some(e=>/calibration/.test(e.message)));
+});
+
+for(const moved of [true,false])test('bound geometry is adjudicated before missing later layout and layer archives: moved='+moved,t=>{
+  const f=fixture(t);for(const r of [f.baseline,f.control,f.candidate]){r.before.boxes=Object.fromEntries(C.FROZEN.map(s=>[s,[[0,0,8,8]]]));r.before.cardHost=[0,0,8,8];r.before.regionBoxes={};r.before.radius=2;r.before.layers={preview:{hostRect:[0,0,8,8],backing:[8,8]}};}if(moved)f.candidate.before.boxes['.h']=[[1,0,8,8]];for(const r of [f.baseline,f.control,f.candidate])bind(f.root,r);
+  const missing={path:'absent-layer.png',bytes:1,sha256:'f'.repeat(64)};f.candidate.artifacts.cloud=missing;bind(f.root,f.candidate);const observed=[];
+  const result=C.compareTriplet({...f,recordRows:rows=>observed.push(...rows)});assert.equal(result.rows.find(r=>r.id==='S1-03').verdict,moved?'FAIL':'INCONCLUSIVE');assert.ok(result.completionErrors.length);assert.equal(observed.some(r=>r.id==='S1-03'&&r.verdict==='FAIL'),moved);assert.equal(result.rows.some(r=>r.verdict==='PASS'),false);
+});
+
+test('sixty complete bound opacity units pass, but entered-output mismatch or reused normal time cannot prove absence',t=>{
+  const f=moonArchiveFixture(t,{leak:false,pairs:60,roles:['baseline']}),K=require('../tools/qa/r003b_s1_capture.cjs');
+  const healthy=C.verifyMoonOpacity(f.root,f.baseline);assert.equal(healthy.verdict,'PASS',JSON.stringify(healthy.completionErrors));assert.equal(healthy.absenceProven,true);
+  const original=f.baseline.moonPixels.opacity.records[0],probe=f.probes.baseline[0],im=A.decodePng(Buffer.from(probe.presented.png.split(',')[1],'base64'));im.data[(20*40+20)*4]+=7;probe.presented.png='data:image/png;base64,'+A.encodePng(im).toString('base64');f.baseline.moonPixels.opacity.records[0]=K.archiveMoonProbe(f.root,'altered-entry',probe).record;
+  const changed=C.verifyMoonOpacity(f.root,f.baseline);assert.equal(changed.verdict,'INCONCLUSIVE');assert.equal(changed.absenceProven,false);assert.ok(changed.frames[0].presented.replayDifferences>0);
+  f.baseline.moonPixels.opacity.records[0]=original;f.baseline.moonPixels.frameRecords[1]=f.baseline.moonPixels.frameRecords[0];const reused=f.probes.baseline[1];reused.normalBinding=f.baseline.moonPixels.frameRecords[0].binding;f.baseline.moonPixels.opacity.records[1]=K.archiveMoonProbe(f.root,'reused-normal',reused).record;const repeated=C.verifyMoonOpacity(f.root,f.baseline);assert.equal(repeated.verdict,'INCONCLUSIVE');assert.ok(repeated.completionErrors.some(e=>/reused|out of order/.test(e.message)));
+});
+test('an independent bound halo failure survives absent later peer registration',t=>{
+  const f=registrationFixture(t);f.candidate.features.halo.x+=3;delete f.control;const observed=[];
+  const result=C.compareRegistration({...f,recordRows:rows=>observed.push(...rows)});assert.equal(result.rows[0].verdict,'FAIL');assert.ok(result.measurements.completionErrors.length);assert.ok(observed.some(r=>r.verdict==='FAIL'));
 });

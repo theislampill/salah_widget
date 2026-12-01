@@ -35,7 +35,7 @@ function opacityFrames(points=[]){
   const off=image(40,40),on=clone(off),challenge=clone(off),transparentOff=clone(off),transparentChallenge=image(40,40,()=>[40,40,40,255]);
   for(const [x,y,value]of points)on.data.set([value,value,value,255],(y*40+x)*4);
   const images={on,repeat:on,off,challenge,transparentOff,transparentChallenge,restore:on},linear=Object.fromEntries(Object.entries(images).map(([name,im])=>[name,Float64Array.from({length:im.width*im.height*3},(_,j)=>im.data[Math.floor(j/3)*4+j%3]/255)]));
-  return Array.from({length:60},(_,i)=>({...images,linear,nativeNow:i*16.7,source:'actual-moon-presenter',input:{stellarSeparated:true,coverageMutant:true,challengeApplied:true,restored:true,compositeOpaque:true}}));
+  return Array.from({length:60},(_,i)=>({...images,presented:on,linear,nativeNow:i*16.7,source:'actual-moon-presenter',input:{stellarSeparated:true,coverageMutant:true,challengeApplied:true,restored:true,enteredPixelsRestored:true,compositeOpaque:true}}));
 }
 test('paired stellar-contribution measure detects persistent seven-code, plateau and subpixel sources without a brightness cutoff',()=>{
   for(const points of [[[20,20,27]],[[20,20,100],[21,20,100],[20,21,100],[21,21,100]],[[20,20,21],[21,20,22],[20,21,22],[21,21,21]]]){
@@ -44,16 +44,16 @@ test('paired stellar-contribution measure detects persistent seven-code, plateau
 });
 test('Moon absence requires sixty paired raw observations and a visible weakened-opacity response at every evaluated pixel',()=>{
   const frames=opacityFrames(),moon={cx:20,cy:20,r:12};assert.equal(need('moonContribution')(frames,{moon}).verdict,'PASS');
-  assert.throws(()=>A.moonContribution(frames.slice(0,59),{moon}),/60/);
+  assert.equal(A.moonContribution(frames.slice(0,59),{moon}).verdict,'INCONCLUSIVE');
   const bad=frames.map(f=>({...f,transparentChallenge:f.transparentOff}));assert.equal(A.moonContribution(bad,{moon}).verdict,'INCONCLUSIVE');
   const subcode=opacityFrames().map(f=>({...f,linear:{...f.linear,on:Float64Array.from(f.linear.on,(v,i)=>i===3*(20*40+20)?v+1e-10:v),repeat:Float64Array.from(f.linear.repeat,(v,i)=>i===3*(20*40+20)?v+1e-10:v),restore:Float64Array.from(f.linear.restore,(v,i)=>i===3*(20*40+20)?v+1e-10:v)}}));assert.equal(A.moonContribution(subcode,{moon}).verdict,'INCONCLUSIVE');
   const unadmitted=opacityFrames([[20,20,27]]).map(f=>({...f,input:{...f.input,stellarSeparated:false}}));assert.equal(A.moonContribution(unadmitted,{moon}).verdict,'INCONCLUSIVE');
-  const missing=frames.map(f=>({...f,off:null}));assert.throws(()=>A.moonContribution(missing,{moon}),/off|image/);
+  const missing=frames.map(f=>({...f,off:null}));assert.equal(A.moonContribution(missing,{moon}).verdict,'INCONCLUSIVE');
 });
 test('star sharpness measures peak excess and half-max support instead of average brightness',()=>{const im=image(31,31,(x,y)=>{const v=Math.round(20+180*Math.exp(-((x-15)**2+(y-15)**2)/2));return[v,v,v,255];});const m=need('starSharpness')(im,{exclude:()=>false});assert.equal(m.peaks[0].x,15);assert.equal(m.peaks[0].y,15);assert.ok(m.peaks[0].excess>170);assert.equal(m.peaks[0].halfMaxArea,5);});
 test('Moon sharpness measures a radial10–90 edge width and rejects an unresolved limb',()=>{const im=image(80,80,(x,y)=>{const r=Math.hypot(x-40,y-40),v=Math.round(20+180/(1+Math.exp((r-20)*2)));return[v,v,v,255];});const m=need('moonSharpness')(im,{cx:40,cy:40,r:20});assert.ok(m.valid,JSON.stringify(m));assert.ok(Math.abs(m.medianWidthPx-2.2)<.4,JSON.stringify(m));assert.equal(A.moonSharpness(image(80,80),{cx:40,cy:40,r:20}).valid,false);});
 test('first-paint series records native cadence gaps and cannot pass absent or relabelled stages',()=>{const frames=[0,50,100,150,200].map((t,i)=>({deadlineMs:t,actualMs:t,stage:i<1?'first-paint':i<3?'preview':'refined',stageAfter:i<1?'first-paint':i<3?'preview':'refined',identity:String(i<1?0:i<3?1:2),identityAfter:String(i<1?0:i<3?1:2)}));const r=need('seriesCoverage')(frames);assert.equal(r.complete,true);assert.equal(r.maxGapMs,50);const late=structuredClone(frames);late[2].actualMs=172;assert.equal(A.seriesCoverage(late).complete,false);assert.ok(A.seriesCoverage(late).missedDeadlines>0);assert.equal(A.seriesCoverage(frames.slice(1)).complete,false);const race=structuredClone(frames);race[1].stageAfter='refined';assert.equal(A.seriesCoverage(race).complete,false);});
-test('performance requires three samples per tree and compares with measured spread',()=>{const p=(v)=>({durationMs:3000,frames:180,meanMs:v,p95Ms:v+2,releaseToComposedMs:400,domCanvasBackingBytes:1234,displayedCanvasArea:172250});const b=[p(16),p(17),p(18)],c=[p(16),p(17),p(18)],n=[p(17),p(17),p(17)];assert.equal(need('comparePerformance')({baseline:b,control:c,candidate:n}).verdict,'PASS');assert.throws(()=>A.comparePerformance({baseline:b,control:c,candidate:n.slice(0,2)}),/three/);n[2].p95Ms=25;assert.equal(A.comparePerformance({baseline:b,control:c,candidate:n}).verdict,'FAIL');});
+test('performance requires three samples per tree and compares with measured spread',()=>{const p=(v)=>({durationMs:3000,frames:180,meanMs:v,p95Ms:v+2,releaseToComposedMs:400,domCanvasBackingBytes:1234,displayedCanvasArea:172250});const b=[p(16),p(17),p(18)],c=[p(16),p(17),p(18)],n=[p(17),p(17),p(17)];assert.equal(need('comparePerformance')({baseline:b,control:c,candidate:n}).verdict,'PASS');assert.equal(A.comparePerformance({baseline:b,control:c,candidate:n.slice(0,2)}).verdict,'INCONCLUSIVE');n[2].p95Ms=25;assert.equal(A.comparePerformance({baseline:b,control:c,candidate:n}).verdict,'FAIL');});
 test('periodicity reports an observed planted axis period and leaves cause unclaimed',()=>{const im=image(80,70,(x,y)=>{const v=Math.round(80+6*Math.sin(2*Math.PI*x/8));return [v,v,v,255];});const p=need('periodicity')(im);assert.ok(Math.abs(p.x.pitchPx-8)<.8,JSON.stringify(p));assert.ok(p.residualStd>2);assert.equal(p.cause,undefined);});
 
 test('partial performance never passes and cannot use a still-growing control range as a failure oracle',()=>{
@@ -68,4 +68,41 @@ test('partial Moon stellar intervention checkpoints visible leakage but has no a
   assert.equal(need('observeMoonFailures')(partial,{moon}).verdict,'FAIL');
   assert.equal(A.observeMoonFailures(opacityFrames()[0],{moon}).verdict,'INCONCLUSIVE');
   assert.equal(A.observeMoonFailures({...partial,repeat:undefined},{moon}).verdict,'INCONCLUSIVE');
+});
+
+for(const leak of [true,false])test('pure Moon aggregate preserves earlier observation through invalid later frame: leak='+leak,()=>{
+  const frames=opacityFrames(leak?[[20,20,27]]:[]),moon={cx:20,cy:20,r:12};
+  const r=A.moonContribution([frames[0],{...frames[1],on:null}],{moon,minimumFrames:1});
+  assert.equal(r.verdict,leak?'FAIL':'INCONCLUSIVE');assert.equal(r.absenceProven,false);assert.ok(r.completionErrors.some(e=>/on|image/.test(e.message)));
+});
+test('pure Moon partial arm failure survives missing later linear challenge',()=>{
+  const frame=opacityFrames([[20,20,27]])[0];frame.linear={...frame.linear,challenge:null};
+  const r=A.moonContribution([frame],{moon:{cx:20,cy:20,r:12},minimumFrames:1});assert.equal(r.verdict,'FAIL');assert.ok(r.completionErrors.length);
+});
+for(const outlier of [true,false])test('pure performance aggregate preserves a completed-control outlier before later invalid sample: outlier='+outlier,()=>{
+  const p=v=>({durationMs:3000,frames:180,meanMs:v,p95Ms:v+2,releaseToComposedMs:400,domCanvasBackingBytes:1234,displayedCanvasArea:172250});
+  const r=A.comparePerformance({baseline:[p(16),p(17),p(18)],control:[p(16),p(17),p(18)],candidate:[p(outlier?90:17),null,p(17)]});
+  assert.equal(r.verdict,outlier?'FAIL':'INCONCLUSIVE');assert.ok(r.completionErrors.length);
+});
+
+// Reference values execute analyse/axis_peak from donor 3851194a5bc7c2e358ae4c14be100b4d0f927d59.
+// gaussian_filter(sigma=3, reflect, truncate=4); trim4; np.hanning; rounded donor output.
+const donorPeriodicity=[{"name":"48x57-flat","residualStd":0.0,"x":{"ampGrey":0.0,"pitchPx":null},"y":{"ampGrey":0.0,"pitchPx":null}},{"name":"48x57-ramp-x","residualStd":0.248,"x":{"ampGrey":0.306,"pitchPx":8.0},"y":{"ampGrey":0.0,"pitchPx":null}},{"name":"48x57-ramp-y","residualStd":0.299,"x":{"ampGrey":0.0,"pitchPx":null},"y":{"ampGrey":0.319,"pitchPx":2.72}},{"name":"48x57-quad","residualStd":0.318,"x":{"ampGrey":0.024,"pitchPx":3.08},"y":{"ampGrey":0.023,"pitchPx":4.9}},{"name":"48x57-sin8","residualStd":3.895,"x":{"ampGrey":5.465,"pitchPx":8.0},"y":{"ampGrey":0.0,"pitchPx":null}},{"name":"48x57-edge","residualStd":1.049,"x":{"ampGrey":0.028,"pitchPx":13.33},"y":{"ampGrey":0.0,"pitchPx":null}},{"name":"48x57-edge-y","residualStd":0.958,"x":{"ampGrey":0.0,"pitchPx":null},"y":{"ampGrey":0.014,"pitchPx":12.25}},{"name":"48x57-mixed","residualStd":4.029,"x":{"ampGrey":5.641,"pitchPx":8.0},"y":{"ampGrey":0.142,"pitchPx":2.13}},{"name":"180x26-flat","residualStd":0.0,"x":{"ampGrey":0.0,"pitchPx":null},"y":{"ampGrey":0.0,"pitchPx":null}},{"name":"180x26-ramp-x","residualStd":0.285,"x":{"ampGrey":0.308,"pitchPx":5.93},"y":{"ampGrey":0.0,"pitchPx":null}},{"name":"180x26-ramp-y","residualStd":0.451,"x":{"ampGrey":0.0,"pitchPx":null},"y":{"ampGrey":0.329,"pitchPx":4.5}},{"name":"180x26-quad","residualStd":0.305,"x":{"ampGrey":0.025,"pitchPx":2.23},"y":{"ampGrey":0.035,"pitchPx":4.5}},{"name":"180x26-sin8","residualStd":3.872,"x":{"ampGrey":4.648,"pitchPx":7.82},"y":{"ampGrey":0.0,"pitchPx":null}},{"name":"180x26-edge","residualStd":0.528,"x":{"ampGrey":0.0,"pitchPx":null},"y":{"ampGrey":0.0,"pitchPx":null}},{"name":"180x26-edge-y","residualStd":1.451,"x":{"ampGrey":0.0,"pitchPx":null},"y":{"ampGrey":0.237,"pitchPx":9.0}},{"name":"180x26-mixed","residualStd":3.97,"x":{"ampGrey":4.756,"pitchPx":7.82},"y":{"ampGrey":0.146,"pitchPx":6.0}}];
+function donorCrop(name){
+  const [size,kind,...extra]=name.split('-'),[w,h]=size.split('x').map(Number),mode=[kind,...extra].join('-');
+  return image(w,h,(x,y)=>{const v={flat:80,'ramp-x':30+3*x/w*50,'ramp-y':30+3*y/h*50,quad:40+100*(x/w)**2+30*(y/h)**2,sin8:80+6*Math.sin(2*Math.PI*x/8),edge:80+12*(x<4),'edge-y':80+12*(y<4),mixed:80+6*Math.sin(2*Math.PI*x/8)+30*y/h}[mode],q=Math.max(0,Math.min(255,Math.floor(v+.5)));return[q,q,q,255];});
+}
+test('periodicity transfer preserves donor edge, ramp, quadratic and axis statistics including rounded semantics',()=>{
+  for(const expected of donorPeriodicity){const measured=A.periodicity(donorCrop(expected.name));assert.equal(measured.residualStd,expected.residualStd,expected.name+' residualStd');for(const axis of ['x','y']){assert.equal(measured[axis].ampGrey,expected[axis].ampGrey,expected.name+' '+axis+' amplitude');if(expected[axis].ampGrey)assert.equal(measured[axis].pitchPx,expected[axis].pitchPx,expected.name+' '+axis+' pitch');}}
+});
+test('donor rounded periodicity rejects the edge/mixed/ramp three-crop verdict discriminator',()=>{
+  const [b,c,n]=['180x26-edge-y','180x26-mixed','180x26-ramp-y'].map(name=>A.periodicity(donorCrop(name))),values=m=>[m.residualStd,m.x.ampGrey,m.y.ampGrey];
+  assert.equal(values(n).every((v,i)=>Math.abs(v-values(b)[i])<=Math.abs(values(c)[i]-values(b)[i])),false);
+});
+
+test('observation protocol retains its direct FAIL when the external checkpoint sink throws',()=>{
+  const events=[],p=A.observationProtocol({onFailure:()=>{events.push('publish');throw Error('controlled checkpoint sink');}});
+  p.unit('known',()=>{events.push('acquire');return 7;},value=>({verdict:value===7?'FAIL':'PASS',reason:'known failure'}));
+  p.unit('later',()=>{events.push('later read');throw Error('controlled later read');});
+  const r=p.summary({complete:true});assert.equal(r.verdict,'FAIL');assert.equal(r.complete,false);assert.deepEqual(events,['acquire','publish','later read']);assert.equal(r.completionErrors.length,2);
 });

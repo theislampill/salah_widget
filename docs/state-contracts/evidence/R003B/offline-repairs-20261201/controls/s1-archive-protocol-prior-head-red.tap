@@ -1,0 +1,503 @@
+TAP version 13
+# Subtest: presenter replay cannot erase a seven-code pixel already present in the measured Moon
+not ok 1 - presenter replay cannot erase a seven-code pixel already present in the measured Moon
+  ---
+  duration_ms: 2670.712765
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-s1-acquisition.test.cjs:152:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'PASS'
+    - 'INCONCLUSIVE'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'INCONCLUSIVE'
+  actual: 'PASS'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-s1-acquisition.test.cjs:154:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: mutant acquisition checkpoints wrong bound rectangle before reading later raw comparison inputs
+not ok 2 - mutant acquisition checkpoints wrong bound rectangle before reading later raw comparison inputs
+  ---
+  duration_ms: 9.328907
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-s1-acquisition.test.cjs:167:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'verdict')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-s1-acquisition.test.cjs:172:219)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: direct Moon archive helper retains decoded FAIL when later persistence fails
+not ok 3 - direct Moon archive helper retains decoded FAIL when later persistence fails
+  ---
+  duration_ms: 1284.953164
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-s1-acquisition.test.cjs:175:1'
+  failureType: 'testCodeFailure'
+  error: 'controlled later archive write'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    fs.writeFileSync (<WORKSPACE>/r003b-s1/tests/r003b-s1-acquisition.test.cjs:178:120)
+    saveArtifact (<WORKSPACE>/r003b-s1/tools/qa/r003b_s1_capture.cjs:8:206)
+    Object.archiveMoonProbe (<WORKSPACE>/r003b-s1/tools/qa/r003b_s1_capture.cjs:167:90)
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-s1-acquisition.test.cjs:179:18)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: actual handoff caller retains its first transition before a later archive read fails: jump=true
+not ok 4 - actual handoff caller retains its first transition before a later archive read fails: jump=true
+  ---
+  duration_ms: 405.315074
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-s1-campaign.test.cjs:136:32'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-s1-campaign.test.cjs:140:79)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: actual handoff caller retains its first transition before a later archive read fails: jump=false
+ok 5 - actual handoff caller retains its first transition before a later archive read fails: jump=false
+  ---
+  duration_ms: 340.43712
+  type: 'test'
+  ...
+# Subtest: actual handoff caller adjudicates card discontinuity before later feature inputs are absent
+not ok 6 - actual handoff caller adjudicates card discontinuity before later feature inputs are absent
+  ---
+  duration_ms: 1696.068478
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-s1-campaign.test.cjs:142:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+    
+      assert.ok(h.rows.some(r=>r.id==='S1-09'&&r.verdict==='FAIL'))
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-s1-campaign.test.cjs:145:79)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: actual periodicity caller adjudicates each crop before a later crop fails: excess=true
+not ok 7 - actual periodicity caller adjudicates each crop before a later crop fails: excess=true
+  ---
+  duration_ms: 125.997987
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-s1-campaign.test.cjs:147:34'
+  failureType: 'testCodeFailure'
+  error: 'controlled later crop failed'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    Object.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-s1-campaign.test.cjs:149:88)
+    <WORKSPACE>/r003b-s1/tools/qa/r003b_s1_campaign.cjs:45:262
+    Array.map (<anonymous>)
+    regionPeriodicity (<WORKSPACE>/r003b-s1/tools/qa/r003b_s1_campaign.cjs:45:244)
+    analyseStage (<WORKSPACE>/r003b-s1/tools/qa/r003b_s1_campaign.cjs:93:107)
+    observeBase (<WORKSPACE>/r003b-s1/tools/qa/r003b_s1_campaign.cjs:102:5)
+    <WORKSPACE>/r003b-s1/tools/qa/r003b_s1_campaign.cjs:107:167
+    <WORKSPACE>/r003b-s1/tools/qa/r003b_s1_campaign.cjs:56:150
+    Object.observe (<WORKSPACE>/r003b-s1/tools/qa/r003b_s1_capture.cjs:23:58)
+    Object.onCapture (<WORKSPACE>/r003b-s1/tools/qa/r003b_s1_campaign.cjs:56:138)
+  ...
+# Subtest: actual periodicity caller adjudicates each crop before a later crop fails: excess=false
+not ok 8 - actual periodicity caller adjudicates each crop before a later crop fails: excess=false
+  ---
+  duration_ms: 111.960541
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-s1-campaign.test.cjs:147:34'
+  failureType: 'testCodeFailure'
+  error: 'controlled later crop failed'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    Object.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-s1-campaign.test.cjs:149:88)
+    <WORKSPACE>/r003b-s1/tools/qa/r003b_s1_campaign.cjs:45:262
+    Array.map (<anonymous>)
+    regionPeriodicity (<WORKSPACE>/r003b-s1/tools/qa/r003b_s1_campaign.cjs:45:244)
+    analyseStage (<WORKSPACE>/r003b-s1/tools/qa/r003b_s1_campaign.cjs:93:107)
+    observeBase (<WORKSPACE>/r003b-s1/tools/qa/r003b_s1_campaign.cjs:102:5)
+    <WORKSPACE>/r003b-s1/tools/qa/r003b_s1_campaign.cjs:107:167
+    <WORKSPACE>/r003b-s1/tools/qa/r003b_s1_campaign.cjs:56:150
+    Object.observe (<WORKSPACE>/r003b-s1/tools/qa/r003b_s1_capture.cjs:23:58)
+    Object.onCapture (<WORKSPACE>/r003b-s1/tools/qa/r003b_s1_campaign.cjs:56:138)
+  ...
+# Subtest: actual geometry caller forwards the comparator checkpoint before later raw image access
+not ok 9 - actual geometry caller forwards the comparator checkpoint before later raw image access
+  ---
+  duration_ms: 87.946682
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-s1-campaign.test.cjs:152:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+    
+      assert.ok(h.rows.some(r=>r.id==='S1-03'&&r.verdict==='FAIL'))
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-s1-campaign.test.cjs:156:85)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: archive Moon replay later-pair retains admitted FAIL or refuses healthy partial PASS: leak=true
+not ok 10 - archive Moon replay later-pair retains admitted FAIL or refuses healthy partial PASS: leak=true
+  ---
+  duration_ms: 151.195707
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-s1-custody.test.cjs:115:94'
+  failureType: 'testCodeFailure'
+  error: "ENOENT: no such file or directory, open '<OS_TEMP_PATH>'"
+  code: 'ENOENT'
+  stack: |-
+    Object.openSync (node:fs:621:18)
+    Object.readFileSync (node:fs:487:35)
+    Object.verifyArtifact (<WORKSPACE>/r003b-s1/tools/qa/r003b_s1_analysis.cjs:191:307)
+    Object.verifyMoonOpacity (<WORKSPACE>/r003b-s1/tools/qa/r003b_s1_compare.cjs:102:163)
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-s1-custody.test.cjs:120:18)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: archive Moon replay later-pair retains admitted FAIL or refuses healthy partial PASS: leak=false
+not ok 11 - archive Moon replay later-pair retains admitted FAIL or refuses healthy partial PASS: leak=false
+  ---
+  duration_ms: 118.946026
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-s1-custody.test.cjs:115:94'
+  failureType: 'testCodeFailure'
+  error: "ENOENT: no such file or directory, open '<OS_TEMP_PATH>'"
+  code: 'ENOENT'
+  stack: |-
+    Object.openSync (node:fs:621:18)
+    Object.readFileSync (node:fs:487:35)
+    Object.verifyArtifact (<WORKSPACE>/r003b-s1/tools/qa/r003b_s1_analysis.cjs:191:307)
+    Object.verifyMoonOpacity (<WORKSPACE>/r003b-s1/tools/qa/r003b_s1_compare.cjs:102:163)
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-s1-custody.test.cjs:120:18)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+  ...
+# Subtest: archive Moon replay later-arm retains admitted FAIL or refuses healthy partial PASS: leak=true
+not ok 12 - archive Moon replay later-arm retains admitted FAIL or refuses healthy partial PASS: leak=true
+  ---
+  duration_ms: 63.762098
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-s1-custody.test.cjs:115:94'
+  failureType: 'testCodeFailure'
+  error: "ENOENT: no such file or directory, open '<OS_TEMP_PATH>'"
+  code: 'ENOENT'
+  stack: |-
+    Object.openSync (node:fs:621:18)
+    Object.readFileSync (node:fs:487:35)
+    Object.verifyArtifact (<WORKSPACE>/r003b-s1/tools/qa/r003b_s1_analysis.cjs:191:307)
+    Object.verifyMoonOpacity (<WORKSPACE>/r003b-s1/tools/qa/r003b_s1_compare.cjs:102:163)
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-s1-custody.test.cjs:120:18)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+  ...
+# Subtest: archive Moon replay later-arm retains admitted FAIL or refuses healthy partial PASS: leak=false
+not ok 13 - archive Moon replay later-arm retains admitted FAIL or refuses healthy partial PASS: leak=false
+  ---
+  duration_ms: 77.545464
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-s1-custody.test.cjs:115:94'
+  failureType: 'testCodeFailure'
+  error: "ENOENT: no such file or directory, open '<OS_TEMP_PATH>'"
+  code: 'ENOENT'
+  stack: |-
+    Object.openSync (node:fs:621:18)
+    Object.readFileSync (node:fs:487:35)
+    Object.verifyArtifact (<WORKSPACE>/r003b-s1/tools/qa/r003b_s1_analysis.cjs:191:307)
+    Object.verifyMoonOpacity (<WORKSPACE>/r003b-s1/tools/qa/r003b_s1_compare.cjs:102:163)
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-s1-custody.test.cjs:120:18)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+  ...
+# Subtest: archive Moon replay later-role retains admitted FAIL or refuses healthy partial PASS: leak=true
+not ok 14 - archive Moon replay later-role retains admitted FAIL or refuses healthy partial PASS: leak=true
+  ---
+  duration_ms: 146.391131
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-s1-custody.test.cjs:115:94'
+  failureType: 'testCodeFailure'
+  error: "ENOENT: no such file or directory, open '<OS_TEMP_PATH>'"
+  code: 'ENOENT'
+  stack: |-
+    Object.openSync (node:fs:621:18)
+    Object.readFileSync (node:fs:487:35)
+    Object.verifyArtifact (<WORKSPACE>/r003b-s1/tools/qa/r003b_s1_analysis.cjs:191:307)
+    Object.verifyMoonOpacity (<WORKSPACE>/r003b-s1/tools/qa/r003b_s1_compare.cjs:102:163)
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-s1-custody.test.cjs:120:18)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+  ...
+# Subtest: archive Moon replay later-role retains admitted FAIL or refuses healthy partial PASS: leak=false
+not ok 15 - archive Moon replay later-role retains admitted FAIL or refuses healthy partial PASS: leak=false
+  ---
+  duration_ms: 90.213031
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-s1-custody.test.cjs:115:94'
+  failureType: 'testCodeFailure'
+  error: "ENOENT: no such file or directory, open '<OS_TEMP_PATH>'"
+  code: 'ENOENT'
+  stack: |-
+    Object.openSync (node:fs:621:18)
+    Object.readFileSync (node:fs:487:35)
+    Object.verifyArtifact (<WORKSPACE>/r003b-s1/tools/qa/r003b_s1_analysis.cjs:191:307)
+    Object.verifyMoonOpacity (<WORKSPACE>/r003b-s1/tools/qa/r003b_s1_compare.cjs:102:163)
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-s1-custody.test.cjs:120:18)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+  ...
+# Subtest: calibrated registration precedes a missing later mutant: wrongField=true
+not ok 16 - calibrated registration precedes a missing later mutant: wrongField=true
+  ---
+  duration_ms: 14.619365
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-s1-custody.test.cjs:126:38'
+  failureType: 'testCodeFailure'
+  error: 'missing discriminator capture'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    Object.compareRegistration (<WORKSPACE>/r003b-s1/tools/qa/r003b_s1_compare.cjs:124:96)
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-s1-custody.test.cjs:128:18)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: calibrated registration precedes a missing later mutant: wrongField=false
+not ok 17 - calibrated registration precedes a missing later mutant: wrongField=false
+  ---
+  duration_ms: 10.493725
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-s1-custody.test.cjs:126:38'
+  failureType: 'testCodeFailure'
+  error: 'missing discriminator capture'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    Object.compareRegistration (<WORKSPACE>/r003b-s1/tools/qa/r003b_s1_compare.cjs:124:96)
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-s1-custody.test.cjs:128:18)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: smallest admitted Moon arm publishes before any later raw read, including off linear
+not ok 18 - smallest admitted Moon arm publishes before any later raw read, including off linear
+  ---
+  duration_ms: 91.779685
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-s1-custody.test.cjs:132:1'
+  failureType: 'testCodeFailure'
+  error: 'controlled off linear read failed'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    fs.readFileSync (<WORKSPACE>/r003b-s1/tests/r003b-s1-custody.test.cjs:135:138)
+    Object.verifyArtifact (<WORKSPACE>/r003b-s1/tools/qa/r003b_s1_analysis.cjs:191:307)
+    Object.verifyMoonOpacity (<WORKSPACE>/r003b-s1/tools/qa/r003b_s1_compare.cjs:102:163)
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-s1-custody.test.cjs:136:13)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: sixty complete bound opacity units pass, but entered-output mismatch or reused normal time cannot prove absence
+not ok 19 - sixty complete bound opacity units pass, but entered-output mismatch or reused normal time cannot prove absence
+  ---
+  duration_ms: 3366.64665
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-s1-custody.test.cjs:159:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'PASS'
+    - 'INCONCLUSIVE'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'INCONCLUSIVE'
+  actual: 'PASS'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-s1-custody.test.cjs:163:63)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+  ...
+# Subtest: pure Moon aggregate preserves earlier observation through invalid later frame: leak=true
+not ok 20 - pure Moon aggregate preserves earlier observation through invalid later frame: leak=true
+  ---
+  duration_ms: 75.793009
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:73:32'
+  failureType: 'testCodeFailure'
+  error: 'missing or invalid on'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    checkImage (<WORKSPACE>/r003b-s1/tools/qa/r003b_s1_analysis.cjs:9:175)
+    Object.moonContribution (<WORKSPACE>/r003b-s1/tools/qa/r003b_s1_analysis.cjs:83:28)
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:75:13)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: pure Moon aggregate preserves earlier observation through invalid later frame: leak=false
+not ok 21 - pure Moon aggregate preserves earlier observation through invalid later frame: leak=false
+  ---
+  duration_ms: 12.227515
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:73:32'
+  failureType: 'testCodeFailure'
+  error: 'missing or invalid on'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    checkImage (<WORKSPACE>/r003b-s1/tools/qa/r003b_s1_analysis.cjs:9:175)
+    Object.moonContribution (<WORKSPACE>/r003b-s1/tools/qa/r003b_s1_analysis.cjs:83:28)
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:75:13)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: pure Moon partial arm failure survives missing later linear challenge
+not ok 22 - pure Moon partial arm failure survives missing later linear challenge
+  ---
+  duration_ms: 9.519897
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:78:1'
+  failureType: 'testCodeFailure'
+  error: 'missing challenge raw linear contribution'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    Object.moonContribution (<WORKSPACE>/r003b-s1/tools/qa/r003b_s1_analysis.cjs:83:185)
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:80:13)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: periodicity transfer preserves donor edge, ramp, quadratic and axis statistics including rounded semantics
+not ok 23 - periodicity transfer preserves donor edge, ramp, quadratic and axis statistics including rounded semantics
+  ---
+  duration_ms: 27.580558
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:95:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    48x57-flat x amplitude
+    + actual - expected
+    
+    + 8.486121094251557e-32
+    - 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 8.486121094251557e-32
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:96:219)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+  ...
+# Subtest: donor rounded periodicity rejects the edge/mixed/ramp three-crop verdict discriminator
+not ok 24 - donor rounded periodicity rejects the edge/mixed/ramp three-crop verdict discriminator
+  ---
+  duration_ms: 39.163359
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:98:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:100:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..24
+# tests 24
+# suites 0
+# pass 1
+# fail 23
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4491.758453
