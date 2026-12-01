@@ -22,3 +22,33 @@ The report's SHA-256 is
 `8687297b7cdd52fae4921b1f047b1ff40438a783b1367832fd185765495d87e4`.
 The six-controller cf69 hosted PASS remains separately identified; it never
 supplies full-population or symlink-unavailable qualification for this redesign.
+
+## Full hosted attempts at a329a04c
+
+The `hosted-a329/` directory retains the complete Linux artifacts from
+[run 46708916363](https://github.com/theislampill/salah_widget/actions/runs/46708916363)
+and full Windows artifacts from
+[run 46708916438](https://github.com/theislampill/salah_widget/actions/runs/46708916438).
+Linux completes all 91 with **PASS_WITH_DECLARED_FAILURES (10)**, exit 3;
+its independent readback and the exact implementation blob manifest are beside
+the original artifact ZIP files.
+
+Windows baseline `f40a6f1c` remains **FAIL/1** with 14 failed rows; candidate
+`a329a04c` remains **FAIL/1** with nine. Both finish all 91 normally and prove
+the real linked-worktree/symlink-unavailable profile. Their full artifact member
+bytes and supporting logs/readbacks are recompressed without omission in
+`windows-full-baseline-f40-failed.tar.xz` and
+`windows-full-candidate-a329-failed.tar.xz`, with separate member indexes and
+provenance. These are failed checkout-byte attempts, not canonical-byte Windows
+qualification. The nine extra failure families and direct-versus-inferred byte
+evidence are described in `windows-full-failed-attempts-readback.md` beside them.
+
+## Checkout-byte countermeasure controls
+
+`checkout-byte-controls/` contains the original eight-test RED and the final
+25-test GREEN for the real Git raw-byte gate and CI policy, plus a member-indexed
+archive for the native-request fixture's independent recipe/bound-source RED
+and four-test GREEN. The latter uses real Git and forced Windows text newlines
+on Linux. It leaves the existing symlink declaration control and dirty-source
+mutations intact. None of these focused controls substitutes for the next actual
+full Windows baseline/candidate comparison.

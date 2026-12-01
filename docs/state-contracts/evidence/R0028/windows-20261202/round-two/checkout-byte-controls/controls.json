@@ -1,0 +1,33 @@
+{
+  "schema": "salah-r0028-development-controls/1",
+  "scope": "Linux real-Git controls for the Windows CI byte policy and source gate; not Windows qualification",
+  "red": {
+    "selectedTests": 8,
+    "failingTests": 8
+  },
+  "green": {
+    "selectedTests": 25,
+    "passedTests": 25,
+    "command": [
+      "python",
+      "-B",
+      "tests/test_r002a_qualification.py",
+      "WindowsCheckoutByteIdentityTests",
+      "WindowsPopulationComparisonTests",
+      "WorkflowGuards",
+      "-v"
+    ]
+  },
+  "files": [
+    {
+      "path": "r28-windows-byte-guard-red.log",
+      "bytes": 11602,
+      "sha256": "7135b6bd9cf67b4c292e4c13647de340794b91361bb0cc576e89e5cf2f45ea77"
+    },
+    {
+      "path": "r28-windows-byte-guard-green-final.log",
+      "bytes": 3722,
+      "sha256": "2374ac26bd9160ab177b50c30690e5628ef54a21a71ca2feaf32a7e4128d4022"
+    }
+  ]
+}

@@ -293,6 +293,17 @@ receipts, runtime streams, inner fixture evidence, debug logs and comparison fac
 with `if: always()`. The companion helper records `.git` as a file and resolves
 metadata through Git commands.
 
+The first full comparison at `a329a04c` exposed a separate qualification-host
+defect: Windows Git converted unprotected LF files to CRLF while reporting a
+clean tree. The workflow now sets global `core.autocrlf=false` and `core.eol=lf`
+before its first checkout, including the policy inherited by new fixture
+repositories. The helper checks its own Python/PowerShell bytes, then streams
+every tracked regular subject file against its immutable Git blob before any
+subject Python runs and again after the population. Both inventories must match.
+Git status alone is insufficient. The retained summaries contain counts, bytes,
+elapsed time, ordered inventory digests and every mismatch. The first failed
+comparison is preserved in full; see the [round-two record](R0028-windows-round-two.md).
+
 On the disposable hosted VM only, the helper disables Developer Mode and removes
 `SeCreateSymbolicLinkPrivilege` from its own process token before creating any
 subject child. Real Python and Node file/directory symlink attempts must then be
@@ -311,9 +322,14 @@ failures. Historical comparison is scoped to PR 188 or an explicit manual dispat
 ordinary later PRs run only the candidate. The existing full Linux qualification
 workflow also runs for this stacked PR's target branch.
 
-Each Windows job has a **45-minute job limit**, a 35-minute suite-step limit and
-a shared 33-minute helper budget that subtracts preparation time and reserves one
-minute for cleanup/finalization (at most 32 minutes for the owned runner). Repository permissions are read-only;
+Each Windows job has a **60-minute job limit**, a 50-minute population-step limit
+and a shared 48-minute helper budget. Preparation spends from the same deadline;
+the owned runner gets at most 45 minutes, with three minutes reserved for cleanup,
+the second byte scan and finalization, including 30 seconds for final receipts.
+The first full candidate completed normally in 1,881 seconds with only 25 seconds
+of its old watchdog left. The larger outer envelope accommodates the measured
+population and the new source scans; registered command bounds are unchanged.
+Repository permissions are read-only;
 artifact retention is seven days. These are execution ceilings, not permission
 to change any registered command's own timeout or evidence contract.
 
@@ -325,7 +341,7 @@ rerun above remains the Windows 11 comparison.
 Standard hosted compute for this public repository is **free** under GitHub's
 published policy. For a private repository, standard Windows compute is
 **$0.010/minute** against included usage and then billed for additional usage:
-at the configured ceiling, **$0.45 for one candidate job**, or **$0.90 for the
+at the configured ceiling, **$0.60 for one candidate job**, or **$1.20 for the
 candidate plus one historical comparison**, before reruns or storage. GitHub
 rounds each job to whole minutes. The existing four Linux jobs have a combined
 95-minute ceiling; at $0.006/minute that is at most another **$0.57** in private
@@ -344,22 +360,25 @@ controls and current source for the subsequent green controls. Local development
 The first scientific controller green preceded later marker and mutation-witness refinements and
 must not be presented as qualification of those later bytes.
 
-The planned retained publication directory is
-`docs/state-contracts/evidence/R0028/windows-20261202/`, with `qualification-summary.json`, raw
-six-controller/full-run receipts and logs, and selected original RED proofs. Final locators and
-digests are deliberately pending until those artifacts exist. Documentation may be published in a
-later commit only with equality of the tested implementation blobs explicitly recorded.
+The retained publication directory is
+`docs/state-contracts/evidence/R0028/windows-20261202/`. It contains the earlier
+six-controller evidence and the [round-two archive index](evidence/R0028/windows-20261202/round-two/README.md).
+The latter preserves original RED controls, local failed attempts, the Linux full
+receipt and both failed Windows full receipts at `a329a04c`. Each archive has a
+member hash index and provenance. Current changed CI/fixture bytes still need
+their own hosted comparison; the earlier Linux receipt qualifies its named head.
 
 | Qualification field | Current record |
 | --- | --- |
-| Current full-population launch-redesign commit and source manifest/digests | **PENDING PUBLICATION**; do not use the historical six-controller head for the current rerun. |
+| Current full-population launch-redesign commit and source manifest/digests | Published `a329a04c91db155ad3844cd88e6d4fe2f80b254a`, tree `ed1cf50ebbcd4da95fab780ffc2428f629bf7925`; [qualification source manifest](evidence/R0028/windows-20261202/round-two/hosted-a329/implementation-blobs.json). |
 | Historical six-controller implementation | `cf69ab4994e603fb7ccb8cd37d0fd508d5bd62c8`, tree `53f5b80044e72dfe31528259b5b47ebbe4d54822`; predates the launch-contract redesign. |
-| Full Windows worktree baseline at f40a6f1c, symlinks unavailable | **PENDING**; must retain FAIL/1 with the exact five failed commands under the new full-population profile. |
-| Full Windows worktree candidate, symlinks unavailable | **PENDING**; must retain PASS_WITH_DECLARED_FAILURES (13)/3 over all 91 commands. |
+| First full Windows worktree baseline at f40a6f1c, symlinks unavailable | [Run 46708916438](https://github.com/theislampill/salah_widget/actions/runs/46708916438): **FAIL/1**, all 91 normal exits, 14 failed commands: the original five plus nine checkout-byte failures. The exact-five comparison did not match; this is retained failed evidence, not canonical-byte qualification. |
+| First full Windows worktree candidate at a329a04c, symlinks unavailable | Same run: **FAIL/1**, all 91 normal exits, nine checkout-byte failures. The original five have their required outcomes, all 330 controller tests pass, and all 13 declarations occur. The aggregate remains FAIL. |
+| Full Windows comparison after the checkout-policy and byte-gate repair | **PENDING**; baseline must retain FAIL/1 with exactly the original five failed rows; candidate must retain PASS_WITH_DECLARED_FAILURES (13)/3 over all 91 commands with matching pre/post Git-blob scans. |
 | Equality of tested code/tool/test/workflow blobs at documentation publication | **PENDING** |
-| Retained original RED proofs and exact baseline source identities | **PENDING** |
-| Frozen Linux six-controller receipt, counts and verdict | **PENDING** |
-| Frozen Linux full 91-command receipt and ledger comparison | **PENDING** |
+| Retained original RED proofs and exact baseline source identities | [Round-two archive index](evidence/R0028/windows-20261202/round-two/README.md), including complete failed attempts and byte-indexed RED/GREEN controls. |
+| Frozen Linux six-controller receipt, counts and verdict | At `a329a04c`: **61 + 52 + 128 + 42 + 44 + 3 = 330 PASS**, all six rows exit 0. [Independent readback](evidence/R0028/windows-20261202/round-two/hosted-a329/linux-independent-readback.md). |
+| Frozen Linux full 91-command receipt and ledger comparison | [Run 46708916363](https://github.com/theislampill/salah_widget/actions/runs/46708916363): **PASS_WITH_DECLARED_FAILURES (10)/3**, all 91 normal exits, no setup errors, unchanged source/ledger, 94 verified launches and 946 path observations. All four hosted Linux jobs passed. This does not qualify later changed CI/fixture bytes. |
 | Hosted Windows Server job URL, image/runtime identity, artifact digest and six-controller receipt | First run **FAIL**, documented above; [corrected-head run](https://github.com/theislampill/salah_widget/actions/runs/46682810466) **PASS / exit 0**, six controllers / 307 passing tests; exact artifact and source identity retained. |
 | Owner Windows 11 six-controller and full-population receipts | **PENDING** |
 | Original Windows launch errors sufficient to close the causality-unproved rows | **PENDING** |

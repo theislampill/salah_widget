@@ -1,0 +1,2057 @@
+{
+  "schema": "salah-independent-linux-readback/1",
+  "result": "MATCHED",
+  "scope": "Read-only independent artifact inspection; no tests or subject processes run. Linux only, not native Windows or acceptance/closure evidence.",
+  "workflowRun": "https://github.com/theislampill/salah_widget/actions/runs/46708916363",
+  "source": {
+    "head": "a329a04c91db155ad3844cd88e6d4fe2f80b254a",
+    "tree": "ed1cf50ebbcd4da95fab780ffc2428f629bf7925",
+    "available": true,
+    "kind": "git-tree-with-working-overlay",
+    "workingChanges": []
+  },
+  "host": {
+    "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+    "python": "3.11.18",
+    "pythonExecutable": "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python",
+    "node": "v24.14.0"
+  },
+  "runner": {
+    "verdict": "PASS_WITH_DECLARED_FAILURES (10)",
+    "processExitCode": 3,
+    "commandCount": 91,
+    "planCount": 91,
+    "sourceUnchanged": true,
+    "setupErrors": [],
+    "passRows": 86,
+    "declaredRows": 5,
+    "seconds": 1096.04,
+    "receiptSha256": "d021c4b192b43359a878ab53b25e9db0074a5e5db0206dacc58c17a13965b567",
+    "gateReceiptSha256": "ab82026662ce77ff7273b61195e247e15832ffd8f2ae753794d10cbc316935d1",
+    "mergeEventSha": "9d8d4ed34884f6419e4a0fb417b6596a0b3f26a2"
+  },
+  "ledger": {
+    "sha256": "6e952b6b73be6589a8e8433b82420a67666ec11abd4dd159292894a68b34d968",
+    "gitBlob": "914d03fd9f32edec4184e8e2a1fdd2ea3721279f",
+    "activeEntries": 13,
+    "applicableEntries": 10,
+    "declaredIds": [
+      "R28-L01",
+      "R28-L02",
+      "R28-L03",
+      "R28-L04",
+      "R28-L08",
+      "R28-L09",
+      "R28-L10",
+      "R28-L13",
+      "R28-L15",
+      "R28-L16"
+    ],
+    "capabilities": {
+      "symlink-unavailable": false
+    },
+    "inactiveConditionalIds": [
+      "R28-L12",
+      "R28-L14",
+      "R28-L17"
+    ]
+  },
+  "launchPreparation": {
+    "outerRowsVerified": 91,
+    "scientificChildrenVerified": 3,
+    "totalRecordedPathObservations": 946,
+    "allRequiredRolesPresent": true,
+    "allPathsRecordedPresentAtLaunch": true,
+    "allRecordedIdentitiesMatch": true,
+    "allRecordedFileDigestsMatch": true,
+    "commonRequiredRoles": [
+      "runtimeChannel",
+      "runtimeCode",
+      "runtimeEvents",
+      "runtimeHelper:0",
+      "temporaryDirectory",
+      "temporaryDirectory:TEMP",
+      "temporaryDirectory:TMPDIR",
+      "temporaryOwner",
+      "temporaryRoot",
+      "workingDirectory"
+    ],
+    "scientificAdditionalRole": "scientificResultsDirectory",
+    "wrapperAdditionalRole": "scientificReservation",
+    "qualification": "Validates retained launch observations. Disposable cwd/temp paths are not claimed to still exist after cleanup."
+  },
+  "scientific": {
+    "journalMember": "suites/runner/scientific/results.json",
+    "sha256": "0bf5389ea89e20c0e280a3182df1f8f23764f764af7cde97969b7c4d163336c2",
+    "boundToOuterJournalHash": true,
+    "invocationMatchesOuterEvidence": true,
+    "outputDirectoryMatchesBoundPath": true,
+    "complete": true,
+    "producerStatus": "FAIL",
+    "oracleUnchanged": true,
+    "vendorTreeSha256": "3adbd8994216f99add54a954ddaee27231d6ffceaa055f5fb2f9fbfb97d136b7",
+    "exitVector": [
+      0,
+      1,
+      0
+    ],
+    "children": [
+      {
+        "name": "viewer-build",
+        "exitCode": 0,
+        "executionState": "exited",
+        "launchPreparationVerified": true,
+        "requiredLaunchRolesPresent": true,
+        "recordedPathCount": 11,
+        "logSha256": "be78b9ffdccdbbd63385233aaa6dada95f09e2f8e88a28ffcadb1cefb2d047e6",
+        "runtimeSources": [
+          "suites/runner/scientific/runtime/viewer-build/events/f4895d33-819a-4000-b877-c7881e9a3a07.jsonl"
+        ],
+        "runtimeRecordCount": 2,
+        "runtimeComplete": true,
+        "runtimeRootExit": 0
+      },
+      {
+        "name": "scientific-js",
+        "exitCode": 1,
+        "executionState": "exited",
+        "launchPreparationVerified": true,
+        "requiredLaunchRolesPresent": true,
+        "recordedPathCount": 12,
+        "logSha256": "7f7a219dbb43fc30d6c4d3f8d35c75d6ddedd94b7452883943f59f2dde73dadd",
+        "runtimeSources": [
+          "suites/runner/scientific/runtime/scientific-js/events/07a5b04f-ad73-47ef-a994-df7e8c920b0b.jsonl",
+          "suites/runner/scientific/runtime/scientific-js/events/0a73efa8-0e1e-4c65-87a9-229913d02e00.jsonl",
+          "suites/runner/scientific/runtime/scientific-js/events/20a329e7-164e-426f-a0e7-1a1353790358.jsonl",
+          "suites/runner/scientific/runtime/scientific-js/events/29629a21-50e4-496d-aaf6-248c74605bb1.jsonl",
+          "suites/runner/scientific/runtime/scientific-js/events/2a036e81-73ee-486a-a282-f7d69e2cc489.jsonl",
+          "suites/runner/scientific/runtime/scientific-js/events/3d6ae10a-d178-4cbe-b4cd-6458ca99b29a.jsonl",
+          "suites/runner/scientific/runtime/scientific-js/events/42226341-d878-4fef-8dac-442fefb0be37.jsonl",
+          "suites/runner/scientific/runtime/scientific-js/events/4513a065-3874-450c-8dc4-2c991c6b9234.jsonl",
+          "suites/runner/scientific/runtime/scientific-js/events/5ed8e193-7f3c-4de4-b52d-816cafef76c5.jsonl",
+          "suites/runner/scientific/runtime/scientific-js/events/62ea8f6d-fcf6-4670-aa32-006f9329cda5.jsonl",
+          "suites/runner/scientific/runtime/scientific-js/events/6400552c-862e-4141-a531-622ea9709ebb.jsonl",
+          "suites/runner/scientific/runtime/scientific-js/events/81309946-253d-42e1-99d6-bd97dc0d2712.jsonl",
+          "suites/runner/scientific/runtime/scientific-js/events/8525cd38-9fc0-4cf5-ba55-b7c0c541ba48.jsonl",
+          "suites/runner/scientific/runtime/scientific-js/events/876da8ec-760e-4e17-940b-6dd902f2b4c7.jsonl",
+          "suites/runner/scientific/runtime/scientific-js/events/8ab01ec9-f076-481c-84d1-db192f5201d0.jsonl",
+          "suites/runner/scientific/runtime/scientific-js/events/9296625a-c5ab-4b67-9f33-d21640009489.jsonl",
+          "suites/runner/scientific/runtime/scientific-js/events/975cbb8a-a4c2-4ce0-9f87-cc220b64a423.jsonl",
+          "suites/runner/scientific/runtime/scientific-js/events/9f2163e7-4723-43f8-91bc-66b7ef56d4d4.jsonl",
+          "suites/runner/scientific/runtime/scientific-js/events/a4bb957e-dfed-41b6-b95f-434afcc2e535.jsonl",
+          "suites/runner/scientific/runtime/scientific-js/events/b1996a34-1957-4afb-9b70-cd948e7ba0bb.jsonl",
+          "suites/runner/scientific/runtime/scientific-js/events/b26905cf-f982-420b-a817-27e76af858c1.jsonl",
+          "suites/runner/scientific/runtime/scientific-js/events/c2b78481-7214-4272-af04-47e69534190e.jsonl",
+          "suites/runner/scientific/runtime/scientific-js/events/c5ba04d8-d2d3-4f37-9263-21863429bc0b.jsonl",
+          "suites/runner/scientific/runtime/scientific-js/events/c6b654ba-2c44-4c70-9a0d-c5b20e87568d.jsonl",
+          "suites/runner/scientific/runtime/scientific-js/events/cac32731-fc63-4d42-8a95-721d6787027a.jsonl",
+          "suites/runner/scientific/runtime/scientific-js/events/dfd4a404-ba0b-4a9c-90eb-eda0b7051120.jsonl",
+          "suites/runner/scientific/runtime/scientific-js/events/e4d7520d-e546-4d2d-ac20-7e65c3b47073.jsonl",
+          "suites/runner/scientific/runtime/scientific-js/events/e65bc6e0-4a89-4a4a-b799-9e24e3bafb7d.jsonl",
+          "suites/runner/scientific/runtime/scientific-js/events/f4395f88-5879-44e7-8085-91d1c03103f1.jsonl",
+          "suites/runner/scientific/runtime/scientific-js/events/fbb64377-6870-43f8-bfc0-647eace30694.jsonl"
+        ],
+        "runtimeRecordCount": 761,
+        "runtimeComplete": true,
+        "runtimeRootExit": 1
+      },
+      {
+        "name": "scientific-python",
+        "exitCode": 0,
+        "executionState": "exited",
+        "launchPreparationVerified": true,
+        "requiredLaunchRolesPresent": true,
+        "recordedPathCount": 11,
+        "logSha256": "8477c655c8bb3757ccbd7b739a245fae20181af3ed0ae3f328b88012d40384da",
+        "runtimeSources": [
+          "suites/runner/scientific/runtime/scientific-python/events/7170e1e4-1045-410d-9329-f801d8fd3cdc.jsonl"
+        ],
+        "runtimeRecordCount": 362,
+        "runtimeComplete": true,
+        "runtimeRootExit": 0
+      }
+    ]
+  },
+  "controllers": {
+    "started": 330,
+    "passed": 330,
+    "failed": 0,
+    "notExecuted": 0,
+    "incomplete": 0,
+    "rows": [
+      {
+        "name": "native-runner-contract",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "tests": 61,
+          "startedTests": 61,
+          "passCases": 61,
+          "failCases": 0,
+          "notExecutedCases": 0,
+          "incompleteCases": 0
+        },
+        "typedCaseCount": 61
+      },
+      {
+        "name": "py-test_regression_ledger",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "tests": 52,
+          "startedTests": 52,
+          "passCases": 52,
+          "failCases": 0,
+          "notExecutedCases": 0,
+          "incompleteCases": 0
+        },
+        "typedCaseCount": 52
+      },
+      {
+        "name": "py-test_r0028_outcome_model",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "tests": 128,
+          "startedTests": 128,
+          "passCases": 128,
+          "failCases": 0,
+          "notExecutedCases": 0,
+          "incompleteCases": 0
+        },
+        "typedCaseCount": 128
+      },
+      {
+        "name": "py-test_r0028_unittest_outcomes",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "tests": 42,
+          "startedTests": 42,
+          "passCases": 42,
+          "failCases": 0,
+          "notExecutedCases": 0,
+          "incompleteCases": 0
+        },
+        "typedCaseCount": 42
+      },
+      {
+        "name": "py-test_r0028_scientific_binding",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "tests": 44,
+          "startedTests": 44,
+          "passCases": 44,
+          "failCases": 0,
+          "notExecutedCases": 0,
+          "incompleteCases": 0
+        },
+        "typedCaseCount": 44
+      },
+      {
+        "name": "py-test_r0028_source_binding",
+        "status": "PASS",
+        "exitCode": 0,
+        "counts": {
+          "tests": 3,
+          "startedTests": 3,
+          "passCases": 3,
+          "failCases": 0,
+          "notExecutedCases": 0,
+          "incompleteCases": 0
+        },
+        "typedCaseCount": 3
+      }
+    ]
+  },
+  "relevantControls": [
+    {
+      "report": "original",
+      "command": "py-test_r0028_outcome_model",
+      "testId": "test_r0028_node_runtime.NodeRuntimeMutationTests.test_runtime_authority_mutations_are_killed",
+      "state": "pass",
+      "occurrenceId": "53d58d54-daac-4f7a-bdde-d72abf53c561:observation-59",
+      "eventMember": "suites/runner/runtime/py-test_r0028_outcome_model/events/53d58d54-daac-4f7a-bdde-d72abf53c561.jsonl",
+      "eventSha256": "5a2b28ea09fcff0ff1316ad8480deaaea8bc57f6f3c389c5b2c1fd3eeaec8266",
+      "startSeq": 120,
+      "outcomeSeq": 121,
+      "stopSeq": 122,
+      "successfulSubtests": []
+    },
+    {
+      "report": "original",
+      "command": "py-test_r0028_outcome_model",
+      "testId": "test_r0028_node_runtime.NodeRuntimeProducerTests.test_clean_subprocess_environments_preserve_private_and_user_options",
+      "state": "pass",
+      "occurrenceId": "53d58d54-daac-4f7a-bdde-d72abf53c561:observation-61",
+      "eventMember": "suites/runner/runtime/py-test_r0028_outcome_model/events/53d58d54-daac-4f7a-bdde-d72abf53c561.jsonl",
+      "eventSha256": "5a2b28ea09fcff0ff1316ad8480deaaea8bc57f6f3c389c5b2c1fd3eeaec8266",
+      "startSeq": 126,
+      "outcomeSeq": 127,
+      "stopSeq": 128,
+      "successfulSubtests": []
+    },
+    {
+      "report": "original",
+      "command": "py-test_r0028_outcome_model",
+      "testId": "test_r0028_node_runtime.NodeRuntimeRunnerTests.test_sanitized_shell_environment_keeps_descendant_failure_evidence",
+      "state": "pass",
+      "occurrenceId": "53d58d54-daac-4f7a-bdde-d72abf53c561:observation-128",
+      "eventMember": "suites/runner/runtime/py-test_r0028_outcome_model/events/53d58d54-daac-4f7a-bdde-d72abf53c561.jsonl",
+      "eventSha256": "5a2b28ea09fcff0ff1316ad8480deaaea8bc57f6f3c389c5b2c1fd3eeaec8266",
+      "startSeq": 251,
+      "outcomeSeq": 252,
+      "stopSeq": 253,
+      "successfulSubtests": []
+    },
+    {
+      "report": "original",
+      "command": "py-test_r0028_outcome_model",
+      "testId": "test_r0028_fixture_evaluations.FixtureEvaluationTests.test_consumption_mutation_is_killed_by_the_real_owner_verdict",
+      "state": "pass",
+      "occurrenceId": "53d58d54-daac-4f7a-bdde-d72abf53c561:observation-183",
+      "eventMember": "suites/runner/runtime/py-test_r0028_outcome_model/events/53d58d54-daac-4f7a-bdde-d72abf53c561.jsonl",
+      "eventSha256": "5a2b28ea09fcff0ff1316ad8480deaaea8bc57f6f3c389c5b2c1fd3eeaec8266",
+      "startSeq": 362,
+      "outcomeSeq": 363,
+      "stopSeq": 364,
+      "successfulSubtests": []
+    },
+    {
+      "report": "original",
+      "command": "py-test_r0028_unittest_outcomes",
+      "testId": "r0028_python_runtime_controls.PythonRuntimeTests.test_continuation_mutation_is_detected_by_the_real_parent_count",
+      "state": "pass",
+      "occurrenceId": "4d6d46e6-d9e1-4f04-8d88-74935692585d:observation-17",
+      "eventMember": "suites/runner/runtime/py-test_r0028_unittest_outcomes/events/4d6d46e6-d9e1-4f04-8d88-74935692585d.jsonl",
+      "eventSha256": "11680070d411814f4180cd2000a593dcc15e20fa2ffd963502e67637e9f38a44",
+      "startSeq": 46,
+      "outcomeSeq": 47,
+      "stopSeq": 48,
+      "successfulSubtests": []
+    },
+    {
+      "report": "original",
+      "command": "py-test_r0028_outcome_model",
+      "testId": "test_r0028_interruption_evidence.InterruptionEvidenceTests.test_damaged_scientific_python_log_preserves_its_typed_failure",
+      "state": "pass",
+      "occurrenceId": "53d58d54-daac-4f7a-bdde-d72abf53c561:observation-170",
+      "eventMember": "suites/runner/runtime/py-test_r0028_outcome_model/events/53d58d54-daac-4f7a-bdde-d72abf53c561.jsonl",
+      "eventSha256": "5a2b28ea09fcff0ff1316ad8480deaaea8bc57f6f3c389c5b2c1fd3eeaec8266",
+      "startSeq": 335,
+      "outcomeSeq": 338,
+      "stopSeq": 339,
+      "successfulSubtests": [
+        {
+          "name": "test_damaged_scientific_python_log_preserves_its_typed_failure (test_r0028_interruption_evidence.InterruptionEvidenceTests.test_damaged_scientific_python_log_preserves_its_typed_failure) (damage='missing')",
+          "seq": 336
+        },
+        {
+          "name": "test_damaged_scientific_python_log_preserves_its_typed_failure (test_r0028_interruption_evidence.InterruptionEvidenceTests.test_damaged_scientific_python_log_preserves_its_typed_failure) (damage='nonutf8')",
+          "seq": 337
+        }
+      ]
+    },
+    {
+      "report": "original",
+      "command": "py-test_r0028_outcome_model",
+      "testId": "test_r0028_interruption_evidence.InterruptionEvidenceTests.test_missing_unittest_log_preserves_failure_before_an_unfinished_test",
+      "state": "pass",
+      "occurrenceId": "53d58d54-daac-4f7a-bdde-d72abf53c561:observation-174",
+      "eventMember": "suites/runner/runtime/py-test_r0028_outcome_model/events/53d58d54-daac-4f7a-bdde-d72abf53c561.jsonl",
+      "eventSha256": "5a2b28ea09fcff0ff1316ad8480deaaea8bc57f6f3c389c5b2c1fd3eeaec8266",
+      "startSeq": 343,
+      "outcomeSeq": 346,
+      "stopSeq": 347,
+      "successfulSubtests": [
+        {
+          "name": "test_missing_unittest_log_preserves_failure_before_an_unfinished_test (test_r0028_interruption_evidence.InterruptionEvidenceTests.test_missing_unittest_log_preserves_failure_before_an_unfinished_test) (protocol='unittest')",
+          "seq": 344
+        },
+        {
+          "name": "test_missing_unittest_log_preserves_failure_before_an_unfinished_test (test_r0028_interruption_evidence.InterruptionEvidenceTests.test_missing_unittest_log_preserves_failure_before_an_unfinished_test) (protocol='unittest-cases')",
+          "seq": 345
+        }
+      ]
+    },
+    {
+      "report": "original",
+      "command": "py-test_r0028_outcome_model",
+      "testId": "test_r0028_interruption_evidence.InterruptionEvidenceTests.test_scientific_timeout_retains_a_completed_viewer_failure",
+      "state": "pass",
+      "occurrenceId": "53d58d54-daac-4f7a-bdde-d72abf53c561:observation-178",
+      "eventMember": "suites/runner/runtime/py-test_r0028_outcome_model/events/53d58d54-daac-4f7a-bdde-d72abf53c561.jsonl",
+      "eventSha256": "5a2b28ea09fcff0ff1316ad8480deaaea8bc57f6f3c389c5b2c1fd3eeaec8266",
+      "startSeq": 351,
+      "outcomeSeq": 352,
+      "stopSeq": 353,
+      "successfulSubtests": []
+    },
+    {
+      "report": "original",
+      "command": "py-test_r0028_outcome_model",
+      "testId": "test_r0028_interruption_evidence.InterruptionEvidenceTests.test_scientific_viewer_exit_contradiction_cannot_invent_a_passing_builder",
+      "state": "pass",
+      "occurrenceId": "53d58d54-daac-4f7a-bdde-d72abf53c561:observation-179",
+      "eventMember": "suites/runner/runtime/py-test_r0028_outcome_model/events/53d58d54-daac-4f7a-bdde-d72abf53c561.jsonl",
+      "eventSha256": "5a2b28ea09fcff0ff1316ad8480deaaea8bc57f6f3c389c5b2c1fd3eeaec8266",
+      "startSeq": 354,
+      "outcomeSeq": 355,
+      "stopSeq": 356,
+      "successfulSubtests": []
+    },
+    {
+      "report": "original",
+      "command": "py-test_r0028_scientific_binding",
+      "testId": "test_r0028_scientific_binding.ScientificBindingTests.test_registered_prior_science_cannot_credit_a_new_failure",
+      "state": "pass",
+      "occurrenceId": "6d39a645-fdfd-4cfa-b545-0da694487d22:observation-20",
+      "eventMember": "suites/runner/runtime/py-test_r0028_scientific_binding/events/6d39a645-fdfd-4cfa-b545-0da694487d22.jsonl",
+      "eventSha256": "d461658dd7b55a618bf01bc200ab04d56d66e602cfe76932aea51cd32492dc34",
+      "startSeq": 45,
+      "outcomeSeq": 48,
+      "stopSeq": 49,
+      "successfulSubtests": [
+        {
+          "name": "test_registered_prior_science_cannot_credit_a_new_failure (test_r0028_scientific_binding.ScientificBindingTests.test_registered_prior_science_cannot_credit_a_new_failure) (mode='stale-results-dir')",
+          "seq": 46
+        },
+        {
+          "name": "test_registered_prior_science_cannot_credit_a_new_failure (test_r0028_scientific_binding.ScientificBindingTests.test_registered_prior_science_cannot_credit_a_new_failure) (mode='replaced-child-log')",
+          "seq": 47
+        }
+      ]
+    },
+    {
+      "report": "second-round-shown",
+      "command": "py-test_regression_ledger",
+      "testId": "test_regression_ledger.LedgerMutationTests.test_runner_ledger_mutants_fail_their_named_controls",
+      "state": "pass",
+      "occurrenceId": "70beed1e-bc60-4c3a-9c19-08671b67f94d:observation-1",
+      "eventMember": "suites/runner/runtime/py-test_regression_ledger/events/70beed1e-bc60-4c3a-9c19-08671b67f94d.jsonl",
+      "eventSha256": "5d0720e4a74ada91da417cf388b88ab9b8b71917046c4941fda3ea859ae15197",
+      "startSeq": 2,
+      "outcomeSeq": 22,
+      "stopSeq": 23,
+      "successfulSubtests": [
+        {
+          "name": "test_runner_ledger_mutants_fail_their_named_controls (test_regression_ledger.LedgerMutationTests.test_runner_ledger_mutants_fail_their_named_controls) (mutant='message-prefix-ignored')",
+          "seq": 3
+        },
+        {
+          "name": "test_runner_ledger_mutants_fail_their_named_controls (test_regression_ledger.LedgerMutationTests.test_runner_ledger_mutants_fail_their_named_controls) (mutant='unexpected-pass-ignored')",
+          "seq": 4
+        },
+        {
+          "name": "test_runner_ledger_mutants_fail_their_named_controls (test_regression_ledger.LedgerMutationTests.test_runner_ledger_mutants_fail_their_named_controls) (mutant='ledger-errors-ignored')",
+          "seq": 5
+        },
+        {
+          "name": "test_runner_ledger_mutants_fail_their_named_controls (test_regression_ledger.LedgerMutationTests.test_runner_ledger_mutants_fail_their_named_controls) (mutant='incomplete-adjudicated')",
+          "seq": 6
+        },
+        {
+          "name": "test_runner_ledger_mutants_fail_their_named_controls (test_regression_ledger.LedgerMutationTests.test_runner_ledger_mutants_fail_their_named_controls) (mutant='census-blind')",
+          "seq": 7
+        },
+        {
+          "name": "test_runner_ledger_mutants_fail_their_named_controls (test_regression_ledger.LedgerMutationTests.test_runner_ledger_mutants_fail_their_named_controls) (mutant='glob-pin-ignored')",
+          "seq": 8
+        },
+        {
+          "name": "test_runner_ledger_mutants_fail_their_named_controls (test_regression_ledger.LedgerMutationTests.test_runner_ledger_mutants_fail_their_named_controls) (mutant='undeclared-row-ignored')",
+          "seq": 9
+        },
+        {
+          "name": "test_runner_ledger_mutants_fail_their_named_controls (test_regression_ledger.LedgerMutationTests.test_runner_ledger_mutants_fail_their_named_controls) (mutant='retained-log-binding-ignored')",
+          "seq": 10
+        },
+        {
+          "name": "test_runner_ledger_mutants_fail_their_named_controls (test_regression_ledger.LedgerMutationTests.test_runner_ledger_mutants_fail_their_named_controls) (mutant='tap-and-json-populations-not-compared')",
+          "seq": 11
+        },
+        {
+          "name": "test_runner_ledger_mutants_fail_their_named_controls (test_regression_ledger.LedgerMutationTests.test_runner_ledger_mutants_fail_their_named_controls) (mutant='scoped-source-binding-ignored')",
+          "seq": 12
+        },
+        {
+          "name": "test_runner_ledger_mutants_fail_their_named_controls (test_regression_ledger.LedgerMutationTests.test_runner_ledger_mutants_fail_their_named_controls) (mutant='scientific-python-exit-ignored')",
+          "seq": 13
+        },
+        {
+          "name": "test_runner_ledger_mutants_fail_their_named_controls (test_regression_ledger.LedgerMutationTests.test_runner_ledger_mutants_fail_their_named_controls) (mutant='scoped-helper-binding-ignored')",
+          "seq": 14
+        },
+        {
+          "name": "test_runner_ledger_mutants_fail_their_named_controls (test_regression_ledger.LedgerMutationTests.test_runner_ledger_mutants_fail_their_named_controls) (mutant='scoped-helper-reopened')",
+          "seq": 15
+        },
+        {
+          "name": "test_runner_ledger_mutants_fail_their_named_controls (test_regression_ledger.LedgerMutationTests.test_runner_ledger_mutants_fail_their_named_controls) (mutant='unknown-wrapper-ignored')",
+          "seq": 16
+        },
+        {
+          "name": "test_runner_ledger_mutants_fail_their_named_controls (test_regression_ledger.LedgerMutationTests.test_runner_ledger_mutants_fail_their_named_controls) (mutant='raw-line-inventory')",
+          "seq": 17
+        },
+        {
+          "name": "test_runner_ledger_mutants_fail_their_named_controls (test_regression_ledger.LedgerMutationTests.test_runner_ledger_mutants_fail_their_named_controls) (mutant='tap-title-surrogate-retained')",
+          "seq": 18
+        },
+        {
+          "name": "test_runner_ledger_mutants_fail_their_named_controls (test_regression_ledger.LedgerMutationTests.test_runner_ledger_mutants_fail_their_named_controls) (mutant='python-typed-denominator-ignored')",
+          "seq": 19
+        },
+        {
+          "name": "test_runner_ledger_mutants_fail_their_named_controls (test_regression_ledger.LedgerMutationTests.test_runner_ledger_mutants_fail_their_named_controls) (mutant='python-typed-outcome-omission-ignored')",
+          "seq": 20
+        },
+        {
+          "name": "test_runner_ledger_mutants_fail_their_named_controls (test_regression_ledger.LedgerMutationTests.test_runner_ledger_mutants_fail_their_named_controls) (mutant='python-typed-run-boundary-ignored')",
+          "seq": 21
+        }
+      ]
+    },
+    {
+      "report": "second-round-shown",
+      "command": "py-test_regression_ledger",
+      "testId": "test_regression_ledger.PopulationTests.test_scientific_process_reports_must_agree_before_ledger_matching",
+      "state": "pass",
+      "occurrenceId": "70beed1e-bc60-4c3a-9c19-08671b67f94d:observation-172",
+      "eventMember": "suites/runner/runtime/py-test_regression_ledger/events/70beed1e-bc60-4c3a-9c19-08671b67f94d.jsonl",
+      "eventSha256": "5d0720e4a74ada91da417cf388b88ab9b8b71917046c4941fda3ea859ae15197",
+      "startSeq": 239,
+      "outcomeSeq": 245,
+      "stopSeq": 246,
+      "successfulSubtests": [
+        {
+          "name": "test_scientific_process_reports_must_agree_before_ledger_matching (test_regression_ledger.PopulationTests.test_scientific_process_reports_must_agree_before_ledger_matching) (mode='matching')",
+          "seq": 240
+        },
+        {
+          "name": "test_scientific_process_reports_must_agree_before_ledger_matching (test_regression_ledger.PopulationTests.test_scientific_process_reports_must_agree_before_ledger_matching) (mode='status conflict')",
+          "seq": 241
+        },
+        {
+          "name": "test_scientific_process_reports_must_agree_before_ledger_matching (test_regression_ledger.PopulationTests.test_scientific_process_reports_must_agree_before_ledger_matching) (mode='stdout conflict')",
+          "seq": 242
+        },
+        {
+          "name": "test_scientific_process_reports_must_agree_before_ledger_matching (test_regression_ledger.PopulationTests.test_scientific_process_reports_must_agree_before_ledger_matching) (mode='abnormal Python exit')",
+          "seq": 243
+        },
+        {
+          "name": "test_scientific_process_reports_must_agree_before_ledger_matching (test_regression_ledger.PopulationTests.test_scientific_process_reports_must_agree_before_ledger_matching) (mode='false Python success')",
+          "seq": 244
+        }
+      ]
+    },
+    {
+      "report": "second-round-shown",
+      "command": "py-test_regression_ledger",
+      "testId": "test_regression_ledger.PopulationTests.test_malformed_scientific_process_facts_preserve_terminal_receipt_without_credit",
+      "state": "pass",
+      "occurrenceId": "70beed1e-bc60-4c3a-9c19-08671b67f94d:observation-157",
+      "eventMember": "suites/runner/runtime/py-test_regression_ledger/events/70beed1e-bc60-4c3a-9c19-08671b67f94d.jsonl",
+      "eventSha256": "5d0720e4a74ada91da417cf388b88ab9b8b71917046c4941fda3ea859ae15197",
+      "startSeq": 214,
+      "outcomeSeq": 222,
+      "stopSeq": 223,
+      "successfulSubtests": [
+        {
+          "name": "test_malformed_scientific_process_facts_preserve_terminal_receipt_without_credit (test_regression_ledger.PopulationTests.test_malformed_scientific_process_facts_preserve_terminal_receipt_without_credit) (mode='integer')",
+          "seq": 215
+        },
+        {
+          "name": "test_malformed_scientific_process_facts_preserve_terminal_receipt_without_credit (test_regression_ledger.PopulationTests.test_malformed_scientific_process_facts_preserve_terminal_receipt_without_credit) (mode='boolean')",
+          "seq": 216
+        },
+        {
+          "name": "test_malformed_scientific_process_facts_preserve_terminal_receipt_without_credit (test_regression_ledger.PopulationTests.test_malformed_scientific_process_facts_preserve_terminal_receipt_without_credit) (mode='float')",
+          "seq": 217
+        },
+        {
+          "name": "test_malformed_scientific_process_facts_preserve_terminal_receipt_without_credit (test_regression_ledger.PopulationTests.test_malformed_scientific_process_facts_preserve_terminal_receipt_without_credit) (mode='missing exit')",
+          "seq": 218
+        },
+        {
+          "name": "test_malformed_scientific_process_facts_preserve_terminal_receipt_without_credit (test_regression_ledger.PopulationTests.test_malformed_scientific_process_facts_preserve_terminal_receipt_without_credit) (mode='receipt')",
+          "seq": 219
+        },
+        {
+          "name": "test_malformed_scientific_process_facts_preserve_terminal_receipt_without_credit (test_regression_ledger.PopulationTests.test_malformed_scientific_process_facts_preserve_terminal_receipt_without_credit) (mode='children')",
+          "seq": 220
+        },
+        {
+          "name": "test_malformed_scientific_process_facts_preserve_terminal_receipt_without_credit (test_regression_ledger.PopulationTests.test_malformed_scientific_process_facts_preserve_terminal_receipt_without_credit) (mode='row')",
+          "seq": 221
+        }
+      ]
+    },
+    {
+      "report": "second-round-shown",
+      "command": "py-test_regression_ledger",
+      "testId": "test_regression_ledger.PopulationTests.test_scientific_cancelled_child_cannot_satisfy_an_exact_failure_declaration",
+      "state": "pass",
+      "occurrenceId": "70beed1e-bc60-4c3a-9c19-08671b67f94d:observation-167",
+      "eventMember": "suites/runner/runtime/py-test_regression_ledger/events/70beed1e-bc60-4c3a-9c19-08671b67f94d.jsonl",
+      "eventSha256": "5d0720e4a74ada91da417cf388b88ab9b8b71917046c4941fda3ea859ae15197",
+      "startSeq": 230,
+      "outcomeSeq": 231,
+      "stopSeq": 232,
+      "successfulSubtests": []
+    },
+    {
+      "report": "second-round-shown",
+      "command": "py-test_regression_ledger",
+      "testId": "test_regression_ledger.PopulationTests.test_scientific_denominator_is_relative_to_the_child_terminal",
+      "state": "pass",
+      "occurrenceId": "70beed1e-bc60-4c3a-9c19-08671b67f94d:observation-168",
+      "eventMember": "suites/runner/runtime/py-test_regression_ledger/events/70beed1e-bc60-4c3a-9c19-08671b67f94d.jsonl",
+      "eventSha256": "5d0720e4a74ada91da417cf388b88ab9b8b71917046c4941fda3ea859ae15197",
+      "startSeq": 233,
+      "outcomeSeq": 237,
+      "stopSeq": 238,
+      "successfulSubtests": [
+        {
+          "name": "test_scientific_denominator_is_relative_to_the_child_terminal (test_regression_ledger.PopulationTests.test_scientific_denominator_is_relative_to_the_child_terminal) (label='full')",
+          "seq": 234
+        },
+        {
+          "name": "test_scientific_denominator_is_relative_to_the_child_terminal (test_regression_ledger.PopulationTests.test_scientific_denominator_is_relative_to_the_child_terminal) (label='missing')",
+          "seq": 235
+        },
+        {
+          "name": "test_scientific_denominator_is_relative_to_the_child_terminal (test_regression_ledger.PopulationTests.test_scientific_denominator_is_relative_to_the_child_terminal) (label='shrunk')",
+          "seq": 236
+        }
+      ]
+    },
+    {
+      "report": "second-round-shown",
+      "command": "py-test_regression_ledger",
+      "testId": "test_regression_ledger.PopulationTests.test_scientific_setup_and_abnormal_exit_cannot_earn_case_credit",
+      "state": "pass",
+      "occurrenceId": "70beed1e-bc60-4c3a-9c19-08671b67f94d:observation-178",
+      "eventMember": "suites/runner/runtime/py-test_regression_ledger/events/70beed1e-bc60-4c3a-9c19-08671b67f94d.jsonl",
+      "eventSha256": "5d0720e4a74ada91da417cf388b88ab9b8b71917046c4941fda3ea859ae15197",
+      "startSeq": 247,
+      "outcomeSeq": 251,
+      "stopSeq": 252,
+      "successfulSubtests": [
+        {
+          "name": "test_scientific_setup_and_abnormal_exit_cannot_earn_case_credit (test_regression_ledger.PopulationTests.test_scientific_setup_and_abnormal_exit_cannot_earn_case_credit) (child='ordinary')",
+          "seq": 248
+        },
+        {
+          "name": "test_scientific_setup_and_abnormal_exit_cannot_earn_case_credit (test_regression_ledger.PopulationTests.test_scientific_setup_and_abnormal_exit_cannot_earn_case_credit) (child='setup')",
+          "seq": 249
+        },
+        {
+          "name": "test_scientific_setup_and_abnormal_exit_cannot_earn_case_credit (test_regression_ledger.PopulationTests.test_scientific_setup_and_abnormal_exit_cannot_earn_case_credit) (child='abnormal')",
+          "seq": 250
+        }
+      ]
+    },
+    {
+      "report": "second-round-shown",
+      "command": "py-test_regression_ledger",
+      "testId": "test_regression_ledger.PopulationTests.test_unreadable_logs_keep_exited_rows_in_the_persisted_receipt",
+      "state": "pass",
+      "occurrenceId": "70beed1e-bc60-4c3a-9c19-08671b67f94d:observation-233",
+      "eventMember": "suites/runner/runtime/py-test_regression_ledger/events/70beed1e-bc60-4c3a-9c19-08671b67f94d.jsonl",
+      "eventSha256": "5d0720e4a74ada91da417cf388b88ab9b8b71917046c4941fda3ea859ae15197",
+      "startSeq": 336,
+      "outcomeSeq": 340,
+      "stopSeq": 341,
+      "successfulSubtests": [
+        {
+          "name": "test_unreadable_logs_keep_exited_rows_in_the_persisted_receipt (test_regression_ledger.PopulationTests.test_unreadable_logs_keep_exited_rows_in_the_persisted_receipt) (index=0)",
+          "seq": 337
+        },
+        {
+          "name": "test_unreadable_logs_keep_exited_rows_in_the_persisted_receipt (test_regression_ledger.PopulationTests.test_unreadable_logs_keep_exited_rows_in_the_persisted_receipt) (index=1)",
+          "seq": 338
+        },
+        {
+          "name": "test_unreadable_logs_keep_exited_rows_in_the_persisted_receipt (test_regression_ledger.PopulationTests.test_unreadable_logs_keep_exited_rows_in_the_persisted_receipt) (index=2)",
+          "seq": 339
+        }
+      ]
+    },
+    {
+      "report": "second-round-shown",
+      "command": "py-test_r0028_outcome_model",
+      "testId": "test_r0028_mutation_sites.MutationAssertionSiteTests.test_extra_runtime_event_does_not_pass_a_negative_harness_control",
+      "state": "pass",
+      "occurrenceId": "53d58d54-daac-4f7a-bdde-d72abf53c561:observation-214",
+      "eventMember": "suites/runner/runtime/py-test_r0028_outcome_model/events/53d58d54-daac-4f7a-bdde-d72abf53c561.jsonl",
+      "eventSha256": "5a2b28ea09fcff0ff1316ad8480deaaea8bc57f6f3c389c5b2c1fd3eeaec8266",
+      "startSeq": 419,
+      "outcomeSeq": 420,
+      "stopSeq": 421,
+      "successfulSubtests": []
+    },
+    {
+      "report": "second-round-shown",
+      "command": "py-test_r0028_outcome_model",
+      "testId": "test_r0028_mutation_sites.MutationAssertionSiteTests.test_real_mask_fault_cannot_credit_the_moon_ready_comparison",
+      "state": "pass",
+      "occurrenceId": "53d58d54-daac-4f7a-bdde-d72abf53c561:observation-218",
+      "eventMember": "suites/runner/runtime/py-test_r0028_outcome_model/events/53d58d54-daac-4f7a-bdde-d72abf53c561.jsonl",
+      "eventSha256": "5a2b28ea09fcff0ff1316ad8480deaaea8bc57f6f3c389c5b2c1fd3eeaec8266",
+      "startSeq": 427,
+      "outcomeSeq": 428,
+      "stopSeq": 429,
+      "successfulSubtests": []
+    },
+    {
+      "report": "second-round-shown",
+      "command": "py-test_r0028_outcome_model",
+      "testId": "test_r0028_mutation_sites.MutationAssertionSiteTests.test_real_projection_failure_retains_a_later_uncaught_exception",
+      "state": "pass",
+      "occurrenceId": "53d58d54-daac-4f7a-bdde-d72abf53c561:observation-219",
+      "eventMember": "suites/runner/runtime/py-test_r0028_outcome_model/events/53d58d54-daac-4f7a-bdde-d72abf53c561.jsonl",
+      "eventSha256": "5a2b28ea09fcff0ff1316ad8480deaaea8bc57f6f3c389c5b2c1fd3eeaec8266",
+      "startSeq": 430,
+      "outcomeSeq": 431,
+      "stopSeq": 432,
+      "successfulSubtests": []
+    },
+    {
+      "report": "second-round-shown",
+      "command": "py-test_r0028_outcome_model",
+      "testId": "test_r0028_mutation_sites.MutationAssertionSiteTests.test_real_stale_pending_fault_cannot_credit_the_commit_comparison",
+      "state": "pass",
+      "occurrenceId": "53d58d54-daac-4f7a-bdde-d72abf53c561:observation-220",
+      "eventMember": "suites/runner/runtime/py-test_r0028_outcome_model/events/53d58d54-daac-4f7a-bdde-d72abf53c561.jsonl",
+      "eventSha256": "5a2b28ea09fcff0ff1316ad8480deaaea8bc57f6f3c389c5b2c1fd3eeaec8266",
+      "startSeq": 433,
+      "outcomeSeq": 434,
+      "stopSeq": 435,
+      "successfulSubtests": []
+    },
+    {
+      "report": "second-round-shown",
+      "command": "py-test_r0028_outcome_model",
+      "testId": "test_r0028_channel_scopes.ChannelScopeTests.test_node_reporter_typed_events_complete_with_tap_diagnostics",
+      "state": "pass",
+      "occurrenceId": "53d58d54-daac-4f7a-bdde-d72abf53c561:observation-265",
+      "eventMember": "suites/runner/runtime/py-test_r0028_outcome_model/events/53d58d54-daac-4f7a-bdde-d72abf53c561.jsonl",
+      "eventSha256": "5a2b28ea09fcff0ff1316ad8480deaaea8bc57f6f3c389c5b2c1fd3eeaec8266",
+      "startSeq": 510,
+      "outcomeSeq": 511,
+      "stopSeq": 512,
+      "successfulSubtests": []
+    },
+    {
+      "report": "second-round-shown",
+      "command": "py-test_r0028_scientific_binding",
+      "testId": "test_r0028_scientific_binding.ScientificBindingTests.test_nested_scientific_receipt_uses_the_original_temporary_root",
+      "state": "pass",
+      "occurrenceId": "6d39a645-fdfd-4cfa-b545-0da694487d22:observation-10",
+      "eventMember": "suites/runner/runtime/py-test_r0028_scientific_binding/events/6d39a645-fdfd-4cfa-b545-0da694487d22.jsonl",
+      "eventSha256": "d461658dd7b55a618bf01bc200ab04d56d66e602cfe76932aea51cd32492dc34",
+      "startSeq": 21,
+      "outcomeSeq": 22,
+      "stopSeq": 23,
+      "successfulSubtests": []
+    },
+    {
+      "report": "second-round-shown",
+      "command": "py-test_r0028_scientific_binding",
+      "testId": "test_r0028_scientific_binding.ScientificBindingTests.test_receipt_binds_invocation_and_canonical_output_directory",
+      "state": "pass",
+      "occurrenceId": "6d39a645-fdfd-4cfa-b545-0da694487d22:observation-14",
+      "eventMember": "suites/runner/runtime/py-test_r0028_scientific_binding/events/6d39a645-fdfd-4cfa-b545-0da694487d22.jsonl",
+      "eventSha256": "d461658dd7b55a618bf01bc200ab04d56d66e602cfe76932aea51cd32492dc34",
+      "startSeq": 33,
+      "outcomeSeq": 34,
+      "stopSeq": 35,
+      "successfulSubtests": []
+    },
+    {
+      "report": "second-round-shown",
+      "command": "py-test_r0028_scientific_binding",
+      "testId": "test_r0028_scientific_binding.ScientificBindingTests.test_receipt_hashes_every_closed_child_log",
+      "state": "pass",
+      "occurrenceId": "6d39a645-fdfd-4cfa-b545-0da694487d22:observation-15",
+      "eventMember": "suites/runner/runtime/py-test_r0028_scientific_binding/events/6d39a645-fdfd-4cfa-b545-0da694487d22.jsonl",
+      "eventSha256": "d461658dd7b55a618bf01bc200ab04d56d66e602cfe76932aea51cd32492dc34",
+      "startSeq": 36,
+      "outcomeSeq": 40,
+      "stopSeq": 41,
+      "successfulSubtests": [
+        {
+          "name": "test_receipt_hashes_every_closed_child_log (test_r0028_scientific_binding.ScientificBindingTests.test_receipt_hashes_every_closed_child_log) (child='viewer-build')",
+          "seq": 37
+        },
+        {
+          "name": "test_receipt_hashes_every_closed_child_log (test_r0028_scientific_binding.ScientificBindingTests.test_receipt_hashes_every_closed_child_log) (child='scientific-js')",
+          "seq": 38
+        },
+        {
+          "name": "test_receipt_hashes_every_closed_child_log (test_r0028_scientific_binding.ScientificBindingTests.test_receipt_hashes_every_closed_child_log) (child='scientific-python')",
+          "seq": 39
+        }
+      ]
+    },
+    {
+      "report": "second-round-shown",
+      "command": "py-test_r0028_scientific_binding",
+      "testId": "test_r0028_scientific_binding.ScientificBindingTests.test_registered_fresh_science_earns_only_its_exact_declaration",
+      "state": "pass",
+      "occurrenceId": "6d39a645-fdfd-4cfa-b545-0da694487d22:observation-19",
+      "eventMember": "suites/runner/runtime/py-test_r0028_scientific_binding/events/6d39a645-fdfd-4cfa-b545-0da694487d22.jsonl",
+      "eventSha256": "d461658dd7b55a618bf01bc200ab04d56d66e602cfe76932aea51cd32492dc34",
+      "startSeq": 42,
+      "outcomeSeq": 43,
+      "stopSeq": 44,
+      "successfulSubtests": []
+    },
+    {
+      "report": "second-round-shown",
+      "command": "py-test_r0028_scientific_binding",
+      "testId": "test_r0028_scientific_binding.ScientificBindingTests.test_standalone_run_api_does_not_invent_parent_provenance",
+      "state": "pass",
+      "occurrenceId": "6d39a645-fdfd-4cfa-b545-0da694487d22:observation-34",
+      "eventMember": "suites/runner/runtime/py-test_r0028_scientific_binding/events/6d39a645-fdfd-4cfa-b545-0da694487d22.jsonl",
+      "eventSha256": "d461658dd7b55a618bf01bc200ab04d56d66e602cfe76932aea51cd32492dc34",
+      "startSeq": 71,
+      "outcomeSeq": 72,
+      "stopSeq": 73,
+      "successfulSubtests": []
+    },
+    {
+      "report": "second-round-shown",
+      "command": "py-test_r0028_scientific_binding",
+      "testId": "r0028_scientific_inventory_controls.RegisteredScientificInventoryControls.test_changed_failed_identity_conserves_an_unbound_non_dischargeable_failure",
+      "state": "pass",
+      "occurrenceId": "6d39a645-fdfd-4cfa-b545-0da694487d22:observation-36",
+      "eventMember": "suites/runner/runtime/py-test_r0028_scientific_binding/events/6d39a645-fdfd-4cfa-b545-0da694487d22.jsonl",
+      "eventSha256": "d461658dd7b55a618bf01bc200ab04d56d66e602cfe76932aea51cd32492dc34",
+      "startSeq": 77,
+      "outcomeSeq": 78,
+      "stopSeq": 79,
+      "successfulSubtests": []
+    },
+    {
+      "report": "second-round-shown",
+      "command": "py-test_r0028_scientific_binding",
+      "testId": "r0028_scientific_inventory_controls.RegisteredScientificInventoryControls.test_changed_inventory_bytes_withhold_credit_and_conserve_beta",
+      "state": "pass",
+      "occurrenceId": "6d39a645-fdfd-4cfa-b545-0da694487d22:observation-37",
+      "eventMember": "suites/runner/runtime/py-test_r0028_scientific_binding/events/6d39a645-fdfd-4cfa-b545-0da694487d22.jsonl",
+      "eventSha256": "d461658dd7b55a618bf01bc200ab04d56d66e602cfe76932aea51cd32492dc34",
+      "startSeq": 80,
+      "outcomeSeq": 81,
+      "stopSeq": 82,
+      "successfulSubtests": []
+    },
+    {
+      "report": "second-round-shown",
+      "command": "py-test_r0028_scientific_binding",
+      "testId": "r0028_scientific_inventory_controls.RegisteredScientificInventoryControls.test_current_complete_inventory_keeps_the_exact_declared_failure_name",
+      "state": "pass",
+      "occurrenceId": "6d39a645-fdfd-4cfa-b545-0da694487d22:observation-38",
+      "eventMember": "suites/runner/runtime/py-test_r0028_scientific_binding/events/6d39a645-fdfd-4cfa-b545-0da694487d22.jsonl",
+      "eventSha256": "d461658dd7b55a618bf01bc200ab04d56d66e602cfe76932aea51cd32492dc34",
+      "startSeq": 83,
+      "outcomeSeq": 84,
+      "stopSeq": 85,
+      "successfulSubtests": []
+    },
+    {
+      "report": "second-round-shown",
+      "command": "py-test_r0028_scientific_binding",
+      "testId": "r0028_scientific_inventory_controls.RegisteredScientificInventoryControls.test_displaced_failed_outcome_conserves_an_unbound_non_dischargeable_failure",
+      "state": "pass",
+      "occurrenceId": "6d39a645-fdfd-4cfa-b545-0da694487d22:observation-39",
+      "eventMember": "suites/runner/runtime/py-test_r0028_scientific_binding/events/6d39a645-fdfd-4cfa-b545-0da694487d22.jsonl",
+      "eventSha256": "d461658dd7b55a618bf01bc200ab04d56d66e602cfe76932aea51cd32492dc34",
+      "startSeq": 86,
+      "outcomeSeq": 87,
+      "stopSeq": 88,
+      "successfulSubtests": []
+    },
+    {
+      "report": "second-round-shown",
+      "command": "py-test_r0028_scientific_binding",
+      "testId": "r0028_scientific_inventory_controls.RegisteredScientificInventoryControls.test_malformed_required_channel_withholds_credit_and_conserves_beta",
+      "state": "pass",
+      "occurrenceId": "6d39a645-fdfd-4cfa-b545-0da694487d22:observation-40",
+      "eventMember": "suites/runner/runtime/py-test_r0028_scientific_binding/events/6d39a645-fdfd-4cfa-b545-0da694487d22.jsonl",
+      "eventSha256": "d461658dd7b55a618bf01bc200ab04d56d66e602cfe76932aea51cd32492dc34",
+      "startSeq": 89,
+      "outcomeSeq": 90,
+      "stopSeq": 91,
+      "successfulSubtests": []
+    },
+    {
+      "report": "second-round-shown",
+      "command": "py-test_r0028_scientific_binding",
+      "testId": "r0028_scientific_inventory_controls.RegisteredScientificInventoryControls.test_missing_failed_start_conserves_an_unbound_non_dischargeable_failure",
+      "state": "pass",
+      "occurrenceId": "6d39a645-fdfd-4cfa-b545-0da694487d22:observation-41",
+      "eventMember": "suites/runner/runtime/py-test_r0028_scientific_binding/events/6d39a645-fdfd-4cfa-b545-0da694487d22.jsonl",
+      "eventSha256": "d461658dd7b55a618bf01bc200ab04d56d66e602cfe76932aea51cd32492dc34",
+      "startSeq": 92,
+      "outcomeSeq": 93,
+      "stopSeq": 94,
+      "successfulSubtests": []
+    },
+    {
+      "report": "second-round-shown",
+      "command": "py-test_r0028_scientific_binding",
+      "testId": "r0028_scientific_inventory_controls.RegisteredScientificInventoryControls.test_removed_method_with_current_tree_pin_withholds_all_case_credit",
+      "state": "pass",
+      "occurrenceId": "6d39a645-fdfd-4cfa-b545-0da694487d22:observation-43",
+      "eventMember": "suites/runner/runtime/py-test_r0028_scientific_binding/events/6d39a645-fdfd-4cfa-b545-0da694487d22.jsonl",
+      "eventSha256": "d461658dd7b55a618bf01bc200ab04d56d66e602cfe76932aea51cd32492dc34",
+      "startSeq": 98,
+      "outcomeSeq": 99,
+      "stopSeq": 100,
+      "successfulSubtests": []
+    },
+    {
+      "report": "second-round-shown",
+      "command": "py-test_r0028_scientific_binding",
+      "testId": "r0028_scientific_inventory_controls.ScientificInventoryMutationControls.test_typed_identity_and_membership_mutations_are_behaviorally_killed",
+      "state": "pass",
+      "occurrenceId": "6d39a645-fdfd-4cfa-b545-0da694487d22:observation-44",
+      "eventMember": "suites/runner/runtime/py-test_r0028_scientific_binding/events/6d39a645-fdfd-4cfa-b545-0da694487d22.jsonl",
+      "eventSha256": "d461658dd7b55a618bf01bc200ab04d56d66e602cfe76932aea51cd32492dc34",
+      "startSeq": 101,
+      "outcomeSeq": 113,
+      "stopSeq": 114,
+      "successfulSubtests": [
+        {
+          "name": "test_typed_identity_and_membership_mutations_are_behaviorally_killed (r0028_scientific_inventory_controls.ScientificInventoryMutationControls.test_typed_identity_and_membership_mutations_are_behaviorally_killed) (seed='title-wellformed')",
+          "seq": 102
+        },
+        {
+          "name": "test_typed_identity_and_membership_mutations_are_behaviorally_killed (r0028_scientific_inventory_controls.ScientificInventoryMutationControls.test_typed_identity_and_membership_mutations_are_behaviorally_killed) (seed='defining-file-path')",
+          "seq": 103
+        },
+        {
+          "name": "test_typed_identity_and_membership_mutations_are_behaviorally_killed (r0028_scientific_inventory_controls.ScientificInventoryMutationControls.test_typed_identity_and_membership_mutations_are_behaviorally_killed) (seed='subtest-folded-into-parent')",
+          "seq": 104
+        },
+        {
+          "name": "test_typed_identity_and_membership_mutations_are_behaviorally_killed (r0028_scientific_inventory_controls.ScientificInventoryMutationControls.test_typed_identity_and_membership_mutations_are_behaviorally_killed) (seed='repeated-python-id-merged')",
+          "seq": 105
+        },
+        {
+          "name": "test_typed_identity_and_membership_mutations_are_behaviorally_killed (r0028_scientific_inventory_controls.ScientificInventoryMutationControls.test_typed_identity_and_membership_mutations_are_behaviorally_killed) (seed='successful-subtest-omitted')",
+          "seq": 106
+        },
+        {
+          "name": "test_typed_identity_and_membership_mutations_are_behaviorally_killed (r0028_scientific_inventory_controls.ScientificInventoryMutationControls.test_typed_identity_and_membership_mutations_are_behaviorally_killed) (seed='missing-member-ignored')",
+          "seq": 107
+        },
+        {
+          "name": "test_typed_identity_and_membership_mutations_are_behaviorally_killed (r0028_scientific_inventory_controls.ScientificInventoryMutationControls.test_typed_identity_and_membership_mutations_are_behaviorally_killed) (seed='skip-disposition-ignored')",
+          "seq": 108
+        },
+        {
+          "name": "test_typed_identity_and_membership_mutations_are_behaviorally_killed (r0028_scientific_inventory_controls.ScientificInventoryMutationControls.test_typed_identity_and_membership_mutations_are_behaviorally_killed) (seed='reporter-stop-ignored')",
+          "seq": 109
+        },
+        {
+          "name": "test_typed_identity_and_membership_mutations_are_behaviorally_killed (r0028_scientific_inventory_controls.ScientificInventoryMutationControls.test_typed_identity_and_membership_mutations_are_behaviorally_killed) (seed='root-plan-ignored')",
+          "seq": 110
+        },
+        {
+          "name": "test_typed_identity_and_membership_mutations_are_behaviorally_killed (r0028_scientific_inventory_controls.ScientificInventoryMutationControls.test_typed_identity_and_membership_mutations_are_behaviorally_killed) (seed='copied-source-binding-ignored')",
+          "seq": 111
+        },
+        {
+          "name": "test_typed_identity_and_membership_mutations_are_behaviorally_killed (r0028_scientific_inventory_controls.ScientificInventoryMutationControls.test_typed_identity_and_membership_mutations_are_behaviorally_killed) (seed='unbound-failure-discarded')",
+          "seq": 112
+        }
+      ]
+    }
+  ],
+  "byteReadback": {
+    "archiveAndExtractionVerified": true,
+    "extractedArchiveMembers": 719,
+    "runtimeSourceFilesVerified": 620,
+    "runtimeEventStreamsVerified": 525,
+    "retainedRuntimeRecordsEqualCapturedRecords": true,
+    "all91OuterHumanLogDigestsVerified": true,
+    "all3ScientificHumanLogDigestsVerified": true
+  },
+  "archives": [
+    {
+      "name": "gate-suites-a329.zip",
+      "id": 15521952479,
+      "bytes": 3271665,
+      "sha256": "7eb14caaf554a41252a69d93c5e1a44df87b1d12be87f0247e693e71d774c3aa",
+      "role": "suites",
+      "member": "suites/suites.json",
+      "status": "DECLARED",
+      "verdict": "PASS_WITH_DECLARED_FAILURES (10)",
+      "verifiedSha256": "7eb14caaf554a41252a69d93c5e1a44df87b1d12be87f0247e693e71d774c3aa"
+    },
+    {
+      "name": "gate-parity-a329.zip",
+      "id": 15520457994,
+      "bytes": 1782,
+      "sha256": "e6611fb317c5347cfb767648bbe4dd650b60e80b75be794531ca685e25ad7805",
+      "role": "parity",
+      "member": "parity/parity.json",
+      "status": "PASS",
+      "verdict": "PASS",
+      "verifiedSha256": "e6611fb317c5347cfb767648bbe4dd650b60e80b75be794531ca685e25ad7805"
+    },
+    {
+      "name": "gate-v1-a329.zip",
+      "id": 15518458191,
+      "bytes": 1114,
+      "sha256": "16e8f6669ebbe5b2f08d87724d58e603d4a6acce43adfdcaa2674b6301b6632a",
+      "role": "v1",
+      "member": "v1/v1.json",
+      "status": "PASS",
+      "verdict": "PASS",
+      "verifiedSha256": "16e8f6669ebbe5b2f08d87724d58e603d4a6acce43adfdcaa2674b6301b6632a"
+    },
+    {
+      "name": "gate-pins-a329.zip",
+      "id": 15520052194,
+      "bytes": 1143,
+      "sha256": "6abaad3946f34aa588c9bf55a8add6e5d8ff032c82d08344c9f4352c25085bba",
+      "role": "pins",
+      "member": "pins/pins.json",
+      "status": "PASS",
+      "verdict": "PASS",
+      "verifiedSha256": "6abaad3946f34aa588c9bf55a8add6e5d8ff032c82d08344c9f4352c25085bba"
+    }
+  ],
+  "commands": [
+    {
+      "name": "native-runner-contract",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "15506ca2370618f08d56dd576c34adbedfe0a5fe53145bd5a0617cbfed006fdc"
+    },
+    {
+      "name": "native-test-glob",
+      "status": "PASS_WITH_DECLARED_FAILURES",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [
+        "R28-L01",
+        "R28-L02",
+        "R28-L03",
+        "R28-L04"
+      ],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "3299af4ddd3dd4fcaf6862ce1d00c56f1e27abeed8b77c6a4ca1b362d590a605"
+    },
+    {
+      "name": "r0001-date-sinks",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "ba840a605559540b63575dfa2433d93c7e42dbaf140593d96330025be96d26de"
+    },
+    {
+      "name": "r0007-countdown",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "df4b16a2d7b903b5e5af573504a9493eec4ac620d07d94fc1e23905dcfc4a7f4"
+    },
+    {
+      "name": "r0008-timezone",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "8d97f1f958accda9832aa2b1cd394a4619c41fb3a1200c9c30cf4d3ff79ba4e6"
+    },
+    {
+      "name": "r0009-date-selection",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "45ba73db039c40c95da6b20242f754245a5fc2bd95fdf7e367c842e7dde9fb44"
+    },
+    {
+      "name": "r000f-intent",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "232c7be318d2a16bd15af7b7970c8c62db6c1b066b8556f54db3b75f3407a694"
+    },
+    {
+      "name": "r000f-reset",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "50dcc2072016aa0b2956816c94d8a150d0d5f50e7b0ea21408bcba119980782e"
+    },
+    {
+      "name": "r0010-preferences",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "7389692ffe29d5728c210e697d937578b976a2287e6ed89b682f7dd07afe125f"
+    },
+    {
+      "name": "r0011-storage",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "f22524a6607f3f87f0a9946e03f59202ce9981f53521097055eae000aa59850c"
+    },
+    {
+      "name": "r0012-clipboard",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "9227725ae92832e5f69fb516b8bfe228fd7153e05cf0fa2b6e9980fdaeda9499"
+    },
+    {
+      "name": "r0012-effects",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "f9fdcd320d50c216146817ad5a95154cdb3e6c774ff8ecb1fb1684772a1e7e40"
+    },
+    {
+      "name": "r0017-cloud-visibility",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "207ffdfe18bc27ba066c0cf5766c8063572f9f7cfa132ad00b9cb9a0366bada6"
+    },
+    {
+      "name": "r0017-contract",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "ef2db49f378c008bebe30b9fec738a27ce4138e51857cfcc47850b0e55855f4e"
+    },
+    {
+      "name": "r0017-transport",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "b2122e8b7abd2420e442c30f189ee1f51450dd55b8c46ecfac06e6cf4f5c3a33"
+    },
+    {
+      "name": "r0017-weather",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "c8815a4782af0a1e2ecac02ad4acee6cdff405e0a1f4d29474f7858d8dc9567f"
+    },
+    {
+      "name": "r0018-appearance",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "f43e7ed63513a37b82bf28b66338ad2fae89ed690a08ad120fefcb1cee441372"
+    },
+    {
+      "name": "r0018-timetable-contrast",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "db52a86b263172f3c247591b6be92be3b8d98bd5ab7a3289490ee9ad2162d315"
+    },
+    {
+      "name": "r0019-date-disclosure",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "71963ffdf3df8375b52fe2e8d7545f329f6709e59524fd8b6dca60d22f589b52"
+    },
+    {
+      "name": "r001a-radio",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "62ce2fc8bdd15fb1bb9aba87b6e391b559e99573bb54ea44f77b84563c48cddd"
+    },
+    {
+      "name": "r001d-lifecycle",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "e860d0ad9fe5d97726e465eea76da0db4e49bcb93b5d4c2fdc30c4a69fe6ebed"
+    },
+    {
+      "name": "r001f-deadline",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "16c1d31f1060e0bd429c0b49961026160f503bbb9593eb219efeb9c7e9faf424"
+    },
+    {
+      "name": "r0020-clock",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "224b5767038da5fe60f7de17ea104e4cf843a4878ed8c03d49c3862ce6a720ca"
+    },
+    {
+      "name": "r0021-reveal",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "a342b6128cdeb584bfc3ee3fac3a67f09426c11a5ae749c88cd0e7c3f43395bb"
+    },
+    {
+      "name": "r0022-baseline-balance",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "c6d0578ea226f19c4a8b0130bdf07263d32efbf8372d32205544b1e13de075c5"
+    },
+    {
+      "name": "r0022-lunar-consumers",
+      "status": "PASS_WITH_DECLARED_FAILURES",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [
+        "R28-L08",
+        "R28-L09"
+      ],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "aa78ea168ac97c6e3dfc79fdab20ce5ca9cb9c0e51f0bdad6cc9c9715e2880a8"
+    },
+    {
+      "name": "r0023-metadata",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "51251f5258ba60ffba7f8c6914e9c3741d87ed1649289dcca2c9e41091159c1f"
+    },
+    {
+      "name": "r0025-continuity",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "5148c75603c59fc4a7046b5173881b5d8f9d902722fc3ca177e282800fd96c70"
+    },
+    {
+      "name": "r0025-lifecycle",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "f6abd77a2e37997e36cc5d04288a3755f68eb285503d0bf7a52b0fdf1c88f71b"
+    },
+    {
+      "name": "r0040-phase1-rain",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "f5ad067ee895fd3179a5023db126871979eb1bb995881f96e79c8bae30f7cc40"
+    },
+    {
+      "name": "native-test-glob-mjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "7c4f35a3a832c50253f4daf3e79a6b05f78d5696a1df9f48c862c854032d3516"
+    },
+    {
+      "name": "r0009-date-mutations",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "6f7a3f20c5ca41fadfe2f14289ed9bf2b4eb1d0d837a23e8fd917eacafdbc395"
+    },
+    {
+      "name": "r000f-mutations",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "235fafac6f6d36b919e64fd009eeae57908b94a30e5591dd1c8087aac1b7d167"
+    },
+    {
+      "name": "r000f-reset-mutations",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "11b47031fcc5d71ad9b5e84c7d4d679f8a6a5b43456be699a54b5ac4cd95bdcc"
+    },
+    {
+      "name": "r0010-mutations",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "f83fedb1a0394aa570d5f20bd823c5e46c1eafa3128655146b8b8ebcbb2e9cb1"
+    },
+    {
+      "name": "r0036-mutations",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "a3559d1d0a9942c60eb44af904255f3bff05c533d881c9ad6c636648bae5cc2d"
+    },
+    {
+      "name": "r0011-mutations",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "1f4eaf97799c43738dceeeb28b7d3df09bf87800588beb2a29cc53cec209b79c"
+    },
+    {
+      "name": "r0012-effects-mutations",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "d05dfd9bc77cdd42b02167e82c4fed789ff9ef04481c4cb5e1f352cab29f045e"
+    },
+    {
+      "name": "r0012-mutations",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "f748f04fb750479677e52669486a89cc6a1f0354852924929493b2fa883d7558"
+    },
+    {
+      "name": "r0018-appearance-mutations",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "503ceab9cb62f38e95ee6848ef0b015c8f6e2e2d990cc94d68fa5afe2e236329"
+    },
+    {
+      "name": "r001a-mutations",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "4ca7b47d0406d4efd44a1a1b6d60e7065cc59a3ced1dccc12c224c71ad14d728"
+    },
+    {
+      "name": "r001d-diagnostics",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "8c7f65f73dcc397c78e8bd182335ad4c4b0f2653d1b1b649b8404baf5b61a4ab"
+    },
+    {
+      "name": "r001d-mutations",
+      "status": "PASS_WITH_DECLARED_FAILURES",
+      "exitCode": 1,
+      "executionState": "exited",
+      "declaredIds": [
+        "R28-L10"
+      ],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "d0e07b53bc97d460526dd6478ac7a463d72c203b806c056fc97afcab139446fc"
+    },
+    {
+      "name": "r001f-mutations",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "ee7b48bd86505ef8a44ae3dc7a6c28dcc745744ed91a2bdf1a9a38c5d58e82aa"
+    },
+    {
+      "name": "r0022-native-navigation",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "8ac6627e6193136873359e5a9ae926092e0e3a3a37908cd4d83ab48e1ed3f6c3"
+    },
+    {
+      "name": "r0023-mutations",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "b65a12b57263bb7e4fe8e29d7cb596ea5040d902a6eff286352efc5cd1c88020"
+    },
+    {
+      "name": "r0025-mutations",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "45f6f92e085a2b8a22a4bfc6edc78e35e5e5f0ca748a2e6b3a31157a79210ac3"
+    },
+    {
+      "name": "rlgwo-docs-contract",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "3f7b5e42ab245f848ad3e1cd6beb376d1b745c7fa275928ff5863d3b5627c9f5"
+    },
+    {
+      "name": "v1_storage",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "31b0e3be9a6fdb5c28a57b0d9e987a4ea419f095c3845815928ebfc10f654348"
+    },
+    {
+      "name": "r0022-lunar-consumers-direct",
+      "status": "PASS_WITH_DECLARED_FAILURES",
+      "exitCode": 1,
+      "executionState": "exited",
+      "declaredIds": [
+        "R28-L15",
+        "R28-L16"
+      ],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "3785d7a587f32cc4e4e10e7598c8fdc6518b8006156a33e47109b000cb9bdd3c"
+    },
+    {
+      "name": "tools-qa-r0021-native-sanitize",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "015ee4f62deb88ffb43b6befbe30059c397212374365da7d0624e8923acb6f43"
+    },
+    {
+      "name": "real-sky-moon-projection-cache",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "f3ca75c6e7c479140ef750705231a2310304fab6a7a551d99d60be9ce014b0a4"
+    },
+    {
+      "name": "real-sky-native-lunar-boundaries",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "7c64931ad0403091716e7f3709853a40a998c76666087c1821867bc51b919268"
+    },
+    {
+      "name": "real-sky-mjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "1307bcd6236f6ef23266de7a8cbd299e5407470afc542b167f9a86ea522ffdbc"
+    },
+    {
+      "name": "real-sky-cjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "3ff56aec288e4e49ce61385a6aba0fc0675dbb8e62e455ee81fbada4b18a92e9"
+    },
+    {
+      "name": "real-sky-native-head-handoff",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "131bd5f0d00024e96a4423839f34b24fec41225a34b09bedf94f06a51384afa8"
+    },
+    {
+      "name": "moon-tests-cjs",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "c20c60206db677cc7e7d5aa00cbbfc04f5cb7e48eb72bc2a1ba74e62baf43ecf"
+    },
+    {
+      "name": "py-real-sky-chromium_startup_defaults_test",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "699004f2dc8c66dae18e452ec0e43fcb1dfb1bda299c2a11c7807be8c83f167a"
+    },
+    {
+      "name": "py-real-sky-cp9_browser_runtime_test",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "9773f0625411fa65e4d9483c4b3fba56162c38e2cdfcd447c3cafe16439c2301"
+    },
+    {
+      "name": "py-real-sky-first_complete_scene_test",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "4efe8af7add09dc218747c2a3b53f56e2847eeb79ffd299a688d0509f78058ec"
+    },
+    {
+      "name": "py-real-sky-generator_atomicity_test",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "c361b490d0b77b47a4a3aa1ed00d1413e2309885edc990dfa1aa56716074c74d"
+    },
+    {
+      "name": "py-real-sky-geography_harness_test",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "d730385a9db3fbdb5eb65b7f7acdfc32942eee7a167a2e1f38f77ad338831333"
+    },
+    {
+      "name": "py-real-sky-initial_source_association_test",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "cc2f11d33522ec424693438e990d178e0d921adf6d5d810c061edf4c045699a8"
+    },
+    {
+      "name": "py-real-sky-moon_build_guard_test",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "4f238fbf1196bc4c5e476a997cb75d3b49ee41f08176632bcdfa63d3d19b6770"
+    },
+    {
+      "name": "py-real-sky-moon_runtime_identity_test",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "24530ff1931c765cedb83bad5563ce283e51aec0fdd7dd8b780445d6fd4385c3"
+    },
+    {
+      "name": "py-real-sky-native_entry_order_test",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "cd86d99b33381888a6f03b1528952cb2b58fa9d33be84c89c9a34a666257add8"
+    },
+    {
+      "name": "py-real-sky-native_horizon_build_test",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "e4f27cce59100b7acf7ee5a91a0fcbff099cfb4d57a9f4c2829b14743de22e42"
+    },
+    {
+      "name": "py-real-sky-native_spectral_cache_build_test",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "e61ff95cd96df9edf75671064f40b903da3e71862e77cdf447ef78f719218277"
+    },
+    {
+      "name": "py-real-sky-platform_acceptance_test",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "e55fa4384c3f21c491383856486dc1326aa231e3b52b42b1284b2d086585cfcc"
+    },
+    {
+      "name": "py-moon-build",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "0da7fd2892742d5f33213150c6d004ae90eee8266975c8c566e5fd11be34ca72"
+    },
+    {
+      "name": "py-test_installer_preview_normal_profile",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "b6611ecd30b197a87e8e420fc799e867808cdaa4626df374e58e4e43786c7f70"
+    },
+    {
+      "name": "py-test_install_select_asset",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "dc1d57d2a1fab8d6f1a78c45cd133574cf7db1a14ae5d86f679bf4d8f4d4937e"
+    },
+    {
+      "name": "py-test_r0007_native_qualification",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "5cb4f58596ec4950120399ca6ddd23e2e79cb57743a89c499f8621685a3b5ff7"
+    },
+    {
+      "name": "py-test_r0007_native_request",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "ee1277be496dcd952d93ddd40d5afa6225a5953d310f86a6070a22d05abea1d7"
+    },
+    {
+      "name": "py-test_r0007_operation_timing",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "4d2e5df9f76381461aedda373154a75516fe2b6ed147a2eb34e479622e5b01fb"
+    },
+    {
+      "name": "py-test_r0007_public_delivery",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "2d2d6232ff4c7409b6015a96ed9d694f28f3df321dfb60157208c6222c83cfe9"
+    },
+    {
+      "name": "py-test_r000f_native_helpers",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "21dde886c891282b6de5c0ee420f492a309221ccd5756ed29822eb3abd61aa13"
+    },
+    {
+      "name": "py-test_r002a_qualification",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "3e90892c735493822469590dabf0d81d419684b16573286641e24800e8bc6dda"
+    },
+    {
+      "name": "py-test_regression_ledger",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "24b59d2ff009a5a0b4d1f8d87659fe777255f9ebf052e289c5b1e433d84bd300"
+    },
+    {
+      "name": "py-test_solar_continuity",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "f2edeb040a7613c998d1f5d0dd4ce36acb10f4ba46ce0e7648e8629055916ea8"
+    },
+    {
+      "name": "py-test_verify_v1_pages",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "4a91e88653673e3e0cef0017cead453b34f15ea814e4acbfcfb9c632b7308be3"
+    },
+    {
+      "name": "py-r0022-paint-cost",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "248c3b83edaa6bcac5c3baddaae70ce9c8bbd9ec49d3bf4e2b590b72ae765eab"
+    },
+    {
+      "name": "py-weather-no-timetable-assembly",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "8263b8c0ccb70219ec8dad72307062e990f321f806898f8b818efb6307026db5"
+    },
+    {
+      "name": "py-weather-no-timetable-native-oracles",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "a20ac6b6f49d3d30d5d0b5f19e0e492e4c7963b2a681d1b13f46c2e69656879e"
+    },
+    {
+      "name": "vendor-scientific",
+      "status": "PASS_WITH_DECLARED_FAILURES",
+      "exitCode": 1,
+      "executionState": "exited",
+      "declaredIds": [
+        "R28-L13"
+      ],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 12,
+      "logSha256": "167ae8d8263b65268d6ad344eeb00d2dfc2c1d0ea9dddbfaddb0dacd4df2cb4c"
+    },
+    {
+      "name": "real-sky-r0034-a1-aureole-lattice",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "d23ffe77c2b956f1b80c6d7337d6f787e50f98b506dd0dc7bdd2f089f7545406"
+    },
+    {
+      "name": "real-sky-r0035-scintillation",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "98f99dd0d3dd739b06d32f74a187e8d4b426cc9a36033ba0ab13179855bc650f"
+    },
+    {
+      "name": "py-test_r0028_outcome_model",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "6d9dffd0c52f5dfd4f572494d77f242193b4ada0feaeec8dd5287f5a0f72167f"
+    },
+    {
+      "name": "py-test_r0028_unittest_outcomes",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "3f16c3b2d77b44ef19a0365e3c5e152f49b8c3977a0811d6edb1ae366d54baa1"
+    },
+    {
+      "name": "py-test_r0028_scientific_binding",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "1c11c022cfaf84809fb9f98d2f9527105e7db8bbc5f3fd3d840411b658b2371f"
+    },
+    {
+      "name": "py-test_r0028_source_binding",
+      "status": "PASS",
+      "exitCode": 0,
+      "executionState": "exited",
+      "declaredIds": [],
+      "launchPreparationVerified": true,
+      "requiredLaunchRolesPresent": true,
+      "recordedPathCount": 10,
+      "logSha256": "6637225978181a778d0e4d9470843cba59033aa0ec7e9074d7ecf243e093bbdd"
+    }
+  ],
+  "limitations": [
+    "Windows drive-letter reporter loading, cmd.exe quoting, Windows token privilege removal, and unavailable-symlink behavior are not qualified by this Linux receipt.",
+    "Successful outer controller and subtest observations are verified; disposable nested fixtures not retained by this non-debug Linux run are not independently reconstructed.",
+    "The original owner report omitted 22 blocks; this readback assigns no retrospective individual cause to those missing blocks.",
+    "Raw suite artifacts substantiate recorded job results; check colour alone is not treated as qualification.",
+    "No work-order acceptance, merge/deployment permission, or audit closure is inferred."
+  ],
+  "issues": []
+}

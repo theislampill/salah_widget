@@ -121,7 +121,61 @@ to execute, unchanged source, no setup errors and the exact 13 active applicable
 declarations. Baseline comparison is scoped to PR 188 or explicit dispatch;
 future ordinary changes need not rerun a permanently broken historical head.
 
-At authoring time the redesigned hosted runs are pending. No definition of a
-workflow, local substitute or six-suite PASS establishes their required result.
-Final exact-head runs, receipts and per-command expectations are recorded in the
-parent Windows qualification record when available.
+## First full hosted results and the checkout-byte countermeasure
+
+The launch redesign was published at `a329a04c91db155ad3844cd88e6d4fe2f80b254a`.
+[Linux run 46708916363](https://github.com/theislampill/salah_widget/actions/runs/46708916363)
+completed all 91 commands with **PASS_WITH_DECLARED_FAILURES (10)**, exit 3,
+unchanged source and ledger, no setup errors, and all four workflow jobs passing.
+The six controller rows contain 330 passing tests. The independent readback checks
+the actual runtime streams, human-log hashes and scientific journal, including
+all 94 verified launches and 946 prepared-path observations.
+
+[Windows run 46708916438](https://github.com/theislampill/salah_widget/actions/runs/46708916438)
+completed both full populations normally in genuine linked worktrees after proving
+symlink unavailability. The baseline remained **FAIL/1** with 14 failing commands;
+the candidate remained **FAIL/1** with nine. The candidate's original five
+owner-reported commands have their required outcomes; its six controllers contain
+330 passing tests and its scientific vector is `[0, 1, 0]`. All thirteen declarations
+occur, but additional failures correctly keep the aggregate FAIL. Candidate launch
+evidence contains 94 verified launches and 1,040 path observations, including debug
+directories. None of these facts is a Windows qualification claim.
+
+The nine additional failures share a separate **qualification-host defect**:
+Git converted unprotected source files from LF to CRLF. A clean Git status and an
+unchanged-source receipt were insufficient to prove the checkout's raw bytes equal
+the committed blobs. Retained files and source hashes establish exact LF-to-CRLF
+transformations for the pinned configuration, frozen lunar fixture, Moon builder
+dependency and public-delivery authority files. Some helper files were not retained;
+their delimiter failures are corroborated by the source and controlled conversion,
+not by invented observed hashes.
+
+| Additional failed command | Observed fact | Supported cause |
+| --- | --- | --- |
+| `native-test-glob` | Five closure anchors absent and the V1 configuration pin differs. | CRLF breaks LF-only anchor delimiters; the observed `_config.yml` hash equals the exact CRLF transform. |
+| `r0017-cloud-visibility` | Twenty failures in cloud/helper source extraction. | Its LF-only closing-brace delimiters disappear under the checkout conversion. |
+| `r0022-baseline-balance` | Frozen lunar fixture hash differs. | Observed hash is the exact CRLF transform of the committed fixture. |
+| `real-sky-moon-projection-cache` | The same frozen fixture is rejected before comparison. | Same fixture bytes and hash mismatch as the preceding command. |
+| `py-real-sky-generator_atomicity_test` | Rebuild changes `GENERATED.json` and `moon/BUILD.json`. | The builder hashes raw `tools/compact_receivers.py`; retained copies of that same checkout input are exact CRLF transforms of the pinned LF bytes. The atomicity fixture's own rebuilt bytes were deleted. |
+| `py-test_installer_preview_normal_profile` | Its diagnostic helper source pin differs. | The source/profile supports checkout conversion; the helper's actual bytes were not retained, so its precise observed hash is not claimed. |
+| `py-test_r0007_native_request` | Synthetic `config.js` raw bytes disagree with its fixture Git blob, in addition to the expected symlink refusal. | A control also writes its recipe and bound sources in text mode, then Git normalizes them on add. These two fixture writers now preserve explicit UTF-8 bytes. The separate symlink refusal remains the unchanged R28-L12 declaration. |
+| `py-test_r0007_public_delivery` | Pinned authority and committed-source checks reject copied inputs. | Retained copied bytes are exact CRLF transforms; retained fixture Git blobs are the original LF bytes. The copy itself uses bytes. |
+| `py-test_verify_v1_pages` | Nine configuration-pin failures. | Same observed `_config.yml` CRLF hash as the native V1 case. |
+
+The workflow now sets global `core.autocrlf=false` and `core.eol=lf` before the
+first checkout, retaining this policy for fresh fixture Git repositories. The
+qualification helper verifies its own Python/PowerShell blobs and every tracked
+regular subject file against immutable Git blob IDs before subject Python and
+after the actual population. It retains compact scan metrics and every mismatch;
+both scans must match the commit and each other. Real Git controls prove a CRLF
+checkout can be Git-clean yet must be refused. This countermeasure preserves
+all source pins and all declarations; it does not normalize evidence at adjudication.
+
+The first full candidate used 1,881 seconds of a 1,906-second watchdog. The outer
+Windows CI envelope now allows 60 minutes per job, 50 per step and 48 per helper,
+with at most 45 for the runner and three reserved for cleanup/source verification.
+Registered command timeouts and Linux limits are unchanged. Complete failed
+Windows artifacts and successful Linux artifacts are retained under
+`evidence/R0028/windows-20261202/round-two/hosted-a329/` with member hashes and provenance.
+The canonical-byte full baseline/candidate rerun is pending; its actual result
+must be recorded before claiming the requested Windows qualification.

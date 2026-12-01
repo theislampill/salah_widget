@@ -1,0 +1,2856 @@
+{
+  "implementationCommit": "a329a04c91db155ad3844cd88e6d4fe2f80b254a",
+  "implementationTree": "ed1cf50ebbcd4da95fab780ffc2428f629bf7925",
+  "base": "0014622399610dfcce78b617f3e46f41b5d5f4c5",
+  "unchangedLedgerBlob": "914d03fd9f32edec4184e8e2a1fdd2ea3721279f",
+  "changedPaths": [
+    ".github/workflows/qualification.yml",
+    ".github/workflows/r0028-windows-controllers.yml",
+    "IMPLICIT_STATES.md",
+    "docs/state-contracts/R0028-outcome-model.md",
+    "docs/state-contracts/R0028-windows-expected.json",
+    "docs/state-contracts/R0028-windows-expected.md",
+    "docs/state-contracts/R0028-windows-plan.md",
+    "docs/state-contracts/R0028-windows-round-two.md",
+    "docs/state-contracts/R0028-windows.md",
+    "docs/state-contracts/R0028.md",
+    "docs/state-contracts/evidence/R0028/windows-20261202/earlier-attempts.json",
+    "docs/state-contracts/evidence/R0028/windows-20261202/earlier-attempts.zip",
+    "docs/state-contracts/evidence/R0028/windows-20261202/independent-review.md",
+    "docs/state-contracts/evidence/R0028/windows-20261202/mutation-review.md",
+    "docs/state-contracts/evidence/R0028/windows-20261202/owner-second-round.md",
+    "docs/state-contracts/evidence/R0028/windows-20261202/red-green/launcher/index.json",
+    "docs/state-contracts/evidence/R0028/windows-20261202/red-green/launcher/runner-portability-red.log",
+    "docs/state-contracts/evidence/R0028/windows-20261202/red-green/launcher/temp-binding-red.log",
+    "docs/state-contracts/evidence/R0028/windows-20261202/red-green/newline/commands.md",
+    "docs/state-contracts/evidence/R0028/windows-20261202/red-green/newline/member-index.json",
+    "docs/state-contracts/evidence/R0028/windows-20261202/red-green/newline/raw-evidence.tar.xz",
+    "docs/state-contracts/evidence/R0028/windows-20261202/red-green/newline/summary.json",
+    "docs/state-contracts/evidence/R0028/windows-20261202/red-green/node/index.json",
+    "docs/state-contracts/evidence/R0028/windows-20261202/red-green/node/node-red-green.zip",
+    "docs/state-contracts/evidence/R0028/windows-20261202/red-green/reporter-url/index.json",
+    "docs/state-contracts/evidence/R0028/windows-20261202/red-green/reporter-url/reporter-channel-green.log",
+    "docs/state-contracts/evidence/R0028/windows-20261202/red-green/reporter-url/reporter-url-green.log",
+    "docs/state-contracts/evidence/R0028/windows-20261202/red-green/reporter-url/reporter-url-red.log",
+    "docs/state-contracts/evidence/R0028/windows-20261202/red-green/scientific/index.json",
+    "docs/state-contracts/evidence/R0028/windows-20261202/red-green/scientific/scientific-controller-green.log",
+    "docs/state-contracts/evidence/R0028/windows-20261202/red-green/scientific/scientific-diagnostics-red.log",
+    "docs/state-contracts/evidence/R0028/windows-20261202/red-green/scientific/scientific-temp-layout-red.log",
+    "docs/state-contracts/evidence/R0028/windows-20261202/round-two/README.md",
+    "docs/state-contracts/evidence/R0028/windows-20261202/round-two/launch-red-green-members.json",
+    "docs/state-contracts/evidence/R0028/windows-20261202/round-two/launch-red-green.tar.xz",
+    "docs/state-contracts/evidence/R0028/windows-20261202/round-two/local-full-cf69-failed-members.json",
+    "docs/state-contracts/evidence/R0028/windows-20261202/round-two/local-full-cf69-failed.tar.xz",
+    "docs/state-contracts/evidence/R0028/windows-20261202/round-two/local-redesign-attempts-members.json",
+    "docs/state-contracts/evidence/R0028/windows-20261202/round-two/local-redesign-attempts-provenance.json",
+    "docs/state-contracts/evidence/R0028/windows-20261202/round-two/local-redesign-attempts.tar.xz",
+    "docs/state-contracts/evidence/R0028/windows-20261202/round-two/local-redesign-outcome-final-members.json",
+    "docs/state-contracts/evidence/R0028/windows-20261202/round-two/local-redesign-outcome-final-provenance.json",
+    "docs/state-contracts/evidence/R0028/windows-20261202/round-two/local-redesign-outcome-final.tar.xz",
+    "docs/state-contracts/evidence/R0028/windows-20261202/round-two/review-red-green-members.json",
+    "docs/state-contracts/evidence/R0028/windows-20261202/round-two/review-red-green.tar.xz",
+    "docs/state-contracts/evidence/R0028/windows-20261202/round-two/scientific-launch-red-green-members.json",
+    "docs/state-contracts/evidence/R0028/windows-20261202/round-two/scientific-launch-red-green.tar.xz",
+    "docs/state-contracts/evidence/R0028/windows-20261202/windows-final-members.json",
+    "docs/state-contracts/evidence/R0028/windows-20261202/windows-final-node-review.md",
+    "docs/state-contracts/evidence/R0028/windows-20261202/windows-final-receipt.tar.xz",
+    "docs/state-contracts/evidence/R0028/windows-20261202/windows-final-scientific-review.md",
+    "docs/state-contracts/evidence/R0028/windows-20261202/windows-final-summary.json",
+    "docs/state-contracts/evidence/R0028/windows-20261202/windows-first-receipt.zip",
+    "docs/state-contracts/evidence/R0028/windows-20261202/windows-first-summary.json",
+    "tests/regression-population.json",
+    "tests/test_native_regression_runner.py",
+    "tests/test_r0028_channel_scopes.py",
+    "tests/test_r0028_fixture_evaluations.py",
+    "tests/test_r0028_interruption_evidence.py",
+    "tests/test_r0028_mutation_sites.py",
+    "tests/test_r0028_node_runtime.py",
+    "tests/test_r0028_python_runtime.py",
+    "tests/test_r0028_scientific_binding.py",
+    "tests/test_r002a_qualification.py",
+    "tests/test_regression_ledger.py",
+    "tools/cp9/mutation_child_evidence.py",
+    "tools/cp9/mutation_harness.py",
+    "tools/cp9/node_runtime_evidence.cjs",
+    "tools/cp9/run_native_regressions.py",
+    "tools/cp9/run_scientific_regressions.py",
+    "tools/cp9/runtime_evidence.py",
+    "tools/cp9/windows-requirements.txt",
+    "tools/cp9/windows_qualification.ps1",
+    "tools/cp9/windows_qualification.py"
+  ],
+  "qualificationBlobs": [
+    {
+      "path": ".github/workflows/b2-staging-parent.yml",
+      "gitBlob": "a11bdbbc8bcd9471adc5e86b742e8cedb9ef9846",
+      "sha256": "568ffc11eac31bba8760382b16eb4dacd7647cdb9e08eaefef10c5833e435e24",
+      "bytes": 3719
+    },
+    {
+      "path": ".github/workflows/delivery-identity.yml",
+      "gitBlob": "17b96cee034c186d5a1dd14c4ff9afd9e363c5b8",
+      "sha256": "f816669ed03e57164a6905700e467ba6421dbd0b0dc688318557270b07ad5688",
+      "bytes": 6960
+    },
+    {
+      "path": ".github/workflows/installer-diagnostic.yml",
+      "gitBlob": "789197cade5d2467ef039bdb1860bf65a8504665",
+      "sha256": "e804e4874900442eb87da5e15689150bf19748c6026f046d129bf20cead42651",
+      "bytes": 2911
+    },
+    {
+      "path": ".github/workflows/installer-environment-observation.yml",
+      "gitBlob": "5e28fbe1761766bece1ebabfa6a2dd19125aae7a",
+      "sha256": "0cc006f4311181938ba469cf307519c8ecd2a54d158104732fd2ecb3428c6c90",
+      "bytes": 7393
+    },
+    {
+      "path": ".github/workflows/installer-native.yml",
+      "gitBlob": "4cbf205c3deae0a10c689f5f3319b3fb8a9b6d0d",
+      "sha256": "0b452ab41760f61513aba86629188604959f9a54f767d1e1b6a440e333820104",
+      "bytes": 5655
+    },
+    {
+      "path": ".github/workflows/installer-preview-docs.yml",
+      "gitBlob": "29d8ca1f722b9e41d77a1fd253f868f0128594aa",
+      "sha256": "910f7bde299300ce8350079d4a1ee952a41d602305b4bd181005022c36d9b00f",
+      "bytes": 3178
+    },
+    {
+      "path": ".github/workflows/installer-preview-linux-namespace.yml",
+      "gitBlob": "d45f8583490583492d63927a35bcc9718eab251b",
+      "sha256": "a9dbcb4152388ded002aa1635205d233e43320341d774ea9ee4c8e8e643c1813",
+      "bytes": 3538
+    },
+    {
+      "path": ".github/workflows/installer-preview-linux-normal-ownership.yml",
+      "gitBlob": "3b5fe605ad298f57d470fa7213a504a960b9a066",
+      "sha256": "58f8bbfef2f908b029e025d3535b7be2af96995d99a0dc86e878f6304ec29442",
+      "bytes": 3929
+    },
+    {
+      "path": ".github/workflows/installer-preview-linux-startup.yml",
+      "gitBlob": "c676f88f6c154d2242089be0491e040d79b06c31",
+      "sha256": "4e4d56dc8ba771b4a260a3bb58a4ff7d55b1398669ad292987ff8ffe1e2155e7",
+      "bytes": 3592
+    },
+    {
+      "path": ".github/workflows/installer-preview-linux-successor.yml",
+      "gitBlob": "1120c8b51de143d838d7f2065a5369fe52934fca",
+      "sha256": "16df198aa655a2df5c5bb60b2eb1d87321c050d5eac957856a50a7f38460a2bd",
+      "bytes": 3565
+    },
+    {
+      "path": ".github/workflows/installer-preview-linux22-native.yml",
+      "gitBlob": "0d97715ea3fe357695f139711b97ab56d0618c37",
+      "sha256": "3832d2adc7fd37bc2b789b543c70d1d2d19712eafcde679ae24436dade9cbf42",
+      "bytes": 4138
+    },
+    {
+      "path": ".github/workflows/installer-preview-macos-native.yml",
+      "gitBlob": "9097a675c6e58cd1fda04d5699f47cdce7955a38",
+      "sha256": "9b2ab2aabd7c6f9b9c4ef32398f57803aaaf448e90f85432b9aeea9466d98ab9",
+      "bytes": 2541
+    },
+    {
+      "path": ".github/workflows/installer-preview-macos-python.yml",
+      "gitBlob": "c3411164fe0c51a39a859ae71933674b0aaccd85",
+      "sha256": "7a2aeb313c8867a27db8ae46926fefd288e173ff072eea5a287ba77f59a9290b",
+      "bytes": 3755
+    },
+    {
+      "path": ".github/workflows/installer-preview-posix.yml",
+      "gitBlob": "bbc609b9bcf78a35b504d9ab8e597459e3f4292d",
+      "sha256": "6289af8be948c1083965143dd09f635bc4e478c08cc025d667a411b423d217a4",
+      "bytes": 5588
+    },
+    {
+      "path": ".github/workflows/installer-preview-recovery.yml",
+      "gitBlob": "4d9800bb6b6601a5c775433efba5fc5cf81645b4",
+      "sha256": "a7b2ffb55033afeb403471216e3d5966e1631a2eeffcb35ba84c3331081282fc",
+      "bytes": 5160
+    },
+    {
+      "path": ".github/workflows/installer-preview-windows-carrier.yml",
+      "gitBlob": "cfafb9af40923a3c0b3602560c2f79208b73c3cb",
+      "sha256": "889a51a968a2a2291d3117ada06e0e7b084164fca8d6a7f8b0977f910b7ea4b2",
+      "bytes": 3697
+    },
+    {
+      "path": ".github/workflows/installer-preview-windows-core.yml",
+      "gitBlob": "0289c8358592ec79278dc82983a45bae2b6dbe0d",
+      "sha256": "c0ebf7a877a91fd8c29357dd7a812b0604b483f62f596a14a21d0f6fd0cbd349",
+      "bytes": 4760
+    },
+    {
+      "path": ".github/workflows/installer-preview-windows-entry-driver.yml",
+      "gitBlob": "d2ac2859ff9f39060e5b2d35a8fd359b2c4de55f",
+      "sha256": "930cc324cc0efb7f908222267a236388f6a8c5d40875d07879066f1d5d6f2f92",
+      "bytes": 4973
+    },
+    {
+      "path": ".github/workflows/installer-preview-windows-full-entry.yml",
+      "gitBlob": "f472197f9293687f66923b28a3d7bdeb27b54d06",
+      "sha256": "85ee6d81a9ab041cc745ebe776ada0159817587e0692724943997e1255c120a4",
+      "bytes": 5523
+    },
+    {
+      "path": ".github/workflows/installer-preview-windows-host.yml",
+      "gitBlob": "e4b053d9a2dc18eaf2390e0a0ace1cec5b2a8994",
+      "sha256": "dd30bc47f33b623a6d7f82db23e0e73bd0f69cc38e3e3a7be8dcd5dbeb542c52",
+      "bytes": 3395
+    },
+    {
+      "path": ".github/workflows/installer-preview-windows-normal-path.yml",
+      "gitBlob": "45e3fc71b08ad02e53e9f3b587aa9b3e38e12cf3",
+      "sha256": "b7eedfa1dd483062bf1795de1c44ba407919ee566d4889e7142072d4853c0aca",
+      "bytes": 4174
+    },
+    {
+      "path": ".github/workflows/installer-preview-windows-normal-profile.yml",
+      "gitBlob": "af2b64c157e29c4ae1bbafdcdbd0d323851f9528",
+      "sha256": "dd44610d71dc39b4e33c9472cd8bce0d725b93d0b493251b7ca25a5cda66882a",
+      "bytes": 4865
+    },
+    {
+      "path": ".github/workflows/installer-preview-windows-routes.yml",
+      "gitBlob": "45e3eec0232d41109161d461d864ccdd8f5cc29c",
+      "sha256": "552dd20f618bf33272e81eb39777e901ba9425273f612df30a66006b4ddafc3c",
+      "bytes": 4453
+    },
+    {
+      "path": ".github/workflows/qualification.yml",
+      "gitBlob": "be4c6c92fb74044be70790c60a46a35395ffeecf",
+      "sha256": "ed0834aad31c8d82114e6936ea7022afac09ddab2451fe7258d56cda7e877459",
+      "bytes": 7927
+    },
+    {
+      "path": ".github/workflows/r0007-native.yml",
+      "gitBlob": "b2d2d19670e2f4464063c047466a8837d842b842",
+      "sha256": "d6f3fb404a8622bb283bade798efb74d62cb77d23b005d57eff2ddab75aa10c2",
+      "bytes": 4897
+    },
+    {
+      "path": ".github/workflows/r0007-public-delivery.yml",
+      "gitBlob": "7b0b3e3f3a3aaed31b9ae91e2b37327209a9e3b5",
+      "sha256": "2d8684ba0b12ceed054c45e45edf4352d59afb8a5909decd212af333b6b5eb51",
+      "bytes": 6424
+    },
+    {
+      "path": ".github/workflows/r000b-weather-withdrawal.yml",
+      "gitBlob": "3e1725182ec4293ca77b31040c8efd79f035a4d0",
+      "sha256": "077335c483ee08a54937d4e1b751213753fba4532a679b83c68aac3cb2434de8",
+      "bytes": 4520
+    },
+    {
+      "path": ".github/workflows/r0013-integration-qualification.yml",
+      "gitBlob": "e3ab0ebf496f456038fe2b59b6e3cca989f99608",
+      "sha256": "4111e6e285856b8476e019856dd9fc375dfb0d3e5d8c2c1742f3e16fdd9421f2",
+      "bytes": 14479
+    },
+    {
+      "path": ".github/workflows/r0015-integration-qualification.yml",
+      "gitBlob": "eff3241cfd417fe7cb133438412c86b017af0b8f",
+      "sha256": "c3effb85311f4abce4779a00430508daf4cc1f320535dfa3a7ce41b52784a70b",
+      "bytes": 27198
+    },
+    {
+      "path": ".github/workflows/r0017-pages-payload.yml",
+      "gitBlob": "b670871f0776d9a9ff26a73addfcb6277405be79",
+      "sha256": "2da004b4c0c93ab335ae3d4c74a9b4be96dab932ab9797ca7a3e7f93b4a0cbf3",
+      "bytes": 1368
+    },
+    {
+      "path": ".github/workflows/r0017-windows-icon-consumers.yml",
+      "gitBlob": "1a3a129c0513726af2c9eade1bfbad37e14b1840",
+      "sha256": "893adc5b71086341b7961771f467260e16acd72fbbbecf2c5d66c22148ab3cf9",
+      "bytes": 18738
+    },
+    {
+      "path": ".github/workflows/r0017-windows-inventory.yml",
+      "gitBlob": "320eb6bf5b959d7842333f7a1d21859a3648a21f",
+      "sha256": "d9ba19e3101b559cc7a2b63618810f78bbc1b29d9c7a2203f5fdcb450f252a1f",
+      "bytes": 3130
+    },
+    {
+      "path": ".github/workflows/r0017-windows-phase2.yml",
+      "gitBlob": "b99a116009f5773978629709b7b048f3853eda91",
+      "sha256": "c34a68031bee67c212c2c08cc3ac90bf88e26fbc0db371d5c81853aa83d39514",
+      "bytes": 7471
+    },
+    {
+      "path": ".github/workflows/r0017-windows-qualification.yml",
+      "gitBlob": "a493a237fa9f27bb0187d0cbe96abe6f2b69db52",
+      "sha256": "b59e4b3067934491238c9f67cdb4d20b12de0021ffb935b7d1b0159536dccc99",
+      "bytes": 5662
+    },
+    {
+      "path": ".github/workflows/r0028-windows-controllers.yml",
+      "gitBlob": "d547e46a2bfa7a214a972d629852b8981b54089e",
+      "sha256": "b38d8b750c4786fad1828c57439c2e691684a769b109c2ce0f564c1392f78849",
+      "bytes": 4077
+    },
+    {
+      "path": ".github/workflows/r002b-pages-payload.yml",
+      "gitBlob": "7916289068ebf58918d56996bcb478c1170f03f6",
+      "sha256": "089ab1417fbbf7e81c9df984d263b8941ff43e84ab400eb5e0d5fcfadf657b03",
+      "bytes": 4711
+    },
+    {
+      "path": ".github/workflows/r0039-installer-probes.yml",
+      "gitBlob": "2c6c59c232efed6ebfa87b99c6ca2c6a9bb93933",
+      "sha256": "5cfa58c042fbc2a608fb4ef0dc80f7c7db7e27c7c6fc96509c30d4171e255e6c",
+      "bytes": 4858
+    },
+    {
+      "path": "tests/builder-preview-publication-fixture.cjs",
+      "gitBlob": "fde1e3bd75680281ad2c8e94c4068a9dad000906",
+      "sha256": "f2f7800cc62c75d7027865a7dfc516710b93d2469ec6c87b9965b208d1542cb1",
+      "bytes": 29691
+    },
+    {
+      "path": "tests/builder-preview-publication-mutations.test.cjs",
+      "gitBlob": "e0cc34895f847375baeedf372dc22c51c126219e",
+      "sha256": "91d6c95a283957c0ac7eb1cf7d3cdd24029504ecb84a5c473ed31a4039470259",
+      "bytes": 5808
+    },
+    {
+      "path": "tests/builder-preview-publication.test.cjs",
+      "gitBlob": "0dd35993740dc36313d7be515a10cfd08b8d60d1",
+      "sha256": "bbeac573c7c265691fdf91ecd2ecde4555aed1d8f6f1a51bf1da4ac4349bbd9e",
+      "bytes": 2962
+    },
+    {
+      "path": "tests/builder-reverse-admission-mutations.test.cjs",
+      "gitBlob": "cd2034fa85bfffcc8e226ddc15e89c2fa2ec4d78",
+      "sha256": "710085fd7f941f14d1de5cff344ce8b2a3f2099106faba3aece7b0535ad825b8",
+      "bytes": 4020
+    },
+    {
+      "path": "tests/builder-reverse-admission.test.cjs",
+      "gitBlob": "bcbb784cbc6d1ee323a47c93a073725c285db339",
+      "sha256": "4423fe14d4c483412c77ed64a70f944d8ab500d5bcbb9b0ee272fa576a90f4c0",
+      "bytes": 23094
+    },
+    {
+      "path": "tests/cache-retention.test.cjs",
+      "gitBlob": "535063f6e0a60228f948e69bc12673c73bfec515",
+      "sha256": "c1e9fa4e4df1b580a1c55a157d33ad414e936b362aa16152b331458702846586",
+      "bytes": 12038
+    },
+    {
+      "path": "tests/config-effects-fixture.cjs",
+      "gitBlob": "b4bb64babc45e657d80ead5b28607671120cd586",
+      "sha256": "ca130cb81251c5999f57f318bd15757ad68f4dba098bc0b05e2e8be41a988418",
+      "bytes": 24624
+    },
+    {
+      "path": "tests/config-effects-mutations.test.cjs",
+      "gitBlob": "236f1e5e7b3c74819b725573b86b0393dddbb4a7",
+      "sha256": "0c168b1c3103007bf5a22b2ba8e8f0d0d816b144d1235abb12e15e029dc69f05",
+      "bytes": 7105
+    },
+    {
+      "path": "tests/config-effects-state.test.cjs",
+      "gitBlob": "e130a842001ae75bd0cd7412175ebba1c29a8ffb",
+      "sha256": "4f504f3f3600b6b988d29cacedf20848cef4ef08c9e8016445402d8ba58f837e",
+      "bytes": 4725
+    },
+    {
+      "path": "tests/expected-failures.json",
+      "gitBlob": "914d03fd9f32edec4184e8e2a1fdd2ea3721279f",
+      "sha256": "6e952b6b73be6589a8e8433b82420a67666ec11abd4dd159292894a68b34d968",
+      "bytes": 14522
+    },
+    {
+      "path": "tests/fixtures/moon-detail-pre-cache.mjs",
+      "gitBlob": "722192d81eb78e79b5d03c035c737c5440361e50",
+      "sha256": "3cfa1498918706adf21a5f8462f27f9919bed9402f179b03ae3e932500c5cba0",
+      "bytes": 11235
+    },
+    {
+      "path": "tests/hotfix-prayer-weather.test.cjs",
+      "gitBlob": "99b8c2ec19b19e5903950d056f59f586615e01a7",
+      "sha256": "a3108643ec820593d8b0fbbe116beb8cf9e6100c2ebe251bf2d2c234be4942b7",
+      "bytes": 15277
+    },
+    {
+      "path": "tests/install-archive-controls.ps1",
+      "gitBlob": "5afc48e3682f86f83627c6eff69515a9c9fb85fc",
+      "sha256": "76508f9d167860ff883d4fb71fa6bf260b77e1af2215a40ab6460333d6df86dd",
+      "bytes": 16740
+    },
+    {
+      "path": "tests/install-bash.py",
+      "gitBlob": "8f77bb5b8b286fdcd5ea7b2fd2eda63d700ddbf3",
+      "sha256": "01115e6145b4001b7fd3fae56f2612894676f79116973017e72943e98bd6a145",
+      "bytes": 14676
+    },
+    {
+      "path": "tests/install-builder.cjs",
+      "gitBlob": "49c138ca9bc3497fed57cb651c2fc4fffdffb19b",
+      "sha256": "4889acc96ac6036368c34cad1a539e5d445f6b3dd1356c6a0ace157cd3f383c1",
+      "bytes": 4031
+    },
+    {
+      "path": "tests/install-compiler-custody.ps1",
+      "gitBlob": "b5a65c0cc1dc9733b2eac6213ad3517e14319973",
+      "sha256": "b67f38bd46839464d5f6131f18b6457bcc67de197955f1df6140bdc3d94b4b34",
+      "bytes": 34773
+    },
+    {
+      "path": "tests/install-detectors.py",
+      "gitBlob": "1fa6473003fdcc8ae48a51d2a050dc1c28dc7185",
+      "sha256": "aafd6b6ea1840a2c8cbebd86f3683d6bf4a89a49264043c60574a5059f9762ab",
+      "bytes": 10756
+    },
+    {
+      "path": "tests/install-discovery-mutations.py",
+      "gitBlob": "920afb0e0f5958eabac69db6a3b6597fff448714",
+      "sha256": "3e1475b1fd157ff2e6d78da16220819e07c15a1d701b05a3fc3669f9e9ff0eb2",
+      "bytes": 13053
+    },
+    {
+      "path": "tests/install-discovery.ps1",
+      "gitBlob": "3fe7f2a8445b5f75f8d537c076e010b5fc2c032b",
+      "sha256": "9e320eb41165baad096873a99c4356b8c817550d1f7232788773408b1c7de608",
+      "bytes": 18121
+    },
+    {
+      "path": "tests/install-discovery.py",
+      "gitBlob": "a284952d6227187240b2fe2bd8e1b5c80ff1dc5b",
+      "sha256": "1f648540634cec866fb7e93e1cfd4a9b9279002c0958898b4f76e61fe19d5bb7",
+      "bytes": 19309
+    },
+    {
+      "path": "tests/install-entry-bash.py",
+      "gitBlob": "683eda0f2bdef582535cf323bd5357096e973233",
+      "sha256": "d46dfc53b61406d18883a08cd77a0788ed2b46131904329c7dded865e214b093",
+      "bytes": 19567
+    },
+    {
+      "path": "tests/install-entry-composition-support.py",
+      "gitBlob": "2396160674e995b1d18912a1f4175ac76b391477",
+      "sha256": "4600bac181dcac5fe7f72467c6018800666284d7087cf98f8b9bf5a449910821",
+      "bytes": 37442
+    },
+    {
+      "path": "tests/install-entry-coverage-support.py",
+      "gitBlob": "193329144496874e3008a534a884666e613fb49d",
+      "sha256": "52a268b0de8c6055f8265faa7bdef115a78ba29fba2b4f008aba43be6b793c4a",
+      "bytes": 14701
+    },
+    {
+      "path": "tests/install-entry-diagnostic-shadow.psm1",
+      "gitBlob": "bbe7ff05a56c0a3906faed2f0cf63994daa47e1d",
+      "sha256": "5bc1cb8b88c6c873a295f664304968d7a859c0f322223b8b6bb8b15798f67663",
+      "bytes": 5710
+    },
+    {
+      "path": "tests/install-entry-driver-diagnostic.py",
+      "gitBlob": "6a6327d572c62cca178a8dfafcf703c3c0cfac90",
+      "sha256": "08ddd40bbdafe82cdc25bb074ee2da6b9e9ef78004d744c3daf00ea8ca06cbd5",
+      "bytes": 57115
+    },
+    {
+      "path": "tests/install-entry-fixture-parent-order.py",
+      "gitBlob": "c9d35327bb03ee23254bc311f9075a653cf38ebe",
+      "sha256": "1766aff284ed7332e86cab6c5fcc475163e584a25f0f8c7ef10955601c35c5be",
+      "bytes": 4165
+    },
+    {
+      "path": "tests/install-entry-held.ps1",
+      "gitBlob": "0475e6c2bbc40b2ac2a9892e7aac676ea97cefce",
+      "sha256": "742b42edd3828ec98dc25f717fdbacbd3e68ed877139c90e358d43f7c5142ca2",
+      "bytes": 8262
+    },
+    {
+      "path": "tests/install-entry-input-probe.ps1",
+      "gitBlob": "2a285827b86cb13234a415d7689c229502c431b4",
+      "sha256": "f4c871734c72a71c04423a3fcfc1c4c9a2286da7683d09a1eb6ffeefb73c2bf0",
+      "bytes": 12493
+    },
+    {
+      "path": "tests/install-entry-input-publication.py",
+      "gitBlob": "bbe9367b01c87d7219bc9344854c786379bba5fa",
+      "sha256": "35d170b71e037854b73d431d06b32bafd29dfd7a353dfcd93eb6539b950bc4eb",
+      "bytes": 6243
+    },
+    {
+      "path": "tests/install-entry-native-composition.py",
+      "gitBlob": "e3cf6da6e6fa7116369753bbe3c5115fbb3f5784",
+      "sha256": "0b787803e3536393c4963eb9884c81eddc1a1198508877a600d7b51e4c64f85f",
+      "bytes": 72501
+    },
+    {
+      "path": "tests/install-entry-native-coverage.py",
+      "gitBlob": "a6278ffe8f5852d4b4a3e4171f4f89e8cef45b5b",
+      "sha256": "c061ec0b148c9052b46440fcf980542936d316a0b7286629c1b011738a56d121",
+      "bytes": 33778
+    },
+    {
+      "path": "tests/install-entry-native.py",
+      "gitBlob": "3ede3319f2dff01d29374338b9aa9625be88593e",
+      "sha256": "223b8ed54b342c23e7d0380bc669072a5fd87f2e42eeadb276b024aa8aa29819",
+      "bytes": 22079
+    },
+    {
+      "path": "tests/install-entry-product-support.py",
+      "gitBlob": "08d097bbd51ec247f97dc6bde8346d67f0c4737d",
+      "sha256": "70a6ce6193206d757783a3fb4ba2bc32462677d1980818c75a1e60e6bbb56a99",
+      "bytes": 44780
+    },
+    {
+      "path": "tests/install-entry.ps1",
+      "gitBlob": "f8cf5506a8b54adcaba5c9ce83a84412edbf421d",
+      "sha256": "bf488439bba1cf0db034477d91c325a2077af38598de717b6f2b48641686e6b3",
+      "bytes": 7356
+    },
+    {
+      "path": "tests/install-host-bootstrap.ps1",
+      "gitBlob": "dcde45db3967f6e658735d10c06a71e8f20f4d5f",
+      "sha256": "a553c9790f04c34ddbe672b469e157ddf6c5d4903484b1f3b17eb82bd2f86510",
+      "bytes": 21168
+    },
+    {
+      "path": "tests/install-json-lexer-mutations.py",
+      "gitBlob": "0ddda94ab5959213646e8542f3a87e90ab87569e",
+      "sha256": "0c0391bcee01840662a645895e28ea45054b9496fffb95eb2aae428d7f3c0b40",
+      "bytes": 6158
+    },
+    {
+      "path": "tests/install-json-lexer-repro.ps1",
+      "gitBlob": "350bd12b45f9625afd9c33db814ed3ae4a736334",
+      "sha256": "37e3081d92337fb1f799a7cabd423b36876c778d217eaadcdb844ed4676e2c7e",
+      "bytes": 2466
+    },
+    {
+      "path": "tests/install-json-lexer.ps1",
+      "gitBlob": "59367340f77f9c697ce95f88aa02ac71f97077f7",
+      "sha256": "ff084a789518c4c46a8a0fd14cc6795148ed6c1572294565108230636f09ebf3",
+      "bytes": 9273
+    },
+    {
+      "path": "tests/install-linux-owner.py",
+      "gitBlob": "f9991245d687cf8cfa0177e99e4915393494293e",
+      "sha256": "bd43e5675400966b08bb5b29e80ddf9ebb66cf53181991ccc4d2a4f455da9ae5",
+      "bytes": 42922
+    },
+    {
+      "path": "tests/install-mutations.py",
+      "gitBlob": "67edffd5e8bea97bc083a1dfe8bb6cc61cfddbed",
+      "sha256": "51e5af2abd34f6e62ad2ce48ecb5ab07e737bc89bd9449964106505594c04243",
+      "bytes": 9002
+    },
+    {
+      "path": "tests/install-native-receipts.py",
+      "gitBlob": "d1711281b2154a66d0e69dcc79e46a3872e71539",
+      "sha256": "c9c5cc6e6ad8e037b232e53167af766948c48bad0fd4e263369989c6475b57c5",
+      "bytes": 2376
+    },
+    {
+      "path": "tests/install-powershell-guards.ps1",
+      "gitBlob": "dfc0c92d72444e4d4ce36601c6e96e4d66d6e05f",
+      "sha256": "4d860ad39c048d2a3d8ae193a665e02826dc28f4892fa4f51020347d2cb628f4",
+      "bytes": 3786
+    },
+    {
+      "path": "tests/install-powershell-mutations.py",
+      "gitBlob": "628fc9b8456ae4493e387fbfa67e5e05d0afde1c",
+      "sha256": "732acd9fb371926c28e2d410de2741703b1397f0eb38129384b1cd6e08ac23bc",
+      "bytes": 32340
+    },
+    {
+      "path": "tests/install-powershell-routes.ps1",
+      "gitBlob": "522f67ecc0dfe96b417af17d9e02234dfa3f19fc",
+      "sha256": "2f5aea77b909b0a1b735616a25e305f1df65e4f0565e0fea99e09e5a81e9f4fc",
+      "bytes": 16621
+    },
+    {
+      "path": "tests/install-powershell-transactions.ps1",
+      "gitBlob": "50f4221dbe6a8277815b5e2788d8e91a029e332c",
+      "sha256": "c6f5734352edfc8240eabc4d0009ec957c289213f7842c1acaef99dc2e4789c0",
+      "bytes": 60721
+    },
+    {
+      "path": "tests/install-powershell.ps1",
+      "gitBlob": "5de52dece5de3af468cbafc0a345af82cde658ba",
+      "sha256": "6f7bd2c6e9e260d199ec99e615bd629076b5d96e1f2ec4f80bfaaed700c68e10",
+      "bytes": 9291
+    },
+    {
+      "path": "tests/install-preview-acquire-timed.ps1",
+      "gitBlob": "3434c11864dcae0d2d1ea948e2510a4e54a83654",
+      "sha256": "b7938e602fcf3864462f08b4748a139e894b8c4802d8643840d4439894a0ffd1",
+      "bytes": 22009
+    },
+    {
+      "path": "tests/install-preview-carrier-controls.ps1",
+      "gitBlob": "4888f5b88e9d5650d5a9ef033496f555897485d8",
+      "sha256": "733ff1ebc15b6e83e319313c33cbf67a888763a27388155d52ebe0e7c0497e04",
+      "bytes": 13102
+    },
+    {
+      "path": "tests/install-preview-native-controls.py",
+      "gitBlob": "64ab6dbb4c9bb432778652afc3f7b712cf3d4592",
+      "sha256": "c0f1dccae4a0e7f73867a6aa8c8d2ef8a76cd59e27e4edfcb6f4499d317e7978",
+      "bytes": 57571
+    },
+    {
+      "path": "tests/install-preview-window.ps1",
+      "gitBlob": "61d9139a932597cd1de8e9892b5a7e18e18c2481",
+      "sha256": "05318962698c269fb1d8b873e31b80b3ffe526739e21a49b5cf0459d523dcb83",
+      "bytes": 13117
+    },
+    {
+      "path": "tests/install-preview.ps1",
+      "gitBlob": "cd4d4e1c0b5da452619e8213420805804746a1c0",
+      "sha256": "e5db234866df5fa41862dbb1d67fed4594b77b882823bfd631a9c5bf98525916",
+      "bytes": 57909
+    },
+    {
+      "path": "tests/install-preview.py",
+      "gitBlob": "f64516ea5bdd6a66b4bffa9f0d0ac6ec4c5dbe53",
+      "sha256": "6be6f8109ce0e219b1bbc124aecde8c59190fffbb5c9e490d8beffa1ecce415e",
+      "bytes": 60074
+    },
+    {
+      "path": "tests/install-staging-first-call.ps1",
+      "gitBlob": "d98c0c19f4721aa31618e51ef339b251ecbd6495",
+      "sha256": "9ad302faa53b089d5a1a579a457ed9f8b34659a40e10c8a6e8fae701cf7b951f",
+      "bytes": 36908
+    },
+    {
+      "path": "tests/install-staging-native.py",
+      "gitBlob": "c319e0a160ebf95ede970102d0684d6551f54226",
+      "sha256": "53f137b41c3726dbc3bbce2f715e1eaa85137376d0126daf0cf3425887839c65",
+      "bytes": 11955
+    },
+    {
+      "path": "tests/install-staging-owner.ps1",
+      "gitBlob": "927076b5d4e870dd24c92e6553e9e5842996c26e",
+      "sha256": "fc07ed91b101d2ed5e9f470ac302a7f10a8e23569cfe847ff4789e2eb5b114bf",
+      "bytes": 25060
+    },
+    {
+      "path": "tests/install-staging-parent.py",
+      "gitBlob": "a547b07572765c8530a3189ef246403484aec3b2",
+      "sha256": "b73b21a0224cbb7ef4e3208abdad283c545cbdb5bbde0f50c7071b47a21b763f",
+      "bytes": 10850
+    },
+    {
+      "path": "tests/install-staging-readonly.py",
+      "gitBlob": "304c5802f7ae48e915afc67a6e5817e636566ba1",
+      "sha256": "eea155f5a6c6dd0a72b05c2614932e8a8c7d7b16ab9946ed4631cca6cc7dbc17",
+      "bytes": 7633
+    },
+    {
+      "path": "tests/install-staging-windows.ps1",
+      "gitBlob": "7df7fcaee74e8b392125a8245b1c087af0fcb4c4",
+      "sha256": "ccd63764db46c58225d3ddd95302b153337bd947e15c7eed585486088ed94eba",
+      "bytes": 22896
+    },
+    {
+      "path": "tests/install-volume-mutations.py",
+      "gitBlob": "0257514bf386cb981147d61c21e0acc78372b70e",
+      "sha256": "aee7d4b1cadcc25acd816f825a4a419945760b6f47b7023e4403f3b6ff94685b",
+      "bytes": 12831
+    },
+    {
+      "path": "tests/install-volume-policy.ps1",
+      "gitBlob": "cd77386d4f8956e27f88d34d31d7f7384e2a4726",
+      "sha256": "9537d24479a2f621991c74b3cc3ff87f881c8f6724db4b3db6fc2d9e4eb64798",
+      "bytes": 14978
+    },
+    {
+      "path": "tests/location-admission-fixture.cjs",
+      "gitBlob": "4776e1962ba1ed9329b2dcd05740300c1b9804ba",
+      "sha256": "d90492b5a0f0dba88a1ba91376847c4a83dd05cebcb1242e901f802f3fcb53ab",
+      "bytes": 28410
+    },
+    {
+      "path": "tests/location-admission-mutations.test.cjs",
+      "gitBlob": "c99ec3c9b6c8bad12668c709b69731c86feab105",
+      "sha256": "df4c08a87748da6eb2b610b407e0179c09b0d5506c37c337fb381409d49e1619",
+      "bytes": 7154
+    },
+    {
+      "path": "tests/location-admission-outcomes.test.cjs",
+      "gitBlob": "a62e63574c073aa8896ba210760c38de3261a9f1",
+      "sha256": "772d488d66ff986ee39db46156f8c4d0f0b4117e1ad8cb16952f989c8831c45d",
+      "bytes": 6566
+    },
+    {
+      "path": "tests/moon-fixture-anchors.test.cjs",
+      "gitBlob": "fc3f47b4b39dbf9c682d5700447fc75cc512a6ad",
+      "sha256": "79456cf5582d2c0d1133c0bf412a8b95991c1d2564fac5a441222a9d30eaa964",
+      "bytes": 1739
+    },
+    {
+      "path": "tests/native-appearance-currentness.test.cjs",
+      "gitBlob": "84b73357bcbbf35445ea891a7f223f01c6ecc8d6",
+      "sha256": "fd10db2bd4e04ce26bc7055dd3ee282b7aa99cfa8da9c73c9ff64ed0a5d184a4",
+      "bytes": 4405
+    },
+    {
+      "path": "tests/native-inline-runtime.cjs",
+      "gitBlob": "0f67353193ad492f9b691a220f751800eba42c3e",
+      "sha256": "f73ee21f6e745f0e4a60ea8732caaefa5e2e367be1048affba5abed81258c5db",
+      "bytes": 748
+    },
+    {
+      "path": "tests/native-script-contract.js",
+      "gitBlob": "ec2b16bc2c84d89ccf7e903a6f814407f098e8ea",
+      "sha256": "76d8dd59ad050e8daf94fc91a6c4cbcda68598844e0438d274623a4b92468370",
+      "bytes": 48282
+    },
+    {
+      "path": "tests/prayer-next-event-state.test.cjs",
+      "gitBlob": "08406d4699c466c98b657fe28862bd3f3d435dd1",
+      "sha256": "3671ddda05287150269e58a1ebca5b94cfcbd908965e5db1425364c8c19ff696",
+      "bytes": 20392
+    },
+    {
+      "path": "tests/prayer-presentation-residuals.test.cjs",
+      "gitBlob": "84bdded33490460591cc8a8649a787838d0915ee",
+      "sha256": "3aac9adbce9e74e0769d4313592ffc1d69c6771ca1dcf984aac47aa66fa21e0c",
+      "bytes": 20446
+    },
+    {
+      "path": "tests/r0001-browser-fixture.cjs",
+      "gitBlob": "0e7794663df98ace2ac732d4a781159e04905333",
+      "sha256": "6533cd947ceaa9209af4b185a50a1a0721098e86ee10f957d9c0546ec59f4f46",
+      "bytes": 8634
+    },
+    {
+      "path": "tests/r0001-date-sinks.cjs",
+      "gitBlob": "a40d89ee4cea460d94e679d8004bb85b79b58ea2",
+      "sha256": "3bda3752f2dd7be658561ea327f570a00f9d6c048b4114d88432c6e4651e4b8e",
+      "bytes": 7563
+    },
+    {
+      "path": "tests/r0002-admission.test.cjs",
+      "gitBlob": "f402515d879717b9e2f7ec33930bf2966d1f6157",
+      "sha256": "47f0d9ff7f9382e80308a53741a463ce8a465f13f71dc84995f534b98da6abe3",
+      "bytes": 11150
+    },
+    {
+      "path": "tests/r0002-harness.cjs",
+      "gitBlob": "efef03e292c274b6271316f067c4ecbba2f1025f",
+      "sha256": "3c6bd5c056fd167f9b35d26c6296b952fdac2848f4f60b32ee09b9dac288a58a",
+      "bytes": 8773
+    },
+    {
+      "path": "tests/r0002-ordinary.json",
+      "gitBlob": "2dfcf99244ca183f75327d8f9d568994bf174290",
+      "sha256": "40c6412a36a4644ec9db9a5c92ae2e682aa22dfd6bac45be249886cfe7e76282",
+      "bytes": 347
+    },
+    {
+      "path": "tests/r0002-tromso-summer.json",
+      "gitBlob": "25c3e25cc6d327f1cbf002defc541ba1156c632a",
+      "sha256": "1a0ef89fa1a68cb0ccdd29f3ceb1a8bafed32dc45c5a2bb8430feaad7d6fe1c4",
+      "bytes": 1227
+    },
+    {
+      "path": "tests/r0002-tromso-winter.json",
+      "gitBlob": "209190e708c1ebac12225bf1b6a199638722dc67",
+      "sha256": "b7a56f538c5b306b4c7ba8e8e447870e607311c58815365563c5cc14198b2a5c",
+      "bytes": 1229
+    },
+    {
+      "path": "tests/r0003-harness.cjs",
+      "gitBlob": "372100012eff742e0bd4b5d9512a6b2256d7c120",
+      "sha256": "250145d9e97c85303733dd6793195c7c19d4ca24a16f36cb67d265d545e3977b",
+      "bytes": 11079
+    },
+    {
+      "path": "tests/r0003-ownership.test.cjs",
+      "gitBlob": "11d5d98fdf18d9e591aff87a5d5a06a76f10cfb3",
+      "sha256": "ebd7984160246c08ac748b7b6467b28150a1492bf531c48968b8f6933894bfd4",
+      "bytes": 17162
+    },
+    {
+      "path": "tests/r0004-boot-day.test.cjs",
+      "gitBlob": "0ac776e7b5ec6da7bf4f6d3054f3d3a35ced7c61",
+      "sha256": "92f4342c939c25f37f9af260f6cbfd356b660af23489adf5b08481a7e60a2c8b",
+      "bytes": 5130
+    },
+    {
+      "path": "tests/r0004-currentness-controls.test.cjs",
+      "gitBlob": "2fb56ac1db5b30812e62d95f6270be44f9d8671b",
+      "sha256": "20c4ebe2e13e78a45d3ee015af07e767095ebd50afc6f20cb5f8120ef3e47a56",
+      "bytes": 3021
+    },
+    {
+      "path": "tests/r0005-adoption.test.cjs",
+      "gitBlob": "889e5545a39b97d8aec5db8236cf10e968527cf1",
+      "sha256": "b773a31b6b98e6a6ff1e023ac1068f5395a5d3367e0a5fb972706a47159bdd12",
+      "bytes": 9499
+    },
+    {
+      "path": "tests/r0005-day-return.test.cjs",
+      "gitBlob": "eac367318ab430db40a4e7bb47d5f01084107a51",
+      "sha256": "ca9a47a1f249e7638e573f5e3681c353eb623a50cf3763dfc7279b59245055f2",
+      "bytes": 7311
+    },
+    {
+      "path": "tests/r0006-recovery.test.cjs",
+      "gitBlob": "e0acc01dfa3a94b3945856c18001d4cc1c8aeb8b",
+      "sha256": "46e863b386bbfe2d0c983cc9a9425271a89211e457080cbc0613ae855512fc4e",
+      "bytes": 7735
+    },
+    {
+      "path": "tests/r0007-async-observation.test.cjs",
+      "gitBlob": "0df44839c128662860c496d64216b4bc175bd92d",
+      "sha256": "758ed6fdc5f0315b5acd895dac1c6bca52a74c4e613c26f494473da613985cdf",
+      "bytes": 3485
+    },
+    {
+      "path": "tests/r0007-countdown.cjs",
+      "gitBlob": "d49831198b525ad16c330fd4c09958d8f6a5382f",
+      "sha256": "ba08ccb04d8cca6c974dff58d63e989dcf5c34d2b80a1a81898e92c352c02ea5",
+      "bytes": 12976
+    },
+    {
+      "path": "tests/r0007-font-gate.test.cjs",
+      "gitBlob": "12d91e618c42edaf754c2e05dc94c8497b33ddeb",
+      "sha256": "1513ffe1b378600e372a43b5b23b99f9d7dd4fed8ce5ce38070315352d054a39",
+      "bytes": 5877
+    },
+    {
+      "path": "tests/r0007-font-use.test.cjs",
+      "gitBlob": "fe0c5b9f33deb207fd310691bcdb4d0d9fa8526a",
+      "sha256": "61bed437e90b02120d17f419bfaec0624fd3d1d7c92f29b1159414740566c341",
+      "bytes": 2484
+    },
+    {
+      "path": "tests/r0007-recovery-precondition.test.cjs",
+      "gitBlob": "18a7bff7447d7ebbb2797bc0e98b0ef9185f5006",
+      "sha256": "b80085e90afe68b94cea4d108206e0446e97796734abb828506084ccfa44a6f4",
+      "bytes": 13823
+    },
+    {
+      "path": "tests/r0008-clock-harness.cjs",
+      "gitBlob": "fed34170269c53b7cf952e3a2d2e5c5031299b74",
+      "sha256": "d0973087ebb5f4719a51355b50ec1506ca960991412ed32d383a1ffa6f34438b",
+      "bytes": 14159
+    },
+    {
+      "path": "tests/r0008-timezone.cjs",
+      "gitBlob": "ae8b0ed02d224bc9b15019f47ca3c646c1ac6d72",
+      "sha256": "ecdf348d8d20c6ebfdfcfb016c75debfd9a2c8835557a82e5344a04b9c7fb130",
+      "bytes": 18162
+    },
+    {
+      "path": "tests/r0009-browser-fixture.cjs",
+      "gitBlob": "ebe4611a3871d67351edc1c55474434a8f46844e",
+      "sha256": "7faf06af3f9a32256811410874cefde484a61d045ccbe9b5c56cf0b220f4d005",
+      "bytes": 8771
+    },
+    {
+      "path": "tests/r0009-calendar-harness.cjs",
+      "gitBlob": "537fc02b83550ee6cc01d639bda3ee3f719e83a0",
+      "sha256": "9d74d36cb70e72d1dd77997545c29cdeee6b5b507d58e21792c0f6abb25dd1ea",
+      "bytes": 8219
+    },
+    {
+      "path": "tests/r0009-date-mutations.cjs",
+      "gitBlob": "37f93366e2f96ac8dd68c7219c16eea32cbaa073",
+      "sha256": "bc7df2fd0698194039bba85b9904e241004287bcf283590951e5a111b3a81e39",
+      "bytes": 6392
+    },
+    {
+      "path": "tests/r0009-date-selection.cjs",
+      "gitBlob": "2cc17a6a2f0ef8afaea203c45753c321747f43b2",
+      "sha256": "37d3d1d3ddee84314586035643302ad5b104e563359608af1266cc7b0668e16e",
+      "bytes": 10449
+    },
+    {
+      "path": "tests/r000a-markers.test.cjs",
+      "gitBlob": "46caeb958ba6e0e5e45264069b982252ff2c783f",
+      "sha256": "dcfa146688ff1d17b8803dc784928ed9546a4bf93bd09b77540b1479a5a741f2",
+      "bytes": 8034
+    },
+    {
+      "path": "tests/r000b-remaining.test.cjs",
+      "gitBlob": "d3d8cbfcaee61b14fe32cafdbe97203ee26d4a0f",
+      "sha256": "b0c598737a5f249d04b457a99bb5f42cf7747b8cc3d8873c4316d47014fe093c",
+      "bytes": 12473
+    },
+    {
+      "path": "tests/r000b-sky-withdrawal.test.mjs",
+      "gitBlob": "a148a8b6097223f30355276daa55d43537dc3b04",
+      "sha256": "7f37bb3158d7c886bd74feb61f219cb88881f6b75d2fed72f581d326a79f4037",
+      "bytes": 6292
+    },
+    {
+      "path": "tests/r000c-weather.test.cjs",
+      "gitBlob": "4716d5da337577f32279ad1e8483955d4a57fce3",
+      "sha256": "5e63051d3a172c45a4ac6c4bcd831db9680d3d71e11e929f5d594d37ea279c8c",
+      "bytes": 39719
+    },
+    {
+      "path": "tests/r000d-weather.test.cjs",
+      "gitBlob": "114bab21128a7bb69189224580915c53f7189a27",
+      "sha256": "48896005e85b914ad32062c413f97724af5ba556045e59f3aa1a179bff0b0152",
+      "bytes": 12403
+    },
+    {
+      "path": "tests/r000f-fixture.cjs",
+      "gitBlob": "60c6bce20429933bfd5729e76a60052fc70ed624",
+      "sha256": "aafa2e63565a6f0aadc8670b9ec8b9ab851036cc8253d606a49bc802c69c9810",
+      "bytes": 12988
+    },
+    {
+      "path": "tests/r000f-intent.cjs",
+      "gitBlob": "8acaf4de0da9ffb8a41a902e29fb7b7cde50f968",
+      "sha256": "273bdec89aea2f58921114ec14272f30703a40363afa3ec2ad3552058defe7e8",
+      "bytes": 10970
+    },
+    {
+      "path": "tests/r000f-mutations.cjs",
+      "gitBlob": "ca4fae8b81a60823f82a7b61f4303f43372f63ab",
+      "sha256": "869ff66fabe01bca747afc6a9efa5ac4b3b19217f72655a1f1793cbeb5264dd7",
+      "bytes": 996
+    },
+    {
+      "path": "tests/r000f-reset-mutations.cjs",
+      "gitBlob": "ea3c36d00f90a4330c259c60dcb539bb8ab23852",
+      "sha256": "5881b3a26a251aaf5a10d85da6596d253056e684abfff1784980e0eb03d8506e",
+      "bytes": 772
+    },
+    {
+      "path": "tests/r000f-reset.cjs",
+      "gitBlob": "8d1bc21115d6ab54863e7b990513d732252940a8",
+      "sha256": "cc758ef59a7391e0276eac13e52a00b1d2ab0e8d87dd6a8b314981fb107b593c",
+      "bytes": 6073
+    },
+    {
+      "path": "tests/r0010-mutations.cjs",
+      "gitBlob": "106c1e5749912637f80135001e84d9b8291d94a0",
+      "sha256": "b06dac078d1cfbc68369dadd0a6f70f73272f6a0638e5dada8dd3331d00a4af5",
+      "bytes": 576
+    },
+    {
+      "path": "tests/r0010-preferences.cjs",
+      "gitBlob": "69c81ead02eae193704bdec7019306bf4cdbd658",
+      "sha256": "5345a1037c3442188f4f1ad977c0f7daab1f6dd33fda9147aa6d6f7601df091c",
+      "bytes": 5845
+    },
+    {
+      "path": "tests/r0011-fixture.cjs",
+      "gitBlob": "fcf457066c17043d8738b153ea881b5a9bff27ab",
+      "sha256": "5cc1e7a3dc081e3ad50ee7ae6c58b8f425bc058186c4f7b6879bda70bfd71a3f",
+      "bytes": 8869
+    },
+    {
+      "path": "tests/r0011-mutations.cjs",
+      "gitBlob": "fde43a98fbf87b9ca1776586459fd26795109d87",
+      "sha256": "fcd66a43dec786e7e66063c70ffd8dbeb166687f13aa85a4e3e409d475c49be8",
+      "bytes": 946
+    },
+    {
+      "path": "tests/r0011-storage.cjs",
+      "gitBlob": "8f67273ac035435c4fc79b3251a7cdfa4760e2f6",
+      "sha256": "e5372c2ab6dc738a5fdf6df1701cd96b6b45ec47453cefd44d14cf831242b63d",
+      "bytes": 16949
+    },
+    {
+      "path": "tests/r0012-clipboard.cjs",
+      "gitBlob": "0c4ac504df53b90b879dc1b91aff0a23cac0b29d",
+      "sha256": "e141b31ea2c14d8c8eeccbc87821d4b34f5df51060b795c557254cc359776d15",
+      "bytes": 7305
+    },
+    {
+      "path": "tests/r0012-effects-mutations.cjs",
+      "gitBlob": "936efa3a62242055c9c864193fb864eccc7f7a8a",
+      "sha256": "396a4ebd22546d0339683c08df80d9c8c55786ee924faeacf7b7bbe6b8fb49f6",
+      "bytes": 754
+    },
+    {
+      "path": "tests/r0012-effects.cjs",
+      "gitBlob": "3ae34b4f298ded6dd20d8cbca1f37bc0917912bc",
+      "sha256": "b8de4b709b5568b4d38bdc800754b7014f8010ceb8f1432b25dbfb3f717040e4",
+      "bytes": 3349
+    },
+    {
+      "path": "tests/r0012-mutations.cjs",
+      "gitBlob": "7a9671897a04cbfc1f4cb9682e564076e83ae8c8",
+      "sha256": "1decd8f6f72ed13a3be890e110da828224abe4eb4cf2d143e4e5d92bc6bdf92b",
+      "bytes": 774
+    },
+    {
+      "path": "tests/r0017-adapters.test.cjs",
+      "gitBlob": "3c81695bebe6697833fa146f7c1b13c198ccd15f",
+      "sha256": "ca4be8789b0beb127a2e3d226dd952face79ae8412f13d8b927f9236c9faaef8",
+      "bytes": 6489
+    },
+    {
+      "path": "tests/r0017-cloud-visibility.cjs",
+      "gitBlob": "5606895fc7629111ca71aeea2bc376fbc3afaa6c",
+      "sha256": "b37fa7ef2e8ab11389b910b8f17b62b4adaa258ac7ec6121df6d55c3fc873df4",
+      "bytes": 20791
+    },
+    {
+      "path": "tests/r0017-contract.cjs",
+      "gitBlob": "d58492e755983355d84d3fdc5a6f5df32d396cae",
+      "sha256": "99bb97328b77c8aa7019989bc50e102ec1e13da6a0fd9f12396c7003d8f71dd3",
+      "bytes": 13320
+    },
+    {
+      "path": "tests/r0017-smoke-icon.svg",
+      "gitBlob": "e360350b8b958263cfb70ee55d5c0f1eb4b66c19",
+      "sha256": "2461c918707f0487683d1d8922cc4988b6fd43678d2519db5a318806a7300478",
+      "bytes": 270
+    },
+    {
+      "path": "tests/r0017-transport.cjs",
+      "gitBlob": "bbd9685ab03706ad24cf0d2b8af94c6f1cd2b170",
+      "sha256": "8da94647d31930e18fd05d5018a9d8e42b09b224fc71425a153e218c1de220fe",
+      "bytes": 23661
+    },
+    {
+      "path": "tests/r0017-weather.cjs",
+      "gitBlob": "4db0984b67b36e13d758b2cbe6024ceef5ebe6dc",
+      "sha256": "cc69d9c23c4de3d7fc8dcf8e5734f7cccd02097c3a9267980ea7258cae8e26a3",
+      "bytes": 8184
+    },
+    {
+      "path": "tests/r0018-appearance-browser-fixture.cjs",
+      "gitBlob": "8ef0a2fe434085e83cfcce2e6fe9f6ba29186458",
+      "sha256": "037ff26912c5cecda77586a1624e3a2aec784a02f17843de4e46ce5700ebb9e2",
+      "bytes": 10449
+    },
+    {
+      "path": "tests/r0018-appearance-fixture.cjs",
+      "gitBlob": "8080f866abdb5e3d22bf7b997d28a2cf5fa867c5",
+      "sha256": "7afc42d6eff157873adbf9ea9a44c2c5ee8a16344ff34b175fe1b428ab8ceb9d",
+      "bytes": 6755
+    },
+    {
+      "path": "tests/r0018-appearance-mutations.cjs",
+      "gitBlob": "f72b8c93d63ca0bed266eb2ce66c5baed1254222",
+      "sha256": "f22cb5ce89d9bf49d436b2e7ba883c9e1c4742fe222d3c85ed1a46db56484300",
+      "bytes": 4990
+    },
+    {
+      "path": "tests/r0018-appearance.cjs",
+      "gitBlob": "feac0fb47ee52a098378395554e08401e1f69af3",
+      "sha256": "6c565d3c93ec793e2ef86ee63422bbac5a18de6f4443252d4fd0de4cb4563f94",
+      "bytes": 10566
+    },
+    {
+      "path": "tests/r0018-default-readability.py",
+      "gitBlob": "c927b4f4df33b6cea809e05831885c9b0f399991",
+      "sha256": "503bc293263c304def159b4b6521dc3d8f039dea677d177a8ff39c66d4e99668",
+      "bytes": 22345
+    },
+    {
+      "path": "tests/r0018-prayer-row-status.test.cjs",
+      "gitBlob": "b5a5f63b059f081cb15247d1dadeaffcbf175f3c",
+      "sha256": "e41c4c8e271785d5e97ddc4f4e2099b4142b13623d8c8b4aa70dfbfe1ef9c58a",
+      "bytes": 7022
+    },
+    {
+      "path": "tests/r0018-timetable-contrast.cjs",
+      "gitBlob": "b687a451231e7a3126ceb17e925e50c11d570e6b",
+      "sha256": "6d25bbafd0d7755e91a19113ab062a5ed8a56bd182a40346e7fbb8860855fdb0",
+      "bytes": 9274
+    },
+    {
+      "path": "tests/r0019-date-disclosure.cjs",
+      "gitBlob": "361dc2701f228c13af0c90dc0112e78907be1b18",
+      "sha256": "c859dc81a8bb6101e45e88bdec29eeef6fe46d3bc050ffa4239e762ef0a8d701",
+      "bytes": 10908
+    },
+    {
+      "path": "tests/r001a-mutations.cjs",
+      "gitBlob": "7da0174898168d849719040df7a35376d2161f80",
+      "sha256": "933346cbca0bca4f0cd853b2f282e40a318f741b296ddaa4ce81f0bc5cb56822",
+      "bytes": 730
+    },
+    {
+      "path": "tests/r001a-radio.cjs",
+      "gitBlob": "64d6cd30b58ed84933d046f82c15fc0ce9af2865",
+      "sha256": "54c1d5fc51d51dbd35e3d61799a9de1df578ab18cb21ac234d4d35c5f31493c1",
+      "bytes": 4763
+    },
+    {
+      "path": "tests/r001d-diagnostics.cjs",
+      "gitBlob": "b6432238b4c29e3a1789386dad57ca1d86be8d8b",
+      "sha256": "3827504fab53264c61e96e003a976cc900fb1b4d64f3f4e193c999afb2dcbe0f",
+      "bytes": 9332
+    },
+    {
+      "path": "tests/r001d-harness.cjs",
+      "gitBlob": "3bc93cb4d17b8e46f18051779d28fcb888e4af40",
+      "sha256": "7c83c45ed757bdf7e5ae72cf0992a2aeeedbef65bf407e1a88b929deef44cf32",
+      "bytes": 10608
+    },
+    {
+      "path": "tests/r001d-lifecycle.cjs",
+      "gitBlob": "c80dbf8181d57b80f2a448a17531216da20053e2",
+      "sha256": "5a751be6e5be97429f47345ada66f1442a7c3db8d71f2cd298a04fd922dd8f38",
+      "bytes": 5048
+    },
+    {
+      "path": "tests/r001d-mutations.cjs",
+      "gitBlob": "a0346fddbce928fa61ca53076266911e75f22674",
+      "sha256": "5a5478e6352758dba1404b62f2db5906a975a1ebc5c9f15928a3745797e7d190",
+      "bytes": 4583
+    },
+    {
+      "path": "tests/r001f-deadline.cjs",
+      "gitBlob": "4bf61c4b52f26776eada61a2d4fb0c1e04463481",
+      "sha256": "608e0b69404038c200414f2074307ceb2886345f119782b5d8be289d4a214ac7",
+      "bytes": 8793
+    },
+    {
+      "path": "tests/r001f-mutations.cjs",
+      "gitBlob": "e2cb016de1ce69def68888bf98ad5c0e36056cda",
+      "sha256": "f1cac3d15ed01aa52e636726647ab91e37e09960ca3c6390ad97980f763d1c28",
+      "bytes": 577
+    },
+    {
+      "path": "tests/r001f-stream-server.cjs",
+      "gitBlob": "6bbf0645219f54edf8419eb4f53d46856be105a6",
+      "sha256": "7a11b17a8782dfd0e961af7ad88eba74e0ee45befc5b9dc6465ac586756eddb6",
+      "bytes": 1736
+    },
+    {
+      "path": "tests/r0020-clock.cjs",
+      "gitBlob": "e9d147f639f50f4d45cf898cdb96c697d6736647",
+      "sha256": "058b81d644114c884da6b5f3f914cf3f7370776fc50e6806a984c4168556ff90",
+      "bytes": 4755
+    },
+    {
+      "path": "tests/r0021-reveal.cjs",
+      "gitBlob": "a2260f5a745258971f36a4eb77d012b0e3e2afd2",
+      "sha256": "21882dd38ca6f58494967248f40d621660a33b9181a34e7af2eca3950b2159e4",
+      "bytes": 22628
+    },
+    {
+      "path": "tests/r0022-baseline-balance.cjs",
+      "gitBlob": "f46d0c12f556011986a35cdcf198cea680a9c10a",
+      "sha256": "747bede05d4bc87c9d61a5403a1f01ce6bff4b0915f72dbf6b86903b7da1840e",
+      "bytes": 24066
+    },
+    {
+      "path": "tests/r0022-lunar-consumers.cjs",
+      "gitBlob": "3ac7927c02acbb3701dfe984ae42d65411e5685f",
+      "sha256": "095d0c1b6aa60172f085ac7c08654fed6c03fe913f5abaef09fabd7b8fa574f4",
+      "bytes": 8467
+    },
+    {
+      "path": "tests/r0022-native-navigation.cjs",
+      "gitBlob": "698d40eb9bfae282668713bbc1fdb4be4715b645",
+      "sha256": "243197fc3febbfdc4526f5c04409be796b56633b51a575b89c6e75163e33a61e",
+      "bytes": 5830
+    },
+    {
+      "path": "tests/r0022-native.html",
+      "gitBlob": "b47e14cf0c0f5a969893845750ec6898d1ee8009",
+      "sha256": "e3ef8ec0630c0d5073f181c3751b226b5ee4552d3ee59c9b018cda3b42aa6b31",
+      "bytes": 8693
+    },
+    {
+      "path": "tests/r0022-paint-cost.mjs",
+      "gitBlob": "4ae7a14af56480957c7aec8b52174b9051aff518",
+      "sha256": "f04ae496ce6df9294047c40676a9794116ecd14310231e71e19a45ff297b6796",
+      "bytes": 7789
+    },
+    {
+      "path": "tests/r0022-paint-cost.py",
+      "gitBlob": "0a1744d3a1337157b857b752ad561d888ec674e5",
+      "sha256": "5fae327f69480e3addfc2d99996cf619ada8e64fac62f82545fe3c62b67f5b88",
+      "bytes": 17907
+    },
+    {
+      "path": "tests/r0022-paint-cost.test.mjs",
+      "gitBlob": "60cab6b57048b6c32566e79e0f5743347b237b15",
+      "sha256": "17cbc10bb660de89368d384e62e0ca9b92b05db2e028e45a0313e52084db418d",
+      "bytes": 6345
+    },
+    {
+      "path": "tests/r0022-paint-cost.test.py",
+      "gitBlob": "cf1ee8d7edff304d521853664f487d342843ed14",
+      "sha256": "b32a6350f97942c37b9f92e01cca4ebcd8c5d00f4d3e286f80a597ff868931a1",
+      "bytes": 15041
+    },
+    {
+      "path": "tests/r0023-metadata.cjs",
+      "gitBlob": "36a49e433e0e6298cf5a47aba1d99f893166826b",
+      "sha256": "34bc3a071dbebf807ef8503396fa6279b39f7d3a2121b3fa8fc35653f41a0ce8",
+      "bytes": 21208
+    },
+    {
+      "path": "tests/r0023-mutations.cjs",
+      "gitBlob": "50e0b119a4194bfdbb14a236cf9e730072751a0c",
+      "sha256": "932b961bb7b464fc115369ded54e1945a0a89894f68aea50cb86360f3aecb4e8",
+      "bytes": 817
+    },
+    {
+      "path": "tests/r0023-native.html",
+      "gitBlob": "ad8b450932cbcedec7fd28405214e8e71c632a66",
+      "sha256": "6bae522731249a2537d99c8f6c6f5e5178796dfc2175be936f215aef249836de",
+      "bytes": 10011
+    },
+    {
+      "path": "tests/r0024-cloud-expiry.test.cjs",
+      "gitBlob": "0f3a10f7d29bb7fd8805d24cb708e360581b5cee",
+      "sha256": "7df86f4b39bf5222a3368590e65484bbb5bd0f38d6d72bf4b67fa011cc59e8c6",
+      "bytes": 7948
+    },
+    {
+      "path": "tests/r0024-information.test.cjs",
+      "gitBlob": "17f1904948bbb04cac1d26e36a86135e8deedbb7",
+      "sha256": "6a2d64351e47b7ff59e4d039988a6782b879111332233eda4a54c5b0c7ed3ed1",
+      "bytes": 13086
+    },
+    {
+      "path": "tests/r0024-particle-origin.test.cjs",
+      "gitBlob": "9c0737188dc329baf1f9bd23dfeaef1c2fcb797c",
+      "sha256": "33de2c9abfdfde90608620e62cf03fb32bb48eee59e5d78299109bbcdf356e24",
+      "bytes": 1525
+    },
+    {
+      "path": "tests/r0024-response-zone.test.cjs",
+      "gitBlob": "d3f98b94d13175ad0265453500514f58b69143ac",
+      "sha256": "a73d936c49de0ceaacf7434d199f2d92c5fcdc4c1e0dd2035f9b6345e2904555",
+      "bytes": 2738
+    },
+    {
+      "path": "tests/r0024-weather.test.cjs",
+      "gitBlob": "75d841c216048819c06dc6c87fff010084c133f0",
+      "sha256": "c3a963d95caadf2ef5bcb074629354ab70febccb448a97255905a0d0662735d5",
+      "bytes": 28432
+    },
+    {
+      "path": "tests/r0025-context.cjs",
+      "gitBlob": "034fd7059c2560bda4395f21753f3c03043276a2",
+      "sha256": "b98f647d6f5ed9ad575846283696ad367e3eb5ba522f24ea628e0d85018e60cc",
+      "bytes": 2642
+    },
+    {
+      "path": "tests/r0025-continuity.cjs",
+      "gitBlob": "fb1028296ce415b6500e16a3f6eec40550875cbe",
+      "sha256": "48693fe9cbff4998cca3f4ed25a268445f47f75163aee14a9dcbec4d5f5724a8",
+      "bytes": 4550
+    },
+    {
+      "path": "tests/r0025-lifecycle.cjs",
+      "gitBlob": "2f2bb55caa5655def2de27ec9d9b537db53d2a60",
+      "sha256": "bab8d1007d6241820de16f36a1559c7ef3b3e9c3f216061d583ed0bc832d2bcb",
+      "bytes": 10237
+    },
+    {
+      "path": "tests/r0025-mutations.cjs",
+      "gitBlob": "990d4132a62e8cdf9248538d8cecb2a2043ffd70",
+      "sha256": "2553e16a661830de7383095823e5cd4e3190a12859af7818b5cbf3b414099ea3",
+      "bytes": 18367
+    },
+    {
+      "path": "tests/r0028-closure-index.test.cjs",
+      "gitBlob": "2637a3f836b5127cf2aecbe7503aecf7d56ffba6",
+      "sha256": "f0d51188d8f42f393efc34613d8434dd47d84ddde4a260ded3771c351fbbb188",
+      "bytes": 4776
+    },
+    {
+      "path": "tests/r002b-pages-payload.test.cjs",
+      "gitBlob": "b4cc97c87f663bed2cae82eb16cad9ac1914e6a2",
+      "sha256": "4bff2e0397b8d8771ca1fbe61d1110eaac49fbb079dc50339ea2f6a4f214a897",
+      "bytes": 23923
+    },
+    {
+      "path": "tests/r002f-renewal-matrix.cjs",
+      "gitBlob": "891a6ab7ce95e73d7f45e782f2213c23aa4d6641",
+      "sha256": "3803226523fb151ed7b94b4222f2c4a5a2d6c8b558a6963337064f8fd569a688",
+      "bytes": 3602
+    },
+    {
+      "path": "tests/r002f-resume-prayer.test.cjs",
+      "gitBlob": "741d632749185a34c9f68f8e9d0023684dd28556",
+      "sha256": "fe1bcb62b02f5e46bcba56c4fa4e59f0d891f1ed4deff0226f4193b851358941",
+      "bytes": 12148
+    },
+    {
+      "path": "tests/r0030-mutants.cjs",
+      "gitBlob": "799727d2bb82d6cff82f6965df18d128996b5ce1",
+      "sha256": "86e785321071fae8179dc077509789b76a6a6a485ce3d96b0c1ebaf31db482f6",
+      "bytes": 5929
+    },
+    {
+      "path": "tests/r0030-reset-authority-mutations.test.cjs",
+      "gitBlob": "053c8d67a3ed6bf9dbe6cea2c6a368efaeb34b37",
+      "sha256": "4f654dc9bb55b4ba917e28db9a6fdddd90236d8177bce66e91ebb9d03056ab1f",
+      "bytes": 7887
+    },
+    {
+      "path": "tests/r0030-reset-authority.test.cjs",
+      "gitBlob": "d84b7ce736a89bb48936bc510a998e922f22dc51",
+      "sha256": "db02e8b22f1e44a65c13ac28c5d25f308276d52246e415f2dc26e5e51a8d81e7",
+      "bytes": 33421
+    },
+    {
+      "path": "tests/r0032-fixture.cjs",
+      "gitBlob": "747bb6186b0bd0c53d1f5dc522c116aef38b73f8",
+      "sha256": "b960bb9f23d6e24acd6b9e9e51cf78668da7a4ca473604ab59cd842a44f0ec50",
+      "bytes": 5791
+    },
+    {
+      "path": "tests/r0033-fake-playwright.cjs",
+      "gitBlob": "2139a9819d48137e26b4be8cea9edd22ec16d478",
+      "sha256": "c88ee2395c0a620e636b9303ecfad2d03eafa46b4c35fbd0ad8e6528bad7bbc5",
+      "bytes": 4968
+    },
+    {
+      "path": "tests/r0033-isolation-wiring.test.cjs",
+      "gitBlob": "edac0b92b726b078a2664ee562e01082e99fbec2",
+      "sha256": "b88ebfbeb7fb76b4b3dd2b9b98d7e1ccf186855a2dd667efd108628b9fad55db",
+      "bytes": 14521
+    },
+    {
+      "path": "tests/r0033-isolation.test.cjs",
+      "gitBlob": "390ed89cd443965a965b11cdb4198e23a824fdad",
+      "sha256": "775c1f621044b664e139114f95f4cc94b5d5630e54f3f9966b305fb55d2b9f95",
+      "bytes": 6383
+    },
+    {
+      "path": "tests/r0033-lunar-surface-gate.test.cjs",
+      "gitBlob": "337cea84d42857d8742337c3c0dcf995514a56be",
+      "sha256": "8d179757ee5f8ad3d80bd5dd19084c6f7b7945791095e81c27b613feeefe2fc4",
+      "bytes": 7545
+    },
+    {
+      "path": "tests/r0033-moonlight-gate-controls.test.cjs",
+      "gitBlob": "0c64032efb760b771c5f910b30016eee0ab543f6",
+      "sha256": "7f3399b39c146e629f38ad48d9fc75f45432c55025df3ff1e23bcea49784f28d",
+      "bytes": 5141
+    },
+    {
+      "path": "tests/r0033-presented-surface.cjs",
+      "gitBlob": "e9848d9f27170d1e6f6c1e34ce35063649988437",
+      "sha256": "57af92761db81e280d545a2f69140d3a2577387c9058c51b7ffcbf4a13bbb170",
+      "bytes": 1431
+    },
+    {
+      "path": "tests/r0036-acquisition-flags.test.cjs",
+      "gitBlob": "1f2286e173b096cef6594adc137c8440d1e39d74",
+      "sha256": "fe0fd43b634e6ca5105f2b37e44c86358486f096cea497d6c6788e45f497b42a",
+      "bytes": 4025
+    },
+    {
+      "path": "tests/r0036-diagnostic-purity.test.cjs",
+      "gitBlob": "47773edf7eae2cca3b5f5886c9ad462493fd2625",
+      "sha256": "d774638482b47abcf7454f1b0a19526199829a110de823884576988c725e5148",
+      "bytes": 15781
+    },
+    {
+      "path": "tests/r0036-mutations.cjs",
+      "gitBlob": "43e69c7e35aa7d316cbb0fb0cc3f2eb3fe003635",
+      "sha256": "ad2aec8cb50c35cd587427a97503de4d8b533a4ae539df99d669b3184f9367db",
+      "bytes": 7959
+    },
+    {
+      "path": "tests/r0036-outcome-records.test.cjs",
+      "gitBlob": "dfd1f01a0227f314613bd50d55760510a14dac8d",
+      "sha256": "49753cfef305d1ca9e0add83c304fa74dcbd3411e107e8e06ebeffde9e43f2e2",
+      "bytes": 8600
+    },
+    {
+      "path": "tests/r0036-v1-isolation.test.cjs",
+      "gitBlob": "b549dd3393c14440eef6efdd0dbbc47926c07eb4",
+      "sha256": "010c5708c06c20b33776fc78c4ba8484826206465269790a6e0d720849963376",
+      "bytes": 3561
+    },
+    {
+      "path": "tests/r0037-v1-wrapper-native.cjs",
+      "gitBlob": "e4c8f97db4cbc73e06adc86dcb74da4d25a158d5",
+      "sha256": "95633bdac848e2799ee164f643a42177446619b87d76c00fc2478c3b209e58bf",
+      "bytes": 9690
+    },
+    {
+      "path": "tests/r0038-f1-worker-dispose-inflight.test.cjs",
+      "gitBlob": "427ad55274ebd2e6e8160711c1cc0fa5b445f365",
+      "sha256": "eb4fc1f81c0e8f855852b5c94322ba1e05bf26ed318bf3c28d054d852975b203",
+      "bytes": 8311
+    },
+    {
+      "path": "tests/r0038-f12-moon-lightkey-reset.test.cjs",
+      "gitBlob": "e58fb62f6ba73080867a16491a51abaf1914c39d",
+      "sha256": "c001125c7d837f6e92852a720e4cc9a3663640cc8ec34921b39ac5df041e27a8",
+      "bytes": 7951
+    },
+    {
+      "path": "tests/r0039-b1-helper-type-reuse.ps1",
+      "gitBlob": "eb90e2bb570add07f73acec992585f0227c427a5",
+      "sha256": "15d8e4b0a42123755f62a4230a8a0d779dbfb1c6e90e7f8142a54336951cd101",
+      "bytes": 5933
+    },
+    {
+      "path": "tests/r0039-b2-entry.ps1",
+      "gitBlob": "159c13c2c8c0842a98e6bbf50f583d6b31d31c88",
+      "sha256": "4ff7e6c26deebcf965828ea5fbf5bb710e291ec85c2cbb4f22e8d92756a4cf06",
+      "bytes": 5664
+    },
+    {
+      "path": "tests/r0039-installer-probes.py",
+      "gitBlob": "a6c71f51fa68b871475f5cea6ba271c30b17d43e",
+      "sha256": "c42963fd73d44d16c7133fd6527e6ec97838ea1b22aa609498b507406a591da6",
+      "bytes": 6399
+    },
+    {
+      "path": "tests/r003a-cloud-wind-truth.test.cjs",
+      "gitBlob": "cbf7535a7c726de4230a1c053cb659444608a8ac",
+      "sha256": "ba34df579f07794642dbda653e292cc98f091535de34f1c3cbfd3938c5a0c77e",
+      "bytes": 5152
+    },
+    {
+      "path": "tests/r003a-docs-truth.test.cjs",
+      "gitBlob": "75c4d71a3223ca56f82d44bbe70d7b035daab7b0",
+      "sha256": "3bfd6d6e1c15c7503022265445e7e8fe4945615ee885c6464521f9549953f75a",
+      "bytes": 1641
+    },
+    {
+      "path": "tests/r0040-rain-red.cjs",
+      "gitBlob": "c714f7bd10145f7e2a303465ff4fbf2ec32257dd",
+      "sha256": "4a3d08dec492257539bd4a7af298bf5a6b92f9d83ac79a97af490cbbb07d91f5",
+      "bytes": 12692
+    },
+    {
+      "path": "tests/r0041-presenter-census.test.cjs",
+      "gitBlob": "e756c84aa5fc7611070061e20b2b434e5c45e732",
+      "sha256": "3a9e8e099eb3ee7f209b87423e5ef85d836e764bf51d66667b811a67a0fa5637",
+      "bytes": 3502
+    },
+    {
+      "path": "tests/r0041-preview-clear.test.cjs",
+      "gitBlob": "591712d897198df30e053d77e478f65211605616",
+      "sha256": "5fc0653548afb16f92b01388b64265bd7a1c3c189de8ad00981bfcd2eef14036",
+      "bytes": 7313
+    },
+    {
+      "path": "tests/radar-acquisition-scope.test.cjs",
+      "gitBlob": "d96f6d82e5177d1708f24ae70fa2930e5519a856",
+      "sha256": "65392f4b0c942a351f0d53ce177d795805685321fe08d6362294479ebaaa512e",
+      "bytes": 10920
+    },
+    {
+      "path": "tests/real-sky/chromium_startup_defaults_test.py",
+      "gitBlob": "46e6d117aecade22083830deee0a5bcc207134a5",
+      "sha256": "ed1426827996230056e970e2fc8ed1012e82e39ed8a4f5305d5439eea6377b28",
+      "bytes": 1461
+    },
+    {
+      "path": "tests/real-sky/cloud-transfer.test.mjs",
+      "gitBlob": "f8252d788a38f87f198c10a40e26644b2bfdc3d1",
+      "sha256": "60a2dfde751377e0e580d250f2a467d8a99bc463d7980a4165d1e8f2a618878e",
+      "bytes": 4557
+    },
+    {
+      "path": "tests/real-sky/cp9-elevation.test.mjs",
+      "gitBlob": "4564d743416b49aa73b2d702fc9f02a55896d32d",
+      "sha256": "ba0a430080db01c3a53e900c14627eb4baee859cd7fd81488ec049fb84a10379",
+      "bytes": 5448
+    },
+    {
+      "path": "tests/real-sky/cp9-mask-performance.test.mjs",
+      "gitBlob": "88a5080ada135b11bad822b2068312b695e2700b",
+      "sha256": "e2c8dc13cb5d9374b4ec767c997b31181c32749e59a43752944b01ecf43d0327",
+      "bytes": 1412
+    },
+    {
+      "path": "tests/real-sky/cp9-native-qa.test.mjs",
+      "gitBlob": "f2060cc67c73d4c6f51918f2085aefd8703c6ccc",
+      "sha256": "d728b03dc64a63968bd6439f256c745437613707b5c5ecbdf993bcf02516608b",
+      "bytes": 1245
+    },
+    {
+      "path": "tests/real-sky/cp9-ownership-age.test.mjs",
+      "gitBlob": "37697be51da5a61d36c06940d4aa5da90e5b07ac",
+      "sha256": "511220791daf77154accd81a383d6d8719417a31623aa445481faded38adfd6e",
+      "bytes": 1611
+    },
+    {
+      "path": "tests/real-sky/cp9-page-lifecycle.test.mjs",
+      "gitBlob": "19d69e4148eb8a5a7afd423f973acef6c5e51900",
+      "sha256": "7c55b503a28654653385c5eb1f187945381c5140e8b971644fa2a7c85412ffe9",
+      "bytes": 2027
+    },
+    {
+      "path": "tests/real-sky/cp9-presentation-cache.test.mjs",
+      "gitBlob": "5c9c880d8719b75752c58883050c3d1407046307",
+      "sha256": "087e845b9617b693c67d0496daefa2a421e34c7325622d0073975b3e8fb37b9a",
+      "bytes": 1583
+    },
+    {
+      "path": "tests/real-sky/cp9-scintillation.test.mjs",
+      "gitBlob": "3fa30b5ef1491d59290b87ce3017af9dc8a8dd65",
+      "sha256": "ee0673896e28bc92228e18e69c574078e165ddd8a4d9aa8ae3b3bfbd192e1b00",
+      "bytes": 744
+    },
+    {
+      "path": "tests/real-sky/cp9-worker-policy.test.mjs",
+      "gitBlob": "f1264329c864e1dc8a8dfdb5fdcd2e14ed7019b5",
+      "sha256": "649ab0f25ea58b4aa31945ff630ca7d046311895c2d92efce9c3e524ebbddfce",
+      "bytes": 1043
+    },
+    {
+      "path": "tests/real-sky/cp9_browser_runtime_test.py",
+      "gitBlob": "f6714c89a29c4c7f71ecd4cbf5fcdcfda4e3b2ad",
+      "sha256": "c13f998a3996844028b5fc1ba84712bde2a40dd4e7893cc9001f584c37fcbb89",
+      "bytes": 1518
+    },
+    {
+      "path": "tests/real-sky/first_complete_scene_test.py",
+      "gitBlob": "dfc0fee787325977991ac5aac6341c8aa4f03071",
+      "sha256": "4dfe62de5a39d632a7ffb6be7f01404de0f51988871f9da910bdd75fc66abc5f",
+      "bytes": 4863
+    },
+    {
+      "path": "tests/real-sky/generator_atomicity_test.py",
+      "gitBlob": "0569afb2496732adb8eb3787f0b2d5c142e86095",
+      "sha256": "c81b1cc35236e580fd9d7dcf4d4aabc8745ebd2040bd6bda9d88f8a1affba60e",
+      "bytes": 22197
+    },
+    {
+      "path": "tests/real-sky/geography_harness_test.py",
+      "gitBlob": "cdf5b7aa16a91ecfc18db52f8e07c3145ce32e12",
+      "sha256": "6d201b68856c4252a3822c67cb9e36dc080ebc2a7cc59baf7ad28559c00f706b",
+      "bytes": 2348
+    },
+    {
+      "path": "tests/real-sky/initial_source_association_test.py",
+      "gitBlob": "904fd5f103467b04cf5e7edf6b8529084f7b0a38",
+      "sha256": "5f3e6251a2707b7fe7561aac5b2260ec51d5d16f63b1cb88e1a8c79e1a5b2507",
+      "bytes": 4723
+    },
+    {
+      "path": "tests/real-sky/moon-projection-cache.test.mjs",
+      "gitBlob": "8687663517faddc2c78658672a3df3d7c4559d0b",
+      "sha256": "f5229193ff8e2bbe09ae2e345a70b6d9e385eb9fa5e77f9718d62bbef51ec9d4",
+      "bytes": 8990
+    },
+    {
+      "path": "tests/real-sky/moon-worker-fixture.test.mjs",
+      "gitBlob": "eb2c03c2a8513320850ef882136bded72b4da51f",
+      "sha256": "000385272d354c1ee921cb5d6e217221834d723fa36dedf90421504e1a2bbbef",
+      "bytes": 1845
+    },
+    {
+      "path": "tests/real-sky/moon_build_guard_test.py",
+      "gitBlob": "c1101f782fd42eb059405fdb4b53bc205011f390",
+      "sha256": "c1a55820b225509606215e7357bd6cb0f733371dfae368a9bed09fc63c878e48",
+      "bytes": 6628
+    },
+    {
+      "path": "tests/real-sky/moon_continuity_observer_test.py",
+      "gitBlob": "6810fc39f59c3ae7533785202b0e94f500ad7d2c",
+      "sha256": "e5625b43843e583385c5eac8a1db30d7f7d5cd69f79f3a66fb31286dd30fb30d",
+      "bytes": 1763
+    },
+    {
+      "path": "tests/real-sky/moon_runtime_identity_test.py",
+      "gitBlob": "75f78869bb22d52dee0c9df62743687652fbc0a4",
+      "sha256": "e4f125f4eb950954a5be8759fd362dd8e9f49b694d15c434c09648ecc90691b0",
+      "bytes": 1147
+    },
+    {
+      "path": "tests/real-sky/native-assets.test.mjs",
+      "gitBlob": "a91f27bf3b0521e4231c1b71d3f7c7541c7020f9",
+      "sha256": "3f64d6223d9289e4b676c675139402e3a0f1cac3816a55308614c32f83f62893",
+      "bytes": 4627
+    },
+    {
+      "path": "tests/real-sky/native-bootstrap.test.mjs",
+      "gitBlob": "8a24acdc01f5c5448157e7fc564fcb2e56e7b355",
+      "sha256": "8d751384617ada639c488eb5a4b2c0faad8ef9d80979236b6a8b1090f883782c",
+      "bytes": 3662
+    },
+    {
+      "path": "tests/real-sky/native-celestial-startup.test.mjs",
+      "gitBlob": "627d3f7d5b777aa7630f48862140ad4f2ec384c3",
+      "sha256": "36e9c44343d76047be0e6a50199057f290b0712f478c609b8bd422c07f91f46d",
+      "bytes": 3345
+    },
+    {
+      "path": "tests/real-sky/native-cloud-unresolved.test.mjs",
+      "gitBlob": "2520d8047e5ff634afc1afd15c774f7097f77cc0",
+      "sha256": "b89b7a8d0226ebfb5668d6c3e7b6e412ba98796fc8b1b19b9585d75deb53fe2c",
+      "bytes": 4096
+    },
+    {
+      "path": "tests/real-sky/native-composition.test.mjs",
+      "gitBlob": "80ca575768d7d2bedbd40737a7c642c6754b47e3",
+      "sha256": "5831fcb27611ceeeb240dc42d4b2a8b98af81bd35c8c282be39b195465723a90",
+      "bytes": 5492
+    },
+    {
+      "path": "tests/real-sky/native-construction-ownership.test.mjs",
+      "gitBlob": "3ce847840271e97385f1cd9929e980deb9416f1b",
+      "sha256": "9fa77f24b9911b42c59278d95b0b0c1a0b387880b17fbdb7f67c36fb0a7286b3",
+      "bytes": 29381
+    },
+    {
+      "path": "tests/real-sky/native-contract.test.mjs",
+      "gitBlob": "ad01cc92a98ff6e553253c68d308d92bcd9ba102",
+      "sha256": "c77c58ff04752e60d525c6e289681a3f4132c83fcb3efcdb66dbe06d1168e449",
+      "bytes": 3539
+    },
+    {
+      "path": "tests/real-sky/native-display-geometry-cache.test.mjs",
+      "gitBlob": "234c1488a79e3859cba3ac85053516b9dd9bdd94",
+      "sha256": "22cdeeea16df123b2adcf55c1bb2025edb3726d57d42f5cc19e29af8724b20e2",
+      "bytes": 4574
+    },
+    {
+      "path": "tests/real-sky/native-encoding.test.mjs",
+      "gitBlob": "7459e792d4fa77edbba72ff3ae21a5cd43390f30",
+      "sha256": "e9cea0b936fb63e5ff895b13dc32de168b2b2d568f064d62dba7088d3d777e4c",
+      "bytes": 2260
+    },
+    {
+      "path": "tests/real-sky/native-engine.test.mjs",
+      "gitBlob": "8298d0868dba6ac22ccd993f326a62d51c7f2a12",
+      "sha256": "e295994a6e3dc13d2760c358849973b8fb4fcc02f4b84106e19802539a65c0a9",
+      "bytes": 4193
+    },
+    {
+      "path": "tests/real-sky/native-first-paint.test.mjs",
+      "gitBlob": "946030316548dff6b2966a75b269d2254a7261c8",
+      "sha256": "446ef428ff12c73b6e439965c6193dfba5e652aebf222134e02523abf3284833",
+      "bytes": 11938
+    },
+    {
+      "path": "tests/real-sky/native-geometry-census.test.mjs",
+      "gitBlob": "f513db485670f9286144f2ad5bfc17cb191847ca",
+      "sha256": "224491392e067bad08451558f42f62f58ef7723b372fee748757480ce079bf8c",
+      "bytes": 2294
+    },
+    {
+      "path": "tests/real-sky/native-head-handoff.cjs",
+      "gitBlob": "484e64f980ff7c932c1b37c0cf41c52f3f0afc04",
+      "sha256": "f176f20b82dc8a82c1f2f806e26b4f852c25860024b7f012e006dae0fc9a0f51",
+      "bytes": 5860
+    },
+    {
+      "path": "tests/real-sky/native-horizon.test.mjs",
+      "gitBlob": "c1fff529fd673d83edc01adbb8eb80afc4c32ee8",
+      "sha256": "019fda15730021d6606e7711e158c4839a8e87bc74aa99122071dc7f23e0f256",
+      "bytes": 1862
+    },
+    {
+      "path": "tests/real-sky/native-host-composition.test.mjs",
+      "gitBlob": "ee6dbeef4e7cce683230cbacb2f11c9e5e8a9522",
+      "sha256": "4014174619c1015eeb4e28ed82f4427f3817a53d0b97e4a106a9e9dcaa0da386",
+      "bytes": 17934
+    },
+    {
+      "path": "tests/real-sky/native-host-encoding.test.mjs",
+      "gitBlob": "a28660c05e052cb0421dfd13aeaf5cf99f27a214",
+      "sha256": "0fae41194c967cc19c2b5deb22599a6caa535ea8415e575bdea9ad528d6e4fc6",
+      "bytes": 2095
+    },
+    {
+      "path": "tests/real-sky/native-host-streams.test.mjs",
+      "gitBlob": "fb1d27ec392b2c76dac9d92d65d0ed41fad8ae67",
+      "sha256": "5095e9b3da478ec286616bb8c655b4da22afd51b0e90c98a0d831280da0b09ca",
+      "bytes": 3886
+    },
+    {
+      "path": "tests/real-sky/native-identity-minimality.test.mjs",
+      "gitBlob": "0c8305c5b95deb5ed9da7bad767da3a77a6ff3e2",
+      "sha256": "bca3e4d23edac32f76ee7b1e469a999b0c1e70fd7d2c94e62bdf618b75b7f1df",
+      "bytes": 13397
+    },
+    {
+      "path": "tests/real-sky/native-lifecycle.test.mjs",
+      "gitBlob": "40b9fddeda7fba11ff79d4fd8268995d0da0ac73",
+      "sha256": "cab8ade0346eb097cb3c64e65cf8b3828e2447d2a9f368da3cce4bfd0c947026",
+      "bytes": 6496
+    },
+    {
+      "path": "tests/real-sky/native-lunar-boundaries.test.mjs",
+      "gitBlob": "34ade132d44458cd3c38a9c24bfbfe993e1945b4",
+      "sha256": "f50e240d8b377e96884c149c0fa0eefbda27ad3b7317321be7191b38a209ef1e",
+      "bytes": 6212
+    },
+    {
+      "path": "tests/real-sky/native-lunar-cache.test.mjs",
+      "gitBlob": "06f0a5652a50c788c2441f6f6fdc1a9fbd46a8cf",
+      "sha256": "9ce088ee265c8bdfb8d4d7453052c63b10d1bf47258301ac31849e35c01e2cc9",
+      "bytes": 2602
+    },
+    {
+      "path": "tests/real-sky/native-lunar-component.test.mjs",
+      "gitBlob": "8a8d61dd964654539abb3bf6b62ca71fa6a680cc",
+      "sha256": "2dcc6ed9af33b337d4f2a035085231220a3fdef063737f9637692fbbe8b19873",
+      "bytes": 6140
+    },
+    {
+      "path": "tests/real-sky/native-lunar-display.test.mjs",
+      "gitBlob": "8ac2495925e81f54ab5e58f0d305b0458c35ba8a",
+      "sha256": "206137a0b3d195a9568984b2277df5582d800cc3559f566921a53ad841ac2436",
+      "bytes": 6940
+    },
+    {
+      "path": "tests/real-sky/native-lunar-fused.test.mjs",
+      "gitBlob": "f11f528ac671c5367a12826ea9db27dfdba07366",
+      "sha256": "726c60f5f63ec30fe1d573d611e8ebfa9fecc1084b0c5b711b28c048d58f1b74",
+      "bytes": 3829
+    },
+    {
+      "path": "tests/real-sky/native-moon-admission.test.mjs",
+      "gitBlob": "e15a3dcd6a9d00ca0be34a2c1afb2cdf052cab18",
+      "sha256": "8005377faebf0b1f4731d9b9b7d0a58e1810023f51d3fb7e463a5a2c02e83ee2",
+      "bytes": 1785
+    },
+    {
+      "path": "tests/real-sky/native-pinned-contrast.test.mjs",
+      "gitBlob": "fbbf7d83dcedd3970b3ded4acb5a12d5d8daa505",
+      "sha256": "3d15a321a48c3d081a629e1b7374327f7d7738f1230dc8c5628d66f7fd92b850",
+      "bytes": 1608
+    },
+    {
+      "path": "tests/real-sky/native-prayer-arc-samples.test.cjs",
+      "gitBlob": "e40d0ac78fa0001cf015d06536cc153ac7a164e6",
+      "sha256": "797620dbd62c49e81b3c724def2e215219b74bd45621213ac669cd7bd197b51d",
+      "bytes": 4048
+    },
+    {
+      "path": "tests/real-sky/native-preservation.test.mjs",
+      "gitBlob": "73e91e61d4efa7bc1c44738ae4c9264949d6c8ce",
+      "sha256": "b188530d3ef1d7d38cdc83cd8bc979285dfcdde4cee6afe2e57c5626f0d4b492",
+      "bytes": 2069
+    },
+    {
+      "path": "tests/real-sky/native-preview-host.test.mjs",
+      "gitBlob": "3a554357e78f656cec1142c6956b33420e93863d",
+      "sha256": "7ab93000a30edb219de1a2a56e70b84da6a17879396fcdb983ad0ae565de20b8",
+      "bytes": 22136
+    },
+    {
+      "path": "tests/real-sky/native-preview-lifecycle.test.mjs",
+      "gitBlob": "f07e2fb66ae66410fe63b7ba775a3019cd207407",
+      "sha256": "8431fc6d5e0b12cd0d3f94cbc4692d4af2c9808c300c991bb66041f769d9fcdb",
+      "bytes": 8100
+    },
+    {
+      "path": "tests/real-sky/native-preview.test.mjs",
+      "gitBlob": "3acc487c05d6c339574ae96c89ac92e2b86e9c17",
+      "sha256": "a7c2a64269ee59b424481e75081b582c63f36506686786836591674ec35278eb",
+      "bytes": 20820
+    },
+    {
+      "path": "tests/real-sky/native-rate-availability.test.mjs",
+      "gitBlob": "2a23e6001b17e08525f1d4f95159600bdaa59d9c",
+      "sha256": "b68e1ac889e63c633ce39480b185381d25bccdc927bf907b4a4e20154304a808",
+      "bytes": 4163
+    },
+    {
+      "path": "tests/real-sky/native-scenes-81.json",
+      "gitBlob": "29647229036722bb0f7ed6288070c1ec0b922f09",
+      "sha256": "c32fb0feade9db6945e065744b5c9e5c4b6d263e035609e89b9937965c692fee",
+      "bytes": 661
+    },
+    {
+      "path": "tests/real-sky/native-scenes-82.json",
+      "gitBlob": "f4baf1ba662655da509f04c19477d29f57b66dbc",
+      "sha256": "dcfaf801c2fc3128982c9f1bb35ec67e2446851399dc7d36f39787a9670f97b0",
+      "bytes": 2579
+    },
+    {
+      "path": "tests/real-sky/native-solar-publication.test.mjs",
+      "gitBlob": "3fd077db53895b4f144b62e46cdfb96fdd6799cd",
+      "sha256": "c36416bae3e60dda39406f2f99804353a14660435388a0e64eb19b234d982e24",
+      "bytes": 7798
+    },
+    {
+      "path": "tests/real-sky/native-solar-startup.test.cjs",
+      "gitBlob": "3592961d0e79b622eabe1866f0f37cf2dcd111be",
+      "sha256": "47850abbc813930bacc53a62e268558744b22ea29533804de349c8fced3a7edc",
+      "bytes": 6881
+    },
+    {
+      "path": "tests/real-sky/native-star-preview.test.mjs",
+      "gitBlob": "0cec0dd18d3a67f0323f627756014cebd16909c3",
+      "sha256": "c8ce5ed6d5ee0e99947267c2399fca0e1a64e5703fc9666218f32d05bad8adc4",
+      "bytes": 10210
+    },
+    {
+      "path": "tests/real-sky/native-startup-critical-path.test.mjs",
+      "gitBlob": "3990a7278fc75d8412c574a3fef7e5c63d6d8fb0",
+      "sha256": "9d25cf91cd63f53c4828112f5dfb74e3931a7f46135e2a0cf5eecc186571f450",
+      "bytes": 11870
+    },
+    {
+      "path": "tests/real-sky/native-startup-handoff.test.cjs",
+      "gitBlob": "ae58e01ee4aa36dbf6b10c7e11ce315df8c3c0be",
+      "sha256": "ac10381ac93120a7ac951f62b5162fce7575f8b5775134c80a639cf49e0ff587",
+      "bytes": 3628
+    },
+    {
+      "path": "tests/real-sky/native-weather-withdrawal.test.mjs",
+      "gitBlob": "fd0bcd7f3f116f48d27ca934b503215258f0f8aa",
+      "sha256": "3297ba2119eff22ecc0229cc09f8454a708db921fa701f7aebaa670c25efea3b",
+      "bytes": 14440
+    },
+    {
+      "path": "tests/real-sky/native-worker-lunar-display.test.mjs",
+      "gitBlob": "562b5bd4d52b245bdfdf956ba282fb9be8779b0b",
+      "sha256": "c56a18334e327e215c9ef0a75c4815bdeb34724f705d01e107acc9a0461297f7",
+      "bytes": 3772
+    },
+    {
+      "path": "tests/real-sky/native_entry_order_test.py",
+      "gitBlob": "717ff82719875e3dcac1797b9c013696e1235d04",
+      "sha256": "14cc6b81af142ddfdc1cee45138184fff825017aaf7f62fee55f465106246066",
+      "bytes": 2676
+    },
+    {
+      "path": "tests/real-sky/native_horizon_build_test.py",
+      "gitBlob": "241d9919209968f311b012fbd8c600530592c294",
+      "sha256": "05798801d3e76cc2c4d3d9946bdb90278a76caa75d0c3de5882d2fffbb7bcb0b",
+      "bytes": 697
+    },
+    {
+      "path": "tests/real-sky/native_spectral_cache_build_test.py",
+      "gitBlob": "0af32685c5e81562a339e32497f187a177a7aafb",
+      "sha256": "36f2c27d75cfb0c3453c1304357c998ff5b0e30725896d68173f67a689bce76d",
+      "bytes": 12606
+    },
+    {
+      "path": "tests/real-sky/platform_acceptance_test.py",
+      "gitBlob": "d31a8297fdb1c6de27d40418f8a5cbe723389882",
+      "sha256": "da26f0243c1f6f12f4e733b4ecf5772fe601c91d3a493f233c610ea6919a24e3",
+      "bytes": 3632
+    },
+    {
+      "path": "tests/real-sky/playback_publication_gate_test.py",
+      "gitBlob": "5b8e1b15690d53514c834ed9b6c071d389180b89",
+      "sha256": "a8eeaad383f797e046157baec202eec0c8d9aa90626a355452653f9d42a26e72",
+      "bytes": 1325
+    },
+    {
+      "path": "tests/real-sky/presented_sky_owner_test.py",
+      "gitBlob": "cbbda727a29fb2e591332bfa34124b0e2ed3cd61",
+      "sha256": "61ce8579a30854e9c6e65f41612462817137bdb55121dd0c3b079c5728f7e8e5",
+      "bytes": 1422
+    },
+    {
+      "path": "tests/real-sky/r0034-a1-aureole-lattice.test.mjs",
+      "gitBlob": "628c98ff1efd4dab034332debf8a81d3699612c8",
+      "sha256": "01e62fd3ff591d872a97fc64eb9a0784a3ae98af82ead9d668d79da6f46ef978",
+      "bytes": 7666
+    },
+    {
+      "path": "tests/real-sky/r0035-scintillation.test.mjs",
+      "gitBlob": "48c64cd663d0558279433ca7035b627f91840335",
+      "sha256": "116f37450334f2966754e72bf2713f969eb484d38bbd95aece3896f0d2092d5e",
+      "bytes": 49209
+    },
+    {
+      "path": "tests/real-sky/spectral-fit-cache-fixture.mjs",
+      "gitBlob": "1b15dd86db22ced62a3cc5e216227ffd2e368bf7",
+      "sha256": "6a970712f3b7ae8efeca86487dc9fca990317d804709ba1829dbd0c02f32d9d4",
+      "bytes": 16011
+    },
+    {
+      "path": "tests/real-sky/spectral-fit-cache-generated.test.mjs",
+      "gitBlob": "c3513f9a899a47bae8ecf7c4f8a3aebf50ab8121",
+      "sha256": "7674b1cf5d07c72143a1a779b82441821122c9892d213d602e81e52c9d90d3c8",
+      "bytes": 6931
+    },
+    {
+      "path": "tests/real-sky/spectral-fit-cache-mutations.test.mjs",
+      "gitBlob": "0199eb00055e9ce334f118ecbc76ac7510c07c1e",
+      "sha256": "889792c5d72acba4925f9522d60d0d658d81b00c7b563b2ae03ae4be2041f2a3",
+      "bytes": 4317
+    },
+    {
+      "path": "tests/real-sky/spectral-fit-cache-oracle.test.mjs",
+      "gitBlob": "44c3fa0403d4430158253ba0cb35179e98b91915",
+      "sha256": "1177536f004bac1f70299e68a9393a06ba659ce52e1b767ab5b04e7e8510c368",
+      "bytes": 8337
+    },
+    {
+      "path": "tests/real-sky/spectral-fit-cache-state.test.mjs",
+      "gitBlob": "d4fe61092199727b8327c1d16501e6f81888fddf",
+      "sha256": "d4e584550ec8c7dd7702687b50c418af181438bc094c8bcb2ab9435dcdc0afa9",
+      "bytes": 7803
+    },
+    {
+      "path": "tests/regression-population.json",
+      "gitBlob": "065e6fa7867882ca56c8529f68cf5f3fc810b4c1",
+      "sha256": "daf89e99137642d5b7035b3ca650aa6035b95d1ec5e2f682832bdd6090ddb86c",
+      "bytes": 72026
+    },
+    {
+      "path": "tests/render-liveness-containment.test.cjs",
+      "gitBlob": "f18306b138ea72c674e0189d1793412d937e3fdf",
+      "sha256": "034331b14c12d90a0a9616d11abc7c867f120290cb8d80dff3175771f0f5c120",
+      "bytes": 29749
+    },
+    {
+      "path": "tests/rlgwo-docs-contract.cjs",
+      "gitBlob": "d5de5b9133891437f5282aa456a14f8bfc0cda7b",
+      "sha256": "4bf292951aad293b25b6dd934a3c8833a92716f5fca100d6484be47ca61eacb2",
+      "bytes": 47480
+    },
+    {
+      "path": "tests/rlgwo/.gitattributes",
+      "gitBlob": "82bbf3e6959454998fe3a8f54e653a84d196d486",
+      "sha256": "c076c7809d842a4acb6a6c1d7e785a95f68db9789e5e6889dfe1bdfcc6fe6523",
+      "bytes": 439
+    },
+    {
+      "path": "tests/rlgwo/R0002-cases.json",
+      "gitBlob": "594348f6c7c1ceba6ffbb48332a34898b3587ff9",
+      "sha256": "59b1679994e78c7b1856cc9af388bff88a0581d082fe9b215e45c85985e7e9f2",
+      "bytes": 184162
+    },
+    {
+      "path": "tests/rlgwo/R0004-cases.json",
+      "gitBlob": "1296542439240cf9801ec80aac19ef00354a4a10",
+      "sha256": "2224d1cddc962ee17c5e549d2893e368fcefdaab9d8821a3b5c39ceef5915b23",
+      "bytes": 136097
+    },
+    {
+      "path": "tests/rlgwo/R0006-cases.json",
+      "gitBlob": "c585ec511662ce982e01c175cf790ac193798a1f",
+      "sha256": "6f0b6b34441441ee621d461bb1928484f1136690c9ed4d30c0ce43503170c803",
+      "bytes": 58850
+    },
+    {
+      "path": "tests/rlgwo/R0006-promotion-polling.json",
+      "gitBlob": "f5fe4c6072694d9b0a474f2a2096b070f9923c65",
+      "sha256": "66b59afd2af1b9d8b2fd7ca9b8dc81b9af7deb796e55c06daff5658ffa0f4baa",
+      "bytes": 6447
+    },
+    {
+      "path": "tests/rlgwo/R0007-cases.json",
+      "gitBlob": "4def04c87e213cbc7c2b0de7da2ecb1504472255",
+      "sha256": "714f68e47f0ac82626fd7a018686022d0613f33d0fd65ec5458bcfa50020d5e5",
+      "bytes": 132993
+    },
+    {
+      "path": "tests/rlgwo/R0007-font-ingress-recipes.json",
+      "gitBlob": "013c7b924a0dc6596612ad9e18ae589e47577154",
+      "sha256": "e67108cd22a73489dd3a8fc9e96796fb0b40795836edf247dc15c474a92f1fe4",
+      "bytes": 23633
+    },
+    {
+      "path": "tests/rlgwo/R0007-font-use-recipes.json",
+      "gitBlob": "9461f8fb342c254022d8c1f888b598105e59436b",
+      "sha256": "c49212867eec372aed08a95373b17d14d97cca6a7cf67eb6e99e9865fdab22d1",
+      "bytes": 18155
+    },
+    {
+      "path": "tests/rlgwo/R0007-native-request.font-ingress.json",
+      "gitBlob": "4c4e9cea28e81350b88cdb3a06980fcce724f659",
+      "sha256": "47fc789210cabf470e641b876a25e3ecfbe4927477c60b6799acfd2fd1cd7f2f",
+      "bytes": 610
+    },
+    {
+      "path": "tests/rlgwo/R0007-native-request.json",
+      "gitBlob": "0052648e182aa859de1bdfc555251169e86b3d06",
+      "sha256": "bba3c99879c544440b307902e7080c65d253526bbc9d05dce4959516bc29a00b",
+      "bytes": 730
+    },
+    {
+      "path": "tests/rlgwo/R0007-next-event-recipes.json",
+      "gitBlob": "598ad52ba5f2525e48c736e4239ecc60ade0fd66",
+      "sha256": "23dc2b48e41675333951909692d6b9f4f1e07f11bf97fd47d769f44a1995baae",
+      "bytes": 253867
+    },
+    {
+      "path": "tests/rlgwo/R0007-preservation-cases.json",
+      "gitBlob": "7d0cb53f576a437bd817e5d0970eee1693ba9dba",
+      "sha256": "493c0099770d36f6cfe3c481f48877e800017dabea4b1a4c20a255801405f9ca",
+      "bytes": 15305
+    },
+    {
+      "path": "tests/rlgwo/R000C-cases.json",
+      "gitBlob": "6bc85e843916b9fb33a039c3484461438d00a122",
+      "sha256": "268d820ff632135eb86ed92f3650b619cac71440eef2e282605d00dcd4749f67",
+      "bytes": 25363
+    },
+    {
+      "path": "tests/rlgwo/prayer-browser-fixture.cjs",
+      "gitBlob": "7d928561405bb727fed111017c8516d552611dcf",
+      "sha256": "50642398dbb3ebacb36912cb2977b69e1520d60aaaf5f2dc4d2de63db6c107d2",
+      "bytes": 15339
+    },
+    {
+      "path": "tests/rlgwo/r0007-public-observer-control.cjs",
+      "gitBlob": "f2ba8c0efbd3303d64807279511a3947d71c5b4b",
+      "sha256": "9325844b8f1048e91f7b53ad033854950b00c791f8d045af5ab0ea1fd5a56e43",
+      "bytes": 4518
+    },
+    {
+      "path": "tests/rlgwo/r000b-no-timetable-fixture.html",
+      "gitBlob": "e9e77f485f0b940cc53ae6e753002913e8254419",
+      "sha256": "fa2dabc86f98725a35dfbbaf00868e7791e223025a0ebab235eeb40048ae2120",
+      "bytes": 34208
+    },
+    {
+      "path": "tests/rlgwo/r000b-weather-fixture.html",
+      "gitBlob": "fb3a74bd0ccff112f27bd952e64da5ba387b3885",
+      "sha256": "74f4b743a831760fae84dba5bb2e1dae8d6af901786876a46c9ce532854ccda5",
+      "bytes": 18342
+    },
+    {
+      "path": "tests/rlgwo/weather-browser-fixture.html",
+      "gitBlob": "ebc0636d445a72d7543b36ab123d784a8c25c2ff",
+      "sha256": "917c651c95184eab56e72701a73a2338d3cf1e3131f38af40c4bcd77203de26f",
+      "bytes": 17318
+    },
+    {
+      "path": "tests/scientific-inventory.json",
+      "gitBlob": "0e9a6af45d77e3e3cec21bd18f370ca82bef238a",
+      "sha256": "fdb89d66b48ec623d775fca9d3021e424a7e7d7983dcb115c02377fc2ef2cbc4",
+      "bytes": 62216
+    },
+    {
+      "path": "tests/site-elevation-binding.test.cjs",
+      "gitBlob": "aafba05161cb259e934d75154a2de69b970d939f",
+      "sha256": "a1dfca88a643ea30d13d01e60b456e863d6d93d4d8a785d66d1694af33f15918",
+      "bytes": 6449
+    },
+    {
+      "path": "tests/smoke.html",
+      "gitBlob": "2f6b4f30d137e0f7abc8ea67cb817bcae52cf3f4",
+      "sha256": "4c11b9ee3bc1497150effb597723dce261b430c344c8682750eb8683056dc050",
+      "bytes": 50156
+    },
+    {
+      "path": "tests/test_install_select_asset.py",
+      "gitBlob": "aba3ac8f01cafb3affe47b8268d2fed91a2b28ba",
+      "sha256": "90d51d17828b4ac89ea781b64d004bc9620655b9feb5ea4f4962d1d7914abcfa",
+      "bytes": 7482
+    },
+    {
+      "path": "tests/test_installer_preview_normal_profile.py",
+      "gitBlob": "78343e30978229bd00a66a6f9ac107b5a2d77d37",
+      "sha256": "aed9273a0f9563bac94815c7f6ba7bbd685d6bdebf066c32f4721e8c991ec5e0",
+      "bytes": 8838
+    },
+    {
+      "path": "tests/test_native_regression_runner.py",
+      "gitBlob": "7e90382532cb2c1a6d0ff8fc9ceda0894b358663",
+      "sha256": "b4812e212a9b19bca434521ef6a5648d7cfa1127976e2f7b87faadb3dbc43241",
+      "bytes": 72265
+    },
+    {
+      "path": "tests/test_r0007_font_ingress.py",
+      "gitBlob": "541944bd16d4dd39bf8b5e32649aa3117958c2f5",
+      "sha256": "6fac473d38bd621167f11e6f174d089aa6859941f0cb7eff060a1f21c45b871f",
+      "bytes": 83143
+    },
+    {
+      "path": "tests/test_r0007_native_qualification.py",
+      "gitBlob": "da6f9100e16c62ded7973b2b2b7444fb51dcd8f1",
+      "sha256": "358cae9819d8ed140327439df28080c1bbeddd406db207b5527697b318543899",
+      "bytes": 31784
+    },
+    {
+      "path": "tests/test_r0007_native_request.py",
+      "gitBlob": "1329db0d83cbd17af527057ef787e6367fe71911",
+      "sha256": "84a5935bf6145411d292c96c57d88ad6e1ee6a111a64bda0ecc3a5fff9477feb",
+      "bytes": 34705
+    },
+    {
+      "path": "tests/test_r0007_operation_timing.py",
+      "gitBlob": "de8447bcc08cf7cda183cbd297e6c753689b6a04",
+      "sha256": "d2e46533d1723b61c5314a2a325f659203874a588e90caa8f221221fd892afd2",
+      "bytes": 6064
+    },
+    {
+      "path": "tests/test_r0007_public_delivery.py",
+      "gitBlob": "abcdc7c8aaefc0c8a3fc4f24ac7eddaf8e9d31c2",
+      "sha256": "8b664f1c38d31eb8687421b9ef1ce887c08f70457500e7ff4f1ac36786196474",
+      "bytes": 23085
+    },
+    {
+      "path": "tests/test_r000f_native_helpers.py",
+      "gitBlob": "399a3fa8caad92d5f126f314113e6b198f26bb47",
+      "sha256": "d2d8f253c6155fc70aaec88d033ad44de09cb42a3bd74d30d29acd5c4ac3ee3e",
+      "bytes": 3159
+    },
+    {
+      "path": "tests/test_r0028_channel_scopes.py",
+      "gitBlob": "83878d9b94a3e7306268b0b904323a05ffce50d2",
+      "sha256": "070dec98be4b508875b3b4ae6ef792195ea8bc9f32f35fe4ef7938a1866b0ccd",
+      "bytes": 27609
+    },
+    {
+      "path": "tests/test_r0028_fixture_evaluations.py",
+      "gitBlob": "0ae91fbb3e87e89c42b3118f9b4c73c83bf780e6",
+      "sha256": "00c5011af60ffccd888f95577fa6b7f03e0f4a4c6f6fd66002487f543f77b926",
+      "bytes": 20902
+    },
+    {
+      "path": "tests/test_r0028_interruption_evidence.py",
+      "gitBlob": "2abe38c2166068a556ef398588a503c442704132",
+      "sha256": "526e43a9e41bce4bf5499165b65f7c6cc9a3a7f76de9c68679e443c16c7bd0f3",
+      "bytes": 19617
+    },
+    {
+      "path": "tests/test_r0028_mutation_sites.py",
+      "gitBlob": "0381d807689be3c3342f8cc6a9a4f3d33afeeb4a",
+      "sha256": "3c1fcfe4ff7244f418f2907a5a02a83299e04beb95500e271f766551dd544b22",
+      "bytes": 27442
+    },
+    {
+      "path": "tests/test_r0028_node_runtime.py",
+      "gitBlob": "39efe038d4a9cd46c56b8108e865441dd49d4e1e",
+      "sha256": "5e92339e37049a0d03d8c2dcd340aa7cf3c7c01730dd84d12e895cbc70499df6",
+      "bytes": 52485
+    },
+    {
+      "path": "tests/test_r0028_outcome_model.py",
+      "gitBlob": "115f3deb5b19f4f4027c269373e1840d318e16cc",
+      "sha256": "a143ac90e8414f6554beb272d8ffe94aa5eade0ca4e324caa6bd5203f8981597",
+      "bytes": 22564
+    },
+    {
+      "path": "tests/test_r0028_python_runtime.py",
+      "gitBlob": "1ec8aac0438bf6913c7b2cd35a9085a88606f287",
+      "sha256": "44f6b18773179cfcc17e13389a1a7b4231de57d2ffffa848f84024fcab72aae7",
+      "bytes": 36958
+    },
+    {
+      "path": "tests/test_r0028_scientific_binding.py",
+      "gitBlob": "e58b54497b329b690f299006d24ef771087277b6",
+      "sha256": "e8853cee08a4a9e2068fc25f6aab66afec0b5ed0c013fde37b416218092111ac",
+      "bytes": 40678
+    },
+    {
+      "path": "tests/test_r0028_scientific_inventory.py",
+      "gitBlob": "aca70c1975607c0a649b57a7fc9b996a5b3170b2",
+      "sha256": "388f218c7c56b0ffacae7b7a259e3e19fc7c4c65601596ed603827550be5ca0e",
+      "bytes": 44844
+    },
+    {
+      "path": "tests/test_r0028_source_binding.py",
+      "gitBlob": "538a27460ec5f83e06ea21cc6b1426c55adb4bce",
+      "sha256": "910d2458d543c74401d0d545f991cb58315f444de43a5a84323094dd67c2c526",
+      "bytes": 7709
+    },
+    {
+      "path": "tests/test_r0028_structured_evidence.py",
+      "gitBlob": "0ebe7f76b7b7115211688cc646309033a19d92b9",
+      "sha256": "13c85ccdfe7f5dad947add3c6209b530bd1a737aa43f63604e73f3de3a379a16",
+      "bytes": 11009
+    },
+    {
+      "path": "tests/test_r0028_unittest_outcomes.py",
+      "gitBlob": "979b1449f744cbac029f7236a2e152ec3e1959dd",
+      "sha256": "d60ecbdbc7014791981b68e51ae48731da1d627119366122a7196c0b54493bd8",
+      "bytes": 13531
+    },
+    {
+      "path": "tests/test_r002a_qualification.py",
+      "gitBlob": "c5a4ff2ee5c72e7578314e57c5f78ff338ecc6c6",
+      "sha256": "a497c807fc45cbe1b6f566254f131d1bc7d3e84a8b43636280e41f98641923c6",
+      "bytes": 48847
+    },
+    {
+      "path": "tests/test_regression_ledger.py",
+      "gitBlob": "5b4cd154cc7b3915c9081f2d72ae4a4d5662e9b7",
+      "sha256": "ed5807b6eede14001c8d87e4acacf57d69fa7a6aa83b57a2aa11da5410e674fe",
+      "bytes": 101369
+    },
+    {
+      "path": "tests/test_solar_continuity.py",
+      "gitBlob": "2079290da0158f403386d992f3f53b66c9adc83f",
+      "sha256": "f3ec4afc6073a8f76e1538645cf2e010a63475d6c5f2e2474bdb286079179288",
+      "bytes": 2986
+    },
+    {
+      "path": "tests/test_verify_v1_pages.py",
+      "gitBlob": "08992af105e845db48bd3cce7976713dd010bd25",
+      "sha256": "f3ce9e2a7f240fccc70d2727cd704f07beebdba99be68994293e9d54cfcc8418",
+      "bytes": 11722
+    },
+    {
+      "path": "tests/timezone-authority-state.test.cjs",
+      "gitBlob": "bd042cb26e64ab671655597f87350a4280432502",
+      "sha256": "351bf74f026962604915c8e15edb90c7e8a75d7a48ff1eceb8933375ba6e0110",
+      "bytes": 14913
+    },
+    {
+      "path": "tests/v1_browser.py",
+      "gitBlob": "ba969fb32e2dfbba066f9f7d35070431a7393181",
+      "sha256": "968627665f4290d6f6b567b9fb9f507eec4da95aad60191b4dcf51f111461692",
+      "bytes": 17473
+    },
+    {
+      "path": "tests/v1_limitations.test.cjs",
+      "gitBlob": "bd22c96ed13406e2d2981e2b1f19d2b08ae35b42",
+      "sha256": "d7d2e219c8db2f5def522335cecc425acacab499e74b1bfcdfb73c1a0bcf9e87",
+      "bytes": 4000
+    },
+    {
+      "path": "tests/v1_storage.cjs",
+      "gitBlob": "1f8c857c6bc1b0bfa51ea86b87577beb3442b687",
+      "sha256": "b79dfdd54164f1d0ff5df86b78b35ebfdc73d5c2ee89a6ceb8a89a64cc4bbed5",
+      "bytes": 3608
+    },
+    {
+      "path": "tests/vm-watchdog.cjs",
+      "gitBlob": "ee33a1598bcad76f352613af27568d6bca328ed7",
+      "sha256": "c6cb5ab73240f78df2c4a4e10f65b759ab6de91215a5776c933799675087df93",
+      "bytes": 723
+    },
+    {
+      "path": "tests/vm-watchdog.test.cjs",
+      "gitBlob": "35c619bc3ad186130a2fa9080f881161ddc91e94",
+      "sha256": "20a252bfeb1c10737da2a475b91afee481c65f4fec046abac0d63cbe413861ba",
+      "bytes": 3602
+    },
+    {
+      "path": "tests/weather-effects-contract.test.cjs",
+      "gitBlob": "e6abf514835a459741c2167a3b624c517f16248d",
+      "sha256": "f8492f5bd8795c4d048ffee99cc663409f043944866caa1b5ab8254f03dc7816",
+      "bytes": 7678
+    },
+    {
+      "path": "tests/weather-forecast-fixture.js",
+      "gitBlob": "01bb76dae2ef3ad21a9f8256b25fec0de4769d25",
+      "sha256": "b93a5b7fc60e6e489c6eb038b3aaab746fa969a0b77d9b30c25d253106600ea8",
+      "bytes": 2899
+    },
+    {
+      "path": "tests/weather-native/actions.js",
+      "gitBlob": "dc9b8d2844ccc330423a3d0f2fbb1fc0479fe51e",
+      "sha256": "4b5e6b0051a6e257993ef5afd346e59054679d65b8d9feb855e698eb277bafff",
+      "bytes": 16538
+    },
+    {
+      "path": "tests/weather-native/cases.json",
+      "gitBlob": "5cf64e1ce19e0195ec4b63763fe009bb09f1acc3",
+      "sha256": "3558bcfdcae8ebec8960096284140e41ddddda2193084b5034be8f4505c026bc",
+      "bytes": 50796
+    },
+    {
+      "path": "tests/weather-native/description-seed.js",
+      "gitBlob": "adccc7e6179b26f1ac59052edf7dcf4e5dbec7ac",
+      "sha256": "9fadf1a8379f8eadbaed87cb5b56ff00d31156097ae229782b3918cabd8c7533",
+      "bytes": 1284
+    },
+    {
+      "path": "tests/weather-native/native-controls.js",
+      "gitBlob": "5a858d127d34e68bc6b3337ee8efa0e521798e7d",
+      "sha256": "41196a60232e0699c6303a343d67823e7a837eabdaab5780abf738327622f140",
+      "bytes": 11289
+    },
+    {
+      "path": "tests/weather-native/widget-fixture.html",
+      "gitBlob": "cb632bae849050a8a6f2aa88409d649bcc4ca9f5",
+      "sha256": "93460d7dc3961e164b569bb05489de93ca1edcb2d05cf9e70c505e412eb8e0d7",
+      "bytes": 25958
+    },
+    {
+      "path": "tests/weather-no-timetable-assembly.test.py",
+      "gitBlob": "a5322c3ae957ed1d2ec61122fc445a902c7e5a6c",
+      "sha256": "b025a1346cdbd8e934528e3ff0e54c3db8c9d3af3a78350702fc76d0998df2ad",
+      "bytes": 6445
+    },
+    {
+      "path": "tests/weather-no-timetable-fixture.cjs",
+      "gitBlob": "fba8033dac439187c6b8f99f12ec0a9a6e408177",
+      "sha256": "a26b75bd596fc1cd9aff55ef3ee7c44defd4d3b848905bf04eeb309df6d0477f",
+      "bytes": 7193
+    },
+    {
+      "path": "tests/weather-no-timetable-handoff.test.cjs",
+      "gitBlob": "cad5620e26798889e962a4311ec7cda1f3cb39e0",
+      "sha256": "f1669a82fa40691e0179372b282a41a9e369147887cec8f89c6f88ad58b23110",
+      "bytes": 23121
+    },
+    {
+      "path": "tests/weather-no-timetable-native-oracles.test.py",
+      "gitBlob": "a4ae92b74458282a1dbd08b492269bbb0ace106e",
+      "sha256": "7baa1e12427b8085e23d11cf380e5446fc18537b9777f4506a712762f2996828",
+      "bytes": 75948
+    },
+    {
+      "path": "tests/weather-no-timetable-withdrawal.test.cjs",
+      "gitBlob": "71fa9a9027123e4a84a334275d8cd9ee0f22bee5",
+      "sha256": "9b6f05b636ac4761c4ee8a953ca9a9910d8d9738743a335f94234c84a64eccee",
+      "bytes": 16530
+    },
+    {
+      "path": "tests/weather-preview-range.test.cjs",
+      "gitBlob": "ecf671f58e93a1b14d93ceeed2098432f842ab0e",
+      "sha256": "46e731d81315efb869bf479595f11a55b9555d51ba45b2f686e27d4809347dbb",
+      "bytes": 7812
+    },
+    {
+      "path": "tests/weather-remaining-fixture.cjs",
+      "gitBlob": "354b9700168b8560a20190683010471ae5dec1c5",
+      "sha256": "be2fbb05828b706b29de9abfa5f0d920d1319e91dcf2de08f99a6bd2d93ee044",
+      "bytes": 3028
+    },
+    {
+      "path": "tests/weather-renewal-fixture.cjs",
+      "gitBlob": "d416f22f008c06db4ef61448a83302d5f31d7950",
+      "sha256": "f5d47c68c35627e6ba0df8a0f0d7713844257f6aa8d6f14c17f327f524b20ef3",
+      "bytes": 5817
+    },
+    {
+      "path": "tests/weather-renewal-miss.test.cjs",
+      "gitBlob": "29b16f63a1eac7817507aaae6656a0a8e260cc1d",
+      "sha256": "8228204f70cc5aef1152389b6561810c41fdc6a1b85b7d5c5ad1c3884f225afb",
+      "bytes": 8011
+    },
+    {
+      "path": "tests/weather-renewal-mutations.test.cjs",
+      "gitBlob": "e095aab33ea6cc5c0f3db6435a19001d18620858",
+      "sha256": "6d2b29dbb1379fc4bfff0d1da285a8501bf6e7733397efcb584ad5860af0f201",
+      "bytes": 8083
+    },
+    {
+      "path": "tests/weather-renewal-state.test.cjs",
+      "gitBlob": "bde430d4200f3ef8be86eb304b23aacb8e656e78",
+      "sha256": "08394bb137c0c03acf6e517f21333a98af8c34e3c5f079c8235f33c6533983d0",
+      "bytes": 11352
+    },
+    {
+      "path": "tests/weather-retry-clock-fixture.cjs",
+      "gitBlob": "df391c6206ee73df50c0af6f81cf621b5fbde191",
+      "sha256": "295c81f1207244a52c97e0231b647ae33aa683ec597615821177d17ab85d7229",
+      "bytes": 15862
+    },
+    {
+      "path": "tests/weather-retry-clock-mutations.test.cjs",
+      "gitBlob": "4bcb3c3e8b0582ec116b465ca26947ce81e3dc47",
+      "sha256": "3aacb005001d44f304751405cebf4cba1cbd9cf6a7192a3c36586aa77b021c57",
+      "bytes": 3125
+    },
+    {
+      "path": "tests/weather-retry-clock-state.test.cjs",
+      "gitBlob": "95ee1ace27b763f59cb30c61cafe67936f159bbb",
+      "sha256": "cf27b9c8e5160894fd4b8a6dafe257697df944541ba7391b2c35e77a49e447a8",
+      "bytes": 7367
+    },
+    {
+      "path": "tests/weather-withdrawal-authority.test.cjs",
+      "gitBlob": "dc5c187125f5af5a265b2008cd9da843d13d9f24",
+      "sha256": "9e953d1d80675f99e39cbdf4c8b076ea4d3b4072682c8a2513d2d334c8dd0c59",
+      "bytes": 3631
+    },
+    {
+      "path": "tests/weather-withdrawal-mutations.test.cjs",
+      "gitBlob": "433270f3aa65dec8331bf45da4730e1702e18249",
+      "sha256": "b64a232d1f7c2944463ef497b2c4df440026ef213256ca2e752201f5d7e4e9b5",
+      "bytes": 2647
+    },
+    {
+      "path": "tests/widget-fixture.html",
+      "gitBlob": "a740f6f644e39f375502e791a33535f03bdee785",
+      "sha256": "0afa75b956347beb48e66714c01fcb9d8fc5d133622640d2f2e9050aa2d58af7",
+      "bytes": 16082
+    },
+    {
+      "path": "tools/cp9/assertion_evidence.py",
+      "gitBlob": "6eee240231b8d7e0071a330ecf5bf1b5ccccaa02",
+      "sha256": "a45f330271856f7b6d136874a280a63b6135a60ffafe29126a4579e711ad17b4",
+      "bytes": 8393
+    },
+    {
+      "path": "tools/cp9/assertion_site_inventory.cjs",
+      "gitBlob": "1478b009ec1ad086f47654d0cf2adadb680454c5",
+      "sha256": "6c1d99235993eb73f9ef7bb2f11bd8d8ddd2c69fc3e1df8f6515180620bc1f28",
+      "bytes": 4366
+    },
+    {
+      "path": "tools/cp9/assertion_sites.cjs",
+      "gitBlob": "9dac9a6c5de4ce4be498942e4bef842fa687a002",
+      "sha256": "5297f3bc0de0070cfefa129539d95c8a4f1a78a51c69e047f695cfbecec663a0",
+      "bytes": 8294
+    },
+    {
+      "path": "tools/cp9/browser_runtime.py",
+      "gitBlob": "8fd901cec31e3c22bd3d5923977c2717f676aad6",
+      "sha256": "af7e6376ac8fe3c731ea1e215dac37faadc48f1f766a6bdf32637426e1daa4e0",
+      "bytes": 1471
+    },
+    {
+      "path": "tools/cp9/celestial_layer_controls.js",
+      "gitBlob": "d0fda7212ffe040ba445a9ee02512074d89edcbc",
+      "sha256": "a590e5a0573932bebb5cf77bc7a9bcca7d4059eb2b189671e3a34d8c8503281e",
+      "bytes": 5534
+    },
+    {
+      "path": "tools/cp9/celestial_lifecycle_check.py",
+      "gitBlob": "6bc6bee6425cf237e8e7c1c5e7b3e48e0a85b659",
+      "sha256": "cbf779ad0a23dd496b8ede14629fbdedbc55e79a81875c2a807e6563d17ec399",
+      "bytes": 5935
+    },
+    {
+      "path": "tools/cp9/celestial_startup_check.py",
+      "gitBlob": "2ce785fb74cd8ba32ed5ad663e388d26798b7dec",
+      "sha256": "0f2bdaac354c58ee0c7808988e0f074431c35d55bbcce35a3c539346d678d100",
+      "bytes": 33504
+    },
+    {
+      "path": "tools/cp9/chromium_startup_defaults.py",
+      "gitBlob": "ba276627a29e0837e2b01d520bd637523c08a386",
+      "sha256": "db02da45beaaebb6876df8813ac27ea32b6ea9b68b86b2a5e9d989f6e490c46f",
+      "bytes": 1789
+    },
+    {
+      "path": "tools/cp9/cloud_hotfix_check.py",
+      "gitBlob": "9c091ddd40139c5b7abde7a5b3f57a808ada0fe1",
+      "sha256": "44a9c1364d43910da98c2ff012bb698735979f57c968155dcae4eb7013875658",
+      "bytes": 15458
+    },
+    {
+      "path": "tools/cp9/combined_entry_check.py",
+      "gitBlob": "6bb48e8f5c65b2b6466a02a8952b345210b26571",
+      "sha256": "41ecd469d39248a2624f9d28db89900b88de54bfd421de40608f1c3aa3eaeb5b",
+      "bytes": 13611
+    },
+    {
+      "path": "tools/cp9/cp9_mask_benchmark.py",
+      "gitBlob": "c630c0204552c07d21064e4bdf1fafafde496a10",
+      "sha256": "0ed2a471f46c414a398b78d4b4b5c3e23b408e968a94c49af558ff2339f87e2d",
+      "bytes": 2591
+    },
+    {
+      "path": "tools/cp9/cp9_memory_check.py",
+      "gitBlob": "2960b18180d641e964a833bea6f6c94d36513329",
+      "sha256": "405077b253729a6bf018ebdb45a6feeb77a9ade82551bebbf5b25619e93b4629",
+      "bytes": 4097
+    },
+    {
+      "path": "tools/cp9/cp9_native_controls.py",
+      "gitBlob": "01e95ba4ff7db3889faf3386fede6ff559f954b9",
+      "sha256": "5e648a1250f94298dd6404ff1b41c22d7b8f2140a7f8e039c137f41e7c2f5e0f",
+      "bytes": 6648
+    },
+    {
+      "path": "tools/cp9/cp9_performance.py",
+      "gitBlob": "fa9b471e08eabf9c1a70a0d24ea06eb35cfa565d",
+      "sha256": "522579dd280543ce0139ef57e5e701aef6266c015dc4cd43d9678f5525f12d1c",
+      "bytes": 6284
+    },
+    {
+      "path": "tools/cp9/cp9_platform_probe.py",
+      "gitBlob": "55cbcf450b39571704ff75dfb9e84e9dd5bedb4c",
+      "sha256": "5d11f6defea70bb7cfeb3f248f310230e3b2ea81f966293bc730b8e434624b9a",
+      "bytes": 1572
+    },
+    {
+      "path": "tools/cp9/cp9_presentation_check.py",
+      "gitBlob": "c4b44772cd98bdf29f7f1f6e73722386dcb619f6",
+      "sha256": "9cb500657f905c0e84b1fb96fd2a71e087620f56e29c6df05e1893751a9029e4",
+      "bytes": 4406
+    },
+    {
+      "path": "tools/cp9/cp9_profile.py",
+      "gitBlob": "0ec7d4b9291c74950d8da011c46a64b7097ae960",
+      "sha256": "7acbb9df37db9c473791aebde9bc27a04db344df8ffb26cd135d3a782f5d0b99",
+      "bytes": 4075
+    },
+    {
+      "path": "tools/cp9/cp9_responsiveness.py",
+      "gitBlob": "f2626a542e9e86b5e1eb25407611000962dad86b",
+      "sha256": "b1be6ae275c6a499e07f5186f8d3fc8d4c5985563c531b6031d927fd30e8896e",
+      "bytes": 3003
+    },
+    {
+      "path": "tools/cp9/cp9_science_check.py",
+      "gitBlob": "02c61c6062c45a3eade23c39439e723752478937",
+      "sha256": "b0ea91c199484811e80d33a30a63a5420e872ef8f3c576b0f67e4fcfd5d4fe9d",
+      "bytes": 1759
+    },
+    {
+      "path": "tools/cp9/cp9_seasonal_check.py",
+      "gitBlob": "19e41ef1c750814c0dfd1176d8567eb9d748528e",
+      "sha256": "c25788296b1a8b79ce3d7a8a63a2e3f7b60c171817b118896e7380119536d057",
+      "bytes": 4977
+    },
+    {
+      "path": "tools/cp9/cp9_temporal_rates.py",
+      "gitBlob": "e18f313bbb2121ee97077d7e071938802f43090d",
+      "sha256": "b016dbf62a82ec7297ae30e6d26c8f783ab648f5a053c79cd145d1a59964d7bc",
+      "bytes": 4026
+    },
+    {
+      "path": "tools/cp9/daylight_startup_check.py",
+      "gitBlob": "71329e329c3bbc91340f1baad4b2c275a937b2d7",
+      "sha256": "bb5b7e462cfd4c72ca1d7fbd3cf89f13b1bbc9fc7f3bdee5c556823f640f70ff",
+      "bytes": 11854
+    },
+    {
+      "path": "tools/cp9/daytime_composition_check.py",
+      "gitBlob": "bac48dfce08502d32bc53cdf1f53c00a880df4ac",
+      "sha256": "5c05a5e25ec8eb274db39c0064d23894055d4bf2245927fd640597cdf4b44f79",
+      "bytes": 8004
+    },
+    {
+      "path": "tools/cp9/first_complete_scene.py",
+      "gitBlob": "38bffbf54ea87a80cbb6266426ded7d57247e9e3",
+      "sha256": "1d4406f471d82f6f045a452f3ad2fbc57283302c2ddb4616da527a5b6025dccb",
+      "bytes": 3542
+    },
+    {
+      "path": "tools/cp9/fixture_evaluation.cjs",
+      "gitBlob": "ee3d75dc47e0e7c49206798681e2135e3c829c7f",
+      "sha256": "4d2fadacd894087ec27f29ee778dae56fc0e2f731c2ef449a8bdf13db5641f9e",
+      "bytes": 719
+    },
+    {
+      "path": "tools/cp9/fixtures/native-disc-mask-cp83.mjs",
+      "gitBlob": "f8a3e571b23c7ac489e31ccc3a480f67d3fb0a27",
+      "sha256": "fed239ddb86cffd72702c4ffd3b0dc5186e08990d2c2920c35e8fbd611979db8",
+      "bytes": 803
+    },
+    {
+      "path": "tools/cp9/geography_entry_check.py",
+      "gitBlob": "5d4d58aeb70da1205b6c3562e20400963face7e7",
+      "sha256": "9d7baf239beba9fd65ece8ee0303130aef6d644cf9dd65979cb6f4c162cd60ff",
+      "bytes": 13690
+    },
+    {
+      "path": "tools/cp9/horizon_browser_check.py",
+      "gitBlob": "5a8d8699f0e869fbced6212ddde821465ee1181a",
+      "sha256": "be7922523e2e420a452d71b766384ec54713a5943e23902f70d6d0cc4763338b",
+      "bytes": 3417
+    },
+    {
+      "path": "tools/cp9/hotfix_solar_check.mjs",
+      "gitBlob": "14f70d056775343ae906782e1b0aa585acf4b9f5",
+      "sha256": "e1db230bdf02acfbf9646d297227406f71eda8edf0d5c24983a546be18de71ec",
+      "bytes": 3789
+    },
+    {
+      "path": "tools/cp9/hotfix_stress_check.py",
+      "gitBlob": "025412b98c931073fb545c716b237df1e8cd5743",
+      "sha256": "f371ea12c61d3acf70621a91b0287cafc3fdf1a01ee121987357a08e3b9557fe",
+      "bytes": 109521
+    },
+    {
+      "path": "tools/cp9/moon_clock_trace.py",
+      "gitBlob": "df36c1185479fa43a6da966f98b777d5d1f85ff7",
+      "sha256": "62e399b46b0d59a3ad8d2e8056ea8aff1f438a05b748b30119a0a5c5acbf5555",
+      "bytes": 8220
+    },
+    {
+      "path": "tools/cp9/moon_continuity_check.py",
+      "gitBlob": "0cee2aab2ec68b279d8505d5a553ac6f6a3631c6",
+      "sha256": "e993631a953f669f9c00a64482344c81c3dbb7b8bd352b060abc097dbdbb9357",
+      "bytes": 15062
+    },
+    {
+      "path": "tools/cp9/moon_pool_parity.cjs",
+      "gitBlob": "d8648a6497a8dc5e3edaaffcb557d74bab2c1c2a",
+      "sha256": "9543a62b9f469fc10f9898ed63014e0d39ad8ce65491bf473a4d575598869faa",
+      "bytes": 4878
+    },
+    {
+      "path": "tools/cp9/moon_receiving_check.py",
+      "gitBlob": "f503bc8a1c3c04e1dfbee983c57e58aa3502dac5",
+      "sha256": "d053337f46ec7381faf418c691aa918bff0040e7c3983e7896f1c08bd2b6181b",
+      "bytes": 18097
+    },
+    {
+      "path": "tools/cp9/moon_rim_check.py",
+      "gitBlob": "21d1d01c2adc021bf25a284f64c4d94705613103",
+      "sha256": "20b86861601941206e0ef7ed86b1fbda4a924833ee19bced95b718f99a655a14",
+      "bytes": 9429
+    },
+    {
+      "path": "tools/cp9/moon_rim_spatial.py",
+      "gitBlob": "677bc61ea2e23865729d43eb73257948c624792e",
+      "sha256": "406dcae11fbcab096416365b0928b64a468c8ec2fb4ea5ecd0ecfa9c812cae65",
+      "bytes": 7174
+    },
+    {
+      "path": "tools/cp9/moon_visual_acceptance.py",
+      "gitBlob": "5828438f0d4949385cf5e648dbe875b66a719303",
+      "sha256": "9655392cb0c2622841fce66cd68949f06ac11f9084a0278b2c476a89ed7b09f6",
+      "bytes": 15320
+    },
+    {
+      "path": "tools/cp9/mutation_child_evidence.py",
+      "gitBlob": "e6cc10612099c55563e755b45a5ff830de2c391b",
+      "sha256": "6bc343dbba2c428388b7f9d655799342cfc72901f32b496f392e77a95a2165d6",
+      "bytes": 8232
+    },
+    {
+      "path": "tools/cp9/mutation_credit.cjs",
+      "gitBlob": "5a5eddfd23b06201b902f1d8665674dfa6968431",
+      "sha256": "606d59707a0da10997daba5f26f4bbf0b73916319a97b79e2e05dc38e8493a74",
+      "bytes": 5834
+    },
+    {
+      "path": "tools/cp9/mutation_harness.py",
+      "gitBlob": "e1554237ac5d285268b7b13c3cd70561979da8e0",
+      "sha256": "f45dd83414de985631bad2d91c666ebca511a852de38ff1cebb89dbd4424c128",
+      "bytes": 13013
+    },
+    {
+      "path": "tools/cp9/native_browser_check.py",
+      "gitBlob": "7af34edb25c4a0b05b2f7be3bc43e1e75cdc2026",
+      "sha256": "97a17f58541d0d58b147bef23a97ac71a692eed4721787e2ad1136ceb6205150",
+      "bytes": 6199
+    },
+    {
+      "path": "tools/cp9/native_composition_check.py",
+      "gitBlob": "504b0ad766513b5f9abb8677af4ede2ec640e13f",
+      "sha256": "adde4c91addd07becadf427d737a28662a8ba00ed49d95a6105197324acfffd2",
+      "bytes": 2621
+    },
+    {
+      "path": "tools/cp9/native_controls_check.py",
+      "gitBlob": "ef9228cabd4690fb87ccb1a56e101b75eaa943e2",
+      "sha256": "ea3eec2abdfdff52aeabe083ccc556df710bb8f513381aa772993430eb3aadff",
+      "bytes": 3831
+    },
+    {
+      "path": "tools/cp9/native_lifecycle_check.py",
+      "gitBlob": "06830f89eb3551935e52b9b5adc49e82f0522359",
+      "sha256": "24941bde334b91f5d022ceafbb48cbc54f5119c79d5cb004478ca6cca314b45f",
+      "bytes": 26551
+    },
+    {
+      "path": "tools/cp9/native_lifecycle_mutations.py",
+      "gitBlob": "ce9d3fb2da77d76a0fcf614c66f57135ffb0a828",
+      "sha256": "88cc1e03e205928a03f100ea8e4906dd88e5d41e6591b9f2ac40aea096fe2136",
+      "bytes": 3640
+    },
+    {
+      "path": "tools/cp9/native_live_watch.py",
+      "gitBlob": "7d38d32c0e884e0f2b7b3d474742bdd495b4cc46",
+      "sha256": "a7da3ed555ca3929a63b8ce82f1f485755481662096715555146a4a666239d86",
+      "bytes": 3980
+    },
+    {
+      "path": "tools/cp9/native_material_check.py",
+      "gitBlob": "7d24849027ab2eb1fde064e597ed1c8d145a3a33",
+      "sha256": "7bdd0e48150076c6fe4d92507bcbb9b52b0d341ea1ee31669e2d697fa4b41399",
+      "bytes": 1273
+    },
+    {
+      "path": "tools/cp9/native_motion_check.py",
+      "gitBlob": "53fdea7b4cfec5929b206c2c0fcd5f532ce963a2",
+      "sha256": "5ec938693b32a013fd7fbc11466eb7fb7cc1a81b477ff1d3612b27646804a31e",
+      "bytes": 3078
+    },
+    {
+      "path": "tools/cp9/native_navigation_probe.py",
+      "gitBlob": "c000db92bf983dd9706a2036cc217264bfb9e2ab",
+      "sha256": "f8d12b3f8ea2688b0f4f46a89714a3b7b7ff756ec3303242c063cf9fee34f387",
+      "bytes": 2604
+    },
+    {
+      "path": "tools/cp9/native_pixel_probes.py",
+      "gitBlob": "69d195ae475ace8e0ec7a0a136af9a8bfcc81849",
+      "sha256": "e9e7cc91a8f5279fb1185b67854332b4c26a46101c568c2ea3e55ade2180d300",
+      "bytes": 4064
+    },
+    {
+      "path": "tools/cp9/native_smoke_check.py",
+      "gitBlob": "9a16db89152b464ef2579bab8555d8fe5b1d0aa2",
+      "sha256": "dcf8bcd0fc4c603978383574f26ca80c659f04c1b3beba0e52545103f5e2fb5a",
+      "bytes": 1600
+    },
+    {
+      "path": "tools/cp9/night_richness_check.py",
+      "gitBlob": "c1bbee224f842b8dcb6c381086c59488976cce27",
+      "sha256": "3a7ab45ce839f645baa609d12677d4cade7907c44d8f1c1f0bfc487fb4d6b529",
+      "bytes": 10833
+    },
+    {
+      "path": "tools/cp9/node_runtime_evidence.cjs",
+      "gitBlob": "fb6aa546f9dc1da378c6183e489b5aab193af431",
+      "sha256": "f57ce6948d695c2ede5d4f5e9dfeeb03764605f28ded796d1083a128cba34322",
+      "bytes": 34869
+    },
+    {
+      "path": "tools/cp9/node_test_reporter.cjs",
+      "gitBlob": "a4e82c3d143c2d8092363b206a5b00c4df779a23",
+      "sha256": "a799b6ff1c41259ee9e8d6c545573ab450641c30d40563548768cbe297e96987",
+      "bytes": 3229
+    },
+    {
+      "path": "tools/cp9/platform_acceptance.py",
+      "gitBlob": "2c47741e7eb33e64fd05301eb9c512fd102a38f5",
+      "sha256": "5faadc1d49e4fb279306306b44ed28967d1ddeeef6f4c52e3d09284acd5c23fc",
+      "bytes": 4675
+    },
+    {
+      "path": "tools/cp9/platform_widget_check.py",
+      "gitBlob": "51b7da5e6744ac9e32f54bdd44e41d47c35968bc",
+      "sha256": "84932fc37c05585a398bd37d6e00eff29afe79d984170063e418cb818fa87691",
+      "bytes": 15567
+    },
+    {
+      "path": "tools/cp9/pr43_entry_stream.py",
+      "gitBlob": "256b5fb25ececfe238f158a29bfbe9681317c272",
+      "sha256": "79b70c90a5afb2a43426ae7748bb8c0dec7c22e627cbc47f5d8610ddb053511f",
+      "bytes": 15088
+    },
+    {
+      "path": "tools/cp9/prepare_capture_driver.py",
+      "gitBlob": "6ef3a5298902611901b9eb531d02faf6f047c17e",
+      "sha256": "f8996eb3603dcab9c44f9e755f1fc1f27ca2200151ac42e6a912d0c8977f427f",
+      "bytes": 2147
+    },
+    {
+      "path": "tools/cp9/python_runtime_evidence.py",
+      "gitBlob": "4450f3c4d52ce0594813619f0a0fba311f00e299",
+      "sha256": "7e577a9a96bcd114f59a33b67d6377dae8730b8eca27bd38ef56ca80dbefd3e8",
+      "bytes": 27217
+    },
+    {
+      "path": "tools/cp9/qualify_candidate.py",
+      "gitBlob": "641332776557a0104f211a4f9d5012ca62d29303",
+      "sha256": "09ecf6b4fd415ab3aa6563444289e26ab14d7d7c96b5b109bd3bb11e8f3b0242",
+      "bytes": 3499
+    },
+    {
+      "path": "tools/cp9/r0002_verify.py",
+      "gitBlob": "3b1258dc0acc36fa17413bb62e6781e190c6e099",
+      "sha256": "81ea2762443899bd6f247e6ef8a52fed6ec9ca842484a3365257cbde99b58ec2",
+      "bytes": 12848
+    },
+    {
+      "path": "tools/cp9/r0004_verify.py",
+      "gitBlob": "c93bf62c3d0157e8a2d4791597ac56b66891b8e1",
+      "sha256": "eba010210766ed034e76ad04681959fbe2551303d75a3ffde086e002706e9d70",
+      "bytes": 12841
+    },
+    {
+      "path": "tools/cp9/r0006_verify.py",
+      "gitBlob": "4307dcc3cf657184b0a23be3c79bf3eeaa06bdf6",
+      "sha256": "ff65592be458c0283eb656da87599141cb1a2cc2ca103ad0b202c5c162b78649",
+      "bytes": 16894
+    },
+    {
+      "path": "tools/cp9/r0007_browser.py",
+      "gitBlob": "1ddc6bb56f9ed98fc46ce0999ff6a1d5c7405cac",
+      "sha256": "8d23a6d459e1a8010bf1c5bb66a773d165aa0b8ccc0fdc1ad7710ef38abcf09e",
+      "bytes": 43471
+    },
+    {
+      "path": "tools/cp9/r0007_font_ingress.py",
+      "gitBlob": "b3ca8e84abb2f1f4aded33c1c9109c38581e6cc1",
+      "sha256": "00d22e7cf20fda4b0da4fb7c8c578bdfe267fdc09da8900e8bc822445dda124a",
+      "bytes": 33889
+    },
+    {
+      "path": "tools/cp9/r0007_font_observer.js",
+      "gitBlob": "096792396106bf8fc3d27d4269e606edf0206444",
+      "sha256": "9b5adb0d9398a8c98dd41fbdd333dd6b7e2b250e1cd4459cbd99929f24f867c0",
+      "bytes": 4304
+    },
+    {
+      "path": "tools/cp9/requirements.txt",
+      "gitBlob": "c4b5209ba8e2fea635e82872a9f439ee74cab208",
+      "sha256": "80d4a297a8c6eafc1fd9058b83dc62c724b0c4987ff15ce9f7067be99570ce6e",
+      "bytes": 267
+    },
+    {
+      "path": "tools/cp9/review_compositor_frames.py",
+      "gitBlob": "1ab40cf6f37a771aa1554202f4ac7c1551207231",
+      "sha256": "8076b084b1728869f17914adb4ce6fc3001d04c5aedcf7dd7bd54096092293c1",
+      "bytes": 3503
+    },
+    {
+      "path": "tools/cp9/review_startup_frames.py",
+      "gitBlob": "e23712d9e9ee523a69d9f5aff64e58c90becf959",
+      "sha256": "a073265b61c6d1b5ce73f918b494e2def27fea7f4b745be8bf8caa9dcde81ac5",
+      "bytes": 3954
+    },
+    {
+      "path": "tools/cp9/row_inventory.cjs",
+      "gitBlob": "301f08b42dd8e7f2b59da4350d64a2cbf93a4204",
+      "sha256": "2aabc16222aacd2c52e317551f2a6d53ebf230a67f881e547353e08d19dbdb23",
+      "bytes": 2926
+    },
+    {
+      "path": "tools/cp9/run_native_regressions.py",
+      "gitBlob": "9f1baac210589d1e02f2a0abf1fb754d8ff42c64",
+      "sha256": "01d091a94bf51c28371c4e4fec8e1d8006ea13e3cf850271224bfdfdae3ff900",
+      "bytes": 112164
+    },
+    {
+      "path": "tools/cp9/run_scientific_regressions.py",
+      "gitBlob": "90b5cc7d1da391c7eaf95a7da059225897652930",
+      "sha256": "a58eac85affb9a6aadd6200da9ac64abcd9ecfffddc1c10b8ca374eaeb0cedb1",
+      "bytes": 7717
+    },
+    {
+      "path": "tools/cp9/runtime_evidence.py",
+      "gitBlob": "3ea51be5eeab699ba53b298336bcd3cc545e0fa0",
+      "sha256": "0b337b618e3af5e33f3af0f6bd67af97cda8c03877e05e7a387e2c3b3777ed97",
+      "bytes": 69862
+    },
+    {
+      "path": "tools/cp9/runtime_identity.py",
+      "gitBlob": "cfa4bc8003ad7cb5eb5ff59f056091878de72596",
+      "sha256": "12e6ae1779e37d9fd5f1bd4700ba64b10543fe9afe4106b2bd18432e973758af",
+      "bytes": 1189
+    },
+    {
+      "path": "tools/cp9/scientific_inventory.py",
+      "gitBlob": "99ee1ec9f5376f14298ab652d80a00b6e21d270e",
+      "sha256": "61462eb798bb8391581f5af739332705035024978390c61d519cf1cdf8418b45",
+      "bytes": 42031
+    },
+    {
+      "path": "tools/cp9/solar_continuity.py",
+      "gitBlob": "19cdbf067e9177324ec8116f64459ecc61dfd5ff",
+      "sha256": "355affcd4f45bb0ab274fca1745b70d9d5dfebeca82b8193adbf20fb73b60557",
+      "bytes": 5821
+    },
+    {
+      "path": "tools/cp9/solar_presentation_compare.py",
+      "gitBlob": "becbf5f68dbc421baffe8e5f146382e8634dac6b",
+      "sha256": "42ac8889a773b2c14d32aa4fe95f79cacb626c7e39f7416c87d9a0d5b759f4a9",
+      "bytes": 5154
+    },
+    {
+      "path": "tools/cp9/startup_video_check.py",
+      "gitBlob": "6206e94c72abf7d1fcb7b7cdf9b5e2cf285ec9dc",
+      "sha256": "d787c2a8652212ee8897d534b5a04b17f7cf6c605102c7a461383aab6b8e6516",
+      "bytes": 24814
+    },
+    {
+      "path": "tools/cp9/summarize_celestial_startup.py",
+      "gitBlob": "53ef265e46084265c5015c8570c78f8c98747dbf",
+      "sha256": "0318c0b2aca788d7a6ddf68edd641384239d9caa520e192b635e0889e00e13d0",
+      "bytes": 4772
+    },
+    {
+      "path": "tools/cp9/verify_native_scenes.py",
+      "gitBlob": "e4683fd8000b6a44b6c3ed1a7ae9157990bed0d0",
+      "sha256": "ca224792315815c5b2421a78bc3855143a05def5c3b79068cf0ee46333f4dac3",
+      "bytes": 3626
+    },
+    {
+      "path": "tools/cp9/windows-requirements.txt",
+      "gitBlob": "cec31bbd5973dcf76a6960c12da075749d00c29d",
+      "sha256": "b513b18374ed074a3fef3b1e2a280245c70352128f932ef9883c6c9c211caf05",
+      "bytes": 595
+    },
+    {
+      "path": "tools/cp9/windows_qualification.ps1",
+      "gitBlob": "c936e1e4c2f52410a0e0f7ac9bf15f47b6b4cee8",
+      "sha256": "9ec777753e10deca1a6f40100b5e853906feb5dca249540755372b79b9e33f13",
+      "bytes": 769
+    },
+    {
+      "path": "tools/cp9/windows_qualification.py",
+      "gitBlob": "2938ccaf075aabb3fe302eb6b79137e59e9d7f59",
+      "sha256": "40918a89b886fe41dc8cdb787bb5b33d34e075ee5d2044f0d4ad9bdc40aff2b7",
+      "bytes": 35492
+    }
+  ]
+}

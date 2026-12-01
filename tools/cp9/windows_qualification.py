@@ -14,6 +14,7 @@ import os
 from pathlib import Path
 import platform
 import re
+import stat
 import struct
 import subprocess
 import sys
@@ -45,10 +46,13 @@ RETENTION_KEYS = {
     'R0028_SCIENTIFIC_EVIDENCE_DIR': 'scientific',
     'R0028_RUNNER_EVIDENCE_OUTPUT': 'runner',
 }
-# Leave two minutes inside the Actions step for final receipts and transport.
-# Every preparation subprocess spends from the same budget as the population.
-HELPER_BUDGET_SECONDS = 33 * 60
-FINALIZATION_RESERVE_SECONDS = 60
+# Only the Windows CI envelope is enlarged; registered command limits are unchanged.
+# Preparation and the runner share 45 minutes, leaving three minutes for cleanup,
+# the second raw-byte scan and final receipts inside this 48-minute helper budget.
+HELPER_BUDGET_SECONDS = 48 * 60
+MAX_RUNNER_SECONDS = 45 * 60
+FINALIZATION_RESERVE_SECONDS = 180
+POSTCHECK_RESERVE_SECONDS = 30
 OPERATION_DEADLINE = None
 
 
@@ -69,17 +73,130 @@ def remaining_timeout(maximum, reserve=FINALIZATION_RESERVE_SECONDS):
     return min(maximum, remaining)
 
 
-def capture(argv, *, cwd=None, timeout=120):
+def capture(argv, *, cwd=None, timeout=120, reserve=FINALIZATION_RESERVE_SECONDS):
     child = subprocess.run(argv, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                           timeout=remaining_timeout(timeout))
+                           timeout=remaining_timeout(timeout, reserve=reserve))
     if child.returncode:
         raise RuntimeError(f'{argv[0]} exited {child.returncode}: '
                            + child.stderr.decode('utf-8', 'replace')[-4000:])
     return child.stdout.decode('utf-8', 'strict').strip()
 
 
-def git(root, *args):
-    return capture(['git', '-C', str(root), *args])
+def git(root, *args, reserve=FINALIZATION_RESERVE_SECONDS):
+    return capture(['git', '-C', str(root), *args], reserve=reserve)
+
+
+def git_byte_policy(root):
+    """Record effective and global policy, including the policy inherited by new repos."""
+    expected = {'core.autocrlf': 'false', 'core.eol': 'lf'}
+    observation = {'root': str(root), 'global': {}, 'effective': {}, 'issues': []}
+    for scope in ('global', 'effective'):
+        for key, value in expected.items():
+            argv = ['git', '-C', str(root), 'config']
+            if scope == 'global':
+                argv.append('--global')
+            child = subprocess.run([*argv, '--get', key], stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                   timeout=remaining_timeout(30))
+            if child.returncode not in (0, 1):
+                raise RuntimeError('could not read Git byte policy: ' + child.stderr.decode('utf-8', 'replace'))
+            actual = child.stdout.decode('utf-8', 'strict').strip() if child.returncode == 0 else None
+            observation[scope][key] = actual
+            if actual is None or actual.lower() != value:
+                observation['issues'].append(f'{scope} {key} must be {value}; observed {actual!r}')
+    observation['status'] = 'verified' if not observation['issues'] else 'refused'
+    return observation
+
+
+def verify_worktree_bytes(root, *, revision='HEAD', paths=None, phase='before-launch',
+                          reserve_seconds=FINALIZATION_RESERVE_SECONDS):
+    """Compare raw regular-file bytes with immutable Git blob IDs, without filters.
+
+    Git status may normalize CRLF and report a clean tree. This scan does not use
+    the index, text decoding, clean/smudge filters or git hash-object's filters.
+    Only mismatches are retained; the ordered digest binds all observed rows.
+    """
+    started = time.monotonic()
+    inventory = hashlib.sha256()
+    result = {'schema': 'salah-git-worktree-bytes/1', 'root': str(root), 'revision': revision,
+              'selection': list(paths) if paths is not None else None,
+              'phase': phase, 'status': 'refused', 'complete': False, 'regularFiles': 0,
+              'checkedFiles': 0, 'bytes': 0, 'seconds': 0, 'inventorySha256': None,
+              'inventoryAlgorithm': 'sha256 of ordered ASCII JSON rows plus LF; raw Git blob IDs use SHA1',
+              'mismatches': [], 'errors': []}
+
+    def record(row):
+        inventory.update(json.dumps(row, sort_keys=True, ensure_ascii=True,
+                                    separators=(',', ':')).encode('ascii') + b'\n')
+        if not row['matched']:
+            result['mismatches'].append(row)
+
+    def identity(info):
+        return (info.st_dev, info.st_ino, info.st_mode, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+
+    try:
+        argv = ['git', '-C', str(root), 'ls-tree', '-r', '-z', revision]
+        if paths is not None:
+            argv.extend(['--', *paths])
+        child = subprocess.run(argv, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                               timeout=remaining_timeout(120, reserve=reserve_seconds))
+        if child.returncode:
+            raise RuntimeError('Git tree enumeration failed: ' + child.stderr.decode('utf-8', 'replace'))
+        entries = []
+        for raw in child.stdout.split(b'\0'):
+            if not raw:
+                continue
+            metadata, name = raw.split(b'\t', 1)
+            mode, kind, blob = metadata.decode('ascii').split(' ')
+            entries.append((mode, kind, blob, os.fsdecode(name)))
+        result['regularFiles'] = sum(mode in ('100644', '100755') and kind == 'blob'
+                                     for mode, kind, _, _ in entries)
+        for mode, kind, expected, name in entries:
+            remaining_timeout(1, reserve=reserve_seconds)
+            row = {'path': name, 'mode': mode, 'expectedBlob': expected, 'observedBlob': None,
+                   'bytes': 0, 'matched': False}
+            if mode not in ('100644', '100755') or kind != 'blob':
+                row['error'] = 'tracked non-regular entry is unsupported by this symlink-unavailable profile'
+                record(row)
+                continue
+            try:
+                path = Path(root) / name
+                before = path.lstat()
+                if not stat.S_ISREG(before.st_mode):
+                    raise ValueError('tracked regular file is not an ordinary file')
+                with path.open('rb') as stream:
+                    opened = os.fstat(stream.fileno())
+                    if identity(opened) != identity(before):
+                        raise ValueError('file identity changed before reading')
+                    blob = hashlib.sha1(b'blob ' + str(opened.st_size).encode('ascii') + b'\0')
+                    while True:
+                        remaining_timeout(1, reserve=reserve_seconds)
+                        chunk = stream.read(1024 * 1024)
+                        if not chunk:
+                            break
+                        blob.update(chunk)
+                        row['bytes'] += len(chunk)
+                        result['bytes'] += len(chunk)
+                    row['observedBlob'] = blob.hexdigest()
+                    if identity(os.fstat(stream.fileno())) != identity(opened) or identity(path.lstat()) != identity(opened):
+                        raise ValueError('file identity changed while reading')
+                row['matched'] = row['observedBlob'] == expected
+            except (OSError, ValueError, TimeoutError) as error:
+                row['error'] = type(error).__name__ + ': ' + str(error)
+                if isinstance(error, TimeoutError):
+                    record(row)
+                    raise
+            result['checkedFiles'] += 1
+            record(row)
+        if not entries:
+            raise ValueError('raw byte scan selected no tracked source files')
+        result['complete'] = True
+        result['status'] = 'verified' if not result['mismatches'] else 'refused'
+    except (OSError, ValueError, RuntimeError, TimeoutError, subprocess.TimeoutExpired) as error:
+        result['errors'].append(type(error).__name__ + ': ' + str(error))
+    finally:
+        result['inventorySha256'] = inventory.hexdigest()
+        result['seconds'] = round(time.monotonic() - started, 3)
+    return result
 
 
 def compare_receipt(receipt, context, mode, exit_code, *, scientific_bytes=None, scientific_path=None):
@@ -372,7 +489,7 @@ process.stdout.write(JSON.stringify(rows));
             'observations': observations, 'unavailableProved': good}
 
 
-def inspect_subject(control, subject, expected_head):
+def inspect_subject(control, subject, expected_head, *, byte_audit_path=None):
     if not (subject / '.git').is_file():
         raise RuntimeError('subject must have a Git worktree .git file')
     head = git(subject, 'rev-parse', '--verify', 'HEAD')
@@ -386,6 +503,14 @@ def inspect_subject(control, subject, expected_head):
                               stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=remaining_timeout(30))
     if detached.returncode != 1:
         raise RuntimeError('subject worktree is not detached')
+    byte_policy = git_byte_policy(subject)
+    if byte_policy['status'] != 'verified':
+        raise RuntimeError('subject Git byte policy differs: ' + json.dumps(byte_policy))
+    byte_identity = verify_worktree_bytes(subject, revision=head, phase='before-launch')
+    if byte_audit_path is not None:
+        write_json(byte_audit_path, byte_identity)
+    if byte_identity['status'] != 'verified':
+        raise RuntimeError('subject raw bytes differ from Git before launch; see subject-byte-identity-before.json')
     ledger = subject / 'tests/expected-failures.json'
     ledger_blob = git(subject, 'rev-parse', 'HEAD:tests/expected-failures.json')
     if ledger_blob != EXPECTED_LEDGER_BLOB:
@@ -401,6 +526,7 @@ def inspect_subject(control, subject, expected_head):
         raise RuntimeError('subject does not have an error-free 91-command plan: ' + json.dumps(plan))
     return {'subjectHead': head, 'subjectTree': tree, 'gitFile': str(subject / '.git'),
             'gitDirectory': git(subject, 'rev-parse', '--absolute-git-dir'), 'gitCommonDirectory': common,
+            'gitBytePolicy': byte_policy, 'sourceByteIdentityBefore': byte_identity,
             'detached': True, 'runnerSha256': digest(subject / 'tools/cp9/run_native_regressions.py'),
             'populationSha256': digest(subject / 'tests/regression-population.json'),
             'ledgerSha256': digest(ledger), 'ledgerBlob': ledger_blob,
@@ -415,7 +541,7 @@ def run_subject(subject, out, console_log):
     argv = [sys.executable, '-B', str(subject / 'tools/cp9/run_native_regressions.py'),
             '--root', str(subject), '--output', str(out), '--debug-runtime']
     started = time.monotonic()
-    wait_seconds = remaining_timeout(32 * 60)
+    wait_seconds = remaining_timeout(MAX_RUNNER_SECONDS)
     process_path = console_log.with_name('runner-process.json')
     record = {'schema': 'salah-windows-runner-process/1', 'argv': argv,
               'workingDirectory': str(subject), 'state': 'starting', 'processId': None,
@@ -499,10 +625,13 @@ def main(argv=None):
                'imageOS': os.environ.get('ImageOS'), 'imageVersion': os.environ.get('ImageVersion'),
                'githubRunId': os.environ.get('GITHUB_RUN_ID'), 'githubRunAttempt': os.environ.get('GITHUB_RUN_ATTEMPT'),
                'helperBudgetSeconds': HELPER_BUDGET_SECONDS,
+               'maximumRunnerSeconds': MAX_RUNNER_SECONDS,
                'finalizationReserveSeconds': FINALIZATION_RESERVE_SECONDS,
+               'postcheckReserveSeconds': POSTCHECK_RESERVE_SECONDS,
                'scope': 'Disposable hosted Windows Server; worktree and symlink-capability reproduction, not Windows 11.'}
     comparison = {'schema': 'salah-windows-qualification-comparison/1', 'role': args.mode,
                   'expectationMatched': False, 'subjectQualified': False, 'issues': []}
+    phase = 'host-profile'
     try:
         if os.name != 'nt' or os.environ.get('GITHUB_ACTIONS') != 'true' or os.environ.get('RUNNER_ENVIRONMENT') != 'github-hosted':
             raise RuntimeError('privilege/Developer Mode changes are restricted to disposable GitHub-hosted Windows jobs')
@@ -522,13 +651,29 @@ def main(argv=None):
             raise RuntimeError('control helper checkout differs from requested candidate head')
         if args.mode == 'candidate' and args.subject != profile['controlHead']:
             raise RuntimeError('candidate subject differs from the control head')
+        phase = 'control-git-configuration'
+        profile['gitBytePolicy'] = git_byte_policy(control)
+        if profile['gitBytePolicy']['status'] != 'verified':
+            raise RuntimeError('global/effective Git byte policy does not preserve source bytes')
+        phase = 'control-helper-bytes'
+        if Path(__file__).resolve() != (control / 'tools/cp9/windows_qualification.py').resolve():
+            raise RuntimeError('executed helper is outside the candidate control checkout')
+        helper_identity = verify_worktree_bytes(
+            control, revision=profile['controlHead'], phase=phase,
+            paths=['tools/cp9/windows_qualification.py', 'tools/cp9/windows_qualification.ps1'])
+        profile['controlHelperByteIdentity'] = helper_identity
+        write_json(evidence / 'control-helper-byte-identity.json', helper_identity)
+        if helper_identity['status'] != 'verified' or helper_identity['checkedFiles'] != 2:
+            raise RuntimeError('executed control helpers differ from their immutable Git blobs')
         profile['helperSha256'] = digest(__file__)
+        phase = 'host-capabilities'
         profile['developerMode'] = disable_developer_mode()
         profile['tokenPrivilege'] = remove_symlink_privilege()
         profile['symlinks'] = probe_symlinks(evidence / 'capability-probe', evidence)
         write_json(evidence / 'environment.json', profile)
         if not profile['symlinks']['unavailableProved']:
             raise RuntimeError('real Python/Node symlink refusal was not proved on the receipt volume')
+        phase = 'subject-preparation'
         subject = args.job_root.resolve() / 'subject'
         if args.mode == 'baseline':
             available = subprocess.run(['git', '-C', str(control), 'cat-file', '-e', BASELINE + '^{commit}'],
@@ -536,11 +681,26 @@ def main(argv=None):
             if available.returncode:
                 capture(['git', '-C', str(control), 'fetch', '--no-tags', 'origin', BASELINE], timeout=300)
         capture(['git', '-C', str(control), 'worktree', 'add', '--detach', str(subject), args.subject], timeout=300)
-        context = inspect_subject(control, subject, args.subject)
+        phase = 'subject-prelaunch-source'
+        context = inspect_subject(control, subject, args.subject,
+                                  byte_audit_path=evidence / 'subject-byte-identity-before.json')
         profile['subject'] = context
         write_json(evidence / 'environment.json', profile)
         out = evidence / 'receipt with spaces'
+        phase = 'population'
         process = run_subject(subject, out, evidence / 'runner-console.log')
+        comparison['subjectExitCode'] = process['returnCode']
+        phase = 'subject-postrun-source'
+        after = verify_worktree_bytes(subject, revision=context['subjectHead'], phase='after-population',
+                                      reserve_seconds=POSTCHECK_RESERVE_SECONDS)
+        profile['sourceByteIdentityAfter'] = after
+        write_json(evidence / 'subject-byte-identity-after.json', after)
+        byte_comparison = {'before': context['sourceByteIdentityBefore']['inventorySha256'],
+                           'after': after['inventorySha256'],
+                           'bothMatchHead': (context['sourceByteIdentityBefore']['status'] == 'verified'
+                                             and after['status'] == 'verified'),
+                           'sameInventory': context['sourceByteIdentityBefore']['inventorySha256'] == after['inventorySha256']}
+        phase = 'receipt-comparison'
         receipt_bytes = (out / 'results.json').read_bytes()
         receipt = json.loads(receipt_bytes)
         # Preserve known subject facts even if a required nested journal is unreadable.
@@ -550,9 +710,13 @@ def main(argv=None):
                             if args.mode == 'candidate' and scientific_path.is_file() else None)
         comparison = compare_receipt(receipt, context, args.mode, process['returnCode'],
                                      scientific_bytes=scientific_bytes, scientific_path=scientific_path)
+        comparison['sourceByteIdentity'] = byte_comparison
+        if not byte_comparison['bothMatchHead'] or not byte_comparison['sameInventory']:
+            comparison['issues'].append('subject raw source bytes no longer match the immutable Git tree and prelaunch inventory')
+            comparison['failurePhase'] = 'subject-postrun-source'
         if process['timedOut'] or process['consoleErrors']:
             comparison['issues'].append('runner timed out or console capture failed')
-        if git(subject, 'status', '--porcelain', '--untracked-files=all'):
+        if git(subject, 'status', '--porcelain', '--untracked-files=all', reserve=POSTCHECK_RESERVE_SECONDS):
             comparison['issues'].append('subject worktree changed after invocation')
         comparison['expectationMatched'] = not comparison['issues']
         comparison['subjectQualified'] = args.mode == 'candidate' and comparison['expectationMatched']
@@ -565,6 +729,7 @@ def main(argv=None):
     except Exception as error:
         comparison['expectationMatched'] = False
         comparison['subjectQualified'] = False
+        comparison.setdefault('failurePhase', phase)
         comparison['issues'].append(type(error).__name__ + ': ' + str(error))
     finally:
         comparison['comparisonProcessExitCode'] = (0 if args.mode == 'candidate'

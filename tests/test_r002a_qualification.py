@@ -667,6 +667,24 @@ class WorkflowGuards(unittest.TestCase):
         self.assertIn('  workflow_dispatch:\n', text)
         self.assertIn('git show "$GITHUB_SHA:tools/qualification/delivery_identity.py"', text)
 
+    def test_windows_checkout_policy_precedes_every_checkout(self):
+        text = self.text(WORKFLOWS[2])
+        steps = self.steps(text)
+        policy = next((block for block in steps if 'git config --global core.autocrlf false' in block), None)
+        self.assertIsNotNone(policy, 'Windows checkout must preserve committed bytes before checkout starts')
+        self.assertIn('git config --global core.eol lf', policy)
+        self.assertIn('working-directory: ${{ github.workspace }}', policy)
+        self.assertLess(text.index(policy), text.index('uses: actions/checkout@'))
+
+    def test_windows_outer_budget_does_not_relax_linux(self):
+        windows = self.text(WORKFLOWS[2])
+        self.assertIn('\n    timeout-minutes: 60\n', windows)
+        population = next(block for block in self.steps(windows) if 'windows_qualification.ps1' in block)
+        self.assertIn('timeout-minutes: 50', population)
+        linux = self.text(WORKFLOWS[0]).split('\n  suites:\n', 1)[1].split('\n  v1:\n', 1)[0]
+        self.assertIn('\n    timeout-minutes: 45\n', linux)
+        self.assertIn('timeout-minutes: 35', linux)
+
 
 _WINDOWS_COMPARISON_HELPER = ROOT / 'tools/cp9/windows_qualification.py'
 _WINDOWS_COMPARISON_BASELINE_FAILURES = ['r0009-date-mutations', 'py-test_regression_ledger', 'vendor-scientific',
@@ -885,12 +903,16 @@ class WindowsPopulationComparisonTests(unittest.TestCase):
                 row['execution']['returnCode'] = 1
 
     def test_preparation_spends_from_the_runner_deadline(self):
-        self.module.OPERATION_DEADLINE = 1980
+        self.assertEqual(self.module.HELPER_BUDGET_SECONDS, 48 * 60)
+        self.assertEqual(self.module.MAX_RUNNER_SECONDS, 45 * 60)
+        self.assertEqual(self.module.FINALIZATION_RESERVE_SECONDS, 180)
+        self.module.OPERATION_DEADLINE = 48 * 60
         with mock.patch.object(self.module.time, 'monotonic', return_value=300):
-            self.assertEqual(self.module.remaining_timeout(1920), 1620)
-        with mock.patch.object(self.module.time, 'monotonic', return_value=1921):
+            self.assertEqual(self.module.remaining_timeout(45 * 60), 2400)
+        with mock.patch.object(self.module.time, 'monotonic', return_value=2701):
             with self.assertRaises(TimeoutError):
-                self.module.remaining_timeout(1920)
+                self.module.remaining_timeout(45 * 60)
+            self.assertEqual(self.module.remaining_timeout(120, reserve=30), 120)
 
     def test_real_child_console_and_process_journal_are_preserved(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -905,6 +927,136 @@ class WindowsPopulationComparisonTests(unittest.TestCase):
             self.assertEqual((root / 'console.log').read_bytes(), b'actual child\r\n')
             self.assertEqual(json.loads((root / 'runner-process.json').read_bytes()), process)
             self.assertEqual(len(process['retentionDirectories']), 6)
+
+
+class WindowsCheckoutByteIdentityTests(unittest.TestCase):
+    """Real Git checkouts, including normalization invisible to git status."""
+
+    def setUp(self):
+        spec = importlib.util.spec_from_file_location('r002a_windows_checkout_bytes', _WINDOWS_COMPARISON_HELPER)
+        self.module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.module)
+        self.temporary = tempfile.TemporaryDirectory(prefix='r002a-windows-bytes-')
+        self.addCleanup(self.temporary.cleanup)
+        self.root = Path(self.temporary.name)
+        self.control = self.root / 'control'
+        self.control.mkdir()
+        self.subject = self.root / 'subject with spaces'
+        self.git(self.control, 'init')
+        self.git(self.control, 'config', 'user.name', 'fixture')
+        self.git(self.control, 'config', 'user.email', 'fixture@invalid')
+        self.git(self.control, 'config', 'commit.gpgsign', 'false')
+        self.git(self.control, 'config', 'core.autocrlf', 'false')
+        self.git(self.control, 'config', 'core.eol', 'lf')
+        self.original = b'first line\nsecond line\n'
+        (self.control / 'source.txt').write_bytes(self.original)
+        (self.control / 'empty.txt').write_bytes(b'')
+        self.git(self.control, 'add', '--', 'source.txt', 'empty.txt')
+        self.git(self.control, 'commit', '-m', 'fixture')
+        self.head = self.git(self.control, 'rev-parse', 'HEAD').strip()
+        self.git(self.control, 'worktree', 'add', '--detach', str(self.subject), self.head)
+
+    def git(self, root, *args):
+        # Deliberately do not use the module-level fixture helper, which forces
+        # autocrlf=false and would conceal this Git-clean checkout counterexample.
+        child = subprocess.run(['git', '-C', str(root), *args], check=True,
+                               stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        return child.stdout.decode('utf-8')
+
+    def scan(self, phase):
+        scanner = getattr(self.module, 'verify_worktree_bytes', None)
+        self.assertTrue(callable(scanner), 'raw Git-blob identity gate is missing')
+        return scanner(self.subject, revision=self.head, phase=phase)
+
+    def crlf_checkout(self):
+        self.git(self.subject, 'config', 'core.autocrlf', 'true')
+        (self.subject / 'source.txt').unlink()
+        self.git(self.subject, 'checkout', 'HEAD', '--', 'source.txt')
+        self.assertEqual((self.subject / 'source.txt').read_bytes(), self.original.replace(b'\n', b'\r\n'))
+        self.assertEqual(self.git(self.subject, 'status', '--porcelain', '--untracked-files=all'), '')
+
+    def test_canonical_linked_worktree_has_stable_pre_and_post_byte_identity(self):
+        self.assertTrue((self.subject / '.git').is_file())
+        before = self.scan('before-launch')
+        after = self.scan('after-population')
+        for observed in (before, after):
+            self.assertEqual(observed['status'], 'verified')
+            self.assertTrue(observed['complete'])
+            self.assertEqual(observed['mismatches'], [])
+            self.assertEqual(observed['regularFiles'], 2)
+            self.assertEqual(observed['checkedFiles'], 2)
+            self.assertEqual(observed['bytes'], len(self.original))
+            self.assertGreaterEqual(observed['seconds'], 0)
+        self.assertEqual(before['inventorySha256'], after['inventorySha256'])
+
+    def test_git_clean_crlf_checkout_is_refused_before_launch(self):
+        self.crlf_checkout()
+        observed = self.scan('before-launch')
+        self.assertEqual(observed['status'], 'refused')
+        self.assertTrue(observed['complete'])
+        self.assertEqual([row['path'] for row in observed['mismatches']], ['source.txt'])
+        mismatch = observed['mismatches'][0]
+        self.assertEqual(mismatch['expectedBlob'], self.git(self.subject, 'rev-parse', 'HEAD:source.txt').strip())
+        actual = self.original.replace(b'\n', b'\r\n')
+        self.assertEqual(mismatch['observedBlob'], hashlib.sha1(b'blob ' + str(len(actual)).encode() + b'\0' + actual).hexdigest())
+        self.assertNotEqual(mismatch['expectedBlob'], mismatch['observedBlob'])
+
+    def test_git_clean_crlf_refusal_precedes_subject_python_and_is_retained(self):
+        self.crlf_checkout()
+        audit_path = self.root / 'before.json'
+        with mock.patch.object(self.module, 'git_byte_policy', return_value={'status': 'verified'}), \
+                mock.patch.object(self.module, 'capture', wraps=self.module.capture) as captured:
+            with self.assertRaisesRegex(RuntimeError, 'raw bytes differ from Git before launch'):
+                self.module.inspect_subject(self.control, self.subject, self.head, byte_audit_path=audit_path)
+        self.assertEqual(json.loads(audit_path.read_bytes())['status'], 'refused')
+        self.assertFalse(any(call.args[0][0] == sys.executable for call in captured.call_args_list),
+                         'subject Python must not execute before raw source bytes have been admitted')
+
+    def test_git_clean_crlf_tampering_is_refused_after_population(self):
+        before = self.scan('before-launch')
+        self.assertEqual(before['status'], 'verified')
+        self.crlf_checkout()
+        after = self.scan('after-population')
+        self.assertEqual(after['status'], 'refused')
+        self.assertEqual(after['phase'], 'after-population')
+        self.assertNotEqual(before['inventorySha256'], after['inventorySha256'])
+
+    def test_missing_regular_source_is_a_source_refusal(self):
+        (self.subject / 'source.txt').unlink()
+        observed = self.scan('before-launch')
+        self.assertEqual(observed['status'], 'refused')
+        self.assertEqual(observed['mismatches'][0]['path'], 'source.txt')
+        self.assertIn('FileNotFoundError', observed['mismatches'][0]['error'])
+
+    def test_byte_scan_deadline_retains_a_refusal_receipt(self):
+        self.module.OPERATION_DEADLINE = 100
+        with mock.patch.object(self.module.time, 'monotonic', return_value=100):
+            observed = self.scan('after-population')
+        self.assertEqual(observed['status'], 'refused')
+        self.assertFalse(observed['complete'])
+        self.assertEqual(observed['checkedFiles'], 0)
+        self.assertIn('TimeoutError', observed['errors'][0])
+
+    def test_global_and_effective_git_policy_are_both_observed_and_required(self):
+        with mock.patch.dict(os.environ, {'GIT_CONFIG_GLOBAL': str(self.root / 'global.gitconfig'),
+                                          'GIT_CONFIG_NOSYSTEM': '1'}):
+            self.git(self.control, 'config', '--global', 'core.autocrlf', 'false')
+            self.git(self.control, 'config', '--global', 'core.eol', 'lf')
+            policy = self.module.git_byte_policy(self.subject)
+            self.assertEqual(policy['status'], 'verified')
+            self.assertEqual(policy['global'], {'core.autocrlf': 'false', 'core.eol': 'lf'})
+            self.assertEqual(policy['effective'], policy['global'])
+            self.git(self.subject, 'config', 'core.autocrlf', 'true')
+            policy = self.module.git_byte_policy(self.subject)
+            self.assertEqual(policy['status'], 'refused')
+            self.assertEqual(policy['global']['core.autocrlf'], 'false')
+            self.assertEqual(policy['effective']['core.autocrlf'], 'true')
+            self.git(self.subject, 'config', 'core.autocrlf', 'false')
+            self.git(self.control, 'config', '--global', 'core.eol', 'crlf')
+            policy = self.module.git_byte_policy(self.subject)
+            self.assertEqual(policy['status'], 'refused')
+            self.assertEqual(policy['global']['core.eol'], 'crlf')
+            self.assertEqual(policy['effective']['core.eol'], 'lf')
 
 
 if __name__ == '__main__':

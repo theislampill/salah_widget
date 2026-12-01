@@ -1,0 +1,92 @@
+test_byte_scan_deadline_retains_a_refusal_receipt (__main__.WindowsCheckoutByteIdentityTests.test_byte_scan_deadline_retains_a_refusal_receipt) ... FAIL
+test_canonical_linked_worktree_has_stable_pre_and_post_byte_identity (__main__.WindowsCheckoutByteIdentityTests.test_canonical_linked_worktree_has_stable_pre_and_post_byte_identity) ... FAIL
+test_git_clean_crlf_checkout_is_refused_before_launch (__main__.WindowsCheckoutByteIdentityTests.test_git_clean_crlf_checkout_is_refused_before_launch) ... FAIL
+test_git_clean_crlf_tampering_is_refused_after_population (__main__.WindowsCheckoutByteIdentityTests.test_git_clean_crlf_tampering_is_refused_after_population) ... FAIL
+test_missing_regular_source_is_a_source_refusal (__main__.WindowsCheckoutByteIdentityTests.test_missing_regular_source_is_a_source_refusal) ... FAIL
+test_windows_checkout_policy_precedes_every_checkout (__main__.WorkflowGuards.test_windows_checkout_policy_precedes_every_checkout) ... FAIL
+test_windows_outer_budget_does_not_relax_linux (__main__.WorkflowGuards.test_windows_outer_budget_does_not_relax_linux) ... FAIL
+test_preparation_spends_from_the_runner_deadline (__main__.WindowsPopulationComparisonTests.test_preparation_spends_from_the_runner_deadline) ... FAIL
+
+======================================================================
+FAIL: test_byte_scan_deadline_retains_a_refusal_receipt (__main__.WindowsCheckoutByteIdentityTests.test_byte_scan_deadline_retains_a_refusal_receipt)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/0cd4750fea45/salah_widget/tests/test_r002a_qualification.py", line 1023, in test_byte_scan_deadline_retains_a_refusal_receipt
+    observed = self.scan('after-population')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/0cd4750fea45/salah_widget/tests/test_r002a_qualification.py", line 968, in scan
+    self.assertTrue(callable(scanner), 'raw Git-blob identity gate is missing')
+AssertionError: False is not true : raw Git-blob identity gate is missing
+
+======================================================================
+FAIL: test_canonical_linked_worktree_has_stable_pre_and_post_byte_identity (__main__.WindowsCheckoutByteIdentityTests.test_canonical_linked_worktree_has_stable_pre_and_post_byte_identity)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/0cd4750fea45/salah_widget/tests/test_r002a_qualification.py", line 980, in test_canonical_linked_worktree_has_stable_pre_and_post_byte_identity
+    before = self.scan('before-launch')
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/0cd4750fea45/salah_widget/tests/test_r002a_qualification.py", line 968, in scan
+    self.assertTrue(callable(scanner), 'raw Git-blob identity gate is missing')
+AssertionError: False is not true : raw Git-blob identity gate is missing
+
+======================================================================
+FAIL: test_git_clean_crlf_checkout_is_refused_before_launch (__main__.WindowsCheckoutByteIdentityTests.test_git_clean_crlf_checkout_is_refused_before_launch)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/0cd4750fea45/salah_widget/tests/test_r002a_qualification.py", line 994, in test_git_clean_crlf_checkout_is_refused_before_launch
+    observed = self.scan('before-launch')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/0cd4750fea45/salah_widget/tests/test_r002a_qualification.py", line 968, in scan
+    self.assertTrue(callable(scanner), 'raw Git-blob identity gate is missing')
+AssertionError: False is not true : raw Git-blob identity gate is missing
+
+======================================================================
+FAIL: test_git_clean_crlf_tampering_is_refused_after_population (__main__.WindowsCheckoutByteIdentityTests.test_git_clean_crlf_tampering_is_refused_after_population)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/0cd4750fea45/salah_widget/tests/test_r002a_qualification.py", line 1005, in test_git_clean_crlf_tampering_is_refused_after_population
+    before = self.scan('before-launch')
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/0cd4750fea45/salah_widget/tests/test_r002a_qualification.py", line 968, in scan
+    self.assertTrue(callable(scanner), 'raw Git-blob identity gate is missing')
+AssertionError: False is not true : raw Git-blob identity gate is missing
+
+======================================================================
+FAIL: test_missing_regular_source_is_a_source_refusal (__main__.WindowsCheckoutByteIdentityTests.test_missing_regular_source_is_a_source_refusal)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/0cd4750fea45/salah_widget/tests/test_r002a_qualification.py", line 1015, in test_missing_regular_source_is_a_source_refusal
+    observed = self.scan('before-launch')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/0cd4750fea45/salah_widget/tests/test_r002a_qualification.py", line 968, in scan
+    self.assertTrue(callable(scanner), 'raw Git-blob identity gate is missing')
+AssertionError: False is not true : raw Git-blob identity gate is missing
+
+======================================================================
+FAIL: test_windows_checkout_policy_precedes_every_checkout (__main__.WorkflowGuards.test_windows_checkout_policy_precedes_every_checkout)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/0cd4750fea45/salah_widget/tests/test_r002a_qualification.py", line 674, in test_windows_checkout_policy_precedes_every_checkout
+    self.assertIsNotNone(policy, 'Windows checkout must preserve committed bytes before checkout starts')
+AssertionError: unexpectedly None : Windows checkout must preserve committed bytes before checkout starts
+
+======================================================================
+FAIL: test_windows_outer_budget_does_not_relax_linux (__main__.WorkflowGuards.test_windows_outer_budget_does_not_relax_linux)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/0cd4750fea45/salah_widget/tests/test_r002a_qualification.py", line 681, in test_windows_outer_budget_does_not_relax_linux
+    self.assertIn('\n    timeout-minutes: 60\n', windows)
+AssertionError: '\n    timeout-minutes: 60\n' not found in 'name: R0028 Windows full population\n\n# Refs #89. The subject is a detached worktree with genuine unavailable symlinks.\n# The fixed failing baseline is compared only for PR188 or an explicit dispatch.\n# A matched baseline expectation remains a FAIL subject; it is never qualification.\non:\n  pull_request:\n    branches:\n      - main\n      - pro/r0028-structured-evidence-20261201\n      - pro/r0028-coverage-checks-structured-20261201\n  workflow_dispatch:\n    inputs:\n      compare_baseline:\n        description: Also reproduce the fixed f40a6f1 expected-negative baseline\n        type: boolean\n        required: false\n        default: false\n\npermissions:\n  contents: read\n\nconcurrency:\n  group: r0028-windows-full-${{ github.ref }}\n  cancel-in-progress: true\n\nenv:\n  GATE_SHA: ${{ github.event_name == \'pull_request\' && github.event.pull_request.head.sha || github.sha }}\n  BASELINE_SHA: f40a6f1cc7d9c837aed1b55abfd15e1398bbaca5\n  PYTHONUTF8: \'1\'\n  PYTHONDONTWRITEBYTECODE: \'1\'\n\njobs:\n  population:\n    name: ${{ matrix.subject == \'baseline\' && \'Expected FAIL at f40 (full Windows worktree)\' || \'Candidate (full Windows worktree; 13 exact declarations)\' }}\n    runs-on: windows-2025\n    timeout-minutes: 45\n    # Preserve the actual failing job outcome for the expected-negative subject.\n    continue-on-error: ${{ matrix.subject == \'baseline\' }}\n    strategy:\n      fail-fast: false\n      matrix:\n        subject: ${{ fromJSON((github.event_name == \'pull_request\' && github.event.number == 188 || github.event_name == \'workflow_dispatch\' && inputs.compare_baseline) && \'["candidate","baseline"]\' || \'["candidate"]\') }}\n    defaults:\n      run:\n        shell: pwsh\n        working-directory: control\n    steps:\n      - name: Check out candidate control code and all qualification prerequisites\n        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n        timeout-minutes: 15\n        with:\n          ref: ${{ env.GATE_SHA }}\n          path: control\n          # Historical Git objects and tracked R002B receipts are real inputs.\n          # The detached subject worktree must not inherit a sparse checkout.\n          fetch-depth: 0\n          fetch-tags: true\n          persist-credentials: false\n      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0\n        timeout-minutes: 5\n        with:\n          python-version: \'3.11\'\n          architecture: x64\n      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0\n        timeout-minutes: 5\n        with:\n          node-version: \'24.14.0\'\n          architecture: x64\n      - name: Install exact CPython 3.11 Windows scientific wheels\n        timeout-minutes: 5\n        run: |\n          python -m pip install --disable-pip-version-check --no-deps --only-binary=:all: --require-hashes -r tools/cp9/windows-requirements.txt\n          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n      - name: Run the full worktree population and compare its actual verdict\n        timeout-minutes: 35\n        env:\n          SUBJECT_KIND: ${{ matrix.subject }}\n          SUBJECT_SHA: ${{ matrix.subject == \'baseline\' && env.BASELINE_SHA || env.GATE_SHA }}\n        run: |\n          $jobRoot = Join-Path $env:RUNNER_TEMP (\'r28w/\' + $env:SUBJECT_KIND)\n          ./tools/cp9/windows_qualification.ps1 -Mode $env:SUBJECT_KIND -SubjectSha $env:SUBJECT_SHA -ControlRoot (Get-Location).Path -JobRoot $jobRoot\n          exit $LASTEXITCODE\n      - name: Retain actual verdict, expected comparison and raw evidence\n        if: always()\n        timeout-minutes: 5\n        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4\n        with:\n          name: r0028-windows-full-${{ matrix.subject }}-${{ matrix.subject == \'baseline\' && env.BASELINE_SHA || env.GATE_SHA }}-${{ github.run_attempt }}\n          path: ${{ runner.temp }}/r28w/${{ matrix.subject }}/evidence/\n          if-no-files-found: error\n          # Includes receipt-owned .owner.json markers; the worktree is outside this path.\n          include-hidden-files: true\n          retention-days: 7\n'
+
+======================================================================
+FAIL: test_preparation_spends_from_the_runner_deadline (__main__.WindowsPopulationComparisonTests.test_preparation_spends_from_the_runner_deadline)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/0cd4750fea45/salah_widget/tests/test_r002a_qualification.py", line 906, in test_preparation_spends_from_the_runner_deadline
+    self.assertEqual(self.module.HELPER_BUDGET_SECONDS, 48 * 60)
+AssertionError: 1980 != 2880
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.405s
+
+FAILED (failures=8)
