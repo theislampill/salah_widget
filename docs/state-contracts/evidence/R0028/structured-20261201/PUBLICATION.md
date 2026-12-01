@@ -1,9 +1,9 @@
 # Publication checks and evidence navigation
 
 The implementation tested by the complete 91-command replay is
-`0024b26ddc7b4ff25829575faf303b19bfe89865`. The publication commit adds only
-contract/plan documentation and this evidence directory. Test and qualification-tool bytes
-are identical to that frozen implementation.
+`0024b26ddc7b4ff25829575faf303b19bfe89865`. Compared with that frozen implementation,
+the published tree adds or updates only contract/plan documentation and this evidence directory.
+Test and qualification-tool bytes are identical to the frozen implementation.
 
 The final documentation and registration check ran one selected invocation after the
 report and archive were copied into the branch:
