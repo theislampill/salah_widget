@@ -90,7 +90,10 @@ function dataProperty(object, key, label) {
 }
 
 function recordFields(value, label, allowed) {
- if (!value || typeof value !== 'object' || types.isProxy(value)) throw plainError(label);
+ // Raw JSON has a plain-looking record shape but serializes as its wrapped value.
+ if (!value || typeof value !== 'object' || types.isProxy(value) || JSON.isRawJSON?.(value)) {
+  throw plainError(label);
+ }
  const prototype = Object.getPrototypeOf(value);
  if (prototype !== Object.prototype && prototype !== null) throw plainError(label);
  // Built-in containers can retain internal data after a prototype replacement.

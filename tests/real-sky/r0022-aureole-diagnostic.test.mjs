@@ -590,7 +590,8 @@ for (const overlap of [false, true]) {
 }
 
 test('completed reports own independent snapshots of the scene and method', async () => {
- const context = { source: { label: 'fixture' }, flags: [true, null, 3] };
+ const ordinaryRecord = Object.freeze(Object.assign(Object.create(null), { rawJSON: '19' }));
+ const context = { source: { label: 'fixture' }, flags: [true, null, 3, ordinaryRecord] };
  const scene = { ...publicScene(), context };
  const pending = sampleScene(scene);
  scene.utc = '2026-11-30T14:40:00Z';
@@ -600,7 +601,7 @@ test('completed reports own independent snapshots of the scene and method', asyn
  context.flags.push(false);
  context.source.label = 'changed after return';
  assert.equal(first.observer.utc, publicScene().utc);
- const label = { source: { label: 'fixture' }, flags: [true, null, 3] };
+ const label = { source: { label: 'fixture' }, flags: [true, null, 3, { rawJSON: '19' }] };
  assert.deepEqual(first.observer.context, label);
  assert.deepEqual(JSON.parse(JSON.stringify(first)).observer.context, label);
  assert.throws(() => { first.observer.context.source.label = 'new'; }, TypeError);
@@ -620,6 +621,8 @@ for (const [name, value] of [
  ['a Set with a plain prototype', Object.setPrototypeOf(new Set(['discarded']), Object.prototype)],
  ['a cycle', cycle], ['a Set', new Set(['discarded'])], ['a Map', new Map([['lost', 1]])],
  ['a BigInt', 1n], ['NaN', NaN], ['negative zero', -0], ['undefined', undefined], ['a sparse array', Array(1)],
+ ['a branded raw JSON number', JSON.rawJSON('19')],
+ ['an array containing a branded raw JSON boolean', [JSON.rawJSON('true')]],
  ['a hidden property', Object.defineProperty({}, 'lost', { value: 1 })],
  ['an accessor', { get label() { throw new Error('accessor ran'); } }],
  ['a proxy', new Proxy({}, { ownKeys() { throw new Error('proxy ran'); } })],
@@ -692,6 +695,17 @@ test('the census period counts an outside-limb sample exactly at 20 codes', asyn
  assert.deepEqual(period.thresholds.find(row => row.codes === 20).all, { samples: 1, nights: 1 });
 });
 
+test('the census period includes the published threshold and counts an outside-limb sample exactly at 80 codes', async () => {
+ const { censusPeriod } = await import(diagnostic);
+ const day = '2026-11-01';
+ const start = Date.parse('2026-11-02T02:20:00Z');
+ const period = censusPeriod(publicScene(), { first: day, last: day,
+  nights: [{ openingNoonDate: day, start, end: start + 600_000 }] });
+ assert.deepEqual(period.nights[0].measured.map(row => row.outsideSlotCodes), [80]);
+ assert.deepEqual(period.thresholds.map(row => row.codes), [20, 40, 80]);
+ assert.deepEqual(period.thresholds.find(row => row.codes === 80).all, { samples: 1, nights: 1 });
+});
+
 test('the census period counts two qualifying samples in one opening-noon interval as one night', async () => {
  const { censusPeriod } = await import(diagnostic);
  const day = '2026-11-29';
@@ -759,16 +773,38 @@ for (const [time, codes, hits] of [['02:40', 85, 0], ['03:00', 198, 1]]) {
  });
 }
 
-test('the illustrative November 30 morning keeps the filed local times, UTCs and outside-limb codes', async () => {
+test('the illustrative November 30 morning keeps the filed local times, UTCs and outside-limb codes through sunrise', async () => {
  const { morningAlignment } = await import(diagnostic);
  const day = '2026-11-30';
- const { mornings } = morningAlignment(day, day);
+ const { mornings, sunriseOffsetsMinutes } = morningAlignment(day, day);
  assert.deepEqual(mornings.map(row => row.day), [day]);
  assert.deepEqual(mornings[0].fixed.map(row => [row.local, row.utc, row.outsideSlotCodes]), [
   ['2026-11-30T06:00:00', '2026-11-30T11:00:00.000Z', 133],
   ['2026-11-30T06:08:00', '2026-11-30T11:08:00.000Z', 88],
   ['2026-11-30T06:10:00', '2026-11-30T11:10:00.000Z', 62],
  ]);
+ const offsets = [60, 55, 50, 45, 40, 35, 30, 25, 20, 15, 10, 5, 0];
+ const { beforeSunrise, sunrise } = mornings[0];
+ assert.deepEqual(sunriseOffsetsMinutes, offsets);
+ assert.deepEqual(beforeSunrise.map(row => row.minutes), offsets);
+ assert.deepEqual(beforeSunrise.map(row => (Date.parse(sunrise.utc) - Date.parse(row.utc)) / 60_000), offsets);
+ assert.equal(beforeSunrise.at(-1).utc, sunrise.utc);
+});
+
+test('the partial census documents the replay inputs absent from a standalone summary', async () => {
+ const { censusPeriod } = await import(diagnostic);
+ const site = publicScene();
+ const day = '2026-11-29';
+ const summary = (observer, start, end) => censusPeriod(observer, { first: day, last: day,
+  nights: [{ openingNoonDate: day, start: Date.parse(day + start), end: Date.parse(day + end) }] });
+ const receipt = summary(site, 'T10:00:00Z', 'T10:01:00Z');
+ assert.equal(receipt.totals.clockSamples, 1);
+ assert.equal(receipt.nights[0].measured.length, 0);
+ assert.deepEqual(summary(site, 'T10:45:00Z', 'T10:55:00Z'), receipt);
+ assert.deepEqual(summary({ ...site, lat: 24, lon: 38 }, 'T10:00:00Z', 'T10:01:00Z'), receipt);
+ const finding = readFileSync(new URL('../../docs/real-sky/LUNAR_AUREOLE_FINDING.md', import.meta.url), 'utf8');
+ const census = finding.split('The census reports ')[1]?.split('| Public-site')[0].replace(/\s+/g, ' ');
+ assert.match(census, /retain the site coordinates, time zone and exact interval bounds alongside a standalone summary/i);
 });
 
 test('the provisional registry entry distinguishes the open G1 decision from diagnostic binding', () => {

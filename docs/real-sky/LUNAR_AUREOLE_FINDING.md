@@ -33,7 +33,9 @@ additional arguments. An optional API `zone` must be a primitive string the
 runtime supports. An optional `context` must contain plain JSON data. The
 diagnostic copies it before rendering and freezes the completed receipt,
 including nested data. Shared storage, cycles and values that lose information
-in JSON are rejected. Each
+in JSON are rejected. Branded `JSON.rawJSON()` wrappers are rejected because
+copying them into plain data would change their serialization. An ordinary
+record may contain a `rawJSON` key. Each
 `r0022-lunar-aureole/2` measurement carries SHA-256
 digests of the normalized atmosphere parameters (UTF-8 JSON in product field
 order) and each tier's full and lunar-removed encoded RGBA bytes.
@@ -82,13 +84,15 @@ atmosphere-only meter when the Sun is below −6°, the Moon is above 0°, the
 physical centre is in the rounded card, and separation exceeds 40 px. The
 API accepts partial intervals within local noon-to-noon bounds. It validates
 all intervals before sampling and allows one interval per opening date within
-the declared period. Counts come from those sampled intervals. A night with
+the declared period. To replay a partial API census, retain the site coordinates,
+time zone and exact interval bounds alongside a standalone summary. Counts
+come from those sampled intervals. A night with
 multiple qualifying cells counts once per threshold and band. The H1-zero
 band begins at −12° solar altitude. The
 morning table uses an illustrative mid-latitude grid point (40° N, 75° W,
 America/New_York) with the same model and camera. It shows 06:00, 06:08, 06:10,
-and five-minute samples across the last hour before modeled sunrise (geometric
-solar altitude −0.833°). These are sample and screening conventions. The
+and five-minute samples from 60 minutes before modeled sunrise through sunrise
+(geometric solar altitude −0.833°). These are sample and screening conventions. The
 populations use different sites from the filed nominal comparison and cannot
 establish historical incidence.
 
