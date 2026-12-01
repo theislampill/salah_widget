@@ -118,6 +118,30 @@ function qualifyOpacity(samples, controls, acquisitions, expected) {
     observations: evidence, missingScopes};
 }
 
+function qualifyAmended(row, samples, expected) {
+  const result = {};
+  if (row.style !== 'shipped' || !candidates.includes(row.arm)) return result;
+  const phase = row.scene.f ?? samples.find(s => qualified(s) && Number.isFinite(s.state?.moon?.currentGeometry?.phaseFraction))
+    ?.state.moon.currentGeometry.phaseFraction;
+  const altitude = row.scene.alt ?? samples.find(s => qualified(s) && Number.isFinite(s.state?.moon?.currentGeometry?.altitudeDeg))
+    ?.state.moon.currentGeometry.altitudeDeg;
+  if (!(altitude <= -2 && phase >= 0.08)) return result;
+  const refined = samples.filter(s => s.tier === 'refined');
+  for (const [name, applicable] of [['inv4c', true], ['inv5c', phase >= 0.15 && phase <= 0.85]]) {
+    if (!applicable) continue;
+    const assessment = s => s.amended?.[name]?.qualification ?? 'INCONCLUSIVE';
+    const observations = refined.map(s => ({run: s.run, id: s.id, engine: s.engine, version: s.version, dpr: s.dpr, repeat: s.repeat,
+      pixelSha256: s.pixelSha256 ?? null, observed: assessment(s), verdict: qualified(s) ? assessment(s) : 'INCONCLUSIVE',
+      limit: s.amendedLimit ?? null}));
+    const coverage = repeatCoverage(refined.filter(qualified), expected.filter(s => s.tier === 'refined'),
+      s => assessment(s) === 'PASS' ? 1 : null);
+    result[name] = {verdict: observations.some(s => s.verdict === 'FAIL') ? 'FAIL' :
+      coverage.status === 'COMPARABLE' && observations.every(s => s.verdict === 'PASS') ? 'PASS' : 'INCONCLUSIVE',
+    missingComparators: coverage.missingComparators, missingRepeats: coverage.missingRepeats, observations};
+  }
+  return result;
+}
+
 function summarize(runs) {
   const rows = new Map();
   const opacityControls = [], controlsByKey = new Map(), invariantFindings = [];
@@ -162,6 +186,7 @@ function summarize(runs) {
         const provenance = {run, cell: cell.id, arm: cap.arm, repeat: cap.repeat ?? null, file: cap.file ?? null,
           pixelSha256: cap.pixelSha256 ?? null, evidence};
         if (cap.inv1) invariantFindings.push({...provenance, ...cap.inv1, row: 'F-INV-1', stopSignal: Boolean(stopFor(cap.inv1))});
+        if (cap.inv2) invariantFindings.push({...provenance, ...cap.inv2, row: 'F-INV-2', stopSignal: Boolean(stopFor(cap.inv2))});
         for (const predicate of ['DB1', 'DB2', 'DB3']) {
           const score = cap[predicate.toLowerCase()];
           if (score) invariantFindings.push({...provenance, ...score, row: 'F-DB', predicate, stopSignal: Boolean(stopFor(score))});
@@ -224,7 +249,8 @@ function summarize(runs) {
       repeatEnvelopes: coverage.envelopes, physicalStatus: physical?.status ?? 'NOT_APPLICABLE',
       physicalSpread: physical?.refinedSpread ?? null, physicalMissingComparators: physical?.missingComparators ?? [],
       physicalMissingRepeats: physical?.missingRepeats ?? [], physicalRepeatEnvelopes: physical?.envelopes ?? [],
-      deltas, surface, opacityQualification: qualifyOpacity(samples, controlsByKey, opacityAcquisitions, expected), samples};
+      deltas, surface, amendedQualification: row.workerOnly ? {} : qualifyAmended(row, samples, expected),
+      opacityQualification: qualifyOpacity(samples, controlsByKey, opacityAcquisitions, expected), samples};
   });
   const motion = motionComparisons(runs, terminals);
   const nominal = compared.filter(row => !row.workerOnly), surfaceControls = compared.filter(row => row.workerOnly);
@@ -232,8 +258,11 @@ function summarize(runs) {
   for (const row of nominal) {
     row.surfaceQualification = qualifySurface(row, workerByRow.get(comparisonKey(row, true)));
   }
+  const amended = nominal.flatMap(row => Object.values(row.amendedQualification));
+  const sensitivity = motion.flatMap(row => row.stepBlendQualification ? [row.stepBlendQualification.verdict] : []);
   return {status: invariantFindings.some(f => f.stopSignal && f.evidence === 'ADMISSIBLE') ||
     nominal.some(row => row.surfaceQualification.verdict === 'FAIL' || row.opacityQualification.verdict === 'FAIL') ||
+    amended.some(row => row.verdict === 'FAIL') || sensitivity.includes('FAIL') ||
     motion.some(row => row.control === null && row.verdict === 'FAIL') ? 'FAIL' :
     terminals.some(r => r.isolationFailed) ? 'ISOLATION_FAILED' :
     terminals.some(r => r.disposition !== 'completed' || !r.usable || r.missingCells.length || r.incompleteCells.length) ||
@@ -241,6 +270,8 @@ function summarize(runs) {
       row.surfaceQualification.verdict === 'INCONCLUSIVE' ||
       row.opacityQualification.verdict === 'INCONCLUSIVE' || row.opacityQualification.missingScopes.length) ||
     surfaceControls.some(row => row.status === 'INCOMPLETE' || row.surface.verdict === 'INCONCLUSIVE') ||
+    amended.some(row => row.verdict === 'INCONCLUSIVE') || sensitivity.includes('INCONCLUSIVE') ||
+    invariantFindings.some(f => f.row === 'F-INV-2' && !f.seeded && f.verdict === 'INCONCLUSIVE') ||
     motion.some(row => row.verdict === 'INCONCLUSIVE') ? 'INCOMPLETE' : 'RECORDED',
     measurementSha256: [...toolDigests][0] ?? null, reporterSha256: measurementSha256,
     runs: terminals, rows: nominal, invariantFindings, opacityControls, surfaceControls, motion};
@@ -329,18 +360,43 @@ function qualifySurface(row, control) {
   return {verdict, required, observations};
 }
 
+const motionScope = ({phase, start, engine, version, dpr, tier}) => JSON.stringify([phase, start, engine, version, dpr, tier]);
+
+function qualifyStepBlend(group, seeds) {
+  const preferences = ['reduce', 'no-preference'].map(reducedMotion => {
+    const nominal = group.samples.filter(s => !s.seededSession && s.usable && s.reducedMotion === reducedMotion &&
+      s.base?.numericComplete);
+    const matches = seeds.filter(s => s.usable && s.reducedMotion === reducedMotion &&
+      nominal.some(n => JSON.stringify(n.base.minutes) === JSON.stringify(s.base?.minutes)));
+    const controls = matches.map(s => ({run: s.run, arm: s.arm.arm, db3: compareDb3(s.base, s.arm)}));
+    const verdict = controls.some(s => s.db3 === 'PASS') ? 'FAIL' :
+      controls.length && controls.every(s => s.db3 === 'FAIL') ? 'PASS' : 'INCONCLUSIVE';
+    return {reducedMotion, verdict, controls};
+  });
+  return {preferences, verdict: preferences.some(p => p.verdict === 'FAIL') ? 'FAIL' :
+    preferences.every(p => p.verdict === 'PASS') ? 'PASS' : 'INCONCLUSIVE'};
+}
+
 function motionComparisons(runs, terminals) {
   const groups = new Map();
   for (const [run, {data}] of runs.entries()) {
     if (!data.motion) continue;
     const {phase, start, reducedMotion, runs: series} = data.motion;
+    const scope = {phase, start, engine: data.engine, version: data.version, dpr: data.dpr, tier: data.tier};
     for (const arm of series) {
       const control = arm.arm === 'B0' ? null : arm.control ?? data.control ?? null;
-      const key = JSON.stringify([phase, start, data.engine, data.version, data.dpr, control, arm.arm]);
-      if (!groups.has(key)) groups.set(key, {phase, start, engine: data.engine, version: data.version, dpr: data.dpr, arm: arm.arm, control, samples: []});
+      const key = JSON.stringify([motionScope(scope), control, arm.arm]);
+      if (!groups.has(key)) groups.set(key, {...scope, arm: arm.arm, control, samples: []});
       groups.get(key).samples.push({run, reducedMotion, arm, base: series.find(r => r.arm === 'B0'),
-        usable: terminals[run].usable});
+        usable: terminals[run].usable, seededSession: Boolean(data.control)});
     }
+  }
+  const seedsByScope = new Map();
+  for (const group of groups.values()) {
+    if (group.control !== 'step-blend') continue;
+    const key = motionScope(group);
+    if (!seedsByScope.has(key)) seedsByScope.set(key, []);
+    seedsByScope.get(key).push(...group.samples);
   }
   return [...groups.values()].map(group => {
     const reduced = group.samples.filter(s => s.usable && s.reducedMotion === 'reduce');
@@ -356,7 +412,10 @@ function motionComparisons(runs, terminals) {
         pixelOnset: [r.arm.pixelOnset, f.arm.pixelOnset], frameDrop: [r.arm.frameDrop, f.arm.frameDrop],
         verdict: verdicts.includes('FAIL') ? 'FAIL' : !comparable || verdicts.includes('INCONCLUSIVE') ? 'INCONCLUSIVE' : 'PASS'};
     }));
-    return {phase: group.phase, start: group.start, engine: group.engine, version: group.version, dpr: group.dpr, arm: group.arm, control: group.control,
+    const {samples, ...scope} = group;
+    const stepBlendQualification = group.control === null && samples.some(s => !s.seededSession) ?
+      qualifyStepBlend(group, seedsByScope.get(motionScope(group)) ?? []) : null;
+    return {...scope, stepBlendQualification,
       samples: individual, pairs, missingPreferences: [!reduced.length && 'reduce', !full.length && 'no-preference'].filter(Boolean),
       verdict: individual.some(s => s.verdict === 'FAIL') ? 'FAIL' :
         pairs.length && pairs.every(p => p.verdict === 'PASS') ? 'PASS' : 'INCONCLUSIVE'};

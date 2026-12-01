@@ -1753,6 +1753,7 @@ test('R003F successor review: measured terminator displacement survives a missin
 test('R003F successor review: F-SURF requires a matched, detected worker-only seed', async t => {
   const {summarize} = require('./r003f_report.cjs');
   const real = await require('./r003f_gain.cjs').verify({sizes: [160]});
+  const fullAmended = R.amended(card(0.25), card(1), card(0.5), geometry, 0.004, {g0: 0.25, g: 0.5}, 0.99);
   const grid = (delta, control = null, mask = 'shared', f = 0.99, wax = 1, witnessed = true) => ['chromium', 'firefox', 'webkit'].flatMap(engine =>
     [1, 2].flatMap(dpr => ['initial', 'refined'].map(tier => {
       const scene = S.PLANS['d-all'].find(c => c.f === f && c.wax === wax);
@@ -1761,6 +1762,7 @@ test('R003F successor review: F-SURF requires a matched, detected worker-only se
         plan: f < 0.5 ? 'leg-crescent' : 'leg-half-full', lightness: tier === 'initial' ? 5 : 5 + delta});
       for (const cap of data.cells[0].captures) {
         cap.physMinusCandidate = 2;
+        if (tier === 'refined' && f === 0.99 && !control) cap.amended = fullAmended;
         cap.state.surface = {identity: 'fixture-initial'};
         if (tier === 'initial' && witnessed) cap.initialIntervention = {identity: cap.state.surface.identity,
           g0: rules.B0.g, g: rules.B4.g, bytesEqualB0: rules.B4.bytesEqualB0};
@@ -2019,17 +2021,25 @@ test('R003F newest review: a proven DB3 failure checkpoints before opening anoth
   let now = 0;
   t.mock.method(performance, 'now', () => (now += 30000));
   const seen = [];
+  let gap = false;
   const stock = blendWitness(fs.readFileSync('index.html', 'utf8'), 4);
   mockStills(t, {stock, control: stock}, undefined, undefined, undefined, {
     afterOpen: page => { page.waitForFunction = async () => { seen.push(page.options.arm); }; },
     afterCapture: (frame, name) => {
       const [, arm, index] = /^(\w+)-frame-(\d+)$/.exec(name) ?? [];
       if (arm) {
-        const i = Math.min(Number(index), 3);
-        frame.state = observed([-3, -1, 1, 4][i], 0.99, epochMinute + Number(index));
-        frame.img = card((arm === 'B4' ? [0.1, 0.15, 0.7, 1] : [0.1, 0.15, 0.2, 0.26])[i]);
+        if (gap) {
+          const minute = Number(index) + Number(arm === 'B4' && Number(index) >= 2);
+          const i = Math.min(minute, 5);
+          frame.state = observed([-3, -1.9, -1, 0, 1, 4][i], 0.99, epochMinute + minute);
+          frame.img = card((arm === 'B4' ? [0.1, 0.15, 0.2, 0.25, 0.9, 1] : [0.1, 0.15, 0.2, 0.25, 0.3, 0.35])[i]);
+        } else {
+          const i = Math.min(Number(index), 3);
+          frame.state = observed([-3, -1, 1, 4][i], 0.99, epochMinute + Number(index));
+          frame.img = card((arm === 'B4' ? [0.1, 0.15, 0.7, 1] : [0.1, 0.15, 0.2, 0.26])[i]);
+        }
       }
-      if (name.endsWith('motion-REF')) frame.state = observed(4, 0.99, epochMinute + 3);
+      if (name.endsWith('motion-REF')) frame.state = observed(4, 0.99, epochMinute + (gap ? 5 : 3));
       frame.sha256 = name + '-digest';
     }
   });
@@ -2057,4 +2067,198 @@ test('R003F newest review: a proven DB3 failure checkpoints before opening anoth
   const row = report.motion.find(r => r.arm === 'B4');
   assert.deepEqual([row.verdict, row.control], ['FAIL', 'step-blend']);
   assert.notEqual(report.status, 'FAIL');
+  seen.length = 0;
+  gap = true;
+  const partial = await acquire(path.join(dir, 'gapped'));
+  assert.match(partial.error ?? '', /F-DB.*B4.*DB3/);
+  assert.deepEqual(seen, ['B0', 'B4']);
+  const observedStep = partial.data.motion.stopped[0].db3.step;
+  assert.equal(partial.data.motion.db3.find(r => r.arm === 'B4').maximumPerMinute, null);
+  assert.deepEqual([observedStep.from.minute, observedStep.to.minute], [epochMinute + 3, epochMinute + 4]);
+  assert.deepEqual([observedStep.from.sha256, observedStep.to.sha256], ['B4-frame-002-digest', 'B4-frame-003-digest']);
+});
+
+test('R003F current review: one-code clean-sky change holds treatments for B0 and checkpoints', async t => {
+  const {main} = require('./r003f_run.cjs');
+  const {summarize} = require('./r003f_report.cjs');
+  const points = S.PLANS['leg-crescent'].filter(c => c.f === 0.04);
+  const stock = blendWitness(fs.readFileSync('index.html', 'utf8'), -20);
+  for (const scenario of ['sky', 'variable B0', 'strap']) {
+    await t.test(scenario, async tt => {
+      const seen = [];
+      mockController(tt);
+      mockStills(tt, {stock}, undefined, undefined, undefined, {afterCapture: (frame, name) => {
+        seen.push(name);
+        frame.sha256 = name;
+        if (name.startsWith('B4-r') || scenario === 'variable B0' && name === 'B0-r1') {
+          frame.img.data[4 * (12 * frame.img.width + 12)]++;
+        }
+      }});
+      tt.mock.method(B, 'cleanSkyAllow', async (page, points) =>
+        scenario === 'strap' && page.options.arm === 'B0' ? [] : points.map(([p]) => p));
+      const dest = path.join(scratch(tt), 'run');
+      const error = await main(['--out', dest, '--commit', 'fixture', '--plan', 'leg-crescent', '--only',
+        points.map(c => c.id).join(','), '--arms', 'B0,B4,B6', '--playwright', 'node:fs']).catch(e => e.message);
+      const data = JSON.parse(fs.readFileSync(path.join(dest, 'results.json')));
+      const row = data.cells[0].captures.find(c => c.arm === 'B4');
+      assert.equal(row.diff.outsideList[0].s, 1);
+      if (scenario === 'strap') {
+        assert.equal(error, undefined);
+        assert.equal(row.inv2.verdict, 'INCONCLUSIVE');
+        assert.equal(row.inv2.attribution, 'foreground-unresolved');
+        assert.ok(seen.includes('B6-r0'));
+      } else {
+        assert.deepEqual(seen.filter(name => /-r\d$/.test(name)).slice(0, 3), ['B0-r0', 'B4-r0', 'B0-r1']);
+        if (scenario === 'sky') {
+          assert.match(error ?? '', /F-INV-2.*B4/);
+          assert.equal(row.inv2.verdict, 'FAIL');
+          assert.deepEqual(data.missingCells, [points[1].id]);
+          assert.deepEqual([data.disposition, data.isolationFinalized, data.andon.row], ['andon', true, 'F-INV-2']);
+          assert.equal(summarize([wrap(data)]).status, 'FAIL');
+        } else {
+          assert.equal(error, undefined);
+          assert.equal(row.inv2.attribution, 'baseline-unconfirmed');
+          assert.equal(row.inv2.verdict, 'INCONCLUSIVE');
+        }
+      }
+    });
+  }
+});
+
+test('R003F current review: available DB1 bounds veto independently of a missing opposite bound', async t => {
+  const {main} = require('./r003f_run.cjs');
+  const points = S.PLANS.tr1.filter(c => c.f === 0.85 && [-1.5, -1].includes(c.alt));
+  mockController(t);
+  const seen = [];
+  mockStills(t, {stock: blendWitness(fs.readFileSync('index.html', 'utf8'), -1.5)}, undefined, undefined, undefined, {
+    afterCapture: (frame, name) => {
+      frame.state.runtime.up = (frame.state.moon.currentGeometry.altitudeDeg + 2) / 6;
+      if (name === 'B4-r0') frame.img = card(2);
+      seen.push(name);
+    }
+  });
+  const dest = path.join(scratch(t), 'run');
+  const error = await main(['--out', dest, '--commit', 'fixture', '--plan', 'tr1', '--only',
+    points.map(c => c.id).join(','), '--arms', 'B0,B4,B6', '--playwright', 'node:fs']).catch(e => e.message);
+  const data = JSON.parse(fs.readFileSync(path.join(dest, 'results.json')));
+  assert.match(error ?? '', /F-DB.*B4.*DB1/);
+  assert.deepEqual(data.missingCells, [points[1].id]);
+  assert.deepEqual(seen.filter(name => /-r\d$/.test(name)), ['B0-r0', 'B4-r0']);
+  const [baseline, bad] = data.cells[0].captures.map(c => c.db1);
+  assert.equal(baseline.verdict, 'INCONCLUSIVE');
+  assert.deepEqual([bad.floor, bad.lowerLitL, bad.verdict], [null, null, 'FAIL']);
+  assert.deepEqual([bad.lowerVerdict, bad.upperVerdict], ['INCONCLUSIVE', 'FAIL']);
+  assert.ok(bad.litL > bad.referenceLitL + 0.5);
+});
+
+function reviewMotionFrames(levels) {
+  return levels.map((litL, i) => ({minute: 100 + i, altitude: [-3, -1.9, -1, 0, 1, 4][i],
+    stable: true, litL, s: i, sha256: `frame-${i}`, surface: {visibleSource: 'refined-terrain', quality: 'empirical-adaptive'},
+    profileMode: 'calendar', light: {eligible: i > 0}, db2: {verdict: 'PASS'}}));
+}
+
+test('R003F current review: registered DB3 pair proves a violation despite a missing minute', () => {
+  const {scoreRun, compareDb3} = require('./r003f_motion.cjs');
+  const base = scoreRun(reviewMotionFrames([0, 1, 2, 3, 4, 5]));
+  const gap = frames => frames.filter(f => f.minute !== 102);
+  const candidate = gap(reviewMotionFrames([0, 1, 2, 3, 7, 8]));
+  const result = scoreRun(candidate);
+  assert.equal(result.maximumPerMinute, null);
+  assert.equal(compareDb3(base, result), 'FAIL');
+  assert.deepEqual(result.observedMaximumStep, {minute: 104, increment: 1, rise: 4,
+    from: {minute: 103, s: 3, sha256: 'frame-3'}, to: {minute: 104, s: 4, sha256: 'frame-4'}});
+  assert.equal(compareDb3(base, scoreRun(candidate.map(f => f.minute === 103 ? {...f, stable: false} : f))), 'INCONCLUSIVE');
+  assert.equal(compareDb3(base, scoreRun(gap(reviewMotionFrames([0, 1, 2, 3, 4, 5])))), 'INCONCLUSIVE');
+  assert.equal(compareDb3(result, base), 'INCONCLUSIVE');
+  assert.equal(compareDb3(base, scoreRun(candidate.map(f => ({...f, minute: f.minute + 1})))), 'INCONCLUSIVE');
+});
+
+test('R003F current review: matched step blend must fail DB3 in both preferences', () => {
+  const {scoreRun} = require('./r003f_motion.cjs');
+  const {summarize} = require('./r003f_report.cjs');
+  const base = scoreRun(reviewMotionFrames([0, 1, 2, 3, 4, 5]));
+  const broken = scoreRun(reviewMotionFrames([0, 1, 2, 3, 7, 8]));
+  const preferences = ['reduce', 'no-preference'];
+  const series = (reducedMotion, control, score, start = 'fixture') => wrap({
+    ...receipt(null, {plan: 'tr2', control}), motion: {phase: 0.314, start, reducedMotion,
+      runs: [{arm: 'B0', ...base}, {arm: control ? 'CONTROL' : 'B4', ...score}]}
+  });
+  const nominal = preferences.map(p => series(p, null, base));
+  const seeds = score => preferences.map(p => series(p, 'step-blend', score));
+  const check = (runs, status, verdicts) => {
+    const report = summarize(runs);
+    const row = report.motion.find(r => r.arm === 'B4');
+    assert.equal(row.verdict, 'PASS');
+    assert.equal(report.status, status);
+    assert.deepEqual(row.stepBlendQualification.preferences.map(p => p.verdict), verdicts);
+  };
+  check([...nominal, ...seeds(base)], 'FAIL', ['FAIL', 'FAIL']);
+  check([...nominal, ...seeds(broken)], 'RECORDED', ['PASS', 'PASS']);
+  check([...nominal, series('reduce', 'step-blend', broken)], 'INCOMPLETE', ['PASS', 'INCONCLUSIVE']);
+  const wrongBuild = seeds(broken);
+  wrongBuild[0].data.version = '149';
+  check([...nominal, ...wrongBuild], 'INCOMPLETE', ['INCONCLUSIVE', 'PASS']);
+  const provisional = seeds(broken);
+  provisional[1].data.isolationFinalized = false;
+  check([...nominal, ...provisional], 'INCOMPLETE', ['PASS', 'INCONCLUSIVE']);
+});
+
+test('R003F current review: amended row failures propagate only from admitted nominal evidence', () => {
+  const C = require('./r003f_criteria.cjs');
+  const {summarize} = require('./r003f_report.cjs');
+  const scene = S.PLANS.tr1.find(c => c.f === 0.314 && c.alt === -30);
+  const baseline = card(0.25), ref = card(1), candidate = card(0.5), g0 = 0.25, g = 0.5;
+  const model = C.prepare(baseline, ref, geometry, 0.004, g0);
+  const score = R.amended(baseline, ref, C.mutate(model, candidate, 'blur'), geometry, 0.004, {g0, g}, scene.f);
+  assert.deepEqual([score.inv4c.qualification, score.inv5c.qualification], ['FAIL', 'FAIL']);
+  const grid = () => ['chromium', 'firefox', 'webkit'].flatMap(engine => ['refined', 'initial'].map(tier => {
+    const data = receipt(scene, {engine, tier, plan: 'tr1', arm: 'B1c'});
+    for (const cap of data.cells[0].captures) cap.physMinusCandidate = 2;
+    return wrap(data);
+  }));
+  for (const [key, other] of [['inv4c', 'inv5c'], ['inv5c', 'inv4c']]) {
+    const runs = grid();
+    const [run] = runs;
+    const [cap] = run.data.cells[0].captures;
+    cap.amended = {...score, [other]: null};
+    cap.literal = {inv4: {verdict: 'FAIL'}, inv5: {verdict: 'FAIL'}};
+    const admitted = summarize(runs);
+    assert.equal(admitted.status, 'FAIL');
+    assert.equal(admitted.rows[0].amendedQualification[key].verdict, 'FAIL');
+    assert.equal(admitted.rows[0].amendedQualification[other].verdict, 'INCONCLUSIVE');
+    assert.deepEqual(admitted.rows[0].samples[0].literal, cap.literal);
+    cap.maskRegistered = false;
+    assert.equal(summarize(runs).status, 'INCOMPLETE');
+    cap.maskRegistered = true;
+    run.data.isolationFinalized = false;
+    assert.equal(summarize(runs).status, 'INCOMPLETE');
+    run.data.network.ok = false;
+    assert.equal(summarize(runs).status, 'ISOLATION_FAILED');
+  }
+});
+
+test('R003F current review: prayer fixture advances both calendars for the next-day preview', async () => {
+  let fixture;
+  const session = {context: async (_args, options) => {
+    fixture = options.fixture;
+    return {context: {addInitScript: async () => {}}};
+  }};
+  await B.context(session, {dpr: 1}, {}, '.', S.WX.clear);
+  const day = d => fixture(new URL(`https://api.aladhan.com/v1/timings/${d}`)).data;
+  const today = day('15-11-2026'), tomorrow = day('16-11-2026');
+  assert.deepEqual([today.date.gregorian.date, tomorrow.date.gregorian.date], ['15-11-2026', '16-11-2026']);
+  assert.notEqual(today.date.hijri.date, tomorrow.date.hijri.date);
+  assert.equal(Number(tomorrow.date.hijri.day), Number(today.date.hijri.day) + 1);
+  assert.equal(fixture(new URL('https://api.aladhan.com/v1/timings/31-11-2026')), null);
+  const source = fs.readFileSync('src/native/index.html', 'utf8');
+  const calendar = source.slice(source.indexOf('function calendarFields('), source.indexOf('function selectCalendarDisplay(')) +
+    source.slice(source.indexOf('function selectCalendarDisplay('), source.indexOf('\n}', source.indexOf('function selectCalendarDisplay(')) + 2);
+  const context = {today, tomorrow, tz: B.zone, partsInTz: () => ({y: 2026, mo: 11, d: 15, dateStr: '15-11-2026'}),
+    calendarInteger: value => Number(value), recordObject: value => value && typeof value === 'object',
+    pad: value => String(value).padStart(2, '0'), datefmtStr: 'DD MMMM YYYY',
+    mins: () => 1080, phaseEmoji: () => 'moon', moonNow: () => ({phase: 0.314}), _prayerStale: false};
+  const select = minute => vm.runInNewContext(calendar + `\nselectCalendarDisplay({nowEpoch: 0, nowMin: ${minute}, t: today.timings})`, {...context});
+  assert.equal(select(1079).previewDay, tomorrow.date.hijri.day);
+  assert.notEqual(select(1079).hijriText, select(1080).hijriText);
+  assert.equal(select(1080).selectedGregorianDay, '16-11-2026');
 });

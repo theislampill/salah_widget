@@ -75,6 +75,24 @@ async function outside(page, base, capture, G) {
   return result;
 }
 
+async function outsideInvariant(basePage, page, diff, width, dpr, control) {
+  const seeded = Boolean(control);
+  if (!diff.classes) return {verdict: 'INCONCLUSIVE', attribution: 'unregistered-image', seeded};
+  if (!diff.classes.outside106) return {verdict: 'PASS', outsidePixels: 0, seeded};
+  const points = diff.outsideList.map(({x, y}) => [y * width + x, (x + 0.5) / dpr, (y + 0.5) / dpr]);
+  const sky = new Set();
+  for (let at = 0; at < points.length; at += 2000) {
+    const chunk = points.slice(at, at + 2000);
+    const baseSky = new Set(await B.cleanSkyAllow(basePage, chunk) ?? []);
+    for (const p of await B.cleanSkyAllow(page, chunk) ?? []) {
+      if (baseSky.has(p)) sky.add(p);
+    }
+  }
+  const skyPixels = diff.outsideList.filter(({x, y}) => sky.has(y * width + x));
+  return {verdict: 'INCONCLUSIVE', attribution: skyPixels.length ? 'pending-baseline' : 'foreground-unresolved',
+    outsidePixels: points.length, skyPixels, seeded};
+}
+
 async function closeObservation(page, observation) {
   const stop = R.stopFor(observation.inv1) ? {status: 'andon', captures: [observation]} : null;
   await B.closePages([{page, file: observation.file}], stop);
@@ -221,8 +239,9 @@ async function stills(C, site, a, cell, dir) {
   const result = (status, reason = null) => ({status, reason, f, wax, alt, H, offset,
     reference: {file: 'REF.png', pixelSha256: ref.sha256}, opacityWitness, maskSha256,
     nLit: mask.lit.length, nDark: mask.dark.length, captures});
-  const cloudBaselines = [];
-  let pendingCloudChange = null;
+  const baselines = [];
+  let pendingCloudChange = null, pendingSkyChange = null;
+  const pendingChange = () => pendingCloudChange || pendingSkyChange;
   let undisplaced = null, firstBaseline = null;
   if (moved) {
     const original = await sample(C, site, a, cell, dir, 'B0-undisplaced', {tier: a.tier, painted: true});
@@ -231,9 +250,8 @@ async function stills(C, site, a, cell, dir) {
     if (original.settled && B.sameScene(ref.state, original.state)) undisplaced = original.g;
   }
   for (let repeat = 0; repeat < a.repeat; repeat++) {
-    // A cloud mismatch suspends treatment acquisition until the B0 repeat
-    // can distinguish a candidate effect from a varying baseline.
-    const order = pendingCloudChange ? ['B0'] : repeat % 2 ? [...a.arms].reverse() : a.arms;
+    // Only the B0 witness is needed while attribution is pending.
+    const order = pendingChange() ? ['B0'] : repeat % 2 ? [...a.arms].reverse() : a.arms;
     const samples = [];
     let baseline, stop;
     const score = async c => {
@@ -255,6 +273,9 @@ async function stills(C, site, a, cell, dir) {
         else scored.observedOutside = diff;
       } else {
         scored.diff = diff;
+      }
+      if (alt <= -2 && scored.diff) {
+        scored.inv2 = await outsideInvariant(baseline.page, c.page, diff, c.img.width, a.dpr, controlsFor(a, cell, arm));
       }
       scored.light = R.light(c.state);
       scored.referenceLitL = lit(ref.img, mask);
@@ -316,6 +337,8 @@ async function stills(C, site, a, cell, dir) {
         if (arm === 'B0') {
           firstBaseline ??= c;
           scored.b0RepeatDiff = {firstPixelSha256: firstBaseline.sha256, ...M.diff(firstBaseline.img, c.img, geometry)};
+        } else if (scored.inv2?.attribution === 'pending-baseline') {
+          pendingSkyChange = scored.inv2;
         }
         Object.assign(record, scored);
       }
@@ -360,24 +383,27 @@ async function stills(C, site, a, cell, dir) {
           await score(baseline);
           for (const pending of samples.slice(0, -1)) {
             await score(pending);
-            if (pendingCloudChange) break;
+            if (pendingChange()) break;
           }
         } else if (baseline) {
           await score(frame);
-          if (pendingCloudChange) break;
+          if (pendingChange()) break;
         }
       }
-      if (a.plan === 'leg-weather') {
-        const {record} = baseline;
-        cloudBaselines.push({repeat, file: record.file, pixelSha256: record.pixelSha256,
-          rgbaSha256: record.cloudComparison?.byteMatch === true ? record.cloud.rgbaSha256 : null});
-        if (pendingCloudChange && cloudBaselines.length >= 2) {
-          const firstHash = cloudBaselines[0].rgbaSha256;
-          const stable = Boolean(firstHash && cloudBaselines.every(base => base.rgbaSha256 === firstHash));
-          Object.assign(pendingCloudChange, {baselineWitnesses: cloudBaselines,
+      const {record} = baseline;
+      baselines.push({repeat, file: record.file, pixelSha256: record.pixelSha256,
+        rgbaSha256: record.cloudComparison?.byteMatch === true ? record.cloud.rgbaSha256 : null,
+        outsidePixels: record.b0RepeatDiff?.classes?.outside106 ?? null});
+      if (pendingChange() && baselines.length >= 2) {
+        const resolve = (finding, stable) => {
+          if (finding) Object.assign(finding, {baselineWitnesses: baselines,
             verdict: stable ? 'FAIL' : 'INCONCLUSIVE', attribution: stable ? 'candidate' : 'baseline-unconfirmed'});
-          return stable ? (stop = result('andon')) : result('incomplete', 'cloud difference could not be attributed against B0 repeats');
-        }
+        };
+        const firstHash = baselines[0].rgbaSha256;
+        resolve(pendingCloudChange, Boolean(firstHash && baselines.every(base => base.rgbaSha256 === firstHash)));
+        resolve(pendingSkyChange, baselines.every(base => base.outsidePixels === 0));
+        if (R.cloudStop(pendingCloudChange) || R.stopFor(pendingSkyChange)) return stop = result('andon');
+        return result('incomplete', 'outside or cloud difference requires attribution against B0 repeats');
       }
     } finally {
       await B.closePages(samples.map(({page, record}) => ({page, file: record.file})), stop);
@@ -470,8 +496,10 @@ function db1Scorer(dir, cells) {
     const endpoint = cells.find(c => c.scene.alt === -2 && blendSceneKey(c.scene) === blendSceneKey(scene));
     const atFloor = captureFor(endpoint, frame.arm, frame.repeat);
     const {litL, referenceLitL} = bounds;
-    const scored = {...bounds, lowerLitL: null, floor: null, seeded: Boolean(control), verdict: 'INCONCLUSIVE'};
-    if (!atFloor?.maskRegistered || !lit.length || ![litL, referenceLitL].every(Number.isFinite)) return scored;
+    const upperVerdict = R.verdict([litL, referenceLitL].every(Number.isFinite) ? litL <= referenceLitL + 0.5 : null);
+    const scored = {...bounds, lowerLitL: null, floor: null, seeded: Boolean(control), upperVerdict,
+      lowerVerdict: 'INCONCLUSIVE', verdict: upperVerdict === 'FAIL' ? 'FAIL' : 'INCONCLUSIVE'};
+    if (!atFloor?.maskRegistered || !lit.length || !Number.isFinite(litL)) return scored;
     const key = JSON.stringify([endpoint.id, atFloor.file]);
     if (!floors.has(key)) {
       const cellDir = path.join(dir, endpoint.id);
@@ -487,9 +515,10 @@ function db1Scorer(dir, cells) {
     });
     if (!values.every(Number.isFinite)) return scored;
     const lowerLitL = M.Lstar(M.mean(values));
+    const lowerVerdict = R.verdict(litL >= lowerLitL - 0.5);
     return {...scored, lowerLitL, floor: {cell: endpoint.id, repeat: atFloor.repeat, file: atFloor.file,
-      pixelSha256: atFloor.pixelSha256},
-      verdict: R.verdict(litL >= lowerLitL - 0.5 && litL <= referenceLitL + 0.5)};
+      pixelSha256: atFloor.pixelSha256}, lowerVerdict,
+      verdict: lowerVerdict === 'FAIL' ? 'FAIL' : upperVerdict};
   };
 }
 
@@ -553,17 +582,18 @@ async function main(argv = process.argv.slice(2)) {
     outData.obtainedCells.push(id);
     if (a.scoreDb1) outData.transition = transition(outData.cells, a.arms, a.repeat);
     const forbidden = row.captures?.find(cap =>
-      R.stopFor(cap.inv1) || R.stopFor(cap.db1) || R.stopFor(cap.db2) || R.stopFor(cap.db3) ||
+      R.stopFor(cap.inv1) || R.stopFor(cap.inv2) || R.stopFor(cap.db1) || R.stopFor(cap.db2) || R.stopFor(cap.db3) ||
       R.opacityStop(cap.opacity) || R.cloudStop(cap.cloudComparison));
     if (forbidden) {
       const light = R.stopFor(forbidden.inv1);
+      const outside = R.stopFor(forbidden.inv2);
       const blend = (['db1', 'db2', 'db3']).find(name => R.stopFor(forbidden[name]));
       const cloud = R.cloudStop(forbidden.cloudComparison);
       const blendCauses = {db1: 'DB1 lit lightness is outside the registered floor and reference bounds',
         db2: 'DB2 blend weight or consumed light eligibility predicate failed', db3: 'DB3 rise exceeds the matched B0 maximum'};
-      const cause = light ? forbidden.inv1.cause : blend ? blendCauses[blend] :
+      const cause = light ? forbidden.inv1.cause : outside ? 'clean-sky pixels differ against stable B0 repeats' : blend ? blendCauses[blend] :
         cloud ? 'cloud RGBA differs against stable B0 repeats' : 'peak coincides with a hidden-sky peak; stellar attribution unverified';
-      outData.andon = {row: light ? 'F-INV-1' : blend ? 'F-DB' : cloud ? 'F-LEG-4' : 'F-INV-3',
+      outData.andon = {row: light ? 'F-INV-1' : outside ? 'F-INV-2' : blend ? 'F-DB' : cloud ? 'F-LEG-4' : 'F-INV-3',
         cell: id, arm: forbidden.arm, file: forbidden.file,
         pixelSha256: forbidden.pixelSha256, repeat: forbidden.repeat ?? null,
         cause};

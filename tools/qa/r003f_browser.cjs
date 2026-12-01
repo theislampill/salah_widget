@@ -19,6 +19,9 @@ const mainComparator = '004339e4741a4478c49dc963489f4ad50f3cf20d';
 const archiveEntries = ['index.html', 'config.js', 'real-sky', 'moon', 'tests/r0002-ordinary.json'];
 const prayerKeys = ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
 const pageTimetables = new WeakMap();
+const fixtureHijri = new Intl.DateTimeFormat('en', {calendar: 'islamic-civil', numberingSystem: 'latn', timeZone: 'UTC',
+  day: '2-digit', month: 'numeric', year: 'numeric'});
+const fixtureHijriMonth = new Intl.DateTimeFormat('en', {calendar: 'islamic-civil', timeZone: 'UTC', month: 'long'});
 const fixtureTemperature = 18;
 const mime = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript',
   '.json': 'application/json', '.css': 'text/css', '.wasm': 'application/wasm', '.svg': 'image/svg+xml'};
@@ -118,12 +121,19 @@ function prayerFixture(ordinary) {
     const date = url.pathname.match(/^\/v1\/timings\/(\d{2})-(\d{2})-(\d{4})$/);
     if (!date) return null;
     const [, day, month, year] = date;
+    const isoDay = `${year}-${month}-${day}`;
+    const civilDay = new Date(isoDay + 'T00:00:00Z');
+    if (!Number.isFinite(+civilDay) || civilDay.toISOString().slice(0, 10) !== isoDay) return null;
     const data = structuredClone(ordinary);
     data.meta.timezone = zone;
     const greg = data.date.gregorian;
     Object.assign(greg, {date: `${day}-${month}-${year}`, day, year});
     greg.month = {number: Number(month), en: new Intl.DateTimeFormat('en', {month: 'long', timeZone: 'UTC'})
-      .format(new Date(Date.UTC(Number(year), Number(month) - 1, Number(day))))};
+      .format(civilDay)};
+    const lunar = Object.fromEntries(fixtureHijri.formatToParts(civilDay).map(({type, value}) => [type, value]));
+    data.date.hijri = {date: `${lunar.day}-${lunar.month.padStart(2, '0')}-${lunar.year}`, day: lunar.day,
+      month: {number: Number(lunar.month), en: fixtureHijriMonth.format(civilDay)}, year: lunar.year,
+      method: 'synthetic tabular civil calendar'};
     return {code: 200, status: 'OK', data};
   };
 }

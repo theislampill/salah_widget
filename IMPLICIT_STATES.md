@@ -3771,7 +3771,10 @@ Original audit: **new (R0041, issue 143)** · Status D / I / V: **not counted; p
   their own dispositions. Without a matched hidden witness or coincidence the
   opacity observation cannot confirm a leak. The calendar label has its own
   rules. Capture admission binds the six ordered key/time pairs to the archived
-  timetable, the requested date and format, the settle key and the paired scene. Weather
+  timetable, the requested date and format, the settle key and the paired scene.
+  The synthetic prayer provider generates a paired civil and tabular Hijri
+  date for each request so the current and next records can drive the
+  ISM-PRAY-004 preview and sunset selection. Weather
   admission binds the fixture temperature and visibility-derived AOD to the
   displayed job's weather receipt. F-LEG-4 brackets the PNG with the raw cloud
   bytes and producer receipt (ISM-WX-005), and the covering displayed draw and
@@ -3782,6 +3785,10 @@ Original audit: **new (R0041, issue 143)** · Status D / I / V: **not counted; p
   suspends treatment acquisition pending the necessary B0 repeat.
   Stable, matching B0 witnesses attribute the difference and cause an Andon.
   Variable or missing B0 witnesses leave the comparison inconclusive.
+  F-INV-2 also suspends treatments when a paired difference outside 1.06R
+  lies in clean sky in both copies. Only the needed B0 repeat is acquired.
+  A stable outside-disc B0 witness makes the failure explicit. Foreground
+  differences stay in the F-OUT census pending attribution and any owner E-S decision.
   F-INV-3 admits the hidden sky only with
   scene and geometry registration, a published unmasked separate detail path
   and observed CSS concealment. The backing path needs a distinct witness.
@@ -3792,7 +3799,10 @@ Original audit: **new (R0041, issue 143)** · Status D / I / V: **not counted; p
   withholds a pass. The exact early, admitted opacity stop can supply a
   negative verdict before paired photometry, subject to isolation finalization.
   F-INV-4c records whether the registered dark mask and baseline correlation
-  define the flattening control. G0 substitutes
+  define the flattening control. The reporter exposes each applicable
+  amended terrain and terminator qualification alongside the literal results.
+  Missing controls hold qualification open. Only finalized admitted nominal
+  failures can fail the comparison. G0 substitutes
   fraction only. The +20° strip control changes altitude in its parent scene
   and preserves instant, weather, phase, sense and protocol scope. The owner
   control requires the physical label, eligible light and positive measured
@@ -3803,17 +3813,24 @@ Original audit: **new (R0041, issue 143)** · Status D / I / V: **not counted; p
   row. F-OUT-2/3 reject below-minimum requested populations before acquisition.
   F-OUT-2 comparison requires the requested admitted pairs for each style.
   DB3 requires an unbroken onset-to-physical minute sequence and the same
-  minutes across arms and motion settings. F-TR-2 also requires DB2,
+  minutes across arms and motion settings for a pass. A registered consecutive
+  candidate pair exceeding the complete, matched B0 maximum proves a failure
+  even with a gap elsewhere in the window. Keep both frame identities.
+  F-TR-2 also requires DB2,
   a measured rise at light onset and a larger rise when skipping a minute.
   An admitted, applicable DB2 failure survives missing sequence endpoints.
   Missing motion preferences limit coverage while preserving individual
   DB2, DB3, onset and frame-drop findings. The stills writer scores DB1 on
   each admitted repeat with its registered same-repeat floor and same-altitude
-  reference. The motion writer compares completed arms with the matched B0
+  reference. Either available bound can veto acquisition. Both must be
+  measured for a pass. The motion writer compares completed arms with the matched B0
   before opening another arm. A nominal violation becomes a provisional stop
   with its source frame. The reporter admits the named result after isolation
   finalization and propagates finalized nominal motion and opacity qualification
   failures to the comparison. A seeded motion result retains its control identity.
+  The reporter requires a matched step-blend DB3 failure in each preference
+  before qualifying sensitivity. A surviving seed fails qualification, a
+  missing or unusable seed leaves it open.
   A measured F-INV-5 maximum above one device pixel or a full-population mean
   lower bound above 0.25 device px vetoes the row even when other crossings are
   missing. A positive verdict needs all reference rows.
@@ -4074,6 +4091,7 @@ Original audit: **new (NEW-F-05; carries EF01)** · Lane papers: [A](docs/audit/
 - **Proposed status (R0028, issue 89).** D / I / V **EIV / EEV / EIV**, taking effect only after independent review and acceptance; the cells above stay at the audit baseline until then.
 - **PROPOSED (R0028, issue 89).** Make the phase 1 case scope explicit in the existing population machine. The instrument defines literal row registrations, the manifest maintainer declares omissions with their owning orders, and the runner writes scope for receipt readers after classifying the terminal. A missing, stale or overlapping declaration, or a row-shaped literal passed to an unrecognised wrapper, fails the command. Scope is absent for a command without opt-in, null with a reason when an opted-in terminal cannot prove it, and a list with its count after successful reconciliation. See [R0028 §12](docs/state-contracts/R0028.md#12-case-scope-in-the-registered-population) for the scope convention, guards and offline controls. Other instrument conventions, ledger state and aggregate verdict rules retain their current owners.
 - **PROPOSED (R0028 scanner).** A second literal registration on a physical line fails scope reconciliation even when neither row executes. The instrument author owns the source lines. The runner emits `rowPopulationError` for downstream readers. [Shared-line and mutant controls](tests/test_regression_ledger.py) exercise that guard with a complete TAP terminal.
+- **PROPOSED (R0028 scanner, remaining risk).** The call scan in `reconcile_row_population` recognises a row literal after an inline comment between the wrapper and opening parenthesis. The inventory scan can skip that same call. A deferred row can then be absent from both inventory and TAP. The proposed R0028 guard is one canonical registration per recognised call span, or a scope error. The [literal-column convention](docs/state-contracts/R0028.md#12-case-scope-in-the-registered-population) governs registration.
 - **PROPOSED (R0028 watchdogs).** Test verdict depends on machine load through wall-clock watchdogs. The source-bound VM fixtures bind one validated host timeout per realm. The VM throws `ERR_SCRIPT_EXECUTION_TIMEOUT` to its caller. An uncaught timeout fails the case. The [watchdog contract](docs/state-contracts/R0028.md#vm-watchdogs-in-source-bound-tests) records the default, override, controls and residual load dependence. The controls observe setup and later dispatch separately. They require an observed bounded finite call before submitting the infinite script and check that realm-local state survives interruption. Command completion and exact ledger adjudication remain separate.
 
 <a id="ism-bld-008"></a>
