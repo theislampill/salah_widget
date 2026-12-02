@@ -2,10 +2,15 @@
 // sequence can establish visible motion or quiescent performance.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {root,sha}=require('./r001d-harness.cjs'),{cloudFixture}=require('./r0025-context.cjs');
-const sourcePath=process.argv[2]||path.join(root,'index.html');let pass=0,fail=0;
+const sourcePath=process.argv[2]||path.join(root,'index.html');
+const {createAssertionSuite}=require('../tools/cp9/assertion_sites.cjs');
+const evidence=createAssertionSuite({fixturePath:__filename,sourcePath});
+const lifeAdvance=evidence.site('lifecycle.life-advance-exact','all decks advance once with coverage-independent state and equal-time idempotence',value=>assert.ok(value),['0','1','2']);
+const wrappedGeometry=evidence.site('lifecycle.wrapped-geometry-continuous','periodic edge copies keep actual painter commands continuous at phase wrap',(value,message)=>assert.ok(value,message),null);
+const hiddenDecks=evidence.site('lifecycle.hidden-decks-evolve','clear scene paints no puffs or density while its hidden decks keep evolving',(a,b)=>assert.notDeepEqual(a,b));
 const fixture=extraHash=>cloudFixture({sourcePath,extraHash});
 const axes=h=>JSON.parse(h.run('JSON.stringify({population:_cloudMotion.population,phase:_cloudMotion.phase,life:_cloudMotion.life,wander:_cloudMotion.wander})'));
-function test(name,fn){try{fn();pass++;console.log('PASS '+name);}catch(e){fail++;console.log('FAIL '+name+' :: '+e.message.split('\n')[0]);}}
+const test=evidence.test;
 function loop(h){
   const callbacks=new Map(),listeners=new Map();let id=0,reduced=false;
   h.ctx.requestAnimationFrame=fn=>{callbacks.set(++id,fn);return id;};h.ctx.cancelAnimationFrame=i=>callbacks.delete(i);
@@ -52,7 +57,7 @@ for(const boundary of ['2026-09-09T00:00:00Z','2026-10-01T00:00:00Z','2027-01-01
 });
 test('all decks advance once with coverage-independent state and equal-time idempotence',()=>{
   const h=fixture('&timeScale=1');h.run('TIMESCALE=1');h.publish();h.paint();const before=axes(h);h.step(1000);const after=axes(h);
-  for(let di=0;di<3;di++)assert.ok(Math.abs((after.life[di]-before.life[di])-(.018+di*.004))<1e-7);
+  for(let di=0;di<3;di++)lifeAdvance.at(String(di),Math.abs((after.life[di]-before.life[di])-(.018+di*.004))<1e-7);
   h.paint();h.paint();assert.deepEqual(axes(h),after);
 });
 test('new speed/heading/gust affect subsequent travel without changing accumulated axes',()=>{
@@ -69,7 +74,8 @@ test('periodic edge copies keep actual painter commands continuous at phase wrap
   h.run('globalThis.__edgeIndex=Math.round((__edgeCellSeed-(19.1+_cloudMotion.population))/1.37);_cloudMotion.phase[0]=_cloudWrap((cloudState.wx*cloudState.wspd>0?1e-8:_CLOUD_WRAP-1e-8)-(__edgeIndex*.618+_vn3(__edgeCellSeed,2,0)),_CLOUD_WRAP);');
   const a=h.paint(),b=h.step(1);
   const ordered=s=>s.trace.map(g=>g.geometry).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const aa=ordered(a),bb=ordered(b);assert.equal(aa.length,bb.length);assert.ok(aa.length>20);
-  for(let i=0;i<aa.length;i++)for(let k=0;k<6;k++)assert.ok(Math.abs(aa[i][k]-bb[i][k])<.01,'wrapped actual gradient geometry');
+  wrappedGeometry.members(Array.from({length:aa.length},(_,i)=>Array.from({length:6},(_,k)=>i+':'+k)).flat());
+  for(let i=0;i<aa.length;i++)for(let k=0;k<6;k++)wrappedGeometry.at(i+':'+k,Math.abs(aa[i][k]-bb[i][k])<.01,'wrapped actual gradient geometry');
   assert.equal(a.columns.length,144);assert.equal(b.columns.length,144);
 });
 test('accelerated motion remains finite and bounded with a fixed amount of retained state',()=>{
@@ -79,7 +85,7 @@ test('accelerated motion remains finite and bounded with a fixed amount of retai
 });
 test('clear scene paints no puffs or density while its hidden decks keep evolving',()=>{
   const h=fixture('&timeScale=1');h.run('TIMESCALE=1');h.publish();h.paint();const before=axes(h);h.run('cloudState.covLow=cloudState.covMid=cloudState.covHigh=0');const s=h.step(1000);
-  assert.equal(s.trace.length,0);assert.ok(s.columns.every(v=>v===0));assert.notDeepEqual(axes(h),before);
+  assert.equal(s.trace.length,0);assert.ok(s.columns.every(v=>v===0));hiddenDecks.check(axes(h),before);
 });
 test('rain columns follow actual visible copies without granting particle permission',()=>{
   const h=fixture();assert.equal(h.run('ADVANCING'),false);h.run('cloudState.covLow=cloudState.covMid=cloudState.covHigh=1');const s=h.paint(),max=Math.max(...s.columns);assert.ok(max>=2);
@@ -88,4 +94,4 @@ test('rain columns follow actual visible copies without granting particle permis
   h.select('.c').dataset.fx='clear';h.run('tieRainToClouds()');assert.ok(drops.every(d=>d.style.display===undefined));
   h.run('weather.currentValidAt-=900001;render()');assert.equal(h.run('selectedWeather()'),null);assert.ok(!['rain','thunder','snow','drizzle'].includes(h.select('.c').dataset.fx));
 });
-console.log(JSON.stringify({sourcePath,sourceSha256:sha(fs.readFileSync(sourcePath)),fixtureSha256:sha(fs.readFileSync(__filename)),pass,fail,limits:'source clocks/loop/axes/painter commands; no native pixels/elapsed-motion/cost'}));process.exitCode=fail?1:0;
+evidence.run().then(result=>{console.log(JSON.stringify({terminal:true,sourcePath,sourceSha256:sha(fs.readFileSync(sourcePath)),fixtureSha256:sha(fs.readFileSync(__filename)),...result,limits:'source clocks/loop/axes/painter commands; no native pixels/elapsed-motion/cost'}));process.exitCode=result.fail||!result.complete?1:0;}).catch(error=>{console.error(error);process.exitCode=1;});

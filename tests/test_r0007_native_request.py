@@ -3,6 +3,7 @@ import copy
 import hashlib
 import importlib.util
 import json
+import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -309,7 +310,7 @@ class SelectorMainTests(unittest.TestCase):
         root.mkdir(parents=True)
         destination = root / recipe_path
         destination.parent.mkdir(parents=True)
-        destination.write_text(json.dumps(recipe) + "\n", encoding="utf-8")
+        destination.write_bytes((json.dumps(recipe) + "\n").encode("utf-8"))
         request_path = root / "tests/rlgwo/R0007-native-request.json"
         if request_mode != "missing":
             request_bytes = (json.dumps(request(profile), indent=2) + "\n").encode()
@@ -336,6 +337,36 @@ class SelectorMainTests(unittest.TestCase):
             result = SELECTOR.main(["--source-root", str(root), "--evidence-root", str(evidence)])
         receipt = json.loads((evidence / "request-selection.json").read_text())
         return result, receipt, launches
+
+    def test_fixture_git_bytes_survive_windows_text_newlines_with_autocrlf(self):
+        """Real Git binding must survive the Windows text-writer convention."""
+        write_text = Path.write_text
+
+        def windows_write_text(path, data, encoding=None, errors=None, newline=None):
+            return write_text(path, data, encoding=encoding, errors=errors,
+                              newline="\r\n" if newline is None else newline)
+
+        # Append the setting so this control also overrides a canonical-checkout
+        # job's inherited core.autocrlf=false without changing any Git config.
+        count = int(os.environ.get("GIT_CONFIG_COUNT", "0"))
+        environment = {"GIT_CONFIG_COUNT": str(count + 1),
+                       f"GIT_CONFIG_KEY_{count}": "core.autocrlf",
+                       f"GIT_CONFIG_VALUE_{count}": "true"}
+        directory = self.directory
+        with mock.patch.dict(os.environ, environment), mock.patch.object(Path, "write_text", new=windows_write_text):
+            probe = directory / "windows-text.txt"
+            probe.write_text("Windows text newline\n", encoding="utf-8")
+            self.assertEqual(probe.read_bytes(), b"Windows text newline\r\n")
+            self.assertEqual(self.git(ROOT, "config", "--get", "core.autocrlf"), "true")
+            controls = [("pair", self.test_pair_css_receiving_contract),
+                        ("recipe", self.test_main_reads_only_the_fixed_ingress_recipe_and_binds_the_request)]
+            for label, control in controls:
+                with self.subTest(control=label), mock.patch.object(self, "directory", directory / label):
+                    control()
+                    root = self.directory / "firefox-font-ingress/source"
+                    relative = "tests/rlgwo/R0007-font-ingress-recipes.json"
+                    committed = subprocess.check_output(["git", "-C", str(root), "cat-file", "blob", "HEAD:" + relative])
+                    self.assertEqual((root / relative).read_bytes(), committed)
 
     def test_pair_css_receiving_contract(self):
         """Break: omitted/weakened external receiving obligations or loss during binding.
@@ -418,7 +449,7 @@ class SelectorMainTests(unittest.TestCase):
                 destination.parent.mkdir(parents=True, exist_ok=True)
                 # The binder hashes these committed fixture blobs; no product
                 # consumer is executed and scoped snapshots need not include it.
-                destination.write_text("Synthetic contract-binding source: " + relative + "\n", encoding="utf-8")
+                destination.write_bytes(("Synthetic contract-binding source: " + relative + "\n").encode("utf-8"))
         self.git(root, "add", "--all")
         self.git(root, "commit", "--quiet", "-m", "Synthetic pair-contract source binding")
         identity = SELECTOR.native.clean_identity(root)

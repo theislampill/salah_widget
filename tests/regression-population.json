@@ -5,6 +5,27 @@
   "r0022-baseline-balance": {
    "protocol": "case-lines",
    "expectedCases": 37
+  },
+  "r0021-reveal": {
+   "protocol": "auto",
+   "inputs": [
+    "tools/cp9/assertion_sites.cjs",
+    "tools/cp9/assertion_site_inventory.cjs"
+   ]
+  },
+  "r0025-continuity": {
+   "protocol": "auto",
+   "inputs": [
+    "tools/cp9/assertion_sites.cjs",
+    "tools/cp9/assertion_site_inventory.cjs"
+   ]
+  },
+  "r0025-lifecycle": {
+   "protocol": "auto",
+   "inputs": [
+    "tools/cp9/assertion_sites.cjs",
+    "tools/cp9/assertion_site_inventory.cjs"
+   ]
   }
  },
  "nativeTestGlobTimeoutSeconds": 600,
@@ -46,10 +67,12 @@
   "tests/r0024-response-zone.test.cjs",
   "tests/r0024-weather.test.cjs",
   "tests/r0028-closure-index.test.cjs",
-  "tests/r0030-reset-authority-mutations.test.cjs",
-  "tests/r0030-reset-authority.test.cjs",
+  "tests/r0028-date-fault-guards.test.cjs",
+  "tests/r0028-g12-campaign.test.cjs",
   "tests/r002b-pages-payload.test.cjs",
   "tests/r002f-resume-prayer.test.cjs",
+  "tests/r0030-reset-authority-mutations.test.cjs",
+  "tests/r0030-reset-authority.test.cjs",
   "tests/r0033-isolation-wiring.test.cjs",
   "tests/r0033-isolation.test.cjs",
   "tests/r0033-lunar-surface-gate.test.cjs",
@@ -72,6 +95,7 @@
   "tests/r003c-firefox-startup.test.cjs",
   "tests/r0041-presenter-census.test.cjs",
   "tests/r0041-preview-clear.test.cjs",
+  "tests/r0042-authority-withdrawal.test.cjs",
   "tests/radar-acquisition-scope.test.cjs",
   "tests/render-liveness-containment.test.cjs",
   "tests/site-elevation-binding.test.cjs",
@@ -92,99 +116,6 @@
  ],
  "commands": [
   {
-   "name": "r003c-anticrep-gate",
-   "owner": "R003C",
-   "argv": [
-    "node",
-    "--test",
-    "--test-reporter=tap",
-    "tests/r003c-anticrep-gate.cjs"
-   ],
-   "protocol": "auto",
-   "covers": [
-    "tests/r003c-anticrep-gate.cjs"
-   ],
-   "inputs": [
-    "tests/r003c-anticrep-gate.cjs",
-    "src/native/index.html",
-    "docs/state-contracts/R003C-S3.md",
-    "docs/real-sky/evidence/R003C/s3-gate.json",
-    "src/native/config.js"
-   ]
-  },
-  {
-   "name": "r003c-anticrep-geometry",
-   "owner": "R003C",
-   "argv": [
-    "node",
-    "--test",
-    "--test-reporter=tap",
-    "tests/r003c-anticrep-geometry.mjs"
-   ],
-   "protocol": "auto",
-   "covers": [
-    "tests/r003c-anticrep-geometry.mjs"
-   ],
-   "inputs": [
-    "tests/r003c-anticrep-geometry.mjs",
-    "src/native/index.html",
-    "docs/state-contracts/R003C-S3.md",
-    "index.html",
-    "offline.html",
-    "real-sky/native-sky.css",
-    "real-sky/native-contract.mjs",
-    "real-sky/native-first-paint.mjs",
-    "real-sky/native-host-hooks.js",
-    "real-sky/core/src/astronomy.mjs",
-    "real-sky/core/src/atmosphere.mjs",
-    "real-sky/core/src/catalogue.mjs",
-    "real-sky/core/src/diffuse-binding.mjs",
-    "real-sky/core/src/diffuse-map.mjs",
-    "real-sky/core/src/diffuse-transport.mjs",
-    "real-sky/core/src/optics.mjs",
-    "real-sky/core/src/photometry.mjs",
-    "real-sky/core/src/physical-sky-renderer.mjs",
-    "real-sky/core/src/projection.mjs",
-    "real-sky/core/src/registered-starlight.mjs",
-    "real-sky/core/src/renderer.mjs",
-    "real-sky/core/src/sha256.mjs",
-    "real-sky/core/src/sky-background.mjs",
-    "real-sky/core/src/sky-state.mjs",
-    "real-sky/core/src/spectral-tables.mjs",
-    "real-sky/core/src/spectral.mjs",
-    "real-sky/core/src/time-scales.mjs",
-    "real-sky/core/src/visibility.mjs",
-    "tools/qa/r003c_s3_geometry.mjs",
-    "docs/real-sky/evidence/R003C/s3-correspondence.json",
-    "docs/real-sky/evidence/R003C/native-harness-repair-20261201/gate-geometry.tap",
-    "tests/r0002-ordinary.json",
-    "src/native/config.js",
-    "real-sky/native-host.mjs",
-    "tools/build_native.py"
-   ]
-  },
-  {
-   "name": "r003c-fan-browser",
-   "owner": "R003C",
-   "argv": [
-    "node",
-    "tests/r003c-fan-browser.cjs"
-   ],
-   "protocol": "auto",
-   "covers": [
-    "tests/r003c-fan-browser.cjs"
-   ],
-   "inputs": [
-    "tests/r003c-fan-browser.cjs",
-    "tests/r0002-ordinary.json",
-    "index.html",
-    "offline.html",
-    "real-sky/native-sky.css",
-    "docs/state-contracts/R003C-S3.md",
-    "GENERATED.json"
-   ]
-  },
-  {
    "name": "r0040-phase1-rain",
    "argv": [
     "node",
@@ -196,7 +127,8 @@
    "inputs": [
     "src/native/index.html",
     "docs/state-contracts/R0040.md",
-    "tests/r0040-rain-red.cjs"
+    "tests/r0040-rain-red.cjs",
+    "tools/cp9/row_inventory.cjs"
    ],
    "covers": [
     "tests/r0040-rain-red.cjs"
@@ -251,8 +183,7 @@
     "node",
     "--test-reporter=tap",
     "tests/r0009-date-mutations.cjs",
-    "index.html",
-    "{receipt}/tmp/r0009-date-mutations"
+    "index.html"
    ],
    "protocol": "auto",
    "covers": [
@@ -260,6 +191,12 @@
    ],
    "inputs": [
     "tests/r0009-date-mutations.cjs",
+    "tests/r0009-date-selection.cjs",
+    "tests/r0019-date-disclosure.cjs",
+    "tests/r0009-calendar-harness.cjs",
+    "tests/r0001-browser-fixture.cjs",
+    "tests/native-inline-runtime.cjs",
+    "tests/native-script-contract.js",
     "index.html",
     "config.js"
    ]
@@ -321,7 +258,7 @@
     "node",
     "tests/r0036-mutations.cjs",
     "--work",
-    "{receipt}/tmp/r0036-mutations"
+    "{temporary}"
    ],
    "protocol": "auto",
    "covers": [
@@ -514,7 +451,7 @@
    "argv": [
     "node",
     "tests/r0025-mutations.cjs",
-    "--output-dir={receipt}/tmp/r0025-mutations/out"
+    "--output-dir={temporary}"
    ],
    "protocol": "case-lines",
    "covers": [
@@ -523,9 +460,19 @@
    "inputs": [
     "tests/r0025-mutations.cjs",
     "index.html",
-    "config.js"
+    "config.js",
+    "tools/cp9/assertion_sites.cjs",
+    "tools/cp9/assertion_site_inventory.cjs",
+    "tools/cp9/assertion_evidence.py",
+    "tools/cp9/mutation_credit.cjs",
+    "tools/cp9/mutation_child_evidence.py",
+    "tools/cp9/runtime_evidence.py",
+    "tools/cp9/node_runtime_evidence.cjs",
+    "tests/r0021-reveal.cjs",
+    "tests/r0025-continuity.cjs",
+    "tests/r0025-lifecycle.cjs"
    ],
-   "expectedCases": 12
+   "expectedCases": 20
   },
   {
    "name": "rlgwo-docs-contract",
@@ -895,7 +842,10 @@
     "moon/tests/r0036-observe.test.cjs",
     "moon/tests/worker-pump.test.cjs",
     "index.html",
-    "config.js"
+    "config.js",
+    "docs/real-sky/evidence/r0021-terminal-20261018/r114/RESULT.json",
+    "docs/real-sky/evidence/r0021-terminal-20261018/r114/reference16384-projection0.bin.gz",
+    "docs/real-sky/evidence/r0021-terminal-20261018/r114/reference16384-projection1.bin.gz"
    ],
    "timeout": 600
   },
@@ -1442,7 +1392,14 @@
     "tools/qualification/delivery_identity.py",
     "tools/pages_payload.py",
     ".github/workflows/qualification.yml",
-    ".github/workflows/delivery-identity.yml"
+    ".github/workflows/delivery-identity.yml",
+    ".github/workflows/r0028-windows-controllers.yml",
+    "tools/cp9/windows_qualification.py",
+    "tools/cp9/run_native_regressions.py",
+    "tools/cp9/runtime_evidence.py",
+    "tests/regression-population.json",
+    "tests/expected-failures.json",
+    "docs/state-contracts/R0028-windows-integrated-expected.json"
    ],
    "env": {
     "PYTHONUTF8": "1"
@@ -1467,8 +1424,15 @@
    ],
    "inputs": [
     "tests/test_regression_ledger.py",
+    "tools/cp9/run_native_regressions.py",
+    "tools/cp9/row_inventory.cjs",
     "index.html",
-    "config.js"
+    "config.js",
+    "tools/cp9/runtime_evidence.py",
+    "tools/cp9/python_runtime_evidence.py",
+    "tools/cp9/node_runtime_evidence.cjs",
+    "tools/cp9/scientific_inventory.py",
+    "tools/cp9/node_test_reporter.cjs"
    ],
    "env": {
     "PYTHONUTF8": "1"
@@ -1598,13 +1562,20 @@
    "covers": [],
    "inputs": [
     "tools/cp9/run_scientific_regressions.py",
-    "vendor/real-sky/tools/build_cp75_viewer.py"
+    "vendor/real-sky/tools/build_cp75_viewer.py",
+    "tools/cp9/runtime_evidence.py",
+    "tools/cp9/python_runtime_evidence.py",
+    "tools/cp9/node_runtime_evidence.cjs",
+    "tools/cp9/scientific_inventory.py",
+    "tools/cp9/node_test_reporter.cjs",
+    "tests/scientific-inventory.json"
    ],
    "resultsDir": "{receipt}/scientific",
    "timeout": 900,
    "env": {
     "PYTHONUTF8": "1"
-   }
+   },
+   "scientificInventory": "tests/scientific-inventory.json"
   },
   {
    "name": "real-sky-r0022-aureole-diagnostic",
@@ -1620,6 +1591,7 @@
    ],
    "inputs": [
     "tests/real-sky/r0022-aureole-diagnostic.test.mjs",
+    "tools/cp9/fixture_evaluation.cjs",
     "tools/qa/r0022_lunar_aureole.mjs",
     "tests/regression-population.json",
     "IMPLICIT_STATES.md",
@@ -1680,6 +1652,261 @@
     "real-sky/native-preview-host.mjs",
     "real-sky/native-star-preview.mjs",
     "real-sky/native-composition.mjs"
+   ]
+  },
+  {
+   "name": "py-test_r0028_outcome_model",
+   "argv": [
+    "{python}",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests",
+    "-p",
+    "test_r0028_outcome_model.py",
+    "-v"
+   ],
+   "protocol": "unittest-cases",
+   "covers": [
+    "tests/test_r0028_outcome_model.py",
+    "tests/test_r0028_node_runtime.py",
+    "tests/test_r0028_structured_evidence.py",
+    "tests/test_r0028_interruption_evidence.py",
+    "tests/test_r0028_fixture_evaluations.py",
+    "tests/test_r0028_mutation_sites.py",
+    "tests/test_r0028_channel_scopes.py"
+   ],
+   "inputs": [
+    "tests/test_r0028_outcome_model.py",
+    "tools/cp9/run_native_regressions.py",
+    "tools/cp9/runtime_evidence.py",
+    "tools/cp9/python_runtime_evidence.py",
+    "tools/cp9/node_runtime_evidence.cjs",
+    "tests/test_r0028_node_runtime.py",
+    "tests/test_r0028_structured_evidence.py",
+    "tests/test_r0028_interruption_evidence.py",
+    "tools/cp9/run_scientific_regressions.py",
+    "tests/test_r0028_fixture_evaluations.py",
+    "tools/cp9/fixture_evaluation.cjs",
+    "tests/test_r0028_mutation_sites.py",
+    "tests/test_r0028_channel_scopes.py",
+    "tools/cp9/assertion_sites.cjs",
+    "tools/cp9/assertion_site_inventory.cjs",
+    "tools/cp9/assertion_evidence.py",
+    "tools/cp9/mutation_credit.cjs",
+    "tools/cp9/mutation_child_evidence.py",
+    "tools/cp9/scientific_inventory.py",
+    "tools/cp9/node_test_reporter.cjs",
+    "tests/r0021-reveal.cjs",
+    "tests/r0025-continuity.cjs",
+    "tests/r0025-lifecycle.cjs",
+    "tests/r0025-mutations.cjs",
+    "index.html",
+    "config.js",
+    "tools/cp9/mutation_harness.py"
+   ],
+   "env": {
+    "PYTHONUTF8": "1",
+    "PYTHONDONTWRITEBYTECODE": "1"
+   },
+   "timeout": 300
+  },
+  {
+   "name": "py-test_r0028_unittest_outcomes",
+   "argv": [
+    "{python}",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests",
+    "-p",
+    "test_r0028_unittest_outcomes.py",
+    "-v"
+   ],
+   "protocol": "unittest-cases",
+   "covers": [
+    "tests/test_r0028_unittest_outcomes.py",
+    "tests/test_r0028_python_runtime.py"
+   ],
+   "inputs": [
+    "tests/test_r0028_unittest_outcomes.py",
+    "tools/cp9/run_native_regressions.py",
+    "tools/cp9/runtime_evidence.py",
+    "tools/cp9/python_runtime_evidence.py",
+    "tools/cp9/node_runtime_evidence.cjs",
+    "tests/test_r0028_python_runtime.py",
+    "tools/cp9/mutation_harness.py"
+   ],
+   "env": {
+    "PYTHONUTF8": "1",
+    "PYTHONDONTWRITEBYTECODE": "1"
+   }
+  },
+  {
+   "name": "py-test_r0028_scientific_binding",
+   "argv": [
+    "{python}",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests",
+    "-p",
+    "test_r0028_scientific_binding.py",
+    "-v"
+   ],
+   "protocol": "unittest-cases",
+   "covers": [
+    "tests/test_r0028_scientific_binding.py",
+    "tests/test_r0028_scientific_inventory.py"
+   ],
+   "inputs": [
+    "tests/test_r0028_scientific_binding.py",
+    "tools/cp9/run_native_regressions.py",
+    "tools/cp9/run_scientific_regressions.py",
+    "tools/cp9/runtime_evidence.py",
+    "tools/cp9/python_runtime_evidence.py",
+    "tools/cp9/node_runtime_evidence.cjs",
+    "tools/cp9/scientific_inventory.py",
+    "tools/cp9/node_test_reporter.cjs",
+    "tests/test_r0028_scientific_inventory.py",
+    "tests/scientific-inventory.json",
+    "vendor/real-sky/tests/cp7_source_acquisition_test.py",
+    "vendor/real-sky/tools/cp7_acquire_source.py"
+   ],
+   "env": {
+    "PYTHONUTF8": "1",
+    "PYTHONDONTWRITEBYTECODE": "1"
+   },
+   "timeout": 300
+  },
+  {
+   "name": "py-test_r0028_source_binding",
+   "argv": [
+    "{python}",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests",
+    "-p",
+    "test_r0028_source_binding.py",
+    "-v"
+   ],
+   "protocol": "unittest-cases",
+   "covers": [
+    "tests/test_r0028_source_binding.py"
+   ],
+   "inputs": [
+    "tests/test_r0028_source_binding.py",
+    "tools/cp9/run_native_regressions.py",
+    "tools/cp9/row_inventory.cjs",
+    "tests/test_native_regression_runner.py",
+    "tests/test_regression_ledger.py",
+    "tools/cp9/runtime_evidence.py",
+    "tools/cp9/python_runtime_evidence.py",
+    "tools/cp9/node_runtime_evidence.cjs",
+    "tools/cp9/scientific_inventory.py",
+    "tools/cp9/node_test_reporter.cjs"
+   ],
+   "env": {
+    "PYTHONUTF8": "1",
+    "PYTHONDONTWRITEBYTECODE": "1"
+   }
+  },
+  {
+   "name": "r003c-anticrep-gate",
+   "owner": "R003C",
+   "argv": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "tests/r003c-anticrep-gate.cjs"
+   ],
+   "protocol": "auto",
+   "covers": [
+    "tests/r003c-anticrep-gate.cjs"
+   ],
+   "inputs": [
+    "tests/r003c-anticrep-gate.cjs",
+    "src/native/index.html",
+    "docs/state-contracts/R003C-S3.md",
+    "docs/real-sky/evidence/R003C/s3-gate.json",
+    "src/native/config.js"
+   ]
+  },
+  {
+   "name": "r003c-anticrep-geometry",
+   "owner": "R003C",
+   "argv": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "tests/r003c-anticrep-geometry.mjs"
+   ],
+   "protocol": "auto",
+   "covers": [
+    "tests/r003c-anticrep-geometry.mjs"
+   ],
+   "inputs": [
+    "tests/r003c-anticrep-geometry.mjs",
+    "src/native/index.html",
+    "docs/state-contracts/R003C-S3.md",
+    "index.html",
+    "offline.html",
+    "real-sky/native-sky.css",
+    "real-sky/native-contract.mjs",
+    "real-sky/native-first-paint.mjs",
+    "real-sky/native-host-hooks.js",
+    "real-sky/core/src/astronomy.mjs",
+    "real-sky/core/src/atmosphere.mjs",
+    "real-sky/core/src/catalogue.mjs",
+    "real-sky/core/src/diffuse-binding.mjs",
+    "real-sky/core/src/diffuse-map.mjs",
+    "real-sky/core/src/diffuse-transport.mjs",
+    "real-sky/core/src/optics.mjs",
+    "real-sky/core/src/photometry.mjs",
+    "real-sky/core/src/physical-sky-renderer.mjs",
+    "real-sky/core/src/projection.mjs",
+    "real-sky/core/src/registered-starlight.mjs",
+    "real-sky/core/src/renderer.mjs",
+    "real-sky/core/src/sha256.mjs",
+    "real-sky/core/src/sky-background.mjs",
+    "real-sky/core/src/sky-state.mjs",
+    "real-sky/core/src/spectral-tables.mjs",
+    "real-sky/core/src/spectral.mjs",
+    "real-sky/core/src/time-scales.mjs",
+    "real-sky/core/src/visibility.mjs",
+    "tools/qa/r003c_s3_geometry.mjs",
+    "docs/real-sky/evidence/R003C/s3-correspondence.json",
+    "docs/real-sky/evidence/R003C/native-harness-repair-20261201/gate-geometry.tap",
+    "tests/r0002-ordinary.json",
+    "src/native/config.js",
+    "real-sky/native-host.mjs",
+    "tools/build_native.py"
+   ]
+  },
+  {
+   "name": "r003c-fan-browser",
+   "owner": "R003C",
+   "argv": [
+    "node",
+    "tests/r003c-fan-browser.cjs"
+   ],
+   "protocol": "auto",
+   "covers": [
+    "tests/r003c-fan-browser.cjs"
+   ],
+   "inputs": [
+    "tests/r003c-fan-browser.cjs",
+    "tests/r0002-ordinary.json",
+    "index.html",
+    "offline.html",
+    "real-sky/native-sky.css",
+    "docs/state-contracts/R003C-S3.md",
+    "GENERATED.json"
    ]
   },
   {
@@ -1803,61 +2030,6 @@
  ],
  "modules": [
   {
-   "path": "tests/r003c-firefox-startup.cjs",
-   "reason": "R003C isolated Firefox prelaunch policy and effective browser service/preference readback; used by the native adapter",
-   "owner": "R003C"
-  },
-  {
-   "path": "tests/r003c-fan-cascade.cjs",
-   "reason": "R003C pre-filter establishes bounded entry and stylesheet byte facts and defers presentation to native engines",
-   "owner": "R003C"
-  },
-  {
-   "path": "tests/r003c-fan-syntax.cjs",
-   "reason": "R003C bounded HTML reader for entry fixtures and tokenization helpers exercised by syntax tests",
-   "owner": "R003C"
-  },
-  {
-   "path": "tests/r003c-chromium.cjs",
-   "reason": "R003C Chromium pipe transport for the registered computed-style browser command",
-   "owner": "R003C"
-  },
-  {
-   "path": "tests/r003c-fan-equivalents.cjs",
-   "reason": "R003C equivalent CSS fixtures shared by the pre-filter tests and native browser campaign",
-   "owner": "R003C"
-  },
-  {
-   "path": "tests/r003c-fan-lifecycle.cjs",
-   "reason": "R003C browser request settlement and cleanup shared by the native browser adapters",
-   "owner": "R003C"
-  },
-  {
-   "path": "tests/r003c-fan-transport.cjs",
-   "reason": "R003C loopback response transport binds browser-delivered entry and stylesheet bytes to their SHA-256 digests",
-   "owner": "R003C"
-  },
-  {
-   "path": "tests/r003c-fan-observation.cjs",
-   "reason": "R003C in-engine CSSOM and layout observations used by the registered browser command",
-   "owner": "R003C"
-  },
-  {
-   "path": "tests/r003c-fan-playwright.cjs",
-   "reason": "R003C optional local Firefox and WebKit browser driver imported by the browser command",
-   "owner": "R003C"
-  },
-  {
-   "path": "tests/r003c-fan-mutants.cjs",
-   "reason": "R003C optional browser mutation campaign imported by the browser command; isolated scratch inputs",
-   "owner": "R003C"
-  },
-  {
-   "path": "tests/r003c-fan-mutation-inputs.cjs",
-   "reason": "R003C mutation inputs shared by the offline pre-filter tests and the browser campaign",
-   "owner": "R003C"
-  },
-  {
    "path": "tests/builder-preview-publication-fixture.cjs",
    "reason": "imported harness/fixture module, not an instrument"
   },
@@ -1867,18 +2039,6 @@
   },
   {
    "path": "tests/location-admission-fixture.cjs",
-   "reason": "imported harness/fixture module, not an instrument"
-  },
-  {
-   "path": "tests/native-inline-runtime.cjs",
-   "reason": "imported native-script admission module"
-  },
-  {
-   "path": "tests/native-script-contract.js",
-   "reason": "imported native-script source contract module"
-  },
-  {
-   "path": "tests/r0001-browser-fixture.cjs",
    "reason": "imported harness/fixture module, not an instrument"
   },
   {
@@ -1899,10 +2059,6 @@
   },
   {
    "path": "tests/r0009-browser-fixture.cjs",
-   "reason": "imported harness/fixture module, not an instrument"
-  },
-  {
-   "path": "tests/r0009-calendar-harness.cjs",
    "reason": "imported harness/fixture module, not an instrument"
   },
   {
@@ -1988,6 +2144,65 @@
   {
    "path": "tests/r0033-fake-playwright.cjs",
    "reason": "imported fake of the Playwright surface used by the R0033 isolation module and recipes (records call order, replays synthetic requests through the installed routes); harness of tests/r0033-isolation-wiring.test.cjs, not an instrument"
+  },
+  {
+   "path": "tools/qa/test_r0028_closure_readback.py",
+   "reason": "readback controls imported by unittest discovery in tests/r0028-closure-index.test.cjs"
+  },
+  {
+   "path": "tests/r003c-firefox-startup.cjs",
+   "reason": "R003C isolated Firefox prelaunch policy and effective browser service/preference readback; used by the native adapter",
+   "owner": "R003C"
+  },
+  {
+   "path": "tests/r003c-fan-cascade.cjs",
+   "reason": "R003C pre-filter establishes bounded entry and stylesheet byte facts and defers presentation to native engines",
+   "owner": "R003C"
+  },
+  {
+   "path": "tests/r003c-fan-syntax.cjs",
+   "reason": "R003C bounded HTML reader for entry fixtures and tokenization helpers exercised by syntax tests",
+   "owner": "R003C"
+  },
+  {
+   "path": "tests/r003c-chromium.cjs",
+   "reason": "R003C Chromium pipe transport for the registered computed-style browser command",
+   "owner": "R003C"
+  },
+  {
+   "path": "tests/r003c-fan-equivalents.cjs",
+   "reason": "R003C equivalent CSS fixtures shared by the pre-filter tests and native browser campaign",
+   "owner": "R003C"
+  },
+  {
+   "path": "tests/r003c-fan-lifecycle.cjs",
+   "reason": "R003C browser request settlement and cleanup shared by the native browser adapters",
+   "owner": "R003C"
+  },
+  {
+   "path": "tests/r003c-fan-transport.cjs",
+   "reason": "R003C loopback response transport binds browser-delivered entry and stylesheet bytes to their SHA-256 digests",
+   "owner": "R003C"
+  },
+  {
+   "path": "tests/r003c-fan-observation.cjs",
+   "reason": "R003C in-engine CSSOM and layout observations used by the registered browser command",
+   "owner": "R003C"
+  },
+  {
+   "path": "tests/r003c-fan-playwright.cjs",
+   "reason": "R003C optional local Firefox and WebKit browser driver imported by the browser command",
+   "owner": "R003C"
+  },
+  {
+   "path": "tests/r003c-fan-mutants.cjs",
+   "reason": "R003C optional browser mutation campaign imported by the browser command; isolated scratch inputs",
+   "owner": "R003C"
+  },
+  {
+   "path": "tests/r003c-fan-mutation-inputs.cjs",
+   "reason": "R003C mutation inputs shared by the offline pre-filter tests and the browser campaign",
+   "owner": "R003C"
   }
  ],
  "exclusions": [
@@ -2090,16 +2305,20 @@
   },
   {
    "path": "tools/qa/r0028_g12b_native.cjs",
-   "reason": "native browser observation (Playwright Chromium/Firefox/WebKit, loopback-served tree, prayer fixture, every other request aborted, frozen clock); not a headless unit instrument",
+   "reason": "native G-12 observation in Playwright Chromium/Firefox/WebKit; exact reviewed Git bytes, fixed clock, routed prayer fixture and pre-navigation loopback isolation; browser evidence, not a headless unit instrument",
    "owner": "R0028",
    "recipe": {
     "argv": [
      "node",
      "tools/qa/r0028_g12b_native.cjs",
-     "<tree root>",
-     "<directory containing the playwright package>"
+     "--commit",
+     "<full reviewed SHA>",
+     "--playwright",
+     "<installed package directory>",
+     "--out",
+     "<fresh directory>"
     ],
-    "protocol": "JSON on stdout: per-engine qaState().wxTruth and data-fx; summary in docs/state-contracts/evidence/R0028/g12b-native.json"
+    "protocol": "report.json maps exact source/engine/attempt to C06/C07; logs and action traces are hashed. Default three wet cells stop on first non-pass; --diagnose attempts all six wet/dry controls. --resume <prior directory> --cell <engine-wet|engine-dry> creates a new evidence set; timeout is NOT RUN. See docs/state-contracts/R0028-g12-windows.md."
    }
   },
   {

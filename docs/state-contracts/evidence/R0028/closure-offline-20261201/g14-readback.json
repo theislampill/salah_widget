@@ -1,0 +1,525 @@
+{
+  "schema": 1,
+  "date": "2026-12-01",
+  "repository": "theislampill/salah_widget",
+  "method": "Read-only GitHub API GETs via the connector. Indexed non-R0028 comments only. CLI replay used the retained response fields through a gh api adapter. Independent live operator command: python tools/qa/r0028_closure_readback.py",
+  "focus": "G-14 proposed policy; no owner acceptance inferred",
+  "observed": {
+    "comments": 39,
+    "deliveredFinals": 13,
+    "deliveryBindings": 25,
+    "distinctReviewedCommits": 5,
+    "sourceForms": {
+      "main": {
+        "FULL": 24,
+        "PREFIX": 1
+      },
+      "head": {
+        "FULL": 20,
+        "GIT_ONLY": 1,
+        "PREFIX": 4
+      },
+      "tree": {
+        "GIT_ONLY": 3,
+        "FULL": 18,
+        "PREFIX": 4
+      }
+    },
+    "failures": []
+  },
+  "indexSha256": "201253d27b9aebefd65d6d5a3b4ef66aed3ec6c7aa1a46472cd3ecc71c7280e7",
+  "readbackToolSha256": "d2ae1041f366af206cd24be028bb9085cc040d5b3bc013d36dd4e44b0d4197ae",
+  "readbackOutputSha256": "2efe3c84481e929a4e213a3111e5da251b0995eadb56b0f28ac9d8df9f5d64cf",
+  "endpointPrefix": "https://api.github.com/repos/theislampill/salah_widget/",
+  "digestDefinition": "SHA-256 of sorted-key compact UTF-8 JSON of retained fields for each public endpoint. Comments retain id, issue_url and body. PRs retain number, merged, base.ref, head.sha and merge_commit_sha. Merge objects retain sha, tree and parents. Reviewed commits retain sha.",
+  "projectedResponseDigests": {
+    "commits/60431d5e2ea3a8050c22d1d79900b8b27aa9cfd8": "f479e2d637068c948cb472984e839c59314c38e1e674b5afd40ac266767593c3",
+    "commits/6f2a7290": "d57f0a427c751a3fdee82058c057943bd08127797cda6f4427f8c286d6a7f730",
+    "commits/9f428524": "78ec1eeaec5982fbdbbe1cc60e0bd2cff0e3785457f48236587357638c47698f",
+    "commits/a239667f": "d3265daaad5af8c9883285d49b0101cdd31e95a0854425a9a94e35ec89bcf900",
+    "commits/cb41e598": "933ed7cbbf8cfbc82eee9aabd6336c86d15bf5a01e6798fe5594b3894f1f88a7",
+    "git/commits/0bde96591b0bb415df31050eb179a5fad4bc8abe": "bfbdd92fb3375c5a6272aec0a4af00050e498c8814d3d2430e4d1fa60792a0ad",
+    "git/commits/13f752a3f435cf8ae5aecbd4654f0e4d9e005500": "0633a91f9c7fbd1774e8dc526b80eb7497fc09919008fbd930b6600e67d7724b",
+    "git/commits/1db21c5863ca59a8323935ebd475c59ec05e2656": "a46c492c148fc64920326e0df364a4951238cfa452df7348fd9f5b8284fef994",
+    "git/commits/2722590f8352931d13272e2a11bdf81374d7ff08": "b177cd0a1a8ee7614f3313a8e6c31cef1657ef48b3b21e8b8d25a39cfefb0b54",
+    "git/commits/47608f15302f09ec441263476514a2e7b2b23fb8": "0437937a29c0bfafe920e82a7d602e909f3787445d50350ecefa781cd4d62455",
+    "git/commits/50a46a4d2647b029e99b4f878f6cf04854d0b898": "c02c29c647e2d046ad2c3849e5e5a2387502a1ef2b178abf7a1b8db4f489f932",
+    "git/commits/516d8cc8a79ff2b4e3f24fd77f00d962d28278c9": "54676c90cdf30eb3344c3dfd07cd32b5f1f636da369f5ffbdade356ad47f2ffd",
+    "git/commits/559e1d59148e58199f5ce707644e081bcceb621f": "7a259aee27481a5edb4dd013f01e78729e07b15c251579c337d8e20c6978c2a0",
+    "git/commits/664ebe22720a64a6e6e0014cee4c2dc22774b3c7": "7d85bc7ef488d18b6e07e5536a8ef7515fdb3049c400129d1d4a9d625ade9239",
+    "git/commits/846952ba305edcc6cf373e9a406b8fdac33fcbde": "667d8e5ed42896056c2a2a50e7a02b5ce66e92a7b88857e149821e5265d2afe8",
+    "git/commits/885d5a31621733fe9025ffb36f91595ef7ae48f5": "daa93e715083710585742b5096a4c9d4bf24338a45f83eeaf8468100f062b469",
+    "git/commits/88a6cebe34692d838a7c2e157a306fc247a777b0": "cc2ba306a77eab0dc7eadfdd95adf51639c77ccc6923df1df2242e3a26fd0200",
+    "git/commits/8960cd7cd9bae4f5026f6f532ba8fd5da90c83fe": "c6d869d2a5768cc9dcf0aeba22a803c12bbc99e36ae8e1f3433287110778e565",
+    "git/commits/90cccd2f29ff779838631493c1cb7f3ff9b8cbc6": "be64419d435e0925bb85ea2e2b2139fa2600037a5832bc389a1ea6e4987da8aa",
+    "git/commits/a196351b401c73094f07f19fb1f6096942904f14": "ea8bb1a80ae9e7364a8d5e8b4fbfb7b4e048fe5cc9ab758743a6ab93671c2030",
+    "git/commits/a589cdf6e49bc92d7eb15191cccf25804e63c262": "45a5f385522c4093dfbee2794cee142109fe5d740982419dd0711382025ab964",
+    "git/commits/bf79d00f11f8837dd9a13456ffcdb68a0ae5f196": "1876a16294dafcd177e4c4b74167d33970fc9750d8bb9c6e2ed5bf189a47f65d",
+    "git/commits/c696b39ff1a3481c3b3dcf763fae0a6f62deb555": "0795bf0905efc94c3c990c914a251a08ebed6a5e4c764eb4f2b2b9fbf8020d08",
+    "git/commits/cb603de4f8b5250cc3bbf8e7befa224e1541a90e": "8c118de7702a71c40f07496a3894ebcbee5ece25b49b4ecc337aaa3666f1e935",
+    "git/commits/d33adfa050d0cc0bfa0b74d2a9059d3f75c94ba5": "bfba3baca5f2a5a7c96065268695bfa4591411840d33d2811466fcb17cfbe429",
+    "git/commits/e10da4811348ca883c30b8e6eae6dce2a67a8423": "600dc50f53d4d0e1710e9f6d0ee9f8db96eb7717d874363a0cee20f27d37ac11",
+    "git/commits/eacc3ad6355435a2bbeb50e45724469cbc133cca": "bf4deaf42a5f8a0d565088fe7858b51b6613c7e6df32fba72d60c0032a61c6bc",
+    "git/commits/ebb2704eb35ea2427df4ad6508b459719ff4e6a2": "d9074c496b50280a16444400bd44557b4adc7a64b2ebf2a130281430a4dadac0",
+    "git/commits/f840527dbf4113626b9276cfbe3020d602df363e": "5ed23b4a226ad0932438b4cd1e6fb9d3a3fccccb8c303471aa41e8d5609681bd",
+    "git/commits/ff4d83d62b7077c441ee3b3e8103c27cf2647e17": "1d8aaaca046789afa0528a3c5eafdf3408d4e093aab5dd9c9e294398c5ea06fc",
+    "issues/comments/6162239043": "5212778cf1726b004a2902c14755c9a9704763335309148c48bdf03095de1c70",
+    "issues/comments/6178041776": "fde01be4f4843c1ff59234eeb68466a00cebaeff4f576d35dcbf9aaa8ba63a5a",
+    "issues/comments/6178186713": "aa9e9eac61c769bb97d325d085ce6cdb3933aa734d6013f9a0e12ecf80b1e634",
+    "issues/comments/6181111816": "c17522b9588cd2e900a83c27af3c74c8a9e8ef4dc151ec567689ea60cdfd0ff2",
+    "issues/comments/6182373378": "4f74d5acbc64a798d3d8a430b3e0699afc71cba88d85332aed1d33eb17c8fc71",
+    "issues/comments/6183596140": "e2bd56854db2a72f7a8523799e8c3f126cc2c2326f1ef6e72fc2d85f7da4d244",
+    "issues/comments/6326407465": "58bf20bec594c466d1ba9797055ecbca3322afae6f41dcd66f54f6c688fbec14",
+    "issues/comments/6700145812": "c1522b2935b6afcd17369207438ad68d1fffb836210f0d7ebbbe96c47cf9275d",
+    "issues/comments/6703510170": "501e6bead3a10f4efd77fb746c37a6fe55ce2ba85c44d88650b274b3c42448da",
+    "issues/comments/6713121284": "5b3779deb82ffccbc306baecdde7168a0a3fe0d2ee9a9b2e2dd18f903a484203",
+    "issues/comments/6785616297": "ae591e374cdfd2cf77d21b9c9afabf89d3e1b5665aa83c89b670a7ae2c6e397f",
+    "issues/comments/6787290418": "a14344e7b85c4d8f0fc5937b822946da59fee4ef9818bb06580b67fff0f7b8e6",
+    "issues/comments/6788969371": "12c0e07c60e218ab153c61fc9cd2e53ab5402698cd66c8f27ce6a37e22afa19b",
+    "issues/comments/6791942315": "a9e547169e55a01dbbc81f3c0b17f127679c2df75b931d02cb44ef48d06e00cc",
+    "issues/comments/6792330574": "1e401c3f3ac2737be6e053bc783bdfa7f3e4f40f4fac809a9bd8dacdfd4127e3",
+    "issues/comments/6804824819": "86f1f172753c066f49503b37f27d314a95b989acf7f8125a7defb18b49ebc1c6",
+    "issues/comments/6805636415": "3b2c4cc80656f9b4c4923f4e19618d2597183d2b5a12ec97b001d8ece109ccaf",
+    "issues/comments/6806041365": "8b233faeea7210c2ecbdbc97b084eff2e61a1a9ce9f142c770c332560fab4c62",
+    "issues/comments/6809435795": "b293830b3eba61fc5e1e873dd4453e30af396327b6b00f479cf8a5345ca18f13",
+    "issues/comments/6810490146": "b48041b6152a2840c18c1aa1e5efbd358ed70adaf9e63a2de034f1466f290e73",
+    "issues/comments/6813339770": "83ca540dcfaacf033f457ce7eba6ee5f3314ee333677f10c47bd2950bf88f2df",
+    "issues/comments/6814244464": "2db6b1de379246e8f7678760bd4d446da2b9b46f482cf68b9657d8fa5cd7e292",
+    "issues/comments/6816192574": "7fc79bb102967d5818e84cfb43e7706e0e664d18c8fc973a44df214f850d4b76",
+    "issues/comments/6828374683": "61d2ae9af325026100a3c787c1c0ddc3e3bb37900140052dfbdfd8babace0a55",
+    "issues/comments/6828391831": "661ca14f80b023bcd063a8216e12423d1ff84dd5fe86d88a355613c1061bb6fb",
+    "issues/comments/6844814360": "b8f190918da80affdd895fef3ab59c14aa37bc69d6424f0fab13ecc1c576284a",
+    "issues/comments/6844979120": "fa90103951b5d4fcb5dddb12678a9f9874aaa53a1e377bf1081d10e94cd099d4",
+    "issues/comments/6845125534": "30e1cf7bbc5c01c39f6a821867e91c38582b29f43069569cfa551c2a9bba897a",
+    "issues/comments/6859282902": "23741d9afff374a3756681db94153097bc7e9d7e8e1d8830a9fc532d75a7c362",
+    "issues/comments/6860164878": "4134082847a0465e1807f291834beb65ee5fe5ec4b5a9ee63d3944c7ddb586f0",
+    "issues/comments/6860166513": "f165b075c0d0bae0bacaf5660b6a3fd4d0d33ce752a8491e05863e15c6be90d9",
+    "issues/comments/6860222361": "468bf8bc83b0d41b387e81c93735e62583301bfb86ee2cb4683de2e229f5922c",
+    "issues/comments/6861511641": "687a932414cc4ba463f7aa6c2616db0f31bebb2705160ba8eaf1c2991448f6e7",
+    "issues/comments/6862449283": "3d6a304de800ecaa11ad5f6728964414bc0df069cbb019b8973f590a555e3804",
+    "issues/comments/6889716103": "9ce09ed2edb4eabbc468bdbe2a7bca89a1170c1bb896d99e480f7afffa2dec68",
+    "issues/comments/6889975516": "6dabd4715cbb217bdbcbb6ac771979c7311d6071ab981a7fcbda421fb3e52fe7",
+    "issues/comments/6892806875": "462d2e4b109e61417f824bdf86470537a700538e118d89893b2903a9011beaf0",
+    "issues/comments/7119129445": "a9b8c167a714eea207a65217f3ffebf7fe547522e65dc1811bf5df702044dca5",
+    "issues/comments/7119252340": "d5644b63254cbb0e6fb575d92bfe5aad4a20889799eca959898ad91a913ed5a7",
+    "pulls/108": "a962c612779855c385cd62b2105583aae1134b78cfb87b656888f7478cd66688",
+    "pulls/109": "1084554a908cf1a1044e9f403f6109d1bd38f5de90307c68b2215c3b73b148fc",
+    "pulls/110": "05d8e2fda22be22c23991f9abfecd75550e0ba0d53ac8773edc6fbca4ed3a0c3",
+    "pulls/111": "929ced0fbbdde8fa4416d08c98e2fbfd453f7bc9b6b1cb258be17303c8ebaffa",
+    "pulls/112": "fbd755f3f5364eb805cf75a27aeaeaf8ebe8e9e209273071cdce129a22e3e519",
+    "pulls/113": "2cdaa187cffbd4faf79f7340c009972e2236066c75fe369443a6c85a5d369753",
+    "pulls/116": "567cf065b1761a43221b3a05ac25fb5ba436d196454e2ac8e80c51d4fca8d16d",
+    "pulls/117": "e5730aaf1c6331245e2b52f08c4aaa0ea4e8081cc656fb705d741458fdc9f5ff",
+    "pulls/118": "97c9f18f2aa2dd127b52df5608c6f68bb043bcb435ef29f66d0feda9cc40e27a",
+    "pulls/119": "fe61ddbb069a966c0937499f8f16566c56c7a67065e8c88e667915f0f6eafb1f",
+    "pulls/121": "1ecdfe31551525eeffcd7764874ab797f5d1d45d8bbcb70991009b7809bb7735",
+    "pulls/122": "d4022dce1ba79bc412014ba317efcb5f2eec3f933fb1533be03192b71f97ecdd",
+    "pulls/129": "ac19cbde16fa10e69abddd80fbff00962398b35fed05b12925b05188c23077c8",
+    "pulls/132": "67b252465ab712e706222e577a733ea6c9916b5c3912a58b0f1cfb97cd6a079f",
+    "pulls/135": "1979b04629a737a7f96839e9d9edf590bb1070a96370abfd21aa44e1c7b3a4cc",
+    "pulls/139": "8731279508c0acf95ff3bd199d60a0d47a855a3db53dae22cb0934a525b342ad",
+    "pulls/141": "08ec8d54b44c3a24956bf1fecc652a8eadde42d71b6b0086f792ea1cb8d9a356",
+    "pulls/146": "b750702c2e075cfdee5e51d828ca5b9232a0f914ac080518e4b204c4a7514129",
+    "pulls/147": "807f8811dd2db2705780c2986cc08cdf0e5237f1c80d26282a5c7025b64c40b9",
+    "pulls/148": "c5a69e7a13f114a1bd9c4718e25bc0be27e4e3a9621fe14e02618b440af9241f",
+    "pulls/149": "4fcac04de37527a043b4cb16001f095d206ae0a0fb88718e08480439c5005caf",
+    "pulls/150": "da917b4a579defb0d3bbd355eb6d40c310f4ff13edafe3ba2bf3ecf8bd74a19b",
+    "pulls/151": "dfdd3acd64287741965f1dcb9bec7f8cd29f1d2febf847d39095ca0b6790c505",
+    "pulls/152": "aeb0c52f7b123af44a1ca201c8c5fe2a13bdd999b9bfdd24297da0b8565c8993",
+    "pulls/153": "9876e8f00723c580831348efe51e60473378656b84ab234329419861042cdd5f"
+  },
+  "readback": {
+    "comments": 39,
+    "readbacks": [
+      {
+        "WO": "R0003",
+        "Issue": "#3",
+        "Kind": "CLOSE",
+        "Comment": "6182373378"
+      },
+      {
+        "WO": "R0003",
+        "Issue": "#3",
+        "Kind": "FINAL",
+        "Comment": "6805636415"
+      },
+      {
+        "WO": "R0007",
+        "Issue": "#7",
+        "Kind": "CLOSE",
+        "Comment": "6162239043"
+      },
+      {
+        "WO": "R0007",
+        "Issue": "#7",
+        "Kind": "FINAL",
+        "Comment": "6787290418"
+      },
+      {
+        "WO": "R000B",
+        "Issue": "#11",
+        "Kind": "CLOSE",
+        "Comment": "6178041776"
+      },
+      {
+        "WO": "R000B",
+        "Issue": "#11",
+        "Kind": "FINAL",
+        "Comment": "6788969371"
+      },
+      {
+        "WO": "R000D",
+        "Issue": "#13",
+        "Kind": "CLOSE",
+        "Comment": "6183596140"
+      },
+      {
+        "WO": "R000D",
+        "Issue": "#13",
+        "Kind": "FINAL",
+        "Comment": "6791942315"
+      },
+      {
+        "WO": "R000F",
+        "Issue": "#15",
+        "Kind": "FINAL",
+        "Comment": "6806041365"
+      },
+      {
+        "WO": "R0013",
+        "Issue": "#19",
+        "Kind": "FINAL",
+        "Comment": "6814244464"
+      },
+      {
+        "WO": "R0015",
+        "Issue": "#21",
+        "Kind": "FINAL",
+        "Comment": "6828391831"
+      },
+      {
+        "WO": "R0016",
+        "Issue": "#22",
+        "Kind": "FINAL",
+        "Comment": "6828374683"
+      },
+      {
+        "WO": "R0017",
+        "Issue": "#23",
+        "Kind": "CLOSE",
+        "Comment": "6181111816"
+      },
+      {
+        "WO": "R0017",
+        "Issue": "#23",
+        "Kind": "FINAL",
+        "Comment": "6785616297"
+      },
+      {
+        "WO": "R0021",
+        "Issue": "#33",
+        "Kind": "CLOSE",
+        "Comment": "6326407465"
+      },
+      {
+        "WO": "R0021",
+        "Issue": "#33",
+        "Kind": "FINAL",
+        "Comment": "6809435795"
+      },
+      {
+        "WO": "R0026",
+        "Issue": "#68",
+        "Kind": "FINAL",
+        "Comment": "6804824819"
+      },
+      {
+        "WO": "R0027",
+        "Issue": "#69",
+        "Kind": "FINAL",
+        "Comment": "6810490146"
+      },
+      {
+        "WO": "R0037",
+        "Issue": "#104",
+        "Kind": "FINAL-DELIVERED",
+        "Comment": "6844814360",
+        "deliveries": {
+          "109": {
+            "main": "FULL",
+            "head": "FULL",
+            "tree": "GIT_ONLY"
+          },
+          "110": {
+            "main": "FULL",
+            "head": "FULL",
+            "tree": "FULL"
+          }
+        }
+      },
+      {
+        "WO": "R002B",
+        "Issue": "#92",
+        "Kind": "FINAL-DELIVERED",
+        "Comment": "6844979120",
+        "deliveries": {
+          "111": {
+            "main": "FULL",
+            "head": "FULL",
+            "tree": "FULL"
+          },
+          "112": {
+            "main": "FULL",
+            "head": "FULL",
+            "tree": "FULL"
+          }
+        }
+      },
+      {
+        "WO": "R002D",
+        "Issue": "#94",
+        "Kind": "FINAL-DELIVERED",
+        "Comment": "6845125534",
+        "deliveries": {
+          "113": {
+            "main": "FULL",
+            "head": "FULL",
+            "tree": "FULL"
+          }
+        }
+      },
+      {
+        "WO": "R002C",
+        "Issue": "#93",
+        "Kind": "FINAL-DELIVERED",
+        "Comment": "6859282902",
+        "deliveries": {
+          "116": {
+            "main": "FULL",
+            "head": "FULL",
+            "tree": "FULL"
+          }
+        }
+      },
+      {
+        "WO": "R002A",
+        "Issue": "#91",
+        "Kind": "FINAL-DELIVERED",
+        "Comment": "6860164878",
+        "deliveries": {
+          "117": {
+            "main": "FULL",
+            "head": "FULL",
+            "tree": "FULL"
+          }
+        }
+      },
+      {
+        "WO": "R0029",
+        "Issue": "#90",
+        "Kind": "FINAL-DELIVERED",
+        "Comment": "6860166513",
+        "deliveries": {
+          "108": {
+            "main": "FULL",
+            "head": "FULL",
+            "tree": "FULL"
+          }
+        }
+      },
+      {
+        "WO": "R002E",
+        "Issue": "#95",
+        "Kind": "FINAL-DELIVERED",
+        "Comment": "6861511641",
+        "deliveries": {
+          "118": {
+            "main": "FULL",
+            "head": "FULL",
+            "tree": "FULL"
+          }
+        }
+      },
+      {
+        "WO": "R0039",
+        "Issue": "#106",
+        "Kind": "FINAL-DELIVERED",
+        "Comment": "6862449283",
+        "deliveries": {
+          "119": {
+            "main": "FULL",
+            "head": "FULL",
+            "tree": "FULL"
+          }
+        }
+      },
+      {
+        "WO": "R0034",
+        "Issue": "#101",
+        "Kind": "FINAL-DELIVERED",
+        "Comment": "6889716103",
+        "deliveries": {
+          "121": {
+            "main": "FULL",
+            "head": "FULL",
+            "tree": "FULL"
+          },
+          "122": {
+            "main": "PREFIX",
+            "head": "GIT_ONLY",
+            "tree": "GIT_ONLY"
+          },
+          "132": {
+            "main": "FULL",
+            "head": "FULL",
+            "tree": "FULL"
+          }
+        }
+      },
+      {
+        "WO": "R0030",
+        "Issue": "#97",
+        "Kind": "FINAL-DELIVERED",
+        "Comment": "6889975516",
+        "deliveries": {
+          "129": {
+            "main": "FULL",
+            "head": "FULL",
+            "tree": "FULL"
+          }
+        }
+      },
+      {
+        "WO": "R003A",
+        "Issue": "#124",
+        "Kind": "FINAL-DELIVERED",
+        "Comment": "6892806875",
+        "deliveries": {
+          "135": {
+            "main": "FULL",
+            "head": "FULL",
+            "tree": "FULL"
+          }
+        }
+      },
+      {
+        "WO": "R0038",
+        "Issue": "#105",
+        "Kind": "FINAL-DELIVERED",
+        "Comment": "7119129445",
+        "deliveries": {
+          "141": {
+            "main": "FULL",
+            "head": "FULL",
+            "tree": "FULL"
+          },
+          "146": {
+            "main": "FULL",
+            "head": "FULL",
+            "tree": "FULL"
+          },
+          "152": {
+            "main": "FULL",
+            "head": "FULL",
+            "tree": "GIT_ONLY"
+          },
+          "153": {
+            "main": "FULL",
+            "head": "FULL",
+            "tree": "FULL"
+          }
+        }
+      },
+      {
+        "WO": "R0033",
+        "Issue": "#100",
+        "Kind": "FINAL-DELIVERED",
+        "Comment": "7119252340",
+        "deliveries": {
+          "139": {
+            "main": "FULL",
+            "head": "FULL",
+            "tree": "FULL"
+          },
+          "147": {
+            "main": "FULL",
+            "head": "PREFIX",
+            "tree": "PREFIX"
+          },
+          "148": {
+            "main": "FULL",
+            "head": "PREFIX",
+            "tree": "PREFIX"
+          },
+          "150": {
+            "main": "FULL",
+            "head": "PREFIX",
+            "tree": "PREFIX"
+          },
+          "149": {
+            "main": "FULL",
+            "head": "PREFIX",
+            "tree": "PREFIX"
+          },
+          "151": {
+            "main": "FULL",
+            "head": "FULL",
+            "tree": "FULL"
+          }
+        }
+      },
+      {
+        "WO": "R000B",
+        "Issue": "#11",
+        "Kind": "CORRECTION",
+        "Comment": "6178186713"
+      },
+      {
+        "WO": "R000D",
+        "Issue": "#13",
+        "Kind": "CORRECTION",
+        "Comment": "6792330574"
+      },
+      {
+        "WO": "R0013",
+        "Issue": "#19",
+        "Kind": "CORRECTION",
+        "Comment": "6813339770"
+      },
+      {
+        "WO": "R0015",
+        "Issue": "#21",
+        "Kind": "REOPENED",
+        "Comment": "6816192574"
+      },
+      {
+        "WO": "R0017",
+        "Issue": "#23",
+        "Kind": "WITHDRAWN",
+        "Comment": "6703510170"
+      },
+      {
+        "WO": "R0017",
+        "Issue": "#23",
+        "Kind": "CORRECTION",
+        "Comment": "6713121284"
+      },
+      {
+        "WO": "R0026",
+        "Issue": "#68",
+        "Kind": "CORRECTION",
+        "Comment": "6700145812"
+      },
+      {
+        "WO": "R0029",
+        "Issue": "#90",
+        "Kind": "CORRECTION",
+        "Comment": "6860222361"
+      }
+    ],
+    "failures": []
+  },
+  "indexCheckerSha256": "8ba5b35c0cb9877a598fa52fec36a108736cbb2d088d5ec83bccbaf6db817489",
+  "readbackControlsSha256": "460952fc69198c673888b2d5f81f24a3cc7c3e9f92351530ba87681c39243679",
+  "postRepairReplay": "After the multiline-disposition repair, the CLI replayed the same 94 retained GitHub API projections. The per-record result was byte-identical. This replay made no new network observation."
+}
