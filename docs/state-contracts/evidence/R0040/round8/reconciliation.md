@@ -340,3 +340,18 @@ Only this reconstructed inventory and its JSON are finalized by this update. Quo
 This committed source-preparation checkpoint predates exact-head review and hosted execution. Their actual results, exact commit/run identities and any resulting R8-F03/F04/F05 promotions belong in the associated draft pull request body. That later record supplements this timestamped checkpoint; it does not amend owner, native, physical or human requirements.
 
 The [retained qualification history](../../../R0040-qualification-preparation.md) distinguishes earlier failing heads, source/environment countermeasures and the still-pending integrated candidate. [Draft PR191](https://github.com/theislampill/salah_widget/pull/191) is the later exact-head receipt record.
+
+### Supplement: exact 744 failure and generator countermeasure
+
+The timestamped matrix remains **114 total: 15 MET / 8 MET_ON_BRANCH /
+62 PARTLY_MET / 21 NOT_MET / 8 NOT_APPLICABLE**. Exact `744cc428` received a
+bounded source PASS, but its complete 99-group local population ended **FAIL**:
+J2 `PASS_WITH_DECLARED_FAILURES (9)`, J3 FAIL. No hosted result exists for 744.
+The [generator record](qualification-generator-remediation-744cc428.json)
+preserves the original 9/12 group result, a subsequent fixture-cleanup tmpfs
+FAIL at 21/22, and the same-source disk-backed PASS of 46 registration plus 22
+generator cases. All 12 original test bodies and assertions are unchanged.
+The source PASS for 744 cannot assess its later patch. The focused PASS cannot
+supply replacement exact-commit whole-population or hosted qualification.
+R8-F03/F04/F05 and all native, human, custody, owner and closure rows retain
+their recorded dispositions; no proposed amendment becomes effective.

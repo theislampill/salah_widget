@@ -450,5 +450,50 @@
     },
     "countermeasureRecord": "qualification-lifetime-remediation-29ff9e3a.json",
     "qualification": "LOCAL_INCOMPLETE; no combined-candidate qualification despite source and hosted PASS."
+  },
+  "laterCheckpoint744cc428": {
+    "commit": "744cc428e77af71a8520c0758c4360401f3079ba",
+    "tree": "e9d21b59be76e4fb3d56b3444abf6ac9a2fce027",
+    "independentSource": {
+      "verdict": "PASS",
+      "scope": "Exact offline source only; does not override terminal local FAIL.",
+      "reportSha256": "cddbb068de211c3594f181df9d64e575d25c8a7a45995ea29ce1ed58aed897e0",
+      "currentnessSha256": "0778f79f9c46b3e4a2cb9f2ab95d49ebedee5ef34107e9233e18d79d709fe82c"
+    },
+    "local": {
+      "verdict": "FAIL",
+      "groups": 99,
+      "seconds": 1965.323,
+      "sourceUnchanged": true,
+      "setupErrors": [],
+      "unexpectedGroup": "py-real-sky-generator_atomicity_test",
+      "unexpectedCases": {
+        "passCases": 9,
+        "failCases": 3,
+        "notExecutedCases": 0
+      },
+      "provenChildSigkills": 2,
+      "otherFailure": "Nonzero child and missing expected unreadable-inventory stderr; its exact returncode is not retained.",
+      "groupBoundSeconds": 180,
+      "groupSeconds": 59.33968540599744,
+      "suiteReceiptSha256": "850c5bea27c74506aab46b994d5195525e043a3ffb88ff8f61c3b6746e8ae153",
+      "rawRunnerSha256": "b5e262374cc457f354687b289a2ca1cd74360fea52664c078afeb6e771eaa081",
+      "failedLogSha256": "ba8be8e642a92b5add460ceee79a826fcdb97b6f5ff4e7604e1615f10a125019",
+      "killCause": "SIGKILL sender/OOM not proved.",
+      "jobVerdicts": {
+        "J2": "PASS_WITH_DECLARED_FAILURES (9)",
+        "J3": "FAIL"
+      },
+      "otherGates": {
+        "parity": "PASS",
+        "v1": "PASS",
+        "pins": "PASS"
+      },
+      "wholePopulationCredit": false
+    },
+    "hosted": "PENDING_PUBLICATION; no hosted result exists for this parent.",
+    "countermeasureRecord": "qualification-generator-remediation-744cc428.json",
+    "qualification": "LOCAL_FAIL; source PASS does not qualify the complete candidate.",
+    "focusedCountermeasure": "Original12 + new10 cases on tmpfs: FAIL21/22. Same source on ext4: registration46 + generator22 PASS; replacement exact-candidate gates pending."
   }
 }

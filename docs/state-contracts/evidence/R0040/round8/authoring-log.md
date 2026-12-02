@@ -198,3 +198,40 @@ Integrated affected validation: 11/11 PASS in 101.604 seconds, retaining all fou
 original generated-worker tests and seven lifecycle controls. The six scenes
 compared 1,084,652,340 bytes without a listener warning. Registration census 46/46
 PASS; zero setup errors, sourceUnchanged=true. Final qualification remains pending.
+
+## Terminal 744 failure and generator fixture ownership
+
+The complete local run at 744cc428 is **FAIL**, not interrupted: all 99 groups
+completed in 1,965.323 seconds, with zero setup errors and unchanged source.
+J2 is `PASS_WITH_DECLARED_FAILURES (9)`; J3 is FAIL. The generator atomicity
+group passed 9/12 cases. Two builder children returned -9; the third failed
+case retained a nonzero result and empty stderr without its precise code.
+No third historical SIGKILL or OOM cause is inferred. Its independent source
+PASS and other passed gates remain bounded historical results; no hosted
+result for 744 is supplied.
+
+The demonstrated fixture defect was class-long retention of completed cases'
+full cloned trees. Case-owned cleanup is registered immediately after an
+exclusive destination claim and before copying. Both same-case parity trees,
+pristine, unrelated content, nested destination behavior and visible cleanup
+errors are preserved. All 12 original test bodies and assertions are identical.
+Ten tiny ownership controls, including a cleanup-removal mutant, are appended
+within the existing registered path. No builder, product, time-bound, ledger
+or command-population change is involved.
+
+The actual repaired tmpfs run still failed, 21/22, at the clean-control builder
+in the fault/parity case. The record's intended 46-case registration scope did
+not run because repeated --select options selected only the generator group;
+the raw command list is controlling. A separate disk-backed run with the same
+source passed 46 registration controls plus all 22 generator cases, exit 0,
+zero setup errors and unchanged source. It took 73.691 seconds overall;
+the generator group took 68.937 seconds under its original 180-second bound.
+
+See [qualification-generator-remediation-744cc428.json](qualification-generator-remediation-744cc428.json)
+for exact hashes and limits. Both failed runs remain failures. The 68-case
+focused PASS does not qualify the replacement commit; independent exact-source
+assessment and full local/hosted qualification remain pending. The matrix stays
+15 MET / 8 MET_ON_BRANCH / 62 PARTLY_MET / 21 NOT_MET / 8 NOT_APPLICABLE.
+AGENTS is unchanged: this instrument-specific ownership correction and the
+observed execution-venue requirement belong in its controls and qualification
+record, with no owner waiver or project-wide policy amendment.

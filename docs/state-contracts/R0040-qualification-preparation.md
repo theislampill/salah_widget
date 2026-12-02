@@ -22,7 +22,7 @@ The source controls fail before implementation and pass17/17 afterward, includin
 
 ## Final execution preconditions
 
-Use a complete tracked checkout, a fresh output directory, the pinned Node24.14.0 runtime, required Python/scientific dependencies and the three startup settings above. The full runner's temporary fixtures require substantial storage; keep its output/temporary root on a volume with room for the complete population, not merely the receipt files. The measured generator atomicity fixture set alone retains more than1.16GB before generated staging and overhead. Run one builder at a time, retain terminal receipts/logs and verify them before removing disposable fixture directories.
+Use a complete tracked checkout, a fresh output directory, the pinned Node24.14.0 runtime, required Python/scientific dependencies and the three startup settings above. The full runner's temporary fixtures require substantial storage; keep its output/temporary root on a volume with room for the complete population, not merely the receipt files. The original generator atomicity fixture retained up to five copies, 1,162,578,500 logical file bytes. The case-owned cleanup below bounds that population to three copies, 697,547,100 logical bytes, while preserving both parity trees through their comparison. These are file-content bounds, not RSS guarantees. The actual repaired group passed on disk-backed temporary storage after still failing on tmpfs; use a disk-backed venue with room for fixtures, staging and overhead. Run one builder at a time, retain terminal receipts/logs and verify them before removing disposable fixture directories.
 
 A clean exact-head run of all registered commands, two builds with zero second-run writes, V1/pin checks, independent review and all hosted verdict strings remain mandatory. A green selected group never repairs an earlier whole-run FAIL or supplies a final-candidate verdict. The final PR record supplements this source checkpoint without mutating it into a retrospective prediction.
 
@@ -129,3 +129,44 @@ and seven lifecycle controls: 11/11 PASS, six scenes and 1,084,652,340 compared
 bytes, with no listener warning. The registered runner-contract census passed
 46/46 with zero setup errors and unchanged source. These are bounded preflight
 results; the replacement still requires exact-head complete gates and assessment.
+
+## Exact 744 terminal failure and generator fixture ownership
+
+The full local run at `744cc428e77af71a8520c0758c4360401f3079ba` completed
+all 99 groups with **FAIL**, zero setup errors and unchanged source in
+1,965.323 seconds. J2 was `PASS_WITH_DECLARED_FAILURES (9)`; J3 was **FAIL**.
+The only unexpected failed group was `py-real-sky-generator_atomicity_test`,
+9/12 passing within its unchanged 180-second bound. Two builder-child `-9`
+results are retained; the unreadable-inventory case retained a nonzero result
+and empty stderr but no precise return code. Its third SIGKILL, either signal's
+sender and any OOM cause are unproved. The earlier source assessment PASS and
+the parity/V1/pin PASS receipts do not override this terminal local FAIL.
+No exact-744 hosted result exists.
+
+The [generator record](evidence/R0040/round8/qualification-generator-remediation-744cc428.json)
+binds that failure, the source countermeasure and both actual preflights.
+`GeneratorAtomicity.fresh` previously retained completed cases' full copies
+until class teardown. It now exclusively claims a new destination and
+registers case cleanup before copying. Partial copies are owned, genuine
+cleanup errors remain visible, and both same-case parity trees remain live.
+All 12 original test bodies and assertions are source/AST-identical; builder,
+product, population, failure-ledger and time-bound bytes are unchanged.
+Ten ownership controls are appended to the existing registered instrument.
+Their tiny before/after tests and cleanup-removal mutant exercise actual
+fixture ownership; they do not execute the original builder cases.
+
+The first actual repaired preflight still **failed on tmpfs**, 21/22 cases:
+the clean-control builder in the fault/parity comparison returned `-9`.
+That attempt selected only the generator group; its location record described
+intended registration coverage, but no new 46-case census ran in that attempt.
+The later run used the same repaired source on ext4 and passed the 46-case
+registration contract plus all 22 generator cases, with no setup errors or
+source change. The generator group took 68.937 seconds; the outer run took
+73.691 seconds. No assertion, input, timeout or expected failure changed to
+obtain this focused result.
+
+The disk-backed result is bounded working-tree preflight evidence. It neither
+erases either failed run nor establishes a universal memory bound or an OOM
+diagnosis. The next exact commit still needs its own independent assessment,
+complete local qualification and hosted receipts. There is no native, owner,
+delivery or closure credit from this fixture correction.

@@ -18,6 +18,14 @@ from future observations. Run instrument qualification first, phase 1 next,
 gated research and its separate scoped performance follow-on next; preserve every failed attempt and do not turn DOM counts
 or a valid signature into pixel/human evidence.
 
+Qualification history matters: exact `744cc428` completed 99 local groups with
+FAIL. The subsequent generator fixture cleanup passed a bounded 46+22-case
+disk-backed preflight after still failing 21/22 on tmpfs. Read the
+[failure and countermeasure record](docs/state-contracts/evidence/R0040/round8/qualification-generator-remediation-744cc428.json)
+before repeating qualification; retain all original assertions and use adequate
+disk-backed temporary space. The replacement still needs its own exact-source
+assessment and complete local/hosted receipts.
+
 ## R0041 Moon lead direction and presence (issue 143)
 
 Read [the R0041 state contract](docs/state-contracts/R0041.md) before changing the Moon host, its presenter or the
