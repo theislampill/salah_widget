@@ -21,7 +21,7 @@ const temporal = slice('const _RAFNOW =', '// ---- prayer-times data:');
 const helpers = slice('const $    =', '// ---- SINGLE TEMPORAL SOURCE OF TRUTH');
 const modelSource = slice('// build everything render() needs', '// draw the solar-prayer arc');
 const renderSource = slice('let _lastBolt=-1', 'function updateSimClock');
-const lifecycle = slice('async function loadPrayerData()', '// ——————————————————————— in-widget settings');
+const lifecycle = slice('async function loadPrayerData(', '// ——————————————————————— in-widget settings');
 const prayerSource = slice('// ---- prayer-times data:', '// ---- weather (Open-Meteo:');
 const configBindings = slice('function bindConfig(c)', 'if(window.SalahConfig)');
 const persistenceSource = source.includes('function _publishPersistence(')

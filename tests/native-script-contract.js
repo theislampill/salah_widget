@@ -71,12 +71,28 @@
   // merely fewer surviving script tags. Current generated semantic mutants remain admissible:
   // no current native-body digest is pinned here.
   const RETAINED_INPUTS=Object.freeze({
+    // R002F-A2 displayed state on the landed facts stack: retain the exact new generated transport and authored source.
+    '05f47188f1ea6ca1af387467d2531f634b78226bc4c7106ffb464a2f7dd66517':Object.freeze({
+      profile:'current-authored-native',kind:'current-authored-source',commit:'candidate',path:'src/native/index.html',layout:'config,native'}),
+    '2e148caa965f188b440cdd47a99bb7f8532bccf93bd6381711e39d9019bab15b':Object.freeze({
+      profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'candidate',path:'index.html',
+      parentSha256:'a040bbb0a8b0362490d6cd40284a3fd50c82e50c0f6ecb05fac0a8f15b6cae4f',
+      transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.',
+      layout:'config,first-paint,native,sky,moon-file,moon-host'}),
     // R002F-A2 displayed-state candidate: reviewed authored owners plus rebuilt integration.
     '7a2036bd6012dbde0d0fa64626f4f02c8bdf359bfe2ce860f46796f5607f8af7':Object.freeze({
       profile:'current-authored-native',kind:'current-authored-source',commit:'candidate',path:'src/native/index.html',layout:'config,native'}),
     'b5552c2a14c9d9231b10b0a8ace48af491a7ae4ac695f0a69a612d83e71adef3':Object.freeze({
       profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'candidate',path:'index.html',
       parentSha256:'08b17994893fd586125fbc83eed650c6236cdedaece108841efc3bbf79c17b07',
+      transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.',
+      layout:'config,first-paint,native,sky,moon-file,moon-host'}),
+    // R002F-A2 facts on 666f1416: retain the exact new generated transport and authored source.
+    'ca4638e0800472d6288b20106b2482ba66a0547006523e0aa9f91385a3ceedb8':Object.freeze({
+      profile:'current-authored-native',kind:'current-authored-source',commit:'candidate',path:'src/native/index.html',layout:'config,native'}),
+    '6c53f5a6fa4e5b47935763482118a5ec9df1b023006ec1fa657d5ab4cae702a2':Object.freeze({
+      profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'candidate',path:'index.html',
+      parentSha256:'deaad631ce4692cd73fe3fa82d5096b111751e5fa84bade351dfc9983be9bbc6',
       transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.',
       layout:'config,first-paint,native,sky,moon-file,moon-host'}),
     // R002F-A2 owner policy 2026-11-30: independent immediate weather facts. Candidate awaiting review.
@@ -87,6 +103,14 @@
       parentSha256:'66788eae254653b10b9ef938de429b72853c1781b885d8b2ec65eb9cd5573c3d',
       transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.',
       layout:'config,first-paint,native,sky,moon-file,moon-host'}),
+    // R0042 stage 1 (issue 183): authority/invalid-anchor withdrawal. Keep the main inputs below.
+    'f898430d10d3e956b7622de61d5158cacb1acf0e9ab76f316d36f540044aa2dd':Object.freeze({
+      profile:'current-authored-native',kind:'current-authored-source',commit:'candidate',path:'src/native/index.html',layout:'config,native'}),
+    'c5b654da80033a151d336af67966a84e5ad7a3e43fad018ec5a4e043ba31d262':Object.freeze({
+      profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'candidate',path:'index.html',
+      parentSha256:'6d0a5088265c772f403f95e44284c866f4439d0f9a57098152dcf0a306dea9c0',
+      transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.',
+      layout:'config,first-paint,native,sky,moon-file,moon-host'}),
     // R002F-A2 S1 rebind (issue 96): rebuilt native source and legacy Moon structural control.
     'a9545ee8b9a1d1c71422642c0cef9893047f8c9c7ba6c55fbae71d857278afce':Object.freeze({
       profile:'current-authored-native',kind:'current-authored-source',commit:'candidate',path:'src/native/index.html',layout:'config,native'}),
@@ -95,32 +119,27 @@
       parentSha256:'9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61',
       transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.',
       layout:'config,first-paint,native,sky,moon-file,moon-host'}),
-    // R0035 candidate rebind (issue 102): authored native qaState/debugMotion star rows; existing split-tier pins and previous retained inputs stay.
+    // R0035 (issue 102): retained authored input and legacy control from merge 349b0e16.
     '66d0f2d642ecdace4be274be61c1d71b32d37fb7d54c3dcdfe626a52e7d0c08a':Object.freeze({
-      profile:'current-authored-native',kind:'current-authored-source',commit:'candidate',path:'src/native/index.html',layout:'config,native'}),
-    // R0035 corrections rebind: structural control e73e66bd -> 3f19df1d -> a1a7d9e4 -> 4f06c442, parent 2d867bc8 -> fa83162b -> e4a43a8e -> 2d7f3d62.
+      profile:'current-authored-native',kind:'current-authored-source',commit:'349b0e16be16f9aeb1796b0d06bdd31852f44fb9',path:'src/native/index.html',layout:'config,native'}),
     '4f06c4423a9f6a7bdb765b6b55b49c7267a5ad94ef28dc2a09f261f8a94f39c1':Object.freeze({
-      profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'candidate',path:'index.html',
+      profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'349b0e16be16f9aeb1796b0d06bdd31852f44fb9',path:'index.html',
       parentSha256:'2d7f3d621b7e0090ed444d52459bd91b6c84f582e7a371fcadb5dd9701352069',
       transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.',
       layout:'config,first-paint,native,sky,moon-file,moon-host'}),
-    // R0040 candidate rebind (issue 145): rain-only native corrections; existing split-tier pins and previous retained inputs stay.
+    // R0040 (issue 145): retained rain-only native corrections and legacy control from merge 14399762.
     '5466d49511c8ee8ee16ebfa19652a87c8dab2b9e50ffdc7d934b32ae0e44e5c0':Object.freeze({
-      profile:'current-authored-native',kind:'current-authored-source',commit:'candidate',path:'src/native/index.html',layout:'config,native'}),
+      profile:'current-authored-native',kind:'current-authored-source',commit:'14399762c9b90fe9da59a5543a29610cd52d8e40',path:'src/native/index.html',layout:'config,native'}),
     '54b661f24cf77a5c0a06f22c116a0ce6f72c2d221d3ac66e9b10f70560580869':Object.freeze({
-      profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'candidate',path:'index.html',
+      profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'14399762c9b90fe9da59a5543a29610cd52d8e40',path:'index.html',
       parentSha256:'4c10d3c074c6151c49488065f03f63b3e18e09c71d8e42dfe6e756ef6d211c7e',
       transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.',
       layout:'config,first-paint,native,sky,moon-file,moon-host'}),
-    // R0041 (issue 143) CANDIDATE, same branch: the authored source (SalahMoonHost.capture phase-direction authority
-    // nativeLunarPhaseDirection, outside nativeLunarSnapshot; publish decode handling; moonTruth labels for the phase disc,
-    // slot state and limitation) and the legacy-Moon structural control of its generated index. Their current digests
-    // are the two keys and the parentSha256 below (rebound by tools/qa/r0041/rebind-pins.cjs; no digest is repeated in
-    // this comment). Awaits independent source review. Every entry below remains admitted.
+    // R0041 (issue 143): retained authored source and legacy control from merge df644ef6.
     '7f9eb1514f8d96097273d1ce9be6607b82ccb0c6df41a5094508dab787401249':Object.freeze({
-      profile:'current-authored-native',kind:'current-authored-source',commit:'candidate',path:'src/native/index.html',layout:'config,native'}),
+      profile:'current-authored-native',kind:'current-authored-source',commit:'df644ef60156b67b5c487395176369bcec7a0d7b',path:'src/native/index.html',layout:'config,native'}),
     'fdaafbab85c94218ef719fb14f17064ffee3e2dea3542d6fcbf59f533adf3782':Object.freeze({
-      profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'candidate',path:'index.html',
+      profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'df644ef60156b67b5c487395176369bcec7a0d7b',path:'index.html',
       parentSha256:'88411488017ea590e6b4c5a21adc143977c0907089eabb80b0cbe8f0ba18a8a1',
       transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.',
       layout:'config,first-paint,native,sky,moon-file,moon-host'}),

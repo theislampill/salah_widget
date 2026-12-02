@@ -1,0 +1,144 @@
+{
+  "schema": "r0028-preflight-abnormalities/1",
+  "source": "7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3",
+  "tree": "0711612e688be52c9670e7d0de9c9edfc967df96",
+  "status": "INCOMPLETE",
+  "fullPlannedPopulation": 88,
+  "completedBeforeStop": [
+    "native-runner-contract"
+  ],
+  "nativeGlob": {
+    "status": "INCOMPLETE",
+    "seconds": 600.06189731,
+    "boundSeconds": 600,
+    "exitCode": 124,
+    "reason": "child exceeded 600 second bound; completion unproved"
+  },
+  "sourceUnchanged": true,
+  "setupErrors": [],
+  "receiptSha256": "37129ef26b1d11b23a06203e086417d27c0e1510fb8add438a929dda1dda4c4c",
+  "consoleSha256": "7fe63af24aa72ff29ccb315930d2a7390aec7139d7e561df201a88a194e3030e",
+  "osTempBeforeSha256": "79a69c8766b16056baed70979a2eb556274131cc6b8e19aa77fa7e0825198766",
+  "osTempAfterSha256": "801063c934a9f101fb336be036eb47c9e5f706ef7c9e61dfbdca1df1fd17cfcd",
+  "osTempAddedCount": 2,
+  "g17": "NOT MET on this incomplete attempt; additional shared-host entries were observed, not silently removed.",
+  "observedFailures": [
+    "Two test-file processes received SIGKILL; cause not proven from that signal alone.",
+    "Six R002B evidence checks lacked tracked JSON inputs omitted by sparse materialization.",
+    "V1I-03 loopback fetch failed under inherited NODE_USE_ENV_PROXY=1.",
+    "The native glob was still making progress when its declared 600-second budget ended; later commands were not launched."
+  ],
+  "countermeasures": [
+    "Restore the 32 exact tracked retained inputs needed by R002B, R0037 and R0007 delivery tests.",
+    "Set NODE_USE_ENV_PROXY=0 for this offline qualification child environment; the exact loopback control changes from exit 1 to exit 0.",
+    "Set NODE_OPTIONS=--max-old-space-size=512; both SIGKILL-affected suites reran 22/22 and 21/21 with exit 0; this is not proof of the original signal cause.",
+    "Retry the entire population in a new output directory with all assertions, predicates and timeout budgets unchanged."
+  ],
+  "controlLogs": {
+    "loopback-default.tap": "8e17dd8f3c6afe7c552f4eef21d289a7706f54203168764cb4a27118a88302ec",
+    "loopback-loopback-proxy-disabled.tap": "90cd4b46d51d69d43462d3f4cca44ab30b262063a9fd55133a7a236827413ba2",
+    "config-effects-mutations.test.cjs.bounded-heap.tap": "9cd45b48e89999c16ec08e886b73158a0cea8a57ad37e0d00973b9ea5d883ab3",
+    "hotfix-prayer-weather.test.cjs.bounded-heap.tap": "ca6166509ef3a610de07e7663ccb571ede9631257537c3c16ffb8db23c530c1f"
+  },
+  "subsequentFullAttempt": {
+    "source": "7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3",
+    "tree": "0711612e688be52c9670e7d0de9c9edfc967df96",
+    "verdict": "FAIL",
+    "exit": 1,
+    "seconds": 1358.802,
+    "commands": 88,
+    "statuses": {
+      "PASS": 73,
+      "PASS_WITH_DECLARED_FAILURES": 4,
+      "INCOMPLETE": 4,
+      "FAIL": 7
+    },
+    "sourceUnchanged": true,
+    "setupErrors": [],
+    "receiptSha256": "a9b1d0387fb6718cb5c9600b8abad6b7ddbb69fca2a1b43bdec5b02cd5d0be3b",
+    "consoleSha256": "a768e57ba29e086f609139745ff0285373f0038a3912ce54c801a8171026d602",
+    "osTempBeforeSha256": "1ed851f423877a32bcd68ca17e4c77e4692dd26afb39398fd87d379ab94e716a",
+    "osTempAfterSha256": "5a3e2e06f8b29351f7654494c1af93069481b3a182f0c678e6a78b2bbd1e949a",
+    "osTempAddedCount": 6,
+    "notQualified": [
+      {
+        "command": "r0018-timetable-contrast",
+        "status": "INCOMPLETE",
+        "reason": "required source/test or exact historical input unavailable",
+        "logSha256": "6c1d6fda221016491b075e4b0f0154e1c100e218b7712c8725b0c16a8f94c455"
+      },
+      {
+        "command": "r0021-reveal",
+        "status": "INCOMPLETE",
+        "reason": "required source/test or exact historical input unavailable",
+        "logSha256": "6c1d6fda221016491b075e4b0f0154e1c100e218b7712c8725b0c16a8f94c455"
+      },
+      {
+        "command": "r0022-baseline-balance",
+        "status": "INCOMPLETE",
+        "reason": "required source/test or exact historical input unavailable",
+        "logSha256": "6c1d6fda221016491b075e4b0f0154e1c100e218b7712c8725b0c16a8f94c455"
+      },
+      {
+        "command": "r0023-metadata",
+        "status": "INCOMPLETE",
+        "reason": "required source/test or exact historical input unavailable",
+        "logSha256": "6c1d6fda221016491b075e4b0f0154e1c100e218b7712c8725b0c16a8f94c455"
+      },
+      {
+        "command": "real-sky-mjs",
+        "status": "FAIL",
+        "reason": "nonzero child exit",
+        "logSha256": "f0683371e4189b417d8e3f5ba7d9bd5d538519243679b45c5bf4b53cf6057da2"
+      },
+      {
+        "command": "moon-tests-cjs",
+        "status": "FAIL",
+        "reason": "nonzero child exit",
+        "logSha256": "69f543d43df08a74cc82148d1bf427a3713475cc0a1476b6a6348da672d6433d"
+      },
+      {
+        "command": "py-real-sky-generator_atomicity_test",
+        "status": "FAIL",
+        "reason": "nonzero child exit",
+        "logSha256": "32ea31abe369bb451cdfdf2b55acad98f6ba8c10eb57efe54bdf582072e6e1ed"
+      },
+      {
+        "command": "py-real-sky-native_entry_order_test",
+        "status": "FAIL",
+        "reason": "nonzero child exit",
+        "logSha256": "61bce45faf9c7cca82c14d33ad9c1ff1fe59480683268d127f4b523736b2053c"
+      },
+      {
+        "command": "vendor-scientific",
+        "status": "FAIL",
+        "reason": "nonzero child exit",
+        "logSha256": "25bd5d09ac0bfee7aa8f41985a234dd9594d8ef28ecc926cb99385459754e8de"
+      },
+      {
+        "command": "real-sky-r0022-aureole-diagnostic",
+        "status": "FAIL",
+        "reason": "nonzero child exit",
+        "logSha256": "67e4246df3ac4c6cc30e8a324cc783c28f6e62f1e7eb3a5eebf5eb8a2ad9f5be"
+      },
+      {
+        "command": "real-sky-r0034-a1-aureole-lattice",
+        "status": "FAIL",
+        "reason": "nonzero child exit",
+        "logSha256": "16092d2fd76c36db00e66253a07ce93d50c9890a0ba314548821b6e8595ef1bc"
+      }
+    ],
+    "limitations": [
+      "Four commands did not start because exact historical inputs were unavailable at their setup checks.",
+      "Seven commands failed; multiple Node and Python children ended with SIGKILL, and the Moon quality suite also lacked a retained JSON fixture.",
+      "The SIGKILL cause is not established by the signal. OS-temp additions prevent G-17 credit."
+    ],
+    "countermeasures": [
+      "Materialize all six unique declared historical Git locators and the exact retained Moon reference JSON and two gzip images; check their digests.",
+      "Declare the three Moon reference inputs in the existing moon-tests-cjs command so setup fails before execution when they are missing.",
+      "Observe that the executor OS-temp filesystem is RAM-backed. Replace the reproducible 639475843-byte Git cache with a 2363582-byte disk-backed required-object pack, checking 1228 required objects with lazy fetching disabled.",
+      "Move prior-run transients out of RAM-backed storage through a byte-verified archive of 1053 files; raw logs and terminal receipts remain unchanged.",
+      "A fresh full invocation is required; no assertion, active debt predicate or timeout budget is relaxed."
+    ]
+  }
+}
