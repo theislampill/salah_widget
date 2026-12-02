@@ -9,7 +9,7 @@ const guard = require('../tools/qa/v1_net_guard.cjs');
 const chromium = require('./r003c-chromium.cjs');
 const prayer = require('./r0002-ordinary.json');
 const { browserChecks, maskImage } = require('./r003c-fan-observation.cjs');
-const { boundResponse } = require('./r003c-fan-transport.cjs');
+const { boundResponse, entryDelivery } = require('./r003c-fan-transport.cjs');
 
 const root = path.resolve(__dirname, '..');
 const entries = ['index.html', 'offline.html'];
@@ -131,23 +131,41 @@ function networkOwner(server, role, onDiagnostic = () => {}) {
 
 function createSite(font, onDiagnostic) {
   let overlay;
+  const resolveFile = name => {
+    const candidate = overlay && path.join(overlay, name);
+    return candidate && fs.existsSync(candidate) ? candidate : path.join(root, name);
+  };
+  const deliveries = entryDelivery(name => fs.readFileSync(resolveFile(name)));
   const server = http.createServer((req, res) => {
     const request = owner.request(req);
     res.on('error',error => { owner.fail(error,request,'response-error');res.destroy(); });
+    if (req.headers.host !== '127.0.0.1:' + server.address().port ||
+      !req.url.startsWith('/') || req.url.startsWith('//') || req.url.includes('\\')) {
+      res.writeHead(403).end();
+      return;
+    }
     const name = new URL(req.url, 'http://127.0.0.1').pathname.slice(1);
+    if (entries.includes(name)) {
+      const pending = deliveries.serve(req, res, name);
+      if (!pending) res.writeHead(403).end();
+      else pending.catch(error => {
+        owner.fail(error,request,'entry-stream-error');
+        if (!res.headersSent && !res.destroyed) res.writeHead(500).end();
+        else res.destroy();
+      });
+      return;
+    }
     if (name === 'fixture.ttf') return respond(res, 'font/ttf', font);
     if (name === 'review-fan-override.css' || name === 'other.css') {
       return respond(res, 'text/css', name.startsWith('review') ? '.c .atmo .anticrep{display:block!important}' : '');
     }
     const ext = path.extname(name);
     const asset = /^(?:real-sky\/|moon\/|config\.js$)/.test(name) && !name.split('/').includes('..');
-    if (req.method !== 'GET' || (!entries.includes(name) && !asset)) {
+    if (req.method !== 'GET' || !asset) {
       res.writeHead(404).end();
       return;
     }
-    const candidate = overlay && path.join(overlay, name);
-    const file = candidate && fs.existsSync(candidate) ? candidate : path.join(root, name);
-    const stream = fs.createReadStream(file);
+    const stream = fs.createReadStream(resolveFile(name));
     stream.once('open', () => res.writeHead(200, { 'content-type': mime[ext] ?? 'application/octet-stream',
       'cache-control': 'no-store' }));
     stream.once('error', error => {
@@ -159,7 +177,7 @@ function createSite(font, onDiagnostic) {
     stream.pipe(res);
   });
   const owner = networkOwner(server,'site',onDiagnostic);
-  return { server,...owner,use(directory) { overlay = directory; } };
+  return { server,...owner,bindEntry:deliveries.bind,use(directory) { overlay = directory; } };
 }
 
 function refusingProxy(onDiagnostic) {
@@ -185,15 +203,21 @@ function refusingProxy(onDiagnostic) {
 }
 
 const fixture = (body, type) => ({ body, headers: { 'content-type': type, 'access-control-allow-origin': '*' } });
-function routeFor(origin, entry, fontGate, counts, identity) {
+function routeFor(origin, entry, fontGate, counts, identity, delivery) {
   const fonts = [['Inter', 400], ['Inter', 600], ['Fraunces', 600]].map(([family, weight]) =>
     '@font-face{font-family:' + family + ';font-weight:' + weight + ';src:url("' + origin + '/fixture.ttf")}').join('');
   return async raw => {
     const url = new URL(raw);
-    if (url.origin === origin) {
-      if (url.pathname === '/' + entry) counts.entry++;
-      const expected = url.pathname === '/' + entry ? identity?.entrySha256 :
-        url.pathname === '/' + generated ? identity?.sheetSha256 : null;
+    if (url.origin === origin && !url.username && !url.password) {
+      if (url.pathname === '/' + entry) {
+        counts.entry++;
+        return delivery.allow(url);
+      }
+      if (entries.includes(url.pathname.slice(1))) {
+        counts.aborted++;
+        return false;
+      }
+      const expected = url.pathname === '/' + generated ? identity?.sheetSha256 : null;
       if (expected) {
         const response = await boundResponse(url.href, expected);
         counts.served.push(response.receipt);
@@ -280,10 +304,11 @@ async function sample(browser, origin, entry, forced, full = true, inertSheet, o
   const generatedCss = options.generatedCss ?? fs.readFileSync(path.join(root,generated),'utf8');
   const identity = options.identity ?? {entrySha256:sha(fs.readFileSync(path.join(root,entry))),sheetSha256:sha(generatedCss)};
   assert.equal(sha(generatedCss),identity.sheetSha256,'supplied stylesheet identity matches its bytes');
-  let page, reading;
+  let page, reading, delivery;
   const errors = [];
   try {
-    page = await browser.page(routeFor(origin,entry,gate.promise,counts,identity),() => releaseFont('empty'));
+    delivery = options.site.bindEntry(entry,identity.entrySha256,counts.served);
+    page = await browser.page(routeFor(origin,entry,gate.promise,counts,identity,delivery),() => releaseFont('empty'));
     const scene = '#lat=24.47&lon=39.61&label=Madinah&method=4&tz=Asia%2FRiyadh&qa=1' +
       '&simTime=18:55&simWx=0&simCloud=0&simHumid=0' + (forced ? '&debugOptic=anticrep' : '');
     const target = origin + '/' + entry + scene;
@@ -296,6 +321,7 @@ async function sample(browser, origin, entry, forced, full = true, inertSheet, o
     }));
     assert.equal(url, target, 'parsed entry URL matches the served target');
     assert.ok(counts.entry > 0, 'local entry request observed');
+    await delivery.settle();
     assert.ok(counts.served.some(receipt => new URL(receipt.url).pathname === '/' + entry &&
       receipt.sha256 === identity.entrySha256),'digest-checked entry response delivered to the browser');
     const prayerDate = await waitFor(page, () => {
@@ -350,6 +376,8 @@ async function sample(browser, origin, entry, forced, full = true, inertSheet, o
   // Release the gate on setup failure too, and preserve both error causes.
   releaseFont('empty');
   try { await page?.close(); } catch (error) { errors.push(error); }
+  try { await delivery?.settle(); } catch (error) { if (!errors.includes(error)) errors.push(error); }
+  finally { delivery?.release(); }
   const diagnostics = {fontDisposition,requests:page?.diagnostics?.()};
   if (errors.length) {
     const error = combined(errors,'sample and settlement failed');
@@ -431,7 +459,7 @@ async function main() {
     }
     for (const entry of startup ? [] : entries) {
       for (const forced of [false, true]) {
-        const result = await sample(browser, origin, entry, forced);
+        const result = await sample(browser, origin, entry, forced, true, undefined, {site});
         console.log('R003C sample ' + JSON.stringify({ entry, forced, ...result }));
         failures += result.failures.length;
         results.push({ name: entry + (forced ? ' forced' : ' default'), status: result.failures.length ? 'FAIL' : 'PASS' });
@@ -441,12 +469,12 @@ async function main() {
     if (mutationsRequested) {
       assert.equal(failures, 0, 'baseline browser checks must pass before scoring controls');
       mutations = await mutants.campaign({ args, root, scratch, site, entries, generated,
-        measure:(entry,inertSheet,options) => sample(browser,origin,entry,true,false,inertSheet,options) });
+        measure:(entry,inertSheet,options) => sample(browser,origin,entry,true,false,inertSheet,{...options,site}) });
     }
     if (args.has('--equivalents')) {
       assert.equal(failures,0,'baseline browser checks must pass before equivalent inputs');
       equivalence = await mutants.equivalenceCampaign({root,scratch,site,entries,generated,
-        measure:(entry,forced,options) => sample(browser,origin,entry,forced,true,undefined,options)});
+        measure:(entry,forced,options) => sample(browser,origin,entry,forced,true,undefined,{...options,site})});
     }
     if (engine === 'firefox') diagnostic({event:'firefox-startup-readback',stage:'before-close',reading:await browser.startupReadback()});
     const closing = browser;

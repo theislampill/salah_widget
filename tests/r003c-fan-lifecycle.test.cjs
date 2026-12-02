@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const { EventEmitter } = require('node:events');
 const { readFileSync } = require('node:fs');
 const { createRequire } = require('node:module');
+const { PassThrough } = require('node:stream');
 const vm = require('node:vm');
 const { setImmediate: turn } = require('node:timers/promises');
 
@@ -591,6 +592,163 @@ test('Chromium identity retains its selected executable, process, profile and dr
     assert.match(fixture.browser.identity.stderrTail, /native service diagnostic/);
   } finally { await fixture.browser.close(); }
 });
+
+function chromiumVersionFixture(version, replyPipe) {
+  const child = new EventEmitter();
+  const input = new EventEmitter();
+  const output = replyPipe ?? new EventEmitter();
+  const diagnostics = [];
+  const methods = [];
+  let deadline;
+  let kills = 0;
+  child.pid = 123;
+  child.stdio = [null, null, null, input, output];
+  if (!replyPipe) output.setEncoding = () => output;
+  const data = bytes => replyPipe ? replyPipe.write(bytes) : output.emit('data', bytes);
+  const frame = message => data(JSON.stringify(message) + '\0');
+  const exit = (code, signal) => {
+    if (replyPipe) replyPipe.destroy();
+    else output.emit('end');
+    child.emit('exit', code, signal);
+    child.emit('close', code, signal);
+  };
+  child.kill = () => { kills++; exit(null, 'SIGTERM'); };
+  input.write = (bytes, callback = () => {}) => {
+    assert.equal(bytes.at(-1), '\0');
+    const { id, method } = JSON.parse(bytes.slice(0, -1));
+    methods.push(method);
+    queueMicrotask(() => {
+      if (method === 'Browser.getVersion') {
+        version({ id, callback, data, frame, end: () => output.emit('end'),
+          readError: error => output.emit('error', error), expire: () => deadline?.() });
+      } else {
+        assert.equal(method, 'Browser.close');
+        frame({ id, result: {} });
+        exit(0, null);
+      }
+    });
+  };
+  const adapter = loadAdapter('r003c-chromium.cjs', {
+    'node:child_process': { spawn: () => child }, 'node:fs': { existsSync: () => true }
+  }, {
+    setTimeout(callback, ms) {
+      if (ms !== 12000) return setTimeout(callback, ms);
+      deadline = callback;
+      return callback;
+    },
+    clearTimeout(handle) {
+      if (handle === deadline) deadline = undefined;
+      else clearTimeout(handle);
+    }
+  });
+  return { launched: adapter.launch('profile', proxy, { onDiagnostic: row => diagnostics.push(row) }),
+    diagnostics, methods, kills: () => kills };
+}
+
+test('Chromium startup distinguishes unrelated frames from a matching split version reply', async () => {
+  const fixture = chromiumVersionFixture(({ id, callback, data, frame }) => {
+    callback();
+    frame({ id: id + 10, result: {} });
+    const version = JSON.stringify({ id, result: { product: 'Chrome/version-fixture' } });
+    data(version.slice(0, 6));
+    data(version.slice(6) + '\0');
+  });
+  const browser = await fixture.launched;
+  try {
+    const reading = browser.identity.versionHandshake;
+    assert.ok(reading, 'startup evidence is required');
+    assert.equal(browser.product, 'Chrome/version-fixture');
+    assert.equal(reading.requestId, 1);
+    assert.equal(reading.outcome, 'ready');
+    assert.equal(reading.replyFrames, 2);
+    assert.equal(reading.unmatchedReplies, 1);
+    assert.ok(reading.replyChars > 0);
+    assert.ok(Number.isFinite(reading.writeCompletedMs));
+    assert.ok(Number.isFinite(reading.matchedReplyMs));
+  } finally { await browser.close(); }
+  assert.equal(browser.identity.versionHandshake.readEndedMs, null, 'ordinary close cannot change startup evidence');
+});
+
+test('Chromium startup admits a matching reply on an intact real FD4 stream', async () => {
+  const replyPipe = new PassThrough();
+  const fixture = chromiumVersionFixture(({ id, callback, frame }) => {
+    callback();
+    frame({ id, result:{ product:'Chrome/version-fixture' } });
+  }, replyPipe);
+  const browser = await fixture.launched;
+  try {
+    assert.equal(replyPipe.readable, true);
+    assert.equal(replyPipe.destroyed, false);
+    assert.equal(browser.identity.versionHandshake.outcome, 'ready');
+    assert.ok(fixture.diagnostics.some(row => row.event === 'launched'));
+  } finally { await browser.close(); }
+});
+
+test('Chromium startup rejects real FD4 destruction after a matching reply without EOF', async () => {
+  const replyPipe = new PassThrough();
+  let ended = false;
+  replyPipe.on('end', () => { ended = true; });
+  const fixture = chromiumVersionFixture(({ id, callback, frame }) => {
+    callback();
+    frame({ id, result:{ product:'Chrome/version-fixture' } });
+    replyPipe.destroy();
+  }, replyPipe);
+  await assert.rejects(fixture.launched, error => {
+    assert.match(error.message, /reply pipe (destroyed|closed) before Browser.getVersion admission/);
+    const reading = error.browserIdentity.versionHandshake;
+    assert.equal(reading.outcome, 'failed');
+    assert.ok(Number.isFinite(reading.matchedReplyMs));
+    assert.equal(reading.readEndedMs, null);
+    assert.ok(['destroyed', 'closed'].includes(reading.readTerminal));
+    return true;
+  });
+  assert.equal(ended, false);
+  assert.equal(replyPipe.destroyed, true);
+  assert.equal(replyPipe.readable, false);
+  assert.deepEqual(fixture.methods, ['Browser.getVersion']);
+  assert.equal(fixture.kills(), 1);
+  assert.ok(!fixture.diagnostics.some(row => row.event === 'launched'));
+});
+
+for (const [name, drive, expected, fields] of [
+  ['successful local write with no reply', ({ callback, expire }) => { callback(); expire(); },
+    /Chromium protocol timeout: Browser.getVersion/, { replyChars:0, replyFrames:0, readEndedMs:null, writeError:null }],
+  ['local write callback error', ({ callback, expire }) => {
+    callback(Object.assign(new Error('seeded FD3 write error'), { code:'EPIPE' })); expire();
+  }, /seeded FD3 write error/, { writeError:'EPIPE', replyFrames:0, readEndedMs:null, readTerminal:null }],
+  ['reply stream error followed by EOF', ({ callback, readError, end }) => {
+    callback(); readError(Object.assign(new Error('seeded FD4 read error'), { code:'EIO' })); end();
+  }, /seeded FD4 read error/, { writeError:null, readError:'EIO', replyFrames:0, readTerminal:'error' }],
+  ['reply EOF with a partial frame', ({ callback, data, end, expire }) => {
+    callback(); data('{"id":'); end(); expire();
+  }, /reply pipe ended before Browser.getVersion/, { replyChars:6, replyFrames:0, matchedReplyMs:null, readTerminal:'ended' }],
+  ['reply EOF immediately after a matching frame', ({ id, callback, frame, end }) => {
+    callback(); frame({ id, result:{ product:'Chrome/version-fixture' } }); end();
+  }, /reply pipe ended before Browser.getVersion/, { replyFrames:1, unmatchedReplies:0 }],
+  ['complete frames with the wrong ID', ({ id, callback, frame, expire }) => {
+    callback(); frame({ id:id+1, result:{ product:'unrelated' } }); expire();
+  }, /Chromium protocol timeout: Browser.getVersion/, { replyFrames:1, unmatchedReplies:1, matchedReplyMs:null }],
+  ['matching reply without a product', ({ id, callback, frame }) => { callback(); frame({ id, result:{} }); },
+    /Browser.getVersion requires a nonempty product/, { replyFrames:1, unmatchedReplies:0 }]
+]) {
+  test('Chromium startup retains pre-cleanup evidence for ' + name, async () => {
+    const fixture = chromiumVersionFixture(drive);
+    await assert.rejects(fixture.launched, error => {
+      assert.match(error.message, expected);
+      const reading = error.browserIdentity.versionHandshake;
+      assert.ok(reading, 'startup evidence is required');
+      assert.equal(reading.outcome, 'failed');
+      assert.ok(Number.isFinite(reading.writeStartedMs));
+      assert.ok(Number.isFinite(reading.writeCompletedMs));
+      assert.ok(Number.isFinite(reading.outcomeMs));
+      for (const [field, value] of Object.entries(fields)) assert.equal(reading[field], value, field);
+      return true;
+    });
+    assert.deepEqual(fixture.methods, ['Browser.getVersion']);
+    assert.equal(fixture.kills(), 1);
+    assert.ok(!fixture.diagnostics.some(row => row.event === 'launched'));
+  });
+}
 
 test('Firefox startup applies its scratch policy before launch and disposes the effective-readback context', async () => {
   const events = [];

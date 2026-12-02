@@ -137,12 +137,24 @@ function fixture(file, { args = [], browser = browserDouble(), cli = false, prop
     if (id === 'node:fs') return fsDouble;
     if (id === 'node:http') return { createServer };
     if (id === 'node:timers/promises') return { setTimeout: async () => {} };
-    if (id === './r003c-fan-transport.cjs') return {async boundResponse(url,expectedSha256) {
-      const body = read(new URL(url).pathname);
-      const sha256 = load('node:crypto').createHash('sha256').update(body).digest('hex');
-      assert.equal(sha256,expectedSha256,'fixture served digest');
-      return {body,headers:{},receipt:{url,sha256,expectedSha256,bytes:body.length,status:200}};
-    }};
+    if (id === './r003c-fan-transport.cjs') {
+      function receipt(url, expectedSha256) {
+        const body = read(new URL(url).pathname);
+        const sha256 = load('node:crypto').createHash('sha256').update(body).digest('hex');
+        assert.equal(sha256,expectedSha256,'fixture served digest');
+        return {body,headers:{},receipt:{url,sha256,expectedSha256,bytes:Buffer.byteLength(body),status:200}};
+      }
+      return {
+        async boundResponse(url, expectedSha256) { return receipt(url, expectedSha256); },
+        entryDelivery() {
+          // These tests double HTTP. The transport controls exercise the actual loopback server.
+          return { bind(_entry, expectedSha256, receipts) {
+            return { allow(url) { receipts.push(receipt(url.href, expectedSha256).receipt); return true; },
+              settle() {}, release() {} };
+          }};
+        }
+      };
+    }
     if (id === './r003c-chromium.cjs') return { async launch() { effects.launch++; return browser; } };
     if (id === './r003c-fan-mutants.cjs') return {
       assertCompatibleSelectors: load(id).assertCompatibleSelectors,
@@ -218,7 +230,8 @@ test('clean callbacks without measurements cannot earn baseline PASS or a termin
 async function sample(browser, entry = 'index.html', inertSheet) {
   const driver = fixture('r003c-fan-browser.cjs');
   await driver.completion;
-  return vm.runInContext('sample', driver.context)(browser, origin, entry, true, false, inertSheet);
+  const {createSite, sample} = vm.runInContext('module.exports', driver.context);
+  return sample(browser, origin, entry, true, false, inertSheet, {site:createSite('font')});
 }
 
 test('the sampler releases a parked font route when the page adapter rejects setup', async () => {
@@ -788,7 +801,8 @@ for (const [name,full,fail,expected] of [['two-phase',false,false,'empty'],['thr
       page.close = async () => { await new Promise(resolve => setImmediate(resolve)); };
       return page;
     };
-    const task = vm.runInContext('sample',driver.context)(browser,origin,'index.html',true,full);
+    const {createSite, sample} = vm.runInContext('module.exports', driver.context);
+    const task = sample(browser,origin,'index.html',true,full,undefined,{site:createSite('font')});
     if (fail) await assert.rejects(task,/B fan box/); else await task;
     assert.equal(fonts.length,1);
     if (expected === 'empty') assert.equal(fonts[0],''); else assert.match(fonts[0],/@font-face/);
@@ -816,6 +830,8 @@ test('a normal TCP proxy refusal forwards no bytes and still fails strict isolat
     assert.equal(forwarded,0);
     assert.equal(proxy.attempts.length,1);
     assert.equal(proxy.attempts[0].method,'CONNECT');
+    await proxy.close();
+    assert.equal(proxy.diagnostics().openSockets.length,0);
     assert.ok(proxy.diagnostics().events.some(row => row.event === 'socket-close'));
     proxy.assertHealthy();
     assert.throws(() => proxy.assertIsolated(),/unrouted attempt/);
@@ -882,7 +898,7 @@ test('a site read error after headers fails through owned cleanup without a seco
   response.writeHead = () => {assert.equal(headers++,0,'headers cannot be written again');response.headersSent = true;return response;};
   response.end = () => {};
   response.destroy = () => {destroyed = true;response.emit('close');};
-  site.server.emit('request',{url:'/real-sky/native-sky.js',method:'GET',headers:{},socket},response);
+  site.server.emit('request',{url:'/real-sky/native-sky.js',method:'GET',headers:{host:'127.0.0.1:8310'},socket},response);
   stream.emit('open');
   assert.doesNotThrow(() => stream.emit('error',new Error('seeded interrupted file read')));
   assert.equal(destroyed,true);

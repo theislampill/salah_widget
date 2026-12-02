@@ -2,6 +2,7 @@
 const assert = require('node:assert/strict');
 const { spawn } = require('node:child_process');
 const { existsSync } = require('node:fs');
+const { performance } = require('node:perf_hooks');
 const { pageLifecycle } = require('./r003c-fan-lifecycle.cjs');
 
 function executable() {
@@ -53,6 +54,8 @@ async function navigate(command, commitListeners, url) {
 // Chromium's NUL-framed DevTools pipe needs no package and exposes no listening port.
 async function launch(profile, proxy, options = {}) {
   const selected = executable();
+  const started = performance.now();
+  const elapsed = () => Math.round(performance.now() - started);
   const child = spawn(selected.path, [
     '--headless', '--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu', '--remote-debugging-pipe',
     '--no-first-run', '--no-default-browser-check', '--disable-background-networking',
@@ -61,8 +64,14 @@ async function launch(profile, proxy, options = {}) {
     '--proxy-server=' + proxy, '--proxy-bypass-list=127.0.0.1',
     '--user-data-dir=' + profile, 'about:blank'
   ], { stdio: ['ignore', 'ignore', 'pipe', 'pipe', 'pipe'], windowsHide: true });
+  const replyPipe = child.stdio[4];
   const identity = { engine: 'chromium', executable: selected.path, selectedBy: selected.selectedBy,
     pid: child.pid, profile, stderrTail: '', stderrTruncated: false, status: 'launching' };
+  const version = { requestId:null, writeStartedMs:null, writeCompletedMs:null, writeError:null, readError:null,
+    replyChars:0, replyFrames:0, unmatchedReplies:0, matchedReplyMs:null,
+    readEndedMs:null, readClosedMs:null, readTerminal:null };
+  let awaitingVersion = true;
+  const errorCode = error => error?.code ?? error?.name ?? null;
   const pending = new Map();
   const listeners = new Map();
   const lifecycles = new Set();
@@ -81,6 +90,17 @@ async function launch(profile, proxy, options = {}) {
       reject(error);
     }
     pending.clear();
+  }
+  function replyError(error) {
+    if (awaitingVersion) {
+      version.readError ??= errorCode(error);
+      version.readTerminal ??= 'error';
+    }
+    fail(error);
+  }
+  function replyStopped(reason) {
+    version.readTerminal ??= reason;
+    fail(new Error('Chromium DevTools reply pipe ' + reason + ' before Browser.getVersion admission'));
   }
   function diagnostic(event) {
     try { options.onDiagnostic?.({ component: 'chromium', event, identity: { ...identity } }); }
@@ -103,17 +123,36 @@ async function launch(profile, proxy, options = {}) {
     exitError = new Error(exitMessage(code, signal));
     fail(exitError);
   });
-  child.stdio[3].on('error', fail);
-  child.stdio[4].on('error', fail);
-  child.stdio[4].setEncoding('utf8').on('data', chunk => {
+  child.stdio[3].on('error', error => {
+    if (awaitingVersion) version.writeError ??= errorCode(error);
+    fail(error);
+  });
+  replyPipe.on('error', replyError);
+  replyPipe.on('end', () => {
+    if (!awaitingVersion) return;
+    version.readEndedMs = elapsed();
+    replyStopped('ended');
+  });
+  replyPipe.on('close', () => {
+    if (!awaitingVersion) return;
+    version.readClosedMs = elapsed();
+    replyStopped('closed');
+  });
+  replyPipe.setEncoding('utf8').on('data', chunk => {
+    if (awaitingVersion) version.replyChars += chunk.length;
     buffer += chunk;
     for (let end; (end = buffer.indexOf('\0')) >= 0;) {
+      if (awaitingVersion) version.replyFrames++;
       const frame = buffer.slice(0, end);
       buffer = buffer.slice(end + 1);
       let message;
       try { message = JSON.parse(frame); } catch (error) { fail(error); return; }
       if (message.id) {
         const entry = pending.get(message.id);
+        if (awaitingVersion) {
+          if (entry && message.id === version.requestId) version.matchedReplyMs = elapsed();
+          else version.unmatchedReplies++;
+        }
         if (!entry) continue;
         pending.delete(message.id);
         clearTimeout(entry.timer);
@@ -135,8 +174,22 @@ async function launch(profile, proxy, options = {}) {
       }, 12000);
       pending.set(id, { method, timer, resolve, reject });
       try {
-        child.stdio[3].write(JSON.stringify({ id, method, params, sessionId }) + '\0');
+        const frame = JSON.stringify({ id, method, params, sessionId }) + '\0';
+        if (method !== 'Browser.getVersion') {
+          child.stdio[3].write(frame);
+          return;
+        }
+        version.requestId = id;
+        version.writeStartedMs = elapsed();
+        child.stdio[3].write(frame, error => {
+          if (awaitingVersion) {
+            version.writeCompletedMs = elapsed();
+            version.writeError ??= errorCode(error);
+          }
+          if (error) fail(error);
+        });
       } catch (error) {
+        if (method === 'Browser.getVersion') version.writeError ??= errorCode(error);
         fail(error);
       }
     });
@@ -265,14 +318,30 @@ async function launch(profile, proxy, options = {}) {
     closing ??= closeBrowser();
     return closing;
   }
+  function recordVersion(outcome) {
+    awaitingVersion = false;
+    identity.versionHandshake = { ...version, outcome, outcomeMs:elapsed() };
+  }
   try {
-    const { product } = await send('Browser.getVersion');
+    const reply = await send('Browser.getVersion');
+    // destroy() changes the stream state before Node necessarily emits close.
+    if (!transportError) {
+      if (replyPipe.errored) replyError(replyPipe.errored);
+      else if (replyPipe.destroyed) replyStopped('destroyed');
+      else if (replyPipe.closed) replyStopped('closed');
+      else if (replyPipe.readable === false) replyStopped('became unreadable');
+    }
+    if (transportError) throw transportError;
+    const product = reply?.product;
+    assert.ok(typeof product === 'string' && product.trim(), 'Chromium Browser.getVersion requires a nonempty product');
+    recordVersion('ready');
     identity.product = product;
     identity.status = 'running';
     diagnostic('launched');
     if (diagnosticError) throw diagnosticError;
     return { page, close, product, identity };
   } catch (error) {
+    if (awaitingVersion) recordVersion('failed');
     child.kill();
     await closed;
     error.browserIdentity = { ...identity };
