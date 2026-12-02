@@ -7338,7 +7338,8 @@ function tieRainToClouds(){
   }
   if(!valid||mx<2){
     if(rain) delete card.dataset.rainProfile;
-    else for(const d of drops) d.style.removeProperty("display");
+    // Clear stale inline masks for snow. The separate CSS gate still withholds rain.
+    if(W) for(const d of drops) d.style.removeProperty("display");
     return;
   }
   for(const d of drops){
