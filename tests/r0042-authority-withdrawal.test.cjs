@@ -517,6 +517,65 @@ test('P05 unready resume under unchanged authority withdraws visible facts while
   assert.equal(h.run('_lastRender'),historical,'same-authority not-ready return retains only the last historical frame');
 });
 
+test('P05 an offscreen optical capture is an observation before genuine resume', async () => {
+  const h=await healthy({preview:true});
+  const historical=h.run('_lastRender');
+  assert.ok(historical);
+  h.visibility('hidden');
+  assert.equal(h.rafs.length,0);
+  h.run('_simValid=false; _simBase=null; _simInvalidTz=tz;');
+  const before=display(h);
+  assert.equal(h.run('window.SalahNativeSkyHost.capture(false).sceneIdentity'),null);
+  assert.deepEqual(display(h),before,'a scene identity read must not publish or retire prayer');
+  assert.equal(h.run('_lastRender'),historical);
+  h.visibility('visible');
+  assertNotReadyResume(h);
+  assertInvalidDisplay(h);
+  assert.equal(h.run('_lastRender'),historical);
+  frame(h);
+  assertInvalid(h);
+});
+
+test('P05 optional optical capture cannot retire history within the restoring task', async () => {
+  const h=await healthy({preview:true});
+  const historical=h.run('_lastRender');
+  assert.ok(historical);
+  h.visibility('hidden');
+  h.run('_simValid=false; _simBase=null; _simInvalidTz=tz;');
+  let atOptional;
+  h.ctx.SalahMoonRuntime={
+    request(){
+      const before=h.run('_lastRender');
+      const capture=h.run('window.SalahNativeSkyHost.capture(false)');
+      atOptional={before,after:h.run('_lastRender'),identity:capture.sceneIdentity};
+      return false;
+    },
+    surface(){ return null; },
+  };
+  h.visibility('visible');
+  assertNotReadyResume(h);
+  assertInvalidDisplay(h);
+  assert.ok(atOptional,'the real optional stage ran after prayer');
+  assert.equal(atOptional.identity,null);
+  assert.equal(atOptional.before,historical);
+  assert.equal(atOptional.after,historical,'optional observer cannot clear the receipt');
+  assert.equal(h.run('_lastRender'),historical,'task return preserves the matching historical frame');
+  frame(h);
+  assertInvalid(h);
+});
+
+test('P05 a real invalid frame before a pause retires history and resume does not recreate it', async () => {
+  const h=await healthy({preview:true});
+  assert.ok(h.run('_lastRender'));
+  h.run('_simValid=false; _simBase=null; _simInvalidTz=tz;');
+  frame(h);
+  assertInvalid(h);
+  h.visibility('hidden');
+  h.visibility('visible');
+  assertNotReadyResume(h);
+  assertInvalid(h);
+});
+
 test('P05 unready resume clears a retired generation even when the zone is unchanged', async () => {
   const h = await healthy({preview:true});
   const historical = h.run('_lastRender');

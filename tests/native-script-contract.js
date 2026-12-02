@@ -70,9 +70,9 @@
     // R0042 stage 1 (issue 183): authority/invalid-anchor withdrawal. Keep the main inputs below.
     'f898430d10d3e956b7622de61d5158cacb1acf0e9ab76f316d36f540044aa2dd':Object.freeze({
       profile:'current-authored-native',kind:'current-authored-source',commit:'candidate',path:'src/native/index.html',layout:'config,native'}),
-    '9f4c4acb2cded085b0ddcb4ea90473878ed040cbf8f19dd26163da55cc21d62b':Object.freeze({
+    'c5b654da80033a151d336af67966a84e5ad7a3e43fad018ec5a4e043ba31d262':Object.freeze({
       profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'candidate',path:'index.html',
-      parentSha256:'55f663e785dd22f7cba7f6ca5c88147914cfaf659d5ff546f4db45c66f23bfbb',
+      parentSha256:'6d0a5088265c772f403f95e44284c866f4439d0f9a57098152dcf0a306dea9c0',
       transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.',
       layout:'config,first-paint,native,sky,moon-file,moon-host'}),
     // R002F-A2 S1 rebind (issue 96): rebuilt native source and legacy Moon structural control.

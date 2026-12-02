@@ -9567,7 +9567,7 @@ window.SalahNativeSkyHost=Object.freeze({
   return snapshot.lat==null||snapshot.lon==null?null:window.SalahNativeCloudLighting(snapshot)??null;
  },
  capture(includePresentation=true){
-  const identity=simulationReady()?skySceneIdentity():null;
+  const identity=skySceneIdentity();
   const cw=selectedWeather();
   const elevation=cw&&_cp9SiteElevation&&_cp9SiteElevation.generation===_runtimeGeneration&&_cp9SiteElevation.lat===lat&&_cp9SiteElevation.lon===lon?_cp9SiteElevation:null;
   const cameraNumber=(name,fallback)=>q.has(name)?(q.get(name).trim()===''?NaN:Number(q.get(name))):fallback;
