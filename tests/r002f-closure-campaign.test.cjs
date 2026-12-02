@@ -555,18 +555,32 @@ test('an outer timeout retains an already sealed handler failure instead of eras
   }finally{fs.rmSync(out,{recursive:true,force:true});}
 });
 
-test('managed timeout waits for actual process close and late logs before sealing or starting the next cell',{skip:process.platform==='win32'?'POSIX graceful-signal control; Windows campaign uses taskkill tree termination':false},async()=>{
-  const out=temporary(),cells=api.makePlan().filter(c=>c.kind==='diagnostic');let firstAttempt,pid,nextStarted=false;
-  const script=`const fs=require('node:fs'),path=require('node:path'),api=require(process.argv[1]);const cell=api.makePlan()[0],attempt=process.argv[2];api.publishHandlerOutcome(cell,attempt,{status:'FAIL',reason:'durable producer handler failure'});console.log('handler finished');process.on('SIGTERM',()=>setTimeout(()=>{console.error('late shutdown log');process.exit(7);},80));setInterval(()=>{},1000);`;
+test('managed timeout waits for actual process close and log flush before sealing or starting the next cell',async()=>{
+  const windows=process.platform==='win32',closeLog=windows?/before forced shutdown/:/late shutdown log/;
+  const out=temporary(),cells=api.makePlan().filter(c=>c.kind==='diagnostic');
+  const expectedExit=windows?1:7;
+  let firstAttempt,managed,nextStarted=false;
+  const script=`const fs=require('node:fs'),path=require('node:path'),api=require(process.argv[1]);const cell=api.makePlan()[0],attempt=process.argv[2];api.publishHandlerOutcome(cell,attempt,{status:'FAIL',reason:'durable producer handler failure'});console.log('handler finished');if(process.platform==='win32')console.error('before forced shutdown');process.on('SIGTERM',()=>setTimeout(()=>{console.error('late shutdown log');process.exit(7);},80));setTimeout(()=>process.exit(98),2400);`;
   try{
-    const report=await run(cells,{out,identity:'managed',diagnose:true,operationTimeoutMs:350,execute:(c,attempt,signal)=>{
-      if(c.engine==='chromium'){firstAttempt=attempt;const managed=api.startManagedProducer(c,attempt,{args:['-e',script,driverPath,attempt],identity:'managed',signal,stopSignal:'SIGTERM'});pid=managed.pid;return managed;}
-      nextStarted=true;assert.throws(()=>process.kill(pid,0),error=>error.code==='ESRCH');assert.ok(fs.existsSync(path.join(firstAttempt,'terminal','receipt.json')));assert.match(fs.readFileSync(path.join(firstAttempt,'producer.stderr.log'),'utf8'),/late shutdown log/);return Promise.resolve({status:'PASS'});
+    const report=await run(cells,{out,identity:'managed',diagnose:true,operationTimeoutMs:windows?700:350,shutdownTimeoutMs:windows?750:undefined,execute:(c,attempt,signal)=>{
+      if(c.engine==='chromium'){firstAttempt=attempt;managed=api.startManagedProducer(c,attempt,{args:['-e',script,driverPath,attempt],identity:'managed',signal,stopSignal:'SIGTERM'});return managed;}
+      assert.throws(()=>process.kill(managed.pid,0),error=>error.code==='ESRCH');
+      assert.equal(readJSONLocal(path.join(firstAttempt,'producer-exit.json')).exitCode,expectedExit);
+      assert.ok(fs.existsSync(path.join(firstAttempt,'terminal','receipt.json')));
+      assert.match(fs.readFileSync(path.join(firstAttempt,'producer.stderr.log'),'utf8'),closeLog);
+      nextStarted=true;return Promise.resolve({status:'PASS'});
     }});
-    assert.equal(nextStarted,true);assert.equal(report.cells[0].status,'FAIL');assert.match(report.cells[0].reason,/durable producer handler failure/);assert.equal(report.cells[0].timedOut,true);assert.equal(report.cells[0].producerExit,7);assert.equal(report.cells[0].signal,null);
-    await api.verifyArtifacts(out,report.cells[0]);assert.equal(readJSONLocal(path.join(firstAttempt,'producer-exit.json')).exitCode,7);
+    assert.equal(nextStarted,true);assert.equal(report.cells[0].status,'FAIL');assert.match(report.cells[0].reason,/durable producer handler failure/);assert.equal(report.cells[0].timedOut,true);assert.equal(report.cells[0].producerExit,expectedExit);assert.equal(report.cells[0].signal,null);
+    await api.verifyArtifacts(out,report.cells[0]);
+    const observed=readJSONLocal(path.join(firstAttempt,'producer-exit.json'));
+    assert.equal(observed.exitCode,expectedExit);assert.equal(observed.deadlineAborted,true);
     assert.deepEqual(diagnostics(report).map(c=>c.status),['FAIL','PASS','PASS']);
-  }finally{if(pid)try{process.kill(pid,'SIGKILL');}catch{}fs.rmSync(out,{recursive:true,force:true});}
+  }finally{
+    // A refused forced stop may outlast the queue's observation window.
+    // The fixture child has its own failure deadline, and this promise follows close.
+    if(managed)await managed.completion.catch(()=>{});
+    fs.rmSync(out,{recursive:true,force:true});
+  }
 });
 const readJSONLocal=file=>JSON.parse(fs.readFileSync(file,'utf8'));
 
@@ -679,7 +693,20 @@ test('actual unplanned signal and missing payload cannot be accepted as successf
     const producer=`const fs=require('node:fs'),path=require('node:path'),api=require(process.argv[1]),attempt=process.argv[2];api.publishHandlerOutcome(api.makePlan()[0],attempt,{status:'PASS'});if(process.argv[3]==='signal'){fs.writeFileSync(path.join(attempt,'result.json'),JSON.stringify({status:'PASS'}));process.kill(process.pid,'SIGKILL');}else process.exit(0);`;
     try{
       const report=await run([cell],{out,identity,execute:(c,attempt,signal)=>api.startManagedProducer(c,attempt,{args:['-e',producer,driverPath,attempt,mode],identity,signal})});
-      assert.equal(report.cells[0].status,'FAIL');assert.match(report.cells[0].reason,mode==='signal'?/unplanned signal/:/without a complete cell receipt/);
+      const row=report.cells[0];
+      assert.equal(row.status,'FAIL');
+      if(mode==='missing'){
+        assert.equal(row.producerExit,0);assert.equal(row.signal,null);
+        assert.match(row.reason,/without a complete cell receipt/);
+      }else if(process.platform==='win32'){
+        // The actual Windows forced exit carries an ordinary code and no POSIX signal.
+        assert.equal(row.producerExit,1);assert.equal(row.signal,null);
+        assert.match(row.reason,/producer exit 1 disagrees with PASS/);
+      }else{
+        assert.equal(row.producerExit,null);assert.equal(row.signal,'SIGKILL');
+        assert.match(row.reason,/unplanned signal/);
+      }
+      await api.verifyArtifacts(out,row);
     }finally{fs.rmSync(out,{recursive:true,force:true});}
   }
 });
