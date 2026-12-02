@@ -148,15 +148,31 @@ def run_control(request):
     require(request['ownerSha256'] == bound[str(OWNER)], 'test owner changed before launching stop control')
     directory = Path(tempfile.mkdtemp(prefix='r003b-stop-' + case + '-',
                                      dir=os.environ.get('SALAH_REGRESSION_DIAGNOSTICS'))).resolve()
-    scratch = directory / 'tmp'
-    scratch.mkdir()
+    # The recorder survives runner retirement under e/. Only the specimen's
+    # temporary files belong under the inherited command scratch.
+    command_temp = Path(os.environ.get('TMP') or tempfile.gettempdir()).resolve()
+    if os.environ.get('SALAH_REGRESSION_TEMP_ROOT') or os.environ.get('SALAH_REGRESSION_TEMP_TOKEN'):
+        owner = runtime_evidence.inherited_temporary_root(directory, os.environ)
+        require(owner and command_temp != owner[0] and command_temp.is_relative_to(owner[0]),
+                'R003B specimen scratch is outside the owned command temporary directory')
+    scratch = Path(tempfile.mkdtemp(prefix='r3b-', dir=command_temp))
+    identity = runtime_evidence._temporary_identity(scratch, directory=True)
+    try:
+        return observe_control(request['node'], case, title, bound, directory, scratch)
+    finally:
+        require(runtime_evidence._temporary_identity(scratch, directory=True) == identity,
+                'R003B specimen scratch identity changed')
+        runtime_evidence._remove_empty_directory(scratch, identity)
+
+
+def observe_control(node, case, title, bound, directory, scratch):
     orphan_file = directory / 'orphan.json'
     workers_file = directory / 'workers.jsonl'
     os.environ.pop('NODE_TEST_CONTEXT', None)
     os.environ.update(TMP=str(scratch), TEMP=str(scratch), TMPDIR=str(scratch),
                       R003B_STOP_SPECIMEN=case, R003B_STOP_ORPHAN=str(orphan_file),
                       R003B_STOP_WORKERS=str(workers_file))
-    scoped = {'argv': [request['node'], '--test-reporter=tap', '--test-name-pattern=^' + re.escape(title) + '$',
+    scoped = {'argv': [node, '--test-reporter=tap', '--test-name-pattern=^' + re.escape(title) + '$',
                        str(OWNER), case],
               'cwd': str(ROOT), 'directory': str(directory / 'runtime'),
               'boundInputs': bound, 'receiptPath': str(directory / 'runtime.json')}
