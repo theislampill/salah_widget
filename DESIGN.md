@@ -576,6 +576,12 @@ radar alpha never imply an ETA. Live local observation, nearby and arrival adapt
 remain unavailable.
 
 Source validity, approach and forecast intervals use absolute target-zone times.
+Rain streaks require a qualifying overhead cloud profile in addition to
+weather permission. Missing or invalid samples and cloud paint failures keep
+the streaks hidden. A qualifying repaint restores the existing per-column
+visibility rule. This leaves the weather category and admitted quantity in
+the weather decision.
+
 Current model precipitation is a `preceding-interval` amount over the declared interval,
 and hourly forecast precipitation is a `preceding-hour` amount; mm/h is
 labelled an interval average, never an instantaneous measurement. Null and zero
