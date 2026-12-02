@@ -1,0 +1,37 @@
+TAP version 13
+# Subtest: partial registration observer retains a proven field FAIL before any mutant or later acquisition exists
+not ok 1 - partial registration observer retains a proven field FAIL before any mutant or later acquisition exists
+  ---
+  duration_ms: 110.543385
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-s1-custody.test.cjs:85:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    observeRegistrationFailures custody checker not implemented
+    + actual - expected
+    
+    + 'undefined'
+    - 'function'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'function'
+  actual: 'undefined'
+  operator: 'strictEqual'
+  stack: |-
+    need (<WORKSPACE>/r003b-s1/tests/r003b-s1-custody.test.cjs:6:28)
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-s1-custody.test.cjs:87:11)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 484.064795

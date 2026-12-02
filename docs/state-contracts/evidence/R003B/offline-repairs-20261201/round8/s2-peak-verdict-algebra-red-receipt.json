@@ -1,0 +1,22 @@
+{
+  "schema": "r003b-s2-peak-verdict-algebra-red/1",
+  "command": [
+    "node",
+    "--max-old-space-size=256",
+    "--test",
+    "--test-reporter=tap",
+    "--test-name-pattern=IA-13",
+    "tests/r003b-s2-instruments.test.cjs"
+  ],
+  "cwd": "<WORKSPACE>/r003b-s2",
+  "exitCode": 1,
+  "head": "d0b1718ae0597f001b51d5e4f363e7d3e977f979",
+  "sourceFiles": {
+    "tools/qa/r003b_s2_native.cjs": "a6d88c4d57ebb1b5e90650543e535edc1b0f402f8c0dd77f27754e9b292e0d5a",
+    "tools/qa/r003b_s2_clip.cjs": "05c21b53fa586a5ce1fb09ad8ea9a214d6b7ae58d0df97d1606870e3419b0692",
+    "tests/r003b-s2-instruments.test.cjs": "b480f52ae1ba22e7142aa2a4486e037ad2b74ad133e7fa0ad612773c728d4c3d"
+  },
+  "stdout": "<WORKSPACE>/r003b-round8/s2-peak-verdict-algebra-red.tap",
+  "stdoutSha256": "448282506d44c0535e51405bc3421e686019488b0bc4ce348fa1053b4a8cce6d",
+  "scope": "Retarget/clip repair present; peak helpers unchanged from d0b1718. Exact rounded-model fixture tests verdict algebra, not native timing."
+}

@@ -1,0 +1,550 @@
+{
+  "schema": "r003b-final-bounded-linux-checks/1",
+  "base": "7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3",
+  "subjects": [
+    {
+      "slice": "S1",
+      "head": "85cf6282ba24be856a6cba49318f389797e29774",
+      "tree": "3a393799055ada565e43b50cbb5cd379e046ea1b",
+      "r003bTestFiles": [
+        "tests/r003b-campaign-common.test.cjs",
+        "tests/r003b-s1-acquisition.test.cjs",
+        "tests/r003b-s1-campaign.test.cjs",
+        "tests/r003b-s1-custody.test.cjs",
+        "tests/r003b-s1-geometry.test.cjs",
+        "tests/r003b-s1-instruments.test.cjs",
+        "tests/r003b-s2-registration.test.cjs",
+        "tests/r0028-closure-index.test.cjs"
+      ],
+      "populationNativeGlob": 79,
+      "payloadProjection": {
+        "schema": "r003b-published-source-projection/1",
+        "head": "85cf6282ba24be856a6cba49318f389797e29774",
+        "tree": "3a393799055ada565e43b50cbb5cd379e046ea1b",
+        "configExcludes": [
+          "docs/rlgwo-execution/20261014/R000C/native",
+          "docs/real-sky/evidence",
+          "docs/rlgwo-execution",
+          "docs/state-contracts/evidence",
+          "docs/moon/evidence"
+        ],
+        "regularSourceBytes": 340578760,
+        "files": 1141,
+        "bound": 1000000000,
+        "verdict": "within",
+        "remoteSizeMetadata": [
+          {
+            "path": "plans/01-solar-elevation-helper.md",
+            "gitBlob": "345b0883f91ec350ca79b90d73b633c46fde2139",
+            "bytes": 25979
+          },
+          {
+            "path": "plans/02-sun-tonemap-purity.md",
+            "gitBlob": "bdae69572984eb34761e5cd17a8a362339a90593",
+            "bytes": 30003
+          },
+          {
+            "path": "plans/03-day-rollover-robustness.md",
+            "gitBlob": "593328bf028c05daad5136d38ffffa4cbe53f727",
+            "bytes": 21918
+          },
+          {
+            "path": "plans/04-overcast-leaden-deck.md",
+            "gitBlob": "beb1c7b9e86d92865d573cb1a7c2ff9aa8d97f99",
+            "bytes": 25724
+          },
+          {
+            "path": "plans/05-reduced-motion-single-source.md",
+            "gitBlob": "74f5f35cddf52419292764742b4e86a36374a0a4",
+            "bytes": 23055
+          },
+          {
+            "path": "plans/06-moonsky-ordering-safety.md",
+            "gitBlob": "ebb43fa7d88556fe884d08101f1a7e05a1101c2a",
+            "bytes": 19928
+          },
+          {
+            "path": "plans/07-moon-optics-polish.md",
+            "gitBlob": "0c585690f0d1eca89d917640c30fa493985ce5ef",
+            "bytes": 24778
+          },
+          {
+            "path": "plans/08-false-dawn-zodiacal.md",
+            "gitBlob": "ac7e1907832bfef7fefb768ec8fa45b813bf7956",
+            "bytes": 37491
+          },
+          {
+            "path": "plans/README.md",
+            "gitBlob": "f183269b010c0721ecb95a98d21c172f9302ef8d",
+            "bytes": 10067
+          },
+          {
+            "path": "plans/round-2/01-dead-code-cleanup.md",
+            "gitBlob": "43187c900922c4b1f74a7e8cdb1a91f63e4b2270",
+            "bytes": 12909
+          },
+          {
+            "path": "plans/round-2/02-smoke-coverage-expansion.md",
+            "gitBlob": "6946a1d7e287c57d2233cca1cc9f68ea3a80495c",
+            "bytes": 26107
+          },
+          {
+            "path": "plans/round-2/03-radar-precip-source.md",
+            "gitBlob": "c86775af942d801faed38ccf8e038f0d68c9d7d1",
+            "bytes": 32731
+          },
+          {
+            "path": "plans/round-2/04-moon-hemisphere-orientation.md",
+            "gitBlob": "96792e0ba1a5a063df4c05c0198c81ca13c312ad",
+            "bytes": 19211
+          },
+          {
+            "path": "plans/round-2/05-day-rollover-ui-cue.md",
+            "gitBlob": "88b7ecb2cee4cdc2234c8459260e6f590e245317",
+            "bytes": 20661
+          },
+          {
+            "path": "plans/round-2/06-extract-applycloudstate.md",
+            "gitBlob": "2406ef4458e6873ecb866dc4ed73026e7a2345c7",
+            "bytes": 34166
+          },
+          {
+            "path": "plans/round-2/07-extract-motion-telemetry.md",
+            "gitBlob": "09a315496ae6e6be31d7b3f6e0406fd5c9bd627f",
+            "bytes": 33092
+          },
+          {
+            "path": "plans/round-2/README.md",
+            "gitBlob": "be07bc712af874fdfa608526d522559120c67ec4",
+            "bytes": 6488
+          },
+          {
+            "path": "plans/round-3/01-local-mode-and-shared-config.md",
+            "gitBlob": "b3323dc586dedec7c5275f6786872bfef58a9d62",
+            "bytes": 12145
+          },
+          {
+            "path": "plans/round-3/README.md",
+            "gitBlob": "3c66fe224e98deb26a478ce634f37303577a684f",
+            "bytes": 4229
+          }
+        ],
+        "publishedSubsetResult": {
+          "projectedFiles": 1141,
+          "projectedBytes": 340578760,
+          "removedFiles": 0,
+          "removedBytes": 0,
+          "removedPathsNotUnderADirectoryPrefix": [],
+          "protectedPathsRemoved": [],
+          "removedManifestSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "method": "Unmodified tools/pages_payload.py config_excludes, jekyll_excluded, project_listing and verdict; git tree identities with local blob sizes, plus GitHub size metadata for 19 omitted plans blobs. Only the published subset is supplied to project_listing; no omitted-evidence size is inferred.",
+        "actualPagesBuildObserved": false,
+        "actualServedPayloadMeasured": false
+      }
+    },
+    {
+      "slice": "S2",
+      "head": "d0b1718ae0597f001b51d5e4f363e7d3e977f979",
+      "tree": "b992f77ba9fa145f882e8d874f0dc5a95d401eaf",
+      "r003bTestFiles": [
+        "tests/r003b-campaign-common.test.cjs",
+        "tests/r003b-s1-acquisition.test.cjs",
+        "tests/r003b-s1-custody.test.cjs",
+        "tests/r003b-s1-instruments.test.cjs",
+        "tests/r003b-s2-assay.test.cjs",
+        "tests/r003b-s2-instruments.test.cjs",
+        "tests/r003b-s2-registration.test.cjs",
+        "tests/r003b-s2-source.test.cjs",
+        "tests/r0028-closure-index.test.cjs"
+      ],
+      "populationNativeGlob": 80,
+      "payloadProjection": {
+        "schema": "r003b-published-source-projection/1",
+        "head": "d0b1718ae0597f001b51d5e4f363e7d3e977f979",
+        "tree": "b992f77ba9fa145f882e8d874f0dc5a95d401eaf",
+        "configExcludes": [
+          "docs/rlgwo-execution/20261014/R000C/native",
+          "docs/real-sky/evidence",
+          "docs/rlgwo-execution",
+          "docs/state-contracts/evidence",
+          "docs/moon/evidence"
+        ],
+        "regularSourceBytes": 340701776,
+        "files": 1146,
+        "bound": 1000000000,
+        "verdict": "within",
+        "remoteSizeMetadata": [
+          {
+            "path": "plans/01-solar-elevation-helper.md",
+            "gitBlob": "345b0883f91ec350ca79b90d73b633c46fde2139",
+            "bytes": 25979
+          },
+          {
+            "path": "plans/02-sun-tonemap-purity.md",
+            "gitBlob": "bdae69572984eb34761e5cd17a8a362339a90593",
+            "bytes": 30003
+          },
+          {
+            "path": "plans/03-day-rollover-robustness.md",
+            "gitBlob": "593328bf028c05daad5136d38ffffa4cbe53f727",
+            "bytes": 21918
+          },
+          {
+            "path": "plans/04-overcast-leaden-deck.md",
+            "gitBlob": "beb1c7b9e86d92865d573cb1a7c2ff9aa8d97f99",
+            "bytes": 25724
+          },
+          {
+            "path": "plans/05-reduced-motion-single-source.md",
+            "gitBlob": "74f5f35cddf52419292764742b4e86a36374a0a4",
+            "bytes": 23055
+          },
+          {
+            "path": "plans/06-moonsky-ordering-safety.md",
+            "gitBlob": "ebb43fa7d88556fe884d08101f1a7e05a1101c2a",
+            "bytes": 19928
+          },
+          {
+            "path": "plans/07-moon-optics-polish.md",
+            "gitBlob": "0c585690f0d1eca89d917640c30fa493985ce5ef",
+            "bytes": 24778
+          },
+          {
+            "path": "plans/08-false-dawn-zodiacal.md",
+            "gitBlob": "ac7e1907832bfef7fefb768ec8fa45b813bf7956",
+            "bytes": 37491
+          },
+          {
+            "path": "plans/README.md",
+            "gitBlob": "f183269b010c0721ecb95a98d21c172f9302ef8d",
+            "bytes": 10067
+          },
+          {
+            "path": "plans/round-2/01-dead-code-cleanup.md",
+            "gitBlob": "43187c900922c4b1f74a7e8cdb1a91f63e4b2270",
+            "bytes": 12909
+          },
+          {
+            "path": "plans/round-2/02-smoke-coverage-expansion.md",
+            "gitBlob": "6946a1d7e287c57d2233cca1cc9f68ea3a80495c",
+            "bytes": 26107
+          },
+          {
+            "path": "plans/round-2/03-radar-precip-source.md",
+            "gitBlob": "c86775af942d801faed38ccf8e038f0d68c9d7d1",
+            "bytes": 32731
+          },
+          {
+            "path": "plans/round-2/04-moon-hemisphere-orientation.md",
+            "gitBlob": "96792e0ba1a5a063df4c05c0198c81ca13c312ad",
+            "bytes": 19211
+          },
+          {
+            "path": "plans/round-2/05-day-rollover-ui-cue.md",
+            "gitBlob": "88b7ecb2cee4cdc2234c8459260e6f590e245317",
+            "bytes": 20661
+          },
+          {
+            "path": "plans/round-2/06-extract-applycloudstate.md",
+            "gitBlob": "2406ef4458e6873ecb866dc4ed73026e7a2345c7",
+            "bytes": 34166
+          },
+          {
+            "path": "plans/round-2/07-extract-motion-telemetry.md",
+            "gitBlob": "09a315496ae6e6be31d7b3f6e0406fd5c9bd627f",
+            "bytes": 33092
+          },
+          {
+            "path": "plans/round-2/README.md",
+            "gitBlob": "be07bc712af874fdfa608526d522559120c67ec4",
+            "bytes": 6488
+          },
+          {
+            "path": "plans/round-3/01-local-mode-and-shared-config.md",
+            "gitBlob": "b3323dc586dedec7c5275f6786872bfef58a9d62",
+            "bytes": 12145
+          },
+          {
+            "path": "plans/round-3/README.md",
+            "gitBlob": "3c66fe224e98deb26a478ce634f37303577a684f",
+            "bytes": 4229
+          }
+        ],
+        "publishedSubsetResult": {
+          "projectedFiles": 1146,
+          "projectedBytes": 340701776,
+          "removedFiles": 0,
+          "removedBytes": 0,
+          "removedPathsNotUnderADirectoryPrefix": [],
+          "protectedPathsRemoved": [],
+          "removedManifestSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "method": "Unmodified tools/pages_payload.py config_excludes, jekyll_excluded, project_listing and verdict; git tree identities with local blob sizes, plus GitHub size metadata for 19 omitted plans blobs. Only the published subset is supplied to project_listing; no omitted-evidence size is inferred.",
+        "actualPagesBuildObserved": false,
+        "actualServedPayloadMeasured": false
+      }
+    }
+  ],
+  "checks": [
+    {
+      "slice": "S1",
+      "name": "focused",
+      "argv": [
+        "node",
+        "--max-old-space-size=256",
+        "--test",
+        "--test-concurrency=1",
+        "--test-reporter=tap",
+        "tests/r003b-campaign-common.test.cjs",
+        "tests/r003b-s1-acquisition.test.cjs",
+        "tests/r003b-s1-campaign.test.cjs",
+        "tests/r003b-s1-custody.test.cjs",
+        "tests/r003b-s1-geometry.test.cjs",
+        "tests/r003b-s1-instruments.test.cjs",
+        "tests/r003b-s2-registration.test.cjs",
+        "tests/r0028-closure-index.test.cjs"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 48.597,
+      "receipt": "s1-focused.log",
+      "sha256": "1e545ae90b643b5d672f888d2d096dd997e295dddb8e0b68da8d3789f7697ee6",
+      "counts": {
+        "tests": 158,
+        "pass": 158,
+        "fail": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "slice": "S1",
+      "name": "census",
+      "argv": [
+        "python",
+        "tools/cp9/run_native_regressions.py",
+        "--output",
+        "<WORKSPACE>/r003b-round8/final-checks-002/s1-census",
+        "--select",
+        "native-runner-contract"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 4.268,
+      "receipt": "s1-census.log",
+      "sha256": "77b52b842b87be9fd407dce48ebb3131ff23f6d88ca034f170d9578eb12fb638",
+      "counts": {}
+    },
+    {
+      "slice": "S1",
+      "name": "v1",
+      "argv": [
+        "python",
+        "tools/qualification/qualification_gate.py",
+        "v1",
+        "--out",
+        "<WORKSPACE>/r003b-round8/final-checks-002/s1-v1"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 0.184,
+      "receipt": "s1-v1.log",
+      "sha256": "94cb6325e55e1582203d27e0e5d0fcfeb7cc3e7584d016a7e00c2f47f3d3116f",
+      "counts": {}
+    },
+    {
+      "slice": "S1",
+      "name": "pins",
+      "argv": [
+        "python",
+        "tools/qualification/qualification_gate.py",
+        "pins",
+        "--out",
+        "<WORKSPACE>/r003b-round8/final-checks-002/s1-pins"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 0.078,
+      "receipt": "s1-pins.log",
+      "sha256": "94cb6325e55e1582203d27e0e5d0fcfeb7cc3e7584d016a7e00c2f47f3d3116f",
+      "counts": {}
+    },
+    {
+      "slice": "S1",
+      "name": "published-source",
+      "argv": [
+        "python",
+        "tools/pages_payload.py",
+        "source-digest",
+        "--commit",
+        "85cf6282ba24be856a6cba49318f389797e29774",
+        "--out",
+        "<WORKSPACE>/r003b-round8/final-checks-002/s1-published-source.json"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 0.258,
+      "receipt": "s1-published-source.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "counts": {}
+    },
+    {
+      "slice": "S1",
+      "name": "r003b_s1_campaign-list",
+      "argv": [
+        "node",
+        "tools/qa/r003b_s1_campaign.cjs",
+        "--list"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 0.117,
+      "receipt": "s1-r003b_s1_campaign-list.log",
+      "sha256": "41078decac931ac3b94082df96bb44edb5073c42d0699ea47ce4db7ea2b0d951",
+      "counts": {}
+    },
+    {
+      "slice": "S1",
+      "name": "r003b_combined_campaign-list",
+      "argv": [
+        "node",
+        "tools/qa/r003b_combined_campaign.cjs",
+        "--list"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 0.109,
+      "receipt": "s1-r003b_combined_campaign-list.log",
+      "sha256": "4aea5ae5accbce668c37a6ed9f6c61ed59a9b0f5bcea9e50adef2f79348c9d4f",
+      "counts": {}
+    },
+    {
+      "slice": "S2",
+      "name": "focused",
+      "argv": [
+        "node",
+        "--max-old-space-size=256",
+        "--test",
+        "--test-concurrency=1",
+        "--test-reporter=tap",
+        "tests/r003b-campaign-common.test.cjs",
+        "tests/r003b-s1-acquisition.test.cjs",
+        "tests/r003b-s1-custody.test.cjs",
+        "tests/r003b-s1-instruments.test.cjs",
+        "tests/r003b-s2-assay.test.cjs",
+        "tests/r003b-s2-instruments.test.cjs",
+        "tests/r003b-s2-registration.test.cjs",
+        "tests/r003b-s2-source.test.cjs",
+        "tests/r0028-closure-index.test.cjs"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 50.525,
+      "receipt": "s2-focused.log",
+      "sha256": "813d9645b3fb430b111798ce471e400aedec134f7f835ff32147308e3d526b47",
+      "counts": {
+        "tests": 183,
+        "pass": 183,
+        "fail": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "slice": "S2",
+      "name": "census",
+      "argv": [
+        "python",
+        "tools/cp9/run_native_regressions.py",
+        "--output",
+        "<WORKSPACE>/r003b-round8/final-checks-002/s2-census",
+        "--select",
+        "native-runner-contract"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 3.683,
+      "receipt": "s2-census.log",
+      "sha256": "77b52b842b87be9fd407dce48ebb3131ff23f6d88ca034f170d9578eb12fb638",
+      "counts": {}
+    },
+    {
+      "slice": "S2",
+      "name": "v1",
+      "argv": [
+        "python",
+        "tools/qualification/qualification_gate.py",
+        "v1",
+        "--out",
+        "<WORKSPACE>/r003b-round8/final-checks-002/s2-v1"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 0.261,
+      "receipt": "s2-v1.log",
+      "sha256": "94cb6325e55e1582203d27e0e5d0fcfeb7cc3e7584d016a7e00c2f47f3d3116f",
+      "counts": {}
+    },
+    {
+      "slice": "S2",
+      "name": "pins",
+      "argv": [
+        "python",
+        "tools/qualification/qualification_gate.py",
+        "pins",
+        "--out",
+        "<WORKSPACE>/r003b-round8/final-checks-002/s2-pins"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 0.1,
+      "receipt": "s2-pins.log",
+      "sha256": "94cb6325e55e1582203d27e0e5d0fcfeb7cc3e7584d016a7e00c2f47f3d3116f",
+      "counts": {}
+    },
+    {
+      "slice": "S2",
+      "name": "published-source",
+      "argv": [
+        "python",
+        "tools/pages_payload.py",
+        "source-digest",
+        "--commit",
+        "d0b1718ae0597f001b51d5e4f363e7d3e977f979",
+        "--out",
+        "<WORKSPACE>/r003b-round8/final-checks-002/s2-published-source.json"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 0.199,
+      "receipt": "s2-published-source.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "counts": {}
+    },
+    {
+      "slice": "S2",
+      "name": "r003b_s2_campaign-list",
+      "argv": [
+        "node",
+        "tools/qa/r003b_s2_campaign.cjs",
+        "--list"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 0.093,
+      "receipt": "s2-r003b_s2_campaign-list.log",
+      "sha256": "7a6f7082c0e6ab2ceebea8163425a487c88c17453501a702fa3aced19c25da10",
+      "counts": {}
+    },
+    {
+      "slice": "S2",
+      "name": "r003b_combined_campaign-list",
+      "argv": [
+        "node",
+        "tools/qa/r003b_combined_campaign.cjs",
+        "--list"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 0.096,
+      "receipt": "s2-r003b_combined_campaign-list.log",
+      "sha256": "4aea5ae5accbce668c37a6ed9f6c61ed59a9b0f5bcea9e50adef2f79348c9d4f",
+      "counts": {}
+    }
+  ],
+  "fullRegisteredPopulation": "NOT COMPLETED; independent resource hold remains",
+  "nativeBrowser": "NOT RUN",
+  "windows": "NOT RUN",
+  "hostedQualification": "NOT RUN",
+  "environment": {
+    "NODE_USE_ENV_PROXY": "0",
+    "PYTHONDONTWRITEBYTECODE": "1"
+  }
+}

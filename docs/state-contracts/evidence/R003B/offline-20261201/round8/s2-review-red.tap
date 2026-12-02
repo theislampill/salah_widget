@@ -1,0 +1,100 @@
+✖ IA-07 actual target-adoption alignment tolerates IO scheduling but retains body-response and duration defects (18.612931ms)
+✖ IA-08 missing or incomplete Chromium style observations cannot pass; an observed regression survives missing style data (14.582243ms)
+✖ IA-10 both frozen roles are acquired and a transient candidate snap defect defeats the natural control (33.413096ms)
+✖ observed synthetic FAIL is checkpointed before trace artifact or subject cleanup failures (7.138426ms)
+✖ a surviving body-timing mutant fails S2-05 as well as the registration control (8.473606ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 0
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 276.863526
+
+✖ failing tests:
+
+test at tests/r003b-s2-instruments.test.cjs:134:1
+✖ IA-07 actual target-adoption alignment tolerates IO scheduling but retains body-response and duration defects (18.612931ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'FAIL' !== 'PASS'
+  
+      at TestContext.<anonymous> (<WORKSPACE>/r003b-s2/tests/r003b-s2-instruments.test.cjs:136:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'FAIL',
+    expected: 'PASS',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/r003b-s2-instruments.test.cjs:141:1
+✖ IA-08 missing or incomplete Chromium style observations cannot pass; an observed regression survives missing style data (14.582243ms)
+  AssertionError [ERR_ASSERTION]: baseline null
+      at TestContext.<anonymous> (<WORKSPACE>/r003b-s2/tests/r003b-s2-instruments.test.cjs:144:44)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'PASS',
+    expected: 'PASS',
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/r003b-s2-instruments.test.cjs:148:1
+✖ IA-10 both frozen roles are acquired and a transient candidate snap defect defeats the natural control (33.413096ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'baseline',
+  -   'candidate'
+    ]
+  
+      at TestContext.<anonymous> (<WORKSPACE>/r003b-s2/tests/r003b-s2-instruments.test.cjs:151:9)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'baseline' ],
+    expected: [ 'baseline', 'candidate' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/r003b-s2-instruments.test.cjs:153:1
+✖ observed synthetic FAIL is checkpointed before trace artifact or subject cleanup failures (7.138426ms)
+  AssertionError [ERR_ASSERTION]: write
+      at TestContext.<anonymous> (<WORKSPACE>/r003b-s2/tests/r003b-s2-instruments.test.cjs:155:56)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/r003b-s2-instruments.test.cjs:158:1
+✖ a surviving body-timing mutant fails S2-05 as well as the registration control (8.473606ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'PASS' !== 'FAIL'
+  
+      at TestContext.<anonymous> (<WORKSPACE>/r003b-s2/tests/r003b-s2-instruments.test.cjs:160:43)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'PASS',
+    expected: 'FAIL',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

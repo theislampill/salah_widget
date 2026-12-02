@@ -1,0 +1,3519 @@
+{
+  "schema": "r003b-s1-final-evidence-map/1",
+  "createdAtUtc": "2026-12-01T19:04:31.278453+00:00",
+  "purpose": "Bounded maintainer fact extraction for root final matrix reconciliation. No repository file or matrix edited; no tests or browser run for this map; no independent assessment or row-status/count promotion.",
+  "authority": {
+    "statusAndCountsOwner": "root",
+    "wholeNativeRowsPromoted": false,
+    "independentVerdictIssued": false,
+    "ownerDecisionIssued": false,
+    "deliveryOrClosureIssued": false
+  },
+  "inputCustody": [
+    {
+      "path": "audit-inputs/audit-full-matrix.json",
+      "sha256": "7cdf84d365e4d4e0a453999dd38e2ceffb38f860209044c9b77ae306ba980cc3",
+      "rows": 65
+    },
+    {
+      "path": "r003b-round8/after-work-matrix-draft.json",
+      "sha256": "1d9a44875cc5003f29ade399d4f50397581d3a046b2c8a6209e8d6e3122de3f4",
+      "rows": 65
+    }
+  ],
+  "sourceSnapshot": {
+    "treeLabel": "r003b-s1",
+    "observedGitHead": "85cf6282ba24be856a6cba49318f389797e29774",
+    "observedGitHeadTree": "3a393799055ada565e43b50cbb5cd379e046ea1b",
+    "qualificationBinding": "This is an uncommitted S1-owned file snapshot over observed HEAD. Per-file SHA256 binds anchors. Common/shared files are root-owned and not frozen here. Root will refresh campaign/shared anchors after viewing-supplement wiring and bind the final immutable candidate.",
+    "ownedFiles": [
+      "tools/qa/r003b_s1_analysis.cjs",
+      "tools/qa/r003b_s1_compare.cjs",
+      "tools/qa/r003b_s1_capture.cjs",
+      "tools/qa/r003b_s1_campaign.cjs",
+      "tests/r003b-s1-instruments.test.cjs",
+      "tests/r003b-s1-custody.test.cjs",
+      "tests/r003b-s1-acquisition.test.cjs",
+      "tests/r003b-s1-campaign.test.cjs",
+      "docs/state-contracts/R003B-S1.md"
+    ],
+    "currentFocusedReceiptRef": "S1_ARCHIVE_PROTOCOL_FINAL"
+  },
+  "sourceFileCatalog": {
+    "tools/build_native.py": {
+      "sha256": "3ee9a4f2fc5a75bceda441a11ccf48a0ec2be2287b1b1b9b1fb98f244a96b954",
+      "bytes": 12973,
+      "lines": 139,
+      "frozenByS1Agent": false
+    },
+    "tests/r003b-s1-geometry.test.cjs": {
+      "sha256": "320e2e9476bafd8c3d63e5fc30b7a4aa219e3ab23e4d12418787bea1a8934683",
+      "bytes": 4263,
+      "lines": 61,
+      "frozenByS1Agent": false
+    },
+    "tools/qa/r003b_s1_campaign.cjs": {
+      "sha256": "8d84b6e77ea2ad13964806d5d1d6336b2532ff66e604faec53b07aa9f0bd55f8",
+      "bytes": 37127,
+      "lines": 273,
+      "frozenByS1Agent": true
+    },
+    "tools/qa/r003b_s1_capture.cjs": {
+      "sha256": "d36a5abf69bb6c2047185f7a9ca8eb33e8526960f11bc6ce299d3af5e518b161",
+      "bytes": 40176,
+      "lines": 276,
+      "frozenByS1Agent": true
+    },
+    "tests/r003b-s1-campaign.test.cjs": {
+      "sha256": "0dc05c76209451f63267648bb3f78e385fa7b2f9d89bb6dad8934ef8840033b7",
+      "bytes": 21337,
+      "lines": 157,
+      "frozenByS1Agent": true
+    },
+    "tools/qa/r003b_s1_compare.cjs": {
+      "sha256": "c48f204c992815d77b87b5cde9fab700a59dbc49d7a23703ab7e41ebcb39a8b7",
+      "bytes": 33062,
+      "lines": 249,
+      "frozenByS1Agent": true
+    },
+    "tools/qa/r003b_s1_analysis.cjs": {
+      "sha256": "b052754fe45e16411dbfc43e95cf4f3a69befcd9e0224333d688fe5a28f3260b",
+      "bytes": 48328,
+      "lines": 282,
+      "frozenByS1Agent": true
+    },
+    "tests/r003b-s1-instruments.test.cjs": {
+      "sha256": "9d8cbc8b26f0dd21ee9e93186e70be85972d3a7ce43c11784d02c07478987536",
+      "bytes": 19920,
+      "lines": 108,
+      "frozenByS1Agent": true
+    },
+    "tests/r003b-s1-acquisition.test.cjs": {
+      "sha256": "2f41288d3e8198ed9c246655d7c3db215b967cb62267c3c0a65772574ce93e43",
+      "bytes": 22391,
+      "lines": 181,
+      "frozenByS1Agent": true
+    },
+    "tests/r003b-s1-custody.test.cjs": {
+      "sha256": "e8d6d952b199c8472ec8facca91f348bcd9189b98d324e3f61ad2de4c3627368",
+      "bytes": 22765,
+      "lines": 169,
+      "frozenByS1Agent": true
+    },
+    "docs/state-contracts/R003B-S1.md": {
+      "sha256": "949c6066ddd81ac30f566367ac71f6a0b53c95ed61284e9568164174e41e4b76",
+      "bytes": 32771,
+      "lines": 472,
+      "frozenByS1Agent": true
+    },
+    "tests/regression-population.json": {
+      "sha256": "f7d8d5658abab7b0761c51812264870ad8a0f9dd0fd94a336ee54195c8e9c6f8",
+      "bytes": 70865,
+      "lines": 2357,
+      "frozenByS1Agent": false
+    },
+    "docs/state-contracts/R003B-owner-decisions-proposed.md": {
+      "sha256": "6736999c8e0efc22291d154501d3652516ea1612221886b7ac87a4c7fd61ef9c",
+      "bytes": 4511,
+      "lines": 26,
+      "frozenByS1Agent": false
+    },
+    "docs/state-contracts/R003B-viewing-pack-proposed.md": {
+      "sha256": "f34fae5f11ada620681958e521ab13f6e47713c3f65caf7e9b3b4b2bdb9ea7f6",
+      "bytes": 5319,
+      "lines": 77,
+      "frozenByS1Agent": false
+    },
+    "docs/state-contracts/R003B-closure-records-proposed.md": {
+      "sha256": "be782eb6ca04db59c89685cebad82b50d3d4ff82b81f204b698a5b5dfde8757f",
+      "bytes": 8014,
+      "lines": 142,
+      "frozenByS1Agent": false
+    },
+    "docs/state-contracts/R003B-reconciliation.md": {
+      "sha256": "2a018ce63aa63f9f37f9dbc6b4319c0c58ad59eed679f3f0abbe93ead2a93b24",
+      "bytes": 9716,
+      "lines": 130,
+      "frozenByS1Agent": false
+    },
+    "docs/state-contracts/R003B-windows-campaign-runbook.md": {
+      "sha256": "49fe3f25801517063f134fe5068b275314ae413a9cf8e47c228fe69a6c598efe",
+      "bytes": 17550,
+      "lines": 294,
+      "frozenByS1Agent": false
+    },
+    "moon/src/moon-detail.mjs": {
+      "sha256": "c5f336a5f42e3774866d66215e2944b2cde7afad05db801868980121fa70a8b8",
+      "bytes": 12422,
+      "lines": 149,
+      "frozenByS1Agent": false
+    },
+    "real-sky/native-cloud-transfer.mjs": {
+      "sha256": "a1c9c9cb3f2701623ae4091bce095f5ecd228ad4e91f58e50a1075e9607e7fb3",
+      "bytes": 3575,
+      "lines": 61,
+      "frozenByS1Agent": false
+    },
+    "real-sky/native-encoding.mjs": {
+      "sha256": "48ecb0b15bb40ea1fcb7259ba65b7bf59ddc7ad4a4d1b02188760994e70b6710",
+      "bytes": 1624,
+      "lines": 42,
+      "frozenByS1Agent": false
+    },
+    "real-sky/native-host.mjs": {
+      "sha256": "9e617ae057b6ba523bf05a2948c60501b708f102ba3f70526957d99b068e306d",
+      "bytes": 29903,
+      "lines": 332,
+      "frozenByS1Agent": false
+    },
+    "moon/src/moon-precision.mjs": {
+      "sha256": "57bd2781b12dddf68857a96fb3046089b4f730611da82e9c974d66bef9f253d2",
+      "bytes": 2042,
+      "lines": 27,
+      "frozenByS1Agent": false
+    },
+    "moon/src/moon-engine.mjs": {
+      "sha256": "05ec2e8b0eef0e5bc6b3c6556eb2f901b126c717f469b3c609a49b4edeaa8a32",
+      "bytes": 12471,
+      "lines": 133,
+      "frozenByS1Agent": false
+    }
+  },
+  "existingReceiptCatalog": {
+    "S1_FOCUSED_FINAL": {
+      "path": "s1-followup-focused-final.tap",
+      "sha256": "fb2aac593d98db16fde1c070d4be40bfae6329bb297d0ebb9e8c00e7fbfa2e2c",
+      "bytes": 20908,
+      "scope": "Existing focused offline receipt only. No tests were executed for this map; no browser or complete-population verdict is supplied.",
+      "summaryAsPreviouslyObserved": {
+        "tests": 87,
+        "pass": 87,
+        "fail": 0,
+        "skip": 0,
+        "todo": 0,
+        "durationMs": 10260.068281
+      },
+      "summaryLineAnchors": [
+        {
+          "line": 525,
+          "text": "# tests 87"
+        },
+        {
+          "line": 527,
+          "text": "# pass 87"
+        },
+        {
+          "line": 528,
+          "text": "# fail 0"
+        },
+        {
+          "line": 532,
+          "text": "# duration_ms 10260.068281"
+        }
+      ],
+      "commandAsPreviouslyRun": "node --max-old-space-size=256 --test --test-reporter=tap tests/r003b-s1-geometry.test.cjs tests/r003b-s1-instruments.test.cjs tests/r003b-s1-custody.test.cjs tests/r003b-s1-acquisition.test.cjs tests/r003b-s1-campaign.test.cjs"
+    },
+    "S1_PRIOR_HEAD_NEGATIVE_CONTROL": {
+      "path": "s1-followup-final-tests-prior-head-red.tap",
+      "sha256": "861107c33fffa2835345e57ca585e8b1c9a4204ff839669df55be356a80b7a43",
+      "bytes": 25629,
+      "scope": "Existing negative-control replay of the final three modified test files against the four S1 helpers from 2bfff9a7d8ab3d502e3062fe7316c0ad45b45beb, loaded in an isolated require cache. Node spec reporter text despite .tap suffix.",
+      "summaryAsPreviouslyObserved": {
+        "tests": 59,
+        "pass": 37,
+        "fail": 22,
+        "durationMs": 7916.10459
+      },
+      "summaryLineAnchors": [
+        {
+          "line": 60,
+          "text": "\u2139 tests 59"
+        },
+        {
+          "line": 62,
+          "text": "\u2139 pass 37"
+        },
+        {
+          "line": 63,
+          "text": "\u2139 fail 22"
+        },
+        {
+          "line": 67,
+          "text": "\u2139 duration_ms 7916.10459"
+        }
+      ],
+      "commandAsPreviouslyRun": "Existing Node stdin replay; no repository files replaced; prior helpers loaded with git show into an isolated require cache."
+    },
+    "S1_INITIAL_PRESENTER_RED": {
+      "path": "s1-presenter-roundoff-red.tap",
+      "sha256": "dd19235b931c7ac492076e59c0faa136106305f25adba54cccae1cfea74c9487",
+      "bytes": 3345,
+      "scope": "Existing pre-repair actual-presenter control receipt; retained history, not current qualification.",
+      "summaryAsPreviouslyObserved": {
+        "tests": 8,
+        "pass": 7,
+        "fail": 1
+      },
+      "summaryLineAnchors": [
+        {
+          "line": 73,
+          "text": "# tests 8"
+        },
+        {
+          "line": 75,
+          "text": "# pass 7"
+        },
+        {
+          "line": 76,
+          "text": "# fail 1"
+        },
+        {
+          "line": 80,
+          "text": "# duration_ms 7488.599091"
+        }
+      ],
+      "commandAsPreviouslyRun": null
+    },
+    "S1_INITIAL_CALLER_RED": {
+      "path": "s1-caller-boundaries-red.tap",
+      "sha256": "ceb2a9368b4d1a386e5d3331566bea037a7f4cecae606f3f0380120132e3ef3e",
+      "bytes": 13355,
+      "scope": "Existing pre-repair caller-boundary control receipt. Later fixture refinements are covered by S1_PRIOR_HEAD_NEGATIVE_CONTROL; do not substitute the earlier fixture version for the final replay.",
+      "summaryAsPreviouslyObserved": {
+        "tests": 21,
+        "pass": 8,
+        "fail": 13
+      },
+      "summaryLineAnchors": [
+        {
+          "line": 285,
+          "text": "# tests 21"
+        },
+        {
+          "line": 287,
+          "text": "# pass 8"
+        },
+        {
+          "line": 288,
+          "text": "# fail 13"
+        },
+        {
+          "line": 292,
+          "text": "# duration_ms 1110.996712"
+        }
+      ],
+      "commandAsPreviouslyRun": null
+    },
+    "S1_ISOLATED_BUILDS": {
+      "path": "r003b-round8/s1-build-isolated-receipt.json",
+      "sha256": "9b3ae1c3506611cfea45e5c49706b6719b80869780a23a4ed4c8f3e215e262cf",
+      "bytes": 272,
+      "scope": "Existing root-owned serial builder receipt. It reports two exit-0 runs and no second-run writes; it does not bind final complete-tree gates or hosted/native qualification.",
+      "summaryAsPreviouslyObserved": {
+        "rows": [
+          {
+            "run": 1,
+            "exit": 0,
+            "seconds": 14.657752482999967,
+            "maxRssKiB": 1102652
+          },
+          {
+            "run": 2,
+            "exit": 0,
+            "seconds": 13.141125783999996,
+            "maxRssKiB": 1102652,
+            "secondRunWrotePaths": []
+          }
+        ]
+      },
+      "summaryLineAnchors": [],
+      "commandAsPreviouslyRun": null
+    },
+    "PRIOR_INDEPENDENT_ASSESSMENT": {
+      "path": "r003b-round8/independent-assessment.md",
+      "sha256": "9d4716bb32a675f0b1a5a2d0c0a15eac12c66eb2dadb458a6192665977c679f1",
+      "scope": "Previously issued assessment history, not a new assessment by this map author. The S1 2bfff9a phase is explicitly blocked; root owns the new immutable-head review. Later appended phases have their own scope.",
+      "phaseAnchors": [
+        {
+          "line": 311,
+          "text": "## S1 feature/capture repair assessment \u2014 2bfff9a (complete, still blocked)"
+        },
+        {
+          "line": 472,
+          "text": "## Bounded shared redesign assessment \u2014 immutable `8428bff` (phase complete)"
+        }
+      ]
+    },
+    "S1_ARCHIVE_PROTOCOL_FINAL": {
+      "path": "s1-archive-protocol-focused-final.tap",
+      "sha256": "321f7f7f4fc20a3283dd0c31c5d423bcb46da25dffb19d0b0e0ae726ebae8acd",
+      "bytes": 30743,
+      "scope": "Retained bounded offline instrument qualification only; no native scene, owner, publication or complete-population verdict.",
+      "summaryAsObserved": {
+        "tests": 127,
+        "pass": 127,
+        "fail": 0,
+        "skip": 0,
+        "todo": 0,
+        "durationMs": 24255.617301
+      },
+      "summaryLineAnchors": [
+        {
+          "line": 765,
+          "text": "# tests 127"
+        },
+        {
+          "line": 767,
+          "text": "# pass 127"
+        },
+        {
+          "line": 768,
+          "text": "# fail 0"
+        },
+        {
+          "line": 772,
+          "text": "# duration_ms 24255.617301"
+        }
+      ]
+    },
+    "S1_ARCHIVE_PROTOCOL_RED": {
+      "path": "s1-archive-protocol-red.tap",
+      "sha256": "9f830cd9873ba0ae1a31dc39c093e12a4c993d7b7c36b58c62d07a0f3664b08f",
+      "bytes": 35639,
+      "scope": "Retained bounded offline instrument qualification only; no native scene, owner, publication or complete-population verdict.",
+      "summaryAsObserved": {
+        "tests": 75,
+        "pass": 56,
+        "fail": 19,
+        "skip": 0,
+        "todo": 0,
+        "durationMs": 13509.290698
+      },
+      "summaryLineAnchors": [
+        {
+          "line": 735,
+          "text": "# tests 75"
+        },
+        {
+          "line": 737,
+          "text": "# pass 56"
+        },
+        {
+          "line": 738,
+          "text": "# fail 19"
+        },
+        {
+          "line": 742,
+          "text": "# duration_ms 13509.290698"
+        }
+      ]
+    },
+    "S1_ARCHIVE_PRIOR_HEAD_RED": {
+      "path": "s1-archive-protocol-prior-head-red.tap",
+      "sha256": "2a0fc5fd070cec336cf799393849fa5173fccd3025cca965a617b6fe5a7c05d4",
+      "bytes": 25348,
+      "scope": "Retained bounded offline instrument qualification only; no native scene, owner, publication or complete-population verdict.",
+      "summaryAsObserved": {
+        "tests": 24,
+        "pass": 1,
+        "fail": 23,
+        "skip": 0,
+        "todo": 0,
+        "durationMs": 4491.758453
+      },
+      "summaryLineAnchors": [
+        {
+          "line": 496,
+          "text": "# tests 24"
+        },
+        {
+          "line": 498,
+          "text": "# pass 1"
+        },
+        {
+          "line": 499,
+          "text": "# fail 23"
+        },
+        {
+          "line": 503,
+          "text": "# duration_ms 4491.758453"
+        }
+      ]
+    }
+  },
+  "draftReconciliationNotes": [
+    "The draft S1_FOCUSED catalog/row S1-14 says44 tests; this map points to the existing final S1 focused87-test receipt without changing matrix status or other agents\u2019 counts.",
+    "The draft shorthand Sun/Moon/horizon collectors must distinguish actual fitted canvas features from the DOM horizon invariant and unresolved canvas-horizon evidence.",
+    "The literal Moon field/actual-owner question and actual-presenter numerical derivation are separate topics; neither is an approved acceptance amendment.",
+    "The prior S1 independent phase at2bfff9a was blocked. This maintainer evidence map is not the new immutable-head review."
+  ],
+  "rows": [
+    {
+      "id": "S1-01",
+      "kind": "S1 numbered row",
+      "sourceAuditPointer": "/0",
+      "draftMatrixPointer": "/rows/0",
+      "issueBodyLine": 164,
+      "heading": "\u00a77.1 \u2014 S1 acceptance rows",
+      "filedQuoteSha256": "1fb435df594bbbd8623fa588de45e81c19d545e74c886bd3fd5dd68e03f71c8b",
+      "preparedFacts": [
+        "Canonical generator changes, source-scope algebra, generated CSS/offline/manifest parity and generated-only mutation controls have source/test anchors; an existing root-owned two-build receipt is retained."
+      ],
+      "anchors": [
+        {
+          "file": "docs/state-contracts/R003B-S1.md",
+          "line": 420,
+          "fileLine": "docs/state-contracts/R003B-S1.md:420",
+          "label": "Contract mapping for S1-01",
+          "fileDigestRef": "docs/state-contracts/R003B-S1.md"
+        },
+        {
+          "file": "tools/build_native.py",
+          "line": 106,
+          "fileLine": "tools/build_native.py:106",
+          "label": "css='''.real-sky-canvas{",
+          "fileDigestRef": "tools/build_native.py"
+        },
+        {
+          "file": "tools/build_native.py",
+          "line": 110,
+          "fileLine": "tools/build_native.py:110",
+          "label": ".real-sky-preview{",
+          "fileDigestRef": "tools/build_native.py"
+        },
+        {
+          "file": "tests/r003b-s1-geometry.test.cjs",
+          "line": 41,
+          "fileLine": "tests/r003b-s1-geometry.test.cjs:41",
+          "label": "generator source changes only",
+          "fileDigestRef": "tests/r003b-s1-geometry.test.cjs"
+        },
+        {
+          "file": "tests/r003b-s1-geometry.test.cjs",
+          "line": 48,
+          "fileLine": "tests/r003b-s1-geometry.test.cjs:48",
+          "label": "generated stylesheet and offline",
+          "fileDigestRef": "tests/r003b-s1-geometry.test.cjs"
+        }
+      ],
+      "existingReceiptRefs": [
+        "S1_FOCUSED_FINAL",
+        "S1_ISOLATED_BUILDS",
+        "S1_ARCHIVE_PROTOCOL_FINAL"
+      ],
+      "remainingRequirements": [
+        "Root must bind final authored/generated identities, two-build provenance, V1/payload/census and hosted J1 qualification. Algebra and focused parity are not the entire row."
+      ],
+      "draftRemainingEvidenceKinds": [
+        "local-gates",
+        "hosted-gates",
+        "record"
+      ],
+      "wholeRowVerdictIssued": false,
+      "nativeObservationProvidedByMap": false,
+      "currentFocusedReceiptRef": "S1_ARCHIVE_PROTOCOL_FINAL"
+    },
+    {
+      "id": "S1-02",
+      "kind": "S1 numbered row",
+      "sourceAuditPointer": "/1",
+      "draftMatrixPointer": "/rows/1",
+      "issueBodyLine": 165,
+      "heading": "\u00a77.1 \u2014 S1 acceptance rows",
+      "filedQuoteSha256": "940eecdc30a4e66719cb4c9a84bc6c6617eaf668b3c75b85f5fc3d070655cb46",
+      "preparedFacts": [
+        "The geometry caller acquires preview/refined rectangles and backing/CSS ratios, then applies the individual inset restoration; per-capture failures are checkpointed before persistence."
+      ],
+      "anchors": [
+        {
+          "file": "docs/state-contracts/R003B-S1.md",
+          "line": 421,
+          "fileLine": "docs/state-contracts/R003B-S1.md:421",
+          "label": "Contract mapping for S1-02",
+          "fileDigestRef": "docs/state-contracts/R003B-S1.md"
+        },
+        {
+          "file": "tools/qa/r003b_s1_campaign.cjs",
+          "line": 63,
+          "fileLine": "tools/qa/r003b_s1_campaign.cjs:63",
+          "label": "function runGeometry(",
+          "fileDigestRef": "tools/qa/r003b_s1_campaign.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_campaign.cjs",
+          "line": 110,
+          "fileLine": "tools/qa/r003b_s1_campaign.cjs:110",
+          "label": "function observeBase(role,stage,base)",
+          "fileDigestRef": "tools/qa/r003b_s1_campaign.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_capture.cjs",
+          "line": 53,
+          "fileLine": "tools/qa/r003b_s1_capture.cjs:53",
+          "label": "function stateRead(",
+          "fileDigestRef": "tools/qa/r003b_s1_capture.cjs"
+        },
+        {
+          "file": "tests/r003b-s1-geometry.test.cjs",
+          "line": 31,
+          "fileLine": "tests/r003b-s1-geometry.test.cjs:31",
+          "label": "fills the 325x530 border-box",
+          "fileDigestRef": "tests/r003b-s1-geometry.test.cjs"
+        },
+        {
+          "file": "tests/r003b-s1-geometry.test.cjs",
+          "line": 36,
+          "fileLine": "tests/r003b-s1-geometry.test.cjs:36",
+          "label": "single-rule inset restoration",
+          "fileDigestRef": "tests/r003b-s1-geometry.test.cjs"
+        },
+        {
+          "file": "tests/r003b-s1-campaign.test.cjs",
+          "line": 94,
+          "fileLine": "tests/r003b-s1-campaign.test.cjs:94",
+          "label": "geometry checkpoints a conclusive",
+          "fileDigestRef": "tests/r003b-s1-campaign.test.cjs"
+        }
+      ],
+      "existingReceiptRefs": [
+        "S1_FOCUSED_FINAL",
+        "S1_PRIOR_HEAD_NEGATIVE_CONTROL",
+        "S1_ARCHIVE_PROTOCOL_FINAL"
+      ],
+      "remainingRequirements": [
+        "Observe both actual canvases and rejected individual-rule mutants in Chromium, Firefox and WebKit at DPR1, on the exact admitted subjects."
+      ],
+      "draftRemainingEvidenceKinds": [
+        "native"
+      ],
+      "wholeRowVerdictIssued": false,
+      "nativeObservationProvidedByMap": false,
+      "currentFocusedReceiptRef": "S1_ARCHIVE_PROTOCOL_FINAL"
+    },
+    {
+      "id": "S1-03",
+      "kind": "S1 numbered row",
+      "sourceAuditPointer": "/2",
+      "draftMatrixPointer": "/rows/2",
+      "issueBodyLine": 166,
+      "heading": "\u00a77.1 \u2014 S1 acceptance rows",
+      "filedQuoteSha256": "78821a4e6890d9d8cf51d0914c325284799a804c571ae17f608ad91c51f45194",
+      "preparedFacts": [
+        "Frozen box census, rounded-outline outside pixels, straight border and host-coordinate shadow comparison are implemented; the primary iframe and additional roomy shadow assay are distinct."
+      ],
+      "anchors": [
+        {
+          "file": "docs/state-contracts/R003B-S1.md",
+          "line": 422,
+          "fileLine": "docs/state-contracts/R003B-S1.md:422",
+          "label": "Contract mapping for S1-03",
+          "fileDigestRef": "docs/state-contracts/R003B-S1.md"
+        },
+        {
+          "file": "tools/qa/r003b_s1_compare.cjs",
+          "line": 4,
+          "fileLine": "tools/qa/r003b_s1_compare.cjs:4",
+          "label": "const FROZEN=",
+          "fileDigestRef": "tools/qa/r003b_s1_compare.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_compare.cjs",
+          "line": 52,
+          "fileLine": "tools/qa/r003b_s1_compare.cjs:52",
+          "label": "function compareTriplet(",
+          "fileDigestRef": "tools/qa/r003b_s1_compare.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_analysis.cjs",
+          "line": 50,
+          "fileLine": "tools/qa/r003b_s1_analysis.cjs:50",
+          "label": "function regionMasks(",
+          "fileDigestRef": "tools/qa/r003b_s1_analysis.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_campaign.cjs",
+          "line": 85,
+          "fileLine": "tools/qa/r003b_s1_campaign.cjs:85",
+          "label": "once('overflow'",
+          "fileDigestRef": "tools/qa/r003b_s1_campaign.cjs"
+        },
+        {
+          "file": "tests/r003b-s1-campaign.test.cjs",
+          "line": 27,
+          "fileLine": "tests/r003b-s1-campaign.test.cjs:27",
+          "label": "roomy shadow assay",
+          "fileDigestRef": "tests/r003b-s1-campaign.test.cjs"
+        },
+        {
+          "file": "tests/r003b-s1-instruments.test.cjs",
+          "line": 11,
+          "fileLine": "tests/r003b-s1-instruments.test.cjs:11",
+          "label": "host coordinate frame measures shadow",
+          "fileDigestRef": "tests/r003b-s1-instruments.test.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_compare.cjs",
+          "line": 52,
+          "fileLine": "tools/qa/r003b_s1_compare.cjs:52",
+          "label": "function compareTriplet(",
+          "fileDigestRef": "tools/qa/r003b_s1_compare.cjs"
+        }
+      ],
+      "existingReceiptRefs": [
+        "S1_FOCUSED_FINAL",
+        "S1_PRIOR_HEAD_NEGATIVE_CONTROL",
+        "S1_ARCHIVE_PROTOCOL_FINAL",
+        "S1_ARCHIVE_PROTOCOL_RED",
+        "S1_ARCHIVE_PRIOR_HEAD_RED"
+      ],
+      "remainingRequirements": [
+        "Matched native DPR1/2 baseline/control/candidate captures, unchanged protected boxes/pixels and an effective overflow-visible discriminator remain required."
+      ],
+      "draftRemainingEvidenceKinds": [
+        "native",
+        "visual-review"
+      ],
+      "wholeRowVerdictIssued": false,
+      "nativeObservationProvidedByMap": false,
+      "currentFocusedReceiptRef": "S1_ARCHIVE_PROTOCOL_FINAL"
+    },
+    {
+      "id": "S1-04",
+      "kind": "S1 numbered row",
+      "sourceAuditPointer": "/3",
+      "draftMatrixPointer": "/rows/3",
+      "issueBodyLine": 167,
+      "heading": "\u00a77.1 \u2014 S1 acceptance rows",
+      "filedQuoteSha256": "23faad24779cd1e711308c5bb0d63ff40093a8fbc01d16650264d67b470f7424",
+      "preparedFacts": [
+        "The campaign lists fractional DPR and DPR2 cells and the measured edge-band/one-pixel-offset route; the contract calls for current disclosed figures rather than donor numbers."
+      ],
+      "anchors": [
+        {
+          "file": "docs/state-contracts/R003B-S1.md",
+          "line": 423,
+          "fileLine": "docs/state-contracts/R003B-S1.md:423",
+          "label": "Contract mapping for S1-04",
+          "fileDigestRef": "docs/state-contracts/R003B-S1.md"
+        },
+        {
+          "file": "tools/qa/r003b_s1_campaign.cjs",
+          "line": 18,
+          "fileLine": "tools/qa/r003b_s1_campaign.cjs:18",
+          "label": "for(const dpr of [1.25,1.5,2])",
+          "fileDigestRef": "tools/qa/r003b_s1_campaign.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_campaign.cjs",
+          "line": 87,
+          "fileLine": "tools/qa/r003b_s1_campaign.cjs:87",
+          "label": "once('offset1'",
+          "fileDigestRef": "tools/qa/r003b_s1_campaign.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_analysis.cjs",
+          "line": 50,
+          "fileLine": "tools/qa/r003b_s1_analysis.cjs:50",
+          "label": "function regionMasks(",
+          "fileDigestRef": "tools/qa/r003b_s1_analysis.cjs"
+        },
+        {
+          "file": "tests/r003b-s1-campaign.test.cjs",
+          "line": 5,
+          "fileLine": "tests/r003b-s1-campaign.test.cjs:5",
+          "label": "campaign declares every numbered row",
+          "fileDigestRef": "tests/r003b-s1-campaign.test.cjs"
+        }
+      ],
+      "existingReceiptRefs": [
+        "S1_FOCUSED_FINAL",
+        "S1_ARCHIVE_PROTOCOL_FINAL"
+      ],
+      "remainingRequirements": [
+        "Obtain and disclose actual DPR1.25/1.5/2 ratios, edge/corner statistics, outside/box results and rejected DPR2 offset control in all three engines, including Firefox/WebKit200% behavior. Historical values and exact-1:1 claims do not substitute for these observations."
+      ],
+      "draftRemainingEvidenceKinds": [
+        "native",
+        "owner"
+      ],
+      "wholeRowVerdictIssued": false,
+      "nativeObservationProvidedByMap": false,
+      "currentFocusedReceiptRef": "S1_ARCHIVE_PROTOCOL_FINAL"
+    },
+    {
+      "id": "S1-05",
+      "kind": "S1 numbered row",
+      "sourceAuditPointer": "/4",
+      "draftMatrixPointer": "/rows/4",
+      "issueBodyLine": 168,
+      "heading": "\u00a77.1 \u2014 S1 acceptance rows",
+      "filedQuoteSha256": "c58bcef3c60ede0f3624c244c2267cf8d06a60f88f4305d9055644a6e91c7417",
+      "preparedFacts": [
+        "The mask is a 1.5 CSS-pixel inner rounded-corner ring; all four corners receive 8x crops. Ring-versus-square and outside-outline controls are present."
+      ],
+      "anchors": [
+        {
+          "file": "docs/state-contracts/R003B-S1.md",
+          "line": 424,
+          "fileLine": "docs/state-contracts/R003B-S1.md:424",
+          "label": "Contract mapping for S1-05",
+          "fileDigestRef": "docs/state-contracts/R003B-S1.md"
+        },
+        {
+          "file": "tools/qa/r003b_s1_analysis.cjs",
+          "line": 50,
+          "fileLine": "tools/qa/r003b_s1_analysis.cjs:50",
+          "label": "function regionMasks(",
+          "fileDigestRef": "tools/qa/r003b_s1_analysis.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_campaign.cjs",
+          "line": 44,
+          "fileLine": "tools/qa/r003b_s1_campaign.cjs:44",
+          "label": "function crops(",
+          "fileDigestRef": "tools/qa/r003b_s1_campaign.cjs"
+        },
+        {
+          "file": "tests/r003b-s1-instruments.test.cjs",
+          "line": 10,
+          "fileLine": "tests/r003b-s1-instruments.test.cjs:10",
+          "label": "inner corner ring rejects",
+          "fileDigestRef": "tests/r003b-s1-instruments.test.cjs"
+        }
+      ],
+      "existingReceiptRefs": [
+        "S1_FOCUSED_FINAL",
+        "S1_ARCHIVE_PROTOCOL_FINAL"
+      ],
+      "remainingRequirements": [
+        "Retain current native four-corner captures and same-tree zero-ring controls at required DPRs, then obtain the owner appearance judgment."
+      ],
+      "draftRemainingEvidenceKinds": [
+        "native",
+        "owner"
+      ],
+      "wholeRowVerdictIssued": false,
+      "nativeObservationProvidedByMap": false,
+      "currentFocusedReceiptRef": "S1_ARCHIVE_PROTOCOL_FINAL"
+    },
+    {
+      "id": "S1-06",
+      "kind": "S1 numbered row",
+      "sourceAuditPointer": "/5",
+      "draftMatrixPointer": "/rows/5",
+      "issueBodyLine": 169,
+      "heading": "\u00a77.1 \u2014 S1 acceptance rows",
+      "filedQuoteSha256": "280e2242483a33adfa6745a5e8fa24d852f6265000738c3e5c93ce1ac28250ba",
+      "preparedFacts": [
+        "The comparator records regional control envelopes, histograms and every excess pixel with attribution; a two-pixel offset and actual layout reversal are separate discriminators. Incomplete reversal has no premature interior verdict."
+      ],
+      "anchors": [
+        {
+          "file": "docs/state-contracts/R003B-S1.md",
+          "line": 425,
+          "fileLine": "docs/state-contracts/R003B-S1.md:425",
+          "label": "Contract mapping for S1-06",
+          "fileDigestRef": "docs/state-contracts/R003B-S1.md"
+        },
+        {
+          "file": "tools/qa/r003b_s1_analysis.cjs",
+          "line": 53,
+          "fileLine": "tools/qa/r003b_s1_analysis.cjs:53",
+          "label": "function comparePixels(",
+          "fileDigestRef": "tools/qa/r003b_s1_analysis.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_compare.cjs",
+          "line": 52,
+          "fileLine": "tools/qa/r003b_s1_compare.cjs:52",
+          "label": "function compareTriplet(",
+          "fileDigestRef": "tools/qa/r003b_s1_compare.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_campaign.cjs",
+          "line": 86,
+          "fileLine": "tools/qa/r003b_s1_campaign.cjs:86",
+          "label": "once('offset2'",
+          "fileDigestRef": "tools/qa/r003b_s1_campaign.cjs"
+        },
+        {
+          "file": "tests/r003b-s1-instruments.test.cjs",
+          "line": 12,
+          "fileLine": "tests/r003b-s1-instruments.test.cjs:12",
+          "label": "every excess pixel is enumerated",
+          "fileDigestRef": "tests/r003b-s1-instruments.test.cjs"
+        },
+        {
+          "file": "tests/r003b-s1-instruments.test.cjs",
+          "line": 15,
+          "fileLine": "tests/r003b-s1-instruments.test.cjs:15",
+          "label": "glass attribution uses an actual layout-reversal",
+          "fileDigestRef": "tests/r003b-s1-instruments.test.cjs"
+        },
+        {
+          "file": "tests/r003b-s1-campaign.test.cjs",
+          "line": 104,
+          "fileLine": "tests/r003b-s1-campaign.test.cjs:104",
+          "label": "geometry refuses a premature interior failure",
+          "fileDigestRef": "tests/r003b-s1-campaign.test.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_compare.cjs",
+          "line": 52,
+          "fileLine": "tools/qa/r003b_s1_compare.cjs:52",
+          "label": "function compareTriplet(",
+          "fileDigestRef": "tools/qa/r003b_s1_compare.cjs"
+        }
+      ],
+      "existingReceiptRefs": [
+        "S1_FOCUSED_FINAL",
+        "S1_PRIOR_HEAD_NEGATIVE_CONTROL",
+        "S1_ARCHIVE_PROTOCOL_FINAL",
+        "S1_ARCHIVE_PROTOCOL_RED",
+        "S1_ARCHIVE_PRIOR_HEAD_RED"
+      ],
+      "remainingRequirements": [
+        "Run owner/day/fajr/night in both preview/refined stages across three engines, retain per-pixel explanations and rejected controls, and review every unexplained change without widening the acceptance envelope."
+      ],
+      "draftRemainingEvidenceKinds": [
+        "native",
+        "visual-review"
+      ],
+      "wholeRowVerdictIssued": false,
+      "nativeObservationProvidedByMap": false,
+      "currentFocusedReceiptRef": "S1_ARCHIVE_PROTOCOL_FINAL"
+    },
+    {
+      "id": "S1-07",
+      "kind": "S1 numbered row",
+      "sourceAuditPointer": "/6",
+      "draftMatrixPointer": "/rows/6",
+      "issueBodyLine": 170,
+      "heading": "\u00a77.1 \u2014 S1 acceptance rows",
+      "filedQuoteSha256": "70679114bd8bda45323d90d62d54847e188dc26585fe6971b4a3e422e32dac3b",
+      "preparedFacts": [
+        "Registration derives the literal filed sky-canvas field from observed rectangles/backing positions and measured fit/control envelopes. DOM horizon invariance, actual canvas-horizon evidence, physical Moon-owner diagnostics and actual-presenter opacity arithmetic are distinct records."
+      ],
+      "anchors": [
+        {
+          "file": "docs/state-contracts/R003B-S1.md",
+          "line": 426,
+          "fileLine": "docs/state-contracts/R003B-S1.md:426",
+          "label": "Contract mapping for S1-07",
+          "fileDigestRef": "docs/state-contracts/R003B-S1.md"
+        },
+        {
+          "file": "tools/qa/r003b_s1_compare.cjs",
+          "line": 123,
+          "fileLine": "tools/qa/r003b_s1_compare.cjs:123",
+          "label": "function registrationField(",
+          "fileDigestRef": "tools/qa/r003b_s1_compare.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_compare.cjs",
+          "line": 223,
+          "fileLine": "tools/qa/r003b_s1_compare.cjs:223",
+          "label": "function compareRegistration(",
+          "fileDigestRef": "tools/qa/r003b_s1_compare.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_compare.cjs",
+          "line": 134,
+          "fileLine": "tools/qa/r003b_s1_compare.cjs:134",
+          "label": "function verifyMoonOpacity(",
+          "fileDigestRef": "tools/qa/r003b_s1_compare.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_capture.cjs",
+          "line": 202,
+          "fileLine": "tools/qa/r003b_s1_capture.cjs:202",
+          "label": "function collectS1Registration(",
+          "fileDigestRef": "tools/qa/r003b_s1_capture.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_capture.cjs",
+          "line": 256,
+          "fileLine": "tools/qa/r003b_s1_capture.cjs:256",
+          "label": "function collectRegistrationMutant(",
+          "fileDigestRef": "tools/qa/r003b_s1_capture.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_analysis.cjs",
+          "line": 65,
+          "fileLine": "tools/qa/r003b_s1_analysis.cjs:65",
+          "label": "function moonRoundoffModel(",
+          "fileDigestRef": "tools/qa/r003b_s1_analysis.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_analysis.cjs",
+          "line": 163,
+          "fileLine": "tools/qa/r003b_s1_analysis.cjs:163",
+          "label": "function moonContribution(",
+          "fileDigestRef": "tools/qa/r003b_s1_analysis.cjs"
+        },
+        {
+          "file": "tests/r003b-s1-acquisition.test.cjs",
+          "line": 107,
+          "fileLine": "tests/r003b-s1-acquisition.test.cjs:107",
+          "label": "actual opaque presenter admits",
+          "fileDigestRef": "tests/r003b-s1-acquisition.test.cjs"
+        },
+        {
+          "file": "tests/r003b-s1-acquisition.test.cjs",
+          "line": 122,
+          "fileLine": "tests/r003b-s1-acquisition.test.cjs:122",
+          "label": "actual presenter numerical admission retains",
+          "fileDigestRef": "tests/r003b-s1-acquisition.test.cjs"
+        },
+        {
+          "file": "tests/r003b-s1-custody.test.cjs",
+          "line": 73,
+          "fileLine": "tests/r003b-s1-custody.test.cjs:73",
+          "label": "current Moon owner diagnostic cannot replace",
+          "fileDigestRef": "tests/r003b-s1-custody.test.cjs"
+        },
+        {
+          "file": "tests/r003b-s1-custody.test.cjs",
+          "line": 61,
+          "fileLine": "tests/r003b-s1-custody.test.cjs:61",
+          "label": "integer DOM horizon rows are not admitted",
+          "fileDigestRef": "tests/r003b-s1-custody.test.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_analysis.cjs",
+          "line": 13,
+          "fileLine": "tools/qa/r003b_s1_analysis.cjs:13",
+          "label": "function observationProtocol(",
+          "fileDigestRef": "tools/qa/r003b_s1_analysis.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_analysis.cjs",
+          "line": 154,
+          "fileLine": "tools/qa/r003b_s1_analysis.cjs:154",
+          "label": "function moonPresentedBinding(",
+          "fileDigestRef": "tools/qa/r003b_s1_analysis.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_analysis.cjs",
+          "line": 163,
+          "fileLine": "tools/qa/r003b_s1_analysis.cjs:163",
+          "label": "function moonContribution(",
+          "fileDigestRef": "tools/qa/r003b_s1_analysis.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_compare.cjs",
+          "line": 134,
+          "fileLine": "tools/qa/r003b_s1_compare.cjs:134",
+          "label": "function verifyMoonOpacity(",
+          "fileDigestRef": "tools/qa/r003b_s1_compare.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_capture.cjs",
+          "line": 122,
+          "fileLine": "tools/qa/r003b_s1_capture.cjs:122",
+          "label": "function probeMoonContribution(",
+          "fileDigestRef": "tools/qa/r003b_s1_capture.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_capture.cjs",
+          "line": 180,
+          "fileLine": "tools/qa/r003b_s1_capture.cjs:180",
+          "label": "function archiveMoonProbe(",
+          "fileDigestRef": "tools/qa/r003b_s1_capture.cjs"
+        }
+      ],
+      "existingReceiptRefs": [
+        "S1_FOCUSED_FINAL",
+        "S1_PRIOR_HEAD_NEGATIVE_CONTROL",
+        "S1_INITIAL_PRESENTER_RED",
+        "S1_ARCHIVE_PROTOCOL_FINAL",
+        "S1_ARCHIVE_PROTOCOL_RED",
+        "S1_ARCHIVE_PRIOR_HEAD_RED"
+      ],
+      "remainingRequirements": [
+        "Native three-engine halo/cirrus and five-phase evidence, all 60 synchronized seven-arm opacity observations per role, planted-star/3px controls and zero new-Moon light remain required. The dashed DOM horizon does not supply actual canvas-horizon registration. The literal filed Moon field cannot be silently replaced with a zero physical-owner transform; the owner/model question remains explicit. See specialTopics for separate derivation and unresolved questions."
+      ],
+      "draftRemainingEvidenceKinds": [
+        "native",
+        "visual-review",
+        "combined-tree"
+      ],
+      "wholeRowVerdictIssued": false,
+      "nativeObservationProvidedByMap": false,
+      "currentFocusedReceiptRef": "S1_ARCHIVE_PROTOCOL_FINAL"
+    },
+    {
+      "id": "S1-08",
+      "kind": "S1 numbered row",
+      "sourceAuditPointer": "/7",
+      "draftMatrixPointer": "/rows/7",
+      "issueBodyLine": 171,
+      "heading": "\u00a77.1 \u2014 S1 acceptance rows",
+      "filedQuoteSha256": "aa2f57f7b28fae965880bf759824320d073a8baf9c0c81df2d437d2138e58527",
+      "preparedFacts": [
+        "Four filed weather recipes, actual rain-owner origin reads, baked/DOM cloud fitting, synthetic0.5px calibration and actual1px offset observations are wired to immediate failure checkpoints."
+      ],
+      "anchors": [
+        {
+          "file": "docs/state-contracts/R003B-S1.md",
+          "line": 427,
+          "fileLine": "docs/state-contracts/R003B-S1.md:427",
+          "label": "Contract mapping for S1-08",
+          "fileDigestRef": "docs/state-contracts/R003B-S1.md"
+        },
+        {
+          "file": "tools/qa/r003b_s1_campaign.cjs",
+          "line": 12,
+          "fileLine": "tools/qa/r003b_s1_campaign.cjs:12",
+          "label": "const WEATHER=",
+          "fileDigestRef": "tools/qa/r003b_s1_campaign.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_campaign.cjs",
+          "line": 137,
+          "fileLine": "tools/qa/r003b_s1_campaign.cjs:137",
+          "label": "function runWeather(",
+          "fileDigestRef": "tools/qa/r003b_s1_campaign.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_campaign.cjs",
+          "line": 39,
+          "fileLine": "tools/qa/r003b_s1_campaign.cjs:39",
+          "label": "function weatherAdmission(",
+          "fileDigestRef": "tools/qa/r003b_s1_campaign.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_analysis.cjs",
+          "line": 245,
+          "fileLine": "tools/qa/r003b_s1_analysis.cjs:245",
+          "label": "function estimateCloudShift(",
+          "fileDigestRef": "tools/qa/r003b_s1_analysis.cjs"
+        },
+        {
+          "file": "tests/r003b-s1-acquisition.test.cjs",
+          "line": 31,
+          "fileLine": "tests/r003b-s1-acquisition.test.cjs:31",
+          "label": "rain-origin observation reads",
+          "fileDigestRef": "tests/r003b-s1-acquisition.test.cjs"
+        },
+        {
+          "file": "tests/r003b-s1-instruments.test.cjs",
+          "line": 21,
+          "fileLine": "tests/r003b-s1-instruments.test.cjs:21",
+          "label": "cloud registration estimator recovers",
+          "fileDigestRef": "tests/r003b-s1-instruments.test.cjs"
+        },
+        {
+          "file": "tests/r003b-s1-campaign.test.cjs",
+          "line": 35,
+          "fileLine": "tests/r003b-s1-campaign.test.cjs:35",
+          "label": "wet cells refuse dry",
+          "fileDigestRef": "tests/r003b-s1-campaign.test.cjs"
+        }
+      ],
+      "existingReceiptRefs": [
+        "S1_FOCUSED_FINAL",
+        "S1_PRIOR_HEAD_NEGATIVE_CONTROL",
+        "S1_ARCHIVE_PROTOCOL_FINAL"
+      ],
+      "remainingRequirements": [
+        "Execute every required weather cell in three engines; retain actual registration, rain origins, weather admission and both discriminators. Preserve the unexplained absent CSS-predicted cloud shift as an observation."
+      ],
+      "draftRemainingEvidenceKinds": [
+        "native",
+        "visual-review"
+      ],
+      "wholeRowVerdictIssued": false,
+      "nativeObservationProvidedByMap": false,
+      "currentFocusedReceiptRef": "S1_ARCHIVE_PROTOCOL_FINAL"
+    },
+    {
+      "id": "S1-09",
+      "kind": "S1 numbered row",
+      "sourceAuditPointer": "/8",
+      "draftMatrixPointer": "/rows/8",
+      "issueBodyLine": 172,
+      "heading": "\u00a77.1 \u2014 S1 acceptance rows",
+      "filedQuoteSha256": "066e4fe40f2e91178196869e11735beb1b64e7395fecd68b40e5567ebe3403a7",
+      "preparedFacts": [
+        "The handoff sampler uses native50ms deadlines, before/after stage/publication identity and actual gaps; the caller measures available stable stage pairs and the preview1px discriminator before later I/O."
+      ],
+      "anchors": [
+        {
+          "file": "docs/state-contracts/R003B-S1.md",
+          "line": 428,
+          "fileLine": "docs/state-contracts/R003B-S1.md:428",
+          "label": "Contract mapping for S1-09",
+          "fileDigestRef": "docs/state-contracts/R003B-S1.md"
+        },
+        {
+          "file": "tools/qa/r003b_s1_capture.cjs",
+          "line": 101,
+          "fileLine": "tools/qa/r003b_s1_capture.cjs:101",
+          "label": "function captureSeries(",
+          "fileDigestRef": "tools/qa/r003b_s1_capture.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_analysis.cjs",
+          "line": 182,
+          "fileLine": "tools/qa/r003b_s1_analysis.cjs:182",
+          "label": "function seriesCoverage(",
+          "fileDigestRef": "tools/qa/r003b_s1_analysis.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_campaign.cjs",
+          "line": 194,
+          "fileLine": "tools/qa/r003b_s1_campaign.cjs:194",
+          "label": "function handoffMetrics(",
+          "fileDigestRef": "tools/qa/r003b_s1_campaign.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_campaign.cjs",
+          "line": 222,
+          "fileLine": "tools/qa/r003b_s1_campaign.cjs:222",
+          "label": "function runHandoff(",
+          "fileDigestRef": "tools/qa/r003b_s1_campaign.cjs"
+        },
+        {
+          "file": "tests/r003b-s1-campaign.test.cjs",
+          "line": 23,
+          "fileLine": "tests/r003b-s1-campaign.test.cjs:23",
+          "label": "ordinary first-paint and native timing",
+          "fileDigestRef": "tests/r003b-s1-campaign.test.cjs"
+        },
+        {
+          "file": "tests/r003b-s1-instruments.test.cjs",
+          "line": 55,
+          "fileLine": "tests/r003b-s1-instruments.test.cjs:55",
+          "label": "first-paint series records native cadence gaps",
+          "fileDigestRef": "tests/r003b-s1-instruments.test.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_campaign.cjs",
+          "line": 213,
+          "fileLine": "tools/qa/r003b_s1_campaign.cjs:213",
+          "label": "function adjudicateHandoff(",
+          "fileDigestRef": "tools/qa/r003b_s1_campaign.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_campaign.cjs",
+          "line": 194,
+          "fileLine": "tools/qa/r003b_s1_campaign.cjs:194",
+          "label": "function handoffMetrics(",
+          "fileDigestRef": "tools/qa/r003b_s1_campaign.cjs"
+        }
+      ],
+      "existingReceiptRefs": [
+        "S1_FOCUSED_FINAL",
+        "S1_PRIOR_HEAD_NEGATIVE_CONTROL",
+        "S1_ARCHIVE_PROTOCOL_FINAL",
+        "S1_ARCHIVE_PROTOCOL_RED",
+        "S1_ARCHIVE_PRIOR_HEAD_RED"
+      ],
+      "remainingRequirements": [
+        "Acquire complete native owner/night first-paint\u2192preview\u2192refined sequences in each engine. Missing stages, races and missed cadence cannot earn PASS; actual displacement/card jumps and the rejected preview offset must be retained."
+      ],
+      "draftRemainingEvidenceKinds": [
+        "native",
+        "owner-if-amendment"
+      ],
+      "wholeRowVerdictIssued": false,
+      "nativeObservationProvidedByMap": false,
+      "currentFocusedReceiptRef": "S1_ARCHIVE_PROTOCOL_FINAL"
+    },
+    {
+      "id": "S1-10",
+      "kind": "S1 numbered row",
+      "sourceAuditPointer": "/9",
+      "draftMatrixPointer": "/rows/9",
+      "issueBodyLine": 173,
+      "heading": "\u00a77.1 \u2014 S1 acceptance rows",
+      "filedQuoteSha256": "3fee8b739688c5140d3d9032986a5a132561111400cdae1f0c4248829c2c6f59",
+      "preparedFacts": [
+        "Star peak/half-max and Moon limb sharpness, actual baseline-layout restoration, and a20-native-second live R0035 route use the existing two displayed canvases and captured masks/patch errors."
+      ],
+      "anchors": [
+        {
+          "file": "docs/state-contracts/R003B-S1.md",
+          "line": 429,
+          "fileLine": "docs/state-contracts/R003B-S1.md:429",
+          "label": "Contract mapping for S1-10",
+          "fileDigestRef": "docs/state-contracts/R003B-S1.md"
+        },
+        {
+          "file": "tools/qa/r003b_s1_analysis.cjs",
+          "line": 233,
+          "fileLine": "tools/qa/r003b_s1_analysis.cjs:233",
+          "label": "function starSharpness(",
+          "fileDigestRef": "tools/qa/r003b_s1_analysis.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_analysis.cjs",
+          "line": 255,
+          "fileLine": "tools/qa/r003b_s1_analysis.cjs:255",
+          "label": "function moonSharpness(",
+          "fileDigestRef": "tools/qa/r003b_s1_analysis.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_campaign.cjs",
+          "line": 88,
+          "fileLine": "tools/qa/r003b_s1_campaign.cjs:88",
+          "label": "once('baselineLayout'",
+          "fileDigestRef": "tools/qa/r003b_s1_campaign.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_campaign.cjs",
+          "line": 246,
+          "fileLine": "tools/qa/r003b_s1_campaign.cjs:246",
+          "label": "function runScintillation(",
+          "fileDigestRef": "tools/qa/r003b_s1_campaign.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_capture.cjs",
+          "line": 53,
+          "fileLine": "tools/qa/r003b_s1_capture.cjs:53",
+          "label": "function stateRead(",
+          "fileDigestRef": "tools/qa/r003b_s1_capture.cjs"
+        },
+        {
+          "file": "tests/r003b-s1-instruments.test.cjs",
+          "line": 53,
+          "fileLine": "tests/r003b-s1-instruments.test.cjs:53",
+          "label": "star sharpness measures peak",
+          "fileDigestRef": "tests/r003b-s1-instruments.test.cjs"
+        },
+        {
+          "file": "tests/r003b-s1-instruments.test.cjs",
+          "line": 54,
+          "fileLine": "tests/r003b-s1-instruments.test.cjs:54",
+          "label": "Moon sharpness measures",
+          "fileDigestRef": "tests/r003b-s1-instruments.test.cjs"
+        },
+        {
+          "file": "tests/r003b-s1-campaign.test.cjs",
+          "line": 95,
+          "fileLine": "tests/r003b-s1-campaign.test.cjs:95",
+          "label": "live scintillation checkpoints",
+          "fileDigestRef": "tests/r003b-s1-campaign.test.cjs"
+        }
+      ],
+      "existingReceiptRefs": [
+        "S1_FOCUSED_FINAL",
+        "S1_PRIOR_HEAD_NEGATIVE_CONTROL",
+        "S1_ARCHIVE_PROTOCOL_FINAL"
+      ],
+      "remainingRequirements": [
+        "Obtain current preview/refined sharpness, restoration evidence, actual R0035/twinkle/Moon-mask observations and required native motion clips. Star/night-sky, physical/experiential and owner judgments remain separate requirements."
+      ],
+      "draftRemainingEvidenceKinds": [
+        "native",
+        "visual-review",
+        "owner",
+        "combined-tree"
+      ],
+      "wholeRowVerdictIssued": false,
+      "nativeObservationProvidedByMap": false,
+      "currentFocusedReceiptRef": "S1_ARCHIVE_PROTOCOL_FINAL"
+    },
+    {
+      "id": "S1-11",
+      "kind": "S1 numbered row",
+      "sourceAuditPointer": "/10",
+      "draftMatrixPointer": "/rows/10",
+      "issueBodyLine": 174,
+      "heading": "\u00a77.1 \u2014 S1 acceptance rows",
+      "filedQuoteSha256": "3e46971e71c7437d3f6766f51924ae7a0ae814ad165a95876b1932e902707419",
+      "preparedFacts": [
+        "The periodicity route records residual standard deviation and axis spectra versus measured controls; the contract attributes the accepted bar repair to R0034-A1 and makes no R003B cause/resolution claim."
+      ],
+      "anchors": [
+        {
+          "file": "docs/state-contracts/R003B-S1.md",
+          "line": 430,
+          "fileLine": "docs/state-contracts/R003B-S1.md:430",
+          "label": "Contract mapping for S1-11",
+          "fileDigestRef": "docs/state-contracts/R003B-S1.md"
+        },
+        {
+          "file": "tools/qa/r003b_s1_analysis.cjs",
+          "line": 213,
+          "fileLine": "tools/qa/r003b_s1_analysis.cjs:213",
+          "label": "function periodicity(",
+          "fileDigestRef": "tools/qa/r003b_s1_analysis.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_campaign.cjs",
+          "line": 45,
+          "fileLine": "tools/qa/r003b_s1_campaign.cjs:45",
+          "label": "function regionPeriodicity(",
+          "fileDigestRef": "tools/qa/r003b_s1_campaign.cjs"
+        },
+        {
+          "file": "tests/r003b-s1-instruments.test.cjs",
+          "line": 57,
+          "fileLine": "tests/r003b-s1-instruments.test.cjs:57",
+          "label": "periodicity reports an observed",
+          "fileDigestRef": "tests/r003b-s1-instruments.test.cjs"
+        },
+        {
+          "file": "docs/state-contracts/R003B-S1.md",
+          "line": 57,
+          "fileLine": "docs/state-contracts/R003B-S1.md:57",
+          "label": "The current [R0034-A1 contract]",
+          "fileDigestRef": "docs/state-contracts/R003B-S1.md"
+        },
+        {
+          "file": "tools/qa/r003b_s1_analysis.cjs",
+          "line": 206,
+          "fileLine": "tools/qa/r003b_s1_analysis.cjs:206",
+          "label": "function roundDecimal(",
+          "fileDigestRef": "tools/qa/r003b_s1_analysis.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_analysis.cjs",
+          "line": 213,
+          "fileLine": "tools/qa/r003b_s1_analysis.cjs:213",
+          "label": "function periodicity(",
+          "fileDigestRef": "tools/qa/r003b_s1_analysis.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_campaign.cjs",
+          "line": 45,
+          "fileLine": "tools/qa/r003b_s1_campaign.cjs:45",
+          "label": "function regionPeriodicity(",
+          "fileDigestRef": "tools/qa/r003b_s1_campaign.cjs"
+        }
+      ],
+      "existingReceiptRefs": [
+        "S1_FOCUSED_FINAL",
+        "S1_ARCHIVE_PROTOCOL_FINAL",
+        "S1_ARCHIVE_PROTOCOL_RED",
+        "S1_ARCHIVE_PRIOR_HEAD_RED"
+      ],
+      "remainingRequirements": [
+        "Measure current owner-scene sky/glass periodicity in all three engines and independently review resulting wording. Waiting for an unfinished historical R0034 reproduction is not an added prerequisite."
+      ],
+      "draftRemainingEvidenceKinds": [
+        "native",
+        "independent-review"
+      ],
+      "wholeRowVerdictIssued": false,
+      "nativeObservationProvidedByMap": false,
+      "currentFocusedReceiptRef": "S1_ARCHIVE_PROTOCOL_FINAL"
+    },
+    {
+      "id": "S1-12",
+      "kind": "S1 numbered row",
+      "sourceAuditPointer": "/11",
+      "draftMatrixPointer": "/rows/11",
+      "issueBodyLine": 175,
+      "heading": "\u00a77.1 \u2014 S1 acceptance rows",
+      "filedQuoteSha256": "76977c5df50606e971431f75cb8a610a3564346820d8db6a3c80b0ca17fa4cb4",
+      "preparedFacts": [
+        "Headed Firefox hardware/software requests are enumerated. The aggregate consumes actual S1-02/03/06 rows and both glass stages; a dependency FAIL survives an inconclusive glass path and later persistence failure."
+      ],
+      "anchors": [
+        {
+          "file": "docs/state-contracts/R003B-S1.md",
+          "line": 431,
+          "fileLine": "docs/state-contracts/R003B-S1.md:431",
+          "label": "Contract mapping for S1-12",
+          "fileDigestRef": "docs/state-contracts/R003B-S1.md"
+        },
+        {
+          "file": "tools/qa/r003b_s1_campaign.cjs",
+          "line": 51,
+          "fileLine": "tools/qa/r003b_s1_campaign.cjs:51",
+          "label": "function headedFirefoxVerdict(",
+          "fileDigestRef": "tools/qa/r003b_s1_campaign.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_campaign.cjs",
+          "line": 26,
+          "fileLine": "tools/qa/r003b_s1_campaign.cjs:26",
+          "label": "for(const mode of ['hw','sw'])",
+          "fileDigestRef": "tools/qa/r003b_s1_campaign.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_compare.cjs",
+          "line": 51,
+          "fileLine": "tools/qa/r003b_s1_compare.cjs:51",
+          "label": "function glassVerdict(",
+          "fileDigestRef": "tools/qa/r003b_s1_compare.cjs"
+        },
+        {
+          "file": "tests/r003b-s1-campaign.test.cjs",
+          "line": 31,
+          "fileLine": "tests/r003b-s1-campaign.test.cjs:31",
+          "label": "headed Firefox hardware/software preferences",
+          "fileDigestRef": "tests/r003b-s1-campaign.test.cjs"
+        },
+        {
+          "file": "tests/r003b-s1-campaign.test.cjs",
+          "line": 42,
+          "fileLine": "tests/r003b-s1-campaign.test.cjs:42",
+          "label": "headed Firefox aggregate preserves",
+          "fileDigestRef": "tests/r003b-s1-campaign.test.cjs"
+        },
+        {
+          "file": "tests/r003b-s1-campaign.test.cjs",
+          "line": 109,
+          "fileLine": "tests/r003b-s1-campaign.test.cjs:109",
+          "label": "headed geometry checkpoints the aggregate",
+          "fileDigestRef": "tests/r003b-s1-campaign.test.cjs"
+        }
+      ],
+      "existingReceiptRefs": [
+        "S1_FOCUSED_FINAL",
+        "S1_PRIOR_HEAD_NEGATIVE_CONTROL",
+        "S1_ARCHIVE_PROTOCOL_FINAL"
+      ],
+      "remainingRequirements": [
+        "Run both headed configurations on the intended host, disclose actual backend limitations, and retain geometry/control/glass deltas. A requested preference is not proof of hardware execution; delta\u22640.03 leaves the owner glass path unexercised."
+      ],
+      "draftRemainingEvidenceKinds": [
+        "native-windows",
+        "owner-if-limit"
+      ],
+      "wholeRowVerdictIssued": false,
+      "nativeObservationProvidedByMap": false,
+      "currentFocusedReceiptRef": "S1_ARCHIVE_PROTOCOL_FINAL"
+    },
+    {
+      "id": "S1-13",
+      "kind": "S1 numbered row",
+      "sourceAuditPointer": "/12",
+      "draftMatrixPointer": "/rows/12",
+      "issueBodyLine": 176,
+      "heading": "\u00a77.1 \u2014 S1 acceptance rows",
+      "filedQuoteSha256": "ffdde405142cef0035321795813c57687f329783bfffb80278e2949297f4a59f",
+      "preparedFacts": [
+        "Three native3s repetitions per role, release latency, backing census and displayed area are acquired. Partial outliers are judged only after the full six-control range exists; incomplete work has no PASS."
+      ],
+      "anchors": [
+        {
+          "file": "docs/state-contracts/R003B-S1.md",
+          "line": 432,
+          "fileLine": "docs/state-contracts/R003B-S1.md:432",
+          "label": "Contract mapping for S1-13",
+          "fileDigestRef": "docs/state-contracts/R003B-S1.md"
+        },
+        {
+          "file": "tools/qa/r003b_s1_capture.cjs",
+          "line": 120,
+          "fileLine": "tools/qa/r003b_s1_capture.cjs:120",
+          "label": "function performanceSample(",
+          "fileDigestRef": "tools/qa/r003b_s1_capture.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_analysis.cjs",
+          "line": 183,
+          "fileLine": "tools/qa/r003b_s1_analysis.cjs:183",
+          "label": "function comparePerformance(",
+          "fileDigestRef": "tools/qa/r003b_s1_analysis.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_campaign.cjs",
+          "line": 238,
+          "fileLine": "tools/qa/r003b_s1_campaign.cjs:238",
+          "label": "function runPerformance(",
+          "fileDigestRef": "tools/qa/r003b_s1_campaign.cjs"
+        },
+        {
+          "file": "tests/r003b-s1-instruments.test.cjs",
+          "line": 56,
+          "fileLine": "tests/r003b-s1-instruments.test.cjs:56",
+          "label": "performance requires three samples",
+          "fileDigestRef": "tests/r003b-s1-instruments.test.cjs"
+        },
+        {
+          "file": "tests/r003b-s1-instruments.test.cjs",
+          "line": 59,
+          "fileLine": "tests/r003b-s1-instruments.test.cjs:59",
+          "label": "partial performance never passes",
+          "fileDigestRef": "tests/r003b-s1-instruments.test.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_analysis.cjs",
+          "line": 183,
+          "fileLine": "tools/qa/r003b_s1_analysis.cjs:183",
+          "label": "function comparePerformance(",
+          "fileDigestRef": "tools/qa/r003b_s1_analysis.cjs"
+        }
+      ],
+      "existingReceiptRefs": [
+        "S1_FOCUSED_FINAL",
+        "S1_PRIOR_HEAD_NEGATIVE_CONTROL",
+        "S1_ARCHIVE_PROTOCOL_FINAL",
+        "S1_ARCHIVE_PROTOCOL_RED",
+        "S1_ARCHIVE_PRIOR_HEAD_RED"
+      ],
+      "remainingRequirements": [
+        "Measure all three engines on exact subjects against actual control spread. The backing-byte metric excludes detached R0035 buffers, GPU and process memory; no runtime performance or memory conclusion comes from focused controls."
+      ],
+      "draftRemainingEvidenceKinds": [
+        "native"
+      ],
+      "wholeRowVerdictIssued": false,
+      "nativeObservationProvidedByMap": false,
+      "currentFocusedReceiptRef": "S1_ARCHIVE_PROTOCOL_FINAL"
+    },
+    {
+      "id": "S1-14",
+      "kind": "S1 numbered row",
+      "sourceAuditPointer": "/13",
+      "draftMatrixPointer": "/rows/13",
+      "issueBodyLine": 177,
+      "heading": "\u00a77.1 \u2014 S1 acceptance rows",
+      "filedQuoteSha256": "5d686403364ac2e64fdd4e7755b97cde0b9cdd90f1af8f74026e3f4c2d851443",
+      "preparedFacts": [
+        "The five S1 test files and four S1 tools have population source entries. The current S1 focused receipt is87/87, replacing the draft evidence catalog\u2019s earlier44-test reference for this slice only."
+      ],
+      "anchors": [
+        {
+          "file": "docs/state-contracts/R003B-S1.md",
+          "line": 433,
+          "fileLine": "docs/state-contracts/R003B-S1.md:433",
+          "label": "Contract mapping for S1-14",
+          "fileDigestRef": "docs/state-contracts/R003B-S1.md"
+        },
+        {
+          "file": "tests/regression-population.json",
+          "line": 85,
+          "fileLine": "tests/regression-population.json:85",
+          "label": "\"tests/r003b-s1-acquisition.test.cjs\"",
+          "fileDigestRef": "tests/regression-population.json"
+        },
+        {
+          "file": "tests/regression-population.json",
+          "line": 1723,
+          "fileLine": "tests/regression-population.json:1723",
+          "label": "\"path\": \"tools/qa/r003b_s1_analysis.cjs\"",
+          "fileDigestRef": "tests/regression-population.json"
+        },
+        {
+          "file": "tests/regression-population.json",
+          "line": 2315,
+          "fileLine": "tests/regression-population.json:2315",
+          "label": "\"path\": \"tools/qa/r003b_s1_campaign.cjs\"",
+          "fileDigestRef": "tests/regression-population.json"
+        },
+        {
+          "file": "tools/qa/r003b_s1_campaign.cjs",
+          "line": 263,
+          "fileLine": "tools/qa/r003b_s1_campaign.cjs:263",
+          "label": "function runCell(",
+          "fileDigestRef": "tools/qa/r003b_s1_campaign.cjs"
+        }
+      ],
+      "existingReceiptRefs": [
+        "S1_FOCUSED_FINAL",
+        "S1_ISOLATED_BUILDS",
+        "S1_ARCHIVE_PROTOCOL_FINAL"
+      ],
+      "remainingRequirements": [
+        "Root must bind same-commit census/population registration, the complete observed named-ledger runner verdict, required suites, V1/payload and hosted qualification. Neither focused count nor historical/expected failure counts supply those gates."
+      ],
+      "draftRemainingEvidenceKinds": [
+        "local-gates",
+        "hosted-gates",
+        "record"
+      ],
+      "wholeRowVerdictIssued": false,
+      "nativeObservationProvidedByMap": false,
+      "currentFocusedReceiptRef": "S1_ARCHIVE_PROTOCOL_FINAL"
+    },
+    {
+      "id": "S1-15",
+      "kind": "S1 numbered row",
+      "sourceAuditPointer": "/14",
+      "draftMatrixPointer": "/rows/14",
+      "issueBodyLine": 178,
+      "heading": "\u00a77.1 \u2014 S1 acceptance rows",
+      "filedQuoteSha256": "4fc23976a0e2e9dd83f7ed02bed1cbea8cce09911b89aa3e52bc45d2f22e8483",
+      "preparedFacts": [
+        "The prior independently issued2bfff9a S1 assessment is retained. This map identifies later source/test changes and receipts; it does not issue an independent reassessment."
+      ],
+      "anchors": [
+        {
+          "file": "docs/state-contracts/R003B-S1.md",
+          "line": 434,
+          "fileLine": "docs/state-contracts/R003B-S1.md:434",
+          "label": "Contract mapping for S1-15",
+          "fileDigestRef": "docs/state-contracts/R003B-S1.md"
+        },
+        {
+          "file": "docs/state-contracts/R003B-S1.md",
+          "line": 434,
+          "fileLine": "docs/state-contracts/R003B-S1.md:434",
+          "label": "| S1-15 |",
+          "fileDigestRef": "docs/state-contracts/R003B-S1.md"
+        },
+        {
+          "file": "docs/state-contracts/R003B-S1.md",
+          "line": 8,
+          "fileLine": "docs/state-contracts/R003B-S1.md:8",
+          "label": "Any offline independent assessment",
+          "fileDigestRef": "docs/state-contracts/R003B-S1.md"
+        }
+      ],
+      "existingReceiptRefs": [
+        "S1_FOCUSED_FINAL",
+        "S1_PRIOR_HEAD_NEGATIVE_CONTROL",
+        "PRIOR_INDEPENDENT_ASSESSMENT",
+        "S1_ARCHIVE_PROTOCOL_FINAL"
+      ],
+      "remainingRequirements": [
+        "Root must bind the final immutable candidate and obtain the assigned independent review of the repairs, donor transfer, instruments, contract and applicable evidence. Later native row review is still required."
+      ],
+      "draftRemainingEvidenceKinds": [
+        "independent-review"
+      ],
+      "wholeRowVerdictIssued": false,
+      "nativeObservationProvidedByMap": false,
+      "currentFocusedReceiptRef": "S1_ARCHIVE_PROTOCOL_FINAL"
+    },
+    {
+      "id": "S1-16",
+      "kind": "S1 numbered row",
+      "sourceAuditPointer": "/15",
+      "draftMatrixPointer": "/rows/15",
+      "issueBodyLine": 179,
+      "heading": "\u00a77.1 \u2014 S1 acceptance rows",
+      "filedQuoteSha256": "c30e28f7bed33b07ae93c42a5d89468bb5cae3a56e6c780e05ded2eab52873c3",
+      "preparedFacts": [
+        "D-S1 options remain proposed: adopt, adopt+E, decline or defer. The source contract and decision sheet do not record an accepted owner selection."
+      ],
+      "anchors": [
+        {
+          "file": "docs/state-contracts/R003B-S1.md",
+          "line": 435,
+          "fileLine": "docs/state-contracts/R003B-S1.md:435",
+          "label": "Contract mapping for S1-16",
+          "fileDigestRef": "docs/state-contracts/R003B-S1.md"
+        },
+        {
+          "file": "docs/state-contracts/R003B-S1.md",
+          "line": 71,
+          "fileLine": "docs/state-contracts/R003B-S1.md:71",
+          "label": "D-S1 is still",
+          "fileDigestRef": "docs/state-contracts/R003B-S1.md"
+        },
+        {
+          "file": "docs/state-contracts/R003B-owner-decisions-proposed.md",
+          "line": 3,
+          "fileLine": "docs/state-contracts/R003B-owner-decisions-proposed.md:3",
+          "label": "**Status: PROPOSED",
+          "fileDigestRef": "docs/state-contracts/R003B-owner-decisions-proposed.md"
+        },
+        {
+          "file": "docs/state-contracts/R003B-viewing-pack-proposed.md",
+          "line": 1,
+          "fileLine": "docs/state-contracts/R003B-viewing-pack-proposed.md:1",
+          "label": "# R003B viewing pack",
+          "fileDigestRef": "docs/state-contracts/R003B-viewing-pack-proposed.md"
+        }
+      ],
+      "existingReceiptRefs": [],
+      "remainingRequirements": [
+        "The owner must view current S1-04\u2026S1-10 material and record a new choice for the exact subject. Historical provisional wording is not merge approval; E remains separately owned and unimplemented here."
+      ],
+      "draftRemainingEvidenceKinds": [
+        "native",
+        "owner"
+      ],
+      "wholeRowVerdictIssued": false,
+      "nativeObservationProvidedByMap": false,
+      "currentFocusedReceiptRef": "S1_ARCHIVE_PROTOCOL_FINAL"
+    },
+    {
+      "id": "S1-17",
+      "kind": "S1 numbered row",
+      "sourceAuditPointer": "/16",
+      "draftMatrixPointer": "/rows/16",
+      "issueBodyLine": 180,
+      "heading": "\u00a77.1 \u2014 S1 acceptance rows",
+      "filedQuoteSha256": "361409c6848fa2e860b438af575f90c025eac58447674dd76d8fa466314a6164",
+      "preparedFacts": [
+        "The S1 external row and terminal templates preserve conditional delivery/readback requirements and do not supply a performed merge or delivered-byte receipt."
+      ],
+      "anchors": [
+        {
+          "file": "docs/state-contracts/R003B-S1.md",
+          "line": 436,
+          "fileLine": "docs/state-contracts/R003B-S1.md:436",
+          "label": "Contract mapping for S1-17",
+          "fileDigestRef": "docs/state-contracts/R003B-S1.md"
+        },
+        {
+          "file": "tools/qa/r003b_s1_campaign.cjs",
+          "line": 263,
+          "fileLine": "tools/qa/r003b_s1_campaign.cjs:263",
+          "label": "function runCell(",
+          "fileDigestRef": "tools/qa/r003b_s1_campaign.cjs"
+        },
+        {
+          "file": "docs/state-contracts/R003B-closure-records-proposed.md",
+          "line": 3,
+          "fileLine": "docs/state-contracts/R003B-closure-records-proposed.md:3",
+          "label": "These are preparation templates",
+          "fileDigestRef": "docs/state-contracts/R003B-closure-records-proposed.md"
+        },
+        {
+          "file": "docs/state-contracts/R003B-S1.md",
+          "line": 436,
+          "fileLine": "docs/state-contracts/R003B-S1.md:436",
+          "label": "| S1-17 |",
+          "fileDigestRef": "docs/state-contracts/R003B-S1.md"
+        }
+      ],
+      "existingReceiptRefs": [],
+      "remainingRequirements": [
+        "If adopted, root must perform the approved exact merge, required main qualification, successful Pages build and identical exact-commit served-byte readback. Non-adoption requires its actual owner disposition and explicit deliveryN/A."
+      ],
+      "draftRemainingEvidenceKinds": [
+        "owner",
+        "delivery",
+        "record"
+      ],
+      "wholeRowVerdictIssued": false,
+      "nativeObservationProvidedByMap": false,
+      "currentFocusedReceiptRef": "S1_ARCHIVE_PROTOCOL_FINAL"
+    },
+    {
+      "id": "X01",
+      "kind": "S1-relevant portion of cross-cutting row",
+      "sourceAuditPointer": "/34",
+      "draftMatrixPointer": "/rows/34",
+      "heading": "Header Partition; \u00a711",
+      "filedQuoteSha256": "1dc6d1c337aef9e3bd8ff5582d63eee557321a227bc20912fbb258f298c18ecd",
+      "preparedFacts": [
+        "S1 contract identifies R003B scope and separate ownership; the reconciliation document records current partition facts."
+      ],
+      "anchors": [
+        {
+          "file": "docs/state-contracts/R003B-S1.md",
+          "line": 55,
+          "fileLine": "docs/state-contracts/R003B-S1.md:55",
+          "label": "## 2. Current dependencies and authority",
+          "fileDigestRef": "docs/state-contracts/R003B-S1.md"
+        },
+        {
+          "file": "docs/state-contracts/R003B-reconciliation.md",
+          "line": 38,
+          "fileLine": "docs/state-contracts/R003B-reconciliation.md:38",
+          "label": "## Premises that are no longer outstanding prerequisites",
+          "fileDigestRef": "docs/state-contracts/R003B-reconciliation.md"
+        }
+      ],
+      "existingReceiptRefs": [],
+      "remainingRequirements": [
+        "Scope separation remains in force; completion of sibling work orders is not introduced as an S1 prerequisite."
+      ],
+      "draftRemainingEvidenceKinds": [],
+      "wholeRowVerdictIssued": false,
+      "nativeObservationProvidedByMap": false,
+      "currentFocusedReceiptRef": "S1_ARCHIVE_PROTOCOL_FINAL"
+    },
+    {
+      "id": "X02",
+      "kind": "S1-relevant portion of cross-cutting row",
+      "sourceAuditPointer": "/35",
+      "draftMatrixPointer": "/rows/35",
+      "heading": "\u00a71 \u2014 Obligation",
+      "filedQuoteSha256": "5978f84a72a7a7788275995c3bc9f22b870ea022429055d56e7d6c046f62441c",
+      "preparedFacts": [
+        "The S1 contract remains PROPOSED and the campaign has explicit external owner/review/delivery rows."
+      ],
+      "anchors": [
+        {
+          "file": "docs/state-contracts/R003B-S1.md",
+          "line": 3,
+          "fileLine": "docs/state-contracts/R003B-S1.md:3",
+          "label": "**PROPOSED.",
+          "fileDigestRef": "docs/state-contracts/R003B-S1.md"
+        },
+        {
+          "file": "tools/qa/r003b_s1_campaign.cjs",
+          "line": 263,
+          "fileLine": "tools/qa/r003b_s1_campaign.cjs:263",
+          "label": "function runCell(",
+          "fileDigestRef": "tools/qa/r003b_s1_campaign.cjs"
+        }
+      ],
+      "existingReceiptRefs": [
+        "S1_FOCUSED_FINAL",
+        "S1_ARCHIVE_PROTOCOL_FINAL"
+      ],
+      "remainingRequirements": [
+        "The owner-decidable native packet, final review and actual D-S1 decision still need their own evidence."
+      ],
+      "draftRemainingEvidenceKinds": [
+        "native",
+        "independent-review",
+        "owner",
+        "delivery",
+        "record"
+      ],
+      "wholeRowVerdictIssued": false,
+      "nativeObservationProvidedByMap": false,
+      "currentFocusedReceiptRef": "S1_ARCHIVE_PROTOCOL_FINAL"
+    },
+    {
+      "id": "X03",
+      "kind": "S1-relevant portion of cross-cutting row",
+      "sourceAuditPointer": "/36",
+      "draftMatrixPointer": "/rows/36",
+      "heading": "Header Canonical owners; \u00a7\u00a71,3,9 \u2014 Scope",
+      "filedQuoteSha256": "3a53612c8a58a0e395838d8708fc7f82c683b7bd18eb2b86babd8723a6b9bad5",
+      "preparedFacts": [
+        "S1 source ownership and protected-source parity assertions are anchored in the generator and focused source test."
+      ],
+      "anchors": [
+        {
+          "file": "tools/build_native.py",
+          "line": 106,
+          "fileLine": "tools/build_native.py:106",
+          "label": "css='''.real-sky-canvas{",
+          "fileDigestRef": "tools/build_native.py"
+        },
+        {
+          "file": "tests/r003b-s1-geometry.test.cjs",
+          "line": 41,
+          "fileLine": "tests/r003b-s1-geometry.test.cjs:41",
+          "label": "generator source changes only",
+          "fileDigestRef": "tests/r003b-s1-geometry.test.cjs"
+        },
+        {
+          "file": "docs/state-contracts/R003B-S1.md",
+          "line": 17,
+          "fileLine": "docs/state-contracts/R003B-S1.md:17",
+          "label": "Only the two existing canvas rules",
+          "fileDigestRef": "docs/state-contracts/R003B-S1.md"
+        }
+      ],
+      "existingReceiptRefs": [
+        "S1_FOCUSED_FINAL",
+        "S1_ISOLATED_BUILDS",
+        "S1_ARCHIVE_PROTOCOL_FINAL"
+      ],
+      "remainingRequirements": [
+        "Root confirms complete final source/generated provenance and independent review; source scope does not establish appearance."
+      ],
+      "draftRemainingEvidenceKinds": [
+        "local-gates",
+        "independent-review",
+        "record"
+      ],
+      "wholeRowVerdictIssued": false,
+      "nativeObservationProvidedByMap": false,
+      "currentFocusedReceiptRef": "S1_ARCHIVE_PROTOCOL_FINAL"
+    },
+    {
+      "id": "X04",
+      "kind": "S1-relevant portion of cross-cutting row",
+      "sourceAuditPointer": "/37",
+      "draftMatrixPointer": "/rows/37",
+      "heading": "\u00a71 \u2014 Standing prohibition",
+      "filedQuoteSha256": "77b200498d55d2e7519e09d65259cb507f9e4292d95993d0f400e025dbea8d95",
+      "preparedFacts": [
+        "The contract preserves glass/shadow/border/typography owners; the Firefox route measures the glass path without authoring a product glass change."
+      ],
+      "anchors": [
+        {
+          "file": "docs/state-contracts/R003B-S1.md",
+          "line": 36,
+          "fileLine": "docs/state-contracts/R003B-S1.md:36",
+          "label": "The card, border, clipping, glass, shadow",
+          "fileDigestRef": "docs/state-contracts/R003B-S1.md"
+        },
+        {
+          "file": "tests/r003b-s1-geometry.test.cjs",
+          "line": 41,
+          "fileLine": "tests/r003b-s1-geometry.test.cjs:41",
+          "label": "generator source changes only",
+          "fileDigestRef": "tests/r003b-s1-geometry.test.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_compare.cjs",
+          "line": 51,
+          "fileLine": "tools/qa/r003b_s1_compare.cjs:51",
+          "label": "function glassVerdict(",
+          "fileDigestRef": "tools/qa/r003b_s1_compare.cjs"
+        }
+      ],
+      "existingReceiptRefs": [
+        "S1_FOCUSED_FINAL",
+        "S1_ARCHIVE_PROTOCOL_FINAL"
+      ],
+      "remainingRequirements": [
+        "No glass exception is authorized or established by these controls. Any future exception needs the filed proof and owner presentation."
+      ],
+      "draftRemainingEvidenceKinds": [],
+      "wholeRowVerdictIssued": false,
+      "nativeObservationProvidedByMap": false,
+      "currentFocusedReceiptRef": "S1_ARCHIVE_PROTOCOL_FINAL"
+    },
+    {
+      "id": "X05",
+      "kind": "S1-relevant portion of cross-cutting row",
+      "sourceAuditPointer": "/38",
+      "draftMatrixPointer": "/rows/38",
+      "heading": "\u00a72(2\u20135) \u2014 Comparable evidence and preservation",
+      "filedQuoteSha256": "98e1e24aafd5a734512c8fe13ab61a78195c6805f8a45d4bca35a1af91283698",
+      "preparedFacts": [
+        "S1 triplets bind exact source identities, canonical fixtures, native/rendered time, effective URL/configuration and raw hashes; regional differences are enumerated rather than hidden behind a whole-image score."
+      ],
+      "anchors": [
+        {
+          "file": "tools/qa/r003b_s1_compare.cjs",
+          "line": 13,
+          "fileLine": "tools/qa/r003b_s1_compare.cjs:13",
+          "label": "function validateCaptureBinding(",
+          "fileDigestRef": "tools/qa/r003b_s1_compare.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_compare.cjs",
+          "line": 49,
+          "fileLine": "tools/qa/r003b_s1_compare.cjs:49",
+          "label": "function validateTriplet(",
+          "fileDigestRef": "tools/qa/r003b_s1_compare.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_analysis.cjs",
+          "line": 53,
+          "fileLine": "tools/qa/r003b_s1_analysis.cjs:53",
+          "label": "function comparePixels(",
+          "fileDigestRef": "tools/qa/r003b_s1_analysis.cjs"
+        },
+        {
+          "file": "tests/r003b-s1-custody.test.cjs",
+          "line": 19,
+          "fileLine": "tests/r003b-s1-custody.test.cjs:19",
+          "label": "internally stable captures at different native times",
+          "fileDigestRef": "tests/r003b-s1-custody.test.cjs"
+        }
+      ],
+      "existingReceiptRefs": [
+        "S1_FOCUSED_FINAL",
+        "S1_ARCHIVE_PROTOCOL_FINAL"
+      ],
+      "remainingRequirements": [
+        "Native before/after/control comparability, visible-consequence review and owner judgment remain required."
+      ],
+      "draftRemainingEvidenceKinds": [
+        "native",
+        "visual-review",
+        "owner"
+      ],
+      "wholeRowVerdictIssued": false,
+      "nativeObservationProvidedByMap": false,
+      "currentFocusedReceiptRef": "S1_ARCHIVE_PROTOCOL_FINAL"
+    },
+    {
+      "id": "X06",
+      "kind": "S1-relevant portion of cross-cutting row",
+      "sourceAuditPointer": "/39",
+      "draftMatrixPointer": "/rows/39",
+      "heading": "\u00a72(6\u20138) \u2014 Artifact, Moon/stars, provisional response",
+      "filedQuoteSha256": "d3457097c3bca34240a55cab1c76514a486136e7877503c305852ac51d4103b4",
+      "preparedFacts": [
+        "Current contract distinguishes R0034-A1 repair attribution, S1 residual-pattern observations and the non-authorizing historical provisional response; Moon and R0035 are separately observed."
+      ],
+      "anchors": [
+        {
+          "file": "docs/state-contracts/R003B-S1.md",
+          "line": 57,
+          "fileLine": "docs/state-contracts/R003B-S1.md:57",
+          "label": "The current [R0034-A1 contract]",
+          "fileDigestRef": "docs/state-contracts/R003B-S1.md"
+        },
+        {
+          "file": "docs/state-contracts/R003B-S1.md",
+          "line": 72,
+          "fileLine": "docs/state-contracts/R003B-S1.md:72",
+          "label": "The earlier",
+          "fileDigestRef": "docs/state-contracts/R003B-S1.md"
+        },
+        {
+          "file": "tools/qa/r003b_s1_campaign.cjs",
+          "line": 246,
+          "fileLine": "tools/qa/r003b_s1_campaign.cjs:246",
+          "label": "function runScintillation(",
+          "fileDigestRef": "tools/qa/r003b_s1_campaign.cjs"
+        }
+      ],
+      "existingReceiptRefs": [
+        "S1_FOCUSED_FINAL",
+        "S1_ARCHIVE_PROTOCOL_FINAL"
+      ],
+      "remainingRequirements": [
+        "Current pattern/Moon/star consequences and the new final owner selection still need evidence."
+      ],
+      "draftRemainingEvidenceKinds": [
+        "native",
+        "visual-review",
+        "owner"
+      ],
+      "wholeRowVerdictIssued": false,
+      "nativeObservationProvidedByMap": false,
+      "currentFocusedReceiptRef": "S1_ARCHIVE_PROTOCOL_FINAL"
+    },
+    {
+      "id": "X07",
+      "kind": "S1-relevant portion of cross-cutting row",
+      "sourceAuditPointer": "/40",
+      "draftMatrixPointer": "/rows/40",
+      "heading": "\u00a73 \u2014 Authorization per item",
+      "filedQuoteSha256": "4454f40286a8eb7880cc604f3f5f8f399b3787ab3eddf2223faedcfb246fe63e",
+      "preparedFacts": [
+        "The proposed contract and decision sheet preserve the owner gates and the separately owned optional E path."
+      ],
+      "anchors": [
+        {
+          "file": "docs/state-contracts/R003B-S1.md",
+          "line": 71,
+          "fileLine": "docs/state-contracts/R003B-S1.md:71",
+          "label": "D-S1 is still",
+          "fileDigestRef": "docs/state-contracts/R003B-S1.md"
+        },
+        {
+          "file": "docs/state-contracts/R003B-owner-decisions-proposed.md",
+          "line": 3,
+          "fileLine": "docs/state-contracts/R003B-owner-decisions-proposed.md:3",
+          "label": "**Status: PROPOSED",
+          "fileDigestRef": "docs/state-contracts/R003B-owner-decisions-proposed.md"
+        },
+        {
+          "file": "docs/state-contracts/R003B-S1.md",
+          "line": 37,
+          "fileLine": "docs/state-contracts/R003B-S1.md:37",
+          "label": "No Moon, encoder, copied core",
+          "fileDigestRef": "docs/state-contracts/R003B-S1.md"
+        }
+      ],
+      "existingReceiptRefs": [],
+      "remainingRequirements": [
+        "The authorized offline repair does not grant merge, protected-source changes, amendment or closure authority."
+      ],
+      "draftRemainingEvidenceKinds": [],
+      "wholeRowVerdictIssued": false,
+      "nativeObservationProvidedByMap": false,
+      "currentFocusedReceiptRef": "S1_ARCHIVE_PROTOCOL_FINAL"
+    },
+    {
+      "id": "X08",
+      "kind": "S1-relevant portion of cross-cutting row",
+      "sourceAuditPointer": "/41",
+      "draftMatrixPointer": "/rows/41",
+      "heading": "\u00a74.4; \u00a78(2) \u2014 Historical subject and review",
+      "filedQuoteSha256": "36af776e18d8cbd982e362380cf4735e0a3838ed5607c5c9054f2f0d4d7e9cf0",
+      "preparedFacts": [
+        "The contract records the historical3851194a donor and explicitly refuses to reuse its captures or acceptance table as current observations."
+      ],
+      "anchors": [
+        {
+          "file": "docs/state-contracts/R003B-S1.md",
+          "line": 10,
+          "fileLine": "docs/state-contracts/R003B-S1.md:10",
+          "label": "The historical public experiment",
+          "fileDigestRef": "docs/state-contracts/R003B-S1.md"
+        },
+        {
+          "file": "tests/r003b-s1-geometry.test.cjs",
+          "line": 41,
+          "fileLine": "tests/r003b-s1-geometry.test.cjs:41",
+          "label": "generator source changes only",
+          "fileDigestRef": "tests/r003b-s1-geometry.test.cjs"
+        }
+      ],
+      "existingReceiptRefs": [
+        "S1_FOCUSED_FINAL",
+        "PRIOR_INDEPENDENT_ASSESSMENT",
+        "S1_ARCHIVE_PROTOCOL_FINAL"
+      ],
+      "remainingRequirements": [
+        "Root\u2019s final exact-candidate review must cover transfer from the donor plus current source/evidence; current native rows remain unobserved here."
+      ],
+      "draftRemainingEvidenceKinds": [
+        "independent-review",
+        "native",
+        "record"
+      ],
+      "wholeRowVerdictIssued": false,
+      "nativeObservationProvidedByMap": false,
+      "currentFocusedReceiptRef": "S1_ARCHIVE_PROTOCOL_FINAL"
+    },
+    {
+      "id": "X09",
+      "kind": "S1-relevant portion of cross-cutting row",
+      "sourceAuditPointer": "/42",
+      "draftMatrixPointer": "/rows/42",
+      "heading": "\u00a75.2 \u2014 Presentation contract",
+      "filedQuoteSha256": "004978eb7969a25423fa109e0389e996750188dbe7e5572d90a7733a59a35352",
+      "preparedFacts": [
+        "S1 geometry, fixed primary iframe, protected regions, Moon opacity and handoff routes are prepared; the roomy shadow host is expressly additional."
+      ],
+      "anchors": [
+        {
+          "file": "docs/state-contracts/R003B-S1.md",
+          "line": 164,
+          "fileLine": "docs/state-contracts/R003B-S1.md:164",
+          "label": "The primary fixture remains",
+          "fileDigestRef": "docs/state-contracts/R003B-S1.md"
+        },
+        {
+          "file": "tests/r003b-s1-campaign.test.cjs",
+          "line": 27,
+          "fileLine": "tests/r003b-s1-campaign.test.cjs:27",
+          "label": "roomy shadow assay",
+          "fileDigestRef": "tests/r003b-s1-campaign.test.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_campaign.cjs",
+          "line": 63,
+          "fileLine": "tools/qa/r003b_s1_campaign.cjs:63",
+          "label": "function runGeometry(",
+          "fileDigestRef": "tools/qa/r003b_s1_campaign.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_analysis.cjs",
+          "line": 163,
+          "fileLine": "tools/qa/r003b_s1_analysis.cjs:163",
+          "label": "function moonContribution(",
+          "fileDigestRef": "tools/qa/r003b_s1_analysis.cjs"
+        }
+      ],
+      "existingReceiptRefs": [
+        "S1_FOCUSED_FINAL",
+        "S1_ARCHIVE_PROTOCOL_FINAL"
+      ],
+      "remainingRequirements": [
+        "Native UI/canvas/wrapper invariants, all-phase Moon, registered optics/rain/horizon and disclosed fractional-DPR/handoff behavior remain to be observed."
+      ],
+      "draftRemainingEvidenceKinds": [
+        "native",
+        "visual-review"
+      ],
+      "wholeRowVerdictIssued": false,
+      "nativeObservationProvidedByMap": false,
+      "currentFocusedReceiptRef": "S1_ARCHIVE_PROTOCOL_FINAL"
+    },
+    {
+      "id": "X10",
+      "kind": "S1-relevant portion of cross-cutting row",
+      "sourceAuditPointer": "/43",
+      "draftMatrixPointer": "/rows/43",
+      "heading": "\u00a75.3(E/F); \u00a75.4 \u2014 D-S1 alternatives",
+      "filedQuoteSha256": "c27364d0bbb64b9622290851d26ad4c3207cc523802d353cdfb94a1f498400e2",
+      "preparedFacts": [
+        "D-S1 alternatives and the optional separately owned E route are explicitly proposed, without an accepted choice."
+      ],
+      "anchors": [
+        {
+          "file": "docs/state-contracts/R003B-S1.md",
+          "line": 71,
+          "fileLine": "docs/state-contracts/R003B-S1.md:71",
+          "label": "D-S1 is still",
+          "fileDigestRef": "docs/state-contracts/R003B-S1.md"
+        },
+        {
+          "file": "docs/state-contracts/R003B-owner-decisions-proposed.md",
+          "line": 3,
+          "fileLine": "docs/state-contracts/R003B-owner-decisions-proposed.md:3",
+          "label": "**Status: PROPOSED",
+          "fileDigestRef": "docs/state-contracts/R003B-owner-decisions-proposed.md"
+        }
+      ],
+      "existingReceiptRefs": [],
+      "remainingRequirements": [
+        "Obtain the actual D-S1 choice. Any commissioned E work needs its own owner binding and prerequisite/follow-up disposition."
+      ],
+      "draftRemainingEvidenceKinds": [
+        "owner",
+        "record"
+      ],
+      "wholeRowVerdictIssued": false,
+      "nativeObservationProvidedByMap": false,
+      "currentFocusedReceiptRef": "S1_ARCHIVE_PROTOCOL_FINAL"
+    },
+    {
+      "id": "X15",
+      "kind": "S1-relevant portion of cross-cutting row",
+      "sourceAuditPointer": "/48",
+      "draftMatrixPointer": "/rows/48",
+      "heading": "\u00a77 \u2014 Common definitions",
+      "filedQuoteSha256": "a220ba68a8b789998db16a847b8e426019b9ab32af0ff05df1e22043f534c87a",
+      "preparedFacts": [
+        "S1 preserves the primary325\u00d7530 fixture, baseline/control identity and explicit missing-input refusal. Date fixtures are disclosed separately from native performance/rAF; no Playwright clock mocking is used by the S1 instruments."
+      ],
+      "anchors": [
+        {
+          "file": "docs/state-contracts/R003B-S1.md",
+          "line": 351,
+          "fileLine": "docs/state-contracts/R003B-S1.md:351",
+          "label": "No Playwright clock mocking is used.",
+          "fileDigestRef": "docs/state-contracts/R003B-S1.md"
+        },
+        {
+          "file": "tools/qa/r003b_s1_capture.cjs",
+          "line": 26,
+          "fileLine": "tools/qa/r003b_s1_capture.cjs:26",
+          "label": "function initObservation(",
+          "fileDigestRef": "tools/qa/r003b_s1_capture.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_campaign.cjs",
+          "line": 28,
+          "fileLine": "tools/qa/r003b_s1_campaign.cjs:28",
+          "label": "function recipe(",
+          "fileDigestRef": "tools/qa/r003b_s1_campaign.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_compare.cjs",
+          "line": 49,
+          "fileLine": "tools/qa/r003b_s1_compare.cjs:49",
+          "label": "function validateTriplet(",
+          "fileDigestRef": "tools/qa/r003b_s1_compare.cjs"
+        },
+        {
+          "file": "tests/r003b-s1-campaign.test.cjs",
+          "line": 23,
+          "fileLine": "tests/r003b-s1-campaign.test.cjs:23",
+          "label": "ordinary first-paint and native timing",
+          "fileDigestRef": "tests/r003b-s1-campaign.test.cjs"
+        }
+      ],
+      "existingReceiptRefs": [
+        "S1_FOCUSED_FINAL",
+        "S1_ARCHIVE_PROTOCOL_FINAL"
+      ],
+      "remainingRequirements": [
+        "Root owns the shared framework\u2019s separate receipts and final identity binding. Real engine fixtures, controls/discriminators, native isolation and host/backend observations remain required."
+      ],
+      "draftRemainingEvidenceKinds": [
+        "native",
+        "native-windows",
+        "independent-review"
+      ],
+      "wholeRowVerdictIssued": false,
+      "nativeObservationProvidedByMap": false,
+      "currentFocusedReceiptRef": "S1_ARCHIVE_PROTOCOL_FINAL"
+    },
+    {
+      "id": "X16",
+      "kind": "S1-relevant portion of cross-cutting row",
+      "sourceAuditPointer": "/49",
+      "draftMatrixPointer": "/rows/49",
+      "heading": "\u00a78(1) \u2014 Re-anchor",
+      "filedQuoteSha256": "56fdf5f81a272d9527dfc29c90b0e3568b9a02a2e5ced0ec8d206e62e5f65a36",
+      "preparedFacts": [
+        "The S1 contract records current-main base and donor provenance; the owner sheet separately identifies the current-layer horizon/Moon question."
+      ],
+      "anchors": [
+        {
+          "file": "docs/state-contracts/R003B-S1.md",
+          "line": 5,
+          "fileLine": "docs/state-contracts/R003B-S1.md:5",
+          "label": "Base is",
+          "fileDigestRef": "docs/state-contracts/R003B-S1.md"
+        },
+        {
+          "file": "docs/state-contracts/R003B-owner-decisions-proposed.md",
+          "line": 14,
+          "fileLine": "docs/state-contracts/R003B-owner-decisions-proposed.md:14",
+          "label": "**D-MEASURE also needs a current-layer ruling:**",
+          "fileDigestRef": "docs/state-contracts/R003B-owner-decisions-proposed.md"
+        },
+        {
+          "file": "tools/qa/r003b_s1_compare.cjs",
+          "line": 123,
+          "fileLine": "tools/qa/r003b_s1_compare.cjs:123",
+          "label": "function registrationField(",
+          "fileDigestRef": "tools/qa/r003b_s1_compare.cjs"
+        }
+      ],
+      "existingReceiptRefs": [],
+      "remainingRequirements": [
+        "Final shared-writer facts and immutable identities require root binding. The current-layer clarification is proposed, not an approved criterion amendment."
+      ],
+      "draftRemainingEvidenceKinds": [
+        "independent-review",
+        "owner-clarification",
+        "record"
+      ],
+      "wholeRowVerdictIssued": false,
+      "nativeObservationProvidedByMap": false,
+      "currentFocusedReceiptRef": "S1_ARCHIVE_PROTOCOL_FINAL"
+    },
+    {
+      "id": "X17",
+      "kind": "S1-relevant portion of cross-cutting row",
+      "sourceAuditPointer": "/50",
+      "draftMatrixPointer": "/rows/50",
+      "heading": "\u00a78(3\u20135) \u2014 Recipes, documents, registry, public surfaces",
+      "filedQuoteSha256": "95a0d67a231e7a7ee5bbc8072be6b26e77907de5678bc621fbcd8a5ebb0b9050",
+      "preparedFacts": [
+        "Current S1 contract/campaign and population source entries exist; the viewing/closure documents remain proposed templates."
+      ],
+      "anchors": [
+        {
+          "file": "docs/state-contracts/R003B-S1.md",
+          "line": 386,
+          "fileLine": "docs/state-contracts/R003B-S1.md:386",
+          "label": "## 5. Exact campaign inventory",
+          "fileDigestRef": "docs/state-contracts/R003B-S1.md"
+        },
+        {
+          "file": "tools/qa/r003b_s1_campaign.cjs",
+          "line": 271,
+          "fileLine": "tools/qa/r003b_s1_campaign.cjs:271",
+          "label": "const campaign=",
+          "fileDigestRef": "tools/qa/r003b_s1_campaign.cjs"
+        },
+        {
+          "file": "tests/regression-population.json",
+          "line": 85,
+          "fileLine": "tests/regression-population.json:85",
+          "label": "\"tests/r003b-s1-acquisition.test.cjs\"",
+          "fileDigestRef": "tests/regression-population.json"
+        },
+        {
+          "file": "docs/state-contracts/R003B-viewing-pack-proposed.md",
+          "line": 1,
+          "fileLine": "docs/state-contracts/R003B-viewing-pack-proposed.md:1",
+          "label": "# R003B viewing pack",
+          "fileDigestRef": "docs/state-contracts/R003B-viewing-pack-proposed.md"
+        },
+        {
+          "file": "docs/state-contracts/R003B-closure-records-proposed.md",
+          "line": 1,
+          "fileLine": "docs/state-contracts/R003B-closure-records-proposed.md:1",
+          "label": "# R003B terminal records",
+          "fileDigestRef": "docs/state-contracts/R003B-closure-records-proposed.md"
+        }
+      ],
+      "existingReceiptRefs": [
+        "S1_FOCUSED_FINAL",
+        "S1_ARCHIVE_PROTOCOL_FINAL"
+      ],
+      "remainingRequirements": [
+        "Root finalizes same-commit registration, documentation consistency, public wrapper/provenance and complete gates. Draft registry or closure text is not an issued record."
+      ],
+      "draftRemainingEvidenceKinds": [
+        "local-gates",
+        "independent-review",
+        "record"
+      ],
+      "wholeRowVerdictIssued": false,
+      "nativeObservationProvidedByMap": false,
+      "currentFocusedReceiptRef": "S1_ARCHIVE_PROTOCOL_FINAL"
+    },
+    {
+      "id": "X18",
+      "kind": "S1-relevant portion of cross-cutting row",
+      "sourceAuditPointer": "/51",
+      "draftMatrixPointer": "/rows/51",
+      "heading": "\u00a78(6) \u2014 Per-merge delivery and certificate",
+      "filedQuoteSha256": "18c6dea5e05fd8ee48de5b3fd53784647ce3931fa30c709b85bc5db95823f91a",
+      "preparedFacts": [
+        "S1 preserves conditional exact-merge delivery in its external row and links no performed delivery from focused tests."
+      ],
+      "anchors": [
+        {
+          "file": "tools/qa/r003b_s1_campaign.cjs",
+          "line": 263,
+          "fileLine": "tools/qa/r003b_s1_campaign.cjs:263",
+          "label": "function runCell(",
+          "fileDigestRef": "tools/qa/r003b_s1_campaign.cjs"
+        },
+        {
+          "file": "docs/state-contracts/R003B-closure-records-proposed.md",
+          "line": 8,
+          "fileLine": "docs/state-contracts/R003B-closure-records-proposed.md:8",
+          "label": "## Required order",
+          "fileDigestRef": "docs/state-contracts/R003B-closure-records-proposed.md"
+        }
+      ],
+      "existingReceiptRefs": [],
+      "remainingRequirements": [
+        "Actual owner-approved merge, main verdicts, Pages and identical exact-commit readback are prerequisites for an issued adoption certificate."
+      ],
+      "draftRemainingEvidenceKinds": [
+        "owner",
+        "delivery",
+        "record"
+      ],
+      "wholeRowVerdictIssued": false,
+      "nativeObservationProvidedByMap": false,
+      "currentFocusedReceiptRef": "S1_ARCHIVE_PROTOCOL_FINAL"
+    },
+    {
+      "id": "X19",
+      "kind": "S1-relevant portion of cross-cutting row",
+      "sourceAuditPointer": "/52",
+      "draftMatrixPointer": "/rows/52",
+      "heading": "\u00a78; \u00a79 \u2014 Independent slices and combined tree",
+      "filedQuoteSha256": "e930c57868873d6cc8a649dae6c0d0501e1b166e9f08279ab5fe168e8f50815e",
+      "preparedFacts": [
+        "S1 registration uses observed rectangles/backing positions and has an equal-layout zero-shift control for later combined comparisons; it exposes collector/adjudicator helpers to the separate combined driver."
+      ],
+      "anchors": [
+        {
+          "file": "tools/qa/r003b_s1_compare.cjs",
+          "line": 123,
+          "fileLine": "tools/qa/r003b_s1_compare.cjs:123",
+          "label": "function registrationField(",
+          "fileDigestRef": "tools/qa/r003b_s1_compare.cjs"
+        },
+        {
+          "file": "tests/r003b-s1-custody.test.cjs",
+          "line": 55,
+          "fileLine": "tests/r003b-s1-custody.test.cjs:55",
+          "label": "combined comparison with equal observed layouts expects zero S1 shift",
+          "fileDigestRef": "tests/r003b-s1-custody.test.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_capture.cjs",
+          "line": 202,
+          "fileLine": "tools/qa/r003b_s1_capture.cjs:202",
+          "label": "function collectS1Registration(",
+          "fileDigestRef": "tools/qa/r003b_s1_capture.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_capture.cjs",
+          "line": 256,
+          "fileLine": "tools/qa/r003b_s1_capture.cjs:256",
+          "label": "function collectRegistrationMutant(",
+          "fileDigestRef": "tools/qa/r003b_s1_capture.cjs"
+        }
+      ],
+      "existingReceiptRefs": [
+        "S1_FOCUSED_FINAL",
+        "S1_ARCHIVE_PROTOCOL_FINAL"
+      ],
+      "remainingRequirements": [
+        "Root owns combined-driver source admission, its receipts and actual later-tree requalification. Both S1-07/S2-08 must be measured on the later adopted combined tree; S1 is not a prerequisite for S2."
+      ],
+      "draftRemainingEvidenceKinds": [
+        "combined-tree",
+        "native",
+        "independent-review",
+        "owner",
+        "delivery"
+      ],
+      "wholeRowVerdictIssued": false,
+      "nativeObservationProvidedByMap": false,
+      "currentFocusedReceiptRef": "S1_ARCHIVE_PROTOCOL_FINAL"
+    },
+    {
+      "id": "X20",
+      "kind": "S1-relevant portion of cross-cutting row",
+      "sourceAuditPointer": "/53",
+      "draftMatrixPointer": "/rows/53",
+      "heading": "\u00a79 \u2014 R0034 dependency",
+      "filedQuoteSha256": "b44fae0a8422ad1fea5474f57b80cbd3fe51102c6ae0def6315e54c124a5fd68",
+      "preparedFacts": [
+        "The S1 contract treats R0034-A1 as current accepted context and periodicity as an observation route, without a new cause or resolution claim."
+      ],
+      "anchors": [
+        {
+          "file": "docs/state-contracts/R003B-S1.md",
+          "line": 57,
+          "fileLine": "docs/state-contracts/R003B-S1.md:57",
+          "label": "The current [R0034-A1 contract]",
+          "fileDigestRef": "docs/state-contracts/R003B-S1.md"
+        },
+        {
+          "file": "tools/qa/r003b_s1_campaign.cjs",
+          "line": 45,
+          "fileLine": "tools/qa/r003b_s1_campaign.cjs:45",
+          "label": "function regionPeriodicity(",
+          "fileDigestRef": "tools/qa/r003b_s1_campaign.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_analysis.cjs",
+          "line": 213,
+          "fileLine": "tools/qa/r003b_s1_analysis.cjs:213",
+          "label": "function periodicity(",
+          "fileDigestRef": "tools/qa/r003b_s1_analysis.cjs"
+        }
+      ],
+      "existingReceiptRefs": [
+        "S1_FOCUSED_FINAL",
+        "S1_ARCHIVE_PROTOCOL_FINAL"
+      ],
+      "remainingRequirements": [
+        "Current pattern measurements and wording review remain necessary; any actual aureole finding follows the owning route. No wait for an unfinished historical reproduction is introduced."
+      ],
+      "draftRemainingEvidenceKinds": [
+        "native",
+        "record-if-finding"
+      ],
+      "wholeRowVerdictIssued": false,
+      "nativeObservationProvidedByMap": false,
+      "currentFocusedReceiptRef": "S1_ARCHIVE_PROTOCOL_FINAL"
+    },
+    {
+      "id": "X21",
+      "kind": "S1-relevant portion of cross-cutting row",
+      "sourceAuditPointer": "/54",
+      "draftMatrixPointer": "/rows/54",
+      "heading": "\u00a79 \u2014 R0035 geometry and twinkle join",
+      "filedQuoteSha256": "739e9d312f39d217c2ec6238da8924cffd881761506a6ee80548940bd19445a1",
+      "preparedFacts": [
+        "The current S1 contract identifies the two existing R0035 display canvases; the live route records20 native seconds, displayed masks, patch telemetry and raw pixels."
+      ],
+      "anchors": [
+        {
+          "file": "docs/state-contracts/R003B-S1.md",
+          "line": 41,
+          "fileLine": "docs/state-contracts/R003B-S1.md:41",
+          "label": "R0035 already draws its presentation patches",
+          "fileDigestRef": "docs/state-contracts/R003B-S1.md"
+        },
+        {
+          "file": "tools/qa/r003b_s1_campaign.cjs",
+          "line": 246,
+          "fileLine": "tools/qa/r003b_s1_campaign.cjs:246",
+          "label": "function runScintillation(",
+          "fileDigestRef": "tools/qa/r003b_s1_campaign.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_capture.cjs",
+          "line": 53,
+          "fileLine": "tools/qa/r003b_s1_capture.cjs:53",
+          "label": "function stateRead(",
+          "fileDigestRef": "tools/qa/r003b_s1_capture.cjs"
+        },
+        {
+          "file": "tests/r003b-s1-campaign.test.cjs",
+          "line": 95,
+          "fileLine": "tests/r003b-s1-campaign.test.cjs:95",
+          "label": "live scintillation checkpoints",
+          "fileDigestRef": "tests/r003b-s1-campaign.test.cjs"
+        }
+      ],
+      "existingReceiptRefs": [
+        "S1_FOCUSED_FINAL",
+        "S1_PRIOR_HEAD_NEGATIVE_CONTROL",
+        "S1_ARCHIVE_PROTOCOL_FINAL"
+      ],
+      "remainingRequirements": [
+        "Run materially affected actual R0035/twinkle/Moon-mask joins, required clips and judges. No invented third-canvas rule or completion of all R0035 is required by this map."
+      ],
+      "draftRemainingEvidenceKinds": [
+        "native",
+        "combined-tree",
+        "visual-review"
+      ],
+      "wholeRowVerdictIssued": false,
+      "nativeObservationProvidedByMap": false,
+      "currentFocusedReceiptRef": "S1_ARCHIVE_PROTOCOL_FINAL"
+    },
+    {
+      "id": "X22",
+      "kind": "S1-relevant portion of cross-cutting row",
+      "sourceAuditPointer": "/55",
+      "draftMatrixPointer": "/rows/55",
+      "heading": "\u00a79 \u2014 Other owners and dependencies",
+      "filedQuoteSha256": "255c11a50877d53197097068b823983f40a8bc89b78eed063dff96c8f785f6bc",
+      "preparedFacts": [
+        "S1\u2019s source-scope test and contract keep Moon/core/encoder/V1 ownership outside its authored change; the numerical probe executes existing protected code as a diagnostic."
+      ],
+      "anchors": [
+        {
+          "file": "tests/r003b-s1-geometry.test.cjs",
+          "line": 41,
+          "fileLine": "tests/r003b-s1-geometry.test.cjs:41",
+          "label": "generator source changes only",
+          "fileDigestRef": "tests/r003b-s1-geometry.test.cjs"
+        },
+        {
+          "file": "docs/state-contracts/R003B-S1.md",
+          "line": 37,
+          "fileLine": "docs/state-contracts/R003B-S1.md:37",
+          "label": "No Moon, encoder, copied core",
+          "fileDigestRef": "docs/state-contracts/R003B-S1.md"
+        },
+        {
+          "file": "tests/r003b-s1-acquisition.test.cjs",
+          "line": 77,
+          "fileLine": "tests/r003b-s1-acquisition.test.cjs:77",
+          "label": "function actualMoonPresenter(",
+          "fileDigestRef": "tests/r003b-s1-acquisition.test.cjs"
+        }
+      ],
+      "existingReceiptRefs": [
+        "S1_FOCUSED_FINAL",
+        "S1_ARCHIVE_PROTOCOL_FINAL"
+      ],
+      "remainingRequirements": [
+        "Final full-population, independent review and applicable native joins must confirm preservation; sibling scopes are not absorbed."
+      ],
+      "draftRemainingEvidenceKinds": [
+        "local-gates",
+        "independent-review",
+        "native"
+      ],
+      "wholeRowVerdictIssued": false,
+      "nativeObservationProvidedByMap": false,
+      "currentFocusedReceiptRef": "S1_ARCHIVE_PROTOCOL_FINAL"
+    },
+    {
+      "id": "X23",
+      "kind": "S1-relevant portion of cross-cutting row",
+      "sourceAuditPointer": "/56",
+      "draftMatrixPointer": "/rows/56",
+      "heading": "\u00a79 \u2014 Merge chain and generated files",
+      "filedQuoteSha256": "51cff5010a692f7aae8c1aa105488843f6f73ff33eac9ec0f750d415e9b9a055",
+      "preparedFacts": [
+        "The source/parity controls and retained serial build receipt distinguish authored generator changes from generated output; the contract records independent branching."
+      ],
+      "anchors": [
+        {
+          "file": "tests/r003b-s1-geometry.test.cjs",
+          "line": 48,
+          "fileLine": "tests/r003b-s1-geometry.test.cjs:48",
+          "label": "generated stylesheet and offline",
+          "fileDigestRef": "tests/r003b-s1-geometry.test.cjs"
+        },
+        {
+          "file": "docs/state-contracts/R003B-S1.md",
+          "line": 13,
+          "fileLine": "docs/state-contracts/R003B-S1.md:13",
+          "label": "S1 and S2 remain independent branches.",
+          "fileDigestRef": "docs/state-contracts/R003B-S1.md"
+        }
+      ],
+      "existingReceiptRefs": [
+        "S1_FOCUSED_FINAL",
+        "S1_ISOLATED_BUILDS",
+        "S1_ARCHIVE_PROTOCOL_FINAL"
+      ],
+      "remainingRequirements": [
+        "Root binds the final source/build identities and repeats applicable gates/pixel controls after any subsequent rebase. No future merge-chain action is claimed."
+      ],
+      "draftRemainingEvidenceKinds": [
+        "local-gates",
+        "native",
+        "combined-tree",
+        "record"
+      ],
+      "wholeRowVerdictIssued": false,
+      "nativeObservationProvidedByMap": false,
+      "currentFocusedReceiptRef": "S1_ARCHIVE_PROTOCOL_FINAL"
+    },
+    {
+      "id": "X24",
+      "kind": "S1-relevant portion of cross-cutting row",
+      "sourceAuditPointer": "/57",
+      "draftMatrixPointer": "/rows/57",
+      "heading": "\u00a710 \u2014 Stop conditions",
+      "filedQuoteSha256": "a3a4663b7e0f08de21f822d179965e05b3e54a05536515cba33f815a07eb1ebe",
+      "preparedFacts": [
+        "S1\u2019s redesigned observation boundary synchronously checkpoints admitted failures before raw/report persistence, later controls, cleanup or role acquisition; missing inputs and uncompleted controls never grant partial PASS."
+      ],
+      "anchors": [
+        {
+          "file": "tools/qa/r003b_s1_capture.cjs",
+          "line": 13,
+          "fileLine": "tools/qa/r003b_s1_capture.cjs:13",
+          "label": "function observationBoundary(",
+          "fileDigestRef": "tools/qa/r003b_s1_capture.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_capture.cjs",
+          "line": 77,
+          "fileLine": "tools/qa/r003b_s1_capture.cjs:77",
+          "label": "function captureRecord(",
+          "fileDigestRef": "tools/qa/r003b_s1_capture.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_compare.cjs",
+          "line": 5,
+          "fileLine": "tools/qa/r003b_s1_compare.cjs:5",
+          "label": "function readCaptureArtifact(",
+          "fileDigestRef": "tools/qa/r003b_s1_compare.cjs"
+        },
+        {
+          "file": "tests/r003b-s1-acquisition.test.cjs",
+          "line": 132,
+          "fileLine": "tests/r003b-s1-acquisition.test.cjs:132",
+          "label": "raw capture adjudication and its FAIL checkpoint",
+          "fileDigestRef": "tests/r003b-s1-acquisition.test.cjs"
+        },
+        {
+          "file": "tests/r003b-s1-campaign.test.cjs",
+          "line": 117,
+          "fileLine": "tests/r003b-s1-campaign.test.cjs:117",
+          "label": "actual registration caller checkpoints acquired Moon leakage",
+          "fileDigestRef": "tests/r003b-s1-campaign.test.cjs"
+        },
+        {
+          "file": "tests/r003b-s1-campaign.test.cjs",
+          "line": 65,
+          "fileLine": "tests/r003b-s1-campaign.test.cjs:65",
+          "label": "function callerBoundary(",
+          "fileDigestRef": "tests/r003b-s1-campaign.test.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_compare.cjs",
+          "line": 217,
+          "fileLine": "tools/qa/r003b_s1_compare.cjs:217",
+          "label": "function observeRegistrationFailures(",
+          "fileDigestRef": "tools/qa/r003b_s1_compare.cjs"
+        }
+      ],
+      "existingReceiptRefs": [
+        "S1_FOCUSED_FINAL",
+        "S1_PRIOR_HEAD_NEGATIVE_CONTROL",
+        "S1_ARCHIVE_PROTOCOL_FINAL"
+      ],
+      "remainingRequirements": [
+        "The existing tests are bounded controls, not independent acceptance of the design. Root owns the immutable-head review and shared crash/resume evidence; native discriminators and explicit owner/model questions still apply."
+      ],
+      "draftRemainingEvidenceKinds": [
+        "independent-review",
+        "native",
+        "owner-clarification"
+      ],
+      "wholeRowVerdictIssued": false,
+      "nativeObservationProvidedByMap": false,
+      "currentFocusedReceiptRef": "S1_ARCHIVE_PROTOCOL_FINAL"
+    },
+    {
+      "id": "X25",
+      "kind": "S1-relevant portion of cross-cutting row",
+      "sourceAuditPointer": "/58",
+      "draftMatrixPointer": "/rows/58",
+      "heading": "\u00a710 \u2014 Rollback",
+      "filedQuoteSha256": "a3a4663b7e0f08de21f822d179965e05b3e54a05536515cba33f815a07eb1ebe",
+      "preparedFacts": [
+        "The S1 contract describes complete authored reversal of the two layout edits, native regeneration and parity/V1 requalification; it distinguishes restoration of the owner baseline from an unrelated atmospheric repair."
+      ],
+      "anchors": [
+        {
+          "file": "docs/state-contracts/R003B-S1.md",
+          "line": 469,
+          "fileLine": "docs/state-contracts/R003B-S1.md:469",
+          "label": "Rollback is the complete authored reversal",
+          "fileDigestRef": "docs/state-contracts/R003B-S1.md"
+        },
+        {
+          "file": "tests/r003b-s1-geometry.test.cjs",
+          "line": 41,
+          "fileLine": "tests/r003b-s1-geometry.test.cjs:41",
+          "label": "generator source changes only",
+          "fileDigestRef": "tests/r003b-s1-geometry.test.cjs"
+        },
+        {
+          "file": "tests/r003b-s1-geometry.test.cjs",
+          "line": 48,
+          "fileLine": "tests/r003b-s1-geometry.test.cjs:48",
+          "label": "generated stylesheet and offline",
+          "fileDigestRef": "tests/r003b-s1-geometry.test.cjs"
+        }
+      ],
+      "existingReceiptRefs": [
+        "S1_FOCUSED_FINAL",
+        "S1_ARCHIVE_PROTOCOL_FINAL"
+      ],
+      "remainingRequirements": [
+        "No rollback was triggered. If selected, perform and qualify the actual restored subject under its appropriate authority. This S1 fact map makes no S2 rollback assessment."
+      ],
+      "draftRemainingEvidenceKinds": [
+        "independent-review",
+        "record",
+        "conditional-rollback-only"
+      ],
+      "wholeRowVerdictIssued": false,
+      "nativeObservationProvidedByMap": false,
+      "currentFocusedReceiptRef": "S1_ARCHIVE_PROTOCOL_FINAL"
+    },
+    {
+      "id": "X26",
+      "kind": "S1-relevant portion of cross-cutting row",
+      "sourceAuditPointer": "/59",
+      "draftMatrixPointer": "/rows/59",
+      "heading": "\u00a712 \u2014 Per-slice terminal records and whole closure",
+      "filedQuoteSha256": "6c8af30b664f6f2abf8c12e0331866fb3707d96a535376ce656d4bf80cdd704b",
+      "preparedFacts": [
+        "The contract remains PROPOSED and the terminal document remains a template with named placeholders."
+      ],
+      "anchors": [
+        {
+          "file": "docs/state-contracts/R003B-S1.md",
+          "line": 3,
+          "fileLine": "docs/state-contracts/R003B-S1.md:3",
+          "label": "**PROPOSED.",
+          "fileDigestRef": "docs/state-contracts/R003B-S1.md"
+        },
+        {
+          "file": "docs/state-contracts/R003B-closure-records-proposed.md",
+          "line": 3,
+          "fileLine": "docs/state-contracts/R003B-closure-records-proposed.md:3",
+          "label": "These are preparation templates",
+          "fileDigestRef": "docs/state-contracts/R003B-closure-records-proposed.md"
+        },
+        {
+          "file": "docs/state-contracts/R003B-closure-records-proposed.md",
+          "line": 53,
+          "fileLine": "docs/state-contracts/R003B-closure-records-proposed.md:53",
+          "label": "## Whole-order FINAL template",
+          "fileDigestRef": "docs/state-contracts/R003B-closure-records-proposed.md"
+        }
+      ],
+      "existingReceiptRefs": [],
+      "remainingRequirements": [
+        "Actual terminal choices, exact reviews and any required adoption delivery/readbacks must precede issued certificates and whole-order closure."
+      ],
+      "draftRemainingEvidenceKinds": [
+        "owner",
+        "independent-review",
+        "delivery",
+        "record"
+      ],
+      "wholeRowVerdictIssued": false,
+      "nativeObservationProvidedByMap": false,
+      "currentFocusedReceiptRef": "S1_ARCHIVE_PROTOCOL_FINAL"
+    },
+    {
+      "id": "X27",
+      "kind": "S1-relevant portion of cross-cutting row",
+      "sourceAuditPointer": "/60",
+      "draftMatrixPointer": "/rows/60",
+      "heading": "AGENTS \u2014 Source, build and registered-runner requirements",
+      "filedQuoteSha256": "57331f27b2be012c20c41f147c0654f479e5c887b1ffc319ae2d32e0b74f93d5",
+      "preparedFacts": [
+        "S1 has registered-source entries for its five focused test files and four tools; the retained focused receipt is87/87 and the separate two-build receipt is identified."
+      ],
+      "anchors": [
+        {
+          "file": "tests/regression-population.json",
+          "line": 85,
+          "fileLine": "tests/regression-population.json:85",
+          "label": "\"tests/r003b-s1-acquisition.test.cjs\"",
+          "fileDigestRef": "tests/regression-population.json"
+        },
+        {
+          "file": "tests/regression-population.json",
+          "line": 1723,
+          "fileLine": "tests/regression-population.json:1723",
+          "label": "\"path\": \"tools/qa/r003b_s1_analysis.cjs\"",
+          "fileDigestRef": "tests/regression-population.json"
+        },
+        {
+          "file": "tests/regression-population.json",
+          "line": 2315,
+          "fileLine": "tests/regression-population.json:2315",
+          "label": "\"path\": \"tools/qa/r003b_s1_campaign.cjs\"",
+          "fileDigestRef": "tests/regression-population.json"
+        },
+        {
+          "file": "tests/r003b-s1-geometry.test.cjs",
+          "line": 48,
+          "fileLine": "tests/r003b-s1-geometry.test.cjs:48",
+          "label": "generated stylesheet and offline",
+          "fileDigestRef": "tests/r003b-s1-geometry.test.cjs"
+        }
+      ],
+      "existingReceiptRefs": [
+        "S1_FOCUSED_FINAL",
+        "S1_ISOLATED_BUILDS",
+        "S1_ARCHIVE_PROTOCOL_FINAL"
+      ],
+      "remainingRequirements": [
+        "Root must bind complete same-commit census, full observed named-ledger runner verdict, integration/V1/payload and hosted jobs. Focused and expected counts do not supply that outcome."
+      ],
+      "draftRemainingEvidenceKinds": [
+        "local-gates",
+        "hosted-gates",
+        "independent-review",
+        "record"
+      ],
+      "wholeRowVerdictIssued": false,
+      "nativeObservationProvidedByMap": false,
+      "currentFocusedReceiptRef": "S1_ARCHIVE_PROTOCOL_FINAL"
+    },
+    {
+      "id": "X28",
+      "kind": "S1-relevant portion of cross-cutting row",
+      "sourceAuditPointer": "/61",
+      "draftMatrixPointer": "/rows/61",
+      "heading": "AGENTS \u2014 Atmospheric coherence and perceptual fidelity",
+      "filedQuoteSha256": "0de7594a59ccced12386cb13a79e5af9abe975a81fdd94d434849feb543e191c",
+      "preparedFacts": [
+        "The S1 contract describes whole-scene consequences and separates physical/experiential fidelity from numerical controls; the viewing document is explicitly not captured."
+      ],
+      "anchors": [
+        {
+          "file": "docs/state-contracts/R003B-S1.md",
+          "line": 49,
+          "fileLine": "docs/state-contracts/R003B-S1.md:49",
+          "label": "The scene-level concern",
+          "fileDigestRef": "docs/state-contracts/R003B-S1.md"
+        },
+        {
+          "file": "docs/state-contracts/R003B-viewing-pack-proposed.md",
+          "line": 1,
+          "fileLine": "docs/state-contracts/R003B-viewing-pack-proposed.md:1",
+          "label": "# R003B viewing pack",
+          "fileDigestRef": "docs/state-contracts/R003B-viewing-pack-proposed.md"
+        },
+        {
+          "file": "docs/state-contracts/R003B-S1.md",
+          "line": 52,
+          "fileLine": "docs/state-contracts/R003B-S1.md:52",
+          "label": "The viewing panel must judge",
+          "fileDigestRef": "docs/state-contracts/R003B-S1.md"
+        }
+      ],
+      "existingReceiptRefs": [],
+      "remainingRequirements": [
+        "Qualify materially affected scenes and transitions with actual captures and separate physical, experiential and composition judgments; no source-only metric supplies them."
+      ],
+      "draftRemainingEvidenceKinds": [
+        "native",
+        "visual-review",
+        "owner"
+      ],
+      "wholeRowVerdictIssued": false,
+      "nativeObservationProvidedByMap": false,
+      "currentFocusedReceiptRef": "S1_ARCHIVE_PROTOCOL_FINAL"
+    },
+    {
+      "id": "X29",
+      "kind": "S1-relevant portion of cross-cutting row",
+      "sourceAuditPointer": "/62",
+      "draftMatrixPointer": "/rows/62",
+      "heading": "AGENTS \u2014 Visual roles, gates and per-cycle evidence",
+      "filedQuoteSha256": "1ef3ca81def0da5a6f40ffd31fa4b56c35b0fab44f896d927710c2cc732bb954",
+      "preparedFacts": [
+        "S1 supplies still/series/live acquisition routes and explicitly distinguishes50ms stills from the\u226530fps viewing-clip requirement; the proposed viewing pack defines sequential review."
+      ],
+      "anchors": [
+        {
+          "file": "docs/state-contracts/R003B-S1.md",
+          "line": 380,
+          "fileLine": "docs/state-contracts/R003B-S1.md:380",
+          "label": "The 50ms screenshot series",
+          "fileDigestRef": "docs/state-contracts/R003B-S1.md"
+        },
+        {
+          "file": "docs/state-contracts/R003B-viewing-pack-proposed.md",
+          "line": 8,
+          "fileLine": "docs/state-contracts/R003B-viewing-pack-proposed.md:8",
+          "label": "## Common presentation and ordering",
+          "fileDigestRef": "docs/state-contracts/R003B-viewing-pack-proposed.md"
+        },
+        {
+          "file": "docs/state-contracts/R003B-viewing-pack-proposed.md",
+          "line": 58,
+          "fileLine": "docs/state-contracts/R003B-viewing-pack-proposed.md:58",
+          "label": "## Required record for each judge and owner",
+          "fileDigestRef": "docs/state-contracts/R003B-viewing-pack-proposed.md"
+        },
+        {
+          "file": "docs/state-contracts/R003B-windows-campaign-runbook.md",
+          "line": 169,
+          "fileLine": "docs/state-contracts/R003B-windows-campaign-runbook.md:169",
+          "label": "## 4. Isolation, clocks, controls and capture custody",
+          "fileDigestRef": "docs/state-contracts/R003B-windows-campaign-runbook.md"
+        }
+      ],
+      "existingReceiptRefs": [],
+      "remainingRequirements": [
+        "Acquire the applicable gates and motion/transition material, then execute the sequential panel and owner viewing. No panel, M0 or \u226530fps clip verdict is issued by this map."
+      ],
+      "draftRemainingEvidenceKinds": [
+        "native",
+        "visual-review",
+        "owner"
+      ],
+      "wholeRowVerdictIssued": false,
+      "nativeObservationProvidedByMap": false,
+      "currentFocusedReceiptRef": "S1_ARCHIVE_PROTOCOL_FINAL"
+    },
+    {
+      "id": "X30",
+      "kind": "S1-relevant portion of cross-cutting row",
+      "sourceAuditPointer": "/63",
+      "draftMatrixPointer": "/rows/63",
+      "heading": "AGENTS \u2014 Evidence retention, payload, authorization and V1",
+      "filedQuoteSha256": "3e8996f8b526c3314a8c95455a8ab373a65575967e3914a8c26f90e842d4db4e",
+      "preparedFacts": [
+        "Existing S1 raw focused/build receipts are separately inventoried; the contract requires excluded evidence custody, preserved raw failures and independent V1 verification."
+      ],
+      "anchors": [
+        {
+          "file": "docs/state-contracts/R003B-S1.md",
+          "line": 466,
+          "fileLine": "docs/state-contracts/R003B-S1.md:466",
+          "label": "All execution evidence belongs",
+          "fileDigestRef": "docs/state-contracts/R003B-S1.md"
+        },
+        {
+          "file": "docs/state-contracts/R003B-S1.md",
+          "line": 469,
+          "fileLine": "docs/state-contracts/R003B-S1.md:469",
+          "label": "Rollback is the complete authored reversal",
+          "fileDigestRef": "docs/state-contracts/R003B-S1.md"
+        },
+        {
+          "file": "tests/r003b-s1-geometry.test.cjs",
+          "line": 41,
+          "fileLine": "tests/r003b-s1-geometry.test.cjs:41",
+          "label": "generator source changes only",
+          "fileDigestRef": "tests/r003b-s1-geometry.test.cjs"
+        }
+      ],
+      "existingReceiptRefs": [
+        "S1_FOCUSED_FINAL",
+        "S1_PRIOR_HEAD_NEGATIVE_CONTROL",
+        "S1_ISOLATED_BUILDS",
+        "S1_ARCHIVE_PROTOCOL_FINAL"
+      ],
+      "remainingRequirements": [
+        "Root persists and binds intended evidence under excluded trees and performs final payload/V1/gates/delivery. This external map has no publication or commit authority."
+      ],
+      "draftRemainingEvidenceKinds": [
+        "local-gates",
+        "hosted-gates",
+        "delivery",
+        "record"
+      ],
+      "wholeRowVerdictIssued": false,
+      "nativeObservationProvidedByMap": false,
+      "currentFocusedReceiptRef": "S1_ARCHIVE_PROTOCOL_FINAL"
+    },
+    {
+      "id": "X31",
+      "kind": "S1-relevant portion of cross-cutting row",
+      "sourceAuditPointer": "/64",
+      "draftMatrixPointer": "/rows/64",
+      "heading": "ISM-BLD-005; closure index; portfolio \u2014 FINAL and indexes",
+      "filedQuoteSha256": "f868fb2b3269b1acc5e25121ef9d70cfaffe691e560e70bd7dd017a86f820be7",
+      "preparedFacts": [
+        "The S1 contract and closure document are proposed pointers/templates, not accepted issue certificates or effective closure-index entries."
+      ],
+      "anchors": [
+        {
+          "file": "docs/state-contracts/R003B-S1.md",
+          "line": 3,
+          "fileLine": "docs/state-contracts/R003B-S1.md:3",
+          "label": "**PROPOSED.",
+          "fileDigestRef": "docs/state-contracts/R003B-S1.md"
+        },
+        {
+          "file": "docs/state-contracts/R003B-closure-records-proposed.md",
+          "line": 88,
+          "fileLine": "docs/state-contracts/R003B-closure-records-proposed.md:88",
+          "label": "## Closure-index rows to append AFTER real certificate publication",
+          "fileDigestRef": "docs/state-contracts/R003B-closure-records-proposed.md"
+        },
+        {
+          "file": "docs/state-contracts/R003B-closure-records-proposed.md",
+          "line": 110,
+          "fileLine": "docs/state-contracts/R003B-closure-records-proposed.md:110",
+          "label": "## Registry dispositions",
+          "fileDigestRef": "docs/state-contracts/R003B-closure-records-proposed.md"
+        }
+      ],
+      "existingReceiptRefs": [],
+      "remainingRequirements": [
+        "Actual terminal decisions and any required review/delivery precede issued certificates, record reconciliation and explicit closure. Root owns final status and counts."
+      ],
+      "draftRemainingEvidenceKinds": [
+        "owner",
+        "independent-review",
+        "delivery",
+        "record"
+      ],
+      "wholeRowVerdictIssued": false,
+      "nativeObservationProvidedByMap": false,
+      "currentFocusedReceiptRef": "S1_ARCHIVE_PROTOCOL_FINAL"
+    }
+  ],
+  "crossCuttingScope": {
+    "included": [
+      "X01",
+      "X02",
+      "X03",
+      "X04",
+      "X05",
+      "X06",
+      "X07",
+      "X08",
+      "X09",
+      "X10",
+      "X15",
+      "X16",
+      "X17",
+      "X18",
+      "X19",
+      "X20",
+      "X21",
+      "X22",
+      "X23",
+      "X24",
+      "X25",
+      "X26",
+      "X27",
+      "X28",
+      "X29",
+      "X30",
+      "X31"
+    ],
+    "omitted": [
+      {
+        "id": "X11",
+        "reason": "S2-specific machine contract, side effects, A/B selection or reduced-motion decision; no S1 assessment supplied."
+      },
+      {
+        "id": "X12",
+        "reason": "S2-specific machine contract, side effects, A/B selection or reduced-motion decision; no S1 assessment supplied."
+      },
+      {
+        "id": "X13",
+        "reason": "S2-specific machine contract, side effects, A/B selection or reduced-motion decision; no S1 assessment supplied."
+      },
+      {
+        "id": "X14",
+        "reason": "S2-specific machine contract, side effects, A/B selection or reduced-motion decision; no S1 assessment supplied."
+      }
+    ]
+  },
+  "specialTopics": {
+    "literalFieldAndCurrentOwners": {
+      "facts": [
+        "The filed field remains the literal acceptance mapping, derived from actual observed baseline/candidate sky-canvas rectangles and backing positions. Equal observed layouts produce a zero expected field in a later combined comparison.",
+        "The dashed DOM horizon is an invariant reference, not an atmospheric canvas feature. The actual canvas-horizon observation remains unavailable in this prepared route.",
+        "The Moon has its own current detailed presentation canvas. Its physical-owner diagnostic is separate from the filed sky-canvas expectation; a contradictory measured literal field is retained as a failure pending owner clarification, not relabeled as environmental inconclusiveness.",
+        "Insufficient calibrated precision cannot establish a positive field claim; an observed residual beyond its measured envelope remains a failure."
+      ],
+      "anchors": [
+        {
+          "file": "tools/qa/r003b_s1_compare.cjs",
+          "line": 123,
+          "fileLine": "tools/qa/r003b_s1_compare.cjs:123",
+          "label": "function registrationField(",
+          "fileDigestRef": "tools/qa/r003b_s1_compare.cjs"
+        },
+        {
+          "file": "docs/state-contracts/R003B-S1.md",
+          "line": 190,
+          "fileLine": "docs/state-contracts/R003B-S1.md:190",
+          "label": "The literal filed S1-07 sky-canvas field",
+          "fileDigestRef": "docs/state-contracts/R003B-S1.md"
+        },
+        {
+          "file": "tests/r003b-s1-custody.test.cjs",
+          "line": 61,
+          "fileLine": "tests/r003b-s1-custody.test.cjs:61",
+          "label": "integer DOM horizon rows",
+          "fileDigestRef": "tests/r003b-s1-custody.test.cjs"
+        },
+        {
+          "file": "tests/r003b-s1-custody.test.cjs",
+          "line": 73,
+          "fileLine": "tests/r003b-s1-custody.test.cjs:73",
+          "label": "current Moon owner diagnostic",
+          "fileDigestRef": "tests/r003b-s1-custody.test.cjs"
+        },
+        {
+          "file": "tests/r003b-s1-custody.test.cjs",
+          "line": 78,
+          "fileLine": "tests/r003b-s1-custody.test.cjs:78",
+          "label": "a residual beyond its measured envelope",
+          "fileDigestRef": "tests/r003b-s1-custody.test.cjs"
+        },
+        {
+          "file": "docs/state-contracts/R003B-owner-decisions-proposed.md",
+          "line": 14,
+          "fileLine": "docs/state-contracts/R003B-owner-decisions-proposed.md:14",
+          "label": "**D-MEASURE also needs a current-layer ruling:**",
+          "fileDigestRef": "docs/state-contracts/R003B-owner-decisions-proposed.md"
+        }
+      ],
+      "remaining": "Native observations and the explicitly proposed owner/model ruling are not supplied by this fact extraction."
+    },
+    "actualPresenterNumericalDerivation": {
+      "facts": [
+        "The acquisition uses the existing exposed Moon presenter, accepted source surface/frame and actual native encoder. Every observation retains seven local PNG and binary64 encoder-input arms.",
+        "For a captured ideal unit-coverage source footprint and entirely transparent cloud source, moonRoundoffModel reconstructs the protected prefix/integral/area calculation and derives gamma(n) bounds from binary64 u=2^-53 and the source operation counts.",
+        "The per-pixel model uses reconstructed coverage a, captured maximum stellar input or1/exposure, and the observed normal/off/challenge maximum linear channel. It does not treat encoded zero alone as proof.",
+        "The existing actual-source controls assert healthy integral and quarter-pixel placement at0.62 scale, a failing actual-presenter10% leak, and unresolved subcode/missing-provenance cases. Their existing focused receipt is evidence of those bounded controls only.",
+        "Nonunit footprints, nontransparent cloud transfer, insufficient provenance, unmodeled linear residuals, noise, missing arms or missing frames cannot establish absence through this model."
+      ],
+      "anchors": [
+        {
+          "file": "tools/qa/r003b_s1_analysis.cjs",
+          "line": 65,
+          "fileLine": "tools/qa/r003b_s1_analysis.cjs:65",
+          "label": "function moonRoundoffModel(",
+          "fileDigestRef": "tools/qa/r003b_s1_analysis.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_analysis.cjs",
+          "line": 163,
+          "fileLine": "tools/qa/r003b_s1_analysis.cjs:163",
+          "label": "function moonContribution(",
+          "fileDigestRef": "tools/qa/r003b_s1_analysis.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_capture.cjs",
+          "line": 122,
+          "fileLine": "tools/qa/r003b_s1_capture.cjs:122",
+          "label": "function probeMoonContribution(",
+          "fileDigestRef": "tools/qa/r003b_s1_capture.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_capture.cjs",
+          "line": 180,
+          "fileLine": "tools/qa/r003b_s1_capture.cjs:180",
+          "label": "function archiveMoonProbe(",
+          "fileDigestRef": "tools/qa/r003b_s1_capture.cjs"
+        },
+        {
+          "file": "docs/state-contracts/R003B-S1.md",
+          "line": 278,
+          "fileLine": "docs/state-contracts/R003B-S1.md:278",
+          "label": "The bound uses binary64 unit roundoff",
+          "fileDigestRef": "docs/state-contracts/R003B-S1.md"
+        },
+        {
+          "file": "docs/state-contracts/R003B-S1.md",
+          "line": 287,
+          "fileLine": "docs/state-contracts/R003B-S1.md:287",
+          "label": "`nextUp(",
+          "fileDigestRef": "docs/state-contracts/R003B-S1.md"
+        },
+        {
+          "file": "tests/r003b-s1-acquisition.test.cjs",
+          "line": 77,
+          "fileLine": "tests/r003b-s1-acquisition.test.cjs:77",
+          "label": "function actualMoonPresenter(",
+          "fileDigestRef": "tests/r003b-s1-acquisition.test.cjs"
+        },
+        {
+          "file": "tests/r003b-s1-acquisition.test.cjs",
+          "line": 107,
+          "fileLine": "tests/r003b-s1-acquisition.test.cjs:107",
+          "label": "actual opaque presenter admits",
+          "fileDigestRef": "tests/r003b-s1-acquisition.test.cjs"
+        },
+        {
+          "file": "tests/r003b-s1-acquisition.test.cjs",
+          "line": 122,
+          "fileLine": "tests/r003b-s1-acquisition.test.cjs:122",
+          "label": "actual presenter numerical admission retains",
+          "fileDigestRef": "tests/r003b-s1-acquisition.test.cjs"
+        },
+        {
+          "file": "moon/src/moon-detail.mjs",
+          "line": 5,
+          "fileLine": "moon/src/moon-detail.mjs:5",
+          "label": "function prefixSurface(",
+          "fileDigestRef": "moon/src/moon-detail.mjs"
+        },
+        {
+          "file": "moon/src/moon-detail.mjs",
+          "line": 17,
+          "fileLine": "moon/src/moon-detail.mjs:17",
+          "label": "function integral(",
+          "fileDigestRef": "moon/src/moon-detail.mjs"
+        },
+        {
+          "file": "moon/src/moon-detail.mjs",
+          "line": 22,
+          "fileLine": "moon/src/moon-detail.mjs:22",
+          "label": "function boxSurface(",
+          "fileDigestRef": "moon/src/moon-detail.mjs"
+        },
+        {
+          "file": "moon/src/moon-detail.mjs",
+          "line": 31,
+          "fileLine": "moon/src/moon-detail.mjs:31",
+          "label": "function joinLunarPixel(",
+          "fileDigestRef": "moon/src/moon-detail.mjs"
+        },
+        {
+          "file": "real-sky/native-cloud-transfer.mjs",
+          "line": 26,
+          "fileLine": "real-sky/native-cloud-transfer.mjs:26",
+          "label": "export function nativeCloudChannel(",
+          "fileDigestRef": "real-sky/native-cloud-transfer.mjs"
+        },
+        {
+          "file": "real-sky/native-encoding.mjs",
+          "line": 10,
+          "fileLine": "real-sky/native-encoding.mjs:10",
+          "label": "export function nativeEncodingThresholds(",
+          "fileDigestRef": "real-sky/native-encoding.mjs"
+        },
+        {
+          "file": "real-sky/native-host.mjs",
+          "line": 13,
+          "fileLine": "real-sky/native-host.mjs:13",
+          "label": "export function encodeNativeDisplay(",
+          "fileDigestRef": "real-sky/native-host.mjs"
+        }
+      ],
+      "existingReceiptRefs": [
+        "S1_FOCUSED_FINAL",
+        "S1_PRIOR_HEAD_NEGATIVE_CONTROL",
+        "S1_INITIAL_PRESENTER_RED"
+      ],
+      "scope": "Documentation/source/test fact extraction. Mathematical validity and whole native row acceptance remain for the independent review and actual qualification."
+    },
+    "failureCustodyLifecycle": {
+      "facts": [
+        "A synchronous FAIL-only observationBoundary is shared across S1 callers. Raw capture and positional-calibration buffers are hash-bound before persistence, with normal disk custody required for completed evidence.",
+        "Moon on/repeat/off visible leakage can checkpoint before a later control/restore/decoding/archive failure; partial observation cannot claim absence.",
+        "The final caller tests inject report/raw writes, control cleanup, later roles, later frames and incomplete layout-reversal boundaries. The partial performance comparator waits for the complete six-control range before treating an outlier as conclusive."
+      ],
+      "anchors": [
+        {
+          "file": "tools/qa/r003b_s1_capture.cjs",
+          "line": 13,
+          "fileLine": "tools/qa/r003b_s1_capture.cjs:13",
+          "label": "function observationBoundary(",
+          "fileDigestRef": "tools/qa/r003b_s1_capture.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_capture.cjs",
+          "line": 77,
+          "fileLine": "tools/qa/r003b_s1_capture.cjs:77",
+          "label": "function captureRecord(",
+          "fileDigestRef": "tools/qa/r003b_s1_capture.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_capture.cjs",
+          "line": 194,
+          "fileLine": "tools/qa/r003b_s1_capture.cjs:194",
+          "label": "function positionCalibration(",
+          "fileDigestRef": "tools/qa/r003b_s1_capture.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_compare.cjs",
+          "line": 5,
+          "fileLine": "tools/qa/r003b_s1_compare.cjs:5",
+          "label": "function readCaptureArtifact(",
+          "fileDigestRef": "tools/qa/r003b_s1_compare.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_analysis.cjs",
+          "line": 92,
+          "fileLine": "tools/qa/r003b_s1_analysis.cjs:92",
+          "label": "function observeMoonFailures(",
+          "fileDigestRef": "tools/qa/r003b_s1_analysis.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_analysis.cjs",
+          "line": 183,
+          "fileLine": "tools/qa/r003b_s1_analysis.cjs:183",
+          "label": "function comparePerformance(",
+          "fileDigestRef": "tools/qa/r003b_s1_analysis.cjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_campaign.cjs",
+          "line": 263,
+          "fileLine": "tools/qa/r003b_s1_campaign.cjs:263",
+          "label": "function runCell(",
+          "fileDigestRef": "tools/qa/r003b_s1_campaign.cjs"
+        },
+        {
+          "file": "tests/r003b-s1-campaign.test.cjs",
+          "line": 117,
+          "fileLine": "tests/r003b-s1-campaign.test.cjs:117",
+          "label": "actual registration caller checkpoints acquired Moon leakage",
+          "fileDigestRef": "tests/r003b-s1-campaign.test.cjs"
+        },
+        {
+          "file": "tests/r003b-s1-campaign.test.cjs",
+          "line": 65,
+          "fileLine": "tests/r003b-s1-campaign.test.cjs:65",
+          "label": "function callerBoundary(",
+          "fileDigestRef": "tests/r003b-s1-campaign.test.cjs"
+        },
+        {
+          "file": "tests/r003b-s1-campaign.test.cjs",
+          "line": 104,
+          "fileLine": "tests/r003b-s1-campaign.test.cjs:104",
+          "label": "geometry refuses a premature interior failure",
+          "fileDigestRef": "tests/r003b-s1-campaign.test.cjs"
+        }
+      ],
+      "existingReceiptRefs": [
+        "S1_FOCUSED_FINAL",
+        "S1_PRIOR_HEAD_NEGATIVE_CONTROL"
+      ],
+      "scope": "S1 caller facts and existing bounded controls; shared controller lease/quiescence and final independent acceptance belong to root/common evidence."
+    },
+    "evidenceCapacity": {
+      "kind": "Uncompressed planning quantities, not measured native artifact sizes",
+      "sevenLocalArmsBytesPerThreeRole60FrameCell": 140026320,
+      "coverageBytesPerObservationFormula": "4*N*N",
+      "canonicalSize": 540,
+      "canonicalCoverageBytesPerObservation": 1166400,
+      "canonicalTotalBytesPerCell": 349978320,
+      "engineSizeCeiling": 768,
+      "ceilingCoverageBytesPerObservation": 2359296,
+      "ceilingTotalBytesPerCell": 564699600,
+      "deduplicatesArraysOrFrames": false,
+      "anchors": [
+        {
+          "file": "docs/state-contracts/R003B-S1.md",
+          "line": 310,
+          "fileLine": "docs/state-contracts/R003B-S1.md:310",
+          "label": "The seven local arms use a planning footprint",
+          "fileDigestRef": "docs/state-contracts/R003B-S1.md"
+        },
+        {
+          "file": "moon/src/moon-precision.mjs",
+          "line": 26,
+          "fileLine": "moon/src/moon-precision.mjs:26",
+          "label": "return {size:540",
+          "fileDigestRef": "moon/src/moon-precision.mjs"
+        },
+        {
+          "file": "moon/src/moon-engine.mjs",
+          "line": 22,
+          "fileLine": "moon/src/moon-engine.mjs:22",
+          "label": "x>=8&&x<=768",
+          "fileDigestRef": "moon/src/moon-engine.mjs"
+        },
+        {
+          "file": "tools/qa/r003b_s1_capture.cjs",
+          "line": 180,
+          "fileLine": "tools/qa/r003b_s1_capture.cjs:180",
+          "label": "function archiveMoonProbe(",
+          "fileDigestRef": "tools/qa/r003b_s1_capture.cjs"
+        }
+      ]
+    }
+  },
+  "rootRequiredFinalization": [
+    "Bind final immutable source/runtime/harness identities and independently assess the current repair packet.",
+    "Complete and retain the entire required local/hosted named-ledger qualification, census, V1 and payload outcomes; interrupted/expected results are not fresh passing gates.",
+    "Run current native three-engine/DPR/weather/phase/lifecycle/Firefox/performance/combined-tree evidence and required viewing clips.",
+    "Resolve the literal horizon/Moon questions through the explicit owner/measurement route without silent criterion changes.",
+    "Obtain actual sequential visual/physical/experiential review and a new D-S1 decision.",
+    "Perform only the authorized conditional merge/delivery/readback/certificate/closure chain, or record the actual non-adoption disposition."
+  ],
+  "priorFactMap": {
+    "file": "s1-final-evidence-map.json",
+    "sha256": "4943aa3e786b6eb94b427b75580ee8f83ced9f65188835eb928cff0a76529c7c"
+  },
+  "archiveProtocolRepairFacts": {
+    "families": [
+      "nested archive failure retention",
+      "entered normal Moon output binding and restoration",
+      "donor periodicity statistic transfer"
+    ],
+    "protocol": "Acquisition of one independently admissible unit, pure adjudication, synchronous monotonic FAIL publication, then later sibling I/O. Direct helper results retain FAIL and separate completionErrors; no healthy partial PASS.",
+    "remaining": "Current native engine/scene observations, owner choices including literal Moon/horizon questions, exact final full gates and immutable-head independent review remain pending. This is factual source/receipt extraction, not independent assessment or acceptance."
+  },
+  "anchorRefreshIssues": []
+}

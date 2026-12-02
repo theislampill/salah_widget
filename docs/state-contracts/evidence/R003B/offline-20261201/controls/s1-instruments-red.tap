@@ -1,0 +1,433 @@
+TAP version 13
+# Subtest: PNG custody round-trips actual pixel bytes and rejects a corrupt checksum
+not ok 1 - PNG custody round-trips actual pixel bytes and rejects a corrupt checksum
+  ---
+  duration_ms: 4.678777
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:9:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    encodePng measurement is not implemented
+    + actual - expected
+    
+    + 'undefined'
+    - 'function'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'function'
+  actual: 'undefined'
+  operator: 'strictEqual'
+  stack: |-
+    need (<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:6:26)
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:9:138)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: inner corner ring rejects the old square metric and never includes outside-outline pixels
+not ok 2 - inner corner ring rejects the old square metric and never includes outside-outline pixels
+  ---
+  duration_ms: 0.710919
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:10:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    regionMasks measurement is not implemented
+    + actual - expected
+    
+    + 'undefined'
+    - 'function'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'function'
+  actual: 'undefined'
+  operator: 'strictEqual'
+  stack: |-
+    need (<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:6:26)
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:10:111)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: host coordinate frame measures shadow outside the card, including negative-control overflow
+not ok 3 - host coordinate frame measures shadow outside the card, including negative-control overflow
+  ---
+  duration_ms: 2.738321
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:11:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    regionMasks measurement is not implemented
+    + actual - expected
+    
+    + 'undefined'
+    - 'function'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'function'
+  actual: 'undefined'
+  operator: 'strictEqual'
+  stack: |-
+    need (<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:6:26)
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:11:218)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: every excess pixel is enumerated; broad one-pixel permission cannot excuse an arbitrary colour change
+not ok 4 - every excess pixel is enumerated; broad one-pixel permission cannot excuse an arbitrary colour change
+  ---
+  duration_ms: 0.982006
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:12:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    comparePixels measurement is not implemented
+    + actual - expected
+    
+    + 'undefined'
+    - 'function'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'function'
+  actual: 'undefined'
+  operator: 'strictEqual'
+  stack: |-
+    need (<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:6:26)
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:12:262)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: a supported one-pixel resampling explains only predicted pixels and a two-pixel mutant fails
+not ok 5 - a supported one-pixel resampling explains only predicted pixels and a two-pixel mutant fails
+  ---
+  duration_ms: 2.919685
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:13:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    translateImage measurement is not implemented
+    + actual - expected
+    
+    + 'undefined'
+    - 'function'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'function'
+  actual: 'undefined'
+  operator: 'strictEqual'
+  stack: |-
+    need (<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:6:26)
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:13:178)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: region envelope refuses missing control instead of comparing against assumed zero noise
+not ok 6 - region envelope refuses missing control instead of comparing against assumed zero noise
+  ---
+  duration_ms: 2.122567
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:14:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /control/. Input:
+    
+    'AssertionError [ERR_ASSERTION]: comparePixels measurement is not implemented\n' +
+      '+ actual - expected\n' +
+      '\n' +
+      "+ 'undefined'\n" +
+      "- 'function'\n"
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+  error: |-
+    comparePixels measurement is not implemented
+    + actual - expected
+    
+    + 'undefined'
+    - 'function'
+    
+  stack: |-
+    need (<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:6:26)
+    <WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:14:119
+    getActual (node:assert:611:5)
+    strict.throws (node:assert:759:24)
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:14:108)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:14:108)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: cloud registration estimator recovers a planted half-pixel shift within 0.05 pixels
+not ok 7 - cloud registration estimator recovers a planted half-pixel shift within 0.05 pixels
+  ---
+  duration_ms: 16.151656
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:15:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    translateImage measurement is not implemented
+    + actual - expected
+    
+    + 'undefined'
+    - 'function'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'function'
+  actual: 'undefined'
+  operator: 'strictEqual'
+  stack: |-
+    need (<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:6:26)
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:15:258)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: Sun fit recovers a clipped two-dimensional peak rather than its biased centroid
+not ok 8 - Sun fit recovers a clipped two-dimensional peak rather than its biased centroid
+  ---
+  duration_ms: 9.421117
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:16:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    fitGaussianPeak measurement is not implemented
+    + actual - expected
+    
+    + 'undefined'
+    - 'function'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'function'
+  actual: 'undefined'
+  operator: 'strictEqual'
+  stack: |-
+    need (<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:6:26)
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:16:225)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: Moon limb fit measures an offset opaque limb, not the supplied nominal centre
+not ok 9 - Moon limb fit measures an offset opaque limb, not the supplied nominal centre
+  ---
+  duration_ms: 2.216501
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:17:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    fitMoonLimb measurement is not implemented
+    + actual - expected
+    
+    + 'undefined'
+    - 'function'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'function'
+  actual: 'undefined'
+  operator: 'strictEqual'
+  stack: |-
+    need (<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:6:26)
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:17:230)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: horizon fit observes the raster row and detects a three-pixel displacement
+not ok 10 - horizon fit observes the raster row and detects a three-pixel displacement
+  ---
+  duration_ms: 1.081449
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:18:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    fitHorizon measurement is not implemented
+    + actual - expected
+    
+    + 'undefined'
+    - 'function'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'function'
+  actual: 'undefined'
+  operator: 'strictEqual'
+  stack: |-
+    need (<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:6:26)
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:18:162)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: 60-frame Moon detector rejects a planted star and refuses an incomplete series
+not ok 11 - 60-frame Moon detector rejects a planted star and refuses an incomplete series
+  ---
+  duration_ms: 12.334124
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:19:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    starThroughDisc measurement is not implemented
+    + actual - expected
+    
+    + 'undefined'
+    - 'function'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'function'
+  actual: 'undefined'
+  operator: 'strictEqual'
+  stack: |-
+    need (<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:6:26)
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:19:188)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: first-paint series records native cadence gaps and cannot pass absent or relabelled stages
+not ok 12 - first-paint series records native cadence gaps and cannot pass absent or relabelled stages
+  ---
+  duration_ms: 0.696319
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:20:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    seriesCoverage measurement is not implemented
+    + actual - expected
+    
+    + 'undefined'
+    - 'function'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'function'
+  actual: 'undefined'
+  operator: 'strictEqual'
+  stack: |-
+    need (<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:6:26)
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:20:352)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: performance requires three samples per tree and compares with measured spread
+not ok 13 - performance requires three samples per tree and compares with measured spread
+  ---
+  duration_ms: 0.321891
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:21:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    comparePerformance measurement is not implemented
+    + actual - expected
+    
+    + 'undefined'
+    - 'function'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'function'
+  actual: 'undefined'
+  operator: 'strictEqual'
+  stack: |-
+    need (<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:6:26)
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:21:317)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: periodicity reports an observed planted axis period and leaves cause unclaimed
+not ok 14 - periodicity reports an observed planted axis period and leaves cause unclaimed
+  ---
+  duration_ms: 3.222789
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:22:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    periodicity measurement is not implemented
+    + actual - expected
+    
+    + 'undefined'
+    - 'function'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'function'
+  actual: 'undefined'
+  operator: 'strictEqual'
+  stack: |-
+    need (<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:6:26)
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:22:200)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 0
+# fail 14
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 382.659743

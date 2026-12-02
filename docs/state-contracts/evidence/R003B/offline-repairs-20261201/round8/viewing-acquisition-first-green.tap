@@ -1,0 +1,37 @@
+TAP version 13
+# <WORKSPACE>/r003b-s1/tools/qa/r003b_campaign_common.cjs:903
+#   const row=knownFailure||{id:'X29',verdict,reason:packet.acquisitionStatus==='COMPLETE'?'Complete raw viewing acquisition; physical/experiential judgments and the real-watch record remain OWNER':packet.reason??packet.entries.flatMap(entry=>entry.errors).map(error=>error.reason).join('; ')||'required supplemental acquisitions remain NOT RUN',evidence:['viewing-supplement.json']};
+#                                                                                                                                                                                                                                                                                                   ^^
+# SyntaxError: Unexpected token '||'
+#     at wrapSafe (node:internal/modules/cjs/loader:1861:18)
+#     at Module._compile (node:internal/modules/cjs/loader:1903:20)
+#     at Object..js (node:internal/modules/cjs/loader:2060:10)
+#     at Module.load (node:internal/modules/cjs/loader:1651:32)
+#     at Module._load (node:internal/modules/cjs/loader:1443:12)
+#     at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+#     at Module.require (node:internal/modules/cjs/loader:1674:12)
+#     at require (node:internal/modules/helpers:157:16)
+#     at Object.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-campaign-common.test.cjs:15:13)
+#     at Module._compile (node:internal/modules/cjs/loader:1929:14)
+# Node.js v24.22.3
+# Subtest: tests/r003b-campaign-common.test.cjs
+not ok 1 - tests/r003b-campaign-common.test.cjs
+  ---
+  duration_ms: 496.358849
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-campaign-common.test.cjs:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 519.424943

@@ -1,0 +1,15 @@
+{
+  "schema": "r003b-test-ownership-correction/1",
+  "failingCandidate": "1dbcc27b72a1506cf9267f06eeac41a265cbe88e",
+  "failingReceipt": "final-checks-001/s2-focused.log",
+  "failingResult": "183 PASS / 1 FAIL: S1-only driver import in shared S2 acquisition test",
+  "classification": "Local test ownership/integration defect",
+  "action": "Move exactly the S1-driver caller test into the existing S1-only campaign suite; keep shared helper tests identical across branches.",
+  "from": "tests/r003b-s1-acquisition.test.cjs:148",
+  "to": "tests/r003b-s1-campaign.test.cjs:117",
+  "preservedTestBlockSha256": "588b8fcbd89ac926ce81f1b4279e5142ddcb5a783059f68d01d53b77c290cab0",
+  "assertionBlockByteIdentical": true,
+  "assertionDeletedFromOwningBranch": false,
+  "newInstrumentPath": false,
+  "productChanged": false
+}
