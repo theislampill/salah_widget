@@ -67,6 +67,14 @@
   // merely fewer surviving script tags. Current generated semantic mutants remain admissible:
   // no current native-body digest is pinned here.
   const RETAINED_INPUTS=Object.freeze({
+    // R0042 stage 1 (issue 183): authority/invalid-anchor withdrawal. Keep the main inputs below.
+    '8b2e1bf6bd9cc6ff7ca515fde99d1994d21700d2104231dc8bcb6bb6d9bdc371':Object.freeze({
+      profile:'current-authored-native',kind:'current-authored-source',commit:'candidate',path:'src/native/index.html',layout:'config,native'}),
+    '06e44a8dbe6487a013e3b8967f53550328ff2643e3549bc7e4f812f04668a269':Object.freeze({
+      profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'candidate',path:'index.html',
+      parentSha256:'aabc79a3c5d9c6c357032b604acd63ceccb4a6ae1676d647eb79bc85b438ba48',
+      transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.',
+      layout:'config,first-paint,native,sky,moon-file,moon-host'}),
     // R002F-A2 S1 rebind (issue 96): rebuilt native source and legacy Moon structural control.
     'a9545ee8b9a1d1c71422642c0cef9893047f8c9c7ba6c55fbae71d857278afce':Object.freeze({
       profile:'current-authored-native',kind:'current-authored-source',commit:'candidate',path:'src/native/index.html',layout:'config,native'}),

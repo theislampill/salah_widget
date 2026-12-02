@@ -328,7 +328,7 @@ const MUTANTS=[
   ['m11 SalahClock notify guard removed',[['  try{ window.SalahNativeSkyHost?.notify(); }catch(e){ recordRenderFault("real-sky",e); }','  window.SalahNativeSkyHost?.notify();']],src=>clockGuards(src,'notify')],
   ['m12 prayer-day stage guard removed',[['runRenderStage("prayer-day",maintainPrayerDay);','maintainPrayerDay();']],src=>loopStage(src,'maintainPrayerDay=()=>{throw new Error("injected prayer-day")};','prayer-day')],
   ['m13 effects-withdrawal fallback removed',[['}finally{ if(!effects) runRenderStage("weather-effects",()=>withdrawWeatherEffects(d,"prayer timetable unavailable")); }','}finally{ void effects; }']],src=>splitWithdrawal(src)],
-  ['m15 cached-loader render guard removed',[['        try{ render(); }catch(e){ recordRenderFault("render",e); }   // R002C: recorded, not swallowed by the load catch','        render();']],src=>cachedLoaderGuard(src)],
+  ['m15 cached-loader render guard removed',[['      try{ render(); }catch(e){ recordRenderFault("render",e); }   // R002C: recorded, not swallowed by the load catch','      render();']],src=>cachedLoaderGuard(src)],
   ['m14 boot weather-start guard removed',[['  try{ startWeather(true); }catch(e){ recordRenderFault("weather-start",e); }','  startWeather(true);']],src=>bootGuards(src)],
 ];
 function mutate(edits){

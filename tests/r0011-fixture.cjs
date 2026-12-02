@@ -32,8 +32,8 @@ function widget(options={}) {
     QA:false, buildStars:()=>calls.stars++, buildWeather:()=>calls.buildWeather++,renderMoon:()=>{},
     startWeather:()=>calls.weather++,fetchWeather:()=>calls.weatherFetch++,fetchRadar:()=>calls.radarFetch++,
     // Explicit UI/condition boundary doubles; storage and config remain actual source.
-    withdrawPrayerPresentation(){}, weatherDecision:()=>({record:null}), weatherHeader:()=>({}), paintWeatherHeader(){},
-    loadPrayerData:()=>queue("prayer",{}),startRenderLoop:()=>calls.loop++,
+    withdrawPrayerPresentation(){}, withdrawnPrayerStage(){}, weatherDecision:()=>({record:null}), weatherHeader:()=>({}), paintWeatherHeader(){},
+    loadPrayerData:(afterLocationPrayer)=>{ afterLocationPrayer?.(); return queue("prayer",{}); },startRenderLoop:()=>calls.loop++,
     render:()=>calls.render++,showError:msg=>calls.errors.push(msg)
   });
   // Execute the widget's selector and lifecycle closure in a pristine realm;
@@ -60,7 +60,7 @@ function widget(options={}) {
     load(declaration(/^let _skyInitialDocument=/m));
     load(unique(/^function finishInitialSkyDocument\(\)\{[^\n]+\}$/m,'finishInitialSkyDocument')[0]);
   }
-  if(source.includes("function simulationReady()")){
+  if(source.includes("function simulationReady(")){
     f.sandbox.SIM={time:null};f.run("const _simHidden=new Map(); let _simClockDisplay=null;");load(helper("simulationReady"));
   }
   if(source.includes("function buildSceneOnce()")){load(declaration(/^let _sceneBuilt=/m));load(helper("buildSceneOnce"));}
@@ -82,7 +82,7 @@ function widget(options={}) {
   }
   // R000D's per-source elapsed retry record is cleared by resetForNewLocation; load its actual declaration.
   if(/^const _WX_RETRY=/m.test(source))load(declaration(/^const _WX_RETRY=/m));
-  load(helper("resetForNewLocation"));
+  load(helper("resetForNewLocation")); load(helper("resetLocationPresentation"));
   const applyStart=source.indexOf("async function applyConfig("), bootStart=source.indexOf("async function boot(){",applyStart), bootEnd=source.indexOf("// SINGLE rAF render clock",bootStart);
   if(applyStart<0 || bootStart<applyStart || bootEnd<bootStart)throw new SetupError("apply/boot source boundary missing");
   let runtime=source.slice(applyStart,bootEnd);
