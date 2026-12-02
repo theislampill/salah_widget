@@ -207,23 +207,43 @@ make a test pass. Moon readback uses the public pure `observe()` route; adopting
 `surface()`, `state`, `detailEnabled` and host-capture paths are not probe inputs.
 
 At approximately 5 Hz the trace captures bounded values from the successful
-`SalahSkyDisplay.record`, its metadata and `pairRecord`. It keeps epoch/revision,
-commit identity/time, original gas UTC, target UTC, actual stellar UTC/quality,
+`SalahSkyDisplay.record`, metadata snapshotted at its successful commit and
+`pairRecord`. It keeps epoch/revision, commit identity/time, original gas UTC,
+target UTC, actual stellar identity/kind/UTC/quality,
 fixed source IDs/positions and small samples of gas, stellar, diffuse and encoded
 arrays. The source search is limited to 512 already produced visible sources;
 three fixed IDs at most are followed, including a fainter registered source where
 present. Nine fixed raster locations and small source neighborhoods are sampled.
-No catalogue resampling, full-raster hash or large DevTools HTML readback is used.
+Actual source positions belong to `record.stellar`, including raw bright frames
+whose `frame.sources` may be absent. A label saying registered light is pending
+does not count as an actual registered producer. No catalogue resampling,
+full-raster hash or large DevTools HTML readback is used. Preview gas getters are
+lazy full-card decoders: the observer reads only already-owned endpoint arrays
+and own data properties. Raw preview encoding is its published `frame.rgba`.
 A timestamp-only stellar update cannot satisfy the progression control.
 
-`nativeDisplay.gasIntent` is bound to epoch, revision, serial, sequence and
+The observer snapshots `gasProgress.committed` at the successful commit;
+`nativeDisplay.gasIntent` is only a disclosure fallback for earlier frames.
+A later offer can change metadata for the same raw frame object and cannot
+rewrite the displayed witness. The acknowledged intent is bound to epoch, revision, serial, sequence and
 original from/to UTCs. `preparedAtMs` is the frozen intention’s preparation
 time, not a freshness timestamp; `committedAtMs` is its last new acknowledgement
 and remains fixed after completion, while `record.at` tracks each actual paint.
 Its weight is compared with the successfully committed
 `state.gasProgress`; pending weight is separately labelled. A gas convergence
 claim requires actual intermediate gas **and encoded** sample changes and the
-exact final target. A late response cannot revive lower committed progress.
+exact final target. Weight one alone cannot pass. The target is the acknowledged
+intent's endpoint, bound at commit, not a later pending target. Terminal raw
+producer gas is distinguished from an interpolator's inverse-encoded endpoint:
+the former may preserve its own unquantized numerical plane. At the nine probes,
+both gas and exposure must match the appropriate exact target, as must gas
+encoding. Existing produced gas bytes are identified as such; where a raw
+linear producer has no gas byte buffer, the explicitly labelled bounded
+diagnostic encoding is derived from its committed samples using the authored
+scalar arithmetic. It is not a canvas or screen capture. The full composite
+may contain newer stars or diffuse light and is not falsely compared with an
+older target composite. Actual composite/canvas samples and clips remain
+separate required observations. A late response cannot revive lower committed progress.
 The bounded `lightJoin` and `gasOperator` timing summaries are retained without
 reading or retaining their full internal caches.
 
@@ -273,6 +293,12 @@ boundaries; they are tool controls, not native observations. The retained RED
 shows the old actual handler admitting CAPTURED with no component evidence.
 Seeded false-commit, broadened-worker, renewed-deadline, timestamp-only stellar,
 static-gas and late-diffuse defects are discriminated behaviorally.
+
+The D successor adds actual-producer/commit-bound readback controls and exact
+terminal gas discrimination. Two additional unchanged behavioral controls first
+failed against the old collector: an eager lazy-plane read and a weight-only
+terminal result. The repair must retain those REDs and its actual final receipt,
+including changed fixture data, without relabelling the earlier 62-control run. The exact successor has 68 controls. The author observed 68/68 with actual exit 0, and the independent assessment repeated 68/68 with zero skips and actual exit 0 on unchanged driver `a903db1ddd37deb0674da540acfb217028ad48b236d9973dd2d41e90c1400a36` and test `a2a7e21c8c4be2d4db77366d7ab60cfa334e85702a23e83071f4ea86d15535c4`. The earlier 67/68 attempt remains a failure: the static-gas mutant fixture also changed its terminal target, so its preterminal-only successor isolates the original progression guard. All 62 prior test titles remain in order, with their assertion statements unchanged; three prior fixture lines changed. These are offline instrument observations only. All 90 native cells remain NOT RUN.
 
 ### Shared fixture values
 

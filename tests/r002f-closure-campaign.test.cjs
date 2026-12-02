@@ -699,10 +699,12 @@ test('presentation: actual LIMIT/PARTICLES handlers refuse absent successful-dis
  }
 });
 function componentTrace(){
+ const encode=values=>[...values.map(v=>{const l=-Math.expm1(-24*Math.max(0,v));return Math.round(255*(l<=.0031308?12.92*l:1.055*l**(1/2.4)-.055));}),255];
  const components=Array.from({length:71},(_,i)=>{
   const rt=i*200,weight=Math.min(1,rt/3000),held=rt<6600,gain=rt<2000?1:rt<5000?(5000-rt)/3000:rt<6600?0:Math.min(1,(rt-6600)/3000),point=values=>[{x:1,y:1,values}];
   return {schema:'r002f-committed-components/1',rt,utc:1700000000000+rt,visibility:'visible',acquisitionMs:.2,
-   displayed:{recordId:i+1,frameId:i+1,at:rt,successfulCommitObserved:true,commitSerial:i+1,epoch:1,revision:2,stellarUtcMs:1700000000000+rt,gasOriginUtcMs:1700000000000,gasTargetUtcMs:1700000001000,weight,
+   displayed:{recordId:i+1,frameId:i+1,at:rt,successfulCommitObserved:true,commitSerial:i+1,epoch:1,revision:2,stellarIdentity:'controlled-registered-fixture',stellarKind:'controlled-fixture',stellarUtcMs:1700000000000+rt,gasOriginUtcMs:1700000000000,gasTargetUtcMs:1700000001000,weight,exposure:24,
+    gasConvergenceTarget:{binding:'successful-commit',endpointId:23,kind:'interpolator-endpoint',utcMs:1700000001000,exposure:24,linearPoints:point([1,.2,.3]),encodedPoints:point(encode([1,.2,.3]))},gasEncoded:{source:'derived-from-committed-linear',points:point(encode([weight,.2,.3]))},
     gasIntent:{epoch:1,revision:2,serial:3,sequence:i+1,fromUtcMs:1700000000000,toUtcMs:1700000001000,elapsedMs:Math.min(3000,rt),weight,preparedAtMs:rt},gasProgress:{serial:3,committedWeight:weight,committedElapsedMs:Math.min(3000,rt),committedAtMs:rt,pendingWeight:null,completed:weight===1},
     sourceSelection:{ids:['bright','faint'],fainterRegisteredObserved:true},sources:[{id:'bright',vmag:1,x:10+i*.01,y:20,stellar:point([.1+i*.0001,.2,.3])},{id:'faint',vmag:6,x:30+i*.01,y:40,stellar:point([.001+i*.00001,.002,.003])}],
     planes:{gas:{id:10,points:point([weight,.2,.3])},stellar:{id:11,points:point([.1,.2,.3])},diffuse:{id:12,points:point([.01,.02,.03])},encoded:{id:13,points:point([Math.round(weight*255),20,30,255])}}},
@@ -717,12 +719,46 @@ const componentSpec=extra=>({id:'offline-control',minComponentFps:4,...extra});
 const captured=(trace,spec={},implementation=api)=>assert.equal(implementation.validatePresentationTrace(trace,componentSpec(spec)).status,'CAPTURED');
 const refused=(trace,spec={},pattern=null,implementation=api)=>{const r=implementation.validatePresentationTrace(trace,componentSpec(spec));assert.notEqual(r.status,'CAPTURED');if(pattern)assert.match(r.reason,pattern);return r;};
 
+function rawBrightObserverControl(implementation){
+ let clock=100,lazyReads=0;const rgba=new Uint8ClampedArray(36).fill(64),stellar=new Float64Array(27).fill(.01);
+ for(let p=3;p<rgba.length;p+=4)rgba[p]=255;
+ const sources=[{id:'actual-bright',vmag:1,x:1,y:1},{id:'actual-faint',vmag:6,x:2,y:2}],raster={width:3,height:3,stellarLinear:stellar,effectiveExposure:24};
+ for(const name of ['skyBackgroundLinear','backgroundLinear','linear'])Object.defineProperty(raster,name,{get(){lazyReads++;throw Error('observer materialized lazy '+name);},enumerable:true});
+ const frame={raster,rgba,atmosphereRGBA:rgba},endpoint={utcMs:1700000000000,exposure:24,gasRGBA:rgba},actualStellar={identity:'actual-bright-identity',utcMs:1700000000100,quality:'bright-catalogue-preview; registered diffuse and fainter catalogue pending',kind:'bright-preview',linear:stellar,sources,atmosphere:{aerosolTau550:.2}};
+ const metadata=new WeakMap([[frame,{epoch:1,revision:2,stellarUtcMs:actualStellar.utcMs,stellarAtmosphere:actualStellar.atmosphere}]]),w={performance:{now:()=>clock},Date:{now:()=>1700000000000+clock},document:{visibilityState:'visible',querySelector:()=>null}};
+ const probe=implementation.createPresentationProbe(w),owner=w.SalahSkyDisplay={metadata,state:{epoch:1,revision:2},record:null,target:{frame,endpoint},commit(lane,value){this.record={lane,frame:value,endpoint,stellar:actualStellar,stellarUtcMs:actualStellar.utcMs,atmosphere:{aerosolTau550:.1},at:clock};return true;}};
+ owner.commit('preview',frame);const first=probe.sample();
+ assert.equal(lazyReads,0,'bounded observer must not materialize any full lazy gas plane');
+ assert.equal(first.displayed.stellarIdentity,actualStellar.identity);assert.equal(first.displayed.stellarKind,'bright-preview');
+ assert.deepEqual(first.displayed.sources.map(s=>s.id),sources.map(s=>s.id));assert.equal(first.displayed.stellarQuality,actualStellar.quality);assert.equal(first.displayed.sourceSelection.fainterRegisteredObserved,false,'a pending registered-catalogue label is not an actual registered producer');
+ assert.deepEqual(first.displayed.planes.encoded.points[0].values,[64,64,64,255],'raw bright publishes frame.rgba');
+ metadata.set(frame,{epoch:99,revision:100,stellarUtcMs:1700000999999,stellarAtmosphere:{aerosolTau550:9},weight:.9,gasTargetUtcMs:1700000999999});clock+=20;
+ const after=probe.sample();assert.equal(after.displayed.epoch,1);assert.equal(after.displayed.revision,2);assert.equal(after.displayed.stellarUtcMs,actualStellar.utcMs);assert.equal(after.displayed.gasTargetUtcMs,endpoint.utcMs);
+ assert.deepEqual(after.displayed.planes.gas,first.displayed.planes.gas);assert.equal(lazyReads,0);
+}
+test('presentation D: raw bright readback uses committed provenance without materializing a lazy plane',()=>rawBrightObserverControl(api));
+test('presentation D: provenance, committed metadata and lazy-read mutants are rejected by observed assertions',()=>{
+ for(const [from,to] of [["const stellar=record.stellar??null,sources=","const stellar=null,sources="],["meta=witness?.meta,state=","meta=frame&&(owner?.metadata?.get(frame)??frame.nativeDisplay),state="],["const sampledGas=gasPoints(endpoint,width,height,locations)","const sampledGas=(raster.skyBackgroundLinear,gasPoints(endpoint,width,height,locations))"]])assert.throws(()=>rawBrightObserverControl(mutant(from,to)),assert.AssertionError);
+});
+
+test('presentation D: weight one cannot replace exact committed target gas and encoding',async()=>{
+ const {encodeNativeFrame}=await import(require('node:url').pathToFileURL(path.join(process.env.R2FA2_ROOT||path.join(__dirname,'..'),'real-sky/native-encoding.mjs')).href);
+ const trace=componentTrace(),point=values=>[{x:1,y:1,values}],encode=values=>Array.from(encodeNativeFrame(Float64Array.from(values),24));
+ for(const s of trace.components){const d=s.displayed;d.exposure=24;d.gasConvergenceTarget={binding:'successful-commit',endpointId:23,kind:'interpolator-endpoint',utcMs:1700000001000,exposure:24,linearPoints:point([1,.2,.3]),encodedPoints:point(encode([1,.2,.3]))};d.gasEncoded={source:'derived-from-committed-linear',points:point(encode(d.planes.gas.points[0].values))};}
+ captured(trace,{gas:true});const corrupt=structuredClone(trace);for(const s of corrupt.components.filter(s=>s.displayed.weight===1)){s.displayed.planes.gas.points[0].values[0]=.5;s.displayed.gasEncoded.points[0].values=encode([.5,.2,.3]);}
+ const rejectWrongTarget=implementation=>assert.equal(implementation.validatePresentationTrace(corrupt,componentSpec({gas:true})).status,'FAIL','a false terminal weight must not qualify wrong actual gas');rejectWrongTarget(api);assert.throws(()=>rejectWrongTarget(mutant('if(observed&&(d.exposure!==t.exposure','if(false&&observed&&(d.exposure!==t.exposure')),assert.AssertionError);
+ const absent=structuredClone(trace);for(const s of absent.components)delete s.displayed.gasConvergenceTarget;
+ assert.equal(api.validatePresentationTrace(absent,componentSpec({gas:true})).status,'NOT RUN','missing exact target observations are not convergence evidence');
+ const encoding=structuredClone(trace);encoding.components.at(-1).displayed.gasEncoded.points[0].values[0]^=1;
+ assert.equal(api.validatePresentationTrace(encoding,componentSpec({gas:true})).status,'FAIL','changed encoded gas is a different terminal observation');
+});
+
 test('presentation: actual displayed owner collector preserves successful writes, refuses pending/failed credit and bounded readback is pure',async()=>{
  const {pathToFileURL}=require('node:url'),root=path.resolve(process.env.R2FA2_ROOT||path.join(__dirname,'..'));
  const [{NativeDisplayedSky},{nativeJob}]=await Promise.all(['native-displayed-state.mjs','native-contract.mjs'].map(name=>import(pathToFileURL(path.join(root,'real-sky',name)).href)));
  async function control(implementation){
   let clock=100,adoptingReads=0;const w={performance:{now:()=>clock},Date:{now:()=>1700000000000+clock},document:{visibilityState:'visible',querySelector:()=>null},SalahMoonRuntime:{observe:()=>({current:false}),surface(){adoptingReads++;throw Error('adopting read forbidden');},get state(){adoptingReads++;throw Error('adopting read forbidden');}}};
-  const probe=implementation.createPresentationProbe(w),owner=w.SalahSkyDisplay=new NativeDisplayedSky(w),state={utcMs:w.Date.now(),lat:24.47,lon:39.61,heightM:0,generation:0,sceneIdentity:'campaign-collector',weather:{vis:20000,temp:24,src:'current'},units:'c',lp:0,reducedMotion:false,timeScale:1,paused:false,camera:{azDeg:180,altDeg:45,fovYDeg:90,rollDeg:0}},job=nativeJob(state,true),linear=new Float64Array(27).fill(.01),frame={raster:{width:3,height:3,skyBackgroundLinear:linear,stellarLinear:linear,diffusePhysicalLinear:linear,diffuseUtcMs:state.utcMs,effectiveExposure:24,encodedRGBA:new Uint8ClampedArray(36).fill(20)},sources:[{id:'one',vmag:1,x:1,y:1},{id:'faint',vmag:6,x:2,y:2}],catalogue:{id:'controlled-renderer'},job};
+  const probe=implementation.createPresentationProbe(w),owner=w.SalahSkyDisplay=new NativeDisplayedSky(w),state={utcMs:w.Date.now(),lat:24.47,lon:39.61,heightM:0,generation:0,sceneIdentity:'campaign-collector',weather:{vis:20000,temp:24,src:'current'},units:'c',lp:0,reducedMotion:false,timeScale:1,paused:false,camera:{azDeg:180,altDeg:45,fovYDeg:90,rollDeg:0}},job=nativeJob(state,true),linear=new Float64Array(27).fill(.01),frame={raster:{width:3,height:3,skyBackgroundLinear:linear,stellarLinear:linear,diffusePhysicalLinear:linear,diffuseUtcMs:state.utcMs,effectiveExposure:24,atmosphere:job.options.atmosphere,encodedRGBA:new Uint8ClampedArray(36).fill(20)},sources:[{id:'one',vmag:1,x:1,y:1},{id:'faint',vmag:6,x:2,y:2}],catalogue:{id:'controlled-renderer'},job};
   try{
    const before=probe.sample();assert.equal(before.displayed,null);const shown=owner.offer('refined',frame,job,state,clock);assert.equal(shown,frame);
    let moonRenders=0;w.SalahMoonDetail={compose(){moonRenders++;},get state(){return {renders:moonRenders,visible:true};}};w.SalahMoonDetail.compose(shown,()=>{},null);
@@ -786,7 +822,7 @@ test('presentation: real worker selectors and stellar/gas samples reject timesta
  const spec={stellar:true,gas:true,prepare:true};captured(componentTrace(),spec);
  const timestampOnly=componentTrace();const original=structuredClone(timestampOnly.components[0].displayed.sources);for(const s of timestampOnly.components)s.displayed.sources=structuredClone(original);
  const stellarCheck=implementation=>assert.notEqual(implementation.validatePresentationTrace(timestampOnly,componentSpec(spec)).status,'CAPTURED');stellarCheck(api);assert.throws(()=>stellarCheck(mutant('need(first&&available.some','need(true||first&&available.some')),assert.AssertionError);
- const staticGas=componentTrace();for(const s of staticGas.components){s.displayed.planes.gas.points=[{x:1,y:1,values:[0,0,0]}];s.displayed.planes.encoded.points=[{x:1,y:1,values:[0,0,0,255]}];}
+ const staticGas=componentTrace();for(const s of staticGas.components.filter(x=>x.displayed.weight<1)){s.displayed.planes.gas.points=[{x:1,y:1,values:[0,0,0]}];s.displayed.planes.encoded.points=[{x:1,y:1,values:[0,0,0,255]}];}
  const gasCheck=implementation=>assert.notEqual(implementation.validatePresentationTrace(staticGas,componentSpec(spec)).status,'CAPTURED');gasCheck(api);assert.throws(()=>gasCheck(mutant('need(a&&intermediate.some','need(true||a&&intermediate.some')),assert.AssertionError);
  const step=componentTrace();for(const s of step.components){s.displayed.weight=s.rt<3500?0:1;s.displayed.gasIntent.weight=s.displayed.weight;s.displayed.gasProgress.committedWeight=s.displayed.weight;}refused(step,spec,/nontrivial/);
  const failed=componentTrace();failed.components[8].displayed.gasProgress.committedWeight=.99;refused(failed,spec,/committed gas progress/);
@@ -852,4 +888,187 @@ test('presentation: immutable recipes account for all 27 added segments and miss
  const missingCrop={cell,results:{}},nightSpec=componentSpec({id:'night-pending',pair:true,nightConsumers:true});await api.recordPresentationSegment(missingCrop,nightSpec,async()=>componentTrace());assert.equal(missingCrop.results.presentationSegments[0].status,'NOT RUN');assert.match(missingCrop.results.presentationSegments[0].reason,/crop interval/);
  const withCrop={cell,results:{}};await api.recordPresentationSegment(withCrop,nightSpec,async()=>{withCrop.results.componentCrops=[{moon:true,patch:true,beforeGains:{cloud:.4},afterGains:{cloud:.5}}];return componentTrace();});assert.equal(withCrop.results.presentationSegments[0].status,'CAPTURED');
  const ready={cell,results:{presentationSegments:cell.presentationSegments.map(spec=>({id:spec.id,status:'CAPTURED',acceptance:'NOT RUN'}))}};assert.equal(api.requirePresentationSegments(ready).status,'CAPTURED');assert(api.acceptanceRows({...cell,status:'CAPTURED'}).every(x=>x.physical==='NOT RUN'&&x.experiential==='NOT RUN'));
+});
+
+// Actual-D companions for the campaign collector. These are offline driver
+// controls, not native frame/timing observations or another model campaign.
+// The display transport deliberately stays pending: no worker reply is needed
+// to observe the actual owner/renderer publication paths tested here.
+async function campaignDModules(){
+ const root=path.resolve(process.env.R2FA2_ROOT||path.join(__dirname,'..'));
+ const at=name=>import(require('node:url').pathToFileURL(path.join(root,'real-sky',name)).href);
+ const [owner,preview,stars,encoding,composition,engine]=await Promise.all([
+  at('native-displayed-state.mjs'),at('native-preview.mjs'),at('native-star-preview.mjs'),
+  at('native-encoding.mjs'),at('native-composition.mjs'),at('native-engine.mjs')]);
+ return {root,...owner,...preview,...stars,...encoding,...composition,...engine};
+}
+const campaignDUtc=Date.parse('2026-09-07T20:30:00Z');
+const campaignDClear={vis:20000,temp:24,src:'current'},campaignDWet={vis:3000,temp:22,src:'current'};
+function campaignDState(at,weather=campaignDClear,extra={}){
+ return {utcMs:campaignDUtc+at,lat:24.47,lon:39.61,heightM:0,generation:0,
+  sceneIdentity:'campaign-actual-D',weather,units:'c',lp:0,reducedMotion:false,
+  timeScale:1,paused:false,camera:{azDeg:180,altDeg:45,fovYDeg:90,rollDeg:0},...extra};
+}
+function campaignDBright(m,at,weather=campaignDClear){
+ const state=campaignDState(at,weather),background=m.renderNativeBackgroundPreview(state);
+ if(!m.brightRenderer){
+  const read=name=>fs.readFileSync(path.join(m.root,'vendor/real-sky/data',name),'utf8');
+  m.brightRenderer=new m.NativeStarPreview({catalogueText:read('bright-stars.json'),
+   manifestText:read('registered-starlight/runtime-manifest.json')});
+ }
+ const stars=m.brightRenderer.render(background.job,background.raster.physicalState);
+ const gas=m.encodeNativeFrame(background.raster.skyBackgroundLinear,background.raster.effectiveExposure);
+ const frame=m.joinNativeStarPreview(background,gas,stars),sample=m.nativeStarPreviewSample(frame);
+ assert(sample&&sample.sources.length>2,'The actual bright renderer supplies identifiable source positions');
+ return {state,job:background.job,frame,sample,stars};
+}
+function campaignDOwner(m,implementation=api){
+ let clock=0;
+ const w={performance:{now:()=>clock},Date:{now:()=>campaignDUtc+clock},
+  document:{visibilityState:'visible',querySelector:()=>null},
+  SalahCreateDisplayClient:()=>({setEndpoints(){},request(){return new Promise(()=>{});},invalidate(){},dispose(){}})};
+ const probe=implementation.createPresentationProbe(w),owner=w.SalahSkyDisplay=new m.NativeDisplayedSky(w);
+ return {owner,probe,setClock(at){clock=at;},
+  offer(p,at=p.state.utcMs-campaignDUtc,state=p.state,lane='preview'){
+   clock=at;return owner.offer(lane,p.frame,p.job,state,at,{stellarSample:p.sample??null});
+  },
+  commit(shown,p,at=p.state.utcMs-campaignDUtc,state=p.state,lane='preview'){
+   clock=at;assert(shown,'The actual owner prepares an eligible presentation');
+   assert(owner.commit(lane,shown,p.job,null,state,at),'The actual final publication succeeds');
+  }};
+}
+function campaignDPoint(array,width,x,y,channels){
+ const index=(y*width+x)*channels;return Array.from(array.subarray(index,index+channels));
+}
+function campaignDCheckEncoded(samples,rgba,width){
+ assert(samples?.length===9,'The observer reads only the nine bounded locations');
+ for(const p of samples)assert.deepEqual(p.values,campaignDPoint(rgba,width,p.x,p.y,4));
+}
+function campaignDCheckGas(samples,endpoint,width,m,linear=null){
+ assert(samples?.length===9,'The observer reads only the nine bounded locations');
+ for(const p of samples){
+  const expected=linear??endpoint.gasLinear;
+  const values=expected?campaignDPoint(expected,width,p.x,p.y,3):
+   campaignDPoint(endpoint.gasRGBA,width,p.x,p.y,4).slice(0,3).map(code=>m.nativeInverseCode(code,endpoint.exposure));
+  assert.deepEqual(p.values,values);
+ }
+}
+function campaignDDisplayedWitness(value){
+ const d=value.displayed;return {recordId:d.recordId,frameId:d.frameId,commitSerial:d.commitSerial,
+  successfulCommitObserved:d.successfulCommitObserved,at:d.at,epoch:d.epoch,revision:d.revision,
+  stellarIdentity:d.stellarIdentity,stellarUtcMs:d.stellarUtcMs,stellarKind:d.stellarKind,
+  stellarQuality:d.stellarQuality,sources:d.sources,stellarAtmosphere:d.stellarAtmosphere,
+  gasOriginUtcMs:d.gasOriginUtcMs,gasTargetUtcMs:d.gasTargetUtcMs,weight:d.weight,exposure:d.exposure,
+  gasIntent:d.gasIntent,gasConvergenceTarget:d.gasConvergenceTarget,gasEncoded:d.gasEncoded,planes:d.planes};
+}
+
+test('presentation D actual bright: ordinary raw bytes and producer tuple are observed without lazy gas materialization',async()=>{
+ const m=await campaignDModules(),p=campaignDBright(m,0),r=campaignDOwner(m);
+ const before=Buffer.from(p.frame.rgba),getters={};let reads=0;
+ for(const key of ['linear','backgroundLinear','skyBackgroundLinear']){
+  const descriptor=Object.getOwnPropertyDescriptor(p.frame.raster,key);assert.equal(typeof descriptor.get,'function');
+  const get=function(){reads++;return Reflect.apply(descriptor.get,this,[]);};getters[key]=get;
+  Object.defineProperty(p.frame.raster,key,{...descriptor,get});
+ }
+ try{
+  assert.equal(m.nativeStarPreviewSample(p.frame),p.sample);
+  const shown=r.offer(p);assert.equal(shown,p.frame,'Ordinary display keeps the actual raw producer object');
+  r.commit(shown,p);assert.equal(r.owner.record.stellar.sources,p.sample.sources);
+  assert.equal(reads,0,'Actual ordinary admission needs no lazy full gas plane');
+  const beforeObservation=r.owner.record,readback=r.probe.sample();
+  assert.equal(readback.readbackError,undefined);assert.deepEqual(readback.instrument.errors,[]);
+  assert.equal(readback.displayed.successfulCommitObserved,true);
+  assert.equal(readback.displayed.stellarIdentity,p.sample.identity);
+  assert.equal(readback.displayed.stellarUtcMs,p.sample.utcMs);
+  assert.equal(readback.displayed.stellarQuality,p.sample.quality);
+  assert.equal(readback.displayed.stellarKind,'bright-preview');
+  assert(readback.displayed.sources.length>0,'Actual accessor positions reach bounded selection');
+  for(const s of readback.displayed.sources){
+   const actual=p.sample.sources.find(x=>x.id===s.id);assert(actual);assert.equal(s.x,actual.x);assert.equal(s.y,actual.y);
+   for(const point of s.stellar)assert.deepEqual(point.values,campaignDPoint(p.sample.linear,325,point.x,point.y,3));
+  }
+  campaignDCheckEncoded(readback.displayed.planes.encoded.points,p.frame.rgba,325);
+  campaignDCheckGas(readback.displayed.planes.gas.points,r.owner.record.endpoint,325,m);
+  r.probe.sample();assert.equal(reads,0,'Repeated readback never invokes a real lazy gas getter');
+  for(const [key,get] of Object.entries(getters))assert.equal(Object.getOwnPropertyDescriptor(p.frame.raster,key).get,get);
+  assert.equal(r.owner.record,beforeObservation);assert(Buffer.from(p.frame.rgba).equals(before));
+ }finally{r.owner.dispose();}
+});
+
+test('presentation D actual publication: later target and same-object metadata cannot replace the committed witness',async()=>{
+ const m=await campaignDModules(),first=campaignDBright(m,0),wet=campaignDBright(m,1000,campaignDWet),
+  next=campaignDBright(m,2000),r=campaignDOwner(m);
+ try{
+  r.commit(r.offer(first),first);r.commit(r.offer(wet),wet);
+  const exiting=campaignDState(1100,campaignDWet,{advancing:true}),terminal=r.offer(wet,1100,exiting);
+  assert.equal(terminal,wet.frame,'Terminal selection preserves the already produced raw bright object');
+  assert.equal(terminal.nativeDisplay,undefined,'This actual raw terminal discloses intent through the owned metadata, not a raster tag');
+  r.commit(terminal,wet,1100,exiting);
+  const committed=r.owner.gasProgress.committed,record=r.owner.record,meta=r.owner.metadata.get(terminal),before=r.probe.sample();
+  assert.equal(committed.kind,'terminal');assert.equal(before.displayed.gasIntent.kind,'terminal');
+  assert.equal(before.displayed.gasIntent.sequence,committed.sequence);
+  assert.equal(before.displayed.gasIntent.toUtcMs,committed.to.utcMs);
+  assert.equal(before.displayed.gasConvergenceTarget.binding,'successful-commit');
+  r.offer(next);assert.equal(r.owner.record,record,'A new target remains uncommitted');
+  assert.notEqual(r.owner.target.endpoint,committed.to);
+  const afterTarget=r.probe.sample();assert.deepEqual(campaignDDisplayedWitness(afterTarget),campaignDDisplayedWitness(before));
+  const same=r.offer(wet,2100,campaignDState(2100,campaignDWet));assert.equal(same,terminal);
+  assert.equal(r.owner.record,record);assert.notEqual(r.owner.metadata.get(terminal),meta);
+  assert.notEqual(r.owner.metadata.get(terminal).revision,meta.revision,'The actual same-object offer replaces metadata before publication');
+  assert.equal(r.owner.gasProgress,null,'The currently offered steady target has no committed terminal intent');
+  const afterSameObject=r.probe.sample();
+  assert.deepEqual(campaignDDisplayedWitness(afterSameObject),campaignDDisplayedWitness(before));
+  assert.equal(afterSameObject.instrument.successfulCommits,before.instrument.successfulCommits);
+  assert(afterSameObject.pending.revision>before.displayed.revision,'Pending revision is disclosed separately');
+  assert.deepEqual(afterSameObject.instrument.errors,[]);
+ }finally{r.owner.dispose();}
+});
+
+test('presentation D actual gas: raw terminal and interpolator endpoint have distinct exact numerical witnesses',async()=>{
+ const m=await campaignDModules(),root=m.root,read=name=>fs.readFileSync(path.join(root,'vendor/real-sky',name),'utf8');
+ const pack={catalogueText:read('data/bright-stars.json'),manifestText:read('data/registered-starlight/runtime-manifest.json'),
+  assetTexts:{128:read('data/registered-starlight/V-nside128.json')}};
+ const engine=new m.NativeSkyEngine(pack),{nativeJob}=await import(require('node:url').pathToFileURL(path.join(root,'real-sky/native-contract.mjs')).href);
+ const render=async(at,weather)=>{
+  const state=campaignDState(at,weather),job=nativeJob(state,true),actual=await engine.render(job);
+  assert.equal(actual.status,'ready');
+  // These are the authored encoder's existing raw/atmospheric views of the
+  // actual renderer output. No numerical source, time or stellar field changes.
+  const frame={...actual,job,utcMs:job.observer.utcMs,
+   rgba:m.encodeNativeFrame(actual.raster.linear,actual.raster.effectiveExposure),
+   atmosphereRGBA:m.encodeNativeFrame(actual.raster.skyBackgroundLinear,actual.raster.effectiveExposure)};
+  return {state,job,frame};
+ };
+ let r;
+ try{
+  const first=await render(0,campaignDClear),wet=await render(1000,campaignDWet);
+  r=campaignDOwner(m);r.commit(r.offer(first,0,first.state,'refined'),first,0,first.state,'refined');
+  r.commit(r.offer(wet,1000,wet.state,'refined'),wet,1000,wet.state,'refined');
+  const exitState=campaignDState(1100,campaignDWet,{advancing:true}),terminal=r.offer(wet,1100,exitState,'refined');
+  assert.equal(terminal,wet.frame);r.commit(terminal,wet,1100,exitState,'refined');
+  const raw=r.probe.sample(),rawIntent=r.owner.gasProgress.committed;
+  assert.equal(raw.displayed.gasConvergenceTarget.kind,'raw-terminal-numerical');
+  assert.equal(raw.displayed.gasConvergenceTarget.binding,'successful-commit');
+  assert.equal(raw.displayed.gasIntent.kind,'terminal');assert.equal(raw.displayed.weight,1);
+  campaignDCheckGas(raw.displayed.gasConvergenceTarget.linearPoints,rawIntent.to,325,m,wet.frame.raster.skyBackgroundLinear);
+  campaignDCheckGas(raw.displayed.planes.gas.points,r.owner.record.endpoint,325,m,wet.frame.raster.skyBackgroundLinear);
+  campaignDCheckEncoded(raw.displayed.gasEncoded.points,wet.frame.atmosphereRGBA,325);
+  assert.deepEqual(raw.displayed.gasEncoded.points,raw.displayed.gasConvergenceTarget.encodedPoints);
+  r.owner.dispose();r=null;
+  r=campaignDOwner(m);r.commit(r.offer(first,0,first.state,'refined'),first,0,first.state,'refined');
+  r.commit(r.offer(wet,1000,wet.state,'refined'),wet,1000,wet.state,'refined');
+  for(const at of [2500,4000]){const state=campaignDState(at,campaignDWet);r.commit(r.offer(wet,at,state,'refined'),wet,at,state,'refined');}
+  const interpolated=r.probe.sample(),intent=r.owner.gasProgress.committed;
+  assert.equal(intent.kind,'ease');assert.equal(intent.weight,1);assert.equal(interpolated.displayed.weight,1);
+  assert.equal(interpolated.displayed.gasConvergenceTarget.kind,'interpolator-endpoint');
+  assert.equal(interpolated.displayed.gasConvergenceTarget.binding,'successful-commit');
+  campaignDCheckGas(interpolated.displayed.gasConvergenceTarget.linearPoints,intent.to,325,m);
+  campaignDCheckGas(interpolated.displayed.planes.gas.points,intent.to,325,m);
+  assert.deepEqual(interpolated.displayed.planes.gas.points,interpolated.displayed.gasConvergenceTarget.linearPoints);
+  assert.deepEqual(interpolated.displayed.gasEncoded.points,interpolated.displayed.gasConvergenceTarget.encodedPoints);
+  assert.notDeepEqual(raw.displayed.gasConvergenceTarget.linearPoints,interpolated.displayed.gasConvergenceTarget.linearPoints,
+   'Actual raw numerical gas and the encoded endpoint inverse are different values, even when their encoded view agrees');
+  assert.deepEqual(raw.displayed.gasConvergenceTarget.encodedPoints,interpolated.displayed.gasConvergenceTarget.encodedPoints);
+  assert.deepEqual(raw.instrument.errors,[]);assert.deepEqual(interpolated.instrument.errors,[]);
+ }finally{r?.owner.dispose();engine.dispose();}
 });

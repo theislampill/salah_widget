@@ -472,6 +472,20 @@ function createPresentationProbe(w){
  const counters={successfulCommits:0,refusedCommits:0,moonWrites:0,observerCalls:0,observerMs:0,maxObserverMs:0,errors:[]};
  const methods=new WeakSet();let commitWitness=null,lastBoundMoonWrite=0;
  const telemetry={longTasks:{supported:false,reason:'PerformanceObserver longtask entry type unavailable',count:0,totalMs:0,maxMs:0},cpu:{supported:false,reason:'No portable per-process CPU measure is available from ordinary page APIs'}};
+ // Reading a preview's lazy gas getter would allocate/decode the whole card.
+ // Only already-owned data properties and nine bounded samples are observed.
+ const ownData=(object,key)=>{const d=object&&Object.getOwnPropertyDescriptor(object,key);return d&&Object.hasOwn(d,'value')?d.value:null;};
+ function committed(owner,frame,moon){
+  const record=owner.record,m=owner.metadata?.get(frame)??frame.nativeDisplay??{},intent=owner.gasProgress?.committed??null;
+  const target=intent&&owner.target?.endpoint===intent.to?owner.target:null;
+  const targetLinear=intent?.kind==='terminal'&&target?ownData(target.frame?.raster,'skyBackgroundLinear'):null;
+  return {record,frame,at:now(),serial:counters.successfulCommits,moon,intent,
+   target:intent?{endpoint:intent.to,linear:targetLinear,bound:intent.kind!=='terminal'||!!target,kind:targetLinear?'raw-terminal-numerical':'interpolator-endpoint'}:null,
+   meta:{epoch:m.epoch??null,revision:m.revision??null,weight:m.weight??1,waiting:m.waiting??false,
+    gasTargetUtcMs:m.gasTargetUtcMs??m.targetUtcMs??record.endpoint?.utcMs??null,
+    diffuseUtcMs:m.diffuseUtcMs??null,restoringOmission:m.restoringOmission??false,
+    stellarAtmosphere:m.stellarAtmosphere??null,stellarQuality:m.stellarQuality??null}};
+ }
  try{if(w.PerformanceObserver?.supportedEntryTypes?.includes('longtask')){const observer=new w.PerformanceObserver(list=>{for(const e of list.getEntries()){telemetry.longTasks.count++;telemetry.longTasks.totalMs+=e.duration;telemetry.longTasks.maxMs=Math.max(telemetry.longTasks.maxMs,e.duration);}});observer.observe({type:'longtask',buffered:true});telemetry.longTasks.supported=true;telemetry.longTasks.reason=null;}}catch(e){telemetry.longTasks.reason=String(e.message);}
  function instrument(name,wrap){
   let value=w[name];if(value)wrap(value);
@@ -482,7 +496,7 @@ function createPresentationProbe(w){
  instrument('SalahSkyDisplay',owner=>{
   if(typeof owner.commit!=='function'||methods.has(owner.commit))return;
   const original=owner.commit;
-  const wrapper=function(...args){const result=Reflect.apply(original,this,args);try{if(result===true&&this.record?.frame===args[1]){counters.successfulCommits++;const moon=lastMoon?.frame===args[1]&&lastMoon.writeId>lastBoundMoonWrite?lastMoon:null;if(moon)lastBoundMoonWrite=moon.writeId;commitWitness={record:this.record,frame:args[1],at:now(),serial:counters.successfulCommits,moon};const r=this.record.frame.raster,m=this.metadata?.get(this.record.frame),key=[!!r.diffusePhysicalLinear,r.diffusePresentationGain??1,m?.restoringOmission??false].join(':');if(key!==lastTransitionKey){if(committedTransitions.length<1024)committedTransitions.push({rt:now(),utc:w.Date.now(),recordId:id(this.record),frameId:id(this.record.frame),commitSerial:counters.successfulCommits,rawPresent:!!r.diffusePhysicalLinear,rawUtcMs:r.diffuseUtcMs??m?.diffuseUtcMs??null,gain:r.diffusePresentationGain??1,restoringOmission:!!m?.restoringOmission});else counters.errors.push('committed transition record overflow');lastTransitionKey=key;}}else counters.refusedCommits++;}catch(e){counters.errors.push(String(e.message));}return result;};
+  const wrapper=function(...args){const result=Reflect.apply(original,this,args);try{if(result===true&&this.record?.frame===args[1]){counters.successfulCommits++;const moon=lastMoon?.frame===args[1]&&lastMoon.writeId>lastBoundMoonWrite?lastMoon:null;if(moon)lastBoundMoonWrite=moon.writeId;commitWitness=committed(this,args[1],moon);const r=this.record.frame.raster,m=commitWitness.meta,key=[!!r.diffusePhysicalLinear,r.diffusePresentationGain??1,m?.restoringOmission??false].join(':');if(key!==lastTransitionKey){if(committedTransitions.length<1024)committedTransitions.push({rt:now(),utc:w.Date.now(),recordId:id(this.record),frameId:id(this.record.frame),commitSerial:counters.successfulCommits,rawPresent:!!r.diffusePhysicalLinear,rawUtcMs:r.diffuseUtcMs??m?.diffuseUtcMs??null,gain:r.diffusePresentationGain??1,restoringOmission:!!m?.restoringOmission});else counters.errors.push('committed transition record overflow');lastTransitionKey=key;}}else counters.refusedCommits++;}catch(e){counters.errors.push(String(e.message));}return result;};
   methods.add(wrapper);owner.commit=wrapper;
  });
  instrument('SalahMoonDetail',owner=>{
@@ -495,6 +509,19 @@ function createPresentationProbe(w){
   if(!array||!Number.isInteger(width)||!Number.isInteger(height)||array.length!==width*height*channels)return null;
   return locations.map(([x,y])=>{const px=Math.max(0,Math.min(width-1,Math.round(x))),py=Math.max(0,Math.min(height-1,Math.round(y))),offset=(py*width+px)*channels;return {x:px,y:py,values:Array.from(array.subarray?array.subarray(offset,offset+channels):array.slice(offset,offset+channels),number)};});
  }
+ function gasPoints(endpoint,width,height,locations,linear=null){
+  if(linear??endpoint?.gasLinear)return points(linear??endpoint.gasLinear,width,height,3,locations);
+  const samples=points(endpoint?.gasRGBA,width,height,4,locations),exposure=endpoint?.exposure;
+  if(!samples||!(exposure>0))return null;
+  // Exact nativeInverseCode scalar arithmetic, applied only to 27 channels.
+  return samples.map(p=>({x:p.x,y:p.y,values:p.values.slice(0,3).map(code=>{const s=code/255,l=s<=.04045?s/12.92:((s+.055)/1.055)**2.4;return -Math.log1p(-Math.min(1-1/131072,l))/exposure;})}));
+ }
+ function encodePoints(samples,exposure){
+  if(!samples||!(exposure>0))return null;
+  // Bounded diagnostic encoding, not a pixel capture. The registered control
+  // compares this exact leaf arithmetic with the authored native encoder.
+  return samples.map(p=>({x:p.x,y:p.y,values:[...p.values.map(v=>{const l=-Math.expm1(-exposure*Math.max(0,v));return Math.round(255*(l<=.0031308?12.92*l:1.055*l**(1/2.4)-.055));}),255]}));
+ }
  function canvasPoints(canvas,locations){
   if(!canvas||!(canvas.width>0&&canvas.height>0))return null;
   try{return locations.map(([x,y])=>{x=Math.max(0,Math.min(canvas.width-1,Math.round(x)));y=Math.max(0,Math.min(canvas.height-1,Math.round(y)));return {x,y,rgba:Array.from(canvas.getContext('2d').getImageData(x,y,1,1).data)};});}catch(e){return {unavailable:String(e.message)};}
@@ -506,21 +533,25 @@ function createPresentationProbe(w){
   }catch(e){return {unavailable:String(e.message)};}return null;
  }
  function sample({consumeTransitions=false}={}){
-  const started=now(),owner=w.SalahSkyDisplay,record=owner?.record,frame=record?.frame,raster=frame?.raster,meta=frame&&(owner?.metadata?.get(frame)??frame.nativeDisplay),state=owner?.state;
+  const started=now(),owner=w.SalahSkyDisplay,record=owner?.record,frame=record?.frame,raster=frame?.raster,witness=commitWitness?.record===record?commitWitness:null,meta=witness?.meta,state=owner?.state;
   const result={schema:'r002f-committed-components/1',rt:started,utc:w.Date.now(),visibility:w.document?.visibilityState??'unknown',displayed:null,pair:null,diffuse:null,consumers:{},pending:null,timing:null,capabilities:structuredClone(telemetry)};
   if(record&&raster){
    const width=raster.width,height=raster.height,locations=[[.1,.15],[.5,.15],[.9,.15],[.1,.5],[.5,.5],[.9,.5],[.1,.85],[.5,.85],[.9,.85]].map(([x,y])=>[x*(width-1),y*(height-1)]);
-   const sources=Array.isArray(frame.sources)?frame.sources:[],bounded=sources.slice(0,512);
+   const stellar=record.stellar??null,sources=Array.isArray(stellar?.sources)?stellar.sources:Array.isArray(frame.sources)?frame.sources:[],bounded=sources.slice(0,512);
    const sourceId=s=>s?.id??s?.hygId??s?.hip??null;
    if(!selection){const candidates=bounded.filter(s=>sourceId(s)!==null&&Number.isFinite(s.x)&&Number.isFinite(s.y)&&s.x>=0&&s.x<width&&s.y>=0&&s.y<height).sort((a,b)=>(a.vmag??99)-(b.vmag??99));const faint=candidates.filter(s=>s.vmag>=5).at(-1);selection=[candidates[0],candidates[Math.min(1,candidates.length-1)],faint].filter(Boolean).filter((s,i,a)=>a.findIndex(x=>sourceId(x)===sourceId(s))===i).map(s=>sourceId(s));if(!selection.length)selection=null;}
    const selected=(selection??[]).map(key=>{const s=bounded.find(x=>sourceId(x)===key);return s?{id:key,...copy(s,['vmag','x','y','altDeg','azDeg']),stellar:points(raster.stellarLinear,width,height,3,[[s.x,s.y],[s.x+1,s.y],[s.x,s.y+1]])}:{id:key,missing:true};});
-   const gas=raster.skyBackgroundLinear??raster.backgroundLinear??raster.gasRGBA,gasChannels=gas===raster.gasRGBA?4:3,paintedCanvas=w.document?.querySelector(record.lane==='refined'?'.real-sky-canvas':'.real-sky-preview');
+   const endpoint=record.endpoint,gas=endpoint?.gasLinear??endpoint?.gasRGBA??ownData(raster,'skyBackgroundLinear')??ownData(raster,'backgroundLinear')??ownData(raster,'gasRGBA'),gasChannels=gas===endpoint?.gasRGBA||gas===ownData(raster,'gasRGBA')?4:3;
+   const sampledGas=gasPoints(endpoint,width,height,locations),intent=witness?.intent,rawTarget=witness?.target,targetPoints=rawTarget&&gasPoints(rawTarget.endpoint,width,height,locations,rawTarget.linear),gasRGBA=frame.atmosphereRGBA??ownData(raster,'gasRGBA');
+   const paintedCanvas=w.document?.querySelector(record.lane==='refined'?'.real-sky-canvas':'.real-sky-preview');
    result.displayed={recordId:id(record),frameId:id(frame),commitSerial:commitWitness?.record===record?commitWitness.serial:null,successfulCommitObserved:commitWitness?.record===record&&commitWitness.frame===frame,at:number(record.at),lane:record.lane,epoch:meta?.epoch??frame.nativeDisplay?.epoch??null,revision:meta?.revision??frame.nativeDisplay?.revision??null,
-    stellarUtcMs:number(record.stellarUtcMs),gasOriginUtcMs:number(record.endpoint?.utcMs),gasTargetUtcMs:number(frame.nativeDisplay?.gasTargetUtcMs??meta?.targetUtcMs??record.endpoint?.utcMs),weight:number(frame.nativeDisplay?.weight??meta?.weight??1),waitingForAtmosphere:!!(frame.nativeDisplay?.waitingForAtmosphere??meta?.waiting),
-    gasIntent:copy(frame.nativeDisplay?.gasIntent,['epoch','revision','serial','sequence','fromUtcMs','toUtcMs','elapsedMs','weight','preparedAtMs']),gasProgress:copy(state?.gasProgress,['serial','committedWeight','committedElapsedMs','committedAtMs','pendingWeight','completed']),
-    sourceSelection:{limit:512,available:sources.length,ids:selection??[],fainterRegisteredObserved:selected.some(x=>x.vmag>=5)&&!!(frame.catalogue||/registered/.test(frame.nativeDisplay?.stellarQuality??''))},sources:selected,
-    stellarQuality:frame.nativeDisplay?.stellarQuality??raster.starPreview?.quality??'physical-producer',atmosphere:copy(record.atmosphere,['elevationM','aerosolTau550','cloudTransmission','cloudGlowCdM2','lightPollutionCdM2']),stellarAtmosphere:copy(frame.nativeDisplay?.stellarAtmosphere??meta?.stellarAtmosphere??raster.atmosphere??record.atmosphere,['elevationM','aerosolTau550','cloudTransmission','cloudGlowCdM2','lightPollutionCdM2']),
-    paintedPixels:canvasPoints(paintedCanvas,locations),planes:{gas:{id:id(gas),type:gas?.constructor?.name??null,channels:gasChannels,points:points(gas,width,height,gasChannels,locations)},stellar:{id:id(raster.stellarLinear),points:points(raster.stellarLinear,width,height,3,locations)},diffuse:{id:id(raster.diffusePhysicalLinear),points:points(raster.diffusePhysicalLinear,width,height,3,locations)},encoded:{id:id(raster.encodedRGBA),points:points(raster.encodedRGBA,width,height,4,locations)}}};
+    logicalIdentity:record.job?.native?.identity??null,stellarIdentity:stellar?.identity??null,stellarKind:stellar?.kind??null,stellarUtcMs:number(stellar?.utcMs??record.stellarUtcMs),gasOriginUtcMs:number(endpoint?.utcMs),gasTargetUtcMs:number(intent?.to?.utcMs??meta?.gasTargetUtcMs??endpoint?.utcMs),weight:number(intent?.weight??meta?.weight??1),waitingForAtmosphere:!!meta?.waiting,exposure:number(endpoint?.exposure),
+    gasIntent:intent?{...copy(intent,['epoch','revision','serial','sequence','weight','kind','reason']),fromUtcMs:number(intent.from?.utcMs),toUtcMs:number(intent.to?.utcMs),elapsedMs:number(intent.elapsed),preparedAtMs:number(intent.at)}:copy(frame.nativeDisplay?.gasIntent,['epoch','revision','serial','sequence','fromUtcMs','toUtcMs','elapsedMs','weight','preparedAtMs','kind','reason']),gasProgress:copy(state?.gasProgress,['serial','committedWeight','committedElapsedMs','committedAtMs','pendingWeight','completed']),
+    gasConvergenceTarget:rawTarget?{binding:rawTarget.bound?'successful-commit':'unbound-terminal-target',endpointId:id(rawTarget.endpoint),kind:rawTarget.kind,utcMs:number(rawTarget.endpoint.utcMs),exposure:number(rawTarget.endpoint.exposure),linearPoints:targetPoints,encodedPoints:encodePoints(targetPoints,rawTarget.endpoint.exposure)}:null,
+    gasEncoded:{source:gasRGBA?'actual-produced-buffer':'derived-from-committed-linear',points:gasRGBA?points(gasRGBA,width,height,4,locations):encodePoints(sampledGas,endpoint?.exposure)},
+    sourceSelection:{limit:512,available:sources.length,ids:selection??[],fainterRegisteredObserved:selected.some(x=>x.vmag>=5)&&(stellar?.quality??meta?.stellarQuality??frame.nativeDisplay?.stellarQuality)==='registered-catalogue-direct-stars'},sources:selected,
+    stellarQuality:stellar?.quality??meta?.stellarQuality??null,atmosphere:copy(record.atmosphere,['elevationM','aerosolTau550','cloudTransmission','cloudGlowCdM2','lightPollutionCdM2']),stellarAtmosphere:copy(stellar?.atmosphere??meta?.stellarAtmosphere??ownData(raster,'atmosphere'),['elevationM','aerosolTau550','cloudTransmission','cloudGlowCdM2','lightPollutionCdM2']),
+    paintedPixels:canvasPoints(paintedCanvas,locations),planes:{gas:{id:id(gas),type:gas?.constructor?.name??null,channels:3,sourceChannels:gasChannels,points:sampledGas},stellar:{id:id(stellar?.linear??raster.stellarLinear),points:points(stellar?.linear??raster.stellarLinear,width,height,3,locations)},diffuse:{id:id(raster.diffusePhysicalLinear),points:points(raster.diffusePhysicalLinear,width,height,3,locations)},encoded:{id:id(frame.rgba??raster.encodedRGBA),points:points(frame.rgba??raster.encodedRGBA,width,height,4,locations)}}};
    const pair=owner.pairRecord,css=w.document?.querySelector('.c')?.style.getPropertyValue('--native-sun-cloud-mask')??'';
    if(pair){const gain=pair.gain??1,mask=pair.resource?.mask??'',clear=pair.resource?.image===null;
     const expected=gain<=0||clear?'linear-gradient(#fff,#fff)':gain>=1?mask:`linear-gradient(rgba(255,255,255,${1-gain}),rgba(255,255,255,${1-gain})),${mask}`;
@@ -577,6 +608,7 @@ function validatePresentationTrace(trace,spec){
  const serialize=x=>JSON.stringify(x);
  if(spec.stellar){
   const available=displayed.filter(s=>s.displayed.sources?.length&&s.displayed.sources.every(x=>!x.missing&&x.stellar));need(available.length>=2,'fixed actual stellar sources and plane samples are unavailable');
+  need(available.every(s=>typeof s.displayed.stellarIdentity==='string'&&s.displayed.stellarIdentity.length>0&&typeof s.displayed.stellarKind==='string'),'actual committed stellar identity and producer kind are unavailable');
   need(available.some(s=>s.displayed.sourceSelection?.fainterRegisteredObserved),'a fainter registered source was not observed');
   const first=available[0];need(first&&available.some(s=>s.displayed.stellarUtcMs>first.displayed.stellarUtcMs&&s.displayed.sources.some((x,i)=>x.id===first.displayed.sources[i]?.id&&(x.x!==first.displayed.sources[i].x||x.y!==first.displayed.sources[i].y))&&serialize(s.displayed.sources.map(x=>x.stellar))!==serialize(first.displayed.sources.map(x=>x.stellar))),'timestamp-only stellar change is insufficient: actual position and plane samples must advance');
  }
@@ -584,7 +616,13 @@ function validatePresentationTrace(trace,spec){
   const transition=displayed.filter(s=>s.displayed.gasIntent&&s.displayed.gasIntent.fromUtcMs!==s.displayed.gasIntent.toUtcMs);need(transition.length>=3,'flat-endpoint gas intent observations are absent');
   const intermediate=transition.filter(s=>s.displayed.weight>0&&s.displayed.weight<1);need(intermediate.length>=2,'nontrivial committed gas progression was not captured');
   const a=intermediate[0];need(a&&intermediate.some(s=>s.displayed.weight!==a.displayed.weight&&serialize(s.displayed.planes.gas.points)!==serialize(a.displayed.planes.gas.points)&&serialize(s.displayed.planes.encoded.points)!==serialize(a.displayed.planes.encoded.points)),'gas progression requires changing actual gas and encoded samples');
-  need(transition.some(s=>s.displayed.weight===1),'gas progression did not converge on the exact target');
+  const terminal=transition.filter(s=>s.displayed.weight===1);need(terminal.length>0,'gas progression did not converge on the exact target');
+  const observedPoints=p=>Array.isArray(p)&&p.length>0&&p.every(x=>finite(x.x)&&finite(x.y)&&Array.isArray(x.values)&&x.values.length>0&&x.values.every(finite));
+  for(const s of terminal){const d=s.displayed,t=d.gasConvergenceTarget,actual=d.planes?.gas?.points,encoded=d.gasEncoded;
+   const observed=t?.binding==='successful-commit'&&finite(t.endpointId)&&finite(t.utcMs)&&finite(t.exposure)&&['raw-terminal-numerical','interpolator-endpoint'].includes(t.kind)&&observedPoints(t.linearPoints)&&observedPoints(t.encodedPoints)&&observedPoints(actual)&&observedPoints(encoded?.points)&&['actual-produced-buffer','derived-from-committed-linear'].includes(encoded?.source);
+   need(observed,'exact committed terminal gas target and encoding observations are absent');
+   if(observed&&(d.exposure!==t.exposure||t.utcMs!==d.gasIntent.toUtcMs||t.utcMs!==d.gasTargetUtcMs||serialize(actual)!==serialize(t.linearPoints)||serialize(encoded.points)!==serialize(t.encodedPoints)))fail('terminal gas or encoding differs from its exact acknowledged target');
+  }
   const groups=new Map();for(const s of transition){const key=[s.displayed.epoch,s.displayed.revision,s.displayed.gasIntent.serial].join(':');if(!groups.has(key))groups.set(key,[]);groups.get(key).push(s);}
   for(const g of groups.values())for(let i=1;i<g.length;i++)if(g[i].displayed.weight<g[i-1].displayed.weight)fail('committed gas progression regressed or restarted');
  }
@@ -932,7 +970,7 @@ async function componentScene(s,{night=false,wet=true,consumers=false}={}){
 async function componentCrops(s,label){
  const before=await s.page.evaluate(()=>window.__r002f.components()),receipt={label,beforeRt:before?.rt??null,beforeRecordId:before?.displayed?.recordId??null,beforeCommitSerial:before?.displayed?.commitSerial??null,beforeGains:{cloud:before?.pair?.gain??null,diffuse:before?.diffuse?.gain??null},moon:false,patch:false};
  await s.shot(label+'-whole');await s.crop(label+'-sky',{x:0,y:45,width:325,height:360});
- const bounds=await s.page.evaluate(()=>{const c=document.querySelector('.c')?.getBoundingClientRect(),m=document.querySelector('.moon-detail-canvas')?.getBoundingClientRect(),r=window.SalahSkyDisplay?.record,sc=r?.lane==='refined'?window.SalahRealSky?.scintillation:window.SalahSkyPreview?.scintillation,star=r?.frame?.sources?.slice(0,512).find(x=>String(x.id??x.hygId??x.hip)===String(sc?.brightest?.id));return {moon:c&&m&&m.width>0&&m.height>0?{x:Math.max(0,m.x-c.x-2),y:Math.max(0,m.y-c.y-2),width:Math.min(325,m.width+4),height:Math.min(530,m.height+4)}:null,star:star&&sc?.active?{x:Math.max(0,Math.min(312,star.x-6)),y:Math.max(0,Math.min(517,star.y-6)),width:13,height:13}:null};});
+ const bounds=await s.page.evaluate(()=>{const c=document.querySelector('.c')?.getBoundingClientRect(),m=document.querySelector('.moon-detail-canvas')?.getBoundingClientRect(),r=window.SalahSkyDisplay?.record,sc=r?.lane==='refined'?window.SalahRealSky?.scintillation:window.SalahSkyPreview?.scintillation,star=(r?.stellar?.sources??r?.frame?.sources)?.slice(0,512).find(x=>String(x.id??x.hygId??x.hip)===String(sc?.brightest?.id));return {moon:c&&m&&m.width>0&&m.height>0?{x:Math.max(0,m.x-c.x-2),y:Math.max(0,m.y-c.y-2),width:Math.min(325,m.width+4),height:Math.min(530,m.height+4)}:null,star:star&&sc?.active?{x:Math.max(0,Math.min(312,star.x-6)),y:Math.max(0,Math.min(517,star.y-6)),width:13,height:13}:null};});
  if(bounds?.moon){const m=bounds.moon;m.width=Math.min(m.width,325-m.x);m.height=Math.min(m.height,530-m.y);if(m.width>0&&m.height>0){await s.crop(label+'-moon',m);receipt.moon=true;receipt.moonBounds=m;}}
  if(bounds?.star){await s.crop(label+'-star-patch',bounds.star);receipt.patch=true;receipt.patchBounds=bounds.star;}
  const after=await s.page.evaluate(()=>window.__r002f.components());receipt.afterRt=after?.rt??null;receipt.afterRecordId=after?.displayed?.recordId??null;receipt.afterCommitSerial=after?.displayed?.commitSerial??null;receipt.afterGains={cloud:after?.pair?.gain??null,diffuse:after?.diffuse?.gain??null};(s.results.componentCrops??=[]).push(receipt);return receipt;

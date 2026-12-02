@@ -64,6 +64,8 @@ uncut original. Native-window recordings and manual accessibility evidence are
 external additions with their own hashes and cell/attempt bindings. They remain
 missing until actually captured.
 
+The D readback distinguishes actual `record.stellar` identity/UTC/quality and source positions from the logical preparation job. At successful publication it snapshots the acknowledged gas intent and its exact target. A weight of one alone is not convergence: require actual gas, exposure and encoded target agreement, distinguishing raw-producer endpoints from inverse-encoded interpolator endpoints. Derived bounded encoding is labelled separately from produced bytes; neither substitutes for the captured pixels. Inspect current stars and diffuse light with the older contributing gas in the same scene.
+
 ### Required added segments within chapters 4, 5 and 8
 
 There are still **90 top-level cells**. Chapter 0 must additionally show the
