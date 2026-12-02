@@ -155,9 +155,9 @@ jobs:
           if ($actual -ne $env:GATE_SHA) { throw 'Checkout differs from requested head' }
           $out = Join-Path $env:RUNNER_TEMP 'r28/receipt with spaces'
           New-Item -ItemType Directory -Force (Split-Path $out) | Out-Null
-          $env:R0028_NODE_EVIDENCE_OUTPUT = Join-Path $out 'tmp/debug/node'
-          $env:R0028_PYTHON_EVIDENCE_OUTPUT = Join-Path $out 'tmp/debug/python'
-          $env:R0028_FIXTURE_EVIDENCE_OUTPUT = Join-Path $out 'tmp/debug/fixture'
+          $env:R0028_NODE_EVIDENCE_OUTPUT = Join-Path $out 'e/debug/node'
+          $env:R0028_PYTHON_EVIDENCE_OUTPUT = Join-Path $out 'e/debug/python'
+          $env:R0028_FIXTURE_EVIDENCE_OUTPUT = Join-Path $out 'e/debug/fixture'
           $names = @('native-runner-contract', 'py-test_regression_ledger',
             'py-test_r0028_outcome_model', 'py-test_r0028_unittest_outcomes',
             'py-test_r0028_scientific_binding', 'py-test_r0028_source_binding')

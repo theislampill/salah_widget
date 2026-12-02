@@ -751,6 +751,17 @@ class WorkflowGuards(unittest.TestCase):
         self.assertIn('\n    timeout-minutes: 45\n', linux)
         self.assertIn('timeout-minutes: 35', linux)
 
+    def test_windows_subset_retains_debug_outside_managed_temp(self):
+        windows = self.text(WORKFLOWS[2])
+        controllers = windows.split('\n  controllers:\n', 1)[1]
+        destinations = dict(re.findall(r"\$env:(R0028_\w+) = Join-Path \$out '([^']+)'", controllers))
+        self.assertEqual(destinations, {
+            'R0028_NODE_EVIDENCE_OUTPUT': 'e/debug/node',
+            'R0028_PYTHON_EVIDENCE_OUTPUT': 'e/debug/python',
+            'R0028_FIXTURE_EVIDENCE_OUTPUT': 'e/debug/fixture',
+        })
+        self.assertIn('path: ${{ runner.temp }}/r28/', controllers)
+
 
 _WINDOWS_COMPARISON_HELPER = ROOT / 'tools/cp9/windows_qualification.py'
 _WINDOWS_COMPARISON_BASELINE_FAILURES = ['r0009-date-mutations', 'py-test_regression_ledger', 'vendor-scientific',
@@ -1040,6 +1051,44 @@ class WindowsPopulationComparisonTests(unittest.TestCase):
             self.assertEqual((root / 'console.log').read_bytes(), b'actual child\r\n')
             self.assertEqual(json.loads((root / 'runner-process.json').read_bytes()), process)
             self.assertEqual(len(process['retentionDirectories']), 6)
+
+    def test_real_debug_evidence_survives_managed_temp_retirement(self):
+        from cp9 import runtime_evidence
+
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            script = root / 'tools/cp9/run_native_regressions.py'
+            script.parent.mkdir(parents=True)
+            script.write_text(
+                'import os\n'
+                'from pathlib import Path\n'
+                f'for key in {list(self.module.RETENTION_KEYS)!r}:\n'
+                '    path = Path(os.environ[key])\n'
+                '    path.mkdir(parents=True)\n'
+                '    (path / "witness").write_bytes(key.encode("ascii"))\n',
+                encoding='utf-8',
+            )
+            for leave_leak in (False, True):
+                with self.subTest(leave_leak=leave_leak):
+                    attempt = root / ('leak' if leave_leak else 'ordinary')
+                    out = attempt / 'receipt with spaces'
+                    out.mkdir(parents=True)
+                    ownership = runtime_evidence.prepare_temporary_retirement(out, {})
+                    process = self.module.run_subject(root, out, attempt / 'console.log')
+                    self.assertEqual(process['returnCode'], 0)
+                    leak = out / 'tmp' / 'unregistered'
+                    if leave_leak:
+                        leak.write_bytes(b'unknown data')
+                    cleanup = runtime_evidence.cleanup_temporary_root(ownership)
+                    self.assertEqual(cleanup['status'], 'refused' if leave_leak else 'cleaned', cleanup)
+                    self.assertEqual(cleanup['residuals'], ['unregistered'] if leave_leak else [])
+                    self.assertEqual((out / 'tmp').exists(), leave_leak)
+                    if leave_leak:
+                        self.assertEqual(leak.read_bytes(), b'unknown data')
+                    for key, child in self.module.RETENTION_KEYS.items():
+                        expected = out / 'e/debug' / child
+                        self.assertEqual(Path(process['retentionDirectories'][key]), expected)
+                        self.assertEqual((expected / 'witness').read_bytes(), key.encode('ascii'))
 
 
 class WindowsCheckoutByteIdentityTests(unittest.TestCase):
