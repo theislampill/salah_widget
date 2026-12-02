@@ -1,0 +1,141 @@
+{
+  "schema": "r0028-closure-focused/1",
+  "status": "OFFLINE_ONLY_NO_OWNER_ACCEPTANCE",
+  "date": "2026-12-01",
+  "parent": "cf69ab4994e603fb7ccb8cd37d0fd508d5bd62c8",
+  "integratedMain": "7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3",
+  "host": {
+    "os": "Linux",
+    "node": "v24.22.3",
+    "python": "3.12.14",
+    "windowsExecuted": false,
+    "browserExecuted": false
+  },
+  "policy": {
+    "P1": "PROPOSED",
+    "P2": "PROPOSED",
+    "P3": "PROPOSED"
+  },
+  "G03": {
+    "before": {
+      "exit": 1,
+      "removedMethodControlsFailed": 2,
+      "reason": "broken child suites reported zero failed assertions",
+      "rawTapSha256": "ac41746988b9756d94ccc21d5506feb512b22ca1c157748bb7545860df2af26b"
+    },
+    "after": {
+      "exit": 0,
+      "tests": 4,
+      "passed": 4,
+      "rawTapSha256": "00e0bc013d0296dc77084ec68fc3d7d9fc660165fbf87ae03f322d4ebe668b2e",
+      "typedStreams": 14,
+      "matchedLaunches": 13,
+      "uncaughtOrRejectedEvents": 0,
+      "intentionalChildExit1": 4
+    },
+    "stage": "weather-withdrawal",
+    "message": "el.style.getPropertyValue is not a function",
+    "cases": [
+      "missing dates expose explicit successor unavailable output",
+      "wrong current context withholds the model and never relabels old AH as current",
+      "missing invalid and no-model values clear previously hidden full dates"
+    ],
+    "wrongVisibilityReads": {
+      "private": {
+        "hidden": 6,
+        "inherit": 2
+      },
+      "dateSelection": {
+        "hidden": 6,
+        "inherit": 6
+      },
+      "dateDisclosure": {
+        "hidden": 18,
+        "inherit": 18
+      }
+    },
+    "changedWrongVisibilityAssertions": [
+      "private inherit: missing dates expose explicit successor unavailable output; contained getComputedStyle absence"
+    ],
+    "residual": "Other wrong-value controls change no assertions; retain ledger-free visibility-oracle residual with R002F trigger.",
+    "healthy": {
+      "private": 13,
+      "selection": 22,
+      "disclosure": 16,
+      "dateMutations": 10,
+      "appearance": 17
+    }
+  },
+  "G14": {
+    "before": "Existing checker accepted an unindexed R0037 false-completion line and substituted Source SHA.",
+    "after": {
+      "nativeTests": 7,
+      "nativePassed": 7,
+      "pythonTests": 4,
+      "pythonPassed": 4
+    },
+    "finalContracts": 25,
+    "legacyLines": 3,
+    "laterContracts": 13,
+    "laterLines": 22,
+    "laterDispositions": {
+      "superseded": 9,
+      "retainedBounded": 13
+    },
+    "liveReceipt": "g14-readback.json",
+    "independentOwnerAmendment": false,
+    "spanRepair": "g14-span-repair.json"
+  },
+  "G12Preparation": {
+    "healthyTests": 7,
+    "healthyPassed": 7,
+    "mutantsKilled": 8,
+    "mutants": [
+      "wet-source assertion omitted",
+      "off-origin fixture admitted",
+      "diagnose stopped at first red",
+      "zero allowed count ignored",
+      "trace digest ignored",
+      "timeout laundered as PASS",
+      "working overlay served instead of pinned blob",
+      "interrupted completed failure discarded"
+    ],
+    "nativeCellsRun": 0,
+    "machineRows": [
+      "C06",
+      "C07"
+    ],
+    "driver": "tools/qa/r0028_g12b_native.cjs",
+    "runbook": "docs/state-contracts/R0028-g12-windows.md",
+    "scope": "Initial seven-test/eight-mutation evidence before the review repair; current source qualification uses the linked repair receipt.",
+    "initialDriverSha256": "0b56cf4c6f7a58066550984bf3ed6fe87ca5e30b75d327d45cf370ff15441072",
+    "initialTestsSha256": "033541679e6e7a6f64310c3aec1aa2355319c1b6b19fa123b05c5d0e0ea8c927",
+    "reviewRepair": "g12-interruption-repair.json",
+    "currentFocusedTests": 8,
+    "currentFocusedPassed": 8,
+    "reviewRepairMutantsKilled": 7,
+    "independentMemoryControlGroups": 39
+  },
+  "custody": "Raw execution logs are retained privately because they contain local paths. These hashes identify those raw observations; portable summaries do not replace raw logs or future Windows/native evidence.",
+  "sourceSha256": {
+    "tests/r0001-date-sinks.cjs": "169358f73bcd5fba469067a2aa12f0335da35938c4fbe5a9e4bfa0d56e62c931",
+    "tests/r0009-calendar-harness.cjs": "bf80b1f9f096941e6575d2edc1c88f43d6d4ce942791b69531b8338512c50db9",
+    "tests/r0028-date-fault-guards.test.cjs": "bfac2a59550c42285b104714ac4bf8707f3a7563b10c0733d53635c1e9b8ac61",
+    "tests/r0028-closure-index.test.cjs": "8ba5b35c0cb9877a598fa52fec36a108736cbb2d088d5ec83bccbaf6db817489",
+    "tools/qa/r0028_closure_readback.py": "d2ae1041f366af206cd24be028bb9085cc040d5b3bc013d36dd4e44b0d4197ae",
+    "tools/qa/test_r0028_closure_readback.py": "460952fc69198c673888b2d5f81f24a3cc7c3e9f92351530ba87681c39243679",
+    "tools/qa/r0028_g12b_native.cjs": "98e03d44bfef6d84d36e634a0053879b0bfdfa6ae28d62829846757912c4d32f",
+    "tests/r0028-g12-campaign.test.cjs": "79b290bbce45b89adaf31eeb0f5cf9a5f0f373c0e2f66c7925b7a351f80ca505",
+    "index.html": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61",
+    "config.js": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+  },
+  "integratedFocusBeforeSpanRepair": {
+    "tests": 17,
+    "passed": 17,
+    "failed": 0,
+    "rawTapSha256": "0e7a60cbafde4fbe971ceeac7d54b25eb1083267812aa9ae839813da892a1a39",
+    "command": "node --test --test-reporter=tap tests/r0028-date-fault-guards.test.cjs tests/r0028-closure-index.test.cjs tests/r0028-g12-campaign.test.cjs",
+    "subject": "fe48339d339d1ebb86c373254ae26e9356d66da8",
+    "scope": "Historical integrated focused run before the multiline G-14 repair; not final-candidate qualification."
+  }
+}

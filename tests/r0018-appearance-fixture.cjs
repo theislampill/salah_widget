@@ -31,7 +31,7 @@ function widget({source=read('index.html'),configSource,hash='#lat=24.47&lon=39.
   if(configSource)s.evaluate(configSource);
   const coarse=[];s.context.SalahConfig.coarseDetect=()=>{const d=deferred();coarse.push(d);return d.promise;};
   // Keep real normalize/save/persistence publication/bindConfig/settings/render. Suspend unrelated acquisition/art.
-  s.evaluate('beginRuntimeGeneration=()=>{};resetForNewLocation=()=>{};startWeather=()=>{};loadPrayerData=async()=>{};startRenderLoop=()=>render();');
+  s.evaluate('beginRuntimeGeneration=()=>{};resetForNewLocation=()=>{};startWeather=()=>{};loadPrayerData=async commitLocation=>commitLocation?.();startRenderLoop=()=>render();');
   const resolve=nextHash=>{s.context.location.hash=nextHash;return s.evaluate('var appearanceResolution=SalahConfig.resolve(location.hash);_hashCfg=appearanceResolution.hashCfg;_cfgFlags=appearanceResolution.flags;_cfgMode=appearanceResolution.mode;if(appearanceResolution.cfg)bindConfig(appearanceResolution.cfg);appearanceResolution;');};
   resolve(hash);
   const field=id=>s.nodes.get('#'+id);

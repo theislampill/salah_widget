@@ -172,7 +172,7 @@ test("R0003 SKY cold boot hook omission is non-discriminating with authored init
 for(const target of ["reset-begin","surface-drop","elapsed-rebase","projection-identity"]){
   test(`R0003 SKY ${target} mutation is killed by the actual boundary effect`,{timeout:5000},async()=>{
     let raw=source();
-    if(target==="reset-begin")raw=ownerEdit(raw,"function resetForNewLocation(){","async function applyConfig(cfg, opts){","  beginSkyScene();\n","");
+    if(target==="reset-begin")raw=ownerEdit(raw,"function resetLocationPresentation(){","async function applyConfig(cfg, opts){","  beginSkyScene();\n","");
     if(target==="surface-drop")raw=ownerEdit(raw,"function beginSkyScene(initialDocument=false){","function updateSkySurface(){","  updateSkySurface();\n","");
     if(target==="elapsed-rebase")raw=ownerEdit(raw,"function rebaseCloudMotion(paused){","function advanceCloudMotion(civilSeconds){","_cloudMotion.lastRt=_RAFNOW();","_cloudMotion.lastRt=0;");
     if(target==="projection-identity")raw=ownerEdit(raw,"function render(){","function updateSimClock(n){"," || _starProjectionKey!==skySceneIdentity()","");

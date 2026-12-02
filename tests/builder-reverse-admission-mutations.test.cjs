@@ -7,6 +7,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const path = require('node:path');
+const fixtureEvaluation = require('../tools/cp9/fixture_evaluation.cjs');
 
 const suite = path.join(__dirname, 'builder-reverse-admission.test.cjs');
 // The child is an independent runner: drop the parent runner's context so it reports its own results.
@@ -29,12 +30,23 @@ const cases = {
 };
 for (const [mutant, discriminator] of Object.entries(cases))
   test(`R31-10 mutant ${mutant} is killed by: ${discriminator}`, () => {
-    const r = spawnSync(process.execPath, ['--test', '--test-reporter=tap', suite], { encoding: 'utf8', env: { ...baseEnv, R0031_MUTANT: mutant } });
+    const argv = ['--test', '--test-reporter=tap', suite];
+    // Removing Promise.race leaves two deliberate deadline rejections. Keep
+    // them as specimen evidence, and consume them only after the named kill.
+    const evaluation = mutant === 'no-deadline' && fixtureEvaluation.begin({
+      owner: __filename, case: `R31-10 mutant ${mutant} is killed by: ${discriminator}`, seed: mutant,
+      argv, environment: { R0031_MUTANT: mutant }, expected: [{ event: 'rejection',
+        origin: 'unhandledRejection', type: 'object', name: 'Error', message: 'timeout', count: 2 }],
+    });
+    const r = spawnSync(process.execPath, argv, { encoding: 'utf8', env: {
+      ...baseEnv, R0031_MUTANT: mutant, ...(evaluation ? evaluation.environment : {}),
+    } });
     const out = r.stdout + r.stderr;
     assert.equal(r.status, 1, `${mutant} must fail the suite`);
     assert.doesNotMatch(out, /mutant anchor missing|unknown mutant/, 'mutant applied to the actual source');
     const failed = out.split(/\r?\n/).filter(line => /^\s*not ok \d+ - /.test(line)).map(line => line.replace(/^\s*not ok \d+ - /, ''));
     assert.ok(failed.some(name => name.startsWith(discriminator)), `${mutant} did not reach its discriminator; failed: ${failed.join(' | ')}`);
+    if (evaluation) evaluation.consume();
   });
 test('R31-10 control: the unmutated suite passes', () => {
   const r = spawnSync(process.execPath, ['--test', '--test-reporter=tap', suite], { encoding: 'utf8', env: { ...baseEnv, R0031_MUTANT: '' } });

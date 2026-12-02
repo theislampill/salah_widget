@@ -56,7 +56,7 @@ test('boot republishes the accepted preview after native scene invalidation befo
 
 for(const cached of [true,false])test(`${cached?'cached':'network'} prayer bootstrap cannot expose a cleared daytime preview`,async()=>{
  const source=fs.readFileSync(new URL('../../src/native/index.html',import.meta.url),'utf8');
- const load=source.slice(source.indexOf('async function loadPrayerData(){'),source.indexOf('// Invalid explicit boot postpones'));
+ const load=source.slice(source.indexOf('async function loadPrayerData('),source.indexOf('// Invalid explicit boot postpones'));
  let visible=true,resolve,updates=0,renders=0;
  const day='07-10-2026',data={meta:{timezone:'America/New_York'}};
  const s={runRenderStage:(_name,operation)=>operation(),publishWeatherFacts(){},simulationReady:()=>true,lat:28.5,lon:-81.4,tz:'America/New_York',today:null,

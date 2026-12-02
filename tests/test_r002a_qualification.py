@@ -4,16 +4,21 @@ Fixture Git repositories are created in the temporary directory; no network, no 
 G-02 (parity), G-03 (suite verdict partition), G-05 (pin coherence), G-06 (least privilege, static) and
 G-09 (readback discrimination) at the unit level; the hosted rows are in docs/state-contracts/R002A.md.
 """
+import ast
+import copy
 import hashlib
+import importlib.util
 import io
 import json
 import os
 from pathlib import Path
 import re
+import runpy
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from contextlib import redirect_stdout
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -22,7 +27,8 @@ sys.path.insert(0, str(ROOT / 'tools'))
 import qualification_gate as gate  # noqa: E402
 import delivery_identity as di  # noqa: E402
 
-WORKFLOWS = ('.github/workflows/qualification.yml', '.github/workflows/delivery-identity.yml')
+WORKFLOWS = ('.github/workflows/qualification.yml', '.github/workflows/delivery-identity.yml',
+             '.github/workflows/r0028-windows-controllers.yml')
 
 
 def git(root, *args):
@@ -615,6 +621,67 @@ class WorkflowGuards(unittest.TestCase):
         jobs = text.split('\njobs:\n', 1)[1]
         return [block for block in re.split(r'\n(?=      - )', jobs) if block.lstrip().startswith('- ')]
 
+    def job_blocks(self, text):
+        jobs = text.split('\njobs:\n', 1)[1]
+        return {match.group(1): match.group(2) for match in re.finditer(
+            r'^  ([\w-]+):\n(.*?)(?=^  [\w-]+:\n|\Z)', jobs, re.M | re.S)}
+
+    def job_runs(self, block, event, number):
+        condition = re.search(r'^    if:\s*(.*?)\s*$', block, re.M)
+        if condition is None:
+            return True  # GitHub admits a job without an explicit condition.
+        expression = condition.group(1)
+        if expression.startswith('${{') and expression.endswith('}}'):
+            expression = expression[3:-2].strip()
+        for key, value in (('github.event_name', event), ('github.event.number', number)):
+            expression = expression.replace(key, repr(value))
+        expression = expression.replace('&&', ' and ').replace('||', ' or ')
+        expression = re.sub(r'!(?!=)', ' not ', expression).strip()
+        expression = re.sub(r'\btrue\b', 'True', expression)
+        expression = re.sub(r'\bfalse\b', 'False', expression)
+        parsed = ast.parse(expression, mode='eval')
+        allowed = (ast.Expression, ast.BoolOp, ast.And, ast.Or, ast.Compare,
+                   ast.Eq, ast.NotEq, ast.Constant, ast.UnaryOp, ast.Not)
+        self.assertTrue(all(isinstance(node, allowed) for node in ast.walk(parsed)),
+                        'unsupported workflow condition in the bounded trigger evaluator')
+        return bool(eval(compile(parsed, '<workflow-condition>', 'eval'), {'__builtins__': {}}))
+
+    def assert_windows_job_scope(self, text):
+        jobs = self.job_blocks(text)
+        self.assertIn('population', jobs)
+        self.assertIn('controllers', jobs)
+        for event, number, full, subset in (
+                ('pull_request', 189, False, True),
+                ('pull_request', 188, True, False),
+                ('pull_request', 191, True, False),
+                ('workflow_dispatch', None, True, False)):
+            self.assertEqual(self.job_runs(jobs['population'], event, number), full,
+                             (event, number, 'population'))
+            self.assertEqual(self.job_runs(jobs['controllers'], event, number), subset,
+                             (event, number, 'controllers'))
+
+    def test_pr189_runs_only_the_commissioned_six_controller_job(self):
+        self.assert_windows_job_scope(self.text(WORKFLOWS[2]))
+
+    def test_wrong_or_missing_windows_job_gates_are_detected(self):
+        original = self.text(WORKFLOWS[2])
+        jobs = self.job_blocks(original)
+        self.assertIn('controllers', jobs)
+        for name, edit in (
+                ('full gate removed', lambda text: re.sub(
+                    r'(  population:\n)    if:[^\n]*\n', r'\1', text)),
+                ('full gate reversed', lambda text: text.replace(
+                    'github.event.number != 189', 'github.event.number == 189')),
+                ('subset gate removed', lambda text: re.sub(
+                    r'(  controllers:\n)    if:[^\n]*\n', r'\1', text)),
+                ('wrong subset PR', lambda text: text.replace(
+                    'github.event.number == 189', 'github.event.number == 188'))):
+            with self.subTest(mutation=name):
+                mutated = edit(original)
+                self.assertNotEqual(mutated, original)
+                with self.assertRaises(AssertionError):
+                    self.assert_windows_job_scope(mutated)
+
     def test_guards(self):
         for name in WORKFLOWS:
             text = self.text(name)
@@ -636,7 +703,11 @@ class WorkflowGuards(unittest.TestCase):
 
     def test_gate_triggers_and_concurrency(self):
         text = self.text(WORKFLOWS[0])
-        self.assertIn('pull_request:\n    branches: [main]', text)
+        pull_request = text.split('\n  pull_request:\n', 1)[1].split('\n  push:', 1)[0]
+        branches = re.search(r'^    branches: \[([^\]]+)\]$', pull_request, re.M)
+        self.assertIsNotNone(branches)
+        self.assertEqual({branch.strip().strip("'\"") for branch in branches.group(1).split(',')},
+                         {'main', 'pro/r0028-coverage-checks-structured-20261201'})
         self.assertIn("branches: [main, 'claude/r002a-*']", text)
         self.assertIn('workflow_dispatch:', text)
         self.assertIn("cancel-in-progress: ${{ github.event_name == 'pull_request' }}", text)
@@ -658,6 +729,496 @@ class WorkflowGuards(unittest.TestCase):
         self.assertIn('  page_build:\n', text)
         self.assertIn('  workflow_dispatch:\n', text)
         self.assertIn('git show "$GITHUB_SHA:tools/qualification/delivery_identity.py"', text)
+
+    def test_windows_checkout_policy_precedes_every_checkout(self):
+        text = self.text(WORKFLOWS[2])
+        for name, job in self.job_blocks(text).items():
+            with self.subTest(job=name):
+                steps = self.steps('\njobs:\n  fixture:\n' + job)
+                policy = next((block for block in steps if 'git config --global core.autocrlf false' in block), None)
+                self.assertIsNotNone(policy, 'Each Windows VM needs canonical bytes before checkout')
+                self.assertIn('git config --global core.eol lf', policy)
+                self.assertIn('working-directory: ${{ github.workspace }}', policy)
+                for checkout in re.finditer('uses: actions/checkout@', job):
+                    self.assertLess(job.index(policy), checkout.start())
+
+    def test_windows_outer_budget_does_not_relax_linux(self):
+        windows = self.text(WORKFLOWS[2])
+        self.assertIn('\n    timeout-minutes: 60\n', windows)
+        population = next(block for block in self.steps(windows) if 'windows_qualification.ps1' in block)
+        self.assertIn('timeout-minutes: 50', population)
+        linux = self.text(WORKFLOWS[0]).split('\n  suites:\n', 1)[1].split('\n  v1:\n', 1)[0]
+        self.assertIn('\n    timeout-minutes: 45\n', linux)
+        self.assertIn('timeout-minutes: 35', linux)
+
+    def test_windows_subset_retains_debug_outside_managed_temp(self):
+        windows = self.text(WORKFLOWS[2])
+        controllers = windows.split('\n  controllers:\n', 1)[1]
+        destinations = dict(re.findall(r"\$env:(R0028_\w+) = Join-Path \$out '([^']+)'", controllers))
+        self.assertEqual(destinations, {
+            'R0028_NODE_EVIDENCE_OUTPUT': 'e/debug/node',
+            'R0028_PYTHON_EVIDENCE_OUTPUT': 'e/debug/python',
+            'R0028_FIXTURE_EVIDENCE_OUTPUT': 'e/debug/fixture',
+        })
+        self.assertIn('path: ${{ runner.temp }}/r28/', controllers)
+
+
+_WINDOWS_COMPARISON_HELPER = ROOT / 'tools/cp9/windows_qualification.py'
+_WINDOWS_COMPARISON_BASELINE_FAILURES = ['r0009-date-mutations', 'py-test_regression_ledger', 'vendor-scientific',
+            'py-test_r0028_outcome_model', 'py-test_r0028_scientific_binding']
+
+
+def _windows_comparison_prepared():
+    return {'schema': 'salah-launch-preparation/1', 'status': 'verified', 'childAttempted': True, 'errors': [], 'paths': [
+        {'role': role, 'expectedState': 'directory', 'observedType': 'directory',
+         'existsAtLaunch': True, 'identityMatches': True}
+        for role in ('workingDirectory', 'temporaryRoot', 'temporaryDirectory',
+                     'runtimeChannel', 'runtimeEvents', 'runtimeCode', 'scientificResultsDirectory')]}
+
+
+class WindowsPopulationComparisonTests(unittest.TestCase):
+    """Synthetic CI admission controls; these receipts do not qualify a product population."""
+
+    def setUp(self):
+        if not _WINDOWS_COMPARISON_HELPER.is_file():
+            self.fail('the Windows CI receipt comparison is not implemented')
+        spec = importlib.util.spec_from_file_location('r002a_windows_population_comparison', _WINDOWS_COMPARISON_HELPER)
+        self.module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.module)
+        entries = [e for e in json.loads((ROOT / 'tests/expected-failures.json').read_bytes())['entries']
+                   if e['status'] == 'active']
+        names = sorted({e['command'] for e in entries} | set(_WINDOWS_COMPARISON_BASELINE_FAILURES))
+        names += ['synthetic-command-' + str(i) for i in range(92 - len(names))]
+        self.context = {'subjectHead': 'a' * 40, 'subjectTree': 'b' * 40,
+                        'runnerSha256': 'c' * 64, 'populationSha256': 'd' * 64,
+                        'ledgerSha256': 'e' * 64, 'expectedCommands': names,
+                        'activeEntries': entries, 'qualificationRole': 'candidate',
+                        'ledgerBlob': '1769bbf05cc2faff981d37974db6908392b33309'}
+        rows = []
+        for name in names:
+            ledger = {k: [] for k in ('expectedFail', 'declaredNotExecuted', 'declaredIncomplete',
+                      'unexpectedFail', 'unexpectedNotExecuted', 'unexpectedPass',
+                      'notExecuted', 'notAdjudicated')}
+            for e in entries:
+                if e['command'] == name:
+                    ledger['expectedFail' if e['kind'] == 'case-fail' else 'declaredNotExecuted'].append(
+                        {'id': e['id'], 'case': e['case']})
+            declared = bool(ledger['expectedFail'] or ledger['declaredNotExecuted'])
+            rows.append({'name': name, 'status': 'PASS_WITH_DECLARED_FAILURES' if declared else 'PASS',
+                         'exitCode': int(bool(ledger['expectedFail'])),
+                         'execution': {'state': 'exited', 'returnCode': int(bool(ledger['expectedFail']))},
+                         'output': {'complete': True}, 'ledger': ledger, 'launchPreparation': _windows_comparison_prepared()})
+        self.scientific_path = (Path(tempfile.gettempdir()) / 'r002a-windows-comparison'
+                                / 'receipt/scientific/results.json').resolve()
+        self.scientific = {'complete': True, 'oracleUnchanged': True, 'status': 'FAIL',
+                           'invocation': 'c34e7f5e-6788-4656-aa40-188a5a05e2d8',
+                           'outputDirectory': str(self.scientific_path.parent), 'commands': [
+            {'name': name, 'exitCode': code, 'execution': {'state': 'exited', 'returnCode': code},
+             'launchPreparation': _windows_comparison_prepared()}
+            for name, code in [('viewer-build', 0), ('scientific-js', 1), ('scientific-python', 0)]]}
+        self.receipt = {'schema': 'salah-native-regressions/2', 'status': 'PASS_WITH_DECLARED_FAILURES',
+                        'verdict': 'PASS_WITH_DECLARED_FAILURES (13)', 'sourceUnchanged': True,
+                        'setupErrors': [], 'identity': {
+                            'source': {'head': 'a' * 40, 'tree': 'b' * 40, 'available': True,
+                                       'workingChanges': [], 'kind': 'git-tree-with-working-overlay'},
+                            'runnerSha256': 'c' * 64,
+                            'host': {'platform': 'Windows-10', 'python': '3.11.9', 'node': 'v24.14.0'}},
+                        'population': {'sha256': 'd' * 64},
+                        'ledger': {'sha256': 'e' * 64, 'active': 13,
+                                   'capabilities': {'symlink-unavailable': True},
+                                   'declared': sorted(e['id'] for e in entries)},
+                        'plannedCommands': [{'name': name} for name in names], 'commands': rows}
+        self.rebind_scientific()
+        vendor = next(row for row in self.receipt['commands'] if row['name'] == 'vendor-scientific')
+        vendor['output']['evidence'] = {'invocation': self.scientific['invocation']}
+
+    def rebind_scientific(self):
+        data = json.dumps(self.scientific).encode('utf-8')
+        vendor = next(row for row in self.receipt['commands'] if row['name'] == 'vendor-scientific')
+        vendor['output']['boundEvidence'] = [{'path': str(self.scientific_path),
+                                             'sha256': hashlib.sha256(data).hexdigest()}]
+
+    def compare(self, mode='candidate', code=3):
+        return self.module.compare_receipt(self.receipt, self.context, mode, code,
+                                           scientific_bytes=json.dumps(self.scientific).encode('utf-8'),
+                                           scientific_path=self.scientific_path)
+
+    def test_complete_candidate_is_admitted(self):
+        result = self.compare()
+        self.assertTrue(result['expectationMatched'], result)
+        self.assertEqual(result['expectedCommandCount'], 92)
+        self.assertEqual(result['subjectVerdict'], 'PASS_WITH_DECLARED_FAILURES (13)')
+        self.assertEqual(result['comparisonProcessExitCode'], 0)
+
+    def test_substituted_scientific_journal_is_refused(self):
+        self.scientific['invocation'] = 'a34e7f5e-6788-4656-aa40-188a5a05e2d8'
+        self.assertFalse(self.compare()['expectationMatched'])
+
+    def test_required_runtime_and_scientific_roles_cannot_disappear(self):
+        for role in ('runtimeChannel', 'runtimeEvents', 'runtimeCode', 'scientificResultsDirectory'):
+            with self.subTest(role=role):
+                prep = self.scientific['commands'][0]['launchPreparation']
+                before = copy.deepcopy(prep['paths'])
+                prep['paths'] = [p for p in prep['paths'] if p['role'] != role]
+                self.rebind_scientific()
+                self.assertFalse(self.compare()['expectationMatched'])
+                prep['paths'] = before
+        self.rebind_scientific()
+        for name, role in [('synthetic-command-0', 'runtimeEvents'),
+                           ('vendor-scientific', 'scientificResultsDirectory')]:
+            row = next(row for row in self.receipt['commands'] if row['name'] == name)
+            before = copy.deepcopy(row['launchPreparation']['paths'])
+            row['launchPreparation']['paths'] = [p for p in before if p['role'] != role]
+            self.assertFalse(self.compare()['expectationMatched'])
+            row['launchPreparation']['paths'] = before
+
+    def test_scientific_binding_path_hash_and_invocation_are_required(self):
+        original = copy.deepcopy(self.scientific)
+        for field, wrong in [('invocation', 'other'), ('outputDirectory', '/other/output')]:
+            with self.subTest(field=field):
+                self.scientific[field] = wrong
+                self.rebind_scientific()
+                self.assertFalse(self.compare()['expectationMatched'])
+                self.scientific = copy.deepcopy(original)
+        self.rebind_scientific()
+        vendor = next(row for row in self.receipt['commands'] if row['name'] == 'vendor-scientific')
+        vendor['output']['boundEvidence'][0]['path'] = '/other/results.json'
+        self.assertFalse(self.compare()['expectationMatched'])
+
+    def test_baseline_remains_a_failed_subject(self):
+        self.context['subjectHead'] = 'f40a6f1cc7d9c837aed1b55abfd15e1398bbaca5'
+        self.context['qualificationRole'] = 'baseline'
+        self.context['ledgerBlob'] = '914d03fd9f32edec4184e8e2a1fdd2ea3721279f'
+        self.receipt['identity']['source']['head'] = self.context['subjectHead']
+        self.context['expectedCommands'].pop()
+        self.receipt['plannedCommands'].pop()
+        self.receipt['commands'].pop()
+        self.receipt.update(status='FAIL', verdict='FAIL')
+        for row in self.receipt['commands']:
+            if row['name'] in _WINDOWS_COMPARISON_BASELINE_FAILURES:
+                row.update(status='FAIL', exitCode=1, execution={'state': 'exited', 'returnCode': 1},
+                           output={'complete': False})
+                row['ledger'] = {k: [] for k in row['ledger']}
+        hits = [h['id'] for row in self.receipt['commands'] for k in ('expectedFail', 'declaredNotExecuted')
+                for h in row['ledger'][k]]
+        self.receipt['ledger']['declared'] = sorted(hits)
+        result = self.compare('baseline', 1)
+        self.assertTrue(result['expectationMatched'], result)
+        self.assertFalse(result['subjectQualified'])
+        self.assertEqual(result['subjectVerdict'], 'FAIL')
+        self.assertEqual(result['comparisonProcessExitCode'], 1)
+        self.assertEqual(result['expectedCommandCount'], 91)
+        self.receipt['commands'][-1]['status'] = 'FAIL'
+        self.assertFalse(self.compare('baseline', 1)['expectationMatched'])
+
+    def test_candidate_profile_cannot_borrow_the_baseline_count_or_ledger(self):
+        original_context, original_receipt = copy.deepcopy(self.context), copy.deepcopy(self.receipt)
+        for field, value in (
+                ('qualificationRole', 'baseline'),
+                ('ledgerBlob', '914d03fd9f32edec4184e8e2a1fdd2ea3721279f'),
+                ('ledgerBlob', '0' * 40),
+                ('subjectHead', 'f40a6f1cc7d9c837aed1b55abfd15e1398bbaca5')):
+            with self.subTest(field=field, value=value):
+                self.context = copy.deepcopy(original_context)
+                self.receipt = copy.deepcopy(original_receipt)
+                self.context[field] = value
+                self.receipt['identity']['source']['head'] = self.context['subjectHead']
+                self.assertFalse(self.compare()['expectationMatched'])
+        self.context, self.receipt = original_context, original_receipt
+        self.context['expectedCommands'].pop()
+        self.receipt['plannedCommands'].pop()
+        self.receipt['commands'].pop()
+        self.assertFalse(self.compare()['expectationMatched'], 'a coordinated 91-row candidate is incomplete')
+
+    def test_integrated_owner_expectations_match_the_actual_union(self):
+        path = ROOT / 'docs/state-contracts/R0028-windows-integrated-expected.json'
+        self.assertTrue(path.is_file(), 'integrated 92-command owner expectations are missing')
+        expected = json.loads(path.read_bytes())
+        manifest = json.loads((ROOT / 'tests/regression-population.json').read_bytes())
+        with mock.patch.object(sys, 'path', [str(ROOT / 'tools/cp9'), *sys.path]):
+            runner = runpy.run_path(str(ROOT / 'tools/cp9/run_native_regressions.py'))
+        names = [row[0] for row in runner['build_plan'](ROOT, manifest=manifest)]
+        self.assertEqual([row['name'] for row in expected['commands']], names)
+        self.assertEqual(len(names), 92)
+        self.assertEqual(len(set(names)), 92)
+        self.assertEqual(expected['ledgerBlob'], '1769bbf05cc2faff981d37974db6908392b33309')
+        aureole = next(row for row in expected['commands'] if row['name'] == 'real-sky-r0022-aureole-diagnostic')
+        self.assertEqual((aureole['status'], aureole['exitCode'], aureole['declaredIds']), ('PASS', 0, []))
+        self.assertEqual(expected['aggregateVerdict'], 'PASS_WITH_DECLARED_FAILURES (13)')
+        self.assertEqual(expected['historicalBaseline']['commandCount'], 91)
+        self.assertEqual(expected['historicalBaseline']['ledgerBlob'], '914d03fd9f32edec4184e8e2a1fdd2ea3721279f')
+
+    def test_invalid_candidate_facts_are_refused(self):
+        original = copy.deepcopy(self.receipt)
+        edits = {
+            'partial population': lambda r: r['commands'].pop(),
+            'duplicate name': lambda r: r['commands'][-1].update(name=r['commands'][0]['name']),
+            'wrong selected command': lambda r: r['commands'][-1].update(name='not-registered'),
+            'unfinished command': lambda r: r['commands'][-1]['execution'].update(state='timed-out'),
+            'incomplete evidence': lambda r: r['commands'][-1]['output'].update(complete=False),
+            'setup error': lambda r: r['setupErrors'].append('missing prerequisite'),
+            'source changed': lambda r: r.update(sourceUnchanged=False),
+            'wrong head': lambda r: r['identity']['source'].update(head='f' * 40),
+            'working overlay': lambda r: r['identity']['source']['workingChanges'].append({'path': 'changed'}),
+            'wrong runner': lambda r: r['identity'].update(runnerSha256='f' * 64),
+            'wrong manifest': lambda r: r['population'].update(sha256='f' * 64),
+            'wrong ledger bytes': lambda r: r['ledger'].update(sha256='f' * 64),
+            'symlinks available': lambda r: r['ledger']['capabilities'].update({'symlink-unavailable': False}),
+            'unexpected failure': lambda r: r['commands'][-1]['ledger']['unexpectedFail'].append({'case': 'x'}),
+            'missing declaration': lambda r: r['ledger']['declared'].pop(),
+            'wrong declaration owner': lambda r: r['commands'][0]['ledger']['declaredNotExecuted'][0].update(case='other'),
+            'nonterminal row status': lambda r: r['commands'][-1].update(status='NOT_APPLICABLE'),
+        }
+        for label, edit in edits.items():
+            with self.subTest(label=label):
+                self.receipt = copy.deepcopy(original)
+                edit(self.receipt)
+                self.assertFalse(self.compare()['expectationMatched'], label)
+        self.receipt = original
+        self.assertFalse(self.compare(code=0)['expectationMatched'])
+
+    def test_missing_launch_preparation_is_refused(self):
+        self.receipt['commands'][-1].pop('launchPreparation')
+        self.assertFalse(self.compare()['expectationMatched'])
+
+    def test_bad_launch_records_and_scientific_children_are_refused(self):
+        for target in ('outer', 'scientific'):
+            for field, value in [('status', 'refused'), ('childAttempted', False), ('errors', ['bad'])]:
+                with self.subTest(target=target, field=field):
+                    row = self.receipt['commands'][-1] if target == 'outer' else self.scientific['commands'][0]
+                    original = copy.deepcopy(row['launchPreparation'])
+                    row['launchPreparation'][field] = value
+                    self.rebind_scientific()
+                    self.assertFalse(self.compare()['expectationMatched'])
+                    row['launchPreparation'] = original
+            for field, value in [('existsAtLaunch', False), ('identityMatches', False), ('observedType', 'file')]:
+                with self.subTest(target=target, field=field):
+                    row = self.receipt['commands'][-1] if target == 'outer' else self.scientific['commands'][0]
+                    original = copy.deepcopy(row['launchPreparation'])
+                    row['launchPreparation']['paths'][0][field] = value
+                    self.rebind_scientific()
+                    self.assertFalse(self.compare()['expectationMatched'])
+                    row['launchPreparation'] = original
+        self.scientific['commands'][1]['exitCode'] = 7
+        self.rebind_scientific()
+        self.assertFalse(self.compare()['expectationMatched'])
+        self.scientific['commands'][1]['exitCode'] = 1
+        self.scientific['commands'].pop()
+        self.rebind_scientific()
+        self.assertFalse(self.compare()['expectationMatched'])
+
+    def test_declared_row_exit_is_bound_to_its_exact_obligation(self):
+        for name, wrong in [('native-test-glob', 1), ('r001d-mutations', 0)]:
+            with self.subTest(name=name):
+                row = next(row for row in self.receipt['commands'] if row['name'] == name)
+                before = row['exitCode']
+                row['exitCode'] = row['execution']['returnCode'] = wrong
+                self.assertFalse(self.compare()['expectationMatched'])
+                row['exitCode'] = row['execution']['returnCode'] = before
+
+    def test_boolean_execution_codes_are_not_integer_exits(self):
+        for target in ('outer', 'scientific'):
+            with self.subTest(target=target):
+                row = (next(row for row in self.receipt['commands'] if row['name'] == 'vendor-scientific')
+                       if target == 'outer' else self.scientific['commands'][1])
+                row['execution']['returnCode'] = True
+                self.rebind_scientific()
+                self.assertFalse(self.compare()['expectationMatched'])
+                row['execution']['returnCode'] = 1
+
+    def test_preparation_spends_from_the_runner_deadline(self):
+        self.assertEqual(self.module.HELPER_BUDGET_SECONDS, 48 * 60)
+        self.assertEqual(self.module.MAX_RUNNER_SECONDS, 45 * 60)
+        self.assertEqual(self.module.FINALIZATION_RESERVE_SECONDS, 180)
+        self.module.OPERATION_DEADLINE = 48 * 60
+        with mock.patch.object(self.module.time, 'monotonic', return_value=300):
+            self.assertEqual(self.module.remaining_timeout(45 * 60), 2400)
+        with mock.patch.object(self.module.time, 'monotonic', return_value=2701):
+            with self.assertRaises(TimeoutError):
+                self.module.remaining_timeout(45 * 60)
+            self.assertEqual(self.module.remaining_timeout(120, reserve=30), 120)
+
+    def test_real_child_console_and_process_journal_are_preserved(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            script = root / 'tools/cp9/run_native_regressions.py'
+            script.parent.mkdir(parents=True)
+            script.write_text("import sys\nsys.stdout.buffer.write(b'actual child\\r\\n')\nsys.exit(3)\n")
+            process = self.module.run_subject(root, root / 'receipt with spaces', root / 'console.log')
+            self.assertEqual(process['returnCode'], 3)
+            self.assertEqual(process['state'], 'finished')
+            self.assertEqual(process['consoleErrors'], [])
+            self.assertEqual((root / 'console.log').read_bytes(), b'actual child\r\n')
+            self.assertEqual(json.loads((root / 'runner-process.json').read_bytes()), process)
+            self.assertEqual(len(process['retentionDirectories']), 6)
+
+    def test_real_debug_evidence_survives_managed_temp_retirement(self):
+        from cp9 import runtime_evidence
+
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            script = root / 'tools/cp9/run_native_regressions.py'
+            script.parent.mkdir(parents=True)
+            script.write_text(
+                'import os\n'
+                'from pathlib import Path\n'
+                f'for key in {list(self.module.RETENTION_KEYS)!r}:\n'
+                '    path = Path(os.environ[key])\n'
+                '    path.mkdir(parents=True)\n'
+                '    (path / "witness").write_bytes(key.encode("ascii"))\n',
+                encoding='utf-8',
+            )
+            for leave_leak in (False, True):
+                with self.subTest(leave_leak=leave_leak):
+                    attempt = root / ('leak' if leave_leak else 'ordinary')
+                    out = attempt / 'receipt with spaces'
+                    out.mkdir(parents=True)
+                    ownership = runtime_evidence.prepare_temporary_retirement(out, {})
+                    process = self.module.run_subject(root, out, attempt / 'console.log')
+                    self.assertEqual(process['returnCode'], 0)
+                    leak = out / 'tmp' / 'unregistered'
+                    if leave_leak:
+                        leak.write_bytes(b'unknown data')
+                    cleanup = runtime_evidence.cleanup_temporary_root(ownership)
+                    self.assertEqual(cleanup['status'], 'refused' if leave_leak else 'cleaned', cleanup)
+                    self.assertEqual(cleanup['residuals'], ['unregistered'] if leave_leak else [])
+                    self.assertEqual((out / 'tmp').exists(), leave_leak)
+                    if leave_leak:
+                        self.assertEqual(leak.read_bytes(), b'unknown data')
+                    for key, child in self.module.RETENTION_KEYS.items():
+                        expected = out / 'e/debug' / child
+                        self.assertEqual(Path(process['retentionDirectories'][key]), expected)
+                        self.assertEqual((expected / 'witness').read_bytes(), key.encode('ascii'))
+
+
+class WindowsCheckoutByteIdentityTests(unittest.TestCase):
+    """Real Git checkouts, including normalization invisible to git status."""
+
+    def setUp(self):
+        spec = importlib.util.spec_from_file_location('r002a_windows_checkout_bytes', _WINDOWS_COMPARISON_HELPER)
+        self.module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.module)
+        self.temporary = tempfile.TemporaryDirectory(prefix='r002a-windows-bytes-')
+        self.addCleanup(self.temporary.cleanup)
+        self.root = Path(self.temporary.name)
+        self.control = self.root / 'control'
+        self.control.mkdir()
+        self.subject = self.root / 'subject with spaces'
+        self.git(self.control, 'init')
+        self.git(self.control, 'config', 'user.name', 'fixture')
+        self.git(self.control, 'config', 'user.email', 'fixture@invalid')
+        self.git(self.control, 'config', 'commit.gpgsign', 'false')
+        self.git(self.control, 'config', 'core.autocrlf', 'false')
+        self.git(self.control, 'config', 'core.eol', 'lf')
+        self.original = b'first line\nsecond line\n'
+        (self.control / 'source.txt').write_bytes(self.original)
+        (self.control / 'empty.txt').write_bytes(b'')
+        self.git(self.control, 'add', '--', 'source.txt', 'empty.txt')
+        self.git(self.control, 'commit', '-m', 'fixture')
+        self.head = self.git(self.control, 'rev-parse', 'HEAD').strip()
+        self.git(self.control, 'worktree', 'add', '--detach', str(self.subject), self.head)
+
+    def git(self, root, *args):
+        # Deliberately do not use the module-level fixture helper, which forces
+        # autocrlf=false and would conceal this Git-clean checkout counterexample.
+        child = subprocess.run(['git', '-C', str(root), *args], check=True,
+                               stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        return child.stdout.decode('utf-8')
+
+    def scan(self, phase):
+        scanner = getattr(self.module, 'verify_worktree_bytes', None)
+        self.assertTrue(callable(scanner), 'raw Git-blob identity gate is missing')
+        return scanner(self.subject, revision=self.head, phase=phase)
+
+    def crlf_checkout(self):
+        self.git(self.subject, 'config', 'core.autocrlf', 'true')
+        (self.subject / 'source.txt').unlink()
+        self.git(self.subject, 'checkout', 'HEAD', '--', 'source.txt')
+        self.assertEqual((self.subject / 'source.txt').read_bytes(), self.original.replace(b'\n', b'\r\n'))
+        self.assertEqual(self.git(self.subject, 'status', '--porcelain', '--untracked-files=all'), '')
+
+    def test_canonical_linked_worktree_has_stable_pre_and_post_byte_identity(self):
+        self.assertTrue((self.subject / '.git').is_file())
+        before = self.scan('before-launch')
+        after = self.scan('after-population')
+        for observed in (before, after):
+            self.assertEqual(observed['status'], 'verified')
+            self.assertTrue(observed['complete'])
+            self.assertEqual(observed['mismatches'], [])
+            self.assertEqual(observed['regularFiles'], 2)
+            self.assertEqual(observed['checkedFiles'], 2)
+            self.assertEqual(observed['bytes'], len(self.original))
+            self.assertGreaterEqual(observed['seconds'], 0)
+        self.assertEqual(before['inventorySha256'], after['inventorySha256'])
+
+    def test_git_clean_crlf_checkout_is_refused_before_launch(self):
+        self.crlf_checkout()
+        observed = self.scan('before-launch')
+        self.assertEqual(observed['status'], 'refused')
+        self.assertTrue(observed['complete'])
+        self.assertEqual([row['path'] for row in observed['mismatches']], ['source.txt'])
+        mismatch = observed['mismatches'][0]
+        self.assertEqual(mismatch['expectedBlob'], self.git(self.subject, 'rev-parse', 'HEAD:source.txt').strip())
+        actual = self.original.replace(b'\n', b'\r\n')
+        self.assertEqual(mismatch['observedBlob'], hashlib.sha1(b'blob ' + str(len(actual)).encode() + b'\0' + actual).hexdigest())
+        self.assertNotEqual(mismatch['expectedBlob'], mismatch['observedBlob'])
+
+    def test_git_clean_crlf_refusal_precedes_subject_python_and_is_retained(self):
+        self.crlf_checkout()
+        audit_path = self.root / 'before.json'
+        with mock.patch.object(self.module, 'git_byte_policy', return_value={'status': 'verified'}), \
+                mock.patch.object(self.module, 'capture', wraps=self.module.capture) as captured:
+            with self.assertRaisesRegex(RuntimeError, 'raw bytes differ from Git before launch'):
+                self.module.inspect_subject(self.control, self.subject, self.head, byte_audit_path=audit_path)
+        self.assertEqual(json.loads(audit_path.read_bytes())['status'], 'refused')
+        self.assertFalse(any(call.args[0][0] == sys.executable for call in captured.call_args_list),
+                         'subject Python must not execute before raw source bytes have been admitted')
+
+    def test_git_clean_crlf_tampering_is_refused_after_population(self):
+        before = self.scan('before-launch')
+        self.assertEqual(before['status'], 'verified')
+        self.crlf_checkout()
+        after = self.scan('after-population')
+        self.assertEqual(after['status'], 'refused')
+        self.assertEqual(after['phase'], 'after-population')
+        self.assertNotEqual(before['inventorySha256'], after['inventorySha256'])
+
+    def test_missing_regular_source_is_a_source_refusal(self):
+        (self.subject / 'source.txt').unlink()
+        observed = self.scan('before-launch')
+        self.assertEqual(observed['status'], 'refused')
+        self.assertEqual(observed['mismatches'][0]['path'], 'source.txt')
+        self.assertIn('FileNotFoundError', observed['mismatches'][0]['error'])
+
+    def test_byte_scan_deadline_retains_a_refusal_receipt(self):
+        self.module.OPERATION_DEADLINE = 100
+        with mock.patch.object(self.module.time, 'monotonic', return_value=100):
+            observed = self.scan('after-population')
+        self.assertEqual(observed['status'], 'refused')
+        self.assertFalse(observed['complete'])
+        self.assertEqual(observed['checkedFiles'], 0)
+        self.assertIn('TimeoutError', observed['errors'][0])
+
+    def test_global_and_effective_git_policy_are_both_observed_and_required(self):
+        with mock.patch.dict(os.environ, {'GIT_CONFIG_GLOBAL': str(self.root / 'global.gitconfig'),
+                                          'GIT_CONFIG_NOSYSTEM': '1'}):
+            self.git(self.control, 'config', '--global', 'core.autocrlf', 'false')
+            self.git(self.control, 'config', '--global', 'core.eol', 'lf')
+            policy = self.module.git_byte_policy(self.subject)
+            self.assertEqual(policy['status'], 'verified')
+            self.assertEqual(policy['global'], {'core.autocrlf': 'false', 'core.eol': 'lf'})
+            self.assertEqual(policy['effective'], policy['global'])
+            self.git(self.subject, 'config', 'core.autocrlf', 'true')
+            policy = self.module.git_byte_policy(self.subject)
+            self.assertEqual(policy['status'], 'refused')
+            self.assertEqual(policy['global']['core.autocrlf'], 'false')
+            self.assertEqual(policy['effective']['core.autocrlf'], 'true')
+            self.git(self.subject, 'config', 'core.autocrlf', 'false')
+            self.git(self.control, 'config', '--global', 'core.eol', 'crlf')
+            policy = self.module.git_byte_policy(self.subject)
+            self.assertEqual(policy['status'], 'refused')
+            self.assertEqual(policy['global']['core.eol'], 'crlf')
+            self.assertEqual(policy['effective']['core.eol'], 'lf')
 
 
 if __name__ == '__main__':
