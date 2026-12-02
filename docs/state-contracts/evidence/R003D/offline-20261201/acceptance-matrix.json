@@ -1,0 +1,541 @@
+{
+  "schema": "r003d-acceptance-matrix/1",
+  "scope": "66 rows: original65 plus missed cloud-transition obligation M66; current offline phase, not issue closure",
+  "counts": {
+    "MET": 6,
+    "MET ON AN UNMERGED BRANCH": 30,
+    "PARTLY MET": 15,
+    "NOT MET": 14,
+    "NOT APPLICABLE": 1
+  },
+  "rows": [
+    {
+      "id": "M01",
+      "heading": "Precondition",
+      "bodyQuote": "this order exists only once it has been filed as its own issue and read back",
+      "status": "MET",
+      "evidence": "Issue #127 body freshly read; unchanged from adopted audit.",
+      "needed": "None"
+    },
+    {
+      "id": "M02",
+      "heading": "§6 step 1",
+      "bodyQuote": "Re-anchor on current `main`",
+      "status": "MET ON AN UNMERGED BRANCH",
+      "evidence": "R003D.md §1; main 7aaf33e0, parent PR178 4534c72a; product-source equality verified.",
+      "needed": "None"
+    },
+    {
+      "id": "M03",
+      "heading": "Authorisation; D-01",
+      "bodyQuote": "only `docs/`, `tools/qa/r003d_*`, evidence, population entries",
+      "status": "MET ON AN UNMERGED BRANCH",
+      "evidence": "r003d_scope.mjs and scope test; actual disposable encoder edit produces FAIL; legacy test relocation expressly commissioned.",
+      "needed": "None"
+    },
+    {
+      "id": "M04",
+      "heading": "D-01",
+      "bodyQuote": "two builds byte-identical",
+      "status": "MET ON AN UNMERGED BRANCH",
+      "evidence": "Offline qualification receipt: two completed builds, written 0 / removed 0 / unchanged 117 each; earlier killed attempt not credited.",
+      "needed": "None"
+    },
+    {
+      "id": "M05",
+      "heading": "D-01",
+      "bodyQuote": "`verify_v1` PASS",
+      "status": "MET ON AN UNMERGED BRANCH",
+      "evidence": "Offline qualification receipt; frozen payload, tamper control and Pages-inclusion preflight. This is not deployment.",
+      "needed": "None"
+    },
+    {
+      "id": "M06",
+      "heading": "Authorisation; §6",
+      "bodyQuote": "Nothing merges",
+      "status": "MET",
+      "evidence": "No merge performed; research branch/draft PR only.",
+      "needed": "None"
+    },
+    {
+      "id": "M07",
+      "heading": "Authorisation; §8",
+      "bodyQuote": "any experimentation on the owner's artifact itself",
+      "status": "MET",
+      "evidence": "No private artifact experiment; R003D.md §1/§5 and public source-bound fixtures.",
+      "needed": "None"
+    },
+    {
+      "id": "M08",
+      "heading": "§2.2 privacy",
+      "bodyQuote": "the owner's screenshots are private and are not published",
+      "status": "MET",
+      "evidence": "No private kit, screenshots, seed or raw responses received/committed; public generated crops only.",
+      "needed": "None"
+    },
+    {
+      "id": "M09",
+      "heading": "§2.3 environment",
+      "bodyQuote": "records which of these are present in each capture environment",
+      "status": "PARTLY MET",
+      "evidence": "Node/V8/source identities retained; campaign records engine/DPR/layout/glass and environmental observations. No native run.",
+      "needed": "Native browser run: actual engine/GPU-display limits, zoom/OS scale and filter rendering"
+    },
+    {
+      "id": "M10",
+      "heading": "§2.3 extrapolation",
+      "bodyQuote": "never extrapolates from one engine to another",
+      "status": "MET",
+      "evidence": "No browser result claimed. Every planned result is bound to its own engine/configuration.",
+      "needed": "None"
+    },
+    {
+      "id": "M11",
+      "heading": "§5 preamble",
+      "bodyQuote": "Every instrument is registered in `tests/regression-population.json` with owner R003D and a recipe",
+      "status": "MET ON AN UNMERGED BRANCH",
+      "evidence": "Five registered offline groups cover all new/moved instruments; campaign recipe on its registered group; no module/exclusion overlap.",
+      "needed": "None"
+    },
+    {
+      "id": "M12",
+      "heading": "§4 heading",
+      "bodyQuote": "fixed before any measurement",
+      "status": "MET ON AN UNMERGED BRANCH",
+      "evidence": "Filed structure/shimmer values retained; owner-held grain never used for acceptance. No post-hoc threshold selected.",
+      "needed": "Owner decision only for a future prospective grain amendment"
+    },
+    {
+      "id": "M13",
+      "heading": "§4 provisional qualification",
+      "bodyQuote": "provisional pending the evaluation's own same-tree noise measurement",
+      "status": "NOT MET",
+      "evidence": "Owner supplied the grain-control failure and viewing-first route. No fully defined approved measurement amendment yet.",
+      "needed": "Owner OD-1; qualified offline/native controls after amendment"
+    },
+    {
+      "id": "M14",
+      "heading": "§3.1 frames",
+      "bodyQuote": "Linear RGB frames from the unmodified authored modules in Node",
+      "status": "MET ON AN UNMERGED BRANCH",
+      "evidence": "r003d_corpus.mjs; 43 source/data pins; actual preview and NativeSkyEngine refined frames.",
+      "needed": "None"
+    },
+    {
+      "id": "M15",
+      "heading": "§3.1 scene population",
+      "bodyQuote": "15:15 clear, day 12:30, Sun −3° and −8°, fajr 05:50, night 22:30, broken-cloud day with the product cloud join, overcast",
+      "status": "MET ON AN UNMERGED BRANCH",
+      "evidence": "corpus-manifest.json: eight scenes and eight paired refined frames, fixed public fixtures and solved solar depressions.",
+      "needed": "None"
+    },
+    {
+      "id": "M16",
+      "heading": "§3.1 controls",
+      "bodyQuote": "plus a synthetic smooth ramp (positive control) and a flat field",
+      "status": "MET ON AN UNMERGED BRANCH",
+      "evidence": "Corpus ramp/flat records; guarded candidate controls, hashes and source-independent numeric tests.",
+      "needed": "None"
+    },
+    {
+      "id": "M17",
+      "heading": "§3.2 fractional source",
+      "bodyQuote": "with the core's own `linearToSrgb`",
+      "status": "MET ON AN UNMERGED BRANCH",
+      "evidence": "r003d_corpus.mjs fractional producer uses actual core OETF and native oracle expm1 operation order; no threshold interpolation.",
+      "needed": "None"
+    },
+    {
+      "id": "M18",
+      "heading": "§3.2; D-03",
+      "bodyQuote": "floor(u + 0.5) must equal E0's code for every pixel of every frame",
+      "status": "MET ON AN UNMERGED BRANCH",
+      "evidence": "Primary 138 frames / 71,311,500 channels plus 60 cloud-transition frames / 31,005,000 channels, zero mismatches; exact native preview/refined encoder checks.",
+      "needed": "None"
+    },
+    {
+      "id": "M19",
+      "heading": "D-03 discriminator",
+      "bodyQuote": "One-ulp perturbation of u at a threshold must create a mismatch",
+      "status": "MET ON AN UNMERGED BRANCH",
+      "evidence": "u=2.5 to 2.4999999999999996 changes one channel comparison; retained ULP control and behavioral test.",
+      "needed": "None"
+    },
+    {
+      "id": "M20",
+      "heading": "§3.3 producer definition",
+      "bodyQuote": "code = clamp(floor(u + 0.5 + d(x,y)), 0, 255)",
+      "status": "MET ON AN UNMERGED BRANCH",
+      "evidence": "r003d_dither.mjs: coordinate-anchored bounded offsets, validated arrays and public mask, no product use.",
+      "needed": "None"
+    },
+    {
+      "id": "M21",
+      "heading": "§3.3 E1",
+      "bodyQuote": "E1 static Bayer 8×8",
+      "status": "MET ON AN UNMERGED BRANCH",
+      "evidence": "Actual dyadic Bayer8 producer; all-rank/coordinate/shift and amplitude tests.",
+      "needed": "None"
+    },
+    {
+      "id": "M22",
+      "heading": "§3.3 E2",
+      "bodyQuote": "E2 static blue noise 64×64 generated by void-and-cluster",
+      "status": "MET ON AN UNMERGED BRANCH",
+      "evidence": "Actual three-phase generator; fixed public seed, 4,096-rank regeneration, table SHA256 5f92efd5…; spectral controls.",
+      "needed": "None"
+    },
+    {
+      "id": "M23",
+      "heading": "D-04 bound",
+      "bodyQuote": "‖Δcode‖ ≤ 1",
+      "status": "MET ON AN UNMERGED BRANCH",
+      "evidence": "E1/E2 controls and real final joins bounded by one code; N2 and amplitude mutant violate bound.",
+      "needed": "None"
+    },
+    {
+      "id": "M24",
+      "heading": "D-04 extremes",
+      "bodyQuote": "d = 0 at u ≤ 0.5 / ≥ 254.5",
+      "status": "MET ON AN UNMERGED BRANCH",
+      "evidence": "All producers/control guards; clean-mask tests; removing guard gives 0.25 near-black mean on u=0.25.",
+      "needed": "None"
+    },
+    {
+      "id": "M25",
+      "heading": "D-04 flat mean",
+      "bodyQuote": "flat-field mean within 0.02",
+      "status": "PARTLY MET",
+      "evidence": "135 interior unmasked full-tile phases: vs u max E1 .015624 / E2 .00024314; vs rounded E0 both reach .5. Guarded/all-pixel/private-mask means are distinct. No silent reference adoption.",
+      "needed": "Owner OD-3: exact reference, phase/mask/weight definition"
+    },
+    {
+      "id": "M26",
+      "heading": "D-04 repeats",
+      "bodyQuote": "repeat encodes identical",
+      "status": "MET ON AN UNMERGED BRANCH",
+      "evidence": "E1/E2 exact repeats; N1 changes with frame index and killed time-dependent candidate mutant.",
+      "needed": "None"
+    },
+    {
+      "id": "M27",
+      "heading": "§3.4 page",
+      "bodyQuote": "A static product-independent test page",
+      "status": "MET ON AN UNMERGED BRANCH",
+      "evidence": "r003d_display.html and display module; product-independent loopback file inputs. Native behavior not inferred.",
+      "needed": "Native run for observation, separately counted below"
+    },
+    {
+      "id": "M28",
+      "heading": "§3.4 two layouts",
+      "bodyQuote": "as on `main` (323×528 padding box) and as in the S1 candidate (border box)",
+      "status": "PARTLY MET",
+      "evidence": "Both authored layouts and offline checks exist; actual engine geometry/resampling not observed.",
+      "needed": "Native browser run: both layouts × all four DPRs"
+    },
+    {
+      "id": "M29",
+      "heading": "§3.4 glass and upload",
+      "bodyQuote": "the `.p` glass rule copied verbatim over the rows region, frames via `putImageData`",
+      "status": "MET ON AN UNMERGED BRANCH",
+      "evidence": "Copied rule checked against src/native/index.html; display uses putImageData; captures prepared, no filter-effect claim.",
+      "needed": "Native filter observation separately counted under D-09"
+    },
+    {
+      "id": "M30",
+      "heading": "§3.4 capture format",
+      "bodyQuote": "lossless PNG captures",
+      "status": "NOT MET",
+      "evidence": "18 source-produced lossless crop PNGs exist, but no native compositor PNGs from the prepared campaign.",
+      "needed": "Native browser run: full-card/region pairs and exact artifact hashes"
+    },
+    {
+      "id": "M31",
+      "heading": "§3.4 engines/DPR",
+      "bodyQuote": "Chromium, Firefox, WebKit (global Playwright, versions recorded), DPR 1, 1.25, 1.5, 2",
+      "status": "NOT MET",
+      "evidence": "282 headless cells prepared; no browser launched. WebKit is not Safari.",
+      "needed": "Native browser campaign: all twelve engine×DPR configurations"
+    },
+    {
+      "id": "M32",
+      "heading": "§3.4 headed Firefox",
+      "bodyQuote": "headed Firefox with WebRender hardware and software preferences where available",
+      "status": "NOT MET",
+      "evidence": "Two headed cells per requested preference prepared; preference is not proof of actual GPU path.",
+      "needed": "Native headed Firefox: actual rendering/environment and glass-on/off observation"
+    },
+    {
+      "id": "M33",
+      "heading": "§3.5 sequence",
+      "bodyQuote": "120 consecutive frames of a slowly evolving twilight (1 s simulated steps) per variant",
+      "status": "MET ON AN UNMERGED BRANCH",
+      "evidence": "Full 120-frame real-source sequence and per-variant paired Node measurements retained.",
+      "needed": "Native presentation of sequence separately counted"
+    },
+    {
+      "id": "M34",
+      "heading": "§3.6; D-13 cost",
+      "bodyQuote": "100 repeats, Node and each browser",
+      "status": "PARTLY MET",
+      "evidence": "100-repeat complete encode and precomputed-u timings measured in Node; browser timings absent.",
+      "needed": "Native browser run: native clock, actual 100-repeat median/p95 in each engine"
+    },
+    {
+      "id": "M35",
+      "heading": "D-02 residuals",
+      "bodyQuote": "0.22 ± 0.03; 0.29 ± 0.02",
+      "status": "MET ON AN UNMERGED BRANCH",
+      "evidence": "d02-periodicity.json: preview .220218/refined .219 against control≈.288; actual stripe discriminator outside tolerance.",
+      "needed": "None; independent replay completed"
+    },
+    {
+      "id": "M36",
+      "heading": "D-02 pitches",
+      "bodyQuote": "≈2.0/3.3/6.7 px",
+      "status": "MET ON AN UNMERGED BRANCH",
+      "evidence": "Descriptive reproduction: archived public preview 1.938742/3.181254/7.060231 versus new 1.938749/3.181151/7.062189 px under the same crop/method; max difference about0.00196 px. Same contour families/order; no invented binary pitch tolerance. Independently reproduced.",
+      "needed": "None; a new binary pitch bound would be a separate prospective choice"
+    },
+    {
+      "id": "M37",
+      "heading": "D-05 ramp",
+      "bodyQuote": "ramp: contours detected for E0",
+      "status": "PARTLY MET",
+      "evidence": "Provisional CSF ramp discriminator sees E0 .125378 versus E1 .029813/E2 .034259; no overall metric qualification while grain held; native controls absent.",
+      "needed": "Offline/document: approved measurement definition; native control replay"
+    },
+    {
+      "id": "M38",
+      "heading": "D-05 controls",
+      "bodyQuote": "N1, N2, N3 each FAIL their threshold",
+      "status": "PARTLY MET",
+      "evidence": "N1 temporal and N3 structure controls fail as intended; N2 bound fails but filed grain control does not discriminate. No D-05 PASS.",
+      "needed": "Owner OD-1; qualified N2 grain control in Node and all engines"
+    },
+    {
+      "id": "M39",
+      "heading": "§6 step 2",
+      "bodyQuote": "nothing else is interpreted until they discriminate",
+      "status": "MET",
+      "evidence": "Only bounded numerical observations reported; no grain, perceptual, adoption or overall evaluation acceptance inferred.",
+      "needed": "None"
+    },
+    {
+      "id": "M40",
+      "heading": "D-06",
+      "bodyQuote": "all scenes/regions, both layouts",
+      "status": "NOT MET",
+      "evidence": "Real public corpus and full capture inventory ready; no native banding matrix/crops.",
+      "needed": "Native browser run, with revalidated controls before interpretation"
+    },
+    {
+      "id": "M41",
+      "heading": "D-06 no-effect exit",
+      "bodyQuote": "a variant with no banding change anywhere ends its evaluation as \"no effect\"",
+      "status": "NOT MET",
+      "evidence": "All native regions not measured; neither no-effect nor found-unjustified inferred from controls/held grain.",
+      "needed": "Native measurement, then documented variant disposition"
+    },
+    {
+      "id": "M42",
+      "heading": "§4 grain; D-07",
+      "bodyQuote": "≤0.30 ΔE00 increase",
+      "status": "PARTLY MET",
+      "evidence": "Superseded as an active threshold by owner HOLD; it is not being chased as an outstanding numerical target. Replacement/retained-method disposition remains unresolved.",
+      "needed": "Owner OD-1 after viewing; prospective definition and control qualification"
+    },
+    {
+      "id": "M43",
+      "heading": "§4 structure; D-07",
+      "bodyQuote": "no peak > 3×",
+      "status": "PARTLY MET",
+      "evidence": "Node N3 ≈83× under proposed RMS-amplitude/Hann/annulus convention; FFT matches direct DFT. Native values/viewing and prospective convention disposition absent.",
+      "needed": "Measurement convention disposition; native browser run and panel texture judgment"
+    },
+    {
+      "id": "M44",
+      "heading": "D-08",
+      "bodyQuote": "Synthetic period-4 pattern must show the predicted drift within 0.3 px",
+      "status": "NOT MET",
+      "evidence": "Phase estimator/control prepared and tested offline; no real compositor phase/dPR aliasing readings.",
+      "needed": "Native browser run: period4 vs predicted phase, all relevant DPRs"
+    },
+    {
+      "id": "M45",
+      "heading": "D-09",
+      "bodyQuote": "INCONCLUSIVE where the filter is not rendered (delta ≤0.03)",
+      "status": "NOT MET",
+      "evidence": "On/off acquisition and conservative result semantics implemented; no actual glass delta.",
+      "needed": "Native three-engine plus headed Firefox observation"
+    },
+    {
+      "id": "M46",
+      "heading": "D-10 numeric",
+      "bodyQuote": "dither-driven toggling ≤0.5 %/frame",
+      "status": "NOT MET",
+      "evidence": "Actual E1/E2 FAIL all 119 transitions; maximum 18.8940%/18.8168%; N1 maximum 47.6406%. This is a failed candidate criterion, not missing code.",
+      "needed": "Native confirmation and owner terminal disposition; no threshold weakening"
+    },
+    {
+      "id": "M47",
+      "heading": "D-10 panel",
+      "bodyQuote": "panel does not identify shimmer",
+      "status": "NOT MET",
+      "evidence": "No panel run; private single-observer banding/shimmer is exploratory per owner.",
+      "needed": "≥5 sequential judges under a valid protocol, or explicit owner amendment"
+    },
+    {
+      "id": "M48",
+      "heading": "D-11",
+      "bodyQuote": "Double-quantised variants must show extra error and FAIL",
+      "status": "MET ON AN UNMERGED BRANCH",
+      "evidence": "All four real cloud/star E1/E2 double controls reach |Δcode|=2 and FAIL the already-filed D-04 ceiling1; final-only remains≤1. Paired RMS against the same continuous ideal increases in every case. Independently reproduced; no new perceptual norm or tolerance adopted.",
+      "needed": "None for these four Node discriminators"
+    },
+    {
+      "id": "M49",
+      "heading": "D-12",
+      "bodyQuote": "Same frame through each path with the same pattern",
+      "status": "MET ON AN UNMERGED BRANCH",
+      "evidence": "Actual first-paint capture, preview/refined encoder comparison; zero aligned mismatches, shifted row restart caught for E1/E2.",
+      "needed": "None; independent actual-path replay completed; native path presentation is not claimed"
+    },
+    {
+      "id": "M50",
+      "heading": "D-13 skip",
+      "bodyQuote": "N1 must defeat the skip",
+      "status": "PARTLY MET",
+      "evidence": "N1 changes re-encoded bytes but the real input-only native shortcut remains true. Static variants preserve both. Literal native discriminator not met.",
+      "needed": "Owner OD-6 to separate claims or retain blocker"
+    },
+    {
+      "id": "M51",
+      "heading": "§4 panel protocol",
+      "bodyQuote": "≥5 judges, run sequentially on one preview server, blind randomised A/B, ≥20 % identical pairs",
+      "status": "PARTLY MET",
+      "evidence": "Private 236-trial/48-identical first session authorised, not supplied; public 80-pair/16-identical sequential pack specified, not run or adopted as amendment.",
+      "needed": "Owner OD-2; private kit review; sequential panel execution"
+    },
+    {
+      "id": "M52",
+      "heading": "§4 panel outcome",
+      "bodyQuote": "a variant \"looks worse\" if a majority identifies it as noisier or textured",
+      "status": "NOT MET",
+      "evidence": "No locked judge responses or majority verdict.",
+      "needed": "Panel record with physical and experiential verdicts"
+    },
+    {
+      "id": "M53",
+      "heading": "§4 panel validity",
+      "bodyQuote": "a panel whose majority claims differences in identical pairs is void",
+      "status": "NOT MET",
+      "evidence": "Validity fields and exact-pair controls specified; no observed votes, aggregation disposition or usable panel result.",
+      "needed": "Owner protocol disposition plus actual identical-pair results"
+    },
+    {
+      "id": "M54",
+      "heading": "§5/§9 verdicts",
+      "bodyQuote": "every row's verdict, including INCONCLUSIVE rows and their environmental limits",
+      "status": "PARTLY MET",
+      "evidence": "All 17 filed rows and 66 decomposed rows explicitly recorded; native/owner values stay named placeholders.",
+      "needed": "Native/owner evidence and final exact-packet record"
+    },
+    {
+      "id": "M55",
+      "heading": "§6 step 4",
+      "bodyQuote": "Record `docs/state-contracts/R003D.md` **on the unmerged branch**",
+      "status": "MET ON AN UNMERGED BRANCH",
+      "evidence": "Evaluation record, same-parent source inventory, measured failures and limits.",
+      "needed": "None"
+    },
+    {
+      "id": "M56",
+      "heading": "D-14 adoption tests",
+      "bodyQuote": "dither-off oracle parity kept; new dithered-path tests",
+      "status": "MET ON AN UNMERGED BRANCH",
+      "evidence": "R003D.md §4 enumerates future off/on tests without changing existing expectations or shipping a flag.",
+      "needed": "New adoption order only if owner commissions it"
+    },
+    {
+      "id": "M57",
+      "heading": "D-14 sites",
+      "bodyQuote": "the nine sites of §2.1",
+      "status": "MET ON AN UNMERGED BRANCH",
+      "evidence": "Nine-site source inventory in R003D.md §4, updated current-main locations.",
+      "needed": "None; independent nine-site inventory review completed"
+    },
+    {
+      "id": "M58",
+      "heading": "D-14 interactions",
+      "bodyQuote": "interaction with the S1 layout and R0035's layer",
+      "status": "MET ON AN UNMERGED BRANCH",
+      "evidence": "R003D.md §4 records both resampling and producer-active partial-layer/adoption constraints.",
+      "needed": "New adoption qualification only if commissioned"
+    },
+    {
+      "id": "M59",
+      "heading": "D-15",
+      "bodyQuote": "no statement that dither addresses the owner's artifact; §2.3's limits stated",
+      "status": "MET ON AN UNMERGED BRANCH",
+      "evidence": "Record, Andon, viewing and certificate templates preserve≈one-code scope and multi-code limitation; no privateartifact experiment.",
+      "needed": "Final delivery-summary verification; current record has independent no-artifact-claim review"
+    },
+    {
+      "id": "M60",
+      "heading": "D-16 reviewer",
+      "bodyQuote": "Separate-context reviewer (image-quantisation competence)",
+      "status": "PARTLY MET",
+      "evidence": "Exact offline-candidate independent engineering review required/recorded in delivery receipt; complete evaluation review still awaits native/owner protocol evidence.",
+      "needed": "Named independent final-evaluation reviewer"
+    },
+    {
+      "id": "M61",
+      "heading": "D-16 reruns",
+      "bodyQuote": "re-runs D-02…D-05 and samples the rest",
+      "status": "PARTLY MET",
+      "evidence": "Source controls reproducible; no clean full D-05 qualification under held grain, and no native packet to sample.",
+      "needed": "Independent reruns after measurement disposition, plus native evidence sampling"
+    },
+    {
+      "id": "M62",
+      "heading": "§6 step 6; D-17",
+      "bodyQuote": "Issue comment presenting the record; owner decision",
+      "status": "NOT MET",
+      "evidence": "Draft public record exists; this commission forbids issue comments and supplied no owner viewing result.",
+      "needed": "Owner viewing; authorised presenter posts record later"
+    },
+    {
+      "id": "M63",
+      "heading": "D-17 terminal choice",
+      "bodyQuote": "(a) commission an adoption RLGWO",
+      "status": "NOT MET",
+      "evidence": "No adoption/decline/defer choice inferred. Dither numerical failure does not create owner authority.",
+      "needed": "Owner chooses (a), (b) decline, or (c) defer with trigger"
+    },
+    {
+      "id": "M64",
+      "heading": "§9 certificate",
+      "bodyQuote": "posted in a certificate comment with the exact trees measured",
+      "status": "PARTLY MET",
+      "evidence": "FINAL certificate/index/registry templates prepared; actual review/owner/certificate values remain placeholders. No fake live-index entry.",
+      "needed": "Record: authorised certificate posting/readback, index and proposed registry disposition"
+    },
+    {
+      "id": "M65",
+      "heading": "§8 correction",
+      "bodyQuote": "a wrong record is corrected by a superseding comment",
+      "status": "NOT APPLICABLE",
+      "evidence": "No R003D certificate or wrong issue record was posted by this execution. If triggered later, authorisation and superseding record are required.",
+      "needed": "Record only if later triggered"
+    },
+    {
+      "id": "M66",
+      "heading": "§1 aim; precondition",
+      "bodyQuote": "cloud transitions",
+      "status": "PARTLY MET",
+      "evidence": "Additive 60-frame controlled broken-cloud→overcast source-bound sequence and six native acquisition cells prepared; no native capture or viewing. This is not live renewal lifecycle evidence.",
+      "needed": "Native browser run and sequential physical/experiential viewing; complete records"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+✔ independent display XYZ vectors include black pedestal, white, primaries and EOTF break (3.096591ms)
+✔ four explicit noise-free ramps score exactly zero only for their declared clean quantizer (146.377658ms)
+✔ enumerated byte masses and variance agree at integer, quarter and half phase; decode each outcome (19.602346ms)
+✔ uniform means integrate clipped tails and guard each endpoint channel inclusively (0.67868ms)
+✔ half-code uniform dither introduces zero integer-phase texture and positive quarter/half-phase texture (433.573265ms)
+✔ 8x8 and 64x64 tile means enumerate every cyclic translation, including rare offsets and guard (288.969284ms)
+✔ tile support in one quantizer bin reproduces its exact display stimulus (1.919052ms)
+✔ paired held-out iid controls increase strictly and median ratios follow local-linear RMS (4865.588306ms)
+ℹ A phase 0 median ratios 0.572522 1.000000 1.929970 3.767895
+ℹ A phase 0.25 median ratios 0.556272 1.000000 1.960307 3.872393
+ℹ A phase 0.5 median ratios 0.444113 1.000000 2.041735 4.118202
+ℹ B phase 0 median ratios 0.579392 1.000000 1.923836 3.771989
+ℹ B phase 0.25 median ratios 0.557926 1.000000 1.957309 3.872248
+ℹ B phase 0.5 median ratios 0.443650 1.000000 2.043497 4.120229
+✔ non-power-of-two 5x3 field matches mirrored direct 2-D DFT through both colour pipelines (17.896408ms)
+✔ numerical controls kill executed A spread and B amplitude-weight mutants (75.02162ms)
+ℹ Killed mutant: A radial oblique cosine gain: observed 0.03396391444294977, expected 0.6829459244709426 ± 1e-9
+ℹ Killed mutant: B amplitude-weighted chroma RMS: observed 3, expected 1.014 ± 1e-12
+✔ B removes DC from all three opponents, including a constant chromatic residual (8.867095ms)
+✔ full-canvas local patch maximum survives ROI restriction; coordinates and window counts are absolute (462.745426ms)
+✔ pooled population RMS subtracts each signed channel mean; tied windows keep raster order (7.822493ms)
+✔ equal linear RGB RMS flat-spectrum and high-frequency fixtures order correctly before quantization (300.256695ms)
+ℹ A analytic flat/high scores 0.35200228 / 0.01324348
+ℹ B analytic flat/high scores 0.41230319 / 0.06853161
+✔ equal-histogram quantized white and high-frequency tile families retain the predicted score order (253.723298ms)
+ℹ A quantized shuffled/high scores 0.20010516 / 0.04460692, per-channel linear RMS 0.53567130
+ℹ B quantized shuffled/high scores 0.23295550 / 0.06329980, per-channel linear RMS 0.53567130
+✔ invalid dimensions, nonfinite data, unknown amendments/families and malformed tiles fail closed (2.753012ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7431.067184

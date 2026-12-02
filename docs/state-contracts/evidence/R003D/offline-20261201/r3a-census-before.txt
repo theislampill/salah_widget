@@ -1,0 +1,43 @@
+# Subtest: R3A-02.1 census: no consumer-class reader or producer of the removed field; copy sites enumerated
+not ok 1160 - R3A-02.1 census: no consumer-class reader or producer of the removed field; copy sites enumerated
+  ---
+  duration_ms: 1025.413214
+  type: 'test'
+  location: '<repository>/tests/r003a-cloud-wind-truth.test.cjs:28:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+
+      [
+        'index.html',
+        'offline.html',
+        'src/native/index.html',
+        'tests/r0025-mutations.cjs',
+        'tests/rlgwo/r000b-no-timetable-fixture.html',
+    +   'tools/qa/r003d_cloud_transition.mjs'
+      ]
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'index.html'
+    1: 'offline.html'
+    2: 'src/native/index.html'
+    3: 'tests/r0025-mutations.cjs'
+    4: 'tests/rlgwo/r000b-no-timetable-fixture.html'
+  actual:
+    0: 'index.html'
+    1: 'offline.html'
+    2: 'src/native/index.html'
+    3: 'tests/r0025-mutations.cjs'
+    4: 'tests/rlgwo/r000b-no-timetable-fixture.html'
+    5: 'tools/qa/r003d_cloud_transition.mjs'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (<repository>/tests/r003a-cloud-wind-truth.test.cjs:30:35)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...

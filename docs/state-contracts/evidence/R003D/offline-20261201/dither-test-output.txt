@@ -1,0 +1,33 @@
+✔ Ulichney 64-square ranks regenerate; every rank occurs exactly once (1184.177025ms)
+✔ candidate rounding, clean mask, and exact endpoints (184.544512ms)
+✔ phase sweep measures error against continuous u separately from rounded E0 (389.971769ms)
+ℹ {"control":"flat-mean","variant":"E1","phaseCount":135,"worstFractional":0.015624000000002525,"worstE0":0.5}
+ℹ {"control":"flat-mean","variant":"E2","phaseCount":135,"worstFractional":0.00024314062500252476,"worstE0":0.5}
+✔ invalid shapes, non-finite values, modes, frames and masks are rejected (1.251024ms)
+✔ each code transition independently fixes Bayer and blue tile rank, origin, and canvas coordinate (85.841358ms)
+✔ seeded behavioral mutants expose guard loss, shifted/repeated tile, time dependence and excess amplitude (410.904639ms)
+✔ dark, middle and light E2 rank cuts suppress low-band power versus seeded shuffled equal counts (682.602479ms)
+ℹ {"control":"low-band-power","threshold":512,"bluePower":0.004960389708998027,"whitePower":0.0917675610326768}
+ℹ {"control":"low-band-power","threshold":1024,"bluePower":0.003942236871161826,"whitePower":0.15182020002685154}
+ℹ {"control":"low-band-power","threshold":2048,"bluePower":0.002976850625757293,"whitePower":0.26265721359371064}
+ℹ {"control":"low-band-power","threshold":3072,"bluePower":0.004058589663427758,"whitePower":0.21170742825883523}
+ℹ {"control":"low-band-power","threshold":3584,"bluePower":0.0035702362936929333,"whitePower":0.11915370496432823}
+✔ ramp contours and periodic control discriminate against clean flat field (4123.149481ms)
+ℹ {"control":"slow-ramp","width":96,"height":65,"scores":{"E0":0.12537814328171262,"E1":0.02981345835012412,"E2":0.03425924964110628}}
+ℹ {"control":"flat-structure","width":64,"height":64,"u":128.25,"E0":0,"N3":82.99999999999996}
+✔ 120 repeated inputs isolate dither-driven motion and exact-presentation skip (147.812971ms)
+ℹ {"control":"static-input-sequence","variant":"E1","width":27,"height":25,"frames":120,"minimumDrivenFraction":0,"maximumDrivenFraction":0,"variantRepeatCount":119,"e0RepeatCount":119}
+ℹ {"control":"static-input-sequence","variant":"E2","width":27,"height":25,"frames":120,"minimumDrivenFraction":0,"maximumDrivenFraction":0,"variantRepeatCount":119,"e0RepeatCount":119}
+ℹ {"control":"static-input-sequence","variant":"N1","width":27,"height":25,"frames":120,"minimumDrivenFraction":0.4651851851851852,"maximumDrivenFraction":0.56,"variantRepeatCount":0,"e0RepeatCount":119}
+ℹ {"control":"static-input-sequence","variant":"N2","width":27,"height":25,"frames":120,"minimumDrivenFraction":0,"maximumDrivenFraction":0,"variantRepeatCount":119,"e0RepeatCount":119}
+ℹ {"control":"static-input-sequence","variant":"N3","width":27,"height":25,"frames":120,"minimumDrivenFraction":0,"maximumDrivenFraction":0,"variantRepeatCount":119,"e0RepeatCount":119}
+✔ temporal numerator counts pixels whose RGB changed only in the variant (8.032489ms)
+✔ whole rectangular structure FFT agrees with independent complex DFT and radial means (9.174434ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5404.39414

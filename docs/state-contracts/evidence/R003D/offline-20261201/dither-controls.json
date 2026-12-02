@@ -1,0 +1,139 @@
+{
+  "schema": "r003d-offline-dither-controls/1",
+  "environment": "Node v24.22.3, synthetic controls only",
+  "command": "node --test tools/qa/r003d_dither_test.mjs tools/qa/r003d_metrics_test.mjs",
+  "producerSha256": {
+    "r003d_dither.mjs": "0ec914b2519abbe39b21c8cc246ad51d49fa5bd17da3b7a4e7e819265b2175be",
+    "r003d_dither_test.mjs": "2d78ed675109c0aaa5ccbad315cc94da29856d9d41f17137bc13d19ec0816f0a",
+    "r003d_metrics.mjs": "f73088b496ae7f3a35774482268ed32aaa58f8127c440c0d9122e317c64dd568",
+    "r003d_metrics_test.mjs": "d8f0b5521082f3b133aa3c4ba92b31815a8effae1bde0a5cf8fa053b97713eed",
+    "r003d_void_cluster.mjs": "0e355fb3d9787edf8bfc8fbacb24f74dd2349ac0eb22c699eb5f11713985704d",
+    "r003d_void_cluster_table.mjs": "66c14d15e6e215ec10abd0f940cfe9359951b465a1b8e88821d31de24e295d7a",
+    "r003d_visual_noise.mjs": "c4f337b833c53a84067c984ae0a0473dedac4f26f50ad8f885356f2978b3835f"
+  },
+  "rankTableSha256": "5f92efd5028da836fb32367c57f46fc68faf951974d39f614e53fab20ef1da86",
+  "tests": 11,
+  "failed": 0,
+  "data": [
+    {
+      "control": "flat-mean",
+      "variant": "E1",
+      "phaseCount": 135,
+      "worstFractional": 0.015624000000002525,
+      "worstE0": 0.5
+    },
+    {
+      "control": "flat-mean",
+      "variant": "E2",
+      "phaseCount": 135,
+      "worstFractional": 0.00024314062500252476,
+      "worstE0": 0.5
+    },
+    {
+      "control": "low-band-power",
+      "threshold": 512,
+      "bluePower": 0.004960389708998027,
+      "whitePower": 0.0917675610326768
+    },
+    {
+      "control": "low-band-power",
+      "threshold": 1024,
+      "bluePower": 0.003942236871161826,
+      "whitePower": 0.15182020002685154
+    },
+    {
+      "control": "low-band-power",
+      "threshold": 2048,
+      "bluePower": 0.002976850625757293,
+      "whitePower": 0.26265721359371064
+    },
+    {
+      "control": "low-band-power",
+      "threshold": 3072,
+      "bluePower": 0.004058589663427758,
+      "whitePower": 0.21170742825883523
+    },
+    {
+      "control": "low-band-power",
+      "threshold": 3584,
+      "bluePower": 0.0035702362936929333,
+      "whitePower": 0.11915370496432823
+    },
+    {
+      "control": "slow-ramp",
+      "width": 96,
+      "height": 65,
+      "scores": {
+        "E0": 0.12537814328171262,
+        "E1": 0.02981345835012412,
+        "E2": 0.03425924964110628
+      }
+    },
+    {
+      "control": "flat-structure",
+      "width": 64,
+      "height": 64,
+      "u": 128.25,
+      "E0": 0,
+      "N3": 82.99999999999996
+    },
+    {
+      "control": "static-input-sequence",
+      "variant": "E1",
+      "width": 27,
+      "height": 25,
+      "frames": 120,
+      "minimumDrivenFraction": 0,
+      "maximumDrivenFraction": 0,
+      "variantRepeatCount": 119,
+      "e0RepeatCount": 119
+    },
+    {
+      "control": "static-input-sequence",
+      "variant": "E2",
+      "width": 27,
+      "height": 25,
+      "frames": 120,
+      "minimumDrivenFraction": 0,
+      "maximumDrivenFraction": 0,
+      "variantRepeatCount": 119,
+      "e0RepeatCount": 119
+    },
+    {
+      "control": "static-input-sequence",
+      "variant": "N1",
+      "width": 27,
+      "height": 25,
+      "frames": 120,
+      "minimumDrivenFraction": 0.4651851851851852,
+      "maximumDrivenFraction": 0.56,
+      "variantRepeatCount": 0,
+      "e0RepeatCount": 119
+    },
+    {
+      "control": "static-input-sequence",
+      "variant": "N2",
+      "width": 27,
+      "height": 25,
+      "frames": 120,
+      "minimumDrivenFraction": 0,
+      "maximumDrivenFraction": 0,
+      "variantRepeatCount": 119,
+      "e0RepeatCount": 119
+    },
+    {
+      "control": "static-input-sequence",
+      "variant": "N3",
+      "width": 27,
+      "height": 25,
+      "frames": 120,
+      "minimumDrivenFraction": 0,
+      "maximumDrivenFraction": 0,
+      "variantRepeatCount": 119,
+      "e0RepeatCount": 119
+    }
+  ],
+  "nearBlackGuardlessE2MeanAtQuarterCode": 0.25,
+  "nearBlackGuardedE2MeanAtQuarterCode": 0,
+  "grainStatus": "HELD"
+}
