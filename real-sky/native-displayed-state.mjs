@@ -502,7 +502,7 @@ export class NativeDisplayedSky{
   client?.setEndpoints({epoch:this.epoch,revision:this.revision,from,to:target.endpoint});
   const changing=!target.waiting&&!!this.ease&&weight>0&&weight<1,bucket=Math.floor(state.utcMs/(changing?250:1000));
   if(!this.opticalSample||this.opticalSample.bucket!==bucket||this.opticalSample.changing!==changing||this.opticalSample.job.observer.utcMs<this.stellarFloor){
-   const atmosphere=!target.waiting&&this.ease?nativeEaseAtmosphere(this.ease.fromAtmosphere,target.job.options.atmosphere,weight):target.job.options.atmosphere;
+   const atmosphere=target.waiting?target.endpoint.atmosphere:this.ease?nativeEaseAtmosphere(this.ease.fromAtmosphere,target.job.options.atmosphere,weight):target.job.options.atmosphere;
    this.opticalSample={bucket,changing,job:nativeJob(state,true),atmosphere};
   }
   const diffusePresentationGain=target.endpoint.diffuseLinear?this.diffuseIntent(state,now)?.gain??1:1;
