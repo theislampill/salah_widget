@@ -68,11 +68,11 @@
   // no current native-body digest is pinned here.
   const RETAINED_INPUTS=Object.freeze({
     // R0042 stage 1 (issue 183): authority/invalid-anchor withdrawal. Keep the main inputs below.
-    'f898430d10d3e956b7622de61d5158cacb1acf0e9ab76f316d36f540044aa2dd':Object.freeze({
+    '7ca1b88dd793a8c759faa639b218be3d1065f34b03619430c48cab4fb38af5af':Object.freeze({
       profile:'current-authored-native',kind:'current-authored-source',commit:'candidate',path:'src/native/index.html',layout:'config,native'}),
-    'c5b654da80033a151d336af67966a84e5ad7a3e43fad018ec5a4e043ba31d262':Object.freeze({
+    'f3d7bed47182c41d1bd5ad9eda4983c438e14bd69be378a23f5125667097504b':Object.freeze({
       profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'candidate',path:'index.html',
-      parentSha256:'6d0a5088265c772f403f95e44284c866f4439d0f9a57098152dcf0a306dea9c0',
+      parentSha256:'5a4f85a6ded3b34b2dbb88531d3c621961fa088868e119c1246272b6733cdd4b',
       transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.',
       layout:'config,first-paint,native,sky,moon-file,moon-host'}),
     // R002F-A2 S1 rebind (issue 96): rebuilt native source and legacy Moon structural control.
