@@ -2469,7 +2469,15 @@ class NativeDisplayedSky{
     const recovery=this.pairRecovery;
     // A prepared contribution is an intention until a matching pair is
     // published. Failed writes cannot spend its remaining recovery phase.
-    if(recovery.pending)return recovery.pending;
+    if(recovery.pending){
+     const pending=recovery.pending;
+     if(pending.epoch!==this.epoch||pending.serial===this.pairSerial)return pending;
+     // A successful held bridge supersedes the receipt, not this uncommitted
+     // numerical step. Preserve its preparation time so failed writes cannot
+     // spend recovery time; the original stale receipt remains inadmissible.
+     const rebound=Object.freeze({...pending,serial:this.pairSerial});
+     this.contributions.add(rebound);return recovery.pending=rebound;
+    }
     gain=recovery.from+(1-recovery.from)*nativeSkyEase((now-recovery.startedAt)/displayEaseMs);
     mode=gain<1?'recovering':'steady';
    }else if((this.pairRecord?.gain??1)<1){gain=this.pairRecord.gain;mode='recovering';}
@@ -2825,7 +2833,7 @@ class NativeDisplayedSky{
   client?.setEndpoints({epoch:this.epoch,revision:this.revision,from,to:target.endpoint});
   const changing=!target.waiting&&!!this.ease&&weight>0&&weight<1,bucket=Math.floor(state.utcMs/(changing?250:1000));
   if(!this.opticalSample||this.opticalSample.bucket!==bucket||this.opticalSample.changing!==changing||this.opticalSample.job.observer.utcMs<this.stellarFloor){
-   const atmosphere=!target.waiting&&this.ease?nativeEaseAtmosphere(this.ease.fromAtmosphere,target.job.options.atmosphere,weight):target.job.options.atmosphere;
+   const atmosphere=target.waiting?target.endpoint.atmosphere:this.ease?nativeEaseAtmosphere(this.ease.fromAtmosphere,target.job.options.atmosphere,weight):target.job.options.atmosphere;
    this.opticalSample={bucket,changing,job:nativeJob(state,true),atmosphere};
   }
   const diffusePresentationGain=target.endpoint.diffuseLinear?this.diffuseIntent(state,now)?.gain??1:1;
@@ -2961,7 +2969,7 @@ class NativeDisplayedSky{
   this.stellarFloor=m.stellarUtcMs;
   this.record={lane,frame:shown,job,endpoint:m.endpoint,stellar:m.stellar,stellarUtcMs:m.stellar.utcMs,atmosphere:m.atmosphere,weatherJob:m.weatherJob,at:now};
   if(pair?.resource){
-   const contribution=pair.contribution??{gain:1,mode:'steady'};
+   const contribution=pair.contribution??{gain:1,mode:'steady'},previousGain=this.pairRecord?.gain??1;
    this.pairRecord={cloudRGBA:pair.cloudRGBA,resource:pair.resource,cloudAuthority:pair.cloudAuthority??(held?this.pairRecord?.cloudAuthority:null),
     cloudStats:pair.cloudStats??(held?this.pairRecord?.cloudStats:null),cloudVisual:pair.cloudVisual??null,
     gain:contribution.gain,gainMode:contribution.mode,gainAt:now,
@@ -2971,9 +2979,14 @@ class NativeDisplayedSky{
    // is separately disclosed here; coverage/density/geometry are never scaled.
    const visual=this.window.SalahNativeSkyHost?.publishCloudVisual?.(this.pairRecord.cloudVisual??null,now,{clear:isNativeClearSolarMask(pair.resource),held,presentationGain:contribution.gain});
    if(visual)this.pairRecord.cloudVisual=visual;
-   if(held||contribution.gain===1)this.pairRecovery=null;
-   else if(this.pairRecovery){this.pairRecovery.startedAt+=Math.max(0,now-contribution.at);this.pairRecovery.pending=null;}
-   else this.pairRecovery={from:contribution.gain,startedAt:now,pending:null};
+   // A finite-decode bridge at the same painted gain must not restart a
+   // committed recovery. Real withdrawal/clear supersedes it; the next fresh
+   // publication then recovers from that actual lower displayed contribution.
+   if(contribution.gain===1||held&&(isNativeClearSolarMask(pair.resource)||contribution.gain<previousGain))this.pairRecovery=null;
+   else if(!held){
+    if(this.pairRecovery){this.pairRecovery.startedAt+=Math.max(0,now-contribution.at);this.pairRecovery.pending=null;}
+    else this.pairRecovery={from:contribution.gain,startedAt:now,pending:null};
+   }
    this.pairSerial++;
    if(!held)this.pairHeldAt=null;
    else if(this.pairHeldAt===null)this.pairHeldAt=now;

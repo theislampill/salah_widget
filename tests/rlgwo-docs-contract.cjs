@@ -316,7 +316,7 @@ function mentions(name, tokens) {
       // R002F-A2 S1 rebind (issue 96): rebuilt delegated source.
       // Round 8 producer-label rebind observed after the body gate: previous entry 9d2871e3.
       // Round 8 A/B/C/D rebuild: native body and the executed optic predicates remain exact.
-      assert.equal(digest(source),"fc6b34aac45fbef7ceca4ad74a787598d46bcd1e632282685598b0c681bb49dc",'delegated current generated entry changed');
+      assert.equal(digest(source),"2cfc8a4d5bbaded34e5a7db11e033f7dca3808a55a9c2d2913ff4677929ceb3a",'delegated current generated entry changed');
       clampLine = clamps[0];
       eligibility = helper + '\n' + wrapper + '\n' + calls[0];
     } else if (source.includes('function lunarPresentation(')) {
