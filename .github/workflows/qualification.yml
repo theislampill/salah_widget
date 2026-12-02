@@ -13,7 +13,7 @@ name: Qualification gate
 # artifacts only (short retention). The gate never deploys, pushes or comments.
 on:
   pull_request:
-    branches: [main]
+    branches: [main, pro/r0028-coverage-checks-structured-20261201]
   push:
     # main: every push keeps its own result. claude/r002a-*: pre-merge qualification of this work order and
     # its fault-injection branches (G-02..G-05); inert once those branches are gone (R002A section 6).

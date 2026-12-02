@@ -826,20 +826,39 @@ test('presentation: real worker selectors and stellar/gas samples reject timesta
  // Execute the actual serialized preload. Only DOM, worker transport and timer
  // scheduling are controlled; no browser or native timing is claimed here.
  const vm=require('node:vm'),sent=[],scheduled=[];let frameCallback=null;
+ const origin='http://127.0.0.1:8765',decodeSites=api.solarDecodeSites(path.join(__dirname,'..'));
  class Style{setProperty(){}getPropertyValue(){return '';}}
  class Image{decode(){return Promise.resolve('native-decode');}}
  class Worker{postMessage(message){sent.push(message);}}
- const context={Date,Math,performance:{now:()=>100,timeOrigin:100000},structuredClone,CSSStyleDeclaration:Style,HTMLImageElement:Image,Worker,
+ const context={Date,Math,URL,location:{origin},performance:{now:()=>100,timeOrigin:100000},structuredClone,CSSStyleDeclaration:Style,HTMLImageElement:Image,Worker,
   document:{visibilityState:'visible',body:null,addEventListener(){},querySelector:()=>null},sessionStorage:{getItem:()=>null},
   requestAnimationFrame(fn){frameCallback=fn;},setTimeout(fn,ms){scheduled.push({fn,ms});},addEventListener(){}};
  context.window=context;vm.createContext(context);
- vm.runInContext('('+api.browserPreload.toString()+')('+JSON.stringify({utcMs:1700000000000,cellId:'offline-preload-control',componentReaderSource:api.createPresentationProbe.toString(),workerSelectorSource:api.workerInjection.toString()})+')',context);
+ vm.runInContext('('+api.browserPreload.toString()+')('+JSON.stringify({utcMs:1700000000000,cellId:'offline-preload-control',decodeSites,solarDecodeMatcherSource:api.isSolarDecodeCall.toString(),componentReaderSource:api.createPresentationProbe.toString(),workerSelectorSource:api.workerInjection.toString()})+')',context);
  Object.assign(context.__r002f.state,settings);const transport=new context.Worker();transport.postMessage({kind:'render',job});transport.postMessage({kind:'render',scene:{moon:true}});transport.postMessage({kind:'prepare'});
  assert.equal(sent.length,1);assert.equal(sent[0].scene.moon,true);assert.equal(context.__r002f.state.injectionHits['atmosphere-delay'],1);assert.equal(context.__r002f.state.injectionHits['prepare-delay'],1);assert.equal(scheduled.filter(x=>x.ms===3500).length,2);
  context.__r002f.start();frameCallback();assert.equal(context.__r002f.state.components.length,1,'the native-frame observer executes the actual component reader');assert.equal(context.__r002f.state.frames.length,1);assert.equal(context.__r002f.stop().nativeFrameClock,true);
+ const ownerDecode=(pathname,line,src='data:image/png;base64,fixture')=>vm.runInContext(
+   '(new class NativeSolarMaskPublication{publish(){const image=new HTMLImageElement();image.src='+JSON.stringify(src)+';return image.decode();}}).publish()',
+   context,{filename:origin+pathname,lineOffset:line-1});
+ const [preview,refined]=decodeSites;
  context.__r002f.state.decodeFailureUntil=1000;
- await assert.rejects(vm.runInContext('(function NativeSolarMaskPublication(){const image=new HTMLImageElement();image.src="data:image/png;base64,fixture";return image.decode();})()',context),/named solar decode failure/);assert.equal(context.__r002f.state.injectionHits['decode-failure'],1);
- const unselected=new context.HTMLImageElement();unselected.src='https://fixture.test/moon.png';await unselected.decode();assert.equal(context.__r002f.state.injectionHits['decode-failure'],1,'unrelated image decoding is unchanged');
+ await assert.rejects(ownerDecode(preview.pathname,preview.line),/named solar decode failure/);
+ assert.equal(context.__r002f.state.injectionHits['decode-failure'],1);
+ assert.equal(await ownerDecode(preview.pathname,preview.line+1),'native-decode','nearby method is unchanged');
+ assert.equal(await ownerDecode(preview.pathname,preview.line,'https://fixture.test/moon.png'),'native-decode','non-PNG-data decode is unchanged');
+ const unselected=new context.HTMLImageElement();unselected.src='data:image/png;base64,unrelated';assert.equal(await unselected.decode(),'native-decode');
+ assert.equal(context.__r002f.state.injectionHits['decode-failure'],1,'unrelated data PNG is unchanged');
+ Object.assign(context.__r002f.state,{decodeFailureUntil:0,decodeUntil:6600});
+ let settled=false;
+ const delayed=ownerDecode(refined.pathname,refined.line).then(value=>{settled=true;return value;});
+ await Promise.resolve();
+ assert.equal(settled,false);
+ assert.equal(context.__r002f.state.injectionHits['decode-delay'],1);
+ const delayTimer=scheduled.find(x=>x.ms===6500);assert.ok(delayTimer);
+ delayTimer.fn();assert.equal(await delayed,'native-decode');
+ context.__r002f.state.decodeUntil=0;
+ assert.equal(await ownerDecode(refined.pathname,refined.line),'native-decode','disarmed window is unchanged');
  // An ordinary Back-style new document keeps the same capture authority,
  // using native global coordinates instead of comparing two local rt clocks.
  const storage=new Map(),makeDocument=(origin,rt)=>{const listeners={},timers=[],c={Date,Math,performance:{timeOrigin:origin,now:()=>rt},structuredClone,CSSStyleDeclaration:class{setProperty(){}getPropertyValue(){return '';}},HTMLImageElement:class{decode(){return Promise.resolve();}},Worker:class{postMessage(){}},document:{visibilityState:'visible',body:null,addEventListener(k,fn){listeners[k]=fn;},querySelector:()=>null},sessionStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},requestAnimationFrame(){},setTimeout(fn){timers.push(fn);},addEventListener(k,fn){listeners[k]=fn;}};c.window=c;vm.createContext(c);vm.runInContext('('+api.browserPreload.toString()+')('+JSON.stringify({utcMs:1700000000000,cellId:'offline-lifecycle-preload'})+')',c);return {c,listeners,timers};};
@@ -1098,4 +1117,29 @@ test('presentation D actual gas: raw terminal and interpolator endpoint have dis
   assert.deepEqual(raw.displayed.gasConvergenceTarget.encodedPoints,interpolated.displayed.gasConvergenceTarget.encodedPoints);
   assert.deepEqual(raw.instrument.errors,[]);assert.deepEqual(interpolated.instrument.errors,[]);
  }finally{r?.owner.dispose();engine.dispose();}
+});
+
+test('named solar decode accepts the exact generated owner across WebKit and V8 stack forms', () => {
+ const root=path.join(__dirname,'..'),origin='http://127.0.0.1:8765';
+ const sites=api.solarDecodeSites(root);
+ assert.deepEqual(sites.map(site=>site.pathname),['/index.html','/real-sky/native-sky.js']);
+ for(const {pathname,line} of sites){
+  const src=fs.readFileSync(path.join(root,pathname.slice(1)),'utf8').split(/\r?\n/);
+  assert.match(src[line-1],/^\s+image\.decode\(\)\.then\(/);
+  const url=origin+pathname;
+  const webkit='decode@'+origin+'/test.html:10:3\npublish@'+url+':'+line+':16\ncompose@'+url+':10:8';
+  const v8='Error\n    at HTMLImageElement.decode ('+origin+'/test.html:10:3)\n    at NativeSolarMaskPublication.publish ('+url+':'+line+':10)\n    at compose ('+url+':10:8)';
+  for(const stack of [webkit,v8])assert.equal(api.isSolarDecodeCall(stack,origin,sites),true,pathname);
+  for(const near of [
+   webkit.replace('publish@','unrelated@'),webkit.replace(':'+line+':16',':'+(line+1)+':16'),
+   webkit.replace('publish@'+url,'publish@http://127.0.0.1:8766'+pathname),
+   webkit.replace('publish@'+url,'publish@'+url+'.old'),
+   webkit.replace('\npublish@','\nmoon@'+url+':100:8\npublish@'),
+   webkit.replace('publish@','misleadingNativeSolarMaskPublication@'),
+  ])assert.equal(api.isSolarDecodeCall(near,origin,sites),false,near);
+ }
+ for(const bad of [undefined,'','NativeSolarMaskPublication', 'publish@not-a-url:4:6']){
+  assert.equal(api.isSolarDecodeCall(bad,origin,sites),false);
+ }
+ assert.equal(api.isSolarDecodeCall('decode@file:1:1\npublish@'+origin+sites[0].pathname+':'+sites[0].line+':16',origin,[]),false);
 });

@@ -308,7 +308,9 @@ function mentions(name, tokens) {
       // current-body restoration; the optic helper, clamp and call remain exact.
       // R002F closure preview policy, track age and producer-label repair: optic helper, clamp and call remain exact.
       // Producer-label rebind observed from registered failure: previous body bc0fac32.
-      assert.equal(digest(body),"db1514b4f1ff7cb467ee3f63be08ae6db5eb514d5b91ed555c52c0b4fddc98f0",'delegated native script changed');
+      // R002F-A2 S1 rebind (issue 96): rebuilt delegated body.
+      // R0042 stage 1 (issue 183): prayer and calendar withdrawal at authority boundaries.
+      assert.equal(digest(body),"b3fa5a1d2140ebc22efa1d41599ea52d39a87a25dec3ef814c3a2225d7844460",'delegated native script changed');
       // R0034 re-bind (issue 101): entry 3a93bfc9... -> dbc77c67...; R0034 changes only bundled real-sky modules
       // (first-paint script and native-sky bundle), not the native body (ae528330 unchanged) or the pinned block.
       // R0041 candidate re-bind (issue 143): entry c2c827c7... -> 73964824... -> 1cf18db5... -> 0b5e7038... -> 429c2f83... -> 4965456b... -> 8bcf3ecb... -> 675b182c... -> 88411488... (candidate; preview-clear route) (generated from the R0041 authored sources above).
@@ -316,7 +318,8 @@ function mentions(name, tokens) {
       // R002F-A2 S1 rebind (issue 96): rebuilt delegated source.
       // Round 8 producer-label rebind observed after the body gate: previous entry 9d2871e3.
       // Round 8 A/B/C/D rebuild: native body and the executed optic predicates remain exact.
-      assert.equal(digest(source),"476ff68bb862eaca2a2d60d04687f8cdf3ebfb33d4b3e4fad01fc51d5f274031",'delegated current generated entry changed');
+      // R0042 stage 1 (issue 183): rebuilt delegated entry.
+      assert.equal(digest(source),"422ec2b5254a4560612de037cc273cd4d6bed08ac7387d304b62edeb543674ff",'delegated current generated entry changed');
       clampLine = clamps[0];
       eligibility = helper + '\n' + wrapper + '\n' + calls[0];
     } else if (source.includes('function lunarPresentation(')) {

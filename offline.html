@@ -7009,12 +7009,20 @@ function simDate(){ return new Date(simNow()); }
 // An unresolved explicit scene has no celestial/prayer clock. Hide its retained outputs without changing
 // geometry or settings access, and restore each element's prior visibility when a valid scene recovers.
 const _simHidden=new Map(); let _simClockDisplay=null;
-function simulationReady(){
+function simulationReady(caller){
   const valid=SIM.time==null || Number.isFinite(simNow()), sc=$(".simclock");
   if(!valid){
     for(const selector of [".sky","#wxfx",".climate",".arc",".bar",".cn",".times",".d"]){
       const el=$(selector); if(el && !_simHidden.has(el)){ _simHidden.set(el,el.style.visibility); el.style.visibility="hidden"; }
     }
+    // The dialog is outside the hidden footer. Early-return callers must
+    // withdraw its data too; direct render owns its prayer stage and status.
+    if(caller!=="render") runRenderStage("prayer",()=>{
+      // A not-ready resume does not publish a frame. Keep only a historical
+      // full frame from this generation and zone, never a departed authority.
+      const keepFrame=caller==="resume" && _lastRender?.generation===_runtimeGeneration && _lastRender.zone===tz;
+      withdrawnPrayerStage(keepFrame);
+    });
     showError("Simulation time unavailable");
     if(sc){ if(_simClockDisplay===null) _simClockDisplay=sc.style.display; sc.textContent="SIM unavailable"; sc.style.display="block"; }
     return false;
@@ -10257,16 +10265,16 @@ function recordRenderFault(name,error){
 function runRenderStage(name,fn){ try{ fn(); return true; }catch(e){ recordRenderFault(name,e); return false; } }
 function renderFaultSnapshot(){ const out={}; for(const [name,record] of _renderFaults) out[name]=record; return Object.freeze(out); }
 // The truthful no-timetable prayer publication (withdrawal and calendar), shared by the withdrawn branches.
-function withdrawnPrayerStage(){ withdrawPrayerPresentation(); renderCalendarDates(selectCalendarDisplay(null)); }
-function withdrawPrayerPresentation(){
+function withdrawnPrayerStage(keepFrame=false){ withdrawPrayerPresentation(keepFrame); renderCalendarDates(selectCalendarDisplay(null)); }
+function withdrawPrayerPresentation(keepFrame=false){
   $(".cn").textContent="—";writePrayerStatus("—","Prayer times unavailable");
   $(".arc").innerHTML="";$(".times").innerHTML=prayers.map(k=>`<div class="p" data-prayer-key="${k}"><b>${k}</b><span class="tm">—</span></div>`).join("");
-  const p=$(".bar>i");p.style.width="";p.style.visibility="hidden";_lastRender=null;
+  const p=$(".bar>i");p.style.width="";p.style.visibility="hidden";if(!keepFrame) _lastRender=null;
 }
 function render(){
   _frameFaults.clear(); _frameRecorded=new WeakSet();         // this render's own fault set (P-3 receipt truth)
   try{
-  if(!simulationReady()){ runRenderStage("prayer",withdrawnPrayerStage);return; }
+  if(!simulationReady("render")){ runRenderStage("prayer",withdrawnPrayerStage);return; }
   setLocLabel();                                              // keep the header location label in sync with runtime config (local mode / settings panel)
   const {M,prayerPublished}=publishPrayerStage();
   runRenderStage("weather-sync",syncWeather);                 // sim/fast-forward: pull weather from the forecast track at simTime
@@ -10310,7 +10318,7 @@ function render(){
 }
 // The prayer stage (R002C P-1/P-2), shared by render() above and the resume publication below. It writes prayer
 // text only (current/next rows, countdown, bar, arc, Gregorian/Hijri dates) and never the frame receipt.
-function publishPrayerStage(){
+function publishPrayerStage(prefetch=true){
   // PRAYER STAGE FIRST (R002C P-1): nothing below reads optional-stage state, so the timetable, countdown,
   // rows and calendar are published before any optional producer can fail. If the prayer stage itself
   // fails (P-2), the truthful withdrawal replaces it — a frozen previous countdown never stays as if current.
@@ -10318,7 +10326,7 @@ function publishPrayerStage(){
   try{
     M=model(); modelDone=true;
     if(M){
-  prefetchPrayerDay();                                        // civil-day/owner/cooldown checks also allow late midnight reclassification
+  if(prefetch) prefetchPrayerDay();                           // civil-day/owner/cooldown checks also allow late midnight reclassification
   $(".cn").textContent = M.currentKey;
   if(Number.isFinite(M.leftMin)){
     writePrayerStatus(fmt(M.nextTime),`<span class="until-time">${dur(M.leftMin)}</span> <span class="until-label">left</span> <span class="until-label">until</span> <span class="until-prayer">${M.nextKey}</span>`,true);
@@ -10358,7 +10366,7 @@ function publishResumePrayer(){
   const attempt={stage:"prayer-resume",atMs:Math.round(_RAFNOW()),published:false,acceptedUtcMs:null};
   _prayerResume=Object.freeze({...attempt,reason:"pending"});
   try{
-    if(!simulationReady()){
+    if(!simulationReady("resume")){
       _prayerResume=Object.freeze({...attempt,reason:"not-ready"});
       return;
     }
@@ -10585,46 +10593,82 @@ function startWeather(deferNetwork=false){
   if(!deferNetwork){fetchWeather(); fetchRadar();}
 }
 // The post-config PRAYER-DATA pipeline (cache → live fetch → render).
-async function loadPrayerData(){
+async function loadPrayerData(afterLocationPrayer=null){
   if(!simulationReady() || lat==null || lon==null){runRenderStage("weather-facts",()=>publishWeatherFacts("prayer-loader-unavailable"));return;}
-  const op=beginPrayerRequest("current",prayerCivilDay()); if(!op){runRenderStage("weather-facts",()=>publishWeatherFacts("prayer-loader-held"));return;}
+  const op=beginPrayerRequest("current",prayerCivilDay());
+  if(!op){
+    if(afterLocationPrayer){ withdrawnPrayerStage(); afterLocationPrayer(); }
+    runRenderStage("weather-facts",()=>publishWeatherFacts("prayer-loader-held"));
+    return;
+  }
+  // Every caller has accepted cache or network metadata under this request's guard.
+  function adoptPrayerLoaderZone(zone,source){
+    const changed=tz!==zone;
+    tz=zone; _tzAdopted=zone; _tzAdoptedSource=source;
+    return changed;
+  }
+  function promoteAvailableAuthorityDay(day){
+    if(prayerRecordReady(today,day)) return;
+    const available=prayerRecordReady(tomorrow,day)?tomorrow:loadCache(day,op.cacheKey);
+    if(prayerRecordReady(available,day)) adoptPrayerBundle(available,day,op,true,false);
+  }
+  function publishAuthorityPrayer(){
+    // This is a prayer-only publication. The existing render cadence still
+    // owns the full-frame receipt and prefetch, after the current request.
+    _lastRender=null;
+    publishPrayerStage(false);
+  }
   let alreadyRendered=false;
   try{
     const cached=readPrayerCache(op.cacheKey);
+    let cachedAdopted=false, cacheZoneChanged=false, cachedAuthority=false;
     if(cached && requestEligible(op)){
-      tz=cached.timezone; _tzAdopted=tz; _tzAdoptedSource="cache";   // validated selected-envelope metadata, before requested-day filtering
-      runRenderStage("weather-facts",()=>publishWeatherFacts("timezone-adoption"));
-      if(!simulationReady()) return;
+      cachedAuthority=true;
+      cacheZoneChanged=adoptPrayerLoaderZone(cached.timezone,"cache");
+      if(!simulationReady()){ afterLocationPrayer?.(); return; }
       const day=prayerCivilDay();
-      if(cached.date===day && adoptPrayerBundle(cached.data,day,op,true,false) && !_loopStarted){
-        try{ render(); }catch(e){ recordRenderFault("render",e); }   // R002C: recorded, not swallowed by the load catch
-        // Adopting the first prayer scene clears the earlier sky preview.
-        // Republish its accepted target in this turn, before network/rAF yield.
-        try{ window.SalahSkyPreview?.update(); }catch(e){ recordRenderFault("sky-preview",e); } _renderDirty=false;
-      }
+      cachedAdopted=cached.date===day && adoptPrayerBundle(cached.data,day,op,true,false);
+    }
+    if(afterLocationPrayer || (cacheZoneChanged && (_loopStarted || !cachedAdopted))) publishAuthorityPrayer();
+    afterLocationPrayer?.();
+    if(cachedAuthority) runRenderStage("weather-facts",()=>publishWeatherFacts("timezone-adoption"));
+    if(cachedAdopted && !_loopStarted){
+      try{ render(); }catch(e){ recordRenderFault("render",e); }   // R002C: recorded, not swallowed by the load catch
+      // Adopting the first prayer scene clears the earlier sky preview.
+      // Republish its accepted target in this turn, before network/rAF yield.
+      try{ window.SalahSkyPreview?.update(); }catch(e){ recordRenderFault("sky-preview",e); } _renderDirty=false;
     }
     if(!requestEligible(op)) return;
     let requested=prayerCivilDay(); op.requestedDay=requested; op.requestZone=tz;
     _prayerCooldown.current.day=requested;
     let data=await fetchTimings(requested,op);
     if(!prayerResultEligible(op)) return;
-    tz=data.meta.timezone; _tzAdopted=tz; _tzAdoptedSource="network";   // guarded bootstrap metadata never paints the hint-day payload as current
-      runRenderStage("weather-facts",()=>publishWeatherFacts("timezone-adoption"));
+    let zoneChanged=adoptPrayerLoaderZone(data.meta.timezone,"network");
     if(!simulationReady()) return;
     let day=prayerCivilDay(); _prayerCooldown.current.day=day;
     if(day!==requested){
+      if(zoneChanged){
+        // The hint-day body cannot supply the current day. Check any
+        // available current-day replacement under the newly adopted zone.
+        promoteAvailableAuthorityDay(day);
+        publishAuthorityPrayer();
+      }
+      runRenderStage("weather-facts",()=>publishWeatherFacts("timezone-adoption"));
       requested=day; data=await fetchTimings(requested,op);   // at most one corrected-day request, within the same three-attempt budget
       if(!prayerResultEligible(op)) return;
-      tz=data.meta.timezone; _tzAdopted=tz; _tzAdoptedSource="network";
-      runRenderStage("weather-facts",()=>publishWeatherFacts("timezone-adoption"));
+      zoneChanged=adoptPrayerLoaderZone(data.meta.timezone,"network");
       if(!simulationReady()) return;
       day=prayerCivilDay(); _prayerCooldown.current.day=day;
     }
-    if(adoptPrayerBundle(data,requested,op) && !_loopStarted){
+    const adopted=adoptPrayerBundle(data,requested,op);
+    if(zoneChanged) promoteAvailableAuthorityDay(day);
+    if(adopted && !_loopStarted){
       try{ render(); }catch(e){ recordRenderFault("render",e); }
       try{ window.SalahSkyPreview?.update(); }catch(e){ recordRenderFault("sky-preview",e); } _renderDirty=false; alreadyRendered=true;
     }
+    else if(zoneChanged) publishAuthorityPrayer();
     else if(!today && requestEligible(op)) showError("Could not load prayer times");
+    runRenderStage("weather-facts",()=>publishWeatherFacts("timezone-adoption"));
   }catch(e){
     if(requestEligible(op) && !today) showError("Could not load prayer times");
   }finally{ finishPrayerRequest(op,alreadyRendered); runRenderStage("weather-facts",()=>publishWeatherFacts("prayer-loader-final")); }
@@ -10637,14 +10681,16 @@ function buildSceneOnce(){
   buildStars(); buildWeather(); _sceneBuilt=true;
 }
 // clear per-location state so a runtime config change can't show the old place's data
-function resetForNewLocation(){
-  try{
+function resetForNewLocation(deferPrayer=false){
   today=null; tomorrow=null; lastDate=null; fetchingTomorrow=false;
   weather=null; weatherTrack=null; lastWxAt=0; lastWxTry=0;
   weatherRadar=null; lastRadarAt=0; _wxRetry.weather=null; _wxRetry.radar=null;
   _starsProjected=false; _prayerStale=false; lastMoonMin=-1; _renderDirty=true;
   _rolloverBusy=false; _rolloverNextTry=0;
-  withdrawPrayerPresentation();
+  if(!deferPrayer){ withdrawnPrayerStage(); resetLocationPresentation(); }
+}
+function resetLocationPresentation(){
+  try{
   // R002C B-1: optional presentation failures are recorded and never stop the caller's acquisition.
   runRenderStage("weather-facts",()=>publishWeatherFacts("target-reset"));
   try{                                                          // (statement kept on its own line: accepted R0003 instruments edit it)
@@ -10681,12 +10727,21 @@ async function applyConfig(cfg, opts){
   }
   beginRuntimeGeneration();
   bindConfig(cfg);
-  resetForNewLocation();
-  if(!simulationReady()) return;
-  if(lat==null||lon==null){ try{ render(); }catch(e){ recordRenderFault("render",e); } return; }     // incomplete manual entry → nothing to load yet
-  try{ startWeather(); }catch(e){ recordRenderFault("weather-start",e); }   // optional relative to prayer (R002C)
+  resetForNewLocation(true);
+  if(!simulationReady()){ resetLocationPresentation(); return; }
+  if(lat==null||lon==null){
+    withdrawnPrayerStage();
+    resetLocationPresentation();
+    try{ render(); }catch(e){ recordRenderFault("render",e); }
+    return;                                                 // incomplete manual entry → nothing to load yet
+  }
   const generation=_runtimeGeneration;
-  await loadPrayerData();
+  await loadPrayerData(()=>{
+    resetLocationPresentation();
+    if(simulationReady()){
+      try{ startWeather(); }catch(e){ recordRenderFault("weather-start",e); }   // optional relative to prayer (R002C)
+    }
+  });
   if(generation!==_runtimeGeneration) return;
   startRenderLoop();                                  // no-op if already running
 }
@@ -10812,7 +10867,8 @@ async function boot(){
 // preview stage; the finally block always releases this task-local guard.
 let _skyPresentationDeferred=false;
 function paintResumeBodies(card){
-  if(!simulationReady())return;
+  // The prayer stage already owns readiness publication in this restoring task.
+  if(SIM.time!=null&&!Number.isFinite(simNow()))return;
   paintNativeMoon(false);                                        // geometry only; one Moon request follows below
   const M=model(),decision=weatherDecision(),physicalSun=window.SalahNativeSkyHost?.cloudLighting?.()?.sun;
   const elevation=physicalSun?.altDeg??(M?sunMetrics(M).altDeg:null);
@@ -11356,7 +11412,7 @@ window.SalahNativeSkyHost=Object.freeze({
   return snapshot.lat==null||snapshot.lon==null?null:window.SalahNativeCloudLighting(snapshot)??null;
  },
  capture(includePresentation=true){
-  const identity=simulationReady()?skySceneIdentity():null;
+  const identity=skySceneIdentity();
   const cw=selectedWeather();
   const elevation=cw&&_cp9SiteElevation&&_cp9SiteElevation.generation===_runtimeGeneration&&_cp9SiteElevation.lat===lat&&_cp9SiteElevation.lon===lon?_cp9SiteElevation:null;
   const cameraNumber=(name,fallback)=>q.has(name)?(q.get(name).trim()===''?NaN:Number(q.get(name))):fallback;

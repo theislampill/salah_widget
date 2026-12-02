@@ -1,0 +1,417 @@
+{
+  "schema": "r0028-hosted-integration-repair/1",
+  "status": "Scoped repairs observed; successor whole-population qualification pending",
+  "beforeHosted": {
+    "head": "16f02d5fb4ed66e768d39c5bf61f67bc949d6e3f",
+    "tree": "f23e3183e6a4e7f4d7f2dd42dc952f9eb46a34de",
+    "runId": 46706544383,
+    "jobId": 142854362389,
+    "artifactId": 15522211722,
+    "archiveSha256": "03940f2bb150c0c9723190063f21fa181125d28d343b46c16c7e90a6afaddf9a",
+    "receiptSha256": "abc56dc274db15ca3d7a9b74ae37f858606c9414ea5478aca209bcccc4c0ecc8",
+    "wrapperSha256": "b8a7101470c0a4cb944e481e48787f1de0037ee362f073f3c28d02115b6d494f",
+    "verdict": "FAIL",
+    "commandStates": {
+      "PASS": 85,
+      "PASS_WITH_DECLARED_FAILURES": 5,
+      "FAIL": 2
+    },
+    "ordinaryExits": 92,
+    "seconds": 1550.335,
+    "unexpectedCommands": [
+      "r0009-date-mutations",
+      "real-sky-r0022-aureole-diagnostic"
+    ]
+  },
+  "scope": [
+    "Tests and their direct dependency registration only",
+    "No CP9 classifier changes",
+    "No product, generated, vendor or V1 changes",
+    "No active ledger addition or predicate change",
+    "No timeout-budget increase"
+  ],
+  "assertions": "All existing date and aureole assertions remain; exact fixture-ownership and normal-exit checks are additional. Fourteen Error and eight RangeError raw observations remain recorded. The additional sentinel is one unexpected child with two raw records, not two inferred product failures.",
+  "observations": [
+    {
+      "group": "date",
+      "label": "before",
+      "receiptSha256": "29359fd20b2b9a2ab8780517e1067a198e87033c156c904787f459bb1f26e3de",
+      "verdict": "FAIL",
+      "source": {
+        "head": "16f02d5fb4ed66e768d39c5bf61f67bc949d6e3f",
+        "tree": "f23e3183e6a4e7f4d7f2dd42dc952f9eb46a34de",
+        "available": true,
+        "kind": "git-tree-with-working-overlay",
+        "workingChanges": []
+      },
+      "sourceUnchanged": true,
+      "setupErrors": [],
+      "command": "r0009-date-mutations",
+      "executionState": "exited",
+      "exitCode": 1,
+      "seconds": 0.11698232099843153,
+      "counts": {
+        "passLines": 0,
+        "failLines": 0,
+        "unparsedOutput": true
+      },
+      "rawRuntimeFailures": 1,
+      "fixtureEvaluations": 0,
+      "acceptedFixtureEvaluations": 0,
+      "runtimeComplete": true,
+      "logSha256": "c065943f262334de9ff66518a167fdf40bdfd6646223379eee875b8c68413db6"
+    },
+    {
+      "group": "date",
+      "label": "after",
+      "receiptSha256": "e478f85e7341e882f719ae0733c7ac78eba91e5572c0ad76ebc16c51338a83b1",
+      "verdict": "PASS",
+      "source": {
+        "head": "16f02d5fb4ed66e768d39c5bf61f67bc949d6e3f",
+        "tree": "f23e3183e6a4e7f4d7f2dd42dc952f9eb46a34de",
+        "available": true,
+        "kind": "git-tree-with-working-overlay",
+        "workingChanges": [
+          {
+            "path": "tests/r0009-date-mutations.cjs",
+            "available": true,
+            "sha256": "0683af3e525cf95739d08cb9de4e67802394039fb3f54f113c322bd9b9f8c49b"
+          }
+        ]
+      },
+      "sourceUnchanged": true,
+      "setupErrors": [],
+      "command": "r0009-date-mutations",
+      "executionState": "exited",
+      "exitCode": 0,
+      "seconds": 23.05345287899945,
+      "counts": {
+        "passCases": 10,
+        "failCases": 0
+      },
+      "rawRuntimeFailures": 0,
+      "fixtureEvaluations": 0,
+      "acceptedFixtureEvaluations": 0,
+      "runtimeComplete": true,
+      "logSha256": "f9b6761de09753b86b49199c9ccf3c757bfd8261ff80977f505f003b5dc6280a"
+    },
+    {
+      "group": "aureole",
+      "label": "before-onecase",
+      "receiptSha256": "084ef861f2f28f41d207a878564abe491972d1b3325b06e1c483edfc960bd814",
+      "verdict": "FAIL",
+      "source": {
+        "head": "16f02d5fb4ed66e768d39c5bf61f67bc949d6e3f",
+        "tree": "f23e3183e6a4e7f4d7f2dd42dc952f9eb46a34de",
+        "available": true,
+        "kind": "git-tree-with-working-overlay",
+        "workingChanges": [
+          {
+            "path": "tests/r0009-date-mutations.cjs",
+            "available": true,
+            "sha256": "0683af3e525cf95739d08cb9de4e67802394039fb3f54f113c322bd9b9f8c49b"
+          }
+        ]
+      },
+      "sourceUnchanged": true,
+      "setupErrors": [],
+      "command": "real-sky-r0022-aureole-diagnostic",
+      "executionState": "exited",
+      "exitCode": 0,
+      "seconds": 0.6749594549983158,
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "rawRuntimeFailures": 1,
+      "fixtureEvaluations": 0,
+      "acceptedFixtureEvaluations": 0,
+      "runtimeComplete": true,
+      "logSha256": "842e7cf63e0a2642f0bb91d608f760472b5f3d2f865a51f1874c0ed94d0fcb2d"
+    },
+    {
+      "group": "aureole",
+      "label": "after-onecase",
+      "receiptSha256": "5b3b18de2ef22eb26147449b6cb6acc5a030dd353b4011c1310cf730c9bbe806",
+      "verdict": "PASS",
+      "source": {
+        "head": "16f02d5fb4ed66e768d39c5bf61f67bc949d6e3f",
+        "tree": "f23e3183e6a4e7f4d7f2dd42dc952f9eb46a34de",
+        "available": true,
+        "kind": "git-tree-with-working-overlay",
+        "workingChanges": [
+          {
+            "path": "tests/r0009-date-mutations.cjs",
+            "available": true,
+            "sha256": "0683af3e525cf95739d08cb9de4e67802394039fb3f54f113c322bd9b9f8c49b"
+          },
+          {
+            "path": "tests/real-sky/r0022-aureole-diagnostic.test.mjs",
+            "available": true,
+            "sha256": "7347b73be720bea3d7deb195281b6685f057d2d87f23eefd200ff753a0a1e7a4"
+          }
+        ]
+      },
+      "sourceUnchanged": true,
+      "setupErrors": [],
+      "command": "real-sky-r0022-aureole-diagnostic",
+      "executionState": "exited",
+      "exitCode": 0,
+      "seconds": 0.8660371629994188,
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "rawRuntimeFailures": 1,
+      "fixtureEvaluations": 1,
+      "acceptedFixtureEvaluations": 1,
+      "runtimeComplete": true,
+      "logSha256": "ec9676f543f5f44660734d9e004e74607931089f975ada0b4ebe0e7aaaf3c44b"
+    },
+    {
+      "group": "aureole",
+      "label": "after-all89",
+      "receiptSha256": "21fbacdd732213e632f50832fe23789b88872e20e0345e9d3e176d9b995efeef",
+      "verdict": "FAIL",
+      "source": {
+        "head": "16f02d5fb4ed66e768d39c5bf61f67bc949d6e3f",
+        "tree": "f23e3183e6a4e7f4d7f2dd42dc952f9eb46a34de",
+        "available": true,
+        "kind": "git-tree-with-working-overlay",
+        "workingChanges": [
+          {
+            "path": "tests/r0009-date-mutations.cjs",
+            "available": true,
+            "sha256": "0683af3e525cf95739d08cb9de4e67802394039fb3f54f113c322bd9b9f8c49b"
+          },
+          {
+            "path": "tests/real-sky/r0022-aureole-diagnostic.test.mjs",
+            "available": true,
+            "sha256": "447b5a4acb6eef5a077b5d722693e8e5981c63f01109498a6c41bff1a9786664"
+          }
+        ]
+      },
+      "sourceUnchanged": true,
+      "setupErrors": [],
+      "command": "real-sky-r0022-aureole-diagnostic",
+      "executionState": "timed-out",
+      "exitCode": 124,
+      "seconds": 180.0252283819991,
+      "counts": {
+        "passLines": 0,
+        "failLines": 0,
+        "unparsedOutput": true
+      },
+      "rawRuntimeFailures": 21,
+      "fixtureEvaluations": 21,
+      "acceptedFixtureEvaluations": 21,
+      "runtimeComplete": false,
+      "logSha256": "7cb03ab03edf5190a8aa546c78285344395fad3d42d4011cd224f934aef96b3f"
+    },
+    {
+      "group": "aureole",
+      "label": "after-negative22",
+      "receiptSha256": "89d30b7f7463db42b62879fd7cf387446fec58ec38704c0325a8778c976728ba",
+      "verdict": "PASS",
+      "source": {
+        "head": "16f02d5fb4ed66e768d39c5bf61f67bc949d6e3f",
+        "tree": "f23e3183e6a4e7f4d7f2dd42dc952f9eb46a34de",
+        "available": true,
+        "kind": "git-tree-with-working-overlay",
+        "workingChanges": [
+          {
+            "path": "tests/r0009-date-mutations.cjs",
+            "available": true,
+            "sha256": "0683af3e525cf95739d08cb9de4e67802394039fb3f54f113c322bd9b9f8c49b"
+          },
+          {
+            "path": "tests/real-sky/r0022-aureole-diagnostic.test.mjs",
+            "available": true,
+            "sha256": "447b5a4acb6eef5a077b5d722693e8e5981c63f01109498a6c41bff1a9786664"
+          }
+        ]
+      },
+      "sourceUnchanged": true,
+      "setupErrors": [],
+      "command": "real-sky-r0022-aureole-diagnostic",
+      "executionState": "exited",
+      "exitCode": 0,
+      "seconds": 96.83568846099843,
+      "counts": {
+        "tests": 22,
+        "pass": 22,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "rawRuntimeFailures": 22,
+      "fixtureEvaluations": 22,
+      "acceptedFixtureEvaluations": 22,
+      "runtimeComplete": true,
+      "logSha256": "a69062808415d5a2fca1c6dae09af4fe169c98a9d0488d384b9b9c2f6e6526f8"
+    },
+    {
+      "group": "aureole",
+      "label": "missing-consume",
+      "receiptSha256": "a6ca2bca1c918a60f199549545e6a7aaa21da6c3942e3bde4e47591b8974162a",
+      "verdict": "FAIL",
+      "source": {
+        "head": "16f02d5fb4ed66e768d39c5bf61f67bc949d6e3f",
+        "tree": "f23e3183e6a4e7f4d7f2dd42dc952f9eb46a34de",
+        "available": true,
+        "kind": "git-tree-with-working-overlay",
+        "workingChanges": [
+          {
+            "path": "tests/r0009-date-mutations.cjs",
+            "available": true,
+            "sha256": "0683af3e525cf95739d08cb9de4e67802394039fb3f54f113c322bd9b9f8c49b"
+          },
+          {
+            "path": "tests/real-sky/r0022-aureole-diagnostic.test.mjs",
+            "available": true,
+            "sha256": "447b5a4acb6eef5a077b5d722693e8e5981c63f01109498a6c41bff1a9786664"
+          }
+        ]
+      },
+      "sourceUnchanged": true,
+      "setupErrors": [],
+      "command": "real-sky-r0022-aureole-diagnostic",
+      "executionState": "exited",
+      "exitCode": 0,
+      "seconds": 0.9242261620001955,
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "rawRuntimeFailures": 1,
+      "fixtureEvaluations": 1,
+      "acceptedFixtureEvaluations": 0,
+      "runtimeComplete": false,
+      "logSha256": "8b2d45ea413032f2e1c8f7c4ccafb954605783237561bc20c646da2127a1512f"
+    },
+    {
+      "group": "aureole",
+      "label": "wrong-message",
+      "receiptSha256": "06a3654a7fa2763177b6712e7735ba04596f51dd5a38e67e0dc4453c62ecddc8",
+      "verdict": "FAIL",
+      "source": {
+        "head": "16f02d5fb4ed66e768d39c5bf61f67bc949d6e3f",
+        "tree": "f23e3183e6a4e7f4d7f2dd42dc952f9eb46a34de",
+        "available": true,
+        "kind": "git-tree-with-working-overlay",
+        "workingChanges": [
+          {
+            "path": "tests/r0009-date-mutations.cjs",
+            "available": true,
+            "sha256": "0683af3e525cf95739d08cb9de4e67802394039fb3f54f113c322bd9b9f8c49b"
+          },
+          {
+            "path": "tests/real-sky/r0022-aureole-diagnostic.test.mjs",
+            "available": true,
+            "sha256": "447b5a4acb6eef5a077b5d722693e8e5981c63f01109498a6c41bff1a9786664"
+          }
+        ]
+      },
+      "sourceUnchanged": true,
+      "setupErrors": [],
+      "command": "real-sky-r0022-aureole-diagnostic",
+      "executionState": "exited",
+      "exitCode": 1,
+      "seconds": 0.8798525359998166,
+      "counts": {
+        "tests": 1,
+        "pass": 0,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "rawRuntimeFailures": 1,
+      "fixtureEvaluations": 1,
+      "acceptedFixtureEvaluations": 0,
+      "runtimeComplete": false,
+      "logSha256": "03fb3ebc22a64a50b0457198c20a1dd9c7af451fd049af04995dba1323b715b5"
+    },
+    {
+      "group": "aureole",
+      "label": "extra-unscoped",
+      "receiptSha256": "f4a525a4e03cda05e82e60953897110650f3fff1ee47ffc1975bde261ef85dd3",
+      "verdict": "FAIL",
+      "source": {
+        "head": "16f02d5fb4ed66e768d39c5bf61f67bc949d6e3f",
+        "tree": "f23e3183e6a4e7f4d7f2dd42dc952f9eb46a34de",
+        "available": true,
+        "kind": "git-tree-with-working-overlay",
+        "workingChanges": [
+          {
+            "path": "tests/r0009-date-mutations.cjs",
+            "available": true,
+            "sha256": "0683af3e525cf95739d08cb9de4e67802394039fb3f54f113c322bd9b9f8c49b"
+          },
+          {
+            "path": "tests/real-sky/r0022-aureole-diagnostic.test.mjs",
+            "available": true,
+            "sha256": "447b5a4acb6eef5a077b5d722693e8e5981c63f01109498a6c41bff1a9786664"
+          }
+        ]
+      },
+      "sourceUnchanged": true,
+      "setupErrors": [],
+      "command": "real-sky-r0022-aureole-diagnostic",
+      "executionState": "exited",
+      "exitCode": 0,
+      "seconds": 0.8244379379993916,
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "rawRuntimeFailures": 3,
+      "fixtureEvaluations": 1,
+      "acceptedFixtureEvaluations": 1,
+      "runtimeComplete": true,
+      "logSha256": "3127174bf9a9a9f999a798dc8125a8691b75feb99cc90b4339e23504feeb975d"
+    }
+  ],
+  "limitations": [
+    "The one-case before/after controls and all22-negative diagnostic deliberately filter the plan; they do not qualify the full population.",
+    "The after-onecase receipt binds its recorded intermediate source; after-negative22 binds the final test SHA below.",
+    "The all89 local attempt timed out at its existing180-second bound and has no complete-population credit.",
+    "Independent review and full local/hosted successor gates remain necessary.",
+    "Raw logs and execution paths stay private."
+  ],
+  "repairedFiles": {
+    "tests/r0009-date-mutations.cjs": "0683af3e525cf95739d08cb9de4e67802394039fb3f54f113c322bd9b9f8c49b",
+    "tests/real-sky/r0022-aureole-diagnostic.test.mjs": "447b5a4acb6eef5a077b5d722693e8e5981c63f01109498a6c41bff1a9786664",
+    "tools/cp9/fixture_evaluation.cjs": "4d2fadacd894087ec27f29ee778dae56fc0e2f731c2ef449a8bdf13db5641f9e"
+  },
+  "retainedMainBaseline": {
+    "head": "7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3",
+    "tree": "0711612e688be52c9670e7d0de9c9edfc967df96",
+    "runId": 46593544936,
+    "artifactId": 15460988806,
+    "archiveSha256": "bedca2c446c01972708e22a684573a34511c77f958f9e3d3093a2ebc8b77228b",
+    "receiptSha256": "d8a7bca2558b5a99ec5963f6cb8ffaf258fa0122ca21058e95fed513dd8ee92a",
+    "verdict": "PASS_WITH_DECLARED_FAILURES (10)",
+    "ordinaryExits": 88,
+    "executedFailures": 4,
+    "declaredNonexecution": 6,
+    "kind": "reused retained pre-change hosted observation; not a fresh local rerun"
+  }
+}

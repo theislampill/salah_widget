@@ -5,6 +5,27 @@
   "r0022-baseline-balance": {
    "protocol": "case-lines",
    "expectedCases": 37
+  },
+  "r0021-reveal": {
+   "protocol": "auto",
+   "inputs": [
+    "tools/cp9/assertion_sites.cjs",
+    "tools/cp9/assertion_site_inventory.cjs"
+   ]
+  },
+  "r0025-continuity": {
+   "protocol": "auto",
+   "inputs": [
+    "tools/cp9/assertion_sites.cjs",
+    "tools/cp9/assertion_site_inventory.cjs"
+   ]
+  },
+  "r0025-lifecycle": {
+   "protocol": "auto",
+   "inputs": [
+    "tools/cp9/assertion_sites.cjs",
+    "tools/cp9/assertion_site_inventory.cjs"
+   ]
   }
  },
  "nativeTestGlobTimeoutSeconds": 3000,
@@ -46,8 +67,8 @@
   "tests/r0024-response-zone.test.cjs",
   "tests/r0024-weather.test.cjs",
   "tests/r0028-closure-index.test.cjs",
-  "tests/r0030-reset-authority-mutations.test.cjs",
-  "tests/r0030-reset-authority.test.cjs",
+  "tests/r0028-date-fault-guards.test.cjs",
+  "tests/r0028-g12-campaign.test.cjs",
   "tests/r002b-pages-payload.test.cjs",
   "tests/r002f-resume-prayer.test.cjs",
   "tests/r002f-resume-celestial.test.cjs",
@@ -61,6 +82,8 @@
   "tests/r002f-native-steady.test.cjs",
   "tests/r002f-steady-parity.test.cjs",
   "tests/r002f-weather-decision-model.test.cjs",
+  "tests/r0030-reset-authority-mutations.test.cjs",
+  "tests/r0030-reset-authority.test.cjs",
   "tests/r0033-isolation-wiring.test.cjs",
   "tests/r0033-isolation.test.cjs",
   "tests/r0033-lunar-surface-gate.test.cjs",
@@ -75,6 +98,7 @@
   "tests/r003a-docs-truth.test.cjs",
   "tests/r0041-presenter-census.test.cjs",
   "tests/r0041-preview-clear.test.cjs",
+  "tests/r0042-authority-withdrawal.test.cjs",
   "tests/radar-acquisition-scope.test.cjs",
   "tests/render-liveness-containment.test.cjs",
   "tests/site-elevation-binding.test.cjs",
@@ -253,7 +277,8 @@
    "inputs": [
     "src/native/index.html",
     "docs/state-contracts/R0040.md",
-    "tests/r0040-rain-red.cjs"
+    "tests/r0040-rain-red.cjs",
+    "tools/cp9/row_inventory.cjs"
    ],
    "covers": [
     "tests/r0040-rain-red.cjs"
@@ -308,8 +333,7 @@
     "node",
     "--test-reporter=tap",
     "tests/r0009-date-mutations.cjs",
-    "index.html",
-    "{receipt}/tmp/r0009-date-mutations"
+    "index.html"
    ],
    "protocol": "auto",
    "covers": [
@@ -317,6 +341,12 @@
    ],
    "inputs": [
     "tests/r0009-date-mutations.cjs",
+    "tests/r0009-date-selection.cjs",
+    "tests/r0019-date-disclosure.cjs",
+    "tests/r0009-calendar-harness.cjs",
+    "tests/r0001-browser-fixture.cjs",
+    "tests/native-inline-runtime.cjs",
+    "tests/native-script-contract.js",
     "index.html",
     "config.js"
    ]
@@ -378,7 +408,7 @@
     "node",
     "tests/r0036-mutations.cjs",
     "--work",
-    "{receipt}/tmp/r0036-mutations"
+    "{temporary}"
    ],
    "protocol": "auto",
    "covers": [
@@ -571,7 +601,7 @@
    "argv": [
     "node",
     "tests/r0025-mutations.cjs",
-    "--output-dir={receipt}/tmp/r0025-mutations/out"
+    "--output-dir={temporary}"
    ],
    "protocol": "case-lines",
    "covers": [
@@ -580,9 +610,19 @@
    "inputs": [
     "tests/r0025-mutations.cjs",
     "index.html",
-    "config.js"
+    "config.js",
+    "tools/cp9/assertion_sites.cjs",
+    "tools/cp9/assertion_site_inventory.cjs",
+    "tools/cp9/assertion_evidence.py",
+    "tools/cp9/mutation_credit.cjs",
+    "tools/cp9/mutation_child_evidence.py",
+    "tools/cp9/runtime_evidence.py",
+    "tools/cp9/node_runtime_evidence.cjs",
+    "tests/r0021-reveal.cjs",
+    "tests/r0025-continuity.cjs",
+    "tests/r0025-lifecycle.cjs"
    ],
-   "expectedCases": 12
+   "expectedCases": 20
   },
   {
    "name": "rlgwo-docs-contract",
@@ -1521,7 +1561,14 @@
     "tools/qualification/delivery_identity.py",
     "tools/pages_payload.py",
     ".github/workflows/qualification.yml",
-    ".github/workflows/delivery-identity.yml"
+    ".github/workflows/delivery-identity.yml",
+    ".github/workflows/r0028-windows-controllers.yml",
+    "tools/cp9/windows_qualification.py",
+    "tools/cp9/run_native_regressions.py",
+    "tools/cp9/runtime_evidence.py",
+    "tests/regression-population.json",
+    "tests/expected-failures.json",
+    "docs/state-contracts/R0028-windows-integrated-expected.json"
    ],
    "env": {
     "PYTHONUTF8": "1"
@@ -1546,8 +1593,15 @@
    ],
    "inputs": [
     "tests/test_regression_ledger.py",
+    "tools/cp9/run_native_regressions.py",
+    "tools/cp9/row_inventory.cjs",
     "index.html",
-    "config.js"
+    "config.js",
+    "tools/cp9/runtime_evidence.py",
+    "tools/cp9/python_runtime_evidence.py",
+    "tools/cp9/node_runtime_evidence.cjs",
+    "tools/cp9/scientific_inventory.py",
+    "tools/cp9/node_test_reporter.cjs"
    ],
    "env": {
     "PYTHONUTF8": "1"
@@ -1677,13 +1731,20 @@
    "covers": [],
    "inputs": [
     "tools/cp9/run_scientific_regressions.py",
-    "vendor/real-sky/tools/build_cp75_viewer.py"
+    "vendor/real-sky/tools/build_cp75_viewer.py",
+    "tools/cp9/runtime_evidence.py",
+    "tools/cp9/python_runtime_evidence.py",
+    "tools/cp9/node_runtime_evidence.cjs",
+    "tools/cp9/scientific_inventory.py",
+    "tools/cp9/node_test_reporter.cjs",
+    "tests/scientific-inventory.json"
    ],
    "resultsDir": "{receipt}/scientific",
    "timeout": 900,
    "env": {
     "PYTHONUTF8": "1"
-   }
+   },
+   "scientificInventory": "tests/scientific-inventory.json"
   },
   {
    "name": "real-sky-r0022-aureole-diagnostic",
@@ -1699,6 +1760,7 @@
    ],
    "inputs": [
     "tests/real-sky/r0022-aureole-diagnostic.test.mjs",
+    "tools/cp9/fixture_evaluation.cjs",
     "tools/qa/r0022_lunar_aureole.mjs",
     "tests/regression-population.json",
     "IMPLICIT_STATES.md",
@@ -1762,6 +1824,168 @@
     "real-sky/native-composition.mjs",
     "src/native/index.html"
    ]
+  },
+  {
+   "name": "py-test_r0028_outcome_model",
+   "argv": [
+    "{python}",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests",
+    "-p",
+    "test_r0028_outcome_model.py",
+    "-v"
+   ],
+   "protocol": "unittest-cases",
+   "covers": [
+    "tests/test_r0028_outcome_model.py",
+    "tests/test_r0028_node_runtime.py",
+    "tests/test_r0028_structured_evidence.py",
+    "tests/test_r0028_interruption_evidence.py",
+    "tests/test_r0028_fixture_evaluations.py",
+    "tests/test_r0028_mutation_sites.py",
+    "tests/test_r0028_channel_scopes.py"
+   ],
+   "inputs": [
+    "tests/test_r0028_outcome_model.py",
+    "tools/cp9/run_native_regressions.py",
+    "tools/cp9/runtime_evidence.py",
+    "tools/cp9/python_runtime_evidence.py",
+    "tools/cp9/node_runtime_evidence.cjs",
+    "tests/test_r0028_node_runtime.py",
+    "tests/test_r0028_structured_evidence.py",
+    "tests/test_r0028_interruption_evidence.py",
+    "tools/cp9/run_scientific_regressions.py",
+    "tests/test_r0028_fixture_evaluations.py",
+    "tools/cp9/fixture_evaluation.cjs",
+    "tests/test_r0028_mutation_sites.py",
+    "tests/test_r0028_channel_scopes.py",
+    "tools/cp9/assertion_sites.cjs",
+    "tools/cp9/assertion_site_inventory.cjs",
+    "tools/cp9/assertion_evidence.py",
+    "tools/cp9/mutation_credit.cjs",
+    "tools/cp9/mutation_child_evidence.py",
+    "tools/cp9/scientific_inventory.py",
+    "tools/cp9/node_test_reporter.cjs",
+    "tests/r0021-reveal.cjs",
+    "tests/r0025-continuity.cjs",
+    "tests/r0025-lifecycle.cjs",
+    "tests/r0025-mutations.cjs",
+    "index.html",
+    "config.js",
+    "tools/cp9/mutation_harness.py"
+   ],
+   "env": {
+    "PYTHONUTF8": "1",
+    "PYTHONDONTWRITEBYTECODE": "1"
+   },
+   "timeout": 300
+  },
+  {
+   "name": "py-test_r0028_unittest_outcomes",
+   "argv": [
+    "{python}",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests",
+    "-p",
+    "test_r0028_unittest_outcomes.py",
+    "-v"
+   ],
+   "protocol": "unittest-cases",
+   "covers": [
+    "tests/test_r0028_unittest_outcomes.py",
+    "tests/test_r0028_python_runtime.py"
+   ],
+   "inputs": [
+    "tests/test_r0028_unittest_outcomes.py",
+    "tools/cp9/run_native_regressions.py",
+    "tools/cp9/runtime_evidence.py",
+    "tools/cp9/python_runtime_evidence.py",
+    "tools/cp9/node_runtime_evidence.cjs",
+    "tests/test_r0028_python_runtime.py",
+    "tools/cp9/mutation_harness.py"
+   ],
+   "env": {
+    "PYTHONUTF8": "1",
+    "PYTHONDONTWRITEBYTECODE": "1"
+   }
+  },
+  {
+   "name": "py-test_r0028_scientific_binding",
+   "argv": [
+    "{python}",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests",
+    "-p",
+    "test_r0028_scientific_binding.py",
+    "-v"
+   ],
+   "protocol": "unittest-cases",
+   "covers": [
+    "tests/test_r0028_scientific_binding.py",
+    "tests/test_r0028_scientific_inventory.py"
+   ],
+   "inputs": [
+    "tests/test_r0028_scientific_binding.py",
+    "tools/cp9/run_native_regressions.py",
+    "tools/cp9/run_scientific_regressions.py",
+    "tools/cp9/runtime_evidence.py",
+    "tools/cp9/python_runtime_evidence.py",
+    "tools/cp9/node_runtime_evidence.cjs",
+    "tools/cp9/scientific_inventory.py",
+    "tools/cp9/node_test_reporter.cjs",
+    "tests/test_r0028_scientific_inventory.py",
+    "tests/scientific-inventory.json",
+    "vendor/real-sky/tests/cp7_source_acquisition_test.py",
+    "vendor/real-sky/tools/cp7_acquire_source.py"
+   ],
+   "env": {
+    "PYTHONUTF8": "1",
+    "PYTHONDONTWRITEBYTECODE": "1"
+   },
+   "timeout": 300
+  },
+  {
+   "name": "py-test_r0028_source_binding",
+   "argv": [
+    "{python}",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests",
+    "-p",
+    "test_r0028_source_binding.py",
+    "-v"
+   ],
+   "protocol": "unittest-cases",
+   "covers": [
+    "tests/test_r0028_source_binding.py"
+   ],
+   "inputs": [
+    "tests/test_r0028_source_binding.py",
+    "tools/cp9/run_native_regressions.py",
+    "tools/cp9/row_inventory.cjs",
+    "tests/test_native_regression_runner.py",
+    "tests/test_regression_ledger.py",
+    "tools/cp9/runtime_evidence.py",
+    "tools/cp9/python_runtime_evidence.py",
+    "tools/cp9/node_runtime_evidence.cjs",
+    "tools/cp9/scientific_inventory.py",
+    "tools/cp9/node_test_reporter.cjs"
+   ],
+   "env": {
+    "PYTHONUTF8": "1",
+    "PYTHONDONTWRITEBYTECODE": "1"
+   }
   }
  ],
  "modules": [
@@ -1790,18 +2014,6 @@
    "reason": "imported harness/fixture module, not an instrument"
   },
   {
-   "path": "tests/native-inline-runtime.cjs",
-   "reason": "imported native-script admission module"
-  },
-  {
-   "path": "tests/native-script-contract.js",
-   "reason": "imported native-script source contract module"
-  },
-  {
-   "path": "tests/r0001-browser-fixture.cjs",
-   "reason": "imported harness/fixture module, not an instrument"
-  },
-  {
    "path": "tests/r0002-harness.cjs",
    "reason": "imported harness/fixture module, not an instrument"
   },
@@ -1819,10 +2031,6 @@
   },
   {
    "path": "tests/r0009-browser-fixture.cjs",
-   "reason": "imported harness/fixture module, not an instrument"
-  },
-  {
-   "path": "tests/r0009-calendar-harness.cjs",
    "reason": "imported harness/fixture module, not an instrument"
   },
   {
@@ -1912,6 +2120,10 @@
   {
    "path": "tests/r002f-weather-publisher-vm.cjs",
    "reason": "R002F-A2 imported native VM adapter with reflected DOM and independent prototype suppression primitives; no production instrumentation"
+  },
+  {
+   "path": "tools/qa/test_r0028_closure_readback.py",
+   "reason": "readback controls imported by unittest discovery in tests/r0028-closure-index.test.cjs"
   }
  ],
  "exclusions": [
@@ -2027,16 +2239,20 @@
   },
   {
    "path": "tools/qa/r0028_g12b_native.cjs",
-   "reason": "native browser observation (Playwright Chromium/Firefox/WebKit, loopback-served tree, prayer fixture, every other request aborted, frozen clock); not a headless unit instrument",
+   "reason": "native G-12 observation in Playwright Chromium/Firefox/WebKit; exact reviewed Git bytes, fixed clock, routed prayer fixture and pre-navigation loopback isolation; browser evidence, not a headless unit instrument",
    "owner": "R0028",
    "recipe": {
     "argv": [
      "node",
      "tools/qa/r0028_g12b_native.cjs",
-     "<tree root>",
-     "<directory containing the playwright package>"
+     "--commit",
+     "<full reviewed SHA>",
+     "--playwright",
+     "<installed package directory>",
+     "--out",
+     "<fresh directory>"
     ],
-    "protocol": "JSON on stdout: per-engine qaState().wxTruth and data-fx; summary in docs/state-contracts/evidence/R0028/g12b-native.json"
+    "protocol": "report.json maps exact source/engine/attempt to C06/C07; logs and action traces are hashed. Default three wet cells stop on first non-pass; --diagnose attempts all six wet/dry controls. --resume <prior directory> --cell <engine-wet|engine-dry> creates a new evidence set; timeout is NOT RUN. See docs/state-contracts/R0028-g12-windows.md."
    }
   },
   {

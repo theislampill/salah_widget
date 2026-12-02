@@ -1,0 +1,4567 @@
+{
+  "implementationCommit": "d247330f32e7f1914a1081e91ccd9c331c6f0e4c",
+  "commands": 91,
+  "nativeTestGlobMembers": 72,
+  "modules": 33,
+  "exclusions": 56,
+  "instrumentPaths": 304,
+  "manifestErrors": [],
+  "censusErrors": [],
+  "ledgerErrors": [],
+  "activeLedgerEntries": 13,
+  "retiredLedgerEntries": [
+    "R28-R10"
+  ],
+  "allSetupReady": true,
+  "plannedCommands": [
+    {
+      "name": "native-runner-contract",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_native_regression_runner.py",
+        "-v"
+      ]
+    },
+    {
+      "name": "native-test-glob",
+      "argv": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "--test-concurrency=1",
+        "tests/builder-preview-publication-mutations.test.cjs",
+        "tests/builder-preview-publication.test.cjs",
+        "tests/builder-reverse-admission-mutations.test.cjs",
+        "tests/builder-reverse-admission.test.cjs",
+        "tests/cache-retention.test.cjs",
+        "tests/config-effects-mutations.test.cjs",
+        "tests/config-effects-state.test.cjs",
+        "tests/hotfix-prayer-weather.test.cjs",
+        "tests/location-admission-mutations.test.cjs",
+        "tests/location-admission-outcomes.test.cjs",
+        "tests/moon-fixture-anchors.test.cjs",
+        "tests/native-appearance-currentness.test.cjs",
+        "tests/prayer-next-event-state.test.cjs",
+        "tests/prayer-presentation-residuals.test.cjs",
+        "tests/r0002-admission.test.cjs",
+        "tests/r0003-ownership.test.cjs",
+        "tests/r0004-boot-day.test.cjs",
+        "tests/r0004-currentness-controls.test.cjs",
+        "tests/r0005-adoption.test.cjs",
+        "tests/r0005-day-return.test.cjs",
+        "tests/r0006-recovery.test.cjs",
+        "tests/r0007-async-observation.test.cjs",
+        "tests/r0007-font-gate.test.cjs",
+        "tests/r0007-font-use.test.cjs",
+        "tests/r0007-recovery-precondition.test.cjs",
+        "tests/r000a-markers.test.cjs",
+        "tests/r000b-remaining.test.cjs",
+        "tests/r000c-weather.test.cjs",
+        "tests/r000d-weather.test.cjs",
+        "tests/r0017-adapters.test.cjs",
+        "tests/r0018-prayer-row-status.test.cjs",
+        "tests/r0024-cloud-expiry.test.cjs",
+        "tests/r0024-information.test.cjs",
+        "tests/r0024-particle-origin.test.cjs",
+        "tests/r0024-response-zone.test.cjs",
+        "tests/r0024-weather.test.cjs",
+        "tests/r0028-closure-index.test.cjs",
+        "tests/r002b-pages-payload.test.cjs",
+        "tests/r002f-resume-prayer.test.cjs",
+        "tests/r0030-reset-authority-mutations.test.cjs",
+        "tests/r0030-reset-authority.test.cjs",
+        "tests/r0033-isolation-wiring.test.cjs",
+        "tests/r0033-isolation.test.cjs",
+        "tests/r0033-lunar-surface-gate.test.cjs",
+        "tests/r0033-moonlight-gate-controls.test.cjs",
+        "tests/r0036-acquisition-flags.test.cjs",
+        "tests/r0036-diagnostic-purity.test.cjs",
+        "tests/r0036-outcome-records.test.cjs",
+        "tests/r0036-v1-isolation.test.cjs",
+        "tests/r0038-f1-worker-dispose-inflight.test.cjs",
+        "tests/r0038-f12-moon-lightkey-reset.test.cjs",
+        "tests/r003a-cloud-wind-truth.test.cjs",
+        "tests/r003a-docs-truth.test.cjs",
+        "tests/r0041-presenter-census.test.cjs",
+        "tests/r0041-preview-clear.test.cjs",
+        "tests/radar-acquisition-scope.test.cjs",
+        "tests/render-liveness-containment.test.cjs",
+        "tests/site-elevation-binding.test.cjs",
+        "tests/timezone-authority-state.test.cjs",
+        "tests/v1_limitations.test.cjs",
+        "tests/vm-watchdog.test.cjs",
+        "tests/weather-effects-contract.test.cjs",
+        "tests/weather-no-timetable-handoff.test.cjs",
+        "tests/weather-no-timetable-withdrawal.test.cjs",
+        "tests/weather-preview-range.test.cjs",
+        "tests/weather-renewal-miss.test.cjs",
+        "tests/weather-renewal-mutations.test.cjs",
+        "tests/weather-renewal-state.test.cjs",
+        "tests/weather-retry-clock-mutations.test.cjs",
+        "tests/weather-retry-clock-state.test.cjs",
+        "tests/weather-withdrawal-authority.test.cjs",
+        "tests/weather-withdrawal-mutations.test.cjs"
+      ]
+    },
+    {
+      "name": "r0001-date-sinks",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0001-date-sinks.cjs"
+      ]
+    },
+    {
+      "name": "r0007-countdown",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0007-countdown.cjs"
+      ]
+    },
+    {
+      "name": "r0008-timezone",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0008-timezone.cjs"
+      ]
+    },
+    {
+      "name": "r0009-date-selection",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0009-date-selection.cjs"
+      ]
+    },
+    {
+      "name": "r000f-intent",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r000f-intent.cjs"
+      ]
+    },
+    {
+      "name": "r000f-reset",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r000f-reset.cjs"
+      ]
+    },
+    {
+      "name": "r0010-preferences",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0010-preferences.cjs"
+      ]
+    },
+    {
+      "name": "r0011-storage",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0011-storage.cjs"
+      ]
+    },
+    {
+      "name": "r0012-clipboard",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0012-clipboard.cjs"
+      ]
+    },
+    {
+      "name": "r0012-effects",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0012-effects.cjs"
+      ]
+    },
+    {
+      "name": "r0017-cloud-visibility",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0017-cloud-visibility.cjs"
+      ]
+    },
+    {
+      "name": "r0017-contract",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0017-contract.cjs"
+      ]
+    },
+    {
+      "name": "r0017-transport",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0017-transport.cjs"
+      ]
+    },
+    {
+      "name": "r0017-weather",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0017-weather.cjs"
+      ]
+    },
+    {
+      "name": "r0018-appearance",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0018-appearance.cjs"
+      ]
+    },
+    {
+      "name": "r0018-timetable-contrast",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0018-timetable-contrast.cjs"
+      ]
+    },
+    {
+      "name": "r0019-date-disclosure",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0019-date-disclosure.cjs"
+      ]
+    },
+    {
+      "name": "r001a-radio",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r001a-radio.cjs"
+      ]
+    },
+    {
+      "name": "r001d-lifecycle",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r001d-lifecycle.cjs"
+      ]
+    },
+    {
+      "name": "r001f-deadline",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r001f-deadline.cjs"
+      ]
+    },
+    {
+      "name": "r0020-clock",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0020-clock.cjs"
+      ]
+    },
+    {
+      "name": "r0021-reveal",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0021-reveal.cjs"
+      ]
+    },
+    {
+      "name": "r0022-baseline-balance",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0022-baseline-balance.cjs"
+      ]
+    },
+    {
+      "name": "r0022-lunar-consumers",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0022-lunar-consumers.cjs",
+        "--cp8-snapshot-only"
+      ]
+    },
+    {
+      "name": "r0023-metadata",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0023-metadata.cjs"
+      ]
+    },
+    {
+      "name": "r0025-continuity",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0025-continuity.cjs"
+      ]
+    },
+    {
+      "name": "r0025-lifecycle",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0025-lifecycle.cjs"
+      ]
+    },
+    {
+      "name": "r0040-phase1-rain",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0040-rain-red.cjs",
+        "--phase1"
+      ]
+    },
+    {
+      "name": "native-test-glob-mjs",
+      "argv": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "--test-concurrency=1",
+        "tests/r000b-sky-withdrawal.test.mjs",
+        "tests/r0022-paint-cost.test.mjs"
+      ]
+    },
+    {
+      "name": "r0009-date-mutations",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0009-date-mutations.cjs",
+        "index.html",
+        "{receipt}/tmp/r0009-date-mutations"
+      ]
+    },
+    {
+      "name": "r000f-mutations",
+      "argv": [
+        "node",
+        "tests/r000f-mutations.cjs"
+      ]
+    },
+    {
+      "name": "r000f-reset-mutations",
+      "argv": [
+        "node",
+        "tests/r000f-reset-mutations.cjs"
+      ]
+    },
+    {
+      "name": "r0010-mutations",
+      "argv": [
+        "node",
+        "tests/r0010-mutations.cjs"
+      ]
+    },
+    {
+      "name": "r0036-mutations",
+      "argv": [
+        "node",
+        "tests/r0036-mutations.cjs",
+        "--work",
+        "{receipt}/tmp/r0036-mutations"
+      ]
+    },
+    {
+      "name": "r0011-mutations",
+      "argv": [
+        "node",
+        "tests/r0011-mutations.cjs"
+      ]
+    },
+    {
+      "name": "r0012-effects-mutations",
+      "argv": [
+        "node",
+        "tests/r0012-effects-mutations.cjs"
+      ]
+    },
+    {
+      "name": "r0012-mutations",
+      "argv": [
+        "node",
+        "tests/r0012-mutations.cjs"
+      ]
+    },
+    {
+      "name": "r0018-appearance-mutations",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0018-appearance-mutations.cjs"
+      ]
+    },
+    {
+      "name": "r001a-mutations",
+      "argv": [
+        "node",
+        "tests/r001a-mutations.cjs"
+      ]
+    },
+    {
+      "name": "r001d-diagnostics",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r001d-diagnostics.cjs",
+        "index.html"
+      ]
+    },
+    {
+      "name": "r001d-mutations",
+      "argv": [
+        "node",
+        "tests/r001d-mutations.cjs"
+      ]
+    },
+    {
+      "name": "r001f-mutations",
+      "argv": [
+        "node",
+        "tests/r001f-mutations.cjs"
+      ]
+    },
+    {
+      "name": "r0022-native-navigation",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0022-native-navigation.cjs"
+      ]
+    },
+    {
+      "name": "r0023-mutations",
+      "argv": [
+        "node",
+        "tests/r0023-mutations.cjs"
+      ]
+    },
+    {
+      "name": "r0025-mutations",
+      "argv": [
+        "node",
+        "tests/r0025-mutations.cjs",
+        "--output-dir={receipt}/tmp/r0025-mutations/out"
+      ]
+    },
+    {
+      "name": "rlgwo-docs-contract",
+      "argv": [
+        "node",
+        "tests/rlgwo-docs-contract.cjs"
+      ]
+    },
+    {
+      "name": "v1_storage",
+      "argv": [
+        "node",
+        "tests/v1_storage.cjs"
+      ]
+    },
+    {
+      "name": "r0022-lunar-consumers-direct",
+      "argv": [
+        "node",
+        "--test-reporter=tap",
+        "tests/r0022-lunar-consumers.cjs"
+      ]
+    },
+    {
+      "name": "tools-qa-r0021-native-sanitize",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "tools/qa/test_run_r0021_native_sanitize.py"
+      ]
+    },
+    {
+      "name": "real-sky-moon-projection-cache",
+      "argv": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "tests/real-sky/moon-projection-cache.test.mjs"
+      ]
+    },
+    {
+      "name": "real-sky-native-lunar-boundaries",
+      "argv": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "tests/real-sky/native-lunar-boundaries.test.mjs"
+      ]
+    },
+    {
+      "name": "real-sky-mjs",
+      "argv": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "--test-concurrency=1",
+        "tests/real-sky/cloud-transfer.test.mjs",
+        "tests/real-sky/cp9-elevation.test.mjs",
+        "tests/real-sky/cp9-mask-performance.test.mjs",
+        "tests/real-sky/cp9-native-qa.test.mjs",
+        "tests/real-sky/cp9-ownership-age.test.mjs",
+        "tests/real-sky/cp9-page-lifecycle.test.mjs",
+        "tests/real-sky/cp9-presentation-cache.test.mjs",
+        "tests/real-sky/cp9-scintillation.test.mjs",
+        "tests/real-sky/cp9-worker-policy.test.mjs",
+        "tests/real-sky/moon-worker-fixture.test.mjs",
+        "tests/real-sky/native-assets.test.mjs",
+        "tests/real-sky/native-bootstrap.test.mjs",
+        "tests/real-sky/native-celestial-startup.test.mjs",
+        "tests/real-sky/native-cloud-unresolved.test.mjs",
+        "tests/real-sky/native-composition.test.mjs",
+        "tests/real-sky/native-construction-ownership.test.mjs",
+        "tests/real-sky/native-contract.test.mjs",
+        "tests/real-sky/native-display-geometry-cache.test.mjs",
+        "tests/real-sky/native-encoding.test.mjs",
+        "tests/real-sky/native-engine.test.mjs",
+        "tests/real-sky/native-first-paint.test.mjs",
+        "tests/real-sky/native-geometry-census.test.mjs",
+        "tests/real-sky/native-horizon.test.mjs",
+        "tests/real-sky/native-host-composition.test.mjs",
+        "tests/real-sky/native-host-encoding.test.mjs",
+        "tests/real-sky/native-host-streams.test.mjs",
+        "tests/real-sky/native-identity-minimality.test.mjs",
+        "tests/real-sky/native-lifecycle.test.mjs",
+        "tests/real-sky/native-lunar-cache.test.mjs",
+        "tests/real-sky/native-lunar-component.test.mjs",
+        "tests/real-sky/native-lunar-display.test.mjs",
+        "tests/real-sky/native-lunar-fused.test.mjs",
+        "tests/real-sky/native-moon-admission.test.mjs",
+        "tests/real-sky/native-pinned-contrast.test.mjs",
+        "tests/real-sky/native-preservation.test.mjs",
+        "tests/real-sky/native-preview-host.test.mjs",
+        "tests/real-sky/native-preview-lifecycle.test.mjs",
+        "tests/real-sky/native-preview.test.mjs",
+        "tests/real-sky/native-rate-availability.test.mjs",
+        "tests/real-sky/native-solar-publication.test.mjs",
+        "tests/real-sky/native-star-preview.test.mjs",
+        "tests/real-sky/native-startup-critical-path.test.mjs",
+        "tests/real-sky/native-weather-withdrawal.test.mjs",
+        "tests/real-sky/native-worker-lunar-display.test.mjs",
+        "tests/real-sky/spectral-fit-cache-generated.test.mjs",
+        "tests/real-sky/spectral-fit-cache-mutations.test.mjs",
+        "tests/real-sky/spectral-fit-cache-oracle.test.mjs",
+        "tests/real-sky/spectral-fit-cache-state.test.mjs"
+      ]
+    },
+    {
+      "name": "real-sky-cjs",
+      "argv": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "--test-concurrency=1",
+        "tests/real-sky/native-prayer-arc-samples.test.cjs",
+        "tests/real-sky/native-solar-startup.test.cjs",
+        "tests/real-sky/native-startup-handoff.test.cjs"
+      ]
+    },
+    {
+      "name": "real-sky-native-head-handoff",
+      "argv": [
+        "node",
+        "tests/real-sky/native-head-handoff.cjs"
+      ]
+    },
+    {
+      "name": "moon-tests-cjs",
+      "argv": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "--test-concurrency=1",
+        "moon/tests/asset-digest.test.cjs",
+        "moon/tests/compact-codec.test.cjs",
+        "moon/tests/engine-exclusivity.test.cjs",
+        "moon/tests/host.test.cjs",
+        "moon/tests/initial.test.cjs",
+        "moon/tests/kernel.test.cjs",
+        "moon/tests/native-instance-retirement.test.cjs",
+        "moon/tests/native-lunar-factors.test.cjs",
+        "moon/tests/pool.test.cjs",
+        "moon/tests/quality.test.cjs",
+        "moon/tests/r0033-recovery.test.cjs",
+        "moon/tests/r0036-observe.test.cjs",
+        "moon/tests/r0041-calendar-fallback.test.cjs",
+        "moon/tests/r0041-census.test.cjs",
+        "moon/tests/r0041-direction.test.cjs",
+        "moon/tests/r0041-phase-disc.test.cjs",
+        "moon/tests/worker-pump.test.cjs"
+      ]
+    },
+    {
+      "name": "py-real-sky-chromium_startup_defaults_test",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/real-sky",
+        "-p",
+        "chromium_startup_defaults_test.py",
+        "-v"
+      ]
+    },
+    {
+      "name": "py-real-sky-cp9_browser_runtime_test",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/real-sky",
+        "-p",
+        "cp9_browser_runtime_test.py",
+        "-v"
+      ]
+    },
+    {
+      "name": "py-real-sky-first_complete_scene_test",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/real-sky",
+        "-p",
+        "first_complete_scene_test.py",
+        "-v"
+      ]
+    },
+    {
+      "name": "py-real-sky-generator_atomicity_test",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/real-sky",
+        "-p",
+        "generator_atomicity_test.py",
+        "-v"
+      ]
+    },
+    {
+      "name": "py-real-sky-geography_harness_test",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/real-sky",
+        "-p",
+        "geography_harness_test.py",
+        "-v"
+      ]
+    },
+    {
+      "name": "py-real-sky-initial_source_association_test",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/real-sky",
+        "-p",
+        "initial_source_association_test.py",
+        "-v"
+      ]
+    },
+    {
+      "name": "py-real-sky-moon_build_guard_test",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/real-sky",
+        "-p",
+        "moon_build_guard_test.py",
+        "-v"
+      ]
+    },
+    {
+      "name": "py-real-sky-moon_runtime_identity_test",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/real-sky",
+        "-p",
+        "moon_runtime_identity_test.py",
+        "-v"
+      ]
+    },
+    {
+      "name": "py-real-sky-native_entry_order_test",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/real-sky",
+        "-p",
+        "native_entry_order_test.py",
+        "-v"
+      ]
+    },
+    {
+      "name": "py-real-sky-native_horizon_build_test",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/real-sky",
+        "-p",
+        "native_horizon_build_test.py",
+        "-v"
+      ]
+    },
+    {
+      "name": "py-real-sky-native_spectral_cache_build_test",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/real-sky",
+        "-p",
+        "native_spectral_cache_build_test.py",
+        "-v"
+      ]
+    },
+    {
+      "name": "py-real-sky-platform_acceptance_test",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/real-sky",
+        "-p",
+        "platform_acceptance_test.py",
+        "-v"
+      ]
+    },
+    {
+      "name": "py-moon-build",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "moon/tests",
+        "-p",
+        "test_build.py",
+        "-v"
+      ]
+    },
+    {
+      "name": "py-test_installer_preview_normal_profile",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_installer_preview_normal_profile.py",
+        "-v"
+      ]
+    },
+    {
+      "name": "py-test_install_select_asset",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_install_select_asset.py",
+        "-v"
+      ]
+    },
+    {
+      "name": "py-test_r0007_native_qualification",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_r0007_native_qualification.py",
+        "-v"
+      ]
+    },
+    {
+      "name": "py-test_r0007_native_request",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_r0007_native_request.py",
+        "-v"
+      ]
+    },
+    {
+      "name": "py-test_r0007_operation_timing",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_r0007_operation_timing.py",
+        "-v"
+      ]
+    },
+    {
+      "name": "py-test_r0007_public_delivery",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_r0007_public_delivery.py",
+        "-v"
+      ]
+    },
+    {
+      "name": "py-test_r000f_native_helpers",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_r000f_native_helpers.py",
+        "-v"
+      ]
+    },
+    {
+      "name": "py-test_r002a_qualification",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_r002a_qualification.py",
+        "-v"
+      ]
+    },
+    {
+      "name": "py-test_regression_ledger",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_regression_ledger.py",
+        "-v"
+      ]
+    },
+    {
+      "name": "py-test_solar_continuity",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_solar_continuity.py",
+        "-v"
+      ]
+    },
+    {
+      "name": "py-test_verify_v1_pages",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_verify_v1_pages.py",
+        "-v"
+      ]
+    },
+    {
+      "name": "py-r0022-paint-cost",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "tests/r0022-paint-cost.test.py",
+        "-v"
+      ]
+    },
+    {
+      "name": "py-weather-no-timetable-assembly",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "tests/weather-no-timetable-assembly.test.py",
+        "-v"
+      ]
+    },
+    {
+      "name": "py-weather-no-timetable-native-oracles",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "tests/weather-no-timetable-native-oracles.test.py",
+        "-v"
+      ]
+    },
+    {
+      "name": "vendor-scientific",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "tools/cp9/run_scientific_regressions.py",
+        "--output",
+        "{receipt}/scientific"
+      ]
+    },
+    {
+      "name": "real-sky-r0034-a1-aureole-lattice",
+      "argv": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "tests/real-sky/r0034-a1-aureole-lattice.test.mjs"
+      ]
+    },
+    {
+      "name": "real-sky-r0035-scintillation",
+      "argv": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "tests/real-sky/r0035-scintillation.test.mjs"
+      ]
+    },
+    {
+      "name": "py-test_r0028_outcome_model",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_r0028_outcome_model.py",
+        "-v"
+      ]
+    },
+    {
+      "name": "py-test_r0028_unittest_outcomes",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_r0028_unittest_outcomes.py",
+        "-v"
+      ]
+    },
+    {
+      "name": "py-test_r0028_scientific_binding",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_r0028_scientific_binding.py",
+        "-v"
+      ]
+    },
+    {
+      "name": "py-test_r0028_source_binding",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_r0028_source_binding.py",
+        "-v"
+      ]
+    }
+  ],
+  "instruments": [
+    "moon/tests/asset-digest.test.cjs",
+    "moon/tests/browser_check.py",
+    "moon/tests/compact-codec.test.cjs",
+    "moon/tests/engine-exclusivity.test.cjs",
+    "moon/tests/host.test.cjs",
+    "moon/tests/initial.test.cjs",
+    "moon/tests/kernel.test.cjs",
+    "moon/tests/native-instance-retirement.test.cjs",
+    "moon/tests/native-lunar-factors.test.cjs",
+    "moon/tests/pool.test.cjs",
+    "moon/tests/quality.test.cjs",
+    "moon/tests/r0033-recovery.test.cjs",
+    "moon/tests/r0036-observe.test.cjs",
+    "moon/tests/r0041-calendar-fallback.test.cjs",
+    "moon/tests/r0041-census.test.cjs",
+    "moon/tests/r0041-direction.test.cjs",
+    "moon/tests/r0041-phase-disc.test.cjs",
+    "moon/tests/test_build.py",
+    "moon/tests/worker-pump.test.cjs",
+    "tests/builder-preview-publication-fixture.cjs",
+    "tests/builder-preview-publication-mutations.test.cjs",
+    "tests/builder-preview-publication.test.cjs",
+    "tests/builder-reverse-admission-mutations.test.cjs",
+    "tests/builder-reverse-admission.test.cjs",
+    "tests/cache-retention.test.cjs",
+    "tests/config-effects-fixture.cjs",
+    "tests/config-effects-mutations.test.cjs",
+    "tests/config-effects-state.test.cjs",
+    "tests/hotfix-prayer-weather.test.cjs",
+    "tests/install-bash.py",
+    "tests/install-builder.cjs",
+    "tests/install-detectors.py",
+    "tests/install-discovery-mutations.py",
+    "tests/install-discovery.py",
+    "tests/install-entry-bash.py",
+    "tests/install-entry-composition-support.py",
+    "tests/install-entry-coverage-support.py",
+    "tests/install-entry-driver-diagnostic.py",
+    "tests/install-entry-fixture-parent-order.py",
+    "tests/install-entry-input-publication.py",
+    "tests/install-entry-native-composition.py",
+    "tests/install-entry-native-coverage.py",
+    "tests/install-entry-native.py",
+    "tests/install-entry-product-support.py",
+    "tests/install-json-lexer-mutations.py",
+    "tests/install-linux-owner.py",
+    "tests/install-mutations.py",
+    "tests/install-native-receipts.py",
+    "tests/install-powershell-mutations.py",
+    "tests/install-preview-native-controls.py",
+    "tests/install-preview.py",
+    "tests/install-staging-native.py",
+    "tests/install-staging-parent.py",
+    "tests/install-staging-readonly.py",
+    "tests/install-volume-mutations.py",
+    "tests/location-admission-fixture.cjs",
+    "tests/location-admission-mutations.test.cjs",
+    "tests/location-admission-outcomes.test.cjs",
+    "tests/moon-fixture-anchors.test.cjs",
+    "tests/native-appearance-currentness.test.cjs",
+    "tests/native-inline-runtime.cjs",
+    "tests/native-script-contract.js",
+    "tests/prayer-next-event-state.test.cjs",
+    "tests/prayer-presentation-residuals.test.cjs",
+    "tests/r0001-browser-fixture.cjs",
+    "tests/r0001-date-sinks.cjs",
+    "tests/r0002-admission.test.cjs",
+    "tests/r0002-harness.cjs",
+    "tests/r0003-harness.cjs",
+    "tests/r0003-ownership.test.cjs",
+    "tests/r0004-boot-day.test.cjs",
+    "tests/r0004-currentness-controls.test.cjs",
+    "tests/r0005-adoption.test.cjs",
+    "tests/r0005-day-return.test.cjs",
+    "tests/r0006-recovery.test.cjs",
+    "tests/r0007-async-observation.test.cjs",
+    "tests/r0007-countdown.cjs",
+    "tests/r0007-font-gate.test.cjs",
+    "tests/r0007-font-use.test.cjs",
+    "tests/r0007-recovery-precondition.test.cjs",
+    "tests/r0008-clock-harness.cjs",
+    "tests/r0008-timezone.cjs",
+    "tests/r0009-browser-fixture.cjs",
+    "tests/r0009-calendar-harness.cjs",
+    "tests/r0009-date-mutations.cjs",
+    "tests/r0009-date-selection.cjs",
+    "tests/r000a-markers.test.cjs",
+    "tests/r000b-remaining.test.cjs",
+    "tests/r000b-sky-withdrawal.test.mjs",
+    "tests/r000c-weather.test.cjs",
+    "tests/r000d-weather.test.cjs",
+    "tests/r000f-fixture.cjs",
+    "tests/r000f-intent.cjs",
+    "tests/r000f-mutations.cjs",
+    "tests/r000f-reset-mutations.cjs",
+    "tests/r000f-reset.cjs",
+    "tests/r0010-mutations.cjs",
+    "tests/r0010-preferences.cjs",
+    "tests/r0011-fixture.cjs",
+    "tests/r0011-mutations.cjs",
+    "tests/r0011-storage.cjs",
+    "tests/r0012-clipboard.cjs",
+    "tests/r0012-effects-mutations.cjs",
+    "tests/r0012-effects.cjs",
+    "tests/r0012-mutations.cjs",
+    "tests/r0017-adapters.test.cjs",
+    "tests/r0017-cloud-visibility.cjs",
+    "tests/r0017-contract.cjs",
+    "tests/r0017-transport.cjs",
+    "tests/r0017-weather.cjs",
+    "tests/r0018-appearance-browser-fixture.cjs",
+    "tests/r0018-appearance-fixture.cjs",
+    "tests/r0018-appearance-mutations.cjs",
+    "tests/r0018-appearance.cjs",
+    "tests/r0018-default-readability.py",
+    "tests/r0018-prayer-row-status.test.cjs",
+    "tests/r0018-timetable-contrast.cjs",
+    "tests/r0019-date-disclosure.cjs",
+    "tests/r001a-mutations.cjs",
+    "tests/r001a-radio.cjs",
+    "tests/r001d-diagnostics.cjs",
+    "tests/r001d-harness.cjs",
+    "tests/r001d-lifecycle.cjs",
+    "tests/r001d-mutations.cjs",
+    "tests/r001f-deadline.cjs",
+    "tests/r001f-mutations.cjs",
+    "tests/r001f-stream-server.cjs",
+    "tests/r0020-clock.cjs",
+    "tests/r0021-reveal.cjs",
+    "tests/r0022-baseline-balance.cjs",
+    "tests/r0022-lunar-consumers.cjs",
+    "tests/r0022-native-navigation.cjs",
+    "tests/r0022-paint-cost.mjs",
+    "tests/r0022-paint-cost.py",
+    "tests/r0022-paint-cost.test.mjs",
+    "tests/r0022-paint-cost.test.py",
+    "tests/r0023-metadata.cjs",
+    "tests/r0023-mutations.cjs",
+    "tests/r0024-cloud-expiry.test.cjs",
+    "tests/r0024-information.test.cjs",
+    "tests/r0024-particle-origin.test.cjs",
+    "tests/r0024-response-zone.test.cjs",
+    "tests/r0024-weather.test.cjs",
+    "tests/r0025-context.cjs",
+    "tests/r0025-continuity.cjs",
+    "tests/r0025-lifecycle.cjs",
+    "tests/r0025-mutations.cjs",
+    "tests/r0028-closure-index.test.cjs",
+    "tests/r002b-pages-payload.test.cjs",
+    "tests/r002f-renewal-matrix.cjs",
+    "tests/r002f-resume-prayer.test.cjs",
+    "tests/r0030-mutants.cjs",
+    "tests/r0030-reset-authority-mutations.test.cjs",
+    "tests/r0030-reset-authority.test.cjs",
+    "tests/r0032-fixture.cjs",
+    "tests/r0033-fake-playwright.cjs",
+    "tests/r0033-isolation-wiring.test.cjs",
+    "tests/r0033-isolation.test.cjs",
+    "tests/r0033-lunar-surface-gate.test.cjs",
+    "tests/r0033-moonlight-gate-controls.test.cjs",
+    "tests/r0033-presented-surface.cjs",
+    "tests/r0036-acquisition-flags.test.cjs",
+    "tests/r0036-diagnostic-purity.test.cjs",
+    "tests/r0036-mutations.cjs",
+    "tests/r0036-outcome-records.test.cjs",
+    "tests/r0036-v1-isolation.test.cjs",
+    "tests/r0037-v1-wrapper-native.cjs",
+    "tests/r0038-f1-worker-dispose-inflight.test.cjs",
+    "tests/r0038-f12-moon-lightkey-reset.test.cjs",
+    "tests/r0039-installer-probes.py",
+    "tests/r003a-cloud-wind-truth.test.cjs",
+    "tests/r003a-docs-truth.test.cjs",
+    "tests/r0040-rain-red.cjs",
+    "tests/r0041-presenter-census.test.cjs",
+    "tests/r0041-preview-clear.test.cjs",
+    "tests/radar-acquisition-scope.test.cjs",
+    "tests/real-sky/chromium_startup_defaults_test.py",
+    "tests/real-sky/cloud-transfer.test.mjs",
+    "tests/real-sky/cp9-elevation.test.mjs",
+    "tests/real-sky/cp9-mask-performance.test.mjs",
+    "tests/real-sky/cp9-native-qa.test.mjs",
+    "tests/real-sky/cp9-ownership-age.test.mjs",
+    "tests/real-sky/cp9-page-lifecycle.test.mjs",
+    "tests/real-sky/cp9-presentation-cache.test.mjs",
+    "tests/real-sky/cp9-scintillation.test.mjs",
+    "tests/real-sky/cp9-worker-policy.test.mjs",
+    "tests/real-sky/cp9_browser_runtime_test.py",
+    "tests/real-sky/first_complete_scene_test.py",
+    "tests/real-sky/generator_atomicity_test.py",
+    "tests/real-sky/geography_harness_test.py",
+    "tests/real-sky/initial_source_association_test.py",
+    "tests/real-sky/moon-projection-cache.test.mjs",
+    "tests/real-sky/moon-worker-fixture.test.mjs",
+    "tests/real-sky/moon_build_guard_test.py",
+    "tests/real-sky/moon_continuity_observer_test.py",
+    "tests/real-sky/moon_runtime_identity_test.py",
+    "tests/real-sky/native-assets.test.mjs",
+    "tests/real-sky/native-bootstrap.test.mjs",
+    "tests/real-sky/native-celestial-startup.test.mjs",
+    "tests/real-sky/native-cloud-unresolved.test.mjs",
+    "tests/real-sky/native-composition.test.mjs",
+    "tests/real-sky/native-construction-ownership.test.mjs",
+    "tests/real-sky/native-contract.test.mjs",
+    "tests/real-sky/native-display-geometry-cache.test.mjs",
+    "tests/real-sky/native-encoding.test.mjs",
+    "tests/real-sky/native-engine.test.mjs",
+    "tests/real-sky/native-first-paint.test.mjs",
+    "tests/real-sky/native-geometry-census.test.mjs",
+    "tests/real-sky/native-head-handoff.cjs",
+    "tests/real-sky/native-horizon.test.mjs",
+    "tests/real-sky/native-host-composition.test.mjs",
+    "tests/real-sky/native-host-encoding.test.mjs",
+    "tests/real-sky/native-host-streams.test.mjs",
+    "tests/real-sky/native-identity-minimality.test.mjs",
+    "tests/real-sky/native-lifecycle.test.mjs",
+    "tests/real-sky/native-lunar-boundaries.test.mjs",
+    "tests/real-sky/native-lunar-cache.test.mjs",
+    "tests/real-sky/native-lunar-component.test.mjs",
+    "tests/real-sky/native-lunar-display.test.mjs",
+    "tests/real-sky/native-lunar-fused.test.mjs",
+    "tests/real-sky/native-moon-admission.test.mjs",
+    "tests/real-sky/native-pinned-contrast.test.mjs",
+    "tests/real-sky/native-prayer-arc-samples.test.cjs",
+    "tests/real-sky/native-preservation.test.mjs",
+    "tests/real-sky/native-preview-host.test.mjs",
+    "tests/real-sky/native-preview-lifecycle.test.mjs",
+    "tests/real-sky/native-preview.test.mjs",
+    "tests/real-sky/native-rate-availability.test.mjs",
+    "tests/real-sky/native-solar-publication.test.mjs",
+    "tests/real-sky/native-solar-startup.test.cjs",
+    "tests/real-sky/native-star-preview.test.mjs",
+    "tests/real-sky/native-startup-critical-path.test.mjs",
+    "tests/real-sky/native-startup-handoff.test.cjs",
+    "tests/real-sky/native-weather-withdrawal.test.mjs",
+    "tests/real-sky/native-worker-lunar-display.test.mjs",
+    "tests/real-sky/native_entry_order_test.py",
+    "tests/real-sky/native_horizon_build_test.py",
+    "tests/real-sky/native_spectral_cache_build_test.py",
+    "tests/real-sky/platform_acceptance_test.py",
+    "tests/real-sky/playback_publication_gate_test.py",
+    "tests/real-sky/presented_sky_owner_test.py",
+    "tests/real-sky/r0034-a1-aureole-lattice.test.mjs",
+    "tests/real-sky/r0035-scintillation.test.mjs",
+    "tests/real-sky/spectral-fit-cache-generated.test.mjs",
+    "tests/real-sky/spectral-fit-cache-mutations.test.mjs",
+    "tests/real-sky/spectral-fit-cache-oracle.test.mjs",
+    "tests/real-sky/spectral-fit-cache-state.test.mjs",
+    "tests/render-liveness-containment.test.cjs",
+    "tests/rlgwo-docs-contract.cjs",
+    "tests/rlgwo/prayer-browser-fixture.cjs",
+    "tests/rlgwo/r0007-public-observer-control.cjs",
+    "tests/site-elevation-binding.test.cjs",
+    "tests/test_install_select_asset.py",
+    "tests/test_installer_preview_normal_profile.py",
+    "tests/test_native_regression_runner.py",
+    "tests/test_r0007_font_ingress.py",
+    "tests/test_r0007_native_qualification.py",
+    "tests/test_r0007_native_request.py",
+    "tests/test_r0007_operation_timing.py",
+    "tests/test_r0007_public_delivery.py",
+    "tests/test_r000f_native_helpers.py",
+    "tests/test_r0028_channel_scopes.py",
+    "tests/test_r0028_fixture_evaluations.py",
+    "tests/test_r0028_interruption_evidence.py",
+    "tests/test_r0028_mutation_sites.py",
+    "tests/test_r0028_node_runtime.py",
+    "tests/test_r0028_outcome_model.py",
+    "tests/test_r0028_python_runtime.py",
+    "tests/test_r0028_scientific_binding.py",
+    "tests/test_r0028_scientific_inventory.py",
+    "tests/test_r0028_source_binding.py",
+    "tests/test_r0028_structured_evidence.py",
+    "tests/test_r0028_unittest_outcomes.py",
+    "tests/test_r002a_qualification.py",
+    "tests/test_regression_ledger.py",
+    "tests/test_solar_continuity.py",
+    "tests/test_verify_v1_pages.py",
+    "tests/timezone-authority-state.test.cjs",
+    "tests/v1_browser.py",
+    "tests/v1_limitations.test.cjs",
+    "tests/v1_storage.cjs",
+    "tests/vm-watchdog.cjs",
+    "tests/vm-watchdog.test.cjs",
+    "tests/weather-effects-contract.test.cjs",
+    "tests/weather-forecast-fixture.js",
+    "tests/weather-no-timetable-assembly.test.py",
+    "tests/weather-no-timetable-fixture.cjs",
+    "tests/weather-no-timetable-handoff.test.cjs",
+    "tests/weather-no-timetable-native-oracles.test.py",
+    "tests/weather-no-timetable-withdrawal.test.cjs",
+    "tests/weather-preview-range.test.cjs",
+    "tests/weather-remaining-fixture.cjs",
+    "tests/weather-renewal-fixture.cjs",
+    "tests/weather-renewal-miss.test.cjs",
+    "tests/weather-renewal-mutations.test.cjs",
+    "tests/weather-renewal-state.test.cjs",
+    "tests/weather-retry-clock-fixture.cjs",
+    "tests/weather-retry-clock-mutations.test.cjs",
+    "tests/weather-retry-clock-state.test.cjs",
+    "tests/weather-withdrawal-authority.test.cjs",
+    "tests/weather-withdrawal-mutations.test.cjs",
+    "tools/qa/test_run_r0021_native_sanitize.py",
+    "tools/qualification/test_installer_preview_linux_namespace_probe.py",
+    "tools/test_moon.py"
+  ],
+  "setups": [
+    {
+      "name": "native-runner-contract",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/test_native_regression_runner.py",
+          "available": true,
+          "sha256": "ae04adfc0ef65d2421392bc297707e60a64a1287c86b9b0499f87d29e8993c24"
+        },
+        {
+          "path": "tools/cp9/run_native_regressions.py",
+          "available": true,
+          "sha256": "4812089649274d4fc2e231d8cbcf7c3c13b8dd8fc8cf198ff0d65f71bab37254"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "native-test-glob",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/builder-preview-publication-mutations.test.cjs",
+          "available": true,
+          "sha256": "91d6c95a283957c0ac7eb1cf7d3cdd24029504ecb84a5c473ed31a4039470259"
+        },
+        {
+          "path": "tests/builder-preview-publication.test.cjs",
+          "available": true,
+          "sha256": "bbeac573c7c265691fdf91ecd2ecde4555aed1d8f6f1a51bf1da4ac4349bbd9e"
+        },
+        {
+          "path": "tests/builder-reverse-admission-mutations.test.cjs",
+          "available": true,
+          "sha256": "710085fd7f941f14d1de5cff344ce8b2a3f2099106faba3aece7b0535ad825b8"
+        },
+        {
+          "path": "tests/builder-reverse-admission.test.cjs",
+          "available": true,
+          "sha256": "4423fe14d4c483412c77ed64a70f944d8ab500d5bcbb9b0ee272fa576a90f4c0"
+        },
+        {
+          "path": "tests/cache-retention.test.cjs",
+          "available": true,
+          "sha256": "c1e9fa4e4df1b580a1c55a157d33ad414e936b362aa16152b331458702846586"
+        },
+        {
+          "path": "tests/config-effects-mutations.test.cjs",
+          "available": true,
+          "sha256": "0c168b1c3103007bf5a22b2ba8e8f0d0d816b144d1235abb12e15e029dc69f05"
+        },
+        {
+          "path": "tests/config-effects-state.test.cjs",
+          "available": true,
+          "sha256": "4f504f3f3600b6b988d29cacedf20848cef4ef08c9e8016445402d8ba58f837e"
+        },
+        {
+          "path": "tests/hotfix-prayer-weather.test.cjs",
+          "available": true,
+          "sha256": "a3108643ec820593d8b0fbbe116beb8cf9e6100c2ebe251bf2d2c234be4942b7"
+        },
+        {
+          "path": "tests/location-admission-mutations.test.cjs",
+          "available": true,
+          "sha256": "df4c08a87748da6eb2b610b407e0179c09b0d5506c37c337fb381409d49e1619"
+        },
+        {
+          "path": "tests/location-admission-outcomes.test.cjs",
+          "available": true,
+          "sha256": "772d488d66ff986ee39db46156f8c4d0f0b4117e1ad8cb16952f989c8831c45d"
+        },
+        {
+          "path": "tests/moon-fixture-anchors.test.cjs",
+          "available": true,
+          "sha256": "79456cf5582d2c0d1133c0bf412a8b95991c1d2564fac5a441222a9d30eaa964"
+        },
+        {
+          "path": "tests/native-appearance-currentness.test.cjs",
+          "available": true,
+          "sha256": "fd10db2bd4e04ce26bc7055dd3ee282b7aa99cfa8da9c73c9ff64ed0a5d184a4"
+        },
+        {
+          "path": "tests/prayer-next-event-state.test.cjs",
+          "available": true,
+          "sha256": "3671ddda05287150269e58a1ebca5b94cfcbd908965e5db1425364c8c19ff696"
+        },
+        {
+          "path": "tests/prayer-presentation-residuals.test.cjs",
+          "available": true,
+          "sha256": "3aac9adbce9e74e0769d4313592ffc1d69c6771ca1dcf984aac47aa66fa21e0c"
+        },
+        {
+          "path": "tests/r0002-admission.test.cjs",
+          "available": true,
+          "sha256": "47f0d9ff7f9382e80308a53741a463ce8a465f13f71dc84995f534b98da6abe3"
+        },
+        {
+          "path": "tests/r0003-ownership.test.cjs",
+          "available": true,
+          "sha256": "ebd7984160246c08ac748b7b6467b28150a1492bf531c48968b8f6933894bfd4"
+        },
+        {
+          "path": "tests/r0004-boot-day.test.cjs",
+          "available": true,
+          "sha256": "92f4342c939c25f37f9af260f6cbfd356b660af23489adf5b08481a7e60a2c8b"
+        },
+        {
+          "path": "tests/r0004-currentness-controls.test.cjs",
+          "available": true,
+          "sha256": "20c4ebe2e13e78a45d3ee015af07e767095ebd50afc6f20cb5f8120ef3e47a56"
+        },
+        {
+          "path": "tests/r0005-adoption.test.cjs",
+          "available": true,
+          "sha256": "b773a31b6b98e6a6ff1e023ac1068f5395a5d3367e0a5fb972706a47159bdd12"
+        },
+        {
+          "path": "tests/r0005-day-return.test.cjs",
+          "available": true,
+          "sha256": "ca9a47a1f249e7638e573f5e3681c353eb623a50cf3763dfc7279b59245055f2"
+        },
+        {
+          "path": "tests/r0006-recovery.test.cjs",
+          "available": true,
+          "sha256": "46e863b386bbfe2d0c983cc9a9425271a89211e457080cbc0613ae855512fc4e"
+        },
+        {
+          "path": "tests/r0007-async-observation.test.cjs",
+          "available": true,
+          "sha256": "758ed6fdc5f0315b5acd895dac1c6bca52a74c4e613c26f494473da613985cdf"
+        },
+        {
+          "path": "tests/r0007-font-gate.test.cjs",
+          "available": true,
+          "sha256": "1513ffe1b378600e372a43b5b23b99f9d7dd4fed8ce5ce38070315352d054a39"
+        },
+        {
+          "path": "tests/r0007-font-use.test.cjs",
+          "available": true,
+          "sha256": "61bed437e90b02120d17f419bfaec0624fd3d1d7c92f29b1159414740566c341"
+        },
+        {
+          "path": "tests/r0007-recovery-precondition.test.cjs",
+          "available": true,
+          "sha256": "b80085e90afe68b94cea4d108206e0446e97796734abb828506084ccfa44a6f4"
+        },
+        {
+          "path": "tests/r000a-markers.test.cjs",
+          "available": true,
+          "sha256": "dcfa146688ff1d17b8803dc784928ed9546a4bf93bd09b77540b1479a5a741f2"
+        },
+        {
+          "path": "tests/r000b-remaining.test.cjs",
+          "available": true,
+          "sha256": "b0c598737a5f249d04b457a99bb5f42cf7747b8cc3d8873c4316d47014fe093c"
+        },
+        {
+          "path": "tests/r000c-weather.test.cjs",
+          "available": true,
+          "sha256": "5e63051d3a172c45a4ac6c4bcd831db9680d3d71e11e929f5d594d37ea279c8c"
+        },
+        {
+          "path": "tests/r000d-weather.test.cjs",
+          "available": true,
+          "sha256": "48896005e85b914ad32062c413f97724af5ba556045e59f3aa1a179bff0b0152"
+        },
+        {
+          "path": "tests/r0017-adapters.test.cjs",
+          "available": true,
+          "sha256": "ca4be8789b0beb127a2e3d226dd952face79ae8412f13d8b927f9236c9faaef8"
+        },
+        {
+          "path": "tests/r0018-prayer-row-status.test.cjs",
+          "available": true,
+          "sha256": "e41c4c8e271785d5e97ddc4f4e2099b4142b13623d8c8b4aa70dfbfe1ef9c58a"
+        },
+        {
+          "path": "tests/r0024-cloud-expiry.test.cjs",
+          "available": true,
+          "sha256": "7df86f4b39bf5222a3368590e65484bbb5bd0f38d6d72bf4b67fa011cc59e8c6"
+        },
+        {
+          "path": "tests/r0024-information.test.cjs",
+          "available": true,
+          "sha256": "6a2d64351e47b7ff59e4d039988a6782b879111332233eda4a54c5b0c7ed3ed1"
+        },
+        {
+          "path": "tests/r0024-particle-origin.test.cjs",
+          "available": true,
+          "sha256": "33de2c9abfdfde90608620e62cf03fb32bb48eee59e5d78299109bbcdf356e24"
+        },
+        {
+          "path": "tests/r0024-response-zone.test.cjs",
+          "available": true,
+          "sha256": "a73d936c49de0ceaacf7434d199f2d92c5fcdc4c1e0dd2035f9b6345e2904555"
+        },
+        {
+          "path": "tests/r0024-weather.test.cjs",
+          "available": true,
+          "sha256": "c3a963d95caadf2ef5bcb074629354ab70febccb448a97255905a0d0662735d5"
+        },
+        {
+          "path": "tests/r0028-closure-index.test.cjs",
+          "available": true,
+          "sha256": "f0d51188d8f42f393efc34613d8434dd47d84ddde4a260ded3771c351fbbb188"
+        },
+        {
+          "path": "tests/r002b-pages-payload.test.cjs",
+          "available": true,
+          "sha256": "4bff2e0397b8d8771ca1fbe61d1110eaac49fbb079dc50339ea2f6a4f214a897"
+        },
+        {
+          "path": "tests/r002f-resume-prayer.test.cjs",
+          "available": true,
+          "sha256": "fe1bcb62b02f5e46bcba56c4fa4e59f0d891f1ed4deff0226f4193b851358941"
+        },
+        {
+          "path": "tests/r0030-reset-authority-mutations.test.cjs",
+          "available": true,
+          "sha256": "4f654dc9bb55b4ba917e28db9a6fdddd90236d8177bce66e91ebb9d03056ab1f"
+        },
+        {
+          "path": "tests/r0030-reset-authority.test.cjs",
+          "available": true,
+          "sha256": "db02e8b22f1e44a65c13ac28c5d25f308276d52246e415f2dc26e5e51a8d81e7"
+        },
+        {
+          "path": "tests/r0033-isolation-wiring.test.cjs",
+          "available": true,
+          "sha256": "b88ebfbeb7fb76b4b3dd2b9b98d7e1ccf186855a2dd667efd108628b9fad55db"
+        },
+        {
+          "path": "tests/r0033-isolation.test.cjs",
+          "available": true,
+          "sha256": "775c1f621044b664e139114f95f4cc94b5d5630e54f3f9966b305fb55d2b9f95"
+        },
+        {
+          "path": "tests/r0033-lunar-surface-gate.test.cjs",
+          "available": true,
+          "sha256": "8d179757ee5f8ad3d80bd5dd19084c6f7b7945791095e81c27b613feeefe2fc4"
+        },
+        {
+          "path": "tests/r0033-moonlight-gate-controls.test.cjs",
+          "available": true,
+          "sha256": "7f3399b39c146e629f38ad48d9fc75f45432c55025df3ff1e23bcea49784f28d"
+        },
+        {
+          "path": "tests/r0036-acquisition-flags.test.cjs",
+          "available": true,
+          "sha256": "fe0fd43b634e6ca5105f2b37e44c86358486f096cea497d6c6788e45f497b42a"
+        },
+        {
+          "path": "tests/r0036-diagnostic-purity.test.cjs",
+          "available": true,
+          "sha256": "d774638482b47abcf7454f1b0a19526199829a110de823884576988c725e5148"
+        },
+        {
+          "path": "tests/r0036-outcome-records.test.cjs",
+          "available": true,
+          "sha256": "49753cfef305d1ca9e0add83c304fa74dcbd3411e107e8e06ebeffde9e43f2e2"
+        },
+        {
+          "path": "tests/r0036-v1-isolation.test.cjs",
+          "available": true,
+          "sha256": "010c5708c06c20b33776fc78c4ba8484826206465269790a6e0d720849963376"
+        },
+        {
+          "path": "tests/r0038-f1-worker-dispose-inflight.test.cjs",
+          "available": true,
+          "sha256": "eb4fc1f81c0e8f855852b5c94322ba1e05bf26ed318bf3c28d054d852975b203"
+        },
+        {
+          "path": "tests/r0038-f12-moon-lightkey-reset.test.cjs",
+          "available": true,
+          "sha256": "c001125c7d837f6e92852a720e4cc9a3663640cc8ec34921b39ac5df041e27a8"
+        },
+        {
+          "path": "tests/r003a-cloud-wind-truth.test.cjs",
+          "available": true,
+          "sha256": "ba34df579f07794642dbda653e292cc98f091535de34f1c3cbfd3938c5a0c77e"
+        },
+        {
+          "path": "tests/r003a-docs-truth.test.cjs",
+          "available": true,
+          "sha256": "3bfd6d6e1c15c7503022265445e7e8fe4945615ee885c6464521f9549953f75a"
+        },
+        {
+          "path": "tests/r0041-presenter-census.test.cjs",
+          "available": true,
+          "sha256": "3a9e8e099eb3ee7f209b87423e5ef85d836e764bf51d66667b811a67a0fa5637"
+        },
+        {
+          "path": "tests/r0041-preview-clear.test.cjs",
+          "available": true,
+          "sha256": "5fc0653548afb16f92b01388b64265bd7a1c3c189de8ad00981bfcd2eef14036"
+        },
+        {
+          "path": "tests/radar-acquisition-scope.test.cjs",
+          "available": true,
+          "sha256": "65392f4b0c942a351f0d53ce177d795805685321fe08d6362294479ebaaa512e"
+        },
+        {
+          "path": "tests/render-liveness-containment.test.cjs",
+          "available": true,
+          "sha256": "034331b14c12d90a0a9616d11abc7c867f120290cb8d80dff3175771f0f5c120"
+        },
+        {
+          "path": "tests/site-elevation-binding.test.cjs",
+          "available": true,
+          "sha256": "a1dfca88a643ea30d13d01e60b456e863d6d93d4d8a785d66d1694af33f15918"
+        },
+        {
+          "path": "tests/timezone-authority-state.test.cjs",
+          "available": true,
+          "sha256": "351bf74f026962604915c8e15edb90c7e8a75d7a48ff1eceb8933375ba6e0110"
+        },
+        {
+          "path": "tests/v1_limitations.test.cjs",
+          "available": true,
+          "sha256": "d7d2e219c8db2f5def522335cecc425acacab499e74b1bfcdfb73c1a0bcf9e87"
+        },
+        {
+          "path": "tests/vm-watchdog.test.cjs",
+          "available": true,
+          "sha256": "20a252bfeb1c10737da2a475b91afee481c65f4fec046abac0d63cbe413861ba"
+        },
+        {
+          "path": "tests/weather-effects-contract.test.cjs",
+          "available": true,
+          "sha256": "f8492f5bd8795c4d048ffee99cc663409f043944866caa1b5ab8254f03dc7816"
+        },
+        {
+          "path": "tests/weather-no-timetable-handoff.test.cjs",
+          "available": true,
+          "sha256": "f1669a82fa40691e0179372b282a41a9e369147887cec8f89c6f88ad58b23110"
+        },
+        {
+          "path": "tests/weather-no-timetable-withdrawal.test.cjs",
+          "available": true,
+          "sha256": "9b6f05b636ac4761c4ee8a953ca9a9910d8d9738743a335f94234c84a64eccee"
+        },
+        {
+          "path": "tests/weather-preview-range.test.cjs",
+          "available": true,
+          "sha256": "46e731d81315efb869bf479595f11a55b9555d51ba45b2f686e27d4809347dbb"
+        },
+        {
+          "path": "tests/weather-renewal-miss.test.cjs",
+          "available": true,
+          "sha256": "8228204f70cc5aef1152389b6561810c41fdc6a1b85b7d5c5ad1c3884f225afb"
+        },
+        {
+          "path": "tests/weather-renewal-mutations.test.cjs",
+          "available": true,
+          "sha256": "6d2b29dbb1379fc4bfff0d1da285a8501bf6e7733397efcb584ad5860af0f201"
+        },
+        {
+          "path": "tests/weather-renewal-state.test.cjs",
+          "available": true,
+          "sha256": "08394bb137c0c03acf6e517f21333a98af8c34e3c5f079c8235f33c6533983d0"
+        },
+        {
+          "path": "tests/weather-retry-clock-mutations.test.cjs",
+          "available": true,
+          "sha256": "3aacb005001d44f304751405cebf4cba1cbd9cf6a7192a3c36586aa77b021c57"
+        },
+        {
+          "path": "tests/weather-retry-clock-state.test.cjs",
+          "available": true,
+          "sha256": "cf27b9c8e5160894fd4b8a6dafe257697df944541ba7391b2c35e77a49e447a8"
+        },
+        {
+          "path": "tests/weather-withdrawal-authority.test.cjs",
+          "available": true,
+          "sha256": "9e953d1d80675f99e39cbdf4c8b076ea4d3b4072682c8a2513d2d334c8dd0c59"
+        },
+        {
+          "path": "tests/weather-withdrawal-mutations.test.cjs",
+          "available": true,
+          "sha256": "b64a232d1f7c2944463ef497b2c4df440026ef213256ca2e752201f5d7e4e9b5"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "r0001-date-sinks",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/r0001-date-sinks.cjs",
+          "available": true,
+          "sha256": "3bda3752f2dd7be658561ea327f570a00f9d6c048b4114d88432c6e4651e4b8e"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "r0007-countdown",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/r0007-countdown.cjs",
+          "available": true,
+          "sha256": "ba08ccb04d8cca6c974dff58d63e989dcf5c34d2b80a1a81898e92c352c02ea5"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "r0008-timezone",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/r0008-timezone.cjs",
+          "available": true,
+          "sha256": "ecdf348d8d20c6ebfdfcfb016c75debfd9a2c8835557a82e5344a04b9c7fb130"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "r0009-date-selection",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/r0009-date-selection.cjs",
+          "available": true,
+          "sha256": "37d3d1d3ddee84314586035643302ad5b104e563359608af1266cc7b0668e16e"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "r000f-intent",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/r000f-intent.cjs",
+          "available": true,
+          "sha256": "273bdec89aea2f58921114ec14272f30703a40363afa3ec2ad3552058defe7e8"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "r000f-reset",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/r000f-reset.cjs",
+          "available": true,
+          "sha256": "cc758ef59a7391e0276eac13e52a00b1d2ab0e8d87dd6a8b314981fb107b593c"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "r0010-preferences",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/r0010-preferences.cjs",
+          "available": true,
+          "sha256": "5345a1037c3442188f4f1ad977c0f7daab1f6dd33fda9147aa6d6f7601df091c"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "r0011-storage",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/r0011-storage.cjs",
+          "available": true,
+          "sha256": "e5372c2ab6dc738a5fdf6df1701cd96b6b45ec47453cefd44d14cf831242b63d"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "r0012-clipboard",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/r0012-clipboard.cjs",
+          "available": true,
+          "sha256": "e141b31ea2c14d8c8eeccbc87821d4b34f5df51060b795c557254cc359776d15"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "r0012-effects",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/r0012-effects.cjs",
+          "available": true,
+          "sha256": "b8de4b709b5568b4d38bdc800754b7014f8010ceb8f1432b25dbfb3f717040e4"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "r0017-cloud-visibility",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/r0017-cloud-visibility.cjs",
+          "available": true,
+          "sha256": "b37fa7ef2e8ab11389b910b8f17b62b4adaa258ac7ec6121df6d55c3fc873df4"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "r0017-contract",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/r0017-contract.cjs",
+          "available": true,
+          "sha256": "99bb97328b77c8aa7019989bc50e102ec1e13da6a0fd9f12396c7003d8f71dd3"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "r0017-transport",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/r0017-transport.cjs",
+          "available": true,
+          "sha256": "8da94647d31930e18fd05d5018a9d8e42b09b224fc71425a153e218c1de220fe"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "r0017-weather",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/r0017-weather.cjs",
+          "available": true,
+          "sha256": "cc69d9c23c4de3d7fc8dcf8e5734f7cccd02097c3a9267980ea7258cae8e26a3"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "r0018-appearance",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/r0018-appearance.cjs",
+          "available": true,
+          "sha256": "6c565d3c93ec793e2ef86ee63422bbac5a18de6f4443252d4fd0de4cb4563f94"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "r0018-timetable-contrast",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/r0018-timetable-contrast.cjs",
+          "available": true,
+          "sha256": "6d25bbafd0d7755e91a19113ab062a5ed8a56bd182a40346e7fbb8860855fdb0"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [
+        {
+          "locator": "ed5e7afbd2fcf7a59050817e2a561bcdbfa9043d:index.html",
+          "available": true,
+          "blob": "e62cd75847e6d0db50ae3cd64b2f20bd158050f3",
+          "reason": null
+        }
+      ],
+      "reason": null
+    },
+    {
+      "name": "r0019-date-disclosure",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/r0019-date-disclosure.cjs",
+          "available": true,
+          "sha256": "c859dc81a8bb6101e45e88bdec29eeef6fe46d3bc050ffa4239e762ef0a8d701"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "r001a-radio",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/r001a-radio.cjs",
+          "available": true,
+          "sha256": "54c1d5fc51d51dbd35e3d61799a9de1df578ab18cb21ac234d4d35c5f31493c1"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "r001d-lifecycle",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/r001d-lifecycle.cjs",
+          "available": true,
+          "sha256": "5a751be6e5be97429f47345ada66f1442a7c3db8d71f2cd298a04fd922dd8f38"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "r001f-deadline",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/r001f-deadline.cjs",
+          "available": true,
+          "sha256": "608e0b69404038c200414f2074307ceb2886345f119782b5d8be289d4a214ac7"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "r0020-clock",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/r0020-clock.cjs",
+          "available": true,
+          "sha256": "058b81d644114c884da6b5f3f914cf3f7370776fc50e6806a984c4168556ff90"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "r0021-reveal",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/r0021-reveal.cjs",
+          "available": true,
+          "sha256": "21882dd38ca6f58494967248f40d621660a33b9181a34e7af2eca3950b2159e4"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        },
+        {
+          "path": "tools/cp9/assertion_sites.cjs",
+          "available": true,
+          "sha256": "5297f3bc0de0070cfefa129539d95c8a4f1a78a51c69e047f695cfbecec663a0"
+        },
+        {
+          "path": "tools/cp9/assertion_site_inventory.cjs",
+          "available": true,
+          "sha256": "6c1d99235993eb73f9ef7bb2f11bd8d8ddd2c69fc3e1df8f6515180620bc1f28"
+        }
+      ],
+      "history": [
+        {
+          "locator": "18ff14860ff41c084b1db5f396bb62aa9c22b1be:index.html",
+          "available": true,
+          "blob": "195b077d114ef24a56e88a7f3fe5f12f5587297e",
+          "reason": null
+        }
+      ],
+      "reason": null
+    },
+    {
+      "name": "r0022-baseline-balance",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/r0022-baseline-balance.cjs",
+          "available": true,
+          "sha256": "747bede05d4bc87c9d61a5403a1f01ce6bff4b0915f72dbf6b86903b7da1840e"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [
+        {
+          "locator": "fd2972ba64225fe9d6848e92497e6d0ed20ea624:index.html",
+          "available": true,
+          "blob": "796d08e38e8398bc290df74015e22fb1e1d3e69e",
+          "reason": null
+        },
+        {
+          "locator": "8b83df029966c203a503ab217d121c48b8ee6e8a:index.html",
+          "available": true,
+          "blob": "122f79d31b5bb92a374db9edcc04fbfbdd7a075f",
+          "reason": null
+        },
+        {
+          "locator": "18ff14860ff41c084b1db5f396bb62aa9c22b1be:index.html",
+          "available": true,
+          "blob": "195b077d114ef24a56e88a7f3fe5f12f5587297e",
+          "reason": null
+        },
+        {
+          "locator": "f71fef6ccf7e4efcb57b5a26688d2360461a3253:index.html",
+          "available": true,
+          "blob": "da7cfbb7263926cae378ebcc564a7b2dfffc3606",
+          "reason": null
+        }
+      ],
+      "reason": null
+    },
+    {
+      "name": "r0022-lunar-consumers",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/r0022-lunar-consumers.cjs",
+          "available": true,
+          "sha256": "095d0c1b6aa60172f085ac7c08654fed6c03fe913f5abaef09fabd7b8fa574f4"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "r0023-metadata",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/r0023-metadata.cjs",
+          "available": true,
+          "sha256": "34bc3a071dbebf807ef8503396fa6279b39f7d3a2121b3fa8fc35653f41a0ce8"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [
+        {
+          "locator": "fd2972ba64225fe9d6848e92497e6d0ed20ea624:index.html",
+          "available": true,
+          "blob": "796d08e38e8398bc290df74015e22fb1e1d3e69e",
+          "reason": null
+        },
+        {
+          "locator": "fd2972ba64225fe9d6848e92497e6d0ed20ea624:config.js",
+          "available": true,
+          "blob": "e82ca4b10a990f1741bdfac1f91caf31a48fe295",
+          "reason": null
+        }
+      ],
+      "reason": null
+    },
+    {
+      "name": "r0025-continuity",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/r0025-continuity.cjs",
+          "available": true,
+          "sha256": "48693fe9cbff4998cca3f4ed25a268445f47f75163aee14a9dcbec4d5f5724a8"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        },
+        {
+          "path": "tools/cp9/assertion_sites.cjs",
+          "available": true,
+          "sha256": "5297f3bc0de0070cfefa129539d95c8a4f1a78a51c69e047f695cfbecec663a0"
+        },
+        {
+          "path": "tools/cp9/assertion_site_inventory.cjs",
+          "available": true,
+          "sha256": "6c1d99235993eb73f9ef7bb2f11bd8d8ddd2c69fc3e1df8f6515180620bc1f28"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "r0025-lifecycle",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/r0025-lifecycle.cjs",
+          "available": true,
+          "sha256": "bab8d1007d6241820de16f36a1559c7ef3b3e9c3f216061d583ed0bc832d2bcb"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        },
+        {
+          "path": "tools/cp9/assertion_sites.cjs",
+          "available": true,
+          "sha256": "5297f3bc0de0070cfefa129539d95c8a4f1a78a51c69e047f695cfbecec663a0"
+        },
+        {
+          "path": "tools/cp9/assertion_site_inventory.cjs",
+          "available": true,
+          "sha256": "6c1d99235993eb73f9ef7bb2f11bd8d8ddd2c69fc3e1df8f6515180620bc1f28"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "r0040-phase1-rain",
+      "status": "READY",
+      "files": [
+        {
+          "path": "src/native/index.html",
+          "available": true,
+          "sha256": "a9545ee8b9a1d1c71422642c0cef9893047f8c9c7ba6c55fbae71d857278afce"
+        },
+        {
+          "path": "docs/state-contracts/R0040.md",
+          "available": true,
+          "sha256": "99fc388792e17891a1a307a60d19ce7b22543977bb265de381f830428d5007d6"
+        },
+        {
+          "path": "tests/r0040-rain-red.cjs",
+          "available": true,
+          "sha256": "4a3d08dec492257539bd4a7af298bf5a6b92f9d83ac79a97af490cbbb07d91f5"
+        },
+        {
+          "path": "tools/cp9/row_inventory.cjs",
+          "available": true,
+          "sha256": "2aabc16222aacd2c52e317551f2a6d53ebf230a67f881e547353e08d19dbdb23"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "native-test-glob-mjs",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/r000b-sky-withdrawal.test.mjs",
+          "available": true,
+          "sha256": "7f37bb3158d7c886bd74feb61f219cb88881f6b75d2fed72f581d326a79f4037"
+        },
+        {
+          "path": "tests/r0022-paint-cost.test.mjs",
+          "available": true,
+          "sha256": "17cbc10bb660de89368d384e62e0ca9b92b05db2e028e45a0313e52084db418d"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "r0009-date-mutations",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/r0009-date-mutations.cjs",
+          "available": true,
+          "sha256": "bc7df2fd0698194039bba85b9904e241004287bcf283590951e5a111b3a81e39"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "r000f-mutations",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/r000f-mutations.cjs",
+          "available": true,
+          "sha256": "869ff66fabe01bca747afc6a9efa5ac4b3b19217f72655a1f1793cbeb5264dd7"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "r000f-reset-mutations",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/r000f-reset-mutations.cjs",
+          "available": true,
+          "sha256": "5881b3a26a251aaf5a10d85da6596d253056e684abfff1784980e0eb03d8506e"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "r0010-mutations",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/r0010-mutations.cjs",
+          "available": true,
+          "sha256": "b06dac078d1cfbc68369dadd0a6f70f73272f6a0638e5dada8dd3331d00a4af5"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "r0036-mutations",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/r0036-mutations.cjs",
+          "available": true,
+          "sha256": "ad2aec8cb50c35cd587427a97503de4d8b533a4ae539df99d669b3184f9367db"
+        },
+        {
+          "path": "tests/r0036-diagnostic-purity.test.cjs",
+          "available": true,
+          "sha256": "d774638482b47abcf7454f1b0a19526199829a110de823884576988c725e5148"
+        },
+        {
+          "path": "tests/r0036-outcome-records.test.cjs",
+          "available": true,
+          "sha256": "49753cfef305d1ca9e0add83c304fa74dcbd3411e107e8e06ebeffde9e43f2e2"
+        },
+        {
+          "path": "tests/r0036-acquisition-flags.test.cjs",
+          "available": true,
+          "sha256": "fe0fd43b634e6ca5105f2b37e44c86358486f096cea497d6c6788e45f497b42a"
+        },
+        {
+          "path": "moon/tests/r0036-observe.test.cjs",
+          "available": true,
+          "sha256": "2bf1752f0cd3c9a1d9ca5f8223bbc96d5d8ed01b45468065d18a72f6ba6e6a4b"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "r0011-mutations",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/r0011-mutations.cjs",
+          "available": true,
+          "sha256": "fcd66a43dec786e7e66063c70ffd8dbeb166687f13aa85a4e3e409d475c49be8"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "r0012-effects-mutations",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/r0012-effects-mutations.cjs",
+          "available": true,
+          "sha256": "396a4ebd22546d0339683c08df80d9c8c55786ee924faeacf7b7bbe6b8fb49f6"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "r0012-mutations",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/r0012-mutations.cjs",
+          "available": true,
+          "sha256": "1decd8f6f72ed13a3be890e110da828224abe4eb4cf2d143e4e5d92bc6bdf92b"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "r0018-appearance-mutations",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/r0018-appearance-mutations.cjs",
+          "available": true,
+          "sha256": "f22cb5ce89d9bf49d436b2e7ba883c9e1c4742fe222d3c85ed1a46db56484300"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "r001a-mutations",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/r001a-mutations.cjs",
+          "available": true,
+          "sha256": "933346cbca0bca4f0cd853b2f282e40a318f741b296ddaa4ce81f0bc5cb56822"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "r001d-diagnostics",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/r001d-diagnostics.cjs",
+          "available": true,
+          "sha256": "3827504fab53264c61e96e003a976cc900fb1b4d64f3f4e193c999afb2dcbe0f"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "r001d-mutations",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/r001d-mutations.cjs",
+          "available": true,
+          "sha256": "5a5478e6352758dba1404b62f2db5906a975a1ebc5c9f15928a3745797e7d190"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "r001f-mutations",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/r001f-mutations.cjs",
+          "available": true,
+          "sha256": "f1cac3d15ed01aa52e636726647ab91e37e09960ca3c6390ad97980f763d1c28"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "r0022-native-navigation",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/r0022-native-navigation.cjs",
+          "available": true,
+          "sha256": "243197fc3febbfdc4526f5c04409be796b56633b51a575b89c6e75163e33a61e"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "r0023-mutations",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/r0023-mutations.cjs",
+          "available": true,
+          "sha256": "932b961bb7b464fc115369ded54e1945a0a89894f68aea50cb86360f3aecb4e8"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "r0025-mutations",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/r0025-mutations.cjs",
+          "available": true,
+          "sha256": "2553e16a661830de7383095823e5cd4e3190a12859af7818b5cbf3b414099ea3"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        },
+        {
+          "path": "tools/cp9/assertion_sites.cjs",
+          "available": true,
+          "sha256": "5297f3bc0de0070cfefa129539d95c8a4f1a78a51c69e047f695cfbecec663a0"
+        },
+        {
+          "path": "tools/cp9/assertion_site_inventory.cjs",
+          "available": true,
+          "sha256": "6c1d99235993eb73f9ef7bb2f11bd8d8ddd2c69fc3e1df8f6515180620bc1f28"
+        },
+        {
+          "path": "tools/cp9/assertion_evidence.py",
+          "available": true,
+          "sha256": "a45f330271856f7b6d136874a280a63b6135a60ffafe29126a4579e711ad17b4"
+        },
+        {
+          "path": "tools/cp9/mutation_credit.cjs",
+          "available": true,
+          "sha256": "606d59707a0da10997daba5f26f4bbf0b73916319a97b79e2e05dc38e8493a74"
+        },
+        {
+          "path": "tools/cp9/mutation_child_evidence.py",
+          "available": true,
+          "sha256": "ceb89ea06d0f6241ed3b0d95e63e35fc642c5955fda9ceb6f8728795ad05efc1"
+        },
+        {
+          "path": "tools/cp9/runtime_evidence.py",
+          "available": true,
+          "sha256": "3f59734262d0fb067a4152bf0a200587494a6cc80f8406cb9c5e7eafeba89302"
+        },
+        {
+          "path": "tools/cp9/node_runtime_evidence.cjs",
+          "available": true,
+          "sha256": "27a703af32def7dcac6b247dab2532b9dfc7cc1f4db39a3bab7dafe500c00e9d"
+        },
+        {
+          "path": "tests/r0021-reveal.cjs",
+          "available": true,
+          "sha256": "21882dd38ca6f58494967248f40d621660a33b9181a34e7af2eca3950b2159e4"
+        },
+        {
+          "path": "tests/r0025-continuity.cjs",
+          "available": true,
+          "sha256": "48693fe9cbff4998cca3f4ed25a268445f47f75163aee14a9dcbec4d5f5724a8"
+        },
+        {
+          "path": "tests/r0025-lifecycle.cjs",
+          "available": true,
+          "sha256": "bab8d1007d6241820de16f36a1559c7ef3b3e9c3f216061d583ed0bc832d2bcb"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "rlgwo-docs-contract",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/rlgwo-docs-contract.cjs",
+          "available": true,
+          "sha256": "4bf292951aad293b25b6dd934a3c8833a92716f5fca100d6484be47ca61eacb2"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "v1_storage",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/v1_storage.cjs",
+          "available": true,
+          "sha256": "b79dfdd54164f1d0ff5df86b78b35ebfdc73d5c2ee89a6ceb8a89a64cc4bbed5"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "r0022-lunar-consumers-direct",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/r0022-lunar-consumers.cjs",
+          "available": true,
+          "sha256": "095d0c1b6aa60172f085ac7c08654fed6c03fe913f5abaef09fabd7b8fa574f4"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "tools-qa-r0021-native-sanitize",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tools/qa/test_run_r0021_native_sanitize.py",
+          "available": true,
+          "sha256": "ad63685284dd4a4fd2b4f50185d348389be81d1a829c378a3abd48f19d17353d"
+        },
+        {
+          "path": "tools/qa/run_r0021_native.py",
+          "available": true,
+          "sha256": "65c4419505cc36bc6706727efae8c541673994bc34d8de967cb154af30205046"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "real-sky-moon-projection-cache",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/real-sky/moon-projection-cache.test.mjs",
+          "available": true,
+          "sha256": "f5229193ff8e2bbe09ae2e345a70b6d9e385eb9fa5e77f9718d62bbef51ec9d4"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "real-sky-native-lunar-boundaries",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/real-sky/native-lunar-boundaries.test.mjs",
+          "available": true,
+          "sha256": "f50e240d8b377e96884c149c0fa0eefbda27ad3b7317321be7191b38a209ef1e"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "real-sky-mjs",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/real-sky/cloud-transfer.test.mjs",
+          "available": true,
+          "sha256": "60a2dfde751377e0e580d250f2a467d8a99bc463d7980a4165d1e8f2a618878e"
+        },
+        {
+          "path": "tests/real-sky/cp9-elevation.test.mjs",
+          "available": true,
+          "sha256": "ba0a430080db01c3a53e900c14627eb4baee859cd7fd81488ec049fb84a10379"
+        },
+        {
+          "path": "tests/real-sky/cp9-mask-performance.test.mjs",
+          "available": true,
+          "sha256": "e2c8dc13cb5d9374b4ec767c997b31181c32749e59a43752944b01ecf43d0327"
+        },
+        {
+          "path": "tests/real-sky/cp9-native-qa.test.mjs",
+          "available": true,
+          "sha256": "d728b03dc64a63968bd6439f256c745437613707b5c5ecbdf993bcf02516608b"
+        },
+        {
+          "path": "tests/real-sky/cp9-ownership-age.test.mjs",
+          "available": true,
+          "sha256": "511220791daf77154accd81a383d6d8719417a31623aa445481faded38adfd6e"
+        },
+        {
+          "path": "tests/real-sky/cp9-page-lifecycle.test.mjs",
+          "available": true,
+          "sha256": "7c55b503a28654653385c5eb1f187945381c5140e8b971644fa2a7c85412ffe9"
+        },
+        {
+          "path": "tests/real-sky/cp9-presentation-cache.test.mjs",
+          "available": true,
+          "sha256": "087e845b9617b693c67d0496daefa2a421e34c7325622d0073975b3e8fb37b9a"
+        },
+        {
+          "path": "tests/real-sky/cp9-scintillation.test.mjs",
+          "available": true,
+          "sha256": "ee0673896e28bc92228e18e69c574078e165ddd8a4d9aa8ae3b3bfbd192e1b00"
+        },
+        {
+          "path": "tests/real-sky/cp9-worker-policy.test.mjs",
+          "available": true,
+          "sha256": "649ab0f25ea58b4aa31945ff630ca7d046311895c2d92efce9c3e524ebbddfce"
+        },
+        {
+          "path": "tests/real-sky/moon-worker-fixture.test.mjs",
+          "available": true,
+          "sha256": "000385272d354c1ee921cb5d6e217221834d723fa36dedf90421504e1a2bbbef"
+        },
+        {
+          "path": "tests/real-sky/native-assets.test.mjs",
+          "available": true,
+          "sha256": "3f64d6223d9289e4b676c675139402e3a0f1cac3816a55308614c32f83f62893"
+        },
+        {
+          "path": "tests/real-sky/native-bootstrap.test.mjs",
+          "available": true,
+          "sha256": "8d751384617ada639c488eb5a4b2c0faad8ef9d80979236b6a8b1090f883782c"
+        },
+        {
+          "path": "tests/real-sky/native-celestial-startup.test.mjs",
+          "available": true,
+          "sha256": "36e9c44343d76047be0e6a50199057f290b0712f478c609b8bd422c07f91f46d"
+        },
+        {
+          "path": "tests/real-sky/native-cloud-unresolved.test.mjs",
+          "available": true,
+          "sha256": "b89b7a8d0226ebfb5668d6c3e7b6e412ba98796fc8b1b19b9585d75deb53fe2c"
+        },
+        {
+          "path": "tests/real-sky/native-composition.test.mjs",
+          "available": true,
+          "sha256": "5831fcb27611ceeeb240dc42d4b2a8b98af81bd35c8c282be39b195465723a90"
+        },
+        {
+          "path": "tests/real-sky/native-construction-ownership.test.mjs",
+          "available": true,
+          "sha256": "9fa77f24b9911b42c59278d95b0b0c1a0b387880b17fbdb7f67c36fb0a7286b3"
+        },
+        {
+          "path": "tests/real-sky/native-contract.test.mjs",
+          "available": true,
+          "sha256": "c77c58ff04752e60d525c6e289681a3f4132c83fcb3efcdb66dbe06d1168e449"
+        },
+        {
+          "path": "tests/real-sky/native-display-geometry-cache.test.mjs",
+          "available": true,
+          "sha256": "22cdeeea16df123b2adcf55c1bb2025edb3726d57d42f5cc19e29af8724b20e2"
+        },
+        {
+          "path": "tests/real-sky/native-encoding.test.mjs",
+          "available": true,
+          "sha256": "e9cea0b936fb63e5ff895b13dc32de168b2b2d568f064d62dba7088d3d777e4c"
+        },
+        {
+          "path": "tests/real-sky/native-engine.test.mjs",
+          "available": true,
+          "sha256": "e295994a6e3dc13d2760c358849973b8fb4fcc02f4b84106e19802539a65c0a9"
+        },
+        {
+          "path": "tests/real-sky/native-first-paint.test.mjs",
+          "available": true,
+          "sha256": "446ef428ff12c73b6e439965c6193dfba5e652aebf222134e02523abf3284833"
+        },
+        {
+          "path": "tests/real-sky/native-geometry-census.test.mjs",
+          "available": true,
+          "sha256": "224491392e067bad08451558f42f62f58ef7723b372fee748757480ce079bf8c"
+        },
+        {
+          "path": "tests/real-sky/native-horizon.test.mjs",
+          "available": true,
+          "sha256": "019fda15730021d6606e7711e158c4839a8e87bc74aa99122071dc7f23e0f256"
+        },
+        {
+          "path": "tests/real-sky/native-host-composition.test.mjs",
+          "available": true,
+          "sha256": "4014174619c1015eeb4e28ed82f4427f3817a53d0b97e4a106a9e9dcaa0da386"
+        },
+        {
+          "path": "tests/real-sky/native-host-encoding.test.mjs",
+          "available": true,
+          "sha256": "0fae41194c967cc19c2b5deb22599a6caa535ea8415e575bdea9ad528d6e4fc6"
+        },
+        {
+          "path": "tests/real-sky/native-host-streams.test.mjs",
+          "available": true,
+          "sha256": "5095e9b3da478ec286616bb8c655b4da22afd51b0e90c98a0d831280da0b09ca"
+        },
+        {
+          "path": "tests/real-sky/native-identity-minimality.test.mjs",
+          "available": true,
+          "sha256": "bca3e4d23edac32f76ee7b1e469a999b0c1e70fd7d2c94e62bdf618b75b7f1df"
+        },
+        {
+          "path": "tests/real-sky/native-lifecycle.test.mjs",
+          "available": true,
+          "sha256": "cab8ade0346eb097cb3c64e65cf8b3828e2447d2a9f368da3cce4bfd0c947026"
+        },
+        {
+          "path": "tests/real-sky/native-lunar-cache.test.mjs",
+          "available": true,
+          "sha256": "9ce088ee265c8bdfb8d4d7453052c63b10d1bf47258301ac31849e35c01e2cc9"
+        },
+        {
+          "path": "tests/real-sky/native-lunar-component.test.mjs",
+          "available": true,
+          "sha256": "2dcc6ed9af33b337d4f2a035085231220a3fdef063737f9637692fbbe8b19873"
+        },
+        {
+          "path": "tests/real-sky/native-lunar-display.test.mjs",
+          "available": true,
+          "sha256": "206137a0b3d195a9568984b2277df5582d800cc3559f566921a53ad841ac2436"
+        },
+        {
+          "path": "tests/real-sky/native-lunar-fused.test.mjs",
+          "available": true,
+          "sha256": "726c60f5f63ec30fe1d573d611e8ebfa9fecc1084b0c5b711b28c048d58f1b74"
+        },
+        {
+          "path": "tests/real-sky/native-moon-admission.test.mjs",
+          "available": true,
+          "sha256": "8005377faebf0b1f4731d9b9b7d0a58e1810023f51d3fb7e463a5a2c02e83ee2"
+        },
+        {
+          "path": "tests/real-sky/native-pinned-contrast.test.mjs",
+          "available": true,
+          "sha256": "3d15a321a48c3d081a629e1b7374327f7d7738f1230dc8c5628d66f7fd92b850"
+        },
+        {
+          "path": "tests/real-sky/native-preservation.test.mjs",
+          "available": true,
+          "sha256": "b188530d3ef1d7d38cdc83cd8bc979285dfcdde4cee6afe2e57c5626f0d4b492"
+        },
+        {
+          "path": "tests/real-sky/native-preview-host.test.mjs",
+          "available": true,
+          "sha256": "7ab93000a30edb219de1a2a56e70b84da6a17879396fcdb983ad0ae565de20b8"
+        },
+        {
+          "path": "tests/real-sky/native-preview-lifecycle.test.mjs",
+          "available": true,
+          "sha256": "8431fc6d5e0b12cd0d3f94cbc4692d4af2c9808c300c991bb66041f769d9fcdb"
+        },
+        {
+          "path": "tests/real-sky/native-preview.test.mjs",
+          "available": true,
+          "sha256": "a7c2a64269ee59b424481e75081b582c63f36506686786836591674ec35278eb"
+        },
+        {
+          "path": "tests/real-sky/native-rate-availability.test.mjs",
+          "available": true,
+          "sha256": "b68e1ac889e63c633ce39480b185381d25bccdc927bf907b4a4e20154304a808"
+        },
+        {
+          "path": "tests/real-sky/native-solar-publication.test.mjs",
+          "available": true,
+          "sha256": "c36416bae3e60dda39406f2f99804353a14660435388a0e64eb19b234d982e24"
+        },
+        {
+          "path": "tests/real-sky/native-star-preview.test.mjs",
+          "available": true,
+          "sha256": "c8ce5ed6d5ee0e99947267c2399fca0e1a64e5703fc9666218f32d05bad8adc4"
+        },
+        {
+          "path": "tests/real-sky/native-startup-critical-path.test.mjs",
+          "available": true,
+          "sha256": "9d25cf91cd63f53c4828112f5dfb74e3931a7f46135e2a0cf5eecc186571f450"
+        },
+        {
+          "path": "tests/real-sky/native-weather-withdrawal.test.mjs",
+          "available": true,
+          "sha256": "3297ba2119eff22ecc0229cc09f8454a708db921fa701f7aebaa670c25efea3b"
+        },
+        {
+          "path": "tests/real-sky/native-worker-lunar-display.test.mjs",
+          "available": true,
+          "sha256": "c56a18334e327e215c9ef0a75c4815bdeb34724f705d01e107acc9a0461297f7"
+        },
+        {
+          "path": "tests/real-sky/spectral-fit-cache-generated.test.mjs",
+          "available": true,
+          "sha256": "7674b1cf5d07c72143a1a779b82441821122c9892d213d602e81e52c9d90d3c8"
+        },
+        {
+          "path": "tests/real-sky/spectral-fit-cache-mutations.test.mjs",
+          "available": true,
+          "sha256": "889792c5d72acba4925f9522d60d0d658d81b00c7b563b2ae03ae4be2041f2a3"
+        },
+        {
+          "path": "tests/real-sky/spectral-fit-cache-oracle.test.mjs",
+          "available": true,
+          "sha256": "1177536f004bac1f70299e68a9393a06ba659ce52e1b767ab5b04e7e8510c368"
+        },
+        {
+          "path": "tests/real-sky/spectral-fit-cache-state.test.mjs",
+          "available": true,
+          "sha256": "d4e584550ec8c7dd7702687b50c418af181438bc094c8bcb2ab9435dcdc0afa9"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "real-sky-cjs",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/real-sky/native-prayer-arc-samples.test.cjs",
+          "available": true,
+          "sha256": "797620dbd62c49e81b3c724def2e215219b74bd45621213ac669cd7bd197b51d"
+        },
+        {
+          "path": "tests/real-sky/native-solar-startup.test.cjs",
+          "available": true,
+          "sha256": "47850abbc813930bacc53a62e268558744b22ea29533804de349c8fced3a7edc"
+        },
+        {
+          "path": "tests/real-sky/native-startup-handoff.test.cjs",
+          "available": true,
+          "sha256": "ac10381ac93120a7ac951f62b5162fce7575f8b5775134c80a639cf49e0ff587"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "real-sky-native-head-handoff",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/real-sky/native-head-handoff.cjs",
+          "available": true,
+          "sha256": "f176f20b82dc8a82c1f2f806e26b4f852c25860024b7f012e006dae0fc9a0f51"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "moon-tests-cjs",
+      "status": "READY",
+      "files": [
+        {
+          "path": "moon/tests/asset-digest.test.cjs",
+          "available": true,
+          "sha256": "7e68728328d1b46945b531edaaae43e7f3c5c5ef279f773300b3045398abbff5"
+        },
+        {
+          "path": "moon/tests/compact-codec.test.cjs",
+          "available": true,
+          "sha256": "c02e63c53160b90a9c7cc022aa0fff4a54e2cf084fccef47223bdc7fe6e987ec"
+        },
+        {
+          "path": "moon/tests/engine-exclusivity.test.cjs",
+          "available": true,
+          "sha256": "c553f5f3c6663cc9f8801bbaf8277d2228b284180e98bf75fec8a425c6b65858"
+        },
+        {
+          "path": "moon/tests/host.test.cjs",
+          "available": true,
+          "sha256": "21167525f5f39cc5afbdb384f7ccc8997e776de0925dc006f8a812e71b050d18"
+        },
+        {
+          "path": "moon/tests/initial.test.cjs",
+          "available": true,
+          "sha256": "ee4eb75f956916e96b57a083efe92d68f418b74ed8bf6c8a694592f030783311"
+        },
+        {
+          "path": "moon/tests/kernel.test.cjs",
+          "available": true,
+          "sha256": "083a959e9252c7a2ca18a81c800980d477b9ba697d9adc205633f0993e73ac51"
+        },
+        {
+          "path": "moon/tests/native-instance-retirement.test.cjs",
+          "available": true,
+          "sha256": "f00b4148742f23ac9d19b49e4869a035ceb12edd4ddfd6c8bb802a4fec5b0d4b"
+        },
+        {
+          "path": "moon/tests/native-lunar-factors.test.cjs",
+          "available": true,
+          "sha256": "10afaf2c4433a02f7fd09d9e6dc3a5fce9d4e77e96d74cdefe1661e7fc25ad0d"
+        },
+        {
+          "path": "moon/tests/pool.test.cjs",
+          "available": true,
+          "sha256": "1b99d5dc0755eaff5b1cf65bb8a14f4df83bb65c0ca5ab8285d47bc47280f36c"
+        },
+        {
+          "path": "moon/tests/quality.test.cjs",
+          "available": true,
+          "sha256": "6b3d63d18158e0c9abececaa29064425c666c8c136242d39ed28b24ba0d781d0"
+        },
+        {
+          "path": "moon/tests/r0033-recovery.test.cjs",
+          "available": true,
+          "sha256": "ecf9a51dbbcdf5f0bdffb0ac4f270b28278f337c1e89ef46673c580e0b4de018"
+        },
+        {
+          "path": "moon/tests/r0036-observe.test.cjs",
+          "available": true,
+          "sha256": "2bf1752f0cd3c9a1d9ca5f8223bbc96d5d8ed01b45468065d18a72f6ba6e6a4b"
+        },
+        {
+          "path": "moon/tests/worker-pump.test.cjs",
+          "available": true,
+          "sha256": "0ef0ea561140750a0bf54ee34670869c551d3e4b5e1721fcfcd2ef866c077ef6"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "py-real-sky-chromium_startup_defaults_test",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/real-sky/chromium_startup_defaults_test.py",
+          "available": true,
+          "sha256": "ed1426827996230056e970e2fc8ed1012e82e39ed8a4f5305d5439eea6377b28"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "py-real-sky-cp9_browser_runtime_test",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/real-sky/cp9_browser_runtime_test.py",
+          "available": true,
+          "sha256": "c13f998a3996844028b5fc1ba84712bde2a40dd4e7893cc9001f584c37fcbb89"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "py-real-sky-first_complete_scene_test",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/real-sky/first_complete_scene_test.py",
+          "available": true,
+          "sha256": "4dfe62de5a39d632a7ffb6be7f01404de0f51988871f9da910bdd75fc66abc5f"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "py-real-sky-generator_atomicity_test",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/real-sky/generator_atomicity_test.py",
+          "available": true,
+          "sha256": "c81b1cc35236e580fd9d7dcf4d4aabc8745ebd2040bd6bda9d88f8a1affba60e"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "py-real-sky-geography_harness_test",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/real-sky/geography_harness_test.py",
+          "available": true,
+          "sha256": "6d201b68856c4252a3822c67cb9e36dc080ebc2a7cc59baf7ad28559c00f706b"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "py-real-sky-initial_source_association_test",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/real-sky/initial_source_association_test.py",
+          "available": true,
+          "sha256": "5f3e6251a2707b7fe7561aac5b2260ec51d5d16f63b1cb88e1a8c79e1a5b2507"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "py-real-sky-moon_build_guard_test",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/real-sky/moon_build_guard_test.py",
+          "available": true,
+          "sha256": "c1a55820b225509606215e7357bd6cb0f733371dfae368a9bed09fc63c878e48"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "py-real-sky-moon_runtime_identity_test",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/real-sky/moon_runtime_identity_test.py",
+          "available": true,
+          "sha256": "e4f125f4eb950954a5be8759fd362dd8e9f49b694d15c434c09648ecc90691b0"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "py-real-sky-native_entry_order_test",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/real-sky/native_entry_order_test.py",
+          "available": true,
+          "sha256": "14cc6b81af142ddfdc1cee45138184fff825017aaf7f62fee55f465106246066"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "py-real-sky-native_horizon_build_test",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/real-sky/native_horizon_build_test.py",
+          "available": true,
+          "sha256": "05798801d3e76cc2c4d3d9946bdb90278a76caa75d0c3de5882d2fffbb7bcb0b"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "py-real-sky-native_spectral_cache_build_test",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/real-sky/native_spectral_cache_build_test.py",
+          "available": true,
+          "sha256": "36f2c27d75cfb0c3453c1304357c998ff5b0e30725896d68173f67a689bce76d"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "py-real-sky-platform_acceptance_test",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/real-sky/platform_acceptance_test.py",
+          "available": true,
+          "sha256": "da26f0243c1f6f12f4e733b4ecf5772fe601c91d3a493f233c610ea6919a24e3"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "py-moon-build",
+      "status": "READY",
+      "files": [
+        {
+          "path": "moon/tests/test_build.py",
+          "available": true,
+          "sha256": "6372ed02949b082ae13702538cf0971faf9c1fc19447fbfbca019c3ae354fa9e"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "py-test_installer_preview_normal_profile",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/test_installer_preview_normal_profile.py",
+          "available": true,
+          "sha256": "aed9273a0f9563bac94815c7f6ba7bbd685d6bdebf066c32f4721e8c991ec5e0"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "py-test_install_select_asset",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/test_install_select_asset.py",
+          "available": true,
+          "sha256": "90d51d17828b4ac89ea781b64d004bc9620655b9feb5ea4f4962d1d7914abcfa"
+        },
+        {
+          "path": "install.sh",
+          "available": true,
+          "sha256": "27442c0e6a6dbd6390ba1ea9b8b3efa2bfb2a910037e2c415756f9169a5c7b3f"
+        },
+        {
+          "path": "tests/install-powershell-routes.ps1",
+          "available": true,
+          "sha256": "2f5aea77b909b0a1b735616a25e305f1df65e4f0565e0fea99e09e5a81e9f4fc"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "py-test_r0007_native_qualification",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/test_r0007_native_qualification.py",
+          "available": true,
+          "sha256": "358cae9819d8ed140327439df28080c1bbeddd406db207b5527697b318543899"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "py-test_r0007_native_request",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/test_r0007_native_request.py",
+          "available": true,
+          "sha256": "84a5935bf6145411d292c96c57d88ad6e1ee6a111a64bda0ecc3a5fff9477feb"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "py-test_r0007_operation_timing",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/test_r0007_operation_timing.py",
+          "available": true,
+          "sha256": "d2e46533d1723b61c5314a2a325f659203874a588e90caa8f221221fd892afd2"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "py-test_r0007_public_delivery",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/test_r0007_public_delivery.py",
+          "available": true,
+          "sha256": "8b664f1c38d31eb8687421b9ef1ce887c08f70457500e7ff4f1ac36786196474"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "py-test_r000f_native_helpers",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/test_r000f_native_helpers.py",
+          "available": true,
+          "sha256": "d2d8f253c6155fc70aaec88d033ad44de09cb42a3bd74d30d29acd5c4ac3ee3e"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "py-test_r002a_qualification",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/test_r002a_qualification.py",
+          "available": true,
+          "sha256": "ed6a8331090d4c69e41451ac5424e89baa0d05d157241538b115fea5f276ea45"
+        },
+        {
+          "path": "tools/qualification/qualification_gate.py",
+          "available": true,
+          "sha256": "7da798c22bd157352268993db1124b79bfdd45af693b15e6f292405c6043ba5a"
+        },
+        {
+          "path": "tools/qualification/delivery_identity.py",
+          "available": true,
+          "sha256": "70e92bf394c691d0e7803a6b42243b9a52c8bf918f9a08dc5136fecb24622e6a"
+        },
+        {
+          "path": "tools/pages_payload.py",
+          "available": true,
+          "sha256": "c1946826919dbd0e92dac4db5c7b79166a4889558b44863634e2fedae73a393c"
+        },
+        {
+          "path": ".github/workflows/qualification.yml",
+          "available": true,
+          "sha256": "e59951cbff6806bc547b0eb94875d4ad56e030c60535780476014d4f5627d93d"
+        },
+        {
+          "path": ".github/workflows/delivery-identity.yml",
+          "available": true,
+          "sha256": "f816669ed03e57164a6905700e467ba6421dbd0b0dc688318557270b07ad5688"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "py-test_regression_ledger",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/test_regression_ledger.py",
+          "available": true,
+          "sha256": "f204e8a723374c1a2648e0ae8888b19c34ddeb7f8705fec6ee404ad8ab6cc619"
+        },
+        {
+          "path": "tools/cp9/run_native_regressions.py",
+          "available": true,
+          "sha256": "4812089649274d4fc2e231d8cbcf7c3c13b8dd8fc8cf198ff0d65f71bab37254"
+        },
+        {
+          "path": "tools/cp9/row_inventory.cjs",
+          "available": true,
+          "sha256": "2aabc16222aacd2c52e317551f2a6d53ebf230a67f881e547353e08d19dbdb23"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        },
+        {
+          "path": "tools/cp9/runtime_evidence.py",
+          "available": true,
+          "sha256": "3f59734262d0fb067a4152bf0a200587494a6cc80f8406cb9c5e7eafeba89302"
+        },
+        {
+          "path": "tools/cp9/python_runtime_evidence.py",
+          "available": true,
+          "sha256": "7e577a9a96bcd114f59a33b67d6377dae8730b8eca27bd38ef56ca80dbefd3e8"
+        },
+        {
+          "path": "tools/cp9/node_runtime_evidence.cjs",
+          "available": true,
+          "sha256": "27a703af32def7dcac6b247dab2532b9dfc7cc1f4db39a3bab7dafe500c00e9d"
+        },
+        {
+          "path": "tools/cp9/scientific_inventory.py",
+          "available": true,
+          "sha256": "61462eb798bb8391581f5af739332705035024978390c61d519cf1cdf8418b45"
+        },
+        {
+          "path": "tools/cp9/node_test_reporter.cjs",
+          "available": true,
+          "sha256": "a799b6ff1c41259ee9e8d6c545573ab450641c30d40563548768cbe297e96987"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "py-test_solar_continuity",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/test_solar_continuity.py",
+          "available": true,
+          "sha256": "f3ec4afc6073a8f76e1538645cf2e010a63475d6c5f2e2474bdb286079179288"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "py-test_verify_v1_pages",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/test_verify_v1_pages.py",
+          "available": true,
+          "sha256": "f3ce9e2a7f240fccc70d2727cd704f07beebdba99be68994293e9d54cfcc8418"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "py-r0022-paint-cost",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/r0022-paint-cost.test.py",
+          "available": true,
+          "sha256": "b32a6350f97942c37b9f92e01cca4ebcd8c5d00f4d3e286f80a597ff868931a1"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "py-weather-no-timetable-assembly",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/weather-no-timetable-assembly.test.py",
+          "available": true,
+          "sha256": "b025a1346cdbd8e934528e3ff0e54c3db8c9d3af3a78350702fc76d0998df2ad"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "py-weather-no-timetable-native-oracles",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/weather-no-timetable-native-oracles.test.py",
+          "available": true,
+          "sha256": "7baa1e12427b8085e23d11cf380e5446fc18537b9777f4506a712762f2996828"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "vendor-scientific",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tools/cp9/run_scientific_regressions.py",
+          "available": true,
+          "sha256": "429a7245ea9cb76daadd92df0315b1d33246732863a9c8ede434be0782ec782c"
+        },
+        {
+          "path": "vendor/real-sky/tools/build_cp75_viewer.py",
+          "available": true,
+          "sha256": "6059ad7a36058ee7e39e0392f7930e913b0abb800dbf50291acb2c4967eb646a"
+        },
+        {
+          "path": "tools/cp9/runtime_evidence.py",
+          "available": true,
+          "sha256": "3f59734262d0fb067a4152bf0a200587494a6cc80f8406cb9c5e7eafeba89302"
+        },
+        {
+          "path": "tools/cp9/python_runtime_evidence.py",
+          "available": true,
+          "sha256": "7e577a9a96bcd114f59a33b67d6377dae8730b8eca27bd38ef56ca80dbefd3e8"
+        },
+        {
+          "path": "tools/cp9/node_runtime_evidence.cjs",
+          "available": true,
+          "sha256": "27a703af32def7dcac6b247dab2532b9dfc7cc1f4db39a3bab7dafe500c00e9d"
+        },
+        {
+          "path": "tools/cp9/scientific_inventory.py",
+          "available": true,
+          "sha256": "61462eb798bb8391581f5af739332705035024978390c61d519cf1cdf8418b45"
+        },
+        {
+          "path": "tools/cp9/node_test_reporter.cjs",
+          "available": true,
+          "sha256": "a799b6ff1c41259ee9e8d6c545573ab450641c30d40563548768cbe297e96987"
+        },
+        {
+          "path": "tests/scientific-inventory.json",
+          "available": true,
+          "sha256": "fdb89d66b48ec623d775fca9d3021e424a7e7d7983dcb115c02377fc2ef2cbc4"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "real-sky-r0034-a1-aureole-lattice",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/real-sky/r0034-a1-aureole-lattice.test.mjs",
+          "available": true,
+          "sha256": "01e62fd3ff591d872a97fc64eb9a0784a3ae98af82ead9d668d79da6f46ef978"
+        },
+        {
+          "path": "real-sky/native-host.mjs",
+          "available": true,
+          "sha256": "9e617ae057b6ba523bf05a2948c60501b708f102ba3f70526957d99b068e306d"
+        },
+        {
+          "path": "real-sky/native-preview.mjs",
+          "available": true,
+          "sha256": "e4f70bd5935b31ffd56deff017e854b0afcd192f8937090b8140773af61fce0f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "real-sky-r0035-scintillation",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/real-sky/r0035-scintillation.test.mjs",
+          "available": true,
+          "sha256": "116f37450334f2966754e72bf2713f969eb484d38bbd95aece3896f0d2092d5e"
+        },
+        {
+          "path": "real-sky/native-scintillation.mjs",
+          "available": true,
+          "sha256": "ab1a76d55b210df6782d3ea27af2d2672681e9e22724ee22f83b96f1b214b9a8"
+        },
+        {
+          "path": "real-sky/native-host.mjs",
+          "available": true,
+          "sha256": "9e617ae057b6ba523bf05a2948c60501b708f102ba3f70526957d99b068e306d"
+        },
+        {
+          "path": "real-sky/native-preview-host.mjs",
+          "available": true,
+          "sha256": "7ebe5c59d2e5e2479c8bc4ee67074db6c2eff042acf89134172791e05cf7f809"
+        },
+        {
+          "path": "real-sky/native-star-preview.mjs",
+          "available": true,
+          "sha256": "feebcd26c269a7d6e5b080c40a2db3d3475df0d8ec24483e42607ca031d306f7"
+        },
+        {
+          "path": "real-sky/native-composition.mjs",
+          "available": true,
+          "sha256": "d3e5d216cad8942e923c9418ed18458f8d8a6e719238c7001288c730323e4fb5"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "py-test_r0028_outcome_model",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/test_r0028_outcome_model.py",
+          "available": true,
+          "sha256": "a143ac90e8414f6554beb272d8ffe94aa5eade0ca4e324caa6bd5203f8981597"
+        },
+        {
+          "path": "tools/cp9/run_native_regressions.py",
+          "available": true,
+          "sha256": "4812089649274d4fc2e231d8cbcf7c3c13b8dd8fc8cf198ff0d65f71bab37254"
+        },
+        {
+          "path": "tools/cp9/runtime_evidence.py",
+          "available": true,
+          "sha256": "3f59734262d0fb067a4152bf0a200587494a6cc80f8406cb9c5e7eafeba89302"
+        },
+        {
+          "path": "tools/cp9/python_runtime_evidence.py",
+          "available": true,
+          "sha256": "7e577a9a96bcd114f59a33b67d6377dae8730b8eca27bd38ef56ca80dbefd3e8"
+        },
+        {
+          "path": "tools/cp9/node_runtime_evidence.cjs",
+          "available": true,
+          "sha256": "27a703af32def7dcac6b247dab2532b9dfc7cc1f4db39a3bab7dafe500c00e9d"
+        },
+        {
+          "path": "tests/test_r0028_node_runtime.py",
+          "available": true,
+          "sha256": "dedb3d97eb7f90cd929b6121e915cdde28df3e10fe2e15937c601245ac973716"
+        },
+        {
+          "path": "tests/test_r0028_structured_evidence.py",
+          "available": true,
+          "sha256": "13c85ccdfe7f5dad947add3c6209b530bd1a737aa43f63604e73f3de3a379a16"
+        },
+        {
+          "path": "tests/test_r0028_interruption_evidence.py",
+          "available": true,
+          "sha256": "2ac96b5d41c4c0c38d8a50a8388a6ae67954bea139f6379700549e353d63dbcd"
+        },
+        {
+          "path": "tools/cp9/run_scientific_regressions.py",
+          "available": true,
+          "sha256": "429a7245ea9cb76daadd92df0315b1d33246732863a9c8ede434be0782ec782c"
+        },
+        {
+          "path": "tests/test_r0028_fixture_evaluations.py",
+          "available": true,
+          "sha256": "79765577bceb721a4d8212ffce2e9bfa141f081a9a975d7756fbb6f92220e9fe"
+        },
+        {
+          "path": "tools/cp9/fixture_evaluation.cjs",
+          "available": true,
+          "sha256": "4d2fadacd894087ec27f29ee778dae56fc0e2f731c2ef449a8bdf13db5641f9e"
+        },
+        {
+          "path": "tests/test_r0028_mutation_sites.py",
+          "available": true,
+          "sha256": "a8c72f60c5617b0a5f9370103eeceb18f8563f5c91e8b5200002be8717c78229"
+        },
+        {
+          "path": "tests/test_r0028_channel_scopes.py",
+          "available": true,
+          "sha256": "0b7915422b3c50d35e03e61d980ccb88bf7fd7af6a7399791a3b2d0da77e651a"
+        },
+        {
+          "path": "tools/cp9/assertion_sites.cjs",
+          "available": true,
+          "sha256": "5297f3bc0de0070cfefa129539d95c8a4f1a78a51c69e047f695cfbecec663a0"
+        },
+        {
+          "path": "tools/cp9/assertion_site_inventory.cjs",
+          "available": true,
+          "sha256": "6c1d99235993eb73f9ef7bb2f11bd8d8ddd2c69fc3e1df8f6515180620bc1f28"
+        },
+        {
+          "path": "tools/cp9/assertion_evidence.py",
+          "available": true,
+          "sha256": "a45f330271856f7b6d136874a280a63b6135a60ffafe29126a4579e711ad17b4"
+        },
+        {
+          "path": "tools/cp9/mutation_credit.cjs",
+          "available": true,
+          "sha256": "606d59707a0da10997daba5f26f4bbf0b73916319a97b79e2e05dc38e8493a74"
+        },
+        {
+          "path": "tools/cp9/mutation_child_evidence.py",
+          "available": true,
+          "sha256": "ceb89ea06d0f6241ed3b0d95e63e35fc642c5955fda9ceb6f8728795ad05efc1"
+        },
+        {
+          "path": "tools/cp9/scientific_inventory.py",
+          "available": true,
+          "sha256": "61462eb798bb8391581f5af739332705035024978390c61d519cf1cdf8418b45"
+        },
+        {
+          "path": "tools/cp9/node_test_reporter.cjs",
+          "available": true,
+          "sha256": "a799b6ff1c41259ee9e8d6c545573ab450641c30d40563548768cbe297e96987"
+        },
+        {
+          "path": "tests/r0021-reveal.cjs",
+          "available": true,
+          "sha256": "21882dd38ca6f58494967248f40d621660a33b9181a34e7af2eca3950b2159e4"
+        },
+        {
+          "path": "tests/r0025-continuity.cjs",
+          "available": true,
+          "sha256": "48693fe9cbff4998cca3f4ed25a268445f47f75163aee14a9dcbec4d5f5724a8"
+        },
+        {
+          "path": "tests/r0025-lifecycle.cjs",
+          "available": true,
+          "sha256": "bab8d1007d6241820de16f36a1559c7ef3b3e9c3f216061d583ed0bc832d2bcb"
+        },
+        {
+          "path": "tests/r0025-mutations.cjs",
+          "available": true,
+          "sha256": "2553e16a661830de7383095823e5cd4e3190a12859af7818b5cbf3b414099ea3"
+        },
+        {
+          "path": "index.html",
+          "available": true,
+          "sha256": "9b9036e443fcaee8bc0f7f2ffd5e78edd433d87136e60672cf13511cdad55b61"
+        },
+        {
+          "path": "config.js",
+          "available": true,
+          "sha256": "685bb0f001502dc9f1afbf03b4eb173a8a5b4aaf35f4b85c16e1565a1335159f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "py-test_r0028_unittest_outcomes",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/test_r0028_unittest_outcomes.py",
+          "available": true,
+          "sha256": "d60ecbdbc7014791981b68e51ae48731da1d627119366122a7196c0b54493bd8"
+        },
+        {
+          "path": "tools/cp9/run_native_regressions.py",
+          "available": true,
+          "sha256": "4812089649274d4fc2e231d8cbcf7c3c13b8dd8fc8cf198ff0d65f71bab37254"
+        },
+        {
+          "path": "tools/cp9/runtime_evidence.py",
+          "available": true,
+          "sha256": "3f59734262d0fb067a4152bf0a200587494a6cc80f8406cb9c5e7eafeba89302"
+        },
+        {
+          "path": "tools/cp9/python_runtime_evidence.py",
+          "available": true,
+          "sha256": "7e577a9a96bcd114f59a33b67d6377dae8730b8eca27bd38ef56ca80dbefd3e8"
+        },
+        {
+          "path": "tools/cp9/node_runtime_evidence.cjs",
+          "available": true,
+          "sha256": "27a703af32def7dcac6b247dab2532b9dfc7cc1f4db39a3bab7dafe500c00e9d"
+        },
+        {
+          "path": "tests/test_r0028_python_runtime.py",
+          "available": true,
+          "sha256": "a3048a43b526ad7d71e8bf05135505f15f727ee30cf5f408d881759e7a925eed"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "py-test_r0028_scientific_binding",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/test_r0028_scientific_binding.py",
+          "available": true,
+          "sha256": "d19d718a46c18c2ba8c1e160a81ecef0dd511798b931775c0cb069612d07f17f"
+        },
+        {
+          "path": "tools/cp9/run_native_regressions.py",
+          "available": true,
+          "sha256": "4812089649274d4fc2e231d8cbcf7c3c13b8dd8fc8cf198ff0d65f71bab37254"
+        },
+        {
+          "path": "tools/cp9/run_scientific_regressions.py",
+          "available": true,
+          "sha256": "429a7245ea9cb76daadd92df0315b1d33246732863a9c8ede434be0782ec782c"
+        },
+        {
+          "path": "tools/cp9/runtime_evidence.py",
+          "available": true,
+          "sha256": "3f59734262d0fb067a4152bf0a200587494a6cc80f8406cb9c5e7eafeba89302"
+        },
+        {
+          "path": "tools/cp9/python_runtime_evidence.py",
+          "available": true,
+          "sha256": "7e577a9a96bcd114f59a33b67d6377dae8730b8eca27bd38ef56ca80dbefd3e8"
+        },
+        {
+          "path": "tools/cp9/node_runtime_evidence.cjs",
+          "available": true,
+          "sha256": "27a703af32def7dcac6b247dab2532b9dfc7cc1f4db39a3bab7dafe500c00e9d"
+        },
+        {
+          "path": "tools/cp9/scientific_inventory.py",
+          "available": true,
+          "sha256": "61462eb798bb8391581f5af739332705035024978390c61d519cf1cdf8418b45"
+        },
+        {
+          "path": "tools/cp9/node_test_reporter.cjs",
+          "available": true,
+          "sha256": "a799b6ff1c41259ee9e8d6c545573ab450641c30d40563548768cbe297e96987"
+        },
+        {
+          "path": "tests/test_r0028_scientific_inventory.py",
+          "available": true,
+          "sha256": "388f218c7c56b0ffacae7b7a259e3e19fc7c4c65601596ed603827550be5ca0e"
+        },
+        {
+          "path": "tests/scientific-inventory.json",
+          "available": true,
+          "sha256": "fdb89d66b48ec623d775fca9d3021e424a7e7d7983dcb115c02377fc2ef2cbc4"
+        },
+        {
+          "path": "vendor/real-sky/tests/cp7_source_acquisition_test.py",
+          "available": true,
+          "sha256": "5082625a9d9917409ae39b785014add5dc138b8206448d402f016066546d0030"
+        },
+        {
+          "path": "vendor/real-sky/tools/cp7_acquire_source.py",
+          "available": true,
+          "sha256": "06b25787303f6a08d647213b82715a858dc50ab9ad9efb763a7971cd1996ef8f"
+        }
+      ],
+      "history": [],
+      "reason": null
+    },
+    {
+      "name": "py-test_r0028_source_binding",
+      "status": "READY",
+      "files": [
+        {
+          "path": "tests/test_r0028_source_binding.py",
+          "available": true,
+          "sha256": "910d2458d543c74401d0d545f991cb58315f444de43a5a84323094dd67c2c526"
+        },
+        {
+          "path": "tools/cp9/run_native_regressions.py",
+          "available": true,
+          "sha256": "4812089649274d4fc2e231d8cbcf7c3c13b8dd8fc8cf198ff0d65f71bab37254"
+        },
+        {
+          "path": "tools/cp9/row_inventory.cjs",
+          "available": true,
+          "sha256": "2aabc16222aacd2c52e317551f2a6d53ebf230a67f881e547353e08d19dbdb23"
+        },
+        {
+          "path": "tests/test_native_regression_runner.py",
+          "available": true,
+          "sha256": "ae04adfc0ef65d2421392bc297707e60a64a1287c86b9b0499f87d29e8993c24"
+        },
+        {
+          "path": "tests/test_regression_ledger.py",
+          "available": true,
+          "sha256": "f204e8a723374c1a2648e0ae8888b19c34ddeb7f8705fec6ee404ad8ab6cc619"
+        },
+        {
+          "path": "tools/cp9/runtime_evidence.py",
+          "available": true,
+          "sha256": "3f59734262d0fb067a4152bf0a200587494a6cc80f8406cb9c5e7eafeba89302"
+        },
+        {
+          "path": "tools/cp9/python_runtime_evidence.py",
+          "available": true,
+          "sha256": "7e577a9a96bcd114f59a33b67d6377dae8730b8eca27bd38ef56ca80dbefd3e8"
+        },
+        {
+          "path": "tools/cp9/node_runtime_evidence.cjs",
+          "available": true,
+          "sha256": "27a703af32def7dcac6b247dab2532b9dfc7cc1f4db39a3bab7dafe500c00e9d"
+        },
+        {
+          "path": "tools/cp9/scientific_inventory.py",
+          "available": true,
+          "sha256": "61462eb798bb8391581f5af739332705035024978390c61d519cf1cdf8418b45"
+        },
+        {
+          "path": "tools/cp9/node_test_reporter.cjs",
+          "available": true,
+          "sha256": "a799b6ff1c41259ee9e8d6c545573ab450641c30d40563548768cbe297e96987"
+        }
+      ],
+      "history": [],
+      "reason": null
+    }
+  ]
+}

@@ -1,0 +1,456 @@
+{
+  "schema": "r0028-mutation-evidence-inventory/1",
+  "frozenHead": "0024b26ddc7b4ff25829575faf303b19bfe89865",
+  "declaredSeeds": 31,
+  "groups": {
+    "native-runner": 7,
+    "ledger-runner": 13,
+    "ledger-row-inventory": 3,
+    "ledger-python-lifecycle": 3,
+    "node-runtime": 2,
+    "structured-record-role": 1,
+    "python-parent-denominator": 1,
+    "fixture-consumption": 1
+  },
+  "firstPass": {
+    "head": "7cff74c97f4efcbf2b86f4d5fe9c2ddc651334fd",
+    "harnessMethodsPassed": 5,
+    "seedsInPassedHarnesses": 30,
+    "overallVerdict": "FAIL; fixture ownership integration, not a killed seed"
+  },
+  "finalCanonical": {
+    "state": "completed",
+    "receipt": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/results.json",
+    "receiptSha256": "dace8f56e1c8687912ce0352bb40f7e5c7be0aa00256f52c5272dcf0bf27f3b8",
+    "verdict": "PASS_WITH_DECLARED_FAILURES (10)",
+    "verifiedSeedCount": 31,
+    "controllerTests": 237,
+    "harnesses": [
+      {
+        "command": "native-runner-contract",
+        "method": "test_actual_runner_mutants_fail_their_named_discriminators",
+        "seeds": 7,
+        "passed": true,
+        "log": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/native-runner-contract.log",
+        "observedLine": "test_actual_runner_mutants_fail_their_named_discriminators (test_native_regression_runner.RunnerMutationTests.test_actual_runner_mutants_fail_their_named_discriminators) ... ok"
+      },
+      {
+        "command": "py-test_regression_ledger",
+        "method": "test_runner_ledger_mutants_fail_their_named_controls",
+        "seeds": 19,
+        "passed": true,
+        "log": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/py-test_regression_ledger.log",
+        "observedLine": "test_runner_ledger_mutants_fail_their_named_controls (test_regression_ledger.LedgerMutationTests.test_runner_ledger_mutants_fail_their_named_controls) ... ok"
+      },
+      {
+        "command": "py-test_r0028_outcome_model",
+        "method": "test_runtime_authority_mutations_are_killed",
+        "seeds": 2,
+        "passed": true,
+        "log": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/py-test_r0028_outcome_model.log",
+        "observedLine": "test_runtime_authority_mutations_are_killed (test_r0028_node_runtime.NodeRuntimeMutationTests.test_runtime_authority_mutations_are_killed) ... ok"
+      },
+      {
+        "command": "py-test_r0028_outcome_model",
+        "method": "test_summary_precedence_mutation_is_killed_by_real_lost_failure",
+        "seeds": 1,
+        "passed": true,
+        "log": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/py-test_r0028_outcome_model.log",
+        "observedLine": "test_summary_precedence_mutation_is_killed_by_real_lost_failure (test_r0028_structured_evidence.StructuredRoleMutationTests.test_summary_precedence_mutation_is_killed_by_real_lost_failure) ... ok"
+      },
+      {
+        "command": "py-test_r0028_unittest_outcomes",
+        "method": "test_continuation_mutation_is_detected_by_the_real_parent_count",
+        "seeds": 1,
+        "passed": true,
+        "log": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/py-test_r0028_unittest_outcomes.log",
+        "observedLine": "test_continuation_mutation_is_detected_by_the_real_parent_count (r0028_python_runtime_controls.PythonRuntimeTests.test_continuation_mutation_is_detected_by_the_real_parent_count) ... ok"
+      },
+      {
+        "command": "py-test_r0028_outcome_model",
+        "method": "test_consumption_mutation_is_killed_by_the_real_owner_verdict",
+        "seeds": 1,
+        "passed": true,
+        "log": "/home/agent/r0028-runtime-a9c6cc7e774e/structured-head-v3-canonical/py-test_r0028_outcome_model.log",
+        "observedLine": "test_consumption_mutation_is_killed_by_the_real_owner_verdict (test_r0028_fixture_evaluations.FixtureEvaluationTests.test_consumption_mutation_is_killed_by_the_real_owner_verdict) ... ok"
+      }
+    ]
+  },
+  "sourceFiles": [
+    {
+      "path": "tests/test_native_regression_runner.py",
+      "sha256": "ae04adfc0ef65d2421392bc297707e60a64a1287c86b9b0499f87d29e8993c24"
+    },
+    {
+      "path": "tests/test_r0028_fixture_evaluations.py",
+      "sha256": "79765577bceb721a4d8212ffce2e9bfa141f081a9a975d7756fbb6f92220e9fe"
+    },
+    {
+      "path": "tests/test_r0028_node_runtime.py",
+      "sha256": "dedb3d97eb7f90cd929b6121e915cdde28df3e10fe2e15937c601245ac973716"
+    },
+    {
+      "path": "tests/test_r0028_python_runtime.py",
+      "sha256": "a3048a43b526ad7d71e8bf05135505f15f727ee30cf5f408d881759e7a925eed"
+    },
+    {
+      "path": "tests/test_r0028_structured_evidence.py",
+      "sha256": "13c85ccdfe7f5dad947add3c6209b530bd1a737aa43f63604e73f3de3a379a16"
+    },
+    {
+      "path": "tests/test_regression_ledger.py",
+      "sha256": "f404517fbc59ca77526545cd44d752a9c01faed550b8033ca4dbf8399628093c"
+    }
+  ],
+  "seeds": [
+    {
+      "id": "timing-origin-reuse",
+      "module": "tests/test_native_regression_runner.py",
+      "line": 483,
+      "group": "mutations",
+      "witnesses": [
+        "test_leading_json_one_second",
+        "test_prefixed_json_one_second"
+      ],
+      "firstPassHarnessPassed": true,
+      "finalHarnessPassed": true
+    },
+    {
+      "id": "success-overrides-nonzero",
+      "module": "tests/test_native_regression_runner.py",
+      "line": 487,
+      "group": "mutations",
+      "witnesses": [
+        "test_nonzero_exit_cannot_be_overridden_by_success_output"
+      ],
+      "firstPassHarnessPassed": true,
+      "finalHarnessPassed": true
+    },
+    {
+      "id": "selected-command-dropped",
+      "module": "tests/test_native_regression_runner.py",
+      "line": 491,
+      "group": "mutations",
+      "witnesses": [
+        "test_every_selected_command_has_exactly_one_terminal"
+      ],
+      "firstPassHarnessPassed": true,
+      "finalHarnessPassed": true
+    },
+    {
+      "id": "missing-history-passes",
+      "module": "tests/test_native_regression_runner.py",
+      "line": 493,
+      "group": "mutations",
+      "witnesses": [
+        "test_missing_history_is_incomplete_without_current_substitution"
+      ],
+      "firstPassHarnessPassed": true,
+      "finalHarnessPassed": true
+    },
+    {
+      "id": "glob-bound-ignored",
+      "module": "tests/test_native_regression_runner.py",
+      "line": 497,
+      "group": "mutations",
+      "witnesses": [
+        "test_glob_declared_bound_is_applied_and_recorded_in_the_receipt",
+        "test_glob_exceeding_its_declared_bound_is_incomplete_and_stops_later_launches",
+        "test_other_commands_keep_the_default_bound_and_glob_without_declaration_inherits_it"
+      ],
+      "firstPassHarnessPassed": true,
+      "finalHarnessPassed": true
+    },
+    {
+      "id": "glob-bound-applied-to-all",
+      "module": "tests/test_native_regression_runner.py",
+      "line": 503,
+      "group": "mutations",
+      "witnesses": [
+        "test_other_commands_keep_the_default_bound_and_glob_without_declaration_inherits_it"
+      ],
+      "firstPassHarnessPassed": true,
+      "finalHarnessPassed": true
+    },
+    {
+      "id": "bound-not-in-receipt",
+      "module": "tests/test_native_regression_runner.py",
+      "line": 507,
+      "group": "mutations",
+      "witnesses": [
+        "test_glob_declared_bound_is_applied_and_recorded_in_the_receipt"
+      ],
+      "firstPassHarnessPassed": true,
+      "finalHarnessPassed": true
+    },
+    {
+      "id": "message-prefix-ignored",
+      "module": "tests/test_regression_ledger.py",
+      "line": 1436,
+      "group": "mutations",
+      "witnesses": [
+        "LedgerTests.test_g09_same_case_with_different_message_prefix_fails"
+      ],
+      "firstPassHarnessPassed": true,
+      "finalHarnessPassed": true
+    },
+    {
+      "id": "unexpected-pass-ignored",
+      "module": "tests/test_regression_ledger.py",
+      "line": 1438,
+      "group": "mutations",
+      "witnesses": [
+        "LedgerTests.test_g06_repaired_case_with_active_entry_is_unexpected_pass"
+      ],
+      "firstPassHarnessPassed": true,
+      "finalHarnessPassed": true
+    },
+    {
+      "id": "ledger-errors-ignored",
+      "module": "tests/test_regression_ledger.py",
+      "line": 1440,
+      "group": "mutations",
+      "witnesses": [
+        "LedgerTests.test_g08_malformed_wildcard_or_duplicate_entries_are_setup_errors"
+      ],
+      "firstPassHarnessPassed": true,
+      "finalHarnessPassed": true
+    },
+    {
+      "id": "incomplete-adjudicated",
+      "module": "tests/test_regression_ledger.py",
+      "line": 1442,
+      "group": "mutations",
+      "witnesses": [
+        "LedgerTests.test_g07_abort_before_terminal_is_never_expected_fail"
+      ],
+      "firstPassHarnessPassed": true,
+      "finalHarnessPassed": true
+    },
+    {
+      "id": "census-blind",
+      "module": "tests/test_regression_ledger.py",
+      "line": 1444,
+      "group": "mutations",
+      "witnesses": [
+        "PopulationTests.test_g10_new_unregistered_instrument_is_a_setup_error"
+      ],
+      "firstPassHarnessPassed": true,
+      "finalHarnessPassed": true
+    },
+    {
+      "id": "glob-pin-ignored",
+      "module": "tests/test_regression_ledger.py",
+      "line": 1446,
+      "group": "mutations",
+      "witnesses": [
+        "PopulationTests.test_g10_deleted_or_unlisted_glob_member_is_a_setup_error"
+      ],
+      "firstPassHarnessPassed": true,
+      "finalHarnessPassed": true
+    },
+    {
+      "id": "undeclared-row-ignored",
+      "module": "tests/test_regression_ledger.py",
+      "line": 1448,
+      "group": "mutations",
+      "witnesses": [
+        "PopulationTests.test_g10_registered_population_has_no_census_error"
+      ],
+      "firstPassHarnessPassed": true,
+      "finalHarnessPassed": true
+    },
+    {
+      "id": "retained-log-binding-ignored",
+      "module": "tests/test_regression_ledger.py",
+      "line": 1450,
+      "group": "mutations",
+      "witnesses": [
+        "LedgerTests.test_changed_retained_log_cannot_replace_classified_evidence"
+      ],
+      "firstPassHarnessPassed": true,
+      "finalHarnessPassed": true
+    },
+    {
+      "id": "tap-and-json-populations-not-compared",
+      "module": "tests/test_regression_ledger.py",
+      "line": 1453,
+      "group": "mutations",
+      "witnesses": [
+        "LedgerTests.test_verdict_bearing_json_must_agree_with_inner_tap",
+        "LedgerTests.test_tap_and_named_json_compare_exact_titles_before_ledger_trimming"
+      ],
+      "firstPassHarnessPassed": true,
+      "finalHarnessPassed": true
+    },
+    {
+      "id": "scoped-source-binding-ignored",
+      "module": "tests/test_regression_ledger.py",
+      "line": 1456,
+      "group": "mutations",
+      "witnesses": [
+        "PopulationTests.test_scoped_parser_refuses_source_changed_after_child_exit"
+      ],
+      "firstPassHarnessPassed": true,
+      "finalHarnessPassed": true
+    },
+    {
+      "id": "scientific-python-exit-ignored",
+      "module": "tests/test_regression_ledger.py",
+      "line": 1458,
+      "group": "mutations",
+      "witnesses": [
+        "PopulationTests.test_scientific_process_reports_must_agree_before_ledger_matching"
+      ],
+      "firstPassHarnessPassed": true,
+      "finalHarnessPassed": true
+    },
+    {
+      "id": "scoped-helper-binding-ignored",
+      "module": "tests/test_regression_ledger.py",
+      "line": 1460,
+      "group": "mutations",
+      "witnesses": [
+        "PopulationTests.test_scoped_parser_cannot_execute_helper_bytes_other_than_the_bound_snapshot"
+      ],
+      "firstPassHarnessPassed": true,
+      "finalHarnessPassed": true
+    },
+    {
+      "id": "scoped-helper-reopened",
+      "module": "tests/test_regression_ledger.py",
+      "line": 1462,
+      "group": "mutations",
+      "witnesses": [
+        "PopulationTests.test_scoped_parser_cannot_execute_helper_bytes_other_than_the_bound_snapshot"
+      ],
+      "firstPassHarnessPassed": true,
+      "finalHarnessPassed": true
+    },
+    {
+      "id": "unknown-wrapper-ignored",
+      "module": "tests/test_regression_ledger.py",
+      "line": 1469,
+      "group": "parser_mutations",
+      "witnesses": [
+        "PopulationTests.test_g10_registered_population_has_no_census_error"
+      ],
+      "firstPassHarnessPassed": true,
+      "finalHarnessPassed": true
+    },
+    {
+      "id": "raw-line-inventory",
+      "module": "tests/test_regression_ledger.py",
+      "line": 1472,
+      "group": "parser_mutations",
+      "witnesses": [
+        "PopulationTests.test_g10_registered_population_has_no_census_error"
+      ],
+      "firstPassHarnessPassed": true,
+      "finalHarnessPassed": true
+    },
+    {
+      "id": "tap-title-surrogate-retained",
+      "module": "tests/test_regression_ledger.py",
+      "line": 1477,
+      "group": "parser_mutations",
+      "witnesses": [
+        "PopulationTests.test_scoped_title_matches_utf8_tap_for_lone_and_paired_surrogates"
+      ],
+      "firstPassHarnessPassed": true,
+      "finalHarnessPassed": true
+    },
+    {
+      "id": "python-typed-denominator-ignored",
+      "module": "tests/test_regression_ledger.py",
+      "line": 1481,
+      "group": "python_mutations",
+      "witnesses": [
+        "PopulationTests.test_unittest_typed_summary_must_match_named_observations"
+      ],
+      "firstPassHarnessPassed": true,
+      "finalHarnessPassed": true
+    },
+    {
+      "id": "python-typed-outcome-omission-ignored",
+      "module": "tests/test_regression_ledger.py",
+      "line": 1485,
+      "group": "python_mutations",
+      "witnesses": [
+        "PopulationTests.test_unittest_observed_unfinished_start_cannot_pass_with_a_smaller_footer"
+      ],
+      "firstPassHarnessPassed": true,
+      "finalHarnessPassed": true
+    },
+    {
+      "id": "python-typed-run-boundary-ignored",
+      "module": "tests/test_regression_ledger.py",
+      "line": 1489,
+      "group": "python_mutations",
+      "witnesses": [
+        "PopulationTests.test_unittest_typed_run_stop_cannot_precede_later_observations"
+      ],
+      "firstPassHarnessPassed": true,
+      "finalHarnessPassed": true
+    },
+    {
+      "id": "typed-runtime-failure-ignored",
+      "module": "tests/test_r0028_node_runtime.py",
+      "line": 620,
+      "group": "seeds",
+      "witnesses": [
+        "NodeRuntimeRunnerTests.test_message_less_and_native_crashes_cannot_share_case_credit"
+      ],
+      "firstPassHarnessPassed": true,
+      "finalHarnessPassed": true
+    },
+    {
+      "id": "node-preload-omitted",
+      "module": "tests/test_r0028_node_runtime.py",
+      "line": 625,
+      "group": "seeds",
+      "witnesses": [
+        "NodeRuntimeRunnerTests.test_logged_stacks_and_fatal_words_are_valid_tap_diagnostics"
+      ],
+      "firstPassHarnessPassed": true,
+      "finalHarnessPassed": true
+    },
+    {
+      "id": "StructuredRoleMutationTests.test_summary_precedence_mutation_is_killed_by_real_lost_failure",
+      "module": "tests/test_r0028_structured_evidence.py",
+      "line": 157,
+      "group": "single behavioral seed",
+      "witnesses": [
+        "StructuredEvidenceTests.test_mixed_summary_keeps_real_publication_failure"
+      ],
+      "firstPassHarnessPassed": true,
+      "finalHarnessPassed": true
+    },
+    {
+      "id": "continuation-counted-as-new-start",
+      "module": "tests/test_r0028_python_runtime.py",
+      "line": 518,
+      "group": "single behavioral seed",
+      "witnesses": [
+        "PythonRuntimeTests.test_subtest_then_parent_failure_has_one_started_test"
+      ],
+      "firstPassHarnessPassed": true,
+      "finalHarnessPassed": true
+    },
+    {
+      "id": "ignore-valid-fixture-consumption",
+      "module": "tests/test_r0028_fixture_evaluations.py",
+      "line": 365,
+      "group": "single behavioral seed",
+      "witnesses": [
+        "FixtureEvaluationTests.test_intended_negative_passes_owner_and_retains_raw_failure"
+      ],
+      "firstPassHarnessPassed": false,
+      "finalHarnessPassed": true
+    }
+  ],
+  "supersedes": {
+    "path": "/workspace/scratch/a9c6cc7e774e/controls-evidence/structured-mutation-inventory.json",
+    "sha256": "96ff9c165029274b8533cd1df2a49faeeff76b2ea364006ba7c047a15d37bf3f"
+  }
+}

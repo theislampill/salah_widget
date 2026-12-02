@@ -1,0 +1,52 @@
+{
+  "schema": "r0028-c4-integration-controls/1",
+  "sourceScope": "Uncommitted integration in detached worktree; no successor qualification claim.",
+  "before": {
+    "log": "profile-workflow-before.log",
+    "sha256": "a87f804ebe5e3b946084cc9213c69c58d422c66fba3ec41cef0abe94895f4f58",
+    "tests": 5,
+    "failures": 4,
+    "baseline91": "PASS control of expected FAIL subject"
+  },
+  "focusedAfter": {
+    "log": "profile-workflow-after.log",
+    "sha256": "9d6c4400f8aa316a00d0ad3fdec3b77c8cd46f187d9b24c7e2570314216c62a5",
+    "tests": 29,
+    "exitCode": 0
+  },
+  "completeR002A": {
+    "log": "r002a-full-final.log",
+    "sha256": "f5f553cf736019e1b687d924a6108979b7a6d272717f2aa31870aa85e72843f8",
+    "tests": 79,
+    "exitCode": 0,
+    "seconds": 5.1983531119985855
+  },
+  "profileMutants": {
+    "file": "profile-mutants.json",
+    "sha256": "ddcccc5d06f6f5014d83146c0b71fdbb64774aa51d7b48799964b1337b857125",
+    "killed": 4,
+    "attempted": 4
+  },
+  "workflowMutationControls": {
+    "count": 4,
+    "insideRegisteredR002AInstrument": true
+  },
+  "ownedSourcesSha256": {
+    "tools/cp9/windows_qualification.py": "51b060e6a338fc719710627e56046566ef4a2df08aa3fe2799f0baebe65a8995",
+    "tests/test_r002a_qualification.py": "aa34e7f824d88d8fd6f49ad9e9be5626b4aff9501942c099cd0ae4e839cbff8f",
+    ".github/workflows/r0028-windows-controllers.yml": "ed5d82c9fac5f7042f7832d13a39aeffb56cb66f9bcdd6d8ebe9dcb42a596f8f",
+    "tests/regression-population.json": "686cf0db7e984858d806181d80dd03663fd8391fbbf24b382aafe858844c3b0a",
+    "docs/state-contracts/R0028-windows-integrated-expected.json": "905ac6d5dedde5f2bfc7052efcb43729e9fb5e101fff8c4890f27e89cca5ab8c",
+    "docs/state-contracts/R0028-windows-integrated-expected.md": "e16d7c08f57ea6632a7c68c0a8c7fa0bfce7f047265617a32aa4593e2ba74bce"
+  },
+  "sourcesUnchangedDuringFinalRun": true,
+  "commandInputVersusModuleExclusionOverlap": [],
+  "limits": [
+    "Linux controls only; no native browser or Windows execution.",
+    "No full registered population run by this subtask; that remains a separate qualification step.",
+    "Full Windows job deliberately gated off PR189; six-controller result is only subset evidence.",
+    "Parent baseline/candidate gate results cannot qualify this uncommitted integration."
+  ],
+  "privateSummarySha256": "77c6eaff5badfbc183f59a505140d52390b13336a0992ca787c7148ab9da6fae",
+  "rawEvidenceCustody": "Original named control logs are retained in the private execution evidence package; only portable counts, hashes and source bindings are published here."
+}

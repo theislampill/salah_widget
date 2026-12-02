@@ -667,7 +667,33 @@ function requirePresentationSegments(s){
 // Browser implementation below is only reached in an explicitly invoked child.
 // It is never reached by --plan or the registered offline test population.
 
-function browserPreload({utcMs,cellId,componentReaderSource=null,workerSelectorSource=null}){
+function solarDecodeSites(root){
+ return ['/index.html','/real-sky/native-sky.js'].map(pathname=>{
+  const lines=fs.readFileSync(path.join(root,pathname.slice(1)),'utf8').split(/\r?\n/);
+  const owners=lines.flatMap((text,i)=>text==='class NativeSolarMaskPublication{'?[i]:[]);
+  if(owners.length!==1)throw new NotRun('unique solar-mask owner was not found in '+pathname);
+  const end=lines.indexOf('}',owners[0]+1);
+  const sites=lines.slice(owners[0]+1,end).flatMap((text,i)=>/^\s+image\.decode\(\)\.then\(/.test(text)?[owners[0]+i+2]:[]);
+  if(end<0||sites.length!==1)throw new NotRun('unique solar-mask decode callsite was not found in '+pathname);
+  return {pathname,line:sites[0]};
+ });
+}
+
+function isSolarDecodeCall(stack,origin,sites){
+ if(typeof stack!=='string')return false;
+ const frames=stack.split(/\r?\n/);
+ // WebKit reports "publish@URL:line:column"; V8 includes the owner in
+ // "at NativeSolarMaskPublication.publish (URL:line:column)".
+ const caller=frames[frames[0]==='Error'?2:1]??'';
+ const frame=/^(?:NativeSolarMaskPublication\.)?publish@(https?:\/\/.+):(\d+):\d+$/.exec(caller)
+  ?? /^\s*at (?:NativeSolarMaskPublication\.)?publish \((https?:\/\/.+):(\d+):\d+\)\s*$/.exec(caller);
+ if(!frame)return false;
+ let source;
+ try{source=new URL(frame[1]);}catch{return false;}
+ return source.origin===origin&&sites.some(site=>site.pathname===source.pathname&&site.line===Number(frame[2]));
+}
+
+function browserPreload({utcMs,cellId,componentReaderSource=null,workerSelectorSource=null,solarDecodeMatcherSource=null,decodeSites=[]}){
  // Fixture UTC has a separately logged offset. Frame timestamps, performance,
  // rAF, timers and CSS animations remain the browser's native implementations.
  const RealDate=Date,nativeDateNow=Date.now.bind(Date),nativeRAF=requestAnimationFrame,nativePerformanceNow=performance.now;
@@ -676,6 +702,7 @@ function browserPreload({utcMs,cellId,componentReaderSource=null,workerSelectorS
  Object.setPrototypeOf(FixtureDate,RealDate);FixtureDate.prototype=RealDate.prototype;FixtureDate.now=()=>nativeDateNow()+offset;window.Date=FixtureDate;
  const state={cellId,clock:'native-rAF-performance-timers; independent fixture UTC offset',events:[],frames:[],polls:[],details:[],captureId:null,captureSerial:0,captureStartNativeAt:null,captureEndNativeAt:null,faultHits:0,decodeHits:0,prepareHits:0,capturing:false,dropped:0,marker:'BOOT',sequence:0,restore:0,fixtureJumps:[],decodeUntil:0,prepareDelayMs:0,prepareUnavailable:false,atmosphereDelayMs:0,decodeFailureUntil:0,injectionHits:{},components:[],presentationMarkers:[],optionalFault:false,scriptId:Math.random().toString(16).slice(2)};
  const MAX=24000;
+ const solarDecodeMatcher=solarDecodeMatcherSource?(0,eval)(' ('+solarDecodeMatcherSource+')'):null;
  const probe=componentReaderSource?(0,eval)(' ('+componentReaderSource+')')(window):null,selectWorker=workerSelectorSource?(0,eval)(' ('+workerSelectorSource+')'):null;let componentAt=-Infinity;
  const push=(where,value)=>{if(where.length<MAX)where.push(value);else state.dropped++;};
  const read=expression=>{try{return window.eval(expression);}catch{return null;}};
@@ -701,8 +728,8 @@ function browserPreload({utcMs,cellId,componentReaderSource=null,workerSelectorS
  // Match the actual named solar-publication call stack. An unhit injection is
  // NOT RUN; it is never silently broadened to lunar or unrelated image decodes.
  const decode=HTMLImageElement.prototype.decode;
- if(decode)HTMLImageElement.prototype.decode=function(...args){
-  const applies=performance.now()<Math.max(state.decodeUntil,state.decodeFailureUntil)&&String(this.src).startsWith('data:image/png')&&/NativeSolarMaskPublication/.test(String(new Error().stack));
+ if(decode&&solarDecodeMatcher)HTMLImageElement.prototype.decode=function(...args){
+  const applies=performance.now()<Math.max(state.decodeUntil,state.decodeFailureUntil)&&String(this.src).startsWith('data:image/png')&&solarDecodeMatcher(new Error().stack,location.origin,decodeSites);
   const result=decode.apply(this,args);if(!applies)return result;state.decodeHits++;const failure=performance.now()<state.decodeFailureUntil,key=failure?'decode-failure':'decode-delay';state.injectionHits[key]=(state.injectionHits[key]||0)+1;if(failure)return result.then(()=>{throw Error('R002F named solar decode failure');});const wait=Math.max(0,state.decodeUntil-performance.now());
   return result.then(value=>new Promise(resolve=>setTimeout(()=>resolve(value),wait)));
  };
@@ -807,7 +834,9 @@ function pixelDiff(first,second){
 
 async function openSession(cell,config,out,identity){
  const pw=require(config.playwrightModule||'playwright');if(!pw[cell.engine])throw Error('Playwright engine unavailable: '+cell.engine);
- const server=await serve(config.subjects[cell.subject].root),ledger=newNetworkLedger();
+ const root=config.subjects[cell.subject].root;
+ const decodeSites=cell.kind==='particles'||cell.kind==='limitation'&&cell.limitation==='decode6500'?solarDecodeSites(root):[];
+ const server=await serve(root),ledger=newNetworkLedger();
  let browser,context,page,video,finished=false;
  const results={engine:cell.engine,engineProduct:cell.engine==='webkit'?'Playwright WebKit (not Safari)':cell.engine,os:os.platform(),osRelease:os.release(),dpr:cell.dpr,motion:cell.motion,source:identity,fixture:cell.fixture,events:[],observations:[],artifacts:[],requestFixtures:[],limitations:[],network:ledger};
  const fixtureState={code:cell.fixture.includes('rain61')?61:63,temperature:24,cloud:95,fail:false,...cell.initialWeather};
@@ -831,7 +860,8 @@ async function openSession(cell,config,out,identity){
   });
   if(typeof context.routeWebSocket!=='function')throw new NotRun('installed Playwright lacks context-wide WebSocket interception; zero-escape isolation cannot be established');
   await context.routeWebSocket('**/*',socket=>{ledger.webSocketsBlocked++;socket.close();});
-  await context.addInitScript(browserPreload,{utcMs:cell.fixtureUtc??(cell.kind==='notimetable'?BOUNDARY+3000:BOUNDARY-120000),cellId:cell.id,componentReaderSource:cell.subject==='candidate'&&['limitation','particles','layout'].includes(cell.kind)?createPresentationProbe.toString():null,workerSelectorSource:workerInjection.toString()});
+  if(decodeSites.length)results.solarDecodeSites=decodeSites;
+  await context.addInitScript(browserPreload,{decodeSites,solarDecodeMatcherSource:decodeSites.length?isSolarDecodeCall.toString():null,utcMs:cell.fixtureUtc??(cell.kind==='notimetable'?BOUNDARY+3000:BOUNDARY-120000),cellId:cell.id,componentReaderSource:cell.subject==='candidate'&&['limitation','particles','layout'].includes(cell.kind)?createPresentationProbe.toString():null,workerSelectorSource:workerInjection.toString()});
   page=await context.newPage();video=page.video();page.on('pageerror',error=>{results.events.push({kind:'pageerror',message:String(error)});});
   await page.goto(server.origin+'/index.html'+SCENE_HASH,{waitUntil:'domcontentloaded',timeout:60000});
   await page.waitForFunction(()=>typeof window.__r002f==='object'&&!!document.querySelector('.c'),null,{timeout:30000});
@@ -1249,5 +1279,5 @@ async function main(argv=process.argv.slice(2)){
  console.log(JSON.stringify({schema:SCHEMA,summary:report.summary,cells:report.cells.map(c=>({id:c.id,status:c.status,reason:c.reason,rows:c.rows})),wholeOrderAccepted:false},null,2));return report.exitCode;
 }
 
-module.exports={eventsWithinCapture,lifecycleEvidenceForCapture,presentationSegments,workerInjection,createPresentationProbe,validatePresentationTrace,recordPresentationSegment,requirePresentationSegments,ENGINES,PINS,BOUNDARY,PRODUCER_EXIT_CODES,producerExitCode,classifyProducerExit,makePlan,weatherFixture,classifyRequest,newNetworkLedger,installIsolation,assertZeroEscape,serve,validateVideo,validateNativeCapture,validateBoundaryCapture,validateLifecycleCapture,explicitSimReady,lifecycleEvidence,classifyPresentedFrame,readyForWetCell,readyWithoutTimetable,validatePreviewDisclosure,mainControlDiscriminates,acceptanceRows,runQueue,validateAttempt,combineStages,publishHandlerOutcome,readHandlerOutcome,readAttemptEvidence,startManagedProducer,parseArgs,readJSON,timedOut,verifyInputs,inspectRuntime,verifyArtifacts,pngPixels,pixelDiff,browserPreload,executeBrowserCell,HANDLERS};
+module.exports={solarDecodeSites,isSolarDecodeCall,eventsWithinCapture,lifecycleEvidenceForCapture,presentationSegments,workerInjection,createPresentationProbe,validatePresentationTrace,recordPresentationSegment,requirePresentationSegments,ENGINES,PINS,BOUNDARY,PRODUCER_EXIT_CODES,producerExitCode,classifyProducerExit,makePlan,weatherFixture,classifyRequest,newNetworkLedger,installIsolation,assertZeroEscape,serve,validateVideo,validateNativeCapture,validateBoundaryCapture,validateLifecycleCapture,explicitSimReady,lifecycleEvidence,classifyPresentedFrame,readyForWetCell,readyWithoutTimetable,validatePreviewDisclosure,mainControlDiscriminates,acceptanceRows,runQueue,validateAttempt,combineStages,publishHandlerOutcome,readHandlerOutcome,readAttemptEvidence,startManagedProducer,parseArgs,readJSON,timedOut,verifyInputs,inspectRuntime,verifyArtifacts,pngPixels,pixelDiff,browserPreload,executeBrowserCell,HANDLERS};
 if(require.main===module)main().then(code=>{process.exitCode=code;},error=>{console.error(error.stack||String(error));process.exitCode=1;});
