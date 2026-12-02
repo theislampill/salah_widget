@@ -29,6 +29,10 @@ qualification, Playwright campaign prepared for another executor.
   advance twice. Reduced-motion and lifecycle policy remain in force.
 - Bounded atmospheric continuity does not prolong factual or precipitation
   authority. The five-second candidate duration has not received visual acceptance.
+- The two original global no-new-timer clauses remain NOT MET pending OD-7.
+  The existing startup rAF/listener and worker failure timers have a proposed
+  narrow exception, not an already effective owner amendment. Retaining the
+  literal prohibition requires redesign and fresh affected qualification.
 - No browser or Windows execution in this commission. No provider requests.
 - Authored inputs only; regenerate outputs twice, preserve V1 and every inherited
   expected-failure declaration. Register new instruments in their introducing commit.
@@ -61,12 +65,19 @@ qualification, Playwright campaign prepared for another executor.
 - [x] Reconciliation/decision records: original clauses and authorized changes,
   exact Moon protected-section bytes, changed assertions, superseded drafts,
   prepared PR 182 description correction, PROPOSED registry and closure records. The live PR description is unchanged; publication is a separate authorized metadata action.
-- [ ] Browser campaign: one registered driver, offline guard controls, all required
-  cells and fixtures, resumability/diagnose, PowerShell runbook and viewing pack.
-- [ ] Rebuild, discover and rebind affected pins by executing registered commands;
-  full registered Linux population, V1, payload and source identity checks.
-- [ ] Independent non-author assessment of the exact assembled candidate; repair
-  material findings, requalify affected claims, then package and verify the bundle.
+- [x] Browser campaign preparation: one registered driver, 68 observed offline
+  guard controls, 90 declared cells and required fixtures/subsegments, resumability,
+  PowerShell runbook and viewing pack. Actual widget-browser cells remain NOT RUN.
+- [x] Rebuild and exact pin discovery/rebinding, source T parity/V1/pin and
+  advisory payload checks, and the complete 93-command Linux registered result.
+  The actual checkpoint binds their source; later record-only affected checks
+  and hosted/delivered results remain separate.
+- [x] Independent current R2F02–15 offline execution:
+  136 required TAP cases plus the complete 71-case documentation command.
+- [ ] Receive the final case/row semantic associations (72 case definitions and
+  147 inherited MET/branch-credit rows), the actual composed records and per-row
+  currentness; qualify affected inputs and finish the public evidence, bundle
+  and receiving readbacks.
 
 The optional tab-return listener optimization is considered separately. It is
 not required to implement the listed offline repairs and may be declined without
@@ -74,8 +85,10 @@ removing the campaign's observation of the existing blocking listener.
 
 ## Remaining acceptance sequence
 
-Windows/browser runs and owner viewing follow this offline delivery. After the exact
-candidate has the required qualification and acceptance, integrate PR182, then PR186,
+Windows/browser runs and owner viewing follow this offline delivery. Resolve OD-7
+before accepting the current timer mechanisms as the final campaign subject; a
+literal-prohibition decision requires revised product/tests and affected captures.
+After the exact candidate has the required qualification and acceptance, integrate PR182, then PR186,
 then the new round8 follow-up. Rebind each successor to new main. After each merge
 retain the actual merge/tree, reviewed-source equivalence or fresh review, applicable
 complete qualification and generated identity, matching Pages build, and public
@@ -99,10 +112,25 @@ the source causes, chosen candidate mechanisms, alternatives and actual limits.
   preserving real provenance and convergence under delayed display work.
 - [x] Scoped source implementation: current-only diffuse presentation gain across actual handovers and joins; late completed-return replies retain the final gain.
 - [x] Scoped D source implementation at `ef0e859e091026e7dca1b82cf0fee0f78dca3659`: exact shared gas interpolation, one acknowledged intent and actual stellar/cache provenance. Author and independent 27/27 observations bind the frozen source. Final generated/full-population and native/owner acceptance remain in the unchecked gates below.
-- [ ] Rebuild and pin discovery, independent assessment, complete registered
-  population, final record reconciliation and updated unrun viewing campaign.
+- [x] Generated rebuild/pin discovery and current 93-command source qualification;
+  the updated viewing campaign is prepared and remains unrun.
+- [ ] Complete actual record reconciliation/independent receiving and the final
+  public evidence and bundle delivery checks.
 
 These are candidate engineering tasks, not accepted visual results or authority
 to change the factual, age, protected-source or owner-acceptance requirements.
 
 The 0aa9c20d boundary is historical. At the later `ef0e859e091026e7dca1b82cf0fee0f78dca3659` source checkpoint, A/B/C retain their separately scoped receipts and D has author and independent 27/27 controls on its frozen source bytes. None of those receipts is relabeled a combined final candidate, generated build, full registered verdict, Windows/native observation or visual acceptance. The historical C.4 instrument is committed and independently exercised; its direct historical-record observations remain distinct from new native RED clips.
+
+## Actual source checkpoint and remaining record sequence
+
+The [offline checkpoint](R002F-offline-qualification-de579e9.json) binds source T,
+actual whole-run exit 3 / PASS_WITH_DECLARED_FAILURES (10), and the separate
+independent 136-case/71-case replay. These observed completions do not make
+this plan a FINAL certificate. First commit reviewed record bytes as R;
+receive those actual records and source anchors; then apply only supported
+per-row currentness and run the precisely affected checks on its clean
+record commit. The excluded evidence-envelope successor must preserve the
+tested T source identity and explicitly account for its changed inventory.
+Final public-copy, bundle/receiver and detached sealing observations remain
+required. No routine remaining offline work is transferred to the owner.

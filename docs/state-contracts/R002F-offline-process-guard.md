@@ -103,3 +103,33 @@ subject, census, ledger and non-passes. No current complete-run, hosted, Windows
 browser, owner or delivery success is asserted by this document. If the bounded
 countermeasure fails again, stop and diagnose the remaining cause; this is not
 authority for repeated guard escalation or smaller test populations.
+
+## Observed terminal successor; previous attempts remain historical
+
+On `de579e9dcfb9f282744c0edf49c9da7fd792d7ab` / tree `9934cf34aa7bf24986cc350eb649984e821b7263`, the subsequent complete Linux invocation returned
+actual exit 3 and literal **PASS_WITH_DECLARED_FAILURES (10)** after 2742.061
+seconds. All 93 commands returned: 88 PASS and five declared-failure groups,
+with exactly the ten actual IDs listed in the [offline checkpoint](R002F-offline-qualification-de579e9.json).
+There were no unexpected FAIL/INCOMPLETE rows or setup errors; all 19 recorded
+source inputs stayed unchanged. The manifest's 3000-second native-group guard
+and 600-second aureole diagnostic guard were used without a per-run override.
+The runtime used 768 MiB V8 old space and the separately retained native Linux
+terminal launch route. This is an observed complete successor, not a cause
+finding about earlier signals, timeouts or the lost session.
+
+Raw result SHA-256: `d65f0773984344d78a0f5e1927cbf9e8df6a308bc55a9f95901af708fe883e9c`; raw process receipt:
+`fb2f4459e142fd3ebdae99464217944e71c94093feeab452e83b0d3e7bd4528d`. Complete independent terminal receiving:
+`e7256d0030a3dee6759831a6f2080fa8bfea90d23c1446a6484544d0db38f965`. Earlier raw outcomes remain unchanged:
+the two 1800-second INCOMPLETE attempts; the 3caee9 failed run and timed-out
+tail; the de579e9 384-MiB failed run; the lost 768-MiB route with no terminal
+exit; and the first native-terminal run's weather-file SIGKILL. The latter
+completed 14 of 17 weather cases before the signal; its later three cases
+were unobserved in that attempt. The unchanged isolated 17-case diagnostic
+and this new whole run have their own successful receipts. No signal cause
+has been established or inferred from those later outcomes.
+
+The opening not-yet-complete statement and earlier planning arithmetic above
+describe their historical checkpoints. Actual hosted, Windows, browser and
+owner acceptance remain separate outstanding observations. The run's source
+identity remains T when later documentation/evidence commits are assembled;
+their exact changed-input checks must be recorded separately.

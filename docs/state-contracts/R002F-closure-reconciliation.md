@@ -26,19 +26,19 @@ The owner reports two independent assessments of PR 182 at the exact head above,
 | Population | Total | Met | Met on an unmerged branch | Partly met | Not met | Not applicable |
 |---|---:|---:|---:|---:|---:|---:|
 | Adopted body audit as received | 396 | 106 | 40 | 205 | 26 | 19 |
-| Reconciled before new code | 396 | 107 | 40 | 207 | 23 | 19 |
-| Provisional after preparation, before new receipts | 396 | 107 | 40 | 207 | 23 | 19 |
+| Reconciled before new code, with the unsupported timer promotions corrected | 396 | 107 | 40 | 205 | 25 | 19 |
+| Provisional after preparation, before new receipts, on the corrected authority basis | 396 | 107 | 40 | 205 | 25 | 19 |
 
 There are **377 applicable original atoms; 230 remain partly or not met** at the pre-code reconciliation point. The 40 branch credits retain their historical scope. They are not 40 passing checks of the current candidate. The last row deliberately gives no credit for a test, tool, build or browser campaign that has only been planned or written. The integrator must replace it with evidence-bound counts after observing the actual results.
 
-Only four original statuses change at reconciliation:
+Only two original statuses change under the supplied entitled decisions. The two prior timer promotions are withdrawn below; neither offline controls nor implementation prose supplies the missing amendment:
 
 | Original atom | Change | Reason |
 |---|---|---|
 | `A-AUTHORITY.implementation` | PARTLY MET → MET | Round 8 explicitly commissions this offline execution. It supplies no merge, issue-action or final acceptance receipt. |
-| `A-NONGOALS-OWNERS.3` | NOT MET → PARTLY MET | The commissioned A2 publication and failure mechanisms are a narrow recorded expansion of the old blanket timer prohibition. Their exact-candidate proof remains open; there is no new provider-renewal timer exemption. |
-| `D1-09-I3-I5.1` | NOT MET → PARTLY MET | Same scope correction for the duplicated atomic timer clause. |
 | `R2F-03.clouds` | NOT MET → PARTLY MET | The November 15 amendment supersedes literal full-motion erasure at expiry. Bounded atmospheric presentation, immediate factual expiry and the unaccepted timing/visual gates remain required. |
+
+**Timer authority correction (OD-7).** The adopted audit already marked `A-NONGOALS-OWNERS.3` (“no new timer/scheduler/clock manager (R000D D3)”) and `D1-09-I3-I5.1` (“(I3) No timer, interval or clock manager is added.”) **NOT MET**, requiring an explicit owner amendment. The earlier round 8 reconciliation incorrectly changed both to PARTLY MET and removed OWNER. The supplied commission asks to reconcile these mechanisms and expressly withholds amendment authority; the named November 15 exception concerns atmospheric presentation. Both timer atoms therefore remain NOT MET with OWNER / OFFLINE / RECORD outstanding. The matrix retains the previous derived fields and counts as a superseded record; all 396 original audit fields stay unchanged. The prior before-work count 107 / 40 / 207 / 23 / 19 is corrected to 107 / 40 / 205 / 25 / 19. This is an authority correction, not a test result or a newly observed product failure.
 
 Changing an operative criterion under named owner authority is not a test PASS. The matrix retains both the original quotation and the replacement rule, with authority and remaining evidence. Literal no-hold and cross-time phase-equality requirements are no longer outstanding obligations. The unaccepted duration and visual criteria are outstanding. The 16 inherited supplemental audit entries, eight round 8 offline work cells and the current 90 proposed browser cells are kept separately and do not inflate or reduce the 396 denominator. Browser cells all start `NOT RUN`.
 
@@ -80,11 +80,11 @@ The matrix corrects the unconditional rate wording in `D1-09-I2.spacing`, relate
 
 ### Source ownership, startup rAF/listeners and worker timeouts
 
-The original native-only and source-wide “no timer” wording describes the original renewal implementation. The later commissioned A2 design explicitly includes the shared display owner, both sky publishers and the worker preparation path; current Moon and weather facts retain their own authority. The source-scope record is amended to name those owners. Scientific core changes and unrelated mechanism expansion are not authorized by that correction.
+The commissioned A2 integration includes the shared display owner, both sky publishers and the worker preparation path. That source-integration scope does not amend either original global no-new-timer clause. The adopted audit explicitly reserves a narrow owner amendment for the new startup scheduler and worker failure timers; no supplied later authority grants it. OD-7 remains pending. Current Moon and weather facts retain their own authority, and neither this record nor the proposed exception authorizes protected scientific/material changes.
 
-PR 182's startup `_weatherBootstrap` is a temporary factual-only rAF/visibility owner before normal loop startup. It does not acquire weather. Normal `setVis()` takes ownership, cancels the pending bootstrap callback and detaches its listener. PR 186's worker startup/preparation timeouts bound resource failure. They do not schedule provider polling or renewal. The original rejection of a boundary `setTimeout` renewal scheduler and its behavioral mutant remain valid.
+PR 182's startup `_weatherBootstrap` is one factual-only rAF/visibility owner until the normal loop's first `setVis()` returns; that handoff cancels the pending callback and detaches the listener. Temporary describes this lifecycle, not an established fixed wall-time limit. It performs no acquisition. PR 186's display-worker startup/preparation failure timers default to 15000 ms and admit configured values from 1 to 600000 ms in the exact client. They are actual new timers, despite performing no provider polling or renewal. OD-7 proposes only these named mechanisms in the reviewed candidate. The original rejection of a boundary `setTimeout` renewal scheduler and its behavioral mutant remain required.
 
-Accordingly, do not report the original global assertion unchanged. Review single-owner handoff, hidden/disposed behavior, bounded worker failure, no callback retry loop and unchanged provider request counts. The owner's observed second tab-return listener in `real-sky/native-host.mjs` is a separate performance limitation (119–221 ms, owner-reported across prior revisions). The optional move of that work must remain a separately reviewable change; it is not required to make the narrow no-provider-timer statement true.
+An entitled OD-7 decision must either approve that precise exception or retain the literal prohibition and require redesigned mechanisms with fresh affected qualification. Passing handoff, hidden/disposal, bounded-failure, no-retry-loop and unchanged-request controls can support the decision but cannot supply it. The two literal atoms remain NOT MET until the chosen requirement is actually satisfied and recorded. The owner's observed second tab-return listener in `real-sky/native-host.mjs` is a separate performance limitation (119–221 ms, owner-reported across prior revisions); its optional optimization is not part of the proposed timer exception.
 
 ## 4. What is genuinely outstanding
 
@@ -143,7 +143,7 @@ This is an explicit disposition of every file row in PR 186's §6 inventory, who
 
 Additional exact inventory entries are not omitted: `tests/native-script-contract.js` rebinding of current first-paint/native/legacy and split-body pins; `tests/r0017-transport.cjs` exact legacy-control digest; the **two** `tests/rlgwo-docs-contract.cjs` source digests; `tools/qa/r002f_rebind_pins.cjs` guarded rebind utility; and `tests/regression-population.json` registration. Historical admissions remain unchanged. Any new rebuild must discover invalidated pins by running the registered commands. A digest change is not permission to ignore protected-source acceptance.
 
-PR 182's source-wide no-rAF check excludes the specifically named factual startup owner and separately forbids acquisition/timers there. Its restore-order checks move from no weather publication to prayer → weather → Moon → final weather. Its receipt/particle checks distinguish fresh factual B, a still-valid compatible receipt A and the completed qualifying column profile. These are explicit architectural/policy changes; actual browser first-frame, profile alignment and accessibility evidence is still required.
+PR 182's source-wide no-rAF check excludes the specifically named factual startup owner and separately forbids acquisition/timers there. This assertion narrowing is a disclosed branch departure that still requires OD-7; an offline PASS cannot amend the filed global prohibition. Its restore-order checks move from no weather publication to prayer → weather → Moon → final weather. Its receipt/particle checks distinguish fresh factual B, a still-valid compatible receipt A and the completed qualifying column profile. The separately entitled factual/presentation/profile policies remain as recorded; actual browser first-frame, profile alignment and accessibility evidence is still required.
 
 The native test process budget rose 600→1200 seconds in PR 182 and 1200→1800 in PR 186. This is a process timeout change, not a relaxed product deadline or an expected-failure exemption. Fresh runner output must bind the actual census, `setupErrors`, exact failure ledger, host and source stability.
 
@@ -226,7 +226,7 @@ Separately, the inventory changes `moon/src/moon-detail.mjs` from its accepted `
 | Historical PR / head | Current disposition |
 |---|---|
 | PR 159 `056884239463aa6573e9f802659fe6192ad0d4cc` | Research/prototypes, not an additional merge. Main S1 supersedes its ordinary prayer-first resume direction. Retain observed restore limitations; do not import the transactional/inert-retention proposal automatically. |
-| PR 165 `0c111f478272d613c202d91772d56a8c16525b01` | Superseded QA-gated trial. Its 71-row proposal and no-track/custody options are not accepted scope. Retain the actual C5 reduced-motion 3.400050401687622 versus 3.0 failure; unretained later samples are not replacement evidence. |
+| PR 165 `0c111f478272d613c202d91772d56a8c16525b01` | Superseded QA-gated trial. Its 71-row proposal and no-track/custody options are not accepted scope. Retain the actual C5 reduced-motion 3.400050401687622 versus 3.0 failure; unretained later samples are not replacement evidence. OD-4 must identify an already adopted numeric protocol, explicitly adopt/amend one, or confirm no standalone numerical C5 criterion was adopted. The filed body and permitted named affirmation do not define its metric, windows or score protocol. If numeric qualification is required, implement and qualify the exact comparator and any missing capture inputs before the final campaign. Current qualitative traces do not establish a C5 score, and the owner decision preserves every filed and named-affirmation review duty. |
 | PR 168 `959084a9728a5eb37eef93bc1b51265fb2660e75` | Superseded failed source-gate trial; do not import it. Its final `4bb53f18` failure and 56 PASS / 14 FAIL / 14 INCOMPLETE / 1 declared group result remain historical. Earlier green runs cannot qualify that failed final source. |
 | PR 175 `2c2c611eeabada611fff8c6224bbec6633d97238` | Exact ancestor of PR 182; no unique product slice needs another merge. Its design-only/no-production metadata is stale. The inherited source and facts design are attributed through PR 182. |
 
@@ -312,3 +312,43 @@ The canonical builder initially refused the changed `moon-detail.mjs` source, as
 The following canonical builds observed actual exit 0, nine writes then zero writes. Generated entry is `fc6b34aac45fbef7ceca4ad74a787598d46bcd1e632282685598b0c681bb49dc`; standalone entry is `7e8e7c7ac7901db19bcc31891298be40cb6ffe5a9c5aba4cd1eb5faba13b2ac4`. Actual registered failures revealed the three split-body pins, structural-parent/control pins, generated-entry documentation pin and Moon-detail packaging pin. Only these exact identities were rebound. Both documentation digests were checked; native body `db1514b4f1ff7cb467ee3f63be08ae6db5eb514d5b91ed555c52c0b4fddc98f0` remains unchanged. The protected native Moon-section pin stays `6eaa9be0e5f385f09590f4064849e18a3ad8182eccfea3b0c9aed1463e3ab51d`, including the two inherited PR186 seams still awaiting owner disposition.
 
 One packaging case title is corrected from claiming adopted material source to **reviewed current presentation-source custody** for `moon-detail.mjs`; its exact SHA assertion remains. No semantic predicate, bound, expected-failure entry or rejected input was relaxed. The initial failing and later corrected pin observations remain separate. The complete registered population is a subsequent mandatory gate, not inferred from these selections.
+
+## Observed complete offline source qualification — 2026-12-02 UTC
+
+This section supersedes only the earlier statements that a complete current
+Linux result was still awaited. It preserves every earlier failed, incomplete,
+interrupted and limited observation as history. The actual tested source is
+`de579e9dcfb9f282744c0edf49c9da7fd792d7ab`, tree `9934cf34aa7bf24986cc350eb649984e821b7263`. The complete 93-command run ended with literal
+**PASS_WITH_DECLARED_FAILURES (10)**, actual producer exit **3**, after
+**2742.061 seconds**: 88 command groups PASS and five with declared failures;
+zero unexpected FAIL, INCOMPLETE or setup errors. The ten actual ledger IDs
+are `R28-L01`, `L02`, `L03`, `L04`, `L08`, `L09`, `L10`, `L13`, `L15`, `L16`.
+The five command groups are not the ten-declaration denominator. The unchanged
+ledger SHA-256 is `6e952b6b73be6589a8e8433b82420a67666ec11abd4dd159292894a68b34d968`; all 19 recorded source inputs
+remained unchanged. Linux terminal execution supplies no widget-browser or
+Windows observation.
+
+The actual raw process receipt is SHA-256 `fb2f4459e142fd3ebdae99464217944e71c94093feeab452e83b0d3e7bd4528d`;
+raw results are `d65f0773984344d78a0f5e1927cbf9e8df6a308bc55a9f95901af708fe883e9c`; independent complete
+parent-log/terminal receiving is `e7256d0030a3dee6759831a6f2080fa8bfea90d23c1446a6484544d0db38f965`.
+These are raw byte identities. The public normalized artifact IDs and their
+distinct digests must be supplied by actual public-copy/readback records;
+neither a planned path nor a raw digest claims completed Git retention.
+
+A separate non-author replay on this same source actually passed all 136
+required R2F02–15 TAP names exactly once, with no skips/TODOs/failures, and the
+complete 71-case documentation command; both producer exits were zero. Its
+receiving record is SHA-256 `3ed46292524db13f6fcea8dc885ab28e4110e8bf08d53800a3defc5c21e05460`.
+This resolves the three R17/J rows' independent **offline execution** gap.
+It does not satisfy their browser inspection or final record duties. The
+source/case semantic reviews and actual registered proof index retain
+individual scopes; no matrix status is promoted by this paragraph.
+
+The [machine-readable offline checkpoint](R002F-offline-qualification-de579e9.json)
+records these exact observations and the remaining association steps. All 90
+widget-browser campaign cells remain NOT RUN. The two global timer atoms stay
+NOT MET pending OD-7; the two complete stage-1 measurement-record atoms stay
+PARTLY MET. Nine proposed owner items remain, with OD-5 applicable only to an
+actual accepting reliance. No owner viewing, acceptance, merge, Pages build,
+served-byte verification, certificate, accepted registry code or issue closure
+has been supplied by this offline result.

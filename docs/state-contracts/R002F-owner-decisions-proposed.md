@@ -1,18 +1,82 @@
 # R002F owner decision sheet — PROPOSED
 
-**One-page review sheet. Refs #96. No acceptance is asserted.**
+**Refs #96. Nine proposed items; applicable decisions pending. OD-5 depends on accepting reliance; no acceptance asserted.**
 
-Settled: no-track unavailable; informational track age; natural elapsed motion; no-profile policy/density; Option D. The [November 15 affirmation](https://github.com/theislampill/salah_widget/issues/96#issuecomment-6901664735) permits bounded appearance, **not five seconds**, and preserves immediate factual/accessibility/precipitation expiry. The recommended A/B/C/D repairs have scoped offline source/control evidence. D is committed as `ef0e859e091026e7dca1b82cf0fee0f78dca3659` with author and independent 27/27 controls on its exact frozen source bytes. Final integrated qualification and their native appearance remain unaccepted.
+Candidate: **[EXACT_REVIEWED_SOURCE_COMMIT]**. Served entry: **[ACTUAL_ENTRY_SHA256]**.
+Use the matching qualification and viewing packet.
 
-| Owner question | Options and consequence | Recommendation / implementation assumption |
-|---|---|---|
-| **OD-1: Which durations and composed scene?** Candidate: five-second pair/grace, three-second progression, original thirty-accepted-second gas cap. | **Accept** exact timings/failure/recovery after physical, experiential and combined viewing; **choose different bounds**, requiring changes and repeated qualification; or **require repair**, keeping the issue open. | Accept only if justified by the clips. Build coherent behavior within current bounds, including D's delayed gas progression and measured UI cost. Never extend factual freshness or precipitation authority. |
-| **OD-2A: Long/failed decode — accept repaired paired withdrawal/recovery?** | **Accept** the viewed coherent cloud/Sun result; **require another bounded repair**; or **explicitly amend** continuity for a specified viewed discontinuity and narrow the claim. | Accept the repaired option if evidence supports it. A now latches successfully displayed pair gain without renewing its capture/deadline. View 6500 ms decode, permanent pending, failure and recovery. Capture-first deferral is superseded. |
-| **OD-2B: Night return — accept current-only diffuse arrival?** | **Accept** the viewed current-light gain through Moon edge/scintillation; **require repair**; or **explicitly amend** scope for a specified discontinuity. | Accept only after viewing. C and its late-reply completion fence have independent scoped evidence. Compare cold/returning, failed/interrupted publication and reduced motion. No outgoing diffuse or fabricated UTC supports the transition. |
-| **OD-2C: Preparation — accept stellar and gas progression?** | **Accept** actual progression/convergence under short, 3500 ms, unavailable and recovery preparation; **require repair**; or **explicitly amend** scope for a bounded viewed hold/step. | The progressing source option is implemented in B/D; D now has scoped author and independent controls for actual intermediate gas, exact target convergence and actual stellar provenance. View real short/3500 ms/unavailable/recovery preparation, positions, encoded light and gas progression, and measure native UI/frame gaps before accepting OD-2C. The offline 3500 ms trace is controlled elapsed transport, not measured wall latency. Full-catalogue sampling remains in its existing worker; no synchronous catalogue fallback. |
-| **OD-3: Protected Moon bytes and affected Moon presentation?** | **Approve** the two exact native scheduling hunks in [reconciliation §6](R002F-closure-reconciliation.md#6-exact-protected-moon-material-section-delta), subject to affected viewing; or **restore** accepted bytes, redesign restoration and requalify. | Conditional approval after evidence. A/B/C/D do not further change that protected section. A/C do change separate Moon detail/head gain consumers: inspect current geometry, texture, opacity and selected lighting. No whole-Moon byte-neutral claim. |
-| **OD-4: What numeric basis remains binding for the retained transition-step review?** | Identify the retained C5 criterion, then **qualify it** or **explicitly replace** it with justified criteria and repeated qualification. | Preserve the named affirmation's footer-text, refined-sky identity and Firefox/WebKit transition review duties. Keep historical C5 `3.400050401687622 > 3.0` as failed. Do not import all 71 superseded PR 165 proposals. Safari, 1.5 s, inert Moon and cross-lane campaigns require separate entitled authority; WebKit is not Safari. |
-| **OD-5: Historical 22-file packet — is an accepting claim relying on it?** | If required, **supply originals for inspection**, or **accept a specified fresh replacement** and identify abandoned historical claims. If unaccepted research only, **record no reliance** and preserve the custody limitation. | Recover originals where possible; otherwise use an explicit fresh replacement for an actually required claim. Missing research custody is not automatically a new acceptance prerequisite. New captures never become fictitious historical evidence. |
-| **OD-6: Confirm the renewal registry terminology?** | **Confirm D EIV / I EEV / V EIV** for the WX-001/WX-003 renewal facets, preserving every filed documentation, enforcement and independent-verification duty and all sibling facets; or **retain literal I=EIV**, requiring a separately reviewed repository-vocabulary amendment before valid records can be landed. | Confirm the facet-specific terminology. The body’s “EIV on all three cells” conflicts with the registry’s installer-only I=EIV meaning. This is no reduction in evidence or acceptance scope; codes stay PROPOSED until the candidate and required evidence are accepted. |
+Settled: no-track unavailability, informational track age, natural elapsed
+motion, no-profile policy/density and Option D. The November 15 amendment permits
+bounded appearance, **not five seconds**. Factual, accessible and precipitation
+authority must still expire immediately. Offline evidence does not accept the
+visual result. Details: [reconciliation](R002F-closure-reconciliation.md);
+required observations: [viewing pack](R002F-viewing-pack.md).
 
-**Viewing order:** controls → day/twilight/night → Sun/particles → Moon/stars → lifecycle/reduced motion. Share a sitting with other sky orders. ≥5 sequential judges record physical, experiential and combined verdicts; owner acceptance is separate. Use the final exact candidate and clip packet. A different chosen mechanism changes product/tests and affected captures; none of these decisions waives unrelated filed requirements.
+- **OD-1 — Durations and composed scene.** Accept the candidate five-second
+  pair/grace, three-second progression and original thirty-accepted-second gas
+  cap after physical, experiential and combined viewing; choose different bounds
+  and requalify; or require repair. **Recommendation:** accept only bounds
+  justified by the actual clips, including failure/recovery and measured UI
+  cost. Never extend factual freshness or precipitation permission.
+
+- **OD-2A — Long or failed decode.** View 6500 ms decode, permanently pending
+  work, failure and recovery. Accept the repaired cloud/Sun withdrawal; require
+  another bounded repair; or expressly amend continuity for an identified viewed
+  discontinuity. **Recommendation:** prefer coherent withdrawal/recovery within
+  the existing capture deadline; do not accept a renewed deadline.
+
+- **OD-2B — Night return.** Inspect cold and returning scenes, interrupted or
+  failed publication, late replies and reduced motion through Moon edges and
+  scintillation. Accept current-only diffuse arrival; require repair; or
+  expressly amend scope for a specified discontinuity. **Recommendation:**
+  accept only the viewed current-light result, without outgoing diffuse or
+  fabricated time supporting the transition.
+
+- **OD-2C — Preparation and progression.** Accept stellar/gas progression and
+  convergence under short, 3500 ms, unavailable and recovery preparation;
+  require repair; or expressly amend scope for a bounded viewed hold/step.
+  **Recommendation:** inspect positions, encoded light and gas, and measure
+  actual UI/frame gaps. Controlled 3500 ms transport is not measured wall
+  latency; keep catalogue sampling in its worker.
+
+- **OD-3 — Protected Moon changes.** Approve the two exact scheduling hunks
+  identified in reconciliation §6, subject to affected viewing; or restore the
+  accepted bytes, redesign and requalify. **Recommendation:** conditional
+  approval only after inspecting geometry, texture, opacity and selected
+  lighting, including the separate detail/head gain consumers. This does not
+  approve arbitrary protected changes or establish whole-Moon byte neutrality.
+
+- **OD-4 — Transition-step protocol.** Identify an adopted numeric C5 protocol;
+  otherwise confirm none was adopted or adopt a justified protocol.
+  **Recommendation:** absent existing authority, confirm no standalone numeric
+  criterion. **Built for:** capturing the required qualitative observations,
+  without a C5 score. Numeric adoption requires its exact comparator and missing
+  capture inputs to be implemented and qualified before the campaign. Preserve
+  the failed `3.400050401687622 > 3.0` research result and every filed/affirmed
+  qualitative duty.
+
+- **OD-5 — Historical 22-file packet.** If an accepting claim relies on it,
+  supply originals or accept a specified fresh replacement and identify the
+  abandoned historical claims. Otherwise record no reliance and retain the
+  custody limitation. **Recommendation:** require only evidence actually needed
+  for a relied-upon claim; never present new captures as historical originals.
+
+- **OD-6 — Registry terminology.** Confirm **D EIV / I EEV / V EIV** for the
+  WX-001/WX-003 renewal facets, preserving all evidence duties and sibling
+  facets; or retain literal I=EIV and obtain the necessary global legend
+  amendment. **Recommendation:** confirm the facet terminology. Codes remain
+  PROPOSED until qualified acceptance; this choice grants no evidence waiver.
+
+- **OD-7 — Timer prohibition.** Approve only one factual startup rAF/visibility
+  owner until the first normal `setVis()` returns, plus display-worker failure
+  timers (15000 ms default; configuration 1–600000 ms); or retain the literal
+  prohibition, redesign and requalify. **Recommendation:** the narrow exception
+  on the exact qualified candidate. Startup has no proved fixed wall-time cap.
+  No provider-renewal scheduler follows. Both literal clauses remain NOT MET
+  while this decision is pending.
+
+Use the viewing pack’s order and at least five sequential judges’ physical,
+experiential and combined verdicts; owner acceptance is separate. Changed
+mechanisms require affected implementation, tests and captures to be repeated.
+No decision here waives unrelated requirements, browser qualification or final
+delivery and closure evidence.

@@ -472,9 +472,13 @@ fall within 60 s around one miss; otherwise the 60 s spacing holds. Every genuin
 obsolete generation) still opens R000D's 60 s spacing.
 Renewal never extends freshness (it is due only after the record has lapsed), adds no
 provider-renewal timer, does nothing in SIM or clock preview, and requests nothing while the card is
-hidden. The later A2 factual-only startup rAF/visibility listener and bounded display-worker
-startup/preparation failure timeouts are separate publication/resource owners; they never acquire
-weather or schedule provider renewal. Their handoff and disposal remain qualification obligations. A record whose `interval` is not 900 s or whose `current.time` is off the
+hidden. The later A2 factual-only startup rAF/visibility owner and bounded display-worker
+startup/preparation failure timers never acquire weather or schedule provider renewal. They
+are nevertheless real additions under the issue’s global no-new-timer clauses.
+[OD-7](docs/state-contracts/R002F-owner-decisions-proposed.md) remains an explicit owner
+choice: approve only those named mechanisms in the reviewed candidate, or retain the
+literal prohibition and require redesign and fresh affected qualification. Handoff,
+hidden/disposal and bounded-failure controls do not themselves grant the exception. A record whose `interval` is not 900 s or whose `current.time` is off the
 15-minute UTC grid, or one that was future or already expired when received (clock
 disagreement or publication lag), is left to the ordinary ~30 s poll and 60 s spacing;
 `qaState().wxTruth.retry.renewal` reports the stage, the margin and its basis, and the

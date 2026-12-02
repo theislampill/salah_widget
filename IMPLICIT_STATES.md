@@ -5263,3 +5263,23 @@ Refs #96. Proposal only; no current D/I/V cell or accepted sibling facet changes
 A/B/C bounded source repairs now address paired cloud/Sun withdrawal, current stellar joins and current-only diffuse arrival with a completed-return late-reply fence. D gas progression and actual stellar/cache provenance are implemented in `ef0e859e091026e7dca1b82cf0fee0f78dca3659`; author and independent 27/27 results bind its exact frozen source bytes. This supplies scoped offline evidence only and changes no D/I/V cell or acceptance state. Affected facets include ISM-SKY-001/003/017/030/036 and ISM-MOON-019/020, plus the existing R002F weather facets. Final source, complete registered output, native observations and physical/experiential/composed-scene/owner acceptance are [FINAL_SCOPED_FACET_EVIDENCE_AND_AUTHORITY]. Existing historical proposals and accepted scopes remain intact.
 
 The target for a proven non-installer facet uses D/I/V codes EIV/EEV/EIV only where actual evidence supports each dimension. Do not mechanically copy the issue body's installer-only I=EIV, promote a whole machine from a narrow facet, or use this proposal as the accepted registry record.
+
+### Observed R002F dependency attribution on source T; accepted codes unchanged
+
+Refs #96. The earlier proposed correction and historical “R0036 audits purity
+later” wording remain preserved. On `de579e9dcfb9f282744c0edf49c9da7fd792d7ab`, tree `9934cf34aa7bf24986cc350eb649984e821b7263`, the complete current
+registered run actually passed `r0036-mutations` (28 reported control/mutation outcomes, exit 0;
+raw complete log SHA-256 `a3559d1d0a9942c60eb44af904255f3bff05c533d881c9ad6c636648bae5cc2d`) and `r001d-diagnostics`
+(21 PASS lines, exit 0; raw log SHA-256 `cd1d560c1a124cfcdbefc1f783de6e43ef3457fa2a3cc885a3c5788acd706393`).
+The current source contains the DIAG-READ wrapper, renewal-readout controls
+and attempt-outcome controls; the exact individual R002F dependency cases are
+bound in the [offline checkpoint](docs/state-contracts/R002F-offline-qualification-de579e9.json)
+and its actual registered proof index. The complete independent R2F02–15
+offline replay is received as raw SHA-256 `3ed46292524db13f6fcea8dc885ab28e4110e8bf08d53800a3defc5c21e05460`.
+
+This appends current implementation/evidence attribution for the R002F
+renewal-diagnostic facet only. It does not certify R0036 whole-order acceptance,
+its historical landing sequence, native behavior, either issue's closure, or
+any new accepted D/I/V cell. Existing accepted siblings and the original
+proposal remain unchanged. Public normalized artifact association and the
+actual record-commit semantic readback remain separate required records.
