@@ -15,7 +15,9 @@ import {nativeCloudChannel,validateNativeRGBA,nativeCloudDisplayFrame} from '../
 // Run: node --test tests/real-sky/native-construction-ownership.test.mjs
 // This is source evidence, not native/CSP evidence.
 const SOURCE_DIR=process.env.SALAH_REAL_SKY_SOURCE_DIR?new URL('file:///'+process.env.SALAH_REAL_SKY_SOURCE_DIR.replace(/\\/g,'/').replace(/\/?$/,'/')):new URL('../../real-sky/',import.meta.url);
-const moduleNames=['native-composition','native-lifecycle','native-displayed-state','native-host','native-preview-host','native-assets'];
+// Bind the actual source-selected tuple accessor; unregistered background fixtures return null.
+const {nativeStarPreviewSample}=await import(new URL('native-star-preview.mjs',SOURCE_DIR));
+const moduleNames=['native-composition','native-lifecycle','native-display-light','native-display-gas','native-displayed-state','native-host','native-preview-host','native-assets'];
 const sources=moduleNames.map(name=>
  fs.readFileSync(new URL(name+'.mjs',SOURCE_DIR),'utf8').replace(/^import .*;\r?\n/gm,'').replaceAll('export ',''));
 const flush=async()=>{for(let i=0;i<12;i++)await Promise.resolve();};
@@ -71,7 +73,7 @@ async function harness({preview=true,assets=true,failPreview=null,mutateHost=nul
   addEventListener(name,callback){fire('listener');if(!docEvents.has(name))docEvents.set(name,new Set());docEvents.get(name).add(callback);},
   removeEventListener(name,callback){if(docEvents.get(name)?.delete(callback))counts.removeDoc++;}};
  const context={window:w,document,
-  ...contract,LatestRenderQueue,ReferenceRenderClient,nativeCloudChannel,validateNativeRGBA,nativeCloudDisplayFrame,
+  ...contract,LatestRenderQueue,ReferenceRenderClient,nativeCloudChannel,validateNativeRGBA,nativeCloudDisplayFrame,nativeStarPreviewSample,
   Uint8ClampedArray,Float64Array,structuredClone,AbortController,Image:ControlledImage,Worker:ControlledWorker,Blob,
   URL:{createObjectURL:()=>{const url=`blob:controlled-${++serial}`;urls.add(url);return url;},revokeObjectURL(url){if(urls.delete(url)){counts.revoke++;order.push('revoke');}}},
   ImageData:class{constructor(data,width,height){this.data=data;this.width=width;this.height=height;}},

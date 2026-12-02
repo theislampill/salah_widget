@@ -43,7 +43,12 @@ async function rig(creatorLane,{reduced=false,mutateClear=false}={}){
     const source=generated[lane];
     const context=vm.createContext({...C,window,Uint8ClampedArray,Float64Array,ArrayBuffer,
       performance:{now:()=>clock.now}});
-    let code=generatedModule(source,'native-composition.mjs')+'\n'+generatedModule(source,'native-displayed-state.mjs');
+    // Execute the owner's current dependency closure from this same shipped
+    // scope. Imported contract ports remain the existing factual fixture.
+    const modules=['core/src/time-scales.mjs','core/src/astronomy.mjs','core/src/photometry.mjs',
+      'native-encoding.mjs','native-cloud-transfer.mjs','native-composition.mjs',
+      'native-display-light.mjs','native-display-gas.mjs','native-displayed-state.mjs'];
+    let code=modules.map(name=>generatedModule(source,name)).join('\n');
     if(mutateClear){
       const anchor='function isNativeClearSolarMask(resource){return resource?.mask===nativeClearSolarMask.mask&&resource.image===null;}';
       assert.equal(code.split(anchor).length,2,'One actual generated clear predicate per independent scope');
