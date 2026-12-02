@@ -153,6 +153,38 @@ test('R002F finite decoded captures progress across repeated held bridges after 
   assert(f.commit(third,5800,false));assert.equal(f.display.pairRecovery.startedAt,5100);
  }finally{f.display.dispose();}
 });
+test('R002F naturally transparent decode bridges preserve recovery and explicit clear intents reset it',async()=>{
+ const f=await fixture();try{
+  const host=f.display.window.SalahNativeSkyHost,originalCurrent=host.cloudVisualCurrent,originalPublish=host.publishCloudVisual;
+  const clearVisual=Object.freeze({...f.sample,serial:2,values:Object.freeze(f.sample.values.map((v,i)=>i<3?0:v))});
+  host.cloudVisualCurrent=(sample,options)=>sample===clearVisual||originalCurrent(sample,options);
+  host.publishCloudVisual=(sample,at,options)=>{originalPublish(sample,at,options);return options.clear&&!sample?clearVisual:sample;};
+  const transparent=at=>f.display.pairForCapture({cloudRGBA:Uint8ClampedArray.of(0,0,0,0),cloudAuthority:f.receipt,cloudVisual:clearVisual,
+   native:{maxCloudAlpha:0,meanCloudAlpha:0}},state(at),at);
+  const expired=f.display.pair(state(5000),5000);assert.equal(expired.contribution.mode,'clear');assert.equal(expired.cloudVisual,undefined);
+  assert(f.commit(expired,5000));assert.equal(f.display.pairRecord.cloudVisual,clearVisual,'clear callback may return an acknowledged synthetic visual');
+  assert.equal(f.display.pairRecovery,null,'explicit fallback stays reset after its scalar callback');
+  const origin=transparent(5100);assert.equal(origin.resource,f.M.nativeClearSolarMask);assert.equal(origin.gain,0);assert(f.commit(origin,5100,false));
+  const bridge=f.display.pair(state(5200),5200);assert.equal(bridge.cloudVisual,clearVisual);assert.equal(bridge.contribution.mode,'withdrawing');assert.equal(bridge.gain,0);assert(f.commit(bridge,5200));
+  assert.equal(f.display.pairRecovery?.startedAt,5100,'naturally transparent held bridge preserves its committed recovery phase');
+  assert.equal(f.display.pairRecord.capturedAt,5100);assert.equal(f.display.state.pairDeadline,10100,'transparent bridge cannot renew original capture deadline');
+  const pending=f.display.contribution(state(5300),5300),pendingPair={...f.pair,capturedAt:5300,gain:pending.gain,contribution:pending};
+  assert.equal(pending.gain,.012740740740740742);assert(f.commit(f.display.pair(state(5400),5400),5400));assert(f.commit(f.display.pair(state(5500),5500),5500));
+  const acknowledged=f.acknowledgments.length;assert.equal(f.commit(pendingPair,5501,false),false);assert.equal(f.acknowledgments.length,acknowledged);
+  const rebound=f.display.contribution(state(5600),5600);assert.notEqual(rebound,pending);assert.equal(rebound.at,5300);assert.equal(rebound.gain,pending.gain);
+  const fresh={...pendingPair,contribution:rebound};assert(f.commit(fresh,5600,false));assert.equal(f.display.pairRecord.capturedAt,5300);
+  assert.equal(f.display.pairRecovery.startedAt,5400,'late completion excludes unpublished time after transparent bridges');
+  const obsolete=f.fresh(5700);assert(obsolete);assert(obsolete.gain>pending.gain);
+  const secondExpiry=f.display.pair(state(10300),10300);assert.equal(secondExpiry.expired,true);assert.equal(secondExpiry.contribution.mode,'clear');assert.equal(secondExpiry.cloudVisual,undefined);
+  assert(f.commit(secondExpiry,10300));assert.equal(f.display.pairRecord.cloudVisual,clearVisual);assert.equal(f.display.pairRecovery,null,'genuine explicit clear ends recovery even when scalar acknowledgment returns a visual');
+  assert.equal(f.commit(obsolete,10301,false),false,'expired predecessor recovery intent cannot be revived');
+  const newOrigin=transparent(10400);assert(f.commit(newOrigin,10400,false));assert.equal(f.display.pairRecovery.startedAt,10400);
+  assert(f.commit(f.display.pair(state(10500),10500),10500));assert.equal(f.display.pairRecovery.startedAt,10400);
+  for(const at of [15400,15500]){const fallback=f.display.pair(state(at),at);assert.equal(fallback.expired,true);assert.equal(fallback.contribution.mode,'clear');assert.equal(fallback.cloudVisual,undefined);assert(f.commit(fallback,at));
+   assert.equal(f.display.pairRecord.cloudVisual,clearVisual);assert.equal(f.display.pairRecovery,null,'repeated genuine expired clears cannot become recovery bridges');}
+ }finally{f.display.dispose();}
+});
+
 test('R002F held commits reissue a pending recovery step without spending failed time or admitting stale receipts',async()=>{
  const f=await fixture();try{
   assert(f.commit(f.display.pair(state(3500),3500),3500));assert(f.commit(f.fresh(3600),3600,false));
@@ -388,9 +420,10 @@ test('R002F active refined scintillation and gate restore retain the actual clou
 test('R002F active preview scintillation and gate restore retain the actual cloud gain',()=>patchCase('preview'));
 
 const MUTANTS={
- 'held-recovery-starvation':{file:'real-sky/native-displayed-state.mjs',before:'if(contribution.gain===1||held&&(isNativeClearSolarMask(pair.resource)||contribution.gain<previousGain))this.pairRecovery=null;',after:'if(held||contribution.gain===1)this.pairRecovery=null;',case:'R002F finite decoded captures progress across repeated held bridges after forced clear',discriminator:'finite decoded successors make nonzero progress through held bridges'},
+ 'transparent-clear-recovery-reset':{file:'real-sky/native-displayed-state.mjs',before:"contribution.mode==='clear'||contribution.gain<previousGain",after:"isNativeClearSolarMask(pair.resource)||contribution.gain<previousGain",case:'R002F naturally transparent decode bridges preserve recovery and explicit clear intents reset it',discriminator:'naturally transparent held bridge preserves its committed recovery phase'},
+ 'held-recovery-starvation':{file:'real-sky/native-displayed-state.mjs',before:'if(contribution.gain===1||held&&(contribution.mode===\'clear\'||contribution.gain<previousGain))this.pairRecovery=null;',after:'if(held||contribution.gain===1)this.pairRecovery=null;',case:'R002F finite decoded captures progress across repeated held bridges after forced clear',discriminator:'finite decoded successors make nonzero progress through held bridges'},
  'stale-pending-serial':{file:'real-sky/native-displayed-state.mjs',before:'const rebound=Object.freeze({...pending,serial:this.pairSerial});',after:'const rebound=pending;',case:'R002F held commits reissue a pending recovery step without spending failed time or admitting stale receipts',discriminator:'same-epoch pending step is rebound to the current publication serial'},
- 'continued-recovery-after-withdrawal':{file:'real-sky/native-displayed-state.mjs',before:'isNativeClearSolarMask(pair.resource)||contribution.gain<previousGain',after:'isNativeClearSolarMask(pair.resource)||false',case:'R002F ordinary held decode bridges preserve recovery while real withdrawal restarts from displayed gain',discriminator:'actual deadline withdrawal ends the superseded recovery phase'},
+ 'continued-recovery-after-withdrawal':{file:'real-sky/native-displayed-state.mjs',before:'contribution.mode===\'clear\'||contribution.gain<previousGain',after:'contribution.mode===\'clear\'||false',case:'R002F ordinary held decode bridges preserve recovery while real withdrawal restarts from displayed gain',discriminator:'actual deadline withdrawal ends the superseded recovery phase'},
  'full-held-pair':{file:'real-sky/native-displayed-state.mjs',before:'gain=Math.min(this.pairRecord?.gain??1,1-nativeSkyEase((now-(deadline-displayEaseMs))/displayEaseMs));',after:'gain=this.pairRecord?.gain??1;',case:'R002F pair withdrawal uses intermediate matched contributions and exact original deadline',discriminator:"paired contribution withdraws continuously inside its original deadline"},
  'renewed-deadline':{file:'real-sky/native-displayed-state.mjs',before:'const deadline=Math.min(this.pairRecord.deadline??Infinity,this.pairHeldAt+NATIVE_DISPLAY_PAIR_MS,(this.pairRecord.capturedAt??this.pairHeldAt)+NATIVE_DISPLAY_PAIR_MS);',after:'const deadline=now+NATIVE_DISPLAY_PAIR_MS;',case:'R002F pair withdrawal uses intermediate matched contributions and exact original deadline',discriminator:"held pair retains its original capture deadline"},
  'fresh-full-gain':{file:'real-sky/native-displayed-state.mjs',before:'gain=this.pairRecord.gain;mode=\'recovering\';',after:'gain=1;mode=\'recovering\';',case:'R002F fresh recovery begins at last successful displayed gain and does not restart',discriminator:"fresh resource cannot snap a half-withdrawn pair to full"},
