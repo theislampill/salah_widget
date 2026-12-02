@@ -1,0 +1,41 @@
+{
+  "schema": "r003b-worker-result/1",
+  "token": "independent-failure-reserved",
+  "bindingDigest": "independent-8428bffde9dc2503332a904ca2b35ebf765698f0",
+  "cellId": "chromium-control",
+  "result": {
+    "completion": {
+      "status": "INCOMPLETE",
+      "stage": "collection-or-artifacts"
+    },
+    "error": {
+      "name": "Error",
+      "message": "reserved worker custody path: worker-terminal.json",
+      "code": null
+    },
+    "rows": [
+      {
+        "id": "R-FAIL",
+        "verdict": "FAIL",
+        "reason": "known required failure before custody-name collision"
+      },
+      {
+        "id": "R-OTHER",
+        "verdict": "NOT RUN",
+        "reason": "reserved worker custody path: worker-terminal.json"
+      }
+    ],
+    "verdict": "FAIL",
+    "network": [],
+    "failureObservations": {
+      "sequence": 2,
+      "failures": [
+        {
+          "id": "R-FAIL",
+          "verdict": "FAIL",
+          "reason": "known required failure before custody-name collision"
+        }
+      ]
+    }
+  }
+}

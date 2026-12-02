@@ -1,0 +1,69 @@
+✔ timing-only derivation stays distinct from exact rounded raw positional error (2.806281ms)
+✖ candidate source drives both axes with the unchanged body ease in normal and reduced modes (12.681456ms)
+✔ absolute candidate bounds reject old timing, wrong easing, percentage and body-timing mutations (39.776126ms)
+✔ snap scope applies to the card anchor and both body groups, and a scope removal is rejected (10.739037ms)
+✔ missing, hidden, interrupted and nonmonotonic native traces never pass (13.164018ms)
+✔ frame acquisition uses actual timestamps and rejects a 25 fps recording labelled 30 fps (1.000719ms)
+✔ body preservation compares measured elapsed-time curves and rejects changed duration (5.084324ms)
+✖ S2-06 each solar anchor equals the exact rounded body pixel authority (6.425335ms)
+✔ S2-06 all non-anchor writes and removals stay byte-identical across the filed elevation/horizon sweep (2210.056526ms)
+✔ S2-06 literal target fixtures preserve low Sun, apex, measured line and no-timetable arc geometry (0.720415ms)
+✔ S2-06 percentage and changed-rounding defects are rejected by semantic position assertions (4.752302ms)
+✔ S2 product change adds no clock or scheduling calls and leaves body declarations and markup intact (3.812252ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 10
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2535.541565
+
+✖ failing tests:
+
+test at tests/r003b-s2-registration.test.cjs:14:1
+✖ candidate source drives both axes with the unchanged body ease in normal and reduced modes (12.681456ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   duration: 1100,
+  +   easing: 'linear'
+  -   duration: 2400,
+  -   easing: 'ease'
+    }
+  
+      at TestContext.<anonymous> (<WORKSPACE>/r003b-s2/tests/r003b-s2-registration.test.cjs:15:182)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { duration: 1100, easing: 'linear' },
+    expected: { duration: 2400, easing: 'ease' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/r003b-s2-source.test.cjs:39:1
+✖ S2-06 each solar anchor equals the exact rounded body pixel authority (6.425335ms)
+  AssertionError [ERR_ASSERTION]: x anchor uses rounded body px, e=-2, h=104, measured
+  
+  '6.2%' !== '20.0px'
+  
+      at alignment (<WORKSPACE>/r003b-s2/tests/r003b-s2-source.test.cjs:35:10)
+      at TestContext.<anonymous> (<WORKSPACE>/r003b-s2/tests/r003b-s2-source.test.cjs:39:82)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '6.2%',
+    expected: '20.0px',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

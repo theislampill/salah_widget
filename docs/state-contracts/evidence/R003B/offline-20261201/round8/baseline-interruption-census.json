@@ -1,0 +1,160 @@
+{
+  "schema": "r003b-baseline-interruption-census/1",
+  "base": "7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3",
+  "originalStatus": "RUNNING",
+  "authoritativeDisposition": "INTERRUPTED / NOT RUN AS A COMPLETE POPULATION",
+  "completedCommandRecords": 84,
+  "plannedCommands": 88,
+  "unexpectedCommands": [
+    {
+      "name": "native-test-glob",
+      "exitCode": 1,
+      "status": "FAIL",
+      "counts": {
+        "tests": 1485,
+        "pass": 1475,
+        "fail": 6,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 4
+      },
+      "log": "native-test-glob.log",
+      "unexpectedCases": [
+        {
+          "case": "hosted receipts (run 43366170074) are mutually consistent and support G-01/G-05/G-06/G-07",
+          "message": "ENOENT: no such file or directory, open '<WORKSPACE>/r003b-baseline/docs/state-contracts/evidence/R002B/hosted-43366170074/RUN.json",
+          "entryMismatch": []
+        },
+        {
+          "case": "hosted receipts (run 43368101308) are mutually consistent and support G-01/G-05/G-06/G-07",
+          "message": "ENOENT: no such file or directory, open '<WORKSPACE>/r003b-baseline/docs/state-contracts/evidence/R002B/hosted-43368101308/RUN.json",
+          "entryMismatch": []
+        },
+        {
+          "case": "the admitted V1 inclusion evidence reproduces its hosted run protected-consumer set digest",
+          "message": "ENOENT: no such file or directory, open '<WORKSPACE>/r003b-baseline/docs/state-contracts/evidence/R002B/config-e11bdd3d/ci-build-pages-payload.json",
+          "entryMismatch": []
+        },
+        {
+          "case": "G-02: the streamed deployed artifact (M1) agrees with the build-equivalent measure (M2) of the same commit",
+          "message": "ENOENT: no such file or directory, open '<WORKSPACE>/r003b-baseline/docs/state-contracts/evidence/R002B/m1-c696b39f/m1-deployed-artifact.json",
+          "entryMismatch": []
+        },
+        {
+          "case": "the committed Stage-1 receipt states only what the envelope proves",
+          "message": "ENOENT: no such file or directory, open '<WORKSPACE>/r003b-baseline/docs/state-contracts/evidence/R002B/stage1-deployed-envelope.json",
+          "entryMismatch": []
+        },
+        {
+          "case": "V1I-03 the Node guard allows loopback (the fixture server path)",
+          "message": "fetch failed",
+          "entryMismatch": []
+        }
+      ]
+    },
+    {
+      "name": "r0036-mutations",
+      "exitCode": 1,
+      "status": "FAIL",
+      "counts": {
+        "passCases": 27,
+        "failCases": 1
+      },
+      "log": "r0036-mutations.log",
+      "unexpectedCases": [
+        {
+          "case": "geo-current-ignores-supersession",
+          "message": "",
+          "entryMismatch": []
+        }
+      ]
+    },
+    {
+      "name": "real-sky-mjs",
+      "exitCode": 1,
+      "status": "FAIL",
+      "counts": {
+        "tests": 312,
+        "pass": 304,
+        "fail": 8,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": "real-sky-mjs.log",
+      "unexpectedCases": []
+    },
+    {
+      "name": "moon-tests-cjs",
+      "exitCode": 1,
+      "status": "FAIL",
+      "counts": {
+        "tests": 107,
+        "pass": 99,
+        "fail": 8,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": "moon-tests-cjs.log",
+      "unexpectedCases": []
+    },
+    {
+      "name": "py-real-sky-generator_atomicity_test",
+      "exitCode": -9,
+      "status": "FAIL",
+      "counts": {
+        "passCases": 0,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "log": "py-real-sky-generator_atomicity_test.log",
+      "unexpectedCases": []
+    },
+    {
+      "name": "py-real-sky-native_entry_order_test",
+      "exitCode": -9,
+      "status": "FAIL",
+      "counts": {
+        "passCases": 0,
+        "failCases": 0,
+        "notExecutedCases": 0
+      },
+      "log": "py-real-sky-native_entry_order_test.log",
+      "unexpectedCases": []
+    },
+    {
+      "name": "py-test_regression_ledger",
+      "exitCode": 1,
+      "status": "FAIL",
+      "counts": {
+        "passCases": 19,
+        "failCases": 1,
+        "notExecutedCases": 0
+      },
+      "log": "py-test_regression_ledger.log",
+      "unexpectedCases": [
+        {
+          "case": "test_runner_ledger_mutants_fail_their_named_controls (test_regression_ledger.LedgerMutationTests.test_runner_ledger_mutants_fail_their_named_controls) (mutant='glob-pin-ignored')",
+          "message": "AssertionError: 0 == 0 : glob-pin-ignored survived",
+          "entryMismatch": []
+        }
+      ]
+    }
+  ],
+  "notCompleted": [
+    "real-sky-r0022-aureole-diagnostic",
+    "real-sky-r0034-a1-aureole-lattice",
+    "real-sky-r0035-scintillation",
+    "vendor-scientific"
+  ],
+  "diagnostics": [
+    "memory-diagnosis.md",
+    "loopback-diagnosis.md",
+    "baseline-ledger-cache-diagnosis.json",
+    "restored-moon-quality-receipt.json",
+    "owned-temp-reclamation.json"
+  ],
+  "sourceEditsForDiagnosis": false,
+  "claims": "Incomplete outcomes, killed processes and unclassified original failures remain recorded; isolated green diagnostics do not replace the full population."
+}

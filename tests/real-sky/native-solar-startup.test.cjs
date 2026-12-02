@@ -43,6 +43,9 @@ test('pending and settled prayer data publish the same solar vector and horizon 
   for(const k of keys)h.select('.c').style.removeProperty(k);
   linePresent=false;h.run('paintCelestialWithoutTimetable()');
   assert.deepEqual(properties(h),settled,`solar mismatch at elevation=${elevation}, cloud=${cloud}, reduced=${reduced}`);
+  // R003B S2-B: retain the key set and input equivalence while binding the new representation semantically.
+  assert.equal(settled['--sunvx'],settled['--sunx2'],'x anchor is exactly the body pixel target');
+  assert.equal(settled['--sunvy'],settled['--sunlift'],'y anchor is exactly the body pixel target');
  }
 });
 

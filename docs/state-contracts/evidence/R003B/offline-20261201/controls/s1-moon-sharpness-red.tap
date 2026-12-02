@@ -1,0 +1,141 @@
+TAP version 13
+# Subtest: PNG custody round-trips actual pixel bytes and rejects a corrupt checksum
+ok 1 - PNG custody round-trips actual pixel bytes and rejects a corrupt checksum
+  ---
+  duration_ms: 5.90468
+  type: 'test'
+  ...
+# Subtest: inner corner ring rejects the old square metric and never includes outside-outline pixels
+ok 2 - inner corner ring rejects the old square metric and never includes outside-outline pixels
+  ---
+  duration_ms: 16.023755
+  type: 'test'
+  ...
+# Subtest: host coordinate frame measures shadow outside the card, including negative-control overflow
+ok 3 - host coordinate frame measures shadow outside the card, including negative-control overflow
+  ---
+  duration_ms: 61.987756
+  type: 'test'
+  ...
+# Subtest: every excess pixel is enumerated; broad one-pixel permission cannot excuse an arbitrary colour change
+ok 4 - every excess pixel is enumerated; broad one-pixel permission cannot excuse an arbitrary colour change
+  ---
+  duration_ms: 3.483785
+  type: 'test'
+  ...
+# Subtest: a supported one-pixel resampling explains only predicted pixels and a two-pixel mutant fails
+ok 5 - a supported one-pixel resampling explains only predicted pixels and a two-pixel mutant fails
+  ---
+  duration_ms: 14.122331
+  type: 'test'
+  ...
+# Subtest: region envelope refuses missing control instead of comparing against assumed zero noise
+ok 6 - region envelope refuses missing control instead of comparing against assumed zero noise
+  ---
+  duration_ms: 0.443732
+  type: 'test'
+  ...
+# Subtest: cloud registration estimator recovers a planted half-pixel shift within 0.05 pixels
+ok 7 - cloud registration estimator recovers a planted half-pixel shift within 0.05 pixels
+  ---
+  duration_ms: 88.502482
+  type: 'test'
+  ...
+# Subtest: cloud comparison retains subpixel sensitivity through a different sky background and gain
+ok 8 - cloud comparison retains subpixel sensitivity through a different sky background and gain
+  ---
+  duration_ms: 42.464571
+  type: 'test'
+  ...
+# Subtest: Sun fit recovers a clipped two-dimensional peak rather than its biased centroid
+ok 9 - Sun fit recovers a clipped two-dimensional peak rather than its biased centroid
+  ---
+  duration_ms: 98.527689
+  type: 'test'
+  ...
+# Subtest: Moon limb fit measures an offset opaque limb, not the supplied nominal centre
+ok 10 - Moon limb fit measures an offset opaque limb, not the supplied nominal centre
+  ---
+  duration_ms: 9.318917
+  type: 'test'
+  ...
+# Subtest: horizon fit observes the raster row and detects a three-pixel displacement
+ok 11 - horizon fit observes the raster row and detects a three-pixel displacement
+  ---
+  duration_ms: 3.226081
+  type: 'test'
+  ...
+# Subtest: 60-frame Moon detector rejects a planted star and refuses an incomplete series
+ok 12 - 60-frame Moon detector rejects a planted star and refuses an incomplete series
+  ---
+  duration_ms: 32.962912
+  type: 'test'
+  ...
+# Subtest: Moon detector does not miss a static compact star present in every frame
+ok 13 - Moon detector does not miss a static compact star present in every frame
+  ---
+  duration_ms: 32.718175
+  type: 'test'
+  ...
+# Subtest: star sharpness measures peak excess and half-max support instead of average brightness
+ok 14 - star sharpness measures peak excess and half-max support instead of average brightness
+  ---
+  duration_ms: 1.091975
+  type: 'test'
+  ...
+# Subtest: Moon sharpness measures a radial10–90 edge width and rejects an unresolved limb
+not ok 15 - Moon sharpness measures a radial10–90 edge width and rejects an unresolved limb
+  ---
+  duration_ms: 2.789783
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:23:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    moonSharpness measurement is not implemented
+    + actual - expected
+    
+    + 'undefined'
+    - 'function'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'function'
+  actual: 'undefined'
+  operator: 'strictEqual'
+  stack: |-
+    need (<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:6:26)
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:23:225)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: first-paint series records native cadence gaps and cannot pass absent or relabelled stages
+ok 16 - first-paint series records native cadence gaps and cannot pass absent or relabelled stages
+  ---
+  duration_ms: 0.943732
+  type: 'test'
+  ...
+# Subtest: performance requires three samples per tree and compares with measured spread
+ok 17 - performance requires three samples per tree and compares with measured spread
+  ---
+  duration_ms: 0.656309
+  type: 'test'
+  ...
+# Subtest: periodicity reports an observed planted axis period and leaves cause unclaimed
+ok 18 - periodicity reports an observed planted axis period and leaves cause unclaimed
+  ---
+  duration_ms: 38.696707
+  type: 'test'
+  ...
+1..18
+# tests 18
+# suites 0
+# pass 17
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1095.451411

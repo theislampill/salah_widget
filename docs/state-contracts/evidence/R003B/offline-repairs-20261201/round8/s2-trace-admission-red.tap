@@ -1,0 +1,344 @@
+TAP version 13
+# Subtest: partial trace admission preserves baseline model failures across later unreadable frame or optic units
+not ok 1 - partial trace admission preserves baseline model failures across later unreadable frame or optic units
+  ---
+  duration_ms: 14.926568
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s2/tests/r003b-s2-instruments.test.cjs:62:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    'NOT RUN' !== 'FAIL'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'FAIL'
+  actual: 'NOT RUN'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s2/tests/r003b-s2-instruments.test.cjs:64:154)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: partial trace retarget admission retains readable registration defects but never admits a globally unbound event
+not ok 2 - partial trace retarget admission retains readable registration defects but never admits a globally unbound event
+  ---
+  duration_ms: 1.719223
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s2/tests/r003b-s2-instruments.test.cjs:67:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    'NOT RUN' !== 'FAIL'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'FAIL'
+  actual: 'NOT RUN'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s2/tests/r003b-s2-instruments.test.cjs:68:211)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: partial trace actual caller publishes registration FAIL before later acquisition, write or close failure
+not ok 3 - partial trace actual caller publishes registration FAIL before later acquisition, write or close failure
+  ---
+  duration_ms: 35.727009
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s2/tests/r003b-s2-instruments.test.cjs:259:129'
+  failureType: 'testCodeFailure'
+  error: |-
+    registration acquisition S2-03 bad=true
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s2/tests/r003b-s2-instruments.test.cjs:270:35)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: partial trace actual caller publishes retarget FAIL before later acquisition, write or close failure
+not ok 4 - partial trace actual caller publishes retarget FAIL before later acquisition, write or close failure
+  ---
+  duration_ms: 18.943646
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s2/tests/r003b-s2-instruments.test.cjs:259:129'
+  failureType: 'testCodeFailure'
+  error: |-
+    retarget acquisition S2-03 bad=true
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s2/tests/r003b-s2-instruments.test.cjs:270:35)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: partial trace actual caller publishes body FAIL before later acquisition, write or close failure
+not ok 5 - partial trace actual caller publishes body FAIL before later acquisition, write or close failure
+  ---
+  duration_ms: 20.027852
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s2/tests/r003b-s2-instruments.test.cjs:259:129'
+  failureType: 'testCodeFailure'
+  error: |-
+    body acquisition S2-05 bad=true
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s2/tests/r003b-s2-instruments.test.cjs:270:35)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: partial trace actual caller publishes baseline-peak FAIL before later acquisition, write or close failure
+not ok 6 - partial trace actual caller publishes baseline-peak FAIL before later acquisition, write or close failure
+  ---
+  duration_ms: 7.654517
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s2/tests/r003b-s2-instruments.test.cjs:259:129'
+  failureType: 'testCodeFailure'
+  error: |-
+    baseline-peak acquisition S2-01 bad=true
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s2/tests/r003b-s2-instruments.test.cjs:270:35)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: partial trace actual caller publishes natural-registration FAIL before later acquisition, write or close failure
+not ok 7 - partial trace actual caller publishes natural-registration FAIL before later acquisition, write or close failure
+  ---
+  duration_ms: 45.541314
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s2/tests/r003b-s2-instruments.test.cjs:259:129'
+  failureType: 'testCodeFailure'
+  error: |-
+    natural-registration acquisition S2-02 bad=true
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s2/tests/r003b-s2-instruments.test.cjs:270:35)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: partial trace actual caller publishes natural-peak FAIL before later acquisition, write or close failure
+not ok 8 - partial trace actual caller publishes natural-peak FAIL before later acquisition, write or close failure
+  ---
+  duration_ms: 7.053326
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s2/tests/r003b-s2-instruments.test.cjs:259:129'
+  failureType: 'testCodeFailure'
+  error: |-
+    natural-peak acquisition S2-02 bad=true
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s2/tests/r003b-s2-instruments.test.cjs:270:35)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: partial trace actual caller publishes frozen FAIL before later acquisition, write or close failure
+not ok 9 - partial trace actual caller publishes frozen FAIL before later acquisition, write or close failure
+  ---
+  duration_ms: 18.870523
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s2/tests/r003b-s2-instruments.test.cjs:259:129'
+  failureType: 'testCodeFailure'
+  error: |-
+    frozen acquisition S2-02 bad=true
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s2/tests/r003b-s2-instruments.test.cjs:270:35)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: partial trace actual caller publishes snap FAIL before later acquisition, write or close failure
+not ok 10 - partial trace actual caller publishes snap FAIL before later acquisition, write or close failure
+  ---
+  duration_ms: 10.369545
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s2/tests/r003b-s2-instruments.test.cjs:259:129'
+  failureType: 'testCodeFailure'
+  error: |-
+    snap write S2-07 bad=true
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s2/tests/r003b-s2-instruments.test.cjs:270:35)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: frozen snap admission preserves baseline raw percentage displacement and enforces candidate absolute geometry each frame
+ok 11 - frozen snap admission preserves baseline raw percentage displacement and enforces candidate absolute geometry each frame
+  ---
+  duration_ms: 11.446543
+  type: 'test'
+  ...
+# Subtest: trace admission retains independently readable registration failures before missing later units or completion
+not ok 12 - trace admission retains independently readable registration failures before missing later units or completion
+  ---
+  duration_ms: 11.968687
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s2/tests/r003b-s2-registration.test.cjs:32:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    'NOT RUN' !== 'FAIL'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'FAIL'
+  actual: 'NOT RUN'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s2/tests/r003b-s2-registration.test.cjs:34:130)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: body trajectory uses admitted pairs before completeness and never treats a wide interpolation gap as a measured defect
+not ok 13 - body trajectory uses admitted pairs before completeness and never treats a wide interpolation gap as a measured defect
+  ---
+  duration_ms: 3.994073
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s2/tests/r003b-s2-registration.test.cjs:38:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    'NOT RUN' !== 'FAIL'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'FAIL'
+  actual: 'NOT RUN'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s2/tests/r003b-s2-registration.test.cjs:39:227)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: snap admission preserves independent body/anchor violations while missing targets or coordinates stay unavailable
+not ok 14 - snap admission preserves independent body/anchor violations while missing targets or coordinates stay unavailable
+  ---
+  duration_ms: 4.481858
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s2/tests/r003b-s2-registration.test.cjs:44:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    'NOT RUN' !== 'FAIL'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'FAIL'
+  actual: 'NOT RUN'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s2/tests/r003b-s2-registration.test.cjs:45:282)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: frozen-target admission retains an observed excursion before missing siblings without borrowing snap failure
+not ok 15 - frozen-target admission retains an observed excursion before missing siblings without borrowing snap failure
+  ---
+  duration_ms: 9.364401
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s2/tests/r003b-s2-registration.test.cjs:48:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    'NOT RUN' !== 'FAIL'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'FAIL'
+  actual: 'NOT RUN'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s2/tests/r003b-s2-registration.test.cjs:51:265)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..15
+# tests 15
+# suites 0
+# pass 1
+# fail 14
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 540.91537

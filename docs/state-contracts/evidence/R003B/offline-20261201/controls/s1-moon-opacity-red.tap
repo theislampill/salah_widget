@@ -1,0 +1,204 @@
+TAP version 13
+# Subtest: PNG custody round-trips actual pixel bytes and rejects a corrupt checksum
+ok 1 - PNG custody round-trips actual pixel bytes and rejects a corrupt checksum
+  ---
+  duration_ms: 7.900877
+  type: 'test'
+  ...
+# Subtest: inner corner ring rejects the old square metric and never includes outside-outline pixels
+ok 2 - inner corner ring rejects the old square metric and never includes outside-outline pixels
+  ---
+  duration_ms: 20.121575
+  type: 'test'
+  ...
+# Subtest: host coordinate frame measures shadow outside the card, including negative-control overflow
+ok 3 - host coordinate frame measures shadow outside the card, including negative-control overflow
+  ---
+  duration_ms: 45.25864
+  type: 'test'
+  ...
+# Subtest: every excess pixel is enumerated; broad one-pixel permission cannot excuse an arbitrary colour change
+ok 4 - every excess pixel is enumerated; broad one-pixel permission cannot excuse an arbitrary colour change
+  ---
+  duration_ms: 2.581447
+  type: 'test'
+  ...
+# Subtest: a supported one-pixel resampling explains only predicted pixels and a two-pixel mutant fails
+ok 5 - a supported one-pixel resampling explains only predicted pixels and a two-pixel mutant fails
+  ---
+  duration_ms: 19.151227
+  type: 'test'
+  ...
+# Subtest: region envelope refuses missing control instead of comparing against assumed zero noise
+ok 6 - region envelope refuses missing control instead of comparing against assumed zero noise
+  ---
+  duration_ms: 0.429037
+  type: 'test'
+  ...
+# Subtest: glass attribution uses an actual layout-reversal control and leaves unrelated pixels unexplained
+ok 7 - glass attribution uses an actual layout-reversal control and leaves unrelated pixels unexplained
+  ---
+  duration_ms: 1.267722
+  type: 'test'
+  ...
+# Subtest: cloud registration estimator recovers a planted half-pixel shift within 0.05 pixels
+ok 8 - cloud registration estimator recovers a planted half-pixel shift within 0.05 pixels
+  ---
+  duration_ms: 50.952874
+  type: 'test'
+  ...
+# Subtest: cloud comparison retains subpixel sensitivity through a different sky background and gain
+ok 9 - cloud comparison retains subpixel sensitivity through a different sky background and gain
+  ---
+  duration_ms: 59.064813
+  type: 'test'
+  ...
+# Subtest: Sun fit recovers a clipped two-dimensional peak rather than its biased centroid
+ok 10 - Sun fit recovers a clipped two-dimensional peak rather than its biased centroid
+  ---
+  duration_ms: 15.502447
+  type: 'test'
+  ...
+# Subtest: Moon limb fit measures an offset opaque limb, not the supplied nominal centre
+ok 11 - Moon limb fit measures an offset opaque limb, not the supplied nominal centre
+  ---
+  duration_ms: 11.654435
+  type: 'test'
+  ...
+# Subtest: horizon fit observes the raster row and detects a three-pixel displacement
+ok 12 - horizon fit observes the raster row and detects a three-pixel displacement
+  ---
+  duration_ms: 14.729879
+  type: 'test'
+  ...
+# Subtest: 60-frame Moon detector rejects a planted star and refuses an incomplete series
+ok 13 - 60-frame Moon detector rejects a planted star and refuses an incomplete series
+  ---
+  duration_ms: 46.542359
+  type: 'test'
+  ...
+# Subtest: Moon detector does not miss a static compact star present in every frame
+ok 14 - Moon detector does not miss a static compact star present in every frame
+  ---
+  duration_ms: 20.16129
+  type: 'test'
+  ...
+# Subtest: Moon screening sees a stationary2x2 plateau but never certifies absence from no detected peaks
+not ok 15 - Moon screening sees a stationary2x2 plateau but never certifies absence from no detected peaks
+  ---
+  duration_ms: 35.082355
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:28:1'
+  failureType: 'testCodeFailure'
+  error: 'stationary plateau escaped the screen'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:30:94)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: paired stellar-contribution measure detects persistent seven-code, plateau and subpixel sources without a brightness cutoff
+not ok 16 - paired stellar-contribution measure detects persistent seven-code, plateau and subpixel sources without a brightness cutoff
+  ---
+  duration_ms: 1.21021
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:39:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    moonContribution measurement is not implemented
+    + actual - expected
+    
+    + 'undefined'
+    - 'function'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'function'
+  actual: 'undefined'
+  operator: 'strictEqual'
+  stack: |-
+    need (<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:6:26)
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:41:13)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: Moon absence requires sixty paired raw observations and a visible weakened-opacity response at every evaluated pixel
+not ok 17 - Moon absence requires sixty paired raw observations and a visible weakened-opacity response at every evaluated pixel
+  ---
+  duration_ms: 1.332906
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:44:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    moonContribution measurement is not implemented
+    + actual - expected
+    
+    + 'undefined'
+    - 'function'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'function'
+  actual: 'undefined'
+  operator: 'strictEqual'
+  stack: |-
+    need (<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:6:26)
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:45:69)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: star sharpness measures peak excess and half-max support instead of average brightness
+ok 18 - star sharpness measures peak excess and half-max support instead of average brightness
+  ---
+  duration_ms: 2.620957
+  type: 'test'
+  ...
+# Subtest: Moon sharpness measures a radial10–90 edge width and rejects an unresolved limb
+ok 19 - Moon sharpness measures a radial10–90 edge width and rejects an unresolved limb
+  ---
+  duration_ms: 13.129874
+  type: 'test'
+  ...
+# Subtest: first-paint series records native cadence gaps and cannot pass absent or relabelled stages
+ok 20 - first-paint series records native cadence gaps and cannot pass absent or relabelled stages
+  ---
+  duration_ms: 3.819075
+  type: 'test'
+  ...
+# Subtest: performance requires three samples per tree and compares with measured spread
+ok 21 - performance requires three samples per tree and compares with measured spread
+  ---
+  duration_ms: 1.55094
+  type: 'test'
+  ...
+# Subtest: periodicity reports an observed planted axis period and leaves cause unclaimed
+ok 22 - periodicity reports an observed planted axis period and leaves cause unclaimed
+  ---
+  duration_ms: 23.260199
+  type: 'test'
+  ...
+1..22
+# tests 22
+# suites 0
+# pass 19
+# fail 3
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 619.7462

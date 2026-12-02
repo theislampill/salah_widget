@@ -1,0 +1,52 @@
+{
+  "schema": "r003b-worker/1",
+  "token": "independent-crash",
+  "bindingDigest": "independent-9136a78ad00332afc2a38d91f23aae5f877d7cbd",
+  "attemptId": "crash",
+  "workerDeadline": 1796145578472,
+  "cell": {
+    "id": "chromium-control",
+    "engine": "chromium",
+    "dpr": 1,
+    "rowIds": [
+      "R-FAIL",
+      "R-PENDING"
+    ],
+    "diagnostic": true,
+    "timeoutMs": 1500
+  },
+  "options": {
+    "repo": "<WORKSPACE>/r003b-s1",
+    "behavior": "crash"
+  },
+  "harness": {
+    "gitCommit": "9136a78ad00332afc2a38d91f23aae5f877d7cbd",
+    "files": [
+      {
+        "path": "framework/independent-worker-interruption-9136a78-probe.cjs",
+        "bytes": 3078,
+        "sha256": "83dc20f70e28b0bbf105eb3d809e74768fccdfae4cf315e7fb8eeea1e8a2b923"
+      },
+      {
+        "path": "framework/r003b_campaign_common.cjs",
+        "bytes": 63226,
+        "sha256": "5adcdc7809f64546f8a3aa319a7932bf33fd1eeb4909166a3f505659544abc52"
+      },
+      {
+        "path": "framework/v1_net_guard.cjs",
+        "bytes": 4169,
+        "sha256": "2b00cb52a72384862156f7ba771bc5daedcb420780b05b84cf8366962b4affab"
+      },
+      {
+        "path": "tests/r0002-ordinary.json",
+        "bytes": 347,
+        "sha256": "40c6412a36a4644ec9db9a5c92ae2e682aa22dfd6bac45be249886cfe7e76282"
+      }
+    ]
+  },
+  "subjects": {},
+  "ordinary": {},
+  "evidenceKind": "synthetic-unit-control",
+  "outputDir": "<WORKSPACE>/r003b-round8/independent-repair-9136a78/worker-crash-AvCf8G",
+  "resultFile": "<WORKSPACE>/r003b-round8/independent-repair-9136a78/worker-crash-AvCf8G/worker-result.json"
+}

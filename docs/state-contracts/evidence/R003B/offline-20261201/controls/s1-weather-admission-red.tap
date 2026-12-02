@@ -1,0 +1,68 @@
+TAP version 13
+# Subtest: campaign declares every numbered row and every required scene, weather, engine and DPR
+ok 1 - campaign declares every numbered row and every required scene, weather, engine and DPR
+  ---
+  duration_ms: 3.303211
+  type: 'test'
+  ...
+# Subtest: every recipe is a fragment accepted by the shared transport, with real precipitation fixtures
+ok 2 - every recipe is a fragment accepted by the shared transport, with real precipitation fixtures
+  ---
+  duration_ms: 7.60724
+  type: 'test'
+  ...
+# Subtest: ordinary first-paint and native timing do not inherit static simTime or held preview
+ok 3 - ordinary first-paint and native timing do not inherit static simTime or held preview
+  ---
+  duration_ms: 0.623901
+  type: 'test'
+  ...
+# Subtest: roomy shadow assay is additional and never silently changes the primary wrapper
+ok 4 - roomy shadow assay is additional and never silently changes the primary wrapper
+  ---
+  duration_ms: 2.023786
+  type: 'test'
+  ...
+# Subtest: headed Firefox hardware/software preferences are distinct disclosed cells
+ok 5 - headed Firefox hardware/software preferences are distinct disclosed cells
+  ---
+  duration_ms: 0.45635
+  type: 'test'
+  ...
+# Subtest: wet cells refuse dry or downgraded weather even if the URL names thunder
+not ok 6 - wet cells refuse dry or downgraded weather even if the URL names thunder
+  ---
+  duration_ms: 3.03725
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-s1-campaign.test.cjs:35:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'undefined'
+    - 'function'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'function'
+  actual: 'undefined'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-s1-campaign.test.cjs:36:84)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 5
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 209.531048

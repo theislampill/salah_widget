@@ -1,0 +1,45 @@
+{
+  "schema": "r003b-baseline-ledger-cache-probe/1",
+  "base": "7aaf33e082c2a39f4e1b0e5998425b38b93d8bf3",
+  "sourceChangedInRepo": false,
+  "cachedHeader": {
+    "timestamp": 1788808500,
+    "sourceSize": 63975
+  },
+  "results": [
+    {
+      "label": "ledger-cache-first-mutant",
+      "returnCode": 1,
+      "commandCase": "PopulationTests.test_g10_new_unregistered_instrument_is_a_setup_error",
+      "sourceSha256": "3c3364c665facc4f90f237c0f7f290bc6d180daf92a2aa040a85b97cc91db682",
+      "sourceSize": 63975,
+      "sourceMtime": 1788808500.0,
+      "disableBytecode": false
+    },
+    {
+      "label": "ledger-cache-collision",
+      "returnCode": 0,
+      "commandCase": "PopulationTests.test_g10_deleted_or_unlisted_glob_member_is_a_setup_error",
+      "sourceSha256": "4349669668590b23bd4b942bff12e9d3b32aebbcc7e4500286e8dacc35fba86d",
+      "sourceSize": 63975,
+      "sourceMtime": 1788808500.0,
+      "disableBytecode": false
+    },
+    {
+      "label": "ledger-cache-fresh-control",
+      "returnCode": 1,
+      "commandCase": "PopulationTests.test_g10_deleted_or_unlisted_glob_member_is_a_setup_error",
+      "sourceSha256": "4349669668590b23bd4b942bff12e9d3b32aebbcc7e4500286e8dacc35fba86d",
+      "sourceSize": 63975,
+      "sourceMtime": 1788808500.0,
+      "disableBytecode": true
+    }
+  ],
+  "conclusion": "Two equal-size mutant sources written within one timestamp second reuse Python bytecode, so the second mutant can survive without executing its source. Fresh no-bytecode execution rejects it. Original interrupted-run file timestamps were not retained; that original instance is not conclusively attributed.",
+  "wholeLedgerControl": {
+    "command": "PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests -p test_regression_ledger.py -v",
+    "tests": 20,
+    "verdict": "PASS",
+    "log": "baseline-ledger-no-bytecode.log"
+  }
+}

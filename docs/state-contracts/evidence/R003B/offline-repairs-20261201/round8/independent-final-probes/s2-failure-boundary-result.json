@@ -1,0 +1,113 @@
+{
+  "commit": "d0b1718ae0597f001b51d5e4f363e7d3e977f979",
+  "tree": "b992f77ba9fa145f882e8d874f0dc5a95d401eaf",
+  "scope": "Exact immutable helpers; bounded browser transport; no browser or native claim.",
+  "compose": {
+    "complete": {
+      "verdict": "FAIL",
+      "reason": "compose fit calibration/identifiability failed: 2-D fit is not calibrated within0.5px",
+      "observations": [
+        {
+          "verdict": "FAIL",
+          "reason": "2-D fit is not calibrated within0.5px",
+          "routed": null
+        },
+        {
+          "verdict": "PASS",
+          "reason": "calibrated eligible fitted centre recorded",
+          "routed": null
+        }
+      ],
+      "incomplete": false
+    },
+    "laterMissing": {
+      "verdict": "FAIL",
+      "reason": "compose fit calibration/identifiability failed: 2-D fit is not calibrated within0.5px",
+      "observations": [
+        {
+          "verdict": "FAIL",
+          "reason": "2-D fit is not calibrated within0.5px",
+          "routed": null
+        },
+        {
+          "verdict": "NOT RUN",
+          "reason": "actual canvas readback is missing; accepted-frame metadata alone cannot qualify"
+        }
+      ],
+      "incomplete": true
+    },
+    "laterUnpublished": {
+      "verdict": "FAIL",
+      "reason": "compose fit calibration/identifiability failed: 2-D fit is not calibrated within0.5px",
+      "observations": [
+        {
+          "verdict": "FAIL",
+          "reason": "2-D fit is not calibrated within0.5px",
+          "routed": null
+        },
+        {
+          "verdict": "NOT RUN",
+          "reason": "actual publication of this exact accepted frame is required before pixel fitting",
+          "routed": null
+        }
+      ],
+      "incomplete": true
+    }
+  },
+  "natural": [
+    {
+      "fault": "none",
+      "returned": "FAIL",
+      "observed": [
+        "FAIL",
+        "FAIL",
+        "FAIL"
+      ]
+    },
+    {
+      "fault": "pixels",
+      "error": "controlled later pixel transfer failed",
+      "observed": [
+        "FAIL"
+      ],
+      "retained": [
+        "FAIL"
+      ]
+    },
+    {
+      "fault": "sibling",
+      "error": "controlled later sibling failed",
+      "observed": [
+        "FAIL"
+      ],
+      "retained": [
+        "FAIL"
+      ]
+    },
+    {
+      "fault": "cleanup",
+      "error": "controlled later cleanup failed",
+      "observed": [
+        "FAIL",
+        "FAIL",
+        "FAIL"
+      ],
+      "retained": [
+        "FAIL"
+      ]
+    }
+  ],
+  "aureoleRoundTrip": {
+    "result": {
+      "verdict": "FAIL",
+      "reason": "2-D fit is not calibrated within0.5px"
+    },
+    "observed": [
+      "FAIL"
+    ],
+    "completion": {
+      "status": "INCOMPLETE",
+      "reason": "fresh accepted-frame publication/readback incomplete: controlled next browser operation failed"
+    }
+  }
+}

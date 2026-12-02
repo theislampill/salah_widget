@@ -1,0 +1,330 @@
+{
+ "schema": "r0036-mutations/1",
+ "rows": 28,
+ "killed": 23,
+ "survived": 1,
+ "setup": 0,
+ "results": [
+  {
+   "name": "control tests/r0036-diagnostic-purity.test.cjs",
+   "result": "PASS",
+   "exitCode": 0,
+   "failed": []
+  },
+  {
+   "name": "control tests/r0036-outcome-records.test.cjs",
+   "result": "PASS",
+   "exitCode": 0,
+   "failed": []
+  },
+  {
+   "name": "control tests/r0036-acquisition-flags.test.cjs",
+   "result": "PASS",
+   "exitCode": 0,
+   "failed": []
+  },
+  {
+   "name": "control moon/tests/r0036-observe.test.cjs",
+   "result": "PASS",
+   "exitCode": 0,
+   "failed": []
+  },
+  {
+   "name": "storage-probe",
+   "file": "index.html",
+   "suite": "tests/r0036-diagnostic-purity.test.cjs",
+   "discriminator": "R36-01",
+   "result": "PASS",
+   "outcome": "KILLED",
+   "exitCode": 1,
+   "failed": [
+    "R36-01 I-D1/I-D4: 100 qaState() reads, the CP9 wrapper and the debugMotion overlay write no storage and reach no withdrawal or header paint",
+    "R36-02 G2(a): with every write throwing QuotaExceededError, readable storage is reported readable with the last write outcome",
+    "R36-03 I-D3: qaState leaves the weather memos untouched and polling does not change the product trace"
+   ]
+  },
+  {
+   "name": "observe-through-presentation",
+   "file": "moon/src/moon-native.mjs",
+   "suite": "moon/tests/r0036-observe.test.cjs",
+   "discriminator": "R36-30",
+   "result": "PASS",
+   "outcome": "KILLED",
+   "exitCode": 1,
+   "failed": [
+    "R36-30 observe() on a waiting preview reports it without adopting, publishing or enabling detail"
+   ]
+  },
+  {
+   "name": "drop-admission-write",
+   "file": "index.html",
+   "suite": "tests/r0036-outcome-records.test.cjs",
+   "discriminator": "R36-10",
+   "result": "PASS",
+   "outcome": "KILLED",
+   "exitCode": 1,
+   "failed": [
+    "R36-10 ES36-07 weather: each attempt outcome has its own exact admission value; state keeps the transport meaning",
+    "R36-13 §5.4: the seven contracted outcomes map to pairwise distinct admission values"
+   ]
+  },
+  {
+   "name": "restore-simulated-predicate",
+   "file": "index.html",
+   "suite": "tests/r0036-diagnostic-purity.test.cjs",
+   "discriminator": "R36-06",
+   "result": "PASS",
+   "outcome": "KILLED",
+   "exitCode": 1,
+   "failed": [
+    "R36-06 N2: cache.simulated is true for each effective override and lists it; real-time and inert parameters are not simulated"
+   ]
+  },
+  {
+   "name": "remove-superseded-write",
+   "file": "index.html",
+   "suite": "tests/r0036-acquisition-flags.test.cjs",
+   "discriminator": "R36-20",
+   "result": "PASS",
+   "outcome": "KILLED",
+   "exitCode": 1,
+   "failed": [
+    "R36-20 boot detection abandoned by a newer generation ends \"superseded\", not \"pending\""
+   ]
+  },
+  {
+   "name": "wrapper-reads-state",
+   "file": "index.html",
+   "suite": "tests/r0036-diagnostic-purity.test.cjs",
+   "discriminator": "R36-04",
+   "result": "PASS",
+   "outcome": "KILLED",
+   "exitCode": 1,
+   "failed": [
+    "R36-04 I-D2: qaState().moonTruth and the CP9 wrapper never read the adopting surface()/state/detailEnabled getters",
+    "R36-09 I-D2: the CP9 wrapper reports no moonRenderer rather than falling back to the adopting state getter"
+   ]
+  },
+  {
+   "name": "delete-capture-reconcile",
+   "file": "real-sky/native-composition.mjs",
+   "suite": "tests/r0036-diagnostic-purity.test.cjs",
+   "discriminator": "R36-07",
+   "result": "PASS",
+   "outcome": "KILLED",
+   "exitCode": 1,
+   "failed": [
+    "R36-07 A1 pin: NativeForegroundCapture.capture() reconciles clouds exactly once, before the cloud canvas is read"
+   ]
+  },
+  {
+   "name": "qa-reads-surface",
+   "file": "index.html",
+   "suite": "tests/r0036-diagnostic-purity.test.cjs",
+   "discriminator": "R36-04",
+   "result": "PASS",
+   "outcome": "KILLED",
+   "exitCode": 1,
+   "failed": [
+    "R36-04 I-D2: qaState().moonTruth and the CP9 wrapper never read the adopting surface()/state/detailEnabled getters",
+    "R36-09 I-D2: the CP9 wrapper reports no moonRenderer rather than falling back to the adopting state getter"
+   ]
+  },
+  {
+   "name": "no-memo-restore",
+   "file": "index.html",
+   "suite": "tests/r0036-diagnostic-purity.test.cjs",
+   "discriminator": "R36-03",
+   "result": "PASS",
+   "outcome": "KILLED",
+   "exitCode": 1,
+   "failed": [
+    "R36-03 I-D3: qaState leaves the weather memos untouched and polling does not change the product trace"
+   ]
+  },
+  {
+   "name": "smoke-adopting-backing",
+   "file": "tests/smoke.html",
+   "suite": "tests/r0036-diagnostic-purity.test.cjs",
+   "discriminator": "R36-05",
+   "result": "PASS",
+   "outcome": "KILLED",
+   "exitCode": 1,
+   "failed": [
+    "R36-05 I-D2: tests/smoke.html Moon reads use observe() when the runtime has it, never the adopting getters"
+   ]
+  },
+  {
+   "name": "drop-zone-admission",
+   "file": "index.html",
+   "suite": "tests/r0036-outcome-records.test.cjs",
+   "discriminator": "R36-10",
+   "result": "PASS",
+   "outcome": "KILLED",
+   "exitCode": 1,
+   "failed": [
+    "R36-10 ES36-07 weather: each attempt outcome has its own exact admission value; state keeps the transport meaning",
+    "R36-13 §5.4: the seven contracted outcomes map to pairwise distinct admission values"
+   ]
+  },
+  {
+   "name": "drop-superseded-label",
+   "file": "index.html",
+   "suite": "tests/r0036-outcome-records.test.cjs",
+   "discriminator": "R36-11",
+   "result": "PASS",
+   "outcome": "KILLED",
+   "exitCode": 1,
+   "failed": [
+    "R36-11 ES36-07 weather: an early-renewal miss and a superseded attempt are labelled, and only their own record"
+   ]
+  },
+  {
+   "name": "expiry-as-superseded",
+   "file": "index.html",
+   "suite": "tests/r0036-outcome-records.test.cjs",
+   "discriminator": "R36-15",
+   "result": "PASS",
+   "outcome": "KILLED",
+   "exitCode": 1,
+   "failed": [
+    "R36-15 a late body past the attempt deadline is labelled expired; a newer generation is superseded"
+   ]
+  },
+  {
+   "name": "image-start-pending",
+   "file": "index.html",
+   "suite": "tests/r0036-outcome-records.test.cjs",
+   "discriminator": "R36-16",
+   "result": "PASS",
+   "outcome": "KILLED",
+   "exitCode": 1,
+   "failed": [
+    "R36-16 a radar image attempt that cannot begin leaves a terminal manifest record, not pending"
+   ]
+  },
+  {
+   "name": "admission-no-identity-guard",
+   "file": "index.html",
+   "suite": "tests/r0036-outcome-records.test.cjs",
+   "discriminator": "R36-17",
+   "result": "PASS",
+   "outcome": "KILLED",
+   "exitCode": 1,
+   "failed": [
+    "R36-17 wxAdmission never relabels a newer attempt's or another operation's record"
+   ]
+  },
+  {
+   "name": "geo-current-ignores-supersession",
+   "file": "index.html",
+   "suite": "tests/r0036-diagnostic-purity.test.cjs",
+   "discriminator": "R36-14",
+   "result": "FAIL",
+   "outcome": "SURVIVED",
+   "exitCode": 1,
+   "failed": [
+    "<WORKSPACE>/r003b-baseline/tests/r0036-diagnostic-purity.test.cjs"
+   ]
+  },
+  {
+   "name": "cp9-falls-back-to-state",
+   "file": "index.html",
+   "suite": "tests/r0036-diagnostic-purity.test.cjs",
+   "discriminator": "R36-09",
+   "result": "PASS",
+   "outcome": "KILLED",
+   "exitCode": 1,
+   "failed": [
+    "R36-09 I-D2: the CP9 wrapper reports no moonRenderer rather than falling back to the adopting state getter"
+   ]
+  },
+  {
+   "name": "smoke-silent-fallback",
+   "file": "tests/smoke.html",
+   "suite": "tests/r0036-diagnostic-purity.test.cjs",
+   "discriminator": "R36-05",
+   "result": "PASS",
+   "outcome": "KILLED",
+   "exitCode": 1,
+   "failed": [
+    "R36-05 I-D2: tests/smoke.html Moon reads use observe() when the runtime has it, never the adopting getters"
+   ]
+  },
+  {
+   "name": "retained-as-admitted",
+   "file": "index.html",
+   "suite": "tests/r0036-outcome-records.test.cjs",
+   "discriminator": "R36-10",
+   "result": "PASS",
+   "outcome": "KILLED",
+   "exitCode": 1,
+   "failed": [
+    "R36-10 ES36-07 weather: each attempt outcome has its own exact admission value; state keeps the transport meaning",
+    "R36-13 §5.4: the seven contracted outcomes map to pairwise distinct admission values"
+   ]
+  },
+  {
+   "name": "radar-malformed-unlabelled",
+   "file": "index.html",
+   "suite": "tests/r0036-outcome-records.test.cjs",
+   "discriminator": "R36-12",
+   "result": "PASS",
+   "outcome": "KILLED",
+   "exitCode": 1,
+   "failed": [
+    "R36-12 ES36-07 radar (retained test path): manifest outcomes are distinct; R0032 rejections keep their state and reasons"
+   ]
+  },
+  {
+   "name": "reset-detect-unsettled",
+   "file": "index.html",
+   "suite": "tests/r0036-acquisition-flags.test.cjs",
+   "discriminator": "R36-21",
+   "result": "PASS",
+   "outcome": "KILLED",
+   "exitCode": 1,
+   "failed": [
+    "R36-21 Reset-driven detection keeps its own record: ok with source, failed, and owned by the newer of two Resets"
+   ]
+  },
+  {
+   "name": "geo-error-forever-current",
+   "file": "index.html",
+   "suite": "tests/r0036-acquisition-flags.test.cjs",
+   "discriminator": "R36-22",
+   "result": "PASS",
+   "outcome": "KILLED",
+   "exitCode": 1,
+   "failed": [
+    "R36-22 a GPS error is scoped to its attempt: superseded once a newer location intent replaces it"
+   ]
+  },
+  {
+   "name": "construction-as-awaiting",
+   "file": "index.html",
+   "suite": "tests/r0036-diagnostic-purity.test.cjs",
+   "discriminator": "R36-08",
+   "result": "PASS",
+   "outcome": "KILLED",
+   "exitCode": 1,
+   "failed": [
+    "R36-08 moonTruth reports a recorded Moon construction failure instead of \"awaiting\""
+   ]
+  },
+  {
+   "name": "storage-write-quota-false",
+   "file": "index.html",
+   "suite": "tests/r0036-diagnostic-purity.test.cjs",
+   "discriminator": "R36-01",
+   "result": "PASS",
+   "outcome": "KILLED",
+   "exitCode": 1,
+   "failed": [
+    "R36-01 I-D1/I-D4: 100 qaState() reads, the CP9 wrapper and the debugMotion overlay write no storage and reach no withdrawal or header paint",
+    "R36-02 G2(a): with every write throwing QuotaExceededError, readable storage is reported readable with the last write outcome",
+    "R36-03 I-D3: qaState leaves the weather memos untouched and polling does not change the product trace"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,62 @@
+TAP version 13
+# Subtest: periodicity transfer preserves donor edge, ramp, quadratic and axis statistics including rounded semantics
+not ok 1 - periodicity transfer preserves donor edge, ramp, quadratic and axis statistics including rounded semantics
+  ---
+  duration_ms: 30.807142
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:95:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    48x57-flat x amplitude
+    + actual - expected
+    
+    + 8.486121094251557e-32
+    - 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 8.486121094251557e-32
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:96:219)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: donor rounded periodicity rejects the edge/mixed/ramp three-crop verdict discriminator
+not ok 2 - donor rounded periodicity rejects the edge/mixed/ramp three-crop verdict discriminator
+  ---
+  duration_ms: 19.258924
+  type: 'test'
+  location: '<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:98:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<WORKSPACE>/r003b-s1/tests/r003b-s1-instruments.test.cjs:100:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 0
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 329.055538

@@ -1,0 +1,92 @@
+{
+  "scope": "Pure arithmetic trace fixture; no native observation. Every sampled position exactly matches the existing rounded baseline model.",
+  "cases": {
+    "50": {
+      "cadence": {
+        "verdict": "INCONCLUSIVE",
+        "fps": 20,
+        "maxGapMs": 50,
+        "p95GapMs": 50,
+        "frames": 71,
+        "reason": "actual frame timestamps; encoder nominal FPS is not acquisition evidence"
+      },
+      "baseline": {
+        "verdict": "PASS",
+        "reason": "raw exact rounded model checked separately; ±20% applies to timing-only derivation (PROPOSED measurement clarification)",
+        "maxRawResidual": 0,
+        "peakRaw": 4.239122935337617,
+        "peakTimingOnly": 4.847043201113365,
+        "idealTimingPeak": 4.847043201113368,
+        "timingPeakRatio": 0.9999999999999994,
+        "timingPeakMs": 1100
+      },
+      "natural": {
+        "verdict": "PASS",
+        "reason": "natural raw curve and separate timing-only baseline lead; no snapped path substituted",
+        "intermediateFrames": 39,
+        "peakTimingOnly": 4.847043201113365,
+        "expectedTimingPeak": 4.847043202,
+        "ratio": 0.9999999998170772,
+        "maxRawResidual": 1.3322676295501878e-14
+      }
+    },
+    "700": {
+      "cadence": {
+        "verdict": "INCONCLUSIVE",
+        "fps": 1.4285714285714286,
+        "maxGapMs": 700,
+        "p95GapMs": 700,
+        "frames": 6,
+        "reason": "actual frame timestamps; encoder nominal FPS is not acquisition evidence"
+      },
+      "baseline": {
+        "verdict": "FAIL",
+        "reason": "raw exact rounded model checked separately; ±20% applies to timing-only derivation (PROPOSED measurement clarification)",
+        "maxRawResidual": 0,
+        "peakRaw": 2.1618435539095144,
+        "peakTimingOnly": 2.792959927489291,
+        "idealTimingPeak": 4.847043201113368,
+        "timingPeakRatio": 0.5762193179643513,
+        "timingPeakMs": 700
+      },
+      "natural": {
+        "verdict": "FAIL",
+        "reason": "natural raw curve and separate timing-only baseline lead; no snapped path substituted",
+        "intermediateFrames": 2,
+        "peakTimingOnly": 2.792959927489291,
+        "expectedTimingPeak": 4.847043202,
+        "ratio": 0.576219317858948,
+        "maxRawResidual": 1.0658141036401503e-14
+      }
+    },
+    "16.666666666666668": {
+      "cadence": {
+        "verdict": "PASS",
+        "fps": 59.99999999999999,
+        "maxGapMs": 16.66666666666697,
+        "p95GapMs": 16.66666666666697,
+        "frames": 211,
+        "reason": "actual frame timestamps; encoder nominal FPS is not acquisition evidence"
+      },
+      "baseline": {
+        "verdict": "PASS",
+        "reason": "raw exact rounded model checked separately; ±20% applies to timing-only derivation (PROPOSED measurement clarification)",
+        "maxRawResidual": 0,
+        "peakRaw": 4.239122935337617,
+        "peakTimingOnly": 4.847043201113365,
+        "idealTimingPeak": 4.847043201113368,
+        "timingPeakRatio": 0.9999999999999994,
+        "timingPeakMs": 1100
+      },
+      "natural": {
+        "verdict": "PASS",
+        "reason": "natural raw curve and separate timing-only baseline lead; no snapped path substituted",
+        "intermediateFrames": 119,
+        "peakTimingOnly": 4.847043201113365,
+        "expectedTimingPeak": 4.847043202,
+        "ratio": 0.9999999998170772,
+        "maxRawResidual": 2.353672812205332e-14
+      }
+    }
+  }
+}

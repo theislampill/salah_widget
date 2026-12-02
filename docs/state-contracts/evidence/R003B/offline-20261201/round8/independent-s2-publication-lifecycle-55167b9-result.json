@@ -1,0 +1,66 @@
+{
+  "commit": "55167b90f0b2c3d4b358383225b73e4663de687d",
+  "scope": "source-grounded lifecycle boundary controls, not native browser evidence",
+  "constructorRestored": true,
+  "observerRestored": true,
+  "captures": [
+    {
+      "case": "initial exact native publication",
+      "receipt": {
+        "verdict": "PASS",
+        "frameId": 1,
+        "writeSequence": 1,
+        "at": 1001,
+        "presentationDraws": 1
+      },
+      "pixels": "A"
+    },
+    {
+      "case": "exact unchanged-native compose skip",
+      "receipt": {
+        "verdict": "PASS",
+        "frameId": 1,
+        "writeSequence": 1,
+        "at": 1001,
+        "presentationDraws": 1
+      },
+      "pixels": "A"
+    },
+    {
+      "case": "fresh accepted B at same UTC before its paint",
+      "verdict": "NOT RUN",
+      "pixels": "A"
+    },
+    {
+      "case": "fresh same-UTC native B publication",
+      "receipt": {
+        "verdict": "PASS",
+        "frameId": 2,
+        "writeSequence": 2,
+        "at": 1005,
+        "presentationDraws": 2
+      },
+      "pixels": "B"
+    },
+    {
+      "case": "native source rejects superseded B publication",
+      "verdict": "NOT RUN",
+      "pixels": "B"
+    },
+    {
+      "case": "superseded before publication-confirmation microtask",
+      "verdict": "NOT RUN",
+      "pixels": "C"
+    },
+    {
+      "case": "native write failure",
+      "verdict": "NOT RUN",
+      "pixels": "C"
+    },
+    {
+      "case": "exact native clear",
+      "verdict": "NOT RUN",
+      "pixels": null
+    }
+  ]
+}

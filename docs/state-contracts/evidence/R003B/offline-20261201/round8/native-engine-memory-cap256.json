@@ -1,0 +1,1111 @@
+{
+  "command": [
+    "node",
+    "--max-old-space-size=256",
+    "--require",
+    "<WORKSPACE>/r003b-round8/register-native-engine-pid.cjs",
+    "--test",
+    "--test-reporter=tap",
+    "--test-concurrency=1",
+    "tests/real-sky/native-engine.test.mjs"
+  ],
+  "cwd": "<WORKSPACE>/r003b-baseline",
+  "childEnvironmentChange": {
+    "NODE_USE_ENV_PROXY": "0"
+  },
+  "returnCode": 1,
+  "diagnosticStopReason": null,
+  "elapsedSeconds": 4.11643240399917,
+  "before": {
+    "MemTotal": 10451398656,
+    "MemAvailable": 1079369728,
+    "SwapTotal": 0,
+    "SwapFree": 0,
+    "oomKillCounter": 179
+  },
+  "after": {
+    "MemTotal": 10451398656,
+    "MemAvailable": 1413062656,
+    "SwapTotal": 0,
+    "SwapFree": 0,
+    "oomKillCounter": 185
+  },
+  "maxObservedTreeRssBytes": 311615488,
+  "minObservedHostAvailableBytes": 1071570944,
+  "samplePeriodSeconds": 0.1,
+  "samples": [
+    {
+      "elapsedSeconds": 0.001,
+      "global": {
+        "MemTotal": 10451398656,
+        "MemAvailable": 1079369728,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "oomKillCounter": 179
+      },
+      "treeRssBytes": 90112,
+      "processes": [
+        {
+          "pid": 3,
+          "State": "R",
+          "VmHWM": 90112,
+          "VmRSS": 90112,
+          "VmSwap": 0
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 0.106,
+      "global": {
+        "MemTotal": 10451398656,
+        "MemAvailable": 1075150848,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "oomKillCounter": 179
+      },
+      "treeRssBytes": 10145792,
+      "processes": [
+        {
+          "pid": 3,
+          "State": "R",
+          "VmHWM": 10145792,
+          "VmRSS": 10145792,
+          "VmSwap": 0
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 0.206,
+      "global": {
+        "MemTotal": 10451398656,
+        "MemAvailable": 1071570944,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "oomKillCounter": 179
+      },
+      "treeRssBytes": 23392256,
+      "processes": [
+        {
+          "pid": 3,
+          "State": "R",
+          "VmHWM": 23392256,
+          "VmRSS": 23392256,
+          "VmSwap": 0
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 0.319,
+      "global": {
+        "MemTotal": 10451398656,
+        "MemAvailable": 1102815232,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "oomKillCounter": 179
+      },
+      "treeRssBytes": 30793728,
+      "processes": [
+        {
+          "pid": 3,
+          "State": "S",
+          "VmHWM": 30793728,
+          "VmRSS": 30793728,
+          "VmSwap": 0
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 0.42,
+      "global": {
+        "MemTotal": 10451398656,
+        "MemAvailable": 1404334080,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "oomKillCounter": 181
+      },
+      "treeRssBytes": 68644864,
+      "processes": [
+        {
+          "pid": 3,
+          "State": "S",
+          "VmHWM": 30793728,
+          "VmRSS": 30793728,
+          "VmSwap": 0
+        },
+        {
+          "pid": 9,
+          "State": "R",
+          "VmHWM": 37851136,
+          "VmRSS": 37851136,
+          "VmSwap": 0
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 0.521,
+      "global": {
+        "MemTotal": 10451398656,
+        "MemAvailable": 1362350080,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "oomKillCounter": 181
+      },
+      "treeRssBytes": 99168256,
+      "processes": [
+        {
+          "pid": 3,
+          "State": "S",
+          "VmHWM": 30793728,
+          "VmRSS": 30793728,
+          "VmSwap": 0
+        },
+        {
+          "pid": 9,
+          "State": "R",
+          "VmHWM": 68374528,
+          "VmRSS": 68374528,
+          "VmSwap": 0
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 0.622,
+      "global": {
+        "MemTotal": 10451398656,
+        "MemAvailable": 1333633024,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "oomKillCounter": 181
+      },
+      "treeRssBytes": 101920768,
+      "processes": [
+        {
+          "pid": 3,
+          "State": "S",
+          "VmHWM": 30793728,
+          "VmRSS": 30793728,
+          "VmSwap": 0
+        },
+        {
+          "pid": 9,
+          "State": "R",
+          "VmHWM": 71127040,
+          "VmRSS": 71127040,
+          "VmSwap": 0
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 0.727,
+      "global": {
+        "MemTotal": 10451398656,
+        "MemAvailable": 1199849472,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "oomKillCounter": 181
+      },
+      "treeRssBytes": 101920768,
+      "processes": [
+        {
+          "pid": 3,
+          "State": "S",
+          "VmHWM": 30793728,
+          "VmRSS": 30793728,
+          "VmSwap": 0
+        },
+        {
+          "pid": 9,
+          "State": "R",
+          "VmHWM": 71127040,
+          "VmRSS": 71127040,
+          "VmSwap": 0
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 0.827,
+      "global": {
+        "MemTotal": 10451398656,
+        "MemAvailable": 1171292160,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "oomKillCounter": 181
+      },
+      "treeRssBytes": 113922048,
+      "processes": [
+        {
+          "pid": 3,
+          "State": "S",
+          "VmHWM": 30793728,
+          "VmRSS": 30793728,
+          "VmSwap": 0
+        },
+        {
+          "pid": 9,
+          "State": "R",
+          "VmHWM": 83128320,
+          "VmRSS": 83128320,
+          "VmSwap": 0
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 0.939,
+      "global": {
+        "MemTotal": 10451398656,
+        "MemAvailable": 1158397952,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "oomKillCounter": 181
+      },
+      "treeRssBytes": 128208896,
+      "processes": [
+        {
+          "pid": 3,
+          "State": "S",
+          "VmHWM": 30793728,
+          "VmRSS": 30793728,
+          "VmSwap": 0
+        },
+        {
+          "pid": 9,
+          "State": "R",
+          "VmHWM": 97415168,
+          "VmRSS": 97415168,
+          "VmSwap": 0
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 1.04,
+      "global": {
+        "MemTotal": 10451398656,
+        "MemAvailable": 1329360896,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "oomKillCounter": 183
+      },
+      "treeRssBytes": 139997184,
+      "processes": [
+        {
+          "pid": 3,
+          "State": "S",
+          "VmHWM": 30793728,
+          "VmRSS": 30793728,
+          "VmSwap": 0
+        },
+        {
+          "pid": 9,
+          "State": "R",
+          "VmHWM": 109203456,
+          "VmRSS": 109203456,
+          "VmSwap": 0
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 1.142,
+      "global": {
+        "MemTotal": 10451398656,
+        "MemAvailable": 1440133120,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "oomKillCounter": 183
+      },
+      "treeRssBytes": 136687616,
+      "processes": [
+        {
+          "pid": 3,
+          "State": "S",
+          "VmHWM": 30793728,
+          "VmRSS": 30793728,
+          "VmSwap": 0
+        },
+        {
+          "pid": 9,
+          "State": "R",
+          "VmHWM": 110432256,
+          "VmRSS": 105893888,
+          "VmSwap": 0
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 1.243,
+      "global": {
+        "MemTotal": 10451398656,
+        "MemAvailable": 1421271040,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "oomKillCounter": 183
+      },
+      "treeRssBytes": 140873728,
+      "processes": [
+        {
+          "pid": 3,
+          "State": "S",
+          "VmHWM": 30793728,
+          "VmRSS": 30793728,
+          "VmSwap": 0
+        },
+        {
+          "pid": 9,
+          "State": "R",
+          "VmHWM": 110432256,
+          "VmRSS": 110080000,
+          "VmSwap": 0
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 1.345,
+      "global": {
+        "MemTotal": 10451398656,
+        "MemAvailable": 1399250944,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "oomKillCounter": 183
+      },
+      "treeRssBytes": 142913536,
+      "processes": [
+        {
+          "pid": 3,
+          "State": "S",
+          "VmHWM": 30793728,
+          "VmRSS": 30793728,
+          "VmSwap": 0
+        },
+        {
+          "pid": 9,
+          "State": "R",
+          "VmHWM": 112119808,
+          "VmRSS": 112119808,
+          "VmSwap": 0
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 1.475,
+      "global": {
+        "MemTotal": 10451398656,
+        "MemAvailable": 1371754496,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "oomKillCounter": 183
+      },
+      "treeRssBytes": 143556608,
+      "processes": [
+        {
+          "pid": 3,
+          "State": "S",
+          "VmHWM": 30793728,
+          "VmRSS": 30793728,
+          "VmSwap": 0
+        },
+        {
+          "pid": 9,
+          "State": "R",
+          "VmHWM": 112762880,
+          "VmRSS": 112762880,
+          "VmSwap": 0
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 1.577,
+      "global": {
+        "MemTotal": 10451398656,
+        "MemAvailable": 1351802880,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "oomKillCounter": 183
+      },
+      "treeRssBytes": 143806464,
+      "processes": [
+        {
+          "pid": 3,
+          "State": "S",
+          "VmHWM": 30793728,
+          "VmRSS": 30793728,
+          "VmSwap": 0
+        },
+        {
+          "pid": 9,
+          "State": "R",
+          "VmHWM": 113012736,
+          "VmRSS": 113012736,
+          "VmSwap": 0
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 1.68,
+      "global": {
+        "MemTotal": 10451398656,
+        "MemAvailable": 1342914560,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "oomKillCounter": 183
+      },
+      "treeRssBytes": 145461248,
+      "processes": [
+        {
+          "pid": 3,
+          "State": "S",
+          "VmHWM": 30793728,
+          "VmRSS": 30793728,
+          "VmSwap": 0
+        },
+        {
+          "pid": 9,
+          "State": "R",
+          "VmHWM": 114667520,
+          "VmRSS": 114667520,
+          "VmSwap": 0
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 1.784,
+      "global": {
+        "MemTotal": 10451398656,
+        "MemAvailable": 1294815232,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "oomKillCounter": 183
+      },
+      "treeRssBytes": 145924096,
+      "processes": [
+        {
+          "pid": 3,
+          "State": "S",
+          "VmHWM": 30793728,
+          "VmRSS": 30793728,
+          "VmSwap": 0
+        },
+        {
+          "pid": 9,
+          "State": "R",
+          "VmHWM": 115130368,
+          "VmRSS": 115130368,
+          "VmSwap": 0
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 1.886,
+      "global": {
+        "MemTotal": 10451398656,
+        "MemAvailable": 1289011200,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "oomKillCounter": 183
+      },
+      "treeRssBytes": 147279872,
+      "processes": [
+        {
+          "pid": 3,
+          "State": "S",
+          "VmHWM": 30793728,
+          "VmRSS": 30793728,
+          "VmSwap": 0
+        },
+        {
+          "pid": 9,
+          "State": "R",
+          "VmHWM": 116486144,
+          "VmRSS": 116486144,
+          "VmSwap": 0
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 1.988,
+      "global": {
+        "MemTotal": 10451398656,
+        "MemAvailable": 1288249344,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "oomKillCounter": 183
+      },
+      "treeRssBytes": 147816448,
+      "processes": [
+        {
+          "pid": 3,
+          "State": "S",
+          "VmHWM": 30793728,
+          "VmRSS": 30793728,
+          "VmSwap": 0
+        },
+        {
+          "pid": 9,
+          "State": "R",
+          "VmHWM": 117022720,
+          "VmRSS": 117022720,
+          "VmSwap": 0
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 2.088,
+      "global": {
+        "MemTotal": 10451398656,
+        "MemAvailable": 1273016320,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "oomKillCounter": 183
+      },
+      "treeRssBytes": 148185088,
+      "processes": [
+        {
+          "pid": 3,
+          "State": "S",
+          "VmHWM": 30793728,
+          "VmRSS": 30793728,
+          "VmSwap": 0
+        },
+        {
+          "pid": 9,
+          "State": "R",
+          "VmHWM": 117391360,
+          "VmRSS": 117391360,
+          "VmSwap": 0
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 2.189,
+      "global": {
+        "MemTotal": 10451398656,
+        "MemAvailable": 1281163264,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "oomKillCounter": 183
+      },
+      "treeRssBytes": 183373824,
+      "processes": [
+        {
+          "pid": 3,
+          "State": "S",
+          "VmHWM": 30793728,
+          "VmRSS": 30793728,
+          "VmSwap": 0
+        },
+        {
+          "pid": 9,
+          "State": "R",
+          "VmHWM": 152580096,
+          "VmRSS": 152580096,
+          "VmSwap": 0
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 2.29,
+      "global": {
+        "MemTotal": 10451398656,
+        "MemAvailable": 1277927424,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "oomKillCounter": 183
+      },
+      "treeRssBytes": 214032384,
+      "processes": [
+        {
+          "pid": 3,
+          "State": "S",
+          "VmHWM": 30793728,
+          "VmRSS": 30793728,
+          "VmSwap": 0
+        },
+        {
+          "pid": 9,
+          "State": "R",
+          "VmHWM": 183238656,
+          "VmRSS": 183238656,
+          "VmSwap": 0
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 2.39,
+      "global": {
+        "MemTotal": 10451398656,
+        "MemAvailable": 1269698560,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "oomKillCounter": 183
+      },
+      "treeRssBytes": 226037760,
+      "processes": [
+        {
+          "pid": 3,
+          "State": "S",
+          "VmHWM": 30793728,
+          "VmRSS": 30793728,
+          "VmSwap": 0
+        },
+        {
+          "pid": 9,
+          "State": "R",
+          "VmHWM": 195244032,
+          "VmRSS": 195244032,
+          "VmSwap": 0
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 2.494,
+      "global": {
+        "MemTotal": 10451398656,
+        "MemAvailable": 1256005632,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "oomKillCounter": 183
+      },
+      "treeRssBytes": 238243840,
+      "processes": [
+        {
+          "pid": 3,
+          "State": "S",
+          "VmHWM": 30793728,
+          "VmRSS": 30793728,
+          "VmSwap": 0
+        },
+        {
+          "pid": 9,
+          "State": "R",
+          "VmHWM": 207450112,
+          "VmRSS": 207450112,
+          "VmSwap": 0
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 2.594,
+      "global": {
+        "MemTotal": 10451398656,
+        "MemAvailable": 1255075840,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "oomKillCounter": 183
+      },
+      "treeRssBytes": 238264320,
+      "processes": [
+        {
+          "pid": 3,
+          "State": "S",
+          "VmHWM": 30793728,
+          "VmRSS": 30793728,
+          "VmSwap": 0
+        },
+        {
+          "pid": 9,
+          "State": "R",
+          "VmHWM": 207470592,
+          "VmRSS": 207470592,
+          "VmSwap": 0
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 2.695,
+      "global": {
+        "MemTotal": 10451398656,
+        "MemAvailable": 1243893760,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "oomKillCounter": 183
+      },
+      "treeRssBytes": 239271936,
+      "processes": [
+        {
+          "pid": 3,
+          "State": "S",
+          "VmHWM": 30793728,
+          "VmRSS": 30793728,
+          "VmSwap": 0
+        },
+        {
+          "pid": 9,
+          "State": "R",
+          "VmHWM": 208478208,
+          "VmRSS": 208478208,
+          "VmSwap": 0
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 2.795,
+      "global": {
+        "MemTotal": 10451398656,
+        "MemAvailable": 1276813312,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "oomKillCounter": 183
+      },
+      "treeRssBytes": 189235200,
+      "processes": [
+        {
+          "pid": 3,
+          "State": "S",
+          "VmHWM": 30793728,
+          "VmRSS": 30793728,
+          "VmSwap": 0
+        },
+        {
+          "pid": 9,
+          "State": "R",
+          "VmHWM": 215212032,
+          "VmRSS": 158441472,
+          "VmSwap": 0
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 2.896,
+      "global": {
+        "MemTotal": 10451398656,
+        "MemAvailable": 1244000256,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "oomKillCounter": 183
+      },
+      "treeRssBytes": 220680192,
+      "processes": [
+        {
+          "pid": 3,
+          "State": "S",
+          "VmHWM": 30793728,
+          "VmRSS": 30793728,
+          "VmSwap": 0
+        },
+        {
+          "pid": 9,
+          "State": "R",
+          "VmHWM": 215212032,
+          "VmRSS": 189886464,
+          "VmSwap": 0
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 2.997,
+      "global": {
+        "MemTotal": 10451398656,
+        "MemAvailable": 1235353600,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "oomKillCounter": 183
+      },
+      "treeRssBytes": 224346112,
+      "processes": [
+        {
+          "pid": 3,
+          "State": "S",
+          "VmHWM": 30793728,
+          "VmRSS": 30793728,
+          "VmSwap": 0
+        },
+        {
+          "pid": 9,
+          "State": "R",
+          "VmHWM": 215212032,
+          "VmRSS": 193552384,
+          "VmSwap": 0
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 3.102,
+      "global": {
+        "MemTotal": 10451398656,
+        "MemAvailable": 1210335232,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "oomKillCounter": 183
+      },
+      "treeRssBytes": 272896000,
+      "processes": [
+        {
+          "pid": 3,
+          "State": "S",
+          "VmHWM": 30793728,
+          "VmRSS": 30793728,
+          "VmSwap": 0
+        },
+        {
+          "pid": 9,
+          "State": "R",
+          "VmHWM": 242102272,
+          "VmRSS": 242102272,
+          "VmSwap": 0
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 3.202,
+      "global": {
+        "MemTotal": 10451398656,
+        "MemAvailable": 1188208640,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "oomKillCounter": 183
+      },
+      "treeRssBytes": 269733888,
+      "processes": [
+        {
+          "pid": 3,
+          "State": "S",
+          "VmHWM": 30793728,
+          "VmRSS": 30793728,
+          "VmSwap": 0
+        },
+        {
+          "pid": 9,
+          "State": "R",
+          "VmHWM": 246607872,
+          "VmRSS": 238940160,
+          "VmSwap": 0
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 3.303,
+      "global": {
+        "MemTotal": 10451398656,
+        "MemAvailable": 1161564160,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "oomKillCounter": 183
+      },
+      "treeRssBytes": 277753856,
+      "processes": [
+        {
+          "pid": 3,
+          "State": "S",
+          "VmHWM": 30793728,
+          "VmRSS": 30793728,
+          "VmSwap": 0
+        },
+        {
+          "pid": 9,
+          "State": "R",
+          "VmHWM": 246960128,
+          "VmRSS": 246960128,
+          "VmSwap": 0
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 3.405,
+      "global": {
+        "MemTotal": 10451398656,
+        "MemAvailable": 1176199168,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "oomKillCounter": 183
+      },
+      "treeRssBytes": 277753856,
+      "processes": [
+        {
+          "pid": 3,
+          "State": "S",
+          "VmHWM": 30793728,
+          "VmRSS": 30793728,
+          "VmSwap": 0
+        },
+        {
+          "pid": 9,
+          "State": "R",
+          "VmHWM": 246960128,
+          "VmRSS": 246960128,
+          "VmSwap": 0
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 3.505,
+      "global": {
+        "MemTotal": 10451398656,
+        "MemAvailable": 1157427200,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "oomKillCounter": 183
+      },
+      "treeRssBytes": 299831296,
+      "processes": [
+        {
+          "pid": 3,
+          "State": "S",
+          "VmHWM": 30793728,
+          "VmRSS": 30793728,
+          "VmSwap": 0
+        },
+        {
+          "pid": 9,
+          "State": "R",
+          "VmHWM": 269037568,
+          "VmRSS": 269037568,
+          "VmSwap": 0
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 3.611,
+      "global": {
+        "MemTotal": 10451398656,
+        "MemAvailable": 1156726784,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "oomKillCounter": 183
+      },
+      "treeRssBytes": 289542144,
+      "processes": [
+        {
+          "pid": 3,
+          "State": "S",
+          "VmHWM": 30793728,
+          "VmRSS": 30793728,
+          "VmSwap": 0
+        },
+        {
+          "pid": 9,
+          "State": "R",
+          "VmHWM": 270188544,
+          "VmRSS": 258748416,
+          "VmSwap": 0
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 3.712,
+      "global": {
+        "MemTotal": 10451398656,
+        "MemAvailable": 1148280832,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "oomKillCounter": 183
+      },
+      "treeRssBytes": 300871680,
+      "processes": [
+        {
+          "pid": 3,
+          "State": "S",
+          "VmHWM": 30793728,
+          "VmRSS": 30793728,
+          "VmSwap": 0
+        },
+        {
+          "pid": 9,
+          "State": "R",
+          "VmHWM": 270188544,
+          "VmRSS": 270077952,
+          "VmSwap": 0
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 3.813,
+      "global": {
+        "MemTotal": 10451398656,
+        "MemAvailable": 1137405952,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "oomKillCounter": 183
+      },
+      "treeRssBytes": 311054336,
+      "processes": [
+        {
+          "pid": 3,
+          "State": "S",
+          "VmHWM": 30793728,
+          "VmRSS": 30793728,
+          "VmSwap": 0
+        },
+        {
+          "pid": 9,
+          "State": "R",
+          "VmHWM": 280260608,
+          "VmRSS": 280260608,
+          "VmSwap": 0
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 3.914,
+      "global": {
+        "MemTotal": 10451398656,
+        "MemAvailable": 1134379008,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "oomKillCounter": 183
+      },
+      "treeRssBytes": 311353344,
+      "processes": [
+        {
+          "pid": 3,
+          "State": "S",
+          "VmHWM": 30793728,
+          "VmRSS": 30793728,
+          "VmSwap": 0
+        },
+        {
+          "pid": 9,
+          "State": "R",
+          "VmHWM": 280559616,
+          "VmRSS": 280559616,
+          "VmSwap": 0
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 4.015,
+      "global": {
+        "MemTotal": 10451398656,
+        "MemAvailable": 1100955648,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "oomKillCounter": 183
+      },
+      "treeRssBytes": 311615488,
+      "processes": [
+        {
+          "pid": 3,
+          "State": "S",
+          "VmHWM": 30793728,
+          "VmRSS": 30793728,
+          "VmSwap": 0
+        },
+        {
+          "pid": 9,
+          "State": "R",
+          "VmHWM": 280821760,
+          "VmRSS": 280821760,
+          "VmSwap": 0
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 4.116,
+      "global": {
+        "MemTotal": 10451398656,
+        "MemAvailable": 1413062656,
+        "SwapTotal": 0,
+        "SwapFree": 0,
+        "oomKillCounter": 185
+      },
+      "treeRssBytes": 0,
+      "processes": [
+        {
+          "pid": 3,
+          "State": "Z"
+        },
+        {
+          "pid": 9,
+          "gone": true
+        }
+      ]
+    }
+  ]
+}

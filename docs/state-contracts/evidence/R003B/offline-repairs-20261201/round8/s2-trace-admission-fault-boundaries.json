@@ -1,0 +1,233 @@
+{
+  "schema": "r003b-s2-trace-fault-boundary-inventory/1",
+  "createdAtUtc": "2026-12-01T19:26:15.184913+00:00",
+  "scope": "Implementation and offline test inventory; not an independent assessment or native verdict.",
+  "rootConfirmedActualCallerRed": {
+    "probe": "<WORKSPACE>/r003b-round8/s2-partial-trace-boundary-probe.cjs",
+    "probeSha256": "16a0a9dbd0357ee50c09b1da3b8980f8c519b544b819001f939a02253dea0f96",
+    "result": "<WORKSPACE>/r003b-round8/s2-partial-trace-boundary-result.json",
+    "resultSha256": "2f4cdc18c9ec2c8181c23b41ee4f2c001946d647c55aa4fdcc042646d9c67459",
+    "observedBefore": "Complete earlier 2px error is FAIL, but the old helper returned NOT RUN and actual caller checkpointed no FAIL after incomplete capture or a missing later coordinate. Exact browser/persistence boundaries were controlled; no native browser evidence."
+  },
+  "newRed": {
+    "receipt": "<WORKSPACE>/r003b-round8/s2-trace-admission-red-receipt.json",
+    "sha256": "04ed1e0dd24715d0d8f07ff75b8f950525cd669268e06a3d5e3a9befe7b31acf",
+    "selectedTests": 15,
+    "failed": 14,
+    "passed": 1
+  },
+  "newGreen": {
+    "receipt": "<WORKSPACE>/r003b-round8/s2-trace-admission-green-receipt.json",
+    "sha256": "3e1089751df49837953064151027a8a21c7ad0a956311cab0752947e47ccdfef",
+    "focusedTests": 94,
+    "passed": 94,
+    "failed": 0
+  },
+  "sharedAdmission": {
+    "file": "tools/qa/r003b_s2_registration.cjs",
+    "line": 74,
+    "fileSha256": "b491a79cc71d95a6876eac776915026f810b3187b2d66e65c0e898496d9891a4",
+    "lineText": "function traceAdmission(trace){"
+  },
+  "compatibilityOnlyTraceProblems": {
+    "file": "tools/qa/r003b_s2_registration.cjs",
+    "line": 87,
+    "fileSha256": "b491a79cc71d95a6876eac776915026f810b3187b2d66e65c0e898496d9891a4",
+    "lineText": "function traceProblems(trace){return traceAdmission(trace).problems;}"
+  },
+  "traceProblemsConsumerAudit": "No adjudicator retains a traceProblems early return. It remains an exported compatibility projection of traceAdmission.problems; every former consumer now evaluates readable units before coverage gates.",
+  "synchronousSink": {
+    "file": "tools/qa/r003b_s2_campaign.cjs",
+    "line": 40,
+    "fileSha256": "e38078e10025df03cd91c72ed752502cfe2c06a20b102682d826c3602f04f090",
+    "lineText": "function checkpoint(ctx,id,result,evidence=[]){const delivered=publicationFor(ctx).publish(row(id,result,evidence));return {...result,verdict:delivered.verdict,reason:delivered.reason};}"
+  },
+  "traceDelivery": {
+    "file": "tools/qa/r003b_s2_campaign.cjs",
+    "line": 42,
+    "fileSha256": "e38078e10025df03cd91c72ed752502cfe2c06a20b102682d826c3602f04f090",
+    "lineText": "async function traceSubject(ctx,role,opts,collect,name,observe){if(typeof observe!=='function')throw new Error('trace qualification requires a synchronous measurement sink');const s=await ctx.openSubject(role,opts);let last;const publish=value=>{if(last===value)return;last=value;n.deliverMeasurement(observe,value);};try{const trace=await collect(s,publish);publish(trace);await ctx.writeJSON(name,trace);return trace;}finally{await s.close();}}"
+  },
+  "entries": [
+    {
+      "boundary": "registration",
+      "rowCriteria": [
+        "S2-03",
+        "S2-04"
+      ],
+      "source": {
+        "file": "tools/qa/r003b_s2_registration.cjs",
+        "line": 88,
+        "fileSha256": "b491a79cc71d95a6876eac776915026f810b3187b2d66e65c0e898496d9891a4",
+        "lineText": "function assessRegistration(trace,{dynamic=.5,settled=.25}={}){"
+      },
+      "directControl": {
+        "file": "tests/r003b-s2-registration.test.cjs",
+        "line": 32,
+        "fileSha256": "24fc84e19efe51616b17aa2ba748b765d940641655c4d80226e716f37187e9e2",
+        "lineText": "test('trace admission retains independently readable registration failures before missing later units or completion',()=>{"
+      },
+      "admission": "Globally bound trace; independently readable timed units establish a criterion failure before whole-trace missing/completion/cadence gates. Missing criterion-specific stimulus/reference inputs still withhold that criterion.",
+      "positiveAdmission": "Healthy partial never PASS; sparse complete coverage INCONCLUSIVE. No candidate tolerance or target-adoption relaxation."
+    },
+    {
+      "boundary": "retarget",
+      "rowCriteria": [
+        "S2-03",
+        "S2-04"
+      ],
+      "source": {
+        "file": "tools/qa/r003b_s2_native.cjs",
+        "line": 88,
+        "fileSha256": "5630f79471713bfdbf9cfd115dd8dd00b1bc9fc348816977b560fc346f73bdc3",
+        "lineText": "function assessRetarget(trace){"
+      },
+      "directControl": {
+        "file": "tests/r003b-s2-instruments.test.cjs",
+        "line": 67,
+        "fileSha256": "015e5f617ff116ce900f22c7aa0663ae7ba033c85acce48c839739804c398416",
+        "lineText": "test('partial trace retarget admission retains readable registration defects but never admits a globally unbound event',()=>{"
+      },
+      "admission": "Globally bound trace; independently readable timed units establish a criterion failure before whole-trace missing/completion/cadence gates. Missing criterion-specific stimulus/reference inputs still withhold that criterion.",
+      "positiveAdmission": "Healthy partial never PASS; sparse complete coverage INCONCLUSIVE. No candidate tolerance or target-adoption relaxation."
+    },
+    {
+      "boundary": "synthetic baseline peak",
+      "rowCriteria": [
+        "S2-01"
+      ],
+      "source": {
+        "file": "tools/qa/r003b_s2_native.cjs",
+        "line": 179,
+        "fileSha256": "5630f79471713bfdbf9cfd115dd8dd00b1bc9fc348816977b560fc346f73bdc3",
+        "lineText": "function assessBaselineCurve(trace){"
+      },
+      "directControl": {
+        "file": "tests/r003b-s2-instruments.test.cjs",
+        "line": 62,
+        "fileSha256": "015e5f617ff116ce900f22c7aa0663ae7ba033c85acce48c839739804c398416",
+        "lineText": "test('partial trace admission preserves baseline model failures across later unreadable frame or optic units',()=>{"
+      },
+      "admission": "Globally bound trace; independently readable timed units establish a criterion failure before whole-trace missing/completion/cadence gates. Missing criterion-specific stimulus/reference inputs still withhold that criterion.",
+      "positiveAdmission": "Healthy partial never PASS; sparse complete coverage INCONCLUSIVE. No candidate tolerance or target-adoption relaxation."
+    },
+    {
+      "boundary": "natural baseline peak",
+      "rowCriteria": [
+        "S2-02"
+      ],
+      "source": {
+        "file": "tools/qa/r003b_s2_native.cjs",
+        "line": 191,
+        "fileSha256": "5630f79471713bfdbf9cfd115dd8dd00b1bc9fc348816977b560fc346f73bdc3",
+        "lineText": "function assessNaturalStimulus(trace,{baseline=false}={}){"
+      },
+      "directControl": {
+        "file": "tests/r003b-s2-instruments.test.cjs",
+        "line": 62,
+        "fileSha256": "015e5f617ff116ce900f22c7aa0663ae7ba033c85acce48c839739804c398416",
+        "lineText": "test('partial trace admission preserves baseline model failures across later unreadable frame or optic units',()=>{"
+      },
+      "admission": "Globally bound trace; independently readable timed units establish a criterion failure before whole-trace missing/completion/cadence gates. Missing criterion-specific stimulus/reference inputs still withhold that criterion.",
+      "positiveAdmission": "Healthy partial never PASS; sparse complete coverage INCONCLUSIVE. No candidate tolerance or target-adoption relaxation."
+    },
+    {
+      "boundary": "body preservation",
+      "rowCriteria": [
+        "S2-05"
+      ],
+      "source": {
+        "file": "tools/qa/r003b_s2_registration.cjs",
+        "line": 105,
+        "fileSha256": "b491a79cc71d95a6876eac776915026f810b3187b2d66e65c0e898496d9891a4",
+        "lineText": "function compareBodyTraces(baseline,candidate,{limit=.25,alignment='sampler'}={}){"
+      },
+      "directControl": {
+        "file": "tests/r003b-s2-registration.test.cjs",
+        "line": 38,
+        "fileSha256": "24fc84e19efe51616b17aa2ba748b765d940641655c4d80226e716f37187e9e2",
+        "lineText": "test('body trajectory uses admitted pairs before completeness and never treats a wide interpolation gap as a measured defect',()=>{"
+      },
+      "admission": "Globally bound trace; independently readable timed units establish a criterion failure before whole-trace missing/completion/cadence gates. Missing criterion-specific stimulus/reference inputs still withhold that criterion.",
+      "positiveAdmission": "Healthy partial never PASS; sparse complete coverage INCONCLUSIVE. No candidate tolerance or target-adoption relaxation."
+    },
+    {
+      "boundary": "snap",
+      "rowCriteria": [
+        "S2-07"
+      ],
+      "source": {
+        "file": "tools/qa/r003b_s2_registration.cjs",
+        "line": 177,
+        "fileSha256": "b491a79cc71d95a6876eac776915026f810b3187b2d66e65c0e898496d9891a4",
+        "lineText": "function assessSnap(trace,{candidate=false}={}){"
+      },
+      "directControl": {
+        "file": "tests/r003b-s2-registration.test.cjs",
+        "line": 44,
+        "fileSha256": "24fc84e19efe51616b17aa2ba748b765d940641655c4d80226e716f37187e9e2",
+        "lineText": "test('snap admission preserves independent body/anchor violations while missing targets or coordinates stay unavailable',()=>{"
+      },
+      "admission": "Globally bound trace; independently readable timed units establish a criterion failure before whole-trace missing/completion/cadence gates. Missing criterion-specific stimulus/reference inputs still withhold that criterion.",
+      "positiveAdmission": "Healthy partial never PASS; sparse complete coverage INCONCLUSIVE. No candidate tolerance or target-adoption relaxation."
+    },
+    {
+      "boundary": "frozen",
+      "rowCriteria": [
+        "S2-02",
+        "S2-05"
+      ],
+      "source": {
+        "file": "tools/qa/r003b_s2_registration.cjs",
+        "line": 193,
+        "fileSha256": "b491a79cc71d95a6876eac776915026f810b3187b2d66e65c0e898496d9891a4",
+        "lineText": "function assessFrozenControl(trace,{candidate=false}={}){"
+      },
+      "directControl": {
+        "file": "tests/r003b-s2-registration.test.cjs",
+        "line": 48,
+        "fileSha256": "24fc84e19efe51616b17aa2ba748b765d940641655c4d80226e716f37187e9e2",
+        "lineText": "test('frozen-target admission retains an observed excursion before missing siblings without borrowing snap failure',()=>{"
+      },
+      "admission": "Globally bound trace; independently readable timed units establish a criterion failure before whole-trace missing/completion/cadence gates. Missing criterion-specific stimulus/reference inputs still withhold that criterion.",
+      "positiveAdmission": "Healthy partial never PASS; sparse complete coverage INCONCLUSIVE. No candidate tolerance or target-adoption relaxation."
+    }
+  ],
+  "actualCallerMatrix": {
+    "source": {
+      "file": "tests/r003b-s2-instruments.test.cjs",
+      "line": 259,
+      "fileSha256": "015e5f617ff116ce900f22c7aa0663ae7ba033c85acce48c839739804c398416",
+      "lineText": "for(const criterion of ['registration','retarget','body','baseline-peak','natural-registration','natural-peak','frozen','snap'])test('partial trace actual caller publishes '+criterion+' FAIL before later acquisition, write or close failure',async()=>{"
+    },
+    "families": [
+      "registration",
+      "retarget",
+      "body",
+      "baseline-peak",
+      "natural-registration",
+      "natural-peak",
+      "frozen",
+      "snap"
+    ],
+    "faults": [
+      "later acquisition throw",
+      "artifact write throw",
+      "subject close throw"
+    ],
+    "snapException": "First-paint data is returned before campaign observation, so the snap caller exercises write and close boundaries; no invented acquisition callback coverage.",
+    "familyStagePairs": 23,
+    "healthyAndBadInvocations": 46,
+    "earlierDefects": "2px registration or raw-model residual; body-only response difference with optics moved in common; snap/frozen body residual.",
+    "laterMissing": "A later sunhalo x coordinate is absent.",
+    "requiredSink": "Correct required-row FAIL already checkpointed before injected later fault; matched healthy partial controls checkpoint none."
+  },
+  "adjacentPreservedBoundaries": [
+    "Each compose fit is independently adjudicated and synchronously published before sibling/readback/cleanup work.",
+    "Standalone before/recompose/fresh fit observations are published before another browser operation.",
+    "Performance frame/longtask/completed-style observations publish before end acknowledgement or detach.",
+    "Decoded clip prefix contradictions publish before next frame/hash/artifact; prefix never earns PASS.",
+    "Gate C/healthy-pixel admitted observations publish before later role/write/close."
+  ],
+  "protected": "Product, exact pre-navigation publication observer, Gate C function block and all thresholds remain unchanged."
+}

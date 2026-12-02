@@ -1,0 +1,25 @@
+✔ actual RGB marker decoding recovers nonce/index/microtimestamps across offsets and DPI, and rejects corruption or ambiguity (44.628917ms)
+✔ decoded video pixels bind acquisition to the live nonce and exact native samples; seeded wrong, frozen and stale footage fail (126.154994ms)
+✔ owned-window lookup rejects ambiguity and stops at its bounded deadline (16.99774ms)
+✖ marker disposal stops the actual installed host rAF and removes its surfaces after a failed capture (4.316245ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 3
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 390.146902
+
+✖ failing tests:
+
+test at tests/r003b-s2-instruments.test.cjs:96:1
+✖ marker disposal stops the actual installed host rAF and removes its surfaces after a failed capture (4.316245ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'toString')
+      at TestContext.<anonymous> (<WORKSPACE>/r003b-s2/tests/r003b-s2-instruments.test.cjs:102:49)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

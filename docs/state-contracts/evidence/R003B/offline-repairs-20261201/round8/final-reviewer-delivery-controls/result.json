@@ -1,0 +1,109 @@
+{
+  "sourceSha256": "e08a2e04ca15838dbcec85b400cd282e387506191987a752cbfd0cf2d381aefb",
+  "nativeRun": false,
+  "publicationRun": false,
+  "candidateQualificationClaimed": false,
+  "plannedStop": "after verification.json, at absent synthetic matrix input",
+  "controls": [
+    {
+      "case": "positive",
+      "inputChange": "No changed check data; positive receipt-admission control.",
+      "termination": {
+        "type": "FileNotFoundError",
+        "message": "[Errno 2] No such file or directory: '<WORKSPACE>/r003b-round8/final-reviewer-delivery-controls/positive/r003b-round8/after-work-matrix-draft.json'"
+      },
+      "verificationWritten": true,
+      "focusedOrCensusResults": [
+        {
+          "name": "S1 focused",
+          "result": "158/158 PASS; 0 FAIL; 0 skipped; 0 TODO",
+          "receipt": "verification/final-checks-002/s1-focused.log",
+          "originalSha256": "1e545ae90b643b5d672f888d2d096dd997e295dddb8e0b68da8d3789f7697ee6"
+        },
+        {
+          "name": "S1 census",
+          "result": "PASS",
+          "receipt": "verification/final-checks-002/s1-census.log",
+          "originalSha256": "77b52b842b87be9fd407dce48ebb3131ff23f6d88ca034f170d9578eb12fb638"
+        }
+      ],
+      "retainedLogSha256": "1e545ae90b643b5d672f888d2d096dd997e295dddb8e0b68da8d3789f7697ee6",
+      "censusLogRetained": true
+    },
+    {
+      "case": "missing-log",
+      "inputChange": "Missing named census log after incomplete copy; receipt.json remains intact.",
+      "termination": {
+        "type": "FileNotFoundError",
+        "message": "[Errno 2] No such file or directory: '<WORKSPACE>/r003b-round8/final-reviewer-delivery-controls/missing-log/r003b-round8/after-work-matrix-draft.json'"
+      },
+      "verificationWritten": true,
+      "focusedOrCensusResults": [
+        {
+          "name": "S1 focused",
+          "result": "158/158 PASS; 0 FAIL; 0 skipped; 0 TODO",
+          "receipt": "verification/final-checks-002/s1-focused.log",
+          "originalSha256": "1e545ae90b643b5d672f888d2d096dd997e295dddb8e0b68da8d3789f7697ee6"
+        },
+        {
+          "name": "S1 census",
+          "result": "PASS",
+          "receipt": "verification/final-checks-002/s1-census.log",
+          "originalSha256": "77b52b842b87be9fd407dce48ebb3131ff23f6d88ca034f170d9578eb12fb638"
+        }
+      ],
+      "retainedLogSha256": "1e545ae90b643b5d672f888d2d096dd997e295dddb8e0b68da8d3789f7697ee6",
+      "censusLogRetained": false
+    },
+    {
+      "case": "stale-log",
+      "inputChange": "Real earlier s1-focused.log copied over current named log; recorded digest/counts stay from final-checks-002.",
+      "termination": {
+        "type": "FileNotFoundError",
+        "message": "[Errno 2] No such file or directory: '<WORKSPACE>/r003b-round8/final-reviewer-delivery-controls/stale-log/r003b-round8/after-work-matrix-draft.json'"
+      },
+      "verificationWritten": true,
+      "focusedOrCensusResults": [
+        {
+          "name": "S1 focused",
+          "result": "158/158 PASS; 0 FAIL; 0 skipped; 0 TODO",
+          "receipt": "verification/final-checks-002/s1-focused.log",
+          "originalSha256": "1e545ae90b643b5d672f888d2d096dd997e295dddb8e0b68da8d3789f7697ee6"
+        },
+        {
+          "name": "S1 census",
+          "result": "PASS",
+          "receipt": "verification/final-checks-002/s1-census.log",
+          "originalSha256": "77b52b842b87be9fd407dce48ebb3131ff23f6d88ca034f170d9578eb12fb638"
+        }
+      ],
+      "retainedLogSha256": "a21f1aa03664013b445f0667ee5dd464435b71ccaa182ecaddef0b78b8fb15d5",
+      "censusLogRetained": true
+    },
+    {
+      "case": "failed-check",
+      "inputChange": "Explicit nonzero command result with no TAP counts; data-classification control.",
+      "termination": {
+        "type": "FileNotFoundError",
+        "message": "[Errno 2] No such file or directory: '<WORKSPACE>/r003b-round8/final-reviewer-delivery-controls/failed-check/r003b-round8/after-work-matrix-draft.json'"
+      },
+      "verificationWritten": true,
+      "focusedOrCensusResults": [
+        {
+          "name": "S1 focused",
+          "result": "158/158 PASS; 0 FAIL; 0 skipped; 0 TODO",
+          "receipt": "verification/final-checks-002/s1-focused.log",
+          "originalSha256": "1e545ae90b643b5d672f888d2d096dd997e295dddb8e0b68da8d3789f7697ee6"
+        },
+        {
+          "name": "S1 census",
+          "result": "PASS",
+          "receipt": "verification/final-checks-002/s1-census.log",
+          "originalSha256": "77b52b842b87be9fd407dce48ebb3131ff23f6d88ca034f170d9578eb12fb638"
+        }
+      ],
+      "retainedLogSha256": "1e545ae90b643b5d672f888d2d096dd997e295dddb8e0b68da8d3789f7697ee6",
+      "censusLogRetained": true
+    }
+  ]
+}

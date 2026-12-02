@@ -69,10 +69,28 @@
   const RETAINED_INPUTS=Object.freeze({
     // R0042 stage 1 (issue 183): authority/invalid-anchor withdrawal. Keep the main inputs below.
     'f898430d10d3e956b7622de61d5158cacb1acf0e9ab76f316d36f540044aa2dd':Object.freeze({
-      profile:'current-authored-native',kind:'current-authored-source',commit:'candidate',path:'src/native/index.html',layout:'config,native'}),
+      profile:'current-authored-native',kind:'current-authored-source',commit:'666f1416021fb4e8674275f49f562f12b323aeb2',path:'src/native/index.html',layout:'config,native'}),
     'c5b654da80033a151d336af67966a84e5ad7a3e43fad018ec5a4e043ba31d262':Object.freeze({
-      profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'candidate',path:'index.html',
+      profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'666f1416021fb4e8674275f49f562f12b323aeb2',path:'index.html',
       parentSha256:'6d0a5088265c772f403f95e44284c866f4439d0f9a57098152dcf0a306dea9c0',
+      transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.',
+      layout:'config,first-paint,native,sky,moon-file,moon-host'}),
+    // R003B S2 option B: pixel anchors follow the unchanged rounded body target,
+    // including its existing 2.4 s ease in reduced motion. Exact rebind follows
+    // observed r0017-adapters and r0017-transport failures; older inputs stay.
+    '615587cb72d30d5513e4641a9377faeed349335751102009f6bfff84a582779d':Object.freeze({
+      profile:'current-authored-native',kind:'current-authored-source',commit:'94dd357f111bad38b77474e0726feb2f4a29224a',path:'src/native/index.html',layout:'config,native'}),
+    '1ed86a9f2fd48c8d3ce0dbcf34552785a16c52302ed09d95e602193cf6cdda2e':Object.freeze({
+      profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'94dd357f111bad38b77474e0726feb2f4a29224a',path:'index.html',
+      parentSha256:'ca495c330c6573dc1776e6cbe4bc2bce4eac2d2613a0fbc3aac082ea75d54cec',
+      transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.',
+      layout:'config,first-paint,native,sky,moon-file,moon-host'}),
+    // R003B S2 on R0042: exact authored source and its tag-only transport control.
+    '56f861a01a2fbdd8f91f2ec42369f2d800d7065fb0004eedc88dcf8d65d2229f':Object.freeze({
+      profile:'current-authored-native',kind:'current-authored-source',commit:'candidate',path:'src/native/index.html',layout:'config,native'}),
+    'da831ae61011c015e8734b28680e87b2ab5a68ab75fb474e6dc8cc122875416b':Object.freeze({
+      profile:'retained-legacy-moon-structural-control',kind:'structural-control',commit:'candidate',path:'index.html',
+      parentSha256:'51b04324ff529099af8a4c0041bed3630bf2a507dcf188f30edb0139c71ebd75',
       transform:'Remove both complete Moon initial/refinement tags once; append the exact legacy file flag and moon-host tag before </body>; all other bytes unchanged.',
       layout:'config,first-paint,native,sky,moon-file,moon-host'}),
     // R002F-A2 S1 rebind (issue 96): rebuilt native source and legacy Moon structural control.

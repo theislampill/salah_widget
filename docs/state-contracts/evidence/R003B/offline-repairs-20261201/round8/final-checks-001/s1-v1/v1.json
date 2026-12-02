@@ -1,0 +1,39 @@
+{
+  "identity": {
+    "head": "58408e9a0e9c93bed5099b5e4891d3cca6301160",
+    "tree": "7d8bcbd873cd607d8d29b4b9a76967fb0a2aef77",
+    "githubSha": null,
+    "githubRef": null,
+    "githubEvent": null,
+    "runId": null,
+    "runAttempt": null
+  },
+  "checks": [
+    {
+      "argv": [
+        "tools/verify_v1.py",
+        "--negative-control"
+      ],
+      "exitCode": 0,
+      "output": [
+        "PASS: frozen V1 payload and anchored manifest",
+        "PASS: disposable tamper rejected: Frozen payload changed or missing: v1/index.html"
+      ]
+    },
+    {
+      "argv": [
+        "tools/verify_v1.py",
+        "--check-pages"
+      ],
+      "exitCode": 0,
+      "output": [
+        "PASS: frozen V1 payload and anchored manifest",
+        "PASS: plain static V1 files; reviewed Jekyll configuration _config.yml e11bdd3d0dbe981f1ae6de2537e4353421dbc2e4b79f051e59242f1d01506a24; inclusion preflight only; deployment not checked"
+      ]
+    }
+  ],
+  "status": "PASS",
+  "verdict": "PASS",
+  "schema": "salah-qualification-gate/1",
+  "job": "v1"
+}

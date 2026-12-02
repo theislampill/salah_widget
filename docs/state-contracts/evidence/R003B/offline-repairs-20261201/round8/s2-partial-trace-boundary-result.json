@@ -1,0 +1,215 @@
+{
+  "scope": "Received partial-trace inputs at real exported helpers and actual campaign publication boundary, with only acquisition/persistence transport stubbed; no browser or native observation.",
+  "sourceFiles": {
+    "tools/qa/r003b_s2_native.cjs": "4006165ec552aed18643daf4c6ba47b3407971a62a8bb05a2ac35bb6bfdd976f",
+    "tools/qa/r003b_s2_registration.cjs": "e7fa96d48ac79640e2b18fcdd3cc7e13f921121cd002272d8055ef0339c6460b",
+    "tools/qa/r003b_s2_campaign.cjs": "e38078e10025df03cd91c72ed752502cfe2c06a20b102682d826c3602f04f090"
+  },
+  "cases": {
+    "complete": {
+      "registration": {
+        "verdict": "FAIL",
+        "reason": "absolute two-axis bound exceeded; no control/static subtraction",
+        "max": 2,
+        "settledMax": 0,
+        "cadence": {
+          "verdict": "PASS",
+          "fps": 60,
+          "maxGapMs": 16.66666666666697,
+          "p95GapMs": 16.66666666666697,
+          "frames": 211,
+          "reason": "actual frame timestamps; encoder nominal FPS is not acquisition evidence"
+        },
+        "limits": {
+          "dynamic": 0.5,
+          "settled": 0.25
+        }
+      },
+      "retarget": {
+        "verdict": "FAIL",
+        "reason": "absolute two-axis bound exceeded; no control/static subtraction",
+        "discontinuity": 0,
+        "anchorStartError": 0,
+        "continued": {
+          "verdict": "FAIL",
+          "reason": "absolute two-axis bound exceeded; no control/static subtraction",
+          "max": 2,
+          "settledMax": 0,
+          "cadence": {
+            "verdict": "PASS",
+            "fps": 60,
+            "maxGapMs": 16.66666666666697,
+            "p95GapMs": 16.66666666666697,
+            "frames": 211,
+            "reason": "actual frame timestamps; encoder nominal FPS is not acquisition evidence"
+          },
+          "limits": {
+            "dynamic": 0.5,
+            "settled": 0.25
+          }
+        },
+        "missing": []
+      }
+    },
+    "incomplete": {
+      "registration": {
+        "verdict": "NOT RUN",
+        "reason": "incomplete capture"
+      },
+      "retarget": {
+        "verdict": "NOT RUN",
+        "reason": "incomplete capture",
+        "discontinuity": 0,
+        "anchorStartError": 0,
+        "continued": {
+          "verdict": "NOT RUN",
+          "reason": "incomplete capture"
+        },
+        "missing": []
+      }
+    },
+    "incomplete-missing-event": {
+      "registration": {
+        "verdict": "NOT RUN",
+        "reason": "incomplete capture"
+      },
+      "retarget": {
+        "verdict": "NOT RUN",
+        "reason": "missing in-flight retarget event",
+        "discontinuity": 0,
+        "anchorStartError": 0,
+        "continued": {
+          "verdict": "NOT RUN",
+          "reason": "incomplete capture"
+        },
+        "missing": [
+          "missing in-flight retarget event"
+        ]
+      }
+    },
+    "missing-coordinate": {
+      "registration": {
+        "verdict": "NOT RUN",
+        "reason": "missing optic sunhalo"
+      },
+      "retarget": {
+        "verdict": "NOT RUN",
+        "reason": "missing optic sunhalo",
+        "discontinuity": 0,
+        "anchorStartError": 0,
+        "continued": {
+          "verdict": "NOT RUN",
+          "reason": "missing optic sunhalo"
+        },
+        "missing": []
+      }
+    },
+    "missing-coordinate-missing-event": {
+      "registration": {
+        "verdict": "NOT RUN",
+        "reason": "missing optic sunhalo"
+      },
+      "retarget": {
+        "verdict": "NOT RUN",
+        "reason": "missing in-flight retarget event",
+        "discontinuity": 0,
+        "anchorStartError": 0,
+        "continued": {
+          "verdict": "NOT RUN",
+          "reason": "missing optic sunhalo"
+        },
+        "missing": [
+          "missing in-flight retarget event"
+        ]
+      }
+    }
+  },
+  "actualCaller": {
+    "complete": {
+      "error": "controlled later acquisition failure",
+      "recorded": [
+        {
+          "id": "S2-03",
+          "verdict": "FAIL",
+          "reason": "absolute two-axis bound exceeded; no control/static subtraction",
+          "evidence": [
+            "candidate-trace.json"
+          ]
+        },
+        {
+          "id": "S2-03",
+          "verdict": "FAIL",
+          "reason": "absolute two-axis bound exceeded; no control/static subtraction",
+          "evidence": [
+            "candidate-trace.json"
+          ]
+        }
+      ]
+    },
+    "incomplete": {
+      "error": "controlled later acquisition failure",
+      "recorded": []
+    },
+    "incomplete-missing-event": {
+      "error": "controlled later acquisition failure",
+      "recorded": []
+    },
+    "missing-coordinate": {
+      "error": "controlled later acquisition failure",
+      "recorded": []
+    },
+    "missing-coordinate-missing-event": {
+      "error": "controlled later acquisition failure",
+      "recorded": []
+    }
+  },
+  "peak": {
+    "incomplete": {
+      "synthetic": {
+        "verdict": "FAIL",
+        "reason": "observed raw rounded-model residual exceeds0.5px",
+        "maxRawResidual": 2,
+        "peakRaw": 4.239122935337617,
+        "peakTimingOnly": 4.847043201113365,
+        "idealTimingPeak": 4.847043201113368,
+        "timingPeakRatio": 0.9999999999999994,
+        "timingPeakMs": 1100,
+        "cadence": {
+          "verdict": "PASS",
+          "fps": 60,
+          "maxGapMs": 16.66666666666697,
+          "p95GapMs": 16.66666666666697,
+          "frames": 211,
+          "reason": "actual frame timestamps; encoder nominal FPS is not acquisition evidence"
+        }
+      },
+      "natural": {
+        "verdict": "FAIL",
+        "reason": "observed raw rounded-model residual exceeds0.5px",
+        "intermediateFrames": 119,
+        "peakTimingOnly": 4.847043201113365,
+        "expectedTimingPeak": 4.847043202,
+        "ratio": 0.9999999998170772,
+        "maxRawResidual": 2.000000000000003,
+        "cadence": {
+          "verdict": "PASS",
+          "fps": 60,
+          "maxGapMs": 16.66666666666697,
+          "p95GapMs": 16.66666666666697,
+          "frames": 211,
+          "reason": "actual frame timestamps; encoder nominal FPS is not acquisition evidence"
+        }
+      }
+    },
+    "missingCoordinate": {
+      "synthetic": {
+        "verdict": "NOT RUN",
+        "reason": "missing optic sunhalo"
+      },
+      "natural": {
+        "verdict": "NOT RUN",
+        "reason": "missing optic sunhalo"
+      }
+    }
+  }
+}
